@@ -3,7 +3,7 @@
 # Mountain - Changes
 
 revision: `working-tree`
-digest: `4fa348eec659a6b91ff25c65ac996aadcd83b4d4f9773de4ebeaeea8d3862b8e`
+digest: `b36666ffc3ee232e37cfaf63e80e75709be123f45f3e2d9b9b3c7fc9e2c3a91b`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ digest: `4fa348eec659a6b91ff25c65ac996aadcd83b4d4f9773de4ebeaeea8d3862b8e`
 | 20cbbf97b56c | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 9639be1be6ed | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | aa970fd882c5 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| d9ab506ce3aa | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 6ebc1547cc07 | Element/Mountain/Model/Commands.md | Land feature: Mountain Model/Commands.md projection from Store::Route (store project <store> Mountain <dir>); mountain_model_current gate | landed | cargo test -p Build |
 | 7925ecb5e668 | Element/Mountain/Model/Manifest.md | Tuple: Mountain Model/Manifest.md projection from rails (store project writes Commands.md + Manifest.md; mountain_manifest_current gate) + REPL selection observer | landed | cargo test -p Build |
 | cd0ce9559f28 | Element/Mountain/Model/Manifest.md | SPIKE-NeilAmendment slice 1 + SPIKE-LoopVerb slice 1: Neil_Deltas_Applied check + requirement; EvidenceClaim rename; Store::Round family; Mountain projections refreshed | landed | cargo test -p Store --test Model && cargo test -p Build |
