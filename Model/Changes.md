@@ -3,7 +3,7 @@
 # Mountain - Changes
 
 revision: `working-tree`
-digest: `5f1c18ea077a8c07d7f78455e4984c11cfac7eb92ca943c1ef14ecd5b43221b8`
+digest: `94dd69498fb0a91481ffe9c978e6e17f88dda1df9e3c08559cdc6ea3f35eaf5a`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -38,6 +38,7 @@ digest: `5f1c18ea077a8c07d7f78455e4984c11cfac7eb92ca943c1ef14ecd5b43221b8`
 | b8ce7bdb5daa | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cd7ce59c31d9 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d9ab506ce3aa | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| e77a717d354c | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | f0e33ab48ee8 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 6ebc1547cc07 | Element/Mountain/Model/Commands.md | Land feature: Mountain Model/Commands.md projection from Store::Route (store project <store> Mountain <dir>); mountain_model_current gate | landed | cargo test -p Build |
 | 7925ecb5e668 | Element/Mountain/Model/Manifest.md | Tuple: Mountain Model/Manifest.md projection from rails (store project writes Commands.md + Manifest.md; mountain_manifest_current gate) + REPL selection observer | landed | cargo test -p Build |
