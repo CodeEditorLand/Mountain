@@ -3,7 +3,7 @@
 # Mountain - Changes
 
 revision: `working-tree`
-digest: `1664e3ff593067c0f7676e5a1dc855f3156e744dc7b76ec257f91fe3f67bc39c`
+digest: `bed77d23535a293c11859bff314d89e25fee72ab54ba2d9724960842196b9f69`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@ digest: `1664e3ff593067c0f7676e5a1dc855f3156e744dc7b76ec257f91fe3f67bc39c`
 | 74b63f8a1274 | Element/Mountain/Model/Capabilities.md | SPIKE-NeilAmendment slice 1 + SPIKE-LoopVerb slice 1: Neil_Deltas_Applied check + requirement; EvidenceClaim rename; Store::Round family; Mountain projections refreshed | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 08ff1df03726 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 12f91652016f | Element/Mountain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
+| 1fb9782440ed | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 20cbbf97b56c | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 288022ccd5dd | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 3c29861847cd | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
