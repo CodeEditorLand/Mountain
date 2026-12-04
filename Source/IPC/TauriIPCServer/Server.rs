@@ -231,7 +231,9 @@ impl TauriIPCServer {
 	/// ```
 	pub async fn send(
 		&self,
+
 		channel:&str,
+
 		data:serde_json::Value,
 	) -> Result<(), String> {
 		let Message = TauriIPCMessage {
@@ -297,7 +299,9 @@ impl TauriIPCServer {
 	/// ```
 	pub fn on(
 		&self,
+
 		channel:&str,
+
 		callback:ListenerCallback,
 	) -> Result<(), String> {
 		let mut listeners = self
@@ -330,7 +334,9 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if removal fails
 	pub fn off(
 		&self,
+
 		channel:&str,
+
 		callback:&ListenerCallback,
 	) -> Result<(), String> {
 		let mut listeners = self
@@ -370,6 +376,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if handling fails
 	pub async fn IncomingMessage(
 		&self,
+
 		Message:TauriIPCMessage,
 	) -> Result<(), String> {
 		dev_log!(
@@ -416,6 +423,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if sending fails
 	async fn send_connection_status(
 		&self,
+
 		connected:bool,
 	) -> Result<(), String> {
 		let status = ConnectionStatus::new(connected);
@@ -443,6 +451,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if emission fails
 	async fn emit_message(
 		&self,
+
 		Message:&TauriIPCMessage,
 	) -> Result<(), String> {
 		self.app_handle
@@ -573,6 +582,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if validation fails
 	pub async fn validate_message_permissions(
 		&self,
+
 		Message:&TauriIPCMessage,
 	) -> Result<(), String> {
 		let permission_manager_guard =
@@ -602,6 +612,7 @@ impl TauriIPCServer {
 	/// SecurityContext for the Message
 	fn create_security_context(
 		&self,
+
 		Message:&TauriIPCMessage,
 	) -> SecurityContext {
 		SecurityContext {
@@ -682,6 +693,7 @@ impl TauriIPCServer {
 	/// Vector of security events
 	pub async fn get_security_audit_log(
 		&self,
+
 		limit:usize,
 	) -> Result<Vec<SecurityEvent>, String> {
 		let permission_manager_guard =
@@ -745,6 +757,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if handling fails
 	pub async fn CompressedBatch(
 		&self,
+
 		Message:TauriIPCMessage,
 	) -> Result<(), String> {
 		let compressed_data_base64 = Message
@@ -780,7 +793,9 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if sending fails
 	pub async fn send_with_pool(
 		&self,
+
 		channel:&str,
+
 		data:serde_json::Value,
 	) -> Result<(), String> {
 		let pool = Arc::new(ConnectionManager::new(
@@ -826,7 +841,9 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if sending fails
 	pub async fn send_secure(
 		&self,
+
 		channel:&str,
+
 		data:serde_json::Value,
 	) -> Result<(), String> {
 		let secure_channel = SecureMessageChannel::new()
@@ -867,6 +884,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if handling fails
 	pub async fn SecureMessage(
 		&self,
+
 		encrypted_data:serde_json::Value,
 	) -> Result<(), String> {
 		use serde::Deserialize;
@@ -909,6 +927,7 @@ impl TauriIPCServer {
 	/// - `Err(String)`: Error Message if handling fails
 	pub async fn MessageWithPermissions(
 		&self,
+
 		Message:TauriIPCMessage,
 	) -> Result<(), String> {
 		// Validate permission
