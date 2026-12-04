@@ -13,7 +13,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Options = arg_val(&Arguments, 0);
 
 	RunTime

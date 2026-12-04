@@ -19,11 +19,23 @@ pub struct Struct {
 impl Struct {
 	/// Creates a new instance.
 	pub fn new(MaxEntries:usize) -> Self {
-		Self { Metrics:Arc::new(RwLock::new(Vec::with_capacity(MaxEntries))), MaxEntries }
+		Self {
+			Metrics:Arc::new(RwLock::new(Vec::with_capacity(MaxEntries))),
+
+			MaxEntries,
+		}
 	}
 
 	/// Records counter.
-	pub fn RecordCounter(&self, Name:&str, Value:f64, Labels:HashMap<String, String>) {
+	pub fn RecordCounter(
+		&self,
+
+		Name:&str,
+
+		Value:f64,
+
+		Labels:HashMap<String, String>,
+	) {
 		self.Push(Metric::Struct {
 			Name:Name.to_string(),
 			Value:MetricValue::Enum::Counter(Value),
@@ -33,7 +45,15 @@ impl Struct {
 	}
 
 	/// Records gauge.
-	pub fn RecordGauge(&self, Name:&str, Value:f64, Labels:HashMap<String, String>) {
+	pub fn RecordGauge(
+		&self,
+
+		Name:&str,
+
+		Value:f64,
+
+		Labels:HashMap<String, String>,
+	) {
 		self.Push(Metric::Struct {
 			Name:Name.to_string(),
 			Value:MetricValue::Enum::Gauge(Value),
@@ -43,7 +63,15 @@ impl Struct {
 	}
 
 	/// Records histogram.
-	pub fn RecordHistogram(&self, Name:&str, Value:Duration, Labels:HashMap<String, String>) {
+	pub fn RecordHistogram(
+		&self,
+
+		Name:&str,
+
+		Value:Duration,
+
+		Labels:HashMap<String, String>,
+	) {
 		self.Push(Metric::Struct {
 			Name:Name.to_string(),
 			Value:MetricValue::Enum::Histogram(Value),
@@ -63,7 +91,9 @@ impl Struct {
 	}
 
 	/// Gets all metrics.
-	pub fn GetAllMetrics(&self) -> Vec<Metric::Struct> { self.Metrics.read().clone() }
+	pub fn GetAllMetrics(&self) -> Vec<Metric::Struct> {
+		self.Metrics.read().clone()
+	}
 
 	/// Gets metrics by name.
 	pub fn GetMetricsByName(&self, Name:&str) -> Vec<Metric::Struct> {

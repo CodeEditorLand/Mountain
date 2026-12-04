@@ -2,7 +2,10 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
-use ::Vine::Generated::{ProvideTypeHierarchyRequest, ProvideTypeHierarchyResponse};
+use ::Vine::Generated::{
+	ProvideTypeHierarchyRequest,
+	ProvideTypeHierarchyResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -20,15 +23,27 @@ pub async fn Fn(
 
 	let Forward = Service.environment.ProvideTypeHierarchySubtypes(ItemDTO);
 
-	let Outcome = match Service.RunCancellable("ProvideTypeHierarchySubtypes", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideTypeHierarchySubtypes", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(<ProvideTypeHierarchyResponse>::default())),
+		None => {
+			return Ok(
+				Response::new(<ProvideTypeHierarchyResponse>::default()),
+			);
+		},
 	};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(<ProvideTypeHierarchyResponse>::default())),
 
-		Err(Error) => Err(Status::internal(format!("type hierarchy subtypes failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!(
+				"type hierarchy subtypes failed: {}",
+				Error
+			)))
+		},
 	}
 }

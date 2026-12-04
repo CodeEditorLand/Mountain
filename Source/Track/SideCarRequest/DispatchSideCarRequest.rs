@@ -91,7 +91,8 @@ pub async fn DispatchSideCarRequest<R:Runtime>(
 		Err(Error) => {
 			dev_log!(
 				"grpc",
-				"error: [Track/SideCarRequest] Failed to create effect for sidecar method '{}': {}",
+				"error: [Track/SideCarRequest] Failed to create effect for \
+				 sidecar method '{}': {}",
 				MethodName,
 				Error
 			);

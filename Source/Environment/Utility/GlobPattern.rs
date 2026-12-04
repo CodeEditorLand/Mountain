@@ -57,11 +57,15 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 			return Some(S.to_string());
 		}
 
-		if let Some(P) = B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str) {
+		if let Some(P) =
+			B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
+		{
 			return Some(P.to_string());
 		}
 
-		if let Some(P) = B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str) {
+		if let Some(P) =
+			B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
+		{
 			return Some(P.to_string());
 		}
 	}

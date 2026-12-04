@@ -77,7 +77,10 @@ pub(crate) async fn route(
 			let UriStr = arg_string(&Arguments, 0);
 
 			if !UriStr.is_empty() {
-				let _ = ApplicationHandle.emit("sky://window/showTextDocument", json!({ "uri": UriStr }));
+				let _ = ApplicationHandle.emit(
+					"sky://window/showTextDocument",
+					json!({ "uri": UriStr }),
+				);
 			}
 
 			Some(Ok(Value::Null))

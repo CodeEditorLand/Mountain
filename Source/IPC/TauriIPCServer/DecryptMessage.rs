@@ -8,7 +8,11 @@ use ring::{
 
 use super::{EncryptedMessage, SecureMessageChannel, TauriIPCMessage};
 
-pub(crate) fn Fn(Channel:&SecureMessageChannel, encrypted:&EncryptedMessage) -> Result<TauriIPCMessage, String> {
+pub(crate) fn Fn(
+	Channel:&SecureMessageChannel,
+
+	encrypted:&EncryptedMessage,
+) -> Result<TauriIPCMessage, String> {
 	// Verify HMAC
 	let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &Channel.hmac_key);
 
@@ -20,7 +24,9 @@ pub(crate) fn Fn(Channel:&SecureMessageChannel, encrypted:&EncryptedMessage) -> 
 
 	let nonce_slice:&[u8] = &encrypted.nonce;
 
-	let nonce_array:[u8; 12] = nonce_slice.try_into().map_err(|_| "Invalid nonce length".to_string())?;
+	let nonce_array:[u8; 12] = nonce_slice
+		.try_into()
+		.map_err(|_| "Invalid nonce length".to_string())?;
 
 	let nonce = aead::Nonce::assume_unique_for_key(nonce_array);
 
@@ -35,5 +41,6 @@ pub(crate) fn Fn(Channel:&SecureMessageChannel, encrypted:&EncryptedMessage) -> 
 	in_out.truncate(plaintext_len);
 
 	// Deserialize Message
-	serde_json::from_slice(&in_out).map_err(|e| format!("Failed to deserialize Message: {}", e))
+	serde_json::from_slice(&in_out)
+		.map_err(|e| format!("Failed to deserialize Message: {}", e))
 }

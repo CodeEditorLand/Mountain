@@ -27,7 +27,9 @@ pub(crate) fn Fn(
 	method:Method,
 ) -> Result<(u16, Vec<u8>, HashMap<String, String>), String> {
 	// Parse URL to get host and path
-	let parsed_url = url.parse::<http::uri::Uri>().map_err(|e| format!("Invalid URL: {}", e))?;
+	let parsed_url = url
+		.parse::<http::uri::Uri>()
+		.map_err(|e| format!("Invalid URL: {}", e))?;
 
 	// Extract host, port, and path as owned strings to satisfy 'static lifetime
 	let host = parsed_url.host().ok_or("No host in URL")?.to_string();
@@ -64,7 +66,10 @@ pub(crate) fn Fn(
 			];
 
 			if !hop_by_hop_headers.contains(&header_name.as_str()) {
-				value.to_str().ok().map(|v| (name.as_str().to_string(), v.to_string()))
+				value
+					.to_str()
+					.ok()
+					.map(|v| (name.as_str().to_string(), v.to_string()))
 			} else {
 				None
 			}
@@ -73,7 +78,8 @@ pub(crate) fn Fn(
 
 	// Use tokio runtime to make the request
 	let result = std::thread::spawn(move || {
-		let rt = tokio::runtime::Runtime::new().map_err(|e| format!("Failed to create runtime: {}", e))?;
+		let rt = tokio::runtime::Runtime::new()
+			.map_err(|e| format!("Failed to create runtime: {}", e))?;
 
 		rt.block_on(async {
 			use tokio::{
@@ -87,7 +93,12 @@ pub(crate) fn Fn(
 				.map_err(|e| format!("Failed to connect: {}", e))?;
 
 			// Build HTTP request
-			let mut request_str = format!("{} {} HTTP/1.1\r\nHost: {}\r\n", method.as_str(), path, host);
+			let mut request_str = format!(
+				"{} {} HTTP/1.1\r\nHost: {}\r\n",
+				method.as_str(),
+				path,
+				host
+			);
 
 			// Add headers
 			for (name, value) in &headers {
@@ -96,7 +107,8 @@ pub(crate) fn Fn(
 
 			// Add Content-Length if there's a body
 			if !body.is_empty() {
-				request_str.push_str(&format!("Content-Length: {}\r\n", body.len()));
+				request_str
+					.push_str(&format!("Content-Length: {}\r\n", body.len()));
 			}
 
 			request_str.push_str("\r\n");
@@ -135,7 +147,10 @@ pub(crate) fn Fn(
 				// content-length or end of headers)
 				if buffer.len() > 1024 * 1024 {
 					// Limit to 1MB
-					dev_log!("lifecycle", "warn: [Scheme] Response too large, truncating");
+					dev_log!(
+						"lifecycle",
+						"warn: [Scheme] Response too large, truncating"
+					);
 
 					break;
 				}
@@ -143,11 +158,20 @@ pub(crate) fn Fn(
 				// Simple heuristic: if we have a full HTTP response with
 				// Content-Length, check if we've read
 				// everything
-				if let Some(headers_end) = buffer.windows(4).position(|w| w == b"\r\n\r\n") {
-					let headers = String::from_utf8_lossy(&buffer[..headers_end]);
+				if let Some(headers_end) =
+					buffer.windows(4).position(|w| w == b"\r\n\r\n")
+				{
+					let headers =
+						String::from_utf8_lossy(&buffer[..headers_end]);
 
-					if let Some(cl_line) = headers.lines().find(|l| l.to_lowercase().starts_with("content-length:")) {
-						if let Ok(cl) = cl_line.trim_start_matches("content-length:").trim().parse::<usize>() {
+					if let Some(cl_line) = headers.lines().find(|l| {
+						l.to_lowercase().starts_with("content-length:")
+					}) {
+						if let Ok(cl) = cl_line
+							.trim_start_matches("content-length:")
+							.trim()
+							.parse::<usize>()
+						{
 							let body_expected = headers_end + 4 + cl;
 
 							if buffer.len() >= body_expected {

@@ -24,17 +24,22 @@ pub async fn Fn(
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match Args.first().and_then(|Value| {
-		Value
-			.as_str()
-			.map(str::to_owned)
-			.or_else(|| Value.get("id").and_then(|Inner| Inner.as_str()).map(str::to_owned))
+		Value.as_str().map(str::to_owned).or_else(|| {
+			Value.get("id").and_then(|Inner| Inner.as_str()).map(str::to_owned)
+		})
 	}) {
 		Some(Value) => Value,
 
 		None => {
-			dev_log!("extensions", "extensions:uninstall no-op: Arguments[0] missing identifier");
+			dev_log!(
+				"extensions",
+				"extensions:uninstall no-op: Arguments[0] missing identifier"
+			);
 
-			crate::otel_span!("extensions:uninstall:noop-missing-id", OTELStart);
+			crate::otel_span!(
+				"extensions:uninstall:noop-missing-id",
+				OTELStart
+			);
 
 			return Ok(Value::Null);
 		},
@@ -49,21 +54,27 @@ pub async fn Fn(
 
 	let InstallDirectory = Descriptor
 		.as_ref()
-		.and_then(|Description| Description.ExtensionLocation.get("path").and_then(|V| V.as_str()))
+		.and_then(|Description| {
+			Description.ExtensionLocation.get("path").and_then(|V| V.as_str())
+		})
 		.map(PathBuf::from);
 
 	if let Some(Directory) = InstallDirectory.clone() {
 		let DirectoryForBlocking = Directory.clone();
 
-		tokio::task::spawn_blocking(move || VsixInstaller::UninstallExtension(&DirectoryForBlocking))
-			.await
-			.map_err(|Error| format!("extensions:uninstall join error: {}", Error))?
-			.map_err(|Error| format!("extensions:uninstall failed: {}", Error))?;
+		tokio::task::spawn_blocking(move || {
+			VsixInstaller::UninstallExtension(&DirectoryForBlocking)
+		})
+		.await
+		.map_err(|Error| format!("extensions:uninstall join error: {}", Error))?
+		.map_err(|Error| format!("extensions:uninstall failed: {}", Error))?;
 	}
 
 	let RemovedDescriptor = Descriptor
 		.as_ref()
-		.map(|Description| serde_json::to_value(Description).unwrap_or(Value::Null))
+		.map(|Description| {
+			serde_json::to_value(Description).unwrap_or(Value::Null)
+		})
 		.unwrap_or(Value::Null);
 
 	Runtime
@@ -83,6 +94,7 @@ pub async fn Fn(
 
 	if let Err(Error) = ApplicationHandle.emit(
 		"sky://extensions/uninstalled",
+
 		json!({
 			"identifier": Identifier,
 			"location": InstallDirectory.as_ref().map(|Value| Value.to_string_lossy().to_string()),

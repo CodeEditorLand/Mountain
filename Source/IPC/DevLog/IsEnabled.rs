@@ -39,7 +39,9 @@ const SHORT_MODE_MUTED_TAGS:&[&str] = &[
 pub(super) fn EnabledTags() -> &'static Vec<String> {
 	ENABLED_TAGS.get_or_init(|| {
 		match std::env::var("Trace") {
-			Ok(Val) => Val.split(',').map(|S| S.trim().to_lowercase()).collect(),
+			Ok(Val) => {
+				Val.split(',').map(|S| S.trim().to_lowercase()).collect()
+			},
 			Err(_) => vec![],
 		}
 	})
@@ -63,7 +65,9 @@ pub fn Fn(Tag:&str) -> bool {
 	}
 
 	if Tags.iter().any(|T| T == "short") {
-		return !SHORT_MODE_MUTED_TAGS.iter().any(|Muted| *Muted == Lower.as_str());
+		return !SHORT_MODE_MUTED_TAGS
+			.iter()
+			.any(|Muted| *Muted == Lower.as_str());
 	}
 
 	false

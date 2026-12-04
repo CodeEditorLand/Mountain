@@ -6,7 +6,11 @@ use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) async fn Fn(ApplicationHandle:&tauri::AppHandle, Environment:&Arc<MountainEnvironment>) {
+pub(crate) async fn Fn(
+	ApplicationHandle:&tauri::AppHandle,
+
+	Environment:&Arc<MountainEnvironment>,
+) {
 	let (RestartTx, mut RestartRx) = tokio::sync::mpsc::channel::<u64>(1);
 
 	super::COCOON_STATE.lock().await.RestartTx = Some(RestartTx);
@@ -35,9 +39,17 @@ pub(crate) async fn Fn(ApplicationHandle:&tauri::AppHandle, Environment:&Arc<Mou
 
 			local.block_on(&rt, async move {
 				while let Some(BackoffSecs) = RestartRx.recv().await {
-					tokio::time::sleep(tokio::time::Duration::from_secs(BackoffSecs)).await;
+					tokio::time::sleep(tokio::time::Duration::from_secs(
+						BackoffSecs,
+					))
+					.await;
 
-					dev_log!("cocoon", "[CocoonRestart] Restarting Cocoon after {}s backoff...", BackoffSecs);
+					dev_log!(
+						"cocoon",
+						"[CocoonRestart] Restarting Cocoon after {}s \
+						 backoff...",
+						BackoffSecs
+					);
 
 					{
 						let mut Guard = RestartState.lock().await;
@@ -47,15 +59,27 @@ pub(crate) async fn Fn(ApplicationHandle:&tauri::AppHandle, Environment:&Arc<Mou
 						Guard.ChildProcess = None;
 					}
 
-					match super::LaunchAndManageCocoonSideCar::Fn(RestartAppHandle.clone(), RestartEnv.clone()).await {
+					match super::LaunchAndManageCocoonSideCar::Fn(
+						RestartAppHandle.clone(),
+						RestartEnv.clone(),
+					)
+					.await
+					{
 						Ok(()) => {
-							dev_log!("cocoon", "[CocoonRestart] Cocoon restarted successfully");
+							dev_log!(
+								"cocoon",
+								"[CocoonRestart] Cocoon restarted successfully"
+							);
 
 							RestartState.lock().await.RestartCount = 0;
 						},
 
 						Err(Error) => {
-							dev_log!("cocoon", "error: [CocoonRestart] Restart failed: {}", Error);
+							dev_log!(
+								"cocoon",
+								"error: [CocoonRestart] Restart failed: {}",
+								Error
+							);
 						},
 					}
 				}

@@ -16,7 +16,13 @@ use crate::dev_log;
 /// the extension host's own watchdog fires.
 const GIT_EXEC_TIMEOUT:Duration = Duration::from_secs(30);
 
-pub async fn Fn(OperationId:&str, Args:&[String], Cwd:Option<&str>) -> Result<(i32, String, String), String> {
+pub async fn Fn(
+	OperationId:&str,
+
+	Args:&[String],
+
+	Cwd:Option<&str>,
+) -> Result<(i32, String, String), String> {
 	dev_log!(
 		"git",
 		"[Git] exec-begin op={} cwd={} Arguments=[{}]",
@@ -47,11 +53,21 @@ pub async fn Fn(OperationId:&str, Args:&[String], Cwd:Option<&str>) -> Result<(i
 
 	if let Some(Pid) = Child.id() {
 		super::RegisterPid::Fn(OperationId, Pid);
+
+		// Publish the operation id so a `Cancel` envelope naming this
+		// request's correlation id reaches `git:cancel`, which looks the pid
+		// up in the shared registry and SIGTERMs it. One bind here covers
+		// exec / clone / pull / checkout / fetch / revListCount - every git
+		// operation goes through this function.
+		crate::IPC::Cancellation::BindCurrent(
+			crate::IPC::Cancellation::Target::Git(OperationId.to_string()),
+		);
 	}
 
 	let WaitFuture = Child.wait_with_output();
 
-	let Output = match tokio::time::timeout(GIT_EXEC_TIMEOUT, WaitFuture).await {
+	let Output = match tokio::time::timeout(GIT_EXEC_TIMEOUT, WaitFuture).await
+	{
 		Ok(WaitResult) => {
 			WaitResult.map_err(|Error| {
 				super::ClearPid::Fn(OperationId);
@@ -69,7 +85,8 @@ pub async fn Fn(OperationId:&str, Args:&[String], Cwd:Option<&str>) -> Result<(i
 
 			dev_log!(
 				"git",
-				"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
+				"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - \
+				 subprocess killed",
 				OperationId,
 				Args.join(" "),
 				GIT_EXEC_TIMEOUT.as_secs()

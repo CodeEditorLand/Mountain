@@ -8,7 +8,12 @@
 //! `host(...)` here.
 
 use crate::{
-	Binary::Build::PostHogPlugin::{CaptureAllowed, CaptureEvent, Client, Constants},
+	Binary::Build::PostHogPlugin::{
+		CaptureAllowed,
+		CaptureEvent,
+		Client,
+		Constants,
+	},
 	dev_log,
 };
 
@@ -36,7 +41,10 @@ pub async fn Fn() {
 	CaptureEvent::Fn(
 		"land:mountain:session:start",
 		Some(vec![
-			("pid", Box::leak(format!("{}", std::process::id()).into_boxed_str())),
+			(
+				"pid",
+				Box::leak(format!("{}", std::process::id()).into_boxed_str()),
+			),
 			("os", std::env::consts::OS),
 			("arch", std::env::consts::ARCH),
 		]),

@@ -14,7 +14,11 @@ const SYMLINK_DIR:&str = "/usr/local/bin";
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	let Target = PathBuf::from(SYMLINK_DIR).join(CLI_NAME);
 
-	dev_log!("shell-cmd", "uninstallShellCommand: removing {}", Target.display());
+	dev_log!(
+		"shell-cmd",
+		"uninstallShellCommand: removing {}",
+		Target.display()
+	);
 
 	match std::fs::remove_file(&Target) {
 		Ok(()) => {
@@ -23,7 +27,9 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 			Ok(Value::Bool(true))
 		},
 
-		Err(E) if E.kind() == std::io::ErrorKind::NotFound => Ok(Value::Bool(true)),
+		Err(E) if E.kind() == std::io::ErrorKind::NotFound => {
+			Ok(Value::Bool(true))
+		},
 
 		Err(E) if E.kind() == std::io::ErrorKind::PermissionDenied => {
 			#[cfg(target_os = "macos")]
@@ -34,12 +40,15 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.env("SH_TARGET", Target.as_os_str())
 					.args([
 						"-e",
-						"do shell script (\"rm -f \" & quoted form of (system attribute \"SH_TARGET\")) with \
-						 administrator privileges",
+						"do shell script (\"rm -f \" & quoted form of (system \
+						 attribute \"SH_TARGET\")) with administrator \
+						 privileges",
 					])
 					.status()
 					.await
-					.map_err(|E| format!("uninstallShellCommand: osascript failed: {E}"))?;
+					.map_err(|E| {
+						format!("uninstallShellCommand: osascript failed: {E}")
+					})?;
 
 				if Status.success() {
 					return Ok(Value::Bool(true));

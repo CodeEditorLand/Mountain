@@ -14,18 +14,25 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(_RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	_RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let TerminalId = match Arguments.first() {
 		Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
 
-		Some(Value::Object(Obj)) => Obj.get("id").and_then(Value::as_u64).unwrap_or(0),
+		Some(Value::Object(Obj)) => {
+			Obj.get("id").and_then(Value::as_u64).unwrap_or(0)
+		},
 
 		_ => 0,
 	};
 
 	dev_log!(
 		"terminal",
-		"[DetachFromProcess] id={} (PTY kept alive; output buffer accumulating for next attach)",
+		"[DetachFromProcess] id={} (PTY kept alive; output buffer \
+		 accumulating for next attach)",
 		TerminalId
 	);
 

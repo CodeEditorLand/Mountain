@@ -7,7 +7,9 @@ use tauri::Manager;
 use crate::{IPC::StatusReporter::Reporter::Struct as Reporter, dev_log};
 
 #[tauri::command]
-pub async fn mountain_start_service_discovery(app_handle:tauri::AppHandle) -> Result<(), String> {
+pub async fn mountain_start_service_discovery(
+	app_handle:tauri::AppHandle,
+) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: start_service_discovery");
 
 	if let Some(reporter) = app_handle.try_state::<Reporter>() {

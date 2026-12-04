@@ -19,8 +19,16 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterScmProviderRequest) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] Registering SCM provider: {}", Request.scm_id);
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:RegisterScmProviderRequest,
+) -> Result<Response<Empty>, Status> {
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Registering SCM provider: {}",
+		Request.scm_id
+	);
 
 	let Handle = Request
 		.scm_id
@@ -63,7 +71,8 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterScmProviderRequest) 
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonService] CreateSourceControl trait failed ({}); falling back to Sky emit",
+				"warn: [CocoonService] CreateSourceControl trait failed ({}); \
+				 falling back to Sky emit",
 				Error
 			);
 

@@ -45,7 +45,8 @@ use std::path::{Path, PathBuf};
 pub fn Parse() -> Option<PathBuf> {
 	let CliArgs:Vec<String> = std::env::args().collect();
 
-	let WorkspacePathArgument = CliArgs.iter().find(|Arg| Arg.ends_with(".code-workspace"));
+	let WorkspacePathArgument =
+		CliArgs.iter().find(|Arg| Arg.ends_with(".code-workspace"));
 
 	WorkspacePathArgument.map(|PathString| PathBuf::from(PathString))
 }
@@ -77,7 +78,9 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	while Index < CliArgs.len() {
 		let Argument = &CliArgs[Index];
 
-		if (Argument == "--folder" || Argument == "-F") && Index + 1 < CliArgs.len() {
+		if (Argument == "--folder" || Argument == "-F")
+			&& Index + 1 < CliArgs.len()
+		{
 			Collected.push(PathBuf::from(&CliArgs[Index + 1]));
 
 			Index += 2;
@@ -86,7 +89,8 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 		}
 
 		// Positional existing-directory argument. Skip flags + workspace files.
-		if !Argument.starts_with('-') && !Argument.ends_with(".code-workspace") {
+		if !Argument.starts_with('-') && !Argument.ends_with(".code-workspace")
+		{
 			let Candidate = PathBuf::from(Argument);
 
 			if Candidate.is_dir() {
@@ -177,7 +181,11 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 		.into_iter()
 		.filter_map(|Path| {
 			if !Path.is_dir() {
-				eprintln!("[LandFix:WsInit] Skipping non-directory workspace folder: {}", Path.display());
+				eprintln!(
+					"[LandFix:WsInit] Skipping non-directory workspace \
+					 folder: {}",
+					Path.display()
+				);
 
 				return None;
 			}
@@ -211,7 +219,11 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 			return Some(Uri.to_string());
 		}
 
-		if let Some(Path) = Entry.get("folderUri").and_then(|V| V.get("path")).and_then(|V| V.as_str()) {
+		if let Some(Path) = Entry
+			.get("folderUri")
+			.and_then(|V| V.get("path"))
+			.and_then(|V| V.as_str())
+		{
 			return Some(Path.to_string());
 		}
 
@@ -229,7 +241,8 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 
 	let Raw = Workspaces.iter().find_map(Probe)?;
 
-	let Normalised = Raw.strip_prefix("file://").unwrap_or(Raw.as_str()).to_string();
+	let Normalised =
+		Raw.strip_prefix("file://").unwrap_or(Raw.as_str()).to_string();
 
 	let Candidate = PathBuf::from(&Normalised);
 

@@ -20,7 +20,25 @@ pub struct Struct {
 }
 
 impl Struct {
-	pub fn new(event_type:SecurityEventType::Enum, user_id:String, operation:String, details:Option<String>) -> Self {
-		Self { event_type, user_id, operation, timestamp:std::time::SystemTime::now(), details }
+	pub fn new(
+		event_type:SecurityEventType::Enum,
+
+		user_id:String,
+
+		operation:String,
+
+		details:Option<String>,
+	) -> Self {
+		Self {
+			event_type,
+
+			user_id,
+
+			operation,
+
+			timestamp:std::time::SystemTime::now(),
+
+			details,
+		}
 	}
 }

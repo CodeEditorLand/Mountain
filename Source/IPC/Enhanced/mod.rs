@@ -18,7 +18,8 @@ use std::collections::HashMap;
 
 use bincode::serde::encode_to_vec;
 
-// Import only the types, not the modules themselves (modules are already in scope via `pub mod`)
+// Import only the types, not the modules themselves (modules are already
+// in scope via `pub mod`)
 use crate::IPC::Enhanced::MessageCompressor::{
 	BatchConfig::Struct as BatchConfig,
 	CompressionAlgorithm::Enum as CompressionAlgorithm,
@@ -26,7 +27,10 @@ use crate::IPC::Enhanced::MessageCompressor::{
 };
 use crate::{
 	IPC::Enhanced::{
-		ConnectionPool::{PoolConfig::Struct as PoolConfig, PoolStats::Struct as PoolStats},
+		ConnectionPool::{
+			PoolConfig::Struct as PoolConfig,
+			PoolStats::Struct as PoolStats,
+		},
 		PerformanceDashboard::{
 			DashboardConfig::Struct as DashboardConfig,
 			DashboardStatistics::Struct as DashboardStatistics,
@@ -64,10 +68,16 @@ impl EnhancedIPCManager {
 		let dashboard_config = DashboardConfig::default();
 
 		Ok(Self {
-			compressor:MessageCompressor::Compressor::Struct::new(compressor_config),
+			compressor:MessageCompressor::Compressor::Struct::new(
+				compressor_config,
+			),
 			connection_pool:ConnectionPool::Pool::Struct::new(pool_config),
-			secure_channel:SecureMessageChannel::Channel::Struct::new(security_config)?,
-			performance_dashboard:PerformanceDashboard::Dashboard::Struct::new(dashboard_config),
+			secure_channel:SecureMessageChannel::Channel::Struct::new(
+				security_config,
+			)?,
+			performance_dashboard:PerformanceDashboard::Dashboard::Struct::new(
+				dashboard_config,
+			),
 		})
 	}
 
@@ -79,7 +89,10 @@ impl EnhancedIPCManager {
 
 		self.performance_dashboard.start().await?;
 
-		dev_log!("ipc", "[EnhancedIPCManager] All enhanced IPC features started");
+		dev_log!(
+			"ipc",
+			"[EnhancedIPCManager] All enhanced IPC features started"
+		);
 
 		Ok(())
 	}
@@ -92,7 +105,10 @@ impl EnhancedIPCManager {
 
 		self.performance_dashboard.stop().await?;
 
-		dev_log!("ipc", "[EnhancedIPCManager] All enhanced IPC features stopped");
+		dev_log!(
+			"ipc",
+			"[EnhancedIPCManager] All enhanced IPC features stopped"
+		);
 
 		Ok(())
 	}
@@ -120,7 +136,8 @@ impl EnhancedIPCManager {
 
 		let result = if use_encryption {
 			// Use secure channel
-			let encrypted = self.secure_channel.encrypt_message(message).await?;
+			let encrypted =
+				self.secure_channel.encrypt_message(message).await?;
 
 			self.send_encrypted_message(channel, &encrypted).await
 		} else if use_compression {
@@ -150,25 +167,55 @@ impl EnhancedIPCManager {
 	}
 
 	/// Send encrypted message
-	async fn send_encrypted_message(&self, channel:&str, _encrypted:&EncryptedMessage) -> Result<(), String> {
+	async fn send_encrypted_message(
+		&self,
+
+		channel:&str,
+
+		_encrypted:&EncryptedMessage,
+	) -> Result<(), String> {
 		// Implementation would integrate with existing IPC infrastructure
-		dev_log!("ipc", "[EnhancedIPCManager] Sending encrypted message on channel: {}", channel);
+		dev_log!(
+			"ipc",
+			"[EnhancedIPCManager] Sending encrypted message on channel: {}",
+			channel
+		);
 
 		Ok(())
 	}
 
 	/// Send compressed message
-	async fn send_compressed_message(&self, channel:&str, _data:&[u8]) -> Result<(), String> {
+	async fn send_compressed_message(
+		&self,
+
+		channel:&str,
+
+		_data:&[u8],
+	) -> Result<(), String> {
 		// Implementation would integrate with existing IPC infrastructure
-		dev_log!("ipc", "[EnhancedIPCManager] Sending compressed message on channel: {}", channel);
+		dev_log!(
+			"ipc",
+			"[EnhancedIPCManager] Sending compressed message on channel: {}",
+			channel
+		);
 
 		Ok(())
 	}
 
 	/// Send raw message
-	async fn send_raw_message(&self, channel:&str, _data:&[u8]) -> Result<(), String> {
+	async fn send_raw_message(
+		&self,
+
+		channel:&str,
+
+		_data:&[u8],
+	) -> Result<(), String> {
 		// Implementation would integrate with existing IPC infrastructure
-		dev_log!("ipc", "[EnhancedIPCManager] Sending raw message on channel: {}", channel);
+		dev_log!(
+			"ipc",
+			"[EnhancedIPCManager] Sending raw message on channel: {}",
+			channel
+		);
 
 		Ok(())
 	}
@@ -188,7 +235,8 @@ impl EnhancedIPCManager {
 
 			performance:dashboard_stats,
 
-			compression_ratio:self.compressor.get_batch_stats().total_size_bytes as f64,
+			compression_ratio:self.compressor.get_batch_stats().total_size_bytes
+				as f64,
 		}
 	}
 }
@@ -266,13 +314,20 @@ impl EnhancedIPCManager {
 		};
 
 		Self {
-			compressor:MessageCompressor::Compressor::Struct::new(compressor_config),
+			compressor:MessageCompressor::Compressor::Struct::new(
+				compressor_config,
+			),
 
 			connection_pool:ConnectionPool::Pool::Struct::new(pool_config),
 
-			secure_channel:SecureMessageChannel::Channel::Struct::new(security_config).unwrap(),
+			secure_channel:SecureMessageChannel::Channel::Struct::new(
+				security_config,
+			)
+			.unwrap(),
 
-			performance_dashboard:PerformanceDashboard::Dashboard::Struct::new(dashboard_config),
+			performance_dashboard:PerformanceDashboard::Dashboard::Struct::new(
+				dashboard_config,
+			),
 		}
 	}
 
@@ -324,13 +379,20 @@ impl EnhancedIPCManager {
 		};
 
 		Self {
-			compressor:MessageCompressor::Compressor::Struct::new(compressor_config),
+			compressor:MessageCompressor::Compressor::Struct::new(
+				compressor_config,
+			),
 
 			connection_pool:ConnectionPool::Pool::Struct::new(pool_config),
 
-			secure_channel:SecureMessageChannel::Channel::Struct::new(security_config).unwrap(),
+			secure_channel:SecureMessageChannel::Channel::Struct::new(
+				security_config,
+			)
+			.unwrap(),
 
-			performance_dashboard:PerformanceDashboard::Dashboard::Struct::new(dashboard_config),
+			performance_dashboard:PerformanceDashboard::Dashboard::Struct::new(
+				dashboard_config,
+			),
 		}
 	}
 }
@@ -343,7 +405,10 @@ impl EnhancedIPCManager {
 
 		_ipc_server:&crate::IPC::TauriIPCServer_Old::TauriIPCServer,
 	) -> Result<(), String> {
-		dev_log!("ipc", "[EnhancedIPCManager] Integrating with Tauri IPC server");
+		dev_log!(
+			"ipc",
+			"[EnhancedIPCManager] Integrating with Tauri IPC server"
+		);
 
 		// Register enhanced message handlers
 		// This would involve setting up callbacks and event handlers
@@ -355,10 +420,15 @@ impl EnhancedIPCManager {
 	/// Create enhanced message handler
 	pub async fn create_enhanced_handler(
 		&self,
-	) -> impl Fn(crate::IPC::TauriIPCServer_Old::TauriIPCMessage) -> Result<(), String> {
+	) -> impl Fn(crate::IPC::TauriIPCServer_Old::TauriIPCMessage) -> Result<(), String>
+	{
 		// Return a closure that handles messages with enhanced features
 		|message:crate::IPC::TauriIPCServer_Old::TauriIPCMessage| {
-			dev_log!("ipc", "[EnhancedIPCManager] Handling message on channel: {}", message.channel);
+			dev_log!(
+				"ipc",
+				"[EnhancedIPCManager] Handling message on channel: {}",
+				message.channel
+			);
 
 			Ok(())
 		}
@@ -390,7 +460,10 @@ mod tests {
 	async fn test_high_security_config() {
 		let manager = EnhancedIPCManager::high_security_config();
 
-		assert_eq!(manager.secure_channel.config.key_rotation_interval_hours, 1);
+		assert_eq!(
+			manager.secure_channel.config.key_rotation_interval_hours,
+			1
+		);
 	}
 
 	#[tokio::test]

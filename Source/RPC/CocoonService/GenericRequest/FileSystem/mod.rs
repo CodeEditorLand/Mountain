@@ -5,13 +5,27 @@ use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::{GenericResponse, RpcError};
 
-pub(super) fn OkResponse(RequestId:u64, Value:&impl serde::Serialize) -> Response<GenericResponse> {
+pub(super) fn OkResponse(
+	RequestId:u64,
+
+	Value:&impl serde::Serialize,
+) -> Response<GenericResponse> {
 	let Bytes = serde_json::to_vec(Value).unwrap_or_default();
 
-	Response::new(GenericResponse { request_identifier:RequestId, result:Bytes, error:None })
+	Response::new(GenericResponse {
+		request_identifier:RequestId,
+		result:Bytes,
+		error:None,
+	})
 }
 
-pub(super) fn ErrResponse(RequestId:u64, Code:i32, Message:String) -> Response<GenericResponse> {
+pub(super) fn ErrResponse(
+	RequestId:u64,
+
+	Code:i32,
+
+	Message:String,
+) -> Response<GenericResponse> {
 	Response::new(GenericResponse {
 		request_identifier:RequestId,
 		result:Vec::new(),

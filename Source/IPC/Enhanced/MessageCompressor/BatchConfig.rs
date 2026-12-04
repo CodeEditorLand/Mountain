@@ -4,7 +4,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::Enhanced::MessageCompressor::{CompressionAlgorithm, CompressionLevel};
+use crate::IPC::Enhanced::MessageCompressor::{
+	CompressionAlgorithm,
+	CompressionLevel,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {

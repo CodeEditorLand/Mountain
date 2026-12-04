@@ -33,6 +33,8 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 			)
 		},
 
-		Err(Error) => super::ErrResponse(RequestId, -32000, format!("stat: {}", Error)),
+		Err(Error) => {
+			super::ErrResponse(RequestId, -32000, format!("stat: {}", Error))
+		},
 	}
 }

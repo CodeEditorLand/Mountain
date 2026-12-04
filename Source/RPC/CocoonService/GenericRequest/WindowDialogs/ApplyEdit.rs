@@ -5,7 +5,13 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
+pub fn Fn(
+	RequestId:u64,
+
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
 	let Uri = Params
 		.get("uri")
 		.and_then(|V| V.get("value").or(Some(V)))

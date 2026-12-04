@@ -24,10 +24,30 @@ pub struct Struct {
 }
 
 impl Struct {
-	pub fn New(Name:String, Permissions:Vec<String>, Description:String) -> Self {
-		let UniquePermissions:Vec<String> = Permissions.into_iter().collect::<HashSet<String>>().into_iter().collect();
+	pub fn New(
+		Name:String,
 
-		Self { Name, Permissions:UniquePermissions, Description, ParentRole:None, Priority:0 }
+		Permissions:Vec<String>,
+
+		Description:String,
+	) -> Self {
+		let UniquePermissions:Vec<String> = Permissions
+			.into_iter()
+			.collect::<HashSet<String>>()
+			.into_iter()
+			.collect();
+
+		Self {
+			Name,
+
+			Permissions:UniquePermissions,
+
+			Description,
+
+			ParentRole:None,
+
+			Priority:0,
+		}
 	}
 
 	pub fn NewWithParent(
@@ -41,7 +61,11 @@ impl Struct {
 
 		Priority:u32,
 	) -> Self {
-		let UniquePermissions:Vec<String> = Permissions.into_iter().collect::<HashSet<String>>().into_iter().collect();
+		let UniquePermissions:Vec<String> = Permissions
+			.into_iter()
+			.collect::<HashSet<String>>()
+			.into_iter()
+			.collect();
 
 		Self {
 			Name,
@@ -60,25 +84,41 @@ impl Struct {
 		if !self.Permissions.contains(&Permission) {
 			self.Permissions.push(Permission.clone());
 
-			dev_log!("ipc", "[Role] Added permission '{}' to role '{}'", Permission, self.Name);
+			dev_log!(
+				"ipc",
+				"[Role] Added permission '{}' to role '{}'",
+				Permission,
+				self.Name
+			);
 		}
 
 		self
 	}
 
-	pub fn AddPermissions(mut self, Permissions:impl IntoIterator<Item = String>) -> Self {
+	pub fn AddPermissions(
+		mut self,
+
+		Permissions:impl IntoIterator<Item = String>,
+	) -> Self {
 		for Permission in Permissions {
 			if !self.Permissions.contains(&Permission) {
 				self.Permissions.push(Permission.clone());
 
-				dev_log!("ipc", "[Role] Added permission '{}' to role '{}'", Permission, self.Name);
+				dev_log!(
+					"ipc",
+					"[Role] Added permission '{}' to role '{}'",
+					Permission,
+					self.Name
+				);
 			}
 		}
 
 		self
 	}
 
-	pub fn HasPermission(&self, Permission:&str) -> bool { self.Permissions.contains(&Permission.to_string()) }
+	pub fn HasPermission(&self, Permission:&str) -> bool {
+		self.Permissions.contains(&Permission.to_string())
+	}
 
 	pub fn PermissionCount(&self) -> usize { self.Permissions.len() }
 
@@ -102,13 +142,17 @@ impl Struct {
 
 			if !Permission.contains('.') {
 				return Err(format!(
-					"Permission '{}' must contain a dot separating category and action",
+					"Permission '{}' must contain a dot separating category \
+					 and action",
 					Permission
 				));
 			}
 
 			if Permission.contains(|c:char| c.is_whitespace()) {
-				return Err(format!("Permission '{}' cannot contain whitespace", Permission));
+				return Err(format!(
+					"Permission '{}' cannot contain whitespace",
+					Permission
+				));
 			}
 		}
 

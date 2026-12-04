@@ -1,13 +1,17 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName.starts_with("UserInterface.") || MethodName.starts_with("Window.")
+	MethodName.starts_with("UserInterface.")
+		|| MethodName.starts_with("Window.")
 }
 
 use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires::Requires,
-	UserInterface::{DTO::MessageSeverity::MessageSeverity, UserInterfaceProvider::UserInterfaceProvider},
+	UserInterface::{
+		DTO::MessageSeverity::MessageSeverity,
+		UserInterfaceProvider::UserInterfaceProvider,
+	},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -22,13 +26,18 @@ use crate::{
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"UserInterface.ShowMessage" => {
 			crate::effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let provider:Arc<dyn UserInterfaceProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn UserInterfaceProvider> =
+					run_time.Environment.Require();
 
 				let severity_str = string_at_or(&Parameters, 0, "info");
 
@@ -52,7 +61,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"UserInterface.ShowQuickPick" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn UserInterfaceProvider> =
+					run_time.Environment.Require();
 
 				let items = Parameters
 					.get(0)
@@ -73,6 +83,7 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						match serde_json::from_value::<
 							CommonLibrary::UserInterface::DTO::QuickPickOptionsDTO::QuickPickOptionsDTO,
 						>(V.clone())
+
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
@@ -96,12 +107,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"UserInterface.ShowInputBox" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn UserInterfaceProvider> =
+					run_time.Environment.Require();
 
-				let options = if let Some(Value::Object(obj)) = Parameters.get(0) {
+				let options = if let Some(Value::Object(obj)) =
+					Parameters.get(0)
+				{
 					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::InputBoxOptionsDTO::InputBoxOptionsDTO,
 					>(Value::Object(obj.clone()))
+
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
@@ -124,12 +139,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"UserInterface.ShowOpenDialog" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn UserInterfaceProvider> =
+					run_time.Environment.Require();
 
-				let options = if let Some(Value::Object(obj)) = Parameters.get(0) {
+				let options = if let Some(Value::Object(obj)) =
+					Parameters.get(0)
+				{
 					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::OpenDialogOptionsDTO::OpenDialogOptionsDTO,
 					>(Value::Object(obj.clone()))
+
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
@@ -152,12 +171,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"UserInterface.ShowSaveDialog" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn UserInterfaceProvider> =
+					run_time.Environment.Require();
 
-				let options = if let Some(Value::Object(obj)) = Parameters.get(0) {
+				let options = if let Some(Value::Object(obj)) =
+					Parameters.get(0)
+				{
 					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO,
 					>(Value::Object(obj.clone()))
+
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {

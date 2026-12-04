@@ -10,7 +10,11 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:InitExtensionHostRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:InitExtensionHostRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Initializing extension host with {} workspace folders",
@@ -26,7 +30,11 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:InitExtensionHostRequest) ->
 		);
 	}
 
-	dev_log!("cocoon", "[CocoonService] Configuration: {} keys", Request.configuration.len());
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Configuration: {} keys",
+		Request.configuration.len()
+	);
 
 	let Folders:Vec<WorkspaceFolderStateDTO> = Request
 		.workspace_folders
@@ -35,14 +43,18 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:InitExtensionHostRequest) ->
 		.filter_map(|(Index, F)| {
 			let URI = F.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-			url::Url::parse(URI)
-				.ok()
-				.and_then(|Parsed| WorkspaceFolderStateDTO::New(Parsed, F.name.clone(), Index).ok())
+			url::Url::parse(URI).ok().and_then(|Parsed| {
+				WorkspaceFolderStateDTO::New(Parsed, F.name.clone(), Index).ok()
+			})
 		})
 		.collect();
 
 	if !Folders.is_empty() {
-		Service.environment.ApplicationState.Workspace.SetWorkspaceFolders(Folders);
+		Service
+			.environment
+			.ApplicationState
+			.Workspace
+			.SetWorkspaceFolders(Folders);
 
 		dev_log!(
 			"cocoon",

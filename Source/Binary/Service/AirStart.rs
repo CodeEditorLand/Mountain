@@ -38,7 +38,11 @@ const AIR_GRPC_ADDRESS:&str = "[::1]:50053";
 /// Spawn is gated on:
 ///   - The `AirIntegration` Cargo feature (compile-time).
 ///   - The `Spawn` env var (runtime; mirrors `CocoonStart` semantics).
-pub async fn Fn(_ApplicationHandle:&AppHandle, _Environment:&Arc<MountainEnvironment>) -> Result<(), String> {
+pub async fn Fn(
+	_ApplicationHandle:&AppHandle,
+
+	_Environment:&Arc<MountainEnvironment>,
+) -> Result<(), String> {
 	// Atom N1 mirror: respect the `Spawn=false` env that disables
 	// sidecar spawn for tests and the smallest-shippable-surface
 	// Mountain-only profile.
@@ -50,14 +54,16 @@ pub async fn Fn(_ApplicationHandle:&AppHandle, _Environment:&Arc<MountainEnviron
 
 	#[cfg(feature = "AirIntegration")]
 	{
-		LaunchAndConnectAir(_ApplicationHandle.clone(), _Environment.clone()).await
+		LaunchAndConnectAir(_ApplicationHandle.clone(), _Environment.clone())
+			.await
 	}
 
 	#[cfg(not(feature = "AirIntegration"))]
 	{
 		dev_log!(
 			"grpc",
-			"[AirStart] AirIntegration feature disabled; skipping spawn (workbench runs without Air)"
+			"[AirStart] AirIntegration feature disabled; skipping spawn \
+			 (workbench runs without Air)"
 		);
 
 		Ok(())
@@ -65,7 +71,11 @@ pub async fn Fn(_ApplicationHandle:&AppHandle, _Environment:&Arc<MountainEnviron
 }
 
 #[cfg(feature = "AirIntegration")]
-async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<MountainEnvironment>) -> Result<(), String> {
+async fn LaunchAndConnectAir(
+	ApplicationHandle:AppHandle,
+
+	_Environment:Arc<MountainEnvironment>,
+) -> Result<(), String> {
 	use std::path::PathBuf;
 
 	use tauri::Manager;
@@ -86,7 +96,10 @@ async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<Mount
 		.ok()
 		.filter(|P| P.exists())
 		.or_else(|| {
-			let Candidate = std::env::var("CARGO_TARGET_DIR").map(PathBuf::from).ok()?.join("Air");
+			let Candidate = std::env::var("CARGO_TARGET_DIR")
+				.map(PathBuf::from)
+				.ok()?
+				.join("Air");
 
 			Candidate.exists().then_some(Candidate)
 		})
@@ -95,12 +108,14 @@ async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<Mount
 			// hop to the sibling element: Element/Air/Target/<profile>/Air.
 			let ExeDir = std::env::current_exe().ok()?.parent()?.to_path_buf();
 
-			let Candidate = ExeDir.join(format!("../../../Air/Target/{Profile}/Air"));
+			let Candidate =
+				ExeDir.join(format!("../../../Air/Target/{Profile}/Air"));
 
 			Candidate.exists().then_some(Candidate)
 		})
 		.or_else(|| {
-			let Candidate = PathBuf::from(format!("Element/Air/Target/{Profile}/Air"));
+			let Candidate =
+				PathBuf::from(format!("Element/Air/Target/{Profile}/Air"));
 
 			Candidate.exists().then_some(Candidate)
 		});
@@ -111,29 +126,33 @@ async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<Mount
 		None => {
 			dev_log!(
 				"grpc",
-				"warn: [AirStart] Air binary not found in resources or target/debug; running without Air"
+				"warn: [AirStart] Air binary not found in resources or \
+				 target/debug; running without Air"
 			);
 
 			return Ok(());
 		},
 	};
 
-	dev_log!("grpc", "[AirStart] Spawning Air binary at: {}", BinaryPath.display());
+	dev_log!(
+		"grpc",
+		"[AirStart] Spawning Air binary at: {}",
+		BinaryPath.display()
+	);
 
 	// Spawn detached so Air's lifecycle is independent of Mountain's
 	// boot path. Mountain holds no Child handle - Air manages its own
 	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
 	let SpawnResult = tokio::process::Command::new(&BinaryPath)
 		.env("AIR_GRPC_ADDRESS", AIR_GRPC_ADDRESS)
-
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 		// `AIR_` + `grpc.bind_address`); `AIR_GRPC_ADDRESS` above is kept
 		// for the AirClient-side convention.
 		.env("AIR_GRPC_BIND_ADDRESS", AIR_GRPC_ADDRESS)
 		.env(
 			"AIR_LOG_DIR",
-
-			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| "/tmp/air-log".to_string()),
+			std::env::var("AIR_LOG_DIR")
+				.unwrap_or_else(|_| "/tmp/air-log".to_string()),
 		)
 		.stdin(std::process::Stdio::null())
 		.stdout(std::process::Stdio::piped())
@@ -144,7 +163,12 @@ async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<Mount
 		Ok(C) => C,
 
 		Err(Error) => {
-			dev_log!("grpc", "warn: [AirStart] Failed to spawn Air ({}); running without Air", Error);
+			dev_log!(
+				"grpc",
+				"warn: [AirStart] Failed to spawn Air ({}); running without \
+				 Air",
+				Error
+			);
 
 			return Ok(());
 		},
@@ -184,8 +208,12 @@ async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<Mount
 	// zombie around when Air exits.
 	tokio::spawn(async move {
 		match Child.wait().await {
-			Ok(Status) => dev_log!("grpc", "[AirStart] Air exited (status={:?})", Status),
-			Err(Error) => dev_log!("grpc", "warn: [AirStart] Air wait error: {}", Error),
+			Ok(Status) => {
+				dev_log!("grpc", "[AirStart] Air exited (status={:?})", Status)
+			},
+			Err(Error) => {
+				dev_log!("grpc", "warn: [AirStart] Air wait error: {}", Error)
+			},
 		}
 	});
 
@@ -195,15 +223,25 @@ async fn LaunchAndConnectAir(ApplicationHandle:AppHandle, _Environment:Arc<Mount
 
 	let Address = format!("http://{}", AIR_GRPC_ADDRESS);
 
-	match ::Vine::Client::ConnectToSideCar::Fn(SideCarIdentifier.clone(), Address.clone()).await {
+	match ::Vine::Client::ConnectToSideCar::Fn(
+		SideCarIdentifier.clone(),
+		Address.clone(),
+	)
+	.await
+	{
 		Ok(()) => {
-			dev_log!("grpc", "[AirStart] Air gRPC connection established at {}", Address);
+			dev_log!(
+				"grpc",
+				"[AirStart] Air gRPC connection established at {}",
+				Address
+			);
 		},
 
 		Err(Error) => {
 			dev_log!(
 				"grpc",
-				"warn: [AirStart] Air spawned but gRPC connect failed ({}); workbench continues in degraded mode",
+				"warn: [AirStart] Air spawned but gRPC connect failed ({}); \
+				 workbench continues in degraded mode",
 				Error
 			);
 		},

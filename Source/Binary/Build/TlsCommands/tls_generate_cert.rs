@@ -15,7 +15,11 @@ use crate::{
 };
 
 #[tauri::command]
-pub async fn tls_generate_cert(app_handle:AppHandle, hostname:String) -> Result<CertificateGenerationResult, String> {
+pub async fn tls_generate_cert(
+	app_handle:AppHandle,
+
+	hostname:String,
+) -> Result<CertificateGenerationResult, String> {
 	dev_log!("security", "generating certificate for {}", hostname);
 
 	let state = app_handle
@@ -24,7 +28,9 @@ pub async fn tls_generate_cert(app_handle:AppHandle, hostname:String) -> Result<
 
 	let cert_manager = state.clone();
 
-	let manager = cert_manager.lock().map_err(|e| format!("Failed to acquire lock: {}", e))?;
+	let manager = cert_manager
+		.lock()
+		.map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
 	let hostname_clone = hostname.clone();
 

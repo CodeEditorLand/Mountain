@@ -7,9 +7,18 @@
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::{IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	dev_log,
+};
 
-pub fn Fn(ApplicationHandle:&AppHandle, command:&str, Arguments:&[Value]) -> Result<Value, String> {
+pub fn Fn(
+	ApplicationHandle:&AppHandle,
+
+	command:&str,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
 	let Path = arg_string(Arguments, 0);

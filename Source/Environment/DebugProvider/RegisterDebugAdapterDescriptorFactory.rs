@@ -24,7 +24,8 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
-		"[DebugProvider] Registering DebugAdapterDescriptorFactory for type '{}' (handle: {}, sidecar: {})",
+		"[DebugProvider] Registering DebugAdapterDescriptorFactory for type \
+		 '{}' (handle: {}, sidecar: {})",
 		DebugType,
 		FactoryHandle,
 		SideCarIdentifier
@@ -35,7 +36,11 @@ pub(crate) async fn Fn(
 		.ApplicationState
 		.Feature
 		.Debug
-		.RegisterDebugAdapterDescriptorFactory(DebugType, FactoryHandle, SideCarIdentifier)
+		.RegisterDebugAdapterDescriptorFactory(
+			DebugType,
+			FactoryHandle,
+			SideCarIdentifier,
+		)
 		.map_err(|e| CommonError::Unknown { Description:e })?;
 
 	Ok(())

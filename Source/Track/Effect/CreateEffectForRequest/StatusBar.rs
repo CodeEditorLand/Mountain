@@ -9,34 +9,50 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires::Requires,
-	StatusBar::{DTO::StatusBarEntryDTO::StatusBarEntryDTO, StatusBarProvider::StatusBarProvider},
+	StatusBar::{
+		DTO::StatusBarEntryDTO::StatusBarEntryDTO,
+		StatusBarProvider::StatusBarProvider,
+	},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{obj_bool, obj_f64, obj_str, string_at},
+	CreateEffectForRequest::Utilities::Params::{
+		obj_bool,
+		obj_f64,
+		obj_str,
+		string_at,
+	},
 	MappedEffectType::MappedEffect,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$statusBar:set" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProvider> =
+					run_time.Environment.Require();
 
 				// The extension host serialises this as an object with named
 				// fields, matching the shape used by the RPC
 				// layer (EntryIdentifier = id).
 				let Parameters = Parameters.clone();
 
-				let entry_id = Parameters
-					.get("id")
-					.and_then(Value::as_str)
-					.ok_or_else(|| "$statusBar:set: missing 'id' field".to_string())?;
+				let entry_id =
+					Parameters.get("id").and_then(Value::as_str).ok_or_else(
+						|| "$statusBar:set: missing 'id' field".to_string(),
+					)?;
 
-				let item_id = Parameters.get("itemId").and_then(Value::as_str).unwrap_or(entry_id);
+				let item_id = Parameters
+					.get("itemId")
+					.and_then(Value::as_str)
+					.unwrap_or(entry_id);
 
 				let ext_id = obj_str(&Parameters, "extensionId");
 
@@ -48,13 +64,15 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				let color = Parameters.get("color").cloned();
 
-				let background_color = Parameters.get("backgroundColor").cloned();
+				let background_color =
+					Parameters.get("backgroundColor").cloned();
 
 				let is_aligned_left = obj_bool(&Parameters, "alignLeft");
 
 				let priority = obj_f64(&Parameters, "priority");
 
-				let accessibility = Parameters.get("accessibilityInformation").cloned();
+				let accessibility =
+					Parameters.get("accessibilityInformation").cloned();
 
 				let entry = StatusBarEntryDTO {
 					EntryIdentifier:entry_id.to_string(),
@@ -82,7 +100,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$statusBar:dispose" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProvider> =
+					run_time.Environment.Require();
 
 				// Require a non-empty id - a missing id would silently target
 				// the wrong entry (previously fell back to the
@@ -91,7 +110,10 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					.get(0)
 					.and_then(Value::as_str)
 					.filter(|s| !s.is_empty())
-					.ok_or_else(|| "$statusBar:dispose: missing or empty entry id".to_string())?;
+					.ok_or_else(|| {
+						"$statusBar:dispose: missing or empty entry id"
+							.to_string()
+					})?;
 
 				provider
 					.DisposeStatusBarEntry(id.to_string())
@@ -110,12 +132,15 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 		// status bar text never updates after the initial create.
 		"setStatusBarText" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProvider> =
+					run_time.Environment.Require();
 
 				let item_id = obj_str(&Parameters, "itemId");
 
 				if item_id.is_empty() {
-					return Err("setStatusBarText: missing 'itemId' field".to_string());
+					return Err(
+						"setStatusBarText: missing 'itemId' field".to_string()
+					);
 				}
 
 				let text = obj_str(&Parameters, "text").to_string();
@@ -133,13 +158,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$setStatusBarMessage" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProvider> =
+					run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
 					.and_then(Value::as_str)
 					.filter(|s| !s.is_empty())
-					.ok_or_else(|| "$setStatusBarMessage: missing or empty message id".to_string())?;
+					.ok_or_else(|| {
+						"$setStatusBarMessage: missing or empty message id"
+							.to_string()
+					})?;
 
 				let text = string_at(&Parameters, 1);
 
@@ -153,13 +182,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$disposeStatusBarMessage" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn StatusBarProvider> =
+					run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
 					.and_then(Value::as_str)
 					.filter(|s| !s.is_empty())
-					.ok_or_else(|| "$disposeStatusBarMessage: missing or empty message id".to_string())?;
+					.ok_or_else(|| {
+						"$disposeStatusBarMessage: missing or empty message id"
+							.to_string()
+					})?;
 
 				provider
 					.DisposeStatusBarMessage(message_id.to_string())

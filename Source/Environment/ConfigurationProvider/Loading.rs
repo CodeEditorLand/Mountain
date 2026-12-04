@@ -54,8 +54,10 @@ struct CachedSettingsValue {
 	Parsed:Value,
 }
 
-fn SettingsFileCache() -> &'static Mutex<HashMap<PathBuf, CachedSettingsValue>> {
-	static CACHE:OnceLock<Mutex<HashMap<PathBuf, CachedSettingsValue>>> = OnceLock::new();
+fn SettingsFileCache() -> &'static Mutex<HashMap<PathBuf, CachedSettingsValue>>
+{
+	static CACHE:OnceLock<Mutex<HashMap<PathBuf, CachedSettingsValue>>> =
+		OnceLock::new();
 
 	CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
@@ -80,21 +82,31 @@ pub(super) async fn read_and_parse_configuration_file(
 		// file was read within the TTL window.
 		if let Ok(Guard) = SettingsFileCache().lock() {
 			if let Some(Entry) = Guard.get(p) {
-				if Entry.StoredAt.elapsed() < Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS) {
+				if Entry.StoredAt.elapsed()
+					< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS)
+				{
 					return Ok(Entry.Parsed.clone());
 				}
 			}
 		}
 
-		let runtime = environment.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+		let runtime = environment
+			.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
 
 		if let Ok(bytes) = runtime.Run(ReadFile(p.clone())).await {
-			let Parsed = serde_json::from_slice(&bytes).unwrap_or_else(|_| Value::Object(Map::new()));
+			let Parsed = serde_json::from_slice(&bytes)
+				.unwrap_or_else(|_| Value::Object(Map::new()));
 
 			if let Ok(mut Guard) = SettingsFileCache().lock() {
 				Guard.insert(
 					p.clone(),
-					CachedSettingsValue { StoredAt:Instant::now(), Parsed:Parsed.clone() },
+					CachedSettingsValue {
+						StoredAt:Instant::now(),
+						Parsed:Parsed.clone(),
+					},
 				);
 			}
 
@@ -107,13 +119,17 @@ pub(super) async fn read_and_parse_configuration_file(
 
 /// Logic to load and merge all configuration files into the effective
 /// configuration stored in `ApplicationState`.
-pub async fn Fn(environment:&crate::Environment::MountainEnvironment::MountainEnvironment) -> Result<(), CommonError> {
+pub async fn Fn(
+	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+) -> Result<(), CommonError> {
 	dev_log!(
 		"config",
-		"[ConfigurationProvider] Re-initializing and merging all configurations..."
+		"[ConfigurationProvider] Re-initializing and merging all \
+		 configurations..."
 	);
 
-	let default_config = collect_default_configurations(&environment.ApplicationState)?;
+	let default_config =
+		collect_default_configurations(&environment.ApplicationState)?;
 
 	let user_settings_path = environment
 		.ApplicationHandle
@@ -122,11 +138,22 @@ pub async fn Fn(environment:&crate::Environment::MountainEnvironment::MountainEn
 		.map(|p| p.join("settings.json"))
 		.ok();
 
-	let workspace_settings_path = environment.ApplicationState.Workspace.WorkspaceConfigurationPath.lock().clone();
+	let workspace_settings_path = environment
+		.ApplicationState
+		.Workspace
+		.WorkspaceConfigurationPath
+		.lock()
+		.clone();
 
-	let user_config = read_and_parse_configuration_file(environment, &user_settings_path).await?;
+	let user_config =
+		read_and_parse_configuration_file(environment, &user_settings_path)
+			.await?;
 
-	let workspace_config = read_and_parse_configuration_file(environment, &workspace_settings_path).await?;
+	let workspace_config = read_and_parse_configuration_file(
+		environment,
+		&workspace_settings_path,
+	)
+	.await?;
 
 	// A true deep merge is required here. The merge order matches the cascade:
 	// Default (base) → User (overrides default) → Workspace (overrides user)
@@ -135,14 +162,23 @@ pub async fn Fn(environment:&crate::Environment::MountainEnvironment::MountainEn
 	if let Some(user_map) = user_config.as_object() {
 		for (key, value) in user_map {
 			// Deep merge nested objects, shallow merge at root level
-			if value.is_object() && merged.get(key.as_str()).is_some_and(|v| v.is_object()) {
-				if let (Some(user_value), Some(_base_value)) =
-					(value.as_object(), merged.get(key.as_str()).and_then(|v| v.as_object()))
-				{
+			if value.is_object()
+				&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
+			{
+				if let (Some(user_value), Some(_base_value)) = (
+					value.as_object(),
+					merged.get(key.as_str()).and_then(|v| v.as_object()),
+				) {
 					for (inner_key, inner_value) in user_value {
-						merged.get_mut(key.as_str()).and_then(|v| v.as_object_mut()).map(|m| {
-							m.insert(inner_key.clone(), inner_value.clone());
-						});
+						merged
+							.get_mut(key.as_str())
+							.and_then(|v| v.as_object_mut())
+							.map(|m| {
+								m.insert(
+									inner_key.clone(),
+									inner_value.clone(),
+								);
+							});
 					}
 				}
 			} else {
@@ -153,14 +189,23 @@ pub async fn Fn(environment:&crate::Environment::MountainEnvironment::MountainEn
 
 	if let Some(workspace_map) = workspace_config.as_object() {
 		for (key, value) in workspace_map {
-			if value.is_object() && merged.get(key.as_str()).is_some_and(|v| v.is_object()) {
-				if let (Some(workspace_value), Some(_base_value)) =
-					(value.as_object(), merged.get(key.as_str()).and_then(|v| v.as_object()))
-				{
+			if value.is_object()
+				&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
+			{
+				if let (Some(workspace_value), Some(_base_value)) = (
+					value.as_object(),
+					merged.get(key.as_str()).and_then(|v| v.as_object()),
+				) {
 					for (inner_key, inner_value) in workspace_value {
-						merged.get_mut(key.as_str()).and_then(|v| v.as_object_mut()).map(|m| {
-							m.insert(inner_key.clone(), inner_value.clone());
-						});
+						merged
+							.get_mut(key.as_str())
+							.and_then(|v| v.as_object_mut())
+							.map(|m| {
+								m.insert(
+									inner_key.clone(),
+									inner_value.clone(),
+								);
+							});
 					}
 				}
 			} else {
@@ -171,13 +216,16 @@ pub async fn Fn(environment:&crate::Environment::MountainEnvironment::MountainEn
 
 	let configuration_size = merged.len();
 
-	let final_config = MergedConfigurationStateDTO::Create(Value::Object(merged));
+	let final_config =
+		MergedConfigurationStateDTO::Create(Value::Object(merged));
 
-	*environment.ApplicationState.Configuration.GlobalConfiguration.lock() = final_config.Data;
+	*environment.ApplicationState.Configuration.GlobalConfiguration.lock() =
+		final_config.Data;
 
 	dev_log!(
 		"config",
-		"[ConfigurationProvider] Configuration merged successfully with {} top-level keys.",
+		"[ConfigurationProvider] Configuration merged successfully with {} \
+		 top-level keys.",
 		configuration_size
 	);
 
@@ -223,7 +271,13 @@ pub(super) fn collect_default_configurations(
 ) -> Result<Value, CommonError> {
 	let mut default_config = Map::new();
 
-	for extension in application_state.Extension.ScannedExtensions.ScannedExtensions.lock().values() {
+	for extension in application_state
+		.Extension
+		.ScannedExtensions
+		.ScannedExtensions
+		.lock()
+		.values()
+	{
 		let Some(contributes) = &extension.Contributes else {
 			continue;
 		};
@@ -240,7 +294,9 @@ pub(super) fn collect_default_configurations(
 		};
 
 		for block in blocks {
-			let Some(properties) = block.get("properties").and_then(|p| p.as_object()) else {
+			let Some(properties) =
+				block.get("properties").and_then(|p| p.as_object())
+			else {
 				continue;
 			};
 
@@ -249,7 +305,11 @@ pub(super) fn collect_default_configurations(
 					continue;
 				};
 
-				InsertDottedDefault(&mut default_config, DottedKey, default.clone());
+				InsertDottedDefault(
+					&mut default_config,
+					DottedKey,
+					default.clone(),
+				);
 			}
 		}
 	}
@@ -261,7 +321,13 @@ pub(super) fn collect_default_configurations(
 /// creating intermediate object nodes as needed. Mirrors
 /// `inspect_configuration_value`'s `try_fold` traversal so a lookup
 /// for `git.enabled` finds `target["git"]["enabled"]`.
-fn InsertDottedDefault(target:&mut Map<String, Value>, dotted:&str, value:Value) {
+fn InsertDottedDefault(
+	target:&mut Map<String, Value>,
+
+	dotted:&str,
+
+	value:Value,
+) {
 	let parts:Vec<&str> = dotted.split('.').collect();
 
 	if parts.is_empty() {
@@ -276,7 +342,9 @@ fn InsertDottedDefault(target:&mut Map<String, Value>, dotted:&str, value:Value)
 
 	let head = parts[0];
 
-	let entry = target.entry(head.to_string()).or_insert_with(|| Value::Object(Map::new()));
+	let entry = target
+		.entry(head.to_string())
+		.or_insert_with(|| Value::Object(Map::new()));
 
 	if !entry.is_object() {
 		// Conflicting prior insert (e.g. another extension declared

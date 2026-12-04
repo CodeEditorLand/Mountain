@@ -17,7 +17,10 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>), CommonError> {
+) -> Result<
+	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
+	CommonError,
+> {
 	let Command = Descriptor
 		.get("command")
 		.and_then(Value::as_str)
@@ -32,19 +35,25 @@ pub(crate) async fn Fn(
 	let Args:Vec<String> = Descriptor
 		.get("args")
 		.and_then(Value::as_array)
-		.map(|A| A.iter().filter_map(|V| V.as_str().map(str::to_string)).collect())
+		.map(|A| {
+			A.iter().filter_map(|V| V.as_str().map(str::to_string)).collect()
+		})
 		.unwrap_or_default();
 
-	let OptionsValue = Descriptor.get("options").cloned().unwrap_or(Value::Null);
+	let OptionsValue =
+		Descriptor.get("options").cloned().unwrap_or(Value::Null);
 
-	let Cwd = OptionsValue.get("cwd").and_then(Value::as_str).map(str::to_string);
+	let Cwd =
+		OptionsValue.get("cwd").and_then(Value::as_str).map(str::to_string);
 
 	let EnvOverrides:Vec<(String, String)> = OptionsValue
 		.get("env")
 		.and_then(Value::as_object)
 		.map(|O| {
 			O.iter()
-				.filter_map(|(K, V)| V.as_str().map(|S| (K.clone(), S.to_string())))
+				.filter_map(|(K, V)| {
+					V.as_str().map(|S| (K.clone(), S.to_string()))
+				})
 				.collect()
 		})
 		.unwrap_or_default();
@@ -77,18 +86,34 @@ pub(crate) async fn Fn(
 	let Pid = Child.id();
 
 	let Stdin = Child.stdin.take().ok_or_else(|| {
-		CommonError::IPCError { Description:format!("Adapter for session {} had no stdin pipe", SessionID) }
+		CommonError::IPCError {
+			Description:format!(
+				"Adapter for session {} had no stdin pipe",
+				SessionID
+			),
+		}
 	})?;
 
 	let Stdout = Child.stdout.take().ok_or_else(|| {
-		CommonError::IPCError { Description:format!("Adapter for session {} had no stdout pipe", SessionID) }
+		CommonError::IPCError {
+			Description:format!(
+				"Adapter for session {} had no stdout pipe",
+				SessionID
+			),
+		}
 	})?;
 
 	let Stderr = Child.stderr.take().ok_or_else(|| {
-		CommonError::IPCError { Description:format!("Adapter for session {} had no stderr pipe", SessionID) }
+		CommonError::IPCError {
+			Description:format!(
+				"Adapter for session {} had no stderr pipe",
+				SessionID
+			),
+		}
 	})?;
 
-	let (Sender, mut Receiver) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+	let (Sender, mut Receiver) =
+		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
 
 	// Stdin writer task: drains the mpsc channel into the
 	// adapter's stdin. Closes when the channel's sender is
@@ -105,7 +130,8 @@ pub(crate) async fn Fn(
 			if let Err(Error) = Pipe.write_all(&Frame).await {
 				crate::dev_log!(
 					"exthost",
-					"warn: [DebugAdapter] stdin write failed for session {}: {}",
+					"warn: [DebugAdapter] stdin write failed for session {}: \
+					 {}",
 					StdinSessionId,
 					Error
 				);
@@ -116,7 +142,8 @@ pub(crate) async fn Fn(
 			if let Err(Error) = Pipe.flush().await {
 				crate::dev_log!(
 					"exthost",
-					"warn: [DebugAdapter] stdin flush failed for session {}: {}",
+					"warn: [DebugAdapter] stdin flush failed for session {}: \
+					 {}",
 					StdinSessionId,
 					Error
 				);
@@ -161,7 +188,8 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"exthost",
-							"warn: [DebugAdapter] stdout read failed for session {}: {}",
+							"warn: [DebugAdapter] stdout read failed for \
+							 session {}: {}",
 							StdoutSessionId,
 							Error
 						);
@@ -170,7 +198,8 @@ pub(crate) async fn Fn(
 					},
 				}
 
-				let Trimmed = Header.trim_end_matches("\r\n").trim_end_matches('\n');
+				let Trimmed =
+					Header.trim_end_matches("\r\n").trim_end_matches('\n');
 
 				if Trimmed.is_empty() {
 					break;
@@ -192,7 +221,8 @@ pub(crate) async fn Fn(
 			if let Err(Error) = Reader.read_exact(&mut Body).await {
 				crate::dev_log!(
 					"exthost",
-					"warn: [DebugAdapter] stdout body read failed for session {}: {}",
+					"warn: [DebugAdapter] stdout body read failed for session \
+					 {}: {}",
 					StdoutSessionId,
 					Error
 				);
@@ -200,7 +230,8 @@ pub(crate) async fn Fn(
 				return;
 			}
 
-			let Parsed:Value = serde_json::from_slice(&Body).unwrap_or(Value::Null);
+			let Parsed:Value =
+				serde_json::from_slice(&Body).unwrap_or(Value::Null);
 
 			let _ = StdoutHandle.emit(
 				"sky://debug/dap-message",
@@ -223,13 +254,19 @@ pub(crate) async fn Fn(
 		let mut Lines = BufReader::new(Stderr).lines();
 
 		while let Ok(Some(Line)) = Lines.next_line().await {
-			crate::dev_log!("exthost", "[DebugAdapter] stderr session={}: {}", StderrSessionId, Line);
+			crate::dev_log!(
+				"exthost",
+				"[DebugAdapter] stderr session={}: {}",
+				StderrSessionId,
+				Line
+			);
 		}
 	});
 
 	dev_log!(
 		"exthost",
-		"[DebugProvider] Spawned executable adapter for session '{}' pid={:?} command={:?}",
+		"[DebugProvider] Spawned executable adapter for session '{}' pid={:?} \
+		 command={:?}",
 		SessionID,
 		Pid,
 		Command

@@ -3,4 +3,6 @@
 use crate::Telemetry::FeatureFlags::GlobalRegistry;
 
 /// Public entry point for this module.
-pub fn Fn(FlagName:&str) -> bool { GlobalRegistry::REGISTRY.IsEnabled(FlagName) }
+pub fn Fn(FlagName:&str) -> bool {
+	GlobalRegistry::REGISTRY.IsEnabled(FlagName)
+}

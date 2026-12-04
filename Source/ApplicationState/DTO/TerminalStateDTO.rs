@@ -129,7 +129,15 @@ impl TerminalStateDTO {
 	/// * `DefaultShellPath` - Default shell if not specified
 	/// # Returns
 	/// Result containing the DTO or validation error
-	pub fn Create(Identifier:u64, Name:String, OptionsValue:&Value, DefaultShellPath:String) -> Result<Self, String> {
+	pub fn Create(
+		Identifier:u64,
+
+		Name:String,
+
+		OptionsValue:&Value,
+
+		DefaultShellPath:String,
+	) -> Result<Self, String> {
 		// Validate name length
 		if Name.len() > MAX_TERMINAL_NAME_LENGTH {
 			return Err(format!(
@@ -146,16 +154,26 @@ impl TerminalStateDTO {
 
 		// Validate shell path length
 		if ShellPath.len() > MAX_SHELL_PATH_LENGTH {
-			return Err(format!("Shell path exceeds maximum length of {} bytes", MAX_SHELL_PATH_LENGTH));
+			return Err(format!(
+				"Shell path exceeds maximum length of {} bytes",
+				MAX_SHELL_PATH_LENGTH
+			));
 		}
 
 		let ShellArguments = match OptionsValue.get("shellArgs") {
 			Some(Value::Array(Array)) => {
-				let Args:Vec<String> = Array.iter().filter_map(Value::as_str).map(String::from).collect();
+				let Args:Vec<String> = Array
+					.iter()
+					.filter_map(Value::as_str)
+					.map(String::from)
+					.collect();
 
 				// Validate argument count
 				if Args.len() > MAX_SHELL_ARGUMENTS {
-					return Err(format!("Shell arguments exceed maximum count of {}", MAX_SHELL_ARGUMENTS));
+					return Err(format!(
+						"Shell arguments exceed maximum count of {}",
+						MAX_SHELL_ARGUMENTS
+					));
 				}
 
 				// Validate individual argument lengths
@@ -174,7 +192,8 @@ impl TerminalStateDTO {
 			_ => Vec::new(),
 		};
 
-		let CWD = OptionsValue.get("cwd").and_then(Value::as_str).map(PathBuf::from);
+		let CWD =
+			OptionsValue.get("cwd").and_then(Value::as_str).map(PathBuf::from);
 
 		// A more complete implementation would parse the `env` object.
 		let EnvVars = None;
@@ -238,10 +257,22 @@ impl std::fmt::Debug for TerminalStateDTO {
 			.field("IsPTY", &self.IsPTY)
 			.field("Title", &self.Title)
 			.field("ShellType", &self.ShellType)
-			.field("PTYInputTransmitter", &self.PTYInputTransmitter.as_ref().map(|_| "<channel>"))
-			.field("ReaderTaskHandle", &self.ReaderTaskHandle.as_ref().map(|_| "<task>"))
-			.field("ProcessWaitHandle", &self.ProcessWaitHandle.as_ref().map(|_| "<task>"))
-			.field("PTYMaster", &self.PTYMaster.as_ref().map(|_| "<master-pty>"))
+			.field(
+				"PTYInputTransmitter",
+				&self.PTYInputTransmitter.as_ref().map(|_| "<channel>"),
+			)
+			.field(
+				"ReaderTaskHandle",
+				&self.ReaderTaskHandle.as_ref().map(|_| "<task>"),
+			)
+			.field(
+				"ProcessWaitHandle",
+				&self.ProcessWaitHandle.as_ref().map(|_| "<task>"),
+			)
+			.field(
+				"PTYMaster",
+				&self.PTYMaster.as_ref().map(|_| "<master-pty>"),
+			)
 			.finish()
 	}
 }

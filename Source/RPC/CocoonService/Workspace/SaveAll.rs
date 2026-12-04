@@ -7,17 +7,21 @@ use ::Vine::Generated::{SaveAllRequest, SaveAllResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:SaveAllRequest) -> Result<Response<SaveAllResponse>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:SaveAllRequest,
+) -> Result<Response<SaveAllResponse>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] save_all: includeUntitled={}",
 		Request.include_untitled
 	);
 
-	let _ = Service
-		.environment
-		.ApplicationHandle
-		.emit("sky://editor/saveAll", json!({ "includeUntitled": Request.include_untitled }));
+	let _ = Service.environment.ApplicationHandle.emit(
+		"sky://editor/saveAll",
+		json!({ "includeUntitled": Request.include_untitled }),
+	);
 
 	Ok(Response::new(SaveAllResponse { success:true }))
 }

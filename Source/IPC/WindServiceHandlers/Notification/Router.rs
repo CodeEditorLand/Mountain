@@ -30,19 +30,31 @@ pub(crate) async fn route(
 		"notification:showProgress" => {
 			dev_log!("notification", "{}", command);
 
-			Some(NotificationShowProgress(ApplicationHandle.clone(), Arguments).await)
+			Some(
+				NotificationShowProgress(ApplicationHandle.clone(), Arguments)
+					.await,
+			)
 		},
 
 		"notification:updateProgress" => {
 			dev_log!("notification", "{}", command);
 
-			Some(NotificationUpdateProgress(ApplicationHandle.clone(), Arguments).await)
+			Some(
+				NotificationUpdateProgress(
+					ApplicationHandle.clone(),
+					Arguments,
+				)
+				.await,
+			)
 		},
 
 		"notification:endProgress" => {
 			dev_log!("notification", "{}", command);
 
-			Some(NotificationEndProgress(ApplicationHandle.clone(), Arguments).await)
+			Some(
+				NotificationEndProgress(ApplicationHandle.clone(), Arguments)
+					.await,
+			)
 		},
 
 		_ => None,

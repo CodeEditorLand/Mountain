@@ -77,8 +77,13 @@ use crate::dev_log;
 // tag management, detached HEAD / bisect, rebase / cherry-pick, telemetry.
 #[async_trait]
 impl SourceControlManagementProvider for MountainEnvironment {
-	async fn CreateSourceControl(&self, ProviderDataValue:Value) -> Result<u32, CommonError> {
-		let ProviderData:SourceControlCreateDTO = serde_json::from_value(ProviderDataValue)?;
+	async fn CreateSourceControl(
+		&self,
+
+		ProviderDataValue:Value,
+	) -> Result<u32, CommonError> {
+		let ProviderData:SourceControlCreateDTO =
+			serde_json::from_value(ProviderDataValue)?;
 
 		// Honor caller-supplied handle when present so the marker maps
 		// (`SourceControlManagementProviders` /
@@ -90,13 +95,14 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		// the entry isn't there, and every group update warns
 		// "Received group update for unknown provider handle: <H>" while
 		// the SCM viewlet stays empty.
-		let Handle = ProviderData
-			.Handle
-			.unwrap_or_else(|| self.ApplicationState.GetNextSourceControlManagementProviderHandle());
+		let Handle = ProviderData.Handle.unwrap_or_else(|| {
+			self.ApplicationState.GetNextSourceControlManagementProviderHandle()
+		});
 
 		dev_log!(
 			"extensions",
-			"[SourceControlManagementProvider] Creating new SCM provider with handle {}",
+			"[SourceControlManagementProvider] Creating new SCM provider with \
+			 handle {}",
 			Handle
 		);
 
@@ -107,7 +113,9 @@ impl SourceControlManagementProvider for MountainEnvironment {
 
 			Label:ProviderData.Label,
 
-			RootURI:Some(json!({ "external": ProviderData.RootUri.to_string() })),
+			RootURI:Some(
+				json!({ "external": ProviderData.RootUri.to_string() }),
+			),
 
 			CommitTemplate:None,
 
@@ -135,16 +143,23 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(SkyEvent::SCMProviderAdded.AsStr(), ProviderState)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction { Reason:format!("Failed to emit scm event: {}", Error) }
+				CommonError::UserInterfaceInteraction {
+					Reason:format!("Failed to emit scm event: {}", Error),
+				}
 			})?;
 
 		Ok(Handle)
 	}
 
-	async fn DisposeSourceControl(&self, ProviderHandle:u32) -> Result<(), CommonError> {
+	async fn DisposeSourceControl(
+		&self,
+
+		ProviderHandle:u32,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
-			"[SourceControlManagementProvider] Disposing SCM provider with handle {}",
+			"[SourceControlManagementProvider] Disposing SCM provider with \
+			 handle {}",
 			ProviderHandle
 		);
 
@@ -164,13 +179,24 @@ impl SourceControlManagementProvider for MountainEnvironment {
 
 		self.ApplicationHandle
 			.emit(SkyEvent::SCMProviderRemoved.AsStr(), ProviderHandle)
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 
 		Ok(())
 	}
 
-	async fn UpdateSourceControl(&self, ProviderHandle:u32, UpdateDataValue:Value) -> Result<(), CommonError> {
-		let UpdateData:SourceControlUpdateDTO = serde_json::from_value(UpdateDataValue)?;
+	async fn UpdateSourceControl(
+		&self,
+
+		ProviderHandle:u32,
+
+		UpdateDataValue:Value,
+	) -> Result<(), CommonError> {
+		let UpdateData:SourceControlUpdateDTO =
+			serde_json::from_value(UpdateDataValue)?;
 
 		dev_log!(
 			"extensions",
@@ -178,7 +204,12 @@ impl SourceControlManagementProvider for MountainEnvironment {
 			ProviderHandle
 		);
 
-		let mut ProvidersGuard = self.ApplicationState.Feature.Markers.SourceControlManagementProviders.lock();
+		let mut ProvidersGuard = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.SourceControlManagementProviders
+			.lock();
 
 		if let Some(Provider) = ProvidersGuard.get_mut(&ProviderHandle) {
 			if let Some(count) = UpdateData.Count {
@@ -215,32 +246,51 @@ impl SourceControlManagementProvider for MountainEnvironment {
 					SkyEvent::SCMProviderChanged.AsStr(),
 					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
 				)
-				.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+				.map_err(|Error| {
+					CommonError::UserInterfaceInteraction {
+						Reason:Error.to_string(),
+					}
+				})?;
 		}
 
 		Ok(())
 	}
 
-	async fn UpdateSourceControlGroup(&self, ProviderHandle:u32, GroupDataValue:Value) -> Result<(), CommonError> {
-		let GroupData:SourceControlGroupUpdateDTO = serde_json::from_value(GroupDataValue)?;
+	async fn UpdateSourceControlGroup(
+		&self,
+
+		ProviderHandle:u32,
+
+		GroupDataValue:Value,
+	) -> Result<(), CommonError> {
+		let GroupData:SourceControlGroupUpdateDTO =
+			serde_json::from_value(GroupDataValue)?;
 
 		dev_log!(
 			"extensions",
-			"[SourceControlManagementProvider] Updating group '{}' for provider {}",
+			"[SourceControlManagementProvider] Updating group '{}' for \
+			 provider {}",
 			GroupData.GroupID,
 			ProviderHandle
 		);
 
-		let mut GroupsGuard = self.ApplicationState.Feature.Markers.SourceControlManagementGroups.lock();
+		let mut GroupsGuard = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.SourceControlManagementGroups
+			.lock();
 
 		if let Some(ProviderGroups) = GroupsGuard.get_mut(&ProviderHandle) {
-			let Group = ProviderGroups.entry(GroupData.GroupID.clone()).or_insert_with(|| {
-				SourceControlManagementGroupDTO {
-					ProviderHandle,
-					Identifier:GroupData.GroupID.clone(),
-					Label:GroupData.Label.clone(),
-				}
-			});
+			let Group = ProviderGroups
+				.entry(GroupData.GroupID.clone())
+				.or_insert_with(|| {
+					SourceControlManagementGroupDTO {
+						ProviderHandle,
+						Identifier:GroupData.GroupID.clone(),
+						Label:GroupData.Label.clone(),
+					}
+				});
 
 			Group.Label = GroupData.Label;
 
@@ -254,11 +304,16 @@ impl SourceControlManagementProvider for MountainEnvironment {
 					SkyEvent::SCMGroupChanged.AsStr(),
 					json!({ "providerHandle": ProviderHandle, "group": GroupClone }),
 				)
-				.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+				.map_err(|Error| {
+					CommonError::UserInterfaceInteraction {
+						Reason:Error.to_string(),
+					}
+				})?;
 		} else {
 			dev_log!(
 				"extensions",
-				"warn: [SourceControlManagementProvider] Received group update for unknown provider handle: {}",
+				"warn: [SourceControlManagementProvider] Received group \
+				 update for unknown provider handle: {}",
 				ProviderHandle
 			);
 		}
@@ -266,16 +321,29 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		Ok(())
 	}
 
-	async fn RegisterInputBox(&self, ProviderHandle:u32, InputBoxDataValue:Value) -> Result<(), CommonError> {
-		let InputBoxData:SourceControlInputBoxDTO = serde_json::from_value(InputBoxDataValue)?;
+	async fn RegisterInputBox(
+		&self,
+
+		ProviderHandle:u32,
+
+		InputBoxDataValue:Value,
+	) -> Result<(), CommonError> {
+		let InputBoxData:SourceControlInputBoxDTO =
+			serde_json::from_value(InputBoxDataValue)?;
 
 		dev_log!(
 			"extensions",
-			"[SourceControlManagementProvider] Registering input box for provider {}",
+			"[SourceControlManagementProvider] Registering input box for \
+			 provider {}",
 			ProviderHandle
 		);
 
-		let mut ProvidersGuard = self.ApplicationState.Feature.Markers.SourceControlManagementProviders.lock();
+		let mut ProvidersGuard = self
+			.ApplicationState
+			.Feature
+			.Markers
+			.SourceControlManagementProviders
+			.lock();
 
 		if let Some(Provider) = ProvidersGuard.get_mut(&ProviderHandle) {
 			Provider.InputBox = Some(InputBoxData);
@@ -290,7 +358,11 @@ impl SourceControlManagementProvider for MountainEnvironment {
 					SkyEvent::SCMProviderChanged.AsStr(),
 					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
 				)
-				.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+				.map_err(|Error| {
+					CommonError::UserInterfaceInteraction {
+						Reason:Error.to_string(),
+					}
+				})?;
 		}
 
 		Ok(())

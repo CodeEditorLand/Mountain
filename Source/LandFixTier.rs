@@ -44,9 +44,11 @@ pub fn LogResolvedTiers() {
 	// time.
 	dev_log!(
 		"lifecycle",
-		"[LandFix:Tier] Mountain tiers: RemoteProcedureCall={} HTTPProxy={} Logger={} FileSystem={} FindFiles={} \
-		 Glob={} FileWatcher={} SchemeAssets={} Configuration={} Diagnostics={} Clipboard={} OpenExternal={} \
-		 DocumentMirror={} ExtensionActivation={} ExtensionScan={} ModuleCache={} Telemetry={}",
+		"[LandFix:Tier] Mountain tiers: RemoteProcedureCall={} HTTPProxy={} \
+		 Logger={} FileSystem={} FindFiles={} Glob={} FileWatcher={} \
+		 SchemeAssets={} Configuration={} Diagnostics={} Clipboard={} \
+		 OpenExternal={} DocumentMirror={} ExtensionActivation={} \
+		 ExtensionScan={} ModuleCache={} Telemetry={}",
 		env!("TierRemoteProcedureCall"),
 		env!("TierHTTPProxy"),
 		env!("TierLogger"),
@@ -70,49 +72,67 @@ pub fn LogResolvedTiers() {
 	// `env!()` baked the compile-time default; a shell `export TierX=Node`
 	// at launch overrides without requiring a new binary. mod.rs reads via
 	// the same fallback chain.
-	let IPC = std::env::var("TierIPC").unwrap_or_else(|_| env!("TierIPC", "Mountain").to_string());
+	let IPC = std::env::var("TierIPC")
+		.unwrap_or_else(|_| env!("TierIPC", "Mountain").to_string());
 
-	let Terminal = std::env::var("TierTerminal").unwrap_or_else(|_| env!("TierTerminal", "Mountain").to_string());
+	let Terminal = std::env::var("TierTerminal")
+		.unwrap_or_else(|_| env!("TierTerminal", "Mountain").to_string());
 
-	let SCM = std::env::var("TierSCM").unwrap_or_else(|_| env!("TierSCM", "Mountain").to_string());
+	let SCM = std::env::var("TierSCM")
+		.unwrap_or_else(|_| env!("TierSCM", "Mountain").to_string());
 
-	let Debug = std::env::var("TierDebug").unwrap_or_else(|_| env!("TierDebug", "Mountain").to_string());
+	let Debug = std::env::var("TierDebug")
+		.unwrap_or_else(|_| env!("TierDebug", "Mountain").to_string());
 
-	let LanguageFeatures =
-		std::env::var("TierLanguageFeatures").unwrap_or_else(|_| env!("TierLanguageFeatures", "Mountain").to_string());
+	let LanguageFeatures = std::env::var("TierLanguageFeatures")
+		.unwrap_or_else(|_| {
+			env!("TierLanguageFeatures", "Mountain").to_string()
+		});
 
-	let Search = std::env::var("TierSearch").unwrap_or_else(|_| env!("TierSearch", "Mountain").to_string());
+	let Search = std::env::var("TierSearch")
+		.unwrap_or_else(|_| env!("TierSearch", "Mountain").to_string());
 
-	let OutputChannel =
-		std::env::var("TierOutputChannel").unwrap_or_else(|_| env!("TierOutputChannel", "Mountain").to_string());
+	let OutputChannel = std::env::var("TierOutputChannel")
+		.unwrap_or_else(|_| env!("TierOutputChannel", "Mountain").to_string());
 
-	let NativeHost = std::env::var("TierNativeHost").unwrap_or_else(|_| env!("TierNativeHost", "Mountain").to_string());
+	let NativeHost = std::env::var("TierNativeHost")
+		.unwrap_or_else(|_| env!("TierNativeHost", "Mountain").to_string());
 
-	let TreeView = std::env::var("TierTreeView").unwrap_or_else(|_| env!("TierTreeView", "Mountain").to_string());
+	let TreeView = std::env::var("TierTreeView")
+		.unwrap_or_else(|_| env!("TierTreeView", "Mountain").to_string());
 
-	let Storage = std::env::var("TierStorage").unwrap_or_else(|_| env!("TierStorage", "Mountain").to_string());
+	let Storage = std::env::var("TierStorage")
+		.unwrap_or_else(|_| env!("TierStorage", "Mountain").to_string());
 
-	let Model = std::env::var("TierModel").unwrap_or_else(|_| env!("TierModel", "Mountain").to_string());
+	let Model = std::env::var("TierModel")
+		.unwrap_or_else(|_| env!("TierModel", "Mountain").to_string());
 
-	let Tasks = std::env::var("TierTasks").unwrap_or_else(|_| env!("TierTasks", "Node").to_string());
+	let Tasks = std::env::var("TierTasks")
+		.unwrap_or_else(|_| env!("TierTasks", "Node").to_string());
 
-	let Auth = std::env::var("TierAuth").unwrap_or_else(|_| env!("TierAuth", "Node").to_string());
+	let Auth = std::env::var("TierAuth")
+		.unwrap_or_else(|_| env!("TierAuth", "Node").to_string());
 
-	let Encryption = std::env::var("TierEncryption").unwrap_or_else(|_| env!("TierEncryption", "Mountain").to_string());
+	let Encryption = std::env::var("TierEncryption")
+		.unwrap_or_else(|_| env!("TierEncryption", "Mountain").to_string());
 
-	let ExtensionHost =
-		std::env::var("TierExtensionHost").unwrap_or_else(|_| env!("TierExtensionHost", "Process").to_string());
+	let ExtensionHost = std::env::var("TierExtensionHost")
+		.unwrap_or_else(|_| env!("TierExtensionHost", "Process").to_string());
 
-	let WebSocket = std::env::var("TierWebSocket").unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
+	let WebSocket = std::env::var("TierWebSocket")
+		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
 	let CommandEventBroadcast = std::env::var("TierCommandEventBroadcast")
-		.unwrap_or_else(|_| env!("TierCommandEventBroadcast", "Off").to_string());
+		.unwrap_or_else(|_| {
+			env!("TierCommandEventBroadcast", "Off").to_string()
+		});
 
 	dev_log!(
 		"lifecycle",
-		"[LandFix:Tier] Runtime: IPC={} Terminal={} SCM={} Debug={} LanguageFeatures={} Search={} OutputChannel={} \
-		 NativeHost={} TreeView={} Storage={} Model={} Tasks={} Auth={} Encryption={} ExtensionHost={} WebSocket={} \
-		 CommandEventBroadcast={}",
+		"[LandFix:Tier] Runtime: IPC={} Terminal={} SCM={} Debug={} \
+		 LanguageFeatures={} Search={} OutputChannel={} NativeHost={} \
+		 TreeView={} Storage={} Model={} Tasks={} Auth={} Encryption={} \
+		 ExtensionHost={} WebSocket={} CommandEventBroadcast={}",
 		IPC,
 		Terminal,
 		SCM,

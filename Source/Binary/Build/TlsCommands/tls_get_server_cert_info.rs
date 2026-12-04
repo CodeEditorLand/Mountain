@@ -24,7 +24,9 @@ pub async fn tls_get_server_cert_info(
 
 	let cert_manager = state.clone();
 
-	let manager = cert_manager.lock().map_err(|e| format!("Failed to acquire lock: {}", e))?;
+	let manager = cert_manager
+		.lock()
+		.map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
 	Ok(manager.get_server_cert_info(&hostname))
 }

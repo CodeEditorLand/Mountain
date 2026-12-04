@@ -13,11 +13,17 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(_runtime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	_runtime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Path = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or_else(|| "textFile:write requires path as first argument".to_string())?
+		.ok_or_else(|| {
+			"textFile:write requires path as first argument".to_string()
+		})?
 		.to_string();
 
 	let Content = arg_string(&Arguments, 1);
@@ -44,7 +50,11 @@ pub async fn Fn(_runtime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Resul
 		)
 		.await
 		{
-			dev_log!("vfs", "warn: [TextfileWrite] $acceptModelSaved notify failed: {:?}", Error);
+			dev_log!(
+				"vfs",
+				"warn: [TextfileWrite] $acceptModelSaved notify failed: {:?}",
+				Error
+			);
 		}
 	});
 

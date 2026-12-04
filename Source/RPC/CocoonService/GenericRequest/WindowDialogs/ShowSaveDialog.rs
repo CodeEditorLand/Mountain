@@ -5,7 +5,13 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub async fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
+pub async fn Fn(
+	RequestId:u64,
+
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
 	use CommonLibrary::UserInterface::DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO;
 
 	let Title = Params
@@ -20,10 +26,23 @@ pub async fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Respon
 	};
 
 	match Env.ShowSaveDialog(Some(Options)).await {
-		Ok(Some(Path)) => super::super::FileSystem::OkResponse(RequestId, &json!(format!("file://{}", Path.display()))),
+		Ok(Some(Path)) => {
+			super::super::FileSystem::OkResponse(
+				RequestId,
+				&json!(format!("file://{}", Path.display())),
+			)
+		},
 
-		Ok(None) => super::super::FileSystem::OkResponse(RequestId, &Value::Null),
+		Ok(None) => {
+			super::super::FileSystem::OkResponse(RequestId, &Value::Null)
+		},
 
-		Err(Error) => super::super::FileSystem::ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => {
+			super::super::FileSystem::ErrResponse(
+				RequestId,
+				-32000,
+				Error.to_string(),
+			)
+		},
 	}
 }

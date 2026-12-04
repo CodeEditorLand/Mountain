@@ -233,7 +233,7 @@ a dedicated Provider:
 | `TerminalProvider`           | `Terminal`                   | portable-pty PTY management     |
 | `UserInterfaceProvider`      | `UserInterface`              | tauri-plugin-dialog             |
 | `CommandProvider`            | `CommandExecutor`            | Command registry + dispatch     |
-| `DocumentProvider`           | `Document`                   | Text document management           |
+| `DocumentProvider`           | `Document`                   | Text document management        |
 | `ExtensionManagementService` | `ExtensionManagementService` | VSIX install + manifest scan    |
 | `SearchProvider`             | `Search`                     | ripgrep-based search            |
 | `SecretProvider`             | `Secret`                     | OS keyring (keyring crate)      |
@@ -301,7 +301,6 @@ graph LR
     HANDLERS --> ENV["Environment providers"]
     HANDLERS --> PROC["ProcessManagement<br/>Cocoon and Air"]
 ```
-
 
 `Mountain` hosts the `Vine` `gRPC` server for `Cocoon` and `Air` communication.
 

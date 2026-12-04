@@ -156,7 +156,10 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 					Index += 2;
 				} else {
-					return Err(format!("Unexpected '&' at offset {} in when clause", Index));
+					return Err(format!(
+						"Unexpected '&' at offset {} in when clause",
+						Index
+					));
 				}
 			},
 
@@ -166,7 +169,10 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 					Index += 2;
 				} else {
-					return Err(format!("Unexpected '|' at offset {} in when clause", Index));
+					return Err(format!(
+						"Unexpected '|' at offset {} in when clause",
+						Index
+					));
 				}
 			},
 
@@ -182,7 +188,10 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 					Index += 2;
 				} else {
-					return Err(format!("Unexpected '=' at offset {} in when clause", Index));
+					return Err(format!(
+						"Unexpected '=' at offset {} in when clause",
+						Index
+					));
 				}
 			},
 
@@ -222,10 +231,16 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				}
 
 				if End >= Bytes.len() {
-					return Err(format!("Unterminated string literal at offset {} in when clause", Index));
+					return Err(format!(
+						"Unterminated string literal at offset {} in when \
+						 clause",
+						Index
+					));
 				}
 
-				Tokens.push(Token::StringLiteral(Bytes[Start..End].iter().collect()));
+				Tokens.push(Token::StringLiteral(
+					Bytes[Start..End].iter().collect(),
+				));
 
 				Index = End + 1;
 			},
@@ -244,7 +259,11 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 				}
 
 				if End >= Bytes.len() {
-					return Err(format!("Unterminated regex literal at offset {} in when clause", Index));
+					return Err(format!(
+						"Unterminated regex literal at offset {} in when \
+						 clause",
+						Index
+					));
 				}
 
 				let Pattern:String = Bytes[Start..End].iter().collect();
@@ -253,7 +272,9 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 				let mut CaseInsensitive = false;
 
-				while FlagEnd < Bytes.len() && Bytes[FlagEnd].is_ascii_alphabetic() {
+				while FlagEnd < Bytes.len()
+					&& Bytes[FlagEnd].is_ascii_alphabetic()
+				{
 					if Bytes[FlagEnd] == 'i' {
 						CaseInsensitive = true;
 					}
@@ -270,26 +291,35 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 
 			_ => {
 				if Character.is_ascii_digit()
-					|| (Character == '-' && Bytes.get(Index + 1).is_some_and(|C| C.is_ascii_digit()))
+					|| (Character == '-'
+						&& Bytes
+							.get(Index + 1)
+							.is_some_and(|C| C.is_ascii_digit()))
 				{
 					let Start = Index;
 
 					let mut End = Index + 1;
 
-					while End < Bytes.len() && (Bytes[End].is_ascii_digit() || Bytes[End] == '.') {
+					while End < Bytes.len()
+						&& (Bytes[End].is_ascii_digit() || Bytes[End] == '.')
+					{
 						End += 1;
 					}
 
 					let Text:String = Bytes[Start..End].iter().collect();
 
-					let Parsed = Text
-						.parse::<f64>()
-						.map_err(|_| format!("Invalid number '{}' in when clause", Text))?;
+					let Parsed = Text.parse::<f64>().map_err(|_| {
+						format!("Invalid number '{}' in when clause", Text)
+					})?;
 
 					Tokens.push(Token::Number(Parsed));
 
 					Index = End;
-				} else if Character.is_alphanumeric() || Character == '_' || Character == '.' || Character == '-' {
+				} else if Character.is_alphanumeric()
+					|| Character == '_'
+					|| Character == '.'
+					|| Character == '-'
+				{
 					let Start = Index;
 
 					let mut End = Index;
@@ -431,31 +461,52 @@ impl Parser {
 
 						match self.Advance() {
 							Some(Token::Regex(Pattern, CaseInsensitive)) => {
-								Ok(WhenExpression::Matches(Key, Pattern, CaseInsensitive))
+								Ok(WhenExpression::Matches(
+									Key,
+									Pattern,
+									CaseInsensitive,
+								))
 							},
 
-							Some(Token::StringLiteral(Pattern)) => Ok(WhenExpression::Matches(Key, Pattern, false)),
+							Some(Token::StringLiteral(Pattern)) => {
+								Ok(WhenExpression::Matches(Key, Pattern, false))
+							},
 
-							_ => Err("Expected regex after '=~' in when clause".to_string()),
+							_ => {
+								Err("Expected regex after '=~' in when clause"
+									.to_string())
+							},
 						}
 					},
 
 					Some(Token::Less) => {
 						self.Advance();
 
-						Ok(WhenExpression::Compare(Key, CompareOperator::Less, self.ParseNumber()?))
+						Ok(WhenExpression::Compare(
+							Key,
+							CompareOperator::Less,
+							self.ParseNumber()?,
+						))
 					},
 
 					Some(Token::LessOrEqual) => {
 						self.Advance();
 
-						Ok(WhenExpression::Compare(Key, CompareOperator::LessOrEqual, self.ParseNumber()?))
+						Ok(WhenExpression::Compare(
+							Key,
+							CompareOperator::LessOrEqual,
+							self.ParseNumber()?,
+						))
 					},
 
 					Some(Token::Greater) => {
 						self.Advance();
 
-						Ok(WhenExpression::Compare(Key, CompareOperator::Greater, self.ParseNumber()?))
+						Ok(WhenExpression::Compare(
+							Key,
+							CompareOperator::Greater,
+							self.ParseNumber()?,
+						))
 					},
 
 					Some(Token::GreaterOrEqual) => {
@@ -472,9 +523,15 @@ impl Parser {
 						self.Advance();
 
 						match self.Advance() {
-							Some(Token::Identifier(ListKey)) => Ok(WhenExpression::In(Key, ListKey, false)),
+							Some(Token::Identifier(ListKey)) => {
+								Ok(WhenExpression::In(Key, ListKey, false))
+							},
 
-							_ => Err("Expected context key after 'in' in when clause".to_string()),
+							_ => {
+								Err("Expected context key after 'in' in when \
+								     clause"
+									.to_string())
+							},
 						}
 					},
 
@@ -482,13 +539,21 @@ impl Parser {
 						self.Advance();
 
 						if self.Advance() != Some(Token::In) {
-							return Err("Expected 'in' after 'not' in when clause".to_string());
+							return Err("Expected 'in' after 'not' in when \
+							            clause"
+								.to_string());
 						}
 
 						match self.Advance() {
-							Some(Token::Identifier(ListKey)) => Ok(WhenExpression::In(Key, ListKey, true)),
+							Some(Token::Identifier(ListKey)) => {
+								Ok(WhenExpression::In(Key, ListKey, true))
+							},
 
-							_ => Err("Expected context key after 'not in' in when clause".to_string()),
+							_ => {
+								Err("Expected context key after 'not in' in \
+								     when clause"
+									.to_string())
+							},
 						}
 					},
 
@@ -496,7 +561,9 @@ impl Parser {
 				}
 			},
 
-			Other => Err(format!("Unexpected token {:?} in when clause", Other)),
+			Other => {
+				Err(format!("Unexpected token {:?} in when clause", Other))
+			},
 		}
 	}
 
@@ -516,7 +583,12 @@ impl Parser {
 				}
 			},
 
-			Other => Err(format!("Expected literal after comparison, found {:?}", Other)),
+			Other => {
+				Err(format!(
+					"Expected literal after comparison, found {:?}",
+					Other
+				))
+			},
 		}
 	}
 
@@ -524,12 +596,19 @@ impl Parser {
 		match self.Advance() {
 			Some(Token::Number(Number)) => Ok(Number),
 
-			Some(Token::StringLiteral(Text)) | Some(Token::Identifier(Text)) => {
-				Text.parse::<f64>()
-					.map_err(|_| format!("Expected number, found '{}' in when clause", Text))
+			Some(Token::StringLiteral(Text))
+			| Some(Token::Identifier(Text)) => {
+				Text.parse::<f64>().map_err(|_| {
+					format!("Expected number, found '{}' in when clause", Text)
+				})
 			},
 
-			Other => Err(format!("Expected number after comparison, found {:?}", Other)),
+			Other => {
+				Err(format!(
+					"Expected number after comparison, found {:?}",
+					Other
+				))
+			},
 		}
 	}
 }
@@ -549,7 +628,10 @@ pub(crate) fn Parse(Source:&str) -> Result<WhenExpression, String> {
 	let Expression = Machine.ParseOr()?;
 
 	if Machine.Position != Machine.Tokens.len() {
-		return Err(format!("Trailing tokens after expression in when clause '{}'", Trimmed));
+		return Err(format!(
+			"Trailing tokens after expression in when clause '{}'",
+			Trimmed
+		));
 	}
 
 	Ok(Expression)
@@ -580,7 +662,9 @@ fn IsTruthy(ContextValue:Option<&Value>) -> bool {
 
 		Some(Value::String(Text)) => !Text.is_empty(),
 
-		Some(Value::Number(Number)) => Number.as_f64().is_some_and(|N| N != 0.0),
+		Some(Value::Number(Number)) => {
+			Number.as_f64().is_some_and(|N| N != 0.0)
+		},
 
 		Some(Value::Array(_)) | Some(Value::Object(_)) => true,
 	}
@@ -600,23 +684,39 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 
 		WhenExpression::Not(Inner) => !Evaluate(Inner, Context),
 
-		WhenExpression::And(Parts) => Parts.iter().all(|Part| Evaluate(Part, Context)),
+		WhenExpression::And(Parts) => {
+			Parts.iter().all(|Part| Evaluate(Part, Context))
+		},
 
-		WhenExpression::Or(Parts) => Parts.iter().any(|Part| Evaluate(Part, Context)),
+		WhenExpression::Or(Parts) => {
+			Parts.iter().any(|Part| Evaluate(Part, Context))
+		},
 
 		WhenExpression::Equals(Key, Literal) => {
 			match Lookup(Key) {
-				None => Literal == "undefined" || Literal == "false" || Literal.is_empty(),
+				None => {
+					Literal == "undefined"
+						|| Literal == "false"
+						|| Literal.is_empty()
+				},
 
-				Some(ContextValue) => ValueToComparableString(ContextValue) == *Literal,
+				Some(ContextValue) => {
+					ValueToComparableString(ContextValue) == *Literal
+				},
 			}
 		},
 
 		WhenExpression::NotEquals(Key, Literal) => {
 			match Lookup(Key) {
-				None => !(Literal == "undefined" || Literal == "false" || Literal.is_empty()),
+				None => {
+					!(Literal == "undefined"
+						|| Literal == "false"
+						|| Literal.is_empty())
+				},
 
-				Some(ContextValue) => ValueToComparableString(ContextValue) != *Literal,
+				Some(ContextValue) => {
+					ValueToComparableString(ContextValue) != *Literal
+				},
 			}
 		},
 
@@ -627,7 +727,11 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 
 			let Subject = ValueToComparableString(ContextValue);
 
-			let Source = if *CaseInsensitive { format!("(?i){}", Pattern) } else { Pattern.clone() };
+			let Source = if *CaseInsensitive {
+				format!("(?i){}", Pattern)
+			} else {
+				Pattern.clone()
+			};
 
 			match regex::Regex::new(&Source) {
 				Ok(Expression) => Expression.is_match(&Subject),
@@ -661,10 +765,16 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 		},
 
 		WhenExpression::In(Key, ListKey, Negated) => {
-			let Needle = Lookup(Key).map(ValueToComparableString).unwrap_or_else(|| Key.clone());
+			let Needle = Lookup(Key)
+				.map(ValueToComparableString)
+				.unwrap_or_else(|| Key.clone());
 
 			let Contained = match Lookup(ListKey) {
-				Some(Value::Array(Items)) => Items.iter().any(|Item| ValueToComparableString(Item) == Needle),
+				Some(Value::Array(Items)) => {
+					Items
+						.iter()
+						.any(|Item| ValueToComparableString(Item) == Needle)
+				},
 
 				Some(Value::Object(Map)) => Map.contains_key(&Needle),
 
@@ -705,7 +815,9 @@ pub(crate) fn SpecificityOf(Expression:&WhenExpression) -> u32 {
 
 		WhenExpression::Not(Inner) => SpecificityOf(Inner),
 
-		WhenExpression::And(Parts) | WhenExpression::Or(Parts) => Parts.iter().map(SpecificityOf).sum(),
+		WhenExpression::And(Parts) | WhenExpression::Or(Parts) => {
+			Parts.iter().map(SpecificityOf).sum()
+		},
 
 		_ => 1,
 	}
@@ -732,7 +844,9 @@ pub(crate) fn NormalizeKeyExpression(Expression:&str) -> String {
 					"ctrl" | "control" => Modifiers.push("ctrl"),
 					"shift" => Modifiers.push("shift"),
 					"alt" | "option" | "opt" => Modifiers.push("alt"),
-					"cmd" | "command" | "meta" | "super" | "win" => Modifiers.push("cmd"),
+					"cmd" | "command" | "meta" | "super" | "win" => {
+						Modifiers.push("cmd")
+					},
 					"" => {},
 					_ => BaseKey = Lower,
 				}
@@ -772,7 +886,8 @@ mod Tests {
 
 	#[test]
 	fn BareKeyTruthiness() {
-		let Context = json!({ "editorTextFocus": true, "emptyText": "", "count": 0 });
+		let Context =
+			json!({ "editorTextFocus": true, "emptyText": "", "count": 0 });
 
 		assert!(EvaluateClause(Some("editorTextFocus"), &Context));
 
@@ -831,19 +946,30 @@ mod Tests {
 	fn RegexMatching() {
 		let Context = json!({ "resourceFilename": "Main.RS" });
 
-		assert!(EvaluateClause(Some("resourceFilename =~ /\\.rs$/i"), &Context));
+		assert!(EvaluateClause(
+			Some("resourceFilename =~ /\\.rs$/i"),
+			&Context
+		));
 
-		assert!(!EvaluateClause(Some("resourceFilename =~ /\\.ts$/"), &Context));
+		assert!(!EvaluateClause(
+			Some("resourceFilename =~ /\\.ts$/"),
+			&Context
+		));
 	}
 
 	#[test]
 	fn ListMembership() {
-		let Context =
-			json!({ "resourceExtname": ".rs", "supportedExtensions": [".rs", ".toml"], "viewMap": { "a": 1 } });
+		let Context = json!({ "resourceExtname": ".rs", "supportedExtensions": [".rs", ".toml"], "viewMap": { "a": 1 } });
 
-		assert!(EvaluateClause(Some("resourceExtname in supportedExtensions"), &Context));
+		assert!(EvaluateClause(
+			Some("resourceExtname in supportedExtensions"),
+			&Context
+		));
 
-		assert!(!EvaluateClause(Some("resourceExtname not in supportedExtensions"), &Context));
+		assert!(!EvaluateClause(
+			Some("resourceExtname not in supportedExtensions"),
+			&Context
+		));
 
 		assert!(EvaluateClause(Some("a in viewMap"), &Context));
 	}
@@ -863,7 +989,10 @@ mod Tests {
 
 	#[test]
 	fn SpecificityScoring() {
-		assert_eq!(SpecificityOf(&Parse("editorTextFocus && !inQuickOpen").unwrap()), 2);
+		assert_eq!(
+			SpecificityOf(&Parse("editorTextFocus && !inQuickOpen").unwrap()),
+			2
+		);
 
 		assert_eq!(SpecificityOf(&Parse("editorTextFocus").unwrap()), 1);
 

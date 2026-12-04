@@ -47,7 +47,11 @@ use crate::dev_log;
 /// - Creates parent directory if it doesn't exist
 /// - Serializes data to JSON
 /// - Writes to file atomically (creates temp file then renames)
-pub async fn Fn(StorageFilePath:&Path, MementoData:&HashMap<String, Value>) -> Result<(), CommonError> {
+pub async fn Fn(
+	StorageFilePath:&Path,
+
+	MementoData:&HashMap<String, Value>,
+) -> Result<(), CommonError> {
 	// Ensure parent directory exists
 	if let Some(parent) = StorageFilePath.parent() {
 		if !parent.exists() {
@@ -65,16 +69,27 @@ pub async fn Fn(StorageFilePath:&Path, MementoData:&HashMap<String, Value>) -> R
 				}
 			})?;
 
-			dev_log!("storage", "[MementoSaver] Created directory: {}", parent.display());
+			dev_log!(
+				"storage",
+				"[MementoSaver] Created directory: {}",
+				parent.display()
+			);
 		}
 	}
 
 	// Serialize memento data to JSON
-	let json_content = serde_json::to_string_pretty(MementoData).map_err(|e| {
-		dev_log!("storage", "error: [MementoSaver] Failed to serialize memento data: {}", e);
+	let json_content =
+		serde_json::to_string_pretty(MementoData).map_err(|e| {
+			dev_log!(
+				"storage",
+				"error: [MementoSaver] Failed to serialize memento data: {}",
+				e
+			);
 
-		CommonError::SerializationError { Description:format!("Failed to serialize memento data: {}", e) }
-	})?;
+			CommonError::SerializationError {
+				Description:format!("Failed to serialize memento data: {}", e),
+			}
+		})?;
 
 	// Write to temporary file first, then rename for atomic write
 	let temp_path = StorageFilePath.with_extension("json.tmp");
@@ -82,12 +97,16 @@ pub async fn Fn(StorageFilePath:&Path, MementoData:&HashMap<String, Value>) -> R
 	fs::write(&temp_path, json_content).map_err(|e| {
 		dev_log!(
 			"storage",
-			"error: [MementoSaver] Failed to write memento to temp file '{}': {}",
+			"error: [MementoSaver] Failed to write memento to temp file '{}': \
+			 {}",
 			temp_path.display(),
 			e
 		);
 
-		CommonError::FileSystemIO { Path:temp_path.clone(), Description:format!("Failed to write memento: {}", e) }
+		CommonError::FileSystemIO {
+			Path:temp_path.clone(),
+			Description:format!("Failed to write memento: {}", e),
+		}
 	})?;
 
 	// Atomic rename from temp to actual file

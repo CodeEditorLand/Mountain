@@ -15,7 +15,11 @@ pub fn Fn(Config:SchedulerConfig::Struct) -> SchedulerBuilder {
 
 			Builder = Builder.WithWorkerCount(Count);
 
-			dev_log!("lifecycle", "[RuntimeBuild] Configuring {} worker threads", Count);
+			dev_log!(
+				"lifecycle",
+				"[RuntimeBuild] Configuring {} worker threads",
+				Count
+			);
 		},
 
 		None => {},

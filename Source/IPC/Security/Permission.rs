@@ -60,10 +60,14 @@ pub struct Permission {
 
 impl Permission {
 	/// Create a new permission
-	pub fn new(name:String, description:String, category:String) -> Self { Self { name, description, category } }
+	pub fn new(name:String, description:String, category:String) -> Self {
+		Self { name, description, category }
+	}
 
 	/// Check if this permission belongs to a specific category
-	pub fn is_in_category(&self, category:&str) -> bool { self.category == category }
+	pub fn is_in_category(&self, category:&str) -> bool {
+		self.category == category
+	}
 
 	/// Get the resource part of the permission name (before the dot)
 	pub fn resource(&self) -> Option<&str> { self.name.split('.').next() }
@@ -79,8 +83,11 @@ mod tests {
 
 	#[test]
 	fn test_permission_creation() {
-		let permission =
-			Permission::new("file.read".to_string(), "Read file operations".to_string(), "file".to_string());
+		let permission = Permission::new(
+			"file.read".to_string(),
+			"Read file operations".to_string(),
+			"file".to_string(),
+		);
 
 		assert_eq!(permission.name, "file.read");
 
@@ -91,8 +98,11 @@ mod tests {
 
 	#[test]
 	fn test_is_in_category() {
-		let permission =
-			Permission::new("file.read".to_string(), "Read file operations".to_string(), "file".to_string());
+		let permission = Permission::new(
+			"file.read".to_string(),
+			"Read file operations".to_string(),
+			"file".to_string(),
+		);
 
 		assert!(permission.is_in_category("file"));
 
@@ -101,23 +111,33 @@ mod tests {
 
 	#[test]
 	fn test_resource() {
-		let permission =
-			Permission::new("file.read".to_string(), "Read file operations".to_string(), "file".to_string());
+		let permission = Permission::new(
+			"file.read".to_string(),
+			"Read file operations".to_string(),
+			"file".to_string(),
+		);
 
 		assert_eq!(permission.resource(), Some("file"));
 	}
 
 	#[test]
 	fn test_action() {
-		let permission =
-			Permission::new("file.read".to_string(), "Read file operations".to_string(), "file".to_string());
+		let permission = Permission::new(
+			"file.read".to_string(),
+			"Read file operations".to_string(),
+			"file".to_string(),
+		);
 
 		assert_eq!(permission.action(), Some("read"));
 	}
 
 	#[test]
 	fn test_invalid_permission_name() {
-		let permission = Permission::new("invalid".to_string(), "Invalid permission".to_string(), "test".to_string());
+		let permission = Permission::new(
+			"invalid".to_string(),
+			"Invalid permission".to_string(),
+			"test".to_string(),
+		);
 
 		// Should return None for invalid format
 		assert_eq!(permission.resource(), Some("invalid"));

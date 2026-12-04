@@ -5,7 +5,10 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::{Git::Shared::RunGit::Fn as RunGit, Utilities::JsonValueHelpers::arg_string};
+use crate::IPC::WindServiceHandlers::{
+	Git::Shared::RunGit::Fn as RunGit,
+	Utilities::JsonValueHelpers::arg_string,
+};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let RepoPath = arg_string(&Arguments, 0);
@@ -15,7 +18,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let ToRef = arg_string(&Arguments, 2);
 
 	if RepoPath.is_empty() || FromRef.is_empty() || ToRef.is_empty() {
-		return Err("git:revListCount requires repoPath, fromRef, toRef".to_string());
+		return Err(
+			"git:revListCount requires repoPath, fromRef, toRef".to_string()
+		);
 	}
 
 	let Range = format!("{}..{}", FromRef, ToRef);

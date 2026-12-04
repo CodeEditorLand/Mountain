@@ -6,7 +6,11 @@ use ::Vine::Generated::{AppendOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:AppendOutputRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:AppendOutputRequest,
+) -> Result<Response<Empty>, Status> {
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://output/append",
 		json!({ "channel": Request.channel_id, "text": Request.value }),

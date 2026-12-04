@@ -9,28 +9,42 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{Document::DocumentProvider::DocumentProvider, Environment::Requires::Requires};
+use CommonLibrary::{
+	Document::DocumentProvider::DocumentProvider,
+	Environment::Requires::Requires,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 use url::Url;
 
-use crate::Track::Effect::{CreateEffectForRequest::Utilities::Params::str_at, MappedEffectType::MappedEffect};
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::str_at,
+	MappedEffectType::MappedEffect,
+};
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Document.Save" => {
 			crate::effect!(run_time, {
-				let document_provider:Arc<dyn DocumentProvider> = run_time.Environment.Require();
+				let document_provider:Arc<dyn DocumentProvider> =
+					run_time.Environment.Require();
 
 				let uri_str = str_at(&Parameters, 0);
 
 				if uri_str.is_empty() {
-					return Err("Document.Save: empty URI (resource not found)".to_string());
+					return Err("Document.Save: empty URI (resource not \
+					            found)"
+						.to_string());
 				}
 
-				let uri =
-					Url::parse(uri_str).map_err(|e| format!("Document.Save: invalid URI '{}': {}", uri_str, e))?;
+				let uri = Url::parse(uri_str).map_err(|e| {
+					format!("Document.Save: invalid URI '{}': {}", uri_str, e)
+				})?;
 
 				document_provider
 					.SaveDocument(uri)
@@ -42,16 +56,24 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Document.SaveAs" => {
 			crate::effect!(run_time, {
-				let document_provider:Arc<dyn DocumentProvider> = run_time.Environment.Require();
+				let document_provider:Arc<dyn DocumentProvider> =
+					run_time.Environment.Require();
 
 				let original_uri_str = str_at(&Parameters, 0);
 
 				if original_uri_str.is_empty() {
-					return Err("Document.SaveAs: empty URI (resource not found)".to_string());
+					return Err("Document.SaveAs: empty URI (resource not \
+					            found)"
+						.to_string());
 				}
 
-				let original_uri = Url::parse(original_uri_str)
-					.map_err(|e| format!("Document.SaveAs: invalid URI '{}': {}", original_uri_str, e))?;
+				let original_uri =
+					Url::parse(original_uri_str).map_err(|e| {
+						format!(
+							"Document.SaveAs: invalid URI '{}': {}",
+							original_uri_str, e
+						)
+					})?;
 
 				let target_uri = Parameters
 					.get(1)

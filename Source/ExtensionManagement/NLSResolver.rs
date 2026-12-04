@@ -9,7 +9,10 @@
 
 use std::{path::PathBuf, sync::Arc};
 
-use CommonLibrary::{Effect::ApplicationRunTime::ApplicationRunTime as _, FileSystem::ReadFile::ReadFile};
+use CommonLibrary::{
+	Effect::ApplicationRunTime::ApplicationRunTime as _,
+	FileSystem::ReadFile::ReadFile,
+};
 use serde_json::{Map, Value};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -19,12 +22,19 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 pub fn ManifestContainsNLSPlaceholders(Value:&Value) -> bool {
 	match Value {
 		serde_json::Value::String(Text) => {
-			Text.len() >= 2 && Text.starts_with('%') && Text.ends_with('%') && !Text[1..Text.len() - 1].contains('%')
+			Text.len() >= 2
+				&& Text.starts_with('%')
+				&& Text.ends_with('%')
+				&& !Text[1..Text.len() - 1].contains('%')
 		},
 
-		serde_json::Value::Array(Items) => Items.iter().any(ManifestContainsNLSPlaceholders),
+		serde_json::Value::Array(Items) => {
+			Items.iter().any(ManifestContainsNLSPlaceholders)
+		},
 
-		serde_json::Value::Object(Object) => Object.values().any(ManifestContainsNLSPlaceholders),
+		serde_json::Value::Object(Object) => {
+			Object.values().any(ManifestContainsNLSPlaceholders)
+		},
 
 		_ => false,
 	}
@@ -49,12 +59,20 @@ pub async fn LoadNLSBundle(
 
 		Err(Error) => {
 			match PlaceholdersNeeded {
-				true => dev_log!("nls", "[LandFix:NLS] no bundle for {} ({})", ExtensionPath.display(), Error),
+				true => {
+					dev_log!(
+						"nls",
+						"[LandFix:NLS] no bundle for {} ({})",
+						ExtensionPath.display(),
+						Error
+					)
+				},
 
 				false => {
 					dev_log!(
 						"nls",
-						"[LandFix:NLS] {} has no placeholders, no bundle needed",
+						"[LandFix:NLS] {} has no placeholders, no bundle \
+						 needed",
 						ExtensionPath.display()
 					)
 				},
@@ -68,7 +86,12 @@ pub async fn LoadNLSBundle(
 		Ok(V) => V,
 
 		Err(Error) => {
-			dev_log!("nls", "warn: [LandFix:NLS] failed to parse {}: {}", NLSPath.display(), Error);
+			dev_log!(
+				"nls",
+				"warn: [LandFix:NLS] failed to parse {}: {}",
+				NLSPath.display(),
+				Error
+			);
 
 			return None;
 		},
@@ -84,7 +107,11 @@ pub async fn LoadNLSBundle(
 
 			None => {
 				match RawValue.as_object() {
-					Some(obj) => obj.get("message").and_then(|m| m.as_str()).map(|s| s.to_string()),
+					Some(obj) => {
+						obj.get("message")
+							.and_then(|m| m.as_str())
+							.map(|s| s.to_string())
+					},
 
 					None => None,
 				}
@@ -113,14 +140,24 @@ pub async fn LoadNLSBundle(
 /// In-place recursive substitution of `%key%` tokens using the NLS map.
 /// `Replaced` and `Unresolved` accumulate counts for the outer scanner's
 /// one-line summary log.
-pub fn ResolveNLSPlaceholdersInner(Value:&mut Value, NLS:&Map<String, Value>, Replaced:&mut u32, Unresolved:&mut u32) {
+pub fn ResolveNLSPlaceholdersInner(
+	Value:&mut Value,
+
+	NLS:&Map<String, Value>,
+
+	Replaced:&mut u32,
+
+	Unresolved:&mut u32,
+) {
 	match Value {
 		serde_json::Value::String(Text) => {
 			if Text.len() >= 2 && Text.starts_with('%') && Text.ends_with('%') {
 				let Key = &Text[1..Text.len() - 1];
 
 				if !Key.is_empty() && !Key.contains('%') {
-					if let Some(Replacement) = NLS.get(Key).and_then(|v| v.as_str()) {
+					if let Some(Replacement) =
+						NLS.get(Key).and_then(|v| v.as_str())
+					{
 						*Text = Replacement.to_string();
 						*Replaced += 1;
 					} else {
@@ -138,7 +175,9 @@ pub fn ResolveNLSPlaceholdersInner(Value:&mut Value, NLS:&Map<String, Value>, Re
 
 		serde_json::Value::Object(Map) => {
 			for (_, FieldValue) in Map {
-				ResolveNLSPlaceholdersInner(FieldValue, NLS, Replaced, Unresolved);
+				ResolveNLSPlaceholdersInner(
+					FieldValue, NLS, Replaced, Unresolved,
+				);
 			}
 		},
 

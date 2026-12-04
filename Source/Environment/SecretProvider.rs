@@ -36,7 +36,10 @@
 //! - `vs/platform/secrets/common/secrets.ts`
 //! - `vs/platform/secrets/electron-simulator/electronSecretStorage.ts`
 
-use CommonLibrary::{Error::CommonError::CommonError, Secret::SecretProvider::SecretProvider};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	Secret::SecretProvider::SecretProvider,
+};
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
 // Import Air client types when Air is available in the workspace
@@ -47,8 +50,16 @@ use super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;
 
 /// Constructs the service name for the keyring entry.
-fn GetKeyringServiceName(Environment:&MountainEnvironment, ExtensionIdentifier:&str) -> String {
-	format!("{}.{}", Environment.ApplicationHandle.package_info().name, ExtensionIdentifier)
+fn GetKeyringServiceName(
+	Environment:&MountainEnvironment,
+
+	ExtensionIdentifier:&str,
+) -> String {
+	format!(
+		"{}.{}",
+		Environment.ApplicationHandle.package_info().name,
+		ExtensionIdentifier
+	)
 }
 
 /// Checks whether the Air service can actually serve secret operations.
@@ -60,10 +71,13 @@ fn GetKeyringServiceName(Environment:&MountainEnvironment, ExtensionIdentifier:&
 /// attached. Report unavailability with a clear warning instead so the
 /// callers fall back to the local OS keyring.
 #[cfg(feature = "AirIntegration")]
-async fn IsAirAvailable(_AirClient:&AirServiceClient<tonic::transport::Channel>) -> bool {
+async fn IsAirAvailable(
+	_AirClient:&AirServiceClient<tonic::transport::Channel>,
+) -> bool {
 	dev_log!(
 		"storage",
-		"warn: [SecretProvider] Air service has no secret RPCs; using the local keyring"
+		"warn: [SecretProvider] Air service has no secret RPCs; using the \
+		 local keyring"
 	);
 
 	false
@@ -77,7 +91,13 @@ impl SecretProvider for MountainEnvironment {
 	/// service first and falls back to the local keyring on failure.
 	/// Returns `Ok(None)` if the keychain entry does not exist.
 	#[cfg_attr(not(feature = "AirIntegration"), allow(unused_mut))]
-	async fn GetSecret(&self, ExtensionIdentifier:String, Key:String) -> Result<Option<String>, CommonError> {
+	async fn GetSecret(
+		&self,
+
+		ExtensionIdentifier:String,
+
+		Key:String,
+	) -> Result<Option<String>, CommonError> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Getting secret for ext: '{}', key: '{}'",
@@ -91,15 +111,22 @@ impl SecretProvider for MountainEnvironment {
 				if IsAirAvailable(AirClient).await {
 					dev_log!(
 						"storage-verbose",
-						"[SecretProvider] Delegating GetSecret to Air service for key: '{}'",
+						"[SecretProvider] Delegating GetSecret to Air service \
+						 for key: '{}'",
 						Key
 					);
 
-					return GetSecretFromAir(AirClient, ExtensionIdentifier.clone(), Key).await;
+					return GetSecretFromAir(
+						AirClient,
+						ExtensionIdentifier.clone(),
+						Key,
+					)
+					.await;
 				} else {
 					dev_log!(
 						"storage",
-						"warn: [SecretProvider] Air client unavailable, falling back to local keyring for key: '{}'",
+						"warn: [SecretProvider] Air client unavailable, \
+						 falling back to local keyring for key: '{}'",
 						Key
 					);
 				}
@@ -117,17 +144,24 @@ impl SecretProvider for MountainEnvironment {
 		let Entry = match Entry::new(&ServiceName, &Key) {
 			Ok(e) => e,
 
-			Err(KeyringError::NoStorageAccess(_)) | Err(KeyringError::PlatformFailure(_)) => {
+			Err(KeyringError::NoStorageAccess(_))
+			| Err(KeyringError::PlatformFailure(_)) => {
 				dev_log!(
 					"storage",
-					"warn: [SecretProvider] Keyring unavailable for key '{}', returning None",
+					"warn: [SecretProvider] Keyring unavailable for key '{}', \
+					 returning None",
 					Key
 				);
 
 				return Ok(None);
 			},
 
-			Err(Error) => return Err(CommonError::SecretsAccess { Key:Key.clone(), Reason:Error.to_string() }),
+			Err(Error) => {
+				return Err(CommonError::SecretsAccess {
+					Key:Key.clone(),
+					Reason:Error.to_string(),
+				});
+			},
 		};
 
 		match Entry.get_password() {
@@ -135,7 +169,12 @@ impl SecretProvider for MountainEnvironment {
 
 			Err(KeyringError::NoEntry) => Ok(None),
 
-			Err(Error) => Err(CommonError::SecretsAccess { Key, Reason:Error.to_string() }),
+			Err(Error) => {
+				Err(CommonError::SecretsAccess {
+					Key,
+					Reason:Error.to_string(),
+				})
+			},
 		}
 	}
 
@@ -144,7 +183,15 @@ impl SecretProvider for MountainEnvironment {
 	/// When `AirIntegration` is enabled, attempts to delegate to the Air
 	/// service first and falls back to the local keyring on failure.
 	#[cfg_attr(not(feature = "AirIntegration"), allow(unused_mut))]
-	async fn StoreSecret(&self, ExtensionIdentifier:String, Key:String, Value:String) -> Result<(), CommonError> {
+	async fn StoreSecret(
+		&self,
+
+		ExtensionIdentifier:String,
+
+		Key:String,
+
+		Value:String,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Storing secret for ext: '{}', key: '{}'",
@@ -158,15 +205,23 @@ impl SecretProvider for MountainEnvironment {
 				if IsAirAvailable(AirClient).await {
 					dev_log!(
 						"storage-verbose",
-						"[SecretProvider] Delegating StoreSecret to Air service for key: '{}'",
+						"[SecretProvider] Delegating StoreSecret to Air \
+						 service for key: '{}'",
 						Key
 					);
 
-					return StoreSecretToAir(AirClient, ExtensionIdentifier.clone(), Key, Value).await;
+					return StoreSecretToAir(
+						AirClient,
+						ExtensionIdentifier.clone(),
+						Key,
+						Value,
+					)
+					.await;
 				} else {
 					dev_log!(
 						"storage",
-						"warn: [SecretProvider] Air client unavailable, falling back to local keyring for key: '{}'",
+						"warn: [SecretProvider] Air client unavailable, \
+						 falling back to local keyring for key: '{}'",
 						Key
 					);
 				}
@@ -184,22 +239,29 @@ impl SecretProvider for MountainEnvironment {
 		let Entry = match Entry::new(&ServiceName, &Key) {
 			Ok(e) => e,
 
-			Err(KeyringError::NoStorageAccess(_)) | Err(KeyringError::PlatformFailure(_)) => {
+			Err(KeyringError::NoStorageAccess(_))
+			| Err(KeyringError::PlatformFailure(_)) => {
 				dev_log!(
 					"storage",
-					"warn: [SecretProvider] Keyring unavailable for key '{}', cannot store",
+					"warn: [SecretProvider] Keyring unavailable for key '{}', \
+					 cannot store",
 					Key
 				);
 
 				return Ok(());
 			},
 
-			Err(Error) => return Err(CommonError::SecretsAccess { Key:Key.clone(), Reason:Error.to_string() }),
+			Err(Error) => {
+				return Err(CommonError::SecretsAccess {
+					Key:Key.clone(),
+					Reason:Error.to_string(),
+				});
+			},
 		};
 
-		Entry
-			.set_password(&Value)
-			.map_err(|Error| CommonError::SecretsAccess { Key, Reason:Error.to_string() })
+		Entry.set_password(&Value).map_err(|Error| {
+			CommonError::SecretsAccess { Key, Reason:Error.to_string() }
+		})
 	}
 
 	/// Deletes a secret by removing it from the OS keychain.
@@ -208,7 +270,13 @@ impl SecretProvider for MountainEnvironment {
 	/// service first and falls back to the local keyring on failure.
 	/// Idempotent: removing a non-existent entry is treated as success.
 	#[cfg_attr(not(feature = "AirIntegration"), allow(unused_mut))]
-	async fn DeleteSecret(&self, ExtensionIdentifier:String, Key:String) -> Result<(), CommonError> {
+	async fn DeleteSecret(
+		&self,
+
+		ExtensionIdentifier:String,
+
+		Key:String,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Deleting secret for ext: '{}', key: '{}'",
@@ -222,15 +290,22 @@ impl SecretProvider for MountainEnvironment {
 				if IsAirAvailable(AirClient).await {
 					dev_log!(
 						"storage-verbose",
-						"[SecretProvider] Delegating DeleteSecret to Air service for key: '{}'",
+						"[SecretProvider] Delegating DeleteSecret to Air \
+						 service for key: '{}'",
 						Key
 					);
 
-					return DeleteSecretFromAir(AirClient, ExtensionIdentifier.clone(), Key).await;
+					return DeleteSecretFromAir(
+						AirClient,
+						ExtensionIdentifier.clone(),
+						Key,
+					)
+					.await;
 				} else {
 					dev_log!(
 						"storage",
-						"warn: [SecretProvider] Air client unavailable, falling back to local keyring for key: '{}'",
+						"warn: [SecretProvider] Air client unavailable, \
+						 falling back to local keyring for key: '{}'",
 						Key
 					);
 				}
@@ -248,23 +323,35 @@ impl SecretProvider for MountainEnvironment {
 		let Entry = match Entry::new(&ServiceName, &Key) {
 			Ok(e) => e,
 
-			Err(KeyringError::NoStorageAccess(_)) | Err(KeyringError::PlatformFailure(_)) => {
+			Err(KeyringError::NoStorageAccess(_))
+			| Err(KeyringError::PlatformFailure(_)) => {
 				dev_log!(
 					"storage",
-					"warn: [SecretProvider] Keyring unavailable for key '{}', cannot delete",
+					"warn: [SecretProvider] Keyring unavailable for key '{}', \
+					 cannot delete",
 					Key
 				);
 
 				return Ok(());
 			},
 
-			Err(Error) => return Err(CommonError::SecretsAccess { Key:Key.clone(), Reason:Error.to_string() }),
+			Err(Error) => {
+				return Err(CommonError::SecretsAccess {
+					Key:Key.clone(),
+					Reason:Error.to_string(),
+				});
+			},
 		};
 
 		match Entry.delete_credential() {
 			Ok(_) | Err(KeyringError::NoEntry) => Ok(()),
 
-			Err(Error) => Err(CommonError::SecretsAccess { Key, Reason:Error.to_string() }),
+			Err(Error) => {
+				Err(CommonError::SecretsAccess {
+					Key,
+					Reason:Error.to_string(),
+				})
+			},
 		}
 	}
 }
@@ -295,12 +382,16 @@ async fn GetSecretFromAir(
 		ExtensionIdentifier,
 		Key
 	);
+
 	dev_log!(
 		"storage",
-		"warn: [SecretProvider] GetSecretFromAir unavailable: AirService has no GetSecret RPC; using the local keyring"
+		"warn: [SecretProvider] GetSecretFromAir unavailable: AirService has \
+		 no GetSecret RPC; using the local keyring"
 	);
 
-	Err(CommonError::FeatureNotAvailable { FeatureName:"AirService.GetSecret".to_string() })
+	Err(CommonError::FeatureNotAvailable {
+		FeatureName:"AirService.GetSecret".to_string(),
+	})
 }
 
 /// Air stub: stores a secret in the remote Air service.
@@ -327,12 +418,16 @@ async fn StoreSecretToAir(
 		ExtensionIdentifier,
 		Key
 	);
+
 	dev_log!(
 		"storage",
-		"warn: [SecretProvider] StoreSecretToAir unavailable: AirService has no StoreSecret RPC; using the local keyring"
+		"warn: [SecretProvider] StoreSecretToAir unavailable: AirService has \
+		 no StoreSecret RPC; using the local keyring"
 	);
 
-	Err(CommonError::FeatureNotAvailable { FeatureName:"AirService.StoreSecret".to_string() })
+	Err(CommonError::FeatureNotAvailable {
+		FeatureName:"AirService.StoreSecret".to_string(),
+	})
 }
 
 /// Air stub: deletes a secret from the remote Air service.
@@ -357,10 +452,14 @@ async fn DeleteSecretFromAir(
 		ExtensionIdentifier,
 		Key
 	);
+
 	dev_log!(
 		"storage",
-		"warn: [SecretProvider] DeleteSecretFromAir unavailable: AirService has no DeleteSecret RPC; using the local keyring"
+		"warn: [SecretProvider] DeleteSecretFromAir unavailable: AirService \
+		 has no DeleteSecret RPC; using the local keyring"
 	);
 
-	Err(CommonError::FeatureNotAvailable { FeatureName:"AirService.DeleteSecret".to_string() })
+	Err(CommonError::FeatureNotAvailable {
+		FeatureName:"AirService.DeleteSecret".to_string(),
+	})
 }

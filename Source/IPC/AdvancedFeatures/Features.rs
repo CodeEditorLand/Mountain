@@ -34,7 +34,8 @@ pub struct Struct {
 
 	pub(super) performance_stats:Arc<Mutex<PerformanceStats>>,
 
-	pub(super) collaboration_sessions:Arc<Mutex<HashMap<String, CollaborationSession>>>,
+	pub(super) collaboration_sessions:
+		Arc<Mutex<HashMap<String, CollaborationSession>>>,
 
 	pub(super) message_cache:Arc<Mutex<MessageCache>>,
 }
@@ -102,8 +103,18 @@ impl Struct {
 
 			let stats = self.calculate_performance_stats().await;
 
-			if let Err(e) = self.runtime.Environment.ApplicationHandle.emit("ipc-performance-stats", &stats) {
-				dev_log!("ipc", "error: [AdvancedFeatures] Failed to emit performance stats: {}", e);
+			if let Err(e) = self
+				.runtime
+				.Environment
+				.ApplicationHandle
+				.emit("ipc-performance-stats", &stats)
+			{
+				dev_log!(
+					"ipc",
+					"error: [AdvancedFeatures] Failed to emit performance \
+					 stats: {}",
+					e
+				);
 			}
 
 			dev_log!("lifecycle", "Performance stats updated");
@@ -111,7 +122,8 @@ impl Struct {
 	}
 
 	async fn calculate_performance_stats(&self) -> PerformanceStats {
-		let mut stats = self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
+		let mut stats =
+			self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
 
 		stats.connection_uptime = SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
@@ -138,15 +150,20 @@ impl Struct {
 				.unwrap_or_default()
 				.as_secs();
 
-			let mut cache = self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
+			let mut cache =
+				self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
 
-			cache
-				.cached_messages
-				.retain(|_, cached_message| current_time < cached_message.timestamp + cached_message.ttl);
+			cache.cached_messages.retain(|_, cached_message| {
+				current_time < cached_message.timestamp + cached_message.ttl
+			});
 
 			cache.cache_size = cache.cached_messages.len();
 
-			dev_log!("lifecycle", "Cache cleaned, {} entries remaining", cache.cache_size);
+			dev_log!(
+				"lifecycle",
+				"Cache cleaned, {} entries remaining",
+				cache.cache_size
+			);
 		}
 	}
 
@@ -161,11 +178,17 @@ impl Struct {
 				.unwrap_or_default()
 				.as_secs();
 
-			let mut sessions = self.collaboration_sessions.lock().unwrap_or_else(|e| e.into_inner());
+			let mut sessions = self
+				.collaboration_sessions
+				.lock()
+				.unwrap_or_else(|e| e.into_inner());
 
-			sessions.retain(|_, session| current_time - session.last_activity < 300);
+			sessions.retain(|_, session| {
+				current_time - session.last_activity < 300
+			});
 
-			let active_sessions:Vec<CollaborationSession> = sessions.values().cloned().collect();
+			let active_sessions:Vec<CollaborationSession> =
+				sessions.values().cloned().collect();
 
 			if let Err(e) = self
 				.runtime
@@ -173,14 +196,31 @@ impl Struct {
 				.ApplicationHandle
 				.emit("collaboration-sessions-update", &active_sessions)
 			{
-				dev_log!("ipc", "error: [AdvancedFeatures] Failed to emit collaboration sessions: {}", e);
+				dev_log!(
+					"ipc",
+					"error: [AdvancedFeatures] Failed to emit collaboration \
+					 sessions: {}",
+					e
+				);
 			}
 
-			dev_log!("lifecycle", "Collaboration sessions monitored, {} active", sessions.len());
+			dev_log!(
+				"lifecycle",
+				"Collaboration sessions monitored, {} active",
+				sessions.len()
+			);
 		}
 	}
 
-	pub async fn cache_message(&self, message_id:String, data:serde_json::Value, ttl:u64) -> Result<(), String> {
+	pub async fn cache_message(
+		&self,
+
+		message_id:String,
+
+		data:serde_json::Value,
+
+		ttl:u64,
+	) -> Result<(), String> {
 		let mut cache = self
 			.message_cache
 			.lock()
@@ -206,8 +246,13 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn get_cached_message(&self, message_id:&str) -> Option<serde_json::Value> {
-		let mut cache = self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
+	pub async fn get_cached_message(
+		&self,
+
+		message_id:&str,
+	) -> Option<serde_json::Value> {
+		let mut cache =
+			self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
 
 		let result = cache
 			.cached_messages
@@ -230,10 +275,9 @@ impl Struct {
 
 		permissions:CollaborationPermissions,
 	) -> Result<(), String> {
-		let mut sessions = self
-			.collaboration_sessions
-			.lock()
-			.map_err(|e| format!("Failed to access collaboration sessions: {}", e))?;
+		let mut sessions = self.collaboration_sessions.lock().map_err(|e| {
+			format!("Failed to access collaboration sessions: {}", e)
+		})?;
 
 		let session = CollaborationSession {
 			session_id:session_id.clone(),
@@ -257,11 +301,16 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn add_participant(&self, session_id:&str, participant:String) -> Result<(), String> {
-		let mut sessions = self
-			.collaboration_sessions
-			.lock()
-			.map_err(|e| format!("Failed to access collaboration sessions: {}", e))?;
+	pub async fn add_participant(
+		&self,
+
+		session_id:&str,
+
+		participant:String,
+	) -> Result<(), String> {
+		let mut sessions = self.collaboration_sessions.lock().map_err(|e| {
+			format!("Failed to access collaboration sessions: {}", e)
+		})?;
 
 		if let Some(session) = sessions.get_mut(session_id) {
 			if !session.participants.contains(&participant) {
@@ -272,7 +321,11 @@ impl Struct {
 					.unwrap_or_default()
 					.as_secs();
 
-				dev_log!("lifecycle", "Participant added to session: {}", session_id);
+				dev_log!(
+					"lifecycle",
+					"Participant added to session: {}",
+					session_id
+				);
 			}
 		} else {
 			return Err(format!("Session not found: {}", session_id));
@@ -281,8 +334,15 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn record_message_statistics(&self, sent:bool, processing_time_ms:u64) {
-		let mut stats = self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
+	pub async fn record_message_statistics(
+		&self,
+
+		sent:bool,
+
+		processing_time_ms:u64,
+	) {
+		let mut stats =
+			self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
 
 		if sent {
 			stats.total_messages_sent += 1;
@@ -290,31 +350,42 @@ impl Struct {
 			stats.total_messages_received += 1;
 		}
 
-		let total_messages = stats.total_messages_sent + stats.total_messages_received;
+		let total_messages =
+			stats.total_messages_sent + stats.total_messages_received;
 
-		stats.average_processing_time_ms = (stats.average_processing_time_ms * (total_messages - 1) as f64
+		stats.average_processing_time_ms = (stats.average_processing_time_ms
+			* (total_messages - 1) as f64
 			+ processing_time_ms as f64)
 			/ total_messages as f64;
 	}
 
 	pub async fn record_error(&self) {
-		let mut stats = self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
+		let mut stats =
+			self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
 
 		stats.error_count += 1;
 	}
 
-	pub async fn get_performance_stats(&self) -> Result<PerformanceStats, String> {
+	pub async fn get_performance_stats(
+		&self,
+	) -> Result<PerformanceStats, String> {
 		Ok(self.calculate_performance_stats().await)
 	}
 
 	pub async fn get_cache_stats(&self) -> Result<MessageCache, String> {
-		let cache = self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
+		let cache =
+			self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
 
 		Ok(cache.clone())
 	}
 
-	pub async fn get_collaboration_sessions(&self) -> Vec<CollaborationSession> {
-		let sessions = self.collaboration_sessions.lock().unwrap_or_else(|e| e.into_inner());
+	pub async fn get_collaboration_sessions(
+		&self,
+	) -> Vec<CollaborationSession> {
+		let sessions = self
+			.collaboration_sessions
+			.lock()
+			.unwrap_or_else(|e| e.into_inner());
 
 		sessions.values().cloned().collect()
 	}

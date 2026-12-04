@@ -52,26 +52,39 @@ use CommonLibrary::{
 	StatusBar::DTO::StatusBarEntryDTO::StatusBarEntryDTO,
 };
 
-use crate::{ApplicationState::DTO::CustomDocumentStateDTO::CustomDocumentStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::CustomDocumentStateDTO::CustomDocumentStateDTO,
+	dev_log,
+};
 
 /// Marker-related state containing custom documents, status bar, and SCM state.
 #[derive(Clone)]
 pub struct MarkerState {
 	/// Active custom documents organized by ID.
-	pub ActiveCustomDocuments:Arc<Mutex<HashMap<String, CustomDocumentStateDTO>>>,
+	pub ActiveCustomDocuments:
+		Arc<Mutex<HashMap<String, CustomDocumentStateDTO>>>,
 
 	/// Active status bar items organized by ID.
 	pub ActiveStatusBarItems:Arc<Mutex<HashMap<String, StatusBarEntryDTO>>>,
 
 	/// SCM providers organized by handle.
-	pub SourceControlManagementProviders:Arc<Mutex<HashMap<u32, SourceControlManagementProviderDTO>>>,
+	pub SourceControlManagementProviders:
+		Arc<Mutex<HashMap<u32, SourceControlManagementProviderDTO>>>,
 
 	/// SCM groups organized by provider handle and group ID.
-	pub SourceControlManagementGroups:Arc<Mutex<HashMap<u32, HashMap<String, SourceControlManagementGroupDTO>>>>,
+	pub SourceControlManagementGroups: Arc<
+		Mutex<HashMap<u32, HashMap<String, SourceControlManagementGroupDTO>>>,
+	>,
 
 	/// SCM resources organized by provider handle and group ID.
-	pub SourceControlManagementResources:
-		Arc<Mutex<HashMap<u32, HashMap<String, Vec<SourceControlManagementResourceDTO>>>>>,
+	pub SourceControlManagementResources: Arc<
+		Mutex<
+			HashMap<
+				u32,
+				HashMap<String, Vec<SourceControlManagementResourceDTO>>,
+			>,
+		>,
+	>,
 
 	/// Counter for generating unique SCM provider handles.
 	pub NextSourceControlManagementProviderHandle:Arc<AtomicU32>,
@@ -82,20 +95,29 @@ pub struct MarkerState {
 
 impl Default for MarkerState {
 	fn default() -> Self {
-		dev_log!("extensions", "[MarkerState] Initializing default marker state...");
+		dev_log!(
+			"extensions",
+			"[MarkerState] Initializing default marker state..."
+		);
 
 		Self {
 			ActiveCustomDocuments:Arc::new(Mutex::new(HashMap::new())),
 
 			ActiveStatusBarItems:Arc::new(Mutex::new(HashMap::new())),
 
-			SourceControlManagementProviders:Arc::new(Mutex::new(HashMap::new())),
+			SourceControlManagementProviders:Arc::new(Mutex::new(
+				HashMap::new(),
+			)),
 
 			SourceControlManagementGroups:Arc::new(Mutex::new(HashMap::new())),
 
-			SourceControlManagementResources:Arc::new(Mutex::new(HashMap::new())),
+			SourceControlManagementResources:Arc::new(Mutex::new(
+				HashMap::new(),
+			)),
 
-			NextSourceControlManagementProviderHandle:Arc::new(AtomicU32::new(1)),
+			NextSourceControlManagementProviderHandle:Arc::new(AtomicU32::new(
+				1,
+			)),
 
 			ActiveSourceControlManagementProvider:Arc::new(AtomicU32::new(0)),
 		}
@@ -110,12 +132,20 @@ impl MarkerState {
 	}
 
 	/// Gets all active custom documents.
-	pub fn GetCustomDocuments(&self) -> HashMap<String, CustomDocumentStateDTO> {
+	pub fn GetCustomDocuments(
+		&self,
+	) -> HashMap<String, CustomDocumentStateDTO> {
 		self.ActiveCustomDocuments.lock().clone()
 	}
 
 	/// Adds or updates a custom document.
-	pub fn AddOrUpdateCustomDocument(&self, id:String, document:CustomDocumentStateDTO) {
+	pub fn AddOrUpdateCustomDocument(
+		&self,
+
+		id:String,
+
+		document:CustomDocumentStateDTO,
+	) {
 		let mut guard = self.ActiveCustomDocuments.lock();
 
 		guard.insert(id, document);
@@ -133,7 +163,9 @@ impl MarkerState {
 	}
 
 	/// Gets all active status bar items.
-	pub fn GetStatusBarItems(&self) -> HashMap<String, StatusBarEntryDTO> { self.ActiveStatusBarItems.lock().clone() }
+	pub fn GetStatusBarItems(&self) -> HashMap<String, StatusBarEntryDTO> {
+		self.ActiveStatusBarItems.lock().clone()
+	}
 
 	/// Adds or updates a status bar item.
 	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarEntryDTO) {

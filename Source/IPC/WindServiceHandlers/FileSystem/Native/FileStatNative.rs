@@ -18,7 +18,8 @@ use crate::{
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Path = extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
+	let Path =
+		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
 	// Per-path stat emits at very high volume during workbench boot
 	// (package.json / launch.json / settings.json probes from every
@@ -50,7 +51,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	})?;
 
 	if !DevLog::IsBenignEnoent::Fn(&Path) {
-		dev_log!("vfs-verbose", "stat OK: {} (dir={})", Path, Metadata.is_dir());
+		dev_log!(
+			"vfs-verbose",
+			"stat OK: {} (dir={})",
+			Path,
+			Metadata.is_dir()
+		);
 	}
 
 	Ok(metadata_to_istat(&Metadata))

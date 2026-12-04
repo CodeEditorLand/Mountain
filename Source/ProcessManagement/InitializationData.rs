@@ -145,7 +145,9 @@ use std::{
 /// `telemetryInfo.sessionId` across calls see the same value.
 static SESSION_ID:OnceLock<String> = OnceLock::new();
 
-pub(crate) fn SessionId() -> &'static str { SESSION_ID.get_or_init(|| Uuid::new_v4().to_string()) }
+pub(crate) fn SessionId() -> &'static str {
+	SESSION_ID.get_or_init(|| Uuid::new_v4().to_string())
+}
 
 /// Process-lifetime cache for the persistent machine ID. Both
 /// `ConstructSandboxConfiguration` and
@@ -191,7 +193,10 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 		let trimmed = content.trim();
 
 		if !trimmed.is_empty() {
-			dev_log!("cocoon", "[InitializationData] Loaded existing machine ID from disk");
+			dev_log!(
+				"cocoon",
+				"[InitializationData] Loaded existing machine ID from disk"
+			);
 
 			return MACHINE_ID.get_or_init(|| trimmed.to_string()).clone();
 		}
@@ -205,7 +210,8 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 		if let Err(e) = tokio::fs::create_dir_all(parent).await {
 			dev_log!(
 				"cocoon",
-				"warn: [InitializationData] Failed to create machine ID directory: {}",
+				"warn: [InitializationData] Failed to create machine ID \
+				 directory: {}",
 				e
 			);
 		}
@@ -215,11 +221,15 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 	if let Err(e) = tokio::fs::write(&machine_id_path, &new_machine_id).await {
 		dev_log!(
 			"cocoon",
-			"warn: [InitializationData] Failed to persist machine ID to disk: {}",
+			"warn: [InitializationData] Failed to persist machine ID to disk: \
+			 {}",
 			e
 		);
 	} else {
-		dev_log!("cocoon", "[InitializationData] Generated and persisted new machine ID");
+		dev_log!(
+			"cocoon",
+			"[InitializationData] Generated and persisted new machine ID"
+		);
 	}
 
 	MACHINE_ID.get_or_init(|| new_machine_id).clone()
@@ -231,34 +241,51 @@ pub async fn ConstructSandboxConfiguration(
 
 	ApplicationState:&Arc<ApplicationState>,
 ) -> Result<Value, CommonError> {
-	dev_log!("cocoon", "[InitializationData] Constructing ISandboxConfiguration for Sky.");
+	dev_log!(
+		"cocoon",
+		"[InitializationData] Constructing ISandboxConfiguration for Sky."
+	);
 
 	let PathResolver = ApplicationHandle.path();
 
 	let AppRootUri = PathResolver.resource_dir().map_err(|Error| {
 		CommonError::ConfigurationLoad {
-			Description:format!("Failed to resolve resource directory (app root): {}", Error),
+			Description:format!(
+				"Failed to resolve resource directory (app root): {}",
+				Error
+			),
 		}
 	})?;
 
 	let AppDataDir = PathResolver.app_data_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad { Description:format!("Failed to resolve app data directory: {}", Error) }
+		CommonError::ConfigurationLoad {
+			Description:format!(
+				"Failed to resolve app data directory: {}",
+				Error
+			),
+		}
 	})?;
 
 	let HomeDir = PathResolver.home_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad { Description:format!("Failed to resolve home directory: {}", Error) }
+		CommonError::ConfigurationLoad {
+			Description:format!("Failed to resolve home directory: {}", Error),
+		}
 	})?;
 
 	let TmpDir = env::temp_dir();
 
-	let BackupPath = AppDataDir.join("Backups").join(ApplicationState.GetWorkspaceIdentifier()?);
+	let BackupPath = AppDataDir
+		.join("Backups")
+		.join(ApplicationState.GetWorkspaceIdentifier()?);
 
 	// `logsPath` is a required field of `ISandboxConfiguration`. VS Code reads
 	// it via `NativeWorkbenchEnvironmentService.logsHome` →
 	// `URI.file(logsPath)`. Missing it leaves logsPath=undefined →
 	// URI.file(undefined).fsPath=undefined → path.join(undefined,"…") →
 	// "The path argument must be of type string".
-	let LogsPath = AppDataDir.join("logs").join(crate::IPC::DevLog::SessionTimestamp::Fn());
+	let LogsPath = AppDataDir
+		.join("logs")
+		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 	let _ = std::fs::create_dir_all(&LogsPath);
 
@@ -462,14 +489,20 @@ pub async fn ConstructSandboxConfiguration(
 }
 
 /// Constructs the `IExtensionHostInitData` payload sent to `Cocoon`.
-pub async fn ConstructExtensionHostInitializationData(Environment:&MountainEnvironment) -> Result<Value, CommonError> {
-	dev_log!("cocoon", "[InitializationData] Constructing IExtensionHostInitData for Cocoon.");
+pub async fn ConstructExtensionHostInitializationData(
+	Environment:&MountainEnvironment,
+) -> Result<Value, CommonError> {
+	dev_log!(
+		"cocoon",
+		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
+	);
 
 	let ApplicationState = &Environment.ApplicationState;
 
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
-	let ExtensionManagementProvider:Arc<dyn ExtensionManagementService> = Environment.Require();
+	let ExtensionManagementProvider:Arc<dyn ExtensionManagementService> =
+		Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
 
@@ -512,7 +545,10 @@ pub async fn ConstructExtensionHostInitializationData(Environment:&MountainEnvir
 		// Extract logging scalars before FoldersWire is moved - avoids clone.
 		let FolderCount = FoldersWire.len();
 
-		let FolderSample = FoldersWire.first().map(|F| F.to_string()).unwrap_or_else(|| "<none>".into());
+		let FolderSample = FoldersWire
+			.first()
+			.map(|F| F.to_string())
+			.unwrap_or_else(|| "<none>".into());
 
 		let IsEmpty = Guard.is_empty();
 
@@ -562,7 +598,9 @@ pub async fn ConstructExtensionHostInitializationData(Environment:&MountainEnvir
 			let BundleResources = ExeDir.join("../Resources");
 
 			if BundleResources.exists() {
-				return Some(BundleResources.canonicalize().unwrap_or(BundleResources));
+				return Some(
+					BundleResources.canonicalize().unwrap_or(BundleResources),
+				);
 			}
 
 			let SkyTarget = ExeDir.join("../../../Sky/Target");
@@ -575,18 +613,19 @@ pub async fn ConstructExtensionHostInitializationData(Environment:&MountainEnvir
 		})
 		.ok_or_else(|| {
 			CommonError::ConfigurationLoad {
-				Description:"Could not resolve AppRoot from resource_dir, ../Resources, or ../../../Sky/Target"
+				Description:"Could not resolve AppRoot from resource_dir, \
+				             ../Resources, or ../../../Sky/Target"
 					.to_string(),
 			}
 		})?;
 
-	let AppData = PathResolver
-		.app_data_dir()
-		.map_err(|Error| CommonError::ConfigurationLoad { Description:Error.to_string() })?;
+	let AppData = PathResolver.app_data_dir().map_err(|Error| {
+		CommonError::ConfigurationLoad { Description:Error.to_string() }
+	})?;
 
-	let LogsLocation = PathResolver
-		.app_log_dir()
-		.map_err(|Error| CommonError::ConfigurationLoad { Description:Error.to_string() })?;
+	let LogsLocation = PathResolver.app_log_dir().map_err(|Error| {
+		CommonError::ConfigurationLoad { Description:Error.to_string() }
+	})?;
 
 	let GlobalStorage = AppData.join("User/globalStorage");
 
@@ -594,13 +633,17 @@ pub async fn ConstructExtensionHostInitializationData(Environment:&MountainEnvir
 
 	// `Url::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
-	let DirectoryUrl = |Path:&std::path::Path| -> Result<url::Url, CommonError> {
-		url::Url::from_directory_path(Path).map_err(|()| {
-			CommonError::ConfigurationLoad {
-				Description:format!("Failed to build directory URL for {}", Path.display()),
-			}
-		})
-	};
+	let DirectoryUrl =
+		|Path:&std::path::Path| -> Result<url::Url, CommonError> {
+			url::Url::from_directory_path(Path).map_err(|()| {
+				CommonError::ConfigurationLoad {
+					Description:format!(
+						"Failed to build directory URL for {}",
+						Path.display()
+					),
+				}
+			})
+		};
 
 	let AppRootUrl = DirectoryUrl(&AppRoot)?;
 

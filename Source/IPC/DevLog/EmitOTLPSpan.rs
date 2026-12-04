@@ -119,7 +119,10 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 			return;
 		};
 
-		let Ok(mut Stream) = TcpStream::connect_timeout(&SocketAddress, Duration::from_millis(200)) else {
+		let Ok(mut Stream) = TcpStream::connect_timeout(
+			&SocketAddress,
+			Duration::from_millis(200),
+		) else {
 			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
 
 			return;
@@ -130,7 +133,8 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		let _ = Stream.set_read_timeout(Some(Duration::from_millis(200)));
 
 		let HttpReq = format!(
-			"POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: \
+			"POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: \
+			 application/json\r\nContent-Length: {}\r\nConnection: \
 			 close\r\n\r\n",
 			PathSegment,
 			HostAddress,
@@ -165,7 +169,9 @@ fn ParseEndpoint(Endpoint:&str) -> (String, String) {
 		.unwrap_or(Endpoint);
 
 	let (HostPort, Path) = match WithoutScheme.split_once('/') {
-		Some((HP, Rest)) => (HP.to_string(), format!("/{}", Rest.trim_start_matches('/'))),
+		Some((HP, Rest)) => {
+			(HP.to_string(), format!("/{}", Rest.trim_start_matches('/')))
+		},
 
 		None => (WithoutScheme.to_string(), "/v1/traces".to_string()),
 	};

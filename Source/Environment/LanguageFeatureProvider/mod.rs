@@ -82,10 +82,20 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		ContextDTO:Value,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_code_actions(self, DocumentURI, RangeOrSelectionDTO, ContextDTO).await
+		FeatureMethods::provide_code_actions(
+			self,
+			DocumentURI,
+			RangeOrSelectionDTO,
+			ContextDTO,
+		)
+		.await
 	}
 
-	async fn ProvideCodeLenses(&self, DocumentURI:Url) -> Result<Option<Value>, CommonError> {
+	async fn ProvideCodeLenses(
+		&self,
+
+		DocumentURI:Url,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_code_lenses(self, DocumentURI).await
 	}
 
@@ -100,7 +110,14 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		CancellationTokenValue:Option<Value>,
 	) -> Result<Option<CompletionListDTO>, CommonError> {
-		FeatureMethods::provide_completions(self, DocumentURI, PositionDTO, ContextDTO, CancellationTokenValue).await
+		FeatureMethods::provide_completions(
+			self,
+			DocumentURI,
+			PositionDTO,
+			ContextDTO,
+			CancellationTokenValue,
+		)
+		.await
 	}
 
 	async fn ProvideDefinition(
@@ -120,7 +137,12 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		OptionsDTO:Value,
 	) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
-		FeatureMethods::provide_document_formatting_edits(self, DocumentURI, OptionsDTO).await
+		FeatureMethods::provide_document_formatting_edits(
+			self,
+			DocumentURI,
+			OptionsDTO,
+		)
+		.await
 	}
 
 	async fn ProvideDocumentHighlights(
@@ -130,10 +152,19 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		PositionDTO:PositionDTO,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_document_highlights(self, DocumentURI, PositionDTO).await
+		FeatureMethods::provide_document_highlights(
+			self,
+			DocumentURI,
+			PositionDTO,
+		)
+		.await
 	}
 
-	async fn ProvideDocumentLinks(&self, DocumentURI:Url) -> Result<Option<Value>, CommonError> {
+	async fn ProvideDocumentLinks(
+		&self,
+
+		DocumentURI:Url,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_document_links(self, DocumentURI).await
 	}
 
@@ -146,7 +177,13 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		OptionsDTO:Value,
 	) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
-		FeatureMethods::provide_document_range_formatting_edits(self, DocumentURI, RangeDTO, OptionsDTO).await
+		FeatureMethods::provide_document_range_formatting_edits(
+			self,
+			DocumentURI,
+			RangeDTO,
+			OptionsDTO,
+		)
+		.await
 	}
 
 	async fn ProvideHover(
@@ -168,10 +205,22 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		ContextDTO:Value,
 	) -> Result<Option<Vec<LocationDTO>>, CommonError> {
-		FeatureMethods::provide_references(self, DocumentURI, PositionDTO, ContextDTO).await
+		FeatureMethods::provide_references(
+			self,
+			DocumentURI,
+			PositionDTO,
+			ContextDTO,
+		)
+		.await
 	}
 
-	async fn PrepareRename(&self, DocumentURI:Url, PositionDTO:PositionDTO) -> Result<Option<Value>, CommonError> {
+	async fn PrepareRename(
+		&self,
+
+		DocumentURI:Url,
+
+		PositionDTO:PositionDTO,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::prepare_rename(self, DocumentURI, PositionDTO).await
 	}
 
@@ -184,14 +233,28 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		NewName:String,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_rename_edits(self, DocumentURI, PositionDTO, NewName).await
+		FeatureMethods::provide_rename_edits(
+			self,
+			DocumentURI,
+			PositionDTO,
+			NewName,
+		)
+		.await
 	}
 
-	async fn ProvideDocumentSymbols(&self, DocumentURI:Url) -> Result<Option<Value>, CommonError> {
+	async fn ProvideDocumentSymbols(
+		&self,
+
+		DocumentURI:Url,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_document_symbols(self, DocumentURI).await
 	}
 
-	async fn ProvideWorkspaceSymbols(&self, Query:String) -> Result<Option<Value>, CommonError> {
+	async fn ProvideWorkspaceSymbols(
+		&self,
+
+		Query:String,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_workspace_symbols(self, Query).await
 	}
 
@@ -204,10 +267,20 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		ContextDTO:Value,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_signature_help(self, DocumentURI, PositionDTO, ContextDTO).await
+		FeatureMethods::provide_signature_help(
+			self,
+			DocumentURI,
+			PositionDTO,
+			ContextDTO,
+		)
+		.await
 	}
 
-	async fn ProvideFoldingRanges(&self, DocumentURI:Url) -> Result<Option<Value>, CommonError> {
+	async fn ProvideFoldingRanges(
+		&self,
+
+		DocumentURI:Url,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_folding_ranges(self, DocumentURI).await
 	}
 
@@ -218,14 +291,25 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		Positions:Vec<PositionDTO>,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_selection_ranges(self, DocumentURI, Positions).await
+		FeatureMethods::provide_selection_ranges(self, DocumentURI, Positions)
+			.await
 	}
 
-	async fn ProvideSemanticTokensFull(&self, DocumentURI:Url) -> Result<Option<Value>, CommonError> {
+	async fn ProvideSemanticTokensFull(
+		&self,
+
+		DocumentURI:Url,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_semantic_tokens_full(self, DocumentURI).await
 	}
 
-	async fn ProvideInlayHints(&self, DocumentURI:Url, RangeDTO:Value) -> Result<Option<Value>, CommonError> {
+	async fn ProvideInlayHints(
+		&self,
+
+		DocumentURI:Url,
+
+		RangeDTO:Value,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_inlay_hints(self, DocumentURI, RangeDTO).await
 	}
 
@@ -236,7 +320,8 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		PositionDTO:PositionDTO,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::prepare_call_hierarchy(self, DocumentURI, PositionDTO).await
+		FeatureMethods::prepare_call_hierarchy(self, DocumentURI, PositionDTO)
+			.await
 	}
 
 	async fn PrepareTypeHierarchy(
@@ -246,23 +331,42 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		PositionDTO:PositionDTO,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::prepare_type_hierarchy(self, DocumentURI, PositionDTO).await
+		FeatureMethods::prepare_type_hierarchy(self, DocumentURI, PositionDTO)
+			.await
 	}
 
-	async fn ProvideTypeHierarchySupertypes(&self, ItemDTO:Value) -> Result<Option<Value>, CommonError> {
+	async fn ProvideTypeHierarchySupertypes(
+		&self,
+
+		ItemDTO:Value,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_type_hierarchy_supertypes(self, ItemDTO).await
 	}
 
-	async fn ProvideTypeHierarchySubtypes(&self, ItemDTO:Value) -> Result<Option<Value>, CommonError> {
+	async fn ProvideTypeHierarchySubtypes(
+		&self,
+
+		ItemDTO:Value,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_type_hierarchy_subtypes(self, ItemDTO).await
 	}
 
-	async fn ProvideCallHierarchyIncomingCalls(&self, ItemDTO:Value) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_call_hierarchy_incoming_calls(self, ItemDTO).await
+	async fn ProvideCallHierarchyIncomingCalls(
+		&self,
+
+		ItemDTO:Value,
+	) -> Result<Option<Value>, CommonError> {
+		FeatureMethods::provide_call_hierarchy_incoming_calls(self, ItemDTO)
+			.await
 	}
 
-	async fn ProvideCallHierarchyOutgoingCalls(&self, ItemDTO:Value) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_call_hierarchy_outgoing_calls(self, ItemDTO).await
+	async fn ProvideCallHierarchyOutgoingCalls(
+		&self,
+
+		ItemDTO:Value,
+	) -> Result<Option<Value>, CommonError> {
+		FeatureMethods::provide_call_hierarchy_outgoing_calls(self, ItemDTO)
+			.await
 	}
 
 	async fn ProvideLinkedEditingRanges(
@@ -272,10 +376,19 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		PositionDTO:PositionDTO,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_linked_editing_ranges(self, DocumentURI, PositionDTO).await
+		FeatureMethods::provide_linked_editing_ranges(
+			self,
+			DocumentURI,
+			PositionDTO,
+		)
+		.await
 	}
 
-	async fn ProvideFileDecoration(&self, ResourceURI:Url) -> Result<Option<Value>, CommonError> {
+	async fn ProvideFileDecoration(
+		&self,
+
+		ResourceURI:Url,
+	) -> Result<Option<Value>, CommonError> {
 		FeatureMethods::provide_file_decoration(self, ResourceURI).await
 	}
 
@@ -288,7 +401,13 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		ContextDTO:Value,
 	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_inline_completion_items(self, DocumentURI, PositionDTO_, ContextDTO).await
+		FeatureMethods::provide_inline_completion_items(
+			self,
+			DocumentURI,
+			PositionDTO_,
+			ContextDTO,
+		)
+		.await
 	}
 
 	async fn ProvideOnTypeFormattingEdits(
@@ -302,6 +421,13 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		OptionsDTO:Value,
 	) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
-		FeatureMethods::provide_on_type_formatting_edits(self, DocumentURI, PositionDTO, Character, OptionsDTO).await
+		FeatureMethods::provide_on_type_formatting_edits(
+			self,
+			DocumentURI,
+			PositionDTO,
+			Character,
+			OptionsDTO,
+		)
+		.await
 	}
 }

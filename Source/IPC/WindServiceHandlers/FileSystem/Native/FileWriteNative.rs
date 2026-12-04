@@ -6,7 +6,10 @@
 
 use serde_json::{Value, json};
 
-use crate::{IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	dev_log,
+};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let ResourceArg = Arguments.get(0).ok_or("Missing file path")?;
@@ -60,7 +63,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let ElapsedMs = Start.elapsed().as_millis();
 
-	dev_log!("vfs", "file:write ok path={} bytes={} ms={}", Path, Bytes.len(), ElapsedMs);
+	dev_log!(
+		"vfs",
+		"file:write ok path={} bytes={} ms={}",
+		Path,
+		Bytes.len(),
+		ElapsedMs
+	);
 
 	// T1.4 - notify Cocoon that the model on disk now matches the editor
 	// buffer so `onDidSaveTextDocument` fires for subscribed extensions.
@@ -80,10 +89,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			if ErrStr.contains("ClientNotConnected") {
 				dev_log!(
 					"vfs-verbose",
-					"[FileWriteNative] $acceptModelSaved skipped (Cocoon not yet connected)"
+					"[FileWriteNative] $acceptModelSaved skipped (Cocoon not \
+					 yet connected)"
 				);
 			} else {
-				dev_log!("vfs", "warn: [FileWriteNative] $acceptModelSaved notify failed: {:?}", Error);
+				dev_log!(
+					"vfs",
+					"warn: [FileWriteNative] $acceptModelSaved notify failed: \
+					 {:?}",
+					Error
+				);
 			}
 		}
 	});
@@ -92,12 +107,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// FileStatWithMetadata cache - prevents a spurious "file changed on disk"
 	// conflict caused by the pre-write etag being stale after the write.
 	match tokio::fs::metadata(&Path).await {
-		Ok(Meta) => Ok(crate::IPC::WindServiceHandlers::Utilities::MetadataEncoding::Fn(&Meta)),
+		Ok(Meta) => Ok(
+			crate::IPC::WindServiceHandlers::Utilities::MetadataEncoding::Fn(
+				&Meta,
+			),
+		),
 
 		// Write succeeded but post-write stat failed (e.g. NFS race, EPERM).
-		// Returning null here causes DiskFileSystemProvider to receive null.mtime
-		// → TypeError → document flips to conflict state even though the write
-		// was fine. Propagate the error so the caller retries the stat instead.
-		Err(E) => Err(format!("file:write post-stat failed for {}: {}", Path, E)),
+		// Returning null here causes DiskFileSystemProvider to receive
+		// null.mtime → TypeError → document flips to conflict state even though
+		// the write was fine. Propagate the error so the caller retries the
+		// stat instead.
+		Err(E) => {
+			Err(format!("file:write post-stat failed for {}: {}", Path, E))
+		},
 	}
 }

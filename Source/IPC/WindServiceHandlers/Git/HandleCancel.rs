@@ -7,7 +7,10 @@
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::{Git::Shared::TakePid::Fn as TakePid, Utilities::JsonValueHelpers::arg_string},
+	IPC::WindServiceHandlers::{
+		Git::Shared::TakePid::Fn as TakePid,
+		Utilities::JsonValueHelpers::arg_string,
+	},
 	dev_log,
 };
 
@@ -19,7 +22,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		#[cfg(unix)]
 		{
-			let _ = std::process::Command::new("kill").args(["-TERM", &Pid.to_string()]).output();
+			let _ = std::process::Command::new("kill")
+				.args(["-TERM", &Pid.to_string()])
+				.output();
 		}
 
 		#[cfg(windows)]

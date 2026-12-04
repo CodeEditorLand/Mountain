@@ -13,7 +13,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let TerminalId = arg_u64(&Arguments, 0);
 
 	RunTime

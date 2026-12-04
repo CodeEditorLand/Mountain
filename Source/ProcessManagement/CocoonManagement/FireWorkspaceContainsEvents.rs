@@ -34,7 +34,9 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 			.values()
 			.filter_map(|D| D.ActivationEvents.as_ref())
 			.flat_map(|Events| Events.iter())
-			.filter_map(|E| E.strip_prefix("workspaceContains:").map(str::to_string))
+			.filter_map(|E| {
+				E.strip_prefix("workspaceContains:").map(str::to_string)
+			})
 			.collect::<std::collections::BTreeSet<_>>()
 			.into_iter()
 			.collect();
@@ -42,14 +44,19 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 		(Folders, Patterns)
 	};
 
-	let (WorkspaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) = WorkspacePatterns;
+	let (WorkspaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) =
+		WorkspacePatterns;
 
 	if !WorkspaceFolders.is_empty() && !Patterns.is_empty() {
-		let Matched = super::FindMatchingWorkspaceContainsPatterns::Fn(&WorkspaceFolders, &Patterns);
+		let Matched = super::FindMatchingWorkspaceContainsPatterns::Fn(
+			&WorkspaceFolders,
+			&Patterns,
+		);
 
 		dev_log!(
 			"exthost",
-			"[CocoonManagement] workspaceContains scan: {} pattern(s) matched across {} folder(s)",
+			"[CocoonManagement] workspaceContains scan: {} pattern(s) matched \
+			 across {} folder(s)",
 			Matched.len(),
 			WorkspaceFolders.len()
 		);

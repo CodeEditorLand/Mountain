@@ -149,7 +149,13 @@ pub(super) async fn provide_code_actions(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, CommonError> {
-	ProvideCodeActions::Fn(environment, document_uri, range_or_selection_dto, context_dto).await
+	ProvideCodeActions::Fn(
+		environment,
+		document_uri,
+		range_or_selection_dto,
+		context_dto,
+	)
+	.await
 }
 
 pub(super) async fn provide_code_lenses(
@@ -171,7 +177,14 @@ pub(super) async fn provide_completions(
 
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionListDTO>, CommonError> {
-	ProvideCompletions::Fn(environment, document_uri, position_dto, context_dto, cancellation_token_value).await
+	ProvideCompletions::Fn(
+		environment,
+		document_uri,
+		position_dto,
+		context_dto,
+		cancellation_token_value,
+	)
+	.await
 }
 
 pub(super) async fn provide_definition(
@@ -191,7 +204,8 @@ pub(super) async fn provide_document_formatting_edits(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
-	ProvideDocumentFormattingEdits::Fn(environment, document_uri, options_dto).await
+	ProvideDocumentFormattingEdits::Fn(environment, document_uri, options_dto)
+		.await
 }
 
 pub(super) async fn provide_document_highlights(
@@ -221,7 +235,13 @@ pub(super) async fn provide_document_range_formatting_edits(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
-	ProvideDocumentRangeFormattingEdits::Fn(environment, document_uri, range_dto, options_dto).await
+	ProvideDocumentRangeFormattingEdits::Fn(
+		environment,
+		document_uri,
+		range_dto,
+		options_dto,
+	)
+	.await
 }
 
 pub(super) async fn provide_hover(
@@ -243,7 +263,8 @@ pub(super) async fn provide_references(
 
 	context_dto:Value,
 ) -> Result<Option<Vec<LocationDTO>>, CommonError> {
-	ProvideReferences::Fn(environment, document_uri, position_dto, context_dto).await
+	ProvideReferences::Fn(environment, document_uri, position_dto, context_dto)
+		.await
 }
 
 pub(super) async fn prepare_rename(
@@ -265,7 +286,8 @@ pub(super) async fn provide_rename_edits(
 
 	new_name:String,
 ) -> Result<Option<Value>, CommonError> {
-	ProvideRenameEdits::Fn(environment, document_uri, position_dto, new_name).await
+	ProvideRenameEdits::Fn(environment, document_uri, position_dto, new_name)
+		.await
 }
 
 pub(super) async fn provide_document_symbols(
@@ -293,7 +315,13 @@ pub(super) async fn provide_signature_help(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, CommonError> {
-	ProvideSignatureHelp::Fn(environment, document_uri, position_dto, context_dto).await
+	ProvideSignatureHelp::Fn(
+		environment,
+		document_uri,
+		position_dto,
+		context_dto,
+	)
+	.await
 }
 
 pub(super) async fn provide_folding_ranges(
@@ -391,7 +419,8 @@ pub(super) async fn provide_linked_editing_ranges(
 
 	position_dto:PositionDTO,
 ) -> Result<Option<Value>, CommonError> {
-	ProvideLinkedEditingRanges::Fn(environment, document_uri, position_dto).await
+	ProvideLinkedEditingRanges::Fn(environment, document_uri, position_dto)
+		.await
 }
 
 pub(super) async fn provide_on_type_formatting_edits(
@@ -405,7 +434,14 @@ pub(super) async fn provide_on_type_formatting_edits(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
-	ProvideOnTypeFormattingEdits::Fn(environment, document_uri, position_dto, character, options_dto).await
+	ProvideOnTypeFormattingEdits::Fn(
+		environment,
+		document_uri,
+		position_dto,
+		character,
+		options_dto,
+	)
+	.await
 }
 
 pub(super) async fn provide_file_decoration(
@@ -425,5 +461,11 @@ pub(super) async fn provide_inline_completion_items(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, CommonError> {
-	ProvideInlineCompletionItems::Fn(environment, document_uri, position_dto, context_dto).await
+	ProvideInlineCompletionItems::Fn(
+		environment,
+		document_uri,
+		position_dto,
+		context_dto,
+	)
+	.await
 }

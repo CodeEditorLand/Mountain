@@ -1,7 +1,9 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
-		"Task.Fetch" | "Task.Execute" | "terminate_task" | "Task.Terminate" => true,
+		"Task.Fetch" | "Task.Execute" | "terminate_task" | "Task.Terminate" => {
+			true
+		},
 
 		_ => false,
 	}
@@ -13,26 +15,44 @@ use tauri::Runtime;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::{Params::val_at, Proxy::proxy_cocoon},
+		CreateEffectForRequest::Utilities::{
+			Params::val_at,
+			Proxy::proxy_cocoon,
+		},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Task.Fetch" => {
 			crate::effect!(run_time, {
 				let filter = val_at(&Parameters, 0);
 
-				proxy_cocoon(&run_time, ProxyTarget::ExtHostTaskService, "fetchTasks", json!([filter]), 5000)
-					.await
-					.or_else(|error| {
-						dev_log!("ipc", "warn: [Task.Fetch] extension did not answer ({:?}); returning []", error);
+				proxy_cocoon(
+					&run_time,
+					ProxyTarget::ExtHostTaskService,
+					"fetchTasks",
+					json!([filter]),
+					5000,
+				)
+				.await
+				.or_else(|error| {
+					dev_log!(
+						"ipc",
+						"warn: [Task.Fetch] extension did not answer ({:?}); \
+						 returning []",
+						error
+					);
 
-						Ok(json!([]))
-					})
+					Ok(json!([]))
+				})
 			})
 		},
 
@@ -40,17 +60,24 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 			crate::effect!(run_time, {
 				let task = val_at(&Parameters, 0);
 
-				proxy_cocoon(&run_time, ProxyTarget::ExtHostTaskService, "executeTask", json!([task]), 30000)
-					.await
-					.or_else(|error| {
-						dev_log!(
-							"ipc",
-							"warn: [Task.Execute] extension did not answer ({:?}); returning null",
-							error
-						);
+				proxy_cocoon(
+					&run_time,
+					ProxyTarget::ExtHostTaskService,
+					"executeTask",
+					json!([task]),
+					30000,
+				)
+				.await
+				.or_else(|error| {
+					dev_log!(
+						"ipc",
+						"warn: [Task.Execute] extension did not answer \
+						 ({:?}); returning null",
+						error
+					);
 
-						Ok(json!(null))
-					})
+					Ok(json!(null))
+				})
 			})
 		},
 
@@ -75,7 +102,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-						"warn: [Task.Terminate] extension did not answer ({:?}); treating as no-op",
+						"warn: [Task.Terminate] extension did not answer \
+						 ({:?}); treating as no-op",
 						error
 					);
 

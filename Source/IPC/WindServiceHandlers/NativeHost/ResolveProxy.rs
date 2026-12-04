@@ -30,7 +30,9 @@ pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 				("SOCKS", H)
 			} else {
-				let H = P.trim_start_matches("http://").trim_start_matches("https://");
+				let H = P
+					.trim_start_matches("http://")
+					.trim_start_matches("https://");
 
 				("PROXY", H)
 			};

@@ -5,7 +5,10 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Environment::{Environment::Environment, HasEnvironment::HasEnvironment};
+use CommonLibrary::Environment::{
+	Environment::Environment,
+	HasEnvironment::HasEnvironment,
+};
 use Echo::Scheduler::Scheduler::Scheduler;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
@@ -23,7 +26,11 @@ pub struct ApplicationRunTime {
 
 impl ApplicationRunTime {
 	/// Creates a new runtime instance with the given scheduler and environment.
-	pub fn Create(Scheduler:Arc<Scheduler>, Environment:Arc<MountainEnvironment>) -> Self {
+	pub fn Create(
+		Scheduler:Arc<Scheduler>,
+
+		Environment:Arc<MountainEnvironment>,
+	) -> Self {
 		dev_log!("lifecycle", "new Echo-based instance created");
 
 		Self { Scheduler, Environment }
@@ -33,7 +40,9 @@ impl ApplicationRunTime {
 impl HasEnvironment for ApplicationRunTime {
 	type EnvironmentType = MountainEnvironment;
 
-	fn GetEnvironment(&self) -> Arc<Self::EnvironmentType> { self.Environment.clone() }
+	fn GetEnvironment(&self) -> Arc<Self::EnvironmentType> {
+		self.Environment.clone()
+	}
 }
 
 impl Environment for ApplicationRunTime {}

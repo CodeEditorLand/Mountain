@@ -5,7 +5,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::{ActionEffect::ActionEffect, ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait},
+	Effect::{
+		ActionEffect::ActionEffect,
+		ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait,
+	},
 	Environment::Requires::Requires,
 	Error::CommonError::CommonError,
 };
@@ -25,10 +28,13 @@ impl ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
+
 		<Self as CommonLibrary::Environment::HasEnvironment::HasEnvironment>::EnvironmentType:
 			Requires<TCapabilityProvider>,
+
 		TError: From<CommonError> + Send + Sync + 'static + std::fmt::Display,
-		TOutput: Send + Sync + 'static, {
+
+	TOutput: Send + Sync + 'static,{
 		let mut RetryCount = 0;
 
 		let mut CurrentDelay = InitialDelay;
@@ -46,7 +52,8 @@ impl ApplicationRunTime {
 
 					dev_log!(
 						"lifecycle",
-						"warn: [ApplicationRunTime] Effect execution failed (attempt {}): {}. Retrying in {:?}...",
+						"warn: [ApplicationRunTime] Effect execution failed \
+						 (attempt {}): {}. Retrying in {:?}...",
 						RetryCount,
 						Error,
 						CurrentDelay
@@ -59,9 +66,12 @@ impl ApplicationRunTime {
 			}
 		}
 
-		Err(
-			CommonError::Unknown { Description:format!("Effect execution failed after {} retries", MaximumRetries) }
-				.into(),
-		)
+		Err(CommonError::Unknown {
+			Description:format!(
+				"Effect execution failed after {} retries",
+				MaximumRetries
+			),
+		}
+		.into())
 	}
 }

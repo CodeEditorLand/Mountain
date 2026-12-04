@@ -8,6 +8,11 @@ pub mod TauriIPCServer_Old;
 
 pub mod AdvancedFeatures;
 
+/// Correlation-id based cooperative cancellation shared by the invoke path
+/// (`mountain_ipc_invoke`) and the envelope path
+/// (`mountain_ipc_receive_message`).
+pub mod Cancellation;
+
 #[path = "ConfigurationBridge.rs"]
 pub mod ConfigurationBridge;
 

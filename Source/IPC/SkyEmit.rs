@@ -54,13 +54,24 @@ pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
 
 	match Handle.emit(Channel, Payload) {
 		Ok(()) => {
-			dev_log!("sky-emit", "[SkyEmit] ok channel={} bytes={}", Channel, Bytes);
+			dev_log!(
+				"sky-emit",
+				"[SkyEmit] ok channel={} bytes={}",
+				Channel,
+				Bytes
+			);
 
 			Ok(())
 		},
 
 		Err(Error) => {
-			dev_log!("sky-emit", "[SkyEmit] fail channel={} bytes={} error={}", Channel, Bytes, Error);
+			dev_log!(
+				"sky-emit",
+				"[SkyEmit] fail channel={} bytes={} error={}",
+				Channel,
+				Bytes,
+				Error
+			);
 
 			Err(Error)
 		},

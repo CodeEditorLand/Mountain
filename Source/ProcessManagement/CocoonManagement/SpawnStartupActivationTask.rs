@@ -8,7 +8,11 @@ use tokio::time::sleep;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironment>) {
+pub(crate) fn Fn(
+	SideCarIdentifier:&str,
+
+	Environment:&Arc<MountainEnvironment>,
+) {
 	// Trigger startup extension activation. Cocoon is fully reactive -
 	// it won't activate any extensions until Mountain tells it to.
 	// Fire-and-forget: don't block on activation, and don't fail init if it
@@ -43,20 +47,34 @@ pub(crate) fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironment>) 
 		)
 		.await
 		{
-			dev_log!("cocoon", "warn: [CocoonManagement] $activateByEvent(\"*\") failed: {}", Error);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonManagement] $activateByEvent(\"*\") failed: {}",
+				Error
+			);
 
 			return;
 		}
 
-		dev_log!("cocoon", "[CocoonManagement] Startup extensions activation (*) triggered");
+		dev_log!(
+			"cocoon",
+			"[CocoonManagement] Startup extensions activation (*) triggered"
+		);
 
-		super::RestoreWebviewPanels::Fn(&SideCarId, &EnvironmentForActivation).await;
+		super::RestoreWebviewPanels::Fn(&SideCarId, &EnvironmentForActivation)
+			.await;
 
-		super::SeedOpenDocuments::Fn(&SideCarId, &EnvironmentForActivation).await;
+		super::SeedOpenDocuments::Fn(&SideCarId, &EnvironmentForActivation)
+			.await;
 
-		super::SeedOpenTerminals::Fn(&SideCarId, &EnvironmentForActivation).await;
+		super::SeedOpenTerminals::Fn(&SideCarId, &EnvironmentForActivation)
+			.await;
 
-		super::FireWorkspaceContainsEvents::Fn(&SideCarId, &EnvironmentForActivation).await;
+		super::FireWorkspaceContainsEvents::Fn(
+			&SideCarId,
+			&EnvironmentForActivation,
+		)
+		.await;
 
 		// Phase 3: onStartupFinished. Fire after the `*` burst has had a
 		// moment to complete so late-binding extensions layered on top
@@ -73,13 +91,18 @@ pub(crate) fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironment>) 
 		{
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonManagement] $activateByEvent(onStartupFinished) failed: {}",
+				"warn: [CocoonManagement] $activateByEvent(onStartupFinished) \
+				 failed: {}",
 				Error
 			);
 		} else {
-			dev_log!("cocoon", "[CocoonManagement] onStartupFinished activation triggered");
+			dev_log!(
+				"cocoon",
+				"[CocoonManagement] onStartupFinished activation triggered"
+			);
 		}
 
-		super::FireRootConfigActivationEvents::Fn(&EnvironmentForActivation).await;
+		super::FireRootConfigActivationEvents::Fn(&EnvironmentForActivation)
+			.await;
 	});
 }

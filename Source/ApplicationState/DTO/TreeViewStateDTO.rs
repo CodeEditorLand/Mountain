@@ -148,7 +148,10 @@ impl TreeViewStateDTO {
 	/// Result indicating success or error if message too long
 	pub fn SetMessage(&mut self, Message:String) -> Result<(), String> {
 		if Message.len() > MAX_MESSAGE_LENGTH {
-			return Err(format!("Message exceeds maximum length of {} bytes", MAX_MESSAGE_LENGTH));
+			return Err(format!(
+				"Message exceeds maximum length of {} bytes",
+				MAX_MESSAGE_LENGTH
+			));
 		}
 
 		self.Message = Some(Message);
@@ -163,7 +166,10 @@ impl TreeViewStateDTO {
 	/// Result indicating success or error if title too long
 	pub fn SetTitle(&mut self, Title:String) -> Result<(), String> {
 		if Title.len() > MAX_TITLE_LENGTH {
-			return Err(format!("Title exceeds maximum length of {} bytes", MAX_TITLE_LENGTH));
+			return Err(format!(
+				"Title exceeds maximum length of {} bytes",
+				MAX_TITLE_LENGTH
+			));
 		}
 
 		self.Title = Some(Title);
@@ -196,7 +202,10 @@ impl TreeViewStateDTO {
 	/// Result indicating success or error if badge too long
 	pub fn SetBadge(&mut self, Badge:String) -> Result<(), String> {
 		if Badge.len() > MAX_BADGE_LENGTH {
-			return Err(format!("Badge exceeds maximum length of {} bytes", MAX_BADGE_LENGTH));
+			return Err(format!(
+				"Badge exceeds maximum length of {} bytes",
+				MAX_BADGE_LENGTH
+			));
 		}
 
 		self.Badge = Some(Badge);

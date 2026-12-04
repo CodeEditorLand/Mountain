@@ -10,6 +10,13 @@ use serde_json::Value;
 use crate::Vine::Error::VineError;
 
 /// Public entry point for this module.
-pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Result<(), VineError> {
-	::Vine::Client::SendNotification::Fn(SideCarIdentifier, Method, Parameters).await
+pub async fn Fn(
+	SideCarIdentifier:String,
+
+	Method:String,
+
+	Parameters:Value,
+) -> Result<(), VineError> {
+	::Vine::Client::SendNotification::Fn(SideCarIdentifier, Method, Parameters)
+		.await
 }

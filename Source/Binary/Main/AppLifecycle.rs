@@ -163,7 +163,9 @@ pub fn AppLifecycleSetup(
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", localhost_url);
 
-	crate::IPC::WindServiceHandlers::Utilities::LocalhostUrl::Set::Fn(localhost_url.clone());
+	crate::IPC::WindServiceHandlers::Utilities::LocalhostUrl::Set::Fn(
+		localhost_url.clone(),
+	);
 
 	let app_handle_for_setup = app_handle.clone();
 
@@ -175,16 +177,27 @@ pub fn AppLifecycleSetup(
 	dev_log!("lifecycle", "[UI] [Tray] Initializing system tray...");
 
 	if let Err(Error) = EnableTrayFn::enable_tray(app) {
-		dev_log!("lifecycle", "error: [UI] [Tray] Failed to enable tray: {}", Error);
+		dev_log!(
+			"lifecycle",
+			"error: [UI] [Tray] Failed to enable tray: {}",
+			Error
+		);
 	}
 
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [Commands] Register native commands
 	// -------------------------------------------------------------------------
-	dev_log!("lifecycle", "[Lifecycle] [Commands] Registering native commands...");
+	dev_log!(
+		"lifecycle",
+		"[Lifecycle] [Commands] Registering native commands..."
+	);
 
 	if let Err(e) = CommandRegisterFn(&app_handle_for_setup, &app_state) {
-		dev_log!("lifecycle", "error: [Lifecycle] [Commands] Failed to register commands: {}", e);
+		dev_log!(
+			"lifecycle",
+			"error: [Lifecycle] [Commands] Failed to register commands: {}",
+			e
+		);
 	}
 
 	dev_log!("lifecycle", "[Lifecycle] [Commands] Native commands registered.");
@@ -192,10 +205,17 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize IPC Server
 	// -------------------------------------------------------------------------
-	dev_log!("lifecycle", "[Lifecycle] [IPC] Initializing Mountain IPC Server...");
+	dev_log!(
+		"lifecycle",
+		"[Lifecycle] [IPC] Initializing Mountain IPC Server..."
+	);
 
 	if let Err(e) = IPCServerRegisterFn(&app_handle_for_setup) {
-		dev_log!("lifecycle", "error: [Lifecycle] [IPC] Failed to register IPC server: {}", e);
+		dev_log!(
+			"lifecycle",
+			"error: [Lifecycle] [IPC] Failed to register IPC server: {}",
+			e
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -232,20 +252,26 @@ pub fn AppLifecycleSetup(
 			.unwrap_or(false);
 
 		if WantDevTools {
-			dev_log!("lifecycle", "[UI] [Window] Inspect=1 set: opening DevTools.");
+			dev_log!(
+				"lifecycle",
+				"[UI] [Window] Inspect=1 set: opening DevTools."
+			);
 
 			MainWindow.open_devtools();
 		} else {
 			dev_log!(
 				"lifecycle",
-				"[UI] [Window] Debug build: DevTools auto-open suppressed (export Inspect=1 to override)."
+				"[UI] [Window] Debug build: DevTools auto-open suppressed \
+				 (export Inspect=1 to override)."
 			);
 		}
 	}
 
 	#[cfg(debug_assertions)]
 	{
-		let enable_debug_server = std::env::var("DebugServer").map(|v| v != "0" && !v.is_empty()).unwrap_or(false);
+		let enable_debug_server = std::env::var("DebugServer")
+			.map(|v| v != "0" && !v.is_empty())
+			.unwrap_or(false);
 
 		if enable_debug_server {
 			// DebugServer values: mountain | cocoon | both | 1 (= mountain,
@@ -255,12 +281,15 @@ pub fn AppLifecycleSetup(
 			// Cocoon extension-host process from its own bootstrap path.
 			dev_log!(
 				"lifecycle",
-				"[Debug] [Webkit] DebugServer mode={} Mountain-port={} Cocoon-port={}",
-				std::env::var("DebugServer").unwrap_or_else(|_| "(unset)".into()),
+				"[Debug] [Webkit] DebugServer mode={} Mountain-port={} \
+				 Cocoon-port={}",
+				std::env::var("DebugServer")
+					.unwrap_or_else(|_| "(unset)".into()),
 				std::env::var("DebugServerPortMountain")
 					.or_else(|_| std::env::var("DebugServerPort"))
 					.unwrap_or_else(|_| "9933".into()),
-				std::env::var("DebugServerPortCocoon").unwrap_or_else(|_| "9934".into())
+				std::env::var("DebugServerPortCocoon")
+					.unwrap_or_else(|_| "9934".into())
 			);
 
 			WebkitServer::install(&MainWindow);
@@ -287,7 +316,8 @@ pub fn AppLifecycleSetup(
 	if IsLandDisabled() {
 		dev_log!(
 			"window",
-			"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED (Cmd+W will close window natively)"
+			"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
+			 (Cmd+W will close window natively)"
 		);
 	} else {
 		use tauri::Emitter;
@@ -300,7 +330,11 @@ pub fn AppLifecycleSetup(
 
 				let _ = CloseEmitter.emit("sky://window/close-requested", ());
 
-				dev_log!("window", "[UI] [Window] CloseRequested intercepted; forwarded to webview");
+				dev_log!(
+					"window",
+					"[UI] [Window] CloseRequested intercepted; forwarded to \
+					 webview"
+				);
 			}
 		});
 	}
@@ -327,7 +361,9 @@ pub fn AppLifecycleSetup(
 		// Set the canonical userdata base so WindServiceHandlers resolves
 		// /User/... paths to the real Tauri app_data_dir (not hardcoded
 		// "FIDDEE").
-		crate::IPC::WindServiceHandlers::Utilities::UserdataDir::Set::Fn(AppDataDir.to_string_lossy().to_string());
+		crate::IPC::WindServiceHandlers::Utilities::UserdataDir::Set::Fn(
+			AppDataDir.to_string_lossy().to_string(),
+		);
 
 		// Set the real filesystem root for /Static/Application/ path mapping.
 		// In dev mode, Tauri serves from ../Sky/Target relative to Mountain.
@@ -383,13 +419,18 @@ pub fn AppLifecycleSetup(
 		);
 
 		// Set GlobalMementoPath now that we know the real Tauri app data dir
-		let GlobalMementoFile = AppDataDir.join("User/globalStorage/global.json");
+		let GlobalMementoFile =
+			AppDataDir.join("User/globalStorage/global.json");
 
 		{
 			let mut Path = app_state.GlobalMementoPath.lock();
 
 			*Path = GlobalMementoFile.clone();
-			dev_log!("lifecycle", "[Lifecycle] [Dirs] GlobalMementoPath: {}", Path.display());
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [Dirs] GlobalMementoPath: {}",
+				Path.display()
+			);
 		}
 
 		// Boot-time memento hydration: use the crash-safe best-effort loader.
@@ -409,7 +450,8 @@ pub fn AppLifecycleSetup(
 			if !LoadedGlobal.is_empty() {
 				dev_log!(
 					"lifecycle",
-					"[Lifecycle] [Memento] Hydrated GlobalMemento ({} keys) from {}",
+					"[Lifecycle] [Memento] Hydrated GlobalMemento ({} keys) \
+					 from {}",
 					LoadedGlobal.len(),
 					GlobalMementoFile.display()
 				);
@@ -432,13 +474,19 @@ pub fn AppLifecycleSetup(
 				AppDataDir.join("User/prompts"),
 				AppDataDir.join("User/caches"),
 				// Configuration cache
-				AppDataDir.join("CachedConfigurations/defaults/__default__profile__-configurationDefaultsOverrides"),
-				// Log directories - VS Code stats {logsPath}/window1/output_{timestamp}
+				AppDataDir.join(
+					"CachedConfigurations/defaults/\
+					 __default__profile__-configurationDefaultsOverrides",
+				),
+				// Log directories - VS Code stats
+				// {logsPath}/window1/output_{timestamp}
 				LogDir.join("window1"),
-				// System extensions directory - VS Code scans appRoot/../extensions
-				// which resolves to /Static/Application/extensions (mapped to Sky Target).
+				// System extensions directory - VS Code scans
+				// appRoot/../extensions which resolves to
+				// /Static/Application/extensions (mapped to Sky Target).
 				SkyTargetDir.join("Static/Application/extensions"),
-				// Agent directories VS Code probes for (create to avoid stat errors)
+				// Agent directories VS Code probes for (create to avoid stat
+				// errors)
 				HomeDir.join(".claude/agents"),
 				HomeDir.join(".copilot/agents"),
 			];
@@ -484,24 +532,34 @@ pub fn AppLifecycleSetup(
 			{
 				let SettingsPath = AppDataDir.join("User/settings.json");
 
-				let Current = std::fs::read_to_string(&SettingsPath).unwrap_or_else(|_| "{}".to_string());
+				let Current = std::fs::read_to_string(&SettingsPath)
+					.unwrap_or_else(|_| "{}".to_string());
 
 				if !Current.contains("\"security.workspace.trust.enabled\"") {
-					if let Ok(mut Parsed) = serde_json::from_str::<serde_json::Value>(&Current) {
+					if let Ok(mut Parsed) =
+						serde_json::from_str::<serde_json::Value>(&Current)
+					{
 						if !Parsed.is_object() {
 							Parsed = serde_json::json!({});
 						}
 
 						if let Some(Obj) = Parsed.as_object_mut() {
-							Obj.insert("security.workspace.trust.enabled".to_string(), serde_json::Value::Bool(false));
+							Obj.insert(
+								"security.workspace.trust.enabled".to_string(),
+								serde_json::Value::Bool(false),
+							);
 						}
 
-						if let Ok(Serialized) = serde_json::to_string_pretty(&Parsed) {
+						if let Ok(Serialized) =
+							serde_json::to_string_pretty(&Parsed)
+						{
 							let _ = std::fs::write(&SettingsPath, Serialized);
 
 							dev_log!(
 								"lifecycle",
-								"[Lifecycle] [Dirs] Injected default 'security.workspace.trust.enabled=false' into {}",
+								"[Lifecycle] [Dirs] Injected default \
+								 'security.workspace.trust.enabled=false' \
+								 into {}",
 								SettingsPath.display()
 							);
 						}
@@ -522,7 +580,10 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[Backend] [Env] Creating MountainEnvironment...");
 
-	let Environment = Arc::new(MountainEnvironment::Create(app_handle_for_setup.clone(), app_state.clone()));
+	let Environment = Arc::new(MountainEnvironment::Create(
+		app_handle_for_setup.clone(),
+		app_state.clone(),
+	));
 
 	dev_log!("lifecycle", "[Backend] [Env] MountainEnvironment ready.");
 
@@ -531,7 +592,10 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[Backend] [Runtime] Creating ApplicationRunTime...");
 
-	let Runtime = Arc::new(ApplicationRunTime::Create(scheduler.clone(), Environment.clone()));
+	let Runtime = Arc::new(ApplicationRunTime::Create(
+		scheduler.clone(),
+		Environment.clone(),
+	));
 
 	app_handle_for_setup.manage(Runtime.clone());
 
@@ -540,7 +604,9 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Status Reporter
 	// -------------------------------------------------------------------------
-	if let Err(e) = StatusReporterRegisterFn(&app_handle_for_setup, Runtime.clone()) {
+	if let Err(e) =
+		StatusReporterRegisterFn(&app_handle_for_setup, Runtime.clone())
+	{
 		dev_log!(
 			"lifecycle",
 			"error: [Lifecycle] [IPC] Failed to initialize status reporter: {}",
@@ -551,10 +617,13 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Advanced Features
 	// -------------------------------------------------------------------------
-	if let Err(e) = AdvancedFeaturesRegisterFn(&app_handle_for_setup, Runtime.clone()) {
+	if let Err(e) =
+		AdvancedFeaturesRegisterFn(&app_handle_for_setup, Runtime.clone())
+	{
 		dev_log!(
 			"lifecycle",
-			"error: [Lifecycle] [IPC] Failed to initialize advanced features: {}",
+			"error: [Lifecycle] [IPC] Failed to initialize advanced features: \
+			 {}",
 			e
 		);
 	}
@@ -565,7 +634,8 @@ pub fn AppLifecycleSetup(
 	if let Err(e) = WindSyncRegisterFn(&app_handle_for_setup, Runtime.clone()) {
 		dev_log!(
 			"lifecycle",
-			"error: [Lifecycle] [IPC] Failed to initialize wind advanced sync: {}",
+			"error: [Lifecycle] [IPC] Failed to initialize wind advanced \
+			 sync: {}",
 			e
 		);
 	}
@@ -625,7 +695,11 @@ pub fn AppLifecycleSetup(
 				let _ = ScanPathConfigureFn(&AppStateForSetup);
 
 				// [Extensions] [Scan]
-				let _ = ExtensionPopulateFn(PostSetupAppHandle.clone(), &AppStateForSetup).await;
+				let _ = ExtensionPopulateFn(
+					PostSetupAppHandle.clone(),
+					&AppStateForSetup,
+				)
+				.await;
 
 				crate::otel_span!("lifecycle:extensions:scan", ExtScanStart);
 			}
@@ -653,7 +727,10 @@ pub fn AppLifecycleSetup(
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
-				crate::otel_span!("lifecycle:config:remerge-after-extension-scan", ConfigRemergeStart);
+				crate::otel_span!(
+					"lifecycle:config:remerge-after-extension-scan",
+					ConfigRemergeStart
+				);
 			},
 			async {
 				// [Vine] [gRPC]
@@ -683,12 +760,17 @@ pub fn AppLifecycleSetup(
 				if IsLandDisabled() {
 					dev_log!(
 						"cocoon",
-						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED (workbench will run without extensions)"
+						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
+						 (workbench will run without extensions)"
 					);
 				} else {
 					let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
 
-					let _ = CocoonStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
+					let _ = CocoonStartFn(
+						&PostSetupAppHandle,
+						&PostSetupEnvironment,
+					)
+					.await;
 
 					crate::otel_span!("lifecycle:cocoon:start", CocoonStart);
 				}
@@ -701,11 +783,16 @@ pub fn AppLifecycleSetup(
 				// without Air, just without those background capabilities).
 				// Skipped under `Disable=true` for parity with Cocoon.
 				if IsLandDisabled() {
-					dev_log!("grpc", "[Air] [Start] Disable=true: Air spawn SKIPPED");
+					dev_log!(
+						"grpc",
+						"[Air] [Start] Disable=true: Air spawn SKIPPED"
+					);
 				} else {
 					let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
 
-					let _ = AirStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
+					let _ =
+						AirStartFn(&PostSetupAppHandle, &PostSetupEnvironment)
+							.await;
 
 					crate::otel_span!("lifecycle:air:start", AirStartT0);
 				}
@@ -716,7 +803,10 @@ pub fn AppLifecycleSetup(
 		// server + Cocoon sidecar + extension scan have all finished. Wind's
 		// `TauriChannel("lifecycle").listen("onDidChangePhase")` subscribers
 		// fire so long-running services can start pulling.
-		AppStateForSetup.Feature.Lifecycle.AdvanceAndBroadcast(2, &PostSetupAppHandle);
+		AppStateForSetup
+			.Feature
+			.Lifecycle
+			.AdvanceAndBroadcast(2, &PostSetupAppHandle);
 
 		// Schedule a background transition to Restored (3), then Eventually
 		// (4). Sky/Wind are the authoritative signal - they call
@@ -746,21 +836,23 @@ pub fn AppLifecycleSetup(
 			if LifecycleStateClone.GetPhase() < 3 {
 				dev_log!(
 					"lifecycle",
-					"[Lifecycle] [Fallback] Sky did not advance to Restored within 8s; Mountain auto-advancing \
-					 (current phase={})",
+					"[Lifecycle] [Fallback] Sky did not advance to Restored \
+					 within 8s; Mountain auto-advancing (current phase={})",
 					LifecycleStateClone.GetPhase()
 				);
 
 				LifecycleStateClone.AdvanceAndBroadcast(3, &AppHandleForPhase);
 			}
 
-			tokio::time::sleep(tokio::time::Duration::from_millis(15_000)).await;
+			tokio::time::sleep(tokio::time::Duration::from_millis(15_000))
+				.await;
 
 			if LifecycleStateClone.GetPhase() < 4 {
 				dev_log!(
 					"lifecycle",
-					"[Lifecycle] [Fallback] Sky did not advance to Eventually within 23s total; Mountain \
-					 auto-advancing (current phase={})",
+					"[Lifecycle] [Fallback] Sky did not advance to Eventually \
+					 within 23s total; Mountain auto-advancing (current \
+					 phase={})",
 					LifecycleStateClone.GetPhase()
 				);
 
@@ -781,12 +873,15 @@ pub fn AppLifecycleSetup(
 		tauri::async_runtime::spawn(async move {
 			tokio::time::sleep(tokio::time::Duration::from_millis(3_000)).await;
 
-			if let Some(MainWindow) = AppHandleForEmergencyShow.get_webview_window("main") {
+			if let Some(MainWindow) =
+				AppHandleForEmergencyShow.get_webview_window("main")
+			{
 				if let Ok(false) = MainWindow.is_visible() {
 					dev_log!(
 						"lifecycle",
-						"warn: [Lifecycle] [Fallback] main window hidden at +3s; force-revealing to avoid an \
-						 invisible-window lockup (Sky never reached phase 3)"
+						"warn: [Lifecycle] [Fallback] main window hidden at \
+						 +3s; force-revealing to avoid an invisible-window \
+						 lockup (Sky never reached phase 3)"
 					);
 
 					let _ = MainWindow.show();
@@ -798,7 +893,10 @@ pub fn AppLifecycleSetup(
 
 		crate::otel_span!("lifecycle:postsetup:complete", PostSetupStart);
 
-		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Complete. System ready.");
+		dev_log!(
+			"lifecycle",
+			"[Lifecycle] [PostSetup] Complete. System ready."
+		);
 	});
 
 	Ok(())

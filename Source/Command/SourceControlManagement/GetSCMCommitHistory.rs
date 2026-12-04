@@ -35,13 +35,16 @@ pub async fn GetSCMCommitHistory(
 		"--pretty=format:%H%x09%an%x09%aI%x09%P%x09%s".into(),
 	];
 
-	let (ExitCode, Stdout, Stderr) = RunGit::Fn("scm:log", &Args, Some(&Cwd)).await?;
+	let (ExitCode, Stdout, Stderr) =
+		RunGit::Fn("scm:log", &Args, Some(&Cwd)).await?;
 
 	if ExitCode != 0 {
 		// An empty repository (no HEAD yet) is a normal state for the
 		// Timeline panel - return no commits rather than an error toast.
 		if Stderr.contains("does not have any commits yet") {
-			return Ok(json!({ "commits": Vec::<Value>::new(), "maxCount": MaxCommits }));
+			return Ok(
+				json!({ "commits": Vec::<Value>::new(), "maxCount": MaxCommits }),
+			);
 		}
 
 		return Err(if Stderr.trim().is_empty() {

@@ -45,9 +45,15 @@ pub(super) async fn post_message_to_webview_impl(
 
 	message:Value,
 ) -> Result<bool, CommonError> {
-	dev_log!("extensions", "[WebviewProvider] Posting message to Webview: {}", handle);
+	dev_log!(
+		"extensions",
+		"[WebviewProvider] Posting message to Webview: {}",
+		handle
+	);
 
-	if let Some(webview_window) = env.ApplicationHandle.get_webview_window(&handle) {
+	if let Some(webview_window) =
+		env.ApplicationHandle.get_webview_window(&handle)
+	{
 		let webview_message = WebviewMessage {
 			MessageIdentifier:Uuid::new_v4().to_string(),
 
@@ -59,9 +65,17 @@ pub(super) async fn post_message_to_webview_impl(
 		};
 
 		webview_window
-			.emit::<WebviewMessage>(SkyEvent::WebviewPostMessage.AsStr(), webview_message)
+			.emit::<WebviewMessage>(
+				SkyEvent::WebviewPostMessage.AsStr(),
+				webview_message,
+			)
 			.map_err(|error| {
-				CommonError::IPCError { Description:format!("Failed to post message to Webview: {}", error) }
+				CommonError::IPCError {
+					Description:format!(
+						"Failed to post message to Webview: {}",
+						error
+					),
+				}
 			})?;
 
 		dev_log!(
@@ -100,7 +114,8 @@ pub(super) async fn setup_webview_message_listener_impl(
 		handle
 	);
 
-	if let Some(WebviewWin) = env.ApplicationHandle.get_webview_window(&handle) {
+	if let Some(WebviewWin) = env.ApplicationHandle.get_webview_window(&handle)
+	{
 		let H = handle.clone();
 
 		WebviewWin.listen("webview-message", move |Event| {
@@ -108,11 +123,12 @@ pub(super) async fn setup_webview_message_listener_impl(
 
 			let RawPayload = Event.payload();
 
-			let Parsed:Value = serde_json::from_str(RawPayload).unwrap_or_else(|_| {
-				// If it's not valid JSON, wrap as a string value so Cocoon
-				// still receives something meaningful.
-				Value::String(RawPayload.to_string())
-			});
+			let Parsed:Value =
+				serde_json::from_str(RawPayload).unwrap_or_else(|_| {
+					// If it's not valid JSON, wrap as a string value so Cocoon
+					// still receives something meaningful.
+					Value::String(RawPayload.to_string())
+				});
 
 			tokio::spawn(async move {
 				let Notification = serde_json::json!({
@@ -129,7 +145,8 @@ pub(super) async fn setup_webview_message_listener_impl(
 				{
 					dev_log!(
 						"extensions",
-						"warn: [WebviewProvider] webview.message notify failed handle={}: {}",
+						"warn: [WebviewProvider] webview.message notify \
+						 failed handle={}: {}",
 						H2,
 						E
 					);
@@ -145,7 +162,8 @@ pub(super) async fn setup_webview_message_listener_impl(
 	} else {
 		dev_log!(
 			"extensions",
-			"warn: [WebviewProvider] Webview window not found for handle={}, listener skipped",
+			"warn: [WebviewProvider] Webview window not found for handle={}, \
+			 listener skipped",
 			handle
 		);
 	}
@@ -157,7 +175,11 @@ pub(super) async fn setup_webview_message_listener_impl(
 /// Tauri's `listen` returns an unlisten closure; for simplicity we rely
 /// on the webview window being destroyed (which drops all its listeners)
 /// rather than storing the handle. Future work: store in a global map.
-pub(super) async fn remove_webview_message_listener_impl(_env:&MountainEnvironment, handle:&str) {
+pub(super) async fn remove_webview_message_listener_impl(
+	_env:&MountainEnvironment,
+
+	handle:&str,
+) {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Message listener unregistered for handle={}",

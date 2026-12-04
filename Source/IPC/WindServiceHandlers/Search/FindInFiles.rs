@@ -21,12 +21,18 @@ use crate::{
 /// strings. Returns `None` when nothing usable remains.
 fn NormalizeGlobArgument(Argument:Option<&Value>) -> Option<Vec<Value>> {
 	match Argument {
-		Some(Value::String(Pattern)) if !Pattern.is_empty() => Some(vec![Value::String(Pattern.clone())]),
+		Some(Value::String(Pattern)) if !Pattern.is_empty() => {
+			Some(vec![Value::String(Pattern.clone())])
+		},
 
 		Some(Value::Array(Items)) => {
 			let Patterns:Vec<Value> = Items
 				.iter()
-				.filter(|Item| Item.as_str().map(|Pattern| !Pattern.is_empty()).unwrap_or(false))
+				.filter(|Item| {
+					Item.as_str()
+						.map(|Pattern| !Pattern.is_empty())
+						.unwrap_or(false)
+				})
 				.cloned()
 				.collect();
 
@@ -37,52 +43,62 @@ fn NormalizeGlobArgument(Argument:Option<&Value>) -> Option<Vec<Value>> {
 	}
 }
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, mut Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	mut Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use CommonLibrary::Search::SearchProvider::SearchProvider;
 
-	let (QueryValue, mut OptionsValue) = if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
-		let Query = Arguments.remove(0);
+	let (QueryValue, mut OptionsValue) =
+		if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
+			let Query = Arguments.remove(0);
 
-		let Options = Arguments.into_iter().next().unwrap_or(Value::Null);
+			let Options = Arguments.into_iter().next().unwrap_or(Value::Null);
 
-		(Query, Options)
-	} else if let Some(Pattern) = Arguments.first().and_then(|V| V.as_str()).map(str::to_owned) {
-		let IsRegex = arg_bool(&Arguments, 1);
+			(Query, Options)
+		} else if let Some(Pattern) =
+			Arguments.first().and_then(|V| V.as_str()).map(str::to_owned)
+		{
+			let IsRegex = arg_bool(&Arguments, 1);
 
-		let IsCase = arg_bool(&Arguments, 2);
+			let IsCase = arg_bool(&Arguments, 2);
 
-		let IsWord = arg_bool(&Arguments, 3);
+			let IsWord = arg_bool(&Arguments, 3);
 
-		// Positional wire shape (Wind's Effect SearchService):
-		// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
-		// exclude, maxResults]. include/exclude accept both a single
-		// glob string and a string[].
-		let mut Options = serde_json::Map::new();
+			// Positional wire shape (Wind's Effect SearchService):
+			// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
+			// exclude, maxResults]. include/exclude accept both a single
+			// glob string and a string[].
+			let mut Options = serde_json::Map::new();
 
-		if let Some(Include) = NormalizeGlobArgument(Arguments.get(4)) {
-			Options.insert("include".to_string(), Value::Array(Include));
-		}
+			if let Some(Include) = NormalizeGlobArgument(Arguments.get(4)) {
+				Options.insert("include".to_string(), Value::Array(Include));
+			}
 
-		if let Some(Exclude) = NormalizeGlobArgument(Arguments.get(5)) {
-			Options.insert("exclude".to_string(), Value::Array(Exclude));
-		}
+			if let Some(Exclude) = NormalizeGlobArgument(Arguments.get(5)) {
+				Options.insert("exclude".to_string(), Value::Array(Exclude));
+			}
 
-		if let Some(MaxResults) = Arguments.get(6).and_then(|V| V.as_u64()) {
-			Options.insert("maxResults".to_string(), json!(MaxResults));
-		}
+			if let Some(MaxResults) = Arguments.get(6).and_then(|V| V.as_u64())
+			{
+				Options.insert("maxResults".to_string(), json!(MaxResults));
+			}
 
-		(
-			json!({
-				"pattern": Pattern,
-				"isRegExp": IsRegex,
-				"isCaseSensitive": IsCase,
-				"isWordMatch": IsWord,
-			}),
-			Value::Object(Options),
-		)
-	} else {
-		return Err("search:findInFiles requires pattern or TextSearchQuery".to_string());
-	};
+			(
+				json!({
+					"pattern": Pattern,
+					"isRegExp": IsRegex,
+					"isCaseSensitive": IsCase,
+					"isWordMatch": IsWord,
+				}),
+				Value::Object(Options),
+			)
+		} else {
+			return Err("search:findInFiles requires pattern or \
+			            TextSearchQuery"
+				.to_string());
+		};
 
 	// Mint a stable search_id for this call so `search:cancel` can
 	// abort the in-flight task without a race against future searches.
@@ -99,9 +115,21 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, mut Arguments:Vec<Value>) -> Re
 	// only lands at an await point, which the walk never reaches.
 	let CancelFlag = Arc::new(std::sync::atomic::AtomicBool::new(false));
 
-	let CancellationFlags = RunTime.Environment.ApplicationState.Feature.SearchCancellationFlags.clone();
+	let CancellationFlags = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.SearchCancellationFlags
+		.clone();
 
 	CancellationFlags.insert(SearchId, CancelFlag);
+
+	// Publish the internal id so a `Cancel` envelope naming this request's
+	// correlation id can flip the flag the ripgrep walk polls per entry - and
+	// abort the task below - instead of waiting for the walk to finish.
+	crate::IPC::Cancellation::BindCurrent(
+		crate::IPC::Cancellation::Target::Search(SearchId),
+	);
 
 	if !OptionsValue.is_object() {
 		OptionsValue = json!({});
@@ -120,9 +148,12 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, mut Arguments:Vec<Value>) -> Re
 	// Clone what the spawned task needs before moving into the closure.
 	let Environment = RunTime.Environment.clone();
 
-	let ActiveSearches = RunTime.Environment.ApplicationState.Feature.ActiveSearches.clone();
+	let ActiveSearches =
+		RunTime.Environment.ApplicationState.Feature.ActiveSearches.clone();
 
-	let Handle = tokio::task::spawn(async move { Environment.TextSearch(QueryValue, OptionsValue).await });
+	let Handle = tokio::task::spawn(async move {
+		Environment.TextSearch(QueryValue, OptionsValue).await
+	});
 
 	let AbortHandle = Handle.abort_handle();
 

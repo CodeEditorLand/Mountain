@@ -6,7 +6,10 @@ use CommonLibrary::LanguageFeature::{
 	DTO::PositionDTO::PositionDTO,
 	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
 };
-use ::Vine::Generated::{ProvideSignatureHelpRequest, ProvideSignatureHelpResponse};
+use ::Vine::Generated::{
+	ProvideSignatureHelpRequest,
+	ProvideSignatureHelpResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -19,7 +22,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Position_ = Request.position.as_ref();
 
@@ -31,17 +35,28 @@ pub async fn Fn(
 
 	let ContextDTO = json!({ "triggerKind": 1, "isRetrigger": false });
 
-	let Forward = Service.environment.ProvideSignatureHelp(DocumentURI, PositionDTO_, ContextDTO);
+	let Forward = Service.environment.ProvideSignatureHelp(
+		DocumentURI,
+		PositionDTO_,
+		ContextDTO,
+	);
 
-	let Outcome = match Service.RunCancellable("ProvideSignatureHelp", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideSignatureHelp", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideSignatureHelpResponse::default())),
+		None => {
+			return Ok(Response::new(ProvideSignatureHelpResponse::default()));
+		},
 	};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideSignatureHelpResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("Signature help failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!("Signature help failed: {}", Error)))
+		},
 	}
 }

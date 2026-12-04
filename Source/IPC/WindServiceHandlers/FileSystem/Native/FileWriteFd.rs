@@ -21,7 +21,10 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 
 use crate::{
-	IPC::WindServiceHandlers::{FileSystem::Native::FileOpenFd::GetFdTable, Utilities::JsonValueHelpers::arg_u64},
+	IPC::WindServiceHandlers::{
+		FileSystem::Native::FileOpenFd::GetFdTable,
+		Utilities::JsonValueHelpers::arg_u64,
+	},
 	dev_log,
 };
 
@@ -29,7 +32,9 @@ use crate::{
 /// wire. Returns None when the value carries no byte payload.
 fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 	if let Some(Array) = Data.as_array() {
-		return Some(Array.iter().filter_map(Value::as_u64).map(|B| B as u8).collect());
+		return Some(
+			Array.iter().filter_map(Value::as_u64).map(|B| B as u8).collect(),
+		);
 	}
 
 	if let Some(Object) = Data.as_object() {
@@ -42,7 +47,9 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 		}
 
 		// Uint8Array stringified as an index map: keys "0".."N-1".
-		if !Object.is_empty() && Object.keys().all(|K| K.bytes().all(|B| B.is_ascii_digit())) {
+		if !Object.is_empty()
+			&& Object.keys().all(|K| K.bytes().all(|B| B.is_ascii_digit()))
+		{
 			let mut Bytes = vec![0u8; Object.len()];
 
 			for (Key, Val) in Object {
@@ -67,10 +74,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Pos = arg_u64(&Arguments, 1);
 
-	let Bytes = Arguments
-		.get(2)
-		.and_then(ExtractBytes)
-		.ok_or_else(|| format!("file:write fd={}: data argument carries no bytes", Fd))?;
+	let Bytes = Arguments.get(2).and_then(ExtractBytes).ok_or_else(|| {
+		format!("file:write fd={}: data argument carries no bytes", Fd)
+	})?;
 
 	let Offset = arg_u64(&Arguments, 3) as usize;
 
@@ -85,35 +91,47 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Slice = Bytes.get(Offset..End).unwrap_or(&[]);
 
 	let mut File = {
-		let mut Table = GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
+		let mut Table =
+			GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
 
-		Table.remove(&Fd).ok_or_else(|| format!("file:write: unknown fd {}", Fd))?
+		Table
+			.remove(&Fd)
+			.ok_or_else(|| format!("file:write: unknown fd {}", Fd))?
 	};
 
 	let WriteResult = async {
-		File.seek(std::io::SeekFrom::Start(Pos))
-			.await
-			.map_err(|E| format!("file:write fd={} seek({}): {}", Fd, Pos, E))?;
+		File.seek(std::io::SeekFrom::Start(Pos)).await.map_err(|E| {
+			format!("file:write fd={} seek({}): {}", Fd, Pos, E)
+		})?;
 
 		File.write_all(Slice)
 			.await
 			.map_err(|E| format!("file:write fd={}: {}", Fd, E))?;
 
-		File.flush().await.map_err(|E| format!("file:write fd={} flush: {}", Fd, E))?;
+		File.flush()
+			.await
+			.map_err(|E| format!("file:write fd={} flush: {}", Fd, E))?;
 
 		Ok::<usize, String>(Slice.len())
 	}
 	.await;
 
 	{
-		let mut Table = GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
+		let mut Table =
+			GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
 
 		Table.insert(Fd, File);
 	}
 
 	let Written = WriteResult?;
 
-	dev_log!("vfs-verbose", "file:write fd={} pos={} wrote={}", Fd, Pos, Written);
+	dev_log!(
+		"vfs-verbose",
+		"file:write fd={} pos={} wrote={}",
+		Fd,
+		Pos,
+		Written
+	);
 
 	Ok(json!(Written))
 }
@@ -130,7 +148,10 @@ mod tests {
 
 	#[test]
 	fn test_buffer_wrapper() {
-		assert_eq!(ExtractBytes(&json!({ "buffer": [104, 105] })), Some(vec![104, 105]));
+		assert_eq!(
+			ExtractBytes(&json!({ "buffer": [104, 105] })),
+			Some(vec![104, 105])
+		);
 	}
 
 	#[test]
@@ -143,7 +164,10 @@ mod tests {
 
 	#[test]
 	fn test_index_map() {
-		assert_eq!(ExtractBytes(&json!({ "0": 104, "1": 105 })), Some(vec![104, 105]));
+		assert_eq!(
+			ExtractBytes(&json!({ "0": 104, "1": 105 })),
+			Some(vec![104, 105])
+		);
 	}
 
 	#[test]

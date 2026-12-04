@@ -6,7 +6,11 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let CommandId = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -21,12 +25,11 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 	let When = Arguments.get(2).and_then(|V| V.as_str()).map(str::to_owned);
 
-	RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Keybindings
-		.AddKeybinding(CommandId, KeyExpression, When);
+	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
+		CommandId,
+		KeyExpression,
+		When,
+	);
 
 	Ok(Value::Null)
 }

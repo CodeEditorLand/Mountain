@@ -67,7 +67,10 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		crate::ProcessManagement::InitializationData::SessionId().to_string(),
 	);
 
-	Env.insert("MOUNTAIN_GRPC_PORT".into(), super::MOUNTAIN_GRPC_PORT.to_string());
+	Env.insert(
+		"MOUNTAIN_GRPC_PORT".into(),
+		super::MOUNTAIN_GRPC_PORT.to_string(),
+	);
 
 	Env.insert("COCOON_GRPC_PORT".into(), super::COCOON_GRPC_PORT.to_string());
 
@@ -79,7 +82,8 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	// TierCommandEventBroadcast in mod.rs) - reading only the process env
 	// silently disabled WS for every launch that did not re-export
 	// TierWebSocket in the shell.
-	let TierWS = std::env::var("TierWebSocket").unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
+	let TierWS = std::env::var("TierWebSocket")
+		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 
 	if TierWS != "Disabled" {
 		super::InitializeWsConfig();

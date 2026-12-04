@@ -40,7 +40,8 @@ use crate::{
 pub struct Struct {
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
-	pub(super) ipc_server:Option<Arc<crate::IPC::TauriIPCServer_Old::TauriIPCServer>>,
+	pub(super) ipc_server:
+		Option<Arc<crate::IPC::TauriIPCServer_Old::TauriIPCServer>>,
 
 	pub(super) status_history:Arc<Mutex<Vec<IPCStatusReport>>>,
 
@@ -109,14 +110,21 @@ impl Struct {
 		}
 	}
 
-	pub fn set_ipc_server(&mut self, ipc_server:Arc<crate::IPC::TauriIPCServer_Old::TauriIPCServer>) {
+	pub fn set_ipc_server(
+		&mut self,
+
+		ipc_server:Arc<crate::IPC::TauriIPCServer_Old::TauriIPCServer>,
+	) {
 		self.ipc_server = Some(ipc_server);
 	}
 
-	pub async fn generate_status_report(&self) -> Result<IPCStatusReport, String> {
+	pub async fn generate_status_report(
+		&self,
+	) -> Result<IPCStatusReport, String> {
 		dev_log!("lifecycle", "Generating IPC status report");
 
-		let ipc_server = self.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
+		let ipc_server =
+			self.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 		let connection_status = ConnectionStatus {
 			is_connected:ipc_server.get_connection_status()?,
@@ -126,12 +134,19 @@ impl Struct {
 				.unwrap_or_default()
 				.as_secs(),
 
-			connection_duration:SystemTime::now().duration_since(self.start_time).unwrap_or_default().as_secs(),
+			connection_duration:SystemTime::now()
+				.duration_since(self.start_time)
+				.unwrap_or_default()
+				.as_secs(),
 		};
 
 		let message_queue_size = ipc_server.get_queue_size()?;
 
-		let active_listeners = vec!["configuration".to_string(), "file".to_string(), "storage".to_string()];
+		let active_listeners = vec![
+			"configuration".to_string(),
+			"file".to_string(),
+			"storage".to_string(),
+		];
 
 		let recent_messages = vec![
 			MessageStats {
@@ -170,7 +185,10 @@ impl Struct {
 			*guard
 		};
 
-		let uptime_seconds = SystemTime::now().duration_since(self.start_time).unwrap_or_default().as_secs();
+		let uptime_seconds = SystemTime::now()
+			.duration_since(self.start_time)
+			.unwrap_or_default()
+			.as_secs();
 
 		let report = IPCStatusReport {
 			timestamp:SystemTime::now()
@@ -192,10 +210,9 @@ impl Struct {
 		};
 
 		{
-			let mut history = self
-				.status_history
-				.lock()
-				.map_err(|e| format!("Failed to access status history: {}", e))?;
+			let mut history = self.status_history.lock().map_err(|e| {
+				format!("Failed to access status history: {}", e)
+			})?;
 
 			history.push(report.clone());
 
@@ -241,7 +258,8 @@ impl Struct {
 		{
 			dev_log!(
 				"lifecycle",
-				"error: [StatusReporter] Failed to emit status report to Sky: {}",
+				"error: [StatusReporter] Failed to emit status report to Sky: \
+				 {}",
 				e
 			);
 
@@ -254,7 +272,12 @@ impl Struct {
 			.ApplicationHandle
 			.emit("ipc-performance-metrics", &performance_metrics)
 		{
-			dev_log!("lifecycle", "error: [StatusReporter] Failed to emit performance metrics: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: [StatusReporter] Failed to emit performance metrics: \
+				 {}",
+				e
+			);
 		}
 
 		if let Err(e) = self
@@ -263,7 +286,11 @@ impl Struct {
 			.ApplicationHandle
 			.emit("ipc-health-status", &health_status)
 		{
-			dev_log!("lifecycle", "error: [StatusReporter] Failed to emit health status: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: [StatusReporter] Failed to emit health status: {}",
+				e
+			);
 		}
 
 		dev_log!("lifecycle", "Comprehensive status report sent to Sky");
@@ -271,23 +298,33 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn start_periodic_reporting(&self, interval_seconds:u64) -> Result<(), String> {
+	pub async fn start_periodic_reporting(
+		&self,
+
+		interval_seconds:u64,
+	) -> Result<(), String> {
 		dev_log!(
 			"lifecycle",
-			"[StatusReporter] Starting periodic status reporting (interval: {}s)",
+			"[StatusReporter] Starting periodic status reporting (interval: \
+			 {}s)",
 			interval_seconds
 		);
 
 		let reporter = self.clone_reporter();
 
 		tokio::spawn(async move {
-			let mut interval = tokio::time::interval(Duration::from_secs(interval_seconds));
+			let mut interval =
+				tokio::time::interval(Duration::from_secs(interval_seconds));
 
 			loop {
 				interval.tick().await;
 
 				if let Err(e) = reporter.report_to_sky().await {
-					dev_log!("lifecycle", "error: [StatusReporter] Periodic reporting failed: {}", e);
+					dev_log!(
+						"lifecycle",
+						"error: [StatusReporter] Periodic reporting failed: {}",
+						e
+					);
 				}
 			}
 		});
@@ -313,9 +350,11 @@ impl Struct {
 	pub fn get_start_time(&self) -> SystemTime { self.start_time }
 
 	pub async fn update_performance_metrics(&self) -> Result<(), String> {
-		let ipc_server = self.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
+		let ipc_server =
+			self.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
-		let connection_stats = ipc_server.get_connection_stats().await.unwrap_or_default();
+		let connection_stats =
+			ipc_server.get_connection_stats().await.unwrap_or_default();
 
 		let messages_per_second = self.calculate_message_rate().await;
 
@@ -325,7 +364,8 @@ impl Struct {
 
 		let compression_ratio = self.calculate_compression_ratio().await;
 
-		let connection_pool_utilization = self.calculate_pool_utilization(&connection_stats).await;
+		let connection_pool_utilization =
+			self.calculate_pool_utilization(&connection_stats).await;
 
 		let memory_usage_mb = self.get_memory_usage().await;
 
@@ -336,10 +376,9 @@ impl Struct {
 			.unwrap_or_default()
 			.as_millis() as u64;
 
-		let mut metrics = self
-			.performance_metrics
-			.lock()
-			.map_err(|e| format!("Failed to access performance metrics: {}", e))?;
+		let mut metrics = self.performance_metrics.lock().map_err(|e| {
+			format!("Failed to access performance metrics: {}", e)
+		})?;
 
 		metrics.messages_per_second = messages_per_second;
 
@@ -359,7 +398,8 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-			"[StatusReporter] Performance metrics updated: {:.2} msg/s, {:.2}ms latency",
+			"[StatusReporter] Performance metrics updated: {:.2} msg/s, \
+			 {:.2}ms latency",
 			metrics.messages_per_second,
 			metrics.average_latency_ms
 		);
@@ -403,7 +443,10 @@ impl Struct {
 				issues.push(HealthIssue {
 					issue_type:HealthIssueType::QueueOverflow,
 					severity:SeverityLevel::High,
-					description:format!("Message queue overflow: {} messages", queue_size),
+					description:format!(
+						"Message queue overflow: {} messages",
+						queue_size
+					),
 					detected_at:SystemTime::now()
 						.duration_since(SystemTime::UNIX_EPOCH)
 						.unwrap_or_default()
@@ -413,10 +456,9 @@ impl Struct {
 			}
 		}
 
-		let metrics = self
-			.performance_metrics
-			.lock()
-			.map_err(|e| format!("Failed to access performance metrics: {}", e))?;
+		let metrics = self.performance_metrics.lock().map_err(|e| {
+			format!("Failed to access performance metrics: {}", e)
+		})?;
 
 		if metrics.average_latency_ms > 100.0 {
 			health_score -= 20.0;
@@ -424,7 +466,10 @@ impl Struct {
 			issues.push(HealthIssue {
 				issue_type:HealthIssueType::HighLatency,
 				severity:SeverityLevel::High,
-				description:format!("High latency detected: {:.2}ms", metrics.average_latency_ms),
+				description:format!(
+					"High latency detected: {:.2}ms",
+					metrics.average_latency_ms
+				),
 				detected_at:SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					.unwrap_or_default()
@@ -455,7 +500,11 @@ impl Struct {
 				.ApplicationHandle
 				.emit("ipc-health-alert", &health_monitor.clone())
 			{
-				dev_log!("lifecycle", "error: [StatusReporter] Failed to emit health alert: {}", e);
+				dev_log!(
+					"lifecycle",
+					"error: [StatusReporter] Failed to emit health alert: {}",
+					e
+				);
 			}
 		}
 
@@ -469,11 +518,18 @@ impl Struct {
 			return 0.0;
 		}
 
-		let recent_reports:Vec<&IPCStatusReport> = history.iter().rev().take(5).collect();
+		let recent_reports:Vec<&IPCStatusReport> =
+			history.iter().rev().take(5).collect();
 
 		let total_messages:u32 = recent_reports
 			.iter()
-			.map(|report| report.recent_messages.iter().map(|m| m.message_count).sum::<u32>())
+			.map(|report| {
+				report
+					.recent_messages
+					.iter()
+					.map(|m| m.message_count)
+					.sum::<u32>()
+			})
 			.sum();
 
 		let time_span = if recent_reports.len() > 1 {
@@ -496,7 +552,8 @@ impl Struct {
 			return 0.0;
 		}
 
-		let recent_reports:Vec<&IPCStatusReport> = history.iter().rev().take(10).collect();
+		let recent_reports:Vec<&IPCStatusReport> =
+			history.iter().rev().take(10).collect();
 
 		let total_latency:f64 = recent_reports
 			.iter()
@@ -504,7 +561,10 @@ impl Struct {
 			.map(|msg| msg.average_processing_time_ms)
 			.sum();
 
-		let message_count = recent_reports.iter().flat_map(|report| &report.recent_messages).count();
+		let message_count = recent_reports
+			.iter()
+			.flat_map(|report| &report.recent_messages)
+			.count();
 
 		total_latency / message_count.max(1) as f64
 	}
@@ -521,7 +581,11 @@ impl Struct {
 
 	async fn calculate_compression_ratio(&self) -> f64 { 2.5 }
 
-	async fn calculate_pool_utilization(&self, stats:&crate::IPC::TauriIPCServer_Old::ConnectionStats) -> f64 {
+	async fn calculate_pool_utilization(
+		&self,
+
+		stats:&crate::IPC::TauriIPCServer_Old::ConnectionStats,
+	) -> f64 {
 		if stats.total_connections == 0 {
 			return 0.0;
 		}
@@ -563,12 +627,17 @@ impl Struct {
 					.unwrap_or_default()
 					.as_millis() as u64,
 
-				uptime:SystemTime::now().duration_since(self.start_time).unwrap_or_default().as_secs(),
+				uptime:SystemTime::now()
+					.duration_since(self.start_time)
+					.unwrap_or_default()
+					.as_secs(),
 
 				dependencies:self.get_service_dependencies(name),
 
 				metrics:ServiceMetrics {
-					response_time:self.calculate_service_response_time(name).await,
+					response_time:self
+						.calculate_service_response_time(name)
+						.await,
 
 					error_rate:self.calculate_service_error_rate(name).await,
 
@@ -584,7 +653,10 @@ impl Struct {
 						.as_millis() as u64,
 				},
 
-				endpoint:Some(format!("localhost:{}", 50050 + services.len() as u16)),
+				endpoint:Some(format!(
+					"localhost:{}",
+					50050 + services.len() as u16
+				)),
 
 				port:Some(50050 + services.len() as u16),
 			};
@@ -615,7 +687,8 @@ impl Struct {
 		{
 			dev_log!(
 				"lifecycle",
-				"error: [StatusReporter] Failed to emit service discovery event: {}",
+				"error: [StatusReporter] Failed to emit service discovery \
+				 event: {}",
 				e
 			);
 		}
@@ -727,13 +800,19 @@ impl Struct {
 		let reporter = self.clone_reporter();
 
 		tokio::spawn(async move {
-			let mut interval = tokio::time::interval(Duration::from_millis(interval));
+			let mut interval =
+				tokio::time::interval(Duration::from_millis(interval));
 
 			loop {
 				interval.tick().await;
 
 				if let Err(e) = reporter.discover_services().await {
-					dev_log!("lifecycle", "error: [StatusReporter] Periodic service discovery failed: {}", e);
+					dev_log!(
+						"lifecycle",
+						"error: [StatusReporter] Periodic service discovery \
+						 failed: {}",
+						e
+					);
 				}
 			}
 		});
@@ -741,13 +820,19 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn get_service_registry(&self) -> Result<ServiceRegistry, String> {
+	pub async fn get_service_registry(
+		&self,
+	) -> Result<ServiceRegistry, String> {
 		let registry = self.service_registry.read().await;
 
 		Ok(registry.clone())
 	}
 
-	pub async fn get_service_info(&self, service_name:&str) -> Result<Option<ServiceInfo>, String> {
+	pub async fn get_service_info(
+		&self,
+
+		service_name:&str,
+	) -> Result<Option<ServiceInfo>, String> {
 		let registry = self.service_registry.read().await;
 
 		Ok(registry.services.get(service_name).cloned())
@@ -767,7 +852,10 @@ impl Struct {
 			}
 
 			if let Err(e) = ipc_server.initialize().await {
-				return Err(format!("Failed to reinitialize IPC server: {}", e));
+				return Err(format!(
+					"Failed to reinitialize IPC server: {}",
+					e
+				));
 			}
 		}
 
@@ -784,11 +872,12 @@ impl Struct {
 		Ok(())
 	}
 
-	pub fn get_performance_metrics(&self) -> Result<PerformanceMetrics, String> {
-		let metrics = self
-			.performance_metrics
-			.lock()
-			.map_err(|e| format!("Failed to access performance metrics: {}", e))?;
+	pub fn get_performance_metrics(
+		&self,
+	) -> Result<PerformanceMetrics, String> {
+		let metrics = self.performance_metrics.lock().map_err(|e| {
+			format!("Failed to access performance metrics: {}", e)
+		})?;
 
 		Ok(metrics.clone())
 	}

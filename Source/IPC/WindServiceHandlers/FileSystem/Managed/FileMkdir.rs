@@ -16,7 +16,11 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let path = Arguments
 		.get(0)
 		.ok_or("Missing directory path".to_string())?
@@ -27,10 +31,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 	let provider:Arc<dyn FileSystemWriter> = RunTime.Environment.Require();
 
-	provider
-		.CreateDirectory(&PathBuf::from(path), recursive)
-		.await
-		.map_err(|e:CommonError| format!("Failed to create directory: {}", e))?;
+	provider.CreateDirectory(&PathBuf::from(path), recursive).await.map_err(
+		|e:CommonError| format!("Failed to create directory: {}", e),
+	)?;
 
 	dev_log!("vfs-verbose", "mkdir: {} (recursive: {})", path, recursive);
 

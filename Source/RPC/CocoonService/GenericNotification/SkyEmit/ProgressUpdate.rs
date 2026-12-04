@@ -4,9 +4,11 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Env:&MountainEnvironment) {
-	let Id = Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Id =
+		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let Message = Params.get("message").and_then(|V| V.as_str()).map(|S| S.to_string());
+	let Message =
+		Params.get("message").and_then(|V| V.as_str()).map(|S| S.to_string());
 
 	let Increment = Params.get("increment").and_then(|V| V.as_f64());
 

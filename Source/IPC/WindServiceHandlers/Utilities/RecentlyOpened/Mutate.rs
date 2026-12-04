@@ -5,11 +5,12 @@ use serde_json::{Value, json};
 pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 	let Path = super::Path::Fn();
 
-	let mut Parsed:serde_json::Map<String, Value> = std::fs::read_to_string(&Path)
-		.ok()
-		.and_then(|Contents| serde_json::from_str::<Value>(&Contents).ok())
-		.and_then(|V| V.as_object().cloned())
-		.unwrap_or_default();
+	let mut Parsed:serde_json::Map<String, Value> =
+		std::fs::read_to_string(&Path)
+			.ok()
+			.and_then(|Contents| serde_json::from_str::<Value>(&Contents).ok())
+			.and_then(|V| V.as_object().cloned())
+			.unwrap_or_default();
 
 	if !Parsed.contains_key("workspaces") {
 		Parsed.insert("workspaces".into(), json!([]));

@@ -19,7 +19,11 @@ pub(super) async fn append_to_channel(
 
 	value:String,
 ) -> Result<(), CommonError> {
-	dev_log!("output", "[OutputProvider] Appending to channel: '{}'", channel_identifier);
+	dev_log!(
+		"output",
+		"[OutputProvider] Appending to channel: '{}'",
+		channel_identifier
+	);
 
 	// Validate input size to prevent memory exhaustion
 	if value.len() > 1_048_576 {
@@ -30,7 +34,8 @@ pub(super) async fn append_to_channel(
 		});
 	}
 
-	let mut channels_guard = env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut channels_guard =
+		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	if let Some(channel_state) = channels_guard.get_mut(&channel_identifier) {
 		// Enforce total buffer size limit of 10MB per channel to prevent
@@ -49,11 +54,16 @@ pub(super) async fn append_to_channel(
 
 		channel_state.Buffer.push_str(&value);
 
-		let event_payload = json!({ "channel": channel_identifier, "text": value });
+		let event_payload =
+			json!({ "channel": channel_identifier, "text": value });
 
 		env.ApplicationHandle
 			.emit(SkyEvent::OutputAppend.AsStr(), event_payload)
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 	} else {
 		dev_log!(
 			"output",
@@ -79,16 +89,22 @@ pub(super) async fn replace_channel_content(
 		channel_identifier
 	);
 
-	let mut channels_guard = env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut channels_guard =
+		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	if let Some(channel_state) = channels_guard.get_mut(&channel_identifier) {
 		channel_state.Buffer = value.clone();
 
-		let event_payload = json!({ "channel": channel_identifier, "content": value });
+		let event_payload =
+			json!({ "channel": channel_identifier, "content": value });
 
 		env.ApplicationHandle
 			.emit(SkyEvent::OutputReplace.AsStr(), event_payload)
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 	} else {
 		dev_log!(
 			"output",
@@ -106,16 +122,28 @@ pub(super) async fn clear_channel(
 
 	channel_identifier:String,
 ) -> Result<(), CommonError> {
-	dev_log!("output", "[OutputProvider] Clearing channel: '{}'", channel_identifier);
+	dev_log!(
+		"output",
+		"[OutputProvider] Clearing channel: '{}'",
+		channel_identifier
+	);
 
-	let mut channels_guard = env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut channels_guard =
+		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	if let Some(channel_state) = channels_guard.get_mut(&channel_identifier) {
 		channel_state.Buffer.clear();
 
 		env.ApplicationHandle
-			.emit(SkyEvent::OutputClear.AsStr(), json!({ "channel": channel_identifier }))
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.emit(
+				SkyEvent::OutputClear.AsStr(),
+				json!({ "channel": channel_identifier }),
+			)
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 	} else {
 		dev_log!(
 			"output",

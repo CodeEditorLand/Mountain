@@ -45,18 +45,33 @@ pub(super) async fn inspect_configuration_value(
 		.map(|p| p.join("settings.json"))
 		.ok();
 
-	let workspace_settings_path = environment.ApplicationState.Workspace.WorkspaceConfigurationPath.lock().clone();
+	let workspace_settings_path = environment
+		.ApplicationState
+		.Workspace
+		.WorkspaceConfigurationPath
+		.lock()
+		.clone();
 
 	// Read each configuration layer individually.
-	let default_config = super::Loading::collect_default_configurations(&environment.ApplicationState)?;
+	let default_config = super::Loading::collect_default_configurations(
+		&environment.ApplicationState,
+	)?;
 
-	let user_config = super::Loading::read_and_parse_configuration_file(environment, &user_settings_path).await?;
+	let user_config = super::Loading::read_and_parse_configuration_file(
+		environment,
+		&user_settings_path,
+	)
+	.await?;
 
-	let workspace_config =
-		super::Loading::read_and_parse_configuration_file(environment, &workspace_settings_path).await?;
+	let workspace_config = super::Loading::read_and_parse_configuration_file(
+		environment,
+		&workspace_settings_path,
+	)
+	.await?;
 
-	let get_value_from_dot_path =
-		|node:&Value, path:&str| -> Option<Value> { path.split('.').try_fold(node, |n, k| n.get(k)).cloned() };
+	let get_value_from_dot_path = |node:&Value, path:&str| -> Option<Value> {
+		path.split('.').try_fold(node, |n, k| n.get(k)).cloned()
+	};
 
 	let mut result_dto = InspectResultDataDTO::default();
 
@@ -64,7 +79,8 @@ pub(super) async fn inspect_configuration_value(
 
 	result_dto.UserValue = get_value_from_dot_path(&user_config, &key);
 
-	result_dto.WorkspaceValue = get_value_from_dot_path(&workspace_config, &key);
+	result_dto.WorkspaceValue =
+		get_value_from_dot_path(&workspace_config, &key);
 
 	// Determine the final effective value based on the correct cascade order.
 	result_dto.EffectiveValue = result_dto

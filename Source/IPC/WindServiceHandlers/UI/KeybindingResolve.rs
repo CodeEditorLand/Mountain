@@ -18,10 +18,16 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, Keybinding::KeybindingProvider::KeybindingProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Keybinding::KeybindingProvider::KeybindingProvider,
+};
 use serde_json::{Value, json};
 
-use crate::{Environment::Utility::WhenClause, RunTime::ApplicationRunTime::ApplicationRunTime};
+use crate::{
+	Environment::Utility::WhenClause,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+};
 
 fn SourceWeight(Rule:&Value) -> u32 {
 	match Rule.get("source").and_then(Value::as_str) {
@@ -43,7 +49,11 @@ fn WhenSpecificity(Rule:&Value) -> u32 {
 		.unwrap_or(0)
 }
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let KeyExpression = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -51,24 +61,37 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 	let EmptyContext = json!({});
 
-	let Context = Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&EmptyContext).clone();
+	let Context = Arguments
+		.get(1)
+		.filter(|V| V.is_object())
+		.unwrap_or(&EmptyContext)
+		.clone();
 
 	let NormalizedInput = WhenClause::NormalizeKeyExpression(KeyExpression);
 
 	let Provider:Arc<dyn KeybindingProvider> = RunTime.Environment.Require();
 
-	let Rules = Provider.GetResolvedKeybinding().await.map_err(|Error| Error.to_string())?;
+	let Rules = Provider
+		.GetResolvedKeybinding()
+		.await
+		.map_err(|Error| Error.to_string())?;
 
 	let Best = Rules
 		.as_array()
 		.map(|All| {
 			All.iter()
 				.filter(|Rule| {
-					Rule.get("key")
-						.and_then(Value::as_str)
-						.is_some_and(|Key| WhenClause::NormalizeKeyExpression(Key) == NormalizedInput)
+					Rule.get("key").and_then(Value::as_str).is_some_and(|Key| {
+						WhenClause::NormalizeKeyExpression(Key)
+							== NormalizedInput
+					})
 				})
-				.filter(|Rule| WhenClause::EvaluateClause(Rule.get("when").and_then(Value::as_str), &Context))
+				.filter(|Rule| {
+					WhenClause::EvaluateClause(
+						Rule.get("when").and_then(Value::as_str),
+						&Context,
+					)
+				})
 				.max_by_key(|Rule| (SourceWeight(Rule), WhenSpecificity(Rule)))
 				.cloned()
 		})

@@ -10,6 +10,12 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 	match tokio::fs::rename(From, To).await {
 		Ok(()) => super::OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => super::ErrResponse(RequestId, -32000, format!("fs.rename: {}", Error)),
+		Err(Error) => {
+			super::ErrResponse(
+				RequestId,
+				-32000,
+				format!("fs.rename: {}", Error),
+			)
+		},
 	}
 }

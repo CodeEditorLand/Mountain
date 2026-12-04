@@ -7,12 +7,24 @@ use serde_json::{Value, json};
 use crate::{
 	IPC::WindServiceHandlers::{
 		Navigation::LabelGetWorkspace,
-		UI::{WorkspacesAddFolder, WorkspacesGetFolders, WorkspacesGetName, WorkspacesRemoveFolder},
+		UI::{
+			WorkspacesAddFolder,
+			WorkspacesGetFolders,
+			WorkspacesGetName,
+			WorkspacesRemoveFolder,
+		},
 		Utilities::{
 			JsonValueHelpers::{Fn as v_str, arg_string},
-			RecentlyOpened::{Mutate::Fn as MutateRecentlyOpened, Read::Fn as ReadRecentlyOpened},
+			RecentlyOpened::{
+				Mutate::Fn as MutateRecentlyOpened,
+				Read::Fn as ReadRecentlyOpened,
+			},
 		},
-		Workspaces::{CreateUntitledWorkspace, DeleteUntitledWorkspace, EnterWorkspace},
+		Workspaces::{
+			CreateUntitledWorkspace,
+			DeleteUntitledWorkspace,
+			EnterWorkspace,
+		},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -31,7 +43,9 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	match command {
 		// Primary workspace folder lifecycle
-		"workspaces:getFolders" | "workspaces:getWorkspaceFolders" | "workspaces:getWorkspace" => {
+		"workspaces:getFolders"
+		| "workspaces:getWorkspaceFolders"
+		| "workspaces:getWorkspace" => {
 			dev_log!("workspaces", "{}", command);
 
 			Some(WorkspacesGetFolders::Fn(RunTime.clone()).await)
@@ -69,12 +83,29 @@ pub(crate) async fn route(
 
 			if !Uri.is_empty() {
 				MutateRecentlyOpened(|List| {
-					if let Some(Workspaces) = List.get_mut("workspaces").and_then(|V| V.as_array_mut()) {
-						Workspaces.retain(|Entry| Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != Uri);
+					if let Some(Workspaces) = List
+						.get_mut("workspaces")
+						.and_then(|V| V.as_array_mut())
+					{
+						Workspaces.retain(|Entry| {
+							Entry
+								.get("uri")
+								.and_then(|V| V.as_str())
+								.unwrap_or("")
+								!= Uri
+						});
 					}
 
-					if let Some(Files) = List.get_mut("files").and_then(|V| V.as_array_mut()) {
-						Files.retain(|Entry| Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != Uri);
+					if let Some(Files) =
+						List.get_mut("files").and_then(|V| V.as_array_mut())
+					{
+						Files.retain(|Entry| {
+							Entry
+								.get("uri")
+								.and_then(|V| V.as_str())
+								.unwrap_or("")
+								!= Uri
+						});
 					}
 				});
 			}
@@ -87,7 +118,11 @@ pub(crate) async fn route(
 
 			// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
 			// …]`.
-			let Entries:Vec<Value> = Arguments.first().and_then(|V| V.as_array()).cloned().unwrap_or_default();
+			let Entries:Vec<Value> = Arguments
+				.first()
+				.and_then(|V| V.as_array())
+				.cloned()
+				.unwrap_or_default();
 
 			if !Entries.is_empty() {
 				MutateRecentlyOpened(|List| {
@@ -108,22 +143,31 @@ pub(crate) async fn route(
 					let mut MergedFiles = Files;
 
 					for Entry in Entries {
-						let Folder = Entry
-							.get("folderUri")
-							.cloned()
-							.or_else(|| Entry.get("workspace").and_then(|W| W.get("configPath").cloned()));
+						let Folder =
+							Entry.get("folderUri").cloned().or_else(|| {
+								Entry
+									.get("workspace")
+									.and_then(|W| W.get("configPath").cloned())
+							});
 
 						let File = Entry.get("fileUri").cloned();
 
-						if let Some(FolderUri) = Folder.and_then(|V| v_str(&V)) {
-							MergedWorkspaces
-								.retain(|E| E.get("uri").and_then(|V| V.as_str()).unwrap_or("") != FolderUri);
+						if let Some(FolderUri) = Folder.and_then(|V| v_str(&V))
+						{
+							MergedWorkspaces.retain(|E| {
+								E.get("uri")
+									.and_then(|V| V.as_str())
+									.unwrap_or("")
+									!= FolderUri
+							});
 
 							let mut Item = serde_json::Map::new();
 
 							Item.insert("uri".into(), json!(FolderUri));
 
-							if let Some(Label) = Entry.get("label").and_then(|V| V.as_str()) {
+							if let Some(Label) =
+								Entry.get("label").and_then(|V| V.as_str())
+							{
 								Item.insert("label".into(), json!(Label));
 							}
 
@@ -131,7 +175,12 @@ pub(crate) async fn route(
 						}
 
 						if let Some(FileUri) = File.and_then(|V| v_str(&V)) {
-							MergedFiles.retain(|E| E.get("uri").and_then(|V| V.as_str()).unwrap_or("") != FileUri);
+							MergedFiles.retain(|E| {
+								E.get("uri")
+									.and_then(|V| V.as_str())
+									.unwrap_or("")
+									!= FileUri
+							});
 
 							let mut Item = serde_json::Map::new();
 
@@ -146,7 +195,10 @@ pub(crate) async fn route(
 
 					MergedFiles.truncate(50);
 
-					List.insert("workspaces".into(), Value::Array(MergedWorkspaces));
+					List.insert(
+						"workspaces".into(),
+						Value::Array(MergedWorkspaces),
+					);
 
 					List.insert("files".into(), Value::Array(MergedFiles));
 				});
@@ -169,13 +221,28 @@ pub(crate) async fn route(
 
 		// Workspace enter/create/delete
 		"workspaces:enterWorkspace" => {
-			Some(EnterWorkspace::Fn(ApplicationHandle.clone(), RunTime.clone(), Arguments).await)
+			Some(
+				EnterWorkspace::Fn(
+					ApplicationHandle.clone(),
+					RunTime.clone(),
+					Arguments,
+				)
+				.await,
+			)
 		},
 
-		"workspaces:createUntitledWorkspace" => Some(CreateUntitledWorkspace::Fn(ApplicationHandle.clone()).await),
+		"workspaces:createUntitledWorkspace" => {
+			Some(CreateUntitledWorkspace::Fn(ApplicationHandle.clone()).await)
+		},
 
 		"workspaces:deleteUntitledWorkspace" => {
-			Some(DeleteUntitledWorkspace::Fn(ApplicationHandle.clone(), Arguments).await)
+			Some(
+				DeleteUntitledWorkspace::Fn(
+					ApplicationHandle.clone(),
+					Arguments,
+				)
+				.await,
+			)
 		},
 
 		// Workspace identifier derivation (hash of first folder URI)
@@ -207,11 +274,18 @@ pub(crate) async fn route(
 		},
 
 		// Workspace display name (delegates to LabelGetWorkspace)
-		"workspaces:getWorkspaceName" => Some(LabelGetWorkspace::Fn(RunTime.clone()).await),
+		"workspaces:getWorkspaceName" => {
+			Some(LabelGetWorkspace::Fn(RunTime.clone()).await)
+		},
 
 		// Hot-exit backup check — query real dirty state from WorkingCopy.
 		"workspaces:getDirtyWorkspaces" => {
-			let DirtyUris = RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty();
+			let DirtyUris = RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.WorkingCopy
+				.GetAllDirty();
 
 			Some(Ok(serde_json::json!(DirtyUris)))
 		},

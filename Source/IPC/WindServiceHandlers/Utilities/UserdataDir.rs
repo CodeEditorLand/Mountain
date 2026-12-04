@@ -6,13 +6,17 @@
 use crate::dev_log;
 
 /// Canonical userdata base directory, set once from Tauri's PathResolver.
-static USERDATA_BASE_DIR:std::sync::OnceLock<String> = std::sync::OnceLock::new();
+static USERDATA_BASE_DIR:std::sync::OnceLock<String> =
+	std::sync::OnceLock::new();
 
 /// Lazy-init flag - `ensure_userdata_dirs` is idempotent; the flag skips
 /// the directory walk after the first successful pass.
-static USERDATA_INITIALIZED:std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static USERDATA_INITIALIZED:std::sync::atomic::AtomicBool =
+	std::sync::atomic::AtomicBool::new(false);
 
-pub fn set_userdata_base_dir(Path:String) { let _ = USERDATA_BASE_DIR.set(Path); }
+pub fn set_userdata_base_dir(Path:String) {
+	let _ = USERDATA_BASE_DIR.set(Path);
+}
 
 pub fn get_userdata_base_dir() -> String {
 	if let Some(Dir) = USERDATA_BASE_DIR.get() {
@@ -47,14 +51,20 @@ pub fn ensure_userdata_dirs() {
 		format!("{}/logs", Base),
 		format!("{}/User/workspaceStorage", Base),
 		format!(
-			"{}/CachedConfigurations/defaults/__default__profile__-configurationDefaultsOverrides",
+			"{}/CachedConfigurations/defaults/\
+			 __default__profile__-configurationDefaultsOverrides",
 			Base
 		),
 	];
 
 	for Dir in &Dirs {
 		if let Err(E) = std::fs::create_dir_all(Dir) {
-			dev_log!("lifecycle", "Failed to create userdata dir {}: {}", Dir, E);
+			dev_log!(
+				"lifecycle",
+				"Failed to create userdata dir {}: {}",
+				Dir,
+				E
+			);
 		}
 	}
 
@@ -69,7 +79,12 @@ pub fn ensure_userdata_dirs() {
 	for (FilePath, DefaultContent) in &DefaultFiles {
 		if !std::path::Path::new(FilePath).exists() {
 			if let Err(E) = std::fs::write(FilePath, DefaultContent) {
-				dev_log!("lifecycle", "Failed to create default file {}: {}", FilePath, E);
+				dev_log!(
+					"lifecycle",
+					"Failed to create default file {}: {}",
+					FilePath,
+					E
+				);
 			}
 		}
 	}

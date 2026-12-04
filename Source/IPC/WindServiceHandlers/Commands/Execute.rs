@@ -9,13 +9,20 @@ use tauri::Emitter;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use CommonLibrary::Command::CommandExecutor::CommandExecutor;
 
 	let CommandId = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or_else(|| "commands:execute requires string command_id as first argument".to_string())?
+		.ok_or_else(|| {
+			"commands:execute requires string command_id as first argument"
+				.to_string()
+		})?
 		.to_string();
 
 	let CommandArgs:Vec<Value> = Arguments.into_iter().skip(1).collect();

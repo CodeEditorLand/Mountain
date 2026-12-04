@@ -3,7 +3,10 @@
 //! when the file explorer or source-control tree requests decoration state
 //! for a resource URI.
 
-use CommonLibrary::{Error::CommonError::CommonError, LanguageFeature::DTO::ProviderType::ProviderType};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	LanguageFeature::DTO::ProviderType::ProviderType,
+};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -12,9 +15,12 @@ pub(crate) async fn Fn(
 
 	resource_uri:Url,
 ) -> Result<Option<Value>, CommonError> {
-	let provider =
-		super::super::ProviderLookup::get_matching_provider(environment, &resource_uri, ProviderType::FileDecoration)
-			.await?;
+	let provider = super::super::ProviderLookup::get_matching_provider(
+		environment,
+		&resource_uri,
+		ProviderType::FileDecoration,
+	)
+	.await?;
 
 	match provider {
 		Some(registration) => {

@@ -34,7 +34,9 @@ mod ApplyChanges;
 mod Notifications;
 
 #[async_trait]
-impl DocumentProvider for crate::Environment::MountainEnvironment::MountainEnvironment {
+impl DocumentProvider
+	for crate::Environment::MountainEnvironment::MountainEnvironment
+{
 	async fn OpenDocument(
 		&self,
 
@@ -44,10 +46,20 @@ impl DocumentProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		Content:Option<String>,
 	) -> Result<url::Url, CommonLibrary::Error::CommonError::CommonError> {
-		OpenDocument::open_document(self, URIComponentsDTO, LanguageIdentifier, Content).await
+		OpenDocument::open_document(
+			self,
+			URIComponentsDTO,
+			LanguageIdentifier,
+			Content,
+		)
+		.await
 	}
 
-	async fn SaveDocument(&self, URI:url::Url) -> Result<bool, CommonLibrary::Error::CommonError::CommonError> {
+	async fn SaveDocument(
+		&self,
+
+		URI:url::Url,
+	) -> Result<bool, CommonLibrary::Error::CommonError::CommonError> {
 		SaveOperations::save_document(self, URI).await
 	}
 
@@ -57,7 +69,8 @@ impl DocumentProvider for crate::Environment::MountainEnvironment::MountainEnvir
 		OriginalURI:url::Url,
 
 		NewTargetURI:Option<url::Url>,
-	) -> Result<Option<url::Url>, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<Option<url::Url>, CommonLibrary::Error::CommonError::CommonError>
+	{
 		SaveOperations::save_document_as(self, OriginalURI, NewTargetURI).await
 	}
 

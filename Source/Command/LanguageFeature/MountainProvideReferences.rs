@@ -24,5 +24,11 @@ pub async fn MountainProvideReferences(
 		position
 	);
 
-	References::provide_references_impl(application_handle, uri, position, context).await
+	References::provide_references_impl(
+		application_handle,
+		uri,
+		position,
+		context,
+	)
+	.await
 }

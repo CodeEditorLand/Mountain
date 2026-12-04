@@ -35,8 +35,8 @@ pub struct ConnectionStatus {
 	/// Current connection state
 	pub state:ConnectionState,
 
-	/// When the connection entered its current state (skipped for serialization
-	/// as Instant is not serializable)
+	/// When the connection entered its current state (skipped for
+	/// serialization as Instant is not serializable)
 	#[serde(skip)]
 	pub state_since:Instant,
 
@@ -48,8 +48,8 @@ pub struct ConnectionStatus {
 	#[serde(skip)]
 	pub last_connected:Option<Instant>,
 
-	/// Timestamp of last disconnection (skipped for serialization as Instant is
-	/// not serializable)
+	/// Timestamp of last disconnection (skipped for serialization as Instant
+	/// is not serializable)
 	#[serde(skip)]
 	pub last_disconnected:Option<Instant>,
 
@@ -85,7 +85,13 @@ impl ConnectionStatus {
 	pub fn new() -> Self { Self::default() }
 
 	/// Update connection state
-	pub fn update_state(&mut self, new_state:ConnectionState, error:Option<String>) {
+	pub fn update_state(
+		&mut self,
+
+		new_state:ConnectionState,
+
+		error:Option<String>,
+	) {
 		if new_state != self.state {
 			// Track downtime if disconnecting
 			if self.state == ConnectionState::Connected {
@@ -118,14 +124,25 @@ impl ConnectionStatus {
 	}
 
 	/// Check if connection is currently active
-	pub fn is_connected(&self) -> bool { self.state == ConnectionState::Connected }
+	pub fn is_connected(&self) -> bool {
+		self.state == ConnectionState::Connected
+	}
 
 	/// Check if connection is in a healthy state
-	pub fn is_healthy(&self) -> bool { matches!(self.state, ConnectionState::Connected | ConnectionState::Connecting) }
+	pub fn is_healthy(&self) -> bool {
+		matches!(
+			self.state,
+			ConnectionState::Connected | ConnectionState::Connecting
+		)
+	}
 
 	/// Get the duration the connection has been in its current state
-	pub fn current_state_duration(&self) -> Duration { self.state_since.elapsed() }
+	pub fn current_state_duration(&self) -> Duration {
+		self.state_since.elapsed()
+	}
 
 	/// Get the duration since last successful connection
-	pub fn time_since_last_connection(&self) -> Option<Duration> { self.last_connected.map(|t| t.elapsed()) }
+	pub fn time_since_last_connection(&self) -> Option<Duration> {
+		self.last_connected.map(|t| t.elapsed())
+	}
 }

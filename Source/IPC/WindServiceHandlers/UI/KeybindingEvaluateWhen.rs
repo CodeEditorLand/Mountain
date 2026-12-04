@@ -10,14 +10,22 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{Environment::Utility::WhenClause, RunTime::ApplicationRunTime::ApplicationRunTime};
+use crate::{
+	Environment::Utility::WhenClause,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+};
 
-pub async fn Fn(_RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	_RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Clause = Arguments.first().and_then(|V| V.as_str());
 
 	let EmptyContext = json!({});
 
-	let Context = Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&EmptyContext);
+	let Context =
+		Arguments.get(1).filter(|V| V.is_object()).unwrap_or(&EmptyContext);
 
 	Ok(json!(WhenClause::EvaluateClause(Clause, Context)))
 }

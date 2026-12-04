@@ -74,7 +74,10 @@ pub mod StartDebugging;
 /// Gracefully disconnects and tears down a running debug session.
 pub mod StopDebugging;
 
-use CommonLibrary::{Debug::DebugService::DebugService, Error::CommonError::CommonError};
+use CommonLibrary::{
+	Debug::DebugService::DebugService,
+	Error::CommonError::CommonError,
+};
 use async_trait::async_trait;
 use serde_json::Value;
 use url::Url;
@@ -92,7 +95,13 @@ impl DebugService for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), CommonError> {
-		RegisterDebugConfigurationProvider::Fn(self, DebugType, ProviderHandle, SideCarIdentifier).await
+		RegisterDebugConfigurationProvider::Fn(
+			self,
+			DebugType,
+			ProviderHandle,
+			SideCarIdentifier,
+		)
+		.await
 	}
 
 	async fn RegisterDebugAdapterDescriptorFactory(
@@ -104,14 +113,34 @@ impl DebugService for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), CommonError> {
-		RegisterDebugAdapterDescriptorFactory::Fn(self, DebugType, FactoryHandle, SideCarIdentifier).await
+		RegisterDebugAdapterDescriptorFactory::Fn(
+			self,
+			DebugType,
+			FactoryHandle,
+			SideCarIdentifier,
+		)
+		.await
 	}
 
-	async fn StartDebugging(&self, FolderURI:Option<Url>, Configuration:Value) -> Result<String, CommonError> {
+	async fn StartDebugging(
+		&self,
+
+		FolderURI:Option<Url>,
+
+		Configuration:Value,
+	) -> Result<String, CommonError> {
 		StartDebugging::Fn(self, FolderURI, Configuration).await
 	}
 
-	async fn SendCommand(&self, SessionID:String, Command:String, Arguments:Value) -> Result<Value, CommonError> {
+	async fn SendCommand(
+		&self,
+
+		SessionID:String,
+
+		Command:String,
+
+		Arguments:Value,
+	) -> Result<Value, CommonError> {
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
 

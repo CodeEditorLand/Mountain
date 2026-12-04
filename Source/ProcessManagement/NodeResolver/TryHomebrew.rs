@@ -14,7 +14,10 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		let Path = PathBuf::from(Candidate);
 
 		if Path.exists() {
-			return Some(ResolvedNode::Struct { Path, Source:NodeSource::Enum::Homebrew });
+			return Some(ResolvedNode::Struct {
+				Path,
+				Source:NodeSource::Enum::Homebrew,
+			});
 		}
 	}
 

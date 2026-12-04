@@ -68,12 +68,18 @@ use std::sync::{
 static STARTUP_TIME_MS:AtomicU64 = AtomicU64::new(0);
 
 use tauri::{App, Manager, RunEvent, Wry};
-use Echo::Scheduler::{Scheduler::Scheduler, SchedulerBuilder::SchedulerBuilder};
+use Echo::Scheduler::{
+	Scheduler::Scheduler,
+	SchedulerBuilder::SchedulerBuilder,
+};
 
 use crate::dev_log;
 use crate::{
 	// Crate root imports
-	ApplicationState::State::ApplicationState::{ApplicationState, SharedApplicationState},
+	ApplicationState::State::ApplicationState::{
+		ApplicationState,
+		SharedApplicationState,
+	},
 	Binary::Build::DnsCommands::{
 		StartupTime::init_dns_startup_time,
 		dns_get_forward_allowlist::dns_get_forward_allowlist,
@@ -87,7 +93,13 @@ use crate::{
 	// Binary submodule imports
 	Binary::Build::LocalhostPlugin::LocalhostPlugin as LocalhostPluginFn,
 	Binary::Build::LoggingPlugin::LoggingPlugin as LoggingPluginFn,
-	Binary::Build::Scheme::{self, DnsPort, init_service_registry, land_scheme_handler, register_land_service},
+	Binary::Build::Scheme::{
+		self,
+		DnsPort,
+		init_service_registry,
+		land_scheme_handler,
+		register_land_service,
+	},
 	Binary::Build::ServiceRegistry::ServiceRegistry as ServiceRegistryFn,
 	Binary::Build::TauriBuild::TauriBuild as TauriBuildFn,
 	Binary::Build::WindowBuild::WindowBuild as WindowBuildFn,
@@ -167,8 +179,9 @@ pub fn Fn() {
 	// both set. `TERM=xterm-256color` alone is unreliable (pipelines
 	// set it too). No-op when skip or the shell probe fails/times out.
 	// -------------------------------------------------------------------------
-	let IsTtyLaunch =
-		std::env::var("TERM_PROGRAM").is_ok() || std::env::var("TERM").map_or(false, |V| V != "dumb" && V != "unknown");
+	let IsTtyLaunch = std::env::var("TERM_PROGRAM").is_ok()
+		|| std::env::var("TERM")
+			.map_or(false, |V| V != "dumb" && V != "unknown");
 
 	let PendingShellEnvironment = if IsTtyLaunch {
 		None
@@ -187,13 +200,19 @@ pub fn Fn() {
 	// The `not_keyutils` parameter only matters on Linux - macOS ignores
 	// it and always routes to the native Keychain.
 	match keyring::use_native_store(false) {
-		Ok(()) => dev_log!("lifecycle", "[Boot] [Keyring] Native store initialized for secret management"),
+		Ok(()) => {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Keyring] Native store initialized for secret \
+				 management"
+			)
+		},
 
 		Err(E) => {
 			dev_log!(
 				"lifecycle",
-				"warn: [Boot] [Keyring] Failed to initialize native store ({}); secret operations will fall back to \
-				 no-op",
+				"warn: [Boot] [Keyring] Failed to initialize native store \
+				 ({}); secret operations will fall back to no-op",
 				E
 			)
 		},
@@ -248,7 +267,8 @@ pub fn Fn() {
 					if let Some((Key, Value)) = Trimmed.split_once('=') {
 						let CleanKey = Key.trim();
 
-						let CleanValue = Value.trim().trim_matches('"').trim_matches('\'');
+						let CleanValue =
+							Value.trim().trim_matches('"').trim_matches('\'');
 
 						if std::env::var_os(CleanKey).is_none() {
 							// SAFETY: set_var is called once per key during
@@ -308,7 +328,11 @@ pub fn Fn() {
 				// open doubles as the existence probe - no separate
 				// `exists()` stat() per candidate.
 				if LoadEnvFile(&Candidate) {
-					crate::dev_log!("lifecycle", "[Boot] [Env] Loaded env from {}", Candidate.display());
+					crate::dev_log!(
+						"lifecycle",
+						"[Boot] [Env] Loaded env from {}",
+						Candidate.display()
+					);
 
 					Loaded = true;
 
@@ -319,7 +343,8 @@ pub fn Fn() {
 			if !Loaded {
 				crate::dev_log!(
 					"lifecycle",
-					"[Boot] [Env] No .env.Land / .env.Land.Sample found - using defaults"
+					"[Boot] [Env] No .env.Land / .env.Land.Sample found - \
+					 using defaults"
 				);
 			}
 		}
@@ -351,7 +376,8 @@ pub fn Fn() {
 
 		dev_log!(
 			"lifecycle",
-			"[LandFix:Profile] Active profile={} workbench={} bundle={} compiler={}",
+			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
+			 compiler={}",
 			NamedProfile,
 			Workbench,
 			Bundle,
@@ -429,6 +455,7 @@ pub fn Fn() {
 			if InitialFolderPaths.is_empty() {
 				dev_log!(
 					"lifecycle",
+
 					"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 				);
 			} else {
@@ -442,7 +469,9 @@ pub fn Fn() {
 						Err(()) => {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
+
 								Path.display()
 							);
 
@@ -461,8 +490,11 @@ pub fn Fn() {
 						Err(Error) => {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [Boot] [Workspace] Failed to build folder DTO for {}: {}",
+
 								Path.display(),
+
 								Error
 							);
 						},
@@ -479,7 +511,9 @@ pub fn Fn() {
 
 					dev_log!(
 						"lifecycle",
+
 						"[Boot] [Workspace] Seeded {} workspace folder(s).",
+
 						InitialFolderPaths.len()
 					);
 				}
@@ -488,7 +522,9 @@ pub fn Fn() {
 
 		dev_log!(
 			"lifecycle",
+
 			"[Boot] [State] ApplicationState created with {} workspace folders.",
+
 			AppState.Workspace.WorkspaceFolders.lock().len()
 		);
 
@@ -541,6 +577,7 @@ pub fn Fn() {
 					// ---------------------------------------------------------
 					dev_log!(
 						"lifecycle",
+
 						"[Lifecycle] [Setup] Initializing ServiceRegistry for land:// scheme..."
 					);
 
@@ -554,7 +591,9 @@ pub fn Fn() {
 					// Register the main code editor service
 					dev_log!(
 						"lifecycle",
+
 						"[Lifecycle] [Setup] Registering code.editor.land service on port {}",
+
 						ServerPortForClosure
 					);
 
@@ -574,6 +613,7 @@ pub fn Fn() {
 
 					dev_log!(
 						"lifecycle",
+
 						"[Lifecycle] [Setup] ServiceRegistry initialized and services registered."
 					);
 
@@ -591,6 +631,7 @@ pub fn Fn() {
 					// process-wide for anything that races the task.
 					dev_log!(
 						"lifecycle",
+
 						"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
 					);
 
@@ -600,7 +641,9 @@ pub fn Fn() {
 						let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
+
 								e
 							);
 
@@ -608,7 +651,9 @@ pub fn Fn() {
 							Mist::start(0).unwrap_or_else(|e| {
 								dev_log!(
 									"lifecycle",
+
 									"error: [Lifecycle] [Setup] Completely failed to start DNS server: {}",
+
 									e
 								);
 
@@ -619,13 +664,16 @@ pub fn Fn() {
 						if BoundPort == 0 {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [Lifecycle] [Setup] DNS server failed to start, land:// protocol will not be \
 								 available"
 							);
 						} else {
 							dev_log!(
 								"lifecycle",
+
 								"[Lifecycle] [Setup] DNS server started successfully on port {}",
+
 								BoundPort
 							);
 
@@ -658,6 +706,7 @@ pub fn Fn() {
 					if TierWebSocketSetting == "Mist" {
 						dev_log!(
 							"lifecycle",
+
 							"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
 						);
 
@@ -693,17 +742,21 @@ pub fn Fn() {
 
 										crate::IPC::WindServiceHandlers::mountain_ipc_invoke(
 											HandleForCall,
+
 											Method,
+
 											Arguments,
 										)
 										.await
 									})
+
 										as futures_util::future::BoxFuture<'static, Result<serde_json::Value, String>>
 								}))
 								.await;
 
 							dev_log!(
 								"lifecycle",
+
 								"[Lifecycle] [Mist] IPC bridge registered - all MountainIPCInvoke methods reachable \
 								 over WebSocket"
 							);
@@ -716,7 +769,9 @@ pub fn Fn() {
 					} else {
 						dev_log!(
 							"lifecycle",
+
 							"[Lifecycle] [Setup] TierWebSocket={} - WebSocket transport disabled",
+
 							TierWebSocketSetting
 						);
 					}
@@ -732,9 +787,13 @@ pub fn Fn() {
 
 					if let Err(e) = AppLifecycleSetup(
 						app,
+
 						AppHandle.clone(),
+
 						LocalhostUrl.clone(),
+
 						SchedulerForClosure.clone(),
+
 						AppStateArcFromClosure,
 					) {
 						dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
@@ -817,8 +876,11 @@ pub fn Fn() {
 
 					crate::dev_log!(
 						"scheme-assets",
+
 						"[LandFix:VscodeWebviewResource] {} -> {}",
+
 						Original,
+
 						RewrittenUri
 					);
 
@@ -1049,8 +1111,11 @@ pub fn Fn() {
 
 							dev_log!(
 								"lifecycle",
+
 								"[Boot] [Perf] Startup ready in {}ms ({}s)",
+
 								ElapsedMs,
+
 								ElapsedMs / 1000
 							);
 						}
@@ -1073,6 +1138,7 @@ pub fn Fn() {
 
 					dev_log!(
 						"lifecycle",
+
 						"warn: [Lifecycle] [Shutdown] Exit requested. Starting graceful shutdown..."
 					);
 

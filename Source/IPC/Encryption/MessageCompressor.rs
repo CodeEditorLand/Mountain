@@ -147,23 +147,34 @@ impl MessageCompressor {
 	/// let messages = vec![msg1, msg2, msg3];
 	/// let compressed = compressor.compress_messages(messages)?;
 	/// ```
-	pub fn compress_messages(&self, Messages:Vec<TauriIPCMessage>) -> Result<Vec<u8>, String> {
-		dev_log!("encryption", "[MessageCompressor] Compressing {} messages", Messages.len());
+	pub fn compress_messages(
+		&self,
+
+		Messages:Vec<TauriIPCMessage>,
+	) -> Result<Vec<u8>, String> {
+		dev_log!(
+			"encryption",
+			"[MessageCompressor] Compressing {} messages",
+			Messages.len()
+		);
 
 		// Serialize messages to JSON
-		let SerializedMessages =
-			serde_json::to_vec(&Messages).map_err(|e| format!("Failed to serialize messages: {}", e))?;
+		let SerializedMessages = serde_json::to_vec(&Messages)
+			.map_err(|e| format!("Failed to serialize messages: {}", e))?;
 
 		let original_size = SerializedMessages.len();
 
 		// Compress using Gzip
-		let mut encoder = GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
+		let mut encoder =
+			GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
 
 		encoder
 			.write_all(&SerializedMessages)
 			.map_err(|e| format!("Failed to compress messages: {}", e))?;
 
-		let compressed_data = encoder.finish().map_err(|e| format!("Failed to finish compression: {}", e))?;
+		let compressed_data = encoder
+			.finish()
+			.map_err(|e| format!("Failed to finish compression: {}", e))?;
 
 		let compressed_size = compressed_data.len();
 
@@ -201,8 +212,16 @@ impl MessageCompressor {
 	/// ```rust,ignore
 	/// let messages = compressor.decompress_messages(&compressed_data)?;
 	/// ```
-	pub fn decompress_messages(&self, CompressedData:&[u8]) -> Result<Vec<TauriIPCMessage>, String> {
-		dev_log!("encryption", "[MessageCompressor] Decompressing {} bytes", CompressedData.len());
+	pub fn decompress_messages(
+		&self,
+
+		CompressedData:&[u8],
+	) -> Result<Vec<TauriIPCMessage>, String> {
+		dev_log!(
+			"encryption",
+			"[MessageCompressor] Decompressing {} bytes",
+			CompressedData.len()
+		);
 
 		let compressed_size = CompressedData.len();
 
@@ -219,11 +238,14 @@ impl MessageCompressor {
 
 		// Deserialize messages with explicit type annotation
 		let messages:Vec<TauriIPCMessage> =
-			serde_json::from_slice(&DecompressedData).map_err(|e| format!("Failed to deserialize messages: {}", e))?;
+			serde_json::from_slice(&DecompressedData).map_err(|e| {
+				format!("Failed to deserialize messages: {}", e)
+			})?;
 
 		dev_log!(
 			"encryption",
-			"[MessageCompressor] Decompression complete: {} -> {} bytes, {} messages",
+			"[MessageCompressor] Decompression complete: {} -> {} bytes, {} \
+			 messages",
 			compressed_size,
 			decompressed_size,
 			messages.len()
@@ -350,10 +372,15 @@ mod tests {
 	fn test_compress_and_decompress() {
 		let compressor = MessageCompressor::default();
 
-		let original_messages = vec![create_test_message(1), create_test_message(2), create_test_message(3)];
+		let original_messages = vec![
+			create_test_message(1),
+			create_test_message(2),
+			create_test_message(3),
+		];
 
 		// Compress
-		let compressed = compressor.compress_messages(original_messages.clone()).unwrap();
+		let compressed =
+			compressor.compress_messages(original_messages.clone()).unwrap();
 
 		assert!(!compressed.is_empty());
 
@@ -373,9 +400,11 @@ mod tests {
 		let compressor = MessageCompressor::default();
 
 		// Create large messages that should compress well
-		let messages:Vec<TauriIPCMessage> = (0..20).map(|i| create_test_message(i)).collect();
+		let messages:Vec<TauriIPCMessage> =
+			(0..20).map(|i| create_test_message(i)).collect();
 
-		let compressed = compressor.compress_messages(messages.clone()).unwrap();
+		let compressed =
+			compressor.compress_messages(messages.clone()).unwrap();
 
 		// Compressed size should be significantly smaller
 		let original_data = serde_json::to_vec(&messages).unwrap();
@@ -402,7 +431,8 @@ mod tests {
 
 		let messages = vec![create_test_message(1)];
 
-		let compressed = compressor.compress_messages(messages.clone()).unwrap();
+		let compressed =
+			compressor.compress_messages(messages.clone()).unwrap();
 
 		let decompressed = compressor.decompress_messages(&compressed).unwrap();
 

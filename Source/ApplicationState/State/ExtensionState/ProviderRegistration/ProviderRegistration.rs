@@ -34,7 +34,10 @@ use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
 
-use crate::{ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	dev_log,
+};
 
 /// Language provider registration state.
 #[derive(Clone)]
@@ -47,7 +50,8 @@ impl Default for Registration {
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-			"[ProviderRegistration] Initializing default provider registration..."
+			"[ProviderRegistration] Initializing default provider \
+			 registration..."
 		);
 
 		Self { LanguageProviders:Arc::new(Mutex::new(HashMap::new())) }
@@ -56,7 +60,9 @@ impl Default for Registration {
 
 impl Registration {
 	/// Gets all registered language providers.
-	pub fn GetProviders(&self) -> HashMap<u32, ProviderRegistrationDTO> { self.LanguageProviders.lock().clone() }
+	pub fn GetProviders(&self) -> HashMap<u32, ProviderRegistrationDTO> {
+		self.LanguageProviders.lock().clone()
+	}
 
 	/// Gets a provider by its handle.
 	pub fn GetProvider(&self, handle:u32) -> Option<ProviderRegistrationDTO> {
@@ -64,7 +70,13 @@ impl Registration {
 	}
 
 	/// Registers a language provider.
-	pub fn RegisterProvider(&self, handle:u32, provider:ProviderRegistrationDTO) {
+	pub fn RegisterProvider(
+		&self,
+
+		handle:u32,
+
+		provider:ProviderRegistrationDTO,
+	) {
 		let mut guard = self.LanguageProviders.lock();
 
 		guard.insert(handle, provider);
@@ -96,7 +108,11 @@ impl Registration {
 	}
 
 	/// Gets all providers for a specific language.
-	pub fn GetProvidersForLanguage(&self, language:&str) -> Vec<ProviderRegistrationDTO> {
+	pub fn GetProvidersForLanguage(
+		&self,
+
+		language:&str,
+	) -> Vec<ProviderRegistrationDTO> {
 		self.LanguageProviders
 			.lock()
 			.values()

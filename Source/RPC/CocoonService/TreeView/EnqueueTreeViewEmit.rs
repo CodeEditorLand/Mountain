@@ -51,9 +51,22 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 				let Count = Views.len();
 
 				match Handle.emit(&Channel, json!({ "views": Views })) {
-					Ok(()) => dev_log!("sky-emit", "[SkyEmit] ok channel={} batch={}", Channel, Count),
+					Ok(()) => {
+						dev_log!(
+							"sky-emit",
+							"[SkyEmit] ok channel={} batch={}",
+							Channel,
+							Count
+						)
+					},
 					Err(E) => {
-						dev_log!("sky-emit", "[SkyEmit] fail channel={} batch={} error={}", Channel, Count, E)
+						dev_log!(
+							"sky-emit",
+							"[SkyEmit] fail channel={} batch={} error={}",
+							Channel,
+							Count,
+							E
+						)
 					},
 				}
 			}

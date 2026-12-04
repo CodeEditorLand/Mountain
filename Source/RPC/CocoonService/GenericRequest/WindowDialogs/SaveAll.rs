@@ -5,12 +5,22 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
-	let IncludeUntitled = Params.get("includeUntitled").and_then(|V| V.as_bool()).unwrap_or(false);
+pub fn Fn(
+	RequestId:u64,
 
-	let _ = Env
-		.ApplicationHandle
-		.emit("sky://editor/saveAll", json!({ "includeUntitled": IncludeUntitled }));
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
+	let IncludeUntitled = Params
+		.get("includeUntitled")
+		.and_then(|V| V.as_bool())
+		.unwrap_or(false);
+
+	let _ = Env.ApplicationHandle.emit(
+		"sky://editor/saveAll",
+		json!({ "includeUntitled": IncludeUntitled }),
+	);
 
 	super::super::FileSystem::OkResponse(RequestId, &json!({ "success": true }))
 }

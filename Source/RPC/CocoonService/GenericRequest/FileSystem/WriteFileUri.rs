@@ -3,7 +3,11 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
-	let Uri = Params.get("uri").and_then(|V| V.as_str()).unwrap_or("").replace("file://", "");
+	let Uri = Params
+		.get("uri")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.replace("file://", "");
 
 	let Content:Vec<u8> = Params
 		.get("content")
@@ -14,6 +18,12 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 	match tokio::fs::write(&Uri, &Content).await {
 		Ok(()) => super::OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => super::ErrResponse(RequestId, -32000, format!("writeFile: {}", Error)),
+		Err(Error) => {
+			super::ErrResponse(
+				RequestId,
+				-32000,
+				format!("writeFile: {}", Error),
+			)
+		},
 	}
 }

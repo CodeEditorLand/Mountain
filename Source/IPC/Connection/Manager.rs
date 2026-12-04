@@ -143,8 +143,12 @@ impl ConnectionPool {
 		// Acquire semaphore permit with timeout
 		let permit = timeout(self.ConnectionTimeout, self.Semaphore.acquire())
 			.await
-			.map_err(|_| "Connection timeout - pool may be at capacity".to_string())?
-			.map_err(|e| format!("Failed to acquire connection permit: {}", e))?;
+			.map_err(|_| {
+				"Connection timeout - pool may be at capacity".to_string()
+			})?
+			.map_err(|e| {
+				format!("Failed to acquire connection permit: {}", e)
+			})?;
 
 		// Create new connection Handle
 		let Handle = ConnectionHandle::new();
@@ -214,7 +218,8 @@ impl ConnectionPool {
 	pub async fn GetStats(&self) -> ConnectionStats {
 		let connections = self.ActiveConnection.lock().await;
 
-		let healthy_connections = connections.values().filter(|h| h.is_healthy()).count();
+		let healthy_connections =
+			connections.values().filter(|h| h.is_healthy()).count();
 
 		ConnectionStats {
 			total_connections:connections.len(),
@@ -258,7 +263,9 @@ impl ConnectionPool {
 			.iter()
 			.filter(|(_, Handle)| {
 				// Check if connection is stale using SystemTime
-				let is_stale_by_time = match now.duration_since(Handle.last_used) {
+				let is_stale_by_time = match now
+					.duration_since(Handle.last_used)
+				{
 					Ok(idle_time) => idle_time > stale_threshold,
 					Err(_) => true, // If time went backwards, consider it stale
 				};
@@ -271,13 +278,21 @@ impl ConnectionPool {
 		let stale_count = stale_ids.len();
 
 		for id in stale_ids {
-			dev_log!("ipc", "[ConnectionPool] Removing stale connection {}", id);
+			dev_log!(
+				"ipc",
+				"[ConnectionPool] Removing stale connection {}",
+				id
+			);
 
 			connections.remove(&id);
 		}
 
 		if stale_count > 0 {
-			dev_log!("ipc", "[ConnectionPool] Cleaned up {} stale connection(s)", stale_count);
+			dev_log!(
+				"ipc",
+				"[ConnectionPool] Cleaned up {} stale connection(s)",
+				stale_count
+			);
 		}
 
 		stale_count
@@ -311,14 +326,16 @@ impl ConnectionPool {
 				};
 
 				if let Some(Handle) = connections.get_mut(&connection_id) {
-					let is_healthy = checker.check_connection_health(Handle).await;
+					let is_healthy =
+						checker.check_connection_health(Handle).await;
 
 					Handle.update_health(is_healthy);
 
 					if !Handle.is_healthy() {
 						dev_log!(
 							"ipc",
-							"[ConnectionPool] Connection {} marked as unhealthy (score: {:.1}, errors: {})",
+							"[ConnectionPool] Connection {} marked as \
+							 unhealthy (score: {:.1}, errors: {})",
 							Handle.id,
 							Handle.health_score,
 							Handle.error_count
@@ -328,7 +345,8 @@ impl ConnectionPool {
 					// Connection removed from pool, stop monitoring
 					dev_log!(
 						"ipc",
-						"[ConnectionPool] Connection {} removed from pool, stopping health monitoring",
+						"[ConnectionPool] Connection {} removed from pool, \
+						 stopping health monitoring",
 						connection_id
 					);
 
@@ -345,7 +363,9 @@ impl ConnectionPool {
 	pub fn connection_timeout(&self) -> Duration { self.ConnectionTimeout }
 
 	/// Get the number of available permits
-	pub fn available_permits(&self) -> usize { self.Semaphore.available_permits() }
+	pub fn available_permits(&self) -> usize {
+		self.Semaphore.available_permits()
+	}
 
 	/// Get the number of active connections
 	pub async fn active_connection(&self) -> usize {
@@ -417,7 +437,8 @@ mod tests {
 		assert_eq!(pool.available_permits(), 0);
 
 		// Try to get one more - should timeout
-		let result = timeout(Duration::from_secs(1), pool.GetConnection()).await;
+		let result =
+			timeout(Duration::from_secs(1), pool.GetConnection()).await;
 
 		assert!(result.is_err()); // Timeout
 

@@ -24,7 +24,9 @@ pub fn Fn(Method:&str) -> EchoPriority {
 		| "ExecuteContributedCommand"
 		| "ShowTextDocument" => EchoPriority::High,
 
-		"FindFiles" | "FindTextInFiles" | "GitExec" | "WatchFile" => EchoPriority::Low,
+		"FindFiles" | "FindTextInFiles" | "GitExec" | "WatchFile" => {
+			EchoPriority::Low
+		},
 
 		_ => EchoPriority::Normal,
 	}

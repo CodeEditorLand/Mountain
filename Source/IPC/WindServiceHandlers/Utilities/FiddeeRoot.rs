@@ -24,7 +24,9 @@ pub fn Fn() -> PathBuf {
 		return Home.join(DOTFILE_NAME);
 	}
 
-	if let Ok(Home) = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
+	if let Ok(Home) =
+		std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE"))
+	{
 		return PathBuf::from(Home).join(DOTFILE_NAME);
 	}
 

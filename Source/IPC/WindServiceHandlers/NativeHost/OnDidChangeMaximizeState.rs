@@ -7,7 +7,11 @@
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
-pub fn Fn(ApplicationHandle:&AppHandle, Arguments:&[Value]) -> Result<Value, String> {
+pub fn Fn(
+	ApplicationHandle:&AppHandle,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let _ = ApplicationHandle.emit("sky://window/maximize-changed", &Payload);

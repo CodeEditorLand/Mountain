@@ -16,11 +16,20 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(First) if First.is_object() => {
 			let Obj = First.as_object().unwrap();
 
-			let Argv = Obj.get("Arguments").map(AsStringArray).unwrap_or_default();
+			let Argv =
+				Obj.get("Arguments").map(AsStringArray).unwrap_or_default();
 
-			let Cwd = Obj.get("cwd").and_then(Value::as_str).unwrap_or("").to_string();
+			let Cwd = Obj
+				.get("cwd")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
-			let OperationId = Obj.get("operationId").and_then(Value::as_str).unwrap_or("").to_string();
+			let OperationId = Obj
+				.get("operationId")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
 			(Argv, Cwd, OperationId)
 		},
@@ -48,7 +57,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let CwdOpt = if Cwd.is_empty() { None } else { Some(Cwd.as_str()) };
 
-	let (ExitCode, Stdout, Stderr) = RunGit(&OperationIdRef, &Argv, CwdOpt).await?;
+	let (ExitCode, Stdout, Stderr) =
+		RunGit(&OperationIdRef, &Argv, CwdOpt).await?;
 
 	Ok(json!({
 		"stdout": Stdout,

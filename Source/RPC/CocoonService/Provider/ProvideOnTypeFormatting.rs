@@ -6,7 +6,10 @@ use CommonLibrary::LanguageFeature::{
 	DTO::PositionDTO::PositionDTO,
 	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
 };
-use ::Vine::Generated::{ProvideOnTypeFormattingRequest, ProvideOnTypeFormattingResponse};
+use ::Vine::Generated::{
+	ProvideOnTypeFormattingRequest,
+	ProvideOnTypeFormattingResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -19,7 +22,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Position_ = Request.position.as_ref();
 
@@ -31,20 +35,34 @@ pub async fn Fn(
 
 	let OptionsDTO = json!({ "tabSize": 4, "insertSpaces": true });
 
-	let Forward =
-		Service
-			.environment
-			.ProvideOnTypeFormattingEdits(DocumentURI, PositionDTO_, Request.character, OptionsDTO);
+	let Forward = Service.environment.ProvideOnTypeFormattingEdits(
+		DocumentURI,
+		PositionDTO_,
+		Request.character,
+		OptionsDTO,
+	);
 
-	let Outcome = match Service.RunCancellable("ProvideOnTypeFormatting", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideOnTypeFormatting", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideOnTypeFormattingResponse::default())),
+		None => {
+			return Ok(Response::new(
+				ProvideOnTypeFormattingResponse::default(),
+			));
+		},
 	};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideOnTypeFormattingResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("On-type formatting failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!(
+				"On-type formatting failed: {}",
+				Error
+			)))
+		},
 	}
 }

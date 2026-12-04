@@ -34,7 +34,11 @@ use std::{
 use CommonLibrary::{
 	Environment::Requires::Requires,
 	Error::CommonError::CommonError,
-	FileSystem::FileWatcherProvider::{FileWatcherProvider, WatchEvent, WatchEventKind},
+	FileSystem::FileWatcherProvider::{
+		FileWatcherProvider,
+		WatchEvent,
+		WatchEventKind,
+	},
 	IPC::{IPCProvider::IPCProvider, SkyEvent::SkyEvent},
 };
 use async_trait::async_trait;
@@ -112,7 +116,9 @@ impl WatcherState {
 					EventSender:tx,
 					DedupIndex:Arc::new(StandardMutex::new(HashMap::new())),
 					Aliases:Arc::new(StandardMutex::new(HashMap::new())),
-					HandleToPrimary:Arc::new(StandardMutex::new(HashMap::new())),
+					HandleToPrimary:Arc::new(
+						StandardMutex::new(HashMap::new()),
+					),
 				});
 
 				// The forwarder task holds a weak ref to the environment so
@@ -125,8 +131,11 @@ impl WatcherState {
 				tokio::spawn(async move {
 					use tauri::Emitter;
 
-					while let Some(WatchEvent { Handle, Kind, Path }) = rx.recv().await {
-						let ipc_provider:Arc<dyn IPCProvider> = env_clone.Require();
+					while let Some(WatchEvent { Handle, Kind, Path }) =
+						rx.recv().await
+					{
+						let ipc_provider:Arc<dyn IPCProvider> =
+							env_clone.Require();
 
 						// Fan events to the primary handle plus every alias
 						// registered against it. Without this, the second
@@ -157,8 +166,9 @@ impl WatcherState {
 							{
 								dev_log!(
 									"filewatcher",
-									"warn: [FileWatcherProvider] Failed to forward event handle={} kind={} path={:?}: \
-									 {:?}",
+									"warn: [FileWatcherProvider] Failed to \
+									 forward event handle={} kind={} \
+									 path={:?}: {:?}",
 									RecipientHandle,
 									Kind.AsString(),
 									Path,
@@ -174,12 +184,14 @@ impl WatcherState {
 							// the localFilesystem channel. Aliased handles
 							// each get their own emit so per-handle
 							// listeners on the Sky side fire correctly.
-							if let Err(Error) =
-								env_clone.ApplicationHandle.emit(SkyEvent::VFSFileChange.AsStr(), &payload)
+							if let Err(Error) = env_clone
+								.ApplicationHandle
+								.emit(SkyEvent::VFSFileChange.AsStr(), &payload)
 							{
 								dev_log!(
 									"filewatcher",
-									"warn: [FileWatcherProvider] sky://vfs/fileChange emit failed: {}",
+									"warn: [FileWatcherProvider] \
+									 sky://vfs/fileChange emit failed: {}",
 									Error
 								);
 							}
@@ -307,7 +319,8 @@ impl FileWatcherProvider for MountainEnvironment {
 			if guard.contains_key(&Handle) {
 				dev_log!(
 					"filewatcher",
-					"[FileWatcherProvider] handle={} already registered; skipping duplicate",
+					"[FileWatcherProvider] handle={} already registered; \
+					 skipping duplicate",
 					Handle
 				);
 
@@ -322,28 +335,36 @@ impl FileWatcherProvider for MountainEnvironment {
 		// `**/package.json` registered twice each within ~50ms). Aliasing
 		// avoids the duplicate notify::Watcher / kqueue subscription tree
 		// while still fanning events to every aliased handle.
-		let DedupKeyValue:DedupKey = (Root.clone(), IsRecursive, Pattern.clone());
+		let DedupKeyValue:DedupKey =
+			(Root.clone(), IsRecursive, Pattern.clone());
 
 		{
-			let DedupGuard = state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
+			let DedupGuard =
+				state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
 
-			if let Some(PrimaryHandle) = DedupGuard.get(&DedupKeyValue).cloned() {
+			if let Some(PrimaryHandle) = DedupGuard.get(&DedupKeyValue).cloned()
+			{
 				drop(DedupGuard);
 
-				let mut AliasGuard = state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
+				let mut AliasGuard =
+					state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
 
 				AliasGuard
 					.entry(PrimaryHandle.clone())
 					.or_insert_with(Vec::new)
 					.push(Handle.clone());
 
-				let mut H2PGuard = state.HandleToPrimary.lock().unwrap_or_else(|e| e.into_inner());
+				let mut H2PGuard = state
+					.HandleToPrimary
+					.lock()
+					.unwrap_or_else(|e| e.into_inner());
 
 				H2PGuard.insert(Handle.clone(), PrimaryHandle.clone());
 
 				dev_log!(
 					"filewatcher",
-					"[FileWatcherProvider] dedup hit; handle={} aliased to primary={} root={} pattern={:?}",
+					"[FileWatcherProvider] dedup hit; handle={} aliased to \
+					 primary={} root={} pattern={:?}",
 					Handle,
 					PrimaryHandle,
 					Root.display(),
@@ -372,83 +393,106 @@ impl FileWatcherProvider for MountainEnvironment {
 
 		let entries = state.Entries.clone();
 
-		let mut watcher = notify::recommended_watcher(move |event_result:notify::Result<notify::Event>| {
-			let Ok(event) = event_result else { return };
+		let mut watcher = notify::recommended_watcher(
+			move |event_result:notify::Result<notify::Event>| {
+				let Ok(event) = event_result else { return };
 
-			let Some(kind) = MapEventKind(&event.kind) else { return };
+				let Some(kind) = MapEventKind(&event.kind) else {
+					return;
+				};
 
-			let kind_tag = kind.AsString();
+				let kind_tag = kind.AsString();
 
-			// Pattern filter + server-side ignore list - reject early so the
-			// event never crosses IPC. The ignore list catches `Target/`,
-			// `node_modules/`, `.git/objects/`, `dist/`, etc. - paths that
-			// produce thousands of events per cargo / pnpm build but whose
-			// contents the editor never surfaces to the user. See
-			// `FileWatcherIgnore.rs` for the full list and override hook
-			// (`WatchIgnore` env var).
-			let matched_paths:Vec<PathBuf> = event
-				.paths
-				.into_iter()
-				.filter(|path| {
-					let PathString = path.to_string_lossy();
+				// Pattern filter + server-side ignore list - reject early so
+				// the event never crosses IPC. The ignore list catches
+				// `Target/`, `node_modules/`, `.git/objects/`, `dist/`, etc. -
+				// paths that produce thousands of events per cargo / pnpm build
+				// but whose contents the editor never surfaces to the user. See
+				// `FileWatcherIgnore.rs` for the full list and override hook
+				// (`WatchIgnore` env var).
+				let matched_paths:Vec<PathBuf> = event
+					.paths
+					.into_iter()
+					.filter(|path| {
+						let PathString = path.to_string_lossy();
 
-					if super::FileWatcherIgnore::Fn(&PathString) {
-						return false;
-					}
-
-					match &pattern_for_callback {
-						Some(re) => re.is_match(&PathString),
-						None => true,
-					}
-				})
-				.collect();
-
-			if matched_paths.is_empty() {
-				return;
-			}
-
-			// Debounce per (handle, path, kind). Lock is uncontested for
-			// single-path events; bursts from FSEvents coalesce cleanly.
-			let mut final_paths:Vec<PathBuf> = Vec::with_capacity(matched_paths.len());
-
-			if let Ok(mut guard) = entries.lock() {
-				if let Some(entry) = guard.get_mut(&handle_for_callback) {
-					let now = Instant::now();
-
-					entry
-						.LastSeen
-						.retain(|_, instant| now.duration_since(*instant) < Duration::from_secs(10));
-
-					for path in matched_paths {
-						let key = (path.clone(), kind_tag);
-
-						let keep = match entry.LastSeen.get(&key) {
-							Some(previous) if now.duration_since(*previous) < DebounceWindow => false,
-							_ => {
-								entry.LastSeen.insert(key, now);
-
-								true
-							},
-						};
-
-						if keep {
-							final_paths.push(path);
+						if super::FileWatcherIgnore::Fn(&PathString) {
+							return false;
 						}
+
+						match &pattern_for_callback {
+							Some(re) => re.is_match(&PathString),
+							None => true,
+						}
+					})
+					.collect();
+
+				if matched_paths.is_empty() {
+					return;
+				}
+
+				// Debounce per (handle, path, kind). Lock is uncontested for
+				// single-path events; bursts from FSEvents coalesce cleanly.
+				let mut final_paths:Vec<PathBuf> =
+					Vec::with_capacity(matched_paths.len());
+
+				if let Ok(mut guard) = entries.lock() {
+					if let Some(entry) = guard.get_mut(&handle_for_callback) {
+						let now = Instant::now();
+
+						entry.LastSeen.retain(|_, instant| {
+							now.duration_since(*instant)
+								< Duration::from_secs(10)
+						});
+
+						for path in matched_paths {
+							let key = (path.clone(), kind_tag);
+
+							let keep = match entry.LastSeen.get(&key) {
+								Some(previous)
+									if now.duration_since(*previous)
+										< DebounceWindow =>
+								{
+									false
+								},
+								_ => {
+									entry.LastSeen.insert(key, now);
+
+									true
+								},
+							};
+
+							if keep {
+								final_paths.push(path);
+							}
+						}
+					} else {
+						return;
 					}
 				} else {
 					return;
 				}
-			} else {
-				return;
-			}
 
-			for path in final_paths {
-				let _ = sender.send(WatchEvent { Handle:handle_for_callback.clone(), Kind:kind, Path:path });
+				for path in final_paths {
+					let _ = sender.send(WatchEvent {
+						Handle:handle_for_callback.clone(),
+						Kind:kind,
+						Path:path,
+					});
+				}
+			},
+		)
+		.map_err(|error| {
+			CommonError::Unknown {
+				Description:format!("FileWatcher create failed: {}", error),
 			}
-		})
-		.map_err(|error| CommonError::Unknown { Description:format!("FileWatcher create failed: {}", error) })?;
+		})?;
 
-		let mode = if IsRecursive { RecursiveMode::Recursive } else { RecursiveMode::NonRecursive };
+		let mode = if IsRecursive {
+			RecursiveMode::Recursive
+		} else {
+			RecursiveMode::NonRecursive
+		};
 
 		// Watching a non-existent path is a common pattern: extensions
 		// register watchers on optional config dirs (`~/.roo/skills-*`,
@@ -468,7 +512,10 @@ impl FileWatcherProvider for MountainEnvironment {
 
 		match WatchResult {
 			Ok(()) => {
-				guard.insert(Handle.clone(), WatcherEntry { Watcher:watcher, LastSeen:HashMap::new() });
+				guard.insert(
+					Handle.clone(),
+					WatcherEntry { Watcher:watcher, LastSeen:HashMap::new() },
+				);
 
 				// Drop the Entries lock before grabbing DedupIndex to
 				// avoid lock-order divergence vs the alias path (which
@@ -476,12 +523,15 @@ impl FileWatcherProvider for MountainEnvironment {
 				drop(guard);
 
 				if let Ok(mut DedupGuard) = state.DedupIndex.lock() {
-					DedupGuard.entry(DedupKeyValue.clone()).or_insert_with(|| Handle.clone());
+					DedupGuard
+						.entry(DedupKeyValue.clone())
+						.or_insert_with(|| Handle.clone());
 				}
 
 				dev_log!(
 					"filewatcher",
-					"[FileWatcherProvider] Registered watcher handle={} root={} recursive={} pattern={:?}",
+					"[FileWatcherProvider] Registered watcher handle={} \
+					 root={} recursive={} pattern={:?}",
 					Handle,
 					Root.display(),
 					IsRecursive,
@@ -504,7 +554,8 @@ impl FileWatcherProvider for MountainEnvironment {
 				if IsBenignAbsent {
 					dev_log!(
 						"filewatcher",
-						"[FileWatcherProvider] watch path absent (deferred) handle={} root={} err={}",
+						"[FileWatcherProvider] watch path absent (deferred) \
+						 handle={} root={} err={}",
 						Handle,
 						Root.display(),
 						error
@@ -516,7 +567,11 @@ impl FileWatcherProvider for MountainEnvironment {
 					drop(watcher);
 				} else {
 					return Err(CommonError::Unknown {
-						Description:format!("FileWatcher watch failed for {}: {}", Root.display(), error),
+						Description:format!(
+							"FileWatcher watch failed for {}: {}",
+							Root.display(),
+							error
+						),
 					});
 				}
 			},
@@ -524,7 +579,8 @@ impl FileWatcherProvider for MountainEnvironment {
 
 		dev_log!(
 			"filewatcher",
-			"[FileWatcherProvider] Registered watcher handle={} root={} recursive={} pattern={:?}",
+			"[FileWatcherProvider] Registered watcher handle={} root={} \
+			 recursive={} pattern={:?}",
 			Handle,
 			Root.display(),
 			IsRecursive,
@@ -534,20 +590,26 @@ impl FileWatcherProvider for MountainEnvironment {
 		Ok(())
 	}
 
-	async fn UnregisterWatcher(&self, Handle:String) -> Result<(), CommonError> {
+	async fn UnregisterWatcher(
+		&self,
+
+		Handle:String,
+	) -> Result<(), CommonError> {
 		let state = WatcherState::Get(self);
 
 		// Step 1: alias removal. If the handle was aliased to a primary,
 		// just remove it from the alias list and the lookup map. The OS
 		// watcher stays alive because the primary still owns it.
 		let MaybePrimary = {
-			let mut H2PGuard = state.HandleToPrimary.lock().unwrap_or_else(|e| e.into_inner());
+			let mut H2PGuard =
+				state.HandleToPrimary.lock().unwrap_or_else(|e| e.into_inner());
 
 			H2PGuard.remove(&Handle)
 		};
 
 		if let Some(PrimaryHandle) = MaybePrimary {
-			let mut AliasGuard = state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
+			let mut AliasGuard =
+				state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
 
 			if let Some(AliasList) = AliasGuard.get_mut(&PrimaryHandle) {
 				AliasList.retain(|EntryHandle| EntryHandle != &Handle);
@@ -575,7 +637,11 @@ impl FileWatcherProvider for MountainEnvironment {
 		let mut Guard = state.Entries.lock().unwrap_or_else(|e| e.into_inner());
 
 		if Guard.remove(&Handle).is_some() {
-			dev_log!("filewatcher", "[FileWatcherProvider] Unregistered watcher handle={}", Handle);
+			dev_log!(
+				"filewatcher",
+				"[FileWatcherProvider] Unregistered watcher handle={}",
+				Handle
+			);
 		}
 
 		drop(Guard);
@@ -583,7 +649,8 @@ impl FileWatcherProvider for MountainEnvironment {
 		// Clear the dedup-index entry pointing at this primary so a
 		// future registration for the same triple opens a fresh OS
 		// watcher rather than aliasing to a removed handle.
-		let mut DedupGuard = state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
+		let mut DedupGuard =
+			state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
 
 		DedupGuard.retain(|_, PrimaryHandle| PrimaryHandle != &Handle);
 

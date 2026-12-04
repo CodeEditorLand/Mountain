@@ -35,14 +35,19 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let States:Vec<Value> = match Arguments.first() {
 		Some(Value::Array(Array)) => Array.clone(),
 
 		Some(Other) => {
 			dev_log!(
 				"terminal",
-				"warn: [ReviveTerminalProcesses] unexpected argument shape: {:?}",
+				"warn: [ReviveTerminalProcesses] unexpected argument shape: \
+				 {:?}",
 				Other
 			);
 
@@ -56,17 +61,27 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		return Ok(Value::Null);
 	}
 
-	dev_log!("terminal", "[ReviveTerminalProcesses] reviving {} terminals", States.len());
+	dev_log!(
+		"terminal",
+		"[ReviveTerminalProcesses] reviving {} terminals",
+		States.len()
+	);
 
 	for State in &States {
-		let Config = State.get("shellLaunchConfig").cloned().unwrap_or(Value::Null);
+		let Config =
+			State.get("shellLaunchConfig").cloned().unwrap_or(Value::Null);
 
-		let Executable = Config.get("executable").and_then(Value::as_str).unwrap_or("").to_string();
+		let Executable = Config
+			.get("executable")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
 
 		if Executable.is_empty() {
 			dev_log!(
 				"terminal",
-				"warn: [ReviveTerminalProcesses] skipping entry with empty executable"
+				"warn: [ReviveTerminalProcesses] skipping entry with empty \
+				 executable"
 			);
 
 			continue;
@@ -75,18 +90,32 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		let Cwd = Config
 			.get("cwd")
 			.and_then(Value::as_str)
-			.or_else(|| State.get("processDetails").and_then(|D| D.get("cwd")).and_then(Value::as_str))
+			.or_else(|| {
+				State
+					.get("processDetails")
+					.and_then(|D| D.get("cwd"))
+					.and_then(Value::as_str)
+			})
 			.unwrap_or("")
 			.to_string();
 
 		let Name = Config
 			.get("name")
 			.and_then(Value::as_str)
-			.or_else(|| State.get("processDetails").and_then(|D| D.get("title")).and_then(Value::as_str))
+			.or_else(|| {
+				State
+					.get("processDetails")
+					.and_then(|D| D.get("title"))
+					.and_then(Value::as_str)
+			})
 			.unwrap_or("terminal")
 			.to_string();
 
-		let ShellArgs:Vec<Value> = Config.get("args").and_then(Value::as_array).cloned().unwrap_or_default();
+		let ShellArgs:Vec<Value> = Config
+			.get("args")
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default();
 
 		let Options = json!({
 			"shellPath": Executable,
@@ -99,11 +128,13 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 		match RunTime.Environment.CreateTerminal(Options).await {
 			Ok(Response) => {
-				let NewId = Response.get("id").and_then(Value::as_u64).unwrap_or(0);
+				let NewId =
+					Response.get("id").and_then(Value::as_u64).unwrap_or(0);
 
 				dev_log!(
 					"terminal",
-					"[ReviveTerminalProcesses] revived terminal old_id={} new_id={}",
+					"[ReviveTerminalProcesses] revived terminal old_id={} \
+					 new_id={}",
 					OldId,
 					NewId
 				);
@@ -127,7 +158,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			Err(Error) => {
 				dev_log!(
 					"terminal",
-					"warn: [ReviveTerminalProcesses] failed to revive terminal old_id={}: {}",
+					"warn: [ReviveTerminalProcesses] failed to revive \
+					 terminal old_id={}: {}",
 					OldId,
 					Error
 				);

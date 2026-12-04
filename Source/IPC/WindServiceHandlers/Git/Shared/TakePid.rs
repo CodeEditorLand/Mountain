@@ -5,5 +5,8 @@ pub fn Fn(OperationId:&str) -> Option<u32> {
 		return None;
 	}
 
-	super::running_processes().lock().ok().and_then(|mut M| M.remove(OperationId))
+	super::running_processes()
+		.lock()
+		.ok()
+		.and_then(|mut M| M.remove(OperationId))
 }

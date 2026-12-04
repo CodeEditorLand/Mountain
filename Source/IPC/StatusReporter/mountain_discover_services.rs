@@ -5,12 +5,17 @@
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::{Reporter::Struct as Reporter, ServiceInfo::Struct as ServiceInfo},
+	IPC::StatusReporter::{
+		Reporter::Struct as Reporter,
+		ServiceInfo::Struct as ServiceInfo,
+	},
 	dev_log,
 };
 
 #[tauri::command]
-pub async fn mountain_discover_services(app_handle:tauri::AppHandle) -> Result<Vec<ServiceInfo>, String> {
+pub async fn mountain_discover_services(
+	app_handle:tauri::AppHandle,
+) -> Result<Vec<ServiceInfo>, String> {
 	dev_log!("lifecycle", "Tauri command: discover_services");
 
 	if let Some(reporter) = app_handle.try_state::<Reporter>() {

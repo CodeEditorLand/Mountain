@@ -9,6 +9,11 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Ok(Value::Bool(
-		RunTime.Environment.ApplicationState.Feature.NavigationHistory.CanGoBack(),
+		RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.NavigationHistory
+			.CanGoBack(),
 	))
 }

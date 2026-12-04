@@ -52,7 +52,14 @@ pub(crate) mod GlobalRegistry;
 #[cfg(test)]
 mod tests {
 
-	use super::{Disable, Enable, FeatureFlag, FeatureFlagRegistry, FlagCategory, IsEnabled};
+	use super::{
+		Disable,
+		Enable,
+		FeatureFlag,
+		FeatureFlagRegistry,
+		FlagCategory,
+		IsEnabled,
+	};
 
 	#[test]
 	fn registry_creation() {

@@ -123,10 +123,12 @@ fn default_true() -> bool { true }
 #[derive(Clone)]
 pub struct DebugState {
 	/// Debug configuration providers organized by debug type.
-	pub DebugConfigurationProviders:Arc<Mutex<HashMap<String, DebugConfigurationProviderRegistration>>>,
+	pub DebugConfigurationProviders:
+		Arc<Mutex<HashMap<String, DebugConfigurationProviderRegistration>>>,
 
 	/// Debug adapter descriptor factories organized by debug type.
-	pub DebugAdapterDescriptorFactories:Arc<Mutex<HashMap<String, DebugAdapterDescriptorFactoryRegistration>>>,
+	pub DebugAdapterDescriptorFactories:
+		Arc<Mutex<HashMap<String, DebugAdapterDescriptorFactoryRegistration>>>,
 
 	/// Active debug sessions indexed by session-id. Populated by
 	/// `DebugProvider::StartDebugging` after the adapter is resolved
@@ -149,7 +151,9 @@ impl Default for DebugState {
 		Self {
 			DebugConfigurationProviders:Arc::new(Mutex::new(HashMap::new())),
 
-			DebugAdapterDescriptorFactories:Arc::new(Mutex::new(HashMap::new())),
+			DebugAdapterDescriptorFactories:Arc::new(
+				Mutex::new(HashMap::new()),
+			),
 
 			DebugSessions:Arc::new(Mutex::new(HashMap::new())),
 
@@ -183,7 +187,11 @@ impl DebugState {
 	}
 
 	/// Gets a debug configuration provider registration by debug type.
-	pub fn GetDebugConfigurationProvider(&self, debug_type:&str) -> Option<DebugConfigurationProviderRegistration> {
+	pub fn GetDebugConfigurationProvider(
+		&self,
+
+		debug_type:&str,
+	) -> Option<DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviders.lock().get(debug_type).cloned()
 	}
 
@@ -220,18 +228,26 @@ impl DebugState {
 	}
 
 	/// Gets all registered debug configuration providers.
-	pub fn GetAllDebugConfigurationProviders(&self) -> HashMap<String, DebugConfigurationProviderRegistration> {
+	pub fn GetAllDebugConfigurationProviders(
+		&self,
+	) -> HashMap<String, DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviders.lock().clone()
 	}
 
 	/// Gets all registered debug adapter descriptor factories.
-	pub fn GetAllDebugAdapterDescriptorFactories(&self) -> HashMap<String, DebugAdapterDescriptorFactoryRegistration> {
+	pub fn GetAllDebugAdapterDescriptorFactories(
+		&self,
+	) -> HashMap<String, DebugAdapterDescriptorFactoryRegistration> {
 		self.DebugAdapterDescriptorFactories.lock().clone()
 	}
 
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionId` (defensive: shouldn't happen since IDs are uuids).
-	pub fn RegisterDebugSession(&self, Entry:DebugSessionEntry) -> Result<(), String> {
+	pub fn RegisterDebugSession(
+		&self,
+
+		Entry:DebugSessionEntry,
+	) -> Result<(), String> {
 		let mut Guard = self.DebugSessions.lock();
 
 		Guard.insert(Entry.SessionId.clone(), Entry);
@@ -249,7 +265,11 @@ impl DebugState {
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
 	/// the adapter shuts itself down.
-	pub fn UnregisterDebugSession(&self, SessionId:&str) -> Option<DebugSessionEntry> {
+	pub fn UnregisterDebugSession(
+		&self,
+
+		SessionId:&str,
+	) -> Option<DebugSessionEntry> {
 		let mut Guard = self.DebugSessions.lock();
 
 		Guard.remove(SessionId)
@@ -257,7 +277,9 @@ impl DebugState {
 
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
-	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> { self.DebugSessions.lock().clone() }
+	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> {
+		self.DebugSessions.lock().clone()
+	}
 
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// Each entry's `raw` field is set to the original JSON value so

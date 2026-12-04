@@ -3,7 +3,10 @@
 
 use CommonLibrary::{
 	Error::CommonError::CommonError,
-	LanguageFeature::DTO::{PositionDTO::PositionDTO, ProviderType::ProviderType},
+	LanguageFeature::DTO::{
+		PositionDTO::PositionDTO,
+		ProviderType::ProviderType,
+	},
 };
 use serde_json::{Value, json};
 use url::Url;

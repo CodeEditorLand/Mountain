@@ -76,9 +76,13 @@ struct KeybindingRule {
 #[async_trait]
 impl KeybindingProvider for MountainEnvironment {
 	async fn GetResolvedKeybinding(&self) -> Result<Value, CommonError> {
-		dev_log!("keybinding", "[KeybindingProvider] Resolving all keybindings...");
+		dev_log!(
+			"keybinding",
+			"[KeybindingProvider] Resolving all keybindings..."
+		);
 
-		let mut ResolvedKeybindings:HashMap<String, KeybindingRule> = HashMap::new();
+		let mut ResolvedKeybindings:HashMap<String, KeybindingRule> =
+			HashMap::new();
 
 		// 1. Collect default keybindings from extensions
 		let Extensions = self
@@ -90,18 +94,28 @@ impl KeybindingProvider for MountainEnvironment {
 			.clone();
 
 		for (Identifier, Extension) in Extensions.iter() {
-			if let Some(Contributes) = Extension.Contributes.as_ref().and_then(|c| c.get("keybindings")) {
+			if let Some(Contributes) = Extension
+				.Contributes
+				.as_ref()
+				.and_then(|c| c.get("keybindings"))
+			{
 				if let Some(KeybindingsArray) = Contributes.as_array() {
 					for KeybindingValue in KeybindingsArray {
 						if let Ok(mut KeybindingRule) =
-							serde_json::from_value::<KeybindingRule>(KeybindingValue.clone())
-						{
-							KeybindingRule.source = Some(format!("extension:{}", Identifier));
+							serde_json::from_value::<KeybindingRule>(
+								KeybindingValue.clone(),
+							) {
+							KeybindingRule.source =
+								Some(format!("extension:{}", Identifier));
 
-							let UniqueKey =
-								format!("{}{}", KeybindingRule.key, KeybindingRule.when.as_deref().unwrap_or(""));
+							let UniqueKey = format!(
+								"{}{}",
+								KeybindingRule.key,
+								KeybindingRule.when.as_deref().unwrap_or("")
+							);
 
-							ResolvedKeybindings.insert(UniqueKey, KeybindingRule);
+							ResolvedKeybindings
+								.insert(UniqueKey, KeybindingRule);
 						}
 					}
 				}
@@ -111,7 +125,9 @@ impl KeybindingProvider for MountainEnvironment {
 		// 2. Overlay dynamically registered entries (keybinding:add /
 		// RegisterExtensionKeybindings). They outrank static extension
 		// contributions but stay below the user's keybindings.json.
-		for Entry in self.ApplicationState.Feature.Keybindings.GetAllKeybindings() {
+		for Entry in
+			self.ApplicationState.Feature.Keybindings.GetAllKeybindings()
+		{
 			let Rule = KeybindingRule {
 				key:Entry.Keybinding,
 
@@ -129,7 +145,8 @@ impl KeybindingProvider for MountainEnvironment {
 				),
 			};
 
-			let UniqueKey = format!("{}{}", Rule.key, Rule.when.as_deref().unwrap_or(""));
+			let UniqueKey =
+				format!("{}{}", Rule.key, Rule.when.as_deref().unwrap_or(""));
 
 			ResolvedKeybindings.insert(UniqueKey, Rule);
 		}
@@ -140,16 +157,31 @@ impl KeybindingProvider for MountainEnvironment {
 			.path()
 			.app_config_dir()
 			.map_err(|Error| {
-				CommonError::ConfigurationLoad { Description:format!("Cannot find app config dir: {}", Error) }
+				CommonError::ConfigurationLoad {
+					Description:format!(
+						"Cannot find app config dir: {}",
+						Error
+					),
+				}
 			})?
 			.join("keybindings.json");
 
-		let RunTime = self.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+		let RunTime = self
+			.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
 
 		if let Ok(Content) = RunTime.Run(ReadFile(UserKeybindingsPath)).await {
-			if let Ok(UserKeybindings) = serde_json::from_slice::<Vec<KeybindingRule>>(&Content) {
+			if let Ok(UserKeybindings) =
+				serde_json::from_slice::<Vec<KeybindingRule>>(&Content)
+			{
 				for mut UserKeybinding in UserKeybindings {
-					let UniqueKey = format!("{}{}", UserKeybinding.key, UserKeybinding.when.as_deref().unwrap_or(""));
+					let UniqueKey = format!(
+						"{}{}",
+						UserKeybinding.key,
+						UserKeybinding.when.as_deref().unwrap_or("")
+					);
 
 					if UserKeybinding.command.starts_with('-') {
 						// Unbind rule
@@ -164,16 +196,19 @@ impl KeybindingProvider for MountainEnvironment {
 			} else {
 				dev_log!(
 					"keybinding",
-					"warn: [KeybindingProvider] Failed to parse user keybindings.json. It may be malformed."
+					"warn: [KeybindingProvider] Failed to parse user \
+					 keybindings.json. It may be malformed."
 				);
 			}
 		}
 
-		let mut FinalRules:Vec<KeybindingRule> = ResolvedKeybindings.into_values().collect();
+		let mut FinalRules:Vec<KeybindingRule> =
+			ResolvedKeybindings.into_values().collect();
 
 		// HashMap iteration order is nondeterministic; sort so repeated
 		// calls (and conflict reports built on top) are stable.
-		FinalRules.sort_by(|A, B| (&A.key, &A.command).cmp(&(&B.key, &B.command)));
+		FinalRules
+			.sort_by(|A, B| (&A.key, &A.command).cmp(&(&B.key, &B.command)));
 
 		Ok(json!(FinalRules))
 	}

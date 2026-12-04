@@ -22,7 +22,13 @@ impl Struct {
 		Self { Name, Description, Category, IsSensitive:false }
 	}
 
-	pub fn NewSensitive(Name:String, Description:String, Category:String) -> Self {
+	pub fn NewSensitive(
+		Name:String,
+
+		Description:String,
+
+		Category:String,
+	) -> Self {
 		Self { Name, Description, Category, IsSensitive:true }
 	}
 
@@ -32,7 +38,9 @@ impl Struct {
 		self
 	}
 
-	pub fn GetAction(&self) -> String { self.Name.rsplit('.').next().unwrap_or("unknown").to_string() }
+	pub fn GetAction(&self) -> String {
+		self.Name.rsplit('.').next().unwrap_or("unknown").to_string()
+	}
 
 	pub fn GetCategory(&self) -> String {
 		if let Some(pos) = self.Name.rfind('.') {
@@ -52,7 +60,9 @@ impl Struct {
 		}
 
 		if !self.Name.contains('.') {
-			return Err("Permission name must contain a dot separating category and action".to_string());
+			return Err("Permission name must contain a dot separating \
+			            category and action"
+				.to_string());
 		}
 
 		if self.Description.is_empty() {

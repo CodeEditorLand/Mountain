@@ -13,7 +13,8 @@ pub async fn Fn() -> Result<Value, String> {
 		.and_then(|P| P.parse::<u16>().ok())
 		.unwrap_or(0);
 
-	let MountainSecret = std::env::var("MountainWebSocketSecret").ok().unwrap_or_default();
+	let MountainSecret =
+		std::env::var("MountainWebSocketSecret").ok().unwrap_or_default();
 
 	Ok(json!({
 		"port": WsPort(),

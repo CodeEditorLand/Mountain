@@ -15,7 +15,10 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	dev_log,
+};
 
 #[command]
 /// Registers extension keybindings.
@@ -26,7 +29,11 @@ pub async fn RegisterExtensionKeybindings(
 
 	Keybindings:Value,
 ) -> Result<Value, String> {
-	dev_log!("keybinding", "registering keybindings for extension: {}", ExtensionIdentifier);
+	dev_log!(
+		"keybinding",
+		"registering keybindings for extension: {}",
+		ExtensionIdentifier
+	);
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
@@ -38,7 +45,8 @@ pub async fn RegisterExtensionKeybindings(
 		Single @ Value::Object(_) => vec![Single],
 
 		_ => {
-			return Err("Keybindings must be an object or an array of objects".to_string());
+			return Err("Keybindings must be an object or an array of objects"
+				.to_string());
 		},
 	};
 
@@ -53,9 +61,17 @@ pub async fn RegisterExtensionKeybindings(
 
 		match (Key, Command) {
 			(Some(Key), Some(Command)) => {
-				let When = Entry.get("when").and_then(Value::as_str).map(str::to_owned);
+				let When = Entry
+					.get("when")
+					.and_then(Value::as_str)
+					.map(str::to_owned);
 
-				Registry.AddKeybindingFromSource(Command.to_owned(), Key.to_owned(), When, ExtensionIdentifier.clone());
+				Registry.AddKeybindingFromSource(
+					Command.to_owned(),
+					Key.to_owned(),
+					When,
+					ExtensionIdentifier.clone(),
+				);
 
 				Registered += 1;
 			},

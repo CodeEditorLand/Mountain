@@ -11,11 +11,17 @@ pub fn Fn(Command:&str) -> EchoPriority {
 	match CommonLibrary::IPC::Channel::Channel::from_str(Command) {
 		Ok(Channel) => {
 			match Channel.Priority() {
-				CommonLibrary::IPC::Channel::ChannelPriority::High => EchoPriority::High,
+				CommonLibrary::IPC::Channel::ChannelPriority::High => {
+					EchoPriority::High
+				},
 
-				CommonLibrary::IPC::Channel::ChannelPriority::Normal => EchoPriority::Normal,
+				CommonLibrary::IPC::Channel::ChannelPriority::Normal => {
+					EchoPriority::Normal
+				},
 
-				CommonLibrary::IPC::Channel::ChannelPriority::Low => EchoPriority::Low,
+				CommonLibrary::IPC::Channel::ChannelPriority::Low => {
+					EchoPriority::Low
+				},
 			}
 		},
 

@@ -80,7 +80,10 @@ fn MimeFromUrl(Url:&str) -> Option<&'static str> {
 ///
 /// See `OTLP_HOST` for why this is currently unused.
 fn ProxyToOTLP(Body:&[u8]) -> bool {
-	let Ok(mut Stream) = TcpStream::connect_timeout(&OTLP_HOST.parse().unwrap(), Duration::from_millis(500)) else {
+	let Ok(mut Stream) = TcpStream::connect_timeout(
+		&OTLP_HOST.parse().unwrap(),
+		Duration::from_millis(500),
+	) else {
 		return false;
 	};
 
@@ -89,8 +92,8 @@ fn ProxyToOTLP(Body:&[u8]) -> bool {
 	let _ = Stream.set_read_timeout(Some(Duration::from_millis(500)));
 
 	let Request = format!(
-		"POST /v1/traces HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: \
-		 close\r\n\r\n",
+		"POST /v1/traces HTTP/1.1\r\nHost: {}\r\nContent-Type: \
+		 application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
 		OTLP_HOST,
 		Body.len(),
 	);
@@ -108,7 +111,8 @@ fn ProxyToOTLP(Body:&[u8]) -> bool {
 	let _ = Stream.read(&mut ResponseBuffer);
 
 	// Check for "HTTP/1.1 2" - any 2xx status
-	ResponseBuffer.starts_with(b"HTTP/1.1 2") || ResponseBuffer.starts_with(b"HTTP/1.0 2")
+	ResponseBuffer.starts_with(b"HTTP/1.1 2")
+		|| ResponseBuffer.starts_with(b"HTTP/1.0 2")
 }
 
 /// Creates and configures the localhost plugin with CORS headers preconfigured.
@@ -143,9 +147,11 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 		.or_else(|| std::env::var_os("USERPROFILE"))
 		.map(std::path::PathBuf::from);
 
-	let LandExtensionsRoot = HomeDirectory.as_ref().map(|Home| Home.join(".land/extensions"));
+	let LandExtensionsRoot =
+		HomeDirectory.as_ref().map(|Home| Home.join(".land/extensions"));
 
-	let VSCodeExtensionsRoot = HomeDirectory.as_ref().map(|Home| Home.join(".vscode/extensions"));
+	let VSCodeExtensionsRoot =
+		HomeDirectory.as_ref().map(|Home| Home.join(".vscode/extensions"));
 
 	// Bundle-resident built-ins. When the app is shipped as a `.app`,
 	// the 93 built-in extensions live under
@@ -168,7 +174,8 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 	// while the tauri.conf.json resources remap takes effect.
 	let BundleExtensionsRoot = ExeParent.as_ref().and_then(|Parent| {
 		// New canonical location under Static/Application/
-		let Candidate = Parent.join("../Resources/Static/Application/extensions");
+		let Candidate =
+			Parent.join("../Resources/Static/Application/extensions");
 
 		if Candidate.exists() {
 			return Candidate.canonicalize().ok().or(Some(Candidate));
@@ -187,7 +194,8 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 	});
 
 	let RepoExtensionsRoot = ExeParent.as_ref().and_then(|Parent| {
-		let Candidate = Parent.join("../../../Sky/Target/Static/Application/extensions");
+		let Candidate =
+			Parent.join("../../../Sky/Target/Static/Application/extensions");
 
 		Candidate.canonicalize().ok().or(Some(Candidate))
 	});
@@ -250,9 +258,15 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// CORS headers for Service Workers and frontend integration.
 			Response.add_header("Access-Control-Allow-Origin", "*");
 
-			Response.add_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD");
+			Response.add_header(
+				"Access-Control-Allow-Methods",
+				"GET, POST, OPTIONS, HEAD",
+			);
 
-			Response.add_header("Access-Control-Allow-Headers", "Content-Type, Authorization, Origin, Accept");
+			Response.add_header(
+				"Access-Control-Allow-Headers",
+				"Content-Type, Authorization, Origin, Accept",
+			);
 
 			let Url = Request.url();
 

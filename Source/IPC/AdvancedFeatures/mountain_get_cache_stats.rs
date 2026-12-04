@@ -5,12 +5,17 @@
 use tauri::Manager;
 
 use crate::{
-	IPC::AdvancedFeatures::{Features::Struct as Features, MessageCache::Struct as MessageCache},
+	IPC::AdvancedFeatures::{
+		Features::Struct as Features,
+		MessageCache::Struct as MessageCache,
+	},
 	dev_log,
 };
 
 #[tauri::command]
-pub async fn mountain_get_cache_stats(app_handle:tauri::AppHandle) -> Result<MessageCache, String> {
+pub async fn mountain_get_cache_stats(
+	app_handle:tauri::AppHandle,
+) -> Result<MessageCache, String> {
 	dev_log!("lifecycle", "Tauri command: get_cache_stats");
 
 	if let Some(features) = app_handle.try_state::<Features>() {

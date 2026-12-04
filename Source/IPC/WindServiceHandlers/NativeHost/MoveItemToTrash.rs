@@ -25,7 +25,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.env("MOVE_TARGET", &Path)
 				.args([
 					"-e",
-					"tell application \"Finder\" to delete POSIX file (system attribute \"MOVE_TARGET\")",
+					"tell application \"Finder\" to delete POSIX file (system \
+					 attribute \"MOVE_TARGET\")",
 				])
 				.status()
 				.await
@@ -63,7 +64,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.args([
 					"-NoProfile",
 					"-Command",
-					"(new-object -comobject Shell.Application).NameSpace(0xA).MoveHere($env:MOVE_TARGET)",
+					"(new-object -comobject \
+					 Shell.Application).NameSpace(0xA).MoveHere($env:\
+					 MOVE_TARGET)",
 				])
 				.status()
 				.await
@@ -71,7 +74,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.unwrap_or(false)
 		}
 
-		#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+		#[cfg(not(any(
+			target_os = "macos",
+			target_os = "linux",
+			target_os = "windows"
+		)))]
 		{
 			false
 		}

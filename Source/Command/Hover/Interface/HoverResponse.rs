@@ -21,10 +21,16 @@ impl Default for Struct {
 
 impl Struct {
 	/// Creates a new instance.
-	pub fn new(contents:Vec<HoverContent::Enum>) -> Self { Self { contents, range:None } }
+	pub fn new(contents:Vec<HoverContent::Enum>) -> Self {
+		Self { contents, range:None }
+	}
 
 	/// Creates a response with the given contents and hover range.
-	pub fn WithRange(contents:Vec<HoverContent::Enum>, range:Range::Struct) -> Self {
+	pub fn WithRange(
+		contents:Vec<HoverContent::Enum>,
+
+		range:Range::Struct,
+	) -> Self {
 		Self { contents, range:Some(range) }
 	}
 }

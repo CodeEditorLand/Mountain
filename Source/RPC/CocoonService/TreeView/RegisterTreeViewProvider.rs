@@ -16,7 +16,11 @@ pub async fn Fn(
 
 	Request:RegisterTreeViewProviderRequest,
 ) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] Registering tree view provider: {}", Request.view_id);
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Registering tree view provider: {}",
+		Request.view_id
+	);
 
 	let Handle = Request
 		.view_id

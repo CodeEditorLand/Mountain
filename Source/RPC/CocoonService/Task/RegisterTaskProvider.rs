@@ -12,8 +12,16 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterTaskProviderRequest) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] Registering Task Provider: type={}", Request.r#type);
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:RegisterTaskProviderRequest,
+) -> Result<Response<Empty>, Status> {
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Registering Task Provider: type={}",
+		Request.r#type
+	);
 
 	let Handle = Request
 		.r#type

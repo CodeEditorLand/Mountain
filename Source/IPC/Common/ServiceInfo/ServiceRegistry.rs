@@ -21,7 +21,13 @@ pub struct Struct {
 
 impl Struct {
 	pub fn new(DiscoveryInterval:Duration) -> Self {
-		Self { Services:HashMap::new(), LastDiscovery:Instant::now(), DiscoveryInterval }
+		Self {
+			Services:HashMap::new(),
+
+			LastDiscovery:Instant::now(),
+
+			DiscoveryInterval,
+		}
 	}
 
 	pub fn Register(&mut self, Service:ServiceInfo::Struct) {
@@ -38,11 +44,17 @@ impl Struct {
 		})
 	}
 
-	pub fn Get(&self, Name:&str) -> Option<&ServiceInfo::Struct> { self.Services.get(Name) }
+	pub fn Get(&self, Name:&str) -> Option<&ServiceInfo::Struct> {
+		self.Services.get(Name)
+	}
 
-	pub fn GetMut(&mut self, Name:&str) -> Option<&mut ServiceInfo::Struct> { self.Services.get_mut(Name) }
+	pub fn GetMut(&mut self, Name:&str) -> Option<&mut ServiceInfo::Struct> {
+		self.Services.get_mut(Name)
+	}
 
-	pub fn ShouldDiscover(&self) -> bool { self.LastDiscovery.elapsed() >= self.DiscoveryInterval }
+	pub fn ShouldDiscover(&self) -> bool {
+		self.LastDiscovery.elapsed() >= self.DiscoveryInterval
+	}
 
 	pub fn HealthyServices(&self) -> Vec<&ServiceInfo::Struct> {
 		self.Services.values().filter(|S| S.IsHealthy()).collect()

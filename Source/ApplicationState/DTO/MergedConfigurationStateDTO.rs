@@ -72,7 +72,13 @@ impl MergedConfigurationStateDTO {
 	/// * `Value` - Value to set
 	/// # Returns
 	/// Result indicating success or error if path too deep
-	pub fn SetValue(&mut self, Section:&str, Value:Value) -> Result<(), String> {
+	pub fn SetValue(
+		&mut self,
+
+		Section:&str,
+
+		Value:Value,
+	) -> Result<(), String> {
 		let Depth = Section.matches('.').count();
 
 		if Depth > MAX_CONFIGURATION_DEPTH {
@@ -97,13 +103,22 @@ impl MergedConfigurationStateDTO {
 	}
 
 	/// Recursively navigates and sets values in nested structure.
-	fn SetValueRecursive(Data:&mut Value, Keys:&[&str], Index:usize, Value:Value) {
+	fn SetValueRecursive(
+		Data:&mut Value,
+
+		Keys:&[&str],
+
+		Index:usize,
+
+		Value:Value,
+	) {
 		if Index == Keys.len() - 1 {
 			// At final key, set the value
 			*Data = Value;
 		} else if let Some(Map) = Data.as_object_mut() {
 			// Get or create nested object
-			Map.entry(Keys[Index]).or_insert_with(|| Value::Object(serde_json::Map::new()));
+			Map.entry(Keys[Index])
+				.or_insert_with(|| Value::Object(serde_json::Map::new()));
 
 			if let Some(Nested) = Map.get_mut(Keys[Index]) {
 				Self::SetValueRecursive(Nested, Keys, Index + 1, Value);

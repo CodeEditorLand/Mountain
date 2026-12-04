@@ -44,16 +44,22 @@ fn FolderToWire(Folder:&WorkspaceFolderStateDTO) -> serde_json::Value {
 /// the caller, so a failed notification should not roll the mutation back. The
 /// log tag `[LandFix:WsDelta]` keeps the event grep-able in dev logs and is
 /// deliberately consistent with `[LandFix:WsNs]` on the Cocoon side.
-pub async fn DispatchDeltaWorkspaceFolders(Added:Vec<WorkspaceFolderStateDTO>, Removed:Vec<WorkspaceFolderStateDTO>) {
+pub async fn DispatchDeltaWorkspaceFolders(
+	Added:Vec<WorkspaceFolderStateDTO>,
+
+	Removed:Vec<WorkspaceFolderStateDTO>,
+) {
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
 		false => {},
 	}
 
-	let AddedWire:Vec<serde_json::Value> = Added.iter().map(FolderToWire).collect();
+	let AddedWire:Vec<serde_json::Value> =
+		Added.iter().map(FolderToWire).collect();
 
-	let RemovedWire:Vec<serde_json::Value> = Removed.iter().map(FolderToWire).collect();
+	let RemovedWire:Vec<serde_json::Value> =
+		Removed.iter().map(FolderToWire).collect();
 
 	dev_log!(
 		"workspaces",
@@ -68,13 +74,20 @@ pub async fn DispatchDeltaWorkspaceFolders(Added:Vec<WorkspaceFolderStateDTO>, R
 		"removed": RemovedWire,
 	});
 
-	match Client::SendNotification::Fn("cocoon-main".to_string(), "$deltaWorkspaceFolders".to_string(), Payload).await {
+	match Client::SendNotification::Fn(
+		"cocoon-main".to_string(),
+		"$deltaWorkspaceFolders".to_string(),
+		Payload,
+	)
+	.await
+	{
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-				"warn: [LandFix:WsDelta] $deltaWorkspaceFolders notification failed: {}",
+				"warn: [LandFix:WsDelta] $deltaWorkspaceFolders notification \
+				 failed: {}",
 				Error
 			)
 		},
@@ -109,7 +122,8 @@ pub fn UpdateWorkspaceFoldersAndNotify(
 		Err(_) => {
 			dev_log!(
 				"workspaces",
-				"warn: [LandFix:WsDelta] No tokio runtime available - delta dropped ({} added, {} removed)",
+				"warn: [LandFix:WsDelta] No tokio runtime available - delta \
+				 dropped ({} added, {} removed)",
 				Added.len(),
 				Removed.len()
 			)
@@ -140,9 +154,11 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 		false => {},
 	}
 
-	let AddedWire:Vec<serde_json::Value> = Added.iter().map(FolderToWire).collect();
+	let AddedWire:Vec<serde_json::Value> =
+		Added.iter().map(FolderToWire).collect();
 
-	let RemovedWire:Vec<serde_json::Value> = Removed.iter().map(FolderToWire).collect();
+	let RemovedWire:Vec<serde_json::Value> =
+		Removed.iter().map(FolderToWire).collect();
 
 	let BroadcastPayload = serde_json::json!({
 		"added": AddedWire.clone(),
@@ -154,13 +170,18 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 			.collect::<Vec<_>>(),
 	});
 
-	match LogSkyEmit(ApplicationHandle, SkyEvent::WorkspacesChanged.AsStr(), BroadcastPayload) {
+	match LogSkyEmit(
+		ApplicationHandle,
+		SkyEvent::WorkspacesChanged.AsStr(),
+		BroadcastPayload,
+	) {
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-				"warn: [LandFix:WsDelta] sky://workspaces/changed emit failed: {}",
+				"warn: [LandFix:WsDelta] sky://workspaces/changed emit \
+				 failed: {}",
 				Error
 			)
 		},
@@ -198,11 +219,14 @@ fn PersistRecentlyOpened(Added:&[WorkspaceFolderStateDTO]) {
 		.join("workspaces")
 		.join("RecentlyOpened.json");
 
-	let mut Current:serde_json::Map<String, serde_json::Value> = std::fs::read_to_string(&Path)
-		.ok()
-		.and_then(|Contents| serde_json::from_str::<serde_json::Value>(&Contents).ok())
-		.and_then(|V| V.as_object().cloned())
-		.unwrap_or_default();
+	let mut Current:serde_json::Map<String, serde_json::Value> =
+		std::fs::read_to_string(&Path)
+			.ok()
+			.and_then(|Contents| {
+				serde_json::from_str::<serde_json::Value>(&Contents).ok()
+			})
+			.and_then(|V| V.as_object().cloned())
+			.unwrap_or_default();
 
 	let mut Workspaces = Current
 		.get("workspaces")
@@ -213,7 +237,9 @@ fn PersistRecentlyOpened(Added:&[WorkspaceFolderStateDTO]) {
 	for Folder in Added {
 		let Uri = Folder.URI.to_string();
 
-		Workspaces.retain(|Entry| Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != Uri);
+		Workspaces.retain(|Entry| {
+			Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != Uri
+		});
 
 		Workspaces.insert(
 			0,

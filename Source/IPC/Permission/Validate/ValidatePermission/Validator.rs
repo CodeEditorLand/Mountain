@@ -15,7 +15,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	IPC::Permission::{
-		Role::ManageRole::{Permission::Struct as Permission, Role::Struct as Role},
+		Role::ManageRole::{
+			Permission::Struct as Permission,
+			Role::Struct as Role,
+		},
 		Validate::ValidatePermission::SecurityContext::Struct as SecurityContext,
 	},
 	dev_log,
@@ -47,25 +50,48 @@ impl Struct {
 	fn BuildOperationMapping() -> HashMap<String, Vec<String>> {
 		let mut mapping = HashMap::new();
 
-		mapping.insert("file:write".to_string(), vec!["file.write".to_string()]);
+		mapping
+			.insert("file:write".to_string(), vec!["file.write".to_string()]);
 
-		mapping.insert("file:delete".to_string(), vec!["file.write".to_string()]);
+		mapping
+			.insert("file:delete".to_string(), vec!["file.write".to_string()]);
 
 		mapping.insert("file:read".to_string(), vec!["file.read".to_string()]);
 
-		mapping.insert("configuration:update".to_string(), vec!["config.update".to_string()]);
+		mapping.insert(
+			"configuration:update".to_string(),
+			vec!["config.update".to_string()],
+		);
 
-		mapping.insert("configuration:read".to_string(), vec!["config.read".to_string()]);
+		mapping.insert(
+			"configuration:read".to_string(),
+			vec!["config.read".to_string()],
+		);
 
-		mapping.insert("storage:set".to_string(), vec!["storage.write".to_string()]);
+		mapping.insert(
+			"storage:set".to_string(),
+			vec!["storage.write".to_string()],
+		);
 
-		mapping.insert("storage:get".to_string(), vec!["storage.read".to_string()]);
+		mapping.insert(
+			"storage:get".to_string(),
+			vec!["storage.read".to_string()],
+		);
 
-		mapping.insert("native:openExternal".to_string(), vec!["system.external".to_string()]);
+		mapping.insert(
+			"native:openExternal".to_string(),
+			vec!["system.external".to_string()],
+		);
 
-		mapping.insert("system:execute".to_string(), vec!["system.execute".to_string()]);
+		mapping.insert(
+			"system:execute".to_string(),
+			vec!["system.execute".to_string()],
+		);
 
-		mapping.insert("admin:manage".to_string(), vec!["admin.manage".to_string()]);
+		mapping.insert(
+			"admin:manage".to_string(),
+			vec!["admin.manage".to_string()],
+		);
 
 		mapping
 	}
@@ -79,9 +105,14 @@ impl Struct {
 
 		DirectPermissions:Vec<String>,
 	) -> SecurityContext {
-		let ValidRoles = if Roles.is_empty() { vec!["user".to_string()] } else { Roles };
+		let ValidRoles =
+			if Roles.is_empty() { vec!["user".to_string()] } else { Roles };
 
-		let ValidIpAddress = if IpAddress.is_empty() { "127.0.0.1".to_string() } else { IpAddress };
+		let ValidIpAddress = if IpAddress.is_empty() {
+			"127.0.0.1".to_string()
+		} else {
+			IpAddress
+		};
 
 		SecurityContext {
 			UserId,
@@ -96,8 +127,15 @@ impl Struct {
 		}
 	}
 
-	pub async fn ValidatePermission(&self, Operation:&str, Context:&SecurityContext) -> Result<(), String> {
-		let timeout_duration = Duration::from_millis(self.ValidationTimeoutMillis);
+	pub async fn ValidatePermission(
+		&self,
+
+		Operation:&str,
+
+		Context:&SecurityContext,
+	) -> Result<(), String> {
+		let timeout_duration =
+			Duration::from_millis(self.ValidationTimeoutMillis);
 
 		let result = tokio::time::timeout(timeout_duration, async {
 			self.ValidatePermissionInternal(Operation, Context).await
@@ -110,7 +148,8 @@ impl Struct {
 			Err(_) => {
 				dev_log!(
 					"ipc",
-					"error: [PermissionValidator] Permission validation timed out for operation: {}",
+					"error: [PermissionValidator] Permission validation timed \
+					 out for operation: {}",
 					Operation
 				);
 
@@ -119,7 +158,13 @@ impl Struct {
 		}
 	}
 
-	async fn ValidatePermissionInternal(&self, Operation:&str, Context:&SecurityContext) -> Result<(), String> {
+	async fn ValidatePermissionInternal(
+		&self,
+
+		Operation:&str,
+
+		Context:&SecurityContext,
+	) -> Result<(), String> {
 		if Operation.is_empty() {
 			return Err("Operation name cannot be empty".to_string());
 		}
@@ -132,7 +177,8 @@ impl Struct {
 			return Err("User has no assigned roles or permissions".to_string());
 		}
 
-		let RequiredPermissions = match self.OperationPermissions.get(Operation) {
+		let RequiredPermissions = match self.OperationPermissions.get(Operation)
+		{
 			Some(perms) => perms.clone(),
 
 			None => return Ok(()),
@@ -146,14 +192,21 @@ impl Struct {
 
 		for RequiredPermission in &RequiredPermissions {
 			if !UserPermissions.contains(RequiredPermission) {
-				return Err(format!("Missing required permission: {}", RequiredPermission));
+				return Err(format!(
+					"Missing required permission: {}",
+					RequiredPermission
+				));
 			}
 		}
 
 		Ok(())
 	}
 
-	async fn AggregateUserPermissions(&self, Context:&SecurityContext) -> Result<Vec<String>, String> {
+	async fn AggregateUserPermissions(
+		&self,
+
+		Context:&SecurityContext,
+	) -> Result<Vec<String>, String> {
 		let mut UserPermissions:Vec<String> = Context.Permissions.clone();
 
 		let roles_read = self.Roles.read().await;
@@ -166,7 +219,11 @@ impl Struct {
 					}
 				}
 			} else {
-				dev_log!("ipc", "[PermissionValidator] Role not found: {}, skipping", RoleName);
+				dev_log!(
+					"ipc",
+					"[PermissionValidator] Role not found: {}, skipping",
+					RoleName
+				);
 			}
 		}
 
@@ -186,7 +243,8 @@ impl Struct {
 			if !permissions_read.contains_key(PermissionName) {
 				dev_log!(
 					"ipc",
-					"warn: [PermissionValidator] Permission '{}' referenced by role '{}' does not exist",
+					"warn: [PermissionValidator] Permission '{}' referenced \
+					 by role '{}' does not exist",
 					PermissionName,
 					Role.Name
 				);
@@ -204,7 +262,11 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn RegisterPermission(&self, Permission:Permission) -> Result<(), String> {
+	pub async fn RegisterPermission(
+		&self,
+
+		Permission:Permission,
+	) -> Result<(), String> {
 		if Permission.Name.is_empty() {
 			return Err("Permission name cannot be empty".to_string());
 		}
@@ -219,7 +281,11 @@ impl Struct {
 
 		permissions.insert(PermissionName.clone(), Permission);
 
-		dev_log!("ipc", "[PermissionValidator] Permission registered: {}", PermissionName);
+		dev_log!(
+			"ipc",
+			"[PermissionValidator] Permission registered: {}",
+			PermissionName
+		);
 
 		Ok(())
 	}
@@ -227,10 +293,19 @@ impl Struct {
 	pub async fn GetRolePermissions(&self, RoleName:&str) -> Vec<String> {
 		let roles = self.Roles.read().await;
 
-		roles.get(RoleName).map(|role| role.Permissions.clone()).unwrap_or_default()
+		roles
+			.get(RoleName)
+			.map(|role| role.Permissions.clone())
+			.unwrap_or_default()
 	}
 
-	pub async fn HasPermission(&self, Context:&SecurityContext, PermissionName:&str) -> bool {
+	pub async fn HasPermission(
+		&self,
+
+		Context:&SecurityContext,
+
+		PermissionName:&str,
+	) -> bool {
 		if Context.Permissions.contains(&PermissionName.to_string()) {
 			return true;
 		}
@@ -249,7 +324,10 @@ impl Struct {
 	}
 
 	pub async fn InitializeDefaults(&self) -> Result<(), String> {
-		dev_log!("ipc", "[PermissionValidator] Initializing default roles and permissions");
+		dev_log!(
+			"ipc",
+			"[PermissionValidator] Initializing default roles and permissions"
+		);
 
 		let DefaultPermissions = vec![
 			Permission {
@@ -343,7 +421,11 @@ impl Struct {
 			Role {
 				Name:"user".to_string(),
 
-				Permissions:vec!["file.read".to_string(), "config.read".to_string(), "storage.read".to_string()],
+				Permissions:vec![
+					"file.read".to_string(),
+					"config.read".to_string(),
+					"storage.read".to_string(),
+				],
 
 				Description:"Standard user with read access".to_string(),
 
@@ -397,7 +479,8 @@ impl Struct {
 
 		dev_log!(
 			"ipc",
-			"[PermissionValidator] Default roles and permissions initialized successfully"
+			"[PermissionValidator] Default roles and permissions initialized \
+			 successfully"
 		);
 
 		Ok(())

@@ -8,7 +8,11 @@ use ::Vine::Generated::{Empty, OpenTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:OpenTerminalRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:OpenTerminalRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!("cocoon", "[CocoonService] Opening terminal: {}", Request.name);
 
 	let Options = json!({
@@ -26,7 +30,11 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:OpenTerminalRequest) -> Resu
 		},
 
 		Err(Error) => {
-			dev_log!("cocoon", "error: [CocoonService] open_terminal failed: {}", Error);
+			dev_log!(
+				"cocoon",
+				"error: [CocoonService] open_terminal failed: {}",
+				Error
+			);
 
 			Err(Status::internal(format!("open_terminal: {}", Error)))
 		},

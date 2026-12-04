@@ -15,13 +15,16 @@ use crate::dev_log;
 /// Public entry point for this module.
 pub fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 	tracing_subscriber::registry()
-		.with(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-			if cfg!(debug_assertions) {
-				"mountain=debug,air=debug,cocoon=debug".to_string()
-			} else {
-				"mountain=info,air=info,cocoon=info".to_string()
-			}
-		}))
+		.with(
+			tracing_subscriber::EnvFilter::try_from_default_env()
+				.unwrap_or_else(|_| {
+					if cfg!(debug_assertions) {
+						"mountain=debug,air=debug,cocoon=debug".to_string()
+					} else {
+						"mountain=info,air=info,cocoon=info".to_string()
+					}
+				}),
+		)
 		.with(tracing_subscriber::fmt::layer())
 		.init();
 

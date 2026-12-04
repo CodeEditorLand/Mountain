@@ -13,7 +13,11 @@ pub async fn Fn(
 
 	Request:ShowMessageRequest,
 ) -> Result<Response<ShowMessageResponse>, Status> {
-	dev_log!("cocoon", "warn: [CocoonService] show_warning_message: {}", Request.message);
+	dev_log!(
+		"cocoon",
+		"warn: [CocoonService] show_warning_message: {}",
+		Request.message
+	);
 
 	let Items:Option<serde_json::Value> = match Request.items.is_empty() {
 		true => None,

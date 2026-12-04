@@ -3,4 +3,6 @@
 use crate::Telemetry::FeatureFlags::{FeatureFlag, GlobalRegistry};
 
 /// Public entry point for this module.
-pub fn Fn() -> Vec<FeatureFlag::Struct> { GlobalRegistry::REGISTRY.GetAllFlags() }
+pub fn Fn() -> Vec<FeatureFlag::Struct> {
+	GlobalRegistry::REGISTRY.GetAllFlags()
+}

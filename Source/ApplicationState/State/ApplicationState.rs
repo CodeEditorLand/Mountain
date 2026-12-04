@@ -54,7 +54,10 @@ use super::{
 	UIState::UIState::State as UIState,
 	WorkspaceState::WorkspaceState::State as WorkspaceState,
 };
-use crate::{Environment::TestProvider::TestProviderState::Struct as TestProviderState, dev_log};
+use crate::{
+	Environment::TestProvider::TestProviderState::Struct as TestProviderState,
+	dev_log,
+};
 
 /// Central, shared, thread-safe state for the entire Mountain application.
 pub type SharedApplicationState = Arc<ApplicationState>;
@@ -90,7 +93,10 @@ pub struct ApplicationState {
 
 impl Default for ApplicationState {
 	fn default() -> Self {
-		dev_log!("lifecycle", "[ApplicationState] Initializing default application state...");
+		dev_log!(
+			"lifecycle",
+			"[ApplicationState] Initializing default application state..."
+		);
 
 		Self {
 			Workspace:Default::default(),
@@ -114,10 +120,14 @@ impl Default for ApplicationState {
 
 impl ApplicationState {
 	/// Gets the next available unique identifier for a provider registration.
-	pub fn GetNextProviderHandle(&self) -> u32 { self.Extension.GetNextProviderHandle() }
+	pub fn GetNextProviderHandle(&self) -> u32 {
+		self.Extension.GetNextProviderHandle()
+	}
 
 	/// Gets the next available unique identifier for a terminal instance.
-	pub fn GetNextTerminalIdentifier(&self) -> u64 { self.Feature.GetNextTerminalIdentifier() }
+	pub fn GetNextTerminalIdentifier(&self) -> u64 {
+		self.Feature.GetNextTerminalIdentifier()
+	}
 
 	/// Gets the next available unique identifier for an SCM provider.
 	pub fn GetNextSourceControlManagementProviderHandle(&self) -> u32 {
@@ -135,7 +145,8 @@ impl ApplicationState {
 		// keeps the result deterministic across restarts with no workspace.
 		let key = if let Some(Path) = self.Workspace.GetConfigurationPath() {
 			Path.to_string_lossy().to_string()
-		} else if let Some(First) = self.Workspace.GetWorkspaceFolders().first() {
+		} else if let Some(First) = self.Workspace.GetWorkspaceFolders().first()
+		{
 			First.URI.to_string()
 		} else {
 			return Ok("NO_WORKSPACE".to_string());

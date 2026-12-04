@@ -104,22 +104,31 @@ impl MarkerDataDTO {
 	) -> Result<Self, String> {
 		// Validate severity range
 		if Severity > 8 || Severity == 0 {
-			return Err("Invalid severity value: must be 1, 2, 4, or 8".to_string());
+			return Err(
+				"Invalid severity value: must be 1, 2, 4, or 8".to_string()
+			);
 		}
 
 		// Validate message length
 		if Message.len() > MAX_MARKER_MESSAGE_LENGTH {
-			return Err(format!("Message exceeds maximum length of {} bytes", MAX_MARKER_MESSAGE_LENGTH));
+			return Err(format!(
+				"Message exceeds maximum length of {} bytes",
+				MAX_MARKER_MESSAGE_LENGTH
+			));
 		}
 
 		// Validate position consistency
 		if StartLineNumber > EndLineNumber {
-			return Err("Start line number cannot be greater than end line number".to_string());
+			return Err("Start line number cannot be greater than end line \
+			            number"
+				.to_string());
 		}
 
 		// Validate column consistency within same line
 		if StartLineNumber == EndLineNumber && StartColumn > EndColumn {
-			return Err("Start column cannot be greater than end column on the same line".to_string());
+			return Err("Start column cannot be greater than end column on \
+			            the same line"
+				.to_string());
 		}
 
 		Ok(Self {
@@ -142,11 +151,17 @@ impl MarkerDataDTO {
 	/// Result indicating valid position or error with reason
 	pub fn ValidatePosition(&self) -> Result<(), String> {
 		if self.StartLineNumber > self.EndLineNumber {
-			return Err("Start line number cannot be greater than end line number".to_string());
+			return Err("Start line number cannot be greater than end line \
+			            number"
+				.to_string());
 		}
 
-		if self.StartLineNumber == self.EndLineNumber && self.StartColumn > self.EndColumn {
-			return Err("Start column cannot be greater than end column on the same line".to_string());
+		if self.StartLineNumber == self.EndLineNumber
+			&& self.StartColumn > self.EndColumn
+		{
+			return Err("Start column cannot be greater than end column on \
+			            the same line"
+				.to_string());
 		}
 
 		Ok(())
@@ -159,7 +174,10 @@ impl MarkerDataDTO {
 	/// Result indicating success or error if source too long
 	pub fn SetSource(&mut self, Source:String) -> Result<(), String> {
 		if Source.len() > MAX_SOURCE_LENGTH {
-			return Err(format!("Source exceeds maximum length of {} bytes", MAX_SOURCE_LENGTH));
+			return Err(format!(
+				"Source exceeds maximum length of {} bytes",
+				MAX_SOURCE_LENGTH
+			));
 		}
 
 		self.Source = Some(Source);

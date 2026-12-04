@@ -96,9 +96,15 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 		Some(r) => r,
 
 		None => {
-			dev_log!("lifecycle", "error: [Scheme] Service registry not initialized");
+			dev_log!(
+				"lifecycle",
+				"error: [Scheme] Service registry not initialized"
+			);
 
-			return build_error_response(503, "Service Unavailable: Registry not initialized");
+			return build_error_response(
+				503,
+				"Service Unavailable: Registry not initialized",
+			);
 		},
 	};
 
@@ -106,9 +112,16 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 		Some(s) => s,
 
 		None => {
-			dev_log!("lifecycle", "warn: [Scheme] Service not found: {}", domain);
+			dev_log!(
+				"lifecycle",
+				"warn: [Scheme] Service not found: {}",
+				domain
+			);
 
-			return build_error_response(404, &format!("Not Found: Service {} not registered", domain));
+			return build_error_response(
+				404,
+				&format!("Not Found: Service {} not registered", domain),
+			);
 		},
 	};
 
@@ -124,7 +137,8 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	);
 
 	// Forward request to local service
-	let result = ForwardHttpRequest::Fn(&local_url, request, request.method().clone());
+	let result =
+		ForwardHttpRequest::Fn(&local_url, request, request.method().clone());
 
 	match result {
 		Ok((status, body, headers)) => {
@@ -162,10 +176,13 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				.map(|V| V.to_ascii_lowercase().contains("text/html"))
 				.unwrap_or(false);
 
-			if IsAssetRequest && (status == 404 || (status >= 400 && UpstreamSaysHtml)) {
+			if IsAssetRequest
+				&& (status == 404 || (status >= 400 && UpstreamSaysHtml))
+			{
 				dev_log!(
 					"scheme-assets",
-					"[LandFix:Mime] swap HTML 404 → text/plain empty for asset path={} status={}",
+					"[LandFix:Mime] swap HTML 404 → text/plain empty for \
+					 asset path={} status={}",
 					path,
 					status
 				);
@@ -173,17 +190,34 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				return Builder::new()
 					.status(404)
 					.header("Content-Type", "text/plain; charset=utf-8")
-					.header("Access-Control-Allow-Origin", "land://code.editor.land")
+					.header(
+						"Access-Control-Allow-Origin",
+						"land://code.editor.land",
+					)
 					.body(Vec::<u8>::new())
-					.unwrap_or_else(|_| build_error_response(500, "Failed to build 404 response"));
+					.unwrap_or_else(|_| {
+						build_error_response(
+							500,
+							"Failed to build 404 response",
+						)
+					});
 			}
 
 			// Build response with CORS headers
 			let mut response_builder = Builder::new()
 				.status(status)
-				.header("Access-Control-Allow-Origin", "land://code.editor.land")
-				.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS")
-				.header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With");
+				.header(
+					"Access-Control-Allow-Origin",
+					"land://code.editor.land",
+				)
+				.header(
+					"Access-Control-Allow-Methods",
+					"GET, POST, PUT, DELETE, PATCH, OPTIONS",
+				)
+				.header(
+					"Access-Control-Allow-Headers",
+					"Content-Type, Authorization, X-Requested-With",
+				);
 
 			// Add important headers from local service
 			let important_headers = [
@@ -200,7 +234,8 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 			for header_name in &important_headers {
 				if let Some(value) = headers.get(*header_name) {
-					response_builder = response_builder.header(*header_name, value);
+					response_builder =
+						response_builder.header(*header_name, value);
 				}
 			}
 
@@ -222,18 +257,34 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 				let last_modified = headers.get("last-modified").cloned();
 
-				let entry = CacheEntry { body, content_type, cache_control, etag, last_modified };
+				let entry = CacheEntry {
+					body,
+
+					content_type,
+
+					cache_control,
+
+					etag,
+
+					last_modified,
+				};
 
 				set_cached(&path, entry);
 
 				dev_log!("lifecycle", "[Scheme] Cached response for: {}", path);
 			}
 
-			response.unwrap_or_else(|_| build_error_response(500, "Internal Server Error"))
+			response.unwrap_or_else(|_| {
+				build_error_response(500, "Internal Server Error")
+			})
 		},
 
 		Err(e) => {
-			dev_log!("lifecycle", "error: [Scheme] Failed to forward request: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: [Scheme] Failed to forward request: {}",
+				e
+			);
 
 			build_error_response(503, &format!("Service Unavailable: {}", e))
 		},

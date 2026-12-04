@@ -8,7 +8,11 @@ use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
-use crate::{ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO, Environment::Utility, dev_log};
+use crate::{
+	ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO,
+	Environment::Utility,
+	dev_log,
+};
 
 /// Registers a new output channel.
 pub(super) async fn register_channel(
@@ -31,7 +35,8 @@ pub(super) async fn register_channel(
 	if name.len() > 256 {
 		return Err(CommonError::InvalidArgument {
 			ArgumentName:"Name".into(),
-			Reason:"Channel name exceeds maximum length of 256 characters".into(),
+			Reason:"Channel name exceeds maximum length of 256 characters"
+				.into(),
 		});
 	}
 
@@ -40,21 +45,30 @@ pub(super) async fn register_channel(
 		if lang_id.len() > 64 {
 			return Err(CommonError::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
-				Reason:"Language identifier exceeds maximum length of 64 characters".into(),
+				Reason:"Language identifier exceeds maximum length of 64 \
+				        characters"
+					.into(),
 			});
 		}
 	}
 
 	let channel_identifier = name.clone();
 
-	let mut channels_guard = env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut channels_guard =
+		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	channels_guard.entry(channel_identifier.clone()).or_insert_with(|| {
-		OutputChannelStateDTO::Create(&name, language_identifier.clone()).unwrap_or_else(|e| {
-			dev_log!("output", "error: [OutputProvider] Failed to create output channel: {}", e);
+		OutputChannelStateDTO::Create(&name, language_identifier.clone())
+			.unwrap_or_else(|e| {
+				dev_log!(
+					"output",
+					"error: [OutputProvider] Failed to create output channel: \
+					 {}",
+					e
+				);
 
-			OutputChannelStateDTO::default()
-		})
+				OutputChannelStateDTO::default()
+			})
 	});
 
 	drop(channels_guard);
@@ -63,7 +77,9 @@ pub(super) async fn register_channel(
 
 	env.ApplicationHandle
 		.emit(SkyEvent::OutputCreate.AsStr(), event_payload)
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+		.map_err(|Error| {
+		CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+	})?;
 
 	Ok(channel_identifier)
 }
@@ -74,7 +90,11 @@ pub(super) async fn dispose_channel(
 
 	channel_identifier:String,
 ) -> Result<(), CommonError> {
-	dev_log!("output", "[OutputProvider] Disposing channel: '{}'", channel_identifier);
+	dev_log!(
+		"output",
+		"[OutputProvider] Disposing channel: '{}'",
+		channel_identifier
+	);
 
 	env.ApplicationState
 		.Feature
@@ -84,6 +104,11 @@ pub(super) async fn dispose_channel(
 		.remove(&channel_identifier);
 
 	env.ApplicationHandle
-		.emit(SkyEvent::OutputDispose.AsStr(), json!({ "channel": channel_identifier }))
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })
+		.emit(
+			SkyEvent::OutputDispose.AsStr(),
+			json!({ "channel": channel_identifier }),
+		)
+		.map_err(|Error| {
+			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+		})
 }

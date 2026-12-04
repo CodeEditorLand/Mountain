@@ -46,7 +46,10 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, IPC::IPCProvider::IPCProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	IPC::IPCProvider::IPCProvider,
+};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, command};
 
@@ -67,19 +70,27 @@ pub async fn MountainWebviewPostMessageFromGuest(
 	Message:Value,
 ) -> Result<(), String> {
 	let IPC:Arc<dyn IPCProvider> = {
-		let RunTime = ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+		let RunTime = ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
 
 		RunTime.Environment.Require()
 	};
 
 	let RPCResult = IPC
-		.SendNotificationToSideCar("cocoon-main".into(), "$onDidReceiveMessage".into(), json!([Handle, Message]))
+		.SendNotificationToSideCar(
+			"cocoon-main".into(),
+			"$onDidReceiveMessage".into(),
+			json!([Handle, Message]),
+		)
 		.await;
 
 	if let Err(Error) = RPCResult {
 		dev_log!(
 			"ipc",
-			"error: [Track/Webview] Failed to forward webview message to Cocoon: {}",
+			"error: [Track/Webview] Failed to forward webview message to \
+			 Cocoon: {}",
 			Error
 		);
 

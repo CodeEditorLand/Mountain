@@ -20,7 +20,10 @@
 //! to Air. For now, Mountain handles this synchronously to ensure UI
 //! responsiveness.
 
-use CommonLibrary::{Error::CommonError::CommonError, Utility::Serialization::URLSerializationHelper};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	Utility::Serialization::URLSerializationHelper,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use url::Url;
@@ -29,7 +32,10 @@ use crate::{
 	ApplicationState::Internal::TextProcessing::AnalyzeTextLinesAndEOL::Fn as AnalyzeTextLinesAndEOL,
 	dev_log,
 };
-use super::{RPCModelContentChangeDTO::RPCModelContentChangeDTO, RPCRangeDTO::RPCRangeDTO};
+use super::{
+	RPCModelContentChangeDTO::RPCModelContentChangeDTO,
+	RPCRangeDTO::RPCRangeDTO,
+};
 
 /// Maximum line count for a document to prevent memory exhaustion
 const MAX_DOCUMENT_LINES:usize = 1_000_000;
@@ -87,7 +93,13 @@ impl DocumentStateDTO {
 	/// - Document exceeds maximum line count
 	/// - Any line exceeds maximum length
 	/// - URI is empty
-	pub fn Create(URI:Url, LanguageIdentifier:Option<String>, Content:String) -> Result<Self, CommonError> {
+	pub fn Create(
+		URI:Url,
+
+		LanguageIdentifier:Option<String>,
+
+		Content:String,
+	) -> Result<Self, CommonError> {
 		// Validate URI is not empty
 		if URI.as_str().is_empty() {
 			return Err(CommonError::InvalidArgument {
@@ -96,13 +108,17 @@ impl DocumentStateDTO {
 			});
 		}
 
-		let LanguageID = LanguageIdentifier.unwrap_or_else(|| "plaintext".to_string());
+		let LanguageID =
+			LanguageIdentifier.unwrap_or_else(|| "plaintext".to_string());
 
 		// Validate language identifier length
 		if LanguageID.len() > MAX_LANGUAGE_ID_LENGTH {
 			return Err(CommonError::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
-				Reason:format!("Language identifier exceeds maximum length of {} bytes", MAX_LANGUAGE_ID_LENGTH),
+				Reason:format!(
+					"Language identifier exceeds maximum length of {} bytes",
+					MAX_LANGUAGE_ID_LENGTH
+				),
 			});
 		}
 
@@ -112,7 +128,10 @@ impl DocumentStateDTO {
 		if Lines.len() > MAX_DOCUMENT_LINES {
 			return Err(CommonError::InvalidArgument {
 				ArgumentName:"Content".into(),
-				Reason:format!("Document exceeds maximum line count of {}", MAX_DOCUMENT_LINES),
+				Reason:format!(
+					"Document exceeds maximum line count of {}",
+					MAX_DOCUMENT_LINES
+				),
 			});
 		}
 
@@ -121,7 +140,11 @@ impl DocumentStateDTO {
 			if Line.len() > MAX_LINE_LENGTH {
 				return Err(CommonError::InvalidArgument {
 					ArgumentName:"Content".into(),
-					Reason:format!("Line {} exceeds maximum length of {} bytes", Index + 1, MAX_LINE_LENGTH),
+					Reason:format!(
+						"Line {} exceeds maximum length of {} bytes",
+						Index + 1,
+						MAX_LINE_LENGTH
+					),
 				});
 			}
 		}
@@ -190,20 +213,36 @@ impl DocumentStateDTO {
 
 	/// Converts the struct to a `serde_json::Value`, useful for notifications.
 	pub fn ToDTO(&self) -> Result<Value, CommonError> {
-		serde_json::to_value(self).map_err(|Error| CommonError::SerializationError { Description:Error.to_string() })
+		serde_json::to_value(self).map_err(|Error| {
+			CommonError::SerializationError { Description:Error.to_string() }
+		})
 	}
 
 	/// Applies a set of changes to the document. This can be a full text
 	/// replacement or a collection of delta changes.
-	pub fn ApplyChanges(&mut self, NewVersion:i64, ChangesValue:&Value) -> Result<(), CommonError> {
+	pub fn ApplyChanges(
+		&mut self,
+
+		NewVersion:i64,
+
+		ChangesValue:&Value,
+	) -> Result<(), CommonError> {
 		// Ignore stale changes.
 		if NewVersion <= self.Version {
 			return Ok(());
 		}
 
 		// Attempt to deserialize as an array of delta changes first.
-		if let Ok(RPCChange) = serde_json::from_value::<Vec<RPCModelContentChangeDTO>>(ChangesValue.clone()) {
-			dev_log!("model", "applying {} delta change(s) to document {}", RPCChange.len(), self.URI);
+		if let Ok(RPCChange) = serde_json::from_value::<
+			Vec<RPCModelContentChangeDTO>,
+		>(ChangesValue.clone())
+		{
+			dev_log!(
+				"model",
+				"applying {} delta change(s) to document {}",
+				RPCChange.len(),
+				self.URI
+			);
 
 			self.Lines = ApplyDeltaChanges(&self.Lines, &self.EOL, &RPCChange);
 		} else if let Some(FullText) = ChangesValue.as_str() {
@@ -218,7 +257,8 @@ impl DocumentStateDTO {
 				ArgumentName:"ChangesValue".into(),
 
 				Reason:format!(
-					"Invalid change format for {}: expected string or RPCModelContentChangeDTO array.",
+					"Invalid change format for {}: expected string or \
+					 RPCModelContentChangeDTO array.",
 					self.URI
 				),
 			});
@@ -248,7 +288,13 @@ impl DocumentStateDTO {
 /// * `RPCChange` - Array of changes to apply
 /// # Returns
 /// Updated lines vector after applying all changes
-fn ApplyDeltaChanges(Lines:&[String], EOL:&str, RPCChange:&[RPCModelContentChangeDTO]) -> Vec<String> {
+fn ApplyDeltaChanges(
+	Lines:&[String],
+
+	EOL:&str,
+
+	RPCChange:&[RPCModelContentChangeDTO],
+) -> Vec<String> {
 	// Join lines into full text for offset-based manipulation
 	let mut ResultText = Lines.join(EOL);
 
@@ -260,22 +306,34 @@ fn ApplyDeltaChanges(Lines:&[String], EOL:&str, RPCChange:&[RPCModelContentChang
 	// Sort changes in reverse order of position to prevent offset corruption
 	// When applying multiple changes, earlier changes shift positions for later
 	// changes. By applying from end to beginning, all offsets remain valid.
-	let mut SortedChanges:Vec<&RPCModelContentChangeDTO> = RPCChange.iter().collect();
+	let mut SortedChanges:Vec<&RPCModelContentChangeDTO> =
+		RPCChange.iter().collect();
 
 	SortedChanges.sort_by(|a, b| CMP_Range_Position(&b.Range, &a.Range));
 
 	// Apply each change to the text
 	for Change in SortedChanges {
 		// Convert (line, column) to byte offset
-		let StartOffset = PositionToOffset(&ResultText, EOL, &Change.Range.StartLineNumber, &Change.Range.StartColumn);
+		let StartOffset = PositionToOffset(
+			&ResultText,
+			EOL,
+			&Change.Range.StartLineNumber,
+			&Change.Range.StartColumn,
+		);
 
-		let EndOffset = PositionToOffset(&ResultText, EOL, &Change.Range.EndLineNumber, &Change.Range.EndColumn);
+		let EndOffset = PositionToOffset(
+			&ResultText,
+			EOL,
+			&Change.Range.EndLineNumber,
+			&Change.Range.EndColumn,
+		);
 
 		// Validate offsets
 		if StartOffset > EndOffset {
 			dev_log!(
 				"model",
-				"error: invalid range: start ({}) > end ({}) for text length {}",
+				"error: invalid range: start ({}) > end ({}) for text length \
+				 {}",
 				StartOffset,
 				EndOffset,
 				ResultText.len()
@@ -289,7 +347,8 @@ fn ApplyDeltaChanges(Lines:&[String], EOL:&str, RPCChange:&[RPCModelContentChang
 		if StartOffset > TextLength || EndOffset > TextLength {
 			dev_log!(
 				"model",
-				"error: out of bounds: start ({}) or end ({}) exceeds text length {}",
+				"error: out of bounds: start ({}) or end ({}) exceeds text \
+				 length {}",
 				StartOffset,
 				EndOffset,
 				TextLength
@@ -302,9 +361,15 @@ fn ApplyDeltaChanges(Lines:&[String], EOL:&str, RPCChange:&[RPCModelContentChang
 		// Safe slice operation: validated offsets above
 		let OldText = ResultText.as_bytes();
 
-		ResultText =
-			String::from_utf8_lossy(&[&OldText[..StartOffset], Change.Text.as_bytes(), &OldText[EndOffset..]].concat())
-				.into_owned();
+		ResultText = String::from_utf8_lossy(
+			&[
+				&OldText[..StartOffset],
+				Change.Text.as_bytes(),
+				&OldText[EndOffset..],
+			]
+			.concat(),
+		)
+		.into_owned();
 	}
 
 	// Re-split the result into lines
@@ -314,7 +379,15 @@ fn ApplyDeltaChanges(Lines:&[String], EOL:&str, RPCChange:&[RPCModelContentChang
 /// Converts line/column position to byte offset in text.
 /// VSCode LSP uses 0-based line numbers and 0-based column numbers.
 /// This function matches that convention.
-fn PositionToOffset(Text:&str, EOL:&str, LineNumber:&usize, Column:&usize) -> usize {
+fn PositionToOffset(
+	Text:&str,
+
+	EOL:&str,
+
+	LineNumber:&usize,
+
+	Column:&usize,
+) -> usize {
 	let Lines:Vec<&str> = Text.split(EOL).collect();
 
 	let EOLLength = EOL.len();

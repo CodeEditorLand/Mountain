@@ -16,7 +16,10 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, IPC::IPCProvider::IPCProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	IPC::IPCProvider::IPCProvider,
+};
 use serde_json::json;
 use url::Url;
 
@@ -33,19 +36,28 @@ pub(super) async fn notify_model_added(
 		.and_then(serde_json::Value::as_str)
 		.unwrap_or("unknown");
 
-	dev_log!("model", "[DocumentProvider] Notifying ModelAdded for: {}", uri_string);
+	dev_log!(
+		"model",
+		"[DocumentProvider] Notifying ModelAdded for: {}",
+		uri_string
+	);
 
 	let payload = json!([document_state_dto]);
 
 	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
 
 	if let Err(error) = ipc_provider
-		.SendNotificationToSideCar("cocoon-main".to_string(), "$acceptModelAdded".to_string(), payload)
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"$acceptModelAdded".to_string(),
+			payload,
+		)
 		.await
 	{
 		dev_log!(
 			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelAdded for {}: {}",
+			"error: [DocumentProvider] Failed to send $acceptModelAdded for \
+			 {}: {}",
 			uri_string,
 			error
 		);
@@ -73,12 +85,17 @@ pub(super) async fn notify_model_changed(
 	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
 
 	if let Err(error) = ipc_provider
-		.SendNotificationToSideCar("cocoon-main".to_string(), "$acceptModelChanged".to_string(), payload)
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"$acceptModelChanged".to_string(),
+			payload,
+		)
 		.await
 	{
 		dev_log!(
 			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelChanged for {}: {}",
+			"error: [DocumentProvider] Failed to send $acceptModelChanged for \
+			 {}: {}",
 			uri,
 			error
 		);
@@ -100,12 +117,17 @@ pub(super) async fn notify_model_saved(
 	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
 
 	if let Err(error) = ipc_provider
-		.SendNotificationToSideCar("cocoon-main".to_string(), "$acceptModelSaved".to_string(), payload)
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"$acceptModelSaved".to_string(),
+			payload,
+		)
 		.await
 	{
 		dev_log!(
 			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelSaved for {}: {}",
+			"error: [DocumentProvider] Failed to send $acceptModelSaved for \
+			 {}: {}",
 			uri,
 			error
 		);
@@ -127,12 +149,17 @@ pub(super) async fn notify_model_removed(
 	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
 
 	if let Err(error) = ipc_provider
-		.SendNotificationToSideCar("cocoon-main".to_string(), "$acceptModelRemoved".to_string(), payload)
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			"$acceptModelRemoved".to_string(),
+			payload,
+		)
 		.await
 	{
 		dev_log!(
 			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelRemoved for {}: {}",
+			"error: [DocumentProvider] Failed to send $acceptModelRemoved for \
+			 {}: {}",
 			uri,
 			error
 		);

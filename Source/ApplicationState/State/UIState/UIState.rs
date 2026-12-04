@@ -44,15 +44,25 @@ use crate::dev_log;
 pub struct State {
 	/// Pending user interface request organized by request ID.
 	/// Each request has a oneshot sender for sending the response back.
-	pub PendingUserInterfaceRequest:
-		Arc<Mutex<HashMap<String, tokio::sync::oneshot::Sender<Result<serde_json::Value, CommonError>>>>>,
+	pub PendingUserInterfaceRequest: Arc<
+		Mutex<
+			HashMap<
+				String,
+				tokio::sync::oneshot::Sender<
+					Result<serde_json::Value, CommonError>,
+				>,
+			>,
+		>,
+	>,
 }
 
 impl Default for State {
 	fn default() -> Self {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
-		Self { PendingUserInterfaceRequest:Arc::new(Mutex::new(HashMap::new())) }
+		Self {
+			PendingUserInterfaceRequest:Arc::new(Mutex::new(HashMap::new())),
+		}
 	}
 }
 
@@ -69,7 +79,9 @@ impl State {
 
 		id:String,
 
-		sender:tokio::sync::oneshot::Sender<Result<serde_json::Value, CommonError>>,
+		sender:tokio::sync::oneshot::Sender<
+			Result<serde_json::Value, CommonError>,
+		>,
 	) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 
@@ -83,7 +95,9 @@ impl State {
 		&self,
 
 		id:&str,
-	) -> Option<tokio::sync::oneshot::Sender<Result<serde_json::Value, CommonError>>> {
+	) -> Option<
+		tokio::sync::oneshot::Sender<Result<serde_json::Value, CommonError>>,
+	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 
 		let sender = guard.remove(id);
@@ -103,8 +117,12 @@ impl State {
 	}
 
 	/// Gets the count of pending user interface requests.
-	pub fn Count(&self) -> usize { self.PendingUserInterfaceRequest.lock().len() }
+	pub fn Count(&self) -> usize {
+		self.PendingUserInterfaceRequest.lock().len()
+	}
 
 	/// Checks if a pending user interface request exists.
-	pub fn Contains(&self, id:&str) -> bool { self.PendingUserInterfaceRequest.lock().contains_key(id) }
+	pub fn Contains(&self, id:&str) -> bool {
+		self.PendingUserInterfaceRequest.lock().contains_key(id)
+	}
 }

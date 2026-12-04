@@ -103,17 +103,26 @@ impl WebviewStateDTO {
 	) -> Result<Self, String> {
 		// Validate handle length
 		if Handle.len() > MAX_HANDLE_LENGTH {
-			return Err(format!("Handle exceeds maximum length of {} bytes", MAX_HANDLE_LENGTH));
+			return Err(format!(
+				"Handle exceeds maximum length of {} bytes",
+				MAX_HANDLE_LENGTH
+			));
 		}
 
 		// Validate view type length
 		if ViewType.len() > MAX_VIEW_TYPE_LENGTH {
-			return Err(format!("ViewType exceeds maximum length of {} bytes", MAX_VIEW_TYPE_LENGTH));
+			return Err(format!(
+				"ViewType exceeds maximum length of {} bytes",
+				MAX_VIEW_TYPE_LENGTH
+			));
 		}
 
 		// Validate title length
 		if Title.len() > MAX_TITLE_LENGTH {
-			return Err(format!("Title exceeds maximum length of {} bytes", MAX_TITLE_LENGTH));
+			return Err(format!(
+				"Title exceeds maximum length of {} bytes",
+				MAX_TITLE_LENGTH
+			));
 		}
 
 		// Validate sidecar identifier length
@@ -153,7 +162,9 @@ impl WebviewStateDTO {
 	/// Updates the visibility state of the Webview.
 	/// # Arguments
 	/// * `IsVisible` - New visibility state
-	pub fn SetVisibility(&mut self, IsVisible:bool) { self.IsVisible = IsVisible; }
+	pub fn SetVisibility(&mut self, IsVisible:bool) {
+		self.IsVisible = IsVisible;
+	}
 
 	/// Updates the Webview title with validation.
 	/// # Arguments
@@ -162,7 +173,10 @@ impl WebviewStateDTO {
 	/// Result indicating success or error if title too long
 	pub fn UpdateTitle(&mut self, Title:String) -> Result<(), String> {
 		if Title.len() > MAX_TITLE_LENGTH {
-			return Err(format!("Title exceeds maximum length of {} bytes", MAX_TITLE_LENGTH));
+			return Err(format!(
+				"Title exceeds maximum length of {} bytes",
+				MAX_TITLE_LENGTH
+			));
 		}
 
 		self.Title = Title;

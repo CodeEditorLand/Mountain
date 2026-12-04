@@ -22,5 +22,10 @@ pub async fn MountainProvideDocumentHighlights(
 		position
 	);
 
-	Highlights::provide_document_highlights_impl(application_handle, uri, position).await
+	Highlights::provide_document_highlights_impl(
+		application_handle,
+		uri,
+		position,
+	)
+	.await
 }

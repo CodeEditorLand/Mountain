@@ -3,4 +3,6 @@
 //! with the originating call across log lines + traces.
 
 /// Public entry point for this module.
-pub fn Fn() -> String { ::AirLibrary::Client::AirServiceProvider::GenerateRequestID::Fn() }
+pub fn Fn() -> String {
+	::AirLibrary::Client::AirServiceProvider::GenerateRequestID::Fn()
+}

@@ -13,6 +13,12 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 	match tokio::fs::read(&Uri).await {
 		Ok(Content) => super::OkResponse(RequestId, &Content),
 
-		Err(Error) => super::ErrResponse(RequestId, -32000, format!("readFile: {}", Error)),
+		Err(Error) => {
+			super::ErrResponse(
+				RequestId,
+				-32000,
+				format!("readFile: {}", Error),
+			)
+		},
 	}
 }

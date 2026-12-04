@@ -16,12 +16,19 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(_runtime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
-	let ResourceArg = Arguments.first().ok_or("textFile:save requires a resource argument")?;
+pub async fn Fn(
+	_runtime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let ResourceArg = Arguments
+		.first()
+		.ok_or("textFile:save requires a resource argument")?;
 
 	let Uri = ResourceArg.to_string();
 
-	let Path = extract_path_from_arg(ResourceArg).map_err(|E| format!("textFile:save bad resource: {}", E))?;
+	let Path = extract_path_from_arg(ResourceArg)
+		.map_err(|E| format!("textFile:save bad resource: {}", E))?;
 
 	dev_log!("vfs", "textFile:save path={:?}", Path);
 
@@ -42,9 +49,11 @@ pub async fn Fn(_runtime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Resul
 			Ok(metadata_to_istat(&Meta))
 		},
 
-		// Propagate stat failure - returning Ok(Null) causes TextFileEditorModel
-		// to call .mtime on null → TypeError, flipping the document to conflict
-		// state even though the write succeeded.
-		Err(E) => Err(format!("textFile:save post-stat failed for {}: {}", Path, E)),
+		// Propagate stat failure - returning Ok(Null) causes
+		// TextFileEditorModel to call .mtime on null → TypeError, flipping the
+		// document to conflict state even though the write succeeded.
+		Err(E) => {
+			Err(format!("textFile:save post-stat failed for {}: {}", Path, E))
+		},
 	}
 }

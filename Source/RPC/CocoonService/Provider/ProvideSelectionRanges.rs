@@ -6,7 +6,10 @@ use CommonLibrary::LanguageFeature::{
 	DTO::PositionDTO::PositionDTO,
 	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
 };
-use ::Vine::Generated::{ProvideSelectionRangesRequest, ProvideSelectionRangesResponse};
+use ::Vine::Generated::{
+	ProvideSelectionRangesRequest,
+	ProvideSelectionRangesResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -19,7 +22,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let PositionDTOs:Vec<PositionDTO> = Request
 		.positions
@@ -27,17 +31,25 @@ pub async fn Fn(
 		.map(|P| PositionDTO { LineNumber:P.line, Column:P.character })
 		.collect();
 
-	let Forward = Service.environment.ProvideSelectionRanges(DocumentURI, PositionDTOs);
+	let Forward =
+		Service.environment.ProvideSelectionRanges(DocumentURI, PositionDTOs);
 
-	let Outcome = match Service.RunCancellable("ProvideSelectionRanges", Forward).await {
-		Some(Outcome) => Outcome,
+	let Outcome =
+		match Service.RunCancellable("ProvideSelectionRanges", Forward).await {
+			Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideSelectionRangesResponse::default())),
-	};
+			None => {
+				return Ok(Response::new(
+					ProvideSelectionRangesResponse::default(),
+				));
+			},
+		};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideSelectionRangesResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("Selection ranges failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!("Selection ranges failed: {}", Error)))
+		},
 	}
 }

@@ -26,7 +26,11 @@
 //!
 //! ```rust
 //! let registry = ServiceRegistry::new();
-//! registry.register("code.editor.land".to_string(), 8080, Some("/health".to_string()));
+//! registry.register(
+//! 	"code.editor.land".to_string(),
+//! 	8080,
+//! 	Some("/health".to_string()),
+//! );
 //!
 //! let service = registry.lookup("code.editor.land").unwrap();
 //! assert_eq!(service.port, 8080);
@@ -90,7 +94,11 @@ pub struct ServiceRegistry {
 	services:Arc<RwLock<HashMap<String, LocalService>>>,
 
 	/// Optional certificate manager for HTTPS support
-	cert_manager:Option<std::sync::Arc<std::sync::Mutex<super::CertificateManager::CertificateManager>>>,
+	cert_manager: Option<
+		std::sync::Arc<
+			std::sync::Mutex<super::CertificateManager::CertificateManager>,
+		>,
+	>,
 }
 
 impl ServiceRegistry {
@@ -100,7 +108,11 @@ impl ServiceRegistry {
 	pub fn new() -> Self {
 		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry");
 
-		Self { services:Arc::new(RwLock::new(HashMap::new())), cert_manager:None }
+		Self {
+			services:Arc::new(RwLock::new(HashMap::new())),
+
+			cert_manager:None,
+		}
 	}
 
 	/// Create a new ServiceRegistry instance with TLS support
@@ -112,11 +124,20 @@ impl ServiceRegistry {
 	/// Returns a registry ready to accept both HTTP and HTTPS service
 	/// registrations.
 	pub fn with_tls(
-		cert_manager:std::sync::Arc<std::sync::Mutex<super::CertificateManager::CertificateManager>>,
+		cert_manager:std::sync::Arc<
+			std::sync::Mutex<super::CertificateManager::CertificateManager>,
+		>,
 	) -> Self {
-		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry with TLS support");
+		dev_log!(
+			"lifecycle",
+			"[ServiceRegistry] Creating new ServiceRegistry with TLS support"
+		);
 
-		Self { services:Arc::new(RwLock::new(HashMap::new())), cert_manager:Some(cert_manager) }
+		Self {
+			services:Arc::new(RwLock::new(HashMap::new())),
+
+			cert_manager:Some(cert_manager),
+		}
 	}
 
 	/// Register a local HTTP service
@@ -131,9 +152,21 @@ impl ServiceRegistry {
 	/// # Example
 	///
 	/// ```rust
-	/// registry.register("code.editor.land".to_string(), 8080, Some("/health".to_string())); 
+	/// registry.register(
+	/// 	"code.editor.land".to_string(),
+	/// 	8080,
+	/// 	Some("/health".to_string()),
+	/// );
 	/// ```
-	pub fn register(&self, name:String, port:u16, health_check_path:Option<String>) {
+	pub fn register(
+		&self,
+
+		name:String,
+
+		port:u16,
+
+		health_check_path:Option<String>,
+	) {
 		self.register_with_options(name, port, None, false, health_check_path);
 	}
 
@@ -174,24 +207,41 @@ impl ServiceRegistry {
 	) {
 		dev_log!(
 			"lifecycle",
-			"[ServiceRegistry] Registering service: {} -> HTTP:{}, TLS:{}, use_tls:{}",
+			"[ServiceRegistry] Registering service: {} -> HTTP:{}, TLS:{}, \
+			 use_tls:{}",
 			name,
 			port,
 			tls_port.unwrap_or(port + 1000),
 			use_tls
 		);
 
-		let service = LocalService { name:name.clone(), port, tls_port, use_tls, health_check_path };
+		let service = LocalService {
+			name:name.clone(),
+
+			port,
+
+			tls_port,
+
+			use_tls,
+
+			health_check_path,
+		};
 
 		// Pre-provision TLS certificate if needed
 		if use_tls {
 			if let Some(cert_manager) = &self.cert_manager {
 				// NOTE: TLS certificate is generated on-demand when needed
-				dev_log!("lifecycle", "[ServiceRegistry] TLS will be provisioned on-demand for {}", name);
+				dev_log!(
+					"lifecycle",
+					"[ServiceRegistry] TLS will be provisioned on-demand for \
+					 {}",
+					name
+				);
 			} else {
 				dev_log!(
 					"lifecycle",
-					"warn: [ServiceRegistry] Service {} requested TLS but no certificate manager available",
+					"warn: [ServiceRegistry] Service {} requested TLS but no \
+					 certificate manager available",
 					name
 				);
 			}
@@ -202,18 +252,24 @@ impl ServiceRegistry {
 			if services.contains_key(&name) {
 				dev_log!(
 					"lifecycle",
-					"warn: [ServiceRegistry] Service {} already registered, overwriting",
+					"warn: [ServiceRegistry] Service {} already registered, \
+					 overwriting",
 					name
 				);
 			}
 
 			services.insert(name.clone(), service);
 
-			dev_log!("lifecycle", "[ServiceRegistry] Service {} registered successfully", name);
+			dev_log!(
+				"lifecycle",
+				"[ServiceRegistry] Service {} registered successfully",
+				name
+			);
 		} else {
 			dev_log!(
 				"lifecycle",
-				"error: [ServiceRegistry] Failed to acquire write lock for registration"
+				"error: [ServiceRegistry] Failed to acquire write lock for \
+				 registration"
 			);
 		}
 	}
@@ -244,14 +300,26 @@ impl ServiceRegistry {
 			let service = services.get(name).cloned();
 
 			if service.is_some() {
-				dev_log!("lifecycle", "[ServiceRegistry] Service {} found", name);
+				dev_log!(
+					"lifecycle",
+					"[ServiceRegistry] Service {} found",
+					name
+				);
 			} else {
-				dev_log!("lifecycle", "[ServiceRegistry] Service {} not found", name);
+				dev_log!(
+					"lifecycle",
+					"[ServiceRegistry] Service {} not found",
+					name
+				);
 			}
 
 			service
 		} else {
-			dev_log!("lifecycle", "error: [ServiceRegistry] Failed to acquire read lock for lookup");
+			dev_log!(
+				"lifecycle",
+				"error: [ServiceRegistry] Failed to acquire read lock for \
+				 lookup"
+			);
 
 			None
 		}
@@ -268,7 +336,8 @@ impl ServiceRegistry {
 		} else {
 			dev_log!(
 				"lifecycle",
-				"error: [ServiceRegistry] Failed to acquire read lock for all_services"
+				"error: [ServiceRegistry] Failed to acquire read lock for \
+				 all_services"
 			);
 
 			Vec::new()
@@ -286,10 +355,17 @@ impl ServiceRegistry {
 	/// - `Ok(true)` if service is healthy and responding
 	/// - `Ok(false)` if service is not healthy
 	/// - `Err` if service not found or health check fails
-	pub async fn health_check(&self, name:&str) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
-		let service = self.lookup(name).ok_or_else(|| format!("Service {} not found", name))?;
+	pub async fn health_check(
+		&self,
 
-		let health_path = service.health_check_path.as_deref().unwrap_or("/health");
+		name:&str,
+	) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
+		let service = self
+			.lookup(name)
+			.ok_or_else(|| format!("Service {} not found", name))?;
+
+		let health_path =
+			service.health_check_path.as_deref().unwrap_or("/health");
 
 		let addr = format!("127.0.0.1:{}", service.port);
 
@@ -305,7 +381,10 @@ impl ServiceRegistry {
 		match TcpStream::connect(&addr).await {
 			Ok(mut stream) => {
 				// Send simple HTTP GET request
-				let request = format!("GET {} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n", health_path, service.port);
+				let request = format!(
+					"GET {} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n",
+					health_path, service.port
+				);
 
 				match stream.write_all(request.as_bytes()).await {
 					Ok(_) => {
@@ -314,16 +393,25 @@ impl ServiceRegistry {
 
 						match stream.read(&mut buffer).await {
 							Ok(n) => {
-								let response = String::from_utf8_lossy(&buffer[..n]);
+								let response =
+									String::from_utf8_lossy(&buffer[..n]);
 
-								let is_healthy = response.contains("HTTP/1.1 200") || response.contains("HTTP/1.0 200");
+								let is_healthy = response
+									.contains("HTTP/1.1 200")
+									|| response.contains("HTTP/1.0 200");
 
 								if is_healthy {
-									dev_log!("lifecycle", "[ServiceRegistry] Service {} is healthy", name);
+									dev_log!(
+										"lifecycle",
+										"[ServiceRegistry] Service {} is \
+										 healthy",
+										name
+									);
 								} else {
 									dev_log!(
 										"lifecycle",
-										"warn: [ServiceRegistry] Service {} health check failed: not 200",
+										"warn: [ServiceRegistry] Service {} \
+										 health check failed: not 200",
 										name
 									);
 								}
@@ -334,7 +422,8 @@ impl ServiceRegistry {
 							Err(e) => {
 								dev_log!(
 									"lifecycle",
-									"warn: [ServiceRegistry] Service {} health check failed to read: {}",
+									"warn: [ServiceRegistry] Service {} \
+									 health check failed to read: {}",
 									name,
 									e
 								);
@@ -347,7 +436,8 @@ impl ServiceRegistry {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-							"warn: [ServiceRegistry] Service {} health check failed to write: {}",
+							"warn: [ServiceRegistry] Service {} health check \
+							 failed to write: {}",
 							name,
 							e
 						);
@@ -360,7 +450,8 @@ impl ServiceRegistry {
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
-					"warn: [ServiceRegistry] Service {} health check failed to connect: {}",
+					"warn: [ServiceRegistry] Service {} health check failed \
+					 to connect: {}",
 					name,
 					e
 				);
@@ -381,14 +472,19 @@ impl ServiceRegistry {
 	/// - `Some(LocalService)` if service was removed
 	/// - `None` if service was not found
 	pub fn unregister(&self, name:&str) -> Option<LocalService> {
-		dev_log!("lifecycle", "[ServiceRegistry] Unregistering service: {}", name);
+		dev_log!(
+			"lifecycle",
+			"[ServiceRegistry] Unregistering service: {}",
+			name
+		);
 
 		if let Ok(mut services) = self.services.write() {
 			services.remove(name)
 		} else {
 			dev_log!(
 				"lifecycle",
-				"error: [ServiceRegistry] Failed to acquire write lock for unregistration"
+				"error: [ServiceRegistry] Failed to acquire write lock for \
+				 unregistration"
 			);
 
 			None
@@ -407,7 +503,11 @@ impl ServiceRegistry {
 	///   is available
 	/// - `None` if service doesn't use TLS or certificate manager is not
 	///   configured
-	pub async fn get_tls_config(&self, name:&str) -> Option<std::sync::Arc<rustls::ServerConfig>> {
+	pub async fn get_tls_config(
+		&self,
+
+		name:&str,
+	) -> Option<std::sync::Arc<rustls::ServerConfig>> {
 		let service = self.lookup(name)?;
 
 		if !service.use_tls {
@@ -419,7 +519,11 @@ impl ServiceRegistry {
 		let manager = cert_manager
 			.lock()
 			.map_err(|e| {
-				dev_log!("lifecycle", "error: [ServiceRegistry] Failed to acquire lock: {}", e);
+				dev_log!(
+					"lifecycle",
+					"error: [ServiceRegistry] Failed to acquire lock: {}",
+					e
+				);
 			})
 			.ok()?;
 
@@ -435,7 +539,9 @@ impl ServiceRegistry {
 	/// # Returns
 	///
 	/// `true` if the service is configured to use TLS, `false` otherwise
-	pub fn uses_tls(&self, name:&str) -> bool { self.lookup(name).map(|s| s.use_tls).unwrap_or(false) }
+	pub fn uses_tls(&self, name:&str) -> bool {
+		self.lookup(name).map(|s| s.use_tls).unwrap_or(false)
+	}
 }
 
 impl Default for ServiceRegistry {
@@ -451,7 +557,11 @@ mod tests {
 	fn test_register_and_lookup() {
 		let registry = ServiceRegistry::new();
 
-		registry.register("test.service.land".to_string(), 8080, Some("/health".to_string()));
+		registry.register(
+			"test.service.land".to_string(),
+			8080,
+			Some("/health".to_string()),
+		);
 
 		let service = registry.lookup("test.service.land").unwrap();
 

@@ -5,7 +5,10 @@ use CommonLibrary::LanguageFeature::{
 	DTO::PositionDTO::PositionDTO,
 	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
 };
-use ::Vine::Generated::{ProvideRenameEditsRequest, ProvideRenameEditsResponse};
+use ::Vine::Generated::{
+	ProvideRenameEditsRequest,
+	ProvideRenameEditsResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -22,7 +25,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Position_ = Request.position.as_ref();
 
@@ -32,19 +36,28 @@ pub async fn Fn(
 		Column:Position_.map(|P| P.character).unwrap_or(0),
 	};
 
-	let Forward = Service
-		.environment
-		.ProvideRenameEdits(DocumentURI, PositionDTO_, Request.new_name);
+	let Forward = Service.environment.ProvideRenameEdits(
+		DocumentURI,
+		PositionDTO_,
+		Request.new_name,
+	);
 
-	let Outcome = match Service.RunCancellable("ProvideRenameEdits", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideRenameEdits", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideRenameEditsResponse::default())),
+		None => {
+			return Ok(Response::new(ProvideRenameEditsResponse::default()));
+		},
 	};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideRenameEditsResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("Rename edits failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!("Rename edits failed: {}", Error)))
+		},
 	}
 }

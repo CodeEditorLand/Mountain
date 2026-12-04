@@ -9,23 +9,34 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, FileSystem::FileSystemReader::FileSystemReader};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	FileSystem::FileSystemReader::FileSystemReader,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{str_obj_or_pos, strip_file_uri},
+	CreateEffectForRequest::Utilities::Params::{
+		str_obj_or_pos,
+		strip_file_uri,
+	},
 	MappedEffectType::MappedEffect,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"openDocument" | "readFile" | "stat" => {
 			let MethodNameOwned = MethodName.to_string();
 
 			crate::effect!(run_time, {
-				let fs_reader:Arc<dyn FileSystemReader> = run_time.Environment.Require();
+				let fs_reader:Arc<dyn FileSystemReader> =
+					run_time.Environment.Require();
 
 				let Path = {
 					let s = str_obj_or_pos(&Parameters, "uri", 0);
@@ -42,7 +53,12 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// downgrades the log level and uses error code -32004 rather
 				// than tripping the circuit breaker with a -32000.
 				match Path.is_empty() {
-					true => return Err(format!("{}: empty path (resource not found)", MethodNameOwned)),
+					true => {
+						return Err(format!(
+							"{}: empty path (resource not found)",
+							MethodNameOwned
+						));
+					},
 					false => {},
 				}
 
@@ -53,7 +69,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						fs_reader
 							.StatFile(&PathBuf_)
 							.await
-							.map(|S| serde_json::to_value(S).unwrap_or(Value::Null))
+							.map(|S| {
+								serde_json::to_value(S).unwrap_or(Value::Null)
+							})
 							.map_err(|e| e.to_string())
 					},
 					"readFile" | "openDocument" => {
@@ -61,7 +79,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 							.ReadFile(&PathBuf_)
 							.await
 							.map(|Bytes| {
-								let Text = String::from_utf8(Bytes).unwrap_or_default();
+								let Text = String::from_utf8(Bytes)
+									.unwrap_or_default();
 
 								json!({ "uri": Path, "text": Text })
 							})

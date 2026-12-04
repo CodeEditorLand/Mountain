@@ -3,7 +3,11 @@ use serde_json::Value;
 use crate::Vine::Server::MountainVinegRPCService::MountainVinegRPCService;
 
 /// Applies text editor decorations via Vine IPC.
-pub async fn SetTextEditorDecorations(Service:&MountainVinegRPCService, Parameter:&Value) {
+pub async fn SetTextEditorDecorations(
+	Service:&MountainVinegRPCService,
+
+	Parameter:&Value,
+) {
 	::Vine::Server::Notification::SetTextEditorDecorations::SetTextEditorDecorations(Service, Parameter).await;
 
 	// P4.6: Lazy-register unknown decoration type keys. Extensions may call
@@ -14,7 +18,8 @@ pub async fn SetTextEditorDecorations(Service:&MountainVinegRPCService, Paramete
 	// auto-forward it as a create so Monaco has styling registered by
 	// the time `setDecorationsByType` executes.
 	if let Some(Key) = Parameter.get("key").and_then(|K| K.as_str()) {
-		let Decorations = &Service.RunTime().Environment.ApplicationState.Feature.Decorations;
+		let Decorations =
+			&Service.RunTime().Environment.ApplicationState.Feature.Decorations;
 
 		if Decorations.RegisterTypeKey(Key) {
 			// This is a newly-seen decoration type key. Forward a synthetic
@@ -27,7 +32,9 @@ pub async fn SetTextEditorDecorations(Service:&MountainVinegRPCService, Paramete
 
 			::Vine::Server::Notification::DecorationTypeLifecycle::DecorationTypeLifecycle(
 				Service,
+
 				"window.createTextEditorDecorationType",
+
 				&CreatePayload,
 			)
 			.await;

@@ -18,7 +18,11 @@ pub struct Struct {
 }
 
 impl Struct {
-	pub fn Success(CorrelationId:impl Into<String>, Data:serde_json::Value) -> Self {
+	pub fn Success(
+		CorrelationId:impl Into<String>,
+
+		Data:serde_json::Value,
+	) -> Self {
 		Self {
 			CorrelationId:CorrelationId.into(),
 
@@ -32,7 +36,11 @@ impl Struct {
 		}
 	}
 
-	pub fn Error(CorrelationId:impl Into<String>, Error:impl Into<String>) -> Self {
+	pub fn Error(
+		CorrelationId:impl Into<String>,
+
+		Error:impl Into<String>,
+	) -> Self {
 		Self {
 			CorrelationId:CorrelationId.into(),
 

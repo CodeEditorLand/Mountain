@@ -54,7 +54,12 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 			layout:LayoutState {
 				editor_groups:Vec::new(),
 				active_group:0,
-				grid_layout:GridLayout { rows:1, columns:1, cell_width:100, cell_height:100 },
+				grid_layout:GridLayout {
+					rows:1,
+					columns:1,
+					cell_width:100,
+					cell_height:100,
+				},
 			},
 		})),
 
@@ -74,6 +79,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 			last_update:0,
 			connection_uptime:0,
 		})),
-		// mountain_ipc: Arc::new(MountainIPC::new(runtime)), // Module doesn't exist
+		// mountain_ipc: Arc::new(MountainIPC::new(runtime)), // Module doesn't
+		// exist
 	}
 }

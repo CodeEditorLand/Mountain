@@ -6,12 +6,23 @@ use ::Vine::Generated::{FindFilesRequest, FindFilesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:FindFilesRequest) -> Result<Response<FindFilesResponse>, Status> {
-	dev_log!("cocoon", "[CocoonService] Finding files with pattern: {}", Request.pattern);
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:FindFilesRequest,
+) -> Result<Response<FindFilesResponse>, Status> {
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Finding files with pattern: {}",
+		Request.pattern
+	);
 
 	let Matcher = Glob::new(&Request.pattern)
 		.map_err(|Error| {
-			Status::invalid_argument(format!("find_files: invalid pattern '{}': {}", Request.pattern, Error))
+			Status::invalid_argument(format!(
+				"find_files: invalid pattern '{}': {}",
+				Request.pattern, Error
+			))
 		})?
 		.compile_matcher();
 

@@ -18,9 +18,14 @@ pub(super) async fn reveal_channel(
 
 	preserve_focus:bool,
 ) -> Result<(), CommonError> {
-	dev_log!("output", "[OutputProvider] Revealing channel: '{}'", channel_identifier);
+	dev_log!(
+		"output",
+		"[OutputProvider] Revealing channel: '{}'",
+		channel_identifier
+	);
 
-	let mut channels_guard = env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut channels_guard =
+		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	if let Some(channel_state) = channels_guard.get_mut(&channel_identifier) {
 		channel_state.IsVisible = true;
@@ -29,7 +34,11 @@ pub(super) async fn reveal_channel(
 
 		env.ApplicationHandle
 			.emit(SkyEvent::OutputReveal.AsStr(), event_payload)
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 	} else {
 		dev_log!(
 			"output",
@@ -52,9 +61,14 @@ pub(super) async fn close_channel(
 
 	channel_identifier:String,
 ) -> Result<(), CommonError> {
-	dev_log!("output", "[OutputProvider] Closing channel: '{}'", channel_identifier);
+	dev_log!(
+		"output",
+		"[OutputProvider] Closing channel: '{}'",
+		channel_identifier
+	);
 
-	let mut channels_guard = env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut channels_guard =
+		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	if let Some(channel_state) = channels_guard.get_mut(&channel_identifier) {
 		channel_state.IsVisible = false;
@@ -67,7 +81,11 @@ pub(super) async fn close_channel(
 
 		env.ApplicationHandle
 			.emit(SkyEvent::OutputReveal.AsStr(), event_payload)
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 	} else {
 		dev_log!(
 			"output",

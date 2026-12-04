@@ -13,13 +13,19 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use url::Url;
 
 	let UriStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or("workspaces:addFolder requires uri as first argument".to_string())?
+		.ok_or(
+			"workspaces:addFolder requires uri as first argument".to_string(),
+		)?
 		.to_string();
 
 	let Name = arg_string(&Arguments, 1);
@@ -30,7 +36,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 	let Index = Folders.len();
 
-	let URI = Url::parse(&UriStr).map_err(|E| format!("workspaces:addFolder invalid URI: {}", E))?;
+	let URI = Url::parse(&UriStr)
+		.map_err(|E| format!("workspaces:addFolder invalid URI: {}", E))?;
 
 	if let Ok(Folder) = WorkspaceFolderStateDTO::New(URI, Name, Index) {
 		Folders.push(Folder);

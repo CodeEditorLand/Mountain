@@ -24,5 +24,11 @@ pub async fn MountainProvideCompletions(
 		position
 	);
 
-	Completions::provide_completions_impl(application_handle, uri, position, context).await
+	Completions::provide_completions_impl(
+		application_handle,
+		uri,
+		position,
+		context,
+	)
+	.await
 }

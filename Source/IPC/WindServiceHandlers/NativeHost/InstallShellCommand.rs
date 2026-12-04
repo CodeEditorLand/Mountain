@@ -15,11 +15,18 @@ const CLI_NAME:&str = "land";
 const SYMLINK_DIR:&str = "/usr/local/bin";
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	let ExePath = std::env::current_exe().map_err(|E| format!("installShellCommand: cannot get exe path: {E}"))?;
+	let ExePath = std::env::current_exe().map_err(|E| {
+		format!("installShellCommand: cannot get exe path: {E}")
+	})?;
 
 	let Target = PathBuf::from(SYMLINK_DIR).join(CLI_NAME);
 
-	dev_log!("shell-cmd", "installShellCommand: {} → {}", Target.display(), ExePath.display());
+	dev_log!(
+		"shell-cmd",
+		"installShellCommand: {} → {}",
+		Target.display(),
+		ExePath.display()
+	);
 
 	// Remove stale link first (ignore errors - may not exist yet).
 	let _ = std::fs::remove_file(&Target);
@@ -43,21 +50,30 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.env("SH_DST", Target.as_os_str())
 					.args([
 						"-e",
-						"do shell script (\"ln -sf \" & quoted form of (system attribute \"SH_SRC\") & \" \" & quoted \
-						 form of (system attribute \"SH_DST\")) with administrator privileges",
+						"do shell script (\"ln -sf \" & quoted form of \
+						 (system attribute \"SH_SRC\") & \" \" & quoted form \
+						 of (system attribute \"SH_DST\")) with administrator \
+						 privileges",
 					])
 					.status()
 					.await
-					.map_err(|E| format!("installShellCommand: osascript failed: {E}"))?;
+					.map_err(|E| {
+						format!("installShellCommand: osascript failed: {E}")
+					})?;
 
 				if Status.success() {
-					dev_log!("shell-cmd", "installShellCommand: symlink created (elevated)");
+					dev_log!(
+						"shell-cmd",
+						"installShellCommand: symlink created (elevated)"
+					);
 
 					return Ok(Value::Bool(true));
 				}
 			}
 
-			Err(format!("installShellCommand: permission denied and elevation failed"))
+			Err(format!(
+				"installShellCommand: permission denied and elevation failed"
+			))
 		},
 
 		Err(E) => Err(format!("installShellCommand: {E}")),

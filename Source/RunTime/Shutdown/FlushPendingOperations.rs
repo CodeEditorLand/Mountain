@@ -8,9 +8,17 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 impl ApplicationRunTime {
 	/// Flushs pending operations.
 	pub async fn FlushPendingOperations(&self) {
-		dev_log!("lifecycle", "[ApplicationRunTime] Flushing pending operations...");
+		dev_log!(
+			"lifecycle",
+			"[ApplicationRunTime] Flushing pending operations..."
+		);
 
-		let mut PendingRequestsGuard = self.Environment.ApplicationState.UI.PendingUserInterfaceRequest.lock();
+		let mut PendingRequestsGuard = self
+			.Environment
+			.ApplicationState
+			.UI
+			.PendingUserInterfaceRequest
+			.lock();
 
 		for (_RequestIdentifier, Sender) in PendingRequestsGuard.drain() {
 			let _ = Sender.send(Err(CommonError::Unknown {
@@ -18,6 +26,9 @@ impl ApplicationRunTime {
 			}));
 		}
 
-		dev_log!("lifecycle", "[ApplicationRunTime] Pending operations flushed");
+		dev_log!(
+			"lifecycle",
+			"[ApplicationRunTime] Pending operations flushed"
+		);
 	}
 }

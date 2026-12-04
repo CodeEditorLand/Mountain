@@ -86,76 +86,105 @@ impl UserInterfaceProvider for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<Option<String>, CommonError> {
-		dev_log!("window", "[UserInterfaceProvider] Showing interactive message: {}", Message);
+		dev_log!(
+			"window",
+			"[UserInterfaceProvider] Showing interactive message: {}",
+			Message
+		);
 
 		// camelCase wire shape per the project-wide audit. Sky's listener
 		// at `SkyBridge.ts:2444` already tolerates both casings via the
 		// `?? severity` fallbacks; emit camelCase as the canonical form.
 		let Payload = json!({ "severity": Severity, "message": Message, "options": Options });
 
-		let ResponseValue = SendUserInterfaceRequest(self, SkyEvent::UIShowMessageRequest.AsStr(), Payload).await?;
+		let ResponseValue = SendUserInterfaceRequest(
+			self,
+			SkyEvent::UIShowMessageRequest.AsStr(),
+			Payload,
+		)
+		.await?;
 
 		Ok(ResponseValue.as_str().map(String::from))
 	}
 
 	/// Shows a dialog for opening files or folders using the
 	/// tauri-plugin-dialog.
-	async fn ShowOpenDialog(&self, Options:Option<OpenDialogOptionsDTO>) -> Result<Option<Vec<PathBuf>>, CommonError> {
+	async fn ShowOpenDialog(
+		&self,
+
+		Options:Option<OpenDialogOptionsDTO>,
+	) -> Result<Option<Vec<PathBuf>>, CommonError> {
 		dev_log!("window", "[UserInterfaceProvider] Showing open dialog.");
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
 
-		let (CanSelectMany, CanSelectFolders, CanSelectFiles) = if let Some(ref opts) = Options {
-			if let Some(title) = &opts.Base.Title {
-				Builder = Builder.set_title(title);
-			}
-
-			if let Some(path_string) = &opts.Base.DefaultPath {
-				Builder = Builder.set_directory(PathBuf::from(path_string));
-			}
-
-			if let Some(filters) = &opts.Base.FilterList {
-				for filter in filters {
-					let extensions:Vec<&str> = filter.ExtensionList.iter().map(AsRef::as_ref).collect();
-
-					Builder = Builder.add_filter(&filter.Name, &extensions);
+		let (CanSelectMany, CanSelectFolders, CanSelectFiles) =
+			if let Some(ref opts) = Options {
+				if let Some(title) = &opts.Base.Title {
+					Builder = Builder.set_title(title);
 				}
-			}
 
-			(
-				opts.CanSelectMany.unwrap_or(false),
-				opts.CanSelectFolders.unwrap_or(false),
-				opts.CanSelectFiles.unwrap_or(true),
-			)
-		} else {
-			(false, false, true)
-		};
+				if let Some(path_string) = &opts.Base.DefaultPath {
+					Builder = Builder.set_directory(PathBuf::from(path_string));
+				}
 
-		let PickedPaths:Option<Vec<FilePath>> = tokio::task::spawn_blocking(move || {
-			if CanSelectFolders {
-				if CanSelectMany {
-					Builder.blocking_pick_folders()
-				} else {
-					Builder.blocking_pick_folder().map(|p| vec![p])
+				if let Some(filters) = &opts.Base.FilterList {
+					for filter in filters {
+						let extensions:Vec<&str> = filter
+							.ExtensionList
+							.iter()
+							.map(AsRef::as_ref)
+							.collect();
+
+						Builder = Builder.add_filter(&filter.Name, &extensions);
+					}
 				}
-			} else if CanSelectFiles {
-				if CanSelectMany {
-					Builder.blocking_pick_files()
-				} else {
-					Builder.blocking_pick_file().map(|p| vec![p])
-				}
+
+				(
+					opts.CanSelectMany.unwrap_or(false),
+					opts.CanSelectFolders.unwrap_or(false),
+					opts.CanSelectFiles.unwrap_or(true),
+				)
 			} else {
-				None
-			}
-		})
-		.await
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:format!("Dialog task failed: {}", Error) })?;
+				(false, false, true)
+			};
 
-		Ok(PickedPaths.map(|paths| paths.into_iter().filter_map(|p| p.into_path().ok()).collect()))
+		let PickedPaths:Option<Vec<FilePath>> =
+			tokio::task::spawn_blocking(move || {
+				if CanSelectFolders {
+					if CanSelectMany {
+						Builder.blocking_pick_folders()
+					} else {
+						Builder.blocking_pick_folder().map(|p| vec![p])
+					}
+				} else if CanSelectFiles {
+					if CanSelectMany {
+						Builder.blocking_pick_files()
+					} else {
+						Builder.blocking_pick_file().map(|p| vec![p])
+					}
+				} else {
+					None
+				}
+			})
+			.await
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:format!("Dialog task failed: {}", Error),
+				}
+			})?;
+
+		Ok(PickedPaths.map(|paths| {
+			paths.into_iter().filter_map(|p| p.into_path().ok()).collect()
+		}))
 	}
 
 	/// Shows a dialog for saving a file using the tauri-plugin-dialog.
-	async fn ShowSaveDialog(&self, Options:Option<SaveDialogOptionsDTO>) -> Result<Option<PathBuf>, CommonError> {
+	async fn ShowSaveDialog(
+		&self,
+
+		Options:Option<SaveDialogOptionsDTO>,
+	) -> Result<Option<PathBuf>, CommonError> {
 		dev_log!("window", "[UserInterfaceProvider] Showing save dialog.");
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
@@ -172,25 +201,34 @@ impl UserInterfaceProvider for MountainEnvironment {
 					Builder = Builder.set_directory(parent);
 				}
 
-				if let Some(file_name) = path.file_name().and_then(|n| n.to_str()) {
+				if let Some(file_name) =
+					path.file_name().and_then(|n| n.to_str())
+				{
 					Builder = Builder.set_file_name(file_name);
 				}
 			}
 
 			if let Some(filters) = options.Base.FilterList {
 				for filter in filters {
-					let extensions:Vec<&str> = filter.ExtensionList.iter().map(AsRef::as_ref).collect();
+					let extensions:Vec<&str> = filter
+						.ExtensionList
+						.iter()
+						.map(AsRef::as_ref)
+						.collect();
 
 					Builder = Builder.add_filter(filter.Name, &extensions);
 				}
 			}
 		}
 
-		let PickedFile = tokio::task::spawn_blocking(move || Builder.blocking_save_file())
-			.await
-			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction { Reason:format!("Dialog task failed: {}", Error) }
-			})?;
+		let PickedFile =
+			tokio::task::spawn_blocking(move || Builder.blocking_save_file())
+				.await
+				.map_err(|Error| {
+					CommonError::UserInterfaceInteraction {
+						Reason:format!("Dialog task failed: {}", Error),
+					}
+				})?;
 
 		Ok(PickedFile.and_then(|p| p.into_path().ok()))
 	}
@@ -216,27 +254,47 @@ impl UserInterfaceProvider for MountainEnvironment {
 		// The legacy `UIShowQuickPickRequest` channel
 		// (`sky://ui/show-quick-pick-request`) had no Sky listener and
 		// every emit silently disappeared.
-		let ResponseValue = SendUserInterfaceRequest(self, SkyEvent::QuickPickShow.AsStr(), Payload).await?;
+		let ResponseValue = SendUserInterfaceRequest(
+			self,
+			SkyEvent::QuickPickShow.AsStr(),
+			Payload,
+		)
+		.await?;
 
 		serde_json::from_value(ResponseValue).map_err(|Error| {
 			CommonError::SerializationError {
-				Description:format!("Failed to deserialize quick pick response: {}", Error),
+				Description:format!(
+					"Failed to deserialize quick pick response: {}",
+					Error
+				),
 			}
 		})
 	}
 
 	/// Shows an input box to solicit a string input from the user.
-	async fn ShowInputBox(&self, Options:Option<InputBoxOptionsDTO>) -> Result<Option<String>, CommonError> {
+	async fn ShowInputBox(
+		&self,
+
+		Options:Option<InputBoxOptionsDTO>,
+	) -> Result<Option<String>, CommonError> {
 		dev_log!("window", "[UserInterfaceProvider] Showing input box.");
 
 		// Use the Sky-listener-aligned channel (`sky://input-box/show`).
 		// The legacy `UIShowInputBoxRequest` channel
 		// (`sky://ui/show-input-box-request`) had no Sky listener.
-		let ResponseValue = SendUserInterfaceRequest(self, SkyEvent::InputBoxShow.AsStr(), Options).await?;
+		let ResponseValue = SendUserInterfaceRequest(
+			self,
+			SkyEvent::InputBoxShow.AsStr(),
+			Options,
+		)
+		.await?;
 
 		serde_json::from_value(ResponseValue).map_err(|Error| {
 			CommonError::SerializationError {
-				Description:format!("Failed to deserialize input box response: {}", Error),
+				Description:format!(
+					"Failed to deserialize input box response: {}",
+					Error
+				),
 			}
 		})
 	}
@@ -278,18 +336,29 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
 	{
-		let mut PendingRequestsGuard = Environment.ApplicationState.UI.PendingUserInterfaceRequest.lock();
+		let mut PendingRequestsGuard =
+			Environment.ApplicationState.UI.PendingUserInterfaceRequest.lock();
 
 		PendingRequestsGuard.insert(RequestIdentifier.clone(), Sender);
 	}
 
-	let EventPayload = UserInterfaceRequest { RequestIdentifier:RequestIdentifier.clone(), Payload };
+	let EventPayload = UserInterfaceRequest {
+		RequestIdentifier:RequestIdentifier.clone(),
 
-	Environment.ApplicationHandle.emit(EventName, EventPayload).map_err(|Error| {
-		CommonError::UserInterfaceInteraction {
-			Reason:format!("Failed to emit UI request '{}': {}", EventName, Error.to_string()),
-		}
-	})?;
+		Payload,
+	};
+
+	Environment.ApplicationHandle.emit(EventName, EventPayload).map_err(
+		|Error| {
+			CommonError::UserInterfaceInteraction {
+				Reason:format!(
+					"Failed to emit UI request '{}': {}",
+					EventName,
+					Error.to_string()
+				),
+			}
+		},
+	)?;
 
 	match timeout(Duration::from_secs(300), Receiver).await {
 		Ok(Ok(Ok(Value))) => Ok(Value),
@@ -298,24 +367,35 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 
 		Ok(Err(_)) => {
 			Err(CommonError::UserInterfaceInteraction {
-				Reason:format!("UI response channel closed for request ID: {}", RequestIdentifier),
+				Reason:format!(
+					"UI response channel closed for request ID: {}",
+					RequestIdentifier
+				),
 			})
 		},
 
 		Err(_) => {
 			dev_log!(
 				"window",
-				"warn: [UserInterfaceProvider] UI request '{}' with ID {} timed out.",
+				"warn: [UserInterfaceProvider] UI request '{}' with ID {} \
+				 timed out.",
 				EventName,
 				RequestIdentifier
 			);
 
-			let mut Guard = Environment.ApplicationState.UI.PendingUserInterfaceRequest.lock();
+			let mut Guard = Environment
+				.ApplicationState
+				.UI
+				.PendingUserInterfaceRequest
+				.lock();
 
 			Guard.remove(&RequestIdentifier);
 
 			Err(CommonError::UserInterfaceInteraction {
-				Reason:format!("UI request timed out for request ID: {}", RequestIdentifier),
+				Reason:format!(
+					"UI request timed out for request ID: {}",
+					RequestIdentifier
+				),
 			})
 		},
 	}

@@ -77,4 +77,6 @@ const BENIGN_ENOENT_SUBSTRINGS:&[&str] = &[
 	"/Output/Target/product.json",
 ];
 
-pub fn Fn(Path:&str) -> bool { BENIGN_ENOENT_SUBSTRINGS.iter().any(|Needle| Path.contains(Needle)) }
+pub fn Fn(Path:&str) -> bool {
+	BENIGN_ENOENT_SUBSTRINGS.iter().any(|Needle| Path.contains(Needle))
+}

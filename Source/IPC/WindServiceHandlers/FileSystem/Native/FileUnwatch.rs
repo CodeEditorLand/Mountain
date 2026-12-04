@@ -12,12 +12,18 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Token = Arguments
 		.first()
 		.and_then(|V| {
 			// Handle both numeric and string tokens.
-			V.as_str().map(str::to_owned).or_else(|| V.as_u64().map(|N| N.to_string()))
+			V.as_str()
+				.map(str::to_owned)
+				.or_else(|| V.as_u64().map(|N| N.to_string()))
 		})
 		.unwrap_or_default();
 

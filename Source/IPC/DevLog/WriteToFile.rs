@@ -39,7 +39,10 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 		let Dir = ResolveLogDirectory();
 
 		if create_dir_all(&Dir).is_err() {
-			eprintln!("[DEV:LOG] Failed to create log directory {}", Dir.display());
+			eprintln!(
+				"[DEV:LOG] Failed to create log directory {}",
+				Dir.display()
+			);
 
 			return Mutex::new(None);
 		}
@@ -51,7 +54,8 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 				let mut Writer = BufWriter::with_capacity(64 * 1024, File);
 
 				let Header = format!(
-					"# Land dev log - started {}, pid {}, short={}, ipc-enabled={}\n",
+					"# Land dev log - started {}, pid {}, short={}, \
+					 ipc-enabled={}\n",
 					SessionTimestamp::Fn(),
 					std::process::id(),
 					IsShort::Fn(),
@@ -67,7 +71,11 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 				Mutex::new(Some(Writer))
 			},
 			Err(Error) => {
-				eprintln!("[DEV:LOG] Failed to open {}: {}", Path.display(), Error);
+				eprintln!(
+					"[DEV:LOG] Failed to open {}: {}",
+					Path.display(),
+					Error
+				);
 
 				Mutex::new(None)
 			},

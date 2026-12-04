@@ -16,35 +16,64 @@ use tonic::{Request, Response, Status};
 use ::Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SkyEmit};
-use crate::{Environment::MountainEnvironment::MountainEnvironment, RPC::CocoonService::CocoonServiceImpl, dev_log};
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 type SkyEmitHandler = fn(Value, &MountainEnvironment);
 
-static SKY_EMIT_HANDLERS:Lazy<HashMap<&'static str, SkyEmitHandler>> = Lazy::new(|| {
-	HashMap::from([
-		("onDidReceiveMessage", SkyEmit::OnDidReceiveMessage::Fn as SkyEmitHandler),
-		("webview.postMessage", SkyEmit::WebviewPostMessage::Fn as SkyEmitHandler),
-		("webview.dispose", SkyEmit::WebviewDispose::Fn as SkyEmitHandler),
-		("progress.start", SkyEmit::ProgressStart::Fn as SkyEmitHandler),
-		("progress.update", SkyEmit::ProgressUpdate::Fn as SkyEmitHandler),
-		("progress.complete", SkyEmit::ProgressComplete::Fn as SkyEmitHandler),
-		("openExternal", SkyEmit::OpenExternal::Fn as SkyEmitHandler),
-		("setStatusBarText", SkyEmit::SetStatusBarText::Fn as SkyEmitHandler),
-		("statusBar.setText", SkyEmit::SetStatusBarText::Fn as SkyEmitHandler),
-		("disposeStatusBarItem", SkyEmit::DisposeStatusBarItem::Fn as SkyEmitHandler),
-		("statusBar.dispose", SkyEmit::DisposeStatusBarItem::Fn as SkyEmitHandler),
-		("output.create", SkyEmit::OutputCreate::Fn as SkyEmitHandler),
-		("output.append", SkyEmit::OutputAppend::Fn as SkyEmitHandler),
-		("output.appendLine", SkyEmit::OutputAppendLine::Fn as SkyEmitHandler),
-		("output.clear", SkyEmit::OutputClear::Fn as SkyEmitHandler),
-		("output.show", SkyEmit::OutputShow::Fn as SkyEmitHandler),
-		("output.dispose", SkyEmit::OutputDispose::Fn as SkyEmitHandler),
-		(
-			"set_language_configuration",
-			SkyEmit::SetLanguageConfiguration::Fn as SkyEmitHandler,
-		),
-	])
-});
+static SKY_EMIT_HANDLERS:Lazy<HashMap<&'static str, SkyEmitHandler>> =
+	Lazy::new(|| {
+		HashMap::from([
+			(
+				"onDidReceiveMessage",
+				SkyEmit::OnDidReceiveMessage::Fn as SkyEmitHandler,
+			),
+			(
+				"webview.postMessage",
+				SkyEmit::WebviewPostMessage::Fn as SkyEmitHandler,
+			),
+			("webview.dispose", SkyEmit::WebviewDispose::Fn as SkyEmitHandler),
+			("progress.start", SkyEmit::ProgressStart::Fn as SkyEmitHandler),
+			("progress.update", SkyEmit::ProgressUpdate::Fn as SkyEmitHandler),
+			(
+				"progress.complete",
+				SkyEmit::ProgressComplete::Fn as SkyEmitHandler,
+			),
+			("openExternal", SkyEmit::OpenExternal::Fn as SkyEmitHandler),
+			(
+				"setStatusBarText",
+				SkyEmit::SetStatusBarText::Fn as SkyEmitHandler,
+			),
+			(
+				"statusBar.setText",
+				SkyEmit::SetStatusBarText::Fn as SkyEmitHandler,
+			),
+			(
+				"disposeStatusBarItem",
+				SkyEmit::DisposeStatusBarItem::Fn as SkyEmitHandler,
+			),
+			(
+				"statusBar.dispose",
+				SkyEmit::DisposeStatusBarItem::Fn as SkyEmitHandler,
+			),
+			("output.create", SkyEmit::OutputCreate::Fn as SkyEmitHandler),
+			("output.append", SkyEmit::OutputAppend::Fn as SkyEmitHandler),
+			(
+				"output.appendLine",
+				SkyEmit::OutputAppendLine::Fn as SkyEmitHandler,
+			),
+			("output.clear", SkyEmit::OutputClear::Fn as SkyEmitHandler),
+			("output.show", SkyEmit::OutputShow::Fn as SkyEmitHandler),
+			("output.dispose", SkyEmit::OutputDispose::Fn as SkyEmitHandler),
+			(
+				"set_language_configuration",
+				SkyEmit::SetLanguageConfiguration::Fn as SkyEmitHandler,
+			),
+		])
+	});
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
@@ -104,21 +133,42 @@ pub async fn Fn(
 		"storeSecret" => {
 			use CommonLibrary::Secret::SecretProvider::SecretProvider;
 
-			let ExtensionId = Params.get("extensionId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let ExtensionId = Params
+				.get("extensionId")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let Key = Params.get("key").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let Key = Params
+				.get("key")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let Value = Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let Value = Params
+				.get("value")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let _ = Service.environment.StoreSecret(ExtensionId, Key, Value).await;
+			let _ =
+				Service.environment.StoreSecret(ExtensionId, Key, Value).await;
 		},
 
 		"deleteSecret" => {
 			use CommonLibrary::Secret::SecretProvider::SecretProvider;
 
-			let ExtensionId = Params.get("extensionId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let ExtensionId = Params
+				.get("extensionId")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let Key = Params.get("key").and_then(|V| V.as_str()).unwrap_or("").to_string();
+			let Key = Params
+				.get("key")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string();
 
 			let _ = Service.environment.DeleteSecret(ExtensionId, Key).await;
 		},
@@ -135,7 +185,11 @@ pub async fn Fn(
 			let Content:Vec<u8> = Params
 				.get("content")
 				.and_then(|V| V.as_array())
-				.map(|A| A.iter().filter_map(|B| B.as_u64().map(|N| N as u8)).collect())
+				.map(|A| {
+					A.iter()
+						.filter_map(|B| B.as_u64().map(|N| N as u8))
+						.collect()
+				})
 				.unwrap_or_default();
 
 			let _ = tokio::fs::write(&Uri, &Content).await;

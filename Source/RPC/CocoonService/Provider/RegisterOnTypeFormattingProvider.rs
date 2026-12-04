@@ -11,7 +11,10 @@ pub async fn Fn(
 
 	Request:RegisterOnTypeFormattingProviderRequest,
 ) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] Registering On Type Formatting Provider");
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Registering On Type Formatting Provider"
+	);
 
 	Service.RegisterProvider(
 		Request.handle,

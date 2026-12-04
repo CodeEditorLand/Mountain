@@ -14,10 +14,17 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 impl ApplicationRunTime {
 	/// Disposes terminals safely.
 	pub async fn DisposeTerminalsSafely(&self) -> Result<(), CommonError> {
-		let TerminalProvider:Arc<dyn TerminalProviderTrait> = self.Environment.Require();
+		let TerminalProvider:Arc<dyn TerminalProviderTrait> =
+			self.Environment.Require();
 
 		let TerminalIdentifiers:Vec<u64> = {
-			let TerminalsGuard = self.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+			let TerminalsGuard = self
+				.Environment
+				.ApplicationState
+				.Feature
+				.Terminals
+				.ActiveTerminals
+				.lock();
 
 			TerminalsGuard.keys().cloned().collect()
 		};
@@ -29,17 +36,20 @@ impl ApplicationRunTime {
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
-						"[ApplicationRunTime] Terminal {} disposed successfully",
+						"[ApplicationRunTime] Terminal {} disposed \
+						 successfully",
 						Identifier
 					)
 				},
 
 				Err(Error) => {
-					DisposalErrors.push(format!("Terminal {}: {}", Identifier, Error));
+					DisposalErrors
+						.push(format!("Terminal {}: {}", Identifier, Error));
 
 					dev_log!(
 						"lifecycle",
-						"warn: [ApplicationRunTime] Failed to dispose terminal {}: {}",
+						"warn: [ApplicationRunTime] Failed to dispose \
+						 terminal {}: {}",
 						Identifier,
 						Error
 					);

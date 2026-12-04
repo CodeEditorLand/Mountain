@@ -25,7 +25,8 @@ pub(super) async fn set_tree_view_message(
 	);
 
 	{
-		let mut tree_view_guard = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+		let mut tree_view_guard =
+			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 		if let Some(view_state) = tree_view_guard.get_mut(&view_identifier) {
 			view_state.Message = message.clone();
@@ -38,7 +39,9 @@ pub(super) async fn set_tree_view_message(
 			json!({ "viewId": view_identifier, "message": message }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:format!("Failed to emit tree view message: {}", Error) }
+			CommonError::UserInterfaceInteraction {
+				Reason:format!("Failed to emit tree view message: {}", Error),
+			}
 		})
 }
 
@@ -61,7 +64,8 @@ pub(super) async fn set_tree_view_title(
 	);
 
 	{
-		let mut tree_view_guard = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+		let mut tree_view_guard =
+			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 		if let Some(view_state) = tree_view_guard.get_mut(&view_identifier) {
 			view_state.Title = title.clone();
@@ -80,7 +84,9 @@ pub(super) async fn set_tree_view_title(
 			}),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:format!("Failed to emit tree view title: {}", Error) }
+			CommonError::UserInterfaceInteraction {
+				Reason:format!("Failed to emit tree view title: {}", Error),
+			}
 		})
 }
 
@@ -101,7 +107,8 @@ pub(super) async fn set_tree_view_badge(
 
 	// Update state (badge field may need to be added to TreeViewStateDTO)
 	{
-		let mut tree_view_guard = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+		let mut tree_view_guard =
+			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 		if let Some(view_state) = tree_view_guard.get_mut(&view_identifier) {
 			// Store badge in ViewState
@@ -109,7 +116,12 @@ pub(super) async fn set_tree_view_badge(
 				let badge_str = badge_value.to_string();
 
 				if let Err(e) = view_state.SetBadge(badge_str) {
-					dev_log!("extensions", "warn: Failed to set badge for view '{}': {}", view_identifier, e);
+					dev_log!(
+						"extensions",
+						"warn: Failed to set badge for view '{}': {}",
+						view_identifier,
+						e
+					);
 				}
 			}
 		}
@@ -122,6 +134,8 @@ pub(super) async fn set_tree_view_badge(
 			json!({ "viewId": view_identifier, "badge": badge }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:format!("Failed to emit tree view badge: {}", Error) }
+			CommonError::UserInterfaceInteraction {
+				Reason:format!("Failed to emit tree view badge: {}", Error),
+			}
 		})
 }

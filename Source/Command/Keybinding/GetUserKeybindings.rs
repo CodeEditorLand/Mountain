@@ -6,15 +6,23 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Effect::ApplicationRunTime::ApplicationRunTime as _, FileSystem::ReadFile::ReadFile};
+use CommonLibrary::{
+	Effect::ApplicationRunTime::ApplicationRunTime as _,
+	FileSystem::ReadFile::ReadFile,
+};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	dev_log,
+};
 
 #[command]
 /// Gets user keybindings.
-pub async fn GetUserKeybindings(ApplicationHandle:AppHandle<Wry>) -> Result<Value, String> {
+pub async fn GetUserKeybindings(
+	ApplicationHandle:AppHandle<Wry>,
+) -> Result<Value, String> {
 	dev_log!("keybinding", "getting user keybindings for UI");
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
@@ -31,13 +39,20 @@ pub async fn GetUserKeybindings(ApplicationHandle:AppHandle<Wry>) -> Result<Valu
 				Ok(Value::Array(Rules)) => Rules,
 
 				Ok(_) => {
-					dev_log!("keybinding", "warn: keybindings.json is not an array");
+					dev_log!(
+						"keybinding",
+						"warn: keybindings.json is not an array"
+					);
 
 					Vec::new()
 				},
 
 				Err(Error) => {
-					dev_log!("keybinding", "warn: keybindings.json is malformed: {}", Error);
+					dev_log!(
+						"keybinding",
+						"warn: keybindings.json is malformed: {}",
+						Error
+					);
 
 					Vec::new()
 				},

@@ -69,10 +69,21 @@ impl CustomDocumentStateDTO {
 	/// * `IsEditable` - Whether the document is user-editable
 	/// # Returns
 	/// Result containing the DTO or an error if validation fails
-	pub fn New(URI:Url, ViewType:String, SideCarIdentifier:String, IsEditable:bool) -> Result<Self, String> {
+	pub fn New(
+		URI:Url,
+
+		ViewType:String,
+
+		SideCarIdentifier:String,
+
+		IsEditable:bool,
+	) -> Result<Self, String> {
 		// Validate ViewType length
 		if ViewType.len() > MAX_VIEW_TYPE_LENGTH {
-			return Err(format!("ViewType exceeds maximum length of {} bytes", MAX_VIEW_TYPE_LENGTH));
+			return Err(format!(
+				"ViewType exceeds maximum length of {} bytes",
+				MAX_VIEW_TYPE_LENGTH
+			));
 		}
 
 		// Validate SideCarIdentifier length
@@ -104,9 +115,18 @@ impl CustomDocumentStateDTO {
 	/// * `EditData` - The edit data
 	/// # Returns
 	/// Result indicating success or failure if map is full
-	pub fn AddEdit(&mut self, EditID:u32, EditData:serde_json::Value) -> Result<(), String> {
+	pub fn AddEdit(
+		&mut self,
+
+		EditID:u32,
+
+		EditData:serde_json::Value,
+	) -> Result<(), String> {
 		if self.Edits.len() >= MAX_EDITS_PER_DOCUMENT {
-			return Err(format!("Maximum edit limit of {} reached for document", MAX_EDITS_PER_DOCUMENT));
+			return Err(format!(
+				"Maximum edit limit of {} reached for document",
+				MAX_EDITS_PER_DOCUMENT
+			));
 		}
 
 		self.Edits.insert(EditID, EditData);
@@ -130,8 +150,12 @@ mod tests {
 	fn test_creation_success() {
 		let URI = Url::parse("file:///test/document.md").unwrap();
 
-		let dto =
-			CustomDocumentStateDTO::New(URI.clone(), "markdown.editor".to_string(), "sidecar-123".to_string(), true);
+		let dto = CustomDocumentStateDTO::New(
+			URI.clone(),
+			"markdown.editor".to_string(),
+			"sidecar-123".to_string(),
+			true,
+		);
 
 		assert!(dto.is_ok());
 
@@ -144,7 +168,12 @@ mod tests {
 
 		let LongViewType = "a".repeat(257);
 
-		let dto = CustomDocumentStateDTO::New(URI, LongViewType, "sidecar-123".to_string(), true);
+		let dto = CustomDocumentStateDTO::New(
+			URI,
+			LongViewType,
+			"sidecar-123".to_string(),
+			true,
+		);
 
 		assert!(dto.is_err());
 	}

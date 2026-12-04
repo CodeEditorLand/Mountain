@@ -15,5 +15,8 @@ pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 		.first()
 		.and_then(|Folder| Folder.URI.to_file_path().ok())
 		.map(|Path| Path.to_string_lossy().into_owned())
-		.ok_or_else(|| "No workspace folder open - SCM commands require a repository root".to_string())
+		.ok_or_else(|| {
+			"No workspace folder open - SCM commands require a repository root"
+				.to_string()
+		})
 }

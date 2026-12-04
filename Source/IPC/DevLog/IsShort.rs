@@ -7,4 +7,7 @@ use crate::IPC::DevLog::IsEnabled;
 
 static SHORT_MODE:OnceLock<bool> = OnceLock::new();
 
-pub fn Fn() -> bool { *SHORT_MODE.get_or_init(|| IsEnabled::EnabledTags().iter().any(|T| T == "short")) }
+pub fn Fn() -> bool {
+	*SHORT_MODE
+		.get_or_init(|| IsEnabled::EnabledTags().iter().any(|T| T == "short"))
+}

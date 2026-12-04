@@ -6,7 +6,11 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use CommonLibrary::{
 		Configuration::{
 			ConfigurationProvider::ConfigurationProvider,
@@ -24,7 +28,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
 
 	let value = provider
-		.GetConfigurationValue(Some(key.to_string()), ConfigurationOverridesDTO::default())
+		.GetConfigurationValue(
+			Some(key.to_string()),
+			ConfigurationOverridesDTO::default(),
+		)
 		.await
 		.map_err(|Error| format!("Failed to get configuration: {}", Error))?;
 

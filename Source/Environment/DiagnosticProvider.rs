@@ -50,7 +50,11 @@ use serde_json::{Value, json};
 // import was previously here for the direct `.emit()` calls now
 // replaced. Removed to keep the file warning-clean.
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::{ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO, IPC::SkyEmit::LogSkyEmit, dev_log};
+use crate::{
+	ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO,
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};
 
 // TODO: severity filtering, code actions/quick-fix integration, diagnostic
 // inline messages, history/undo-redo, export, suppression comments,
@@ -60,18 +64,32 @@ impl DiagnosticManager for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
 	/// owner. Empty marker arrays are treated as clearing diagnostics for that
 	/// URI.
-	async fn SetDiagnostics(&self, Owner:String, EntriesDTOValue:Value) -> Result<(), CommonError> {
-		dev_log!("extensions", "[DiagnosticProvider] Setting diagnostics for owner: {}", Owner);
+	async fn SetDiagnostics(
+		&self,
 
-		let DeserializedEntries:Vec<(Value, Option<Vec<MarkerDataDTO>>)> = serde_json::from_value(EntriesDTOValue)
-			.map_err(|Error| {
+		Owner:String,
+
+		EntriesDTOValue:Value,
+	) -> Result<(), CommonError> {
+		dev_log!(
+			"extensions",
+			"[DiagnosticProvider] Setting diagnostics for owner: {}",
+			Owner
+		);
+
+		let DeserializedEntries:Vec<(Value, Option<Vec<MarkerDataDTO>>)> =
+			serde_json::from_value(EntriesDTOValue).map_err(|Error| {
 				CommonError::InvalidArgument {
 					ArgumentName:"EntriesDTOValue".to_string(),
-					Reason:format!("Failed to deserialize diagnostic entries: {}", Error),
+					Reason:format!(
+						"Failed to deserialize diagnostic entries: {}",
+						Error
+					),
 				}
 			})?;
 
-		let mut DiagnosticsMapGuard = self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
+		let mut DiagnosticsMapGuard =
+			self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
 
 		let OwnerMap = DiagnosticsMapGuard.entry(Owner.clone()).or_default();
 
@@ -101,7 +119,8 @@ impl DiagnosticManager for MountainEnvironment {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-						"warn: [DiagnosticProvider] skipping diagnostic entry with bad URI: {} (raw={:?})",
+						"warn: [DiagnosticProvider] skipping diagnostic entry \
+						 with bad URI: {} (raw={:?})",
 						Error,
 						URIComponentsValue
 					);
@@ -114,7 +133,8 @@ impl DiagnosticManager for MountainEnvironment {
 				true => {
 					dev_log!(
 						"extensions",
-						"warn: [DiagnosticProvider] skipping diagnostic entry with empty URI string"
+						"warn: [DiagnosticProvider] skipping diagnostic entry \
+						 with empty URI string"
 					);
 
 					continue;
@@ -173,10 +193,15 @@ impl DiagnosticManager for MountainEnvironment {
 		// signals to over- or under-count when triaging "Problems panel
 		// shows count but no items"; without LogSkyEmit the channel was
 		// invisible.
-		if let Err(Error) = LogSkyEmit(&self.ApplicationHandle, SkyEvent::DiagnosticsChanged.AsStr(), EventPayload) {
+		if let Err(Error) = LogSkyEmit(
+			&self.ApplicationHandle,
+			SkyEvent::DiagnosticsChanged.AsStr(),
+			EventPayload,
+		) {
 			dev_log!(
 				"extensions",
-				"error: [DiagnosticProvider] Failed to emit 'diagnostics_changed': {}",
+				"error: [DiagnosticProvider] Failed to emit \
+				 'diagnostics_changed': {}",
 				Error
 			);
 		}
@@ -199,7 +224,8 @@ impl DiagnosticManager for MountainEnvironment {
 		);
 
 		let (ClearedCount, ChangedURIKeys):(usize, Vec<String>) = {
-			let mut DiagnosticsMapGuard = self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
+			let mut DiagnosticsMapGuard =
+				self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
 
 			DiagnosticsMapGuard
 				.remove(&Owner)
@@ -222,8 +248,10 @@ impl DiagnosticManager for MountainEnvironment {
 			// Clear path - every URI's marker set goes to empty so the
 			// SkyBridge listener can wipe them via
 			// `IMarkerService.changeOne(owner, uri, [])`.
-			let ChangedEntries:Vec<serde_json::Value> =
-				ChangedURIKeys.iter().map(|Uri| json!({ "uri": Uri, "markers": [] })).collect();
+			let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
+				.iter()
+				.map(|Uri| json!({ "uri": Uri, "markers": [] }))
+				.collect();
 
 			let EventPayload = json!({
 				"Owner": Owner,
@@ -232,11 +260,15 @@ impl DiagnosticManager for MountainEnvironment {
 				"changedURIs": ChangedEntries,
 			});
 
-			if let Err(Error) = LogSkyEmit(&self.ApplicationHandle, SkyEvent::DiagnosticsChanged.AsStr(), EventPayload)
-			{
+			if let Err(Error) = LogSkyEmit(
+				&self.ApplicationHandle,
+				SkyEvent::DiagnosticsChanged.AsStr(),
+				EventPayload,
+			) {
 				dev_log!(
 					"extensions",
-					"error: [DiagnosticProvider] Failed to emit 'diagnostics_changed' on clear: {}",
+					"error: [DiagnosticProvider] Failed to emit \
+					 'diagnostics_changed' on clear: {}",
 					Error
 				);
 			}
@@ -248,7 +280,11 @@ impl DiagnosticManager for MountainEnvironment {
 	/// Retrieves all diagnostics, optionally filtered by a resource URI.
 	/// Returns diagnostics aggregated from all owners for the specified
 	/// resource(s).
-	async fn GetAllDiagnostics(&self, ResourceURIFilterOption:Option<Value>) -> Result<Value, CommonError> {
+	async fn GetAllDiagnostics(
+		&self,
+
+		ResourceURIFilterOption:Option<Value>,
+	) -> Result<Value, CommonError> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Getting all diagnostics with filter: {:?}",
@@ -263,29 +299,42 @@ impl DiagnosticManager for MountainEnvironment {
 			.map(|V| Utility::UriParsing::Fn(V).map(|U| U.to_string()))
 			.transpose()?;
 
-		let Snapshot:Vec<std::collections::HashMap<String, Vec<MarkerDataDTO>>> = {
-			let DiagnosticsMapGuard = self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
+		let Snapshot:Vec<
+			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
+		> = {
+			let DiagnosticsMapGuard =
+				self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
 
 			DiagnosticsMapGuard.values().cloned().collect()
 		};
 
-		let mut ResultMap:std::collections::HashMap<String, Vec<MarkerDataDTO>> = std::collections::HashMap::new();
+		let mut ResultMap:std::collections::HashMap<
+			String,
+			Vec<MarkerDataDTO>,
+		> = std::collections::HashMap::new();
 
 		if let Some(FilterKey) = FilterURIKey {
 			for OwnerMap in &Snapshot {
 				if let Some(Markers) = OwnerMap.get(&FilterKey) {
-					ResultMap.entry(FilterKey.clone()).or_default().extend(Markers.clone());
+					ResultMap
+						.entry(FilterKey.clone())
+						.or_default()
+						.extend(Markers.clone());
 				}
 			}
 		} else {
 			for OwnerMap in &Snapshot {
 				for (URIKey, Markers) in OwnerMap.iter() {
-					ResultMap.entry(URIKey.clone()).or_default().extend(Markers.clone());
+					ResultMap
+						.entry(URIKey.clone())
+						.or_default()
+						.extend(Markers.clone());
 				}
 			}
 		}
 
-		let ResultList:Vec<(String, Vec<MarkerDataDTO>)> = ResultMap.into_iter().collect();
+		let ResultList:Vec<(String, Vec<MarkerDataDTO>)> =
+			ResultMap.into_iter().collect();
 
 		dev_log!(
 			"extensions",
@@ -293,6 +342,7 @@ impl DiagnosticManager for MountainEnvironment {
 			ResultList.len()
 		);
 
-		serde_json::to_value(ResultList).map_err(|Error| CommonError::from(Error))
+		serde_json::to_value(ResultList)
+			.map_err(|Error| CommonError::from(Error))
 	}
 }

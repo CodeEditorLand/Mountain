@@ -41,7 +41,9 @@ pub(crate) async fn route(
 
 		"storage:getItems" => Some(StorageGetItems(RunTime, Arguments).await),
 
-		"storage:updateItems" => Some(StorageUpdateItems(RunTime, Arguments).await),
+		"storage:updateItems" => {
+			Some(StorageUpdateItems(RunTime, Arguments).await)
+		},
 
 		"storage:delete" => Some(StorageDelete(RunTime, Arguments).await),
 
@@ -54,11 +56,29 @@ pub(crate) async fn route(
 			// debounce window.
 			dev_log!("storage", "storage:optimize → flush");
 
-			let GlobalPath = Some((*RunTime.Environment.ApplicationState.GlobalMementoPath.lock()).clone());
+			let GlobalPath = Some(
+				(*RunTime
+					.Environment
+					.ApplicationState
+					.GlobalMementoPath
+					.lock())
+				.clone(),
+			);
 
-			let WorkspacePath = (*RunTime.Environment.ApplicationState.WorkspaceMementoPath.lock()).clone();
+			let WorkspacePath = (*RunTime
+				.Environment
+				.ApplicationState
+				.WorkspaceMementoPath
+				.lock())
+			.clone();
 
-			let GlobalData = (*RunTime.Environment.ApplicationState.Configuration.MementoGlobalStorage.lock()).clone();
+			let GlobalData = (*RunTime
+				.Environment
+				.ApplicationState
+				.Configuration
+				.MementoGlobalStorage
+				.lock())
+			.clone();
 
 			let WorkspaceData = (*RunTime
 				.Environment
@@ -68,7 +88,13 @@ pub(crate) async fn route(
 				.lock())
 			.clone();
 
-			FlushPendingWrites(GlobalPath, WorkspacePath, GlobalData, WorkspaceData).await;
+			FlushPendingWrites(
+				GlobalPath,
+				WorkspacePath,
+				GlobalData,
+				WorkspaceData,
+			)
+			.await;
 
 			Some(Ok(Value::Null))
 		},

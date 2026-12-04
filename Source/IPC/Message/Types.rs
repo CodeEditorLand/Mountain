@@ -94,7 +94,13 @@ impl TauriIPCMessage {
 	///
 	/// ## Returns
 	/// A new TauriIPCMessage with current timestamp
-	pub fn new(channel:String, data:serde_json::Value, sender:Option<String>) -> Self {
+	pub fn new(
+		channel:String,
+
+		data:serde_json::Value,
+
+		sender:Option<String>,
+	) -> Self {
 		Self {
 			channel,
 
@@ -110,7 +116,9 @@ impl TauriIPCMessage {
 	}
 
 	/// Check if message is from a specific sender
-	pub fn is_from(&self, sender:&str) -> bool { self.sender.as_deref() == Some(sender) }
+	pub fn is_from(&self, sender:&str) -> bool {
+		self.sender.as_deref() == Some(sender)
+	}
 
 	/// Get message age in milliseconds
 	pub fn age_ms(&self) -> u64 {
@@ -189,7 +197,8 @@ impl SimpleConnectionStatus {
 ///     Ok(())
 /// }))?;
 /// ```
-pub type ListenerCallback = Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
+pub type ListenerCallback =
+	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
 
 #[cfg(test)]
 mod tests {
@@ -211,7 +220,11 @@ mod tests {
 
 	#[test]
 	fn test_message_age() {
-		let message = TauriIPCMessage::new("test_channel".to_string(), serde_json::json!({}), None);
+		let message = TauriIPCMessage::new(
+			"test_channel".to_string(),
+			serde_json::json!({}),
+			None,
+		);
 
 		// Age should be small (less than 100ms)
 		assert!(message.age_ms() < 100);

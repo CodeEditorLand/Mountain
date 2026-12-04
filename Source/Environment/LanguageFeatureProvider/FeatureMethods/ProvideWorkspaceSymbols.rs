@@ -2,7 +2,10 @@
 //! are registered globally (no document URI), so the first registered
 //! `WorkspaceSymbol` provider is invoked.
 
-use CommonLibrary::{Error::CommonError::CommonError, LanguageFeature::DTO::ProviderType::ProviderType};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	LanguageFeature::DTO::ProviderType::ProviderType,
+};
 use serde_json::{Value, json};
 
 pub(crate) async fn Fn(
@@ -29,9 +32,12 @@ pub(crate) async fn Fn(
 
 	match MatchingRegistration {
 		Some(registration) => {
-			let response =
-				super::InvokeProvider::Fn(environment, &registration, vec![json!(registration.Handle), json!(query)])
-					.await?;
+			let response = super::InvokeProvider::Fn(
+				environment,
+				&registration,
+				vec![json!(registration.Handle), json!(query)],
+			)
+			.await?;
 
 			if response.is_null() { Ok(None) } else { Ok(Some(response)) }
 		},

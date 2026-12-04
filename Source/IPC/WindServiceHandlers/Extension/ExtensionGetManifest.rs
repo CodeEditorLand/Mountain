@@ -16,7 +16,9 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 			Obj.get("fsPath")
 				.and_then(|V| V.as_str())
 				.map(str::to_owned)
-				.or_else(|| Obj.get("path").and_then(|V| V.as_str()).map(str::to_owned))
+				.or_else(|| {
+					Obj.get("path").and_then(|V| V.as_str()).map(str::to_owned)
+				})
 				.unwrap_or_default()
 		},
 
@@ -26,7 +28,9 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 	dev_log!("extensions", "extensions:getManifest vsix={}", VsixPath);
 
 	if VsixPath.is_empty() {
-		return Err("extensions:getManifest: missing VSIX path argument".to_string());
+		return Err(
+			"extensions:getManifest: missing VSIX path argument".to_string()
+		);
 	}
 
 	let Path = std::path::PathBuf::from(&VsixPath);
@@ -37,7 +41,8 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-				"warn: [ExtensionGetManifest] extensions:getManifest failed for '{}': {}",
+				"warn: [ExtensionGetManifest] extensions:getManifest failed \
+				 for '{}': {}",
 				VsixPath,
 				Error
 			);

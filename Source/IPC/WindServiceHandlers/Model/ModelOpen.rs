@@ -16,7 +16,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Uri = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -29,9 +33,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		Uri.clone()
 	};
 
-	let Content = tokio::fs::read_to_string(&FilePath)
-		.await
-		.map_err(|Error| format!("model:open read failed for {}: {}", FilePath, Error))?;
+	let Content =
+		tokio::fs::read_to_string(&FilePath).await.map_err(|Error| {
+			format!("model:open read failed for {}: {}", FilePath, Error)
+		})?;
 
 	let LanguageId = std::path::Path::new(&FilePath)
 		.extension()
@@ -70,7 +75,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	if let Ok(ParsedUri) = url::Url::parse(&Uri) {
 		let Lines:Vec<String> = Content.lines().map(|L| L.to_owned()).collect();
 
-		let Eol = if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
+		let Eol =
+			if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
 
 		let Document = DocumentStateDTO {
 			URI:ParsedUri,
@@ -118,7 +124,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"window.didChangeActiveTextEditor".to_string(),
+
 			serde_json::json!({ "uri": NotifyUri, "languageId": NotifyLang, "version": NotifyVer }),
 		)
 		.await;

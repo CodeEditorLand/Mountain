@@ -123,12 +123,20 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn encrypt_message<T:Serialize>(&self, message:&T) -> Result<EncryptedMessage, String> {
-		let serialized_data = encode_to_vec(message, bincode::config::standard())
-			.map_err(|e| format!("Failed to serialize message: {}", e))?;
+	pub async fn encrypt_message<T:Serialize>(
+		&self,
+
+		message:&T,
+	) -> Result<EncryptedMessage, String> {
+		let serialized_data =
+			encode_to_vec(message, bincode::config::standard())
+				.map_err(|e| format!("Failed to serialize message: {}", e))?;
 
 		if serialized_data.len() > self.config.max_message_size_bytes {
-			return Err(format!("Message too large: {} bytes", serialized_data.len()));
+			return Err(format!(
+				"Message too large: {} bytes",
+				serialized_data.len()
+			));
 		}
 
 		let mut current_key = self.current_key.write().await;
@@ -145,13 +153,19 @@ impl Struct {
 
 		let nonce_slice:&[u8] = &nonce;
 
-		let nonce_array:[u8; NONCE_LEN] = nonce_slice.try_into().map_err(|_| "Invalid nonce length".to_string())?;
+		let nonce_array:[u8; NONCE_LEN] = nonce_slice
+			.try_into()
+			.map_err(|_| "Invalid nonce length".to_string())?;
 
 		let aead_nonce = aead::Nonce::assume_unique_for_key(nonce_array);
 
 		current_key
 			.key
-			.seal_in_place_append_tag(aead_nonce, aead::Aad::empty(), &mut in_out)
+			.seal_in_place_append_tag(
+				aead_nonce,
+				aead::Aad::empty(),
+				&mut in_out,
+			)
 			.map_err(|e| format!("Encryption failed: {}", e))?;
 
 		let hmac_key = self.hmac_key.read().await;
@@ -184,7 +198,11 @@ impl Struct {
 		Ok(encrypted_message)
 	}
 
-	pub async fn decrypt_message<T:for<'de> Deserialize<'de>>(&self, encrypted:&EncryptedMessage) -> Result<T, String> {
+	pub async fn decrypt_message<T:for<'de> Deserialize<'de>>(
+		&self,
+
+		encrypted:&EncryptedMessage,
+	) -> Result<T, String> {
 		let hmac_key = self.hmac_key.read().await;
 
 		let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &hmac_key);
@@ -198,7 +216,9 @@ impl Struct {
 
 		let nonce_slice:&[u8] = &encrypted.nonce;
 
-		let nonce_array:[u8; NONCE_LEN] = nonce_slice.try_into().map_err(|_| "Invalid nonce length".to_string())?;
+		let nonce_array:[u8; NONCE_LEN] = nonce_slice
+			.try_into()
+			.map_err(|_| "Invalid nonce length".to_string())?;
 
 		let nonce = aead::Nonce::assume_unique_for_key(nonce_array);
 
@@ -211,10 +231,14 @@ impl Struct {
 
 		in_out.truncate(plaintext_len);
 
-		let (message, _) = decode_from_slice(&in_out, bincode::config::standard())
-			.map_err(|e| format!("Failed to deserialize message: {}", e))?;
+		let (message, _) =
+			decode_from_slice(&in_out, bincode::config::standard())
+				.map_err(|e| format!("Failed to deserialize message: {}", e))?;
 
-		dev_log!("ipc", "[SecureMessageChannel] Message decrypted successfully");
+		dev_log!(
+			"ipc",
+			"[SecureMessageChannel] Message decrypted successfully"
+		);
 
 		Ok(message)
 	}
@@ -224,9 +248,9 @@ impl Struct {
 
 		let mut new_key_bytes = vec![0u8; 32];
 
-		self.rng
-			.fill(&mut new_key_bytes)
-			.map_err(|e| format!("Failed to generate new encryption key: {}", e))?;
+		self.rng.fill(&mut new_key_bytes).map_err(|e| {
+			format!("Failed to generate new encryption key: {}", e)
+		})?;
 
 		let new_key = EncryptionKey::new(&new_key_bytes)?;
 
@@ -235,7 +259,8 @@ impl Struct {
 
 			let mut previous_keys = self.previous_keys.write().await;
 
-			previous_keys.insert(current_key.key_id.clone(), current_key.clone());
+			previous_keys
+				.insert(current_key.key_id.clone(), current_key.clone());
 
 			*current_key = new_key;
 		}
@@ -247,7 +272,11 @@ impl Struct {
 		Ok(())
 	}
 
-	async fn get_encryption_key(&self, key_id:&str) -> Result<EncryptionKey, String> {
+	async fn get_encryption_key(
+		&self,
+
+		key_id:&str,
+	) -> Result<EncryptionKey, String> {
 		let current_key = self.current_key.read().await;
 
 		if current_key.key_id == key_id {
@@ -266,7 +295,8 @@ impl Struct {
 	async fn start_key_rotation(&self) {
 		let channel = Arc::new(self.clone());
 
-		let rotation_interval = Duration::from_secs(self.config.key_rotation_interval_hours * 3600);
+		let rotation_interval =
+			Duration::from_secs(self.config.key_rotation_interval_hours * 3600);
 
 		let task = tokio::spawn(async move {
 			let mut interval = tokio::time::interval(rotation_interval);
@@ -275,7 +305,12 @@ impl Struct {
 				interval.tick().await;
 
 				if let Err(e) = channel.rotate_keys().await {
-					dev_log!("ipc", "error: [SecureMessageChannel] Automatic key rotation failed: {}", e);
+					dev_log!(
+						"ipc",
+						"error: [SecureMessageChannel] Automatic key rotation \
+						 failed: {}",
+						e
+					);
 				}
 			}
 		});
@@ -288,7 +323,8 @@ impl Struct {
 	}
 
 	async fn cleanup_old_keys(&self) {
-		let rotation_interval = Duration::from_secs(self.config.key_rotation_interval_hours * 3600);
+		let rotation_interval =
+			Duration::from_secs(self.config.key_rotation_interval_hours * 3600);
 
 		let max_age = rotation_interval * 2;
 
@@ -296,7 +332,11 @@ impl Struct {
 
 		previous_keys.retain(|_, key| !key.is_expired(max_age));
 
-		dev_log!("ipc", "[SecureMessageChannel] Cleaned up {} old keys", previous_keys.len());
+		dev_log!(
+			"ipc",
+			"[SecureMessageChannel] Cleaned up {} old keys",
+			previous_keys.len()
+		);
 	}
 
 	pub async fn get_stats(&self) -> SecurityStats {
@@ -307,7 +347,11 @@ impl Struct {
 		SecurityStats {
 			current_key_id:current_key.key_id.clone(),
 
-			current_key_age_seconds:current_key.created_at.elapsed().unwrap_or_default().as_secs(),
+			current_key_age_seconds:current_key
+				.created_at
+				.elapsed()
+				.unwrap_or_default()
+				.as_secs(),
 
 			current_key_usage_count:current_key.usage_count,
 
@@ -317,12 +361,19 @@ impl Struct {
 		}
 	}
 
-	pub async fn validate_message_integrity(&self, encrypted:&EncryptedMessage) -> Result<bool, String> {
-		let message_time = SystemTime::UNIX_EPOCH + Duration::from_millis(encrypted.timestamp);
+	pub async fn validate_message_integrity(
+		&self,
+
+		encrypted:&EncryptedMessage,
+	) -> Result<bool, String> {
+		let message_time =
+			SystemTime::UNIX_EPOCH + Duration::from_millis(encrypted.timestamp);
 
 		let current_time = SystemTime::now();
 
-		if current_time.duration_since(message_time).unwrap_or_default() > Duration::from_secs(300) {
+		if current_time.duration_since(message_time).unwrap_or_default()
+			> Duration::from_secs(300)
+		{
 			return Ok(false);
 		}
 
@@ -330,14 +381,20 @@ impl Struct {
 
 		let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &hmac_key);
 
-		match hmac::verify(&hmac_key, &encrypted.ciphertext, &encrypted.hmac_tag) {
+		match hmac::verify(
+			&hmac_key,
+			&encrypted.ciphertext,
+			&encrypted.hmac_tag,
+		) {
 			Ok(_) => Ok(true),
 
 			Err(_) => Ok(false),
 		}
 	}
 
-	pub fn default_channel() -> Result<Self, String> { Self::new(SecurityConfig::default()) }
+	pub fn default_channel() -> Result<Self, String> {
+		Self::new(SecurityConfig::default())
+	}
 
 	pub fn high_security_channel() -> Result<Self, String> {
 		Self::new(SecurityConfig {
@@ -347,7 +404,9 @@ impl Struct {
 		})
 	}
 
-	pub fn generate_secure_key(key_size_bytes:usize) -> Result<Vec<u8>, String> {
+	pub fn generate_secure_key(
+		key_size_bytes:usize,
+	) -> Result<Vec<u8>, String> {
 		let rng = SystemRandom::new();
 
 		let mut key = vec![0u8; key_size_bytes];
@@ -358,7 +417,9 @@ impl Struct {
 		Ok(key)
 	}
 
-	pub fn calculate_encryption_overhead(_message_size:usize) -> usize { NONCE_LEN + AES_256_GCM.tag_len() + 16 }
+	pub fn calculate_encryption_overhead(_message_size:usize) -> usize {
+		NONCE_LEN + AES_256_GCM.tag_len() + 16
+	}
 
 	pub fn estimate_encrypted_size(original_size:usize) -> usize {
 		original_size + Self::calculate_encryption_overhead(original_size)

@@ -8,7 +8,11 @@ use ::Vine::Generated::{Empty, SetWebviewHtmlRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:SetWebviewHtmlRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:SetWebviewHtmlRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] set_webview_html: handle={} ({} bytes)",
@@ -24,7 +28,11 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:SetWebviewHtmlRequest) -> Re
 		Ok(()) => {},
 
 		Err(Error) => {
-			dev_log!("cocoon", "warn: [CocoonService] set_webview_html trait failed: {}", Error);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] set_webview_html trait failed: {}",
+				Error
+			);
 
 			let _ = Service.environment.ApplicationHandle.emit(
 				"sky://webview/set-html",

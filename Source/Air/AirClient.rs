@@ -7,14 +7,28 @@ pub type AirClient = ::AirLibrary::Client::AirClient::AirClient;
 /// Maps an AirLibrary error to a CommonError.
 pub fn MapAirError(Error:AirError) -> CommonError {
 	match Error {
-		AirError::Authentication(Reason) => CommonError::AccessDenied { Reason },
+		AirError::Authentication(Reason) => {
+			CommonError::AccessDenied { Reason }
+		},
 
-		AirError::Validation(Reason) => CommonError::InvalidArgument { ArgumentName:"AirRequest".to_string(), Reason },
+		AirError::Validation(Reason) => {
+			CommonError::InvalidArgument {
+				ArgumentName:"AirRequest".to_string(),
 
-		AirError::Serialization(Description) => CommonError::SerializationError { Description },
+				Reason,
+			}
+		},
+
+		AirError::Serialization(Description) => {
+			CommonError::SerializationError { Description }
+		},
 
 		AirError::ServiceUnavailable(Description) => {
-			CommonError::ExternalServiceError { ServiceName:"Air".to_string(), Description }
+			CommonError::ExternalServiceError {
+				ServiceName:"Air".to_string(),
+
+				Description,
+			}
 		},
 
 		AirError::Network(Description)
@@ -28,6 +42,8 @@ pub fn MapAirError(Error:AirError) -> CommonError {
 		| AirError::HotReload(Description)
 		| AirError::Connection(Description)
 		| AirError::RateLimit(Description)
-		| AirError::CircuitBreaker(Description) => CommonError::IPCError { Description },
+		| AirError::CircuitBreaker(Description) => {
+			CommonError::IPCError { Description }
+		},
 	}
 }

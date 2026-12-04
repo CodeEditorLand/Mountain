@@ -39,7 +39,10 @@
 /// - Returns LF as default if text doesn't contain CRLF
 pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 	let detected_eol = if TextContent.contains("\r\n") {
-		dev_log!("model", "[AnalyzeTextLinesAndEOL] Detected CRLF line endings");
+		dev_log!(
+			"model",
+			"[AnalyzeTextLinesAndEOL] Detected CRLF line endings"
+		);
 
 		"\r\n"
 	} else {
@@ -48,7 +51,8 @@ pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 		"\n"
 	};
 
-	let lines:Vec<String> = TextContent.split(detected_eol).map(String::from).collect();
+	let lines:Vec<String> =
+		TextContent.split(detected_eol).map(String::from).collect();
 
 	dev_log!(
 		"model",

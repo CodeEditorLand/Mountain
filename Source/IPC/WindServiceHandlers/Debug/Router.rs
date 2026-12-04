@@ -6,7 +6,10 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{arg_string_or, arg_val},
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+		arg_string_or,
+		arg_val,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -24,19 +27,32 @@ fn cocoon_payload(args:Vec<Value>) -> Value {
 }
 
 /// Forward a command result to Cocoon via gRPC.
-async fn forward_to_cocoon(tag:&str, command:&str, arguments:Vec<Value>) -> Result<Value, String> {
+async fn forward_to_cocoon(
+	tag:&str,
+
+	command:&str,
+
+	arguments:Vec<Value>,
+) -> Result<Value, String> {
 	dev_log!("ipc", "{}: {} (→ Cocoon)", tag, command);
 
 	let payload = cocoon_payload(arguments);
 
 	if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
-		Ok(
-			crate::Vine::Client::SendRequest::Fn("cocoon-main", command.to_string(), payload, 10_000)
-				.await
-				.unwrap_or(Value::Null),
+		Ok(crate::Vine::Client::SendRequest::Fn(
+			"cocoon-main",
+			command.to_string(),
+			payload,
+			10_000,
 		)
+		.await
+		.unwrap_or(Value::Null))
 	} else {
-		dev_log!("ipc", "{}: Cocoon disconnected - returning Null fallback", tag);
+		dev_log!(
+			"ipc",
+			"{}: Cocoon disconnected - returning Null fallback",
+			tag
+		);
 
 		Ok(Value::Null)
 	}
@@ -68,6 +84,7 @@ pub(crate) async fn route(
 
 			let StartEffect = crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
 				"Debug.Start",
+
 				DebugStartParams,
 			);
 
@@ -75,12 +92,20 @@ pub(crate) async fn route(
 				match EffectResult {
 					Ok(task) => {
 						if let Err(e) = task(RunTime.clone()).await {
-							dev_log!("exthost", "warn: debug:startDebugging effect failed: {}", e);
+							dev_log!(
+								"exthost",
+								"warn: debug:startDebugging effect failed: {}",
+								e
+							);
 						}
 					},
 
 					Err(e) => {
-						dev_log!("exthost", "warn: debug:startDebugging effect build error: {}", e);
+						dev_log!(
+							"exthost",
+							"warn: debug:startDebugging effect build error: {}",
+							e
+						);
 					},
 				}
 			}
@@ -92,7 +117,9 @@ pub(crate) async fn route(
 		// sky://debug/breakpointsChanged for renderer decorations,
 		// then forward to Cocoon for onDidChangeBreakpoints.
 		"debug:addBreakpoints" => {
-			if let Some(serde_json::Value::Array(RawBreakpoints)) = Arguments.first() {
+			if let Some(serde_json::Value::Array(RawBreakpoints)) =
+				Arguments.first()
+			{
 				let Entries:Vec<crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry> =
 					RawBreakpoints
 						.iter()
@@ -142,7 +169,12 @@ pub(crate) async fn route(
 						.collect();
 
 				if !Entries.is_empty() {
-					RunTime.Environment.ApplicationState.Feature.Debug.AddBreakpoints(Entries);
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.AddBreakpoints(Entries);
 
 					let _ = ApplicationHandle.emit(
 						"sky://debug/breakpointsChanged",
@@ -161,7 +193,12 @@ pub(crate) async fn route(
 		// `debug:getBreakpoints`: served from Mountain's local store;
 		// no Cocoon round-trip needed.
 		"debug:getBreakpoints" => {
-			let Bps = RunTime.Environment.ApplicationState.Feature.Debug.GetBreakpoints();
+			let Bps = RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Debug
+				.GetBreakpoints();
 
 			Some(Ok(json!(Bps)))
 		},
@@ -170,10 +207,18 @@ pub(crate) async fn route(
 		// change event, then forward to Cocoon.
 		"debug:removeBreakpoints" => {
 			if let Some(serde_json::Value::Array(RawIds)) = Arguments.first() {
-				let Ids:Vec<String> = RawIds.iter().filter_map(|V| V.as_str().map(str::to_string)).collect();
+				let Ids:Vec<String> = RawIds
+					.iter()
+					.filter_map(|V| V.as_str().map(str::to_string))
+					.collect();
 
 				if !Ids.is_empty() {
-					RunTime.Environment.ApplicationState.Feature.Debug.RemoveBreakpoints(&Ids);
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.RemoveBreakpoints(&Ids);
 
 					let _ = ApplicationHandle.emit(
 						"sky://debug/breakpointsChanged",
@@ -189,7 +234,9 @@ pub(crate) async fn route(
 			Some(forward_to_cocoon("debug", command, Arguments).await)
 		},
 
-		"debug:stopDebugging" | "debug:getSessions" => Some(forward_to_cocoon("debug", command, Arguments).await),
+		"debug:stopDebugging" | "debug:getSessions" => {
+			Some(forward_to_cocoon("debug", command, Arguments).await)
+		},
 
 		_ => None,
 	}

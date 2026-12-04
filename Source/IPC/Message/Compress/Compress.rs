@@ -81,7 +81,13 @@ impl Compressor {
 	/// - CompressionLevel: 6 (balanced speed/ratio)
 	/// - BatchSize: 10 messages
 	/// - SingleMessageThreshold: 1024 bytes (1KB)
-	pub fn new(CompressionLevel:u32, BatchSize:usize, SingleMessageThreshold:usize) -> Self {
+	pub fn new(
+		CompressionLevel:u32,
+
+		BatchSize:usize,
+
+		SingleMessageThreshold:usize,
+	) -> Self {
 		Self { CompressionLevel, BatchSize, SingleMessageThreshold }
 	}
 
@@ -99,7 +105,11 @@ impl Compressor {
 	/// # Security
 	/// - Validates input size before compression
 	/// - Prevents memory exhaustion via oversized inputs
-	pub fn compress_messages(&self, Messages:&[TauriIPCMessage]) -> Result<Vec<u8>, String> {
+	pub fn compress_messages(
+		&self,
+
+		Messages:&[TauriIPCMessage],
+	) -> Result<Vec<u8>, String> {
 		// Validate input size to prevent memory exhaustion
 		let total_size = std::mem::size_of_val(Messages);
 
@@ -111,8 +121,8 @@ impl Compressor {
 		}
 
 		// Serialize messages to JSON
-		let SerializedMessages =
-			serde_json::to_vec(Messages).map_err(|e| format!("Failed to serialize messages: {}", e))?;
+		let SerializedMessages = serde_json::to_vec(Messages)
+			.map_err(|e| format!("Failed to serialize messages: {}", e))?;
 
 		// Validate serialized size
 		if SerializedMessages.len() > MAX_DECOMPRESSED_SIZE {
@@ -137,16 +147,21 @@ impl Compressor {
 		}
 
 		// Compress using Gzip
-		let mut encoder = GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
+		let mut encoder =
+			GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
 
 		encoder
 			.write_all(&SerializedMessages)
 			.map_err(|e| format!("Failed to write to compressor: {}", e))?;
 
-		let compressed_data = encoder.finish().map_err(|e| format!("Failed to finish compression: {}", e))?;
+		let compressed_data = encoder
+			.finish()
+			.map_err(|e| format!("Failed to finish compression: {}", e))?;
 
 		// Only return compressed if it's smaller than original
-		let compression_ratio = (compressed_data.len() as f64 / SerializedMessages.len() as f64) * 100.0;
+		let compression_ratio = (compressed_data.len() as f64
+			/ SerializedMessages.len() as f64)
+			* 100.0;
 
 		if compressed_data.len() >= SerializedMessages.len() {
 			dev_log!(
@@ -183,7 +198,11 @@ impl Compressor {
 	/// # Security
 	/// - Enforces MAX_DECOMPRESSED_SIZE limit to prevent decompression bomb
 	/// - Validates decompressed data structure before returning
-	pub fn decompress_messages(&self, CompressedData:&[u8]) -> Result<Vec<TauriIPCMessage>, String> {
+	pub fn decompress_messages(
+		&self,
+
+		CompressedData:&[u8],
+	) -> Result<Vec<TauriIPCMessage>, String> {
 		validate_decompression_input(CompressedData.len())?;
 
 		let mut decoder = GzDecoder::new(CompressedData);
@@ -200,7 +219,8 @@ impl Compressor {
 		validate_decompressed_size(bytes_read)?;
 
 		// Deserialize messages
-		serde_json::from_slice(&DecompressedData).map_err(|e| format!("Failed to deserialize messages: {}", e))
+		serde_json::from_slice(&DecompressedData)
+			.map_err(|e| format!("Failed to deserialize messages: {}", e))
 	}
 
 	/// Check if messages should be batched for compression
@@ -210,7 +230,9 @@ impl Compressor {
 	///
 	/// # Returns
 	/// true if batching should be used, false otherwise
-	pub fn should_batch(&self, MessagesCount:usize) -> bool { MessagesCount >= self.BatchSize }
+	pub fn should_batch(&self, MessagesCount:usize) -> bool {
+		MessagesCount >= self.BatchSize
+	}
 
 	/// Check if a single message should be compressed
 	///
@@ -219,9 +241,14 @@ impl Compressor {
 	///
 	/// # Returns
 	/// true if compression should be applied, false otherwise
-	pub fn should_compress_single(&self, Message:&TauriIPCMessage) -> Result<bool, String> {
+	pub fn should_compress_single(
+		&self,
+
+		Message:&TauriIPCMessage,
+	) -> Result<bool, String> {
 		// Serialize to JSON to check size
-		let serialized = serde_json::to_vec(Message).map_err(|e| format!("Failed to serialize message: {}", e))?;
+		let serialized = serde_json::to_vec(Message)
+			.map_err(|e| format!("Failed to serialize message: {}", e))?;
 
 		Ok(serialized.len() >= self.SingleMessageThreshold)
 	}
@@ -288,7 +315,11 @@ mod tests {
 
 	#[test]
 	fn test_message_validation() {
-		let message = TauriIPCMessage::new("test-channel", json!({"test": "data"}), Some("test-sender".to_string()));
+		let message = TauriIPCMessage::new(
+			"test-channel",
+			json!({"test": "data"}),
+			Some("test-sender".to_string()),
+		);
 
 		assert!(message.validate().is_ok());
 
@@ -298,7 +329,8 @@ mod tests {
 		assert!(bad_message.validate().is_err());
 
 		// Test invalid channel characters
-		let bad_message2 = TauriIPCMessage::new("test channel", json!({}), None);
+		let bad_message2 =
+			TauriIPCMessage::new("test channel", json!({}), None);
 
 		assert!(bad_message2.validate().is_err());
 	}
@@ -336,10 +368,14 @@ mod tests {
 		];
 
 		// Compress
-		let compressed = compressor.compress_messages(&messages).expect("Compression failed");
+		let compressed = compressor
+			.compress_messages(&messages)
+			.expect("Compression failed");
 
 		// Decompress
-		let decompressed = compressor.decompress_messages(&compressed).expect("Decompression failed");
+		let decompressed = compressor
+			.decompress_messages(&compressed)
+			.expect("Decompression failed");
 
 		assert_eq!(decompressed.len(), messages.len());
 

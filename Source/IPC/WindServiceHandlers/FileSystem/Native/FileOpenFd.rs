@@ -23,7 +23,10 @@ use std::{
 use serde_json::{Value, json};
 use tokio::fs::File;
 
-use crate::{IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	dev_log,
+};
 
 static NEXT_FD:AtomicU32 = AtomicU32::new(1);
 
@@ -33,7 +36,9 @@ pub struct FdTable {
 
 static FD_TABLE:OnceLock<FdTable> = OnceLock::new();
 
-pub(crate) fn GetFdTable() -> &'static FdTable { FD_TABLE.get_or_init(|| FdTable { Files:Mutex::new(HashMap::new()) }) }
+pub(crate) fn GetFdTable() -> &'static FdTable {
+	FD_TABLE.get_or_init(|| FdTable { Files:Mutex::new(HashMap::new()) })
+}
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let ResourceArg = Arguments.first().ok_or("file:open: missing resource")?;
@@ -42,9 +47,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Opts = Arguments.get(1).and_then(Value::as_object);
 
-	let Create = Opts.and_then(|O| O.get("create")).and_then(Value::as_bool).unwrap_or(false);
+	let Create = Opts
+		.and_then(|O| O.get("create"))
+		.and_then(Value::as_bool)
+		.unwrap_or(false);
 
-	let Truncate = Opts.and_then(|O| O.get("truncate")).and_then(Value::as_bool).unwrap_or(false);
+	let Truncate = Opts
+		.and_then(|O| O.get("truncate"))
+		.and_then(Value::as_bool)
+		.unwrap_or(false);
 
 	let F = if Create {
 		let mut OpenOpts = tokio::fs::OpenOptions::new();

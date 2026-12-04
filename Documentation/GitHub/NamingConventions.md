@@ -1,21 +1,43 @@
 <table>
 	<tr>
-		<td align="left" valign="middle"><h3 align="left">Mountain</h3></td>
-		<td align="left" valign="middle"><h3 align="left">⛰️</h3></td>
-		<td align="left" valign="middle"><h3 align="left">+</h3></td>
+		<td align="left" valign="middle">
+			<h3 align="left">
+				Mountain
+			</h3>
+		</td>
+		<td align="left" valign="middle">
+			<h3 align="left">
+				⛰️
+			</h3>
+		</td>
+		<td align="left" valign="middle">
+			<h3 align="left">
+				+
+			</h3>
+		</td>
 		<td align="left" valign="middle">
 			<h3 align="left">
 				<a href="https://Editor.Land" target="_blank">
 					<picture>
-						<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg">
-						<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg">
-						<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg">
+						<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+						<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+						<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
 					</picture>
 				</a>
 			</h3>
 		</td>
-		<td align="left" valign="middle"><h3 align="left"><a href="https://Editor.Land" target="_blank">Land</a></h3></td>
-		<td align="left" valign="middle"><h3 align="left">🏞️</h3></td>
+		<td align="left" valign="middle">
+			<h3 align="left">
+				<a href="https://Editor.Land" target="_blank">
+					Land
+				</a>
+			</h3>
+		</td>
+		<td align="left" valign="middle">
+			<h3 align="left">
+				🏞️
+			</h3>
+		</td>
 	</tr>
 </table>
 
@@ -451,11 +473,12 @@ std::env::var("PATH")?;
 
 **Checklist** when creating new modules:
 
-1.&#x2001;✅ Add `#![allow(non_snake_case, non_camel_case_types)]` at the top 2.&#x2001;✅ Use
-PascalCase for struct/enum/trait names 3.&#x2001;✅ Use PascalCase for all functions
-and methods 4.&#x2001;✅ Use PascalCase for all fields and variables 5.&#x2001;✅ Align DTO
-fields with Protocol Buffer message fields 6.&#x2001;✅ Use PascalCase for generic type
-parameters with 'T' prefix 7.&#x2001;✅ Use PascalCase for file names
+1.&#x2001;✅ Add `#![allow(non_snake_case, non_camel_case_types)]` at the top
+2.&#x2001;✅ Use PascalCase for struct/enum/trait names 3.&#x2001;✅ Use
+PascalCase for all functions and methods 4.&#x2001;✅ Use PascalCase for all
+fields and variables 5.&#x2001;✅ Align DTO fields with Protocol Buffer message
+fields 6.&#x2001;✅ Use PascalCase for generic type parameters with 'T' prefix
+7.&#x2001;✅ Use PascalCase for file names
 
 **Example**:
 

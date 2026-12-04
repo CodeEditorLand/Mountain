@@ -6,13 +6,23 @@ use ::Vine::Generated::{GetSecretRequest, GetSecretResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:GetSecretRequest) -> Result<Response<GetSecretResponse>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:GetSecretRequest,
+) -> Result<Response<GetSecretResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] get_secret: key={}", Request.key);
 
-	match Service.environment.GetSecret(String::new(), Request.key.clone()).await {
+	match Service
+		.environment
+		.GetSecret(String::new(), Request.key.clone())
+		.await
+	{
 		Ok(Some(Value)) => Ok(Response::new(GetSecretResponse { value:Value })),
 
-		Ok(None) => Ok(Response::new(GetSecretResponse { value:String::new() })),
+		Ok(None) => {
+			Ok(Response::new(GetSecretResponse { value:String::new() }))
+		},
 
 		Err(Error) => {
 			dev_log!(

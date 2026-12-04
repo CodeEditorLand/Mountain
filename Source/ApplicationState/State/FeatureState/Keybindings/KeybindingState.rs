@@ -32,7 +32,10 @@ pub struct KeybindingState {
 
 impl Default for KeybindingState {
 	fn default() -> Self {
-		dev_log!("keybinding", "[KeybindingState] Initializing default keybinding state...");
+		dev_log!(
+			"keybinding",
+			"[KeybindingState] Initializing default keybinding state..."
+		);
 
 		Self { Entries:Arc::new(Mutex::new(Vec::new())) }
 	}
@@ -41,14 +44,31 @@ impl Default for KeybindingState {
 impl KeybindingState {
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
-	pub fn AddKeybinding(&self, CommandId:String, Keybinding:String, When:Option<String>) {
+	pub fn AddKeybinding(
+		&self,
+
+		CommandId:String,
+
+		Keybinding:String,
+
+		When:Option<String>,
+	) {
 		let mut Guard = self.Entries.lock();
 
 		Guard.retain(|E| E.CommandId != CommandId);
 
-		Guard.push(KeybindingEntry { CommandId:CommandId.clone(), Keybinding, When, Source:None });
+		Guard.push(KeybindingEntry {
+			CommandId:CommandId.clone(),
+			Keybinding,
+			When,
+			Source:None,
+		});
 
-		dev_log!("keybinding", "[KeybindingState] Keybinding added for: {}", CommandId);
+		dev_log!(
+			"keybinding",
+			"[KeybindingState] Keybinding added for: {}",
+			CommandId
+		);
 	}
 
 	/// Register a dynamic keybinding owned by a source (extension
@@ -56,12 +76,30 @@ impl KeybindingState {
 	/// for the same command from other sources - an extension contributing
 	/// a binding must not silently erase a user-registered one. It replaces
 	/// only its own previous entry for the same command.
-	pub fn AddKeybindingFromSource(&self, CommandId:String, Keybinding:String, When:Option<String>, Source:String) {
+	pub fn AddKeybindingFromSource(
+		&self,
+
+		CommandId:String,
+
+		Keybinding:String,
+
+		When:Option<String>,
+
+		Source:String,
+	) {
 		let mut Guard = self.Entries.lock();
 
-		Guard.retain(|E| !(E.CommandId == CommandId && E.Source.as_deref() == Some(Source.as_str())));
+		Guard.retain(|E| {
+			!(E.CommandId == CommandId
+				&& E.Source.as_deref() == Some(Source.as_str()))
+		});
 
-		Guard.push(KeybindingEntry { CommandId:CommandId.clone(), Keybinding, When, Source:Some(Source.clone()) });
+		Guard.push(KeybindingEntry {
+			CommandId:CommandId.clone(),
+			Keybinding,
+			When,
+			Source:Some(Source.clone()),
+		});
 
 		dev_log!(
 			"keybinding",
@@ -98,7 +136,11 @@ impl KeybindingState {
 
 		Guard.retain(|E| E.CommandId != CommandId);
 
-		dev_log!("keybinding", "[KeybindingState] Keybinding removed for: {}", CommandId);
+		dev_log!(
+			"keybinding",
+			"[KeybindingState] Keybinding removed for: {}",
+			CommandId
+		);
 	}
 
 	/// Return the resolved keybinding string for a command, or `None`.
@@ -111,5 +153,7 @@ impl KeybindingState {
 	}
 
 	/// Return all registered dynamic keybinding entries.
-	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> { self.Entries.lock().clone() }
+	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
+		self.Entries.lock().clone()
+	}
 }

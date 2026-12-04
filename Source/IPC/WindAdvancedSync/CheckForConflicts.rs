@@ -4,13 +4,22 @@
 
 use std::time::SystemTime;
 
-use crate::IPC::WindAdvancedSync::{DocumentChange, SyncState, WindAdvancedSync};
+use crate::IPC::WindAdvancedSync::{
+	DocumentChange,
+	SyncState,
+	WindAdvancedSync,
+};
 
-pub(crate) async fn Fn(Sync:&WindAdvancedSync, change:&DocumentChange) -> Result<(), String> {
+pub(crate) async fn Fn(
+	Sync:&WindAdvancedSync,
+
+	change:&DocumentChange,
+) -> Result<(), String> {
 	let sync = Sync.document_sync.lock().unwrap_or_else(|e| e.into_inner());
 
 	// Check if document exists and has been modified since last sync
-	if let Some(document) = sync.synchronized_documents.get(&change.document_id) {
+	if let Some(document) = sync.synchronized_documents.get(&change.document_id)
+	{
 		let current_time = SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			.unwrap_or_default()
@@ -28,7 +37,10 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync, change:&DocumentChange) -> Result
 
 		// Check sync state for conflicts
 		if matches!(document.sync_state, SyncState::Conflicted) {
-			return Err(format!("Document {} is in conflicted state", document.document_id));
+			return Err(format!(
+				"Document {} is in conflicted state",
+				document.document_id
+			));
 		}
 	}
 

@@ -7,7 +7,10 @@ use std::{collections::HashMap, fs, path::Path};
 
 use serde_json::Value;
 
-use crate::{ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery, dev_log};
+use crate::{
+	ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery,
+	dev_log,
+};
 
 /// Public entry point for this module.
 pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
@@ -26,7 +29,8 @@ pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
 			serde_json::from_str(&Content).unwrap_or_else(|Error| {
 				dev_log!(
 					"storage",
-					"error: [MementoLoader] Failed to parse JSON from '{}': {}. Attempting recovery.",
+					"error: [MementoLoader] Failed to parse JSON from '{}': \
+					 {}. Attempting recovery.",
 					StorageFilePath.display(),
 					Error
 				);
@@ -40,7 +44,8 @@ pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
 		Err(Error) => {
 			dev_log!(
 				"storage",
-				"error: [MementoLoader] Failed to read '{}': {}. Attempting recovery.",
+				"error: [MementoLoader] Failed to read '{}': {}. Attempting \
+				 recovery.",
 				StorageFilePath.display(),
 				Error
 			);

@@ -5,9 +5,18 @@
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::{IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_bool, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_bool,
+	dev_log,
+};
 
-pub fn Fn(ApplicationHandle:&AppHandle, command:&str, Arguments:&[Value]) -> Result<Value, String> {
+pub fn Fn(
+	ApplicationHandle:&AppHandle,
+
+	command:&str,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
 	let OnTop = arg_bool(Arguments, 0);

@@ -43,8 +43,12 @@ impl RPCModelContentChangeDTO {
 	pub fn IsDeletion(&self) -> bool { self.Text.is_empty() }
 
 	/// Checks if this is an insertion operation (empty range).
-	pub fn IsInsertion(&self) -> bool { self.Range.IsEmpty() && !self.Text.is_empty() }
+	pub fn IsInsertion(&self) -> bool {
+		self.Range.IsEmpty() && !self.Text.is_empty()
+	}
 
 	/// Checks if this is a replacement operation (non-empty range and text).
-	pub fn IsReplacement(&self) -> bool { !self.Range.IsEmpty() && !self.Text.is_empty() }
+	pub fn IsReplacement(&self) -> bool {
+		!self.Range.IsEmpty() && !self.Text.is_empty()
+	}
 }

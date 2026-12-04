@@ -11,4 +11,5 @@ pub struct Struct {
 	pub Count:u64,
 }
 
-pub static DEDUP:Mutex<Struct> = Mutex::new(Struct { LastKey:String::new(), Count:0 });
+pub static DEDUP:Mutex<Struct> =
+	Mutex::new(Struct { LastKey:String::new(), Count:0 });

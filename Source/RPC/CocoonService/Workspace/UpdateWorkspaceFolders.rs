@@ -13,7 +13,11 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:UpdateWorkspaceFoldersRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:UpdateWorkspaceFoldersRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Updating workspace: {} additions, {} removals",
@@ -39,7 +43,11 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:UpdateWorkspaceFoldersReques
 	}
 
 	{
-		let mut Folders = Service.environment.ApplicationState.Workspace.GetWorkspaceFolders();
+		let mut Folders = Service
+			.environment
+			.ApplicationState
+			.Workspace
+			.GetWorkspaceFolders();
 
 		let RemovalURIs:Vec<String> = Request
 			.removals
@@ -52,16 +60,24 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:UpdateWorkspaceFoldersReques
 		let ExistingCount = Folders.len();
 
 		for (Index, Addition) in Request.additions.iter().enumerate() {
-			let URI = Addition.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
+			let URI =
+				Addition.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
 			if let Ok(Parsed) = url::Url::parse(URI) {
-				if let Ok(DTO) = WorkspaceFolderStateDTO::New(Parsed, Addition.name.clone(), ExistingCount + Index) {
+				if let Ok(DTO) = WorkspaceFolderStateDTO::New(
+					Parsed,
+					Addition.name.clone(),
+					ExistingCount + Index,
+				) {
 					Folders.push(DTO);
 				}
 			}
 		}
 
-		UpdateWorkspaceFoldersAndNotify(&Service.environment.ApplicationState.Workspace, Folders);
+		UpdateWorkspaceFoldersAndNotify(
+			&Service.environment.ApplicationState.Workspace,
+			Folders,
+		);
 	}
 
 	Ok(Response::new(Empty {}))

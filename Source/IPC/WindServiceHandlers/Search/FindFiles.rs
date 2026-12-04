@@ -6,22 +6,29 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{arg_bool, arg_bool_true},
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+		arg_bool,
+		arg_bool_true,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use CommonLibrary::Workspace::WorkspaceProvider::WorkspaceProvider;
 
-	let IncludePattern = Arguments
-		.first()
-		.cloned()
-		.ok_or_else(|| "search:findFiles requires include pattern in slot 0".to_string())?;
+	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
+		"search:findFiles requires include pattern in slot 0".to_string()
+	})?;
 
 	let ExcludePattern = Arguments.get(1).cloned().filter(|V| !V.is_null());
 
-	let MaxResults = Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize);
+	let MaxResults =
+		Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize);
 
 	let UseIgnoreFiles = arg_bool_true(&Arguments, 3);
 
@@ -29,14 +36,21 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 	dev_log!(
 		"search",
-		"search:fileSearch delegating to WorkspaceProvider::FindFilesInWorkspace (ignore={}, symlinks={})",
+		"search:fileSearch delegating to \
+		 WorkspaceProvider::FindFilesInWorkspace (ignore={}, symlinks={})",
 		UseIgnoreFiles,
 		FollowSymlinks
 	);
 
 	let Urls = RunTime
 		.Environment
-		.FindFilesInWorkspace(IncludePattern, ExcludePattern, MaxResults, UseIgnoreFiles, FollowSymlinks)
+		.FindFilesInWorkspace(
+			IncludePattern,
+			ExcludePattern,
+			MaxResults,
+			UseIgnoreFiles,
+			FollowSymlinks,
+		)
 		.await
 		.map_err(|Error| Error.to_string())?;
 

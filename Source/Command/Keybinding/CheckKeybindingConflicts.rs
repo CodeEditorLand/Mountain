@@ -12,22 +12,36 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, Keybinding::KeybindingProvider::KeybindingProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Keybinding::KeybindingProvider::KeybindingProvider,
+};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{Environment::Utility::WhenClause, RunTime::ApplicationRunTime::ApplicationRunTime as Runtime, dev_log};
+use crate::{
+	Environment::Utility::WhenClause,
+	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	dev_log,
+};
 
 #[command]
 /// Checks keybinding conflicts.
-pub async fn CheckKeybindingConflicts(ApplicationHandle:AppHandle<Wry>, Keybinding:String) -> Result<Value, String> {
+pub async fn CheckKeybindingConflicts(
+	ApplicationHandle:AppHandle<Wry>,
+
+	Keybinding:String,
+) -> Result<Value, String> {
 	dev_log!("keybinding", "checking conflicts for keybinding: {}", Keybinding);
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
 	let Provider:Arc<dyn KeybindingProvider> = RunTime.Environment.Require();
 
-	let Rules = Provider.GetResolvedKeybinding().await.map_err(|Error| Error.to_string())?;
+	let Rules = Provider
+		.GetResolvedKeybinding()
+		.await
+		.map_err(|Error| Error.to_string())?;
 
 	let Normalized = WhenClause::NormalizeKeyExpression(&Keybinding);
 
@@ -36,9 +50,9 @@ pub async fn CheckKeybindingConflicts(ApplicationHandle:AppHandle<Wry>, Keybindi
 		.map(|All| {
 			All.iter()
 				.filter(|Rule| {
-					Rule.get("key")
-						.and_then(Value::as_str)
-						.is_some_and(|Key| WhenClause::NormalizeKeyExpression(Key) == Normalized)
+					Rule.get("key").and_then(Value::as_str).is_some_and(|Key| {
+						WhenClause::NormalizeKeyExpression(Key) == Normalized
+					})
 				})
 				.map(|Rule| {
 					json!({

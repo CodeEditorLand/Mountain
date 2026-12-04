@@ -9,7 +9,10 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, Secret::SecretProvider::SecretProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Secret::SecretProvider::SecretProvider,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -23,7 +26,8 @@ use crate::Track::Effect::{
 /// ExtensionIdentifier)`.
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	if let Some(Object) = Parameters.as_object() {
-		let Key = Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
+		let Key =
+			Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
 
 		let ExtensionId = Object
 			.get("extension_id")
@@ -43,11 +47,16 @@ fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 }
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"secrets.get" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SecretProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SecretProvider> =
+					run_time.Environment.Require();
 
 				let (Key, ExtensionId) = ExtractSecretKey(&Parameters);
 
@@ -61,12 +70,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"secrets.store" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SecretProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SecretProvider> =
+					run_time.Environment.Require();
 
 				let (Key, ExtensionId) = ExtractSecretKey(&Parameters);
 
 				let SecretValue = if let Some(Object) = Parameters.as_object() {
-					Object.get("value").and_then(Value::as_str).unwrap_or("").to_string()
+					Object
+						.get("value")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string()
 				} else {
 					string_at(&Parameters, 1)
 				};
@@ -81,7 +95,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"secrets.delete" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SecretProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SecretProvider> =
+					run_time.Environment.Require();
 
 				let (Key, ExtensionId) = ExtractSecretKey(&Parameters);
 

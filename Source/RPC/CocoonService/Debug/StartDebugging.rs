@@ -18,9 +18,16 @@ pub async fn Fn(
 
 	Request:StartDebuggingRequest,
 ) -> Result<Response<StartDebuggingResponse>, Status> {
-	dev_log!("cocoon", "[CocoonService] start_debugging: type={}", Request.debug_type);
+	dev_log!(
+		"cocoon",
+		"[CocoonService] start_debugging: type={}",
+		Request.debug_type
+	);
 
-	let SessionIdentifier = format!("debug-{}", NEXT_DEBUG_SESSION_ID.fetch_add(1, Ordering::Relaxed));
+	let SessionIdentifier = format!(
+		"debug-{}",
+		NEXT_DEBUG_SESSION_ID.fetch_add(1, Ordering::Relaxed)
+	);
 
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://debug/start",

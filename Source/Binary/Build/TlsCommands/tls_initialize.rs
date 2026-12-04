@@ -18,7 +18,9 @@ pub async fn tls_initialize(app_handle:AppHandle) -> Result<String, String> {
 
 	let cert_manager = state.clone();
 
-	let mut manager = cert_manager.lock().map_err(|e| format!("Failed to acquire lock: {}", e))?;
+	let mut manager = cert_manager
+		.lock()
+		.map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
 	manager
 		.initialize_ca()

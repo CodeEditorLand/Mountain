@@ -5,7 +5,13 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub async fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
+pub async fn Fn(
+	RequestId:u64,
+
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
 	use CommonLibrary::UserInterface::DTO::OpenDialogOptionsDTO::OpenDialogOptionsDTO;
 
 	let Title = Params
@@ -21,13 +27,27 @@ pub async fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Respon
 
 	match Env.ShowOpenDialog(Some(Options)).await {
 		Ok(Some(Paths)) => {
-			let Uris:Vec<String> = Paths.iter().map(|P| format!("file://{}", P.display())).collect();
+			let Uris:Vec<String> = Paths
+				.iter()
+				.map(|P| format!("file://{}", P.display()))
+				.collect();
 
 			super::super::FileSystem::OkResponse(RequestId, &json!(Uris))
 		},
 
-		Ok(None) => super::super::FileSystem::OkResponse(RequestId, &json!(serde_json::Value::Array(vec![]))),
+		Ok(None) => {
+			super::super::FileSystem::OkResponse(
+				RequestId,
+				&json!(serde_json::Value::Array(vec![])),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => {
+			super::super::FileSystem::ErrResponse(
+				RequestId,
+				-32000,
+				Error.to_string(),
+			)
+		},
 	}
 }

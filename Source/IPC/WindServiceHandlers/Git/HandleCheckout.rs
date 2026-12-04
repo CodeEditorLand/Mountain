@@ -28,7 +28,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		vec!["checkout".to_string(), Treeish]
 	};
 
-	let (ExitCode, _, Stderr) = RunGit(&OperationId, &Argv, Some(&RepoPath)).await?;
+	let (ExitCode, _, Stderr) =
+		RunGit(&OperationId, &Argv, Some(&RepoPath)).await?;
 
 	if ExitCode != 0 {
 		return Err(format!("git checkout failed: {}", Stderr));

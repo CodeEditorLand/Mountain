@@ -1,7 +1,10 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
-		"debug.dap-response" | "Debug.Start" | "Debug.RegisterConfigurationProvider" | "Debug.Stop" => true,
+		"debug.dap-response"
+		| "Debug.Start"
+		| "Debug.RegisterConfigurationProvider"
+		| "Debug.Stop" => true,
 
 		_ => false,
 	}
@@ -9,18 +12,30 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{Debug::DebugService::DebugService, Environment::Requires::Requires};
+use CommonLibrary::{
+	Debug::DebugService::DebugService,
+	Environment::Requires::Requires,
+};
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 use url::Url;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{i64_at_or, str_at, string_at, string_at_or},
+	CreateEffectForRequest::Utilities::Params::{
+		i64_at_or,
+		str_at,
+		string_at,
+		string_at_or,
+	},
 	MappedEffectType::MappedEffect,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		// Cocoon's `Debug/Namespace.ts:63` sends `debug.dap-response` as a
 		// fire-and-forget notification carrying a DAP response message
@@ -31,13 +46,20 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 		// request by `request_seq`. Payload: `{ sessionId, message }`.
 		"debug.dap-response" => {
 			crate::effect!(run_time, {
-				let session_id = Parameters.get("sessionId").and_then(Value::as_str).unwrap_or("").to_string();
+				let session_id = Parameters
+					.get("sessionId")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
 
 				if session_id.is_empty() {
-					return Err("debug.dap-response: missing 'sessionId' field".to_string());
+					return Err("debug.dap-response: missing 'sessionId' \
+					            field"
+						.to_string());
 				}
 
-				let message = Parameters.get("message").cloned().unwrap_or(Value::Null);
+				let message =
+					Parameters.get("message").cloned().unwrap_or(Value::Null);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",
@@ -54,13 +76,21 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Debug.Start" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DebugService> = run_time.Environment.Require();
+				let provider:Arc<dyn DebugService> =
+					run_time.Environment.Require();
 
 				let folder_uri_str = str_at(&Parameters, 0);
 
-				let folder_uri = if folder_uri_str.is_empty() { None } else { Url::parse(folder_uri_str).ok() };
+				let folder_uri = if folder_uri_str.is_empty() {
+					None
+				} else {
+					Url::parse(folder_uri_str).ok()
+				};
 
-				let configuration = Parameters.get(1).cloned().unwrap_or_else(|| json!({ "type": "node" }));
+				let configuration = Parameters
+					.get(1)
+					.cloned()
+					.unwrap_or_else(|| json!({ "type": "node" }));
 
 				provider
 					.StartDebugging(folder_uri, configuration)
@@ -72,7 +102,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Debug.RegisterConfigurationProvider" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DebugService> = run_time.Environment.Require();
+				let provider:Arc<dyn DebugService> =
+					run_time.Environment.Require();
 
 				let debug_type = string_at_or(&Parameters, 0, "node");
 
@@ -81,7 +112,11 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				let sidecar_id = string_at_or(&Parameters, 2, "cocoon-main");
 
 				provider
-					.RegisterDebugConfigurationProvider(debug_type, provider_handle, sidecar_id)
+					.RegisterDebugConfigurationProvider(
+						debug_type,
+						provider_handle,
+						sidecar_id,
+					)
 					.await
 					.map(|_| json!(null))
 					.map_err(|e| e.to_string())
@@ -90,7 +125,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Debug.Stop" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DebugService> = run_time.Environment.Require();
+				let provider:Arc<dyn DebugService> =
+					run_time.Environment.Require();
 
 				let SessionId = string_at(&Parameters, 0);
 

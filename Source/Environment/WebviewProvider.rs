@@ -40,7 +40,10 @@
 
 use std::collections::HashMap;
 
-use CommonLibrary::{Error::CommonError::CommonError, Webview::WebviewProvider::WebviewProvider};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	Webview::WebviewProvider::WebviewProvider,
+};
 use async_trait::async_trait;
 use serde_json::Value;
 
@@ -112,27 +115,57 @@ impl WebviewProvider for MountainEnvironment {
 	}
 
 	/// Disposes a Webview panel and cleans up all associated resources.
-	async fn DisposeWebviewPanel(&self, handle:String) -> Result<(), CommonError> {
+	async fn DisposeWebviewPanel(
+		&self,
+
+		handle:String,
+	) -> Result<(), CommonError> {
 		Lifecycle::dispose_webview_panel_impl(self, handle).await
 	}
 
 	/// Reveals (shows and focuses) a Webview panel.
-	async fn RevealWebviewPanel(&self, handle:String, _show_options_value:Value) -> Result<(), CommonError> {
-		Lifecycle::reveal_webview_panel_impl(self, handle, _show_options_value).await
+	async fn RevealWebviewPanel(
+		&self,
+
+		handle:String,
+
+		_show_options_value:Value,
+	) -> Result<(), CommonError> {
+		Lifecycle::reveal_webview_panel_impl(self, handle, _show_options_value)
+			.await
 	}
 
 	/// Sets Webview options (title, icon, etc.).
-	async fn SetWebviewOptions(&self, handle:String, options_value:Value) -> Result<(), CommonError> {
-		Configuration::set_webview_options_impl(self, handle, options_value).await
+	async fn SetWebviewOptions(
+		&self,
+
+		handle:String,
+
+		options_value:Value,
+	) -> Result<(), CommonError> {
+		Configuration::set_webview_options_impl(self, handle, options_value)
+			.await
 	}
 
 	/// Sets the HTML content of a Webview.
-	async fn SetWebviewHTML(&self, handle:String, html:String) -> Result<(), CommonError> {
+	async fn SetWebviewHTML(
+		&self,
+
+		handle:String,
+
+		html:String,
+	) -> Result<(), CommonError> {
 		Configuration::set_webview_html_impl(self, handle, html).await
 	}
 
 	/// Posts a message to a Webview with proper error handling.
-	async fn PostMessageToWebview(&self, handle:String, message:Value) -> Result<bool, CommonError> {
+	async fn PostMessageToWebview(
+		&self,
+
+		handle:String,
+
+		message:Value,
+	) -> Result<bool, CommonError> {
 		Messaging::post_message_to_webview_impl(self, handle, message).await
 	}
 }

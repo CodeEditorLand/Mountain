@@ -5,7 +5,13 @@
 use super::{TauriIPCMessage, TauriIPCServer};
 use crate::dev_log;
 
-pub(crate) async fn Fn(Server:&TauriIPCServer, channel:&str, data:serde_json::Value) -> Result<(), String> {
+pub(crate) async fn Fn(
+	Server:&TauriIPCServer,
+
+	channel:&str,
+
+	data:serde_json::Value,
+) -> Result<(), String> {
 	let Message = TauriIPCMessage {
 		channel:channel.to_string(),
 

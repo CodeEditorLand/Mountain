@@ -14,12 +14,25 @@ use crate::{
 };
 
 /// Handles terminal environment variable collection via Vine IPC.
-pub async fn TerminalEnvCollectionDispatch(_Service:&MountainVinegRPCService, MethodName:&str, Parameter:&Value) {
-	let Suffix = MethodName.strip_prefix("terminal.envCollection.").unwrap_or(MethodName);
+pub async fn TerminalEnvCollectionDispatch(
+	_Service:&MountainVinegRPCService,
 
-	let (ExtensionId, Variable, ValueStr) = TerminalEnvCollection::ParsePayload(Parameter);
+	MethodName:&str,
 
-	if ExtensionId.is_empty() && Suffix != "clear" && Suffix != "setPersistent" && Suffix != "setDescription" {
+	Parameter:&Value,
+) {
+	let Suffix = MethodName
+		.strip_prefix("terminal.envCollection.")
+		.unwrap_or(MethodName);
+
+	let (ExtensionId, Variable, ValueStr) =
+		TerminalEnvCollection::ParsePayload(Parameter);
+
+	if ExtensionId.is_empty()
+		&& Suffix != "clear"
+		&& Suffix != "setPersistent"
+		&& Suffix != "setDescription"
+	{
 		// Extension id is mandatory for every per-variable op. Without
 		// it we'd land mutations in a global "" bucket that no
 		// extension can ever clear; refuse rather than corrupt state.
@@ -33,30 +46,46 @@ pub async fn TerminalEnvCollectionDispatch(_Service:&MountainVinegRPCService, Me
 	}
 
 	match Suffix {
-		"replace" => TerminalEnvCollection::Replace(&ExtensionId, Variable, ValueStr),
+		"replace" => {
+			TerminalEnvCollection::Replace(&ExtensionId, Variable, ValueStr)
+		},
 
-		"append" => TerminalEnvCollection::Append(&ExtensionId, Variable, ValueStr),
+		"append" => {
+			TerminalEnvCollection::Append(&ExtensionId, Variable, ValueStr)
+		},
 
-		"prepend" => TerminalEnvCollection::Prepend(&ExtensionId, Variable, ValueStr),
+		"prepend" => {
+			TerminalEnvCollection::Prepend(&ExtensionId, Variable, ValueStr)
+		},
 
 		"delete" => TerminalEnvCollection::Delete(&ExtensionId, &Variable),
 
 		"clear" => TerminalEnvCollection::Clear(&ExtensionId),
 
 		"setPersistent" => {
-			let Persistent = Parameter.get("persistent").and_then(|V| V.as_bool()).unwrap_or(false);
+			let Persistent = Parameter
+				.get("persistent")
+				.and_then(|V| V.as_bool())
+				.unwrap_or(false);
 
 			TerminalEnvCollection::SetPersistent(&ExtensionId, Persistent);
 		},
 
 		"setDescription" => {
-			let Description = Parameter.get("description").and_then(|V| V.as_str()).map(|S| S.to_string());
+			let Description = Parameter
+				.get("description")
+				.and_then(|V| V.as_str())
+				.map(|S| S.to_string());
 
 			TerminalEnvCollection::SetDescription(&ExtensionId, Description);
 		},
 
 		Other => {
-			dev_log!("terminal", "warn: [EnvCollection] unknown op '{}'", Other);
+			dev_log!(
+				"terminal",
+				"warn: [EnvCollection] unknown op '{}'",
+				Other
+			);
 		},
 	}
 }

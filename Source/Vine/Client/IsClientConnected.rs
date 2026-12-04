@@ -4,4 +4,6 @@
 //! short-circuit *before* paying the serialization plus lock-acquire cost.
 
 /// Public entry point for this module.
-pub fn Fn(SideCarIdentifier:&str) -> bool { ::Vine::Client::IsClientConnected::Fn(SideCarIdentifier) }
+pub fn Fn(SideCarIdentifier:&str) -> bool {
+	::Vine::Client::IsClientConnected::Fn(SideCarIdentifier)
+}

@@ -1,9 +1,15 @@
 //! Provider lookup and matching utilities.
 
-use CommonLibrary::{Error::CommonError::CommonError, LanguageFeature::DTO::ProviderType::ProviderType};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	LanguageFeature::DTO::ProviderType::ProviderType,
+};
 use url::Url;
 
-use crate::{ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	dev_log,
+};
 
 pub(super) async fn get_matching_provider(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -19,10 +25,13 @@ pub(super) async fn get_matching_provider(
 		.LanguageProviders
 		.lock();
 
-	let open_documents = environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+	let open_documents =
+		environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 	// Derive language: prefer DocumentState record, fall back to URI extension.
-	let LanguageId:String = if let Some(Document) = open_documents.get(document_uri.as_str()) {
+	let LanguageId:String = if let Some(Document) =
+		open_documents.get(document_uri.as_str())
+	{
 		Document.LanguageIdentifier.clone()
 	} else {
 		// Document not yet opened via model:open - infer from file extension.
@@ -60,7 +69,8 @@ pub(super) async fn get_matching_provider(
 		// "typescript" }]   Wildcard:  [{ "language": "*" }]
 		//   Legacy obj: { "language": ["typescript"] }
 		//   Plain str: "*"
-		let Matched = if let Some(SelectorArray) = Provider.Selector.as_array() {
+		let Matched = if let Some(SelectorArray) = Provider.Selector.as_array()
+		{
 			SelectorArray.iter().any(|S| {
 				match S.get("language") {
 					Some(L) if L.as_str() == Some(&LanguageId) => true,
@@ -68,8 +78,10 @@ pub(super) async fn get_matching_provider(
 					Some(L) => {
 						L.as_array()
 							.map(|Arr| {
-								Arr.iter()
-									.any(|Item| Item.as_str() == Some(&LanguageId) || Item.as_str() == Some("*"))
+								Arr.iter().any(|Item| {
+									Item.as_str() == Some(&LanguageId)
+										|| Item.as_str() == Some("*")
+								})
 							})
 							.unwrap_or(false)
 					},
@@ -82,8 +94,10 @@ pub(super) async fn get_matching_provider(
 				|| LangValue
 					.as_array()
 					.map(|Arr| {
-						Arr.iter()
-							.any(|Item| Item.as_str() == Some(&LanguageId) || Item.as_str() == Some("*"))
+						Arr.iter().any(|Item| {
+							Item.as_str() == Some(&LanguageId)
+								|| Item.as_str() == Some("*")
+						})
 					})
 					.unwrap_or(false)
 		} else if let Some(LangStr) = Provider.Selector.as_str() {

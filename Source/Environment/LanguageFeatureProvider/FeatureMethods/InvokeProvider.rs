@@ -19,7 +19,10 @@ use tokio::sync::watch;
 use ::Vine::{Client::SendRequest::FnCancellable, Error::VineError};
 use dashmap::DashMap;
 
-use crate::{ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
+	dev_log,
+};
 
 /// Per-forward timeout, matching the prior `SendRequestToSideCar` budget.
 const FORWARD_TIMEOUT_MILLISECONDS:u64 = 5000;
@@ -31,7 +34,8 @@ pub(crate) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, CommonError> {
-	let rpc_method = format!("$provide{}", registration.ProviderType.to_string());
+	let rpc_method =
+		format!("$provide{}", registration.ProviderType.to_string());
 
 	// Extract renderer-supplied requestId from the fourth argument if present.
 	let RequestIdentifier = arguments
@@ -40,7 +44,11 @@ pub(crate) async fn Fn(
 		.filter(|s| !s.is_empty())
 		.map(String::from);
 
-	let Cancellations = environment.ApplicationState.Feature.LanguageProviderCancellations.clone();
+	let Cancellations = environment
+		.ApplicationState
+		.Feature
+		.LanguageProviderCancellations
+		.clone();
 
 	ForwardCancellable(
 		registration.SideCarIdentifier.clone(),
@@ -123,24 +131,35 @@ pub(crate) async fn ForwardCancellable(
 	match Outcome {
 		Ok(Ok(Response)) => Ok(Response),
 
-		Ok(Err(VineError::RequestCanceled { SideCarIdentifier, MethodName })) => {
+		Ok(Err(VineError::RequestCanceled {
+			SideCarIdentifier,
+			MethodName,
+		})) => {
 			Err(CommonError::IPCError {
-				Description:format!("request canceled: {}::{}", SideCarIdentifier, MethodName),
+				Description:format!(
+					"request canceled: {}::{}",
+					SideCarIdentifier, MethodName
+				),
 			})
 		},
 
-		Ok(Err(Error)) => Err(CommonError::IPCError { Description:Error.to_string() }),
+		Ok(Err(Error)) => {
+			Err(CommonError::IPCError { Description:Error.to_string() })
+		},
 
 		Err(JoinError) => {
 			dev_log!(
 				"grpc",
-				"warn: [InvokeProvider] forward task for '{}::{}' failed to join: {}",
+				"warn: [InvokeProvider] forward task for '{}::{}' failed to \
+				 join: {}",
 				SideCarForLog,
 				MethodForLog,
 				JoinError
 			);
 
-			Err(CommonError::IPCError { Description:format!("forward task join error: {}", JoinError) })
+			Err(CommonError::IPCError {
+				Description:format!("forward task join error: {}", JoinError),
+			})
 		},
 	}
 }

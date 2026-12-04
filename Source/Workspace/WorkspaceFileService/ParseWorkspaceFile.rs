@@ -19,16 +19,24 @@ use crate::{
 };
 
 /// Public entry point for this module.
-pub fn Fn(WorkspaceFilePath:&Path, FileContent:&str) -> Result<Vec<WorkspaceFolderStateDTO>, CommonError> {
-	let Parsed:WorkspaceFile::Struct = serde_json::from_str(FileContent)
-		.map_err(|Error| CommonError::SerializationError { Description:Error.to_string() })?;
+pub fn Fn(
+	WorkspaceFilePath:&Path,
 
-	let WorkspaceFileDirectory = WorkspaceFilePath.parent().ok_or_else(|| {
-		CommonError::FileSystemIO {
-			Path:WorkspaceFilePath.to_path_buf(),
-			Description:"Cannot get parent directory of workspace file".to_string(),
-		}
-	})?;
+	FileContent:&str,
+) -> Result<Vec<WorkspaceFolderStateDTO>, CommonError> {
+	let Parsed:WorkspaceFile::Struct = serde_json::from_str(FileContent)
+		.map_err(|Error| {
+			CommonError::SerializationError { Description:Error.to_string() }
+		})?;
+
+	let WorkspaceFileDirectory =
+		WorkspaceFilePath.parent().ok_or_else(|| {
+			CommonError::FileSystemIO {
+				Path:WorkspaceFilePath.to_path_buf(),
+				Description:"Cannot get parent directory of workspace file"
+					.to_string(),
+			}
+		})?;
 
 	Parsed
 		.folders
@@ -38,14 +46,20 @@ pub fn Fn(WorkspaceFilePath:&Path, FileContent:&str) -> Result<Vec<WorkspaceFold
 			let FolderPath = WorkspaceFileDirectory.join(Entry.path);
 
 			let CanonicalPath =
-				Canonicalize::Fn(&FolderPath).map_err(|_| CommonError::FileSystemNotFound(FolderPath.clone()))?;
+				Canonicalize::Fn(&FolderPath).map_err(|_| {
+					CommonError::FileSystemNotFound(FolderPath.clone())
+				})?;
 
-			let FolderURI = Url::from_directory_path(&CanonicalPath).map_err(|_| {
-				CommonError::InvalidArgument {
-					ArgumentName:"path".into(),
-					Reason:format!("Could not convert path '{}' to URL", CanonicalPath.display()),
-				}
-			})?;
+			let FolderURI =
+				Url::from_directory_path(&CanonicalPath).map_err(|_| {
+					CommonError::InvalidArgument {
+						ArgumentName:"path".into(),
+						Reason:format!(
+							"Could not convert path '{}' to URL",
+							CanonicalPath.display()
+						),
+					}
+				})?;
 
 			let Name = CanonicalPath
 				.file_name()

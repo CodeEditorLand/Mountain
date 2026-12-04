@@ -9,12 +9,21 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_val;
 
-pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Options = arg_val(&Arguments, 0);
 
-	let Message = Options.get("message").and_then(Value::as_str).unwrap_or("").to_string();
+	let Message = Options
+		.get("message")
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
-	let Detail = Options.get("detail").and_then(Value::as_str).map(str::to_string);
+	let Detail =
+		Options.get("detail").and_then(Value::as_str).map(str::to_string);
 
 	let DialogType = Options
 		.get("type")
@@ -22,7 +31,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 		.map(|S| S.to_lowercase())
 		.unwrap_or_default();
 
-	let Title = Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+	let Title =
+		Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
 
 	let Kind = match DialogType.as_str() {
 		"warning" | "warn" => MessageDialogKind::Warning,

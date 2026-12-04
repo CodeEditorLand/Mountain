@@ -37,7 +37,8 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 		.ok_or_else(|| {
 			CommonError::FileSystemNotFound(
 				format!(
-					"Cocoon bootstrap script '{}' not found in resources or relative to executable",
+					"Cocoon bootstrap script '{}' not found in resources or \
+					 relative to executable",
 					super::BOOTSTRAP_SCRIPT_PATH
 				)
 				.into(),
@@ -69,7 +70,10 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 	//    `COCOON_BUNDLE_PROBE` (`../Cocoon/Target/...`) descends into
 	//    `Element/Cocoon/Target/...`.
 	let BundleProbe = path_resolver
-		.resolve("Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js", BaseDirectory::Resource)
+		.resolve(
+			"Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+			BaseDirectory::Resource,
+		)
 		.ok()
 		.filter(|P| P.exists());
 
@@ -77,17 +81,22 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 
 	if BundleProbe.is_none() {
 		if let Some(BootstrapDirectory) = ScriptPath.parent() {
-			let RepoProbePath = BootstrapDirectory.join("../..").join(super::COCOON_BUNDLE_PROBE);
+			let RepoProbePath = BootstrapDirectory
+				.join("../..")
+				.join(super::COCOON_BUNDLE_PROBE);
 
 			if !RepoProbePath.exists() {
 				return Err(CommonError::IPCError {
 					Description:format!(
-						"Cocoon bundle is missing at {}. Run `pnpm run prepublishOnly \
-						 --filter=@codeeditorland/cocoon` (or the full `./Maintain/Debug/Build.sh --profile \
-						 debug-electron`) before launching - node will fail to import without it and Mountain will \
-						 fall into degraded mode with zero extensions available. Root cause is typically an esbuild \
-						 failure in an upstream Cocoon source file or a stale `rm -rf Element/Cocoon/Target` without \
-						 a rebuild.",
+						"Cocoon bundle is missing at {}. Run `pnpm run \
+						 prepublishOnly --filter=@codeeditorland/cocoon` (or \
+						 the full `./Maintain/Debug/Build.sh --profile \
+						 debug-electron`) before launching - node will fail \
+						 to import without it and Mountain will fall into \
+						 degraded mode with zero extensions available. Root \
+						 cause is typically an esbuild failure in an upstream \
+						 Cocoon source file or a stale `rm -rf \
+						 Element/Cocoon/Target` without a rebuild.",
 						RepoProbePath.display()
 					),
 				});
@@ -100,7 +109,10 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 			);
 		}
 	} else {
-		dev_log!("cocoon", "[CocoonManagement] pre-flight OK: bundle in bundle resources");
+		dev_log!(
+			"cocoon",
+			"[CocoonManagement] pre-flight OK: bundle in bundle resources"
+		);
 	}
 
 	Ok(ScriptPath)

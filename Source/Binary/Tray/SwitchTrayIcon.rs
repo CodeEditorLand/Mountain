@@ -68,7 +68,11 @@ use crate::dev_log;
 ///   - If setting the new icon fails
 #[tauri::command]
 pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
-	dev_log!("window", "[UI] [Tray] Switching icon. IsDarkMode: {}", IsDarkMode);
+	dev_log!(
+		"window",
+		"[UI] [Tray] Switching icon. IsDarkMode: {}",
+		IsDarkMode
+	);
 
 	const DARK_ICON_BYTES:&[u8] = include_bytes!("../../../icons/32x32.png");
 
@@ -87,14 +91,31 @@ pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 					match Tray.set_icon(Some(IconImage)) {
 						Ok(()) => {},
 
-						Err(e) => dev_log!("window", "error: [UI] [Tray] Failed to set icon: {}", e),
+						Err(e) => {
+							dev_log!(
+								"window",
+								"error: [UI] [Tray] Failed to set icon: {}",
+								e
+							)
+						},
 					}
 				},
 
-				Err(e) => dev_log!("window", "error: [UI] [Tray] Failed to load icon bytes: {}", e),
+				Err(e) => {
+					dev_log!(
+						"window",
+						"error: [UI] [Tray] Failed to load icon bytes: {}",
+						e
+					)
+				},
 			}
 		},
 
-		None => dev_log!("window", "warn: [UI] [Tray] Tray with ID 'tray' not found."),
+		None => {
+			dev_log!(
+				"window",
+				"warn: [UI] [Tray] Tray with ID 'tray' not found."
+			)
+		},
 	}
 }

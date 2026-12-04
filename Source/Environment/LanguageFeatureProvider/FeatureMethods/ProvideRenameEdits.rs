@@ -3,7 +3,10 @@
 
 use CommonLibrary::{
 	Error::CommonError::CommonError,
-	LanguageFeature::DTO::{PositionDTO::PositionDTO, ProviderType::ProviderType},
+	LanguageFeature::DTO::{
+		PositionDTO::PositionDTO,
+		ProviderType::ProviderType,
+	},
 };
 use serde_json::{Value, json};
 use url::Url;
@@ -17,8 +20,12 @@ pub(crate) async fn Fn(
 
 	new_name:String,
 ) -> Result<Option<Value>, CommonError> {
-	let provider =
-		super::super::ProviderLookup::get_matching_provider(environment, &document_uri, ProviderType::Rename).await?;
+	let provider = super::super::ProviderLookup::get_matching_provider(
+		environment,
+		&document_uri,
+		ProviderType::Rename,
+	)
+	.await?;
 
 	match provider {
 		Some(registration) => {

@@ -9,9 +9,10 @@ use std::time::Duration;
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_ca_certificate_generation() {
-	let manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -24,9 +25,15 @@ async fn test_ca_certificate_generation() {
 	// Verify CA cert is valid PEM
 	let ca_cert_str = String::from_utf8_lossy(&ca_cert);
 
-	assert!(ca_cert_str.contains("-----BEGIN CERTIFICATE-----"), "Should be valid PEM");
+	assert!(
+		ca_cert_str.contains("-----BEGIN CERTIFICATE-----"),
+		"Should be valid PEM"
+	);
 
-	assert!(ca_cert_str.contains("-----END CERTIFICATE-----"), "Should be valid PEM");
+	assert!(
+		ca_cert_str.contains("-----END CERTIFICATE-----"),
+		"Should be valid PEM"
+	);
 
 	println!("CA certificate generated successfully");
 
@@ -37,9 +44,10 @@ async fn test_ca_certificate_generation() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_server_certificate_generation() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA first
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -47,7 +55,10 @@ async fn test_server_certificate_generation() {
 	// Generate server certificate
 	let hostname = "code.editor.land";
 
-	let server_config = manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	let server_config = manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Verify server config is not empty
 	assert!(true, "Server configuration generated successfully");
@@ -59,21 +70,26 @@ async fn test_server_certificate_generation() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_multiple_server_certificates() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
 
 	// Generate multiple server certificates
-	let hostnames = vec!["code.editor.land", "api.editor.land", "cdn.editor.land", "test.editor.land"];
+	let hostnames = vec![
+		"code.editor.land",
+		"api.editor.land",
+		"cdn.editor.land",
+		"test.editor.land",
+	];
 
 	for hostname in hostnames {
-		let server_config = manager
-			.get_server_cert(hostname)
-			.await
-			.expect(&format!("Failed to generate server cert for {}", hostname));
+		let server_config = manager.get_server_cert(hostname).await.expect(
+			&format!("Failed to generate server cert for {}", hostname),
+		);
 
 		println!("Server certificate generated for {}", hostname);
 	}
@@ -85,9 +101,10 @@ async fn test_multiple_server_certificates() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_renewal() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -95,15 +112,23 @@ async fn test_certificate_renewal() {
 	// Generate initial certificate
 	let hostname = "renew.editor.land";
 
-	let server_config1 = manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	let server_config1 = manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Get initial certificate info
-	let info1 = manager.get_server_cert_info(hostname).expect("Should have certificate info");
+	let info1 = manager
+		.get_server_cert_info(hostname)
+		.expect("Should have certificate info");
 
 	println!("Initial certificate valid until: {}", info1.valid_until);
 
 	// Force renewal
-	manager.renew_certificate(hostname).await.expect("Failed to renew certificate");
+	manager
+		.renew_certificate(hostname)
+		.await
+		.expect("Failed to renew certificate");
 
 	// Get renewed certificate info
 	let info2 = manager
@@ -120,9 +145,10 @@ async fn test_certificate_renewal() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_caching() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -130,7 +156,10 @@ async fn test_certificate_caching() {
 	// Generate certificate
 	let hostname = "cache.editor.land";
 
-	let server_config1 = manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	let server_config1 = manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Request same certificate again (should use cache)
 	let server_config2 = manager
@@ -148,9 +177,10 @@ async fn test_certificate_caching() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_info_extraction() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -158,10 +188,15 @@ async fn test_certificate_info_extraction() {
 	// Generate certificate
 	let hostname = "info.editor.land";
 
-	manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Get certificate info
-	let info = manager.get_server_cert_info(hostname).expect("Should have certificate info");
+	let info = manager
+		.get_server_cert_info(hostname)
+		.expect("Should have certificate info");
 
 	println!("Certificate info:");
 
@@ -193,21 +228,23 @@ async fn test_certificate_info_extraction() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_get_all_certificates() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
 
 	// Generate multiple certificates
-	let hostnames = vec!["all1.editor.land", "all2.editor.land", "all3.editor.land"];
+	let hostnames =
+		vec!["all1.editor.land", "all2.editor.land", "all3.editor.land"];
 
 	for hostname in &hostnames {
-		manager
-			.get_server_cert(hostname)
-			.await
-			.expect(&format!("Failed to generate server cert for {}", hostname));
+		manager.get_server_cert(hostname).await.expect(&format!(
+			"Failed to generate server cert for {}",
+			hostname
+		));
 	}
 
 	// Get all certificates
@@ -220,16 +257,21 @@ async fn test_get_all_certificates() {
 	}
 
 	// Should have all certificates
-	assert_eq!(all_certs.len(), hostnames.len(), "Should have all generated certificates");
+	assert_eq!(
+		all_certs.len(),
+		hostnames.len(),
+		"Should have all generated certificates"
+	);
 }
 
 /// Test build_server_config convenience method
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_build_server_config() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -251,9 +293,10 @@ async fn test_build_server_config() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_validity_checking() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -261,12 +304,18 @@ async fn test_certificate_validity_checking() {
 	// Generate certificate
 	let hostname = "validity.editor.land";
 
-	manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// The certificate should be valid (just generated)
 	let ca_cert_pem = manager.get_ca_cert_pem().expect("Should have CA cert");
 
-	assert!(!manager.should_renew(&ca_cert_pem), "Fresh certificate should not need renewal");
+	assert!(
+		!manager.should_renew(&ca_cert_pem),
+		"Fresh certificate should not need renewal"
+	);
 
 	println!("Certificate validity check: VALID");
 }
@@ -275,9 +324,10 @@ async fn test_certificate_validity_checking() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_server_certificate_sans() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -285,17 +335,28 @@ async fn test_server_certificate_sans() {
 	// Generate certificate
 	let hostname = "sans.editor.land";
 
-	manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Get certificate info
-	let info = manager.get_server_cert_info(hostname).expect("Should have certificate info");
+	let info = manager
+		.get_server_cert_info(hostname)
+		.expect("Should have certificate info");
 
 	println!("SANs for {}: {:?}", hostname, info.sans);
 
 	// Verify expected SANs are present
-	assert!(info.sans.contains(&hostname.to_string()), "Should contain hostname");
+	assert!(
+		info.sans.contains(&hostname.to_string()),
+		"Should contain hostname"
+	);
 
-	assert!(info.sans.contains(&"127.0.0.1".to_string()), "Should contain 127.0.0.1");
+	assert!(
+		info.sans.contains(&"127.0.0.1".to_string()),
+		"Should contain 127.0.0.1"
+	);
 
 	assert!(info.sans.contains(&"::1".to_string()), "Should contain ::1");
 }
@@ -304,9 +365,10 @@ async fn test_server_certificate_sans() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_alpn_configuration() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -314,7 +376,10 @@ async fn test_alpn_configuration() {
 	// Generate certificate
 	let hostname = "alpn.editor.land";
 
-	let server_config = manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	let server_config = manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	println!("Server config generated with ALPN support");
 
@@ -325,9 +390,10 @@ async fn test_alpn_configuration() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_chain() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -335,7 +401,10 @@ async fn test_certificate_chain() {
 	// Generate certificate
 	let hostname = "chain.editor.land";
 
-	manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	println!("Certificate chain includes server cert and CA cert");
 
@@ -346,9 +415,10 @@ async fn test_certificate_chain() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_ecdsa_p256_algorithm() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new("test.app")
+			.await
+			.expect("Failed to create certificate manager");
 
 	// Initialize CA
 	manager.initialize_ca().await.expect("Failed to initialize CA");
@@ -356,10 +426,15 @@ async fn test_ecdsa_p256_algorithm() {
 	// Generate certificate
 	let hostname = "ecdsa.editor.land";
 
-	manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Verify info shows ECDSA
-	let info = manager.get_server_cert_info(hostname).expect("Should have certificate info");
+	let info = manager
+		.get_server_cert_info(hostname)
+		.expect("Should have certificate info");
 
 	println!("Certificate algorithm: ECDSA P-256 (consistent with DNSSEC)");
 
@@ -372,9 +447,11 @@ async fn test_ecdsa_p256_algorithm() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_manager_without_ca() {
-	let manager = Binary::Build::CertificateManager::CertificateManager::new("test-no-ca.app")
-		.await
-		.expect("Failed to create certificate manager");
+	let manager = Binary::Build::CertificateManager::CertificateManager::new(
+		"test-no-ca.app",
+	)
+	.await
+	.expect("Failed to create certificate manager");
 
 	// Try to get server cert without initializing CA
 	let hostname = "noca.editor.land";
@@ -393,7 +470,10 @@ async fn test_certificate_manager_without_ca() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_concurrent_certificate_generation() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test-concurrent.app")
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new(
+			"test-concurrent.app",
+		)
 		.await
 		.expect("Failed to create certificate manager");
 
@@ -408,7 +488,9 @@ async fn test_concurrent_certificate_generation() {
 
 		let hostname = format!("concurrent{}.editor.land", i);
 
-		let handle = tokio::spawn(async move { manager_ref.get_server_cert(&hostname).await });
+		let handle = tokio::spawn(async move {
+			manager_ref.get_server_cert(&hostname).await
+		});
 
 		handles.push(handle);
 	}
@@ -423,7 +505,10 @@ async fn test_concurrent_certificate_generation() {
 
 		let cert_result = result.unwrap();
 
-		assert!(cert_result.is_ok(), "Certificate should be generated successfully");
+		assert!(
+			cert_result.is_ok(),
+			"Certificate should be generated successfully"
+		);
 	}
 }
 
@@ -431,7 +516,10 @@ async fn test_concurrent_certificate_generation() {
 #[tokio::test]
 #[ignore] // Ignored by default as it requires keyring access
 async fn test_certificate_expiry_calculation() {
-	let mut manager = Binary::Build::CertificateManager::CertificateManager::new("test-expiry.app")
+	let mut manager =
+		Binary::Build::CertificateManager::CertificateManager::new(
+			"test-expiry.app",
+		)
 		.await
 		.expect("Failed to create certificate manager");
 
@@ -441,10 +529,15 @@ async fn test_certificate_expiry_calculation() {
 	// Generate certificate
 	let hostname = "expiry.editor.land";
 
-	manager.get_server_cert(hostname).await.expect("Failed to generate server cert");
+	manager
+		.get_server_cert(hostname)
+		.await
+		.expect("Failed to generate server cert");
 
 	// Get certificate info
-	let info = manager.get_server_cert_info(hostname).expect("Should have certificate info");
+	let info = manager
+		.get_server_cert_info(hostname)
+		.expect("Should have certificate info");
 
 	println!("Certificate validity period:");
 

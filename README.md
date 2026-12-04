@@ -49,9 +49,12 @@ The Native `Rust`/`Tauri` Desktop Shell for Land 🏞️
 _"Where `Electron` takes 200 ms to open a dialog, `Mountain` takes 2."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Mountain/tree/Current/LICENSE)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Crates.io](https://img.shields.io/crates/v/Mountain.svg)](https://crates.io/crates/Mountain)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Rust Version](https://img.shields.io/badge/Rust-1.95+-orange.svg)](https://www.rust-lang.org/)
-[<img src="https://editor.land/Image/Tauri.svg" width="14" alt="Tauri" />](https://tauri.app/) [![Tauri Version](https://img.shields.io/badge/Tauri-v2-blue.svg)](https://tauri.app/)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Crates.io](https://img.shields.io/crates/v/Mountain.svg)](https://crates.io/crates/Mountain)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.95+-orange.svg)](https://www.rust-lang.org/)
+[<img src="https://editor.land/Image/Tauri.svg" width="14" alt="Tauri" />](https://tauri.app/)
+[![Tauri Version](https://img.shields.io/badge/Tauri-v2-blue.svg)](https://tauri.app/)
 [![gRPC](https://img.shields.io/badge/gRPC-tonic-blueviolet.svg)](https://github.com/hyperium/tonic)
 
 **[Rust API Documentation](https://rust.documentation.mountain.editor.land/)** 📖
@@ -60,14 +63,13 @@ _"Where `Electron` takes 200 ms to open a dialog, `Mountain` takes 2."_
 
 ## Overview 📋
 
-**Mountain** is the foundational `Rust`/`Tauri` backend for the
-**Land** 🏞️ Code Editor. It implements the abstract service
-`trait`s defined in the `Common` 🧑🏻‍🏭 crate, providing native-speed
-implementations for filesystem I/O, process management, secure storage, and
-more. It manages the application lifecycle, orchestrates native OS operations,
-launches and communicates with the `Cocoon` 🦋 (`Node.js`)
-extension host sidecar via `gRPC` 🌿, and serves as the backend for the
-`Wind` 🍃 layer through `Tauri` commands and events.
+**Mountain** is the foundational `Rust`/`Tauri` backend for the **Land** 🏞️ Code
+Editor. It implements the abstract service `trait`s defined in the `Common` 🧑🏻‍🏭
+crate, providing native-speed implementations for filesystem I/O, process
+management, secure storage, and more. It manages the application lifecycle,
+orchestrates native OS operations, launches and communicates with the
+`Cocoon` 🦋 (`Node.js`) extension host sidecar via `gRPC` 🌿, and serves as the
+backend for the `Wind` 🍃 layer through `Tauri` commands and events.
 
 `Electron` ships an entire `Chromium` renderer per window, each carrying a full
 heap. Every OS interaction crosses a serialized JSON IPC pipe. **Mountain**
@@ -81,31 +83,30 @@ fraction of `Electron`'s.
 1. **Be the Native Core** - Act as the primary `Rust` application, leveraging
    `Tauri` to create a lightweight, cross-platform windowing and `WebView` host.
 2. **Provide High-Performance Services** - Implement the abstract service
-   `trait`s defined in the `Common` 🧑🏻‍🏭 crate, offering
-   native-speed implementations for filesystem I/O, process management, secure
-   storage, and more.
+   `trait`s defined in the `Common` 🧑🏻‍🏭 crate, offering native-speed
+   implementations for filesystem I/O, process management, secure storage, and
+   more.
 3. **Orchestrate Sidecars** - Reliably launch, manage, and communicate with the
-   `Cocoon` 🦋 (`Node.js`) extension host sidecar via a robust
-   `gRPC` 🌿 interface.
-4. **Power the User Interface** - Serve as the backend for the
-   `Wind` 🍃 layer, responding to requests via `Tauri` commands
-   and pushing state updates via `Tauri` events.
+   `Cocoon` 🦋 (`Node.js`) extension host sidecar via a robust `gRPC` 🌿
+   interface.
+4. **Power the User Interface** - Serve as the backend for the `Wind` 🍃 layer,
+   responding to requests via `Tauri` commands and pushing state updates via
+   `Tauri` events.
 
 ---
 
 ## Key Features ⛰️
 
 **Declarative Effect System** - Built on a `Rust` `ActionEffect` system defined
-in the `Common` 🧑🏻‍🏭 crate. Business logic is described as
-declarative, composable effects, executed by a central `ApplicationRunTime`.
-Every incoming request (from `Wind` 🍃, `Cocoon` 🦋, or internal
-triggers) maps to an effect that the runtime executes with retry and timeout
-semantics.
+in the `Common` 🧑🏻‍🏭 crate. Business logic is described as declarative, composable
+effects, executed by a central `ApplicationRunTime`. Every incoming request
+(from `Wind` 🍃, `Cocoon` 🦋, or internal triggers) maps to an effect that the
+runtime executes with retry and timeout semantics.
 
-**`gRPC`-Powered IPC** - Hosts a `tonic`-based `gRPC` server (`Vine` 🌿)
-on port 50052 to provide a strongly-typed, high-performance communication
-channel for the `Cocoon` 🦋 extension host. All extension host ↔
-native communication flows through this channel.
+**`gRPC`-Powered IPC** - Hosts a `tonic`-based `gRPC` server (`Vine` 🌿) on port
+50052 to provide a strongly-typed, high-performance communication channel for
+the `Cocoon` 🦋 extension host. All extension host ↔ native communication flows
+through this channel.
 
 **Centralized State Management** - Utilizes a thread-safe, `Tauri`-managed
 `ApplicationState` as the single source of truth for the entire application's
@@ -122,17 +123,17 @@ terminal state serialization for hot reload.
 keys, and extension secrets.
 
 **Robust Command Dispatching** - A central `Track` dispatcher intelligently
-routes all incoming requests from `Wind` 🍃, `Cocoon` 🦋, and
-`Webview` panels to the appropriate native `Environment` provider or
-`ActionEffect`, with permission validation and audit logging.
+routes all incoming requests from `Wind` 🍃, `Cocoon` 🦋, and `Webview` panels
+to the appropriate native `Environment` provider or `ActionEffect`, with
+permission validation and audit logging.
 
 **Extension Management** - Discovery, manifest parsing, and VSIX installation
 for VS Code-compatible extensions. Includes NLS (National Language Support)
 resolution and default configuration merging.
 
-**Over-the-Air Updates** - Integrated update system using the
-`Air` 🪁 daemon for checking, downloading, and applying
-application updates with progress reporting and automatic restart.
+**Over-the-Air Updates** - Integrated update system using the `Air` 🪁 daemon
+for checking, downloading, and applying application updates with progress
+reporting and automatic restart.
 
 ---
 
@@ -140,12 +141,12 @@ application updates with progress reporting and automatic restart.
 
 | Principle                       | Description                                                                                                                                   | Key Components                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                 | `Environment/*` providers                |
+| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                        | `Environment/*` providers                |
 | **Separation of Concerns**      | Isolate service logic into distinct `Environment` provider modules, each responsible for a specific domain (e.g., `FileSystem`, `Documents`). | `Environment/*`, `Command/*`             |
 | **Declarative Logic**           | Express complex operations as `ActionEffect`s, executed by `ApplicationRunTime` - composable, testable, and robust.                           | `RunTime/*`, `Track/*`, `Common`         |
 | **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.               | `ApplicationState/*`                     |
-| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.              | `Vine/*`                                 |
-| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                 | `Binary/*` (invoke handler), `Command/*` |
+| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                     | `Vine/*`                                 |
+| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                        | `Binary/*` (invoke handler), `Command/*` |
 
 ---
 
@@ -209,14 +210,14 @@ graph LR
 
 **Connection paths:**
 
-| Path                                                    | Protocol                                  | Use Case                                      |
-| ------------------------------------------------------- | ----------------------------------------- | --------------------------------------------- |
-| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️ | `tauri::invoke` (IPC)                     | UI command dispatch and event push            |
-| `Cocoon` 🦋 → `Mountain` ⛰️               | `gRPC` over TCP on port 50052             | Extension host ↔ native service calls         |
-| `Mountain` ⛰️ → `Cocoon` 🦋               | `gRPC` notifications via `Vine` 🌿 | State updates, progress, output channels      |
-| `Mountain` ⛰️ → `Wind` 🍃                 | `sky://` Tauri events                     | Real-time UI state synchronization            |
-| `Mountain` ⛰️ → `Air` 🪁                  | `AirClient` gRPC                          | OTA update checks and file downloads          |
-| Environment providers → `Common` 🧑🏻‍🏭              | `trait` implementation                    | Abstract service contracts fulfilled natively |
+| Path                                | Protocol                           | Use Case                                      |
+| ----------------------------------- | ---------------------------------- | --------------------------------------------- |
+| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️  | `tauri::invoke` (IPC)              | UI command dispatch and event push            |
+| `Cocoon` 🦋 → `Mountain` ⛰️         | `gRPC` over TCP on port 50052      | Extension host ↔ native service calls         |
+| `Mountain` ⛰️ → `Cocoon` 🦋         | `gRPC` notifications via `Vine` 🌿 | State updates, progress, output channels      |
+| `Mountain` ⛰️ → `Wind` 🍃           | `sky://` Tauri events              | Real-time UI state synchronization            |
+| `Mountain` ⛰️ → `Air` 🪁            | `AirClient` gRPC                   | OTA update checks and file downloads          |
+| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation             | Abstract service contracts fulfilled natively |
 
 ---
 
@@ -305,12 +306,11 @@ Element/Mountain/
 
 ## In the Land Project 🔌
 
-**Mountain** ⛰️ is the primary consumer of the
-`Common` 🧑🏻‍🏭 crate and a key component in the
-`Land` 🏞️ monorepo. It depends on:
+**Mountain** ⛰️ is the primary consumer of the `Common` 🧑🏻‍🏭 crate and a key
+component in the `Land` 🏞️ monorepo. It depends on:
 
-| Dependency           | Role                                                 |
-| -------------------- | ---------------------------------------------------- |
+| Dependency    | Role                                                 |
+| ------------- | ---------------------------------------------------- |
 | **Common** 🧑🏻‍🏭 | Abstract traits, DTOs, and the `ActionEffect` system |
 | **Echo** 📣   | Work-stealing scheduler for task execution           |
 | **Mist** 🌫️   | Pub/sub message bus for event-driven workflows       |
@@ -320,12 +320,12 @@ Element/Mountain/
 
 **Mountain** ⛰️ connects to:
 
-| Component                              | Protocol                                         | Role                                                 |
-| -------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- |
-| **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events                | UI WebView - command dispatch and state push         |
-| **Cocoon** 🦋                   | `gRPC` via `Vine` 🌿 on port 50052         | Node.js extension host sidecar                       |
-| **Air** 🪁                      | `AirClient` gRPC                                 | Background daemon for file indexing, search, updates |
-| **Grove** 🌳                    | `gRPC` via `Vine` 🌿                      | Native Rust/WASM extension host (future)             |
+| Component                | Protocol                           | Role                                                 |
+| ------------------------ | ---------------------------------- | ---------------------------------------------------- |
+| **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events  | UI WebView - command dispatch and state push         |
+| **Cocoon** 🦋            | `gRPC` via `Vine` 🌿 on port 50052 | Node.js extension host sidecar                       |
+| **Air** 🪁               | `AirClient` gRPC                   | Background daemon for file indexing, search, updates |
+| **Grove** 🌳             | `gRPC` via `Vine` 🌿               | Native Rust/WASM extension host (future)             |
 
 ---
 
@@ -372,12 +372,12 @@ cargo run --release
 
 | Crate / Package        | Purpose                                           |
 | ---------------------- | ------------------------------------------------- |
-| `Common` 🧑🏻‍🏭     | Local path dependency - abstract traits & DTOs    |
-| `Echo` 📣       | Local path dependency - work-stealing scheduler   |
-| `Air` 🪁        | Local path dependency - OTA update daemon client  |
-| `Mist` 🌫️       | Local path dependency - pub/sub message bus       |
-| `Vine` 🌿       | Local path dependency - gRPC protocol definitions |
-| `Cache` 📦      | Local path dependency - memory-mapped caches      |
+| `Common` 🧑🏻‍🏭            | Local path dependency - abstract traits & DTOs    |
+| `Echo` 📣              | Local path dependency - work-stealing scheduler   |
+| `Air` 🪁               | Local path dependency - OTA update daemon client  |
+| `Mist` 🌫️              | Local path dependency - pub/sub message bus       |
+| `Vine` 🌿              | Local path dependency - gRPC protocol definitions |
+| `Cache` 📦             | Local path dependency - memory-mapped caches      |
 | `keyring`              | Secure OS keychain access                         |
 | `log` & `env_logger`   | Structured logging                                |
 | `portable-pty`         | Cross-platform native PTY for integrated terminal |
@@ -394,15 +394,15 @@ cargo run --release
 
 Mountain enforces security at multiple layers:
 
-| Layer                      | Mechanism                                                                                                         |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Process isolation**      | `Cocoon` 🦋 runs as a separate OS process - a crash in an extension does not take down the editor          |
-| **gRPC boundary**          | All extension host ↔ native communication crosses the `Vine` 🌿 `gRPC` protocol with typed messages        |
-| **Permission system**      | `IPC/Permission/` - role-based access control (Admin, Developer, User, Standard) with audit logging               |
-| **Message encryption**     | `IPC/Encryption/SecureChannel` - encrypted message channels with configurable security policies                   |
-| **Secure storage**         | Native OS keychain via `keyring` for secrets, tokens, and credentials                                             |
-| **Certificate management** | `Binary/Build/CertificateManager` - TLS certificate generation, renewal, and health monitoring                    |
-| **Path security**          | `Environment/Utility/PathSecurity` - validates file paths to prevent directory traversal attacks                  |
+| Layer                      | Mechanism                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Process isolation**      | `Cocoon` 🦋 runs as a separate OS process - a crash in an extension does not take down the editor   |
+| **gRPC boundary**          | All extension host ↔ native communication crosses the `Vine` 🌿 `gRPC` protocol with typed messages |
+| **Permission system**      | `IPC/Permission/` - role-based access control (Admin, Developer, User, Standard) with audit logging |
+| **Message encryption**     | `IPC/Encryption/SecureChannel` - encrypted message channels with configurable security policies     |
+| **Secure storage**         | Native OS keychain via `keyring` for secrets, tokens, and credentials                               |
+| **Certificate management** | `Binary/Build/CertificateManager` - TLS certificate generation, renewal, and health monitoring      |
+| **Path security**          | `Environment/Utility/PathSecurity` - validates file paths to prevent directory traversal attacks    |
 
 ---
 
@@ -410,8 +410,8 @@ Mountain enforces security at multiple layers:
 
 Mountain is designed to be compatible with:
 
-| Target               | Integration                                                         |
-| -------------------- | ------------------------------------------------------------------- |
+| Target        | Integration                                                         |
+| ------------- | ------------------------------------------------------------------- |
 | **Wind** 🍃   | Serves as the backend via `Tauri` commands and `sky://` events      |
 | **Cocoon** 🦋 | Communicates via `gRPC` on port 50052 for extension host operations |
 | **Sky** 🌌    | Hosts the `Sky` WebView as the primary UI surface                   |
@@ -426,7 +426,8 @@ Mountain is designed to be compatible with:
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) - application lifecycle, provider registration and gRPC services
+- [Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+  application lifecycle, provider registration and gRPC services
 
 - **[Rust API Documentation](https://rust.documentation.mountain.editor.land/)** 📖
 
@@ -437,20 +438,18 @@ Mountain is designed to be compatible with:
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Internal
   module structure
 - [Deep Dive](Documentation/GitHub/DeepDive.md) - In-depth technical details
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) - Complete
-  documentation index
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  Complete documentation index
 - [Why `Rust`](https://Editor.Land/Doc/why-rust)
 - [Why `Tauri`](https://Editor.Land/Doc/why-tauri)
-- [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) 🦋 - Extension
-  host sidecar
-- [`Grove`](https://github.com/CodeEditorLand/Grove) 🌳 - Native
-  Rust/WASM extension host
+- [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) 🦋 - Extension host
+  sidecar
+- [`Grove`](https://github.com/CodeEditorLand/Grove) 🌳 - Native Rust/WASM
+  extension host
 - [`Vine`](https://github.com/CodeEditorLand/Vine) 🌿 - gRPC protocol
-- [`Echo`](https://github.com/CodeEditorLand/Echo) 📣 - Work-stealing
-  scheduler
+- [`Echo`](https://github.com/CodeEditorLand/Echo) 📣 - Work-stealing scheduler
 - [`Air`](https://github.com/CodeEditorLand/Air) 🪁 - Background daemon
-- [`Mist`](https://github.com/CodeEditorLand/Mist) 🌫️ - Pub/sub message
-  bus
+- [`Mist`](https://github.com/CodeEditorLand/Mist) 🌫️ - Pub/sub message bus
 
 ---
 
@@ -459,7 +458,8 @@ Mountain is designed to be compatible with:
 This project is released into the public domain under the **Creative Commons CC0
 Universal** license. You are free to use, modify, distribute, and build upon
 this work for any purpose, without any restrictions. For the full legal text,
-see the [`LICENSE`](https://github.com/CodeEditorLand/Mountain/tree/Current/LICENSE)
+see the
+[`LICENSE`](https://github.com/CodeEditorLand/Mountain/tree/Current/LICENSE)
 file.
 
 ---
@@ -474,9 +474,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

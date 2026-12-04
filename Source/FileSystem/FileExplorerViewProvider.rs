@@ -20,7 +20,10 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 use url::Url;
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	dev_log,
+};
 
 #[derive(Clone)]
 /// DTO for the enclosing request/response.
@@ -34,7 +37,15 @@ impl Struct {
 	/// new.
 	pub fn New(AppicationHandle:AppHandle) -> Self { Self { AppicationHandle } }
 
-	fn CreateTreeItemDTO(&self, Name:&str, URI:&Url, FileType:FileTypeDTO) -> Value {
+	fn CreateTreeItemDTO(
+		&self,
+
+		Name:&str,
+
+		URI:&Url,
+
+		FileType:FileTypeDTO,
+	) -> Value {
 		json!({
 			"handle": URI.to_string(),
 			"label": { "label": Name },
@@ -58,11 +69,23 @@ impl Struct {
 impl TreeViewProvider for Struct {
 	// Push methods - no-ops for native providers.
 
-	async fn RegisterTreeDataProvider(&self, _ViewIdentifier:String, _Options:Value) -> Result<(), CommonError> {
+	async fn RegisterTreeDataProvider(
+		&self,
+
+		_ViewIdentifier:String,
+
+		_Options:Value,
+	) -> Result<(), CommonError> {
 		Ok(())
 	}
 
-	async fn UnregisterTreeDataProvider(&self, _ViewIdentifier:String) -> Result<(), CommonError> { Ok(()) }
+	async fn UnregisterTreeDataProvider(
+		&self,
+
+		_ViewIdentifier:String,
+	) -> Result<(), CommonError> {
+		Ok(())
+	}
 
 	async fn RevealTreeItem(
 		&self,
@@ -76,11 +99,23 @@ impl TreeViewProvider for Struct {
 		Ok(())
 	}
 
-	async fn RefreshTreeView(&self, _ViewIdentifier:String, _ItemsToRefresh:Option<Value>) -> Result<(), CommonError> {
+	async fn RefreshTreeView(
+		&self,
+
+		_ViewIdentifier:String,
+
+		_ItemsToRefresh:Option<Value>,
+	) -> Result<(), CommonError> {
 		Ok(())
 	}
 
-	async fn SetTreeViewMessage(&self, _ViewIdentifier:String, _Message:Option<String>) -> Result<(), CommonError> {
+	async fn SetTreeViewMessage(
+		&self,
+
+		_ViewIdentifier:String,
+
+		_Message:Option<String>,
+	) -> Result<(), CommonError> {
 		Ok(())
 	}
 
@@ -96,7 +131,13 @@ impl TreeViewProvider for Struct {
 		Ok(())
 	}
 
-	async fn SetTreeViewBadge(&self, _ViewIdentifier:String, _BadgeValue:Option<Value>) -> Result<(), CommonError> {
+	async fn SetTreeViewBadge(
+		&self,
+
+		_ViewIdentifier:String,
+
+		_BadgeValue:Option<Value>,
+	) -> Result<(), CommonError> {
 		Ok(())
 	}
 
@@ -109,7 +150,10 @@ impl TreeViewProvider for Struct {
 
 		_IsExpanded:bool,
 	) -> Result<(), CommonError> {
-		dev_log!("vfs", "[FileExplorer] OnTreeNodeExpanded - native provider no-op");
+		dev_log!(
+			"vfs",
+			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
+		);
 
 		Ok(())
 	}
@@ -121,16 +165,29 @@ impl TreeViewProvider for Struct {
 
 		_SelectedHandles:Vec<String>,
 	) -> Result<(), CommonError> {
-		dev_log!("vfs", "[FileExplorer] OnTreeSelectionChanged - native provider no-op");
+		dev_log!(
+			"vfs",
+			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
+		);
 
 		Ok(())
 	}
 
-	async fn PersistTreeViewState(&self, _ViewIdentifier:String) -> Result<Value, CommonError> {
+	async fn PersistTreeViewState(
+		&self,
+
+		_ViewIdentifier:String,
+	) -> Result<Value, CommonError> {
 		Ok(json!({ "supported": false }))
 	}
 
-	async fn RestoreTreeViewState(&self, _ViewIdentifier:String, _StateValue:Value) -> Result<(), CommonError> {
+	async fn RestoreTreeViewState(
+		&self,
+
+		_ViewIdentifier:String,
+
+		_StateValue:Value,
+	) -> Result<(), CommonError> {
 		Ok(())
 	}
 
@@ -143,7 +200,8 @@ impl TreeViewProvider for Struct {
 
 		ElementHandle:Option<String>,
 	) -> Result<Vec<Value>, CommonError> {
-		let RunTime = self.AppicationHandle.state::<Arc<Runtime>>().inner().clone();
+		let RunTime =
+			self.AppicationHandle.state::<Arc<Runtime>>().inner().clone();
 
 		let AppState = RunTime.Environment.ApplicationState.clone();
 
@@ -167,7 +225,13 @@ impl TreeViewProvider for Struct {
 
 			let RootItems:Vec<Value> = Folders
 				.iter()
-				.map(|Folder| self.CreateTreeItemDTO(&Folder.Name, &Folder.URI, FileTypeDTO::Directory))
+				.map(|Folder| {
+					self.CreateTreeItemDTO(
+						&Folder.Name,
+						&Folder.URI,
+						FileTypeDTO::Directory,
+					)
+				})
 				.collect();
 
 			return Ok(RootItems);
@@ -175,7 +239,8 @@ impl TreeViewProvider for Struct {
 
 		dev_log!("vfs", "[FileExplorer] GetChildren {}", PathToRead.display());
 
-		let Entries:Vec<(String, FileTypeDTO)> = RunTime.Run(ReadDirectory(PathToRead.clone())).await?;
+		let Entries:Vec<(String, FileTypeDTO)> =
+			RunTime.Run(ReadDirectory(PathToRead.clone())).await?;
 
 		Ok(Entries
 			.into_iter()
@@ -189,16 +254,34 @@ impl TreeViewProvider for Struct {
 			.collect())
 	}
 
-	async fn GetTreeItem(&self, _ViewIdentifier:String, ElementHandle:String) -> Result<Value, CommonError> {
+	async fn GetTreeItem(
+		&self,
+
+		_ViewIdentifier:String,
+
+		ElementHandle:String,
+	) -> Result<Value, CommonError> {
 		let URI = Url::parse(&ElementHandle).map_err(|Error| {
-			CommonError::InvalidArgument { ArgumentName:"ElementHandle".into(), Reason:Error.to_string() }
+			CommonError::InvalidArgument {
+				ArgumentName:"ElementHandle".into(),
+				Reason:Error.to_string(),
+			}
 		})?;
 
-		let Name = URI.path_segments().and_then(|S| S.last()).unwrap_or("").to_string();
+		let Name = URI
+			.path_segments()
+			.and_then(|S| S.last())
+			.unwrap_or("")
+			.to_string();
 
-		let IsDirectory = URI.as_str().ends_with('/') || URI.to_file_path().map_or(false, |P| P.is_dir());
+		let IsDirectory = URI.as_str().ends_with('/')
+			|| URI.to_file_path().map_or(false, |P| P.is_dir());
 
-		let FileType = if IsDirectory { FileTypeDTO::Directory } else { FileTypeDTO::File };
+		let FileType = if IsDirectory {
+			FileTypeDTO::Directory
+		} else {
+			FileTypeDTO::File
+		};
 
 		Ok(self.CreateTreeItemDTO(&Name, &URI, FileType))
 	}

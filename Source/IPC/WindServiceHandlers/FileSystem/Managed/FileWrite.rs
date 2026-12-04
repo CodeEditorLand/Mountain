@@ -12,7 +12,11 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let path = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?
@@ -28,7 +32,12 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	let provider:Arc<dyn FileSystemWriter> = RunTime.Environment.Require();
 
 	provider
-		.WriteFile(&PathBuf::from(path), content.as_bytes().to_vec(), true, true)
+		.WriteFile(
+			&PathBuf::from(path),
+			content.as_bytes().to_vec(),
+			true,
+			true,
+		)
 		.await
 		.map_err(|e:CommonError| format!("Failed to write file: {}", e))?;
 

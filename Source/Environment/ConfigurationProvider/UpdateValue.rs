@@ -34,7 +34,12 @@ use CommonLibrary::{
 use serde_json::{Map, Value};
 use tauri::Manager;
 
-use crate::{Environment::Utility, IPC::SkyEmit::LogSkyEmit, RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{
+	Environment::Utility,
+	IPC::SkyEmit::LogSkyEmit,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
+};
 
 /// Updates a configuration value in the appropriate `settings.json` file.
 pub(super) async fn update_configuration_value(
@@ -57,7 +62,11 @@ pub(super) async fn update_configuration_value(
 		target
 	);
 
-	let runtime = environment.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+	let runtime = environment
+		.ApplicationHandle
+		.state::<Arc<ApplicationRunTime>>()
+		.inner()
+		.clone();
 
 	let config_path:PathBuf = match target {
 		// Land treats `UserLocal` and `User` as the same `settings.json`
@@ -72,7 +81,10 @@ pub(super) async fn update_configuration_value(
 				.map(|p| p.join("settings.json"))
 				.map_err(|error| {
 					CommonError::ConfigurationLoad {
-						Description:format!("Could not resolve user config path: {}", error),
+						Description:format!(
+							"Could not resolve user config path: {}",
+							error
+						),
 					}
 				})?
 		},
@@ -85,7 +97,10 @@ pub(super) async fn update_configuration_value(
 				.lock()
 				.clone()
 				.ok_or_else(|| {
-					CommonError::ConfigurationLoad { Description:"No workspace configuration path set".into() }
+					CommonError::ConfigurationLoad {
+						Description:"No workspace configuration path set"
+							.into(),
+					}
 				})?
 		},
 
@@ -95,17 +110,23 @@ pub(super) async fn update_configuration_value(
 		// in `_overrides.resource`; until that's plumbed through the
 		// trait the first folder is the closest stable approximation.
 		ConfigurationTarget::WorkspaceFolder => {
-			let FoldersGuard = environment.ApplicationState.Workspace.WorkspaceFolders.lock();
+			let FoldersGuard =
+				environment.ApplicationState.Workspace.WorkspaceFolders.lock();
 
 			let First = FoldersGuard.first().ok_or_else(|| {
 				CommonError::ConfigurationLoad {
-					Description:"No workspace folders open for WorkspaceFolder target".into(),
+					Description:"No workspace folders open for \
+					             WorkspaceFolder target"
+						.into(),
 				}
 			})?;
 
 			let FolderPath = First.URI.to_file_path().map_err(|_| {
 				CommonError::ConfigurationLoad {
-					Description:format!("Workspace folder URI is not a local path: {}", First.URI),
+					Description:format!(
+						"Workspace folder URI is not a local path: {}",
+						First.URI
+					),
 				}
 			})?;
 
@@ -118,11 +139,15 @@ pub(super) async fn update_configuration_value(
 		// DTO is the same map `GetValue` reads from, so subsequent
 		// `Inspect` / `Get` calls reflect the override immediately.
 		ConfigurationTarget::Memory => {
-			environment.ApplicationState.Configuration.SetGlobalValue(&key, value.clone());
+			environment
+				.ApplicationState
+				.Configuration
+				.SetGlobalValue(&key, value.clone());
 
 			dev_log!(
 				"config",
-				"[ConfigurationProvider] Memory target: stored in-memory value for '{}'",
+				"[ConfigurationProvider] Memory target: stored in-memory \
+				 value for '{}'",
 				key
 			);
 
@@ -133,18 +158,25 @@ pub(super) async fn update_configuration_value(
 		ConfigurationTarget::Default | ConfigurationTarget::Policy => {
 			return Err(CommonError::InvalidArgument {
 				ArgumentName:"target".into(),
-				Reason:format!("Configuration target {:?} is read-only", target),
+				Reason:format!(
+					"Configuration target {:?} is read-only",
+					target
+				),
 			});
 		},
 	};
 
 	// Read the file, modify it, and write it back.
-	let bytes = runtime.Run(ReadFile(config_path.clone())).await.unwrap_or_default();
+	let bytes =
+		runtime.Run(ReadFile(config_path.clone())).await.unwrap_or_default();
 
-	let mut current_config:Value = serde_json::from_slice(&bytes).unwrap_or_else(|_| Value::Object(Map::new()));
+	let mut current_config:Value = serde_json::from_slice(&bytes)
+		.unwrap_or_else(|_| Value::Object(Map::new()));
 
 	if let Value::Object(ref mut RootMap) = current_config {
-		if let Some(LangId) = overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty()) {
+		if let Some(LangId) =
+			overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty())
+		{
 			// Language-scoped override: write into `"[<langId>]": { key: value
 			// }`. This is how VS Code stores per-language defaults:
 			//   `prettier-vscode` sets `"[typescript]": {
@@ -153,7 +185,9 @@ pub(super) async fn update_configuration_value(
 			// {...} }`
 			let ScopeKey = format!("[{}]", LangId);
 
-			let LangScope = RootMap.entry(ScopeKey.clone()).or_insert_with(|| Value::Object(Map::new()));
+			let LangScope = RootMap
+				.entry(ScopeKey.clone())
+				.or_insert_with(|| Value::Object(Map::new()));
 
 			if let Value::Object(LangMap) = LangScope {
 				if value.is_null() {
@@ -163,11 +197,21 @@ pub(super) async fn update_configuration_value(
 						RootMap.remove(&ScopeKey);
 					}
 
-					dev_log!("config", "[ConfigurationProvider] Removed '[{}]' key '{}'", LangId, key);
+					dev_log!(
+						"config",
+						"[ConfigurationProvider] Removed '[{}]' key '{}'",
+						LangId,
+						key
+					);
 				} else {
 					LangMap.insert(key.clone(), value.clone());
 
-					dev_log!("config", "[ConfigurationProvider] Updated '[{}]' key '{}'", LangId, key);
+					dev_log!(
+						"config",
+						"[ConfigurationProvider] Updated '[{}]' key '{}'",
+						LangId,
+						key
+					);
 				}
 			}
 		} else {
@@ -175,11 +219,19 @@ pub(super) async fn update_configuration_value(
 			if value.is_null() {
 				RootMap.remove(&key);
 
-				dev_log!("config", "[ConfigurationProvider] Removed configuration key '{}'", key);
+				dev_log!(
+					"config",
+					"[ConfigurationProvider] Removed configuration key '{}'",
+					key
+				);
 			} else {
 				RootMap.insert(key.clone(), value.clone());
 
-				dev_log!("config", "[ConfigurationProvider] Updated configuration key '{}'", key);
+				dev_log!(
+					"config",
+					"[ConfigurationProvider] Updated configuration key '{}'",
+					key
+				);
 			}
 		}
 	}
@@ -194,7 +246,8 @@ pub(super) async fn update_configuration_value(
 	// Inspect / merge re-reads from disk. Without this, the cached
 	// parse from before this update could stick around for up to
 	// 250 ms and feed stale values to the workbench until expiry.
-	crate::Environment::ConfigurationProvider::Loading::ClearSettingsFileCache();
+	crate::Environment::ConfigurationProvider::Loading::ClearSettingsFileCache(
+	);
 
 	// Re-merge all configurations to update the live state.
 	crate::Environment::ConfigurationProvider::Loading::Fn(environment).await?;
@@ -211,7 +264,8 @@ pub(super) async fn update_configuration_value(
 	) {
 		dev_log!(
 			"config",
-			"warn: [ConfigurationProvider] sky://configuration/changed emit failed: {}",
+			"warn: [ConfigurationProvider] sky://configuration/changed emit \
+			 failed: {}",
 			Error
 		);
 	}
@@ -234,7 +288,8 @@ pub(super) async fn update_configuration_value(
 		{
 			crate::dev_log!(
 				"config",
-				"warn: [ConfigurationProvider] configuration.change Cocoon notify failed: {:?}",
+				"warn: [ConfigurationProvider] configuration.change Cocoon \
+				 notify failed: {:?}",
 				Error
 			);
 		}

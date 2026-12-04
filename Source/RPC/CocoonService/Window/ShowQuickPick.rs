@@ -3,7 +3,10 @@
 //! so the proto response can carry stable `selected_indices`.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{
-	DTO::{QuickPickItemDTO::QuickPickItemDTO, QuickPickOptionsDTO::QuickPickOptionsDTO},
+	DTO::{
+		QuickPickItemDTO::QuickPickItemDTO,
+		QuickPickOptionsDTO::QuickPickOptionsDTO,
+	},
 	UserInterfaceProvider::UserInterfaceProvider,
 };
 use ::Vine::Generated::{ShowQuickPickRequest, ShowQuickPickResponse};
@@ -15,7 +18,11 @@ pub async fn Fn(
 
 	Request:ShowQuickPickRequest,
 ) -> Result<Response<ShowQuickPickResponse>, Status> {
-	dev_log!("cocoon", "[CocoonService] show_quick_pick: {} items", Request.items.len());
+	dev_log!(
+		"cocoon",
+		"[CocoonService] show_quick_pick: {} items",
+		Request.items.len()
+	);
 
 	let Items:Vec<QuickPickItemDTO> = Request
 		.items
@@ -60,13 +67,19 @@ pub async fn Fn(
 				})
 				.collect();
 
-			Ok(Response::new(ShowQuickPickResponse { selected_indices:SelectedIndices }))
+			Ok(Response::new(ShowQuickPickResponse {
+				selected_indices:SelectedIndices,
+			}))
 		},
 
 		Ok(None) => Ok(Response::new(ShowQuickPickResponse::default())),
 
 		Err(Error) => {
-			dev_log!("cocoon", "warn: [CocoonService] show_quick_pick failed: {}", Error);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] show_quick_pick failed: {}",
+				Error
+			);
 
 			Ok(Response::new(ShowQuickPickResponse::default()))
 		},

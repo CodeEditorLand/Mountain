@@ -8,23 +8,42 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 impl ApplicationRunTime {
 	/// Saves application state.
 	pub async fn SaveApplicationState(&self) -> Result<(), CommonError> {
-		dev_log!("lifecycle", "[ApplicationRunTime] Saving application state...");
+		dev_log!(
+			"lifecycle",
+			"[ApplicationRunTime] Saving application state..."
+		);
 
-		let GlobalMementoGuard = self.Environment.ApplicationState.Configuration.MementoGlobalStorage.lock();
+		let GlobalMementoGuard = self
+			.Environment
+			.ApplicationState
+			.Configuration
+			.MementoGlobalStorage
+			.lock();
 
-		let GlobalMementoPath = self.Environment.ApplicationState.GlobalMementoPath.lock().clone();
+		let GlobalMementoPath =
+			self.Environment.ApplicationState.GlobalMementoPath.lock().clone();
 
 		if let Some(Parent) = GlobalMementoPath.parent() {
 			if !Parent.exists() {
-				std::fs::create_dir_all(Parent)
-					.map_err(|E| CommonError::FileSystemIO { Path:Parent.to_path_buf(), Description:E.to_string() })?;
+				std::fs::create_dir_all(Parent).map_err(|E| {
+					CommonError::FileSystemIO {
+						Path:Parent.to_path_buf(),
+						Description:E.to_string(),
+					}
+				})?;
 			}
 		}
 
 		let MementoJSON = serde_json::to_string_pretty(&*GlobalMementoGuard)
-			.map_err(|E| CommonError::SerializationError { Description:E.to_string() })?;
+			.map_err(|E| {
+				CommonError::SerializationError { Description:E.to_string() }
+			})?;
 
-		std::fs::write(&GlobalMementoPath, MementoJSON)
-			.map_err(|E| CommonError::FileSystemIO { Path:GlobalMementoPath.clone(), Description:E.to_string() })
+		std::fs::write(&GlobalMementoPath, MementoJSON).map_err(|E| {
+			CommonError::FileSystemIO {
+				Path:GlobalMementoPath.clone(),
+				Description:E.to_string(),
+			}
+		})
 	}
 }

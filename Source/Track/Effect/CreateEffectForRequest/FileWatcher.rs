@@ -13,7 +13,10 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, FileSystem::FileWatcherProvider::FileWatcherProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	FileSystem::FileWatcherProvider::FileWatcherProvider,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -23,11 +26,16 @@ use crate::Track::Effect::{
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"FileWatcher.Register" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn FileWatcherProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn FileWatcherProvider> =
+					run_time.Environment.Require();
 
 				// Cocoon's `NextProviderHandle()` returns a number;
 				// older callers pass a string. Accept both shapes
@@ -49,7 +57,12 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					.filter(|Pat| !Pat.is_empty());
 
 				provider
-					.RegisterWatcher(Handle, std::path::PathBuf::from(Root), IsRecursive, Pattern)
+					.RegisterWatcher(
+						Handle,
+						std::path::PathBuf::from(Root),
+						IsRecursive,
+						Pattern,
+					)
 					.await
 					.map(|_| json!(null))
 					.map_err(|e| e.to_string())
@@ -58,7 +71,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"FileWatcher.Unregister" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn FileWatcherProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn FileWatcherProvider> =
+					run_time.Environment.Require();
 
 				let Handle = match Parameters.get(0) {
 					Some(Value::String(S)) => S.clone(),

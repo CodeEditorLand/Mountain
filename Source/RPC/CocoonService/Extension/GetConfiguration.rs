@@ -37,7 +37,11 @@ pub async fn Fn(
 		},
 
 		Err(Error) => {
-			dev_log!("cocoon", "warn: [CocoonService] get_configuration failed: {}", Error);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] get_configuration failed: {}",
+				Error
+			);
 
 			Ok(Response::new(GetConfigurationResponse::default()))
 		},

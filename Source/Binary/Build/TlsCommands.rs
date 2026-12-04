@@ -51,7 +51,8 @@ mod tests {
 
 		let json = serde_json::to_string(&status).unwrap();
 
-		let deserialized:CertificateStatus = serde_json::from_str(&json).unwrap();
+		let deserialized:CertificateStatus =
+			serde_json::from_str(&json).unwrap();
 
 		assert_eq!(deserialized.exists, status.exists);
 	}

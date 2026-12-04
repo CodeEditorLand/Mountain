@@ -55,7 +55,10 @@ use std::{
 use serde_json::Value;
 use zip::ZipArchive;
 
-use crate::{ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
+	dev_log,
+};
 
 /// Everything an IPC handler needs after a successful install.
 #[derive(Debug)]
@@ -109,14 +112,19 @@ const PAYLOAD_PREFIX:&str = "extension/";
 /// Open `VsixPath` and install its payload under `InstallRoot`. On success the
 /// caller receives the new identifier, install directory, and a DTO ready
 /// for `ScannedExtensionCollection::AddOrUpdate`.
-pub fn InstallVsix(VsixPath:&Path, InstallRoot:&Path) -> Result<InstallOutcome, InstallError> {
+pub fn InstallVsix(
+	VsixPath:&Path,
+
+	InstallRoot:&Path,
+) -> Result<InstallOutcome, InstallError> {
 	if !VsixPath.exists() {
 		return Err(InstallError::SourceMissing(VsixPath.to_path_buf()));
 	}
 
 	let Facts = ReadManifestFacts(VsixPath)?;
 
-	let InstalledAt = InstallRoot.join(format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version));
+	let InstalledAt = InstallRoot
+		.join(format!("{}.{}-{}", Facts.Publisher, Facts.Name, Facts.Version));
 
 	let Identifier = format!("{}.{}", Facts.Publisher, Facts.Name);
 
@@ -141,23 +149,31 @@ pub fn InstallVsix(VsixPath:&Path, InstallRoot:&Path) -> Result<InstallOutcome, 
 
 			dev_log!(
 				"extensions",
-				"[VsixInstaller] Reinstall no-op - '{}' v{} already present at {}",
+				"[VsixInstaller] Reinstall no-op - '{}' v{} already present \
+				 at {}",
 				Identifier,
 				Facts.Version,
 				InstalledAt.display()
 			);
 
-			return Ok(InstallOutcome { Identifier, Version:Facts.Version, InstalledAt, Description });
+			return Ok(InstallOutcome {
+				Identifier,
+				Version:Facts.Version,
+				InstalledAt,
+				Description,
+			});
 		}
 
 		// Corrupt / partial previous install - wipe and re-extract below.
 		dev_log!(
 			"extensions",
-			"[VsixInstaller] Existing install at {} is unreadable - wiping and reinstalling",
+			"[VsixInstaller] Existing install at {} is unreadable - wiping \
+			 and reinstalling",
 			InstalledAt.display()
 		);
 
-		fs::remove_dir_all(&InstalledAt).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+		fs::remove_dir_all(&InstalledAt)
+			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 	}
 
 	CreateParent(&InstalledAt)?;
@@ -174,7 +190,12 @@ pub fn InstallVsix(VsixPath:&Path, InstallRoot:&Path) -> Result<InstallOutcome, 
 		InstalledAt.display()
 	);
 
-	Ok(InstallOutcome { Identifier, Version:Facts.Version, InstalledAt, Description })
+	Ok(InstallOutcome {
+		Identifier,
+		Version:Facts.Version,
+		InstalledAt,
+		Description,
+	})
 }
 
 /// Delete the install directory. Returns `Ok` if the path was already absent.
@@ -189,9 +210,14 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 		return Ok(());
 	}
 
-	fs::remove_dir_all(InstallDir).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+	fs::remove_dir_all(InstallDir)
+		.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 
-	dev_log!("extensions", "[VsixInstaller] Uninstalled {}", InstallDir.display());
+	dev_log!(
+		"extensions",
+		"[VsixInstaller] Uninstalled {}",
+		InstallDir.display()
+	);
 
 	Ok(())
 }
@@ -220,9 +246,11 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 /// version/displayName for the preview UI, and NLS keys would require
 /// unpacking `package.nls.json` from the archive too).
 pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
-	let Archive = File::open(VsixPath).map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+	let Archive = File::open(VsixPath)
+		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
-	let mut Archive = ZipArchive::new(Archive).map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+	let mut Archive = ZipArchive::new(Archive)
+		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
 	let mut Entry = Archive
 		.by_name(MANIFEST_ENTRY)
@@ -234,10 +262,15 @@ pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
 		.read_to_string(&mut Raw)
 		.map_err(|Error| InstallError::ManifestMissing(Error.to_string()))?;
 
-	serde_json::from_str(&Raw).map_err(|Error| InstallError::ManifestMissing(Error.to_string()))
+	serde_json::from_str(&Raw)
+		.map_err(|Error| InstallError::ManifestMissing(Error.to_string()))
 }
 
-fn ReadStringField(Manifest:&Value, Field:&'static str) -> Result<String, InstallError> {
+fn ReadStringField(
+	Manifest:&Value,
+
+	Field:&'static str,
+) -> Result<String, InstallError> {
 	Manifest
 		.get(Field)
 		.and_then(|Value| Value.as_str())
@@ -248,18 +281,26 @@ fn ReadStringField(Manifest:&Value, Field:&'static str) -> Result<String, Instal
 
 fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
 	if let Some(Parent) = InstalledAt.parent() {
-		fs::create_dir_all(Parent).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+		fs::create_dir_all(Parent)
+			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 	}
 
 	Ok(())
 }
 
-fn ExtractPayload(VsixPath:&Path, InstalledAt:&Path) -> Result<(), InstallError> {
-	let Archive = File::open(VsixPath).map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+fn ExtractPayload(
+	VsixPath:&Path,
 
-	let mut Archive = ZipArchive::new(Archive).map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+	InstalledAt:&Path,
+) -> Result<(), InstallError> {
+	let Archive = File::open(VsixPath)
+		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
-	fs::create_dir_all(InstalledAt).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+	let mut Archive = ZipArchive::new(Archive)
+		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
+
+	fs::create_dir_all(InstalledAt)
+		.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 
 	for Index in 0..Archive.len() {
 		let mut Entry = Archive
@@ -287,22 +328,31 @@ fn ExtractPayload(VsixPath:&Path, InstalledAt:&Path) -> Result<(), InstallError>
 		let RejectTraversal = !Target.starts_with(&CanonicalInstall);
 
 		if RejectTraversal {
-			return Err(InstallError::ArchiveRead(format!("zip-slip entry rejected: {}", EntryName)));
+			return Err(InstallError::ArchiveRead(format!(
+				"zip-slip entry rejected: {}",
+				EntryName
+			)));
 		}
 
 		if Entry.is_dir() {
-			fs::create_dir_all(&Target).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+			fs::create_dir_all(&Target).map_err(|Error| {
+				InstallError::FilesystemIO(Error.to_string())
+			})?;
 
 			continue;
 		}
 
 		if let Some(Parent) = Target.parent() {
-			fs::create_dir_all(Parent).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+			fs::create_dir_all(Parent).map_err(|Error| {
+				InstallError::FilesystemIO(Error.to_string())
+			})?;
 		}
 
-		let mut Output = File::create(&Target).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+		let mut Output = File::create(&Target)
+			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 
-		io::copy(&mut Entry, &mut Output).map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+		io::copy(&mut Entry, &mut Output)
+			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
 
 		// Preserve Unix executable bits recorded in the VSIX. Extensions
 		// that ship platform-native binaries (openai.chatgpt's `codex`,
@@ -314,7 +364,8 @@ fn ExtractPayload(VsixPath:&Path, InstalledAt:&Path) -> Result<(), InstallError>
 		{
 			use std::os::unix::fs::PermissionsExt;
 
-			let PermissionBits = Entry.unix_mode().map(|Mode| Mode & 0o777).unwrap_or(0);
+			let PermissionBits =
+				Entry.unix_mode().map(|Mode| Mode & 0o777).unwrap_or(0);
 
 			// Promote executable bit whenever the payload is a native
 			// binary the extension will spawn. Heuristics, in order:
@@ -335,9 +386,17 @@ fn ExtractPayload(VsixPath:&Path, InstalledAt:&Path) -> Result<(), InstallError>
 			// `adapter/`, native-host `native/`. Match any path
 			// segment, not just the leading one - many VSIXes nest
 			// like `out/server/...` or `dist/bin/...`.
-			let IsBinPath = Stripped
-				.split('/')
-				.any(|Segment| matches!(Segment, "bin" | "server" | "tools" | "omnisharp" | "adapter" | "native"));
+			let IsBinPath = Stripped.split('/').any(|Segment| {
+				matches!(
+					Segment,
+					"bin"
+						| "server"
+						| "tools"
+						| "omnisharp"
+						| "adapter"
+						| "native"
+				)
+			});
 
 			let HasExecBit = PermissionBits & 0o111 != 0;
 
@@ -349,12 +408,14 @@ fn ExtractPayload(VsixPath:&Path, InstalledAt:&Path) -> Result<(), InstallError>
 				match std::fs::File::open(&Target).and_then(|mut Handle| {
 					use std::io::Read as IoRead;
 
-					IoRead::read(&mut Handle, &mut Probe).map(|BytesRead| (BytesRead, Probe))
+					IoRead::read(&mut Handle, &mut Probe)
+						.map(|BytesRead| (BytesRead, Probe))
 				}) {
 					Ok((BytesRead, Bytes)) if BytesRead >= 2 => {
 						let Shebang = &Bytes[..2] == b"#!";
 
-						let ElfMagic = BytesRead >= 4 && &Bytes[..4] == b"\x7FELF";
+						let ElfMagic =
+							BytesRead >= 4 && &Bytes[..4] == b"\x7FELF";
 
 						let MachMagic = BytesRead >= 4
 							&& matches!(
@@ -380,7 +441,10 @@ fn ExtractPayload(VsixPath:&Path, InstalledAt:&Path) -> Result<(), InstallError>
 				(PermissionBits | 0o644) & 0o755
 			};
 
-			let _ = fs::set_permissions(&Target, fs::Permissions::from_mode(FinalMode));
+			let _ = fs::set_permissions(
+				&Target,
+				fs::Permissions::from_mode(FinalMode),
+			);
 		}
 	}
 
@@ -406,7 +470,10 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 			return false;
 		};
 
-		matches!(Name, "bin" | "server" | "tools" | "omnisharp" | "adapter" | "native")
+		matches!(
+			Name,
+			"bin" | "server" | "tools" | "omnisharp" | "adapter" | "native"
+		)
 	}
 
 	fn LooksExecutable(Target:&Path, RelativeFromRoot:&Path) -> bool {
@@ -495,7 +562,12 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 
 			let Promoted = (Mode | 0o755) & 0o755;
 
-			if std::fs::set_permissions(&Path, std::fs::Permissions::from_mode(Promoted)).is_ok() {
+			if std::fs::set_permissions(
+				&Path,
+				std::fs::Permissions::from_mode(Promoted),
+			)
+			.is_ok()
+			{
 				*Healed += 1;
 			}
 		}
@@ -515,24 +587,32 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	}
 }
 
-fn BuildDescription(InstalledAt:&Path) -> Result<ExtensionDescriptionStateDTO, InstallError> {
+fn BuildDescription(
+	InstalledAt:&Path,
+) -> Result<ExtensionDescriptionStateDTO, InstallError> {
 	let ManifestPath = InstalledAt.join("package.json");
 
-	let Raw = fs::read_to_string(&ManifestPath).map_err(|Error| InstallError::ManifestMissing(Error.to_string()))?;
-
-	let mut ManifestValue:Value =
-		serde_json::from_str(&Raw).map_err(|Error| InstallError::ManifestMissing(Error.to_string()))?;
-
-	let mut Description:ExtensionDescriptionStateDTO = serde_json::from_value(ManifestValue.clone())
+	let Raw = fs::read_to_string(&ManifestPath)
 		.map_err(|Error| InstallError::ManifestMissing(Error.to_string()))?;
 
+	let mut ManifestValue:Value = serde_json::from_str(&Raw)
+		.map_err(|Error| InstallError::ManifestMissing(Error.to_string()))?;
+
+	let mut Description:ExtensionDescriptionStateDTO =
+		serde_json::from_value(ManifestValue.clone()).map_err(|Error| {
+			InstallError::ManifestMissing(Error.to_string())
+		})?;
+
 	Description.ExtensionLocation = serde_json::to_value(
-		url::Url::from_directory_path(InstalledAt)
-			.unwrap_or_else(|_| url::Url::parse("file:///").expect("file:/// is a valid URL")),
+		url::Url::from_directory_path(InstalledAt).unwrap_or_else(|_| {
+			url::Url::parse("file:///").expect("file:/// is a valid URL")
+		}),
 	)
 	.unwrap_or(Value::Null);
 
-	if Description.Identifier == Value::Null || Description.Identifier == Value::Object(Default::default()) {
+	if Description.Identifier == Value::Null
+		|| Description.Identifier == Value::Object(Default::default())
+	{
 		let Identifier = if Description.Publisher.is_empty() {
 			Description.Name.clone()
 		} else {

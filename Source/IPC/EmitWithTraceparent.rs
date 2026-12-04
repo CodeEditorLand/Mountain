@@ -19,7 +19,13 @@ use tauri::{AppHandle, Emitter};
 ///
 /// Release builds: `cfg!(debug_assertions)` short-circuits to a plain
 /// `app_handle.emit(...)` so no traceparent bytes ship to production.
-pub fn Fn<R:tauri::Runtime>(ApplicationHandle:&AppHandle<R>, EventName:&str, Payload:Value) -> tauri::Result<()> {
+pub fn Fn<R:tauri::Runtime>(
+	ApplicationHandle:&AppHandle<R>,
+
+	EventName:&str,
+
+	Payload:Value,
+) -> tauri::Result<()> {
 	if !cfg!(debug_assertions) {
 		return ApplicationHandle.emit(EventName, Payload);
 	}

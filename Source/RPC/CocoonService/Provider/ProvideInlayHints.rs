@@ -16,7 +16,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let R = Request.range.as_ref();
 
@@ -29,7 +30,10 @@ pub async fn Fn(
 
 	let Forward = Service.environment.ProvideInlayHints(DocumentURI, RangeDTO);
 
-	let Outcome = match Service.RunCancellable("ProvideInlayHints", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideInlayHints", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
 		None => return Ok(Response::new(ProvideInlayHintsResponse::default())),
@@ -38,6 +42,8 @@ pub async fn Fn(
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideInlayHintsResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("Inlay hints failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!("Inlay hints failed: {}", Error)))
+		},
 	}
 }

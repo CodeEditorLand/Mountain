@@ -10,7 +10,11 @@ use CommonLibrary::{
 use serde_json::json;
 use tauri::Emitter;
 
-use crate::{ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO, Environment::Utility, dev_log};
+use crate::{
+	ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO,
+	Environment::Utility,
+	dev_log,
+};
 
 /// Registers a new tree data provider.
 pub(super) async fn register_tree_data_provider(
@@ -26,8 +30,13 @@ pub(super) async fn register_tree_data_provider(
 		view_identifier
 	);
 
-	let options_dto:TreeViewOptionsDTO = serde_json::from_value(options.clone())
-		.map_err(|error| CommonError::InvalidArgument { ArgumentName:"Options".into(), Reason:error.to_string() })?;
+	let options_dto:TreeViewOptionsDTO =
+		serde_json::from_value(options.clone()).map_err(|error| {
+			CommonError::InvalidArgument {
+				ArgumentName:"Options".into(),
+				Reason:error.to_string(),
+			}
+		})?;
 
 	// For now, assume all extension providers come from the main sidecar.
 	let side_car_identifier = "cocoon-main".to_string();
@@ -68,7 +77,9 @@ pub(super) async fn register_tree_data_provider(
 			SkyEvent::TreeViewCreate.AsStr(),
 			json!({ "viewId": view_identifier, "options": options }),
 		)
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+		.map_err(|Error| {
+			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+		})?;
 
 	Ok(())
 }
@@ -93,6 +104,11 @@ pub(super) async fn unregister_tree_data_provider(
 		.remove(&view_identifier);
 
 	env.ApplicationHandle
-		.emit(SkyEvent::TreeViewDispose.AsStr(), json!({ "viewId": view_identifier }))
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })
+		.emit(
+			SkyEvent::TreeViewDispose.AsStr(),
+			json!({ "viewId": view_identifier }),
+		)
+		.map_err(|Error| {
+			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+		})
 }

@@ -73,7 +73,11 @@ pub async fn DispatchFrontendCommand<R:Runtime>(
 
 	Argument:Value,
 ) -> Result<Value, String> {
-	dev_log!("ipc", "[Track/FrontendCommand] Dispatching frontend command: {}", Command);
+	dev_log!(
+		"ipc",
+		"[Track/FrontendCommand] Dispatching frontend command: {}",
+		Command
+	);
 
 	match CreateEffectForRequest(&ApplicationHandle, &Command, Argument) {
 		Ok(EffectFn) => {
@@ -85,7 +89,8 @@ pub async fn DispatchFrontendCommand<R:Runtime>(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
-				"error: [Track/FrontendCommand] Failed to create effect for command '{}': {}",
+				"error: [Track/FrontendCommand] Failed to create effect for \
+				 command '{}': {}",
 				Command,
 				Error
 			);

@@ -38,20 +38,30 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				Err(e) => {
 					error_count += 1;
 
-					dev_log!("ipc", "error: [WindAdvancedSync] Failed to apply document change: {}", e);
+					dev_log!(
+						"ipc",
+						"error: [WindAdvancedSync] Failed to apply document \
+						 change: {}",
+						e
+					);
 
 					// ERROR HANDLING: Exponential backoff on consecutive
 					// failures
 					consecutive_failures += 1;
 
 					if consecutive_failures >= max_consecutive_failures {
-						dev_log!("lifecycle", "Too many consecutive failures, slowing sync interval");
+						dev_log!(
+							"lifecycle",
+							"Too many consecutive failures, slowing sync \
+							 interval"
+						);
 
 						// Reduce sync frequency to 30-second interval to
 						// prevent system overload
 						// during persistent error conditions (circuit breaker
 						// pattern).
-						interval = tokio::time::interval(Duration::from_secs(30));
+						interval =
+							tokio::time::interval(Duration::from_secs(30));
 					}
 				},
 			}
@@ -74,7 +84,8 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 		dev_log!(
 			"ipc",
-			"[WindAdvancedSync] Document sync completed: {} success, {} errors, {:.2}ms",
+			"[WindAdvancedSync] Document sync completed: {} success, {} \
+			 errors, {:.2}ms",
 			success_count,
 			error_count,
 			sync_duration.as_millis()

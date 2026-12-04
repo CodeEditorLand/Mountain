@@ -25,10 +25,15 @@ impl Default for LifecyclePhaseState {
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-			"[LifecyclePhaseState] Initializing default lifecycle state (phase 1: Starting)..."
+			"[LifecyclePhaseState] Initializing default lifecycle state \
+			 (phase 1: Starting)..."
 		);
 
-		Self { CurrentPhase:Arc::new(Mutex::new(1)), PhaseNotify:Arc::new(Notify::new()) }
+		Self {
+			CurrentPhase:Arc::new(Mutex::new(1)),
+
+			PhaseNotify:Arc::new(Notify::new()),
+		}
 	}
 }
 
@@ -41,7 +46,12 @@ impl LifecyclePhaseState {
 		let mut Guard = self.CurrentPhase.lock();
 
 		if NewPhase > *Guard {
-			dev_log!("lifecycle", "[LifecyclePhaseState] Phase advanced: {} → {}", *Guard, NewPhase);
+			dev_log!(
+				"lifecycle",
+				"[LifecyclePhaseState] Phase advanced: {} → {}",
+				*Guard,
+				NewPhase
+			);
 
 			*Guard = NewPhase;
 
@@ -56,7 +66,13 @@ impl LifecyclePhaseState {
 	/// long-running services (extension discovery, telemetry, heavy
 	/// providers) until the editor is fully restored. Mirrors VS Code's
 	/// `ILifecycleService.onDidChangePhase` signal.
-	pub fn AdvanceAndBroadcast<R:tauri::Runtime>(&self, NewPhase:Phase, ApplicationHandle:&tauri::AppHandle<R>) {
+	pub fn AdvanceAndBroadcast<R:tauri::Runtime>(
+		&self,
+
+		NewPhase:Phase,
+
+		ApplicationHandle:&tauri::AppHandle<R>,
+	) {
 		// Local `use tauri::Emitter` removed - now routed through
 		// `LogSkyEmit` which carries the trait import internally.
 		let Previous = self.GetPhase();
@@ -93,7 +109,8 @@ impl LifecyclePhaseState {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged emit failed: {}",
+					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
+					 emit failed: {}",
 					Error
 				)
 			},

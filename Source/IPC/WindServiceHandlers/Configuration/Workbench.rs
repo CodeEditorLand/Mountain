@@ -6,7 +6,11 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, _Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	_Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use CommonLibrary::{
 		Configuration::{
 			ConfigurationProvider::ConfigurationProvider,
@@ -20,7 +24,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, _Arguments:Vec<Value>) -> Resul
 	let config = provider
 		.GetConfigurationValue(None, ConfigurationOverridesDTO::default())
 		.await
-		.map_err(|Error| format!("Failed to get workbench configuration: {}", Error))?;
+		.map_err(|Error| {
+			format!("Failed to get workbench configuration: {}", Error)
+		})?;
 
 	dev_log!("config", "workbench config retrieved");
 

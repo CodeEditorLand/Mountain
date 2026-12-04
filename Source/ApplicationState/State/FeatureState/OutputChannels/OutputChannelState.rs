@@ -34,7 +34,10 @@ use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
 
-use crate::{ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO,
+	dev_log,
+};
 
 /// Output channels state containing channels by ID.
 #[derive(Clone)]
@@ -45,7 +48,10 @@ pub struct OutputChannelState {
 
 impl Default for OutputChannelState {
 	fn default() -> Self {
-		dev_log!("output", "[OutputChannelState] Initializing default output channel state...");
+		dev_log!(
+			"output",
+			"[OutputChannelState] Initializing default output channel state..."
+		);
 
 		Self { OutputChannels:Arc::new(Mutex::new(HashMap::new())) }
 	}
@@ -53,10 +59,14 @@ impl Default for OutputChannelState {
 
 impl OutputChannelState {
 	/// Gets all output channels.
-	pub fn GetAll(&self) -> HashMap<String, OutputChannelStateDTO> { self.OutputChannels.lock().clone() }
+	pub fn GetAll(&self) -> HashMap<String, OutputChannelStateDTO> {
+		self.OutputChannels.lock().clone()
+	}
 
 	/// Gets an output channel by its ID.
-	pub fn Get(&self, id:&str) -> Option<OutputChannelStateDTO> { self.OutputChannels.lock().get(id).cloned() }
+	pub fn Get(&self, id:&str) -> Option<OutputChannelStateDTO> {
+		self.OutputChannels.lock().get(id).cloned()
+	}
 
 	/// Adds or updates an output channel.
 	pub fn AddOrUpdate(&self, id:String, channel:OutputChannelStateDTO) {
@@ -73,7 +83,11 @@ impl OutputChannelState {
 
 		guard.remove(id);
 
-		dev_log!("output", "[OutputChannelState] Output channel removed: {}", id);
+		dev_log!(
+			"output",
+			"[OutputChannelState] Output channel removed: {}",
+			id
+		);
 	}
 
 	/// Clears all output channels.
@@ -89,5 +103,7 @@ impl OutputChannelState {
 	pub fn Count(&self) -> usize { self.OutputChannels.lock().len() }
 
 	/// Checks if an output channel exists.
-	pub fn Contains(&self, id:&str) -> bool { self.OutputChannels.lock().contains_key(id) }
+	pub fn Contains(&self, id:&str) -> bool {
+		self.OutputChannels.lock().contains_key(id)
+	}
 }

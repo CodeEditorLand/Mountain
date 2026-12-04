@@ -12,7 +12,10 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{AppHandle, State, Wry, command};
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 
 #[command]
 /// Ons tree view expansion changed.
@@ -29,5 +32,7 @@ pub async fn OnTreeViewExpansionChanged(
 ) -> Result<Value, String> {
 	dev_log!("commands", "warn: OnTreeViewExpansionChanged not implemented");
 
-	Ok(json!({ "success": false, "error": "OnTreeNodeExpanded method not implemented" }))
+	Ok(
+		json!({ "success": false, "error": "OnTreeNodeExpanded method not implemented" }),
+	)
 }

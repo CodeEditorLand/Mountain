@@ -95,7 +95,10 @@ impl ConnectionState {
 	/// ## Returns
 	/// Current timestamp as seconds since Unix epoch
 	pub fn UpdateActivity(&self) -> u64 {
-		let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+		let now = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap_or_default()
+			.as_secs();
 
 		match self.LastActivity.lock() {
 			Ok(mut activity) => {
@@ -118,7 +121,10 @@ impl ConnectionState {
 	/// ## Returns
 	/// True if connection has exceeded timeout, false otherwise
 	pub fn IsTimedOut(&self) -> bool {
-		let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+		let now = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap_or_default()
+			.as_secs();
 
 		match self.LastActivity.lock() {
 			Ok(activity) => {
@@ -142,7 +148,12 @@ impl ConnectionState {
 		let handle = match self.AppHandle.lock() {
 			Ok(h) => h.clone(),
 
-			Err(e) => return Err(format!("Failed to acquire app handle lock: {}", e)),
+			Err(e) => {
+				return Err(format!(
+					"Failed to acquire app handle lock: {}",
+					e
+				));
+			},
 		};
 
 		let handle = match handle {
@@ -159,9 +170,9 @@ impl ConnectionState {
 			timestamp:self.UpdateActivity(),
 		};
 
-		handle
-			.emit("ipc:connection_status", event)
-			.map_err(|e| format!("Failed to emit connection status event: {}", e))?;
+		handle.emit("ipc:connection_status", event).map_err(|e| {
+			format!("Failed to emit connection status event: {}", e)
+		})?;
 
 		Ok(())
 	}
@@ -201,8 +212,13 @@ impl ConnectionState {
 		};
 
 		format!(
-			"Connection[id: {}, connected: {}, timed_out: {}, last_activity: {}, timeout: {}s]",
-			self.ConnectionId, connected, timed_out, last_activity, self.TimeoutSeconds
+			"Connection[id: {}, connected: {}, timed_out: {}, last_activity: \
+			 {}, timeout: {}s]",
+			self.ConnectionId,
+			connected,
+			timed_out,
+			last_activity,
+			self.TimeoutSeconds
 		)
 	}
 }

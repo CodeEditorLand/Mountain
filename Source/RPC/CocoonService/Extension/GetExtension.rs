@@ -2,7 +2,11 @@
 //! the gRPC `ExtensionInfo` shape.
 use tonic::{Response, Status};
 use CommonLibrary::ExtensionManagement::ExtensionManagementService::ExtensionManagementService;
-use ::Vine::Generated::{ExtensionInfo, GetExtensionRequest, GetExtensionResponse};
+use ::Vine::Generated::{
+	ExtensionInfo,
+	GetExtensionRequest,
+	GetExtensionResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -11,7 +15,11 @@ pub async fn Fn(
 
 	Request:GetExtensionRequest,
 ) -> Result<Response<GetExtensionResponse>, Status> {
-	dev_log!("cocoon", "[CocoonService] get_extension: {}", Request.extension_id);
+	dev_log!(
+		"cocoon",
+		"[CocoonService] get_extension: {}",
+		Request.extension_id
+	);
 
 	let Found = Service
 		.environment
@@ -23,8 +31,16 @@ pub async fn Fn(
 	let Info = Found.map(|Value| {
 		ExtensionInfo {
 			id:Request.extension_id,
-			display_name:Value.get("Name").and_then(|V| V.as_str()).unwrap_or("").to_string(),
-			version:Value.get("Version").and_then(|V| V.as_str()).unwrap_or("").to_string(),
+			display_name:Value
+				.get("Name")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string(),
+			version:Value
+				.get("Version")
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+				.to_string(),
 			is_active:true,
 			extension_path:Value
 				.get("ExtensionLocation")

@@ -19,9 +19,9 @@ static DERIVED_KEY:OnceLock<Option<[u8; 32]>> = OnceLock::new();
 /// that callers can propagate the failure instead of encrypting with a
 /// predictable constant.
 pub fn Fn() -> Result<[u8; 32], String> {
-	DERIVED_KEY
-		.get_or_init(ComputeKey)
-		.ok_or_else(|| "encryption unavailable: machine ID lookup failed".to_string())
+	DERIVED_KEY.get_or_init(ComputeKey).ok_or_else(|| {
+		"encryption unavailable: machine ID lookup failed".to_string()
+	})
 }
 
 fn ComputeKey() -> Option<[u8; 32]> {
@@ -85,7 +85,12 @@ fn ReadMachineId() -> Option<String> {
 		use std::process::Command;
 
 		if let Ok(Out) = Command::new("reg")
-			.args(["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"])
+			.args([
+				"query",
+				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+				"/v",
+				"MachineGuid",
+			])
 			.output()
 		{
 			let S = String::from_utf8_lossy(&Out.stdout);

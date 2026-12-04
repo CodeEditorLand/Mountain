@@ -20,21 +20,37 @@ pub async fn process_get_memory_info() -> Result<Value, String> {
 
 				let Parts:Vec<&str> = Text.split_whitespace().collect();
 
-				let Rss = Parts.first().and_then(|V| V.parse::<u64>().ok()).unwrap_or(0) * 1024;
+				let Rss = Parts
+					.first()
+					.and_then(|V| V.parse::<u64>().ok())
+					.unwrap_or(0)
+					* 1024;
 
-				let _Vsz = Parts.get(1).and_then(|V| V.parse::<u64>().ok()).unwrap_or(0) * 1024;
+				let _Vsz = Parts
+					.get(1)
+					.and_then(|V| V.parse::<u64>().ok())
+					.unwrap_or(0)
+					* 1024;
 
 				Ok(json!({ "private": Rss, "shared": 0, "residentSet": Rss }))
 			},
 
-			Err(_) => Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 })),
+			Err(_) => {
+				Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 }))
+			},
 		}
 	}
 
 	#[cfg(target_os = "windows")]
 	{
 		let Output = std::process::Command::new("tasklist")
-			.args(["/FI", &format!("PID eq {}", std::process::id()), "/FO", "CSV", "/NH"])
+			.args([
+				"/FI",
+				&format!("PID eq {}", std::process::id()),
+				"/FO",
+				"CSV",
+				"/NH",
+			])
 			.output();
 
 		match Output {
@@ -52,10 +68,14 @@ pub async fn process_get_memory_info() -> Result<Value, String> {
 
 				let MemBytes = MemKb * 1024;
 
-				Ok(json!({ "private": MemBytes, "shared": 0, "residentSet": MemBytes }))
+				Ok(
+					json!({ "private": MemBytes, "shared": 0, "residentSet": MemBytes }),
+				)
 			},
 
-			Err(_) => Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 })),
+			Err(_) => {
+				Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 }))
+			},
 		}
 	}
 
@@ -67,11 +87,23 @@ pub async fn process_get_memory_info() -> Result<Value, String> {
 
 				let PageSize:u64 = 4096;
 
-				let _Vsz = Parts.first().and_then(|V| V.parse::<u64>().ok()).unwrap_or(0) * PageSize;
+				let _Vsz = Parts
+					.first()
+					.and_then(|V| V.parse::<u64>().ok())
+					.unwrap_or(0)
+					* PageSize;
 
-				let Rss = Parts.get(1).and_then(|V| V.parse::<u64>().ok()).unwrap_or(0) * PageSize;
+				let Rss = Parts
+					.get(1)
+					.and_then(|V| V.parse::<u64>().ok())
+					.unwrap_or(0)
+					* PageSize;
 
-				let Shared = Parts.get(2).and_then(|V| V.parse::<u64>().ok()).unwrap_or(0) * PageSize;
+				let Shared = Parts
+					.get(2)
+					.and_then(|V| V.parse::<u64>().ok())
+					.unwrap_or(0)
+					* PageSize;
 
 				Ok(json!({
 					"private": Rss.saturating_sub(Shared),
@@ -80,11 +112,17 @@ pub async fn process_get_memory_info() -> Result<Value, String> {
 				}))
 			},
 
-			Err(_) => Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 })),
+			Err(_) => {
+				Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 }))
+			},
 		}
 	}
 
-	#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+	#[cfg(not(any(
+		target_os = "macos",
+		target_os = "windows",
+		target_os = "linux"
+	)))]
 	{
 		Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 }))
 	}

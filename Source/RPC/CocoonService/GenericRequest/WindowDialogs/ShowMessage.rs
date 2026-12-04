@@ -17,7 +17,11 @@ pub async fn Fn(
 
 	Severity:MessageSeverity,
 ) -> Response<GenericResponse> {
-	let Message = Params.get("message").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Message = Params
+		.get("message")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
 	let Items:Option<Value> = Params
 		.get("items")
@@ -25,10 +29,23 @@ pub async fn Fn(
 		.filter(|V| V.is_array() && !V.as_array().unwrap().is_empty());
 
 	match Env.ShowMessage(Severity, Message, Items).await {
-		Ok(Some(Selected)) => super::super::FileSystem::OkResponse(RequestId, &json!({ "selectedItem": Selected })),
+		Ok(Some(Selected)) => {
+			super::super::FileSystem::OkResponse(
+				RequestId,
+				&json!({ "selectedItem": Selected }),
+			)
+		},
 
-		Ok(None) => super::super::FileSystem::OkResponse(RequestId, &Value::Null),
+		Ok(None) => {
+			super::super::FileSystem::OkResponse(RequestId, &Value::Null)
+		},
 
-		Err(Error) => super::super::FileSystem::ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => {
+			super::super::FileSystem::ErrResponse(
+				RequestId,
+				-32000,
+				Error.to_string(),
+			)
+		},
 	}
 }

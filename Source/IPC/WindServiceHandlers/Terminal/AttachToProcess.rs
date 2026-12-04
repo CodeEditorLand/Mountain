@@ -12,22 +12,34 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, Terminal::TerminalProvider::TerminalProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Terminal::TerminalProvider::TerminalProvider,
+};
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let TerminalId = match Arguments.first() {
 		Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
 
-		Some(Value::Object(Obj)) => Obj.get("id").and_then(Value::as_u64).unwrap_or(0),
+		Some(Value::Object(Obj)) => {
+			Obj.get("id").and_then(Value::as_u64).unwrap_or(0)
+		},
 
 		_ => 0,
 	};
 
 	if TerminalId == 0 {
-		dev_log!("terminal", "warn: [AttachToProcess] called with id=0, ignoring");
+		dev_log!(
+			"terminal",
+			"warn: [AttachToProcess] called with id=0, ignoring"
+		);
 
 		return Ok(Value::Null);
 	}
@@ -38,7 +50,12 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	// If the terminal no longer exists the provider returns None.
 	match Provider.GetTerminalProcessId(TerminalId).await {
 		Ok(Some(Pid)) => {
-			dev_log!("terminal", "[AttachToProcess] attached id={} pid={}", TerminalId, Pid);
+			dev_log!(
+				"terminal",
+				"[AttachToProcess] attached id={} pid={}",
+				TerminalId,
+				Pid
+			);
 
 			Ok(json!({ "id": TerminalId, "pid": Pid }))
 		},
@@ -54,7 +71,12 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		},
 
 		Err(Error) => {
-			dev_log!("terminal", "warn: [AttachToProcess] id={} error: {}", TerminalId, Error);
+			dev_log!(
+				"terminal",
+				"warn: [AttachToProcess] id={} error: {}",
+				TerminalId,
+				Error
+			);
 
 			Ok(Value::Null)
 		},

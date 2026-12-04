@@ -10,10 +10,15 @@ use std::{collections::HashMap, fs, path::Path};
 use CommonLibrary::Error::CommonError::CommonError;
 use serde_json::Value;
 
-use crate::{ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup, dev_log};
+use crate::{
+	ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup,
+	dev_log,
+};
 
 /// Public entry point for this module.
-pub fn Fn(StorageFilePath:&Path) -> Result<HashMap<String, Value>, CommonError> {
+pub fn Fn(
+	StorageFilePath:&Path,
+) -> Result<HashMap<String, Value>, CommonError> {
 	if !StorageFilePath.exists() {
 		dev_log!(
 			"storage",
@@ -35,7 +40,11 @@ pub fn Fn(StorageFilePath:&Path) -> Result<HashMap<String, Value>, CommonError> 
 		CreateCorruptedBackup::Fn(StorageFilePath, &Content);
 
 		CommonError::SerializationError {
-			Description:format!("Failed to parse memento JSON from '{}': {}", StorageFilePath.display(), E),
+			Description:format!(
+				"Failed to parse memento JSON from '{}': {}",
+				StorageFilePath.display(),
+				E
+			),
 		}
 	})
 }

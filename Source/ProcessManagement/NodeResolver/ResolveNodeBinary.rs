@@ -8,7 +8,12 @@ use std::sync::OnceLock;
 use tauri::{AppHandle, Runtime};
 
 use crate::{
-	ProcessManagement::NodeResolver::{CheckMinMajor, QueryNodeVersion, ResolveUncached, ResolvedNode},
+	ProcessManagement::NodeResolver::{
+		CheckMinMajor,
+		QueryNodeVersion,
+		ResolveUncached,
+		ResolvedNode,
+	},
 	dev_log,
 };
 

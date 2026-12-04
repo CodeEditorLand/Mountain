@@ -15,7 +15,10 @@ use AirLibrary::Vine::Generated::air::{
 use CommonLibrary::{
 	Effect::ApplicationRunTime::ApplicationRunTime as _,
 	Error::CommonError::CommonError,
-	UserInterface::{DTO::MessageSeverity::MessageSeverity, ShowMessage::ShowMessage},
+	UserInterface::{
+		DTO::MessageSeverity::MessageSeverity,
+		ShowMessage::ShowMessage,
+	},
 };
 #[cfg(feature = "AirIntegration")]
 use serde_json::json;
@@ -23,7 +26,10 @@ use serde_json::json;
 use tauri::{AppHandle, Emitter};
 
 #[cfg(feature = "AirIntegration")]
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	dev_log,
+};
 
 #[cfg(feature = "AirIntegration")]
 /// Public entry point for this module.
@@ -54,7 +60,11 @@ pub async fn Fn(
 
 			match (Reply.update_available, NotifyNoUpdate) {
 				(true, _) => {
-					dev_log!("update", "[UpdateService] Air reports v{}", Reply.version);
+					dev_log!(
+						"update",
+						"[UpdateService] Air reports v{}",
+						Reply.version
+					);
 
 					let Message = format!(
 						"A new version of Mountain is available: v{}.\\n\\n{}",
@@ -71,35 +81,44 @@ pub async fn Fn(
 
 					match UserResponse.as_deref() {
 						Some("Install") => {
-							let _ =
-								ApplicationHandle.emit("sky://update/downloading", json!({ "version": Reply.version }));
+							let _ = ApplicationHandle.emit(
+								"sky://update/downloading",
+								json!({ "version": Reply.version }),
+							);
 
 							let mut Client = (**AirClient).clone();
 
-							let DownloadReq = tonic::Request::new(DownloadRequest {
-								request_id:uuid::Uuid::new_v4().to_string(),
-								url:Reply.download_url.clone(),
-								destination_path:String::new(),
-								checksum:String::new(),
-								headers:std::collections::HashMap::new(),
-							});
+							let DownloadReq =
+								tonic::Request::new(DownloadRequest {
+									request_id:uuid::Uuid::new_v4().to_string(),
+									url:Reply.download_url.clone(),
+									destination_path:String::new(),
+									checksum:String::new(),
+									headers:std::collections::HashMap::new(),
+								});
 
 							match Client.download_update(DownloadReq).await {
 								Ok(DownloadResponse) => {
-									let Downloaded = DownloadResponse.into_inner();
+									let Downloaded =
+										DownloadResponse.into_inner();
 
 									match Downloaded.error.is_empty() {
 										false => {
 											dev_log!(
 												"update",
-												"error: [UpdateService] Air download failed: {}",
+												"error: [UpdateService] Air \
+												 download failed: {}",
 												Downloaded.error
 											);
 
 											RunTime
 												.Run(ShowMessage(
 													MessageSeverity::Error,
-													format!("Update download failed: {}", Downloaded.error),
+													format!(
+														"Update download \
+														 failed: {}",
+														Downloaded.error
+													),
 													json!(null),
 												))
 												.await?;
@@ -111,28 +130,47 @@ pub async fn Fn(
 												json!({ "version": Reply.version, "path": Downloaded.file_path }),
 											);
 
-											let ApplyReq = tonic::Request::new(ApplyUpdateRequest {
-												request_id:uuid::Uuid::new_v4().to_string(),
-												version:Reply.version.clone(),
-												update_path:Downloaded.file_path.clone(),
-											});
+											let ApplyReq = tonic::Request::new(
+												ApplyUpdateRequest {
+													request_id:
+														uuid::Uuid::new_v4()
+															.to_string(),
+													version:Reply
+														.version
+														.clone(),
+													update_path:Downloaded
+														.file_path
+														.clone(),
+												},
+											);
 
-											match Client.apply_update(ApplyReq).await {
+											match Client
+												.apply_update(ApplyReq)
+												.await
+											{
 												Ok(ApplyResponse) => {
-													let Applied = ApplyResponse.into_inner();
+													let Applied = ApplyResponse
+														.into_inner();
 
-													match Applied.error.is_empty() {
+													match Applied
+														.error
+														.is_empty()
+													{
 														false => {
 															dev_log!(
 																"update",
+
 																"error: [UpdateService] Air apply failed: {}",
+
 																Applied.error
 															);
 
 															RunTime
 																.Run(ShowMessage(
 																	MessageSeverity::Error,
+
 																	format!("Update install failed: {}", Applied.error),
+
 																	json!(null),
 																))
 																.await?;
@@ -141,17 +179,20 @@ pub async fn Fn(
 														true => {
 															let _ = ApplicationHandle.emit(
 																"sky://update/applied",
+
 																json!({ "version": Reply.version }),
 															);
 
 															RunTime
 																.Run(ShowMessage(
 																	MessageSeverity::Info,
+
 																	format!(
 																		"v{} is ready. Restart Mountain to finish the \
 																		 update.",
 																		Reply.version
 																	),
+
 																	json!(null),
 																))
 																.await?;
@@ -162,14 +203,18 @@ pub async fn Fn(
 												Err(ApplyStatus) => {
 													dev_log!(
 														"update",
+
 														"error: [UpdateService] Air apply_update RPC failed: {}",
+
 														ApplyStatus
 													);
 
 													RunTime
 														.Run(ShowMessage(
 															MessageSeverity::Error,
+
 															format!("Failed to apply update: {}", ApplyStatus),
+
 															json!(null),
 														))
 														.await?;
@@ -182,14 +227,18 @@ pub async fn Fn(
 								Err(DownloadStatus) => {
 									dev_log!(
 										"update",
-										"error: [UpdateService] Air download_update RPC failed: {}",
+										"error: [UpdateService] Air \
+										 download_update RPC failed: {}",
 										DownloadStatus
 									);
 
 									RunTime
 										.Run(ShowMessage(
 											MessageSeverity::Error,
-											format!("Failed to download update: {}", DownloadStatus),
+											format!(
+												"Failed to download update: {}",
+												DownloadStatus
+											),
 											json!(null),
 										))
 										.await?;
@@ -205,7 +254,8 @@ pub async fn Fn(
 					RunTime
 						.Run(ShowMessage(
 							MessageSeverity::Info,
-							"You are running the latest version of Mountain.".to_string(),
+							"You are running the latest version of Mountain."
+								.to_string(),
 							json!(null),
 						))
 						.await?;
@@ -218,14 +268,21 @@ pub async fn Fn(
 		},
 
 		Err(Status) => {
-			dev_log!("update", "error: [UpdateService] Air update check failed: {}", Status);
+			dev_log!(
+				"update",
+				"error: [UpdateService] Air update check failed: {}",
+				Status
+			);
 
 			match NotifyNoUpdate {
 				true => {
 					RunTime
 						.Run(ShowMessage(
 							MessageSeverity::Error,
-							format!("Failed to check for updates via Air: {}", Status),
+							format!(
+								"Failed to check for updates via Air: {}",
+								Status
+							),
 							json!(null),
 						))
 						.await?;

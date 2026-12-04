@@ -48,7 +48,9 @@ mod InspectValue;
 pub mod Loading; // Make public for external callers like ConfigurationInitialize
 
 #[async_trait]
-impl ConfigurationProvider for crate::Environment::MountainEnvironment::MountainEnvironment {
+impl ConfigurationProvider
+	for crate::Environment::MountainEnvironment::MountainEnvironment
+{
 	async fn GetConfigurationValue(
 		&self,
 
@@ -72,12 +74,22 @@ impl ConfigurationProvider for crate::Environment::MountainEnvironment::Mountain
 
 		ScopeToLanguage:Option<bool>,
 	) -> Result<(), CommonError> {
-		UpdateValue::update_configuration_value(self, Key, Value, Target, Overrides, ScopeToLanguage).await
+		UpdateValue::update_configuration_value(
+			self,
+			Key,
+			Value,
+			Target,
+			Overrides,
+			ScopeToLanguage,
+		)
+		.await
 	}
 }
 
 #[async_trait]
-impl ConfigurationInspector for crate::Environment::MountainEnvironment::MountainEnvironment {
+impl ConfigurationInspector
+	for crate::Environment::MountainEnvironment::MountainEnvironment
+{
 	async fn InspectConfigurationValue(
 		&self,
 

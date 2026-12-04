@@ -10,7 +10,10 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires::Requires,
-	IPC::{DTO::ProxyTarget::ProxyTarget, IPCProvider::IPCProvider as IPCProviderTrait},
+	IPC::{
+		DTO::ProxyTarget::ProxyTarget,
+		IPCProvider::IPCProvider as IPCProviderTrait,
+	},
 };
 use serde_json::Value;
 
@@ -32,7 +35,12 @@ pub async fn proxy_cocoon(
 
 	let method = format!("{}${}", target.GetTargetPrefix(), method_suffix);
 
-	ipc.SendRequestToSideCar("cocoon-main".to_string(), method, params, timeout_ms)
-		.await
-		.map_err(|e| e.to_string())
+	ipc.SendRequestToSideCar(
+		"cocoon-main".to_string(),
+		method,
+		params,
+		timeout_ms,
+	)
+	.await
+	.map_err(|e| e.to_string())
 }

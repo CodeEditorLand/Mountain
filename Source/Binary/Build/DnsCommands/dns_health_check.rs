@@ -4,7 +4,10 @@
 
 use tauri::State;
 
-use crate::Binary::Build::{DnsCommands::dns_get_health_status::dns_get_health_status, Scheme::DnsPort};
+use crate::Binary::Build::{
+	DnsCommands::dns_get_health_status::dns_get_health_status,
+	Scheme::DnsPort,
+};
 
 #[tauri::command]
 pub fn dns_health_check(dns_port:State<DnsPort>) -> Result<bool, String> {

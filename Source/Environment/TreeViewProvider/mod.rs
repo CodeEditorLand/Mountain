@@ -41,7 +41,9 @@ mod StatePersistence;
 mod Visibility;
 
 #[async_trait]
-impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvironment {
+impl TreeViewProvider
+	for crate::Environment::MountainEnvironment::MountainEnvironment
+{
 	async fn RegisterTreeDataProvider(
 		&self,
 
@@ -49,7 +51,12 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		options:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		Registration::register_tree_data_provider(self, view_identifier, options).await
+		Registration::register_tree_data_provider(
+			self,
+			view_identifier,
+			options,
+		)
+		.await
 	}
 
 	async fn UnregisterTreeDataProvider(
@@ -66,7 +73,10 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 		view_identifier:String,
 
 		element_handle:Option<String>,
-	) -> Result<Vec<serde_json::Value>, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<
+		Vec<serde_json::Value>,
+		CommonLibrary::Error::CommonError::CommonError,
+	> {
 		DataAccess::get_children(self, view_identifier, element_handle).await
 	}
 
@@ -76,7 +86,8 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 		view_identifier:String,
 
 		element_handle:String,
-	) -> Result<serde_json::Value, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<serde_json::Value, CommonLibrary::Error::CommonError::CommonError>
+	{
 		DataAccess::get_tree_item(self, view_identifier, element_handle).await
 	}
 
@@ -99,7 +110,8 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		description:Option<String>,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		UIState::set_tree_view_title(self, view_identifier, title, description).await
+		UIState::set_tree_view_title(self, view_identifier, title, description)
+			.await
 	}
 
 	async fn SetTreeViewBadge(
@@ -121,7 +133,13 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		is_expanded:bool,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		Events::on_tree_node_expanded(self, view_identifier, element_handle, is_expanded).await
+		Events::on_tree_node_expanded(
+			self,
+			view_identifier,
+			element_handle,
+			is_expanded,
+		)
+		.await
 	}
 
 	async fn OnTreeSelectionChanged(
@@ -131,14 +149,20 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		selected_handles:Vec<String>,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		Events::on_tree_selection_changed(self, view_identifier, selected_handles).await
+		Events::on_tree_selection_changed(
+			self,
+			view_identifier,
+			selected_handles,
+		)
+		.await
 	}
 
 	async fn PersistTreeViewState(
 		&self,
 
 		view_identifier:String,
-	) -> Result<serde_json::Value, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<serde_json::Value, CommonLibrary::Error::CommonError::CommonError>
+	{
 		StatePersistence::persist_tree_view_state(self, view_identifier).await
 	}
 
@@ -149,7 +173,12 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		state_value:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		StatePersistence::restore_tree_view_state(self, view_identifier, state_value).await
+		StatePersistence::restore_tree_view_state(
+			self,
+			view_identifier,
+			state_value,
+		)
+		.await
 	}
 
 	async fn RevealTreeItem(
@@ -161,7 +190,13 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		options:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		Visibility::reveal_tree_item(self, view_identifier, item_handle, options).await
+		Visibility::reveal_tree_item(
+			self,
+			view_identifier,
+			item_handle,
+			options,
+		)
+		.await
 	}
 
 	async fn RefreshTreeView(
@@ -171,6 +206,7 @@ impl TreeViewProvider for crate::Environment::MountainEnvironment::MountainEnvir
 
 		items_to_refresh:Option<serde_json::Value>,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		Visibility::refresh_tree_view(self, view_identifier, items_to_refresh).await
+		Visibility::refresh_tree_view(self, view_identifier, items_to_refresh)
+			.await
 	}
 }

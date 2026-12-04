@@ -60,7 +60,11 @@ use tauri::AppHandle;
 /// - Session data is invalid
 /// - Session creation fails
 #[tauri::command]
-pub async fn MountainCreateCollaborationSession(app_handle:AppHandle, session_data:Value) -> Result<Value, String> {
+pub async fn MountainCreateCollaborationSession(
+	app_handle:AppHandle,
+
+	session_data:Value,
+) -> Result<Value, String> {
 	// Extract session_id and permissions from the JSON object
 	let session_id = session_data
 		.get("session_id")
@@ -69,19 +73,22 @@ pub async fn MountainCreateCollaborationSession(app_handle:AppHandle, session_da
 		.to_string();
 
 	// For now, use default permissions
-	let permissions = crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
-		can_edit:true,
+	let permissions =
+		crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
+			can_edit:true,
 
-		can_view:true,
+			can_view:true,
 
-		can_comment:true,
+			can_comment:true,
 
-		can_share:true,
-	};
+			can_share:true,
+		};
 
 	crate::IPC::AdvancedFeatures::mountain_create_collaboration_session::mountain_create_collaboration_session(
 		app_handle,
+
 		session_id.clone(),
+
 		permissions,
 	)
 	.await?;
@@ -105,12 +112,16 @@ pub async fn MountainCreateCollaborationSession(app_handle:AppHandle, session_da
 ///
 /// Returns an error if sessions cannot be retrieved.
 #[tauri::command]
-pub async fn MountainGetCollaborationSessions(app_handle:AppHandle) -> Result<Value, String> {
+pub async fn MountainGetCollaborationSessions(
+	app_handle:AppHandle,
+) -> Result<Value, String> {
 	let sessions =
 		crate::IPC::AdvancedFeatures::mountain_get_collaboration_sessions::mountain_get_collaboration_sessions(
 			app_handle,
 		)
 		.await;
 
-	serde_json::to_value(&sessions).map_err(|e| format!("Failed to serialize collaboration sessions: {}", e))
+	serde_json::to_value(&sessions).map_err(|e| {
+		format!("Failed to serialize collaboration sessions: {}", e)
+	})
 }

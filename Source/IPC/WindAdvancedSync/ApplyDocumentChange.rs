@@ -6,7 +6,11 @@ use crate::{
 	dev_log,
 };
 
-pub(crate) async fn Fn(Sync:&WindAdvancedSync, change:DocumentChange) -> Result<(), String> {
+pub(crate) async fn Fn(
+	Sync:&WindAdvancedSync,
+
+	change:DocumentChange,
+) -> Result<(), String> {
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
 	// CONFLICT RESOLUTION: Microsoft-inspired conflict handling
@@ -64,7 +68,11 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync, change:DocumentChange) -> Result<
 		},
 
 		_ => {
-			dev_log!("lifecycle", "Unsupported change type: {:?}", change.change_type);
+			dev_log!(
+				"lifecycle",
+				"Unsupported change type: {:?}",
+				change.change_type
+			);
 		},
 	}
 
@@ -72,7 +80,9 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync, change:DocumentChange) -> Result<
 	let mut sync = Sync.document_sync.lock().unwrap_or_else(|e| e.into_inner());
 
 	if let Some(changes) = sync.pending_changes.get_mut(&change.document_id) {
-		if let Some(change_idx) = changes.iter().position(|c| c.change_id == change.change_id) {
+		if let Some(change_idx) =
+			changes.iter().position(|c| c.change_id == change.change_id)
+		{
 			changes[change_idx].applied = true;
 		}
 	}

@@ -129,7 +129,10 @@ use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
 use crate::{
-	ApplicationState::{DTO::TreeViewStateDTO::TreeViewStateDTO, State::ApplicationState::ApplicationState},
+	ApplicationState::{
+		DTO::TreeViewStateDTO::TreeViewStateDTO,
+		State::ApplicationState::ApplicationState,
+	},
 	Environment::CommandProvider::CommandHandler,
 	FileSystem::FileExplorerViewProvider::Struct as FileExplorerViewProvider,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -168,16 +171,27 @@ fn CommandOpenFile(
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Open File...");
 
-		let DialogResult = RunTime.Run(ShowOpenDialog(None)).await.map_err(|Error| Error.to_string())?;
+		let DialogResult = RunTime
+			.Run(ShowOpenDialog(None))
+			.await
+			.map_err(|Error| Error.to_string())?;
 
 		if let Some(Paths) = DialogResult {
 			if let Some(Path) = Paths.first() {
 				// We have a path, now open the document.
-				let URI = Url::from_file_path(Path).map_err(|_| "Invalid file path".to_string())?;
+				let URI = Url::from_file_path(Path)
+					.map_err(|_| "Invalid file path".to_string())?;
 
-				let OpenDocumentEffect = OpenDocument(json!({ "external": URI.to_string() }), None, None);
+				let OpenDocumentEffect = OpenDocument(
+					json!({ "external": URI.to_string() }),
+					None,
+					None,
+				);
 
-				RunTime.Run(OpenDocumentEffect).await.map_err(|Error| Error.to_string())?;
+				RunTime
+					.Run(OpenDocumentEffect)
+					.await
+					.map_err(|Error| Error.to_string())?;
 			}
 		}
 
@@ -207,13 +221,15 @@ fn CommandFormatDocument(
 			.clone()
 			.ok_or("No active document URI found in state".to_string())?;
 
-		let URI = Url::parse(&URIString).map_err(|_| "Invalid URI in window state".to_string())?;
+		let URI = Url::parse(&URIString)
+			.map_err(|_| "Invalid URI in window state".to_string())?;
 
 		// Example formatting options
 		let Options = json!({ "tabSize": 4, "insertSpaces": true });
 
 		// 1. Get the formatting edits from the language feature provider.
-		let LanguageProvider:Arc<dyn LanguageFeatureProviderRegistry> = RunTime.Environment.Require();
+		let LanguageProvider:Arc<dyn LanguageFeatureProviderRegistry> =
+			RunTime.Environment.Require();
 
 		let EditsOption = LanguageProvider
 			.ProvideDocumentFormattingEdits(URI.clone(), Options)
@@ -222,7 +238,10 @@ fn CommandFormatDocument(
 
 		if let Some(Edits) = EditsOption {
 			if Edits.is_empty() {
-				dev_log!("commands", "[Native Command] No formatting changes to apply.");
+				dev_log!(
+					"commands",
+					"[Native Command] No formatting changes to apply."
+				);
 
 				return Ok(Value::Null);
 			}
@@ -230,7 +249,8 @@ fn CommandFormatDocument(
 			// 2. Convert the text edits into a WorkspaceEdit.
 			let WorkspaceEdit = WorkspaceEditDTO {
 				Edits:vec![(
-					serde_json::to_value(&URI).map_err(|Error| Error.to_string())?,
+					serde_json::to_value(&URI)
+						.map_err(|Error| Error.to_string())?,
 					Edits
 						.into_iter()
 						.map(serde_json::to_value)
@@ -240,14 +260,21 @@ fn CommandFormatDocument(
 			};
 
 			// 3. Apply the workspace edit.
-			dev_log!("commands", "[Native Command] Applying formatting edits...");
+			dev_log!(
+				"commands",
+				"[Native Command] Applying formatting edits..."
+			);
 
 			RunTime
 				.Run(ApplyWorkspaceEdit(WorkspaceEdit))
 				.await
 				.map_err(|Error| Error.to_string())?;
 		} else {
-			dev_log!("commands", "[Native Command] No formatting provider found for this document.");
+			dev_log!(
+				"commands",
+				"[Native Command] No formatting provider found for this \
+				 document."
+			);
 		}
 
 		Ok(Value::Null)
@@ -275,7 +302,9 @@ fn CommandSaveDocument(
 
 		let ArgumentURI = match &Argument {
 			Value::String(S) if !S.is_empty() => Some(S.clone()),
-			Value::Array(Items) => Items.first().and_then(Value::as_str).map(str::to_owned),
+			Value::Array(Items) => {
+				Items.first().and_then(Value::as_str).map(str::to_owned)
+			},
 			Value::Object(Object) => {
 				Object
 					.get("external")
@@ -296,7 +325,9 @@ fn CommandSaveDocument(
 					.ActiveDocumentURI
 					.lock()
 					.clone()
-					.ok_or("No active document URI found in state".to_string())?
+					.ok_or(
+						"No active document URI found in state".to_string(),
+					)?
 			},
 		};
 
@@ -316,7 +347,9 @@ fn CommandSaveDocument(
 
 		let SaveResult = match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 			&RunTime.Environment,
+
 			"sky://workspace/save",
+
 			UriVal.clone(),
 		)
 		.await
@@ -368,10 +401,20 @@ fn CommandCloseDocument(
 
 		dev_log!("commands", "[Native Command] Executing Close Document...");
 
-		let ActiveURI = RunTime.Environment.ApplicationState.Workspace.ActiveDocumentURI.lock().clone();
+		let ActiveURI = RunTime
+			.Environment
+			.ApplicationState
+			.Workspace
+			.ActiveDocumentURI
+			.lock()
+			.clone();
 
 		if let Some(URIString) = &ActiveURI {
-			dev_log!("commands", "[Native Command] Closing document: {}", URIString);
+			dev_log!(
+				"commands",
+				"[Native Command] Closing document: {}",
+				URIString
+			);
 		}
 
 		Window
@@ -379,7 +422,9 @@ fn CommandCloseDocument(
 				"sky://command/execute",
 				json!({ "id": "workbench.action.closeActiveEditor", "args": [] }),
 			)
-			.map_err(|Error| format!("Close Document relay to Sky failed: {}", Error))?;
+			.map_err(|Error| {
+				format!("Close Document relay to Sky failed: {}", Error)
+			})?;
 
 		Ok(json!({ "success": true, "uri": ActiveURI }))
 	})
@@ -404,7 +449,11 @@ fn CommandSetContext(
 		// gitlens mode, SCM repo change). ~130 calls per session. Route
 		// to `commands-verbose` so per-keypress context changes don't
 		// flood the default log.
-		dev_log!("commands-verbose", "[Native Command] setContext: {}", Argument);
+		dev_log!(
+			"commands-verbose",
+			"[Native Command] setContext: {}",
+			Argument
+		);
 
 		Ok(Value::Null)
 	})
@@ -425,7 +474,11 @@ fn CommandOpenWalkthrough(
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
 	Box::pin(async move {
-		dev_log!("commands", "[Native Command] openWalkthrough (no-op): {}", Argument);
+		dev_log!(
+			"commands",
+			"[Native Command] openWalkthrough (no-op): {}",
+			Argument
+		);
 
 		Ok(Value::Null)
 	})
@@ -449,7 +502,11 @@ fn CommandReloadWindow(
 		// error - VS Code's contract returns `{ success: true }` on
 		// best-effort reload and extensions don't inspect it further.
 		if let Err(Error) = Window.eval("location.reload()") {
-			dev_log!("commands", "warn: [Native Command] Reload Window eval failed: {}", Error);
+			dev_log!(
+				"commands",
+				"warn: [Native Command] Reload Window eval failed: {}",
+				Error
+			);
 		}
 
 		Ok(json!({ "success": true }))
@@ -490,18 +547,33 @@ fn CommandVscodeOpen(
 		let UriString = match &UriRaw {
 			Value::String(S) => S.clone(),
 			Value::Object(Object) => {
-				if let Some(External) = Object.get("external").and_then(Value::as_str) {
+				if let Some(External) =
+					Object.get("external").and_then(Value::as_str)
+				{
 					External.to_string()
-				} else if let Some(Scheme) = Object.get("scheme").and_then(Value::as_str)
+				} else if let Some(Scheme) =
+					Object.get("scheme").and_then(Value::as_str)
 					&& !Scheme.is_empty()
 				{
-					let Authority = Object.get("authority").and_then(Value::as_str).unwrap_or("");
+					let Authority = Object
+						.get("authority")
+						.and_then(Value::as_str)
+						.unwrap_or("");
 
-					let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
+					let Path = Object
+						.get("path")
+						.and_then(Value::as_str)
+						.unwrap_or("");
 
-					let Query = Object.get("query").and_then(Value::as_str).unwrap_or("");
+					let Query = Object
+						.get("query")
+						.and_then(Value::as_str)
+						.unwrap_or("");
 
-					let Fragment = Object.get("fragment").and_then(Value::as_str).unwrap_or("");
+					let Fragment = Object
+						.get("fragment")
+						.and_then(Value::as_str)
+						.unwrap_or("");
 
 					let mut Out = format!("{}://{}{}", Scheme, Authority, Path);
 
@@ -518,13 +590,17 @@ fn CommandVscodeOpen(
 					}
 
 					Out
-				} else if let Some(FsPath) = Object.get("fsPath").and_then(Value::as_str) {
+				} else if let Some(FsPath) =
+					Object.get("fsPath").and_then(Value::as_str)
+				{
 					if FsPath.starts_with('/') {
 						format!("file://{}", FsPath)
 					} else {
 						FsPath.to_string()
 					}
-				} else if let Some(Path) = Object.get("path").and_then(Value::as_str) {
+				} else if let Some(Path) =
+					Object.get("path").and_then(Value::as_str)
+				{
 					Path.to_string()
 				} else {
 					String::new()
@@ -538,13 +614,18 @@ fn CommandVscodeOpen(
 			return Err("vscode.open requires a URI".to_string());
 		}
 
-		let IsFileLike = UriString.starts_with("file:") || UriString.starts_with('/');
+		let IsFileLike =
+			UriString.starts_with("file:") || UriString.starts_with('/');
 
 		if IsFileLike {
-			if let Err(Error) = ApplicationHandle.emit("sky://window/showTextDocument", json!({ "uri": UriString })) {
+			if let Err(Error) = ApplicationHandle.emit(
+				"sky://window/showTextDocument",
+				json!({ "uri": UriString }),
+			) {
 				dev_log!(
 					"commands",
-					"warn: [vscode.open] sky://window/showTextDocument emit failed: {}",
+					"warn: [vscode.open] sky://window/showTextDocument emit \
+					 failed: {}",
 					Error
 				);
 			}
@@ -552,13 +633,22 @@ fn CommandVscodeOpen(
 			Ok(json!(true))
 		} else {
 			// Fall through to platform open. Mirrors `NativeHost.OpenExternal`.
-			let Command:Option<(&str, Vec<String>)> = if cfg!(target_os = "macos") {
-				Some(("open", vec![UriString.clone()]))
-			} else if cfg!(target_os = "windows") {
-				Some(("cmd.exe", vec!["/c".into(), "start".into(), String::new(), UriString.clone()]))
-			} else {
-				Some(("xdg-open", vec![UriString.clone()]))
-			};
+			let Command:Option<(&str, Vec<String>)> =
+				if cfg!(target_os = "macos") {
+					Some(("open", vec![UriString.clone()]))
+				} else if cfg!(target_os = "windows") {
+					Some((
+						"cmd.exe",
+						vec![
+							"/c".into(),
+							"start".into(),
+							String::new(),
+							UriString.clone(),
+						],
+					))
+				} else {
+					Some(("xdg-open", vec![UriString.clone()]))
+				};
 
 			if let Some((Bin, Args)) = Command {
 				let _ = tokio::process::Command::new(Bin).args(&Args).spawn();
@@ -570,7 +660,11 @@ fn CommandVscodeOpen(
 }
 
 /// Validates command parameters before execution.
-fn ValidateCommandParameters(CommandName:&str, Arguments:&Value) -> Result<(), String> {
+fn ValidateCommandParameters(
+	CommandName:&str,
+
+	Arguments:&Value,
+) -> Result<(), String> {
 	match CommandName {
 		"mountain.openFile" | "workbench.action.files.openFile" => {
 			// No specific validation needed for open file
@@ -595,14 +689,21 @@ pub fn RegisterNativeCommands(
 	ApplicationState:&Arc<ApplicationState>,
 ) -> Result<(), CommonError> {
 	// --- Command Registration ---
-	let mut CommandRegistry = ApplicationState.Extension.Registry.CommandRegistry.lock();
+	let mut CommandRegistry =
+		ApplicationState.Extension.Registry.CommandRegistry.lock();
 
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
 	// Register core commands
-	CommandRegistry.insert("mountain.helloWorld".to_string(), CommandHandler::Native(CommandHelloWorld));
+	CommandRegistry.insert(
+		"mountain.helloWorld".to_string(),
+		CommandHandler::Native(CommandHelloWorld),
+	);
 
-	CommandRegistry.insert("mountain.openFile".to_string(), CommandHandler::Native(CommandOpenFile));
+	CommandRegistry.insert(
+		"mountain.openFile".to_string(),
+		CommandHandler::Native(CommandOpenFile),
+	);
 
 	CommandRegistry.insert(
 		"workbench.action.files.openFile".to_string(),
@@ -632,15 +733,24 @@ pub fn RegisterNativeCommands(
 	// setContext is VS Code built-in - extensions invoke it on activation to
 	// declare UI context keys. Registering as a no-op silences the routing
 	// error until Wind/Sky wire through a real context key service.
-	CommandRegistry.insert("setContext".to_string(), CommandHandler::Native(CommandSetContext));
+	CommandRegistry.insert(
+		"setContext".to_string(),
+		CommandHandler::Native(CommandSetContext),
+	);
 
 	// `vscode.open(uri)` - dispatches to the editor for file URIs and to the
 	// platform shell for everything else. Extensions call this without
 	// guarding on whether we've registered it; a missing registration shows
 	// up as "command 'vscode.open' not found" in user-visible error toasts.
-	CommandRegistry.insert("vscode.open".to_string(), CommandHandler::Native(CommandVscodeOpen));
+	CommandRegistry.insert(
+		"vscode.open".to_string(),
+		CommandHandler::Native(CommandVscodeOpen),
+	);
 
-	CommandRegistry.insert("vscode.openFolder".to_string(), CommandHandler::Native(CommandVscodeOpen));
+	CommandRegistry.insert(
+		"vscode.openFolder".to_string(),
+		CommandHandler::Native(CommandVscodeOpen),
+	);
 
 	// `workbench.action.openWalkthrough` is VS Code's welcome/getting-started
 	// walkthrough entry point; the `claude-code` extension wraps it with its
@@ -657,7 +767,11 @@ pub fn RegisterNativeCommands(
 		CommandHandler::Native(CommandOpenWalkthrough),
 	);
 
-	dev_log!("commands", "[Bootstrap] {} native commands registered.", CommandRegistry.len());
+	dev_log!(
+		"commands",
+		"[Bootstrap] {} native commands registered.",
+		CommandRegistry.len()
+	);
 
 	drop(CommandRegistry);
 
@@ -673,13 +787,18 @@ pub fn RegisterNativeCommands(
 	// actual validation checks.
 
 	// --- Tree View Provider Registration ---
-	let mut TreeViewRegistry = ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+	let mut TreeViewRegistry =
+		ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
-	dev_log!("commands", "[Bootstrap] Registering native tree view providers...");
+	dev_log!(
+		"commands",
+		"[Bootstrap] Registering native tree view providers..."
+	);
 
 	let ExplorerViewID = "workbench.view.explorer".to_string();
 
-	let ExplorerProvider = Arc::new(FileExplorerViewProvider::New(AppHandle.clone()));
+	let ExplorerProvider =
+		Arc::new(FileExplorerViewProvider::New(AppHandle.clone()));
 
 	TreeViewRegistry.insert(
 		ExplorerViewID.clone(),

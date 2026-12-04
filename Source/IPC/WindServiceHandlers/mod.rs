@@ -78,10 +78,39 @@ pub async fn mountain_ipc_invoke(
 
 	Arguments:Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
-	DispatchMatch::mountain_ipc_invoke(ApplicationHandle, command, Arguments).await
+	DispatchMatch::mountain_ipc_invoke(
+		ApplicationHandle,
+		command,
+		Arguments,
+		None,
+	)
+	.await
+}
+
+/// Correlated entry point: the `correlationId` that arrived as a sibling of
+/// `method`/`params` on the wire. Everything the request will need to be
+/// cancelled keys off this id - see `IPC::Cancellation`.
+pub async fn mountain_ipc_invoke_correlated(
+	ApplicationHandle:tauri::AppHandle,
+
+	command:String,
+
+	Arguments:Vec<serde_json::Value>,
+
+	CorrelationId:Option<String>,
+) -> Result<serde_json::Value, String> {
+	DispatchMatch::mountain_ipc_invoke(
+		ApplicationHandle,
+		command,
+		Arguments,
+		CorrelationId,
+	)
+	.await
 }
 
 /// Forward to handler registration in DispatchMatch.rs.
-pub fn register_wind_ipc_handlers(ApplicationHandle:&tauri::AppHandle) -> Result<(), String> {
+pub fn register_wind_ipc_handlers(
+	ApplicationHandle:&tauri::AppHandle,
+) -> Result<(), String> {
 	DispatchMatch::register_wind_ipc_handlers(ApplicationHandle)
 }

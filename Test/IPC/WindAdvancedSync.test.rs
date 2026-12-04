@@ -30,9 +30,12 @@ mod tests {
 
 		// Add a document for synchronization
 		assert!(
-			sync.add_document("test-doc-1".to_string(), "/test/path/file.txt".to_string())
-				.await
-				.is_ok()
+			sync.add_document(
+				"test-doc-1".to_string(),
+				"/test/path/file.txt".to_string()
+			)
+			.await
+			.is_ok()
 		);
 
 		// Get sync status
@@ -51,9 +54,12 @@ mod tests {
 		let sync = WindAdvancedSync::new(runtime);
 
 		// Add a document
-		sync.add_document("test-doc-2".to_string(), "/test/path/file2.txt".to_string())
-			.await
-			.unwrap();
+		sync.add_document(
+			"test-doc-2".to_string(),
+			"/test/path/file2.txt".to_string(),
+		)
+		.await
+		.unwrap();
 
 		// Create a change that should trigger conflict detection
 		let change = DocumentChange {
@@ -91,9 +97,12 @@ mod tests {
 		drop(stats);
 
 		// Simulate some activity
-		sync.add_document("test-doc-3".to_string(), "/test/path/file3.txt".to_string())
-			.await
-			.unwrap();
+		sync.add_document(
+			"test-doc-3".to_string(),
+			"/test/path/file3.txt".to_string(),
+		)
+		.await
+		.unwrap();
 
 		// Check that stats were updated
 		let stats = sync.performance_stats.lock().unwrap();
@@ -110,13 +119,20 @@ mod tests {
 
 		// Subscribe to updates
 		assert!(
-			sync.subscribe_to_updates("test-target".to_string(), "test-subscriber".to_string())
-				.await
-				.is_ok()
+			sync.subscribe_to_updates(
+				"test-target".to_string(),
+				"test-subscriber".to_string()
+			)
+			.await
+			.is_ok()
 		);
 
 		// Queue an update
-		let update = RealTimeUpdate { target:"test-target".to_string(), data:"test data".to_string() };
+		let update = RealTimeUpdate {
+			target:"test-target".to_string(),
+
+			data:"test data".to_string(),
+		};
 
 		assert!(sync.queue_update(update).await.is_ok());
 	}
@@ -158,13 +174,19 @@ mod tests {
 		sync.initialize().await.unwrap();
 
 		// Add some documents
-		sync.add_document("bg-doc-1".to_string(), "/bg/path/file1.txt".to_string())
-			.await
-			.unwrap();
+		sync.add_document(
+			"bg-doc-1".to_string(),
+			"/bg/path/file1.txt".to_string(),
+		)
+		.await
+		.unwrap();
 
-		sync.add_document("bg-doc-2".to_string(), "/bg/path/file2.txt".to_string())
-			.await
-			.unwrap();
+		sync.add_document(
+			"bg-doc-2".to_string(),
+			"/bg/path/file2.txt".to_string(),
+		)
+		.await
+		.unwrap();
 
 		// Wait for background sync to run
 		sleep(Duration::from_millis(100)).await;
@@ -208,19 +230,27 @@ mod tests {
 		let sync = WindAdvancedSync::new(runtime);
 
 		// Add documents with different sync states
-		sync.add_document("status-doc-1".to_string(), "/status/path/file1.txt".to_string())
-			.await
-			.unwrap();
+		sync.add_document(
+			"status-doc-1".to_string(),
+			"/status/path/file1.txt".to_string(),
+		)
+		.await
+		.unwrap();
 
-		sync.add_document("status-doc-2".to_string(), "/status/path/file2.txt".to_string())
-			.await
-			.unwrap();
+		sync.add_document(
+			"status-doc-2".to_string(),
+			"/status/path/file2.txt".to_string(),
+		)
+		.await
+		.unwrap();
 
 		// Manually set one document to conflicted state
 		{
 			let mut doc_sync = sync.document_sync.lock().unwrap();
 
-			if let Some(doc) = doc_sync.synchronized_documents.get_mut("status-doc-2") {
+			if let Some(doc) =
+				doc_sync.synchronized_documents.get_mut("status-doc-2")
+			{
 				doc.sync_state = SyncState::Conflicted;
 			}
 		}

@@ -5,14 +5,24 @@ use ::Vine::Generated::{ReadFileRequest, ReadFileResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(_Service:&CocoonServiceImpl, Request:ReadFileRequest) -> Result<Response<ReadFileResponse>, Status> {
-	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref())
-		.ok_or_else(|| Status::invalid_argument("read_file: missing or empty URI"))?;
+pub async fn Fn(
+	_Service:&CocoonServiceImpl,
+
+	Request:ReadFileRequest,
+) -> Result<Response<ReadFileResponse>, Status> {
+	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref()).ok_or_else(
+		|| Status::invalid_argument("read_file: missing or empty URI"),
+	)?;
 
 	dev_log!("cocoon", "[CocoonService] Reading file: {:?}", Path);
 
 	let Content = tokio::fs::read(&Path).await.map_err(|Error| {
-		dev_log!("cocoon", "warn: [CocoonService] read_file failed for {:?}: {}", Path, Error);
+		dev_log!(
+			"cocoon",
+			"warn: [CocoonService] read_file failed for {:?}: {}",
+			Path,
+			Error
+		);
 
 		Status::not_found(format!("read_file: {}: {}", Path.display(), Error))
 	})?;

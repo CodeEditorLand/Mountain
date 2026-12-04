@@ -9,24 +9,36 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, Terminal::TerminalProvider::TerminalProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Terminal::TerminalProvider::TerminalProvider,
+};
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{arg_u64, arg_u64_or},
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+		arg_u64,
+		arg_u64_or,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let (TerminalId, Columns, Rows) = {
 		let First = Arguments.first().cloned().unwrap_or(Value::Null);
 
 		if First.is_object() {
 			let Id = First.get("id").and_then(|V| V.as_u64()).unwrap_or(0);
 
-			let C = First.get("cols").and_then(|V| V.as_u64()).unwrap_or(80) as u16;
+			let C =
+				First.get("cols").and_then(|V| V.as_u64()).unwrap_or(80) as u16;
 
-			let R = First.get("rows").and_then(|V| V.as_u64()).unwrap_or(24) as u16;
+			let R =
+				First.get("rows").and_then(|V| V.as_u64()).unwrap_or(24) as u16;
 
 			(Id, C, R)
 		} else {

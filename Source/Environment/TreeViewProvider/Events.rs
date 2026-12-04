@@ -41,7 +41,9 @@ pub(super) async fn on_tree_node_expanded(
 			}),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:format!("Failed to emit node expanded event: {}", Error) }
+			CommonError::UserInterfaceInteraction {
+				Reason:format!("Failed to emit node expanded event: {}", Error),
+			}
 		})
 }
 
@@ -74,7 +76,10 @@ pub(super) async fn on_tree_selection_changed(
 		)
 		.map_err(|Error| {
 			CommonError::UserInterfaceInteraction {
-				Reason:format!("Failed to emit selection changed event: {}", Error),
+				Reason:format!(
+					"Failed to emit selection changed event: {}",
+					Error
+				),
 			}
 		})
 }

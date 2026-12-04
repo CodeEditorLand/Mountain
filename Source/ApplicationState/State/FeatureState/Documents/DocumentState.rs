@@ -33,7 +33,10 @@ use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
 
-use crate::{ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
+	dev_log,
+};
 
 /// Open documents state containing documents by URI.
 #[derive(Clone)]
@@ -44,7 +47,10 @@ pub struct DocumentState {
 
 impl Default for DocumentState {
 	fn default() -> Self {
-		dev_log!("model", "[DocumentState] Initializing default document state...");
+		dev_log!(
+			"model",
+			"[DocumentState] Initializing default document state..."
+		);
 
 		Self { OpenDocuments:Arc::new(Mutex::new(HashMap::new())) }
 	}
@@ -52,10 +58,14 @@ impl Default for DocumentState {
 
 impl DocumentState {
 	/// Gets all open documents.
-	pub fn GetAll(&self) -> HashMap<String, DocumentStateDTO> { self.OpenDocuments.lock().clone() }
+	pub fn GetAll(&self) -> HashMap<String, DocumentStateDTO> {
+		self.OpenDocuments.lock().clone()
+	}
 
 	/// Gets a document by its URI.
-	pub fn Get(&self, uri:&str) -> Option<DocumentStateDTO> { self.OpenDocuments.lock().get(uri).cloned() }
+	pub fn Get(&self, uri:&str) -> Option<DocumentStateDTO> {
+		self.OpenDocuments.lock().get(uri).cloned()
+	}
 
 	/// Adds or updates a document.
 	pub fn AddOrUpdate(&self, uri:String, document:DocumentStateDTO) {
@@ -88,8 +98,12 @@ impl DocumentState {
 	pub fn Count(&self) -> usize { self.OpenDocuments.lock().len() }
 
 	/// Checks if a document exists.
-	pub fn Contains(&self, uri:&str) -> bool { self.OpenDocuments.lock().contains_key(uri) }
+	pub fn Contains(&self, uri:&str) -> bool {
+		self.OpenDocuments.lock().contains_key(uri)
+	}
 
 	/// Gets all document URIs.
-	pub fn GetURIs(&self) -> Vec<String> { self.OpenDocuments.lock().keys().cloned().collect() }
+	pub fn GetURIs(&self) -> Vec<String> {
+		self.OpenDocuments.lock().keys().cloned().collect()
+	}
 }

@@ -55,9 +55,10 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 				.read_dir()
 				.ok()
 				.map(|Entries| {
-					Entries
-						.flatten()
-						.any(|E| E.path().extension().and_then(|X| X.to_str()) == Some("sln"))
+					Entries.flatten().any(|E| {
+						E.path().extension().and_then(|X| X.to_str())
+							== Some("sln")
+					})
 				})
 				.unwrap_or(false);
 

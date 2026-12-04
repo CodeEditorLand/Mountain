@@ -23,20 +23,33 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use std::path::PathBuf;
 
 	use tauri_plugin_dialog::DialogExt;
 
 	// Electron passes `(windowId, options)`; `options` is always the last
 	// element so we find the first object with known picker fields.
-	let Options = Arguments.iter().rev().find(|V| V.is_object()).cloned().unwrap_or(Value::Null);
+	let Options = Arguments
+		.iter()
+		.rev()
+		.find(|V| V.is_object())
+		.cloned()
+		.unwrap_or(Value::Null);
 
 	// Honour `canSelectFiles` / `canSelectFolders` so VS Code extensions that
 	// declare e.g. only `canSelectFolders: true` get the correct picker type.
-	let CanSelectFiles = Options.get("canSelectFiles").and_then(Value::as_bool).unwrap_or(true);
+	let CanSelectFiles =
+		Options.get("canSelectFiles").and_then(Value::as_bool).unwrap_or(true);
 
-	let CanSelectFolders = Options.get("canSelectFolders").and_then(Value::as_bool).unwrap_or(true);
+	let CanSelectFolders = Options
+		.get("canSelectFolders")
+		.and_then(Value::as_bool)
+		.unwrap_or(true);
 
 	dev_log!(
 		"folder",
@@ -65,7 +78,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 			if let Some(State) = Handle.try_state::<Arc<ApplicationState>>() {
 				let PathBuf = PathBuf::from(&PathStr);
 
-				let Canonical = PathBuf.canonicalize().unwrap_or(PathBuf.clone());
+				let Canonical =
+					PathBuf.canonicalize().unwrap_or(PathBuf.clone());
 
 				if let Ok(Uri) = url::Url::from_directory_path(&Canonical) {
 					let Name = Canonical
@@ -76,14 +90,23 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 
 					match WorkspaceFolderStateDTO::New(Uri, Name, 0) {
 						Ok(Dto) => {
-							dev_log!("folder", "pre-nav workspace-delta: broadcasting 1 folder to Cocoon");
+							dev_log!(
+								"folder",
+								"pre-nav workspace-delta: broadcasting 1 \
+								 folder to Cocoon"
+							);
 
-							UpdateWorkspaceFoldersAndBroadcast(&Handle, &State.Workspace, vec![Dto]);
+							UpdateWorkspaceFoldersAndBroadcast(
+								&Handle,
+								&State.Workspace,
+								vec![Dto],
+							);
 						},
 						Err(Error) => {
 							dev_log!(
 								"folder",
-								"warn: [pickFolderAndOpen] WorkspaceFolderStateDTO::New failed: {}",
+								"warn: [pickFolderAndOpen] \
+								 WorkspaceFolderStateDTO::New failed: {}",
 								Error
 							);
 						},
@@ -91,14 +114,16 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 				} else {
 					dev_log!(
 						"folder",
-						"warn: [pickFolderAndOpen] path → file URI conversion failed for {}",
+						"warn: [pickFolderAndOpen] path → file URI conversion \
+						 failed for {}",
 						PathStr
 					);
 				}
 			} else {
 				dev_log!(
 					"folder",
-					"warn: [pickFolderAndOpen] ApplicationState not managed by Tauri - delta skipped"
+					"warn: [pickFolderAndOpen] ApplicationState not managed \
+					 by Tauri - delta skipped"
 				);
 			}
 
@@ -106,9 +131,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 				if let Ok(CurrentUrl) = Window.url() {
 					let Origin = CurrentUrl.origin().unicode_serialization();
 
-					let EncodedPath = url::form_urlencoded::Serializer::new(String::new())
-						.append_pair("folder", &PathStr)
-						.finish();
+					let EncodedPath =
+						url::form_urlencoded::Serializer::new(String::new())
+							.append_pair("folder", &PathStr)
+							.finish();
 
 					let NewUrl = format!("{}/?{}", Origin, EncodedPath);
 
@@ -116,7 +142,11 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 
 					let _ = Window.navigate(NewUrl.parse().unwrap());
 
-					dev_log!("folder", "post-nav Window.navigate() returned; webview reloading");
+					dev_log!(
+						"folder",
+						"post-nav Window.navigate() returned; webview \
+						 reloading"
+					);
 				}
 			}
 		} else {

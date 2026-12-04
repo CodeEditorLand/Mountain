@@ -27,7 +27,10 @@
 
 use std::path::PathBuf;
 
-use CommonLibrary::{Error::CommonError::CommonError, FileSystem::DTO::FileTypeDTO::FileTypeDTO};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	FileSystem::DTO::FileTypeDTO::FileTypeDTO,
+};
 use tokio::fs;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
@@ -69,14 +72,18 @@ pub(super) async fn write_file_impl(
 	if let Some(parent_directory) = path.parent() {
 		if !fs::try_exists(parent_directory).await.unwrap_or(false) {
 			fs::create_dir_all(parent_directory).await.map_err(|error| {
-				CommonError::FromStandardIOError(error, parent_directory.to_path_buf(), "WriteFile.CreateParent")
+				CommonError::FromStandardIOError(
+					error,
+					parent_directory.to_path_buf(),
+					"WriteFile.CreateParent",
+				)
 			})?;
 		}
 	}
 
-	fs::write(path, &content)
-		.await
-		.map_err(|error| CommonError::FromStandardIOError(error, path.clone(), "WriteFile"))?;
+	fs::write(path, &content).await.map_err(|error| {
+		CommonError::FromStandardIOError(error, path.clone(), "WriteFile")
+	})?;
 
 	// Implement atomic write pattern to prevent partial writes and data
 	// corruption on crashes or interrupts. The current implementation
@@ -103,16 +110,26 @@ pub(super) async fn create_directory_impl(
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that parent path doesn't point to a file
-	if let Some(parent_path) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+	if let Some(parent_path) =
+		path.parent().filter(|p| !p.as_os_str().is_empty())
+	{
 		if fs::try_exists(parent_path).await.unwrap_or(false) {
-			let parent_metadata = fs::metadata(parent_path).await.map_err(|error| {
-				CommonError::FromStandardIOError(error, parent_path.to_path_buf(), "CreateDirectory.ParentStat")
-			})?;
+			let parent_metadata =
+				fs::metadata(parent_path).await.map_err(|error| {
+					CommonError::FromStandardIOError(
+						error,
+						parent_path.to_path_buf(),
+						"CreateDirectory.ParentStat",
+					)
+				})?;
 
 			if parent_metadata.is_file() {
 				return Err(CommonError::InvalidArgument {
 					ArgumentName:"Path".to_string(),
-					Reason:format!("Cannot create directory: parent path is a file: {}", parent_path.display()),
+					Reason:format!(
+						"Cannot create directory: parent path is a file: {}",
+						parent_path.display()
+					),
 				});
 			}
 		}
@@ -124,7 +141,9 @@ pub(super) async fn create_directory_impl(
 		fs::create_dir(path).await
 	};
 
-	operation.map_err(|error| CommonError::FromStandardIOError(error, path.clone(), "CreateDirectory"))
+	operation.map_err(|error| {
+		CommonError::FromStandardIOError(error, path.clone(), "CreateDirectory")
+	})
 }
 
 /// Delete operations implementation for MountainEnvironment
@@ -152,13 +171,21 @@ pub(super) async fn delete_impl(
 				fs::remove_file(path).await
 			};
 
-			operation.map_err(|error| CommonError::FromStandardIOError(error, path.clone(), "Delete"))
+			operation.map_err(|error| {
+				CommonError::FromStandardIOError(error, path.clone(), "Delete")
+			})
 		},
 
 		// Idempotent success
 		Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
 
-		Err(error) => Err(CommonError::FromStandardIOError(error, path.clone(), "Delete.Stat")),
+		Err(error) => {
+			Err(CommonError::FromStandardIOError(
+				error,
+				path.clone(),
+				"Delete.Stat",
+			))
+		},
 	}
 }
 
@@ -180,9 +207,9 @@ pub(super) async fn rename_impl(
 		return Err(CommonError::FileSystemFileExists(target.clone()));
 	}
 
-	fs::rename(source, target)
-		.await
-		.map_err(|error| CommonError::FromStandardIOError(error, source.clone(), "Rename"))
+	fs::rename(source, target).await.map_err(|error| {
+		CommonError::FromStandardIOError(error, source.clone(), "Rename")
+	})
 }
 
 /// Copy operations implementation for MountainEnvironment
@@ -205,13 +232,17 @@ pub(super) async fn copy_impl(
 	}
 
 	// Call stat_file_impl from the ReadOperations module
-	let source_metadata = super::ReadOperations::stat_file_impl(env, source).await?;
+	let source_metadata =
+		super::ReadOperations::stat_file_impl(env, source).await?;
 
-	let SourceIsDir = (source_metadata.FileType & FileTypeDTO::Directory as u8) != 0;
+	let SourceIsDir =
+		(source_metadata.FileType & FileTypeDTO::Directory as u8) != 0;
 
 	// Prevent copying file/dir to itself (which would truncate or
 	// recursively explode).
-	if fs::canonicalize(source).await.ok().as_ref() == fs::canonicalize(target).await.ok().as_ref() {
+	if fs::canonicalize(source).await.ok().as_ref()
+		== fs::canonicalize(target).await.ok().as_ref()
+	{
 		return Err(CommonError::InvalidArgument {
 			ArgumentName:"Target".to_string(),
 			Reason:"Cannot copy file to itself".to_string(),
@@ -228,7 +259,11 @@ pub(super) async fn copy_impl(
 	if let Some(target_parent) = target.parent() {
 		if !fs::try_exists(target_parent).await.unwrap_or(false) {
 			fs::create_dir_all(target_parent).await.map_err(|error| {
-				CommonError::FromStandardIOError(error, target_parent.to_path_buf(), "Copy.CreateTargetParent")
+				CommonError::FromStandardIOError(
+					error,
+					target_parent.to_path_buf(),
+					"Copy.CreateTargetParent",
+				)
 			})?;
 		}
 	}
@@ -244,10 +279,9 @@ pub(super) async fn copy_impl(
 		return copy_directory_recursive(source, target, overwrite).await;
 	}
 
-	fs::copy(source, target)
-		.await
-		.map(|_| ())
-		.map_err(|error| CommonError::FromStandardIOError(error, source.clone(), "Copy"))
+	fs::copy(source, target).await.map(|_| ()).map_err(|error| {
+		CommonError::FromStandardIOError(error, source.clone(), "Copy")
+	})
 }
 
 /// Recursively copy a directory tree from `source` into `target`.
@@ -255,53 +289,82 @@ pub(super) async fn copy_impl(
 /// can't blow the Tokio task stack on very deep trees. Files inside
 /// re-use `tokio::fs::copy` for fast path; directories are created
 /// with `create_dir`. Symlinks are dereferenced.
-async fn copy_directory_recursive(source:&PathBuf, target:&PathBuf, overwrite:bool) -> Result<(), CommonError> {
+async fn copy_directory_recursive(
+	source:&PathBuf,
+
+	target:&PathBuf,
+
+	overwrite:bool,
+) -> Result<(), CommonError> {
 	// Pre-create the top-level target dir.
 	if !fs::try_exists(target).await.unwrap_or(false) {
-		fs::create_dir(target)
-			.await
-			.map_err(|error| CommonError::FromStandardIOError(error, target.clone(), "Copy.CreateTargetRoot"))?;
+		fs::create_dir(target).await.map_err(|error| {
+			CommonError::FromStandardIOError(
+				error,
+				target.clone(),
+				"Copy.CreateTargetRoot",
+			)
+		})?;
 	}
 
-	let mut Stack:Vec<(PathBuf, PathBuf)> = vec![(source.clone(), target.clone())];
+	let mut Stack:Vec<(PathBuf, PathBuf)> =
+		vec![(source.clone(), target.clone())];
 
 	while let Some((SrcDir, DstDir)) = Stack.pop() {
-		let mut Entries = fs::read_dir(&SrcDir)
-			.await
-			.map_err(|error| CommonError::FromStandardIOError(error, SrcDir.clone(), "Copy.ReadDir"))?;
+		let mut Entries = fs::read_dir(&SrcDir).await.map_err(|error| {
+			CommonError::FromStandardIOError(
+				error,
+				SrcDir.clone(),
+				"Copy.ReadDir",
+			)
+		})?;
 
-		while let Some(Entry) = Entries
-			.next_entry()
-			.await
-			.map_err(|error| CommonError::FromStandardIOError(error, SrcDir.clone(), "Copy.NextEntry"))?
-		{
+		while let Some(Entry) = Entries.next_entry().await.map_err(|error| {
+			CommonError::FromStandardIOError(
+				error,
+				SrcDir.clone(),
+				"Copy.NextEntry",
+			)
+		})? {
 			let Name = Entry.file_name();
 
 			let SrcPath = SrcDir.join(&Name);
 
 			let DstPath = DstDir.join(&Name);
 
-			let FileType = Entry
-				.file_type()
-				.await
-				.map_err(|error| CommonError::FromStandardIOError(error, SrcPath.clone(), "Copy.FileType"))?;
+			let FileType = Entry.file_type().await.map_err(|error| {
+				CommonError::FromStandardIOError(
+					error,
+					SrcPath.clone(),
+					"Copy.FileType",
+				)
+			})?;
 
 			if FileType.is_dir() {
 				if !fs::try_exists(&DstPath).await.unwrap_or(false) {
 					fs::create_dir(&DstPath).await.map_err(|error| {
-						CommonError::FromStandardIOError(error, DstPath.clone(), "Copy.CreateSubDir")
+						CommonError::FromStandardIOError(
+							error,
+							DstPath.clone(),
+							"Copy.CreateSubDir",
+						)
 					})?;
 				}
 
 				Stack.push((SrcPath, DstPath));
 			} else {
-				if !overwrite && fs::try_exists(&DstPath).await.unwrap_or(false) {
+				if !overwrite && fs::try_exists(&DstPath).await.unwrap_or(false)
+				{
 					return Err(CommonError::FileSystemFileExists(DstPath));
 				}
 
-				fs::copy(&SrcPath, &DstPath)
-					.await
-					.map_err(|error| CommonError::FromStandardIOError(error, SrcPath.clone(), "Copy.CopyFile"))?;
+				fs::copy(&SrcPath, &DstPath).await.map_err(|error| {
+					CommonError::FromStandardIOError(
+						error,
+						SrcPath.clone(),
+						"Copy.CopyFile",
+					)
+				})?;
 			}
 		}
 	}
@@ -310,7 +373,11 @@ async fn copy_directory_recursive(source:&PathBuf, target:&PathBuf, overwrite:bo
 }
 
 /// CreateFile operations implementation for MountainEnvironment
-pub(super) async fn create_file_impl(env:&MountainEnvironment, path:&PathBuf) -> Result<(), CommonError> {
+pub(super) async fn create_file_impl(
+	env:&MountainEnvironment,
+
+	path:&PathBuf,
+) -> Result<(), CommonError> {
 	// Use WriteFile with an empty Vec, ensuring creation without overwrite.
 	// This ensures proper parent directory creation and path validation.
 	write_file_impl(env, path, vec![], true, false).await

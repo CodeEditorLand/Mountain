@@ -22,22 +22,37 @@ pub(super) async fn set_webview_options_impl(
 
 	options_value:Value,
 ) -> Result<(), CommonError> {
-	dev_log!("extensions", "[WebviewProvider] Setting options for Webview: {}", handle);
+	dev_log!(
+		"extensions",
+		"[WebviewProvider] Setting options for Webview: {}",
+		handle
+	);
 
-	if let Some(webview_window) = env.ApplicationHandle.get_webview_window(&handle) {
-		let options_map:HashMap<String, Value> = serde_json::from_value(options_value.clone()).map_err(|error| {
-			CommonError::SerializationError { Description:format!("Failed to parse Webview options: {}", error) }
-		})?;
+	if let Some(webview_window) =
+		env.ApplicationHandle.get_webview_window(&handle)
+	{
+		let options_map:HashMap<String, Value> =
+			serde_json::from_value(options_value.clone()).map_err(|error| {
+				CommonError::SerializationError {
+					Description:format!(
+						"Failed to parse Webview options: {}",
+						error
+					),
+				}
+			})?;
 
 		// Update title
 		if let Some(title) = options_map.get("title").and_then(|v| v.as_str()) {
 			webview_window.set_title(title).map_err(|error| {
-				CommonError::UserInterfaceInteraction { Reason:format!("Failed to set Webview title: {}", error) }
+				CommonError::UserInterfaceInteraction {
+					Reason:format!("Failed to set Webview title: {}", error),
+				}
 			})?;
 
 			// Update state
 			{
-				let mut webview_guard = env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
+				let mut webview_guard =
+					env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
 
 				if let Some(state) = webview_guard.get_mut(&handle) {
 					state.Title = title.to_string();
@@ -61,7 +76,12 @@ pub(super) async fn set_webview_options_impl(
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
-			CommonError::IPCError { Description:format!("Failed to emit Webview options changed event: {}", error) }
+			CommonError::IPCError {
+				Description:format!(
+					"Failed to emit Webview options changed event: {}",
+					error
+				),
+			}
 		})?;
 
 	Ok(())
@@ -82,10 +102,16 @@ pub(super) async fn set_webview_html_impl(
 		html.len()
 	);
 
-	if let Some(webview_window) = env.ApplicationHandle.get_webview_window(&handle) {
+	if let Some(webview_window) =
+		env.ApplicationHandle.get_webview_window(&handle)
+	{
 		webview_window
 			.emit::<String>(SkyEvent::WebviewSetHTML.AsStr(), html)
-			.map_err(|error| CommonError::IPCError { Description:format!("Failed to set Webview HTML: {}", error) })?;
+			.map_err(|error| {
+			CommonError::IPCError {
+				Description:format!("Failed to set Webview HTML: {}", error),
+			}
+		})?;
 
 		Ok(())
 	} else {

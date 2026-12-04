@@ -66,14 +66,23 @@ pub(super) async fn open_document(
 		.lock()
 		.get(uri.as_str())
 	{
-		dev_log!("model", "[DocumentProvider] Document {} is already open.", uri);
+		dev_log!(
+			"model",
+			"[DocumentProvider] Document {} is already open.",
+			uri
+		);
 
 		match existing_document.ToDTO() {
 			Ok(dto) => {
-				if let Err(error) = LogSkyEmit(&environment.ApplicationHandle, SkyEvent::DocumentsOpen.AsStr(), dto) {
+				if let Err(error) = LogSkyEmit(
+					&environment.ApplicationHandle,
+					SkyEvent::DocumentsOpen.AsStr(),
+					dto,
+				) {
 					dev_log!(
 						"model",
-						"error: [DocumentProvider] Failed to emit document open event: {}",
+						"error: [DocumentProvider] Failed to emit document \
+						 open event: {}",
 						error
 					);
 				}
@@ -82,7 +91,8 @@ pub(super) async fn open_document(
 			Err(error) => {
 				dev_log!(
 					"model",
-					"error: [DocumentProvider] Failed to serialize existing document DTO: {}",
+					"error: [DocumentProvider] Failed to serialize existing \
+					 document DTO: {}",
 					error
 				);
 			},
@@ -102,17 +112,27 @@ pub(super) async fn open_document(
 			}
 		})?;
 
-		let runtime = environment.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+		let runtime = environment
+			.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
 
-		let file_content_bytes = runtime.Run(ReadFile(file_path.clone())).await?;
+		let file_content_bytes =
+			runtime.Run(ReadFile(file_path.clone())).await?;
 
-		String::from_utf8(file_content_bytes)
-			.map_err(|error| CommonError::FileSystemIO { Path:file_path, Description:error.to_string() })?
+		String::from_utf8(file_content_bytes).map_err(|error| {
+			CommonError::FileSystemIO {
+				Path:file_path,
+				Description:error.to_string(),
+			}
+		})?
 	} else {
 		// Custom scheme: attempt to resolve from a sidecar provider.
 		dev_log!(
 			"model",
-			"[DocumentProvider] Non-native scheme '{}'. Attempting to resolve from sidecar.",
+			"[DocumentProvider] Non-native scheme '{}'. Attempting to resolve \
+			 from sidecar.",
 			uri.scheme()
 		);
 
@@ -130,13 +150,21 @@ pub(super) async fn open_document(
 
 		rpc_result.as_str().map(String::from).ok_or_else(|| {
 			CommonError::IPCError {
-				Description:format!("Failed to get valid string content for custom URI scheme '{}'", uri.scheme()),
+				Description:format!(
+					"Failed to get valid string content for custom URI scheme \
+					 '{}'",
+					uri.scheme()
+				),
 			}
 		})?
 	};
 
 	// The rest of the flow is the same for all schemes.
-	let new_document = DocumentStateDTO::Create(uri.clone(), language_identifier, file_content)?;
+	let new_document = DocumentStateDTO::Create(
+		uri.clone(),
+		language_identifier,
+		file_content,
+	)?;
 
 	let dto_for_notification = new_document.ToDTO()?;
 
@@ -160,7 +188,11 @@ pub(super) async fn open_document(
 		);
 	}
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_added(environment, &dto_for_notification).await;
+	crate::Environment::DocumentProvider::Notifications::notify_model_added(
+		environment,
+		&dto_for_notification,
+	)
+	.await;
 
 	Ok(uri)
 }

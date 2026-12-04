@@ -5,7 +5,11 @@ use ::Vine::Generated::{Empty, StoreSecretRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:StoreSecretRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:StoreSecretRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!("cocoon", "[CocoonService] store_secret: key={}", Request.key);
 
 	match Service

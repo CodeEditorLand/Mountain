@@ -10,7 +10,8 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Title = std::env::var("ProductNameShort").unwrap_or_else(|_| "Land".into());
+	let Title =
+		std::env::var("ProductNameShort").unwrap_or_else(|_| "Land".into());
 
 	let ActiveDoc = RunTime
 		.Environment

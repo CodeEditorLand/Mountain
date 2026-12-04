@@ -7,7 +7,8 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Dirty = RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty();
+	let Dirty =
+		RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty();
 
 	Ok(json!(Dirty))
 }

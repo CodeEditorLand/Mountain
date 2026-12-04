@@ -1,7 +1,10 @@
 //! Provides document symbols (outline) by invoking the matching
 //! `DocumentSymbol` provider in its owning sidecar.
 
-use CommonLibrary::{Error::CommonError::CommonError, LanguageFeature::DTO::ProviderType::ProviderType};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	LanguageFeature::DTO::ProviderType::ProviderType,
+};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -10,9 +13,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, CommonError> {
-	let provider =
-		super::super::ProviderLookup::get_matching_provider(environment, &document_uri, ProviderType::DocumentSymbol)
-			.await?;
+	let provider = super::super::ProviderLookup::get_matching_provider(
+		environment,
+		&document_uri,
+		ProviderType::DocumentSymbol,
+	)
+	.await?;
 
 	match provider {
 		Some(registration) => {

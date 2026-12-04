@@ -4,26 +4,35 @@
 
 use serde_json::{Value, json};
 
-use crate::{IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
+	dev_log,
+};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Source = extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
+	let Source =
+		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
-	let Target = extract_path_from_arg(Arguments.get(1).ok_or("Missing target path")?)?;
+	let Target =
+		extract_path_from_arg(Arguments.get(1).ok_or("Missing target path")?)?;
 
 	// Ensure the target parent directory exists (VS Code local history creates
 	// per-file history dirs that may not exist yet).
 	if let Some(Parent) = std::path::Path::new(&Target).parent() {
 		if !Parent.as_os_str().is_empty() {
-			tokio::fs::create_dir_all(Parent)
-				.await
-				.map_err(|E| format!("Failed to create target dir {}: {}", Parent.display(), E))?;
+			tokio::fs::create_dir_all(Parent).await.map_err(|E| {
+				format!(
+					"Failed to create target dir {}: {}",
+					Parent.display(),
+					E
+				)
+			})?;
 		}
 	}
 
-	tokio::fs::copy(&Source, &Target)
-		.await
-		.map_err(|E| format!("Failed to clone: {} -> {} ({})", Source, Target, E))?;
+	tokio::fs::copy(&Source, &Target).await.map_err(|E| {
+		format!("Failed to clone: {} -> {} ({})", Source, Target, E)
+	})?;
 
 	// Notify Cocoon so `onDidCreateFiles` fires for the newly copied file.
 	let NewUri = format!("file://{}", Target);
@@ -40,7 +49,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		{
 			dev_log!(
 				"vfs",
-				"warn: [FileCloneNative] $acceptDidCreateFiles notify failed: {:?}",
+				"warn: [FileCloneNative] $acceptDidCreateFiles notify failed: \
+				 {:?}",
 				Error
 			);
 		}

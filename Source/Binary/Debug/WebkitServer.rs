@@ -54,7 +54,8 @@ use tauri::{WebviewWindow, Wry};
 use url::Url;
 
 /// Global storage for the webview window used by the debug server.
-static WINDOW:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> = Lazy::new(|| Mutex::new(None));
+static WINDOW:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
+	Lazy::new(|| Mutex::new(None));
 
 /// Parsed Mountain-layer activation mode. See module docs for the matrix.
 #[derive(Copy, Clone, Debug)]
@@ -70,7 +71,8 @@ enum LayerMode {
 
 fn parse_mode() -> LayerMode {
 	match std::env::var("DebugServer").ok().as_deref().map(str::trim) {
-		None | Some("") | Some("0") | Some("false") | Some("off") | Some("no") => LayerMode::Off,
+		None | Some("") | Some("0") | Some("false") | Some("off")
+		| Some("no") => LayerMode::Off,
 
 		Some(v) => {
 			let v = v.to_ascii_lowercase();
@@ -78,7 +80,9 @@ fn parse_mode() -> LayerMode {
 			match v.as_str() {
 				"mountain" | "m" | "native" | "rust" => LayerMode::Mountain,
 
-				"cocoon" | "c" | "eh" | "extension-host" | "node" => LayerMode::Cocoon,
+				"cocoon" | "c" | "eh" | "extension-host" | "node" => {
+					LayerMode::Cocoon
+				},
 
 				"both" | "all" | "dual" => LayerMode::Both,
 
@@ -91,9 +95,13 @@ fn parse_mode() -> LayerMode {
 	}
 }
 
-fn mountain_enabled(m:LayerMode) -> bool { matches!(m, LayerMode::Mountain | LayerMode::Both) }
+fn mountain_enabled(m:LayerMode) -> bool {
+	matches!(m, LayerMode::Mountain | LayerMode::Both)
+}
 
-fn cocoon_enabled(m:LayerMode) -> bool { matches!(m, LayerMode::Cocoon | LayerMode::Both) }
+fn cocoon_enabled(m:LayerMode) -> bool {
+	matches!(m, LayerMode::Cocoon | LayerMode::Both)
+}
 
 fn mountain_port() -> u16 {
 	std::env::var("DebugServerPortMountain")
@@ -133,7 +141,8 @@ pub fn install(window:&WebviewWindow<Wry>) {
 
 	if cocoon_enabled(mode) {
 		eprintln!(
-			"[WebkitDebug] Cocoon layer requested (port {}). Cocoon must start its own listener.",
+			"[WebkitDebug] Cocoon layer requested (port {}). Cocoon must \
+			 start its own listener.",
 			cocoon_port()
 		);
 	}
@@ -147,14 +156,18 @@ fn start_server() {
 		Ok(l) => l,
 
 		Err(e) => {
-			eprintln!("[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}", port, e);
+			eprintln!(
+				"[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}",
+				port, e
+			);
 
 			return;
 		},
 	};
 
 	eprintln!(
-		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} (mode={:?})",
+		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \
+		 (mode={:?})",
 		port,
 		parse_mode()
 	);
@@ -162,10 +175,12 @@ fn start_server() {
 	for stream in listener.incoming() {
 		match stream {
 			Ok(mut stream) => {
-				let window_opt = WINDOW.lock().unwrap_or_else(|e| e.into_inner()).clone();
+				let window_opt =
+					WINDOW.lock().unwrap_or_else(|e| e.into_inner()).clone();
 
 				std::thread::spawn(move || {
-					if let Err(e) = handle_connection(&window_opt, &mut stream) {
+					if let Err(e) = handle_connection(&window_opt, &mut stream)
+					{
 						eprintln!("[WebkitDebug] Connection error: {}", e);
 					}
 				});
@@ -177,10 +192,18 @@ fn start_server() {
 }
 
 /// Handles a single HTTP connection, dispatches based on method and path.
-fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut std::net::TcpStream) -> io::Result<()> {
+fn handle_connection(
+	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
+
+	stream:&mut std::net::TcpStream,
+) -> io::Result<()> {
 	// Early check for window initialization
 	if window_opt.is_none() {
-		send_json(stream, 503, &json!({"error": "debug server not initialized"}))?;
+		send_json(
+			stream,
+			503,
+			&json!({"error": "debug server not initialized"}),
+		)?;
 
 		return Ok(());
 	}
@@ -198,7 +221,10 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 		let parts:Vec<&str> = request_line.split_whitespace().collect();
 
 		if parts.len() != 3 {
-			return Err(io::Error::new(io::ErrorKind::InvalidInput, "bad request line"));
+			return Err(io::Error::new(
+				io::ErrorKind::InvalidInput,
+				"bad request line",
+			));
 		}
 
 		let method = parts[0].to_string();
@@ -245,7 +271,9 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 	// Parse URL to get path and query
 	let full_url = format!("http://localhost{}", path_and_query);
 
-	let parsed = Url::parse(&full_url).map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid URL"))?;
+	let parsed = Url::parse(&full_url).map_err(|_| {
+		io::Error::new(io::ErrorKind::InvalidInput, "invalid URL")
+	})?;
 
 	let path = parsed.path();
 
@@ -301,7 +329,12 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 			let js = query_pairs
 				.find(|(k, _)| k == "js")
 				.map(|(_, v)| v.into_owned())
-				.ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing js parameter"))?;
+				.ok_or_else(|| {
+					io::Error::new(
+						io::ErrorKind::InvalidInput,
+						"missing js parameter",
+					)
+				})?;
 
 			match eval_js(window_opt, &js) {
 				Ok(value) => (200, json!({"result": value})),
@@ -311,20 +344,23 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 		},
 
 		("POST", "/execute") => {
-			let parsed_body:Value =
-				serde_json::from_str(&body).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+			let parsed_body:Value = serde_json::from_str(&body)
+				.map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
 
-			let js = parsed_body["js"]
-				.as_str()
-				.ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing js field"))?;
+			let js = parsed_body["js"].as_str().ok_or_else(|| {
+				io::Error::new(io::ErrorKind::InvalidInput, "missing js field")
+			})?;
 
 			let target = parsed_body["target"].as_str().unwrap_or("renderer");
 
 			match target {
-				"extension-host" | "eh" | "cocoon" => proxy_to_cocoon("POST", "/execute", &body),
+				"extension-host" | "eh" | "cocoon" => {
+					proxy_to_cocoon("POST", "/execute", &body)
+				},
 
 				"iframe" => {
-					let iframe_id = parsed_body["iframeId"].as_str().unwrap_or("");
+					let iframe_id =
+						parsed_body["iframeId"].as_str().unwrap_or("");
 
 					let wrapped = format!(
 						r#"(function() {{
@@ -401,14 +437,15 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 		},
 
 		("POST", "/command") => {
-			let parsed_body:Value =
-				serde_json::from_str(&body).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+			let parsed_body:Value = serde_json::from_str(&body)
+				.map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
 
-			let id = parsed_body["id"]
-				.as_str()
-				.ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing id"))?;
+			let id = parsed_body["id"].as_str().ok_or_else(|| {
+				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
+			})?;
 
-			let args = parsed_body.get("args").cloned().unwrap_or_else(|| json!([]));
+			let args =
+				parsed_body.get("args").cloned().unwrap_or_else(|| json!([]));
 
 			let js = format!(
 				r#"(async function(){{
@@ -444,8 +481,8 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 		},
 
 		("POST", "/vscode/diff") => {
-			let parsed_body:Value =
-				serde_json::from_str(&body).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+			let parsed_body:Value = serde_json::from_str(&body)
+				.map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
 
 			let left = parsed_body["left"].as_str().unwrap_or("");
 
@@ -486,7 +523,9 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 		// ---------- Cocoon proxy ---------------------------------------
 		("GET", "/extensions") => proxy_to_cocoon("GET", "/extensions", ""),
 
-		_ => (404, json!({"error": "not found", "method": method, "path": path})),
+		_ => {
+			(404, json!({"error": "not found", "method": method, "path": path}))
+		},
 	};
 
 	send_json(stream, status, &response_json)
@@ -494,7 +533,11 @@ fn handle_connection(window_opt:&Option<Arc<WebviewWindow<Wry>>>, stream:&mut st
 
 /// Evaluates JavaScript in the webview and returns the result as a
 /// serde_json::Value.
-fn eval_js(window_opt:&Option<Arc<WebviewWindow<Wry>>>, js:&str) -> Result<Value, String> {
+fn eval_js(
+	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
+
+	js:&str,
+) -> Result<Value, String> {
 	let window = window_opt.as_ref().ok_or("debug server not initialized")?;
 
 	let (tx, rx) = std::sync::mpsc::sync_channel(1);
@@ -521,7 +564,10 @@ fn proxy_to_cocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 
 	let addr = format!("127.0.0.1:{}", port);
 
-	let mut stream = match TcpStream::connect_timeout(&addr.parse().unwrap(), Duration::from_millis(300)) {
+	let mut stream = match TcpStream::connect_timeout(
+		&addr.parse().unwrap(),
+		Duration::from_millis(300),
+	) {
 		Ok(s) => s,
 
 		Err(e) => {
@@ -535,8 +581,8 @@ fn proxy_to_cocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 	let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
 
 	let req = format!(
-		"{} {} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: \
-		 close\r\n\r\n{}",
+		"{} {} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: \
+		 application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
 		method,
 		path,
 		body.len(),
@@ -558,15 +604,23 @@ fn proxy_to_cocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 
 	let body_str = &buf[body_idx..];
 
-	let parsed:Value = serde_json::from_str(body_str).unwrap_or_else(|_| json!({"raw": body_str}));
+	let parsed:Value = serde_json::from_str(body_str)
+		.unwrap_or_else(|_| json!({"raw": body_str}));
 
 	(200, parsed)
 }
 
 /// Sends a JSON response with the given status code.
-fn send_json(stream:&mut std::net::TcpStream, status:u16, value:&Value) -> io::Result<()> {
-	let body =
-		serde_json::to_string(value).map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "serialization error"))?;
+fn send_json(
+	stream:&mut std::net::TcpStream,
+
+	status:u16,
+
+	value:&Value,
+) -> io::Result<()> {
+	let body = serde_json::to_string(value).map_err(|_| {
+		io::Error::new(io::ErrorKind::InvalidInput, "serialization error")
+	})?;
 
 	let status_text = match status {
 		200 => "OK",
@@ -585,7 +639,8 @@ fn send_json(stream:&mut std::net::TcpStream, status:u16, value:&Value) -> io::R
 	};
 
 	let headers = format!(
-		"HTTP/1.1 {} {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+		"HTTP/1.1 {} {}\r\nContent-Type: application/json\r\nContent-Length: \
+		 {}\r\nConnection: close\r\n\r\n",
 		status,
 		status_text,
 		body.len()

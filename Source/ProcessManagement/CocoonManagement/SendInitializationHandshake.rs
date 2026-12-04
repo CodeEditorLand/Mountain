@@ -6,12 +6,21 @@ use std::{sync::Arc, time::Duration};
 use CommonLibrary::Error::CommonError::CommonError;
 use tokio::time::sleep;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, ProcessManagement::InitializationData, dev_log};
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ProcessManagement::InitializationData,
+	dev_log,
+};
 
-pub(crate) async fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironment>) -> Result<(), CommonError> {
+pub(crate) async fn Fn(
+	SideCarIdentifier:&str,
+
+	Environment:&Arc<MountainEnvironment>,
+) -> Result<(), CommonError> {
 	dev_log!(
 		"cocoon",
-		"[CocoonManagement] Connected to Cocoon. Sending initialization data..."
+		"[CocoonManagement] Connected to Cocoon. Sending initialization \
+		 data..."
 	);
 
 	// Brief delay to ensure Cocoon's gRPC service handlers are fully registered
@@ -20,10 +29,18 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironm
 	sleep(Duration::from_millis(200)).await;
 
 	// Construct initialization payload
-	let MainInitializationData = InitializationData::ConstructExtensionHostInitializationData(Environment)
+	let MainInitializationData =
+		InitializationData::ConstructExtensionHostInitializationData(
+			Environment,
+		)
 		.await
 		.map_err(|Error| {
-			CommonError::IPCError { Description:format!("Failed to construct initialization data: {}", Error) }
+			CommonError::IPCError {
+				Description:format!(
+					"Failed to construct initialization data: {}",
+					Error
+				),
+			}
 		})?;
 
 	// Send initialization request with timeout
@@ -36,7 +53,10 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironm
 	.await
 	.map_err(|Error| {
 		CommonError::IPCError {
-			Description:format!("Failed to send initialization request to Cocoon: {}", Error),
+			Description:format!(
+				"Failed to send initialization request to Cocoon: {}",
+				Error
+			),
 		}
 	})?;
 
@@ -45,19 +65,25 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, Environment:&Arc<MountainEnvironm
 		Some("initialized") => {
 			dev_log!(
 				"cocoon",
-				"[CocoonManagement] Cocoon handshake complete. Extension host is ready."
+				"[CocoonManagement] Cocoon handshake complete. Extension host \
+				 is ready."
 			);
 		},
 
 		Some(other) => {
 			return Err(CommonError::IPCError {
-				Description:format!("Cocoon initialization failed with unexpected response: {}", other),
+				Description:format!(
+					"Cocoon initialization failed with unexpected response: {}",
+					other
+				),
 			});
 		},
 
 		None => {
 			return Err(CommonError::IPCError {
-				Description:"Cocoon initialization failed: no response received".to_string(),
+				Description:"Cocoon initialization failed: no response \
+				             received"
+					.to_string(),
 			});
 		},
 	}

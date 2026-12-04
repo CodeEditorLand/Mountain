@@ -8,9 +8,16 @@
 use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};
-use ::Vine::Generated::{GetAuthenticationSessionRequest, GetAuthenticationSessionResponse};
+use ::Vine::Generated::{
+	GetAuthenticationSessionRequest,
+	GetAuthenticationSessionResponse,
+};
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, Vine::Client::SendRequest, dev_log};
+use crate::{
+	RPC::CocoonService::CocoonServiceImpl,
+	Vine::Client::SendRequest,
+	dev_log,
+};
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
@@ -54,11 +61,14 @@ pub async fn Fn(
 		false => {
 			dev_log!(
 				"cocoon",
-				"[CocoonService] get_authentication_session: no provider registered for '{}'",
+				"[CocoonService] get_authentication_session: no provider \
+				 registered for '{}'",
 				Request.provider_id
 			);
 
-			return Ok(Response::new(GetAuthenticationSessionResponse::default()));
+			return Ok(Response::new(
+				GetAuthenticationSessionResponse::default(),
+			));
 		},
 	}
 
@@ -76,11 +86,26 @@ pub async fn Fn(
 		}
 	]);
 
-	match SendRequest::Fn("cocoon-main", "ExtHostAuthentication$getSession".to_string(), Payload, 10000).await {
+	match SendRequest::Fn(
+		"cocoon-main",
+		"ExtHostAuthentication$getSession".to_string(),
+		Payload,
+		10000,
+	)
+	.await
+	{
 		Ok(Session) if !Session.is_null() => {
-			let id = Session.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+			let id = Session
+				.get("id")
+				.and_then(|v| v.as_str())
+				.unwrap_or("")
+				.to_string();
 
-			let access_token = Session.get("accessToken").and_then(|v| v.as_str()).unwrap_or("").to_string();
+			let access_token = Session
+				.get("accessToken")
+				.and_then(|v| v.as_str())
+				.unwrap_or("")
+				.to_string();
 
 			let account_label = Session
 				.get("account")
@@ -109,7 +134,8 @@ pub async fn Fn(
 
 			dev_log!(
 				"cocoon",
-				"[CocoonService] get_authentication_session: session id='{}' for provider='{}'",
+				"[CocoonService] get_authentication_session: session id='{}' \
+				 for provider='{}'",
 				id,
 				Request.provider_id
 			);
@@ -127,7 +153,8 @@ pub async fn Fn(
 			// Cocoon returned null - provider active but no session available.
 			dev_log!(
 				"cocoon",
-				"[CocoonService] get_authentication_session: provider='{}' returned no session",
+				"[CocoonService] get_authentication_session: provider='{}' \
+				 returned no session",
 				Request.provider_id
 			);
 
@@ -137,7 +164,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonService] get_authentication_session: Cocoon error for provider='{}': {:?}",
+				"warn: [CocoonService] get_authentication_session: Cocoon \
+				 error for provider='{}': {:?}",
 				Request.provider_id,
 				Error
 			);

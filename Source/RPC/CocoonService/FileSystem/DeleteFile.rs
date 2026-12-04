@@ -4,7 +4,11 @@ use ::Vine::Generated::{DeleteFileRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(_Service:&CocoonServiceImpl, Request:DeleteFileRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	_Service:&CocoonServiceImpl,
+
+	Request:DeleteFileRequest,
+) -> Result<Response<Empty>, Status> {
 	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref())
 		.ok_or_else(|| Status::invalid_argument("delete_file: missing URI"))?;
 
@@ -15,7 +19,9 @@ pub async fn Fn(_Service:&CocoonServiceImpl, Request:DeleteFileRequest) -> Resul
 	} else {
 		tokio::fs::remove_file(&Path).await
 	}
-	.map_err(|Error| Status::internal(format!("delete_file: {}: {}", Path.display(), Error)))?;
+	.map_err(|Error| {
+		Status::internal(format!("delete_file: {}: {}", Path.display(), Error))
+	})?;
 
 	Ok(Response::new(Empty {}))
 }

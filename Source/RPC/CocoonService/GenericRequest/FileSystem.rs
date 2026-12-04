@@ -8,14 +8,28 @@ use tonic::Response;
 use ::Vine::Generated::{GenericResponse, RpcError};
 
 /// Build a successful `GenericResponse` with JSON-serialised value.
-pub fn OkResponse(RequestId:u64, Value:&impl serde::Serialize) -> Response<GenericResponse> {
+pub fn OkResponse(
+	RequestId:u64,
+
+	Value:&impl serde::Serialize,
+) -> Response<GenericResponse> {
 	let Bytes = serde_json::to_vec(Value).unwrap_or_default();
 
-	Response::new(GenericResponse { request_identifier:RequestId, result:Bytes, error:None })
+	Response::new(GenericResponse {
+		request_identifier:RequestId,
+		result:Bytes,
+		error:None,
+	})
 }
 
 /// Build an error `GenericResponse`.
-pub fn ErrResponse(RequestId:u64, Code:i32, Message:String) -> Response<GenericResponse> {
+pub fn ErrResponse(
+	RequestId:u64,
+
+	Code:i32,
+
+	Message:String,
+) -> Response<GenericResponse> {
 	Response::new(GenericResponse {
 		request_identifier:RequestId,
 		result:Vec::new(),
@@ -23,7 +37,11 @@ pub fn ErrResponse(RequestId:u64, Code:i32, Message:String) -> Response<GenericR
 	})
 }
 
-pub async fn HandleReadFile(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleReadFile(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Path = Params
 		.as_str()
 		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
@@ -32,11 +50,17 @@ pub async fn HandleReadFile(RequestId:u64, Params:Value) -> Response<GenericResp
 	match tokio::fs::read(Path).await {
 		Ok(Content) => OkResponse(RequestId, &Content),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.readFile: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.readFile: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleReadFileUri(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleReadFileUri(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Uri = Params
 		.get("uri")
 		.and_then(|V| V.as_str())
@@ -47,11 +71,17 @@ pub async fn HandleReadFileUri(RequestId:u64, Params:Value) -> Response<GenericR
 	match tokio::fs::read(&Uri).await {
 		Ok(Content) => OkResponse(RequestId, &Content),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("readFile: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("readFile: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleWriteFile(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleWriteFile(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Path = Params.get("path").and_then(|V| V.as_str()).unwrap_or("");
 
 	let Content:Vec<u8> = Params
@@ -63,12 +93,22 @@ pub async fn HandleWriteFile(RequestId:u64, Params:Value) -> Response<GenericRes
 	match tokio::fs::write(Path, &Content).await {
 		Ok(()) => OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.writeFile: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.writeFile: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleWriteFileUri(RequestId:u64, Params:Value) -> Response<GenericResponse> {
-	let Uri = Params.get("uri").and_then(|V| V.as_str()).unwrap_or("").replace("file://", "");
+pub async fn HandleWriteFileUri(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
+	let Uri = Params
+		.get("uri")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.replace("file://", "");
 
 	let Content:Vec<u8> = Params
 		.get("content")
@@ -79,11 +119,17 @@ pub async fn HandleWriteFileUri(RequestId:u64, Params:Value) -> Response<Generic
 	match tokio::fs::write(&Uri, &Content).await {
 		Ok(()) => OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("writeFile: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("writeFile: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleStat(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleStat(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Path = Params
 		.as_str()
 		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
@@ -110,11 +156,17 @@ pub async fn HandleStat(RequestId:u64, Params:Value) -> Response<GenericResponse
 			)
 		},
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.stat: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.stat: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleStatUri(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleStatUri(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Uri = Params
 		.get("uri")
 		.and_then(|V| V.as_str())
@@ -143,11 +195,17 @@ pub async fn HandleStatUri(RequestId:u64, Params:Value) -> Response<GenericRespo
 			)
 		},
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("stat: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("stat: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleReaddir(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleReaddir(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Path = Params
 		.as_str()
 		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
@@ -159,20 +217,32 @@ pub async fn HandleReaddir(RequestId:u64, Params:Value) -> Response<GenericRespo
 
 			while let Ok(Some(Entry)) = Entries.next_entry().await {
 				if let Some(Name) = Entry.file_name().to_str() {
-					let IsDir = Entry.file_type().await.map(|T| T.is_dir()).unwrap_or(false);
+					let IsDir = Entry
+						.file_type()
+						.await
+						.map(|T| T.is_dir())
+						.unwrap_or(false);
 
-					Items.push(json!({ "name": Name, "type": if IsDir { 2u32 } else { 1u32 } }));
+					Items.push(
+						json!({ "name": Name, "type": if IsDir { 2u32 } else { 1u32 } }),
+					);
 				}
 			}
 
 			OkResponse(RequestId, &Items)
 		},
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.listDir: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.listDir: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleReaddirUri(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleReaddirUri(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Uri = Params
 		.get("uri")
 		.and_then(|V| V.as_str())
@@ -193,11 +263,17 @@ pub async fn HandleReaddirUri(RequestId:u64, Params:Value) -> Response<GenericRe
 			OkResponse(RequestId, &Names)
 		},
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("readdir: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("readdir: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleCreateDir(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleCreateDir(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Path = Params
 		.as_str()
 		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
@@ -206,11 +282,17 @@ pub async fn HandleCreateDir(RequestId:u64, Params:Value) -> Response<GenericRes
 	match tokio::fs::create_dir_all(Path).await {
 		Ok(()) => OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.createDir: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.createDir: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleDelete(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleDelete(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let Path = Params
 		.as_str()
 		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
@@ -225,11 +307,17 @@ pub async fn HandleDelete(RequestId:u64, Params:Value) -> Response<GenericRespon
 	match Result {
 		Ok(()) => OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.delete: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.delete: {}", Error))
+		},
 	}
 }
 
-pub async fn HandleRename(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn HandleRename(
+	RequestId:u64,
+
+	Params:Value,
+) -> Response<GenericResponse> {
 	let From = Params.get("from").and_then(|V| V.as_str()).unwrap_or("");
 
 	let To = Params.get("to").and_then(|V| V.as_str()).unwrap_or("");
@@ -237,6 +325,8 @@ pub async fn HandleRename(RequestId:u64, Params:Value) -> Response<GenericRespon
 	match tokio::fs::rename(From, To).await {
 		Ok(()) => OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, format!("fs.rename: {}", Error)),
+		Err(Error) => {
+			ErrResponse(RequestId, -32000, format!("fs.rename: {}", Error))
+		},
 	}
 }

@@ -2,7 +2,10 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
-use ::Vine::Generated::{ProvideCallHierarchyRequest, ProvideCallHierarchyResponse};
+use ::Vine::Generated::{
+	ProvideCallHierarchyRequest,
+	ProvideCallHierarchyResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -18,17 +21,30 @@ pub async fn Fn(
 		"uri": Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 	});
 
-	let Forward = Service.environment.ProvideCallHierarchyOutgoingCalls(ItemDTO);
+	let Forward =
+		Service.environment.ProvideCallHierarchyOutgoingCalls(ItemDTO);
 
-	let Outcome = match Service.RunCancellable("ProvideCallHierarchyOutgoingCalls", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideCallHierarchyOutgoingCalls", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(<ProvideCallHierarchyResponse>::default())),
+		None => {
+			return Ok(
+				Response::new(<ProvideCallHierarchyResponse>::default()),
+			);
+		},
 	};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(<ProvideCallHierarchyResponse>::default())),
 
-		Err(Error) => Err(Status::internal(format!("call hierarchy outgoing failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!(
+				"call hierarchy outgoing failed: {}",
+				Error
+			)))
+		},
 	}
 }

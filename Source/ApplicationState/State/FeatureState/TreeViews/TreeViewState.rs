@@ -33,7 +33,10 @@ use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
 
-use crate::{ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO,
+	dev_log,
+};
 
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
@@ -44,7 +47,10 @@ pub struct TreeViewState {
 
 impl Default for TreeViewState {
 	fn default() -> Self {
-		dev_log!("extensions", "[TreeViewState] Initializing default tree view state...");
+		dev_log!(
+			"extensions",
+			"[TreeViewState] Initializing default tree view state..."
+		);
 
 		Self { ActiveTreeViews:Arc::new(Mutex::new(HashMap::new())) }
 	}
@@ -52,10 +58,14 @@ impl Default for TreeViewState {
 
 impl TreeViewState {
 	/// Gets all active tree views.
-	pub fn GetAll(&self) -> HashMap<String, TreeViewStateDTO> { self.ActiveTreeViews.lock().clone() }
+	pub fn GetAll(&self) -> HashMap<String, TreeViewStateDTO> {
+		self.ActiveTreeViews.lock().clone()
+	}
 
 	/// Gets a tree view by its ID.
-	pub fn Get(&self, id:&str) -> Option<TreeViewStateDTO> { self.ActiveTreeViews.lock().get(id).cloned() }
+	pub fn Get(&self, id:&str) -> Option<TreeViewStateDTO> {
+		self.ActiveTreeViews.lock().get(id).cloned()
+	}
 
 	/// Adds or updates a tree view.
 	pub fn AddOrUpdate(&self, id:String, tree_view:TreeViewStateDTO) {
@@ -88,7 +98,9 @@ impl TreeViewState {
 	pub fn Count(&self) -> usize { self.ActiveTreeViews.lock().len() }
 
 	/// Checks if a tree view exists.
-	pub fn Contains(&self, id:&str) -> bool { self.ActiveTreeViews.lock().contains_key(id) }
+	pub fn Contains(&self, id:&str) -> bool {
+		self.ActiveTreeViews.lock().contains_key(id)
+	}
 
 	/// Updates the visibility state for a tree view by ID.
 	/// Creates a minimal entry if the view is not yet registered.
@@ -99,6 +111,11 @@ impl TreeViewState {
 			entry.IsVisible = visible;
 		}
 
-		dev_log!("extensions", "[TreeViewState] visibility id={} visible={}", id, visible);
+		dev_log!(
+			"extensions",
+			"[TreeViewState] visibility id={} visible={}",
+			id,
+			visible
+		);
 	}
 }

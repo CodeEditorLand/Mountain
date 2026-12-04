@@ -21,7 +21,9 @@ use serde::{Deserialize, Serialize};
 
 /// Severity level of an error, used to categorize the impact of
 /// an error from informational to critical.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
+)]
 pub enum ErrorSeverity {
 	/// Informational: no action required.
 	Info = 0,
@@ -180,7 +182,9 @@ pub struct MountainError {
 
 impl MountainError {
 	/// Creates a new error from the given context.
-	pub fn new(context:ErrorContext) -> Self { Self { context, source:None, stack_trace:None } }
+	pub fn new(context:ErrorContext) -> Self {
+		Self { context, source:None, stack_trace:None }
+	}
 
 	/// Attaches a raw source string (e.g. the underlying error's display
 	/// output).
@@ -207,7 +211,9 @@ impl MountainError {
 	pub fn severity(&self) -> ErrorSeverity { self.context.severity }
 
 	/// Returns `true` when the severity is `Critical`.
-	pub fn is_critical(&self) -> bool { self.context.severity == ErrorSeverity::Critical }
+	pub fn is_critical(&self) -> bool {
+		self.context.severity == ErrorSeverity::Critical
+	}
 }
 
 impl fmt::Display for MountainError {

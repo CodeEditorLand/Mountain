@@ -2,12 +2,17 @@
 //! managed `TauriIPCServer` state, and records performance metrics.
 //! Body of the `mountain_ipc_receive_message` command.
 
+use std::collections::HashSet;
+
 use tauri::Manager;
 
-use super::{SecurityEvent, SecurityEventType, TauriIPCMessage, TauriIPCServer};
+use super::{
+	SecurityEvent,
+	SecurityEventType,
+	TauriIPCMessage,
+	TauriIPCServer,
+};
 use crate::dev_log;
-
-use std::collections::HashSet;
 
 /// D27: hard ceiling on the per-server cancel/settle tombstones. The two
 /// removal sites (settle and cancel-consumption) keep the working set small;
@@ -24,7 +29,11 @@ const REGISTRY_LIMIT:usize = 4096;
 /// shared entry.
 fn RegistryKey(Message:&TauriIPCMessage, Id:&str) -> Option<(String, String)> {
 	if Message.channel.trim().is_empty() {
-		dev_log!("ipc", "warn: [TauriIPCServer] registry key has no channel - degrading without session scope");
+		dev_log!(
+			"ipc",
+			"warn: [TauriIPCServer] registry key has no channel - degrading \
+			 without session scope"
+		);
 
 		return None;
 	}
@@ -37,7 +46,13 @@ fn RegistryKey(Message:&TauriIPCMessage, Id:&str) -> Option<(String, String)> {
 /// IPC server itself never panics.
 fn BoundRegistry(Name:&str, Guard:&mut HashSet<(String, String)>) {
 	if Guard.len() >= REGISTRY_LIMIT {
-		dev_log!("ipc", "warn: [TauriIPCServer] {} registry reached {} entries - clearing to stay bounded", Name, REGISTRY_LIMIT);
+		dev_log!(
+			"ipc",
+			"warn: [TauriIPCServer] {} registry reached {} entries - clearing \
+			 to stay bounded",
+			Name,
+			REGISTRY_LIMIT
+		);
 
 		Guard.clear();
 	}
@@ -51,27 +66,33 @@ fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
 	match Kind {
 		Some("Cancel") => true,
 
-		_ => matches!(
-			Message.data.get("Type").and_then(|Value| Value.as_str()),
-			Some("cancel")
-		),
+		_ => {
+			matches!(
+				Message.data.get("Type").and_then(|Value| Value.as_str()),
+				Some("cancel")
+			)
+		},
 	}
 }
 
 /// Reuse the request's existing correlation id; never mint a parallel one.
 fn CorrelationIdOf(Message:&TauriIPCMessage) -> Option<String> {
-	["CorrelationId", "correlationId", "correlation_id"]
-		.into_iter()
-		.find_map(|Key| {
+	["CorrelationId", "correlationId", "correlation_id"].into_iter().find_map(
+		|Key| {
 			Message
 				.data
 				.get(Key)
 				.and_then(|Value| Value.as_str())
 				.map(str::to_string)
-		})
+		},
+	)
 }
 
-pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> Result<(), String> {
+pub(crate) async fn Fn(
+	app_handle:tauri::AppHandle,
+
+	Message:TauriIPCMessage,
+) -> Result<(), String> {
 	dev_log!(
 		"ipc",
 		"[TauriIPCServer] Received IPC Message from Wind on channel: {}",
@@ -88,7 +109,11 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 				Some(Id) if !Id.trim().is_empty() => Id,
 
 				_ => {
-					dev_log!("ipc", "warn: [TauriIPCServer] cancel message without a CorrelationId - ignoring");
+					dev_log!(
+						"ipc",
+						"warn: [TauriIPCServer] cancel message without a \
+						 CorrelationId - ignoring"
+					);
 
 					return Ok(());
 				},
@@ -105,7 +130,12 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 					Ok(Guard) => Guard,
 
 					Err(e) => {
-						dev_log!("ipc", "warn: [TauriIPCServer] settled registry poisoned ({}) - degrading", e);
+						dev_log!(
+							"ipc",
+							"warn: [TauriIPCServer] settled registry poisoned \
+							 ({}) - degrading",
+							e
+						);
 
 						return Ok(());
 					},
@@ -116,7 +146,12 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 					// been handled, so the entry need not live forever.
 					Guard.remove(Key);
 
-					dev_log!("ipc", "warn: [TauriIPCServer] cancel for {} arrived after settle - ignoring", Id);
+					dev_log!(
+						"ipc",
+						"warn: [TauriIPCServer] cancel for {} arrived after \
+						 settle - ignoring",
+						Id
+					);
 
 					return Ok(());
 				}
@@ -128,26 +163,65 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 					Ok(Guard) => Guard,
 
 					Err(e) => {
-						dev_log!("ipc", "warn: [TauriIPCServer] cancel registry poisoned ({}) - degrading", e);
+						dev_log!(
+							"ipc",
+							"warn: [TauriIPCServer] cancel registry poisoned \
+							 ({}) - degrading",
+							e
+						);
 
 						return Ok(());
 					},
 				};
 
 				if Guard.contains(Key) {
-					dev_log!("ipc", "warn: [TauriIPCServer] duplicate cancel for {} - ignoring", Id);
+					dev_log!(
+						"ipc",
+						"warn: [TauriIPCServer] duplicate cancel for {} - \
+						 ignoring",
+						Id
+					);
 
 					return Ok(());
 				}
 
 				BoundRegistry("cancel", &mut *Guard);
+
 				Guard.insert((*Key).clone());
 			}
 
-			// This envelope layer has no per-request cancellation handle;
-			// cooperative stop lives with the git/search/language handlers.
-			// Warn, then still settle the caller so it cannot hang.
-			dev_log!("ipc", "warn: [TauriIPCServer] cancel for {} acknowledged at the envelope; in-flight work cannot be stopped here", Id);
+			// Hand the cancel to the invoke side. `IPC::Cancellation::Consume`
+			// takes the in-flight entry for this id and fires the family's own
+			// stop verb - `search:cancel` for a ripgrep walk, `git:cancel` for
+			// a spawned subprocess. A request that was admitted but has no
+			// cooperative stop is flagged and finishes; the completion below
+			// still settles the caller so it cannot hang.
+			let Stopped = crate::IPC::Cancellation::Consume(
+				&app_handle,
+				&Message.channel,
+				&Id,
+			)
+			.await;
+
+			match Stopped {
+				true => {
+					dev_log!(
+						"ipc",
+						"[TauriIPCServer] cancel for {} reached the in-flight \
+						 handler",
+						Id
+					);
+				},
+
+				false => {
+					dev_log!(
+						"ipc",
+						"warn: [TauriIPCServer] cancel for {} has no \
+						 in-flight handler - tombstoned for the next request",
+						Id
+					);
+				},
+			}
 
 			let Completion = TauriIPCMessage {
 				channel:Message.channel.clone(),
@@ -173,17 +247,25 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 			};
 
 			if let Err(e) = ipc_server.emit_message(&Completion).await {
-				dev_log!("ipc", "warn: [TauriIPCServer] failed to emit cancelled completion for {}: {}", Id, e);
+				dev_log!(
+					"ipc",
+					"warn: [TauriIPCServer] failed to emit cancelled \
+					 completion for {}: {}",
+					Id,
+					e
+				);
 			}
 
 			return Ok(());
 		}
 
 		// Advanced security: Validate permissions before processing
-		if let Err(e) = ipc_server.validate_message_permissions(&Message).await {
+		if let Err(e) = ipc_server.validate_message_permissions(&Message).await
+		{
 			dev_log!(
 				"ipc",
-				"error: [TauriIPCServer] Permission validation failed for channel {}: {}",
+				"error: [TauriIPCServer] Permission validation failed for \
+				 channel {}: {}",
 				Message.channel,
 				e
 			);
@@ -192,7 +274,10 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 			ipc_server
 				.log_security_event(SecurityEvent {
 					event_type:SecurityEventType::PermissionDenied,
-					user_id:Message.sender.clone().unwrap_or("unknown".to_string()),
+					user_id:Message
+						.sender
+						.clone()
+						.unwrap_or("unknown".to_string()),
 					operation:Message.channel.clone(),
 					timestamp:std::time::SystemTime::now(),
 					details:Some(format!("Permission denied: {}", e)),
@@ -219,7 +304,12 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 					},
 
 					Err(e) => {
-						dev_log!("ipc", "warn: [TauriIPCServer] cancel registry poisoned ({}) - degrading on settle", e);
+						dev_log!(
+							"ipc",
+							"warn: [TauriIPCServer] cancel registry poisoned \
+							 ({}) - degrading on settle",
+							e
+						);
 					},
 				}
 
@@ -228,12 +318,22 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 						BoundRegistry("settled", &mut *Guard);
 
 						if !Guard.insert(Key) {
-							dev_log!("ipc", "warn: [TauriIPCServer] duplicate settle for {} - degrading", Id);
+							dev_log!(
+								"ipc",
+								"warn: [TauriIPCServer] duplicate settle for \
+								 {} - degrading",
+								Id
+							);
 						}
 					},
 
 					Err(e) => {
-						dev_log!("ipc", "warn: [TauriIPCServer] settled registry poisoned ({}) - degrading on settle", e);
+						dev_log!(
+							"ipc",
+							"warn: [TauriIPCServer] settled registry poisoned \
+							 ({}) - degrading on settle",
+							e
+						);
 					},
 				}
 			}
@@ -243,7 +343,11 @@ pub(crate) async fn Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> 
 
 		// Record performance metrics
 		ipc_server
-			.record_performance_metrics(Message.channel, duration, result.is_ok())
+			.record_performance_metrics(
+				Message.channel,
+				duration,
+				result.is_ok(),
+			)
 			.await;
 
 		result

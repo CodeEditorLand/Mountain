@@ -7,7 +7,11 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
-use crate::IPC::Common::ServiceInfo::{ServiceEndpoint, ServicePerformance, ServiceState};
+use crate::IPC::Common::ServiceInfo::{
+	ServiceEndpoint,
+	ServicePerformance,
+	ServiceState,
+};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
@@ -87,5 +91,7 @@ impl Struct {
 		true
 	}
 
-	pub fn AddDependency(&mut self, Dependency:impl Into<String>) { self.Dependencies.push(Dependency.into()); }
+	pub fn AddDependency(&mut self, Dependency:impl Into<String>) {
+		self.Dependencies.push(Dependency.into());
+	}
 }

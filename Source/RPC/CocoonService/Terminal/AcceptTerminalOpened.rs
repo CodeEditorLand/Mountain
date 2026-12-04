@@ -9,7 +9,11 @@ use ::Vine::Generated::{Empty, TerminalOpenedNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:TerminalOpenedNotification) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:TerminalOpenedNotification,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Terminal opened notification: {} (ID: {})",

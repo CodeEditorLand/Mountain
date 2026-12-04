@@ -17,7 +17,8 @@ pub fn Fn<T>(StateData:&mut HashMap<String, T>, Validator:impl Fn(&T) -> bool) {
 	if RemovedCount > 0 {
 		dev_log!(
 			"lifecycle",
-			"warn: [RecoverState] Removed {} invalid state entries ({} remaining)",
+			"warn: [RecoverState] Removed {} invalid state entries ({} \
+			 remaining)",
 			RemovedCount,
 			StateData.len()
 		);

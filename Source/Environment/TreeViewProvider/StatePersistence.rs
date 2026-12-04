@@ -21,7 +21,8 @@ pub(super) async fn persist_tree_view_state(
 		view_identifier
 	);
 
-	let tree_views = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+	let tree_views =
+		env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 	let state = tree_views.get(&view_identifier).map(|view| {
 		json!({
@@ -35,7 +36,9 @@ pub(super) async fn persist_tree_view_state(
 		})
 	});
 
-	state.ok_or(CommonError::TreeViewProviderNotFound { ViewIdentifier:view_identifier })
+	state.ok_or(CommonError::TreeViewProviderNotFound {
+		ViewIdentifier:view_identifier,
+	})
 }
 
 /// Restores a previously persisted tree view state.
@@ -53,14 +56,17 @@ pub(super) async fn restore_tree_view_state(
 		view_identifier
 	);
 
-	let mut tree_views = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+	let mut tree_views =
+		env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 	if let Some(view_state) = tree_views.get_mut(&view_identifier) {
 		if let Some(title) = state_value.get("Title").and_then(|v| v.as_str()) {
 			view_state.Title = Some(title.to_string());
 		}
 
-		if let Some(description) = state_value.get("Description").and_then(|v| v.as_str()) {
+		if let Some(description) =
+			state_value.get("Description").and_then(|v| v.as_str())
+		{
 			view_state.Description = Some(description.to_string());
 		}
 
@@ -82,12 +88,17 @@ pub(super) async fn restore_tree_view_state(
 			)
 			.map_err(|Error| {
 				CommonError::UserInterfaceInteraction {
-					Reason:format!("Failed to emit restore state event: {}", Error),
+					Reason:format!(
+						"Failed to emit restore state event: {}",
+						Error
+					),
 				}
 			})?;
 
 		Ok(())
 	} else {
-		Err(CommonError::TreeViewProviderNotFound { ViewIdentifier:view_identifier })
+		Err(CommonError::TreeViewProviderNotFound {
+			ViewIdentifier:view_identifier,
+		})
 	}
 }

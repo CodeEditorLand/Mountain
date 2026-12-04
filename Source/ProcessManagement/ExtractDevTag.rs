@@ -16,7 +16,8 @@ pub fn Fn(Line:&str) -> Option<String> {
 
 	// Reject anything that isn't a simple tag ident - prevents stray
 	// `[DEV: something with space]` headers from being treated as tags.
-	if !TagUpper.chars().all(|C| C.is_ascii_uppercase() || C == '-' || C == '_') {
+	if !TagUpper.chars().all(|C| C.is_ascii_uppercase() || C == '-' || C == '_')
+	{
 		return None;
 	}
 
@@ -31,7 +32,8 @@ mod Tests {
 	#[test]
 	fn StripsKnownTag() {
 		assert_eq!(
-			Fn("[DEV:BOOTSTRAP-STAGE] [Bootstrap] stage=Environment event=start"),
+			Fn("[DEV:BOOTSTRAP-STAGE] [Bootstrap] stage=Environment \
+			    event=start"),
 			Some("bootstrap-stage".to_string())
 		);
 	}

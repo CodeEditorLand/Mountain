@@ -46,7 +46,11 @@ pub async fn Fn(
 		Some(Path) => Path,
 
 		None => {
-			dev_log!("extensions", "extensions:install no-op: Arguments[0] missing or non-file URI");
+			dev_log!(
+				"extensions",
+				"extensions:install no-op: Arguments[0] missing or non-file \
+				 URI"
+			);
 
 			crate::otel_span!("extensions:install:noop-missing-arg", OTELStart);
 
@@ -55,7 +59,11 @@ pub async fn Fn(
 	};
 
 	if VsixPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
-		dev_log!("extensions", "extensions:install no-op: {} is not a .vsix", VsixPath.display());
+		dev_log!(
+			"extensions",
+			"extensions:install no-op: {} is not a .vsix",
+			VsixPath.display()
+		);
 
 		crate::otel_span!("extensions:install:noop-not-vsix", OTELStart);
 
@@ -64,10 +72,12 @@ pub async fn Fn(
 
 	let InstallRoot = UserExtensionDirectory();
 
-	let Outcome = tokio::task::spawn_blocking(move || VsixInstaller::InstallVsix(&VsixPath, &InstallRoot))
-		.await
-		.map_err(|Error| format!("extensions:install join error: {}", Error))?
-		.map_err(|Error| format!("extensions:install failed: {}", Error))?;
+	let Outcome = tokio::task::spawn_blocking(move || {
+		VsixInstaller::InstallVsix(&VsixPath, &InstallRoot)
+	})
+	.await
+	.map_err(|Error| format!("extensions:install join error: {}", Error))?
+	.map_err(|Error| format!("extensions:install failed: {}", Error))?;
 
 	Runtime
 		.Environment
@@ -80,7 +90,8 @@ pub async fn Fn(
 	// read reflects the freshly installed extension.
 	crate::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled::BumpScanGeneration();
 
-	let Descriptor = serde_json::to_value(&Outcome.Description).unwrap_or(Value::Null);
+	let Descriptor =
+		serde_json::to_value(&Outcome.Description).unwrap_or(Value::Null);
 
 	NotifyCocoonDeltaExtensions(vec![Descriptor.clone()], Vec::new());
 
@@ -92,7 +103,11 @@ pub async fn Fn(
 			"location": Outcome.InstalledAt.to_string_lossy(),
 		}),
 	) {
-		dev_log!("extensions", "warn: failed to emit sky://extensions/installed: {}", Error);
+		dev_log!(
+			"extensions",
+			"warn: failed to emit sky://extensions/installed: {}",
+			Error
+		);
 	}
 
 	dev_log!(

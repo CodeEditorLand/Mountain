@@ -1,7 +1,9 @@
 use std::{collections::HashMap, sync::Arc};
 
 use CommonLibrary::SourceControlManagement::DTO::SourceControlManagementResourceDTO::SourceControlManagementResourceDTO;
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Emitter};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -19,11 +21,21 @@ impl TauriRendererEmitter {
 
 impl ::Vine::Host::RendererEmitter for TauriRendererEmitter {
 	/// Emits an event on the given Tauri channel with the provided payload.
-	fn Emit(&self, Channel:&str, Payload:Value) { let _ = self.Handle.emit(Channel, Payload); }
+	fn Emit(&self, Channel:&str, Payload:Value) {
+		let _ = self.Handle.emit(Channel, Payload);
+	}
 }
 
 /// Updates scm group markers.
-pub fn UpdateScmGroupMarkers(RunTime:&Arc<ApplicationRunTime>, ScmHandle:u32, GroupId:&str, ResourceStates:&Value) {
+pub fn UpdateScmGroupMarkers(
+	RunTime:&Arc<ApplicationRunTime>,
+
+	ScmHandle:u32,
+
+	GroupId:&str,
+
+	ResourceStates:&Value,
+) {
 	let mut Resources = RunTime
 		.Environment
 		.ApplicationState
@@ -32,7 +44,8 @@ pub fn UpdateScmGroupMarkers(RunTime:&Arc<ApplicationRunTime>, ScmHandle:u32, Gr
 		.SourceControlManagementResources
 		.lock();
 
-	let GroupsForProvider = Resources.entry(ScmHandle).or_insert_with(HashMap::new);
+	let GroupsForProvider =
+		Resources.entry(ScmHandle).or_insert_with(HashMap::new);
 
 	let mut DtoList:Vec<SourceControlManagementResourceDTO> = Vec::new();
 

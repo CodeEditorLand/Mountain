@@ -7,7 +7,11 @@ use ::Vine::Generated::{Empty, TerminalProcessIdNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:TerminalProcessIdNotification) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:TerminalProcessIdNotification,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Terminal PID: {} for terminal {}",

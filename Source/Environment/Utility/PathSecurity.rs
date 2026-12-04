@@ -6,7 +6,10 @@ use std::path::{Path, PathBuf};
 
 use CommonLibrary::Error::CommonError::CommonError;
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 
 /// A critical security helper that checks if a given filesystem path is
 /// allowed for access.
@@ -29,12 +32,20 @@ use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log
 /// rejected as "Path is outside of the registered workspace folders", so
 /// user-installed VSIXes never reach the Extensions sidebar even though
 /// they are present on disk.
-pub fn Fn(ApplicationState:&ApplicationState, PathToCheck:&Path) -> Result<(), CommonError> {
+pub fn Fn(
+	ApplicationState:&ApplicationState,
+
+	PathToCheck:&Path,
+) -> Result<(), CommonError> {
 	// Per-call verification line is one of the highest-volume tags
 	// (~15k hits per long session). The failure path below logs its own
 	// line; the success path is auditable from IPC-side request logs.
 	// Keep under `vfs-verbose` for deep debugging only.
-	dev_log!("vfs-verbose", "[EnvironmentSecurity] Verifying path: {}", PathToCheck.display());
+	dev_log!(
+		"vfs-verbose",
+		"[EnvironmentSecurity] Verifying path: {}",
+		PathToCheck.display()
+	);
 
 	// Defensive: empty path would slip through the trusted-system
 	// check (no allow-list segment matches) AND the workspace-
@@ -46,7 +57,9 @@ pub fn Fn(ApplicationState:&ApplicationState, PathToCheck:&Path) -> Result<(), C
 	if PathToCheck.as_os_str().is_empty() {
 		return Err(CommonError::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
-			Reason:"Empty path: caller must supply an explicit filesystem path.".to_string(),
+			Reason:"Empty path: caller must supply an explicit filesystem \
+			        path."
+				.to_string(),
 		});
 	}
 
@@ -58,10 +71,15 @@ pub fn Fn(ApplicationState:&ApplicationState, PathToCheck:&Path) -> Result<(), C
 		return Ok(());
 	}
 
-	if !ApplicationState.Workspace.IsTrusted.load(std::sync::atomic::Ordering::Relaxed) {
+	if !ApplicationState
+		.Workspace
+		.IsTrusted
+		.load(std::sync::atomic::Ordering::Relaxed)
+	{
 		return Err(CommonError::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
-			Reason:"Workspace is not trusted. File access is denied.".to_string(),
+			Reason:"Workspace is not trusted. File access is denied."
+				.to_string(),
 		});
 	}
 
@@ -84,7 +102,8 @@ pub fn Fn(ApplicationState:&ApplicationState, PathToCheck:&Path) -> Result<(), C
 	// submodule trees rejects every read that walks past the first level
 	// even though the path is a literal descendant of the open folder.
 	let CanonicalPathToCheck =
-		::Cache::PathCanon::Canonicalize::Fn(PathToCheck).unwrap_or_else(|_| PathToCheck.to_path_buf());
+		::Cache::PathCanon::Canonicalize::Fn(PathToCheck)
+			.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	let IsAllowed = FoldersGuard.iter().any(|Folder| {
 		let FolderPath = match Folder.URI.to_file_path() {
@@ -93,7 +112,8 @@ pub fn Fn(ApplicationState:&ApplicationState, PathToCheck:&Path) -> Result<(), C
 		};
 
 		let CanonicalFolderPath =
-			::Cache::PathCanon::Canonicalize::Fn(&FolderPath).unwrap_or_else(|_| FolderPath.clone());
+			::Cache::PathCanon::Canonicalize::Fn(&FolderPath)
+				.unwrap_or_else(|_| FolderPath.clone());
 
 		// Try both canonical-canonical AND raw-raw - either match wins.
 		PathToCheck.starts_with(&FolderPath)
@@ -129,7 +149,8 @@ pub fn Fn(ApplicationState:&ApplicationState, PathToCheck:&Path) -> Result<(), C
 
 		Err(CommonError::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
-			Reason:"Path is outside of the registered workspace folders.".to_string(),
+			Reason:"Path is outside of the registered workspace folders."
+				.to_string(),
 		})
 	}
 }
@@ -170,13 +191,16 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// Canonicalising is best-effort - when the path doesn't exist yet
 	// (e.g. first-boot probes for `globalStorage/<extension>/state.json`)
 	// `canonicalize` returns Err and we compare against the raw path.
-	let Candidate = ::Cache::PathCanon::Canonicalize::Fn(PathToCheck).unwrap_or_else(|_| PathToCheck.to_path_buf());
+	let Candidate = ::Cache::PathCanon::Canonicalize::Fn(PathToCheck)
+		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	if let Ok(Override) = std::env::var("Lodge") {
 		if !Override.is_empty() {
 			let OverridePath = PathBuf::from(&Override);
 
-			if Candidate.starts_with(&OverridePath) || PathToCheck.starts_with(&OverridePath) {
+			if Candidate.starts_with(&OverridePath)
+				|| PathToCheck.starts_with(&OverridePath)
+			{
 				return true;
 			}
 		}
@@ -185,9 +209,12 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	if let Ok(Home) = std::env::var("HOME") {
 		// Primary user-scope root post-rename. Resolved through the
 		// `FiddeeRoot` atom so any future rename touches a single file.
-		let FiddeeRoot = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
+		let FiddeeRoot =
+			crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
 
-		if Candidate.starts_with(&FiddeeRoot) || PathToCheck.starts_with(&FiddeeRoot) {
+		if Candidate.starts_with(&FiddeeRoot)
+			|| PathToCheck.starts_with(&FiddeeRoot)
+		{
 			return true;
 		}
 
@@ -197,15 +224,19 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		// migrates to `~/.fiddee`.
 		let LandRoot = PathBuf::from(&Home).join(".land");
 
-		if Candidate.starts_with(&LandRoot) || PathToCheck.starts_with(&LandRoot) {
+		if Candidate.starts_with(&LandRoot)
+			|| PathToCheck.starts_with(&LandRoot)
+		{
 			return true;
 		}
 
 		// macOS / Linux Application-Support trees that host Land's per-profile
 		// state. `land.editor.*` prefix matches every build profile variant.
-		let MacAppSupport = PathBuf::from(&Home).join("Library/Application Support");
+		let MacAppSupport =
+			PathBuf::from(&Home).join("Library/Application Support");
 
-		if (Candidate.starts_with(&MacAppSupport) || PathToCheck.starts_with(&MacAppSupport))
+		if (Candidate.starts_with(&MacAppSupport)
+			|| PathToCheck.starts_with(&MacAppSupport))
 			&& ContainsLandEditorSegment(PathToCheck)
 		{
 			return true;
@@ -215,7 +246,8 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			.map(PathBuf::from)
 			.unwrap_or_else(|_| PathBuf::from(&Home).join(".config"));
 
-		if (Candidate.starts_with(&XdgConfig) || PathToCheck.starts_with(&XdgConfig))
+		if (Candidate.starts_with(&XdgConfig)
+			|| PathToCheck.starts_with(&XdgConfig))
 			&& ContainsLandEditorSegment(PathToCheck)
 		{
 			return true;
@@ -225,7 +257,8 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			.map(PathBuf::from)
 			.unwrap_or_else(|_| PathBuf::from(&Home).join(".local/share"));
 
-		if (Candidate.starts_with(&XdgData) || PathToCheck.starts_with(&XdgData))
+		if (Candidate.starts_with(&XdgData)
+			|| PathToCheck.starts_with(&XdgData))
 			&& ContainsLandEditorSegment(PathToCheck)
 		{
 			return true;
@@ -239,16 +272,20 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 				ExeParent.join("../Resources/extensions"),
 				ExeParent.join("../Resources/app/extensions"),
 				// Canonical bundle layout: tauri.conf.json maps Sky's
-				// Static/Application/extensions into Contents/Resources/Static/
-				// Application/extensions. This is the path ScanPathConfigure
-				// adds first and it must bypass the workspace-folder gate.
+				// Static/Application/extensions into
+				// Contents/Resources/Static/ Application/extensions. This is
+				// the path ScanPathConfigure adds first and it must bypass the
+				// workspace-folder gate.
 				ExeParent.join("../Resources/Static/Application/extensions"),
 			];
 
 			for Root in BundleRoots {
-				let Normalised = ::Cache::PathCanon::Canonicalize::Fn(&Root).unwrap_or(Root.clone());
+				let Normalised = ::Cache::PathCanon::Canonicalize::Fn(&Root)
+					.unwrap_or(Root.clone());
 
-				if Candidate.starts_with(&Normalised) || PathToCheck.starts_with(&Root) {
+				if Candidate.starts_with(&Normalised)
+					|| PathToCheck.starts_with(&Root)
+				{
 					return true;
 				}
 			}
@@ -260,9 +297,13 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// from the Mountain executable directory - canonicalising already
 	// resolves that, but we also fall back to a path-segment match so a
 	// missing file (first-boot probe) still clears the check.
-	if ContainsPathSegments(PathToCheck, &["Sky", "Target", "Static", "Application", "extensions"])
-		|| ContainsPathSegments(PathToCheck, &["Dependency", "Microsoft", "Dependency", "Editor", "extensions"])
-	{
+	if ContainsPathSegments(
+		PathToCheck,
+		&["Sky", "Target", "Static", "Application", "extensions"],
+	) || ContainsPathSegments(
+		PathToCheck,
+		&["Dependency", "Microsoft", "Dependency", "Editor", "extensions"],
+	) {
 		return true;
 	}
 
@@ -275,10 +316,19 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// rejections for files Land itself shipped.
 	if ContainsPathSegments(PathToCheck, &["Sky", "Target"])
 		|| ContainsPathSegments(PathToCheck, &["Output", "Target"])
-		|| ContainsPathSegments(PathToCheck, &["Dependency", "Microsoft", "Dependency", "Editor", "out"])
 		|| ContainsPathSegments(
 			PathToCheck,
-			&["Dependency", "Microsoft", "Dependency", "Editor", "product.json"],
+			&["Dependency", "Microsoft", "Dependency", "Editor", "out"],
+		)
+		|| ContainsPathSegments(
+			PathToCheck,
+			&[
+				"Dependency",
+				"Microsoft",
+				"Dependency",
+				"Editor",
+				"product.json",
+			],
 		) {
 		return true;
 	}
@@ -286,7 +336,9 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	if let Ok(TempDir) = std::env::var("TMPDIR") {
 		let TempPath = PathBuf::from(&TempDir);
 
-		if !TempPath.as_os_str().is_empty() && (Candidate.starts_with(&TempPath) || PathToCheck.starts_with(&TempPath))
+		if !TempPath.as_os_str().is_empty()
+			&& (Candidate.starts_with(&TempPath)
+				|| PathToCheck.starts_with(&TempPath))
 		{
 			return true;
 		}
@@ -305,7 +357,9 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	for Root in ["/tmp", "/private/tmp", "/var/tmp"] {
 		let RootPath = PathBuf::from(Root);
 
-		if Candidate.starts_with(&RootPath) || PathToCheck.starts_with(&RootPath) {
+		if Candidate.starts_with(&RootPath)
+			|| PathToCheck.starts_with(&RootPath)
+		{
 			return true;
 		}
 	}
@@ -320,7 +374,9 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		for Suffix in [".gitkraken", ".gk", ".copilot", ".config/git"] {
 			let ToolRoot = PathBuf::from(&Home).join(Suffix);
 
-			if Candidate.starts_with(&ToolRoot) || PathToCheck.starts_with(&ToolRoot) {
+			if Candidate.starts_with(&ToolRoot)
+				|| PathToCheck.starts_with(&ToolRoot)
+			{
 				return true;
 			}
 		}
@@ -377,7 +433,8 @@ fn ContainsLandEditorSegment(path:&Path) -> bool {
 /// path components of `path`. Used to match Sky / Dependency extension
 /// roots regardless of which relative-path prefix the scanner used.
 fn ContainsPathSegments(path:&Path, segments:&[&str]) -> bool {
-	let Names:Vec<&str> = path.components().filter_map(|C| C.as_os_str().to_str()).collect();
+	let Names:Vec<&str> =
+		path.components().filter_map(|C| C.as_os_str().to_str()).collect();
 
 	if segments.is_empty() || Names.len() < segments.len() {
 		return false;

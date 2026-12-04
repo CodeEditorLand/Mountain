@@ -24,7 +24,12 @@ pub async fn Fn() -> Result<Value, String> {
 		#[cfg(target_os = "windows")]
 		{
 			std::process::Command::new("reg")
-				.args(["query", "HKCU\\Control Panel\\Accessibility\\HighContrast", "/v", "Flags"])
+				.args([
+					"query",
+					"HKCU\\Control Panel\\Accessibility\\HighContrast",
+					"/v",
+					"Flags",
+				])
 				.output()
 				.ok()
 				.map(|O| {
@@ -40,10 +45,16 @@ pub async fn Fn() -> Result<Value, String> {
 			#[cfg(target_os = "linux")]
 			{
 				std::process::Command::new("gsettings")
-					.args(["get", "org.gnome.desktop.a11y.interface", "high-contrast"])
+					.args([
+						"get",
+						"org.gnome.desktop.a11y.interface",
+						"high-contrast",
+					])
 					.output()
 					.ok()
-					.map(|O| String::from_utf8_lossy(&O.stdout).trim() == "true")
+					.map(|O| {
+						String::from_utf8_lossy(&O.stdout).trim() == "true"
+					})
 					.unwrap_or(false)
 			}
 
@@ -65,7 +76,12 @@ fn detect_dark_mode() -> bool {
 			.args(["read", "-g", "AppleInterfaceStyle"])
 			.output()
 			.ok()
-			.map(|O| String::from_utf8_lossy(&O.stdout).trim().to_lowercase().contains("dark"))
+			.map(|O| {
+				String::from_utf8_lossy(&O.stdout)
+					.trim()
+					.to_lowercase()
+					.contains("dark")
+			})
 			.unwrap_or(false)
 	}
 
@@ -74,7 +90,8 @@ fn detect_dark_mode() -> bool {
 		std::process::Command::new("reg")
 			.args([
 				"query",
-				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
+				 Personalize",
 				"/v",
 				"AppsUseLightTheme",
 			])
@@ -105,7 +122,11 @@ fn detect_dark_mode() -> bool {
 			.args(["get", "org.gnome.desktop.interface", "gtk-theme"])
 			.output()
 			.ok()
-			.map(|O| String::from_utf8_lossy(&O.stdout).to_lowercase().contains("dark"))
+			.map(|O| {
+				String::from_utf8_lossy(&O.stdout)
+					.to_lowercase()
+					.contains("dark")
+			})
 			.unwrap_or(false);
 
 		if GtkTheme {
@@ -125,13 +146,21 @@ fn detect_dark_mode() -> bool {
 			.args(["-c", "xsettings", "-p", "/Net/ThemeName"])
 			.output()
 			.ok()
-			.map(|O| String::from_utf8_lossy(&O.stdout).to_lowercase().contains("dark"))
+			.map(|O| {
+				String::from_utf8_lossy(&O.stdout)
+					.to_lowercase()
+					.contains("dark")
+			})
 			.unwrap_or(false);
 
 		XfceDark
 	}
 
-	#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+	#[cfg(not(any(
+		target_os = "macos",
+		target_os = "windows",
+		target_os = "linux"
+	)))]
 	{
 		false
 	}

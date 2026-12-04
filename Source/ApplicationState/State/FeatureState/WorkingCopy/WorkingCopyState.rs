@@ -13,7 +13,10 @@ pub struct WorkingCopyState {
 
 impl Default for WorkingCopyState {
 	fn default() -> Self {
-		dev_log!("workingcopy", "[WorkingCopyState] Initializing default working-copy state...");
+		dev_log!(
+			"workingcopy",
+			"[WorkingCopyState] Initializing default working-copy state..."
+		);
 
 		Self { DirtyUris:Arc::new(Mutex::new(HashSet::new())) }
 	}
@@ -21,7 +24,9 @@ impl Default for WorkingCopyState {
 
 impl WorkingCopyState {
 	/// Returns `true` if the given URI has unsaved changes.
-	pub fn IsDirty(&self, Uri:&str) -> bool { self.DirtyUris.lock().contains(Uri) }
+	pub fn IsDirty(&self, Uri:&str) -> bool {
+		self.DirtyUris.lock().contains(Uri)
+	}
 
 	/// Mark a URI as dirty or clean.
 	pub fn SetDirty(&self, Uri:&str, Dirty:bool) {
@@ -30,16 +35,26 @@ impl WorkingCopyState {
 		if Dirty {
 			Guard.insert(Uri.to_owned());
 
-			dev_log!("workingcopy", "[WorkingCopyState] URI marked dirty: {}", Uri);
+			dev_log!(
+				"workingcopy",
+				"[WorkingCopyState] URI marked dirty: {}",
+				Uri
+			);
 		} else {
 			Guard.remove(Uri);
 
-			dev_log!("workingcopy", "[WorkingCopyState] URI marked clean: {}", Uri);
+			dev_log!(
+				"workingcopy",
+				"[WorkingCopyState] URI marked clean: {}",
+				Uri
+			);
 		}
 	}
 
 	/// Return all URIs with unsaved changes.
-	pub fn GetAllDirty(&self) -> Vec<String> { self.DirtyUris.lock().iter().cloned().collect() }
+	pub fn GetAllDirty(&self) -> Vec<String> {
+		self.DirtyUris.lock().iter().cloned().collect()
+	}
 
 	/// Return the count of resources with unsaved changes.
 	pub fn GetDirtyCount(&self) -> usize { self.DirtyUris.lock().len() }

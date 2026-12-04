@@ -83,6 +83,11 @@ pub async fn GetConfigurationData(app:AppHandle) -> Result<Value, String> {
 /// - Configuration validation fails
 /// - File system errors occur when persisting
 #[tauri::command]
-pub async fn SaveConfigurationData(app:AppHandle, config_data:Value) -> Result<(), String> {
-	crate::IPC::ConfigurationBridge::save_configuration_data(app, config_data).await
+pub async fn SaveConfigurationData(
+	app:AppHandle,
+
+	config_data:Value,
+) -> Result<(), String> {
+	crate::IPC::ConfigurationBridge::save_configuration_data(app, config_data)
+		.await
 }

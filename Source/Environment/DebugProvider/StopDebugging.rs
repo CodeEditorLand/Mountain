@@ -14,14 +14,24 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) async fn Fn(Environment:&MountainEnvironment, SessionID:String) -> Result<(), CommonError> {
-	dev_log!("exthost", "[DebugProvider] StopDebugging request for session '{}'", SessionID);
+pub(crate) async fn Fn(
+	Environment:&MountainEnvironment,
+
+	SessionID:String,
+) -> Result<(), CommonError> {
+	dev_log!(
+		"exthost",
+		"[DebugProvider] StopDebugging request for session '{}'",
+		SessionID
+	);
 
 	// Try a graceful DAP `disconnect` first so the adapter can flush
 	// pending state and let the debuggee detach cleanly. Failures
 	// are logged-and-tolerated; the unregister below force-closes
 	// the stdin pipe regardless.
-	if let Some(Entry) = Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID) {
+	if let Some(Entry) =
+		Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID)
+	{
 		if let Some(Sender) = Entry.StdinSender.as_ref() {
 			let DisconnectRequest = json!({
 				"seq": 0,
@@ -48,27 +58,40 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, SessionID:String) -> Re
 	// stdin writer task will see the channel close on its next `recv`
 	// and shut the adapter's stdin, which most adapters interpret
 	// as a graceful disconnect.
-	let _ = Environment.ApplicationState.Feature.Debug.UnregisterDebugSession(&SessionID);
+	let _ = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.UnregisterDebugSession(&SessionID);
 
 	let IPCProvider:Arc<dyn IPCProvider> = Environment.Require();
 
-	let TerminateMethod = format!("{}$onDidTerminateDebugSession", ProxyTarget::ExtHostDebug.GetTargetPrefix());
+	let TerminateMethod = format!(
+		"{}$onDidTerminateDebugSession",
+		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+	);
 
 	if let Err(error) = IPCProvider
-		.SendNotificationToSideCar("cocoon-main".to_string(), TerminateMethod, json!([{ "id": SessionID.clone() }]))
+		.SendNotificationToSideCar(
+			"cocoon-main".to_string(),
+			TerminateMethod,
+			json!([{ "id": SessionID.clone() }]),
+		)
 		.await
 	{
 		dev_log!(
 			"exthost",
-			"warn: [DebugProvider] StopDebugging notification failed for '{}': {:?}",
+			"warn: [DebugProvider] StopDebugging notification failed for \
+			 '{}': {:?}",
 			SessionID,
 			error
 		);
 	}
 
-	let _ = Environment
-		.ApplicationHandle
-		.emit("sky://debug/sessionEnd", json!({ "sessionId": SessionID.clone() }));
+	let _ = Environment.ApplicationHandle.emit(
+		"sky://debug/sessionEnd",
+		json!({ "sessionId": SessionID.clone() }),
+	);
 
 	Ok(())
 }

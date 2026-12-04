@@ -14,7 +14,9 @@ use crate::{
 };
 
 #[tauri::command]
-pub async fn tls_get_all_certs(app_handle:AppHandle) -> Result<HashMap<String, CertificateInfo>, String> {
+pub async fn tls_get_all_certs(
+	app_handle:AppHandle,
+) -> Result<HashMap<String, CertificateInfo>, String> {
 	dev_log!("security", "getting all server certificates");
 
 	let state = app_handle
@@ -23,7 +25,9 @@ pub async fn tls_get_all_certs(app_handle:AppHandle) -> Result<HashMap<String, C
 
 	let cert_manager = state.clone();
 
-	let manager = cert_manager.lock().map_err(|e| format!("Failed to acquire lock: {}", e))?;
+	let manager = cert_manager
+		.lock()
+		.map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
 	Ok(manager.get_all_certs())
 }

@@ -7,7 +7,9 @@ use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::FiddeeRoot;
 
-pub fn RecentlyOpenedPath() -> std::path::PathBuf { FiddeeRoot().join("workspaces").join("RecentlyOpened.json") }
+pub fn RecentlyOpenedPath() -> std::path::PathBuf {
+	FiddeeRoot().join("workspaces").join("RecentlyOpened.json")
+}
 
 pub fn ReadRecentlyOpened() -> Result<Value, String> {
 	let Path = RecentlyOpenedPath();
@@ -25,14 +27,17 @@ pub fn ReadRecentlyOpened() -> Result<Value, String> {
 	}
 }
 
-pub fn MutateRecentlyOpened<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
+pub fn MutateRecentlyOpened<F:FnOnce(&mut serde_json::Map<String, Value>)>(
+	Apply:F,
+) {
 	let Path = RecentlyOpenedPath();
 
-	let mut Parsed:serde_json::Map<String, Value> = std::fs::read_to_string(&Path)
-		.ok()
-		.and_then(|Contents| serde_json::from_str::<Value>(&Contents).ok())
-		.and_then(|V| V.as_object().cloned())
-		.unwrap_or_default();
+	let mut Parsed:serde_json::Map<String, Value> =
+		std::fs::read_to_string(&Path)
+			.ok()
+			.and_then(|Contents| serde_json::from_str::<Value>(&Contents).ok())
+			.and_then(|V| V.as_object().cloned())
+			.unwrap_or_default();
 
 	if !Parsed.contains_key("workspaces") {
 		Parsed.insert("workspaces".into(), json!([]));

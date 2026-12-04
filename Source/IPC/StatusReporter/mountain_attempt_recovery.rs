@@ -6,7 +6,9 @@ use tauri::Manager;
 use crate::{IPC::StatusReporter::Reporter::Struct as Reporter, dev_log};
 
 #[tauri::command]
-pub async fn mountain_attempt_recovery(app_handle:tauri::AppHandle) -> Result<(), String> {
+pub async fn mountain_attempt_recovery(
+	app_handle:tauri::AppHandle,
+) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: attempt_recovery");
 
 	if let Some(reporter) = app_handle.try_state::<Reporter>() {

@@ -4,7 +4,10 @@
 use tauri::Manager;
 
 use crate::{
-	IPC::AdvancedFeatures::{CollaborationSession::Struct as CollaborationSession, Features::Struct as Features},
+	IPC::AdvancedFeatures::{
+		CollaborationSession::Struct as CollaborationSession,
+		Features::Struct as Features,
+	},
 	dev_log,
 };
 

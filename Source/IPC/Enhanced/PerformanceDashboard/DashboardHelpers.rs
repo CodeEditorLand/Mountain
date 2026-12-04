@@ -35,7 +35,8 @@ pub fn get_memory_usage() -> Result<f64, String> {
 		Err(Error) => {
 			dev_log!(
 				"performance",
-				"warn: [DashboardHelpers] ps is unavailable ({}); reporting 0 MB",
+				"warn: [DashboardHelpers] ps is unavailable ({}); reporting 0 \
+				 MB",
 				Error
 			);
 
@@ -49,7 +50,8 @@ pub fn get_memory_usage() -> Result<f64, String> {
 		Err(Error) => {
 			dev_log!(
 				"performance",
-				"warn: [DashboardHelpers] unexpected ps rss output '{}' ({}); reporting 0 MB",
+				"warn: [DashboardHelpers] unexpected ps rss output '{}' ({}); \
+				 reporting 0 MB",
 				Text,
 				Error
 			);
@@ -88,7 +90,8 @@ pub fn get_cpu_usage() -> Result<f64, String> {
 		Err(Error) => {
 			dev_log!(
 				"performance",
-				"warn: [DashboardHelpers] ps is unavailable ({}); reporting 0% CPU",
+				"warn: [DashboardHelpers] ps is unavailable ({}); reporting \
+				 0% CPU",
 				Error
 			);
 
@@ -102,7 +105,8 @@ pub fn get_cpu_usage() -> Result<f64, String> {
 		Err(Error) => {
 			dev_log!(
 				"performance",
-				"warn: [DashboardHelpers] unexpected ps cpu output '{}' ({}); reporting 0% CPU",
+				"warn: [DashboardHelpers] unexpected ps cpu output '{}' ({}); \
+				 reporting 0% CPU",
 				Text,
 				Error
 			);

@@ -9,7 +9,11 @@ use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
-pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Arg = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ConfigPath = Arg
@@ -26,9 +30,9 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 
 	let PathResolver = ApplicationHandle.path();
 
-	let AppDataDir = PathResolver
-		.app_data_dir()
-		.map_err(|E| format!("workspaces:deleteUntitledWorkspace app_data_dir: {}", E))?;
+	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
+		format!("workspaces:deleteUntitledWorkspace app_data_dir: {}", E)
+	})?;
 
 	let UntitledDir = AppDataDir.join(".untitled-workspaces");
 
@@ -51,9 +55,9 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 		return Ok(Value::Null);
 	}
 
-	tokio::fs::remove_file(&Target)
-		.await
-		.map_err(|E| format!("workspaces:deleteUntitledWorkspace remove: {}", E))?;
+	tokio::fs::remove_file(&Target).await.map_err(|E| {
+		format!("workspaces:deleteUntitledWorkspace remove: {}", E)
+	})?;
 
 	dev_log!("workspaces", "deleteUntitledWorkspace: removed {}", ConfigPath);
 

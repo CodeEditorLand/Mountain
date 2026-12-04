@@ -12,7 +12,9 @@ pub struct Struct {
 
 /// Creates a new `ExtensionRouter` backed by the given registry.
 impl Struct {
-	pub fn new(Registry:Arc<ExtensionHostRegistry::Struct>) -> Self { Self { Registry } }
+	pub fn new(Registry:Arc<ExtensionHostRegistry::Struct>) -> Self {
+		Self { Registry }
+	}
 
 	/// Resolve the host identifier for a given extension identifier.
 	pub async fn HostFor(&self, ExtensionIdentifier:&str) -> Option<String> {

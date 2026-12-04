@@ -8,12 +8,24 @@ use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 use crate::ProcessManagement::NodeResolver::{NodeSource, ResolvedNode};
 
 /// Public entry point for this module.
-pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> Option<ResolvedNode::Struct> {
-	let RelativeToResource = if cfg!(target_os = "windows") { "Node/node.exe" } else { "Node/bin/node" };
+pub fn Fn<R:Runtime>(
+	ApplicationHandle:&AppHandle<R>,
+) -> Option<ResolvedNode::Struct> {
+	let RelativeToResource = if cfg!(target_os = "windows") {
+		"Node/node.exe"
+	} else {
+		"Node/bin/node"
+	};
 
-	if let Ok(Resolved) = ApplicationHandle.path().resolve(RelativeToResource, BaseDirectory::Resource) {
+	if let Ok(Resolved) = ApplicationHandle
+		.path()
+		.resolve(RelativeToResource, BaseDirectory::Resource)
+	{
 		if Resolved.exists() {
-			return Some(ResolvedNode::Struct { Path:Resolved, Source:NodeSource::Enum::Shipped });
+			return Some(ResolvedNode::Struct {
+				Path:Resolved,
+				Source:NodeSource::Enum::Shipped,
+			});
 		}
 	}
 
@@ -24,18 +36,25 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> Option<ResolvedNode::St
 	let SiblingNode = ExecutableDirectory.join(RelativeToResource);
 
 	if SiblingNode.exists() {
-		return Some(ResolvedNode::Struct { Path:SiblingNode, Source:NodeSource::Enum::Shipped });
+		return Some(ResolvedNode::Struct {
+			Path:SiblingNode,
+			Source:NodeSource::Enum::Shipped,
+		});
 	}
 
 	// Tauri externalBin sidecar layout: the binary is placed directly next to
 	// the main executable as `node` (not in a `Node/bin/` subdirectory).
 	// Matches `externalBin: ["Binary/node"]` in tauri.conf.json.
-	let SidecarName = if cfg!(target_os = "windows") { "node.exe" } else { "node" };
+	let SidecarName =
+		if cfg!(target_os = "windows") { "node.exe" } else { "node" };
 
 	let SidecarNode = ExecutableDirectory.join(SidecarName);
 
 	if SidecarNode.exists() {
-		return Some(ResolvedNode::Struct { Path:SidecarNode, Source:NodeSource::Enum::Shipped });
+		return Some(ResolvedNode::Struct {
+			Path:SidecarNode,
+			Source:NodeSource::Enum::Shipped,
+		});
 	}
 
 	None

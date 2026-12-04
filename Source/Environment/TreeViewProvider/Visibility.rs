@@ -28,6 +28,7 @@ pub(super) async fn reveal_tree_item(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::TreeViewReveal.AsStr(),
+
 			json!({ "viewId": view_identifier, "itemHandle": item_handle, "options": options }),
 		)
 		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })
@@ -41,12 +42,18 @@ pub(super) async fn refresh_tree_view(
 
 	items_to_refresh:Option<serde_json::Value>,
 ) -> Result<(), CommonError> {
-	dev_log!("extensions", "[TreeViewProvider] Refreshing view '{}'", view_identifier);
+	dev_log!(
+		"extensions",
+		"[TreeViewProvider] Refreshing view '{}'",
+		view_identifier
+	);
 
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::TreeViewRefresh.AsStr(),
 			json!({ "viewId": view_identifier, "itemsToRefresh": items_to_refresh }),
 		)
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })
+		.map_err(|Error| {
+			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+		})
 }

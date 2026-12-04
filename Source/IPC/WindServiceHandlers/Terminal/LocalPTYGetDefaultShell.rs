@@ -24,9 +24,13 @@ pub async fn Fn() -> Result<Value, String> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let SystemRoot = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
+		let SystemRoot = std::env::var("SystemRoot")
+			.unwrap_or_else(|_| "C:\\Windows".to_string());
 
-		let PwshPath = format!("{}\\PowerShell\\7\\pwsh.exe", std::env::var("ProgramFiles").unwrap_or_default());
+		let PwshPath = format!(
+			"{}\\PowerShell\\7\\pwsh.exe",
+			std::env::var("ProgramFiles").unwrap_or_default()
+		);
 
 		if std::path::Path::new(&PwshPath).exists() {
 			return Ok(json!(PwshPath));

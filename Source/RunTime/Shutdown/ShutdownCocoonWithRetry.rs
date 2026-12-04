@@ -6,7 +6,11 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires::Requires, Error::CommonError::CommonError, IPC::IPCProvider::IPCProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Error::CommonError::CommonError,
+	IPC::IPCProvider::IPCProvider,
+};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
@@ -25,11 +29,16 @@ impl ApplicationRunTime {
 
 		while Attempts < MaximumAttempts {
 			match IPCProvider
-				.SendNotificationToSideCar("cocoon-main".to_string(), "$shutdown".to_string(), serde_json::Value::Null)
+				.SendNotificationToSideCar(
+					"cocoon-main".to_string(),
+					"$shutdown".to_string(),
+					serde_json::Value::Null,
+				)
 				.await
 			{
 				Ok(()) => {
-					tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+					tokio::time::sleep(tokio::time::Duration::from_millis(500))
+						.await;
 
 					GracefulOk = true;
 
@@ -44,12 +53,16 @@ impl ApplicationRunTime {
 					if Attempts < MaximumAttempts {
 						dev_log!(
 							"lifecycle",
-							"warn: [ApplicationRunTime] Cocoon shutdown attempt {} failed: {}. Retrying...",
+							"warn: [ApplicationRunTime] Cocoon shutdown \
+							 attempt {} failed: {}. Retrying...",
 							Attempts,
 							Error
 						);
 
-						tokio::time::sleep(tokio::time::Duration::from_millis(1000)).await;
+						tokio::time::sleep(tokio::time::Duration::from_millis(
+							1000,
+						))
+						.await;
 					}
 				},
 			}
@@ -69,7 +82,11 @@ impl ApplicationRunTime {
 			Ok(())
 		} else {
 			Err(LastError.unwrap_or_else(|| {
-				CommonError::Unknown { Description:"Failed to shutdown Cocoon after maximum retries".to_string() }
+				CommonError::Unknown {
+					Description:"Failed to shutdown Cocoon after maximum \
+					             retries"
+						.to_string(),
+				}
 			}))
 		}
 	}

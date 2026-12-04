@@ -154,7 +154,8 @@ static COCOON_WS_PORT_CELL:OnceLock<u16> = OnceLock::new();
 static COCOON_WS_SECRET_CELL:OnceLock<String> = OnceLock::new();
 
 fn InitializeWsConfig() {
-	COCOON_WS_PORT_CELL.get_or_init(|| portpicker::pick_unused_port().unwrap_or(0));
+	COCOON_WS_PORT_CELL
+		.get_or_init(|| portpicker::pick_unused_port().unwrap_or(0));
 
 	COCOON_WS_SECRET_CELL.get_or_init(|| {
 		// Generate 32 random bytes as hex string.
@@ -174,7 +175,9 @@ fn InitializeWsConfig() {
 pub fn WsPort() -> u16 { *COCOON_WS_PORT_CELL.get().unwrap_or(&0) }
 
 /// Wss secret hex.
-pub fn WsSecretHex() -> String { COCOON_WS_SECRET_CELL.get().cloned().unwrap_or_default() }
+pub fn WsSecretHex() -> String {
+	COCOON_WS_SECRET_CELL.get().cloned().unwrap_or_default()
+}
 
 const MOUNTAIN_GRPC_PORT:u16 = 50051;
 
@@ -202,7 +205,8 @@ const GRPC_CONNECT_BUDGET_MS:u64 = 30_000;
 /// partial rm -rf, freshly cloned checkout without `pnpm run
 /// prepublishOnly`, etc.) instead of spawning Node into a dying
 /// require() chain.
-const COCOON_BUNDLE_PROBE:&str = "../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js";
+const COCOON_BUNDLE_PROBE:&str =
+	"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js";
 
 const HANDSHAKE_TIMEOUT_MS:u64 = 60000;
 
@@ -214,15 +218,19 @@ const RESTART_WINDOW_SECONDS:u64 = 300;
 
 // Global state for Cocoon process management
 static COCOON_STATE:Lazy<Arc<Mutex<CocoonProcessState::CocoonProcessState>>> =
-	Lazy::new(|| Arc::new(Mutex::new(CocoonProcessState::CocoonProcessState::default())));
+	Lazy::new(|| {
+		Arc::new(Mutex::new(CocoonProcessState::CocoonProcessState::default()))
+	});
 
-static COCOON_HEALTH:Lazy<Arc<Mutex<HealthMonitor>>> = Lazy::new(|| Arc::new(Mutex::new(HealthMonitor::new())));
+static COCOON_HEALTH:Lazy<Arc<Mutex<HealthMonitor>>> =
+	Lazy::new(|| Arc::new(Mutex::new(HealthMonitor::new())));
 
 /// Last-known PID of the Cocoon child process. Mirrored here so callers can
 /// read it without taking the async `COCOON_STATE` mutex (e.g. from IPC
 /// handlers such as `extensionHostStarter:start`). Set after spawn and
 /// cleared on shutdown. `0` means "not running".
-static COCOON_PID:std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+static COCOON_PID:std::sync::atomic::AtomicU32 =
+	std::sync::atomic::AtomicU32::new(0);
 
 /// Return the Cocoon child process's OS PID, or `None` if Cocoon has not
 /// been spawned (or has exited).
@@ -262,7 +270,10 @@ pub async fn InitializeCocoon(
 
 	Environment:&Arc<MountainEnvironment>,
 ) -> Result<(), CommonError> {
-	dev_log!("cocoon", "[CocoonManagement] Initializing Cocoon sidecar manager...");
+	dev_log!(
+		"cocoon",
+		"[CocoonManagement] Initializing Cocoon sidecar manager..."
+	);
 
 	// Atom N1: `debug-mountain-only` / `release-mountain-only` profiles set
 	// Spawn=false so Mountain boots without the extension host.
@@ -277,14 +288,19 @@ pub async fn InitializeCocoon(
 
 	#[cfg(all(feature = "ExtensionHostCocoon", not(no_node_host)))]
 	{
-		LaunchAndManageCocoonSideCar::Fn(ApplicationHandle.clone(), Environment.clone()).await
+		LaunchAndManageCocoonSideCar::Fn(
+			ApplicationHandle.clone(),
+			Environment.clone(),
+		)
+		.await
 	}
 
 	#[cfg(any(not(feature = "ExtensionHostCocoon"), no_node_host))]
 	{
 		dev_log!(
 			"cocoon",
-			"[CocoonManagement] Cocoon spawn gated off (feature=ExtensionHostCocoon disabled or \
+			"[CocoonManagement] Cocoon spawn gated off \
+			 (feature=ExtensionHostCocoon disabled or \
 			 TierExtensionHost=WebWorker)."
 		);
 

@@ -4,7 +4,10 @@
 
 use serde_json::Value;
 
-use crate::IPC::WindServiceHandlers::{Git::Shared::RunGit::Fn as RunGit, Utilities::JsonValueHelpers::arg_string};
+use crate::IPC::WindServiceHandlers::{
+	Git::Shared::RunGit::Fn as RunGit,
+	Utilities::JsonValueHelpers::arg_string,
+};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationId = arg_string(&Arguments, 0);
@@ -13,7 +16,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let TargetPath = arg_string(&Arguments, 2);
 
-	let Reference = Arguments.get(3).and_then(Value::as_str).map(str::to_string);
+	let Reference =
+		Arguments.get(3).and_then(Value::as_str).map(str::to_string);
 
 	if CloneURL.is_empty() || TargetPath.is_empty() {
 		return Err("git:clone requires cloneUrl and targetPath".to_string());

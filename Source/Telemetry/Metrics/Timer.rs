@@ -19,7 +19,15 @@ pub struct Struct {
 
 impl Struct {
 	/// start.
-	pub fn Start(Name:&str) -> Self { Self { Name:Name.to_string(), Labels:HashMap::new(), Start:Instant::now() } }
+	pub fn Start(Name:&str) -> Self {
+		Self {
+			Name:Name.to_string(),
+
+			Labels:HashMap::new(),
+
+			Start:Instant::now(),
+		}
+	}
 
 	/// Withs label.
 	pub fn WithLabel(mut self, Key:&str, Value:&str) -> Self {
@@ -32,7 +40,11 @@ impl Struct {
 	pub fn StopAndRecord(self) -> Duration {
 		let Elapsed = self.Start.elapsed();
 
-		GlobalRegistry::REGISTRY.RecordHistogram(&self.Name, Elapsed, self.Labels);
+		GlobalRegistry::REGISTRY.RecordHistogram(
+			&self.Name,
+			Elapsed,
+			self.Labels,
+		);
 
 		Elapsed
 	}

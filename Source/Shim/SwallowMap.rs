@@ -51,7 +51,13 @@ struct Rule {
 /// No match defaults to `Passthrough → None`.
 static RULES:&[Rule] = &[
 	// ── 🔵 Status Bar ──
-	Rule { pattern:"statusbar:", action:SwallowAction::Swallow, target:RedirectTarget::Wind },
+	Rule {
+		pattern:"statusbar:",
+
+		action:SwallowAction::Swallow,
+
+		target:RedirectTarget::Wind,
+	},
 	Rule {
 		pattern:"$setStatusBarMessage",
 
@@ -60,8 +66,20 @@ static RULES:&[Rule] = &[
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 SCM ──
-	Rule { pattern:"scm:", action:SwallowAction::Swallow, target:RedirectTarget::Cocoon },
-	Rule { pattern:"$scm:", action:SwallowAction::Swallow, target:RedirectTarget::Cocoon },
+	Rule {
+		pattern:"scm:",
+
+		action:SwallowAction::Swallow,
+
+		target:RedirectTarget::Cocoon,
+	},
+	Rule {
+		pattern:"$scm:",
+
+		action:SwallowAction::Swallow,
+
+		target:RedirectTarget::Cocoon,
+	},
 	// ── 🔵 Search ──
 	Rule {
 		pattern:"search:",
@@ -79,7 +97,13 @@ static RULES:&[Rule] = &[
 		target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Output ──
-	Rule { pattern:"output:", action:SwallowAction::Swallow, target:RedirectTarget::Output },
+	Rule {
+		pattern:"output:",
+
+		action:SwallowAction::Swallow,
+
+		target:RedirectTarget::Output,
+	},
 	// ── 🔵 File System ──
 	Rule {
 		pattern:"file:read",
@@ -156,7 +180,13 @@ static RULES:&[Rule] = &[
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Themes ──
-	Rule { pattern:"theme:", action:SwallowAction::Swallow, target:RedirectTarget::Wind },
+	Rule {
+		pattern:"theme:",
+
+		action:SwallowAction::Swallow,
+
+		target:RedirectTarget::Wind,
+	},
 	// ── 🔵 Configuration ──
 	Rule {
 		pattern:"configuration:",
@@ -166,7 +196,13 @@ static RULES:&[Rule] = &[
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Telemetry — DISCARD ──
-	Rule { pattern:"telemetry:", action:SwallowAction::Discard, target:RedirectTarget::None },
+	Rule {
+		pattern:"telemetry:",
+
+		action:SwallowAction::Discard,
+
+		target:RedirectTarget::None,
+	},
 	// ── 🔵 Extension Gallery ──
 	Rule {
 		pattern:"extensionsGallery:",
@@ -196,7 +232,9 @@ pub fn should_swallow(method:&str) -> bool {
 }
 
 /// Quick check: should this method pass through to VS Code?
-pub fn should_passthrough(method:&str) -> bool { matches!(decide(method).0, SwallowAction::Passthrough) }
+pub fn should_passthrough(method:&str) -> bool {
+	matches!(decide(method).0, SwallowAction::Passthrough)
+}
 
 /// Get the redirect target for a method.
 pub fn redirect_target(method:&str) -> RedirectTarget {

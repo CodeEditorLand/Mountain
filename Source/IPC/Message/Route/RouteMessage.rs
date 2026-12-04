@@ -64,7 +64,9 @@ impl Router {
 	///
 	/// # Returns
 	/// A new Router instance with empty listener map
-	pub fn new() -> Self { Self { listeners:Arc::new(Mutex::new(HashMap::new())) } }
+	pub fn new() -> Self {
+		Self { listeners:Arc::new(Mutex::new(HashMap::new())) }
+	}
 
 	/// Register a listener for a specific channel
 	///
@@ -74,7 +76,13 @@ impl Router {
 	///
 	/// # Returns
 	/// Ok(()) on success, Err with error description on failure
-	pub fn Register(&self, Channel:&str, Callback:ListenerCallback) -> Result<(), String> {
+	pub fn Register(
+		&self,
+
+		Channel:&str,
+
+		Callback:ListenerCallback,
+	) -> Result<(), String> {
 		self.validate_channel_name(Channel)?;
 
 		let mut listeners = self
@@ -82,7 +90,8 @@ impl Router {
 			.lock()
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
-		let channel_listeners = listeners.entry(Channel.to_string()).or_insert_with(Vec::new);
+		let channel_listeners =
+			listeners.entry(Channel.to_string()).or_insert_with(Vec::new);
 
 		// Check limit before adding
 		if channel_listeners.len() >= MAX_LISTENERS_PER_CHANNEL {
@@ -112,7 +121,13 @@ impl Router {
 	///
 	/// # Returns
 	/// Ok(()) on success, Err with error descriptionon failure
-	pub fn Remove(&self, Channel:&str, Callback:&ListenerCallback) -> Result<(), String> {
+	pub fn Remove(
+		&self,
+
+		Channel:&str,
+
+		Callback:&ListenerCallback,
+	) -> Result<(), String> {
 		let mut listeners = self
 			.listeners
 			.lock()
@@ -121,7 +136,9 @@ impl Router {
 		if let Some(channel_listeners) = listeners.get_mut(Channel) {
 			let initial_count = channel_listeners.len();
 
-			channel_listeners.retain(|cb| !std::ptr::eq(cb as *const _, Callback as *const _));
+			channel_listeners.retain(|cb| {
+				!std::ptr::eq(cb as *const _, Callback as *const _)
+			});
 
 			let removed_count = initial_count - channel_listeners.len();
 
@@ -144,7 +161,11 @@ impl Router {
 				);
 			}
 		} else {
-			dev_log!("ipc", "warn: [Router] Channel not found for listener removal: {}", Channel);
+			dev_log!(
+				"ipc",
+				"warn: [Router] Channel not found for listener removal: {}",
+				Channel
+			);
 		}
 
 		Ok(())
@@ -160,10 +181,16 @@ impl Router {
 	/// Errors from individual listeners are logged but don't fail the entire
 	/// operation
 	pub fn RouteMessage(&self, Message:&TauriIPCMessage) -> Result<(), String> {
-		dev_log!("ipc", "[Router] Routing message on channel: {}", Message.channel);
+		dev_log!(
+			"ipc",
+			"[Router] Routing message on channel: {}",
+			Message.channel
+		);
 
 		// Validate message before routing
-		Message.validate().map_err(|e| format!("Message validation failed: {}", e))?;
+		Message
+			.validate()
+			.map_err(|e| format!("Message validation failed: {}", e))?;
 
 		let listeners = self
 			.listeners
@@ -190,7 +217,8 @@ impl Router {
 					Err(e) => {
 						dev_log!(
 							"ipc",
-							"error: [Router] Error in listener {} for channel {}: {}",
+							"error: [Router] Error in listener {} for channel \
+							 {}: {}",
 							index,
 							Message.channel,
 							e
@@ -203,7 +231,8 @@ impl Router {
 
 			dev_log!(
 				"ipc",
-				"[Router] Message routed to channel {}: {}/{} listeners succeeded",
+				"[Router] Message routed to channel {}: {}/{} listeners \
+				 succeeded",
 				Message.channel,
 				success_count,
 				listener_count
@@ -218,7 +247,11 @@ impl Router {
 				);
 			}
 		} else {
-			dev_log!("ipc", "[Router] No listeners found for channel: {}", Message.channel);
+			dev_log!(
+				"ipc",
+				"[Router] No listeners found for channel: {}",
+				Message.channel
+			);
 		}
 
 		Ok(())
@@ -272,7 +305,12 @@ impl Router {
 
 		listeners.remove(Channel);
 
-		dev_log!("ipc", "[Router] Cleared {} listeners from channel: {}", count, Channel);
+		dev_log!(
+			"ipc",
+			"[Router] Cleared {} listeners from channel: {}",
+			count,
+			Channel
+		);
 
 		Ok(())
 	}
@@ -314,16 +352,23 @@ impl Router {
 		}
 
 		// Check for valid characters (alphanumeric, hyphen, underscore, colon)
-		if !Channel.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_' || c == ':') {
+		if !Channel
+			.chars()
+			.all(|c| c.is_alphanumeric() || c == '-' || c == '_' || c == ':')
+		{
 			return Err(format!(
-				"Channel contains invalid characters: '{}' (only alphanumeric, -, _, : allowed)",
+				"Channel contains invalid characters: '{}' (only \
+				 alphanumeric, -, _, : allowed)",
 				Channel
 			));
 		}
 
 		// Reasonable length limit
 		if Channel.len() > 256 {
-			return Err(format!("Channel name too long: {} (max 256)", Channel.len()));
+			return Err(format!(
+				"Channel name too long: {} (max 256)",
+				Channel.len()
+			));
 		}
 
 		Ok(())
@@ -351,7 +396,8 @@ mod tests {
 
 		router.Register("test-channel", callback).expect("Registration failed");
 
-		let message = TauriIPCMessage::new("test-channel", json!({"test": true}), None);
+		let message =
+			TauriIPCMessage::new("test-channel", json!({"test": true}), None);
 
 		router.RouteMessage(&message).expect("Routing failed");
 	}

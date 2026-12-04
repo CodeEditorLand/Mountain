@@ -70,19 +70,28 @@ impl EncryptedMessage {
 	pub fn validate(&self) -> Result<(), String> {
 		// Validate nonce length (must be 12 bytes for GCM)
 		if self.nonce.len() != 12 {
-			return Err(format!("Invalid nonce length: {} (expected 12)", self.nonce.len()));
+			return Err(format!(
+				"Invalid nonce length: {} (expected 12)",
+				self.nonce.len()
+			));
 		}
 
 		// Ensure ciphertext exists and has at least tag
 		const TAG_LEN:usize = 16;
 
 		if self.ciphertext.len() < TAG_LEN {
-			return Err(format!("Ciphertext too short: {} (must include tag)", self.ciphertext.len()));
+			return Err(format!(
+				"Ciphertext too short: {} (must include tag)",
+				self.ciphertext.len()
+			));
 		}
 
 		// Validate HMAC length (SHA256 outputs 32 bytes)
 		if self.hmac_tag.len() != 32 {
-			return Err(format!("Invalid HMAC length: {} (expected 32)", self.hmac_tag.len()));
+			return Err(format!(
+				"Invalid HMAC length: {} (expected 32)",
+				self.hmac_tag.len()
+			));
 		}
 
 		Ok(())
@@ -122,14 +131,18 @@ impl SecureMessageChannel {
 		rng.fill(&mut encryption_key_bytes)
 			.map_err(|e| format!("Failed to generate encryption key: {}", e))?;
 
-		let unbound_key = aead::UnboundKey::new(&aead::AES_256_GCM, &encryption_key_bytes)
-			.map_err(|e| format!("Failed to create unbound key: {}", e))?;
+		let unbound_key =
+			aead::UnboundKey::new(&aead::AES_256_GCM, &encryption_key_bytes)
+				.map_err(|e| format!("Failed to create unbound key: {}", e))?;
 
 		// Generate HMAC key
 		rng.fill(&mut hmac_key)
 			.map_err(|e| format!("Failed to generate HMAC key: {}", e))?;
 
-		Ok(Self { encryption_key:aead::LessSafeKey::new(unbound_key), hmac_key })
+		Ok(Self {
+			encryption_key:aead::LessSafeKey::new(unbound_key),
+			hmac_key,
+		})
 	}
 
 	/// Create a new secure channel from existing keys
@@ -143,7 +156,11 @@ impl SecureMessageChannel {
 	///
 	/// # Security
 	/// - Validates key lengths (must be 32 bytes each)
-	pub fn from_keys(encryption_key_bytes:&[u8], hmac_key:&[u8]) -> Result<Self, String> {
+	pub fn from_keys(
+		encryption_key_bytes:&[u8],
+
+		hmac_key:&[u8],
+	) -> Result<Self, String> {
 		if encryption_key_bytes.len() != 32 {
 			return Err(format!(
 				"Invalid encryption key length: {} (expected 32)",
@@ -152,13 +169,20 @@ impl SecureMessageChannel {
 		}
 
 		if hmac_key.len() != 32 {
-			return Err(format!("Invalid HMAC key length: {} (expected 32)", hmac_key.len()));
+			return Err(format!(
+				"Invalid HMAC key length: {} (expected 32)",
+				hmac_key.len()
+			));
 		}
 
-		let unbound_key = aead::UnboundKey::new(&aead::AES_256_GCM, encryption_key_bytes)
-			.map_err(|e| format!("Failed to create unbound key: {}", e))?;
+		let unbound_key =
+			aead::UnboundKey::new(&aead::AES_256_GCM, encryption_key_bytes)
+				.map_err(|e| format!("Failed to create unbound key: {}", e))?;
 
-		Ok(Self { encryption_key:aead::LessSafeKey::new(unbound_key), hmac_key:hmac_key.to_vec() })
+		Ok(Self {
+			encryption_key:aead::LessSafeKey::new(unbound_key),
+			hmac_key:hmac_key.to_vec(),
+		})
 	}
 
 	/// Encrypt and authenticate a message
@@ -173,10 +197,14 @@ impl SecureMessageChannel {
 	/// - Unique nonce generated for each encryption (prevents replay)
 	/// - GCM provides integrity verification via authentication tag
 	/// - HMAC provides additional integrity layer
-	pub fn encrypt_message(&self, Message:&TauriIPCMessage) -> Result<EncryptedMessage, String> {
+	pub fn encrypt_message(
+		&self,
+
+		Message:&TauriIPCMessage,
+	) -> Result<EncryptedMessage, String> {
 		// Serialize message
-		let serialized_message =
-			serde_json::to_vec(Message).map_err(|e| format!("Failed to serialize message: {}", e))?;
+		let serialized_message = serde_json::to_vec(Message)
+			.map_err(|e| format!("Failed to serialize message: {}", e))?;
 
 		// Generate unique nonce (12 bytes for GCM)
 		let mut nonce = [0u8; 12];
@@ -189,7 +217,11 @@ impl SecureMessageChannel {
 		let mut in_out = serialized_message.clone();
 
 		self.encryption_key
-			.seal_in_place_append_tag(aead::Nonce::assume_unique_for_key(nonce), aead::Aad::empty(), &mut in_out)
+			.seal_in_place_append_tag(
+				aead::Nonce::assume_unique_for_key(nonce),
+				aead::Aad::empty(),
+				&mut in_out,
+			)
 			.map_err(|e| format!("Encryption failed: {}", e))?;
 
 		// Create HMAC for integrity verification
@@ -197,7 +229,11 @@ impl SecureMessageChannel {
 
 		let hmac_tag = hmac::sign(&hmac_key, &in_out);
 
-		Ok(EncryptedMessage { nonce:nonce.to_vec(), ciphertext:in_out, hmac_tag:hmac_tag.as_ref().to_vec() })
+		Ok(EncryptedMessage {
+			nonce:nonce.to_vec(),
+			ciphertext:in_out,
+			hmac_tag:hmac_tag.as_ref().to_vec(),
+		})
 	}
 
 	/// Decrypt and verify a message
@@ -212,7 +248,11 @@ impl SecureMessageChannel {
 	/// - HMAC verified first (failing fast)
 	/// - GCM verifies integrity during decryption
 	/// - Invalid HMAC or invalid auth tag causes failure
-	pub fn decrypt_message(&self, Encrypted:&EncryptedMessage) -> Result<TauriIPCMessage, String> {
+	pub fn decrypt_message(
+		&self,
+
+		Encrypted:&EncryptedMessage,
+	) -> Result<TauriIPCMessage, String> {
 		// Validate structure
 		Encrypted.validate()?;
 
@@ -220,16 +260,19 @@ impl SecureMessageChannel {
 		let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &self.hmac_key);
 
 		hmac::verify(&hmac_key, &Encrypted.ciphertext, &Encrypted.hmac_tag)
-			.map_err(|_| "HMAC verification failed - message may be tampered".to_string())?;
+			.map_err(|_| {
+				"HMAC verification failed - message may be tampered".to_string()
+			})?;
 
 		// Decrypt with AES-256-GCM
 		let mut in_out = Encrypted.ciphertext.clone();
 
 		let nonce_slice:&[u8] = &Encrypted.nonce;
 
-		let nonce_array:[u8; 12] = nonce_slice
-			.try_into()
-			.map_err(|_:TryFromSliceError| "Invalid nonce length".to_string())?;
+		let nonce_array:[u8; 12] =
+			nonce_slice.try_into().map_err(|_:TryFromSliceError| {
+				"Invalid nonce length".to_string()
+			})?;
 
 		let nonce = aead::Nonce::assume_unique_for_key(nonce_array);
 
@@ -245,7 +288,8 @@ impl SecureMessageChannel {
 		in_out.truncate(plaintext_len);
 
 		// Deserialize message
-		serde_json::from_slice(&in_out).map_err(|e| format!("Failed to deserialize message: {}", e))
+		serde_json::from_slice(&in_out)
+			.map_err(|e| format!("Failed to deserialize message: {}", e))
 	}
 
 	/// Rotate encryption keys
@@ -293,32 +337,57 @@ mod tests {
 	#[test]
 	fn test_encrypted_message_validation() {
 		// Valid message
-		let valid = EncryptedMessage { nonce:vec![0u8; 12], ciphertext:vec![0u8; 32], hmac_tag:vec![0u8; 32] };
+		let valid = EncryptedMessage {
+			nonce:vec![0u8; 12],
+
+			ciphertext:vec![0u8; 32],
+
+			hmac_tag:vec![0u8; 32],
+		};
 
 		assert!(valid.validate().is_ok());
 
 		// Invalid nonce length
-		let invalid_nonce = EncryptedMessage { nonce:vec![0u8; 11], ciphertext:vec![0u8; 32], hmac_tag:vec![0u8; 32] };
+		let invalid_nonce = EncryptedMessage {
+			nonce:vec![0u8; 11],
+
+			ciphertext:vec![0u8; 32],
+
+			hmac_tag:vec![0u8; 32],
+		};
 
 		assert!(invalid_nonce.validate().is_err());
 
 		// Too short ciphertext
-		let too_short = EncryptedMessage { nonce:vec![0u8; 12], ciphertext:vec![0u8; 15], hmac_tag:vec![0u8; 32] };
+		let too_short = EncryptedMessage {
+			nonce:vec![0u8; 12],
+
+			ciphertext:vec![0u8; 15],
+
+			hmac_tag:vec![0u8; 32],
+		};
 
 		assert!(too_short.validate().is_err());
 	}
 
 	#[test]
 	fn test_encrypt_decrypt() {
-		let channel = SecureMessageChannel::new().expect("Failed to create channel");
+		let channel =
+			SecureMessageChannel::new().expect("Failed to create channel");
 
-		let message = TauriIPCMessage::new("test-channel", json!({"secret": "data"}), Some("sender".to_string()));
+		let message = TauriIPCMessage::new(
+			"test-channel",
+			json!({"secret": "data"}),
+			Some("sender".to_string()),
+		);
 
-		let encrypted = channel.encrypt_message(&message).expect("Encryption failed");
+		let encrypted =
+			channel.encrypt_message(&message).expect("Encryption failed");
 
 		assert!(encrypted.validate().is_ok());
 
-		let decrypted = channel.decrypt_message(&encrypted).expect("Decryption failed");
+		let decrypted =
+			channel.decrypt_message(&encrypted).expect("Decryption failed");
 
 		assert_eq!(decrypted.channel, "test-channel");
 
@@ -329,7 +398,8 @@ mod tests {
 
 	#[test]
 	fn test_key_rotation() {
-		let mut channel = SecureMessageChannel::new().expect("Failed to create channel");
+		let mut channel =
+			SecureMessageChannel::new().expect("Failed to create channel");
 
 		let message = TauriIPCMessage::new("test", json!({}), None);
 
@@ -339,7 +409,8 @@ mod tests {
 
 		// Old encrypted message should still decrypt (GCM with correct nonce
 		// works)
-		let decrypted_after_rotation = channel.decrypt_message(&encrypted_before);
+		let decrypted_after_rotation =
+			channel.decrypt_message(&encrypted_before);
 
 		// This will fail because we generated a new key - new key cannot
 		// decrypt old messages That's expected behavior - key rotation

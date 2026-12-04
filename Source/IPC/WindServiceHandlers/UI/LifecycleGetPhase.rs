@@ -7,7 +7,8 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Phase = RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase();
+	let Phase =
+		RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase();
 
 	Ok(json!(Phase))
 }

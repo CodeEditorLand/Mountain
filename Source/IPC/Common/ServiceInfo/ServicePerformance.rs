@@ -38,7 +38,9 @@ impl Struct {
 		if self.AverageResponseTimeMs == 0.0 {
 			self.AverageResponseTimeMs = ResponseTimeMs;
 		} else {
-			self.AverageResponseTimeMs = (self.AverageResponseTimeMs * (self.RequestCount - 1) as f64 + ResponseTimeMs)
+			self.AverageResponseTimeMs = (self.AverageResponseTimeMs
+				* (self.RequestCount - 1) as f64
+				+ ResponseTimeMs)
 				/ self.RequestCount as f64;
 		}
 

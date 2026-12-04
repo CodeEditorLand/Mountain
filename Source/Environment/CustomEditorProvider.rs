@@ -51,7 +51,8 @@ use crate::{
 /// Populated by `RegisterCustomEditorProvider`, consumed by
 /// `ResolveCustomEditor` to route the save/resolve RPC to the
 /// correct extension host sidecar.
-static CUSTOM_EDITOR_REGISTRY:OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
+static CUSTOM_EDITOR_REGISTRY:OnceLock<Mutex<HashMap<String, String>>> =
+	OnceLock::new();
 
 fn GetRegistry() -> &'static Mutex<HashMap<String, String>> {
 	CUSTOM_EDITOR_REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
@@ -69,7 +70,13 @@ pub fn LookupSidecarForViewType(ViewType:&str) -> String {
 
 #[async_trait]
 impl CustomEditorProvider for MountainEnvironment {
-	async fn RegisterCustomEditorProvider(&self, ViewType:String, _Options:Value) -> Result<(), CommonError> {
+	async fn RegisterCustomEditorProvider(
+		&self,
+
+		ViewType:String,
+
+		_Options:Value,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Registering provider for view type: {}",
@@ -100,7 +107,8 @@ impl CustomEditorProvider for MountainEnvironment {
 
 			dev_log!(
 				"extensions",
-				"[CustomEditorProvider] {} provider registered: viewType={} sidecar={}",
+				"[CustomEditorProvider] {} provider registered: viewType={} \
+				 sidecar={}",
 				if IsNew { "New" } else { "Updated" },
 				ViewType,
 				SidecarId
@@ -110,7 +118,11 @@ impl CustomEditorProvider for MountainEnvironment {
 		Ok(())
 	}
 
-	async fn UnregisterCustomEditorProvider(&self, ViewType:String) -> Result<(), CommonError> {
+	async fn UnregisterCustomEditorProvider(
+		&self,
+
+		ViewType:String,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
@@ -122,7 +134,8 @@ impl CustomEditorProvider for MountainEnvironment {
 
 			dev_log!(
 				"extensions",
-				"[CustomEditorProvider] Provider unregistered: viewType={} (was_present={})",
+				"[CustomEditorProvider] Provider unregistered: viewType={} \
+				 (was_present={})",
 				ViewType,
 				Removed
 			);
@@ -131,10 +144,17 @@ impl CustomEditorProvider for MountainEnvironment {
 		Ok(())
 	}
 
-	async fn OnSaveCustomDocument(&self, ViewType:String, ResourceURI:Url) -> Result<(), CommonError> {
+	async fn OnSaveCustomDocument(
+		&self,
+
+		ViewType:String,
+
+		ResourceURI:Url,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
-			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at '{}'",
+			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
+			 '{}'",
 			ViewType,
 			ResourceURI
 		);
@@ -161,8 +181,11 @@ impl CustomEditorProvider for MountainEnvironment {
 		// stored the document under this key when it returned its
 		// `CustomDocument` from `openCustomDocument`); the cancellation
 		// token id is unused by our shim path and we send `0`.
-		let run_time:Arc<ApplicationRunTime> =
-			self.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+		let run_time:Arc<ApplicationRunTime> = self
+			.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
 
 		let DocumentIdentifier = json!({
 			"viewType": ViewType,
@@ -184,7 +207,8 @@ impl CustomEditorProvider for MountainEnvironment {
 			Ok(_) => {
 				dev_log!(
 					"extensions",
-					"[CustomEditorProvider] OnSaveCustomDocument completed for '{}' at '{}'",
+					"[CustomEditorProvider] OnSaveCustomDocument completed \
+					 for '{}' at '{}'",
 					ViewType,
 					ResourceURI
 				);
@@ -203,7 +227,8 @@ impl CustomEditorProvider for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
-					"warn: [CustomEditorProvider] OnSaveCustomDocument failed for '{}' at '{}': {:?}",
+					"warn: [CustomEditorProvider] OnSaveCustomDocument failed \
+					 for '{}' at '{}': {:?}",
 					ViewType,
 					ResourceURI,
 					Error
@@ -225,7 +250,8 @@ impl CustomEditorProvider for MountainEnvironment {
 	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
-			"[CustomEditorProvider] Resolving custom editor for '{}' on resource '{}'",
+			"[CustomEditorProvider] Resolving custom editor for '{}' on \
+			 resource '{}'",
 			ViewType,
 			ResourceURI
 		);
@@ -241,16 +267,25 @@ impl CustomEditorProvider for MountainEnvironment {
 
 		let IPCProvider:Arc<dyn IPCProvider> = self.Require();
 
-		let ResourceURIComponents = json!({ "external": ResourceURI.to_string() });
+		let ResourceURIComponents =
+			json!({ "external": ResourceURI.to_string() });
 
-		let RPCMethod = format!("{}$resolveCustomEditor", ProxyTarget::ExtHostCustomEditors.GetTargetPrefix());
+		let RPCMethod = format!(
+			"{}$resolveCustomEditor",
+			ProxyTarget::ExtHostCustomEditors.GetTargetPrefix()
+		);
 
-		let RPCParameters = json!([ResourceURIComponents, ViewType, WebviewPanelHandle]);
+		let RPCParameters =
+			json!([ResourceURIComponents, ViewType, WebviewPanelHandle]);
 
 		// This is a fire-and-forget notification. The sidecar is expected to
 		// call back to the host to populate the webview.
 		IPCProvider
-			.SendNotificationToSideCar("cocoon-main".to_string(), RPCMethod, RPCParameters)
+			.SendNotificationToSideCar(
+				"cocoon-main".to_string(),
+				RPCMethod,
+				RPCParameters,
+			)
 			.await
 	}
 }

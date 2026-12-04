@@ -66,7 +66,10 @@ pub(crate) async fn Fn(
 
 	dev_log!("exthost", "[DebugProvider] Resolving debug configuration...");
 
-	let ResolveConfigMethod = format!("{}$resolveDebugConfiguration", ProxyTarget::ExtHostDebug.GetTargetPrefix());
+	let ResolveConfigMethod = format!(
+		"{}$resolveDebugConfiguration",
+		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+	);
 
 	let ResolvedConfig = IPCProvider
 		.SendRequestToSideCar(
@@ -80,8 +83,10 @@ pub(crate) async fn Fn(
 	// 2. Get the Debug Adapter Descriptor (Reverse-RPC to Cocoon)
 	dev_log!("exthost", "[DebugProvider] Creating debug adapter descriptor...");
 
-	let CreateDescriptorMethod =
-		format!("{}$createDebugAdapterDescriptor", ProxyTarget::ExtHostDebug.GetTargetPrefix());
+	let CreateDescriptorMethod = format!(
+		"{}$createDebugAdapterDescriptor",
+		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+	);
 
 	let Descriptor = IPCProvider
 		.SendRequestToSideCar(
@@ -115,7 +120,11 @@ pub(crate) async fn Fn(
 	// TODO: Wire server / pipeServer adapter connection (TCP / named-pipe).
 	// TODO: Wire reverse-RPC `$sendDAPRequest` Cocoon handler for inline-impl
 	// adapters.
-	let DescriptorType = Descriptor.get("type").and_then(Value::as_str).unwrap_or("").to_string();
+	let DescriptorType = Descriptor
+		.get("type")
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
 	let AdapterStdinSender:Option<tokio::sync::mpsc::UnboundedSender<Vec<u8>>>;
 
@@ -123,8 +132,13 @@ pub(crate) async fn Fn(
 
 	match DescriptorType.as_str() {
 		"executable" => {
-			let (Sender, Pid) =
-				super::SpawnExecutableAdapter::Fn(Environment, &Descriptor, &SessionID, &TargetSideCar).await?;
+			let (Sender, Pid) = super::SpawnExecutableAdapter::Fn(
+				Environment,
+				&Descriptor,
+				&SessionID,
+				&TargetSideCar,
+			)
+			.await?;
 
 			AdapterStdinSender = Some(Sender);
 
@@ -132,7 +146,13 @@ pub(crate) async fn Fn(
 		},
 
 		"server" => {
-			let Sender = super::ConnectServerAdapter::Fn(Environment, &Descriptor, &SessionID, &TargetSideCar).await?;
+			let Sender = super::ConnectServerAdapter::Fn(
+				Environment,
+				&Descriptor,
+				&SessionID,
+				&TargetSideCar,
+			)
+			.await?;
 
 			AdapterStdinSender = Some(Sender);
 
@@ -140,8 +160,13 @@ pub(crate) async fn Fn(
 		},
 
 		"pipeServer" => {
-			let Sender =
-				super::ConnectPipeServerAdapter::Fn(Environment, &Descriptor, &SessionID, &TargetSideCar).await?;
+			let Sender = super::ConnectPipeServerAdapter::Fn(
+				Environment,
+				&Descriptor,
+				&SessionID,
+				&TargetSideCar,
+			)
+			.await?;
 
 			AdapterStdinSender = Some(Sender);
 
@@ -151,8 +176,8 @@ pub(crate) async fn Fn(
 		"implementation" => {
 			dev_log!(
 				"exthost",
-				"[DebugProvider] Inline implementation adapter for session '{}' - DAP frames travel via Cocoon \
-				 reverse-RPC.",
+				"[DebugProvider] Inline implementation adapter for session \
+				 '{}' - DAP frames travel via Cocoon reverse-RPC.",
 				SessionID
 			);
 
@@ -164,8 +189,8 @@ pub(crate) async fn Fn(
 		_ => {
 			dev_log!(
 				"exthost",
-				"warn: [DebugProvider] Unknown adapter descriptor type '{}' for session '{}' - registering session \
-				 without spawn.",
+				"warn: [DebugProvider] Unknown adapter descriptor type '{}' \
+				 for session '{}' - registering session without spawn.",
 				DescriptorType,
 				SessionID
 			);
@@ -191,8 +216,11 @@ pub(crate) async fn Fn(
 	) {
 		dev_log!(
 			"exthost",
+
 			"warn: [DebugProvider] Failed to register session '{}' in DebugState: {}",
+
 			SessionID,
+
 			RegError
 		);
 	}
@@ -206,7 +234,10 @@ pub(crate) async fn Fn(
 	// lands in ApplicationState we synthesise from the resolved
 	// configuration so extensions can observe activation even
 	// while the adapter spawn path is still a stub.
-	let StartedMethod = format!("{}$onDidStartDebugSession", ProxyTarget::ExtHostDebug.GetTargetPrefix());
+	let StartedMethod = format!(
+		"{}$onDidStartDebugSession",
+		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+	);
 
 	let StartedSession = json!({
 		"id": SessionID.clone(),
@@ -216,12 +247,17 @@ pub(crate) async fn Fn(
 	});
 
 	if let Err(error) = IPCProvider
-		.SendNotificationToSideCar(TargetSideCar.clone(), StartedMethod, json!([StartedSession]))
+		.SendNotificationToSideCar(
+			TargetSideCar.clone(),
+			StartedMethod,
+			json!([StartedSession]),
+		)
 		.await
 	{
 		dev_log!(
 			"exthost",
-			"warn: [DebugProvider] StartDebugging notification failed for '{}': {:?}",
+			"warn: [DebugProvider] StartDebugging notification failed for \
+			 '{}': {:?}",
 			SessionID,
 			error
 		);
@@ -241,7 +277,11 @@ pub(crate) async fn Fn(
 		}),
 	);
 
-	dev_log!("exthost", "[DebugProvider] Debug session '{}' started (simulation).", SessionID);
+	dev_log!(
+		"exthost",
+		"[DebugProvider] Debug session '{}' started (simulation).",
+		SessionID
+	);
 
 	Ok(SessionID)
 }

@@ -9,7 +9,10 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use CommonLibrary::Webview::WebviewProvider::WebviewProvider;
-use ::Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};
+use ::Vine::Generated::{
+	CreateWebviewPanelRequest,
+	CreateWebviewPanelResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -29,10 +32,15 @@ pub async fn Fn(
 		.environment
 		.CreateWebviewPanel(
 			json!({}),
+
 			Request.view_type.clone(),
+
 			Request.title.clone(),
+
 			json!({ "viewColumn": Request.view_column, "preserveFocus": Request.preserve_focus }),
+
 			json!({}),
+
 			json!({}),
 		)
 		.await
@@ -49,6 +57,7 @@ pub async fn Fn(
 
 			let _ = Service.environment.ApplicationHandle.emit(
 				"sky://webview/create",
+
 				json!({
 					"handle": Fallback,
 					"viewType": Request.view_type,
@@ -63,9 +72,12 @@ pub async fn Fn(
 		},
 	};
 
-	let HandleU32 = Handle
-		.parse::<u32>()
-		.unwrap_or_else(|_| Handle.chars().map(|C| C as u32).fold(0u32, |Acc, Char| Acc.wrapping_add(Char)));
+	let HandleU32 = Handle.parse::<u32>().unwrap_or_else(|_| {
+		Handle
+			.chars()
+			.map(|C| C as u32)
+			.fold(0u32, |Acc, Char| Acc.wrapping_add(Char))
+	});
 
 	Ok(Response::new(CreateWebviewPanelResponse { handle:HandleU32 }))
 }

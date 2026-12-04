@@ -9,11 +9,14 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-pub async fn Fn(_runtime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
-	let Path = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or_else(|| "textFile:read requires path as first argument".to_string())?;
+pub async fn Fn(
+	_runtime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let Path = Arguments.first().and_then(|V| V.as_str()).ok_or_else(|| {
+		"textFile:read requires path as first argument".to_string()
+	})?;
 
 	tokio::fs::read_to_string(Path)
 		.await

@@ -1,7 +1,9 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
-		"Authentication.GetSession" | "Authentication.GetAccounts" | "Authentication.OnSessionsChange" => true,
+		"Authentication.GetSession"
+		| "Authentication.GetAccounts"
+		| "Authentication.OnSessionsChange" => true,
 
 		_ => false,
 	}
@@ -13,14 +15,21 @@ use tauri::Runtime;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::{Params::string_at, Proxy::proxy_cocoon},
+		CreateEffectForRequest::Utilities::{
+			Params::string_at,
+			Proxy::proxy_cocoon,
+		},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Authentication.GetSession" => {
 			crate::effect!(run_time, {
@@ -41,7 +50,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-						"warn: [Authentication.GetSession] extension did not answer ({:?}); returning null",
+						"warn: [Authentication.GetSession] extension did not \
+						 answer ({:?}); returning null",
 						error
 					);
 
@@ -65,7 +75,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
-						"warn: [Authentication.GetAccounts] extension did not answer ({:?}); returning []",
+						"warn: [Authentication.GetAccounts] extension did not \
+						 answer ({:?}); returning []",
 						error
 					);
 
@@ -102,7 +113,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Ok(()) => {
 						dev_log!(
 							"ipc",
-							"[Authentication.OnSessionsChange] notified Cocoon: provider={}",
+							"[Authentication.OnSessionsChange] notified \
+							 Cocoon: provider={}",
 							provider_id
 						);
 
@@ -112,7 +124,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Err(error) => {
 						dev_log!(
 							"ipc",
-							"warn: [Authentication.OnSessionsChange] Cocoon notification failed ({:?})",
+							"warn: [Authentication.OnSessionsChange] Cocoon \
+							 notification failed ({:?})",
 							error
 						);
 

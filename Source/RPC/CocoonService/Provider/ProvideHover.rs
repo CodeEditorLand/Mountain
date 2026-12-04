@@ -6,7 +6,12 @@ use CommonLibrary::LanguageFeature::{
 	DTO::PositionDTO::PositionDTO,
 	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
 };
-use ::Vine::Generated::{Position, ProvideHoverRequest, ProvideHoverResponse, Range};
+use ::Vine::Generated::{
+	Position,
+	ProvideHoverRequest,
+	ProvideHoverResponse,
+	Range,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -32,7 +37,8 @@ pub async fn Fn(
 		Character
 	);
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let PositionDTO_ = PositionDTO { LineNumber:Line, Column:Character };
 
@@ -41,7 +47,12 @@ pub async fn Fn(
 	let Outcome = match Service.RunCancellable("ProvideHover", Forward).await {
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideHoverResponse { markdown:String::new(), range:None })),
+		None => {
+			return Ok(Response::new(ProvideHoverResponse {
+				markdown:String::new(),
+				range:None,
+			}));
+		},
 	};
 
 	match Outcome {
@@ -55,8 +66,14 @@ pub async fn Fn(
 
 			let RangeOption = Hover.Range.map(|R| {
 				Range {
-					start:Some(Position { line:R.StartLineNumber, character:R.StartColumn }),
-					end:Some(Position { line:R.EndLineNumber, character:R.EndColumn }),
+					start:Some(Position {
+						line:R.StartLineNumber,
+						character:R.StartColumn,
+					}),
+					end:Some(Position {
+						line:R.EndLineNumber,
+						character:R.EndColumn,
+					}),
 				}
 			});
 
@@ -68,7 +85,10 @@ pub async fn Fn(
 				RangeOption.is_some()
 			);
 
-			Ok(Response::new(ProvideHoverResponse { markdown:Markdown, range:RangeOption }))
+			Ok(Response::new(ProvideHoverResponse {
+				markdown:Markdown,
+				range:RangeOption,
+			}))
 		},
 
 		Ok(None) => {
@@ -78,7 +98,10 @@ pub async fn Fn(
 				Request.provider_handle
 			);
 
-			Ok(Response::new(ProvideHoverResponse { markdown:String::new(), range:None }))
+			Ok(Response::new(ProvideHoverResponse {
+				markdown:String::new(),
+				range:None,
+			}))
 		},
 
 		Err(Error) => {

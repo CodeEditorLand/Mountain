@@ -5,7 +5,10 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use CommonLibrary::{Environment::Requires::Requires, Storage::StorageProvider::StorageProvider};
+use CommonLibrary::{
+	Environment::Requires::Requires,
+	Storage::StorageProvider::StorageProvider,
+};
 
 use super::*;
 use crate::{
@@ -99,15 +102,23 @@ pub(crate) async fn route(
 		"localPty:getTerminalLayoutInfo" => {
 			dev_log!("terminal", "localPty:getTerminalLayoutInfo");
 
-			let StorageProvider:Arc<dyn StorageProvider> = RunTime.Environment.Require();
+			let StorageProvider:Arc<dyn StorageProvider> =
+				RunTime.Environment.Require();
 
-			let result = match StorageProvider.GetStorageValue(true, "terminal:layoutInfo").await {
+			let result = match StorageProvider
+				.GetStorageValue(true, "terminal:layoutInfo")
+				.await
+			{
 				Ok(Some(Stored)) => Ok(Stored),
 
 				Ok(None) => Ok(Value::Null),
 
 				Err(Error) => {
-					dev_log!("terminal", "warn: [getTerminalLayoutInfo] storage read failed: {}", Error);
+					dev_log!(
+						"terminal",
+						"warn: [getTerminalLayoutInfo] storage read failed: {}",
+						Error
+					);
 
 					Ok(Value::Null)
 				},
@@ -121,12 +132,17 @@ pub(crate) async fn route(
 		"localPty:setTerminalLayoutInfo" => {
 			dev_log!("terminal", "localPty:setTerminalLayoutInfo");
 
-			let StorageProvider:Arc<dyn StorageProvider> = RunTime.Environment.Require();
+			let StorageProvider:Arc<dyn StorageProvider> =
+				RunTime.Environment.Require();
 
 			let Payload = arg_val(&Arguments, 0);
 
 			let _ = StorageProvider
-				.UpdateStorageValue(true, "terminal:layoutInfo".to_string(), Some(Payload))
+				.UpdateStorageValue(
+					true,
+					"terminal:layoutInfo".to_string(),
+					Some(Payload),
+				)
 				.await;
 
 			Some(Ok(Value::Null))
@@ -154,7 +170,8 @@ pub(crate) async fn route(
 			// PTY registry; `isOrphan:false` because Mountain spawns
 			// PTYs in-process (they die with us, so there is never a
 			// detached pty-host process to revive from).
-			let Terminals = RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
+			let Terminals =
+				RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
 
 			let mut Entries:Vec<_> = Terminals.values().collect();
 
@@ -306,7 +323,11 @@ pub(crate) async fn route(
 				Some(Ok(json!(3)))
 			}
 
-			#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+			#[cfg(not(any(
+				target_os = "macos",
+				target_os = "linux",
+				target_os = "windows"
+			)))]
 			{
 				Some(Ok(json!(2)))
 			}
@@ -318,7 +339,10 @@ pub(crate) async fn route(
 		// Property enum: 0=Cwd, 1=ProcessId, 2=Title, 3=OverrideName,
 		// 4=ResolvedShellLaunchConfig, 5=ShellType
 		"localPty:refreshProperty" => {
-			use CommonLibrary::{Environment::Requires::Requires, Terminal::TerminalProvider::TerminalProvider};
+			use CommonLibrary::{
+				Environment::Requires::Requires,
+				Terminal::TerminalProvider::TerminalProvider,
+			};
 
 			let TerminalId = arg_u64(&Arguments, 0);
 
@@ -329,7 +353,13 @@ pub(crate) async fn route(
 			} else if PropId == 0 {
 				// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
 				let Cwd = {
-					let guard = RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+					let guard = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ActiveTerminals
+						.lock();
 
 					guard
 						.get(&TerminalId)
@@ -345,13 +375,15 @@ pub(crate) async fn route(
 				Some(Ok(Cwd.map(|C| json!(C)).unwrap_or(Value::Null)))
 			} else if PropId == 1 {
 				// TerminalProperty::ProcessId
-				let Provider:Arc<dyn TerminalProvider> = RunTime.Environment.Require();
+				let Provider:Arc<dyn TerminalProvider> =
+					RunTime.Environment.Require();
 
-				let result = match Provider.GetTerminalProcessId(TerminalId).await {
-					Ok(Some(Pid)) => Ok(json!(Pid)),
+				let result =
+					match Provider.GetTerminalProcessId(TerminalId).await {
+						Ok(Some(Pid)) => Ok(json!(Pid)),
 
-					_ => Ok(Value::Null),
-				};
+						_ => Ok(Value::Null),
+					};
 
 				Some(result)
 			} else {
@@ -374,7 +406,11 @@ pub(crate) async fn route(
 
 			let PropId = arg_u64(&Arguments, 1);
 
-			let PropValue = Arguments.get(2).and_then(Value::as_str).unwrap_or("").to_string();
+			let PropValue = Arguments
+				.get(2)
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
 			if TermId == 0 || PropValue.is_empty() {
 				Some(Ok(Value::Null))
@@ -383,7 +419,13 @@ pub(crate) async fn route(
 					// Title (2) or OverrideName (3): persist + emit to Sky.
 					2 | 3 => {
 						{
-							let Guard = RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+							let Guard = RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Terminals
+								.ActiveTerminals
+								.lock();
 
 							if let Some(Entry) = Guard.get(&TermId) {
 								Entry.lock().Title = PropValue.clone();
@@ -408,23 +450,37 @@ pub(crate) async fn route(
 						);
 					},
 
-					// ShellType (5): store only; workbench derives its own icon.
+					// ShellType (5): store only; workbench derives its own
+					// icon.
 					5 => {
 						{
-							let Guard = RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+							let Guard = RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Terminals
+								.ActiveTerminals
+								.lock();
 
 							if let Some(Entry) = Guard.get(&TermId) {
-								Entry.lock().ShellType = Some(PropValue.clone());
+								Entry.lock().ShellType =
+									Some(PropValue.clone());
 							}
 						}
 
-						dev_log!("terminal", "localPty:updateProperty id={} shell_type='{}'", TermId, PropValue);
+						dev_log!(
+							"terminal",
+							"localPty:updateProperty id={} shell_type='{}'",
+							TermId,
+							PropValue
+						);
 					},
 
 					Other => {
 						dev_log!(
 							"terminal",
-							"localPty:updateProperty id={} unknown_prop={} (no-op)",
+							"localPty:updateProperty id={} unknown_prop={} \
+							 (no-op)",
 							TermId,
 							Other
 						);
@@ -460,7 +516,11 @@ pub(crate) async fn route(
 			dev_log!(
 				"terminal",
 				"localPty:reviveTerminalProcesses count={}",
-				Arguments.first().and_then(|V| V.as_array()).map(|A| A.len()).unwrap_or(0)
+				Arguments
+					.first()
+					.and_then(|V| V.as_array())
+					.map(|A| A.len())
+					.unwrap_or(0)
 			);
 
 			Some(ReviveTerminalProcesses(RunTime.clone(), Arguments).await)
@@ -488,9 +548,16 @@ pub(crate) async fn route(
 				None
 			};
 
-			let NewId = MaybeNewId.unwrap_or_else(|| RunTime.Environment.ApplicationState.GetNextTerminalIdentifier());
+			let NewId = MaybeNewId.unwrap_or_else(|| {
+				RunTime.Environment.ApplicationState.GetNextTerminalIdentifier()
+			});
 
-			dev_log!("terminal", "localPty:getRevivedPtyNewId old_id={} new_id={}", OldId, NewId);
+			dev_log!(
+				"terminal",
+				"localPty:getRevivedPtyNewId old_id={} new_id={}",
+				OldId,
+				NewId
+			);
 
 			Some(Ok(json!(NewId)))
 		},
@@ -539,7 +606,8 @@ pub(crate) async fn route(
 		// Notifies Cocoon so `terminal.shellIntegration !== undefined`
 		// and `onDidChangeTerminalShellIntegration` fires.
 		"localPty:setShellIntegrationActive" => {
-			let TermId = Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
+			let TermId =
+				Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
@@ -575,9 +643,14 @@ pub(crate) async fn route(
 		// forwards to Cocoon so `vscode.window.activeTerminal.
 		// shellIntegration.cwd` reflects the shell's current directory.
 		"localPty:setCwd" => {
-			let TermId = Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
+			let TermId =
+				Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
 
-			let Cwd = Arguments.get(1).and_then(Value::as_str).unwrap_or("").to_string();
+			let Cwd = Arguments
+				.get(1)
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
 			if !Cwd.is_empty() {
 				// Persist CWD in ApplicationState. Lock, update, drop
@@ -591,7 +664,8 @@ pub(crate) async fn route(
 					.lock()
 					.get(&TermId)
 					.map(|E| {
-						E.lock().CurrentWorkingDirectory = Some(std::path::PathBuf::from(&Cwd));
+						E.lock().CurrentWorkingDirectory =
+							Some(std::path::PathBuf::from(&Cwd));
 					})
 					.is_some();
 
@@ -620,7 +694,9 @@ pub(crate) async fn route(
 		},
 
 		// Remaining `localPty:*` - no Mountain-side state needed.
-		"localPty:orphanQuestionReply" | "localPty:updateTitle" | "localPty:updateIcon" => Some(Ok(Value::Null)),
+		"localPty:orphanQuestionReply"
+		| "localPty:updateTitle"
+		| "localPty:updateIcon" => Some(Ok(Value::Null)),
 
 		// `ILocalPtyService.installAutoReply` - store an auto-reply rule
 		// so the PTY reader can respond automatically to matching output
@@ -631,11 +707,22 @@ pub(crate) async fn route(
 
 			let Payload = arg_val(&Arguments, 0);
 
-			let Answer = Payload.get("answer").and_then(Value::as_str).unwrap_or("").to_string();
+			let Answer = Payload
+				.get("answer")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
-			let MatchStr = Payload.get("match").and_then(Value::as_str).unwrap_or("").to_string();
+			let MatchStr = Payload
+				.get("match")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
-			let UseCustom = Payload.get("useCustomAnswer").and_then(Value::as_bool).unwrap_or(false);
+			let UseCustom = Payload
+				.get("useCustomAnswer")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
 
 			if !Answer.is_empty() && !MatchStr.is_empty() {
 				RunTime
@@ -645,9 +732,18 @@ pub(crate) async fn route(
 					.Terminals
 					.AutoReplies
 					.lock()
-					.push(AutoReplyRule { Match:MatchStr.clone(), Answer:Answer.clone(), UseCustomAnswer:UseCustom });
+					.push(AutoReplyRule {
+						Match:MatchStr.clone(),
+						Answer:Answer.clone(),
+						UseCustomAnswer:UseCustom,
+					});
 
-				dev_log!("terminal", "localPty:installAutoReply match='{}' answer='{}'", MatchStr, Answer);
+				dev_log!(
+					"terminal",
+					"localPty:installAutoReply match='{}' answer='{}'",
+					MatchStr,
+					Answer
+				);
 			}
 
 			Some(Ok(Value::Null))

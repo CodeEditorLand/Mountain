@@ -4,7 +4,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::StatusReporter::{HealthMonitor, IPCStatusReport, PerformanceMetrics};
+use crate::IPC::StatusReporter::{
+	HealthMonitor,
+	IPCStatusReport,
+	PerformanceMetrics,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {

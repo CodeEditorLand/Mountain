@@ -3,7 +3,10 @@
 
 use CommonLibrary::{
 	Error::CommonError::CommonError,
-	LanguageFeature::DTO::{ProviderType::ProviderType, TextEditDTO::TextEditDTO},
+	LanguageFeature::DTO::{
+		ProviderType::ProviderType,
+		TextEditDTO::TextEditDTO,
+	},
 };
 use serde_json::{Value, json};
 use url::Url;
@@ -40,7 +43,10 @@ pub(crate) async fn Fn(
 			} else {
 				serde_json::from_value(response).map_err(|error| {
 					CommonError::SerializationError {
-						Description:format!("Failed to deserialize Vec<TextEditDTO>: {}", error),
+						Description:format!(
+							"Failed to deserialize Vec<TextEditDTO>: {}",
+							error
+						),
 					}
 				})
 			}

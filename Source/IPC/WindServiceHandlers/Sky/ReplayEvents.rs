@@ -24,7 +24,11 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 /// Output panel.
 const OUTPUT_REPLAY_MAX_LINES:usize = 200;
 
-pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	RunTime:Arc<ApplicationRunTime>,
+) -> Result<Value, String> {
 	let mut TreeViewCount:usize = 0;
 
 	let mut ScmCount:usize = 0;
@@ -40,7 +44,13 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 	let mut TerminalDataBytes:usize = 0;
 
 	// ── Tree views ────────────────────────────────────────────────────────
-	let TreeViews = RunTime.Environment.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+	let TreeViews = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.ActiveTreeViews
+		.lock();
 
 	for (ViewId, Dto) in TreeViews.iter() {
 		let Payload = serde_json::json!({
@@ -160,7 +170,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 				"label": GroupDto.Label,
 			});
 
-			if ApplicationHandle.emit("sky://scm/registerGroup", Payload).is_ok() {
+			if ApplicationHandle
+				.emit("sky://scm/registerGroup", Payload)
+				.is_ok()
+			{
 				ScmGroupCount += 1;
 			}
 		}
@@ -199,7 +212,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 				"resourceStates": ResourceList,
 			});
 
-			if ApplicationHandle.emit("sky://scm/updateGroup", Payload).is_ok() {
+			if ApplicationHandle.emit("sky://scm/updateGroup", Payload).is_ok()
+			{
 				ScmResourceUpdateCount += 1;
 			}
 		}
@@ -212,7 +226,13 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 	// (one per registered command, ~1000+ during extension boot) saturate
 	// Tauri's shared WKWebView IPC channel and starve keystroke delivery.
 	// SkyBridge accepts `{ commands: [...] }` or `{ id, commandId, kind }`.
-	let Commands = RunTime.Environment.ApplicationState.Extension.Registry.CommandRegistry.lock();
+	let Commands = RunTime
+		.Environment
+		.ApplicationState
+		.Extension
+		.Registry
+		.CommandRegistry
+		.lock();
 
 	let mut Batch:Vec<serde_json::Value> = Vec::new();
 
@@ -238,7 +258,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 		let Count = Batch.len();
 
 		if ApplicationHandle
-			.emit("sky://command/register", serde_json::json!({ "commands": Batch }))
+			.emit(
+				"sky://command/register",
+				serde_json::json!({ "commands": Batch }),
+			)
 			.is_ok()
 		{
 			CommandCount = Count;
@@ -250,7 +273,13 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 	// the PTY reader produced before SkyBridge was up. Without this, the
 	// shell's first prompt is silently dropped and the user sees an empty
 	// terminal pane until they type.
-	let Terminals = RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+	let Terminals = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Terminals
+		.ActiveTerminals
+		.lock();
 
 	for (TerminalId, Arc) in Terminals.iter() {
 		let (Name, Pid) = {
@@ -265,7 +294,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 			"pid": Pid,
 		});
 
-		if ApplicationHandle.emit("sky://terminal/create", CreatePayload).is_ok() {
+		if ApplicationHandle
+			.emit("sky://terminal/create", CreatePayload)
+			.is_ok()
+		{
 			TerminalCount += 1;
 		}
 	}
@@ -292,13 +324,21 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 
 	let mut OutputReplayBytes:usize = 0;
 
-	let OutputChannels = RunTime.Environment.ApplicationState.Feature.OutputChannels.GetAll();
+	let OutputChannels =
+		RunTime.Environment.ApplicationState.Feature.OutputChannels.GetAll();
 
 	for (ChannelId, Dto) in OutputChannels.iter() {
-		let Name = if Dto.Name.is_empty() { ChannelId.clone() } else { Dto.Name.clone() };
+		let Name = if Dto.Name.is_empty() {
+			ChannelId.clone()
+		} else {
+			Dto.Name.clone()
+		};
 
 		if ApplicationHandle
-			.emit("sky://output/create", serde_json::json!({ "id": ChannelId, "name": Name }))
+			.emit(
+				"sky://output/create",
+				serde_json::json!({ "id": ChannelId, "name": Name }),
+			)
 			.is_ok()
 		{
 			OutputChannelCount += 1;
@@ -326,7 +366,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 		);
 
 		if Dto.IsVisible {
-			let _ = ApplicationHandle.emit("sky://output/show", serde_json::json!({ "channel": ChannelId }));
+			let _ = ApplicationHandle.emit(
+				"sky://output/show",
+				serde_json::json!({ "channel": ChannelId }),
+			);
 		}
 	}
 
@@ -340,7 +383,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 
 	let mut DiagnosticsUriCount:usize = 0;
 
-	let Diagnostics = RunTime.Environment.ApplicationState.Feature.Diagnostics.GetAll();
+	let Diagnostics =
+		RunTime.Environment.ApplicationState.Feature.Diagnostics.GetAll();
 
 	for (Owner, MarkersByUri) in Diagnostics.iter() {
 		if MarkersByUri.is_empty() {
@@ -351,7 +395,9 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 
 		let ChangedEntries:Vec<serde_json::Value> = MarkersByUri
 			.iter()
-			.map(|(Uri, Markers)| serde_json::json!({ "uri": Uri, "markers": Markers }))
+			.map(
+				|(Uri, Markers)| serde_json::json!({ "uri": Uri, "markers": Markers }),
+			)
 			.collect();
 
 		let Payload = serde_json::json!({
@@ -361,7 +407,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 			"changedURIs": ChangedEntries,
 		});
 
-		if ApplicationHandle.emit("sky://diagnostics/changed", Payload).is_ok() {
+		if ApplicationHandle.emit("sky://diagnostics/changed", Payload).is_ok()
+		{
 			DiagnosticsOwnerCount += 1;
 
 			DiagnosticsUriCount += MarkersByUri.len();
@@ -375,7 +422,12 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 	// upserts into `IStatusbarService` identically.
 	let mut StatusBarCount:usize = 0;
 
-	let StatusBarItems = RunTime.Environment.ApplicationState.Feature.Markers.GetStatusBarItems();
+	let StatusBarItems = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Markers
+		.GetStatusBarItems();
 
 	for (EntryId, Entry) in StatusBarItems.iter() {
 		let Payload = serde_json::json!({
@@ -393,15 +445,18 @@ pub async fn Fn(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) ->
 			"accessibilityInformation": Entry.AccessibilityInformation,
 		});
 
-		if ApplicationHandle.emit("sky://statusbar/set-entry", Payload).is_ok() {
+		if ApplicationHandle.emit("sky://statusbar/set-entry", Payload).is_ok()
+		{
 			StatusBarCount += 1;
 		}
 	}
 
 	crate::dev_log!(
 		"sky-emit",
-		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} scm-resource-updates={} commands={} terminals={} \
-		 terminal-bytes={} output-channels={} output-bytes={} diagnostics-owners={} diagnostics-uris={} statusbar={}",
+		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} \
+		 scm-resource-updates={} commands={} terminals={} terminal-bytes={} \
+		 output-channels={} output-bytes={} diagnostics-owners={} \
+		 diagnostics-uris={} statusbar={}",
 		TreeViewCount,
 		ScmCount,
 		ScmGroupCount,

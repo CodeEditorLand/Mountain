@@ -6,7 +6,10 @@ use serde_json::Value;
 
 use super::*;
 use crate::{
-	IPC::WindServiceHandlers::Search::{FindFiles::Fn as SearchFindFiles, FindInFiles::Fn as SearchFindInFiles},
+	IPC::WindServiceHandlers::Search::{
+		FindFiles::Fn as SearchFindFiles,
+		FindInFiles::Fn as SearchFindInFiles,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -35,20 +38,32 @@ pub(crate) async fn route(
 
 		"search:cancel" => {
 			if let Some(SearchId) = Arguments.first().and_then(|V| V.as_u64()) {
-				let Flags = &RunTime.Environment.ApplicationState.Feature.SearchCancellationFlags;
+				let Flags = &RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.SearchCancellationFlags;
 
 				if let Some(Flag) = Flags.get(&SearchId) {
 					Flag.store(true, std::sync::atomic::Ordering::Relaxed);
 				}
 
-				let ActiveSearches = &RunTime.Environment.ApplicationState.Feature.ActiveSearches;
+				let ActiveSearches = &RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.ActiveSearches;
 
 				if let Some((_, Handle)) = ActiveSearches.remove(&SearchId) {
 					Handle.abort();
 
 					dev_log!("search", "search:cancel aborted id={}", SearchId);
 				} else {
-					dev_log!("search", "search:cancel id={} not found (already done?)", SearchId);
+					dev_log!(
+						"search",
+						"search:cancel id={} not found (already done?)",
+						SearchId
+					);
 				}
 			} else {
 				dev_log!("search", "search:cancel (no id, ignoring)");

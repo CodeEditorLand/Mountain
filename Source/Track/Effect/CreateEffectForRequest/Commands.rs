@@ -32,16 +32,25 @@ use crate::{
 /// the registry dead-end where the command id is unknown to Mountain. Other
 /// execution errors (handler threw, IPC failure) must NOT trigger the Cocoon
 /// fallback: the command was found and already ran.
-fn IsCommandNotFound(Error:&str) -> bool { Error.starts_with("Command '") && Error.ends_with("' not found") }
+fn IsCommandNotFound(Error:&str) -> bool {
+	Error.starts_with("Command '") && Error.ends_with("' not found")
+}
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"executeCommand" => {
 			crate::effect!(run_time, {
-				let command_executor:Arc<dyn CommandExecutor> = run_time.Environment.Require();
+				let command_executor:Arc<dyn CommandExecutor> =
+					run_time.Environment.Require();
 
-				let (command_id, args) = if let Some(Object) = Parameters.as_object() {
+				let (command_id, args) = if let Some(Object) =
+					Parameters.as_object()
+				{
 					let Id = Object
 						.get("command")
 						.or_else(|| Object.get("commandId"))
@@ -49,10 +58,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						.unwrap_or("")
 						.to_string();
 
-					let A = Object
-						.get("args")
-						.cloned()
-						.unwrap_or_else(|| Object.get("arguments").cloned().unwrap_or_default());
+					let A = Object.get("args").cloned().unwrap_or_else(|| {
+						Object.get("arguments").cloned().unwrap_or_default()
+					});
 
 					(Id, A)
 				} else {
@@ -75,8 +83,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
 							"commands",
-							"[executeCommand] '{}' missing from Mountain registry; forwarding to Cocoon extension \
-							 host.",
+							"[executeCommand] '{}' missing from Mountain \
+							 registry; forwarding to Cocoon extension host.",
 							FallbackId
 						);
 
@@ -97,7 +105,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Command.Execute" => {
 			crate::effect!(run_time, {
-				let command_executor:Arc<dyn CommandExecutor> = run_time.Environment.Require();
+				let command_executor:Arc<dyn CommandExecutor> =
+					run_time.Environment.Require();
 
 				let command_id = string_at(&Parameters, 0);
 
@@ -124,8 +133,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
 							"commands",
-							"[Command.Execute] '{}' missing from Mountain registry; forwarding to Cocoon extension \
-							 host.",
+							"[Command.Execute] '{}' missing from Mountain \
+							 registry; forwarding to Cocoon extension host.",
 							BroadcastId
 						);
 
@@ -154,8 +163,12 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// Off by default because every executeCommand from the
 				// extension host adds an extra Vine notification roundtrip.
 				// Flip `TierCommandEventBroadcast=On` to enable.
-				let BroadcastEnabled = std::env::var("TierCommandEventBroadcast")
-					.unwrap_or_else(|_| env!("TierCommandEventBroadcast", "Off").to_string());
+				let BroadcastEnabled = std::env::var(
+					"TierCommandEventBroadcast",
+				)
+				.unwrap_or_else(|_| {
+					env!("TierCommandEventBroadcast", "Off").to_string()
+				});
 
 				if BroadcastEnabled == "On" {
 					let _ = crate::Vine::Client::SendNotification::Fn(
@@ -175,7 +188,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Command.GetAll" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn CommandExecutor> = run_time.Environment.Require();
+				let provider:Arc<dyn CommandExecutor> =
+					run_time.Environment.Require();
 
 				provider
 					.GetAllCommands()

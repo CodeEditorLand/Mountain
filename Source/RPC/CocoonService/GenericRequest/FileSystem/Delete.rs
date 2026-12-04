@@ -17,6 +17,12 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 	match Result {
 		Ok(()) => super::OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => super::ErrResponse(RequestId, -32000, format!("fs.delete: {}", Error)),
+		Err(Error) => {
+			super::ErrResponse(
+				RequestId,
+				-32000,
+				format!("fs.delete: {}", Error),
+			)
+		},
 	}
 }

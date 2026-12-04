@@ -45,7 +45,11 @@ impl Struct {
 		self
 	}
 
-	pub fn WithCorrelationId(mut self, CorrelationId:impl Into<String>) -> Self {
+	pub fn WithCorrelationId(
+		mut self,
+
+		CorrelationId:impl Into<String>,
+	) -> Self {
 		self.CorrelationId = Some(CorrelationId.into());
 
 		self

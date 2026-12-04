@@ -2,7 +2,10 @@
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
-use ::Vine::Generated::{ProvideDocumentSymbolsRequest, ProvideDocumentSymbolsResponse};
+use ::Vine::Generated::{
+	ProvideDocumentSymbolsRequest,
+	ProvideDocumentSymbolsResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -15,19 +18,27 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let Forward = Service.environment.ProvideDocumentSymbols(DocumentURI);
 
-	let Outcome = match Service.RunCancellable("ProvideDocumentSymbols", Forward).await {
-		Some(Outcome) => Outcome,
+	let Outcome =
+		match Service.RunCancellable("ProvideDocumentSymbols", Forward).await {
+			Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideDocumentSymbolsResponse::default())),
-	};
+			None => {
+				return Ok(Response::new(
+					ProvideDocumentSymbolsResponse::default(),
+				));
+			},
+		};
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideDocumentSymbolsResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("Document symbols failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!("Document symbols failed: {}", Error)))
+		},
 	}
 }

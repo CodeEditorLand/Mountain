@@ -77,9 +77,12 @@ pub struct ExtensionCollection {
 	pub Mutators:HashMap<String, Mutator>,
 }
 
-static REGISTRY:OnceLock<Mutex<HashMap<String, ExtensionCollection>>> = OnceLock::new();
+static REGISTRY:OnceLock<Mutex<HashMap<String, ExtensionCollection>>> =
+	OnceLock::new();
 
-fn Get() -> &'static Mutex<HashMap<String, ExtensionCollection>> { REGISTRY.get_or_init(|| Mutex::new(HashMap::new())) }
+fn Get() -> &'static Mutex<HashMap<String, ExtensionCollection>> {
+	REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
+}
 
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.
@@ -87,9 +90,10 @@ pub fn Replace(ExtensionId:&str, Variable:String, Value:String) {
 	if let Ok(mut Guard) = Get().lock() {
 		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
 
-		Entry
-			.Mutators
-			.insert(Variable.clone(), Mutator { Variable, Value, Kind:MutatorType::Replace });
+		Entry.Mutators.insert(
+			Variable.clone(),
+			Mutator { Variable, Value, Kind:MutatorType::Replace },
+		);
 	}
 }
 
@@ -99,9 +103,10 @@ pub fn Append(ExtensionId:&str, Variable:String, Value:String) {
 	if let Ok(mut Guard) = Get().lock() {
 		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
 
-		Entry
-			.Mutators
-			.insert(Variable.clone(), Mutator { Variable, Value, Kind:MutatorType::Append });
+		Entry.Mutators.insert(
+			Variable.clone(),
+			Mutator { Variable, Value, Kind:MutatorType::Append },
+		);
 	}
 }
 
@@ -111,9 +116,10 @@ pub fn Prepend(ExtensionId:&str, Variable:String, Value:String) {
 	if let Ok(mut Guard) = Get().lock() {
 		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
 
-		Entry
-			.Mutators
-			.insert(Variable.clone(), Mutator { Variable, Value, Kind:MutatorType::Prepend });
+		Entry.Mutators.insert(
+			Variable.clone(),
+			Mutator { Variable, Value, Kind:MutatorType::Prepend },
+		);
 	}
 }
 
@@ -188,11 +194,20 @@ pub fn ApplyToEnv(Env:&mut HashMap<String, String>) {
 /// strings / None; the dispatcher discards calls whose ExtensionId is
 /// empty.
 pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
-	let ExtensionId = Payload.get("extensionId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let ExtensionId = Payload
+		.get("extensionId")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let Variable = Payload.get("variable").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Variable = Payload
+		.get("variable")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let Value_ = Payload.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Value_ =
+		Payload.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	(ExtensionId, Variable, Value_)
 }

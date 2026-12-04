@@ -17,13 +17,16 @@ pub fn Fn(VersionString:&str) {
 		Err(_) => return,
 	};
 
-	let Required:u32 = std::env::var("Require").ok().and_then(|Raw| Raw.parse().ok()).unwrap_or(20);
+	let Required:u32 = std::env::var("Require")
+		.ok()
+		.and_then(|Raw| Raw.parse().ok())
+		.unwrap_or(20);
 
 	if Major < Required {
 		dev_log!(
 			"cocoon",
-			"warn: [NodeResolver] Node {} is below Require={}; extension host may fail to boot. Override via Pick or \
-			 upgrade Node.",
+			"warn: [NodeResolver] Node {} is below Require={}; extension host \
+			 may fail to boot. Override via Pick or upgrade Node.",
 			VersionString,
 			Required
 		);

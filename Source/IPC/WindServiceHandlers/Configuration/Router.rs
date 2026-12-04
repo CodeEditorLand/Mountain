@@ -39,9 +39,9 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	match command {
 		// --- configuration:get family ---
-		"configuration:get" | "configuration:getValue" | "configuration:lookup" => {
-			Some(ConfigurationGet(RunTime, Arguments).await)
-		},
+		"configuration:get"
+		| "configuration:getValue"
+		| "configuration:lookup" => Some(ConfigurationGet(RunTime, Arguments).await),
 
 		// --- configuration:update family ---
 		"configuration:update" | "configuration:updateValue" => {
@@ -51,7 +51,8 @@ pub(crate) async fn route(
 			// the workbench theme/settings UI reflects the new value
 			// without a full reload.
 			if result.is_ok() {
-				let _ = ApplicationHandle.emit("sky://configuration/changed", json!({}));
+				let _ = ApplicationHandle
+					.emit("sky://configuration/changed", json!({}));
 			}
 
 			Some(result)
@@ -75,10 +76,14 @@ pub(crate) async fn route(
 
 			let Key = Arguments.get(0).and_then(|v| v.as_str()).unwrap_or("");
 
-			let Inspector:Arc<dyn ConfigurationInspector> = RunTime.Environment.Require();
+			let Inspector:Arc<dyn ConfigurationInspector> =
+				RunTime.Environment.Require();
 
 			let result = match Inspector
-				.InspectConfigurationValue(Key.to_string(), ConfigurationOverridesDTO::default())
+				.InspectConfigurationValue(
+					Key.to_string(),
+					ConfigurationOverridesDTO::default(),
+				)
 				.await
 			{
 				Ok(Some(Result)) => {
@@ -95,9 +100,10 @@ pub(crate) async fn route(
 				Ok(None) => {
 					// Key not found in any scope - fall back to merged value
 					// so the Settings UI gets `undefined` rather than crashing.
-					let Fallback = ConfigurationGet(RunTime.clone(), Arguments.clone())
-						.await
-						.unwrap_or(Value::Null);
+					let Fallback =
+						ConfigurationGet(RunTime.clone(), Arguments.clone())
+							.await
+							.unwrap_or(Value::Null);
 
 					Ok(json!({
 						"value": Fallback,
@@ -110,7 +116,12 @@ pub(crate) async fn route(
 				},
 
 				Err(Error) => {
-					dev_log!("config", "warn: configuration:inspect error for '{}': {}", Key, Error);
+					dev_log!(
+						"config",
+						"warn: configuration:inspect error for '{}': {}",
+						Key,
+						Error
+					);
 
 					Ok(json!({
 						"value": Value::Null,
@@ -130,7 +141,9 @@ pub(crate) async fn route(
 		"environment:get" => Some(EnvironmentGet(RunTime, Arguments).await),
 
 		// --- workbench:getConfiguration ---
-		"workbench:getConfiguration" => Some(WorkbenchConfiguration(RunTime, Arguments).await),
+		"workbench:getConfiguration" => {
+			Some(WorkbenchConfiguration(RunTime, Arguments).await)
+		},
 
 		_ => None,
 	}

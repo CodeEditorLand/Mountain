@@ -44,7 +44,11 @@ impl Struct {
 	}
 
 	/// Downloads file.
-	pub async fn DownloadFile(&self, _Request:DownloadRequest::Struct) -> Result<DownloadFileResponse::Struct, String> {
+	pub async fn DownloadFile(
+		&self,
+
+		_Request:DownloadRequest::Struct,
+	) -> Result<DownloadFileResponse::Struct, String> {
 		Err("AirIntegration feature is not implemented yet".to_string())
 	}
 
@@ -67,22 +71,38 @@ impl Struct {
 	}
 
 	/// Indexs files.
-	pub async fn IndexFiles(&self, _Request:IndexRequest::Struct) -> Result<IndexFilesResponse::Struct, String> {
+	pub async fn IndexFiles(
+		&self,
+
+		_Request:IndexRequest::Struct,
+	) -> Result<IndexFilesResponse::Struct, String> {
 		Err("AirIntegration feature is not implemented yet".to_string())
 	}
 
 	/// Searchs files.
-	pub async fn SearchFiles(&self, _Request:SearchRequest::Struct) -> Result<SearchFilesResponse::Struct, String> {
+	pub async fn SearchFiles(
+		&self,
+
+		_Request:SearchRequest::Struct,
+	) -> Result<SearchFilesResponse::Struct, String> {
 		Err("AirIntegration feature is not implemented yet".to_string())
 	}
 
 	/// Gets status.
-	pub async fn GetStatus(&self, _Request:StatusRequest::Struct) -> Result<StatusResponse::Struct, String> {
+	pub async fn GetStatus(
+		&self,
+
+		_Request:StatusRequest::Struct,
+	) -> Result<StatusResponse::Struct, String> {
 		Err("AirIntegration feature is not implemented yet".to_string())
 	}
 
 	/// Gets metrics.
-	pub async fn GetMetrics(&self, _Request:MetricsRequest::Struct) -> Result<MetricsResponse::Struct, String> {
+	pub async fn GetMetrics(
+		&self,
+
+		_Request:MetricsRequest::Struct,
+	) -> Result<MetricsResponse::Struct, String> {
 		Err("AirIntegration feature is not implemented yet".to_string())
 	}
 }

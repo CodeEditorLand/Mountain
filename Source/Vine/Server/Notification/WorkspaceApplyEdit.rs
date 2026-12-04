@@ -10,10 +10,17 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::{Vine::Server::MountainVinegRPCService::MountainVinegRPCService, dev_log};
+use crate::{
+	Vine::Server::MountainVinegRPCService::MountainVinegRPCService,
+	dev_log,
+};
 
 /// Applies a workspace edit via Vine IPC.
-pub async fn WorkspaceApplyEdit(Service:&MountainVinegRPCService, Parameter:&Value) {
+pub async fn WorkspaceApplyEdit(
+	Service:&MountainVinegRPCService,
+
+	Parameter:&Value,
+) {
 	let RunTime = Arc::clone(Service.RunTime());
 
 	let Payload = Parameter.clone();
@@ -25,7 +32,9 @@ pub async fn WorkspaceApplyEdit(Service:&MountainVinegRPCService, Parameter:&Val
 	tauri::async_runtime::spawn(async move {
 		match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 			&RunTime.Environment,
+
 			"sky://workspace/applyEdit",
+
 			Payload,
 		)
 		.await

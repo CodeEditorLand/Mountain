@@ -4,7 +4,10 @@
 
 use std::path::PathBuf;
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 
 /// Configures extension scan paths by resolving paths from the executable
 /// directory.
@@ -26,26 +29,37 @@ use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log
 /// # Errors
 ///
 /// Returns an error if ExtensionScanPaths mutex lock fails.
-pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<Vec<PathBuf>, String> {
-	dev_log!("extensions", "[Extensions] [ScanPaths] Locking ExtensionScanPaths...");
+pub fn ScanPathConfigure(
+	AppState:&std::sync::Arc<ApplicationState>,
+) -> Result<Vec<PathBuf>, String> {
+	dev_log!(
+		"extensions",
+		"[Extensions] [ScanPaths] Locking ExtensionScanPaths..."
+	);
 
-	let mut ScanPathsGuard = AppState.Extension.Registry.ExtensionScanPaths.lock();
+	let mut ScanPathsGuard =
+		AppState.Extension.Registry.ExtensionScanPaths.lock();
 
 	// Skip all built-in extensions when either the legacy
 	// `Skip` or the `.env.Land.Extensions` flag
 	// `Skip` is set. Both accepted so kernel /
 	// minimal profiles and the skill-file env stay in sync. User scan path
 	// still runs so VSIX-installed extensions remain visible.
-	let SkipBuiltins = matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"))
-		|| matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"));
+	let SkipBuiltins =
+		matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"))
+			|| matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"));
 
 	if SkipBuiltins {
 		dev_log!(
 			"extensions",
-			"[Extensions] [ScanPaths] Skip=true - skipping all built-in paths, keeping user path"
+			"[Extensions] [ScanPaths] Skip=true - skipping all built-in \
+			 paths, keeping user path"
 		);
 	} else {
-		dev_log!("extensions", "[Extensions] [ScanPaths] Adding default scan paths...");
+		dev_log!(
+			"extensions",
+			"[Extensions] [ScanPaths] Adding default scan paths..."
+		);
 	}
 
 	// `Ship` takes precedence over the executable-
@@ -56,13 +70,18 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 			let OverridePath = ExpandUserPath(&Override);
 
 			if OverridePath.exists() {
-				dev_log!("extensions", "[Extensions] [ScanPaths] + {} (Ship)", OverridePath.display());
+				dev_log!(
+					"extensions",
+					"[Extensions] [ScanPaths] + {} (Ship)",
+					OverridePath.display()
+				);
 
 				ScanPathsGuard.push(OverridePath);
 			} else {
 				dev_log!(
 					"extensions",
-					"warn: [Extensions] [ScanPaths] Ship={} does not exist; ignoring",
+					"warn: [Extensions] [ScanPaths] Ship={} does not exist; \
+					 ignoring",
 					Override
 				);
 			}
@@ -102,14 +121,16 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 				// Extensions land here when tauri.conf.json bundle.resources
 				// maps them to "Static/Application/extensions"
 				// (single source layout).
-				let StaticAppExtPath = Parent.join("../Resources/Static/Application/extensions");
+				let StaticAppExtPath =
+					Parent.join("../Resources/Static/Application/extensions");
 
 				if StaticAppExtPath.exists() {
 					let StaticAppExtPath = Normalize(StaticAppExtPath);
 
 					dev_log!(
 						"extensions",
-						"[Extensions] [ScanPaths] + {} (Static/Application canonical)",
+						"[Extensions] [ScanPaths] + {} (Static/Application \
+						 canonical)",
 						StaticAppExtPath.display()
 					);
 
@@ -119,24 +140,38 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 				// Legacy flat path: ../Resources/extensions (kept for backward
 				// compat while the tauri.conf.json resources remap takes
 				// effect).
-				let ResourcesPath = Normalize(Parent.join("../Resources/extensions"));
+				let ResourcesPath =
+					Normalize(Parent.join("../Resources/extensions"));
 
-				dev_log!("extensions", "[Extensions] [ScanPaths] + {}", ResourcesPath.display());
+				dev_log!(
+					"extensions",
+					"[Extensions] [ScanPaths] + {}",
+					ResourcesPath.display()
+				);
 
 				ScanPathsGuard.push(ResourcesPath);
 
 				// VS Code-style bundle layout:
 				// `.app/Contents/Resources/app/extensions`.
-				let ResourcesAppPath = Normalize(Parent.join("../Resources/app/extensions"));
+				let ResourcesAppPath =
+					Normalize(Parent.join("../Resources/app/extensions"));
 
-				dev_log!("extensions", "[Extensions] [ScanPaths] + {}", ResourcesAppPath.display());
+				dev_log!(
+					"extensions",
+					"[Extensions] [ScanPaths] + {}",
+					ResourcesAppPath.display()
+				);
 
 				ScanPathsGuard.push(ResourcesAppPath);
 
 				// Debug/dev path: Target/debug/extensions
 				let LocalPath = Parent.join("extensions");
 
-				dev_log!("extensions", "[Extensions] [ScanPaths] + {}", LocalPath.display());
+				dev_log!(
+					"extensions",
+					"[Extensions] [ScanPaths] + {}",
+					LocalPath.display()
+				);
 
 				ScanPathsGuard.push(LocalPath);
 
@@ -151,14 +186,16 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 				//
 				// Sky Target path: where CopyVSCodeAssets copies built-in
 				// extensions during the Sky build.
-				let SkyTargetPath = Parent.join("../../../Sky/Target/Static/Application/extensions");
+				let SkyTargetPath = Parent
+					.join("../../../Sky/Target/Static/Application/extensions");
 
 				if SkyTargetPath.exists() {
 					let SkyTargetPath = Normalize(SkyTargetPath);
 
 					dev_log!(
 						"extensions",
-						"[Extensions] [ScanPaths] + {} (Sky Target, repo-layout)",
+						"[Extensions] [ScanPaths] + {} (Sky Target, \
+						 repo-layout)",
 						SkyTargetPath.display()
 					);
 
@@ -167,12 +204,16 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 
 				// VS Code dependency path: built-in extensions from the VS
 				// Code source checkout - avoids requiring a copy step.
-				let DependencyPath = Parent.join("../../../../Dependency/Microsoft/Dependency/Editor/extensions");
+				let DependencyPath = Parent.join(
+					"../../../../Dependency/Microsoft/Dependency/Editor/\
+					 extensions",
+				);
 
 				if DependencyPath.exists() {
 					dev_log!(
 						"extensions",
-						"[Extensions] [ScanPaths] + {} (VS Code Dependency, repo-layout)",
+						"[Extensions] [ScanPaths] + {} (VS Code Dependency, \
+						 repo-layout)",
 						DependencyPath.display()
 					);
 
@@ -195,11 +236,17 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 	if let Ok(UserOverride) = std::env::var("Lodge") {
 		let OverridePath = ExpandUserPath(&UserOverride);
 
-		dev_log!("extensions", "[Extensions] [ScanPaths] + {} (Lodge)", OverridePath.display());
+		dev_log!(
+			"extensions",
+			"[Extensions] [ScanPaths] + {} (Lodge)",
+			OverridePath.display()
+		);
 
 		ScanPathsGuard.push(OverridePath);
 	} else {
-		let UserExtensionPath = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn().join("extensions");
+		let UserExtensionPath =
+			crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+				.join("extensions");
 
 		dev_log!(
 			"extensions",
@@ -249,7 +296,11 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 
 			let ExtraPath = ExpandUserPath(Trimmed);
 
-			dev_log!("extensions", "[Extensions] [ScanPaths] + {} (Extend)", ExtraPath.display());
+			dev_log!(
+				"extensions",
+				"[Extensions] [ScanPaths] + {} (Extend)",
+				ExtraPath.display()
+			);
 
 			ScanPathsGuard.push(ExtraPath);
 		}
@@ -262,14 +313,22 @@ pub fn ScanPathConfigure(AppState:&std::sync::Arc<ApplicationState>) -> Result<V
 	if let Ok(DevExtensions) = std::env::var("Probe") {
 		let DevPath = ExpandUserPath(&DevExtensions);
 
-		dev_log!("extensions", "[Extensions] [ScanPaths] + {} (Probe)", DevPath.display());
+		dev_log!(
+			"extensions",
+			"[Extensions] [ScanPaths] + {} (Probe)",
+			DevPath.display()
+		);
 
 		ScanPathsGuard.push(DevPath);
 	}
 
 	let ScanPaths = ScanPathsGuard.clone();
 
-	dev_log!("extensions", "[Extensions] [ScanPaths] Configured: {:?}", ScanPaths);
+	dev_log!(
+		"extensions",
+		"[Extensions] [ScanPaths] Configured: {:?}",
+		ScanPaths
+	);
 
 	Ok(ScanPaths)
 }

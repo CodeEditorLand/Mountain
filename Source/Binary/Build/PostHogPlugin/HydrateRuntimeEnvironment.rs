@@ -50,7 +50,8 @@ pub fn Fn() {
 
 	dev_log!(
 		"lifecycle",
-		"[PostHog] Hydrated runtime env from baked Constants (Authorize={}, Beam={}, Capture={}, Emit={})",
+		"[PostHog] Hydrated runtime env from baked Constants (Authorize={}, \
+		 Beam={}, Capture={}, Emit={})",
 		if Constants::POSTHOG_API_KEY.is_empty() { "<unset>" } else { "<set>" },
 		Constants::POSTHOG_HOST,
 		Constants::TELEMETRY_CAPTURE,

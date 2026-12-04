@@ -89,7 +89,9 @@ impl ProviderRegistrationDTO {
 	/// Updates the provider options.
 	/// # Arguments
 	/// * `Options` - New options value
-	pub fn UpdateOptions(&mut self, Options:Value) { self.Options = Some(Options); }
+	pub fn UpdateOptions(&mut self, Options:Value) {
+		self.Options = Some(Options);
+	}
 
 	/// Checks if this provider matches a given document selector.
 	/// # Arguments
@@ -97,14 +99,22 @@ impl ProviderRegistrationDTO {
 	/// * `LanguageIdentifier` - Document language identifier
 	/// # Returns
 	/// True if provider selector matches the document
-	pub fn MatchesSelector(&self, _DocumentURI:&str, LanguageIdentifier:&str) -> bool {
+	pub fn MatchesSelector(
+		&self,
+
+		_DocumentURI:&str,
+
+		LanguageIdentifier:&str,
+	) -> bool {
 		// This is a simplified matching logic
 		// A full implementation would traverse the selector value
 		if let Some(SelectorObj) = self.Selector.as_object() {
-			if let Some(Languages) = SelectorObj.get("language").and_then(Value::as_array) {
-				return Languages
-					.iter()
-					.any(|Lang| Lang.as_str().map_or(false, |L| L == LanguageIdentifier));
+			if let Some(Languages) =
+				SelectorObj.get("language").and_then(Value::as_array)
+			{
+				return Languages.iter().any(|Lang| {
+					Lang.as_str().map_or(false, |L| L == LanguageIdentifier)
+				});
 			}
 		}
 

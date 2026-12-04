@@ -9,11 +9,18 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let UriStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or("workspaces:removeFolder requires uri as first argument".to_string())?
+		.ok_or(
+			"workspaces:removeFolder requires uri as first argument"
+				.to_string(),
+		)?
 		.to_string();
 
 	let Workspace = &RunTime.Environment.ApplicationState.Workspace;

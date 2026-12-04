@@ -5,8 +5,13 @@
 
 /// The real filesystem root for `/Static/Application/` paths.
 /// Set once at startup with the Sky Target directory.
-static STATIC_APPLICATION_ROOT:std::sync::OnceLock<String> = std::sync::OnceLock::new();
+static STATIC_APPLICATION_ROOT:std::sync::OnceLock<String> =
+	std::sync::OnceLock::new();
 
-pub fn set_static_application_root(Path:String) { let _ = STATIC_APPLICATION_ROOT.set(Path); }
+pub fn set_static_application_root(Path:String) {
+	let _ = STATIC_APPLICATION_ROOT.set(Path);
+}
 
-pub fn get_static_application_root() -> Option<String> { STATIC_APPLICATION_ROOT.get().cloned() }
+pub fn get_static_application_root() -> Option<String> {
+	STATIC_APPLICATION_ROOT.get().cloned()
+}

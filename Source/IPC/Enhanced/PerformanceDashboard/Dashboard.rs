@@ -77,7 +77,8 @@ impl Struct {
 
 		dev_log!(
 			"ipc",
-			"[PerformanceDashboard] Created dashboard with {}ms update interval",
+			"[PerformanceDashboard] Created dashboard with {}ms update \
+			 interval",
 			config_clone.update_interval_ms
 		);
 
@@ -151,7 +152,11 @@ impl Struct {
 
 		self.check_alerts(&metric).await;
 
-		dev_log!("ipc", "[PerformanceDashboard] Recorded metric: {:?}", metric.metric_type);
+		dev_log!(
+			"ipc",
+			"[PerformanceDashboard] Recorded metric: {:?}",
+			metric.metric_type
+		);
 	}
 
 	pub async fn start_trace_span(&self, operation_name:String) -> TraceSpan {
@@ -223,7 +228,13 @@ impl Struct {
 		}
 	}
 
-	pub async fn add_trace_log(&self, span_id:&str, log:TraceLog) -> Result<(), String> {
+	pub async fn add_trace_log(
+		&self,
+
+		span_id:&str,
+
+		log:TraceLog,
+	) -> Result<(), String> {
 		let mut traces = self.traces.write().await;
 
 		if let Some(span) = traces.get_mut(span_id) {
@@ -239,7 +250,9 @@ impl Struct {
 		let dashboard = Arc::new(self.clone());
 
 		tokio::spawn(async move {
-			let mut interval = interval(Duration::from_millis(dashboard.config.update_interval_ms));
+			let mut interval = interval(Duration::from_millis(
+				dashboard.config.update_interval_ms,
+			));
 
 			while *dashboard.is_running.lock().await {
 				interval.tick().await;
@@ -326,15 +339,23 @@ impl Struct {
 
 		let processing_metrics:Vec<&PerformanceMetric> = metrics
 			.iter()
-			.filter(|m| matches!(m.metric_type, MetricType::MessageProcessingTime))
+			.filter(|m| {
+				matches!(m.metric_type, MetricType::MessageProcessingTime)
+			})
 			.collect();
 
 		if !processing_metrics.is_empty() {
-			let total_time:f64 = processing_metrics.iter().map(|m| m.value).sum();
+			let total_time:f64 =
+				processing_metrics.iter().map(|m| m.value).sum();
 
-			stats.average_processing_time_ms = total_time / processing_metrics.len() as f64;
+			stats.average_processing_time_ms =
+				total_time / processing_metrics.len() as f64;
 
-			stats.peak_processing_time_ms = processing_metrics.iter().map(|m| m.value as u64).max().unwrap_or(0);
+			stats.peak_processing_time_ms = processing_metrics
+				.iter()
+				.map(|m| m.value as u64)
+				.max()
+				.unwrap_or(0);
 		}
 
 		let error_metrics:Vec<&PerformanceMetric> = metrics
@@ -345,7 +366,8 @@ impl Struct {
 		if !error_metrics.is_empty() {
 			let total_errors:f64 = error_metrics.iter().map(|m| m.value).sum();
 
-			stats.error_rate_percentage = total_errors / error_metrics.len() as f64;
+			stats.error_rate_percentage =
+				total_errors / error_metrics.len() as f64;
 		}
 
 		let throughput_metrics:Vec<&PerformanceMetric> = metrics
@@ -354,9 +376,11 @@ impl Struct {
 			.collect();
 
 		if !throughput_metrics.is_empty() {
-			let total_throughput:f64 = throughput_metrics.iter().map(|m| m.value).sum();
+			let total_throughput:f64 =
+				throughput_metrics.iter().map(|m| m.value).sum();
 
-			stats.throughput_messages_per_second = total_throughput / throughput_metrics.len() as f64;
+			stats.throughput_messages_per_second =
+				total_throughput / throughput_metrics.len() as f64;
 		}
 
 		let memory_metrics:Vec<&PerformanceMetric> = metrics
@@ -378,7 +402,9 @@ impl Struct {
 
 	async fn check_alerts(&self, metric:&PerformanceMetric) {
 		let threshold = match metric.metric_type {
-			MetricType::MessageProcessingTime => self.config.alert_threshold_ms as f64,
+			MetricType::MessageProcessingTime => {
+				self.config.alert_threshold_ms as f64
+			},
 
 			MetricType::ErrorRate => 5.0,
 
@@ -435,7 +461,11 @@ impl Struct {
 				stats.total_alerts_triggered += 1;
 			}
 
-			dev_log!("ipc", "warn: [PerformanceDashboard] Alert triggered: {}", alert.message);
+			dev_log!(
+				"ipc",
+				"warn: [PerformanceDashboard] Alert triggered: {}",
+				alert.message
+			);
 		}
 	}
 
@@ -464,7 +494,8 @@ impl Struct {
 			if traces.len() > self.config.max_traces_stored {
 				let excess = traces.len() - self.config.max_traces_stored;
 
-				let keys_to_remove:Vec<String> = traces.keys().take(excess).cloned().collect();
+				let keys_to_remove:Vec<String> =
+					traces.keys().take(excess).cloned().collect();
 
 				for key in keys_to_remove {
 					traces.remove(&key);
@@ -509,9 +540,15 @@ impl Struct {
 		}
 	}
 
-	pub async fn get_statistics(&self) -> DashboardStatistics { self.statistics.read().await.clone() }
+	pub async fn get_statistics(&self) -> DashboardStatistics {
+		self.statistics.read().await.clone()
+	}
 
-	pub async fn get_recent_metrics(&self, limit:usize) -> Vec<PerformanceMetric> {
+	pub async fn get_recent_metrics(
+		&self,
+
+		limit:usize,
+	) -> Vec<PerformanceMetric> {
 		let metrics = self.metrics.read().await;
 
 		metrics.iter().rev().take(limit).cloned().collect()
@@ -566,7 +603,13 @@ impl Struct {
 		}
 	}
 
-	pub fn create_trace_log(message:String, level:LogLevel, fields:HashMap<String, String>) -> TraceLog {
+	pub fn create_trace_log(
+		message:String,
+
+		level:LogLevel,
+
+		fields:HashMap<String, String>,
+	) -> TraceLog {
 		TraceLog {
 			timestamp:SystemTime::now()
 				.duration_since(SystemTime::UNIX_EPOCH)
@@ -581,7 +624,13 @@ impl Struct {
 		}
 	}
 
-	pub fn calculate_performance_score(average_processing_time:f64, error_rate:f64, throughput:f64) -> f64 {
+	pub fn calculate_performance_score(
+		average_processing_time:f64,
+
+		error_rate:f64,
+
+		throughput:f64,
+	) -> f64 {
 		let time_score = 100.0 / (1.0 + average_processing_time / 100.0);
 
 		let error_score = 100.0 * (1.0 - error_rate / 100.0);

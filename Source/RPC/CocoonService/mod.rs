@@ -80,7 +80,8 @@ use url::Url;
 use ::Vine::Generated::cocoon_service_server::CocoonService;
 use ::Vine::Generated::{
 	// Service trait
-	// Extended Language + Window + FS + Output + Task + Auth + Debug + Extension types
+	// Extended Language + Window + FS + Output + Task + Auth + Debug +
+	// Extension types
 	AppendOutputRequest,
 	ApplyEditRequest,
 	ApplyEditResponse,
@@ -323,7 +324,8 @@ pub struct CocoonServiceImpl {
 
 	/// ActiveOperations - Registry of active operations keyed by request ID,
 	/// each with a cancellation token for operation cancellation.
-	ActiveOperations:Arc<RwLock<HashMap<u64, tokio_util::sync::CancellationToken>>>,
+	ActiveOperations:
+		Arc<RwLock<HashMap<u64, tokio_util::sync::CancellationToken>>>,
 }
 
 impl CocoonServiceImpl {
@@ -337,7 +339,11 @@ impl CocoonServiceImpl {
 	pub fn new(environment:Arc<MountainEnvironment>) -> Self {
 		dev_log!("cocoon", "[CocoonService] New instance created");
 
-		Self { environment, ActiveOperations:Arc::new(RwLock::new(HashMap::new())) }
+		Self {
+			environment,
+
+			ActiveOperations:Arc::new(RwLock::new(HashMap::new())),
+		}
 	}
 
 	/// Registers an operation for potential cancellation.
@@ -347,12 +353,20 @@ impl CocoonServiceImpl {
 	///
 	/// ## Returns
 	/// A cancellation token that can be used to cancel the operation.
-	pub async fn RegisterOperation(&self, request_id:u64) -> tokio_util::sync::CancellationToken {
+	pub async fn RegisterOperation(
+		&self,
+
+		request_id:u64,
+	) -> tokio_util::sync::CancellationToken {
 		let token = tokio_util::sync::CancellationToken::new();
 
 		self.ActiveOperations.write().await.insert(request_id, token.clone());
 
-		dev_log!("cocoon", "[CocoonService] Registered operation {} for cancellation", request_id);
+		dev_log!(
+			"cocoon",
+			"[CocoonService] Registered operation {} for cancellation",
+			request_id
+		);
 
 		token
 	}
@@ -364,7 +378,11 @@ impl CocoonServiceImpl {
 	pub async fn UnregisterOperation(&self, request_id:u64) {
 		self.ActiveOperations.write().await.remove(&request_id);
 
-		dev_log!("cocoon", "[CocoonService] Unregistered operation {}", request_id);
+		dev_log!(
+			"cocoon",
+			"[CocoonService] Unregistered operation {}",
+			request_id
+		);
 	}
 
 	/// Runs a provider forward under a freshly-registered cancellation token.
@@ -427,7 +445,17 @@ impl CocoonServiceImpl {
 	/// - `provider_type`: The type of language feature.
 	/// - `language_selector`: Language scope (e.g. `"typescript"`).
 	/// - `extension_id`: Extension that registered this provider.
-	fn RegisterProvider(&self, handle:u32, provider_type:ProviderType, language_selector:&str, extension_id:&str) {
+	fn RegisterProvider(
+		&self,
+
+		handle:u32,
+
+		provider_type:ProviderType,
+
+		language_selector:&str,
+
+		extension_id:&str,
+	) {
 		// SideCarIdentifier = "cocoon-main" so FeatureMethods::invoke_provider
 		// can route back via
 		// Vine::Client::SendRequestToSideCar("cocoon-main", ...).
@@ -484,16 +512,23 @@ impl CocoonServiceImpl {
 				&& value.as_bytes()[1] == b':'
 				&& value.as_bytes()[0].is_ascii_alphabetic()
 				&& value.len() > 2
-				&& (value.as_bytes()[2] == b'\\' || value.as_bytes()[2] == b'/'))
+				&& (value.as_bytes()[2] == b'\\'
+					|| value.as_bytes()[2] == b'/'))
 		{
 			// Bare absolute path (Unix or Windows drive)
 			value
 		} else if let Some((scheme, _)) = value.split_once(':') {
 			// RFC 3986 scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
-			let is_scheme = scheme.as_bytes().first().is_some_and(|B| B.is_ascii_alphabetic())
-				&& scheme
-					.bytes()
-					.all(|B| B.is_ascii_alphanumeric() || B == b'+' || B == b'-' || B == b'.');
+			let is_scheme = scheme
+				.as_bytes()
+				.first()
+				.is_some_and(|B| B.is_ascii_alphabetic())
+				&& scheme.bytes().all(|B| {
+					B.is_ascii_alphanumeric()
+						|| B == b'+'
+						|| B == b'-'
+						|| B == b'.'
+				});
 
 			if !is_scheme {
 				// Colon inside a bare relative path - treat as a path
@@ -504,7 +539,8 @@ impl CocoonServiceImpl {
 			{
 				dev_log!(
 					"cocoon",
-					"[CocoonService] UriToPath: virtual scheme '{}' has no filesystem path: {}",
+					"[CocoonService] UriToPath: virtual scheme '{}' has no \
+					 filesystem path: {}",
 					scheme,
 					value
 				);
@@ -513,7 +549,8 @@ impl CocoonServiceImpl {
 			} else {
 				dev_log!(
 					"cocoon",
-					"warn: [CocoonService] UriToPath: unknown scheme '{}' - refusing to treat as disk path: {}",
+					"warn: [CocoonService] UriToPath: unknown scheme '{}' - \
+					 refusing to treat as disk path: {}",
 					scheme,
 					value
 				);
@@ -542,8 +579,9 @@ impl CocoonService for CocoonServiceImpl {
 	// stored in CHANNEL_REGISTRY keyed by a per-call channel_id.
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
-			dyn tonic::codegen::tokio_stream::Stream<Item = Result<::Vine::Generated::Envelope, tonic::Status>>
-				+ Send
+			dyn tonic::codegen::tokio_stream::Stream<
+					Item = Result<::Vine::Generated::Envelope, tonic::Status>,
+				> + Send
 				+ 'static,
 		>,
 	>;
@@ -552,7 +590,10 @@ impl CocoonService for CocoonServiceImpl {
 		&self,
 
 		request:tonic::Request<tonic::Streaming<::Vine::Generated::Envelope>>,
-	) -> Result<tonic::Response<Self::OpenChannelFromMountainStream>, tonic::Status> {
+	) -> Result<
+		tonic::Response<Self::OpenChannelFromMountainStream>,
+		tonic::Status,
+	> {
 		use futures_util::StreamExt;
 
 		let ChannelId = NEXT_CHANNEL_ID.fetch_add(1, Ordering::Relaxed);
@@ -565,13 +606,15 @@ impl CocoonService for CocoonServiceImpl {
 		// into a dead stream. Drop the stored senders so registry pushes
 		// only reach the new channel; each stale pump removes its own
 		// (already-gone) entry when its inbound stream ends.
-		let StaleChannelIds:Vec<u64> = CHANNEL_REGISTRY.iter().map(|Entry| *Entry.key()).collect();
+		let StaleChannelIds:Vec<u64> =
+			CHANNEL_REGISTRY.iter().map(|Entry| *Entry.key()).collect();
 
 		for StaleChannelId in StaleChannelIds {
 			if CHANNEL_REGISTRY.remove(&StaleChannelId).is_some() {
 				dev_log!(
 					"cocoon",
-					"[CocoonService] open_channel_from_mountain channel_id={} drains stale channel_id={}",
+					"[CocoonService] open_channel_from_mountain channel_id={} \
+					 drains stale channel_id={}",
 					ChannelId,
 					StaleChannelId
 				);
@@ -582,11 +625,20 @@ impl CocoonService for CocoonServiceImpl {
 		// to this stream using the channel_id.
 		CHANNEL_REGISTRY.insert(ChannelId, OutTx.clone());
 
-		dev_log!("cocoon", "[CocoonService] open_channel_from_mountain channel_id={}", ChannelId);
+		dev_log!(
+			"cocoon",
+			"[CocoonService] open_channel_from_mountain channel_id={}",
+			ChannelId
+		);
 
 		// Detached read pump so this method returns the outbound stream
 		// immediately and Cocoon can begin receiving frames.
-		SpawnChannelReadPump::Fn(self.clone(), ChannelId, request.into_inner(), OutTx);
+		SpawnChannelReadPump::Fn(
+			self.clone(),
+			ChannelId,
+			request.into_inner(),
+			OutTx,
+		);
 
 		let OutboundStream = ReceiverStream::new(OutRx).map(|E| Ok(E));
 
@@ -613,19 +665,35 @@ impl CocoonService for CocoonServiceImpl {
 		return GenericNotification::Dispatcher::Fn(self, request).await;
 	}
 
-	async fn cancel_operation(&self, request:Request<CancelOperationRequest>) -> Result<Response<Empty>, Status> {
+	async fn cancel_operation(
+		&self,
+
+		request:Request<CancelOperationRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Initialization::CancelOperation::Fn(self, request.into_inner()).await
 	}
 
-	async fn initial_handshake(&self, request:Request<Empty>) -> Result<Response<Empty>, Status> {
+	async fn initial_handshake(
+		&self,
+
+		request:Request<Empty>,
+	) -> Result<Response<Empty>, Status> {
 		Initialization::InitialHandshake::Fn(self, request.into_inner()).await
 	}
 
-	async fn init_extension_host(&self, request:Request<InitExtensionHostRequest>) -> Result<Response<Empty>, Status> {
+	async fn init_extension_host(
+		&self,
+
+		request:Request<InitExtensionHostRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Initialization::InitExtensionHost::Fn(self, request.into_inner()).await
 	}
 
-	async fn register_command(&self, request:Request<RegisterCommandRequest>) -> Result<Response<Empty>, Status> {
+	async fn register_command(
+		&self,
+
+		request:Request<RegisterCommandRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Command::RegisterCommand::Fn(self, request.into_inner()).await
 	}
 
@@ -637,7 +705,11 @@ impl CocoonService for CocoonServiceImpl {
 		Command::ExecuteContributedCommand::Fn(self, request.into_inner()).await
 	}
 
-	async fn unregister_command(&self, request:Request<UnregisterCommandRequest>) -> Result<Response<Empty>, Status> {
+	async fn unregister_command(
+		&self,
+
+		request:Request<UnregisterCommandRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Command::UnregisterCommand::Fn(self, request.into_inner()).await
 	}
 
@@ -662,7 +734,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterCompletionItemProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterCompletionItemProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_completion_items(
@@ -678,7 +751,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterDefinitionProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterDefinitionProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_definition(
@@ -694,7 +768,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterReferenceProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterReferenceProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_references(
@@ -710,7 +785,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterCodeActionsProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterCodeActionsProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_code_actions(
@@ -761,7 +837,11 @@ impl CocoonService for CocoonServiceImpl {
 		Window::CreateStatusBarItem::Fn(self, request.into_inner()).await
 	}
 
-	async fn set_status_bar_text(&self, request:Request<SetStatusBarTextRequest>) -> Result<Response<Empty>, Status> {
+	async fn set_status_bar_text(
+		&self,
+
+		request:Request<SetStatusBarTextRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Window::SetStatusBarText::Fn(self, request.into_inner()).await
 	}
 
@@ -773,7 +853,11 @@ impl CocoonService for CocoonServiceImpl {
 		Window::CreateWebviewPanel::Fn(self, request.into_inner()).await
 	}
 
-	async fn set_webview_html(&self, request:Request<SetWebviewHtmlRequest>) -> Result<Response<Empty>, Status> {
+	async fn set_webview_html(
+		&self,
+
+		request:Request<SetWebviewHtmlRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Window::SetWebviewHtml::Fn(self, request.into_inner()).await
 	}
 
@@ -801,27 +885,51 @@ impl CocoonService for CocoonServiceImpl {
 		Window::DisposeWebviewPanel::Fn(self, request.into_inner()).await
 	}
 
-	async fn read_file(&self, request:Request<ReadFileRequest>) -> Result<Response<ReadFileResponse>, Status> {
+	async fn read_file(
+		&self,
+
+		request:Request<ReadFileRequest>,
+	) -> Result<Response<ReadFileResponse>, Status> {
 		FileSystem::ReadFile::Fn(self, request.into_inner()).await
 	}
 
-	async fn write_file(&self, request:Request<WriteFileRequest>) -> Result<Response<Empty>, Status> {
+	async fn write_file(
+		&self,
+
+		request:Request<WriteFileRequest>,
+	) -> Result<Response<Empty>, Status> {
 		FileSystem::WriteFile::Fn(self, request.into_inner()).await
 	}
 
-	async fn stat(&self, request:Request<StatRequest>) -> Result<Response<StatResponse>, Status> {
+	async fn stat(
+		&self,
+
+		request:Request<StatRequest>,
+	) -> Result<Response<StatResponse>, Status> {
 		FileSystem::Stat::Fn(self, request.into_inner()).await
 	}
 
-	async fn readdir(&self, request:Request<ReaddirRequest>) -> Result<Response<ReaddirResponse>, Status> {
+	async fn readdir(
+		&self,
+
+		request:Request<ReaddirRequest>,
+	) -> Result<Response<ReaddirResponse>, Status> {
 		FileSystem::Readdir::Fn(self, request.into_inner()).await
 	}
 
-	async fn watch_file(&self, request:Request<WatchFileRequest>) -> Result<Response<Empty>, Status> {
+	async fn watch_file(
+		&self,
+
+		request:Request<WatchFileRequest>,
+	) -> Result<Response<Empty>, Status> {
 		FileSystem::WatchFile::Fn(self, request.into_inner()).await
 	}
 
-	async fn find_files(&self, request:Request<FindFilesRequest>) -> Result<Response<FindFilesResponse>, Status> {
+	async fn find_files(
+		&self,
+
+		request:Request<FindFilesRequest>,
+	) -> Result<Response<FindFilesResponse>, Status> {
 		FileSystem::FindFiles::Fn(self, request.into_inner()).await
 	}
 
@@ -833,19 +941,35 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::FindTextInFiles::Fn(self, request.into_inner()).await
 	}
 
-	async fn delete_file(&self, request:Request<DeleteFileRequest>) -> Result<Response<Empty>, Status> {
+	async fn delete_file(
+		&self,
+
+		request:Request<DeleteFileRequest>,
+	) -> Result<Response<Empty>, Status> {
 		FileSystem::DeleteFile::Fn(self, request.into_inner()).await
 	}
 
-	async fn rename_file(&self, request:Request<RenameFileRequest>) -> Result<Response<Empty>, Status> {
+	async fn rename_file(
+		&self,
+
+		request:Request<RenameFileRequest>,
+	) -> Result<Response<Empty>, Status> {
 		FileSystem::RenameFile::Fn(self, request.into_inner()).await
 	}
 
-	async fn copy_file(&self, request:Request<CopyFileRequest>) -> Result<Response<Empty>, Status> {
+	async fn copy_file(
+		&self,
+
+		request:Request<CopyFileRequest>,
+	) -> Result<Response<Empty>, Status> {
 		FileSystem::CopyFile::Fn(self, request.into_inner()).await
 	}
 
-	async fn create_directory(&self, request:Request<CreateDirectoryRequest>) -> Result<Response<Empty>, Status> {
+	async fn create_directory(
+		&self,
+
+		request:Request<CreateDirectoryRequest>,
+	) -> Result<Response<Empty>, Status> {
 		FileSystem::CreateDirectory::Fn(self, request.into_inner()).await
 	}
 
@@ -857,11 +981,19 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::OpenDocument::Fn(self, request.into_inner()).await
 	}
 
-	async fn save_all(&self, request:Request<SaveAllRequest>) -> Result<Response<SaveAllResponse>, Status> {
+	async fn save_all(
+		&self,
+
+		request:Request<SaveAllRequest>,
+	) -> Result<Response<SaveAllResponse>, Status> {
 		Workspace::SaveAll::Fn(self, request.into_inner()).await
 	}
 
-	async fn apply_edit(&self, request:Request<ApplyEditRequest>) -> Result<Response<ApplyEditResponse>, Status> {
+	async fn apply_edit(
+		&self,
+
+		request:Request<ApplyEditRequest>,
+	) -> Result<Response<ApplyEditResponse>, Status> {
 		Workspace::ApplyEdit::Fn(self, request.into_inner()).await
 	}
 
@@ -881,15 +1013,27 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::UpdateWorkspaceFolders::Fn(self, request.into_inner()).await
 	}
 
-	async fn open_terminal(&self, request:Request<OpenTerminalRequest>) -> Result<Response<Empty>, Status> {
+	async fn open_terminal(
+		&self,
+
+		request:Request<OpenTerminalRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Terminal::OpenTerminal::Fn(self, request.into_inner()).await
 	}
 
-	async fn terminal_input(&self, request:Request<TerminalInputRequest>) -> Result<Response<Empty>, Status> {
+	async fn terminal_input(
+		&self,
+
+		request:Request<TerminalInputRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Terminal::TerminalInput::Fn(self, request.into_inner()).await
 	}
 
-	async fn close_terminal(&self, request:Request<CloseTerminalRequest>) -> Result<Response<Empty>, Status> {
+	async fn close_terminal(
+		&self,
+
+		request:Request<CloseTerminalRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Terminal::CloseTerminal::Fn(self, request.into_inner()).await
 	}
 
@@ -922,10 +1066,15 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<TerminalDataNotification>,
 	) -> Result<Response<Empty>, Status> {
-		Terminal::AcceptTerminalProcessData::Fn(self, request.into_inner()).await
+		Terminal::AcceptTerminalProcessData::Fn(self, request.into_inner())
+			.await
 	}
 
-	async fn resize_terminal(&self, request:Request<ResizeTerminalRequest>) -> Result<Response<Empty>, Status> {
+	async fn resize_terminal(
+		&self,
+
+		request:Request<ResizeTerminalRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Terminal::ResizeTerminal::Fn(self, request.into_inner()).await
 	}
 
@@ -953,11 +1102,19 @@ impl CocoonService for CocoonServiceImpl {
 		SCM::RegisterScmProvider::Fn(self, request.into_inner()).await
 	}
 
-	async fn update_scm_group(&self, request:Request<UpdateScmGroupRequest>) -> Result<Response<Empty>, Status> {
+	async fn update_scm_group(
+		&self,
+
+		request:Request<UpdateScmGroupRequest>,
+	) -> Result<Response<Empty>, Status> {
 		SCM::UpdateScmGroup::Fn(self, request.into_inner()).await
 	}
 
-	async fn git_exec(&self, request:Request<GitExecRequest>) -> Result<Response<GitExecResponse>, Status> {
+	async fn git_exec(
+		&self,
+
+		request:Request<GitExecRequest>,
+	) -> Result<Response<GitExecResponse>, Status> {
 		SCM::GitExec::Fn(self, request.into_inner()).await
 	}
 
@@ -977,7 +1134,11 @@ impl CocoonService for CocoonServiceImpl {
 		Debug::StartDebugging::Fn(self, request.into_inner()).await
 	}
 
-	async fn stop_debugging(&self, request:Request<StopDebuggingRequest>) -> Result<Response<Empty>, Status> {
+	async fn stop_debugging(
+		&self,
+
+		request:Request<StopDebuggingRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Debug::StopDebugging::Fn(self, request.into_inner()).await
 	}
 
@@ -989,15 +1150,27 @@ impl CocoonService for CocoonServiceImpl {
 		Save::Fn(self, request.into_inner()).await
 	}
 
-	async fn get_secret(&self, request:Request<GetSecretRequest>) -> Result<Response<GetSecretResponse>, Status> {
+	async fn get_secret(
+		&self,
+
+		request:Request<GetSecretRequest>,
+	) -> Result<Response<GetSecretResponse>, Status> {
 		Secret::GetSecret::Fn(self, request.into_inner()).await
 	}
 
-	async fn store_secret(&self, request:Request<StoreSecretRequest>) -> Result<Response<Empty>, Status> {
+	async fn store_secret(
+		&self,
+
+		request:Request<StoreSecretRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Secret::StoreSecret::Fn(self, request.into_inner()).await
 	}
 
-	async fn delete_secret(&self, request:Request<DeleteSecretRequest>) -> Result<Response<Empty>, Status> {
+	async fn delete_secret(
+		&self,
+
+		request:Request<DeleteSecretRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Secret::DeleteSecret::Fn(self, request.into_inner()).await
 	}
 
@@ -1006,7 +1179,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterDocumentHighlightProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterDocumentHighlightProvider::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_document_highlights(
@@ -1014,7 +1191,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideDocumentHighlightsRequest>,
 	) -> Result<Response<ProvideDocumentHighlightsResponse>, Status> {
-		Provider::ProvideDocumentHighlights::Fn(self, request.into_inner()).await
+		Provider::ProvideDocumentHighlights::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn register_document_symbol_provider(
@@ -1022,7 +1200,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterDocumentSymbolProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterDocumentSymbolProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_document_symbols(
@@ -1038,7 +1217,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterWorkspaceSymbolProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterWorkspaceSymbolProvider::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_workspace_symbols(
@@ -1070,7 +1253,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterDocumentFormattingProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterDocumentFormattingProvider::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_document_formatting(
@@ -1078,7 +1265,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideDocumentFormattingRequest>,
 	) -> Result<Response<ProvideDocumentFormattingResponse>, Status> {
-		Provider::ProvideDocumentFormatting::Fn(self, request.into_inner()).await
+		Provider::ProvideDocumentFormatting::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn register_document_range_formatting_provider(
@@ -1086,7 +1274,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterDocumentRangeFormattingProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterDocumentRangeFormattingProvider::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_document_range_formatting(
@@ -1094,7 +1286,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideDocumentRangeFormattingRequest>,
 	) -> Result<Response<ProvideDocumentRangeFormattingResponse>, Status> {
-		Provider::ProvideDocumentRangeFormatting::Fn(self, request.into_inner()).await
+		Provider::ProvideDocumentRangeFormatting::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn register_on_type_formatting_provider(
@@ -1102,7 +1295,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterOnTypeFormattingProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterOnTypeFormattingProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterOnTypeFormattingProvider::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_on_type_formatting(
@@ -1118,7 +1315,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterSignatureHelpProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterSignatureHelpProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterSignatureHelpProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_signature_help(
@@ -1150,7 +1348,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterFoldingRangeProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterFoldingRangeProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_folding_ranges(
@@ -1166,7 +1365,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterSelectionRangeProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterSelectionRangeProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_selection_ranges(
@@ -1182,7 +1382,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterSemanticTokensProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterSemanticTokensProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterSemanticTokensProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_semantic_tokens_full(
@@ -1190,7 +1391,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideSemanticTokensRequest>,
 	) -> Result<Response<ProvideSemanticTokensResponse>, Status> {
-		Provider::ProvideSemanticTokensFull::Fn(self, request.into_inner()).await
+		Provider::ProvideSemanticTokensFull::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn register_inlay_hints_provider(
@@ -1198,7 +1400,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterInlayHintsProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterInlayHintsProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_inlay_hints(
@@ -1214,7 +1417,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterTypeHierarchyProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterTypeHierarchyProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_type_hierarchy_supertypes(
@@ -1222,7 +1426,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideTypeHierarchyRequest>,
 	) -> Result<Response<ProvideTypeHierarchyResponse>, Status> {
-		Provider::ProvideTypeHierarchySupertypes::Fn(self, request.into_inner()).await
+		Provider::ProvideTypeHierarchySupertypes::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_type_hierarchy_subtypes(
@@ -1230,7 +1435,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideTypeHierarchyRequest>,
 	) -> Result<Response<ProvideTypeHierarchyResponse>, Status> {
-		Provider::ProvideTypeHierarchySubtypes::Fn(self, request.into_inner()).await
+		Provider::ProvideTypeHierarchySubtypes::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn register_call_hierarchy_provider(
@@ -1238,7 +1444,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterCallHierarchyProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterCallHierarchyProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn provide_call_hierarchy_incoming_calls(
@@ -1246,7 +1453,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideCallHierarchyRequest>,
 	) -> Result<Response<ProvideCallHierarchyResponse>, Status> {
-		Provider::ProvideCallHierarchyIncomingCalls::Fn(self, request.into_inner()).await
+		Provider::ProvideCallHierarchyIncomingCalls::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_call_hierarchy_outgoing_calls(
@@ -1254,7 +1465,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideCallHierarchyRequest>,
 	) -> Result<Response<ProvideCallHierarchyResponse>, Status> {
-		Provider::ProvideCallHierarchyOutgoingCalls::Fn(self, request.into_inner()).await
+		Provider::ProvideCallHierarchyOutgoingCalls::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn register_linked_editing_range_provider(
@@ -1262,7 +1477,11 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterLinkedEditingRangeProvider::Fn(self, request.into_inner()).await
+		Provider::RegisterLinkedEditingRangeProvider::Fn(
+			self,
+			request.into_inner(),
+		)
+		.await
 	}
 
 	async fn provide_linked_editing_ranges(
@@ -1270,7 +1489,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideLinkedEditingRangesRequest>,
 	) -> Result<Response<ProvideLinkedEditingRangesResponse>, Status> {
-		Provider::ProvideLinkedEditingRanges::Fn(self, request.into_inner()).await
+		Provider::ProvideLinkedEditingRanges::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn register_inline_completion_item_provider(
@@ -1293,7 +1513,12 @@ impl CocoonService for CocoonServiceImpl {
 
 		let ExtId = Inner.extension_id.clone();
 
-		self.RegisterProvider(Handle, ProviderType::InlineCompletion, &Selector, &ExtId);
+		self.RegisterProvider(
+			Handle,
+			ProviderType::InlineCompletion,
+			&Selector,
+			&ExtId,
+		);
 
 		Ok(Response::new(Empty {}))
 	}
@@ -1303,7 +1528,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<ProvideInlineCompletionRequest>,
 	) -> Result<Response<ProvideInlineCompletionResponse>, Status> {
-		Provider::ProvideInlineCompletionItems::Fn(self, request.into_inner()).await
+		Provider::ProvideInlineCompletionItems::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn show_quick_pick(
@@ -1330,11 +1556,19 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowProgress::Fn(self, request.into_inner()).await
 	}
 
-	async fn report_progress(&self, request:Request<ReportProgressRequest>) -> Result<Response<Empty>, Status> {
+	async fn report_progress(
+		&self,
+
+		request:Request<ReportProgressRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Window::ReportProgress::Fn(self, request.into_inner()).await
 	}
 
-	async fn open_external(&self, request:Request<OpenExternalRequest>) -> Result<Response<Empty>, Status> {
+	async fn open_external(
+		&self,
+
+		request:Request<OpenExternalRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Window::OpenExternal::Fn(self, request.into_inner()).await
 	}
 
@@ -1346,19 +1580,35 @@ impl CocoonService for CocoonServiceImpl {
 		Output::CreateOutputChannel::Fn(self, request.into_inner()).await
 	}
 
-	async fn append_output(&self, request:Request<AppendOutputRequest>) -> Result<Response<Empty>, Status> {
+	async fn append_output(
+		&self,
+
+		request:Request<AppendOutputRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Output::AppendOutput::Fn(self, request.into_inner()).await
 	}
 
-	async fn clear_output(&self, request:Request<ClearOutputRequest>) -> Result<Response<Empty>, Status> {
+	async fn clear_output(
+		&self,
+
+		request:Request<ClearOutputRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Output::ClearOutput::Fn(self, request.into_inner()).await
 	}
 
-	async fn show_output(&self, request:Request<ShowOutputRequest>) -> Result<Response<Empty>, Status> {
+	async fn show_output(
+		&self,
+
+		request:Request<ShowOutputRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Output::ShowOutput::Fn(self, request.into_inner()).await
 	}
 
-	async fn dispose_output(&self, request:Request<DisposeOutputRequest>) -> Result<Response<Empty>, Status> {
+	async fn dispose_output(
+		&self,
+
+		request:Request<DisposeOutputRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Output::DisposeOutput::Fn(self, request.into_inner()).await
 	}
 
@@ -1370,11 +1620,19 @@ impl CocoonService for CocoonServiceImpl {
 		Task::RegisterTaskProvider::Fn(self, request.into_inner()).await
 	}
 
-	async fn execute_task(&self, request:Request<ExecuteTaskRequest>) -> Result<Response<ExecuteTaskResponse>, Status> {
+	async fn execute_task(
+		&self,
+
+		request:Request<ExecuteTaskRequest>,
+	) -> Result<Response<ExecuteTaskResponse>, Status> {
 		Task::ExecuteTask::Fn(self, request.into_inner()).await
 	}
 
-	async fn terminate_task(&self, request:Request<TerminateTaskRequest>) -> Result<Response<Empty>, Status> {
+	async fn terminate_task(
+		&self,
+
+		request:Request<TerminateTaskRequest>,
+	) -> Result<Response<Empty>, Status> {
 		Task::TerminateTask::Fn(self, request.into_inner()).await
 	}
 
@@ -1391,7 +1649,8 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterAuthenticationProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Auth::RegisterAuthenticationProvider::Fn(self, request.into_inner()).await
+		Auth::RegisterAuthenticationProvider::Fn(self, request.into_inner())
+			.await
 	}
 
 	async fn get_extension(
@@ -1402,7 +1661,11 @@ impl CocoonService for CocoonServiceImpl {
 		Extension::GetExtension::Fn(self, request.into_inner()).await
 	}
 
-	async fn get_all_extensions(&self, request:Request<Empty>) -> Result<Response<GetAllExtensionsResponse>, Status> {
+	async fn get_all_extensions(
+		&self,
+
+		request:Request<Empty>,
+	) -> Result<Response<GetAllExtensionsResponse>, Status> {
 		Extension::GetAllExtensions::Fn(self, request.into_inner()).await
 	}
 

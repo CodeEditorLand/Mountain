@@ -13,7 +13,8 @@ use std::{
 
 use serde_json::{Value, json};
 
-static OS_STATISTICS_CACHE:OnceLock<Mutex<Option<(Instant, Value)>>> = OnceLock::new();
+static OS_STATISTICS_CACHE:OnceLock<Mutex<Option<(Instant, Value)>>> =
+	OnceLock::new();
 
 const CACHE_TTL:Duration = Duration::from_secs(10);
 

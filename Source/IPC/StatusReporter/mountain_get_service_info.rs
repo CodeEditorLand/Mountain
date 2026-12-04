@@ -4,7 +4,10 @@
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::{Reporter::Struct as Reporter, ServiceInfo::Struct as ServiceInfo},
+	IPC::StatusReporter::{
+		Reporter::Struct as Reporter,
+		ServiceInfo::Struct as ServiceInfo,
+	},
 	dev_log,
 };
 

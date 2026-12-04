@@ -32,7 +32,10 @@
 //! - Unix domain socket support
 //! - Latency/success-rate telemetry
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::IPCProvider::IPCProvider};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	IPC::IPCProvider::IPCProvider,
+};
 use async_trait::async_trait;
 use serde_json::Value;
 use ::Vine::Client;
@@ -57,7 +60,9 @@ impl IPCProvider for MountainEnvironment {
 	) -> Result<(), CommonError> {
 		Client::SendNotification::Fn(SideCarIdentifier, Method, Parameters)
 			.await
-			.map_err(|Error| CommonError::IPCError { Description:Error.to_string() })
+			.map_err(|Error| {
+				CommonError::IPCError { Description:Error.to_string() }
+			})
 	}
 
 	/// Sends a request to a specified sidecar and awaits a response.
@@ -72,8 +77,15 @@ impl IPCProvider for MountainEnvironment {
 
 		TimeoutMilliseconds:u64,
 	) -> Result<Value, CommonError> {
-		Client::SendRequest::Fn(&SideCarIdentifier, Method, Parameters, TimeoutMilliseconds)
-			.await
-			.map_err(|Error| CommonError::IPCError { Description:Error.to_string() })
+		Client::SendRequest::Fn(
+			&SideCarIdentifier,
+			Method,
+			Parameters,
+			TimeoutMilliseconds,
+		)
+		.await
+		.map_err(|Error| {
+			CommonError::IPCError { Description:Error.to_string() }
+		})
 	}
 }

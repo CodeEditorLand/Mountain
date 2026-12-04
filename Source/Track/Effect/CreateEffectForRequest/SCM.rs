@@ -1,6 +1,8 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName == "vscode.diff" || MethodName == "$scm:openDiff" || MethodName.starts_with("$scm:")
+	MethodName == "vscode.diff"
+		|| MethodName == "$scm:openDiff"
+		|| MethodName.starts_with("$scm:")
 }
 
 use std::sync::Arc;
@@ -21,13 +23,18 @@ use crate::{
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	dev_log!("scm", "[SCM] CreateEffect method={}", MethodName);
 
 	match MethodName {
 		"$scm:createSourceControl" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SourceControlManagementProvider> =
+					run_time.Environment.Require();
 
 				let resource = val_at(&Parameters, 0);
 
@@ -41,7 +48,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$scm:updateSourceControl" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SourceControlManagementProvider> =
+					run_time.Environment.Require();
 
 				let handle = i64_at(&Parameters, 0) as u32;
 
@@ -57,7 +65,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$scm:updateGroup" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SourceControlManagementProvider> =
+					run_time.Environment.Require();
 
 				let handle = i64_at(&Parameters, 0) as u32;
 
@@ -73,7 +82,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$scm:registerInputBox" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SourceControlManagementProvider> =
+					run_time.Environment.Require();
 
 				let handle = i64_at(&Parameters, 0) as u32;
 
@@ -113,11 +123,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 		// same diff-forward path so the diff editor opens.
 		"vscode.diff" | "$scm:openDiff" | "git.openChange" | "git.openFile" => {
 			crate::effect!(run_time, {
-				dev_log!("scm", "[SCM] diff forwarding to sky://editor/diff params={:?}", Parameters);
+				dev_log!(
+					"scm",
+					"[SCM] diff forwarding to sky://editor/diff params={:?}",
+					Parameters
+				);
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://editor/diff",
+
 					Parameters,
 				)
 				.await
@@ -126,7 +142,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Err(Error) => {
 						dev_log!(
 							"scm",
+
 							"warn: [SCM] vscode.diff sky://editor/diff did not answer ({:?}); returning null",
+
 							Error
 						);
 

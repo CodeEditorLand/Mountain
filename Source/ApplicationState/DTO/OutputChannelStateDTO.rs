@@ -52,7 +52,11 @@ impl OutputChannelStateDTO {
 	/// * `LanguageIdentifier` - Optional language identifier
 	/// # Returns
 	/// Result containing the DTO or validation error
-	pub fn Create(Name:&str, LanguageIdentifier:Option<String>) -> Result<Self, String> {
+	pub fn Create(
+		Name:&str,
+
+		LanguageIdentifier:Option<String>,
+	) -> Result<Self, String> {
 		// Validate name length
 		if Name.len() > MAX_CHANNEL_NAME_LENGTH {
 			return Err(format!(
@@ -71,7 +75,12 @@ impl OutputChannelStateDTO {
 			}
 		}
 
-		Ok(Self { Name:Name.to_string(), LanguageIdentifier, Buffer:String::new(), IsVisible:false })
+		Ok(Self {
+			Name:Name.to_string(),
+			LanguageIdentifier,
+			Buffer:String::new(),
+			IsVisible:false,
+		})
 	}
 
 	/// Appends content to the buffer with size validation.
@@ -83,7 +92,10 @@ impl OutputChannelStateDTO {
 		let NewSize = self.Buffer.len() + Content.len();
 
 		if NewSize > MAX_BUFFER_SIZE {
-			return Err(format!("Buffer would exceed maximum size of {} bytes", MAX_BUFFER_SIZE));
+			return Err(format!(
+				"Buffer would exceed maximum size of {} bytes",
+				MAX_BUFFER_SIZE
+			));
 		}
 
 		self.Buffer.push_str(Content);
@@ -98,12 +110,16 @@ impl OutputChannelStateDTO {
 	pub fn GetBufferSize(&self) -> usize { self.Buffer.len() }
 
 	/// Returns the current buffer size as a human-readable string.
-	pub fn GetFormattedBufferSize(&self) -> String { FormatBytes(self.Buffer.len()) }
+	pub fn GetFormattedBufferSize(&self) -> String {
+		FormatBytes(self.Buffer.len())
+	}
 
 	/// Sets the visibility status.
 	/// # Arguments
 	/// * `IsVisible` - New visibility status
-	pub fn SetVisibility(&mut self, IsVisible:bool) { self.IsVisible = IsVisible; }
+	pub fn SetVisibility(&mut self, IsVisible:bool) {
+		self.IsVisible = IsVisible;
+	}
 }
 
 /// Formats a byte count into a human-readable string.

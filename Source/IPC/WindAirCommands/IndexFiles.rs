@@ -3,7 +3,11 @@
 //! a depth cap.
 
 use crate::{
-	IPC::WindAirCommands::{GetAirAddress, GetOrCreateAirClient, IndexResultDTO},
+	IPC::WindAirCommands::{
+		GetAirAddress,
+		GetOrCreateAirClient,
+		IndexResultDTO,
+	},
 	dev_log,
 };
 

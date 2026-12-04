@@ -30,7 +30,11 @@ pub enum IPCError {
 	Timeout { context:ErrorContext, operation:Option<String>, timeout_ms:u64 },
 
 	/// Permission denied.
-	PermissionDenied { context:ErrorContext, required_permission:Option<String> },
+	PermissionDenied {
+		context:ErrorContext,
+
+		required_permission:Option<String>,
+	},
 
 	/// Service unavailable.
 	ServiceUnavailable { context:ErrorContext, service_name:Option<String> },
@@ -73,7 +77,11 @@ impl IPCError {
 	}
 
 	/// Create a message send failed error.
-	pub fn message_send_failed(message:impl Into<String>, message_id:Option<String>) -> Self {
+	pub fn message_send_failed(
+		message:impl Into<String>,
+
+		message_id:Option<String>,
+	) -> Self {
 		Self::MessageSendFailed {
 			context:ErrorContext::new(message)
 				.with_kind(ErrorKind::IPC)
@@ -88,10 +96,13 @@ impl IPCError {
 		let operation_str = operation.into();
 
 		Self::Timeout {
-			context:ErrorContext::new(format!("Operation timed out after {}ms", timeout_ms))
-				.with_kind(ErrorKind::IPC)
-				.with_severity(ErrorSeverity::Error)
-				.with_operation(operation_str.clone()),
+			context:ErrorContext::new(format!(
+				"Operation timed out after {}ms",
+				timeout_ms
+			))
+			.with_kind(ErrorKind::IPC)
+			.with_severity(ErrorSeverity::Error)
+			.with_operation(operation_str.clone()),
 
 			operation:Some(operation_str),
 
@@ -100,7 +111,11 @@ impl IPCError {
 	}
 
 	/// Create a permission denied error.
-	pub fn permission_denied(message:impl Into<String>, required_permission:Option<String>) -> Self {
+	pub fn permission_denied(
+		message:impl Into<String>,
+
+		required_permission:Option<String>,
+	) -> Self {
 		Self::PermissionDenied {
 			context:ErrorContext::new(message)
 				.with_kind(ErrorKind::IPC)
@@ -111,7 +126,11 @@ impl IPCError {
 	}
 
 	/// Create a service unavailable error.
-	pub fn service_unavailable(message:impl Into<String>, service_name:Option<String>) -> Self {
+	pub fn service_unavailable(
+		message:impl Into<String>,
+
+		service_name:Option<String>,
+	) -> Self {
 		Self::ServiceUnavailable {
 			context:ErrorContext::new(message)
 				.with_kind(ErrorKind::IPC)
@@ -123,11 +142,15 @@ impl IPCError {
 }
 
 impl fmt::Display for IPCError {
-	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.context()) }
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{}", self.context())
+	}
 }
 
 impl StdError for IPCError {}
 
 impl From<IPCError> for MountainError {
-	fn from(err:IPCError) -> Self { MountainError::new(err.context().clone()).with_source(err.to_string()) }
+	fn from(err:IPCError) -> Self {
+		MountainError::new(err.context().clone()).with_source(err.to_string())
+	}
 }

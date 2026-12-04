@@ -21,8 +21,10 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			interval.tick().await;
 
 			if let Ok(mut stats) = performance_stats.lock() {
-				stats.last_update =
-					SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap().as_millis() as u64;
+				stats.last_update = SystemTime::now()
+					.duration_since(SystemTime::UNIX_EPOCH)
+					.unwrap()
+					.as_millis() as u64;
 
 				stats.connection_uptime += 10;
 

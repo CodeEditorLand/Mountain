@@ -43,10 +43,15 @@ pub(super) async fn create_webview_panel_impl(
 	);
 
 	// Parse content options to ensure security settings
-	let content_options:WebviewContentOptionsDTO =
-		serde_json::from_value(content_options_value.clone()).map_err(|error| {
-			CommonError::InvalidArgument { ArgumentName:"ContentOptions".into(), Reason:error.to_string() }
-		})?;
+	let content_options:WebviewContentOptionsDTO = serde_json::from_value(
+		content_options_value.clone(),
+	)
+	.map_err(|error| {
+		CommonError::InvalidArgument {
+			ArgumentName:"ContentOptions".into(),
+			Reason:error.to_string(),
+		}
+	})?;
 
 	let state = WebviewStateDTO {
 		Handle:handle.clone(),
@@ -74,7 +79,8 @@ pub(super) async fn create_webview_panel_impl(
 
 	// Store the initial state with lifecycle state
 	{
-		let mut webview_guard = env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
+		let mut webview_guard =
+			env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
 
 		webview_guard.insert(handle.clone(), state);
 	}
@@ -86,35 +92,42 @@ pub(super) async fn create_webview_panel_impl(
 	// tauri::manager which has no assets when frontendDist is null.
 	let title_clone = title.clone();
 
-	let WebviewHostUrl = crate::IPC::WindServiceHandlers::Utilities::LocalhostUrl::Get::Fn()
-		.map(|Base| format!("{}/Mountain/WebviewHost", Base))
-		.unwrap_or_else(|| "http://localhost:15536/Mountain/WebviewHost".to_string());
+	let WebviewHostUrl =
+		crate::IPC::WindServiceHandlers::Utilities::LocalhostUrl::Get::Fn()
+			.map(|Base| format!("{}/Mountain/WebviewHost", Base))
+			.unwrap_or_else(|| {
+				"http://localhost:15536/Mountain/WebviewHost".to_string()
+			});
 
 	let WebviewUrlParsed = WebviewHostUrl
 		.parse::<url::Url>()
 		.map(tauri::WebviewUrl::External)
 		.unwrap_or_else(|_| tauri::WebviewUrl::App("WebviewHost.html".into()));
 
-	let _webview_window = WebviewWindowBuilder::new(&env.ApplicationHandle, &handle, WebviewUrlParsed)
-		.title(title)
-		.initialization_script(&format!(
-			"window.__WEBVIEW_INITIAL_STATE__ = {};",
-			json!({
-				"Handle": handle,
-				"ViewType": view_type,
-				"Title": title_clone
-			})
-		))
-		.build()
-		.map_err(|error| {
-			dev_log!(
-				"extensions",
-				"error: [WebviewProvider] Failed to create Webview window: {}",
-				error
-			);
+	let _webview_window = WebviewWindowBuilder::new(
+		&env.ApplicationHandle,
+		&handle,
+		WebviewUrlParsed,
+	)
+	.title(title)
+	.initialization_script(&format!(
+		"window.__WEBVIEW_INITIAL_STATE__ = {};",
+		json!({
+			"Handle": handle,
+			"ViewType": view_type,
+			"Title": title_clone
+		})
+	))
+	.build()
+	.map_err(|error| {
+		dev_log!(
+			"extensions",
+			"error: [WebviewProvider] Failed to create Webview window: {}",
+			error
+		);
 
-			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
-		})?;
+		CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+	})?;
 
 	// Setup message listener for this Webview
 	crate::Environment::WebviewProvider::Messaging::setup_webview_message_listener_impl(env, handle.clone()).await?;
@@ -123,6 +136,7 @@ pub(super) async fn create_webview_panel_impl(
 	env.ApplicationHandle
 		.emit::<Value>(
 			SkyEvent::WebviewCreated.AsStr(),
+
 			json!({ "Handle": handle.clone(), "ViewType": view_type.clone(), "Title": title_clone }),
 		)
 		.map_err(|error| {
@@ -133,14 +147,24 @@ pub(super) async fn create_webview_panel_impl(
 }
 
 /// Disposes a Webview panel and cleans up all associated resources.
-pub(super) async fn dispose_webview_panel_impl(env:&MountainEnvironment, handle:String) -> Result<(), CommonError> {
-	dev_log!("extensions", "[WebviewProvider] Disposing WebviewPanel: {}", handle);
+pub(super) async fn dispose_webview_panel_impl(
+	env:&MountainEnvironment,
+
+	handle:String,
+) -> Result<(), CommonError> {
+	dev_log!(
+		"extensions",
+		"[WebviewProvider] Disposing WebviewPanel: {}",
+		handle
+	);
 
 	// Remove message listener
 	let _ = crate::Environment::WebviewProvider::Messaging::remove_webview_message_listener_impl(env, &handle).await;
 
 	// Close the window
-	if let Some(webview_window) = env.ApplicationHandle.get_webview_window(&handle) {
+	if let Some(webview_window) =
+		env.ApplicationHandle.get_webview_window(&handle)
+	{
 		if let Err(error) = webview_window.close() {
 			dev_log!(
 				"extensions",
@@ -155,9 +179,17 @@ pub(super) async fn dispose_webview_panel_impl(env:&MountainEnvironment, handle:
 
 	// Notify frontend about Webview disposal
 	env.ApplicationHandle
-		.emit::<Value>(SkyEvent::WebviewDisposed.AsStr(), json!({ "Handle": handle }))
+		.emit::<Value>(
+			SkyEvent::WebviewDisposed.AsStr(),
+			json!({ "Handle": handle }),
+		)
 		.map_err(|error| {
-			CommonError::IPCError { Description:format!("Failed to emit Webview disposal event: {}", error) }
+			CommonError::IPCError {
+				Description:format!(
+					"Failed to emit Webview disposal event: {}",
+					error
+				),
+			}
 		})?;
 
 	Ok(())
@@ -171,20 +203,31 @@ pub(super) async fn reveal_webview_panel_impl(
 
 	_show_options_value:Value,
 ) -> Result<(), CommonError> {
-	dev_log!("extensions", "[WebviewProvider] Revealing WebviewPanel: {}", handle);
+	dev_log!(
+		"extensions",
+		"[WebviewProvider] Revealing WebviewPanel: {}",
+		handle
+	);
 
-	if let Some(webview_window) = env.ApplicationHandle.get_webview_window(&handle) {
+	if let Some(webview_window) =
+		env.ApplicationHandle.get_webview_window(&handle)
+	{
 		webview_window.show().map_err(|error| {
-			CommonError::UserInterfaceInteraction { Reason:format!("Failed to show Webview window: {}", error) }
+			CommonError::UserInterfaceInteraction {
+				Reason:format!("Failed to show Webview window: {}", error),
+			}
 		})?;
 
 		webview_window.set_focus().map_err(|error| {
-			CommonError::UserInterfaceInteraction { Reason:format!("Failed to focus Webview window: {}", error) }
+			CommonError::UserInterfaceInteraction {
+				Reason:format!("Failed to focus Webview window: {}", error),
+			}
 		})?;
 
 		// Update visibility state
 		{
-			let mut webview_guard = env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
+			let mut webview_guard =
+				env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
 
 			if let Some(state) = webview_guard.get_mut(&handle) {
 				state.IsVisible = true;
@@ -193,9 +236,17 @@ pub(super) async fn reveal_webview_panel_impl(
 
 		// Emit visibility event
 		env.ApplicationHandle
-			.emit::<Value>(SkyEvent::WebviewRevealed.AsStr(), json!({ "Handle": handle }))
+			.emit::<Value>(
+				SkyEvent::WebviewRevealed.AsStr(),
+				json!({ "Handle": handle }),
+			)
 			.map_err(|error| {
-				CommonError::IPCError { Description:format!("Failed to emit Webview revealed event: {}", error) }
+				CommonError::IPCError {
+					Description:format!(
+						"Failed to emit Webview revealed event: {}",
+						error
+					),
+				}
 			})?;
 	}
 

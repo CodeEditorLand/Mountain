@@ -27,7 +27,10 @@ pub struct TaskExecutionState {
 
 impl Default for TaskExecutionState {
 	fn default() -> Self {
-		dev_log!("task", "[TaskExecutionState] Initializing default task execution state...");
+		dev_log!(
+			"task",
+			"[TaskExecutionState] Initializing default task execution state..."
+		);
 
 		Self {
 			ActiveExecutions:Arc::new(Mutex::new(HashMap::new())),
@@ -39,7 +42,9 @@ impl Default for TaskExecutionState {
 
 impl TaskExecutionState {
 	/// Reserves the next unique run-ID (atomic fetch-add).
-	pub fn NextId(&self) -> u64 { self.NextExecutionId.fetch_add(1, AtomicOrdering::Relaxed) }
+	pub fn NextId(&self) -> u64 {
+		self.NextExecutionId.fetch_add(1, AtomicOrdering::Relaxed)
+	}
 
 	/// Inserts or replaces the stored definition for a run-ID.
 	pub fn Insert(&self, id:u64, definition:Value) {
@@ -51,7 +56,9 @@ impl TaskExecutionState {
 	}
 
 	/// Returns the stored definition for a run-ID, or `None` if not found.
-	pub fn Get(&self, id:u64) -> Option<Value> { self.ActiveExecutions.lock().get(&id).cloned() }
+	pub fn Get(&self, id:u64) -> Option<Value> {
+		self.ActiveExecutions.lock().get(&id).cloned()
+	}
 
 	/// Removes a run-ID from the registry (called on task.didEnd).
 	pub fn Remove(&self, id:u64) {

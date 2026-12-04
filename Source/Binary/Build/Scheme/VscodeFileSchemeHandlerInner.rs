@@ -68,7 +68,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			.header("Access-Control-Allow-Origin", "*")
 			.header("Cross-Origin-Resource-Policy", "cross-origin")
 			.body(Vec::new())
-			.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+			.unwrap_or_else(|_| {
+				build_error_response(500, "Failed to build response")
+			});
 	}
 
 	// CSS-as-JS shim: when a `.css` URL is requested through
@@ -98,10 +100,18 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// Without this gate the iframe loads no styles and the panel
 	// renders as a transparent overlay over the workbench - the
 	// classic "blank webview" symptom.
-	if CleanPath.ends_with(".css") && CleanPath.starts_with("Static/Application/") {
-		let LocalPath = format!("/Static/Application/{}", CleanPath.trim_start_matches("Static/Application/"));
+	if CleanPath.ends_with(".css")
+		&& CleanPath.starts_with("Static/Application/")
+	{
+		let LocalPath = format!(
+			"/Static/Application/{}",
+			CleanPath.trim_start_matches("Static/Application/")
+		);
 
-		let Body = format!("globalThis._LOAD_CSS_WORKER?.({:?}); export default {{}};", LocalPath);
+		let Body = format!(
+			"globalThis._LOAD_CSS_WORKER?.({:?}); export default {{}};",
+			LocalPath
+		);
 
 		dev_log!(
 			"scheme-assets",
@@ -118,7 +128,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			.header("Cross-Origin-Embedder-Policy", "require-corp")
 			.header("Cache-Control", "public, max-age=31536000, immutable")
 			.body(Body.into_bytes())
-			.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+			.unwrap_or_else(|_| {
+				build_error_response(500, "Failed to build response")
+			});
 	}
 
 	// Icon themes, grammars and other extension-contributed assets generate
@@ -154,7 +166,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		let FilesystemPath = std::path::Path::new(&AbsolutePath);
 
-		dev_log!("scheme-assets", "[LandFix:VscodeFile] os-abs candidate {}", AbsolutePath);
+		dev_log!(
+			"scheme-assets",
+			"[LandFix:VscodeFile] os-abs candidate {}",
+			AbsolutePath
+		);
 
 		// LAND-PATCH B7.P01: route through the mmap cache. First
 		// hit on a path mmaps the file; subsequent hits are
@@ -168,7 +184,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				let CacheControl = CacheControlFor(&CleanPath);
 
 				if IfNoneMatchSatisfied(Request, &Entry.ETag) {
-					dev_log!("scheme-assets", "[LandFix:VscodeFile] os-abs 304 {}", AbsolutePath);
+					dev_log!(
+						"scheme-assets",
+						"[LandFix:VscodeFile] os-abs 304 {}",
+						AbsolutePath
+					);
 
 					return BuildNotModified(&Entry.ETag, CacheControl);
 				}
@@ -180,7 +200,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					.map(|S| S.contains("br"))
 					.unwrap_or(false);
 
-				let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli {
+				let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli
+				{
 					match Entry.AsBrotliSlice() {
 						Some(Slice) => (Slice.to_vec(), Some("br")),
 
@@ -192,7 +213,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 				dev_log!(
 					"scheme-assets",
-					"[LandFix:VscodeFile] os-abs served {} ({}, {} bytes, encoding={:?})",
+					"[LandFix:VscodeFile] os-abs served {} ({}, {} bytes, \
+					 encoding={:?})",
 					AbsolutePath,
 					Entry.Mime,
 					Body.len(),
@@ -221,13 +243,17 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					B = B.header("Content-Encoding", Enc);
 				}
 
-				return B
-					.body(Body)
-					.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+				return B.body(Body).unwrap_or_else(|_| {
+					build_error_response(500, "Failed to build response")
+				});
 			},
 
 			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {
-				dev_log!("lifecycle", "warn: [LandFix:VscodeFile] os-abs not on disk: {}", AbsolutePath);
+				dev_log!(
+					"lifecycle",
+					"warn: [LandFix:VscodeFile] os-abs not on disk: {}",
+					AbsolutePath
+				);
 			},
 
 			Err(Error) => {
@@ -256,7 +282,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		let ETag = EmbeddedETag(&CleanPath, &Asset.bytes);
 
 		if IfNoneMatchSatisfied(Request, &ETag) {
-			dev_log!("scheme-assets", "[SchemeAssets] serve source=embedded path={} 304", CleanPath);
+			dev_log!(
+				"scheme-assets",
+				"[SchemeAssets] serve source=embedded path={} 304",
+				CleanPath
+			);
 
 			return BuildNotModified(&ETag, CacheControl);
 		}
@@ -286,11 +316,14 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			.header("ETag", ETag.as_str())
 			.header("Cache-Control", CacheControl)
 			.body(Asset.bytes.to_vec())
-			.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+			.unwrap_or_else(|_| {
+				build_error_response(500, "Failed to build response")
+			});
 	}
 
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)
-	let StaticRoot = crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
+	let StaticRoot =
+		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
 	if let Some(Root) = StaticRoot {
 		let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
@@ -306,7 +339,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				let CacheControl = CacheControlFor(&CleanPath);
 
 				if IfNoneMatchSatisfied(Request, &Entry.ETag) {
-					dev_log!("scheme-assets", "[LandFix:VscodeFile] fs-mmap 304 {}", CleanPath);
+					dev_log!(
+						"scheme-assets",
+						"[LandFix:VscodeFile] fs-mmap 304 {}",
+						CleanPath
+					);
 
 					return BuildNotModified(&Entry.ETag, CacheControl);
 				}
@@ -318,7 +355,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					.map(|S| S.contains("br"))
 					.unwrap_or(false);
 
-				let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli {
+				let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli
+				{
 					match Entry.AsBrotliSlice() {
 						Some(Slice) => (Slice.to_vec(), Some("br")),
 
@@ -330,7 +368,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 				dev_log!(
 					"lifecycle",
-					"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} bytes, encoding={:?})",
+					"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} bytes, \
+					 encoding={:?})",
 					CleanPath,
 					Entry.Mime,
 					Body.len(),
@@ -359,9 +398,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					B = B.header("Content-Encoding", Enc);
 				}
 
-				return B
-					.body(Body)
-					.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+				return B.body(Body).unwrap_or_else(|_| {
+					build_error_response(500, "Failed to build response")
+				});
 			},
 
 			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
@@ -419,9 +458,12 @@ fn NormalizePath(FilePath:&str) -> String {
 
 	if let Some(Rest) = WithoutQuery.strip_prefix("Static/Application//out/") {
 		format!("Static/Application/{}", Rest)
-	} else if let Some(Rest) = WithoutQuery.strip_prefix("Static/Application/out/") {
+	} else if let Some(Rest) =
+		WithoutQuery.strip_prefix("Static/Application/out/")
+	{
 		format!("Static/Application/{}", Rest)
-	} else if let Some(Rest) = WithoutQuery.strip_prefix("Static/node_modules/") {
+	} else if let Some(Rest) = WithoutQuery.strip_prefix("Static/node_modules/")
+	{
 		format!("Static/Application/node_modules/{}", Rest)
 	} else {
 		WithoutQuery.to_string()
@@ -437,7 +479,9 @@ fn NormalizePath(FilePath:&str) -> String {
 /// `ETag` / `If-None-Match`.
 fn CacheControlFor(CleanPath:&str) -> &'static str {
 	if CleanPath.starts_with("Static/")
-		&& (CleanPath.ends_with(".js") || CleanPath.ends_with(".css") || CleanPath.ends_with(".woff2"))
+		&& (CleanPath.ends_with(".js")
+			|| CleanPath.ends_with(".css")
+			|| CleanPath.ends_with(".woff2"))
 	{
 		"public, max-age=31536000, immutable"
 	} else {
@@ -447,7 +491,11 @@ fn CacheControlFor(CleanPath:&str) -> &'static str {
 
 /// True when the request carries an `If-None-Match` header that
 /// matches `ETag` (exact tag match or `*`).
-fn IfNoneMatchSatisfied(Request:&tauri::http::request::Request<Vec<u8>>, ETag:&str) -> bool {
+fn IfNoneMatchSatisfied(
+	Request:&tauri::http::request::Request<Vec<u8>>,
+
+	ETag:&str,
+) -> bool {
 	Request
 		.headers()
 		.get("if-none-match")
@@ -473,7 +521,9 @@ fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 		.header("Access-Control-Allow-Origin", "*")
 		.header("Cross-Origin-Resource-Policy", "cross-origin")
 		.body(Vec::new())
-		.unwrap_or_else(|_| build_error_response(500, "Failed to build response"))
+		.unwrap_or_else(|_| {
+			build_error_response(500, "Failed to build response")
+		})
 }
 
 /// Weak ETag for embedded (asset_resolver) bytes. Embedded assets have
@@ -490,7 +540,9 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 
 	let Lock = TAGS.get_or_init(|| RwLock::new(HashMap::new()));
 
-	if let Some(Existing) = Lock.read().ok().and_then(|Guard| Guard.get(CleanPath).cloned()) {
+	if let Some(Existing) =
+		Lock.read().ok().and_then(|Guard| Guard.get(CleanPath).cloned())
+	{
 		return Existing;
 	}
 

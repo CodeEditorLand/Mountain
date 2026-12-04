@@ -212,7 +212,8 @@ pub struct ConnectionStatus {
 }
 
 /// Listener callback type
-type ListenerCallback = Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
+type ListenerCallback =
+	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
 
 /// Mountain's IPC Server counterpart to Wind's TauriIPCServer
 #[derive(Clone)]
@@ -226,12 +227,20 @@ pub struct TauriIPCServer {
 	message_queue:Arc<Mutex<Vec<TauriIPCMessage>>>,
 
 	// D27: per-server cancel/settle registry, keyed by (channel, correlation
-	// id). Replaces the process-global statics formerly in ReceiveMessage.rs so
-	// a caller-supplied id collision in one channel cannot suppress a completion
-	// in another. Arc-backed so clones of the managed server share one registry.
+	// id). Replaces the process-global statics formerly in ReceiveMessage.rs
+	// so a caller-supplied id collision in one channel cannot suppress a
+	// completion in another. Arc-backed so clones of the managed server share
+	// one registry.
 	pub(crate) cancel_registry:Arc<Mutex<HashSet<(String, String)>>>,
 
 	pub(crate) settled_registry:Arc<Mutex<HashSet<(String, String)>>>,
+
+	// Correlation id -> admitted request, shared with `IPC::Cancellation`.
+	// `ReceiveMessage` writes it on a `Cancel` envelope, `mountain_ipc_invoke`
+	// writes it at admission and removes it on return. Arc-backed so clones of
+	// the managed server share one table, exactly like the two registries
+	// above.
+	pub(crate) inflight_registry:crate::IPC::Cancellation::Registry,
 }
 
 /// Message compression utility for optimizing IPC Message transfer
@@ -243,24 +252,37 @@ pub struct MessageCompressor {
 
 impl MessageCompressor {
 	/// Create a new Message compressor with specified parameters
-	pub fn new(CompressionLevel:u32, BatchSize:usize) -> Self { Self { CompressionLevel, BatchSize } }
+	pub fn new(CompressionLevel:u32, BatchSize:usize) -> Self {
+		Self { CompressionLevel, BatchSize }
+	}
 
 	/// Compress messages using Gzip for efficient transfer
-	pub fn compress_messages(&self, Messages:Vec<TauriIPCMessage>) -> Result<Vec<u8>, String> {
-		let SerializedMessages =
-			serde_json::to_vec(&Messages).map_err(|e| format!("Failed to serialize messages: {}", e))?;
+	pub fn compress_messages(
+		&self,
 
-		let mut encoder = GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
+		Messages:Vec<TauriIPCMessage>,
+	) -> Result<Vec<u8>, String> {
+		let SerializedMessages = serde_json::to_vec(&Messages)
+			.map_err(|e| format!("Failed to serialize messages: {}", e))?;
+
+		let mut encoder =
+			GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
 
 		encoder
 			.write_all(&SerializedMessages)
 			.map_err(|e| format!("Failed to compress messages: {}", e))?;
 
-		encoder.finish().map_err(|e| format!("Failed to finish compression: {}", e))
+		encoder
+			.finish()
+			.map_err(|e| format!("Failed to finish compression: {}", e))
 	}
 
 	/// Decompress messages from compressed data
-	pub fn decompress_messages(&self, CompressedData:&[u8]) -> Result<Vec<TauriIPCMessage>, String> {
+	pub fn decompress_messages(
+		&self,
+
+		CompressedData:&[u8],
+	) -> Result<Vec<TauriIPCMessage>, String> {
 		let mut decoder = GzDecoder::new(CompressedData);
 
 		let mut DecompressedData = Vec::new();
@@ -269,11 +291,14 @@ impl MessageCompressor {
 			.read_to_end(&mut DecompressedData)
 			.map_err(|e| format!("Failed to decompress data: {}", e))?;
 
-		serde_json::from_slice(&DecompressedData).map_err(|e| format!("Failed to deserialize messages: {}", e))
+		serde_json::from_slice(&DecompressedData)
+			.map_err(|e| format!("Failed to deserialize messages: {}", e))
 	}
 
 	/// Check if messages should be batched for compression
-	pub fn should_batch(&self, MessagesCount:usize) -> bool { MessagesCount >= self.BatchSize }
+	pub fn should_batch(&self, MessagesCount:usize) -> bool {
+		MessagesCount >= self.BatchSize
+	}
 }
 
 impl TauriIPCServer {
@@ -293,6 +318,8 @@ impl TauriIPCServer {
 			cancel_registry:Arc::new(Mutex::new(HashSet::new())),
 
 			settled_registry:Arc::new(Mutex::new(HashSet::new())),
+
+			inflight_registry:Arc::new(Mutex::new(HashMap::new())),
 		}
 	}
 
@@ -302,10 +329,9 @@ impl TauriIPCServer {
 
 		// Set up connection status
 		{
-			let mut is_connected = self
-				.is_connected
-				.lock()
-				.map_err(|e| format!("Failed to lock connection status: {}", e))?;
+			let mut is_connected = self.is_connected.lock().map_err(|e| {
+				format!("Failed to lock connection status: {}", e)
+			})?;
 
 			*is_connected = true;
 		}
@@ -324,47 +350,86 @@ impl TauriIPCServer {
 	}
 
 	/// Send a Message to the Wind frontend
-	pub async fn send(&self, channel:&str, data:serde_json::Value) -> Result<(), String> {
+	pub async fn send(
+		&self,
+
+		channel:&str,
+
+		data:serde_json::Value,
+	) -> Result<(), String> {
 		SendMessage::Fn(self, channel, data).await
 	}
 
 	/// Register a listener for incoming messages from Wind
-	pub fn on(&self, channel:&str, callback:ListenerCallback) -> Result<(), String> {
+	pub fn on(
+		&self,
+
+		channel:&str,
+
+		callback:ListenerCallback,
+	) -> Result<(), String> {
 		let mut listeners = self
 			.listeners
 			.lock()
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
-		listeners.entry(channel.to_string()).or_insert_with(Vec::new).push(callback);
+		listeners
+			.entry(channel.to_string())
+			.or_insert_with(Vec::new)
+			.push(callback);
 
-		dev_log!("ipc", "[TauriIPCServer] Listener registered for channel: {}", channel);
+		dev_log!(
+			"ipc",
+			"[TauriIPCServer] Listener registered for channel: {}",
+			channel
+		);
 
 		Ok(())
 	}
 
 	/// Remove a listener
-	pub fn off(&self, channel:&str, callback:&ListenerCallback) -> Result<(), String> {
+	pub fn off(
+		&self,
+
+		channel:&str,
+
+		callback:&ListenerCallback,
+	) -> Result<(), String> {
 		let mut listeners = self
 			.listeners
 			.lock()
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
 		if let Some(channel_listeners) = listeners.get_mut(channel) {
-			channel_listeners.retain(|cb| !std::ptr::eq(cb as *const _, callback as *const _));
+			channel_listeners.retain(|cb| {
+				!std::ptr::eq(cb as *const _, callback as *const _)
+			});
 
 			if channel_listeners.is_empty() {
 				listeners.remove(channel);
 			}
 		}
 
-		dev_log!("ipc", "[TauriIPCServer] Listener removed from channel: {}", channel);
+		dev_log!(
+			"ipc",
+			"[TauriIPCServer] Listener removed from channel: {}",
+			channel
+		);
 
 		Ok(())
 	}
 
 	/// Handle incoming messages from Wind
-	pub async fn IncomingMessage(&self, Message:TauriIPCMessage) -> Result<(), String> {
-		dev_log!("ipc", "[TauriIPCServer] Received Message on channel: {}", Message.channel);
+	pub async fn IncomingMessage(
+		&self,
+
+		Message:TauriIPCMessage,
+	) -> Result<(), String> {
+		dev_log!(
+			"ipc",
+			"[TauriIPCServer] Received Message on channel: {}",
+			Message.channel
+		);
 
 		let listeners = self
 			.listeners
@@ -376,45 +441,68 @@ impl TauriIPCServer {
 				if let Err(e) = callback(Message.data.clone()) {
 					dev_log!(
 						"ipc",
-						"error: [TauriIPCServer] Error in listener for channel {}: {}",
+						"error: [TauriIPCServer] Error in listener for \
+						 channel {}: {}",
 						Message.channel,
 						e
 					);
 				}
 			}
 		} else {
-			dev_log!("ipc", "[TauriIPCServer] No listeners found for channel: {}", Message.channel);
+			dev_log!(
+				"ipc",
+				"[TauriIPCServer] No listeners found for channel: {}",
+				Message.channel
+			);
 		}
 
 		Ok(())
 	}
 
 	/// Send connection status to Wind
-	async fn send_connection_status(&self, connected:bool) -> Result<(), String> {
+	async fn send_connection_status(
+		&self,
+
+		connected:bool,
+	) -> Result<(), String> {
 		let status = ConnectionStatus { connected };
 
 		self.app_handle
 			.emit("vscode-ipc-status", status)
 			.map_err(|e| format!("Failed to emit connection status: {}", e))?;
 
-		dev_log!("ipc", "[TauriIPCServer] Connection status sent: {}", connected);
+		dev_log!(
+			"ipc",
+			"[TauriIPCServer] Connection status sent: {}",
+			connected
+		);
 
 		Ok(())
 	}
 
 	/// Emit a Message to Wind
-	async fn emit_message(&self, Message:&TauriIPCMessage) -> Result<(), String> {
+	async fn emit_message(
+		&self,
+
+		Message:&TauriIPCMessage,
+	) -> Result<(), String> {
 		self.app_handle
 			.emit("vscode-ipc-Message", Message)
 			.map_err(|e| format!("Failed to emit Message: {}", e))?;
 
-		dev_log!("ipc", "[TauriIPCServer] Message emitted on channel: {}", Message.channel);
+		dev_log!(
+			"ipc",
+			"[TauriIPCServer] Message emitted on channel: {}",
+			Message.channel
+		);
 
 		Ok(())
 	}
 
 	/// Process queued messages
-	async fn process_message_queue(&self) { ProcessMessageQueue::Fn(self).await }
+	async fn process_message_queue(&self) {
+		ProcessMessageQueue::Fn(self).await
+	}
 
 	/// Get connection status
 	pub fn get_connection_status(&self) -> Result<bool, String> {
@@ -440,7 +528,11 @@ impl TauriIPCServer {
 	pub fn dispose(&self) -> Result<(), String> { Dispose::Fn(self) }
 
 	/// Advanced: Validate Message permissions
-	pub async fn validate_message_permissions(&self, Message:&TauriIPCMessage) -> Result<(), String> {
+	pub async fn validate_message_permissions(
+		&self,
+
+		Message:&TauriIPCMessage,
+	) -> Result<(), String> {
 		let permission_manager = PermissionManager::new();
 
 		permission_manager.initialize_defaults().await;
@@ -455,7 +547,11 @@ impl TauriIPCServer {
 	}
 
 	/// Advanced: Create security context from Message
-	fn create_security_context(&self, Message:&TauriIPCMessage) -> SecurityContext {
+	fn create_security_context(
+		&self,
+
+		Message:&TauriIPCMessage,
+	) -> SecurityContext {
 		SecurityContext {
 			user_id:Message.sender.clone().unwrap_or("unknown".to_string()),
 
@@ -464,10 +560,12 @@ impl TauriIPCServer {
 
 			permissions:vec![],
 
-			// IPC connections use loopback address for security (localhost only)
+			// IPC connections use loopback address for security (localhost
+			// only)
 			ip_address:"127.0.0.1".to_string(),
 
-			timestamp:std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_millis(Message.timestamp),
+			timestamp:std::time::SystemTime::UNIX_EPOCH
+				+ std::time::Duration::from_millis(Message.timestamp),
 		}
 	}
 
@@ -479,11 +577,20 @@ impl TauriIPCServer {
 	}
 
 	/// Advanced: Record performance metrics
-	pub async fn record_performance_metrics(&self, channel:String, duration:std::time::Duration, success:bool) {
+	pub async fn record_performance_metrics(
+		&self,
+
+		channel:String,
+
+		duration:std::time::Duration,
+
+		success:bool,
+	) {
 		// This would integrate with the PerformanceDashboard
 		dev_log!(
 			"ipc",
-			"[TauriIPCServer] Performance recorded - Channel: {}, Duration: {:?}, Success: {}",
+			"[TauriIPCServer] Performance recorded - Channel: {}, Duration: \
+			 {:?}, Success: {}",
 			channel,
 			duration,
 			success
@@ -491,14 +598,24 @@ impl TauriIPCServer {
 	}
 
 	/// Advanced: Get security audit log
-	pub async fn get_security_audit_log(&self, limit:usize) -> Result<Vec<SecurityEvent>, String> {
+	pub async fn get_security_audit_log(
+		&self,
+
+		limit:usize,
+	) -> Result<Vec<SecurityEvent>, String> {
 		let permission_manager = PermissionManager::new();
 
 		Ok(permission_manager.get_audit_log(limit).await)
 	}
 
 	/// Send compressed Message batch
-	pub async fn send_compressed_batch(&self, channel:&str, messages:Vec<TauriIPCMessage>) -> Result<(), String> {
+	pub async fn send_compressed_batch(
+		&self,
+
+		channel:&str,
+
+		messages:Vec<TauriIPCMessage>,
+	) -> Result<(), String> {
 		// Configure compressor with balanced settings: level 6 (good
 		// compression/speed tradeoff) and batch size 10 (aggregate
 		// small messages for efficiency)
@@ -511,7 +628,9 @@ impl TauriIPCServer {
 		let batch_message = TauriIPCMessage {
 			channel:"compressed_batch".to_string(),
 
-			data:serde_json::Value::String(general_purpose::STANDARD.encode(&compressed_data)),
+			data:serde_json::Value::String(
+				general_purpose::STANDARD.encode(&compressed_data),
+			),
 
 			sender:Some("mountain".to_string()),
 
@@ -525,8 +644,15 @@ impl TauriIPCServer {
 	}
 
 	/// Handle compressed batch Message
-	pub async fn CompressedBatch(&self, Message:TauriIPCMessage) -> Result<(), String> {
-		let compressed_data_base64 = Message.data.as_str().ok_or("Compressed batch data must be a string")?;
+	pub async fn CompressedBatch(
+		&self,
+
+		Message:TauriIPCMessage,
+	) -> Result<(), String> {
+		let compressed_data_base64 = Message
+			.data
+			.as_str()
+			.ok_or("Compressed batch data must be a string")?;
 
 		let compressed_data = general_purpose::STANDARD
 			.decode(compressed_data_base64)
@@ -547,7 +673,13 @@ impl TauriIPCServer {
 	}
 
 	/// Send Message using connection pool
-	pub async fn send_with_pool(&self, channel:&str, data:serde_json::Value) -> Result<(), String> {
+	pub async fn send_with_pool(
+		&self,
+
+		channel:&str,
+
+		data:serde_json::Value,
+	) -> Result<(), String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
 
 		let Handle = pool
@@ -563,16 +695,24 @@ impl TauriIPCServer {
 	}
 
 	/// Get connection pool statistics
-	pub async fn get_connection_stats(&self) -> Result<ConnectionStats, String> {
+	pub async fn get_connection_stats(
+		&self,
+	) -> Result<ConnectionStats, String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
 
 		Ok(pool.GetStats().await)
 	}
 
 	/// Send encrypted Message
-	pub async fn send_secure(&self, channel:&str, data:serde_json::Value) -> Result<(), String> {
-		let secure_channel =
-			SecureMessageChannel::new().map_err(|e| format!("Failed to create secure channel: {}", e))?;
+	pub async fn send_secure(
+		&self,
+
+		channel:&str,
+
+		data:serde_json::Value,
+	) -> Result<(), String> {
+		let secure_channel = SecureMessageChannel::new()
+			.map_err(|e| format!("Failed to create secure channel: {}", e))?;
 
 		let Message = TauriIPCMessage {
 			channel:channel.to_string(),
@@ -591,19 +731,27 @@ impl TauriIPCServer {
 			.encrypt_message(&Message)
 			.map_err(|e| format!("Failed to encrypt Message: {}", e))?;
 
-		let encrypted_data = serde_json::to_value(encrypted_message)
-			.map_err(|e| format!("Failed to serialize encrypted Message: {}", e))?;
+		let encrypted_data =
+			serde_json::to_value(encrypted_message).map_err(|e| {
+				format!("Failed to serialize encrypted Message: {}", e)
+			})?;
 
 		self.send("secure_message", encrypted_data).await
 	}
 
 	/// Handle encrypted Message
-	pub async fn SecureMessage(&self, encrypted_data:serde_json::Value) -> Result<(), String> {
-		let encrypted_message:EncryptedMessage = serde_json::from_value(encrypted_data)
-			.map_err(|e| format!("Failed to deserialize encrypted Message: {}", e))?;
+	pub async fn SecureMessage(
+		&self,
 
-		let secure_channel =
-			SecureMessageChannel::new().map_err(|e| format!("Failed to create secure channel: {}", e))?;
+		encrypted_data:serde_json::Value,
+	) -> Result<(), String> {
+		let encrypted_message:EncryptedMessage =
+			serde_json::from_value(encrypted_data).map_err(|e| {
+				format!("Failed to deserialize encrypted Message: {}", e)
+			})?;
+
+		let secure_channel = SecureMessageChannel::new()
+			.map_err(|e| format!("Failed to create secure channel: {}", e))?;
 
 		let Message = secure_channel
 			.decrypt_message(&encrypted_message)
@@ -613,7 +761,11 @@ impl TauriIPCServer {
 	}
 
 	/// Handle Message with permission validation
-	pub async fn MessageWithPermissions(&self, Message:TauriIPCMessage) -> Result<(), String> {
+	pub async fn MessageWithPermissions(
+		&self,
+
+		Message:TauriIPCMessage,
+	) -> Result<(), String> {
 		let permission_manager = PermissionManager::new();
 
 		let context = self.create_security_context(&Message);
@@ -693,10 +845,14 @@ impl ConnectionHandle {
 	}
 
 	/// Check if connection is healthy
-	pub fn is_healthy(&self) -> bool { self.health_score > 50.0 && self.error_count < 5 }
+	pub fn is_healthy(&self) -> bool {
+		self.health_score > 50.0 && self.error_count < 5
+	}
 
 	/// Check if connection is alive (non-degraded, not expired).
-	pub fn is_alive(&self) -> bool { self.health_score > 0.0 && self.error_count < 10 }
+	pub fn is_alive(&self) -> bool {
+		self.health_score > 0.0 && self.error_count < 10
+	}
 }
 
 impl ConnectionPool {
@@ -711,7 +867,9 @@ impl ConnectionPool {
 
 			ActiveConnection:Arc::new(AsyncMutex::new(HashMap::new())),
 
-			HealthChecker:Arc::new(AsyncMutex::new(ConnectionHealthChecker::new())),
+			HealthChecker:Arc::new(AsyncMutex::new(
+				ConnectionHealthChecker::new(),
+			)),
 		}
 	}
 
@@ -751,7 +909,8 @@ impl ConnectionPool {
 	pub async fn GetStats(&self) -> ConnectionStats {
 		let connections = self.ActiveConnection.lock().await;
 
-		let healthy_connections = connections.values().filter(|h| h.is_healthy()).count();
+		let healthy_connections =
+			connections.values().filter(|h| h.is_healthy()).count();
 
 		ConnectionStats {
 			total_connections:connections.len(),
@@ -777,7 +936,10 @@ impl ConnectionPool {
 
 		let stale_ids:Vec<String> = connections
 			.iter()
-			.filter(|(_, Handle)| now.duration_since(Handle.last_used) > stale_threshold || !Handle.is_healthy())
+			.filter(|(_, Handle)| {
+				now.duration_since(Handle.last_used) > stale_threshold
+					|| !Handle.is_healthy()
+			})
 			.map(|(id, _)| id.clone())
 			.collect();
 
@@ -791,7 +953,9 @@ impl ConnectionPool {
 	}
 
 	/// Start health monitoring for a connection
-	async fn StartHealthMonitoring(&self, connection_id:&str) { StartHealthMonitoring::Fn(self, connection_id).await }
+	async fn StartHealthMonitoring(&self, connection_id:&str) {
+		StartHealthMonitoring::Fn(self, connection_id).await
+	}
 }
 
 /// Connection health checker
@@ -803,7 +967,13 @@ impl ConnectionHealthChecker {
 	/// Check connection health - returns true if the connection handle has a
 	/// live channel. No artificial sleep; this is called from an idle
 	/// background task so latency doesn't matter.
-	async fn check_connection_health(&self, Handle:&mut ConnectionHandle) -> bool { Handle.is_alive() }
+	async fn check_connection_health(
+		&self,
+
+		Handle:&mut ConnectionHandle,
+	) -> bool {
+		Handle.is_alive()
+	}
 }
 
 /// Connection statistics
@@ -853,9 +1023,13 @@ impl SecureMessageChannel {
 	}
 
 	/// Encrypt and authenticate a Message
-	pub fn encrypt_message(&self, Message:&TauriIPCMessage) -> Result<EncryptedMessage, String> {
-		let serialized_message =
-			serde_json::to_vec(Message).map_err(|e| format!("Failed to serialize Message: {}", e))?;
+	pub fn encrypt_message(
+		&self,
+
+		Message:&TauriIPCMessage,
+	) -> Result<EncryptedMessage, String> {
+		let serialized_message = serde_json::to_vec(Message)
+			.map_err(|e| format!("Failed to serialize Message: {}", e))?;
 
 		// Generate nonce
 		let mut nonce = [0u8; 12];
@@ -868,7 +1042,11 @@ impl SecureMessageChannel {
 		let mut in_out = serialized_message.clone();
 
 		self.encryption_key
-			.seal_in_place_append_tag(aead::Nonce::assume_unique_for_key(nonce), aead::Aad::empty(), &mut in_out)
+			.seal_in_place_append_tag(
+				aead::Nonce::assume_unique_for_key(nonce),
+				aead::Aad::empty(),
+				&mut in_out,
+			)
 			.map_err(|e| format!("Encryption failed: {}", e))?;
 
 		// Create HMAC
@@ -876,11 +1054,19 @@ impl SecureMessageChannel {
 
 		let hmac_tag = hmac::sign(&hmac_key, &in_out);
 
-		Ok(EncryptedMessage { nonce:nonce.to_vec(), ciphertext:in_out, hmac_tag:hmac_tag.as_ref().to_vec() })
+		Ok(EncryptedMessage {
+			nonce:nonce.to_vec(),
+			ciphertext:in_out,
+			hmac_tag:hmac_tag.as_ref().to_vec(),
+		})
 	}
 
 	/// Decrypt and verify a Message
-	pub fn decrypt_message(&self, encrypted:&EncryptedMessage) -> Result<TauriIPCMessage, String> {
+	pub fn decrypt_message(
+		&self,
+
+		encrypted:&EncryptedMessage,
+	) -> Result<TauriIPCMessage, String> {
 		DecryptMessage::Fn(self, encrypted)
 	}
 
@@ -903,7 +1089,11 @@ pub struct EncryptedMessage {
 
 /// Advanced permission-based IPC Message handler
 #[tauri::command]
-pub async fn mountain_ipc_receive_message(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> Result<(), String> {
+pub async fn mountain_ipc_receive_message(
+	app_handle:tauri::AppHandle,
+
+	Message:TauriIPCMessage,
+) -> Result<(), String> {
 	ReceiveMessage::Fn(app_handle, Message).await
 }
 
@@ -919,7 +1109,9 @@ pub async fn mountain_ipc_receive_message(app_handle:tauri::AppHandle, Message:T
 /// }
 /// ```
 #[tauri::command]
-pub async fn mountain_ipc_get_status(app_handle:tauri::AppHandle) -> Result<ConnectionStatus, String> {
+pub async fn mountain_ipc_get_status(
+	app_handle:tauri::AppHandle,
+) -> Result<ConnectionStatus, String> {
 	if let Some(ipc_server) = app_handle.try_state::<TauriIPCServer>() {
 		let connected = ipc_server
 			.get_connection_status()
@@ -1013,7 +1205,13 @@ impl PermissionManager {
 	}
 
 	/// Validate permission for an operation
-	pub async fn validate_permission(&self, operation:&str, context:&SecurityContext) -> Result<(), String> {
+	pub async fn validate_permission(
+		&self,
+
+		operation:&str,
+
+		context:&SecurityContext,
+	) -> Result<(), String> {
 		ValidatePermission::Fn(self, operation, context).await
 	}
 
@@ -1029,7 +1227,8 @@ impl PermissionManager {
 
 			"native:openExternal" => vec!["system.external".to_string()],
 
-			// Operations not in the mapping require no special permissions by default
+			// Operations not in the mapping require no special permissions by
+			// default
 			_ => Vec::new(),
 		}
 	}
@@ -1038,7 +1237,10 @@ impl PermissionManager {
 	async fn get_role_permissions(&self, role_name:&str) -> Vec<String> {
 		let roles = self.roles.read().await;
 
-		roles.get(role_name).map(|role| role.permissions.clone()).unwrap_or_default()
+		roles
+			.get(role_name)
+			.map(|role| role.permissions.clone())
+			.unwrap_or_default()
 	}
 
 	/// Log security event
@@ -1061,5 +1263,7 @@ impl PermissionManager {
 	}
 
 	/// Initialize default roles and permissions
-	pub async fn initialize_defaults(&self) { InitializeDefaults::Fn(self).await }
+	pub async fn initialize_defaults(&self) {
+		InitializeDefaults::Fn(self).await
+	}
 }

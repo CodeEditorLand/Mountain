@@ -35,7 +35,12 @@ pub async fn ExecuteSCMCommand(
 			let Message = Arguments
 				.as_str()
 				.map(str::to_owned)
-				.or_else(|| Arguments.get("message").and_then(Value::as_str).map(str::to_owned))
+				.or_else(|| {
+					Arguments
+						.get("message")
+						.and_then(Value::as_str)
+						.map(str::to_owned)
+				})
 				.filter(|M| !M.is_empty())
 				.ok_or("commit requires a non-empty message".to_string())?;
 
@@ -46,14 +51,17 @@ pub async fn ExecuteSCMCommand(
 
 		"git.pull" | "pull" => vec!["pull".into()],
 
-		"git.fetch" | "fetch" => vec!["fetch".into(), "--all".into(), "--prune".into()],
+		"git.fetch" | "fetch" => {
+			vec!["fetch".into(), "--all".into(), "--prune".into()]
+		},
 
 		_ => return Err(format!("Unknown SCM command: {}", CommandName)),
 	};
 
 	let OperationId = format!("scm:{}", CommandName);
 
-	let (ExitCode, Stdout, Stderr) = RunGit::Fn(&OperationId, &GitArgs, Some(&Cwd)).await?;
+	let (ExitCode, Stdout, Stderr) =
+		RunGit::Fn(&OperationId, &GitArgs, Some(&Cwd)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({

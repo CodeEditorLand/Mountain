@@ -29,7 +29,10 @@ use std::{
 use CommonLibrary::{
 	DTO::WorkspaceEditDTO::WorkspaceEditDTO,
 	Error::CommonError::CommonError,
-	Workspace::{WorkspaceEditApplier::WorkspaceEditApplier, WorkspaceProvider::WorkspaceProvider},
+	Workspace::{
+		WorkspaceEditApplier::WorkspaceEditApplier,
+		WorkspaceProvider::WorkspaceProvider,
+	},
 };
 use async_trait::async_trait;
 use globset::GlobBuilder;
@@ -78,10 +81,15 @@ struct FindFilesCacheEntry {
 	StoredAt:Instant,
 }
 
-fn FindFilesCache() -> &'static Mutex<HashMap<FindFilesCacheKey, FindFilesCacheEntry>> {
-	static CACHE:OnceLock<Mutex<HashMap<FindFilesCacheKey, FindFilesCacheEntry>>> = OnceLock::new();
+fn FindFilesCache()
+-> &'static Mutex<HashMap<FindFilesCacheKey, FindFilesCacheEntry>> {
+	static CACHE:OnceLock<
+		Mutex<HashMap<FindFilesCacheKey, FindFilesCacheEntry>>,
+	> = OnceLock::new();
 
-	CACHE.get_or_init(|| Mutex::new(HashMap::with_capacity(FIND_FILES_CACHE_CAPACITY)))
+	CACHE.get_or_init(|| {
+		Mutex::new(HashMap::with_capacity(FIND_FILES_CACHE_CAPACITY))
+	})
 }
 
 /// Insert into the cache with simple bounded-size eviction. When the
@@ -98,7 +106,11 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 			if Guard.len() >= FIND_FILES_CACHE_CAPACITY {
 				let DropCount = Guard.len() / 2;
 
-				let StaleKeys:Vec<FindFilesCacheKey> = Guard.iter().take(DropCount).map(|(K, _)| K.clone()).collect();
+				let StaleKeys:Vec<FindFilesCacheKey> = Guard
+					.iter()
+					.take(DropCount)
+					.map(|(K, _)| K.clone())
+					.collect();
 
 				for K in StaleKeys {
 					Guard.remove(&K);
@@ -106,7 +118,10 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 			}
 		}
 
-		Guard.insert(Key, FindFilesCacheEntry { Result, StoredAt:Instant::now() });
+		Guard.insert(
+			Key,
+			FindFilesCacheEntry { Result, StoredAt:Instant::now() },
+		);
 	}
 }
 
@@ -145,8 +160,10 @@ pub fn ClearFindFilesCache() {
 /// each one independently re-walked the same tree. With the
 /// single-flight guard the leader walks once, every concurrent
 /// follower awaits, then reads the freshly-populated cache.
-fn FindFilesInFlight() -> &'static Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>> {
-	static IN_FLIGHT:OnceLock<Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>>> = OnceLock::new();
+fn FindFilesInFlight() -> &'static Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>>
+{
+	static IN_FLIGHT:OnceLock<Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>>> =
+		OnceLock::new();
 
 	IN_FLIGHT.get_or_init(|| Mutex::new(HashMap::new()))
 }
@@ -154,22 +171,40 @@ fn FindFilesInFlight() -> &'static Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>
 #[async_trait]
 impl WorkspaceProvider for MountainEnvironment {
 	/// Retrieves information about all currently open workspace folders.
-	async fn GetWorkspaceFoldersInfo(&self) -> Result<Vec<(Url, String, usize)>, CommonError> {
-		dev_log!("workspaces", "[WorkspaceProvider] Getting workspace folders info.");
+	async fn GetWorkspaceFoldersInfo(
+		&self,
+	) -> Result<Vec<(Url, String, usize)>, CommonError> {
+		dev_log!(
+			"workspaces",
+			"[WorkspaceProvider] Getting workspace folders info."
+		);
 
-		let FoldersGuard = self.ApplicationState.Workspace.WorkspaceFolders.lock();
+		let FoldersGuard =
+			self.ApplicationState.Workspace.WorkspaceFolders.lock();
 
-		Ok(FoldersGuard.iter().map(|f| (f.URI.clone(), f.Name.clone(), f.Index)).collect())
+		Ok(FoldersGuard
+			.iter()
+			.map(|f| (f.URI.clone(), f.Name.clone(), f.Index))
+			.collect())
 	}
 
 	/// Retrieves information for the specific workspace folder that contains a
 	/// given URI.
-	async fn GetWorkspaceFolderInfo(&self, URIToMatch:Url) -> Result<Option<(Url, String, usize)>, CommonError> {
-		let FoldersGuard = self.ApplicationState.Workspace.WorkspaceFolders.lock();
+	async fn GetWorkspaceFolderInfo(
+		&self,
+
+		URIToMatch:Url,
+	) -> Result<Option<(Url, String, usize)>, CommonError> {
+		let FoldersGuard =
+			self.ApplicationState.Workspace.WorkspaceFolders.lock();
 
 		for Folder in FoldersGuard.iter() {
 			if URIToMatch.as_str().starts_with(Folder.URI.as_str()) {
-				return Ok(Some((Folder.URI.clone(), Folder.Name.clone(), Folder.Index)));
+				return Ok(Some((
+					Folder.URI.clone(),
+					Folder.Name.clone(),
+					Folder.Index,
+				)));
 			}
 		}
 
@@ -182,8 +217,15 @@ impl WorkspaceProvider for MountainEnvironment {
 	}
 
 	/// Gets the path to the workspace configuration file (`.code-workspace`).
-	async fn GetWorkspaceConfigurationPath(&self) -> Result<Option<PathBuf>, CommonError> {
-		Ok(self.ApplicationState.Workspace.WorkspaceConfigurationPath.lock().clone())
+	async fn GetWorkspaceConfigurationPath(
+		&self,
+	) -> Result<Option<PathBuf>, CommonError> {
+		Ok(self
+			.ApplicationState
+			.Workspace
+			.WorkspaceConfigurationPath
+			.lock()
+			.clone())
 	}
 
 	/// Checks if the current workspace is trusted.
@@ -196,10 +238,15 @@ impl WorkspaceProvider for MountainEnvironment {
 	}
 
 	/// Requests workspace trust from the user.
-	async fn RequestWorkspaceTrust(&self, _Options:Option<Value>) -> Result<bool, CommonError> {
+	async fn RequestWorkspaceTrust(
+		&self,
+
+		_Options:Option<Value>,
+	) -> Result<bool, CommonError> {
 		dev_log!(
 			"workspaces",
-			"warn: [WorkspaceProvider] RequestWorkspaceTrust is not implemented; defaulting to trusted."
+			"warn: [WorkspaceProvider] RequestWorkspaceTrust is not \
+			 implemented; defaulting to trusted."
 		);
 
 		Ok(true)
@@ -242,7 +289,10 @@ impl WorkspaceProvider for MountainEnvironment {
 
 		FollowSymlinks:bool,
 	) -> Result<Vec<Url>, CommonError> {
-		dev_log!("workspaces", "[WorkspaceProvider] FindFilesInWorkspace called");
+		dev_log!(
+			"workspaces",
+			"[WorkspaceProvider] FindFilesInWorkspace called"
+		);
 
 		let IncludePattern = ExtractGlobPattern(&IncludePatternDTO);
 
@@ -250,7 +300,10 @@ impl WorkspaceProvider for MountainEnvironment {
 			Some(P) if !P.is_empty() => P,
 
 			_ => {
-				dev_log!("workspaces", "[FindFilesInWorkspace] empty include pattern → []");
+				dev_log!(
+					"workspaces",
+					"[FindFilesInWorkspace] empty include pattern → []"
+				);
 
 				return Ok(Vec::new());
 			},
@@ -293,7 +346,10 @@ impl WorkspaceProvider for MountainEnvironment {
 			.build()
 			.map(|G| G.compile_matcher())
 			.map_err(|Error| {
-				CommonError::InvalidArgument { ArgumentName:"IncludePattern".into(), Reason:Error.to_string() }
+				CommonError::InvalidArgument {
+					ArgumentName:"IncludePattern".into(),
+					Reason:Error.to_string(),
+				}
 			})?;
 
 		let ExcludeMatcher = match &ExcludePattern {
@@ -331,7 +387,10 @@ impl WorkspaceProvider for MountainEnvironment {
 			.collect();
 
 		if Folders.is_empty() {
-			dev_log!("workspaces", "[FindFilesInWorkspace] no workspace folders → []");
+			dev_log!(
+				"workspaces",
+				"[FindFilesInWorkspace] no workspace folders → []"
+			);
 
 			return Ok(Vec::new());
 		}
@@ -340,7 +399,9 @@ impl WorkspaceProvider for MountainEnvironment {
 			Some(Base) => {
 				let BasePath = PathBuf::from(Base);
 
-				if Folders.iter().any(|F| BasePath.starts_with(F) || F.starts_with(&BasePath)) {
+				if Folders.iter().any(|F| {
+					BasePath.starts_with(F) || F.starts_with(&BasePath)
+				}) {
 					vec![BasePath]
 				} else {
 					Folders.clone()
@@ -373,7 +434,11 @@ impl WorkspaceProvider for MountainEnvironment {
 		};
 
 		if let Some(Cached) = FindFilesCacheGet(&CacheKey) {
-			dev_log!("workspaces", "[FindFilesInWorkspace] cache hit → {} match(es)", Cached.len());
+			dev_log!(
+				"workspaces",
+				"[FindFilesInWorkspace] cache hit → {} match(es)",
+				Cached.len()
+			);
 
 			return Ok(Cached);
 		}
@@ -394,7 +459,8 @@ impl WorkspaceProvider for MountainEnvironment {
 		}
 
 		let RoleResolved:SingleFlightRole = {
-			let mut Guard = FindFilesInFlight().lock().unwrap_or_else(|e| e.into_inner());
+			let mut Guard =
+				FindFilesInFlight().lock().unwrap_or_else(|e| e.into_inner());
 
 			match Guard.get(&CacheKey) {
 				Some(Existing) => SingleFlightRole::Follower(Existing.clone()),
@@ -413,7 +479,8 @@ impl WorkspaceProvider for MountainEnvironment {
 			SingleFlightRole::Follower(WaitNotify) => {
 				dev_log!(
 					"workspaces",
-					"[FindFilesInWorkspace] singleflight wait - leader walk in progress for include={}",
+					"[FindFilesInWorkspace] singleflight wait - leader walk \
+					 in progress for include={}",
 					IncludePattern
 				);
 
@@ -448,9 +515,16 @@ impl WorkspaceProvider for MountainEnvironment {
 			}
 		}
 
-		let mut Leader = LeaderGuard { Key:CacheKey.clone(), Notify:LeaderNotify, Completed:false };
+		let mut Leader = LeaderGuard {
+			Key:CacheKey.clone(),
 
-		let Results:Arc<Mutex<Vec<Url>>> = Arc::new(Mutex::new(Vec::with_capacity(Cap.min(1024))));
+			Notify:LeaderNotify,
+
+			Completed:false,
+		};
+
+		let Results:Arc<Mutex<Vec<Url>>> =
+			Arc::new(Mutex::new(Vec::with_capacity(Cap.min(1024))));
 
 		let Cap = Cap;
 
@@ -489,7 +563,12 @@ impl WorkspaceProvider for MountainEnvironment {
 				let ResultsArc = ResultsArc.clone();
 
 				Box::new(move |EntryResult| {
-					if ResultsArc.lock().unwrap_or_else(|e| e.into_inner()).len() >= Cap {
+					if ResultsArc
+						.lock()
+						.unwrap_or_else(|e| e.into_inner())
+						.len()
+						>= Cap
+					{
 						return ignore::WalkState::Quit;
 					}
 
@@ -498,7 +577,8 @@ impl WorkspaceProvider for MountainEnvironment {
 						Err(_) => return ignore::WalkState::Continue,
 					};
 
-					if !Entry.file_type().map(|T| T.is_file()).unwrap_or(false) {
+					if !Entry.file_type().map(|T| T.is_file()).unwrap_or(false)
+					{
 						return ignore::WalkState::Continue;
 					}
 
@@ -541,14 +621,19 @@ impl WorkspaceProvider for MountainEnvironment {
 
 		let Final = Arc::try_unwrap(Results)
 			.map_err(|_| {
-				CommonError::Unknown { Description:"FindFilesInWorkspace: result Arc had outstanding refs".into() }
+				CommonError::Unknown {
+					Description:"FindFilesInWorkspace: result Arc had \
+					             outstanding refs"
+						.into(),
+				}
 			})?
 			.into_inner()
 			.unwrap();
 
 		dev_log!(
 			"workspaces",
-			"[FindFilesInWorkspace] returned {} match(es) include={} exclude={:?} roots={}",
+			"[FindFilesInWorkspace] returned {} match(es) include={} \
+			 exclude={:?} roots={}",
 			Final.len(),
 			IncludePattern,
 			ExcludePattern,
@@ -590,7 +675,11 @@ impl WorkspaceProvider for MountainEnvironment {
 	async fn OpenFile(&self, path:PathBuf) -> Result<(), CommonError> {
 		use tauri::Emitter;
 
-		dev_log!("workspaces", "[WorkspaceProvider] OpenFile called for: {:?}", path);
+		dev_log!(
+			"workspaces",
+			"[WorkspaceProvider] OpenFile called for: {:?}",
+			path
+		);
 
 		let UriString = match Url::from_file_path(&path) {
 			Ok(U) => U.to_string(),
@@ -606,7 +695,11 @@ impl WorkspaceProvider for MountainEnvironment {
 					"viewColumn": null,
 				}),
 			)
-			.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })?;
+			.map_err(|Error| {
+				CommonError::UserInterfaceInteraction {
+					Reason:Error.to_string(),
+				}
+			})?;
 
 		Ok(())
 	}
@@ -629,10 +722,17 @@ impl WorkspaceEditApplier for MountainEnvironment {
 	/// `TextEditDTO`: `{ range: { start: {line, character}, end:
 	/// {line, character} }, newText: string }`. Line/character are
 	/// zero-based.
-	async fn ApplyWorkspaceEdit(&self, Edit:WorkspaceEditDTO) -> Result<bool, CommonError> {
+	async fn ApplyWorkspaceEdit(
+		&self,
+
+		Edit:WorkspaceEditDTO,
+	) -> Result<bool, CommonError> {
 		use tauri::Emitter;
 
-		dev_log!("workspaces", "[WorkspaceEditApplier] Applying workspace edit");
+		dev_log!(
+			"workspaces",
+			"[WorkspaceEditApplier] Applying workspace edit"
+		);
 
 		let WorkspaceEditDTO { Edits } = Edit;
 
@@ -644,11 +744,19 @@ impl WorkspaceEditApplier for MountainEnvironment {
 			let UriString = DocumentURIValue
 				.as_str()
 				.map(String::from)
-				.or_else(|| DocumentURIValue.get("value").and_then(Value::as_str).map(String::from))
+				.or_else(|| {
+					DocumentURIValue
+						.get("value")
+						.and_then(Value::as_str)
+						.map(String::from)
+				})
 				.unwrap_or_default();
 
 			if UriString.is_empty() {
-				dev_log!("workspaces", "warn: [WorkspaceEditApplier] empty URI in edit; skipping");
+				dev_log!(
+					"workspaces",
+					"warn: [WorkspaceEditApplier] empty URI in edit; skipping"
+				);
 
 				continue;
 			}
@@ -672,12 +780,15 @@ impl WorkspaceEditApplier for MountainEnvironment {
 			let IsOpen = DocumentMirror.Get(&UriString).is_some();
 
 			if !IsOpen {
-				if let Err(Error) = ApplyEditsToDisk(&UriString, &TextEdits).await {
+				if let Err(Error) =
+					ApplyEditsToDisk(&UriString, &TextEdits).await
+				{
 					AnyFailure = true;
 
 					dev_log!(
 						"workspaces",
-						"warn: [WorkspaceEditApplier] on-disk apply failed for {}: {}",
+						"warn: [WorkspaceEditApplier] on-disk apply failed \
+						 for {}: {}",
 						UriString,
 						Error
 					);
@@ -694,7 +805,11 @@ impl WorkspaceEditApplier for MountainEnvironment {
 /// each subsequent edit's offsets stay valid. Errors propagate as
 /// `CommonError::FromStandardIOError` for read/write failures and
 /// `CommonError::InvalidArgument` for malformed edits.
-async fn ApplyEditsToDisk(UriString:&str, TextEdits:&[Value]) -> Result<(), CommonError> {
+async fn ApplyEditsToDisk(
+	UriString:&str,
+
+	TextEdits:&[Value],
+) -> Result<(), CommonError> {
 	use std::path::Path;
 
 	let RawPath = if let Some(Stripped) = UriString.strip_prefix("file://") {
@@ -704,15 +819,22 @@ async fn ApplyEditsToDisk(UriString:&str, TextEdits:&[Value]) -> Result<(), Comm
 	} else {
 		return Err(CommonError::InvalidArgument {
 			ArgumentName:"uri".into(),
-			Reason:format!("ApplyWorkspaceEdit: unsupported scheme in {}", UriString),
+			Reason:format!(
+				"ApplyWorkspaceEdit: unsupported scheme in {}",
+				UriString
+			),
 		});
 	};
 
 	let Path = Path::new(&RawPath);
 
-	let Original = tokio::fs::read_to_string(Path)
-		.await
-		.map_err(|Error| CommonError::FromStandardIOError(Error, Path.to_path_buf(), "ApplyWorkspaceEdit.Read"))?;
+	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
+		CommonError::FromStandardIOError(
+			Error,
+			Path.to_path_buf(),
+			"ApplyWorkspaceEdit.Read",
+		)
+	})?;
 
 	// Convert (line, character) positions to absolute byte offsets via
 	// a single line-prefix scan. Edits referencing positions past EOF
@@ -720,12 +842,19 @@ async fn ApplyEditsToDisk(UriString:&str, TextEdits:&[Value]) -> Result<(), Comm
 	// semantics on truncated files).
 	let LineOffsets = ComputeLineOffsets(&Original);
 
-	let mut WithOffsets:Vec<(usize, usize, String)> = Vec::with_capacity(TextEdits.len());
+	let mut WithOffsets:Vec<(usize, usize, String)> =
+		Vec::with_capacity(TextEdits.len());
 
 	for Edit in TextEdits {
-		let StartLine = Edit.pointer("/range/start/line").and_then(Value::as_u64).unwrap_or(0) as usize;
+		let StartLine = Edit
+			.pointer("/range/start/line")
+			.and_then(Value::as_u64)
+			.unwrap_or(0) as usize;
 
-		let StartChar = Edit.pointer("/range/start/character").and_then(Value::as_u64).unwrap_or(0) as usize;
+		let StartChar = Edit
+			.pointer("/range/start/character")
+			.and_then(Value::as_u64)
+			.unwrap_or(0) as usize;
 
 		let EndLine = Edit
 			.pointer("/range/end/line")
@@ -737,11 +866,17 @@ async fn ApplyEditsToDisk(UriString:&str, TextEdits:&[Value]) -> Result<(), Comm
 			.and_then(Value::as_u64)
 			.unwrap_or(StartChar as u64) as usize;
 
-		let NewText = Edit.get("newText").and_then(Value::as_str).unwrap_or("").to_string();
+		let NewText = Edit
+			.get("newText")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string();
 
-		let StartOffset = LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar);
+		let StartOffset =
+			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar);
 
-		let EndOffset = LinePosToOffset(&LineOffsets, &Original, EndLine, EndChar);
+		let EndOffset =
+			LinePosToOffset(&LineOffsets, &Original, EndLine, EndChar);
 
 		WithOffsets.push((StartOffset, EndOffset, NewText));
 	}
@@ -766,13 +901,21 @@ async fn ApplyEditsToDisk(UriString:&str, TextEdits:&[Value]) -> Result<(), Comm
 		std::process::id()
 	));
 
-	tokio::fs::write(&TempPath, Mutated.as_bytes())
-		.await
-		.map_err(|Error| CommonError::FromStandardIOError(Error, TempPath.clone(), "ApplyWorkspaceEdit.Write"))?;
+	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
+		CommonError::FromStandardIOError(
+			Error,
+			TempPath.clone(),
+			"ApplyWorkspaceEdit.Write",
+		)
+	})?;
 
-	tokio::fs::rename(&TempPath, Path)
-		.await
-		.map_err(|Error| CommonError::FromStandardIOError(Error, Path.to_path_buf(), "ApplyWorkspaceEdit.Rename"))?;
+	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
+		CommonError::FromStandardIOError(
+			Error,
+			Path.to_path_buf(),
+			"ApplyWorkspaceEdit.Rename",
+		)
+	})?;
 
 	Ok(())
 }
@@ -796,7 +939,15 @@ fn ComputeLineOffsets(Source:&str) -> Vec<usize> {
 /// counted in **UTF-16 code units** to match VS Code's
 /// `Range`/`Position` semantics. Falls back gracefully when line/char
 /// is past EOF.
-fn LinePosToOffset(LineOffsets:&[usize], Source:&str, Line:usize, Character:usize) -> usize {
+fn LinePosToOffset(
+	LineOffsets:&[usize],
+
+	Source:&str,
+
+	Line:usize,
+
+	Character:usize,
+) -> usize {
 	if Line >= LineOffsets.len() {
 		return Source.len();
 	}
@@ -922,11 +1073,15 @@ fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 			return Some(S.to_string());
 		}
 
-		if let Some(P) = B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str) {
+		if let Some(P) =
+			B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
+		{
 			return Some(P.to_string());
 		}
 
-		if let Some(P) = B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str) {
+		if let Some(P) =
+			B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
+		{
 			return Some(P.to_string());
 		}
 	}

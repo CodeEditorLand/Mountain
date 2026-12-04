@@ -49,11 +49,14 @@ pub(super) async fn get_matching_provider(
 			if provider.ProviderType == feature_type {
 				if let Some(selector_array) = provider.Selector.as_array() {
 					for selector in selector_array {
-						if let Some(lang) = selector.get("language").and_then(|l| l.as_str()) {
+						if let Some(lang) =
+							selector.get("language").and_then(|l| l.as_str())
+						{
 							if lang == doc.LanguageIdentifier {
 								dev_log!(
 									"extensions",
-									"Found provider with handle {} for document {}",
+									"Found provider with handle {} for \
+									 document {}",
 									provider.Handle,
 									document_uri
 								);
@@ -88,19 +91,26 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 
 	mut provider_arguments:Value,
 ) -> Result<Option<TResponse>, CommonError> {
-	if let Some(provider) = get_matching_provider(environment, document_uri, provider_type).await? {
-		let rpc_method = format!("$provide{}", provider.ProviderType.to_string());
+	if let Some(provider) =
+		get_matching_provider(environment, document_uri, provider_type).await?
+	{
+		let rpc_method =
+			format!("$provide{}", provider.ProviderType.to_string());
 
-		let uri_components = json!({ "external": document_uri.to_string(), "$mid": 1 });
+		let uri_components =
+			json!({ "external": document_uri.to_string(), "$mid": 1 });
 
-		let arguments_vector = provider_arguments.as_array_mut().ok_or_else(|| {
-			CommonError::InvalidArgument {
-				argument_name:"ProviderArguments".into(),
-				reason:"Expected provider arguments to be a JSON array.".into(),
-			}
-		})?;
+		let arguments_vector =
+			provider_arguments.as_array_mut().ok_or_else(|| {
+				CommonError::InvalidArgument {
+					argument_name:"ProviderArguments".into(),
+					reason:"Expected provider arguments to be a JSON array."
+						.into(),
+				}
+			})?;
 
-		let mut final_arguments_vector = vec![json!(provider.Handle), uri_components];
+		let mut final_arguments_vector =
+			vec![json!(provider.Handle), uri_components];
 
 		final_arguments_vector.append(arguments_vector);
 
@@ -109,7 +119,12 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 		let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
 
 		let response = ipc_provider
-			.SendRequestToSideCar(provider.SideCarIdentifier, rpc_method, final_arguments, 5000)
+			.SendRequestToSideCar(
+				provider.SideCarIdentifier,
+				rpc_method,
+				final_arguments,
+				5000,
+			)
 			.await?;
 
 		if response.is_null() {
@@ -118,7 +133,10 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 
 		serde_json::from_value(response).map_err(|error| {
 			CommonError::SerializationError {
-				description:format!("Failed to deserialize response for {:?}: {}", provider_type, error),
+				description:format!(
+					"Failed to deserialize response for {:?}: {}",
+					provider_type, error
+				),
 			}
 		})
 	} else {

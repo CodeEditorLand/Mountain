@@ -31,7 +31,10 @@ pub struct Struct {
 
 impl Struct {
 	pub fn new() -> Self {
-		dev_log!("ipc", "[PermissionManager] Creating new PermissionManager instance");
+		dev_log!(
+			"ipc",
+			"[PermissionManager] Creating new PermissionManager instance"
+		);
 
 		Self {
 			roles:Arc::new(RwLock::new(HashMap::new())),
@@ -42,20 +45,29 @@ impl Struct {
 		}
 	}
 
-	pub async fn validate_permission(&self, operation:&str, context:&SecurityContext) -> Result<(), String> {
-		let required_permissions = self.get_required_permissions(operation).await;
+	pub async fn validate_permission(
+		&self,
+
+		operation:&str,
+
+		context:&SecurityContext,
+	) -> Result<(), String> {
+		let required_permissions =
+			self.get_required_permissions(operation).await;
 
 		if required_permissions.is_empty() {
 			dev_log!(
 				"ipc",
-				"[PermissionManager] Operation '{}' requires no special permissions",
+				"[PermissionManager] Operation '{}' requires no special \
+				 permissions",
 				operation
 			);
 
 			return Ok(());
 		}
 
-		let mut user_permissions:Vec<String> = context.permissions.iter().cloned().collect();
+		let mut user_permissions:Vec<String> =
+			context.permissions.iter().cloned().collect();
 
 		for role in context.roles.iter() {
 			let role_perms = self.get_role_permissions(role).await;
@@ -69,7 +81,8 @@ impl Struct {
 
 				dev_log!(
 					"ipc",
-					"[PermissionManager] Permission denied for user '{}' on operation '{}': {}",
+					"[PermissionManager] Permission denied for user '{}' on \
+					 operation '{}': {}",
 					context.user_id,
 					operation,
 					error
@@ -93,13 +106,17 @@ impl Struct {
 			user_id:context.user_id.clone(),
 			operation:operation.to_string(),
 			timestamp:std::time::SystemTime::now(),
-			details:Some(format!("Access granted for operation: {}", operation)),
+			details:Some(format!(
+				"Access granted for operation: {}",
+				operation
+			)),
 		})
 		.await;
 
 		dev_log!(
 			"ipc",
-			"[PermissionManager] Access granted for user '{}' on operation '{}'",
+			"[PermissionManager] Access granted for user '{}' on operation \
+			 '{}'",
 			context.user_id,
 			operation
 		);
@@ -124,7 +141,10 @@ impl Struct {
 	async fn get_role_permissions(&self, role_name:&str) -> Vec<String> {
 		let roles = self.roles.read().await;
 
-		roles.get(role_name).map(|role| role.permissions.clone()).unwrap_or_default()
+		roles
+			.get(role_name)
+			.map(|role| role.permissions.clone())
+			.unwrap_or_default()
 	}
 
 	pub async fn log_security_event(&self, event:SecurityEvent) {
@@ -140,7 +160,8 @@ impl Struct {
 			SecurityEventType::PermissionDenied => {
 				dev_log!(
 					"ipc",
-					"warn: [SecurityEvent] Permission denied - User: {}, Operation: {}, Details: {:?}",
+					"warn: [SecurityEvent] Permission denied - User: {}, \
+					 Operation: {}, Details: {:?}",
 					event.user_id,
 					event.operation,
 					event.details
@@ -150,7 +171,8 @@ impl Struct {
 			SecurityEventType::SecurityViolation => {
 				dev_log!(
 					"ipc",
-					"error: [SecurityEvent] Security violation - User: {}, Operation: {}, Details: {:?}",
+					"error: [SecurityEvent] Security violation - User: {}, \
+					 Operation: {}, Details: {:?}",
 					event.user_id,
 					event.operation,
 					event.details
@@ -185,7 +207,10 @@ impl Struct {
 	}
 
 	pub async fn initialize_defaults(&self) {
-		dev_log!("ipc", "[PermissionManager] Initializing default roles and permissions");
+		dev_log!(
+			"ipc",
+			"[PermissionManager] Initializing default roles and permissions"
+		);
 
 		let mut permissions = self.permissions.write().await;
 
@@ -216,7 +241,13 @@ impl Struct {
 			("user", vec!["file.read", "config.read", "storage.read"]),
 			(
 				"developer",
-				vec!["file.read", "file.write", "config.read", "storage.read", "storage.write"],
+				vec![
+					"file.read",
+					"file.write",
+					"config.read",
+					"storage.read",
+					"storage.write",
+				],
 			),
 			(
 				"admin",
@@ -237,8 +268,14 @@ impl Struct {
 				name.to_string(),
 				Role {
 					name:name.to_string(),
-					permissions:role_permissions.iter().map(|p| p.to_string()).collect(),
-					description:format!("{} role with standard permissions", name),
+					permissions:role_permissions
+						.iter()
+						.map(|p| p.to_string())
+						.collect(),
+					description:format!(
+						"{} role with standard permissions",
+						name
+					),
 				},
 			);
 		}
@@ -268,7 +305,11 @@ impl Struct {
 
 		permissions.insert(permission_name.clone(), permission);
 
-		dev_log!("ipc", "[PermissionManager] Added permission: {}", permission_name);
+		dev_log!(
+			"ipc",
+			"[PermissionManager] Added permission: {}",
+			permission_name
+		);
 	}
 
 	pub async fn clear_audit_log(&self) {
@@ -279,7 +320,9 @@ impl Struct {
 		dev_log!("ipc", "[PermissionManager] Audit log cleared");
 	}
 
-	pub async fn get_audit_log_stats(&self) -> (usize, Vec<(&'static str, usize)>) {
+	pub async fn get_audit_log_stats(
+		&self,
+	) -> (usize, Vec<(&'static str, usize)>) {
 		let audit_log = self.audit_log.read().await;
 
 		let mut type_counts:Vec<(&'static str, usize)> = vec![
@@ -303,7 +346,9 @@ impl Struct {
 				SecurityEventType::PerformanceAnomaly => "PerformanceAnomaly",
 			};
 
-			if let Some((_, count)) = type_counts.iter_mut().find(|(name, _)| *name == type_name) {
+			if let Some((_, count)) =
+				type_counts.iter_mut().find(|(name, _)| *name == type_name)
+			{
 				*count += 1;
 			}
 		}

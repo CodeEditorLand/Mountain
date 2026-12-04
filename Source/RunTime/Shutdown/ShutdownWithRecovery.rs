@@ -9,42 +9,68 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 impl ApplicationRunTime {
 	/// Shutdowns with recovery.
 	pub async fn ShutdownWithRecovery(&self) -> Result<(), CommonError> {
-		dev_log!("lifecycle", "[ApplicationRunTime] Initiating robust shutdown with recovery...");
+		dev_log!(
+			"lifecycle",
+			"[ApplicationRunTime] Initiating robust shutdown with recovery..."
+		);
 
 		let mut ShutdownErrors:Vec<String> = Vec::new();
 
 		match self.ShutdownCocoonWithRetry().await {
-			Ok(()) => dev_log!("lifecycle", "[ApplicationRunTime] Cocoon shutdown successful"),
+			Ok(()) => {
+				dev_log!(
+					"lifecycle",
+					"[ApplicationRunTime] Cocoon shutdown successful"
+				)
+			},
 
 			Err(Error) => {
-				ShutdownErrors.push(format!("Cocoon shutdown failed: {}", Error));
+				ShutdownErrors
+					.push(format!("Cocoon shutdown failed: {}", Error));
 
-				dev_log!("lifecycle", "warn: [ApplicationRunTime] Cocoon shutdown failed, continuing...");
+				dev_log!(
+					"lifecycle",
+					"warn: [ApplicationRunTime] Cocoon shutdown failed, \
+					 continuing..."
+				);
 			},
 		}
 
 		match self.DisposeTerminalsSafely().await {
-			Ok(()) => dev_log!("lifecycle", "[ApplicationRunTime] Terminal disposal successful"),
+			Ok(()) => {
+				dev_log!(
+					"lifecycle",
+					"[ApplicationRunTime] Terminal disposal successful"
+				)
+			},
 
 			Err(Error) => {
-				ShutdownErrors.push(format!("Terminal disposal failed: {}", Error));
+				ShutdownErrors
+					.push(format!("Terminal disposal failed: {}", Error));
 
 				dev_log!(
 					"lifecycle",
-					"warn: [ApplicationRunTime] Terminal disposal failed, continuing..."
+					"warn: [ApplicationRunTime] Terminal disposal failed, \
+					 continuing..."
 				);
 			},
 		}
 
 		match self.SaveApplicationState().await {
-			Ok(()) => dev_log!("lifecycle", "[ApplicationRunTime] Application state saved"),
+			Ok(()) => {
+				dev_log!(
+					"lifecycle",
+					"[ApplicationRunTime] Application state saved"
+				)
+			},
 
 			Err(Error) => {
 				ShutdownErrors.push(format!("State save failed: {}", Error));
 
 				dev_log!(
 					"lifecycle",
-					"warn: [ApplicationRunTime] Failed to save application state, continuing..."
+					"warn: [ApplicationRunTime] Failed to save application \
+					 state, continuing..."
 				);
 			},
 		}
@@ -53,7 +79,11 @@ impl ApplicationRunTime {
 
 		if !ShutdownErrors.is_empty() {
 			Err(CommonError::Unknown {
-				Description:format!("Shutdown completed with {} errors: {:?}", ShutdownErrors.len(), ShutdownErrors),
+				Description:format!(
+					"Shutdown completed with {} errors: {:?}",
+					ShutdownErrors.len(),
+					ShutdownErrors
+				),
 			})
 		} else {
 			Ok(())

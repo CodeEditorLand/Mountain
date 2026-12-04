@@ -7,13 +7,22 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	// Accept both a plain URI string and the object shape
 	// `{ uri: "..." }` that some VS Code callers emit.
 	let url_str = match Arguments.first() {
 		Some(Value::String(S)) => S.as_str(),
 
-		Some(Value::Object(Obj)) => Obj.get("uri").or_else(|| Obj.get("url")).and_then(|V| V.as_str()).unwrap_or(""),
+		Some(Value::Object(Obj)) => {
+			Obj.get("uri")
+				.or_else(|| Obj.get("url"))
+				.and_then(|V| V.as_str())
+				.unwrap_or("")
+		},
 
 		_ => return Ok(Value::Bool(false)),
 	};
@@ -51,9 +60,12 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			"uri": url_str,
 		});
 
-		if let Err(E) =
-			crate::Vine::Client::SendNotification::Fn("cocoon-main".to_owned(), "url:openExternal".to_owned(), Payload)
-				.await
+		if let Err(E) = crate::Vine::Client::SendNotification::Fn(
+			"cocoon-main".to_owned(),
+			"url:openExternal".to_owned(),
+			Payload,
+		)
+		.await
 		{
 			dev_log!("lifecycle", "warn: openExternal notify failed: {}", E);
 		}
@@ -109,13 +121,16 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	{
 		use std::process::Command;
 
-		let result = Command::new("open")
-			.arg(url_str)
-			.output()
-			.map_err(|Error| format!("Failed to execute open command: {}", Error))?;
+		let result =
+			Command::new("open").arg(url_str).output().map_err(|Error| {
+				format!("Failed to execute open command: {}", Error)
+			})?;
 
 		if !result.status.success() {
-			return Err(format!("Failed to open URL: {}", String::from_utf8_lossy(&result.stderr)));
+			return Err(format!(
+				"Failed to open URL: {}",
+				String::from_utf8_lossy(&result.stderr)
+			));
 		}
 	}
 
@@ -128,10 +143,15 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			.arg("start")
 			.arg(url_str)
 			.output()
-			.map_err(|Error| format!("Failed to execute start command: {}", Error))?;
+			.map_err(|Error| {
+				format!("Failed to execute start command: {}", Error)
+			})?;
 
 		if !result.status.success() {
-			return Err(format!("Failed to open URL: {}", String::from_utf8_lossy(&result.stderr)));
+			return Err(format!(
+				"Failed to open URL: {}",
+				String::from_utf8_lossy(&result.stderr)
+			));
 		}
 	}
 
@@ -164,7 +184,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		}
 
 		if !last_error.is_empty() {
-			return Err(format!("Failed to open URL with any handler: {}", last_error));
+			return Err(format!(
+				"Failed to open URL with any handler: {}",
+				last_error
+			));
 		}
 	}
 

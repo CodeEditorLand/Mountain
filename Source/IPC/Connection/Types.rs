@@ -47,10 +47,14 @@ pub enum ConnectionStatus {
 
 impl ConnectionStatus {
 	/// Check if connection is active
-	pub fn is_connected(&self) -> bool { matches!(self, ConnectionStatus::Connected) }
+	pub fn is_connected(&self) -> bool {
+		matches!(self, ConnectionStatus::Connected)
+	}
 
 	/// Check if connection has issues
-	pub fn has_issues(&self) -> bool { matches!(self, ConnectionStatus::Degraded | ConnectionStatus::Failed) }
+	pub fn has_issues(&self) -> bool {
+		matches!(self, ConnectionStatus::Degraded | ConnectionStatus::Failed)
+	}
 
 	/// Get human-readable description
 	pub fn description(&self) -> &'static str {
@@ -187,7 +191,9 @@ impl ConnectionHandle {
 	/// ## Returns
 	/// - `true`: Connection is healthy
 	/// - `false`: Connection is unhealthy
-	pub fn is_healthy(&self) -> bool { self.health_score > 50.0 && self.error_count < 5 }
+	pub fn is_healthy(&self) -> bool {
+		self.health_score > 50.0 && self.error_count < 5
+	}
 
 	/// Get connection age in seconds
 	pub fn age_seconds(&self) -> u64 {
@@ -232,11 +238,15 @@ impl ConnectionHandle {
 /// Helper trait to get duration since UNIX epoch for SystemTime
 trait SystemTimeExt {
 	/// Get the duration since UNIX epoch in seconds
-	fn duration_since_epoch_secs(&self) -> Result<u64, std::time::SystemTimeError>;
+	fn duration_since_epoch_secs(
+		&self,
+	) -> Result<u64, std::time::SystemTimeError>;
 }
 
 impl SystemTimeExt for std::time::SystemTime {
-	fn duration_since_epoch_secs(&self) -> Result<u64, std::time::SystemTimeError> {
+	fn duration_since_epoch_secs(
+		&self,
+	) -> Result<u64, std::time::SystemTimeError> {
 		self.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs())
 	}
 }
@@ -322,7 +332,8 @@ impl ConnectionStats {
 			return 100.0;
 		}
 
-		(self.healthy_connections as f64 / self.total_connections as f64) * 100.0
+		(self.healthy_connections as f64 / self.total_connections as f64)
+			* 100.0
 	}
 
 	/// Check if pool is under stress
@@ -334,7 +345,9 @@ impl ConnectionStats {
 	/// ## Returns
 	/// - `true`: Pool is under stress
 	/// - `false`: Pool is healthy
-	pub fn is_under_stress(&self) -> bool { self.utilization() > 80.0 || self.health_percentage() < 70.0 }
+	pub fn is_under_stress(&self) -> bool {
+		self.utilization() > 80.0 || self.health_percentage() < 70.0
+	}
 
 	/// Get a human-readable status summary
 	pub fn summary(&self) -> String {
@@ -356,20 +369,38 @@ mod tests {
 
 	#[test]
 	fn test_connection_status_from_bool() {
-		assert!(matches!(ConnectionStatus::from(true), ConnectionStatus::Connected));
+		assert!(matches!(
+			ConnectionStatus::from(true),
+			ConnectionStatus::Connected
+		));
 
-		assert!(matches!(ConnectionStatus::from(false), ConnectionStatus::Disconnected));
+		assert!(matches!(
+			ConnectionStatus::from(false),
+			ConnectionStatus::Disconnected
+		));
 	}
 
 	#[test]
 	fn test_connection_status_description() {
-		assert_eq!(ConnectionStatus::Connected.description(), "Connected and healthy");
+		assert_eq!(
+			ConnectionStatus::Connected.description(),
+			"Connected and healthy"
+		);
 
-		assert_eq!(ConnectionStatus::Disconnected.description(), "Disconnected");
+		assert_eq!(
+			ConnectionStatus::Disconnected.description(),
+			"Disconnected"
+		);
 
-		assert_eq!(ConnectionStatus::Degraded.description(), "Degraded - experiencing issues");
+		assert_eq!(
+			ConnectionStatus::Degraded.description(),
+			"Degraded - experiencing issues"
+		);
 
-		assert_eq!(ConnectionStatus::Failed.description(), "Failed - connection lost");
+		assert_eq!(
+			ConnectionStatus::Failed.description(),
+			"Failed - connection lost"
+		);
 	}
 
 	#[test]

@@ -15,7 +15,11 @@ use tauri::Runtime;
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Languages.GetAll" => {
 			crate::effect!(run_time, {
@@ -35,7 +39,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Guard.clone()
 				};
 
-				let mut merged:HashMap<String, serde_json::Map<String, Value>> = HashMap::new();
+				let mut merged:HashMap<String, serde_json::Map<String, Value>> =
+					HashMap::new();
 
 				for Dto in Snapshot.values() {
 					let Contributes = match Dto.Contributes.as_ref() {
@@ -43,7 +48,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						None => continue,
 					};
 
-					let Languages = Contributes.get("languages").and_then(Value::as_array);
+					let Languages =
+						Contributes.get("languages").and_then(Value::as_array);
 
 					let Some(Languages) = Languages else { continue };
 
@@ -53,41 +59,59 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 							_ => continue,
 						};
 
-						let Existing = merged.entry(Id.clone()).or_insert_with(|| {
-							let mut seed = serde_json::Map::new();
+						let Existing =
+							merged.entry(Id.clone()).or_insert_with(|| {
+								let mut seed = serde_json::Map::new();
 
-							seed.insert("id".to_string(), json!(Id));
+								seed.insert("id".to_string(), json!(Id));
 
-							seed.insert("aliases".to_string(), json!([]));
+								seed.insert("aliases".to_string(), json!([]));
 
-							seed.insert("extensions".to_string(), json!([]));
+								seed.insert(
+									"extensions".to_string(),
+									json!([]),
+								);
 
-							seed.insert("filenames".to_string(), json!([]));
+								seed.insert("filenames".to_string(), json!([]));
 
-							seed.insert("filenamePatterns".to_string(), json!([]));
+								seed.insert(
+									"filenamePatterns".to_string(),
+									json!([]),
+								);
 
-							seed.insert("mimetypes".to_string(), json!([]));
+								seed.insert("mimetypes".to_string(), json!([]));
 
-							seed.insert("configuration".to_string(), Value::Null);
+								seed.insert(
+									"configuration".to_string(),
+									Value::Null,
+								);
 
-							seed
-						});
+								seed
+							});
 
-						let merge_array = |target:&mut serde_json::Map<String, Value>, key:&str, incoming:&Value| {
-							let Some(incoming_arr) = incoming.get(key).and_then(Value::as_array) else {
-								return;
-							};
+						let merge_array =
+							|target:&mut serde_json::Map<String, Value>,
+							 key:&str,
+							 incoming:&Value| {
+								let Some(incoming_arr) =
+									incoming.get(key).and_then(Value::as_array)
+								else {
+									return;
+								};
 
-							let bucket = target.entry(key.to_string()).or_insert_with(|| json!([]));
+								let bucket = target
+									.entry(key.to_string())
+									.or_insert_with(|| json!([]));
 
-							if let Some(bucket_arr) = bucket.as_array_mut() {
-								for v in incoming_arr {
-									if !bucket_arr.iter().any(|e| e == v) {
-										bucket_arr.push(v.clone());
+								if let Some(bucket_arr) = bucket.as_array_mut()
+								{
+									for v in incoming_arr {
+										if !bucket_arr.iter().any(|e| e == v) {
+											bucket_arr.push(v.clone());
+										}
 									}
 								}
-							}
-						};
+							};
 
 						merge_array(Existing, "aliases", Entry);
 
@@ -99,17 +123,29 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 						merge_array(Existing, "mimetypes", Entry);
 
-						if Existing.get("configuration").map(Value::is_null).unwrap_or(true) {
+						if Existing
+							.get("configuration")
+							.map(Value::is_null)
+							.unwrap_or(true)
+						{
 							if let Some(cfg) = Entry.get("configuration") {
-								Existing.insert("configuration".to_string(), cfg.clone());
+								Existing.insert(
+									"configuration".to_string(),
+									cfg.clone(),
+								);
 							}
 						}
 					}
 				}
 
-				let result:Vec<Value> = merged.into_values().map(Value::Object).collect();
+				let result:Vec<Value> =
+					merged.into_values().map(Value::Object).collect();
 
-				dev_log!("ipc", "[Languages.GetAll] returning {} languages", result.len());
+				dev_log!(
+					"ipc",
+					"[Languages.GetAll] returning {} languages",
+					result.len()
+				);
 
 				Ok(json!(result))
 			})

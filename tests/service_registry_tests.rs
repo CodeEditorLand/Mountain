@@ -20,9 +20,14 @@ fn test_service_registration() {
 
 	let registry = ServiceRegistry::new();
 
-	registry.register("code.editor.land".to_string(), 8080, Some("/health".to_string()));
+	registry.register(
+		"code.editor.land".to_string(),
+		8080,
+		Some("/health".to_string()),
+	);
 
-	let service = registry.lookup("code.editor.land").expect("Service not found");
+	let service =
+		registry.lookup("code.editor.land").expect("Service not found");
 
 	assert_eq!(service.port, 8080);
 
@@ -160,7 +165,13 @@ fn test_default_tls_port() {
 
 	let registry = ServiceRegistry::new();
 
-	registry.register_with_options("secure.service.land".to_string(), 8080, None, true, None);
+	registry.register_with_options(
+		"secure.service.land".to_string(),
+		8080,
+		None,
+		true,
+		None,
+	);
 
 	let service = registry.lookup("secure.service.land").unwrap();
 
@@ -201,7 +212,11 @@ async fn test_service_health_check_with_running_server() {
 
 	let registry = ServiceRegistry::new();
 
-	registry.register("health-test.land".to_string(), port, Some("/".to_string()));
+	registry.register(
+		"health-test.land".to_string(),
+		port,
+		Some("/".to_string()),
+	);
 
 	// Perform health check
 	let result = registry.health_check("health-test.land").await;
@@ -291,7 +306,11 @@ fn test_concurrent_service_registration() {
 	for i in 0..10 {
 		let name = format!("service{}.land", i);
 
-		assert!(registry_arc.lookup(&name).is_some(), "{} should be registered", name);
+		assert!(
+			registry_arc.lookup(&name).is_some(),
+			"{} should be registered",
+			name
+		);
 	}
 }
 
@@ -339,9 +358,21 @@ fn test_uses_tls() {
 
 	let registry = ServiceRegistry::new();
 
-	registry.register_with_options("secure.land".to_string(), 8080, None, true, None);
+	registry.register_with_options(
+		"secure.land".to_string(),
+		8080,
+		None,
+		true,
+		None,
+	);
 
-	registry.register_with_options("insecure.land".to_string(), 8081, None, false, None);
+	registry.register_with_options(
+		"insecure.land".to_string(),
+		8081,
+		None,
+		false,
+		None,
+	);
 
 	assert!(registry.uses_tls("secure.land"));
 
@@ -369,7 +400,11 @@ fn test_custom_health_check_path() {
 
 	let registry = ServiceRegistry::new();
 
-	registry.register("custom.land".to_string(), 8080, Some("/custom/health".to_string()));
+	registry.register(
+		"custom.land".to_string(),
+		8080,
+		Some("/custom/health".to_string()),
+	);
 
 	let service = registry.lookup("custom.land").unwrap();
 
@@ -472,7 +507,11 @@ fn test_large_number_of_services() {
 	for i in 0..100 {
 		let name = format!("service{}.editor.land", i);
 
-		assert!(registry.lookup(&name).is_some(), "{} should be registered", name);
+		assert!(
+			registry.lookup(&name).is_some(),
+			"{} should be registered",
+			name
+		);
 	}
 
 	let services = registry.all_services();

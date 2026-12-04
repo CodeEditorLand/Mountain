@@ -55,7 +55,8 @@ pub fn Begin() -> Option<Probe> {
 		return None;
 	}
 
-	let Shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
+	let Shell =
+		std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
 
 	// `-i` (interactive) loads `~/.zshrc` / `~/.bashrc` where users
 	// typically extend PATH. `-l` (login) loads `~/.zprofile` /
@@ -74,7 +75,12 @@ pub fn Begin() -> Option<Probe> {
 		// the worst-case main-thread stall under one frame of perceived
 		// launch delay; the merge must stay on the single-threaded boot
 		// path because `set_var` is unsound once Tokio workers exist.
-		Ok(Child) => Some(Probe { Child, Deadline:std::time::Instant::now() + Duration::from_millis(800) }),
+		Ok(Child) => {
+			Some(Probe {
+				Child,
+				Deadline:std::time::Instant::now() + Duration::from_millis(800),
+			})
+		},
 
 		Err(_) => None,
 	}
@@ -119,7 +125,9 @@ impl Probe {
 		};
 
 		for Line in Text.lines() {
-			let Some((Key, Value)) = Line.split_once('=') else { continue };
+			let Some((Key, Value)) = Line.split_once('=') else {
+				continue;
+			};
 
 			let Key = Key.trim();
 

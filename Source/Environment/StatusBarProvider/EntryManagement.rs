@@ -20,9 +20,14 @@ pub(super) async fn set_status_bar_entry_impl(
 
 	entry:StatusBarEntryDTO,
 ) -> Result<(), CommonError> {
-	dev_log!("lifecycle", "[StatusBarProvider] Setting entry: {}", entry.EntryIdentifier);
+	dev_log!(
+		"lifecycle",
+		"[StatusBarProvider] Setting entry: {}",
+		entry.EntryIdentifier
+	);
 
-	let mut items_guard = env.ApplicationState.Feature.Markers.ActiveStatusBarItems.lock();
+	let mut items_guard =
+		env.ApplicationState.Feature.Markers.ActiveStatusBarItems.lock();
 
 	items_guard.insert(entry.EntryIdentifier.clone(), entry.clone());
 
@@ -45,7 +50,9 @@ pub(super) async fn set_status_bar_entry_impl(
 
 	env.ApplicationHandle
 		.emit(SkyEvent::StatusBarSetEntry.AsStr(), payload)
-		.map_err(|error| CommonError::UserInterfaceInteraction { Reason:error.to_string() })
+		.map_err(|error| {
+			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+		})
 }
 
 /// Removes a status bar item from the UI.
@@ -54,7 +61,11 @@ pub(super) async fn dispose_status_bar_entry_impl(
 
 	entry_identifier:String,
 ) -> Result<(), CommonError> {
-	dev_log!("lifecycle", "[StatusBarProvider] Disposing entry: {}", entry_identifier);
+	dev_log!(
+		"lifecycle",
+		"[StatusBarProvider] Disposing entry: {}",
+		entry_identifier
+	);
 
 	env.ApplicationState
 		.Feature
@@ -64,6 +75,11 @@ pub(super) async fn dispose_status_bar_entry_impl(
 		.remove(&entry_identifier);
 
 	env.ApplicationHandle
-		.emit(SkyEvent::StatusBarDisposeEntry.AsStr(), json!({ "id": entry_identifier }))
-		.map_err(|error| CommonError::UserInterfaceInteraction { Reason:error.to_string() })
+		.emit(
+			SkyEvent::StatusBarDisposeEntry.AsStr(),
+			json!({ "id": entry_identifier }),
+		)
+		.map_err(|error| {
+			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+		})
 }

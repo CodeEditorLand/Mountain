@@ -3,4 +3,6 @@
 
 #[inline]
 /// Fn.
-pub const fn Fn() -> bool { cfg!(feature = "Development") || cfg!(debug_assertions) }
+pub const fn Fn() -> bool {
+	cfg!(feature = "Development") || cfg!(debug_assertions)
+}

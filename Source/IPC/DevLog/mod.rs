@@ -124,10 +124,20 @@ macro_rules! dev_log {
 #[macro_export]
 macro_rules! otel_span {
 	($Name:expr, $Start:expr, $Attrs:expr) => {
-		$crate::IPC::DevLog::EmitOTLPSpan::Fn($Name, $Start, $crate::IPC::DevLog::NowNano::Fn(), $Attrs)
+		$crate::IPC::DevLog::EmitOTLPSpan::Fn(
+			$Name,
+			$Start,
+			$crate::IPC::DevLog::NowNano::Fn(),
+			$Attrs,
+		)
 	};
 
 	($Name:expr, $Start:expr) => {
-		$crate::IPC::DevLog::EmitOTLPSpan::Fn($Name, $Start, $crate::IPC::DevLog::NowNano::Fn(), &[])
+		$crate::IPC::DevLog::EmitOTLPSpan::Fn(
+			$Name,
+			$Start,
+			$crate::IPC::DevLog::NowNano::Fn(),
+			&[],
+		)
 	};
 }

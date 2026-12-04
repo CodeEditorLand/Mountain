@@ -54,7 +54,10 @@ use std::sync::Arc;
 use serde_json::Value;
 use tauri::{State, command};
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 
 /// A specific Tauri command handler for the UI to send back the result of a
 /// request-response interaction (like a dialog or message box).
@@ -76,7 +79,11 @@ pub async fn ResolveUIRequest(
 
 	if let Some(Sender) = Sender {
 		if Sender.send(Ok(Result)).is_err() {
-			let ErrorMessage = format!("Failed to send result for UI request '{}': receiver was dropped.", RequestID);
+			let ErrorMessage = format!(
+				"Failed to send result for UI request '{}': receiver was \
+				 dropped.",
+				RequestID
+			);
 
 			dev_log!("ipc", "error: {}", ErrorMessage);
 
@@ -85,7 +92,8 @@ pub async fn ResolveUIRequest(
 	} else {
 		dev_log!(
 			"ipc",
-			"warn: [Track/UIRequest] Received a result for an unknown or timed-out UI request ID: {}",
+			"warn: [Track/UIRequest] Received a result for an unknown or \
+			 timed-out UI request ID: {}",
 			RequestID
 		);
 	}

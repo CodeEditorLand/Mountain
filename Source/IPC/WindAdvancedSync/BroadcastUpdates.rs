@@ -8,11 +8,18 @@ use crate::{
 	dev_log,
 };
 
-pub(crate) async fn Fn(Sync:&WindAdvancedSync, updates:Vec<RealTimeUpdate>) -> Result<(), String> {
+pub(crate) async fn Fn(
+	Sync:&WindAdvancedSync,
+
+	updates:Vec<RealTimeUpdate>,
+) -> Result<(), String> {
 	for update in updates {
 		// Get subscribers for this target
 		let subscribers = {
-			let rt = Sync.real_time_updates.lock().unwrap_or_else(|e| e.into_inner());
+			let rt = Sync
+				.real_time_updates
+				.lock()
+				.unwrap_or_else(|e| e.into_inner());
 
 			rt.Subscribers.get(&update.target).cloned()
 		};
@@ -26,7 +33,13 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync, updates:Vec<RealTimeUpdate>) -> R
 					.ApplicationHandle
 					.emit(&format!("real-time-update-{}", subscriber), &update)
 				{
-					dev_log!("ipc", "error: [WindAdvancedSync] Failed to broadcast to {}: {}", subscriber, e);
+					dev_log!(
+						"ipc",
+						"error: [WindAdvancedSync] Failed to broadcast to {}: \
+						 {}",
+						subscriber,
+						e
+					);
 				}
 			}
 		}

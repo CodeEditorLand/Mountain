@@ -81,11 +81,17 @@ impl Struct {
 			1.0
 		};
 
-		self.health_score = (self.health_score * 0.7 + success_rate * 100.0 * 0.3).max(0.0).min(100.0);
+		self.health_score = (self.health_score * 0.7
+			+ success_rate * 100.0 * 0.3)
+			.max(0.0)
+			.min(100.0);
 	}
 
 	pub fn is_healthy(&self) -> bool {
-		self.health_score > 50.0 && self.error_count < 5 && self.is_active && self.age().as_secs() < 300
+		self.health_score > 50.0
+			&& self.error_count < 5
+			&& self.is_active
+			&& self.age().as_secs() < 300
 	}
 
 	pub fn age(&self) -> Duration { self.created_at.elapsed() }

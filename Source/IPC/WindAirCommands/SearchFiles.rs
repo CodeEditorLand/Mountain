@@ -2,7 +2,12 @@
 //! and shape hits into `SearchResultsDTO::Struct`.
 
 use crate::{
-	IPC::WindAirCommands::{FileResultDTO, GetAirAddress, GetOrCreateAirClient, SearchResultsDTO},
+	IPC::WindAirCommands::{
+		FileResultDTO,
+		GetAirAddress,
+		GetOrCreateAirClient,
+		SearchResultsDTO,
+	},
 	dev_log,
 };
 

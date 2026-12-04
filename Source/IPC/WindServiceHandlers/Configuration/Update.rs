@@ -6,11 +6,18 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	use CommonLibrary::{
 		Configuration::{
 			ConfigurationProvider::ConfigurationProvider,
-			DTO::{ConfigurationOverridesDTO::ConfigurationOverridesDTO, ConfigurationTarget::ConfigurationTarget},
+			DTO::{
+				ConfigurationOverridesDTO::ConfigurationOverridesDTO,
+				ConfigurationTarget::ConfigurationTarget,
+			},
 		},
 		Environment::Requires::Requires,
 	};
@@ -21,7 +28,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		.as_str()
 		.ok_or("Configuration key must be a string".to_string())?;
 
-	let value = Arguments.get(1).ok_or("Missing configuration value".to_string())?.clone();
+	let value = Arguments
+		.get(1)
+		.ok_or("Missing configuration value".to_string())?
+		.clone();
 
 	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
 
@@ -34,7 +44,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			None,
 		)
 		.await
-		.map_err(|Error| format!("Failed to update configuration: {}", Error))?;
+		.map_err(|Error| {
+			format!("Failed to update configuration: {}", Error)
+		})?;
 
 	dev_log!("config", "updated: {}", key);
 

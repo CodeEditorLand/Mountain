@@ -6,7 +6,11 @@ use ::Vine::Generated::{ClearOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:ClearOutputRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:ClearOutputRequest,
+) -> Result<Response<Empty>, Status> {
 	let _ = Service
 		.environment
 		.ApplicationHandle

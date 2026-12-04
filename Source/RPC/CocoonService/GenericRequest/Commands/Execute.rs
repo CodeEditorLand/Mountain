@@ -5,14 +5,27 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub async fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
-	let CommandId = Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+pub async fn Fn(
+	RequestId:u64,
+
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
+	let CommandId =
+		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Arg = Params.get("arg").cloned().unwrap_or(Value::Null);
 
 	match Env.ExecuteCommand(CommandId, Arg).await {
 		Ok(V) => super::super::FileSystem::OkResponse(RequestId, &V),
 
-		Err(Error) => super::super::FileSystem::ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => {
+			super::super::FileSystem::ErrResponse(
+				RequestId,
+				-32000,
+				Error.to_string(),
+			)
+		},
 	}
 }

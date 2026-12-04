@@ -41,7 +41,8 @@ where
 		Err(Err) => {
 			dev_log!(
 				"lifecycle",
-				"error: Command execution failed: {} (duration: {:?}, error: {})",
+				"error: Command execution failed: {} (duration: {:?}, error: \
+				 {})",
 				CommandName,
 				Start.elapsed(),
 				Err
@@ -54,7 +55,11 @@ where
 
 #[cfg(not(feature = "Telemetry"))]
 /// Public entry point for this module.
-pub async fn Fn<F, T>(_CommandName:&str, Operation:F) -> Result<T, CommonError>
+pub async fn Fn<F, T>(
+	_CommandName:&str,
+
+	Operation:F,
+) -> Result<T, CommonError>
 where
 	F: std::future::Future<Output = Result<T, CommonError>>, {
 	Operation.await

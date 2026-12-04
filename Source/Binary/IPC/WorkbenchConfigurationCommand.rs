@@ -82,15 +82,21 @@ pub async fn MountainGetWorkbenchConfiguration(
 ) -> Result<Value, String> {
 	dev_log!("ipc", "[IPC] [WorkbenchConfig] Request received.");
 
-	dev_log!("ipc", "[IPC] [WorkbenchConfig] Constructing sandbox configuration...");
+	dev_log!(
+		"ipc",
+		"[IPC] [WorkbenchConfig] Constructing sandbox configuration..."
+	);
 
-	let Config = InitializationData::ConstructSandboxConfiguration(&ApplicationHandle, State.inner())
-		.await
-		.map_err(|Error| {
-			dev_log!("ipc", "[IPC] [WorkbenchConfig] Failed: {}", Error);
+	let Config = InitializationData::ConstructSandboxConfiguration(
+		&ApplicationHandle,
+		State.inner(),
+	)
+	.await
+	.map_err(|Error| {
+		dev_log!("ipc", "[IPC] [WorkbenchConfig] Failed: {}", Error);
 
-			Error.to_string()
-		})?;
+		Error.to_string()
+	})?;
 
 	dev_log!("ipc", "[IPC] [WorkbenchConfig] Success. Returning payload.");
 

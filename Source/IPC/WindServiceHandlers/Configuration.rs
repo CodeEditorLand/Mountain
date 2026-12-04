@@ -8,16 +8,24 @@ use CommonLibrary::Configuration::DTO::{
 	ConfigurationTarget as ConfigurationTargetModule,
 };
 
-type ConfigurationOverridesDTO = ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
+type ConfigurationOverridesDTO =
+	ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
 
 type ConfigurationTarget = ConfigurationTargetModule::ConfigurationTarget;
 
-use CommonLibrary::{Configuration::ConfigurationProvider::ConfigurationProvider, Environment::Requires::Requires};
+use CommonLibrary::{
+	Configuration::ConfigurationProvider::ConfigurationProvider,
+	Environment::Requires::Requires,
+};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 /// Handler for configuration get requests
-pub async fn ConfigurationGet(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn ConfigurationGet(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing configuration key".to_string())?
@@ -27,7 +35,10 @@ pub async fn ConfigurationGet(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Val
 	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
 
 	let value = provider
-		.GetConfigurationValue(Some(key.to_string()), ConfigurationOverridesDTO::default())
+		.GetConfigurationValue(
+			Some(key.to_string()),
+			ConfigurationOverridesDTO::default(),
+		)
 		.await
 		.map_err(|Error| format!("Failed to get configuration: {}", Error))?;
 
@@ -37,14 +48,21 @@ pub async fn ConfigurationGet(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Val
 }
 
 /// Handler for configuration update requests
-pub async fn ConfigurationUpdate(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn ConfigurationUpdate(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing configuration key".to_string())?
 		.as_str()
 		.ok_or("Configuration key must be a string".to_string())?;
 
-	let value = Arguments.get(1).ok_or("Missing configuration value".to_string())?.clone();
+	let value = Arguments
+		.get(1)
+		.ok_or("Missing configuration value".to_string())?
+		.clone();
 
 	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
 
@@ -57,7 +75,9 @@ pub async fn ConfigurationUpdate(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<
 			None,
 		)
 		.await
-		.map_err(|Error| format!("Failed to update configuration: {}", Error))?;
+		.map_err(|Error| {
+			format!("Failed to update configuration: {}", Error)
+		})?;
 
 	dev_log!("config", "updated: {}", key);
 
@@ -65,13 +85,19 @@ pub async fn ConfigurationUpdate(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<
 }
 
 /// Handler for workbench configuration requests
-pub async fn WorkbenchConfiguration(RunTime:Arc<ApplicationRunTime>, _Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn WorkbenchConfiguration(
+	RunTime:Arc<ApplicationRunTime>,
+
+	_Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
 
 	let config = provider
 		.GetConfigurationValue(None, ConfigurationOverridesDTO::default())
 		.await
-		.map_err(|Error| format!("Failed to get workbench configuration: {}", Error))?;
+		.map_err(|Error| {
+			format!("Failed to get workbench configuration: {}", Error)
+		})?;
 
 	dev_log!("config", "workbench config retrieved");
 
@@ -79,14 +105,20 @@ pub async fn WorkbenchConfiguration(RunTime:Arc<ApplicationRunTime>, _Arguments:
 }
 
 /// Handler for environment get requests
-pub async fn EnvironmentGet(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn EnvironmentGet(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing environment key".to_string())?
 		.as_str()
 		.ok_or("Environment key must be a string".to_string())?;
 
-	let value = std::env::var(key).map_err(|Error| format!("Failed to get environment variable: {}", Error))?;
+	let value = std::env::var(key).map_err(|Error| {
+		format!("Failed to get environment variable: {}", Error)
+	})?;
 
 	dev_log!("config", "env_get: {}", key);
 

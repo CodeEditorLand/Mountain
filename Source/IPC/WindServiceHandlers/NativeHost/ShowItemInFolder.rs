@@ -7,7 +7,11 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let path_str = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?
@@ -26,11 +30,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	{
 		use std::process::Command;
 
-		let result = Command::new("open")
-			.arg("-R")
-			.arg(&path)
-			.output()
-			.map_err(|Error| format!("Failed to execute open command: {}", Error))?;
+		let result =
+			Command::new("open").arg("-R").arg(&path).output().map_err(
+				|Error| format!("Failed to execute open command: {}", Error),
+			)?;
 
 		if !result.status.success() {
 			return Err(format!(
@@ -48,7 +51,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			.arg("/select,")
 			.arg(&path)
 			.output()
-			.map_err(|Error| format!("Failed to execute explorer command: {}", Error))?;
+			.map_err(|Error| {
+				format!("Failed to execute explorer command: {}", Error)
+			})?;
 
 		if !result.status.success() {
 			return Err(format!(
@@ -62,7 +67,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	{
 		use std::process::Command;
 
-		let file_managers = ["nautilus", "dolphin", "thunar", "pcmanfm", "nemo"];
+		let file_managers =
+			["nautilus", "dolphin", "thunar", "pcmanfm", "nemo"];
 
 		let mut last_error = String::new();
 
@@ -87,7 +93,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		}
 
 		if !last_error.is_empty() {
-			return Err(format!("Failed to show item in folder with any file manager: {}", last_error));
+			return Err(format!(
+				"Failed to show item in folder with any file manager: {}",
+				last_error
+			));
 		}
 	}
 

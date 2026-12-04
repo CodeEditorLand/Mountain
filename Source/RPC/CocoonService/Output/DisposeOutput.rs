@@ -6,7 +6,11 @@ use ::Vine::Generated::{DisposeOutputRequest, Empty};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:DisposeOutputRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:DisposeOutputRequest,
+) -> Result<Response<Empty>, Status> {
 	let _ = Service
 		.environment
 		.ApplicationHandle

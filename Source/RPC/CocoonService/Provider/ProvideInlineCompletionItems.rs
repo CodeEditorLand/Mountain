@@ -15,7 +15,11 @@ use CommonLibrary::LanguageFeature::{
 	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
 };
 use serde_json::json;
-use ::Vine::Generated::{InlineCompletionItem, ProvideInlineCompletionRequest, ProvideInlineCompletionResponse};
+use ::Vine::Generated::{
+	InlineCompletionItem,
+	ProvideInlineCompletionRequest,
+	ProvideInlineCompletionResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -41,7 +45,8 @@ pub async fn Fn(
 		Character
 	);
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let PositionDTO_ = PositionDTO { LineNumber:Line, Column:Character };
 
@@ -52,14 +57,23 @@ pub async fn Fn(
 			.unwrap_or(""),
 	});
 
-	let Forward = Service
-		.environment
-		.ProvideInlineCompletionItems(DocumentURI, PositionDTO_, Context);
+	let Forward = Service.environment.ProvideInlineCompletionItems(
+		DocumentURI,
+		PositionDTO_,
+		Context,
+	);
 
-	let Outcome = match Service.RunCancellable("ProvideInlineCompletionItems", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideInlineCompletionItems", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideInlineCompletionResponse::default())),
+		None => {
+			return Ok(Response::new(
+				ProvideInlineCompletionResponse::default(),
+			));
+		},
 	};
 
 	match Outcome {
@@ -88,13 +102,18 @@ pub async fn Fn(
 						false => {},
 					}
 
-					let IsSnippet = Item.get("isSnippet").and_then(|V| V.as_bool()).unwrap_or(false);
+					let IsSnippet = Item
+						.get("isSnippet")
+						.and_then(|V| V.as_bool())
+						.unwrap_or(false);
 
 					let Command = Item
 						.get("command")
 						.and_then(|V| V.get("command"))
 						.and_then(|V| V.as_str())
-						.or_else(|| Item.get("command").and_then(|V| V.as_str()))
+						.or_else(|| {
+							Item.get("command").and_then(|V| V.as_str())
+						})
 						.unwrap_or("")
 						.to_string();
 
@@ -102,7 +121,8 @@ pub async fn Fn(
 					// PascalCase.
 					Some(InlineCompletionItem {
 						insert_text:InsertText.to_string(),
-						range:None, // Range hydration deferred to Mountain's provider impl
+						range:None, /* Range hydration deferred to Mountain's
+						             * provider impl */
 						command:Command,
 						is_snippet:IsSnippet,
 					})
@@ -112,10 +132,16 @@ pub async fn Fn(
 			Ok(Response::new(ProvideInlineCompletionResponse { items:Items }))
 		},
 
-		Ok(None) => Ok(Response::new(ProvideInlineCompletionResponse::default())),
+		Ok(None) => {
+			Ok(Response::new(ProvideInlineCompletionResponse::default()))
+		},
 
 		Err(Error) => {
-			dev_log!("provider", "warn: [ProvideInlineCompletionItems] provider error: {}", Error);
+			dev_log!(
+				"provider",
+				"warn: [ProvideInlineCompletionItems] provider error: {}",
+				Error
+			);
 
 			Ok(Response::new(ProvideInlineCompletionResponse::default()))
 		},

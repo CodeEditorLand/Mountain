@@ -5,7 +5,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::{ActionEffect::ActionEffect, ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait},
+	Effect::{
+		ActionEffect::ActionEffect,
+		ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait,
+	},
 	Environment::Requires::Requires,
 	Error::CommonError::CommonError,
 };
@@ -23,14 +26,26 @@ impl ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
+
 		<Self as CommonLibrary::Environment::HasEnvironment::HasEnvironment>::EnvironmentType:
 			Requires<TCapabilityProvider>,
+
 		TError: From<CommonError> + Send + Sync + 'static,
-		TOutput: Send + Sync + 'static, {
-		tokio::time::timeout(Timeout, ApplicationRunTimeTrait::Run(self, Effect))
-			.await
-			.map_err(|_| {
-				CommonError::Unknown { Description:format!("Effect execution timed out after {:?}", Timeout) }.into()
-			})?
+
+	TOutput: Send + Sync + 'static,{
+		tokio::time::timeout(
+			Timeout,
+			ApplicationRunTimeTrait::Run(self, Effect),
+		)
+		.await
+		.map_err(|_| {
+			CommonError::Unknown {
+				Description:format!(
+					"Effect execution timed out after {:?}",
+					Timeout
+				),
+			}
+			.into()
+		})?
 	}
 }

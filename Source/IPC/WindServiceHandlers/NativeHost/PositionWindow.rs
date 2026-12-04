@@ -6,7 +6,11 @@
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-pub fn Fn(ApplicationHandle:&AppHandle, Arguments:&[Value]) -> Result<Value, String> {
+pub fn Fn(
+	ApplicationHandle:&AppHandle,
+
+	Arguments:&[Value],
+) -> Result<Value, String> {
 	if let Some(Rect) = Arguments.first() {
 		let X = Rect.get("x").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
 
@@ -17,10 +21,14 @@ pub fn Fn(ApplicationHandle:&AppHandle, Arguments:&[Value]) -> Result<Value, Str
 		let H = Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
 		if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-			let _ = Window.set_position(tauri::Position::Physical(tauri::PhysicalPosition { x:X, y:Y }));
+			let _ = Window.set_position(tauri::Position::Physical(
+				tauri::PhysicalPosition { x:X, y:Y },
+			));
 
 			if W > 0 && H > 0 {
-				let _ = Window.set_size(tauri::Size::Physical(tauri::PhysicalSize { width:W, height:H }));
+				let _ = Window.set_size(tauri::Size::Physical(
+					tauri::PhysicalSize { width:W, height:H },
+				));
 			}
 		}
 	}

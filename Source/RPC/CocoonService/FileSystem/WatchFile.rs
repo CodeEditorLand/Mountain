@@ -22,16 +22,31 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 static WATCH_SEQ:AtomicU64 = AtomicU64::new(1);
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:WatchFileRequest) -> Result<Response<Empty>, Status> {
-	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("").to_string();
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:WatchFileRequest,
+) -> Result<Response<Empty>, Status> {
+	let URI = Request
+		.uri
+		.as_ref()
+		.map(|U| U.value.as_str())
+		.unwrap_or("")
+		.to_string();
 
 	if URI.is_empty() {
 		return Ok(Response::new(Empty {}));
 	}
 
-	let Handle = format!("grpc-watch-{}", WATCH_SEQ.fetch_add(1, Ordering::Relaxed));
+	let Handle =
+		format!("grpc-watch-{}", WATCH_SEQ.fetch_add(1, Ordering::Relaxed));
 
-	dev_log!("filewatcher", "[CocoonService] watch_file handle={} uri={}", Handle, URI);
+	dev_log!(
+		"filewatcher",
+		"[CocoonService] watch_file handle={} uri={}",
+		Handle,
+		URI
+	);
 
 	let Root = if let Ok(Url) = url::Url::parse(&URI) {
 		Url.to_file_path().unwrap_or_else(|_| PathBuf::from(&URI))

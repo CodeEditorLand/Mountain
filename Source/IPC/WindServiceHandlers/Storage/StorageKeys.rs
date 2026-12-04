@@ -16,7 +16,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.await
 		.map_err(|Error| format!("storage:keys failed: {}", Error))?;
 
-	let Keys:Vec<String> = Storage.as_object().map(|O| O.keys().cloned().collect()).unwrap_or_default();
+	let Keys:Vec<String> = Storage
+		.as_object()
+		.map(|O| O.keys().cloned().collect())
+		.unwrap_or_default();
 
 	Ok(json!(Keys))
 }

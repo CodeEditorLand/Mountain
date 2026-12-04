@@ -228,11 +228,15 @@ use CommonLibrary::Configuration::DTO::{
 	ConfigurationTarget as ConfigurationTargetModule,
 };
 
-type ConfigurationOverridesDTO = ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
+type ConfigurationOverridesDTO =
+	ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
 
 type ConfigurationTarget = ConfigurationTargetModule::ConfigurationTarget;
 
-use CommonLibrary::{Configuration::ConfigurationProvider::ConfigurationProvider, Environment::Requires::Requires};
+use CommonLibrary::{
+	Configuration::ConfigurationProvider::ConfigurationProvider,
+	Environment::Requires::Requires,
+};
 use sha2::Digest;
 
 use crate::{
@@ -252,14 +256,22 @@ pub struct ConfigurationBridge {
 impl ConfigurationBridge {
 	/// Create a new configuration bridge
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {
-		dev_log!("config", "[ConfigurationBridge] Creating configuration bridge");
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Creating configuration bridge"
+		);
 
 		Self { runtime }
 	}
 
 	/// Get Wind-compatible desktop configuration
-	pub async fn get_wind_desktop_configuration(&self) -> Result<WindDesktopConfiguration, String> {
-		dev_log!("config", "[ConfigurationBridge] Getting Wind desktop configuration");
+	pub async fn get_wind_desktop_configuration(
+		&self,
+	) -> Result<WindDesktopConfiguration, String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Getting Wind desktop configuration"
+		);
 
 		// Get the current Mountain configuration
 		let mountain_config = self.get_mountain_configuration().await?;
@@ -267,7 +279,9 @@ impl ConfigurationBridge {
 		// Convert to Wind format using the service adapter
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
-		let wind_config = service_adapter.convert_to_wind_configuration(mountain_config).await?;
+		let wind_config = service_adapter
+			.convert_to_wind_configuration(mountain_config)
+			.await?;
 
 		dev_log!("config", "[ConfigurationBridge] Wind configuration ready");
 
@@ -275,44 +289,71 @@ impl ConfigurationBridge {
 	}
 
 	/// Update configuration from Wind frontend
-	pub async fn update_configuration_from_wind(&self, wind_config:WindDesktopConfiguration) -> Result<(), String> {
-		dev_log!("config", "[ConfigurationBridge] Updating configuration from Wind");
+	pub async fn update_configuration_from_wind(
+		&self,
+
+		wind_config:WindDesktopConfiguration,
+	) -> Result<(), String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Updating configuration from Wind"
+		);
 
 		// Convert Wind configuration to Mountain format
-		let mountain_config = self.convert_to_mountain_configuration(wind_config).await?;
+		let mountain_config =
+			self.convert_to_mountain_configuration(wind_config).await?;
 
 		// Update Mountain's configuration system
 		self.update_mountain_configuration(mountain_config).await?;
 
-		dev_log!("config", "[ConfigurationBridge] Configuration updated successfully");
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Configuration updated successfully"
+		);
 
 		Ok(())
 	}
 
 	/// Get Mountain's current configuration
-	async fn get_mountain_configuration(&self) -> Result<serde_json::Value, String> {
-		dev_log!("config", "[ConfigurationBridge] Getting Mountain configuration");
+	async fn get_mountain_configuration(
+		&self,
+	) -> Result<serde_json::Value, String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Getting Mountain configuration"
+		);
 
-		let config_provider:Arc<dyn ConfigurationProvider> = self.runtime.Environment.Require();
+		let config_provider:Arc<dyn ConfigurationProvider> =
+			self.runtime.Environment.Require();
 
 		let config = config_provider
 			.GetConfigurationValue(None, ConfigurationOverridesDTO::default())
 			.await
-			.map_err(|e| format!("Failed to get Mountain configuration: {}", e))?;
+			.map_err(|e| {
+				format!("Failed to get Mountain configuration: {}", e)
+			})?;
 
 		Ok(config)
 	}
 
 	/// Update Mountain's configuration
-	async fn update_mountain_configuration(&self, config:serde_json::Value) -> Result<(), String> {
-		dev_log!("config", "[ConfigurationBridge] Updating Mountain configuration");
+	async fn update_mountain_configuration(
+		&self,
+
+		config:serde_json::Value,
+	) -> Result<(), String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Updating Mountain configuration"
+		);
 
 		// Validate configuration before updating
 		if !self.validate_configuration(&config) {
 			return Err("Invalid configuration data".to_string());
 		}
 
-		let config_provider:Arc<dyn ConfigurationProvider> = self.runtime.Environment.Require();
+		let config_provider:Arc<dyn ConfigurationProvider> =
+			self.runtime.Environment.Require();
 
 		// Update configuration values
 		if let Some(obj) = config.as_object() {
@@ -326,7 +367,12 @@ impl ConfigurationBridge {
 						None,
 					)
 					.await
-					.map_err(|e| format!("Failed to update configuration key {}: {}", key, e))?;
+					.map_err(|e| {
+						format!(
+							"Failed to update configuration key {}: {}",
+							key, e
+						)
+					})?;
 			}
 		}
 
@@ -352,11 +398,13 @@ impl ConfigurationBridge {
 				match key.as_str() {
 					"zoom_level" | "font_size" => {
 						if let Some(num) = value.as_f64() {
-							if key == "zoom_level" && (num < -8.0 || num > 9.0) {
+							if key == "zoom_level" && (num < -8.0 || num > 9.0)
+							{
 								return false;
 							}
 
-							if key == "font_size" && (num < 6.0 || num > 100.0) {
+							if key == "font_size" && (num < 6.0 || num > 100.0)
+							{
 								return false;
 							}
 						} else {
@@ -371,7 +419,9 @@ impl ConfigurationBridge {
 					},
 
 					"theme" | "platform" | "arch" => {
-						if !value.is_string() || value.as_str().unwrap().trim().is_empty() {
+						if !value.is_string()
+							|| value.as_str().unwrap().trim().is_empty()
+						{
 							return false;
 						}
 					},
@@ -395,16 +445,27 @@ impl ConfigurationBridge {
 
 		wind_config:WindDesktopConfiguration,
 	) -> Result<serde_json::Value, String> {
-		dev_log!("config", "[ConfigurationBridge] Converting Wind config to Mountain format");
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Converting Wind config to Mountain format"
+		);
 
 		let machine_id = self.generate_machine_id().await.unwrap_or_else(|e| {
-			dev_log!("config", "warn: [ConfigurationBridge] Failed to generate machine ID: {}", e);
+			dev_log!(
+				"config",
+				"warn: [ConfigurationBridge] Failed to generate machine ID: {}",
+				e
+			);
 
 			"wind-machine-fallback".to_string()
 		});
 
 		let session_id = self.generate_session_id().await.unwrap_or_else(|e| {
-			dev_log!("config", "warn: [ConfigurationBridge] Failed to generate session ID: {}", e);
+			dev_log!(
+				"config",
+				"warn: [ConfigurationBridge] Failed to generate session ID: {}",
+				e
+			);
 
 			"wind-session-fallback".to_string()
 		});
@@ -438,7 +499,9 @@ impl ConfigurationBridge {
 		// Convert to Wind format
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
-		let wind_config = service_adapter.convert_to_wind_configuration(mountain_config).await?;
+		let wind_config = service_adapter
+			.convert_to_wind_configuration(mountain_config)
+			.await?;
 
 		// Send configuration to Wind via IPC
 		self.send_configuration_to_wind(wind_config).await?;
@@ -449,23 +512,33 @@ impl ConfigurationBridge {
 	}
 
 	/// Send configuration to Wind frontend via IPC
-	async fn send_configuration_to_wind(&self, config:WindDesktopConfiguration) -> Result<(), String> {
-		dev_log!("config", "[ConfigurationBridge] Sending configuration to Wind");
+	async fn send_configuration_to_wind(
+		&self,
+
+		config:WindDesktopConfiguration,
+	) -> Result<(), String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Sending configuration to Wind"
+		);
 
 		// Get the IPC server
-		if let Some(ipc_server) = self
-			.runtime
-			.Environment
-			.ApplicationHandle
-			.try_state::<crate::IPC::TauriIPCServer_Old::TauriIPCServer>()
+		if let Some(ipc_server) =
+			self.runtime
+				.Environment
+				.ApplicationHandle
+				.try_state::<crate::IPC::TauriIPCServer_Old::TauriIPCServer>()
 		{
-			let config_json =
-				serde_json::to_value(config).map_err(|e| format!("Failed to serialize configuration: {}", e))?;
+			let config_json = serde_json::to_value(config).map_err(|e| {
+				format!("Failed to serialize configuration: {}", e)
+			})?;
 
 			ipc_server
 				.send("configuration:update", config_json)
 				.await
-				.map_err(|e| format!("Failed to send configuration to Wind: {}", e))?;
+				.map_err(|e| {
+					format!("Failed to send configuration to Wind: {}", e)
+				})?;
 		} else {
 			return Err("IPC Server not found".to_string());
 		}
@@ -474,24 +547,41 @@ impl ConfigurationBridge {
 	}
 
 	/// Handle configuration changes from Wind
-	pub async fn WindConfigurationChange(&self, new_config:serde_json::Value) -> Result<(), String> {
-		dev_log!("config", "[ConfigurationBridge] Handling Wind configuration change");
+	pub async fn WindConfigurationChange(
+		&self,
+
+		new_config:serde_json::Value,
+	) -> Result<(), String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Handling Wind configuration change"
+		);
 
 		// Parse Wind configuration
 		let wind_config:WindDesktopConfiguration =
-			serde_json::from_value(new_config).map_err(|e| format!("Failed to parse Wind configuration: {}", e))?;
+			serde_json::from_value(new_config).map_err(|e| {
+				format!("Failed to parse Wind configuration: {}", e)
+			})?;
 
 		// Update Mountain configuration
 		self.update_configuration_from_wind(wind_config).await?;
 
-		dev_log!("config", "[ConfigurationBridge] Wind configuration change handled");
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Wind configuration change handled"
+		);
 
 		Ok(())
 	}
 
 	/// Get configuration status
-	pub async fn get_configuration_status(&self) -> Result<ConfigurationStatus, String> {
-		dev_log!("config", "[ConfigurationBridge] Getting configuration status");
+	pub async fn get_configuration_status(
+		&self,
+	) -> Result<ConfigurationStatus, String> {
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Getting configuration status"
+		);
 
 		let mountain_config = self.get_mountain_configuration().await?;
 
@@ -527,13 +617,19 @@ impl ConfigurationBridge {
 				.arg("SPHardwareDataType")
 				.arg("-json")
 				.output()
-				.map_err(|e| format!("Failed to execute system_profiler: {}", e))?;
+				.map_err(|e| {
+					format!("Failed to execute system_profiler: {}", e)
+				})?;
 
 			if result.status.success() {
 				let output_str = String::from_utf8_lossy(&result.stdout);
 
-				if let Ok(json) = serde_json::from_str::<serde_json::Value>(&output_str) {
-					if let Some(serial) = json["SPHardwareDataType"][0]["serial_number"].as_str() {
+				if let Ok(json) =
+					serde_json::from_str::<serde_json::Value>(&output_str)
+				{
+					if let Some(serial) =
+						json["SPHardwareDataType"][0]["serial_number"].as_str()
+					{
 						return Ok(format!("mac-{}", serial));
 					}
 				}
@@ -581,7 +677,8 @@ impl ConfigurationBridge {
 			}
 
 			// Fallback to /var/lib/dbus/machine-id
-			if let Ok(content) = fs::read_to_string("/var/lib/dbus/machine-id") {
+			if let Ok(content) = fs::read_to_string("/var/lib/dbus/machine-id")
+			{
 				let machine_id = content.trim();
 
 				if !machine_id.is_empty() {
@@ -611,13 +708,17 @@ impl ConfigurationBridge {
 		// IMPLEMENTATION: Secure session ID generation
 		let random_part:u64 = rand::random();
 
-		let timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+		let timestamp = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap_or_default()
+			.as_millis();
 
 		// Get process ID for additional uniqueness
 		let process_id = std::process::id();
 
 		// Create a hash-based session ID
-		let session_data = format!("{}:{}:{}", timestamp, random_part, process_id);
+		let session_data =
+			format!("{}:{}:{}", timestamp, random_part, process_id);
 
 		let mut hasher = sha2::Sha256::new();
 
@@ -633,7 +734,11 @@ impl ConfigurationBridge {
 
 		let session_id = hex_string.chars().take(16).collect::<String>();
 
-		dev_log!("config", "[ConfigurationBridge] Generated session ID: {}", session_id);
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Generated session ID: {}",
+			session_id
+		);
 
 		Ok(format!("session-{}", session_id))
 	}
@@ -654,7 +759,10 @@ pub struct ConfigurationStatus {
 pub async fn mountain_get_wind_desktop_configuration(
 	app_handle:tauri::AppHandle,
 ) -> Result<WindDesktopConfiguration, String> {
-	dev_log!("config", "[ConfigurationBridge] Tauri command: get_wind_desktop_configuration");
+	dev_log!(
+		"config",
+		"[ConfigurationBridge] Tauri command: get_wind_desktop_configuration"
+	);
 
 	if let Some(runtime) = app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		let bridge = ConfigurationBridge::new(runtime.inner().clone());
@@ -667,8 +775,13 @@ pub async fn mountain_get_wind_desktop_configuration(
 
 /// Tauri command to get configuration data for Wind frontend
 #[tauri::command]
-pub async fn get_configuration_data(app_handle:tauri::AppHandle) -> Result<serde_json::Value, String> {
-	dev_log!("config", "[ConfigurationBridge] Tauri command: get_configuration_data");
+pub async fn get_configuration_data(
+	app_handle:tauri::AppHandle,
+) -> Result<serde_json::Value, String> {
+	dev_log!(
+		"config",
+		"[ConfigurationBridge] Tauri command: get_configuration_data"
+	);
 
 	if let Some(runtime) = app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		let bridge = ConfigurationBridge::new(runtime.inner().clone());
@@ -683,7 +796,10 @@ pub async fn get_configuration_data(app_handle:tauri::AppHandle) -> Result<serde
 			"profile": mountain_config.clone()
 		});
 
-		dev_log!("config", "[ConfigurationBridge] Configuration data retrieved successfully");
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Configuration data retrieved successfully"
+		);
 
 		Ok(config_data)
 	} else {
@@ -693,8 +809,15 @@ pub async fn get_configuration_data(app_handle:tauri::AppHandle) -> Result<serde
 
 /// Tauri command to save configuration data from Wind frontend
 #[tauri::command]
-pub async fn save_configuration_data(app_handle:tauri::AppHandle, config_data:serde_json::Value) -> Result<(), String> {
-	dev_log!("config", "[ConfigurationBridge] Tauri command: save_configuration_data");
+pub async fn save_configuration_data(
+	app_handle:tauri::AppHandle,
+
+	config_data:serde_json::Value,
+) -> Result<(), String> {
+	dev_log!(
+		"config",
+		"[ConfigurationBridge] Tauri command: save_configuration_data"
+	);
 
 	if let Some(runtime) = app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		let bridge = ConfigurationBridge::new(runtime.inner().clone());
@@ -702,7 +825,10 @@ pub async fn save_configuration_data(app_handle:tauri::AppHandle, config_data:se
 		// Update Mountain configuration with the new data
 		bridge.update_mountain_configuration(config_data).await?;
 
-		dev_log!("config", "[ConfigurationBridge] Configuration data saved successfully");
+		dev_log!(
+			"config",
+			"[ConfigurationBridge] Configuration data saved successfully"
+		);
 
 		Ok(())
 	} else {
@@ -717,7 +843,10 @@ pub async fn mountain_update_configuration_from_wind(
 
 	config:serde_json::Value,
 ) -> Result<(), String> {
-	dev_log!("config", "[ConfigurationBridge] Tauri command: update_configuration_from_wind");
+	dev_log!(
+		"config",
+		"[ConfigurationBridge] Tauri command: update_configuration_from_wind"
+	);
 
 	if let Some(runtime) = app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		let bridge = ConfigurationBridge::new(runtime.inner().clone());
@@ -730,8 +859,13 @@ pub async fn mountain_update_configuration_from_wind(
 
 /// Tauri command to synchronize configuration
 #[tauri::command]
-pub async fn mountain_synchronize_configuration(app_handle:tauri::AppHandle) -> Result<serde_json::Value, String> {
-	dev_log!("config", "[ConfigurationBridge] Tauri command: synchronize_configuration");
+pub async fn mountain_synchronize_configuration(
+	app_handle:tauri::AppHandle,
+) -> Result<serde_json::Value, String> {
+	dev_log!(
+		"config",
+		"[ConfigurationBridge] Tauri command: synchronize_configuration"
+	);
 
 	if let Some(runtime) = app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		let bridge = ConfigurationBridge::new(runtime.inner().clone());
@@ -747,16 +881,20 @@ pub async fn mountain_synchronize_configuration(app_handle:tauri::AppHandle) -> 
 
 /// Tauri command to get configuration status
 #[tauri::command]
-pub async fn mountain_get_configuration_status(app_handle:tauri::AppHandle) -> Result<serde_json::Value, String> {
-	dev_log!("config", "[ConfigurationBridge] Tauri command: get_configuration_status");
+pub async fn mountain_get_configuration_status(
+	app_handle:tauri::AppHandle,
+) -> Result<serde_json::Value, String> {
+	dev_log!(
+		"config",
+		"[ConfigurationBridge] Tauri command: get_configuration_status"
+	);
 
 	if let Some(runtime) = app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
-		bridge
-			.get_configuration_status()
-			.await
-			.map(|status| serde_json::to_value(status).unwrap_or(serde_json::Value::Null))
+		bridge.get_configuration_status().await.map(|status| {
+			serde_json::to_value(status).unwrap_or(serde_json::Value::Null)
+		})
 	} else {
 		Err("ApplicationRunTime not found".to_string())
 	}

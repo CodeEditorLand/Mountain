@@ -7,4 +7,6 @@
 //! Currently returns `false` unconditionally.
 
 #[tauri::command]
-pub async fn cocoon_extension_host_health() -> Result<bool, String> { Ok(false) }
+pub async fn cocoon_extension_host_health() -> Result<bool, String> {
+	Ok(false)
+}

@@ -7,7 +7,10 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::ApplicationRunTime as Runtime,
+	dev_log,
+};
 
 #[command]
 /// Unregisters extension keybindings.
@@ -16,7 +19,11 @@ pub async fn UnregisterExtensionKeybindings(
 
 	ExtensionIdentifier:String,
 ) -> Result<Value, String> {
-	dev_log!("keybinding", "unregistering keybindings for extension: {}", ExtensionIdentifier);
+	dev_log!(
+		"keybinding",
+		"unregistering keybindings for extension: {}",
+		ExtensionIdentifier
+	);
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 

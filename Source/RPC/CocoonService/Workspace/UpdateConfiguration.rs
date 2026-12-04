@@ -7,17 +7,21 @@ use ::Vine::Generated::{Empty, UpdateConfigurationRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:UpdateConfigurationRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:UpdateConfigurationRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] update_configuration: {} changed keys",
 		Request.changed_keys.len()
 	);
 
-	let _ = Service
-		.environment
-		.ApplicationHandle
-		.emit("sky://configuration/changed", json!({ "changedKeys": Request.changed_keys }));
+	let _ = Service.environment.ApplicationHandle.emit(
+		"sky://configuration/changed",
+		json!({ "changedKeys": Request.changed_keys }),
+	);
 
 	Ok(Response::new(Empty {}))
 }

@@ -44,8 +44,13 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 /// A type alias for a boxed, runnable effect. This is the "type-erased" unit of
 /// work that the dispatch logic can execute.
-pub type MappedEffect =
-	Box<dyn FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> + Send>;
+pub type MappedEffect = Box<
+	dyn FnOnce(
+			Arc<ApplicationRunTime>,
+		)
+			-> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>
+		+ Send,
+>;
 
 /// Wraps an async body into the full `MappedEffect` closure boilerplate.
 /// `$run_time` names the `Arc<ApplicationRunTime>` parameter inside the body.

@@ -4,9 +4,14 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Env:&MountainEnvironment) {
-	let Channel = Params.get("channel").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Channel = Params
+		.get("channel")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let Text = Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Text =
+		Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	RecordAppend(Env, &Channel, &Text);
 
@@ -24,9 +29,11 @@ pub fn Fn(Params:Value, Env:&MountainEnvironment) {
 		false => {},
 	}
 
-	let _ = Env
-		.ApplicationHandle
-		.emit_to("main", "sky://output/append", json!({ "channel": Channel, "text": Text }));
+	let _ = Env.ApplicationHandle.emit_to(
+		"main",
+		"sky://output/append",
+		json!({ "channel": Channel, "text": Text }),
+	);
 }
 
 /// Retains appended text in `Feature.OutputChannels` so
@@ -39,7 +46,8 @@ pub(super) fn RecordAppend(Env:&MountainEnvironment, Channel:&str, Text:&str) {
 		false => {},
 	}
 
-	let mut Channels = Env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut Channels =
+		Env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
 	let Entry = Channels.entry(Channel.to_string()).or_default();
 

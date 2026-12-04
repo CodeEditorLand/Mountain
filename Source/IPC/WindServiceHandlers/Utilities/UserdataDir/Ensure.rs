@@ -20,14 +20,20 @@ pub fn Fn() {
 		format!("{}/logs", Base),
 		format!("{}/User/workspaceStorage", Base),
 		format!(
-			"{}/CachedConfigurations/defaults/__default__profile__-configurationDefaultsOverrides",
+			"{}/CachedConfigurations/defaults/\
+			 __default__profile__-configurationDefaultsOverrides",
 			Base
 		),
 	];
 
 	for Dir in &Dirs {
 		if let Err(E) = std::fs::create_dir_all(Dir) {
-			dev_log!("lifecycle", "Failed to create userdata dir {}: {}", Dir, E);
+			dev_log!(
+				"lifecycle",
+				"Failed to create userdata dir {}: {}",
+				Dir,
+				E
+			);
 		}
 	}
 
@@ -42,7 +48,12 @@ pub fn Fn() {
 	for (FilePath, DefaultContent) in &DefaultFiles {
 		if !std::path::Path::new(FilePath).exists() {
 			if let Err(E) = std::fs::write(FilePath, DefaultContent) {
-				dev_log!("lifecycle", "Failed to create default file {}: {}", FilePath, E);
+				dev_log!(
+					"lifecycle",
+					"Failed to create default file {}: {}",
+					FilePath,
+					E
+				);
 			}
 		}
 	}

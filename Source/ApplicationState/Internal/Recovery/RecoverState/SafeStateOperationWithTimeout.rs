@@ -8,7 +8,13 @@ use CommonLibrary::Error::CommonError::CommonError;
 use crate::dev_log;
 
 /// Public entry point for this module.
-pub fn Fn<T, F>(Operation:F, TimeoutMs:u64, OperationName:&str) -> Result<T, CommonError>
+pub fn Fn<T, F>(
+	Operation:F,
+
+	TimeoutMs:u64,
+
+	OperationName:&str,
+) -> Result<T, CommonError>
 where
 	F: FnOnce() -> Result<T, CommonError> + Send + 'static,
 	T: Send + 'static, {
@@ -29,7 +35,9 @@ where
 				TimeoutMs
 			);
 
-			Err(CommonError::Unknown { Description:format!("Operation '{}' timed out", OperationName) })
+			Err(CommonError::Unknown {
+				Description:format!("Operation '{}' timed out", OperationName),
+			})
 		},
 	}
 }

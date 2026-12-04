@@ -14,13 +14,20 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	match TerminalCreate(RunTime, Arguments).await {
 		Ok(Response) => {
-			let TerminalIdOption = Response.get("id").and_then(serde_json::Value::as_u64);
+			let TerminalIdOption =
+				Response.get("id").and_then(serde_json::Value::as_u64);
 
 			match TerminalIdOption {
-				Some(TerminalId) if TerminalId > 0 => Ok(serde_json::json!(TerminalId)),
+				Some(TerminalId) if TerminalId > 0 => {
+					Ok(serde_json::json!(TerminalId))
+				},
 
 				Some(_) | None => {
 					// Defensive: if `CreateTerminal` returned without a usable
@@ -31,12 +38,14 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 					// loudly.
 					crate::dev_log!(
 						"terminal",
-						"error: [localPty:createProcess] CreateTerminal returned no usable id; response={:?}",
+						"error: [localPty:createProcess] CreateTerminal \
+						 returned no usable id; response={:?}",
 						Response
 					);
 
 					Err(format!(
-						"localPty:createProcess: CreateTerminal returned no terminal id (response={})",
+						"localPty:createProcess: CreateTerminal returned no \
+						 terminal id (response={})",
 						Response
 					))
 				},

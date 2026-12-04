@@ -58,7 +58,9 @@ pub async fn Fn(
 	// this wait the first call returns `ClientNotConnected`, the workbench
 	// caches an empty list, and the Explorer never recovers without a manual
 	// refresh. 5000 ms chosen from boot-trace observation.
-	let _ = crate::Vine::Client::WaitForClientConnection::Fn("cocoon-main", 5000).await;
+	let _ =
+		crate::Vine::Client::WaitForClientConnection::Fn("cocoon-main", 5000)
+			.await;
 
 	match crate::Vine::Client::SendRequest::Fn(
 		"cocoon-main",
@@ -95,7 +97,8 @@ pub async fn Fn(
 				"tree-view",
 				&format!("get-children-error:{}", ViewId),
 				&format!(
-					"[TreeView] invoke:getChildren error view={} err={:?} (further occurrences silenced)",
+					"[TreeView] invoke:getChildren error view={} err={:?} \
+					 (further occurrences silenced)",
 					ViewId, Error
 				),
 			);

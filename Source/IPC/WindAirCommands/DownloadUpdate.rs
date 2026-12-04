@@ -2,7 +2,11 @@
 //! download to Air, returning a `DownloadResultDTO::Struct`.
 
 use crate::{
-	IPC::WindAirCommands::{DownloadResultDTO, GetAirAddress, GetOrCreateAirClient},
+	IPC::WindAirCommands::{
+		DownloadResultDTO,
+		GetAirAddress,
+		GetOrCreateAirClient,
+	},
 	dev_log,
 };
 
@@ -14,7 +18,12 @@ pub async fn DownloadUpdate(
 
 	checksum:Option<String>,
 ) -> Result<DownloadResultDTO::Struct, String> {
-	dev_log!("grpc", "[WindAirCommands] DownloadUpdate called: {} -> {}", url, destination);
+	dev_log!(
+		"grpc",
+		"[WindAirCommands] DownloadUpdate called: {} -> {}",
+		url,
+		destination
+	);
 
 	let air_address = GetAirAddress::Fn()?;
 

@@ -6,8 +6,16 @@ use ::Vine::Generated::{Empty, ReportProgressRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:ReportProgressRequest) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] report_progress: handle={}", Request.handle);
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:ReportProgressRequest,
+) -> Result<Response<Empty>, Status> {
+	dev_log!(
+		"cocoon",
+		"[CocoonService] report_progress: handle={}",
+		Request.handle
+	);
 
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://progress/update",

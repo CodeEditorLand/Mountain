@@ -31,7 +31,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		println!("cargo:rerun-if-changed=tauri.conf.json5");
 
-		let Version = toml::from_str::<Toml>(&read_to_string("Cargo.toml")?)?.package.version;
+		let Version = toml::from_str::<Toml>(&read_to_string("Cargo.toml")?)?
+			.package
+			.version;
 
 		let File = if std::path::Path::new("tauri.conf.json5").exists() {
 			"tauri.conf.json5"
@@ -72,7 +74,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		// This matches the logic in PropagateTierGating which also walks up
 		// from CARGO_MANIFEST_DIR to find the env file.
 		let TierSchemeAssets = std::env::var("TierSchemeAssets")
-			.unwrap_or_else(|_| ReadTierValueFromEnvFile("TierSchemeAssets").unwrap_or_else(|| "Embedded".into()));
+			.unwrap_or_else(|_| {
+				ReadTierValueFromEnvFile("TierSchemeAssets")
+					.unwrap_or_else(|| "Embedded".into())
+			});
 
 		// Patch build.frontendDist
 		if let Some(Build) = Tauri.get_mut("build") {
@@ -147,8 +152,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			}
 		}
 
-		let mut Serializer =
-			serde_json::Serializer::with_formatter(Vec::new(), serde_json::ser::PrettyFormatter::with_indent(b"	"));
+		let mut Serializer = serde_json::Serializer::with_formatter(
+			Vec::new(),
+			serde_json::ser::PrettyFormatter::with_indent(b"	"),
+		);
 
 		Tauri.serialize(&mut Serializer)?;
 
@@ -179,7 +186,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// of a direct `cargo build -p Mountain` run without a prior Sky build.
 	// At runtime LoadFromCache.rs falls back to a live scan when the array
 	// is empty.
-	let ExtensionsManifest = std::path::Path::new("../Sky/Target/extensions.manifest.json");
+	let ExtensionsManifest =
+		std::path::Path::new("../Sky/Target/extensions.manifest.json");
 
 	if !ExtensionsManifest.exists() {
 		if let Some(Parent) = ExtensionsManifest.parent() {
@@ -188,7 +196,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		// Write a valid empty CacheBlob - the parser expects
 		// { version, count, extensions } not a bare array.
-		let _ = std::fs::write(ExtensionsManifest, r#"{"version":1,"count":0,"extensions":[]}"#);
+		let _ = std::fs::write(
+			ExtensionsManifest,
+			r#"{"version":1,"count":0,"extensions":[]}"#,
+		);
 	}
 
 	// Skip resource-path validation when generating docs or in dev mode.
@@ -231,7 +242,9 @@ fn PropagateProfileSentinel() {
 
 	// rerun on any of these changing so incremental builds pick up a
 	// `Compiler=rest` flip without a clean.
-	for Key in ["Browser", "Mountain", "Electron", "Bundle", "Compiler", "Profile"] {
+	for Key in
+		["Browser", "Mountain", "Electron", "Bundle", "Compiler", "Profile"]
+	{
 		println!("cargo:rerun-if-env-changed={Key}");
 	}
 
@@ -261,7 +274,8 @@ fn PropagateProfileSentinel() {
 		"Unknown"
 	};
 
-	let CompilerLabel = if Compiler.is_empty() { "default" } else { Compiler.as_str() };
+	let CompilerLabel =
+		if Compiler.is_empty() { "default" } else { Compiler.as_str() };
 
 	println!("cargo:rustc-env=Profile={Named}");
 
@@ -281,23 +295,35 @@ fn PropagateProfileSentinel() {
 // ===========================================================================
 
 fn PropagatePostHogSentinel() {
-	for Key in ["Authorize", "Beam", "Report", "Brand", "Pipe", "Emit", "Capture", "Trace"] {
+	for Key in [
+		"Authorize",
+		"Beam",
+		"Report",
+		"Brand",
+		"Pipe",
+		"Emit",
+		"Capture",
+		"Trace",
+	] {
 		println!("cargo:rerun-if-env-changed={Key}");
 	}
 
 	let Key = std::env::var("Authorize").unwrap_or_else(|_| "".into());
 
-	let Host = std::env::var("Beam").unwrap_or_else(|_| "https://eu.i.posthog.com".into());
+	let Host = std::env::var("Beam")
+		.unwrap_or_else(|_| "https://eu.i.posthog.com".into());
 
 	let Enabled = std::env::var("Report").unwrap_or_else(|_| "true".into());
 
 	let DistinctId = std::env::var("Brand").unwrap_or_default();
 
-	let Pipe = std::env::var("Pipe").unwrap_or_else(|_| "http://127.0.0.1:4318".into());
+	let Pipe = std::env::var("Pipe")
+		.unwrap_or_else(|_| "http://127.0.0.1:4318".into());
 
 	let Emit = std::env::var("Emit").unwrap_or_else(|_| "true".into());
 
-	let TelemetryCapture = std::env::var("Capture").unwrap_or_else(|_| "true".into());
+	let TelemetryCapture =
+		std::env::var("Capture").unwrap_or_else(|_| "true".into());
 
 	let TraceFilter = std::env::var("Trace").unwrap_or_else(|_| "all".into());
 
@@ -345,14 +371,16 @@ fn PropagateTierGating() {
 	// native dispatch paths at compile time.
 	EmitTierFeatures();
 
-	let Manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR must be set");
+	let Manifest = std::env::var("CARGO_MANIFEST_DIR")
+		.expect("CARGO_MANIFEST_DIR must be set");
 
 	let ManifestPath = std::path::PathBuf::from(Manifest);
 
 	// Mountain/Cargo.toml is at Land/Element/Mountain/Cargo.toml - three
 	// ancestors up (Mountain → Element → Land) is the Land monorepo root,
 	// four is the repo root. Try both to find the env file.
-	let Ancestors:Vec<_> = ManifestPath.ancestors().take(5).map(|p| p.to_path_buf()).collect();
+	let Ancestors:Vec<_> =
+		ManifestPath.ancestors().take(5).map(|p| p.to_path_buf()).collect();
 
 	for Base in &Ancestors {
 		for Candidate in [".env.Land", ".env.Land.Sample"] {
@@ -368,7 +396,11 @@ fn PropagateTierGating() {
 				Ok(text) => text,
 
 				Err(error) => {
-					println!("cargo:warning=Failed to read {}: {}", Full.display(), error);
+					println!(
+						"cargo:warning=Failed to read {}: {}",
+						Full.display(),
+						error
+					);
 
 					return;
 				},
@@ -423,8 +455,8 @@ fn ApplyEnvFile(Path:&std::path::Path, Contents:&str) {
 			// Cargo features - they are the compiled-in baseline. Silent.
 		} else {
 			println!(
-				"cargo:warning={}={} declared in {} but has no matching Cargo feature - update IsDeclaredTierFeature \
-				 or Cargo.toml",
+				"cargo:warning={}={} declared in {} but has no matching Cargo \
+				 feature - update IsDeclaredTierFeature or Cargo.toml",
 				Key,
 				Value,
 				Path.display()
@@ -456,8 +488,8 @@ fn EmitTierDefaults() {
 		("TierModuleCache", "Simple"),
 		("TierTelemetry", "Synchronous"),
 		// Per-subsystem routing tiers (see .env.Land). All default to Mountain
-		// except where the Atomic-branch baseline diverges (Tasks, Auth → Node;
-		// WebSocket → Disabled until Mist server lands).
+		// except where the Atomic-branch baseline diverges (Tasks, Auth →
+		// Node; WebSocket → Disabled until Mist server lands).
 		("TierIPC", "Mountain"),
 		("TierTerminal", "Mountain"),
 		("TierSCM", "Mountain"),
@@ -495,8 +527,11 @@ fn EmitTierDefaults() {
 	// Optional cfg flag for builds that omit the Cocoon Node.js host entirely.
 	// Activated by setting `TierExtensionHost=WebWorker` in `.env.Land`; gates
 	// out `CocoonManagement.rs` spawn logic via `#[cfg(not(no_node_host))]`.
-	let TierExtensionHost = std::env::var("TierExtensionHost")
-		.unwrap_or_else(|_| ReadTierValueFromEnvFile("TierExtensionHost").unwrap_or_else(|| "Process".into()));
+	let TierExtensionHost =
+		std::env::var("TierExtensionHost").unwrap_or_else(|_| {
+			ReadTierValueFromEnvFile("TierExtensionHost")
+				.unwrap_or_else(|| "Process".into())
+		});
 
 	if TierExtensionHost == "WebWorker" {
 		println!("cargo:rustc-cfg=no_node_host");
@@ -535,7 +570,9 @@ fn EmitTierFeatures() {
 /// first (matching PropagateTierGating semantics), falling back to the
 /// process environment.
 fn emit_feature_from_tier(EnvKey:&str, FeatureName:&str) {
-	let Value = std::env::var(EnvKey).unwrap_or_else(|_| ReadTierValueFromEnvFile(EnvKey).unwrap_or_default());
+	let Value = std::env::var(EnvKey).unwrap_or_else(|_| {
+		ReadTierValueFromEnvFile(EnvKey).unwrap_or_default()
+	});
 
 	if Value != "Disabled" && Value != "Node" && !Value.is_empty() {
 		println!("cargo:rustc-cfg=feature=\"{}\"", FeatureName);

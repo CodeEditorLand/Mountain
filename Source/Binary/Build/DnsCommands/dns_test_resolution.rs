@@ -4,10 +4,17 @@
 
 use tauri::State;
 
-use crate::Binary::Build::{DnsCommands::dns_resolve::dns_resolve, Scheme::DnsPort};
+use crate::Binary::Build::{
+	DnsCommands::dns_resolve::dns_resolve,
+	Scheme::DnsPort,
+};
 
 #[tauri::command]
-pub fn dns_test_resolution(domain:String, dns_port:State<DnsPort>) -> Result<bool, String> {
+pub fn dns_test_resolution(
+	domain:String,
+
+	dns_port:State<DnsPort>,
+) -> Result<bool, String> {
 	let result = dns_resolve(domain, dns_port)?;
 
 	Ok(result.succeeded)

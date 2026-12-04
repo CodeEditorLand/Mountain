@@ -20,7 +20,10 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		// registers a subscriber. This keeps the shared Tauri IPC
 		// channel free for keystrokes during extension boot.
 		{
-			let rt = Sync.real_time_updates.lock().unwrap_or_else(|e| e.into_inner());
+			let rt = Sync
+				.real_time_updates
+				.lock()
+				.unwrap_or_else(|e| e.into_inner());
 
 			if rt.Subscribers.is_empty() {
 				continue;
@@ -32,7 +35,11 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		if !updates.is_empty() {
 			// Broadcast updates to subscribers
 			if let Err(e) = Sync.broadcast_updates(updates).await {
-				dev_log!("ipc", "error: [WindAdvancedSync] Failed to broadcast updates: {}", e);
+				dev_log!(
+					"ipc",
+					"error: [WindAdvancedSync] Failed to broadcast updates: {}",
+					e
+				);
 			}
 		}
 	}

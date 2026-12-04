@@ -33,7 +33,10 @@ use CommonLibrary::{
 	Error::CommonError::CommonError,
 	FileSystem::WriteFileBytes::WriteFileBytes,
 	IPC::SkyEvent::SkyEvent,
-	UserInterface::{DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO, ShowSaveDialog::ShowSaveDialog},
+	UserInterface::{
+		DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO,
+		ShowSaveDialog::ShowSaveDialog,
+	},
 };
 use serde_json::json;
 use tauri::{Emitter, Manager};
@@ -54,14 +57,16 @@ pub(super) async fn save_document(
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
 	let (content_bytes, file_path) = {
-		let mut open_documents_guard = environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let mut open_documents_guard =
+			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 		if let Some(document) = open_documents_guard.get_mut(uri.as_str()) {
 			// For non-file URIs, use temporary file location
 			if uri.scheme() != "file" {
 				dev_log!(
 					"model",
-					"[DocumentProvider] Saving non-file URI '{}' to temporary location",
+					"[DocumentProvider] Saving non-file URI '{}' to temporary \
+					 location",
 					uri
 				);
 			}
@@ -78,18 +83,24 @@ pub(super) async fn save_document(
 				})?,
 			)
 		} else {
-			return Err(CommonError::FileSystemNotFound(uri.to_file_path().unwrap_or_default()));
+			return Err(CommonError::FileSystemNotFound(
+				uri.to_file_path().unwrap_or_default(),
+			));
 		}
 	};
 
-	let runtime = environment.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+	let runtime = environment
+		.ApplicationHandle
+		.state::<Arc<ApplicationRunTime>>()
+		.inner()
+		.clone();
 
 	runtime.Run(WriteFileBytes(file_path, content_bytes, true, true)).await?;
 
-	if let Err(error) = environment
-		.ApplicationHandle
-		.emit(SkyEvent::DocumentsSaved.AsStr(), json!({ "uri": uri.to_string() }))
-	{
+	if let Err(error) = environment.ApplicationHandle.emit(
+		SkyEvent::DocumentsSaved.AsStr(),
+		json!({ "uri": uri.to_string() }),
+	) {
 		dev_log!(
 			"model",
 			"error: [DocumentProvider] Failed to emit document saved event: {}",
@@ -97,7 +108,11 @@ pub(super) async fn save_document(
 		);
 	}
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_saved(environment, &uri).await;
+	crate::Environment::DocumentProvider::Notifications::notify_model_saved(
+		environment,
+		&uri,
+	)
+	.await;
 
 	Ok(true)
 }
@@ -110,17 +125,31 @@ pub(super) async fn save_document_as(
 
 	new_target_uri:Option<Url>,
 ) -> Result<Option<Url>, CommonError> {
-	dev_log!("model", "[DocumentProvider] Saving document as: {}", original_uri);
+	dev_log!(
+		"model",
+		"[DocumentProvider] Saving document as: {}",
+		original_uri
+	);
 
-	let runtime = environment.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+	let runtime = environment
+		.ApplicationHandle
+		.state::<Arc<ApplicationRunTime>>()
+		.inner()
+		.clone();
 
 	let new_file_path = match new_target_uri {
 		Some(uri) => uri.to_file_path().ok(),
 
-		None => runtime.Run(ShowSaveDialog(Some(SaveDialogOptionsDTO::default()))).await?,
+		None => {
+			runtime
+				.Run(ShowSaveDialog(Some(SaveDialogOptionsDTO::default())))
+				.await?
+		},
 	};
 
-	let Some(new_path) = new_file_path else { return Ok(None) };
+	let Some(new_path) = new_file_path else {
+		return Ok(None);
+	};
 
 	let new_uri = Url::from_file_path(&new_path).map_err(|_| {
 		CommonError::InvalidArgument {
@@ -130,25 +159,38 @@ pub(super) async fn save_document_as(
 	})?;
 
 	let original_content = {
-		let guard = environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let guard =
+			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
-		guard
-			.get(original_uri.as_str())
-			.map(|doc| doc.GetText())
-			.ok_or_else(|| CommonError::FileSystemNotFound(PathBuf::from(original_uri.path())))?
+		guard.get(original_uri.as_str()).map(|doc| doc.GetText()).ok_or_else(
+			|| {
+				CommonError::FileSystemNotFound(PathBuf::from(
+					original_uri.path(),
+				))
+			},
+		)?
 	};
 
 	runtime
-		.Run(WriteFileBytes(new_path, original_content.clone().into_bytes(), true, true))
+		.Run(WriteFileBytes(
+			new_path,
+			original_content.clone().into_bytes(),
+			true,
+			true,
+		))
 		.await?;
 
 	let new_document_state = {
-		let mut guard = environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let mut guard =
+			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 		let old_document = guard.remove(original_uri.as_str());
 
-		let new_document =
-			DocumentStateDTO::Create(new_uri.clone(), old_document.map(|d| d.LanguageIdentifier), original_content)?;
+		let new_document = DocumentStateDTO::Create(
+			new_uri.clone(),
+			old_document.map(|d| d.LanguageIdentifier),
+			original_content,
+		)?;
 
 		let dto = new_document.ToDTO()?;
 
@@ -157,9 +199,17 @@ pub(super) async fn save_document_as(
 		dto
 	};
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_removed(environment, &original_uri).await;
+	crate::Environment::DocumentProvider::Notifications::notify_model_removed(
+		environment,
+		&original_uri,
+	)
+	.await;
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_added(environment, &new_document_state).await;
+	crate::Environment::DocumentProvider::Notifications::notify_model_added(
+		environment,
+		&new_document_state,
+	)
+	.await;
 
 	if let Err(error) = environment.ApplicationHandle.emit(
 		SkyEvent::DocumentsRenamed.AsStr(),
@@ -167,7 +217,8 @@ pub(super) async fn save_document_as(
 	) {
 		dev_log!(
 			"model",
-			"error: [DocumentProvider] Failed to emit document renamed event: {}",
+			"error: [DocumentProvider] Failed to emit document renamed event: \
+			 {}",
 			error
 		);
 	}
@@ -188,7 +239,8 @@ pub(super) async fn save_all_documents(
 	);
 
 	let uris_to_save:Vec<Url> = {
-		let open_documents_guard = environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let open_documents_guard =
+			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 		open_documents_guard
 			.values()
@@ -212,18 +264,31 @@ pub(super) async fn save_all_documents(
 
 	let mut results = Vec::with_capacity(uris_to_save.len());
 
-	dev_log!("model", "[DocumentProvider] Saving {} dirty document(s)", uris_to_save.len());
+	dev_log!(
+		"model",
+		"[DocumentProvider] Saving {} dirty document(s)",
+		uris_to_save.len()
+	);
 
 	for uri in uris_to_save {
 		let result = save_document(environment, uri.clone()).await;
 
 		match &result {
 			Ok(_) => {
-				dev_log!("model", "[DocumentProvider] Successfully saved {}", uri);
+				dev_log!(
+					"model",
+					"[DocumentProvider] Successfully saved {}",
+					uri
+				);
 			},
 
 			Err(error) => {
-				dev_log!("model", "error: [DocumentProvider] Failed to save {}: {}", uri, error);
+				dev_log!(
+					"model",
+					"error: [DocumentProvider] Failed to save {}: {}",
+					uri,
+					error
+				);
 			},
 		}
 

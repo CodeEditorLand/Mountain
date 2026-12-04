@@ -65,7 +65,8 @@ mod tests {
 
 		let test_file = temp_dir.path().join("test.txt");
 
-		let args = vec![json!(test_file.to_string_lossy()), json!("test content")];
+		let args =
+			vec![json!(test_file.to_string_lossy()), json!("test content")];
 
 		let result = handle_file_write(runtime, args).await;
 
@@ -167,7 +168,10 @@ mod tests {
 		// Create source file
 		fs::write(&source_file, "test content").await.unwrap();
 
-		let args = vec![json!(source_file.to_string_lossy()), json!(dest_file.to_string_lossy())];
+		let args = vec![
+			json!(source_file.to_string_lossy()),
+			json!(dest_file.to_string_lossy()),
+		];
 
 		let result = handle_file_copy(runtime, args).await;
 
@@ -192,7 +196,10 @@ mod tests {
 		// Create source file
 		fs::write(&source_file, "test content").await.unwrap();
 
-		let args = vec![json!(source_file.to_string_lossy()), json!(dest_file.to_string_lossy())];
+		let args = vec![
+			json!(source_file.to_string_lossy()),
+			json!(dest_file.to_string_lossy()),
+		];
 
 		let result = handle_file_move(runtime, args).await;
 

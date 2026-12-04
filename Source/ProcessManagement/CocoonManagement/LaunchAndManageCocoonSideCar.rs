@@ -8,7 +8,11 @@ use CommonLibrary::Error::CommonError::CommonError;
 use tauri::AppHandle;
 use tokio::process::Command;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, ProcessManagement::NodeResolver, dev_log};
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	ProcessManagement::NodeResolver,
+	dev_log,
+};
 
 /// This function implements the complete Cocoon lifecycle:
 /// 1. Validates bootstrap script availability
@@ -32,7 +36,11 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, ProcessManage
 /// The process runs as a background task with IO redirection for logging.
 /// Process failures are logged but not automatically restarted (callers should
 /// implement restart strategies based on their requirements).
-pub(crate) async fn Fn(ApplicationHandle:AppHandle, Environment:Arc<MountainEnvironment>) -> Result<(), CommonError> {
+pub(crate) async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Environment:Arc<MountainEnvironment>,
+) -> Result<(), CommonError> {
 	let SideCarIdentifier = super::COCOON_SIDE_CAR_IDENTIFIER.to_string();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
@@ -51,7 +59,8 @@ pub(crate) async fn Fn(ApplicationHandle:AppHandle, Environment:Arc<MountainEnvi
 	// Atom N1: resolve Node binary via NodeResolver (shipped → version
 	// managers → homebrew → PATH). Logs the pick + source for forensics.
 	// Overridable via `Pick=/absolute/path/to/node`.
-	let ResolvedNodeBinary = NodeResolver::ResolveNodeBinary::Fn(&ApplicationHandle);
+	let ResolvedNodeBinary =
+		NodeResolver::ResolveNodeBinary::Fn(&ApplicationHandle);
 
 	let mut NodeCommand = Command::new(&ResolvedNodeBinary.Path);
 
@@ -67,8 +76,8 @@ pub(crate) async fn Fn(ApplicationHandle:AppHandle, Environment:Arc<MountainEnvi
 	let mut ChildProcess = NodeCommand.spawn().map_err(|Error| {
 		CommonError::IPCError {
 			Description:format!(
-				"Failed to spawn Cocoon with node={} (source={}): {}. Override with Pick=/absolute/path or install \
-				 Node.js.",
+				"Failed to spawn Cocoon with node={} (source={}): {}. \
+				 Override with Pick=/absolute/path or install Node.js.",
 				ResolvedNodeBinary.Path.display(),
 				ResolvedNodeBinary.Source.AsLabel(),
 				Error
@@ -80,15 +89,21 @@ pub(crate) async fn Fn(ApplicationHandle:AppHandle, Environment:Arc<MountainEnvi
 
 	super::COCOON_PID.store(ProcessId, std::sync::atomic::Ordering::Relaxed);
 
-	dev_log!("cocoon", "[CocoonManagement] Cocoon process spawned [PID: {}]", ProcessId);
+	dev_log!(
+		"cocoon",
+		"[CocoonManagement] Cocoon process spawned [PID: {}]",
+		ProcessId
+	);
 
 	crate::dev_log!("cocoon", "spawned PID={}", ProcessId);
 
 	super::SpawnCocoonIoForwarders::Fn(&mut ChildProcess);
 
-	super::ConnectToCocoonGrpc::Fn(&SideCarIdentifier, &mut ChildProcess).await?;
+	super::ConnectToCocoonGrpc::Fn(&SideCarIdentifier, &mut ChildProcess)
+		.await?;
 
-	super::SendInitializationHandshake::Fn(&SideCarIdentifier, &Environment).await?;
+	super::SendInitializationHandshake::Fn(&SideCarIdentifier, &Environment)
+		.await?;
 
 	super::SpawnStartupActivationTask::Fn(&SideCarIdentifier, &Environment);
 
@@ -111,7 +126,10 @@ pub(crate) async fn Fn(ApplicationHandle:AppHandle, Environment:Arc<MountainEnvi
 
 		health.ClearIssues();
 
-		dev_log!("cocoon", "[CocoonManagement] Health monitor reset to active state");
+		dev_log!(
+			"cocoon",
+			"[CocoonManagement] Health monitor reset to active state"
+		);
 	}
 
 	// Wire up the automatic-restart channel. The health monitor sends a
@@ -124,7 +142,10 @@ pub(crate) async fn Fn(ApplicationHandle:AppHandle, Environment:Arc<MountainEnvi
 
 	tokio::spawn(super::MonitorCocoonHealthTask::Fn(state_clone));
 
-	dev_log!("cocoon", "[CocoonManagement] Background health monitoring started");
+	dev_log!(
+		"cocoon",
+		"[CocoonManagement] Background health monitoring started"
+	);
 
 	Ok(())
 }

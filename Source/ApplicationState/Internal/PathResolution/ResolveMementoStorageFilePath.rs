@@ -44,7 +44,13 @@ use crate::dev_log;
 /// - Workspace scope:
 ///   `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json`
 /// - Sanitizes workspace identifier (alphanumeric, hyphens, underscores only)
-pub fn Fn(ApplicationDataDirectory:&Path, IsGlobalScope:bool, WorkspaceIdentifier:&str) -> std::path::PathBuf {
+pub fn Fn(
+	ApplicationDataDirectory:&Path,
+
+	IsGlobalScope:bool,
+
+	WorkspaceIdentifier:&str,
+) -> std::path::PathBuf {
 	let user_storage_base_path = ApplicationDataDirectory.join("User");
 
 	if IsGlobalScope {
@@ -59,7 +65,10 @@ pub fn Fn(ApplicationDataDirectory:&Path, IsGlobalScope:bool, WorkspaceIdentifie
 		path
 	} else {
 		// Sanitize the workspace identifier to be a safe directory name
-		let segment = WorkspaceIdentifier.replace(|c:char| !c.is_alphanumeric() && c != '-' && c != '_', "_");
+		let segment = WorkspaceIdentifier.replace(
+			|c:char| !c.is_alphanumeric() && c != '-' && c != '_',
+			"_",
+		);
 
 		let path = user_storage_base_path
 			.join("workspaceStorage")
@@ -68,7 +77,8 @@ pub fn Fn(ApplicationDataDirectory:&Path, IsGlobalScope:bool, WorkspaceIdentifie
 
 		dev_log!(
 			"storage",
-			"[ResolveMementoStorageFilePath] Resolved workspace memento path: {}",
+			"[ResolveMementoStorageFilePath] Resolved workspace memento path: \
+			 {}",
 			path.display()
 		);
 

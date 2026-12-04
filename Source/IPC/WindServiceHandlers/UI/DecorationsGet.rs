@@ -9,13 +9,23 @@ use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFea
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Uri = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("decorations:get requires uri".to_string())?;
 
-	if let Some(Cached) = RunTime.Environment.ApplicationState.Feature.Decorations.GetDecoration(Uri) {
+	if let Some(Cached) = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Decorations
+		.GetDecoration(Uri)
+	{
 		return Ok(Cached);
 	}
 
@@ -35,7 +45,12 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			Ok(None) => {},
 
 			Err(E) => {
-				crate::dev_log!("decorations", "warn: [DecorationsGet] provider error for {}: {}", Uri, E);
+				crate::dev_log!(
+					"decorations",
+					"warn: [DecorationsGet] provider error for {}: {}",
+					Uri,
+					E
+				);
 			},
 		}
 	}

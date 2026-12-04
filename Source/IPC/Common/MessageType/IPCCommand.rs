@@ -80,7 +80,13 @@ impl Struct {
 		self
 	}
 
-	pub fn WithParam(mut self, Key:impl Into<String>, Value:serde_json::Value) -> Self {
+	pub fn WithParam(
+		mut self,
+
+		Key:impl Into<String>,
+
+		Value:serde_json::Value,
+	) -> Self {
 		self.Params.insert(Key.into(), Value);
 
 		self

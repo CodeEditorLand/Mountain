@@ -17,7 +17,9 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 
 		"register_code_actions_provider" => ProviderType::CodeAction,
 
-		"register_document_highlight_provider" => ProviderType::DocumentHighlight,
+		"register_document_highlight_provider" => {
+			ProviderType::DocumentHighlight
+		},
 
 		"register_document_symbol_provider" => ProviderType::DocumentSymbol,
 
@@ -25,11 +27,17 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 
 		"register_rename_provider" => ProviderType::Rename,
 
-		"register_document_formatting_provider" => ProviderType::DocumentFormatting,
+		"register_document_formatting_provider" => {
+			ProviderType::DocumentFormatting
+		},
 
-		"register_document_range_formatting_provider" => ProviderType::DocumentRangeFormatting,
+		"register_document_range_formatting_provider" => {
+			ProviderType::DocumentRangeFormatting
+		},
 
-		"register_on_type_formatting_provider" => ProviderType::OnTypeFormatting,
+		"register_on_type_formatting_provider" => {
+			ProviderType::OnTypeFormatting
+		},
 
 		"register_signature_help_provider" => ProviderType::SignatureHelp,
 
@@ -47,7 +55,9 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 
 		"register_call_hierarchy_provider" => ProviderType::CallHierarchy,
 
-		"register_linked_editing_range_provider" => ProviderType::LinkedEditingRange,
+		"register_linked_editing_range_provider" => {
+			ProviderType::LinkedEditingRange
+		},
 
 		"register_document_link_provider" => ProviderType::DocumentLink,
 
@@ -59,11 +69,15 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 
 		"register_declaration_provider" => ProviderType::Declaration,
 
-		"register_evaluatable_expression_provider" => ProviderType::EvaluatableExpression,
+		"register_evaluatable_expression_provider" => {
+			ProviderType::EvaluatableExpression
+		},
 
 		"register_inline_values_provider" => ProviderType::InlineValues,
 
-		"register_inline_completion_item_provider" => ProviderType::InlineCompletion,
+		"register_inline_completion_item_provider" => {
+			ProviderType::InlineCompletion
+		},
 
 		_ => return false,
 	};

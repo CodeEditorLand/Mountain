@@ -47,7 +47,10 @@ use std::{
 	},
 };
 
-use CommonLibrary::{Error::CommonError::CommonError, Storage::StorageProvider::StorageProvider};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	Storage::StorageProvider::StorageProvider,
+};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::fs;
@@ -65,9 +68,22 @@ struct StorageWriteDebouncer {
 }
 
 impl StorageWriteDebouncer {
-	fn new() -> Arc<Self> { Arc::new(Self { Pending:Mutex::new(None), FlushScheduled:AtomicBool::new(false) }) }
+	fn new() -> Arc<Self> {
+		Arc::new(Self {
+			Pending:Mutex::new(None),
+			FlushScheduled:AtomicBool::new(false),
+		})
+	}
 
-	fn Queue(&self, Path:PathBuf, Data:HashMap<String, Value>, Debouncer:Arc<Self>) {
+	fn Queue(
+		&self,
+
+		Path:PathBuf,
+
+		Data:HashMap<String, Value>,
+
+		Debouncer:Arc<Self>,
+	) {
 		if let Ok(mut Guard) = self.Pending.lock() {
 			*Guard = Some((Path, Data));
 		}
@@ -77,7 +93,10 @@ impl StorageWriteDebouncer {
 				tokio::time::sleep(std::time::Duration::from_millis(100)).await;
 
 				let Item = {
-					let mut Guard = Debouncer.Pending.lock().unwrap_or_else(|e| e.into_inner());
+					let mut Guard = Debouncer
+						.Pending
+						.lock()
+						.unwrap_or_else(|e| e.into_inner());
 
 					let Item = Guard.take();
 
@@ -100,7 +119,8 @@ impl StorageWriteDebouncer {
 
 static GLOBAL_DEBOUNCER:OnceLock<Arc<StorageWriteDebouncer>> = OnceLock::new();
 
-static WORKSPACE_DEBOUNCER:OnceLock<Arc<StorageWriteDebouncer>> = OnceLock::new();
+static WORKSPACE_DEBOUNCER:OnceLock<Arc<StorageWriteDebouncer>> =
+	OnceLock::new();
 
 fn GetGlobalDebouncer() -> Arc<StorageWriteDebouncer> {
 	GLOBAL_DEBOUNCER.get_or_init(StorageWriteDebouncer::new).clone()
@@ -144,7 +164,13 @@ pub async fn FlushPendingWrites(
 impl StorageProvider for MountainEnvironment {
 	/// Retrieves a value from either global or workspace storage.
 	/// Includes defensive validation to prevent invalid keys and invalid JSON.
-	async fn GetStorageValue(&self, IsGlobalScope:bool, Key:&str) -> Result<Option<Value>, CommonError> {
+	async fn GetStorageValue(
+		&self,
+
+		IsGlobalScope:bool,
+
+		Key:&str,
+	) -> Result<Option<Value>, CommonError> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -162,7 +188,9 @@ impl StorageProvider for MountainEnvironment {
 		if Key.len() > 1024 {
 			return Err(CommonError::InvalidArgument {
 				ArgumentName:"Key".into(),
-				Reason:"Key length exceeds maximum allowed length of 1024 characters".into(),
+				Reason:"Key length exceeds maximum allowed length of 1024 \
+				        characters"
+					.into(),
 			});
 		}
 
@@ -216,7 +244,9 @@ impl StorageProvider for MountainEnvironment {
 		if Key.len() > 1024 {
 			return Err(CommonError::InvalidArgument {
 				ArgumentName:"Key".into(),
-				Reason:"Key length exceeds maximum allowed length of 1024 characters".into(),
+				Reason:"Key length exceeds maximum allowed length of 1024 \
+				        characters"
+					.into(),
 			});
 		}
 
@@ -227,7 +257,9 @@ impl StorageProvider for MountainEnvironment {
 					// 10MB limit per value
 					return Err(CommonError::InvalidArgument {
 						ArgumentName:"ValueToSet".into(),
-						Reason:"Value size exceeds maximum allowed size of 10MB".into(),
+						Reason:"Value size exceeds maximum allowed size of \
+						        10MB"
+							.into(),
 					});
 				}
 			}
@@ -235,12 +267,18 @@ impl StorageProvider for MountainEnvironment {
 
 		let (StorageMapMutex, StoragePathOption) = if IsGlobalScope {
 			(
-				self.ApplicationState.Configuration.MementoGlobalStorage.clone(),
+				self.ApplicationState
+					.Configuration
+					.MementoGlobalStorage
+					.clone(),
 				Some(self.ApplicationState.GlobalMementoPath.lock().clone()),
 			)
 		} else {
 			(
-				self.ApplicationState.Configuration.MementoWorkspaceStorage.clone(),
+				self.ApplicationState
+					.Configuration
+					.MementoWorkspaceStorage
+					.clone(),
 				self.ApplicationState.WorkspaceMementoPath.lock().clone(),
 			)
 		};
@@ -261,7 +299,11 @@ impl StorageProvider for MountainEnvironment {
 		if let Some(StoragePath) = StoragePathOption {
 			// Coalesce rapid writes: queue the latest snapshot and let the
 			// debouncer emit a single disk write 100 ms after the burst ends.
-			let Debouncer = if IsGlobalScope { GetGlobalDebouncer() } else { GetWorkspaceDebouncer() };
+			let Debouncer = if IsGlobalScope {
+				GetGlobalDebouncer()
+			} else {
+				GetWorkspaceDebouncer()
+			};
 
 			Debouncer.Queue(StoragePath, DataToSave, Debouncer.clone());
 		}
@@ -270,7 +312,11 @@ impl StorageProvider for MountainEnvironment {
 	}
 
 	/// Retrieves the entire storage map for a given scope.
-	async fn GetAllStorage(&self, IsGlobalScope:bool) -> Result<Value, CommonError> {
+	async fn GetAllStorage(
+		&self,
+
+		IsGlobalScope:bool,
+	) -> Result<Value, CommonError> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -291,7 +337,13 @@ impl StorageProvider for MountainEnvironment {
 	}
 
 	/// Overwrites the entire storage map for a given scope and persists it.
-	async fn SetAllStorage(&self, IsGlobalScope:bool, FullState:Value) -> Result<(), CommonError> {
+	async fn SetAllStorage(
+		&self,
+
+		IsGlobalScope:bool,
+
+		FullState:Value,
+	) -> Result<(), CommonError> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -300,16 +352,23 @@ impl StorageProvider for MountainEnvironment {
 			ScopeName
 		);
 
-		let DeserializedState:HashMap<String, Value> = serde_json::from_value(FullState)?;
+		let DeserializedState:HashMap<String, Value> =
+			serde_json::from_value(FullState)?;
 
 		let (StorageMapMutex, StoragePathOption) = if IsGlobalScope {
 			(
-				self.ApplicationState.Configuration.MementoGlobalStorage.clone(),
+				self.ApplicationState
+					.Configuration
+					.MementoGlobalStorage
+					.clone(),
 				Some(self.ApplicationState.GlobalMementoPath.lock().clone()),
 			)
 		} else {
 			(
-				self.ApplicationState.Configuration.MementoWorkspaceStorage.clone(),
+				self.ApplicationState
+					.Configuration
+					.MementoWorkspaceStorage
+					.clone(),
 				self.ApplicationState.WorkspaceMementoPath.lock().clone(),
 			)
 		};
@@ -320,7 +379,11 @@ impl StorageProvider for MountainEnvironment {
 		// Persist to disk via the scope-correct debouncer so a workspace
 		// bulk-save and a global bulk-save never share the same Pending slot.
 		if let Some(StoragePath) = StoragePathOption {
-			let Debouncer = if IsGlobalScope { GetGlobalDebouncer() } else { GetWorkspaceDebouncer() };
+			let Debouncer = if IsGlobalScope {
+				GetGlobalDebouncer()
+			} else {
+				GetWorkspaceDebouncer()
+			};
 
 			Debouncer.Queue(StoragePath, DeserializedState, Debouncer.clone());
 		}
@@ -349,7 +412,8 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 				if let Err(Error) = fs::create_dir_all(ParentDirectory).await {
 					dev_log!(
 						"storage",
-						"error: [StorageProvider] Failed to create parent directory for '{}': {}",
+						"error: [StorageProvider] Failed to create parent \
+						 directory for '{}': {}",
 						Path.display(),
 						Error
 					);
@@ -373,7 +437,8 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 			if let Err(Error) = fs::write(&TempPath, JSONString).await {
 				dev_log!(
 					"storage",
-					"error: [StorageProvider] Failed to write temp storage file '{}': {}",
+					"error: [StorageProvider] Failed to write temp storage \
+					 file '{}': {}",
 					TempPath.display(),
 					Error
 				);
@@ -384,7 +449,8 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 			if let Err(Error) = fs::rename(&TempPath, &Path).await {
 				dev_log!(
 					"storage",
-					"error: [StorageProvider] Failed to rename temp storage file '{}' over '{}': {}",
+					"error: [StorageProvider] Failed to rename temp storage \
+					 file '{}' over '{}': {}",
 					TempPath.display(),
 					Path.display(),
 					Error
@@ -397,7 +463,8 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 		Err(Error) => {
 			dev_log!(
 				"storage",
-				"error: [StorageProvider] Failed to serialize storage data for '{}': {}",
+				"error: [StorageProvider] Failed to serialize storage data \
+				 for '{}': {}",
 				Path.display(),
 				Error
 			);

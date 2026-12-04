@@ -6,7 +6,10 @@
 
 use serde_json::Value;
 
-use super::{ApplicationRoot::Get::Fn as get_static_application_root, UserdataDir::Get::Fn as get_userdata_base_dir};
+use super::{
+	ApplicationRoot::Get::Fn as get_static_application_root,
+	UserdataDir::Get::Fn as get_userdata_base_dir,
+};
 use crate::dev_log;
 
 /// Extract a filesystem path from a VS Code argument.
@@ -33,7 +36,8 @@ pub fn Fn(Arg:&Value) -> Result<String, String> {
 			}
 		}
 
-		if let Some(External) = Object.get("external").and_then(|V| V.as_str()) {
+		if let Some(External) = Object.get("external").and_then(|V| V.as_str())
+		{
 			if External.starts_with("file://") {
 				let Stripped = External.trim_start_matches("file://");
 
@@ -42,7 +46,8 @@ pub fn Fn(Arg:&Value) -> Result<String, String> {
 		}
 	}
 
-	Err("File path must be a string or URI object with path/fsPath field".to_string())
+	Err("File path must be a string or URI object with path/fsPath field"
+		.to_string())
 }
 
 fn normalize_uri_path(Path:&str) -> String {
@@ -54,7 +59,10 @@ fn normalize_uri_path(Path:&str) -> String {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Trimmed = if Resolved.len() >= 3 && Resolved.starts_with('/') && Resolved.as_bytes().get(2) == Some(&b':') {
+		let Trimmed = if Resolved.len() >= 3
+			&& Resolved.starts_with('/')
+			&& Resolved.as_bytes().get(2) == Some(&b':')
+		{
 			Resolved[1..].to_string()
 		} else {
 			Resolved
@@ -91,16 +99,21 @@ fn resolve_userdata_path(Path:&str) -> String {
 /// called with a relative path and fail with ENOENT, breaking TextMate
 /// syntax highlighting.
 fn resolve_static_application_path(Path:&str) -> String {
-	let Normalized = if Path.starts_with("/Static/Application/") || Path == "/Static/Application" {
+	let Normalized = if Path.starts_with("/Static/Application/")
+		|| Path == "/Static/Application"
+	{
 		Path.to_string()
-	} else if Path.starts_with("Static/Application/") || Path == "Static/Application" {
+	} else if Path.starts_with("Static/Application/")
+		|| Path == "Static/Application"
+	{
 		format!("/{}", Path)
 	} else {
 		return Path.to_string();
 	};
 
 	if let Some(Root) = get_static_application_root() {
-		let Relative = Normalized.strip_prefix("/Static/Application").unwrap_or("");
+		let Relative =
+			Normalized.strip_prefix("/Static/Application").unwrap_or("");
 
 		let Resolved = format!("{}/Static/Application{}", Root, Relative);
 
@@ -147,7 +160,8 @@ pub fn percent_decode(Input:&str) -> String {
 		I += 1;
 	}
 
-	String::from_utf8(DecodedBytes).unwrap_or_else(|E| String::from_utf8_lossy(E.as_bytes()).into_owned())
+	String::from_utf8(DecodedBytes)
+		.unwrap_or_else(|E| String::from_utf8_lossy(E.as_bytes()).into_owned())
 }
 
 fn hex_digit(Byte:u8) -> Option<u8> {

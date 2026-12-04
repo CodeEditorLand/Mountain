@@ -19,7 +19,8 @@ pub async fn Fn() -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		let DefaultShell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+		let DefaultShell =
+			std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
 
 		let UnixShells = [
 			"/bin/zsh",
@@ -62,7 +63,9 @@ pub async fn Fn() -> Result<Value, String> {
 				let Trimmed = Line.trim();
 
 				if Trimmed.starts_with('/') && !Trimmed.starts_with('#') {
-					let AlreadyAdded = Profiles.iter().any(|P| P.get("path").and_then(|V| V.as_str()) == Some(Trimmed));
+					let AlreadyAdded = Profiles.iter().any(|P| {
+						P.get("path").and_then(|V| V.as_str()) == Some(Trimmed)
+					});
 
 					if !AlreadyAdded && std::path::Path::new(Trimmed).exists() {
 						let Name = std::path::Path::new(Trimmed)
@@ -86,17 +89,22 @@ pub async fn Fn() -> Result<Value, String> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let SystemRoot = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
+		let SystemRoot = std::env::var("SystemRoot")
+			.unwrap_or_else(|_| "C:\\Windows".to_string());
 
-		let ProgramFiles = std::env::var("ProgramFiles").unwrap_or_else(|_| "C:\\Program Files".to_string());
+		let ProgramFiles = std::env::var("ProgramFiles")
+			.unwrap_or_else(|_| "C:\\Program Files".to_string());
 
-		let LocalAppData =
-			std::env::var("LOCALAPPDATA").unwrap_or_else(|_| "C:\\Users\\User\\AppData\\Local".to_string());
+		let LocalAppData = std::env::var("LOCALAPPDATA")
+			.unwrap_or_else(|_| "C:\\Users\\User\\AppData\\Local".to_string());
 
 		let WindowsShells:Vec<(&str, String, Vec<&str>)> = vec![
 			(
 				"PowerShell",
-				format!("{}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", SystemRoot),
+				format!(
+					"{}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+					SystemRoot
+				),
 				vec!["-NoLogo"],
 			),
 			(
@@ -104,7 +112,11 @@ pub async fn Fn() -> Result<Value, String> {
 				format!("{}\\PowerShell\\7\\pwsh.exe", ProgramFiles),
 				vec!["-NoLogo"],
 			),
-			("Command Prompt", format!("{}\\System32\\cmd.exe", SystemRoot), vec![]),
+			(
+				"Command Prompt",
+				format!("{}\\System32\\cmd.exe", SystemRoot),
+				vec![],
+			),
 			(
 				"Git Bash",
 				format!("{}\\Git\\bin\\bash.exe", ProgramFiles),
@@ -116,8 +128,16 @@ pub async fn Fn() -> Result<Value, String> {
 				vec!["--login", "-i"],
 			),
 			("WSL", format!("{}\\System32\\wsl.exe", SystemRoot), vec![]),
-			("MSYS2", "C:\\msys64\\usr\\bin\\bash.exe".to_string(), vec!["--login", "-i"]),
-			("Cygwin", "C:\\cygwin64\\bin\\bash.exe".to_string(), vec!["--login", "-i"]),
+			(
+				"MSYS2",
+				"C:\\msys64\\usr\\bin\\bash.exe".to_string(),
+				vec!["--login", "-i"],
+			),
+			(
+				"Cygwin",
+				"C:\\cygwin64\\bin\\bash.exe".to_string(),
+				vec!["--login", "-i"],
+			),
 		];
 
 		let mut IsFirstFound = true;

@@ -26,7 +26,12 @@ pub async fn StageSCMResource(
 
 	Staged:bool,
 ) -> Result<Value, String> {
-	dev_log!("commands", "staging resource: {}, staged: {}", ResourceURI, Staged);
+	dev_log!(
+		"commands",
+		"staging resource: {}, staged: {}",
+		ResourceURI,
+		Staged
+	);
 
 	if ResourceURI.trim().is_empty() {
 		return Err("stage requires a resource path".to_string());
@@ -50,7 +55,8 @@ pub async fn StageSCMResource(
 		vec!["restore".into(), "--staged".into(), "--".into(), Path]
 	};
 
-	let (ExitCode, _Stdout, Stderr) = RunGit::Fn("scm:stage", &Args, Some(&Cwd)).await?;
+	let (ExitCode, _Stdout, Stderr) =
+		RunGit::Fn("scm:stage", &Args, Some(&Cwd)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({ "success": true }))

@@ -10,11 +10,17 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Id = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or_else(|| "extensions:get requires string id as first argument".to_string())?
+		.ok_or_else(|| {
+			"extensions:get requires string id as first argument".to_string()
+		})?
 		.to_string();
 
 	let Extension = RunTime

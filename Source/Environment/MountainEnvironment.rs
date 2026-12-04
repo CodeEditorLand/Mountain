@@ -17,7 +17,10 @@ use std::sync::Arc;
 use AirLibrary::Vine::Generated::air::air_service_client::AirServiceClient;
 use CommonLibrary::{
 	Command::CommandExecutor::CommandExecutor,
-	Configuration::{ConfigurationInspector::ConfigurationInspector, ConfigurationProvider::ConfigurationProvider},
+	Configuration::{
+		ConfigurationInspector::ConfigurationInspector,
+		ConfigurationProvider::ConfigurationProvider,
+	},
 	CustomEditor::CustomEditorProvider::CustomEditorProvider,
 	Debug::DebugService::DebugService,
 	Diagnostic::DiagnosticManager::DiagnosticManager,
@@ -45,7 +48,10 @@ use CommonLibrary::{
 	TreeView::TreeViewProvider::TreeViewProvider,
 	UserInterface::UserInterfaceProvider::UserInterfaceProvider,
 	Webview::WebviewProvider::WebviewProvider,
-	Workspace::{WorkspaceEditApplier::WorkspaceEditApplier, WorkspaceProvider::WorkspaceProvider},
+	Workspace::{
+		WorkspaceEditApplier::WorkspaceEditApplier,
+		WorkspaceProvider::WorkspaceProvider,
+	},
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -92,7 +98,11 @@ impl MountainEnvironment {
 	///
 	/// Used when the `AirIntegration` feature is either disabled or the Air
 	/// service is not yet available.
-	pub fn Create(ApplicationHandle:AppHandle<Wry>, ApplicationState:Arc<ApplicationState>) -> Self {
+	pub fn Create(
+		ApplicationHandle:AppHandle<Wry>,
+
+		ApplicationState:Arc<ApplicationState>,
+	) -> Self {
 		dev_log!("lifecycle", "[MountainEnvironment] New instance created.");
 
 		#[cfg(feature = "AirIntegration")]
@@ -135,8 +145,16 @@ impl MountainEnvironment {
 	/// Providers that hold a reference to `MountainEnvironment` will see
 	/// the updated client on their next `IsAirAvailable` call.
 	#[cfg(feature = "AirIntegration")]
-	pub fn SetAirClient(&mut self, AirClient:Option<AirServiceClient<tonic::transport::Channel>>) {
-		dev_log!("lifecycle", "[MountainEnvironment] Air client updated: {}", AirClient.is_some());
+	pub fn SetAirClient(
+		&mut self,
+
+		AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
+	) {
+		dev_log!(
+			"lifecycle",
+			"[MountainEnvironment] Air client updated: {}",
+			AirClient.is_some()
+		);
 
 		self.AirClient = AirClient;
 	}
@@ -155,12 +173,16 @@ impl MountainEnvironment {
 			// For now, assume Air is available if the client exists
 			dev_log!(
 				"lifecycle",
-				"[MountainEnvironment] Air client configured (health check disabled pending integration)"
+				"[MountainEnvironment] Air client configured (health check \
+				 disabled pending integration)"
 			);
 
 			true
 		} else {
-			dev_log!("lifecycle", "[MountainEnvironment] No Air client configured");
+			dev_log!(
+				"lifecycle",
+				"[MountainEnvironment] No Air client configured"
+			);
 
 			false
 		}
@@ -176,7 +198,11 @@ impl MountainEnvironment {
 	/// are enriched with an `ExtensionLocation` field containing the
 	/// absolute path. Returns all successfully parsed packages; logs
 	/// warnings for parse/read failures without propagating errors.
-	async fn ScanExtensionDirectory(&self, path:&std::path::PathBuf) -> Result<Vec<serde_json::Value>, CommonError> {
+	async fn ScanExtensionDirectory(
+		&self,
+
+		path:&std::path::PathBuf,
+	) -> Result<Vec<serde_json::Value>, CommonError> {
 		use std::fs;
 
 		let mut extensions = Vec::new();
@@ -185,7 +211,8 @@ impl MountainEnvironment {
 		if !path.exists() || !path.is_dir() {
 			dev_log!(
 				"lifecycle",
-				"warn: [ExtensionManagementService] Extension directory does not exist: {:?}",
+				"warn: [ExtensionManagementService] Extension directory does \
+				 not exist: {:?}",
 				path
 			);
 
@@ -196,7 +223,10 @@ impl MountainEnvironment {
 		let entries = fs::read_dir(path).map_err(|error| {
 			CommonError::FileSystemIO {
 				Path:path.clone(),
-				Description:format!("Failed to read extension directory: {}", error),
+				Description:format!(
+					"Failed to read extension directory: {}",
+					error
+				),
 			}
 		})?;
 
@@ -204,7 +234,10 @@ impl MountainEnvironment {
 			let entry = entry.map_err(|error| {
 				CommonError::FileSystemIO {
 					Path:path.clone(),
-					Description:format!("Failed to read directory entry: {}", error),
+					Description:format!(
+						"Failed to read directory entry: {}",
+						error
+					),
 				}
 			})?;
 
@@ -220,10 +253,16 @@ impl MountainEnvironment {
 							match serde_json::from_str::<Value>(&content) {
 								Ok(mut package_json) => {
 									// Add extension location information
-									if let Some(obj) = package_json.as_object_mut() {
+									if let Some(obj) =
+										package_json.as_object_mut()
+									{
 										obj.insert(
 											"ExtensionLocation".to_string(),
-											Value::String(entry_path.to_string_lossy().to_string()),
+											Value::String(
+												entry_path
+													.to_string_lossy()
+													.to_string(),
+											),
 										);
 									}
 
@@ -231,7 +270,8 @@ impl MountainEnvironment {
 
 									dev_log!(
 										"lifecycle",
-										"[ExtensionManagementService] Found extension at: {:?}",
+										"[ExtensionManagementService] Found \
+										 extension at: {:?}",
 										entry_path
 									);
 								},
@@ -239,7 +279,9 @@ impl MountainEnvironment {
 								Err(error) => {
 									dev_log!(
 										"lifecycle",
-										"warn: [ExtensionManagementService] Failed to parse package.json at {:?}: {}",
+										"warn: [ExtensionManagementService] \
+										 Failed to parse package.json at \
+										 {:?}: {}",
 										package_json_path,
 										error
 									);
@@ -250,7 +292,8 @@ impl MountainEnvironment {
 						Err(error) => {
 							dev_log!(
 								"lifecycle",
-								"warn: [ExtensionManagementService] Failed to read package.json at {:?}: {}",
+								"warn: [ExtensionManagementService] Failed to \
+								 read package.json at {:?}: {}",
 								package_json_path,
 								error
 							);
@@ -274,11 +317,19 @@ impl ExtensionManagementService for MountainEnvironment {
 	/// Errors during individual extension parsing are logged but do not
 	/// abort the scan.
 	async fn ScanForExtensions(&self) -> Result<(), CommonError> {
-		dev_log!("lifecycle", "[ExtensionManagementService] Scanning for extensions...");
+		dev_log!(
+			"lifecycle",
+			"[ExtensionManagementService] Scanning for extensions..."
+		);
 
 		// Get the extension scan paths from ApplicationState
 		let ScanPaths:Vec<std::path::PathBuf> = {
-			let ScanPathsGuard = self.ApplicationState.Extension.Registry.ExtensionScanPaths.lock();
+			let ScanPathsGuard = self
+				.ApplicationState
+				.Extension
+				.Registry
+				.ExtensionScanPaths
+				.lock();
 
 			ScanPathsGuard.clone()
 		};
@@ -287,13 +338,20 @@ impl ExtensionManagementService for MountainEnvironment {
 
 		// Scan each extension directory
 		for path in ScanPaths {
-			if let Ok(mut scan_result) = self.ScanExtensionDirectory(&path).await {
+			if let Ok(mut scan_result) =
+				self.ScanExtensionDirectory(&path).await
+			{
 				extensions.append(&mut scan_result);
 			}
 		}
 
 		// Update ApplicationState with scanned extensions
-		let mut ScannedExtensionsGuard = self.ApplicationState.Extension.ScannedExtensions.ScannedExtensions.lock();
+		let mut ScannedExtensionsGuard = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.lock();
 
 		ScannedExtensionsGuard.clear();
 
@@ -301,7 +359,9 @@ impl ExtensionManagementService for MountainEnvironment {
 			// The scanner returns camelCase JSON (serde rename_all =
 			// "camelCase"). Deserialize directly into
 			// ExtensionDescriptionStateDTO.
-			match serde_json::from_value::<ExtensionDescriptionStateDTO>(extension.clone()) {
+			match serde_json::from_value::<ExtensionDescriptionStateDTO>(
+				extension.clone(),
+			) {
 				Ok(Dto) => {
 					// Use identifier.value or fall back to name
 					let Key = Dto
@@ -318,11 +378,15 @@ impl ExtensionManagementService for MountainEnvironment {
 				},
 
 				Err(Error) => {
-					let Name = extension.get("name").and_then(|V| V.as_str()).unwrap_or("?");
+					let Name = extension
+						.get("name")
+						.and_then(|V| V.as_str())
+						.unwrap_or("?");
 
 					dev_log!(
 						"lifecycle",
-						"warn: [ExtensionManagementService] Failed to parse extension '{}': {}",
+						"warn: [ExtensionManagementService] Failed to parse \
+						 extension '{}': {}",
 						Name,
 						Error
 					);
@@ -345,7 +409,12 @@ impl ExtensionManagementService for MountainEnvironment {
 	/// serialize (these are logged and skipped rather than causing
 	/// an error).
 	async fn GetExtensions(&self) -> Result<Vec<Value>, CommonError> {
-		let ScannedExtensionsGuard = self.ApplicationState.Extension.ScannedExtensions.ScannedExtensions.lock();
+		let ScannedExtensionsGuard = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.lock();
 
 		let GuardLen = ScannedExtensionsGuard.len();
 
@@ -354,11 +423,13 @@ impl ExtensionManagementService for MountainEnvironment {
 			.map(|ext| serde_json::to_value(ext).unwrap_or(Value::Null))
 			.collect();
 
-		let SerializedCount = Extensions.iter().filter(|v| !v.is_null()).count();
+		let SerializedCount =
+			Extensions.iter().filter(|v| !v.is_null()).count();
 
 		dev_log!(
 			"lifecycle",
-			"[MountainEnvironment] GetExtensions: ScannedExtensions map={} entries, serialized={} non-null",
+			"[MountainEnvironment] GetExtensions: ScannedExtensions map={} \
+			 entries, serialized={} non-null",
 			GuardLen,
 			SerializedCount
 		);
@@ -370,49 +441,94 @@ impl ExtensionManagementService for MountainEnvironment {
 	///
 	/// Reconstructs the JSON from the stored `ExtensionDescriptionStateDTO`.
 	/// Returns `Ok(None)` if the extension is not found.
-	async fn GetExtension(&self, id:String) -> Result<Option<Value>, CommonError> {
-		let ScannedExtensionsGuard = self.ApplicationState.Extension.ScannedExtensions.ScannedExtensions.lock();
+	async fn GetExtension(
+		&self,
+
+		id:String,
+	) -> Result<Option<Value>, CommonError> {
+		let ScannedExtensionsGuard = self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.lock();
 
 		if let Some(extension_dto) = ScannedExtensionsGuard.get(&id) {
 			// Convert ExtensionDescriptionStateDTO back to JSON Value
 			let mut extension_value = serde_json::Map::new();
 
-			extension_value.insert("Identifier".to_string(), extension_dto.Identifier.clone());
+			extension_value.insert(
+				"Identifier".to_string(),
+				extension_dto.Identifier.clone(),
+			);
 
-			extension_value.insert("Name".to_string(), Value::String(extension_dto.Name.clone()));
+			extension_value.insert(
+				"Name".to_string(),
+				Value::String(extension_dto.Name.clone()),
+			);
 
-			extension_value.insert("Version".to_string(), Value::String(extension_dto.Version.clone()));
+			extension_value.insert(
+				"Version".to_string(),
+				Value::String(extension_dto.Version.clone()),
+			);
 
-			extension_value.insert("Publisher".to_string(), Value::String(extension_dto.Publisher.clone()));
+			extension_value.insert(
+				"Publisher".to_string(),
+				Value::String(extension_dto.Publisher.clone()),
+			);
 
-			extension_value.insert("Engines".to_string(), extension_dto.Engines.clone());
+			extension_value
+				.insert("Engines".to_string(), extension_dto.Engines.clone());
 
 			if let Some(main) = &extension_dto.Main {
-				extension_value.insert("Main".to_string(), Value::String(main.clone()));
+				extension_value
+					.insert("Main".to_string(), Value::String(main.clone()));
 			}
 
 			if let Some(browser) = &extension_dto.Browser {
-				extension_value.insert("Browser".to_string(), Value::String(browser.clone()));
+				extension_value.insert(
+					"Browser".to_string(),
+					Value::String(browser.clone()),
+				);
 			}
 
 			if let Some(module_type) = &extension_dto.ModuleType {
-				extension_value.insert("ModuleType".to_string(), Value::String(module_type.clone()));
+				extension_value.insert(
+					"ModuleType".to_string(),
+					Value::String(module_type.clone()),
+				);
 			}
 
-			extension_value.insert("IsBuiltin".to_string(), Value::Bool(extension_dto.IsBuiltin));
+			extension_value.insert(
+				"IsBuiltin".to_string(),
+				Value::Bool(extension_dto.IsBuiltin),
+			);
 
-			extension_value.insert("IsUnderDevelopment".to_string(), Value::Bool(extension_dto.IsUnderDevelopment));
+			extension_value.insert(
+				"IsUnderDevelopment".to_string(),
+				Value::Bool(extension_dto.IsUnderDevelopment),
+			);
 
-			extension_value.insert("ExtensionLocation".to_string(), extension_dto.ExtensionLocation.clone());
+			extension_value.insert(
+				"ExtensionLocation".to_string(),
+				extension_dto.ExtensionLocation.clone(),
+			);
 
 			if let Some(activation_events) = &extension_dto.ActivationEvents {
-				let events:Vec<Value> = activation_events.iter().map(|e| Value::String(e.clone())).collect();
+				let events:Vec<Value> = activation_events
+					.iter()
+					.map(|e| Value::String(e.clone()))
+					.collect();
 
-				extension_value.insert("ActivationEvents".to_string(), Value::Array(events));
+				extension_value.insert(
+					"ActivationEvents".to_string(),
+					Value::Array(events),
+				);
 			}
 
 			if let Some(contributes) = &extension_dto.Contributes {
-				extension_value.insert("Contributes".to_string(), contributes.clone());
+				extension_value
+					.insert("Contributes".to_string(), contributes.clone());
 			}
 
 			Ok(Some(Value::Object(extension_value)))

@@ -69,7 +69,13 @@ pub(crate) async fn route(
 		"cocoon:extensionHostMessage" => {
 			dev_log!("exthost", "cocoon:extensionHostMessage");
 
-			Some(CocoonExtensionHostMessage(ApplicationHandle.clone(), Arguments).await)
+			Some(
+				CocoonExtensionHostMessage(
+					ApplicationHandle.clone(),
+					Arguments,
+				)
+				.await,
+			)
 		},
 
 		// Extension host debug service
@@ -128,7 +134,11 @@ pub(crate) async fn route(
 		"extensionhostdebugservice:terminateSession" => {
 			let SessionId = arg_string(&Arguments, 0);
 
-			dev_log!("exthost", "extensionhostdebugservice:terminateSession id={}", SessionId);
+			dev_log!(
+				"exthost",
+				"extensionhostdebugservice:terminateSession id={}",
+				SessionId
+			);
 
 			if !SessionId.is_empty() {
 				RunTime

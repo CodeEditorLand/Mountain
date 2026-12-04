@@ -33,4 +33,6 @@ pub fn init_dns_startup_time() {
 	let _ = DNS_STARTUP_TIME.set(now_iso);
 }
 
-pub(super) fn Get() -> String { DNS_STARTUP_TIME.get().cloned().unwrap_or_else(|| "unknown".to_string()) }
+pub(super) fn Get() -> String {
+	DNS_STARTUP_TIME.get().cloned().unwrap_or_else(|| "unknown".to_string())
+}

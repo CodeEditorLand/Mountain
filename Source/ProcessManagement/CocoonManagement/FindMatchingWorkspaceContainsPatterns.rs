@@ -15,7 +15,11 @@
 /// workspace root to keep the cost sub-100 ms on large monorepos. Anything
 /// deeper is rare for activation-event triggers; the trade-off is
 /// documented in VS Code's own `ExtensionService.scanExtensions`.
-pub(crate) fn Fn(Folders:&[std::path::PathBuf], Patterns:&[String]) -> Vec<String> {
+pub(crate) fn Fn(
+	Folders:&[std::path::PathBuf],
+
+	Patterns:&[String],
+) -> Vec<String> {
 	use std::collections::HashSet;
 
 	const MAX_DEPTH:usize = 3;
@@ -32,7 +36,8 @@ pub(crate) fn Fn(Folders:&[std::path::PathBuf], Patterns:&[String]) -> Vec<Strin
 		// Collect up to MAX_ENTRIES_PER_ROOT paths relative to the folder.
 		let mut Entries:Vec<String> = Vec::new();
 
-		let mut Stack:Vec<(std::path::PathBuf, usize)> = vec![(Folder.clone(), 0)];
+		let mut Stack:Vec<(std::path::PathBuf, usize)> =
+			vec![(Folder.clone(), 0)];
 
 		while let Some((Current, Depth)) = Stack.pop() {
 			if Entries.len() >= MAX_ENTRIES_PER_ROOT {
@@ -60,7 +65,8 @@ pub(crate) fn Fn(Folders:&[std::path::PathBuf], Patterns:&[String]) -> Vec<Strin
 					Err(_) => continue,
 				};
 
-				let IsDir = Entry.file_type().map(|T| T.is_dir()).unwrap_or(false);
+				let IsDir =
+					Entry.file_type().map(|T| T.is_dir()).unwrap_or(false);
 
 				Entries.push(Relative.clone());
 

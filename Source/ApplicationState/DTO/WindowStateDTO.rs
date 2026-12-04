@@ -46,7 +46,13 @@ impl WindowStateDTO {
 	/// * `ZoomLevel` - Zoom level
 	/// # Returns
 	/// Result containing the DTO or validation error
-	pub fn New(IsFocused:bool, IsFullScreen:bool, ZoomLevel:f64) -> Result<Self, String> {
+	pub fn New(
+		IsFocused:bool,
+
+		IsFullScreen:bool,
+
+		ZoomLevel:f64,
+	) -> Result<Self, String> {
 		// Validate zoom level range
 		if ZoomLevel < MIN_ZOOM_LEVEL || ZoomLevel > MAX_ZOOM_LEVEL {
 			return Err(format!(

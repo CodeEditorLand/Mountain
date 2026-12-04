@@ -40,10 +40,18 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 		.await
 		{
 			Ok(Response) => {
-				dev_log!("extensions", "$deltaExtensions applied: {}", Response);
+				dev_log!(
+					"extensions",
+					"$deltaExtensions applied: {}",
+					Response
+				);
 			},
 			Err(Error) => {
-				dev_log!("extensions", "warn: $deltaExtensions failed (non-fatal): {}", Error);
+				dev_log!(
+					"extensions",
+					"warn: $deltaExtensions failed (non-fatal): {}",
+					Error
+				);
 
 				// Skip the activation burst when delta itself failed.
 				return;
@@ -66,12 +74,18 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 			.await
 			{
 				Ok(Response) => {
-					dev_log!("extensions", "$activateByEvent({}) post-delta applied: {}", Event, Response);
+					dev_log!(
+						"extensions",
+						"$activateByEvent({}) post-delta applied: {}",
+						Event,
+						Response
+					);
 				},
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-						"warn: $activateByEvent({}) post-delta failed (non-fatal): {}",
+						"warn: $activateByEvent({}) post-delta failed \
+						 (non-fatal): {}",
 						Event,
 						Error
 					);

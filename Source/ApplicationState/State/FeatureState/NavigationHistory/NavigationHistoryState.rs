@@ -21,10 +21,15 @@ impl Default for NavigationHistoryState {
 	fn default() -> Self {
 		dev_log!(
 			"history",
-			"[NavigationHistoryState] Initializing default navigation history state..."
+			"[NavigationHistoryState] Initializing default navigation history \
+			 state..."
 		);
 
-		Self { Stack:Arc::new(Mutex::new(Vec::new())), Index:Arc::new(Mutex::new(0)) }
+		Self {
+			Stack:Arc::new(Mutex::new(Vec::new())),
+
+			Index:Arc::new(Mutex::new(0)),
+		}
 	}
 }
 
@@ -65,7 +70,12 @@ impl NavigationHistoryState {
 		*Index -= 1;
 		let Uri = Stack.get(*Index).cloned();
 
-		dev_log!("history", "[NavigationHistoryState] GoBack → index={} uri={:?}", *Index, Uri);
+		dev_log!(
+			"history",
+			"[NavigationHistoryState] GoBack → index={} uri={:?}",
+			*Index,
+			Uri
+		);
 
 		Uri
 	}
@@ -88,7 +98,12 @@ impl NavigationHistoryState {
 		*Index += 1;
 		let Uri = Stack.get(*Index).cloned();
 
-		dev_log!("history", "[NavigationHistoryState] GoForward → index={} uri={:?}", *Index, Uri);
+		dev_log!(
+			"history",
+			"[NavigationHistoryState] GoForward → index={} uri={:?}",
+			*Index,
+			Uri
+		);
 
 		Uri
 	}
@@ -108,7 +123,12 @@ impl NavigationHistoryState {
 		Stack.push(Uri.clone());
 
 		*Index = Stack.len() - 1;
-		dev_log!("history", "[NavigationHistoryState] Push uri={} index={}", Uri, *Index);
+		dev_log!(
+			"history",
+			"[NavigationHistoryState] Push uri={} index={}",
+			Uri,
+			*Index
+		);
 	}
 
 	/// Clear the entire navigation stack.

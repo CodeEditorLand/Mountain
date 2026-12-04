@@ -9,7 +9,10 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{Diagnostic::DiagnosticManager::DiagnosticManager, Environment::Requires::Requires};
+use CommonLibrary::{
+	Diagnostic::DiagnosticManager::DiagnosticManager,
+	Environment::Requires::Requires,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -19,11 +22,16 @@ use crate::Track::Effect::{
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Diagnostic.Set" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DiagnosticManager> = run_time.Environment.Require();
+				let provider:Arc<dyn DiagnosticManager> =
+					run_time.Environment.Require();
 
 				let owner = string_at(&Parameters, 0);
 
@@ -46,7 +54,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					.as_array()
 					.map(|Arr| {
 						Arr.iter()
-							.filter_map(|Pair| Pair.as_array().and_then(|P| P.first().cloned()))
+							.filter_map(|Pair| {
+								Pair.as_array().and_then(|P| P.first().cloned())
+							})
 							.collect()
 					})
 					.unwrap_or_default();
@@ -64,7 +74,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"Diagnostic.Clear" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DiagnosticManager> = run_time.Environment.Require();
+				let provider:Arc<dyn DiagnosticManager> =
+					run_time.Environment.Require();
 
 				let owner = string_at(&Parameters, 0);
 

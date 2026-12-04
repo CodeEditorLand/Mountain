@@ -4,7 +4,11 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use CommonLibrary::IPC::SkyEvent::SkyEvent;
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{arg_string, arg_string_or, arg_val};
+use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+	arg_string,
+	arg_string_or,
+	arg_val,
+};
 
 fn NewId() -> String {
 	use std::sync::atomic::{AtomicU64, Ordering};
@@ -14,7 +18,11 @@ fn NewId() -> String {
 	format!("notification-{}", SEQ.fetch_add(1, Ordering::Relaxed))
 }
 
-pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Message = arg_string(&Arguments, 0);
 
 	let Severity = arg_string_or(&Arguments, 1, "info");

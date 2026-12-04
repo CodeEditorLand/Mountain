@@ -24,7 +24,17 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-	fn default() -> Self { Self { HealthScore:100, Issues:Vec::new(), RecoveryAttempts:0, LastCheck:Instant::now() } }
+	fn default() -> Self {
+		Self {
+			HealthScore:100,
+
+			Issues:Vec::new(),
+
+			RecoveryAttempts:0,
+
+			LastCheck:Instant::now(),
+		}
+	}
 }
 
 impl Struct {
@@ -76,8 +86,16 @@ impl Struct {
 
 	pub fn IsCritical(&self) -> bool { self.HealthScore < 50 }
 
-	pub fn IssuesBySeverity(&self, Severity:SeverityLevel::Enum) -> Vec<&HealthIssue::Enum> {
-		self.Issues.iter().filter(|(_, S)| *S == Severity).map(|(I, _)| I).collect()
+	pub fn IssuesBySeverity(
+		&self,
+
+		Severity:SeverityLevel::Enum,
+	) -> Vec<&HealthIssue::Enum> {
+		self.Issues
+			.iter()
+			.filter(|(_, S)| *S == Severity)
+			.map(|(I, _)| I)
+			.collect()
 	}
 
 	pub fn IncrementRecoveryAttempts(&mut self) { self.RecoveryAttempts += 1; }

@@ -5,4 +5,7 @@
 use std::collections::HashMap;
 
 #[tauri::command]
-pub async fn process_get_shell_env() -> Result<HashMap<String, String>, String> { Ok(std::env::vars().collect()) }
+pub async fn process_get_shell_env() -> Result<HashMap<String, String>, String>
+{
+	Ok(std::env::vars().collect())
+}

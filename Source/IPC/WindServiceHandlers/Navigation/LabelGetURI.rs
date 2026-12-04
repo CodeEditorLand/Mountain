@@ -14,7 +14,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Uri = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -49,7 +53,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		Uri.clone()
 	};
 
-	let RootPath = if let Some(stripped) = WorkspaceRoot.strip_prefix("file://") {
+	let RootPath = if let Some(stripped) = WorkspaceRoot.strip_prefix("file://")
+	{
 		stripped.to_owned()
 	} else {
 		WorkspaceRoot

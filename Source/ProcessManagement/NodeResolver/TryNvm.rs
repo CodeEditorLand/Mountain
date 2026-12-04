@@ -4,7 +4,11 @@
 
 use std::path::PathBuf;
 
-use crate::ProcessManagement::NodeResolver::{NodeExecutableName, NodeSource, ResolvedNode};
+use crate::ProcessManagement::NodeResolver::{
+	NodeExecutableName,
+	NodeSource,
+	ResolvedNode,
+};
 
 /// Public entry point for this module.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
@@ -12,17 +16,21 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		let Candidate = PathBuf::from(NvmBin).join(NodeExecutableName::Fn());
 
 		if Candidate.exists() {
-			return Some(ResolvedNode::Struct { Path:Candidate, Source:NodeSource::Enum::Nvm });
+			return Some(ResolvedNode::Struct {
+				Path:Candidate,
+				Source:NodeSource::Enum::Nvm,
+			});
 		}
 	}
 
 	let NvmDir = std::env::var("NVM_DIR").ok().or_else(|| {
-		std::env::var("HOME")
-			.ok()
-			.map(|H| PathBuf::from(H).join(".nvm").to_string_lossy().into_owned())
+		std::env::var("HOME").ok().map(|H| {
+			PathBuf::from(H).join(".nvm").to_string_lossy().into_owned()
+		})
 	})?;
 
-	let VersionsDirectory = PathBuf::from(&NvmDir).join("versions").join("node");
+	let VersionsDirectory =
+		PathBuf::from(&NvmDir).join("versions").join("node");
 
 	let Entries = std::fs::read_dir(&VersionsDirectory).ok()?;
 
@@ -42,5 +50,6 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		};
 	}
 
-	BestCandidate.map(|Path| ResolvedNode::Struct { Path, Source:NodeSource::Enum::Nvm })
+	BestCandidate
+		.map(|Path| ResolvedNode::Struct { Path, Source:NodeSource::Enum::Nvm })
 }

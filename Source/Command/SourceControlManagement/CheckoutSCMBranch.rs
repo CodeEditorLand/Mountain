@@ -18,7 +18,11 @@ use crate::{
 
 #[command]
 /// Checkouts s c m branch.
-pub async fn CheckoutSCMBranch(State:State<'_, Arc<ApplicationState>>, BranchName:String) -> Result<Value, String> {
+pub async fn CheckoutSCMBranch(
+	State:State<'_, Arc<ApplicationState>>,
+
+	BranchName:String,
+) -> Result<Value, String> {
 	dev_log!("commands", "checking out branch: {}", BranchName);
 
 	if BranchName.trim().is_empty() {
@@ -29,7 +33,8 @@ pub async fn CheckoutSCMBranch(State:State<'_, Arc<ApplicationState>>, BranchNam
 
 	let Args:Vec<String> = vec!["checkout".into(), BranchName.clone()];
 
-	let (ExitCode, _Stdout, Stderr) = RunGit::Fn("scm:checkout", &Args, Some(&Cwd)).await?;
+	let (ExitCode, _Stdout, Stderr) =
+		RunGit::Fn("scm:checkout", &Args, Some(&Cwd)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({ "success": true, "branch": BranchName }))

@@ -202,11 +202,24 @@ fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
 	// Split into domain and path
 	let parts:Vec<&str> = without_scheme.splitn(2, '/').collect();
 
-	let domain = parts.get(0).ok_or_else(|| format!("No domain in URI: {}", uri))?.to_string();
+	let domain = parts
+		.get(0)
+		.ok_or_else(|| format!("No domain in URI: {}", uri))?
+		.to_string();
 
-	let path = if parts.len() > 1 { format!("/{}", parts[1]) } else { "/".to_string() };
+	let path = if parts.len() > 1 {
+		format!("/{}", parts[1])
+	} else {
+		"/".to_string()
+	};
 
-	dev_log!("lifecycle", "[Scheme] Parsed URI: {} -> domain={}, path={}", uri, domain, path);
+	dev_log!(
+		"lifecycle",
+		"[Scheme] Parsed URI: {} -> domain={}, path={}",
+		uri,
+		domain,
+		path
+	);
 
 	Ok((domain, path))
 }
@@ -248,9 +261,13 @@ fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
 ///
 /// ```rust
 /// tauri::Builder::default()
-/// 	.register_uri_scheme_protocol("fiddee", |_app, request| fiddee_scheme_handler(request))
+/// 	.register_uri_scheme_protocol("fiddee", |_app, request| {
+/// 		fiddee_scheme_handler(request)
+/// 	})
 /// ```
-pub fn land_scheme_handler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> { LandSchemeHandler::Fn(request) }
+pub fn land_scheme_handler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
+	LandSchemeHandler::Fn(request)
+}
 
 /// Build an error response with CORS headers
 fn build_error_response(status:u16, message:&str) -> Response<Vec<u8>> {
@@ -264,7 +281,9 @@ fn build_error_response(status:u16, message:&str) -> Response<Vec<u8>> {
 		.header("Content-Type", "application/json")
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
 		.body(serde_json::to_vec(&body).unwrap_or_default())
-		.unwrap_or_else(|_| Builder::new().status(500).body(Vec::new()).unwrap())
+		.unwrap_or_else(|_| {
+			Builder::new().status(500).body(Vec::new()).unwrap()
+		})
 }
 
 /// Build a CORS preflight response
@@ -272,8 +291,14 @@ fn build_cors_preflight_response() -> Response<Vec<u8>> {
 	Builder::new()
 		.status(204)
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
-		.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS")
-		.header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+		.header(
+			"Access-Control-Allow-Methods",
+			"GET, POST, PUT, DELETE, PATCH, OPTIONS",
+		)
+		.header(
+			"Access-Control-Allow-Headers",
+			"Content-Type, Authorization, X-Requested-With",
+		)
 		.header("Access-Control-Max-Age", "86400")
 		.body(Vec::new())
 		.unwrap()
@@ -309,7 +334,9 @@ fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
 pub fn register_land_service(name:&str, port:u16) {
-	let registry = get_service_registry().expect("Service registry not initialized. Call init_service_registry first.");
+	let registry = get_service_registry().expect(
+		"Service registry not initialized. Call init_service_registry first.",
+	);
 
 	registry.register(name.to_string(), port, Some("/health".to_string()));
 
@@ -355,10 +382,12 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// # Example
 ///
 /// ```rust
-/// tauri::Builder::default()
-/// 	.register_asynchronous_uri_scheme_protocol("fiddee", |_ctx, request, responder| {
+/// tauri::Builder::default().register_asynchronous_uri_scheme_protocol(
+/// 	"fiddee",
+/// 	|_ctx, request, responder| {
 /// 		land_scheme_handler_async(_ctx, request, responder)
-/// 	})
+/// 	},
+/// )
 /// ```
 ///
 /// Note: This implementation uses thread spawning as a workaround since
@@ -441,7 +470,9 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 	// that cannot unwind - the process aborts immediately. Catch the
 	// panic so a bad mmap or MIME bug returns a 500 instead of taking
 	// the whole editor down.
-	let Result = catch_unwind(AssertUnwindSafe(|| VscodeFileSchemeHandlerInner::Fn(AppHandle, Request)));
+	let Result = catch_unwind(AssertUnwindSafe(|| {
+		VscodeFileSchemeHandlerInner::Fn(AppHandle, Request)
+	}));
 
 	match Result {
 		Ok(Response) => Response,
@@ -457,11 +488,15 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 
 			dev_log!(
 				"lifecycle",
-				"error: [LandFix:VscodeFile] caught panic in scheme handler: {}",
+				"error: [LandFix:VscodeFile] caught panic in scheme handler: \
+				 {}",
 				Info
 			);
 
-			build_error_response(500, &format!("Internal Server Error (caught panic: {})", Info))
+			build_error_response(
+				500,
+				&format!("Internal Server Error (caught panic: {})", Info),
+			)
 		},
 	}
 }
@@ -523,7 +558,9 @@ pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-	let Result = catch_unwind(AssertUnwindSafe(|| VscodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)));
+	let Result = catch_unwind(AssertUnwindSafe(|| {
+		VscodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)
+	}));
 
 	match Result {
 		Ok(Response) => Response,
@@ -539,11 +576,15 @@ pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 			dev_log!(
 				"lifecycle",
-				"error: [LandFix:VscodeWebview] caught panic in scheme handler: {}",
+				"error: [LandFix:VscodeWebview] caught panic in scheme \
+				 handler: {}",
 				Info
 			);
 
-			build_error_response(500, &format!("Internal Server Error (caught panic: {})", Info))
+			build_error_response(
+				500,
+				&format!("Internal Server Error (caught panic: {})", Info),
+			)
 		},
 	}
 }

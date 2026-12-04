@@ -21,12 +21,13 @@ pub(crate) async fn Fn(
 	// descriptor shape is `{ type: "server", port, host? }` where
 	// `host` defaults to 127.0.0.1. Python debugpy, Go dlv, and
 	// most language-server-driven adapters ship in this mode.
-	let Port = Descriptor.get("port").and_then(Value::as_u64).ok_or_else(|| {
-		CommonError::InvalidArgument {
-			ArgumentName:"Descriptor.port".into(),
-			Reason:"server adapter descriptor missing 'port'".into(),
-		}
-	})? as u16;
+	let Port =
+		Descriptor.get("port").and_then(Value::as_u64).ok_or_else(|| {
+			CommonError::InvalidArgument {
+				ArgumentName:"Descriptor.port".into(),
+				Reason:"server adapter descriptor missing 'port'".into(),
+			}
+		})? as u16;
 
 	let Host = Descriptor
 		.get("host")
@@ -38,23 +39,27 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
-		"[DebugProvider] Connecting to debug adapter server at {} (session '{}')",
+		"[DebugProvider] Connecting to debug adapter server at {} (session \
+		 '{}')",
 		Addr,
 		SessionID
 	);
 
-	let TcpStream = tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
-		CommonError::IPCError {
-			Description:format!(
-				"Failed to connect to debug adapter server at {} for session {}: {}",
-				Addr, SessionID, Error
-			),
-		}
-	})?;
+	let TcpStream =
+		tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
+			CommonError::IPCError {
+				Description:format!(
+					"Failed to connect to debug adapter server at {} for \
+					 session {}: {}",
+					Addr, SessionID, Error
+				),
+			}
+		})?;
 
 	let (ReadHalf, WriteHalf) = tokio::io::split(TcpStream);
 
-	let (Sender, mut Receiver) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+	let (Sender, mut Receiver) =
+		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
 
 	// Writer task: drain mpsc into the TCP write half.
 	let WriterSessionId = SessionID.to_string();
@@ -68,7 +73,8 @@ pub(crate) async fn Fn(
 			if let Err(Error) = Pipe.write_all(&Frame).await {
 				crate::dev_log!(
 					"exthost",
-					"warn: [DebugAdapter/server] write failed for session {}: {}",
+					"warn: [DebugAdapter/server] write failed for session {}: \
+					 {}",
 					WriterSessionId,
 					Error
 				);
@@ -109,7 +115,8 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"exthost",
-							"warn: [DebugAdapter/server] read failed for session {}: {}",
+							"warn: [DebugAdapter/server] read failed for \
+							 session {}: {}",
 							ReaderSessionId,
 							Error
 						);
@@ -118,7 +125,8 @@ pub(crate) async fn Fn(
 					},
 				}
 
-				let Trimmed = Header.trim_end_matches("\r\n").trim_end_matches('\n');
+				let Trimmed =
+					Header.trim_end_matches("\r\n").trim_end_matches('\n');
 
 				if Trimmed.is_empty() {
 					break;
@@ -140,7 +148,8 @@ pub(crate) async fn Fn(
 			if let Err(Error) = Reader.read_exact(&mut Body).await {
 				crate::dev_log!(
 					"exthost",
-					"warn: [DebugAdapter/server] body read failed for session {}: {}",
+					"warn: [DebugAdapter/server] body read failed for session \
+					 {}: {}",
 					ReaderSessionId,
 					Error
 				);
@@ -148,7 +157,8 @@ pub(crate) async fn Fn(
 				return;
 			}
 
-			let Parsed:Value = serde_json::from_slice(&Body).unwrap_or(Value::Null);
+			let Parsed:Value =
+				serde_json::from_slice(&Body).unwrap_or(Value::Null);
 
 			let _ = ReaderHandle.emit(
 				"sky://debug/dap-message",

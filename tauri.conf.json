@@ -69,9 +69,7 @@
 		"category": "DeveloperTool",
 		"copyright": "PlayForm",
 		"createUpdaterArtifacts": false,
-		"externalBin": [
-			"Binary/node"
-		],
+		"externalBin": ["Binary/node"],
 		"fileAssociations": [],
 		"homepage": "https://editor.land",
 		"iOS": {
@@ -158,10 +156,7 @@
 			"scripts/shell-integration/zsh.zsh": "scripts/shell-integration/zsh.zsh"
 		},
 		"shortDescription": "",
-		"targets": [
-			"app",
-			"dmg"
-		],
+		"targets": ["app", "dmg"],
 		"windows": {
 			"allowDowngrades": true,
 			"certificateThumbprint": null,

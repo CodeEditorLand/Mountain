@@ -22,7 +22,11 @@ pub async fn GetSCMBranches(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
-	dev_log!("commands", "getting branches for provider: {}", ProviderIdentifier);
+	dev_log!(
+		"commands",
+		"getting branches for provider: {}",
+		ProviderIdentifier
+	);
 
 	let Cwd = RepositoryCwd::Fn(State.inner())?;
 
@@ -32,7 +36,8 @@ pub async fn GetSCMBranches(
 		"--format=%(refname:short)%09%(HEAD)%09%(upstream:short)".into(),
 	];
 
-	let (ExitCode, Stdout, Stderr) = RunGit::Fn("scm:branches", &Args, Some(&Cwd)).await?;
+	let (ExitCode, Stdout, Stderr) =
+		RunGit::Fn("scm:branches", &Args, Some(&Cwd)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -50,9 +55,14 @@ pub async fn GetSCMBranches(
 
 			let Name = Fields.next().unwrap_or("").trim().to_string();
 
-			let IsCurrent = Fields.next().map(|H| H.trim() == "*").unwrap_or(false);
+			let IsCurrent =
+				Fields.next().map(|H| H.trim() == "*").unwrap_or(false);
 
-			let Upstream = Fields.next().map(str::trim).filter(|U| !U.is_empty()).map(str::to_owned);
+			let Upstream = Fields
+				.next()
+				.map(str::trim)
+				.filter(|U| !U.is_empty())
+				.map(str::to_owned);
 
 			// `--format=%(refname:short)` over `branch -a` yields remote
 			// refs as `origin/<name>`; locals never contain `/` unless the

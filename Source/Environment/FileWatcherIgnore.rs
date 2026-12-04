@@ -68,8 +68,18 @@ fn IgnoreSegments() -> &'static Vec<String> {
 	CACHE.get_or_init(|| {
 		match std::env::var("WatchIgnore") {
 			Ok(Raw) if Raw.is_empty() => Vec::new(),
-			Ok(Raw) => Raw.split(':').map(|S| S.trim().to_string()).filter(|S| !S.is_empty()).collect(),
-			Err(_) => DEFAULT_IGNORE_SEGMENTS.iter().map(|S| (*S).to_string()).collect(),
+			Ok(Raw) => {
+				Raw.split(':')
+					.map(|S| S.trim().to_string())
+					.filter(|S| !S.is_empty())
+					.collect()
+			},
+			Err(_) => {
+				DEFAULT_IGNORE_SEGMENTS
+					.iter()
+					.map(|S| (*S).to_string())
+					.collect()
+			},
 		}
 	})
 }
@@ -115,7 +125,8 @@ fn Path_ContainsSegment(Path:&str, Needle:&str) -> bool {
 		while let Some(Hit) = Path[Start..].find(Needle) {
 			let Index = Start + Hit;
 
-			let PreviousIsSep = Index == 0 || matches!(Bytes[Index - 1], b'/' | b'\\');
+			let PreviousIsSep =
+				Index == 0 || matches!(Bytes[Index - 1], b'/' | b'\\');
 
 			let NextIsSepOrEnd = match Bytes.get(Index + NeedleBytes.len()) {
 				None => true,
@@ -143,7 +154,8 @@ mod tests {
 
 	#[test]
 	fn TargetSegmentMatchesCargoBuildPath() {
-		assert!(Fn("/Volumes/CORSAIR/Land/Target/debug/build/foo-abc/build_script.rcgu.o"));
+		assert!(Fn("/Volumes/CORSAIR/Land/Target/debug/build/foo-abc/\
+		            build_script.rcgu.o"));
 	}
 
 	#[test]

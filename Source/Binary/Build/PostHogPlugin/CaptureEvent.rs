@@ -9,7 +9,9 @@ pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 		return;
 	}
 
-	let Some(C) = Client::CLIENT.get() else { return };
+	let Some(C) = Client::CLIENT.get() else {
+		return;
+	};
 
 	let mut Event = posthog_rs::Event::new(EventName, &DistinctId::Fn());
 

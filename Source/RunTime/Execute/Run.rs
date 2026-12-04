@@ -4,7 +4,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::{ActionEffect::ActionEffect, ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait},
+	Effect::{
+		ActionEffect::ActionEffect,
+		ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait,
+	},
 	Environment::Requires::Requires,
 	Error::CommonError::CommonError,
 };
@@ -22,13 +25,18 @@ impl ApplicationRunTimeTrait for ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
+
 		<Self as CommonLibrary::Environment::HasEnvironment::HasEnvironment>::EnvironmentType:
 			Requires<TCapabilityProvider>,
-		TError: From<CommonError> + Send + Sync + 'static,
-		TOutput: Send + Sync + 'static, {
-		let (ResultSender, ResultReceiver) = tokio::sync::oneshot::channel::<Result<TOutput, TError>>();
 
-		let CapabilityProvider:Arc<TCapabilityProvider> = self.Environment.Require();
+		TError: From<CommonError> + Send + Sync + 'static,
+
+	TOutput: Send + Sync + 'static,{
+		let (ResultSender, ResultReceiver) =
+			tokio::sync::oneshot::channel::<Result<TOutput, TError>>();
+
+		let CapabilityProvider:Arc<TCapabilityProvider> =
+			self.Environment.Require();
 
 		let Task = async move {
 			let Result = Effect.Apply(CapabilityProvider).await;
@@ -36,7 +44,8 @@ impl ApplicationRunTimeTrait for ApplicationRunTime {
 			if ResultSender.send(Result).is_err() {
 				dev_log!(
 					"lifecycle",
-					"error: [ApplicationRunTime] Failed to send effect result; receiver was dropped."
+					"error: [ApplicationRunTime] Failed to send effect \
+					 result; receiver was dropped."
 				);
 			}
 		};
@@ -47,7 +56,9 @@ impl ApplicationRunTimeTrait for ApplicationRunTime {
 			Ok(Result) => Result,
 
 			Err(_) => {
-				let Message = "Effect execution canceled; oneshot channel closed.".to_string();
+				let Message = "Effect execution canceled; oneshot channel \
+				               closed."
+					.to_string();
 
 				dev_log!("lifecycle", "error: {}", Message);
 

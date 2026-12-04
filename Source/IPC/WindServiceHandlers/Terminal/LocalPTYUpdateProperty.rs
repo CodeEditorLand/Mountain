@@ -17,12 +17,17 @@ use crate::{
 	dev_log,
 };
 
-pub(crate) async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub(crate) async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let TermId = arg_u64(&Arguments, 0);
 
 	let PropId = arg_u64(&Arguments, 1);
 
-	let PropValue = Arguments.get(2).and_then(Value::as_str).unwrap_or("").to_string();
+	let PropValue =
+		Arguments.get(2).and_then(Value::as_str).unwrap_or("").to_string();
 
 	match (TermId == 0) || PropValue.is_empty() {
 		true => return Ok(Value::Null),
@@ -34,7 +39,13 @@ pub(crate) async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
 		// Title (2) or OverrideName (3): persist + emit to Sky.
 		2 | 3 => {
 			{
-				let Guard = RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+				let Guard = RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Terminals
+					.ActiveTerminals
+					.lock();
 
 				if let Some(Entry) = Guard.get(&TermId) {
 					Entry.lock().Title = PropValue.clone();
@@ -62,14 +73,25 @@ pub(crate) async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
 		// ShellType (5): store only; workbench derives its own icon.
 		5 => {
 			{
-				let Guard = RunTime.Environment.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+				let Guard = RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Terminals
+					.ActiveTerminals
+					.lock();
 
 				if let Some(Entry) = Guard.get(&TermId) {
 					Entry.lock().ShellType = Some(PropValue.clone());
 				}
 			}
 
-			dev_log!("terminal", "localPty:updateProperty id={} shell_type='{}'", TermId, PropValue);
+			dev_log!(
+				"terminal",
+				"localPty:updateProperty id={} shell_type='{}'",
+				TermId,
+				PropValue
+			);
 		},
 
 		Other => {

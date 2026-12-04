@@ -64,12 +64,20 @@ pub struct Role {
 
 impl Role {
 	/// Create a new role
-	pub fn new(name:String, permissions:Vec<String>, description:String) -> Self {
+	pub fn new(
+		name:String,
+
+		permissions:Vec<String>,
+
+		description:String,
+	) -> Self {
 		Self { name, permissions, description }
 	}
 
 	/// Check if role has a specific permission
-	pub fn has_permission(&self, permission:&str) -> bool { self.permissions.iter().any(|p| p == permission) }
+	pub fn has_permission(&self, permission:&str) -> bool {
+		self.permissions.iter().any(|p| p == permission)
+	}
 
 	/// Add a permission to the role
 	pub fn add_permission(&mut self, permission:String) {
@@ -79,7 +87,9 @@ impl Role {
 	}
 
 	/// Remove a permission from the role
-	pub fn remove_permission(&mut self, permission:&str) { self.permissions.retain(|p| p != permission); }
+	pub fn remove_permission(&mut self, permission:&str) {
+		self.permissions.retain(|p| p != permission);
+	}
 
 	/// Get the count of permissions
 	pub fn permission_count(&self) -> usize { self.permissions.len() }
@@ -118,7 +128,11 @@ mod tests {
 
 	#[test]
 	fn test_add_permission() {
-		let mut role = Role::new("test".to_string(), vec!["permission1".to_string()], "Test role".to_string());
+		let mut role = Role::new(
+			"test".to_string(),
+			vec!["permission1".to_string()],
+			"Test role".to_string(),
+		);
 
 		role.add_permission("permission2".to_string());
 

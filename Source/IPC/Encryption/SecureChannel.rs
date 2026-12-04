@@ -80,7 +80,9 @@ pub struct EncryptedMessage {
 
 impl EncryptedMessage {
 	/// Create a new encrypted message
-	pub fn new(nonce:Vec<u8>, ciphertext:Vec<u8>, hmac_tag:Vec<u8>) -> Self { Self { nonce, ciphertext, hmac_tag } }
+	pub fn new(nonce:Vec<u8>, ciphertext:Vec<u8>, hmac_tag:Vec<u8>) -> Self {
+		Self { nonce, ciphertext, hmac_tag }
+	}
 
 	/// Validate the message structure
 	pub fn is_valid(&self) -> bool {
@@ -178,7 +180,10 @@ impl SecureMessageChannel {
 	/// let secure_channel = SecureMessageChannel::new()?;
 	/// ```
 	pub fn new() -> Result<Self, String> {
-		dev_log!("encryption", "[SecureMessageChannel] Creating new secure channel");
+		dev_log!(
+			"encryption",
+			"[SecureMessageChannel] Creating new secure channel"
+		);
 
 		let rng = SystemRandom::new();
 
@@ -199,7 +204,10 @@ impl SecureMessageChannel {
 		rng.fill(&mut hmac_key)
 			.map_err(|e| format!("Failed to generate HMAC key: {}", e))?;
 
-		dev_log!("encryption", "[SecureMessageChannel] Secure channel created successfully");
+		dev_log!(
+			"encryption",
+			"[SecureMessageChannel] Secure channel created successfully"
+		);
 
 		Ok(Self { encryption_key, hmac_key })
 	}
@@ -221,7 +229,11 @@ impl SecureMessageChannel {
 	/// ```rust,ignore
 	/// let encrypted = secure_channel.encrypt_message(&message)?;
 	/// ```
-	pub fn encrypt_message(&self, message:&TauriIPCMessage) -> Result<EncryptedMessage, String> {
+	pub fn encrypt_message(
+		&self,
+
+		message:&TauriIPCMessage,
+	) -> Result<EncryptedMessage, String> {
 		dev_log!(
 			"encryption",
 			"[SecureMessageChannel] Encrypting message on channel: {}",
@@ -229,8 +241,8 @@ impl SecureMessageChannel {
 		);
 
 		// Serialize message to bytes
-		let serialized_message =
-			serde_json::to_vec(message).map_err(|e| format!("Failed to serialize message: {}", e))?;
+		let serialized_message = serde_json::to_vec(message)
+			.map_err(|e| format!("Failed to serialize message: {}", e))?;
 
 		// Generate unique 12-byte nonce (required for AES-256-GCM)
 		let mut nonce = [0u8; 12];
@@ -243,7 +255,11 @@ impl SecureMessageChannel {
 		let mut in_out = serialized_message.clone();
 
 		self.encryption_key
-			.seal_in_place_append_tag(aead::Nonce::assume_unique_for_key(nonce), aead::Aad::empty(), &mut in_out)
+			.seal_in_place_append_tag(
+				aead::Nonce::assume_unique_for_key(nonce),
+				aead::Aad::empty(),
+				&mut in_out,
+			)
 			.map_err(|e| format!("Encryption failed: {}", e))?;
 
 		// Generate HMAC for additional authentication
@@ -251,8 +267,13 @@ impl SecureMessageChannel {
 
 		let hmac_tag = hmac::sign(&hmac_key, &in_out);
 
-		let encrypted_message =
-			EncryptedMessage { nonce:nonce.to_vec(), ciphertext:in_out, hmac_tag:hmac_tag.as_ref().to_vec() };
+		let encrypted_message = EncryptedMessage {
+			nonce:nonce.to_vec(),
+
+			ciphertext:in_out,
+
+			hmac_tag:hmac_tag.as_ref().to_vec(),
+		};
 
 		dev_log!(
 			"encryption",
@@ -281,21 +302,27 @@ impl SecureMessageChannel {
 	/// ```rust,ignore
 	/// let decrypted = secure_channel.decrypt_message(&encrypted)?;
 	/// ```
-	pub fn decrypt_message(&self, encrypted:&EncryptedMessage) -> Result<TauriIPCMessage, String> {
+	pub fn decrypt_message(
+		&self,
+
+		encrypted:&EncryptedMessage,
+	) -> Result<TauriIPCMessage, String> {
 		dev_log!("encryption", "[SecureMessageChannel] Decrypting message");
 
 		// Verify HMAC first (detect tampering)
 		let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &self.hmac_key);
 
 		hmac::verify(&hmac_key, &encrypted.ciphertext, &encrypted.hmac_tag)
-			.map_err(|_| "HMAC verification failed - message may be tampered".to_string())?;
+			.map_err(|_| {
+				"HMAC verification failed - message may be tampered".to_string()
+			})?;
 
 		// Convert nonce slice to array
 		let nonce_slice:&[u8] = &encrypted.nonce;
 
-		let nonce_array:[u8; 12] = nonce_slice
-			.try_into()
-			.map_err(|_| "Invalid nonce length - must be 12 bytes".to_string())?;
+		let nonce_array:[u8; 12] = nonce_slice.try_into().map_err(|_| {
+			"Invalid nonce length - must be 12 bytes".to_string()
+		})?;
 
 		let nonce = aead::Nonce::assume_unique_for_key(nonce_array);
 
@@ -312,12 +339,13 @@ impl SecureMessageChannel {
 		in_out.truncate(plaintext_len);
 
 		// Deserialize message
-		let message:TauriIPCMessage =
-			serde_json::from_slice(&in_out).map_err(|e| format!("Failed to deserialize message: {}", e))?;
+		let message:TauriIPCMessage = serde_json::from_slice(&in_out)
+			.map_err(|e| format!("Failed to deserialize message: {}", e))?;
 
 		dev_log!(
 			"encryption",
-			"[SecureMessageChannel] Message decrypted successfully on channel: {}",
+			"[SecureMessageChannel] Message decrypted successfully on \
+			 channel: {}",
 			message.channel
 		);
 
@@ -339,11 +367,17 @@ impl SecureMessageChannel {
 	/// secure_channel.rotate_keys()?;
 	/// ```
 	pub fn rotate_keys(&mut self) -> Result<(), String> {
-		dev_log!("encryption", "[SecureMessageChannel] Rotating encryption keys");
+		dev_log!(
+			"encryption",
+			"[SecureMessageChannel] Rotating encryption keys"
+		);
 
 		*self = Self::new()?;
 
-		dev_log!("encryption", "[SecureMessageChannel] Keys rotated successfully");
+		dev_log!(
+			"encryption",
+			"[SecureMessageChannel] Keys rotated successfully"
+		);
 
 		Ok(())
 	}
@@ -515,7 +549,11 @@ mod tests {
 	fn test_empty_message() {
 		let channel = SecureMessageChannel::new().unwrap();
 
-		let message = TauriIPCMessage::new("test".to_string(), serde_json::json!(null), None);
+		let message = TauriIPCMessage::new(
+			"test".to_string(),
+			serde_json::json!(null),
+			None,
+		);
 
 		let encrypted = channel.encrypt_message(&message).unwrap();
 

@@ -24,5 +24,11 @@ pub async fn MountainProvideCodeActions(
 		position
 	);
 
-	CodeActions::provide_code_actions_impl(application_handle, uri, position, context).await
+	CodeActions::provide_code_actions_impl(
+		application_handle,
+		uri,
+		position,
+		context,
+	)
+	.await
 }

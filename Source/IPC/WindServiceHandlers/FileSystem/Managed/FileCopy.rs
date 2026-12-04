@@ -11,7 +11,11 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let source = Arguments
 		.get(0)
 		.ok_or("Missing source path".to_string())?
@@ -29,7 +33,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	provider
 		.Copy(&PathBuf::from(source), &PathBuf::from(destination), false)
 		.await
-		.map_err(|e:CommonError| format!("Failed to copy file: {} -> {}", source, destination))?;
+		.map_err(|e:CommonError| {
+			format!("Failed to copy file: {} -> {}", source, destination)
+		})?;
 
 	dev_log!("vfs-verbose", "copied: {} -> {}", source, destination);
 

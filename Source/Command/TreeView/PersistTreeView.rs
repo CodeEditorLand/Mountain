@@ -12,7 +12,10 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{AppHandle, State, Wry, command};
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, dev_log};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	dev_log,
+};
 
 #[command]
 /// Persists tree view.
@@ -25,5 +28,7 @@ pub async fn PersistTreeView(
 ) -> Result<Value, String> {
 	dev_log!("commands", "warn: PersistTreeView not implemented");
 
-	Ok(json!({ "success": false, "error": "PersistTreeViewState method not implemented" }))
+	Ok(
+		json!({ "success": false, "error": "PersistTreeViewState method not implemented" }),
+	)
 }

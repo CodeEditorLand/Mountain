@@ -3,7 +3,11 @@
 //! / Microsoft / etc).
 
 use crate::{
-	IPC::WindAirCommands::{AuthResponseDTO, GetAirAddress, GetOrCreateAirClient},
+	IPC::WindAirCommands::{
+		AuthResponseDTO,
+		GetAirAddress,
+		GetOrCreateAirClient,
+	},
 	dev_log,
 };
 
@@ -35,7 +39,11 @@ pub async fn AuthenticateUser(
 
 	let result = AuthResponseDTO::Struct { success:true, token, error:None };
 
-	dev_log!("grpc", "[WindAirCommands] Authentication completed: success={}", result.success);
+	dev_log!(
+		"grpc",
+		"[WindAirCommands] Authentication completed: success={}",
+		result.success
+	);
 
 	Ok(result)
 }

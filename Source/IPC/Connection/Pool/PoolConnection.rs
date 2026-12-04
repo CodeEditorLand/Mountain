@@ -123,14 +123,27 @@ impl ConnectionPool {
 	///
 	/// ## Returns
 	/// ConnectionHandle or error if timeout or pool exhausted
-	pub async fn GetConnection(&self, Channel:&str) -> Result<ConnectionHandle, String> {
+	pub async fn GetConnection(
+		&self,
+
+		Channel:&str,
+	) -> Result<ConnectionHandle, String> {
 		// Check timeout first
-		let AcquireResult = timeout(self.ConnectionTimeout, self.AcquireConnectionFromPool(Channel)).await;
+		let AcquireResult = timeout(
+			self.ConnectionTimeout,
+			self.AcquireConnectionFromPool(Channel),
+		)
+		.await;
 
 		match AcquireResult {
 			Ok(Result) => Result,
 
-			Err(_) => Err(format!("Connection acquisition timed out after {:?}", self.ConnectionTimeout)),
+			Err(_) => {
+				Err(format!(
+					"Connection acquisition timed out after {:?}",
+					self.ConnectionTimeout
+				))
+			},
 		}
 	}
 
@@ -141,7 +154,11 @@ impl ConnectionPool {
 	///
 	/// ## Returns
 	/// ConnectionHandle or error if pool exhausted
-	async fn AcquireConnectionFromPool(&self, Channel:&str) -> Result<ConnectionHandle, String> {
+	async fn AcquireConnectionFromPool(
+		&self,
+
+		Channel:&str,
+	) -> Result<ConnectionHandle, String> {
 		// Check capacity limit first
 		let ActiveCount = {
 			let ActiveConnection = self.ActiveConnection.read().await;
@@ -168,7 +185,10 @@ impl ConnectionPool {
 
 			if let Some((Key, mut Handle)) = IdleConnection
 				.iter()
-				.find(|(_, h)| h.Channel == Channel && h.Health == ConnectionHealth::Healthy)
+				.find(|(_, h)| {
+					h.Channel == Channel
+						&& h.Health == ConnectionHealth::Healthy
+				})
 				.map(|(k, v)| (k.clone(), v.clone()))
 			{
 				IdleConnection.remove(&Key);
@@ -178,9 +198,11 @@ impl ConnectionPool {
 				Handle.LastActivity = Instant::now();
 
 				{
-					let mut ActiveConnection = self.ActiveConnection.write().await;
+					let mut ActiveConnection =
+						self.ActiveConnection.write().await;
 
-					ActiveConnection.insert(Handle.ConnectionId.clone(), Handle.clone());
+					ActiveConnection
+						.insert(Handle.ConnectionId.clone(), Handle.clone());
 				}
 
 				{
@@ -336,7 +358,10 @@ impl ConnectionPool {
 	fn GenerateConnectionId(Channel:&str) -> String {
 		use std::time::{SystemTime, UNIX_EPOCH};
 
-		let Timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_micros();
+		let Timestamp = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.unwrap_or_default()
+			.as_micros();
 
 		format!("CONN-{}-{:x}", Channel, Timestamp)
 	}
@@ -428,7 +453,8 @@ mod tests {
 			let mut IdleConnection = Pool.IdleConnection.write().await;
 
 			if let Some(Connection) = IdleConnection.values_mut().next() {
-				Connection.LastActivity = Instant::now() - Duration::from_secs(600);
+				Connection.LastActivity =
+					Instant::now() - Duration::from_secs(600);
 			}
 		}
 

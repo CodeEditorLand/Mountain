@@ -44,7 +44,10 @@ use std::sync::{
 use parking_lot::Mutex;
 
 use crate::{
-	ApplicationState::DTO::{WindowStateDTO::WindowStateDTO, WorkspaceFolderStateDTO::WorkspaceFolderStateDTO},
+	ApplicationState::DTO::{
+		WindowStateDTO::WindowStateDTO,
+		WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+	},
 	dev_log,
 };
 
@@ -69,7 +72,10 @@ pub struct State {
 
 impl Default for State {
 	fn default() -> Self {
-		dev_log!("workspaces", "[WorkspaceState] Initializing default workspace state...");
+		dev_log!(
+			"workspaces",
+			"[WorkspaceState] Initializing default workspace state..."
+		);
 
 		Self {
 			WorkspaceFolders:Arc::new(Mutex::new(Vec::new())),
@@ -87,39 +93,59 @@ impl Default for State {
 
 impl State {
 	/// Gets the current workspace trust status.
-	pub fn GetTrustStatus(&self) -> bool { self.IsTrusted.load(AtomicOrdering::Relaxed) }
+	pub fn GetTrustStatus(&self) -> bool {
+		self.IsTrusted.load(AtomicOrdering::Relaxed)
+	}
 
 	/// Sets the workspace trust status.
 	pub fn SetTrustStatus(&self, trusted:bool) {
 		self.IsTrusted.store(trusted, AtomicOrdering::Relaxed);
 
-		dev_log!("workspaces", "[WorkspaceState] Trust status set to: {}", trusted);
+		dev_log!(
+			"workspaces",
+			"[WorkspaceState] Trust status set to: {}",
+			trusted
+		);
 	}
 
 	/// Gets the workspace configuration path.
-	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> { self.WorkspaceConfigurationPath.lock().clone() }
+	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {
+		self.WorkspaceConfigurationPath.lock().clone()
+	}
 
 	/// Sets the workspace configuration path.
 	pub fn SetConfigurationPath(&self, path:Option<std::path::PathBuf>) {
 		let mut guard = self.WorkspaceConfigurationPath.lock();
 
 		*guard = path.clone();
-		dev_log!("workspaces", "[WorkspaceState] Configuration path updated to: {:?}", path);
+		dev_log!(
+			"workspaces",
+			"[WorkspaceState] Configuration path updated to: {:?}",
+			path
+		);
 	}
 
 	/// Gets the currently active document URI.
-	pub fn GetActiveDocumentURI(&self) -> Option<String> { self.ActiveDocumentURI.lock().clone() }
+	pub fn GetActiveDocumentURI(&self) -> Option<String> {
+		self.ActiveDocumentURI.lock().clone()
+	}
 
 	/// Sets the currently active document URI.
 	pub fn SetActiveDocumentURI(&self, uri:Option<String>) {
 		let mut guard = self.ActiveDocumentURI.lock();
 
 		*guard = uri.clone();
-		dev_log!("workspaces", "[WorkspaceState] Active document URI updated to: {:?}", uri);
+		dev_log!(
+			"workspaces",
+			"[WorkspaceState] Active document URI updated to: {:?}",
+			uri
+		);
 	}
 
 	/// Gets all workspace folders.
-	pub fn GetWorkspaceFolders(&self) -> Vec<WorkspaceFolderStateDTO> { self.WorkspaceFolders.lock().clone() }
+	pub fn GetWorkspaceFolders(&self) -> Vec<WorkspaceFolderStateDTO> {
+		self.WorkspaceFolders.lock().clone()
+	}
 
 	/// Sets the workspace folders.
 	pub fn SetWorkspaceFolders(&self, folders:Vec<WorkspaceFolderStateDTO>) {
@@ -150,9 +176,11 @@ impl State {
 
 		let Old = guard.clone();
 
-		let OldUris:std::collections::HashSet<String> = Old.iter().map(|F| F.URI.to_string()).collect();
+		let OldUris:std::collections::HashSet<String> =
+			Old.iter().map(|F| F.URI.to_string()).collect();
 
-		let NewUris:std::collections::HashSet<String> = folders.iter().map(|F| F.URI.to_string()).collect();
+		let NewUris:std::collections::HashSet<String> =
+			folders.iter().map(|F| F.URI.to_string()).collect();
 
 		let Added:Vec<WorkspaceFolderStateDTO> = folders
 			.iter()
@@ -160,8 +188,11 @@ impl State {
 			.cloned()
 			.collect();
 
-		let Removed:Vec<WorkspaceFolderStateDTO> =
-			Old.iter().filter(|F| !NewUris.contains(&F.URI.to_string())).cloned().collect();
+		let Removed:Vec<WorkspaceFolderStateDTO> = Old
+			.iter()
+			.filter(|F| !NewUris.contains(&F.URI.to_string()))
+			.cloned()
+			.collect();
 
 		*guard = folders;
 		dev_log!(
@@ -176,7 +207,9 @@ impl State {
 	}
 
 	/// Gets the window state.
-	pub fn GetWindowState(&self) -> WindowStateDTO { self.WindowState.lock().clone() }
+	pub fn GetWindowState(&self) -> WindowStateDTO {
+		self.WindowState.lock().clone()
+	}
 
 	/// Sets the window state.
 	pub fn SetWindowState(&self, state:WindowStateDTO) {

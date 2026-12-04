@@ -10,16 +10,19 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 impl ApplicationRunTime {
 	/// shutdown.
 	pub async fn Shutdown(&self) {
-		dev_log!("lifecycle", "[ApplicationRunTime] Initiating graceful shutdown of services...");
+		dev_log!(
+			"lifecycle",
+			"[ApplicationRunTime] Initiating graceful shutdown of services..."
+		);
 
-		if let Err(Error) = self
-			.Environment
-			.ApplicationHandle
-			.emit("sky://lifecycle/willShutdown", serde_json::json!({ "reason": "quit" }))
-		{
+		if let Err(Error) = self.Environment.ApplicationHandle.emit(
+			"sky://lifecycle/willShutdown",
+			serde_json::json!({ "reason": "quit" }),
+		) {
 			dev_log!(
 				"lifecycle",
-				"warn: [ApplicationRunTime] sky://lifecycle/willShutdown emit failed: {}",
+				"warn: [ApplicationRunTime] sky://lifecycle/willShutdown emit \
+				 failed: {}",
 				Error
 			);
 		}
@@ -28,14 +31,16 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-					"[ApplicationRunTime] Service shutdown tasks completed successfully."
+					"[ApplicationRunTime] Service shutdown tasks completed \
+					 successfully."
 				)
 			},
 
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-					"error: [ApplicationRunTime] Service shutdown completed with errors: {}",
+					"error: [ApplicationRunTime] Service shutdown completed \
+					 with errors: {}",
 					Error
 				)
 			},

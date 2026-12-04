@@ -41,14 +41,31 @@ pub async fn Fn(
 	});
 
 	match Service.environment.ShowInputBox(Options).await {
-		Ok(Some(Value)) => Ok(Response::new(ShowInputBoxResponse { value:Value, cancelled:false })),
+		Ok(Some(Value)) => {
+			Ok(Response::new(ShowInputBoxResponse {
+				value:Value,
+				cancelled:false,
+			}))
+		},
 
-		Ok(None) => Ok(Response::new(ShowInputBoxResponse { value:String::new(), cancelled:true })),
+		Ok(None) => {
+			Ok(Response::new(ShowInputBoxResponse {
+				value:String::new(),
+				cancelled:true,
+			}))
+		},
 
 		Err(Error) => {
-			dev_log!("cocoon", "warn: [CocoonService] show_input_box failed: {}", Error);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] show_input_box failed: {}",
+				Error
+			);
 
-			Ok(Response::new(ShowInputBoxResponse { value:String::new(), cancelled:true }))
+			Ok(Response::new(ShowInputBoxResponse {
+				value:String::new(),
+				cancelled:true,
+			}))
 		},
 	}
 }

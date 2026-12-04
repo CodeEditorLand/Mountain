@@ -23,7 +23,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 				for Pid in Pids.split_whitespace() {
 					if let Ok(P) = Pid.parse::<u32>() {
-						let _ = tokio::process::Command::new("kill").args(["-9", &P.to_string()]).status().await;
+						let _ = tokio::process::Command::new("kill")
+							.args(["-9", &P.to_string()])
+							.status()
+							.await;
 					}
 				}
 			}

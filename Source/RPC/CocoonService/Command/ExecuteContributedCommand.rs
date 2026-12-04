@@ -3,7 +3,13 @@
 use CommonLibrary::Command::CommandExecutor::CommandExecutor;
 use serde_json::json;
 use tonic::{Response, Status};
-use ::Vine::Generated::{ExecuteCommandRequest, ExecuteCommandResponse, RpcError, argument, execute_command_response};
+use ::Vine::Generated::{
+	ExecuteCommandRequest,
+	ExecuteCommandResponse,
+	RpcError,
+	argument,
+	execute_command_response,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -20,7 +26,12 @@ pub async fn Fn(
 	);
 
 	for (Index, Argument) in Request.arguments.iter().enumerate() {
-		dev_log!("cocoon", "[CocoonService] Argument {}: {:?}", Index, Argument);
+		dev_log!(
+			"cocoon",
+			"[CocoonService] Argument {}: {:?}",
+			Index,
+			Argument
+		);
 	}
 
 	let Arg:serde_json::Value = Request
@@ -32,7 +43,10 @@ pub async fn Fn(
 				argument::Value::StringValue(S) => json!(S),
 				argument::Value::IntValue(I) => json!(I),
 				argument::Value::BoolValue(B) => json!(B),
-				argument::Value::BytesValue(Bytes) => serde_json::from_slice(Bytes).unwrap_or(serde_json::Value::Null),
+				argument::Value::BytesValue(Bytes) => {
+					serde_json::from_slice(Bytes)
+						.unwrap_or(serde_json::Value::Null)
+				},
 			}
 		})
 		.unwrap_or(serde_json::Value::Null);
@@ -47,14 +61,17 @@ pub async fn Fn(
 		},
 
 		Err(Error) => {
-			let Bytes = serde_json::to_vec(&Error.to_string()).unwrap_or_default();
+			let Bytes =
+				serde_json::to_vec(&Error.to_string()).unwrap_or_default();
 
 			Ok(Response::new(ExecuteCommandResponse {
-				result:Some(execute_command_response::Result::Error(RpcError {
-					code:-32000,
-					message:Error.to_string(),
-					data:Bytes,
-				})),
+				result:Some(execute_command_response::Result::Error(
+					RpcError {
+						code:-32000,
+						message:Error.to_string(),
+						data:Bytes,
+					},
+				)),
 			}))
 		},
 	}

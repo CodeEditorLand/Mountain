@@ -9,7 +9,11 @@ pub fn Fn() -> Vec<Permission::Struct> {
 	dev_log!("ipc", "[ManageRole] Creating standard permissions");
 
 	vec![
-		Permission::Struct::New("file.read".to_string(), "Read file operations".to_string(), "file".to_string()),
+		Permission::Struct::New(
+			"file.read".to_string(),
+			"Read file operations".to_string(),
+			"file".to_string(),
+		),
 		Permission::Struct::New(
 			"file.write".to_string(),
 			"Write file operations".to_string(),
@@ -31,8 +35,16 @@ pub fn Fn() -> Vec<Permission::Struct> {
 			"config".to_string(),
 		)
 		.SetSensitive(),
-		Permission::Struct::New("storage.read".to_string(), "Read storage".to_string(), "storage".to_string()),
-		Permission::Struct::New("storage.write".to_string(), "Write storage".to_string(), "storage".to_string()),
+		Permission::Struct::New(
+			"storage.read".to_string(),
+			"Read storage".to_string(),
+			"storage".to_string(),
+		),
+		Permission::Struct::New(
+			"storage.write".to_string(),
+			"Write storage".to_string(),
+			"storage".to_string(),
+		),
 		Permission::Struct::New(
 			"storage.delete".to_string(),
 			"Delete from storage".to_string(),

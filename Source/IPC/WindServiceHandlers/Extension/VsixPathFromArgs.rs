@@ -15,9 +15,12 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 		AsStr.to_string()
 	} else if let Some(AsObject) = Raw.as_object() {
 		// Wind can pass a UriComponents object; pull the conventional fields.
-		if let Some(External) = AsObject.get("external").and_then(|V| V.as_str()) {
+		if let Some(External) =
+			AsObject.get("external").and_then(|V| V.as_str())
+		{
 			External.to_string()
-		} else if let Some(Path) = AsObject.get("path").and_then(|V| V.as_str()) {
+		} else if let Some(Path) = AsObject.get("path").and_then(|V| V.as_str())
+		{
 			Path.to_string()
 		} else {
 			return None;
@@ -28,7 +31,11 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 
 	if let Ok(Parsed) = url::Url::parse(&RawString) {
 		if Parsed.scheme() == "file" {
-			return Some(Parsed.to_file_path().unwrap_or_else(|_| PathBuf::from(Parsed.path())));
+			return Some(
+				Parsed
+					.to_file_path()
+					.unwrap_or_else(|_| PathBuf::from(Parsed.path())),
+			);
 		}
 	}
 

@@ -46,7 +46,10 @@ pub(crate) async fn route(
 		"lifecycle:advancePhase" | "lifecycle:setPhase" => {
 			dev_log!("lifecycle", "{}", command);
 
-			Some(LifecycleAdvancePhase(RunTime, ApplicationHandle, Arguments).await)
+			Some(
+				LifecycleAdvancePhase(RunTime, ApplicationHandle, Arguments)
+					.await,
+			)
 		},
 
 		_ => None,

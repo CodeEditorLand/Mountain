@@ -30,7 +30,11 @@ use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as Read
 ///   the workbench draws its own. We still start `resizable(true)` so the
 ///   window can be moved by the drag region.
 /// - **Debug builds**: DevTools auto-open.
-pub fn WindowBuild(Application:&mut App, LocalhostUrl:String) -> tauri::WebviewWindow<Wry> {
+pub fn WindowBuild(
+	Application:&mut App,
+
+	LocalhostUrl:String,
+) -> tauri::WebviewWindow<Wry> {
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
 	// on the Welcome tab, the user clicks "Open Folder", and the
@@ -43,7 +47,9 @@ pub fn WindowBuild(Application:&mut App, LocalhostUrl:String) -> tauri::WebviewW
 	// that destructive round-trip.
 	let InitialUrl = BuildInitialUrl(&LocalhostUrl);
 
-	let WindowUrl = WebviewUrl::External(InitialUrl.parse().expect("FATAL: Failed to parse initial webview URL"));
+	let WindowUrl = WebviewUrl::External(
+		InitialUrl.parse().expect("FATAL: Failed to parse initial webview URL"),
+	);
 
 	// Configure window builder with base settings.
 	//
@@ -112,30 +118,30 @@ pub fn WindowBuild(Application:&mut App, LocalhostUrl:String) -> tauri::WebviewW
 		}, true);
 	})();"#;
 
-	let mut WindowBuilder = WebviewWindowBuilder::new(Application, "main", WindowUrl)
-		.use_https_scheme(false)
-		.initialization_script(TauriDiagnosticScript)
-		.initialization_script(WkUndoSuppressScript)
-		.zoom_hotkeys_enabled(true)
-		.browser_extensions_enabled(false)
-
-		// macOS first-responder: by default WKWebView swallows the
-		// first click on an unfocused window as a "make me key"
-		// no-op and the click never reaches the inner content. With
-		// `Inspect=1` running DevTools alongside the main window
-		// every switch-back to the editor needed two clicks - first
-		// to focus the NSWindow, second to actually focus the
-		// Monaco textarea - which the user reports as "I clicked,
-		// I'm typing, nothing's happening". `accept_first_mouse`
-		// flips the responder chain so the first click already
-		// reaches WKWebView's content and the textarea picks up
-		// keyboard input immediately.
-		.accept_first_mouse(true)
-		.title("Mountain")
-		.resizable(true)
-		.inner_size(1400.0, 900.0)
-		.shadow(true)
-		.visible(false);
+	let mut WindowBuilder =
+		WebviewWindowBuilder::new(Application, "main", WindowUrl)
+			.use_https_scheme(false)
+			.initialization_script(TauriDiagnosticScript)
+			.initialization_script(WkUndoSuppressScript)
+			.zoom_hotkeys_enabled(true)
+			.browser_extensions_enabled(false)
+			// macOS first-responder: by default WKWebView swallows the
+			// first click on an unfocused window as a "make me key"
+			// no-op and the click never reaches the inner content. With
+			// `Inspect=1` running DevTools alongside the main window
+			// every switch-back to the editor needed two clicks - first
+			// to focus the NSWindow, second to actually focus the
+			// Monaco textarea - which the user reports as "I clicked,
+			// I'm typing, nothing's happening". `accept_first_mouse`
+			// flips the responder chain so the first click already
+			// reaches WKWebView's content and the textarea picks up
+			// keyboard input immediately.
+			.accept_first_mouse(true)
+			.title("Mountain")
+			.resizable(true)
+			.inner_size(1400.0, 900.0)
+			.shadow(true)
+			.visible(false);
 
 	#[cfg(target_os = "macos")]
 	{
@@ -166,7 +172,9 @@ pub fn WindowBuild(Application:&mut App, LocalhostUrl:String) -> tauri::WebviewW
 	// external inspectors (Safari/Web Inspector) can attach.
 	#[cfg(debug_assertions)]
 	{
-		let enable_debugtools = std::env::var("Inspect").map(|v| v != "0" && !v.is_empty()).unwrap_or(false);
+		let enable_debugtools = std::env::var("Inspect")
+			.map(|v| v != "0" && !v.is_empty())
+			.unwrap_or(false);
 
 		if enable_debugtools {
 			WindowBuilder = WindowBuilder.devtools(true);
@@ -175,7 +183,9 @@ pub fn WindowBuild(Application:&mut App, LocalhostUrl:String) -> tauri::WebviewW
 
 	#[cfg(debug_assertions)]
 	{
-		let enable_debug_server = std::env::var("DebugServer").map(|v| v != "0" && !v.is_empty()).unwrap_or(false);
+		let enable_debug_server = std::env::var("DebugServer")
+			.map(|v| v != "0" && !v.is_empty())
+			.unwrap_or(false);
 
 		if enable_debug_server {
 			WindowBuilder = WindowBuilder.on_page_load(|window, _payload| {
@@ -227,7 +237,8 @@ pub fn WindowBuild(Application:&mut App, LocalhostUrl:String) -> tauri::WebviewW
 	}
 
 	// Build the main window
-	let MainWindow = WindowBuilder.build().expect("FATAL: Main window build failed");
+	let MainWindow =
+		WindowBuilder.build().expect("FATAL: Main window build failed");
 
 	// DevTools auto-open lives in `Binary/Main/AppLifecycle.rs:174`
 	// (gated on `cfg(debug_assertions)`, with a `[Window] Debug build:
@@ -280,7 +291,11 @@ fn BuildInitialUrl(LocalhostUrl:&str) -> String {
 			return Some(Uri.to_string());
 		}
 
-		if let Some(Path) = Entry.get("folderUri").and_then(|V| V.get("path")).and_then(|V| V.as_str()) {
+		if let Some(Path) = Entry
+			.get("folderUri")
+			.and_then(|V| V.get("path"))
+			.and_then(|V| V.as_str())
+		{
 			return Some(Path.to_string());
 		}
 
@@ -307,7 +322,10 @@ fn BuildInitialUrl(LocalhostUrl:&str) -> String {
 	// the scheme in doubles up and breaks the URL-decode on the other
 	// side (observed as the second `?folder=` boot path appearing as
 	// `file:/Volumes/...` in `wb:boot`).
-	let WithoutScheme = FolderPath.strip_prefix("file://").unwrap_or(FolderPath.as_str()).to_string();
+	let WithoutScheme = FolderPath
+		.strip_prefix("file://")
+		.unwrap_or(FolderPath.as_str())
+		.to_string();
 
 	// RecentlyOpened.json stores workspace URIs with a trailing slash
 	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into

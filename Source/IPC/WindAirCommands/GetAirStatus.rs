@@ -3,7 +3,11 @@
 //! `AirServiceStatusDTO::Struct`.
 
 use crate::{
-	IPC::WindAirCommands::{AirServiceStatusDTO, GetAirAddress, GetOrCreateAirClient},
+	IPC::WindAirCommands::{
+		AirServiceStatusDTO,
+		GetAirAddress,
+		GetOrCreateAirClient,
+	},
 	dev_log,
 };
 
@@ -40,7 +44,11 @@ pub async fn GetAirStatus() -> Result<AirServiceStatusDTO::Struct, String> {
 		healthy,
 	};
 
-	dev_log!("grpc", "[WindAirCommands] Air status retrieved: healthy={}", result.healthy);
+	dev_log!(
+		"grpc",
+		"[WindAirCommands] Air status retrieved: healthy={}",
+		result.healthy
+	);
 
 	Ok(result)
 }

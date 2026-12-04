@@ -36,7 +36,8 @@ pub async fn GetTreeViewChildren(
 		ElementHandle
 	);
 
-	let RunTime = ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+	let RunTime =
+		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
@@ -46,7 +47,10 @@ pub async fn GetTreeViewChildren(
 		Ok(Children) => Ok(json!(Children)),
 
 		Err(Error) => {
-			let ErrorMessage = format!("Failed to get children for tree view '{}': {}", ViewId, Error);
+			let ErrorMessage = format!(
+				"Failed to get children for tree view '{}': {}",
+				ViewId, Error
+			);
 
 			dev_log!("commands", "error: {}", ErrorMessage);
 

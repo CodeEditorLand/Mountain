@@ -19,13 +19,35 @@ pub struct Struct {
 }
 
 impl Struct {
-	pub fn new(user_id:String, roles:Vec<String>, permissions:Vec<String>, ip_address:String) -> Self {
-		Self { user_id, roles, permissions, ip_address, timestamp:std::time::SystemTime::now() }
+	pub fn new(
+		user_id:String,
+
+		roles:Vec<String>,
+
+		permissions:Vec<String>,
+
+		ip_address:String,
+	) -> Self {
+		Self {
+			user_id,
+
+			roles,
+
+			permissions,
+
+			ip_address,
+
+			timestamp:std::time::SystemTime::now(),
+		}
 	}
 
-	pub fn has_role(&self, role:&str) -> bool { self.roles.iter().any(|r| r == role) }
+	pub fn has_role(&self, role:&str) -> bool {
+		self.roles.iter().any(|r| r == role)
+	}
 
-	pub fn has_permission(&self, permission:&str) -> bool { self.permissions.iter().any(|p| p == permission) }
+	pub fn has_permission(&self, permission:&str) -> bool {
+		self.permissions.iter().any(|p| p == permission)
+	}
 
 	pub fn ipc_default() -> Self {
 		Self {

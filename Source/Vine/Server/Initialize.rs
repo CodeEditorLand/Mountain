@@ -40,11 +40,18 @@ use tauri::{AppHandle, Manager};
 use tonic::transport::Server;
 use ::Vine::{
 	Error::VineError,
-	Generated::{cocoon_service_server::CocoonServiceServer, mountain_service_server::MountainServiceServer},
+	Generated::{
+		cocoon_service_server::CocoonServiceServer,
+		mountain_service_server::MountainServiceServer,
+	},
 };
 
 use super::MountainVinegRPCService::MountainVinegRPCService;
-use crate::{RPC::CocoonService::CocoonServiceImpl, RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{
+	RPC::CocoonService::CocoonServiceImpl,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
+};
 
 /// Server configuration constants
 mod ServerConfig {
@@ -65,7 +72,8 @@ mod ServerConfig {
 
 	/// Default message size limit, kept in lockstep with the Vine client's
 	/// [`::Vine::Client::Shared::MAX_MESSAGE_SIZE_BYTES`] (4MB)
-	pub const MAX_MESSAGE_SIZE:usize = ::Vine::Client::Shared::MAX_MESSAGE_SIZE_BYTES;
+	pub const MAX_MESSAGE_SIZE:usize =
+		::Vine::Client::Shared::MAX_MESSAGE_SIZE_BYTES;
 }
 
 /// Validates a socket address string before parsing.
@@ -75,7 +83,11 @@ mod ServerConfig {
 /// # Returns
 /// - `Ok(SocketAddr)`: Validated and parsed socket address
 /// - `Err(VineError)`: Invalid address format
-fn ValidateSocketAddress(AddressString:&str, ServerName:&str) -> Result<SocketAddr, VineError> {
+fn ValidateSocketAddress(
+	AddressString:&str,
+
+	ServerName:&str,
+) -> Result<SocketAddr, VineError> {
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address cannot be empty",
@@ -96,7 +108,8 @@ fn ValidateSocketAddress(AddressString:&str, ServerName:&str) -> Result<SocketAd
 			if addr.port() < 1024 {
 				dev_log!(
 					"grpc",
-					"warn: [VineServer] {} using privileged port {}, this may require elevated privileges",
+					"warn: [VineServer] {} using privileged port {}, this may \
+					 require elevated privileges",
 					ServerName,
 					addr.port()
 				);
@@ -155,11 +168,17 @@ pub fn Initialize(
 	crate::dev_log!("grpc", "initializing Vine gRPC servers");
 
 	// Validate and parse socket addresses
-	let MountainAddress = ValidateSocketAddress(&MountainAddressString, "MountainService")?;
+	let MountainAddress =
+		ValidateSocketAddress(&MountainAddressString, "MountainService")?;
 
-	let CocoonAddress = ValidateSocketAddress(&CocoonAddressString, "CocoonService")?;
+	let CocoonAddress =
+		ValidateSocketAddress(&CocoonAddressString, "CocoonService")?;
 
-	dev_log!("grpc", "[VineServer] MountainService will bind to: {}", MountainAddress);
+	dev_log!(
+		"grpc",
+		"[VineServer] MountainService will bind to: {}",
+		MountainAddress
+	);
 
 	dev_log!(
 		"grpc",
@@ -167,13 +186,19 @@ pub fn Initialize(
 		CocoonAddress
 	);
 
-	crate::dev_log!("grpc", "Mountain={} Cocoon(remote)={}", MountainAddress, CocoonAddress);
+	crate::dev_log!(
+		"grpc",
+		"Mountain={} Cocoon(remote)={}",
+		MountainAddress,
+		CocoonAddress
+	);
 
 	// Retrieve ApplicationRunTime from Tauri managed state
 	let RunTime = ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
 		.ok_or_else(|| {
-			let msg = "[VineServer] CRITICAL: ApplicationRunTime not found in Tauri state. Server cannot start.";
+			let msg = "[VineServer] CRITICAL: ApplicationRunTime not found in \
+			           Tauri state. Server cannot start.";
 
 			dev_log!("grpc", "error: {}", msg);
 
@@ -186,11 +211,15 @@ pub fn Initialize(
 
 	// Create MountainService implementation (handles calls from Cocoon to
 	// Mountain)
-	let MountainService = MountainVinegRPCService::Create(ApplicationHandle.clone(), RunTime.clone());
+	let MountainService = MountainVinegRPCService::Create(
+		ApplicationHandle.clone(),
+		RunTime.clone(),
+	);
 
 	// Create CocoonService implementation (handles calls from Mountain to
 	// Cocoon)
-	let cocoon_service_impl = CocoonServiceImpl::new(RunTime.Environment.clone());
+	let cocoon_service_impl =
+		CocoonServiceImpl::new(RunTime.Environment.clone());
 
 	dev_log!("grpc", "[VineServer] Service implementations created");
 
@@ -220,10 +249,17 @@ pub fn Initialize(
 
 		match ServerResult {
 			Ok(_) => {
-				dev_log!("grpc", "[VineServer] MountainService server shut down gracefully");
+				dev_log!(
+					"grpc",
+					"[VineServer] MountainService server shut down gracefully"
+				);
 			},
 			Err(e) => {
-				dev_log!("grpc", "error: [VineServer] MountainService gRPC server error: {}", e);
+				dev_log!(
+					"grpc",
+					"error: [VineServer] MountainService gRPC server error: {}",
+					e
+				);
 			},
 		}
 	});

@@ -23,14 +23,21 @@ use tauri::Runtime;
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{array_unwrap, uri_from_params},
+		CreateEffectForRequest::Utilities::Params::{
+			array_unwrap,
+			uri_from_params,
+		},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"applyEdit" => {
 			crate::effect!(run_time, {
@@ -49,7 +56,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://workspace/applyEdit",
+
 					Payload,
 				)
 				.await
@@ -77,7 +86,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// Sky-side enrichment task (T2 follow-up).
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://window/showTextDocument",
+
 					ShowDocumentPayload,
 				)
 				.await
@@ -86,7 +97,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Err(Error) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [showTextDocument] Sky did not answer ({:?}); returning null",
+
 							Error
 						);
 
@@ -104,7 +117,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 			crate::effect!(run_time, {
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://editor/revealRange",
+
 					Parameters,
 				)
 				.await
@@ -145,10 +160,18 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 							.filter_map(|Entry| {
 								let Uri = Entry
 									.get("uri")
-									.and_then(|U| U.get("value").and_then(Value::as_str).or_else(|| U.as_str()))
+									.and_then(|U| {
+										U.get("value")
+											.and_then(Value::as_str)
+											.or_else(|| U.as_str())
+									})
 									.map(str::to_string)?;
 
-								let Name = Entry.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+								let Name = Entry
+									.get("name")
+									.and_then(Value::as_str)
+									.unwrap_or("")
+									.to_string();
 
 								Some((Uri, Name))
 							})
@@ -165,14 +188,19 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 							.filter_map(|Entry| {
 								Entry
 									.get("uri")
-									.and_then(|U| U.get("value").and_then(Value::as_str).or_else(|| U.as_str()))
+									.and_then(|U| {
+										U.get("value")
+											.and_then(Value::as_str)
+											.or_else(|| U.as_str())
+									})
 									.map(str::to_string)
 							})
 							.collect()
 					})
 					.unwrap_or_default();
 
-				let Workspace = &run_time.Environment.ApplicationState.Workspace;
+				let Workspace =
+					&run_time.Environment.ApplicationState.Workspace;
 
 				let mut Folders = Workspace.GetWorkspaceFolders();
 
@@ -185,7 +213,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						if let Ok(Dto) =
 							crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO::New(
 								Url,
+
 								Name.clone(),
+
 								Base + Index,
 							) {
 							Folders.push(Dto);
@@ -202,9 +232,10 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 		},
 
 		// `workspace.save(uri)` - Cocoon's shim calls this when an extension
-		// calls `vscode.workspace.save(uri)`. Route through Sky so the workbench's
-		// `ITextFileService.save(uri)` can flush the dirty working copy to disk.
-		// Returns the URI on success so the caller can confirm the file was saved.
+		// calls `vscode.workspace.save(uri)`. Route through Sky so the
+		// workbench's `ITextFileService.save(uri)` can flush the dirty working
+		// copy to disk. Returns the URI on success so the caller can confirm
+		// the file was saved.
 		"Workspace.Save" => {
 			crate::effect!(run_time, {
 				let UriVal = uri_from_params(&Parameters);
@@ -232,7 +263,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				let SaveResult = match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://workspace/save",
+
 					UriVal.clone(),
 				)
 				.await
@@ -274,7 +307,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://workspace/saveAs",
+
 					UriVal.clone(),
 				)
 				.await
@@ -285,15 +320,18 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 			})
 		},
 
-		// `saveAll` - Cocoon's older API surface calls this from `gRPC/Client.ts`
-		// when the workbench wants to flush all dirty working copies. Routes to
-		// Sky's `sky://workspace/saveAll` handler which delegates to VS Code's
-		// `ITextFileService.save({ saveReason: AutoSave })` for all dirty models.
+		// `saveAll` - Cocoon's older API surface calls this from
+		// `gRPC/Client.ts` when the workbench wants to flush all dirty working
+		// copies. Routes to Sky's `sky://workspace/saveAll` handler which
+		// delegates to VS Code's `ITextFileService.save({ saveReason: AutoSave
+		// })` for all dirty models.
 		"saveAll" | "Workspace.SaveAll" => {
 			crate::effect!(run_time, {
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
+
 					"sky://workspace/saveAll",
+
 					serde_json::json!({}),
 				)
 				.await

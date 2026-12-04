@@ -9,21 +9,37 @@
 use CommonLibrary::Error::CommonError::CommonError;
 use serde_json::{Map, Value};
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, Environment::Utility};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	Environment::Utility,
+};
 
 /// Merge default configuration values from all scanned extensions into one
 /// flat `{key → defaultValue}` JSON object. Keys use dot-notation
 /// (e.g. `editor.fontSize`). Sub-`properties` objects are recursed into.
-pub fn CollectDefaultConfigurations(State:&ApplicationState) -> Result<Value, CommonError> {
+pub fn CollectDefaultConfigurations(
+	State:&ApplicationState,
+) -> Result<Value, CommonError> {
 	let mut MergedDefaults = Map::new();
 
 	let Extensions = State.Extension.ScannedExtensions.ScannedExtensions.lock();
 
 	for Extension in Extensions.values() {
-		if let Some(contributes) = Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
-			if let Some(configuration) = contributes.get("configuration").and_then(|v| v.as_object()) {
-				if let Some(properties) = configuration.get("properties").and_then(|v| v.as_object()) {
-					process_configuration_properties(&mut MergedDefaults, "", properties, &mut Vec::new())?;
+		if let Some(contributes) =
+			Extension.Contributes.as_ref().and_then(|v| v.as_object())
+		{
+			if let Some(configuration) =
+				contributes.get("configuration").and_then(|v| v.as_object())
+			{
+				if let Some(properties) =
+					configuration.get("properties").and_then(|v| v.as_object())
+				{
+					process_configuration_properties(
+						&mut MergedDefaults,
+						"",
+						properties,
+						&mut Vec::new(),
+					)?;
 				}
 			}
 		}
@@ -55,17 +71,29 @@ pub fn process_configuration_properties(
 
 		if visited_keys.contains(&full_path) {
 			return Err(CommonError::Unknown {
-				Description:format!("Circular reference detected in configuration properties: {}", full_path),
+				Description:format!(
+					"Circular reference detected in configuration properties: \
+					 {}",
+					full_path
+				),
 			});
 		}
 
 		visited_keys.push(full_path.clone());
 
 		if let Some(prop_details) = value.as_object() {
-			if let Some(nested_properties) = prop_details.get("properties").and_then(|v| v.as_object()) {
-				process_configuration_properties(merged_defaults, &full_path, nested_properties, visited_keys)?;
+			if let Some(nested_properties) =
+				prop_details.get("properties").and_then(|v| v.as_object())
+			{
+				process_configuration_properties(
+					merged_defaults,
+					&full_path,
+					nested_properties,
+					visited_keys,
+				)?;
 			} else if let Some(default_value) = prop_details.get("default") {
-				merged_defaults.insert(full_path.clone(), default_value.clone());
+				merged_defaults
+					.insert(full_path.clone(), default_value.clone());
 			}
 		}
 

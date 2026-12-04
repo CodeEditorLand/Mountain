@@ -24,7 +24,8 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
-		"[DebugProvider] Registering DebugConfigurationProvider for type '{}' (handle: {}, sidecar: {})",
+		"[DebugProvider] Registering DebugConfigurationProvider for type '{}' \
+		 (handle: {}, sidecar: {})",
 		DebugType,
 		ProviderHandle,
 		SideCarIdentifier
@@ -35,7 +36,11 @@ pub(crate) async fn Fn(
 		.ApplicationState
 		.Feature
 		.Debug
-		.RegisterDebugConfigurationProvider(DebugType, ProviderHandle, SideCarIdentifier)
+		.RegisterDebugConfigurationProvider(
+			DebugType,
+			ProviderHandle,
+			SideCarIdentifier,
+		)
 		.map_err(|e| CommonError::Unknown { Description:e })?;
 
 	Ok(())

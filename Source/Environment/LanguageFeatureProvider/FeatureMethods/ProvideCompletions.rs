@@ -24,9 +24,12 @@ pub(crate) async fn Fn(
 
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionListDTO>, CommonError> {
-	let provider =
-		super::super::ProviderLookup::get_matching_provider(environment, &document_uri, ProviderType::Completion)
-			.await?;
+	let provider = super::super::ProviderLookup::get_matching_provider(
+		environment,
+		&document_uri,
+		ProviderType::Completion,
+	)
+	.await?;
 
 	match provider {
 		Some(registration) => {
@@ -48,7 +51,10 @@ pub(crate) async fn Fn(
 			} else {
 				serde_json::from_value(response).map_err(|error| {
 					CommonError::SerializationError {
-						Description:format!("Failed to deserialize CompletionListDTO: {}", error),
+						Description:format!(
+							"Failed to deserialize CompletionListDTO: {}",
+							error
+						),
 					}
 				})
 			}

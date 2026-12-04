@@ -28,9 +28,15 @@ pub async fn GetTreeViewItem(
 
 	ElementHandle:String,
 ) -> Result<Value, String> {
-	dev_log!("commands", "getting TreeView item for '{}', element: {}", ViewId, ElementHandle);
+	dev_log!(
+		"commands",
+		"getting TreeView item for '{}', element: {}",
+		ViewId,
+		ElementHandle
+	);
 
-	let RunTime = ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+	let RunTime =
+		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
@@ -40,7 +46,10 @@ pub async fn GetTreeViewItem(
 		Ok(Item) => Ok(json!(Item)),
 
 		Err(Error) => {
-			let ErrorMessage = format!("Failed to get tree item for view '{}': {}", ViewId, Error);
+			let ErrorMessage = format!(
+				"Failed to get tree item for view '{}': {}",
+				ViewId, Error
+			);
 
 			dev_log!("commands", "error: {}", ErrorMessage);
 

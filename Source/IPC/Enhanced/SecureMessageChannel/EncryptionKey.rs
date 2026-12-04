@@ -24,8 +24,8 @@ pub struct Struct {
 
 impl Struct {
 	pub(super) fn new(key_bytes:&[u8]) -> Result<Self, String> {
-		let unbound_key =
-			UnboundKey::new(&AES_256_GCM, key_bytes).map_err(|e| format!("Failed to create unbound key: {}", e))?;
+		let unbound_key = UnboundKey::new(&AES_256_GCM, key_bytes)
+			.map_err(|e| format!("Failed to create unbound key: {}", e))?;
 
 		Ok(Self {
 			key:LessSafeKey::new(unbound_key),

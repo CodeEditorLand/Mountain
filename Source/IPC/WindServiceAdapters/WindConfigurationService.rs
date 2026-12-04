@@ -8,7 +8,10 @@ use std::sync::Arc;
 
 use CommonLibrary::Configuration::{
 	ConfigurationProvider::ConfigurationProvider,
-	DTO::{ConfigurationOverridesDTO::ConfigurationOverridesDTO, ConfigurationTarget::ConfigurationTarget},
+	DTO::{
+		ConfigurationOverridesDTO::ConfigurationOverridesDTO,
+		ConfigurationTarget::ConfigurationTarget,
+	},
 };
 
 pub struct Struct {
@@ -16,16 +19,31 @@ pub struct Struct {
 }
 
 impl Struct {
-	pub fn new(provider:Arc<dyn ConfigurationProvider>) -> Self { Self { provider } }
+	pub fn new(provider:Arc<dyn ConfigurationProvider>) -> Self {
+		Self { provider }
+	}
 
-	pub async fn get_value(&self, key:String) -> Result<serde_json::Value, String> {
+	pub async fn get_value(
+		&self,
+
+		key:String,
+	) -> Result<serde_json::Value, String> {
 		self.provider
-			.GetConfigurationValue(Some(key.to_string()), ConfigurationOverridesDTO::default())
+			.GetConfigurationValue(
+				Some(key.to_string()),
+				ConfigurationOverridesDTO::default(),
+			)
 			.await
 			.map_err(|e| e.to_string())
 	}
 
-	pub async fn update_value(&self, key:String, value:serde_json::Value) -> Result<(), String> {
+	pub async fn update_value(
+		&self,
+
+		key:String,
+
+		value:serde_json::Value,
+	) -> Result<(), String> {
 		self.provider
 			.UpdateConfigurationValue(
 				key,

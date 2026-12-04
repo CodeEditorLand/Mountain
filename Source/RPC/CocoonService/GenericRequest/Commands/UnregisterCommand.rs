@@ -5,14 +5,39 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub async fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
-	let ExtensionId = Params.get("extensionId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+pub async fn Fn(
+	RequestId:u64,
 
-	let CommandId = Params.get("commandId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
+	let ExtensionId = Params
+		.get("extensionId")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
+
+	let CommandId = Params
+		.get("commandId")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
 	match Env.UnregisterCommand(ExtensionId, CommandId).await {
-		Ok(()) => super::super::FileSystem::OkResponse(RequestId, &json!({ "success": true })),
+		Ok(()) => {
+			super::super::FileSystem::OkResponse(
+				RequestId,
+				&json!({ "success": true }),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => {
+			super::super::FileSystem::ErrResponse(
+				RequestId,
+				-32000,
+				Error.to_string(),
+			)
+		},
 	}
 }

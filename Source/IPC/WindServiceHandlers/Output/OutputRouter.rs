@@ -26,7 +26,9 @@ pub(crate) async fn route(
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		"output:create" => Some(OutputCreate(ApplicationHandle.clone(), Arguments).await),
+		"output:create" => {
+			Some(OutputCreate(ApplicationHandle.clone(), Arguments).await)
+		},
 
 		"output:append" => {
 			dev_log!("output", "{}", command);

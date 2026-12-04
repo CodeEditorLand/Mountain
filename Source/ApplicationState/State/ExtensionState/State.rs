@@ -44,10 +44,12 @@ pub struct State {
 	pub Registry:ExtensionRegistry::ExtensionRegistry::Registry,
 
 	/// Language provider registration state.
-	pub ProviderRegistration:ProviderRegistration::ProviderRegistration::Registration,
+	pub ProviderRegistration:
+		ProviderRegistration::ProviderRegistration::Registration,
 
 	/// Scanned extensions containing discovered extensions.
-	pub ScannedExtensions:ScannedExtensions::ScannedExtensions::ScannedExtensionCollection,
+	pub ScannedExtensions:
+		ScannedExtensions::ScannedExtensions::ScannedExtensionCollection,
 
 	/// Fires once when the initial extension scan has written at least one
 	/// extension into `ScannedExtensions`. Callers that need extensions
@@ -58,7 +60,10 @@ pub struct State {
 
 impl Default for State {
 	fn default() -> Self {
-		dev_log!("extensions", "[ExtensionState::State] Initializing default extension state...");
+		dev_log!(
+			"extensions",
+			"[ExtensionState::State] Initializing default extension state..."
+		);
 
 		Self {
 			Registry:ExtensionRegistry::ExtensionRegistry::Registry::default(),
@@ -74,5 +79,7 @@ impl Default for State {
 
 impl State {
 	/// Gets the next available unique identifier for a provider registration.
-	pub fn GetNextProviderHandle(&self) -> u32 { self.Registry.GetNextProviderHandle() }
+	pub fn GetNextProviderHandle(&self) -> u32 {
+		self.Registry.GetNextProviderHandle()
+	}
 }

@@ -64,7 +64,13 @@ use crate::{
 
 #[async_trait]
 impl TestController for MountainEnvironment {
-	async fn RegisterTestController(&self, ControllerId:String, Label:String) -> Result<(), CommonError> {
+	async fn RegisterTestController(
+		&self,
+
+		ControllerId:String,
+
+		Label:String,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Registering test controller '{}' with label '{}'",
@@ -83,7 +89,10 @@ impl TestController for MountainEnvironment {
 
 			IsActive:true,
 
-			SupportedTestTypes:vec!["unit".to_string(), "integration".to_string()],
+			SupportedTestTypes:vec![
+				"unit".to_string(),
+				"integration".to_string(),
+			],
 		};
 
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
@@ -98,7 +107,12 @@ impl TestController for MountainEnvironment {
 				json!({ "ControllerIdentifier": ControllerId }),
 			)
 			.map_err(|Error| {
-				CommonError::IPCError { Description:format!("Failed to emit test registration event: {}", Error) }
+				CommonError::IPCError {
+					Description:format!(
+						"Failed to emit test registration event: {}",
+						Error
+					),
+				}
 			})?;
 
 		dev_log!(
@@ -110,7 +124,13 @@ impl TestController for MountainEnvironment {
 		Ok(())
 	}
 
-	async fn RunTests(&self, ControllerIdentifier:String, TestRunRequest:Value) -> Result<(), CommonError> {
+	async fn RunTests(
+		&self,
+
+		ControllerIdentifier:String,
+
+		TestRunRequest:Value,
+	) -> Result<(), CommonError> {
 		dev_log!(
 			"extensions",
 			"[TestProvider] Running tests for controller '{}': {:?}",
@@ -121,9 +141,15 @@ impl TestController for MountainEnvironment {
 		let ControllerState = {
 			let StateGuard = self.ApplicationState.TestProviderState.read();
 
-			StateGuard.Controllers.get(&ControllerIdentifier).cloned().ok_or_else(|| {
-				CommonError::TestControllerNotFound { ControllerIdentifier:ControllerIdentifier.clone() }
-			})?
+			StateGuard
+				.Controllers
+				.get(&ControllerIdentifier)
+				.cloned()
+				.ok_or_else(|| {
+					CommonError::TestControllerNotFound {
+						ControllerIdentifier:ControllerIdentifier.clone(),
+					}
+				})?
 		};
 
 		let RunIdentifier = Uuid::new_v4().to_string();
@@ -141,7 +167,8 @@ impl TestController for MountainEnvironment {
 		};
 
 		{
-			let mut StateGuard = self.ApplicationState.TestProviderState.write();
+			let mut StateGuard =
+				self.ApplicationState.TestProviderState.write();
 
 			StateGuard.ActiveRuns.insert(RunIdentifier.clone(), TestRunRecord);
 		}
@@ -149,6 +176,7 @@ impl TestController for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::TestRunStarted.AsStr(),
+
 				json!({ "RunIdentifier": RunIdentifier, "ControllerIdentifier": ControllerIdentifier }),
 			)
 			.map_err(|Error| {
@@ -156,15 +184,27 @@ impl TestController for MountainEnvironment {
 			})?;
 
 		if let Some(SideCarIdentifier) = &ControllerState.SideCarIdentifier {
-			Self::RunProxiedTests(self, SideCarIdentifier, &RunIdentifier, TestRunRequest).await?;
+			Self::RunProxiedTests(
+				self,
+				SideCarIdentifier,
+				&RunIdentifier,
+				TestRunRequest,
+			)
+			.await?;
 		} else {
 			dev_log!(
 				"extensions",
-				"warn: [TestProvider] Native test controllers not yet implemented for '{}'",
+				"warn: [TestProvider] Native test controllers not yet \
+				 implemented for '{}'",
 				ControllerIdentifier
 			);
 
-			let _ = Self::UpdateRunStatus(self, &RunIdentifier, TestRunStatus::Enum::Skipped).await;
+			let _ = Self::UpdateRunStatus(
+				self,
+				&RunIdentifier,
+				TestRunStatus::Enum::Skipped,
+			)
+			.await;
 		}
 
 		Ok(())
@@ -188,55 +228,102 @@ impl MountainEnvironment {
 			SideCarIdentifier
 		);
 
-		let _ = Self::UpdateRunStatus(self, RunIdentifier, TestRunStatus::Enum::Running).await;
+		let _ = Self::UpdateRunStatus(
+			self,
+			RunIdentifier,
+			TestRunStatus::Enum::Running,
+		)
+		.await;
 
-		let run_time:Arc<ApplicationRunTime> =
-			self.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+		let run_time:Arc<ApplicationRunTime> = self
+			.ApplicationHandle
+			.state::<Arc<ApplicationRunTime>>()
+			.inner()
+			.clone();
 
 		let RPCParams = json!({ "RunIdentifier": RunIdentifier, "TestRunRequest": TestRunRequest });
 
-		match proxy_cocoon(&run_time, ProxyTarget::ExtHostTesting, "runTests", RPCParams, 300000).await {
+		match proxy_cocoon(
+			&run_time,
+			ProxyTarget::ExtHostTesting,
+			"runTests",
+			RPCParams,
+			300000,
+		)
+		.await
+		{
 			Ok(Response) => {
-				if let Ok(Results) = serde_json::from_value::<Vec<TestResult::Struct>>(Response) {
-					let _ = Self::StoreTestResults(self, RunIdentifier, Results).await;
+				if let Ok(Results) =
+					serde_json::from_value::<Vec<TestResult::Struct>>(Response)
+				{
+					let _ =
+						Self::StoreTestResults(self, RunIdentifier, Results)
+							.await;
 
-					let FinalStatus = Self::CalculateRunStatus(self, RunIdentifier).await;
+					let FinalStatus =
+						Self::CalculateRunStatus(self, RunIdentifier).await;
 
-					let _ = Self::UpdateRunStatus(self, RunIdentifier, FinalStatus).await;
+					let _ =
+						Self::UpdateRunStatus(self, RunIdentifier, FinalStatus)
+							.await;
 
 					dev_log!(
 						"extensions",
-						"[TestProvider] Test run '{}' completed with status {:?}",
+						"[TestProvider] Test run '{}' completed with status \
+						 {:?}",
 						RunIdentifier,
 						FinalStatus
 					);
 				} else {
 					dev_log!(
 						"extensions",
-						"error: [TestProvider] Failed to parse test results for run '{}'",
+						"error: [TestProvider] Failed to parse test results \
+						 for run '{}'",
 						RunIdentifier
 					);
 
-					let _ = Self::UpdateRunStatus(self, RunIdentifier, TestRunStatus::Enum::Errored).await;
+					let _ = Self::UpdateRunStatus(
+						self,
+						RunIdentifier,
+						TestRunStatus::Enum::Errored,
+					)
+					.await;
 				}
 
 				Ok(())
 			},
 
 			Err(Error) => {
-				dev_log!("extensions", "error: [TestProvider] Failed to run tests: {}", Error);
+				dev_log!(
+					"extensions",
+					"error: [TestProvider] Failed to run tests: {}",
+					Error
+				);
 
-				let _ = Self::UpdateRunStatus(self, RunIdentifier, TestRunStatus::Enum::Errored).await;
+				let _ = Self::UpdateRunStatus(
+					self,
+					RunIdentifier,
+					TestRunStatus::Enum::Errored,
+				)
+				.await;
 
 				Err(CommonError::IPCError { Description:Error })
 			},
 		}
 	}
 
-	async fn UpdateRunStatus(&self, RunIdentifier:&str, Status:TestRunStatus::Enum) -> Result<(), CommonError> {
+	async fn UpdateRunStatus(
+		&self,
+
+		RunIdentifier:&str,
+
+		Status:TestRunStatus::Enum,
+	) -> Result<(), CommonError> {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
-		if let Some(TestRunRecord) = StateGuard.ActiveRuns.get_mut(RunIdentifier) {
+		if let Some(TestRunRecord) =
+			StateGuard.ActiveRuns.get_mut(RunIdentifier)
+		{
 			TestRunRecord.Status = Status;
 
 			drop(StateGuard);
@@ -247,39 +334,68 @@ impl MountainEnvironment {
 					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 				)
 				.map_err(|Error| {
-					CommonError::IPCError { Description:format!("Failed to emit test status change event: {}", Error) }
+					CommonError::IPCError {
+						Description:format!(
+							"Failed to emit test status change event: {}",
+							Error
+						),
+					}
 				})?;
 
 			Ok(())
 		} else {
-			Err(CommonError::TestRunNotFound { RunIdentifier:RunIdentifier.to_string() })
+			Err(CommonError::TestRunNotFound {
+				RunIdentifier:RunIdentifier.to_string(),
+			})
 		}
 	}
 
-	async fn StoreTestResults(&self, RunIdentifier:&str, Results:Vec<TestResult::Struct>) -> Result<(), CommonError> {
+	async fn StoreTestResults(
+		&self,
+
+		RunIdentifier:&str,
+
+		Results:Vec<TestResult::Struct>,
+	) -> Result<(), CommonError> {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
-		if let Some(TestRunRecord) = StateGuard.ActiveRuns.get_mut(RunIdentifier) {
+		if let Some(TestRunRecord) =
+			StateGuard.ActiveRuns.get_mut(RunIdentifier)
+		{
 			for Result in Results {
-				TestRunRecord.Results.insert(Result.TestIdentifier.clone(), Result);
+				TestRunRecord
+					.Results
+					.insert(Result.TestIdentifier.clone(), Result);
 			}
 
 			Ok(())
 		} else {
-			Err(CommonError::TestRunNotFound { RunIdentifier:RunIdentifier.to_string() })
+			Err(CommonError::TestRunNotFound {
+				RunIdentifier:RunIdentifier.to_string(),
+			})
 		}
 	}
 
-	async fn CalculateRunStatus(&self, RunIdentifier:&str) -> TestRunStatus::Enum {
+	async fn CalculateRunStatus(
+		&self,
+
+		RunIdentifier:&str,
+	) -> TestRunStatus::Enum {
 		let StateGuard = self.ApplicationState.TestProviderState.read();
 
 		if let Some(TestRunRecord) = StateGuard.ActiveRuns.get(RunIdentifier) {
 			if TestRunRecord.Results.is_empty() {
 				TestRunStatus::Enum::Passed
 			} else {
-				let HasFailed = TestRunRecord.Results.values().any(|R| R.Status == TestRunStatus::Enum::Failed);
+				let HasFailed = TestRunRecord
+					.Results
+					.values()
+					.any(|R| R.Status == TestRunStatus::Enum::Failed);
 
-				let HasErrored = TestRunRecord.Results.values().any(|R| R.Status == TestRunStatus::Enum::Errored);
+				let HasErrored = TestRunRecord
+					.Results
+					.values()
+					.any(|R| R.Status == TestRunStatus::Enum::Errored);
 
 				if HasErrored {
 					TestRunStatus::Enum::Errored

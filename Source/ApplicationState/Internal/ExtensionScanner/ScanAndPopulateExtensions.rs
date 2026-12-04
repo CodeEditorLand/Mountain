@@ -31,12 +31,17 @@ pub async fn Fn(
 		Ok(ExecutablePath) => {
 			match ExecutablePath.parent() {
 				Some(BinaryDir) => {
-					match super::LoadFromCache::Fn(&BinaryDir.to_path_buf()).await {
+					match super::LoadFromCache::Fn(&BinaryDir.to_path_buf())
+						.await
+					{
 						Ok(Some(CachedMap)) => {
 							let CachedLen = CachedMap.len();
 
 							let PostWriteCount = {
-								let mut Guard = _State.ScannedExtensions.ScannedExtensions.lock();
+								let mut Guard = _State
+									.ScannedExtensions
+									.ScannedExtensions
+									.lock();
 
 								*Guard = CachedMap;
 
@@ -45,8 +50,9 @@ pub async fn Fn(
 
 							dev_log!(
 								"extensions",
-								"[ExtensionScanner] Cache hit: {} extensions loaded in <50ms (live scan skipped). \
-								 State has {} entries.",
+								"[ExtensionScanner] Cache hit: {} extensions \
+								 loaded in <50ms (live scan skipped). State \
+								 has {} entries.",
 								CachedLen,
 								PostWriteCount
 							);
@@ -91,7 +97,9 @@ pub async fn Fn(
 								.Registry
 								.GetExtensionScanPaths()
 								.into_iter()
-								.filter(|P| ExtensionManagement::Scanner::IsUserExtensionScanPath(P))
+								.filter(|P| {
+									ExtensionManagement::Scanner::IsUserExtensionScanPath(P)
+								})
 								.collect();
 
 							match UserScanPaths.is_empty() {
@@ -102,14 +110,16 @@ pub async fn Fn(
 
 							dev_log!(
 								"extensions",
-								"[ExtensionScanner] Cache hit supplement: live-scanning {} user-writable path(s) in \
+								"[ExtensionScanner] Cache hit supplement: \
+								 live-scanning {} user-writable path(s) in \
 								 the background",
 								UserScanPaths.len()
 							);
 
 							let BackgroundHandle = ApplicationHandle.clone();
 
-							let ScannedExtensions = _State.ScannedExtensions.clone();
+							let ScannedExtensions =
+								_State.ScannedExtensions.clone();
 
 							tauri::async_runtime::spawn(async move {
 								let UserFutures:Vec<_> = UserScanPaths
@@ -126,9 +136,11 @@ pub async fn Fn(
 												Ok(Found) => {
 													dev_log!(
 														"extensions",
+
 														"[ExtensionScanner] User path '{}' → {} extensions \
 														 (supplement)",
 														Display,
+
 														Found.len()
 													);
 
@@ -138,9 +150,11 @@ pub async fn Fn(
 												Err(E) => {
 													dev_log!(
 														"extensions",
+
 														"warn: [ExtensionScanner] User path '{}' failed (supplement): \
 														 {}",
 														Display,
+
 														E
 													);
 
@@ -151,12 +165,19 @@ pub async fn Fn(
 									})
 									.collect();
 
-								let UserResults = futures::future::join_all(UserFutures).await;
+								let UserResults =
+									futures::future::join_all(UserFutures)
+										.await;
 
-								let mut Merged:Vec<(String, ExtensionDescriptionStateDTO)> = Vec::new();
+								let mut Merged:Vec<(
+									String,
+									ExtensionDescriptionStateDTO,
+								)> = Vec::new();
 
 								{
-									let mut Guard = ScannedExtensions.ScannedExtensions.lock();
+									let mut Guard = ScannedExtensions
+										.ScannedExtensions
+										.lock();
 
 									for Found in UserResults {
 										for Extension in Found {
@@ -170,9 +191,14 @@ pub async fn Fn(
 											match Identifier.is_empty() {
 												true => {},
 												false => {
-													Guard.insert(Identifier.clone(), Extension.clone());
+													Guard.insert(
+														Identifier.clone(),
+														Extension.clone(),
+													);
 
-													Merged.push((Identifier, Extension));
+													Merged.push((
+														Identifier, Extension,
+													));
 												},
 											}
 										}
@@ -181,7 +207,8 @@ pub async fn Fn(
 
 								dev_log!(
 									"extensions",
-									"[ExtensionScanner] Cache hit supplement: merged {} user extension(s) into state",
+									"[ExtensionScanner] Cache hit supplement: \
+									 merged {} user extension(s) into state",
 									Merged.len()
 								);
 
@@ -211,7 +238,9 @@ pub async fn Fn(
 								// map).
 								let ToAdd:Vec<Value> = Merged
 									.iter()
-									.filter_map(|(_, Description)| serde_json::to_value(Description).ok())
+									.filter_map(|(_, Description)| {
+										serde_json::to_value(Description).ok()
+									})
 									.collect();
 
 								NotifyCocoonDeltaExtensions(ToAdd, Vec::new());
@@ -246,7 +275,9 @@ pub async fn Fn(
 										Err(Error) => {
 											dev_log!(
 												"extensions",
-												"warn: [ExtensionScanner] failed to emit sky://extensions/installed: \
+												"warn: [ExtensionScanner] \
+												 failed to emit \
+												 sky://extensions/installed: \
 												 {}",
 												Error
 											)
@@ -259,9 +290,12 @@ pub async fn Fn(
 								// extensions' contributes.configuration
 								// defaults; merge once more now that they are
 								// in the map.
-								match BackgroundHandle.try_state::<Arc<ApplicationRunTime>>() {
+								match BackgroundHandle
+									.try_state::<Arc<ApplicationRunTime>>()
+								{
 									Some(RunTime) => {
-										let Environment = RunTime.inner().Environment.clone();
+										let Environment =
+											RunTime.inner().Environment.clone();
 
 										match crate::Environment::ConfigurationProvider::Loading::Fn(&Environment).await
 										{
@@ -269,6 +303,7 @@ pub async fn Fn(
 											Err(Error) => {
 												dev_log!(
 													"extensions",
+
 													"warn: [ExtensionScanner] post-merge configuration re-merge \
 													 failed: {}",
 													Error
@@ -284,13 +319,18 @@ pub async fn Fn(
 						},
 
 						Ok(None) => {
-							dev_log!("extensions", "[ExtensionScanner] Cache miss - falling back to live disk scan");
+							dev_log!(
+								"extensions",
+								"[ExtensionScanner] Cache miss - falling back \
+								 to live disk scan"
+							);
 						},
 
 						Err(E) => {
 							dev_log!(
 								"extensions",
-								"warn: [ExtensionScanner] Cache load error: {}; continuing with live scan",
+								"warn: [ExtensionScanner] Cache load error: \
+								 {}; continuing with live scan",
 								E
 							);
 						},
@@ -323,7 +363,11 @@ pub async fn Fn(
 			async move {
 				let Display = Path.display().to_string();
 
-				match ExtensionManagement::Scanner::ScanDirectoryForExtensions(Handle, Path).await {
+				match ExtensionManagement::Scanner::ScanDirectoryForExtensions(
+					Handle, Path,
+				)
+				.await
+				{
 					Ok(Found) => {
 						dev_log!(
 							"extensions",
@@ -336,7 +380,12 @@ pub async fn Fn(
 					},
 
 					Err(E) => {
-						dev_log!("extensions", "warn: [ExtensionScanner] Path '{}' failed: {}", Display, E);
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionScanner] Path '{}' failed: {}",
+							Display,
+							E
+						);
 
 						(Display, Err(E))
 					},
@@ -398,7 +447,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-		"[ExtensionScanner] Complete: {} extensions ({} paths ok, {} failed). State has {} entries.",
+		"[ExtensionScanner] Complete: {} extensions ({} paths ok, {} failed). \
+		 State has {} entries.",
 		AllLen,
 		SuccessfulScans,
 		FailedScans,
@@ -422,17 +472,27 @@ pub(crate) async fn ScanExtensionsWithRecovery(
 
 	State:&crate::ApplicationState::State::ExtensionState::State::State,
 ) -> Result<(), CommonError> {
-	dev_log!("extensions", "[ExtensionScanner] Starting robust extension scan...");
+	dev_log!(
+		"extensions",
+		"[ExtensionScanner] Starting robust extension scan..."
+	);
 
 	match Fn(ApplicationHandle.clone(), State).await {
 		Ok(()) => {
-			dev_log!("extensions", "[ExtensionScanner] Robust scan completed successfully");
+			dev_log!(
+				"extensions",
+				"[ExtensionScanner] Robust scan completed successfully"
+			);
 
 			Ok(())
 		},
 
 		Err(Error) => {
-			dev_log!("extensions", "error: [ExtensionScanner] Scan failed: {}; retrying once", Error);
+			dev_log!(
+				"extensions",
+				"error: [ExtensionScanner] Scan failed: {}; retrying once",
+				Error
+			);
 
 			Fn(ApplicationHandle, State).await
 		},

@@ -34,21 +34,25 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
-		"[DebugProvider] Connecting to debug adapter pipe at '{}' (session '{}')",
+		"[DebugProvider] Connecting to debug adapter pipe at '{}' (session \
+		 '{}')",
 		PipePath,
 		SessionID
 	);
 
 	#[cfg(unix)]
 	let (ReadHalf, WriteHalf) = {
-		let Stream = tokio::net::UnixStream::connect(&PipePath).await.map_err(|Error| {
-			CommonError::IPCError {
-				Description:format!(
-					"Failed to connect to debug adapter pipe '{}' for session {}: {}",
-					PipePath, SessionID, Error
-				),
-			}
-		})?;
+		let Stream = tokio::net::UnixStream::connect(&PipePath).await.map_err(
+			|Error| {
+				CommonError::IPCError {
+					Description:format!(
+						"Failed to connect to debug adapter pipe '{}' for \
+						 session {}: {}",
+						PipePath, SessionID, Error
+					),
+				}
+			},
+		)?;
 
 		tokio::io::split(Stream)
 	};
@@ -71,7 +75,8 @@ pub(crate) async fn Fn(
 		tokio::io::split(Stream)
 	};
 
-	let (Sender, mut Receiver) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+	let (Sender, mut Receiver) =
+		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
 
 	let PipeWriterSessionId = SessionID.to_string();
 
@@ -123,7 +128,8 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"exthost",
-							"warn: [DebugAdapter/pipe] read failed for session {}: {}",
+							"warn: [DebugAdapter/pipe] read failed for \
+							 session {}: {}",
 							PipeReaderSessionId,
 							Error
 						);
@@ -132,7 +138,8 @@ pub(crate) async fn Fn(
 					},
 				}
 
-				let Trimmed = Header.trim_end_matches("\r\n").trim_end_matches('\n');
+				let Trimmed =
+					Header.trim_end_matches("\r\n").trim_end_matches('\n');
 
 				if Trimmed.is_empty() {
 					break;
@@ -154,7 +161,8 @@ pub(crate) async fn Fn(
 			if let Err(Error) = Reader.read_exact(&mut Body).await {
 				crate::dev_log!(
 					"exthost",
-					"warn: [DebugAdapter/pipe] body read failed for session {}: {}",
+					"warn: [DebugAdapter/pipe] body read failed for session \
+					 {}: {}",
 					PipeReaderSessionId,
 					Error
 				);
@@ -162,7 +170,8 @@ pub(crate) async fn Fn(
 				return;
 			}
 
-			let Parsed:Value = serde_json::from_slice(&Body).unwrap_or(Value::Null);
+			let Parsed:Value =
+				serde_json::from_slice(&Body).unwrap_or(Value::Null);
 
 			let _ = PipeReaderHandle.emit(
 				"sky://debug/dap-message",

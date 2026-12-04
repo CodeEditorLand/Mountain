@@ -24,7 +24,10 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 use crate::{
-	IPC::WindServiceHandlers::{FileSystem::Native::FileOpenFd::GetFdTable, Utilities::JsonValueHelpers::arg_u64},
+	IPC::WindServiceHandlers::{
+		FileSystem::Native::FileOpenFd::GetFdTable,
+		Utilities::JsonValueHelpers::arg_u64,
+	},
 	dev_log,
 };
 
@@ -40,9 +43,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let mut File = {
-		let mut Table = GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
+		let mut Table =
+			GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
 
-		Table.remove(&Fd).ok_or_else(|| format!("file:read: unknown fd {}", Fd))?
+		Table
+			.remove(&Fd)
+			.ok_or_else(|| format!("file:read: unknown fd {}", Fd))?
 	};
 
 	let ReadResult = async {
@@ -74,7 +80,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	.await;
 
 	{
-		let mut Table = GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
+		let mut Table =
+			GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
 
 		Table.insert(Fd, File);
 	}

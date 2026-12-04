@@ -33,7 +33,9 @@ mod ChannelContent;
 mod ChannelVisibility;
 
 #[async_trait]
-impl OutputChannelManager for crate::Environment::MountainEnvironment::MountainEnvironment {
+impl OutputChannelManager
+	for crate::Environment::MountainEnvironment::MountainEnvironment
+{
 	async fn RegisterChannel(
 		&self,
 
@@ -41,7 +43,8 @@ impl OutputChannelManager for crate::Environment::MountainEnvironment::MountainE
 
 		language_identifier:Option<String>,
 	) -> Result<String, CommonLibrary::Error::CommonError::CommonError> {
-		ChannelLifecycle::register_channel(self, name, language_identifier).await
+		ChannelLifecycle::register_channel(self, name, language_identifier)
+			.await
 	}
 
 	async fn Append(
@@ -61,10 +64,15 @@ impl OutputChannelManager for crate::Environment::MountainEnvironment::MountainE
 
 		value:String,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		ChannelContent::replace_channel_content(self, channel_identifier, value).await
+		ChannelContent::replace_channel_content(self, channel_identifier, value)
+			.await
 	}
 
-	async fn Clear(&self, channel_identifier:String) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	async fn Clear(
+		&self,
+
+		channel_identifier:String,
+	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
 		ChannelContent::clear_channel(self, channel_identifier).await
 	}
 
@@ -75,14 +83,27 @@ impl OutputChannelManager for crate::Environment::MountainEnvironment::MountainE
 
 		preserve_focus:bool,
 	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
-		ChannelVisibility::reveal_channel(self, channel_identifier, preserve_focus).await
+		ChannelVisibility::reveal_channel(
+			self,
+			channel_identifier,
+			preserve_focus,
+		)
+		.await
 	}
 
-	async fn Close(&self, channel_identifier:String) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	async fn Close(
+		&self,
+
+		channel_identifier:String,
+	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
 		ChannelVisibility::close_channel(self, channel_identifier).await
 	}
 
-	async fn Dispose(&self, channel_identifier:String) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	async fn Dispose(
+		&self,
+
+		channel_identifier:String,
+	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
 		ChannelLifecycle::dispose_channel(self, channel_identifier).await
 	}
 }

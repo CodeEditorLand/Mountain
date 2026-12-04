@@ -75,7 +75,11 @@ fn compute_os_properties() -> Value {
 				.unwrap_or_else(|| "6.1.0".to_string())
 		}
 
-		#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+		#[cfg(not(any(
+			target_os = "macos",
+			target_os = "windows",
+			target_os = "linux"
+		)))]
 		{
 			"0.0.0".to_string()
 		}

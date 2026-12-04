@@ -48,7 +48,13 @@ mod tests {
 
 	#[test]
 	fn DnsServerInfoSerialization() {
-		let info = DnsServerInfo { port:5380, is_running:true, startup_time:"2024-01-01T00:00:00Z".to_string() };
+		let info = DnsServerInfo {
+			port:5380,
+
+			is_running:true,
+
+			startup_time:"2024-01-01T00:00:00Z".to_string(),
+		};
 
 		let json = serde_json::to_string(&info).unwrap();
 
@@ -88,11 +94,14 @@ mod tests {
 
 	#[test]
 	fn ForwardAllowListSerialization() {
-		let allowlist = ForwardAllowList { domains:vec!["update.editor.land.".to_string()] };
+		let allowlist = ForwardAllowList {
+			domains:vec!["update.editor.land.".to_string()],
+		};
 
 		let json = serde_json::to_string(&allowlist).unwrap();
 
-		let deserialized:ForwardAllowList = serde_json::from_str(&json).unwrap();
+		let deserialized:ForwardAllowList =
+			serde_json::from_str(&json).unwrap();
 
 		assert_eq!(deserialized.domains.len(), 1);
 
@@ -142,7 +151,8 @@ mod tests {
 
 		let json = serde_json::to_string(&result).unwrap();
 
-		let deserialized:DnsResolutionResult = serde_json::from_str(&json).unwrap();
+		let deserialized:DnsResolutionResult =
+			serde_json::from_str(&json).unwrap();
 
 		assert_eq!(deserialized.domain, "code.editor.land.");
 

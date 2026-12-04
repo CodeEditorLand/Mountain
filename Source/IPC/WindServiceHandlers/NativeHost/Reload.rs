@@ -23,30 +23,48 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 const PANEL_STATE_KEY:&str = "__webview_panel_state__";
 
-pub async fn Fn(ApplicationHandle:AppHandle, _Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	_Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	dev_log!("lifecycle", "nativeHost:reload - reloading webview");
 
 	// Best-effort webview panel snapshot before the renderer reload wipes
 	// in-memory state. 1.5s budget: a slow serializer can hold up the
 	// reload, but only briefly - past the budget we proceed without state.
 	if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
-		let SerializeMethod = "ExtHostWebviewPanels$serializeAllWebviewPanels".to_string();
+		let SerializeMethod =
+			"ExtHostWebviewPanels$serializeAllWebviewPanels".to_string();
 
-		let SerializeCall =
-			crate::Vine::Client::SendRequest::Fn("cocoon-main", SerializeMethod, Value::Array(Vec::new()), 1500);
+		let SerializeCall = crate::Vine::Client::SendRequest::Fn(
+			"cocoon-main",
+			SerializeMethod,
+			Value::Array(Vec::new()),
+			1500,
+		);
 
-		match tokio::time::timeout(Duration::from_millis(1700), SerializeCall).await {
+		match tokio::time::timeout(Duration::from_millis(1700), SerializeCall)
+			.await
+		{
 			Ok(Ok(Snapshot)) if !Snapshot.is_null() => {
-				if let Some(Runtime) = ApplicationHandle.try_state::<Arc<ApplicationRunTime>>() {
+				if let Some(Runtime) =
+					ApplicationHandle.try_state::<Arc<ApplicationRunTime>>()
+				{
 					if let Err(StoreError) = Runtime
 						.inner()
 						.Environment
-						.UpdateStorageValue(true, PANEL_STATE_KEY.to_string(), Some(Snapshot))
+						.UpdateStorageValue(
+							true,
+							PANEL_STATE_KEY.to_string(),
+							Some(Snapshot),
+						)
 						.await
 					{
 						dev_log!(
 							"lifecycle",
-							"warn: [Reload] Failed to persist webview panel snapshot: {:?}",
+							"warn: [Reload] Failed to persist webview panel \
+							 snapshot: {:?}",
 							StoreError
 						);
 					}
@@ -58,13 +76,18 @@ pub async fn Fn(ApplicationHandle:AppHandle, _Arguments:Vec<Value>) -> Result<Va
 			},
 
 			Ok(Err(GrpcError)) => {
-				dev_log!("lifecycle", "warn: [Reload] serializeAllWebviewPanels failed: {:?}", GrpcError);
+				dev_log!(
+					"lifecycle",
+					"warn: [Reload] serializeAllWebviewPanels failed: {:?}",
+					GrpcError
+				);
 			},
 
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-					"warn: [Reload] serializeAllWebviewPanels timed out - proceeding without panel state"
+					"warn: [Reload] serializeAllWebviewPanels timed out - \
+					 proceeding without panel state"
 				);
 			},
 		}

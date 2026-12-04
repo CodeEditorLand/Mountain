@@ -61,11 +61,20 @@ impl ConfigurationError {
 	}
 
 	/// Create a key not found error.
-	pub fn key_not_found(key:impl Into<String>, section:Option<String>) -> Self {
+	pub fn key_not_found(
+		key:impl Into<String>,
+
+		section:Option<String>,
+	) -> Self {
 		let key = key.into();
 
 		let message = match &section {
-			Some(section) => format!("Configuration key '{}' not found in section '{}'", key, section),
+			Some(section) => {
+				format!(
+					"Configuration key '{}' not found in section '{}'",
+					key, section
+				)
+			},
 
 			None => format!("Configuration key '{}' not found", key),
 		};
@@ -82,7 +91,11 @@ impl ConfigurationError {
 	}
 
 	/// Create an invalid value error.
-	pub fn invalid_value(key:impl Into<String>, expected_type:impl Into<String>) -> Self {
+	pub fn invalid_value(
+		key:impl Into<String>,
+
+		expected_type:impl Into<String>,
+	) -> Self {
 		let key_str = key.into();
 
 		let expected_type_str = expected_type.into();
@@ -104,16 +117,25 @@ impl ConfigurationError {
 	/// Create a validation failed error.
 	pub fn validation_failed(errors:Vec<String>) -> Self {
 		Self::ValidationFailed {
-			context:ErrorContext::new(format!("Configuration validation failed with {} error(s)", errors.len()))
-				.with_kind(ErrorKind::Configuration)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Configuration validation failed with {} error(s)",
+				errors.len()
+			))
+			.with_kind(ErrorKind::Configuration)
+			.with_severity(ErrorSeverity::Error),
 
 			errors,
 		}
 	}
 
 	/// Create a parse error.
-	pub fn parse_error(format:impl Into<String>, source:impl Into<String>, message:impl Into<String>) -> Self {
+	pub fn parse_error(
+		format:impl Into<String>,
+
+		source:impl Into<String>,
+
+		message:impl Into<String>,
+	) -> Self {
 		Self::ParseError {
 			context:ErrorContext::new(message)
 				.with_kind(ErrorKind::Configuration)
@@ -130,9 +152,12 @@ impl ConfigurationError {
 		let path_str = path.into();
 
 		Self::FileNotFound {
-			context:ErrorContext::new(format!("Configuration file not found: {}", path_str))
-				.with_kind(ErrorKind::Configuration)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Configuration file not found: {}",
+				path_str
+			))
+			.with_kind(ErrorKind::Configuration)
+			.with_severity(ErrorSeverity::Error),
 
 			path:path_str,
 		}
@@ -141,9 +166,12 @@ impl ConfigurationError {
 	/// Create a circular dependency error.
 	pub fn circular_dependency(keys:Vec<String>) -> Self {
 		Self::CircularDependency {
-			context:ErrorContext::new(format!("Circular dependency detected in configuration: {}", keys.join(" -> ")))
-				.with_kind(ErrorKind::Configuration)
-				.with_severity(ErrorSeverity::Critical),
+			context:ErrorContext::new(format!(
+				"Circular dependency detected in configuration: {}",
+				keys.join(" -> ")
+			))
+			.with_kind(ErrorKind::Configuration)
+			.with_severity(ErrorSeverity::Critical),
 
 			keys,
 		}
@@ -151,11 +179,15 @@ impl ConfigurationError {
 }
 
 impl fmt::Display for ConfigurationError {
-	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.context()) }
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{}", self.context())
+	}
 }
 
 impl StdError for ConfigurationError {}
 
 impl From<ConfigurationError> for MountainError {
-	fn from(err:ConfigurationError) -> Self { MountainError::new(err.context().clone()).with_source(err.to_string()) }
+	fn from(err:ConfigurationError) -> Self {
+		MountainError::new(err.context().clone()).with_source(err.to_string())
+	}
 }

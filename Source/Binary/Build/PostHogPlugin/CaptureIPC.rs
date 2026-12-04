@@ -10,5 +10,8 @@ pub fn Fn(Method:&str) {
 		return;
 	}
 
-	CaptureEvent::Fn("land:mountain:ipc:invoke", Some(vec![("method", Method)]));
+	CaptureEvent::Fn(
+		"land:mountain:ipc:invoke",
+		Some(vec![("method", Method)]),
+	);
 }

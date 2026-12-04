@@ -6,7 +6,11 @@ use ::Vine::Generated::{GitExecRequest, GitExecResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(_Service:&CocoonServiceImpl, Request:GitExecRequest) -> Result<Response<GitExecResponse>, Status> {
+pub async fn Fn(
+	_Service:&CocoonServiceImpl,
+
+	Request:GitExecRequest,
+) -> Result<Response<GitExecResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] git_exec: {}", Request.args.join(" "));
 
 	dev_log!(
@@ -31,7 +35,11 @@ pub async fn Fn(_Service:&CocoonServiceImpl, Request:GitExecRequest) -> Result<R
 		.output()
 		.await
 		.map_err(|Error| {
-			dev_log!("cocoon", "error: [CocoonService] git_exec failed to spawn: {}", Error);
+			dev_log!(
+				"cocoon",
+				"error: [CocoonService] git_exec failed to spawn: {}",
+				Error
+			);
 
 			dev_log!(
 				"git",
@@ -41,7 +49,10 @@ pub async fn Fn(_Service:&CocoonServiceImpl, Request:GitExecRequest) -> Result<R
 				Error
 			);
 
-			Status::internal(format!("git_exec: failed to spawn git: {}", Error))
+			Status::internal(format!(
+				"git_exec: failed to spawn git: {}",
+				Error
+			))
 		})?;
 
 	let ExitCode = Output.status.code().unwrap_or(-1);
@@ -67,11 +78,15 @@ pub async fn Fn(_Service:&CocoonServiceImpl, Request:GitExecRequest) -> Result<R
 
 	let StderrString = String::from_utf8_lossy(&Output.stderr);
 
-	let mut OutputLines:Vec<String> = StdoutString.lines().map(|L| L.to_string()).collect();
+	let mut OutputLines:Vec<String> =
+		StdoutString.lines().map(|L| L.to_string()).collect();
 
 	for Line in StderrString.lines() {
 		OutputLines.push(format!("stderr: {}", Line));
 	}
 
-	Ok(Response::new(GitExecResponse { output:OutputLines, exit_code:ExitCode }))
+	Ok(Response::new(GitExecResponse {
+		output:OutputLines,
+		exit_code:ExitCode,
+	}))
 }

@@ -79,7 +79,8 @@ pub struct MountainVinegRPCService {
 	/// by the wire `RequestIdentifier`. `process_cocoon_request` registers
 	/// every request and unregisters it on all exit paths, so the map stays
 	/// bounded by in-flight requests; `cancel_operation` fires the token.
-	ActiveOperations:Arc<RwLock<HashMap<u64, tokio_util::sync::CancellationToken>>>,
+	ActiveOperations:
+		Arc<RwLock<HashMap<u64, tokio_util::sync::CancellationToken>>>,
 }
 
 impl MountainVinegRPCService {
@@ -104,7 +105,11 @@ impl MountainVinegRPCService {
 	/// - `RunTime`: Application runtime with core dependencies
 	/// # Returns
 	/// New MountainVinegRPCService instance
-	pub fn Create(ApplicationHandle:AppHandle, RunTime:Arc<ApplicationRunTime>) -> Self {
+	pub fn Create(
+		ApplicationHandle:AppHandle,
+
+		RunTime:Arc<ApplicationRunTime>,
+	) -> Self {
 		dev_log!("grpc", "[MountainVinegRPCService] New instance created");
 
 		let Service = Self {
@@ -120,28 +125,33 @@ impl MountainVinegRPCService {
 		// through the same path as the unary `process_cocoon_request`.
 		let HandlerService = Service.clone();
 
-		::Vine::Multiplexer::Multiplexer::InstallRequestHandler(Arc::new(move |RequestData:GenericRequest| {
-			let Service = HandlerService.clone();
+		::Vine::Multiplexer::Multiplexer::InstallRequestHandler(Arc::new(
+			move |RequestData:GenericRequest| {
+				let Service = HandlerService.clone();
 
-			Box::pin(async move {
-				let RequestIdentifier = RequestData.request_identifier;
+				Box::pin(async move {
+					let RequestIdentifier = RequestData.request_identifier;
 
-				match Service.process_cocoon_request(Request::new(RequestData)).await {
-					Ok(GrpcResponse) => GrpcResponse.into_inner(),
-					Err(Status) => {
-						GenericResponse {
-							request_identifier:RequestIdentifier,
-							result:Vec::new(),
-							error:Some(RPCError {
-								code:Status.code() as i32,
-								message:Status.message().to_string(),
-								data:Vec::new(),
-							}),
-						}
-					},
-				}
-			})
-		}));
+					match Service
+						.process_cocoon_request(Request::new(RequestData))
+						.await
+					{
+						Ok(GrpcResponse) => GrpcResponse.into_inner(),
+						Err(Status) => {
+							GenericResponse {
+								request_identifier:RequestIdentifier,
+								result:Vec::new(),
+								error:Some(RPCError {
+									code:Status.code() as i32,
+									message:Status.message().to_string(),
+									data:Vec::new(),
+								}),
+							}
+						},
+					}
+				})
+			},
+		));
 
 		Service
 	}
@@ -153,14 +163,19 @@ impl MountainVinegRPCService {
 	/// - `request_id`: The request identifier for the operation
 	/// # Returns
 	/// A cancellation token that can be used to cancel the operation
-	pub async fn RegisterOperation(&self, request_id:u64) -> tokio_util::sync::CancellationToken {
+	pub async fn RegisterOperation(
+		&self,
+
+		request_id:u64,
+	) -> tokio_util::sync::CancellationToken {
 		let token = tokio_util::sync::CancellationToken::new();
 
 		self.ActiveOperations.write().await.insert(request_id, token.clone());
 
 		dev_log!(
 			"grpc",
-			"[MountainVinegRPCService] Registered operation {} for cancellation",
+			"[MountainVinegRPCService] Registered operation {} for \
+			 cancellation",
 			request_id
 		);
 
@@ -175,7 +190,11 @@ impl MountainVinegRPCService {
 	pub async fn UnregisterOperation(&self, request_id:u64) {
 		self.ActiveOperations.write().await.remove(&request_id);
 
-		dev_log!("grpc", "[MountainVinegRPCService] Unregistered operation {}", request_id);
+		dev_log!(
+			"grpc",
+			"[MountainVinegRPCService] Unregistered operation {}",
+			request_id
+		);
 	}
 
 	/// Validates a generic request before processing.
@@ -186,7 +205,9 @@ impl MountainVinegRPCService {
 	/// - `Err(Status)`: Validation failed with appropriate gRPC status
 	fn ValidateRequest(&self, request:&GenericRequest) -> Result<(), Status> {
 		if request.method.is_empty() {
-			return Err(Status::invalid_argument("Method name cannot be empty"));
+			return Err(Status::invalid_argument(
+				"Method name cannot be empty",
+			));
 		}
 
 		if request.method.len() > ServiceConfig::MAX_METHOD_NAME_LENGTH {
@@ -197,30 +218,53 @@ impl MountainVinegRPCService {
 		}
 
 		if request.parameter.len() > 4 * 1024 * 1024 {
-			return Err(Status::resource_exhausted("Request parameter size exceeds limit"));
+			return Err(Status::resource_exhausted(
+				"Request parameter size exceeds limit",
+			));
 		}
 
 		Ok(())
 	}
 
 	/// Creates a JSON-RPC compliant error response.
-	fn CreateErrorResponse(RequestIdentifier:u64, code:i32, message:String, data:Option<Vec<u8>>) -> GenericResponse {
+	fn CreateErrorResponse(
+		RequestIdentifier:u64,
+
+		code:i32,
+
+		message:String,
+
+		data:Option<Vec<u8>>,
+	) -> GenericResponse {
 		GenericResponse {
 			request_identifier:RequestIdentifier,
 
 			result:vec![],
 
-			error:Some(RPCError { code, message, data:data.unwrap_or_default() }),
+			error:Some(RPCError {
+				code,
+				message,
+				data:data.unwrap_or_default(),
+			}),
 		}
 	}
 
 	/// Creates a successful JSON-RPC response.
-	fn CreateSuccessResponse(RequestIdentifier:u64, result:&Value) -> GenericResponse {
+	fn CreateSuccessResponse(
+		RequestIdentifier:u64,
+
+		result:&Value,
+	) -> GenericResponse {
 		let result_bytes = match serde_json::to_vec(result) {
 			Ok(bytes) => bytes,
 
 			Err(e) => {
-				dev_log!("grpc", "error: [MountainVinegRPCService] Failed to serialize result: {}", e);
+				dev_log!(
+					"grpc",
+					"error: [MountainVinegRPCService] Failed to serialize \
+					 result: {}",
+					e
+				);
 
 				return Self::CreateErrorResponse(
 					RequestIdentifier,
@@ -231,7 +275,13 @@ impl MountainVinegRPCService {
 			},
 		};
 
-		GenericResponse { request_identifier:RequestIdentifier, result:result_bytes, error:None }
+		GenericResponse {
+			request_identifier:RequestIdentifier,
+
+			result:result_bytes,
+
+			error:None,
+		}
 	}
 }
 
@@ -245,23 +295,40 @@ impl ::Vine::Host::IPCProvider for VineIPCProvider {
 		Channel:&str,
 
 		Payload:serde_json::Value,
-	) -> futures::future::BoxFuture<'_, ::Vine::Error::Result<serde_json::Value>> {
+	) -> futures::future::BoxFuture<'_, ::Vine::Error::Result<serde_json::Value>>
+	{
 		let Channel = Channel.to_string();
 
 		Box::pin(async move {
-			crate::Vine::Client::SendRequest::Fn(&Channel, Channel.clone(), Payload, 10_000)
-				.await
-				.map_err(|E| ::Vine::Error::VineError::RPCError(format!("{:?}", E)))
+			crate::Vine::Client::SendRequest::Fn(
+				&Channel,
+				Channel.clone(),
+				Payload,
+				10_000,
+			)
+			.await
+			.map_err(|E| ::Vine::Error::VineError::RPCError(format!("{:?}", E)))
 		})
 	}
 
-	fn SendNotification(&self, Channel:&str, Method:&str, Payload:serde_json::Value) {
+	fn SendNotification(
+		&self,
+
+		Channel:&str,
+
+		Method:&str,
+
+		Payload:serde_json::Value,
+	) {
 		let Channel = Channel.to_string();
 
 		let Method = Method.to_string();
 
 		tauri::async_runtime::spawn(async move {
-			let _ = crate::Vine::Client::SendNotification::Fn(Channel, Method, Payload).await;
+			let _ = crate::Vine::Client::SendNotification::Fn(
+				Channel, Method, Payload,
+			)
+			.await;
 		});
 	}
 }
@@ -271,7 +338,9 @@ impl ::Vine::Host::ApplicationStateAccess for MountainVinegRPCService {
 }
 
 impl ::Vine::Host::VineHost for MountainVinegRPCService {
-	fn ApplicationState(&self) -> &dyn ::Vine::Host::ApplicationStateAccess { self }
+	fn ApplicationState(&self) -> &dyn ::Vine::Host::ApplicationStateAccess {
+		self
+	}
 
 	fn EmitToRenderer(&self, Channel:&str, Payload:serde_json::Value) {
 		let _ = self.ApplicationHandle.emit(Channel, Payload);
@@ -283,7 +352,9 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		))
 	}
 
-	fn IPCProvider(&self) -> Arc<dyn ::Vine::Host::IPCProvider> { Arc::new(VineIPCProvider) }
+	fn IPCProvider(&self) -> Arc<dyn ::Vine::Host::IPCProvider> {
+		Arc::new(VineIPCProvider)
+	}
 
 	fn UnregisterProvider(&self, Handle:u32) {
 		self.RunTime
@@ -296,18 +367,29 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.remove(&Handle);
 	}
 
-	fn RegisterCommandInRegistry(&self, CommandId:&str, SideCarIdentifier:&str) {
+	fn RegisterCommandInRegistry(
+		&self,
+
+		CommandId:&str,
+
+		SideCarIdentifier:&str,
+	) {
 		use tauri::Wry;
 
 		use crate::Environment::CommandProvider::CommandHandler;
 
-		self.RunTime.Environment.ApplicationState.Extension.Registry.RegisterCommand(
-			CommandId.to_string(),
-			CommandHandler::<Wry>::Proxied {
-				SideCarIdentifier:SideCarIdentifier.to_string(),
-				CommandIdentifier:CommandId.to_string(),
-			},
-		);
+		self.RunTime
+			.Environment
+			.ApplicationState
+			.Extension
+			.Registry
+			.RegisterCommand(
+				CommandId.to_string(),
+				CommandHandler::<Wry>::Proxied {
+					SideCarIdentifier:SideCarIdentifier.to_string(),
+					CommandIdentifier:CommandId.to_string(),
+				},
+			);
 	}
 
 	fn UnregisterCommandInRegistry(&self, CommandId:&str) {
@@ -327,6 +409,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		tauri::async_runtime::spawn(async move {
 			let _ = crate::IPC::WindServiceHandlers::Terminal::TerminalSendText::Fn(
 				RunTime,
+
 				vec![serde_json::json!(TerminalId), serde_json::json!(Text)],
 			)
 			.await;
@@ -337,11 +420,12 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let RunTime = self.RunTime.clone();
 
 		tauri::async_runtime::spawn(async move {
-			let _ = crate::IPC::WindServiceHandlers::Terminal::TerminalDispose::Fn(
-				RunTime,
-				vec![serde_json::json!(TerminalId)],
-			)
-			.await;
+			let _ =
+				crate::IPC::WindServiceHandlers::Terminal::TerminalDispose::Fn(
+					RunTime,
+					vec![serde_json::json!(TerminalId)],
+				)
+				.await;
 		});
 	}
 
@@ -350,7 +434,10 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Options:&'a serde_json::Value,
 	) -> futures::future::BoxFuture<'a, Option<serde_json::Value>> {
-		use CommonLibrary::{Environment::Requires::Requires, Terminal::TerminalProvider::TerminalProvider};
+		use CommonLibrary::{
+			Environment::Requires::Requires,
+			Terminal::TerminalProvider::TerminalProvider,
+		};
 
 		let Options = Options.clone();
 
@@ -363,7 +450,17 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		})
 	}
 
-	fn RegisterScmInRegistry(&self, Handle:u32, ScmId:&str, Label:&str, _ExtId:&str) {
+	fn RegisterScmInRegistry(
+		&self,
+
+		Handle:u32,
+
+		ScmId:&str,
+
+		Label:&str,
+
+		_ExtId:&str,
+	) {
 		use CommonLibrary::SourceControlManagement::DTO::SourceControlManagementProviderDTO::SourceControlManagementProviderDTO;
 
 		let Dto = SourceControlManagementProviderDTO {
@@ -394,7 +491,11 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.insert(Handle, Dto);
 	}
 
-	fn CreateSourceControl<'a>(&'a self, Payload:serde_json::Value) -> futures::future::BoxFuture<'a, ()> {
+	fn CreateSourceControl<'a>(
+		&'a self,
+
+		Payload:serde_json::Value,
+	) -> futures::future::BoxFuture<'a, ()> {
 		use CommonLibrary::{
 			Environment::Requires::Requires,
 			SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
@@ -403,7 +504,8 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let Env = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
-			let Provider:Arc<dyn SourceControlManagementProvider> = Env.Require();
+			let Provider:Arc<dyn SourceControlManagementProvider> =
+				Env.Require();
 
 			let _ = Provider.CreateSourceControl(Payload).await;
 		})
@@ -424,13 +526,22 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let Env = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
-			let Provider:Arc<dyn SourceControlManagementProvider> = Env.Require();
+			let Provider:Arc<dyn SourceControlManagementProvider> =
+				Env.Require();
 
 			let _ = Provider.UpdateSourceControlGroup(ScmHandle, Payload).await;
 		})
 	}
 
-	fn RegisterLanguageProvider(&self, Handle:u32, TypeName:&str, Payload:&serde_json::Value) -> bool {
+	fn RegisterLanguageProvider(
+		&self,
+
+		Handle:u32,
+
+		TypeName:&str,
+
+		Payload:&serde_json::Value,
+	) -> bool {
 		use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
 
 		use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
@@ -446,9 +557,13 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 			"reference" | "references" => ProviderType::References,
 
-			"document_symbol" | "document_symbols" => ProviderType::DocumentSymbol,
+			"document_symbol" | "document_symbols" => {
+				ProviderType::DocumentSymbol
+			},
 
-			"workspace_symbol" | "workspace_symbols" => ProviderType::WorkspaceSymbol,
+			"workspace_symbol" | "workspace_symbols" => {
+				ProviderType::WorkspaceSymbol
+			},
 
 			"code_action" | "code_actions" => ProviderType::CodeAction,
 
@@ -458,7 +573,9 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 			"document_formatting" => ProviderType::DocumentFormatting,
 
-			"document_range_formatting" => ProviderType::DocumentRangeFormatting,
+			"document_range_formatting" => {
+				ProviderType::DocumentRangeFormatting
+			},
 
 			"rename" => ProviderType::Rename,
 
@@ -468,7 +585,9 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 			"semantic_tokens" => ProviderType::SemanticTokens,
 
-			"inline_completion" | "inline_completions" => ProviderType::InlineCompletion,
+			"inline_completion" | "inline_completions" => {
+				ProviderType::InlineCompletion
+			},
 
 			_ => return false,
 		};
@@ -509,8 +628,21 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		true
 	}
 
-	fn UpdateScmGroupMarkers(&self, ScmHandle:u32, GroupId:&str, ResourceStates:&serde_json::Value) {
-		crate::Vine::Server::VineHostImpl::UpdateScmGroupMarkers(&self.RunTime, ScmHandle, GroupId, ResourceStates);
+	fn UpdateScmGroupMarkers(
+		&self,
+
+		ScmHandle:u32,
+
+		GroupId:&str,
+
+		ResourceStates:&serde_json::Value,
+	) {
+		crate::Vine::Server::VineHostImpl::UpdateScmGroupMarkers(
+			&self.RunTime,
+			ScmHandle,
+			GroupId,
+			ResourceStates,
+		);
 	}
 }
 
@@ -518,8 +650,9 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 impl MountainService for MountainVinegRPCService {
 	type OpenChannelFromCocoonStream = std::pin::Pin<
 		Box<
-			dyn tonic::codegen::tokio_stream::Stream<Item = Result<::Vine::Generated::Envelope, tonic::Status>>
-				+ Send
+			dyn tonic::codegen::tokio_stream::Stream<
+					Item = Result<::Vine::Generated::Envelope, tonic::Status>,
+				> + Send
 				+ 'static,
 		>,
 	>;
@@ -537,14 +670,18 @@ impl MountainService for MountainVinegRPCService {
 		&self,
 
 		request:tonic::Request<tonic::Streaming<::Vine::Generated::Envelope>>,
-	) -> Result<tonic::Response<Self::OpenChannelFromCocoonStream>, tonic::Status> {
+	) -> Result<tonic::Response<Self::OpenChannelFromCocoonStream>, tonic::Status>
+	{
 		use futures_util::StreamExt;
 
-		let ChannelId = crate::RPC::CocoonService::NEXT_CHANNEL_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+		let ChannelId = crate::RPC::CocoonService::NEXT_CHANNEL_ID
+			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
-		let (OutTx, OutRx) = tokio::sync::mpsc::channel::<::Vine::Generated::Envelope>(1024);
+		let (OutTx, OutRx) =
+			tokio::sync::mpsc::channel::<::Vine::Generated::Envelope>(1024);
 
-		crate::RPC::CocoonService::CHANNEL_REGISTRY.insert(ChannelId, OutTx.clone());
+		crate::RPC::CocoonService::CHANNEL_REGISTRY
+			.insert(ChannelId, OutTx.clone());
 
 		dev_log!(
 			"grpc",
@@ -552,9 +689,15 @@ impl MountainService for MountainVinegRPCService {
 			ChannelId
 		);
 
-		SpawnCocoonChannelReadPump(self.clone(), ChannelId, request.into_inner(), OutTx);
+		SpawnCocoonChannelReadPump(
+			self.clone(),
+			ChannelId,
+			request.into_inner(),
+			OutTx,
+		);
 
-		let OutboundStream = tokio_stream::wrappers::ReceiverStream::new(OutRx).map(Ok);
+		let OutboundStream =
+			tokio_stream::wrappers::ReceiverStream::new(OutRx).map(Ok);
 
 		Ok(tonic::Response::new(Box::pin(OutboundStream)))
 	}
@@ -591,7 +734,10 @@ impl MountainService for MountainVinegRPCService {
 
 		let IsHotRpc = matches!(
 			MethodName.as_str(),
-			"$tree:register" | "tree.register" | "Configuration.Inspect" | "Command.Execute"
+			"$tree:register"
+				| "tree.register"
+				| "Configuration.Inspect"
+				| "Command.Execute"
 		);
 
 		if IsHotRpc {
@@ -611,9 +757,16 @@ impl MountainService for MountainVinegRPCService {
 		}
 
 		if let Err(status) = self.ValidateRequest(&RequestData) {
-			dev_log!("grpc", "warn: [MountainVinegRPCService] Request validation failed: {}", status);
+			dev_log!(
+				"grpc",
+				"warn: [MountainVinegRPCService] Request validation failed: {}",
+				status
+			);
 
-			let ErrorData = serde_json::to_vec(&json!({ "method": &MethodName, "detail": status.message() })).ok();
+			let ErrorData = serde_json::to_vec(
+				&json!({ "method": &MethodName, "detail": status.message() }),
+			)
+			.ok();
 
 			return Ok(Response::new(Self::CreateErrorResponse(
 				RequestIdentifier,
@@ -638,12 +791,18 @@ impl MountainService for MountainVinegRPCService {
 					Ok(v) => v,
 
 					Err(e) => {
-						let msg = format!("Failed to deserialize parameters for method '{}': {}", MethodName, e);
+						let msg = format!(
+							"Failed to deserialize parameters for method \
+							 '{}': {}",
+							MethodName, e
+						);
 
 						dev_log!("grpc", "error: {}", msg);
 
-						let ErrorData =
-							serde_json::to_vec(&json!({ "method": &MethodName, "detail": e.to_string() })).ok();
+						let ErrorData = serde_json::to_vec(
+							&json!({ "method": &MethodName, "detail": e.to_string() }),
+						)
+						.ok();
 
 						return Ok(Response::new(Self::CreateErrorResponse(
 							RequestIdentifier,
@@ -664,9 +823,13 @@ impl MountainService for MountainVinegRPCService {
 
 		let DispatchFuture = Track::SideCarRequest::DispatchSideCarRequest::DispatchSideCarRequest(
 			self.ApplicationHandle.clone(),
+
 			self.RunTime.clone(),
+
 			"cocoon-main",
+
 			MethodName.clone(),
+
 			ParametersValue,
 		);
 
@@ -719,11 +882,15 @@ impl MountainService for MountainVinegRPCService {
 
 				dev_log!(
 					"grpc-verbose",
-					"[MountainVinegRPCService] Request [ID: {}] completed successfully",
+					"[MountainVinegRPCService] Request [ID: {}] completed \
+					 successfully",
 					RequestIdentifier
 				);
 
-				Ok(Response::new(Self::CreateSuccessResponse(RequestIdentifier, &SuccessfulResult)))
+				Ok(Response::new(Self::CreateSuccessResponse(
+					RequestIdentifier,
+					&SuccessfulResult,
+				)))
 			},
 
 			Err(ErrorString) => {
@@ -738,14 +905,18 @@ impl MountainService for MountainVinegRPCService {
 						|| LowerError.contains("no such file or directory")
 						|| LowerError.contains("entity not found")
 						|| LowerError.contains("os error 2")
-						|| LowerError.contains("path is outside of the registered workspace")
-						|| LowerError.contains("permission denied for operation")
+						|| LowerError.contains(
+							"path is outside of the registered workspace",
+						)
+						|| LowerError
+							.contains("permission denied for operation")
 						|| LowerError.contains("workspace is not trusted"));
 
 				if LooksLike404 {
 					dev_log!(
 						"grpc-verbose",
-						"[LandFix:MountainVinegRPC] Request [ID: {}] {} 404 (benign): {}",
+						"[LandFix:MountainVinegRPC] Request [ID: {}] {} 404 \
+						 (benign): {}",
 						RequestIdentifier,
 						MethodName,
 						ErrorString
@@ -753,7 +924,8 @@ impl MountainService for MountainVinegRPCService {
 				} else {
 					dev_log!(
 						"grpc",
-						"error: [MountainVinegRPCService] Request [ID: {}] failed: {}",
+						"error: [MountainVinegRPCService] Request [ID: {}] \
+						 failed: {}",
 						RequestIdentifier,
 						ErrorString
 					);
@@ -761,7 +933,10 @@ impl MountainService for MountainVinegRPCService {
 
 				let ErrorCode = if LooksLike404 { -32004 } else { -32000 };
 
-				let ErrorData = serde_json::to_vec(&json!({ "method": &MethodName, "detail": &ErrorString })).ok();
+				let ErrorData = serde_json::to_vec(
+					&json!({ "method": &MethodName, "detail": &ErrorString }),
+				)
+				.ok();
 
 				Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
@@ -773,7 +948,11 @@ impl MountainService for MountainVinegRPCService {
 		}
 	}
 
-	async fn send_cocoon_notification(&self, request:Request<GenericNotification>) -> Result<Response<Empty>, Status> {
+	async fn send_cocoon_notification(
+		&self,
+
+		request:Request<GenericNotification>,
+	) -> Result<Response<Empty>, Status> {
 		let NotificationData = request.into_inner();
 
 		let MethodName = NotificationData.method;
@@ -787,16 +966,20 @@ impl MountainService for MountainVinegRPCService {
 		if MethodName.is_empty() {
 			dev_log!(
 				"grpc",
-				"warn: [MountainVinegRPCService] Received notification with empty method name"
+				"warn: [MountainVinegRPCService] Received notification with \
+				 empty method name"
 			);
 
-			return Err(Status::invalid_argument("Method name cannot be empty"));
+			return Err(Status::invalid_argument(
+				"Method name cannot be empty",
+			));
 		}
 
 		let Parameter:Value = if NotificationData.parameter.is_empty() {
 			Value::Null
 		} else {
-			serde_json::from_slice(&NotificationData.parameter).unwrap_or(Value::Null)
+			serde_json::from_slice(&NotificationData.parameter)
+				.unwrap_or(Value::Null)
 		};
 
 		match MethodName.as_str() {
@@ -824,16 +1007,30 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"grpc",
 					"[Extension] deactivated id={}",
-					Parameter.get("extensionId").and_then(Value::as_str).unwrap_or("?")
+					Parameter
+						.get("extensionId")
+						.and_then(Value::as_str)
+						.unwrap_or("?")
 				);
 			},
 
 			"WebviewReady" => {
-				let Handle = Parameter.get("handle").and_then(Value::as_str).unwrap_or("?");
+				let Handle = Parameter
+					.get("handle")
+					.and_then(Value::as_str)
+					.unwrap_or("?");
 
-				let ViewType = Parameter.get("viewType").and_then(Value::as_str).unwrap_or("?");
+				let ViewType = Parameter
+					.get("viewType")
+					.and_then(Value::as_str)
+					.unwrap_or("?");
 
-				dev_log!("grpc", "[Webview] ready handle={} viewType={}", Handle, ViewType);
+				dev_log!(
+					"grpc",
+					"[Webview] ready handle={} viewType={}",
+					Handle,
+					ViewType
+				);
 
 				// Mark webview as ready in WebviewProvider state.
 				// TODO: WebviewStateDTO doesn't have a `ready` field yet;
@@ -844,19 +1041,30 @@ impl MountainService for MountainVinegRPCService {
 				// Emit sky://webview/ready so the workbench can react.
 				let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });
 
-				let _ = self.ApplicationHandle.emit("sky://webview/ready", &Payload);
+				let _ = self
+					.ApplicationHandle
+					.emit("sky://webview/ready", &Payload);
 			},
 
 			"progress.start" => {
-				::Vine::Server::Notification::ProgressStart::ProgressStart(self, &Parameter).await;
+				::Vine::Server::Notification::ProgressStart::ProgressStart(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"progress.report" => {
-				::Vine::Server::Notification::ProgressReport::ProgressReport(self, &Parameter).await;
+				::Vine::Server::Notification::ProgressReport::ProgressReport(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"progress.end" => {
-				::Vine::Server::Notification::ProgressEnd::ProgressEnd(self, &Parameter).await;
+				::Vine::Server::Notification::ProgressEnd::ProgressEnd(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"languages.setDocumentLanguage" => {
@@ -902,7 +1110,8 @@ impl MountainService for MountainVinegRPCService {
 				::Vine::Server::Notification::WindowCreateTerminal::WindowCreateTerminal(self, &Parameter).await;
 			},
 
-			"terminal.sendText" | "terminal.show" | "terminal.hide" | "terminal.dispose" => {
+			"terminal.sendText" | "terminal.show" | "terminal.hide"
+			| "terminal.dispose" => {
 				::Vine::Server::Notification::TerminalLifecycle::TerminalLifecycle(self, &MethodName, &Parameter).await;
 			},
 
@@ -925,16 +1134,21 @@ impl MountainService for MountainVinegRPCService {
 			| "terminal.envCollection.setDescription" => {
 				super::Notification::TerminalEnvCollection::TerminalEnvCollectionDispatch(
 					self,
+
 					&MethodName,
+
 					&Parameter,
 				)
 				.await;
 			},
 
-			"window.createTextEditorDecorationType" | "window.disposeTextEditorDecorationType" => {
+			"window.createTextEditorDecorationType"
+			| "window.disposeTextEditorDecorationType" => {
 				::Vine::Server::Notification::DecorationTypeLifecycle::DecorationTypeLifecycle(
 					self,
+
 					&MethodName,
+
 					&Parameter,
 				)
 				.await;
@@ -946,11 +1160,21 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"window.applyTextEdits" => {
-				::Vine::Server::Notification::ApplyTextEdits::ApplyTextEdits(self, &Parameter).await;
+				::Vine::Server::Notification::ApplyTextEdits::ApplyTextEdits(
+					self, &Parameter,
+				)
+				.await;
 			},
 
-			"debug.addBreakpoints" | "debug.removeBreakpoints" | "debug.consoleAppend" => {
-				::Vine::Server::Notification::DebugLifecycle::DebugLifecycle(self, &MethodName, &Parameter).await;
+			"debug.addBreakpoints"
+			| "debug.removeBreakpoints"
+			| "debug.consoleAppend" => {
+				::Vine::Server::Notification::DebugLifecycle::DebugLifecycle(
+					self,
+					&MethodName,
+					&Parameter,
+				)
+				.await;
 			},
 
 			"statusBar.update" | "statusBar.dispose" => {
@@ -967,7 +1191,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"registerCommand" => {
-				::Vine::Server::Notification::RegisterCommand::RegisterCommand(self, &Parameter).await;
+				::Vine::Server::Notification::RegisterCommand::RegisterCommand(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"unregisterCommand" => {
@@ -977,7 +1204,9 @@ impl MountainService for MountainVinegRPCService {
 			"unregister_authentication_provider" => {
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"authentication",
 				);
 			},
@@ -985,7 +1214,9 @@ impl MountainService for MountainVinegRPCService {
 			"unregister_debug_adapter" => {
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"debug_adapter",
 				);
 			},
@@ -993,7 +1224,9 @@ impl MountainService for MountainVinegRPCService {
 			"unregister_debug_configuration_provider" => {
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"debug_configuration",
 				);
 			},
@@ -1001,7 +1234,9 @@ impl MountainService for MountainVinegRPCService {
 			"unregister_external_uri_opener" => {
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"external_uri_opener",
 				);
 			},
@@ -1009,7 +1244,9 @@ impl MountainService for MountainVinegRPCService {
 			"unregister_remote_authority_resolver" => {
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"remote_authority_resolver",
 				);
 			},
@@ -1022,12 +1259,17 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"provider-register",
 					"[ProviderUnregister] file_system scheme={}",
-					Parameter.get("scheme").and_then(Value::as_str).unwrap_or("")
+					Parameter
+						.get("scheme")
+						.and_then(Value::as_str)
+						.unwrap_or("")
 				);
 
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"file_system",
 				);
 			},
@@ -1040,18 +1282,26 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"provider-register",
 					"[ProviderUnregister] uri_handler scheme={}",
-					Parameter.get("scheme").and_then(Value::as_str).unwrap_or("")
+					Parameter
+						.get("scheme")
+						.and_then(Value::as_str)
+						.unwrap_or("")
 				);
 
 				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
 					self,
+
 					&Parameter,
+
 					"uri_handler",
 				);
 			},
 
 			"update_scm_group" => {
-				::Vine::Server::Notification::UpdateScmGroup::UpdateScmGroup(self, &Parameter).await;
+				::Vine::Server::Notification::UpdateScmGroup::UpdateScmGroup(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"register_scm_provider" => {
@@ -1186,7 +1436,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"output.replace" => {
-				::Vine::Server::Notification::OutputReplace::OutputReplace(self, &Parameter).await;
+				::Vine::Server::Notification::OutputReplace::OutputReplace(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"output.coalesce" => {
@@ -1259,7 +1512,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"webview.dispose" => {
-				::Vine::Server::Notification::WebviewDispose::WebviewDispose(self, &Parameter).await;
+				::Vine::Server::Notification::WebviewDispose::WebviewDispose(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"set_language_configuration" => {
@@ -1268,7 +1524,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"openExternal" => {
-				::Vine::Server::Notification::OpenExternal::OpenExternal(self, &Parameter).await;
+				::Vine::Server::Notification::OpenExternal::OpenExternal(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"security.incident" => {
@@ -1283,14 +1542,18 @@ impl MountainService for MountainVinegRPCService {
 				// activated. The provider itself is registered
 				// through the same RegisterLanguageProvider path
 				// as all other providers, so handle/registry state is kept.
-				let Scheme = Parameter.get("scheme").and_then(serde_json::Value::as_str).unwrap_or("");
+				let Scheme = Parameter
+					.get("scheme")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("");
 
 				if !Scheme.is_empty() {
 					let ActivationEvent = format!("onFileSystem:{}", Scheme);
 
 					dev_log!(
 						"provider-register",
-						"[FileSystemProvider] scheme={} → firing $activateByEvent({})",
+						"[FileSystemProvider] scheme={} → firing \
+						 $activateByEvent({})",
 						Scheme,
 						ActivationEvent
 					);
@@ -1307,7 +1570,9 @@ impl MountainService for MountainVinegRPCService {
 				// registry so handle tracking works.
 				let Recognised = ::Vine::Server::Notification::RegisterLanguageProvider::RegisterLanguageProvider(
 					self,
+
 					&MethodName,
+
 					&Parameter,
 				)
 				.await;
@@ -1315,7 +1580,8 @@ impl MountainService for MountainVinegRPCService {
 				if !Recognised {
 					dev_log!(
 						"grpc",
-						"warn: [register] file_system provider registered but not in language-feature map"
+						"warn: [register] file_system provider registered but \
+						 not in language-feature map"
 					);
 				}
 			},
@@ -1370,7 +1636,9 @@ impl MountainService for MountainVinegRPCService {
 			| "register_workspace_symbol_provider" => {
 				let Recognised = ::Vine::Server::Notification::RegisterLanguageProvider::RegisterLanguageProvider(
 					self,
+
 					&MethodName,
+
 					&Parameter,
 				)
 				.await;
@@ -1378,7 +1646,8 @@ impl MountainService for MountainVinegRPCService {
 				if !Recognised {
 					dev_log!(
 						"grpc",
-						"warn: [register] unroutable provider type '{}' - returning false",
+						"warn: [register] unroutable provider type '{}' - \
+						 returning false",
 						MethodName
 					);
 				}
@@ -1391,30 +1660,56 @@ impl MountainService for MountainVinegRPCService {
 					.unwrap_or("unknown")
 					.to_string();
 
-				let Entries = Parameter.get("entries").cloned().unwrap_or_else(|| serde_json::json!([]));
+				let Entries = Parameter
+					.get("entries")
+					.cloned()
+					.unwrap_or_else(|| serde_json::json!([]));
 
 				use CommonLibrary::Diagnostic::DiagnosticManager::DiagnosticManager;
 
-				let _ = self.RunTime.Environment.SetDiagnostics(Owner, Entries).await;
+				let _ = self
+					.RunTime
+					.Environment
+					.SetDiagnostics(Owner, Entries)
+					.await;
 			},
 
 			"languageClient.status" | "languageServer.status" => {
-				let _ = self.ApplicationHandle.emit("sky://language/server-status", Parameter.clone());
+				let _ = self
+					.ApplicationHandle
+					.emit("sky://language/server-status", Parameter.clone());
 			},
 
 			"extension.activating" => {
-				let ExtId = Parameter.get("id").and_then(serde_json::Value::as_str).unwrap_or("unknown");
+				let ExtId = Parameter
+					.get("id")
+					.and_then(serde_json::Value::as_str)
+					.unwrap_or("unknown");
 
-				dev_log!("extensions", "[Vine] extension.activating: {}", ExtId);
+				dev_log!(
+					"extensions",
+					"[Vine] extension.activating: {}",
+					ExtId
+				);
 			},
 
 			"task.completed" | "tasks.completed" => {
-				let TaskId = Parameter.get("id").and_then(serde_json::Value::as_u64).unwrap_or(0);
+				let TaskId = Parameter
+					.get("id")
+					.and_then(serde_json::Value::as_u64)
+					.unwrap_or(0);
 
 				// Remove from active executions; the run is finished.
-				self.RunTime.Environment.ApplicationState.Feature.Tasks.Remove(TaskId);
+				self.RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Tasks
+					.Remove(TaskId);
 
-				let _ = self.ApplicationHandle.emit("sky://task/completed", Parameter.clone());
+				let _ = self
+					.ApplicationHandle
+					.emit("sky://task/completed", Parameter.clone());
 			},
 
 			"debug.session.stopped" | "debug.stopped" => {
@@ -1433,14 +1728,22 @@ impl MountainService for MountainVinegRPCService {
 						.UnregisterDebugSession(&SessionId);
 				}
 
-				let _ = self.ApplicationHandle.emit("sky://debug/stopped", Parameter.clone());
+				let _ = self
+					.ApplicationHandle
+					.emit("sky://debug/stopped", Parameter.clone());
 			},
 
 			_ => {
-				dev_log!("grpc", "[MountainVinegRPCService] Cocoon notification: {}", MethodName);
+				dev_log!(
+					"grpc",
+					"[MountainVinegRPCService] Cocoon notification: {}",
+					MethodName
+				);
 
-				let PayloadPreview = if NotificationData.parameter.len() <= 160 {
-					String::from_utf8_lossy(&NotificationData.parameter).into_owned()
+				let PayloadPreview = if NotificationData.parameter.len() <= 160
+				{
+					String::from_utf8_lossy(&NotificationData.parameter)
+						.into_owned()
 				} else {
 					let Slice = &NotificationData.parameter[..160];
 
@@ -1449,7 +1752,8 @@ impl MountainService for MountainVinegRPCService {
 
 				dev_log!(
 					"notif-drop",
-					"[NotifDrop] method={} payload_bytes={} preview={:?} (falls through to cocoon:{} event)",
+					"[NotifDrop] method={} payload_bytes={} preview={:?} \
+					 (falls through to cocoon:{} event)",
 					MethodName,
 					NotificationData.parameter.len(),
 					PayloadPreview,
@@ -1460,7 +1764,13 @@ impl MountainService for MountainVinegRPCService {
 					.chars()
 					.map(|C| {
 						match C {
-							'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '/' | ':' | '_' => C,
+							'a'..='z'
+							| 'A'..='Z'
+							| '0'..='9'
+							| '-'
+							| '/'
+							| ':'
+							| '_' => C,
 							'.' => '/',
 							_ => '-',
 						}
@@ -1469,7 +1779,9 @@ impl MountainService for MountainVinegRPCService {
 
 				let EventName = format!("cocoon:{}", SanitizedMethod);
 
-				if let Err(Error) = self.ApplicationHandle.emit(&EventName, &Parameter) {
+				if let Err(Error) =
+					self.ApplicationHandle.emit(&EventName, &Parameter)
+				{
 					dev_log!(
 						"grpc",
 						"warn: [MountainVinegRPCService] Failed to emit {}: {}",
@@ -1483,14 +1795,20 @@ impl MountainService for MountainVinegRPCService {
 		Ok(Response::new(Empty {}))
 	}
 
-	async fn cancel_operation(&self, request:Request<CancelOperationRequest>) -> Result<Response<Empty>, Status> {
+	async fn cancel_operation(
+		&self,
+
+		request:Request<CancelOperationRequest>,
+	) -> Result<Response<Empty>, Status> {
 		let cancel_request = request.into_inner();
 
-		let RequestIdentifierToCancel = cancel_request.request_identifier_to_cancel;
+		let RequestIdentifierToCancel =
+			cancel_request.request_identifier_to_cancel;
 
 		dev_log!(
 			"grpc",
-			"[MountainVinegRPCService] Received CancelOperation request for RequestID: {}",
+			"[MountainVinegRPCService] Received CancelOperation request for \
+			 RequestID: {}",
 			RequestIdentifierToCancel
 		);
 
@@ -1504,11 +1822,15 @@ impl MountainService for MountainVinegRPCService {
 			Some(token) => {
 				token.cancel();
 
-				self.ActiveOperations.write().await.remove(&RequestIdentifierToCancel);
+				self.ActiveOperations
+					.write()
+					.await
+					.remove(&RequestIdentifierToCancel);
 
 				dev_log!(
 					"grpc",
-					"[MountainVinegRPCService] Successfully initiated cancellation for operation {}",
+					"[MountainVinegRPCService] Successfully initiated \
+					 cancellation for operation {}",
 					RequestIdentifierToCancel
 				);
 
@@ -1518,8 +1840,8 @@ impl MountainService for MountainVinegRPCService {
 			None => {
 				dev_log!(
 					"grpc",
-					"warn: [MountainVinegRPCService] Cannot cancel operation {}: operation not found (may have \
-					 already completed)",
+					"warn: [MountainVinegRPCService] Cannot cancel operation \
+					 {}: operation not found (may have already completed)",
 					RequestIdentifierToCancel
 				);
 
@@ -1557,7 +1879,8 @@ fn SpawnCocoonChannelReadPump(
 				Err(Status) => {
 					dev_log!(
 						"grpc",
-						"[MountainVinegRPCService] channel_id={} inbound error: {}",
+						"[MountainVinegRPCService] channel_id={} inbound \
+						 error: {}",
 						ChannelId,
 						Status
 					);
@@ -1573,29 +1896,39 @@ fn SpawnCocoonChannelReadPump(
 
 			match Payload {
 				Payload::Notification(N) => {
-					let _ = Service.send_cocoon_notification(Request::new(N)).await;
+					let _ =
+						Service.send_cocoon_notification(Request::new(N)).await;
 				},
 				Payload::Request(R) => {
 					let RequestIdentifier = R.request_identifier;
 
-					let ResponseFrame = match Service.process_cocoon_request(Request::new(R)).await {
+					let ResponseFrame = match Service
+						.process_cocoon_request(Request::new(R))
+						.await
+					{
 						Ok(GrpcResponse) => {
 							Envelope {
-								payload:Some(Payload::Response(GrpcResponse.into_inner())),
+								payload:Some(Payload::Response(
+									GrpcResponse.into_inner(),
+								)),
 								channel_id:ChannelId,
 							}
 						},
 						Err(Status) => {
 							Envelope {
-								payload:Some(Payload::Response(GenericResponse {
-									request_identifier:RequestIdentifier,
-									result:Vec::new(),
-									error:Some(RPCError {
-										code:Status.code() as i32,
-										message:Status.message().to_string(),
-										data:Vec::new(),
-									}),
-								})),
+								payload:Some(Payload::Response(
+									GenericResponse {
+										request_identifier:RequestIdentifier,
+										result:Vec::new(),
+										error:Some(RPCError {
+											code:Status.code() as i32,
+											message:Status
+												.message()
+												.to_string(),
+											data:Vec::new(),
+										}),
+									},
+								)),
 								channel_id:ChannelId,
 							}
 						},
@@ -1608,7 +1941,8 @@ fn SpawnCocoonChannelReadPump(
 				Payload::Response(_) => {
 					dev_log!(
 						"grpc",
-						"[MountainVinegRPCService] channel_id={} unexpected Response frame; ignored",
+						"[MountainVinegRPCService] channel_id={} unexpected \
+						 Response frame; ignored",
 						ChannelId
 					);
 				},
@@ -1622,7 +1956,8 @@ fn SpawnCocoonChannelReadPump(
 
 		dev_log!(
 			"grpc",
-			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={} closed",
+			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={} \
+			 closed",
 			ChannelId
 		);
 	});

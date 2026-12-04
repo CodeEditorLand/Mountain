@@ -46,7 +46,10 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use CommonLibrary::{Error::CommonError::CommonError, Search::SearchProvider::SearchProvider};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	Search::SearchProvider::SearchProvider,
+};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
@@ -113,7 +116,9 @@ struct TextSearchQuery {
 ///
 /// Returns a deserialization error if the value is present but is neither
 /// a string nor an array of strings.
-fn de_glob_list<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
+fn de_glob_list<'de, D>(
+	Deserializer:D,
+) -> Result<Option<Vec<String>>, D::Error>
 where
 	D: serde::Deserializer<'de>, {
 	use serde::de::Error as _;
@@ -138,7 +143,12 @@ where
 			Ok(if Strs.is_empty() { None } else { Some(Strs) })
 		},
 
-		Some(Other) => Err(D::Error::custom(format!("expected string or string[]; got {}", Other))),
+		Some(Other) => {
+			Err(D::Error::custom(format!(
+				"expected string or string[]; got {}",
+				Other
+			)))
+		},
 	}
 }
 
@@ -240,7 +250,13 @@ struct PerFileSink {
 impl Sink for PerFileSink {
 	type Error = io::Error;
 
-	fn matched(&mut self, _Searcher:&Searcher, Mat:&SinkMatch<'_>) -> Result<bool, Self::Error> {
+	fn matched(
+		&mut self,
+
+		_Searcher:&Searcher,
+
+		Mat:&SinkMatch<'_>,
+	) -> Result<bool, Self::Error> {
 		let RawLine = Mat.bytes();
 
 		// Trim trailing newline so the preview text the renderer shows
@@ -266,10 +282,13 @@ impl Sink for PerFileSink {
 		// doesn't replace half a multibyte char with U+FFFD.
 		let SafeCap = (0..=CapBytes)
 			.rev()
-			.find(|&I| I == 0 || I == LineBytes.len() || (LineBytes[I] & 0xC0) != 0x80)
+			.find(|&I| {
+				I == 0 || I == LineBytes.len() || (LineBytes[I] & 0xC0) != 0x80
+			})
 			.unwrap_or(0);
 
-		let Preview = String::from_utf8_lossy(&LineBytes[..SafeCap]).to_string();
+		let Preview =
+			String::from_utf8_lossy(&LineBytes[..SafeCap]).to_string();
 
 		// `line_number(true)` was set on the SearcherBuilder so this
 		// returns Some(n) (1-based). Default to 1 if we somehow lose
@@ -284,7 +303,8 @@ impl Sink for PerFileSink {
 		// linear, which is the difference between a 6 s search and a
 		// minutes-long hang on workspaces that contain match-dense
 		// minified bundles.
-		let mut CharBoundaries:Vec<usize> = Vec::with_capacity(Preview.len() / 2 + 1);
+		let mut CharBoundaries:Vec<usize> =
+			Vec::with_capacity(Preview.len() / 2 + 1);
 
 		for (B, _) in Preview.char_indices() {
 			CharBoundaries.push(B);
@@ -317,19 +337,28 @@ impl Sink for PerFileSink {
 		// the preview text the renderer will display.
 		let SearchBytes = &LineBytes[..SafeCap];
 
-		while StartByte <= SearchBytes.len() && Columns.len() < MAX_COLUMNS_PER_LINE {
+		while StartByte <= SearchBytes.len()
+			&& Columns.len() < MAX_COLUMNS_PER_LINE
+		{
 			match self.matcher.find_at(SearchBytes, StartByte) {
 				Ok(Some(M)) => {
 					if M.start() >= SearchBytes.len() {
 						break;
 					}
 
-					Columns.push(ColumnRange { start:ByteToChar(M.start()), end:ByteToChar(M.end()) });
+					Columns.push(ColumnRange {
+						start:ByteToChar(M.start()),
+						end:ByteToChar(M.end()),
+					});
 
 					// `M.end() == M.start()` happens for zero-width
 					// matches (e.g. `\b`); advance by one byte to
 					// avoid an infinite loop.
-					StartByte = if M.end() == M.start() { M.end() + 1 } else { M.end() };
+					StartByte = if M.end() == M.start() {
+						M.end() + 1
+					} else {
+						M.end()
+					};
 				},
 
 				_ => break,
@@ -338,24 +367,37 @@ impl Sink for PerFileSink {
 
 		// Since this sink is per-file, we know `self.path` is correct.
 		let FileURI = url::Url::from_file_path(&self.path)
-			.map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "Could not convert path to URL"))?
+			.map_err(|_| {
+				io::Error::new(
+					io::ErrorKind::InvalidInput,
+					"Could not convert path to URL",
+				)
+			})?
 			.to_string();
 
-		let NewMatch = TextMatch { preview:Preview, line_number:LineNumber, columns:Columns };
+		let NewMatch = TextMatch {
+			preview:Preview,
+
+			line_number:LineNumber,
+
+			columns:Columns,
+		};
 
 		// Mutex acquired AFTER the column-range scan so contention
 		// doesn't serialise the per-line regex work across the
 		// `WalkBuilder::build_parallel()` workers.
-		let mut ResultsGuard = self
-			.results
-			.lock()
-			.map_err(|Error| io::Error::new(io::ErrorKind::Other, Error.to_string()))?;
+		let mut ResultsGuard = self.results.lock().map_err(|Error| {
+			io::Error::new(io::ErrorKind::Other, Error.to_string())
+		})?;
 
 		// Find the entry for our file, or create it if it's the first match.
-		if let Some(FileMatch) = ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI) {
+		if let Some(FileMatch) =
+			ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI)
+		{
 			FileMatch.matches.push(NewMatch);
 		} else {
-			ResultsGuard.push(FileMatch { resource:FileURI, matches:vec![NewMatch] });
+			ResultsGuard
+				.push(FileMatch { resource:FileURI, matches:vec![NewMatch] });
 		}
 
 		// Continue searching
@@ -365,12 +407,23 @@ impl Sink for PerFileSink {
 
 #[async_trait]
 impl SearchProvider for MountainEnvironment {
-	async fn TextSearch(&self, QueryValue:Value, OptionsValue:Value) -> Result<Value, CommonError> {
+	async fn TextSearch(
+		&self,
+
+		QueryValue:Value,
+
+		OptionsValue:Value,
+	) -> Result<Value, CommonError> {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
-		let Options:TextSearchOptions = serde_json::from_value(OptionsValue).unwrap_or_default();
+		let Options:TextSearchOptions =
+			serde_json::from_value(OptionsValue).unwrap_or_default();
 
-		dev_log!("search", "[SearchProvider] Performing text search for: {:?}", Query);
+		dev_log!(
+			"search",
+			"[SearchProvider] Performing text search for: {:?}",
+			Query
+		);
 
 		let mut Builder = RegexMatcherBuilder::new();
 
@@ -391,7 +444,10 @@ impl SearchProvider for MountainEnvironment {
 		};
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
-			CommonError::InvalidArgument { ArgumentName:"pattern".into(), Reason:Error.to_string() }
+			CommonError::InvalidArgument {
+				ArgumentName:"pattern".into(),
+				Reason:Error.to_string(),
+			}
 		})?;
 
 		// Pre-compile include/exclude glob patterns so the walker can
@@ -414,10 +470,14 @@ impl SearchProvider for MountainEnvironment {
 
 		let AllMatches = Arc::new(Mutex::new(Vec::<FileMatch>::new()));
 
-		let Folders = self.ApplicationState.Workspace.WorkspaceFolders.lock().clone();
+		let Folders =
+			self.ApplicationState.Workspace.WorkspaceFolders.lock().clone();
 
 		if Folders.is_empty() {
-			dev_log!("search", "warn: [SearchProvider] No workspace folders to search in.");
+			dev_log!(
+				"search",
+				"warn: [SearchProvider] No workspace folders to search in."
+			);
 
 			return Ok(json!([]));
 		}
@@ -427,13 +487,14 @@ impl SearchProvider for MountainEnvironment {
 		// entry - this is the only mechanism that can stop the
 		// synchronous parallel walk mid-flight (task aborts only land at
 		// await points).
-		let CancelFlag:Option<Arc<std::sync::atomic::AtomicBool>> = Options.search_id.and_then(|Id| {
-			self.ApplicationState
-				.Feature
-				.SearchCancellationFlags
-				.get(&Id)
-				.map(|F| F.clone())
-		});
+		let CancelFlag:Option<Arc<std::sync::atomic::AtomicBool>> =
+			Options.search_id.and_then(|Id| {
+				self.ApplicationState
+					.Feature
+					.SearchCancellationFlags
+					.get(&Id)
+					.map(|F| F.clone())
+			});
 
 		let AllMatchesRef = AllMatches.clone();
 
@@ -449,10 +510,9 @@ impl SearchProvider for MountainEnvironment {
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
 		let WalkResult = tokio::task::spawn_blocking(move || {
 			for Folder in Folders {
-				if CancelFlag
-					.as_ref()
-					.is_some_and(|F| F.load(std::sync::atomic::Ordering::Relaxed))
-				{
+				if CancelFlag.as_ref().is_some_and(|F| {
+					F.load(std::sync::atomic::Ordering::Relaxed)
+				}) {
 					break;
 				}
 
@@ -480,7 +540,8 @@ impl SearchProvider for MountainEnvironment {
 					let CancelFlag = CancelFlag.clone();
 
 					Walker.run(move || {
-						let mut Searcher = SearcherBuilder::new().line_number(true).build();
+						let mut Searcher =
+							SearcherBuilder::new().line_number(true).build();
 
 						let Matcher = Matcher.clone();
 
@@ -497,16 +558,17 @@ impl SearchProvider for MountainEnvironment {
 						Box::new(move |EntryResult| {
 							// Cancelled via search:cancel - stop all walker
 							// threads.
-							if CancelFlag
-								.as_ref()
-								.is_some_and(|F| F.load(std::sync::atomic::Ordering::Relaxed))
-							{
+							if CancelFlag.as_ref().is_some_and(|F| {
+								F.load(std::sync::atomic::Ordering::Relaxed)
+							}) {
 								return ignore::WalkState::Quit;
 							}
 
 							// Bail early if we've already hit the result cap.
 							{
-								let Guard = AllMatches.lock().unwrap_or_else(|e| e.into_inner());
+								let Guard = AllMatches
+									.lock()
+									.unwrap_or_else(|e| e.into_inner());
 
 								if Guard.len() >= MaxResults {
 									return ignore::WalkState::Quit;
@@ -514,7 +576,10 @@ impl SearchProvider for MountainEnvironment {
 							}
 
 							if let Ok(Entry) = EntryResult {
-								if Entry.file_type().map_or(false, |ft| ft.is_file()) {
+								if Entry
+									.file_type()
+									.map_or(false, |ft| ft.is_file())
+								{
 									let EntryPath = Entry.path();
 
 									// Apply include/exclude glob patterns
@@ -523,18 +588,24 @@ impl SearchProvider for MountainEnvironment {
 									// matches
 									// nested files without requiring absolute
 									// paths.
-									let RelPath =
-										EntryPath.strip_prefix(&FolderPath).unwrap_or(EntryPath).to_string_lossy();
+									let RelPath = EntryPath
+										.strip_prefix(&FolderPath)
+										.unwrap_or(EntryPath)
+										.to_string_lossy();
 
 									// Exclude takes priority over include.
 									if !ExcludePatterns.is_empty()
-										&& ExcludePatterns.iter().any(|P| P.is_match(&*RelPath))
+										&& ExcludePatterns
+											.iter()
+											.any(|P| P.is_match(&*RelPath))
 									{
 										return ignore::WalkState::Continue;
 									}
 
 									if !IncludePatterns.is_empty()
-										&& !IncludePatterns.iter().any(|P| P.is_match(&*RelPath))
+										&& !IncludePatterns
+											.iter()
+											.any(|P| P.is_match(&*RelPath))
 									{
 										return ignore::WalkState::Continue;
 									}
@@ -545,10 +616,13 @@ impl SearchProvider for MountainEnvironment {
 										matcher:Matcher.clone(),
 									};
 
-									if let Err(Error) = Searcher.search_path(&Matcher, EntryPath, Sink) {
+									if let Err(Error) = Searcher
+										.search_path(&Matcher, EntryPath, Sink)
+									{
 										dev_log!(
 											"search",
-											"warn: [SearchProvider] Error searching path {}: {}",
+											"warn: [SearchProvider] Error \
+											 searching path {}: {}",
 											EntryPath.display(),
 											Error
 										);
@@ -565,16 +639,23 @@ impl SearchProvider for MountainEnvironment {
 		.await;
 
 		if let Err(Error) = WalkResult {
-			dev_log!("search", "warn: [SearchProvider] search walk task failed: {}", Error);
+			dev_log!(
+				"search",
+				"warn: [SearchProvider] search walk task failed: {}",
+				Error
+			);
 		}
 
-		let FinalMatches = AllMatches.lock().unwrap_or_else(|e| e.into_inner()).clone();
+		let FinalMatches =
+			AllMatches.lock().unwrap_or_else(|e| e.into_inner()).clone();
 
-		let TotalLineMatches:usize = FinalMatches.iter().map(|F| F.matches.len()).sum();
+		let TotalLineMatches:usize =
+			FinalMatches.iter().map(|F| F.matches.len()).sum();
 
 		dev_log!(
 			"search",
-			"[SearchProvider] returned {} files / {} line-matches for pattern={:?}",
+			"[SearchProvider] returned {} files / {} line-matches for \
+			 pattern={:?}",
 			FinalMatches.len(),
 			TotalLineMatches,
 			Query.pattern

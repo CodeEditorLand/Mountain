@@ -7,10 +7,17 @@
 
 use tauri::State;
 
-use crate::Binary::Build::{DnsCommands::DnsResolutionResult::DnsResolutionResult, Scheme::DnsPort};
+use crate::Binary::Build::{
+	DnsCommands::DnsResolutionResult::DnsResolutionResult,
+	Scheme::DnsPort,
+};
 
 #[tauri::command]
-pub fn dns_resolve(domain:String, dns_port:State<DnsPort>) -> Result<DnsResolutionResult, String> {
+pub fn dns_resolve(
+	domain:String,
+
+	dns_port:State<DnsPort>,
+) -> Result<DnsResolutionResult, String> {
 	if dns_port.0 == 0 {
 		return Err("DNS server is not running".to_string());
 	}
@@ -29,7 +36,11 @@ pub fn dns_resolve(domain:String, dns_port:State<DnsPort>) -> Result<DnsResoluti
 	let allowlist = vec!["update.editor.land."];
 
 	let is_allowed = allowlist.iter().any(|d| {
-		let test_domain = if domain.ends_with('.') { domain.clone() } else { format!("{}.", domain) };
+		let test_domain = if domain.ends_with('.') {
+			domain.clone()
+		} else {
+			format!("{}.", domain)
+		};
 
 		test_domain == *d || test_domain.ends_with(d)
 	});

@@ -43,7 +43,10 @@ use crate::dev_log;
 #[async_trait]
 impl SynchronizationProvider for MountainEnvironment {
 	async fn PushUserData(&self, _UserData:Value) -> Result<(), CommonError> {
-		dev_log!("workingcopy", "warn: [SyncProvider] PushUserData is not implemented.");
+		dev_log!(
+			"workingcopy",
+			"warn: [SyncProvider] PushUserData is not implemented."
+		);
 
 		// A real implementation would connect to a settings sync service,
 		// authenticate, and upload the user data payload.
@@ -51,7 +54,10 @@ impl SynchronizationProvider for MountainEnvironment {
 	}
 
 	async fn PullUserData(&self) -> Result<Value, CommonError> {
-		dev_log!("workingcopy", "warn: [SyncProvider] PullUserData is not implemented.");
+		dev_log!(
+			"workingcopy",
+			"warn: [SyncProvider] PullUserData is not implemented."
+		);
 
 		// A real implementation would connect to a settings sync service,
 		// authenticate, and download the latest user data snapshot.

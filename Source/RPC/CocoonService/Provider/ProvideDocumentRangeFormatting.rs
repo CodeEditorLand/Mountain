@@ -3,7 +3,10 @@ use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
-use ::Vine::Generated::{ProvideDocumentRangeFormattingRequest, ProvideDocumentRangeFormattingResponse};
+use ::Vine::Generated::{
+	ProvideDocumentRangeFormattingRequest,
+	ProvideDocumentRangeFormattingResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -16,7 +19,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let R = Request.range.as_ref();
 
@@ -29,19 +33,35 @@ pub async fn Fn(
 
 	let OptionsDTO = json!({ "tabSize": 4, "insertSpaces": true });
 
-	let Forward = Service
-		.environment
-		.ProvideDocumentRangeFormattingEdits(DocumentURI, RangeDTO, OptionsDTO);
+	let Forward = Service.environment.ProvideDocumentRangeFormattingEdits(
+		DocumentURI,
+		RangeDTO,
+		OptionsDTO,
+	);
 
-	let Outcome = match Service.RunCancellable("ProvideDocumentRangeFormatting", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("ProvideDocumentRangeFormatting", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideDocumentRangeFormattingResponse::default())),
+		None => {
+			return Ok(Response::new(
+				ProvideDocumentRangeFormattingResponse::default(),
+			));
+		},
 	};
 
 	match Outcome {
-		Ok(_) => Ok(Response::new(ProvideDocumentRangeFormattingResponse::default())),
+		Ok(_) => {
+			Ok(Response::new(ProvideDocumentRangeFormattingResponse::default()))
+		},
 
-		Err(Error) => Err(Status::internal(format!("Document range formatting failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!(
+				"Document range formatting failed: {}",
+				Error
+			)))
+		},
 	}
 }

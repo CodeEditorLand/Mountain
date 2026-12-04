@@ -17,18 +17,27 @@ use CommonLibrary::{
 	Workspace::WorkspaceProvider::WorkspaceProvider,
 };
 
-use crate::Track::Effect::{CreateEffectForRequest::Utilities::Params::val_at, MappedEffectType::MappedEffect};
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::val_at,
+	MappedEffectType::MappedEffect,
+};
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"findFiles" | "findTextInFiles" => {
 			let MethodNameOwned = MethodName.to_string();
 
 			crate::effect!(run_time, {
-				let _workspace:Arc<dyn WorkspaceProvider> = run_time.Environment.Require();
+				let _workspace:Arc<dyn WorkspaceProvider> =
+					run_time.Environment.Require();
 
-				let provider:Arc<dyn SearchProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SearchProvider> =
+					run_time.Environment.Require();
 
 				// Accept three call shapes:
 				//   - `{pattern, options}` named form
@@ -49,7 +58,10 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				let (Pattern, Options) = Args;
 
 				if MethodNameOwned == "findTextInFiles" {
-					return provider.TextSearch(Pattern, Options).await.map_err(|e| e.to_string());
+					return provider
+						.TextSearch(Pattern, Options)
+						.await
+						.map_err(|e| e.to_string());
 				}
 
 				// `findFiles` - delegate to
@@ -61,33 +73,55 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					return Ok(json!([]));
 				}
 
-				let Exclude = Options.get("exclude").cloned().filter(|V| !V.is_null());
+				let Exclude =
+					Options.get("exclude").cloned().filter(|V| !V.is_null());
 
-				let MaxResults = Options.get("maxResults").and_then(Value::as_u64).map(|N| N as usize);
+				let MaxResults = Options
+					.get("maxResults")
+					.and_then(Value::as_u64)
+					.map(|N| N as usize);
 
-				let UseIgnoreFiles = Options.get("useIgnoreFiles").and_then(Value::as_bool).unwrap_or(true);
+				let UseIgnoreFiles = Options
+					.get("useIgnoreFiles")
+					.and_then(Value::as_bool)
+					.unwrap_or(true);
 
-				let FollowSymlinks = Options.get("followSymlinks").and_then(Value::as_bool).unwrap_or(false);
+				let FollowSymlinks = Options
+					.get("followSymlinks")
+					.and_then(Value::as_bool)
+					.unwrap_or(false);
 
 				let Urls = run_time
 					.Environment
-					.FindFilesInWorkspace(Pattern, Exclude, MaxResults, UseIgnoreFiles, FollowSymlinks)
+					.FindFilesInWorkspace(
+						Pattern,
+						Exclude,
+						MaxResults,
+						UseIgnoreFiles,
+						FollowSymlinks,
+					)
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				Ok(json!(Urls.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()))
+				Ok(json!(
+					Urls.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()
+				))
 			})
 		},
 
 		"Search.TextSearch" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SearchProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn SearchProvider> =
+					run_time.Environment.Require();
 
 				let query = val_at(&Parameters, 0);
 
 				let options = val_at(&Parameters, 1);
 
-				provider.TextSearch(query, options).await.map_err(|e| e.to_string())
+				provider
+					.TextSearch(query, options)
+					.await
+					.map_err(|e| e.to_string())
 			})
 		},
 

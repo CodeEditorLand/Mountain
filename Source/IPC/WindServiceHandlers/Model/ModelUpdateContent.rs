@@ -12,7 +12,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Uri = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -25,8 +29,19 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 		.ok_or("model:updateContent requires content".to_string())?
 		.to_owned();
 
-	let (NewVersion, LanguageId) = match RunTime.Environment.ApplicationState.Feature.Documents.Get(&Uri) {
-		None => return Err(format!("model:updateContent - model not open: {}", Uri)),
+	let (NewVersion, LanguageId) = match RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.Get(&Uri)
+	{
+		None => {
+			return Err(format!(
+				"model:updateContent - model not open: {}",
+				Uri
+			));
+		},
 
 		Some(mut Document) => {
 			Document.Version += 1;
@@ -60,7 +75,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptModelChanged".to_string(),
+
 			serde_json::json!([
 				{ "external": UriForCocoon, "$mid": 1 },
 

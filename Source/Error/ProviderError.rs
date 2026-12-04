@@ -19,16 +19,42 @@ pub enum ProviderError {
 	ProviderNotRegistered { context:ErrorContext, provider_name:String },
 
 	/// Provider initialization failed.
-	InitializationFailed { context:ErrorContext, provider_name:String, source:Option<String> },
+	InitializationFailed {
+		context:ErrorContext,
+
+		provider_name:String,
+
+		source:Option<String>,
+	},
 
 	/// Provider method not implemented.
-	MethodNotImplemented { context:ErrorContext, provider_name:String, method_name:String },
+	MethodNotImplemented {
+		context:ErrorContext,
+
+		provider_name:String,
+
+		method_name:String,
+	},
 
 	/// Invalid provider configuration.
-	InvalidConfiguration { context:ErrorContext, provider_name:String, errors:Vec<String> },
+	InvalidConfiguration {
+		context:ErrorContext,
+
+		provider_name:String,
+
+		errors:Vec<String>,
+	},
 
 	/// Provider timeout.
-	Timeout { context:ErrorContext, provider_name:String, operation:String, timeout_ms:u64 },
+	Timeout {
+		context:ErrorContext,
+
+		provider_name:String,
+
+		operation:String,
+
+		timeout_ms:u64,
+	},
 
 	/// Provider unavailable.
 	Unavailable { context:ErrorContext, provider_name:String, reason:String },
@@ -57,22 +83,32 @@ impl ProviderError {
 		let provider_name_str = provider_name.into();
 
 		Self::ProviderNotRegistered {
-			context:ErrorContext::new(format!("Provider not registered: {}", provider_name_str))
-				.with_kind(ErrorKind::Provider)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Provider not registered: {}",
+				provider_name_str
+			))
+			.with_kind(ErrorKind::Provider)
+			.with_severity(ErrorSeverity::Error),
 
 			provider_name:provider_name_str,
 		}
 	}
 
 	/// Create an initialization failed error.
-	pub fn initialization_failed(provider_name:impl Into<String>, source:Option<String>) -> Self {
+	pub fn initialization_failed(
+		provider_name:impl Into<String>,
+
+		source:Option<String>,
+	) -> Self {
 		let provider_name_str = provider_name.into();
 
 		Self::InitializationFailed {
-			context:ErrorContext::new(format!("Provider initialization failed: {}", provider_name_str))
-				.with_kind(ErrorKind::Provider)
-				.with_severity(ErrorSeverity::Critical),
+			context:ErrorContext::new(format!(
+				"Provider initialization failed: {}",
+				provider_name_str
+			))
+			.with_kind(ErrorKind::Provider)
+			.with_severity(ErrorSeverity::Critical),
 
 			provider_name:provider_name_str,
 
@@ -81,7 +117,11 @@ impl ProviderError {
 	}
 
 	/// Create a method not implemented error.
-	pub fn method_not_implemented(provider_name:impl Into<String>, method_name:impl Into<String>) -> Self {
+	pub fn method_not_implemented(
+		provider_name:impl Into<String>,
+
+		method_name:impl Into<String>,
+	) -> Self {
 		let provider_name_str = provider_name.into();
 
 		let method_name_str = method_name.into();
@@ -101,7 +141,11 @@ impl ProviderError {
 	}
 
 	/// Create an invalid configuration error.
-	pub fn invalid_configuration(provider_name:impl Into<String>, errors:Vec<String>) -> Self {
+	pub fn invalid_configuration(
+		provider_name:impl Into<String>,
+
+		errors:Vec<String>,
+	) -> Self {
 		let provider_name_str = provider_name.into();
 
 		Self::InvalidConfiguration {
@@ -120,7 +164,13 @@ impl ProviderError {
 	}
 
 	/// Create a timeout error.
-	pub fn timeout(provider_name:impl Into<String>, operation:impl Into<String>, timeout_ms:u64) -> Self {
+	pub fn timeout(
+		provider_name:impl Into<String>,
+
+		operation:impl Into<String>,
+
+		timeout_ms:u64,
+	) -> Self {
 		let provider_name_str = provider_name.into();
 
 		let operation_str = operation.into();
@@ -143,15 +193,22 @@ impl ProviderError {
 	}
 
 	/// Create an unavailable error.
-	pub fn unavailable(provider_name:impl Into<String>, reason:impl Into<String>) -> Self {
+	pub fn unavailable(
+		provider_name:impl Into<String>,
+
+		reason:impl Into<String>,
+	) -> Self {
 		let provider_name_str = provider_name.into();
 
 		let reason_str = reason.into();
 
 		Self::Unavailable {
-			context:ErrorContext::new(format!("Provider '{}' unavailable: {}", provider_name_str, reason_str))
-				.with_kind(ErrorKind::Provider)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Provider '{}' unavailable: {}",
+				provider_name_str, reason_str
+			))
+			.with_kind(ErrorKind::Provider)
+			.with_severity(ErrorSeverity::Error),
 
 			provider_name:provider_name_str,
 
@@ -161,11 +218,15 @@ impl ProviderError {
 }
 
 impl fmt::Display for ProviderError {
-	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.context()) }
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{}", self.context())
+	}
 }
 
 impl StdError for ProviderError {}
 
 impl From<ProviderError> for MountainError {
-	fn from(err:ProviderError) -> Self { MountainError::new(err.context().clone()).with_source(err.to_string()) }
+	fn from(err:ProviderError) -> Self {
+		MountainError::new(err.context().clone()).with_source(err.to_string())
+	}
 }

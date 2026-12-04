@@ -12,8 +12,16 @@ use crate::{
 	dev_log,
 };
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterDebugAdapterRequest) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] Registering debug adapter: {}", Request.debug_type);
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:RegisterDebugAdapterRequest,
+) -> Result<Response<Empty>, Status> {
+	dev_log!(
+		"cocoon",
+		"[CocoonService] Registering debug adapter: {}",
+		Request.debug_type
+	);
 
 	let Handle = Request
 		.debug_type
@@ -44,6 +52,7 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterDebugAdapterRequest)
 
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://debug/register",
+
 		json!({ "debugType": Request.debug_type, "extensionId": Request.extension_id }),
 	);
 

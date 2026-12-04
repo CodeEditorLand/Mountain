@@ -31,13 +31,20 @@ pub async fn Fn(
 ) -> Result<(), String> {
 	match InitializeCocoon(ApplicationHandle, Environment).await {
 		Ok(()) => {
-			dev_log!("cocoon", "[Cocoon] [Start] Cocoon sidecar started successfully.");
+			dev_log!(
+				"cocoon",
+				"[Cocoon] [Start] Cocoon sidecar started successfully."
+			);
 
 			Ok(())
 		},
 
 		Err(e) => {
-			dev_log!("cocoon", "warn: [Cocoon] [Start] Cocoon unavailable (degraded mode): {}", e);
+			dev_log!(
+				"cocoon",
+				"warn: [Cocoon] [Start] Cocoon unavailable (degraded mode): {}",
+				e
+			);
 
 			Ok(()) // Graceful degradation - workbench works without Cocoon
 		},

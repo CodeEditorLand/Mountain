@@ -3,7 +3,11 @@
 //! `UpdateInfoDTO::Struct`.
 
 use crate::{
-	IPC::WindAirCommands::{GetAirAddress, GetOrCreateAirClient, UpdateInfoDTO},
+	IPC::WindAirCommands::{
+		GetAirAddress,
+		GetOrCreateAirClient,
+		UpdateInfoDTO,
+	},
 	dev_log,
 };
 
@@ -15,7 +19,8 @@ pub async fn CheckForUpdates(
 ) -> Result<UpdateInfoDTO::Struct, String> {
 	dev_log!(
 		"grpc",
-		"[WindAirCommands] CheckForUpdates called with version: {:?}, channel: {:?}",
+		"[WindAirCommands] CheckForUpdates called with version: {:?}, \
+		 channel: {:?}",
 		current_version,
 		channel
 	);
@@ -26,7 +31,8 @@ pub async fn CheckForUpdates(
 
 	let request_id = uuid::Uuid::new_v4().to_string();
 
-	let current_version = current_version.unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
+	let current_version = current_version
+		.unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
 
 	let channel = channel.unwrap_or_else(|| "stable".to_string());
 

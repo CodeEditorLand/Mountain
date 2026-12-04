@@ -63,7 +63,10 @@ pub struct Registry {
 
 impl Default for Registry {
 	fn default() -> Self {
-		dev_log!("extensions", "[ExtensionRegistry] Initializing default extension registry...");
+		dev_log!(
+			"extensions",
+			"[ExtensionRegistry] Initializing default extension registry..."
+		);
 
 		Self {
 			CommandRegistry:Arc::new(Mutex::new(HashMap::new())),
@@ -85,7 +88,8 @@ impl Registry {
 		if current > std::u32::MAX / 2 {
 			dev_log!(
 				"extensions",
-				"warn: [ExtensionRegistry] GetNextProviderHandle near overflow ({}); wrap is about to degenerate IDs",
+				"warn: [ExtensionRegistry] GetNextProviderHandle near \
+				 overflow ({}); wrap is about to degenerate IDs",
 				current
 			);
 		}
@@ -104,7 +108,9 @@ impl Registry {
 	}
 
 	/// Gets all registered commands.
-	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> { self.WithCommands(|commands| commands.clone()) }
+	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
+		self.WithCommands(|commands| commands.clone())
+	}
 
 	/// Registers a command.
 	pub fn RegisterCommand(&self, name:String, handler:CommandHandler<Wry>) {
@@ -114,7 +120,11 @@ impl Registry {
 
 		guard.insert(name, handler);
 
-		dev_log!("extensions", "[ExtensionRegistry] Command registered: {}", name_for_log);
+		dev_log!(
+			"extensions",
+			"[ExtensionRegistry] Command registered: {}",
+			name_for_log
+		);
 	}
 
 	/// Unregisters a command.
@@ -123,11 +133,17 @@ impl Registry {
 
 		guard.remove(name);
 
-		dev_log!("extensions", "[ExtensionRegistry] Command unregistered: {}", name);
+		dev_log!(
+			"extensions",
+			"[ExtensionRegistry] Command unregistered: {}",
+			name
+		);
 	}
 
 	/// Gets all extension scan paths.
-	pub fn GetExtensionScanPaths(&self) -> Vec<PathBuf> { self.ExtensionScanPaths.lock().clone() }
+	pub fn GetExtensionScanPaths(&self) -> Vec<PathBuf> {
+		self.ExtensionScanPaths.lock().clone()
+	}
 
 	/// Sets the extension scan paths.
 	pub fn SetExtensionScanPaths(&self, paths:Vec<PathBuf>) {
@@ -147,11 +163,17 @@ impl Registry {
 
 		guard.push(path.clone());
 
-		dev_log!("extensions", "[ExtensionRegistry] Extension scan path added: {:?}", path);
+		dev_log!(
+			"extensions",
+			"[ExtensionRegistry] Extension scan path added: {:?}",
+			path
+		);
 	}
 
 	/// Gets all enabled proposed APIs.
-	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> { self.EnabledProposedAPIs.lock().clone() }
+	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> {
+		self.EnabledProposedAPIs.lock().clone()
+	}
 
 	/// Sets the enabled proposed APIs.
 	pub fn SetEnabledProposedAPIs(&self, apis:HashMap<String, Vec<String>>) {

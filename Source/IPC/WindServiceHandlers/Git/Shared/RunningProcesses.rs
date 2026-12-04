@@ -2,4 +2,6 @@
 
 use std::{collections::HashMap, sync::Mutex};
 
-pub fn Fn() -> &'static Mutex<HashMap<String, u32>> { super::running_processes() }
+pub fn Fn() -> &'static Mutex<HashMap<String, u32>> {
+	super::running_processes()
+}

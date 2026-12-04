@@ -12,7 +12,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let RequestedPhase = arg_u64_or(&Arguments, 0, 1) as u8;
 
 	let Lifecycle = &RunTime.Environment.ApplicationState.Feature.Lifecycle;

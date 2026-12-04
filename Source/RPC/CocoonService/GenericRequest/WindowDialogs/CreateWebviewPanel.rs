@@ -5,10 +5,21 @@ use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<GenericResponse> {
-	let ViewType = Params.get("viewType").and_then(|V| V.as_str()).unwrap_or("").to_string();
+pub fn Fn(
+	RequestId:u64,
 
-	let Title = Params.get("title").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	Params:Value,
+
+	Env:&MountainEnvironment,
+) -> Response<GenericResponse> {
+	let ViewType = Params
+		.get("viewType")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
+
+	let Title =
+		Params.get("title").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Handle = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
@@ -17,6 +28,7 @@ pub fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<Gen
 
 	let _ = Env.ApplicationHandle.emit(
 		"sky://webview/create",
+
 		json!({
 			"handle": Handle,
 			"viewType": ViewType,
@@ -26,5 +38,8 @@ pub fn Fn(RequestId:u64, Params:Value, Env:&MountainEnvironment) -> Response<Gen
 		}),
 	);
 
-	super::super::FileSystem::OkResponse(RequestId, &json!({ "handle": Handle }))
+	super::super::FileSystem::OkResponse(
+		RequestId,
+		&json!({ "handle": Handle }),
+	)
 }

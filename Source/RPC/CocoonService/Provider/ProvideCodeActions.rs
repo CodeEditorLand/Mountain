@@ -4,7 +4,10 @@ use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
-use ::Vine::Generated::{ProvideCodeActionsRequest, ProvideCodeActionsResponse};
+use ::Vine::Generated::{
+	ProvideCodeActionsRequest,
+	ProvideCodeActionsResponse,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -21,7 +24,8 @@ pub async fn Fn(
 
 	let URI = Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let R = Request.range.as_ref();
 
@@ -34,17 +38,30 @@ pub async fn Fn(
 
 	let ContextDTO = json!({ "diagnostics": [], "only": null });
 
-	let Forward = Service.environment.ProvideCodeActions(DocumentURI, RangeDTO, ContextDTO);
+	let Forward = Service.environment.ProvideCodeActions(
+		DocumentURI,
+		RangeDTO,
+		ContextDTO,
+	);
 
-	let Outcome = match Service.RunCancellable("ProvideCodeActions", Forward).await {
-		Some(Outcome) => Outcome,
+	let Outcome =
+		match Service.RunCancellable("ProvideCodeActions", Forward).await {
+			Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideCodeActionsResponse { actions:Vec::new() })),
-	};
+			None => {
+				return Ok(Response::new(ProvideCodeActionsResponse {
+					actions:Vec::new(),
+				}));
+			},
+		};
 
 	match Outcome {
-		Ok(_) => Ok(Response::new(ProvideCodeActionsResponse { actions:Vec::new() })),
+		Ok(_) => {
+			Ok(Response::new(ProvideCodeActionsResponse { actions:Vec::new() }))
+		},
 
-		Err(Error) => Err(Status::internal(format!("Code actions failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!("Code actions failed: {}", Error)))
+		},
 	}
 }

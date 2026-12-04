@@ -62,11 +62,18 @@ use crate::dev_log;
 /// - Required fields missing
 /// - Subscription fails
 #[tauri::command]
-pub async fn MountainSubscribeToUpdates(app_handle:AppHandle, subscription_data:Value) -> Result<Value, String> {
+pub async fn MountainSubscribeToUpdates(
+	app_handle:AppHandle,
+
+	subscription_data:Value,
+) -> Result<Value, String> {
 	let Target = subscription_data["target"]
 		.as_str()
 		.ok_or_else(|| {
-			dev_log!("ipc", "error: [IPC] [Sync] Missing target in subscription_data");
+			dev_log!(
+				"ipc",
+				"error: [IPC] [Sync] Missing target in subscription_data"
+			);
 
 			"Missing target"
 		})?
@@ -75,18 +82,27 @@ pub async fn MountainSubscribeToUpdates(app_handle:AppHandle, subscription_data:
 	let Subscriber = subscription_data["subscriber"]
 		.as_str()
 		.ok_or_else(|| {
-			dev_log!("ipc", "error: [IPC] [Sync] Missing subscriber in subscription_data");
+			dev_log!(
+				"ipc",
+				"error: [IPC] [Sync] Missing subscriber in subscription_data"
+			);
 
 			"Missing subscriber"
 		})?
 		.to_string();
 
-	crate::IPC::WindAdvancedSync::mountain_subscribe_to_updates(app_handle, Target, Subscriber)
-		.await
-		.map_err(|Error| {
-			dev_log!("ipc", "error: [IPC] [Sync] Failed to subscribe to updates: {}", Error);
+	crate::IPC::WindAdvancedSync::mountain_subscribe_to_updates(
+		app_handle, Target, Subscriber,
+	)
+	.await
+	.map_err(|Error| {
+		dev_log!(
+			"ipc",
+			"error: [IPC] [Sync] Failed to subscribe to updates: {}",
+			Error
+		);
 
-			Error.to_string()
-		})
-		.map(|_| Value::Null)
+		Error.to_string()
+	})
+	.map(|_| Value::Null)
 }

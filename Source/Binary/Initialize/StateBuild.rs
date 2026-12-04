@@ -81,7 +81,9 @@ impl Default for StateBuildConfig {
 /// # Errors
 ///
 /// Returns error if required capabilities are not available
-pub fn Build(environment:MountainEnvironment) -> Result<ApplicationState, String> {
+pub fn Build(
+	environment:MountainEnvironment,
+) -> Result<ApplicationState, String> {
 	BuildWithConfig(environment, StateBuildConfig::default())
 }
 
@@ -95,7 +97,11 @@ pub fn Build(environment:MountainEnvironment) -> Result<ApplicationState, String
 /// # Returns
 ///
 /// Configured application state
-pub fn BuildWithConfig(environment:MountainEnvironment, config:StateBuildConfig) -> Result<ApplicationState, String> {
+pub fn BuildWithConfig(
+	environment:MountainEnvironment,
+
+	config:StateBuildConfig,
+) -> Result<ApplicationState, String> {
 	#[cfg(feature = "Telemetry")]
 	let span = global::tracer("StateBuild").start("Build");
 
@@ -111,7 +117,11 @@ pub fn BuildWithConfig(environment:MountainEnvironment, config:StateBuildConfig)
 		span.set_attribute(KeyValue::new("validation", "strict"));
 
 		if let Err(err) = ValidateCapabilities(&environment) {
-			dev_log!("lifecycle", "error: [StateBuild] Capability validation failed: {}", err);
+			dev_log!(
+				"lifecycle",
+				"error: [StateBuild] Capability validation failed: {}",
+				err
+			);
 
 			#[cfg(feature = "Telemetry")]
 			span.set_attribute(KeyValue::new("error", err.clone()));
@@ -119,7 +129,10 @@ pub fn BuildWithConfig(environment:MountainEnvironment, config:StateBuildConfig)
 			return Err(format!("Capability validation failed: {}", err));
 		}
 
-		dev_log!("lifecycle", "[StateBuild] All required capabilities validated");
+		dev_log!(
+			"lifecycle",
+			"[StateBuild] All required capabilities validated"
+		);
 	}
 
 	// Create state with injected capabilities
@@ -132,7 +145,10 @@ pub fn BuildWithConfig(environment:MountainEnvironment, config:StateBuildConfig)
 		span.end();
 	}
 
-	dev_log!("lifecycle", "[StateBuild] Application state initialized successfully");
+	dev_log!(
+		"lifecycle",
+		"[StateBuild] Application state initialized successfully"
+	);
 
 	Ok(state)
 }
@@ -142,7 +158,9 @@ pub fn BuildWithConfig(environment:MountainEnvironment, config:StateBuildConfig)
 /// Checks are best-effort: failures emit warnings but never propagate an
 /// error to the caller, so a restricted sandbox or a permissions issue
 /// does not prevent the application from starting.
-fn ValidateCapabilities(environment:&MountainEnvironment) -> Result<(), String> {
+fn ValidateCapabilities(
+	environment:&MountainEnvironment,
+) -> Result<(), String> {
 	// Verify the app data directory is accessible.
 	let DataDir = environment.ApplicationHandle.path().app_data_dir();
 
@@ -156,7 +174,8 @@ fn ValidateCapabilities(environment:&MountainEnvironment) -> Result<(), String> 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-				"warn: [StateBuild] app_data_dir() unavailable ({}); skipping write check",
+				"warn: [StateBuild] app_data_dir() unavailable ({}); skipping \
+				 write check",
 				Error
 			);
 
@@ -184,13 +203,17 @@ fn ValidateCapabilities(environment:&MountainEnvironment) -> Result<(), String> 
 		Ok(()) => {
 			let _ = std::fs::remove_file(&ProbeFile);
 
-			dev_log!("lifecycle", "[StateBuild] App data dir write check passed.");
+			dev_log!(
+				"lifecycle",
+				"[StateBuild] App data dir write check passed."
+			);
 		},
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-				"warn: [StateBuild] App data dir write check failed ({}): {}; continuing in read-only mode",
+				"warn: [StateBuild] App data dir write check failed ({}): {}; \
+				 continuing in read-only mode",
 				ProbeFile.display(),
 				Error
 			);
@@ -202,7 +225,9 @@ fn ValidateCapabilities(environment:&MountainEnvironment) -> Result<(), String> 
 
 /// Create minimal state for testing (reduced requirements)
 #[cfg(any(test, feature = "Test"))]
-pub fn BuildMinimal<Handle>(_app_handle:Handle) -> Result<ApplicationState, String> {
+pub fn BuildMinimal<Handle>(
+	_app_handle:Handle,
+) -> Result<ApplicationState, String> {
 	dev_log!("lifecycle", "[StateBuild] Creating minimal test state");
 
 	// Create minimal ApplicationState for tests (no environment needed)
@@ -225,7 +250,9 @@ mod tests {
 		let state = BuildMinimal(()).expect("minimal state should build");
 
 		assert_eq!(
-			state.GetWorkspaceIdentifier().expect("workspace identifier resolves"),
+			state
+				.GetWorkspaceIdentifier()
+				.expect("workspace identifier resolves"),
 			"NO_WORKSPACE"
 		);
 
@@ -239,7 +266,9 @@ mod tests {
 		assert!(state.GlobalMementoPath.lock().as_os_str().is_empty());
 
 		assert_eq!(
-			state.GetWorkspaceIdentifier().expect("workspace identifier resolves"),
+			state
+				.GetWorkspaceIdentifier()
+				.expect("workspace identifier resolves"),
 			"NO_WORKSPACE"
 		);
 	}

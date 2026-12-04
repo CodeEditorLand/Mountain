@@ -27,23 +27,60 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 					Ok(Some(Line)) => {
 						if let Some(Tag) = ExtractDevTag(&Line) {
 							match Tag.as_str() {
-								"bootstrap-stage" => dev_log!("bootstrap-stage", "[Cocoon stdout] {}", Line),
-								"ext-activate" => dev_log!("ext-activate", "[Cocoon stdout] {}", Line),
-								"config-prime" => dev_log!("config-prime", "[Cocoon stdout] {}", Line),
-								"breaker" => dev_log!("breaker", "[Cocoon stdout] {}", Line),
-								_ => dev_log!("cocoon", "[Cocoon stdout] {}", Line),
+								"bootstrap-stage" => {
+									dev_log!(
+										"bootstrap-stage",
+										"[Cocoon stdout] {}",
+										Line
+									)
+								},
+								"ext-activate" => {
+									dev_log!(
+										"ext-activate",
+										"[Cocoon stdout] {}",
+										Line
+									)
+								},
+								"config-prime" => {
+									dev_log!(
+										"config-prime",
+										"[Cocoon stdout] {}",
+										Line
+									)
+								},
+								"breaker" => {
+									dev_log!(
+										"breaker",
+										"[Cocoon stdout] {}",
+										Line
+									)
+								},
+								_ => {
+									dev_log!(
+										"cocoon",
+										"[Cocoon stdout] {}",
+										Line
+									)
+								},
 							}
 						} else {
 							dev_log!("cocoon", "[Cocoon stdout] {}", Line);
 						}
 					},
 					Ok(None) => {
-						dev_log!("cocoon", "[CocoonIO] stdout pipe closed (EOF)");
+						dev_log!(
+							"cocoon",
+							"[CocoonIO] stdout pipe closed (EOF)"
+						);
 
 						break;
 					},
 					Err(Error) => {
-						dev_log!("cocoon", "warn: [CocoonIO] stdout read error: {}", Error);
+						dev_log!(
+							"cocoon",
+							"warn: [CocoonIO] stdout read error: {}",
+							Error
+						);
 
 						break;
 					},
@@ -51,7 +88,11 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 			}
 		});
 	} else {
-		dev_log!("cocoon", "warn: [CocoonIO] stdout pipe not available (Stdio::piped() not set?)");
+		dev_log!(
+			"cocoon",
+			"warn: [CocoonIO] stdout pipe not available (Stdio::piped() not \
+			 set?)"
+		);
 	}
 
 	if let Some(Stderr) = Process.stderr.take() {
@@ -65,10 +106,17 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 					Ok(Some(Line)) => {
 						let T = Line.trim_start();
 
-						let IsFrame = T.starts_with("at ") || T.starts_with("code: '") || T == "}" || T.is_empty();
+						let IsFrame = T.starts_with("at ")
+							|| T.starts_with("code: '")
+							|| T == "}"
+							|| T.is_empty();
 
 						if SuppressStack && IsFrame {
-							dev_log!("cocoon-stderr-verbose", "[Cocoon stderr] {}", Line);
+							dev_log!(
+								"cocoon-stderr-verbose",
+								"[Cocoon stderr] {}",
+								Line
+							);
 
 							continue;
 						}
@@ -81,10 +129,12 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 							|| Line.contains("--trace-deprecation")
 							|| Line.contains("--trace-warnings");
 
-						let BenignHead = Line.contains("EntryNotFound (FileSystemError):")
+						let BenignHead = Line
+							.contains("EntryNotFound (FileSystemError):")
 							|| Line.contains("FileNotFound (FileSystemError):")
 							|| Line.contains("[LandFix:UnhandledRejection]")
-							|| Line.starts_with("[Patcher] unhandledRejection:")
+							|| Line
+								.starts_with("[Patcher] unhandledRejection:")
 							|| Line.starts_with("[Patcher] uncaughtException:");
 
 						if BenignHead {
@@ -92,18 +142,33 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 						}
 
 						if Benign || BenignHead {
-							dev_log!("cocoon-stderr-verbose", "[Cocoon stderr] {}", Line);
+							dev_log!(
+								"cocoon-stderr-verbose",
+								"[Cocoon stderr] {}",
+								Line
+							);
 						} else {
-							dev_log!("cocoon", "warn: [Cocoon stderr] {}", Line);
+							dev_log!(
+								"cocoon",
+								"warn: [Cocoon stderr] {}",
+								Line
+							);
 						}
 					},
 					Ok(None) => {
-						dev_log!("cocoon", "[CocoonIO] stderr pipe closed (EOF)");
+						dev_log!(
+							"cocoon",
+							"[CocoonIO] stderr pipe closed (EOF)"
+						);
 
 						break;
 					},
 					Err(Error) => {
-						dev_log!("cocoon", "warn: [CocoonIO] stderr read error: {}", Error);
+						dev_log!(
+							"cocoon",
+							"warn: [CocoonIO] stderr read error: {}",
+							Error
+						);
 
 						break;
 					},

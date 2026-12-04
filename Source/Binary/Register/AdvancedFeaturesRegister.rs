@@ -41,14 +41,19 @@ pub fn AdvancedFeaturesRegister(
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-				"[IPC] [AdvancedFeatures] Advanced features initialized successfully."
+				"[IPC] [AdvancedFeatures] Advanced features initialized \
+				 successfully."
 			);
 
 			Ok(())
 		},
 
 		Err(e) => {
-			dev_log!("lifecycle", "error: [IPC] [AdvancedFeatures] Failed to initialize: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: [IPC] [AdvancedFeatures] Failed to initialize: {}",
+				e
+			);
 
 			Err(format!("Failed to initialize advanced features: {}", e))
 		},

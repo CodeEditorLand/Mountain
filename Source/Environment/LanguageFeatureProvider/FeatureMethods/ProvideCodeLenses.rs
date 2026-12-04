@@ -1,7 +1,10 @@
 //! Provides code lenses for a document by invoking the matching `CodeLens`
 //! provider in its owning sidecar.
 
-use CommonLibrary::{Error::CommonError::CommonError, LanguageFeature::DTO::ProviderType::ProviderType};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	LanguageFeature::DTO::ProviderType::ProviderType,
+};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -10,8 +13,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 ) -> Result<Option<Value>, CommonError> {
-	let provider =
-		super::super::ProviderLookup::get_matching_provider(environment, &document_uri, ProviderType::CodeLens).await?;
+	let provider = super::super::ProviderLookup::get_matching_provider(
+		environment,
+		&document_uri,
+		ProviderType::CodeLens,
+	)
+	.await?;
 
 	match provider {
 		Some(registration) => {

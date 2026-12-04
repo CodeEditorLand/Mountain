@@ -17,15 +17,21 @@ pub fn HandleOnDidReceiveMessage(Params:Value, Env:&MountainEnvironment) {
 		.or_else(|| Params.get("bytesMessage").map(|_| "[binary]".to_string()))
 		.unwrap_or_default();
 
-	let _ = Env
-		.ApplicationHandle
-		.emit("sky://webview/postMessage", json!({ "handle": Handle, "message": Message }));
+	let _ = Env.ApplicationHandle.emit(
+		"sky://webview/postMessage",
+		json!({ "handle": Handle, "message": Message }),
+	);
 }
 
 pub fn HandleWebviewPostMessage(Params:Value, Env:&MountainEnvironment) {
-	let PanelId = Params.get("panelId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let PanelId = Params
+		.get("panelId")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let Method = Params.get("method").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Method =
+		Params.get("method").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let MsgParams = Params.get("params").cloned().unwrap_or(Value::Null);
 
@@ -36,7 +42,11 @@ pub fn HandleWebviewPostMessage(Params:Value, Env:&MountainEnvironment) {
 }
 
 pub fn HandleWebviewDispose(Params:Value, Env:&MountainEnvironment) {
-	let PanelId = Params.get("panelId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let PanelId = Params
+		.get("panelId")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
 	let _ = Env
 		.ApplicationHandle
@@ -45,9 +55,11 @@ pub fn HandleWebviewDispose(Params:Value, Env:&MountainEnvironment) {
 
 // ── Status bar ────────────────────────────────────────────────────────────
 pub fn HandleSetStatusBarText(Params:Value, Env:&MountainEnvironment) {
-	let ItemId = Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let ItemId =
+		Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let Text = Params.get("text").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Text =
+		Params.get("text").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let _ = Env
 		.ApplicationHandle
@@ -55,16 +67,21 @@ pub fn HandleSetStatusBarText(Params:Value, Env:&MountainEnvironment) {
 }
 
 pub fn HandleDisposeStatusBarItem(Params:Value, Env:&MountainEnvironment) {
-	let ItemId = Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let ItemId =
+		Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env.ApplicationHandle.emit("sky://statusbar/dispose", json!({ "id": ItemId }));
+	let _ = Env
+		.ApplicationHandle
+		.emit("sky://statusbar/dispose", json!({ "id": ItemId }));
 }
 
 // ── Output channels ───────────────────────────────────────────────────────
 pub fn HandleOutputCreate(Params:Value, Env:&MountainEnvironment) {
-	let Id = Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Id =
+		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let Name = Params.get("name").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Name =
+		Params.get("name").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let _ = Env
 		.ApplicationHandle
@@ -72,19 +89,30 @@ pub fn HandleOutputCreate(Params:Value, Env:&MountainEnvironment) {
 }
 
 pub fn HandleOutputAppend(Params:Value, Env:&MountainEnvironment) {
-	let Channel = Params.get("channel").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Channel = Params
+		.get("channel")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let Text = Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Text =
+		Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env
-		.ApplicationHandle
-		.emit("sky://output/append", json!({ "channel": Channel, "text": Text }));
+	let _ = Env.ApplicationHandle.emit(
+		"sky://output/append",
+		json!({ "channel": Channel, "text": Text }),
+	);
 }
 
 pub fn HandleOutputAppendLine(Params:Value, Env:&MountainEnvironment) {
-	let Channel = Params.get("channel").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Channel = Params
+		.get("channel")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let Line = Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Line =
+		Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let _ = Env.ApplicationHandle.emit(
 		"sky://output/append",
@@ -93,19 +121,35 @@ pub fn HandleOutputAppendLine(Params:Value, Env:&MountainEnvironment) {
 }
 
 pub fn HandleOutputClear(Params:Value, Env:&MountainEnvironment) {
-	let Channel = Params.get("channel").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Channel = Params
+		.get("channel")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let _ = Env.ApplicationHandle.emit("sky://output/clear", json!({ "channel": Channel }));
+	let _ = Env
+		.ApplicationHandle
+		.emit("sky://output/clear", json!({ "channel": Channel }));
 }
 
 pub fn HandleOutputShow(Params:Value, Env:&MountainEnvironment) {
-	let Channel = Params.get("channel").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Channel = Params
+		.get("channel")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
-	let _ = Env.ApplicationHandle.emit("sky://output/show", json!({ "channel": Channel }));
+	let _ = Env
+		.ApplicationHandle
+		.emit("sky://output/show", json!({ "channel": Channel }));
 }
 
 pub fn HandleOutputDispose(Params:Value, Env:&MountainEnvironment) {
-	let Channel = Params.get("channel").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Channel = Params
+		.get("channel")
+		.and_then(|V| V.as_str())
+		.unwrap_or("")
+		.to_string();
 
 	let _ = Env
 		.ApplicationHandle
@@ -114,24 +158,30 @@ pub fn HandleOutputDispose(Params:Value, Env:&MountainEnvironment) {
 
 // ── Progress ──────────────────────────────────────────────────────────────
 pub fn HandleProgressStart(Params:Value, Env:&MountainEnvironment) {
-	let Id = Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Id =
+		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let Title = Params.get("title").and_then(|V| V.as_str()).map(|S| S.to_string());
+	let Title =
+		Params.get("title").and_then(|V| V.as_str()).map(|S| S.to_string());
 
 	let Location = Params.get("location").cloned();
 
-	let Cancellable = Params.get("cancellable").and_then(|V| V.as_bool()).unwrap_or(false);
+	let Cancellable =
+		Params.get("cancellable").and_then(|V| V.as_bool()).unwrap_or(false);
 
 	let _ = Env.ApplicationHandle.emit(
 		"sky://progress/start",
+
 		json!({ "id": Id, "title": Title, "location": Location, "cancellable": Cancellable }),
 	);
 }
 
 pub fn HandleProgressUpdate(Params:Value, Env:&MountainEnvironment) {
-	let Id = Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Id =
+		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let Message = Params.get("message").and_then(|V| V.as_str()).map(|S| S.to_string());
+	let Message =
+		Params.get("message").and_then(|V| V.as_str()).map(|S| S.to_string());
 
 	let Increment = Params.get("increment").and_then(|V| V.as_f64());
 
@@ -142,16 +192,22 @@ pub fn HandleProgressUpdate(Params:Value, Env:&MountainEnvironment) {
 }
 
 pub fn HandleProgressComplete(Params:Value, Env:&MountainEnvironment) {
-	let Id = Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Id =
+		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env.ApplicationHandle.emit("sky://progress/complete", json!({ "id": Id }));
+	let _ = Env
+		.ApplicationHandle
+		.emit("sky://progress/complete", json!({ "id": Id }));
 }
 
 // ── Misc ──────────────────────────────────────────────────────────────────
 pub fn HandleOpenExternal(Params:Value, Env:&MountainEnvironment) {
-	let Url = Params.get("url").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Url =
+		Params.get("url").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env.ApplicationHandle.emit("sky://native/openExternal", json!({ "url": Url }));
+	let _ = Env
+		.ApplicationHandle
+		.emit("sky://native/openExternal", json!({ "url": Url }));
 }
 
 pub fn HandleSetLanguageConfiguration(Params:Value, Env:&MountainEnvironment) {

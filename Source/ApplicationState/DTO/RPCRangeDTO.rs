@@ -46,32 +46,54 @@ impl RPCRangeDTO {
 	/// * `EndColumn` - End column (0-based)
 	/// # Returns
 	/// Result containing the DTO or validation error
-	pub fn New(StartLineNumber:usize, StartColumn:usize, EndLineNumber:usize, EndColumn:usize) -> Result<Self, String> {
+	pub fn New(
+		StartLineNumber:usize,
+
+		StartColumn:usize,
+
+		EndLineNumber:usize,
+
+		EndColumn:usize,
+	) -> Result<Self, String> {
 		// Validate line numbers
-		if StartLineNumber > MAX_LINE_NUMBER || EndLineNumber > MAX_LINE_NUMBER {
-			return Err(format!("Line numbers exceed maximum of {}", MAX_LINE_NUMBER));
+		if StartLineNumber > MAX_LINE_NUMBER || EndLineNumber > MAX_LINE_NUMBER
+		{
+			return Err(format!(
+				"Line numbers exceed maximum of {}",
+				MAX_LINE_NUMBER
+			));
 		}
 
 		// Validate column numbers
 		if StartColumn > MAX_COLUMN_NUMBER || EndColumn > MAX_COLUMN_NUMBER {
-			return Err(format!("Column numbers exceed maximum of {}", MAX_COLUMN_NUMBER));
+			return Err(format!(
+				"Column numbers exceed maximum of {}",
+				MAX_COLUMN_NUMBER
+			));
 		}
 
 		// Validate position consistency
 		if StartLineNumber > EndLineNumber {
-			return Err("Start line number cannot be greater than end line number".to_string());
+			return Err("Start line number cannot be greater than end line \
+			            number"
+				.to_string());
 		}
 
 		// Validate column consistency within same line
 		if StartLineNumber == EndLineNumber && StartColumn > EndColumn {
-			return Err("Start column cannot be greater than end column on the same line".to_string());
+			return Err("Start column cannot be greater than end column on \
+			            the same line"
+				.to_string());
 		}
 
 		Ok(Self { StartLineNumber, StartColumn, EndLineNumber, EndColumn })
 	}
 
 	/// Checks if this is an empty range (start equals end).
-	pub fn IsEmpty(&self) -> bool { self.StartLineNumber == self.EndLineNumber && self.StartColumn == self.EndColumn }
+	pub fn IsEmpty(&self) -> bool {
+		self.StartLineNumber == self.EndLineNumber
+			&& self.StartColumn == self.EndColumn
+	}
 
 	/// Creates a range for inserting/replacing text at a specific position.
 	/// # Arguments
@@ -90,7 +112,13 @@ impl RPCRangeDTO {
 	/// * `EndColumn` - End column
 	/// # Returns
 	/// New RPCRangeDTO for single-line range
-	pub fn LineRange(LineNumber:usize, StartColumn:usize, EndColumn:usize) -> Result<Self, String> {
+	pub fn LineRange(
+		LineNumber:usize,
+
+		StartColumn:usize,
+
+		EndColumn:usize,
+	) -> Result<Self, String> {
 		Self::New(LineNumber, StartColumn, LineNumber, EndColumn)
 	}
 }

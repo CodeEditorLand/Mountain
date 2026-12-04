@@ -12,15 +12,25 @@ pub struct Struct {
 
 /// Creates a new empty `ExtensionHostRegistry`.
 impl Struct {
-	pub fn new() -> Self { Self { Hosts:Arc::new(RwLock::new(HashMap::new())) } }
+	pub fn new() -> Self {
+		Self { Hosts:Arc::new(RwLock::new(HashMap::new())) }
+	}
 
 	/// Record an extension-to-host mapping.
-	pub async fn Record(&self, ExtensionIdentifier:String, HostIdentifier:String) {
+	pub async fn Record(
+		&self,
+
+		ExtensionIdentifier:String,
+
+		HostIdentifier:String,
+	) {
 		self.Hosts.write().await.insert(ExtensionIdentifier, HostIdentifier);
 	}
 
 	/// Remove an extension-to-host mapping.
-	pub async fn Forget(&self, ExtensionIdentifier:&str) { self.Hosts.write().await.remove(ExtensionIdentifier); }
+	pub async fn Forget(&self, ExtensionIdentifier:&str) {
+		self.Hosts.write().await.remove(ExtensionIdentifier);
+	}
 
 	/// Resolve the host identifier for a given extension identifier.
 	pub async fn Resolve(&self, ExtensionIdentifier:&str) -> Option<String> {

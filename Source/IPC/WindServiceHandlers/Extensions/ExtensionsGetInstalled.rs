@@ -64,7 +64,8 @@ const SCAN_WAIT_CAP_MS:u64 = 5000;
 // user-path scan results afterwards in the background; a builtins-only
 // response cached during that window must not survive the merge, so the
 // scanner bumps the generation and the next call rebuilds from the merged map.
-static INSTALLED_CACHE:[Mutex<Option<(u64, Value)>>; 3] = [Mutex::new(None), Mutex::new(None), Mutex::new(None)];
+static INSTALLED_CACHE:[Mutex<Option<(u64, Value)>>; 3] =
+	[Mutex::new(None), Mutex::new(None), Mutex::new(None)];
 
 // Monotonic generation counter for `ScannedExtensions` content. Bumped by the
 // extension scanner whenever the map changes after `ScanReady` has fired
@@ -88,8 +89,13 @@ fn CacheIndex(TypeFilter:Option<u8>) -> usize {
 	}
 }
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
-	let TypeFilter:Option<u8> = Arguments.first().and_then(|V| V.as_u64()).map(|N| N as u8);
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let TypeFilter:Option<u8> =
+		Arguments.first().and_then(|V| V.as_u64()).map(|N| N as u8);
 
 	// Fast path: return the cached response if it was built against the
 	// current scan generation. Capture the generation BEFORE reading any
@@ -110,7 +116,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 			dev_log!(
 				"extensions",
-				"extensions:getInstalled type={:?} returning {} entries (cache hit, generation {})",
+				"extensions:getInstalled type={:?} returning {} entries \
+				 (cache hit, generation {})",
 				TypeFilter,
 				Count,
 				GenerationAtRead
@@ -124,30 +131,34 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	// close the TOCTOU window: if the scan completes between GetExtensions()
 	// returning empty and notified() being registered, the signal would be
 	// lost (Notify does not latch) and we'd wait the full 5 s timeout.
-	let ScanReady = RunTime.Environment.ApplicationState.Extension.ScanReady.clone();
+	let ScanReady =
+		RunTime.Environment.ApplicationState.Extension.ScanReady.clone();
 
 	let NotifyFuture = ScanReady.notified();
 
-	let mut Extensions = RunTime
-		.Environment
-		.GetExtensions()
-		.await
-		.map_err(|Error| format!("extensions:getInstalled failed: {}", Error))?;
+	let mut Extensions =
+		RunTime.Environment.GetExtensions().await.map_err(|Error| {
+			format!("extensions:getInstalled failed: {}", Error)
+		})?;
 
 	if Extensions.is_empty() {
-		let Notified = tokio::time::timeout(Duration::from_millis(SCAN_WAIT_CAP_MS), NotifyFuture).await;
+		let Notified = tokio::time::timeout(
+			Duration::from_millis(SCAN_WAIT_CAP_MS),
+			NotifyFuture,
+		)
+		.await;
 
-		Extensions = RunTime
-			.Environment
-			.GetExtensions()
-			.await
-			.map_err(|Error| format!("extensions:getInstalled failed: {}", Error))?;
+		Extensions =
+			RunTime.Environment.GetExtensions().await.map_err(|Error| {
+				format!("extensions:getInstalled failed: {}", Error)
+			})?;
 
 		match Notified {
 			Ok(()) => {
 				dev_log!(
 					"extensions",
-					"extensions:getInstalled: scan-ready signal received, {} entries available",
+					"extensions:getInstalled: scan-ready signal received, {} \
+					 entries available",
 					Extensions.len()
 				);
 			},
@@ -155,7 +166,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			Err(_) => {
 				dev_log!(
 					"extensions",
-					"warn: extensions:getInstalled: scan-ready timed out after {}ms; {} entries available",
+					"warn: extensions:getInstalled: scan-ready timed out \
+					 after {}ms; {} entries available",
 					SCAN_WAIT_CAP_MS,
 					Extensions.len()
 				);
@@ -166,9 +178,16 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
 		.filter_map(|Manifest| {
-			let IsBuiltin = Manifest.get("isBuiltin").and_then(Value::as_bool).unwrap_or(true);
+			let IsBuiltin = Manifest
+				.get("isBuiltin")
+				.and_then(Value::as_bool)
+				.unwrap_or(true);
 
-			let ExtensionType = if IsBuiltin { EXTENSION_TYPE_SYSTEM } else { EXTENSION_TYPE_USER };
+			let ExtensionType = if IsBuiltin {
+				EXTENSION_TYPE_SYSTEM
+			} else {
+				EXTENSION_TYPE_USER
+			};
 
 			if let Some(Wanted) = TypeFilter
 				&& Wanted != ExtensionType
@@ -202,11 +221,14 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 			if let Value::Object(ref mut Map) = Manifest {
 				Map.insert("extensionLocation".to_string(), Location.clone());
 
-				Map.entry("publisher".to_string()).or_insert_with(|| json!(Publisher.clone()));
+				Map.entry("publisher".to_string())
+					.or_insert_with(|| json!(Publisher.clone()));
 
-				Map.entry("name".to_string()).or_insert_with(|| json!(Name.clone()));
+				Map.entry("name".to_string())
+					.or_insert_with(|| json!(Name.clone()));
 
-				Map.entry("version".to_string()).or_insert_with(|| json!("0.0.0"));
+				Map.entry("version".to_string())
+					.or_insert_with(|| json!("0.0.0"));
 			}
 
 			Some(json!({
@@ -237,7 +259,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 
 	dev_log!(
 		"extensions",
-		"extensions:getInstalled type={:?} returning {} ILocalExtension-shaped entries",
+		"extensions:getInstalled type={:?} returning {} \
+		 ILocalExtension-shaped entries",
 		TypeFilter,
 		Wrapped.len()
 	);
@@ -249,7 +272,8 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result
 	// get real data. Stored against the generation captured before the
 	// state read so a concurrent scanner merge invalidates this entry.
 	if !Wrapped.is_empty() {
-		*INSTALLED_CACHE[CacheSlot].lock() = Some((GenerationAtRead, Response.clone()));
+		*INSTALLED_CACHE[CacheSlot].lock() =
+			Some((GenerationAtRead, Response.clone()));
 	}
 
 	Ok(Response)

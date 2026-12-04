@@ -20,11 +20,18 @@ pub fn Matches(_method:&str) -> bool { Gate::is_enabled() }
 /// If SwallowMap decides this method should be swallowed,
 /// return a Null-ack effect. Otherwise return `None` so the
 /// rest of the Try! chain can handle it.
-pub fn CreateEffect<R:Runtime>(method:&str, _params:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	method:&str,
+
+	_params:Value,
+) -> Option<Result<MappedEffect, String>> {
 	if SwallowMap::should_swallow(method) {
-		let effect = move |_run_time: std::sync::Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>|
-			-> std::pin::Pin<Box<dyn std::future::Future<Output = Result<Value, String>> + Send>>
-		{
+		let effect = move |_run_time:std::sync::Arc<
+			crate::RunTime::ApplicationRunTime::ApplicationRunTime,
+		>|
+		      -> std::pin::Pin<
+			Box<dyn std::future::Future<Output = Result<Value, String>> + Send>,
+		> {
 			Box::pin(async move { Ok(serde_json::json!(null)) })
 		};
 

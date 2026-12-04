@@ -5,7 +5,10 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::DTO::ProxyTarget::ProxyTarget};
+use CommonLibrary::{
+	Error::CommonError::CommonError,
+	IPC::DTO::ProxyTarget::ProxyTarget,
+};
 use tauri::Manager;
 use serde_json::{Value, json};
 
@@ -28,7 +31,11 @@ pub(super) async fn provide_tooltip_impl(
 		entry_identifier
 	);
 
-	let run_time:Arc<ApplicationRunTime> = env.ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+	let run_time:Arc<ApplicationRunTime> = env
+		.ApplicationHandle
+		.state::<Arc<ApplicationRunTime>>()
+		.inner()
+		.clone();
 
 	// This is a "reverse" call, where the host needs data from the sidecar.
 	let rpc_response = proxy_cocoon(

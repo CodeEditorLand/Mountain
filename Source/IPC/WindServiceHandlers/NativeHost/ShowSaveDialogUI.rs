@@ -6,12 +6,21 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
 
-pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let Title = Options.get("title").and_then(Value::as_str).unwrap_or("Save").to_string();
+	let Title = Options
+		.get("title")
+		.and_then(Value::as_str)
+		.unwrap_or("Save")
+		.to_string();
 
-	let DefaultPath = Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
+	let DefaultPath =
+		Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
 
 	let Handle = ApplicationHandle.clone();
 
@@ -31,6 +40,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Val
 
 		Ok(None) => Ok(Value::Null),
 
-		Err(Error) => Err(format!("UserInterface.ShowSaveDialog join error: {}", Error)),
+		Err(Error) => {
+			Err(format!("UserInterface.ShowSaveDialog join error: {}", Error))
+		},
 	}
 }

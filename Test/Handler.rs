@@ -27,7 +27,8 @@ mod tests {
 	#[automock]
 	#[async_trait]
 	pub trait TestFileSystemReader {
-		async fn ReadFile(&self, Path:&PathBuf) -> Result<Vec<u8>, CommonError>;
+		async fn ReadFile(&self, Path:&PathBuf)
+		-> Result<Vec<u8>, CommonError>;
 	}
 
 	// --- The Function/Handler Under Test ---
@@ -59,7 +60,11 @@ mod tests {
 			.returning(|_path| Ok("hello".as_bytes().to_vec()));
 
 		// 3. Act: Call our handler function with the mock dependency.
-		let result = LogicThatReadsAFile(Arc::new(MockReader), PathBuf::from("/fake/path.txt")).await;
+		let result = LogicThatReadsAFile(
+			Arc::new(MockReader),
+			PathBuf::from("/fake/path.txt"),
+		)
+		.await;
 
 		// 4. Assert: Check that the result is what we expect.
 		assert!(result.is_ok());
@@ -74,15 +79,15 @@ mod tests {
 
 		// 2. Arrange: Set up an expectation for failure.
 		// We tell the mock to return an FileSystemNotFound error when called.
-		MockReader
-			.expect_ReadFile()
-			.times(1)
-			.returning(|path| Err(CommonError::FileSystemNotFound(path.clone())));
+		MockReader.expect_ReadFile().times(1).returning(|path| {
+			Err(CommonError::FileSystemNotFound(path.clone()))
+		});
 
 		// 3. Act: Call our handler function.
 		let path = PathBuf::from("/not/found.txt");
 
-		let result = LogicThatReadsAFile(Arc::new(MockReader), path.clone()).await;
+		let result =
+			LogicThatReadsAFile(Arc::new(MockReader), path.clone()).await;
 
 		// 4. Assert: Check that the result is the correct error.
 		assert!(result.is_err());

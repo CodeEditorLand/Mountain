@@ -24,7 +24,8 @@ pub(crate) async fn Fn(
 ) -> Result<Value, CommonError> {
 	dev_log!(
 		"exthost",
-		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: {:?})",
+		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
+		 {:?})",
 		SessionID,
 		Command,
 		Arguments
@@ -34,7 +35,8 @@ pub(crate) async fn Fn(
 	// reverse-RPC path below so commands targeting an inline-impl
 	// adapter (DebugAdapterInlineImplementation - JS-only adapters
 	// running inside Cocoon) still reach their handler.
-	let SessionEntry = Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID);
+	let SessionEntry =
+		Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID);
 
 	// DAP framing: producer must wrap the JSON message in a
 	// `Content-Length: <n>\r\n\r\n<body>` header. Sequence numbers
@@ -48,7 +50,8 @@ pub(crate) async fn Fn(
 	// when the caller hasn't supplied one in `Arguments.seq`.
 	let RequestSeq = Arguments.get("seq").and_then(Value::as_u64).unwrap_or(0);
 
-	let RequestArguments = Arguments.get("arguments").cloned().unwrap_or(Arguments.clone());
+	let RequestArguments =
+		Arguments.get("arguments").cloned().unwrap_or(Arguments.clone());
 
 	let DapRequest = json!({
 		"seq": RequestSeq,
@@ -61,7 +64,10 @@ pub(crate) async fn Fn(
 		if let Some(Sender) = Entry.StdinSender.as_ref() {
 			let Body = serde_json::to_vec(&DapRequest).map_err(|Error| {
 				CommonError::IPCError {
-					Description:format!("Failed to serialize DAP request for session {}: {}", SessionID, Error),
+					Description:format!(
+						"Failed to serialize DAP request for session {}: {}",
+						SessionID, Error
+					),
 				}
 			})?;
 
@@ -75,7 +81,10 @@ pub(crate) async fn Fn(
 
 			Sender.send(Frame).map_err(|Error| {
 				CommonError::IPCError {
-					Description:format!("Adapter stdin channel for session {} closed: {}", SessionID, Error),
+					Description:format!(
+						"Adapter stdin channel for session {} closed: {}",
+						SessionID, Error
+					),
 				}
 			})?;
 
@@ -107,7 +116,10 @@ pub(crate) async fn Fn(
 		.map(|E| E.SideCarIdentifier.clone())
 		.unwrap_or_else(|| "cocoon-main".to_string());
 
-	let SendDapMethod = format!("{}$sendDAPRequest", ProxyTarget::ExtHostDebug.GetTargetPrefix());
+	let SendDapMethod = format!(
+		"{}$sendDAPRequest",
+		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+	);
 
 	let IPCProvider:Arc<dyn IPCProvider> = Environment.Require();
 
@@ -125,7 +137,8 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"exthost",
-				"warn: [DebugProvider] reverse-RPC SendCommand failed for session {}: {:?}",
+				"warn: [DebugProvider] reverse-RPC SendCommand failed for \
+				 session {}: {:?}",
 				SessionID,
 				Error
 			);

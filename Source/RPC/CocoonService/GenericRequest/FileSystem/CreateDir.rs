@@ -11,6 +11,12 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 	match tokio::fs::create_dir_all(Path).await {
 		Ok(()) => super::OkResponse(RequestId, &Value::Null),
 
-		Err(Error) => super::ErrResponse(RequestId, -32000, format!("fs.createDir: {}", Error)),
+		Err(Error) => {
+			super::ErrResponse(
+				RequestId,
+				-32000,
+				format!("fs.createDir: {}", Error),
+			)
+		},
 	}
 }

@@ -35,12 +35,16 @@ pub async fn Fn(
 ) -> Result<(), CommonError> {
 	if matches!(Mode, UpdateMode::Enum::ForceAir) {
 		return Err(CommonError::Configuration {
-			Message:"Air integration is not enabled. Build with `--features AirIntegration` to use ForceAir mode."
+			Message:"Air integration is not enabled. Build with `--features \
+			         AirIntegration` to use ForceAir mode."
 				.to_string(),
 		});
 	}
 
-	dev_log!("update", "[UpdateService] Using Tauri updater (Air integration disabled)");
+	dev_log!(
+		"update",
+		"[UpdateService] Using Tauri updater (Air integration disabled)"
+	);
 
 	CheckForUpdates::Fn(ApplicationHandle, RunTime, NotifyNoUpdate).await
 }
@@ -61,31 +65,51 @@ pub async fn Fn(
 	match Mode {
 		UpdateMode::Enum::ForceAir => {
 			let AirRef = AirClient.as_ref().ok_or_else(|| {
-				CommonError::Configuration { Message:"ForceAir mode requires a valid AirClient".to_string() }
+				CommonError::Configuration {
+					Message:"ForceAir mode requires a valid AirClient"
+						.to_string(),
+				}
 			})?;
 
-			CheckForUpdatesViaAir::Fn(ApplicationHandle, RunTime, NotifyNoUpdate, AirRef).await
+			CheckForUpdatesViaAir::Fn(
+				ApplicationHandle,
+				RunTime,
+				NotifyNoUpdate,
+				AirRef,
+			)
+			.await
 		},
 
-		UpdateMode::Enum::ForceTauri => CheckForUpdates::Fn(ApplicationHandle, RunTime, NotifyNoUpdate).await,
+		UpdateMode::Enum::ForceTauri => {
+			CheckForUpdates::Fn(ApplicationHandle, RunTime, NotifyNoUpdate)
+				.await
+		},
 
 		UpdateMode::Enum::AutoDetect => {
 			match &AirClient {
 				Some(AirRef) if IsAirAvailable::Fn(AirRef).await => {
-					return CheckForUpdatesViaAir::Fn(ApplicationHandle, RunTime, NotifyNoUpdate, AirRef).await;
+					return CheckForUpdatesViaAir::Fn(
+						ApplicationHandle,
+						RunTime,
+						NotifyNoUpdate,
+						AirRef,
+					)
+					.await;
 				},
 
 				Some(_) => {
 					dev_log!(
 						"update",
-						"warn: [UpdateService] Air client provided but unhealthy - falling back to Tauri"
+						"warn: [UpdateService] Air client provided but \
+						 unhealthy - falling back to Tauri"
 					);
 				},
 
 				None => {},
 			}
 
-			CheckForUpdates::Fn(ApplicationHandle, RunTime, NotifyNoUpdate).await
+			CheckForUpdates::Fn(ApplicationHandle, RunTime, NotifyNoUpdate)
+				.await
 		},
 	}
 }

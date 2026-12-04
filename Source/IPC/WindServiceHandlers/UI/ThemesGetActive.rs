@@ -14,7 +14,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	let ThemeId = RunTime
 		.Environment
-		.GetConfigurationValue(Some("workbench.colorTheme".to_string()), ConfigurationOverridesDTO::default())
+		.GetConfigurationValue(
+			Some("workbench.colorTheme".to_string()),
+			ConfigurationOverridesDTO::default(),
+		)
 		.await
 		.map_err(|Error| format!("themes:getActive failed: {}", Error))?;
 

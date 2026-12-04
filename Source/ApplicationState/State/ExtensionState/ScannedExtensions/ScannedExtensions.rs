@@ -34,18 +34,25 @@ use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
 
-use crate::{ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
+	dev_log,
+};
 
 /// Scanned extensions containing discovered extension metadata.
 #[derive(Clone)]
 pub struct ScannedExtensionCollection {
 	/// Scanned extensions by identifier.
-	pub ScannedExtensions:Arc<Mutex<HashMap<String, ExtensionDescriptionStateDTO>>>,
+	pub ScannedExtensions:
+		Arc<Mutex<HashMap<String, ExtensionDescriptionStateDTO>>>,
 }
 
 impl Default for ScannedExtensionCollection {
 	fn default() -> Self {
-		dev_log!("extensions", "[ScannedExtensions] Initializing default scanned extensions...");
+		dev_log!(
+			"extensions",
+			"[ScannedExtensions] Initializing default scanned extensions..."
+		);
 
 		Self { ScannedExtensions:Arc::new(Mutex::new(HashMap::new())) }
 	}
@@ -53,7 +60,9 @@ impl Default for ScannedExtensionCollection {
 
 impl ScannedExtensionCollection {
 	/// Gets all scanned extensions.
-	pub fn GetAll(&self) -> HashMap<String, ExtensionDescriptionStateDTO> { self.ScannedExtensions.lock().clone() }
+	pub fn GetAll(&self) -> HashMap<String, ExtensionDescriptionStateDTO> {
+		self.ScannedExtensions.lock().clone()
+	}
 
 	/// Gets an extension by its identifier.
 	pub fn Get(&self, identifier:&str) -> Option<ExtensionDescriptionStateDTO> {
@@ -61,7 +70,11 @@ impl ScannedExtensionCollection {
 	}
 
 	/// Sets all scanned extensions.
-	pub fn SetAll(&self, extensions:HashMap<String, ExtensionDescriptionStateDTO>) {
+	pub fn SetAll(
+		&self,
+
+		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+	) {
 		let mut guard = self.ScannedExtensions.lock();
 
 		*guard = extensions;
@@ -73,7 +86,13 @@ impl ScannedExtensionCollection {
 	}
 
 	/// Adds or updates an extension.
-	pub fn AddOrUpdate(&self, identifier:String, extension:ExtensionDescriptionStateDTO) {
+	pub fn AddOrUpdate(
+		&self,
+
+		identifier:String,
+
+		extension:ExtensionDescriptionStateDTO,
+	) {
 		let mut guard = self.ScannedExtensions.lock();
 
 		guard.insert(identifier, extension);
@@ -87,7 +106,11 @@ impl ScannedExtensionCollection {
 
 		guard.remove(identifier);
 
-		dev_log!("extensions", "[ScannedExtensions] Extension removed: {}", identifier);
+		dev_log!(
+			"extensions",
+			"[ScannedExtensions] Extension removed: {}",
+			identifier
+		);
 	}
 
 	/// Clears all scanned extensions.
@@ -103,5 +126,7 @@ impl ScannedExtensionCollection {
 	pub fn Count(&self) -> usize { self.ScannedExtensions.lock().len() }
 
 	/// Checks if an extension exists.
-	pub fn Contains(&self, identifier:&str) -> bool { self.ScannedExtensions.lock().contains_key(identifier) }
+	pub fn Contains(&self, identifier:&str) -> bool {
+		self.ScannedExtensions.lock().contains_key(identifier)
+	}
 }

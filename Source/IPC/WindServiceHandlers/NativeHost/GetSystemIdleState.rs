@@ -12,7 +12,11 @@ pub fn Fn() -> Result<Value, String> {
 		use std::ffi::c_double;
 
 		unsafe extern {
-			fn CGEventSourceSecondsSinceLastEventType(eventSourceState:i32, eventType:u32) -> c_double;
+			fn CGEventSourceSecondsSinceLastEventType(
+				eventSourceState:i32,
+
+				eventType:u32,
+			) -> c_double;
 		}
 
 		const kCGEventSourceStateHIDSystemState:i32 = 1;
@@ -22,10 +26,15 @@ pub fn Fn() -> Result<Value, String> {
 		const kCGEventLeftMouseDown:u32 = 1;
 
 		let Idle = unsafe {
-			let Key = CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateHIDSystemState, kCGEventKeyDown);
+			let Key = CGEventSourceSecondsSinceLastEventType(
+				kCGEventSourceStateHIDSystemState,
+				kCGEventKeyDown,
+			);
 
-			let Mouse =
-				CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateHIDSystemState, kCGEventLeftMouseDown);
+			let Mouse = CGEventSourceSecondsSinceLastEventType(
+				kCGEventSourceStateHIDSystemState,
+				kCGEventLeftMouseDown,
+			);
 
 			Key.min(Mouse)
 		};

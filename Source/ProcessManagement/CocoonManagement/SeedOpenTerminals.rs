@@ -13,7 +13,8 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 	// restores terminals before Cocoon connects). Resend each open
 	// terminal here so `vscode.window.terminals` is never empty for
 	// extensions that read it synchronously in `activate()`.
-	let ActiveTerminals = Environment.ApplicationState.Feature.Terminals.GetAll();
+	let ActiveTerminals =
+		Environment.ApplicationState.Feature.Terminals.GetAll();
 
 	if !ActiveTerminals.is_empty() {
 		dev_log!(

@@ -79,7 +79,13 @@ impl TauriIPCMessage {
 	///
 	/// # Returns
 	/// A new TauriIPCMessage instance with timestamp set to current time
-	pub fn new(channel:impl Into<String>, data:serde_json::Value, sender:Option<String>) -> Self {
+	pub fn new(
+		channel:impl Into<String>,
+
+		data:serde_json::Value,
+
+		sender:Option<String>,
+	) -> Self {
 		Self {
 			channel:channel.into(),
 
@@ -169,4 +175,5 @@ impl ConnectionStatus {
 /// # Performance
 /// - Cloning message data for each listener (tradeoff for safety)
 /// - Consider Arc<message> for zero-copy pattern in future optimization
-pub type ListenerCallback = Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
+pub type ListenerCallback =
+	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;

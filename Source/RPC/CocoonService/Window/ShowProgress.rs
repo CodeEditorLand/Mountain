@@ -14,7 +14,11 @@ pub async fn Fn(
 
 	Request:ShowProgressRequest,
 ) -> Result<Response<ShowProgressResponse>, Status> {
-	dev_log!("cocoon", "[CocoonService] show_progress: title={}", Request.title);
+	dev_log!(
+		"cocoon",
+		"[CocoonService] show_progress: title={}",
+		Request.title
+	);
 
 	let Handle = SystemTime::now()
 		.duration_since(UNIX_EPOCH)

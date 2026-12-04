@@ -175,13 +175,21 @@ pub struct ExtensionDescriptionStateDTO {
 	/// built-in manifests. `@vscode/extension-telemetry` reads its
 	/// length on construction; if missing the activate throws
 	/// `Cannot read properties of undefined (reading 'length')`.
-	#[serde(default, skip_serializing_if = "Option::is_none", rename = "aiKey")]
+	#[serde(
+		default,
+		skip_serializing_if = "Option::is_none",
+		rename = "aiKey"
+	)]
 	pub AiKey:Option<String>,
 
 	/// Marketplace-side extension kind (`["ui"]`, `["workspace"]`,
 	/// `["web"]`). Wind uses this to decide which host to run the
 	/// extension in. Missing → VS Code falls back to heuristics.
-	#[serde(default, skip_serializing_if = "Option::is_none", rename = "extensionKind")]
+	#[serde(
+		default,
+		skip_serializing_if = "Option::is_none",
+		rename = "extensionKind"
+	)]
 	pub ExtensionKind:Option<Value>,
 
 	/// Capabilities descriptor - `untrustedWorkspaces`, `virtualWorkspaces`.
@@ -197,7 +205,11 @@ pub struct ExtensionDescriptionStateDTO {
 	pub ExtensionDependencies:Option<Vec<String>>,
 
 	/// Extension-pack children - extensions this one bundles by reference.
-	#[serde(default, skip_serializing_if = "Option::is_none", rename = "extensionPack")]
+	#[serde(
+		default,
+		skip_serializing_if = "Option::is_none",
+		rename = "extensionPack"
+	)]
 	pub ExtensionPack:Option<Vec<String>>,
 }
 
@@ -216,18 +228,27 @@ impl ExtensionDescriptionStateDTO {
 
 		// Validate Version length
 		if self.Version.len() > MAX_VERSION_LENGTH {
-			return Err(format!("Version string exceeds maximum length of {} bytes", MAX_VERSION_LENGTH));
+			return Err(format!(
+				"Version string exceeds maximum length of {} bytes",
+				MAX_VERSION_LENGTH
+			));
 		}
 
 		// Validate Publisher length
 		if self.Publisher.len() > MAX_PUBLISHER_LENGTH {
-			return Err(format!("Publisher exceeds maximum length of {} bytes", MAX_PUBLISHER_LENGTH));
+			return Err(format!(
+				"Publisher exceeds maximum length of {} bytes",
+				MAX_PUBLISHER_LENGTH
+			));
 		}
 
 		// Validate ActivationEvents count
 		if let Some(Events) = &self.ActivationEvents {
 			if Events.len() > MAX_ACTIVATION_EVENTS {
-				return Err(format!("Activation events exceed maximum count of {}", MAX_ACTIVATION_EVENTS));
+				return Err(format!(
+					"Activation events exceed maximum count of {}",
+					MAX_ACTIVATION_EVENTS
+				));
 			}
 		}
 
@@ -242,7 +263,15 @@ impl ExtensionDescriptionStateDTO {
 	/// * `Publisher` - Publisher name
 	/// # Returns
 	/// A new ExtensionDescriptionStateDTO with minimal required fields
-	pub fn CreateMinimal(Identifier:Value, Name:String, Version:String, Publisher:String) -> Result<Self, String> {
+	pub fn CreateMinimal(
+		Identifier:Value,
+
+		Name:String,
+
+		Version:String,
+
+		Publisher:String,
+	) -> Result<Self, String> {
 		let Description = Self {
 			Identifier,
 

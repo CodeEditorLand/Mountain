@@ -12,7 +12,11 @@
 
 /// Return the subset of `Patterns` for which at least one workspace folder
 /// contains a matching file or directory.
-pub fn FindMatchingWorkspaceContainsPatterns(Folders:&[std::path::PathBuf], Patterns:&[String]) -> Vec<String> {
+pub fn FindMatchingWorkspaceContainsPatterns(
+	Folders:&[std::path::PathBuf],
+
+	Patterns:&[String],
+) -> Vec<String> {
 	use std::collections::HashSet;
 
 	const MAX_DEPTH:usize = 3;
@@ -28,7 +32,8 @@ pub fn FindMatchingWorkspaceContainsPatterns(Folders:&[std::path::PathBuf], Patt
 
 		let mut Entries:Vec<String> = Vec::new();
 
-		let mut Stack:Vec<(std::path::PathBuf, usize)> = vec![(Folder.clone(), 0)];
+		let mut Stack:Vec<(std::path::PathBuf, usize)> =
+			vec![(Folder.clone(), 0)];
 
 		while let Some((Current, Depth)) = Stack.pop() {
 			if Entries.len() >= MAX_ENTRIES_PER_ROOT {
@@ -54,7 +59,8 @@ pub fn FindMatchingWorkspaceContainsPatterns(Folders:&[std::path::PathBuf], Patt
 					Err(_) => continue,
 				};
 
-				let IsDir = Entry.file_type().map(|T| T.is_dir()).unwrap_or(false);
+				let IsDir =
+					Entry.file_type().map(|T| T.is_dir()).unwrap_or(false);
 
 				Entries.push(Relative.clone());
 
@@ -90,9 +96,9 @@ pub fn PatternMatchesAnyEntry(Pattern:&str, Entries:&[String]) -> bool {
 
 	let PatternSegments:Vec<&str> = Pattern.split('/').collect();
 
-	Entries
-		.iter()
-		.any(|E| SegmentMatch(&PatternSegments, &E.split('/').collect::<Vec<_>>()))
+	Entries.iter().any(|E| {
+		SegmentMatch(&PatternSegments, &E.split('/').collect::<Vec<_>>())
+	})
 }
 
 /// Recursive segment-by-segment glob match. `**` consumes zero or more

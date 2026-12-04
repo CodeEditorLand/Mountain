@@ -22,7 +22,9 @@ pub fn is_enabled() -> bool { TIER_SHIM != "None" }
 pub fn is_proxy() -> bool { TIER_SHIM == "Proxy" }
 
 /// 🔵 Service replacement active (Replace or deeper).
-pub fn is_replace_or_deeper() -> bool { matches!(TIER_SHIM, "Replace" | "Own" | "Preempt") }
+pub fn is_replace_or_deeper() -> bool {
+	matches!(TIER_SHIM, "Replace" | "Own" | "Preempt")
+}
 
 /// 🟠 Full container ownership active (Own or Preempt).
 pub fn is_own_or_preempt() -> bool { matches!(TIER_SHIM, "Own" | "Preempt") }

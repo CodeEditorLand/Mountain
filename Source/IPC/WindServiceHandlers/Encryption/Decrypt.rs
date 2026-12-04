@@ -9,7 +9,10 @@ use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 use serde_json::{Value, json};
 
-use crate::{IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	dev_log,
+};
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
@@ -23,7 +26,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(B) => B,
 
 		Err(_) => {
-			dev_log!("encryption", "warn: encryption:decrypt invalid base64 - returning empty");
+			dev_log!(
+				"encryption",
+				"warn: encryption:decrypt invalid base64 - returning empty"
+			);
 
 			return Ok(json!(""));
 		},
@@ -31,12 +37,17 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	// Minimum: 12 (nonce) + 16 (GCM tag) = 28 bytes
 	if Blob.len() < 28 {
-		dev_log!("encryption", "warn: encryption:decrypt blob too short ({} bytes)", Blob.len());
+		dev_log!(
+			"encryption",
+			"warn: encryption:decrypt blob too short ({} bytes)",
+			Blob.len()
+		);
 
 		return Ok(json!(""));
 	}
 
-	let KeyBytes = DeriveKey().map_err(|E| format!("encryption:decrypt unavailable - {E}"))?;
+	let KeyBytes = DeriveKey()
+		.map_err(|E| format!("encryption:decrypt unavailable - {E}"))?;
 
 	let UnboundK = match UnboundKey::new(&AES_256_GCM, &KeyBytes) {
 		Ok(K) => K,
@@ -64,7 +75,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Err(_) => {
 			dev_log!(
 				"encryption",
-				"warn: encryption:decrypt open_in_place failed (wrong key or corrupt)"
+				"warn: encryption:decrypt open_in_place failed (wrong key or \
+				 corrupt)"
 			);
 
 			Ok(json!(""))

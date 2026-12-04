@@ -34,17 +34,26 @@ pub(super) async fn apply_document_changes(
 
 	_is_redoing:bool,
 ) -> Result<(), CommonError> {
-	dev_log!("model", "[DocumentProvider] Applying changes to document: {}", uri);
+	dev_log!(
+		"model",
+		"[DocumentProvider] Applying changes to document: {}",
+		uri
+	);
 
 	{
-		let mut open_documents_guard = environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let mut open_documents_guard =
+			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 		if let Some(document) = open_documents_guard.get_mut(uri.as_str()) {
-			document.ApplyChanges(new_version_identifier, &changes_dto_collection)?;
+			document.ApplyChanges(
+				new_version_identifier,
+				&changes_dto_collection,
+			)?;
 		} else {
 			dev_log!(
 				"model",
-				"warn: [DocumentProvider] Received changes for unknown document: {}",
+				"warn: [DocumentProvider] Received changes for unknown \
+				 document: {}",
 				uri
 			);
 
@@ -52,7 +61,13 @@ pub(super) async fn apply_document_changes(
 		}
 	}
 
-	super::Notifications::notify_model_changed(environment, &uri, new_version_identifier, changes_dto_collection).await;
+	super::Notifications::notify_model_changed(
+		environment,
+		&uri,
+		new_version_identifier,
+		changes_dto_collection,
+	)
+	.await;
 
 	Ok(())
 }

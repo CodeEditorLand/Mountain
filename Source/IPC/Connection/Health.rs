@@ -76,7 +76,10 @@ impl HealthChecker {
 	///
 	/// Default ping timeout is 5 seconds.
 	pub fn new() -> Self {
-		dev_log!("ipc", "[HealthChecker] Creating health checker with 5s timeout");
+		dev_log!(
+			"ipc",
+			"[HealthChecker] Creating health checker with 5s timeout"
+		);
 
 		Self { ping_timeout:std::time::Duration::from_secs(5) }
 	}
@@ -86,7 +89,11 @@ impl HealthChecker {
 	/// ## Parameters
 	/// - `ping_timeout`: Maximum allowed response time
 	pub fn with_timeout(ping_timeout:std::time::Duration) -> Self {
-		dev_log!("ipc", "[HealthChecker] Creating health checker with {:?} timeout", ping_timeout);
+		dev_log!(
+			"ipc",
+			"[HealthChecker] Creating health checker with {:?} timeout",
+			ping_timeout
+		);
 
 		Self { ping_timeout }
 	}
@@ -110,7 +117,11 @@ impl HealthChecker {
 	/// ```rust,ignore
 	/// let is_healthy = checker.check_connection_health(&mut handle).await;
 	/// ```
-	pub async fn check_connection_health(&self, handle:&mut ConnectionHandle) -> bool {
+	pub async fn check_connection_health(
+		&self,
+
+		handle:&mut ConnectionHandle,
+	) -> bool {
 		let start_time = std::time::Instant::now();
 
 		// Simulate network latency (in production, this would be an actual
@@ -126,14 +137,16 @@ impl HealthChecker {
 		if is_healthy {
 			dev_log!(
 				"ipc",
-				"[HealthChecker] Connection {} is healthy (response time: {:?})",
+				"[HealthChecker] Connection {} is healthy (response time: \
+				 {:?})",
 				handle.id,
 				response_time
 			);
 		} else {
 			dev_log!(
 				"ipc",
-				"[HealthChecker] Connection {} is unhealthy (response time: {:?}, timeout: {:?})",
+				"[HealthChecker] Connection {} is unhealthy (response time: \
+				 {:?}, timeout: {:?})",
 				handle.id,
 				response_time,
 				self.ping_timeout
@@ -150,7 +163,11 @@ impl HealthChecker {
 	pub fn set_ping_timeout(&mut self, timeout:std::time::Duration) {
 		self.ping_timeout = timeout;
 
-		dev_log!("ipc", "[HealthChecker] Ping timeout updated to {:?}", timeout);
+		dev_log!(
+			"ipc",
+			"[HealthChecker] Ping timeout updated to {:?}",
+			timeout
+		);
 	}
 }
 

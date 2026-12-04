@@ -117,7 +117,8 @@ pub struct State {
 	/// External URI opener registrations keyed by URI scheme.
 	/// Populated by `url:registerExternalUriOpener`; consulted by
 	/// `nativeHost:openExternal` before falling back to the OS default.
-	pub ExternalUriOpeners:Arc<Mutex<HashMap<String, ExternalUriOpenerRegistration>>>,
+	pub ExternalUriOpeners:
+		Arc<Mutex<HashMap<String, ExternalUriOpenerRegistration>>>,
 
 	/// Active text-search task abort handles, keyed by search_id.
 	/// Populated when a `search:findInFiles` task is spawned;
@@ -129,7 +130,8 @@ pub struct State {
 	/// only lands at an `.await` point, but the ripgrep walk inside
 	/// `SearchProvider::TextSearch` is synchronous - the walker polls
 	/// this flag per entry and quits early when `search:cancel` sets it.
-	pub SearchCancellationFlags:Arc<DashMap<u64, Arc<std::sync::atomic::AtomicBool>>>,
+	pub SearchCancellationFlags:
+		Arc<DashMap<u64, Arc<std::sync::atomic::AtomicBool>>>,
 
 	/// Monotonically increasing counter for minting search IDs.
 	pub SearchIdCounter:Arc<AtomicU64>,
@@ -157,7 +159,10 @@ pub struct ExternalUriOpenerRegistration {
 
 impl Default for State {
 	fn default() -> Self {
-		dev_log!("lifecycle", "[FeatureState::State] Initializing default feature state...");
+		dev_log!(
+			"lifecycle",
+			"[FeatureState::State] Initializing default feature state..."
+		);
 
 		Self {
 			Debug:Default::default(),
@@ -205,7 +210,9 @@ impl Default for State {
 
 impl State {
 	/// Gets the next available unique identifier for a terminal instance.
-	pub fn GetNextTerminalIdentifier(&self) -> u64 { self.Terminals.GetNextTerminalIdentifier() }
+	pub fn GetNextTerminalIdentifier(&self) -> u64 {
+		self.Terminals.GetNextTerminalIdentifier()
+	}
 
 	/// Gets the next available unique identifier for an SCM provider.
 	pub fn GetNextSourceControlManagementProviderHandle(&self) -> u32 {

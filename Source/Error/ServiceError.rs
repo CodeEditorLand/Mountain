@@ -18,7 +18,13 @@ pub enum ServiceError {
 	ServiceNotFound { context:ErrorContext, service_name:String },
 
 	/// Service initialization failed.
-	InitializationFailed { context:ErrorContext, service_name:String, source:Option<String> },
+	InitializationFailed {
+		context:ErrorContext,
+
+		service_name:String,
+
+		source:Option<String>,
+	},
 
 	/// Service already running.
 	AlreadyRunning { context:ErrorContext, service_name:String },
@@ -27,16 +33,42 @@ pub enum ServiceError {
 	NotRunning { context:ErrorContext, service_name:String },
 
 	/// Service start failed.
-	StartFailed { context:ErrorContext, service_name:String, source:Option<String> },
+	StartFailed {
+		context:ErrorContext,
+
+		service_name:String,
+
+		source:Option<String>,
+	},
 
 	/// Service stop failed.
-	StopFailed { context:ErrorContext, service_name:String, source:Option<String> },
+	StopFailed {
+		context:ErrorContext,
+
+		service_name:String,
+
+		source:Option<String>,
+	},
 
 	/// Service timeout.
-	Timeout { context:ErrorContext, service_name:String, operation:String, timeout_ms:u64 },
+	Timeout {
+		context:ErrorContext,
+
+		service_name:String,
+
+		operation:String,
+
+		timeout_ms:u64,
+	},
 
 	/// Service dependency error.
-	DependencyError { context:ErrorContext, service_name:String, dependency:String },
+	DependencyError {
+		context:ErrorContext,
+
+		service_name:String,
+
+		dependency:String,
+	},
 }
 
 impl ServiceError {
@@ -66,22 +98,32 @@ impl ServiceError {
 		let service_name_str = service_name.into();
 
 		Self::ServiceNotFound {
-			context:ErrorContext::new(format!("Service not found: {}", service_name_str))
-				.with_kind(ErrorKind::Service)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Service not found: {}",
+				service_name_str
+			))
+			.with_kind(ErrorKind::Service)
+			.with_severity(ErrorSeverity::Error),
 
 			service_name:service_name_str,
 		}
 	}
 
 	/// Create an initialization failed error.
-	pub fn initialization_failed(service_name:impl Into<String>, source:Option<String>) -> Self {
+	pub fn initialization_failed(
+		service_name:impl Into<String>,
+
+		source:Option<String>,
+	) -> Self {
 		let service_name_str = service_name.into();
 
 		Self::InitializationFailed {
-			context:ErrorContext::new(format!("Service initialization failed: {}", service_name_str))
-				.with_kind(ErrorKind::Service)
-				.with_severity(ErrorSeverity::Critical),
+			context:ErrorContext::new(format!(
+				"Service initialization failed: {}",
+				service_name_str
+			))
+			.with_kind(ErrorKind::Service)
+			.with_severity(ErrorSeverity::Critical),
 
 			service_name:service_name_str,
 
@@ -94,9 +136,12 @@ impl ServiceError {
 		let service_name_str = service_name.into();
 
 		Self::AlreadyRunning {
-			context:ErrorContext::new(format!("Service already running: {}", service_name_str))
-				.with_kind(ErrorKind::Service)
-				.with_severity(ErrorSeverity::Warning),
+			context:ErrorContext::new(format!(
+				"Service already running: {}",
+				service_name_str
+			))
+			.with_kind(ErrorKind::Service)
+			.with_severity(ErrorSeverity::Warning),
 
 			service_name:service_name_str,
 		}
@@ -107,22 +152,32 @@ impl ServiceError {
 		let service_name_str = service_name.into();
 
 		Self::NotRunning {
-			context:ErrorContext::new(format!("Service not running: {}", service_name_str))
-				.with_kind(ErrorKind::Service)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Service not running: {}",
+				service_name_str
+			))
+			.with_kind(ErrorKind::Service)
+			.with_severity(ErrorSeverity::Error),
 
 			service_name:service_name_str,
 		}
 	}
 
 	/// Create a start failed error.
-	pub fn start_failed(service_name:impl Into<String>, source:Option<String>) -> Self {
+	pub fn start_failed(
+		service_name:impl Into<String>,
+
+		source:Option<String>,
+	) -> Self {
 		let service_name_str = service_name.into();
 
 		Self::StartFailed {
-			context:ErrorContext::new(format!("Service start failed: {}", service_name_str))
-				.with_kind(ErrorKind::Service)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Service start failed: {}",
+				service_name_str
+			))
+			.with_kind(ErrorKind::Service)
+			.with_severity(ErrorSeverity::Error),
 
 			service_name:service_name_str,
 
@@ -131,7 +186,13 @@ impl ServiceError {
 	}
 
 	/// Create a timeout error.
-	pub fn timeout(service_name:impl Into<String>, operation:impl Into<String>, timeout_ms:u64) -> Self {
+	pub fn timeout(
+		service_name:impl Into<String>,
+
+		operation:impl Into<String>,
+
+		timeout_ms:u64,
+	) -> Self {
 		let service_name_str = service_name.into();
 
 		let operation_str = operation.into();
@@ -154,7 +215,11 @@ impl ServiceError {
 	}
 
 	/// Create a dependency error.
-	pub fn dependency_error(service_name:impl Into<String>, dependency:impl Into<String>) -> Self {
+	pub fn dependency_error(
+		service_name:impl Into<String>,
+
+		dependency:impl Into<String>,
+	) -> Self {
 		let service_name_str = service_name.into();
 
 		let dependency_str = dependency.into();
@@ -175,11 +240,15 @@ impl ServiceError {
 }
 
 impl fmt::Display for ServiceError {
-	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.context()) }
+	fn fmt(&self, f:&mut fmt::Formatter<'_>) -> fmt::Result {
+		write!(f, "{}", self.context())
+	}
 }
 
 impl StdError for ServiceError {}
 
 impl From<ServiceError> for MountainError {
-	fn from(err:ServiceError) -> Self { MountainError::new(err.context().clone()).with_source(err.to_string()) }
+	fn from(err:ServiceError) -> Self {
+		MountainError::new(err.context().clone()).with_source(err.to_string())
+	}
 }

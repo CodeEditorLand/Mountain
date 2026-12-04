@@ -6,7 +6,11 @@ use ::Vine::Generated::{Empty, RegisterCommandRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterCommandRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:RegisterCommandRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Registering command '{}' from extension '{}'",
@@ -16,7 +20,10 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:RegisterCommandRequest) -> R
 
 	match Service
 		.environment
-		.RegisterCommand(Request.extension_id.clone(), Request.command_id.clone())
+		.RegisterCommand(
+			Request.extension_id.clone(),
+			Request.command_id.clone(),
+		)
 		.await
 	{
 		Ok(()) => {

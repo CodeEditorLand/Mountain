@@ -5,7 +5,14 @@
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use CommonLibrary::Search::SearchProvider::SearchProvider;
-use ::Vine::Generated::{FindTextInFilesRequest, FindTextInFilesResponse, Position, Range, TextMatch, Uri};
+use ::Vine::Generated::{
+	FindTextInFilesRequest,
+	FindTextInFilesResponse,
+	Position,
+	Range,
+	TextMatch,
+	Uri,
+};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -18,7 +25,11 @@ pub async fn Fn(
 		return Ok(Response::new(FindTextInFilesResponse::default()));
 	}
 
-	dev_log!("cocoon", "[CocoonService] find_text_in_files: pattern='{}'", Request.pattern);
+	dev_log!(
+		"cocoon",
+		"[CocoonService] find_text_in_files: pattern='{}'",
+		Request.pattern
+	);
 
 	let QueryValue = json!({
 		"pattern": Request.pattern,
@@ -37,12 +48,17 @@ pub async fn Fn(
 		.environment
 		.TextSearch(QueryValue, OptionsValue)
 		.await
-		.map_err(|Error| Status::internal(format!("find_text_in_files: {}", Error)))?;
+		.map_err(|Error| {
+			Status::internal(format!("find_text_in_files: {}", Error))
+		})?;
 
 	let mut Matches:Vec<TextMatch> = Vec::new();
 
-	for FileMatch in Results.as_array().map(|A| A.as_slice()).unwrap_or_default() {
-		let Resource = FileMatch.get("resource").and_then(|R| R.as_str()).unwrap_or("");
+	for FileMatch in
+		Results.as_array().map(|A| A.as_slice()).unwrap_or_default()
+	{
+		let Resource =
+			FileMatch.get("resource").and_then(|R| R.as_str()).unwrap_or("");
 
 		if Resource.is_empty() {
 			continue;
@@ -55,11 +71,16 @@ pub async fn Fn(
 			.unwrap_or_default();
 
 		for Match in FileMatches {
-			let Preview = Match.get("preview").and_then(|P| P.as_str()).unwrap_or("");
+			let Preview =
+				Match.get("preview").and_then(|P| P.as_str()).unwrap_or("");
 
 			// `lineNumber` is 1-based from the provider; proto positions
 			// are 0-based.
-			let Line = Match.get("lineNumber").and_then(|L| L.as_u64()).unwrap_or(1).saturating_sub(1) as u32;
+			let Line = Match
+				.get("lineNumber")
+				.and_then(|L| L.as_u64())
+				.unwrap_or(1)
+				.saturating_sub(1) as u32;
 
 			let Columns = Match
 				.get("columns")
@@ -76,8 +97,10 @@ pub async fn Fn(
 					.iter()
 					.map(|C| {
 						(
-							C.get("start").and_then(|S| S.as_u64()).unwrap_or(0) as u32,
-							C.get("end").and_then(|E| E.as_u64()).unwrap_or(0) as u32,
+							C.get("start").and_then(|S| S.as_u64()).unwrap_or(0)
+								as u32,
+							C.get("end").and_then(|E| E.as_u64()).unwrap_or(0)
+								as u32,
 						)
 					})
 					.collect()

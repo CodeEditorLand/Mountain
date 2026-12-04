@@ -16,9 +16,16 @@
 use serde_json::{Value, json};
 use tauri::AppHandle;
 
-use crate::{IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters,
+	dev_log,
+};
 
-pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Args:Vec<Value>,
+) -> Result<Value, String> {
 	use tauri_plugin_dialog::DialogExt;
 
 	dev_log!("folder", "showOpenDialog: {:?}", Args);
@@ -27,12 +34,22 @@ pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, S
 	// element regardless of how the renderer was invoked. Searching by
 	// shape (`first object with a 'properties' or 'filters' field`) keeps
 	// us robust against VS Code versions that pass an extra prefix arg.
-	let Options = Args.iter().rev().find(|V| V.is_object()).cloned().unwrap_or(Value::Null);
+	let Options = Args
+		.iter()
+		.rev()
+		.find(|V| V.is_object())
+		.cloned()
+		.unwrap_or(Value::Null);
 
 	let Properties:Vec<String> = Options
 		.get("properties")
 		.and_then(Value::as_array)
-		.map(|Array| Array.iter().filter_map(|V| V.as_str().map(str::to_string)).collect())
+		.map(|Array| {
+			Array
+				.iter()
+				.filter_map(|V| V.as_str().map(str::to_string))
+				.collect()
+		})
 		.unwrap_or_default();
 
 	let IsFolder = Properties.iter().any(|P| P == "openDirectory");
@@ -45,7 +62,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, S
 		.unwrap_or(if IsFolder { "Open Folder" } else { "Open File" })
 		.to_string();
 
-	let DefaultPath = Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
+	let DefaultPath =
+		Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
 
 	let Filters = ParseDialogFilters(&Options);
 
@@ -64,7 +82,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, S
 		// folder pickers if filters are set on some platforms.
 		if !IsFolder {
 			for Filter in &FiltersForThread {
-				let ExtRefs:Vec<&str> = Filter.Extensions.iter().map(String::as_str).collect();
+				let ExtRefs:Vec<&str> =
+					Filter.Extensions.iter().map(String::as_str).collect();
 
 				Builder = Builder.add_filter(&Filter.Name, &ExtRefs);
 			}
@@ -79,7 +98,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, S
 					.map(|P| P.to_string())
 					.collect()
 			} else {
-				Builder.blocking_pick_folder().map(|P| vec![P.to_string()]).unwrap_or_default()
+				Builder
+					.blocking_pick_folder()
+					.map(|P| vec![P.to_string()])
+					.unwrap_or_default()
 			}
 		} else if IsMultiple {
 			Builder
@@ -89,7 +111,10 @@ pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, S
 				.map(|P| P.to_string())
 				.collect()
 		} else {
-			Builder.blocking_pick_file().map(|P| vec![P.to_string()]).unwrap_or_default()
+			Builder
+				.blocking_pick_file()
+				.map(|P| vec![P.to_string()])
+				.unwrap_or_default()
 		}
 	})
 	.await
@@ -102,7 +127,8 @@ pub async fn Fn(ApplicationHandle:AppHandle, Args:Vec<Value>) -> Result<Value, S
 	} else {
 		dev_log!(
 			"folder",
-			"showOpenDialog selected {} path(s) (folder={}, multi={}, filters={})",
+			"showOpenDialog selected {} path(s) (folder={}, multi={}, \
+			 filters={})",
 			Selected.len(),
 			IsFolder,
 			IsMultiple,

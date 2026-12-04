@@ -12,7 +12,10 @@ use ring::{
 };
 use serde_json::{Value, json};
 
-use crate::{IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string, dev_log};
+use crate::{
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	dev_log,
+};
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
@@ -22,9 +25,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(json!(""));
 	}
 
-	let KeyBytes = DeriveKey().map_err(|E| format!("encryption:encrypt unavailable - {E}"))?;
+	let KeyBytes = DeriveKey()
+		.map_err(|E| format!("encryption:encrypt unavailable - {E}"))?;
 
-	let UnboundK = UnboundKey::new(&AES_256_GCM, &KeyBytes).map_err(|E| format!("encrypt key: {E:?}"))?;
+	let UnboundK = UnboundKey::new(&AES_256_GCM, &KeyBytes)
+		.map_err(|E| format!("encrypt key: {E:?}"))?;
 
 	let Key = LessSafeKey::new(UnboundK);
 

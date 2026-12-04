@@ -7,12 +7,21 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_val;
 
-pub async fn Fn(ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let Options = arg_val(&Arguments, 0);
 
-	let Title = Options.get("title").and_then(Value::as_str).unwrap_or("Save").to_string();
+	let Title = Options
+		.get("title")
+		.and_then(Value::as_str)
+		.unwrap_or("Save")
+		.to_string();
 
-	let DefaultPath = Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
+	let DefaultPath =
+		Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
 
 	let Handle = ApplicationHandle.clone();
 

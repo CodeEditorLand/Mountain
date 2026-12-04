@@ -29,20 +29,31 @@ use crate::{
 
 static WATCH_HANDLE_SEQ:AtomicU64 = AtomicU64::new(1);
 
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let ResourceArg = Arguments.get(0).ok_or("file:watch: missing resource")?;
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
 	let Opts = Arguments.get(1).and_then(Value::as_object);
 
-	let IsRecursive = Opts.and_then(|O| O.get("recursive")).and_then(Value::as_bool).unwrap_or(false);
+	let IsRecursive = Opts
+		.and_then(|O| O.get("recursive"))
+		.and_then(Value::as_bool)
+		.unwrap_or(false);
 
-	let Pattern:Option<String> = Opts.and_then(|O| O.get("excludes")).and_then(Value::as_array).and_then(|Arr| {
-		let Globs:Vec<&str> = Arr.iter().filter_map(Value::as_str).collect();
+	let Pattern:Option<String> = Opts
+		.and_then(|O| O.get("excludes"))
+		.and_then(Value::as_array)
+		.and_then(|Arr| {
+			let Globs:Vec<&str> =
+				Arr.iter().filter_map(Value::as_str).collect();
 
-		if Globs.is_empty() { None } else { Some(Globs.join("|")) }
-	});
+			if Globs.is_empty() { None } else { Some(Globs.join("|")) }
+		});
 
 	let Handle = WATCH_HANDLE_SEQ.fetch_add(1, Ordering::Relaxed).to_string();
 

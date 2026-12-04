@@ -1,11 +1,16 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
-	MethodName == "$resolveCustomEditor" || MethodName.starts_with("$webview:") || MethodName.starts_with("webview.")
+	MethodName == "$resolveCustomEditor"
+		|| MethodName.starts_with("$webview:")
+		|| MethodName.starts_with("webview.")
 }
 
 use std::sync::Arc;
 
-use CommonLibrary::{CustomEditor::CustomEditorProvider::CustomEditorProvider, Environment::Requires::Requires};
+use CommonLibrary::{
+	CustomEditor::CustomEditorProvider::CustomEditorProvider,
+	Environment::Requires::Requires,
+};
 use serde_json::{Value, json};
 use tauri::Runtime;
 use url::Url;
@@ -21,7 +26,11 @@ use crate::{
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$webview:create"
 		| "webview.create"
@@ -34,7 +43,11 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 		| "webview.unregisterView"
 		| "webview.registerCustomEditor"
 		| "webview.unregisterCustomEditor" => {
-			dev_log!("ipc", "[WebviewEffect] dispatch-enter method={}", MethodName);
+			dev_log!(
+				"ipc",
+				"[WebviewEffect] dispatch-enter method={}",
+				MethodName
+			);
 
 			let Method = MethodName.to_string();
 
@@ -43,7 +56,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				let Method = Method.clone();
 
-				let RawSuffix = Method.trim_start_matches("$webview:").trim_start_matches("webview.");
+				let RawSuffix = Method
+					.trim_start_matches("$webview:")
+					.trim_start_matches("webview.");
 
 				let Suffix:&str = match RawSuffix {
 					"setHtml" => "set-html",
@@ -59,7 +74,10 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					} else {
 						let mut Object = serde_json::Map::new();
 
-						Object.insert("method".to_string(), Value::String(Method.clone()));
+						Object.insert(
+							"method".to_string(),
+							Value::String(Method.clone()),
+						);
 
 						Object.insert("handle".to_string(), First.clone());
 
@@ -69,7 +87,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 							let Alias = match Method.as_str() {
 								"webview.setHtml" => "html",
 								"webview.postMessage" => "message",
-								"webview.registerView" | "webview.unregisterView" => "viewId",
+								"webview.registerView"
+								| "webview.unregisterView" => "viewId",
 								"webview.registerCustomEditor"
 								| "webview.unregisterCustomEditor"
 								| "webview.create" => "viewType",
@@ -80,7 +99,10 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 							if Method.as_str() == "webview.create" {
 								if let Some(Third) = Parameters.get(2) {
-									Object.insert("title".to_string(), Third.clone());
+									Object.insert(
+										"title".to_string(),
+										Third.clone(),
+									);
 								}
 							}
 						}
@@ -96,8 +118,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				let EventName = format!("sky://webview/{}", Suffix);
 
-				if let Err(Error) = LogSkyEmit(&run_time.Environment.ApplicationHandle, &EventName, &Payload) {
-					dev_log!("ipc", "warn: [WebviewEffect] emit {} failed: {}", EventName, Error);
+				if let Err(Error) = LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
+					&EventName,
+					&Payload,
+				) {
+					dev_log!(
+						"ipc",
+						"warn: [WebviewEffect] emit {} failed: {}",
+						EventName,
+						Error
+					);
 				}
 
 				Ok(json!(null))
@@ -106,7 +137,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"$resolveCustomEditor" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn CustomEditorProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn CustomEditorProvider> =
+					run_time.Environment.Require();
 
 				let view_type = string_at(&Parameters, 0);
 
@@ -125,11 +157,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				if resource_uri_str.is_empty() {
 					dev_log!(
 						"grpc",
-						"warn: [$resolveCustomEditor] empty resource URI view_type={}",
+						"warn: [$resolveCustomEditor] empty resource URI \
+						 view_type={}",
 						view_type
 					);
 
-					return Err(format!("$resolveCustomEditor: empty resource URI for view_type={}", view_type));
+					return Err(format!(
+						"$resolveCustomEditor: empty resource URI for \
+						 view_type={}",
+						view_type
+					));
 				}
 
 				let resource_uri = match Url::parse(resource_uri_str) {
@@ -137,14 +174,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					Err(parse_err) => {
 						dev_log!(
 							"grpc",
-							"warn: [$resolveCustomEditor] invalid URI uri={} err={} view_type={}",
+							"warn: [$resolveCustomEditor] invalid URI uri={} \
+							 err={} view_type={}",
 							resource_uri_str,
 							parse_err,
 							view_type
 						);
 
 						return Err(format!(
-							"$resolveCustomEditor: invalid resource URI '{}': {}",
+							"$resolveCustomEditor: invalid resource URI '{}': \
+							 {}",
 							resource_uri_str, parse_err
 						));
 					},
@@ -155,19 +194,25 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				if webview_handle.is_empty() {
 					dev_log!(
 						"grpc",
-						"warn: [$resolveCustomEditor] empty webview handle uri={} view_type={}",
+						"warn: [$resolveCustomEditor] empty webview handle \
+						 uri={} view_type={}",
 						resource_uri_str,
 						view_type
 					);
 
 					return Err(format!(
-						"$resolveCustomEditor: empty webview handle for view_type={} uri={}",
+						"$resolveCustomEditor: empty webview handle for \
+						 view_type={} uri={}",
 						view_type, resource_uri_str
 					));
 				}
 
 				provider
-					.ResolveCustomEditor(view_type, resource_uri, webview_handle)
+					.ResolveCustomEditor(
+						view_type,
+						resource_uri,
+						webview_handle,
+					)
 					.await
 					.map(|_| json!(null))
 					.map_err(|e| e.to_string())

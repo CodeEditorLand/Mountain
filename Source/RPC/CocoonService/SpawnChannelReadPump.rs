@@ -19,7 +19,12 @@ pub(crate) fn Fn(
 
 	OutTx:mpsc::Sender<::Vine::Generated::Envelope>,
 ) {
-	use ::Vine::Generated::{Envelope, GenericResponse, RpcError, envelope::Payload};
+	use ::Vine::Generated::{
+		Envelope,
+		GenericResponse,
+		RpcError,
+		envelope::Payload,
+	};
 	use futures_util::StreamExt;
 
 	tauri::async_runtime::spawn(async move {
@@ -27,7 +32,12 @@ pub(crate) fn Fn(
 			let Frame = match FrameResult {
 				Ok(F) => F,
 				Err(Status) => {
-					dev_log!("cocoon", "[CocoonService] channel_id={} inbound error: {}", ChannelId, Status);
+					dev_log!(
+						"cocoon",
+						"[CocoonService] channel_id={} inbound error: {}",
+						ChannelId,
+						Status
+					);
 
 					break;
 				},
@@ -41,7 +51,11 @@ pub(crate) fn Fn(
 			match Payload {
 				Payload::Notification(N) => {
 					// Reuse the unary notification dispatcher verbatim.
-					let _ = super::GenericNotification::Dispatcher::Fn(&Service, tonic::Request::new(N)).await;
+					let _ = super::GenericNotification::Dispatcher::Fn(
+						&Service,
+						tonic::Request::new(N),
+					)
+					.await;
 				},
 				Payload::Request(R) => {
 					let RequestId = R.request_identifier;
@@ -50,23 +64,34 @@ pub(crate) fn Fn(
 					// into a Response envelope and push it back.
 					let Wrapped = tonic::Request::new(R);
 
-					let Response = match super::GenericRequest::Dispatcher::Fn(&Service, Wrapped).await {
+					let Response = match super::GenericRequest::Dispatcher::Fn(
+						&Service, Wrapped,
+					)
+					.await
+					{
 						Ok(GrpcResponse) => {
 							let Inner = GrpcResponse.into_inner();
 
-							Envelope { payload:Some(Payload::Response(Inner)), channel_id:ChannelId }
+							Envelope {
+								payload:Some(Payload::Response(Inner)),
+								channel_id:ChannelId,
+							}
 						},
 						Err(Status) => {
 							Envelope {
-								payload:Some(Payload::Response(GenericResponse {
-									request_identifier:RequestId,
-									result:Vec::new(),
-									error:Some(RpcError {
-										code:Status.code() as i32,
-										message:Status.message().to_string(),
-										data:Vec::new(),
-									}),
-								})),
+								payload:Some(Payload::Response(
+									GenericResponse {
+										request_identifier:RequestId,
+										result:Vec::new(),
+										error:Some(RpcError {
+											code:Status.code() as i32,
+											message:Status
+												.message()
+												.to_string(),
+											data:Vec::new(),
+										}),
+									},
+								)),
 								channel_id:ChannelId,
 							}
 						},
@@ -82,7 +107,8 @@ pub(crate) fn Fn(
 					// unexpected; drop silently.
 					dev_log!(
 						"cocoon",
-						"[CocoonService] channel_id={} unexpected Response frame; ignored",
+						"[CocoonService] channel_id={} unexpected Response \
+						 frame; ignored",
 						ChannelId
 					);
 				},

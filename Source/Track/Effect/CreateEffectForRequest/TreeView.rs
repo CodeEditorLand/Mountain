@@ -1,5 +1,7 @@
 /// matches.
-pub fn Matches(MethodName:&str) -> bool { MethodName.starts_with("$tree:") || MethodName.starts_with("tree.") }
+pub fn Matches(MethodName:&str) -> bool {
+	MethodName.starts_with("$tree:") || MethodName.starts_with("tree.")
+}
 
 use std::sync::Arc;
 
@@ -15,25 +17,38 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{str_at, string_at, val_at},
+		CreateEffectForRequest::Utilities::Params::{
+			str_at,
+			string_at,
+			val_at,
+		},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$tree:register" | "tree.register" => {
 			crate::effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let provider:Arc<dyn TreeViewProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn TreeViewProvider> =
+					run_time.Environment.Require();
 
 				let first = str_at(&Parameters, 0);
 
 				let (ViewId, Options) = if Parameters.get(2).is_some() {
-					let vid = Parameters.get(1).and_then(Value::as_str).unwrap_or(first).to_string();
+					let vid = Parameters
+						.get(1)
+						.and_then(Value::as_str)
+						.unwrap_or(first)
+						.to_string();
 
 					let opts = val_at(&Parameters, 2);
 
@@ -48,7 +63,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				dev_log!("tree-view", "[TreeView] register view={}", ViewId);
 
-				let Result = provider.RegisterTreeDataProvider(ViewId.clone(), Options.clone()).await;
+				let Result = provider
+					.RegisterTreeDataProvider(ViewId.clone(), Options.clone())
+					.await;
 
 				dev_log!(
 					"tree-view",
@@ -63,7 +80,12 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						SkyEvent::TreeViewCreate.AsStr(),
 						json!({ "viewId": ViewId, "options": Options }),
 					) {
-						dev_log!("tree-view", "warn: [TreeView] emit failed view={}: {}", ViewId, Error);
+						dev_log!(
+							"tree-view",
+							"warn: [TreeView] emit failed view={}: {}",
+							ViewId,
+							Error
+						);
 					}
 				}
 
@@ -81,9 +103,11 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				dev_log!("tree-view", "[TreeView] unregister view={}", ViewId);
 
-				let provider:Arc<dyn TreeViewProvider> = run_time.Environment.Require();
+				let provider:Arc<dyn TreeViewProvider> =
+					run_time.Environment.Require();
 
-				let Result = provider.UnregisterTreeDataProvider(ViewId.clone()).await;
+				let Result =
+					provider.UnregisterTreeDataProvider(ViewId.clone()).await;
 
 				if Result.is_ok() {
 					if let Err(Error) = LogSkyEmit(
@@ -91,7 +115,12 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						SkyEvent::TreeViewDispose.AsStr(),
 						json!({ "viewId": ViewId }),
 					) {
-						dev_log!("tree-view", "warn: [TreeView] dispose emit failed view={}: {}", ViewId, Error);
+						dev_log!(
+							"tree-view",
+							"warn: [TreeView] dispose emit failed view={}: {}",
+							ViewId,
+							Error
+						);
 					}
 				}
 
@@ -115,10 +144,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					})
 				};
 
-				if let Err(Error) =
-					LogSkyEmit(&run_time.Environment.ApplicationHandle, "sky://tree-view/reveal", Payload)
-				{
-					dev_log!("tree-view", "warn: [TreeView] reveal emit failed: {}", Error);
+				if let Err(Error) = LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
+					"sky://tree-view/reveal",
+					Payload,
+				) {
+					dev_log!(
+						"tree-view",
+						"warn: [TreeView] reveal emit failed: {}",
+						Error
+					);
 				}
 
 				Ok(json!(null))

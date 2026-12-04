@@ -21,7 +21,10 @@ use crate::dev_log;
 /// scheduler; outside a multi-thread runtime it runs inline.
 pub(crate) fn Fn(Port:u16) {
 	match tokio::runtime::Handle::try_current() {
-		Ok(Handle) if Handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread => {
+		Ok(Handle)
+			if Handle.runtime_flavor()
+				== tokio::runtime::RuntimeFlavor::MultiThread =>
+		{
 			tokio::task::block_in_place(|| SweepBlocking(Port));
 		},
 
@@ -36,18 +39,25 @@ fn SweepBlocking(Port:u16) {
 
 	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
 	// immediately; a clean port is ECONNREFUSED and returns instantly.
-	let Probe =
-		TcpStream::connect_timeout(&Addr.parse().expect("valid socket addr literal"), Duration::from_millis(200));
+	let Probe = TcpStream::connect_timeout(
+		&Addr.parse().expect("valid socket addr literal"),
+		Duration::from_millis(200),
+	);
 
 	if Probe.is_err() {
-		dev_log!("cocoon", "[CocoonSweep] Port {} is clean (no prior listener).", Port);
+		dev_log!(
+			"cocoon",
+			"[CocoonSweep] Port {} is clean (no prior listener).",
+			Port
+		);
 
 		return;
 	}
 
 	dev_log!(
 		"cocoon",
-		"[CocoonSweep] Port {} has a listener - attempting to resolve owner via lsof.",
+		"[CocoonSweep] Port {} has a listener - attempting to resolve owner \
+		 via lsof.",
 		Port
 	);
 
@@ -62,7 +72,8 @@ fn SweepBlocking(Port:u16) {
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; Cocoon spawn may fail with EADDRINUSE.",
+				"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; \
+				 Cocoon spawn may fail with EADDRINUSE.",
 				Error
 			);
 
@@ -71,19 +82,24 @@ fn SweepBlocking(Port:u16) {
 	};
 
 	if !Output.status.success() {
-		dev_log!("cocoon", "warn: [CocoonSweep] lsof exited non-zero. Skipping sweep.");
+		dev_log!(
+			"cocoon",
+			"warn: [CocoonSweep] lsof exited non-zero. Skipping sweep."
+		);
 
 		return;
 	}
 
 	let Stdout = String::from_utf8_lossy(&Output.stdout);
 
-	let Pids:Vec<i32> = Stdout.lines().filter_map(|L| L.trim().parse::<i32>().ok()).collect();
+	let Pids:Vec<i32> =
+		Stdout.lines().filter_map(|L| L.trim().parse::<i32>().ok()).collect();
 
 	if Pids.is_empty() {
 		dev_log!(
 			"cocoon",
-			"warn: [CocoonSweep] Port {} answered but lsof found no LISTEN PID - giving up.",
+			"warn: [CocoonSweep] Port {} answered but lsof found no LISTEN \
+			 PID - giving up.",
 			Port
 		);
 
@@ -98,7 +114,8 @@ fn SweepBlocking(Port:u16) {
 		if Pid == SelfPid {
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonSweep] Port {} owned by Mountain itself (PID {}); refusing to kill.",
+				"warn: [CocoonSweep] Port {} owned by Mountain itself (PID \
+				 {}); refusing to kill.",
 				Port,
 				Pid
 			);
@@ -106,9 +123,14 @@ fn SweepBlocking(Port:u16) {
 			continue;
 		}
 
-		dev_log!("cocoon", "[CocoonSweep] Killing stale PID {} (SIGTERM).", Pid);
+		dev_log!(
+			"cocoon",
+			"[CocoonSweep] Killing stale PID {} (SIGTERM).",
+			Pid
+		);
 
-		let _ = std::process::Command::new("kill").arg(Pid.to_string()).status();
+		let _ =
+			std::process::Command::new("kill").arg(Pid.to_string()).status();
 
 		std::thread::sleep(Duration::from_millis(500));
 
@@ -120,9 +142,15 @@ fn SweepBlocking(Port:u16) {
 			.unwrap_or(false);
 
 		if StillAlive {
-			dev_log!("cocoon", "warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.", Pid);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",
+				Pid
+			);
 
-			let _ = std::process::Command::new("kill").args(["-9", &Pid.to_string()]).status();
+			let _ = std::process::Command::new("kill")
+				.args(["-9", &Pid.to_string()])
+				.status();
 
 			std::thread::sleep(Duration::from_millis(200));
 		}

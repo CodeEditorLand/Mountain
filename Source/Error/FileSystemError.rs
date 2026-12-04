@@ -66,9 +66,12 @@ impl FileSystemError {
 		let path = path.into();
 
 		Self::FileNotFound {
-			context:ErrorContext::new(format!("File not found: {}", path.display()))
-				.with_kind(ErrorKind::FileSystem)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"File not found: {}",
+				path.display()
+			))
+			.with_kind(ErrorKind::FileSystem)
+			.with_severity(ErrorSeverity::Error),
 
 			path,
 		}
@@ -79,16 +82,25 @@ impl FileSystemError {
 		let path = path.into();
 
 		Self::PermissionDenied {
-			context:ErrorContext::new(format!("Permission denied: {}", path.display()))
-				.with_kind(ErrorKind::FileSystem)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Permission denied: {}",
+				path.display()
+			))
+			.with_kind(ErrorKind::FileSystem)
+			.with_severity(ErrorSeverity::Error),
 
 			path,
 		}
 	}
 
 	/// Create an I/O error.
-	pub fn io_error(operation:impl Into<String>, path:Option<PathBuf>, message:impl Into<String>) -> Self {
+	pub fn io_error(
+		operation:impl Into<String>,
+
+		path:Option<PathBuf>,
+
+		message:impl Into<String>,
+	) -> Self {
 		let operation_str = operation.into();
 
 		Self::IOError {
@@ -108,9 +120,12 @@ impl FileSystemError {
 		let path = path.into();
 
 		Self::InvalidPath {
-			context:ErrorContext::new(format!("Invalid path: {}", path.display()))
-				.with_kind(ErrorKind::FileSystem)
-				.with_severity(ErrorSeverity::Error),
+			context:ErrorContext::new(format!(
+				"Invalid path: {}",
+				path.display()
+			))
+			.with_kind(ErrorKind::FileSystem)
+			.with_severity(ErrorSeverity::Error),
 
 			path,
 		}
@@ -155,9 +170,13 @@ impl fmt::Display for FileSystemError {
 impl StdError for FileSystemError {}
 
 impl From<FileSystemError> for MountainError {
-	fn from(err:FileSystemError) -> Self { MountainError::new(err.context().clone()).with_source(err.to_string()) }
+	fn from(err:FileSystemError) -> Self {
+		MountainError::new(err.context().clone()).with_source(err.to_string())
+	}
 }
 
 impl From<std::io::Error> for FileSystemError {
-	fn from(err:std::io::Error) -> Self { Self::io_error("I/O operation", None, err.to_string()) }
+	fn from(err:std::io::Error) -> Self {
+		Self::io_error("I/O operation", None, err.to_string())
+	}
 }

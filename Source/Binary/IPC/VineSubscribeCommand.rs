@@ -53,7 +53,9 @@ pub struct NotificationFramePayload {
 /// Returns the current subscriber count (post-subscribe) so the
 /// frontend can verify the channel is registered.
 #[tauri::command]
-pub async fn vine_subscribe_notifications(channel:Channel<NotificationFramePayload>) -> Result<usize, String> {
+pub async fn vine_subscribe_notifications(
+	channel:Channel<NotificationFramePayload>,
+) -> Result<usize, String> {
 	let mut Receiver = SubscribeNotifications();
 
 	let SubscriberCount = ::Vine::Client::SubscriberCount::Fn();
@@ -80,7 +82,12 @@ pub async fn vine_subscribe_notifications(channel:Channel<NotificationFramePaylo
 						Err(Error) => {
 							// Channel closed - the webview disposed its
 							// subscription. Exit the drain task.
-							dev_log!("grpc", "[VineSubscribe] channel closed ({}); ending drain task", Error);
+							dev_log!(
+								"grpc",
+								"[VineSubscribe] channel closed ({}); ending \
+								 drain task",
+								Error
+							);
 
 							break;
 						},
@@ -90,7 +97,10 @@ pub async fn vine_subscribe_notifications(channel:Channel<NotificationFramePaylo
 					// Subscriber fell behind; drop-oldest semantics.
 					// Surface the gap count so the consumer can decide
 					// whether to refresh state.
-					::Vine::Client::Shared::ReportNotificationLag("VineSubscribeCommand(webview)", N);
+					::Vine::Client::Shared::ReportNotificationLag(
+						"VineSubscribeCommand(webview)",
+						N,
+					);
 				},
 				Err(tokio::sync::broadcast::error::RecvError::Closed) => {
 					// Producer side closed (process shutdown).
@@ -107,4 +117,6 @@ pub async fn vine_subscribe_notifications(channel:Channel<NotificationFramePaylo
 /// Useful from the frontend for verifying that prior subscriptions
 /// haven't leaked across reloads.
 #[tauri::command]
-pub async fn vine_subscriber_count() -> Result<usize, String> { Ok(::Vine::Client::SubscriberCount::Fn()) }
+pub async fn vine_subscriber_count() -> Result<usize, String> {
+	Ok(::Vine::Client::SubscriberCount::Fn())
+}

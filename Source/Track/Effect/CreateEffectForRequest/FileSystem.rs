@@ -23,13 +23,20 @@ use std::sync::Arc;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use CommonLibrary::{
 	Environment::Requires::Requires,
-	FileSystem::{FileSystemReader::FileSystemReader, FileSystemWriter::FileSystemWriter},
+	FileSystem::{
+		FileSystemReader::FileSystemReader,
+		FileSystemWriter::FileSystemWriter,
+	},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{bool_at, str_at, strip_file_uri},
+	CreateEffectForRequest::Utilities::Params::{
+		bool_at,
+		str_at,
+		strip_file_uri,
+	},
 	MappedEffectType::MappedEffect,
 };
 
@@ -46,7 +53,11 @@ fn require_non_empty_path(method:&str, path:&str) -> Result<(), String> {
 }
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"FileSystem.ReadFile" => {
 			crate::effect!(run_time, {
@@ -61,13 +72,14 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// schema list so the language server does not
 				// spin retrying.
 				if path_str.starts_with("vscode://schemas-associations/") {
-					let payload =
-						serde_json::to_vec(&json!({ "schemas": [] })).unwrap_or_else(|_| b"{\"schemas\":[]}".to_vec());
+					let payload = serde_json::to_vec(&json!({ "schemas": [] }))
+						.unwrap_or_else(|_| b"{\"schemas\":[]}".to_vec());
 
 					return Ok(json!(payload));
 				}
 
-				let fs_reader:Arc<dyn FileSystemReader> = run_time.Environment.Require();
+				let fs_reader:Arc<dyn FileSystemReader> =
+					run_time.Environment.Require();
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
@@ -96,19 +108,25 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				//     Int8Array serializers, causing silent data corruption
 				let content_bytes = match content {
 					Some(Value::String(s)) => {
-						STANDARD
-							.decode(&s)
-							.map_err(|e| format!("FileSystem.WriteFile: base64 decode failed: {}", e))?
+						STANDARD.decode(&s).map_err(|e| {
+							format!(
+								"FileSystem.WriteFile: base64 decode failed: \
+								 {}",
+								e
+							)
+						})?
 					},
 					Some(Value::Array(_)) => {
-						return Err(
-							"FileSystem.WriteFile: content must be base64-encoded string, not byte array".to_string()
-						);
+						return Err("FileSystem.WriteFile: content must be \
+						            base64-encoded string, not byte array"
+							.to_string());
 					},
+
 					_ => vec![],
 				};
 
-				let fs_writer:Arc<dyn FileSystemWriter> = run_time.Environment.Require();
+				let fs_writer:Arc<dyn FileSystemWriter> =
+					run_time.Environment.Require();
 
 				fs_writer
 					.WriteFile(&path, content_bytes, true, true)
@@ -124,7 +142,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				require_non_empty_path("FileSystem.ReadDirectory", path_str)?;
 
-				let fs_reader:Arc<dyn FileSystemReader> = run_time.Environment.Require();
+				let fs_reader:Arc<dyn FileSystemReader> =
+					run_time.Environment.Require();
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
@@ -144,7 +163,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// ReadFile, WriteFile, ReadDirectory ordering.
 				require_non_empty_path("FileSystem.Stat", path_str)?;
 
-				let fs_reader:Arc<dyn FileSystemReader> = run_time.Environment.Require();
+				let fs_reader:Arc<dyn FileSystemReader> =
+					run_time.Environment.Require();
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
@@ -158,7 +178,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"FileSystem.CreateDirectory" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> = run_time.Environment.Require();
+				let fs_writer:Arc<dyn FileSystemWriter> =
+					run_time.Environment.Require();
 
 				let path_str = str_at(&Parameters, 0);
 
@@ -174,7 +195,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"FileSystem.Delete" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> = run_time.Environment.Require();
+				let fs_writer:Arc<dyn FileSystemWriter> =
+					run_time.Environment.Require();
 
 				let path_str = str_at(&Parameters, 0);
 
@@ -192,7 +214,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"FileSystem.Rename" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> = run_time.Environment.Require();
+				let fs_writer:Arc<dyn FileSystemWriter> =
+					run_time.Environment.Require();
 
 				let source = str_at(&Parameters, 0);
 
@@ -212,7 +235,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 		"FileSystem.Copy" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> = run_time.Environment.Require();
+				let fs_writer:Arc<dyn FileSystemWriter> =
+					run_time.Environment.Require();
 
 				let source = str_at(&Parameters, 0);
 

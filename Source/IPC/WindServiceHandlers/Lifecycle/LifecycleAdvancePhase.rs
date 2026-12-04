@@ -49,14 +49,16 @@ pub async fn Fn(
 				if let Err(Error) = MainWindow.show() {
 					dev_log!(
 						"lifecycle",
-						"warn: [Lifecycle] main window show() failed on phase {}: {}",
+						"warn: [Lifecycle] main window show() failed on phase \
+						 {}: {}",
 						NewPhase,
 						Error
 					);
 				} else {
 					dev_log!(
 						"lifecycle",
-						"[Lifecycle] main window revealed on phase {} (hidden-until-ready)",
+						"[Lifecycle] main window revealed on phase {} \
+						 (hidden-until-ready)",
 						NewPhase
 					);
 

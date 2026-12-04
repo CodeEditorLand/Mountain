@@ -7,7 +7,11 @@ use ::Vine::Generated::{Empty, TerminalDataNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:TerminalDataNotification) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:TerminalDataNotification,
+) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Terminal data for {}: {} bytes",
@@ -17,10 +21,10 @@ pub async fn Fn(Service:&CocoonServiceImpl, Request:TerminalDataNotification) ->
 
 	let DataString = String::from_utf8_lossy(&Request.data).to_string();
 
-	let _ = Service
-		.environment
-		.ApplicationHandle
-		.emit("sky://terminal/data", json!({ "id": Request.terminal_id, "data": DataString }));
+	let _ = Service.environment.ApplicationHandle.emit(
+		"sky://terminal/data",
+		json!({ "id": Request.terminal_id, "data": DataString }),
+	);
 
 	Ok(Response::new(Empty {}))
 }

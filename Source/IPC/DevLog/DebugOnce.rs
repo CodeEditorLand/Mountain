@@ -13,7 +13,9 @@ use crate::IPC::DevLog::{IsEnabled, WriteToFile};
 
 static DEBUG_ONCE_KEYS:OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
 
-fn DebugOnceKeys() -> &'static Mutex<HashSet<String>> { DEBUG_ONCE_KEYS.get_or_init(|| Mutex::new(HashSet::new())) }
+fn DebugOnceKeys() -> &'static Mutex<HashSet<String>> {
+	DEBUG_ONCE_KEYS.get_or_init(|| Mutex::new(HashSet::new()))
+}
 
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {
 	if let Ok(mut Keys) = DebugOnceKeys().lock() {

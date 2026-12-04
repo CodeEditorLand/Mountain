@@ -12,10 +12,14 @@ impl Struct {
 	pub fn new() -> Self { Self { config:HashMap::new() } }
 
 	/// Look up a configuration value by key.
-	pub fn get(&self, Key:&str) -> Option<&serde_json::Value> { self.config.get(Key) }
+	pub fn get(&self, Key:&str) -> Option<&serde_json::Value> {
+		self.config.get(Key)
+	}
 
 	/// Set a configuration value by key.
-	pub fn set(&mut self, Key:String, Value:serde_json::Value) { self.config.insert(Key, Value); }
+	pub fn set(&mut self, Key:String, Value:serde_json::Value) {
+		self.config.insert(Key, Value);
+	}
 }
 
 impl Default for Struct {

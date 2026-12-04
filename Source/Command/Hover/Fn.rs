@@ -36,11 +36,12 @@ use crate::{
 /// Validates a hover request
 fn ValidateRequest(uri:&str, position:&Value) -> Result<HoverRequest, String> {
 	// Parse URI
-	let document_uri = Url::parse(uri).map_err(|e| format!("Invalid URI: {}", e))?;
+	let document_uri =
+		Url::parse(uri).map_err(|e| format!("Invalid URI: {}", e))?;
 
 	// Parse position from JSON value
-	let position_dto:Position =
-		serde_json::from_value(position.clone()).map_err(|e| format!("Invalid position: {}", e))?;
+	let position_dto:Position = serde_json::from_value(position.clone())
+		.map_err(|e| format!("Invalid position: {}", e))?;
 
 	Ok(HoverRequest { uri:document_uri.to_string(), position:position_dto })
 }
@@ -54,14 +55,26 @@ fn ValidateRequest(uri:&str, position:&Value) -> Result<HoverRequest, String> {
 /// * `position` - The position in the document to get hover for
 /// # Returns
 /// Returns a `HoverResponse` containing the hover contents, or an error string.
-pub async fn Hover(application_handle:AppHandle<Wry>, uri:String, position:Value) -> Result<HoverResponse, String> {
-	dev_log!("commands", "[Hover] Providing hover for: {} at {:?}", uri, position);
+pub async fn Hover(
+	application_handle:AppHandle<Wry>,
+
+	uri:String,
+
+	position:Value,
+) -> Result<HoverResponse, String> {
+	dev_log!(
+		"commands",
+		"[Hover] Providing hover for: {} at {:?}",
+		uri,
+		position
+	);
 
 	// Validate request
 	let request = ValidateRequest(&uri, &position)?;
 
 	// Get the document URI
-	let document_uri = Url::parse(&request.uri).map_err(|e| format!("Failed to parse URI: {}", e))?;
+	let document_uri = Url::parse(&request.uri)
+		.map_err(|e| format!("Failed to parse URI: {}", e))?;
 
 	// Delegate to the provider implementation
 	// Note: This is a stub - actual implementation would call the provider
@@ -76,7 +89,11 @@ pub async fn Hover(application_handle:AppHandle<Wry>, uri:String, position:Value
 /// Internal implementation to get hover from a provider.
 /// This would typically invoke the language feature provider registry
 /// to find an appropriate provider for the document.
-async fn ProvideHover(_uri:Url, _position:Position) -> Result<HoverResponse, String> {
+async fn ProvideHover(
+	_uri:Url,
+
+	_position:Position,
+) -> Result<HoverResponse, String> {
 	// DEPENDENCY: Provider invocation requires:
 	// 1. Provider registry lookup in ApplicationState by document URI
 	// 2. RPC call to language server via CocoonService

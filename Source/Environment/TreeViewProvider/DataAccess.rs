@@ -41,24 +41,38 @@ pub(super) async fn get_children(
 	if let Some(info) = provider_info {
 		if let Some(native_provider) = info.Provider {
 			// Case 1: Native Rust provider (e.g., File Explorer)
-			return native_provider.GetChildren(view_identifier, element_handle).await;
+			return native_provider
+				.GetChildren(view_identifier, element_handle)
+				.await;
 		} else if let Some(side_car_id) = info.SideCarIdentifier {
 			// Case 2: Proxied extension provider
 			let ipc_provider:Arc<dyn IPCProvider> = env.Require();
 
-			let rpc_method = format!("{}$getChildren", ProxyTarget::ExtHostTreeView.GetTargetPrefix());
+			let rpc_method = format!(
+				"{}$getChildren",
+				ProxyTarget::ExtHostTreeView.GetTargetPrefix()
+			);
 
-			let rpc_params = serde_json::json!([view_identifier, element_handle]);
+			let rpc_params =
+				serde_json::json!([view_identifier, element_handle]);
 
 			let response = ipc_provider
-				.SendRequestToSideCar(side_car_id, rpc_method, rpc_params, 10000)
+				.SendRequestToSideCar(
+					side_car_id,
+					rpc_method,
+					rpc_params,
+					10000,
+				)
 				.await?;
 
-			return serde_json::from_value::<Vec<Value>>(response).map_err(CommonError::from);
+			return serde_json::from_value::<Vec<Value>>(response)
+				.map_err(CommonError::from);
 		}
 	}
 
-	Err(CommonError::TreeViewProviderNotFound { ViewIdentifier:view_identifier })
+	Err(CommonError::TreeViewProviderNotFound {
+		ViewIdentifier:view_identifier,
+	})
 }
 
 /// Gets the TreeItem for a given element.
@@ -88,13 +102,19 @@ pub(super) async fn get_tree_item(
 
 	if let Some(info) = provider_info {
 		if let Some(native_provider) = info.Provider {
-			return native_provider.GetTreeItem(view_identifier, element_handle).await;
+			return native_provider
+				.GetTreeItem(view_identifier, element_handle)
+				.await;
 		} else if let Some(side_car_id) = info.SideCarIdentifier {
 			let ipc_provider:Arc<dyn IPCProvider> = env.Require();
 
-			let rpc_method = format!("{}$getTreeItem", ProxyTarget::ExtHostTreeView.GetTargetPrefix());
+			let rpc_method = format!(
+				"{}$getTreeItem",
+				ProxyTarget::ExtHostTreeView.GetTargetPrefix()
+			);
 
-			let rpc_params = serde_json::json!([view_identifier, element_handle]);
+			let rpc_params =
+				serde_json::json!([view_identifier, element_handle]);
 
 			return ipc_provider
 				.SendRequestToSideCar(side_car_id, rpc_method, rpc_params, 5000)
@@ -102,5 +122,7 @@ pub(super) async fn get_tree_item(
 		}
 	}
 
-	Err(CommonError::TreeViewProviderNotFound { ViewIdentifier:view_identifier })
+	Err(CommonError::TreeViewProviderNotFound {
+		ViewIdentifier:view_identifier,
+	})
 }

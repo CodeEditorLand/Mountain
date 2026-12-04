@@ -35,7 +35,13 @@ use crate::{
 
 /// Route a swallowed IPC method to a direct native handler.
 /// Returns the JSON response to send back to Wind/Sky.
-pub async fn handle(_app_handle:&AppHandle, method:&str, args:&[Value]) -> Result<Value, String> {
+pub async fn handle(
+	_app_handle:&AppHandle,
+
+	method:&str,
+
+	args:&[Value],
+) -> Result<Value, String> {
 	match method {
 		// ── File System — direct tokio::fs ──
 		m if m.starts_with("file:read") => handle_file_read(args).await,
@@ -78,7 +84,12 @@ pub async fn handle(_app_handle:&AppHandle, method:&str, args:&[Value]) -> Resul
 		m if m.starts_with("telemetry:") => Ok(json!(null)),
 
 		// ── Unknown swallowed method ──
-		_ => Err(format!("NativeBus: no handler for swallowed method {}", method)),
+		_ => {
+			Err(format!(
+				"NativeBus: no handler for swallowed method {}",
+				method
+			))
+		},
 	}
 }
 
@@ -101,7 +112,10 @@ async fn handle_file_read(args:&[Value]) -> Result<Value, String> {
 async fn handle_file_write(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
-	let contents = args.get(1).and_then(|v| v.as_str()).ok_or("file:write missing contents")?;
+	let contents = args
+		.get(1)
+		.and_then(|v| v.as_str())
+		.ok_or("file:write missing contents")?;
 
 	dev_log!("nativebus", "file:write {} ({} bytes)", path, contents.len());
 
@@ -163,7 +177,8 @@ async fn handle_file_stat(args:&[Value]) -> Result<Value, String> {
 	};
 
 	#[cfg(not(unix))]
-	let (readonly, permissions) = (metadata.permissions().readonly(), None::<u32>);
+	let (readonly, permissions) =
+		(metadata.permissions().readonly(), None::<u32>);
 
 	let mut result = json!({
 		"isFile": is_file,
@@ -191,13 +206,13 @@ async fn handle_file_delete(args:&[Value]) -> Result<Value, String> {
 
 	if let Some(meta) = metadata {
 		if meta.is_dir() {
-			tokio::fs::remove_dir_all(&path)
-				.await
-				.map_err(|e| format!("file:delete dir failed for {}: {}", path, e))?;
+			tokio::fs::remove_dir_all(&path).await.map_err(|e| {
+				format!("file:delete dir failed for {}: {}", path, e)
+			})?;
 		} else {
-			tokio::fs::remove_file(&path)
-				.await
-				.map_err(|e| format!("file:delete file failed for {}: {}", path, e))?;
+			tokio::fs::remove_file(&path).await.map_err(|e| {
+				format!("file:delete file failed for {}: {}", path, e)
+			})?;
 		}
 	}
 
@@ -237,10 +252,13 @@ async fn handle_file_readdir(args:&[Value]) -> Result<Value, String> {
 		// Use synchronous metadata to get file type (faster, avoids
 		// another async call per entry; the OS already has the inode
 		// cached from readdir).
-		let file_type = entry.path().metadata().map(|m| m.file_type()).unwrap_or_else(|_| {
-			// Fallback: default to plain file
-			std::fs::metadata(".").map(|m| m.file_type()).unwrap()
-		});
+		let file_type =
+			entry.path().metadata().map(|m| m.file_type()).unwrap_or_else(
+				|_| {
+					// Fallback: default to plain file
+					std::fs::metadata(".").map(|m| m.file_type()).unwrap()
+				},
+			);
 
 		let is_dir = file_type.is_dir();
 
@@ -262,16 +280,32 @@ async fn handle_file_readdir(args:&[Value]) -> Result<Value, String> {
 
 // ── Terminal Handler ────────────────────────────────────────────
 
-async fn handle_terminal(app_handle:&AppHandle, method:&str, params:&Value) -> Result<Value, String> {
+async fn handle_terminal(
+	app_handle:&AppHandle,
+
+	method:&str,
+
+	params:&Value,
+) -> Result<Value, String> {
 	match method {
 		"terminal:write" => {
-			let pty_id = params.get("id").and_then(|v| v.as_u64()).ok_or("terminal:write missing id")?;
+			let pty_id = params
+				.get("id")
+				.and_then(|v| v.as_u64())
+				.ok_or("terminal:write missing id")?;
 
-			let data = params.get("data").and_then(|v| v.as_str()).unwrap_or("");
+			let data =
+				params.get("data").and_then(|v| v.as_str()).unwrap_or("");
 
-			dev_log!("nativebus", "terminal:write id={} len={}", pty_id, data.len());
+			dev_log!(
+				"nativebus",
+				"terminal:write id={} len={}",
+				pty_id,
+				data.len()
+			);
 
-			let runtime:Arc<ApplicationRunTime> = app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
+			let runtime:Arc<ApplicationRunTime> =
+				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 			runtime
 				.Environment
@@ -283,24 +317,43 @@ async fn handle_terminal(app_handle:&AppHandle, method:&str, params:&Value) -> R
 		},
 
 		"terminal:resize" => {
-			let pty_id = params.get("id").and_then(|v| v.as_u64()).ok_or("terminal:resize missing id")?;
+			let pty_id = params
+				.get("id")
+				.and_then(|v| v.as_u64())
+				.ok_or("terminal:resize missing id")?;
 
-			let cols = params.get("cols").and_then(|v| v.as_u64()).unwrap_or(80) as u16;
+			let cols = params.get("cols").and_then(|v| v.as_u64()).unwrap_or(80)
+				as u16;
 
-			let rows = params.get("rows").and_then(|v| v.as_u64()).unwrap_or(24) as u16;
+			let rows = params.get("rows").and_then(|v| v.as_u64()).unwrap_or(24)
+				as u16;
 
 			// Clamp to ≥ 1 — portable-pty crashes on 0×0
 			let cols = if cols == 0 { 1 } else { cols };
 
 			let rows = if rows == 0 { 1 } else { rows };
 
-			dev_log!("nativebus", "terminal:resize id={} {}×{}", pty_id, cols, rows);
+			dev_log!(
+				"nativebus",
+				"terminal:resize id={} {}×{}",
+				pty_id,
+				cols,
+				rows
+			);
 
-			let runtime:Arc<ApplicationRunTime> = app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
+			let runtime:Arc<ApplicationRunTime> =
+				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 			// Resize on a disposed terminal is a common race; log and swallow
-			if let Err(e) = runtime.Environment.ResizeTerminal(pty_id, cols, rows).await {
-				dev_log!("nativebus", "terminal:resize failed for id={}: {}", pty_id, e);
+			if let Err(e) =
+				runtime.Environment.ResizeTerminal(pty_id, cols, rows).await
+			{
+				dev_log!(
+					"nativebus",
+					"terminal:resize failed for id={}: {}",
+					pty_id,
+					e
+				);
 			}
 
 			Ok(json!(null))
@@ -338,7 +391,13 @@ async fn handle_dialog(_args:&[Value]) -> Result<Value, String> {
 
 // ── Status Bar Handler ──────────────────────────────────────────
 
-fn handle_statusbar(app_handle:&AppHandle, method:&str, params:&Value) -> Result<Value, String> {
+fn handle_statusbar(
+	app_handle:&AppHandle,
+
+	method:&str,
+
+	params:&Value,
+) -> Result<Value, String> {
 	match method {
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");

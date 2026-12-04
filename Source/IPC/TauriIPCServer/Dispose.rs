@@ -24,10 +24,9 @@ pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 	}
 
 	{
-		let mut is_connected = Server
-			.is_connected
-			.lock()
-			.map_err(|e| format!("Failed to access connection status: {}", e))?;
+		let mut is_connected = Server.is_connected.lock().map_err(|e| {
+			format!("Failed to access connection status: {}", e)
+		})?;
 
 		*is_connected = false;
 	}

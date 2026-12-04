@@ -36,7 +36,10 @@ use CommonLibrary::Error::CommonError::CommonError;
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::{ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO, dev_log};
+use crate::{
+	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
+	dev_log,
+};
 
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
@@ -72,39 +75,53 @@ const MAX_CACHE_AGE:Duration = Duration::from_secs(86_400);
 /// are always consistent with the extensions packed into the same .app.
 /// Returns `Ok(Some(map))` on a cache hit, `Ok(None)` when the cache is
 /// missing/stale/incompatible, and `Err(_)` only on unexpected I/O errors.
-pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, CommonError> {
+pub async fn Fn(
+	BinaryDir:&PathBuf,
+) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, CommonError>
+{
 	// Probe 1: alongside the binary (dev / repo run).
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
 
 	// Probe 2: inside .app bundle at Contents/Resources/ (bundle run).
-	let BundleCachePath = BinaryDir.join("../Resources/extensions.manifest.json");
+	let BundleCachePath =
+		BinaryDir.join("../Resources/extensions.manifest.json");
 
 	// Pick the first probe that exists, noting whether it is the bundled copy.
-	let (CachePath, IsBundled) = if tokio::fs::metadata(&DevCachePath).await.is_ok() {
-		(DevCachePath, false)
-	} else if tokio::fs::metadata(&BundleCachePath).await.is_ok() {
-		(BundleCachePath, true)
-	} else {
-		dev_log!("extensions", "[ExtensionCache] Cache not found at {}", DevCachePath.display());
+	let (CachePath, IsBundled) =
+		if tokio::fs::metadata(&DevCachePath).await.is_ok() {
+			(DevCachePath, false)
+		} else if tokio::fs::metadata(&BundleCachePath).await.is_ok() {
+			(BundleCachePath, true)
+		} else {
+			dev_log!(
+				"extensions",
+				"[ExtensionCache] Cache not found at {}",
+				DevCachePath.display()
+			);
 
-		return Ok(None);
-	};
+			return Ok(None);
+		};
 
 	// --- Freshness check (skipped for bundled caches - built with the app) ---
 	let Age = if IsBundled {
 		Duration::ZERO
 	} else {
-		let Metadata = tokio::fs::metadata(&CachePath)
-			.await
-			.map_err(|_| CommonError::Unknown { Description:"cache stat failed".into() })?;
+		let Metadata = tokio::fs::metadata(&CachePath).await.map_err(|_| {
+			CommonError::Unknown { Description:"cache stat failed".into() }
+		})?;
 
-		Metadata.modified().ok().and_then(|T| T.elapsed().ok()).unwrap_or(Duration::MAX)
+		Metadata
+			.modified()
+			.ok()
+			.and_then(|T| T.elapsed().ok())
+			.unwrap_or(Duration::MAX)
 	};
 
 	if !IsBundled && Age > MAX_CACHE_AGE {
 		dev_log!(
 			"extensions",
-			"[ExtensionCache] Cache is stale ({:.0}s > {:.0}s), falling back to live scan",
+			"[ExtensionCache] Cache is stale ({:.0}s > {:.0}s), falling back \
+			 to live scan",
 			Age.as_secs_f32(),
 			MAX_CACHE_AGE.as_secs_f32()
 		);
@@ -119,7 +136,8 @@ pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDe
 		Err(E) => {
 			dev_log!(
 				"extensions",
-				"warn: [ExtensionCache] Read failed: {}; falling back to live scan",
+				"warn: [ExtensionCache] Read failed: {}; falling back to live \
+				 scan",
 				E
 			);
 
@@ -133,7 +151,8 @@ pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDe
 		Err(E) => {
 			dev_log!(
 				"extensions",
-				"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
+				"warn: [ExtensionCache] Parse error: {}; falling back to live \
+				 scan",
 				E
 			);
 
@@ -144,7 +163,8 @@ pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDe
 	if Blob.version != 1 {
 		dev_log!(
 			"extensions",
-			"[ExtensionCache] Unsupported cache version {}; falling back to live scan",
+			"[ExtensionCache] Unsupported cache version {}; falling back to \
+			 live scan",
 			Blob.version
 		);
 
@@ -164,7 +184,8 @@ pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDe
 	}
 
 	// --- Hydrate into ExtensionDescriptionStateDTO ---
-	let mut Map:HashMap<String, ExtensionDescriptionStateDTO> = HashMap::with_capacity(Blob.extensions.len());
+	let mut Map:HashMap<String, ExtensionDescriptionStateDTO> =
+		HashMap::with_capacity(Blob.extensions.len());
 
 	for Entry in Blob.extensions {
 		let Manifest = &Entry.manifest;
@@ -173,12 +194,17 @@ pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDe
 
 		// Helpers scoped to each manifest to eliminate repeated extraction
 		// chains.
-		let str = |k:&str| Manifest.get(k).and_then(Value::as_str).map(str::to_string);
+		let str = |k:&str| {
+			Manifest.get(k).and_then(Value::as_str).map(str::to_string)
+		};
 
-		let str_or = |k:&str, d:&str| Manifest.get(k).and_then(Value::as_str).unwrap_or(d).to_string();
+		let str_or = |k:&str, d:&str| {
+			Manifest.get(k).and_then(Value::as_str).unwrap_or(d).to_string()
+		};
 
-		let arr =
-			|k:&str| -> Option<Vec<String>> { Manifest.get(k).and_then(|V| serde_json::from_value(V.clone()).ok()) };
+		let arr = |k:&str| -> Option<Vec<String>> {
+			Manifest.get(k).and_then(|V| serde_json::from_value(V.clone()).ok())
+		};
 
 		let ExtId = Entry.id.clone();
 
@@ -205,7 +231,10 @@ pub async fn Fn(BinaryDir:&PathBuf) -> Result<Option<HashMap<String, ExtensionDe
 
 			Publisher,
 
-			Engines:Manifest.get("engines").cloned().unwrap_or(serde_json::json!({})),
+			Engines:Manifest
+				.get("engines")
+				.cloned()
+				.unwrap_or(serde_json::json!({})),
 
 			Main:str("main"),
 

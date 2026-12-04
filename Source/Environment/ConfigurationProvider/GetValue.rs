@@ -32,12 +32,14 @@ pub(super) async fn get_configuration_value(
 ) -> Result<Value, CommonError> {
 	dev_log!(
 		"config",
-		"[ConfigurationProvider] Getting configuration for section: {:?} (language: {:?})",
+		"[ConfigurationProvider] Getting configuration for section: {:?} \
+		 (language: {:?})",
 		section,
 		overrides.OverrideIdentifier
 	);
 
-	let configuration_guard = environment.ApplicationState.Configuration.GlobalConfiguration.lock();
+	let configuration_guard =
+		environment.ApplicationState.Configuration.GlobalConfiguration.lock();
 
 	// Base value from merged config.
 	let base_value = match section.as_deref() {
@@ -53,7 +55,8 @@ pub(super) async fn get_configuration_value(
 					None => {
 						dev_log!(
 							"config",
-							"warn: [ConfigurationProvider] Configuration section '{}' not found in path: {:?}",
+							"warn: [ConfigurationProvider] Configuration \
+							 section '{}' not found in path: {:?}",
 							key,
 							section_path
 						);
@@ -70,12 +73,16 @@ pub(super) async fn get_configuration_value(
 	// If a language override is requested, check for `[<language>]` blocks in
 	// the merged config and overlay any matching keys on top of the base value.
 	// VS Code uses `[rust]`, `[typescript]`, etc. as top-level keys.
-	let configuration_value = if let Some(ref lang_id) = overrides.OverrideIdentifier {
+	let configuration_value = if let Some(ref lang_id) =
+		overrides.OverrideIdentifier
+	{
 		let lang = lang_id.as_str();
 
 		let lang_block_key = format!("[{}]", lang);
 
-		if let Some(lang_block) = configuration_guard.get(&lang_block_key).and_then(|v| v.as_object()) {
+		if let Some(lang_block) =
+			configuration_guard.get(&lang_block_key).and_then(|v| v.as_object())
+		{
 			match section.as_deref() {
 				None => {
 					// Return the whole merged config with language block
@@ -96,10 +103,12 @@ pub(super) async fn get_configuration_value(
 				Some(section_path) => {
 					// Check if the language block overrides this specific
 					// section key.
-					let top_key = section_path.split('.').next().unwrap_or(section_path);
+					let top_key =
+						section_path.split('.').next().unwrap_or(section_path);
 
 					if let Some(lang_value) = lang_block.get(top_key) {
-						let remainder:Vec<&str> = section_path.splitn(2, '.').skip(1).collect();
+						let remainder:Vec<&str> =
+							section_path.splitn(2, '.').skip(1).collect();
 
 						if remainder.is_empty() {
 							lang_value.clone()
@@ -132,7 +141,8 @@ pub(super) async fn get_configuration_value(
 	if configuration_value.is_null() {
 		dev_log!(
 			"config",
-			"warn: [ConfigurationProvider] Configuration section not found: {:?}",
+			"warn: [ConfigurationProvider] Configuration section not found: \
+			 {:?}",
 			section
 		);
 	}

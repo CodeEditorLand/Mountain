@@ -76,7 +76,11 @@ impl Struct {
 			is_running:Arc::new(AsyncMutex::new(false)),
 		};
 
-		dev_log!("ipc", "[ConnectionPool] Created pool with max {} connections", max_connections);
+		dev_log!(
+			"ipc",
+			"[ConnectionPool] Created pool with max {} connections",
+			max_connections
+		);
 
 		pool
 	}
@@ -149,7 +153,9 @@ impl Struct {
 		{
 			let mut stats = self.stats.write().await;
 
-			stats.average_wait_time_ms = (stats.average_wait_time_ms * stats.total_operations as f64 + wait_time)
+			stats.average_wait_time_ms = (stats.average_wait_time_ms
+				* stats.total_operations as f64
+				+ wait_time)
 				/ (stats.total_operations as f64 + 1.0);
 		}
 
@@ -163,7 +169,11 @@ impl Struct {
 			stats.total_operations += 1;
 		}
 
-		dev_log!("ipc", "[ConnectionPool] Connection acquired: {}", connection.id);
+		dev_log!(
+			"ipc",
+			"[ConnectionPool] Connection acquired: {}",
+			connection.id
+		);
 
 		Ok(connection)
 	}
@@ -182,21 +192,31 @@ impl Struct {
 		{
 			let mut stats = self.stats.write().await;
 
-			stats.active_connections = stats.active_connections.saturating_sub(1);
+			stats.active_connections =
+				stats.active_connections.saturating_sub(1);
 
 			stats.idle_connections += 1;
 		}
 
 		drop(handle);
 
-		dev_log!("ipc", "[ConnectionPool] Connection released: {}", connection_id);
+		dev_log!(
+			"ipc",
+			"[ConnectionPool] Connection released: {}",
+			connection_id
+		);
 	}
 
-	async fn find_or_create_connection(&self) -> Result<ConnectionHandle, String> {
+	async fn find_or_create_connection(
+		&self,
+	) -> Result<ConnectionHandle, String> {
 		let mut connections = self.connections.lock().await;
 
 		for (_id, handle) in connections.iter_mut() {
-			if handle.is_healthy() && handle.idle_time().as_millis() < self.config.idle_timeout_ms as u128 {
+			if handle.is_healthy()
+				&& handle.idle_time().as_millis()
+					< self.config.idle_timeout_ms as u128
+			{
 				handle.last_used = Instant::now();
 
 				return Ok(handle.clone());
@@ -222,13 +242,19 @@ impl Struct {
 		let pool = Arc::new(self.clone());
 
 		tokio::spawn(async move {
-			let mut interval = interval(Duration::from_millis(pool.config.health_check_interval_ms));
+			let mut interval = interval(Duration::from_millis(
+				pool.config.health_check_interval_ms,
+			));
 
 			while *pool.is_running.lock().await {
 				interval.tick().await;
 
 				if let Err(e) = pool.check_connection_health().await {
-					dev_log!("ipc", "error: [ConnectionPool] Health check failed: {}", e);
+					dev_log!(
+						"ipc",
+						"error: [ConnectionPool] Health check failed: {}",
+						e
+					);
 				}
 			}
 		});
@@ -246,7 +272,11 @@ impl Struct {
 				let cleaned_count = pool.cleanup_stale_connections().await;
 
 				if cleaned_count > 0 {
-					dev_log!("ipc", "[ConnectionPool] Cleaned {} stale connections", cleaned_count);
+					dev_log!(
+						"ipc",
+						"[ConnectionPool] Cleaned {} stale connections",
+						cleaned_count
+					);
 				}
 			}
 		});
@@ -266,7 +296,11 @@ impl Struct {
 				connections.insert(handle.id.clone(), handle);
 			}
 
-			dev_log!("ipc", "[ConnectionPool] Initialized {} minimum connections", needed);
+			dev_log!(
+				"ipc",
+				"[ConnectionPool] Initialized {} minimum connections",
+				needed
+			);
 		}
 	}
 
@@ -278,7 +312,8 @@ impl Struct {
 		let mut healthy_count = 0;
 
 		for (_id, handle) in connections.iter_mut() {
-			let is_healthy = _health_checker.check_connection_health(handle).await;
+			let is_healthy =
+				_health_checker.check_connection_health(handle).await;
 
 			handle.update_health(is_healthy);
 
@@ -292,10 +327,13 @@ impl Struct {
 
 			stats.healthy_connections = healthy_count;
 
-			stats.idle_connections = connections.len().saturating_sub(stats.active_connections);
+			stats.idle_connections =
+				connections.len().saturating_sub(stats.active_connections);
 
 			if stats.total_operations > 0 {
-				stats.error_rate = 1.0 - (stats.successful_operations as f64 / stats.total_operations as f64);
+				stats.error_rate = 1.0
+					- (stats.successful_operations as f64
+						/ stats.total_operations as f64);
 			}
 		}
 
@@ -309,7 +347,8 @@ impl Struct {
 			.iter()
 			.filter(|(_, handle)| {
 				handle.age().as_millis() > self.config.max_lifetime_ms as u128
-					|| handle.idle_time().as_millis() > self.config.idle_timeout_ms as u128
+					|| handle.idle_time().as_millis()
+						> self.config.idle_timeout_ms as u128
 					|| !handle.is_healthy()
 			})
 			.map(|(id, _)| id.clone())
@@ -324,17 +363,24 @@ impl Struct {
 
 			stats.total_connections = connections.len();
 
-			stats.healthy_connections = connections.values().filter(|h| h.is_healthy()).count();
+			stats.healthy_connections =
+				connections.values().filter(|h| h.is_healthy()).count();
 		}
 
 		stale_ids.len()
 	}
 
-	pub async fn get_stats(&self) -> PoolStats { self.stats.read().await.clone() }
+	pub async fn get_stats(&self) -> PoolStats {
+		self.stats.read().await.clone()
+	}
 
-	pub async fn get_active_count(&self) -> usize { self.stats.read().await.active_connections }
+	pub async fn get_active_count(&self) -> usize {
+		self.stats.read().await.active_connections
+	}
 
-	pub async fn get_healthy_count(&self) -> usize { self.stats.read().await.healthy_connections }
+	pub async fn get_healthy_count(&self) -> usize {
+		self.stats.read().await.healthy_connections
+	}
 
 	pub async fn is_running(&self) -> bool { *self.is_running.lock().await }
 

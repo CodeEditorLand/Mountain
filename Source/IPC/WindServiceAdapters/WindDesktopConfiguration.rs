@@ -5,7 +5,14 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::IPC::WindServiceAdapters::{FileToDiff, FileToOpenOrCreate, FilesToWait, Logger, OsInfo, Profiles};
+use crate::IPC::WindServiceAdapters::{
+	FileToDiff,
+	FileToOpenOrCreate,
+	FilesToWait,
+	Logger,
+	OsInfo,
+	Profiles,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {

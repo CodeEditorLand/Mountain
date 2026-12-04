@@ -5,10 +5,18 @@ use ::Vine::Generated::{DeleteSecretRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:DeleteSecretRequest) -> Result<Response<Empty>, Status> {
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
+
+	Request:DeleteSecretRequest,
+) -> Result<Response<Empty>, Status> {
 	dev_log!("cocoon", "[CocoonService] delete_secret: key={}", Request.key);
 
-	match Service.environment.DeleteSecret(String::new(), Request.key.clone()).await {
+	match Service
+		.environment
+		.DeleteSecret(String::new(), Request.key.clone())
+		.await
+	{
 		Ok(()) => Ok(Response::new(Empty {})),
 
 		Err(Error) => {

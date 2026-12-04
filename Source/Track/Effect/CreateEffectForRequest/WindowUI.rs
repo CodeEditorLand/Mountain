@@ -13,14 +13,21 @@ use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{array_unwrap, ensure_array},
+		CreateEffectForRequest::Utilities::Params::{
+			array_unwrap,
+			ensure_array,
+		},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
 };
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Window.ShowMessage" => {
 			crate::effect!(run_time, {
@@ -34,13 +41,26 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				let Payload = array_unwrap(&Parameters);
 
-				let Message = Payload.get("message").and_then(Value::as_str).unwrap_or("").to_string();
+				let Message = Payload
+					.get("message")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
 
-				let Level = Payload.get("level").and_then(Value::as_str).unwrap_or("info").to_string();
+				let Level = Payload
+					.get("level")
+					.and_then(Value::as_str)
+					.unwrap_or("info")
+					.to_string();
 
-				let Items = Payload.get("items").and_then(Value::as_array).cloned().unwrap_or_default();
+				let Items = Payload
+					.get("items")
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default();
 
-				let Options = Payload.get("options").cloned().unwrap_or(json!({}));
+				let Options =
+					Payload.get("options").cloned().unwrap_or(json!({}));
 
 				if Items.is_empty() {
 					// Fire-and-forget: no action buttons needed.
@@ -62,15 +82,26 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// buttons) and block until the user clicks or dismisses.
 				static UI_MSG_SEQ:AtomicU64 = AtomicU64::new(1);
 
-				let Nonce = format!("msg-{}", UI_MSG_SEQ.fetch_add(1, AO::Relaxed));
+				let Nonce =
+					format!("msg-{}", UI_MSG_SEQ.fetch_add(1, AO::Relaxed));
 
 				let (tx, rx) = tokio::sync::oneshot::channel();
 
-				run_time.Environment.ApplicationState.UI.AddPendingRequest(Nonce.clone(), tx);
+				run_time
+					.Environment
+					.ApplicationState
+					.UI
+					.AddPendingRequest(Nonce.clone(), tx);
 
 				let Actions:Vec<serde_json::Value> = Items
 					.iter()
-					.map(|Item| if Item.is_string() { json!({ "title": Item }) } else { Item.clone() })
+					.map(|Item| {
+						if Item.is_string() {
+							json!({ "title": Item })
+						} else {
+							Item.clone()
+						}
+					})
 					.collect();
 
 				if let Err(Error) = AppHandle.emit(
@@ -84,9 +115,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						},
 					}),
 				) {
-					run_time.Environment.ApplicationState.UI.RemovePendingRequest(&Nonce);
+					run_time
+						.Environment
+						.ApplicationState
+						.UI
+						.RemovePendingRequest(&Nonce);
 
-					dev_log!("notification", "warn: [Window.ShowMessage] emit failed: {}", Error);
+					dev_log!(
+						"notification",
+						"warn: [Window.ShowMessage] emit failed: {}",
+						Error
+					);
 
 					return Ok(Value::Null);
 				}
@@ -98,7 +137,10 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 			})
 		},
 
-		"Window.ShowQuickPick" | "Window.ShowInputBox" | "Window.ShowOpenDialog" | "Window.ShowSaveDialog" => {
+		"Window.ShowQuickPick"
+		| "Window.ShowInputBox"
+		| "Window.ShowOpenDialog"
+		| "Window.ShowSaveDialog" => {
 			let MethodNameOwned = MethodName.to_string();
 
 			crate::effect!(run_time, {
@@ -124,18 +166,37 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 				// frontend can never race-resolve before we are waiting.
 				let (tx, rx) = tokio::sync::oneshot::channel();
 
-				run_time.Environment.ApplicationState.UI.AddPendingRequest(Nonce.clone(), tx);
+				run_time
+					.Environment
+					.ApplicationState
+					.UI
+					.AddPendingRequest(Nonce.clone(), tx);
 
 				let AppHandle = run_time.Environment.ApplicationHandle.clone();
 
-				if let Err(Error) = AppHandle.emit(Channel, json!({ "nonce": Nonce, "args": Args })) {
+				if let Err(Error) = AppHandle
+					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
+				{
 					// Emit failed -- remove the dangling sender so the map
 					// does not grow unboundedly on repeated failures.
-					run_time.Environment.ApplicationState.UI.RemovePendingRequest(&Nonce.clone());
+					run_time
+						.Environment
+						.ApplicationState
+						.UI
+						.RemovePendingRequest(&Nonce.clone());
 
-					dev_log!("ipc", "warn: [{}] {} emit failed: {}", MethodNameOwned, Channel, Error);
+					dev_log!(
+						"ipc",
+						"warn: [{}] {} emit failed: {}",
+						MethodNameOwned,
+						Channel,
+						Error
+					);
 
-					return Err(format!("[{}] emit failed: {}", MethodNameOwned, Error));
+					return Err(format!(
+						"[{}] emit failed: {}",
+						MethodNameOwned, Error
+					));
 				}
 
 				// Block until the frontend calls ResolveUIRequest with
@@ -149,7 +210,11 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 						// dismissed the dialog.  Return null so the extension
 						// host sees `undefined` (VS Code contract for cancelled
 						// quick-pick / input-box).
-						dev_log!("ipc", "[{}] dialog dismissed (nonce dropped)", MethodNameOwned);
+						dev_log!(
+							"ipc",
+							"[{}] dialog dismissed (nonce dropped)",
+							MethodNameOwned
+						);
 
 						Ok(Value::Null)
 					},

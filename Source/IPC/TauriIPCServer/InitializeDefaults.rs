@@ -35,7 +35,13 @@ pub(crate) async fn Fn(Manager:&PermissionManager) {
 		("user", vec!["file.read", "config.read", "storage.read"]),
 		(
 			"developer",
-			vec!["file.read", "file.write", "config.read", "storage.read", "storage.write"],
+			vec![
+				"file.read",
+				"file.write",
+				"config.read",
+				"storage.read",
+				"storage.write",
+			],
 		),
 		(
 			"admin",
@@ -56,7 +62,10 @@ pub(crate) async fn Fn(Manager:&PermissionManager) {
 			name.to_string(),
 			Role {
 				name:name.to_string(),
-				permissions:role_permissions.iter().map(|p| p.to_string()).collect(),
+				permissions:role_permissions
+					.iter()
+					.map(|p| p.to_string())
+					.collect(),
 				description:format!("{} role with standard permissions", name),
 			},
 		);

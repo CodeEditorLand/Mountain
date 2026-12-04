@@ -26,7 +26,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		Some(Rest) => Rest,
 
 		None => {
-			return build_error_response(400, "vscode-webview scheme without prefix");
+			return build_error_response(
+				400,
+				"vscode-webview scheme without prefix",
+			);
 		},
 	};
 
@@ -34,7 +37,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		Some(Index) => Index + 1,
 
 		None => {
-			return build_error_response(400, "vscode-webview URI missing path component");
+			return build_error_response(
+				400,
+				"vscode-webview URI missing path component",
+			);
 		},
 	};
 
@@ -50,10 +56,16 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// three-file directory; anything containing `..` or hitting
 	// outside `pre/` is hostile or a bug.
 	if CleanPath.is_empty() || CleanPath.contains("..") {
-		return build_error_response(404, "vscode-webview path empty or traversal");
+		return build_error_response(
+			404,
+			"vscode-webview path empty or traversal",
+		);
 	}
 
-	let ResolvedPath = format!("Static/Application/vs/workbench/contrib/webview/browser/pre/{}", CleanPath);
+	let ResolvedPath = format!(
+		"Static/Application/vs/workbench/contrib/webview/browser/pre/{}",
+		CleanPath
+	);
 
 	dev_log!(
 		"scheme-assets",
@@ -85,14 +97,17 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			.header("Cross-Origin-Resource-Policy", "cross-origin")
 			.header("Cache-Control", "no-cache")
 			.body(Asset.bytes.to_vec())
-			.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+			.unwrap_or_else(|_| {
+				build_error_response(500, "Failed to build response")
+			});
 	}
 
 	// Filesystem fallback for dev mode. `ApplicationRoot` is set by
 	// `Binary/Main/AppLifecycle.rs` to the resolved `Sky/Target/`
 	// directory at startup so we can read the same `pre/` files the
 	// embedded resolver would have served.
-	let StaticRoot = crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
+	let StaticRoot =
+		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
 	if let Some(Root) = StaticRoot {
 		let FilesystemPath = std::path::Path::new(&Root).join(&ResolvedPath);
@@ -104,7 +119,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 					dev_log!(
 						"scheme-assets",
-						"[LandFix:VscodeWebview] serve filesystem {} ({}, {} bytes)",
+						"[LandFix:VscodeWebview] serve filesystem {} ({}, {} \
+						 bytes)",
 						FilesystemPath.display(),
 						Mime,
 						Bytes.len()
@@ -118,7 +134,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						.header("Cross-Origin-Resource-Policy", "cross-origin")
 						.header("Cache-Control", "no-cache")
 						.body(Bytes)
-						.unwrap_or_else(|_| build_error_response(500, "Failed to build response"));
+						.unwrap_or_else(|_| {
+							build_error_response(
+								500,
+								"Failed to build response",
+							)
+						});
 				},
 
 				Err(Error) => {

@@ -2,7 +2,10 @@
 //!
 //! Registers native commands with the Tauri application.
 
-use crate::{ApplicationState::State::ApplicationState::ApplicationState, Command};
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	Command,
+};
 
 /// Registers all native commands with the Tauri application.
 ///
@@ -35,7 +38,9 @@ pub fn CommandRegister(
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<(), String> {
 	Command::Bootstrap::RegisterNativeCommands(ApplicationHandle, AppState)
-		.map_err(|Error| format!("Failed to register native commands: {}", Error))?;
+		.map_err(|Error| {
+			format!("Failed to register native commands: {}", Error)
+		})?;
 
 	Ok(())
 }

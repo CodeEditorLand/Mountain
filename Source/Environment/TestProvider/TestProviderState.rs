@@ -21,7 +21,9 @@ pub struct Struct {
 
 impl Struct {
 	/// Creates a new empty `TestProviderState`.
-	pub fn new() -> Self { Self { Controllers:HashMap::new(), ActiveRuns:HashMap::new() } }
+	pub fn new() -> Self {
+		Self { Controllers:HashMap::new(), ActiveRuns:HashMap::new() }
+	}
 }
 
 impl Default for Struct {

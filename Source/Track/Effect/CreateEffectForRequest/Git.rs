@@ -9,15 +9,26 @@ use tauri::Runtime;
 use crate::{Track::Effect::MappedEffectType::MappedEffect, dev_log};
 
 /// Creates effect.
-pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Result<MappedEffect, String>> {
+pub fn CreateEffect<R:Runtime>(
+	MethodName:&str,
+
+	Parameters:Value,
+) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$gitExec" => {
 			crate::effect!(_run_time, {
-				let (Args, WorkingDir) = if let Some(Object) = Parameters.as_object() {
+				let (Args, WorkingDir) = if let Some(Object) =
+					Parameters.as_object()
+				{
 					let ArgsVec:Vec<String> = Object
 						.get("args")
 						.and_then(Value::as_array)
-						.map(|Array| Array.iter().filter_map(|V| V.as_str().map(str::to_string)).collect())
+						.map(|Array| {
+							Array
+								.iter()
+								.filter_map(|V| V.as_str().map(str::to_string))
+								.collect()
+						})
 						.unwrap_or_default();
 
 					let RepoPath = Object
@@ -32,7 +43,12 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 					let ArgsVec:Vec<String> = Parameters
 						.get(0)
 						.and_then(Value::as_array)
-						.map(|Array| Array.iter().filter_map(|V| V.as_str().map(str::to_string)).collect())
+						.map(|Array| {
+							Array
+								.iter()
+								.filter_map(|V| V.as_str().map(str::to_string))
+								.collect()
+						})
 						.unwrap_or_default();
 
 					let RepoPath = Parameters
@@ -52,7 +68,8 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				dev_log!(
 					"grpc",
-					"[$gitExec] Received gRPC Request: Method='$gitExec' args={:?} cwd={}",
+					"[$gitExec] Received gRPC Request: Method='$gitExec' \
+					 args={:?} cwd={}",
 					Args,
 					Cwd.display()
 				);
@@ -61,17 +78,30 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<Resu
 
 				let OutputResult = tokio::time::timeout(
 					Duration::from_secs(30),
-					tokio::process::Command::new("git").args(&Args).current_dir(&Cwd).output(),
+					tokio::process::Command::new("git")
+						.args(&Args)
+						.current_dir(&Cwd)
+						.output(),
 				)
 				.await
-				.map_err(|_| format!("$gitExec timed out after 30s: args={:?} cwd={}", Args, Cwd.display()))?
-				.map_err(|Error| format!("$gitExec failed to spawn git: {}", Error))?;
+				.map_err(|_| {
+					format!(
+						"$gitExec timed out after 30s: args={:?} cwd={}",
+						Args,
+						Cwd.display()
+					)
+				})?
+				.map_err(|Error| {
+					format!("$gitExec failed to spawn git: {}", Error)
+				})?;
 
 				let ExitCode = OutputResult.status.code().unwrap_or(-1);
 
-				let Stdout = String::from_utf8_lossy(&OutputResult.stdout).to_string();
+				let Stdout =
+					String::from_utf8_lossy(&OutputResult.stdout).to_string();
 
-				let Stderr = String::from_utf8_lossy(&OutputResult.stderr).to_string();
+				let Stderr =
+					String::from_utf8_lossy(&OutputResult.stderr).to_string();
 
 				dev_log!(
 					"grpc",

@@ -22,10 +22,16 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use CommonLibrary::{Search::SearchProvider::SearchProvider, Workspace::WorkspaceProvider::WorkspaceProvider};
+use CommonLibrary::{
+	Search::SearchProvider::SearchProvider,
+	Workspace::WorkspaceProvider::WorkspaceProvider,
+};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{arg_bool, arg_bool_true},
+	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+		arg_bool,
+		arg_bool_true,
+	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -37,34 +43,45 @@ use crate::{
 /// method `SearchProvider::TextSearch` accepts the raw JSON and does
 /// its own `serde_json::from_value::<TextSearchQuery>` so callers can
 /// keep sending arbitrary shapes - we pass through directly.
-pub async fn SearchFindInFiles(RunTime:Arc<ApplicationRunTime>, mut Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn SearchFindInFiles(
+	RunTime:Arc<ApplicationRunTime>,
+
+	mut Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	// Positional → named translation. VS Code's SearchService sends the
 	// query object in slot 0; older Wind Effect callers passed flat
 	// positional Arguments (pattern, isRegex, isCase, isWord, include,
 	// exclude, maxResults). Accept both by promoting flat Arguments into a
 	// TextSearchQuery-shaped object.
-	let QueryValue = if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
-		Arguments.remove(0)
-	} else if let Some(Pattern) = Arguments.first().and_then(|V| V.as_str()) {
-		let IsRegex = arg_bool(&Arguments, 1);
+	let QueryValue =
+		if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
+			Arguments.remove(0)
+		} else if let Some(Pattern) = Arguments.first().and_then(|V| V.as_str())
+		{
+			let IsRegex = arg_bool(&Arguments, 1);
 
-		let IsCase = arg_bool(&Arguments, 2);
+			let IsCase = arg_bool(&Arguments, 2);
 
-		let IsWord = arg_bool(&Arguments, 3);
+			let IsWord = arg_bool(&Arguments, 3);
 
-		json!({
-			"pattern": Pattern,
-			"isRegex": IsRegex,
-			"isCaseSensitive": IsCase,
-			"isWordMatch": IsWord,
-		})
-	} else {
-		return Err("search:findInFiles requires pattern or TextSearchQuery".to_string());
-	};
+			json!({
+				"pattern": Pattern,
+				"isRegex": IsRegex,
+				"isCaseSensitive": IsCase,
+				"isWordMatch": IsWord,
+			})
+		} else {
+			return Err("search:findInFiles requires pattern or \
+			            TextSearchQuery"
+				.to_string());
+		};
 
 	let OptionsValue = Arguments.into_iter().next().unwrap_or(Value::Null);
 
-	dev_log!("search", "search:textSearch delegating to SearchProvider::TextSearch");
+	dev_log!(
+		"search",
+		"search:textSearch delegating to SearchProvider::TextSearch"
+	);
 
 	RunTime
 		.Environment
@@ -79,15 +96,19 @@ pub async fn SearchFindInFiles(RunTime:Arc<ApplicationRunTime>, mut Arguments:Ve
 /// maxResults?, useIgnoreFiles?, followSymlinks?]. Delegates to
 /// `WorkspaceProvider::FindFilesInWorkspace` which returns `Vec<Url>`;
 /// we reshape to `Vec<String>` for the renderer.
-pub async fn SearchFindFiles(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) -> Result<Value, String> {
-	let IncludePattern = Arguments
-		.first()
-		.cloned()
-		.ok_or_else(|| "search:findFiles requires include pattern in slot 0".to_string())?;
+pub async fn SearchFindFiles(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
+		"search:findFiles requires include pattern in slot 0".to_string()
+	})?;
 
 	let ExcludePattern = Arguments.get(1).cloned().filter(|V| !V.is_null());
 
-	let MaxResults = Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize);
+	let MaxResults =
+		Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize);
 
 	let UseIgnoreFiles = arg_bool_true(&Arguments, 3);
 
@@ -95,14 +116,21 @@ pub async fn SearchFindFiles(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Valu
 
 	dev_log!(
 		"search",
-		"search:fileSearch delegating to WorkspaceProvider::FindFilesInWorkspace (ignore={}, symlinks={})",
+		"search:fileSearch delegating to \
+		 WorkspaceProvider::FindFilesInWorkspace (ignore={}, symlinks={})",
 		UseIgnoreFiles,
 		FollowSymlinks
 	);
 
 	let Urls = RunTime
 		.Environment
-		.FindFilesInWorkspace(IncludePattern, ExcludePattern, MaxResults, UseIgnoreFiles, FollowSymlinks)
+		.FindFilesInWorkspace(
+			IncludePattern,
+			ExcludePattern,
+			MaxResults,
+			UseIgnoreFiles,
+			FollowSymlinks,
+		)
 		.await
 		.map_err(|Error| Error.to_string())?;
 

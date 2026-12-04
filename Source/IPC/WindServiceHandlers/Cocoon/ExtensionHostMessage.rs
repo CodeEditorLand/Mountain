@@ -8,13 +8,26 @@ use tauri::AppHandle;
 
 use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_val;
 
-pub async fn Fn(_ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value, String> {
+pub async fn Fn(
+	_ApplicationHandle:AppHandle,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let ByteCount = Arguments
 		.first()
-		.map(|P| P.get("data").and_then(|D| D.as_array()).map(|A| A.len()).unwrap_or(0))
+		.map(|P| {
+			P.get("data")
+				.and_then(|D| D.as_array())
+				.map(|A| A.len())
+				.unwrap_or(0)
+		})
 		.unwrap_or(0);
 
-	crate::dev_log!("exthost", "cocoon:extensionHostMessage bytes={}", ByteCount);
+	crate::dev_log!(
+		"exthost",
+		"cocoon:extensionHostMessage bytes={}",
+		ByteCount
+	);
 
 	let Payload = arg_val(&Arguments, 0);
 
@@ -26,7 +39,11 @@ pub async fn Fn(_ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Va
 		)
 		.await
 		{
-			crate::dev_log!("exthost", "cocoon:extensionHostMessage forward failed: {}", Error);
+			crate::dev_log!(
+				"exthost",
+				"cocoon:extensionHostMessage forward failed: {}",
+				Error
+			);
 		}
 	});
 

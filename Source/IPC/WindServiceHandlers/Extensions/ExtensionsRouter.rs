@@ -7,7 +7,11 @@ use serde_json::{Value, json};
 use super::*;
 use crate::{
 	IPC::WindServiceHandlers::{
-		Extension::{ExtensionGetManifest, ExtensionInstall, ExtensionUninstall},
+		Extension::{
+			ExtensionGetManifest,
+			ExtensionInstall,
+			ExtensionUninstall,
+		},
 		Extensions::{
 			ExtensionsGet::Fn as ExtensionsGet,
 			ExtensionsGetAll::Fn as ExtensionsGetAll,
@@ -34,9 +38,13 @@ pub(crate) async fn route(
 	match command {
 		"extensions:getAll" => Some(ExtensionsGetAll(RunTime.clone()).await),
 
-		"extensions:get" => Some(ExtensionsGet(RunTime.clone(), Arguments).await),
+		"extensions:get" => {
+			Some(ExtensionsGet(RunTime.clone(), Arguments).await)
+		},
 
-		"extensions:isActive" => Some(ExtensionsIsActive(RunTime.clone(), Arguments).await),
+		"extensions:isActive" => {
+			Some(ExtensionsIsActive(RunTime.clone(), Arguments).await)
+		},
 
 		// `extensions:activate(extensionId)` - send `$activateByEvent`
 		// to Cocoon so the extension host starts the extension.
@@ -103,25 +111,30 @@ pub(crate) async fn route(
 
 			// `scanSystemExtensions` →
 			// `getInstalled(type=ExtensionType.System)`.
-			let EffectiveArgs = if *command == *"extensions:scanSystemExtensions" {
-				let mut Overridden = Arguments.clone();
+			let EffectiveArgs =
+				if *command == *"extensions:scanSystemExtensions" {
+					let mut Overridden = Arguments.clone();
 
-				if Overridden.is_empty() {
-					Overridden.push(Value::Null);
-				}
+					if Overridden.is_empty() {
+						Overridden.push(Value::Null);
+					}
 
-				Overridden[0] = json!(0);
+					Overridden[0] = json!(0);
 
-				Overridden
-			} else {
-				Arguments.clone()
-			};
+					Overridden
+				} else {
+					Arguments.clone()
+				};
 
 			Some(ExtensionsGetInstalled(RunTime.clone(), EffectiveArgs).await)
 		},
 
 		"extensions:scanUserExtensions" => {
-			dev_log!("extensions", "{} (forwarded to getInstalled with type=User)", command);
+			dev_log!(
+				"extensions",
+				"{} (forwarded to getInstalled with type=User)",
+				command
+			);
 
 			let mut UserArgs = Arguments.clone();
 
@@ -141,24 +154,41 @@ pub(crate) async fn route(
 		},
 
 		// Gallery is offline: Mountain has no marketplace backend.
-		"extensions:query" | "extensions:getExtensions" | "extensions:getRecommendations" => {
-			dev_log!("extensions", "{} (offline gallery - returning [])", command);
+		"extensions:query"
+		| "extensions:getExtensions"
+		| "extensions:getRecommendations" => {
+			dev_log!(
+				"extensions",
+				"{} (offline gallery - returning [])",
+				command
+			);
 
 			Some(Ok(Value::Array(Vec::new())))
 		},
 
 		"extensions:search" => {
-			dev_log!("extensions", "extensions:search (offline gallery - returning empty)");
+			dev_log!(
+				"extensions",
+				"extensions:search (offline gallery - returning empty)"
+			);
 
 			Some(Ok(json!({ "galleryExtensions": [], "total": 0 })))
 		},
 
 		"extensions:getCoreTranslation" => Some(Ok(Value::Null)),
 
-		"extensions:download" => Some(Err("Marketplace download unavailable in offline mode".to_string())),
+		"extensions:download" => {
+			Some(Err(
+				"Marketplace download unavailable in offline mode".to_string()
+			))
+		},
 
 		"extensions:getExtensionsControlManifest" => {
-			dev_log!("extensions", "{} (offline gallery - empty manifest)", command);
+			dev_log!(
+				"extensions",
+				"{} (offline gallery - empty manifest)",
+				command
+			);
 
 			Some(Ok(json!({
 				"malicious": [],
@@ -169,26 +199,52 @@ pub(crate) async fn route(
 		},
 
 		"extensions:resetPinnedStateForAllUserExtensions" => {
-			dev_log!("extensions", "{} (no-op, pin state is UI-local)", command);
+			dev_log!(
+				"extensions",
+				"{} (no-op, pin state is UI-local)",
+				command
+			);
 
 			Some(Ok(Value::Null))
 		},
 
 		// Local VSIX install.
-		"extensions:install" => Some(ExtensionInstall::Fn(ApplicationHandle.clone(), RunTime.clone(), Arguments).await),
+		"extensions:install" => {
+			Some(
+				ExtensionInstall::Fn(
+					ApplicationHandle.clone(),
+					RunTime.clone(),
+					Arguments,
+				)
+				.await,
+			)
+		},
 
 		"extensions:uninstall" => {
-			Some(ExtensionUninstall::Fn(ApplicationHandle.clone(), RunTime.clone(), Arguments).await)
+			Some(
+				ExtensionUninstall::Fn(
+					ApplicationHandle.clone(),
+					RunTime.clone(),
+					Arguments,
+				)
+				.await,
+			)
 		},
 
 		// Reads `extension/package.json` from a `.vsix` archive.
-		"extensions:getManifest" => Some(ExtensionGetManifest::Fn(Arguments).await),
+		"extensions:getManifest" => {
+			Some(ExtensionGetManifest::Fn(Arguments).await)
+		},
 
 		// `extensions:reinstall` - no gallery, return minimal envelope.
 		"extensions:reinstall" => {
 			let ExtId = arg_string(&Arguments, 0);
 
-			dev_log!("extensions", "extensions:reinstall {} (no-op: no gallery)", ExtId);
+			dev_log!(
+				"extensions",
+				"extensions:reinstall {} (no-op: no gallery)",
+				ExtId
+			);
 
 			Some(Ok(
 				serde_json::json!({ "identifier": { "id": ExtId }, "version": "0.0.0", "type": 0 }),

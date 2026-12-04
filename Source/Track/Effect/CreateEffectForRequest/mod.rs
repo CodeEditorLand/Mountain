@@ -114,7 +114,9 @@ pub fn Fn<R:Runtime>(
 	macro_rules! Try {
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
-				if let Some(Result) = $Module::CreateEffect::<R>(MethodName, Parameters.clone()) {
+				if let Some(Result) =
+					$Module::CreateEffect::<R>(MethodName, Parameters.clone())
+				{
 					return Result;
 				}
 
@@ -185,7 +187,11 @@ pub fn Fn<R:Runtime>(
 
 	Try!(Authentication);
 
-	crate::dev_log!("ipc", "warn: [EffectCreation] Unknown method: {}", MethodName);
+	crate::dev_log!(
+		"ipc",
+		"warn: [EffectCreation] Unknown method: {}",
+		MethodName
+	);
 
 	Err(format!("Unknown method: {}", MethodName))
 }

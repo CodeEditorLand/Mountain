@@ -8,13 +8,21 @@ use ::Vine::Generated::{Empty, StopDebuggingRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-pub async fn Fn(Service:&CocoonServiceImpl, Request:StopDebuggingRequest) -> Result<Response<Empty>, Status> {
-	dev_log!("cocoon", "[CocoonService] stop_debugging: session={}", Request.session_id);
+pub async fn Fn(
+	Service:&CocoonServiceImpl,
 
-	let _ = Service
-		.environment
-		.ApplicationHandle
-		.emit("sky://debug/sessionEnd", json!({ "sessionId": Request.session_id }));
+	Request:StopDebuggingRequest,
+) -> Result<Response<Empty>, Status> {
+	dev_log!(
+		"cocoon",
+		"[CocoonService] stop_debugging: session={}",
+		Request.session_id
+	);
+
+	let _ = Service.environment.ApplicationHandle.emit(
+		"sky://debug/sessionEnd",
+		json!({ "sessionId": Request.session_id }),
+	);
 
 	Ok(Response::new(Empty {}))
 }

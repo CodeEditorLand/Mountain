@@ -7,7 +7,11 @@ use std::time::Duration;
 use CommonLibrary::Error::CommonError::CommonError;
 use tokio::{process::Child, time::sleep};
 
-pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Result<(), CommonError> {
+pub(crate) async fn Fn(
+	SideCarIdentifier:&str,
+
+	ChildProcess:&mut Child,
+) -> Result<(), CommonError> {
 	// Establish Vine connection to Cocoon with exponential-backoff
 	// retry + child-exit detection.
 	//
@@ -30,7 +34,8 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 
 	crate::dev_log!(
 		"cocoon",
-		"[CocoonManagement] Connecting to Cocoon gRPC at {} (exponential backoff, budget={}ms)...",
+		"[CocoonManagement] Connecting to Cocoon gRPC at {} (exponential \
+		 backoff, budget={}ms)...",
 		GRPCAddress,
 		super::GRPC_CONNECT_BUDGET_MS
 	);
@@ -52,7 +57,12 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 			ConnectStart.elapsed().as_millis()
 		);
 
-		match ::Vine::Client::ConnectToSideCar::Fn(SideCarIdentifier.to_string(), GRPCAddress.clone()).await {
+		match ::Vine::Client::ConnectToSideCar::Fn(
+			SideCarIdentifier.to_string(),
+			GRPCAddress.clone(),
+		)
+		.await
+		{
 			Ok(()) => {
 				crate::dev_log!(
 					"grpc",
@@ -76,8 +86,9 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 
 						crate::dev_log!(
 							"grpc",
-							"attempt {} aborted: Cocoon Node process exited with code={} after {}ms - stderr above \
-							 (if any) explains why",
+							"attempt {} aborted: Cocoon Node process exited \
+							 with code={} after {}ms - stderr above (if any) \
+							 explains why",
 							ConnectAttempt,
 							ExitCode,
 							ConnectStart.elapsed().as_millis()
@@ -85,10 +96,13 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 
 						return Err(CommonError::IPCError {
 							Description:format!(
-								"Cocoon spawned but exited with code {} before Mountain could connect. See \
-								 `[DEV:COCOON] warn: [Cocoon stderr] …` lines above for the Node-side error - \
-								 typically a missing bundle (\"Cannot find module …\") or an ESM/CJS import drift \
-								 after a partial build.",
+								"Cocoon spawned but exited with code {} \
+								 before Mountain could connect. See \
+								 `[DEV:COCOON] warn: [Cocoon stderr] …` lines \
+								 above for the Node-side error - typically a \
+								 missing bundle (\"Cannot find module …\") or \
+								 an ESM/CJS import drift after a partial \
+								 build.",
 								ExitCode
 							),
 						});
@@ -101,7 +115,12 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 						// (would imply a kernel-level issue). Surface
 						// it but keep trying - the dial may still
 						// succeed on the next attempt.
-						crate::dev_log!("grpc", "warn: try_wait on Cocoon child failed: {} (continuing)", WaitErr);
+						crate::dev_log!(
+							"grpc",
+							"warn: try_wait on Cocoon child failed: {} \
+							 (continuing)",
+							WaitErr
+						);
 					},
 				}
 
@@ -118,9 +137,11 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 
 					return Err(CommonError::IPCError {
 						Description:format!(
-							"Failed to connect to Cocoon gRPC at {} after {} attempts over {}ms: {} (is Cocoon \
-							 running? check `[DEV:COCOON]` log lines for stderr, or re-run with the debug-electron \
-							 build profile if the bundle is stale)",
+							"Failed to connect to Cocoon gRPC at {} after {} \
+							 attempts over {}ms: {} (is Cocoon running? check \
+							 `[DEV:COCOON]` log lines for stderr, or re-run \
+							 with the debug-electron build profile if the \
+							 bundle is stale)",
 							GRPCAddress,
 							ConnectAttempt,
 							super::GRPC_CONNECT_BUDGET_MS,
@@ -131,7 +152,8 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 
 				crate::dev_log!(
 					"grpc",
-					"attempt {} pending (Cocoon still booting): {}, backing off {}ms",
+					"attempt {} pending (Cocoon still booting): {}, backing \
+					 off {}ms",
 					ConnectAttempt,
 					Error,
 					CurrentDelayMs
@@ -142,7 +164,8 @@ pub(crate) async fn Fn(SideCarIdentifier:&str, ChildProcess:&mut Child) -> Resul
 				// Exponential ramp with a 2 s ceiling. Doubling keeps
 				// the common case fast (4 attempts cover the first
 				// 750 ms) and the cold-boot case bounded.
-				CurrentDelayMs = (CurrentDelayMs * 2).min(super::GRPC_CONNECT_MAX_DELAY_MS);
+				CurrentDelayMs =
+					(CurrentDelayMs * 2).min(super::GRPC_CONNECT_MAX_DELAY_MS);
 			},
 		}
 	}

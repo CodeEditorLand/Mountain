@@ -12,13 +12,13 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	// Propagate path resolver failures rather than returning empty PathBuf.
 	// An empty AppDataDir produces paths like URI.joinPath("", "extensions")
 	// which crash VS Code's boot - same class as the dataFolderName bug.
-	let AppDataDir = PathResolver
-		.app_data_dir()
-		.map_err(|E| format!("nativeHost:getEnvironmentPaths app_data_dir failed: {}", E))?;
+	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
+		format!("nativeHost:getEnvironmentPaths app_data_dir failed: {}", E)
+	})?;
 
-	let HomeDir = PathResolver
-		.home_dir()
-		.map_err(|E| format!("nativeHost:getEnvironmentPaths home_dir failed: {}", E))?;
+	let HomeDir = PathResolver.home_dir().map_err(|E| {
+		format!("nativeHost:getEnvironmentPaths home_dir failed: {}", E)
+	})?;
 
 	let TmpDir = std::env::temp_dir();
 
@@ -28,7 +28,9 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	// is the single source of truth so that `Mountain.dev.log` (written by
 	// DevLog) and VS Code's `window1/output/*.log` files (written into
 	// `logsPath`) share one directory per session.
-	let SessionLogRoot = AppDataDir.join("logs").join(crate::IPC::DevLog::SessionTimestamp::Fn());
+	let SessionLogRoot = AppDataDir
+		.join("logs")
+		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 	let SessionLogWindowDir = SessionLogRoot.join("window1");
 

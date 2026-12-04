@@ -8,8 +8,14 @@ use tauri::{AppHandle, Emitter};
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	crate::dev_log!("exthost", "extensionhostdebugservice:close");
 
-	if let Err(Error) = ApplicationHandle.emit("sky://exthost/debug-close", json!({})) {
-		crate::dev_log!("exthost", "warn: extensionhostdebugservice:close emit failed: {}", Error);
+	if let Err(Error) =
+		ApplicationHandle.emit("sky://exthost/debug-close", json!({}))
+	{
+		crate::dev_log!(
+			"exthost",
+			"warn: extensionhostdebugservice:close emit failed: {}",
+			Error
+		);
 	}
 
 	let _ = crate::Vine::Client::SendNotification::Fn(

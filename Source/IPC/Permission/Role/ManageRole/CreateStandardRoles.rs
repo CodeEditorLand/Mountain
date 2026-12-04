@@ -3,7 +3,12 @@
 //! by tests.
 
 use crate::{
-	IPC::Permission::Role::ManageRole::{CreateAdminRole, CreateDeveloperRole, CreateUserRole, Role},
+	IPC::Permission::Role::ManageRole::{
+		CreateAdminRole,
+		CreateDeveloperRole,
+		CreateUserRole,
+		Role,
+	},
 	dev_log,
 };
 

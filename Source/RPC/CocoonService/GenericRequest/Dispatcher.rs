@@ -151,7 +151,8 @@ static ROUTES:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("getSecret", Route::GetSecret),
 		("storeSecret", Route::StoreSecret),
 		("deleteSecret", Route::DeleteSecret),
-		// ---- FS aliases (Cocoon MountainGRPCClient uses different key names) ----
+		// ---- FS aliases (Cocoon MountainGRPCClient uses different key names)
+		// ----
 		("readFile", Route::ReadFileUri),
 		("writeFile", Route::WriteFileUri),
 		("stat", Route::StatUri),
@@ -184,14 +185,21 @@ pub async fn Fn(
 	let Params:serde_json::Value = match Req.parameter.is_empty() {
 		true => serde_json::Value::Null,
 
-		false => serde_json::from_slice(&Req.parameter).unwrap_or(serde_json::Value::Null),
+		false => {
+			serde_json::from_slice(&Req.parameter)
+				.unwrap_or(serde_json::Value::Null)
+		},
 	};
 
 	let Route = match ROUTES.get(Req.method.as_str()) {
 		Some(Route) => *Route,
 
 		None => {
-			dev_log!("cocoon", "warn: [CocoonService] Unknown generic method: {}", Req.method);
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] Unknown generic method: {}",
+				Req.method
+			);
 
 			return Ok(FileSystem::ErrResponse(
 				RequestId,
@@ -206,67 +214,131 @@ pub async fn Fn(
 	let Reply = match Route {
 		Route::FsReadFile => FileSystem::ReadFile::Fn(RequestId, Params).await,
 
-		Route::FsWriteFile => FileSystem::WriteFile::Fn(RequestId, Params).await,
+		Route::FsWriteFile => {
+			FileSystem::WriteFile::Fn(RequestId, Params).await
+		},
 
 		Route::FsStat => FileSystem::Stat::Fn(RequestId, Params).await,
 
 		Route::FsReaddir => FileSystem::Readdir::Fn(RequestId, Params).await,
 
-		Route::FsCreateDir => FileSystem::CreateDir::Fn(RequestId, Params).await,
+		Route::FsCreateDir => {
+			FileSystem::CreateDir::Fn(RequestId, Params).await
+		},
 
 		Route::FsDelete => FileSystem::Delete::Fn(RequestId, Params).await,
 
 		Route::FsRename => FileSystem::Rename::Fn(RequestId, Params).await,
 
-		Route::CommandsExecute => Commands::Execute::Fn(RequestId, Params, Env).await,
+		Route::CommandsExecute => {
+			Commands::Execute::Fn(RequestId, Params, Env).await
+		},
 
-		Route::ExecuteCommand => Commands::ExecuteCommand::Fn(RequestId, Params, Env).await,
+		Route::ExecuteCommand => {
+			Commands::ExecuteCommand::Fn(RequestId, Params, Env).await
+		},
 
-		Route::UnregisterCommand => Commands::UnregisterCommand::Fn(RequestId, Params, Env).await,
+		Route::UnregisterCommand => {
+			Commands::UnregisterCommand::Fn(RequestId, Params, Env).await
+		},
 
-		Route::ShowOpenDialog => WindowDialogs::ShowOpenDialog::Fn(RequestId, Params, Env).await,
+		Route::ShowOpenDialog => {
+			WindowDialogs::ShowOpenDialog::Fn(RequestId, Params, Env).await
+		},
 
-		Route::ShowSaveDialog => WindowDialogs::ShowSaveDialog::Fn(RequestId, Params, Env).await,
+		Route::ShowSaveDialog => {
+			WindowDialogs::ShowSaveDialog::Fn(RequestId, Params, Env).await
+		},
 
-		Route::ShowInputBox => WindowDialogs::ShowInputBox::Fn(RequestId, Params, Env).await,
+		Route::ShowInputBox => {
+			WindowDialogs::ShowInputBox::Fn(RequestId, Params, Env).await
+		},
 
-		Route::OpenExternal => WindowDialogs::OpenExternal::Fn(RequestId, Params, Env),
+		Route::OpenExternal => {
+			WindowDialogs::OpenExternal::Fn(RequestId, Params, Env)
+		},
 
-		Route::ShowTextDocument => WindowDialogs::ShowTextDocument::Fn(RequestId, Params, Env),
+		Route::ShowTextDocument => {
+			WindowDialogs::ShowTextDocument::Fn(RequestId, Params, Env)
+		},
 
-		Route::ShowInformation => WindowDialogs::ShowMessage::Fn(RequestId, Params, Env, MessageSeverity::Info).await,
+		Route::ShowInformation => {
+			WindowDialogs::ShowMessage::Fn(
+				RequestId,
+				Params,
+				Env,
+				MessageSeverity::Info,
+			)
+			.await
+		},
 
-		Route::ShowWarning => WindowDialogs::ShowMessage::Fn(RequestId, Params, Env, MessageSeverity::Warning).await,
+		Route::ShowWarning => {
+			WindowDialogs::ShowMessage::Fn(
+				RequestId,
+				Params,
+				Env,
+				MessageSeverity::Warning,
+			)
+			.await
+		},
 
-		Route::ShowError => WindowDialogs::ShowMessage::Fn(RequestId, Params, Env, MessageSeverity::Error).await,
+		Route::ShowError => {
+			WindowDialogs::ShowMessage::Fn(
+				RequestId,
+				Params,
+				Env,
+				MessageSeverity::Error,
+			)
+			.await
+		},
 
-		Route::CreateStatusBarItem => WindowDialogs::CreateStatusBarItem::Fn(RequestId, Params, Env),
+		Route::CreateStatusBarItem => {
+			WindowDialogs::CreateStatusBarItem::Fn(RequestId, Params, Env)
+		},
 
-		Route::SetStatusBarText => WindowDialogs::SetStatusBarText::Fn(RequestId, Params, Env),
+		Route::SetStatusBarText => {
+			WindowDialogs::SetStatusBarText::Fn(RequestId, Params, Env)
+		},
 
-		Route::CreateWebviewPanel => WindowDialogs::CreateWebviewPanel::Fn(RequestId, Params, Env),
+		Route::CreateWebviewPanel => {
+			WindowDialogs::CreateWebviewPanel::Fn(RequestId, Params, Env)
+		},
 
-		Route::SetWebviewHtml => WindowDialogs::SetWebviewHtml::Fn(RequestId, Params, Env),
+		Route::SetWebviewHtml => {
+			WindowDialogs::SetWebviewHtml::Fn(RequestId, Params, Env)
+		},
 
-		Route::OpenDocument => WindowDialogs::OpenDocument::Fn(RequestId, Params, Env),
+		Route::OpenDocument => {
+			WindowDialogs::OpenDocument::Fn(RequestId, Params, Env)
+		},
 
 		Route::SaveAll => WindowDialogs::SaveAll::Fn(RequestId, Params, Env),
 
-		Route::ApplyEdit => WindowDialogs::ApplyEdit::Fn(RequestId, Params, Env),
+		Route::ApplyEdit => {
+			WindowDialogs::ApplyEdit::Fn(RequestId, Params, Env)
+		},
 
 		Route::GetSecret => Secrets::Get::Fn(RequestId, Params, Env).await,
 
 		Route::StoreSecret => Secrets::Store::Fn(RequestId, Params, Env).await,
 
-		Route::DeleteSecret => Secrets::Delete::Fn(RequestId, Params, Env).await,
+		Route::DeleteSecret => {
+			Secrets::Delete::Fn(RequestId, Params, Env).await
+		},
 
-		Route::ReadFileUri => FileSystem::ReadFileUri::Fn(RequestId, Params).await,
+		Route::ReadFileUri => {
+			FileSystem::ReadFileUri::Fn(RequestId, Params).await
+		},
 
-		Route::WriteFileUri => FileSystem::WriteFileUri::Fn(RequestId, Params).await,
+		Route::WriteFileUri => {
+			FileSystem::WriteFileUri::Fn(RequestId, Params).await
+		},
 
 		Route::StatUri => FileSystem::StatUri::Fn(RequestId, Params).await,
 
-		Route::ReaddirUri => FileSystem::ReaddirUri::Fn(RequestId, Params).await,
+		Route::ReaddirUri => {
+			FileSystem::ReaddirUri::Fn(RequestId, Params).await
+		},
 
 		// `findFiles` / `findTextInFiles` are called by Cocoon's
 		// `workspace.findFiles()` / `workspace.findTextInFiles()`
@@ -284,16 +356,32 @@ pub async fn Fn(
 				.or_else(|| Params.get("include").cloned())
 				.unwrap_or(serde_json::Value::String("**".into()));
 
-			let Exclude = Params.get("exclude").cloned().filter(|V| !V.is_null());
+			let Exclude =
+				Params.get("exclude").cloned().filter(|V| !V.is_null());
 
-			let MaxResults = Params.get("maxResults").and_then(|V| V.as_u64()).map(|N| N as usize);
+			let MaxResults = Params
+				.get("maxResults")
+				.and_then(|V| V.as_u64())
+				.map(|N| N as usize);
 
-			let UseIgnoreFiles = Params.get("useIgnoreFiles").and_then(|V| V.as_bool()).unwrap_or(true);
+			let UseIgnoreFiles = Params
+				.get("useIgnoreFiles")
+				.and_then(|V| V.as_bool())
+				.unwrap_or(true);
 
-			let FollowSymlinks = Params.get("followSymlinks").and_then(|V| V.as_bool()).unwrap_or(false);
+			let FollowSymlinks = Params
+				.get("followSymlinks")
+				.and_then(|V| V.as_bool())
+				.unwrap_or(false);
 
 			match Env
-				.FindFilesInWorkspace(Include, Exclude, MaxResults, UseIgnoreFiles, FollowSymlinks)
+				.FindFilesInWorkspace(
+					Include,
+					Exclude,
+					MaxResults,
+					UseIgnoreFiles,
+					FollowSymlinks,
+				)
 				.await
 			{
 				Ok(Urls) => {
@@ -303,7 +391,13 @@ pub async fn Fn(
 					)
 				},
 
-				Err(Error) => FileSystem::ErrResponse(RequestId, -32000, format!("findFiles: {}", Error)),
+				Err(Error) => {
+					FileSystem::ErrResponse(
+						RequestId,
+						-32000,
+						format!("findFiles: {}", Error),
+					)
+				},
 			}
 		},
 
@@ -328,12 +422,26 @@ pub async fn Fn(
 				_ => Params.clone(),
 			};
 
-			let OptionsValue = Params.get("options").cloned().unwrap_or(serde_json::Value::Null);
+			let OptionsValue = Params
+				.get("options")
+				.cloned()
+				.unwrap_or(serde_json::Value::Null);
 
 			match Env.TextSearch(QueryValue, OptionsValue).await {
-				Ok(Matches) => FileSystem::OkResponse(RequestId, &json!({ "matches": Matches })),
+				Ok(Matches) => {
+					FileSystem::OkResponse(
+						RequestId,
+						&json!({ "matches": Matches }),
+					)
+				},
 
-				Err(Error) => FileSystem::ErrResponse(RequestId, -32000, format!("findTextInFiles: {}", Error)),
+				Err(Error) => {
+					FileSystem::ErrResponse(
+						RequestId,
+						-32000,
+						format!("findTextInFiles: {}", Error),
+					)
+				},
 			}
 		},
 
@@ -343,7 +451,8 @@ pub async fn Fn(
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
 		// Params shape: `{ uri, position: { line, character } }`.
 		Route::CallHierarchy => {
-			let URI_Raw = Params.get("uri").and_then(|V| V.as_str()).unwrap_or("");
+			let URI_Raw =
+				Params.get("uri").and_then(|V| V.as_str()).unwrap_or("");
 
 			let Line = Params
 				.get("position")
@@ -359,23 +468,39 @@ pub async fn Fn(
 
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
-					let Pos = PositionDTO { LineNumber:Line as u32, Column:Char as u32 };
+					let Pos = PositionDTO {
+						LineNumber:Line as u32,
+
+						Column:Char as u32,
+					};
 
 					match Env.PrepareCallHierarchy(DocURI, Pos).await {
-						Ok(Result) => FileSystem::OkResponse(RequestId, &Result),
+						Ok(Result) => {
+							FileSystem::OkResponse(RequestId, &Result)
+						},
 
 						Err(Error) => {
-							FileSystem::ErrResponse(RequestId, -32000, format!("prepareCallHierarchy: {}", Error))
+							FileSystem::ErrResponse(
+								RequestId,
+								-32000,
+								format!("prepareCallHierarchy: {}", Error),
+							)
 						},
 					}
 				},
 
-				Err(_) => FileSystem::OkResponse(RequestId, &serde_json::Value::Array(Vec::new())),
+				Err(_) => {
+					FileSystem::OkResponse(
+						RequestId,
+						&serde_json::Value::Array(Vec::new()),
+					)
+				},
 			}
 		},
 
 		Route::TypeHierarchy => {
-			let URI_Raw = Params.get("uri").and_then(|V| V.as_str()).unwrap_or("");
+			let URI_Raw =
+				Params.get("uri").and_then(|V| V.as_str()).unwrap_or("");
 
 			let Line = Params
 				.get("position")
@@ -391,18 +516,33 @@ pub async fn Fn(
 
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
-					let Pos = PositionDTO { LineNumber:Line as u32, Column:Char as u32 };
+					let Pos = PositionDTO {
+						LineNumber:Line as u32,
+
+						Column:Char as u32,
+					};
 
 					match Env.PrepareTypeHierarchy(DocURI, Pos).await {
-						Ok(Result) => FileSystem::OkResponse(RequestId, &Result),
+						Ok(Result) => {
+							FileSystem::OkResponse(RequestId, &Result)
+						},
 
 						Err(Error) => {
-							FileSystem::ErrResponse(RequestId, -32000, format!("prepareTypeHierarchy: {}", Error))
+							FileSystem::ErrResponse(
+								RequestId,
+								-32000,
+								format!("prepareTypeHierarchy: {}", Error),
+							)
 						},
 					}
 				},
 
-				Err(_) => FileSystem::OkResponse(RequestId, &serde_json::Value::Array(Vec::new())),
+				Err(_) => {
+					FileSystem::OkResponse(
+						RequestId,
+						&serde_json::Value::Array(Vec::new()),
+					)
+				},
 			}
 		},
 	};

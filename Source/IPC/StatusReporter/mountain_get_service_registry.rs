@@ -4,12 +4,17 @@
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::{Reporter::Struct as Reporter, ServiceRegistry::Struct as ServiceRegistry},
+	IPC::StatusReporter::{
+		Reporter::Struct as Reporter,
+		ServiceRegistry::Struct as ServiceRegistry,
+	},
 	dev_log,
 };
 
 #[tauri::command]
-pub async fn mountain_get_service_registry(app_handle:tauri::AppHandle) -> Result<ServiceRegistry, String> {
+pub async fn mountain_get_service_registry(
+	app_handle:tauri::AppHandle,
+) -> Result<ServiceRegistry, String> {
 	dev_log!("lifecycle", "Tauri command: get_service_registry");
 
 	if let Some(reporter) = app_handle.try_state::<Reporter>() {

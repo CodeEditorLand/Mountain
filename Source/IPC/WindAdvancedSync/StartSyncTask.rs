@@ -28,19 +28,30 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				let modified_docs:Vec<String> = sync
 					.synchronized_documents
 					.iter()
-					.filter(|(_, document)| document.sync_state == SyncState::Modified)
+					.filter(|(_, document)| {
+						document.sync_state == SyncState::Modified
+					})
 					.map(|(doc_id, _)| doc_id.clone())
 					.collect();
 
 				if !modified_docs.is_empty() {
-					dev_log!("ipc", "Synchronizing {} documents", modified_docs.len());
+					dev_log!(
+						"ipc",
+						"Synchronizing {} documents",
+						modified_docs.len()
+					);
 
 					// Simulate synchronization process
-					sync.last_sync_time =
-						SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap().as_millis() as u64;
+					sync.last_sync_time = SystemTime::now()
+						.duration_since(SystemTime::UNIX_EPOCH)
+						.unwrap()
+						.as_millis()
+						as u64;
 
 					// Update sync status
-					sync.sync_status = WindAdvancedSync::calculate_sync_status(&sync.synchronized_documents);
+					sync.sync_status = WindAdvancedSync::calculate_sync_status(
+						&sync.synchronized_documents,
+					);
 
 					// Emit sync event - off by default. The Sky
 					// renderer has no subscriber for this channel;
@@ -49,10 +60,10 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 					// `LAND_SYNC_STATUS_EMIT=1` to opt in for
 					// debugging / future Sky consumers.
 					if std::env::var("LAND_SYNC_STATUS_EMIT").is_ok() {
-						let _ = runtime
-							.Environment
-							.ApplicationHandle
-							.emit("mountain_sync_status_update", sync.sync_status.clone());
+						let _ = runtime.Environment.ApplicationHandle.emit(
+							"mountain_sync_status_update",
+							sync.sync_status.clone(),
+						);
 					}
 				}
 			}

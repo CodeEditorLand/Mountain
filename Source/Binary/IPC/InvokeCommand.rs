@@ -63,15 +63,32 @@ use tauri::AppHandle;
 /// - Method does not exist
 /// - Method execution fails
 /// - Parameters are invalid
-#[tauri::command]
-pub async fn MountainIPCInvoke(app_handle:AppHandle, method:String, params:Value) -> Result<Value, String> {
+#[tauri::command(rename_all = "camelCase")]
+pub async fn MountainIPCInvoke(
+	app_handle:AppHandle,
+
+	method:String,
+
+	params:Value,
+
+	correlation_id:Option<String>,
+) -> Result<Value, String> {
 	// Convert params to Vec<Value> - if params is an array use it, otherwise
 	// wrap in array
 	let args = if params.is_array() {
-		serde_json::from_value(params).map_err(|e| format!("Invalid params array: {}", e))?
+		serde_json::from_value(params)
+			.map_err(|e| format!("Invalid params array: {}", e))?
 	} else {
 		vec![params]
 	};
 
-	crate::IPC::WindServiceHandlers::mountain_ipc_invoke(app_handle, method, args).await
+	// `correlationId` is a sibling of `method`/`params` on the wire, never an
+	// element of `params` - it must not reach the handler's positional array.
+	crate::IPC::WindServiceHandlers::mountain_ipc_invoke_correlated(
+		app_handle,
+		method,
+		args,
+		correlation_id,
+	)
+	.await
 }

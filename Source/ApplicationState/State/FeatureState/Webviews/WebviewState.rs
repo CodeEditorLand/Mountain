@@ -45,7 +45,10 @@ pub struct WebviewState {
 
 impl Default for WebviewState {
 	fn default() -> Self {
-		dev_log!("extensions", "[WebviewState] Initializing default webview state...");
+		dev_log!(
+			"extensions",
+			"[WebviewState] Initializing default webview state..."
+		);
 
 		Self { ActiveWebviews:Arc::new(Mutex::new(HashMap::new())) }
 	}
@@ -53,10 +56,14 @@ impl Default for WebviewState {
 
 impl WebviewState {
 	/// Gets all active webviews.
-	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> { self.ActiveWebviews.lock().clone() }
+	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
+		self.ActiveWebviews.lock().clone()
+	}
 
 	/// Gets a webview by its ID.
-	pub fn Get(&self, id:&str) -> Option<WebviewStateDTO> { self.ActiveWebviews.lock().get(id).cloned() }
+	pub fn Get(&self, id:&str) -> Option<WebviewStateDTO> {
+		self.ActiveWebviews.lock().get(id).cloned()
+	}
 
 	/// Adds or updates a webview.
 	pub fn AddOrUpdate(&self, id:String, webview:WebviewStateDTO) {
@@ -89,5 +96,7 @@ impl WebviewState {
 	pub fn Count(&self) -> usize { self.ActiveWebviews.lock().len() }
 
 	/// Checks if a webview exists.
-	pub fn Contains(&self, id:&str) -> bool { self.ActiveWebviews.lock().contains_key(id) }
+	pub fn Contains(&self, id:&str) -> bool {
+		self.ActiveWebviews.lock().contains_key(id)
+	}
 }

@@ -75,12 +75,19 @@ fn JsonToRange(RangeValue:Option<&Value>) -> Option<Range> {
 		(V.get("start")?, V.get("end")?)
 	};
 
-	Some(Range { start:Some(JsonToPosition(Start)), end:Some(JsonToPosition(End)) })
+	Some(Range {
+		start:Some(JsonToPosition(Start)),
+		end:Some(JsonToPosition(End)),
+	})
 }
 
 fn JsonToItem(ItemValue:&Value) -> TypeHierarchyItem {
 	TypeHierarchyItem {
-		name:ItemValue.get("name").and_then(|N| N.as_str()).unwrap_or("").to_string(),
+		name:ItemValue
+			.get("name")
+			.and_then(|N| N.as_str())
+			.unwrap_or("")
+			.to_string(),
 
 		kind:ItemValue.get("kind").and_then(|K| K.as_u64()).unwrap_or(0) as u32,
 
@@ -90,7 +97,11 @@ fn JsonToItem(ItemValue:&Value) -> TypeHierarchyItem {
 
 		selection_range:JsonToRange(ItemValue.get("selectionRange")),
 
-		detail:ItemValue.get("detail").and_then(|D| D.as_str()).unwrap_or("").to_string(),
+		detail:ItemValue
+			.get("detail")
+			.and_then(|D| D.as_str())
+			.unwrap_or("")
+			.to_string(),
 	}
 }
 
@@ -116,16 +127,23 @@ pub async fn Fn(
 		Character
 	);
 
-	let DocumentURI = Url::parse(URI).map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
+	let DocumentURI = Url::parse(URI)
+		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let PositionDTO_ = PositionDTO { LineNumber:Line, Column:Character };
 
-	let Forward = Service.environment.PrepareTypeHierarchy(DocumentURI, PositionDTO_);
+	let Forward =
+		Service.environment.PrepareTypeHierarchy(DocumentURI, PositionDTO_);
 
-	let Outcome = match Service.RunCancellable("PrepareTypeHierarchy", Forward).await {
+	let Outcome = match Service
+		.RunCancellable("PrepareTypeHierarchy", Forward)
+		.await
+	{
 		Some(Outcome) => Outcome,
 
-		None => return Ok(Response::new(ProvideTypeHierarchyResponse::default())),
+		None => {
+			return Ok(Response::new(ProvideTypeHierarchyResponse::default()));
+		},
 	};
 
 	match Outcome {
@@ -151,6 +169,11 @@ pub async fn Fn(
 
 		Ok(None) => Ok(Response::new(ProvideTypeHierarchyResponse::default())),
 
-		Err(Error) => Err(Status::internal(format!("prepare type hierarchy failed: {}", Error))),
+		Err(Error) => {
+			Err(Status::internal(format!(
+				"prepare type hierarchy failed: {}",
+				Error
+			)))
+		},
 	}
 }
