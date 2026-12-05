@@ -90,13 +90,13 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 					Description:format!(
 						"Cocoon bundle is missing at {}. Run `pnpm run \
 						 prepublishOnly --filter=@codeeditorland/cocoon` (or \
-						 the full `Maintain Build --Profile \
-						 debug-electron`) before launching - node will fail \
-						 to import without it and Mountain will fall into \
-						 degraded mode with zero extensions available. Root \
-						 cause is typically an esbuild failure in an upstream \
-						 Cocoon source file or a stale `rm -rf \
-						 Element/Cocoon/Target` without a rebuild.",
+						 the full `Maintain Build --Profile debug-electron`) \
+						 before launching - node will fail to import without \
+						 it and Mountain will fall into degraded mode with \
+						 zero extensions available. Root cause is typically \
+						 an esbuild failure in an upstream Cocoon source file \
+						 or a stale `rm -rf Element/Cocoon/Target` without a \
+						 rebuild.",
 						RepoProbePath.display()
 					),
 				});

@@ -141,12 +141,12 @@ reporting and automatic restart.
 
 | Principle                       | Description                                                                                                                                   | Key Components                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                        | `Environment/*` providers                |
+| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                      | `Environment/*` providers                |
 | **Separation of Concerns**      | Isolate service logic into distinct `Environment` provider modules, each responsible for a specific domain (e.g., `FileSystem`, `Documents`). | `Environment/*`, `Command/*`             |
 | **Declarative Logic**           | Express complex operations as `ActionEffect`s, executed by `ApplicationRunTime` - composable, testable, and robust.                           | `RunTime/*`, `Track/*`, `Common`         |
 | **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.               | `ApplicationState/*`                     |
-| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                     | `Vine/*`                                 |
-| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                        | `Binary/*` (invoke handler), `Command/*` |
+| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                      | `Vine/*`                                 |
+| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                         | `Binary/*` (invoke handler), `Command/*` |
 
 ---
 
@@ -210,14 +210,14 @@ graph LR
 
 **Connection paths:**
 
-| Path                                | Protocol                           | Use Case                                      |
-| ----------------------------------- | ---------------------------------- | --------------------------------------------- |
-| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️  | `tauri::invoke` (IPC)              | UI command dispatch and event push            |
-| `Cocoon` 🦋 → `Mountain` ⛰️         | `gRPC` over TCP on port 50052      | Extension host ↔ native service calls         |
-| `Mountain` ⛰️ → `Cocoon` 🦋         | `gRPC` notifications via `Vine` 🌿 | State updates, progress, output channels      |
-| `Mountain` ⛰️ → `Wind` 🍃           | `sky://` Tauri events              | Real-time UI state synchronization            |
-| `Mountain` ⛰️ → `Air` 🪁            | `AirClient` gRPC                   | OTA update checks and file downloads          |
-| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation             | Abstract service contracts fulfilled natively |
+| Path                                  | Protocol                          | Use Case                                      |
+| ------------------------------------- | --------------------------------- | --------------------------------------------- |
+| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️      | `tauri::invoke` (IPC)             | UI command dispatch and event push            |
+| `Cocoon` 🦋 → `Mountain` ⛰️            | `gRPC` over TCP on port 50052     | Extension host ↔ native service calls         |
+| `Mountain` ⛰️ → `Cocoon` 🦋            | `gRPC` notifications via `Vine` 🌿 | State updates, progress, output channels      |
+| `Mountain` ⛰️ → `Wind` 🍃              | `sky://` Tauri events             | Real-time UI state synchronization            |
+| `Mountain` ⛰️ → `Air` 🪁               | `AirClient` gRPC                  | OTA update checks and file downloads          |
+| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation            | Abstract service contracts fulfilled natively |
 
 ---
 
@@ -309,23 +309,23 @@ Element/Mountain/
 **Mountain** ⛰️ is the primary consumer of the `Common` 🧑🏻‍🏭 crate and a key
 component in the `Land` 🏞️ monorepo. It depends on:
 
-| Dependency    | Role                                                 |
-| ------------- | ---------------------------------------------------- |
+| Dependency      | Role                                                 |
+| --------------- | ---------------------------------------------------- |
 | **Common** 🧑🏻‍🏭 | Abstract traits, DTOs, and the `ActionEffect` system |
-| **Echo** 📣   | Work-stealing scheduler for task execution           |
-| **Mist** 🌫️   | Pub/sub message bus for event-driven workflows       |
-| **Air** 🪁    | Background daemon for OTA updates                    |
-| **Vine** 🌿   | gRPC protocol definitions and multiplexer            |
-| **Cache** 📦  | Memory-mapped asset and path caches                  |
+| **Echo** 📣      | Work-stealing scheduler for task execution           |
+| **Mist** 🌫️     | Pub/sub message bus for event-driven workflows       |
+| **Air** 🪁       | Background daemon for OTA updates                    |
+| **Vine** 🌿      | gRPC protocol definitions and multiplexer            |
+| **Cache** 📦     | Memory-mapped asset and path caches                  |
 
 **Mountain** ⛰️ connects to:
 
-| Component                | Protocol                           | Role                                                 |
-| ------------------------ | ---------------------------------- | ---------------------------------------------------- |
-| **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events  | UI WebView - command dispatch and state push         |
-| **Cocoon** 🦋            | `gRPC` via `Vine` 🌿 on port 50052 | Node.js extension host sidecar                       |
-| **Air** 🪁               | `AirClient` gRPC                   | Background daemon for file indexing, search, updates |
-| **Grove** 🌳             | `gRPC` via `Vine` 🌿               | Native Rust/WASM extension host (future)             |
+| Component              | Protocol                          | Role                                                 |
+| ---------------------- | --------------------------------- | ---------------------------------------------------- |
+| **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events | UI WebView - command dispatch and state push         |
+| **Cocoon** 🦋           | `gRPC` via `Vine` 🌿 on port 50052 | Node.js extension host sidecar                       |
+| **Air** 🪁              | `AirClient` gRPC                  | Background daemon for file indexing, search, updates |
+| **Grove** 🌳            | `gRPC` via `Vine` 🌿               | Native Rust/WASM extension host (future)             |
 
 ---
 
@@ -372,12 +372,12 @@ cargo run --release
 
 | Crate / Package        | Purpose                                           |
 | ---------------------- | ------------------------------------------------- |
-| `Common` 🧑🏻‍🏭            | Local path dependency - abstract traits & DTOs    |
-| `Echo` 📣              | Local path dependency - work-stealing scheduler   |
-| `Air` 🪁               | Local path dependency - OTA update daemon client  |
+| `Common` 🧑🏻‍🏭          | Local path dependency - abstract traits & DTOs    |
+| `Echo` 📣               | Local path dependency - work-stealing scheduler   |
+| `Air` 🪁                | Local path dependency - OTA update daemon client  |
 | `Mist` 🌫️              | Local path dependency - pub/sub message bus       |
-| `Vine` 🌿              | Local path dependency - gRPC protocol definitions |
-| `Cache` 📦             | Local path dependency - memory-mapped caches      |
+| `Vine` 🌿               | Local path dependency - gRPC protocol definitions |
+| `Cache` 📦              | Local path dependency - memory-mapped caches      |
 | `keyring`              | Secure OS keychain access                         |
 | `log` & `env_logger`   | Structured logging                                |
 | `portable-pty`         | Cross-platform native PTY for integrated terminal |
@@ -396,8 +396,8 @@ Mountain enforces security at multiple layers:
 
 | Layer                      | Mechanism                                                                                           |
 | -------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Process isolation**      | `Cocoon` 🦋 runs as a separate OS process - a crash in an extension does not take down the editor   |
-| **gRPC boundary**          | All extension host ↔ native communication crosses the `Vine` 🌿 `gRPC` protocol with typed messages |
+| **Process isolation**      | `Cocoon` 🦋 runs as a separate OS process - a crash in an extension does not take down the editor    |
+| **gRPC boundary**          | All extension host ↔ native communication crosses the `Vine` 🌿 `gRPC` protocol with typed messages  |
 | **Permission system**      | `IPC/Permission/` - role-based access control (Admin, Developer, User, Standard) with audit logging |
 | **Message encryption**     | `IPC/Encryption/SecureChannel` - encrypted message channels with configurable security policies     |
 | **Secure storage**         | Native OS keychain via `keyring` for secrets, tokens, and credentials                               |
@@ -410,17 +410,17 @@ Mountain enforces security at multiple layers:
 
 Mountain is designed to be compatible with:
 
-| Target        | Integration                                                         |
-| ------------- | ------------------------------------------------------------------- |
-| **Wind** 🍃   | Serves as the backend via `Tauri` commands and `sky://` events      |
-| **Cocoon** 🦋 | Communicates via `gRPC` on port 50052 for extension host operations |
-| **Sky** 🌌    | Hosts the `Sky` WebView as the primary UI surface                   |
-| **Air** 🪁    | Connects via `AirClient` gRPC for OTA updates and file operations   |
+| Target          | Integration                                                         |
+| --------------- | ------------------------------------------------------------------- |
+| **Wind** 🍃      | Serves as the backend via `Tauri` commands and `sky://` events      |
+| **Cocoon** 🦋    | Communicates via `gRPC` on port 50052 for extension host operations |
+| **Sky** 🌌       | Hosts the `Sky` WebView as the primary UI surface                   |
+| **Air** 🪁       | Connects via `AirClient` gRPC for OTA updates and file operations   |
 | **Common** 🧑🏻‍🏭 | Implements all abstract service `trait`s from the `Common` crate    |
-| **Echo** 📣   | Integrates with the work-stealing scheduler for task execution      |
-| **Vine** 🌿   | Uses the `Vine.proto` gRPC protocol for all IPC                     |
-| **Mist** 🌫️   | Connects to the pub/sub message bus for event-driven workflows      |
-| **Grove** 🌳  | Supports native Rust/WASM extension hosting via `gRPC`              |
+| **Echo** 📣      | Integrates with the work-stealing scheduler for task execution      |
+| **Vine** 🌿      | Uses the `Vine.proto` gRPC protocol for all IPC                     |
+| **Mist** 🌫️     | Connects to the pub/sub message bus for event-driven workflows      |
+| **Grove** 🌳     | Supports native Rust/WASM extension hosting via `gRPC`              |
 
 ---
 

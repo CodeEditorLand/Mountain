@@ -595,8 +595,8 @@ Before renaming, assess the impact:
 
 ### Core Modules&#x2001;✅
 
-| Module             | Status      | Notes                                                |
-| ------------------ | ----------- | ---------------------------------------------------- |
+| Module             | Status     | Notes                                                |
+| ------------------ | ---------- | ---------------------------------------------------- |
 | `ApplicationState` | ✅ Complete | All structs, DTOs, and methods follow PascalCase     |
 | `Environment`      | ✅ Complete | All providers and helpers follow PascalCase          |
 | `RunTime`          | ✅ Complete | ApplicationRunTime and all helpers follow PascalCase |
