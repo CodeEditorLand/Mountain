@@ -90,7 +90,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 					Description:format!(
 						"Cocoon bundle is missing at {}. Run `pnpm run \
 						 prepublishOnly --filter=@codeeditorland/cocoon` (or \
-						 the full `./Maintain/Debug/Build.sh --profile \
+						 the full `Maintain build --profile \
 						 debug-electron`) before launching - node will fail \
 						 to import without it and Mountain will fall into \
 						 degraded mode with zero extensions available. Root \
