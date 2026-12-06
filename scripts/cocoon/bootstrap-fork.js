@@ -43,7 +43,7 @@ const PostHogAPIKey = "";
 
 const PostHogHost = "https://eu.i.posthog.com";
 
-const DistinctId = `land-dev-${process.env["USER"] || process.env["USERNAME"] || "unknown"}`;
+const DistinctID = `land-dev-${process.env["USER"] || process.env["USERNAME"] || "unknown"}`;
 
 const PostHogCapture = async (EventName, Properties = {}) => {
 	// Gate 1: production builds never send
@@ -62,7 +62,7 @@ const PostHogCapture = async (EventName, Properties = {}) => {
 			api_key: PostHogAPIKey,
 			event: EventName,
 			properties: {
-				distinct_id: DistinctId,
+				distinct_id: DistinctID,
 				$app: "land-editor",
 				$app_version: "0.0.1",
 				$build_mode: "debug",
@@ -77,7 +77,7 @@ const PostHogCapture = async (EventName, Properties = {}) => {
 
 		const URL = new globalThis.URL(`${PostHogHost}/capture/`);
 
-		const Req = request({
+		const IncomingRequest = request({
 			hostname: URL.hostname,
 			port: 443,
 			path: URL.pathname,
@@ -88,11 +88,11 @@ const PostHogCapture = async (EventName, Properties = {}) => {
 			},
 		});
 
-		Req.on("error", () => {}); // Swallow - fire and forget
+		IncomingRequest.on("error", () => {}); // Swallow - fire and forget
 
-		Req.write(Body);
+		IncomingRequest.write(Body);
 
-		Req.end();
+		IncomingRequest.end();
 	} catch {
 		// PostHog unavailable - no-op
 	}
@@ -116,7 +116,7 @@ const OTLPFlush = async () => {
 
 		if (Entries.length === 0) return;
 
-		const TraceId = Array.from({ length: 16 }, () =>
+		const TraceID = Array.from({ length: 16 }, () =>
 			Math.floor(Math.random() * 256)
 				.toString(16)
 				.padStart(2, "0"),
@@ -150,7 +150,7 @@ const OTLPFlush = async () => {
 							},
 
 							spans: Entries.map((E) => ({
-								traceId: TraceId,
+								traceId: TraceID,
 								spanId: Array.from({ length: 8 }, () =>
 									Math.floor(Math.random() * 256)
 										.toString(16)
@@ -188,7 +188,7 @@ const OTLPFlush = async () => {
 
 		const Body = JSON.stringify(Payload);
 
-		const Req = request({
+		const IncomingRequest = request({
 			hostname: "127.0.0.1",
 			port: 4318,
 			path: "/v1/traces",
@@ -199,11 +199,11 @@ const OTLPFlush = async () => {
 			},
 		});
 
-		Req.on("error", () => {});
+		IncomingRequest.on("error", () => {});
 
-		Req.write(Body);
+		IncomingRequest.write(Body);
 
-		Req.end();
+		IncomingRequest.end();
 
 		performance.clearMarks();
 	} catch {}
