@@ -117,8 +117,8 @@ pub struct State {
 	/// External URI opener registrations keyed by URI scheme.
 	/// Populated by `url:registerExternalUriOpener`; consulted by
 	/// `nativeHost:openExternal` before falling back to the OS default.
-	pub ExternalUriOpeners:
-		Arc<Mutex<HashMap<String, ExternalUriOpenerRegistration>>>,
+	pub ExternalURIOpeners:
+		Arc<Mutex<HashMap<String, ExternalURIOpenerRegistration>>>,
 
 	/// Active text-search task abort handles, keyed by search_id.
 	/// Populated when a `search:findInFiles` task is spawned;
@@ -128,13 +128,13 @@ pub struct State {
 	/// Cooperative cancellation flags for in-flight text searches, keyed
 	/// by search_id. The task-level `AbortHandle` in `ActiveSearches`
 	/// only lands at an `.await` point, but the ripgrep walk inside
-	/// `SearchProvider::TextSearch` is synchronous - the walker polls
+	/// `Search::Provider::Trait::TextSearch` is synchronous - the walker polls
 	/// this flag per entry and quits early when `search:cancel` sets it.
 	pub SearchCancellationFlags:
 		Arc<DashMap<u64, Arc<std::sync::atomic::AtomicBool>>>,
 
 	/// Monotonically increasing counter for minting search IDs.
-	pub SearchIdCounter:Arc<AtomicU64>,
+	pub SearchIDCounter:Arc<AtomicU64>,
 
 	/// Pending language-provider cancellation signals, keyed by the
 	/// renderer-supplied request identifier. `language:cancelRequest`
@@ -146,15 +146,15 @@ pub struct State {
 
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
 #[derive(Clone, Debug)]
-pub struct ExternalUriOpenerRegistration {
+pub struct ExternalURIOpenerRegistration {
 	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
 	pub Scheme:String,
 
 	/// Extension identifier that registered the opener.
-	pub ExtensionId:String,
+	pub ExtensionID:String,
 
 	/// Opener identifier supplied by the extension.
-	pub OpenerId:String,
+	pub OpenerID:String,
 }
 
 impl Default for State {
@@ -195,13 +195,13 @@ impl Default for State {
 
 			SCMHandleCounter:Arc::new(AtomicU32::new(1)),
 
-			ExternalUriOpeners:Arc::new(Mutex::new(HashMap::new())),
+			ExternalURIOpeners:Arc::new(Mutex::new(HashMap::new())),
 
 			ActiveSearches:Arc::new(DashMap::new()),
 
 			SearchCancellationFlags:Arc::new(DashMap::new()),
 
-			SearchIdCounter:Arc::new(AtomicU64::new(1)),
+			SearchIDCounter:Arc::new(AtomicU64::new(1)),
 
 			LanguageProviderCancellations:Arc::new(DashMap::new()),
 		}
