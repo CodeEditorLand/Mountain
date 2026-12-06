@@ -9,7 +9,8 @@ use crate::dev_log;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct KeybindingEntry {
 	/// Command identifier (e.g. "workbench.action.files.save").
-	pub CommandId:String,
+	#[serde(rename = "CommandId")]
+	pub CommandID:String,
 
 	/// Key expression (e.g. "ctrl+s", "cmd+shift+p").
 	pub Keybinding:String,
@@ -47,7 +48,7 @@ impl KeybindingState {
 	pub fn AddKeybinding(
 		&self,
 
-		CommandId:String,
+		CommandID:String,
 
 		Keybinding:String,
 
@@ -55,10 +56,10 @@ impl KeybindingState {
 	) {
 		let mut Guard = self.Entries.lock();
 
-		Guard.retain(|E| E.CommandId != CommandId);
+		Guard.retain(|E| E.CommandID != CommandID);
 
 		Guard.push(KeybindingEntry {
-			CommandId:CommandId.clone(),
+			CommandID:CommandID.clone(),
 			Keybinding,
 			When,
 			Source:None,
@@ -67,7 +68,7 @@ impl KeybindingState {
 		dev_log!(
 			"keybinding",
 			"[KeybindingState] Keybinding added for: {}",
-			CommandId
+			CommandID
 		);
 	}
 
@@ -79,7 +80,7 @@ impl KeybindingState {
 	pub fn AddKeybindingFromSource(
 		&self,
 
-		CommandId:String,
+		CommandID:String,
 
 		Keybinding:String,
 
@@ -90,12 +91,12 @@ impl KeybindingState {
 		let mut Guard = self.Entries.lock();
 
 		Guard.retain(|E| {
-			!(E.CommandId == CommandId
+			!(E.CommandID == CommandID
 				&& E.Source.as_deref() == Some(Source.as_str()))
 		});
 
 		Guard.push(KeybindingEntry {
-			CommandId:CommandId.clone(),
+			CommandID:CommandID.clone(),
 			Keybinding,
 			When,
 			Source:Some(Source.clone()),
@@ -104,7 +105,7 @@ impl KeybindingState {
 		dev_log!(
 			"keybinding",
 			"[KeybindingState] Keybinding added for: {} (source: {})",
-			CommandId,
+			CommandID,
 			Source
 		);
 	}
@@ -131,24 +132,24 @@ impl KeybindingState {
 	}
 
 	/// Remove all dynamic keybindings for a command.
-	pub fn RemoveKeybinding(&self, CommandId:&str) {
+	pub fn RemoveKeybinding(&self, CommandID:&str) {
 		let mut Guard = self.Entries.lock();
 
-		Guard.retain(|E| E.CommandId != CommandId);
+		Guard.retain(|E| E.CommandID != CommandID);
 
 		dev_log!(
 			"keybinding",
 			"[KeybindingState] Keybinding removed for: {}",
-			CommandId
+			CommandID
 		);
 	}
 
 	/// Return the resolved keybinding string for a command, or `None`.
-	pub fn LookupKeybinding(&self, CommandId:&str) -> Option<String> {
+	pub fn LookupKeybinding(&self, CommandID:&str) -> Option<String> {
 		self.Entries
 			.lock()
 			.iter()
-			.find(|E| E.CommandId == CommandId)
+			.find(|E| E.CommandID == CommandID)
 			.map(|E| E.Keybinding.clone())
 	}
 
