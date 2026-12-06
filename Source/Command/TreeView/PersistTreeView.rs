@@ -3,7 +3,7 @@
 //!
 //! ## Stub
 //!
-//! Wire `PersistTreeViewState` into the `CommonTreeViewProvider`
+//! Wire `PersistTreeViewState` into the `TreeView::Provider::Trait`
 //! trait; persist to workspace storage or `ApplicationState` so
 //! `RestoreTreeView` (sibling) can reapply.
 
@@ -24,7 +24,7 @@ pub async fn PersistTreeView(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewId:String,
+	_ViewID:String,
 ) -> Result<Value, String> {
 	dev_log!("commands", "warn: PersistTreeView not implemented");
 

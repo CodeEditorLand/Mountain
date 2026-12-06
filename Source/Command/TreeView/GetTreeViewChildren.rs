@@ -1,12 +1,13 @@
 //! Tauri command - fetch children for a tree node. `ElementHandle =
 //! None` returns the root level. Dispatches through
-//! `MountainEnvironment::Require<dyn TreeViewProvider>`.
+//! `MountainEnvironment::Require<dyn TreeView::Provider::Trait>`.
 
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	TreeView::TreeViewProvider::TreeViewProvider as CommonTreeViewProvider,
+	Environment::Requires,
+	TreeView,
+	TreeView::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
@@ -25,14 +26,14 @@ pub async fn GetTreeViewChildren(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	ViewId:String,
+	ViewID:String,
 
 	ElementHandle:Option<String>,
 ) -> Result<Value, String> {
 	dev_log!(
 		"commands",
 		"getting TreeView children for '{}', element: {:?}",
-		ViewId,
+		ViewID,
 		ElementHandle
 	);
 
@@ -41,15 +42,15 @@ pub async fn GetTreeViewChildren(
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let TreeProvider:Arc<dyn CommonTreeViewProvider> = Environment.Require();
+	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
 
-	match TreeProvider.GetChildren(ViewId.clone(), ElementHandle).await {
+	match TreeProvider.GetChildren(ViewID.clone(), ElementHandle).await {
 		Ok(Children) => Ok(json!(Children)),
 
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to get children for tree view '{}': {}",
-				ViewId, Error
+				ViewID, Error
 			);
 
 			dev_log!("commands", "error: {}", ErrorMessage);

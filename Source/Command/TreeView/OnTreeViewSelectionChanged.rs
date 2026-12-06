@@ -3,7 +3,7 @@
 //!
 //! ## Stub
 //!
-//! Wire `OnTreeSelectionChanged` into `CommonTreeViewProvider` so
+//! Wire `OnTreeSelectionChanged` into `TreeView::Provider::Trait` so
 //! providers can drive context-specific actions or detail-view updates.
 
 use std::sync::Arc;
@@ -23,7 +23,7 @@ pub async fn OnTreeViewSelectionChanged(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewId:String,
+	_ViewID:String,
 
 	_SelectedHandles:Vec<String>,
 ) -> Result<Value, String> {

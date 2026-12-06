@@ -3,7 +3,7 @@
 //!
 //! ## Stub
 //!
-//! Wire `OnTreeNodeExpanded` into `CommonTreeViewProvider` and
+//! Wire `OnTreeNodeExpanded` into `TreeView::Provider::Trait` and
 //! dispatch here so providers can lazily load child items or persist
 //! expansion state across sessions.
 
@@ -24,7 +24,7 @@ pub async fn OnTreeViewExpansionChanged(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewId:String,
+	_ViewID:String,
 
 	_ElementHandle:String,
 

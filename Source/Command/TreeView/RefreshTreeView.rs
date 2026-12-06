@@ -3,7 +3,9 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::TreeView::TreeViewProvider::TreeViewProvider;
+use CommonLibrary::TreeView;
+
+use CommonLibrary::TreeView::Provider::Trait as _;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
 
@@ -21,14 +23,14 @@ pub async fn RefreshTreeView(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	ViewId:String,
+	ViewID:String,
 
 	ItemsToRefresh:Option<Vec<String>>,
 ) -> Result<Value, String> {
 	dev_log!(
 		"commands",
 		"refreshing tree view '{}', items: {:?}",
-		ViewId,
+		ViewID,
 		ItemsToRefresh
 	);
 
@@ -40,12 +42,12 @@ pub async fn RefreshTreeView(
 	let RefreshValue:Option<Value> =
 		ItemsToRefresh.and_then(|items| serde_json::to_value(items).ok());
 
-	match Environment.RefreshTreeView(ViewId.clone(), RefreshValue).await {
+	match Environment.RefreshTreeView(ViewID.clone(), RefreshValue).await {
 		Ok(_) => Ok(json!({ "success": true })),
 
 		Err(Error) => {
 			let ErrorMessage =
-				format!("Failed to refresh tree view '{}': {}", ViewId, Error);
+				format!("Failed to refresh tree view '{}': {}", ViewID, Error);
 
 			dev_log!("commands", "error: {}", ErrorMessage);
 

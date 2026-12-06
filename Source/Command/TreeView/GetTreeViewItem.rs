@@ -4,8 +4,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	TreeView::TreeViewProvider::TreeViewProvider as CommonTreeViewProvider,
+	Environment::Requires,
+	TreeView,
+	TreeView::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
@@ -24,14 +25,14 @@ pub async fn GetTreeViewItem(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	ViewId:String,
+	ViewID:String,
 
 	ElementHandle:String,
 ) -> Result<Value, String> {
 	dev_log!(
 		"commands",
 		"getting TreeView item for '{}', element: {}",
-		ViewId,
+		ViewID,
 		ElementHandle
 	);
 
@@ -40,15 +41,15 @@ pub async fn GetTreeViewItem(
 
 	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let TreeProvider:Arc<dyn CommonTreeViewProvider> = Environment.Require();
+	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
 
-	match TreeProvider.GetTreeItem(ViewId.clone(), ElementHandle).await {
+	match TreeProvider.GetTreeItem(ViewID.clone(), ElementHandle).await {
 		Ok(Item) => Ok(json!(Item)),
 
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to get tree item for view '{}': {}",
-				ViewId, Error
+				ViewID, Error
 			);
 
 			dev_log!("commands", "error: {}", ErrorMessage);

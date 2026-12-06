@@ -4,7 +4,7 @@
 //!
 //! ## Stub
 //!
-//! Wire `RestoreTreeViewState` into the `CommonTreeViewProvider` trait.
+//! Wire `RestoreTreeViewState` into the `TreeView::Provider::Trait` trait.
 
 use std::sync::Arc;
 
@@ -23,7 +23,7 @@ pub async fn RestoreTreeView(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewId:String,
+	_ViewID:String,
 
 	_StateValue:Value,
 ) -> Result<Value, String> {

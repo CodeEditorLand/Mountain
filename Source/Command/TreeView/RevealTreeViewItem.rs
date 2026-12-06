@@ -4,7 +4,9 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::TreeView::TreeViewProvider::TreeViewProvider;
+use CommonLibrary::TreeView;
+
+use CommonLibrary::TreeView::Provider::Trait as _;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
 
@@ -22,7 +24,7 @@ pub async fn RevealTreeViewItem(
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	ViewId:String,
+	ViewID:String,
 
 	ItemHandle:String,
 
@@ -32,7 +34,7 @@ pub async fn RevealTreeViewItem(
 		"commands",
 		"revealing item '{}' in view '{}'",
 		ItemHandle,
-		ViewId
+		ViewID
 	);
 
 	let RunTime =
@@ -43,7 +45,7 @@ pub async fn RevealTreeViewItem(
 	let OptionsValue = Options.unwrap_or(json!({}));
 
 	match Environment
-		.RevealTreeItem(ViewId.clone(), ItemHandle, OptionsValue)
+		.RevealTreeItem(ViewID.clone(), ItemHandle, OptionsValue)
 		.await
 	{
 		Ok(_) => Ok(json!({ "success": true })),
@@ -51,7 +53,7 @@ pub async fn RevealTreeViewItem(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to reveal tree item in view '{}': {}",
-				ViewId, Error
+				ViewID, Error
 			);
 
 			dev_log!("commands", "error: {}", ErrorMessage);
