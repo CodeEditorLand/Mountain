@@ -1,6 +1,7 @@
 //! Remove a value from the OS keychain.
 use tonic::{Response, Status};
-use CommonLibrary::Secret::SecretProvider::SecretProvider;
+use CommonLibrary::Secret;
+use CommonLibrary::Secret::Provider::Trait as _;
 use ::Vine::Generated::{DeleteSecretRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
