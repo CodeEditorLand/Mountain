@@ -333,7 +333,7 @@ pub fn ScanPathConfigure(
 	Ok(ScanPaths)
 }
 
-/// Expand a leading `~/` to `$HOME/` for user-provided paths. Env-var
+/// Expand a leading `~/` to `$HOME/` for user-provided paths. Environment-var
 /// overrides frequently come from operators typing `~/.vscode/extensions`
 /// without shell expansion (e.g. in `.env` files, GUI launchers, sidecar
 /// manifests). Leaves absolute and relative paths untouched.
