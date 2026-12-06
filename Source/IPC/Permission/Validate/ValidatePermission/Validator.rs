@@ -97,7 +97,7 @@ impl Struct {
 	}
 
 	pub fn CreateSecurityContext(
-		UserId:String,
+		UserID:String,
 
 		Roles:Vec<String>,
 
@@ -115,7 +115,7 @@ impl Struct {
 		};
 
 		SecurityContext {
-			UserId,
+			UserID,
 
 			Roles:ValidRoles,
 
@@ -169,7 +169,7 @@ impl Struct {
 			return Err("Operation name cannot be empty".to_string());
 		}
 
-		if Context.UserId.is_empty() {
+		if Context.UserID.is_empty() {
 			return Err("User ID cannot be empty".to_string());
 		}
 

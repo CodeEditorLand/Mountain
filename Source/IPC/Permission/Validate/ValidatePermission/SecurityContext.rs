@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	pub UserId:String,
+	#[serde(rename = "UserId")]
+	pub UserID:String,
 
 	pub Roles:Vec<String>,
 
