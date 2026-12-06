@@ -3,7 +3,7 @@
 //! code). Entries land in `ApplicationState::Feature::Keybindings` tagged
 //! with the extension identifier so `UnregisterExtensionKeybindings` can
 //! remove exactly this extension's entries, and so
-//! `KeybindingProvider::GetResolvedKeybinding` reports them with a
+//! `Keybinding::Provider::Trait::GetResolvedKeybinding` reports them with a
 //! `dynamic:<extension>` source.
 //!
 //! Accepts either an array of `{key, command, when?}` objects or a single

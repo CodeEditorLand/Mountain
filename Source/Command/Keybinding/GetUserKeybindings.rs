@@ -1,14 +1,14 @@
 //! Tauri command - return user-defined keybinding overrides, read from
 //! `keybindings.json` in the app config directory (the same file
-//! `KeybindingProvider::GetResolvedKeybinding` overlays last). Unbind
+//! `Keybinding::Provider::Trait::GetResolvedKeybinding` overlays last). Unbind
 //! rules (`-command`) are returned as-is so the shortcuts UI can show
 //! and edit them. A missing or malformed file yields an empty list.
 
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	FileSystem::ReadFile::ReadFile,
+	Effect::RunTime::Trait as _,
+	FileSystem::ReadFile::Fn,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};

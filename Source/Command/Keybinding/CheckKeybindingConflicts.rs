@@ -13,8 +13,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Keybinding::KeybindingProvider::KeybindingProvider,
+	Environment::Requires,
+	Keybinding,
+	Keybinding::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry, command};
@@ -36,7 +37,7 @@ pub async fn CheckKeybindingConflicts(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Provider:Arc<dyn KeybindingProvider> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::Provider::Trait> = RunTime.Environment.Require();
 
 	let Rules = Provider
 		.GetResolvedKeybinding()
