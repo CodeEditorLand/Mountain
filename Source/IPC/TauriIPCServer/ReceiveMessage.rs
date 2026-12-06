@@ -27,7 +27,7 @@ const REGISTRY_LIMIT:usize = 4096;
 /// no longer see each other's tombstones. A blank channel cannot be scoped:
 /// warn and return `None` so the caller degrades rather than poisoning a
 /// shared entry.
-fn RegistryKey(Message:&TauriIPCMessage, Id:&str) -> Option<(String, String)> {
+fn RegistryKey(Message:&TauriIPCMessage, ID:&str) -> Option<(String, String)> {
 	if Message.channel.trim().is_empty() {
 		dev_log!(
 			"ipc",
@@ -38,7 +38,7 @@ fn RegistryKey(Message:&TauriIPCMessage, Id:&str) -> Option<(String, String)> {
 		return None;
 	}
 
-	Some((Message.channel.clone(), Id.to_string()))
+	Some((Message.channel.clone(), ID.to_string()))
 }
 
 /// D27: warn and clear a registry that reached `REGISTRY_LIMIT` so it stays
@@ -76,7 +76,7 @@ fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
 }
 
 /// Reuse the request's existing correlation id; never mint a parallel one.
-fn CorrelationIdOf(Message:&TauriIPCMessage) -> Option<String> {
+fn CorrelationIDOf(Message:&TauriIPCMessage) -> Option<String> {
 	["CorrelationId", "correlationId", "correlation_id"].into_iter().find_map(
 		|Key| {
 			Message
@@ -102,17 +102,17 @@ pub(crate) async fn Fn(
 	// Get the IPC server instance from application state
 	if let Some(ipc_server) = app_handle.try_state::<TauriIPCServer>() {
 		// Envelope-level cancellation. A `Cancel` variant is keyed by the
-		// request's existing CorrelationId and is acknowledged with a
+		// request's existing CorrelationID and is acknowledged with a
 		// cancelled completion instead of being dispatched to a handler.
 		if IsCancelMessage(&Message) {
-			let Id = match CorrelationIdOf(&Message) {
-				Some(Id) if !Id.trim().is_empty() => Id,
+			let ID = match CorrelationIDOf(&Message) {
+				Some(ID) if !ID.trim().is_empty() => ID,
 
 				_ => {
 					dev_log!(
 						"ipc",
 						"warn: [TauriIPCServer] cancel message without a \
-						 CorrelationId - ignoring"
+						 CorrelationID - ignoring"
 					);
 
 					return Ok(());
@@ -122,7 +122,7 @@ pub(crate) async fn Fn(
 			// D27: scope key = (channel, correlation id). A blank channel
 			// yields None: skip the registry checks but still emit the
 			// completion so the caller cannot hang (graceful degradation).
-			let Key = RegistryKey(&Message, &Id);
+			let Key = RegistryKey(&Message, &ID);
 
 			// Already-settled request: a cancel can no longer affect work.
 			if let Some(ref Key) = Key {
@@ -150,7 +150,7 @@ pub(crate) async fn Fn(
 						"ipc",
 						"warn: [TauriIPCServer] cancel for {} arrived after \
 						 settle - ignoring",
-						Id
+						ID
 					);
 
 					return Ok(());
@@ -179,7 +179,7 @@ pub(crate) async fn Fn(
 						"ipc",
 						"warn: [TauriIPCServer] duplicate cancel for {} - \
 						 ignoring",
-						Id
+						ID
 					);
 
 					return Ok(());
@@ -199,7 +199,7 @@ pub(crate) async fn Fn(
 			let Stopped = crate::IPC::Cancellation::Consume(
 				&app_handle,
 				&Message.channel,
-				&Id,
+				&ID,
 			)
 			.await;
 
@@ -209,7 +209,7 @@ pub(crate) async fn Fn(
 						"ipc",
 						"[TauriIPCServer] cancel for {} reached the in-flight \
 						 handler",
-						Id
+						ID
 					);
 				},
 
@@ -218,7 +218,7 @@ pub(crate) async fn Fn(
 						"ipc",
 						"warn: [TauriIPCServer] cancel for {} has no \
 						 in-flight handler - tombstoned for the next request",
-						Id
+						ID
 					);
 				},
 			}
@@ -227,7 +227,7 @@ pub(crate) async fn Fn(
 				channel:Message.channel.clone(),
 
 				data:serde_json::json!({
-					"CorrelationId": Id,
+					"CorrelationId": ID,
 					"Type": "response",
 					"Success": false,
 					"Error": "cancelled",
@@ -251,7 +251,7 @@ pub(crate) async fn Fn(
 					"ipc",
 					"warn: [TauriIPCServer] failed to emit cancelled \
 					 completion for {}: {}",
-					Id,
+					ID,
 					e
 				);
 			}
@@ -296,8 +296,8 @@ pub(crate) async fn Fn(
 		// server, and clear any stale cancel tombstone for the same key so a
 		// caller reusing an id within the channel is not suppressed by a prior
 		// cancel.
-		if let Some(Id) = CorrelationIdOf(&Message) {
-			if let Some(Key) = RegistryKey(&Message, &Id) {
+		if let Some(ID) = CorrelationIDOf(&Message) {
+			if let Some(Key) = RegistryKey(&Message, &ID) {
 				match ipc_server.cancelled_registry.lock() {
 					Ok(mut Guard) => {
 						Guard.remove(&Key);
@@ -322,7 +322,7 @@ pub(crate) async fn Fn(
 								"ipc",
 								"warn: [TauriIPCServer] duplicate settle for \
 								 {} - degrading",
-								Id
+								ID
 							);
 						}
 					},
