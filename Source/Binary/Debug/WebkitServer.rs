@@ -452,7 +452,7 @@ fn handle_connection(
                     try {{
                       const cs = require(vs/platform/commands/common/commands).CommandsRegistry;
 
-                      const svcId = require(vs/platform/instantiation/common/instantiation).IInstantiationService;
+                      const svcID = require(vs/platform/instantiation/common/instantiation).IInstantiationService;
 
                       const ws = (globalThis.MonacoEnvironment || globalThis).__workbench__;
 
