@@ -3,9 +3,9 @@
 //! Internal helper functions for tree view provider registration and lifecycle.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	IPC::SkyEvent::SkyEvent,
-	TreeView::DTO::TreeViewOptionsDTO::TreeViewOptionsDTO,
+	Error::Common,
+	IPC::SkyEvent::Enum,
+	TreeView::DTO::Options::Struct,
 };
 use serde_json::json;
 use tauri::Emitter;
@@ -23,16 +23,16 @@ pub(super) async fn register_tree_data_provider(
 	view_identifier:String,
 
 	options:serde_json::Value,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Registering data provider for view: {}",
 		view_identifier
 	);
 
-	let options_dto:TreeViewOptionsDTO =
+	let options_dto:Struct =
 		serde_json::from_value(options.clone()).map_err(|error| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"Options".into(),
 				Reason:error.to_string(),
 			}
@@ -78,7 +78,7 @@ pub(super) async fn register_tree_data_provider(
 			json!({ "viewId": view_identifier, "options": options }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 		})?;
 
 	Ok(())
@@ -89,7 +89,7 @@ pub(super) async fn unregister_tree_data_provider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Unregistering data provider for view: {}",
@@ -109,6 +109,6 @@ pub(super) async fn unregister_tree_data_provider(
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 		})
 }

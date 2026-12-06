@@ -5,9 +5,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::{DTO::ProxyTarget::ProxyTarget, IPCProvider::IPCProvider},
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
 };
 use serde_json::Value;
 
@@ -21,7 +22,7 @@ pub(super) async fn get_children(
 	view_identifier:String,
 
 	element_handle:Option<String>,
-) -> Result<Vec<Value>, CommonError> {
+) -> Result<Vec<Value>, Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Getting children for view '{}', handle: {:?}",
@@ -46,11 +47,11 @@ pub(super) async fn get_children(
 				.await;
 		} else if let Some(side_car_id) = info.SideCarIdentifier {
 			// Case 2: Proxied extension provider
-			let ipc_provider:Arc<dyn IPCProvider> = env.Require();
+			let ipc_provider:Arc<dyn IPC::Provider::Trait> = env.Require();
 
 			let rpc_method = format!(
 				"{}$getChildren",
-				ProxyTarget::ExtHostTreeView.GetTargetPrefix()
+				Target::Enum::ExtHostTreeView.GetTargetPrefix()
 			);
 
 			let rpc_params =
@@ -66,11 +67,11 @@ pub(super) async fn get_children(
 				.await?;
 
 			return serde_json::from_value::<Vec<Value>>(response)
-				.map_err(CommonError::from);
+				.map_err(Common::Enum::from);
 		}
 	}
 
-	Err(CommonError::TreeViewProviderNotFound {
+	Err(Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
@@ -83,7 +84,7 @@ pub(super) async fn get_tree_item(
 	view_identifier:String,
 
 	element_handle:String,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Getting item for view '{}', handle: {}",
@@ -106,11 +107,11 @@ pub(super) async fn get_tree_item(
 				.GetTreeItem(view_identifier, element_handle)
 				.await;
 		} else if let Some(side_car_id) = info.SideCarIdentifier {
-			let ipc_provider:Arc<dyn IPCProvider> = env.Require();
+			let ipc_provider:Arc<dyn IPC::Provider::Trait> = env.Require();
 
 			let rpc_method = format!(
 				"{}$getTreeItem",
-				ProxyTarget::ExtHostTreeView.GetTargetPrefix()
+				Target::Enum::ExtHostTreeView.GetTargetPrefix()
 			);
 
 			let rpc_params =
@@ -122,7 +123,7 @@ pub(super) async fn get_tree_item(
 		}
 	}
 
-	Err(CommonError::TreeViewProviderNotFound {
+	Err(Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }

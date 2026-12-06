@@ -3,7 +3,7 @@
 //! Internal helper functions for updating tree view UI properties
 //! (message, title, badge).
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -16,7 +16,7 @@ pub(super) async fn set_tree_view_message(
 	view_identifier:String,
 
 	message:Option<String>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Setting message for view '{}': {:?}",
@@ -39,7 +39,7 @@ pub(super) async fn set_tree_view_message(
 			json!({ "viewId": view_identifier, "message": message }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit tree view message: {}", Error),
 			}
 		})
@@ -54,7 +54,7 @@ pub(super) async fn set_tree_view_title(
 	title:Option<String>,
 
 	description:Option<String>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Setting title/description for view '{}': {:?} {:?}",
@@ -84,7 +84,7 @@ pub(super) async fn set_tree_view_title(
 			}),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit tree view title: {}", Error),
 			}
 		})
@@ -97,7 +97,7 @@ pub(super) async fn set_tree_view_badge(
 	view_identifier:String,
 
 	badge:Option<serde_json::Value>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Setting badge for view '{}': {:?}",
@@ -134,7 +134,7 @@ pub(super) async fn set_tree_view_badge(
 			json!({ "viewId": view_identifier, "badge": badge }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit tree view badge: {}", Error),
 			}
 		})

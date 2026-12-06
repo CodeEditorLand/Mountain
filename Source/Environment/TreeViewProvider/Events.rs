@@ -3,7 +3,7 @@
 //! Internal helper functions for handling user interaction events
 //! (expansion, selection).
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -19,7 +19,7 @@ pub(super) async fn on_tree_node_expanded(
 	element_handle:String,
 
 	is_expanded:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Node '{}' in view '{}' expanded: {}",
@@ -41,7 +41,7 @@ pub(super) async fn on_tree_node_expanded(
 			}),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to emit node expanded event: {}", Error),
 			}
 		})
@@ -55,7 +55,7 @@ pub(super) async fn on_tree_selection_changed(
 	view_identifier:String,
 
 	selected_handles:Vec<String>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Selection changed in view '{}': {} items selected",
@@ -75,7 +75,7 @@ pub(super) async fn on_tree_selection_changed(
 			}),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit selection changed event: {}",
 					Error

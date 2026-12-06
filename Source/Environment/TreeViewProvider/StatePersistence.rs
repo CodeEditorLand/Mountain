@@ -2,7 +2,7 @@
 //!
 //! Internal helper functions for saving and restoring tree view state.
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -14,7 +14,7 @@ pub(super) async fn persist_tree_view_state(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
-) -> Result<serde_json::Value, CommonError> {
+) -> Result<serde_json::Value, Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Persisting state for view '{}'",
@@ -36,7 +36,7 @@ pub(super) async fn persist_tree_view_state(
 		})
 	});
 
-	state.ok_or(CommonError::TreeViewProviderNotFound {
+	state.ok_or(Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
 	})
 }
@@ -49,7 +49,7 @@ pub(super) async fn restore_tree_view_state(
 	view_identifier:String,
 
 	state_value:serde_json::Value,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Restoring state for view '{}'",
@@ -87,7 +87,7 @@ pub(super) async fn restore_tree_view_state(
 				}),
 			)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:format!(
 						"Failed to emit restore state event: {}",
 						Error
@@ -97,7 +97,7 @@ pub(super) async fn restore_tree_view_state(
 
 		Ok(())
 	} else {
-		Err(CommonError::TreeViewProviderNotFound {
+		Err(Common::Enum::TreeViewProviderNotFound {
 			ViewIdentifier:view_identifier,
 		})
 	}

@@ -2,7 +2,7 @@
 //!
 //! Internal helper functions for tree view visibility and refresh operations.
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -17,7 +17,7 @@ pub(super) async fn reveal_tree_item(
 	item_handle:String,
 
 	options:serde_json::Value,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Revealing item '{}' in view '{}'",
@@ -31,7 +31,7 @@ pub(super) async fn reveal_tree_item(
 
 			json!({ "viewId": view_identifier, "itemHandle": item_handle, "options": options }),
 		)
-		.map_err(|Error| CommonError::UserInterfaceInteraction { Reason:Error.to_string() })
+		.map_err(|Error| Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() })
 }
 
 /// Refreshes the tree view by notifying the UI.
@@ -41,7 +41,7 @@ pub(super) async fn refresh_tree_view(
 	view_identifier:String,
 
 	items_to_refresh:Option<serde_json::Value>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[TreeViewProvider] Refreshing view '{}'",
@@ -54,6 +54,6 @@ pub(super) async fn refresh_tree_view(
 			json!({ "viewId": view_identifier, "itemsToRefresh": items_to_refresh }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 		})
 }
