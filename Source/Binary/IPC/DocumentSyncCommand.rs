@@ -68,7 +68,7 @@ pub async fn MountainAddDocumentForSync(
 
 	document_data:Value,
 ) -> Result<Value, String> {
-	let DocumentId = document_data["document_id"]
+	let DocumentID = document_data["document_id"]
 		.as_str()
 		.ok_or_else(|| {
 			dev_log!(
@@ -93,7 +93,7 @@ pub async fn MountainAddDocumentForSync(
 		.to_string();
 
 	crate::IPC::WindAdvancedSync::mountain_add_document_for_sync(
-		app_handle, DocumentId, FilePath,
+		app_handle, DocumentID, FilePath,
 	)
 	.await
 	.map_err(|Error| {

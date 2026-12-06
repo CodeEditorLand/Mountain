@@ -82,7 +82,7 @@ pub async fn MountainIPCInvoke(
 		vec![params]
 	};
 
-	// `correlationId` is a sibling of `method`/`params` on the wire, never an
+	// `correlationID` is a sibling of `method`/`params` on the wire, never an
 	// element of `params` - it must not reach the handler's positional array.
 	crate::IPC::WindServiceHandlers::mountain_ipc_invoke_correlated(
 		app_handle,

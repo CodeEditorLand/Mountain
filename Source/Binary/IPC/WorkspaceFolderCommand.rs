@@ -47,7 +47,7 @@ use crate::{
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceFolderPayload {
-	pub Uri:String,
+	pub URI:String,
 
 	pub Name:String,
 
@@ -56,7 +56,7 @@ pub struct WorkspaceFolderPayload {
 
 impl From<&WorkspaceFolderStateDTO> for WorkspaceFolderPayload {
 	fn from(Dto:&WorkspaceFolderStateDTO) -> Self {
-		Self { Uri:Dto.URI.to_string(), Name:Dto.Name.clone(), Index:Dto.Index }
+		Self { URI:Dto.URI.to_string(), Name:Dto.Name.clone(), Index:Dto.Index }
 	}
 }
 
@@ -81,7 +81,7 @@ pub async fn MountainWorkspaceOpenFolder(
 		Vec::with_capacity(paths.len());
 
 	for (Index, Raw) in paths.iter().enumerate() {
-		let Uri = if Raw.starts_with("file:") {
+		let URI = if Raw.starts_with("file:") {
 			Url::parse(Raw).map_err(|Error| {
 				format!("Invalid file URL {}: {}", Raw, Error)
 			})?
@@ -108,7 +108,7 @@ pub async fn MountainWorkspaceOpenFolder(
 			.map(str::to_string)
 			.unwrap_or_else(|| Raw.clone());
 
-		Folders.push(WorkspaceFolderStateDTO::New(Uri, Name, Index)?);
+		Folders.push(WorkspaceFolderStateDTO::New(URI, Name, Index)?);
 	}
 
 	UpdateWorkspaceFoldersAndBroadcast(
