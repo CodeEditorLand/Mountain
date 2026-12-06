@@ -53,33 +53,33 @@ impl Default for DecorationsState {
 
 impl DecorationsState {
 	/// Return the JSON decoration value for a URI, or `None` when not set.
-	pub fn GetDecoration(&self, Uri:&str) -> Option<Value> {
-		self.Entries.lock().get(Uri).cloned()
+	pub fn GetDecoration(&self, URI:&str) -> Option<Value> {
+		self.Entries.lock().get(URI).cloned()
 	}
 
 	/// Store or overwrite the decoration for a URI.
-	pub fn SetDecoration(&self, Uri:&str, Decoration:Value) {
+	pub fn SetDecoration(&self, URI:&str, Decoration:Value) {
 		let mut Guard = self.Entries.lock();
 
-		Guard.insert(Uri.to_owned(), Decoration);
+		Guard.insert(URI.to_owned(), Decoration);
 
 		dev_log!(
 			"decorations",
 			"[DecorationsState] Decoration set for: {}",
-			Uri
+			URI
 		);
 	}
 
 	/// Remove the decoration for a URI.
-	pub fn ClearDecoration(&self, Uri:&str) {
+	pub fn ClearDecoration(&self, URI:&str) {
 		let mut Guard = self.Entries.lock();
 
-		Guard.remove(Uri);
+		Guard.remove(URI);
 
 		dev_log!(
 			"decorations",
 			"[DecorationsState] Decoration cleared for: {}",
-			Uri
+			URI
 		);
 	}
 
