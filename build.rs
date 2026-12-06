@@ -23,7 +23,56 @@ struct Package {
 	version:String,
 }
 
+// ===========================================================================
+// Editor model: `Plan/Editor.json` is the projection `Maintain Derive`
+// writes. This script validates it and emits the macro invocation into
+// `OUT_DIR`, so `Source/Editor/Model.rs` is ordinary generated Rust and the
+// consumer never reads the plan by itself.
+//
+// The schema check happens here rather than in the macro so a stale plan
+// fails with the file name and the version it declared, which is the
+// message a reader needs. The macro re-checks the version because it must
+// also be safe when a caller feeds it a literal directly.
+// ===========================================================================
+
+fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
+	let Plan = std::path::Path::new("Plan/Editor.json");
+
+	println!("cargo:rerun-if-changed=Plan/Editor.json");
+
+	let Text = read_to_string(Plan)?;
+
+	let Parsed:Value = serde_json::from_str(&Text)?;
+
+	let Schema = Parsed.get("Schema").and_then(|Each| Each.as_str()).unwrap_or("");
+
+	let Accepted = "Land.BehaviouralIR/0";
+
+	match Schema == Accepted {
+		true => {},
+
+		false => {
+			return Err(format!(
+				"Plan/Editor.json declares schema `{Schema}`, not `{Accepted}`: \
+				 re-run `cargo run -p Maintain -- Derive --Source ... --Out \
+				 Plan/Editor.json`"
+			)
+			.into());
+		},
+	}
+
+	let Out = std::path::Path::new(&std::env::var("OUT_DIR")?)
+		.join("EditorModel.rs");
+
+	// `r##"..."##` so a projection containing `"#` cannot end the literal.
+	std::fs::write(Out, format!("Macro::Model!{{ r##\"{Text}\"## }}\n"))?;
+
+	Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+	EmitEditorModel()?;
+
 	if !tauri_build::is_dev() {
 		println!("cargo:rerun-if-changed=Cargo.toml");
 
@@ -347,7 +396,7 @@ fn PropagatePostHogSentinel() {
 // ===========================================================================
 // Tier-gating: read `.env.Land` at the workspace root, expose every value as
 // `cargo:rustc-env=Tier<Capability>=<Value>` so `env!("TierFileSystem")` works
-// at runtime, and activate matching Cargo features so `#[cfg(feature = "…")]`
+// at runtime, and activate matching Cargo features so `#[cfg(feature = "...")]`
 // arms compile in.
 //
 // The feature-name whitelist below is intentional: an unknown pair in
@@ -359,7 +408,7 @@ fn PropagatePostHogSentinel() {
 // ===========================================================================
 
 fn PropagateTierGating() {
-	// Emit defaults for every tier variable FIRST so that `env!("Tier…")` at
+	// Emit defaults for every tier variable FIRST so that `env!("Tier...")` at
 	// compile time always resolves, even when `.env.Land` is absent or when a
 	// file exists but omits a key. File values emitted later override - Cargo
 	// honours the last `rustc-env` for a given key.
@@ -451,7 +500,7 @@ fn ApplyEnvironmentFile(Path:&std::path::Path, Contents:&str) {
 			println!("cargo:rustc-cfg=feature=\"{}\"", FeatureName);
 		} else if IsDefaultTierValue(Key, Value) {
 
-			// Default-tier values (gRPC, Layer2, Standard, …) do not need
+			// Default-tier values (gRPC, Layer2, Standard, ...) do not need
 			// Cargo features - they are the compiled-in baseline. Silent.
 		} else {
 			println!(
@@ -539,8 +588,8 @@ fn EmitTierDefaults() {
 }
 
 /// Emit per-subsystem Cargo feature flags from .env.Land tier values. A
-/// feature is activated when the tier is neither Disabled nor Node — i.e.
-/// the native Mountain handler is active — so `#[cfg(feature = "...")]`
+/// feature is activated when the tier is neither Disabled nor Node - i.e.
+/// the native Mountain handler is active - so `#[cfg(feature = "...")]`
 /// gates compile-time dispatch paths.
 fn EmitTierFeatures() {
 	let Mappings = [
@@ -566,7 +615,7 @@ fn EmitTierFeatures() {
 }
 
 /// Read a single tier env key and emit a Cargo feature if the value is an
-/// active tier — i.e. neither Disabled nor Node. Uses the .env.Land file
+/// active tier - i.e. neither Disabled nor Node. Uses the .env.Land file
 /// first (matching PropagateTierGating semantics), falling back to the
 /// process environment.
 fn emit_feature_from_tier(EnvironmentKey:&str, FeatureName:&str) {

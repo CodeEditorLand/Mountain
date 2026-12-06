@@ -1,0 +1,456 @@
+{
+	"Schema": "Land.BehaviouralIR/0",
+	"Source": {
+		"Path": "Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/core/position.ts",
+		"Revision": "ab169c5f5",
+		"Fingerprint": "b69aae3ba93326bba1bab591cba8d59cb5314f95d81ee222237c0a802bc1d6c9",
+		"Bytes": 4436,
+		"Language": "TypeScript"
+	},
+	"Module": {
+		"Type": [
+			{
+				"Name": "Position",
+				"Field": [
+					{
+						"Name": "lineNumber",
+						"Type": "U32"
+					},
+					{
+						"Name": "column",
+						"Type": "U32"
+					}
+				],
+				"Operation": [
+					{
+						"Name": "with",
+						"Kind": "Instance",
+						"Parameter": [
+							{
+								"Name": "newLineNumber",
+								"Type": "U32"
+							},
+							{
+								"Name": "newColumn",
+								"Type": "U32"
+							}
+						],
+						"Return": "Position",
+						"Body": null,
+						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+					},
+					{
+						"Name": "delta",
+						"Kind": "Instance",
+						"Parameter": [
+							{
+								"Name": "deltaLineNumber",
+								"Type": "U32"
+							},
+							{
+								"Name": "deltaColumn",
+								"Type": "U32"
+							}
+						],
+						"Return": "Position",
+						"Body": null,
+						"Unsupported": "a call target that is not a named type is outside the P0 vocabulary"
+					},
+					{
+						"Name": "equals",
+						"Kind": "Instance",
+						"Parameter": [
+							{
+								"Name": "other",
+								"Type": "Position"
+							}
+						],
+						"Return": "Boolean",
+						"Body": null,
+						"Unsupported": "`Position.equals` is not an operation this projection realised"
+					},
+					{
+						"Name": "equals",
+						"Kind": "Static",
+						"Parameter": [
+							{
+								"Name": "a",
+								"Type": "Unsupported"
+							},
+							{
+								"Name": "b",
+								"Type": "Unsupported"
+							}
+						],
+						"Return": "Boolean",
+						"Body": null,
+						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+					},
+					{
+						"Name": "isBefore",
+						"Kind": "Instance",
+						"Parameter": [
+							{
+								"Name": "other",
+								"Type": "Position"
+							}
+						],
+						"Return": "Boolean",
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Call",
+									"Target": "Position",
+									"Method": "isBefore",
+									"Argument": [
+										{
+											"Kind": "This"
+										},
+										{
+											"Kind": "Local",
+											"Name": "other"
+										}
+									]
+								}
+							}
+						],
+						"Unsupported": null
+					},
+					{
+						"Name": "isBefore",
+						"Kind": "Static",
+						"Parameter": [
+							{
+								"Name": "a",
+								"Type": "Position"
+							},
+							{
+								"Name": "b",
+								"Type": "Position"
+							}
+						],
+						"Return": "Boolean",
+						"Body": [
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Compare",
+									"Operator": "LessThan",
+									"Left": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "lineNumber"
+									},
+									"Right": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "lineNumber"
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Boolean",
+											"Value": true
+										}
+									}
+								],
+								"Otherwise": []
+							},
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Compare",
+									"Operator": "LessThan",
+									"Left": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "lineNumber"
+									},
+									"Right": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "lineNumber"
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Boolean",
+											"Value": false
+										}
+									}
+								],
+								"Otherwise": []
+							},
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Compare",
+									"Operator": "LessThan",
+									"Left": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "column"
+									},
+									"Right": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "column"
+									}
+								}
+							}
+						],
+						"Unsupported": null
+					},
+					{
+						"Name": "isBeforeOrEqual",
+						"Kind": "Instance",
+						"Parameter": [
+							{
+								"Name": "other",
+								"Type": "Position"
+							}
+						],
+						"Return": "Boolean",
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Call",
+									"Target": "Position",
+									"Method": "isBeforeOrEqual",
+									"Argument": [
+										{
+											"Kind": "This"
+										},
+										{
+											"Kind": "Local",
+											"Name": "other"
+										}
+									]
+								}
+							}
+						],
+						"Unsupported": null
+					},
+					{
+						"Name": "isBeforeOrEqual",
+						"Kind": "Static",
+						"Parameter": [
+							{
+								"Name": "a",
+								"Type": "Position"
+							},
+							{
+								"Name": "b",
+								"Type": "Position"
+							}
+						],
+						"Return": "Boolean",
+						"Body": [
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Compare",
+									"Operator": "LessThan",
+									"Left": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "lineNumber"
+									},
+									"Right": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "lineNumber"
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Boolean",
+											"Value": true
+										}
+									}
+								],
+								"Otherwise": []
+							},
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Compare",
+									"Operator": "LessThan",
+									"Left": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "lineNumber"
+									},
+									"Right": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "lineNumber"
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Boolean",
+											"Value": false
+										}
+									}
+								],
+								"Otherwise": []
+							},
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Compare",
+									"Operator": "LessThanOrEqual",
+									"Left": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "column"
+									},
+									"Right": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "column"
+									}
+								}
+							}
+						],
+						"Unsupported": null
+					},
+					{
+						"Name": "compare",
+						"Kind": "Static",
+						"Parameter": [
+							{
+								"Name": "a",
+								"Type": "Position"
+							},
+							{
+								"Name": "b",
+								"Type": "Position"
+							}
+						],
+						"Return": "U32",
+						"Body": null,
+						"Unsupported": "a statement other than `return`, `if` or a block is outside the P0 vocabulary"
+					},
+					{
+						"Name": "clone",
+						"Kind": "Instance",
+						"Parameter": [],
+						"Return": "Position",
+						"Body": null,
+						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+					},
+					{
+						"Name": "toString",
+						"Kind": "Instance",
+						"Parameter": [],
+						"Return": "String",
+						"Body": null,
+						"Unsupported": "a binary operator other than a comparison is outside the P0 vocabulary"
+					},
+					{
+						"Name": "lift",
+						"Kind": "Static",
+						"Parameter": [
+							{
+								"Name": "pos",
+								"Type": "Position"
+							}
+						],
+						"Return": "Position",
+						"Body": null,
+						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+					},
+					{
+						"Name": "isIPosition",
+						"Kind": "Static",
+						"Parameter": [
+							{
+								"Name": "obj",
+								"Type": "Unknown"
+							}
+						],
+						"Return": "Unsupported",
+						"Body": null,
+						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+					},
+					{
+						"Name": "toJSON",
+						"Kind": "Instance",
+						"Parameter": [],
+						"Return": "Position",
+						"Body": null,
+						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+					}
+				]
+			}
+		]
+	},
+	"Diagnostic": {
+		"Symbol": 17,
+		"Supported": 4,
+		"Unsupported": 10,
+		"Note": [
+			"interface `IPosition` is projected as the selected type `Position`: the consumer emits one owned struct, so the interface and the class collapse",
+			"TypeScript `number` is projected as `U32`: every coordinate in the selected module is 1-based and non-negative, and the consumer validates that domain",
+			"`constructor` is a constructor: struct construction belongs to the consumer, so it is not lowered",
+			"`equals` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
+			"`compare` refused: a statement other than `return`, `if` or a block is outside the P0 vocabulary",
+			"`lift` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
+			"`isIPosition` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
+			"`with` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
+			"`delta` refused: a call target that is not a named type is outside the P0 vocabulary",
+			"`equals` refused: `Position.equals` is not an operation this projection realised",
+			"`clone` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
+			"`toString` refused: a binary operator other than a comparison is outside the P0 vocabulary",
+			"`toJSON` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+		]
+	}
+}

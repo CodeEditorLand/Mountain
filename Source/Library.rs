@@ -116,6 +116,8 @@ pub mod ExtensionManagement;
 /// Native command handlers for file, edit, view, and terminal operations.
 pub mod Command;
 
+pub mod Editor;
+
 /// Central command dispatcher routing UI requests to the correct provider.
 pub mod Track;
 

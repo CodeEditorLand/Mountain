@@ -1,0 +1,21 @@
+[lib]
+name = "Macro"
+path = "Source/Library.rs"
+proc-macro = true
+
+[package]
+authors.workspace = true
+edition.workspace = true
+license-file.workspace = true
+name = "Macro"
+publish.workspace = true
+# `[workspace.package]` declares no `version`, so this member states its own
+# rather than inheriting a key the root does not have.
+version = "0.0.1"
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+syn = { workspace = true }

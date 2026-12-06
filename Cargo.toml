@@ -16,6 +16,8 @@ tonic-prost-build = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
+Macro = { path = "Macro" }
+
 tauri = { workspace = true, features = [
 	"compression",
 	"devtools",
@@ -185,7 +187,7 @@ FileSystem = []
 # Shim tier (experimental)
 Shim = []
 
-# Tier-gating feature flags — each mirrors a name in build.rs::IsDeclaredTierFeature
+# Tier-gating feature flags - each mirrors a name in build.rs::IsDeclaredTierFeature
 
 [lib]
 name = "Mountain"
