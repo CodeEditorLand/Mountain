@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use url::Url;
 use ::Cache::PathCanon::Canonicalize;
 
@@ -23,15 +23,15 @@ pub fn Fn(
 	WorkspaceFilePath:&Path,
 
 	FileContent:&str,
-) -> Result<Vec<WorkspaceFolderStateDTO>, CommonError> {
+) -> Result<Vec<WorkspaceFolderStateDTO>, Common::Enum> {
 	let Parsed:WorkspaceFile::Struct = serde_json::from_str(FileContent)
 		.map_err(|Error| {
-			CommonError::SerializationError { Description:Error.to_string() }
+			Common::Enum::SerializationError { Description:Error.to_string() }
 		})?;
 
 	let WorkspaceFileDirectory =
 		WorkspaceFilePath.parent().ok_or_else(|| {
-			CommonError::FileSystemIO {
+			Common::Enum::FileSystemIO {
 				Path:WorkspaceFilePath.to_path_buf(),
 				Description:"Cannot get parent directory of workspace file"
 					.to_string(),
@@ -47,12 +47,12 @@ pub fn Fn(
 
 			let CanonicalPath =
 				Canonicalize::Fn(&FolderPath).map_err(|_| {
-					CommonError::FileSystemNotFound(FolderPath.clone())
+					Common::Enum::FileSystemNotFound(FolderPath.clone())
 				})?;
 
 			let FolderURI =
 				Url::from_directory_path(&CanonicalPath).map_err(|_| {
-					CommonError::InvalidArgument {
+					Common::Enum::InvalidArgument {
 						ArgumentName:"path".into(),
 						Reason:format!(
 							"Could not convert path '{}' to URL",
