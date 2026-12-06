@@ -10,7 +10,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_bool,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -19,7 +19,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("label:getUri requires uri".to_string())?
@@ -28,10 +28,10 @@ pub async fn Fn(
 	let Relative = arg_bool(&Arguments, 1);
 
 	if !Relative {
-		let Label = if let Some(stripped) = Uri.strip_prefix("file://") {
+		let Label = if let Some(stripped) = URI.strip_prefix("file://") {
 			stripped.to_owned()
 		} else {
-			Uri.clone()
+			URI.clone()
 		};
 
 		return Ok(Value::String(Label));
@@ -47,10 +47,10 @@ pub async fn Fn(
 		.map(|F| F.URI.to_string())
 		.unwrap_or_default();
 
-	let RawPath = if let Some(stripped) = Uri.strip_prefix("file://") {
+	let RawPath = if let Some(stripped) = URI.strip_prefix("file://") {
 		stripped.to_owned()
 	} else {
-		Uri.clone()
+		URI.clone()
 	};
 
 	let RootPath = if let Some(stripped) = WorkspaceRoot.strip_prefix("file://")

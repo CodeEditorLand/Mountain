@@ -5,12 +5,12 @@
 use serde_json::Value;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("label:getBase requires uri".to_string())?;
 
-	let Base = Uri.split('/').next_back().unwrap_or(Uri);
+	let Base = URI.split('/').next_back().unwrap_or(URI);
 
 	Ok(Value::String(Base.to_owned()))
 }

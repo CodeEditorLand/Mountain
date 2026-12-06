@@ -9,8 +9,8 @@ use serde_json::Value;
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Uri =
+	let URI =
 		RunTime.Environment.ApplicationState.Feature.NavigationHistory.GoBack();
 
-	Ok(Uri.map(Value::String).unwrap_or(Value::Null))
+	Ok(URI.map(Value::String).unwrap_or(Value::Null))
 }

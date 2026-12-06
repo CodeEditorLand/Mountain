@@ -13,13 +13,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("history:push requires uri".to_string())?
 		.to_owned();
 
-	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Push(Uri);
+	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Push(URI);
 
 	Ok(Value::Null)
 }
