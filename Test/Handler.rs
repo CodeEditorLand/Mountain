@@ -11,7 +11,7 @@ mod tests {
 	use std::{path::PathBuf, sync::Arc};
 
 	use CommonLibrary::{
-		error::CommonError,
+		CommonLibrary::Error::Common,
 		fs::{
 			DTO::{FileSystemStatDTO, FileTypeDTO},
 			FileSystemReader,
@@ -28,7 +28,7 @@ mod tests {
 	#[async_trait]
 	pub trait TestFileSystemReader {
 		async fn ReadFile(&self, Path:&PathBuf)
-		-> Result<Vec<u8>, CommonError>;
+		-> Result<Vec<u8>, Common::Enum>;
 	}
 
 	// --- The Function/Handler Under Test ---
@@ -39,7 +39,7 @@ mod tests {
 		Reader:Arc<dyn TestFileSystemReader + Send + Sync>,
 
 		Path:PathBuf,
-	) -> Result<String, CommonError> {
+	) -> Result<String, Common::Enum> {
 		let Bytes = Reader.ReadFile(&Path).await?;
 
 		Ok(String::from_utf8(Bytes).unwrap_or_default())
@@ -80,7 +80,7 @@ mod tests {
 		// 2. Arrange: Set up an expectation for failure.
 		// We tell the mock to return an FileSystemNotFound error when called.
 		MockReader.expect_ReadFile().times(1).returning(|path| {
-			Err(CommonError::FileSystemNotFound(path.clone()))
+			Err(Common::Enum::FileSystemNotFound(path.clone()))
 		});
 
 		// 3. Act: Call our handler function.
@@ -93,7 +93,7 @@ mod tests {
 		assert!(result.is_err());
 
 		match result.unwrap_err() {
-			CommonError::FileSystemNotFound(p) => assert_eq!(p, path),
+			Common::Enum::FileSystemNotFound(p) => assert_eq!(p, path),
 
 			_ => panic!("Expected FileSystemNotFound error"),
 		}
