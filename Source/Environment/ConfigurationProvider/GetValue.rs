@@ -11,9 +11,10 @@
 //! matches VS Code's behaviour where `getConfiguration('a.b').get('c')`
 //! returns `undefined` rather than throwing.
 
+use CommonLibrary::Configuration::DTO::Overrides;
 use CommonLibrary::{
-	Configuration::DTO::ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-	Error::CommonError::CommonError,
+	Configuration::DTO::Overrides::Struct,
+	Error::Common,
 };
 use serde_json::Value;
 
@@ -28,8 +29,8 @@ pub(super) async fn get_configuration_value(
 
 	section:Option<String>,
 
-	overrides:ConfigurationOverridesDTO,
-) -> Result<Value, CommonError> {
+	overrides:Overrides::Struct,
+) -> Result<Value, Common::Enum> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Getting configuration for section: {:?} \

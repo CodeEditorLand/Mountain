@@ -18,10 +18,10 @@
 
 use CommonLibrary::{
 	Configuration::DTO::{
-		ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-		InspectResultDataDTO::InspectResultDataDTO,
+		Overrides,
+		InspectResult,
 	},
-	Error::CommonError::CommonError,
+	Error::Common,
 };
 use serde_json::Value;
 use tauri::Manager;
@@ -34,8 +34,8 @@ pub(super) async fn inspect_configuration_value(
 
 	key:String,
 
-	_overrides:ConfigurationOverridesDTO,
-) -> Result<Option<InspectResultDataDTO>, CommonError> {
+	_overrides:Overrides::Struct,
+) -> Result<Option<InspectResult::Struct>, Common::Enum> {
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = environment
@@ -73,7 +73,7 @@ pub(super) async fn inspect_configuration_value(
 		path.split('.').try_fold(node, |n, k| n.get(k)).cloned()
 	};
 
-	let mut result_dto = InspectResultDataDTO::default();
+	let mut result_dto = InspectResult::Struct::default();
 
 	result_dto.DefaultValue = get_value_from_dot_path(&default_config, &key);
 

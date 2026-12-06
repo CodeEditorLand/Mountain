@@ -16,21 +16,22 @@
 //! - `Loading`: `ReadAndParseConfigurationFile`,
 //! `InitializeAndMergeConfigurations`
 //!
-//! The single `impl ConfigurationProvider for MountainEnvironment` block in
+//! The single `impl Configuration::Provider::Trait for MountainEnvironment` block in
 //! this file delegates to those helper functions. This satisfies Rust's orphan
 //! rules while keeping code organized.
 
 use CommonLibrary::{
+	Configuration,
 	Configuration::{
-		ConfigurationInspector::ConfigurationInspector,
-		ConfigurationProvider::ConfigurationProvider,
+		Inspector::Trait as _,
+		Provider::Trait as _,
 		DTO::{
-			ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-			ConfigurationTarget::ConfigurationTarget,
-			InspectResultDataDTO::InspectResultDataDTO,
+			Overrides,
+			Target,
+			InspectResult,
 		},
 	},
-	Error::CommonError::CommonError,
+	Error::Common,
 };
 use async_trait::async_trait;
 
@@ -56,8 +57,8 @@ impl ConfigurationProvider
 
 		Section:Option<String>,
 
-		Overrides:ConfigurationOverridesDTO,
-	) -> Result<serde_json::Value, CommonError> {
+		Overrides:Overrides::Struct,
+	) -> Result<serde_json::Value, Common::Enum> {
 		GetValue::get_configuration_value(self, Section, Overrides).await
 	}
 
@@ -68,12 +69,12 @@ impl ConfigurationProvider
 
 		Value:serde_json::Value,
 
-		Target:ConfigurationTarget,
+		Target:Target::Enum,
 
-		Overrides:ConfigurationOverridesDTO,
+		Overrides:Overrides::Struct,
 
 		ScopeToLanguage:Option<bool>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		UpdateValue::update_configuration_value(
 			self,
 			Key,
@@ -95,8 +96,8 @@ impl ConfigurationInspector
 
 		Key:String,
 
-		Overrides:ConfigurationOverridesDTO,
-	) -> Result<Option<InspectResultDataDTO>, CommonError> {
+		Overrides:Overrides::Struct,
+	) -> Result<Option<InspectResult::Struct>, Common::Enum> {
 		InspectValue::inspect_configuration_value(self, Key, Overrides).await
 	}
 }

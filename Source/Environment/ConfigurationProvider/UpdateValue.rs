@@ -7,7 +7,7 @@
 //!
 //! ## Target resolution
 //!
-//! | `ConfigurationTarget` | Write destination |
+//! | `Target::Enum` | Write destination |
 //! |---|---|
 //! | `User` / `UserLocal` | `<app-config>/settings.json` |
 //! | `Workspace` | workspace `settings.json` |
@@ -23,13 +23,13 @@ use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
 	Configuration::DTO::{
-		ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-		ConfigurationTarget::ConfigurationTarget,
+		Overrides,
+		Target,
 	},
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
+	Effect::RunTime::Trait as _,
+	Error::Common,
 	FileSystem::{ReadFile::ReadFile, WriteFileBytes::WriteFileBytes},
-	IPC::SkyEvent::SkyEvent,
+	IPC::SkyEvent::Enum,
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
@@ -49,12 +49,12 @@ pub(super) async fn update_configuration_value(
 
 	value:Value,
 
-	target:ConfigurationTarget,
+	target:Target::Enum,
 
-	overrides:ConfigurationOverridesDTO,
+	overrides:Overrides::Struct,
 
 	_scope_to_language:Option<bool>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
@@ -73,14 +73,14 @@ pub(super) async fn update_configuration_value(
 		// at the app-config dir. Stock VS Code differentiates them when
 		// settings sync is on (UserLocal stays per-machine, User syncs);
 		// Land has no sync backend, so the distinction is moot.
-		ConfigurationTarget::UserLocal | ConfigurationTarget::User => {
+		Target::Enum::UserLocal | Target::Enum::User => {
 			environment
 				.ApplicationHandle
 				.path()
 				.app_config_dir()
 				.map(|p| p.join("settings.json"))
 				.map_err(|error| {
-					CommonError::ConfigurationLoad {
+					Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Could not resolve user config path: {}",
 							error
@@ -89,7 +89,7 @@ pub(super) async fn update_configuration_value(
 				})?
 		},
 
-		ConfigurationTarget::Workspace => {
+		Target::Enum::Workspace => {
 			environment
 				.ApplicationState
 				.Workspace
@@ -97,7 +97,7 @@ pub(super) async fn update_configuration_value(
 				.lock()
 				.clone()
 				.ok_or_else(|| {
-					CommonError::ConfigurationLoad {
+					Common::Enum::ConfigurationLoad {
 						Description:"No workspace configuration path set"
 							.into(),
 					}
@@ -109,12 +109,12 @@ pub(super) async fn update_configuration_value(
 		// folder. Multi-root extensions should pass the folder URI
 		// in `_overrides.resource`; until that's plumbed through the
 		// trait the first folder is the closest stable approximation.
-		ConfigurationTarget::WorkspaceFolder => {
+		Target::Enum::WorkspaceFolder => {
 			let FoldersGuard =
 				environment.ApplicationState.Workspace.WorkspaceFolders.lock();
 
 			let First = FoldersGuard.first().ok_or_else(|| {
-				CommonError::ConfigurationLoad {
+				Common::Enum::ConfigurationLoad {
 					Description:"No workspace folders open for \
 					             WorkspaceFolder target"
 						.into(),
@@ -122,7 +122,7 @@ pub(super) async fn update_configuration_value(
 			})?;
 
 			let FolderPath = First.URI.to_file_path().map_err(|_| {
-				CommonError::ConfigurationLoad {
+				Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Workspace folder URI is not a local path: {}",
 						First.URI
@@ -138,7 +138,7 @@ pub(super) async fn update_configuration_value(
 		// `SetGlobalValue` writes into the merged-config DTO; the
 		// DTO is the same map `GetValue` reads from, so subsequent
 		// `Inspect` / `Get` calls reflect the override immediately.
-		ConfigurationTarget::Memory => {
+		Target::Enum::Memory => {
 			environment
 				.ApplicationState
 				.Configuration
@@ -155,8 +155,8 @@ pub(super) async fn update_configuration_value(
 		},
 
 		// `Default` and `Policy` are read-only by spec.
-		ConfigurationTarget::Default | ConfigurationTarget::Policy => {
-			return Err(CommonError::InvalidArgument {
+		Target::Enum::Default | Target::Enum::Policy => {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
@@ -174,7 +174,7 @@ pub(super) async fn update_configuration_value(
 		.unwrap_or_else(|_| Value::Object(Map::new()));
 
 	if let Value::Object(ref mut RootMap) = current_config {
-		if let Some(LangId) =
+		if let Some(LangID) =
 			overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty())
 		{
 			// Language-scoped override: write into `"[<langId>]": { key: value
@@ -183,7 +183,7 @@ pub(super) async fn update_configuration_value(
 			// "editor.defaultFormatter": "..." }`   `vscode-eslint`
 			// sets `"[javascript]": { "editor.codeActionsOnSave":
 			// {...} }`
-			let ScopeKey = format!("[{}]", LangId);
+			let ScopeKey = format!("[{}]", LangID);
 
 			let LangScope = RootMap
 				.entry(ScopeKey.clone())
@@ -200,7 +200,7 @@ pub(super) async fn update_configuration_value(
 					dev_log!(
 						"config",
 						"[ConfigurationProvider] Removed '[{}]' key '{}'",
-						LangId,
+						LangID,
 						key
 					);
 				} else {
@@ -209,7 +209,7 @@ pub(super) async fn update_configuration_value(
 					dev_log!(
 						"config",
 						"[ConfigurationProvider] Updated '[{}]' key '{}'",
-						LangId,
+						LangID,
 						key
 					);
 				}

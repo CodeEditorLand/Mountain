@@ -23,9 +23,9 @@ use std::{
 };
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
-	FileSystem::ReadFile::ReadFile,
+	Effect::RunTime::Trait as _,
+	Error::Common,
+	FileSystem::ReadFile::Fn,
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
@@ -76,7 +76,7 @@ pub(super) async fn read_and_parse_configuration_file(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	path:&Option<PathBuf>,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	if let Some(p) = path {
 		// Cache check: return a clone of the parsed value if the same
 		// file was read within the TTL window.
@@ -121,7 +121,7 @@ pub(super) async fn read_and_parse_configuration_file(
 /// configuration stored in `ApplicationState`.
 pub async fn Fn(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"config",
 		"[ConfigurationProvider] Re-initializing and merging all \
@@ -268,7 +268,7 @@ pub async fn Fn(
 /// land on the right node.
 pub(super) fn collect_default_configurations(
 	application_state:&crate::ApplicationState::State::ApplicationState::ApplicationState,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	let mut default_config = Map::new();
 
 	for extension in application_state
