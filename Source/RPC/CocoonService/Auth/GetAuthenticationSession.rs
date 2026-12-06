@@ -5,7 +5,7 @@
 //! `ExtHostAuthentication$getSession` and maps the response back to proto
 //! fields. If no provider is registered the default (empty) response is
 //! returned, which VS Code treats as "no session available".
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use serde_json::json;
 use tonic::{Response, Status};
 use ::Vine::Generated::{
@@ -42,7 +42,7 @@ pub async fn Fn(
 		.GetProviders()
 		.into_values()
 		.any(|dto| {
-			if dto.ProviderType != ProviderType::Authentication {
+			if dto.ProviderType::Enum != ProviderType::Enum::Authentication {
 				return false;
 			}
 
@@ -73,7 +73,7 @@ pub async fn Fn(
 	}
 
 	// Forward to Cocoon's ExtHostAuthentication$getSession. Payload mirrors the
-	// VS Code extension-host wire format: [providerId, scopes, options].
+	// VS Code extension-host wire format: [providerID, scopes, options].
 	let Payload = json!([
 		Request.provider_id,
 

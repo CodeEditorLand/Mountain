@@ -3,7 +3,7 @@
 //! `GetAuthenticationSession` calls look up the registered handle.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use ::Vine::Generated::{Empty, RegisterAuthenticationProviderRequest};
 
 use crate::{
@@ -32,7 +32,7 @@ pub async fn Fn(
 	let DTO = ProviderRegistrationDTO {
 		Handle,
 
-		ProviderType:ProviderType::Authentication,
+		ProviderType::Enum:ProviderType::Authentication,
 
 		Selector:json!([{ "provider": Request.id }]),
 
