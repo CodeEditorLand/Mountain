@@ -13,8 +13,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Terminal::TerminalProvider::TerminalProvider,
+	Environment::Requires,
+	Terminal,
+	Terminal::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 
@@ -25,7 +26,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let TerminalId = match Arguments.first() {
+	let TerminalID = match Arguments.first() {
 		Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
 
 		Some(Value::Object(Obj)) => {
@@ -35,7 +36,7 @@ pub async fn Fn(
 		_ => 0,
 	};
 
-	if TerminalId == 0 {
+	if TerminalID == 0 {
 		dev_log!(
 			"terminal",
 			"warn: [AttachToProcess] called with id=0, ignoring"
@@ -44,27 +45,27 @@ pub async fn Fn(
 		return Ok(Value::Null);
 	}
 
-	let Provider:Arc<dyn TerminalProvider> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Terminal::Provider::Trait> = RunTime.Environment.Require();
 
 	// Fetch the PID so the workbench can bind its tooltip + debug adapter.
 	// If the terminal no longer exists the provider returns None.
-	match Provider.GetTerminalProcessId(TerminalId).await {
+	match Provider.GetTerminalProcessID(TerminalID).await {
 		Ok(Some(Pid)) => {
 			dev_log!(
 				"terminal",
 				"[AttachToProcess] attached id={} pid={}",
-				TerminalId,
+				TerminalID,
 				Pid
 			);
 
-			Ok(json!({ "id": TerminalId, "pid": Pid }))
+			Ok(json!({ "id": TerminalID, "pid": Pid }))
 		},
 
 		Ok(None) => {
 			dev_log!(
 				"terminal",
 				"warn: [AttachToProcess] id={} not found in active terminals",
-				TerminalId
+				TerminalID
 			);
 
 			Ok(Value::Null)
@@ -74,7 +75,7 @@ pub async fn Fn(
 			dev_log!(
 				"terminal",
 				"warn: [AttachToProcess] id={} error: {}",
-				TerminalId,
+				TerminalID,
 				Error
 			);
 

@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_u64,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -22,20 +22,20 @@ pub(crate) async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let TermId = arg_u64(&Arguments, 0);
+	let TermID = arg_u64(&Arguments, 0);
 
-	let PropId = arg_u64(&Arguments, 1);
+	let PropID = arg_u64(&Arguments, 1);
 
 	let PropValue =
 		Arguments.get(2).and_then(Value::as_str).unwrap_or("").to_string();
 
-	match (TermId == 0) || PropValue.is_empty() {
+	match (TermID == 0) || PropValue.is_empty() {
 		true => return Ok(Value::Null),
 
 		false => {},
 	}
 
-	match PropId {
+	match PropID {
 		// Title (2) or OverrideName (3): persist + emit to Sky.
 		2 | 3 => {
 			{
@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 					.ActiveTerminals
 					.lock();
 
-				if let Some(Entry) = Guard.get(&TermId) {
+				if let Some(Entry) = Guard.get(&TermID) {
 					Entry.lock().Title = PropValue.clone();
 				}
 			}
@@ -55,16 +55,16 @@ pub(crate) async fn Fn(
 			dev_log!(
 				"terminal",
 				"localPty:updateProperty id={} prop={} title='{}'",
-				TermId,
-				PropId,
+				TermID,
+				PropID,
 				PropValue
 			);
 
 			let _ = RunTime.Environment.ApplicationHandle.emit(
 				SkyEvent::TerminalPropertyChanged.AsStr(),
 				json!({
-					"id": TermId,
-					"property": PropId,
+					"id": TermID,
+					"property": PropID,
 					"value": PropValue,
 				}),
 			);
@@ -81,7 +81,7 @@ pub(crate) async fn Fn(
 					.ActiveTerminals
 					.lock();
 
-				if let Some(Entry) = Guard.get(&TermId) {
+				if let Some(Entry) = Guard.get(&TermID) {
 					Entry.lock().ShellType = Some(PropValue.clone());
 				}
 			}
@@ -89,7 +89,7 @@ pub(crate) async fn Fn(
 			dev_log!(
 				"terminal",
 				"localPty:updateProperty id={} shell_type='{}'",
-				TermId,
+				TermID,
 				PropValue
 			);
 		},
@@ -98,7 +98,7 @@ pub(crate) async fn Fn(
 			dev_log!(
 				"terminal",
 				"localPty:updateProperty id={} unknown_prop={} (no-op)",
-				TermId,
+				TermID,
 				Other
 			);
 		},

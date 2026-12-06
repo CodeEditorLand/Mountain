@@ -30,7 +30,9 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Terminal::TerminalProvider::TerminalProvider;
+use CommonLibrary::Terminal;
+
+use CommonLibrary::Terminal::Provider::Trait as _;
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -124,34 +126,34 @@ pub async fn Fn(
 			"name":      Name,
 		});
 
-		let OldId = State.get("id").and_then(Value::as_u64).unwrap_or(0);
+		let OldID = State.get("id").and_then(Value::as_u64).unwrap_or(0);
 
 		match RunTime.Environment.CreateTerminal(Options).await {
 			Ok(Response) => {
-				let NewId =
+				let NewID =
 					Response.get("id").and_then(Value::as_u64).unwrap_or(0);
 
 				dev_log!(
 					"terminal",
 					"[ReviveTerminalProcesses] revived terminal old_id={} \
 					 new_id={}",
-					OldId,
-					NewId
+					OldID,
+					NewID
 				);
 
-				// Store the old→new mapping so `getRevivedPtyNewId` can
+				// Store the old→new mapping so `getRevivedPtyNewID` can
 				// return it when the workbench remaps its internal `_ptys`
 				// table. The entry is consumed (popped) on first lookup to
 				// keep the map small across multiple reloads.
-				if OldId != 0 && NewId != 0 {
+				if OldID != 0 && NewID != 0 {
 					RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Terminals
-						.RevivedIdMap
+						.RevivedIDMap
 						.lock()
-						.insert(OldId, NewId);
+						.insert(OldID, NewID);
 				}
 			},
 
@@ -160,7 +162,7 @@ pub async fn Fn(
 					"terminal",
 					"warn: [ReviveTerminalProcesses] failed to revive \
 					 terminal old_id={}: {}",
-					OldId,
+					OldID,
 					Error
 				);
 			},

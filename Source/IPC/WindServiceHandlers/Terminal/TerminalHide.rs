@@ -5,11 +5,13 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Terminal::TerminalProvider::TerminalProvider;
+use CommonLibrary::Terminal;
+
+use CommonLibrary::Terminal::Provider::Trait as _;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_u64,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -18,11 +20,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let TerminalId = arg_u64(&Arguments, 0);
+	let TerminalID = arg_u64(&Arguments, 0);
 
 	RunTime
 		.Environment
-		.HideTerminal(TerminalId)
+		.HideTerminal(TerminalID)
 		.await
 		.map(|()| Value::Null)
 		.map_err(|Error| format!("terminal:hide failed: {}", Error))

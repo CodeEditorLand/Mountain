@@ -6,8 +6,9 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Storage::StorageProvider::StorageProvider,
+	Environment::Requires,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 
 use super::*;
@@ -30,7 +31,7 @@ use crate::{
 			TerminalSendText::Fn as TerminalSendText,
 			TerminalShow::Fn as TerminalShow,
 		},
-		Utilities::JsonValueHelpers::{arg_u64, arg_val},
+		Utilities::JSONValueHelpers::{arg_u64, arg_val},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -102,10 +103,10 @@ pub(crate) async fn route(
 		"localPty:getTerminalLayoutInfo" => {
 			dev_log!("terminal", "localPty:getTerminalLayoutInfo");
 
-			let StorageProvider:Arc<dyn StorageProvider> =
+			let Store:Arc<dyn Storage::Provider::Trait> =
 				RunTime.Environment.Require();
 
-			let result = match StorageProvider
+			let result = match Store
 				.GetStorageValue(true, "terminal:layoutInfo")
 				.await
 			{
@@ -132,12 +133,12 @@ pub(crate) async fn route(
 		"localPty:setTerminalLayoutInfo" => {
 			dev_log!("terminal", "localPty:setTerminalLayoutInfo");
 
-			let StorageProvider:Arc<dyn StorageProvider> =
+			let Store:Arc<dyn Storage::Provider::Trait> =
 				RunTime.Environment.Require();
 
 			let Payload = arg_val(&Arguments, 0);
 
-			let _ = StorageProvider
+			let _ = Store
 				.UpdateStorageValue(
 					true,
 					"terminal:layoutInfo".to_string(),
@@ -334,23 +335,24 @@ pub(crate) async fn route(
 		},
 
 		// `ILocalPtyService.refreshProperty` - returns the current value
-		// of a PTY property. VS Code calls this for `ProcessId` (to show
+		// of a PTY property. VS Code calls this for `ProcessID` (to show
 		// PID in the terminal tab tooltip) and `Cwd` (for smart basename).
-		// Property enum: 0=Cwd, 1=ProcessId, 2=Title, 3=OverrideName,
+		// Property enum: 0=Cwd, 1=ProcessID, 2=Title, 3=OverrideName,
 		// 4=ResolvedShellLaunchConfig, 5=ShellType
 		"localPty:refreshProperty" => {
 			use CommonLibrary::{
-				Environment::Requires::Requires,
-				Terminal::TerminalProvider::TerminalProvider,
+				Environment::Requires,
+				Terminal,
+	Terminal::Provider::Trait as _,
 			};
 
-			let TerminalId = arg_u64(&Arguments, 0);
+			let TerminalID = arg_u64(&Arguments, 0);
 
-			let PropId = arg_u64(&Arguments, 1);
+			let PropID = arg_u64(&Arguments, 1);
 
-			if TerminalId == 0 {
+			if TerminalID == 0 {
 				Some(Ok(Value::Null))
-			} else if PropId == 0 {
+			} else if PropID == 0 {
 				// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
 				let Cwd = {
 					let guard = RunTime
@@ -362,7 +364,7 @@ pub(crate) async fn route(
 						.lock();
 
 					guard
-						.get(&TerminalId)
+						.get(&TerminalID)
 						.cloned()
 						.and_then(|S| {
 							let s_guard = S.lock();
@@ -373,13 +375,13 @@ pub(crate) async fn route(
 				};
 
 				Some(Ok(Cwd.map(|C| json!(C)).unwrap_or(Value::Null)))
-			} else if PropId == 1 {
-				// TerminalProperty::ProcessId
-				let Provider:Arc<dyn TerminalProvider> =
+			} else if PropID == 1 {
+				// TerminalProperty::ProcessID
+				let Provider:Arc<dyn Terminal::Provider::Trait> =
 					RunTime.Environment.Require();
 
 				let result =
-					match Provider.GetTerminalProcessId(TerminalId).await {
+					match Provider.GetTerminalProcessID(TerminalID).await {
 						Ok(Some(Pid)) => Ok(json!(Pid)),
 
 						_ => Ok(Value::Null),
@@ -400,11 +402,11 @@ pub(crate) async fn route(
 		// forwarded to Sky so the xterm tab label updates live.
 		// ShellType is stored for later `refreshProperty` lookups.
 		"localPty:updateProperty" => {
-			use CommonLibrary::IPC::SkyEvent::SkyEvent;
+			use CommonLibrary::IPC::SkyEvent::Enum;
 
-			let TermId = arg_u64(&Arguments, 0);
+			let TermID = arg_u64(&Arguments, 0);
 
-			let PropId = arg_u64(&Arguments, 1);
+			let PropID = arg_u64(&Arguments, 1);
 
 			let PropValue = Arguments
 				.get(2)
@@ -412,10 +414,10 @@ pub(crate) async fn route(
 				.unwrap_or("")
 				.to_string();
 
-			if TermId == 0 || PropValue.is_empty() {
+			if TermID == 0 || PropValue.is_empty() {
 				Some(Ok(Value::Null))
 			} else {
-				match PropId {
+				match PropID {
 					// Title (2) or OverrideName (3): persist + emit to Sky.
 					2 | 3 => {
 						{
@@ -427,7 +429,7 @@ pub(crate) async fn route(
 								.ActiveTerminals
 								.lock();
 
-							if let Some(Entry) = Guard.get(&TermId) {
+							if let Some(Entry) = Guard.get(&TermID) {
 								Entry.lock().Title = PropValue.clone();
 							}
 						}
@@ -435,16 +437,16 @@ pub(crate) async fn route(
 						dev_log!(
 							"terminal",
 							"localPty:updateProperty id={} prop={} title='{}'",
-							TermId,
-							PropId,
+							TermID,
+							PropID,
 							PropValue
 						);
 
 						let _ = ApplicationHandle.emit(
 							SkyEvent::TerminalPropertyChanged.AsStr(),
 							json!({
-								"id": TermId,
-								"property": PropId,
+								"id": TermID,
+								"property": PropID,
 								"value": PropValue,
 							}),
 						);
@@ -462,7 +464,7 @@ pub(crate) async fn route(
 								.ActiveTerminals
 								.lock();
 
-							if let Some(Entry) = Guard.get(&TermId) {
+							if let Some(Entry) = Guard.get(&TermID) {
 								Entry.lock().ShellType =
 									Some(PropValue.clone());
 							}
@@ -471,7 +473,7 @@ pub(crate) async fn route(
 						dev_log!(
 							"terminal",
 							"localPty:updateProperty id={} shell_type='{}'",
-							TermId,
+							TermID,
 							PropValue
 						);
 					},
@@ -481,7 +483,7 @@ pub(crate) async fn route(
 							"terminal",
 							"localPty:updateProperty id={} unknown_prop={} \
 							 (no-op)",
-							TermId,
+							TermID,
 							Other
 						);
 					},
@@ -526,40 +528,40 @@ pub(crate) async fn route(
 			Some(ReviveTerminalProcesses(RunTime.clone(), Arguments).await)
 		},
 
-		// `ILocalPtyService.getRevivedPtyNewId` - return the new terminal
+		// `ILocalPtyService.getRevivedPtyNewID` - return the new terminal
 		// ID assigned to an old (pre-reload) ID during
-		// `reviveTerminalProcesses`. Arguments: `[workspaceId, oldId]`.
+		// `reviveTerminalProcesses`. Arguments: `[workspaceID, oldID]`.
 		// The mapping is populated by `ReviveTerminalProcesses` and
 		// consumed here on first lookup. Falls back to a fresh ID so a
 		// missing entry never hangs the workbench.
 		"localPty:getRevivedPtyNewId" => {
-			let OldId = arg_u64(&Arguments, 1);
+			let OldID = arg_u64(&Arguments, 1);
 
-			let MaybeNewId = if OldId != 0 {
+			let MaybeNewID = if OldID != 0 {
 				RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.Terminals
-					.RevivedIdMap
+					.RevivedIDMap
 					.lock()
-					.remove(&OldId)
+					.remove(&OldID)
 			} else {
 				None
 			};
 
-			let NewId = MaybeNewId.unwrap_or_else(|| {
+			let NewID = MaybeNewID.unwrap_or_else(|| {
 				RunTime.Environment.ApplicationState.GetNextTerminalIdentifier()
 			});
 
 			dev_log!(
 				"terminal",
 				"localPty:getRevivedPtyNewId old_id={} new_id={}",
-				OldId,
-				NewId
+				OldID,
+				NewID
 			);
 
-			Some(Ok(json!(NewId)))
+			Some(Ok(json!(NewID)))
 		},
 
 		// Session reconnect: reattach the workbench to a live Mountain
@@ -583,10 +585,10 @@ pub(crate) async fn route(
 		// switches terminal tabs. Notifies Cocoon so that
 		// `vscode.window.activeTerminal` reflects the focused terminal.
 		"localPty:setActive" => {
-			let TermId = Arguments.first().and_then(Value::as_i64);
+			let TermID = Arguments.first().and_then(Value::as_i64);
 
-			let Payload = match TermId {
-				Some(Id) => serde_json::json!({ "id": Id }),
+			let Payload = match TermID {
+				Some(ID) => serde_json::json!({ "id": ID }),
 
 				None => serde_json::json!({ "id": null }),
 			};
@@ -606,13 +608,13 @@ pub(crate) async fn route(
 		// Notifies Cocoon so `terminal.shellIntegration !== undefined`
 		// and `onDidChangeTerminalShellIntegration` fires.
 		"localPty:setShellIntegrationActive" => {
-			let TermId =
+			let TermID =
 				Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"$acceptTerminalShellIntegrationActivated".to_string(),
-				serde_json::json!({ "id": TermId }),
+				serde_json::json!({ "id": TermID }),
 			)
 			.await;
 
@@ -643,7 +645,7 @@ pub(crate) async fn route(
 		// forwards to Cocoon so `vscode.window.activeTerminal.
 		// shellIntegration.cwd` reflects the shell's current directory.
 		"localPty:setCwd" => {
-			let TermId =
+			let TermID =
 				Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
 
 			let Cwd = Arguments
@@ -662,7 +664,7 @@ pub(crate) async fn route(
 					.Terminals
 					.ActiveTerminals
 					.lock()
-					.get(&TermId)
+					.get(&TermID)
 					.map(|E| {
 						E.lock().CurrentWorkingDirectory =
 							Some(std::path::PathBuf::from(&Cwd));
@@ -672,7 +674,7 @@ pub(crate) async fn route(
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"$acceptTerminalCwdChange".to_string(),
-					serde_json::json!({ "id": TermId, "cwd": Cwd }),
+					serde_json::json!({ "id": TermID, "cwd": Cwd }),
 				)
 				.await;
 			}

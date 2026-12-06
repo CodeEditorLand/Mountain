@@ -46,7 +46,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	let Serialized:Vec<Value> = Terminals
 		.iter()
-		.filter_map(|(TerminalId, ArcState)| {
+		.filter_map(|(TerminalID, ArcState)| {
 			let State = ArcState.lock();
 
 			let Cwd = State.GetWorkingDirectory();
@@ -54,7 +54,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			let Pid = State.OSProcessIdentifier.unwrap_or(0) as u64;
 
 			Some(json!({
-				"id": TerminalId,
+				"id": TerminalID,
 				"shellLaunchConfig": {
 					"name":       State.Name,
 					"executable": State.ShellPath,

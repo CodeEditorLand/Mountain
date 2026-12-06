@@ -1,15 +1,17 @@
-//! Spawn a new PTY through `TerminalProvider::CreateTerminal`.
+//! Spawn a new PTY through `Terminal::Provider::Trait::CreateTerminal`.
 //! `Options` carries shell path, args, cwd, env, name. Returns a
 //! provider-assigned terminal id (`u64`) which Wind uses for
 //! every subsequent send/show/dispose call.
 
 use std::sync::Arc;
 
-use CommonLibrary::Terminal::TerminalProvider::TerminalProvider;
+use CommonLibrary::Terminal;
+
+use CommonLibrary::Terminal::Provider::Trait as _;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_val,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 

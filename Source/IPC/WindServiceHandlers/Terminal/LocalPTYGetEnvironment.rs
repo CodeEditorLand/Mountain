@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 pub async fn Fn() -> Result<Value, String> {
-	let Env:HashMap<String, String> = std::env::vars().collect();
+	let Environment:HashMap<String, String> = std::env::vars().collect();
 
-	Ok(json!(Env))
+	Ok(json!(Environment))
 }
