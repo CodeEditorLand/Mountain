@@ -77,13 +77,13 @@ pub struct TerminalState {
 
 	/// Map from old (pre-reload) terminal ID to newly assigned ID.
 	/// Populated by `localPty:reviveTerminalProcesses`; consumed by
-	/// `localPty:getRevivedPtyNewId`. Each entry is popped on first
+	/// `localPty:getRevivedPtyNewID`. Each entry is popped on first
 	/// read so the map stays small across reloads.
-	pub RevivedIdMap:Arc<Mutex<HashMap<u64, u64>>>,
+	pub RevivedIDMap:Arc<Mutex<HashMap<u64, u64>>>,
 
 	/// Auto-reply rules installed via `localPty:installAutoReply`.
 	/// Shared across all terminals for the session. The PTY output
-	/// reader in `TerminalProvider` checks every output chunk against
+	/// reader in `Terminal::Provider::Trait` checks every output chunk against
 	/// these rules and writes the answer back when a match is found.
 	pub AutoReplies:Arc<Mutex<Vec<AutoReplyRule>>>,
 }
@@ -100,7 +100,7 @@ impl Default for TerminalState {
 
 			NextTerminalIdentifier:Arc::new(AtomicU64::new(1)),
 
-			RevivedIdMap:Arc::new(Mutex::new(HashMap::new())),
+			RevivedIDMap:Arc::new(Mutex::new(HashMap::new())),
 
 			AutoReplies:Arc::new(Mutex::new(Vec::new())),
 		}
