@@ -4,15 +4,15 @@ use serde_json::{Value, json};
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
-pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
-	let Uri = Params
+pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.as_str())
 		.or_else(|| Params.as_str())
 		.unwrap_or("")
 		.replace("file://", "");
 
-	match tokio::fs::metadata(&Uri).await {
+	match tokio::fs::metadata(&URI).await {
 		Ok(Meta) => {
 			let Mtime = Meta
 				.modified()
@@ -22,7 +22,7 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 				.unwrap_or(0);
 
 			super::OkResponse(
-				RequestId,
+				RequestID,
 				&json!({
 					"type": match Meta.is_dir() { true => 2, false => 1 },
 					"is_file": Meta.is_file(),
@@ -34,7 +34,7 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 		},
 
 		Err(Error) => {
-			super::ErrResponse(RequestId, -32000, format!("stat: {}", Error))
+			super::ErrResponse(RequestID, -32000, format!("stat: {}", Error))
 		},
 	}
 }

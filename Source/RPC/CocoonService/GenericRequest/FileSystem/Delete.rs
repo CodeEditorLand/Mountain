@@ -2,7 +2,7 @@ use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
-pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Path = Params
 		.as_str()
 		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
@@ -15,11 +15,11 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 	};
 
 	match Result {
-		Ok(()) => super::OkResponse(RequestId, &Value::Null),
+		Ok(()) => super::OkResponse(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::ErrResponse(
-				RequestId,
+				RequestID,
 				-32000,
 				format!("fs.delete: {}", Error),
 			)

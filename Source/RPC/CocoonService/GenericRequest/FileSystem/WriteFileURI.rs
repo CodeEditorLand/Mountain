@@ -2,8 +2,8 @@ use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
-pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
-	let Uri = Params
+pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
@@ -15,12 +15,12 @@ pub async fn Fn(RequestId:u64, Params:Value) -> Response<GenericResponse> {
 		.map(|A| A.iter().filter_map(|B| B.as_u64().map(|N| N as u8)).collect())
 		.unwrap_or_default();
 
-	match tokio::fs::write(&Uri, &Content).await {
-		Ok(()) => super::OkResponse(RequestId, &Value::Null),
+	match tokio::fs::write(&URI, &Content).await {
+		Ok(()) => super::OkResponse(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::ErrResponse(
-				RequestId,
+				RequestID,
 				-32000,
 				format!("writeFile: {}", Error),
 			)
