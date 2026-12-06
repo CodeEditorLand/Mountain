@@ -86,7 +86,7 @@ struct ManifestFacts {
 }
 
 /// Errors distinct enough that the IPC handler can produce useful messages
-/// without a `CommonError` cast. Flattened to String at the handler boundary.
+/// without a `Error::Common::Enum` cast. Flattened to String at the handler boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum InstallError {
 	#[error("VSIX path '{0}' does not exist")]
@@ -406,9 +406,9 @@ fn ExtractPayload(
 				let mut Probe = [0u8; 4];
 
 				match std::fs::File::open(&Target).and_then(|mut Handle| {
-					use std::io::Read as IoRead;
+					use std::io::Read as IORead;
 
-					IoRead::read(&mut Handle, &mut Probe)
+					IORead::read(&mut Handle, &mut Probe)
 						.map(|BytesRead| (BytesRead, Probe))
 				}) {
 					Ok((BytesRead, Bytes)) if BytesRead >= 2 => {
@@ -517,8 +517,8 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 		Shebang || ElfMagic || MachMagic
 	}
 
-	fn Walk(Dir:&Path, Root:&Path, Healed:&mut usize) {
-		let Ok(Entries) = std::fs::read_dir(Dir) else {
+	fn Walk(Directory:&Path, Root:&Path, Healed:&mut usize) {
+		let Ok(Entries) = std::fs::read_dir(Directory) else {
 			return;
 		};
 

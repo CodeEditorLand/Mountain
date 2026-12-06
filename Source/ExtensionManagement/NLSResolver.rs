@@ -10,8 +10,8 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	FileSystem::ReadFile::ReadFile,
+	Effect::RunTime::Trait as _,
+	FileSystem::ReadFile::Fn,
 };
 use serde_json::{Map, Value};
 

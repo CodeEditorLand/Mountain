@@ -40,7 +40,7 @@
 //!
 //! ### Dependencies
 //! - `CommonLibrary::FileSystem`: ReadDirectory and ReadFile effects
-//! - `CommonLibrary::Error::CommonError`: Error handling
+//! - `CommonLibrary::Error::Error::Common::Enum`: Error handling
 //! - `ApplicationRunTime`: Effect execution
 //! - `ApplicationState`: Extension storage
 //!
@@ -115,10 +115,10 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
+	Effect::RunTime::Trait as _,
+	Error::Common,
 	FileSystem::{
-		DTO::FileTypeDTO::FileTypeDTO,
+		DTO::Type,
 		ReadDirectory::ReadDirectory,
 		ReadFile::ReadFile,
 	},
@@ -239,7 +239,7 @@ pub async fn ScanDirectoryForExtensions(
 	ApplicationHandle:tauri::AppHandle,
 
 	DirectoryPath:PathBuf,
-) -> Result<Vec<ExtensionDescriptionStateDTO>, CommonError> {
+) -> Result<Vec<ExtensionDescriptionStateDTO>, Common::Enum> {
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
 	// bundle; the `~/.fiddee/extensions` root is user-space.
@@ -315,7 +315,7 @@ pub async fn ScanDirectoryForExtensions(
 	let AllowTestExtensions = IncludeTestExtensions();
 
 	for (EntryName, FileType) in TopLevelEntries {
-		if FileType == FileTypeDTO::Directory {
+		if FileType == Type::Enum::Directory {
 			// BATCH-18: skip scanner traversal into directories that are
 			// build output / shared deps, not extensions.
 			if IsDeniedDirectory(&EntryName) {
@@ -332,7 +332,7 @@ pub async fn ScanDirectoryForExtensions(
 
 			let PotentialExtensionPath = DirectoryPath.join(EntryName);
 
-			let PackageJsonPath = PotentialExtensionPath.join("package.json");
+			let PackageJSONPath = PotentialExtensionPath.join("package.json");
 
 			// Per-candidate-directory probe, fires for every top-level
 			// entry the scanner inspects (203 lines per session). The
@@ -344,8 +344,8 @@ pub async fn ScanDirectoryForExtensions(
 				PotentialExtensionPath.display()
 			);
 
-			match RunTime.Run(ReadFile(PackageJsonPath.clone())).await {
-				Ok(PackageJsonContent) => {
+			match RunTime.Run(ReadFile(PackageJSONPath.clone())).await {
+				Ok(PackageJSONContent) => {
 					// Parse to a dynamic JSON value first so we can resolve
 					// VS Code NLS placeholders (`%key%` strings referencing
 					// `package.nls.json` entries) across every typed field.
@@ -353,7 +353,7 @@ pub async fn ScanDirectoryForExtensions(
 					// `%displayName%`, etc. in the Command Palette and menus.
 					let mut ManifestValue:Value =
 						match serde_json::from_slice::<Value>(
-							&PackageJsonContent,
+							&PackageJSONContent,
 						) {
 							Ok(v) => v,
 
@@ -431,7 +431,7 @@ pub async fn ScanDirectoryForExtensions(
 								|| Description.Identifier
 									== Value::Object(Default::default())
 							{
-								let Id = if Description.Publisher.is_empty() {
+								let ID = if Description.Publisher.is_empty() {
 									Description.Name.clone()
 								} else {
 									format!(
@@ -441,7 +441,7 @@ pub async fn ScanDirectoryForExtensions(
 								};
 
 								Description.Identifier =
-									serde_json::json!({ "value": Id });
+									serde_json::json!({ "value": ID });
 							}
 
 							// Classify the extension by the scan path it came
@@ -524,7 +524,7 @@ pub async fn ScanDirectoryForExtensions(
 						"extensions",
 						"warn: [ExtensionScanner] Could not read package.json \
 						 at '{}': {}",
-						PackageJsonPath.display(),
+						PackageJSONPath.display(),
 						error
 					);
 
@@ -715,7 +715,7 @@ fn ResolveNLSPlaceholdersInner(
 /// scanned extensions.
 pub fn CollectDefaultConfigurations(
 	State:&ApplicationState,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	let mut MergedDefaults = Map::new();
 
 	let Extensions = State.Extension.ScannedExtensions.ScannedExtensions.lock();
@@ -755,7 +755,7 @@ fn process_configuration_properties(
 	properties:&serde_json::Map<String, Value>,
 
 	visited_keys:&mut Vec<String>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	for (key, value) in properties {
 		// Build the full path for this property
 		let full_path = if current_path.is_empty() {
@@ -766,7 +766,7 @@ fn process_configuration_properties(
 
 		// Check for circular references
 		if visited_keys.contains(&full_path) {
-			return Err(CommonError::Unknown {
+			return Err(Common::Enum::Unknown {
 				Description:format!(
 					"Circular reference detected in configuration properties: \
 					 {}",

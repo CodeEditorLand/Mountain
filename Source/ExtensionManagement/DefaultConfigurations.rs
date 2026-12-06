@@ -6,7 +6,7 @@
 //! Circular-reference detection prevents infinite recursion on malformed
 //! extension manifests.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::{Map, Value};
 
 use crate::{
@@ -19,7 +19,7 @@ use crate::{
 /// (e.g. `editor.fontSize`). Sub-`properties` objects are recursed into.
 pub fn CollectDefaultConfigurations(
 	State:&ApplicationState,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	let mut MergedDefaults = Map::new();
 
 	let Extensions = State.Extension.ScannedExtensions.ScannedExtensions.lock();
@@ -61,7 +61,7 @@ pub fn process_configuration_properties(
 	properties:&Map<String, Value>,
 
 	visited_keys:&mut Vec<String>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	for (key, value) in properties {
 		let full_path = if current_path.is_empty() {
 			key.clone()
@@ -70,7 +70,7 @@ pub fn process_configuration_properties(
 		};
 
 		if visited_keys.contains(&full_path) {
-			return Err(CommonError::Unknown {
+			return Err(Common::Enum::Unknown {
 				Description:format!(
 					"Circular reference detected in configuration properties: \
 					 {}",
