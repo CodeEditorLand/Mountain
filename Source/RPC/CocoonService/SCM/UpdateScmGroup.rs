@@ -32,7 +32,7 @@ pub async fn Fn(
 
 	// update_scm_group carries resource states, not group metadata.
 	// Emit directly to Sky so the SCM panel shows changed files.
-	// scmId + providerId both set so Sky's ResolveScmShim finds the shim.
+	// scmID + providerID both set so Sky's ResolveScmShim finds the shim.
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://scm/updateGroup",
 		json!({
