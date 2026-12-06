@@ -1,6 +1,7 @@
 //! Look up a contributed command and execute it. Marshals the first
 //! protobuf `argument` oneof into `serde_json::Value` for the executor.
-use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+use CommonLibrary::Command::Executor;
+use CommonLibrary::Command::Executor::Trait as _;
 use serde_json::json;
 use tonic::{Response, Status};
 use ::Vine::Generated::{
@@ -34,7 +35,7 @@ pub async fn Fn(
 		);
 	}
 
-	let Arg:serde_json::Value = Request
+	let Argument:serde_json::Value = Request
 		.arguments
 		.first()
 		.and_then(|A| A.value.as_ref())
@@ -51,7 +52,7 @@ pub async fn Fn(
 		})
 		.unwrap_or(serde_json::Value::Null);
 
-	match Service.environment.ExecuteCommand(Request.command_id, Arg).await {
+	match Service.environment.ExecuteCommand(Request.command_id, Argument).await {
 		Ok(Value) => {
 			let Bytes = serde_json::to_vec(&Value).unwrap_or_default();
 

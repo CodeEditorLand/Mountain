@@ -1,5 +1,6 @@
 //! Remove a previously-registered Cocoon command from the executor.
-use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+use CommonLibrary::Command::Executor;
+use CommonLibrary::Command::Executor::Trait as _;
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, UnregisterCommandRequest};
 

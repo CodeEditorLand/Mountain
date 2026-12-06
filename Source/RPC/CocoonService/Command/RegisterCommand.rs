@@ -1,6 +1,7 @@
-//! Wire a Cocoon-contributed command into Mountain's `CommandExecutor` as
+//! Wire a Cocoon-contributed command into Mountain's `Command::Executor::Trait` as
 //! a Proxied handler that forwards back to the sidecar.
-use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+use CommonLibrary::Command::Executor;
+use CommonLibrary::Command::Executor::Trait as _;
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, RegisterCommandRequest};
 
