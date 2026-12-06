@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
+use CommonLibrary::LanguageFeature::Registry;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
@@ -14,7 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("decorations:get requires uri".to_string())?;
@@ -24,20 +24,20 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.Decorations
-		.GetDecoration(Uri)
+		.GetDecoration(URI)
 	{
 		return Ok(Cached);
 	}
 
-	if let Ok(ParsedUri) = url::Url::parse(Uri) {
-		match RunTime.Environment.ProvideFileDecoration(ParsedUri).await {
+	if let Ok(ParsedURI) = url::Url::parse(URI) {
+		match RunTime.Environment.ProvideFileDecoration(ParsedURI).await {
 			Ok(Some(Result)) => {
 				RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.Decorations
-					.SetDecoration(Uri, Result.clone());
+					.SetDecoration(URI, Result.clone());
 
 				return Ok(Result);
 			},
@@ -48,7 +48,7 @@ pub async fn Fn(
 				crate::dev_log!(
 					"decorations",
 					"warn: [DecorationsGet] provider error for {}: {}",
-					Uri,
+					URI,
 					E
 				);
 			},

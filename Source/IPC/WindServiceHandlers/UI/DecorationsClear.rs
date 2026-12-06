@@ -11,7 +11,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("decorations:clear requires uri".to_string())?;
@@ -21,7 +21,7 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.Decorations
-		.ClearDecoration(Uri);
+		.ClearDecoration(URI);
 
 	Ok(Value::Null)
 }

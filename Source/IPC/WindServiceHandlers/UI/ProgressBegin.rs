@@ -2,15 +2,15 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	arg_bool,
 	arg_string,
 	arg_string_or,
 };
 
-fn NewProgressId() -> String {
+fn NewProgressID() -> String {
 	format!(
 		"progress-{}",
 		std::time::SystemTime::now()
@@ -31,17 +31,17 @@ pub async fn Fn(
 
 	let Cancellable = arg_bool(&Arguments, 2);
 
-	let Id = NewProgressId();
+	let ID = NewProgressID();
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::ProgressBegin.AsStr(),
 		json!({
-			"id": Id,
+			"id": ID,
 			"location": Location,
 			"title": Title,
 			"cancellable": Cancellable,
 		}),
 	);
 
-	Ok(json!(Id))
+	Ok(json!(ID))
 }

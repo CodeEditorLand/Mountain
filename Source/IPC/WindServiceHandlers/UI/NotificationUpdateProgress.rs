@@ -2,9 +2,9 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	arg_f64,
 	arg_string,
 };
@@ -14,7 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Id = arg_string(&Arguments, 0);
+	let ID = arg_string(&Arguments, 0);
 
 	let Increment = arg_f64(&Arguments, 1);
 
@@ -23,7 +23,7 @@ pub async fn Fn(
 	let _ = ApplicationHandle.emit(
 		SkyEvent::NotificationProgressUpdate.AsStr(),
 		json!({
-			"id": Id,
+			"id": ID,
 			"increment": Increment,
 			"message": Message,
 		}),

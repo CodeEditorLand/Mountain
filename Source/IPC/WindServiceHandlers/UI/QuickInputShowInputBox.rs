@@ -12,35 +12,35 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	use CommonLibrary::UserInterface::{
-		DTO::InputBoxOptionsDTO::InputBoxOptionsDTO,
+		DTO::InputBox,
 		UserInterfaceProvider::UserInterfaceProvider,
 	};
 
-	let Opts = Arguments.first();
+	let ResolvedOptions = Arguments.first();
 
-	let Options = InputBoxOptionsDTO {
-		Prompt:Opts
+	let Options = InputBox::Struct {
+		Prompt:ResolvedOptions
 			.and_then(|V| V.get("prompt"))
 			.and_then(|P| P.as_str())
 			.map(|S| S.to_string()),
 
-		PlaceHolder:Opts
+		PlaceHolder:ResolvedOptions
 			.and_then(|V| V.get("placeholder"))
 			.and_then(|P| P.as_str())
 			.map(|S| S.to_string()),
 
 		IsPassword:Some(
-			Opts.and_then(|V| V.get("password"))
+			ResolvedOptions.and_then(|V| V.get("password"))
 				.and_then(|B| B.as_bool())
 				.unwrap_or(false),
 		),
 
-		Value:Opts
+		Value:ResolvedOptions
 			.and_then(|V| V.get("value"))
 			.and_then(|V| V.as_str())
 			.map(|S| S.to_string()),
 
-		Title:Opts
+		Title:ResolvedOptions
 			.and_then(|V| V.get("title"))
 			.and_then(|T| T.as_str())
 			.map(|S| S.to_string()),

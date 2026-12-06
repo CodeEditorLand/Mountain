@@ -11,7 +11,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let CommandId = Arguments
+	let CommandID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("keybinding:add requires commandId".to_string())?
@@ -26,7 +26,7 @@ pub async fn Fn(
 	let When = Arguments.get(2).and_then(|V| V.as_str()).map(str::to_owned);
 
 	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
-		CommandId,
+		CommandID,
 		KeyExpression,
 		When,
 	);

@@ -8,7 +8,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_u64_or,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64_or,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 

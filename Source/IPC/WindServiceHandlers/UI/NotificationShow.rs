@@ -2,15 +2,15 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	arg_string,
 	arg_string_or,
 	arg_val,
 };
 
-fn NewId() -> String {
+fn NewID() -> String {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
 	static SEQ:AtomicU64 = AtomicU64::new(1);
@@ -33,17 +33,17 @@ pub async fn Fn(
 		if V.is_null() { json!([]) } else { V }
 	};
 
-	let Id = NewId();
+	let ID = NewID();
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::NotificationShow.AsStr(),
 		json!({
-			"id": Id,
+			"id": ID,
 			"message": Message,
 			"severity": Severity,
 			"actions": Actions,
 		}),
 	);
 
-	Ok(json!(Id))
+	Ok(json!(ID))
 }

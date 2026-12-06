@@ -22,15 +22,15 @@ pub async fn Fn(
 
 	let mut Result = serde_json::Map::new();
 
-	for Uri in &Uris {
+	for URI in &Uris {
 		if let Some(Decoration) = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
 			.Decorations
-			.GetDecoration(Uri)
+			.GetDecoration(URI)
 		{
-			Result.insert(Uri.clone(), Decoration);
+			Result.insert(URI.clone(), Decoration);
 		}
 	}
 

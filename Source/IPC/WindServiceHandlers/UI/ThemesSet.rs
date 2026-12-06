@@ -12,18 +12,19 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	use CommonLibrary::{
-		Configuration::{
-			ConfigurationProvider::ConfigurationProvider,
+		Configuration,
+	Configuration::{
+			Provider::Trait as _,
 			DTO::{
-				ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-				ConfigurationTarget::ConfigurationTarget,
+				Overrides,
+				Target,
 			},
 		},
-		IPC::SkyEvent::SkyEvent,
+		IPC::SkyEvent::Enum,
 	};
 	use tauri::Emitter;
 
-	let ThemeId = Arguments
+	let ThemeID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("themes:set requires themeId as first argument".to_string())?
@@ -33,9 +34,9 @@ pub async fn Fn(
 		.Environment
 		.UpdateConfigurationValue(
 			"workbench.colorTheme".to_string(),
-			json!(ThemeId),
-			ConfigurationTarget::User,
-			ConfigurationOverridesDTO::default(),
+			json!(ThemeID),
+			Target::Enum::User,
+			Overrides::Struct::default(),
 			None,
 		)
 		.await
@@ -44,7 +45,7 @@ pub async fn Fn(
 	let _ = RunTime
 		.Environment
 		.ApplicationHandle
-		.emit(SkyEvent::ThemeChange.AsStr(), json!({ "themeId": ThemeId }));
+		.emit(SkyEvent::ThemeChange.AsStr(), json!({ "themeId": ThemeID }));
 
 	// Dual-emit to Cocoon so `vscode.window.onDidChangeActiveColorTheme`
 	// subscribers fire inside the Node extension host. Without this, the
@@ -58,9 +59,9 @@ pub async fn Fn(
 	// `MakeEventSubscriber`. Payload includes the workbench's theme kind
 	// (1=Light, 2=Dark, 3=HighContrast, 4=HighContrastLight) when
 	// discoverable from the theme id, otherwise just the id.
-	let ThemeKind = if ThemeId.to_ascii_lowercase().contains("light") {
-		if ThemeId.to_ascii_lowercase().contains("high") { 4i32 } else { 1i32 }
-	} else if ThemeId.to_ascii_lowercase().contains("high") {
+	let ThemeKind = if ThemeID.to_ascii_lowercase().contains("light") {
+		if ThemeID.to_ascii_lowercase().contains("high") { 4i32 } else { 1i32 }
+	} else if ThemeID.to_ascii_lowercase().contains("high") {
 		3i32
 	} else {
 		2i32
@@ -69,7 +70,7 @@ pub async fn Fn(
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$acceptActiveColorTheme".to_string(),
-		json!({ "id": ThemeId, "kind": ThemeKind }),
+		json!({ "id": ThemeID, "kind": ThemeKind }),
 	)
 	.await;
 

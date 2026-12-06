@@ -9,7 +9,7 @@ use crate::{
 		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
 		State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndNotify,
 	},
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -20,7 +20,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use url::Url;
 
-	let UriStr = Arguments
+	let URIStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or(
@@ -36,7 +36,7 @@ pub async fn Fn(
 
 	let Index = Folders.len();
 
-	let URI = Url::parse(&UriStr)
+	let URI = Url::parse(&URIStr)
 		.map_err(|E| format!("workspaces:addFolder invalid URI: {}", E))?;
 
 	if let Ok(Folder) = WorkspaceFolderStateDTO::New(URI, Name, Index) {

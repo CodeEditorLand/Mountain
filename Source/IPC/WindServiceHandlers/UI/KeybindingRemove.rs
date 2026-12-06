@@ -11,7 +11,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let CommandId = Arguments
+	let CommandID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("keybinding:remove requires commandId".to_string())?;
@@ -21,7 +21,7 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.Keybindings
-		.RemoveKeybinding(CommandId);
+		.RemoveKeybinding(CommandID);
 
 	Ok(Value::Null)
 }

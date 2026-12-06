@@ -13,13 +13,13 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::UserInterface::{
 		DTO::{
-			QuickPickItemDTO::QuickPickItemDTO,
-			QuickPickOptionsDTO::QuickPickOptionsDTO,
+			QuickPickItem::Struct,
+			QuickPick::Struct,
 		},
 		UserInterfaceProvider::UserInterfaceProvider,
 	};
 
-	let Items:Vec<QuickPickItemDTO> = Arguments
+	let Items:Vec<QuickPickItem::Struct> = Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
@@ -46,7 +46,7 @@ pub async fn Fn(
 						.and_then(|P| P.as_bool())
 						.unwrap_or(false);
 
-					Some(QuickPickItemDTO {
+					Some(QuickPickItem::Struct {
 						Label,
 						Description,
 						Detail,
@@ -58,7 +58,7 @@ pub async fn Fn(
 		})
 		.unwrap_or_default();
 
-	let Options = QuickPickOptionsDTO {
+	let Options = QuickPick::Struct {
 		PlaceHolder:Arguments
 			.get(1)
 			.and_then(|V| V.get("placeholder"))

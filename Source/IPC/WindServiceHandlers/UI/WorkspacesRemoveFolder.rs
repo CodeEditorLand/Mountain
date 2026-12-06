@@ -14,7 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let UriStr = Arguments
+	let URIStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or(
@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	let mut Folders = Workspace.GetWorkspaceFolders();
 
-	Folders.retain(|F| F.URI.to_string() != UriStr);
+	Folders.retain(|F| F.URI.to_string() != URIStr);
 
 	for (I, F) in Folders.iter_mut().enumerate() {
 		F.Index = I;

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_bool_true,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool_true,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -14,7 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("workingCopy:setDirty requires uri".to_string())?;
@@ -26,7 +26,7 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.WorkingCopy
-		.SetDirty(Uri, Dirty);
+		.SetDirty(URI, Dirty);
 
 	Ok(Value::Null)
 }
