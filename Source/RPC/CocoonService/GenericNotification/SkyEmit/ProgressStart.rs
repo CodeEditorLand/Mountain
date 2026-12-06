@@ -3,8 +3,8 @@ use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(Params:Value, Env:&MountainEnvironment) {
-	let Id =
+pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let ID =
 		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Title =
@@ -15,11 +15,11 @@ pub fn Fn(Params:Value, Env:&MountainEnvironment) {
 	let Cancellable =
 		Params.get("cancellable").and_then(|V| V.as_bool()).unwrap_or(false);
 
-	let _ = Env.ApplicationHandle.emit_to(
+	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 
 		"sky://progress/start",
 
-		json!({ "id": Id, "title": Title, "location": Location, "cancellable": Cancellable }),
+		json!({ "id": ID, "title": Title, "location": Location, "cancellable": Cancellable }),
 	);
 }

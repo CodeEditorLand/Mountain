@@ -3,27 +3,27 @@ use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(Params:Value, Env:&MountainEnvironment) {
-	let Id =
+pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let ID =
 		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Name =
 		Params.get("name").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	if !Id.is_empty() {
+	if !ID.is_empty() {
 		let mut Channels =
-			Env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+			Environment.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
 
-		let Entry = Channels.entry(Id.clone()).or_default();
+		let Entry = Channels.entry(ID.clone()).or_default();
 
 		if Entry.Name.is_empty() {
 			Entry.Name = Name.clone();
 		}
 	}
 
-	let _ = Env.ApplicationHandle.emit_to(
+	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/create",
-		json!({ "id": Id, "name": Name }),
+		json!({ "id": ID, "name": Name }),
 	);
 }

@@ -3,14 +3,14 @@ use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(Params:Value, Env:&MountainEnvironment) {
+pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = Params
 		.get("channel")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
 		.to_string();
 
-	if let Some(Entry) = Env
+	if let Some(Entry) = Environment
 		.ApplicationState
 		.Feature
 		.OutputChannels
@@ -21,7 +21,7 @@ pub fn Fn(Params:Value, Env:&MountainEnvironment) {
 		Entry.SetVisibility(true);
 	}
 
-	let _ = Env.ApplicationHandle.emit_to(
+	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/show",
 		json!({ "channel": Channel }),

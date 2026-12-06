@@ -3,8 +3,8 @@ use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-pub fn Fn(Params:Value, Env:&MountainEnvironment) {
-	let Id =
+pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let ID =
 		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Message =
@@ -12,9 +12,9 @@ pub fn Fn(Params:Value, Env:&MountainEnvironment) {
 
 	let Increment = Params.get("increment").and_then(|V| V.as_f64());
 
-	let _ = Env.ApplicationHandle.emit_to(
+	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://progress/update",
-		json!({ "id": Id, "message": Message, "increment": Increment }),
+		json!({ "id": ID, "message": Message, "increment": Increment }),
 	);
 }
