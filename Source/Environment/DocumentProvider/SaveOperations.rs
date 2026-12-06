@@ -29,12 +29,12 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
-	FileSystem::WriteFileBytes::WriteFileBytes,
-	IPC::SkyEvent::SkyEvent,
+	Effect::RunTime::Trait as _,
+	Error::Common,
+	FileSystem::WriteFileBytes::Fn,
+	IPC::SkyEvent::Enum,
 	UserInterface::{
-		DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO,
+		DTO::SaveDialog,
 		ShowSaveDialog::ShowSaveDialog,
 	},
 };
@@ -53,7 +53,7 @@ pub(super) async fn save_document(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
-) -> Result<bool, CommonError> {
+) -> Result<bool, Common::Enum> {
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
 	let (content_bytes, file_path) = {
@@ -76,14 +76,14 @@ pub(super) async fn save_document(
 			(
 				document.GetText().into_bytes(),
 				uri.to_file_path().map_err(|_| {
-					CommonError::InvalidArgument {
+					Common::Enum::InvalidArgument {
 						ArgumentName:"URI".into(),
 						Reason:"Cannot convert file URI to path".into(),
 					}
 				})?,
 			)
 		} else {
-			return Err(CommonError::FileSystemNotFound(
+			return Err(Common::Enum::FileSystemNotFound(
 				uri.to_file_path().unwrap_or_default(),
 			));
 		}
@@ -124,7 +124,7 @@ pub(super) async fn save_document_as(
 	original_uri:Url,
 
 	new_target_uri:Option<Url>,
-) -> Result<Option<Url>, CommonError> {
+) -> Result<Option<Url>, Common::Enum> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Saving document as: {}",
@@ -142,7 +142,7 @@ pub(super) async fn save_document_as(
 
 		None => {
 			runtime
-				.Run(ShowSaveDialog(Some(SaveDialogOptionsDTO::default())))
+				.Run(ShowSaveDialog(Some(SaveDialog::Struct::default())))
 				.await?
 		},
 	};
@@ -152,7 +152,7 @@ pub(super) async fn save_document_as(
 	};
 
 	let new_uri = Url::from_file_path(&new_path).map_err(|_| {
-		CommonError::InvalidArgument {
+		Common::Enum::InvalidArgument {
 			ArgumentName:"NewPath".into(),
 			Reason:"Could not convert new path to URI".into(),
 		}
@@ -164,7 +164,7 @@ pub(super) async fn save_document_as(
 
 		guard.get(original_uri.as_str()).map(|doc| doc.GetText()).ok_or_else(
 			|| {
-				CommonError::FileSystemNotFound(PathBuf::from(
+				Common::Enum::FileSystemNotFound(PathBuf::from(
 					original_uri.path(),
 				))
 			},
@@ -231,7 +231,7 @@ pub(super) async fn save_all_documents(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	include_untitled:bool,
-) -> Result<Vec<bool>, CommonError> {
+) -> Result<Vec<bool>, Common::Enum> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] SaveAllDocuments called (IncludeUntitled: {})",

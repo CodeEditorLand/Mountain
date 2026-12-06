@@ -17,8 +17,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	IPC::IPCProvider::IPCProvider,
+	Environment::Requires,
+	IPC,
+	IPC::Provider::Trait as _,
 };
 use serde_json::json;
 use url::Url;
@@ -44,7 +45,7 @@ pub(super) async fn notify_model_added(
 
 	let payload = json!([document_state_dto]);
 
-	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
 	if let Err(error) = ipc_provider
 		.SendNotificationToSideCar(
@@ -82,7 +83,7 @@ pub(super) async fn notify_model_changed(
 
 	let payload = json!([uri_components, event_data]);
 
-	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
 	if let Err(error) = ipc_provider
 		.SendNotificationToSideCar(
@@ -114,7 +115,7 @@ pub(super) async fn notify_model_saved(
 
 	let payload = json!([uri_components]);
 
-	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
 	if let Err(error) = ipc_provider
 		.SendNotificationToSideCar(
@@ -146,7 +147,7 @@ pub(super) async fn notify_model_removed(
 
 	let payload = json!([uri_components]);
 
-	let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
+	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
 	if let Err(error) = ipc_provider
 		.SendNotificationToSideCar(

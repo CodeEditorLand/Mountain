@@ -19,11 +19,12 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	FileSystem::ReadFile::ReadFile,
-	IPC::{IPCProvider::IPCProvider, SkyEvent::SkyEvent},
+	Effect::RunTime::Trait as _,
+	Environment::Requires,
+	Error::Common,
+	FileSystem::ReadFile::Fn,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent::Enum},
 };
 use serde_json::{Value, json};
 // `Emitter` was previously imported here for the now-replaced
@@ -52,8 +53,8 @@ pub(super) async fn open_document(
 	language_identifier:Option<String>,
 
 	content:Option<String>,
-) -> Result<Url, CommonError> {
-	let uri = Utility::UriParsing::Fn(&uri_components_dto)?;
+) -> Result<Url, Common::Enum> {
+	let uri = Utility::URIParsing::Fn(&uri_components_dto)?;
 
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
 
@@ -106,7 +107,7 @@ pub(super) async fn open_document(
 		c
 	} else if uri.scheme() == "file" {
 		let file_path = uri.to_file_path().map_err(|_| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"URI".into(),
 				Reason:"Cannot convert non-file URI to path".into(),
 			}
@@ -122,7 +123,7 @@ pub(super) async fn open_document(
 			runtime.Run(ReadFile(file_path.clone())).await?;
 
 		String::from_utf8(file_content_bytes).map_err(|error| {
-			CommonError::FileSystemIO {
+			Common::Enum::FileSystemIO {
 				Path:file_path,
 				Description:error.to_string(),
 			}
@@ -136,7 +137,7 @@ pub(super) async fn open_document(
 			uri.scheme()
 		);
 
-		let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
+		let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
 		let rpc_result = ipc_provider
 			.SendRequestToSideCar(
@@ -149,7 +150,7 @@ pub(super) async fn open_document(
 			.await?;
 
 		rpc_result.as_str().map(String::from).ok_or_else(|| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!(
 					"Failed to get valid string content for custom URI scheme \
 					 '{}'",

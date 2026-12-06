@@ -12,7 +12,7 @@
 //! between a document being closed on the Sky side and the last in-flight
 //! change notification arriving from Cocoon.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::Value;
 use url::Url;
 
@@ -33,7 +33,7 @@ pub(super) async fn apply_document_changes(
 	_is_undoing:bool,
 
 	_is_redoing:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"model",
 		"[DocumentProvider] Applying changes to document: {}",

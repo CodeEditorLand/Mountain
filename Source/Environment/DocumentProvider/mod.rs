@@ -1,6 +1,6 @@
 //! # DocumentProvider (Environment)
 //!
-//! Implements the `DocumentProvider` trait, managing the complete lifecycle of
+//! Implements the `Document::Provider::Trait` trait, managing the complete lifecycle of
 //! document operations including opening, saving, editing, and closing. It
 //! maintains document state, coordinates between the frontend (Sky), extension
 //! host (Cocoon), and filesystem, and handles both native file URIs and custom
@@ -17,11 +17,12 @@
 //! - `Notifications`: NotifyModelAdded, NotifyModelChanged, NotifyModelSaved,
 //! NotifyModelRemoved
 //!
-//! The single `impl DocumentProvider for MountainEnvironment` block in this
+//! The single `impl Document::Provider::Trait for MountainEnvironment` block in this
 //! file delegates to those helper functions. This satisfies Rust's orphan rules
 //! while keeping code organized and atomic.
 
-use CommonLibrary::Document::DocumentProvider::DocumentProvider;
+use CommonLibrary::Document;
+use CommonLibrary::Document::Provider::Trait as _;
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -34,7 +35,7 @@ mod ApplyChanges;
 mod Notifications;
 
 #[async_trait]
-impl DocumentProvider
+impl Document::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	async fn OpenDocument(
@@ -45,7 +46,7 @@ impl DocumentProvider
 		LanguageIdentifier:Option<String>,
 
 		Content:Option<String>,
-	) -> Result<url::Url, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<url::Url, CommonLibrary::Error::Common> {
 		OpenDocument::open_document(
 			self,
 			URIComponentsDTO,
@@ -59,7 +60,7 @@ impl DocumentProvider
 		&self,
 
 		URI:url::Url,
-	) -> Result<bool, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<bool, CommonLibrary::Error::Common> {
 		SaveOperations::save_document(self, URI).await
 	}
 
@@ -69,7 +70,7 @@ impl DocumentProvider
 		OriginalURI:url::Url,
 
 		NewTargetURI:Option<url::Url>,
-	) -> Result<Option<url::Url>, CommonLibrary::Error::CommonError::CommonError>
+	) -> Result<Option<url::Url>, CommonLibrary::Error::Common>
 	{
 		SaveOperations::save_document_as(self, OriginalURI, NewTargetURI).await
 	}
@@ -78,7 +79,7 @@ impl DocumentProvider
 		&self,
 
 		IncludeUntitled:bool,
-	) -> Result<Vec<bool>, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<Vec<bool>, CommonLibrary::Error::Common> {
 		SaveOperations::save_all_documents(self, IncludeUntitled).await
 	}
 
@@ -96,7 +97,7 @@ impl DocumentProvider
 		_IsUndoing:bool,
 
 		_IsRedoing:bool,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ApplyChanges::apply_document_changes(
 			self,
 			URI,
