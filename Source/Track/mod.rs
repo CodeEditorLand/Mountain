@@ -1,5 +1,5 @@
 //! Central request dispatcher that routes commands from the Sky frontend and
-//! Cocoon sidecar into strongly-typed ActionEffects executed by the runtime.
+//! Cocoon sidecar into strongly-typed Action::Structs executed by the runtime.
 
 // --- Sub-modules ---
 
