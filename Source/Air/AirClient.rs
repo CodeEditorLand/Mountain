@@ -1,18 +1,18 @@
 use ::AirLibrary::AirError;
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 /// Alias for the AirLibrary client type.
 pub type AirClient = ::AirLibrary::Client::AirClient::AirClient;
 
-/// Maps an AirLibrary error to a CommonError.
-pub fn MapAirError(Error:AirError) -> CommonError {
+/// Maps an AirLibrary error to a Error::Common::Enum.
+pub fn MapAirError(Error:AirError) -> Common::Enum {
 	match Error {
 		AirError::Authentication(Reason) => {
-			CommonError::AccessDenied { Reason }
+			Common::Enum::AccessDenied { Reason }
 		},
 
 		AirError::Validation(Reason) => {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"AirRequest".to_string(),
 
 				Reason,
@@ -20,11 +20,11 @@ pub fn MapAirError(Error:AirError) -> CommonError {
 		},
 
 		AirError::Serialization(Description) => {
-			CommonError::SerializationError { Description }
+			Common::Enum::SerializationError { Description }
 		},
 
 		AirError::ServiceUnavailable(Description) => {
-			CommonError::ExternalServiceError {
+			Common::Enum::ExternalServiceError {
 				ServiceName:"Air".to_string(),
 
 				Description,
@@ -43,7 +43,7 @@ pub fn MapAirError(Error:AirError) -> CommonError {
 		| AirError::Connection(Description)
 		| AirError::RateLimit(Description)
 		| AirError::CircuitBreaker(Description) => {
-			CommonError::IPCError { Description }
+			Common::Enum::IPCError { Description }
 		},
 	}
 }

@@ -7,15 +7,15 @@
 //!   - Authentication and credential management
 //!   - File indexing and search operations
 //!   - System monitoring and metrics collection
-//! - Handles connection management and error translation to `CommonError`
+//! - Handles connection management and error translation to `Error::Common::Enum`
 //! - Wraps client in `Arc` for shared access across the application
 //!
 //! ARCHITECTURAL ROLE:
 //! - Integration point with the Air background service (daemon)
 //! - Used by multiple Mountain components:
 //! - `UpdateService` for self-updates
-//!   - `SearchProvider` for file search
-//!   - `SecretProvider` for secret storage
+//!   - `Search::Provider::Trait` for file search
+//!   - `Secret::Provider::Trait` for secret storage
 //! - Connection is optional; Mountain can function without Air (graceful
 //!   degradation)
 //! - Service discovery and health checking via gRPC
@@ -35,7 +35,7 @@
 //!
 //! ERROR HANDLING:
 //! - All gRPC errors translated to
-//!   [`CommonError::IPCError`](CommonLibrary::Error::CommonError)
+//!   [`Error::Common::Enum::IPCError`](CommonLibrary::Error::Error::Common::Enum)
 //! - Connection failures logged and return error
 //! - Service unavailability handled gracefully (return error, caller decides
 //!   fallback)
