@@ -211,7 +211,7 @@
 //! ```typescript
 //! // From Wind TypeScript
 //! await invoke('mountain_add_document_for_sync', {
-//!     documentId: 'file-123',
+//!     documentID: 'file-123',
 //!     filePath: '/project/src/main.rs'
 //! });
 //! ```

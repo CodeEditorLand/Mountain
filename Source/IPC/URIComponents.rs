@@ -1,27 +1,27 @@
-//! # UriComponents - VS Code marshalling helpers
+//! # URIComponents - VS Code marshalling helpers
 //!
-//! Centralised builders for VS Code `UriComponents` payloads. The
+//! Centralised builders for VS Code `URIComponents` payloads. The
 //! renderer's reviver (`_transformIncomingURIs` in `uriIpc.ts`) walks
 //! every response object and only calls `URI.revive()` on nested
-//! objects tagged with `$mid === MarshalledId.Uri (= 1)`. An untagged
-//! `UriComponents` reaches callers as a plain bag - `uri.with is not a
+//! objects tagged with `$mid === MarshalledID.URI (= 1)`. An untagged
+//! `URIComponents` reaches callers as a plain bag - `uri.with is not a
 //! function`, `uri.fsPath` undefined - and the sidebar / icon loader /
 //! `joinPath` chain silently breaks.
 //!
 //! Layout (one export per file, file name = identity):
 //! - `MID_URI::VALUE` - the magic marshalling constant.
-//! - `StampMidUri::Fn` - tag a `Value::Object` with `$mid: 1`.
+//! - `StampMidURI::Fn` - tag a `Value::Object` with `$mid: 1`.
 //! - `FromFilePath::Fn` - `file://`-scheme builder from an absolute path.
-//! - `FromUrl::Fn` - generic-scheme builder from a URL string.
+//! - `FromURL::Fn` - generic-scheme builder from a URL string.
 //! - `Normalize::Fn` - accept string / object / missing and return a tagged URI
 //!   bag.
 
 pub mod FromFilePath;
 
-pub mod FromUrl;
+pub mod FromURL;
 
 pub mod MID_URI;
 
 pub mod Normalize;
 
-pub mod StampMidUri;
+pub mod StampMidURI;

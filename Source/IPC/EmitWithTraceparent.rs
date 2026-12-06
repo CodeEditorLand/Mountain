@@ -30,7 +30,7 @@ pub fn Fn<R:tauri::Runtime>(
 		return ApplicationHandle.emit(EventName, Payload);
 	}
 
-	let Header = CommonLibrary::Telemetry::Traceparent::Build();
+	let Header = CommonLibrary::Telemetry::Traceparent::Build::Fn();
 
 	let Stamped = match Payload {
 		Value::Object(mut Map) => {
@@ -56,7 +56,7 @@ pub fn FnMap<R:tauri::Runtime>(
 	mut Map:serde_json::Map<String, Value>,
 ) -> tauri::Result<()> {
 	if cfg!(debug_assertions) {
-		let Header = CommonLibrary::Telemetry::Traceparent::Build();
+		let Header = CommonLibrary::Telemetry::Traceparent::Build::Fn();
 
 		Map.insert("_traceparent".to_string(), Value::String(Header));
 	}

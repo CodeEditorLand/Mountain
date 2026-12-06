@@ -207,7 +207,7 @@
 //!
 //! **Mountain Configuration Service:**
 //! - Delegates to `ConfigurationProvider` trait
-//! - Uses `ConfigurationTarget` for scoping
+//! - Uses `Target::Enum` for scoping
 //!
 //! **Best Practices:**
 //!
@@ -218,24 +218,18 @@
 //! 5. **Fallback Support:** Provide sensible defaults for all settings
 //! 6. **Conflict Detection:** Implement proper conflict detection before merges
 
+use CommonLibrary::Configuration::DTO::Target;
+use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
-// Type aliases for Configuration DTOs to simplify usage
-use CommonLibrary::Configuration::DTO::{
-	ConfigurationOverridesDTO as ConfigurationOverridesDTOModule,
-	ConfigurationTarget as ConfigurationTargetModule,
-};
-
-type ConfigurationOverridesDTO =
-	ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
-
-type ConfigurationTarget = ConfigurationTargetModule::ConfigurationTarget;
 
 use CommonLibrary::{
-	Configuration::ConfigurationProvider::ConfigurationProvider,
-	Environment::Requires::Requires,
+	Configuration,
+	Configuration::DTO::{Overrides, Target},
+	Configuration::Provider::Trait as _,
+	Environment::Requires,
 };
 use sha2::Digest;
 
@@ -323,11 +317,11 @@ impl ConfigurationBridge {
 			"[ConfigurationBridge] Getting Mountain configuration"
 		);
 
-		let config_provider:Arc<dyn ConfigurationProvider> =
+		let config_provider:Arc<dyn Configuration::Provider::Trait> =
 			self.runtime.Environment.Require();
 
 		let config = config_provider
-			.GetConfigurationValue(None, ConfigurationOverridesDTO::default())
+			.GetConfigurationValue(None, Overrides::Struct::default())
 			.await
 			.map_err(|e| {
 				format!("Failed to get Mountain configuration: {}", e)
@@ -352,7 +346,7 @@ impl ConfigurationBridge {
 			return Err("Invalid configuration data".to_string());
 		}
 
-		let config_provider:Arc<dyn ConfigurationProvider> =
+		let config_provider:Arc<dyn Configuration::Provider::Trait> =
 			self.runtime.Environment.Require();
 
 		// Update configuration values
@@ -362,8 +356,8 @@ impl ConfigurationBridge {
 					.UpdateConfigurationValue(
 						key.clone(),
 						value.clone(),
-						ConfigurationTarget::User,
-						ConfigurationOverridesDTO::default(),
+						Target::Enum::User,
+						Overrides::Struct::default(),
 						None,
 					)
 					.await
@@ -729,7 +723,7 @@ impl ConfigurationBridge {
 		// Convert to hex string and take first 16 characters. sha2 0.11
 		// dropped the `LowerHex` impl from `Digest::finalize()`'s output
 		// (now `hybrid_array::Array`); `hex::encode` produces the same
-		// lowercase-hex string the old `format!("{:x}", …)` emitted.
+		// lowercase-hex string the old `format!("{:x}", ...)` emitted.
 		let hex_string = hex::encode(result);
 
 		let session_id = hex_string.chars().take(16).collect::<String>();

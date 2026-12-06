@@ -27,6 +27,6 @@ pub mod DevLog;
 
 pub mod SkyEmit;
 
-pub mod UriComponents;
+pub mod URIComponents;
 
 pub mod WindServiceHandlers;
