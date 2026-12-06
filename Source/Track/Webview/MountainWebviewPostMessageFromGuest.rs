@@ -47,8 +47,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	IPC::IPCProvider::IPCProvider,
+	Environment::Requires,
+	IPC,
+	IPC::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, command};
@@ -69,7 +70,7 @@ pub async fn MountainWebviewPostMessageFromGuest(
 
 	Message:Value,
 ) -> Result<(), String> {
-	let IPC:Arc<dyn IPCProvider> = {
+	let IPC:Arc<dyn IPC::Provider::Trait> = {
 		let RunTime = ApplicationHandle
 			.state::<Arc<ApplicationRunTime>>()
 			.inner()
