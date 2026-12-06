@@ -3,7 +3,7 @@
 //! that re-emits each message on `sky://debug/dap-message`, and a stderr
 //! drain that surfaces adapter logs through `dev_log`.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -19,13 +19,13 @@ pub(crate) async fn Fn(
 	TargetSideCar:&str,
 ) -> Result<
 	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
-	CommonError,
+	Common::Enum,
 > {
 	let Command = Descriptor
 		.get("command")
 		.and_then(Value::as_str)
 		.ok_or_else(|| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.command".into(),
 				Reason:"executable adapter descriptor missing 'command'".into(),
 			}
@@ -46,7 +46,7 @@ pub(crate) async fn Fn(
 	let Cwd =
 		OptionsValue.get("cwd").and_then(Value::as_str).map(str::to_string);
 
-	let EnvOverrides:Vec<(String, String)> = OptionsValue
+	let EnvironmentOverrides:Vec<(String, String)> = OptionsValue
 		.get("env")
 		.and_then(Value::as_object)
 		.map(|O| {
@@ -70,12 +70,12 @@ pub(crate) async fn Fn(
 		Builder.current_dir(CwdPath);
 	}
 
-	for (Key, Value) in &EnvOverrides {
+	for (Key, Value) in &EnvironmentOverrides {
 		Builder.env(Key, Value);
 	}
 
 	let mut Child = Builder.spawn().map_err(|Error| {
-		CommonError::IPCError {
+		Common::Enum::IPCError {
 			Description:format!(
 				"Failed to spawn debug adapter '{}' for session {}: {}",
 				Command, SessionID, Error
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 	let Pid = Child.id();
 
 	let Stdin = Child.stdin.take().ok_or_else(|| {
-		CommonError::IPCError {
+		Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stdin pipe",
 				SessionID
@@ -95,7 +95,7 @@ pub(crate) async fn Fn(
 	})?;
 
 	let Stdout = Child.stdout.take().ok_or_else(|| {
-		CommonError::IPCError {
+		Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stdout pipe",
 				SessionID
@@ -104,7 +104,7 @@ pub(crate) async fn Fn(
 	})?;
 
 	let Stderr = Child.stderr.take().ok_or_else(|| {
-		CommonError::IPCError {
+		Common::Enum::IPCError {
 			Description:format!(
 				"Adapter for session {} had no stderr pipe",
 				SessionID
@@ -119,7 +119,7 @@ pub(crate) async fn Fn(
 	// adapter's stdin. Closes when the channel's sender is
 	// dropped (UnregisterDebugSession) which propagates EOF
 	// to the adapter and triggers its shutdown.
-	let StdinSessionId = SessionID.to_string();
+	let StdinSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
 		use tokio::io::AsyncWriteExt;
@@ -132,7 +132,7 @@ pub(crate) async fn Fn(
 					"exthost",
 					"warn: [DebugAdapter] stdin write failed for session {}: \
 					 {}",
-					StdinSessionId,
+					StdinSessionID,
 					Error
 				);
 
@@ -144,7 +144,7 @@ pub(crate) async fn Fn(
 					"exthost",
 					"warn: [DebugAdapter] stdin flush failed for session {}: \
 					 {}",
-					StdinSessionId,
+					StdinSessionID,
 					Error
 				);
 
@@ -161,7 +161,7 @@ pub(crate) async fn Fn(
 	// renderer / Cocoon-side reverse-RPC can route it to the
 	// originating session listener. Errors break the read
 	// loop and trigger session cleanup.
-	let StdoutSessionId = SessionID.to_string();
+	let StdoutSessionID = SessionID.to_string();
 
 	let StdoutHandle = Environment.ApplicationHandle.clone();
 
@@ -190,7 +190,7 @@ pub(crate) async fn Fn(
 							"exthost",
 							"warn: [DebugAdapter] stdout read failed for \
 							 session {}: {}",
-							StdoutSessionId,
+							StdoutSessionID,
 							Error
 						);
 
@@ -223,7 +223,7 @@ pub(crate) async fn Fn(
 					"exthost",
 					"warn: [DebugAdapter] stdout body read failed for session \
 					 {}: {}",
-					StdoutSessionId,
+					StdoutSessionID,
 					Error
 				);
 
@@ -236,7 +236,7 @@ pub(crate) async fn Fn(
 			let _ = StdoutHandle.emit(
 				"sky://debug/dap-message",
 				json!({
-					"sessionId": StdoutSessionId,
+					"sessionId": StdoutSessionID,
 					"sidecarId": StdoutSidecar,
 					"message": Parsed,
 				}),
@@ -246,7 +246,7 @@ pub(crate) async fn Fn(
 
 	// Stderr drain: emit each line as a dev_log line so adapter
 	// crash reasons surface alongside other Mountain logs.
-	let StderrSessionId = SessionID.to_string();
+	let StderrSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
 		use tokio::io::{AsyncBufReadExt, BufReader};
@@ -257,7 +257,7 @@ pub(crate) async fn Fn(
 			crate::dev_log!(
 				"exthost",
 				"[DebugAdapter] stderr session={}: {}",
-				StderrSessionId,
+				StderrSessionID,
 				Line
 			);
 		}

@@ -3,7 +3,7 @@
 //! mpsc-fed writer task plus a DAP-frame reader that re-emits each message
 //! on `sky://debug/dap-message`.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -17,7 +17,7 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, CommonError> {
+) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Common::Enum> {
 	// Connect to an already-running debug adapter over a Unix
 	// domain socket (macOS/Linux) or named pipe (Windows). The
 	// descriptor shape is `{ type: "pipeServer", path }`.
@@ -25,7 +25,7 @@ pub(crate) async fn Fn(
 		.get("path")
 		.and_then(Value::as_str)
 		.ok_or_else(|| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.path".into(),
 				Reason:"pipeServer adapter descriptor missing 'path'".into(),
 			}
@@ -44,7 +44,7 @@ pub(crate) async fn Fn(
 	let (ReadHalf, WriteHalf) = {
 		let Stream = tokio::net::UnixStream::connect(&PipePath).await.map_err(
 			|Error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Failed to connect to debug adapter pipe '{}' for \
 						 session {}: {}",
@@ -64,7 +64,7 @@ pub(crate) async fn Fn(
 		let Stream = tokio::net::windows::named_pipe::ClientOptions::new()
 			.open(&PipePath)
 			.map_err(|Error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Failed to open named pipe '{}' for session {}: {}",
 						PipePath, SessionID, Error
@@ -78,7 +78,7 @@ pub(crate) async fn Fn(
 	let (Sender, mut Receiver) =
 		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
 
-	let PipeWriterSessionId = SessionID.to_string();
+	let PipeWriterSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
 		use tokio::io::AsyncWriteExt;
@@ -90,7 +90,7 @@ pub(crate) async fn Fn(
 				crate::dev_log!(
 					"exthost",
 					"warn: [DebugAdapter/pipe] write failed for session {}: {}",
-					PipeWriterSessionId,
+					PipeWriterSessionID,
 					Error
 				);
 
@@ -101,7 +101,7 @@ pub(crate) async fn Fn(
 		}
 	});
 
-	let PipeReaderSessionId = SessionID.to_string();
+	let PipeReaderSessionID = SessionID.to_string();
 
 	let PipeReaderHandle = Environment.ApplicationHandle.clone();
 
@@ -130,7 +130,7 @@ pub(crate) async fn Fn(
 							"exthost",
 							"warn: [DebugAdapter/pipe] read failed for \
 							 session {}: {}",
-							PipeReaderSessionId,
+							PipeReaderSessionID,
 							Error
 						);
 
@@ -163,7 +163,7 @@ pub(crate) async fn Fn(
 					"exthost",
 					"warn: [DebugAdapter/pipe] body read failed for session \
 					 {}: {}",
-					PipeReaderSessionId,
+					PipeReaderSessionID,
 					Error
 				);
 
@@ -176,7 +176,7 @@ pub(crate) async fn Fn(
 			let _ = PipeReaderHandle.emit(
 				"sky://debug/dap-message",
 				json!({
-					"sessionId": PipeReaderSessionId,
+					"sessionId": PipeReaderSessionID,
 					"sidecarId": PipeReaderSidecar,
 					"message": Parsed,
 				}),

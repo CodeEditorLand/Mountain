@@ -2,7 +2,7 @@
 //! stream: an mpsc-fed writer task plus a DAP-frame reader that re-emits
 //! each message on `sky://debug/dap-message`.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -16,14 +16,14 @@ pub(crate) async fn Fn(
 	SessionID:&str,
 
 	TargetSideCar:&str,
-) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, CommonError> {
+) -> Result<tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Common::Enum> {
 	// Connect to an already-running debug adapter over TCP. The
 	// descriptor shape is `{ type: "server", port, host? }` where
 	// `host` defaults to 127.0.0.1. Python debugpy, Go dlv, and
 	// most language-server-driven adapters ship in this mode.
 	let Port =
 		Descriptor.get("port").and_then(Value::as_u64).ok_or_else(|| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.port".into(),
 				Reason:"server adapter descriptor missing 'port'".into(),
 			}
@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 
 	let TcpStream =
 		tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!(
 					"Failed to connect to debug adapter server at {} for \
 					 session {}: {}",
@@ -62,7 +62,7 @@ pub(crate) async fn Fn(
 		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
 
 	// Writer task: drain mpsc into the TCP write half.
-	let WriterSessionId = SessionID.to_string();
+	let WriterSessionID = SessionID.to_string();
 
 	tokio::spawn(async move {
 		use tokio::io::AsyncWriteExt;
@@ -75,7 +75,7 @@ pub(crate) async fn Fn(
 					"exthost",
 					"warn: [DebugAdapter/server] write failed for session {}: \
 					 {}",
-					WriterSessionId,
+					WriterSessionID,
 					Error
 				);
 
@@ -88,7 +88,7 @@ pub(crate) async fn Fn(
 
 	// Reader task: parse DAP frames from the TCP read half and
 	// re-emit each JSON message to Sky.
-	let ReaderSessionId = SessionID.to_string();
+	let ReaderSessionID = SessionID.to_string();
 
 	let ReaderHandle = Environment.ApplicationHandle.clone();
 
@@ -117,7 +117,7 @@ pub(crate) async fn Fn(
 							"exthost",
 							"warn: [DebugAdapter/server] read failed for \
 							 session {}: {}",
-							ReaderSessionId,
+							ReaderSessionID,
 							Error
 						);
 
@@ -150,7 +150,7 @@ pub(crate) async fn Fn(
 					"exthost",
 					"warn: [DebugAdapter/server] body read failed for session \
 					 {}: {}",
-					ReaderSessionId,
+					ReaderSessionID,
 					Error
 				);
 
@@ -163,7 +163,7 @@ pub(crate) async fn Fn(
 			let _ = ReaderHandle.emit(
 				"sky://debug/dap-message",
 				json!({
-					"sessionId": ReaderSessionId,
+					"sessionId": ReaderSessionID,
 					"sidecarId": ReaderSidecar,
 					"message": Parsed,
 				}),

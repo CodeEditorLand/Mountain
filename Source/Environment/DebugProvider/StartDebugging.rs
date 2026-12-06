@@ -6,9 +6,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::{DTO::ProxyTarget::ProxyTarget, IPCProvider::IPCProvider},
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
 };
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -22,7 +23,7 @@ pub(crate) async fn Fn(
 	_FolderURI:Option<Url>,
 
 	Configuration:Value,
-) -> Result<String, CommonError> {
+) -> Result<String, Common::Enum> {
 	let SessionID = uuid::Uuid::new_v4().to_string();
 
 	dev_log!(
@@ -32,13 +33,13 @@ pub(crate) async fn Fn(
 		Configuration
 	);
 
-	let IPCProvider:Arc<dyn IPCProvider> = Environment.Require();
+	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	let DebugType = Configuration
 		.get("type")
 		.and_then(Value::as_str)
 		.ok_or_else(|| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"Configuration".into(),
 
 				Reason:"Missing 'type' field in debug configuration.".into(),
@@ -68,7 +69,7 @@ pub(crate) async fn Fn(
 
 	let ResolveConfigMethod = format!(
 		"{}$resolveDebugConfiguration",
-		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
 	let ResolvedConfig = IPCProvider
@@ -85,7 +86,7 @@ pub(crate) async fn Fn(
 
 	let CreateDescriptorMethod = format!(
 		"{}$createDebugAdapterDescriptor",
-		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
 	let Descriptor = IPCProvider
@@ -207,7 +208,7 @@ pub(crate) async fn Fn(
 	// the adapter is alive and listening.
 	if let Err(RegError) = Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
 		crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
-			SessionId:SessionID.clone(),
+			SessionID:SessionID.clone(),
 			DebugType:DebugType.clone(),
 			SideCarIdentifier:TargetSideCar.clone(),
 			StdinSender:AdapterStdinSender,
@@ -236,7 +237,7 @@ pub(crate) async fn Fn(
 	// while the adapter spawn path is still a stub.
 	let StartedMethod = format!(
 		"{}$onDidStartDebugSession",
-		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
 	let StartedSession = json!({

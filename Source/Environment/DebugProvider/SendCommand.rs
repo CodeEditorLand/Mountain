@@ -5,9 +5,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::{DTO::ProxyTarget::ProxyTarget, IPCProvider::IPCProvider},
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
 };
 use serde_json::{Value, json};
 
@@ -21,7 +22,7 @@ pub(crate) async fn Fn(
 	Command:String,
 
 	Arguments:Value,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	dev_log!(
 		"exthost",
 		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
@@ -41,7 +42,7 @@ pub(crate) async fn Fn(
 	// DAP framing: producer must wrap the JSON message in a
 	// `Content-Length: <n>\r\n\r\n<body>` header. Sequence numbers
 	// are caller-allocated (the workbench's `RawDebugSession` keeps
-	// its own `_currentReqId`); we don't reorder. Wire the request
+	// its own `_currentReqID`); we don't reorder. Wire the request
 	// shape that VS Code's `mainThreadDebugService.ts` produces:
 	// `{ seq, type: "request", command, arguments }`. Mountain
 	// doesn't currently track per-session seq numbers - upstream
@@ -63,7 +64,7 @@ pub(crate) async fn Fn(
 	if let Some(Entry) = SessionEntry.as_ref() {
 		if let Some(Sender) = Entry.StdinSender.as_ref() {
 			let Body = serde_json::to_vec(&DapRequest).map_err(|Error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Failed to serialize DAP request for session {}: {}",
 						SessionID, Error
@@ -80,7 +81,7 @@ pub(crate) async fn Fn(
 			Frame.extend_from_slice(&Body);
 
 			Sender.send(Frame).map_err(|Error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Adapter stdin channel for session {} closed: {}",
 						SessionID, Error
@@ -118,10 +119,10 @@ pub(crate) async fn Fn(
 
 	let SendDapMethod = format!(
 		"{}$sendDAPRequest",
-		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
-	let IPCProvider:Arc<dyn IPCProvider> = Environment.Require();
+	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	match IPCProvider
 		.SendRequestToSideCar(

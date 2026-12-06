@@ -1,7 +1,7 @@
 //! Registers a debug configuration provider (config resolver) for a debug
 //! type, recording its handle and owning sidecar in `ApplicationState`.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
@@ -13,10 +13,10 @@ pub(crate) async fn Fn(
 	ProviderHandle:u32,
 
 	SideCarIdentifier:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	// Validate debug type is non-empty
 	if DebugType.is_empty() {
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"DebugType".to_string(),
 			Reason:"DebugType cannot be empty".to_string(),
 		});
@@ -41,7 +41,7 @@ pub(crate) async fn Fn(
 			ProviderHandle,
 			SideCarIdentifier,
 		)
-		.map_err(|e| CommonError::Unknown { Description:e })?;
+		.map_err(|e| Common::Enum::Unknown { Description:e })?;
 
 	Ok(())
 }

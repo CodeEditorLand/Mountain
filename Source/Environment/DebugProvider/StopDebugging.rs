@@ -5,9 +5,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::{DTO::ProxyTarget::ProxyTarget, IPCProvider::IPCProvider},
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
 };
 use serde_json::json;
 use tauri::Emitter;
@@ -18,7 +19,7 @@ pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
 	SessionID:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"exthost",
 		"[DebugProvider] StopDebugging request for session '{}'",
@@ -64,11 +65,11 @@ pub(crate) async fn Fn(
 		.Debug
 		.UnregisterDebugSession(&SessionID);
 
-	let IPCProvider:Arc<dyn IPCProvider> = Environment.Require();
+	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 	let TerminateMethod = format!(
 		"{}$onDidTerminateDebugSession",
-		ProxyTarget::ExtHostDebug.GetTargetPrefix()
+		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
 	if let Err(error) = IPCProvider
