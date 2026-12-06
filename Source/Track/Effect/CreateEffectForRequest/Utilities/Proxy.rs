@@ -9,10 +9,11 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
+	Environment::Requires,
+	IPC,
 	IPC::{
-		DTO::ProxyTarget::ProxyTarget,
-		IPCProvider::IPCProvider as IPCProviderTrait,
+		DTO::Target,
+		Provider::Trait as _,
 	},
 };
 use serde_json::Value;
@@ -23,7 +24,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn proxy_cocoon(
 	run_time:&Arc<ApplicationRunTime>,
 
-	target:ProxyTarget,
+	target:Target::Enum,
 
 	method_suffix:&str,
 
@@ -31,7 +32,7 @@ pub async fn proxy_cocoon(
 
 	timeout_ms:u64,
 ) -> Result<Value, String> {
-	let ipc:Arc<dyn IPCProviderTrait> = run_time.Environment.Require();
+	let ipc:Arc<dyn IPC::Provider::Trait> = run_time.Environment.Require();
 
 	let method = format!("{}${}", target.GetTargetPrefix(), method_suffix);
 
