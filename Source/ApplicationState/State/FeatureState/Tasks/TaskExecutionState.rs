@@ -22,7 +22,7 @@ pub struct TaskExecutionState {
 	pub ActiveExecutions:Arc<Mutex<HashMap<u64, Value>>>,
 
 	/// Monotonic counter used to stamp each new execution.
-	pub NextExecutionId:Arc<AtomicU64>,
+	pub NextExecutionID:Arc<AtomicU64>,
 }
 
 impl Default for TaskExecutionState {
@@ -35,15 +35,15 @@ impl Default for TaskExecutionState {
 		Self {
 			ActiveExecutions:Arc::new(Mutex::new(HashMap::new())),
 
-			NextExecutionId:Arc::new(AtomicU64::new(1)),
+			NextExecutionID:Arc::new(AtomicU64::new(1)),
 		}
 	}
 }
 
 impl TaskExecutionState {
 	/// Reserves the next unique run-ID (atomic fetch-add).
-	pub fn NextId(&self) -> u64 {
-		self.NextExecutionId.fetch_add(1, AtomicOrdering::Relaxed)
+	pub fn NextID(&self) -> u64 {
+		self.NextExecutionID.fetch_add(1, AtomicOrdering::Relaxed)
 	}
 
 	/// Inserts or replaces the stored definition for a run-ID.
