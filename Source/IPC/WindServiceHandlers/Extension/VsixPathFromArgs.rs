@@ -1,6 +1,6 @@
 //! Extract a filesystem path from the first arg of `extensions:install`.
 //! Wind's install dialog hands us either a raw string ("file:///..." or
-//! absolute path) or a Tauri-serialised `UriComponents` object; both forms
+//! absolute path) or a Tauri-serialised `URIComponents` object; both forms
 //! collapse to a single `PathBuf` here. `None` when the arg is missing,
 //! malformed, or carries a non-file scheme.
 
@@ -14,7 +14,7 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 	let RawString = if let Some(AsStr) = Raw.as_str() {
 		AsStr.to_string()
 	} else if let Some(AsObject) = Raw.as_object() {
-		// Wind can pass a UriComponents object; pull the conventional fields.
+		// Wind can pass a URIComponents object; pull the conventional fields.
 		if let Some(External) =
 			AsObject.get("external").and_then(|V| V.as_str())
 		{

@@ -2,7 +2,7 @@
 //! declined (Land has no marketplace backend) and return `null`.
 //!
 //! Sequence:
-//!   1. Resolve the VSIX path from `Arguments[0]` (string or UriComponents).
+//!   1. Resolve the VSIX path from `Arguments[0]` (string or URIComponents).
 //!   2. Reject non-`.vsix` files.
 //!   3. Unpack into the user-scope extension directory via
 //!      `VsixInstaller::InstallVsix`.
@@ -22,7 +22,7 @@ use tauri::{AppHandle, Emitter};
 use crate::{
 	ExtensionManagement::VsixInstaller,
 	IPC::{
-		UriComponents::FromFilePath::Fn as UriFromFilePath,
+		URIComponents::FromFilePath::Fn as URIFromFilePath,
 		WindServiceHandlers::Extension::{
 			NotifyCocoonDeltaExtensions::Fn as NotifyCocoonDeltaExtensions,
 			UserExtensionDirectory::Fn as UserExtensionDirectory,
@@ -131,14 +131,14 @@ pub async fn Fn(
 	// so VS Code's ExtensionEnablementService merges it into the sidebar.
 	// `location` must carry `$mid: 1` so the renderer's `URI.revive()`
 	// runs; otherwise `resources.joinPath(local.location, …)` hits
-	// `uri.with is not a function`. Routed through `UriFromFilePath` so
+	// `uri.with is not a function`. Routed through `URIFromFilePath` so
 	// the marker never drops off.
 	Ok(json!({
 		"type": 1,
 		"isBuiltin": false,
 		"identifier": { "id": Outcome.Identifier },
 		"manifest": Descriptor,
-		"location": UriFromFilePath(Outcome.InstalledAt.to_string_lossy()),
+		"location": URIFromFilePath(Outcome.InstalledAt.to_string_lossy()),
 		"targetPlatform": "undefined",
 		"isValid": true,
 		"validations": [],
