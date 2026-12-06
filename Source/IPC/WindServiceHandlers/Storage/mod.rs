@@ -1,7 +1,7 @@
 //! # Persistent Storage handlers
 //!
 //! Wind invokes these via the WindServiceHandlers dispatcher; each
-//! delegates to `Environment::Require<dyn StorageProvider>`. Two
+//! delegates to `Environment::Require<dyn Storage::Provider::Trait>`. Two
 //! scopes: workspace (`false`) for `StorageGet`/`StorageSet`,
 //! global (`true`) for the rest - VS Code's storage service
 //! distinguishes the two; we follow.

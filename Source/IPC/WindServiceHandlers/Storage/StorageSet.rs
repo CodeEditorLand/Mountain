@@ -5,8 +5,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Storage::StorageProvider::StorageProvider,
+	Environment::Requires,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 use serde_json::Value;
 
@@ -26,7 +27,7 @@ pub async fn Fn(
 	let value =
 		Arguments.get(1).ok_or("Missing storage value".to_string())?.clone();
 
-	let provider:Arc<dyn StorageProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
 
 	provider
 		.UpdateStorageValue(false, key.to_string(), Some(value))

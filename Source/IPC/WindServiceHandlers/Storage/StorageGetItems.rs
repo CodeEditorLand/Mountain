@@ -7,8 +7,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Storage::StorageProvider::StorageProvider,
+	Environment::Requires,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 
@@ -19,7 +20,7 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn StorageProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
 
 	match provider.GetAllStorage(true).await {
 		Ok(State) => {

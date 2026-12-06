@@ -6,8 +6,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Storage::StorageProvider::StorageProvider,
+	Environment::Requires,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 use serde_json::Value;
 
@@ -18,7 +19,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn StorageProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
 
 	if let Some(Updates) = Arguments.first().and_then(|V| V.as_object()) {
 		if let Some(Inserts) = Updates.get("insert") {

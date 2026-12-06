@@ -5,8 +5,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Storage::StorageProvider::StorageProvider,
+	Environment::Requires,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 use serde_json::Value;
 
@@ -42,7 +43,7 @@ pub async fn Fn(
 		return Ok(Value::Null);
 	}
 
-	let provider:Arc<dyn StorageProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
 
 	let value = provider
 		.GetStorageValue(false, key)
