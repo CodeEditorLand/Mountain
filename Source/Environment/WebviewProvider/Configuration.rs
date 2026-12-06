@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
@@ -21,7 +21,7 @@ pub(super) async fn set_webview_options_impl(
 	handle:String,
 
 	options_value:Value,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting options for Webview: {}",
@@ -33,7 +33,7 @@ pub(super) async fn set_webview_options_impl(
 	{
 		let options_map:HashMap<String, Value> =
 			serde_json::from_value(options_value.clone()).map_err(|error| {
-				CommonError::SerializationError {
+				Common::Enum::SerializationError {
 					Description:format!(
 						"Failed to parse Webview options: {}",
 						error
@@ -44,7 +44,7 @@ pub(super) async fn set_webview_options_impl(
 		// Update title
 		if let Some(title) = options_map.get("title").and_then(|v| v.as_str()) {
 			webview_window.set_title(title).map_err(|error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to set Webview title: {}", error),
 				}
 			})?;
@@ -76,7 +76,7 @@ pub(super) async fn set_webview_options_impl(
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit Webview options changed event: {}",
 					error
@@ -94,7 +94,7 @@ pub(super) async fn set_webview_html_impl(
 	handle:String,
 
 	html:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
@@ -108,13 +108,13 @@ pub(super) async fn set_webview_html_impl(
 		webview_window
 			.emit::<String>(SkyEvent::WebviewSetHTML.AsStr(), html)
 			.map_err(|error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!("Failed to set Webview HTML: {}", error),
 			}
 		})?;
 
 		Ok(())
 	} else {
-		Err(CommonError::WebviewNotFound { Handle:handle })
+		Err(Common::Enum::WebviewNotFound { Handle:handle })
 	}
 }

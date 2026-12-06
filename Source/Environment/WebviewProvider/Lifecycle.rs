@@ -6,9 +6,9 @@
 //! Handles creation, disposal, and visibility management of webview panels.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	IPC::SkyEvent::SkyEvent,
-	Webview::DTO::WebviewContentOptionsDTO::WebviewContentOptionsDTO,
+	Error::Common,
+	IPC::SkyEvent::Enum,
+	Webview::DTO::ContentOptions,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
@@ -32,7 +32,7 @@ pub(super) async fn create_webview_panel_impl(
 	panel_options_value:Value,
 
 	content_options_value:Value,
-) -> Result<String, CommonError> {
+) -> Result<String, Common::Enum> {
 	let handle = Uuid::new_v4().to_string();
 
 	dev_log!(
@@ -43,11 +43,11 @@ pub(super) async fn create_webview_panel_impl(
 	);
 
 	// Parse content options to ensure security settings
-	let content_options:WebviewContentOptionsDTO = serde_json::from_value(
+	let content_options:Webview::DTO::ContentOptions::Struct = serde_json::from_value(
 		content_options_value.clone(),
 	)
 	.map_err(|error| {
-		CommonError::InvalidArgument {
+		Common::Enum::InvalidArgument {
 			ArgumentName:"ContentOptions".into(),
 			Reason:error.to_string(),
 		}
@@ -88,26 +88,26 @@ pub(super) async fn create_webview_panel_impl(
 	// Create a new Tauri window for this webview with security settings.
 	// Use the localhost plugin URL (http://localhost:PORT/Mountain/WebviewHost.html)
 	// so the webview's scripts are served by the same localhost plugin as the
-	// main window. WebviewUrl::App("WebviewHost.html") routes through
+	// main window. WebviewURL::App("WebviewHost.html") routes through
 	// tauri::manager which has no assets when frontendDist is null.
 	let title_clone = title.clone();
 
-	let WebviewHostUrl =
-		crate::IPC::WindServiceHandlers::Utilities::LocalhostUrl::Get::Fn()
+	let WebviewHostURL =
+		crate::IPC::WindServiceHandlers::Utilities::LocalhostURL::Get::Fn()
 			.map(|Base| format!("{}/Mountain/WebviewHost", Base))
 			.unwrap_or_else(|| {
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let WebviewUrlParsed = WebviewHostUrl
+	let WebviewURLParsed = WebviewHostURL
 		.parse::<url::Url>()
-		.map(tauri::WebviewUrl::External)
-		.unwrap_or_else(|_| tauri::WebviewUrl::App("WebviewHost.html".into()));
+		.map(tauri::WebviewURL::External)
+		.unwrap_or_else(|_| tauri::WebviewURL::App("WebviewHost.html".into()));
 
 	let _webview_window = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
 		&handle,
-		WebviewUrlParsed,
+		WebviewURLParsed,
 	)
 	.title(title)
 	.initialization_script(&format!(
@@ -126,7 +126,7 @@ pub(super) async fn create_webview_panel_impl(
 			error
 		);
 
-		CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+		Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
 	})?;
 
 	// Setup message listener for this Webview
@@ -140,7 +140,7 @@ pub(super) async fn create_webview_panel_impl(
 			json!({ "Handle": handle.clone(), "ViewType": view_type.clone(), "Title": title_clone }),
 		)
 		.map_err(|error| {
-			CommonError::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }
+			Common::Enum::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }
 		})?;
 
 	Ok(handle)
@@ -151,7 +151,7 @@ pub(super) async fn dispose_webview_panel_impl(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Disposing WebviewPanel: {}",
@@ -184,7 +184,7 @@ pub(super) async fn dispose_webview_panel_impl(
 			json!({ "Handle": handle }),
 		)
 		.map_err(|error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit Webview disposal event: {}",
 					error
@@ -202,7 +202,7 @@ pub(super) async fn reveal_webview_panel_impl(
 	handle:String,
 
 	_show_options_value:Value,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Revealing WebviewPanel: {}",
@@ -213,13 +213,13 @@ pub(super) async fn reveal_webview_panel_impl(
 		env.ApplicationHandle.get_webview_window(&handle)
 	{
 		webview_window.show().map_err(|error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to show Webview window: {}", error),
 			}
 		})?;
 
 		webview_window.set_focus().map_err(|error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!("Failed to focus Webview window: {}", error),
 			}
 		})?;
@@ -241,7 +241,7 @@ pub(super) async fn reveal_webview_panel_impl(
 				json!({ "Handle": handle }),
 			)
 			.map_err(|error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit Webview revealed event: {}",
 						error

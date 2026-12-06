@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Emitter, Listener, Manager};
@@ -44,7 +44,7 @@ pub(super) async fn post_message_to_webview_impl(
 	handle:String,
 
 	message:Value,
-) -> Result<bool, CommonError> {
+) -> Result<bool, Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Posting message to Webview: {}",
@@ -70,7 +70,7 @@ pub(super) async fn post_message_to_webview_impl(
 				webview_message,
 			)
 			.map_err(|error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Failed to post message to Webview: {}",
 						error
@@ -107,7 +107,7 @@ pub(super) async fn setup_webview_message_listener_impl(
 	env:&MountainEnvironment,
 
 	handle:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[WebviewProvider] Setting up message listener for Webview: {}",
