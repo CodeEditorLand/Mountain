@@ -68,16 +68,16 @@ impl NavigationHistoryState {
 		}
 
 		*Index -= 1;
-		let Uri = Stack.get(*Index).cloned();
+		let URI = Stack.get(*Index).cloned();
 
 		dev_log!(
 			"history",
 			"[NavigationHistoryState] GoBack → index={} uri={:?}",
 			*Index,
-			Uri
+			URI
 		);
 
-		Uri
+		URI
 	}
 
 	/// Increment the history index (go forward). Returns the URI now active,
@@ -96,21 +96,21 @@ impl NavigationHistoryState {
 		}
 
 		*Index += 1;
-		let Uri = Stack.get(*Index).cloned();
+		let URI = Stack.get(*Index).cloned();
 
 		dev_log!(
 			"history",
 			"[NavigationHistoryState] GoForward → index={} uri={:?}",
 			*Index,
-			Uri
+			URI
 		);
 
-		Uri
+		URI
 	}
 
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
-	pub fn Push(&self, Uri:String) {
+	pub fn Push(&self, URI:String) {
 		let mut Stack = self.Stack.lock();
 
 		let mut Index = self.Index.lock();
@@ -120,13 +120,13 @@ impl NavigationHistoryState {
 
 		Stack.truncate(NewIndex);
 
-		Stack.push(Uri.clone());
+		Stack.push(URI.clone());
 
 		*Index = Stack.len() - 1;
 		dev_log!(
 			"history",
 			"[NavigationHistoryState] Push uri={} index={}",
-			Uri,
+			URI,
 			*Index
 		);
 	}
