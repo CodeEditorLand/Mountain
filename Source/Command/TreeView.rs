@@ -2,7 +2,7 @@
 //!
 //! Bridges tree-view UI requests from Sky (file explorer, SCM
 //! viewlet, debug viewlet, extension-contributed views) into the
-//! `MountainEnvironment::Require<dyn TreeViewProvider>` registry.
+//! `MountainEnvironment::Require<dyn TreeView::Provider::Trait>` registry.
 //! Eight wire-bound commands, each in its own file (file name =
 //! Tauri command identifier per the Naming-Convention exception):
 //!
@@ -25,7 +25,7 @@
 //!
 //! ## Planned Work
 //!
-//! - Trait additions on `CommonTreeViewProvider` for the four stubs (expansion,
+//! - Trait additions on `TreeView::Provider::Trait` for the four stubs (expansion,
 //!   selection, persist, restore)
 //! - Drag-and-drop, multi-column, badge / tooltip / icon-theming support
 //! - Tree-item validation

@@ -115,14 +115,14 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use CommonLibrary::{
-	DTO::WorkspaceEditDTO::WorkspaceEditDTO,
-	Document::OpenDocument::OpenDocument,
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
-	UserInterface::ShowOpenDialog::ShowOpenDialog,
-	Workspace::ApplyWorkspaceEdit::ApplyWorkspaceEdit,
+	DTO::WorkspaceEdit::Struct,
+	Document::Open,
+	Effect::RunTime::Trait as _,
+	Environment::Requires,
+	Error::Common,
+	LanguageFeature::Registry,
+	UserInterface::ShowOpenDialog,
+	Workspace::ApplyEdit,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
@@ -172,7 +172,7 @@ fn CommandOpenFile(
 		dev_log!("commands", "[Native Command] Executing Open File...");
 
 		let DialogResult = RunTime
-			.Run(ShowOpenDialog(None))
+			.Run(ShowOpenDialog::Fn(None))
 			.await
 			.map_err(|Error| Error.to_string())?;
 
@@ -182,7 +182,7 @@ fn CommandOpenFile(
 				let URI = Url::from_file_path(Path)
 					.map_err(|_| "Invalid file path".to_string())?;
 
-				let OpenDocumentEffect = OpenDocument(
+				let OpenDocumentEffect = Open::Fn(
 					json!({ "external": URI.to_string() }),
 					None,
 					None,
@@ -228,7 +228,7 @@ fn CommandFormatDocument(
 		let Options = json!({ "tabSize": 4, "insertSpaces": true });
 
 		// 1. Get the formatting edits from the language feature provider.
-		let LanguageProvider:Arc<dyn LanguageFeatureProviderRegistry> =
+		let LanguageProvider:Arc<dyn Registry::Trait> =
 			RunTime.Environment.Require();
 
 		let EditsOption = LanguageProvider
@@ -247,7 +247,7 @@ fn CommandFormatDocument(
 			}
 
 			// 2. Convert the text edits into a WorkspaceEdit.
-			let WorkspaceEdit = WorkspaceEditDTO {
+			let WorkspaceEdit = Struct {
 				Edits:vec![(
 					serde_json::to_value(&URI)
 						.map_err(|Error| Error.to_string())?,
@@ -266,7 +266,7 @@ fn CommandFormatDocument(
 			);
 
 			RunTime
-				.Run(ApplyWorkspaceEdit(WorkspaceEdit))
+				.Run(ApplyEdit::Fn(WorkspaceEdit))
 				.await
 				.map_err(|Error| Error.to_string())?;
 		} else {
@@ -331,7 +331,7 @@ fn CommandSaveDocument(
 			},
 		};
 
-		let UriVal = json!(URIString);
+		let URIVal = json!(URIString);
 
 		// Give extensions their onWillSaveTextDocument window, bounded so a
 		// hung extension host can't block the user's save gesture.
@@ -340,7 +340,7 @@ fn CommandSaveDocument(
 			crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"document.willSave".to_string(),
-				json!({ "uri": UriVal, "reason": 1 }),
+				json!({ "uri": URIVal, "reason": 1 }),
 			),
 		)
 		.await;
@@ -350,13 +350,13 @@ fn CommandSaveDocument(
 
 			"sky://workspace/save",
 
-			UriVal.clone(),
+			URIVal.clone(),
 		)
 		.await
 		{
 			Ok(Result) => {
 				if Result.is_null() {
-					UriVal.clone()
+					URIVal.clone()
 				} else {
 					Result
 				}
@@ -364,14 +364,14 @@ fn CommandSaveDocument(
 			Err(Error) => {
 				dev_log!("commands", "warn: [Save Document] Sky did not answer ({:?}); ok", Error);
 
-				UriVal.clone()
+				URIVal.clone()
 			},
 		};
 
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
-			json!({ "uri": UriVal }),
+			json!({ "uri": URIVal }),
 		)
 		.await;
 
@@ -529,14 +529,14 @@ fn CommandVscodeOpen(
 	Box::pin(async move {
 		use tauri::Emitter;
 
-		let UriRaw = if Argument.is_array() {
+		let URIRaw = if Argument.is_array() {
 			Argument.get(0).cloned().unwrap_or_default()
 		} else {
 			Argument.clone()
 		};
 
 		// Resolve the URI to a real wire string. Cocoon may forward a raw
-		// string, a serialised `vscode.Uri` POJO (`{scheme, authority,
+		// string, a serialised `vscode.URI` POJO (`{scheme, authority,
 		// path, query, fragment}`), or a `{external, path}` shape used by
 		// older rendering paths. Reconstruct the full URI rather than
 		// picking a single field - extracting bare `path` from a non-file
@@ -544,7 +544,7 @@ fn CommandVscodeOpen(
 		// scheme and Sky then tries to open `/diag/foo` as a file, which
 		// either 404s or renders as "[object Object]" in the editor tab
 		// when the workbench falls back to `String(uri)` on a bad input.
-		let UriString = match &UriRaw {
+		let URIString = match &URIRaw {
 			Value::String(S) => S.clone(),
 			Value::Object(Object) => {
 				if let Some(External) =
@@ -607,20 +607,20 @@ fn CommandVscodeOpen(
 				}
 			},
 			Value::Null => String::new(),
-			_ => UriRaw.to_string(),
+			_ => URIRaw.to_string(),
 		};
 
-		if UriString.is_empty() {
+		if URIString.is_empty() {
 			return Err("vscode.open requires a URI".to_string());
 		}
 
 		let IsFileLike =
-			UriString.starts_with("file:") || UriString.starts_with('/');
+			URIString.starts_with("file:") || URIString.starts_with('/');
 
 		if IsFileLike {
 			if let Err(Error) = ApplicationHandle.emit(
 				"sky://window/showTextDocument",
-				json!({ "uri": UriString }),
+				json!({ "uri": URIString }),
 			) {
 				dev_log!(
 					"commands",
@@ -635,7 +635,7 @@ fn CommandVscodeOpen(
 			// Fall through to platform open. Mirrors `NativeHost.OpenExternal`.
 			let Command:Option<(&str, Vec<String>)> =
 				if cfg!(target_os = "macos") {
-					Some(("open", vec![UriString.clone()]))
+					Some(("open", vec![URIString.clone()]))
 				} else if cfg!(target_os = "windows") {
 					Some((
 						"cmd.exe",
@@ -643,11 +643,11 @@ fn CommandVscodeOpen(
 							"/c".into(),
 							"start".into(),
 							String::new(),
-							UriString.clone(),
+							URIString.clone(),
 						],
 					))
 				} else {
-					Some(("xdg-open", vec![UriString.clone()]))
+					Some(("xdg-open", vec![URIString.clone()]))
 				};
 
 			if let Some((Bin, Args)) = Command {
@@ -687,7 +687,7 @@ pub fn RegisterNativeCommands(
 	AppHandle:&AppHandle<Wry>,
 
 	ApplicationState:&Arc<ApplicationState>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	// --- Command Registration ---
 	let mut CommandRegistry =
 		ApplicationState.Extension.Registry.CommandRegistry.lock();

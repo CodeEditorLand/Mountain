@@ -18,7 +18,7 @@
 //! outside this directory should go through the wire-bound shells.
 //!
 //! Errors propagate as `Result<Value, String>` with the string sent
-//! straight to the frontend; provider errors (`CommonError`) are
+//! straight to the frontend; provider errors (`Error::Common::Enum`) are
 //! stringified at the boundary.
 //!
 //! VS Code reference: `vs/workbench/api/common/extHostLanguageFeatures.ts`,
