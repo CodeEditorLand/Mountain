@@ -26,12 +26,12 @@ pub fn Fn() {
 		),
 	];
 
-	for Dir in &Dirs {
-		if let Err(E) = std::fs::create_dir_all(Dir) {
+	for Directory in &Dirs {
+		if let Err(E) = std::fs::create_dir_all(Directory) {
 			dev_log!(
 				"lifecycle",
 				"Failed to create userdata dir {}: {}",
-				Dir,
+				Directory,
 				E
 			);
 		}

@@ -1,8 +1,8 @@
 //! Returns the userdata base directory, falling back to platform defaults.
 
 pub fn Fn() -> String {
-	if let Some(Dir) = super::BASE_DIR.get() {
-		return Dir.clone();
+	if let Some(Directory) = super::BASE_DIR.get() {
+		return Directory.clone();
 	}
 
 	if let Ok(Home) = std::env::var("HOME") {
