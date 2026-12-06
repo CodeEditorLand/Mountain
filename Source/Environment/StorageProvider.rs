@@ -1,6 +1,6 @@
 //! # StorageProvider (Environment)
 //!
-//! Implements the `StorageProvider` trait for `MountainEnvironment`. Contains
+//! Implements the `Storage::Provider::Trait` trait for `MountainEnvironment`. Contains
 //! the core logic for Memento storage: reading from and writing to JSON
 //! storage files on disk.
 //!
@@ -48,8 +48,9 @@ use std::{
 };
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	Storage::StorageProvider::StorageProvider,
+	Error::Common,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -161,7 +162,7 @@ pub async fn FlushPendingWrites(
 // notifications/watchers, TTL / auto-expiry, binary data support,
 // transaction (batch + rollback), sync via Air.
 #[async_trait]
-impl StorageProvider for MountainEnvironment {
+impl Storage::Provider::Trait for MountainEnvironment {
 	/// Retrieves a value from either global or workspace storage.
 	/// Includes defensive validation to prevent invalid keys and invalid JSON.
 	async fn GetStorageValue(
@@ -170,7 +171,7 @@ impl StorageProvider for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		Key:&str,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -186,7 +187,7 @@ impl StorageProvider for MountainEnvironment {
 		}
 
 		if Key.len() > 1024 {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -214,7 +215,7 @@ impl StorageProvider for MountainEnvironment {
 		Key:String,
 
 		ValueToSet:Option<Value>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		// Per-key updates fire at every workbench state change (sidebar
@@ -235,14 +236,14 @@ impl StorageProvider for MountainEnvironment {
 
 		// Validate key to prevent injection or invalid storage paths
 		if Key.is_empty() {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key cannot be empty".into(),
 			});
 		}
 
 		if Key.len() > 1024 {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"Key".into(),
 				Reason:"Key length exceeds maximum allowed length of 1024 \
 				        characters"
@@ -255,7 +256,7 @@ impl StorageProvider for MountainEnvironment {
 			if let Ok(json_string) = serde_json::to_string(value) {
 				if json_string.len() > 10 * 1024 * 1024 {
 					// 10MB limit per value
-					return Err(CommonError::InvalidArgument {
+					return Err(Common::Enum::InvalidArgument {
 						ArgumentName:"ValueToSet".into(),
 						Reason:"Value size exceeds maximum allowed size of \
 						        10MB"
@@ -316,7 +317,7 @@ impl StorageProvider for MountainEnvironment {
 		&self,
 
 		IsGlobalScope:bool,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -343,7 +344,7 @@ impl StorageProvider for MountainEnvironment {
 		IsGlobalScope:bool,
 
 		FullState:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 		dev_log!(
@@ -427,11 +428,11 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 			// leaves the previous storage file intact instead of truncated
 			// JSON.
 			let TempPath = {
-				let mut TempOsString = Path.as_os_str().to_os_string();
+				let mut TempOSString = Path.as_os_str().to_os_string();
 
-				TempOsString.push(".tmp");
+				TempOSString.push(".tmp");
 
-				PathBuf::from(TempOsString)
+				PathBuf::from(TempOSString)
 			};
 
 			if let Err(Error) = fs::write(&TempPath, JSONString).await {

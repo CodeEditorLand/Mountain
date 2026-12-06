@@ -1,6 +1,6 @@
 //! # CommandProvider
 //!
-//! Implements `CommandExecutor` for `MountainEnvironment` - the central
+//! Implements `Command::Executor::Trait` for `MountainEnvironment` - the central
 //! registry and dispatcher for all commands in Mountain. Commands are
 //! identified by string IDs and handled either by native Rust functions
 //! or proxied to extension sidecar processes via IPC.
@@ -13,7 +13,7 @@
 //!    `AppHandle`, the main `WebviewWindow`, `ApplicationRunTime`, and `args`.
 //! 4. **Proxied handler**: sends an RPC request to the owning extension sidecar
 //!    via the Vine IPC client.
-//! 5. Returns a serialized `serde_json::Value` result or a `CommonError`.
+//! 5. Returns a serialized `serde_json::Value` result or a `Error::Common::Enum`.
 //!
 //! ## Special-case no-ops
 //!
@@ -44,9 +44,10 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use CommonLibrary::{
-	Command::CommandExecutor::CommandExecutor,
-	Error::CommonError::CommonError,
-	IPC::DTO::ProxyTarget::ProxyTarget,
+	Command::Executor,
+	Command::Executor::Trait as _,
+	Error::Common,
+	IPC::DTO::Target,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -96,7 +97,7 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 }
 
 #[async_trait]
-impl CommandExecutor for MountainEnvironment {
+impl Executor::Trait for MountainEnvironment {
 	/// Executes a registered command by dispatching it to the appropriate
 	/// handler.
 	async fn ExecuteCommand(
@@ -105,7 +106,7 @@ impl CommandExecutor for MountainEnvironment {
 		CommandIdentifier:String,
 
 		Argument:Value,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		let HandlerInfoOption = self
 			.ApplicationState
 			.Extension
@@ -138,7 +139,7 @@ impl CommandExecutor for MountainEnvironment {
 					.ApplicationHandle
 					.get_webview_window("main")
 					.ok_or_else(|| {
-						CommonError::UserInterfaceInteraction {
+						Common::Enum::UserInterfaceInteraction {
 							Reason:"Main window not found for command \
 							        execution"
 								.into(),
@@ -153,7 +154,7 @@ impl CommandExecutor for MountainEnvironment {
 				)
 				.await
 				.map_err(|Error| {
-					CommonError::CommandExecution {
+					Common::Enum::CommandExecution {
 						CommandIdentifier,
 						Reason:Error,
 					}
@@ -176,7 +177,7 @@ impl CommandExecutor for MountainEnvironment {
 
 				let RPCMethod = format!(
 					"{}$ExecuteContributedCommand",
-					ProxyTarget::ExtHostCommands.GetTargetPrefix()
+					Target::Enum::ExtHostCommands.GetTargetPrefix()
 				);
 
 				Client::SendRequest::Fn(
@@ -187,13 +188,13 @@ impl CommandExecutor for MountainEnvironment {
 				)
 				.await
 				.map_err(|Error| {
-					CommonError::IPCError { Description:Error.to_string() }
+					Common::Enum::IPCError { Description:Error.to_string() }
 				})
 			},
 
 			None => {
-				// VS Code auto-registers `<viewId>.focus`,
-				// `<viewId>.resetViewLocation`, and `<viewId>.removeView`
+				// VS Code auto-registers `<viewID>.focus`,
+				// `<viewID>.resetViewLocation`, and `<viewID>.removeView`
 				// commands when a view is contributed via the view registry.
 				// Land's webview.registerView bypasses that registry and
 				// emits a Tauri event instead, so the focus commands never
@@ -227,7 +228,7 @@ impl CommandExecutor for MountainEnvironment {
 				}
 
 				// Workbench-internal commands that stock VS Code registers on
-				// the renderer side via `CommandsRegistry.registerCommand(…)`
+				// the renderer side via `CommandsRegistry.registerCommand(...)`
 				// but that Land doesn't carry because the backing service
 				// doesn't exist:
 				//
@@ -423,7 +424,7 @@ impl CommandExecutor for MountainEnvironment {
 									.ApplicationHandle
 									.get_webview_window("main")
 									.ok_or_else(|| {
-										CommonError::IPCError {
+										Common::Enum::IPCError {
 											Description:"Could not find main \
 											             window for \
 											             lazy-activated \
@@ -436,7 +437,7 @@ impl CommandExecutor for MountainEnvironment {
 									.ApplicationHandle
 									.try_state::<Arc<ApplicationRunTime>>()
 									.ok_or_else(|| {
-										CommonError::IPCError {
+										Common::Enum::IPCError {
 											Description:"ApplicationRunTime \
 											             unavailable for \
 											             lazy-activated \
@@ -453,7 +454,7 @@ impl CommandExecutor for MountainEnvironment {
 								)
 								.await
 								.map_err(|Error| {
-									CommonError::CommandExecution {
+									Common::Enum::CommandExecution {
 										CommandIdentifier,
 										Reason:Error,
 									}
@@ -462,14 +463,14 @@ impl CommandExecutor for MountainEnvironment {
 
 							CommandHandler::Proxied {
 								SideCarIdentifier,
-								CommandIdentifier: ProxiedId,
+								CommandIdentifier: ProxiedID,
 							} => {
 								let RPCParameters =
-									json!([ProxiedId, Argument]);
+									json!([ProxiedID, Argument]);
 
 								let RPCMethod = format!(
 									"{}$ExecuteContributedCommand",
-									ProxyTarget::ExtHostCommands
+									Target::Enum::ExtHostCommands
 										.GetTargetPrefix()
 								);
 
@@ -481,7 +482,7 @@ impl CommandExecutor for MountainEnvironment {
 								)
 								.await
 								.map_err(|Error| {
-									CommonError::IPCError {
+									Common::Enum::IPCError {
 										Description:Error.to_string(),
 									}
 								});
@@ -497,7 +498,7 @@ impl CommandExecutor for MountainEnvironment {
 					CommandIdentifier
 				);
 
-				Err(CommonError::CommandNotFound {
+				Err(Common::Enum::CommandNotFound {
 					Identifier:CommandIdentifier,
 				})
 			},
@@ -511,7 +512,7 @@ impl CommandExecutor for MountainEnvironment {
 		SideCarIdentifier:String,
 
 		CommandIdentifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Registering PROXY command '{}' from sidecar \
@@ -538,7 +539,7 @@ impl CommandExecutor for MountainEnvironment {
 		_SideCarIdentifier:String,
 
 		CommandIdentifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Unregistering command '{}'",
@@ -556,7 +557,7 @@ impl CommandExecutor for MountainEnvironment {
 	}
 
 	/// Gets a list of all currently registered command IDs.
-	async fn GetAllCommands(&self) -> Result<Vec<String>, CommonError> {
+	async fn GetAllCommands(&self) -> Result<Vec<String>, Common::Enum> {
 		dev_log!(
 			"commands",
 			"[CommandProvider] Getting all command identifiers."

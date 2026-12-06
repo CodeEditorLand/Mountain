@@ -35,16 +35,16 @@
 use std::path::PathBuf;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	IPC::SkyEvent::SkyEvent,
+	Error::Common,
+	IPC::SkyEvent::Enum,
 	UserInterface::{
 		DTO::{
-			InputBoxOptionsDTO::InputBoxOptionsDTO,
-			MessageSeverity::MessageSeverity,
-			OpenDialogOptionsDTO::OpenDialogOptionsDTO,
-			QuickPickItemDTO::QuickPickItemDTO,
-			QuickPickOptionsDTO::QuickPickOptionsDTO,
-			SaveDialogOptionsDTO::SaveDialogOptionsDTO,
+			InputBox::Struct,
+			Severity::Enum,
+			OpenDialog::Struct,
+			QuickPickItem::Struct,
+			QuickPick::Struct,
+			SaveDialog::Struct,
 		},
 		UserInterfaceProvider::UserInterfaceProvider,
 	},
@@ -85,7 +85,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 		Message:String,
 
 		Options:Option<Value>,
-	) -> Result<Option<String>, CommonError> {
+	) -> Result<Option<String>, Common::Enum> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing interactive message: {}",
@@ -112,8 +112,8 @@ impl UserInterfaceProvider for MountainEnvironment {
 	async fn ShowOpenDialog(
 		&self,
 
-		Options:Option<OpenDialogOptionsDTO>,
-	) -> Result<Option<Vec<PathBuf>>, CommonError> {
+		Options:Option<OpenDialog::Struct>,
+	) -> Result<Option<Vec<PathBuf>>, Common::Enum> {
 		dev_log!("window", "[UserInterfaceProvider] Showing open dialog.");
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
@@ -169,7 +169,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 			})
 			.await
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Dialog task failed: {}", Error),
 				}
 			})?;
@@ -183,8 +183,8 @@ impl UserInterfaceProvider for MountainEnvironment {
 	async fn ShowSaveDialog(
 		&self,
 
-		Options:Option<SaveDialogOptionsDTO>,
-	) -> Result<Option<PathBuf>, CommonError> {
+		Options:Option<SaveDialog::Struct>,
+	) -> Result<Option<PathBuf>, Common::Enum> {
 		dev_log!("window", "[UserInterfaceProvider] Showing save dialog.");
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
@@ -225,7 +225,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 			tokio::task::spawn_blocking(move || Builder.blocking_save_file())
 				.await
 				.map_err(|Error| {
-					CommonError::UserInterfaceInteraction {
+					Common::Enum::UserInterfaceInteraction {
 						Reason:format!("Dialog task failed: {}", Error),
 					}
 				})?;
@@ -237,10 +237,10 @@ impl UserInterfaceProvider for MountainEnvironment {
 	async fn ShowQuickPick(
 		&self,
 
-		Items:Vec<QuickPickItemDTO>,
+		Items:Vec<QuickPickItem::Struct>,
 
-		Options:Option<QuickPickOptionsDTO>,
-	) -> Result<Option<Vec<String>>, CommonError> {
+		Options:Option<QuickPick::Struct>,
+	) -> Result<Option<Vec<String>>, Common::Enum> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing quick pick with {} items.",
@@ -262,7 +262,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 		.await?;
 
 		serde_json::from_value(ResponseValue).map_err(|Error| {
-			CommonError::SerializationError {
+			Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize quick pick response: {}",
 					Error
@@ -275,8 +275,8 @@ impl UserInterfaceProvider for MountainEnvironment {
 	async fn ShowInputBox(
 		&self,
 
-		Options:Option<InputBoxOptionsDTO>,
-	) -> Result<Option<String>, CommonError> {
+		Options:Option<InputBox::Struct>,
+	) -> Result<Option<String>, Common::Enum> {
 		dev_log!("window", "[UserInterfaceProvider] Showing input box.");
 
 		// Use the Sky-listener-aligned channel (`sky://input-box/show`).
@@ -290,7 +290,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 		.await?;
 
 		serde_json::from_value(ResponseValue).map_err(|Error| {
-			CommonError::SerializationError {
+			Common::Enum::SerializationError {
 				Description:format!(
 					"Failed to deserialize input box response: {}",
 					Error
@@ -322,7 +322,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 /// # Returns
 ///
 /// - `Ok(Value)` — the JSON value returned by the Sky UI.
-/// - `Err(CommonError::UserInterfaceInteraction)` — if the channel was dropped,
+/// - `Err(Error::Common::Enum::UserInterfaceInteraction)` — if the channel was dropped,
 ///   the event emission failed, or the request timed out.
 pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	Environment:&MountainEnvironment,
@@ -330,7 +330,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	EventName:&str,
 
 	Payload:TPayload,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	let RequestIdentifier = Uuid::new_v4().to_string();
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
@@ -350,7 +350,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 
 	Environment.ApplicationHandle.emit(EventName, EventPayload).map_err(
 		|Error| {
-			CommonError::UserInterfaceInteraction {
+			Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit UI request '{}': {}",
 					EventName,
@@ -366,7 +366,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 		Ok(Ok(Err(Error))) => Err(Error),
 
 		Ok(Err(_)) => {
-			Err(CommonError::UserInterfaceInteraction {
+			Err(Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"UI response channel closed for request ID: {}",
 					RequestIdentifier
@@ -391,7 +391,7 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 
 			Guard.remove(&RequestIdentifier);
 
-			Err(CommonError::UserInterfaceInteraction {
+			Err(Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"UI request timed out for request ID: {}",
 					RequestIdentifier

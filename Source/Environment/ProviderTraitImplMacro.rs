@@ -4,11 +4,11 @@
 //! `MountainEnvironment`, eliminating the boilerplate of writing an identical
 //! `impl` block for each of the 25+ provider traits.
 //!
-//! Each invocation of `impl_provider!(TraitName)` expands to:
+//! Each invocation of `impl_provider!(Context::Subject::Trait)` expands to:
 //!
 //! ```rust,ignore
-//! impl Requires<dyn TraitName> for MountainEnvironment {
-//!     fn Require(&self) -> Arc<dyn TraitName> {
+//! impl Requires<dyn Context::Subject::Trait> for MountainEnvironment {
+//!     fn Require(&self) -> Arc<dyn Context::Subject::Trait> {
 //!         Arc::new(self.clone())
 //!     }
 //! }
@@ -28,27 +28,27 @@
 ///
 /// # Arguments
 ///
-/// * `$trait_name` - The name of the trait (without `dyn` prefix).
+/// * `$trait_name` - The canonical leaf path of the trait (without `dyn`).
 ///
 /// # Example
 ///
 /// ```rust,ignore
-/// impl_provider!(CommandExecutor);
+/// impl_provider!(Command::Executor::Trait);
 /// ```
 ///
 /// Expands to:
 ///
 /// ```rust,ignore
-/// impl Requires<dyn CommandExecutor> for MountainEnvironment {
-///     fn Require(&self) -> Arc<dyn CommandExecutor> {
+/// impl Requires<dyn Command::Executor::Trait> for MountainEnvironment {
+///     fn Require(&self) -> Arc<dyn Command::Executor::Trait> {
 ///         Arc::new(self.clone())
 ///     }
 /// }
 /// ```
 #[macro_export]
 macro_rules! impl_provider {
-	($trait_name:ident) => {
-		impl Requires<dyn $trait_name> for MountainEnvironment {
+	($trait_name:path) => {
+		impl Requires::Trait<dyn $trait_name> for MountainEnvironment {
 			fn Require(&self) -> Arc<dyn $trait_name> { Arc::new(self.clone()) }
 		}
 	};

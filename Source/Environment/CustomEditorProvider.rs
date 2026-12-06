@@ -1,13 +1,13 @@
 //! # CustomEditorProvider (Environment)
 //!
 //! Implements
-//! [`CustomEditorProvider`](CommonLibrary::CustomEditor::CustomEditorProvider)
+//! [`CustomEditor::Provider::Trait`](CommonLibrary::CustomEditor::Provider::Trait)
 //! for `MountainEnvironment`, managing registration and lifecycle of custom
 //! non-text editors. Coordinates Webview-based editing experiences (SVG
 //! editors, diff viewers, etc.) and handles editor resolution, save
 //! operations, and provider unregistration.
 //!
-//! Uses [`IPCProvider`](CommonLibrary::IPC::IPCProvider) for RPC communication
+//! Uses [`IPC::Provider::Trait`](CommonLibrary::IPC::Provider::Trait) for RPC communication
 //! with Cocoon and integrates with `ApplicationState` for provider registration
 //! persistence.
 //!
@@ -30,10 +30,12 @@ use std::{
 };
 
 use CommonLibrary::{
-	CustomEditor::CustomEditorProvider::CustomEditorProvider,
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::{DTO::ProxyTarget::ProxyTarget, IPCProvider::IPCProvider},
+	CustomEditor,
+	CustomEditor::Provider::Trait as _,
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::{DTO::Target, Provider::Trait as _},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -47,7 +49,7 @@ use crate::{
 	dev_log,
 };
 
-/// Process-global custom editor registry: ViewType → SidecarId.
+/// Process-global custom editor registry: ViewType → SidecarID.
 /// Populated by `RegisterCustomEditorProvider`, consumed by
 /// `ResolveCustomEditor` to route the save/resolve RPC to the
 /// correct extension host sidecar.
@@ -69,14 +71,14 @@ pub fn LookupSidecarForViewType(ViewType:&str) -> String {
 }
 
 #[async_trait]
-impl CustomEditorProvider for MountainEnvironment {
+impl CustomEditor::Provider::Trait for MountainEnvironment {
 	async fn RegisterCustomEditorProvider(
 		&self,
 
 		ViewType:String,
 
 		_Options:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Registering provider for view type: {}",
@@ -85,7 +87,7 @@ impl CustomEditorProvider for MountainEnvironment {
 
 		// Validate ViewType is non-empty
 		if ViewType.is_empty() {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"ViewType".to_string(),
 				Reason:"ViewType cannot be empty".to_string(),
 			});
@@ -94,7 +96,7 @@ impl CustomEditorProvider for MountainEnvironment {
 		// Store ViewType → "cocoon-main" (the only extension host sidecar
 		// today). When Grove multi-extension-host lands, the sidecar id will
 		// come from the Options payload.
-		let SidecarId = _Options
+		let SidecarID = _Options
 			.get("sidecarId")
 			.and_then(Value::as_str)
 			.unwrap_or("cocoon-main")
@@ -103,7 +105,7 @@ impl CustomEditorProvider for MountainEnvironment {
 		if let Ok(mut Registry) = GetRegistry().lock() {
 			let IsNew = !Registry.contains_key(&ViewType);
 
-			Registry.insert(ViewType.clone(), SidecarId.clone());
+			Registry.insert(ViewType.clone(), SidecarID.clone());
 
 			dev_log!(
 				"extensions",
@@ -111,7 +113,7 @@ impl CustomEditorProvider for MountainEnvironment {
 				 sidecar={}",
 				if IsNew { "New" } else { "Updated" },
 				ViewType,
-				SidecarId
+				SidecarID
 			);
 		}
 
@@ -122,7 +124,7 @@ impl CustomEditorProvider for MountainEnvironment {
 		&self,
 
 		ViewType:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
@@ -150,7 +152,7 @@ impl CustomEditorProvider for MountainEnvironment {
 		ViewType:String,
 
 		ResourceURI:Url,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
@@ -176,7 +178,7 @@ impl CustomEditorProvider for MountainEnvironment {
 		// Wire shape mirrors VS Code's
 		// `vs/workbench/api/common/extHostCustom.ts::ExtHostCustomEditors`
 		// `$onSaveCustomDocument` handler which expects positional args
-		// `[CustomDocumentIdentifier, CancellationTokenId]`. Mountain
+		// `[CustomDocumentIdentifier, CancellationTokenID]`. Mountain
 		// sends the resource URI as the document identifier (extension
 		// stored the document under this key when it returned its
 		// `CustomDocument` from `openCustomDocument`); the cancellation
@@ -196,13 +198,13 @@ impl CustomEditorProvider for MountainEnvironment {
 
 		match proxy_cocoon(
 			&run_time,
-			ProxyTarget::ExtHostCustomEditors,
+			Target::Enum::ExtHostCustomEditors,
 			"onSaveCustomDocument",
 			RPCParameters,
 			30_000,
 		)
 		.await
-		.map_err(|e| CommonError::IPCError { Description:e })
+		.map_err(|e| Common::Enum::IPCError { Description:e })
 		{
 			Ok(_) => {
 				dev_log!(
@@ -247,7 +249,7 @@ impl CustomEditorProvider for MountainEnvironment {
 		ResourceURI:Url,
 
 		WebviewPanelHandle:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[CustomEditorProvider] Resolving custom editor for '{}' on \
@@ -265,14 +267,14 @@ impl CustomEditorProvider for MountainEnvironment {
 		//    `postMessage`, etc. to populate the webview associated with the
 		//    `WebviewPanelHandle`.
 
-		let IPCProvider:Arc<dyn IPCProvider> = self.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
 		let ResourceURIComponents =
 			json!({ "external": ResourceURI.to_string() });
 
 		let RPCMethod = format!(
 			"{}$resolveCustomEditor",
-			ProxyTarget::ExtHostCustomEditors.GetTargetPrefix()
+			Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 		);
 
 		let RPCParameters =

@@ -1,6 +1,6 @@
 //! # WorkspaceProvider (Environment)
 //!
-//! Implements `WorkspaceProvider` and `WorkspaceEditApplier` traits for
+//! Implements `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait` for
 //! [`MountainEnvironment`], exposing workspace-level functionality to the
 //! frontend via gRPC through `AirService`.
 //!
@@ -27,12 +27,11 @@ use std::{
 };
 
 use CommonLibrary::{
-	DTO::WorkspaceEditDTO::WorkspaceEditDTO,
-	Error::CommonError::CommonError,
-	Workspace::{
-		WorkspaceEditApplier::WorkspaceEditApplier,
-		WorkspaceProvider::WorkspaceProvider,
-	},
+	DTO::WorkspaceEdit::Struct,
+	Error::Common,
+	Workspace,
+	Workspace::EditApplier::Trait as _,
+	Workspace::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use globset::GlobBuilder;
@@ -169,11 +168,11 @@ fn FindFilesInFlight() -> &'static Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>
 }
 
 #[async_trait]
-impl WorkspaceProvider for MountainEnvironment {
+impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Retrieves information about all currently open workspace folders.
 	async fn GetWorkspaceFoldersInfo(
 		&self,
-	) -> Result<Vec<(Url, String, usize)>, CommonError> {
+	) -> Result<Vec<(Url, String, usize)>, Common::Enum> {
 		dev_log!(
 			"workspaces",
 			"[WorkspaceProvider] Getting workspace folders info."
@@ -194,7 +193,7 @@ impl WorkspaceProvider for MountainEnvironment {
 		&self,
 
 		URIToMatch:Url,
-	) -> Result<Option<(Url, String, usize)>, CommonError> {
+	) -> Result<Option<(Url, String, usize)>, Common::Enum> {
 		let FoldersGuard =
 			self.ApplicationState.Workspace.WorkspaceFolders.lock();
 
@@ -212,14 +211,14 @@ impl WorkspaceProvider for MountainEnvironment {
 	}
 
 	/// Gets the name of the current workspace.
-	async fn GetWorkspaceName(&self) -> Result<Option<String>, CommonError> {
+	async fn GetWorkspaceName(&self) -> Result<Option<String>, Common::Enum> {
 		self.ApplicationState.GetWorkspaceIdentifier().map(Some)
 	}
 
 	/// Gets the path to the workspace configuration file (`.code-workspace`).
 	async fn GetWorkspaceConfigurationPath(
 		&self,
-	) -> Result<Option<PathBuf>, CommonError> {
+	) -> Result<Option<PathBuf>, Common::Enum> {
 		Ok(self
 			.ApplicationState
 			.Workspace
@@ -229,7 +228,7 @@ impl WorkspaceProvider for MountainEnvironment {
 	}
 
 	/// Checks if the current workspace is trusted.
-	async fn IsWorkspaceTrusted(&self) -> Result<bool, CommonError> {
+	async fn IsWorkspaceTrusted(&self) -> Result<bool, Common::Enum> {
 		Ok(self
 			.ApplicationState
 			.Workspace
@@ -242,7 +241,7 @@ impl WorkspaceProvider for MountainEnvironment {
 		&self,
 
 		_Options:Option<Value>,
-	) -> Result<bool, CommonError> {
+	) -> Result<bool, Common::Enum> {
 		dev_log!(
 			"workspaces",
 			"warn: [WorkspaceProvider] RequestWorkspaceTrust is not \
@@ -288,7 +287,7 @@ impl WorkspaceProvider for MountainEnvironment {
 		UseIgnoreFiles:bool,
 
 		FollowSymlinks:bool,
-	) -> Result<Vec<Url>, CommonError> {
+	) -> Result<Vec<Url>, Common::Enum> {
 		dev_log!(
 			"workspaces",
 			"[WorkspaceProvider] FindFilesInWorkspace called"
@@ -346,7 +345,7 @@ impl WorkspaceProvider for MountainEnvironment {
 			.build()
 			.map(|G| G.compile_matcher())
 			.map_err(|Error| {
-				CommonError::InvalidArgument {
+				Common::Enum::InvalidArgument {
 					ArgumentName:"IncludePattern".into(),
 					Reason:Error.to_string(),
 				}
@@ -360,7 +359,7 @@ impl WorkspaceProvider for MountainEnvironment {
 						.build()
 						.map(|G| G.compile_matcher())
 						.map_err(|Error| {
-							CommonError::InvalidArgument {
+							Common::Enum::InvalidArgument {
 								ArgumentName:"ExcludePattern".into(),
 								Reason:Error.to_string(),
 							}
@@ -599,14 +598,14 @@ impl WorkspaceProvider for MountainEnvironment {
 						return ignore::WalkState::Continue;
 					}
 
-					if let Ok(FileUrl) = Url::from_file_path(Path) {
+					if let Ok(FileURL) = Url::from_file_path(Path) {
 						let mut Guard = match ResultsArc.lock() {
 							Ok(G) => G,
 							Err(_) => return ignore::WalkState::Quit,
 						};
 
 						if Guard.len() < Cap {
-							Guard.push(FileUrl);
+							Guard.push(FileURL);
 						}
 
 						if Guard.len() >= Cap {
@@ -621,7 +620,7 @@ impl WorkspaceProvider for MountainEnvironment {
 
 		let Final = Arc::try_unwrap(Results)
 			.map_err(|_| {
-				CommonError::Unknown {
+				Common::Enum::Unknown {
 					Description:"FindFilesInWorkspace: result Arc had \
 					             outstanding refs"
 						.into(),
@@ -663,7 +662,7 @@ impl WorkspaceProvider for MountainEnvironment {
 	/// `sky://editor/openDocument` event the workbench's
 	/// `IEditorService.openEditor(uri)` path produces. Sky's bridge
 	/// listens on this event and forwards through to the live
-	/// `__CEL_SERVICES__.Commands.executeCommand("vscode.open", …)`
+	/// `__CEL_SERVICES__.Commands.executeCommand("vscode.open", ...)`
 	/// inside the Output workbench bundle, which is what actually
 	/// surfaces the file in the editor area.
 	///
@@ -672,7 +671,7 @@ impl WorkspaceProvider for MountainEnvironment {
 	/// proper percent-encoding of unicode / special chars; falls
 	/// back to a manual prefix for relative paths (rare; Mountain
 	/// callers always pass absolute paths via the trait).
-	async fn OpenFile(&self, path:PathBuf) -> Result<(), CommonError> {
+	async fn OpenFile(&self, path:PathBuf) -> Result<(), Common::Enum> {
 		use tauri::Emitter;
 
 		dev_log!(
@@ -681,7 +680,7 @@ impl WorkspaceProvider for MountainEnvironment {
 			path
 		);
 
-		let UriString = match Url::from_file_path(&path) {
+		let URIString = match Url::from_file_path(&path) {
 			Ok(U) => U.to_string(),
 
 			Err(_) => format!("file://{}", path.to_string_lossy()),
@@ -691,12 +690,12 @@ impl WorkspaceProvider for MountainEnvironment {
 			.emit(
 				"sky://editor/openDocument",
 				serde_json::json!({
-					"uri": UriString,
+					"uri": URIString,
 					"viewColumn": null,
 				}),
 			)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
@@ -706,7 +705,7 @@ impl WorkspaceProvider for MountainEnvironment {
 }
 
 #[async_trait]
-impl WorkspaceEditApplier for MountainEnvironment {
+impl Workspace::EditApplier::Trait for MountainEnvironment {
 	/// Applies a workspace edit. Two-tier behaviour:
 	///
 	///   1. Emit `sky://editor/applyEdits` per URI so the workbench's
@@ -725,8 +724,8 @@ impl WorkspaceEditApplier for MountainEnvironment {
 	async fn ApplyWorkspaceEdit(
 		&self,
 
-		Edit:WorkspaceEditDTO,
-	) -> Result<bool, CommonError> {
+		Edit:Struct,
+	) -> Result<bool, Common::Enum> {
 		use tauri::Emitter;
 
 		dev_log!(
@@ -734,14 +733,14 @@ impl WorkspaceEditApplier for MountainEnvironment {
 			"[WorkspaceEditApplier] Applying workspace edit"
 		);
 
-		let WorkspaceEditDTO { Edits } = Edit;
+		let Struct { Edits } = Edit;
 
 		let DocumentMirror = &self.ApplicationState.Feature.Documents;
 
 		let mut AnyFailure = false;
 
 		for (DocumentURIValue, TextEdits) in Edits {
-			let UriString = DocumentURIValue
+			let URIString = DocumentURIValue
 				.as_str()
 				.map(String::from)
 				.or_else(|| {
@@ -752,7 +751,7 @@ impl WorkspaceEditApplier for MountainEnvironment {
 				})
 				.unwrap_or_default();
 
-			if UriString.is_empty() {
+			if URIString.is_empty() {
 				dev_log!(
 					"workspaces",
 					"warn: [WorkspaceEditApplier] empty URI in edit; skipping"
@@ -765,7 +764,7 @@ impl WorkspaceEditApplier for MountainEnvironment {
 			let _ = self.ApplicationHandle.emit(
 				"sky://editor/applyEdits",
 				serde_json::json!({
-					"uri": UriString,
+					"uri": URIString,
 					"edits": TextEdits,
 				}),
 			);
@@ -777,11 +776,11 @@ impl WorkspaceEditApplier for MountainEnvironment {
 			// the dual emit is safe (event lands in renderer for the
 			// same-document case; on-disk writes happen for closed
 			// files only).
-			let IsOpen = DocumentMirror.Get(&UriString).is_some();
+			let IsOpen = DocumentMirror.Get(&URIString).is_some();
 
 			if !IsOpen {
 				if let Err(Error) =
-					ApplyEditsToDisk(&UriString, &TextEdits).await
+					ApplyEditsToDisk(&URIString, &TextEdits).await
 				{
 					AnyFailure = true;
 
@@ -789,7 +788,7 @@ impl WorkspaceEditApplier for MountainEnvironment {
 						"workspaces",
 						"warn: [WorkspaceEditApplier] on-disk apply failed \
 						 for {}: {}",
-						UriString,
+						URIString,
 						Error
 					);
 				}
@@ -801,27 +800,27 @@ impl WorkspaceEditApplier for MountainEnvironment {
 }
 
 /// Splice a list of `TextEditDTO`-shaped edits into the file at
-/// `UriString`. Edits are applied in **descending** start offset so
+/// `URIString`. Edits are applied in **descending** start offset so
 /// each subsequent edit's offsets stay valid. Errors propagate as
-/// `CommonError::FromStandardIOError` for read/write failures and
-/// `CommonError::InvalidArgument` for malformed edits.
+/// `Error::Common::Enum::FromStandardIOError` for read/write failures and
+/// `Error::Common::Enum::InvalidArgument` for malformed edits.
 async fn ApplyEditsToDisk(
-	UriString:&str,
+	URIString:&str,
 
 	TextEdits:&[Value],
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	use std::path::Path;
 
-	let RawPath = if let Some(Stripped) = UriString.strip_prefix("file://") {
+	let RawPath = if let Some(Stripped) = URIString.strip_prefix("file://") {
 		percent_decode(Stripped)
-	} else if UriString.starts_with('/') {
-		UriString.to_string()
+	} else if URIString.starts_with('/') {
+		URIString.to_string()
 	} else {
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"uri".into(),
 			Reason:format!(
 				"ApplyWorkspaceEdit: unsupported scheme in {}",
-				UriString
+				URIString
 			),
 		});
 	};
@@ -829,7 +828,7 @@ async fn ApplyEditsToDisk(
 	let Path = Path::new(&RawPath);
 
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
-		CommonError::FromStandardIOError(
+		Common::Enum::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
 			"ApplyWorkspaceEdit.Read",
@@ -902,7 +901,7 @@ async fn ApplyEditsToDisk(
 	));
 
 	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
-		CommonError::FromStandardIOError(
+		Common::Enum::FromStandardIOError(
 			Error,
 			TempPath.clone(),
 			"ApplyWorkspaceEdit.Write",
@@ -910,7 +909,7 @@ async fn ApplyEditsToDisk(
 	})?;
 
 	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
-		CommonError::FromStandardIOError(
+		Common::Enum::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
 			"ApplyWorkspaceEdit.Rename",

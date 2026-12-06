@@ -15,17 +15,20 @@
 //!
 //! ## Provider Traits Implemented
 //!
-//! `CommandExecutor`, `ConfigurationProvider`, `CustomEditorProvider`,
-//! `DebugService`, `DiagnosticManager`, `DocumentProvider`,
-//! `FileSystemReader`/`Writer`, `FileWatcher`, `IPCProvider`,
-//! `KeybindingProvider`, `LanguageFeatureProviderRegistry`,
-//! `OutputChannelManager`, `SearchProvider`, `SecretProvider`,
-//! `SourceControlManagementProvider`, `StatusBarProvider`, `StorageProvider`,
-//! `SynchronizationProvider`, `TerminalProvider`, `TestController`,
-//! `TreeViewProvider`, `UserInterfaceProvider`, `WebviewProvider`,
-//! `WorkspaceProvider`, `WorkspaceEditApplier`, `ExtensionManagementService`.
+//! `Command::Executor::Trait`, `ConfigurationProvider`,
+//! `CustomEditor::Provider::Trait`,
+//! `Debug::Service::Trait`, `Diagnostic::Manager::Trait`, `Document::Provider::Trait`,
+//! `FileSystemReader`/`Writer`, `FileWatcher`, `IPC::Provider::Trait`,
+//! `Keybinding::Provider::Trait`, `LanguageFeatureProviderRegistry`,
+//! `Output::Manager::Trait`, `Search::Provider::Trait`, `Secret::Provider::Trait`,
+//! `SourceControlManagementProvider`, `StatusBar::Provider::Trait`,
+//! `Storage::Provider::Trait`,
+//! `Synchronization::Provider::Trait`, `Terminal::Provider::Trait`,
+//! `Testing::Controller::Trait`,
+//! `TreeView::Provider::Trait`, `UserInterfaceProvider`, `Webview::Provider::Trait`,
+//! `Workspace::Provider::Trait`, `Workspace::EditApplier::Trait`, `ExtensionManagement::Service::Trait`.
 //!
-//! Providers use `CommonError` for error reporting. Trait resolution is
+//! Providers use `Error::Common::Enum` for error reporting. Trait resolution is
 //! compile-time, ensuring type safety with zero runtime overhead.
 
 /// Main dependency injection container struct implementing all provider traits.
@@ -33,25 +36,25 @@ pub mod MountainEnvironment;
 
 /// Declarative macro that generates `Requires<dyn T>` impl blocks
 /// for each provider trait on `MountainEnvironment`. Invoked as
-/// `impl_provider!(CommandExecutor)` from the parent file.
+/// `impl_provider!(Command::Executor::Trait)` from the parent file.
 pub mod ProviderTraitImplMacro;
 
-/// `CommandExecutor` provider: runs shell commands in a managed subprocess.
+/// `Command::Executor::Trait` provider: executes and manages the command registry.
 pub mod CommandProvider;
 
 /// `ConfigurationProvider`: reads, writes, and watches workspace configuration.
 pub mod ConfigurationProvider;
 
-/// `CustomEditorProvider`: registers and resolves custom editor contributions.
+/// `CustomEditorProvider`: implements `CustomEditor::Provider::Trait`.
 pub mod CustomEditorProvider;
 
-/// `DebugService`: manages debug adapter protocol sessions.
+/// `DebugProvider`: implements `Debug::Service::Trait`.
 pub mod DebugProvider;
 
-/// `DiagnosticManager`: collects and publishes editor diagnostic markers.
+/// `DiagnosticProvider`: implements `Diagnostic::Manager::Trait`.
 pub mod DiagnosticProvider;
 
-/// `DocumentProvider`: opens, closes, and tracks text document state.
+/// `DocumentProvider`: implements `Document::Provider::Trait`.
 pub mod DocumentProvider;
 
 /// `FileSystemReader`/`Writer`: async file-system read and write operations.
@@ -65,62 +68,62 @@ pub mod FileWatcherProvider;
 /// cross the Mountain→Cocoon IPC boundary.
 pub mod FileWatcherIgnore;
 
-/// `IPCProvider`: routes IPC messages between the frontend and backend.
+/// `IPCProvider`: implements `IPC::Provider::Trait`.
 pub mod IPCProvider;
 
-/// `KeybindingProvider`: resolves keybinding contributions and chord sequences.
+/// `Keybinding::Provider::Trait`: resolves keybinding contributions and chord sequences.
 pub mod KeybindingProvider;
 
 /// `LanguageFeatureProviderRegistry`: dispatches LSP-like language features.
 pub mod LanguageFeatureProvider;
 
-/// `OutputChannelManager`: creates and writes to named output channels.
+/// `OutputProvider`: implements `Output::Manager::Trait`.
 pub mod OutputProvider;
 
-/// `SearchProvider`: runs workspace-wide text and symbol searches.
+/// `Search::Provider::Trait`: runs workspace-wide text and symbol searches.
 pub mod SearchProvider;
 
-/// `SecretProvider`: reads and writes secrets from the platform credential
+/// `SecretProvider`: implements `Secret::Provider::Trait`.
 /// store.
 pub mod SecretProvider;
 
 /// `SourceControlManagementProvider`: exposes SCM repository state and actions.
 pub mod SourceControlManagementProvider;
 
-/// `StatusBarProvider`: creates and updates status bar items.
+/// `StatusBarProvider`: implements `StatusBar::Provider::Trait`.
 pub mod StatusBarProvider;
 
-/// `StorageProvider`: persists extension and workspace state blobs.
+/// `StorageProvider`: implements `Storage::Provider::Trait`.
 pub mod StorageProvider;
 
-/// `SynchronizationProvider`: coordinates cross-window state synchronization.
+/// `SynchronizationProvider`: implements `Synchronization::Provider::Trait`.
 pub mod SynchronizationProvider;
 
-/// `TerminalEnvCollection`: per-extension env-var mutations applied at
+/// `TerminalEnvironmentCollection`: per-extension env-var mutations applied at
 /// every PTY spawn. Backed by VS Code's `EnvironmentVariableCollection`
 /// API. See `ActivateExtension.ts` for the wire calls and
 /// `TerminalProvider.rs` for the spawn-time application point.
-pub mod TerminalEnvCollection;
+pub mod TerminalEnvironmentCollection;
 
-/// `TerminalProvider`: creates and manages integrated terminal instances.
+/// `Terminal::Provider::Trait`: creates and manages integrated terminal instances.
 pub mod TerminalProvider;
 
 /// Terminal sub-modules: shell integration injection and related utilities.
 pub mod Terminal;
 
-/// `TestController`: registers test run profiles and reports test results.
+/// `TestProvider`: implements `Testing::Controller::Trait`.
 pub mod TestProvider;
 
-/// `TreeViewProvider`: supplies data for tree-view panel contributions.
+/// `TreeViewProvider`: implements `TreeView::Provider::Trait`.
 pub mod TreeViewProvider;
 
 /// `UserInterfaceProvider`: drives quick-pick, input-box, and notification UI.
 pub mod UserInterfaceProvider;
 
-/// `WebviewProvider`: creates and manages sandboxed webview panels.
+/// `WebviewProvider`: implements `Webview::Provider::Trait`.
 pub mod WebviewProvider;
 
-/// `WorkspaceProvider`: exposes workspace folders, trust state, and edits.
+/// `WorkspaceProvider`: implements `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait`.
 pub mod WorkspaceProvider;
 
 /// Shared helpers used across multiple provider implementations.

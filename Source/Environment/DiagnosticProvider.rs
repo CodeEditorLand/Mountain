@@ -1,6 +1,6 @@
 //! # DiagnosticProvider (Environment)
 //!
-//! Implements the `DiagnosticManager` trait, managing diagnostic information
+//! Implements the `Diagnostic::Manager::Trait` trait, managing diagnostic information
 //! from multiple sources (language servers, extensions, built-in providers). It
 //! aggregates diagnostics by owner, file URI, and severity, and notifies the
 //! UI when changes occur.
@@ -19,7 +19,7 @@
 //! - `EndLineNumber` / `EndColumn` - 1-based, same convention
 //! - `Source` - diagnostic source string (e.g. `"tslint"`)
 //! - `Code` - diagnostic code for quick-fix lookup
-//! - `ModelVersionId` - document version for change tracking
+//! - `ModelVersionID` - document version for change tracking
 //!
 //! ## Notification flow
 //!
@@ -38,9 +38,10 @@
 //! - `vs/workbench/services/diagnostic/common/diagnosticService.ts`
 
 use CommonLibrary::{
-	Diagnostic::DiagnosticManager::DiagnosticManager,
-	Error::CommonError::CommonError,
-	IPC::SkyEvent::SkyEvent,
+	Diagnostic,
+	Diagnostic::Manager::Trait as _,
+	Error::Common,
+	IPC::SkyEvent::Enum,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -60,7 +61,7 @@ use crate::{
 // inline messages, history/undo-redo, export, suppression comments,
 // telemetry, remote diagnostics, caching, workspace-wide filtering.
 #[async_trait]
-impl DiagnosticManager for MountainEnvironment {
+impl Diagnostic::Manager::Trait for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
 	/// owner. Empty marker arrays are treated as clearing diagnostics for that
 	/// URI.
@@ -70,7 +71,7 @@ impl DiagnosticManager for MountainEnvironment {
 		Owner:String,
 
 		EntriesDTOValue:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Setting diagnostics for owner: {}",
@@ -79,7 +80,7 @@ impl DiagnosticManager for MountainEnvironment {
 
 		let DeserializedEntries:Vec<(Value, Option<Vec<MarkerDataDTO>>)> =
 			serde_json::from_value(EntriesDTOValue).map_err(|Error| {
-				CommonError::InvalidArgument {
+				Common::Enum::InvalidArgument {
 					ArgumentName:"EntriesDTOValue".to_string(),
 					Reason:format!(
 						"Failed to deserialize diagnostic entries: {}",
@@ -113,7 +114,7 @@ impl DiagnosticManager for MountainEnvironment {
 			// bad entries instead of throwing: skip the offender, log
 			// once, keep going so the rest of the batch reaches the
 			// renderer.
-			let URIKey = match Utility::UriParsing::Fn(&URIComponentsValue) {
+			let URIKey = match Utility::URIParsing::Fn(&URIComponentsValue) {
 				Ok(Url) => Url.to_string(),
 
 				Err(Error) => {
@@ -216,7 +217,7 @@ impl DiagnosticManager for MountainEnvironment {
 	}
 
 	/// Clears all diagnostics from a specific owner.
-	async fn ClearDiagnostics(&self, Owner:String) -> Result<(), CommonError> {
+	async fn ClearDiagnostics(&self, Owner:String) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Clearing all diagnostics for owner: {}",
@@ -250,7 +251,7 @@ impl DiagnosticManager for MountainEnvironment {
 			// `IMarkerService.changeOne(owner, uri, [])`.
 			let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
 				.iter()
-				.map(|Uri| json!({ "uri": Uri, "markers": [] }))
+				.map(|URI| json!({ "uri": URI, "markers": [] }))
 				.collect();
 
 			let EventPayload = json!({
@@ -284,7 +285,7 @@ impl DiagnosticManager for MountainEnvironment {
 		&self,
 
 		ResourceURIFilterOption:Option<Value>,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[DiagnosticProvider] Getting all diagnostics with filter: {:?}",
@@ -296,7 +297,7 @@ impl DiagnosticManager for MountainEnvironment {
 		// are not blocked during the (potentially large) serialize step.
 		let FilterURIKey = ResourceURIFilterOption
 			.as_ref()
-			.map(|V| Utility::UriParsing::Fn(V).map(|U| U.to_string()))
+			.map(|V| Utility::URIParsing::Fn(V).map(|U| U.to_string()))
 			.transpose()?;
 
 		let Snapshot:Vec<
@@ -343,6 +344,6 @@ impl DiagnosticManager for MountainEnvironment {
 		);
 
 		serde_json::to_value(ResultList)
-			.map_err(|Error| CommonError::from(Error))
+			.map_err(|Error| Common::Enum::from(Error))
 	}
 }

@@ -1,6 +1,6 @@
 //! # DebugProvider (Environment)
 //!
-//! Implements [`DebugService`](CommonLibrary::Debug::DebugService) for
+//! Implements [`Debug::Service::Trait`] for
 //! `MountainEnvironment`, managing the complete debugging session lifecycle
 //! from configuration to termination. Orchestrates between the extension host
 //! (Cocoon), the debug adapter, and the UI, including DAP (Debug Adapter
@@ -9,7 +9,7 @@
 //! Uses two-stage registration: configuration providers and adapter descriptor
 //! factories. Each debug type (node, java, rust) can have its own configuration
 //! and adapter. Integrates with
-//! [`IPCProvider`](CommonLibrary::IPC::IPCProvider) for RPC to Cocoon.
+//! [`IPC::Provider::Trait`](CommonLibrary::IPC::Provider::Trait) for RPC to Cocoon.
 //!
 //! ## Debug session flow
 //!
@@ -75,8 +75,9 @@ pub mod StartDebugging;
 pub mod StopDebugging;
 
 use CommonLibrary::{
-	Debug::DebugService::DebugService,
-	Error::CommonError::CommonError,
+	Debug,
+	Debug::Service::Trait as _,
+	Error::Common,
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -85,7 +86,7 @@ use url::Url;
 use super::MountainEnvironment::MountainEnvironment;
 
 #[async_trait]
-impl DebugService for MountainEnvironment {
+impl Debug::Service::Trait for MountainEnvironment {
 	async fn RegisterDebugConfigurationProvider(
 		&self,
 
@@ -94,7 +95,7 @@ impl DebugService for MountainEnvironment {
 		ProviderHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		RegisterDebugConfigurationProvider::Fn(
 			self,
 			DebugType,
@@ -112,7 +113,7 @@ impl DebugService for MountainEnvironment {
 		FactoryHandle:u32,
 
 		SideCarIdentifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
 			DebugType,
@@ -128,7 +129,7 @@ impl DebugService for MountainEnvironment {
 		FolderURI:Option<Url>,
 
 		Configuration:Value,
-	) -> Result<String, CommonError> {
+	) -> Result<String, Common::Enum> {
 		StartDebugging::Fn(self, FolderURI, Configuration).await
 	}
 
@@ -140,11 +141,11 @@ impl DebugService for MountainEnvironment {
 		Command:String,
 
 		Arguments:Value,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
 
-	async fn StopDebugging(&self, SessionID:String) -> Result<(), CommonError> {
+	async fn StopDebugging(&self, SessionID:String) -> Result<(), Common::Enum> {
 		StopDebugging::Fn(self, SessionID).await
 	}
 }

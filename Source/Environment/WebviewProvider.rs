@@ -1,6 +1,6 @@
 //! # WebviewProvider (Environment)
 //!
-//! Implements the `WebviewProvider` trait for `MountainEnvironment`, providing
+//! Implements the `Webview::Provider::Trait` trait for `MountainEnvironment`, providing
 //! the core logic for creating, managing, and securing Webview panels.
 //!
 //! ## Architecture
@@ -41,8 +41,9 @@
 use std::collections::HashMap;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	Webview::WebviewProvider::WebviewProvider,
+	Error::Common,
+	Webview,
+	Webview::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -50,10 +51,10 @@ use serde_json::Value;
 use super::MountainEnvironment::MountainEnvironment;
 
 // Atomic public DTOs (one export per file).
-/// Webview lifecycle state enum — Created, Revealed, Hidden, Disposed.
+/// Webview lifecycle state enum - Created, Revealed, Hidden, Disposed.
 pub mod WebviewLifecycleState;
 
-/// Webview message DTO — carries the webview origin, target, and payload
+/// Webview message DTO - carries the webview origin, target, and payload
 /// for `postMessage` IPC.
 pub mod WebviewMessage;
 
@@ -85,7 +86,7 @@ struct WebviewMessageContext {
 }
 
 #[async_trait]
-impl WebviewProvider for MountainEnvironment {
+impl Webview::Provider::Trait for MountainEnvironment {
 	/// Creates a new Webview panel with proper security isolation.
 	async fn CreateWebviewPanel(
 		&self,
@@ -101,7 +102,7 @@ impl WebviewProvider for MountainEnvironment {
 		panel_options_value:Value,
 
 		content_options_value:Value,
-	) -> Result<String, CommonError> {
+	) -> Result<String, Common::Enum> {
 		Lifecycle::create_webview_panel_impl(
 			self,
 			extension_data_value,
@@ -119,7 +120,7 @@ impl WebviewProvider for MountainEnvironment {
 		&self,
 
 		handle:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Lifecycle::dispose_webview_panel_impl(self, handle).await
 	}
 
@@ -130,7 +131,7 @@ impl WebviewProvider for MountainEnvironment {
 		handle:String,
 
 		_show_options_value:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Lifecycle::reveal_webview_panel_impl(self, handle, _show_options_value)
 			.await
 	}
@@ -142,7 +143,7 @@ impl WebviewProvider for MountainEnvironment {
 		handle:String,
 
 		options_value:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Configuration::set_webview_options_impl(self, handle, options_value)
 			.await
 	}
@@ -154,7 +155,7 @@ impl WebviewProvider for MountainEnvironment {
 		handle:String,
 
 		html:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Configuration::set_webview_html_impl(self, handle, html).await
 	}
 
@@ -165,7 +166,7 @@ impl WebviewProvider for MountainEnvironment {
 		handle:String,
 
 		message:Value,
-	) -> Result<bool, CommonError> {
+	) -> Result<bool, Common::Enum> {
 		Messaging::post_message_to_webview_impl(self, handle, message).await
 	}
 }

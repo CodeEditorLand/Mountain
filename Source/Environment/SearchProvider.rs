@@ -1,6 +1,6 @@
 //! # SearchProvider (Environment)
 //!
-//! Implements the `SearchProvider` trait using the `grep-searcher` crate
+//! Implements the `Search::Provider::Trait` trait using the `grep-searcher` crate
 //! (the ripgrep library) for `MountainEnvironment`.
 //!
 //! ## Search architecture
@@ -47,8 +47,9 @@ use std::{
 };
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	Search::SearchProvider::SearchProvider,
+	Error::Common,
+	Search,
+	Search::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
@@ -406,14 +407,14 @@ impl Sink for PerFileSink {
 }
 
 #[async_trait]
-impl SearchProvider for MountainEnvironment {
+impl Search::Provider::Trait for MountainEnvironment {
 	async fn TextSearch(
 		&self,
 
 		QueryValue:Value,
 
 		OptionsValue:Value,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
 		let Options:TextSearchOptions =
@@ -444,7 +445,7 @@ impl SearchProvider for MountainEnvironment {
 		};
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"pattern".into(),
 				Reason:Error.to_string(),
 			}
@@ -483,16 +484,16 @@ impl SearchProvider for MountainEnvironment {
 		}
 
 		// Cooperative cancellation: the wire handler registered a flag
-		// under `__searchId` before calling us. The walker polls it per
+		// under `__searchID` before calling us. The walker polls it per
 		// entry - this is the only mechanism that can stop the
 		// synchronous parallel walk mid-flight (task aborts only land at
 		// await points).
 		let CancelFlag:Option<Arc<std::sync::atomic::AtomicBool>> =
-			Options.search_id.and_then(|Id| {
+			Options.search_id.and_then(|ID| {
 				self.ApplicationState
 					.Feature
 					.SearchCancellationFlags
-					.get(&Id)
+					.get(&ID)
 					.map(|F| F.clone())
 			});
 

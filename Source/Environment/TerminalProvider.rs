@@ -1,6 +1,6 @@
 //! # TerminalProvider (Environment)
 //!
-//! Implements the `TerminalProvider` trait for the `MountainEnvironment`.
+//! Implements the `Terminal::Provider::Trait` trait for the `MountainEnvironment`.
 //! Contains the core logic for managing integrated terminal instances,
 //! including creating native pseudo-terminals (PTYs) and handling their I/O.
 //!
@@ -24,7 +24,7 @@
 //! 2. `SendTextToTerminal` - write user input to PTY via mpsc channel.
 //! 3. `ResizeTerminal` - call `MasterPty::resize` via `spawn_blocking`.
 //! 4. `ShowTerminal` / `HideTerminal` - emit UI events to Sky.
-//! 5. `GetTerminalProcessId` - read OS PID from `TerminalStateDTO`.
+//! 5. `GetTerminalProcessID` - read OS PID from `TerminalStateDTO`.
 //! 6. `DisposeTerminal` - drop `Arc<TerminalStateDTO>`; PTY close kills shell.
 //!
 //! ## Shell detection
@@ -54,10 +54,12 @@ use std::{
 };
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::{IPCProvider::IPCProvider, SkyEvent::SkyEvent},
-	Terminal::TerminalProvider::TerminalProvider,
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent::Enum},
+	Terminal,
+	Terminal::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use parking_lot::Mutex;
@@ -104,10 +106,10 @@ fn TerminalOutputBuffer()
 	})
 }
 
-pub(crate) fn AppendTerminalOutput(TerminalId:u64, Bytes:&[u8]) {
+pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
 	let mut Map = TerminalOutputBuffer().lock();
 
-	let Entry = Map.entry(TerminalId).or_insert_with(Vec::new);
+	let Entry = Map.entry(TerminalID).or_insert_with(Vec::new);
 
 	Entry.extend_from_slice(Bytes);
 
@@ -129,10 +131,10 @@ pub fn Fn() -> Vec<(u64, Vec<u8>)> {
 	Map.iter().map(|(K, V)| (*K, V.clone())).collect()
 }
 
-pub(crate) fn RemoveTerminalOutputBuffer(TerminalId:u64) {
+pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
 	let mut Map = TerminalOutputBuffer().lock();
 
-	Map.remove(&TerminalId);
+	Map.remove(&TerminalID);
 }
 
 // TODO: terminal profiles + env var management, resize handling (PtySize),
@@ -142,13 +144,13 @@ pub(crate) fn RemoveTerminalOutputBuffer(TerminalId:u64) {
 // handling, clipboard ops, link detection + navigation, process tree, font
 // config, UTF-8 / Unicode, timeout + idle detection, multi-instance mgmt.
 #[async_trait]
-impl TerminalProvider for MountainEnvironment {
+impl Terminal::Provider::Trait for MountainEnvironment {
 	/// Creates a new terminal instance, spawns a PTY, and manages its I/O.
 	async fn CreateTerminal(
 		&self,
 
 		OptionsValue:Value,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		let TerminalIdentifier =
 			self.ApplicationState.GetNextTerminalIdentifier();
 
@@ -178,7 +180,7 @@ impl TerminalProvider for MountainEnvironment {
 			DefaultShell,
 		)
 		.map_err(|e| {
-			CommonError::ConfigurationLoad {
+			Common::Enum::ConfigurationLoad {
 				Description:format!("Failed to create terminal state: {}", e),
 			}
 		})?;
@@ -187,7 +189,7 @@ impl TerminalProvider for MountainEnvironment {
 
 		let PtyPair =
 			PtySystem.openpty(PtySize::default()).map_err(|Error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!("Failed to open PTY: {}", Error),
 				}
 			})?;
@@ -210,7 +212,7 @@ impl TerminalProvider for MountainEnvironment {
 		// These are stripped here so a user-facing terminal shell starts
 		// clean, the same way VS Code's upstream ptyService filters them
 		// before spawning shells (ptyService.ts § `getEnvironment`).
-		let mut MergedEnv:std::collections::HashMap<String, String> =
+		let mut MergedEnvironment:std::collections::HashMap<String, String> =
 			std::env::vars()
 				.filter(|(Key, _)| {
 					!Key.starts_with("VSCODE_") && !Key.starts_with("ELECTRON_")
@@ -221,7 +223,7 @@ impl TerminalProvider for MountainEnvironment {
 		// mutations BEFORE shell integration so the integration's env
 		// (which extensions never see) takes precedence on conflicts -
 		// no extension should be able to break the OSC 633 inputs.
-		super::TerminalEnvCollection::ApplyToEnv(&mut MergedEnv);
+		super::TerminalEnvironmentCollection::ApplyToEnvironment(&mut MergedEnvironment);
 
 		// Apply shell integration injection (OSC 633 command tracking).
 		// Mutates args and env vars before the PTY is spawned; no-op when
@@ -230,8 +232,8 @@ impl TerminalProvider for MountainEnvironment {
 			&self.ApplicationHandle,
 			&TerminalState.ShellPath,
 		) {
-			for (Key, Val) in Injection.EnvVars {
-				MergedEnv.insert(Key, Val);
+			for (Key, Val) in Injection.EnvironmentVariables {
+				MergedEnvironment.insert(Key, Val);
 			}
 
 			// Prepend-args come before any user-supplied args (rare but
@@ -249,7 +251,7 @@ impl TerminalProvider for MountainEnvironment {
 
 		// Apply the merged env to the child process. `portable-pty`'s
 		// CommandBuilder doesn't have `envs(IntoIterator)`, so iterate.
-		for (Key, Val) in &MergedEnv {
+		for (Key, Val) in &MergedEnvironment {
 			Command.env(Key, Val);
 		}
 
@@ -259,7 +261,7 @@ impl TerminalProvider for MountainEnvironment {
 
 		let mut ChildProcess =
 			PtyPair.slave.spawn_command(Command).map_err(|Error| {
-				CommonError::IPCError {
+				Common::Enum::IPCError {
 					Description:format!(
 						"Failed to spawn shell process: {}",
 						Error
@@ -270,7 +272,7 @@ impl TerminalProvider for MountainEnvironment {
 		TerminalState.OSProcessIdentifier = ChildProcess.process_id();
 
 		let mut PTYWriter = PtyPair.master.take_writer().map_err(|Error| {
-			CommonError::FileSystemIO {
+			Common::Enum::FileSystemIO {
 				Path:"pty master".into(),
 
 				Description:format!("Failed to take PTY writer: {}", Error),
@@ -306,7 +308,7 @@ impl TerminalProvider for MountainEnvironment {
 
 		let mut PTYReader =
 			PtyPair.master.try_clone_reader().map_err(|Error| {
-				CommonError::FileSystemIO {
+				Common::Enum::FileSystemIO {
 					Path:"pty master".into(),
 
 					Description:format!(
@@ -324,7 +326,7 @@ impl TerminalProvider for MountainEnvironment {
 
 		TerminalState.PTYMaster = Some(PTYMasterHandle);
 
-		let IPCProvider:Arc<dyn IPCProvider> = self.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 
 		let TermIDForOutput = TerminalIdentifier;
 
@@ -464,7 +466,7 @@ impl TerminalProvider for MountainEnvironment {
 				StatusSummary
 			);
 
-			let IPCProvider:Arc<dyn IPCProvider> = EnvironmentClone.Require();
+			let IPCProvider:Arc<dyn IPC::Provider::Trait> = EnvironmentClone.Require();
 
 			if let Err(Error) = IPCProvider
 				.SendNotificationToSideCar(
@@ -560,7 +562,7 @@ impl TerminalProvider for MountainEnvironment {
 		// deferral because there's no replay path for ready.
 		let CreateAppHandle = self.ApplicationHandle.clone();
 
-		let CreateTermId = TerminalIdentifier;
+		let CreateTermID = TerminalIdentifier;
 
 		let CreateName = Name.clone();
 
@@ -576,7 +578,7 @@ impl TerminalProvider for MountainEnvironment {
 			tokio::time::sleep(std::time::Duration::from_millis(20)).await;
 
 			let CreatePayload = json!({
-				"id": CreateTermId,
+				"id": CreateTermID,
 				"name": CreateName.clone(),
 				"pid": CreatePid,
 			});
@@ -595,7 +597,7 @@ impl TerminalProvider for MountainEnvironment {
 					"terminal",
 					"warn: [TerminalProvider] sky://terminal/create emit \
 					 failed for ID {}: {}",
-					CreateTermId,
+					CreateTermID,
 					Error
 				);
 			}
@@ -609,7 +611,7 @@ impl TerminalProvider for MountainEnvironment {
 
 				"$acceptTerminalOpened".to_string(),
 
-				serde_json::json!({ "id": CreateTermId, "name": CreateName, "pid": CreatePid }),
+				serde_json::json!({ "id": CreateTermID, "name": CreateName, "pid": CreatePid }),
 			)
 			.await
 			{
@@ -618,7 +620,7 @@ impl TerminalProvider for MountainEnvironment {
 
 					"warn: [TerminalProvider] $acceptTerminalOpened notify failed ID={}: {}",
 
-					CreateTermId,
+					CreateTermID,
 
 					E
 				);
@@ -640,21 +642,21 @@ impl TerminalProvider for MountainEnvironment {
 	async fn SendTextToTerminal(
 		&self,
 
-		TerminalId:u64,
+		TerminalID:u64,
 
 		Text:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Sending text to terminal ID: {}",
-			TerminalId
+			TerminalID
 		);
 
 		let SenderOption = {
 			let TerminalsGuard =
 				self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
 
-			if let Some(TerminalArc) = TerminalsGuard.get(&TerminalId) {
+			if let Some(TerminalArc) = TerminalsGuard.get(&TerminalID) {
 				let TerminalStateGuard = TerminalArc.lock();
 
 				TerminalStateGuard.PTYInputTransmitter.clone()
@@ -665,23 +667,23 @@ impl TerminalProvider for MountainEnvironment {
 
 		if let Some(Sender) = SenderOption {
 			Sender.send(Text).await.map_err(|Error| {
-				CommonError::IPCError { Description:Error.to_string() }
+				Common::Enum::IPCError { Description:Error.to_string() }
 			})
 		} else {
-			Err(CommonError::IPCError {
+			Err(Common::Enum::IPCError {
 				Description:format!(
 					"Terminal with ID {} not found or has no input channel.",
-					TerminalId
+					TerminalID
 				),
 			})
 		}
 	}
 
-	async fn DisposeTerminal(&self, TerminalId:u64) -> Result<(), CommonError> {
+	async fn DisposeTerminal(&self, TerminalID:u64) -> Result<(), Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Disposing terminal ID: {}",
-			TerminalId
+			TerminalID
 		);
 
 		let TerminalArc = self
@@ -690,7 +692,7 @@ impl TerminalProvider for MountainEnvironment {
 			.Terminals
 			.ActiveTerminals
 			.lock()
-			.remove(&TerminalId);
+			.remove(&TerminalID);
 
 		if let Some(TerminalArc) = TerminalArc {
 			// Dropping the PTY master's writer and reader handles will signal
@@ -704,33 +706,33 @@ impl TerminalProvider for MountainEnvironment {
 	async fn ShowTerminal(
 		&self,
 
-		TerminalId:u64,
+		TerminalID:u64,
 
 		PreserveFocus:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Showing terminal ID: {}",
-			TerminalId
+			TerminalID
 		);
 
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::TerminalShow.AsStr(),
-				json!({ "id": TerminalId, "preserveFocus": PreserveFocus }),
+				json!({ "id": TerminalID, "preserveFocus": PreserveFocus }),
 			)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})
 	}
 
-	async fn HideTerminal(&self, TerminalId:u64) -> Result<(), CommonError> {
+	async fn HideTerminal(&self, TerminalID:u64) -> Result<(), Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Hiding terminal ID: {}",
-			TerminalId
+			TerminalID
 		);
 
 		// Low-frequency lifecycle event - safe to route through
@@ -738,22 +740,22 @@ impl TerminalProvider for MountainEnvironment {
 		LogSkyEmit(
 			&self.ApplicationHandle,
 			SkyEvent::TerminalHide.AsStr(),
-			json!({ "id": TerminalId }),
+			json!({ "id": TerminalID }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 		})
 	}
 
-	async fn GetTerminalProcessId(
+	async fn GetTerminalProcessID(
 		&self,
 
-		TerminalId:u64,
-	) -> Result<Option<u32>, CommonError> {
+		TerminalID:u64,
+	) -> Result<Option<u32>, Common::Enum> {
 		let TerminalsGuard =
 			self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
 
-		Ok(if let Some(t) = TerminalsGuard.get(&TerminalId) {
+		Ok(if let Some(t) = TerminalsGuard.get(&TerminalID) {
 			let g = t.lock();
 
 			g.OSProcessIdentifier
@@ -765,14 +767,14 @@ impl TerminalProvider for MountainEnvironment {
 	async fn ResizeTerminal(
 		&self,
 
-		TerminalId:u64,
+		TerminalID:u64,
 
 		Columns:u16,
 
 		Rows:u16,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		if Columns == 0 || Rows == 0 {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"Columns/Rows".to_string(),
 				Reason:format!(
 					"Columns and Rows must be ≥ 1 (got {}×{})",
@@ -788,7 +790,7 @@ impl TerminalProvider for MountainEnvironment {
 			let TerminalsGuard =
 				self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
 
-			if let Some(TerminalArc) = TerminalsGuard.get(&TerminalId) {
+			if let Some(TerminalArc) = TerminalsGuard.get(&TerminalID) {
 				let TerminalStateGuard = TerminalArc.lock();
 
 				TerminalStateGuard.PTYMaster.clone()
@@ -798,11 +800,11 @@ impl TerminalProvider for MountainEnvironment {
 		};
 
 		let Master = MasterOption.ok_or_else(|| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!(
 					"Terminal with ID {} not found or has no PTY master \
 					 handle.",
-					TerminalId
+					TerminalID
 				),
 			}
 		})?;
@@ -822,12 +824,12 @@ impl TerminalProvider for MountainEnvironment {
 		})
 		.await
 		.map_err(|Error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!("resize join error: {}", Error),
 			}
 		})?
 		.map_err(|Error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!("PTY resize failed: {}", Error),
 			}
 		})?;
@@ -835,7 +837,7 @@ impl TerminalProvider for MountainEnvironment {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Resized terminal ID {} to {}×{}",
-			TerminalId,
+			TerminalID,
 			Columns,
 			Rows
 		);

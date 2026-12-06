@@ -1,6 +1,6 @@
 //! # KeybindingProvider (Environment)
 //!
-//! Implements the `KeybindingProvider` trait for `MountainEnvironment`,
+//! Implements the `Keybinding::Provider::Trait` trait for `MountainEnvironment`,
 //! providing keybinding resolution, conflict detection, and command activation
 //! based on keyboard input.
 //!
@@ -39,10 +39,11 @@
 use std::{collections::HashMap, sync::Arc};
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
-	FileSystem::ReadFile::ReadFile,
-	Keybinding::KeybindingProvider::KeybindingProvider,
+	Effect::RunTime::Trait as _,
+	Error::Common,
+	FileSystem::ReadFile::Fn,
+	Keybinding,
+	Keybinding::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -74,8 +75,8 @@ struct KeybindingRule {
 }
 
 #[async_trait]
-impl KeybindingProvider for MountainEnvironment {
-	async fn GetResolvedKeybinding(&self) -> Result<Value, CommonError> {
+impl Keybinding::Provider::Trait for MountainEnvironment {
+	async fn GetResolvedKeybinding(&self) -> Result<Value, Common::Enum> {
 		dev_log!(
 			"keybinding",
 			"[KeybindingProvider] Resolving all keybindings..."
@@ -131,7 +132,7 @@ impl KeybindingProvider for MountainEnvironment {
 			let Rule = KeybindingRule {
 				key:Entry.Keybinding,
 
-				command:Entry.CommandId,
+				command:Entry.CommandID,
 
 				when:Entry.When,
 
@@ -157,7 +158,7 @@ impl KeybindingProvider for MountainEnvironment {
 			.path()
 			.app_config_dir()
 			.map_err(|Error| {
-				CommonError::ConfigurationLoad {
+				Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
 						Error

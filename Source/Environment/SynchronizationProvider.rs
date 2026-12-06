@@ -1,6 +1,6 @@
 //! # SynchronizationProvider (Environment)
 //!
-//! Implements [`SynchronizationProvider`] for [`MountainEnvironment`],
+//! Implements [`Synchronization::Provider::Trait`] for [`MountainEnvironment`],
 //! providing two-way synchronisation of user data across devices.
 //!
 //! **Current status: stub.** Both methods log a warning and return
@@ -25,9 +25,10 @@
 //! - `vs/workbench/common/sync/syncService.ts`
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	Synchronization::SynchronizationProvider::SynchronizationProvider,
-};
+	Error::Common,
+	Synchronization,
+	Synchronization::Provider::Trait as _,
+}];
 use async_trait::async_trait;
 use serde_json::Value;
 
@@ -41,8 +42,8 @@ use crate::dev_log;
 // client-side encryption, device management, incremental delta sync, chunked
 // uploads for large files, rate-limit throttling, health checks + failover.
 #[async_trait]
-impl SynchronizationProvider for MountainEnvironment {
-	async fn PushUserData(&self, _UserData:Value) -> Result<(), CommonError> {
+impl Synchronization::Provider::Trait for MountainEnvironment {
+	async fn PushUserData(&self, _UserData:Value) -> Result<(), Common::Enum> {
 		dev_log!(
 			"workingcopy",
 			"warn: [SyncProvider] PushUserData is not implemented."
@@ -53,7 +54,7 @@ impl SynchronizationProvider for MountainEnvironment {
 		Ok(())
 	}
 
-	async fn PullUserData(&self) -> Result<Value, CommonError> {
+	async fn PullUserData(&self) -> Result<Value, Common::Enum> {
 		dev_log!(
 			"workingcopy",
 			"warn: [SyncProvider] PullUserData is not implemented."

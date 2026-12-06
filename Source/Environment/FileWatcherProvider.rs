@@ -32,14 +32,12 @@ use std::{
 };
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	FileSystem::FileWatcherProvider::{
-		FileWatcherProvider,
-		WatchEvent,
-		WatchEventKind,
-	},
-	IPC::{IPCProvider::IPCProvider, SkyEvent::SkyEvent},
+	Environment::Requires,
+	Error::Common,
+	FileSystem::Watcher,
+	FileSystem::Watcher::Trait as _,
+	IPC,
+	IPC::{Provider::Trait as _, SkyEvent::Enum},
 };
 use async_trait::async_trait;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -77,7 +75,7 @@ type DedupKey = (PathBuf, bool, Option<String>);
 pub struct WatcherState {
 	pub Entries:Arc<StandardMutex<HashMap<String, WatcherEntry>>>,
 
-	pub EventSender:TokioMPSC::UnboundedSender<WatchEvent>,
+	pub EventSender:TokioMPSC::UnboundedSender<Watcher::Event::Struct>,
 
 	/// Maps `(root, recursive, pattern)` to the primary handle that owns
 	/// the live OS watcher. Subsequent registrations matching the same
@@ -109,7 +107,7 @@ impl WatcherState {
 
 		GLOBAL
 			.get_or_init(|| {
-				let (tx, mut rx) = TokioMPSC::unbounded_channel::<WatchEvent>();
+				let (tx, mut rx) = TokioMPSC::unbounded_channel::<Watcher::Event::Struct>();
 
 				let state = Arc::new(WatcherState {
 					Entries:Arc::new(StandardMutex::new(HashMap::new())),
@@ -131,10 +129,10 @@ impl WatcherState {
 				tokio::spawn(async move {
 					use tauri::Emitter;
 
-					while let Some(WatchEvent { Handle, Kind, Path }) =
+					while let Some(Watcher::Event::Struct { Handle, Kind, Path }) =
 						rx.recv().await
 					{
-						let ipc_provider:Arc<dyn IPCProvider> =
+						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
 							env_clone.Require();
 
 						// Fan events to the primary handle plus every alias
@@ -205,13 +203,13 @@ impl WatcherState {
 	}
 }
 
-fn MapEventKind(raw:&EventKind) -> Option<WatchEventKind> {
+fn MapEventKind(raw:&EventKind) -> Option<Watcher::EventKind::Enum> {
 	match raw {
-		EventKind::Create(_) => Some(WatchEventKind::Create),
+		EventKind::Create(_) => Some(Watcher::EventKind::Enum::Create),
 
-		EventKind::Modify(_) => Some(WatchEventKind::Change),
+		EventKind::Modify(_) => Some(Watcher::EventKind::Enum::Change),
 
-		EventKind::Remove(_) => Some(WatchEventKind::Delete),
+		EventKind::Remove(_) => Some(Watcher::EventKind::Enum::Delete),
 
 		// Access / Any / Other events are not exposed to extensions.
 		_ => None,
@@ -298,7 +296,7 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 }
 
 #[async_trait]
-impl FileWatcherProvider for MountainEnvironment {
+impl Watcher::Trait for MountainEnvironment {
 	async fn RegisterWatcher(
 		&self,
 
@@ -309,7 +307,7 @@ impl FileWatcherProvider for MountainEnvironment {
 		IsRecursive:bool,
 
 		Pattern:Option<String>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		let state = WatcherState::Get(self);
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
@@ -474,7 +472,7 @@ impl FileWatcherProvider for MountainEnvironment {
 				}
 
 				for path in final_paths {
-					let _ = sender.send(WatchEvent {
+					let _ = sender.send(Watcher::Event::Struct {
 						Handle:handle_for_callback.clone(),
 						Kind:kind,
 						Path:path,
@@ -483,7 +481,7 @@ impl FileWatcherProvider for MountainEnvironment {
 			},
 		)
 		.map_err(|error| {
-			CommonError::Unknown {
+			Common::Enum::Unknown {
 				Description:format!("FileWatcher create failed: {}", error),
 			}
 		})?;
@@ -566,7 +564,7 @@ impl FileWatcherProvider for MountainEnvironment {
 					// reuse the closure's notify::Watcher here.
 					drop(watcher);
 				} else {
-					return Err(CommonError::Unknown {
+					return Err(Common::Enum::Unknown {
 						Description:format!(
 							"FileWatcher watch failed for {}: {}",
 							Root.display(),
@@ -594,7 +592,7 @@ impl FileWatcherProvider for MountainEnvironment {
 		&self,
 
 		Handle:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		let state = WatcherState::Get(self);
 
 		// Step 1: alias removal. If the handle was aliased to a primary,

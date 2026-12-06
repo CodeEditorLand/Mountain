@@ -41,11 +41,11 @@
 use std::path::PathBuf;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	FileSystem::{
-		DTO::{FileSystemStatDTO::FileSystemStatDTO, FileTypeDTO::FileTypeDTO},
-		FileSystemReader::FileSystemReader,
-		FileSystemWriter::FileSystemWriter,
+		DTO::{DTO::Stat, Type::Enum::FileTypeDTO},
+		Reader,
+		Writer,
 	},
 };
 use async_trait::async_trait;
@@ -62,7 +62,7 @@ mod WriteOperations;
 #[async_trait]
 impl FileSystemReader for MountainEnvironment {
 	/// Reads the full contents of a file at the given path.
-	async fn ReadFile(&self, path:&PathBuf) -> Result<Vec<u8>, CommonError> {
+	async fn ReadFile(&self, path:&PathBuf) -> Result<Vec<u8>, Common::Enum> {
 		ReadOperations::read_file_impl(self, path).await
 	}
 
@@ -72,7 +72,7 @@ impl FileSystemReader for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<FileSystemStatDTO, CommonError> {
+	) -> Result<Stat::Struct, Common::Enum> {
 		ReadOperations::stat_file_impl(self, path).await
 	}
 
@@ -82,7 +82,7 @@ impl FileSystemReader for MountainEnvironment {
 		&self,
 
 		path:&PathBuf,
-	) -> Result<Vec<(String, FileTypeDTO)>, CommonError> {
+	) -> Result<Vec<(String, Type::Enum)>, Common::Enum> {
 		ReadOperations::read_directory_impl(self, path).await
 	}
 }
@@ -100,7 +100,7 @@ impl FileSystemWriter for MountainEnvironment {
 		create:bool,
 
 		overwrite:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		WriteOperations::write_file_impl(self, path, content, create, overwrite)
 			.await
 	}
@@ -113,7 +113,7 @@ impl FileSystemWriter for MountainEnvironment {
 		path:&PathBuf,
 
 		recursive:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		WriteOperations::create_directory_impl(self, path, recursive).await
 	}
 
@@ -127,7 +127,7 @@ impl FileSystemWriter for MountainEnvironment {
 		recursive:bool,
 
 		use_trash:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		WriteOperations::delete_impl(self, path, recursive, use_trash).await
 	}
 
@@ -141,7 +141,7 @@ impl FileSystemWriter for MountainEnvironment {
 		target:&PathBuf,
 
 		overwrite:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		WriteOperations::rename_impl(self, source, target, overwrite).await
 	}
 
@@ -155,12 +155,12 @@ impl FileSystemWriter for MountainEnvironment {
 		target:&PathBuf,
 
 		overwrite:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		WriteOperations::copy_impl(self, source, target, overwrite).await
 	}
 
 	/// Creates an empty file at the given path.
-	async fn CreateFile(&self, path:&PathBuf) -> Result<(), CommonError> {
+	async fn CreateFile(&self, path:&PathBuf) -> Result<(), Common::Enum> {
 		WriteOperations::create_file_impl(self, path).await
 	}
 }

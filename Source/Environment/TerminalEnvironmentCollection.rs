@@ -3,14 +3,14 @@
 //!
 //! Each extension that calls `context.environmentVariableCollection.replace(
 //! variable, value)` lands a `Mutator` in this registry keyed by
-//! `(ExtensionId, VariableName)`. Every PTY spawn consults the registry
+//! `(ExtensionID, VariableName)`. Every PTY spawn consults the registry
 //! and applies the accumulated mutations to the child env BEFORE the
 //! shell process is launched, so terminals created after an extension's
 //! activation observe the env it requested.
 //!
 //! Persistence: `persistent=true` mutations survive a window reload via
 //! Mountain's storage provider (key
-//! `__envCollection:<extensionId>`). Non-persistent mutations live only
+//! `__envCollection:<extensionID>`). Non-persistent mutations live only
 //! for the current session.
 //!
 //! Wire format matches VS Code's `EnvironmentVariableMutator`:
@@ -86,9 +86,9 @@ fn Get() -> &'static Mutex<HashMap<String, ExtensionCollection>> {
 
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.
-pub fn Replace(ExtensionId:&str, Variable:String, Value:String) {
+pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
 	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
+		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 		Entry.Mutators.insert(
 			Variable.clone(),
@@ -99,9 +99,9 @@ pub fn Replace(ExtensionId:&str, Variable:String, Value:String) {
 
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.
-pub fn Append(ExtensionId:&str, Variable:String, Value:String) {
+pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
 	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
+		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 		Entry.Mutators.insert(
 			Variable.clone(),
@@ -112,9 +112,9 @@ pub fn Append(ExtensionId:&str, Variable:String, Value:String) {
 
 /// Prepends `value` before the inherited value of `variable` for the given
 /// extension.
-pub fn Prepend(ExtensionId:&str, Variable:String, Value:String) {
+pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
 	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
+		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 		Entry.Mutators.insert(
 			Variable.clone(),
@@ -125,56 +125,56 @@ pub fn Prepend(ExtensionId:&str, Variable:String, Value:String) {
 
 /// Removes the variable mutation for `variable` from the given extension's
 /// collection. Idempotent: calling for a non-existent variable is a no-op.
-pub fn Delete(ExtensionId:&str, Variable:&str) {
+pub fn Delete(ExtensionID:&str, Variable:&str) {
 	if let Ok(mut Guard) = Get().lock() {
-		if let Some(Entry) = Guard.get_mut(ExtensionId) {
+		if let Some(Entry) = Guard.get_mut(ExtensionID) {
 			Entry.Mutators.remove(Variable);
 		}
 	}
 }
 
 /// Removes all variable mutations for the given extension.
-pub fn Clear(ExtensionId:&str) {
+pub fn Clear(ExtensionID:&str) {
 	if let Ok(mut Guard) = Get().lock() {
-		if let Some(Entry) = Guard.get_mut(ExtensionId) {
+		if let Some(Entry) = Guard.get_mut(ExtensionID) {
 			Entry.Mutators.clear();
 		}
 	}
 }
 
 /// Sets whether the given extension's mutations survive a window reload.
-pub fn SetPersistent(ExtensionId:&str, Persistent:bool) {
+pub fn SetPersistent(ExtensionID:&str, Persistent:bool) {
 	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
+		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 		Entry.Persistent = Persistent;
 	}
 }
 
 /// Sets a user-facing description for the given extension's collection.
-pub fn SetDescription(ExtensionId:&str, Description:Option<String>) {
+pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
 	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionId.to_string()).or_default();
+		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 		Entry.Description = Description;
 	}
 }
 
 /// Apply every registered mutation across every extension to the supplied
-/// env map. Mutations are deterministic per (extensionId, variable);
+/// env map. Mutations are deterministic per (extensionID, variable);
 /// across extensions the order is iteration-stable but unordered, so
 /// avoid relying on cross-extension ordering for the same variable
 /// (matches VS Code's documented behavior).
-pub fn ApplyToEnv(Env:&mut HashMap<String, String>) {
+pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 	let Snapshot = match Get().lock() {
 		Ok(Guard) => Guard.clone(),
 
 		Err(_) => return,
 	};
 
-	for (_ExtId, Collection) in Snapshot {
+	for (_ExtID, Collection) in Snapshot {
 		for Mut in Collection.Mutators.values() {
-			let Inherited = Env.get(&Mut.Variable).cloned().unwrap_or_default();
+			let Inherited = Environment.get(&Mut.Variable).cloned().unwrap_or_default();
 
 			let Next = match Mut.Kind {
 				MutatorType::Replace => Mut.Value.clone(),
@@ -184,17 +184,17 @@ pub fn ApplyToEnv(Env:&mut HashMap<String, String>) {
 				MutatorType::Prepend => format!("{}{}", Mut.Value, Inherited),
 			};
 
-			Env.insert(Mut.Variable.clone(), Next);
+			Environment.insert(Mut.Variable.clone(), Next);
 		}
 	}
 }
 
-/// Parse the wire payload `{ extensionId, variable, value, persistent,
+/// Parse the wire payload `{ extensionID, variable, value, persistent,
 /// description }` into a uniform tuple. Missing fields surface as empty
-/// strings / None; the dispatcher discards calls whose ExtensionId is
+/// strings / None; the dispatcher discards calls whose ExtensionID is
 /// empty.
 pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
-	let ExtensionId = Payload
+	let ExtensionID = Payload
 		.get("extensionId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
@@ -209,5 +209,5 @@ pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
 	let Value_ =
 		Payload.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	(ExtensionId, Variable, Value_)
+	(ExtensionID, Variable, Value_)
 }

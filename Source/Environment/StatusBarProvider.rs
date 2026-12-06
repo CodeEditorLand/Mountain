@@ -1,15 +1,15 @@
 //! # StatusBarProvider (Environment)
 //!
-//! Implements the `StatusBarProvider` trait for the `MountainEnvironment`. This
+//! Implements the `StatusBar::Provider::Trait` trait for the `MountainEnvironment`. This
 //! provider handles creating, updating, and removing status bar items, and
 //! orchestrates communication between the `Cocoon` sidecar and the `Sky`
 //! frontend.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	StatusBar::{
-		DTO::StatusBarEntryDTO::StatusBarEntryDTO,
-		StatusBarProvider::StatusBarProvider,
+		DTO::Entry::Struct,
+		Provider::Trait,
 	},
 };
 use async_trait::async_trait;
@@ -28,13 +28,13 @@ mod MessageManagement;
 mod Tooltip;
 
 #[async_trait]
-impl StatusBarProvider for MountainEnvironment {
+impl Trait for MountainEnvironment {
 	/// Creates a new status bar entry or updates an existing one.
 	async fn SetStatusBarEntry(
 		&self,
 
-		entry:StatusBarEntryDTO,
-	) -> Result<(), CommonError> {
+		entry:Struct,
+	) -> Result<(), Common::Enum> {
 		EntryManagement::set_status_bar_entry_impl(self, entry).await
 	}
 
@@ -43,7 +43,7 @@ impl StatusBarProvider for MountainEnvironment {
 		&self,
 
 		entry_identifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		EntryManagement::dispose_status_bar_entry_impl(self, entry_identifier)
 			.await
 	}
@@ -55,7 +55,7 @@ impl StatusBarProvider for MountainEnvironment {
 		message_identifier:String,
 
 		text:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		MessageManagement::set_status_bar_message_impl(
 			self,
 			message_identifier,
@@ -69,7 +69,7 @@ impl StatusBarProvider for MountainEnvironment {
 		&self,
 
 		message_identifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		MessageManagement::dispose_status_bar_message_impl(
 			self,
 			message_identifier,
@@ -83,7 +83,7 @@ impl StatusBarProvider for MountainEnvironment {
 		&self,
 
 		entry_identifier:String,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		Tooltip::provide_tooltip_impl(self, entry_identifier).await
 	}
 }

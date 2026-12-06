@@ -5,7 +5,7 @@
 //!
 //! Constructed once during startup and shared as `Arc<MountainEnvironment>`
 //! across all subsystems. Implements `Environment`, `Requires`, and
-//! `ExtensionManagementService` traits from the Common crate.
+//! `ExtensionManagement::Service::Trait` traits from the Common crate.
 //!
 //! Components declare provider requirements via `Requires<T>`. Resolution
 //! happens at compile time through `impl_provider!`.
@@ -16,42 +16,57 @@ use std::sync::Arc;
 #[cfg(feature = "AirIntegration")]
 use AirLibrary::Vine::Generated::air::air_service_client::AirServiceClient;
 use CommonLibrary::{
-	Command::CommandExecutor::CommandExecutor,
+	Command::Executor,
+	Command::Executor::Trait as _,
+	Configuration,
 	Configuration::{
-		ConfigurationInspector::ConfigurationInspector,
-		ConfigurationProvider::ConfigurationProvider,
+		Inspector::Trait as _,
+		Provider::Trait as _,
 	},
-	CustomEditor::CustomEditorProvider::CustomEditorProvider,
-	Debug::DebugService::DebugService,
-	Diagnostic::DiagnosticManager::DiagnosticManager,
-	Document::DocumentProvider::DocumentProvider,
+	CustomEditor,
+	Debug,
+	Diagnostic,
+	Diagnostic::Manager::Trait as _,
+	Document,
+	Document::Provider::Trait as _,
 	Environment::{Environment::Environment, Requires::Requires},
-	Error::CommonError::CommonError,
-	ExtensionManagement::ExtensionManagementService::ExtensionManagementService,
+	Error::Common,
+	ExtensionManagement,
+	ExtensionManagement::Service::Trait as _,
 	FileSystem::{
-		FileSystemReader::FileSystemReader,
-		FileSystemWriter::FileSystemWriter,
-		FileWatcherProvider::FileWatcherProvider,
+		Reader,
+		Writer,
+		Watcher,
 	},
-	IPC::IPCProvider::IPCProvider,
-	Keybinding::KeybindingProvider::KeybindingProvider,
-	LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
-	Output::OutputChannelManager::OutputChannelManager,
-	Search::SearchProvider::SearchProvider,
-	Secret::SecretProvider::SecretProvider,
+	IPC,
+	IPC::Provider::Trait as _,
+	Keybinding,
+	Keybinding::Provider::Trait as _,
+	LanguageFeature::Registry,
+	Output,
+	Output::Manager::Trait as _,
+	Search,
+	Search::Provider::Trait as _,
+	Secret,
+	Secret::Provider::Trait as _,
 	SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
-	StatusBar::StatusBarProvider::StatusBarProvider,
-	Storage::StorageProvider::StorageProvider,
-	Synchronization::SynchronizationProvider::SynchronizationProvider,
-	Terminal::TerminalProvider::TerminalProvider,
-	Testing::TestController::TestController,
-	TreeView::TreeViewProvider::TreeViewProvider,
-	UserInterface::UserInterfaceProvider::UserInterfaceProvider,
-	Webview::WebviewProvider::WebviewProvider,
-	Workspace::{
-		WorkspaceEditApplier::WorkspaceEditApplier,
-		WorkspaceProvider::WorkspaceProvider,
-	},
+	StatusBar,
+	StatusBar::Provider::Trait as _,
+	Storage,
+	Storage::Provider::Trait as _,
+	Synchronization,
+	Terminal,
+	Terminal::Provider::Trait as _,
+	Testing,
+	TreeView,
+	TreeView::Provider::Trait as _,
+	UserInterface::Provider,
+	UserInterface::Provider::Trait as _,
+	Webview,
+	Webview::Provider::Trait as _,
+	Workspace,
+	Workspace::EditApplier::Trait as _,
+	Workspace::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -84,7 +99,7 @@ pub struct MountainEnvironment {
 	/// Optional Air gRPC client for cloud-based services.
 	///
 	/// When provided (`AirIntegration` feature enabled), providers such as
-	/// `SecretProvider` and `UpdateService` can delegate to the Air service.
+	/// `Secret::Provider::Trait` and `UpdateService` can delegate to the Air service.
 	#[cfg(feature = "AirIntegration")]
 	pub AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
 }
@@ -202,7 +217,7 @@ impl MountainEnvironment {
 		&self,
 
 		path:&std::path::PathBuf,
-	) -> Result<Vec<serde_json::Value>, CommonError> {
+	) -> Result<Vec<serde_json::Value>, Common::Enum> {
 		use std::fs;
 
 		let mut extensions = Vec::new();
@@ -221,7 +236,7 @@ impl MountainEnvironment {
 
 		// Read directory contents
 		let entries = fs::read_dir(path).map_err(|error| {
-			CommonError::FileSystemIO {
+			Common::Enum::FileSystemIO {
 				Path:path.clone(),
 				Description:format!(
 					"Failed to read extension directory: {}",
@@ -232,7 +247,7 @@ impl MountainEnvironment {
 
 		for entry in entries {
 			let entry = entry.map_err(|error| {
-				CommonError::FileSystemIO {
+				Common::Enum::FileSystemIO {
 					Path:path.clone(),
 					Description:format!(
 						"Failed to read directory entry: {}",
@@ -307,16 +322,16 @@ impl MountainEnvironment {
 	}
 }
 
-impl Environment for MountainEnvironment {}
+impl Environment::Trait for MountainEnvironment {}
 
 /// Extension discovery implementation.
 #[async_trait]
-impl ExtensionManagementService for MountainEnvironment {
+impl ExtensionManagement::Service::Trait for MountainEnvironment {
 	/// Scans registered extension directories, parses package.json files,
 	/// and populates `ApplicationState.Extension.ScannedExtensions`.
 	/// Errors during individual extension parsing are logged but do not
 	/// abort the scan.
-	async fn ScanForExtensions(&self) -> Result<(), CommonError> {
+	async fn ScanForExtensions(&self) -> Result<(), Common::Enum> {
 		dev_log!(
 			"lifecycle",
 			"[ExtensionManagementService] Scanning for extensions..."
@@ -408,7 +423,7 @@ impl ExtensionManagementService for MountainEnvironment {
 	/// Null values in the result indicate extensions that failed to
 	/// serialize (these are logged and skipped rather than causing
 	/// an error).
-	async fn GetExtensions(&self) -> Result<Vec<Value>, CommonError> {
+	async fn GetExtensions(&self) -> Result<Vec<Value>, Common::Enum> {
 		let ScannedExtensionsGuard = self
 			.ApplicationState
 			.Extension
@@ -445,7 +460,7 @@ impl ExtensionManagementService for MountainEnvironment {
 		&self,
 
 		id:String,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		let ScannedExtensionsGuard = self
 			.ApplicationState
 			.Extension
@@ -541,70 +556,70 @@ impl ExtensionManagementService for MountainEnvironment {
 // Capability requirement implementations (DI) - all generated by impl_provider!
 
 // Command and Configuration
-impl_provider!(CommandExecutor);
+impl_provider!(Executor::Trait);
 
-impl_provider!(ConfigurationProvider);
+impl_provider!(Configuration::Provider::Trait);
 
-impl_provider!(ConfigurationInspector);
+impl_provider!(Configuration::Inspector::Trait);
 
 // Custom Editor and Debug
-impl_provider!(CustomEditorProvider);
+impl_provider!(CustomEditor::Provider::Trait);
 
-impl_provider!(DebugService);
+impl_provider!(Debug::Service::Trait);
 
 // Document and Diagnostic
-impl_provider!(DocumentProvider);
+impl_provider!(Document::Provider::Trait);
 
-impl_provider!(DiagnosticManager);
+impl_provider!(Diagnostic::Manager::Trait);
 
 // File System
-impl_provider!(FileSystemReader);
+impl_provider!(Reader::Trait);
 
-impl_provider!(FileSystemWriter);
+impl_provider!(Writer::Trait);
 
-impl_provider!(FileWatcherProvider);
+impl_provider!(Watcher::Trait);
 
 // IPC and Keybinding
-impl_provider!(IPCProvider);
+impl_provider!(IPC::Provider::Trait);
 
-impl_provider!(KeybindingProvider);
+impl_provider!(Keybinding::Provider::Trait);
 
 // Language Features and Output
-impl_provider!(LanguageFeatureProviderRegistry);
+impl_provider!(Registry::Trait);
 
-impl_provider!(OutputChannelManager);
+impl_provider!(Output::Manager::Trait);
 
 // Secret and SCM
-impl_provider!(SecretProvider);
+impl_provider!(Secret::Provider::Trait);
 
-impl_provider!(SourceControlManagementProvider);
+impl_provider!(SourceControlManagement::Provider::Trait);
 
 // Status Bar and Storage
-impl_provider!(StatusBarProvider);
+impl_provider!(StatusBar::Provider::Trait);
 
-impl_provider!(StorageProvider);
+impl_provider!(Storage::Provider::Trait);
 
 // Synchronization and Terminal
-impl_provider!(SynchronizationProvider);
+impl_provider!(Synchronization::Provider::Trait);
 
-impl_provider!(TerminalProvider);
+impl_provider!(Terminal::Provider::Trait);
 
 // Test and Tree View
-impl_provider!(TestController);
+impl_provider!(Testing::Controller::Trait);
 
-impl_provider!(TreeViewProvider);
+impl_provider!(TreeView::Provider::Trait);
 
 // UI and Webview
 impl_provider!(UserInterfaceProvider);
 
-impl_provider!(WebviewProvider);
+impl_provider!(Webview::Provider::Trait);
 
 // Workspace
-impl_provider!(WorkspaceProvider);
+impl_provider!(Workspace::Provider::Trait);
 
-impl_provider!(WorkspaceEditApplier);
+impl_provider!(Workspace::EditApplier::Trait);
 
 // Extension Management and Search
-impl_provider!(ExtensionManagementService);
+impl_provider!(ExtensionManagement::Service::Trait);
 
-impl_provider!(SearchProvider);
+impl_provider!(Search::Provider::Trait);

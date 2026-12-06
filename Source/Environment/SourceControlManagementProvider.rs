@@ -49,19 +49,16 @@
 //! - `vs/sourcecontrol/git/common/git.ts`
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	IPC::SkyEvent::SkyEvent,
-	SourceControlManagement::{
-		DTO::{
-			SourceControlCreateDTO::SourceControlCreateDTO,
-			SourceControlGroupUpdateDTO::SourceControlGroupUpdateDTO,
-			SourceControlInputBoxDTO::SourceControlInputBoxDTO,
-			SourceControlManagementGroupDTO::SourceControlManagementGroupDTO,
-			SourceControlManagementProviderDTO::SourceControlManagementProviderDTO,
-			SourceControlUpdateDTO::SourceControlUpdateDTO,
-		},
-		SourceControlManagementProvider::SourceControlManagementProvider,
-	},
+	Error::Common,
+	IPC::SkyEvent::Enum,
+	SourceControlManagement,
+	SourceControlManagement::DTO::Create,
+	SourceControlManagement::DTO::Group,
+	SourceControlManagement::DTO::GroupUpdate,
+	SourceControlManagement::DTO::InputBox,
+	SourceControlManagement::DTO::Provider,
+	SourceControlManagement::DTO::Update,
+	SourceControlManagement::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -76,13 +73,13 @@ use crate::dev_log;
 // credential management, SCM extensions API, history/blame views, stash/pop,
 // tag management, detached HEAD / bisect, rebase / cherry-pick, telemetry.
 #[async_trait]
-impl SourceControlManagementProvider for MountainEnvironment {
+impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	async fn CreateSourceControl(
 		&self,
 
 		ProviderDataValue:Value,
-	) -> Result<u32, CommonError> {
-		let ProviderData:SourceControlCreateDTO =
+	) -> Result<u32, Common::Enum> {
+		let ProviderData:Create::Struct =
 			serde_json::from_value(ProviderDataValue)?;
 
 		// Honor caller-supplied handle when present so the marker maps
@@ -106,7 +103,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 			Handle
 		);
 
-		let ProviderState = SourceControlManagementProviderDTO {
+		let ProviderState = Provider::Struct {
 			Handle,
 
 			Identifier:ProviderData.ID.clone(),
@@ -114,7 +111,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 			Label:ProviderData.Label,
 
 			RootURI:Some(
-				json!({ "external": ProviderData.RootUri.to_string() }),
+				json!({ "external": ProviderData.RootURI.to_string() }),
 			),
 
 			CommitTemplate:None,
@@ -143,7 +140,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(SkyEvent::SCMProviderAdded.AsStr(), ProviderState)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to emit scm event: {}", Error),
 				}
 			})?;
@@ -155,7 +152,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		&self,
 
 		ProviderHandle:u32,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"extensions",
 			"[SourceControlManagementProvider] Disposing SCM provider with \
@@ -180,7 +177,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(SkyEvent::SCMProviderRemoved.AsStr(), ProviderHandle)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
@@ -194,8 +191,8 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		ProviderHandle:u32,
 
 		UpdateDataValue:Value,
-	) -> Result<(), CommonError> {
-		let UpdateData:SourceControlUpdateDTO =
+	) -> Result<(), Common::Enum> {
+		let UpdateData:Update::Struct =
 			serde_json::from_value(UpdateDataValue)?;
 
 		dev_log!(
@@ -247,7 +244,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
 				)
 				.map_err(|Error| {
-					CommonError::UserInterfaceInteraction {
+					Common::Enum::UserInterfaceInteraction {
 						Reason:Error.to_string(),
 					}
 				})?;
@@ -262,8 +259,8 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		ProviderHandle:u32,
 
 		GroupDataValue:Value,
-	) -> Result<(), CommonError> {
-		let GroupData:SourceControlGroupUpdateDTO =
+	) -> Result<(), Common::Enum> {
+		let GroupData:GroupUpdate::Struct =
 			serde_json::from_value(GroupDataValue)?;
 
 		dev_log!(
@@ -285,7 +282,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 			let Group = ProviderGroups
 				.entry(GroupData.GroupID.clone())
 				.or_insert_with(|| {
-					SourceControlManagementGroupDTO {
+					Group::Struct {
 						ProviderHandle,
 						Identifier:GroupData.GroupID.clone(),
 						Label:GroupData.Label.clone(),
@@ -305,7 +302,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 					json!({ "providerHandle": ProviderHandle, "group": GroupClone }),
 				)
 				.map_err(|Error| {
-					CommonError::UserInterfaceInteraction {
+					Common::Enum::UserInterfaceInteraction {
 						Reason:Error.to_string(),
 					}
 				})?;
@@ -327,8 +324,8 @@ impl SourceControlManagementProvider for MountainEnvironment {
 		ProviderHandle:u32,
 
 		InputBoxDataValue:Value,
-	) -> Result<(), CommonError> {
-		let InputBoxData:SourceControlInputBoxDTO =
+	) -> Result<(), Common::Enum> {
+		let InputBoxData:InputBox::Struct =
 			serde_json::from_value(InputBoxDataValue)?;
 
 		dev_log!(
@@ -359,7 +356,7 @@ impl SourceControlManagementProvider for MountainEnvironment {
 					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
 				)
 				.map_err(|Error| {
-					CommonError::UserInterfaceInteraction {
+					Common::Enum::UserInterfaceInteraction {
 						Reason:Error.to_string(),
 					}
 				})?;

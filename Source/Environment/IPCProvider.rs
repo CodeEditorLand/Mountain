@@ -1,6 +1,6 @@
 //! # IPCProvider (Environment)
 //!
-//! Implements [`IPCProvider`](CommonLibrary::IPC::IPCProvider) for
+//! Implements [`IPC::Provider::Trait`](CommonLibrary::IPC::Provider::Trait) for
 //! `MountainEnvironment`. Serves as the IPC bridge between Mountain and
 //! extension sidecar processes (Cocoon), delegating all transport to the
 //! Vine gRPC client with JSON-RPC 2.0 over the wire.
@@ -12,7 +12,7 @@
 //!   content retrieval.
 //! - **Notification** (`SendNotificationToSideCar`) - fire-and-forget; used for
 //!   document changes, diagnostics, and UI events. Returns `Result<(),
-//!   CommonError>` indicating send success only.
+//!   Error::Common::Enum>` indicating send success only.
 //!
 //! ## VS Code reference
 //!
@@ -33,8 +33,9 @@
 //! - Latency/success-rate telemetry
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	IPC::IPCProvider::IPCProvider,
+	Error::Common,
+	IPC,
+	IPC::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -47,7 +48,7 @@ use super::MountainEnvironment::MountainEnvironment;
 // batch operations, request deduplication, connection health checking,
 // Unix domain socket support, latency/success-rate telemetry.
 #[async_trait]
-impl IPCProvider for MountainEnvironment {
+impl IPC::Provider::Trait for MountainEnvironment {
 	/// Sends a fire-and-forget notification to a specified sidecar.
 	async fn SendNotificationToSideCar(
 		&self,
@@ -57,11 +58,11 @@ impl IPCProvider for MountainEnvironment {
 		Method:String,
 
 		Parameters:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Client::SendNotification::Fn(SideCarIdentifier, Method, Parameters)
 			.await
 			.map_err(|Error| {
-				CommonError::IPCError { Description:Error.to_string() }
+				Common::Enum::IPCError { Description:Error.to_string() }
 			})
 	}
 
@@ -76,7 +77,7 @@ impl IPCProvider for MountainEnvironment {
 		Parameters:Value,
 
 		TimeoutMilliseconds:u64,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		Client::SendRequest::Fn(
 			&SideCarIdentifier,
 			Method,
@@ -85,7 +86,7 @@ impl IPCProvider for MountainEnvironment {
 		)
 		.await
 		.map_err(|Error| {
-			CommonError::IPCError { Description:Error.to_string() }
+			Common::Enum::IPCError { Description:Error.to_string() }
 		})
 	}
 }

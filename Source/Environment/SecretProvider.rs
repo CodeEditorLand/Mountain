@@ -1,6 +1,6 @@
 //! # SecretProvider (Environment)
 //!
-//! Implements the `SecretProvider` trait for `MountainEnvironment`. Contains
+//! Implements the `Secret::Provider::Trait` trait for `MountainEnvironment`. Contains
 //! the core logic for secure secret storage using the system keyring, powered
 //! by the `keyring` crate.
 //!
@@ -37,8 +37,9 @@
 //! - `vs/platform/secrets/electron-simulator/electronSecretStorage.ts`
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	Secret::SecretProvider::SecretProvider,
+	Error::Common,
+	Secret,
+	Secret::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
@@ -84,7 +85,7 @@ async fn IsAirAvailable(
 }
 
 #[async_trait]
-impl SecretProvider for MountainEnvironment {
+impl Secret::Provider::Trait for MountainEnvironment {
 	/// Retrieves a secret by reading from the OS keychain.
 	///
 	/// When `AirIntegration` is enabled, attempts to delegate to the Air
@@ -97,7 +98,7 @@ impl SecretProvider for MountainEnvironment {
 		ExtensionIdentifier:String,
 
 		Key:String,
-	) -> Result<Option<String>, CommonError> {
+	) -> Result<Option<String>, Common::Enum> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Getting secret for ext: '{}', key: '{}'",
@@ -157,7 +158,7 @@ impl SecretProvider for MountainEnvironment {
 			},
 
 			Err(Error) => {
-				return Err(CommonError::SecretsAccess {
+				return Err(Common::Enum::SecretsAccess {
 					Key:Key.clone(),
 					Reason:Error.to_string(),
 				});
@@ -170,7 +171,7 @@ impl SecretProvider for MountainEnvironment {
 			Err(KeyringError::NoEntry) => Ok(None),
 
 			Err(Error) => {
-				Err(CommonError::SecretsAccess {
+				Err(Common::Enum::SecretsAccess {
 					Key,
 					Reason:Error.to_string(),
 				})
@@ -191,7 +192,7 @@ impl SecretProvider for MountainEnvironment {
 		Key:String,
 
 		Value:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Storing secret for ext: '{}', key: '{}'",
@@ -252,7 +253,7 @@ impl SecretProvider for MountainEnvironment {
 			},
 
 			Err(Error) => {
-				return Err(CommonError::SecretsAccess {
+				return Err(Common::Enum::SecretsAccess {
 					Key:Key.clone(),
 					Reason:Error.to_string(),
 				});
@@ -260,7 +261,7 @@ impl SecretProvider for MountainEnvironment {
 		};
 
 		Entry.set_password(&Value).map_err(|Error| {
-			CommonError::SecretsAccess { Key, Reason:Error.to_string() }
+			Common::Enum::SecretsAccess { Key, Reason:Error.to_string() }
 		})
 	}
 
@@ -276,7 +277,7 @@ impl SecretProvider for MountainEnvironment {
 		ExtensionIdentifier:String,
 
 		Key:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"storage-verbose",
 			"[SecretProvider] Deleting secret for ext: '{}', key: '{}'",
@@ -336,7 +337,7 @@ impl SecretProvider for MountainEnvironment {
 			},
 
 			Err(Error) => {
-				return Err(CommonError::SecretsAccess {
+				return Err(Common::Enum::SecretsAccess {
 					Key:Key.clone(),
 					Reason:Error.to_string(),
 				});
@@ -347,7 +348,7 @@ impl SecretProvider for MountainEnvironment {
 			Ok(_) | Err(KeyringError::NoEntry) => Ok(()),
 
 			Err(Error) => {
-				Err(CommonError::SecretsAccess {
+				Err(Common::Enum::SecretsAccess {
 					Key,
 					Reason:Error.to_string(),
 				})
@@ -364,7 +365,7 @@ impl SecretProvider for MountainEnvironment {
 ///
 /// The `AirService` contract exposes no secret-fetch RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`CommonError::FeatureNotAvailable`], which
+/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`], which
 /// callers can distinguish from `Ok(None)` ("no secret"). A follow-up card
 /// should add `GetSecret` to `Element/Air/Proto/Air.proto` and wire this helper
 /// to it through a bounded, timeout-guarded client call.
@@ -375,7 +376,7 @@ async fn GetSecretFromAir(
 	ExtensionIdentifier:String,
 
 	Key:String,
-) -> Result<Option<String>, CommonError> {
+) -> Result<Option<String>, Common::Enum> {
 	dev_log!(
 		"storage",
 		"[SecretProvider] Fetching secret from Air: ext='{}', key='{}'",
@@ -389,7 +390,7 @@ async fn GetSecretFromAir(
 		 no GetSecret RPC; using the local keyring"
 	);
 
-	Err(CommonError::FeatureNotAvailable {
+	Err(Common::Enum::FeatureNotAvailable {
 		FeatureName:"AirService.GetSecret".to_string(),
 	})
 }
@@ -398,7 +399,7 @@ async fn GetSecretFromAir(
 ///
 /// The `AirService` contract exposes no secret-store RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`CommonError::FeatureNotAvailable`], which
+/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`], which
 /// callers can distinguish from a successful local write. A follow-up card
 /// should add `StoreSecret` to `Element/Air/Proto/Air.proto` and wire this
 /// helper to it through a bounded, timeout-guarded client call.
@@ -411,7 +412,7 @@ async fn StoreSecretToAir(
 	Key:String,
 
 	_Value:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"storage",
 		"[SecretProvider] Storing secret in Air: ext='{}', key='{}'",
@@ -425,7 +426,7 @@ async fn StoreSecretToAir(
 		 no StoreSecret RPC; using the local keyring"
 	);
 
-	Err(CommonError::FeatureNotAvailable {
+	Err(Common::Enum::FeatureNotAvailable {
 		FeatureName:"AirService.StoreSecret".to_string(),
 	})
 }
@@ -434,7 +435,7 @@ async fn StoreSecretToAir(
 ///
 /// The `AirService` contract exposes no secret-delete RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`CommonError::FeatureNotAvailable`], which
+/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`], which
 /// callers can distinguish from a successful idempotent local delete. A
 /// follow-up card should add `DeleteSecret` to `Element/Air/Proto/Air.proto`
 /// and wire this helper to it through a bounded, timeout-guarded client call.
@@ -445,7 +446,7 @@ async fn DeleteSecretFromAir(
 	ExtensionIdentifier:String,
 
 	Key:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"storage",
 		"[SecretProvider] Deleting secret from Air: ext='{}', key='{}'",
@@ -459,7 +460,7 @@ async fn DeleteSecretFromAir(
 		 has no DeleteSecret RPC; using the local keyring"
 	);
 
-	Err(CommonError::FeatureNotAvailable {
+	Err(Common::Enum::FeatureNotAvailable {
 		FeatureName:"AirService.DeleteSecret".to_string(),
 	})
 }
