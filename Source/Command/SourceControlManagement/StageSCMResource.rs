@@ -1,7 +1,7 @@
 //! Tauri command - stage / unstage a single resource. `Staged:true`
 //! runs `git add -- <path>`; `Staged:false` runs
 //! `git restore --staged -- <path>`. The resource may arrive as a
-//! `file://` URI (the SCM viewlet's serialised vscode.Uri) or a raw
+//! `file://` URI (the SCM viewlet's serialised vscode.URI) or a raw
 //! file-system path; both resolve to the same argv. The `--` separator
 //! keeps a path that looks like a flag from being parsed as one.
 

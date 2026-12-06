@@ -58,10 +58,10 @@ pub async fn ExecuteSCMCommand(
 		_ => return Err(format!("Unknown SCM command: {}", CommandName)),
 	};
 
-	let OperationId = format!("scm:{}", CommandName);
+	let OperationID = format!("scm:{}", CommandName);
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn(&OperationId, &GitArgs, Some(&Cwd)).await?;
+		RunGit::Fn(&OperationID, &GitArgs, Some(&Cwd)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({
