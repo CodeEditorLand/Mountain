@@ -29,7 +29,7 @@ pub struct ConnectionState {
 	pub LastActivity:Mutex<u64>,
 
 	/// Connection ID for distinguishing multiple connections
-	pub ConnectionId:String,
+	pub ConnectionID:String,
 
 	/// Connection timeout in seconds
 	pub TimeoutSeconds:u64,
@@ -49,12 +49,12 @@ impl ConnectionState {
 	/// Create a new connection state tracker
 	///
 	/// ## Parameters
-	/// - `ConnectionId`: Unique identifier for this connection
+	/// - `ConnectionID`: Unique identifier for this connection
 	/// - `TimeoutSeconds`: Connection timeout before marking as stale
 	///
 	/// ## Returns
 	/// New ConnectionState instance
-	pub fn New(ConnectionId:String, TimeoutSeconds:u64) -> Self {
+	pub fn New(ConnectionID:String, TimeoutSeconds:u64) -> Self {
 		Self {
 			Connected:AtomicBool::new(false),
 
@@ -62,7 +62,7 @@ impl ConnectionState {
 
 			LastActivity:Mutex::new(0),
 
-			ConnectionId,
+			ConnectionID,
 
 			TimeoutSeconds,
 		}
@@ -163,7 +163,7 @@ impl ConnectionState {
 		};
 
 		let event = ConnectionStatusEvent {
-			connection_id:self.ConnectionId.clone(),
+			connection_id:self.ConnectionID.clone(),
 
 			connected:Connected,
 
@@ -214,7 +214,7 @@ impl ConnectionState {
 		format!(
 			"Connection[id: {}, connected: {}, timed_out: {}, last_activity: \
 			 {}, timeout: {}s]",
-			self.ConnectionId,
+			self.ConnectionID,
 			connected,
 			timed_out,
 			last_activity,
@@ -243,7 +243,7 @@ mod tests {
 
 		// Cannot test actual initialization without Tauri AppHandle
 		// This test verifies the structure is correct
-		assert_eq!(State.ConnectionId, "test-connection-2");
+		assert_eq!(State.ConnectionID, "test-connection-2");
 
 		assert_eq!(State.TimeoutSeconds, 300);
 	}
