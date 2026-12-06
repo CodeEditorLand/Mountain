@@ -3,13 +3,13 @@
 //! Provides code completion suggestions
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::{
 		DTO::{
-			CompletionContextDTO::CompletionContextDTO,
-			PositionDTO::PositionDTO,
+			CompletionContext,
+			Position,
 		},
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		Registry,
 	},
 };
 use serde_json::Value;
@@ -44,10 +44,10 @@ pub(super) async fn provide_completions_impl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:PositionDTO = serde_json::from_value(position.clone())
+	let position_dto:Position::Struct = serde_json::from_value(position.clone())
 		.map_err(|error| format!("Failed to parse position: {}", error))?;
 
-	let context_dto:CompletionContextDTO =
+	let context_dto:CompletionContext::Struct =
 		serde_json::from_value(context.clone())
 			.map_err(|error| format!("Failed to parse context: {}", error))?;
 

@@ -5,9 +5,9 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	Environment::Requires,
+	Error::Common,
+	LanguageFeature::Registry,
 };
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry};
@@ -21,14 +21,14 @@ pub(super) async fn invoke_provider<F, T>(
 	handler:F,
 ) -> Result<Value, String>
 where
-	F: FnOnce(Arc<dyn LanguageFeatureProviderRegistry>) -> T,
-	T: std::future::Future<Output = Result<Value, CommonError>>, {
+	F: FnOnce(Arc<dyn Registry::Trait>) -> T,
+	T: std::future::Future<Output = Result<Value, Common::Enum>>, {
 	let run_time = application_handle
 		.state::<Arc<crate::RunTime::ApplicationRunTime::ApplicationRunTime>>()
 		.inner()
 		.clone();
 
-	let provider:Arc<dyn LanguageFeatureProviderRegistry> =
+	let provider:Arc<dyn Registry::Trait> =
 		run_time.Environment.Require();
 
 	let result = handler(provider).await.map_err(|error| error.to_string())?;

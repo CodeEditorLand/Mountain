@@ -3,10 +3,10 @@
 //! Finds all references to a symbol
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::{
-		DTO::PositionDTO::PositionDTO,
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		DTO::Position::Struct,
+		Registry,
 	},
 };
 use serde_json::Value;
@@ -41,7 +41,7 @@ pub(super) async fn provide_references_impl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:PositionDTO = serde_json::from_value(position.clone())
+	let position_dto:Position::Struct = serde_json::from_value(position.clone())
 		.map_err(|error| format!("Failed to parse position: {}", error))?;
 
 	// Context is passed as raw Value per trait signature

@@ -3,8 +3,8 @@
 //! Provides code actions (quick fixes and refactorings) for a code range
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	Error::Common,
+	LanguageFeature::Registry,
 };
 use serde_json::Value;
 use tauri::{AppHandle, Wry};

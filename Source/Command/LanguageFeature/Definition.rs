@@ -3,10 +3,10 @@
 //! Provides go-to-definition functionality
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::{
-		DTO::PositionDTO::PositionDTO,
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		DTO::Position::Struct,
+		Registry,
 	},
 };
 use serde_json::Value;
@@ -39,7 +39,7 @@ pub(super) async fn provide_definition_impl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:PositionDTO = serde_json::from_value(position.clone())
+	let position_dto:Position::Struct = serde_json::from_value(position.clone())
 		.map_err(|error| format!("Failed to parse position: {}", error))?;
 
 	invoke_provider(application_handle, |provider| {
