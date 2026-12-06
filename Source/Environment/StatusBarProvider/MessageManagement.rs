@@ -3,7 +3,7 @@
 //! Implementation of status bar temporary message handling for
 //! [`MountainEnvironment`]
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -17,7 +17,7 @@ pub(super) async fn set_status_bar_message_impl(
 	message_identifier:String,
 
 	text:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Setting status message '{}': {}",
@@ -31,7 +31,7 @@ pub(super) async fn set_status_bar_message_impl(
 			json!({ "id": message_identifier, "text": text }),
 		)
 		.map_err(|error| {
-			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
 		})
 }
 
@@ -40,7 +40,7 @@ pub(super) async fn dispose_status_bar_message_impl(
 	env:&MountainEnvironment,
 
 	message_identifier:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Disposing status message '{}'",
@@ -53,6 +53,6 @@ pub(super) async fn dispose_status_bar_message_impl(
 			json!({ "id": message_identifier }),
 		)
 		.map_err(|error| {
-			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
 		})
 }

@@ -4,9 +4,9 @@
 //! [`MountainEnvironment`]
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	IPC::SkyEvent::SkyEvent,
-	StatusBar::DTO::StatusBarEntryDTO::StatusBarEntryDTO,
+	Error::Common,
+	IPC::SkyEvent::Enum,
+	StatusBar::DTO::Entry::Struct,
 };
 use serde_json::json;
 use tauri::Emitter;
@@ -18,8 +18,8 @@ use crate::dev_log;
 pub(super) async fn set_status_bar_entry_impl(
 	env:&MountainEnvironment,
 
-	entry:StatusBarEntryDTO,
-) -> Result<(), CommonError> {
+	entry:Struct,
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Setting entry: {}",
@@ -51,7 +51,7 @@ pub(super) async fn set_status_bar_entry_impl(
 	env.ApplicationHandle
 		.emit(SkyEvent::StatusBarSetEntry.AsStr(), payload)
 		.map_err(|error| {
-			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
 		})
 }
 
@@ -60,7 +60,7 @@ pub(super) async fn dispose_status_bar_entry_impl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"lifecycle",
 		"[StatusBarProvider] Disposing entry: {}",
@@ -80,6 +80,6 @@ pub(super) async fn dispose_status_bar_entry_impl(
 			json!({ "id": entry_identifier }),
 		)
 		.map_err(|error| {
-			CommonError::UserInterfaceInteraction { Reason:error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
 		})
 }
