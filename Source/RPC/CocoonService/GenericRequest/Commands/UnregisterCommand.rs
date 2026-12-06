@@ -1,40 +1,41 @@
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+use CommonLibrary::Command::Executor;
+use CommonLibrary::Command::Executor::Trait as _;
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub async fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionId = Params
+	let ExtensionID = Params
 		.get("extensionId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
 		.to_string();
 
-	let CommandId = Params
+	let CommandID = Params
 		.get("commandId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
 		.to_string();
 
-	match Env.UnregisterCommand(ExtensionId, CommandId).await {
+	match Environment.UnregisterCommand(ExtensionID, CommandID).await {
 		Ok(()) => {
 			super::super::FileSystem::OkResponse(
-				RequestId,
+				RequestID,
 				&json!({ "success": true }),
 			)
 		},
 
 		Err(Error) => {
 			super::super::FileSystem::ErrResponse(
-				RequestId,
+				RequestID,
 				-32000,
 				Error.to_string(),
 			)
