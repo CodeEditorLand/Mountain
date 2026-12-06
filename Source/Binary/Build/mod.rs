@@ -24,7 +24,7 @@ pub mod Scheme;
 pub mod ServiceRegistry;
 
 /// Tauri commands and resolver for DNS lookups.
-pub mod DnsCommands;
+pub mod DNSCommands;
 
 /// TLS certificate lifecycle management (generation, renewal, trust store).
 pub mod CertificateManager;

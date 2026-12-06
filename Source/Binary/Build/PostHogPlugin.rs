@@ -18,7 +18,7 @@
 //! - `Constants` - `Authorize` / `Beam` / `Report` / `Brand` baked from
 //!   `.env.Land.PostHog`.
 //! - `Client::CLIENT` - `OnceLock<posthog_rs::Client>` singleton.
-//! - `DistinctId::Fn` - pinned-or-derived dev distinct id.
+//! - `DistinctID::Fn` - pinned-or-derived dev distinct id.
 //! - `CaptureAllowed::Fn` - `debug_assertions` && `Report != off`.
 
 pub mod CaptureError;
@@ -39,4 +39,4 @@ pub(crate) mod Client;
 
 pub(crate) mod Constants;
 
-pub(crate) mod DistinctId;
+pub(crate) mod DistinctID;

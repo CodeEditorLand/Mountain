@@ -7,11 +7,11 @@
 //! the file names so the `invoke_handler!` registration in
 //! `Binary/Main/Entry.rs` is a 1:1 mapping.
 
-pub mod DnsHealthStatus;
+pub mod DNSHealthStatus;
 
-pub mod DnsResolutionResult;
+pub mod DNSResolutionResult;
 
-pub mod DnsServerInfo;
+pub mod DNSServerInfo;
 
 pub mod ForwardAllowList;
 
@@ -39,16 +39,16 @@ pub mod dns_test_resolution;
 mod tests {
 
 	use super::{
-		DnsHealthStatus::DnsHealthStatus,
-		DnsResolutionResult::DnsResolutionResult,
-		DnsServerInfo::DnsServerInfo,
+		DNSHealthStatus::DNSHealthStatus,
+		DNSResolutionResult::DNSResolutionResult,
+		DNSServerInfo::DNSServerInfo,
 		ForwardAllowList::ForwardAllowList,
 		ZoneRecord::ZoneRecord,
 	};
 
 	#[test]
-	fn DnsServerInfoSerialization() {
-		let info = DnsServerInfo {
+	fn DNSServerInfoSerialization() {
+		let info = DNSServerInfo {
 			port:5380,
 
 			is_running:true,
@@ -58,7 +58,7 @@ mod tests {
 
 		let json = serde_json::to_string(&info).unwrap();
 
-		let deserialized:DnsServerInfo = serde_json::from_str(&json).unwrap();
+		let deserialized:DNSServerInfo = serde_json::from_str(&json).unwrap();
 
 		assert_eq!(deserialized.port, 5380);
 
@@ -109,8 +109,8 @@ mod tests {
 	}
 
 	#[test]
-	fn DnsHealthStatusSerialization() {
-		let health = DnsHealthStatus {
+	fn DNSHealthStatusSerialization() {
+		let health = DNSHealthStatus {
 			server_status:"running".to_string(),
 
 			zone_status:"active".to_string(),
@@ -122,7 +122,7 @@ mod tests {
 
 		let json = serde_json::to_string(&health).unwrap();
 
-		let deserialized:DnsHealthStatus = serde_json::from_str(&json).unwrap();
+		let deserialized:DNSHealthStatus = serde_json::from_str(&json).unwrap();
 
 		assert_eq!(deserialized.server_status, "running");
 
@@ -134,8 +134,8 @@ mod tests {
 	}
 
 	#[test]
-	fn DnsResolutionResultSerialization() {
-		let result = DnsResolutionResult {
+	fn DNSResolutionResultSerialization() {
+		let result = DNSResolutionResult {
 			domain:"code.editor.land.".to_string(),
 
 			record_type:"A".to_string(),
@@ -151,7 +151,7 @@ mod tests {
 
 		let json = serde_json::to_string(&result).unwrap();
 
-		let deserialized:DnsResolutionResult =
+		let deserialized:DNSResolutionResult =
 			serde_json::from_str(&json).unwrap();
 
 		assert_eq!(deserialized.domain, "code.editor.land.");

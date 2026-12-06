@@ -40,7 +40,7 @@ const OTLP_HOST:&str = "127.0.0.1:4318";
 ///
 /// Returns `None` for unknown extensions so the plugin's `asset.mime_type`
 /// fallback still applies (images, WASM, etc.).
-fn MimeFromUrl(Url:&str) -> Option<&'static str> {
+fn MimeFromURL(Url:&str) -> Option<&'static str> {
 	// Strip query string / fragment before extension match.
 	let Path = Url.split(['?', '#']).next().unwrap_or(Url);
 
@@ -217,10 +217,10 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 		}
 
 		// Monorepo dev: Target/<profile>/<bin> → ../../../Sky/Target/
-		let Repo = Parent.join("../../../Sky/Target");
+		let Repository = Parent.join("../../../Sky/Target");
 
-		if Repo.exists() {
-			return Repo.canonicalize().ok().or(Some(Repo));
+		if Repository.exists() {
+			return Repository.canonicalize().ok().or(Some(Repository));
 		}
 
 		None
@@ -291,7 +291,7 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`
 			// before invoking the on_request callback, but the user-set
 			// value via `add_header` overrides it (HashMap insert).
-			if let Some(Mime) = MimeFromUrl(Url) {
+			if let Some(Mime) = MimeFromURL(Url) {
 				Response.add_header("Content-Type", Mime);
 			}
 		})

@@ -2,7 +2,7 @@
 //!
 //! Creates and configures the main application window.
 
-use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
+use tauri::{App, WebviewURL, WebviewWindow, WebviewWindowBuilder, Wry};
 
 use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
 
@@ -11,7 +11,7 @@ use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as Read
 /// # Arguments
 ///
 /// * `Application` - The Tauri application instance
-/// * `LocalhostUrl` - The localhost URL for the webview content
+/// * `LocalhostURL` - The localhost URL for the webview content
 ///
 /// # Returns
 ///
@@ -33,7 +33,7 @@ use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as Read
 pub fn WindowBuild(
 	Application:&mut App,
 
-	LocalhostUrl:String,
+	LocalhostURL:String,
 ) -> tauri::WebviewWindow<Wry> {
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
@@ -45,10 +45,10 @@ pub fn WindowBuild(
 	// has to boot twice and the second pass often loses references
 	// to the first). Using `?folder=...` in the initial URL skips
 	// that destructive round-trip.
-	let InitialUrl = BuildInitialUrl(&LocalhostUrl);
+	let InitialURL = BuildInitialURL(&LocalhostURL);
 
-	let WindowUrl = WebviewUrl::External(
-		InitialUrl.parse().expect("FATAL: Failed to parse initial webview URL"),
+	let WindowURL = WebviewURL::External(
+		InitialURL.parse().expect("FATAL: Failed to parse initial webview URL"),
 	);
 
 	// Configure window builder with base settings.
@@ -119,7 +119,7 @@ pub fn WindowBuild(
 	})();"#;
 
 	let mut WindowBuilder =
-		WebviewWindowBuilder::new(Application, "main", WindowUrl)
+		WebviewWindowBuilder::new(Application, "main", WindowURL)
 			.use_https_scheme(false)
 			.initialization_script(TauriDiagnosticScript)
 			.initialization_script(WkUndoSuppressScript)
@@ -256,9 +256,9 @@ pub fn WindowBuild(
 /// the file is missing, malformed, or has no resolvable path.
 ///
 /// The returned string is already URL-encoded and safe to feed to
-/// `WebviewUrl::External`.
-fn BuildInitialUrl(LocalhostUrl:&str) -> String {
-	let Base = format!("{}/index.html", LocalhostUrl);
+/// `WebviewURL::External`.
+fn BuildInitialURL(LocalhostURL:&str) -> String {
+	let Base = format!("{}/index.html", LocalhostURL);
 
 	let Recent = match ReadRecentlyOpened() {
 		Ok(Value) => Value,
@@ -283,12 +283,12 @@ fn BuildInitialUrl(LocalhostUrl:&str) -> String {
 		// historical `folderUri` / `workspace.configPath` shapes are kept
 		// as fallbacks so imported profiles and third-party writers keep
 		// working.
-		if let Some(Uri) = Entry.get("uri").and_then(|V| V.as_str()) {
-			return Some(Uri.to_string());
+		if let Some(URI) = Entry.get("uri").and_then(|V| V.as_str()) {
+			return Some(URI.to_string());
 		}
 
-		if let Some(Uri) = Entry.get("folderUri").and_then(|V| V.as_str()) {
-			return Some(Uri.to_string());
+		if let Some(URI) = Entry.get("folderUri").and_then(|V| V.as_str()) {
+			return Some(URI.to_string());
 		}
 
 		if let Some(Path) = Entry
@@ -354,5 +354,5 @@ fn BuildInitialUrl(LocalhostUrl:&str) -> String {
 		.append_pair("folder", &Normalised)
 		.finish();
 
-	format!("{}/?{}", LocalhostUrl, Encoded)
+	format!("{}/?{}", LocalhostURL, Encoded)
 }

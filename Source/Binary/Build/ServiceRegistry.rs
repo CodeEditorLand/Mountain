@@ -41,7 +41,7 @@ use std::{
 	sync::{Arc, RwLock},
 };
 
-use http::{Request as HttpRequest, Response as HttpResponse, header};
+use http::{Request as HTTPRequest, Response as HTTPResponse, header};
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,

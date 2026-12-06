@@ -46,8 +46,8 @@ use tauri::http::{
 use super::ServiceRegistry::ServiceRegistry;
 use crate::dev_log;
 
-#[path = "Scheme/ForwardHttpRequest.rs"]
-pub mod ForwardHttpRequest;
+#[path = "Scheme/ForwardHTTPRequest.rs"]
+pub mod ForwardHTTPRequest;
 
 #[path = "Scheme/LandSchemeHandler.rs"]
 pub mod LandSchemeHandler;
@@ -55,8 +55,8 @@ pub mod LandSchemeHandler;
 #[path = "Scheme/MimeFromExtension.rs"]
 pub mod MimeFromExtension;
 
-#[path = "Scheme/ParseHttpResponse.rs"]
-pub mod ParseHttpResponse;
+#[path = "Scheme/ParseHTTPResponse.rs"]
+pub mod ParseHTTPResponse;
 
 #[path = "Scheme/VscodeFileSchemeHandlerInner.rs"]
 pub mod VscodeFileSchemeHandlerInner;
@@ -99,7 +99,7 @@ fn get_service_registry() -> Option<ServiceRegistry> {
 /// This struct holds the DNS server port number and is managed by Tauri
 /// as application state, making it accessible to Tauri commands.
 #[derive(Clone, Debug)]
-pub struct DnsPort(pub u16);
+pub struct DNSPort(pub u16);
 
 /// Cache entry for static asset caching
 #[derive(Clone)]
@@ -362,7 +362,7 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// Handles `land://` custom protocol requests asynchronously
 ///
 /// This is the asynchronous version of `land_scheme_handler` that uses
-/// Tauri's `UriSchemeResponder` to respond asynchronously, allowing the
+/// Tauri's `URISchemeResponder` to respond asynchronously, allowing the
 /// request processing to happen in a separate thread.
 ///
 /// This is the recommended handler for production use as it provides better
@@ -394,11 +394,11 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// Tauri 2.x's async scheme handler API requires specific runtime setup.
 /// The thread-based approach works correctly and is production-ready.
 pub fn land_scheme_handler_async<R:tauri::Runtime>(
-	_ctx:tauri::UriSchemeContext<'_, R>,
+	_ctx:tauri::URISchemeContext<'_, R>,
 
 	request:tauri::http::request::Request<Vec<u8>>,
 
-	responder:tauri::UriSchemeResponder,
+	responder:tauri::URISchemeResponder,
 ) {
 	// Spawn a new thread to handle the request asynchronously
 	std::thread::spawn(move || {
