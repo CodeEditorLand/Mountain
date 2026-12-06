@@ -23,7 +23,9 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Terminal::TerminalProvider::TerminalProvider;
+use CommonLibrary::Terminal;
+
+use CommonLibrary::Terminal::Provider::Trait as _;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
