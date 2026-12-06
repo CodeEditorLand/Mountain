@@ -37,12 +37,14 @@ use std::{
 	time::Duration,
 };
 
-use CommonLibrary::ExtensionManagement::ExtensionManagementService::ExtensionManagementService;
+use CommonLibrary::ExtensionManagement;
+
+use CommonLibrary::ExtensionManagement::Service::Trait as _;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::UriComponents::Normalize::Fn as NormalizeUri,
+	IPC::URIComponents::Normalize::Fn as NormalizeURI,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -209,9 +211,9 @@ pub async fn Fn(
 				.unwrap_or("unknown")
 				.to_string();
 
-			let Id = format!("{}.{}", Publisher, Name);
+			let ID = format!("{}.{}", Publisher, Name);
 
-			let Location = NormalizeUri(Manifest.get("extensionLocation"));
+			let Location = NormalizeURI(Manifest.get("extensionLocation"));
 
 			let mut Manifest = match Manifest {
 				Value::Object(_) => Manifest,
@@ -234,7 +236,7 @@ pub async fn Fn(
 			Some(json!({
 				"type": ExtensionType,
 				"isBuiltin": IsBuiltin,
-				"identifier": { "id": Id },
+				"identifier": { "id": ID },
 				"manifest": Manifest,
 				"location": Location,
 				"targetPlatform": "undefined",

@@ -18,7 +18,7 @@ use crate::{
 			ExtensionsGetInstalled::Fn as ExtensionsGetInstalled,
 			ExtensionsIsActive::Fn as ExtensionsIsActive,
 		},
-		Utilities::JsonValueHelpers::arg_string,
+		Utilities::JSONValueHelpers::arg_string,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -46,19 +46,19 @@ pub(crate) async fn route(
 			Some(ExtensionsIsActive(RunTime.clone(), Arguments).await)
 		},
 
-		// `extensions:activate(extensionId)` - send `$activateByEvent`
+		// `extensions:activate(extensionID)` - send `$activateByEvent`
 		// to Cocoon so the extension host starts the extension.
 		"extensions:activate" => {
-			let ExtensionId = arg_string(&Arguments, 0);
+			let ExtensionID = arg_string(&Arguments, 0);
 
-			dev_log!("extensions", "extensions:activate id={}", ExtensionId);
+			dev_log!("extensions", "extensions:activate id={}", ExtensionID);
 
-			if ExtensionId.is_empty() {
+			if ExtensionID.is_empty() {
 				Some(Ok(Value::Null))
 			} else {
 				let Notification = json!({
-					"event": format!("onCustom:{}", ExtensionId),
-					"extensionId": ExtensionId,
+					"event": format!("onCustom:{}", ExtensionID),
+					"extensionId": ExtensionID,
 				});
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
@@ -86,7 +86,7 @@ pub(crate) async fn route(
 			let ArgsSummary = Arguments
 				.iter()
 				.enumerate()
-				.map(|(Idx, V)| {
+				.map(|(Index, V)| {
 					let Preview = serde_json::to_string(V).unwrap_or_default();
 
 					let Trimmed = if Preview.len() > 180 {
@@ -102,7 +102,7 @@ pub(crate) async fn route(
 						Preview
 					};
 
-					format!("[{}]={}", Idx, Trimmed)
+					format!("[{}]={}", Index, Trimmed)
 				})
 				.collect::<Vec<_>>()
 				.join(" ");
@@ -238,16 +238,16 @@ pub(crate) async fn route(
 
 		// `extensions:reinstall` - no gallery, return minimal envelope.
 		"extensions:reinstall" => {
-			let ExtId = arg_string(&Arguments, 0);
+			let ExtID = arg_string(&Arguments, 0);
 
 			dev_log!(
 				"extensions",
 				"extensions:reinstall {} (no-op: no gallery)",
-				ExtId
+				ExtID
 			);
 
 			Some(Ok(
-				serde_json::json!({ "identifier": { "id": ExtId }, "version": "0.0.0", "type": 0 }),
+				serde_json::json!({ "identifier": { "id": ExtID }, "version": "0.0.0", "type": 0 }),
 			))
 		},
 

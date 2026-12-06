@@ -6,7 +6,9 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::ExtensionManagement::ExtensionManagementService::ExtensionManagementService;
+use CommonLibrary::ExtensionManagement;
+
+use CommonLibrary::ExtensionManagement::Service::Trait as _;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -16,7 +18,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Id = Arguments
+	let ID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or_else(|| {
@@ -26,7 +28,7 @@ pub async fn Fn(
 		.to_string();
 
 	let Extension =
-		RunTime.Environment.GetExtension(Id).await.map_err(|Error| {
+		RunTime.Environment.GetExtension(ID).await.map_err(|Error| {
 			format!("extensions:isActive failed: {}", Error)
 		})?;
 
