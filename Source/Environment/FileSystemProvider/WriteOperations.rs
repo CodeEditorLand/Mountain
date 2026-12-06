@@ -28,8 +28,8 @@
 use std::path::PathBuf;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	FileSystem::DTO::FileTypeDTO::FileTypeDTO,
+	Error::Common,
+	FileSystem::DTO::Type,
 };
 use tokio::fs;
 
@@ -46,13 +46,13 @@ pub(super) async fn write_file_impl(
 	create:bool,
 
 	overwrite:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that Content is not excessively large to prevent memory issues
 	if content.len() > 1024 * 1024 * 1024 {
 		// 1 GB limit
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Content".to_string(),
 			Reason:"Content exceeds maximum size limit of 1GB".to_string(),
 		});
@@ -61,18 +61,18 @@ pub(super) async fn write_file_impl(
 	let path_exists = fs::try_exists(path).await.unwrap_or(false);
 
 	if path_exists && !overwrite {
-		return Err(CommonError::FileSystemFileExists(path.clone()));
+		return Err(Common::Enum::FileSystemFileExists(path.clone()));
 	}
 
 	if !path_exists && !create {
-		return Err(CommonError::FileSystemNotFound(path.clone()));
+		return Err(Common::Enum::FileSystemNotFound(path.clone()));
 	}
 
 	// Create parent directories if they don't exist
 	if let Some(parent_directory) = path.parent() {
 		if !fs::try_exists(parent_directory).await.unwrap_or(false) {
 			fs::create_dir_all(parent_directory).await.map_err(|error| {
-				CommonError::FromStandardIOError(
+				Common::Enum::FromStandardIOError(
 					error,
 					parent_directory.to_path_buf(),
 					"WriteFile.CreateParent",
@@ -82,7 +82,7 @@ pub(super) async fn write_file_impl(
 	}
 
 	fs::write(path, &content).await.map_err(|error| {
-		CommonError::FromStandardIOError(error, path.clone(), "WriteFile")
+		Common::Enum::FromStandardIOError(error, path.clone(), "WriteFile")
 	})?;
 
 	// Implement atomic write pattern to prevent partial writes and data
@@ -106,7 +106,7 @@ pub(super) async fn create_directory_impl(
 	path:&PathBuf,
 
 	recursive:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that parent path doesn't point to a file
@@ -116,7 +116,7 @@ pub(super) async fn create_directory_impl(
 		if fs::try_exists(parent_path).await.unwrap_or(false) {
 			let parent_metadata =
 				fs::metadata(parent_path).await.map_err(|error| {
-					CommonError::FromStandardIOError(
+					Common::Enum::FromStandardIOError(
 						error,
 						parent_path.to_path_buf(),
 						"CreateDirectory.ParentStat",
@@ -124,7 +124,7 @@ pub(super) async fn create_directory_impl(
 				})?;
 
 			if parent_metadata.is_file() {
-				return Err(CommonError::InvalidArgument {
+				return Err(Common::Enum::InvalidArgument {
 					ArgumentName:"Path".to_string(),
 					Reason:format!(
 						"Cannot create directory: parent path is a file: {}",
@@ -142,7 +142,7 @@ pub(super) async fn create_directory_impl(
 	};
 
 	operation.map_err(|error| {
-		CommonError::FromStandardIOError(error, path.clone(), "CreateDirectory")
+		Common::Enum::FromStandardIOError(error, path.clone(), "CreateDirectory")
 	})
 }
 
@@ -155,7 +155,7 @@ pub(super) async fn delete_impl(
 	recursive:bool,
 
 	_use_trash:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// A full implementation would use the `trash` crate if `UseTrash` is true.
@@ -172,7 +172,7 @@ pub(super) async fn delete_impl(
 			};
 
 			operation.map_err(|error| {
-				CommonError::FromStandardIOError(error, path.clone(), "Delete")
+				Common::Enum::FromStandardIOError(error, path.clone(), "Delete")
 			})
 		},
 
@@ -180,7 +180,7 @@ pub(super) async fn delete_impl(
 		Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
 
 		Err(error) => {
-			Err(CommonError::FromStandardIOError(
+			Err(Common::Enum::FromStandardIOError(
 				error,
 				path.clone(),
 				"Delete.Stat",
@@ -198,17 +198,17 @@ pub(super) async fn rename_impl(
 	target:&PathBuf,
 
 	overwrite:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, source)?;
 
 	Utility::PathSecurity::Fn(&env.ApplicationState, target)?;
 
 	if !overwrite && fs::try_exists(target).await.unwrap_or(false) {
-		return Err(CommonError::FileSystemFileExists(target.clone()));
+		return Err(Common::Enum::FileSystemFileExists(target.clone()));
 	}
 
 	fs::rename(source, target).await.map_err(|error| {
-		CommonError::FromStandardIOError(error, source.clone(), "Rename")
+		Common::Enum::FromStandardIOError(error, source.clone(), "Rename")
 	})
 }
 
@@ -221,14 +221,14 @@ pub(super) async fn copy_impl(
 	target:&PathBuf,
 
 	overwrite:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, source)?;
 
 	Utility::PathSecurity::Fn(&env.ApplicationState, target)?;
 
 	// Validate that source exists
 	if !fs::try_exists(source).await.unwrap_or(false) {
-		return Err(CommonError::FileSystemNotFound(source.clone()));
+		return Err(Common::Enum::FileSystemNotFound(source.clone()));
 	}
 
 	// Call stat_file_impl from the ReadOperations module
@@ -236,21 +236,21 @@ pub(super) async fn copy_impl(
 		super::ReadOperations::stat_file_impl(env, source).await?;
 
 	let SourceIsDir =
-		(source_metadata.FileType & FileTypeDTO::Directory as u8) != 0;
+		(source_metadata.FileType & Type::Enum::Directory as u8) != 0;
 
 	// Prevent copying file/dir to itself (which would truncate or
 	// recursively explode).
 	if fs::canonicalize(source).await.ok().as_ref()
 		== fs::canonicalize(target).await.ok().as_ref()
 	{
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Target".to_string(),
 			Reason:"Cannot copy file to itself".to_string(),
 		});
 	}
 
 	if !overwrite && fs::try_exists(target).await.unwrap_or(false) {
-		return Err(CommonError::FileSystemFileExists(target.clone()));
+		return Err(Common::Enum::FileSystemFileExists(target.clone()));
 	}
 
 	// Create target parent directory if needed (works for both file
@@ -259,7 +259,7 @@ pub(super) async fn copy_impl(
 	if let Some(target_parent) = target.parent() {
 		if !fs::try_exists(target_parent).await.unwrap_or(false) {
 			fs::create_dir_all(target_parent).await.map_err(|error| {
-				CommonError::FromStandardIOError(
+				Common::Enum::FromStandardIOError(
 					error,
 					target_parent.to_path_buf(),
 					"Copy.CreateTargetParent",
@@ -280,7 +280,7 @@ pub(super) async fn copy_impl(
 	}
 
 	fs::copy(source, target).await.map(|_| ()).map_err(|error| {
-		CommonError::FromStandardIOError(error, source.clone(), "Copy")
+		Common::Enum::FromStandardIOError(error, source.clone(), "Copy")
 	})
 }
 
@@ -295,11 +295,11 @@ async fn copy_directory_recursive(
 	target:&PathBuf,
 
 	overwrite:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	// Pre-create the top-level target dir.
 	if !fs::try_exists(target).await.unwrap_or(false) {
 		fs::create_dir(target).await.map_err(|error| {
-			CommonError::FromStandardIOError(
+			Common::Enum::FromStandardIOError(
 				error,
 				target.clone(),
 				"Copy.CreateTargetRoot",
@@ -312,7 +312,7 @@ async fn copy_directory_recursive(
 
 	while let Some((SrcDir, DstDir)) = Stack.pop() {
 		let mut Entries = fs::read_dir(&SrcDir).await.map_err(|error| {
-			CommonError::FromStandardIOError(
+			Common::Enum::FromStandardIOError(
 				error,
 				SrcDir.clone(),
 				"Copy.ReadDir",
@@ -320,7 +320,7 @@ async fn copy_directory_recursive(
 		})?;
 
 		while let Some(Entry) = Entries.next_entry().await.map_err(|error| {
-			CommonError::FromStandardIOError(
+			Common::Enum::FromStandardIOError(
 				error,
 				SrcDir.clone(),
 				"Copy.NextEntry",
@@ -333,7 +333,7 @@ async fn copy_directory_recursive(
 			let DstPath = DstDir.join(&Name);
 
 			let FileType = Entry.file_type().await.map_err(|error| {
-				CommonError::FromStandardIOError(
+				Common::Enum::FromStandardIOError(
 					error,
 					SrcPath.clone(),
 					"Copy.FileType",
@@ -343,7 +343,7 @@ async fn copy_directory_recursive(
 			if FileType.is_dir() {
 				if !fs::try_exists(&DstPath).await.unwrap_or(false) {
 					fs::create_dir(&DstPath).await.map_err(|error| {
-						CommonError::FromStandardIOError(
+						Common::Enum::FromStandardIOError(
 							error,
 							DstPath.clone(),
 							"Copy.CreateSubDir",
@@ -355,11 +355,11 @@ async fn copy_directory_recursive(
 			} else {
 				if !overwrite && fs::try_exists(&DstPath).await.unwrap_or(false)
 				{
-					return Err(CommonError::FileSystemFileExists(DstPath));
+					return Err(Common::Enum::FileSystemFileExists(DstPath));
 				}
 
 				fs::copy(&SrcPath, &DstPath).await.map_err(|error| {
-					CommonError::FromStandardIOError(
+					Common::Enum::FromStandardIOError(
 						error,
 						SrcPath.clone(),
 						"Copy.CopyFile",
@@ -377,7 +377,7 @@ pub(super) async fn create_file_impl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	// Use WriteFile with an empty Vec, ensuring creation without overwrite.
 	// This ensures proper parent directory creation and path validation.
 	write_file_impl(env, path, vec![], true, false).await

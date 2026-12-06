@@ -22,10 +22,10 @@
 use std::path::PathBuf;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	FileSystem::DTO::{
-		FileSystemStatDTO::FileSystemStatDTO,
-		FileTypeDTO::FileTypeDTO,
+		DTO::Stat,
+		Type::Enum::FileTypeDTO,
 	},
 };
 use tokio::fs;
@@ -37,23 +37,23 @@ pub(super) async fn read_file_impl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<Vec<u8>, CommonError> {
+) -> Result<Vec<u8>, Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a file, not a directory
 	let metadata = fs::metadata(path).await.map_err(|error| {
-		CommonError::FromStandardIOError(error, path.clone(), "ReadFile.Stat")
+		Common::Enum::FromStandardIOError(error, path.clone(), "ReadFile.Stat")
 	})?;
 
 	if metadata.is_dir() {
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!("Cannot read directory as file: {}", path.display()),
 		});
 	}
 
 	fs::read(path).await.map_err(|error| {
-		CommonError::FromStandardIOError(error, path.clone(), "ReadFile")
+		Common::Enum::FromStandardIOError(error, path.clone(), "ReadFile")
 	})
 }
 
@@ -62,26 +62,26 @@ pub(super) async fn stat_file_impl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<FileSystemStatDTO, CommonError> {
+) -> Result<Stat::Struct, Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	let metadata = fs::metadata(path).await.map_err(|error| {
-		CommonError::FromStandardIOError(error, path.clone(), "StatFile")
+		Common::Enum::FromStandardIOError(error, path.clone(), "StatFile")
 	})?;
 
 	let mut file_type = 0_u8;
 
 	if metadata.is_file() {
-		file_type |= FileTypeDTO::File as u8;
+		file_type |= Type::Enum::File as u8;
 	}
 
 	if metadata.is_dir() {
-		file_type |= FileTypeDTO::Directory as u8;
+		file_type |= Type::Enum::Directory as u8;
 	}
 
 	// Check for symbolic link separately using symlink_metadata()
 	let file_type_raw = fs::symlink_metadata(path).await.map_err(|error| {
-		CommonError::FromStandardIOError(
+		Common::Enum::FromStandardIOError(
 			error,
 			path.clone(),
 			"StatFile.FileType",
@@ -89,7 +89,7 @@ pub(super) async fn stat_file_impl(
 	})?;
 
 	if file_type_raw.is_symlink() {
-		file_type |= FileTypeDTO::SymbolicLink as u8;
+		file_type |= Type::Enum::SymbolicLink as u8;
 	}
 
 	// Note: Windows typically doesn't support creation_time, handle gracefully
@@ -103,7 +103,7 @@ pub(super) async fn stat_file_impl(
 				.map_or(0, |duration| duration.as_millis() as u64)
 		};
 
-	Ok(FileSystemStatDTO {
+	Ok(Stat::Struct {
 		FileType:file_type,
 
 		CreationTime:get_milli_timestamp(metadata.created()),
@@ -128,12 +128,12 @@ pub(super) async fn read_directory_impl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
-) -> Result<Vec<(String, FileTypeDTO)>, CommonError> {
+) -> Result<Vec<(String, Type::Enum)>, Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that the path exists and is a directory
 	let metadata = fs::metadata(path).await.map_err(|error| {
-		CommonError::FromStandardIOError(
+		Common::Enum::FromStandardIOError(
 			error,
 			path.clone(),
 			"ReadDirectory.Stat",
@@ -141,7 +141,7 @@ pub(super) async fn read_directory_impl(
 	})?;
 
 	if !metadata.is_dir() {
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!(
 				"Cannot read directory: path is not a directory: {}",
@@ -153,12 +153,12 @@ pub(super) async fn read_directory_impl(
 	let mut entries = Vec::new();
 
 	let mut read_dir = fs::read_dir(path).await.map_err(|error| {
-		CommonError::FromStandardIOError(error, path.clone(), "ReadDirectory")
+		Common::Enum::FromStandardIOError(error, path.clone(), "ReadDirectory")
 	})?;
 
 	while let Some(entry_result) =
 		read_dir.next_entry().await.map_err(|error| {
-			CommonError::FromStandardIOError(
+			Common::Enum::FromStandardIOError(
 				error,
 				path.clone(),
 				"ReadDirectory.NextEntry",
@@ -170,17 +170,17 @@ pub(super) async fn read_directory_impl(
 		let file_type = match entry_result.file_type().await {
 			Ok(ft) => {
 				if ft.is_symlink() {
-					FileTypeDTO::SymbolicLink
+					Type::Enum::SymbolicLink
 				} else if ft.is_dir() {
-					FileTypeDTO::Directory
+					Type::Enum::Directory
 				} else if ft.is_file() {
-					FileTypeDTO::File
+					Type::Enum::File
 				} else {
-					FileTypeDTO::Unknown
+					Type::Enum::Unknown
 				}
 			},
 
-			Err(_) => FileTypeDTO::Unknown,
+			Err(_) => Type::Enum::Unknown,
 		};
 
 		entries.push((file_name, file_type));
