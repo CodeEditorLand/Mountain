@@ -3,7 +3,7 @@
 //! the timeout fires; only the receiver gives up. Used during
 //! recovery where a hung repair must not stall the main runtime.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::dev_log;
 
@@ -14,9 +14,9 @@ pub fn Fn<T, F>(
 	TimeoutMs:u64,
 
 	OperationName:&str,
-) -> Result<T, CommonError>
+) -> Result<T, Common::Enum>
 where
-	F: FnOnce() -> Result<T, CommonError> + Send + 'static,
+	F: FnOnce() -> Result<T, Common::Enum> + Send + 'static,
 	T: Send + 'static, {
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
@@ -35,7 +35,7 @@ where
 				TimeoutMs
 			);
 
-			Err(CommonError::Unknown {
+			Err(Common::Enum::Unknown {
 				Description:format!("Operation '{}' timed out", OperationName),
 			})
 		},

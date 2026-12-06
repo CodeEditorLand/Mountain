@@ -3,7 +3,7 @@
 //! sleep yields the runtime so other work can proceed during the
 //! retry window. Final failure surfaces the last error verbatim.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::dev_log;
 
@@ -14,9 +14,9 @@ pub async fn Fn<F, T>(
 	MaxAttempts:u32,
 
 	OperationName:&str,
-) -> Result<T, CommonError>
+) -> Result<T, Common::Enum>
 where
-	F: Fn() -> Result<T, CommonError> + Send, {
+	F: Fn() -> Result<T, Common::Enum> + Send, {
 	let mut Attempt = 0;
 
 	let mut DelayMs:u64 = 100;
@@ -50,7 +50,7 @@ where
 		}
 	}
 
-	Err(CommonError::Unknown {
+	Err(Common::Enum::Unknown {
 		Description:format!(
 			"Failed to recover state for '{}' after {} attempts",
 			OperationName, MaxAttempts
