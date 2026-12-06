@@ -6,21 +6,21 @@ use ::Vine::Generated::GenericResponse;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let Handle = Params.get("handle").and_then(|V| V.as_u64()).unwrap_or(0);
 
-	let Html =
+	let HTMLString =
 		Params.get("html").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
-		json!({ "handle": Handle, "html": Html }),
+		json!({ "handle": Handle, "html": HTMLString }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestId, &json!({ "success": true }))
+	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
 }

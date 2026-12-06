@@ -6,13 +6,13 @@ use ::Vine::Generated::GenericResponse;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Id =
+	let ID =
 		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Text =
@@ -24,10 +24,10 @@ pub fn Fn(
 		.unwrap_or("")
 		.to_string();
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
-		json!({ "id": Id, "text": Text, "tooltip": Tooltip }),
+		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestId, &json!({ "itemId": Id }))
+	super::super::FileSystem::OkResponse(RequestID, &json!({ "itemId": ID }))
 }

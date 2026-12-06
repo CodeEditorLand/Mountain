@@ -1,7 +1,7 @@
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::UserInterface::{
-	DTO::MessageSeverity::MessageSeverity,
+	DTO::Severity,
 	UserInterfaceProvider::UserInterfaceProvider,
 };
 use ::Vine::Generated::GenericResponse;
@@ -9,11 +9,11 @@ use ::Vine::Generated::GenericResponse;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub async fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 
 	Severity:MessageSeverity,
 ) -> Response<GenericResponse> {
@@ -28,21 +28,21 @@ pub async fn Fn(
 		.cloned()
 		.filter(|V| V.is_array() && !V.as_array().unwrap().is_empty());
 
-	match Env.ShowMessage(Severity, Message, Items).await {
+	match Environment.ShowMessage(Severity, Message, Items).await {
 		Ok(Some(Selected)) => {
 			super::super::FileSystem::OkResponse(
-				RequestId,
+				RequestID,
 				&json!({ "selectedItem": Selected }),
 			)
 		},
 
 		Ok(None) => {
-			super::super::FileSystem::OkResponse(RequestId, &Value::Null)
+			super::super::FileSystem::OkResponse(RequestID, &Value::Null)
 		},
 
 		Err(Error) => {
 			super::super::FileSystem::ErrResponse(
-				RequestId,
+				RequestID,
 				-32000,
 				Error.to_string(),
 			)

@@ -6,13 +6,13 @@ use ::Vine::Generated::GenericResponse;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Uri = Params
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.get("value").or(Some(V)))
 		.and_then(|V| V.as_str())
@@ -21,10 +21,10 @@ pub fn Fn(
 
 	let ViewColumn = Params.get("viewColumn").and_then(|V| V.as_i64());
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-		json!({ "uri": Uri, "viewColumn": ViewColumn }),
+		json!({ "uri": URI, "viewColumn": ViewColumn }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestId, &json!({ "success": true }))
+	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
 }

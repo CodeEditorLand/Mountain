@@ -6,13 +6,13 @@ use ::Vine::Generated::GenericResponse;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Uri = Params
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.get("value").or(Some(V)))
 		.and_then(|V| V.as_str())
@@ -21,9 +21,9 @@ pub fn Fn(
 
 	let Edits = Params.get("edits").cloned().unwrap_or(json!([]));
 
-	let _ = Env
+	let _ = Environment
 		.ApplicationHandle
-		.emit("sky://editor/applyEdits", json!({ "uri": Uri, "edits": Edits }));
+		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }));
 
-	super::super::FileSystem::OkResponse(RequestId, &json!({ "success": true }))
+	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
 }

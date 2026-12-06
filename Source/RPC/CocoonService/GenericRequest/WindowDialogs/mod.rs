@@ -14,7 +14,7 @@ pub mod SaveAll;
 
 pub mod SetStatusBarText;
 
-pub mod SetWebviewHtml;
+pub mod SetWebviewHTML;
 
 pub mod ShowInputBox;
 

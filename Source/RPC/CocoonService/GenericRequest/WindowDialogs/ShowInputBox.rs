@@ -1,39 +1,40 @@
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::UserInterface::UserInterfaceProvider::UserInterfaceProvider;
+use CommonLibrary::UserInterface::Provider;
+use CommonLibrary::UserInterface::Provider::Trait as _;
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub async fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::InputBoxOptionsDTO::InputBoxOptionsDTO;
+	use CommonLibrary::UserInterface::DTO::InputBox;
 
-	let Opts = Params.get(0);
+	let ResolvedOptions = Params.get(0);
 
-	let Options = InputBoxOptionsDTO {
-		Prompt:Opts
+	let Options = InputBox::Struct {
+		Prompt:ResolvedOptions
 			.and_then(|V| V.get("prompt"))
 			.and_then(|P| P.as_str())
 			.map(|S| S.to_string()),
 
-		PlaceHolder:Opts
+		PlaceHolder:ResolvedOptions
 			.and_then(|V| V.get("placeHolder"))
 			.and_then(|P| P.as_str())
 			.map(|S| S.to_string()),
 
 		IsPassword:Some(
-			Opts.and_then(|V| V.get("password"))
+			ResolvedOptions.and_then(|V| V.get("password"))
 				.and_then(|B| B.as_bool())
 				.unwrap_or(false),
 		),
 
-		Value:Opts
+		Value:ResolvedOptions
 			.and_then(|V| V.get("value"))
 			.and_then(|V| V.as_str())
 			.map(|S| S.to_string()),
@@ -43,18 +44,18 @@ pub async fn Fn(
 		IgnoreFocusOut:None,
 	};
 
-	match Env.ShowInputBox(Some(Options)).await {
+	match Environment.ShowInputBox(Some(Options)).await {
 		Ok(Some(Text)) => {
-			super::super::FileSystem::OkResponse(RequestId, &json!(Text))
+			super::super::FileSystem::OkResponse(RequestID, &json!(Text))
 		},
 
 		Ok(None) => {
-			super::super::FileSystem::OkResponse(RequestId, &Value::Null)
+			super::super::FileSystem::OkResponse(RequestID, &Value::Null)
 		},
 
 		Err(Error) => {
 			super::super::FileSystem::ErrResponse(
-				RequestId,
+				RequestID,
 				-32000,
 				Error.to_string(),
 			)

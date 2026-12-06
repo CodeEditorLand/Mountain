@@ -1,18 +1,19 @@
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::UserInterface::UserInterfaceProvider::UserInterfaceProvider;
+use CommonLibrary::UserInterface::Provider;
+use CommonLibrary::UserInterface::Provider::Trait as _;
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub async fn Fn(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO;
+	use CommonLibrary::UserInterface::DTO::SaveDialog;
 
 	let Title = Params
 		.get(0)
@@ -20,26 +21,26 @@ pub async fn Fn(
 		.and_then(|T| T.as_str())
 		.map(|S| S.to_string());
 
-	let Options = SaveDialogOptionsDTO {
-		Base:CommonLibrary::UserInterface::DTO::DialogOptionsDTO::DialogOptionsDTO { Title, ..Default::default() },
-		..SaveDialogOptionsDTO::default()
+	let Options = SaveDialog::Struct {
+		Base:CommonLibrary::UserInterface::DTO::Dialog { Title, ..Default::default() },
+		..SaveDialog::Struct::default()
 	};
 
-	match Env.ShowSaveDialog(Some(Options)).await {
+	match Environment.ShowSaveDialog(Some(Options)).await {
 		Ok(Some(Path)) => {
 			super::super::FileSystem::OkResponse(
-				RequestId,
+				RequestID,
 				&json!(format!("file://{}", Path.display())),
 			)
 		},
 
 		Ok(None) => {
-			super::super::FileSystem::OkResponse(RequestId, &Value::Null)
+			super::super::FileSystem::OkResponse(RequestID, &Value::Null)
 		},
 
 		Err(Error) => {
 			super::super::FileSystem::ErrResponse(
-				RequestId,
+				RequestID,
 				-32000,
 				Error.to_string(),
 			)
