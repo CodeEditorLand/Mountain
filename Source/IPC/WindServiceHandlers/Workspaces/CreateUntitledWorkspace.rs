@@ -21,9 +21,9 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		format!("workspaces:createUntitledWorkspace mkdir: {}", E)
 	})?;
 
-	let Id = uuid::Uuid::new_v4();
+	let ID = uuid::Uuid::new_v4();
 
-	let FileName = format!("Untitled-{}.code-workspace", Id);
+	let FileName = format!("Untitled-{}.code-workspace", ID);
 
 	let FilePath = UntitledDir.join(&FileName);
 
@@ -38,9 +38,9 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	dev_log!(
 		"workspaces",
 		"createUntitledWorkspace: id={} path={}",
-		Id,
+		ID,
 		FilePathStr
 	);
 
-	Ok(json!({ "configPath": FilePathStr, "id": Id.to_string() }))
+	Ok(json!({ "configPath": FilePathStr, "id": ID.to_string() }))
 }

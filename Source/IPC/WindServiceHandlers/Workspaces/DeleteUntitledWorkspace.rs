@@ -14,11 +14,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Arg = Arguments.first().cloned().unwrap_or(Value::Null);
+	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let ConfigPath = Arg
+	let ConfigPath = Argument
 		.as_str()
-		.or_else(|| Arg.get("configPath").and_then(Value::as_str))
+		.or_else(|| Argument.get("configPath").and_then(Value::as_str))
 		.unwrap_or("")
 		.to_string();
 

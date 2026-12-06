@@ -32,12 +32,12 @@ pub async fn Fn(
 
 	let RawArg = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let WorkspacePath = if let Some(UriObj) = RawArg.as_object() {
-		// Serialised `vscode.Uri` - prefer the `path` field.
-		UriObj.get("path").and_then(|V| V.as_str()).map(str::to_string).or_else(
+	let WorkspacePath = if let Some(URIObj) = RawArg.as_object() {
+		// Serialised `vscode.URI` - prefer the `path` field.
+		URIObj.get("path").and_then(|V| V.as_str()).map(str::to_string).or_else(
 			|| {
 				// Sometimes the whole thing is `{ _formatted: "file:///..." }`
-				UriObj
+				URIObj
 					.get("_formatted")
 					.and_then(|V| V.as_str())
 					.and_then(|S| url::Url::parse(S).ok())
@@ -104,13 +104,13 @@ pub async fn Fn(
 													.join(FolderPath)
 											};
 
-										let UriStr = format!(
+										let URIStr = format!(
 											"file://{}",
 											Resolved.to_string_lossy()
 										);
 
-										let Uri =
-											url::Url::parse(&UriStr).ok()?;
+										let URI =
+											url::Url::parse(&URIStr).ok()?;
 
 										let Name = Entry
 											.get("name")
@@ -119,7 +119,7 @@ pub async fn Fn(
 											.to_string();
 
 										WorkspaceFolderStateDTO::New(
-											Uri, Name, Index,
+											URI, Name, Index,
 										)
 										.ok()
 									})

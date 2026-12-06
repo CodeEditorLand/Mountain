@@ -14,7 +14,7 @@ use crate::{
 			WorkspacesRemoveFolder,
 		},
 		Utilities::{
-			JsonValueHelpers::{Fn as v_str, arg_string},
+			JSONValueHelpers::{Fn as v_str, arg_string},
 			RecentlyOpened::{
 				Mutate::Fn as MutateRecentlyOpened,
 				Read::Fn as ReadRecentlyOpened,
@@ -79,9 +79,9 @@ pub(crate) async fn route(
 		"workspaces:removeRecentlyOpened" => {
 			dev_log!("workspaces", "workspaces:removeRecentlyOpened");
 
-			let Uri = arg_string(&Arguments, 0);
+			let URI = arg_string(&Arguments, 0);
 
-			if !Uri.is_empty() {
+			if !URI.is_empty() {
 				MutateRecentlyOpened(|List| {
 					if let Some(Workspaces) = List
 						.get_mut("workspaces")
@@ -92,7 +92,7 @@ pub(crate) async fn route(
 								.get("uri")
 								.and_then(|V| V.as_str())
 								.unwrap_or("")
-								!= Uri
+								!= URI
 						});
 					}
 
@@ -104,7 +104,7 @@ pub(crate) async fn route(
 								.get("uri")
 								.and_then(|V| V.as_str())
 								.unwrap_or("")
-								!= Uri
+								!= URI
 						});
 					}
 				});
@@ -152,18 +152,18 @@ pub(crate) async fn route(
 
 						let File = Entry.get("fileUri").cloned();
 
-						if let Some(FolderUri) = Folder.and_then(|V| v_str(&V))
+						if let Some(FolderURI) = Folder.and_then(|V| v_str(&V))
 						{
 							MergedWorkspaces.retain(|E| {
 								E.get("uri")
 									.and_then(|V| V.as_str())
 									.unwrap_or("")
-									!= FolderUri
+									!= FolderURI
 							});
 
 							let mut Item = serde_json::Map::new();
 
-							Item.insert("uri".into(), json!(FolderUri));
+							Item.insert("uri".into(), json!(FolderURI));
 
 							if let Some(Label) =
 								Entry.get("label").and_then(|V| V.as_str())
@@ -174,17 +174,17 @@ pub(crate) async fn route(
 							MergedWorkspaces.insert(0, Value::Object(Item));
 						}
 
-						if let Some(FileUri) = File.and_then(|V| v_str(&V)) {
+						if let Some(FileURI) = File.and_then(|V| v_str(&V)) {
 							MergedFiles.retain(|E| {
 								E.get("uri")
 									.and_then(|V| V.as_str())
 									.unwrap_or("")
-									!= FileUri
+									!= FileURI
 							});
 
 							let mut Item = serde_json::Map::new();
 
-							Item.insert("uri".into(), json!(FileUri));
+							Item.insert("uri".into(), json!(FileURI));
 
 							MergedFiles.insert(0, Value::Object(Item));
 						}
@@ -261,10 +261,10 @@ pub(crate) async fn route(
 
 				First.URI.as_str().hash(&mut Hasher);
 
-				let Id = format!("{:016x}", Hasher.finish());
+				let ID = format!("{:016x}", Hasher.finish());
 
 				Some(Ok(json!({
-					"id": Id,
+					"id": ID,
 					"configPath": Value::Null,
 					"uri": First.URI.to_string(),
 				})))
