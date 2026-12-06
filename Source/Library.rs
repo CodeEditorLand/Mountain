@@ -26,7 +26,7 @@
 //! ## Architecture
 //!
 //! Mountain uses a declarative effect system defined in `Common`. Business
-//! logic is expressed as `ActionEffect`s executed by the `ApplicationRunTime`.
+//! logic is expressed as `Action::Struct`s executed by the `ApplicationRunTime`.
 //! All state lives in a single thread-safe `ApplicationState` managed by Tauri.
 //!
 //! ```text
@@ -42,7 +42,7 @@
 //! ### Core Infrastructure
 //! - [`ApplicationState`]: Centralized, thread-safe state for the entire app
 //! - [`Environment`]: Capability providers (file system, processes, extensions)
-//! - [`RunTime`]: Effect execution engine that runs `ActionEffect` pipelines
+//! - [`RunTime`]: Effect execution engine that runs `Action::Struct` pipelines
 //!
 //! ### Communication
 //! - [`IPC`]: Inter-process communication primitives
@@ -86,7 +86,7 @@ pub mod ApplicationState;
 /// Capability providers: file system, process, terminal, and extension host.
 pub mod Environment;
 
-/// Effect execution engine that drives `ActionEffect` pipelines.
+/// Effect execution engine that drives `Action::Struct` pipelines.
 pub mod RunTime;
 
 // Communication
