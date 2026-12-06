@@ -35,7 +35,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::dev_log;
 
@@ -49,7 +49,7 @@ pub struct State {
 			HashMap<
 				String,
 				tokio::sync::oneshot::Sender<
-					Result<serde_json::Value, CommonError>,
+					Result<serde_json::Value, Common::Enum>,
 				>,
 			>,
 		>,
@@ -80,7 +80,7 @@ impl State {
 		id:String,
 
 		sender:tokio::sync::oneshot::Sender<
-			Result<serde_json::Value, CommonError>,
+			Result<serde_json::Value, Common::Enum>,
 		>,
 	) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -96,7 +96,7 @@ impl State {
 
 		id:&str,
 	) -> Option<
-		tokio::sync::oneshot::Sender<Result<serde_json::Value, CommonError>>,
+		tokio::sync::oneshot::Sender<Result<serde_json::Value, Common::Enum>>,
 	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 
