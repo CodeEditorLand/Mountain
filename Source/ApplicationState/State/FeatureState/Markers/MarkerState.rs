@@ -45,11 +45,11 @@ use std::{
 use parking_lot::Mutex;
 use CommonLibrary::{
 	SourceControlManagement::DTO::{
-		SourceControlManagementGroupDTO::SourceControlManagementGroupDTO,
-		SourceControlManagementProviderDTO::SourceControlManagementProviderDTO,
-		SourceControlManagementResourceDTO::SourceControlManagementResourceDTO,
+		Group::Struct,
+		Provider::Struct,
+		Resource::Struct,
 	},
-	StatusBar::DTO::StatusBarEntryDTO::StatusBarEntryDTO,
+	StatusBar::DTO::Entry::Struct,
 };
 
 use crate::{
@@ -65,15 +65,15 @@ pub struct MarkerState {
 		Arc<Mutex<HashMap<String, CustomDocumentStateDTO>>>,
 
 	/// Active status bar items organized by ID.
-	pub ActiveStatusBarItems:Arc<Mutex<HashMap<String, StatusBarEntryDTO>>>,
+	pub ActiveStatusBarItems:Arc<Mutex<HashMap<String, Struct>>>,
 
 	/// SCM providers organized by handle.
 	pub SourceControlManagementProviders:
-		Arc<Mutex<HashMap<u32, SourceControlManagementProviderDTO>>>,
+		Arc<Mutex<HashMap<u32, Provider::Struct>>>,
 
 	/// SCM groups organized by provider handle and group ID.
 	pub SourceControlManagementGroups: Arc<
-		Mutex<HashMap<u32, HashMap<String, SourceControlManagementGroupDTO>>>,
+		Mutex<HashMap<u32, HashMap<String, Group::Struct>>>,
 	>,
 
 	/// SCM resources organized by provider handle and group ID.
@@ -81,7 +81,7 @@ pub struct MarkerState {
 		Mutex<
 			HashMap<
 				u32,
-				HashMap<String, Vec<SourceControlManagementResourceDTO>>,
+				HashMap<String, Vec<Resource::Struct>>,
 			>,
 		>,
 	>,
@@ -163,12 +163,12 @@ impl MarkerState {
 	}
 
 	/// Gets all active status bar items.
-	pub fn GetStatusBarItems(&self) -> HashMap<String, StatusBarEntryDTO> {
+	pub fn GetStatusBarItems(&self) -> HashMap<String, Struct> {
 		self.ActiveStatusBarItems.lock().clone()
 	}
 
 	/// Adds or updates a status bar item.
-	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarEntryDTO) {
+	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:Struct) {
 		let mut guard = self.ActiveStatusBarItems.lock();
 
 		guard.insert(id, item);
