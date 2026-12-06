@@ -24,29 +24,29 @@ impl Default for WorkingCopyState {
 
 impl WorkingCopyState {
 	/// Returns `true` if the given URI has unsaved changes.
-	pub fn IsDirty(&self, Uri:&str) -> bool {
-		self.DirtyUris.lock().contains(Uri)
+	pub fn IsDirty(&self, URI:&str) -> bool {
+		self.DirtyUris.lock().contains(URI)
 	}
 
 	/// Mark a URI as dirty or clean.
-	pub fn SetDirty(&self, Uri:&str, Dirty:bool) {
+	pub fn SetDirty(&self, URI:&str, Dirty:bool) {
 		let mut Guard = self.DirtyUris.lock();
 
 		if Dirty {
-			Guard.insert(Uri.to_owned());
+			Guard.insert(URI.to_owned());
 
 			dev_log!(
 				"workingcopy",
 				"[WorkingCopyState] URI marked dirty: {}",
-				Uri
+				URI
 			);
 		} else {
-			Guard.remove(Uri);
+			Guard.remove(URI);
 
 			dev_log!(
 				"workingcopy",
 				"[WorkingCopyState] URI marked clean: {}",
-				Uri
+				URI
 			);
 		}
 	}
