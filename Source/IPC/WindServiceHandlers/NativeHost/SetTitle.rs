@@ -6,7 +6,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
 	dev_log,
 };
 

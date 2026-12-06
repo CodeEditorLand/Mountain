@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_val;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val;
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,

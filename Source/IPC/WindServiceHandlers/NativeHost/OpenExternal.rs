@@ -41,7 +41,7 @@ pub async fn Fn(
 		.Environment
 		.ApplicationState
 		.Feature
-		.ExternalUriOpeners
+		.ExternalURIOpeners
 		.lock()
 		.get(&url_scheme)
 		.cloned();
@@ -51,12 +51,12 @@ pub async fn Fn(
 			"lifecycle",
 			"openExternal: scheme '{}' handled by opener '{}' (ext {})",
 			url_scheme,
-			Reg.OpenerId,
-			Reg.ExtensionId
+			Reg.OpenerID,
+			Reg.ExtensionID
 		);
 
 		let Payload = serde_json::json!({
-			"openerId": Reg.OpenerId,
+			"openerId": Reg.OpenerID,
 			"uri": url_str,
 		});
 

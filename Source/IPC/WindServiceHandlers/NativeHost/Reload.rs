@@ -15,7 +15,9 @@
 
 use std::{sync::Arc, time::Duration};
 
-use CommonLibrary::Storage::StorageProvider::StorageProvider;
+use CommonLibrary::Storage;
+
+use CommonLibrary::Storage::Provider::Trait as _;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -75,11 +77,11 @@ pub async fn Fn(
 				// Empty / null snapshot - no panels needed serialization.
 			},
 
-			Ok(Err(GrpcError)) => {
+			Ok(Err(gRPCError)) => {
 				dev_log!(
 					"lifecycle",
 					"warn: [Reload] serializeAllWebviewPanels failed: {:?}",
-					GrpcError
+					gRPCError
 				);
 			},
 

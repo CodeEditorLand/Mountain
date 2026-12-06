@@ -32,7 +32,7 @@ pub async fn Fn(
 
 	use tauri_plugin_dialog::DialogExt;
 
-	// Electron passes `(windowId, options)`; `options` is always the last
+	// Electron passes `(windowID, options)`; `options` is always the last
 	// element so we find the first object with known picker fields.
 	let Options = Arguments
 		.iter()
@@ -81,14 +81,14 @@ pub async fn Fn(
 				let Canonical =
 					PathBuf.canonicalize().unwrap_or(PathBuf.clone());
 
-				if let Ok(Uri) = url::Url::from_directory_path(&Canonical) {
+				if let Ok(URI) = url::Url::from_directory_path(&Canonical) {
 					let Name = Canonical
 						.file_name()
 						.and_then(|N| N.to_str())
 						.map(str::to_string)
 						.unwrap_or_else(|| Canonical.display().to_string());
 
-					match WorkspaceFolderStateDTO::New(Uri, Name, 0) {
+					match WorkspaceFolderStateDTO::New(URI, Name, 0) {
 						Ok(Dto) => {
 							dev_log!(
 								"folder",
@@ -128,19 +128,19 @@ pub async fn Fn(
 			}
 
 			if let Some(Window) = Handle.get_webview_window("main") {
-				if let Ok(CurrentUrl) = Window.url() {
-					let Origin = CurrentUrl.origin().unicode_serialization();
+				if let Ok(CurrentURL) = Window.url() {
+					let Origin = CurrentURL.origin().unicode_serialization();
 
 					let EncodedPath =
 						url::form_urlencoded::Serializer::new(String::new())
 							.append_pair("folder", &PathStr)
 							.finish();
 
-					let NewUrl = format!("{}/?{}", Origin, EncodedPath);
+					let NewURL = format!("{}/?{}", Origin, EncodedPath);
 
-					dev_log!("folder", "navigating: {}", NewUrl);
+					dev_log!("folder", "navigating: {}", NewURL);
 
-					let _ = Window.navigate(NewUrl.parse().unwrap());
+					let _ = Window.navigate(NewURL.parse().unwrap());
 
 					dev_log!(
 						"folder",

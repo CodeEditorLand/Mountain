@@ -6,7 +6,7 @@
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_u64_or;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64_or;
 
 pub fn Fn(
 	ApplicationHandle:&AppHandle,

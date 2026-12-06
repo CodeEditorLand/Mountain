@@ -24,7 +24,7 @@ pub async fn Fn() -> Result<Value, String> {
 fn compute_os_properties() -> Value {
 	use sysinfo::System;
 
-	let OsType = match std::env::consts::OS {
+	let OSType = match std::env::consts::OS {
 		"macos" => "Darwin",
 
 		"windows" => "Windows_NT",
@@ -92,16 +92,16 @@ fn compute_os_properties() -> Value {
 	let Cpus:Vec<Value> = Sys
 		.cpus()
 		.iter()
-		.map(|Cpu| {
+		.map(|CPU| {
 			json!({
-				"model": Cpu.brand(),
-				"speed": Cpu.frequency()
+				"model": CPU.brand(),
+				"speed": CPU.frequency()
 			})
 		})
 		.collect();
 
 	json!({
-		"type": OsType,
+		"type": OSType,
 		"release": Release,
 		"arch": std::env::consts::ARCH,
 		"platform": std::env::consts::OS,

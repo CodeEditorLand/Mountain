@@ -44,13 +44,13 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		HomeDir.display()
 	);
 
-	let DevLogEnv = std::env::var("Trace").unwrap_or_default();
+	let DevLogEnvironmentValue = std::env::var("Trace").unwrap_or_default();
 
 	Ok(json!({
 		"userDataDir": AppDataDir.to_string_lossy(),
 		"logsPath": SessionLogRoot.to_string_lossy(),
 		"homeDir": HomeDir.to_string_lossy(),
 		"tmpDir": TmpDir.to_string_lossy(),
-		"devLog": if DevLogEnv.is_empty() { Value::Null } else { json!(DevLogEnv) },
+		"devLog": if DevLogEnvironmentValue.is_empty() { Value::Null } else { json!(DevLogEnvironmentValue) },
 	}))
 }

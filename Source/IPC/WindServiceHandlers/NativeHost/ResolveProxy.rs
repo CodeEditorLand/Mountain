@@ -6,19 +6,19 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_str;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_str;
 
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Url = arg_str(&Arguments, 0);
 
 	let Scheme = if Url.starts_with("https") { "HTTPS" } else { "HTTP" };
 
-	let ProxyEnv = std::env::var(format!("{}_PROXY", Scheme))
+	let ProxyEnvironmentValue = std::env::var(format!("{}_PROXY", Scheme))
 		.or_else(|_| std::env::var(format!("{}_proxy", Scheme.to_lowercase())))
 		.or_else(|_| std::env::var("ALL_PROXY"))
 		.or_else(|_| std::env::var("all_proxy"));
 
-	match ProxyEnv {
+	match ProxyEnvironmentValue {
 		Ok(P) if !P.is_empty() => {
 			let Lower = P.to_lowercase();
 

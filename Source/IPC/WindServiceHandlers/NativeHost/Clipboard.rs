@@ -5,7 +5,7 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string;
 
 pub async fn NativeReadClipboardText(
 	_Arguments:Vec<Value>,
