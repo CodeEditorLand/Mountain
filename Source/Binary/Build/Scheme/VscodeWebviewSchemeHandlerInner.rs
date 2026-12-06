@@ -14,15 +14,15 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-	let Uri = Request.uri().to_string();
+	let URI = Request.uri().to_string();
 
-	dev_log!("scheme-assets", "[LandFix:VscodeWebview] Request: {}", Uri);
+	dev_log!("scheme-assets", "[LandFix:VscodeWebview] Request: {}", URI);
 
 	// `vscode-webview://<authority>/<path>?<query>`. We only care about
 	// `<path>` - authority is per-instance noise, querystring is the
-	// `id`/`parentId`/`extensionId`/etc that `index.html` reads via
+	// `id`/`parentID`/`extensionID`/etc that `index.html` reads via
 	// `URLSearchParams` (we don't touch it).
-	let After = match Uri.strip_prefix("vscode-webview://") {
+	let After = match URI.strip_prefix("vscode-webview://") {
 		Some(Rest) => Rest,
 
 		None => {
@@ -157,7 +157,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	dev_log!(
 		"lifecycle",
 		"warn: [LandFix:VscodeWebview] Not found: {} (resolved: {})",
-		Uri,
+		URI,
 		ResolvedPath
 	);
 

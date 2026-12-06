@@ -13,16 +13,16 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-	let Uri = Request.uri().to_string();
+	let URI = Request.uri().to_string();
 
 	// Per-asset-request line - every `<img src="vscode-file://...">` +
 	// worker / wasm / font in the workbench fires through here. The
 	// `scheme-assets` line below (opt-in tag) already captures the
 	// same data; duplicating under `lifecycle` at the default level
 	// just floods the log.
-	dev_log!("scheme-assets", "[LandFix:VscodeFile] Request: {}", Uri);
+	dev_log!("scheme-assets", "[LandFix:VscodeFile] Request: {}", URI);
 
-	dev_log!("scheme-assets", "[SchemeAssets] request uri={}", Uri);
+	dev_log!("scheme-assets", "[SchemeAssets] request uri={}", URI);
 
 	// Extract path from: vscode-file://<authority>/<path>
 	//
@@ -39,13 +39,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	//      webview asset (icons, scripts, stylesheets, fonts) returned 404
 	//      because the strip yielded `""` and the asset_resolver lookup ran
 	//      with an empty key.
-	let FilePath = Uri
+	let FilePath = URI
 		.strip_prefix("vscode-file://vscode-app/")
-		.or_else(|| Uri.strip_prefix("vscode-file://vscode-app"))
+		.or_else(|| URI.strip_prefix("vscode-file://vscode-app"))
 		.or_else(|| {
 			// Generic `vscode-file://<authority>/<path>` - skip past the
 			// `vscode-file://` scheme + the authority's first `/`.
-			let After = Uri.strip_prefix("vscode-file://")?;
+			let After = URI.strip_prefix("vscode-file://")?;
 
 			let SlashIdx = After.find('/')?;
 
@@ -419,7 +419,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	dev_log!(
 		"lifecycle",
 		"warn: [LandFix:VscodeFile] Not found: {} (resolved: {})",
-		Uri,
+		URI,
 		CleanPath
 	);
 

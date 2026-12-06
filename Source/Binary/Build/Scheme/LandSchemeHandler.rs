@@ -10,7 +10,7 @@ use tauri::http::{
 
 use super::{
 	CacheEntry,
-	ForwardHttpRequest,
+	ForwardHTTPRequest,
 	build_cached_response,
 	build_cors_preflight_response,
 	build_error_response,
@@ -138,7 +138,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 	// Forward request to local service
 	let result =
-		ForwardHttpRequest::Fn(&local_url, request, request.method().clone());
+		ForwardHTTPRequest::Fn(&local_url, request, request.method().clone());
 
 	match result {
 		Ok((status, body, headers)) => {
@@ -171,13 +171,13 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				|| LowerPath.ends_with(".ttf")
 				|| LowerPath.ends_with(".otf");
 
-			let UpstreamSaysHtml = headers
+			let UpstreamSaysHTML = headers
 				.get("content-type")
 				.map(|V| V.to_ascii_lowercase().contains("text/html"))
 				.unwrap_or(false);
 
 			if IsAssetRequest
-				&& (status == 404 || (status >= 400 && UpstreamSaysHtml))
+				&& (status == 404 || (status >= 400 && UpstreamSaysHTML))
 			{
 				dev_log!(
 					"scheme-assets",

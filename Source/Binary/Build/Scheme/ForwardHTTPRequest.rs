@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use tauri::http::{Method, request::Request};
 
-use super::ParseHttpResponse;
+use super::ParseHTTPResponse;
 use crate::dev_log;
 
 /// Forward an HTTP request to a local service
@@ -188,7 +188,7 @@ pub(crate) fn Fn(
 
 			// Parse response - pass raw bytes so binary bodies (PNG, etc.)
 			// are never corrupted by UTF-8 lossy conversion.
-			ParseHttpResponse::Fn(&buffer)
+			ParseHTTPResponse::Fn(&buffer)
 		})
 	})
 	.join()
