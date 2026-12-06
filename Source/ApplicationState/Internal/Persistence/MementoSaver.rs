@@ -12,7 +12,7 @@
 //! - SaveMementoToDisk: Main function for saving memento
 //!
 //! ## ERROR HANDLING
-//! - Returns Result with CommonError on failure
+//! - Returns Result with Error::Common::Enum on failure
 //! - Creates directory structure if needed
 //! - Proper error logging
 //!
@@ -31,7 +31,7 @@
 use std::{collections::HashMap, fs, path::Path};
 
 use serde_json::Value;
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::dev_log;
 
@@ -40,9 +40,9 @@ use crate::dev_log;
 /// * `StorageFilePath` - Path to the memento storage file
 /// * `MementoData` - The memento data to save
 /// # Returns
-/// Result indicating success or CommonError on failure
+/// Result indicating success or Error::Common::Enum on failure
 /// # Errors
-/// Returns CommonError for file I/O or serialization errors
+/// Returns Error::Common::Enum for file I/O or serialization errors
 /// # Behavior
 /// - Creates parent directory if it doesn't exist
 /// - Serializes data to JSON
@@ -51,7 +51,7 @@ pub async fn Fn(
 	StorageFilePath:&Path,
 
 	MementoData:&HashMap<String, Value>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	// Ensure parent directory exists
 	if let Some(parent) = StorageFilePath.parent() {
 		if !parent.exists() {
@@ -63,7 +63,7 @@ pub async fn Fn(
 					e
 				);
 
-				CommonError::FileSystemIO {
+				Common::Enum::FileSystemIO {
 					Path:parent.to_path_buf(),
 					Description:format!("Failed to create directory: {}", e),
 				}
@@ -86,7 +86,7 @@ pub async fn Fn(
 				e
 			);
 
-			CommonError::SerializationError {
+			Common::Enum::SerializationError {
 				Description:format!("Failed to serialize memento data: {}", e),
 			}
 		})?;
@@ -103,7 +103,7 @@ pub async fn Fn(
 			e
 		);
 
-		CommonError::FileSystemIO {
+		Common::Enum::FileSystemIO {
 			Path:temp_path.clone(),
 			Description:format!("Failed to write memento: {}", e),
 		}
@@ -121,7 +121,7 @@ pub async fn Fn(
 		// Clean up temp file if rename fails
 		let _ = fs::remove_file(&temp_path);
 
-		CommonError::FileSystemIO {
+		Common::Enum::FileSystemIO {
 			Path:StorageFilePath.to_path_buf(),
 			Description:format!("Failed to rename memento file: {}", e),
 		}
