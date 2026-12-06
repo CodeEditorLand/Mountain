@@ -3,7 +3,7 @@
 //! Provider-specific error types for Mountain.
 //! Covers provider registration, initialization, method dispatch,
 //! configuration validation, operation timeout, and availability
-//! for capability providers such as `DocumentProvider` and
+//! for capability providers such as `Document::Provider::Trait` and
 //! `FileSystemProvider`.
 
 use std::{error::Error as StdError, fmt};

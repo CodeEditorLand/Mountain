@@ -1,6 +1,6 @@
 //! Local error taxonomy — currently unused.
 //!
-//! Every Mountain consumer uses `CommonLibrary::Error::CommonError` instead.
+//! Every Mountain consumer uses `CommonLibrary::Error::Error::Common::Enum` instead.
 //! These files remain to preserve the original error taxonomy; remove or
 //! migrate when the strategy is settled.
 //!

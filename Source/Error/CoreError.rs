@@ -10,10 +10,10 @@
 //! ## Status
 //!
 //! Zero callers as of 2026-05-02. These types are superseded by
-//! `CommonLibrary::Error::CommonError`. The module remains in place
+//! `CommonLibrary::Error::Error::Common::Enum`. The module remains in place
 //! so that a future migration back to per-domain error types can
 //! pick up the existing constructors without rebuilding them. Do not
-//! add new callers - use `CommonError` directly.
+//! add new callers - use `Error::Common::Enum` directly.
 
 use std::{error::Error as StdError, fmt};
 
