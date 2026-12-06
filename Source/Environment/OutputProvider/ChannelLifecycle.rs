@@ -4,7 +4,7 @@
 //! These are not public API - they are called by the main provider
 //! implementation.
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -21,19 +21,19 @@ pub(super) async fn register_channel(
 	name:String,
 
 	language_identifier:Option<String>,
-) -> Result<String, CommonError> {
+) -> Result<String, Common::Enum> {
 	dev_log!("output", "[OutputProvider] Registering channel: '{}'", name);
 
 	// Validate channel name
 	if name.is_empty() {
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Name".into(),
 			Reason:"Channel name cannot be empty".into(),
 		});
 	}
 
 	if name.len() > 256 {
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Name".into(),
 			Reason:"Channel name exceeds maximum length of 256 characters"
 				.into(),
@@ -43,7 +43,7 @@ pub(super) async fn register_channel(
 	// Validate language identifier length if provided
 	if let Some(ref lang_id) = language_identifier {
 		if lang_id.len() > 64 {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:"Language identifier exceeds maximum length of 64 \
 				        characters"
@@ -78,7 +78,7 @@ pub(super) async fn register_channel(
 	env.ApplicationHandle
 		.emit(SkyEvent::OutputCreate.AsStr(), event_payload)
 		.map_err(|Error| {
-		CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+		Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 	})?;
 
 	Ok(channel_identifier)
@@ -89,7 +89,7 @@ pub(super) async fn dispose_channel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Disposing channel: '{}'",
@@ -109,6 +109,6 @@ pub(super) async fn dispose_channel(
 			json!({ "channel": channel_identifier }),
 		)
 		.map_err(|Error| {
-			CommonError::UserInterfaceInteraction { Reason:Error.to_string() }
+			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 		})
 }

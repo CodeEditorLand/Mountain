@@ -1,7 +1,7 @@
 //! # OutputProvider (Environment)
 //!
 //! Implements the
-//! [`OutputChannelManager`](CommonLibrary::Output::OutputChannelManager) trait
+//! [`Output::Manager::Trait`](CommonLibrary::Output::Manager::Trait) trait
 //! for
 //! `MountainEnvironment`.
 //!
@@ -18,11 +18,12 @@
 //! - `ChannelContent`: `Append`, `Replace`, `Clear`
 //! - `ChannelVisibility`: `Reveal`, `Close`
 //!
-//! The single `impl OutputChannelManager for MountainEnvironment` block in this
+//! The single `impl Output::Manager::Trait for MountainEnvironment` block in this
 //! file delegates to those helper functions. This satisfies Rust's orphan rules
 //! while keeping code organized.
 
-use CommonLibrary::Output::OutputChannelManager::OutputChannelManager;
+use CommonLibrary::Output;
+use CommonLibrary::Output::Manager::Trait as _;
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -33,7 +34,7 @@ mod ChannelContent;
 mod ChannelVisibility;
 
 #[async_trait]
-impl OutputChannelManager
+impl Output::Manager::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	async fn RegisterChannel(
@@ -42,7 +43,7 @@ impl OutputChannelManager
 		name:String,
 
 		language_identifier:Option<String>,
-	) -> Result<String, CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<String, CommonLibrary::Error::Common> {
 		ChannelLifecycle::register_channel(self, name, language_identifier)
 			.await
 	}
@@ -53,7 +54,7 @@ impl OutputChannelManager
 		channel_identifier:String,
 
 		value:String,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ChannelContent::append_to_channel(self, channel_identifier, value).await
 	}
 
@@ -63,7 +64,7 @@ impl OutputChannelManager
 		channel_identifier:String,
 
 		value:String,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ChannelContent::replace_channel_content(self, channel_identifier, value)
 			.await
 	}
@@ -72,7 +73,7 @@ impl OutputChannelManager
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ChannelContent::clear_channel(self, channel_identifier).await
 	}
 
@@ -82,7 +83,7 @@ impl OutputChannelManager
 		channel_identifier:String,
 
 		preserve_focus:bool,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ChannelVisibility::reveal_channel(
 			self,
 			channel_identifier,
@@ -95,7 +96,7 @@ impl OutputChannelManager
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ChannelVisibility::close_channel(self, channel_identifier).await
 	}
 
@@ -103,7 +104,7 @@ impl OutputChannelManager
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::CommonError::CommonError> {
+	) -> Result<(), CommonLibrary::Error::Common> {
 		ChannelLifecycle::dispose_channel(self, channel_identifier).await
 	}
 }

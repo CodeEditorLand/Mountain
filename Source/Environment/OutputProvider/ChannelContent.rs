@@ -4,7 +4,7 @@
 //! These are not public API - they are called by the main provider
 //! implementation.
 
-use CommonLibrary::{Error::CommonError::CommonError, IPC::SkyEvent::SkyEvent};
+use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -18,7 +18,7 @@ pub(super) async fn append_to_channel(
 	channel_identifier:String,
 
 	value:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Appending to channel: '{}'",
@@ -28,7 +28,7 @@ pub(super) async fn append_to_channel(
 	// Validate input size to prevent memory exhaustion
 	if value.len() > 1_048_576 {
 		// 1MB limit per append
-		return Err(CommonError::InvalidArgument {
+		return Err(Common::Enum::InvalidArgument {
 			ArgumentName:"Value".into(),
 			Reason:"Append value exceeds maximum size of 1MB".into(),
 		});
@@ -60,7 +60,7 @@ pub(super) async fn append_to_channel(
 		env.ApplicationHandle
 			.emit(SkyEvent::OutputAppend.AsStr(), event_payload)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
@@ -82,7 +82,7 @@ pub(super) async fn replace_channel_content(
 	channel_identifier:String,
 
 	value:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Replacing content of channel: '{}'",
@@ -101,7 +101,7 @@ pub(super) async fn replace_channel_content(
 		env.ApplicationHandle
 			.emit(SkyEvent::OutputReplace.AsStr(), event_payload)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
@@ -121,7 +121,7 @@ pub(super) async fn clear_channel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"output",
 		"[OutputProvider] Clearing channel: '{}'",
@@ -140,7 +140,7 @@ pub(super) async fn clear_channel(
 				json!({ "channel": channel_identifier }),
 			)
 			.map_err(|Error| {
-				CommonError::UserInterfaceInteraction {
+				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
 				}
 			})?;
