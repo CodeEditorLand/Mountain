@@ -10,7 +10,7 @@ use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
 	dev_log,
 };
 use super::Key::Fn as DeriveKey;

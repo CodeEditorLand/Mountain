@@ -25,9 +25,9 @@ pub fn Fn() -> Result<[u8; 32], String> {
 }
 
 fn ComputeKey() -> Option<[u8; 32]> {
-	let MachineId = ReadMachineId()?;
+	let MachineID = ReadMachineID()?;
 
-	let Input = format!("Land-Encryption-v1{}", MachineId);
+	let Input = format!("Land-Encryption-v1{}", MachineID);
 
 	let Hash = digest(&SHA256, Input.as_bytes());
 
@@ -38,7 +38,7 @@ fn ComputeKey() -> Option<[u8; 32]> {
 	Some(Key)
 }
 
-fn ReadMachineId() -> Option<String> {
+fn ReadMachineID() -> Option<String> {
 	#[cfg(target_os = "macos")]
 	{
 		if let Ok(Out) = std::process::Command::new("ioreg")
@@ -63,16 +63,16 @@ fn ReadMachineId() -> Option<String> {
 
 	#[cfg(target_os = "linux")]
 	{
-		if let Ok(Id) = std::fs::read_to_string("/etc/machine-id") {
-			let Trimmed = Id.trim().to_string();
+		if let Ok(ID) = std::fs::read_to_string("/etc/machine-id") {
+			let Trimmed = ID.trim().to_string();
 
 			if !Trimmed.is_empty() {
 				return Some(Trimmed);
 			}
 		}
 
-		if let Ok(Id) = std::fs::read_to_string("/var/lib/dbus/machine-id") {
-			let Trimmed = Id.trim().to_string();
+		if let Ok(ID) = std::fs::read_to_string("/var/lib/dbus/machine-id") {
+			let Trimmed = ID.trim().to_string();
 
 			if !Trimmed.is_empty() {
 				return Some(Trimmed);
@@ -96,8 +96,8 @@ fn ReadMachineId() -> Option<String> {
 			let S = String::from_utf8_lossy(&Out.stdout);
 
 			if let Some(Line) = S.lines().find(|L| L.contains("MachineGuid")) {
-				if let Some(Id) = Line.split_whitespace().last() {
-					return Some(Id.to_string());
+				if let Some(ID) = Line.split_whitespace().last() {
+					return Some(ID.to_string());
 				}
 			}
 		}
