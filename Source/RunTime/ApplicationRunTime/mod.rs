@@ -1,4 +1,4 @@
-//! Echo-scheduler-powered runtime that executes `ActionEffect` pipelines.
+//! Echo-scheduler-powered runtime that executes `Action::Struct` pipelines.
 //! Method-per-file impls live as siblings under `RunTime/Execute/` and
 //! `RunTime/Shutdown/`. The struct stays here so callers spell
 //! `RunTime::ApplicationRunTime::ApplicationRunTime`.
@@ -7,14 +7,14 @@ use std::sync::Arc;
 
 use CommonLibrary::Environment::{
 	Environment::Environment,
-	HasEnvironment::HasEnvironment,
+	Has,
 };
-use Echo::Scheduler::Scheduler::Scheduler;
+use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 #[derive(Clone)]
-/// Echo-backed runtime that drives `ActionEffect` pipelines through the
+/// Echo-backed runtime that drives `Action::Struct` pipelines through the
 /// work-stealing scheduler.
 pub struct ApplicationRunTime {
 	/// Shared handle to the application's central Echo scheduler.
@@ -37,7 +37,7 @@ impl ApplicationRunTime {
 	}
 }
 
-impl HasEnvironment for ApplicationRunTime {
+impl Has::Trait for ApplicationRunTime {
 	type EnvironmentType = MountainEnvironment;
 
 	fn GetEnvironment(&self) -> Arc<Self::EnvironmentType> {
@@ -45,4 +45,4 @@ impl HasEnvironment for ApplicationRunTime {
 	}
 }
 
-impl Environment for ApplicationRunTime {}
+impl Environment::Trait for ApplicationRunTime {}
