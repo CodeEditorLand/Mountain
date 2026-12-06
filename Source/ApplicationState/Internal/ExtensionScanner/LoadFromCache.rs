@@ -32,7 +32,7 @@
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -77,7 +77,7 @@ const MAX_CACHE_AGE:Duration = Duration::from_secs(86_400);
 /// missing/stale/incompatible, and `Err(_)` only on unexpected I/O errors.
 pub async fn Fn(
 	BinaryDir:&PathBuf,
-) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, CommonError>
+) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, Common::Enum>
 {
 	// Probe 1: alongside the binary (dev / repo run).
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
@@ -107,7 +107,7 @@ pub async fn Fn(
 		Duration::ZERO
 	} else {
 		let Metadata = tokio::fs::metadata(&CachePath).await.map_err(|_| {
-			CommonError::Unknown { Description:"cache stat failed".into() }
+			Common::Enum::Unknown { Description:"cache stat failed".into() }
 		})?;
 
 		Metadata
@@ -206,7 +206,7 @@ pub async fn Fn(
 			Manifest.get(k).and_then(|V| serde_json::from_value(V.clone()).ok())
 		};
 
-		let ExtId = Entry.id.clone();
+		let ExtID = Entry.id.clone();
 
 		let Publisher = Manifest
 			.get("publisher")
@@ -223,7 +223,7 @@ pub async fn Fn(
 			.unwrap_or(false);
 
 		let Dto = ExtensionDescriptionStateDTO {
-			Identifier:serde_json::json!({ "value": ExtId }),
+			Identifier:serde_json::json!({ "value": ExtID }),
 
 			Name:str_or("name", ""),
 
@@ -246,8 +246,8 @@ pub async fn Fn(
 
 			IsUnderDevelopment:false,
 
-			// file:// URI string - Normalize.rs parses it via FromUrl::Fn into
-			// the {scheme, authority, path, …} UriComponents shape.
+			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
+			// the {scheme, authority, path, …} URIComponents shape.
 			ExtensionLocation:Value::String(format!("file://{}", Path)),
 
 			ActivationEvents:arr("activationEvents"),
@@ -283,7 +283,7 @@ pub async fn Fn(
 			ExtensionPack:arr("extensionPack"),
 		};
 
-		Map.insert(ExtId, Dto);
+		Map.insert(ExtID, Dto);
 	}
 
 	dev_log!(

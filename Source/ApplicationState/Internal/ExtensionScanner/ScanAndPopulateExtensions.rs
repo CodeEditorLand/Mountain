@@ -1,6 +1,6 @@
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -20,7 +20,7 @@ pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	_State:&crate::ApplicationState::State::ExtensionState::State::State,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache (B7.P08) ---
@@ -471,7 +471,7 @@ pub(crate) async fn ScanExtensionsWithRecovery(
 	ApplicationHandle:AppHandle,
 
 	State:&crate::ApplicationState::State::ExtensionState::State::State,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"extensions",
 		"[ExtensionScanner] Starting robust extension scan..."
