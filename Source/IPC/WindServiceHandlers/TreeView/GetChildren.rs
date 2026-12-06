@@ -23,7 +23,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ViewId = Arguments
+	let ViewID = Arguments
 		.first()
 		.and_then(|V| V.get("viewId").or_else(|| V.get(0)))
 		.and_then(Value::as_str)
@@ -40,16 +40,16 @@ pub async fn Fn(
 	crate::dev_log!(
 		"tree-view",
 		"[TreeView] invoke:getChildren view={} parent={}",
-		ViewId,
+		ViewID,
 		ItemHandle
 	);
 
-	if ViewId.is_empty() {
+	if ViewID.is_empty() {
 		return Err("tree:getChildren requires viewId".to_string());
 	}
 
 	let Parameters = json!({
-		"viewId": ViewId,
+		"viewId": ViewID,
 		"treeItemHandle": ItemHandle,
 	});
 
@@ -95,11 +95,11 @@ pub async fn Fn(
 			// nodes from a misbehaving extension.
 			crate::IPC::DevLog::DebugOnce::Fn(
 				"tree-view",
-				&format!("get-children-error:{}", ViewId),
+				&format!("get-children-error:{}", ViewID),
 				&format!(
 					"[TreeView] invoke:getChildren error view={} err={:?} \
 					 (further occurrences silenced)",
-					ViewId, Error
+					ViewID, Error
 				),
 			);
 
