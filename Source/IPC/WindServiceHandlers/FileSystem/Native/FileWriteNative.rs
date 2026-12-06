@@ -16,7 +16,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	// Capture the `external` field (full file:// URI) from the URI object
 	// for the $acceptModelSaved notification before we consume the path.
-	let ExternalUri = ResourceArg
+	let ExternalURI = ResourceArg
 		.as_object()
 		.and_then(|O| O.get("external"))
 		.and_then(|V| V.as_str())
@@ -29,10 +29,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Bytes = if let Some(S) = Content.as_str() {
 		S.as_bytes().to_vec()
 	} else if let Some(Obj) = Content.as_object() {
-		if let Some(Buf) = Obj.get("buffer") {
-			if let Some(Arr) = Buf.as_array() {
+		if let Some(Buffer) = Obj.get("buffer") {
+			if let Some(Arr) = Buffer.as_array() {
 				Arr.iter().filter_map(|V| V.as_u64().map(|N| N as u8)).collect()
-			} else if let Some(S) = Buf.as_str() {
+			} else if let Some(S) = Buffer.as_str() {
 				// base64-encoded buffer (sent by some VS Code serialisation
 				// paths). Decode it; fall back to raw UTF-8
 				// bytes if not valid base64.
@@ -74,13 +74,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// T1.4 - notify Cocoon that the model on disk now matches the editor
 	// buffer so `onDidSaveTextDocument` fires for subscribed extensions.
 	// Build a file:// URI from `external` (preferred) or the path string.
-	let FileUri = ExternalUri.unwrap_or_else(|| format!("file://{}", Path));
+	let FileURI = ExternalURI.unwrap_or_else(|| format!("file://{}", Path));
 
 	tokio::spawn(async move {
 		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
-			json!({ "uri": FileUri }),
+			json!({ "uri": FileURI }),
 		)
 		.await
 		{

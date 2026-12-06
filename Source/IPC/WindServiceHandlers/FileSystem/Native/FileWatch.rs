@@ -38,14 +38,14 @@ pub async fn Fn(
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
-	let Opts = Arguments.get(1).and_then(Value::as_object);
+	let ResolvedOptions = Arguments.get(1).and_then(Value::as_object);
 
-	let IsRecursive = Opts
+	let IsRecursive = ResolvedOptions
 		.and_then(|O| O.get("recursive"))
 		.and_then(Value::as_bool)
 		.unwrap_or(false);
 
-	let Pattern:Option<String> = Opts
+	let Pattern:Option<String> = ResolvedOptions
 		.and_then(|O| O.get("excludes"))
 		.and_then(Value::as_array)
 		.and_then(|Arr| {

@@ -19,9 +19,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	})?;
 
 	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
-	let OldUri = format!("file://{}", Source);
+	let OldURI = format!("file://{}", Source);
 
-	let NewUri = format!("file://{}", Target);
+	let NewURI = format!("file://{}", Target);
 
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 
@@ -29,7 +29,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidRenameFiles".to_string(),
-			json!({ "files": [{ "oldUri": OldUri, "newUri": NewUri }] }),
+			json!({ "files": [{ "oldUri": OldURI, "newUri": NewURI }] }),
 		)
 		.await
 		{

@@ -23,7 +23,7 @@ use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 use crate::{
 	IPC::WindServiceHandlers::{
 		FileSystem::Native::FileOpenFd::GetFdTable,
-		Utilities::JsonValueHelpers::arg_u64,
+		Utilities::JSONValueHelpers::arg_u64,
 	},
 	dev_log,
 };
@@ -72,7 +72,7 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Fd = arg_u64(&Arguments, 0) as u32;
 
-	let Pos = arg_u64(&Arguments, 1);
+	let Position = arg_u64(&Arguments, 1);
 
 	let Bytes = Arguments.get(2).and_then(ExtractBytes).ok_or_else(|| {
 		format!("file:write fd={}: data argument carries no bytes", Fd)
@@ -100,8 +100,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	let WriteResult = async {
-		File.seek(std::io::SeekFrom::Start(Pos)).await.map_err(|E| {
-			format!("file:write fd={} seek({}): {}", Fd, Pos, E)
+		File.seek(std::io::SeekFrom::Start(Position)).await.map_err(|E| {
+			format!("file:write fd={} seek({}): {}", Fd, Position, E)
 		})?;
 
 		File.write_all(Slice)
@@ -129,7 +129,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"vfs-verbose",
 		"file:write fd={} pos={} wrote={}",
 		Fd,
-		Pos,
+		Position,
 		Written
 	);
 

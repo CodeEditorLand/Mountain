@@ -1,11 +1,11 @@
-//! Wire method `file:realpath`. Emits a VS Code `UriComponents` (`$mid: 1`)
+//! Wire method `file:realpath`. Emits a VS Code `URIComponents` (`$mid: 1`)
 //! so the renderer reviver promotes it to a real `URI` with `.fsPath` /
 //! `.with`. Plain string would be treated as a relative path.
 
 use serde_json::Value;
 
 use crate::IPC::{
-	UriComponents::FromFilePath::Fn as UriFromFilePath,
+	URIComponents::FromFilePath::Fn as URIFromFilePath,
 	WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
 };
 
@@ -16,5 +16,5 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.await
 		.map_err(|E| format!("Failed to realpath: {} ({})", Path, E))?;
 
-	Ok(UriFromFilePath(Canonical.to_string_lossy()))
+	Ok(URIFromFilePath(Canonical.to_string_lossy()))
 }

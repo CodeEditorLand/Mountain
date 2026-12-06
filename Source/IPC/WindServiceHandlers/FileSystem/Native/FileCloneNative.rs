@@ -35,7 +35,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	})?;
 
 	// Notify Cocoon so `onDidCreateFiles` fires for the newly copied file.
-	let NewUri = format!("file://{}", Target);
+	let NewURI = format!("file://{}", Target);
 
 	dev_log!("vfs", "file:clone ok {} -> {}", Source, Target);
 
@@ -43,7 +43,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidCreateFiles".to_string(),
-			json!({ "files": [{ "uri": NewUri }] }),
+			json!({ "files": [{ "uri": NewURI }] }),
 		)
 		.await
 		{

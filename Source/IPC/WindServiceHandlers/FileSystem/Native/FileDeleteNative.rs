@@ -34,7 +34,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
 
 	// Notify Cocoon so `onDidDeleteFiles` fires for extensions (GitLens, etc.)
-	let FileUri = format!("file://{}", Path);
+	let FileURI = format!("file://{}", Path);
 
 	dev_log!("vfs", "file:delete ok path={}", Path);
 
@@ -42,7 +42,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidDeleteFiles".to_string(),
-			json!({ "files": [{ "uri": FileUri }] }),
+			json!({ "files": [{ "uri": FileURI }] }),
 		)
 		.await
 		{

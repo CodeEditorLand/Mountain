@@ -45,14 +45,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
-	let Opts = Arguments.get(1).and_then(Value::as_object);
+	let ResolvedOptions = Arguments.get(1).and_then(Value::as_object);
 
-	let Create = Opts
+	let Create = ResolvedOptions
 		.and_then(|O| O.get("create"))
 		.and_then(Value::as_bool)
 		.unwrap_or(false);
 
-	let Truncate = Opts
+	let Truncate = ResolvedOptions
 		.and_then(|O| O.get("truncate"))
 		.and_then(Value::as_bool)
 		.unwrap_or(false);

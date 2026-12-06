@@ -26,7 +26,7 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use crate::{
 	IPC::WindServiceHandlers::{
 		FileSystem::Native::FileOpenFd::GetFdTable,
-		Utilities::JsonValueHelpers::arg_u64,
+		Utilities::JSONValueHelpers::arg_u64,
 	},
 	dev_log,
 };
@@ -34,7 +34,7 @@ use crate::{
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Fd = arg_u64(&Arguments, 0) as u32;
 
-	let Pos = arg_u64(&Arguments, 1);
+	let Position = arg_u64(&Arguments, 1);
 
 	let Length = arg_u64(&Arguments, 2) as usize;
 
@@ -52,9 +52,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	let ReadResult = async {
-		File.seek(std::io::SeekFrom::Start(Pos))
+		File.seek(std::io::SeekFrom::Start(Position))
 			.await
-			.map_err(|E| format!("file:read fd={} seek({}): {}", Fd, Pos, E))?;
+			.map_err(|E| format!("file:read fd={} seek({}): {}", Fd, Position, E))?;
 
 		let mut Buffer = vec![0u8; Length];
 
@@ -92,7 +92,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"vfs-verbose",
 		"file:read fd={} pos={} len={} read={}",
 		Fd,
-		Pos,
+		Position,
 		Length,
 		Buffer.len()
 	);
