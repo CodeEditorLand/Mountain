@@ -13,7 +13,7 @@ use crate::dev_log;
 pub(crate) fn Fn(
 	Service:super::CocoonServiceImpl,
 
-	ChannelId:u64,
+	ChannelID:u64,
 
 	mut Inbound:tonic::Streaming<::Vine::Generated::Envelope>,
 
@@ -35,7 +35,7 @@ pub(crate) fn Fn(
 					dev_log!(
 						"cocoon",
 						"[CocoonService] channel_id={} inbound error: {}",
-						ChannelId,
+						ChannelID,
 						Status
 					);
 
@@ -58,7 +58,7 @@ pub(crate) fn Fn(
 					.await;
 				},
 				Payload::Request(R) => {
-					let RequestId = R.request_identifier;
+					let RequestID = R.request_identifier;
 
 					// Reuse the unary request dispatcher; wrap the result
 					// into a Response envelope and push it back.
@@ -69,19 +69,19 @@ pub(crate) fn Fn(
 					)
 					.await
 					{
-						Ok(GrpcResponse) => {
-							let Inner = GrpcResponse.into_inner();
+						Ok(gRPCResponse) => {
+							let Inner = gRPCResponse.into_inner();
 
 							Envelope {
 								payload:Some(Payload::Response(Inner)),
-								channel_id:ChannelId,
+								channel_id:ChannelID,
 							}
 						},
 						Err(Status) => {
 							Envelope {
 								payload:Some(Payload::Response(
 									GenericResponse {
-										request_identifier:RequestId,
+										request_identifier:RequestID,
 										result:Vec::new(),
 										error:Some(RpcError {
 											code:Status.code() as i32,
@@ -92,7 +92,7 @@ pub(crate) fn Fn(
 										}),
 									},
 								)),
-								channel_id:ChannelId,
+								channel_id:ChannelID,
 							}
 						},
 					};
@@ -109,7 +109,7 @@ pub(crate) fn Fn(
 						"cocoon",
 						"[CocoonService] channel_id={} unexpected Response \
 						 frame; ignored",
-						ChannelId
+						ChannelID
 					);
 				},
 				Payload::Cancel(_) => {
@@ -121,12 +121,12 @@ pub(crate) fn Fn(
 
 		// Pump exited - remove the registry entry so stale senders are
 		// not retained.
-		super::CHANNEL_REGISTRY.remove(&ChannelId);
+		super::CHANNEL_REGISTRY.remove(&ChannelID);
 
 		dev_log!(
 			"cocoon",
 			"[CocoonService] open_channel_from_mountain channel_id={} closed",
-			ChannelId
+			ChannelID
 		);
 	});
 }

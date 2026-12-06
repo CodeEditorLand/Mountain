@@ -25,8 +25,8 @@ pub mod ReportProgress;
 /// SetStatusBarText handler: updates the text of a status-bar item.
 pub mod SetStatusBarText;
 
-/// SetWebviewHtml handler: sets the HTML content of a webview panel.
-pub mod SetWebviewHtml;
+/// SetWebviewHTML handler: sets the HTML content of a webview panel.
+pub mod SetWebviewHTML;
 
 /// ShowErrorMessage handler: displays an error message dialog to the user.
 pub mod ShowErrorMessage;

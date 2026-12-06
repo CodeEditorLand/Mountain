@@ -57,18 +57,20 @@ use std::{
 
 use async_trait::async_trait;
 use CommonLibrary::{
-	Command::CommandExecutor::CommandExecutor,
+	Command::Executor,
+	Command::Executor::Trait as _,
 	LanguageFeature::{
-		DTO::{PositionDTO::PositionDTO, ProviderType::ProviderType},
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		DTO::{Position, ProviderType::Enum::ProviderType},
+		Registry,
 	},
-	Secret::SecretProvider::SecretProvider,
-	Terminal::TerminalProvider::TerminalProvider,
+	Secret::Provider::Trait as _,
+	Terminal,
+	Terminal::Provider::Trait as _,
 	UserInterface::{
 		DTO::{
-			InputBoxOptionsDTO::InputBoxOptionsDTO,
-			QuickPickItemDTO::QuickPickItemDTO,
-			QuickPickOptionsDTO::QuickPickOptionsDTO,
+			InputBox::Struct,
+			QuickPickItem::Struct,
+			QuickPick::Struct,
 		},
 		UserInterfaceProvider::UserInterfaceProvider,
 	},
@@ -225,7 +227,7 @@ use ::Vine::Generated::{
 	SaveAllRequest,
 	SaveAllResponse,
 	SetStatusBarTextRequest,
-	SetWebviewHtmlRequest,
+	SetWebviewHTMLRequest,
 	ShowInputBoxRequest,
 	ShowInputBoxResponse,
 	ShowMessageRequest,
@@ -251,7 +253,7 @@ use ::Vine::Generated::{
 
 	TerminalInputRequest,
 	TerminalOpenedNotification,
-	TerminalProcessIdNotification,
+	TerminalProcessIDNotification,
 	TerminateTaskRequest,
 	TextDocumentSaveReason,
 	TextEdit,
@@ -266,7 +268,7 @@ use ::Vine::Generated::{
 	UpdateScmGroupRequest,
 	UpdateWorkspaceFoldersRequest,
 
-	Uri,
+	URI,
 	ViewColumn,
 
 	WatchFileRequest,
@@ -408,9 +410,9 @@ impl CocoonServiceImpl {
 
 		Forward:impl std::future::Future<Output = T>,
 	) -> Option<T> {
-		let RequestId = NEXT_OPERATION_ID.fetch_add(1, Ordering::Relaxed);
+		let RequestID = NEXT_OPERATION_ID.fetch_add(1, Ordering::Relaxed);
 
-		let Token = self.RegisterOperation(RequestId).await;
+		let Token = self.RegisterOperation(RequestID).await;
 
 		let Outcome = tokio::select! {
 			_ = Token.cancelled() => {
@@ -421,7 +423,7 @@ impl CocoonServiceImpl {
 
 					OperationName,
 
-					RequestId
+					RequestID
 				);
 
 				None
@@ -430,7 +432,7 @@ impl CocoonServiceImpl {
 			Output = Forward => Some(Output),
 		};
 
-		self.UnregisterOperation(RequestId).await;
+		self.UnregisterOperation(RequestID).await;
 
 		Outcome
 	}
@@ -465,7 +467,7 @@ impl CocoonServiceImpl {
 		let dto = ProviderRegistrationDTO {
 			Handle:handle,
 
-			ProviderType:provider_type,
+			ProviderType::Enum:provider_type,
 
 			Selector:json!([{ "language": language_selector }]),
 
@@ -497,7 +499,7 @@ impl CocoonServiceImpl {
 	/// `output:`, `vscode-*:`, `extension*:`) have no filesystem backing and
 	/// return `None`, as do unknown schemes. Returns `None` if the URI is
 	/// absent or the path cannot be extracted.
-	fn UriToPath(uri_opt:Option<&Uri>) -> Option<std::path::PathBuf> {
+	fn URIToPath(uri_opt:Option<&URI>) -> Option<std::path::PathBuf> {
 		let value = uri_opt?.value.as_str();
 
 		if value.is_empty() {
@@ -596,7 +598,7 @@ impl CocoonService for CocoonServiceImpl {
 	> {
 		use futures_util::StreamExt;
 
-		let ChannelId = NEXT_CHANNEL_ID.fetch_add(1, Ordering::Relaxed);
+		let ChannelID = NEXT_CHANNEL_ID.fetch_add(1, Ordering::Relaxed);
 
 		let (OutTx, OutRx) = mpsc::channel::<::Vine::Generated::Envelope>(1024);
 
@@ -606,36 +608,36 @@ impl CocoonService for CocoonServiceImpl {
 		// into a dead stream. Drop the stored senders so registry pushes
 		// only reach the new channel; each stale pump removes its own
 		// (already-gone) entry when its inbound stream ends.
-		let StaleChannelIds:Vec<u64> =
+		let StaleChannelIDs:Vec<u64> =
 			CHANNEL_REGISTRY.iter().map(|Entry| *Entry.key()).collect();
 
-		for StaleChannelId in StaleChannelIds {
-			if CHANNEL_REGISTRY.remove(&StaleChannelId).is_some() {
+		for StaleChannelID in StaleChannelIDs {
+			if CHANNEL_REGISTRY.remove(&StaleChannelID).is_some() {
 				dev_log!(
 					"cocoon",
 					"[CocoonService] open_channel_from_mountain channel_id={} \
 					 drains stale channel_id={}",
-					ChannelId,
-					StaleChannelId
+					ChannelID,
+					StaleChannelID
 				);
 			}
 		}
 
 		// Register the outbound sender so other subsystems can push frames
 		// to this stream using the channel_id.
-		CHANNEL_REGISTRY.insert(ChannelId, OutTx.clone());
+		CHANNEL_REGISTRY.insert(ChannelID, OutTx.clone());
 
 		dev_log!(
 			"cocoon",
 			"[CocoonService] open_channel_from_mountain channel_id={}",
-			ChannelId
+			ChannelID
 		);
 
 		// Detached read pump so this method returns the outbound stream
 		// immediately and Cocoon can begin receiving frames.
 		SpawnChannelReadPump::Fn(
 			self.clone(),
-			ChannelId,
+			ChannelID,
 			request.into_inner(),
 			OutTx,
 		);
@@ -856,9 +858,9 @@ impl CocoonService for CocoonServiceImpl {
 	async fn set_webview_html(
 		&self,
 
-		request:Request<SetWebviewHtmlRequest>,
+		request:Request<SetWebviewHTMLRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Window::SetWebviewHtml::Fn(self, request.into_inner()).await
+		Window::SetWebviewHTML::Fn(self, request.into_inner()).await
 	}
 
 	async fn on_did_receive_message(
@@ -1056,9 +1058,9 @@ impl CocoonService for CocoonServiceImpl {
 	async fn accept_terminal_process_id(
 		&self,
 
-		request:Request<TerminalProcessIdNotification>,
+		request:Request<TerminalProcessIDNotification>,
 	) -> Result<Response<Empty>, Status> {
-		Terminal::AcceptTerminalProcessId::Fn(self, request.into_inner()).await
+		Terminal::AcceptTerminalProcessID::Fn(self, request.into_inner()).await
 	}
 
 	async fn accept_terminal_process_data(
@@ -1511,13 +1513,13 @@ impl CocoonService for CocoonServiceImpl {
 
 		let Selector = Inner.language_selector.clone();
 
-		let ExtId = Inner.extension_id.clone();
+		let ExtID = Inner.extension_id.clone();
 
 		self.RegisterProvider(
 			Handle,
-			ProviderType::InlineCompletion,
+			ProviderType::Enum::InlineCompletion,
 			&Selector,
-			&ExtId,
+			&ExtID,
 		);
 
 		Ok(Response::new(Empty {}))
