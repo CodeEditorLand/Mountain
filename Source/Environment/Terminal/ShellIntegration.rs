@@ -33,7 +33,7 @@ use crate::dev_log;
 /// Describes how a shell integration script should be injected.
 pub struct Injection {
 	/// Additional environment variables to set before spawning the shell.
-	pub EnvVars:Vec<(String, String)>,
+	pub EnvironmentVariables:Vec<(String, String)>,
 
 	/// Extra arguments to prepend to the shell's argument list.
 	pub PrependArgs:Vec<String>,
@@ -99,7 +99,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			);
 
 			Some(Injection {
-				EnvVars:vec![("VSCODE_SHELL_INTEGRATION".into(), "1".into())],
+				EnvironmentVariables:vec![("VSCODE_SHELL_INTEGRATION".into(), "1".into())],
 				PrependArgs:Vec::new(),
 				AppendArgs:vec![
 					"--init-file".into(),
@@ -145,7 +145,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			}
 
 			Some(Injection {
-				EnvVars:vec![
+				EnvironmentVariables:vec![
 					("ZDOTDIR".into(), TmpDir.to_string_lossy().into_owned()),
 					("VSCODE_SHELL_INTEGRATION".into(), "1".into()),
 				],
@@ -164,7 +164,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			);
 
 			Some(Injection {
-				EnvVars:vec![("VSCODE_SHELL_INTEGRATION".into(), "1".into())],
+				EnvironmentVariables:vec![("VSCODE_SHELL_INTEGRATION".into(), "1".into())],
 				PrependArgs:Vec::new(),
 				AppendArgs:vec![
 					"--init-command".into(),
