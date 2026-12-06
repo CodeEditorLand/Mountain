@@ -17,12 +17,12 @@ pub async fn Fn(
 	Request:ExecuteTaskRequest,
 ) -> Result<Response<ExecuteTaskResponse>, Status> {
 	// Allocate a stable run-ID from the execution registry.
-	let TaskId = Service.environment.ApplicationState.Feature.Tasks.NextId();
+	let TaskID = Service.environment.ApplicationState.Feature.Tasks.NextID();
 
 	dev_log!(
 		"task",
 		"[CocoonService] execute_task: id={} name={} source={}",
-		TaskId,
+		TaskID,
 		Request.name,
 		Request.source
 	);
@@ -30,14 +30,14 @@ pub async fn Fn(
 	// Build the task definition to keep in the registry.
 	let Definition = if let Some(ref Def) = Request.definition {
 		json!({
-			"id":     TaskId,
+			"id":     TaskID,
 			"name":   Request.name,
 			"source": Request.source,
 			"type":   Def.r#type,
 		})
 	} else {
 		json!({
-			"id":     TaskId,
+			"id":     TaskID,
 			"name":   Request.name,
 			"source": Request.source,
 		})
@@ -49,13 +49,13 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.Tasks
-		.Insert(TaskId, Definition.clone());
+		.Insert(TaskID, Definition.clone());
 
 	// Notify Sky to start the task in the workbench.
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://task/execute",
 		json!({
-			"id":         TaskId,
+			"id":         TaskID,
 			"name":       Request.name,
 			"source":     Request.source,
 			"definition": Definition,
@@ -63,7 +63,7 @@ pub async fn Fn(
 	);
 
 	Ok(Response::new(ExecuteTaskResponse {
-		task_id:TaskId as u32,
+		task_id:TaskID as u32,
 		success:true,
 	}))
 }
