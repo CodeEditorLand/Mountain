@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 		arg_string_or,
 		arg_val,
 	},
@@ -76,11 +76,11 @@ pub(crate) async fn route(
 		// Cocoon so vscode.debug extension listeners see a live
 		// session.
 		"debug:startDebugging" => {
-			let FolderUriStr = arg_string_or(&Arguments, 0, "");
+			let FolderURIStr = arg_string_or(&Arguments, 0, "");
 
 			let Config = arg_val(&Arguments, 1);
 
-			let DebugStartParams = json!([FolderUriStr, Config]);
+			let DebugStartParams = json!([FolderURIStr, Config]);
 
 			let StartEffect = crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
 				"Debug.Start",
@@ -124,7 +124,7 @@ pub(crate) async fn route(
 					RawBreakpoints
 						.iter()
 						.filter_map(|Raw| {
-							let Id = Raw
+							let ID = Raw
 								.get("id")
 								.or_else(|| Raw.get("Id"))
 								.and_then(serde_json::Value::as_str)
@@ -137,7 +137,7 @@ pub(crate) async fn route(
 								.unwrap_or("source")
 								.to_string();
 
-							let Uri = Raw
+							let URI = Raw
 								.get("uri")
 								.or_else(|| Raw.get("source").and_then(|S| S.get("uri")))
 								.and_then(serde_json::Value::as_str)
@@ -156,9 +156,9 @@ pub(crate) async fn route(
 
 							Some(
 								crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
-									id:Id,
+									id:ID,
 									kind:Kind,
-									uri:Uri,
+									uri:URI,
 									line:Line,
 									column:Column,
 									enabled:Enabled,
@@ -206,25 +206,25 @@ pub(crate) async fn route(
 		// `debug:removeBreakpoints`: evict from local store and emit
 		// change event, then forward to Cocoon.
 		"debug:removeBreakpoints" => {
-			if let Some(serde_json::Value::Array(RawIds)) = Arguments.first() {
-				let Ids:Vec<String> = RawIds
+			if let Some(serde_json::Value::Array(RawIDs)) = Arguments.first() {
+				let IDs:Vec<String> = RawIDs
 					.iter()
 					.filter_map(|V| V.as_str().map(str::to_string))
 					.collect();
 
-				if !Ids.is_empty() {
+				if !IDs.is_empty() {
 					RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Debug
-						.RemoveBreakpoints(&Ids);
+						.RemoveBreakpoints(&IDs);
 
 					let _ = ApplicationHandle.emit(
 						"sky://debug/breakpointsChanged",
 						json!({
 							"added": [],
-							"removed": RawIds,
+							"removed": RawIDs,
 							"changed": [],
 						}),
 					);
