@@ -1,17 +1,18 @@
-//! Workspace text search delegated to the environment `SearchProvider`
+//! Workspace text search delegated to the environment `Search::Provider::Trait`
 //! (ripgrep-backed: parallel walk, gitignore-aware, literal patterns
 //! escaped before compilation). Maps the provider's `FileMatch` JSON
 //! into this RPC's `TextMatch` entries.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
-use CommonLibrary::Search::SearchProvider::SearchProvider;
+use CommonLibrary::Search;
+use CommonLibrary::Search::Provider::Trait as _;
 use ::Vine::Generated::{
 	FindTextInFilesRequest,
 	FindTextInFilesResponse,
 	Position,
 	Range,
 	TextMatch,
-	Uri,
+	URI,
 };
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -108,7 +109,7 @@ pub async fn Fn(
 
 			for (Start, End) in Ranges {
 				Matches.push(TextMatch {
-					uri:Some(Uri { value:Resource.to_string() }),
+					uri:Some(URI { value:Resource.to_string() }),
 					range:Some(Range {
 						start:Some(Position { line:Line, character:Start }),
 						end:Some(Position { line:Line, character:End }),

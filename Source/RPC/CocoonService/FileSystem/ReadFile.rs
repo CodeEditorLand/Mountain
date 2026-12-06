@@ -10,7 +10,7 @@ pub async fn Fn(
 
 	Request:ReadFileRequest,
 ) -> Result<Response<ReadFileResponse>, Status> {
-	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref()).ok_or_else(
+	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("read_file: missing or empty URI"),
 	)?;
 

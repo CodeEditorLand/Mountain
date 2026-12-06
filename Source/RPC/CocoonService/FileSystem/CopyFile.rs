@@ -9,12 +9,12 @@ pub async fn Fn(
 
 	Request:CopyFileRequest,
 ) -> Result<Response<Empty>, Status> {
-	let SourcePath = CocoonServiceImpl::UriToPath(Request.source.as_ref())
+	let SourcePath = CocoonServiceImpl::URIToPath(Request.source.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("copy_file: missing source URI")
 		})?;
 
-	let DestinationPath = CocoonServiceImpl::UriToPath(Request.target.as_ref())
+	let DestinationPath = CocoonServiceImpl::URIToPath(Request.target.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("copy_file: missing target URI")
 		})?;

@@ -9,7 +9,7 @@ pub async fn Fn(
 
 	Request:WriteFileRequest,
 ) -> Result<Response<Empty>, Status> {
-	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref()).ok_or_else(
+	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("write_file: missing or empty URI"),
 	)?;
 

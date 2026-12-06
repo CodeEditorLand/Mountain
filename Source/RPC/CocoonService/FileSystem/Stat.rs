@@ -11,7 +11,7 @@ pub async fn Fn(
 
 	Request:StatRequest,
 ) -> Result<Response<StatResponse>, Status> {
-	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref()).ok_or_else(
+	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("stat: missing or empty URI"),
 	)?;
 

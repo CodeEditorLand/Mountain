@@ -9,7 +9,7 @@ pub async fn Fn(
 
 	Request:ReaddirRequest,
 ) -> Result<Response<ReaddirResponse>, Status> {
-	let Path = CocoonServiceImpl::UriToPath(Request.uri.as_ref()).ok_or_else(
+	let Path = CocoonServiceImpl::URIToPath(Request.uri.as_ref()).ok_or_else(
 		|| Status::invalid_argument("readdir: missing or empty URI"),
 	)?;
 

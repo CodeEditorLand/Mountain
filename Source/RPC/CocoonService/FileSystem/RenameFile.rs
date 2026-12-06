@@ -9,12 +9,12 @@ pub async fn Fn(
 
 	Request:RenameFileRequest,
 ) -> Result<Response<Empty>, Status> {
-	let OldPath = CocoonServiceImpl::UriToPath(Request.source.as_ref())
+	let OldPath = CocoonServiceImpl::URIToPath(Request.source.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("rename_file: missing source URI")
 		})?;
 
-	let NewPath = CocoonServiceImpl::UriToPath(Request.target.as_ref())
+	let NewPath = CocoonServiceImpl::URIToPath(Request.target.as_ref())
 		.ok_or_else(|| {
 			Status::invalid_argument("rename_file: missing target URI")
 		})?;
