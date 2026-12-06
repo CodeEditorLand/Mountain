@@ -16,7 +16,7 @@
 //! `vscode.workspace.workspaceFolders` returns the fresh list on subsequent
 //! synchronous reads.
 
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 use serde_json::json;
 use ::Vine::Client;
 
@@ -235,16 +235,16 @@ fn PersistRecentlyOpened(Added:&[WorkspaceFolderStateDTO]) {
 		.unwrap_or_default();
 
 	for Folder in Added {
-		let Uri = Folder.URI.to_string();
+		let URI = Folder.URI.to_string();
 
 		Workspaces.retain(|Entry| {
-			Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != Uri
+			Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != URI
 		});
 
 		Workspaces.insert(
 			0,
 			serde_json::json!({
-				"uri": Uri,
+				"uri": URI,
 				"label": Folder.GetDisplayName(),
 			}),
 		);
