@@ -44,7 +44,7 @@ use log::LevelFilter;
 ///
 /// Returns the resolved log level.
 pub fn Resolve() -> LevelFilter {
-	let EnvLogLevel = std::env::var("RUST_LOG")
+	let EnvironmentLogLevel = std::env::var("RUST_LOG")
 		.ok()
 		.and_then(|s| s.parse::<LevelFilter>().ok());
 
@@ -54,7 +54,7 @@ pub fn Resolve() -> LevelFilter {
 		LevelFilter::Info
 	};
 
-	EnvLogLevel.unwrap_or(DefaultLogLevel)
+	EnvironmentLogLevel.unwrap_or(DefaultLogLevel)
 }
 
 /// Get the default log level for the current build type.

@@ -46,7 +46,7 @@ pub fn Parse() -> Option<PathBuf> {
 	let CliArgs:Vec<String> = std::env::args().collect();
 
 	let WorkspacePathArgument =
-		CliArgs.iter().find(|Arg| Arg.ends_with(".code-workspace"));
+		CliArgs.iter().find(|Argument| Argument.ends_with(".code-workspace"));
 
 	WorkspacePathArgument.map(|PathString| PathBuf::from(PathString))
 }
@@ -102,10 +102,10 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	}
 
 	if Collected.is_empty() {
-		if let Ok(EnvValue) = std::env::var("Open") {
+		if let Ok(EnvironmentValue) = std::env::var("Open") {
 			let Separator = if cfg!(windows) { ';' } else { ':' };
 
-			for Piece in EnvValue.split(Separator) {
+			for Piece in EnvironmentValue.split(Separator) {
 				let Piece = Piece.trim();
 
 				if Piece.is_empty() {
@@ -119,7 +119,7 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 
 	// Recently-opened fallback. The webview's initial URL is built from
 	// `~/.land/workspaces/RecentlyOpened.json`'s top entry (see
-	// `Binary/Build/WindowBuild.rs::BuildInitialUrl`), so when the user
+	// `Binary/Build/WindowBuild.rs::BuildInitialURL`), so when the user
 	// picks a folder from the recent-list / "Open Folder" UI, the URL
 	// loads with `?folder=<their-pick>` but Mountain's boot-time seeder
 	// previously fell straight through to CWD walk-up. Result: webview
@@ -127,7 +127,7 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	// vscode.git scans the wrong root, SCM panel reports zeros while
 	// `git status` in the actual folder shows uncommitted changes.
 	//
-	// Probe the same source of truth as `BuildInitialUrl` so the seeded
+	// Probe the same source of truth as `BuildInitialURL` so the seeded
 	// workspace and the loaded URL agree. Slot this between env/CLI
 	// (explicit user intent) and CWD walk-up (last resort).
 	if Collected.is_empty() {
@@ -197,7 +197,7 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 
 /// Read `~/.land/workspaces/RecentlyOpened.json`'s top workspace entry and
 /// resolve it to a directory path. Mirrors the probe used by
-/// `Binary/Build/WindowBuild.rs::BuildInitialUrl` so the boot-seeded
+/// `Binary/Build/WindowBuild.rs::BuildInitialURL` so the boot-seeded
 /// workspace folder agrees with the URL the webview actually loads. Returns
 /// `None` when the file is missing/malformed, the entry has no resolvable
 /// path, the path doesn't exist on disk, or it isn't a directory.
@@ -208,15 +208,15 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 
 	let Workspaces = Recent.get("workspaces").and_then(|V| V.as_array())?;
 
-	// Same priority order as BuildInitialUrl: own writer's `uri`,
+	// Same priority order as BuildInitialURL: own writer's `uri`,
 	// VS Code's `folderUri`/`folderUri.path`, then `workspace.configPath.path`.
 	let Probe = |Entry:&serde_json::Value| -> Option<String> {
-		if let Some(Uri) = Entry.get("uri").and_then(|V| V.as_str()) {
-			return Some(Uri.to_string());
+		if let Some(URI) = Entry.get("uri").and_then(|V| V.as_str()) {
+			return Some(URI.to_string());
 		}
 
-		if let Some(Uri) = Entry.get("folderUri").and_then(|V| V.as_str()) {
-			return Some(Uri.to_string());
+		if let Some(URI) = Entry.get("folderUri").and_then(|V| V.as_str()) {
+			return Some(URI.to_string());
 		}
 
 		if let Some(Path) = Entry
