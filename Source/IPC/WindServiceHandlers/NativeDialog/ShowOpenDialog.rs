@@ -30,7 +30,7 @@ pub async fn Fn(
 
 	dev_log!("folder", "showOpenDialog: {:?}", Args);
 
-	// Electron passes `(windowId, options)`; `options` is always the last
+	// Electron passes `(windowID, options)`; `options` is always the last
 	// element regardless of how the renderer was invoked. Searching by
 	// shape (`first object with a 'properties' or 'filters' field`) keeps
 	// us robust against VS Code versions that pass an extra prefix arg.
