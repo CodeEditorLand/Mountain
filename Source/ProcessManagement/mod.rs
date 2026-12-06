@@ -42,7 +42,7 @@
 //!
 //! ## Error Handling
 //!
-//! All operations return `Result<(), CommonError>` with detailed error context
+//! All operations return `Result<(), Error::Common::Enum>` with detailed error context
 //! for graceful degradation when sidecar processes are unavailable.
 //!
 //! # Module Contents

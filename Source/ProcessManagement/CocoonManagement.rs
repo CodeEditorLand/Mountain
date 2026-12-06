@@ -58,7 +58,7 @@
 use std::sync::{Arc, OnceLock};
 
 use once_cell::sync::Lazy;
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use tauri::AppHandle;
 use tokio::sync::Mutex;
 
@@ -76,9 +76,9 @@ pub mod BuildCocoonEnvironment;
 /// Cocoonprocessstate module.
 pub mod CocoonProcessState;
 
-#[path = "CocoonManagement/ConnectToCocoonGrpc.rs"]
+#[path = "CocoonManagement/ConnectToCocoongRPC.rs"]
 /// Connecttococoongrpc module.
-pub mod ConnectToCocoonGrpc;
+pub mod ConnectToCocoongRPC;
 
 #[path = "CocoonManagement/FindMatchingWorkspaceContainsPatterns.rs"]
 /// Findmatchingworkspacecontainspatterns module.
@@ -129,7 +129,7 @@ pub mod SendInitializationHandshake;
 pub mod SingleSegmentMatch;
 
 /// Spawncocoonioforwarders module.
-pub mod SpawnCocoonIoForwarders;
+pub mod SpawnCocoonIOForwarders;
 
 /// Spawnrestarthandler module.
 pub mod SpawnRestartHandler;
@@ -256,7 +256,7 @@ pub fn GetCocoonPid() -> Option<u32> {
 /// # Returns
 /// * `Ok(())` - Cocoon initialized successfully and ready to accept extension
 ///   requests
-/// * `Err(CommonError)` - Initialization failed with detailed error context
+/// * `Err(Error::Common::Enum)` - Initialization failed with detailed error context
 /// # Errors
 /// - `FileSystemNotFound`: Bootstrap script not found
 /// - `IPCError`: Failed to spawn process or establish gRPC connection
@@ -269,7 +269,7 @@ pub async fn InitializeCocoon(
 	ApplicationHandle:&AppHandle,
 
 	Environment:&Arc<MountainEnvironment>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."

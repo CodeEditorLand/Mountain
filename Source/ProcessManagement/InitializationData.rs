@@ -23,7 +23,7 @@
 //! - Resolve application root from Tauri resources
 //! - Resolve app data directory for persistence
 //! - Resolve home directory and temp directory
-//! - Handle path errors with descriptive `CommonError` types
+//! - Handle path errors with descriptive `Error::Common::Enum` types
 //!
 //! ## ARCHITECTURAL ROLE
 //!
@@ -44,7 +44,7 @@
 //! ### Dependencies
 //! - `tauri::AppHandle`: Path resolution and package info
 //! - `CommonLibrary::Environment::Requires`: DI for services
-//! - `CommonLibrary::Error::CommonError`: Error handling
+//! - `CommonLibrary::Error::Error::Common::Enum`: Error handling
 //! - `uuid::Uuid`: Generate machine/session IDs
 //! - `serde_json::json`: Payload construction
 //!
@@ -100,7 +100,7 @@
 //!
 //! ## ERROR HANDLING
 //!
-//! - Path resolution failures return `CommonError::ConfigurationLoad`
+//! - Path resolution failures return `Error::Common::Enum::ConfigurationLoad`
 //! - Workspace identifier errors propagate from
 //!   `ApplicationState::GetWorkspaceIdentifier`
 //! - JSON serialization errors should not occur (using `json!` macro)
@@ -119,7 +119,7 @@
 //!
 //! ## TODO
 //!
-//! - [ ] Persist machineId across sessions (currently generated new each
+//! - [ ] Persist machineID across sessions (currently generated new each
 //!   launch)
 //! - [ ] Add environment variable overrides for development
 //! - [ ] Implement workspace cache for faster startup
@@ -142,10 +142,10 @@ use std::{
 /// Stable session ID for the lifetime of this process. Generated once on
 /// first access and reused by every call to `ConstructSandboxConfiguration`
 /// and `ConstructExtensionHostInitializationData` so extensions comparing
-/// `telemetryInfo.sessionId` across calls see the same value.
+/// `telemetryInfo.sessionID` across calls see the same value.
 static SESSION_ID:OnceLock<String> = OnceLock::new();
 
-pub(crate) fn SessionId() -> &'static str {
+pub(crate) fn SessionID() -> &'static str {
 	SESSION_ID.get_or_init(|| Uuid::new_v4().to_string())
 }
 
@@ -156,10 +156,12 @@ pub(crate) fn SessionId() -> &'static str {
 static MACHINE_ID:OnceLock<String> = OnceLock::new();
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	ExtensionManagement::ExtensionManagementService::ExtensionManagementService,
-	Workspace::WorkspaceProvider::WorkspaceProvider,
+	Environment::Requires,
+	Error::Common,
+	ExtensionManagement,
+	ExtensionManagement::Service::Trait as _,
+	Workspace,
+	Workspace::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry};
@@ -240,7 +242,7 @@ pub async fn ConstructSandboxConfiguration(
 	ApplicationHandle:&AppHandle<Wry>,
 
 	ApplicationState:&Arc<ApplicationState>,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
@@ -248,8 +250,8 @@ pub async fn ConstructSandboxConfiguration(
 
 	let PathResolver = ApplicationHandle.path();
 
-	let AppRootUri = PathResolver.resource_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad {
+	let AppRootURI = PathResolver.resource_dir().map_err(|Error| {
+		Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve resource directory (app root): {}",
 				Error
@@ -258,7 +260,7 @@ pub async fn ConstructSandboxConfiguration(
 	})?;
 
 	let AppDataDir = PathResolver.app_data_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad {
+		Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
 				Error
@@ -267,7 +269,7 @@ pub async fn ConstructSandboxConfiguration(
 	})?;
 
 	let HomeDir = PathResolver.home_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad {
+		Common::Enum::ConfigurationLoad {
 			Description:format!("Failed to resolve home directory: {}", Error),
 		}
 	})?;
@@ -330,9 +332,9 @@ pub async fn ConstructSandboxConfiguration(
 	// call here is shallow enough to compile without issue.
 	let UserProfile = AppDataDir.join("User");
 
-	// Helper closure: build a `UriComponents` JSON object for a filesystem
+	// Helper closure: build a `URIComponents` JSON object for a filesystem
 	// path.
-	let FileUri = |P:std::path::PathBuf| -> serde_json::Value {
+	let FileURI = |P:std::path::PathBuf| -> serde_json::Value {
 		json!({
 			"scheme": "file",
 			"authority": "",
@@ -345,23 +347,23 @@ pub async fn ConstructSandboxConfiguration(
 	let DefaultProfile = json!({
 		"id": "__default__profile__",
 		"name": "Default",
-		"location": FileUri(UserProfile.clone()),
+		"location": FileURI(UserProfile.clone()),
 		"isDefault": true,
-		"globalStorageHome": FileUri(UserProfile.join("globalStorage")),
-		"settingsResource": FileUri(UserProfile.join("settings.json")),
-		"keybindingsResource": FileUri(UserProfile.join("keybindings.json")),
-		"tasksResource": FileUri(UserProfile.join("tasks.json")),
-		"snippetsHome": FileUri(UserProfile.join("snippets")),
-		"promptsHome": FileUri(UserProfile.join("prompts")),
-		"extensionsResource": FileUri(UserProfile.join("extensions.json")),
-		"mcpResource": FileUri(UserProfile.join("mcp.json")),
-		"languageModelsResource": FileUri(UserProfile.join("chatLanguageModels.json")),
-		"agentPluginsHome": FileUri(UserProfile.join("agent-plugins")),
-		"cacheHome": FileUri(UserProfile.join("profiles/.cache/__default__profile__"))
+		"globalStorageHome": FileURI(UserProfile.join("globalStorage")),
+		"settingsResource": FileURI(UserProfile.join("settings.json")),
+		"keybindingsResource": FileURI(UserProfile.join("keybindings.json")),
+		"tasksResource": FileURI(UserProfile.join("tasks.json")),
+		"snippetsHome": FileURI(UserProfile.join("snippets")),
+		"promptsHome": FileURI(UserProfile.join("prompts")),
+		"extensionsResource": FileURI(UserProfile.join("extensions.json")),
+		"mcpResource": FileURI(UserProfile.join("mcp.json")),
+		"languageModelsResource": FileURI(UserProfile.join("chatLanguageModels.json")),
+		"agentPluginsHome": FileURI(UserProfile.join("agent-plugins")),
+		"cacheHome": FileURI(UserProfile.join("profiles/.cache/__default__profile__"))
 	});
 
 	let ProfilesSection = json!({
-		"home": FileUri(UserProfile.join("profiles")),
+		"home": FileURI(UserProfile.join("profiles")),
 		"all": [DefaultProfile.clone()],
 		"profile": DefaultProfile
 	});
@@ -384,7 +386,7 @@ pub async fn ConstructSandboxConfiguration(
 		"version": std::env::var("ProductVersion").unwrap_or_else(|_| "1.0.0".into()),
 	});
 
-	let OsSection = json!({
+	let OSSection = json!({
 		"release": "22.0.0",
 		"hostname": "land",
 		"arch": env::consts::ARCH,
@@ -398,13 +400,13 @@ pub async fn ConstructSandboxConfiguration(
 			.map(|Window| Window.label().to_string())
 			.unwrap_or_else(|| "main".to_string()),
 
-		// Persist the machineId to ApplicationState or persistent storage and load
+		// Persist the machineID to ApplicationState or persistent storage and load
 		// it on subsequent runs. A stable machine identifier is crucial for licensing
 		// validation, telemetry deduplication, and cross-session state consistency.
 		// Now implemented with persistent storage in app data directory.
 		"machineId": machine_id,
 
-		"sessionId": SessionId(),
+		"sessionId": SessionID(),
 
 		"logLevel": log::max_level() as i32,
 
@@ -416,7 +418,7 @@ pub async fn ConstructSandboxConfiguration(
 		// Previously sent as a `file://` URL which caused `URI.file(fileUrl)`
 		// to construct a URI with path `/file:///…` (double-scheme), making
 		// every downstream `path.join` operate on a malformed base.
-		"appRoot": AppRootUri.to_string_lossy(),
+		"appRoot": AppRootURI.to_string_lossy(),
 
 		"appName": ApplicationHandle.package_info().name.clone(),
 
@@ -462,7 +464,7 @@ pub async fn ConstructSandboxConfiguration(
 
 		"mainPid": std::process::id(),
 
-		"os": OsSection,
+		"os": OSSection,
 
 		"nls": NlsSection,
 
@@ -491,7 +493,7 @@ pub async fn ConstructSandboxConfiguration(
 /// Constructs the `IExtensionHostInitData` payload sent to `Cocoon`.
 pub async fn ConstructExtensionHostInitializationData(
 	Environment:&MountainEnvironment,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
@@ -501,12 +503,12 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
-	let ExtensionManagementProvider:Arc<dyn ExtensionManagementService> =
+	let ExtensionManagementProvider:Arc<dyn ExtensionManagement::Service::Trait> =
 		Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
 
-	let WorkspaceProvider:Arc<dyn WorkspaceProvider> = Environment.Require();
+	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> = Environment.Require();
 
 	let WorkspaceName = WorkspaceProvider
 		.GetWorkspaceName()
@@ -612,7 +614,7 @@ pub async fn ConstructExtensionHostInitializationData(
 			None
 		})
 		.ok_or_else(|| {
-			CommonError::ConfigurationLoad {
+			Common::Enum::ConfigurationLoad {
 				Description:"Could not resolve AppRoot from resource_dir, \
 				             ../Resources, or ../../../Sky/Target"
 					.to_string(),
@@ -620,11 +622,11 @@ pub async fn ConstructExtensionHostInitializationData(
 		})?;
 
 	let AppData = PathResolver.app_data_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad { Description:Error.to_string() }
+		Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
 	let LogsLocation = PathResolver.app_log_dir().map_err(|Error| {
-		CommonError::ConfigurationLoad { Description:Error.to_string() }
+		Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 
 	let GlobalStorage = AppData.join("User/globalStorage");
@@ -633,10 +635,10 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	// `Url::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
-	let DirectoryUrl =
-		|Path:&std::path::Path| -> Result<url::Url, CommonError> {
+	let DirectoryURL =
+		|Path:&std::path::Path| -> Result<url::Url, Common::Enum> {
 			url::Url::from_directory_path(Path).map_err(|()| {
-				CommonError::ConfigurationLoad {
+				Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Failed to build directory URL for {}",
 						Path.display()
@@ -645,13 +647,13 @@ pub async fn ConstructExtensionHostInitializationData(
 			})
 		};
 
-	let AppRootUrl = DirectoryUrl(&AppRoot)?;
+	let AppRootURL = DirectoryURL(&AppRoot)?;
 
-	let GlobalStorageUrl = DirectoryUrl(&GlobalStorage)?;
+	let GlobalStorageURL = DirectoryURL(&GlobalStorage)?;
 
-	let WorkspaceStorageUrl = DirectoryUrl(&WorkspaceStorage)?;
+	let WorkspaceStorageURL = DirectoryURL(&WorkspaceStorage)?;
 
-	let LogsLocationUrl = DirectoryUrl(&LogsLocation)?;
+	let LogsLocationURL = DirectoryURL(&LogsLocation)?;
 
 	Ok(json!({
 
@@ -684,11 +686,11 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"isExtensionTelemetryLoggingOnly": true,
 
-			"appRoot": AppRootUrl,
+			"appRoot": AppRootURL,
 
-			"globalStorageHome": GlobalStorageUrl,
+			"globalStorageHome": GlobalStorageURL,
 
-			"workspaceStorageHome": WorkspaceStorageUrl,
+			"workspaceStorageHome": WorkspaceStorageURL,
 
 			"extensionDevelopmentLocationURI": [],
 
@@ -714,11 +716,11 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		"logLevel": log::max_level() as i32,
 
-		"logsLocation": LogsLocationUrl,
+		"logsLocation": LogsLocationURL,
 
 		"telemetryInfo": {
 
-			"sessionId": SessionId(),
+			"sessionId": SessionID(),
 
 			"machineId": get_or_generate_machine_id(&AppData).await,
 
