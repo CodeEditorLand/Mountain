@@ -131,7 +131,7 @@ impl Probe {
 
 			let Key = Key.trim();
 
-			if Key.is_empty() || !IsPortableEnvName(Key) {
+			if Key.is_empty() || !IsPortableEnvironmentName(Key) {
 				continue;
 			}
 
@@ -168,7 +168,7 @@ fn IsTty() -> bool {
 /// hostile rc-file can't sneak shell metacharacters into our env via a
 /// crafted `Key=` line. Standard env-var names are
 /// `[A-Za-z_][A-Za-z0-9_]*`; anything else is dropped silently.
-fn IsPortableEnvName(Name:&str) -> bool {
+fn IsPortableEnvironmentName(Name:&str) -> bool {
 	let mut Chars = Name.chars();
 
 	match Chars.next() {

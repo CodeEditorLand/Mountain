@@ -1,10 +1,10 @@
 //! # Error Mapping Utilities
 //!
-//! Functions for converting various error types into [`CommonError`].
+//! Functions for converting various error types into [`Error::Common::Enum`].
 //! Note: With `parking_lot::Mutex`, poison handling is not needed as it
 //! panics on poison instead of returning a Result.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::dev_log;
 
