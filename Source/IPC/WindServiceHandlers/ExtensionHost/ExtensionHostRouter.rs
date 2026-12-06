@@ -16,7 +16,7 @@ use crate::{
 			StarterStart::Fn as ExtensionHostStarterStart,
 			StarterWaitForExit::Fn as ExtensionHostStarterWaitForExit,
 		},
-		Utilities::JsonValueHelpers::{arg_string, arg_string_or, arg_u64},
+		Utilities::JSONValueHelpers::{arg_string, arg_string_or, arg_u64},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -92,35 +92,35 @@ pub(crate) async fn route(
 		},
 
 		"extensionhostdebugservice:attachSession" => {
-			let SessionId = arg_string(&Arguments, 0);
+			let SessionID = arg_string(&Arguments, 0);
 
 			let Port = arg_u64(&Arguments, 1);
 
-			let SubId = arg_string_or(&Arguments, 2, "cocoon-main");
+			let SubID = arg_string_or(&Arguments, 2, "cocoon-main");
 
 			dev_log!(
 				"exthost",
 				"extensionhostdebugservice:attachSession id={} port={} sub={}",
-				SessionId,
+				SessionID,
 				Port,
-				SubId
+				SubID
 			);
 
-			if !SessionId.is_empty() {
+			if !SessionID.is_empty() {
 				let AlreadyRegistered = RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
-					.GetDebugSession(&SessionId)
+					.GetDebugSession(&SessionID)
 					.is_some();
 
 				if !AlreadyRegistered {
 					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
 						crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
-							SessionId:SessionId.clone(),
+							SessionID:SessionID.clone(),
 							DebugType:"unknown".to_string(),
-							SideCarIdentifier:SubId,
+							SideCarIdentifier:SubID,
 							StdinSender:None,
 							ChildPid:None,
 						},
@@ -132,21 +132,21 @@ pub(crate) async fn route(
 		},
 
 		"extensionhostdebugservice:terminateSession" => {
-			let SessionId = arg_string(&Arguments, 0);
+			let SessionID = arg_string(&Arguments, 0);
 
 			dev_log!(
 				"exthost",
 				"extensionhostdebugservice:terminateSession id={}",
-				SessionId
+				SessionID
 			);
 
-			if !SessionId.is_empty() {
+			if !SessionID.is_empty() {
 				RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.Debug
-					.UnregisterDebugSession(&SessionId);
+					.UnregisterDebugSession(&SessionID);
 			}
 
 			Some(Ok(Value::Null))

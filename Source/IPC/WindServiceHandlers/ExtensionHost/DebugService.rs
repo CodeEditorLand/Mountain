@@ -5,7 +5,7 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 
 pub async fn ExtensionHostDebugReload(
 	ApplicationHandle:AppHandle,

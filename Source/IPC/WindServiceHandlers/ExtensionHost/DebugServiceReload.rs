@@ -4,7 +4,7 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	crate::dev_log!("exthost", "extensionhostdebugservice:reload");
