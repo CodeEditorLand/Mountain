@@ -10,7 +10,7 @@
 //! - `CreateSpan::Fn`: span factory with structured attributes.
 //! - `InstrumentRPC::Fn`: gRPC-call wrapper with start/finish logs.
 //! - `InstrumentCommand::Fn`: Mountain-command wrapper, errors as
-//!   `CommonError`.
+//!   `Error::Common::Enum`.
 //! - `MeasureTime` (macro file): `measure_time!` block timer.
 //!
 //! ## Status
