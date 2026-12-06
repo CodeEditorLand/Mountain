@@ -6,7 +6,7 @@
 //!
 //! Idempotent: skips any var that's already set so a CI / dev-shell
 //! override beats the build-time default. Mountain's
-//! `ProcessManagement::CocoonManagement::LandEnvAllowList` then
+//! `ProcessManagement::CocoonManagement::LandEnvironmentAllowList` then
 //! forwards each value into Cocoon via `Command.envs()`. Sky reads
 //! the same values via `import.meta.env` substitution at Vite/Astro
 //! build time.

@@ -2,7 +2,7 @@
 //! Mountain identity (`$app`, `$app_version`, `$build_mode`,
 //! `$component`) on every event before merging caller props.
 
-use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, Client, DistinctId};
+use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, Client, DistinctID};
 
 pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 	if !CaptureAllowed::Fn() {
@@ -13,7 +13,7 @@ pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 		return;
 	};
 
-	let mut Event = posthog_rs::Event::new(EventName, &DistinctId::Fn());
+	let mut Event = posthog_rs::Event::new(EventName, &DistinctID::Fn());
 
 	let _ = Event.insert_prop("$app", "fcd");
 
