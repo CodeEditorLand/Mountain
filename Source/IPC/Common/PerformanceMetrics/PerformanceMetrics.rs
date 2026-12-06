@@ -21,7 +21,7 @@ pub struct Struct {
 
 	pub MemoryUsageBytes:u64,
 
-	pub CpuUsagePercent:f64,
+	pub CPUUsagePercent:f64,
 
 	pub TotalMessages:u64,
 
@@ -46,7 +46,7 @@ impl Struct {
 
 			MemoryUsageBytes:0,
 
-			CpuUsagePercent:0.0,
+			CPUUsagePercent:0.0,
 
 			TotalMessages:0,
 
