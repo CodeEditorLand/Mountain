@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 #[cfg(feature = "Debug")]
-use Echo::Scheduler::Scheduler::Scheduler;
+use Echo::Scheduler::Struct as Scheduler;
 
 #[cfg(feature = "Debug")]
 use crate::{

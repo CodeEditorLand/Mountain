@@ -2,7 +2,7 @@
 //! `SchedulerBuilder`. Worker counts are clamped to `[1, 256]` so the
 //! caller can't accidentally request 0 workers or oversaturate.
 
-use Echo::Scheduler::SchedulerBuilder::SchedulerBuilder;
+use Echo::Scheduler::Builder::Struct as SchedulerBuilder;
 
 use crate::{Binary::Initialize::RuntimeBuild::SchedulerConfig, dev_log};
 

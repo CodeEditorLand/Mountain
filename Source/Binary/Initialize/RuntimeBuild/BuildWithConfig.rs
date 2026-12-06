@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Scheduler::Scheduler;
+use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{
 	Binary::Initialize::RuntimeBuild::{CreateBuilder, SchedulerConfig},
