@@ -51,28 +51,28 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		"DebugServerPortCocoon",
 	];
 
-	let mut Env = HashMap::new();
+	let mut Environment = HashMap::new();
 
-	Env.insert("VSCODE_PIPE_LOGGING".into(), "true".into());
+	Environment.insert("VSCODE_PIPE_LOGGING".into(), "true".into());
 
-	Env.insert("VSCODE_VERBOSE_LOGGING".into(), "true".into());
+	Environment.insert("VSCODE_VERBOSE_LOGGING".into(), "true".into());
 
-	Env.insert("VSCODE_PARENT_PID".into(), std::process::id().to_string());
+	Environment.insert("VSCODE_PARENT_PID".into(), std::process::id().to_string());
 
-	// Same value as `telemetryInfo.sessionId` in the init payloads so
-	// Cocoon's `vscode.env.sessionId` fallback chain resolves to Mountain's
+	// Same value as `telemetryInfo.sessionID` in the init payloads so
+	// Cocoon's `vscode.env.sessionID` fallback chain resolves to Mountain's
 	// session identity even before the extension-host handshake lands.
-	Env.insert(
+	Environment.insert(
 		"CocoonSessionId".into(),
-		crate::ProcessManagement::InitializationData::SessionId().to_string(),
+		crate::ProcessManagement::InitializationData::SessionID().to_string(),
 	);
 
-	Env.insert(
+	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),
 		super::MOUNTAIN_GRPC_PORT.to_string(),
 	);
 
-	Env.insert("COCOON_GRPC_PORT".into(), super::COCOON_GRPC_PORT.to_string());
+	Environment.insert("COCOON_GRPC_PORT".into(), super::COCOON_GRPC_PORT.to_string());
 
 	// B7-S6: WebSocket transport config. Only pass port+secret to Cocoon
 	// when TierWebSocket is not Disabled - otherwise Cocoon starts the WS
@@ -91,15 +91,15 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		let WsPort = super::WsPort();
 
 		if WsPort > 0 {
-			Env.insert("COCOON_WS_PORT".into(), WsPort.to_string());
+			Environment.insert("COCOON_WS_PORT".into(), WsPort.to_string());
 
-			Env.insert("COCOON_WS_SECRET".into(), super::WsSecretHex());
+			Environment.insert("COCOON_WS_SECRET".into(), super::WsSecretHex());
 		}
 	}
 
 	for Key in ["PATH", "HOME"] {
 		if let Ok(V) = std::env::var(Key) {
-			Env.insert(Key.into(), V);
+			Environment.insert(Key.into(), V);
 		}
 	}
 
@@ -109,15 +109,15 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 			|| Key.starts_with("Network")
 			|| LAND_ENV_ALLOW_LIST.contains(&Key.as_str())
 		{
-			Env.insert(Key, Value);
+			Environment.insert(Key, Value);
 		}
 	}
 
 	for Key in ["NODE_ENV", "TAURI_ENV_DEBUG"] {
 		if let Ok(V) = std::env::var(Key) {
-			Env.insert(Key.into(), V);
+			Environment.insert(Key.into(), V);
 		}
 	}
 
-	Env
+	Environment
 }

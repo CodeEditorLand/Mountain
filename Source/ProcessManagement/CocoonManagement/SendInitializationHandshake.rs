@@ -3,7 +3,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use tokio::time::sleep;
 
 use crate::{
@@ -16,7 +16,7 @@ pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	Environment:&Arc<MountainEnvironment>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Connected to Cocoon. Sending initialization \
@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 		)
 		.await
 		.map_err(|Error| {
-			CommonError::IPCError {
+			Common::Enum::IPCError {
 				Description:format!(
 					"Failed to construct initialization data: {}",
 					Error
@@ -52,7 +52,7 @@ pub(crate) async fn Fn(
 	)
 	.await
 	.map_err(|Error| {
-		CommonError::IPCError {
+		Common::Enum::IPCError {
 			Description:format!(
 				"Failed to send initialization request to Cocoon: {}",
 				Error
@@ -71,7 +71,7 @@ pub(crate) async fn Fn(
 		},
 
 		Some(other) => {
-			return Err(CommonError::IPCError {
+			return Err(Common::Enum::IPCError {
 				Description:format!(
 					"Cocoon initialization failed with unexpected response: {}",
 					other
@@ -80,7 +80,7 @@ pub(crate) async fn Fn(
 		},
 
 		None => {
-			return Err(CommonError::IPCError {
+			return Err(Common::Enum::IPCError {
 				Description:"Cocoon initialization failed: no response \
 				             received"
 					.to_string(),

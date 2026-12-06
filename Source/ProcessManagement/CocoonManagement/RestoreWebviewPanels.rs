@@ -6,13 +6,14 @@ use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
+pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// Webview panel restore: any panels persisted before the previous
 	// reload landed in global storage under `__webview_panel_state__`.
 	// Now that extensions are activated and their serializers are
 	// re-registered, ask Cocoon to deserialize each entry. Failures are
 	// per-panel - one broken serializer doesn't block the others.
-	use CommonLibrary::Storage::StorageProvider::StorageProvider;
+	use CommonLibrary::Storage;
+	use CommonLibrary::Storage::Provider::Trait as _;
 
 	const PANEL_STATE_KEY:&str = "__webview_panel_state__";
 
@@ -48,7 +49,7 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 					"ExtHostWebviewPanels$deserializeWebviewPanel".to_string();
 
 				if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
-					SideCarId,
+					SideCarID,
 					DeserializeMethod,
 					serde_json::json!([
 						ViewType,

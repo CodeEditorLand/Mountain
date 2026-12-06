@@ -4,14 +4,14 @@
 
 use std::time::Duration;
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use tokio::{process::Child, time::sleep};
 
 pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	ChildProcess:&mut Child,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	// Establish Vine connection to Cocoon with exponential-backoff
 	// retry + child-exit detection.
 	//
@@ -94,7 +94,7 @@ pub(crate) async fn Fn(
 							ConnectStart.elapsed().as_millis()
 						);
 
-						return Err(CommonError::IPCError {
+						return Err(Common::Enum::IPCError {
 							Description:format!(
 								"Cocoon spawned but exited with code {} \
 								 before Mountain could connect. See \
@@ -135,7 +135,7 @@ pub(crate) async fn Fn(
 						Error
 					);
 
-					return Err(CommonError::IPCError {
+					return Err(Common::Enum::IPCError {
 						Description:format!(
 							"Failed to connect to Cocoon gRPC at {} after {} \
 							 attempts over {}ms: {} (is Cocoon running? check \

@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
+pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// Seed Cocoon's `__textDocuments` with any files already open in the
 	// workbench. Extensions that read `workspace.textDocuments` synchronously
 	// in their `activate()` function (rust-analyzer, ESLint, TypeScript) must
@@ -20,16 +20,16 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 			OpenDocs.len()
 		);
 
-		for Doc in OpenDocs.values() {
+		for Document in OpenDocs.values() {
 			let Payload = serde_json::json!({
-				"uri": Doc.URI.to_string(),
-				"languageId": Doc.LanguageIdentifier,
-				"version": Doc.Version,
-				"lines": Doc.Lines,
+				"uri": Document.URI.to_string(),
+				"languageId": Document.LanguageIdentifier,
+				"version": Document.Version,
+				"lines": Document.Lines,
 			});
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
-				SideCarId.to_string(),
+				SideCarID.to_string(),
 				"$acceptModelAdded".to_string(),
 				Payload,
 			)

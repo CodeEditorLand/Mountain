@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
+pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// Seed Cocoon's `__terminals` with any terminals already running.
 	// `$acceptTerminalOpened` fires during `localPty:createProcess` but
 	// Cocoon's gRPC channel is not yet open at that point (the workbench
@@ -23,15 +23,15 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 			ActiveTerminals.len()
 		);
 
-		for (Id, Terminal) in &ActiveTerminals {
+		for (ID, Terminal) in &ActiveTerminals {
 			let Payload = serde_json::json!({
-				"id": Id,
+				"id": ID,
 				"name": Terminal.Name,
 				"pid": Terminal.OSProcessIdentifier,
 			});
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
-				SideCarId.to_string(),
+				SideCarID.to_string(),
 				"$acceptTerminalOpened".to_string(),
 				Payload,
 			)

@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
+pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// Phase 2: workspaceContains: events. Iterate the scanned
 	// extension registry, collect every pattern contributed via the
 	// `workspaceContains:<pattern>` activation event, and fire the
@@ -65,7 +65,7 @@ pub(crate) async fn Fn(SideCarId:&str, Environment:&Arc<MountainEnvironment>) {
 			let Event = format!("workspaceContains:{}", Pattern);
 
 			if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
-				SideCarId,
+				SideCarID,
 				"$activateByEvent".to_string(),
 				serde_json::json!({ "activationEvent": Event }),
 				30_000,

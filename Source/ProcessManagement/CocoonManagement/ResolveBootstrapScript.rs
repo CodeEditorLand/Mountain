@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use tauri::{
 	AppHandle,
 	Manager,
@@ -14,7 +14,7 @@ use tauri::{
 
 use crate::dev_log;
 
-pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
+pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, Common::Enum> {
 	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
 	// Resolve bootstrap script path.
@@ -35,7 +35,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 			})
 		})
 		.ok_or_else(|| {
-			CommonError::FileSystemNotFound(
+			Common::Enum::FileSystemNotFound(
 				format!(
 					"Cocoon bootstrap script '{}' not found in resources or \
 					 relative to executable",
@@ -64,7 +64,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 	//    `Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon`.
 	//    The Tauri resource resolver finds it directly.
 	//
-	// 2. Repo (dev binary): bootstrap is at
+	// 2. Repository (dev binary): bootstrap is at
 	//    `Element/Mountain/scripts/cocoon/bootstrap-fork.js`, so walking
 	//    `../../..` from the bootstrap dir reaches `Element/` and
 	//    `COCOON_BUNDLE_PROBE` (`../Cocoon/Target/...`) descends into
@@ -86,7 +86,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, CommonError> {
 				.join(super::COCOON_BUNDLE_PROBE);
 
 			if !RepoProbePath.exists() {
-				return Err(CommonError::IPCError {
+				return Err(Common::Enum::IPCError {
 					Description:format!(
 						"Cocoon bundle is missing at {}. Run `pnpm run \
 						 prepublishOnly --filter=@codeeditorland/cocoon` (or \

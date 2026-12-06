@@ -29,7 +29,7 @@ pub(crate) fn Fn(
 	// that gate on `workspaceContains:package.json`, `onStartupFinished`,
 	// or similar events never activated without user interaction. The
 	// added bursts below bring startup coverage in line with stock.
-	let SideCarId = SideCarIdentifier.to_string();
+	let SideCarID = SideCarIdentifier.to_string();
 
 	let EnvironmentForActivation = Environment.clone();
 
@@ -40,7 +40,7 @@ pub(crate) fn Fn(
 		crate::dev_log!("exthost", "Sending $activateByEvent(\"*\") to Cocoon");
 
 		if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
-			&SideCarId,
+			&SideCarID,
 			"$activateByEvent".to_string(),
 			serde_json::json!({ "activationEvent": "*" }),
 			30_000,
@@ -61,17 +61,17 @@ pub(crate) fn Fn(
 			"[CocoonManagement] Startup extensions activation (*) triggered"
 		);
 
-		super::RestoreWebviewPanels::Fn(&SideCarId, &EnvironmentForActivation)
+		super::RestoreWebviewPanels::Fn(&SideCarID, &EnvironmentForActivation)
 			.await;
 
-		super::SeedOpenDocuments::Fn(&SideCarId, &EnvironmentForActivation)
+		super::SeedOpenDocuments::Fn(&SideCarID, &EnvironmentForActivation)
 			.await;
 
-		super::SeedOpenTerminals::Fn(&SideCarId, &EnvironmentForActivation)
+		super::SeedOpenTerminals::Fn(&SideCarID, &EnvironmentForActivation)
 			.await;
 
 		super::FireWorkspaceContainsEvents::Fn(
-			&SideCarId,
+			&SideCarID,
 			&EnvironmentForActivation,
 		)
 		.await;
@@ -82,7 +82,7 @@ pub(crate) fn Fn(
 		sleep(Duration::from_millis(2_000)).await;
 
 		if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
-			&SideCarId,
+			&SideCarID,
 			"$activateByEvent".to_string(),
 			serde_json::json!({ "activationEvent": "onStartupFinished" }),
 			30_000,

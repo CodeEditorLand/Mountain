@@ -4,7 +4,7 @@
 
 use std::{process::Stdio, sync::Arc};
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use tauri::AppHandle;
 use tokio::process::Command;
 
@@ -28,7 +28,7 @@ use crate::{
 /// * `Environment` - Mountain environment containing application state
 /// # Returns
 /// * `Ok(())` - Cocoon process spawned, connected, and initialized successfully
-/// * `Err(CommonError)` - Any failure during the initialization sequence
+/// * `Err(Error::Common::Enum)` - Any failure during the initialization sequence
 /// # Errors
 /// - `FileSystemNotFound`: Bootstrap script not found in resources
 /// - `IPCError`: Failed to spawn process, connect gRPC, or complete handshake
@@ -40,7 +40,7 @@ pub(crate) async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Environment:Arc<MountainEnvironment>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	let SideCarIdentifier = super::COCOON_SIDE_CAR_IDENTIFIER.to_string();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
@@ -74,7 +74,7 @@ pub(crate) async fn Fn(
 
 	// Spawn the process with error handling
 	let mut ChildProcess = NodeCommand.spawn().map_err(|Error| {
-		CommonError::IPCError {
+		Common::Enum::IPCError {
 			Description:format!(
 				"Failed to spawn Cocoon with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
@@ -85,21 +85,21 @@ pub(crate) async fn Fn(
 		}
 	})?;
 
-	let ProcessId = ChildProcess.id().unwrap_or(0);
+	let ProcessID = ChildProcess.id().unwrap_or(0);
 
-	super::COCOON_PID.store(ProcessId, std::sync::atomic::Ordering::Relaxed);
+	super::COCOON_PID.store(ProcessID, std::sync::atomic::Ordering::Relaxed);
 
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Cocoon process spawned [PID: {}]",
-		ProcessId
+		ProcessID
 	);
 
-	crate::dev_log!("cocoon", "spawned PID={}", ProcessId);
+	crate::dev_log!("cocoon", "spawned PID={}", ProcessID);
 
-	super::SpawnCocoonIoForwarders::Fn(&mut ChildProcess);
+	super::SpawnCocoonIOForwarders::Fn(&mut ChildProcess);
 
-	super::ConnectToCocoonGrpc::Fn(&SideCarIdentifier, &mut ChildProcess)
+	super::ConnectToCocoongRPC::Fn(&SideCarIdentifier, &mut ChildProcess)
 		.await?;
 
 	super::SendInitializationHandshake::Fn(&SideCarIdentifier, &Environment)

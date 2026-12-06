@@ -17,7 +17,7 @@ pub(crate) async fn Fn(
 
 	let RestartAppHandle = ApplicationHandle.clone();
 
-	let RestartEnv = Environment.clone();
+	let RestartEnvironment = Environment.clone();
 
 	let RestartState = Arc::clone(&super::COCOON_STATE);
 
@@ -61,7 +61,7 @@ pub(crate) async fn Fn(
 
 					match super::LaunchAndManageCocoonSideCar::Fn(
 						RestartAppHandle.clone(),
-						RestartEnv.clone(),
+						RestartEnvironment.clone(),
 					)
 					.await
 					{
