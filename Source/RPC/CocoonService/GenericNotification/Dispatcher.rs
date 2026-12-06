@@ -131,9 +131,10 @@ pub async fn Fn(
 
 		// ---- Secrets (fire-and-forget variants) ----
 		"storeSecret" => {
-			use CommonLibrary::Secret::SecretProvider::SecretProvider;
+			use CommonLibrary::Secret;
+			use CommonLibrary::Secret::Provider::Trait as _;
 
-			let ExtensionId = Params
+			let ExtensionID = Params
 				.get("extensionId")
 				.and_then(|V| V.as_str())
 				.unwrap_or("")
@@ -152,13 +153,14 @@ pub async fn Fn(
 				.to_string();
 
 			let _ =
-				Service.environment.StoreSecret(ExtensionId, Key, Value).await;
+				Service.environment.StoreSecret(ExtensionID, Key, Value).await;
 		},
 
 		"deleteSecret" => {
-			use CommonLibrary::Secret::SecretProvider::SecretProvider;
+			use CommonLibrary::Secret;
+			use CommonLibrary::Secret::Provider::Trait as _;
 
-			let ExtensionId = Params
+			let ExtensionID = Params
 				.get("extensionId")
 				.and_then(|V| V.as_str())
 				.unwrap_or("")
@@ -170,12 +172,12 @@ pub async fn Fn(
 				.unwrap_or("")
 				.to_string();
 
-			let _ = Service.environment.DeleteSecret(ExtensionId, Key).await;
+			let _ = Service.environment.DeleteSecret(ExtensionID, Key).await;
 		},
 
 		// ---- File system (fire-and-forget write) ----
 		"writeFile" => {
-			let Uri = Params
+			let URI = Params
 				.get("uri")
 				.and_then(|V| V.get("value").or(Some(V)))
 				.and_then(|V| V.as_str())
@@ -192,7 +194,7 @@ pub async fn Fn(
 				})
 				.unwrap_or_default();
 
-			let _ = tokio::fs::write(&Uri, &Content).await;
+			let _ = tokio::fs::write(&URI, &Content).await;
 		},
 
 		_ => {
