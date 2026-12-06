@@ -4,7 +4,8 @@
 //! `showTextDocument`, `openDocument`, `createWebviewPanel`, `setWebviewHtml`,
 //! `createStatusBarItem`, `setStatusBarText`, `saveAll`, `applyEdit`,
 //! `openExternal`.
-use CommonLibrary::UserInterface::UserInterfaceProvider::UserInterfaceProvider;
+use CommonLibrary::UserInterface::Provider;
+use CommonLibrary::UserInterface::Provider::Trait as _;
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tonic::Response;
@@ -14,13 +15,13 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 use super::FileSystem::{ErrResponse, OkResponse};
 
 pub async fn HandleShowOpenDialog(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::OpenDialogOptionsDTO::OpenDialogOptionsDTO;
+	use CommonLibrary::UserInterface::DTO::OpenDialog;
 
 	let Title = Params
 		.get(0)
@@ -28,37 +29,37 @@ pub async fn HandleShowOpenDialog(
 		.and_then(|T| T.as_str())
 		.map(|S| S.to_string());
 
-	let Options = OpenDialogOptionsDTO {
-		Base:CommonLibrary::UserInterface::DTO::DialogOptionsDTO::DialogOptionsDTO { Title, ..Default::default() },
-		..OpenDialogOptionsDTO::default()
+	let Options = OpenDialog::Struct {
+		Base:CommonLibrary::UserInterface::DTO::Dialog { Title, ..Default::default() },
+		..OpenDialog::Struct::default()
 	};
 
-	match Env.ShowOpenDialog(Some(Options)).await {
+	match Environment.ShowOpenDialog(Some(Options)).await {
 		Ok(Some(Paths)) => {
 			let Uris:Vec<String> = Paths
 				.iter()
 				.map(|P| format!("file://{}", P.display()))
 				.collect();
 
-			OkResponse(RequestId, &json!(Uris))
+			OkResponse(RequestID, &json!(Uris))
 		},
 
 		Ok(None) => {
-			OkResponse(RequestId, &json!(serde_json::Value::Array(vec![])))
+			OkResponse(RequestID, &json!(serde_json::Value::Array(vec![])))
 		},
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleShowSaveDialog(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO;
+	use CommonLibrary::UserInterface::DTO::SaveDialog;
 
 	let Title = Params
 		.get(0)
@@ -66,51 +67,51 @@ pub async fn HandleShowSaveDialog(
 		.and_then(|T| T.as_str())
 		.map(|S| S.to_string());
 
-	let Options = SaveDialogOptionsDTO {
-		Base:CommonLibrary::UserInterface::DTO::DialogOptionsDTO::DialogOptionsDTO { Title, ..Default::default() },
-		..SaveDialogOptionsDTO::default()
+	let Options = SaveDialog::Struct {
+		Base:CommonLibrary::UserInterface::DTO::Dialog { Title, ..Default::default() },
+		..SaveDialog::Struct::default()
 	};
 
-	match Env.ShowSaveDialog(Some(Options)).await {
+	match Environment.ShowSaveDialog(Some(Options)).await {
 		Ok(Some(Path)) => {
-			OkResponse(RequestId, &json!(format!("file://{}", Path.display())))
+			OkResponse(RequestID, &json!(format!("file://{}", Path.display())))
 		},
 
-		Ok(None) => OkResponse(RequestId, &Value::Null),
+		Ok(None) => OkResponse(RequestID, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleShowInputBox(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::InputBoxOptionsDTO::InputBoxOptionsDTO;
+	use CommonLibrary::UserInterface::DTO::InputBox;
 
-	let Opts = Params.get(0);
+	let ResolvedOptions = Params.get(0);
 
-	let Options = InputBoxOptionsDTO {
-		Prompt:Opts
+	let Options = InputBox::Struct {
+		Prompt:ResolvedOptions
 			.and_then(|V| V.get("prompt"))
 			.and_then(|P| P.as_str())
 			.map(|S| S.to_string()),
 
-		PlaceHolder:Opts
+		PlaceHolder:ResolvedOptions
 			.and_then(|V| V.get("placeHolder"))
 			.and_then(|P| P.as_str())
 			.map(|S| S.to_string()),
 
 		IsPassword:Some(
-			Opts.and_then(|V| V.get("password"))
+			ResolvedOptions.and_then(|V| V.get("password"))
 				.and_then(|B| B.as_bool())
 				.unwrap_or(false),
 		),
 
-		Value:Opts
+		Value:ResolvedOptions
 			.and_then(|V| V.get("value"))
 			.and_then(|V| V.as_str())
 			.map(|S| S.to_string()),
@@ -120,23 +121,23 @@ pub async fn HandleShowInputBox(
 		IgnoreFocusOut:None,
 	};
 
-	match Env.ShowInputBox(Some(Options)).await {
-		Ok(Some(Text)) => OkResponse(RequestId, &json!(Text)),
+	match Environment.ShowInputBox(Some(Options)).await {
+		Ok(Some(Text)) => OkResponse(RequestID, &json!(Text)),
 
-		Ok(None) => OkResponse(RequestId, &Value::Null),
+		Ok(None) => OkResponse(RequestID, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleShowMessage(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 
-	Severity:CommonLibrary::UserInterface::DTO::MessageSeverity::MessageSeverity,
+	Severity:CommonLibrary::UserInterface::DTO::Severity,
 ) -> Response<GenericResponse> {
 	let Message = Params
 		.get("message")
@@ -149,25 +150,25 @@ pub async fn HandleShowMessage(
 		.cloned()
 		.filter(|V| V.is_array() && !V.as_array().unwrap().is_empty());
 
-	match Env.ShowMessage(Severity, Message, Items).await {
+	match Environment.ShowMessage(Severity, Message, Items).await {
 		Ok(Some(Selected)) => {
-			OkResponse(RequestId, &json!({ "selectedItem": Selected }))
+			OkResponse(RequestID, &json!({ "selectedItem": Selected }))
 		},
 
-		Ok(None) => OkResponse(RequestId, &Value::Null),
+		Ok(None) => OkResponse(RequestID, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub fn HandleShowTextDocument(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Uri = Params
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.get("value").or(Some(V)))
 		.and_then(|V| V.as_str())
@@ -180,23 +181,23 @@ pub fn HandleShowTextDocument(
 	let PreserveFocus =
 		Params.get("preserveFocus").and_then(|V| V.as_bool()).unwrap_or(false);
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
 
-		json!({ "uri": Uri, "viewColumn": ViewColumn, "preserveFocus": PreserveFocus }),
+		json!({ "uri": URI, "viewColumn": ViewColumn, "preserveFocus": PreserveFocus }),
 	);
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }
 
 pub fn HandleOpenDocument(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Uri = Params
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.get("value").or(Some(V)))
 		.and_then(|V| V.as_str())
@@ -205,42 +206,42 @@ pub fn HandleOpenDocument(
 
 	let ViewColumn = Params.get("viewColumn").and_then(|V| V.as_i64());
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
-		json!({ "uri": Uri, "viewColumn": ViewColumn }),
+		json!({ "uri": URI, "viewColumn": ViewColumn }),
 	);
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }
 
 pub fn HandleSaveAll(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let IncludeUntitled = Params
 		.get("includeUntitled")
 		.and_then(|V| V.as_bool())
 		.unwrap_or(false);
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
 		json!({ "includeUntitled": IncludeUntitled }),
 	);
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }
 
 pub fn HandleApplyEdit(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Uri = Params
+	let URI = Params
 		.get("uri")
 		.and_then(|V| V.get("value").or(Some(V)))
 		.and_then(|V| V.as_str())
@@ -249,19 +250,19 @@ pub fn HandleApplyEdit(
 
 	let Edits = Params.get("edits").cloned().unwrap_or(json!([]));
 
-	let _ = Env
+	let _ = Environment
 		.ApplicationHandle
-		.emit("sky://editor/applyEdits", json!({ "uri": Uri, "edits": Edits }));
+		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }));
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }
 
 pub fn HandleOpenExternal(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let Url = Params
 		.as_str()
@@ -269,21 +270,21 @@ pub fn HandleOpenExternal(
 		.unwrap_or("")
 		.to_string();
 
-	let _ = Env
+	let _ = Environment
 		.ApplicationHandle
 		.emit("sky://native/openExternal", json!({ "url": Url }));
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }
 
 pub fn HandleCreateStatusBarItem(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Id =
+	let ID =
 		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Text =
@@ -295,40 +296,40 @@ pub fn HandleCreateStatusBarItem(
 		.unwrap_or("")
 		.to_string();
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
-		json!({ "id": Id, "text": Text, "tooltip": Tooltip }),
+		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
 	);
 
-	OkResponse(RequestId, &json!({ "itemId": Id }))
+	OkResponse(RequestID, &json!({ "itemId": ID }))
 }
 
 pub fn HandleSetStatusBarText(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ItemId =
+	let ItemID =
 		Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	let Text =
 		Params.get("text").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env
+	let _ = Environment
 		.ApplicationHandle
-		.emit("sky://statusbar/update", json!({ "id": ItemId, "text": Text }));
+		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": Text }));
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }
 
 pub fn HandleCreateWebviewPanel(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let ViewType = Params
 		.get("viewType")
@@ -344,7 +345,7 @@ pub fn HandleCreateWebviewPanel(
 		.map(|D| D.as_millis() as u64)
 		.unwrap_or(0);
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://webview/create",
 
 		json!({
@@ -356,25 +357,25 @@ pub fn HandleCreateWebviewPanel(
 		}),
 	);
 
-	OkResponse(RequestId, &json!({ "handle": Handle }))
+	OkResponse(RequestID, &json!({ "handle": Handle }))
 }
 
-pub fn HandleSetWebviewHtml(
-	RequestId:u64,
+pub fn HandleSetWebviewHTML(
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let Handle = Params.get("handle").and_then(|V| V.as_u64()).unwrap_or(0);
 
-	let Html =
+	let HTMLString =
 		Params.get("html").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Env.ApplicationHandle.emit(
+	let _ = Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
-		json!({ "handle": Handle, "html": Html }),
+		json!({ "handle": Handle, "html": HTMLString }),
 	);
 
-	OkResponse(RequestId, &json!({ "success": true }))
+	OkResponse(RequestID, &json!({ "success": true }))
 }

@@ -3,80 +3,81 @@
 //! using Cocoon's `MountainGRPCClient` method name conventions.
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+use CommonLibrary::Command::Executor;
+use CommonLibrary::Command::Executor::Trait as _;
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 use super::FileSystem::{ErrResponse, OkResponse};
 
 pub async fn HandleCommandsExecute(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandId =
+	let CommandID =
 		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let Arg = Params.get("arg").cloned().unwrap_or(Value::Null);
+	let Argument = Params.get("arg").cloned().unwrap_or(Value::Null);
 
-	match Env.ExecuteCommand(CommandId, Arg).await {
-		Ok(V) => OkResponse(RequestId, &V),
+	match Environment.ExecuteCommand(CommandID, Argument).await {
+		Ok(V) => OkResponse(RequestID, &V),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleExecuteCommand(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandId = Params
+	let CommandID = Params
 		.get("commandId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
 		.to_string();
 
-	let Arg = Params
+	let Argument = Params
 		.get("arguments")
 		.and_then(|A| A.as_array())
 		.and_then(|A| A.first())
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	match Env.ExecuteCommand(CommandId, Arg).await {
-		Ok(V) => OkResponse(RequestId, &json!({ "result": V })),
+	match Environment.ExecuteCommand(CommandID, Argument).await {
+		Ok(V) => OkResponse(RequestID, &json!({ "result": V })),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleUnregisterCommand(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionId = Params
+	let ExtensionID = Params
 		.get("extensionId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
 		.to_string();
 
-	let CommandId = Params
+	let CommandID = Params
 		.get("commandId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
 		.to_string();
 
-	match Env.UnregisterCommand(ExtensionId, CommandId).await {
-		Ok(()) => OkResponse(RequestId, &json!({ "success": true })),
+	match Environment.UnregisterCommand(ExtensionID, CommandID).await {
+		Ok(()) => OkResponse(RequestID, &json!({ "success": true })),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }

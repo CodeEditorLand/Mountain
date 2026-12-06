@@ -1,7 +1,8 @@
 //! Generic-request secret-storage handlers for `process_mountain_request`.
 //! Handles `getSecret`, `storeSecret`, `deleteSecret` using Cocoon's
 //! `MountainGRPCClient` name conventions.
-use CommonLibrary::Secret::SecretProvider::SecretProvider;
+use CommonLibrary::Secret;
+use CommonLibrary::Secret::Provider::Trait as _;
 use serde_json::{Value, json};
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;
@@ -10,13 +11,13 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 use super::FileSystem::{ErrResponse, OkResponse};
 
 pub async fn HandleGetSecret(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionId = Params
+	let ExtensionID = Params
 		.get("extensionId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
@@ -25,23 +26,23 @@ pub async fn HandleGetSecret(
 	let Key =
 		Params.get("key").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	match Env.GetSecret(ExtensionId, Key).await {
-		Ok(Some(V)) => OkResponse(RequestId, &json!({ "value": V })),
+	match Environment.GetSecret(ExtensionID, Key).await {
+		Ok(Some(V)) => OkResponse(RequestID, &json!({ "value": V })),
 
-		Ok(None) => OkResponse(RequestId, &Value::Null),
+		Ok(None) => OkResponse(RequestID, &Value::Null),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleStoreSecret(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionId = Params
+	let ExtensionID = Params
 		.get("extensionId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
@@ -53,21 +54,21 @@ pub async fn HandleStoreSecret(
 	let V =
 		Params.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	match Env.StoreSecret(ExtensionId, Key, V).await {
-		Ok(()) => OkResponse(RequestId, &json!({ "success": true })),
+	match Environment.StoreSecret(ExtensionID, Key, V).await {
+		Ok(()) => OkResponse(RequestID, &json!({ "success": true })),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
 
 pub async fn HandleDeleteSecret(
-	RequestId:u64,
+	RequestID:u64,
 
 	Params:Value,
 
-	Env:&MountainEnvironment,
+	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionId = Params
+	let ExtensionID = Params
 		.get("extensionId")
 		.and_then(|V| V.as_str())
 		.unwrap_or("")
@@ -76,9 +77,9 @@ pub async fn HandleDeleteSecret(
 	let Key =
 		Params.get("key").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	match Env.DeleteSecret(ExtensionId, Key).await {
-		Ok(()) => OkResponse(RequestId, &json!({ "success": true })),
+	match Environment.DeleteSecret(ExtensionID, Key).await {
+		Ok(()) => OkResponse(RequestID, &json!({ "success": true })),
 
-		Err(Error) => ErrResponse(RequestId, -32000, Error.to_string()),
+		Err(Error) => ErrResponse(RequestID, -32000, Error.to_string()),
 	}
 }
