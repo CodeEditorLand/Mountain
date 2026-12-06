@@ -12,7 +12,7 @@ pub enum Enum {
 
 	MemoryUsage,
 
-	CpuUsage,
+	CPUUsage,
 
 	NetworkThroughput,
 

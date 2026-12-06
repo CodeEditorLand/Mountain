@@ -314,7 +314,7 @@ impl Struct {
 
 		if let Ok(cpu_usage) = Self::get_cpu_usage() {
 			let metric = PerformanceMetric {
-				metric_type:MetricType::CpuUsage,
+				metric_type:MetricType::CPUUsage,
 
 				value:cpu_usage,
 
@@ -410,7 +410,7 @@ impl Struct {
 
 			MetricType::MemoryUsage => 1024.0,
 
-			MetricType::CpuUsage => 90.0,
+			MetricType::CPUUsage => 90.0,
 
 			_ => return,
 		};
@@ -530,7 +530,7 @@ impl Struct {
 
 			MetricType::MemoryUsage => "Memory Usage",
 
-			MetricType::CpuUsage => "CPU Usage",
+			MetricType::CPUUsage => "CPU Usage",
 
 			MetricType::NetworkThroughput => "Network Throughput",
 
@@ -650,7 +650,7 @@ impl Struct {
 
 			MetricType::MemoryUsage => format!("{:.2}MB", value),
 
-			MetricType::CpuUsage => format!("{:.2}%", value),
+			MetricType::CPUUsage => format!("{:.2}%", value),
 
 			MetricType::NetworkThroughput => format!("{:.2} msg/s", value),
 

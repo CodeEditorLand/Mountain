@@ -134,7 +134,7 @@ pub fn metric_type_name(metric_type:&MetricType) -> &'static str {
 
 		MetricType::MemoryUsage => "Memory Usage",
 
-		MetricType::CpuUsage => "CPU Usage",
+		MetricType::CPUUsage => "CPU Usage",
 
 		MetricType::NetworkThroughput => "Network Throughput",
 
