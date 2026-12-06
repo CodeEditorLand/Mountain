@@ -69,8 +69,8 @@ static STARTUP_TIME_MS:AtomicU64 = AtomicU64::new(0);
 
 use tauri::{App, Manager, RunEvent, Wry};
 use Echo::Scheduler::{
-	Scheduler::Scheduler,
-	SchedulerBuilder::SchedulerBuilder,
+	Builder::Struct as SchedulerBuilder,
+	Struct as Scheduler,
 };
 
 use crate::dev_log;
@@ -80,7 +80,7 @@ use crate::{
 		ApplicationState,
 		SharedApplicationState,
 	},
-	Binary::Build::DnsCommands::{
+	Binary::Build::DNSCommands::{
 		StartupTime::init_dns_startup_time,
 		dns_get_forward_allowlist::dns_get_forward_allowlist,
 		dns_get_health_status::dns_get_health_status,
@@ -95,7 +95,7 @@ use crate::{
 	Binary::Build::LoggingPlugin::LoggingPlugin as LoggingPluginFn,
 	Binary::Build::Scheme::{
 		self,
-		DnsPort,
+		DNSPort,
 		init_service_registry,
 		land_scheme_handler,
 		register_land_service,
@@ -107,7 +107,7 @@ use crate::{
 	Binary::Extension::ScanPathConfigure::ScanPathConfigure as ScanPathConfigureFn,
 	Binary::Initialize::CliParse::Parse as CliParseFn,
 	Binary::Initialize::LogLevel::Resolve as ResolveLogLevel,
-	Binary::Initialize::PortSelector::BuildUrl as BuildPortUrl,
+	Binary::Initialize::PortSelector::BuildURL as BuildPortURL,
 	Binary::Initialize::PortSelector::Select as SelectPort,
 	Binary::Initialize::StateBuild::Build as BuildStateFn,
 	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister as AdvancedFeaturesRegisterFn,
@@ -167,7 +167,7 @@ pub fn Fn() {
 	}
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Env] Kick off the interactive-shell env probe FIRST so the
+	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so the
 	// `$SHELL -ilc env` child runs concurrently with keyring init and the
 	// dev-log sink open below. The merge (`Probe::Finish`) happens further
 	// down, still on the single-threaded pre-Tokio boot path where
@@ -190,7 +190,7 @@ pub fn Fn() {
 	};
 
 	// Initialize the native keyring store (Keychain on macOS) before any
-	// code path that calls SecretProvider. keyring-core 1.0 requires an
+	// code path that calls `Secret::Provider::Trait`. keyring-core 1.0 requires an
 	// explicit store set via set_default_store() before Entry::new() can
 	// create or look up credentials. omitting this causes "No default
 	// store has been set, so cannot search or create entries" on every
@@ -221,7 +221,7 @@ pub fn Fn() {
 	// Open `Mountain.dev.log` up front. Forces `InitFileSink` to create
 	// the session log header on disk before any other code can panic, so
 	// an early crash still leaves a file with a timestamp + pid + tag
-	// context for post-mortem. Env vars are read from the shell here (the
+	// context for post-mortem. Environment vars are read from the shell here (the
 	// `.env.Land` load below may add MORE keys but never overrides
 	// Trace / Record because `set_var` only runs when a
 	// key is currently unset). Harmless to call: the inner `OnceLock`
@@ -229,9 +229,9 @@ pub fn Fn() {
 	crate::IPC::DevLog::InitEager::Fn();
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Env] Join the interactive-shell env probe started at the
+	// [Boot] [Environment] Join the interactive-shell env probe started at the
 	// top of Fn() and merge the user's PATH / NVM_DIR / HOMEBREW_PREFIX /
-	// JAVA_HOME / … before any child process is spawned. macOS GUI
+	// JAVA_HOME / ... before any child process is spawned. macOS GUI
 	// launches (Finder, Dock, Spotlight, `open <bundle>.app`) start the
 	// app with a minimal env where Homebrew, NVM, and similar are not on
 	// PATH; without this step the Cocoon node binary, language servers,
@@ -245,14 +245,14 @@ pub fn Fn() {
 	}
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Env] Load .env.Land into process env so standalone binary
+	// [Boot] [Environment] Load .env.Land into process env so standalone binary
 	// invocations pick up Product*, Tier*, Network* vars without requiring
 	// the shell to pre-source the env file. Skip when launched from a TTY
 	// (terminal already has the right env).
 	// -------------------------------------------------------------------------
 	if !IsTtyLaunch {
 		{
-			fn LoadEnvFile(Path:&std::path::Path) -> bool {
+			fn LoadEnvironmentFile(Path:&std::path::Path) -> bool {
 				let Ok(Content) = std::fs::read_to_string(Path) else {
 					return false;
 				};
@@ -313,7 +313,7 @@ pub fn Fn() {
 				}
 			}
 
-			// Repo-layout fallback: `.env.Land.Sample` up the exe ancestry
+			// Repository-layout fallback: `.env.Land.Sample` up the exe ancestry
 			// (the `.env.Land` siblings were already probed first above).
 			if let Ok(Exe) = std::env::current_exe() {
 				for Candidate in Exe.ancestors().skip(1).take(6) {
@@ -324,10 +324,10 @@ pub fn Fn() {
 			let mut Loaded = false;
 
 			for Candidate in Candidates {
-				// `LoadEnvFile` returns false when the read fails, so the
+				// `LoadEnvironmentFile` returns false when the read fails, so the
 				// open doubles as the existence probe - no separate
 				// `exists()` stat() per candidate.
-				if LoadEnvFile(&Candidate) {
+				if LoadEnvironmentFile(&Candidate) {
 					crate::dev_log!(
 						"lifecycle",
 						"[Boot] [Env] Loaded env from {}",
@@ -423,7 +423,7 @@ pub fn Fn() {
 		tokio::spawn(async {
 			crate::Binary::Build::PostHogPlugin::Initialize::Fn().await;
 
-			CommonLibrary::Telemetry::Initialize::Fn(CommonLibrary::Telemetry::Tier::Tier::Mountain).await;
+			CommonLibrary::Telemetry::Initialize::Fn(CommonLibrary::Telemetry::Tier::Enum::Mountain).await;
 		});
 
 		// ---------------------------------------------------------------------
@@ -464,7 +464,7 @@ pub fn Fn() {
 				let mut Folders:Vec<WorkspaceFolderStateDTO> = Vec::new();
 
 				for (Index, Path) in InitialFolderPaths.iter().enumerate() {
-					let Uri = match url::Url::from_directory_path(Path) {
+					let URI = match url::Url::from_directory_path(Path) {
 						Ok(U) => U,
 						Err(()) => {
 							dev_log!(
@@ -485,7 +485,7 @@ pub fn Fn() {
 						.map(str::to_string)
 						.unwrap_or_else(|| Path.display().to_string());
 
-					match WorkspaceFolderStateDTO::New(Uri, Name, Index) {
+					match WorkspaceFolderStateDTO::New(URI, Name, Index) {
 						Ok(Dto) => Folders.push(Dto),
 						Err(Error) => {
 							dev_log!(
@@ -545,7 +545,7 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		let ServerPort = SelectPort();
 
-		let LocalhostUrl = BuildPortUrl(ServerPort);
+		let LocalhostURL = BuildPortURL(ServerPort);
 
 		// ---------------------------------------------------------------------
 		// [Boot] [Logging] Log level resolution (using LogLevel module)
@@ -562,14 +562,14 @@ pub fn Fn() {
 			.plugin(LocalhostPluginFn(ServerPort))
 			.manage(AppStateArcForClosure.clone())
 			.setup({
-				let LocalhostUrl = LocalhostUrl.clone();
+				let LocalhostURL = LocalhostURL.clone();
 
 				let ServerPortForClosure = ServerPort;
 
 				move |app:&mut App| {
 					dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
-					dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", LocalhostUrl);
+					dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", LocalhostURL);
 
 					// ---------------------------------------------------------
 					// [Service Registry] Initialize service registry for
@@ -626,7 +626,7 @@ pub fn Fn() {
 					// the directory/config work in the lifecycle setup. Binding
 					// on the blocking pool overlaps the port probe with the
 					// rest of setup instead of serializing it here. The task
-					// installs the `DnsPort` managed state the moment the bind
+					// installs the `DNSPort` managed state the moment the bind
 					// resolves; `Mist::dns_port()` exposes the same value
 					// process-wide for anything that races the task.
 					dev_log!(
@@ -635,7 +635,7 @@ pub fn Fn() {
 						"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
 					);
 
-					let DnsAppHandle = app.handle().clone();
+					let DNSAppHandle = app.handle().clone();
 
 					tauri::async_runtime::spawn_blocking(move || {
 						let BoundPort = Mist::start(5380).unwrap_or_else(|e| {
@@ -678,12 +678,12 @@ pub fn Fn() {
 							);
 
 							// Initialize DNS startup time for tracking
-							crate::Binary::Build::DnsCommands::StartupTime::init_dns_startup_time();
+							crate::Binary::Build::DNSCommands::StartupTime::init_dns_startup_time();
 						}
 
-						// Register DnsPort as managed state for Tauri commands
+						// Register DNSPort as managed state for Tauri commands
 						// (0 on failure, matching the former synchronous path).
-						DnsAppHandle.manage(DnsPort(BoundPort));
+						DNSAppHandle.manage(DNSPort(BoundPort));
 					});
 
 					// ---------------------------------------------------------
@@ -790,7 +790,7 @@ pub fn Fn() {
 
 						AppHandle.clone(),
 
-						LocalhostUrl.clone(),
+						LocalhostURL.clone(),
 
 						SchedulerForClosure.clone(),
 
@@ -865,7 +865,7 @@ pub fn Fn() {
 				tauri::async_runtime::spawn_blocking(move || {
 					let Original = request.uri().to_string();
 
-					let RewrittenUri = match Original.strip_prefix("vscode-webview-resource://") {
+					let RewrittenURI = match Original.strip_prefix("vscode-webview-resource://") {
 						Some(After) => {
 							let Rest = After.find('/').map(|I| &After[I..]).unwrap_or("/");
 
@@ -881,10 +881,10 @@ pub fn Fn() {
 
 						Original,
 
-						RewrittenUri
+						RewrittenURI
 					);
 
-					let mut Builder = tauri::http::request::Request::builder().uri(&RewrittenUri);
+					let mut Builder = tauri::http::request::Request::builder().uri(&RewrittenURI);
 
 					for (Name, Value) in request.headers().iter() {
 						Builder = Builder.header(Name, Value);
@@ -911,7 +911,7 @@ pub fn Fn() {
 				tauri::async_runtime::spawn_blocking(move || {
 					let Original = request.uri().to_string();
 
-					let RewrittenUri = match Original.strip_prefix("vscode-resource://") {
+					let RewrittenURI = match Original.strip_prefix("vscode-resource://") {
 						Some(After) => {
 							let Rest = After.find('/').map(|I| &After[I..]).unwrap_or("/");
 
@@ -920,9 +920,9 @@ pub fn Fn() {
 						None => "vscode-file://vscode-app/".to_string(),
 					};
 
-					crate::dev_log!("scheme-assets", "[LandFix:VscodeResource] {} -> {}", Original, RewrittenUri);
+					crate::dev_log!("scheme-assets", "[LandFix:VscodeResource] {} -> {}", Original, RewrittenURI);
 
-					let mut Builder = tauri::http::request::Request::builder().uri(&RewrittenUri);
+					let mut Builder = tauri::http::request::Request::builder().uri(&RewrittenURI);
 
 					for (Name, Value) in request.headers().iter() {
 						Builder = Builder.header(Name, Value);
@@ -1029,19 +1029,19 @@ pub fn Fn() {
 
 				crate::Binary::IPC::WorkspaceFolderCommand::MountainWorkspaceCloseAllFolders,
 
-				crate::Binary::Build::DnsCommands::dns_get_server_info::dns_get_server_info,
+				crate::Binary::Build::DNSCommands::dns_get_server_info::dns_get_server_info,
 
-				crate::Binary::Build::DnsCommands::dns_get_zone_info::dns_get_zone_info,
+				crate::Binary::Build::DNSCommands::dns_get_zone_info::dns_get_zone_info,
 
-				crate::Binary::Build::DnsCommands::dns_get_forward_allowlist::dns_get_forward_allowlist,
+				crate::Binary::Build::DNSCommands::dns_get_forward_allowlist::dns_get_forward_allowlist,
 
-				crate::Binary::Build::DnsCommands::dns_get_health_status::dns_get_health_status,
+				crate::Binary::Build::DNSCommands::dns_get_health_status::dns_get_health_status,
 
-				crate::Binary::Build::DnsCommands::dns_resolve::dns_resolve,
+				crate::Binary::Build::DNSCommands::dns_resolve::dns_resolve,
 
-				crate::Binary::Build::DnsCommands::dns_test_resolution::dns_test_resolution,
+				crate::Binary::Build::DNSCommands::dns_test_resolution::dns_test_resolution,
 
-				crate::Binary::Build::DnsCommands::dns_health_check::dns_health_check,
+				crate::Binary::Build::DNSCommands::dns_health_check::dns_health_check,
 
 				// Process commands (direct Tauri invoke from ProcessPolyfill)
 				crate::Binary::IPC::ProcessCommand::process_get_exec_path::process_get_exec_path,

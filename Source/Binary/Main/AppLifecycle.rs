@@ -68,7 +68,7 @@
 use std::sync::Arc;
 
 use tauri::Manager;
-use Echo::Scheduler::Scheduler::Scheduler;
+use Echo::Scheduler::Struct as Scheduler;
 
 use crate::dev_log;
 #[cfg(debug_assertions)]
@@ -163,7 +163,7 @@ pub fn AppLifecycleSetup(
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", localhost_url);
 
-	crate::IPC::WindServiceHandlers::Utilities::LocalhostUrl::Set::Fn(
+	crate::IPC::WindServiceHandlers::Utilities::LocalhostURL::Set::Fn(
 		localhost_url.clone(),
 	);
 
@@ -491,12 +491,12 @@ pub fn AppLifecycleSetup(
 				HomeDir.join(".copilot/agents"),
 			];
 
-			for Dir in &Dirs {
-				if let Err(Error) = std::fs::create_dir_all(Dir) {
+			for Directory in &Dirs {
+				if let Err(Error) = std::fs::create_dir_all(Directory) {
 					dev_log!(
 						"lifecycle",
 						"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
-						Dir.display(),
+						Directory.display(),
 						Error
 					);
 				}
@@ -576,7 +576,7 @@ pub fn AppLifecycleSetup(
 	};
 
 	// -------------------------------------------------------------------------
-	// [Backend] [Env] Mountain environment
+	// [Backend] [Environment] Mountain environment
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[Backend] [Env] Creating MountainEnvironment...");
 
