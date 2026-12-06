@@ -1,9 +1,9 @@
 //! Cooperative cancellation for IPC requests.
 //!
 //! A request can outlive its caller: the renderer aborts, the user retypes a
-//! query, a timeout fires. The wire carries the request's `CorrelationId` as a
+//! query, a timeout fires. The wire carries the request's `CorrelationID` as a
 //! sibling of `method`/`params` on `MountainIPCInvoke`, and a matching
-//! `Cancel` envelope - `{CorrelationId, Kind:"Cancel", Type:"cancel"}` - on
+//! `Cancel` envelope - `{CorrelationID, Kind:"Cancel", Type:"cancel"}` - on
 //! `MountainIPCReceiveMessage`. This module is the seam between the two.
 //!
 //! Four calls, in order:
@@ -12,8 +12,8 @@
 //!    envelope already tombstoned, otherwise registers the request and hands
 //!    back the token the dispatch task polls at its first boundary.
 //! 2. [`BindCurrent`] - called by a handler once it mints the internal id its
-//!    own stop machinery is keyed by (search's `searchId`, git's
-//!    `OperationId`). No handler signature changes: the correlation id and the
+//!    own stop machinery is keyed by (search's `searchID`, git's
+//!    `OperationID`). No handler signature changes: the correlation id and the
 //!    registry travel in a task-local set by [`Scoped`].
 //! 3. [`Consume`] - the envelope side. It takes the entry out and fires the
 //!    family's *existing* cancel verb (`search:cancel`, `git:cancel`), so the
@@ -64,11 +64,11 @@ const INFLIGHT_LIMIT:usize = 4096;
 /// family's own cancel verb already takes, not the correlation id.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
-	/// `search:cancel(searchId)` - flips the cooperative flag the ripgrep walk
+	/// `search:cancel(searchID)` - flips the cooperative flag the ripgrep walk
 	/// polls per entry and aborts the spawned search task.
 	Search(u64),
 
-	/// `git:cancel(operationId)` - looks the pid up in the shared process
+	/// `git:cancel(operationID)` - looks the pid up in the shared process
 	/// registry and SIGTERMs it (or `taskkill /T /F` on Windows).
 	Git(String),
 
@@ -110,7 +110,7 @@ tokio::task_local! {
 /// What the gate decided for one invoke.
 pub struct Admission {
 	/// The id that arrived on the wire, normalised (blank ids become `None`).
-	pub CorrelationId:Option<String>,
+	pub CorrelationID:Option<String>,
 
 	/// Polled at the dispatch task's first boundary. `None` for an
 	/// uncorrelated request or when the IPC server is not yet managed.
@@ -130,8 +130,8 @@ pub struct Admission {
 /// only channel marker available on the invoke path, which carries no channel
 /// of its own. An unrecognised id yields `""`, which makes the envelope's
 /// channel guard fall back to matching on the id alone.
-fn ChannelOf(Id:&str) -> String {
-	match Id.split('-').next() {
+fn ChannelOf(ID:&str) -> String {
+	match ID.split('-').next() {
 		Some("wind") => "wind".to_string(),
 
 		Some("sky") => "sky".to_string(),
@@ -149,13 +149,13 @@ fn ChannelOf(Id:&str) -> String {
 pub fn Admit(
 	ApplicationHandle:&AppHandle,
 
-	CorrelationId:Option<&str>,
+	CorrelationID:Option<&str>,
 
 	Command:&str,
 ) -> Admission {
-	let Some(Id) = CorrelationId.filter(|Id| !Id.trim().is_empty()) else {
+	let Some(ID) = CorrelationID.filter(|ID| !ID.trim().is_empty()) else {
 		return Admission {
-			CorrelationId:None,
+			CorrelationID:None,
 
 			Token:None,
 
@@ -170,7 +170,7 @@ pub fn Admit(
 		// miss here means the command ran outside that path. Degrade to
 		// uncorrelated rather than failing the call.
 		return Admission {
-			CorrelationId:Some(Id.to_string()),
+			CorrelationID:Some(ID.to_string()),
 
 			Token:None,
 
@@ -180,22 +180,22 @@ pub fn Admit(
 		};
 	};
 
-	let Channel = ChannelOf(Id);
+	let Channel = ChannelOf(ID);
 
 	// Cancel-before-start: the envelope already recorded this id.
 	match Server.cancel_registry.lock() {
 		Ok(Guard) => {
-			if Guard.contains(&(Channel.clone(), Id.to_string())) {
+			if Guard.contains(&(Channel.clone(), ID.to_string())) {
 				dev_log!(
 					"ipc",
 					"[Cancellation] refused {} - correlation id {} was \
 					 cancelled before dispatch",
 					Command,
-					Id
+					ID
 				);
 
 				return Admission {
-					CorrelationId:Some(Id.to_string()),
+					CorrelationID:Some(ID.to_string()),
 
 					Token:None,
 
@@ -235,7 +235,7 @@ pub fn Admit(
 			}
 
 			Guard.insert(
-				Id.to_string(),
+				ID.to_string(),
 				InFlight {
 					Command:Command.to_string(),
 					Channel,
@@ -255,7 +255,7 @@ pub fn Admit(
 			);
 
 			return Admission {
-				CorrelationId:Some(Id.to_string()),
+				CorrelationID:Some(ID.to_string()),
 
 				Token:None,
 
@@ -267,11 +267,11 @@ pub fn Admit(
 	}
 
 	Admission {
-		CorrelationId:Some(Id.to_string()),
+		CorrelationID:Some(ID.to_string()),
 
 		Token:Some(Token),
 
-		Scope:Some((Id.to_string(), Registry)),
+		Scope:Some((ID.to_string(), Registry)),
 
 		Refused:false,
 	}
@@ -293,8 +293,8 @@ pub async fn Scoped<F>(
 where
 	F: std::future::Future, {
 	match Scope {
-		Some((Id, Registry)) => {
-			CurrentRequest.scope((Id, Registry), Future).await
+		Some((ID, Registry)) => {
+			CurrentRequest.scope((ID, Registry), Future).await
 		},
 
 		None => Future.await,
@@ -308,8 +308,8 @@ where
 /// paths, the WebSocket tier, direct router tests) - there is no envelope that
 /// could name it.
 pub fn BindCurrent(Target:Target) {
-	let Ok((Id, Registry)) = CurrentRequest
-		.try_with(|(Id, Registry)| (Id.clone(), Registry.clone()))
+	let Ok((ID, Registry)) = CurrentRequest
+		.try_with(|(ID, Registry)| (ID.clone(), Registry.clone()))
 	else {
 		return;
 	};
@@ -317,7 +317,7 @@ pub fn BindCurrent(Target:Target) {
 	// Clone the slot out first so the registry lock is never held while the
 	// per-request lock is taken.
 	let Slot = match Registry.lock() {
-		Ok(Guard) => Guard.get(&Id).map(|Entry| Entry.Bound.clone()),
+		Ok(Guard) => Guard.get(&ID).map(|Entry| Entry.Bound.clone()),
 
 		Err(_) => None,
 	};
@@ -331,7 +331,7 @@ pub fn BindCurrent(Target:Target) {
 	}
 }
 
-/// Envelope side: stop the in-flight handler named by `Id`, if there is one.
+/// Envelope side: stop the in-flight handler named by `ID`, if there is one.
 ///
 /// Returns `true` when a request was in flight for this id (whether or not it
 /// had a cooperative stop), `false` when the cancel arrived for a request that
@@ -341,7 +341,7 @@ pub async fn Consume(
 
 	Channel:&str,
 
-	Id:&str,
+	ID:&str,
 ) -> bool {
 	let Some(Server) = ApplicationHandle.try_state::<TauriIPCServer>() else {
 		return false;
@@ -355,7 +355,7 @@ pub async fn Consume(
 		// A cancel scoped to another session must not stop this request.
 		// Both sides derive the channel the same way; an empty channel on
 		// either side degrades to matching on the id alone.
-		let Belongs = match Guard.get(Id) {
+		let Belongs = match Guard.get(ID) {
 			Some(Entry) => {
 				!Channel.is_empty()
 					&& !Entry.Channel.is_empty()
@@ -368,7 +368,7 @@ pub async fn Consume(
 		match Belongs {
 			true => return false,
 
-			false => Guard.remove(Id),
+			false => Guard.remove(ID),
 		}
 	};
 
@@ -387,7 +387,7 @@ pub async fn Consume(
 	};
 
 	match Target {
-		Target::Search(SearchId) => {
+		Target::Search(SearchID) => {
 			let RunTime = ApplicationHandle
 				.try_state::<Arc<ApplicationRunTime>>()
 				.map(|State| State.inner().clone());
@@ -398,32 +398,32 @@ pub async fn Consume(
 
 					"search:cancel",
 
-					vec![serde_json::json!(SearchId)],
+					vec![serde_json::json!(SearchID)],
 				)
 				.await;
 
 				dev_log!(
 					"search",
 					"[Cancellation] {} → search:cancel id={} ({})",
-					Id,
-					SearchId,
+					ID,
+					SearchID,
 					Entry.Command
 				);
 			}
 		},
 
-		Target::Git(OperationId) => {
+		Target::Git(OperationID) => {
 			let _ =
 				crate::IPC::WindServiceHandlers::Git::HandleCancel::Fn(vec![
-					Value::String(OperationId.clone()),
+					Value::String(OperationID.clone()),
 				])
 				.await;
 
 			dev_log!(
 				"git",
 				"[Cancellation] {} → git:cancel op={} ({})",
-				Id,
-				OperationId,
+				ID,
+				OperationID,
 				Entry.Command
 			);
 		},
@@ -433,7 +433,7 @@ pub async fn Consume(
 				"ipc",
 				"[Cancellation] {} flagged; {} has no cooperative stop - it \
 				 will finish, its result is discarded",
-				Id,
+				ID,
 				Entry.Command
 			);
 		},
@@ -445,11 +445,11 @@ pub async fn Consume(
 /// Remove the request from the in-flight table once the handler returned. Safe
 /// to call after [`Consume`] already removed it.
 pub fn Settle(Admission:&Admission) {
-	let Some((Id, Registry)) = &Admission.Scope else {
+	let Some((ID, Registry)) = &Admission.Scope else {
 		return;
 	};
 
 	if let Ok(mut Guard) = Registry.lock() {
-		Guard.remove(Id);
+		Guard.remove(ID);
 	}
 }
