@@ -37,14 +37,14 @@ pub(crate) async fn route(
 		},
 
 		"search:cancel" => {
-			if let Some(SearchId) = Arguments.first().and_then(|V| V.as_u64()) {
+			if let Some(SearchID) = Arguments.first().and_then(|V| V.as_u64()) {
 				let Flags = &RunTime
 					.Environment
 					.ApplicationState
 					.Feature
 					.SearchCancellationFlags;
 
-				if let Some(Flag) = Flags.get(&SearchId) {
+				if let Some(Flag) = Flags.get(&SearchID) {
 					Flag.store(true, std::sync::atomic::Ordering::Relaxed);
 				}
 
@@ -54,15 +54,15 @@ pub(crate) async fn route(
 					.Feature
 					.ActiveSearches;
 
-				if let Some((_, Handle)) = ActiveSearches.remove(&SearchId) {
+				if let Some((_, Handle)) = ActiveSearches.remove(&SearchID) {
 					Handle.abort();
 
-					dev_log!("search", "search:cancel aborted id={}", SearchId);
+					dev_log!("search", "search:cancel aborted id={}", SearchID);
 				} else {
 					dev_log!(
 						"search",
 						"search:cancel id={} not found (already done?)",
-						SearchId
+						SearchID
 					);
 				}
 			} else {

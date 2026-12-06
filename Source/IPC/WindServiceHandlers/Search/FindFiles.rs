@@ -1,12 +1,12 @@
 //! Wire method: `search:findFiles` / `search:fileSearch`.
-//! Delegates to `WorkspaceProvider::FindFilesInWorkspace`.
+//! Delegates to `Workspace::Provider::Trait::FindFilesInWorkspace`.
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 		arg_bool,
 		arg_bool_true,
 	},
@@ -19,7 +19,8 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::Workspace::WorkspaceProvider::WorkspaceProvider;
+	use CommonLibrary::Workspace;
+	use CommonLibrary::Workspace::Provider::Trait as _;
 
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
 		"search:findFiles requires include pattern in slot 0".to_string()
@@ -42,7 +43,7 @@ pub async fn Fn(
 		FollowSymlinks
 	);
 
-	let Urls = RunTime
+	let URLs = RunTime
 		.Environment
 		.FindFilesInWorkspace(
 			IncludePattern,
@@ -54,5 +55,5 @@ pub async fn Fn(
 		.await
 		.map_err(|Error| Error.to_string())?;
 
-	Ok(json!(Urls.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()))
+	Ok(json!(URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()))
 }
