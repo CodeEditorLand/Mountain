@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 #[cfg(feature = "AirIntegration")]
 use AirLibrary::Vine::Generated::air::air_service_client::AirServiceClient;
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use tauri::AppHandle;
 
 use crate::{
@@ -32,9 +32,9 @@ pub async fn Fn(
 	_AirClient:Option<()>,
 
 	Mode:UpdateMode::Enum,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	if matches!(Mode, UpdateMode::Enum::ForceAir) {
-		return Err(CommonError::Configuration {
+		return Err(Common::Enum::Configuration {
 			Message:"Air integration is not enabled. Build with `--features \
 			         AirIntegration` to use ForceAir mode."
 				.to_string(),
@@ -61,11 +61,11 @@ pub async fn Fn(
 	AirClient:Option<Arc<AirServiceClient<tonic::transport::Channel>>>,
 
 	Mode:UpdateMode::Enum,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	match Mode {
 		UpdateMode::Enum::ForceAir => {
 			let AirRef = AirClient.as_ref().ok_or_else(|| {
-				CommonError::Configuration {
+				Common::Enum::Configuration {
 					Message:"ForceAir mode requires a valid AirClient"
 						.to_string(),
 				}

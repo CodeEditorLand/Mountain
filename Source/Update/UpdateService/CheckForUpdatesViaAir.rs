@@ -13,10 +13,10 @@ use AirLibrary::Vine::Generated::air::{
 };
 #[cfg(feature = "AirIntegration")]
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
+	Effect::RunTime::Trait as _,
+	Error::Common,
 	UserInterface::{
-		DTO::MessageSeverity::MessageSeverity,
+		DTO::Severity,
 		ShowMessage::ShowMessage,
 	},
 };
@@ -41,20 +41,20 @@ pub async fn Fn(
 	NotifyNoUpdate:bool,
 
 	AirClient:&Arc<AirServiceClient<tonic::transport::Channel>>,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!("update", "[UpdateService] Checking via Air...");
 
 	let CurrentVersion = env!("CARGO_PKG_VERSION").to_string();
 
 	let RequestID = uuid::Uuid::new_v4().to_string();
 
-	let GrpcRequest = tonic::Request::new(UpdateCheckRequest {
+	let gRPCRequest = tonic::Request::new(UpdateCheckRequest {
 		request_id:RequestID.clone(),
 		current_version:CurrentVersion,
 		channel:"stable".to_string(),
 	});
 
-	match AirClient.check_for_updates(GrpcRequest).await {
+	match AirClient.check_for_updates(gRPCRequest).await {
 		Ok(Response) => {
 			let Reply = Response.into_inner();
 
@@ -73,7 +73,7 @@ pub async fn Fn(
 
 					let UserResponse = RunTime
 						.Run(ShowMessage(
-							MessageSeverity::Info,
+							Severity::Enum::Info,
 							Message,
 							json!({ "modal": true, "actions": ["Install", "Later"] }),
 						))
@@ -113,7 +113,7 @@ pub async fn Fn(
 
 											RunTime
 												.Run(ShowMessage(
-													MessageSeverity::Error,
+													Severity::Enum::Error,
 													format!(
 														"Update download \
 														 failed: {}",
@@ -167,7 +167,7 @@ pub async fn Fn(
 
 															RunTime
 																.Run(ShowMessage(
-																	MessageSeverity::Error,
+																	Severity::Enum::Error,
 
 																	format!("Update install failed: {}", Applied.error),
 
@@ -185,7 +185,7 @@ pub async fn Fn(
 
 															RunTime
 																.Run(ShowMessage(
-																	MessageSeverity::Info,
+																	Severity::Enum::Info,
 
 																	format!(
 																		"v{} is ready. Restart Mountain to finish the \
@@ -211,7 +211,7 @@ pub async fn Fn(
 
 													RunTime
 														.Run(ShowMessage(
-															MessageSeverity::Error,
+															Severity::Enum::Error,
 
 															format!("Failed to apply update: {}", ApplyStatus),
 
@@ -234,7 +234,7 @@ pub async fn Fn(
 
 									RunTime
 										.Run(ShowMessage(
-											MessageSeverity::Error,
+											Severity::Enum::Error,
 											format!(
 												"Failed to download update: {}",
 												DownloadStatus
@@ -253,7 +253,7 @@ pub async fn Fn(
 				(false, true) => {
 					RunTime
 						.Run(ShowMessage(
-							MessageSeverity::Info,
+							Severity::Enum::Info,
 							"You are running the latest version of Mountain."
 								.to_string(),
 							json!(null),
@@ -278,7 +278,7 @@ pub async fn Fn(
 				true => {
 					RunTime
 						.Run(ShowMessage(
-							MessageSeverity::Error,
+							Severity::Enum::Error,
 							format!(
 								"Failed to check for updates via Air: {}",
 								Status
@@ -291,7 +291,7 @@ pub async fn Fn(
 				false => {},
 			}
 
-			Err(CommonError::ExternalServiceError {
+			Err(Common::Enum::ExternalServiceError {
 				ServiceName:"Air Update Service".to_string(),
 				Description:Status.to_string(),
 			})

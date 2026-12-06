@@ -9,10 +9,10 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Error::CommonError::CommonError,
+	Effect::RunTime::Trait as _,
+	Error::Common,
 	UserInterface::{
-		DTO::MessageSeverity::MessageSeverity,
+		DTO::Severity,
 		ShowMessage::ShowMessage,
 	},
 };
@@ -32,12 +32,12 @@ pub async fn Fn(
 	RunTime:Arc<Runtime>,
 
 	NotifyNoUpdate:bool,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	dev_log!("update", "[UpdateService] Checking for updates...");
 
 	let Updater =
 		ApplicationHandle.updater_builder().build().map_err(|Error| {
-			CommonError::ExternalServiceError {
+			Common::Enum::ExternalServiceError {
 				ServiceName:"Updater".into(),
 				Description:Error.to_string(),
 			}
@@ -64,7 +64,7 @@ pub async fn Fn(
 
 			let Response = RunTime
 				.Run(ShowMessage(
-					MessageSeverity::Info,
+					Severity::Enum::Info,
 					Message,
 					json!({ "modal": true, "actions": ["Install", "Later"] }),
 				))
@@ -105,7 +105,7 @@ pub async fn Fn(
 
 							RunTime
 								.Run(ShowMessage(
-									MessageSeverity::Error,
+									Severity::Enum::Error,
 									format!(
 										"Failed to install update: {}",
 										Error
@@ -130,7 +130,7 @@ pub async fn Fn(
 			if NotifyNoUpdate {
 				RunTime
 					.Run(ShowMessage(
-						MessageSeverity::Info,
+						Severity::Enum::Info,
 						"You are running the latest version of Mountain."
 							.to_string(),
 						json!(null),
@@ -149,7 +149,7 @@ pub async fn Fn(
 			if NotifyNoUpdate {
 				RunTime
 					.Run(ShowMessage(
-						MessageSeverity::Error,
+						Severity::Enum::Error,
 						format!("Failed to check for updates: {}", Error),
 						json!(null),
 					))
