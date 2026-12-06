@@ -1,35 +1,35 @@
-//! `ApplicationRunTimeTrait::Run` - submit an `ActionEffect` to the Echo
+//! `Trait::Run` - submit an `Action::Struct` to the Echo
 //! work-stealing scheduler and block on the oneshot reply.
 
 use std::sync::Arc;
 
 use CommonLibrary::{
 	Effect::{
-		ActionEffect::ActionEffect,
-		ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait,
+		Action,
+		RunTime::Trait,
 	},
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
+	Environment::Requires,
+	Error::Common,
 };
-use Echo::Task::Priority::Priority;
+use Echo::Task::Priority::Enum as Priority;
 use async_trait::async_trait;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 #[async_trait]
-impl ApplicationRunTimeTrait for ApplicationRunTime {
+impl Trait for ApplicationRunTime {
 	async fn Run<TCapabilityProvider, TError, TOutput>(
 		&self,
 
-		Effect:ActionEffect<Arc<TCapabilityProvider>, TError, TOutput>,
+		Effect:Action::Struct<Arc<TCapabilityProvider>, TError, TOutput>,
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
 
-		<Self as CommonLibrary::Environment::HasEnvironment::HasEnvironment>::EnvironmentType:
-			Requires<TCapabilityProvider>,
+		<Self as CommonLibrary::Environment::Has::Trait>::EnvironmentType:
+			Requires::Trait<TCapabilityProvider>,
 
-		TError: From<CommonError> + Send + Sync + 'static,
+		TError: From<Common::Enum> + Send + Sync + 'static,
 
 	TOutput: Send + Sync + 'static,{
 		let (ResultSender, ResultReceiver) =
@@ -62,7 +62,7 @@ impl ApplicationRunTimeTrait for ApplicationRunTime {
 
 				dev_log!("lifecycle", "error: {}", Message);
 
-				Err(CommonError::IPCError { Description:Message }.into())
+				Err(Common::Enum::IPCError { Description:Message }.into())
 			},
 		}
 	}

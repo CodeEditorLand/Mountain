@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Effect::{
-		ActionEffect::ActionEffect,
-		ApplicationRunTime::ApplicationRunTime as ApplicationRunTimeTrait,
+		Action,
+		RunTime::Trait,
 	},
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
+	Environment::Requires,
+	Error::Common,
 };
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -20,7 +20,7 @@ impl ApplicationRunTime {
 	pub async fn RunWithRetry<TCapabilityProvider, TError, TOutput>(
 		&self,
 
-		Effect:ActionEffect<Arc<TCapabilityProvider>, TError, TOutput>,
+		Effect:Action::Struct<Arc<TCapabilityProvider>, TError, TOutput>,
 
 		MaximumRetries:u32,
 
@@ -29,10 +29,10 @@ impl ApplicationRunTime {
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
 
-		<Self as CommonLibrary::Environment::HasEnvironment::HasEnvironment>::EnvironmentType:
-			Requires<TCapabilityProvider>,
+		<Self as CommonLibrary::Environment::Has::Trait>::EnvironmentType:
+			Requires::Trait<TCapabilityProvider>,
 
-		TError: From<CommonError> + Send + Sync + 'static + std::fmt::Display,
+		TError: From<Common::Enum> + Send + Sync + 'static + std::fmt::Display,
 
 	TOutput: Send + Sync + 'static,{
 		let mut RetryCount = 0;
@@ -40,7 +40,7 @@ impl ApplicationRunTime {
 		let mut CurrentDelay = InitialDelay;
 
 		while RetryCount <= MaximumRetries {
-			match ApplicationRunTimeTrait::Run(self, Effect.clone()).await {
+			match Trait::Run(self, Effect.clone()).await {
 				Ok(Result) => return Ok(Result),
 
 				Err(Error) => {
@@ -66,7 +66,7 @@ impl ApplicationRunTime {
 			}
 		}
 
-		Err(CommonError::Unknown {
+		Err(Common::Enum::Unknown {
 			Description:format!(
 				"Effect execution failed after {} retries",
 				MaximumRetries
