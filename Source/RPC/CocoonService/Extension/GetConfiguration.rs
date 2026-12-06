@@ -1,10 +1,12 @@
 //! Look up a workspace configuration value for the requesting extension.
 //! Composes `section.key` when both are present, otherwise falls back to
 //! whichever side is non-empty.
+
+use CommonLibrary::Configuration::DTO::Overrides;
 use tonic::{Response, Status};
 use CommonLibrary::Configuration::{
-	ConfigurationProvider::ConfigurationProvider,
-	DTO::ConfigurationOverridesDTO::ConfigurationOverridesDTO,
+	Provider::Trait as _,
+	DTO::Overrides::Struct,
 };
 use ::Vine::Generated::{GetConfigurationRequest, GetConfigurationResponse};
 
@@ -27,7 +29,7 @@ pub async fn Fn(
 
 	match Service
 		.environment
-		.GetConfigurationValue(Key, ConfigurationOverridesDTO::default())
+		.GetConfigurationValue(Key, Overrides::Struct::default())
 		.await
 	{
 		Ok(Value) => {
