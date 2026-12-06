@@ -6,8 +6,9 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Terminal::TerminalProvider::TerminalProvider,
+	Environment::Requires,
+	Terminal,
+	Terminal::Provider::Trait as _,
 };
 use ::Vine::Generated::{Empty, ResizeTerminalRequest};
 
@@ -18,7 +19,7 @@ pub async fn Fn(
 
 	Request:ResizeTerminalRequest,
 ) -> Result<Response<Empty>, Status> {
-	let TerminalId = Request.terminal_id;
+	let TerminalID = Request.terminal_id;
 
 	let Cols = Request.cols.max(1) as u16;
 
@@ -27,23 +28,23 @@ pub async fn Fn(
 	dev_log!(
 		"cocoon",
 		"[CocoonService] resize_terminal id={} cols={} rows={}",
-		TerminalId,
+		TerminalID,
 		Cols,
 		Rows
 	);
 
 	// Resize the actual PTY (sends SIGWINCH so readline/zsh repaint).
-	let Provider:std::sync::Arc<dyn TerminalProvider> =
+	let Provider:std::sync::Arc<dyn Terminal::Provider::Trait> =
 		Service.environment.Require();
 
-	match Provider.ResizeTerminal(TerminalId.into(), Cols, Rows).await {
+	match Provider.ResizeTerminal(TerminalID.into(), Cols, Rows).await {
 		Ok(_) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
 				"warn: [CocoonService] resize_terminal id={} failed: {}",
-				TerminalId,
+				TerminalID,
 				Error
 			);
 		},
@@ -52,7 +53,7 @@ pub async fn Fn(
 	// Notify Sky so xterm.js reflows its viewport.
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://terminal/resize",
-		json!({ "id": TerminalId, "cols": Cols, "rows": Rows }),
+		json!({ "id": TerminalID, "cols": Cols, "rows": Rows }),
 	);
 
 	Ok(Response::new(Empty {}))

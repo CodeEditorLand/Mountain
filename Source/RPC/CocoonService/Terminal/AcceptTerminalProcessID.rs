@@ -1,16 +1,16 @@
 //! Forward the resolved PID for a terminal to Sky on
-//! `sky://terminal/processId`.
+//! `sky://terminal/processID`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, TerminalProcessIdNotification};
+use ::Vine::Generated::{Empty, TerminalProcessIDNotification};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:TerminalProcessIdNotification,
+	Request:TerminalProcessIDNotification,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",

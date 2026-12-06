@@ -1,9 +1,10 @@
-//! Spawn a new PTY via `TerminalProvider::CreateTerminal`. Builds the
+//! Spawn a new PTY via `Terminal::Provider::Trait::CreateTerminal`. Builds the
 //! options JSON `TerminalStateDTO::Create` expects (name + shellPath +
 //! shellArgs + cwd) and forwards through.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::Terminal::TerminalProvider::TerminalProvider;
+use CommonLibrary::Terminal;
+use CommonLibrary::Terminal::Provider::Trait as _;
 use ::Vine::Generated::{Empty, OpenTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
