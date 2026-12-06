@@ -1,5 +1,5 @@
 //! Register a language feature provider by handle, selector, extension.
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -11,8 +11,8 @@ pub fn Fn(Params:Value, Service:&CocoonServiceImpl, ProvType:ProviderType) {
 	let Selector =
 		Params.get("language_selector").and_then(|V| V.as_str()).unwrap_or("*");
 
-	let ExtId =
+	let ExtID =
 		Params.get("extension_id").and_then(|V| V.as_str()).unwrap_or("");
 
-	Service.RegisterProvider(Handle, ProvType, Selector, ExtId);
+	Service.RegisterProvider(Handle, ProvType, Selector, ExtID);
 }
