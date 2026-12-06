@@ -3,18 +3,16 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
-	Error::Common,
-	Storage,
-	Storage::Provider::Trait as _,
-};
+use CommonLibrary::{Error::Common, Storage, Storage::Provider::Trait as _};
 
 pub struct Struct {
 	pub(super) provider:Arc<dyn Storage::Provider::Trait>,
 }
 
 impl Struct {
-	pub fn new(provider:Arc<dyn Storage::Provider::Trait>) -> Self { Self { provider } }
+	pub fn new(provider:Arc<dyn Storage::Provider::Trait>) -> Self {
+		Self { provider }
+	}
 
 	pub async fn get(&self, key:String) -> Result<serde_json::Value, String> {
 		let value = self

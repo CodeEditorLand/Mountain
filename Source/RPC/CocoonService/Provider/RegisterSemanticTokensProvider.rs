@@ -1,7 +1,7 @@
 //! Register a Cocoon-side semantic-tokens provider. Uses the
 //! semantic-tokens-specific request shape (carries the legend).
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterSemanticTokensProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

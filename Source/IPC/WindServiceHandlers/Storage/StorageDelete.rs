@@ -5,9 +5,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Storage;
-
-use CommonLibrary::Storage::Provider::Trait as _;
+use CommonLibrary::{Storage, Storage::Provider::Trait as _};
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;

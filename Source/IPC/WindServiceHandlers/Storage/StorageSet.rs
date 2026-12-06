@@ -27,7 +27,8 @@ pub async fn Fn(
 	let value =
 		Arguments.get(1).ok_or("Missing storage value".to_string())?.clone();
 
-	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	provider
 		.UpdateStorageValue(false, key.to_string(), Some(value))

@@ -1,25 +1,16 @@
 //! Configuration, environment, and workbench-configuration handlers.
 
-use CommonLibrary::Configuration::DTO::Target;
-use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
-
-use serde_json::{Value, json};
-use CommonLibrary::Configuration::DTO::{
-	Overrides::Struct as Overrides::StructModule,
-	Target::Enum as Target::EnumModule,
-};
-
-type Overrides::Struct =
-	Overrides::StructModule::Overrides::Struct;
-
-type Target::Enum = Target::EnumModule::Target::Enum;
 
 use CommonLibrary::{
 	Configuration,
-	Configuration::Provider::Trait as _,
+	Configuration::{
+		DTO::{Overrides, Target},
+		Provider::Trait as _,
+	},
 	Environment::Requires,
 };
+use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
@@ -35,7 +26,8 @@ pub async fn ConfigurationGet(
 		.as_str()
 		.ok_or("Configuration key must be a string".to_string())?;
 
-	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let value = provider
 		.GetConfigurationValue(
@@ -67,7 +59,8 @@ pub async fn ConfigurationUpdate(
 		.ok_or("Missing configuration value".to_string())?
 		.clone();
 
-	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	provider
 		.UpdateConfigurationValue(
@@ -93,7 +86,8 @@ pub async fn WorkbenchConfiguration(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let config = provider
 		.GetConfigurationValue(None, Overrides::Struct::default())

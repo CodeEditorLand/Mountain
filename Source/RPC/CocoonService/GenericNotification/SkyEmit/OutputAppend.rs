@@ -39,15 +39,25 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// Retains appended text in `Feature.OutputChannels` so
 /// `sky:replay-events` can rebuild the Output panel after a late
 /// SkyBridge boot. The DTO's `Append` enforces the per-channel byte cap.
-pub(super) fn RecordAppend(Environment:&MountainEnvironment, Channel:&str, Text:&str) {
+pub(super) fn RecordAppend(
+	Environment:&MountainEnvironment,
+
+	Channel:&str,
+
+	Text:&str,
+) {
 	match Channel.is_empty() || Text.is_empty() {
 		true => return,
 
 		false => {},
 	}
 
-	let mut Channels =
-		Environment.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let mut Channels = Environment
+		.ApplicationState
+		.Feature
+		.OutputChannels
+		.OutputChannels
+		.lock();
 
 	let Entry = Channels.entry(Channel.to_string()).or_default();
 

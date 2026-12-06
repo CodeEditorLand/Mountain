@@ -1,8 +1,8 @@
 //! # KeybindingProvider (Environment)
 //!
-//! Implements the `Keybinding::Provider::Trait` trait for `MountainEnvironment`,
-//! providing keybinding resolution, conflict detection, and command activation
-//! based on keyboard input.
+//! Implements the `Keybinding::Provider::Trait` trait for
+//! `MountainEnvironment`, providing keybinding resolution, conflict detection,
+//! and command activation based on keyboard input.
 //!
 //! Keybindings are collected from three sources in ascending priority:
 //! extension `contributes.keybindings`, dynamically registered entries

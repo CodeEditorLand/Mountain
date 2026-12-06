@@ -24,7 +24,7 @@ use CommonLibrary::{
 			HoverResult,
 			Location,
 			Position,
-			ProviderType::Enum::ProviderType,
+			ProviderType::Enum,
 			TextEdit,
 		},
 		Registry,
@@ -50,7 +50,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 
-		ProviderType::Enum:ProviderType,
+		ProviderType:Enum,
 
 		SelectorDTO:Value,
 
@@ -61,7 +61,7 @@ impl Registry::Trait for MountainEnvironment {
 		Registration::register_provider(
 			self,
 			SideCarIdentifier,
-			ProviderType::Enum,
+			ProviderType,
 			SelectorDTO,
 			ExtensionIdentifierDTO,
 			OptionsDTO,
@@ -127,7 +127,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position::Struct:Position::Struct,
 	) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
-		FeatureMethods::provide_definition(self, DocumentURI, Position::Struct).await
+		FeatureMethods::provide_definition(self, DocumentURI, Position::Struct)
+			.await
 	}
 
 	async fn ProvideDocumentFormattingEdits(
@@ -221,7 +222,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position::Struct:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::prepare_rename(self, DocumentURI, Position::Struct).await
+		FeatureMethods::prepare_rename(self, DocumentURI, Position::Struct)
+			.await
 	}
 
 	async fn ProvideRenameEdits(
@@ -310,7 +312,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Range::Struct:Value,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::provide_inlay_hints(self, DocumentURI, Range::Struct).await
+		FeatureMethods::provide_inlay_hints(self, DocumentURI, Range::Struct)
+			.await
 	}
 
 	async fn PrepareCallHierarchy(
@@ -320,8 +323,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position::Struct:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::prepare_call_hierarchy(self, DocumentURI, Position::Struct)
-			.await
+		FeatureMethods::prepare_call_hierarchy(
+			self,
+			DocumentURI,
+			Position::Struct,
+		)
+		.await
 	}
 
 	async fn PrepareTypeHierarchy(
@@ -331,8 +338,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position::Struct:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::prepare_type_hierarchy(self, DocumentURI, Position::Struct)
-			.await
+		FeatureMethods::prepare_type_hierarchy(
+			self,
+			DocumentURI,
+			Position::Struct,
+		)
+		.await
 	}
 
 	async fn ProvideTypeHierarchySupertypes(

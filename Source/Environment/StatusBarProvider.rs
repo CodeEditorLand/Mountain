@@ -1,16 +1,13 @@
 //! # StatusBarProvider (Environment)
 //!
-//! Implements the `StatusBar::Provider::Trait` trait for the `MountainEnvironment`. This
-//! provider handles creating, updating, and removing status bar items, and
-//! orchestrates communication between the `Cocoon` sidecar and the `Sky`
-//! frontend.
+//! Implements the `StatusBar::Provider::Trait` trait for the
+//! `MountainEnvironment`. This provider handles creating, updating, and
+//! removing status bar items, and orchestrates communication between the
+//! `Cocoon` sidecar and the `Sky` frontend.
 
 use CommonLibrary::{
 	Error::Common,
-	StatusBar::{
-		DTO::Entry::Struct,
-		Provider::Trait,
-	},
+	StatusBar::{DTO::Entry::Struct, Provider::Trait},
 };
 use async_trait::async_trait;
 use serde_json::Value;

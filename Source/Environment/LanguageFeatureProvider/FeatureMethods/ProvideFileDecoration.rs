@@ -3,10 +3,7 @@
 //! when the file explorer or source-control tree requests decoration state
 //! for a resource URI.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 

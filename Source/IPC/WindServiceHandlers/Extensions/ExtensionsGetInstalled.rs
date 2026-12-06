@@ -37,9 +37,10 @@ use std::{
 	time::Duration,
 };
 
-use CommonLibrary::ExtensionManagement;
-
-use CommonLibrary::ExtensionManagement::Service::Trait as _;
+use CommonLibrary::{
+	ExtensionManagement,
+	ExtensionManagement::Service::Trait as _,
+};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 

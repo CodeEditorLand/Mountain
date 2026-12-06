@@ -9,10 +9,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires,
-	StatusBar::{
-		DTO::Entry::Struct,
-		Provider::Trait,
-	},
+	StatusBar::{DTO::Entry::Struct, Provider::Trait},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -36,8 +33,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"$statusBar:set" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn Trait> =
-					run_time.Environment.Require();
+				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				// The extension host serialises this as an object with named
 				// fields, matching the shape used by the RPC
@@ -100,8 +96,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$statusBar:dispose" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn Trait> =
-					run_time.Environment.Require();
+				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				// Require a non-empty id - a missing id would silently target
 				// the wrong entry (previously fell back to the
@@ -132,8 +127,7 @@ pub fn CreateEffect<R:Runtime>(
 		// status bar text never updates after the initial create.
 		"setStatusBarText" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn Trait> =
-					run_time.Environment.Require();
+				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				let item_id = obj_str(&Parameters, "itemId");
 
@@ -158,8 +152,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$setStatusBarMessage" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn Trait> =
-					run_time.Environment.Require();
+				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
@@ -182,8 +175,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$disposeStatusBarMessage" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn Trait> =
-					run_time.Environment.Require();
+				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)

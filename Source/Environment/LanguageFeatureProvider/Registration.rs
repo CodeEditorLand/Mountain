@@ -1,9 +1,6 @@
 //! Provider registration and unregistration logic.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::Value;
 
 use crate::{
@@ -16,7 +13,7 @@ pub(super) async fn register_provider(
 
 	side_car_identifier:String,
 
-	provider_type:ProviderType,
+	provider_type:ProviderType::Enum,
 
 	selector_dto:Value,
 
@@ -29,7 +26,7 @@ pub(super) async fn register_provider(
 	let new_registration = ProviderRegistrationDTO {
 		Handle:handle,
 
-		ProviderType::Enum:provider_type,
+		ProviderType:provider_type,
 
 		Selector:selector_dto,
 

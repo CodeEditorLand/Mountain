@@ -1,7 +1,6 @@
 //! Notification: `unregisterCommand`.
 use serde_json::Value;
-use CommonLibrary::Command::Executor;
-use CommonLibrary::Command::Executor::Trait as _;
+use CommonLibrary::Command::{Executor, Executor::Trait as _};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 

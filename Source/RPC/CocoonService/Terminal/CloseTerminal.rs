@@ -1,7 +1,6 @@
 //! Dispose a PTY via `Terminal::Provider::Trait::DisposeTerminal`.
 use tonic::{Response, Status};
-use CommonLibrary::Terminal;
-use CommonLibrary::Terminal::Provider::Trait as _;
+use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use ::Vine::Generated::{CloseTerminalRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

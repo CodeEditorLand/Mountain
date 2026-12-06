@@ -57,7 +57,8 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 	Environment.insert("VSCODE_VERBOSE_LOGGING".into(), "true".into());
 
-	Environment.insert("VSCODE_PARENT_PID".into(), std::process::id().to_string());
+	Environment
+		.insert("VSCODE_PARENT_PID".into(), std::process::id().to_string());
 
 	// Same value as `telemetryInfo.sessionID` in the init payloads so
 	// Cocoon's `vscode.env.sessionID` fallback chain resolves to Mountain's
@@ -72,7 +73,8 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		super::MOUNTAIN_GRPC_PORT.to_string(),
 	);
 
-	Environment.insert("COCOON_GRPC_PORT".into(), super::COCOON_GRPC_PORT.to_string());
+	Environment
+		.insert("COCOON_GRPC_PORT".into(), super::COCOON_GRPC_PORT.to_string());
 
 	// B7-S6: WebSocket transport config. Only pass port+secret to Cocoon
 	// when TierWebSocket is not Disabled - otherwise Cocoon starts the WS

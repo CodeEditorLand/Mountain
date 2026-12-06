@@ -4,10 +4,7 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::{
-		Action,
-		RunTime::Trait,
-	},
+	Effect::{Action, RunTime::Trait},
 	Environment::Requires,
 	Error::Common,
 };
@@ -25,13 +22,10 @@ impl Trait for ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-
 		<Self as CommonLibrary::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
-
 		TError: From<Common::Enum> + Send + Sync + 'static,
-
-	TOutput: Send + Sync + 'static,{
+		TOutput: Send + Sync + 'static, {
 		let (ResultSender, ResultReceiver) =
 			tokio::sync::oneshot::channel::<Result<TOutput, TError>>();
 

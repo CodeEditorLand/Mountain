@@ -18,7 +18,8 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 impl ApplicationRunTime {
 	/// Shutdowns cocoon with retry.
 	pub async fn ShutdownCocoonWithRetry(&self) -> Result<(), Common::Enum> {
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Environment.Require();
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> =
+			self.Environment.Require();
 
 		let MaximumAttempts = 3;
 

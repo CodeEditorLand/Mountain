@@ -1,8 +1,8 @@
 //! # SecretProvider (Environment)
 //!
-//! Implements the `Secret::Provider::Trait` trait for `MountainEnvironment`. Contains
-//! the core logic for secure secret storage using the system keyring, powered
-//! by the `keyring` crate.
+//! Implements the `Secret::Provider::Trait` trait for `MountainEnvironment`.
+//! Contains the core logic for secure secret storage using the system keyring,
+//! powered by the `keyring` crate.
 //!
 //! ## Keyring integration
 //!
@@ -36,11 +36,7 @@
 //! - `vs/platform/secrets/common/secrets.ts`
 //! - `vs/platform/secrets/electron-simulator/electronSecretStorage.ts`
 
-use CommonLibrary::{
-	Error::Common,
-	Secret,
-	Secret::Provider::Trait as _,
-};
+use CommonLibrary::{Error::Common, Secret, Secret::Provider::Trait as _};
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
 // Import Air client types when Air is available in the workspace
@@ -365,10 +361,10 @@ impl Secret::Provider::Trait for MountainEnvironment {
 ///
 /// The `AirService` contract exposes no secret-fetch RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`], which
-/// callers can distinguish from `Ok(None)` ("no secret"). A follow-up card
-/// should add `GetSecret` to `Element/Air/Proto/Air.proto` and wire this helper
-/// to it through a bounded, timeout-guarded client call.
+/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`],
+/// which callers can distinguish from `Ok(None)` ("no secret"). A follow-up
+/// card should add `GetSecret` to `Element/Air/Proto/Air.proto` and wire this
+/// helper to it through a bounded, timeout-guarded client call.
 #[cfg(feature = "AirIntegration")]
 async fn GetSecretFromAir(
 	_AirClient:&AirServiceClient<tonic::transport::Channel>,
@@ -399,9 +395,9 @@ async fn GetSecretFromAir(
 ///
 /// The `AirService` contract exposes no secret-store RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`], which
-/// callers can distinguish from a successful local write. A follow-up card
-/// should add `StoreSecret` to `Element/Air/Proto/Air.proto` and wire this
+/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`],
+/// which callers can distinguish from a successful local write. A follow-up
+/// card should add `StoreSecret` to `Element/Air/Proto/Air.proto` and wire this
 /// helper to it through a bounded, timeout-guarded client call.
 #[cfg(feature = "AirIntegration")]
 async fn StoreSecretToAir(
@@ -435,8 +431,8 @@ async fn StoreSecretToAir(
 ///
 /// The `AirService` contract exposes no secret-delete RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`], which
-/// callers can distinguish from a successful idempotent local delete. A
+/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`],
+/// which callers can distinguish from a successful idempotent local delete. A
 /// follow-up card should add `DeleteSecret` to `Element/Air/Proto/Air.proto`
 /// and wire this helper to it through a bounded, timeout-guarded client call.
 #[cfg(feature = "AirIntegration")]

@@ -30,9 +30,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Terminal;
-
-use CommonLibrary::Terminal::Provider::Trait as _;
+use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};

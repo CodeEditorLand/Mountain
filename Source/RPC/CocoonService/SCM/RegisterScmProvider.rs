@@ -8,7 +8,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use CommonLibrary::{
-	LanguageFeature::DTO::ProviderType::Enum,
+	LanguageFeature::DTO::ProviderType,
 	SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
 };
 use ::Vine::Generated::{Empty, RegisterScmProviderRequest};
@@ -39,7 +39,7 @@ pub async fn Fn(
 	let DTO = ProviderRegistrationDTO {
 		Handle,
 
-		ProviderType::Enum:ProviderType::SourceControl,
+		ProviderType:ProviderType::Enum::SourceControl,
 
 		Selector:json!([{ "scmId": Request.scm_id }]),
 

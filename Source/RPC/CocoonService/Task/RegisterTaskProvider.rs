@@ -3,7 +3,7 @@
 //! the registration handle.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterTaskProviderRequest};
 
 use crate::{
@@ -32,7 +32,7 @@ pub async fn Fn(
 	let DTO = ProviderRegistrationDTO {
 		Handle,
 
-		ProviderType::Enum:ProviderType::Task,
+		ProviderType:ProviderType::Enum::Task,
 
 		Selector:json!([{ "language": "*" }]),
 

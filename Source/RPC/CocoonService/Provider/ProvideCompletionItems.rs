@@ -4,9 +4,9 @@ use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
 	DTO::{
-		CompletionContext::Struct::{
-			CompletionContext::Struct,
-			CompletionContext::TriggerKind::Enum,
+		CompletionContext::Struct::CompletionContext::{
+			Struct,
+			TriggerKind::Enum,
 		},
 		Position,
 	},

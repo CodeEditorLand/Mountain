@@ -1,10 +1,7 @@
 //! Provides type-hierarchy subtypes for an item by invoking the matching
 //! `TypeHierarchy` provider, resolved from the item's URI.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 

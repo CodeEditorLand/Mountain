@@ -1,8 +1,10 @@
 //! Return every scanned extension projected into the gRPC `ExtensionInfo`
 //! shape.
 use tonic::{Response, Status};
-use CommonLibrary::ExtensionManagement;
-use CommonLibrary::ExtensionManagement::Service::Trait as _;
+use CommonLibrary::{
+	ExtensionManagement,
+	ExtensionManagement::Service::Trait as _,
+};
 use ::Vine::Generated::{Empty, ExtensionInfo, GetAllExtensionsResponse};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;

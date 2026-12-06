@@ -7,10 +7,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires,
-	LanguageFeature::{
-		DTO::ProviderType::Enum,
-		Registry,
-	},
+	LanguageFeature::{DTO::ProviderType, Registry},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -23,7 +20,7 @@ use crate::Track::Effect::{
 fn CreateProviderEffect(
 	Parameters:&Value,
 
-	ProviderKind:ProviderType,
+	ProviderKind:ProviderType::Enum,
 ) -> Option<Result<MappedEffect, String>> {
 	// Defer registration into the async effect so we clone once here.
 	let id_need = Parameters
@@ -41,8 +38,7 @@ fn CreateProviderEffect(
 	let options_need = Parameters.get("options").cloned();
 
 	crate::effect!(run_time, {
-		let provider:Arc<dyn Registry::Trait> =
-			run_time.Environment.Require();
+		let provider:Arc<dyn Registry::Trait> = run_time.Environment.Require();
 
 		let id = id_need;
 
@@ -88,15 +84,24 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_document_highlight_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentHighlight)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::DocumentHighlight,
+			)
 		},
 
 		"register_document_symbol_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentSymbol)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::DocumentSymbol,
+			)
 		},
 
 		"register_workspace_symbol_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::WorkspaceSymbol)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::WorkspaceSymbol,
+			)
 		},
 
 		"register_rename_provider" => {
@@ -104,7 +109,10 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_document_formatting_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentFormatting)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::DocumentFormatting,
+			)
 		},
 
 		"register_document_range_formatting_provider" => {
@@ -115,7 +123,10 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_on_type_formatting_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::OnTypeFormatting)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::OnTypeFormatting,
+			)
 		},
 
 		"register_signature_help_provider" => {
@@ -131,11 +142,17 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_selection_range_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::SelectionRange)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::SelectionRange,
+			)
 		},
 
 		"register_semantic_tokens_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::SemanticTokens)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::SemanticTokens,
+			)
 		},
 
 		"register_inlay_hints_provider" => {
@@ -151,7 +168,10 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_linked_editing_range_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::LinkedEditingRange)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::LinkedEditingRange,
+			)
 		},
 
 		"register_document_link_provider" => {
@@ -163,11 +183,17 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_implementation_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::Implementation)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::Implementation,
+			)
 		},
 
 		"register_type_definition_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::TypeDefinition)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::TypeDefinition,
+			)
 		},
 
 		"register_declaration_provider" => {
@@ -189,7 +215,10 @@ pub fn CreateEffect<R:Runtime>(
 		// the ProviderRegistration map so the Language Feature dispatch layer
 		// can proxy back to Cocoon for `$provideXxx` requests.
 		"register_inline_completion_item_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::InlineCompletion)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::InlineCompletion,
+			)
 		},
 
 		"register_inline_edit_provider" => {
@@ -208,11 +237,17 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"register_document_paste_edit_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentPasteEdit)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::DocumentPasteEdit,
+			)
 		},
 
 		"register_document_drop_edit_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentDropEdit)
+			CreateProviderEffect(
+				&Parameters,
+				ProviderType::Enum::DocumentDropEdit,
+			)
 		},
 
 		_ => None,

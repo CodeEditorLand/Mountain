@@ -11,10 +11,7 @@ use CommonLibrary::{
 	Configuration,
 	Configuration::Provider::Trait as _,
 	Environment::Requires,
-	FileSystem::{
-		Reader,
-		Writer,
-	},
+	FileSystem::{Reader, Writer},
 	Storage,
 	Storage::Provider::Trait as _,
 };

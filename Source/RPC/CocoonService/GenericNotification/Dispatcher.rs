@@ -131,8 +131,7 @@ pub async fn Fn(
 
 		// ---- Secrets (fire-and-forget variants) ----
 		"storeSecret" => {
-			use CommonLibrary::Secret;
-			use CommonLibrary::Secret::Provider::Trait as _;
+			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
 			let ExtensionID = Params
 				.get("extensionId")
@@ -157,8 +156,7 @@ pub async fn Fn(
 		},
 
 		"deleteSecret" => {
-			use CommonLibrary::Secret;
-			use CommonLibrary::Secret::Provider::Trait as _;
+			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
 			let ExtensionID = Params
 				.get("extensionId")

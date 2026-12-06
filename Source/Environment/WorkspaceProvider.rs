@@ -1,7 +1,7 @@
 //! # WorkspaceProvider (Environment)
 //!
-//! Implements `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait` for
-//! [`MountainEnvironment`], exposing workspace-level functionality to the
+//! Implements `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait`
+//! for [`MountainEnvironment`], exposing workspace-level functionality to the
 //! frontend via gRPC through `AirService`.
 //!
 //! ## Responsibilities
@@ -30,8 +30,7 @@ use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Error::Common,
 	Workspace,
-	Workspace::EditApplier::Trait as _,
-	Workspace::Provider::Trait as _,
+	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
 use async_trait::async_trait;
 use globset::GlobBuilder;

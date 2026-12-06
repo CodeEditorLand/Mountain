@@ -3,8 +3,9 @@
 //!
 //! Pull-only: `GetChildren` reads the workspace folders (when `ElementHandle`
 //! is `None`) or the directory the handle points to. `GetTreeItem` builds a
-//! single VS Code-shaped `TreeView::DTO::Item::Struct`. Push methods are no-ops because the
-//! provider is read-only and registered directly in `ApplicationState`.
+//! single VS Code-shaped `TreeView::DTO::Item::Struct`. Push methods are no-ops
+//! because the provider is read-only and registered directly in
+//! `ApplicationState`.
 
 use std::sync::Arc;
 
@@ -278,11 +279,8 @@ impl TreeView::Provider::Trait for Struct {
 		let IsDirectory = URI.as_str().ends_with('/')
 			|| URI.to_file_path().map_or(false, |P| P.is_dir());
 
-		let FileType = if IsDirectory {
-			Type::Enum::Directory
-		} else {
-			Type::Enum::File
-		};
+		let FileType =
+			if IsDirectory { Type::Enum::Directory } else { Type::Enum::File };
 
 		Ok(self.CreateTreeItemDTO(&Name, &URI, FileType))
 	}

@@ -5,10 +5,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::DTO::{
-		Position,
-		ProviderType::Enum::ProviderType,
-	},
+	LanguageFeature::DTO::{Position, ProviderType::Enum},
 };
 use serde_json::{Value, json};
 use url::Url;

@@ -26,8 +26,9 @@
 //! ## Architecture
 //!
 //! Mountain uses a declarative effect system defined in `Common`. Business
-//! logic is expressed as `Action::Struct`s executed by the `ApplicationRunTime`.
-//! All state lives in a single thread-safe `ApplicationState` managed by Tauri.
+//! logic is expressed as `Action::Struct`s executed by the
+//! `ApplicationRunTime`. All state lives in a single thread-safe
+//! `ApplicationState` managed by Tauri.
 //!
 //! ```text
 //! Wind/Sky (UI) ──Tauri commands──> Mountain ──gRPC──> Cocoon (extensions)

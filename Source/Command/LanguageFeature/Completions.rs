@@ -5,10 +5,7 @@
 use CommonLibrary::{
 	Error::Common,
 	LanguageFeature::{
-		DTO::{
-			CompletionContext,
-			Position,
-		},
+		DTO::{CompletionContext, Position},
 		Registry,
 	},
 };
@@ -44,8 +41,9 @@ pub(super) async fn provide_completions_impl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::Struct = serde_json::from_value(position.clone())
-		.map_err(|error| format!("Failed to parse position: {}", error))?;
+	let position_dto:Position::Struct =
+		serde_json::from_value(position.clone())
+			.map_err(|error| format!("Failed to parse position: {}", error))?;
 
 	let context_dto:CompletionContext::Struct =
 		serde_json::from_value(context.clone())

@@ -16,13 +16,9 @@ use std::sync::Arc;
 #[cfg(feature = "AirIntegration")]
 use AirLibrary::Vine::Generated::air::air_service_client::AirServiceClient;
 use CommonLibrary::{
-	Command::Executor,
-	Command::Executor::Trait as _,
+	Command::{Executor, Executor::Trait as _},
 	Configuration,
-	Configuration::{
-		Inspector::Trait as _,
-		Provider::Trait as _,
-	},
+	Configuration::{Inspector::Trait as _, Provider::Trait as _},
 	CustomEditor,
 	Debug,
 	Diagnostic,
@@ -33,11 +29,7 @@ use CommonLibrary::{
 	Error::Common,
 	ExtensionManagement,
 	ExtensionManagement::Service::Trait as _,
-	FileSystem::{
-		Reader,
-		Writer,
-		Watcher,
-	},
+	FileSystem::{Reader, Watcher, Writer},
 	IPC,
 	IPC::Provider::Trait as _,
 	Keybinding,
@@ -60,13 +52,11 @@ use CommonLibrary::{
 	Testing,
 	TreeView,
 	TreeView::Provider::Trait as _,
-	UserInterface::Provider,
-	UserInterface::Provider::Trait as _,
+	UserInterface::{Provider, Provider::Trait as _},
 	Webview,
 	Webview::Provider::Trait as _,
 	Workspace,
-	Workspace::EditApplier::Trait as _,
-	Workspace::Provider::Trait as _,
+	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -99,7 +89,8 @@ pub struct MountainEnvironment {
 	/// Optional Air gRPC client for cloud-based services.
 	///
 	/// When provided (`AirIntegration` feature enabled), providers such as
-	/// `Secret::Provider::Trait` and `UpdateService` can delegate to the Air service.
+	/// `Secret::Provider::Trait` and `UpdateService` can delegate to the Air
+	/// service.
 	#[cfg(feature = "AirIntegration")]
 	pub AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
 }

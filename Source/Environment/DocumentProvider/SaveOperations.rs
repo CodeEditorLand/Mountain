@@ -33,10 +33,7 @@ use CommonLibrary::{
 	Error::Common,
 	FileSystem::WriteFileBytes::Fn,
 	IPC::SkyEvent::Enum,
-	UserInterface::{
-		DTO::SaveDialog,
-		ShowSaveDialog::ShowSaveDialog,
-	},
+	UserInterface::{DTO::SaveDialog, ShowSaveDialog::ShowSaveDialog},
 };
 use serde_json::json;
 use tauri::{Emitter, Manager};

@@ -3,8 +3,7 @@
 //! shellArgs + cwd) and forwards through.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::Terminal;
-use CommonLibrary::Terminal::Provider::Trait as _;
+use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use ::Vine::Generated::{Empty, OpenTerminalRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

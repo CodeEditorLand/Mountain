@@ -1,9 +1,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use CommonLibrary::SourceControlManagement::DTO::Resource::Struct;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -70,7 +68,7 @@ pub fn UpdateScmGroupMarkers(
 			DtoList.push(Resource::Struct {
 				ProviderHandle:ScmHandle,
 				GroupIdentifier:GroupID.to_string(),
-				ResourceURI:ResourceURI,
+				ResourceURI,
 				Decorations,
 			});
 		}

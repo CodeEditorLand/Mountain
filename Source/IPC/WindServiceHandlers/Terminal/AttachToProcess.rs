@@ -45,7 +45,8 @@ pub async fn Fn(
 		return Ok(Value::Null);
 	}
 
-	let Provider:Arc<dyn Terminal::Provider::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Terminal::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	// Fetch the PID so the workbench can bind its tooltip + debug adapter.
 	// If the terminal no longer exists the provider returns None.

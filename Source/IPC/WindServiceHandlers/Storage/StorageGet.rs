@@ -43,7 +43,8 @@ pub async fn Fn(
 		return Ok(Value::Null);
 	}
 
-	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let value = provider
 		.GetStorageValue(false, key)

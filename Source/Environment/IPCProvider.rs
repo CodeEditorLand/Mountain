@@ -32,11 +32,7 @@
 //! - Unix domain socket support
 //! - Latency/success-rate telemetry
 
-use CommonLibrary::{
-	Error::Common,
-	IPC,
-	IPC::Provider::Trait as _,
-};
+use CommonLibrary::{Error::Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use ::Vine::Client;

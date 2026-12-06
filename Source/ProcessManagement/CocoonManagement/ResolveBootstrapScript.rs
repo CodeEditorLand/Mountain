@@ -14,7 +14,9 @@ use tauri::{
 
 use crate::dev_log;
 
-pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> Result<PathBuf, Common::Enum> {
+pub(crate) fn Fn(
+	ApplicationHandle:&AppHandle,
+) -> Result<PathBuf, Common::Enum> {
 	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
 	// Resolve bootstrap script path.

@@ -9,7 +9,11 @@ use crate::dev_log;
 
 #[cfg(feature = "Telemetry")]
 /// Public entry point for this module.
-pub async fn Fn<F, T>(CommandName:&str, Operation:F) -> Result<T, Common::Enum>
+pub async fn Fn<F, T>(
+	CommandName:&str,
+
+	Operation:F,
+) -> Result<T, Common::Enum>
 where
 	F: std::future::Future<Output = Result<T, Common::Enum>>, {
 	let Span = tracing::span!(

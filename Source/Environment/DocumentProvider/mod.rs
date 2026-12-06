@@ -1,10 +1,10 @@
 //! # DocumentProvider (Environment)
 //!
-//! Implements the `Document::Provider::Trait` trait, managing the complete lifecycle of
-//! document operations including opening, saving, editing, and closing. It
-//! maintains document state, coordinates between the frontend (Sky), extension
-//! host (Cocoon), and filesystem, and handles both native file URIs and custom
-//! scheme URIs.
+//! Implements the `Document::Provider::Trait` trait, managing the complete
+//! lifecycle of document operations including opening, saving, editing, and
+//! closing. It maintains document state, coordinates between the frontend
+//! (Sky), extension host (Cocoon), and filesystem, and handles both native file
+//! URIs and custom scheme URIs.
 //!
 //! ## Implementation Strategy
 //!
@@ -17,12 +17,11 @@
 //! - `Notifications`: NotifyModelAdded, NotifyModelChanged, NotifyModelSaved,
 //! NotifyModelRemoved
 //!
-//! The single `impl Document::Provider::Trait for MountainEnvironment` block in this
-//! file delegates to those helper functions. This satisfies Rust's orphan rules
-//! while keeping code organized and atomic.
+//! The single `impl Document::Provider::Trait for MountainEnvironment` block in
+//! this file delegates to those helper functions. This satisfies Rust's orphan
+//! rules while keeping code organized and atomic.
 
-use CommonLibrary::Document;
-use CommonLibrary::Document::Provider::Trait as _;
+use CommonLibrary::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -70,8 +69,7 @@ impl Document::Provider::Trait
 		OriginalURI:url::Url,
 
 		NewTargetURI:Option<url::Url>,
-	) -> Result<Option<url::Url>, CommonLibrary::Error::Common>
-	{
+	) -> Result<Option<url::Url>, CommonLibrary::Error::Common> {
 		SaveOperations::save_document_as(self, OriginalURI, NewTargetURI).await
 	}
 

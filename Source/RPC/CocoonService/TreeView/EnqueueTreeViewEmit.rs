@@ -46,7 +46,8 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 
 				let Handle = Buffer[0].0.clone();
 
-				let Views:Vec<Value> = Buffer.drain(..).map(|(_, V)| V).collect();
+				let Views:Vec<Value> =
+					Buffer.drain(..).map(|(_, V)| V).collect();
 
 				let Count = Views.len();
 

@@ -4,10 +4,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::{
-		DTO::Position::Struct,
-		Registry,
-	},
+	LanguageFeature::{DTO::Position::Struct, Registry},
 };
 use serde_json::Value;
 use tauri::{AppHandle, Wry};
@@ -41,8 +38,9 @@ pub(super) async fn provide_references_impl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::Struct = serde_json::from_value(position.clone())
-		.map_err(|error| format!("Failed to parse position: {}", error))?;
+	let position_dto:Position::Struct =
+		serde_json::from_value(position.clone())
+			.map_err(|error| format!("Failed to parse position: {}", error))?;
 
 	// Context is passed as raw Value per trait signature
 	invoke_provider(application_handle, |provider| {

@@ -1,7 +1,7 @@
 //! Register a Cocoon-side on-type-formatting provider. Uses the
 //! type-formatting-specific request shape (carries trigger characters).
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterOnTypeFormattingProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

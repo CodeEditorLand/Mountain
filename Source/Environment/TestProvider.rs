@@ -50,7 +50,7 @@ use CommonLibrary::{
 	IPC::{DTO::Target, SkyEvent::Enum},
 	Testing,
 	Testing::Controller::Trait as _,
-}];
+};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};

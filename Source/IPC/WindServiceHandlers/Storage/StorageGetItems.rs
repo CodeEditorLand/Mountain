@@ -20,7 +20,8 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn Storage::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Storage::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	match provider.GetAllStorage(true).await {
 		Ok(State) => {

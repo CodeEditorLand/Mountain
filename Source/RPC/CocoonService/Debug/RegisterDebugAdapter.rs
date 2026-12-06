@@ -3,7 +3,7 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterDebugAdapterRequest};
 
 use crate::{
@@ -32,7 +32,7 @@ pub async fn Fn(
 	let DTO = ProviderRegistrationDTO {
 		Handle,
 
-		ProviderType::Enum:ProviderType::DebugAdapter,
+		ProviderType:ProviderType::Enum::DebugAdapter,
 
 		Selector:json!([{ "debugType": Request.debug_type }]),
 

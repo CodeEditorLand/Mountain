@@ -2,10 +2,7 @@
 //!
 //! Provides code actions (quick fixes and refactorings) for a code range
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::Registry,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::Registry};
 use serde_json::Value;
 use tauri::{AppHandle, Wry};
 use url::Url;

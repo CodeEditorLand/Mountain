@@ -23,18 +23,18 @@
 // Usage:
 //   node --experimental-strip-types Reference.mjs <position.ts> <Vector.json>
 
-import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const [Source, Vector] = process.argv.slice(2);
 
 if (!Source || !Vector) {
-	throw new Error('usage: Reference.mjs <position.ts> <Vector.json>');
+	throw new Error("usage: Reference.mjs <position.ts> <Vector.json>");
 }
 
 const { Position } = await import(pathToFileURL(Source).href);
 
-const { Pair } = JSON.parse(readFileSync(Vector, 'utf8'));
+const { Pair } = JSON.parse(readFileSync(Vector, "utf8"));
 
 const Result = Pair.map(([Left, Right]) => {
 	const A = new Position(Left[0], Left[1]);
@@ -43,8 +43,8 @@ const Result = Pair.map(([Left, Right]) => {
 	return {
 		Pair: [Left, Right],
 		IsBefore: Position.isBefore(A, B),
-		IsBeforeOrEqual: Position.isBeforeOrEqual(A, B)
+		IsBeforeOrEqual: Position.isBeforeOrEqual(A, B),
 	};
 });
 
-process.stdout.write(`${JSON.stringify(Result, null, '\t')}\n`);
+process.stdout.write(`${JSON.stringify(Result, null, "\t")}\n`);

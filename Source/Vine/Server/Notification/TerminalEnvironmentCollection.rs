@@ -47,18 +47,32 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 
 	match Suffix {
 		"replace" => {
-			TerminalEnvironmentCollection::Replace(&ExtensionID, Variable, ValueStr)
+			TerminalEnvironmentCollection::Replace(
+				&ExtensionID,
+				Variable,
+				ValueStr,
+			)
 		},
 
 		"append" => {
-			TerminalEnvironmentCollection::Append(&ExtensionID, Variable, ValueStr)
+			TerminalEnvironmentCollection::Append(
+				&ExtensionID,
+				Variable,
+				ValueStr,
+			)
 		},
 
 		"prepend" => {
-			TerminalEnvironmentCollection::Prepend(&ExtensionID, Variable, ValueStr)
+			TerminalEnvironmentCollection::Prepend(
+				&ExtensionID,
+				Variable,
+				ValueStr,
+			)
 		},
 
-		"delete" => TerminalEnvironmentCollection::Delete(&ExtensionID, &Variable),
+		"delete" => {
+			TerminalEnvironmentCollection::Delete(&ExtensionID, &Variable)
+		},
 
 		"clear" => TerminalEnvironmentCollection::Clear(&ExtensionID),
 
@@ -68,7 +82,10 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 				.and_then(|V| V.as_bool())
 				.unwrap_or(false);
 
-			TerminalEnvironmentCollection::SetPersistent(&ExtensionID, Persistent);
+			TerminalEnvironmentCollection::SetPersistent(
+				&ExtensionID,
+				Persistent,
+			);
 		},
 
 		"setDescription" => {
@@ -77,7 +94,10 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 				.and_then(|V| V.as_str())
 				.map(|S| S.to_string());
 
-			TerminalEnvironmentCollection::SetDescription(&ExtensionID, Description);
+			TerminalEnvironmentCollection::SetDescription(
+				&ExtensionID,
+				Description,
+			);
 		},
 
 		Other => {

@@ -99,7 +99,10 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			);
 
 			Some(Injection {
-				EnvironmentVariables:vec![("VSCODE_SHELL_INTEGRATION".into(), "1".into())],
+				EnvironmentVariables:vec![(
+					"VSCODE_SHELL_INTEGRATION".into(),
+					"1".into(),
+				)],
 				PrependArgs:Vec::new(),
 				AppendArgs:vec![
 					"--init-file".into(),
@@ -164,7 +167,10 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			);
 
 			Some(Injection {
-				EnvironmentVariables:vec![("VSCODE_SHELL_INTEGRATION".into(), "1".into())],
+				EnvironmentVariables:vec![(
+					"VSCODE_SHELL_INTEGRATION".into(),
+					"1".into(),
+				)],
 				PrependArgs:Vec::new(),
 				AppendArgs:vec![
 					"--init-command".into(),

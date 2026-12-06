@@ -174,7 +174,8 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 
 	for (_ExtID, Collection) in Snapshot {
 		for Mut in Collection.Mutators.values() {
-			let Inherited = Environment.get(&Mut.Variable).cloned().unwrap_or_default();
+			let Inherited =
+				Environment.get(&Mut.Variable).cloned().unwrap_or_default();
 
 			let Next = match Mut.Kind {
 				MutatorType::Replace => Mut.Value.clone(),

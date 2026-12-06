@@ -1,5 +1,6 @@
-//! Dispose every active PTY through `Terminal::Provider::Trait::DisposeTerminal`.
-//! Errors per terminal are collected; the loop never aborts early.
+//! Dispose every active PTY through
+//! `Terminal::Provider::Trait::DisposeTerminal`. Errors per terminal are
+//! collected; the loop never aborts early.
 
 use std::sync::Arc;
 

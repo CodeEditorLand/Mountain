@@ -2,17 +2,16 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Command::Executor;
-use CommonLibrary::Command::Executor::Trait as _;
+use CommonLibrary::Command::{Executor, Executor::Trait as _};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-/// Execute a command by ID, dispatching to Mountain's `Command::Executor::Trait`.
-/// Emits `sky://commands/executed` after dispatch so subscribers of
-/// `vscode.commands.onDidExecuteCommand` (telemetry collectors, vim,
-/// gitlens) observe every command that runs through Mountain.
+/// Execute a command by ID, dispatching to Mountain's
+/// `Command::Executor::Trait`. Emits `sky://commands/executed` after dispatch
+/// so subscribers of `vscode.commands.onDidExecuteCommand` (telemetry
+/// collectors, vim, gitlens) observe every command that runs through Mountain.
 pub async fn CommandsExecute(
 	RunTime:Arc<ApplicationRunTime>,
 

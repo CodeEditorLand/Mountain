@@ -1,7 +1,6 @@
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::Secret;
-use CommonLibrary::Secret::Provider::Trait as _;
+use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

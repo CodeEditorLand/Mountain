@@ -28,7 +28,8 @@ use crate::{
 /// * `Environment` - Mountain environment containing application state
 /// # Returns
 /// * `Ok(())` - Cocoon process spawned, connected, and initialized successfully
-/// * `Err(Error::Common::Enum)` - Any failure during the initialization sequence
+/// * `Err(Error::Common::Enum)` - Any failure during the initialization
+///   sequence
 /// # Errors
 /// - `FileSystemNotFound`: Bootstrap script not found in resources
 /// - `IPCError`: Failed to spawn process, connect gRPC, or complete handshake

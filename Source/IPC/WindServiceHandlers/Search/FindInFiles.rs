@@ -48,8 +48,7 @@ pub async fn Fn(
 
 	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::Search;
-	use CommonLibrary::Search::Provider::Trait as _;
+	use CommonLibrary::{Search, Search::Provider::Trait as _};
 
 	let (QueryValue, mut OptionsValue) =
 		if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {

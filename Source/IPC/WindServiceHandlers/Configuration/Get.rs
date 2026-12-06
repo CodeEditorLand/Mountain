@@ -1,8 +1,8 @@
 //! Wire method: `configuration:get`.
 
-use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
+use CommonLibrary::Configuration::DTO::Overrides;
 use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -14,10 +14,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::{
 		Configuration,
-	Configuration::{
-			Provider::Trait as _,
-			DTO::Overrides::Struct,
-		},
+		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
 		Environment::Requires,
 	};
 
@@ -27,7 +24,8 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Configuration key must be a string".to_string())?;
 
-	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let value = provider
 		.GetConfigurationValue(

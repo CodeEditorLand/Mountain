@@ -14,8 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::Command::Executor;
-	use CommonLibrary::Command::Executor::Trait as _;
+	use CommonLibrary::Command::{Executor, Executor::Trait as _};
 
 	let CommandID = Arguments
 		.first()

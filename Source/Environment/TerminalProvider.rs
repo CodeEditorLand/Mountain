@@ -1,8 +1,9 @@
 //! # TerminalProvider (Environment)
 //!
-//! Implements the `Terminal::Provider::Trait` trait for the `MountainEnvironment`.
-//! Contains the core logic for managing integrated terminal instances,
-//! including creating native pseudo-terminals (PTYs) and handling their I/O.
+//! Implements the `Terminal::Provider::Trait` trait for the
+//! `MountainEnvironment`. Contains the core logic for managing integrated
+//! terminal instances, including creating native pseudo-terminals (PTYs) and
+//! handling their I/O.
 //!
 //! ## Terminal architecture
 //!
@@ -223,7 +224,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// mutations BEFORE shell integration so the integration's env
 		// (which extensions never see) takes precedence on conflicts -
 		// no extension should be able to break the OSC 633 inputs.
-		super::TerminalEnvironmentCollection::ApplyToEnvironment(&mut MergedEnvironment);
+		super::TerminalEnvironmentCollection::ApplyToEnvironment(
+			&mut MergedEnvironment,
+		);
 
 		// Apply shell integration injection (OSC 633 command tracking).
 		// Mutates args and env vars before the PTY is spawned; no-op when
@@ -466,7 +469,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				StatusSummary
 			);
 
-			let IPCProvider:Arc<dyn IPC::Provider::Trait> = EnvironmentClone.Require();
+			let IPCProvider:Arc<dyn IPC::Provider::Trait> =
+				EnvironmentClone.Require();
 
 			if let Err(Error) = IPCProvider
 				.SendNotificationToSideCar(
@@ -679,7 +683,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 	}
 
-	async fn DisposeTerminal(&self, TerminalID:u64) -> Result<(), Common::Enum> {
+	async fn DisposeTerminal(
+		&self,
+
+		TerminalID:u64,
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"terminal",
 			"[TerminalProvider] Disposing terminal ID: {}",

@@ -28,7 +28,8 @@ pub async fn Fn(
 		"EndColumn": R.and_then(|R| R.end.as_ref()).map(|P| P.character).unwrap_or(0),
 	});
 
-	let Forward = Service.environment.ProvideInlayHints(DocumentURI, Range::Struct);
+	let Forward =
+		Service.environment.ProvideInlayHints(DocumentURI, Range::Struct);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideInlayHints", Forward)

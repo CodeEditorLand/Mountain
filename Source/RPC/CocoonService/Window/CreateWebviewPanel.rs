@@ -8,8 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use CommonLibrary::Webview;
-use CommonLibrary::Webview::Provider::Trait as _;
+use CommonLibrary::{Webview, Webview::Provider::Trait as _};
 use ::Vine::Generated::{
 	CreateWebviewPanelRequest,
 	CreateWebviewPanelResponse,

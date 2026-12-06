@@ -12,7 +12,7 @@
 //! - SideCarIdentifier: Host sidecar process ID
 //! - ExtensionIdentifier: Contributor extension ID
 //! - Options: Provider-specific options
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -29,7 +29,7 @@ pub struct ProviderRegistrationDTO {
 	pub Handle:u32,
 
 	/// The type of feature this provider implements.
-	pub ProviderType::Enum:ProviderType,
+	pub ProviderType:ProviderType::Enum,
 
 	/// The document selector (serialized as a `Value`) that determines which
 	/// documents this provider applies to.
@@ -60,7 +60,7 @@ impl ProviderRegistrationDTO {
 	pub fn New(
 		Handle:u32,
 
-		ProviderType::Enum:ProviderType,
+		ProviderType:ProviderType::Enum,
 
 		Selector:Value,
 
@@ -78,7 +78,7 @@ impl ProviderRegistrationDTO {
 
 		Ok(Self {
 			Handle,
-			ProviderType::Enum,
+			ProviderType,
 			Selector,
 			SideCarIdentifier,
 			ExtensionIdentifier,

@@ -1,9 +1,6 @@
 //! Provider lookup and matching utilities.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use url::Url;
 
 use crate::{
@@ -16,7 +13,7 @@ pub(super) async fn get_matching_provider(
 
 	document_uri:&Url,
 
-	feature_type:ProviderType,
+	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
 	let providers = environment
 		.ApplicationState
@@ -60,7 +57,7 @@ pub(super) async fn get_matching_provider(
 	};
 
 	for Provider in providers.values() {
-		if Provider.ProviderType::Enum != feature_type {
+		if Provider.ProviderType != feature_type {
 			continue;
 		}
 

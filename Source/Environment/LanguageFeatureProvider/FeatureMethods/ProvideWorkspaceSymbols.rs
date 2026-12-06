@@ -2,10 +2,7 @@
 //! are registered globally (no document URI), so the first registered
 //! `WorkspaceSymbol` provider is invoked.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 
 pub(crate) async fn Fn(
@@ -26,7 +23,7 @@ pub(crate) async fn Fn(
 
 		providers
 			.values()
-			.find(|p| p.ProviderType::Enum == ProviderType::Enum::WorkspaceSymbol)
+			.find(|p| p.ProviderType == ProviderType::Enum::WorkspaceSymbol)
 			.cloned()
 	};
 

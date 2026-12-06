@@ -86,7 +86,8 @@ struct ManifestFacts {
 }
 
 /// Errors distinct enough that the IPC handler can produce useful messages
-/// without a `Error::Common::Enum` cast. Flattened to String at the handler boundary.
+/// without a `Error::Common::Enum` cast. Flattened to String at the handler
+/// boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum InstallError {
 	#[error("VSIX path '{0}' does not exist")]

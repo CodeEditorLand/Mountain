@@ -7,7 +7,11 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 // ── Webview ───────────────────────────────────────────────────────────────
-pub fn HandleOnDidReceiveMessage(Params:Value, Environment:&MountainEnvironment) {
+pub fn HandleOnDidReceiveMessage(
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) {
 	let Handle = Params.get("handle").and_then(|V| V.as_u64()).unwrap_or(0);
 
 	let Message = Params
@@ -23,7 +27,11 @@ pub fn HandleOnDidReceiveMessage(Params:Value, Environment:&MountainEnvironment)
 	);
 }
 
-pub fn HandleWebviewPostMessage(Params:Value, Environment:&MountainEnvironment) {
+pub fn HandleWebviewPostMessage(
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) {
 	let PanelID = Params
 		.get("panelId")
 		.and_then(|V| V.as_str())
@@ -66,7 +74,11 @@ pub fn HandleSetStatusBarText(Params:Value, Environment:&MountainEnvironment) {
 		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": Text }));
 }
 
-pub fn HandleDisposeStatusBarItem(Params:Value, Environment:&MountainEnvironment) {
+pub fn HandleDisposeStatusBarItem(
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) {
 	let ItemID =
 		Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
@@ -210,8 +222,13 @@ pub fn HandleOpenExternal(Params:Value, Environment:&MountainEnvironment) {
 		.emit("sky://native/openExternal", json!({ "url": Url }));
 }
 
-pub fn HandleSetLanguageConfiguration(Params:Value, Environment:&MountainEnvironment) {
+pub fn HandleSetLanguageConfiguration(
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) {
 	// Emit the full params (language + configuration) so Sky's Monaco bridge
 	// receives the actual rules (brackets, comments, indentation, etc.).
-	let _ = Environment.ApplicationHandle.emit("sky://language/configure", &Params);
+	let _ =
+		Environment.ApplicationHandle.emit("sky://language/configure", &Params);
 }

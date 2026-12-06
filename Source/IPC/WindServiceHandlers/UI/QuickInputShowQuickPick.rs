@@ -12,10 +12,7 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	use CommonLibrary::UserInterface::{
-		DTO::{
-			QuickPickItem::Struct,
-			QuickPick::Struct,
-		},
+		DTO::{QuickPick::Struct, QuickPickItem::Struct},
 		UserInterfaceProvider::UserInterfaceProvider,
 	};
 

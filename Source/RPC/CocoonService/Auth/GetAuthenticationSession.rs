@@ -5,7 +5,7 @@
 //! `ExtHostAuthentication$getSession` and maps the response back to proto
 //! fields. If no provider is registered the default (empty) response is
 //! returned, which VS Code treats as "no session available".
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};
 use ::Vine::Generated::{
@@ -42,7 +42,7 @@ pub async fn Fn(
 		.GetProviders()
 		.into_values()
 		.any(|dto| {
-			if dto.ProviderType::Enum != ProviderType::Enum::Authentication {
+			if dto.ProviderType != ProviderType::Enum::Authentication {
 				return false;
 			}
 

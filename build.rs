@@ -44,7 +44,8 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 
 	let Parsed:Value = serde_json::from_str(&Text)?;
 
-	let Schema = Parsed.get("Schema").and_then(|Each| Each.as_str()).unwrap_or("");
+	let Schema =
+		Parsed.get("Schema").and_then(|Each| Each.as_str()).unwrap_or("");
 
 	let Accepted = "Land.BehaviouralIR/0";
 
@@ -53,16 +54,16 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 
 		false => {
 			return Err(format!(
-				"Plan/Editor.json declares schema `{Schema}`, not `{Accepted}`: \
-				 re-run `cargo run -p Maintain -- Derive --Source ... --Out \
-				 Plan/Editor.json`"
+				"Plan/Editor.json declares schema `{Schema}`, not \
+				 `{Accepted}`: re-run `cargo run -p Maintain -- Derive \
+				 --Source ... --Out Plan/Editor.json`"
 			)
 			.into());
 		},
 	}
 
-	let Out = std::path::Path::new(&std::env::var("OUT_DIR")?)
-		.join("EditorModel.rs");
+	let Out =
+		std::path::Path::new(&std::env::var("OUT_DIR")?).join("EditorModel.rs");
 
 	// `r##"..."##` so a projection containing `"#` cannot end the literal.
 	std::fs::write(Out, format!("Macro::Model!{{ r##\"{Text}\"## }}\n"))?;
@@ -80,9 +81,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		println!("cargo:rerun-if-changed=tauri.conf.json5");
 
-		let Version = toml::from_str::<Manifest>(&read_to_string("Cargo.toml")?)?
-			.package
-			.version;
+		let Version =
+			toml::from_str::<Manifest>(&read_to_string("Cargo.toml")?)?
+				.package
+				.version;
 
 		let File = if std::path::Path::new("tauri.conf.json5").exists() {
 			"tauri.conf.json5"

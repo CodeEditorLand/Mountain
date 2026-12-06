@@ -3,11 +3,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::DTO::{
-		HoverResult,
-		Position,
-		ProviderType::Enum::ProviderType,
-	},
+	LanguageFeature::DTO::{HoverResult, Position, ProviderType::Enum},
 };
 use serde_json::json;
 use url::Url;

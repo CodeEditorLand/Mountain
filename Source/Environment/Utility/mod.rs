@@ -13,7 +13,8 @@ pub mod GlobPattern;
 /// Applies text edits (insert, replace, delete) to a string buffer.
 pub mod TextEdit;
 
-/// Converts Common/Internal errors to `Error::Common::Enum` for provider return types.
+/// Converts Common/Internal errors to `Error::Common::Enum` for provider return
+/// types.
 pub mod ErrorMapping;
 
 /// Detects language identifiers from file extensions and shebang lines.

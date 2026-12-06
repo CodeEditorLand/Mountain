@@ -11,10 +11,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	UserInterface::{
-		DTO::Severity,
-		ShowMessage::ShowMessage,
-	},
+	UserInterface::{DTO::Severity, ShowMessage::ShowMessage},
 };
 use serde_json::json;
 use tauri::AppHandle;

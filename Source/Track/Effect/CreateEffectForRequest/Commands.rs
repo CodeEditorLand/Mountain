@@ -10,8 +10,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Command::Executor,
-	Command::Executor::Trait as _,
+	Command::{Executor, Executor::Trait as _},
 	Environment::Requires,
 	IPC::DTO::Target,
 };
@@ -29,10 +28,10 @@ use crate::{
 	dev_log,
 };
 
-/// True when the stringified `Error::Common::Enum::CommandNotFound` shape is seen -
-/// the registry dead-end where the command id is unknown to Mountain. Other
-/// execution errors (handler threw, IPC failure) must NOT trigger the Cocoon
-/// fallback: the command was found and already ran.
+/// True when the stringified `Error::Common::Enum::CommandNotFound` shape is
+/// seen - the registry dead-end where the command id is unknown to Mountain.
+/// Other execution errors (handler threw, IPC failure) must NOT trigger the
+/// Cocoon fallback: the command was found and already ran.
 fn IsCommandNotFound(Error:&str) -> bool {
 	Error.starts_with("Command '") && Error.ends_with("' not found")
 }

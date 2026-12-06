@@ -25,8 +25,8 @@
 //!
 //! ## Planned Work
 //!
-//! - Trait additions on `TreeView::Provider::Trait` for the four stubs (expansion,
-//!   selection, persist, restore)
+//! - Trait additions on `TreeView::Provider::Trait` for the four stubs
+//!   (expansion, selection, persist, restore)
 //! - Drag-and-drop, multi-column, badge / tooltip / icon-theming support
 //! - Tree-item validation
 

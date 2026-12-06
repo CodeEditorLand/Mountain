@@ -1,9 +1,9 @@
 //! # DiagnosticProvider (Environment)
 //!
-//! Implements the `Diagnostic::Manager::Trait` trait, managing diagnostic information
-//! from multiple sources (language servers, extensions, built-in providers). It
-//! aggregates diagnostics by owner, file URI, and severity, and notifies the
-//! UI when changes occur.
+//! Implements the `Diagnostic::Manager::Trait` trait, managing diagnostic
+//! information from multiple sources (language servers, extensions, built-in
+//! providers). It aggregates diagnostics by owner, file URI, and severity, and
+//! notifies the UI when changes occur.
 //!
 //! Diagnostics are stored in `ApplicationState.Feature.Diagnostics` as a
 //! nested `HashMap<owner, HashMap<uri, Vec<MarkerDataDTO>>>`. Each owner (e.g.

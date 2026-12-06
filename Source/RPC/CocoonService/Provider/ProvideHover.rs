@@ -2,10 +2,7 @@
 //! pieces with a Markdown horizontal-rule separator.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{
-	DTO::Position::Struct,
-	Registry,
-};
+use CommonLibrary::LanguageFeature::{DTO::Position::Struct, Registry};
 use ::Vine::Generated::{
 	Position,
 	ProvideHoverRequest,

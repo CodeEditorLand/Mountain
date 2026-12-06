@@ -1,4 +1,5 @@
-//! Glob pattern extraction helpers for `Workspace::Provider::Trait::FindFilesInWorkspace` calls.
+//! Glob pattern extraction helpers for
+//! `Workspace::Provider::Trait::FindFilesInWorkspace` calls.
 //!
 //! VS Code passes glob patterns in several shapes depending on the caller:
 //! - Bare string: `"**/*.rs"`

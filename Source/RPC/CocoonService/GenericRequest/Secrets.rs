@@ -1,8 +1,7 @@
 //! Generic-request secret-storage handlers for `process_mountain_request`.
 //! Handles `getSecret`, `storeSecret`, `deleteSecret` using Cocoon's
 //! `MountainGRPCClient` name conventions.
-use CommonLibrary::Secret;
-use CommonLibrary::Secret::Provider::Trait as _;
+use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 use serde_json::{Value, json};
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;

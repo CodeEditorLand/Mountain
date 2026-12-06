@@ -15,10 +15,7 @@ use AirLibrary::Vine::Generated::air::{
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	UserInterface::{
-		DTO::Severity,
-		ShowMessage::ShowMessage,
-	},
+	UserInterface::{DTO::Severity, ShowMessage::ShowMessage},
 };
 #[cfg(feature = "AirIntegration")]
 use serde_json::json;

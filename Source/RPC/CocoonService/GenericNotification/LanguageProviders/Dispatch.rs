@@ -1,6 +1,6 @@
 //! Dispatch a `register_*_provider` method string to the correct ProviderType.
 //! Returns `true` if recognised.
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -21,9 +21,13 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 			ProviderType::Enum::DocumentHighlight
 		},
 
-		"register_document_symbol_provider" => ProviderType::Enum::DocumentSymbol,
+		"register_document_symbol_provider" => {
+			ProviderType::Enum::DocumentSymbol
+		},
 
-		"register_workspace_symbol_provider" => ProviderType::Enum::WorkspaceSymbol,
+		"register_workspace_symbol_provider" => {
+			ProviderType::Enum::WorkspaceSymbol
+		},
 
 		"register_rename_provider" => ProviderType::Enum::Rename,
 
@@ -45,9 +49,13 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 
 		"register_folding_range_provider" => ProviderType::Enum::FoldingRange,
 
-		"register_selection_range_provider" => ProviderType::Enum::SelectionRange,
+		"register_selection_range_provider" => {
+			ProviderType::Enum::SelectionRange
+		},
 
-		"register_semantic_tokens_provider" => ProviderType::Enum::SemanticTokens,
+		"register_semantic_tokens_provider" => {
+			ProviderType::Enum::SemanticTokens
+		},
 
 		"register_inlay_hints_provider" => ProviderType::Enum::InlayHint,
 
@@ -63,9 +71,13 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 
 		"register_color_provider" => ProviderType::Enum::Color,
 
-		"register_implementation_provider" => ProviderType::Enum::Implementation,
+		"register_implementation_provider" => {
+			ProviderType::Enum::Implementation
+		},
 
-		"register_type_definition_provider" => ProviderType::Enum::TypeDefinition,
+		"register_type_definition_provider" => {
+			ProviderType::Enum::TypeDefinition
+		},
 
 		"register_declaration_provider" => ProviderType::Enum::Declaration,
 

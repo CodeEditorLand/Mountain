@@ -17,10 +17,7 @@
 //! walking the nested JSON tree, matching `GetValue`'s traversal.
 
 use CommonLibrary::{
-	Configuration::DTO::{
-		Overrides,
-		InspectResult,
-	},
+	Configuration::DTO::{InspectResult, Overrides},
 	Error::Common,
 };
 use serde_json::Value;

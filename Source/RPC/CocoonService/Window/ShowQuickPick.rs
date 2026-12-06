@@ -3,10 +3,7 @@
 //! so the proto response can carry stable `selected_indices`.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{
-	DTO::{
-		QuickPickItem::Struct,
-		QuickPick::Struct,
-	},
+	DTO::{QuickPick::Struct, QuickPickItem::Struct},
 	UserInterfaceProvider::UserInterfaceProvider,
 };
 use ::Vine::Generated::{ShowQuickPickRequest, ShowQuickPickResponse};

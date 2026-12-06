@@ -218,19 +218,18 @@
 //! 5. **Fallback Support:** Provide sensible defaults for all settings
 //! 6. **Conflict Detection:** Implement proper conflict detection before merges
 
-use CommonLibrary::Configuration::DTO::Target;
-use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
-
-use serde::{Deserialize, Serialize};
-use tauri::Manager;
 
 use CommonLibrary::{
 	Configuration,
-	Configuration::DTO::{Overrides, Target},
-	Configuration::Provider::Trait as _,
+	Configuration::{
+		DTO::{Overrides, Target},
+		Provider::Trait as _,
+	},
 	Environment::Requires,
 };
+use serde::{Deserialize, Serialize};
+use tauri::Manager;
 use sha2::Digest;
 
 use crate::{

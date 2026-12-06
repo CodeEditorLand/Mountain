@@ -3,8 +3,9 @@
 //! Arguments: `[keyExpression, contextSnapshot]`. Resolves the single
 //! best keybinding rule for a pressed key against a context-key snapshot:
 //!
-//! 1. Merge all rule sources via `Keybinding::Provider::Trait::GetResolvedKeybinding`
-//!    (extensions + dynamic registry + user `keybindings.json`).
+//! 1. Merge all rule sources via
+//!    `Keybinding::Provider::Trait::GetResolvedKeybinding` (extensions +
+//!    dynamic registry + user `keybindings.json`).
 //! 2. Keep rules whose normalised key expression matches the input (modifier
 //!    aliases and ordering are canonicalised, chords compared
 //!    stroke-for-stroke).
@@ -70,7 +71,8 @@ pub async fn Fn(
 
 	let NormalizedInput = WhenClause::NormalizeKeyExpression(KeyExpression);
 
-	let Provider:Arc<dyn Keybinding::Provider::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let Rules = Provider
 		.GetResolvedKeybinding()

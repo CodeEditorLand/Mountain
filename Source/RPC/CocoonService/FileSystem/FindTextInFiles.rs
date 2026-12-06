@@ -4,8 +4,7 @@
 //! into this RPC's `TextMatch` entries.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
-use CommonLibrary::Search;
-use CommonLibrary::Search::Provider::Trait as _;
+use CommonLibrary::{Search, Search::Provider::Trait as _};
 use ::Vine::Generated::{
 	FindTextInFilesRequest,
 	FindTextInFilesResponse,

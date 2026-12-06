@@ -16,20 +16,16 @@
 //! - `Loading`: `ReadAndParseConfigurationFile`,
 //! `InitializeAndMergeConfigurations`
 //!
-//! The single `impl Configuration::Provider::Trait for MountainEnvironment` block in
-//! this file delegates to those helper functions. This satisfies Rust's orphan
-//! rules while keeping code organized.
+//! The single `impl Configuration::Provider::Trait for MountainEnvironment`
+//! block in this file delegates to those helper functions. This satisfies
+//! Rust's orphan rules while keeping code organized.
 
 use CommonLibrary::{
 	Configuration,
 	Configuration::{
+		DTO::{InspectResult, Overrides, Target},
 		Inspector::Trait as _,
 		Provider::Trait as _,
-		DTO::{
-			Overrides,
-			Target,
-			InspectResult,
-		},
 	},
 	Error::Common,
 };

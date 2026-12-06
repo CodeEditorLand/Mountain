@@ -256,7 +256,8 @@ pub fn GetCocoonPid() -> Option<u32> {
 /// # Returns
 /// * `Ok(())` - Cocoon initialized successfully and ready to accept extension
 ///   requests
-/// * `Err(Error::Common::Enum)` - Initialization failed with detailed error context
+/// * `Err(Error::Common::Enum)` - Initialization failed with detailed error
+///   context
 /// # Errors
 /// - `FileSystemNotFound`: Bootstrap script not found
 /// - `IPCError`: Failed to spawn process or establish gRPC connection

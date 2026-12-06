@@ -3,19 +3,18 @@
 //! Routes all `configuration:*`, `environment:get`, and
 //! `workbench:getConfiguration` commands to their handlers.
 
-use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
-use tauri::Emitter;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{
+		DTO::{Overrides, Overrides::Struct},
 		Inspector::Trait as _,
-		DTO::Overrides::Struct,
 	},
 	Environment::Requires,
 };
+use serde_json::{Value, json};
+use tauri::Emitter;
 
 use crate::{
 	IPC::WindServiceHandlers::Configuration::{

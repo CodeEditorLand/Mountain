@@ -5,10 +5,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
-	Error::Common,
-	IPC::DTO::Target,
-};
+use CommonLibrary::{Error::Common, IPC::DTO::Target};
 use tauri::Manager;
 use serde_json::{Value, json};
 

@@ -27,7 +27,7 @@ pub(super) async fn get_matching_provider(
 
 	document_uri:&Url,
 
-	feature_type:ProviderType,
+	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
 	let providers = environment
 		.ApplicationState
@@ -47,7 +47,7 @@ pub(super) async fn get_matching_provider(
 	if let Some(doc) = document {
 		// Simplified selector matching - match on language identifier
 		for provider in providers.values() {
-			if provider.ProviderType::Enum == feature_type {
+			if provider.ProviderType == feature_type {
 				if let Some(selector_array) = provider.Selector.as_array() {
 					for selector in selector_array {
 						if let Some(lang) =
@@ -86,7 +86,7 @@ pub(super) async fn get_matching_provider(
 pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	provider_type:ProviderType,
+	provider_type:ProviderType::Enum,
 
 	document_uri:&Url,
 
@@ -96,7 +96,7 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 		get_matching_provider(environment, document_uri, provider_type).await?
 	{
 		let rpc_method =
-			format!("$provide{}", provider.ProviderType::Enum.to_string());
+			format!("$provide{}", provider.ProviderType.to_string());
 
 		let uri_components =
 			json!({ "external": document_uri.to_string(), "$mid": 1 });

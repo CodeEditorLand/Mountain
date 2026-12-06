@@ -4,15 +4,13 @@
 //! writes; `Overrides::Struct::default()` resolves to
 //! the active scope.
 
-use CommonLibrary::Configuration;
-
 use std::sync::Arc;
 
-use CommonLibrary::Configuration::{
-	Provider::Trait as _,
-	DTO::{
-		Overrides,
-		Target,
+use CommonLibrary::{
+	Configuration,
+	Configuration::{
+		DTO::{Overrides, Target},
+		Provider::Trait as _,
 	},
 };
 

@@ -52,13 +52,10 @@ use CommonLibrary::{
 	Error::Common,
 	IPC::SkyEvent::Enum,
 	SourceControlManagement,
-	SourceControlManagement::DTO::Create,
-	SourceControlManagement::DTO::Group,
-	SourceControlManagement::DTO::GroupUpdate,
-	SourceControlManagement::DTO::InputBox,
-	SourceControlManagement::DTO::Provider,
-	SourceControlManagement::DTO::Update,
-	SourceControlManagement::Provider::Trait as _,
+	SourceControlManagement::{
+		DTO::{Create, Group, GroupUpdate, InputBox, Provider, Update},
+		Provider::Trait as _,
+	},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};

@@ -1,7 +1,7 @@
 //! Notification handlers: `register_*_provider` language feature registrations.
 //! All follow the same pattern: extract `handle`, `language_selector`,
 //! `extension_id` from `Params` and call `RegisterProvider`.
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;
@@ -11,7 +11,7 @@ pub fn HandleRegisterProvider(
 
 	Service:&CocoonServiceImpl,
 
-	ProvType:ProviderType,
+	ProvType:ProviderType::Enum,
 ) {
 	let Handle =
 		Params.get("handle").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
@@ -49,9 +49,13 @@ pub fn DispatchRegisterProvider(
 			ProviderType::Enum::DocumentHighlight
 		},
 
-		"register_document_symbol_provider" => ProviderType::Enum::DocumentSymbol,
+		"register_document_symbol_provider" => {
+			ProviderType::Enum::DocumentSymbol
+		},
 
-		"register_workspace_symbol_provider" => ProviderType::Enum::WorkspaceSymbol,
+		"register_workspace_symbol_provider" => {
+			ProviderType::Enum::WorkspaceSymbol
+		},
 
 		"register_rename_provider" => ProviderType::Enum::Rename,
 
@@ -73,9 +77,13 @@ pub fn DispatchRegisterProvider(
 
 		"register_folding_range_provider" => ProviderType::Enum::FoldingRange,
 
-		"register_selection_range_provider" => ProviderType::Enum::SelectionRange,
+		"register_selection_range_provider" => {
+			ProviderType::Enum::SelectionRange
+		},
 
-		"register_semantic_tokens_provider" => ProviderType::Enum::SemanticTokens,
+		"register_semantic_tokens_provider" => {
+			ProviderType::Enum::SemanticTokens
+		},
 
 		"register_inlay_hints_provider" => ProviderType::Enum::InlayHint,
 
@@ -91,9 +99,13 @@ pub fn DispatchRegisterProvider(
 
 		"register_color_provider" => ProviderType::Enum::Color,
 
-		"register_implementation_provider" => ProviderType::Enum::Implementation,
+		"register_implementation_provider" => {
+			ProviderType::Enum::Implementation
+		},
 
-		"register_type_definition_provider" => ProviderType::Enum::TypeDefinition,
+		"register_type_definition_provider" => {
+			ProviderType::Enum::TypeDefinition
+		},
 
 		"register_declaration_provider" => ProviderType::Enum::Declaration,
 

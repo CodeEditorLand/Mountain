@@ -18,12 +18,11 @@
 //! - `ChannelContent`: `Append`, `Replace`, `Clear`
 //! - `ChannelVisibility`: `Reveal`, `Close`
 //!
-//! The single `impl Output::Manager::Trait for MountainEnvironment` block in this
-//! file delegates to those helper functions. This satisfies Rust's orphan rules
-//! while keeping code organized.
+//! The single `impl Output::Manager::Trait for MountainEnvironment` block in
+//! this file delegates to those helper functions. This satisfies Rust's orphan
+//! rules while keeping code organized.
 
-use CommonLibrary::Output;
-use CommonLibrary::Output::Manager::Trait as _;
+use CommonLibrary::{Output, Output::Manager::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)

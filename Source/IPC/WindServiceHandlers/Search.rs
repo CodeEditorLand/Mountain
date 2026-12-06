@@ -16,8 +16,9 @@
 //!
 //! This wiring was the "lot of dead code that needs to be connected"
 //! the user flagged - the trait impls were reachable only through
-//! `Environment.Require<dyn Search::Provider::Trait>()` / `Workspace::Provider::Trait`
-//! calls and no IPC handler ever issued those calls.
+//! `Environment.Require<dyn Search::Provider::Trait>()` /
+//! `Workspace::Provider::Trait` calls and no IPC handler ever issued those
+//! calls.
 
 use std::sync::Arc;
 

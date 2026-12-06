@@ -40,11 +40,11 @@ use CommonLibrary::{
 	UserInterface::{
 		DTO::{
 			InputBox::Struct,
-			Severity::Enum,
 			OpenDialog::Struct,
-			QuickPickItem::Struct,
 			QuickPick::Struct,
+			QuickPickItem::Struct,
 			SaveDialog::Struct,
+			Severity::Enum,
 		},
 		UserInterfaceProvider::UserInterfaceProvider,
 	},
@@ -322,8 +322,8 @@ impl UserInterfaceProvider for MountainEnvironment {
 /// # Returns
 ///
 /// - `Ok(Value)` — the JSON value returned by the Sky UI.
-/// - `Err(Error::Common::Enum::UserInterfaceInteraction)` — if the channel was dropped,
-///   the event emission failed, or the request timed out.
+/// - `Err(Error::Common::Enum::UserInterfaceInteraction)` — if the channel was
+///   dropped, the event emission failed, or the request timed out.
 pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	Environment:&MountainEnvironment,
 

@@ -153,7 +153,9 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 
 		let _ = Stream.read(&mut Buffer);
 
-		if !(Buffer.starts_with(b"HTTP/1.1 2") || Buffer.starts_with(b"HTTP/1.0 2")) {
+		if !(Buffer.starts_with(b"HTTP/1.1 2")
+			|| Buffer.starts_with(b"HTTP/1.0 2"))
+		{
 			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
 		}
 	});

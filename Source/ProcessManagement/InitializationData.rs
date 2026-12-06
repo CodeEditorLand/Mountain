@@ -503,12 +503,14 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
-	let ExtensionManagementProvider:Arc<dyn ExtensionManagement::Service::Trait> =
-		Environment.Require();
+	let ExtensionManagementProvider:Arc<
+		dyn ExtensionManagement::Service::Trait,
+	> = Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
 
-	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> = Environment.Require();
+	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> =
+		Environment.Require();
 
 	let WorkspaceName = WorkspaceProvider
 		.GetWorkspaceName()

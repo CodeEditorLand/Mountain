@@ -1,6 +1,6 @@
 //! Register a Cocoon-side document-formatting provider.
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

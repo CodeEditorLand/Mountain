@@ -1,10 +1,7 @@
 //! Provides call-hierarchy outgoing calls for an item by invoking the
 //! matching `CallHierarchy` provider, resolved from the item's URI.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 

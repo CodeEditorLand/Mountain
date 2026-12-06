@@ -11,10 +11,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Environment::Requires,
 	IPC,
-	IPC::{
-		DTO::Target,
-		Provider::Trait as _,
-	},
+	IPC::{DTO::Target, Provider::Trait as _},
 };
 use serde_json::Value;
 

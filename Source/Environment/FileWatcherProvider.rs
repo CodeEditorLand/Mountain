@@ -34,8 +34,7 @@ use std::{
 use CommonLibrary::{
 	Environment::Requires,
 	Error::Common,
-	FileSystem::Watcher,
-	FileSystem::Watcher::Trait as _,
+	FileSystem::{Watcher, Watcher::Trait as _},
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent::Enum},
 };
@@ -107,7 +106,8 @@ impl WatcherState {
 
 		GLOBAL
 			.get_or_init(|| {
-				let (tx, mut rx) = TokioMPSC::unbounded_channel::<Watcher::Event::Struct>();
+				let (tx, mut rx) =
+					TokioMPSC::unbounded_channel::<Watcher::Event::Struct>();
 
 				let state = Arc::new(WatcherState {
 					Entries:Arc::new(StandardMutex::new(HashMap::new())),
@@ -129,8 +129,11 @@ impl WatcherState {
 				tokio::spawn(async move {
 					use tauri::Emitter;
 
-					while let Some(Watcher::Event::Struct { Handle, Kind, Path }) =
-						rx.recv().await
+					while let Some(Watcher::Event::Struct {
+						Handle,
+						Kind,
+						Path,
+					}) = rx.recv().await
 					{
 						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
 							env_clone.Require();

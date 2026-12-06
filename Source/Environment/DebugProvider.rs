@@ -74,11 +74,7 @@ pub mod StartDebugging;
 /// Gracefully disconnects and tears down a running debug session.
 pub mod StopDebugging;
 
-use CommonLibrary::{
-	Debug,
-	Debug::Service::Trait as _,
-	Error::Common,
-};
+use CommonLibrary::{Debug, Debug::Service::Trait as _, Error::Common};
 use async_trait::async_trait;
 use serde_json::Value;
 use url::Url;
@@ -145,7 +141,11 @@ impl Debug::Service::Trait for MountainEnvironment {
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
 
-	async fn StopDebugging(&self, SessionID:String) -> Result<(), Common::Enum> {
+	async fn StopDebugging(
+		&self,
+
+		SessionID:String,
+	) -> Result<(), Common::Enum> {
 		StopDebugging::Fn(self, SessionID).await
 	}
 }

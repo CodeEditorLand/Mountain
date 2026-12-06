@@ -7,7 +7,8 @@
 //!   - Authentication and credential management
 //!   - File indexing and search operations
 //!   - System monitoring and metrics collection
-//! - Handles connection management and error translation to `Error::Common::Enum`
+//! - Handles connection management and error translation to
+//!   `Error::Common::Enum`
 //! - Wraps client in `Arc` for shared access across the application
 //!
 //! ARCHITECTURAL ROLE:

@@ -20,13 +20,11 @@
 //! - `StatePersistence`: `PersistTreeViewState`, `RestoreTreeViewState`
 //! - `Visibility`: `RevealTreeItem`, `RefreshTreeView`
 //!
-//! The single `impl TreeView::Provider::Trait for MountainEnvironment` block in this
-//! file delegates to those helper functions. This satisfies Rust's orphan rules
-//! while keeping code organized.
+//! The single `impl TreeView::Provider::Trait for MountainEnvironment` block in
+//! this file delegates to those helper functions. This satisfies Rust's orphan
+//! rules while keeping code organized.
 
-use CommonLibrary::TreeView;
-
-use CommonLibrary::TreeView::Provider::Trait as _;
+use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -75,10 +73,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:Option<String>,
-	) -> Result<
-		Vec<serde_json::Value>,
-		CommonLibrary::Error::Common,
-	> {
+	) -> Result<Vec<serde_json::Value>, CommonLibrary::Error::Common> {
 		DataAccess::get_children(self, view_identifier, element_handle).await
 	}
 
@@ -88,8 +83,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:String,
-	) -> Result<serde_json::Value, CommonLibrary::Error::Common>
-	{
+	) -> Result<serde_json::Value, CommonLibrary::Error::Common> {
 		DataAccess::get_tree_item(self, view_identifier, element_handle).await
 	}
 
@@ -163,8 +157,7 @@ impl TreeView::Provider::Trait
 		&self,
 
 		view_identifier:String,
-	) -> Result<serde_json::Value, CommonLibrary::Error::Common>
-	{
+	) -> Result<serde_json::Value, CommonLibrary::Error::Common> {
 		StatePersistence::persist_tree_view_state(self, view_identifier).await
 	}
 

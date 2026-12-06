@@ -23,10 +23,7 @@ use std::path::PathBuf;
 
 use CommonLibrary::{
 	Error::Common,
-	FileSystem::DTO::{
-		DTO::Stat,
-		Type::Enum::FileTypeDTO,
-	},
+	FileSystem::DTO::{DTO::Stat, Type::Enum::FileTypeDTO},
 };
 use tokio::fs;
 

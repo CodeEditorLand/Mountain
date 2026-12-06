@@ -1,7 +1,8 @@
 //! # WebviewProvider (Environment)
 //!
-//! Implements the `Webview::Provider::Trait` trait for `MountainEnvironment`, providing
-//! the core logic for creating, managing, and securing Webview panels.
+//! Implements the `Webview::Provider::Trait` trait for `MountainEnvironment`,
+//! providing the core logic for creating, managing, and securing Webview
+//! panels.
 //!
 //! ## Architecture
 //!
@@ -40,11 +41,7 @@
 
 use std::collections::HashMap;
 
-use CommonLibrary::{
-	Error::Common,
-	Webview,
-	Webview::Provider::Trait as _,
-};
+use CommonLibrary::{Error::Common, Webview, Webview::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 

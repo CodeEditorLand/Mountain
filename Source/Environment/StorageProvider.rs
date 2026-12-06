@@ -1,8 +1,8 @@
 //! # StorageProvider (Environment)
 //!
-//! Implements the `Storage::Provider::Trait` trait for `MountainEnvironment`. Contains
-//! the core logic for Memento storage: reading from and writing to JSON
-//! storage files on disk.
+//! Implements the `Storage::Provider::Trait` trait for `MountainEnvironment`.
+//! Contains the core logic for Memento storage: reading from and writing to
+//! JSON storage files on disk.
 //!
 //! ## Storage scopes
 //!
@@ -47,11 +47,7 @@ use std::{
 	},
 };
 
-use CommonLibrary::{
-	Error::Common,
-	Storage,
-	Storage::Provider::Trait as _,
-};
+use CommonLibrary::{Error::Common, Storage, Storage::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::fs;

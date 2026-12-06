@@ -437,7 +437,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		use CommonLibrary::{
 			Environment::Requires,
 			Terminal,
-	Terminal::Provider::Trait as _,
+			Terminal::Provider::Trait as _,
 		};
 
 		let Options = Options.clone();
@@ -445,7 +445,8 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
-			let Provider:Arc<dyn Terminal::Provider::Trait> = Environment.Require();
+			let Provider:Arc<dyn Terminal::Provider::Trait> =
+				Environment.Require();
 
 			Provider.CreateTerminal(Options).await.ok()
 		})
@@ -543,7 +544,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Payload:&serde_json::Value,
 	) -> bool {
-		use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
+		use CommonLibrary::LanguageFeature::DTO::ProviderType;
 
 		use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
@@ -608,7 +609,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let Dto = ProviderRegistrationDTO {
 			Handle,
 
-			ProviderType::Enum:ProvType,
+			ProviderType:ProvType,
 
 			Selector,
 
@@ -1666,9 +1667,10 @@ impl MountainService for MountainVinegRPCService {
 					.cloned()
 					.unwrap_or_else(|| serde_json::json!([]));
 
-				use CommonLibrary::Diagnostic;
-
-				use CommonLibrary::Diagnostic::Manager::Trait as _;
+				use CommonLibrary::{
+					Diagnostic,
+					Diagnostic::Manager::Trait as _,
+				};
 
 				let _ = self
 					.RunTime

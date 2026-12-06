@@ -16,10 +16,7 @@ use serde_json::json;
 use tonic::{Request, Response, Status};
 use url::Url;
 use CommonLibrary::{
-	LanguageFeature::{
-		DTO::Position::Struct,
-		Registry,
-	},
+	LanguageFeature::{DTO::Position::Struct, Registry},
 	UserInterface::DTO::Severity,
 };
 use ::Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
@@ -239,19 +236,23 @@ pub async fn Fn(
 		},
 
 		Route::UnregisterCommand => {
-			Commands::UnregisterCommand::Fn(RequestID, Params, Environment).await
+			Commands::UnregisterCommand::Fn(RequestID, Params, Environment)
+				.await
 		},
 
 		Route::ShowOpenDialog => {
-			WindowDialogs::ShowOpenDialog::Fn(RequestID, Params, Environment).await
+			WindowDialogs::ShowOpenDialog::Fn(RequestID, Params, Environment)
+				.await
 		},
 
 		Route::ShowSaveDialog => {
-			WindowDialogs::ShowSaveDialog::Fn(RequestID, Params, Environment).await
+			WindowDialogs::ShowSaveDialog::Fn(RequestID, Params, Environment)
+				.await
 		},
 
 		Route::ShowInputBox => {
-			WindowDialogs::ShowInputBox::Fn(RequestID, Params, Environment).await
+			WindowDialogs::ShowInputBox::Fn(RequestID, Params, Environment)
+				.await
 		},
 
 		Route::OpenExternal => {
@@ -293,7 +294,11 @@ pub async fn Fn(
 		},
 
 		Route::CreateStatusBarItem => {
-			WindowDialogs::CreateStatusBarItem::Fn(RequestID, Params, Environment)
+			WindowDialogs::CreateStatusBarItem::Fn(
+				RequestID,
+				Params,
+				Environment,
+			)
 		},
 
 		Route::SetStatusBarText => {
@@ -301,7 +306,11 @@ pub async fn Fn(
 		},
 
 		Route::CreateWebviewPanel => {
-			WindowDialogs::CreateWebviewPanel::Fn(RequestID, Params, Environment)
+			WindowDialogs::CreateWebviewPanel::Fn(
+				RequestID,
+				Params,
+				Environment,
+			)
 		},
 
 		Route::SetWebviewHTML => {
@@ -312,15 +321,21 @@ pub async fn Fn(
 			WindowDialogs::OpenDocument::Fn(RequestID, Params, Environment)
 		},
 
-		Route::SaveAll => WindowDialogs::SaveAll::Fn(RequestID, Params, Environment),
+		Route::SaveAll => {
+			WindowDialogs::SaveAll::Fn(RequestID, Params, Environment)
+		},
 
 		Route::ApplyEdit => {
 			WindowDialogs::ApplyEdit::Fn(RequestID, Params, Environment)
 		},
 
-		Route::GetSecret => Secrets::Get::Fn(RequestID, Params, Environment).await,
+		Route::GetSecret => {
+			Secrets::Get::Fn(RequestID, Params, Environment).await
+		},
 
-		Route::StoreSecret => Secrets::Store::Fn(RequestID, Params, Environment).await,
+		Route::StoreSecret => {
+			Secrets::Store::Fn(RequestID, Params, Environment).await
+		},
 
 		Route::DeleteSecret => {
 			Secrets::Delete::Fn(RequestID, Params, Environment).await
@@ -348,8 +363,7 @@ pub async fn Fn(
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
 		// walks, and producing properly-constructed `Url` results.
 		Route::FindFiles => {
-			use CommonLibrary::Workspace;
-			use CommonLibrary::Workspace::Provider::Trait as _;
+			use CommonLibrary::{Workspace, Workspace::Provider::Trait as _};
 
 			let Include = Params
 				.get("pattern")
@@ -403,8 +417,7 @@ pub async fn Fn(
 		},
 
 		Route::FindTextInFiles => {
-			use CommonLibrary::Search;
-			use CommonLibrary::Search::Provider::Trait as _;
+			use CommonLibrary::{Search, Search::Provider::Trait as _};
 
 			// VS Code's `workspace.findTextInFiles` takes a
 			// `TextSearchQuery` in field `pattern` (or passed flat
@@ -476,7 +489,10 @@ pub async fn Fn(
 						Column:Char as u32,
 					};
 
-					match Environment.PrepareCallHierarchy(DocURI, Position).await {
+					match Environment
+						.PrepareCallHierarchy(DocURI, Position)
+						.await
+					{
 						Ok(Result) => {
 							FileSystem::OkResponse(RequestID, &Result)
 						},
@@ -524,7 +540,10 @@ pub async fn Fn(
 						Column:Char as u32,
 					};
 
-					match Environment.PrepareTypeHierarchy(DocURI, Position).await {
+					match Environment
+						.PrepareTypeHierarchy(DocURI, Position)
+						.await
+					{
 						Ok(Result) => {
 							FileSystem::OkResponse(RequestID, &Result)
 						},

@@ -1,7 +1,6 @@
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::UserInterface::Provider;
-use CommonLibrary::UserInterface::Provider::Trait as _;
+use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -22,7 +21,10 @@ pub async fn Fn(
 		.map(|S| S.to_string());
 
 	let Options = SaveDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog { Title, ..Default::default() },
+		Base:CommonLibrary::UserInterface::DTO::Dialog {
+			Title,
+			..Default::default()
+		},
 		..SaveDialog::Struct::default()
 	};
 

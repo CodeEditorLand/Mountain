@@ -4,9 +4,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::TreeView;
-
-use CommonLibrary::TreeView::Provider::Trait as _;
+use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Wry, command};
 

@@ -35,7 +35,7 @@ pub(crate) async fn Fn(
 	arguments:Vec<Value>,
 ) -> Result<Value, Common::Enum> {
 	let rpc_method =
-		format!("$provide{}", registration.ProviderType::Enum.to_string());
+		format!("$provide{}", registration.ProviderType.to_string());
 
 	// Extract renderer-supplied requestID from the fourth argument if present.
 	let RequestIdentifier = arguments

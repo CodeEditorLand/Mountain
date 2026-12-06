@@ -72,19 +72,12 @@ pub struct MarkerState {
 		Arc<Mutex<HashMap<u32, Provider::Struct>>>,
 
 	/// SCM groups organized by provider handle and group ID.
-	pub SourceControlManagementGroups: Arc<
-		Mutex<HashMap<u32, HashMap<String, Group::Struct>>>,
-	>,
+	pub SourceControlManagementGroups:
+		Arc<Mutex<HashMap<u32, HashMap<String, Group::Struct>>>>,
 
 	/// SCM resources organized by provider handle and group ID.
-	pub SourceControlManagementResources: Arc<
-		Mutex<
-			HashMap<
-				u32,
-				HashMap<String, Vec<Resource::Struct>>,
-			>,
-		>,
-	>,
+	pub SourceControlManagementResources:
+		Arc<Mutex<HashMap<u32, HashMap<String, Vec<Resource::Struct>>>>>,
 
 	/// Counter for generating unique SCM provider handles.
 	pub NextSourceControlManagementProviderHandle:Arc<AtomicU32>,

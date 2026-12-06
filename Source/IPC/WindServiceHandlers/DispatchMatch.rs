@@ -17,9 +17,26 @@
 // external callers must spell the full path
 // (`WindServiceHandlers::Utilities::foo`).
 
-use CommonLibrary::Configuration::DTO::Overrides;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
+use CommonLibrary::{
+	Command::{Executor, Executor::Trait as _},
+	Configuration,
+	Configuration::{
+		DTO::{Overrides, Target},
+		Inspector::Trait as _,
+		Provider::Trait as _,
+	},
+	Environment::Requires,
+	Error::Common,
+	ExtensionManagement,
+	ExtensionManagement::Service::Trait as _,
+	FileSystem::{Reader, Writer},
+	IPC::SkyEvent::Enum,
+	LanguageFeature::{DTO::Position::Struct, Registry},
+	Storage,
+	Storage::Provider::Trait as _,
+};
 use Sky::ReplayEvents::Fn as SkyReplayEvents;
 use TreeView::GetChildren::Fn as TreeGetChildren;
 use Update::{
@@ -192,32 +209,6 @@ use super::{
 	Themes::Router::route as ThemesRoute,
 	*,
 };
-use crate::dev_log;
-
-use CommonLibrary::{
-	Command::Executor,
-	Command::Executor::Trait as _,
-	Configuration,
-	Configuration::DTO::{Overrides, Target},
-	Configuration::Inspector::Trait as _,
-	Configuration::Provider::Trait as _,
-	Environment::Requires,
-	Error::Common,
-	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
-	FileSystem::{
-		Reader,
-		Writer,
-	},
-	IPC::SkyEvent::Enum,
-	LanguageFeature::{
-		DTO::Position::Struct,
-		Registry,
-	},
-	Storage,
-	Storage::Provider::Trait as _,
-};
-
 use crate::{
 	ApplicationState::{
 		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
@@ -227,6 +218,7 @@ use crate::{
 		},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
 };
 
 fn cocoon_payload(args:Vec<Value>) -> Value {
@@ -347,9 +339,13 @@ enum RouteTier {
 /// shell export (`export TierStorage=Node`) flips routing without a
 /// rebuild. Unrecognised values resolve to Mountain - the safe default
 /// is the native Rust path.
-fn resolve_route_tier(BakedConst:&'static str, EnvironmentKey:&str) -> RouteTier {
-	let Resolved =
-		std::env::var(EnvironmentKey).unwrap_or_else(|_| BakedConst.to_string());
+fn resolve_route_tier(
+	BakedConst:&'static str,
+
+	EnvironmentKey:&str,
+) -> RouteTier {
+	let Resolved = std::env::var(EnvironmentKey)
+		.unwrap_or_else(|_| BakedConst.to_string());
 
 	match Resolved.as_str() {
 		"Node" => RouteTier::Node,
@@ -1050,7 +1046,9 @@ pub async fn mountain_ipc_invoke(
 								dev_log!("vscode-log", "[ERROR] {}", Message)
 							},
 
-							"warn" => dev_log!("vscode-log", "[WARN] {}", Message),
+							"warn" => {
+								dev_log!("vscode-log", "[WARN] {}", Message)
+							},
 
 							_ => dev_log!("vscode-log", "{}", Message),
 						}
@@ -3234,9 +3232,8 @@ pub async fn mountain_ipc_invoke(
 						},
 					}
 				} else {
-					match CommonLibrary::IPC::Channel::Enum::from_str(
-						&command,
-					) {
+					match CommonLibrary::IPC::Channel::Enum::from_str(&command)
+					{
 						Ok(KnownChannel) => {
 							dev_log!(
 								"ipc",

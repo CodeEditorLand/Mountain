@@ -4,8 +4,7 @@
 //! `showTextDocument`, `openDocument`, `createWebviewPanel`, `setWebviewHtml`,
 //! `createStatusBarItem`, `setStatusBarText`, `saveAll`, `applyEdit`,
 //! `openExternal`.
-use CommonLibrary::UserInterface::Provider;
-use CommonLibrary::UserInterface::Provider::Trait as _;
+use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tonic::Response;
@@ -30,7 +29,10 @@ pub async fn HandleShowOpenDialog(
 		.map(|S| S.to_string());
 
 	let Options = OpenDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog { Title, ..Default::default() },
+		Base:CommonLibrary::UserInterface::DTO::Dialog {
+			Title,
+			..Default::default()
+		},
 		..OpenDialog::Struct::default()
 	};
 
@@ -68,7 +70,10 @@ pub async fn HandleShowSaveDialog(
 		.map(|S| S.to_string());
 
 	let Options = SaveDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog { Title, ..Default::default() },
+		Base:CommonLibrary::UserInterface::DTO::Dialog {
+			Title,
+			..Default::default()
+		},
 		..SaveDialog::Struct::default()
 	};
 
@@ -106,7 +111,8 @@ pub async fn HandleShowInputBox(
 			.map(|S| S.to_string()),
 
 		IsPassword:Some(
-			ResolvedOptions.and_then(|V| V.get("password"))
+			ResolvedOptions
+				.and_then(|V| V.get("password"))
 				.and_then(|B| B.as_bool())
 				.unwrap_or(false),
 		),

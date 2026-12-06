@@ -27,8 +27,11 @@ mod tests {
 	#[automock]
 	#[async_trait]
 	pub trait TestFileSystemReader {
-		async fn ReadFile(&self, Path:&PathBuf)
-		-> Result<Vec<u8>, Common::Enum>;
+		async fn ReadFile(
+			&self,
+
+			Path:&PathBuf,
+		) -> Result<Vec<u8>, Common::Enum>;
 	}
 
 	// --- The Function/Handler Under Test ---

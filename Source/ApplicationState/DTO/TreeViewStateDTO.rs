@@ -18,9 +18,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::TreeView;
-
-use CommonLibrary::TreeView::Provider::Trait as _;
+use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
 
 /// Maximum view identifier length
 const MAX_VIEW_IDENTIFIER_LENGTH:usize = 128;

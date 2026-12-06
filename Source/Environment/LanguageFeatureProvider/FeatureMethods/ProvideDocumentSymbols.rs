@@ -1,10 +1,7 @@
 //! Provides document symbols (outline) by invoking the matching
 //! `DocumentSymbol` provider in its owning sidecar.
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 

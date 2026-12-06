@@ -52,9 +52,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	let ReadResult = async {
-		File.seek(std::io::SeekFrom::Start(Position))
-			.await
-			.map_err(|E| format!("file:read fd={} seek({}): {}", Fd, Position, E))?;
+		File.seek(std::io::SeekFrom::Start(Position)).await.map_err(|E| {
+			format!("file:read fd={} seek({}): {}", Fd, Position, E)
+		})?;
 
 		let mut Buffer = vec![0u8; Length];
 

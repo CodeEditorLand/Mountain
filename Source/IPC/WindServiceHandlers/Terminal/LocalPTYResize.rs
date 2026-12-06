@@ -61,7 +61,8 @@ pub async fn Fn(
 
 	let Rows = if Rows == 0 { 1 } else { Rows };
 
-	let Provider:Arc<dyn Terminal::Provider::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Terminal::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	match Provider.ResizeTerminal(TerminalID, Columns, Rows).await {
 		Ok(_) => Ok(Value::Null),

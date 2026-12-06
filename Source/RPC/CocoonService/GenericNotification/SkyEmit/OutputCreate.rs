@@ -11,8 +11,12 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Params.get("name").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
 	if !ID.is_empty() {
-		let mut Channels =
-			Environment.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+		let mut Channels = Environment
+			.ApplicationState
+			.Feature
+			.OutputChannels
+			.OutputChannels
+			.lock();
 
 		let Entry = Channels.entry(ID.clone()).or_default();
 

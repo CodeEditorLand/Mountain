@@ -57,21 +57,16 @@ use std::{
 
 use async_trait::async_trait;
 use CommonLibrary::{
-	Command::Executor,
-	Command::Executor::Trait as _,
+	Command::{Executor, Executor::Trait as _},
 	LanguageFeature::{
-		DTO::{Position, ProviderType::Enum::ProviderType},
+		DTO::{Position, ProviderType::Enum},
 		Registry,
 	},
 	Secret::Provider::Trait as _,
 	Terminal,
 	Terminal::Provider::Trait as _,
 	UserInterface::{
-		DTO::{
-			InputBox::Struct,
-			QuickPickItem::Struct,
-			QuickPick::Struct,
-		},
+		DTO::{InputBox::Struct, QuickPick::Struct, QuickPickItem::Struct},
 		UserInterfaceProvider::UserInterfaceProvider,
 	},
 };
@@ -262,13 +257,13 @@ use ::Vine::Generated::{
 	TextMatch,
 	TreeItem,
 
+	URI,
 	UnregisterCommandRequest,
 
 	UpdateConfigurationRequest,
 	UpdateScmGroupRequest,
 	UpdateWorkspaceFoldersRequest,
 
-	URI,
 	ViewColumn,
 
 	WatchFileRequest,
@@ -452,7 +447,7 @@ impl CocoonServiceImpl {
 
 		handle:u32,
 
-		provider_type:ProviderType,
+		provider_type:ProviderType::Enum,
 
 		language_selector:&str,
 
@@ -467,7 +462,7 @@ impl CocoonServiceImpl {
 		let dto = ProviderRegistrationDTO {
 			Handle:handle,
 
-			ProviderType::Enum:provider_type,
+			ProviderType:provider_type,
 
 			Selector:json!([{ "language": language_selector }]),
 

@@ -1,7 +1,6 @@
 //! Forward bytes received from Cocoon to the PTY master writer.
 use tonic::{Response, Status};
-use CommonLibrary::Terminal;
-use CommonLibrary::Terminal::Provider::Trait as _;
+use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use ::Vine::Generated::{Empty, TerminalInputRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

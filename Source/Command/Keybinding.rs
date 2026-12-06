@@ -1,8 +1,8 @@
 //! # Keybinding (Tauri command surface)
 //!
 //! Bridges keyboard-shortcut UI requests from Sky into the
-//! `Keybinding::Provider::Trait` registry. Five wire-bound commands, each in its
-//! own file (file name = Tauri command identifier per the
+//! `Keybinding::Provider::Trait` registry. Five wire-bound commands, each in
+//! its own file (file name = Tauri command identifier per the
 //! Naming-Convention exception):
 //!
 //! - `GetResolvedKeybinding::GetResolvedKeybinding` - final resolved bindings

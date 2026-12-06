@@ -1,12 +1,15 @@
 //! Notification handlers: `registerCommand`, `unregisterCommand`.
 //! Fire-and-forget variants called from `send_mountain_notification`.
 use serde_json::Value;
-use CommonLibrary::Command::Executor;
-use CommonLibrary::Command::Executor::Trait as _;
+use CommonLibrary::Command::{Executor, Executor::Trait as _};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-pub async fn HandleRegisterCommand(Params:Value, Environment:&MountainEnvironment) {
+pub async fn HandleRegisterCommand(
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) {
 	let CommandID = Params
 		.get("commandId")
 		.and_then(|V| V.as_str())
@@ -34,7 +37,11 @@ pub async fn HandleRegisterCommand(Params:Value, Environment:&MountainEnvironmen
 	}
 }
 
-pub async fn HandleUnregisterCommand(Params:Value, Environment:&MountainEnvironment) {
+pub async fn HandleUnregisterCommand(
+	Params:Value,
+
+	Environment:&MountainEnvironment,
+) {
 	let ExtensionID = Params
 		.get("extensionId")
 		.and_then(|V| V.as_str())

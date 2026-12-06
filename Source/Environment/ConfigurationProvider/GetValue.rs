@@ -11,9 +11,8 @@
 //! matches VS Code's behaviour where `getConfiguration('a.b').get('c')`
 //! returns `undefined` rather than throwing.
 
-use CommonLibrary::Configuration::DTO::Overrides;
 use CommonLibrary::{
-	Configuration::DTO::Overrides::Struct,
+	Configuration::DTO::{Overrides, Overrides::Struct},
 	Error::Common,
 };
 use serde_json::Value;

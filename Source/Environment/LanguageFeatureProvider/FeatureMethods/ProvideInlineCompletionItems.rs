@@ -3,10 +3,7 @@
 //! `ProvideInlineCompletionItems.rs` when Monaco requests ghost-text
 //! completions (GitHub Copilot, Roo Code, Continue, etc.).
 
-use CommonLibrary::{
-	Error::Common,
-	LanguageFeature::DTO::ProviderType::Enum,
-};
+use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 

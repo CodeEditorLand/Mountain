@@ -1,7 +1,7 @@
 //! # CommandProvider
 //!
-//! Implements `Command::Executor::Trait` for `MountainEnvironment` - the central
-//! registry and dispatcher for all commands in Mountain. Commands are
+//! Implements `Command::Executor::Trait` for `MountainEnvironment` - the
+//! central registry and dispatcher for all commands in Mountain. Commands are
 //! identified by string IDs and handled either by native Rust functions
 //! or proxied to extension sidecar processes via IPC.
 //!
@@ -13,7 +13,8 @@
 //!    `AppHandle`, the main `WebviewWindow`, `ApplicationRunTime`, and `args`.
 //! 4. **Proxied handler**: sends an RPC request to the owning extension sidecar
 //!    via the Vine IPC client.
-//! 5. Returns a serialized `serde_json::Value` result or a `Error::Common::Enum`.
+//! 5. Returns a serialized `serde_json::Value` result or a
+//!    `Error::Common::Enum`.
 //!
 //! ## Special-case no-ops
 //!
@@ -44,8 +45,7 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use CommonLibrary::{
-	Command::Executor,
-	Command::Executor::Trait as _,
+	Command::{Executor, Executor::Trait as _},
 	Error::Common,
 	IPC::DTO::Target,
 };

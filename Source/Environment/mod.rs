@@ -17,16 +17,18 @@
 //!
 //! `Command::Executor::Trait`, `ConfigurationProvider`,
 //! `CustomEditor::Provider::Trait`,
-//! `Debug::Service::Trait`, `Diagnostic::Manager::Trait`, `Document::Provider::Trait`,
-//! `FileSystemReader`/`Writer`, `FileWatcher`, `IPC::Provider::Trait`,
-//! `Keybinding::Provider::Trait`, `LanguageFeatureProviderRegistry`,
-//! `Output::Manager::Trait`, `Search::Provider::Trait`, `Secret::Provider::Trait`,
+//! `Debug::Service::Trait`, `Diagnostic::Manager::Trait`,
+//! `Document::Provider::Trait`, `FileSystemReader`/`Writer`, `FileWatcher`,
+//! `IPC::Provider::Trait`, `Keybinding::Provider::Trait`,
+//! `LanguageFeatureProviderRegistry`, `Output::Manager::Trait`,
+//! `Search::Provider::Trait`, `Secret::Provider::Trait`,
 //! `SourceControlManagementProvider`, `StatusBar::Provider::Trait`,
 //! `Storage::Provider::Trait`,
 //! `Synchronization::Provider::Trait`, `Terminal::Provider::Trait`,
 //! `Testing::Controller::Trait`,
-//! `TreeView::Provider::Trait`, `UserInterfaceProvider`, `Webview::Provider::Trait`,
-//! `Workspace::Provider::Trait`, `Workspace::EditApplier::Trait`, `ExtensionManagement::Service::Trait`.
+//! `TreeView::Provider::Trait`, `UserInterfaceProvider`,
+//! `Webview::Provider::Trait`, `Workspace::Provider::Trait`,
+//! `Workspace::EditApplier::Trait`, `ExtensionManagement::Service::Trait`.
 //!
 //! Providers use `Error::Common::Enum` for error reporting. Trait resolution is
 //! compile-time, ensuring type safety with zero runtime overhead.
@@ -39,7 +41,8 @@ pub mod MountainEnvironment;
 /// `impl_provider!(Command::Executor::Trait)` from the parent file.
 pub mod ProviderTraitImplMacro;
 
-/// `Command::Executor::Trait` provider: executes and manages the command registry.
+/// `Command::Executor::Trait` provider: executes and manages the command
+/// registry.
 pub mod CommandProvider;
 
 /// `ConfigurationProvider`: reads, writes, and watches workspace configuration.
@@ -71,7 +74,8 @@ pub mod FileWatcherIgnore;
 /// `IPCProvider`: implements `IPC::Provider::Trait`.
 pub mod IPCProvider;
 
-/// `Keybinding::Provider::Trait`: resolves keybinding contributions and chord sequences.
+/// `Keybinding::Provider::Trait`: resolves keybinding contributions and chord
+/// sequences.
 pub mod KeybindingProvider;
 
 /// `LanguageFeatureProviderRegistry`: dispatches LSP-like language features.
@@ -105,7 +109,8 @@ pub mod SynchronizationProvider;
 /// `TerminalProvider.rs` for the spawn-time application point.
 pub mod TerminalEnvironmentCollection;
 
-/// `Terminal::Provider::Trait`: creates and manages integrated terminal instances.
+/// `Terminal::Provider::Trait`: creates and manages integrated terminal
+/// instances.
 pub mod TerminalProvider;
 
 /// Terminal sub-modules: shell integration injection and related utilities.
@@ -123,7 +128,8 @@ pub mod UserInterfaceProvider;
 /// `WebviewProvider`: implements `Webview::Provider::Trait`.
 pub mod WebviewProvider;
 
-/// `WorkspaceProvider`: implements `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait`.
+/// `WorkspaceProvider`: implements `Workspace::Provider::Trait` and
+/// `Workspace::EditApplier::Trait`.
 pub mod WorkspaceProvider;
 
 /// Shared helpers used across multiple provider implementations.

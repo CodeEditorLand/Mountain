@@ -37,7 +37,8 @@ pub async fn CheckKeybindingConflicts(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Provider:Arc<dyn Keybinding::Provider::Trait> = RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let Rules = Provider
 		.GetResolvedKeybinding()

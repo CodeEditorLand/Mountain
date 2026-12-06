@@ -30,7 +30,8 @@ pub async fn Fn(
 			.map(|S| S.to_string()),
 
 		IsPassword:Some(
-			ResolvedOptions.and_then(|V| V.get("password"))
+			ResolvedOptions
+				.and_then(|V| V.get("password"))
 				.and_then(|B| B.as_bool())
 				.unwrap_or(false),
 		),

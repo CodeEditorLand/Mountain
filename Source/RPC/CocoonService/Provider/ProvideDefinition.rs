@@ -2,10 +2,7 @@
 //! result location into the gRPC `Location` shape.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{
-	DTO::Position::Struct,
-	Registry,
-};
+use CommonLibrary::LanguageFeature::{DTO::Position::Struct, Registry};
 use ::Vine::Generated::{
 	Location,
 	Position,

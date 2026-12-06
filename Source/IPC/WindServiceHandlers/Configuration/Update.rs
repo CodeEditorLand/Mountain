@@ -13,12 +13,9 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::{
 		Configuration,
-	Configuration::{
+		Configuration::{
+			DTO::{Overrides, Target},
 			Provider::Trait as _,
-			DTO::{
-				Overrides,
-				Target,
-			},
 		},
 		Environment::Requires,
 	};
@@ -34,7 +31,8 @@ pub async fn Fn(
 		.ok_or("Missing configuration value".to_string())?
 		.clone();
 
-	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	provider
 		.UpdateConfigurationValue(

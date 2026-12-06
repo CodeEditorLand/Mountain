@@ -1,8 +1,8 @@
 //! Wire method: `workbench:getConfigurationValue`.
 
-use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
+use CommonLibrary::Configuration::DTO::Overrides;
 use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -14,14 +14,12 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::{
 		Configuration,
-	Configuration::{
-			Provider::Trait as _,
-			DTO::Overrides::Struct,
-		},
+		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
 		Environment::Requires,
 	};
 
-	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> =
+		RunTime.Environment.Require();
 
 	let config = provider
 		.GetConfigurationValue(None, Overrides::Struct::default())

@@ -28,8 +28,7 @@ where
 		.inner()
 		.clone();
 
-	let provider:Arc<dyn Registry::Trait> =
-		run_time.Environment.Require();
+	let provider:Arc<dyn Registry::Trait> = run_time.Environment.Require();
 
 	let result = handler(provider).await.map_err(|error| error.to_string())?;
 

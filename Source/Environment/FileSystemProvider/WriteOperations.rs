@@ -27,10 +27,7 @@
 
 use std::path::PathBuf;
 
-use CommonLibrary::{
-	Error::Common,
-	FileSystem::DTO::Type,
-};
+use CommonLibrary::{Error::Common, FileSystem::DTO::Type};
 use tokio::fs;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
@@ -142,7 +139,11 @@ pub(super) async fn create_directory_impl(
 	};
 
 	operation.map_err(|error| {
-		Common::Enum::FromStandardIOError(error, path.clone(), "CreateDirectory")
+		Common::Enum::FromStandardIOError(
+			error,
+			path.clone(),
+			"CreateDirectory",
+		)
 	})
 }
 

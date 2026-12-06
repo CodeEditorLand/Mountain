@@ -1,7 +1,7 @@
 //! # SearchProvider (Environment)
 //!
-//! Implements the `Search::Provider::Trait` trait using the `grep-searcher` crate
-//! (the ripgrep library) for `MountainEnvironment`.
+//! Implements the `Search::Provider::Trait` trait using the `grep-searcher`
+//! crate (the ripgrep library) for `MountainEnvironment`.
 //!
 //! ## Search architecture
 //!
@@ -46,11 +46,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use CommonLibrary::{
-	Error::Common,
-	Search,
-	Search::Provider::Trait as _,
-};
+use CommonLibrary::{Error::Common, Search, Search::Provider::Trait as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;

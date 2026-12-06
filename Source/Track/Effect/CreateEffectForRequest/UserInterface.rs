@@ -71,9 +71,9 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or_default()
 					.into_iter()
 					.filter_map(|v| {
-						serde_json::from_value::<CommonLibrary::UserInterface::DTO::QuickPickItem>(
-							v,
-						)
+						serde_json::from_value::<
+							CommonLibrary::UserInterface::DTO::QuickPickItem,
+						>(v)
 						.ok()
 					})
 					.collect::<Vec<_>>();
@@ -83,11 +83,15 @@ pub fn CreateEffect<R:Runtime>(
 						match serde_json::from_value::<
 							CommonLibrary::UserInterface::DTO::QuickPick,
 						>(V.clone())
-
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
-								dev_log!("ipc", "warn: Failed to deserialize QuickPick::Struct: {}", e);
+								dev_log!(
+									"ipc",
+									"warn: Failed to deserialize \
+									 QuickPick::Struct: {}",
+									e
+								);
 
 								Some(Default::default())
 							},
@@ -116,11 +120,15 @@ pub fn CreateEffect<R:Runtime>(
 					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::InputBox,
 					>(Value::Object(obj.clone()))
-
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
-							dev_log!("ipc", "warn: Failed to deserialize InputBox::Struct: {}", e);
+							dev_log!(
+								"ipc",
+								"warn: Failed to deserialize \
+								 InputBox::Struct: {}",
+								e
+							);
 
 							Some(CommonLibrary::UserInterface::DTO::InputBox::default())
 						},
@@ -148,11 +156,15 @@ pub fn CreateEffect<R:Runtime>(
 					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::OpenDialog,
 					>(Value::Object(obj.clone()))
-
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
-							dev_log!("ipc", "warn: Failed to deserialize OpenDialog::Struct: {}", e);
+							dev_log!(
+								"ipc",
+								"warn: Failed to deserialize \
+								 OpenDialog::Struct: {}",
+								e
+							);
 
 							Some(Default::default())
 						},
@@ -180,11 +192,15 @@ pub fn CreateEffect<R:Runtime>(
 					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::SaveDialog,
 					>(Value::Object(obj.clone()))
-
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
-							dev_log!("ipc", "warn: Failed to deserialize SaveDialog::Struct: {}", e);
+							dev_log!(
+								"ipc",
+								"warn: Failed to deserialize \
+								 SaveDialog::Struct: {}",
+								e
+							);
 
 							Some(Default::default())
 						},

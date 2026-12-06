@@ -2,12 +2,11 @@
 //! Composes `section.key` when both are present, otherwise falls back to
 //! whichever side is non-empty.
 
-use CommonLibrary::Configuration::DTO::Overrides;
-use tonic::{Response, Status};
 use CommonLibrary::Configuration::{
+	DTO::{Overrides, Overrides::Struct},
 	Provider::Trait as _,
-	DTO::Overrides::Struct,
 };
+use tonic::{Response, Status};
 use ::Vine::Generated::{GetConfigurationRequest, GetConfigurationResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

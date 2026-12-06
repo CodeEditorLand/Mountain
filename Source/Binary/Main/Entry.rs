@@ -167,8 +167,8 @@ pub fn Fn() {
 	}
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so the
-	// `$SHELL -ilc env` child runs concurrently with keyring init and the
+	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so
+	// the `$SHELL -ilc env` child runs concurrently with keyring init and the
 	// dev-log sink open below. The merge (`Probe::Finish`) happens further
 	// down, still on the single-threaded pre-Tokio boot path where
 	// `set_var` is sound and before any Mountain child process spawns.
@@ -190,8 +190,8 @@ pub fn Fn() {
 	};
 
 	// Initialize the native keyring store (Keychain on macOS) before any
-	// code path that calls `Secret::Provider::Trait`. keyring-core 1.0 requires an
-	// explicit store set via set_default_store() before Entry::new() can
+	// code path that calls `Secret::Provider::Trait`. keyring-core 1.0 requires
+	// an explicit store set via set_default_store() before Entry::new() can
 	// create or look up credentials. omitting this causes "No default
 	// store has been set, so cannot search or create entries" on every
 	// secrets.get call, which in turn prevents extensions (e.g. Roo Code)
@@ -221,8 +221,8 @@ pub fn Fn() {
 	// Open `Mountain.dev.log` up front. Forces `InitFileSink` to create
 	// the session log header on disk before any other code can panic, so
 	// an early crash still leaves a file with a timestamp + pid + tag
-	// context for post-mortem. Environment vars are read from the shell here (the
-	// `.env.Land` load below may add MORE keys but never overrides
+	// context for post-mortem. Environment vars are read from the shell here
+	// (the `.env.Land` load below may add MORE keys but never overrides
 	// Trace / Record because `set_var` only runs when a
 	// key is currently unset). Harmless to call: the inner `OnceLock`
 	// gates repeat invocations.
@@ -313,8 +313,9 @@ pub fn Fn() {
 				}
 			}
 
-			// Repository-layout fallback: `.env.Land.Sample` up the exe ancestry
-			// (the `.env.Land` siblings were already probed first above).
+			// Repository-layout fallback: `.env.Land.Sample` up the exe
+			// ancestry (the `.env.Land` siblings were already probed first
+			// above).
 			if let Ok(Exe) = std::env::current_exe() {
 				for Candidate in Exe.ancestors().skip(1).take(6) {
 					Candidates.push(Candidate.join(".env.Land.Sample"));
@@ -324,8 +325,8 @@ pub fn Fn() {
 			let mut Loaded = false;
 
 			for Candidate in Candidates {
-				// `LoadEnvironmentFile` returns false when the read fails, so the
-				// open doubles as the existence probe - no separate
+				// `LoadEnvironmentFile` returns false when the read fails, so
+				// the open doubles as the existence probe - no separate
 				// `exists()` stat() per candidate.
 				if LoadEnvironmentFile(&Candidate) {
 					crate::dev_log!(
