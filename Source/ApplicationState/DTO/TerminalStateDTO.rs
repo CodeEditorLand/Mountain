@@ -177,8 +177,8 @@ impl TerminalStateDTO {
 				}
 
 				// Validate individual argument lengths
-				for Arg in &Args {
-					if Arg.len() > MAX_ARGUMENT_LENGTH {
+				for Argument in &Args {
+					if Argument.len() > MAX_ARGUMENT_LENGTH {
 						return Err(format!(
 							"Shell argument exceeds maximum length of {} bytes",
 							MAX_ARGUMENT_LENGTH
@@ -196,15 +196,13 @@ impl TerminalStateDTO {
 			OptionsValue.get("cwd").and_then(Value::as_str).map(PathBuf::from);
 
 		// A more complete implementation would parse the `env` object.
-		let EnvVars = None;
-
 		Ok(Self {
 			Identifier,
 			Name,
 			ShellPath,
 			ShellArguments,
 			CurrentWorkingDirectory:CWD,
-			EnvironmentVariables:EnvVars,
+			EnvironmentVariables:None,
 			OSProcessIdentifier:None,
 			IsPTY:true,
 			Title:String::new(),

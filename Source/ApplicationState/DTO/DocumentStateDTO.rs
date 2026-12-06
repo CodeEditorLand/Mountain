@@ -21,7 +21,7 @@
 //! responsiveness.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	Utility::Serialization::URLSerializationHelper,
 };
 use serde::{Deserialize, Serialize};
@@ -88,7 +88,7 @@ impl DocumentStateDTO {
 	/// # Returns
 	/// Result containing the DTO or an error if validation fails
 	/// # Errors
-	/// Returns `CommonError` if:
+	/// Returns `Error::Common::Enum` if:
 	/// - Language identifier exceeds maximum length
 	/// - Document exceeds maximum line count
 	/// - Any line exceeds maximum length
@@ -99,10 +99,10 @@ impl DocumentStateDTO {
 		LanguageIdentifier:Option<String>,
 
 		Content:String,
-	) -> Result<Self, CommonError> {
+	) -> Result<Self, Common::Enum> {
 		// Validate URI is not empty
 		if URI.as_str().is_empty() {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"URI".into(),
 				Reason:"URI cannot be empty".into(),
 			});
@@ -113,7 +113,7 @@ impl DocumentStateDTO {
 
 		// Validate language identifier length
 		if LanguageID.len() > MAX_LANGUAGE_ID_LENGTH {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:format!(
 					"Language identifier exceeds maximum length of {} bytes",
@@ -126,7 +126,7 @@ impl DocumentStateDTO {
 
 		// Validate document line count
 		if Lines.len() > MAX_DOCUMENT_LINES {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"Content".into(),
 				Reason:format!(
 					"Document exceeds maximum line count of {}",
@@ -138,7 +138,7 @@ impl DocumentStateDTO {
 		// Validate individual line lengths
 		for (Index, Line) in Lines.iter().enumerate() {
 			if Line.len() > MAX_LINE_LENGTH {
-				return Err(CommonError::InvalidArgument {
+				return Err(Common::Enum::InvalidArgument {
 					ArgumentName:"Content".into(),
 					Reason:format!(
 						"Line {} exceeds maximum length of {} bytes",
@@ -212,9 +212,9 @@ impl DocumentStateDTO {
 	pub fn GetText(&self) -> String { self.Lines.join(&self.EOL) }
 
 	/// Converts the struct to a `serde_json::Value`, useful for notifications.
-	pub fn ToDTO(&self) -> Result<Value, CommonError> {
+	pub fn ToDTO(&self) -> Result<Value, Common::Enum> {
 		serde_json::to_value(self).map_err(|Error| {
-			CommonError::SerializationError { Description:Error.to_string() }
+			Common::Enum::SerializationError { Description:Error.to_string() }
 		})
 	}
 
@@ -226,7 +226,7 @@ impl DocumentStateDTO {
 		NewVersion:i64,
 
 		ChangesValue:&Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		// Ignore stale changes.
 		if NewVersion <= self.Version {
 			return Ok(());
@@ -253,7 +253,7 @@ impl DocumentStateDTO {
 
 			self.EOL = NewEOL;
 		} else {
-			return Err(CommonError::InvalidArgument {
+			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"ChangesValue".into(),
 
 				Reason:format!(

@@ -15,7 +15,7 @@
 //! - ExtensionIdentifier: Owner extension ID
 //! - IsActive: Focus state flag
 //! - IsVisible: Visibility state flag
-use CommonLibrary::Webview::DTO::WebviewContentOptionsDTO::WebviewContentOptionsDTO;
+use CommonLibrary::Webview::DTO::ContentOptions;
 use serde::{Deserialize, Serialize};
 // For PanelOptions, etc.
 use serde_json::Value;
@@ -53,7 +53,7 @@ pub struct WebviewStateDTO {
 	pub Title:String,
 
 	/// The content and security options for the Webview's content.
-	pub ContentOptions:WebviewContentOptionsDTO,
+	pub ContentOptions:ContentOptions::Struct,
 
 	/// The options controlling the behavior of the Webview panel itself.
 	// DTO: WebviewPanelOptionsDTO
@@ -93,7 +93,7 @@ impl WebviewStateDTO {
 
 		Title:String,
 
-		ContentOptions:WebviewContentOptionsDTO,
+		ContentOptions:ContentOptions::Struct,
 
 		PanelOptions:Value,
 

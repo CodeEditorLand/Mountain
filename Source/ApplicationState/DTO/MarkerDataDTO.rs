@@ -17,7 +17,7 @@
 //! - EndLineNumber/EndColumn: Position end (1-based, same convention)
 //! - Source: Diagnostic source (e.g., compiler, linter)
 //! - Code: Diagnostic code for quick fix lookup
-//! - ModelVersionId: Document version for tracking
+//! - ModelVersionID: Document version for tracking
 //! - RelatedInformation: Related diagnostic information
 //! - Tags: Additional marker tags (deprecated, unnecessary)
 
@@ -67,7 +67,7 @@ pub struct MarkerDataDTO {
 
 	/// Document version marker is associated with
 	#[serde(skip_serializing_if = "Option::is_none")]
-	pub ModelVersionId:Option<u64>,
+	pub ModelVersionID:Option<u64>,
 
 	/// Related diagnostic information
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -140,7 +140,7 @@ impl MarkerDataDTO {
 			EndColumn,
 			Source:None,
 			Code:None,
-			ModelVersionId:None,
+			ModelVersionID:None,
 			RelatedInformation:None,
 			Tags:None,
 		})

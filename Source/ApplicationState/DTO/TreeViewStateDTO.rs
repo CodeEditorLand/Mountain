@@ -18,7 +18,9 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::TreeView::TreeViewProvider::TreeViewProvider;
+use CommonLibrary::TreeView;
+
+use CommonLibrary::TreeView::Provider::Trait as _;
 
 /// Maximum view identifier length
 const MAX_VIEW_IDENTIFIER_LENGTH:usize = 128;
@@ -53,7 +55,7 @@ pub struct TreeViewStateDTO {
 
 	/// A reference to the native provider, if one exists for this view.
 	/// This will be `None` for extension-provided (proxied) tree views.
-	pub Provider:Option<Arc<dyn TreeViewProvider + Send + Sync>>,
+	pub Provider:Option<Arc<dyn TreeView::Provider::Trait + Send + Sync>>,
 
 	/// The identifier of the sidecar process that hosts the provider logic.
 	/// This will be `Some` for extension-provided (proxied) tree views.
@@ -98,7 +100,7 @@ impl TreeViewStateDTO {
 	pub fn New(
 		ViewIdentifier:String,
 
-		Provider:Option<Arc<dyn TreeViewProvider + Send + Sync>>,
+		Provider:Option<Arc<dyn TreeView::Provider::Trait + Send + Sync>>,
 
 		SideCarIdentifier:Option<String>,
 
