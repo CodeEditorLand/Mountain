@@ -1,8 +1,8 @@
 //! Provider registration and unregistration logic.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use serde_json::Value;
 
@@ -23,13 +23,13 @@ pub(super) async fn register_provider(
 	extension_identifier_dto:Value,
 
 	options_dto:Option<Value>,
-) -> Result<u32, CommonError> {
+) -> Result<u32, Common::Enum> {
 	let handle = environment.ApplicationState.GetNextProviderHandle();
 
 	let new_registration = ProviderRegistrationDTO {
 		Handle:handle,
 
-		ProviderType:provider_type,
+		ProviderType::Enum:provider_type,
 
 		Selector:selector_dto,
 
@@ -55,7 +55,7 @@ pub(super) async fn unregister_provider(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	handle:u32,
-) -> Result<(), CommonError> {
+) -> Result<(), Common::Enum> {
 	let mut providers = environment
 		.ApplicationState
 		.Extension

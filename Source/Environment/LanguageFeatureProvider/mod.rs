@@ -16,18 +16,18 @@
 //! Rust's orphan rules while keeping code organized and atomic.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::{
 		DTO::{
-			CompletionContextDTO::CompletionContextDTO,
-			CompletionListDTO::CompletionListDTO,
-			HoverResultDTO::HoverResultDTO,
-			LocationDTO::LocationDTO,
-			PositionDTO::PositionDTO,
-			ProviderType::ProviderType,
-			TextEditDTO::TextEditDTO,
+			CompletionContext,
+			CompletionList,
+			HoverResult,
+			Location,
+			Position,
+			ProviderType::Enum::ProviderType,
+			TextEdit,
 		},
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		Registry,
 	},
 };
 use async_trait::async_trait;
@@ -44,24 +44,24 @@ mod ProviderLookup;
 mod FeatureMethods;
 
 #[async_trait]
-impl LanguageFeatureProviderRegistry for MountainEnvironment {
+impl Registry::Trait for MountainEnvironment {
 	async fn RegisterProvider(
 		&self,
 
 		SideCarIdentifier:String,
 
-		ProviderType:ProviderType,
+		ProviderType::Enum:ProviderType,
 
 		SelectorDTO:Value,
 
 		ExtensionIdentifierDTO:Value,
 
 		OptionsDTO:Option<Value>,
-	) -> Result<u32, CommonError> {
+	) -> Result<u32, Common::Enum> {
 		Registration::register_provider(
 			self,
 			SideCarIdentifier,
-			ProviderType,
+			ProviderType::Enum,
 			SelectorDTO,
 			ExtensionIdentifierDTO,
 			OptionsDTO,
@@ -69,7 +69,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		.await
 	}
 
-	async fn UnregisterProvider(&self, Handle:u32) -> Result<(), CommonError> {
+	async fn UnregisterProvider(&self, Handle:u32) -> Result<(), Common::Enum> {
 		Registration::unregister_provider(self, Handle).await
 	}
 
@@ -81,7 +81,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		RangeOrSelectionDTO:Value,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_code_actions(
 			self,
 			DocumentURI,
@@ -95,7 +95,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_code_lenses(self, DocumentURI).await
 	}
 
@@ -104,16 +104,16 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
+		Position::Struct:Position::Struct,
 
-		ContextDTO:CompletionContextDTO,
+		ContextDTO:CompletionContext::Struct,
 
 		CancellationTokenValue:Option<Value>,
-	) -> Result<Option<CompletionListDTO>, CommonError> {
+	) -> Result<Option<CompletionList::Struct>, Common::Enum> {
 		FeatureMethods::provide_completions(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 			ContextDTO,
 			CancellationTokenValue,
 		)
@@ -125,9 +125,9 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<Vec<LocationDTO>>, CommonError> {
-		FeatureMethods::provide_definition(self, DocumentURI, PositionDTO).await
+		Position::Struct:Position::Struct,
+	) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
+		FeatureMethods::provide_definition(self, DocumentURI, Position::Struct).await
 	}
 
 	async fn ProvideDocumentFormattingEdits(
@@ -136,7 +136,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		DocumentURI:Url,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+	) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 		FeatureMethods::provide_document_formatting_edits(
 			self,
 			DocumentURI,
@@ -150,12 +150,12 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<Value>, CommonError> {
+		Position::Struct:Position::Struct,
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_document_highlights(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 		)
 		.await
 	}
@@ -164,7 +164,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_document_links(self, DocumentURI).await
 	}
 
@@ -173,14 +173,14 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		RangeDTO:Value,
+		Range::Struct:Value,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+	) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 		FeatureMethods::provide_document_range_formatting_edits(
 			self,
 			DocumentURI,
-			RangeDTO,
+			Range::Struct,
 			OptionsDTO,
 		)
 		.await
@@ -191,9 +191,9 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<HoverResultDTO>, CommonError> {
-		FeatureMethods::provide_hover(self, DocumentURI, PositionDTO).await
+		Position::Struct:Position::Struct,
+	) -> Result<Option<HoverResult::Struct>, Common::Enum> {
+		FeatureMethods::provide_hover(self, DocumentURI, Position::Struct).await
 	}
 
 	async fn ProvideReferences(
@@ -201,14 +201,14 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
+		Position::Struct:Position::Struct,
 
 		ContextDTO:Value,
-	) -> Result<Option<Vec<LocationDTO>>, CommonError> {
+	) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
 		FeatureMethods::provide_references(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 			ContextDTO,
 		)
 		.await
@@ -219,9 +219,9 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::prepare_rename(self, DocumentURI, PositionDTO).await
+		Position::Struct:Position::Struct,
+	) -> Result<Option<Value>, Common::Enum> {
+		FeatureMethods::prepare_rename(self, DocumentURI, Position::Struct).await
 	}
 
 	async fn ProvideRenameEdits(
@@ -229,14 +229,14 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
+		Position::Struct:Position::Struct,
 
 		NewName:String,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_rename_edits(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 			NewName,
 		)
 		.await
@@ -246,7 +246,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_document_symbols(self, DocumentURI).await
 	}
 
@@ -254,7 +254,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		Query:String,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_workspace_symbols(self, Query).await
 	}
 
@@ -263,14 +263,14 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
+		Position::Struct:Position::Struct,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_signature_help(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 			ContextDTO,
 		)
 		.await
@@ -280,7 +280,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_folding_ranges(self, DocumentURI).await
 	}
 
@@ -289,8 +289,8 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Positions:Vec<PositionDTO>,
-	) -> Result<Option<Value>, CommonError> {
+		Positions:Vec<Position::Struct>,
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_selection_ranges(self, DocumentURI, Positions)
 			.await
 	}
@@ -299,7 +299,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		DocumentURI:Url,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_semantic_tokens_full(self, DocumentURI).await
 	}
 
@@ -308,9 +308,9 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		RangeDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::provide_inlay_hints(self, DocumentURI, RangeDTO).await
+		Range::Struct:Value,
+	) -> Result<Option<Value>, Common::Enum> {
+		FeatureMethods::provide_inlay_hints(self, DocumentURI, Range::Struct).await
 	}
 
 	async fn PrepareCallHierarchy(
@@ -318,9 +318,9 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::prepare_call_hierarchy(self, DocumentURI, PositionDTO)
+		Position::Struct:Position::Struct,
+	) -> Result<Option<Value>, Common::Enum> {
+		FeatureMethods::prepare_call_hierarchy(self, DocumentURI, Position::Struct)
 			.await
 	}
 
@@ -329,9 +329,9 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<Value>, CommonError> {
-		FeatureMethods::prepare_type_hierarchy(self, DocumentURI, PositionDTO)
+		Position::Struct:Position::Struct,
+	) -> Result<Option<Value>, Common::Enum> {
+		FeatureMethods::prepare_type_hierarchy(self, DocumentURI, Position::Struct)
 			.await
 	}
 
@@ -339,7 +339,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_type_hierarchy_supertypes(self, ItemDTO).await
 	}
 
@@ -347,7 +347,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_type_hierarchy_subtypes(self, ItemDTO).await
 	}
 
@@ -355,7 +355,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_call_hierarchy_incoming_calls(self, ItemDTO)
 			.await
 	}
@@ -364,7 +364,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		ItemDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_call_hierarchy_outgoing_calls(self, ItemDTO)
 			.await
 	}
@@ -374,12 +374,12 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
-	) -> Result<Option<Value>, CommonError> {
+		Position::Struct:Position::Struct,
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_linked_editing_ranges(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 		)
 		.await
 	}
@@ -388,7 +388,7 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 		&self,
 
 		ResourceURI:Url,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_file_decoration(self, ResourceURI).await
 	}
 
@@ -397,10 +397,10 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO_:PositionDTO,
+		PositionDTO_:Position::Struct,
 
 		ContextDTO:Value,
-	) -> Result<Option<Value>, CommonError> {
+	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_inline_completion_items(
 			self,
 			DocumentURI,
@@ -415,16 +415,16 @@ impl LanguageFeatureProviderRegistry for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		PositionDTO:PositionDTO,
+		Position::Struct:Position::Struct,
 
 		Character:String,
 
 		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+	) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 		FeatureMethods::provide_on_type_formatting_edits(
 			self,
 			DocumentURI,
-			PositionDTO,
+			Position::Struct,
 			Character,
 			OptionsDTO,
 		)

@@ -127,14 +127,14 @@ pub mod ProvideTypeHierarchySupertypes;
 pub mod ProvideWorkspaceSymbols;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		CompletionContextDTO::CompletionContextDTO,
-		CompletionListDTO::CompletionListDTO,
-		HoverResultDTO::HoverResultDTO,
-		LocationDTO::LocationDTO,
-		PositionDTO::PositionDTO,
-		TextEditDTO::TextEditDTO,
+		CompletionContext,
+		CompletionList,
+		HoverResult,
+		Location,
+		Position,
+		TextEdit,
 	},
 };
 use serde_json::Value;
@@ -148,7 +148,7 @@ pub(super) async fn provide_code_actions(
 	range_or_selection_dto:Value,
 
 	context_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideCodeActions::Fn(
 		environment,
 		document_uri,
@@ -162,7 +162,7 @@ pub(super) async fn provide_code_lenses(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideCodeLenses::Fn(environment, document_uri).await
 }
 
@@ -171,12 +171,12 @@ pub(super) async fn provide_completions(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
-	context_dto:CompletionContextDTO,
+	context_dto:CompletionContext::Struct,
 
 	cancellation_token_value:Option<Value>,
-) -> Result<Option<CompletionListDTO>, CommonError> {
+) -> Result<Option<CompletionList::Struct>, Common::Enum> {
 	ProvideCompletions::Fn(
 		environment,
 		document_uri,
@@ -192,8 +192,8 @@ pub(super) async fn provide_definition(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Vec<LocationDTO>>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
 	ProvideDefinition::Fn(environment, document_uri, position_dto).await
 }
 
@@ -203,7 +203,7 @@ pub(super) async fn provide_document_formatting_edits(
 	document_uri:Url,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 	ProvideDocumentFormattingEdits::Fn(environment, document_uri, options_dto)
 		.await
 }
@@ -213,8 +213,8 @@ pub(super) async fn provide_document_highlights(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Value>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideDocumentHighlights::Fn(environment, document_uri, position_dto).await
 }
 
@@ -222,7 +222,7 @@ pub(super) async fn provide_document_links(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideDocumentLinks::Fn(environment, document_uri).await
 }
 
@@ -234,7 +234,7 @@ pub(super) async fn provide_document_range_formatting_edits(
 	range_dto:Value,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 	ProvideDocumentRangeFormattingEdits::Fn(
 		environment,
 		document_uri,
@@ -249,8 +249,8 @@ pub(super) async fn provide_hover(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<HoverResultDTO>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<HoverResult::Struct>, Common::Enum> {
 	ProvideHover::Fn(environment, document_uri, position_dto).await
 }
 
@@ -259,10 +259,10 @@ pub(super) async fn provide_references(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
 	context_dto:Value,
-) -> Result<Option<Vec<LocationDTO>>, CommonError> {
+) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
 	ProvideReferences::Fn(environment, document_uri, position_dto, context_dto)
 		.await
 }
@@ -272,8 +272,8 @@ pub(super) async fn prepare_rename(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Value>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Common::Enum> {
 	PrepareRename::Fn(environment, document_uri, position_dto).await
 }
 
@@ -282,10 +282,10 @@ pub(super) async fn provide_rename_edits(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
 	new_name:String,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideRenameEdits::Fn(environment, document_uri, position_dto, new_name)
 		.await
 }
@@ -294,7 +294,7 @@ pub(super) async fn provide_document_symbols(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideDocumentSymbols::Fn(environment, document_uri).await
 }
 
@@ -302,7 +302,7 @@ pub(super) async fn provide_workspace_symbols(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideWorkspaceSymbols::Fn(environment, query).await
 }
 
@@ -311,10 +311,10 @@ pub(super) async fn provide_signature_help(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
 	context_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideSignatureHelp::Fn(
 		environment,
 		document_uri,
@@ -328,7 +328,7 @@ pub(super) async fn provide_folding_ranges(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideFoldingRanges::Fn(environment, document_uri).await
 }
 
@@ -337,8 +337,8 @@ pub(super) async fn provide_selection_ranges(
 
 	document_uri:Url,
 
-	positions:Vec<PositionDTO>,
-) -> Result<Option<Value>, CommonError> {
+	positions:Vec<Position::Struct>,
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideSelectionRanges::Fn(environment, document_uri, positions).await
 }
 
@@ -346,7 +346,7 @@ pub(super) async fn provide_semantic_tokens_full(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideSemanticTokensFull::Fn(environment, document_uri).await
 }
 
@@ -356,7 +356,7 @@ pub(super) async fn provide_inlay_hints(
 	document_uri:Url,
 
 	range_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideInlayHints::Fn(environment, document_uri, range_dto).await
 }
 
@@ -364,7 +364,7 @@ pub(super) async fn provide_type_hierarchy_supertypes(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideTypeHierarchySupertypes::Fn(environment, item_dto).await
 }
 
@@ -372,7 +372,7 @@ pub(super) async fn provide_type_hierarchy_subtypes(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideTypeHierarchySubtypes::Fn(environment, item_dto).await
 }
 
@@ -381,8 +381,8 @@ pub(super) async fn prepare_call_hierarchy(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Value>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Common::Enum> {
 	PrepareCallHierarchy::Fn(environment, document_uri, position_dto).await
 }
 
@@ -391,8 +391,8 @@ pub(super) async fn prepare_type_hierarchy(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Value>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Common::Enum> {
 	PrepareTypeHierarchy::Fn(environment, document_uri, position_dto).await
 }
 
@@ -400,7 +400,7 @@ pub(super) async fn provide_call_hierarchy_incoming_calls(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideCallHierarchyIncomingCalls::Fn(environment, item_dto).await
 }
 
@@ -408,7 +408,7 @@ pub(super) async fn provide_call_hierarchy_outgoing_calls(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideCallHierarchyOutgoingCalls::Fn(environment, item_dto).await
 }
 
@@ -417,8 +417,8 @@ pub(super) async fn provide_linked_editing_ranges(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Value>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideLinkedEditingRanges::Fn(environment, document_uri, position_dto)
 		.await
 }
@@ -428,12 +428,12 @@ pub(super) async fn provide_on_type_formatting_edits(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
 	character:String,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 	ProvideOnTypeFormattingEdits::Fn(
 		environment,
 		document_uri,
@@ -448,7 +448,7 @@ pub(super) async fn provide_file_decoration(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	resource_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideFileDecoration::Fn(environment, resource_uri).await
 }
 
@@ -457,10 +457,10 @@ pub(super) async fn provide_inline_completion_items(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
 	context_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	ProvideInlineCompletionItems::Fn(
 		environment,
 		document_uri,

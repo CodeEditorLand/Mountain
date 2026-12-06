@@ -3,11 +3,12 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	FileSystem::WriteFileBytes::WriteFileBytes,
-	IPC::IPCProvider::IPCProvider,
+	Effect::RunTime::Trait as _,
+	Environment::Requires,
+	Error::Common,
+	FileSystem::WriteFileBytes::Fn,
+	IPC,
+	IPC::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Manager;
@@ -27,7 +28,7 @@ pub(super) async fn get_matching_provider(
 	document_uri:&Url,
 
 	feature_type:ProviderType,
-) -> Result<Option<ProviderRegistrationDTO>, CommonError> {
+) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
 	let providers = environment
 		.ApplicationState
 		.Extension
@@ -46,7 +47,7 @@ pub(super) async fn get_matching_provider(
 	if let Some(doc) = document {
 		// Simplified selector matching - match on language identifier
 		for provider in providers.values() {
-			if provider.ProviderType == feature_type {
+			if provider.ProviderType::Enum == feature_type {
 				if let Some(selector_array) = provider.Selector.as_array() {
 					for selector in selector_array {
 						if let Some(lang) =
@@ -90,19 +91,19 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 	document_uri:&Url,
 
 	mut provider_arguments:Value,
-) -> Result<Option<TResponse>, CommonError> {
+) -> Result<Option<TResponse>, Common::Enum> {
 	if let Some(provider) =
 		get_matching_provider(environment, document_uri, provider_type).await?
 	{
 		let rpc_method =
-			format!("$provide{}", provider.ProviderType.to_string());
+			format!("$provide{}", provider.ProviderType::Enum.to_string());
 
 		let uri_components =
 			json!({ "external": document_uri.to_string(), "$mid": 1 });
 
 		let arguments_vector =
 			provider_arguments.as_array_mut().ok_or_else(|| {
-				CommonError::InvalidArgument {
+				Common::Enum::InvalidArgument {
 					argument_name:"ProviderArguments".into(),
 					reason:"Expected provider arguments to be a JSON array."
 						.into(),
@@ -116,7 +117,7 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 
 		let final_arguments = json!(final_arguments_vector);
 
-		let ipc_provider:Arc<dyn IPCProvider> = environment.Require();
+		let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
 		let response = ipc_provider
 			.SendRequestToSideCar(
@@ -132,7 +133,7 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 		}
 
 		serde_json::from_value(response).map_err(|error| {
-			CommonError::SerializationError {
+			Common::Enum::SerializationError {
 				description:format!(
 					"Failed to deserialize response for {:?}: {}",
 					provider_type, error

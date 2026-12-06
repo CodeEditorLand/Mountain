@@ -1,8 +1,8 @@
 //! Provider lookup and matching utilities.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use url::Url;
 
@@ -17,7 +17,7 @@ pub(super) async fn get_matching_provider(
 	document_uri:&Url,
 
 	feature_type:ProviderType,
-) -> Result<Option<ProviderRegistrationDTO>, CommonError> {
+) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
 	let providers = environment
 		.ApplicationState
 		.Extension
@@ -29,7 +29,7 @@ pub(super) async fn get_matching_provider(
 		environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 	// Derive language: prefer DocumentState record, fall back to URI extension.
-	let LanguageId:String = if let Some(Document) =
+	let LanguageID:String = if let Some(Document) =
 		open_documents.get(document_uri.as_str())
 	{
 		Document.LanguageIdentifier.clone()
@@ -60,7 +60,7 @@ pub(super) async fn get_matching_provider(
 	};
 
 	for Provider in providers.values() {
-		if Provider.ProviderType != feature_type {
+		if Provider.ProviderType::Enum != feature_type {
 			continue;
 		}
 
@@ -73,13 +73,13 @@ pub(super) async fn get_matching_provider(
 		{
 			SelectorArray.iter().any(|S| {
 				match S.get("language") {
-					Some(L) if L.as_str() == Some(&LanguageId) => true,
+					Some(L) if L.as_str() == Some(&LanguageID) => true,
 					Some(L) if L.as_str() == Some("*") => true,
 					Some(L) => {
 						L.as_array()
 							.map(|Arr| {
 								Arr.iter().any(|Item| {
-									Item.as_str() == Some(&LanguageId)
+									Item.as_str() == Some(&LanguageID)
 										|| Item.as_str() == Some("*")
 								})
 							})
@@ -89,19 +89,19 @@ pub(super) async fn get_matching_provider(
 				}
 			})
 		} else if let Some(LangValue) = Provider.Selector.get("language") {
-			LangValue.as_str() == Some(&LanguageId)
+			LangValue.as_str() == Some(&LanguageID)
 				|| LangValue.as_str() == Some("*")
 				|| LangValue
 					.as_array()
 					.map(|Arr| {
 						Arr.iter().any(|Item| {
-							Item.as_str() == Some(&LanguageId)
+							Item.as_str() == Some(&LanguageID)
 								|| Item.as_str() == Some("*")
 						})
 					})
 					.unwrap_or(false)
 		} else if let Some(LangStr) = Provider.Selector.as_str() {
-			LangStr == &LanguageId || LangStr == "*"
+			LangStr == &LanguageID || LangStr == "*"
 		} else {
 			false
 		};
@@ -115,7 +115,7 @@ pub(super) async fn get_matching_provider(
 		"extensions",
 		"warn: [ProviderLookup] No {:?} provider for language '{}' (uri={})",
 		feature_type,
-		LanguageId,
+		LanguageID,
 		document_uri
 	);
 
