@@ -8,8 +8,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	CustomEditor::CustomEditorProvider::CustomEditorProvider,
-	Environment::Requires::Requires,
+	CustomEditor,
+	CustomEditor::Provider::Trait as _,
+	Environment::Requires,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -137,7 +138,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$resolveCustomEditor" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn CustomEditorProvider> =
+				let provider:Arc<dyn CustomEditor::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let view_type = string_at(&Parameters, 0);

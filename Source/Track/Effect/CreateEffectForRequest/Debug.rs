@@ -13,8 +13,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Debug::DebugService::DebugService,
-	Environment::Requires::Requires,
+	Debug,
+	Debug::Service::Trait as _,
+	Environment::Requires,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -43,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 		// inside the extension host, not as a spawned process). Forward
 		// to the renderer via `sky://debug/dap-message` so the workbench's
 		// RawDebugSession sequencer can correlate it against the pending
-		// request by `request_seq`. Payload: `{ sessionId, message }`.
+		// request by `request_seq`. Payload: `{ sessionID, message }`.
 		"debug.dap-response" => {
 			crate::effect!(run_time, {
 				let session_id = Parameters
@@ -76,7 +77,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Debug.Start" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DebugService> =
+				let provider:Arc<dyn Debug::Service::Trait> =
 					run_time.Environment.Require();
 
 				let folder_uri_str = str_at(&Parameters, 0);
@@ -102,7 +103,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Debug.RegisterConfigurationProvider" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DebugService> =
+				let provider:Arc<dyn Debug::Service::Trait> =
 					run_time.Environment.Require();
 
 				let debug_type = string_at_or(&Parameters, 0, "node");
@@ -125,13 +126,13 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Debug.Stop" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DebugService> =
+				let provider:Arc<dyn Debug::Service::Trait> =
 					run_time.Environment.Require();
 
-				let SessionId = string_at(&Parameters, 0);
+				let SessionID = string_at(&Parameters, 0);
 
 				provider
-					.StopDebugging(SessionId)
+					.StopDebugging(SessionID)
 					.await
 					.map(|_| json!(null))
 					.map_err(|e| e.to_string())

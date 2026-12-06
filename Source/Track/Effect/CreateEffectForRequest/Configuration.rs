@@ -13,13 +13,15 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
+	Configuration,
 	Configuration::{
-		ConfigurationInspector::ConfigurationInspector,
-		ConfigurationProvider::ConfigurationProvider,
-		DTO::ConfigurationTarget::ConfigurationTarget,
+		Inspector::Trait as _,
+		Provider::Trait as _,
+		DTO::Target::Enum,
 	},
-	Environment::Requires::Requires,
-	IPC::IPCProvider::IPCProvider as IPCProviderTrait,
+	Environment::Requires,
+	IPC,
+	IPC::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -45,13 +47,13 @@ async fn UpdateConfigurationValueAndNotify(
 
 	value:Value,
 
-	target:ConfigurationTarget,
+	target:Target::Enum,
 
 	log_prefix:&str,
 ) -> Result<Value, String> {
 	use tauri::Emitter;
 
-	let provider:Arc<dyn ConfigurationProvider> =
+	let provider:Arc<dyn Configuration::Provider::Trait> =
 		run_time.Environment.Require();
 
 	let KeyForEvents = key.clone();
@@ -79,7 +81,7 @@ async fn UpdateConfigurationValueAndNotify(
 			);
 		}
 
-		let IPCProvider:Arc<dyn IPCProviderTrait> =
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> =
 			run_time.Environment.Require();
 
 		if let Err(Error) = IPCProvider
@@ -112,7 +114,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"config.get" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn ConfigurationInspector> =
+				let provider:Arc<dyn Configuration::Inspector::Trait> =
 					run_time.Environment.Require();
 
 				let Key = str_obj_or_pos(&Parameters, "key", 0).to_string();
@@ -143,9 +145,9 @@ pub fn CreateEffect<R:Runtime>(
 					let V = Object.get("value").cloned().unwrap_or_default();
 
 					let T = match Object.get("target").and_then(Value::as_u64) {
-						Some(0) => ConfigurationTarget::User,
-						Some(1) => ConfigurationTarget::Workspace,
-						_ => ConfigurationTarget::User,
+						Some(0) => Target::Enum::User,
+						Some(1) => Target::Enum::Workspace,
+						_ => Target::Enum::User,
 					};
 
 					(K, V, T)
@@ -155,9 +157,9 @@ pub fn CreateEffect<R:Runtime>(
 					let V = val_at(&Parameters, 1);
 
 					let T = match u64_at(&Parameters, 2) {
-						0 => ConfigurationTarget::User,
-						1 => ConfigurationTarget::Workspace,
-						_ => ConfigurationTarget::User,
+						0 => Target::Enum::User,
+						1 => Target::Enum::Workspace,
+						_ => Target::Enum::User,
 					};
 
 					(K, V, T)
@@ -176,7 +178,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Configuration.Inspect" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn ConfigurationInspector> =
+				let provider:Arc<dyn Configuration::Inspector::Trait> =
 					run_time.Environment.Require();
 
 				let section = string_at(&Parameters, 0);
@@ -200,9 +202,9 @@ pub fn CreateEffect<R:Runtime>(
 				let value = val_at(&Parameters, 1);
 
 				let target = match u64_at(&Parameters, 2) {
-					0 => ConfigurationTarget::User,
-					1 => ConfigurationTarget::Workspace,
-					_ => ConfigurationTarget::User,
+					0 => Target::Enum::User,
+					1 => Target::Enum::Workspace,
+					_ => Target::Enum::User,
 				};
 
 				UpdateConfigurationValueAndNotify(

@@ -10,8 +10,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Diagnostic::DiagnosticManager::DiagnosticManager,
-	Environment::Requires::Requires,
+	Diagnostic,
+	Diagnostic::Manager::Trait as _,
+	Environment::Requires,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -30,7 +31,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Diagnostic.Set" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DiagnosticManager> =
+				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 
 				let owner = string_at(&Parameters, 0);
@@ -74,7 +75,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Diagnostic.Clear" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn DiagnosticManager> =
+				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 
 				let owner = string_at(&Parameters, 0);

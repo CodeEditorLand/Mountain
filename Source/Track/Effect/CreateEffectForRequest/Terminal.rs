@@ -6,8 +6,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Terminal::TerminalProvider::TerminalProvider,
+	Environment::Requires,
+	Terminal,
+	Terminal::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -36,7 +37,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"$terminal:create" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn TerminalProvider> =
+				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let options = val_at(&Parameters, 0);
@@ -50,7 +51,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$terminal:sendText" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn TerminalProvider> =
+				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let terminal_id = i64_at(&Parameters, 0) as u64;
@@ -67,7 +68,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$terminal:dispose" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn TerminalProvider> =
+				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let terminal_id = i64_at(&Parameters, 0) as u64;
@@ -82,7 +83,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Terminal.Resize" | "$terminal:resize" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn TerminalProvider> =
+				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let terminal_id = match Parameters.get(0) {
@@ -110,12 +111,12 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Terminal.GetProcessId" => {
 			crate::effect!(run_time, {
-				let Provider:Arc<dyn TerminalProvider> =
+				let Provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let Handle = val_at(&Parameters, 0);
 
-				let Id:u64 = if let Some(n) = Handle.as_u64() {
+				let ID:u64 = if let Some(n) = Handle.as_u64() {
 					n
 				} else if let Some(s) = Handle.as_str() {
 					s.trim_start_matches("terminal:").parse().unwrap_or(0)
@@ -123,7 +124,7 @@ pub fn CreateEffect<R:Runtime>(
 					0
 				};
 
-				match Provider.GetTerminalProcessId(Id).await {
+				match Provider.GetTerminalProcessID(ID).await {
 					Ok(Some(Pid)) => Ok(json!(Pid)),
 					Ok(None) => Ok(Value::Null),
 					Err(Error) => Err(Error.to_string()),
@@ -139,7 +140,7 @@ pub fn CreateEffect<R:Runtime>(
 		// implementation.
 		"$terminal:show" | "Terminal.Show" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn TerminalProvider> =
+				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let terminal_id = u64_at(&Parameters, 0);
@@ -156,7 +157,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$terminal:hide" | "Terminal.Hide" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn TerminalProvider> =
+				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let terminal_id = u64_at(&Parameters, 0);

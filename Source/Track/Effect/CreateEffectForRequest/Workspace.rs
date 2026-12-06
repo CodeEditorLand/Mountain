@@ -158,7 +158,7 @@ pub fn CreateEffect<R:Runtime>(
 						Array
 							.iter()
 							.filter_map(|Entry| {
-								let Uri = Entry
+								let URI = Entry
 									.get("uri")
 									.and_then(|U| {
 										U.get("value")
@@ -173,7 +173,7 @@ pub fn CreateEffect<R:Runtime>(
 									.unwrap_or("")
 									.to_string();
 
-								Some((Uri, Name))
+								Some((URI, Name))
 							})
 							.collect()
 					})
@@ -208,8 +208,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Base = Folders.len();
 
-				for (Index, (UriStr, Name)) in Additions.iter().enumerate() {
-					if let Ok(Url) = url::Url::parse(UriStr) {
+				for (Index, (URIStr, Name)) in Additions.iter().enumerate() {
+					if let Ok(Url) = url::Url::parse(URIStr) {
 						if let Ok(Dto) =
 							crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO::New(
 								Url,
@@ -238,7 +238,7 @@ pub fn CreateEffect<R:Runtime>(
 		// the file was saved.
 		"Workspace.Save" => {
 			crate::effect!(run_time, {
-				let UriVal = uri_from_params(&Parameters);
+				let URIVal = uri_from_params(&Parameters);
 
 				// Fire `document.willSave` to Cocoon BEFORE writing to disk.
 				// This gives `onWillSaveTextDocument` listeners a chance to
@@ -247,7 +247,7 @@ pub fn CreateEffect<R:Runtime>(
 				// Fire-and-forget with a short grace period so slow listeners
 				// don't stall the save for more than 1.5 s.
 				let WillSavePayload = serde_json::json!({
-					"uri": UriVal,
+					"uri": URIVal,
 					"reason": 1, // TextDocumentSaveReason.Manual
 				});
 
@@ -266,13 +266,13 @@ pub fn CreateEffect<R:Runtime>(
 
 					"sky://workspace/save",
 
-					UriVal.clone(),
+					URIVal.clone(),
 				)
 				.await
 				{
 					Ok(Result) => {
 						if Result.is_null() {
-							UriVal.clone()
+							URIVal.clone()
 						} else {
 							Result
 						}
@@ -280,7 +280,7 @@ pub fn CreateEffect<R:Runtime>(
 					Err(Error) => {
 						dev_log!("ipc", "warn: [Workspace.Save] Sky did not answer ({:?}); ok", Error);
 
-						UriVal.clone()
+						URIVal.clone()
 					},
 				};
 
@@ -290,7 +290,7 @@ pub fn CreateEffect<R:Runtime>(
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					"$acceptModelSaved".to_string(),
-					serde_json::json!({ "uri": UriVal }),
+					serde_json::json!({ "uri": URIVal }),
 				)
 				.await;
 
@@ -303,19 +303,19 @@ pub fn CreateEffect<R:Runtime>(
 		// can drive the dialog independently.
 		"Workspace.SaveAs" => {
 			crate::effect!(run_time, {
-				let UriVal = uri_from_params(&Parameters);
+				let URIVal = uri_from_params(&Parameters);
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
 
 					"sky://workspace/saveAs",
 
-					UriVal.clone(),
+					URIVal.clone(),
 				)
 				.await
 				{
-					Ok(Result) => Ok(if Result.is_null() { UriVal } else { Result }),
-					Err(_) => Ok(UriVal),
+					Ok(Result) => Ok(if Result.is_null() { URIVal } else { Result }),
+					Err(_) => Ok(URIVal),
 				}
 			})
 		},

@@ -6,10 +6,10 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
+	Environment::Requires,
 	LanguageFeature::{
-		DTO::ProviderType::ProviderType,
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		DTO::ProviderType::Enum,
+		Registry,
 	},
 };
 use serde_json::{Value, json};
@@ -41,7 +41,7 @@ fn CreateProviderEffect(
 	let options_need = Parameters.get("options").cloned();
 
 	crate::effect!(run_time, {
-		let provider:Arc<dyn LanguageFeatureProviderRegistry> =
+		let provider:Arc<dyn Registry::Trait> =
 			run_time.Environment.Require();
 
 		let id = id_need;
@@ -68,151 +68,151 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"register_hover_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Hover)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Hover)
 		},
 
 		"register_completion_item_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Completion)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Completion)
 		},
 
 		"register_definition_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Definition)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Definition)
 		},
 
 		"register_reference_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::References)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::References)
 		},
 
 		"register_code_actions_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::CodeAction)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::CodeAction)
 		},
 
 		"register_document_highlight_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::DocumentHighlight)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentHighlight)
 		},
 
 		"register_document_symbol_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::DocumentSymbol)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentSymbol)
 		},
 
 		"register_workspace_symbol_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::WorkspaceSymbol)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::WorkspaceSymbol)
 		},
 
 		"register_rename_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Rename)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Rename)
 		},
 
 		"register_document_formatting_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::DocumentFormatting)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentFormatting)
 		},
 
 		"register_document_range_formatting_provider" => {
 			CreateProviderEffect(
 				&Parameters,
-				ProviderType::DocumentRangeFormatting,
+				ProviderType::Enum::DocumentRangeFormatting,
 			)
 		},
 
 		"register_on_type_formatting_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::OnTypeFormatting)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::OnTypeFormatting)
 		},
 
 		"register_signature_help_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::SignatureHelp)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::SignatureHelp)
 		},
 
 		"register_code_lens_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::CodeLens)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::CodeLens)
 		},
 
 		"register_folding_range_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::FoldingRange)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::FoldingRange)
 		},
 
 		"register_selection_range_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::SelectionRange)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::SelectionRange)
 		},
 
 		"register_semantic_tokens_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::SemanticTokens)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::SemanticTokens)
 		},
 
 		"register_inlay_hints_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::InlayHint)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::InlayHint)
 		},
 
 		"register_type_hierarchy_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::TypeHierarchy)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::TypeHierarchy)
 		},
 
 		"register_call_hierarchy_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::CallHierarchy)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::CallHierarchy)
 		},
 
 		"register_linked_editing_range_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::LinkedEditingRange)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::LinkedEditingRange)
 		},
 
 		"register_document_link_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::DocumentLink)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentLink)
 		},
 
 		"register_color_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Color)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Color)
 		},
 
 		"register_implementation_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Implementation)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Implementation)
 		},
 
 		"register_type_definition_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::TypeDefinition)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::TypeDefinition)
 		},
 
 		"register_declaration_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::Declaration)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::Declaration)
 		},
 
 		"register_evaluatable_expression_provider" => {
 			CreateProviderEffect(
 				&Parameters,
-				ProviderType::EvaluatableExpression,
+				ProviderType::Enum::EvaluatableExpression,
 			)
 		},
 
 		"register_inline_values_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::InlineValues)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::InlineValues)
 		},
 
 		// Providers added in VS Code ≥1.87 - registration wires the handle into
 		// the ProviderRegistration map so the Language Feature dispatch layer
 		// can proxy back to Cocoon for `$provideXxx` requests.
 		"register_inline_completion_item_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::InlineCompletion)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::InlineCompletion)
 		},
 
 		"register_inline_edit_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::InlineEdit)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::InlineEdit)
 		},
 
 		"register_multi_document_highlight_provider" => {
 			CreateProviderEffect(
 				&Parameters,
-				ProviderType::MultiDocumentHighlight,
+				ProviderType::Enum::MultiDocumentHighlight,
 			)
 		},
 
 		"register_mapped_edits_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::MappedEdits)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::MappedEdits)
 		},
 
 		"register_document_paste_edit_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::DocumentPasteEdit)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentPasteEdit)
 		},
 
 		"register_document_drop_edit_provider" => {
-			CreateProviderEffect(&Parameters, ProviderType::DocumentDropEdit)
+			CreateProviderEffect(&Parameters, ProviderType::Enum::DocumentDropEdit)
 		},
 
 		_ => None,

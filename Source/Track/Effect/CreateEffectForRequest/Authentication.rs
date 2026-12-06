@@ -9,7 +9,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use CommonLibrary::IPC::DTO::ProxyTarget::ProxyTarget;
+use CommonLibrary::IPC::DTO::Target;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -41,7 +41,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				proxy_cocoon(
 					&run_time,
-					ProxyTarget::ExtHostAuthentication,
+					Target::Enum::ExtHostAuthentication,
 					"getSession",
 					json!([provider_id, scopes, options]),
 					5000,
@@ -66,7 +66,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				proxy_cocoon(
 					&run_time,
-					ProxyTarget::ExtHostAuthentication,
+					Target::Enum::ExtHostAuthentication,
 					"getAccounts",
 					json!([provider_id]),
 					5000,
@@ -86,7 +86,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		// Notify Cocoon that an authentication provider's session list changed.
-		// Payload: { providerId, added: [...], removed: [...] }
+		// Payload: { providerID, added: [...], removed: [...] }
 		// Cocoon fires `$onDidChangeAuthenticationSessions` on all listeners
 		// (Copilot, GitHub PR, etc.) so they can refresh their session cache.
 		"Authentication.OnSessionsChange" => {

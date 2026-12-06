@@ -8,10 +8,10 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
+	Environment::Requires,
 	StatusBar::{
-		DTO::StatusBarEntryDTO::StatusBarEntryDTO,
-		StatusBarProvider::StatusBarProvider,
+		DTO::Entry::Struct,
+		Provider::Trait,
 	},
 };
 use serde_json::{Value, json};
@@ -36,7 +36,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"$statusBar:set" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> =
+				let provider:Arc<dyn Trait> =
 					run_time.Environment.Require();
 
 				// The extension host serialises this as an object with named
@@ -74,7 +74,7 @@ pub fn CreateEffect<R:Runtime>(
 				let accessibility =
 					Parameters.get("accessibilityInformation").cloned();
 
-				let entry = StatusBarEntryDTO {
+				let entry = Struct {
 					EntryIdentifier:entry_id.to_string(),
 					ItemIdentifier:item_id.to_string(),
 					ExtensionIdentifier:ext_id.to_string(),
@@ -100,7 +100,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$statusBar:dispose" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> =
+				let provider:Arc<dyn Trait> =
 					run_time.Environment.Require();
 
 				// Require a non-empty id - a missing id would silently target
@@ -125,14 +125,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		// Cocoon's `Window/Status/Bar.ts` sends `setStatusBarText` as a
 		// fire-and-forget notification when an extension's StatusBarItem
-		// text mutates (`set text(...)`). It carries `{ itemId, text }`
+		// text mutates (`set text(...)`). It carries `{ itemID, text }`
 		// only - the rest of the entry (id, alignment, priority, etc.)
 		// was set when the item was first created. Forward to the
 		// StatusBarProvider's text-only mutation path. Without this arm,
 		// status bar text never updates after the initial create.
 		"setStatusBarText" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> =
+				let provider:Arc<dyn Trait> =
 					run_time.Environment.Require();
 
 				let item_id = obj_str(&Parameters, "itemId");
@@ -146,7 +146,7 @@ pub fn CreateEffect<R:Runtime>(
 				let text = obj_str(&Parameters, "text").to_string();
 
 				// Re-use the text-only message path (same semantics as
-				// `$setStatusBarMessage`). The item lives under itemId
+				// `$setStatusBarMessage`). The item lives under itemID
 				// from the prior `$statusBar:set` registration.
 				provider
 					.SetStatusBarMessage(item_id.to_string(), text)
@@ -158,7 +158,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$setStatusBarMessage" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> =
+				let provider:Arc<dyn Trait> =
 					run_time.Environment.Require();
 
 				let message_id = Parameters
@@ -182,7 +182,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$disposeStatusBarMessage" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StatusBarProvider> =
+				let provider:Arc<dyn Trait> =
 					run_time.Environment.Require();
 
 				let message_id = Parameters

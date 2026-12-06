@@ -22,10 +22,10 @@ use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use CommonLibrary::{
-	Environment::Requires::Requires,
+	Environment::Requires,
 	FileSystem::{
-		FileSystemReader::FileSystemReader,
-		FileSystemWriter::FileSystemWriter,
+		Reader,
+		Writer,
 	},
 };
 use serde_json::{Value, json};
@@ -78,7 +78,7 @@ pub fn CreateEffect<R:Runtime>(
 					return Ok(json!(payload));
 				}
 
-				let fs_reader:Arc<dyn FileSystemReader> =
+				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
@@ -125,7 +125,7 @@ pub fn CreateEffect<R:Runtime>(
 					_ => vec![],
 				};
 
-				let fs_writer:Arc<dyn FileSystemWriter> =
+				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
 				fs_writer
@@ -142,7 +142,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				require_non_empty_path("FileSystem.ReadDirectory", path_str)?;
 
-				let fs_reader:Arc<dyn FileSystemReader> =
+				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
@@ -163,7 +163,7 @@ pub fn CreateEffect<R:Runtime>(
 				// ReadFile, WriteFile, ReadDirectory ordering.
 				require_non_empty_path("FileSystem.Stat", path_str)?;
 
-				let fs_reader:Arc<dyn FileSystemReader> =
+				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
@@ -178,7 +178,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.CreateDirectory" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> =
+				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
 				let path_str = str_at(&Parameters, 0);
@@ -195,7 +195,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.Delete" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> =
+				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
 				let path_str = str_at(&Parameters, 0);
@@ -214,7 +214,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.Rename" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> =
+				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
 				let source = str_at(&Parameters, 0);
@@ -235,7 +235,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.Copy" => {
 			crate::effect!(run_time, {
-				let fs_writer:Arc<dyn FileSystemWriter> =
+				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
 				let source = str_at(&Parameters, 0);

@@ -9,7 +9,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use CommonLibrary::IPC::DTO::ProxyTarget::ProxyTarget;
+use CommonLibrary::IPC::DTO::Target;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -37,7 +37,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				proxy_cocoon(
 					&run_time,
-					ProxyTarget::ExtHostTaskService,
+					Target::Enum::ExtHostTaskService,
 					"fetchTasks",
 					json!([filter]),
 					5000,
@@ -62,7 +62,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				proxy_cocoon(
 					&run_time,
-					ProxyTarget::ExtHostTaskService,
+					Target::Enum::ExtHostTaskService,
 					"executeTask",
 					json!([task]),
 					30000,
@@ -93,7 +93,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				proxy_cocoon(
 					&run_time,
-					ProxyTarget::ExtHostTaskService,
+					Target::Enum::ExtHostTaskService,
 					"terminateTask",
 					json!([execution]),
 					5000,

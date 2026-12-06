@@ -10,8 +10,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Storage::StorageProvider::StorageProvider,
+	Environment::Requires,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -30,7 +31,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Storage.Get" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StorageProvider> =
+				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let key = string_at(&Parameters, 0);
@@ -45,7 +46,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Storage.Set" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StorageProvider> =
+				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let key = string_at(&Parameters, 0);
@@ -66,7 +67,7 @@ pub fn CreateEffect<R:Runtime>(
 		// every extension's persisted state was lost on each session.
 		"Storage.GetItems" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn StorageProvider> =
+				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
 				match provider.GetAllStorage(true).await {

@@ -6,9 +6,10 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	IPC::SkyEvent::SkyEvent,
-	TreeView::TreeViewProvider::TreeViewProvider,
+	Environment::Requires,
+	IPC::SkyEvent::Enum,
+	TreeView,
+	TreeView::Provider::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -38,12 +39,12 @@ pub fn CreateEffect<R:Runtime>(
 			crate::effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let provider:Arc<dyn TreeViewProvider> =
+				let provider:Arc<dyn TreeView::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let first = str_at(&Parameters, 0);
 
-				let (ViewId, Options) = if Parameters.get(2).is_some() {
+				let (ViewID, Options) = if Parameters.get(2).is_some() {
 					let vid = Parameters
 						.get(1)
 						.and_then(Value::as_str)
@@ -61,16 +62,16 @@ pub fn CreateEffect<R:Runtime>(
 					(vid, opts)
 				};
 
-				dev_log!("tree-view", "[TreeView] register view={}", ViewId);
+				dev_log!("tree-view", "[TreeView] register view={}", ViewID);
 
 				let Result = provider
-					.RegisterTreeDataProvider(ViewId.clone(), Options.clone())
+					.RegisterTreeDataProvider(ViewID.clone(), Options.clone())
 					.await;
 
 				dev_log!(
 					"tree-view",
 					"[TreeView] register view={} result={}",
-					ViewId,
+					ViewID,
 					if Result.is_ok() { "ok" } else { "err" }
 				);
 
@@ -78,12 +79,12 @@ pub fn CreateEffect<R:Runtime>(
 					if let Err(Error) = LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						SkyEvent::TreeViewCreate.AsStr(),
-						json!({ "viewId": ViewId, "options": Options }),
+						json!({ "viewId": ViewID, "options": Options }),
 					) {
 						dev_log!(
 							"tree-view",
 							"warn: [TreeView] emit failed view={}: {}",
-							ViewId,
+							ViewID,
 							Error
 						);
 					}
@@ -95,30 +96,30 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tree.unregister" | "tree.dispose" => {
 			crate::effect!(run_time, {
-				let ViewId = string_at(&Parameters, 0);
+				let ViewID = string_at(&Parameters, 0);
 
-				if ViewId.is_empty() {
+				if ViewID.is_empty() {
 					return Ok(json!(null));
 				}
 
-				dev_log!("tree-view", "[TreeView] unregister view={}", ViewId);
+				dev_log!("tree-view", "[TreeView] unregister view={}", ViewID);
 
-				let provider:Arc<dyn TreeViewProvider> =
+				let provider:Arc<dyn TreeView::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let Result =
-					provider.UnregisterTreeDataProvider(ViewId.clone()).await;
+					provider.UnregisterTreeDataProvider(ViewID.clone()).await;
 
 				if Result.is_ok() {
 					if let Err(Error) = LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						SkyEvent::TreeViewDispose.AsStr(),
-						json!({ "viewId": ViewId }),
+						json!({ "viewId": ViewID }),
 					) {
 						dev_log!(
 							"tree-view",
 							"warn: [TreeView] dispose emit failed view={}: {}",
-							ViewId,
+							ViewID,
 							Error
 						);
 					}

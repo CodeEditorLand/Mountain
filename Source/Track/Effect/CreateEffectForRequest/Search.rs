@@ -12,9 +12,11 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::Runtime;
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Search::SearchProvider::SearchProvider,
-	Workspace::WorkspaceProvider::WorkspaceProvider,
+	Environment::Requires,
+	Search,
+	Search::Provider::Trait as _,
+	Workspace,
+	Workspace::Provider::Trait as _,
 };
 
 use crate::Track::Effect::{
@@ -33,10 +35,10 @@ pub fn CreateEffect<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			crate::effect!(run_time, {
-				let _workspace:Arc<dyn WorkspaceProvider> =
+				let _workspace:Arc<dyn Workspace::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let provider:Arc<dyn SearchProvider> =
+				let provider:Arc<dyn Search::Provider::Trait> =
 					run_time.Environment.Require();
 
 				// Accept three call shapes:
@@ -91,7 +93,7 @@ pub fn CreateEffect<R:Runtime>(
 					.and_then(Value::as_bool)
 					.unwrap_or(false);
 
-				let Urls = run_time
+				let URLs = run_time
 					.Environment
 					.FindFilesInWorkspace(
 						Pattern,
@@ -104,14 +106,14 @@ pub fn CreateEffect<R:Runtime>(
 					.map_err(|Error| Error.to_string())?;
 
 				Ok(json!(
-					Urls.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()
+					URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()
 				))
 			})
 		},
 
 		"Search.TextSearch" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SearchProvider> =
+				let provider:Arc<dyn Search::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let query = val_at(&Parameters, 0);

@@ -54,16 +54,16 @@ pub fn CreateEffect<R:Runtime>(
 					let Some(Languages) = Languages else { continue };
 
 					for Entry in Languages {
-						let Id = match Entry.get("id").and_then(Value::as_str) {
+						let ID = match Entry.get("id").and_then(Value::as_str) {
 							Some(id) if !id.is_empty() => id.to_string(),
 							_ => continue,
 						};
 
 						let Existing =
-							merged.entry(Id.clone()).or_insert_with(|| {
+							merged.entry(ID.clone()).or_insert_with(|| {
 								let mut seed = serde_json::Map::new();
 
-								seed.insert("id".to_string(), json!(Id));
+								seed.insert("id".to_string(), json!(ID));
 
 								seed.insert("aliases".to_string(), json!([]));
 

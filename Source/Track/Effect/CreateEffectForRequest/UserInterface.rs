@@ -7,9 +7,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
+	Environment::Requires,
 	UserInterface::{
-		DTO::MessageSeverity::MessageSeverity,
+		DTO::Severity,
 		UserInterfaceProvider::UserInterfaceProvider,
 	},
 };
@@ -46,9 +46,9 @@ pub fn CreateEffect<R:Runtime>(
 				let options = Parameters.get(2).cloned();
 
 				let severity = match severity_str.as_str() {
-					"warning" => MessageSeverity::Warning,
-					"error" => MessageSeverity::Error,
-					_ => MessageSeverity::Info,
+					"warning" => Severity::Enum::Warning,
+					"error" => Severity::Enum::Error,
+					_ => Severity::Enum::Info,
 				};
 
 				provider
@@ -71,7 +71,7 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or_default()
 					.into_iter()
 					.filter_map(|v| {
-						serde_json::from_value::<CommonLibrary::UserInterface::DTO::QuickPickItemDTO::QuickPickItemDTO>(
+						serde_json::from_value::<CommonLibrary::UserInterface::DTO::QuickPickItem>(
 							v,
 						)
 						.ok()
@@ -81,13 +81,13 @@ pub fn CreateEffect<R:Runtime>(
 				let options = Parameters.get(1).and_then(|V| {
 					if V.is_object() {
 						match serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::QuickPickOptionsDTO::QuickPickOptionsDTO,
+							CommonLibrary::UserInterface::DTO::QuickPick,
 						>(V.clone())
 
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
-								dev_log!("ipc", "warn: Failed to deserialize QuickPickOptionsDTO: {}", e);
+								dev_log!("ipc", "warn: Failed to deserialize QuickPick::Struct: {}", e);
 
 								Some(Default::default())
 							},
@@ -114,15 +114,15 @@ pub fn CreateEffect<R:Runtime>(
 					Parameters.get(0)
 				{
 					match serde_json::from_value::<
-						CommonLibrary::UserInterface::DTO::InputBoxOptionsDTO::InputBoxOptionsDTO,
+						CommonLibrary::UserInterface::DTO::InputBox,
 					>(Value::Object(obj.clone()))
 
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
-							dev_log!("ipc", "warn: Failed to deserialize InputBoxOptionsDTO: {}", e);
+							dev_log!("ipc", "warn: Failed to deserialize InputBox::Struct: {}", e);
 
-							Some(CommonLibrary::UserInterface::DTO::InputBoxOptionsDTO::InputBoxOptionsDTO::default())
+							Some(CommonLibrary::UserInterface::DTO::InputBox::default())
 						},
 					}
 				} else {
@@ -146,13 +146,13 @@ pub fn CreateEffect<R:Runtime>(
 					Parameters.get(0)
 				{
 					match serde_json::from_value::<
-						CommonLibrary::UserInterface::DTO::OpenDialogOptionsDTO::OpenDialogOptionsDTO,
+						CommonLibrary::UserInterface::DTO::OpenDialog,
 					>(Value::Object(obj.clone()))
 
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
-							dev_log!("ipc", "warn: Failed to deserialize OpenDialogOptionsDTO: {}", e);
+							dev_log!("ipc", "warn: Failed to deserialize OpenDialog::Struct: {}", e);
 
 							Some(Default::default())
 						},
@@ -178,13 +178,13 @@ pub fn CreateEffect<R:Runtime>(
 					Parameters.get(0)
 				{
 					match serde_json::from_value::<
-						CommonLibrary::UserInterface::DTO::SaveDialogOptionsDTO::SaveDialogOptionsDTO,
+						CommonLibrary::UserInterface::DTO::SaveDialog,
 					>(Value::Object(obj.clone()))
 
 					{
 						Ok(dto) => Some(dto),
 						Err(e) => {
-							dev_log!("ipc", "warn: Failed to deserialize SaveDialogOptionsDTO: {}", e);
+							dev_log!("ipc", "warn: Failed to deserialize SaveDialog::Struct: {}", e);
 
 							Some(Default::default())
 						},

@@ -8,7 +8,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
+	Environment::Requires,
 	SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
 };
 use serde_json::{Value, json};
@@ -33,7 +33,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"$scm:createSourceControl" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> =
+				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let resource = val_at(&Parameters, 0);
@@ -48,7 +48,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$scm:updateSourceControl" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> =
+				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let handle = i64_at(&Parameters, 0) as u32;
@@ -65,7 +65,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$scm:updateGroup" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> =
+				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let handle = i64_at(&Parameters, 0) as u32;
@@ -82,7 +82,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$scm:registerInputBox" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn SourceControlManagementProvider> =
+				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let handle = i64_at(&Parameters, 0) as u32;

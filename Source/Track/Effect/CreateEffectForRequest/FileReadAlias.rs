@@ -10,8 +10,8 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	FileSystem::FileSystemReader::FileSystemReader,
+	Environment::Requires,
+	FileSystem::Reader,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -35,7 +35,7 @@ pub fn CreateEffect<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			crate::effect!(run_time, {
-				let fs_reader:Arc<dyn FileSystemReader> =
+				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
 				let Path = {

@@ -10,9 +10,10 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Command::CommandExecutor::CommandExecutor,
-	Environment::Requires::Requires,
-	IPC::DTO::ProxyTarget::ProxyTarget,
+	Command::Executor,
+	Command::Executor::Trait as _,
+	Environment::Requires,
+	IPC::DTO::Target,
 };
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
@@ -28,7 +29,7 @@ use crate::{
 	dev_log,
 };
 
-/// True when the stringified `CommonError::CommandNotFound` shape is seen -
+/// True when the stringified `Error::Common::Enum::CommandNotFound` shape is seen -
 /// the registry dead-end where the command id is unknown to Mountain. Other
 /// execution errors (handler threw, IPC failure) must NOT trigger the Cocoon
 /// fallback: the command was found and already ran.
@@ -45,13 +46,13 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"executeCommand" => {
 			crate::effect!(run_time, {
-				let command_executor:Arc<dyn CommandExecutor> =
+				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
 				let (command_id, args) = if let Some(Object) =
 					Parameters.as_object()
 				{
-					let Id = Object
+					let ID = Object
 						.get("command")
 						.or_else(|| Object.get("commandId"))
 						.and_then(Value::as_str)
@@ -62,16 +63,16 @@ pub fn CreateEffect<R:Runtime>(
 						Object.get("arguments").cloned().unwrap_or_default()
 					});
 
-					(Id, A)
+					(ID, A)
 				} else {
-					let Id = string_at(&Parameters, 0);
+					let ID = string_at(&Parameters, 0);
 
 					let A = val_at(&Parameters, 1);
 
-					(Id, A)
+					(ID, A)
 				};
 
-				let FallbackId = command_id.clone();
+				let FallbackID = command_id.clone();
 
 				let FallbackArgs = args.clone();
 
@@ -85,14 +86,14 @@ pub fn CreateEffect<R:Runtime>(
 							"commands",
 							"[executeCommand] '{}' missing from Mountain \
 							 registry; forwarding to Cocoon extension host.",
-							FallbackId
+							FallbackID
 						);
 
 						proxy_cocoon(
 							&run_time,
-							ProxyTarget::ExtHostCommands,
+							Target::Enum::ExtHostCommands,
 							"ExecuteContributedCommand",
-							json!([FallbackId, FallbackArgs]),
+							json!([FallbackID, FallbackArgs]),
 							30_000,
 						)
 						.await
@@ -105,7 +106,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Command.Execute" => {
 			crate::effect!(run_time, {
-				let command_executor:Arc<dyn CommandExecutor> =
+				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
 				let command_id = string_at(&Parameters, 0);
@@ -114,7 +115,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				// Capture before the move so the tier-gated dual-emit can
 				// reuse them. The executor consumes both by value.
-				let BroadcastId = command_id.clone();
+				let BroadcastID = command_id.clone();
 
 				let BroadcastArgs = args.clone();
 
@@ -135,14 +136,14 @@ pub fn CreateEffect<R:Runtime>(
 							"commands",
 							"[Command.Execute] '{}' missing from Mountain \
 							 registry; forwarding to Cocoon extension host.",
-							BroadcastId
+							BroadcastID
 						);
 
 						proxy_cocoon(
 							&run_time,
-							ProxyTarget::ExtHostCommands,
+							Target::Enum::ExtHostCommands,
 							"ExecuteContributedCommand",
-							json!([BroadcastId.clone(), BroadcastArgs.clone()]),
+							json!([BroadcastID.clone(), BroadcastArgs.clone()]),
 							30_000,
 						)
 						.await
@@ -175,7 +176,7 @@ pub fn CreateEffect<R:Runtime>(
 						"cocoon-main".to_string(),
 						"$acceptCommandExecuted".to_string(),
 						json!({
-							"command": BroadcastId,
+							"command": BroadcastID,
 							"arguments": [BroadcastArgs],
 						}),
 					)
@@ -188,7 +189,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Command.GetAll" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn CommandExecutor> =
+				let provider:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
 				provider

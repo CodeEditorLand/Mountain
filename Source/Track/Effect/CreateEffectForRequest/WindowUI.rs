@@ -204,7 +204,7 @@ pub fn CreateEffect<R:Runtime>(
 				// dismissed / window closed).
 				match rx.await {
 					Ok(Ok(Value)) => Ok(Value),
-					Ok(Err(CommonError)) => Err(CommonError.to_string()),
+					Ok(Err(Failure)) => Err(Failure.to_string()),
 					Err(_RecvError) => {
 						// Sender was dropped without a reply -- the user
 						// dismissed the dialog.  Return null so the extension

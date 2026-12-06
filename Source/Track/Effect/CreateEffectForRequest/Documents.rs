@@ -10,8 +10,9 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Document::DocumentProvider::DocumentProvider,
-	Environment::Requires::Requires,
+	Document,
+	Document::Provider::Trait as _,
+	Environment::Requires,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -31,7 +32,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Document.Save" => {
 			crate::effect!(run_time, {
-				let document_provider:Arc<dyn DocumentProvider> =
+				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let uri_str = str_at(&Parameters, 0);
@@ -56,7 +57,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Document.SaveAs" => {
 			crate::effect!(run_time, {
-				let document_provider:Arc<dyn DocumentProvider> =
+				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 
 				let original_uri_str = str_at(&Parameters, 0);
