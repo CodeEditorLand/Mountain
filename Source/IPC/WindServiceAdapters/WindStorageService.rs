@@ -4,23 +4,24 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	Storage::StorageProvider::StorageProvider,
+	Error::Common,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 
 pub struct Struct {
-	pub(super) provider:Arc<dyn StorageProvider>,
+	pub(super) provider:Arc<dyn Storage::Provider::Trait>,
 }
 
 impl Struct {
-	pub fn new(provider:Arc<dyn StorageProvider>) -> Self { Self { provider } }
+	pub fn new(provider:Arc<dyn Storage::Provider::Trait>) -> Self { Self { provider } }
 
 	pub async fn get(&self, key:String) -> Result<serde_json::Value, String> {
 		let value = self
 			.provider
 			.GetStorageValue(false, &key)
 			.await
-			.map_err(|e:CommonError| e.to_string())?
+			.map_err(|e:Common::Enum| e.to_string())?
 			.ok_or_else(|| "Storage key not found".to_string())?;
 
 		Ok(value)
@@ -36,6 +37,6 @@ impl Struct {
 		self.provider
 			.UpdateStorageValue(false, key.to_string(), Some(value))
 			.await
-			.map_err(|e:CommonError| e.to_string())
+			.map_err(|e:Common::Enum| e.to_string())
 	}
 }

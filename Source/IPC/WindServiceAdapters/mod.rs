@@ -19,7 +19,7 @@ pub mod Logger;
 
 pub mod MountainSandboxConfiguration;
 
-pub mod OsInfo;
+pub mod OSInfo;
 
 pub mod Profiles;
 

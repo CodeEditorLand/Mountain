@@ -8,19 +8,21 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Configuration::ConfigurationProvider::ConfigurationProvider,
-	Environment::Requires::Requires,
+	Configuration,
+	Configuration::Provider::Trait as _,
+	Environment::Requires,
 	FileSystem::{
-		FileSystemReader::FileSystemReader,
-		FileSystemWriter::FileSystemWriter,
+		Reader,
+		Writer,
 	},
-	Storage::StorageProvider::StorageProvider,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 
 use crate::{
 	IPC::WindServiceAdapters::{
 		MountainSandboxConfiguration::Struct as MountainSandboxConfiguration,
-		OsInfo::Struct as OsInfo,
+		OSInfo::Struct as OSInfo,
 		Profiles::Struct as Profiles,
 		WindConfigurationService::Struct as WindConfigurationService,
 		WindDesktopConfiguration::Struct as WindDesktopConfiguration,
@@ -84,7 +86,7 @@ impl Struct {
 			loggers:vec![],
 			backup_path:Some(config.backup_path),
 			disable_layout_restore:Some(false),
-			os:OsInfo { release:std::env::consts::OS.to_string() },
+			os:OSInfo { release:std::env::consts::OS.to_string() },
 		})
 	}
 
@@ -102,10 +104,10 @@ impl Struct {
 	pub async fn get_file_service(&self) -> Result<WindFileService, String> {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind file service");
 
-		let file_system_reader:Arc<dyn FileSystemReader> =
+		let file_system_reader:Arc<dyn Reader::Trait> =
 			self.runtime.Environment.Require();
 
-		let file_system_writer:Arc<dyn FileSystemWriter> =
+		let file_system_writer:Arc<dyn Writer::Trait> =
 			self.runtime.Environment.Require();
 
 		Ok(WindFileService::new(file_system_reader, file_system_writer))
@@ -116,7 +118,7 @@ impl Struct {
 	) -> Result<WindStorageService, String> {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind storage service");
 
-		let storage:Arc<dyn StorageProvider> =
+		let storage:Arc<dyn Storage::Provider::Trait> =
 			self.runtime.Environment.Require();
 
 		Ok(WindStorageService::new(storage))
@@ -130,7 +132,7 @@ impl Struct {
 			"[WindServiceAdapters] Getting Wind configuration service"
 		);
 
-		let config:Arc<dyn ConfigurationProvider> =
+		let config:Arc<dyn Configuration::Provider::Trait> =
 			self.runtime.Environment.Require();
 
 		Ok(WindConfigurationService::new(config))

@@ -10,7 +10,7 @@ use crate::IPC::WindServiceAdapters::{
 	FileToOpenOrCreate,
 	FilesToWait,
 	Logger,
-	OsInfo,
+	OSInfo,
 	Profiles,
 };
 
@@ -58,5 +58,5 @@ pub struct Struct {
 
 	pub disable_layout_restore:Option<bool>,
 
-	pub os:OsInfo::Struct,
+	pub os:OSInfo::Struct,
 }

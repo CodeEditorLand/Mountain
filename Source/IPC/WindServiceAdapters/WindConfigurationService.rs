@@ -1,25 +1,27 @@
 //! Wind-shaped configuration service - read / write of
 //! configuration values via the injected
 //! `ConfigurationProvider` trait. Defaults to user-target
-//! writes; `ConfigurationOverridesDTO::default()` resolves to
+//! writes; `Overrides::Struct::default()` resolves to
 //! the active scope.
+
+use CommonLibrary::Configuration;
 
 use std::sync::Arc;
 
 use CommonLibrary::Configuration::{
-	ConfigurationProvider::ConfigurationProvider,
+	Provider::Trait as _,
 	DTO::{
-		ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-		ConfigurationTarget::ConfigurationTarget,
+		Overrides,
+		Target,
 	},
 };
 
 pub struct Struct {
-	pub(super) provider:Arc<dyn ConfigurationProvider>,
+	pub(super) provider:Arc<dyn Configuration::Provider::Trait>,
 }
 
 impl Struct {
-	pub fn new(provider:Arc<dyn ConfigurationProvider>) -> Self {
+	pub fn new(provider:Arc<dyn Configuration::Provider::Trait>) -> Self {
 		Self { provider }
 	}
 
@@ -31,7 +33,7 @@ impl Struct {
 		self.provider
 			.GetConfigurationValue(
 				Some(key.to_string()),
-				ConfigurationOverridesDTO::default(),
+				Overrides::Struct::default(),
 			)
 			.await
 			.map_err(|e| e.to_string())
@@ -48,8 +50,8 @@ impl Struct {
 			.UpdateConfigurationValue(
 				key,
 				value,
-				ConfigurationTarget::User,
-				ConfigurationOverridesDTO::default(),
+				Target::Enum::User,
+				Overrides::Struct::default(),
 				None,
 			)
 			.await

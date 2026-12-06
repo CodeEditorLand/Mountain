@@ -4,25 +4,25 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	FileSystem::{
-		FileSystemReader::FileSystemReader,
-		FileSystemWriter::FileSystemWriter,
+		Reader,
+		Writer,
 	},
 };
 use serde_json::json;
 
 pub struct Struct {
-	pub(super) reader:Arc<dyn FileSystemReader>,
+	pub(super) reader:Arc<dyn Reader::Trait>,
 
-	pub(super) writer:Arc<dyn FileSystemWriter>,
+	pub(super) writer:Arc<dyn Writer::Trait>,
 }
 
 impl Struct {
 	pub fn new(
-		reader:Arc<dyn FileSystemReader>,
+		reader:Arc<dyn Reader::Trait>,
 
-		writer:Arc<dyn FileSystemWriter>,
+		writer:Arc<dyn Writer::Trait>,
 	) -> Self {
 		Self { reader, writer }
 	}
@@ -44,7 +44,7 @@ impl Struct {
 		self.writer
 			.WriteFile(&PathBuf::from(path), content, true, true)
 			.await
-			.map_err(|e:CommonError| e.to_string())
+			.map_err(|e:Common::Enum| e.to_string())
 	}
 
 	pub async fn stat_file(
@@ -56,7 +56,7 @@ impl Struct {
 			.reader
 			.StatFile(&PathBuf::from(path))
 			.await
-			.map_err(|e:CommonError| e.to_string())?;
+			.map_err(|e:Common::Enum| e.to_string())?;
 
 		Ok(json!(stat_dto))
 	}
