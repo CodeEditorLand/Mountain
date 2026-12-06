@@ -5,7 +5,7 @@
 
 use std::{
 	fs::{File, OpenOptions, create_dir_all},
-	io::{BufWriter, Write as IoWrite},
+	io::{BufWriter, Write as IOWrite},
 	path::PathBuf,
 	sync::{Mutex, OnceLock},
 };
@@ -36,18 +36,18 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 			return Mutex::new(None);
 		}
 
-		let Dir = ResolveLogDirectory();
+		let Directory = ResolveLogDirectory();
 
-		if create_dir_all(&Dir).is_err() {
+		if create_dir_all(&Directory).is_err() {
 			eprintln!(
 				"[DEV:LOG] Failed to create log directory {}",
-				Dir.display()
+				Directory.display()
 			);
 
 			return Mutex::new(None);
 		}
 
-		let Path = Dir.join("Mountain.dev.log");
+		let Path = Directory.join("Mountain.dev.log");
 
 		match OpenOptions::new().create(true).append(true).open(&Path) {
 			Ok(File) => {

@@ -22,7 +22,7 @@ static OTLP_AVAILABLE:AtomicBool = AtomicBool::new(true);
 
 static OTLP_TRACE_ID:OnceLock<String> = OnceLock::new();
 
-fn GetTraceId() -> &'static str {
+fn GetTraceID() -> &'static str {
 	OTLP_TRACE_ID.get_or_init(|| {
 		let mut H = DefaultHasher::new();
 
@@ -61,13 +61,13 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		return;
 	}
 
-	let SpanId = format!("{:016x}", RandU64());
+	let SpanID = format!("{:016x}", RandU64());
 
-	let TraceId = GetTraceId().to_string();
+	let TraceID = GetTraceID().to_string();
 
 	let SpanName = Name.to_string();
 
-	let AttributesJson:Vec<String> = Attributes
+	let AttributesJSON:Vec<String> = Attributes
 		.iter()
 		.map(|(K, V)| {
 			format!(
@@ -88,16 +88,16 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 			r#"{{"key":"service.name","value":{{"stringValue":"land-editor-mountain"}}}},"#,
 			r#"{{"key":"service.version","value":{{"stringValue":"0.0.1"}}}}"#,
 			r#"]}},"scopeSpans":[{{"scope":{{"name":"mountain.ipc","version":"1.0.0"}},"#,
-			r#""spans":[{{"traceId":"{}","spanId":"{}","name":"{}","kind":1,"#,
+			r#""spans":[{{"traceID":"{}","spanID":"{}","name":"{}","kind":1,"#,
 			r#""startTimeUnixNano":"{}","endTimeUnixNano":"{}","#,
 			r#""attributes":[{}],"status":{{"code":{}}}}}]}}]}}]}}"#,
 		),
-		TraceId,
-		SpanId,
+		TraceID,
+		SpanID,
 		SpanName,
 		StartNano,
 		EndNano,
-		AttributesJson.join(","),
+		AttributesJSON.join(","),
 		StatusCode,
 	);
 
@@ -108,7 +108,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 
 	std::thread::spawn(move || {
 		use std::{
-			io::{Read as IoRead, Write as IoWrite},
+			io::{Read as IORead, Write as IOWrite},
 			net::TcpStream,
 			time::Duration,
 		};
@@ -132,7 +132,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 
 		let _ = Stream.set_read_timeout(Some(Duration::from_millis(200)));
 
-		let HttpReq = format!(
+		let HTTPReq = format!(
 			"POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: \
 			 application/json\r\nContent-Length: {}\r\nConnection: \
 			 close\r\n\r\n",
@@ -141,7 +141,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 			Payload.len()
 		);
 
-		if Stream.write_all(HttpReq.as_bytes()).is_err() {
+		if Stream.write_all(HTTPReq.as_bytes()).is_err() {
 			return;
 		}
 
@@ -149,11 +149,11 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 			return;
 		}
 
-		let mut Buf = [0u8; 32];
+		let mut Buffer = [0u8; 32];
 
-		let _ = Stream.read(&mut Buf);
+		let _ = Stream.read(&mut Buffer);
 
-		if !(Buf.starts_with(b"HTTP/1.1 2") || Buf.starts_with(b"HTTP/1.0 2")) {
+		if !(Buffer.starts_with(b"HTTP/1.1 2") || Buffer.starts_with(b"HTTP/1.0 2")) {
 			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
 		}
 	});

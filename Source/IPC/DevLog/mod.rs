@@ -49,11 +49,11 @@ pub mod WriteToFile;
 #[macro_export]
 macro_rules! dev_log {
 
-	($Tag:expr, $($Arg:tt)*) => {
+	($Tag:expr, $($Argument:tt)*) => {
 
 		if cfg!(debug_assertions) && $crate::IPC::DevLog::IsEnabled::Fn($Tag) {
 
-			let RawMessage = format!("{}", format_args!($($Arg)*));
+			let RawMessage = format!("{}", format_args!($($Argument)*));
 
 			let TagUpper = $Tag.to_uppercase();
 
