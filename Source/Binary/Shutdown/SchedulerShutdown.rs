@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use Echo::Scheduler::Scheduler::Scheduler;
+use Echo::Scheduler::Struct as Scheduler;
 
 use crate::dev_log;
 
@@ -12,7 +12,7 @@ use crate::dev_log;
 ///
 /// # Parameters
 ///
-/// - `SchedulerForShutdown` — Arc-wrapped scheduler to shut down
+/// - `SchedulerForShutdown` - Arc-wrapped scheduler to shut down
 ///
 /// # Returns
 ///
