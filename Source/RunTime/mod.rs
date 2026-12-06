@@ -1,6 +1,6 @@
 //! RunTime — Effect execution engine for the Mountain application.
 //!
-//! Provides the runtime environment that drives `ActionEffect` pipelines
+//! Provides the runtime environment that drives `Action::Struct` pipelines
 //! through the Echo scheduler.
 //!
 //! ## Sub-modules
