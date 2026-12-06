@@ -61,7 +61,7 @@ pub struct DebugAdapterDescriptorFactoryRegistration {
 #[derive(Clone)]
 pub struct DebugSessionEntry {
 	/// Session ID assigned at `StartDebugging` time.
-	pub SessionId:String,
+	pub SessionID:String,
 
 	/// Debug type (e.g. `node`, `chrome`) - mirrors the configuration
 	/// `type` field, used for diagnostics and routing.
@@ -242,7 +242,7 @@ impl DebugState {
 	}
 
 	/// Records an active debug session. Replaces any prior entry under the
-	/// same `SessionId` (defensive: shouldn't happen since IDs are uuids).
+	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub fn RegisterDebugSession(
 		&self,
 
@@ -250,15 +250,15 @@ impl DebugState {
 	) -> Result<(), String> {
 		let mut Guard = self.DebugSessions.lock();
 
-		Guard.insert(Entry.SessionId.clone(), Entry);
+		Guard.insert(Entry.SessionID.clone(), Entry);
 
 		Ok(())
 	}
 
 	/// Resolves an active session by id. Returns a `Clone` so the caller
 	/// can drop the lock before doing IO with the entry's `StdinSender`.
-	pub fn GetDebugSession(&self, SessionId:&str) -> Option<DebugSessionEntry> {
-		self.DebugSessions.lock().get(SessionId).cloned()
+	pub fn GetDebugSession(&self, SessionID:&str) -> Option<DebugSessionEntry> {
+		self.DebugSessions.lock().get(SessionID).cloned()
 	}
 
 	/// Removes a session from the registry. Dropping the returned entry's
@@ -268,11 +268,11 @@ impl DebugState {
 	pub fn UnregisterDebugSession(
 		&self,
 
-		SessionId:&str,
+		SessionID:&str,
 	) -> Option<DebugSessionEntry> {
 		let mut Guard = self.DebugSessions.lock();
 
-		Guard.remove(SessionId)
+		Guard.remove(SessionID)
 	}
 
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
@@ -292,12 +292,12 @@ impl DebugState {
 		}
 	}
 
-	/// Removes breakpoints by id. Ids not present are silently skipped.
-	pub fn RemoveBreakpoints(&self, Ids:&[String]) {
+	/// Removes breakpoints by id. IDs not present are silently skipped.
+	pub fn RemoveBreakpoints(&self, IDs:&[String]) {
 		let mut Guard = self.Breakpoints.lock();
 
-		for Id in Ids {
-			Guard.remove(Id.as_str());
+		for ID in IDs {
+			Guard.remove(ID.as_str());
 		}
 	}
 
