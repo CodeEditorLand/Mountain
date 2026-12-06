@@ -17,7 +17,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("model:updateContent requires uri".to_string())?
@@ -29,17 +29,17 @@ pub async fn Fn(
 		.ok_or("model:updateContent requires content".to_string())?
 		.to_owned();
 
-	let (NewVersion, LanguageId) = match RunTime
+	let (NewVersion, LanguageID) = match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Documents
-		.Get(&Uri)
+		.Get(&URI)
 	{
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",
-				Uri
+				URI
 			));
 		},
 
@@ -52,21 +52,21 @@ pub async fn Fn(
 
 			let Version = Document.Version;
 
-			let LangId = Document.LanguageIdentifier.clone();
+			let LangID = Document.LanguageIdentifier.clone();
 
 			RunTime
 				.Environment
 				.ApplicationState
 				.Feature
 				.Documents
-				.AddOrUpdate(Uri.clone(), Document);
+				.AddOrUpdate(URI.clone(), Document);
 
-			(Version, LangId)
+			(Version, LangID)
 		},
 	};
 
 	// Notify Cocoon so `onDidChangeTextDocument` fires with the new content.
-	let UriForCocoon = Uri.clone();
+	let URIForCocoon = URI.clone();
 
 	let ContentForCocoon = NewContent.clone();
 
@@ -79,7 +79,7 @@ pub async fn Fn(
 			"$acceptModelChanged".to_string(),
 
 			serde_json::json!([
-				{ "external": UriForCocoon, "$mid": 1 },
+				{ "external": URIForCocoon, "$mid": 1 },
 
 				{ "content": ContentForCocoon, "versionId": VersionForCocoon, "isDirty": true, "changes": [] }
 			]),
@@ -88,9 +88,9 @@ pub async fn Fn(
 	});
 
 	Ok(json!({
-		"uri": Uri,
+		"uri": URI,
 		"content": NewContent,
 		"version": NewVersion,
-		"languageId": LanguageId,
+		"languageId": LanguageID,
 	}))
 }

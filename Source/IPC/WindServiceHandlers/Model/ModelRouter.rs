@@ -17,7 +17,7 @@ use crate::{
 			TextfileSave::Fn as TextfileSave,
 			TextfileWrite::Fn as TextfileWrite,
 		},
-		Utilities::JsonValueHelpers::arg_string,
+		Utilities::JSONValueHelpers::arg_string,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -74,12 +74,12 @@ pub(crate) async fn route(
 
 		// relay open intent to Sky so Monaco loads the document
 		"text:open" | "workspace:openTextDocument" => {
-			let UriStr = arg_string(&Arguments, 0);
+			let URIStr = arg_string(&Arguments, 0);
 
-			if !UriStr.is_empty() {
+			if !URIStr.is_empty() {
 				let _ = ApplicationHandle.emit(
 					"sky://window/showTextDocument",
-					json!({ "uri": UriStr }),
+					json!({ "uri": URIStr }),
 				);
 			}
 

@@ -1,7 +1,7 @@
 //! Open a text model: read content from disk, derive language
 //! ID from the extension, register the resulting
 //! `DocumentStateDTO` in `ApplicationState.Feature.Documents`,
-//! and return `{ uri, content, version, languageId }` to Wind.
+//! and return `{ uri, content, version, languageID }` to Wind.
 //!
 //! Version starts at 1 for fresh opens; an existing entry
 //! increments instead of resetting so concurrent re-opens
@@ -21,16 +21,16 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("model:open requires uri".to_string())?
 		.to_owned();
 
-	let FilePath = if let Some(stripped) = Uri.strip_prefix("file://") {
+	let FilePath = if let Some(stripped) = URI.strip_prefix("file://") {
 		stripped.to_owned()
 	} else {
-		Uri.clone()
+		URI.clone()
 	};
 
 	let Content =
@@ -38,7 +38,7 @@ pub async fn Fn(
 			format!("model:open read failed for {}: {}", FilePath, Error)
 		})?;
 
-	let LanguageId = std::path::Path::new(&FilePath)
+	let LanguageID = std::path::Path::new(&FilePath)
 		.extension()
 		.and_then(|E| E.to_str())
 		.map(|Ext| {
@@ -68,20 +68,20 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.Documents
-		.Get(&Uri)
+		.Get(&URI)
 		.map(|D| D.Version + 1)
 		.unwrap_or(1);
 
-	if let Ok(ParsedUri) = url::Url::parse(&Uri) {
+	if let Ok(ParsedURI) = url::Url::parse(&URI) {
 		let Lines:Vec<String> = Content.lines().map(|L| L.to_owned()).collect();
 
 		let Eol =
 			if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
 
 		let Document = DocumentStateDTO {
-			URI:ParsedUri,
+			URI:ParsedURI,
 
-			LanguageIdentifier:LanguageId.clone(),
+			LanguageIdentifier:LanguageID.clone(),
 
 			Version,
 
@@ -101,7 +101,7 @@ pub async fn Fn(
 			.ApplicationState
 			.Feature
 			.Documents
-			.AddOrUpdate(Uri.clone(), Document);
+			.AddOrUpdate(URI.clone(), Document);
 	}
 
 	// Track the active document so `nativeHost:getWindows` and the Cocoon
@@ -110,14 +110,14 @@ pub async fn Fn(
 		.Environment
 		.ApplicationState
 		.Workspace
-		.SetActiveDocumentURI(Some(Uri.clone()));
+		.SetActiveDocumentURI(Some(URI.clone()));
 
 	// Fire-and-forget: notify Cocoon so its `window.activeTextEditor` shim
 	// updates. The notification is cheap (~gRPC framing + 1 JSON field); if
 	// Cocoon isn't connected yet the `SendNotification` error is swallowed.
-	let NotifyUri = Uri.clone();
+	let NotifyURI = URI.clone();
 
-	let NotifyLang = LanguageId.clone();
+	let NotifyLang = LanguageID.clone();
 
 	let NotifyVer = Version;
 
@@ -127,15 +127,15 @@ pub async fn Fn(
 
 			"window.didChangeActiveTextEditor".to_string(),
 
-			serde_json::json!({ "uri": NotifyUri, "languageId": NotifyLang, "version": NotifyVer }),
+			serde_json::json!({ "uri": NotifyURI, "languageId": NotifyLang, "version": NotifyVer }),
 		)
 		.await;
 	});
 
 	Ok(json!({
-		"uri": Uri,
+		"uri": URI,
 		"content": Content,
 		"version": Version,
-		"languageId": LanguageId,
+		"languageId": LanguageID,
 	}))
 }

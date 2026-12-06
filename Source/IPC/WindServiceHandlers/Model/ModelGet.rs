@@ -1,5 +1,5 @@
 //! Snapshot a single open text model. Returns
-//! `{ uri, content, version, languageId }` or `null` when the
+//! `{ uri, content, version, languageID }` or `null` when the
 //! URI isn't currently open. `content` is rejoined from
 //! `Lines` using the document's EOL so the wire shape matches
 //! VS Code's `TextDocument.getText()`.
@@ -15,17 +15,17 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("model:get requires uri".to_string())?;
 
-	match RunTime.Environment.ApplicationState.Feature.Documents.Get(Uri) {
+	match RunTime.Environment.ApplicationState.Feature.Documents.Get(URI) {
 		None => Ok(Value::Null),
 
 		Some(Document) => {
 			Ok(json!({
-				"uri": Uri,
+				"uri": URI,
 				"content": Document.Lines.join(&Document.EOL),
 				"version": Document.Version,
 				"languageId": Document.LanguageIdentifier,

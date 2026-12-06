@@ -16,9 +16,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.Documents
 		.GetAll()
 		.into_iter()
-		.map(|(Uri, Document)| {
+		.map(|(URI, Document)| {
 			json!({
-				"uri": Uri,
+				"uri": URI,
 				"content": Document.Lines.join(&Document.EOL),
 				"version": Document.Version,
 				"languageId": Document.LanguageIdentifier,

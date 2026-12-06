@@ -8,7 +8,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -40,13 +40,13 @@ pub async fn Fn(
 	// Fire-and-forget: the write is already complete; a Vine failure here
 	// must not cause the save IPC call to fail from the workbench's
 	// perspective.
-	let FileUri = format!("file://{}", Path);
+	let FileURI = format!("file://{}", Path);
 
 	tokio::spawn(async move {
 		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
-			json!({ "uri": FileUri }),
+			json!({ "uri": FileURI }),
 		)
 		.await
 		{

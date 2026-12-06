@@ -25,7 +25,7 @@ pub async fn Fn(
 		.first()
 		.ok_or("textFile:save requires a resource argument")?;
 
-	let Uri = ResourceArg.to_string();
+	let URI = ResourceArg.to_string();
 
 	let Path = extract_path_from_arg(ResourceArg)
 		.map_err(|E| format!("textFile:save bad resource: {}", E))?;
@@ -43,7 +43,7 @@ pub async fn Fn(
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"$acceptModelSaved".to_string(),
-				json!({ "uri": Uri }),
+				json!({ "uri": URI }),
 			);
 
 			Ok(metadata_to_istat(&Meta))

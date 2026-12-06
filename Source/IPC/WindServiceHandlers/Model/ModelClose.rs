@@ -13,12 +13,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uri = Arguments
+	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or("model:close requires uri".to_string())?;
 
-	RunTime.Environment.ApplicationState.Feature.Documents.Remove(Uri);
+	RunTime.Environment.ApplicationState.Feature.Documents.Remove(URI);
 
 	Ok(Value::Null)
 }
