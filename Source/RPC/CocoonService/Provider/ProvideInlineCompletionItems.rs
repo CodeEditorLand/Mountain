@@ -11,8 +11,8 @@
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::PositionDTO::PositionDTO,
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	DTO::Position::Struct,
+	Registry,
 };
 use serde_json::json;
 use ::Vine::Generated::{
@@ -48,7 +48,7 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = PositionDTO { LineNumber:Line, Column:Character };
+	let PositionDTO_ = Position::Struct { LineNumber:Line, Column:Character };
 
 	let Context = json!({
 		"triggerKind": Request.context.as_ref().map(|C| C.trigger_kind).unwrap_or(0),

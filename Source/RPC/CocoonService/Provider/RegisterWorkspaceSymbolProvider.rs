@@ -1,6 +1,6 @@
 //! Register a Cocoon-side workspace-symbol provider.
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -20,7 +20,7 @@ pub async fn Fn(
 
 	Service.RegisterProvider(
 		Request.handle,
-		ProviderType::WorkspaceSymbol,
+		ProviderType::Enum::WorkspaceSymbol,
 		&Request.language_selector,
 		&Request.extension_id,
 	);

@@ -1,7 +1,7 @@
 //! Register a Cocoon-side signature-help provider. Uses the
 //! signature-help-specific request shape (carries trigger characters).
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use ::Vine::Generated::{Empty, RegisterSignatureHelpProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -15,7 +15,7 @@ pub async fn Fn(
 
 	Service.RegisterProvider(
 		Request.handle,
-		ProviderType::SignatureHelp,
+		ProviderType::Enum::SignatureHelp,
 		&Request.language_selector,
 		&Request.extension_id,
 	);

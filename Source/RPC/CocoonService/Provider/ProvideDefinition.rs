@@ -3,8 +3,8 @@
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::PositionDTO::PositionDTO,
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	DTO::Position::Struct,
+	Registry,
 };
 use ::Vine::Generated::{
 	Location,
@@ -12,7 +12,7 @@ use ::Vine::Generated::{
 	ProvideDefinitionRequest,
 	ProvideDefinitionResponse,
 	Range,
-	Uri,
+	URI,
 };
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -35,7 +35,7 @@ pub async fn Fn(
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = PositionDTO {
+	let PositionDTO_ = Position::Struct {
 		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 
 		Column:Position_.map(|P| P.character).unwrap_or(0),
@@ -61,7 +61,7 @@ pub async fn Fn(
 				.iter()
 				.map(|Loc| {
 					Location {
-						uri:Some(Uri { value:Loc.Uri.to_string() }),
+						uri:Some(URI { value:Loc.URI.to_string() }),
 						range:Some(Range {
 							start:Some(Position {
 								line:Loc.Range.StartLineNumber,

@@ -1,7 +1,7 @@
 //! Forward a code-lens request to the registered provider.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
+use CommonLibrary::LanguageFeature::Registry;
 use ::Vine::Generated::{ProvideCodeLensesRequest, ProvideCodeLensesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

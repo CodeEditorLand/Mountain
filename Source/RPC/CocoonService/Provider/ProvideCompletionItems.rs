@@ -4,13 +4,13 @@ use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
 	DTO::{
-		CompletionContextDTO::{
-			CompletionContextDTO,
-			CompletionTriggerKindDTO,
+		CompletionContext::Struct::{
+			CompletionContext::Struct,
+			CompletionContext::TriggerKind::Enum,
 		},
-		PositionDTO::PositionDTO,
+		Position,
 	},
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	Registry,
 };
 use ::Vine::Generated::{
 	CompletionItem,
@@ -38,13 +38,13 @@ pub async fn Fn(
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = PositionDTO {
+	let PositionDTO_ = Position::Struct {
 		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 
 		Column:Position_.map(|P| P.character).unwrap_or(0),
 	};
 
-	let ContextDTO = CompletionContextDTO {
+	let ContextDTO = CompletionContext::Struct {
 		TriggerKind:CompletionTriggerKindDTO::Invoke,
 
 		TriggerCharacter:match Request.trigger_character.is_empty() {

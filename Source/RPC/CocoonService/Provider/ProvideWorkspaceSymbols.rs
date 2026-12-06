@@ -1,6 +1,6 @@
 //! Forward a workspace-symbols query to the registered provider.
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
+use CommonLibrary::LanguageFeature::Registry;
 use ::Vine::Generated::{
 	ProvideWorkspaceSymbolsRequest,
 	ProvideWorkspaceSymbolsResponse,

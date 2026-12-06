@@ -3,8 +3,8 @@
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::PositionDTO::PositionDTO,
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	DTO::Position::Struct,
+	Registry,
 };
 use ::Vine::Generated::{
 	Position,
@@ -40,7 +40,7 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = PositionDTO { LineNumber:Line, Column:Character };
+	let PositionDTO_ = Position::Struct { LineNumber:Line, Column:Character };
 
 	let Forward = Service.environment.ProvideHover(DocumentURI, PositionDTO_);
 

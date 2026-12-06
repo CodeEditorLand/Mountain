@@ -3,8 +3,8 @@
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::PositionDTO::PositionDTO,
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	DTO::Position::Struct,
+	Registry,
 };
 use ::Vine::Generated::{
 	ProvideSelectionRangesRequest,
@@ -25,10 +25,10 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTOs:Vec<PositionDTO> = Request
+	let PositionDTOs:Vec<Position::Struct> = Request
 		.positions
 		.iter()
-		.map(|P| PositionDTO { LineNumber:P.line, Column:P.character })
+		.map(|P| Position::Struct { LineNumber:P.line, Column:P.character })
 		.collect();
 
 	let Forward =

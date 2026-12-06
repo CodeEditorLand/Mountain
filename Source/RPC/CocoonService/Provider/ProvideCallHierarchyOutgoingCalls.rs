@@ -1,7 +1,7 @@
 //! Forward a call hierarchy outgoing request to the registered provider.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry;
+use CommonLibrary::LanguageFeature::Registry;
 use ::Vine::Generated::{
 	ProvideCallHierarchyRequest,
 	ProvideCallHierarchyResponse,

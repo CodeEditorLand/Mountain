@@ -7,8 +7,8 @@ use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::PositionDTO::PositionDTO,
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	DTO::Position::Struct,
+	Registry,
 };
 use ::Vine::Generated::{
 	Position,
@@ -16,22 +16,22 @@ use ::Vine::Generated::{
 	ProvideTypeHierarchyResponse,
 	Range,
 	TypeHierarchyItem,
-	Uri,
+	URI,
 };
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-/// Maps a serialized `vscode.Uri` (object with `external`/`scheme`/`path`
-/// fields, or a plain string) into the proto `Uri`.
-fn JsonToUri(UriValue:Option<&Value>) -> Option<Uri> {
-	let V = UriValue?;
+/// Maps a serialized `vscode.URI` (object with `external`/`scheme`/`path`
+/// fields, or a plain string) into the proto `URI`.
+fn JSONToURI(URIValue:Option<&Value>) -> Option<URI> {
+	let V = URIValue?;
 
 	if let Some(S) = V.as_str() {
-		return Some(Uri { value:S.to_string() });
+		return Some(URI { value:S.to_string() });
 	}
 
 	if let Some(External) = V.get("external").and_then(|E| E.as_str()) {
-		return Some(Uri { value:External.to_string() });
+		return Some(URI { value:External.to_string() });
 	}
 
 	let Scheme = V.get("scheme").and_then(|S| S.as_str()).unwrap_or("file");
@@ -44,10 +44,10 @@ fn JsonToUri(UriValue:Option<&Value>) -> Option<Uri> {
 		return None;
 	}
 
-	Some(Uri { value:format!("{}://{}{}", Scheme, Authority, Path) })
+	Some(URI { value:format!("{}://{}{}", Scheme, Authority, Path) })
 }
 
-fn JsonToPosition(PositionValue:&Value) -> Position {
+fn JSONToPosition(PositionValue:&Value) -> Position {
 	Position {
 		line:PositionValue
 			.get("line")
@@ -66,7 +66,7 @@ fn JsonToPosition(PositionValue:&Value) -> Position {
 /// Maps a serialized `vscode.Range` into the proto `Range`. extHostTypes
 /// `Range.toJSON()` emits a `[start, end]` pair; plain provider objects
 /// use `{ start, end }`.
-fn JsonToRange(RangeValue:Option<&Value>) -> Option<Range> {
+fn JSONToRange(RangeValue:Option<&Value>) -> Option<Range> {
 	let V = RangeValue?;
 
 	let (Start, End) = if let Some(Pair) = V.as_array() {
@@ -76,12 +76,12 @@ fn JsonToRange(RangeValue:Option<&Value>) -> Option<Range> {
 	};
 
 	Some(Range {
-		start:Some(JsonToPosition(Start)),
-		end:Some(JsonToPosition(End)),
+		start:Some(JSONToPosition(Start)),
+		end:Some(JSONToPosition(End)),
 	})
 }
 
-fn JsonToItem(ItemValue:&Value) -> TypeHierarchyItem {
+fn JSONToItem(ItemValue:&Value) -> TypeHierarchyItem {
 	TypeHierarchyItem {
 		name:ItemValue
 			.get("name")
@@ -91,11 +91,11 @@ fn JsonToItem(ItemValue:&Value) -> TypeHierarchyItem {
 
 		kind:ItemValue.get("kind").and_then(|K| K.as_u64()).unwrap_or(0) as u32,
 
-		uri:JsonToUri(ItemValue.get("uri")),
+		uri:JSONToURI(ItemValue.get("uri")),
 
-		range:JsonToRange(ItemValue.get("range")),
+		range:JSONToRange(ItemValue.get("range")),
 
-		selection_range:JsonToRange(ItemValue.get("selectionRange")),
+		selection_range:JSONToRange(ItemValue.get("selectionRange")),
 
 		detail:ItemValue
 			.get("detail")
@@ -130,7 +130,7 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = PositionDTO { LineNumber:Line, Column:Character };
+	let PositionDTO_ = Position::Struct { LineNumber:Line, Column:Character };
 
 	let Forward =
 		Service.environment.PrepareTypeHierarchy(DocumentURI, PositionDTO_);
@@ -154,7 +154,7 @@ pub async fn Fn(
 				.unwrap_or_else(|| std::slice::from_ref(&Items))
 				.iter()
 				.filter(|I| I.is_object())
-				.map(JsonToItem)
+				.map(JSONToItem)
 				.collect();
 
 			dev_log!(

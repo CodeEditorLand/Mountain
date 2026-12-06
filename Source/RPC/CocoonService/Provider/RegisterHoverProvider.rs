@@ -1,6 +1,6 @@
 //! Register a Cocoon-side hover provider.
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -19,7 +19,7 @@ pub async fn Fn(
 
 	Service.RegisterProvider(
 		Request.handle,
-		ProviderType::Hover,
+		ProviderType::Enum::Hover,
 		&Request.language_selector,
 		&Request.extension_id,
 	);

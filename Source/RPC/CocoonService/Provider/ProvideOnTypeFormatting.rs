@@ -3,8 +3,8 @@ use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::PositionDTO::PositionDTO,
-	LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+	DTO::Position::Struct,
+	Registry,
 };
 use ::Vine::Generated::{
 	ProvideOnTypeFormattingRequest,
@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = PositionDTO {
+	let PositionDTO_ = Position::Struct {
 		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 
 		Column:Position_.map(|P| P.character).unwrap_or(0),
