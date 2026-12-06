@@ -2,7 +2,7 @@
 //! and notify Sky via the coalesced `EnqueueTreeViewEmit` batcher.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 use ::Vine::Generated::{Empty, RegisterTreeViewProviderRequest};
 
 use crate::{
@@ -31,7 +31,7 @@ pub async fn Fn(
 	let DTO = ProviderRegistrationDTO {
 		Handle,
 
-		ProviderType:ProviderType::TreeView,
+		ProviderType::Enum:ProviderType::TreeView,
 
 		Selector:json!([{ "viewId": Request.view_id }]),
 

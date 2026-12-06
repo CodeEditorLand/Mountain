@@ -9,7 +9,7 @@ use ::Vine::{
 };
 
 use crate::{
-	RPC::CocoonService::{CocoonServiceImpl, TreeView::ViewIdHandle},
+	RPC::CocoonService::{CocoonServiceImpl, TreeView::ViewIDHandle},
 	dev_log,
 };
 
@@ -24,7 +24,7 @@ pub async fn Fn(
 		Request.view_id
 	);
 
-	let Handle = ViewIdHandle::Fn(&Request.view_id);
+	let Handle = ViewIDHandle::Fn(&Request.view_id);
 
 	let Provider = Service
 		.environment

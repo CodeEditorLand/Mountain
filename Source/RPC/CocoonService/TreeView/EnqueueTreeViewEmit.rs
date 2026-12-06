@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 
 use crate::dev_log;
 
@@ -25,28 +25,28 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 		let Channel = SkyEvent::TreeViewCreate.AsStr().to_string();
 
 		tokio::spawn(async move {
-			let mut Buf:Vec<(AppHandle, Value)> = Vec::with_capacity(64);
+			let mut Buffer:Vec<(AppHandle, Value)> = Vec::with_capacity(64);
 
 			loop {
 				match Rx.recv().await {
 					None => break,
-					Some(Item) => Buf.push(Item),
+					Some(Item) => Buffer.push(Item),
 				}
 
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
 				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
 
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
-				match Buf.is_empty() {
+				match Buffer.is_empty() {
 					true => continue,
 					false => {},
 				}
 
-				let Handle = Buf[0].0.clone();
+				let Handle = Buffer[0].0.clone();
 
-				let Views:Vec<Value> = Buf.drain(..).map(|(_, V)| V).collect();
+				let Views:Vec<Value> = Buffer.drain(..).map(|(_, V)| V).collect();
 
 				let Count = Views.len();
 
