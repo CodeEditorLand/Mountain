@@ -26,7 +26,7 @@ const CLEANUP_INTERVAL_SECONDS:u64 = 300;
 #[derive(Debug, Clone)]
 pub struct ConnectionHandle {
 	/// Unique connection identifier
-	pub ConnectionId:String,
+	pub ConnectionID:String,
 
 	/// Channel this connection is associated with
 	pub Channel:String,
@@ -202,7 +202,7 @@ impl ConnectionPool {
 						self.ActiveConnection.write().await;
 
 					ActiveConnection
-						.insert(Handle.ConnectionId.clone(), Handle.clone());
+						.insert(Handle.ConnectionID.clone(), Handle.clone());
 				}
 
 				{
@@ -216,12 +216,12 @@ impl ConnectionPool {
 		}
 
 		// Create new connection
-		let ConnectionId = Self::GenerateConnectionId(Channel);
+		let ConnectionID = Self::GenerateConnectionID(Channel);
 
 		let Now = Instant::now();
 
 		let NewHandle = ConnectionHandle {
-			ConnectionId:ConnectionId.clone(),
+			ConnectionID:ConnectionID.clone(),
 
 			Channel:Channel.to_string(),
 
@@ -237,7 +237,7 @@ impl ConnectionPool {
 		{
 			let mut ActiveConnection = self.ActiveConnection.write().await;
 
-			ActiveConnection.insert(ConnectionId, NewHandle.clone());
+			ActiveConnection.insert(ConnectionID, NewHandle.clone());
 		}
 
 		{
@@ -255,19 +255,19 @@ impl ConnectionPool {
 	/// - `Handle`: The connection handle to release
 	pub async fn ReleaseConnection(&self, Handle:ConnectionHandle) {
 		// Remove from active connection
-		let ConnectionId = Handle.ConnectionId.clone();
+		let ConnectionID = Handle.ConnectionID.clone();
 
 		{
 			let mut ActiveConnection = self.ActiveConnection.write().await;
 
-			ActiveConnection.remove(&ConnectionId);
+			ActiveConnection.remove(&ConnectionID);
 		}
 
 		// Return to idle if healthy
 		if Handle.Health == ConnectionHealth::Healthy {
 			let mut IdleConnection = self.IdleConnection.write().await;
 
-			IdleConnection.insert(ConnectionId, Handle);
+			IdleConnection.insert(ConnectionID, Handle);
 		}
 
 		{
@@ -355,7 +355,7 @@ impl ConnectionPool {
 	///
 	/// ## Returns
 	/// Unique connection ID
-	fn GenerateConnectionId(Channel:&str) -> String {
+	fn GenerateConnectionID(Channel:&str) -> String {
 		use std::time::{SystemTime, UNIX_EPOCH};
 
 		let Timestamp = SystemTime::now()
@@ -416,13 +416,13 @@ mod tests {
 
 		let Handle1 = Pool.GetConnection("test-channel").await.unwrap();
 
-		let ConnectionId = Handle1.ConnectionId.clone();
+		let ConnectionID = Handle1.ConnectionID.clone();
 
 		Pool.ReleaseConnection(Handle1).await;
 
 		let Handle2 = Pool.GetConnection("test-channel").await.unwrap;
 
-		assert_eq!(Handle2.ConnectionId, ConnectionId);
+		assert_eq!(Handle2.ConnectionID, ConnectionID);
 
 		assert_eq!(Handle2.ReuseCount, 1);
 	}
