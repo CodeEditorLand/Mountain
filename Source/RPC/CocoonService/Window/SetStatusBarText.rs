@@ -5,7 +5,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use CommonLibrary::StatusBar::{
-	DTO::StatusBarEntryDTO::StatusBarEntryDTO,
+	DTO::Struct::Struct,
 	StatusBarProvider::StatusBarProvider,
 };
 use ::Vine::Generated::{Empty, SetStatusBarTextRequest};
@@ -24,7 +24,7 @@ pub async fn Fn(
 		Request.text
 	);
 
-	let Entry = StatusBarEntryDTO {
+	let Entry = Struct {
 		EntryIdentifier:Request.item_id.clone(),
 
 		ItemIdentifier:Request.item_id.clone(),

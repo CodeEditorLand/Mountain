@@ -3,15 +3,16 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use CommonLibrary::Webview::WebviewProvider::WebviewProvider;
-use ::Vine::Generated::{Empty, SetWebviewHtmlRequest};
+use CommonLibrary::Webview;
+use CommonLibrary::Webview::Provider::Trait as _;
+use ::Vine::Generated::{Empty, SetWebviewHTMLRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:SetWebviewHtmlRequest,
+	Request:SetWebviewHTMLRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",

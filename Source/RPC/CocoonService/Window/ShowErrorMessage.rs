@@ -1,7 +1,7 @@
 //! Display an error-severity message via the `UserInterfaceProvider`.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{
-	DTO::MessageSeverity::MessageSeverity,
+	DTO::Severity,
 	UserInterfaceProvider::UserInterfaceProvider,
 };
 use ::Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	let _ = Service
 		.environment
-		.ShowMessage(MessageSeverity::Error, Request.message, Items)
+		.ShowMessage(Severity::Enum::Error, Request.message, Items)
 		.await;
 
 	Ok(Response::new(ShowMessageResponse { success:true }))

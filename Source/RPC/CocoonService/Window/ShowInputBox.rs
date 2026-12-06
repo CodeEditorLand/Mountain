@@ -2,7 +2,7 @@
 //! when the user dismisses without confirming.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{
-	DTO::InputBoxOptionsDTO::InputBoxOptionsDTO,
+	DTO::InputBox,
 	UserInterfaceProvider::UserInterfaceProvider,
 };
 use ::Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};
@@ -16,7 +16,7 @@ pub async fn Fn(
 ) -> Result<Response<ShowInputBoxResponse>, Status> {
 	dev_log!("cocoon", "[CocoonService] show_input_box");
 
-	let Options = Some(InputBoxOptionsDTO {
+	let Options = Some(InputBox::Struct {
 		Title:match Request.title.is_empty() {
 			true => None,
 			false => Some(Request.title),

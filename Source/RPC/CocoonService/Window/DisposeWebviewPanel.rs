@@ -1,6 +1,6 @@
 //! Dispose a webview panel. The Sky listener at `SkyBridge.ts:2344`
-//! destructures `{ panelId }`; the older sibling emitter at
-//! `RPC/CocoonService/mod.rs:1235` already uses `panelId` - keep this
+//! destructures `{ panelID }`; the older sibling emitter at
+//! `RPC/CocoonService/mod.rs:1235` already uses `panelID` - keep this
 //! site aligned so a `dispose` from either path lands in the same DOM
 //! `cel:webview:dispose` CustomEvent.
 use serde_json::json;

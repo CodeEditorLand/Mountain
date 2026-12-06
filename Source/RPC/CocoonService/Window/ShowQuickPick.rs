@@ -4,8 +4,8 @@
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{
 	DTO::{
-		QuickPickItemDTO::QuickPickItemDTO,
-		QuickPickOptionsDTO::QuickPickOptionsDTO,
+		QuickPickItem::Struct,
+		QuickPick::Struct,
 	},
 	UserInterfaceProvider::UserInterfaceProvider,
 };
@@ -24,11 +24,11 @@ pub async fn Fn(
 		Request.items.len()
 	);
 
-	let Items:Vec<QuickPickItemDTO> = Request
+	let Items:Vec<QuickPickItem::Struct> = Request
 		.items
 		.iter()
 		.map(|Item| {
-			QuickPickItemDTO {
+			QuickPickItem::Struct {
 				Label:Item.label.clone(),
 				Description:match Item.description.is_empty() {
 					true => None,
@@ -41,7 +41,7 @@ pub async fn Fn(
 		})
 		.collect();
 
-	let Options = Some(QuickPickOptionsDTO {
+	let Options = Some(QuickPick::Struct {
 		Title:match Request.title.is_empty() {
 			true => None,
 			false => Some(Request.title.clone()),
