@@ -17,7 +17,7 @@ use crate::dev_log;
 const GIT_EXEC_TIMEOUT:Duration = Duration::from_secs(30);
 
 pub async fn Fn(
-	OperationId:&str,
+	OperationID:&str,
 
 	Args:&[String],
 
@@ -26,7 +26,7 @@ pub async fn Fn(
 	dev_log!(
 		"git",
 		"[Git] exec-begin op={} cwd={} Arguments=[{}]",
-		OperationId,
+		OperationID,
 		Cwd.unwrap_or("<inherit>"),
 		Args.join(" ")
 	);
@@ -43,7 +43,7 @@ pub async fn Fn(
 		dev_log!(
 			"git",
 			"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
-			OperationId,
+			OperationID,
 			Args.join(" "),
 			Error
 		);
@@ -52,7 +52,7 @@ pub async fn Fn(
 	})?;
 
 	if let Some(Pid) = Child.id() {
-		super::RegisterPid::Fn(OperationId, Pid);
+		super::RegisterPid::Fn(OperationID, Pid);
 
 		// Publish the operation id so a `Cancel` envelope naming this
 		// request's correlation id reaches `git:cancel`, which looks the pid
@@ -60,7 +60,7 @@ pub async fn Fn(
 		// exec / clone / pull / checkout / fetch / revListCount - every git
 		// operation goes through this function.
 		crate::IPC::Cancellation::BindCurrent(
-			crate::IPC::Cancellation::Target::Git(OperationId.to_string()),
+			crate::IPC::Cancellation::Target::Git(OperationID.to_string()),
 		);
 	}
 
@@ -70,7 +70,7 @@ pub async fn Fn(
 	{
 		Ok(WaitResult) => {
 			WaitResult.map_err(|Error| {
-				super::ClearPid::Fn(OperationId);
+				super::ClearPid::Fn(OperationID);
 
 				format!("git wait failed: {}", Error)
 			})?
@@ -81,13 +81,13 @@ pub async fn Fn(
 			// so the running-process accounting stays consistent; the
 			// kill_on_drop(true) on the Command also covers the race where
 			// the subprocess hasn't been observed yet.
-			let _ = super::TakePid::Fn(OperationId);
+			let _ = super::TakePid::Fn(OperationID);
 
 			dev_log!(
 				"git",
 				"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - \
 				 subprocess killed",
-				OperationId,
+				OperationID,
 				Args.join(" "),
 				GIT_EXEC_TIMEOUT.as_secs()
 			);
@@ -100,7 +100,7 @@ pub async fn Fn(
 		},
 	};
 
-	super::ClearPid::Fn(OperationId);
+	super::ClearPid::Fn(OperationID);
 
 	let ExitCode = Output.status.code().unwrap_or(-1);
 
@@ -111,7 +111,7 @@ pub async fn Fn(
 	dev_log!(
 		"git",
 		"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
-		OperationId,
+		OperationID,
 		Args.join(" "),
 		ExitCode,
 		Stdout.len(),

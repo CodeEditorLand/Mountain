@@ -1,11 +1,11 @@
-//! Registers a spawned PID under its OperationId.
+//! Registers a spawned PID under its OperationID.
 
-pub fn Fn(OperationId:&str, Pid:u32) {
-	if OperationId.is_empty() {
+pub fn Fn(OperationID:&str, Pid:u32) {
+	if OperationID.is_empty() {
 		return;
 	}
 
 	if let Ok(mut Map) = super::running_processes().lock() {
-		Map.insert(OperationId.to_string(), Pid);
+		Map.insert(OperationID.to_string(), Pid);
 	}
 }

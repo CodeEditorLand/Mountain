@@ -1,4 +1,4 @@
-//! Returns the global PID registry for cancel-by-OperationId.
+//! Returns the global PID registry for cancel-by-OperationID.
 
 use std::{collections::HashMap, sync::Mutex};
 
