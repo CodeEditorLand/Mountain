@@ -6,7 +6,7 @@
 //!
 //! - `Support`: `UnregisterByHandle` helper called inline from the dispatcher
 //!   for the six pure provider-unregistration arms.
-//! - `TerminalEnvCollection`: Mountain-local env-collection registry
+//! - `TerminalEnvironmentCollection`: Mountain-local env-collection registry
 //!   (`OnceLock<Mutex<HashMap<...>>>`); no cross-crate trait exists for it.
 //! - `OutputChannelCoalesce`: Utility shim that constructs a
 //!   `TauriRendererEmitter` before calling Vine's coalescer.
@@ -18,4 +18,4 @@ pub mod Support;
 pub mod OutputChannelCoalesce;
 
 /// Terminal environment collection registry.
-pub mod TerminalEnvCollection;
+pub mod TerminalEnvironmentCollection;

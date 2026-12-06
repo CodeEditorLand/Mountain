@@ -8,13 +8,13 @@
 use serde_json::Value;
 
 use crate::{
-	Environment::TerminalEnvCollection,
+	Environment::TerminalEnvironmentCollection,
 	Vine::Server::MountainVinegRPCService::MountainVinegRPCService,
 	dev_log,
 };
 
 /// Handles terminal environment variable collection via Vine IPC.
-pub async fn TerminalEnvCollectionDispatch(
+pub async fn TerminalEnvironmentCollectionDispatch(
 	_Service:&MountainVinegRPCService,
 
 	MethodName:&str,
@@ -25,10 +25,10 @@ pub async fn TerminalEnvCollectionDispatch(
 		.strip_prefix("terminal.envCollection.")
 		.unwrap_or(MethodName);
 
-	let (ExtensionId, Variable, ValueStr) =
-		TerminalEnvCollection::ParsePayload(Parameter);
+	let (ExtensionID, Variable, ValueStr) =
+		TerminalEnvironmentCollection::ParsePayload(Parameter);
 
-	if ExtensionId.is_empty()
+	if ExtensionID.is_empty()
 		&& Suffix != "clear"
 		&& Suffix != "setPersistent"
 		&& Suffix != "setDescription"
@@ -47,20 +47,20 @@ pub async fn TerminalEnvCollectionDispatch(
 
 	match Suffix {
 		"replace" => {
-			TerminalEnvCollection::Replace(&ExtensionId, Variable, ValueStr)
+			TerminalEnvironmentCollection::Replace(&ExtensionID, Variable, ValueStr)
 		},
 
 		"append" => {
-			TerminalEnvCollection::Append(&ExtensionId, Variable, ValueStr)
+			TerminalEnvironmentCollection::Append(&ExtensionID, Variable, ValueStr)
 		},
 
 		"prepend" => {
-			TerminalEnvCollection::Prepend(&ExtensionId, Variable, ValueStr)
+			TerminalEnvironmentCollection::Prepend(&ExtensionID, Variable, ValueStr)
 		},
 
-		"delete" => TerminalEnvCollection::Delete(&ExtensionId, &Variable),
+		"delete" => TerminalEnvironmentCollection::Delete(&ExtensionID, &Variable),
 
-		"clear" => TerminalEnvCollection::Clear(&ExtensionId),
+		"clear" => TerminalEnvironmentCollection::Clear(&ExtensionID),
 
 		"setPersistent" => {
 			let Persistent = Parameter
@@ -68,7 +68,7 @@ pub async fn TerminalEnvCollectionDispatch(
 				.and_then(|V| V.as_bool())
 				.unwrap_or(false);
 
-			TerminalEnvCollection::SetPersistent(&ExtensionId, Persistent);
+			TerminalEnvironmentCollection::SetPersistent(&ExtensionID, Persistent);
 		},
 
 		"setDescription" => {
@@ -77,7 +77,7 @@ pub async fn TerminalEnvCollectionDispatch(
 				.and_then(|V| V.as_str())
 				.map(|S| S.to_string());
 
-			TerminalEnvCollection::SetDescription(&ExtensionId, Description);
+			TerminalEnvironmentCollection::SetDescription(&ExtensionID, Description);
 		},
 
 		Other => {

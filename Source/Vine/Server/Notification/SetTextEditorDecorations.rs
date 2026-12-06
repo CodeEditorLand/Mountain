@@ -43,13 +43,13 @@ pub async fn SetTextEditorDecorations(
 
 	// Persist the decoration range batch in ApplicationState so it survives
 	// window reloads and can be replayed via sky:replay-events.
-	if let Some(Uri) = Parameter.get("uri").and_then(|U| U.as_str()) {
+	if let Some(URI) = Parameter.get("uri").and_then(|U| U.as_str()) {
 		Service
 			.RunTime()
 			.Environment
 			.ApplicationState
 			.Feature
 			.Decorations
-			.SetDecoration(Uri, Parameter.clone());
+			.SetDecoration(URI, Parameter.clone());
 	}
 }
