@@ -1,5 +1,5 @@
 //! Wire method: `commands:execute`.
-//! Dispatches to Mountain's CommandExecutor and emits
+//! Dispatches to Mountain's `Command::Executor::Trait` and emits
 //! `sky://commands/executed` for `vscode.commands.onDidExecuteCommand`.
 
 use std::sync::Arc;
@@ -14,9 +14,10 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+	use CommonLibrary::Command::Executor;
+	use CommonLibrary::Command::Executor::Trait as _;
 
-	let CommandId = Arguments
+	let CommandID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or_else(|| {
@@ -29,17 +30,17 @@ pub async fn Fn(
 
 	let Argument = CommandArgs.first().cloned().unwrap_or(Value::Null);
 
-	dev_log!("ipc", "commands:execute id={}", CommandId);
+	dev_log!("ipc", "commands:execute id={}", CommandID);
 
 	let Result = RunTime
 		.Environment
-		.ExecuteCommand(CommandId.clone(), Argument)
+		.ExecuteCommand(CommandID.clone(), Argument)
 		.await
 		.map_err(|Error| format!("commands:execute failed: {}", Error));
 
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		"sky://commands/executed",
-		json!({ "command": CommandId, "arguments": CommandArgs }),
+		json!({ "command": CommandID, "arguments": CommandArgs }),
 	);
 
 	// Dual-emit to Cocoon via Vine so `vscode.commands.onDidExecuteCommand`
@@ -54,7 +55,7 @@ pub async fn Fn(
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$acceptCommandExecuted".to_string(),
-		json!({ "command": CommandId, "arguments": CommandArgs }),
+		json!({ "command": CommandID, "arguments": CommandArgs }),
 	)
 	.await;
 
