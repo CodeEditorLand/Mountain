@@ -136,7 +136,7 @@ impl MountainVinegRPCService {
 						.process_cocoon_request(Request::new(RequestData))
 						.await
 					{
-						Ok(GrpcResponse) => GrpcResponse.into_inner(),
+						Ok(gRPCResponse) => gRPCResponse.into_inner(),
 						Err(Status) => {
 							GenericResponse {
 								request_identifier:RequestIdentifier,
@@ -370,7 +370,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 	fn RegisterCommandInRegistry(
 		&self,
 
-		CommandId:&str,
+		CommandID:&str,
 
 		SideCarIdentifier:&str,
 	) {
@@ -384,15 +384,15 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.Extension
 			.Registry
 			.RegisterCommand(
-				CommandId.to_string(),
+				CommandID.to_string(),
 				CommandHandler::<Wry>::Proxied {
 					SideCarIdentifier:SideCarIdentifier.to_string(),
-					CommandIdentifier:CommandId.to_string(),
+					CommandIdentifier:CommandID.to_string(),
 				},
 			);
 	}
 
-	fn UnregisterCommandInRegistry(&self, CommandId:&str) {
+	fn UnregisterCommandInRegistry(&self, CommandID:&str) {
 		self.RunTime
 			.Environment
 			.ApplicationState
@@ -400,30 +400,30 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.Registry
 			.CommandRegistry
 			.lock()
-			.remove(CommandId);
+			.remove(CommandID);
 	}
 
-	fn SpawnSendTextToTerminal(&self, TerminalId:u64, Text:String) {
+	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String) {
 		let RunTime = self.RunTime.clone();
 
 		tauri::async_runtime::spawn(async move {
 			let _ = crate::IPC::WindServiceHandlers::Terminal::TerminalSendText::Fn(
 				RunTime,
 
-				vec![serde_json::json!(TerminalId), serde_json::json!(Text)],
+				vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
 			)
 			.await;
 		});
 	}
 
-	fn SpawnDisposeTerminal(&self, TerminalId:u64) {
+	fn SpawnDisposeTerminal(&self, TerminalID:u64) {
 		let RunTime = self.RunTime.clone();
 
 		tauri::async_runtime::spawn(async move {
 			let _ =
 				crate::IPC::WindServiceHandlers::Terminal::TerminalDispose::Fn(
 					RunTime,
-					vec![serde_json::json!(TerminalId)],
+					vec![serde_json::json!(TerminalID)],
 				)
 				.await;
 		});
@@ -435,16 +435,17 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		Options:&'a serde_json::Value,
 	) -> futures::future::BoxFuture<'a, Option<serde_json::Value>> {
 		use CommonLibrary::{
-			Environment::Requires::Requires,
-			Terminal::TerminalProvider::TerminalProvider,
+			Environment::Requires,
+			Terminal,
+	Terminal::Provider::Trait as _,
 		};
 
 		let Options = Options.clone();
 
-		let Env = self.RunTime.Environment.clone();
+		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
-			let Provider:Arc<dyn TerminalProvider> = Env.Require();
+			let Provider:Arc<dyn Terminal::Provider::Trait> = Environment.Require();
 
 			Provider.CreateTerminal(Options).await.ok()
 		})
@@ -455,18 +456,18 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Handle:u32,
 
-		ScmId:&str,
+		ScmID:&str,
 
 		Label:&str,
 
-		_ExtId:&str,
+		_ExtID:&str,
 	) {
-		use CommonLibrary::SourceControlManagement::DTO::SourceControlManagementProviderDTO::SourceControlManagementProviderDTO;
+		use CommonLibrary::SourceControlManagement::DTO::Provider::Struct;
 
-		let Dto = SourceControlManagementProviderDTO {
+		let Dto = Provider::Struct {
 			Handle,
 
-			Identifier:ScmId.to_string(),
+			Identifier:ScmID.to_string(),
 
 			Label:Label.to_string(),
 
@@ -497,15 +498,15 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
 		use CommonLibrary::{
-			Environment::Requires::Requires,
-			SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
+			Environment::Requires,
+			SourceControlManagement::Provider::Trait as _,
 		};
 
-		let Env = self.RunTime.Environment.clone();
+		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
-			let Provider:Arc<dyn SourceControlManagementProvider> =
-				Env.Require();
+			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
+				Environment.Require();
 
 			let _ = Provider.CreateSourceControl(Payload).await;
 		})
@@ -519,15 +520,15 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
 		use CommonLibrary::{
-			Environment::Requires::Requires,
-			SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
+			Environment::Requires,
+			SourceControlManagement::Provider::Trait as _,
 		};
 
-		let Env = self.RunTime.Environment.clone();
+		let Environment = self.RunTime.Environment.clone();
 
 		Box::pin(async move {
-			let Provider:Arc<dyn SourceControlManagementProvider> =
-				Env.Require();
+			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
+				Environment.Require();
 
 			let _ = Provider.UpdateSourceControlGroup(ScmHandle, Payload).await;
 		})
@@ -542,51 +543,51 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Payload:&serde_json::Value,
 	) -> bool {
-		use CommonLibrary::LanguageFeature::DTO::ProviderType::ProviderType;
+		use CommonLibrary::LanguageFeature::DTO::ProviderType::Enum;
 
 		use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
 		let ProvType = match TypeName {
-			"hover" => ProviderType::Hover,
+			"hover" => ProviderType::Enum::Hover,
 
-			"completion" | "completion_item" => ProviderType::Completion,
+			"completion" | "completion_item" => ProviderType::Enum::Completion,
 
-			"signature_help" => ProviderType::SignatureHelp,
+			"signature_help" => ProviderType::Enum::SignatureHelp,
 
-			"definition" => ProviderType::Definition,
+			"definition" => ProviderType::Enum::Definition,
 
-			"reference" | "references" => ProviderType::References,
+			"reference" | "references" => ProviderType::Enum::References,
 
 			"document_symbol" | "document_symbols" => {
-				ProviderType::DocumentSymbol
+				ProviderType::Enum::DocumentSymbol
 			},
 
 			"workspace_symbol" | "workspace_symbols" => {
-				ProviderType::WorkspaceSymbol
+				ProviderType::Enum::WorkspaceSymbol
 			},
 
-			"code_action" | "code_actions" => ProviderType::CodeAction,
+			"code_action" | "code_actions" => ProviderType::Enum::CodeAction,
 
-			"code_lens" => ProviderType::CodeLens,
+			"code_lens" => ProviderType::Enum::CodeLens,
 
-			"document_highlight" => ProviderType::DocumentHighlight,
+			"document_highlight" => ProviderType::Enum::DocumentHighlight,
 
-			"document_formatting" => ProviderType::DocumentFormatting,
+			"document_formatting" => ProviderType::Enum::DocumentFormatting,
 
 			"document_range_formatting" => {
-				ProviderType::DocumentRangeFormatting
+				ProviderType::Enum::DocumentRangeFormatting
 			},
 
-			"rename" => ProviderType::Rename,
+			"rename" => ProviderType::Enum::Rename,
 
-			"folding_range" => ProviderType::FoldingRange,
+			"folding_range" => ProviderType::Enum::FoldingRange,
 
-			"selection_range" => ProviderType::SelectionRange,
+			"selection_range" => ProviderType::Enum::SelectionRange,
 
-			"semantic_tokens" => ProviderType::SemanticTokens,
+			"semantic_tokens" => ProviderType::Enum::SemanticTokens,
 
 			"inline_completion" | "inline_completions" => {
-				ProviderType::InlineCompletion
+				ProviderType::Enum::InlineCompletion
 			},
 
 			_ => return false,
@@ -598,7 +599,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.cloned()
 			.unwrap_or(serde_json::json!([{"language":"*"}]));
 
-		let ExtId = Payload
+		let ExtID = Payload
 			.get("extensionId")
 			.or_else(|| Payload.get("extension_id"))
 			.cloned()
@@ -607,13 +608,13 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let Dto = ProviderRegistrationDTO {
 			Handle,
 
-			ProviderType:ProvType,
+			ProviderType::Enum:ProvType,
 
 			Selector,
 
 			SideCarIdentifier:"cocoon-main".to_string(),
 
-			ExtensionIdentifier:ExtId,
+			ExtensionIdentifier:ExtID,
 
 			Options:None,
 		};
@@ -633,14 +634,14 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		ScmHandle:u32,
 
-		GroupId:&str,
+		GroupID:&str,
 
 		ResourceStates:&serde_json::Value,
 	) {
 		crate::Vine::Server::VineHostImpl::UpdateScmGroupMarkers(
 			&self.RunTime,
 			ScmHandle,
-			GroupId,
+			GroupID,
 			ResourceStates,
 		);
 	}
@@ -674,24 +675,24 @@ impl MountainService for MountainVinegRPCService {
 	{
 		use futures_util::StreamExt;
 
-		let ChannelId = crate::RPC::CocoonService::NEXT_CHANNEL_ID
+		let ChannelID = crate::RPC::CocoonService::NEXT_CHANNEL_ID
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 		let (OutTx, OutRx) =
 			tokio::sync::mpsc::channel::<::Vine::Generated::Envelope>(1024);
 
 		crate::RPC::CocoonService::CHANNEL_REGISTRY
-			.insert(ChannelId, OutTx.clone());
+			.insert(ChannelID, OutTx.clone());
 
 		dev_log!(
 			"grpc",
 			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={}",
-			ChannelId
+			ChannelID
 		);
 
 		SpawnCocoonChannelReadPump(
 			self.clone(),
-			ChannelId,
+			ChannelID,
 			request.into_inner(),
 			OutTx,
 		);
@@ -705,7 +706,7 @@ impl MountainService for MountainVinegRPCService {
 	/// Handles generic request-response RPCs from Cocoon.
 	/// Every request registers a cancellation token in `ActiveOperations`
 	/// keyed by the wire `RequestIdentifier` (allocated by Cocoon's
-	/// `generateRequestId`). `cancel_operation` fires the token; the dispatch
+	/// `generateRequestID`). `cancel_operation` fires the token; the dispatch
 	/// future is raced against it with `tokio::select!`, so a
 	/// `CancelOperation` from Cocoon aborts the in-flight dispatch and
 	/// returns a `-32800` (request cancelled) error response. The entry is
@@ -732,7 +733,7 @@ impl MountainService for MountainVinegRPCService {
 			RequestData.parameter.len()
 		);
 
-		let IsHotRpc = matches!(
+		let IsHotRPC = matches!(
 			MethodName.as_str(),
 			"$tree:register"
 				| "tree.register"
@@ -740,7 +741,7 @@ impl MountainService for MountainVinegRPCService {
 				| "Command.Execute"
 		);
 
-		if IsHotRpc {
+		if IsHotRPC {
 			let InstrumentRecvNs = std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|D| D.as_nanos())
@@ -870,7 +871,7 @@ impl MountainService for MountainVinegRPCService {
 
 		match DispatchResult {
 			Ok(SuccessfulResult) => {
-				if IsHotRpc {
+				if IsHotRPC {
 					dev_log!(
 						"rpc-latency",
 						"[LandFix:RPC] dispatched method={} id={} elapsed={}ms",
@@ -1132,7 +1133,7 @@ impl MountainService for MountainVinegRPCService {
 			| "terminal.envCollection.clear"
 			| "terminal.envCollection.setPersistent"
 			| "terminal.envCollection.setDescription" => {
-				super::Notification::TerminalEnvCollection::TerminalEnvCollectionDispatch(
+				super::Notification::TerminalEnvironmentCollection::TerminalEnvironmentCollectionDispatch(
 					self,
 
 					&MethodName,
@@ -1665,7 +1666,9 @@ impl MountainService for MountainVinegRPCService {
 					.cloned()
 					.unwrap_or_else(|| serde_json::json!([]));
 
-				use CommonLibrary::Diagnostic::DiagnosticManager::DiagnosticManager;
+				use CommonLibrary::Diagnostic;
+
+				use CommonLibrary::Diagnostic::Manager::Trait as _;
 
 				let _ = self
 					.RunTime
@@ -1681,7 +1684,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"extension.activating" => {
-				let ExtId = Parameter
+				let ExtID = Parameter
 					.get("id")
 					.and_then(serde_json::Value::as_str)
 					.unwrap_or("unknown");
@@ -1689,12 +1692,12 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"extensions",
 					"[Vine] extension.activating: {}",
-					ExtId
+					ExtID
 				);
 			},
 
 			"task.completed" | "tasks.completed" => {
-				let TaskId = Parameter
+				let TaskID = Parameter
 					.get("id")
 					.and_then(serde_json::Value::as_u64)
 					.unwrap_or(0);
@@ -1705,7 +1708,7 @@ impl MountainService for MountainVinegRPCService {
 					.ApplicationState
 					.Feature
 					.Tasks
-					.Remove(TaskId);
+					.Remove(TaskID);
 
 				let _ = self
 					.ApplicationHandle
@@ -1713,19 +1716,19 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"debug.session.stopped" | "debug.stopped" => {
-				let SessionId = Parameter
+				let SessionID = Parameter
 					.get("sessionId")
 					.and_then(serde_json::Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				if !SessionId.is_empty() {
+				if !SessionID.is_empty() {
 					self.RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Debug
-						.UnregisterDebugSession(&SessionId);
+						.UnregisterDebugSession(&SessionID);
 				}
 
 				let _ = self
@@ -1863,7 +1866,7 @@ impl MountainService for MountainVinegRPCService {
 fn SpawnCocoonChannelReadPump(
 	Service:MountainVinegRPCService,
 
-	ChannelId:u64,
+	ChannelID:u64,
 
 	mut Inbound:tonic::Streaming<::Vine::Generated::Envelope>,
 
@@ -1881,7 +1884,7 @@ fn SpawnCocoonChannelReadPump(
 						"grpc",
 						"[MountainVinegRPCService] channel_id={} inbound \
 						 error: {}",
-						ChannelId,
+						ChannelID,
 						Status
 					);
 
@@ -1906,12 +1909,12 @@ fn SpawnCocoonChannelReadPump(
 						.process_cocoon_request(Request::new(R))
 						.await
 					{
-						Ok(GrpcResponse) => {
+						Ok(gRPCResponse) => {
 							Envelope {
 								payload:Some(Payload::Response(
-									GrpcResponse.into_inner(),
+									gRPCResponse.into_inner(),
 								)),
-								channel_id:ChannelId,
+								channel_id:ChannelID,
 							}
 						},
 						Err(Status) => {
@@ -1929,7 +1932,7 @@ fn SpawnCocoonChannelReadPump(
 										}),
 									},
 								)),
-								channel_id:ChannelId,
+								channel_id:ChannelID,
 							}
 						},
 					};
@@ -1943,7 +1946,7 @@ fn SpawnCocoonChannelReadPump(
 						"grpc",
 						"[MountainVinegRPCService] channel_id={} unexpected \
 						 Response frame; ignored",
-						ChannelId
+						ChannelID
 					);
 				},
 				Payload::Cancel(C) => {
@@ -1952,13 +1955,13 @@ fn SpawnCocoonChannelReadPump(
 			}
 		}
 
-		crate::RPC::CocoonService::CHANNEL_REGISTRY.remove(&ChannelId);
+		crate::RPC::CocoonService::CHANNEL_REGISTRY.remove(&ChannelID);
 
 		dev_log!(
 			"grpc",
 			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={} \
 			 closed",
-			ChannelId
+			ChannelID
 		);
 	});
 }

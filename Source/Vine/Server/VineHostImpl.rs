@@ -1,6 +1,6 @@
 use std::{collections::HashMap, sync::Arc};
 
-use CommonLibrary::SourceControlManagement::DTO::SourceControlManagementResourceDTO::SourceControlManagementResourceDTO;
+use CommonLibrary::SourceControlManagement::DTO::Resource::Struct;
 
 use serde_json::Value;
 
@@ -32,7 +32,7 @@ pub fn UpdateScmGroupMarkers(
 
 	ScmHandle:u32,
 
-	GroupId:&str,
+	GroupID:&str,
 
 	ResourceStates:&Value,
 ) {
@@ -47,18 +47,18 @@ pub fn UpdateScmGroupMarkers(
 	let GroupsForProvider =
 		Resources.entry(ScmHandle).or_insert_with(HashMap::new);
 
-	let mut DtoList:Vec<SourceControlManagementResourceDTO> = Vec::new();
+	let mut DtoList:Vec<Resource::Struct> = Vec::new();
 
 	if let Some(Array) = ResourceStates.as_array() {
 		for Raw in Array {
-			let ResourceUri = Raw
+			let ResourceURI = Raw
 				.get("resourceUri")
 				.or_else(|| Raw.get("sourceUri"))
 				.or_else(|| Raw.get("uri"))
 				.cloned()
 				.unwrap_or(Value::Null);
 
-			if ResourceUri.is_null() {
+			if ResourceURI.is_null() {
 				continue;
 			}
 
@@ -67,14 +67,14 @@ pub fn UpdateScmGroupMarkers(
 				.cloned()
 				.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
 
-			DtoList.push(SourceControlManagementResourceDTO {
+			DtoList.push(Resource::Struct {
 				ProviderHandle:ScmHandle,
-				GroupIdentifier:GroupId.to_string(),
-				ResourceURI:ResourceUri,
+				GroupIdentifier:GroupID.to_string(),
+				ResourceURI:ResourceURI,
 				Decorations,
 			});
 		}
 	}
 
-	GroupsForProvider.insert(GroupId.to_string(), DtoList);
+	GroupsForProvider.insert(GroupID.to_string(), DtoList);
 }
