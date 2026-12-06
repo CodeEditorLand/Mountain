@@ -5,8 +5,8 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	FileSystem::FileSystemReader::FileSystemReader,
+	Environment::Requires,
+	FileSystem::Reader,
 };
 use serde_json::{Value, json};
 
@@ -23,7 +23,7 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let provider:Arc<dyn FileSystemReader> = RunTime.Environment.Require();
+	let provider:Arc<dyn Reader::Trait> = RunTime.Environment.Require();
 
 	let content = provider
 		.ReadFile(&PathBuf::from(path))

@@ -4,14 +4,14 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	FileSystem::FileSystemWriter::FileSystemWriter,
+	Environment::Requires,
+	Error::Common,
+	FileSystem::Writer,
 };
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_bool_true,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool_true,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -29,10 +29,10 @@ pub async fn Fn(
 
 	let recursive = arg_bool_true(&Arguments, 1);
 
-	let provider:Arc<dyn FileSystemWriter> = RunTime.Environment.Require();
+	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 
 	provider.CreateDirectory(&PathBuf::from(path), recursive).await.map_err(
-		|e:CommonError| format!("Failed to create directory: {}", e),
+		|e:Common::Enum| format!("Failed to create directory: {}", e),
 	)?;
 
 	dev_log!("vfs-verbose", "mkdir: {} (recursive: {})", path, recursive);

@@ -5,9 +5,9 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	FileSystem::FileSystemWriter::FileSystemWriter,
+	Environment::Requires,
+	Error::Common,
+	FileSystem::Writer,
 };
 use serde_json::Value;
 
@@ -34,12 +34,12 @@ pub async fn Fn(
 
 	let content_len = content_bytes.len();
 
-	let provider:Arc<dyn FileSystemWriter> = RunTime.Environment.Require();
+	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 
 	provider
 		.WriteFile(&PathBuf::from(path), content_bytes.clone(), true, true)
 		.await
-		.map_err(|e:CommonError| {
+		.map_err(|e:Common::Enum| {
 			format!("Failed to write binary file: {}", e)
 		})?;
 

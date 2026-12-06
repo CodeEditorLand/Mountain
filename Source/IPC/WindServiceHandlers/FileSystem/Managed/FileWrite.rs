@@ -4,9 +4,9 @@
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	FileSystem::FileSystemWriter::FileSystemWriter,
+	Environment::Requires,
+	Error::Common,
+	FileSystem::Writer,
 };
 use serde_json::Value;
 
@@ -29,7 +29,7 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File content must be a string".to_string())?;
 
-	let provider:Arc<dyn FileSystemWriter> = RunTime.Environment.Require();
+	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 
 	provider
 		.WriteFile(
@@ -39,7 +39,7 @@ pub async fn Fn(
 			true,
 		)
 		.await
-		.map_err(|e:CommonError| format!("Failed to write file: {}", e))?;
+		.map_err(|e:Common::Enum| format!("Failed to write file: {}", e))?;
 
 	dev_log!("vfs-verbose", "written: {} ({} bytes)", path, content.len());
 
