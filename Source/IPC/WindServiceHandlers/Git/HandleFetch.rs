@@ -1,4 +1,4 @@
-//! `localGit:fetch(operationId, repoPath)`. Plain `git fetch`
+//! `localGit:fetch(operationID, repoPath)`. Plain `git fetch`
 //! against the configured upstream - no remote argument, no
 //! `--all`, mirroring stock VS Code's `LocalGitService.fetch`.
 
@@ -6,11 +6,11 @@ use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::{
 	Git::Shared::RunGit::Fn as RunGit,
-	Utilities::JsonValueHelpers::arg_string,
+	Utilities::JSONValueHelpers::arg_string,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationId = arg_string(&Arguments, 0);
+	let OperationID = arg_string(&Arguments, 0);
 
 	let RepoPath = arg_string(&Arguments, 1);
 
@@ -19,7 +19,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let (ExitCode, _, Stderr) =
-		RunGit(&OperationId, &["fetch".to_string()], Some(&RepoPath)).await?;
+		RunGit(&OperationID, &["fetch".to_string()], Some(&RepoPath)).await?;
 
 	if ExitCode != 0 {
 		return Err(format!("git fetch failed: {}", Stderr));

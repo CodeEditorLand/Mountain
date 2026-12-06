@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::{
 	Git::Shared::RunGit::Fn as RunGit,
-	Utilities::JsonValueHelpers::arg_string,
+	Utilities::JSONValueHelpers::arg_string,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {

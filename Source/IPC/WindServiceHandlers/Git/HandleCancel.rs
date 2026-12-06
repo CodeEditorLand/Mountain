@@ -1,6 +1,6 @@
-//! `localGit:cancel(operationId)` - SIGTERM (Unix) or
+//! `localGit:cancel(operationID)` - SIGTERM (Unix) or
 //! `taskkill /T /F` (Windows) the pid stashed for
-//! `OperationId`. Silent no-op when the id is unknown so
+//! `OperationID`. Silent no-op when the id is unknown so
 //! late-arriving cancels for already-finished operations
 //! don't spam errors.
 
@@ -9,16 +9,16 @@ use serde_json::Value;
 use crate::{
 	IPC::WindServiceHandlers::{
 		Git::Shared::TakePid::Fn as TakePid,
-		Utilities::JsonValueHelpers::arg_string,
+		Utilities::JSONValueHelpers::arg_string,
 	},
 	dev_log,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationId = arg_string(&Arguments, 0);
+	let OperationID = arg_string(&Arguments, 0);
 
-	if let Some(Pid) = TakePid(&OperationId) {
-		dev_log!("git", "[Git] cancel op={} pid={}", OperationId, Pid);
+	if let Some(Pid) = TakePid(&OperationID) {
+		dev_log!("git", "[Git] cancel op={} pid={}", OperationID, Pid);
 
 		#[cfg(unix)]
 		{
@@ -34,7 +34,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.output();
 		}
 	} else {
-		dev_log!("git", "[Git] cancel op={} pid=<unknown>", OperationId);
+		dev_log!("git", "[Git] cancel op={} pid=<unknown>", OperationID);
 	}
 
 	Ok(Value::Null)

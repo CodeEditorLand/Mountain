@@ -1,4 +1,4 @@
-//! `localGit:pull(operationId, repoPath) -> bool`. Three-call
+//! `localGit:pull(operationID, repoPath) -> bool`. Three-call
 //! sequence: read HEAD, `pull --ff-only`, read HEAD again.
 //! Returns `true` when the second HEAD differs from the first
 //! (i.e. the pull actually moved the branch). `--ff-only`
@@ -9,11 +9,11 @@ use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::{
 	Git::Shared::RunGit::Fn as RunGit,
-	Utilities::JsonValueHelpers::arg_string,
+	Utilities::JSONValueHelpers::arg_string,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationId = arg_string(&Arguments, 0);
+	let OperationID = arg_string(&Arguments, 0);
 
 	let RepoPath = arg_string(&Arguments, 1);
 
@@ -22,7 +22,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let (BeforeExit, Before, _) = RunGit(
-		&OperationId,
+		&OperationID,
 		&["rev-parse".to_string(), "HEAD".to_string()],
 		Some(&RepoPath),
 	)
@@ -33,7 +33,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let (PullExit, _, PullStderr) = RunGit(
-		&OperationId,
+		&OperationID,
 		&["pull".to_string(), "--ff-only".to_string()],
 		Some(&RepoPath),
 	)
@@ -44,7 +44,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let (AfterExit, After, _) = RunGit(
-		&OperationId,
+		&OperationID,
 		&["rev-parse".to_string(), "HEAD".to_string()],
 		Some(&RepoPath),
 	)

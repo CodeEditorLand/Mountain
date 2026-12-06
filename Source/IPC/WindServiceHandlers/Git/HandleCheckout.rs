@@ -1,4 +1,4 @@
-//! `localGit:checkout(operationId, repoPath, treeish, detached?)`.
+//! `localGit:checkout(operationID, repoPath, treeish, detached?)`.
 //! `Detached=true` adds `--detach` so the caller can land on a
 //! commit hash without creating a tracking branch.
 
@@ -6,11 +6,11 @@ use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::{
 	Git::Shared::RunGit::Fn as RunGit,
-	Utilities::JsonValueHelpers::{arg_bool, arg_string},
+	Utilities::JSONValueHelpers::{arg_bool, arg_string},
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationId = arg_string(&Arguments, 0);
+	let OperationID = arg_string(&Arguments, 0);
 
 	let RepoPath = arg_string(&Arguments, 1);
 
@@ -29,7 +29,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	};
 
 	let (ExitCode, _, Stderr) =
-		RunGit(&OperationId, &Argv, Some(&RepoPath)).await?;
+		RunGit(&OperationID, &Argv, Some(&RepoPath)).await?;
 
 	if ExitCode != 0 {
 		return Err(format!("git checkout failed: {}", Stderr));

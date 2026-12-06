@@ -1,4 +1,4 @@
-//! `localGit:clone(operationId, cloneUrl, targetPath, ref?)`.
+//! `localGit:clone(operationID, cloneUrl, targetPath, ref?)`.
 //! Optional `ref` becomes `--branch <ref>` so callers can
 //! shallow-clone a tag or branch.
 
@@ -6,11 +6,11 @@ use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::{
 	Git::Shared::RunGit::Fn as RunGit,
-	Utilities::JsonValueHelpers::arg_string,
+	Utilities::JSONValueHelpers::arg_string,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationId = arg_string(&Arguments, 0);
+	let OperationID = arg_string(&Arguments, 0);
 
 	let CloneURL = arg_string(&Arguments, 1);
 
@@ -37,7 +37,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	Argv.push(TargetPath);
 
-	let (ExitCode, _, Stderr) = RunGit(&OperationId, &Argv, None).await?;
+	let (ExitCode, _, Stderr) = RunGit(&OperationID, &Argv, None).await?;
 
 	if ExitCode != 0 {
 		return Err(format!("git clone failed: {}", Stderr));
