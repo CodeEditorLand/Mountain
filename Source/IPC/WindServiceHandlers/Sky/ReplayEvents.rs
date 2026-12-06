@@ -52,9 +52,9 @@ pub async fn Fn(
 		.ActiveTreeViews
 		.lock();
 
-	for (ViewId, Dto) in TreeViews.iter() {
+	for (ViewID, Dto) in TreeViews.iter() {
 		let Payload = serde_json::json!({
-			"viewId": ViewId,
+			"viewId": ViewID,
 			"options": {
 				"canSelectMany": Dto.CanSelectMany,
 				"showCollapseAll": Dto.HasHandleDrag,
@@ -83,7 +83,7 @@ pub async fn Fn(
 		.lock();
 
 	for (Handle, Dto) in ScmProvidersGuard.iter() {
-		let RootUriStr = Dto
+		let RootURIStr = Dto
 			.RootURI
 			.as_ref()
 			.and_then(|V| V.get("external").or_else(|| V.get("path")))
@@ -91,16 +91,16 @@ pub async fn Fn(
 			.unwrap_or("")
 			.to_string();
 
-		let ScmId = if Dto.Identifier.is_empty() {
+		let ScmID = if Dto.Identifier.is_empty() {
 			"git".to_string()
 		} else {
 			Dto.Identifier.clone()
 		};
 
 		let Payload = serde_json::json!({
-			"scmId": ScmId,
+			"scmId": ScmID,
 			"label": Dto.Label,
-			"rootUri": RootUriStr,
+			"rootUri": RootURIStr,
 			"extensionId": "",
 			"handle": *Handle,
 		});
@@ -111,7 +111,7 @@ pub async fn Fn(
 	}
 
 	// ── SCM resource groups ───────────────────────────────────────────────
-	// Cocoon's `createResourceGroup(GroupId, Label)` mints
+	// Cocoon's `createResourceGroup(GroupID, Label)` mints
 	// `GroupHandle = "${ProviderHandle}/${GroupId}"` and fires
 	// `register_scm_resource_group` to Mountain. Replay must reconstruct the
 	// same handle so InstallScm's `ScmShimByHandle`/`ScmShimRegistry` lookup
@@ -120,7 +120,7 @@ pub async fn Fn(
 	// because `sky://scm/registerGroup` was emitted before SkyBridge's
 	// listener was up and Tauri events are not buffered.
 	//
-	// We resolve `scmId` from the providers map (defaulting to "git" if
+	// We resolve `scmID` from the providers map (defaulting to "git" if
 	// `Identifier` is empty - matches the provider-replay fallback above).
 	let ProviderIdentifierByHandle:std::collections::HashMap<u32, String> = {
 		let ScmProviders = RunTime
@@ -134,13 +134,13 @@ pub async fn Fn(
 		ScmProviders
 			.iter()
 			.map(|(Handle, Dto)| {
-				let Id = if Dto.Identifier.is_empty() {
+				let ID = if Dto.Identifier.is_empty() {
 					"git".to_string()
 				} else {
 					Dto.Identifier.clone()
 				};
 
-				(*Handle, Id)
+				(*Handle, ID)
 			})
 			.collect()
 	};
@@ -154,19 +154,19 @@ pub async fn Fn(
 		.lock();
 
 	for (ProviderHandle, GroupsByID) in ScmGroups.iter() {
-		let ScmId = ProviderIdentifierByHandle
+		let ScmID = ProviderIdentifierByHandle
 			.get(ProviderHandle)
 			.cloned()
 			.unwrap_or_else(|| "git".to_string());
 
-		for (GroupId, GroupDto) in GroupsByID.iter() {
-			let GroupHandle = format!("{}/{}", ProviderHandle, GroupId);
+		for (GroupID, GroupDto) in GroupsByID.iter() {
+			let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
 			let Payload = serde_json::json!({
-				"scmId": ScmId,
+				"scmId": ScmID,
 				"scmHandle": *ProviderHandle,
 				"groupHandle": GroupHandle,
-				"groupId": GroupId,
+				"groupId": GroupID,
 				"label": GroupDto.Label,
 			});
 
@@ -196,19 +196,19 @@ pub async fn Fn(
 		.lock();
 
 	for (ProviderHandle, GroupsByID) in ScmResources.iter() {
-		let ScmId = ProviderIdentifierByHandle
+		let ScmID = ProviderIdentifierByHandle
 			.get(ProviderHandle)
 			.cloned()
 			.unwrap_or_else(|| "git".to_string());
 
-		for (GroupId, ResourceList) in GroupsByID.iter() {
-			let GroupHandle = format!("{}/{}", ProviderHandle, GroupId);
+		for (GroupID, ResourceList) in GroupsByID.iter() {
+			let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
 			let Payload = serde_json::json!({
 				"scmHandle": *ProviderHandle,
-				"providerId": ScmId,
+				"providerId": ScmID,
 				"groupHandle": GroupHandle,
-				"groupId": GroupId,
+				"groupId": GroupID,
 				"resourceStates": ResourceList,
 			});
 
@@ -225,7 +225,7 @@ pub async fn Fn(
 	// Emit ONE batched event with the whole array. Per-command emits
 	// (one per registered command, ~1000+ during extension boot) saturate
 	// Tauri's shared WKWebView IPC channel and starve keystroke delivery.
-	// SkyBridge accepts `{ commands: [...] }` or `{ id, commandId, kind }`.
+	// SkyBridge accepts `{ commands: [...] }` or `{ id, commandID, kind }`.
 	let Commands = RunTime
 		.Environment
 		.ApplicationState
@@ -236,7 +236,7 @@ pub async fn Fn(
 
 	let mut Batch:Vec<serde_json::Value> = Vec::new();
 
-	for (CommandId, Handler) in Commands.iter() {
+	for (CommandID, Handler) in Commands.iter() {
 		use crate::Environment::CommandProvider::CommandHandler;
 
 		let Kind = match Handler {
@@ -246,8 +246,8 @@ pub async fn Fn(
 		};
 
 		Batch.push(serde_json::json!({
-			"id": CommandId,
-			"commandId": CommandId,
+			"id": CommandID,
+			"commandId": CommandID,
 			"kind": Kind,
 		}));
 	}
@@ -281,7 +281,7 @@ pub async fn Fn(
 		.ActiveTerminals
 		.lock();
 
-	for (TerminalId, Arc) in Terminals.iter() {
+	for (TerminalID, Arc) in Terminals.iter() {
 		let (Name, Pid) = {
 			let State = Arc.lock();
 
@@ -289,7 +289,7 @@ pub async fn Fn(
 		};
 
 		let CreatePayload = serde_json::json!({
-			"id": *TerminalId,
+			"id": *TerminalID,
 			"name": Name,
 			"pid": Pid,
 		});
@@ -302,14 +302,14 @@ pub async fn Fn(
 		}
 	}
 
-	for (TerminalId, Bytes) in crate::Environment::TerminalProvider::Fn() {
+	for (TerminalID, Bytes) in crate::Environment::TerminalProvider::Fn() {
 		let DataString = String::from_utf8_lossy(&Bytes).to_string();
 
 		TerminalDataBytes += Bytes.len();
 
 		let _ = ApplicationHandle.emit(
 			"sky://terminal/data",
-			serde_json::json!({ "id": TerminalId, "data": DataString }),
+			serde_json::json!({ "id": TerminalID, "data": DataString }),
 		);
 	}
 
@@ -327,9 +327,9 @@ pub async fn Fn(
 	let OutputChannels =
 		RunTime.Environment.ApplicationState.Feature.OutputChannels.GetAll();
 
-	for (ChannelId, Dto) in OutputChannels.iter() {
+	for (ChannelID, Dto) in OutputChannels.iter() {
 		let Name = if Dto.Name.is_empty() {
-			ChannelId.clone()
+			ChannelID.clone()
 		} else {
 			Dto.Name.clone()
 		};
@@ -337,7 +337,7 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://output/create",
-				serde_json::json!({ "id": ChannelId, "name": Name }),
+				serde_json::json!({ "id": ChannelID, "name": Name }),
 			)
 			.is_ok()
 		{
@@ -362,13 +362,13 @@ pub async fn Fn(
 
 		let _ = ApplicationHandle.emit(
 			"sky://output/replace",
-			serde_json::json!({ "channel": ChannelId, "value": Tail }),
+			serde_json::json!({ "channel": ChannelID, "value": Tail }),
 		);
 
 		if Dto.IsVisible {
 			let _ = ApplicationHandle.emit(
 				"sky://output/show",
-				serde_json::json!({ "channel": ChannelId }),
+				serde_json::json!({ "channel": ChannelID }),
 			);
 		}
 	}
@@ -381,22 +381,22 @@ pub async fn Fn(
 	// Problems panel) without waiting for the next language-server push.
 	let mut DiagnosticsOwnerCount:usize = 0;
 
-	let mut DiagnosticsUriCount:usize = 0;
+	let mut DiagnosticsURICount:usize = 0;
 
 	let Diagnostics =
 		RunTime.Environment.ApplicationState.Feature.Diagnostics.GetAll();
 
-	for (Owner, MarkersByUri) in Diagnostics.iter() {
-		if MarkersByUri.is_empty() {
+	for (Owner, MarkersByURI) in Diagnostics.iter() {
+		if MarkersByURI.is_empty() {
 			continue;
 		}
 
-		let Uris:Vec<String> = MarkersByUri.keys().cloned().collect();
+		let Uris:Vec<String> = MarkersByURI.keys().cloned().collect();
 
-		let ChangedEntries:Vec<serde_json::Value> = MarkersByUri
+		let ChangedEntries:Vec<serde_json::Value> = MarkersByURI
 			.iter()
 			.map(
-				|(Uri, Markers)| serde_json::json!({ "uri": Uri, "markers": Markers }),
+				|(URI, Markers)| serde_json::json!({ "uri": URI, "markers": Markers }),
 			)
 			.collect();
 
@@ -411,7 +411,7 @@ pub async fn Fn(
 		{
 			DiagnosticsOwnerCount += 1;
 
-			DiagnosticsUriCount += MarkersByUri.len();
+			DiagnosticsURICount += MarkersByURI.len();
 		}
 	}
 
@@ -429,9 +429,9 @@ pub async fn Fn(
 		.Markers
 		.GetStatusBarItems();
 
-	for (EntryId, Entry) in StatusBarItems.iter() {
+	for (EntryID, Entry) in StatusBarItems.iter() {
 		let Payload = serde_json::json!({
-			"id": EntryId,
+			"id": EntryID,
 			"itemId": Entry.ItemIdentifier,
 			"extensionId": Entry.ExtensionIdentifier,
 			"name": Entry.Name,
@@ -467,7 +467,7 @@ pub async fn Fn(
 		OutputChannelCount,
 		OutputReplayBytes,
 		DiagnosticsOwnerCount,
-		DiagnosticsUriCount,
+		DiagnosticsURICount,
 		StatusBarCount
 	);
 
@@ -482,7 +482,7 @@ pub async fn Fn(
 		"outputChannels": OutputChannelCount,
 		"outputReplayBytes": OutputReplayBytes,
 		"diagnosticsOwners": DiagnosticsOwnerCount,
-		"diagnosticsUris": DiagnosticsUriCount,
+		"diagnosticsUris": DiagnosticsURICount,
 		"statusBarItems": StatusBarCount,
 	}))
 }
