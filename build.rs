@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 #[derive(Deserialize)]
-struct Toml {
+struct Manifest {
 	package:Package,
 }
 
@@ -31,7 +31,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		println!("cargo:rerun-if-changed=tauri.conf.json5");
 
-		let Version = toml::from_str::<Toml>(&read_to_string("Cargo.toml")?)?
+		let Version = toml::from_str::<Manifest>(&read_to_string("Cargo.toml")?)?
 			.package
 			.version;
 
@@ -75,7 +75,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		// from CARGO_MANIFEST_DIR to find the env file.
 		let TierSchemeAssets = std::env::var("TierSchemeAssets")
 			.unwrap_or_else(|_| {
-				ReadTierValueFromEnvFile("TierSchemeAssets")
+				ReadTierValueFromEnvironmentFile("TierSchemeAssets")
 					.unwrap_or_else(|| "Embedded".into())
 			});
 
@@ -315,7 +315,7 @@ fn PropagatePostHogSentinel() {
 
 	let Enabled = std::env::var("Report").unwrap_or_else(|_| "true".into());
 
-	let DistinctId = std::env::var("Brand").unwrap_or_default();
+	let DistinctID = std::env::var("Brand").unwrap_or_default();
 
 	let Pipe = std::env::var("Pipe")
 		.unwrap_or_else(|_| "http://127.0.0.1:4318".into());
@@ -333,7 +333,7 @@ fn PropagatePostHogSentinel() {
 
 	println!("cargo:rustc-env=Report={Enabled}");
 
-	println!("cargo:rustc-env=Brand={DistinctId}");
+	println!("cargo:rustc-env=Brand={DistinctID}");
 
 	println!("cargo:rustc-env=Pipe={Pipe}");
 
@@ -406,7 +406,7 @@ fn PropagateTierGating() {
 				},
 			};
 
-			ApplyEnvFile(&Full, &Contents);
+			ApplyEnvironmentFile(&Full, &Contents);
 
 			// Stop after the first env file we find - subsequent ones would
 			// duplicate directives (defaults are already emitted upstream).
@@ -417,7 +417,7 @@ fn PropagateTierGating() {
 
 /// Parse a loaded `.env.Land` file body, emitting `rustc-env` overrides and
 /// `rustc-cfg` feature flags for recognised tier values.
-fn ApplyEnvFile(Path:&std::path::Path, Contents:&str) {
+fn ApplyEnvironmentFile(Path:&std::path::Path, Contents:&str) {
 	for Line in Contents.lines() {
 		let Trimmed = Line.trim();
 
@@ -529,7 +529,7 @@ fn EmitTierDefaults() {
 	// out `CocoonManagement.rs` spawn logic via `#[cfg(not(no_node_host))]`.
 	let TierExtensionHost =
 		std::env::var("TierExtensionHost").unwrap_or_else(|_| {
-			ReadTierValueFromEnvFile("TierExtensionHost")
+			ReadTierValueFromEnvironmentFile("TierExtensionHost")
 				.unwrap_or_else(|| "Process".into())
 		});
 
@@ -560,8 +560,8 @@ fn EmitTierFeatures() {
 		("TierAuth", "Auth"),
 	];
 
-	for (EnvKey, FeatureName) in &Mappings {
-		emit_feature_from_tier(EnvKey, FeatureName);
+	for (EnvironmentKey, FeatureName) in &Mappings {
+		emit_feature_from_tier(EnvironmentKey, FeatureName);
 	}
 }
 
@@ -569,9 +569,9 @@ fn EmitTierFeatures() {
 /// active tier — i.e. neither Disabled nor Node. Uses the .env.Land file
 /// first (matching PropagateTierGating semantics), falling back to the
 /// process environment.
-fn emit_feature_from_tier(EnvKey:&str, FeatureName:&str) {
-	let Value = std::env::var(EnvKey).unwrap_or_else(|_| {
-		ReadTierValueFromEnvFile(EnvKey).unwrap_or_default()
+fn emit_feature_from_tier(EnvironmentKey:&str, FeatureName:&str) {
+	let Value = std::env::var(EnvironmentKey).unwrap_or_else(|_| {
+		ReadTierValueFromEnvironmentFile(EnvironmentKey).unwrap_or_default()
 	});
 
 	if Value != "Disabled" && Value != "Node" && !Value.is_empty() {
@@ -684,7 +684,7 @@ fn IsDefaultTierValue(Key:&str, Value:&str) -> bool {
 /// sync with `PropagateTierGating` even when the process env is stale.
 ///
 /// Returns `None` when the env file is absent or the key is not found.
-fn ReadTierValueFromEnvFile(Key:&str) -> Option<String> {
+fn ReadTierValueFromEnvironmentFile(Key:&str) -> Option<String> {
 	let Manifest = std::env::var("CARGO_MANIFEST_DIR").ok()?;
 
 	let ManifestPath = std::path::PathBuf::from(Manifest);
