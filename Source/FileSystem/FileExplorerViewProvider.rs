@@ -3,17 +3,18 @@
 //!
 //! Pull-only: `GetChildren` reads the workspace folders (when `ElementHandle`
 //! is `None`) or the directory the handle points to. `GetTreeItem` builds a
-//! single VS Code-shaped `TreeItemDTO`. Push methods are no-ops because the
+//! single VS Code-shaped `TreeView::DTO::Item::Struct`. Push methods are no-ops because the
 //! provider is read-only and registered directly in `ApplicationState`.
 
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Effect::ApplicationRunTime::ApplicationRunTime as _,
-	Environment::Environment::Environment,
-	Error::CommonError::CommonError,
-	FileSystem::{DTO::FileTypeDTO::FileTypeDTO, ReadDirectory::ReadDirectory},
-	TreeView::TreeViewProvider::TreeViewProvider,
+	Effect::RunTime::Trait as _,
+	Environment,
+	Error::Common,
+	FileSystem::{DTO::Type, ReadDirectory::ReadDirectory},
+	TreeView,
+	TreeView::Provider::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -31,7 +32,7 @@ pub struct Struct {
 	AppicationHandle:AppHandle,
 }
 
-impl Environment for Struct {}
+impl Environment::Trait for Struct {}
 
 impl Struct {
 	/// new.
@@ -44,15 +45,15 @@ impl Struct {
 
 		URI:&Url,
 
-		FileType:FileTypeDTO,
+		FileType:Type::Enum,
 	) -> Value {
 		json!({
 			"handle": URI.to_string(),
 			"label": { "label": Name },
 			// 1 = collapsed, 0 = leaf.
-			"collapsibleState": if FileType == FileTypeDTO::Directory { 1 } else { 0 },
+			"collapsibleState": if FileType == Type::Enum::Directory { 1 } else { 0 },
 			"resourceUri": json!({ "external": URI.to_string() }),
-			"command": if FileType == FileTypeDTO::File {
+			"command": if FileType == Type::Enum::File {
 				Some(json!({
 					"id": "vscode.open",
 					"title": "Open File",
@@ -66,7 +67,7 @@ impl Struct {
 }
 
 #[async_trait]
-impl TreeViewProvider for Struct {
+impl TreeView::Provider::Trait for Struct {
 	// Push methods - no-ops for native providers.
 
 	async fn RegisterTreeDataProvider(
@@ -75,7 +76,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		_Options:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -83,7 +84,7 @@ impl TreeViewProvider for Struct {
 		&self,
 
 		_ViewIdentifier:String,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -95,7 +96,7 @@ impl TreeViewProvider for Struct {
 		_ItemHandle:String,
 
 		_Options:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -105,7 +106,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		_ItemsToRefresh:Option<Value>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -115,7 +116,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		_Message:Option<String>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -127,7 +128,7 @@ impl TreeViewProvider for Struct {
 		_Title:Option<String>,
 
 		_Description:Option<String>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -137,7 +138,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		_BadgeValue:Option<Value>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -149,7 +150,7 @@ impl TreeViewProvider for Struct {
 		_ElementHandle:String,
 
 		_IsExpanded:bool,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"vfs",
 			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
@@ -164,7 +165,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		_SelectedHandles:Vec<String>,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		dev_log!(
 			"vfs",
 			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
@@ -177,7 +178,7 @@ impl TreeViewProvider for Struct {
 		&self,
 
 		_ViewIdentifier:String,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		Ok(json!({ "supported": false }))
 	}
 
@@ -187,7 +188,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		_StateValue:Value,
-	) -> Result<(), CommonError> {
+	) -> Result<(), Common::Enum> {
 		Ok(())
 	}
 
@@ -199,7 +200,7 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		ElementHandle:Option<String>,
-	) -> Result<Vec<Value>, CommonError> {
+	) -> Result<Vec<Value>, Common::Enum> {
 		let RunTime =
 			self.AppicationHandle.state::<Arc<Runtime>>().inner().clone();
 
@@ -208,14 +209,14 @@ impl TreeViewProvider for Struct {
 		let PathToRead = if let Some(Handle) = ElementHandle {
 			Url::parse(&Handle)
 				.map_err(|_| {
-					CommonError::InvalidArgument {
+					Common::Enum::InvalidArgument {
 						ArgumentName:"ElementHandle".into(),
 						Reason:"Handle is not a valid URI".into(),
 					}
 				})?
 				.to_file_path()
 				.map_err(|_| {
-					CommonError::InvalidArgument {
+					Common::Enum::InvalidArgument {
 						ArgumentName:"ElementHandle".into(),
 						Reason:"Handle URI is not a file path".into(),
 					}
@@ -229,7 +230,7 @@ impl TreeViewProvider for Struct {
 					self.CreateTreeItemDTO(
 						&Folder.Name,
 						&Folder.URI,
-						FileTypeDTO::Directory,
+						Type::Enum::Directory,
 					)
 				})
 				.collect();
@@ -239,7 +240,7 @@ impl TreeViewProvider for Struct {
 
 		dev_log!("vfs", "[FileExplorer] GetChildren {}", PathToRead.display());
 
-		let Entries:Vec<(String, FileTypeDTO)> =
+		let Entries:Vec<(String, Type::Enum)> =
 			RunTime.Run(ReadDirectory(PathToRead.clone())).await?;
 
 		Ok(Entries
@@ -260,9 +261,9 @@ impl TreeViewProvider for Struct {
 		_ViewIdentifier:String,
 
 		ElementHandle:String,
-	) -> Result<Value, CommonError> {
+	) -> Result<Value, Common::Enum> {
 		let URI = Url::parse(&ElementHandle).map_err(|Error| {
-			CommonError::InvalidArgument {
+			Common::Enum::InvalidArgument {
 				ArgumentName:"ElementHandle".into(),
 				Reason:Error.to_string(),
 			}
@@ -278,9 +279,9 @@ impl TreeViewProvider for Struct {
 			|| URI.to_file_path().map_or(false, |P| P.is_dir());
 
 		let FileType = if IsDirectory {
-			FileTypeDTO::Directory
+			Type::Enum::Directory
 		} else {
-			FileTypeDTO::File
+			Type::Enum::File
 		};
 
 		Ok(self.CreateTreeItemDTO(&Name, &URI, FileType))
