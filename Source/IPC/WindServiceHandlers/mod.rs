@@ -87,7 +87,7 @@ pub async fn mountain_ipc_invoke(
 	.await
 }
 
-/// Correlated entry point: the `correlationId` that arrived as a sibling of
+/// Correlated entry point: the `correlationID` that arrived as a sibling of
 /// `method`/`params` on the wire. Everything the request will need to be
 /// cancelled keys off this id - see `IPC::Cancellation`.
 pub async fn mountain_ipc_invoke_correlated(
@@ -97,13 +97,13 @@ pub async fn mountain_ipc_invoke_correlated(
 
 	Arguments:Vec<serde_json::Value>,
 
-	CorrelationId:Option<String>,
+	CorrelationID:Option<String>,
 ) -> Result<serde_json::Value, String> {
 	DispatchMatch::mountain_ipc_invoke(
 		ApplicationHandle,
 		command,
 		Arguments,
-		CorrelationId,
+		CorrelationID,
 	)
 	.await
 }

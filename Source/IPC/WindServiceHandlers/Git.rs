@@ -7,9 +7,9 @@
 //! synchronous feature detection.
 //!
 //! Cancellation discipline: every long-running entry point
-//! takes an `operationId`; the spawned PID is registered in
+//! takes an `operationID`; the spawned PID is registered in
 //! `Shared::RunningProcesses` for the duration of the run.
-//! `HandleCancel(operationId)` looks the PID up and
+//! `HandleCancel(operationID)` looks the PID up and
 //! SIGTERMs / `taskkill`s it so the renderer can fire cancel
 //! from a different `tauri::invoke` than the one that started
 //! the operation.

@@ -16,19 +16,21 @@
 //!
 //! This wiring was the "lot of dead code that needs to be connected"
 //! the user flagged - the trait impls were reachable only through
-//! `Environment.Require<dyn SearchProvider>()` / `WorkspaceProvider`
+//! `Environment.Require<dyn Search::Provider::Trait>()` / `Workspace::Provider::Trait`
 //! calls and no IPC handler ever issued those calls.
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 use CommonLibrary::{
-	Search::SearchProvider::SearchProvider,
-	Workspace::WorkspaceProvider::WorkspaceProvider,
+	Search,
+	Search::Provider::Trait as _,
+	Workspace,
+	Workspace::Provider::Trait as _,
 };
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::{
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 		arg_bool,
 		arg_bool_true,
 	},
@@ -40,7 +42,7 @@ use crate::{
 ///
 /// Wire contract (VS Code's `ProxyChannel.toService(search)` path):
 /// positional Arguments = [TextSearchQuery, TextSearchOptions]. The trait
-/// method `SearchProvider::TextSearch` accepts the raw JSON and does
+/// method `Search::Provider::Trait::TextSearch` accepts the raw JSON and does
 /// its own `serde_json::from_value::<TextSearchQuery>` so callers can
 /// keep sending arbitrary shapes - we pass through directly.
 pub async fn SearchFindInFiles(
@@ -94,7 +96,7 @@ pub async fn SearchFindInFiles(
 ///
 /// Wire contract: positional Arguments = [includePattern, excludePattern?,
 /// maxResults?, useIgnoreFiles?, followSymlinks?]. Delegates to
-/// `WorkspaceProvider::FindFilesInWorkspace` which returns `Vec<Url>`;
+/// `Workspace::Provider::Trait::FindFilesInWorkspace` which returns `Vec<Url>`;
 /// we reshape to `Vec<String>` for the renderer.
 pub async fn SearchFindFiles(
 	RunTime:Arc<ApplicationRunTime>,
@@ -122,7 +124,7 @@ pub async fn SearchFindFiles(
 		FollowSymlinks
 	);
 
-	let Urls = RunTime
+	let URLs = RunTime
 		.Environment
 		.FindFilesInWorkspace(
 			IncludePattern,
@@ -134,5 +136,5 @@ pub async fn SearchFindFiles(
 		.await
 		.map_err(|Error| Error.to_string())?;
 
-	Ok(json!(Urls.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()))
+	Ok(json!(URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>()))
 }

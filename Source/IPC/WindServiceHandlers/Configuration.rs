@@ -1,21 +1,24 @@
 //! Configuration, environment, and workbench-configuration handlers.
 
+use CommonLibrary::Configuration::DTO::Target;
+use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 use CommonLibrary::Configuration::DTO::{
-	ConfigurationOverridesDTO as ConfigurationOverridesDTOModule,
-	ConfigurationTarget as ConfigurationTargetModule,
+	Overrides::Struct as Overrides::StructModule,
+	Target::Enum as Target::EnumModule,
 };
 
-type ConfigurationOverridesDTO =
-	ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
+type Overrides::Struct =
+	Overrides::StructModule::Overrides::Struct;
 
-type ConfigurationTarget = ConfigurationTargetModule::ConfigurationTarget;
+type Target::Enum = Target::EnumModule::Target::Enum;
 
 use CommonLibrary::{
-	Configuration::ConfigurationProvider::ConfigurationProvider,
-	Environment::Requires::Requires,
+	Configuration,
+	Configuration::Provider::Trait as _,
+	Environment::Requires,
 };
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -32,12 +35,12 @@ pub async fn ConfigurationGet(
 		.as_str()
 		.ok_or("Configuration key must be a string".to_string())?;
 
-	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
 
 	let value = provider
 		.GetConfigurationValue(
 			Some(key.to_string()),
-			ConfigurationOverridesDTO::default(),
+			Overrides::Struct::default(),
 		)
 		.await
 		.map_err(|Error| format!("Failed to get configuration: {}", Error))?;
@@ -64,14 +67,14 @@ pub async fn ConfigurationUpdate(
 		.ok_or("Missing configuration value".to_string())?
 		.clone();
 
-	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
 
 	provider
 		.UpdateConfigurationValue(
 			key.to_string(),
 			value,
-			ConfigurationTarget::User,
-			ConfigurationOverridesDTO::default(),
+			Target::Enum::User,
+			Overrides::Struct::default(),
 			None,
 		)
 		.await
@@ -90,10 +93,10 @@ pub async fn WorkbenchConfiguration(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
 
 	let config = provider
-		.GetConfigurationValue(None, ConfigurationOverridesDTO::default())
+		.GetConfigurationValue(None, Overrides::Struct::default())
 		.await
 		.map_err(|Error| {
 			format!("Failed to get workbench configuration: {}", Error)

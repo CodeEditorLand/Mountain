@@ -16,6 +16,8 @@
 // `handle_foo(...)` unqualified. Local `use` is scoped to this file only;
 // external callers must spell the full path
 // (`WindServiceHandlers::Utilities::foo`).
+
+use CommonLibrary::Configuration::DTO::Overrides;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use Sky::ReplayEvents::Fn as SkyReplayEvents;
@@ -154,7 +156,7 @@ use Utilities::{
 	},
 	ChannelPriority::Fn as ResolveChannelPriority,
 	FiddeeRoot::Fn as FiddeeRoot,
-	JsonValueHelpers::{
+	JSONValueHelpers::{
 		Fn as v_str,
 		arg_bool,
 		arg_bool_true,
@@ -181,14 +183,9 @@ use Utilities::{
 		Set::Fn as set_userdata_base_dir,
 	},
 };
-use Echo::Task::Priority::Priority as EchoPriority;
+use Echo::Task::Priority::Enum as EchoPriority;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
-// Type aliases for Configuration DTOs to simplify usage
-use CommonLibrary::Configuration::DTO::{
-	ConfigurationOverridesDTO as ConfigurationOverridesDTOModule,
-	ConfigurationTarget as ConfigurationTargetModule,
-};
 
 use super::{
 	Keybinding::Router::route as KeybindingRoute,
@@ -197,30 +194,28 @@ use super::{
 };
 use crate::dev_log;
 
-type ConfigurationOverridesDTO =
-	ConfigurationOverridesDTOModule::ConfigurationOverridesDTO;
-
-type ConfigurationTarget = ConfigurationTargetModule::ConfigurationTarget;
-
 use CommonLibrary::{
-	Command::CommandExecutor::CommandExecutor,
-	Configuration::{
-		ConfigurationInspector::ConfigurationInspector,
-		ConfigurationProvider::ConfigurationProvider,
-	},
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	ExtensionManagement::ExtensionManagementService::ExtensionManagementService,
+	Command::Executor,
+	Command::Executor::Trait as _,
+	Configuration,
+	Configuration::DTO::{Overrides, Target},
+	Configuration::Inspector::Trait as _,
+	Configuration::Provider::Trait as _,
+	Environment::Requires,
+	Error::Common,
+	ExtensionManagement,
+	ExtensionManagement::Service::Trait as _,
 	FileSystem::{
-		FileSystemReader::FileSystemReader,
-		FileSystemWriter::FileSystemWriter,
+		Reader,
+		Writer,
 	},
-	IPC::SkyEvent::SkyEvent,
+	IPC::SkyEvent::Enum,
 	LanguageFeature::{
-		DTO::PositionDTO::PositionDTO,
-		LanguageFeatureProviderRegistry::LanguageFeatureProviderRegistry,
+		DTO::Position::Struct,
+		Registry,
 	},
-	Storage::StorageProvider::StorageProvider,
+	Storage,
+	Storage::Provider::Trait as _,
 };
 
 use crate::{
@@ -352,9 +347,9 @@ enum RouteTier {
 /// shell export (`export TierStorage=Node`) flips routing without a
 /// rebuild. Unrecognised values resolve to Mountain - the safe default
 /// is the native Rust path.
-fn resolve_route_tier(BakedConst:&'static str, EnvKey:&str) -> RouteTier {
+fn resolve_route_tier(BakedConst:&'static str, EnvironmentKey:&str) -> RouteTier {
 	let Resolved =
-		std::env::var(EnvKey).unwrap_or_else(|_| BakedConst.to_string());
+		std::env::var(EnvironmentKey).unwrap_or_else(|_| BakedConst.to_string());
 
 	match Resolved.as_str() {
 		"Node" => RouteTier::Node,
@@ -366,8 +361,8 @@ fn resolve_route_tier(BakedConst:&'static str, EnvKey:&str) -> RouteTier {
 }
 
 #[inline]
-fn tier_routes_to_node(BakedConst:&'static str, EnvKey:&str) -> bool {
-	resolve_route_tier(BakedConst, EnvKey) == RouteTier::Node
+fn tier_routes_to_node(BakedConst:&'static str, EnvironmentKey:&str) -> bool {
+	resolve_route_tier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
 pub async fn mountain_ipc_invoke(
@@ -377,7 +372,7 @@ pub async fn mountain_ipc_invoke(
 
 	Arguments:Vec<Value>,
 
-	CorrelationId:Option<String>,
+	CorrelationID:Option<String>,
 ) -> Result<Value, String> {
 	// Determine high-frequency status first - used to skip OTLP timing,
 	// dev-logs, span emission, and PostHog capture for noisy calls.
@@ -548,12 +543,12 @@ pub async fn mountain_ipc_invoke(
 			// which is opt-in. Errors and warnings are always surfaced.
 			"logger:error" | "logger:critical" => {
 
-				let Msg = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
+				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
 					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
 				);
 
-				match Msg.is_empty() {
-					false => dev_log!("vscode-log", "[ERROR] {}", Msg),
+				match Message.is_empty() {
+					false => dev_log!("vscode-log", "[ERROR] {}", Message),
 
 					true => {},
 				}
@@ -563,12 +558,12 @@ pub async fn mountain_ipc_invoke(
 
 				"logger:warn" => {
 
-				let Msg = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
+				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
 					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
 				);
 
-				match Msg.is_empty() {
-					false => dev_log!("vscode-log", "[WARN] {}", Msg),
+				match Message.is_empty() {
+					false => dev_log!("vscode-log", "[WARN] {}", Message),
 
 					true => {},
 				}
@@ -660,7 +655,7 @@ pub async fn mountain_ipc_invoke(
 	// Tag the pending IPC with its priority lane and submit the entire
 	// dispatch future to Echo. Results flow back through a oneshot channel
 	// so the Tauri caller still awaits a plain `Result<Value, String>`.
-	// Cancellation admission. `CorrelationId` is the id the sender stamped on
+	// Cancellation admission. `CorrelationID` is the id the sender stamped on
 	// the invoke; the `Cancel` envelope names the same id. The gate refuses a
 	// request the envelope already tombstoned, and registers the rest so the
 	// dispatch task can stop at its first boundary and a handler can bind its
@@ -670,7 +665,7 @@ pub async fn mountain_ipc_invoke(
 	// nothing.
 	let Cancellation = crate::IPC::Cancellation::Admit(
 		&ApplicationHandle,
-		CorrelationId.as_deref(),
+		CorrelationID.as_deref(),
 		&command,
 	);
 
@@ -678,7 +673,7 @@ pub async fn mountain_ipc_invoke(
 		return Err("IPC request was cancelled before dispatch".to_string());
 	}
 
-	let DispatchCorrelation = Cancellation.CorrelationId.clone();
+	let DispatchCorrelation = Cancellation.CorrelationID.clone();
 
 	let DispatchToken = Cancellation.Token.clone();
 
@@ -957,13 +952,13 @@ pub async fn mountain_ipc_invoke(
 
 				let Key = arg_string(&Arguments, 0);
 
-				let Inspector:Arc<dyn ConfigurationInspector> =
+				let Inspector:Arc<dyn Configuration::Inspector::Trait> =
 					RunTime.Environment.Require();
 
 				match Inspector
 					.InspectConfigurationValue(
 						Key.clone(),
-						ConfigurationOverridesDTO::default(),
+						Overrides::Struct::default(),
 					)
 					.await
 				{
@@ -1025,7 +1020,7 @@ pub async fn mountain_ipc_invoke(
 			| "logger:debug" | "logger:trace" => {
 				let Level = command.trim_start_matches("logger:");
 
-				let Msg = match Arguments.len() >= 2 {
+				let Message = match Arguments.len() >= 2 {
 					true => {
 						let Tail:Vec<String> = Arguments
 							.iter()
@@ -1048,16 +1043,16 @@ pub async fn mountain_ipc_invoke(
 					},
 				};
 
-				match Msg.is_empty() {
+				match Message.is_empty() {
 					false => {
 						match Level {
 							"error" | "critical" => {
-								dev_log!("vscode-log", "[ERROR] {}", Msg)
+								dev_log!("vscode-log", "[ERROR] {}", Message)
 							},
 
-							"warn" => dev_log!("vscode-log", "[WARN] {}", Msg),
+							"warn" => dev_log!("vscode-log", "[WARN] {}", Message),
 
-							_ => dev_log!("vscode-log", "{}", Msg),
+							_ => dev_log!("vscode-log", "{}", Message),
 						}
 					},
 
@@ -1287,15 +1282,15 @@ pub async fn mountain_ipc_invoke(
 			// `env:asExternalUri` / `env:resolveExternalUri` - VS Code resolves
 			// extension-provided URIs through these before opening them
 			// externally or embedding them in webviews. VS Code's
-			// `Uri.revive()` destructures UriComponents: { scheme, authority,
+			// `URI.revive()` destructures URIComponents: { scheme, authority,
 			// path, query, fragment }.
 			"env:asExternalUri" | "env:resolveExternalUri" => {
-				let UriStr = arg_string(&Arguments, 0);
+				let URIStr = arg_string(&Arguments, 0);
 
 				// Parse the URI into its components so VS Code can
-				// reconstruct the Uri object without
+				// reconstruct the URI object without
 				// undefined fields.
-				let Parsed = UriStr
+				let Parsed = URIStr
 					.parse::<url::Url>()
 					.unwrap_or_else(|_| url::Url::parse("file:///").unwrap());
 
@@ -1305,7 +1300,7 @@ pub async fn mountain_ipc_invoke(
 					"path": Parsed.path(),
 					"query": Parsed.query().unwrap_or(""),
 					"fragment": Parsed.fragment().unwrap_or(""),
-					"uri": UriStr,
+					"uri": URIStr,
 				}))
 			},
 
@@ -1946,17 +1941,17 @@ pub async fn mountain_ipc_invoke(
 			// URL handler
 			// =====================================================================
 			"url:registerExternalUriOpener" => {
-				// Arguments shape (ExtHostUrls.registerExternalUriOpener):
+				// Arguments shape (ExtHostURLs.registerExternalUriOpener):
 				//   [0] opener_id: String
 				//   [1] schemes: String | String[]
 				//   [2] extension_id: String
-				let OpenerId = Arguments
+				let OpenerID = Arguments
 					.first()
 					.and_then(|V| V.as_str())
 					.unwrap_or("")
 					.to_owned();
 
-				let ExtensionId = Arguments
+				let ExtensionID = Arguments
 					.get(2)
 					.and_then(|V| V.as_str())
 					.unwrap_or("")
@@ -1977,28 +1972,28 @@ pub async fn mountain_ipc_invoke(
 				dev_log!(
 					"url",
 					"url:registerExternalUriOpener: id={} ext={} schemes={:?}",
-					OpenerId,
-					ExtensionId,
+					OpenerID,
+					ExtensionID,
 					Schemes
 				);
 
 				{
-					use crate::ApplicationState::State::FeatureState::State::ExternalUriOpenerRegistration;
+					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration;
 
 					let mut Guard = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
-						.ExternalUriOpeners
+						.ExternalURIOpeners
 						.lock();
 
 					for Scheme in Schemes {
 						Guard.insert(
 							Scheme.clone(),
-							ExternalUriOpenerRegistration {
+							ExternalURIOpenerRegistration {
 								Scheme,
-								ExtensionId:ExtensionId.clone(),
-								OpenerId:OpenerId.clone(),
+								ExtensionID:ExtensionID.clone(),
+								OpenerID:OpenerID.clone(),
 							},
 						);
 					}
@@ -2108,11 +2103,11 @@ pub async fn mountain_ipc_invoke(
 
 			// `treeView.reveal(element)` - focus/expand a specific item in the
 			// tree. Emits a Sky event that triggers
-			// `IViewsService.openView(viewId)`.
+			// `IViewsService.openView(viewID)`.
 			"tree.reveal" | "tree:reveal" => {
 				use tauri::Emitter;
 
-				let ViewId = arg_string(&Arguments, 0);
+				let ViewID = arg_string(&Arguments, 0);
 
 				let Handle = arg_string(&Arguments, 1);
 
@@ -2121,14 +2116,14 @@ pub async fn mountain_ipc_invoke(
 				dev_log!(
 					"ipc",
 					"tree.reveal viewId={} handle={}",
-					ViewId,
+					ViewID,
 					Handle
 				);
 
 				let _ = ApplicationHandle.emit(
 					"sky://tree-view/reveal",
 					json!({
-						"viewId": ViewId,
+						"viewId": ViewID,
 						"handle": Handle,
 						"options": Options,
 					}),
@@ -2166,13 +2161,13 @@ pub async fn mountain_ipc_invoke(
 							Payload.get("viewId").and_then(|v| v.as_str()),
 							Payload.get("visible").and_then(|v| v.as_bool()),
 						) {
-							(Some(ViewId), Some(Visible)) => {
+							(Some(ViewID), Some(Visible)) => {
 								RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.TreeViews
-									.SetVisible(ViewId, Visible);
+									.SetVisible(ViewID, Visible);
 							},
 
 							_ => {},
@@ -2235,7 +2230,7 @@ pub async fn mountain_ipc_invoke(
 			// `activeTextEditor.selection` and `onDidChangeTextEditorSelection`
 			// stay live.
 			"sky:editor:selectionChanged" => {
-				let Uri = Arguments
+				let URI = Arguments
 					.first()
 					.and_then(|V| V.get("uri"))
 					.and_then(|V| V.as_str())
@@ -2248,16 +2243,16 @@ pub async fn mountain_ipc_invoke(
 					.cloned()
 					.unwrap_or(Value::Array(Vec::new()));
 
-				dev_log!("model", "[SelectionChanged] uri={}", Uri);
+				dev_log!("model", "[SelectionChanged] uri={}", URI);
 
 				// Store on workspace state
-				match Uri.is_empty() {
+				match URI.is_empty() {
 					false => {
 						RunTime
 							.Environment
 							.ApplicationState
 							.Workspace
-							.SetActiveDocumentURI(Some(Uri.clone()))
+							.SetActiveDocumentURI(Some(URI.clone()))
 					},
 
 					true => {},
@@ -2272,7 +2267,7 @@ pub async fn mountain_ipc_invoke(
 				// Forward to Cocoon - include viewColumn so extensions
 				// calling `activeTextEditor.viewColumn` see the correct
 				// pane number in split-editor layouts.
-				let Payload = json!({ "uri": Uri, "selections": Selections, "viewColumn": ViewColumn });
+				let Payload = json!({ "uri": URI, "selections": Selections, "viewColumn": ViewColumn });
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2296,13 +2291,13 @@ pub async fn mountain_ipc_invoke(
 			"sky:model:contentChanged" => {
 				let Payload = arg_val(&Arguments, 0);
 
-				let Uri = Payload
+				let URI = Payload
 					.get("uri")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				match Uri.is_empty() {
+				match URI.is_empty() {
 					false => {
 						let Content = Payload
 							.get("content")
@@ -2321,24 +2316,24 @@ pub async fn mountain_ipc_invoke(
 							.ApplicationState
 							.Feature
 							.Documents
-							.Get(&Uri)
+							.Get(&URI)
 						{
-							Some(mut Doc) => {
-								Doc.Version = Version;
+							Some(mut Document) => {
+								Document.Version = Version;
 
-								Doc.Lines = Content
+								Document.Lines = Content
 									.lines()
 									.map(|L| L.to_owned())
 									.collect();
 
-								Doc.IsDirty = true;
+								Document.IsDirty = true;
 
 								RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.Documents
-									.AddOrUpdate(Uri.clone(), Doc);
+									.AddOrUpdate(URI.clone(), Document);
 							},
 
 							None => {},
@@ -2347,7 +2342,7 @@ pub async fn mountain_ipc_invoke(
 						// Notify Cocoon so onDidChangeTextDocument fires in
 						// extensions.
 						let Payload2 = json!([
-							{ "external": Uri.clone(), "$mid": 1 },
+							{ "external": URI.clone(), "$mid": 1 },
 
 							{ "content": Content, "versionId": Version, "isDirty": true, "changes": [] }
 						]);
@@ -2373,21 +2368,21 @@ pub async fn mountain_ipc_invoke(
 
 				let Payload = arg_val(&Arguments, 0);
 
-				let Uri = Payload
+				let URI = Payload
 					.get("uri")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				dev_log!("model", "[ActiveEditorChanged] uri={}", Uri);
+				dev_log!("model", "[ActiveEditorChanged] uri={}", URI);
 
-				match Uri.is_empty() {
+				match URI.is_empty() {
 					false => {
 						RunTime
 							.Environment
 							.ApplicationState
 							.Workspace
-							.SetActiveDocumentURI(Some(Uri.clone()))
+							.SetActiveDocumentURI(Some(URI.clone()))
 					},
 
 					true => {},
@@ -2414,21 +2409,21 @@ pub async fn mountain_ipc_invoke(
 				// active editor so extensions that gate on the language
 				// type (e.g. Rust Analyzer, ESLint, Prettier) activate
 				// without needing an explicit `$activateByEvent` call from
-				// the workbench. The languageId is looked up from the
+				// the workbench. The languageID is looked up from the
 				// in-memory document registry; unknown URIs are skipped.
-				match Uri.is_empty() {
+				match URI.is_empty() {
 					false => {
 						match RunTime
 							.Environment
 							.ApplicationState
 							.Feature
 							.Documents
-							.Get(&Uri)
-							.map(|Doc| Doc.LanguageIdentifier.clone())
+							.Get(&URI)
+							.map(|Document| Document.LanguageIdentifier.clone())
 						{
-							Some(LanguageId) => {
-								match LanguageId.is_empty()
-									|| LanguageId == "plaintext"
+							Some(LanguageID) => {
+								match LanguageID.is_empty()
+									|| LanguageID == "plaintext"
 								{
 									true => {},
 
@@ -2437,8 +2432,8 @@ pub async fn mountain_ipc_invoke(
 											"extensions",
 											"onLanguage:{} activation for \
 											 uri={}",
-											LanguageId,
-											Uri
+											LanguageID,
+											URI
 										);
 
 										let _ = crate::Vine::Client::SendNotification::Fn(
@@ -2446,7 +2441,7 @@ pub async fn mountain_ipc_invoke(
 
 												"$activateByEvent".to_string(),
 
-												json!({ "activationEvent": format!("onLanguage:{}", LanguageId) }),
+												json!({ "activationEvent": format!("onLanguage:{}", LanguageID) }),
 											)
 											.await;
 									},
@@ -2631,13 +2626,13 @@ pub async fn mountain_ipc_invoke(
 			"language:provideInlineCompletions" => {
 				let Payload = arg_val(&Arguments, 0);
 
-				let UriStr = Payload
+				let URIStr = Payload
 					.get("uri")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				match UriStr.is_empty() {
+				match URIStr.is_empty() {
 					true => Ok(json!({ "items": [] })),
 
 					false => {
@@ -2662,9 +2657,9 @@ pub async fn mountain_ipc_invoke(
 							.cloned()
 							.unwrap_or_else(|| json!({ "triggerKind": 0 }));
 
-						match url::Url::parse(&UriStr) {
-							Ok(Uri) => {
-								let Position = PositionDTO {
+						match url::Url::parse(&URIStr) {
+							Ok(URI) => {
+								let Position = Position::Struct {
 									LineNumber:Line as u32,
 
 									Column:Character as u32,
@@ -2673,7 +2668,7 @@ pub async fn mountain_ipc_invoke(
 								match RunTime
 									.Environment
 									.ProvideInlineCompletionItems(
-										Uri, Position, Context,
+										URI, Position, Context,
 									)
 									.await
 								{
@@ -2719,22 +2714,22 @@ pub async fn mountain_ipc_invoke(
 			// matching watch sender to cancel the in-flight provider
 			// forward instead of computing a result nobody is waiting for.
 			"language:cancelRequest" => {
-				let RequestId = Arguments
+				let RequestID = Arguments
 					.first()
 					.and_then(|v| v.get("requestId"))
 					.and_then(|v| v.as_str())
 					.unwrap_or("");
 
-				dev_log!("language", "[cancelRequest] requestId={}", RequestId);
+				dev_log!("language", "[cancelRequest] requestId={}", RequestID);
 
-				match RequestId.is_empty() {
+				match RequestID.is_empty() {
 					false => {
 						match RunTime
 							.Environment
 							.ApplicationState
 							.Feature
 							.LanguageProviderCancellations
-							.remove(RequestId)
+							.remove(RequestID)
 						{
 							Some(Sender) => {
 								let _ = Sender.1.send(true);
@@ -2742,7 +2737,7 @@ pub async fn mountain_ipc_invoke(
 								dev_log!(
 									"language",
 									"[cancelRequest] cancelled requestId={}",
-									RequestId
+									RequestID
 								);
 							},
 
@@ -2750,7 +2745,7 @@ pub async fn mountain_ipc_invoke(
 								dev_log!(
 									"language",
 									"[cancelRequest] requestId={} not found",
-									RequestId
+									RequestID
 								);
 							},
 						}
@@ -2806,10 +2801,10 @@ pub async fn mountain_ipc_invoke(
 						.and_then(Value::as_array)
 					{
 						for Entry in Contributed {
-							if let Some(Id) =
+							if let Some(ID) =
 								Entry.get("id").and_then(Value::as_str)
 							{
-								Languages.push(Id.to_string());
+								Languages.push(ID.to_string());
 							}
 						}
 					}
@@ -2943,11 +2938,11 @@ pub async fn mountain_ipc_invoke(
 			"debug:startDebugging" => {
 				let _ = TIER_DEBUG;
 
-				let FolderUriStr = arg_string_or(&Arguments, 0, "");
+				let FolderURIStr = arg_string_or(&Arguments, 0, "");
 
 				let Config = arg_val(&Arguments, 1);
 
-				let DebugStartParams = json!([FolderUriStr, Config]);
+				let DebugStartParams = json!([FolderURIStr, Config]);
 
 				let StartEffect = crate::Track::Effect::CreateEffectForRequest::Debug::CreateEffect::<tauri::Wry>(
 						"Debug.Start",
@@ -3004,7 +2999,7 @@ pub async fn mountain_ipc_invoke(
 							> = RawBreakpoints
 								.iter()
 								.filter_map(|Raw| {
-									let Id = Raw
+									let ID = Raw
 										.get("id")
 										.or_else(|| Raw.get("Id"))
 										.and_then(serde_json::Value::as_str)
@@ -3017,7 +3012,7 @@ pub async fn mountain_ipc_invoke(
 										.unwrap_or("source")
 										.to_string();
 
-									let Uri = Raw
+									let URI = Raw
 										.get("uri")
 										.or_else(|| Raw.get("source").and_then(|S| S.get("uri")))
 										.and_then(serde_json::Value::as_str)
@@ -3037,9 +3032,9 @@ pub async fn mountain_ipc_invoke(
 
 									Some(
 											crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
-												id:Id,
+												id:ID,
 												kind:Kind,
-												uri:Uri,
+												uri:URI,
 												line:Line,
 												column:Column,
 												enabled:Enabled,
@@ -3099,26 +3094,26 @@ pub async fn mountain_ipc_invoke(
 				let _ = TIER_DEBUG;
 
 				match Arguments.first() {
-					Some(serde_json::Value::Array(RawIds)) => {
-						let Ids:Vec<String> = RawIds
+					Some(serde_json::Value::Array(RawIDs)) => {
+						let IDs:Vec<String> = RawIDs
 							.iter()
 							.filter_map(|V| V.as_str().map(str::to_string))
 							.collect();
 
-						match Ids.is_empty() {
+						match IDs.is_empty() {
 							false => {
 								RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.Debug
-									.RemoveBreakpoints(&Ids);
+									.RemoveBreakpoints(&IDs);
 
 								let _ = ApplicationHandle.emit(
 									"sky://debug/breakpointsChanged",
 									json!({
 										"added": [],
-										"removed": RawIds,
+										"removed": RawIDs,
 										"changed": [],
 									}),
 								);
@@ -3152,10 +3147,10 @@ pub async fn mountain_ipc_invoke(
 			// or null if the ID is unknown (task already ended or never
 			// started via Mountain's gRPC path).
 			"tasks:getTaskExecution" => {
-				let Id = arg_u64(&Arguments, 0);
+				let ID = arg_u64(&Arguments, 0);
 
 				let Result =
-					RunTime.Environment.ApplicationState.Feature.Tasks.Get(Id);
+					RunTime.Environment.ApplicationState.Feature.Tasks.Get(ID);
 
 				Ok(Result.unwrap_or(Value::Null))
 			},
@@ -3239,7 +3234,7 @@ pub async fn mountain_ipc_invoke(
 						},
 					}
 				} else {
-					match CommonLibrary::IPC::Channel::Channel::from_str(
+					match CommonLibrary::IPC::Channel::Enum::from_str(
 						&command,
 					) {
 						Ok(KnownChannel) => {

@@ -2,13 +2,14 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Command::CommandExecutor::CommandExecutor;
+use CommonLibrary::Command::Executor;
+use CommonLibrary::Command::Executor::Trait as _;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-/// Execute a command by ID, dispatching to Mountain's CommandExecutor.
+/// Execute a command by ID, dispatching to Mountain's `Command::Executor::Trait`.
 /// Emits `sky://commands/executed` after dispatch so subscribers of
 /// `vscode.commands.onDidExecuteCommand` (telemetry collectors, vim,
 /// gitlens) observe every command that runs through Mountain.
@@ -17,7 +18,7 @@ pub async fn CommandsExecute(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let CommandId = Arguments
+	let CommandID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
 		.ok_or_else(|| {
@@ -30,11 +31,11 @@ pub async fn CommandsExecute(
 
 	let Argument = CommandArgs.first().cloned().unwrap_or(Value::Null);
 
-	dev_log!("ipc", "commands:execute id={}", CommandId);
+	dev_log!("ipc", "commands:execute id={}", CommandID);
 
 	let Result = RunTime
 		.Environment
-		.ExecuteCommand(CommandId.clone(), Argument)
+		.ExecuteCommand(CommandID.clone(), Argument)
 		.await
 		.map_err(|Error| format!("commands:execute failed: {}", Error));
 
@@ -42,7 +43,7 @@ pub async fn CommandsExecute(
 	// Fire-and-forget; failure is non-fatal.
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		"sky://commands/executed",
-		json!({ "command": CommandId, "arguments": CommandArgs }),
+		json!({ "command": CommandID, "arguments": CommandArgs }),
 	);
 
 	Result
