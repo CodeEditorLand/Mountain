@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 use tauri::Manager;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_u64_or,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64_or,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
