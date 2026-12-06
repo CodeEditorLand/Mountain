@@ -7,7 +7,7 @@
 
 use std::{collections::HashMap, fs, path::Path};
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::Value;
 
 use crate::{
@@ -18,7 +18,7 @@ use crate::{
 /// Public entry point for this module.
 pub fn Fn(
 	StorageFilePath:&Path,
-) -> Result<HashMap<String, Value>, CommonError> {
+) -> Result<HashMap<String, Value>, Common::Enum> {
 	if !StorageFilePath.exists() {
 		dev_log!(
 			"storage",
@@ -30,7 +30,7 @@ pub fn Fn(
 	}
 
 	let Content = fs::read_to_string(StorageFilePath).map_err(|E| {
-		CommonError::FileSystemIO {
+		Common::Enum::FileSystemIO {
 			Path:StorageFilePath.to_path_buf(),
 			Description:format!("Failed to read memento file: {}", E),
 		}
@@ -39,7 +39,7 @@ pub fn Fn(
 	serde_json::from_str(&Content).map_err(|E| {
 		CreateCorruptedBackup::Fn(StorageFilePath, &Content);
 
-		CommonError::SerializationError {
+		Common::Enum::SerializationError {
 			Description:format!(
 				"Failed to parse memento JSON from '{}': {}",
 				StorageFilePath.display(),
