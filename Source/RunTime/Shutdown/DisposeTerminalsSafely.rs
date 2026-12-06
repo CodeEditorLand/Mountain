@@ -1,20 +1,21 @@
-//! Dispose every active PTY through `TerminalProvider::DisposeTerminal`.
+//! Dispose every active PTY through `Terminal::Provider::Trait::DisposeTerminal`.
 //! Errors per terminal are collected; the loop never aborts early.
 
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	Terminal::TerminalProvider::TerminalProvider as TerminalProviderTrait,
+	Environment::Requires,
+	Error::Common,
+	Terminal,
+	Terminal::Provider::Trait as _,
 };
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
 	/// Disposes terminals safely.
-	pub async fn DisposeTerminalsSafely(&self) -> Result<(), CommonError> {
-		let TerminalProvider:Arc<dyn TerminalProviderTrait> =
+	pub async fn DisposeTerminalsSafely(&self) -> Result<(), Common::Enum> {
+		let Capability:Arc<dyn Terminal::Provider::Trait> =
 			self.Environment.Require();
 
 		let TerminalIdentifiers:Vec<u64> = {
@@ -32,7 +33,7 @@ impl ApplicationRunTime {
 		let mut DisposalErrors:Vec<String> = Vec::new();
 
 		for Identifier in TerminalIdentifiers {
-			match TerminalProvider.DisposeTerminal(Identifier).await {
+			match Capability.DisposeTerminal(Identifier).await {
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
@@ -58,7 +59,7 @@ impl ApplicationRunTime {
 		}
 
 		if !DisposalErrors.is_empty() {
-			Err(CommonError::Unknown {
+			Err(Common::Enum::Unknown {
 				Description:format!(
 					"Terminal disposal completed with {} errors: {:?}",
 					DisposalErrors.len(),

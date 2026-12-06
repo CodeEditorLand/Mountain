@@ -7,17 +7,18 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires::Requires,
-	Error::CommonError::CommonError,
-	IPC::IPCProvider::IPCProvider,
+	Environment::Requires,
+	Error::Common,
+	IPC,
+	IPC::Provider::Trait as _,
 };
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
 	/// Shutdowns cocoon with retry.
-	pub async fn ShutdownCocoonWithRetry(&self) -> Result<(), CommonError> {
-		let IPCProvider:Arc<dyn IPCProvider> = self.Environment.Require();
+	pub async fn ShutdownCocoonWithRetry(&self) -> Result<(), Common::Enum> {
+		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Environment.Require();
 
 		let MaximumAttempts = 3;
 
@@ -25,7 +26,7 @@ impl ApplicationRunTime {
 
 		let mut GracefulOk = false;
 
-		let mut LastError:Option<CommonError> = None;
+		let mut LastError:Option<Common::Enum> = None;
 
 		while Attempts < MaximumAttempts {
 			match IPCProvider
@@ -82,7 +83,7 @@ impl ApplicationRunTime {
 			Ok(())
 		} else {
 			Err(LastError.unwrap_or_else(|| {
-				CommonError::Unknown {
+				Common::Enum::Unknown {
 					Description:"Failed to shutdown Cocoon after maximum \
 					             retries"
 						.to_string(),

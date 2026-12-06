@@ -1,13 +1,13 @@
 //! Persist the global memento to disk before the runtime tears down. Creates
 //! the parent directory if missing.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
 	/// Saves application state.
-	pub async fn SaveApplicationState(&self) -> Result<(), CommonError> {
+	pub async fn SaveApplicationState(&self) -> Result<(), Common::Enum> {
 		dev_log!(
 			"lifecycle",
 			"[ApplicationRunTime] Saving application state..."
@@ -26,7 +26,7 @@ impl ApplicationRunTime {
 		if let Some(Parent) = GlobalMementoPath.parent() {
 			if !Parent.exists() {
 				std::fs::create_dir_all(Parent).map_err(|E| {
-					CommonError::FileSystemIO {
+					Common::Enum::FileSystemIO {
 						Path:Parent.to_path_buf(),
 						Description:E.to_string(),
 					}
@@ -36,11 +36,11 @@ impl ApplicationRunTime {
 
 		let MementoJSON = serde_json::to_string_pretty(&*GlobalMementoGuard)
 			.map_err(|E| {
-				CommonError::SerializationError { Description:E.to_string() }
+				Common::Enum::SerializationError { Description:E.to_string() }
 			})?;
 
 		std::fs::write(&GlobalMementoPath, MementoJSON).map_err(|E| {
-			CommonError::FileSystemIO {
+			Common::Enum::FileSystemIO {
 				Path:GlobalMementoPath.clone(),
 				Description:E.to_string(),
 			}

@@ -2,13 +2,13 @@
 //! Cocoon retry → terminal disposal → state save → flush. Errors collected
 //! into one summary instead of crashing.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
 	/// Shutdowns with recovery.
-	pub async fn ShutdownWithRecovery(&self) -> Result<(), CommonError> {
+	pub async fn ShutdownWithRecovery(&self) -> Result<(), Common::Enum> {
 		dev_log!(
 			"lifecycle",
 			"[ApplicationRunTime] Initiating robust shutdown with recovery..."
@@ -78,7 +78,7 @@ impl ApplicationRunTime {
 		self.FlushPendingOperations().await;
 
 		if !ShutdownErrors.is_empty() {
-			Err(CommonError::Unknown {
+			Err(Common::Enum::Unknown {
 				Description:format!(
 					"Shutdown completed with {} errors: {:?}",
 					ShutdownErrors.len(),

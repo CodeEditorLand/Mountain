@@ -1,7 +1,7 @@
 //! Drain pending UI requests, replying with a "shutting down" error to each
 //! awaiting caller so they unblock cleanly.
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
@@ -21,7 +21,7 @@ impl ApplicationRunTime {
 			.lock();
 
 		for (_RequestIdentifier, Sender) in PendingRequestsGuard.drain() {
-			let _ = Sender.send(Err(CommonError::Unknown {
+			let _ = Sender.send(Err(Common::Enum::Unknown {
 				Description:"Application shutting down".to_string(),
 			}));
 		}
