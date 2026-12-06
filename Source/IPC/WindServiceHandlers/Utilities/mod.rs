@@ -1,5 +1,5 @@
 //! Utilities for Wind handlers - one `pub fn Fn` per atomic file.
-//! Shared-state modules (ApplicationRoot, LocalhostUrl, UserdataDir,
+//! Shared-state modules (ApplicationRoot, LocalhostURL, UserdataDir,
 //! RecentlyOpened) are directory modules; `#[path]` overrides are required
 //! because the old .rs files still exist in the same directory.
 
@@ -10,10 +10,10 @@ pub mod ChannelPriority;
 
 pub mod FiddeeRoot;
 
-pub mod JsonValueHelpers;
+pub mod JSONValueHelpers;
 
-#[path = "LocalhostUrl/mod.rs"]
-pub mod LocalhostUrl;
+#[path = "LocalhostURL/mod.rs"]
+pub mod LocalhostURL;
 
 pub mod MetadataEncoding;
 

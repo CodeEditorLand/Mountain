@@ -1,4 +1,4 @@
-//! Converts VS Code `Uri`-shaped arguments to platform-native paths.
+//! Converts VS Code `URI`-shaped arguments to platform-native paths.
 //! Co-locates percent-decoding, userdata remapping, and `/Static/Application`
 //! rewriting because each is a private helper of `extract_path_from_arg`.
 //! Percent-decoding is also re-exported for callers outside the VFS path
@@ -18,12 +18,12 @@ use crate::dev_log;
 ///
 /// Windows URI paths have a leading slash: `/C:/Users/...` → strip it.
 /// Unix paths start with `/` normally.
-pub fn Fn(Arg:&Value) -> Result<String, String> {
-	if let Some(Path) = Arg.as_str() {
+pub fn Fn(Argument:&Value) -> Result<String, String> {
+	if let Some(Path) = Argument.as_str() {
 		return Ok(normalize_uri_path(Path));
 	}
 
-	if let Some(Object) = Arg.as_object() {
+	if let Some(Object) = Argument.as_object() {
 		if let Some(FsPath) = Object.get("fsPath").and_then(|V| V.as_str()) {
 			if !FsPath.is_empty() {
 				return Ok(FsPath.to_string());
@@ -190,23 +190,23 @@ mod tests {
 
 	#[test]
 	fn test_fspath_preferred_over_path() {
-		let Arg = json!({ "fsPath": "/tmp/from-fspath.txt", "path": "/tmp/from-path.txt" });
+		let Argument = json!({ "fsPath": "/tmp/from-fspath.txt", "path": "/tmp/from-path.txt" });
 
-		assert_eq!(Fn(&Arg).unwrap(), "/tmp/from-fspath.txt");
+		assert_eq!(Fn(&Argument).unwrap(), "/tmp/from-fspath.txt");
 	}
 
 	#[test]
 	fn test_path_percent_decoding() {
-		let Arg = json!({ "path": "/tmp/caf%C3%A9%20menu.txt" });
+		let Argument = json!({ "path": "/tmp/caf%C3%A9%20menu.txt" });
 
-		assert_eq!(Fn(&Arg).unwrap(), "/tmp/café menu.txt");
+		assert_eq!(Fn(&Argument).unwrap(), "/tmp/café menu.txt");
 	}
 
 	#[test]
 	fn test_external_strips_file_scheme() {
-		let Arg = json!({ "external": "file:///x" });
+		let Argument = json!({ "external": "file:///x" });
 
-		assert_eq!(Fn(&Arg).unwrap(), "/x");
+		assert_eq!(Fn(&Argument).unwrap(), "/x");
 	}
 
 	#[test]

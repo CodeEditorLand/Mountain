@@ -3,23 +3,23 @@
 //! back to `Priority::Normal` so unclassified callers don't starve the
 //! high-priority queue.
 
-use Echo::Task::Priority::Priority as EchoPriority;
+use Echo::Task::Priority::Enum as EchoPriority;
 
 pub fn Fn(Command:&str) -> EchoPriority {
 	use std::str::FromStr;
 
-	match CommonLibrary::IPC::Channel::Channel::from_str(Command) {
+	match CommonLibrary::IPC::Channel::Enum::from_str(Command) {
 		Ok(Channel) => {
 			match Channel.Priority() {
-				CommonLibrary::IPC::Channel::ChannelPriority::High => {
+				CommonLibrary::IPC::Channel::EnumPriority::High => {
 					EchoPriority::High
 				},
 
-				CommonLibrary::IPC::Channel::ChannelPriority::Normal => {
+				CommonLibrary::IPC::Channel::EnumPriority::Normal => {
 					EchoPriority::Normal
 				},
 
-				CommonLibrary::IPC::Channel::ChannelPriority::Low => {
+				CommonLibrary::IPC::Channel::EnumPriority::Low => {
 					EchoPriority::Low
 				},
 			}

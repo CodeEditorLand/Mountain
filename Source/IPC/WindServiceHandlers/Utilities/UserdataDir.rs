@@ -19,8 +19,8 @@ pub fn set_userdata_base_dir(Path:String) {
 }
 
 pub fn get_userdata_base_dir() -> String {
-	if let Some(Dir) = USERDATA_BASE_DIR.get() {
-		return Dir.clone();
+	if let Some(Directory) = USERDATA_BASE_DIR.get() {
+		return Directory.clone();
 	}
 
 	if let Ok(Home) = std::env::var("HOME") {
@@ -57,12 +57,12 @@ pub fn ensure_userdata_dirs() {
 		),
 	];
 
-	for Dir in &Dirs {
-		if let Err(E) = std::fs::create_dir_all(Dir) {
+	for Directory in &Dirs {
+		if let Err(E) = std::fs::create_dir_all(Directory) {
 			dev_log!(
 				"lifecycle",
 				"Failed to create userdata dir {}: {}",
-				Dir,
+				Directory,
 				E
 			);
 		}

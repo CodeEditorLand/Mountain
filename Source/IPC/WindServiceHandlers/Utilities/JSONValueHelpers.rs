@@ -1,5 +1,5 @@
 //! Serde-Value helpers shared across Wind handlers. `v_str` (`Fn`) extracts a
-//! string from either a raw JSON string or a VS Code `UriComponents` object
+//! string from either a raw JSON string or a VS Code `URIComponents` object
 //! (`external` / `path` field). The `arg_*` family extracts typed scalars
 //! from `&[Value]` (Wind handler argument lists) at a given position index.
 //! Any new cross-cutting coercer for both shapes belongs here.
