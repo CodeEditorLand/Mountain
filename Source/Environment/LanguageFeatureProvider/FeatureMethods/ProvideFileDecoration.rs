@@ -4,8 +4,8 @@
 //! for a resource URI.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use serde_json::{Value, json};
 use url::Url;
@@ -14,11 +14,11 @@ pub(crate) async fn Fn(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	resource_uri:Url,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&resource_uri,
-		ProviderType::FileDecoration,
+		ProviderType::Enum::FileDecoration,
 	)
 	.await?;
 

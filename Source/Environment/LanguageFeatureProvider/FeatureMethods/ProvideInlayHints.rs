@@ -2,8 +2,8 @@
 //! `InlayHint` provider in its owning sidecar.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use serde_json::{Value, json};
 use url::Url;
@@ -14,11 +14,11 @@ pub(crate) async fn Fn(
 	document_uri:Url,
 
 	range_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::InlayHint,
+		ProviderType::Enum::InlayHint,
 	)
 	.await?;
 

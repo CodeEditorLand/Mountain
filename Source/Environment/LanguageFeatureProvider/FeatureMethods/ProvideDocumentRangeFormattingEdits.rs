@@ -2,10 +2,10 @@
 //! `DocumentRangeFormatting` provider and deserialising to `Vec<TextEditDTO>`.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		ProviderType::ProviderType,
-		TextEditDTO::TextEditDTO,
+		ProviderType::Enum::ProviderType,
+		TextEdit,
 	},
 };
 use serde_json::{Value, json};
@@ -19,11 +19,11 @@ pub(crate) async fn Fn(
 	range_dto:Value,
 
 	options_dto:Value,
-) -> Result<Option<Vec<TextEditDTO>>, CommonError> {
+) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::DocumentRangeFormatting,
+		ProviderType::Enum::DocumentRangeFormatting,
 	)
 	.await?;
 
@@ -45,9 +45,9 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				serde_json::from_value(response).map_err(|error| {
-					CommonError::SerializationError {
+					Common::Enum::SerializationError {
 						Description:format!(
-							"Failed to deserialize Vec<TextEditDTO>: {}",
+							"Failed to deserialize Vec<TextEdit::Struct>: {}",
 							error
 						),
 					}

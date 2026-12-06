@@ -2,8 +2,8 @@
 //! matching `CallHierarchy` provider, resolved from the item's URI.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use serde_json::{Value, json};
 use url::Url;
@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	let uri_str = item_dto.get("uri").and_then(|u| u.as_str()).unwrap_or("");
 
 	let document_uri = Url::parse(uri_str)
@@ -21,7 +21,7 @@ pub(crate) async fn Fn(
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::CallHierarchy,
+		ProviderType::Enum::CallHierarchy,
 	)
 	.await?;
 

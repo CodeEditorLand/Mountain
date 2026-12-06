@@ -4,8 +4,8 @@
 //! completions (GitHub Copilot, Roo Code, Continue, etc.).
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use serde_json::{Value, json};
 use url::Url;
@@ -15,14 +15,14 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:CommonLibrary::LanguageFeature::DTO::PositionDTO::PositionDTO,
+	position_dto:CommonLibrary::LanguageFeature::DTO::Position::Struct,
 
 	context_dto:Value,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::InlineCompletion,
+		ProviderType::Enum::InlineCompletion,
 	)
 	.await?;
 

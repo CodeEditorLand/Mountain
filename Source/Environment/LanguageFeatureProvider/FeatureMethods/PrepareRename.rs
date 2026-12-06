@@ -2,10 +2,10 @@
 //! invoking the matching `Rename` provider in its owning sidecar.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		PositionDTO::PositionDTO,
-		ProviderType::ProviderType,
+		Position,
+		ProviderType::Enum::ProviderType,
 	},
 };
 use serde_json::{Value, json};
@@ -16,12 +16,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Value>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::Rename,
+		ProviderType::Enum::Rename,
 	)
 	.await?;
 

@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Error::CommonError::CommonError;
+use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tokio::sync::watch;
 use ::Vine::{Client::SendRequest::FnCancellable, Error::VineError};
@@ -33,11 +33,11 @@ pub(crate) async fn Fn(
 	registration:&ProviderRegistrationDTO,
 
 	arguments:Vec<Value>,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	let rpc_method =
-		format!("$provide{}", registration.ProviderType.to_string());
+		format!("$provide{}", registration.ProviderType::Enum.to_string());
 
-	// Extract renderer-supplied requestId from the fourth argument if present.
+	// Extract renderer-supplied requestID from the fourth argument if present.
 	let RequestIdentifier = arguments
 		.get(3)
 		.and_then(|v| v.as_str())
@@ -93,13 +93,13 @@ pub(crate) async fn ForwardCancellable(
 	Cancellations:Arc<DashMap<String, watch::Sender<bool>>>,
 
 	RequestIdentifier:Option<String>,
-) -> Result<Value, CommonError> {
+) -> Result<Value, Common::Enum> {
 	let (CancelSender, CancelReceiver) = watch::channel(false);
 
 	// If the renderer provided a request identifier, register the sender
 	// so that `language:cancelRequest` can trigger cancellation externally.
-	if let Some(ref Id) = RequestIdentifier {
-		Cancellations.insert(Id.clone(), CancelSender.clone());
+	if let Some(ref ID) = RequestIdentifier {
+		Cancellations.insert(ID.clone(), CancelSender.clone());
 	}
 
 	let MethodForLog = Method.clone();
@@ -124,8 +124,8 @@ pub(crate) async fn ForwardCancellable(
 	Guard.Armed = false;
 
 	// Remove the cancellation entry now that the forward has finished.
-	if let Some(ref Id) = RequestIdentifier {
-		Cancellations.remove(Id);
+	if let Some(ref ID) = RequestIdentifier {
+		Cancellations.remove(ID);
 	}
 
 	match Outcome {
@@ -135,7 +135,7 @@ pub(crate) async fn ForwardCancellable(
 			SideCarIdentifier,
 			MethodName,
 		})) => {
-			Err(CommonError::IPCError {
+			Err(Common::Enum::IPCError {
 				Description:format!(
 					"request canceled: {}::{}",
 					SideCarIdentifier, MethodName
@@ -144,7 +144,7 @@ pub(crate) async fn ForwardCancellable(
 		},
 
 		Ok(Err(Error)) => {
-			Err(CommonError::IPCError { Description:Error.to_string() })
+			Err(Common::Enum::IPCError { Description:Error.to_string() })
 		},
 
 		Err(JoinError) => {
@@ -157,7 +157,7 @@ pub(crate) async fn ForwardCancellable(
 				JoinError
 			);
 
-			Err(CommonError::IPCError {
+			Err(Common::Enum::IPCError {
 				Description:format!("forward task join error: {}", JoinError),
 			})
 		},

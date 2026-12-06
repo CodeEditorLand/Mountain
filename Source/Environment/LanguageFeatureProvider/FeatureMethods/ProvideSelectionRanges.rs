@@ -2,10 +2,10 @@
 //! `SelectionRange` provider in its owning sidecar.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		PositionDTO::PositionDTO,
-		ProviderType::ProviderType,
+		Position,
+		ProviderType::Enum::ProviderType,
 	},
 };
 use serde_json::{Value, json};
@@ -16,12 +16,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	positions:Vec<PositionDTO>,
-) -> Result<Option<Value>, CommonError> {
+	positions:Vec<Position::Struct>,
+) -> Result<Option<Value>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::SelectionRange,
+		ProviderType::Enum::SelectionRange,
 	)
 	.await?;
 

@@ -3,8 +3,8 @@
 //! `WorkspaceSymbol` provider is invoked.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
-	LanguageFeature::DTO::ProviderType::ProviderType,
+	Error::Common,
+	LanguageFeature::DTO::ProviderType::Enum,
 };
 use serde_json::{Value, json};
 
@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
-) -> Result<Option<Value>, CommonError> {
+) -> Result<Option<Value>, Common::Enum> {
 	// Workspace symbols don't have a specific document URI - use a dummy
 	// lookup. The provider is registered globally, so we pick the first
 	// WorkspaceSymbol provider.
@@ -26,7 +26,7 @@ pub(crate) async fn Fn(
 
 		providers
 			.values()
-			.find(|p| p.ProviderType == ProviderType::WorkspaceSymbol)
+			.find(|p| p.ProviderType::Enum == ProviderType::Enum::WorkspaceSymbol)
 			.cloned()
 	};
 

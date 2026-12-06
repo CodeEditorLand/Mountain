@@ -2,12 +2,12 @@
 //! `Completion` provider and deserialising the result to `CompletionListDTO`.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		CompletionContextDTO::CompletionContextDTO,
-		CompletionListDTO::CompletionListDTO,
-		PositionDTO::PositionDTO,
-		ProviderType::ProviderType,
+		CompletionContext,
+		CompletionList,
+		Position,
+		ProviderType::Enum::ProviderType,
 	},
 };
 use serde_json::{Value, json};
@@ -18,16 +18,16 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
+	position_dto:Position::Struct,
 
-	context_dto:CompletionContextDTO,
+	context_dto:CompletionContext::Struct,
 
 	cancellation_token_value:Option<Value>,
-) -> Result<Option<CompletionListDTO>, CommonError> {
+) -> Result<Option<CompletionList::Struct>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::Completion,
+		ProviderType::Enum::Completion,
 	)
 	.await?;
 
@@ -50,9 +50,9 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				serde_json::from_value(response).map_err(|error| {
-					CommonError::SerializationError {
+					Common::Enum::SerializationError {
 						Description:format!(
-							"Failed to deserialize CompletionListDTO: {}",
+							"Failed to deserialize CompletionList::Struct: {}",
 							error
 						),
 					}

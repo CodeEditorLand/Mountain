@@ -2,11 +2,11 @@
 //! matching `Hover` provider and deserialising to `HoverResultDTO`.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		HoverResultDTO::HoverResultDTO,
-		PositionDTO::PositionDTO,
-		ProviderType::ProviderType,
+		HoverResult,
+		Position,
+		ProviderType::Enum::ProviderType,
 	},
 };
 use serde_json::json;
@@ -17,12 +17,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<HoverResultDTO>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<HoverResult::Struct>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::Hover,
+		ProviderType::Enum::Hover,
 	)
 	.await?;
 
@@ -43,9 +43,9 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				serde_json::from_value(response).map_err(|error| {
-					CommonError::SerializationError {
+					Common::Enum::SerializationError {
 						Description:format!(
-							"Failed to deserialize HoverResultDTO: {}",
+							"Failed to deserialize HoverResult::Struct: {}",
 							error
 						),
 					}

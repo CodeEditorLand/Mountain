@@ -2,11 +2,11 @@
 //! matching `Definition` provider and deserialising to `Vec<LocationDTO>`.
 
 use CommonLibrary::{
-	Error::CommonError::CommonError,
+	Error::Common,
 	LanguageFeature::DTO::{
-		LocationDTO::LocationDTO,
-		PositionDTO::PositionDTO,
-		ProviderType::ProviderType,
+		Location,
+		Position,
+		ProviderType::Enum::ProviderType,
 	},
 };
 use serde_json::json;
@@ -17,12 +17,12 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:PositionDTO,
-) -> Result<Option<Vec<LocationDTO>>, CommonError> {
+	position_dto:Position::Struct,
+) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
 		&document_uri,
-		ProviderType::Definition,
+		ProviderType::Enum::Definition,
 	)
 	.await?;
 
@@ -43,9 +43,9 @@ pub(crate) async fn Fn(
 				Ok(None)
 			} else {
 				serde_json::from_value(response).map_err(|error| {
-					CommonError::SerializationError {
+					Common::Enum::SerializationError {
 						Description:format!(
-							"Failed to deserialize Vec<LocationDTO>: {}",
+							"Failed to deserialize Vec<Location::Struct>: {}",
 							error
 						),
 					}
