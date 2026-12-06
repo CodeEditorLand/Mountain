@@ -14,13 +14,13 @@ use crate::IPC::Common::MessageType::MessagePriority;
 /// matches keep their ordering and the wire format of a normal request is
 /// unchanged (`Kind` is skipped by serde in this form). `Cancel` is the
 /// caller-side cancellation variant: it is keyed by the SAME
-/// `CorrelationId` the request already carries (copied from
-/// `IPCMessage::Struct::CorrelationId`), not by a second identifier scheme.
+/// `CorrelationID` the request already carries (copied from
+/// `IPCMessage::Struct::CorrelationID`), not by a second identifier scheme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
 	Request,
 
-	Cancel { CorrelationId:String },
+	Cancel { CorrelationID:String },
 }
 
 impl Default for Enum {
@@ -33,11 +33,11 @@ impl Enum {
 	pub fn IsRequest(&self) -> bool { matches!(self, Self::Request) }
 
 	/// The existing correlation id carried by a `Cancel` variant.
-	pub fn CorrelationId(&self) -> Option<&str> {
+	pub fn CorrelationID(&self) -> Option<&str> {
 		match self {
 			Self::Request => None,
 
-			Self::Cancel { CorrelationId } => Some(CorrelationId.as_str()),
+			Self::Cancel { CorrelationID } => Some(CorrelationID.as_str()),
 		}
 	}
 }
@@ -53,7 +53,7 @@ pub struct Struct {
 	pub Priority:MessagePriority::Enum,
 
 	/// Cancellation variant. Absent (default `Request`) on the wire for a
-	/// normal request; `Cancel { CorrelationId }` targets an in-flight
+	/// normal request; `Cancel { CorrelationID }` targets an in-flight
 	/// request by its existing correlation id.
 	#[serde(default, skip_serializing_if = "Enum::IsRequest")]
 	pub Kind:Enum,
@@ -74,8 +74,8 @@ impl Struct {
 		}
 	}
 
-	pub fn WithArg(mut self, Arg:impl Into<String>) -> Self {
-		self.Args.push(Arg.into());
+	pub fn WithArg(mut self, Argument:impl Into<String>) -> Self {
+		self.Args.push(Argument.into());
 
 		self
 	}
@@ -98,15 +98,15 @@ impl Struct {
 		self
 	}
 
-	/// Mark this command as the cancellation of `CorrelationId`. The id is
+	/// Mark this command as the cancellation of `CorrelationID`. The id is
 	/// the one already assigned to the in-flight request - no new id is
 	/// minted. Callers that lack an id simply leave `Kind` as `Request`.
-	pub fn WithCancel(mut self, CorrelationId:impl Into<String>) -> Self {
-		self.Kind = Enum::Cancel { CorrelationId:CorrelationId.into() };
+	pub fn WithCancel(mut self, CorrelationID:impl Into<String>) -> Self {
+		self.Kind = Enum::Cancel { CorrelationID:CorrelationID.into() };
 
 		self
 	}
 
 	/// True when this command is the `Cancel` variant.
-	pub fn IsCancel(&self) -> bool { self.Kind.CorrelationId().is_some() }
+	pub fn IsCancel(&self) -> bool { self.Kind.CorrelationID().is_some() }
 }

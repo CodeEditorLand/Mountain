@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	pub CorrelationId:String,
+	#[serde(rename = "CorrelationId")]
+	pub CorrelationID:String,
 
 	pub Data:serde_json::Value,
 
@@ -19,12 +20,12 @@ pub struct Struct {
 
 impl Struct {
 	pub fn Success(
-		CorrelationId:impl Into<String>,
+		CorrelationID:impl Into<String>,
 
 		Data:serde_json::Value,
 	) -> Self {
 		Self {
-			CorrelationId:CorrelationId.into(),
+			CorrelationID:CorrelationID.into(),
 
 			Data,
 
@@ -37,12 +38,12 @@ impl Struct {
 	}
 
 	pub fn Error(
-		CorrelationId:impl Into<String>,
+		CorrelationID:impl Into<String>,
 
 		Error:impl Into<String>,
 	) -> Self {
 		Self {
-			CorrelationId:CorrelationId.into(),
+			CorrelationID:CorrelationID.into(),
 
 			Data:serde_json::Value::Null,
 

@@ -1,6 +1,6 @@
 //! Standard IPC message: identifier, command name, JSON payload,
 //! creation timestamp, optional correlation ID, and a priority. Built
-//! through `new` and the `WithPayload` / `WithCorrelationId` /
+//! through `new` and the `WithPayload` / `WithCorrelationID` /
 //! `WithPriority` builder shims.
 
 use serde::{Deserialize, Serialize};
@@ -9,7 +9,8 @@ use crate::IPC::Common::MessageType::MessagePriority;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	pub Id:String,
+	#[serde(rename = "Id")]
+	pub ID:String,
 
 	pub Command:String,
 
@@ -17,7 +18,8 @@ pub struct Struct {
 
 	pub Timestamp:u64,
 
-	pub CorrelationId:Option<String>,
+	#[serde(rename = "CorrelationId")]
+	pub CorrelationID:Option<String>,
 
 	pub Priority:MessagePriority::Enum,
 }
@@ -25,7 +27,7 @@ pub struct Struct {
 impl Struct {
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {
-			Id:uuid::Uuid::new_v4().to_string(),
+			ID:uuid::Uuid::new_v4().to_string(),
 
 			Command:Command.into(),
 
@@ -33,7 +35,7 @@ impl Struct {
 
 			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
 
-			CorrelationId:None,
+			CorrelationID:None,
 
 			Priority:MessagePriority::Enum::Normal,
 		}
@@ -45,12 +47,12 @@ impl Struct {
 		self
 	}
 
-	pub fn WithCorrelationId(
+	pub fn WithCorrelationID(
 		mut self,
 
-		CorrelationId:impl Into<String>,
+		CorrelationID:impl Into<String>,
 	) -> Self {
-		self.CorrelationId = Some(CorrelationId.into());
+		self.CorrelationID = Some(CorrelationID.into());
 
 		self
 	}
