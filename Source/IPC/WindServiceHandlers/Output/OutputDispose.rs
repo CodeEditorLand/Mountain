@@ -2,11 +2,11 @@
 //! `{channel}` so Sky can remove the channel from its drop-down and
 //! free the buffer.
 
-use CommonLibrary::IPC::SkyEvent::SkyEvent;
+use CommonLibrary::IPC::SkyEvent::Enum;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
-use crate::IPC::WindServiceHandlers::Utilities::JsonValueHelpers::arg_string;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string;
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
