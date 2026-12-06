@@ -1,5 +1,6 @@
 //! Wire method: `workbench:getConfigurationValue`.
 
+use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -12,17 +13,18 @@ pub async fn Fn(
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	use CommonLibrary::{
-		Configuration::{
-			ConfigurationProvider::ConfigurationProvider,
-			DTO::ConfigurationOverridesDTO::ConfigurationOverridesDTO,
+		Configuration,
+	Configuration::{
+			Provider::Trait as _,
+			DTO::Overrides::Struct,
 		},
-		Environment::Requires::Requires,
+		Environment::Requires,
 	};
 
-	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
 
 	let config = provider
-		.GetConfigurationValue(None, ConfigurationOverridesDTO::default())
+		.GetConfigurationValue(None, Overrides::Struct::default())
 		.await
 		.map_err(|Error| {
 			format!("Failed to get workbench configuration: {}", Error)

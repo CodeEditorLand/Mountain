@@ -3,16 +3,18 @@
 //! Routes all `configuration:*`, `environment:get`, and
 //! `workbench:getConfiguration` commands to their handlers.
 
+use CommonLibrary::Configuration::DTO::Overrides;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 use CommonLibrary::{
+	Configuration,
 	Configuration::{
-		ConfigurationInspector::ConfigurationInspector,
-		DTO::ConfigurationOverridesDTO::ConfigurationOverridesDTO,
+		Inspector::Trait as _,
+		DTO::Overrides::Struct,
 	},
-	Environment::Requires::Requires,
+	Environment::Requires,
 };
 
 use crate::{
@@ -76,13 +78,13 @@ pub(crate) async fn route(
 
 			let Key = Arguments.get(0).and_then(|v| v.as_str()).unwrap_or("");
 
-			let Inspector:Arc<dyn ConfigurationInspector> =
+			let Inspector:Arc<dyn Configuration::Inspector::Trait> =
 				RunTime.Environment.Require();
 
 			let result = match Inspector
 				.InspectConfigurationValue(
 					Key.to_string(),
-					ConfigurationOverridesDTO::default(),
+					Overrides::Struct::default(),
 				)
 				.await
 			{

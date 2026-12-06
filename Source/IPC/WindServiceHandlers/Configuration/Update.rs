@@ -12,14 +12,15 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	use CommonLibrary::{
-		Configuration::{
-			ConfigurationProvider::ConfigurationProvider,
+		Configuration,
+	Configuration::{
+			Provider::Trait as _,
 			DTO::{
-				ConfigurationOverridesDTO::ConfigurationOverridesDTO,
-				ConfigurationTarget::ConfigurationTarget,
+				Overrides,
+				Target,
 			},
 		},
-		Environment::Requires::Requires,
+		Environment::Requires,
 	};
 
 	let key = Arguments
@@ -33,14 +34,14 @@ pub async fn Fn(
 		.ok_or("Missing configuration value".to_string())?
 		.clone();
 
-	let provider:Arc<dyn ConfigurationProvider> = RunTime.Environment.Require();
+	let provider:Arc<dyn Configuration::Provider::Trait> = RunTime.Environment.Require();
 
 	provider
 		.UpdateConfigurationValue(
 			key.to_string(),
 			value,
-			ConfigurationTarget::User,
-			ConfigurationOverridesDTO::default(),
+			Target::Enum::User,
+			Overrides::Struct::default(),
 			None,
 		)
 		.await
