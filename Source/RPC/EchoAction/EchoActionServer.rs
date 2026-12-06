@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use Echo::{
-	Scheduler::Scheduler::Scheduler,
-	Task::Priority::Priority as EchoPriority,
+	Scheduler::Struct as Scheduler,
+	Task::Priority::Enum as EchoPriority,
 };
 use tokio::sync::oneshot;
 
