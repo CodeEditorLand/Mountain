@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use CommonLibrary::LanguageFeature::Registry;
+use CommonLibrary::LanguageFeature::Registry::Trait as _;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 

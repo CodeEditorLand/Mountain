@@ -32,7 +32,7 @@ use CommonLibrary::{
 	ExtensionManagement::Service::Trait as _,
 	FileSystem::{Reader, Writer},
 	IPC::SkyEvent,
-	LanguageFeature::{DTO::Position, Registry},
+	LanguageFeature::{DTO::Position, Registry, Registry::Trait as _},
 	Storage::Provider::Trait as _,
 };
 use Sky::ReplayEvents::Fn as SkyReplayEvents;
@@ -3272,7 +3272,7 @@ pub async fn mountain_ipc_invoke(
 	};
 
 	Scheduler.Submit(
-		crate::IPC::Cancellation::Scoped(DispatchCorrelation, DispatchFuture),
+		crate::IPC::Cancellation::Scoped(Cancellation.Scope.clone(), DispatchFuture),
 		CommandPriority,
 	);
 

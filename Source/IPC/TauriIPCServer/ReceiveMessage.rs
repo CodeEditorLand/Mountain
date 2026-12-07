@@ -159,7 +159,7 @@ pub(crate) async fn Fn(
 
 			// Duplicate cancel: only the first one emits a completion.
 			if let Some(ref Key) = Key {
-				let mut Guard = match ipc_server.cancelled_registry.lock() {
+				let mut Guard = match ipc_server.cancel_registry.lock() {
 					Ok(Guard) => Guard,
 
 					Err(e) => {
@@ -298,7 +298,7 @@ pub(crate) async fn Fn(
 		// cancel.
 		if let Some(ID) = CorrelationIDOf(&Message) {
 			if let Some(Key) = RegistryKey(&Message, &ID) {
-				match ipc_server.cancelled_registry.lock() {
+				match ipc_server.cancel_registry.lock() {
 					Ok(mut Guard) => {
 						Guard.remove(&Key);
 					},

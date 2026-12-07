@@ -377,7 +377,7 @@ impl CertificateManager {
 
 		// Add Subject Alternative Names for the hostname and localhost
 		params.subject_alt_names = vec![
-			rcgen::SanType::DNSName(
+			rcgen::SanType::DnsName(
 				rcgen::string::Ia5String::try_from(hostname.to_string())
 					.unwrap_or_else(|_| {
 						rcgen::string::Ia5String::try_from(
@@ -386,7 +386,7 @@ impl CertificateManager {
 						.unwrap()
 					}),
 			),
-			rcgen::SanType::DNSName(
+			rcgen::SanType::DnsName(
 				rcgen::string::Ia5String::try_from("localhost".to_string())
 					.unwrap(),
 			),

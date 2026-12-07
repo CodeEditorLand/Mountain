@@ -2,7 +2,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::Registry;
+use CommonLibrary::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{ProvideInlayHintsRequest, ProvideInlayHintsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

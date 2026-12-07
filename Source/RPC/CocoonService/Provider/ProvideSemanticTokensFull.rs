@@ -1,7 +1,7 @@
 //! Forward a semantic-tokens-full request to the registered provider.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::Registry;
+use CommonLibrary::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{
 	ProvideSemanticTokensRequest,
 	ProvideSemanticTokensResponse,

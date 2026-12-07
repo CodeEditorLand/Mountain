@@ -1,7 +1,7 @@
 //! Forward a rename-edits request to the registered provider.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
+use CommonLibrary::LanguageFeature::{DTO::Position, Registry, Registry::Trait as _};
 use ::Vine::Generated::{
 	ProvideRenameEditsRequest,
 	ProvideRenameEditsResponse,

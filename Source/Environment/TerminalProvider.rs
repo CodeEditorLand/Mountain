@@ -489,15 +489,20 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				);
 			}
 
-			// Clean up the terminal from the state
-			let mut Guard = EnvironmentClone
-				.ApplicationState
-				.Feature
-				.Terminals
-				.ActiveTerminals
-				.lock();
+			// Clean up the terminal from the state. The guard is scoped so
+			// it is released before the awaits below: a `parking_lot`
+			// guard is not `Send`, and holding one across an await makes
+			// the whole spawned future non-`Send`.
+			{
+				let mut Guard = EnvironmentClone
+					.ApplicationState
+					.Feature
+					.Terminals
+					.ActiveTerminals
+					.lock();
 
-			Guard.remove(&TermIDForExit);
+				Guard.remove(&TermIDForExit);
+			}
 
 			// Drop the recent-output replay buffer; nothing left to replay
 			// after the shell has exited.

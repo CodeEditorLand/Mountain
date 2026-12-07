@@ -16,7 +16,7 @@ use serde_json::json;
 use tonic::{Request, Response, Status};
 use url::Url;
 use CommonLibrary::{
-	LanguageFeature::{DTO::Position, Registry},
+	LanguageFeature::{DTO::Position, Registry, Registry::Trait as _},
 	UserInterface::DTO::Severity,
 };
 use ::Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};

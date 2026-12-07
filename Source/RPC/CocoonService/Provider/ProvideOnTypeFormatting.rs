@@ -2,7 +2,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
+use CommonLibrary::LanguageFeature::{DTO::Position, Registry, Registry::Trait as _};
 use ::Vine::Generated::{
 	ProvideOnTypeFormattingRequest,
 	ProvideOnTypeFormattingResponse,
