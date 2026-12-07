@@ -39,6 +39,7 @@ pub async fn Fn(
 
 	let PositionDTO_ = CommonLibrary::LanguageFeature::DTO::Position::Struct {
 		LineNumber:Line,
+
 		Column:Character,
 	};
 

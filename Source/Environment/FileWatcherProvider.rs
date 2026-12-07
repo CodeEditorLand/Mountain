@@ -74,7 +74,9 @@ type DedupKey = (PathBuf, bool, Option<String>);
 pub struct WatcherState {
 	pub Entries:Arc<StandardMutex<HashMap<String, WatcherEntry>>>,
 
-	pub EventSender:TokioMPSC::UnboundedSender<CommonLibrary::FileSystem::Watcher::Event::Struct>,
+	pub EventSender: TokioMPSC::UnboundedSender<
+		CommonLibrary::FileSystem::Watcher::Event::Struct,
+	>,
 
 	/// Maps `(root, recursive, pattern)` to the primary handle that owns
 	/// the live OS watcher. Subsequent registrations matching the same
@@ -106,8 +108,9 @@ impl WatcherState {
 
 		GLOBAL
 			.get_or_init(|| {
-				let (tx, mut rx) =
-					TokioMPSC::unbounded_channel::<CommonLibrary::FileSystem::Watcher::Event::Struct>();
+				let (tx, mut rx) = TokioMPSC::unbounded_channel::<
+					CommonLibrary::FileSystem::Watcher::Event::Struct,
+				>();
 
 				let state = Arc::new(WatcherState {
 					Entries:Arc::new(StandardMutex::new(HashMap::new())),
@@ -129,11 +132,13 @@ impl WatcherState {
 				tokio::spawn(async move {
 					use tauri::Emitter;
 
-					while let Some(CommonLibrary::FileSystem::Watcher::Event::Struct {
-						Handle,
-						Kind,
-						Path,
-					}) = rx.recv().await
+					while let Some(
+						CommonLibrary::FileSystem::Watcher::Event::Struct {
+							Handle,
+							Kind,
+							Path,
+						},
+					) = rx.recv().await
 					{
 						let ipc_provider:Arc<dyn IPC::Provider::Trait> =
 							env_clone.Require();
@@ -207,13 +212,21 @@ impl WatcherState {
 	}
 }
 
-fn MapEventKind(raw:&EventKind) -> Option<CommonLibrary::FileSystem::Watcher::EventKind::Enum> {
+fn MapEventKind(
+	raw:&EventKind,
+) -> Option<CommonLibrary::FileSystem::Watcher::EventKind::Enum> {
 	match raw {
-		EventKind::Create(_) => Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Create),
+		EventKind::Create(_) => {
+			Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Create)
+		},
 
-		EventKind::Modify(_) => Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Change),
+		EventKind::Modify(_) => {
+			Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Change)
+		},
 
-		EventKind::Remove(_) => Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Delete),
+		EventKind::Remove(_) => {
+			Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Delete)
+		},
 
 		// Access / Any / Other events are not exposed to extensions.
 		_ => None,
@@ -476,11 +489,13 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 				}
 
 				for path in final_paths {
-					let _ = sender.send(CommonLibrary::FileSystem::Watcher::Event::Struct {
-						Handle:handle_for_callback.clone(),
-						Kind:kind,
-						Path:path,
-					});
+					let _ = sender.send(
+						CommonLibrary::FileSystem::Watcher::Event::Struct {
+							Handle:handle_for_callback.clone(),
+							Kind:kind,
+							Path:path,
+						},
+					);
 				}
 			},
 		)

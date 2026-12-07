@@ -117,7 +117,11 @@ use std::{path::PathBuf, sync::Arc};
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory, ReadFile::Fn as ReadFile},
+	FileSystem::{
+		DTO::Type,
+		ReadDirectory::Fn as ReadDirectory,
+		ReadFile::Fn as ReadFile,
+	},
 };
 use futures::future::join_all;
 use serde_json::{Map, Value};
