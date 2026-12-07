@@ -25,7 +25,7 @@ use std::{
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	FileSystem::ReadFile::Fn,
+	FileSystem::ReadFile::Fn as ReadFile,
 };
 use serde_json::{Map, Value};
 use tauri::Manager;

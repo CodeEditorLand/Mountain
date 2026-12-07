@@ -12,8 +12,8 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	use CommonLibrary::UserInterface::{
-		DTO::{QuickPick::Struct, QuickPickItem::Struct},
-		UserInterfaceProvider::UserInterfaceProvider,
+		DTO::{QuickPick, QuickPickItem},
+		Provider::Trait as _,
 	};
 
 	let Items:Vec<QuickPickItem::Struct> = Arguments

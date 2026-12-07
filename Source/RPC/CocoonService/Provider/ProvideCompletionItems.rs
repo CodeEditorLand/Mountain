@@ -3,13 +3,7 @@
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
-	DTO::{
-		CompletionContext::Struct::CompletionContext::{
-			Struct,
-			TriggerKind::Enum,
-		},
-		Position,
-	},
+	DTO::{CompletionContext, Position},
 	Registry,
 };
 use ::Vine::Generated::{
@@ -45,7 +39,7 @@ pub async fn Fn(
 	};
 
 	let ContextDTO = CompletionContext::Struct {
-		TriggerKind:CompletionTriggerKindDTO::Invoke,
+		TriggerKind:CompletionContext::TriggerKind::Enum::Invoke,
 
 		TriggerCharacter:match Request.trigger_character.is_empty() {
 			true => None,

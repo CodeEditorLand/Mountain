@@ -156,7 +156,7 @@ pub(crate) fn SessionID() -> &'static str {
 static MACHINE_ID:OnceLock<String> = OnceLock::new();
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
 	ExtensionManagement,
 	ExtensionManagement::Service::Trait as _,

@@ -8,8 +8,8 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
-	SourceControlManagement::Provider::Trait,
+	Environment::Requires::Trait as _,
+	SourceControlManagement,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;

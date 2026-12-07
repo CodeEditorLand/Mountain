@@ -24,7 +24,7 @@ use CommonLibrary::{
 			HoverResult,
 			Location,
 			Position,
-			ProviderType::Enum,
+			ProviderType,
 			TextEdit,
 		},
 		Registry,
@@ -50,7 +50,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 
-		ProviderType:Enum,
+		ProviderType:ProviderType::Enum,
 
 		SelectorDTO:Value,
 
@@ -104,7 +104,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 
 		ContextDTO:CompletionContext::Struct,
 
@@ -113,7 +113,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::provide_completions(
 			self,
 			DocumentURI,
-			Position::Struct,
+			Position,
 			ContextDTO,
 			CancellationTokenValue,
 		)
@@ -125,10 +125,9 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
-		FeatureMethods::provide_definition(self, DocumentURI, Position::Struct)
-			.await
+		FeatureMethods::provide_definition(self, DocumentURI, Position).await
 	}
 
 	async fn ProvideDocumentFormattingEdits(
@@ -151,14 +150,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::provide_document_highlights(
-			self,
-			DocumentURI,
-			Position::Struct,
-		)
-		.await
+		FeatureMethods::provide_document_highlights(self, DocumentURI, Position)
+			.await
 	}
 
 	async fn ProvideDocumentLinks(
@@ -174,14 +169,14 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Range::Struct:Value,
+		Range:Value,
 
 		OptionsDTO:Value,
 	) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
 		FeatureMethods::provide_document_range_formatting_edits(
 			self,
 			DocumentURI,
-			Range::Struct,
+			Range,
 			OptionsDTO,
 		)
 		.await
@@ -192,9 +187,9 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<HoverResult::Struct>, Common::Enum> {
-		FeatureMethods::provide_hover(self, DocumentURI, Position::Struct).await
+		FeatureMethods::provide_hover(self, DocumentURI, Position).await
 	}
 
 	async fn ProvideReferences(
@@ -202,14 +197,14 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 
 		ContextDTO:Value,
 	) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
 		FeatureMethods::provide_references(
 			self,
 			DocumentURI,
-			Position::Struct,
+			Position,
 			ContextDTO,
 		)
 		.await
@@ -220,10 +215,9 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::prepare_rename(self, DocumentURI, Position::Struct)
-			.await
+		FeatureMethods::prepare_rename(self, DocumentURI, Position).await
 	}
 
 	async fn ProvideRenameEdits(
@@ -231,14 +225,14 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 
 		NewName:String,
 	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_rename_edits(
 			self,
 			DocumentURI,
-			Position::Struct,
+			Position,
 			NewName,
 		)
 		.await
@@ -265,14 +259,14 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 
 		ContextDTO:Value,
 	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_signature_help(
 			self,
 			DocumentURI,
-			Position::Struct,
+			Position,
 			ContextDTO,
 		)
 		.await
@@ -310,10 +304,9 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Range::Struct:Value,
+		Range:Value,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::provide_inlay_hints(self, DocumentURI, Range::Struct)
-			.await
+		FeatureMethods::provide_inlay_hints(self, DocumentURI, Range).await
 	}
 
 	async fn PrepareCallHierarchy(
@@ -321,14 +314,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::prepare_call_hierarchy(
-			self,
-			DocumentURI,
-			Position::Struct,
-		)
-		.await
+		FeatureMethods::prepare_call_hierarchy(self, DocumentURI, Position)
+			.await
 	}
 
 	async fn PrepareTypeHierarchy(
@@ -336,14 +325,10 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::prepare_type_hierarchy(
-			self,
-			DocumentURI,
-			Position::Struct,
-		)
-		.await
+		FeatureMethods::prepare_type_hierarchy(self, DocumentURI, Position)
+			.await
 	}
 
 	async fn ProvideTypeHierarchySupertypes(
@@ -385,12 +370,12 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
 		FeatureMethods::provide_linked_editing_ranges(
 			self,
 			DocumentURI,
-			Position::Struct,
+			Position,
 		)
 		.await
 	}
@@ -426,7 +411,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		DocumentURI:Url,
 
-		Position::Struct:Position::Struct,
+		Position:Position::Struct,
 
 		Character:String,
 
@@ -435,7 +420,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::provide_on_type_formatting_edits(
 			self,
 			DocumentURI,
-			Position::Struct,
+			Position,
 			Character,
 			OptionsDTO,
 		)

@@ -226,7 +226,7 @@ use CommonLibrary::{
 		DTO::{Overrides, Target},
 		Provider::Trait as _,
 	},
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 };
 use serde::{Deserialize, Serialize};
 use tauri::Manager;

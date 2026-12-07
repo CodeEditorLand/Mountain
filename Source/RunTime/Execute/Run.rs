@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Effect::{Action, RunTime::Trait},
-	Environment::Requires,
+	Environment::Requires::{self, Trait as _},
 	Error::Common,
 };
 use Echo::Task::Priority::Enum as Priority;

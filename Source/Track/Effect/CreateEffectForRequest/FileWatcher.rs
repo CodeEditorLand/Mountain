@@ -14,8 +14,8 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
-	FileSystem::Watcher::Trait,
+	Environment::Requires::Trait as _,
+	FileSystem::Watcher,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -34,7 +34,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"FileWatcher.Register" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn FileWatcherProvider> =
+				let provider:Arc<dyn Watcher::Trait> =
 					run_time.Environment.Require();
 
 				// Cocoon's `NextProviderHandle()` returns a number;
@@ -71,7 +71,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileWatcher.Unregister" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn FileWatcherProvider> =
+				let provider:Arc<dyn Watcher::Trait> =
 					run_time.Environment.Require();
 
 				let Handle = match Parameters.get(0) {

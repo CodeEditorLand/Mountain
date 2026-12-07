@@ -47,7 +47,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Error::Common,
-	IPC::{DTO::Target, SkyEvent::Enum},
+	IPC::{DTO::Target, SkyEvent},
 	Testing,
 	Testing::Controller::Trait as _,
 };

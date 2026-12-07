@@ -41,7 +41,7 @@ use std::{collections::HashMap, sync::Arc};
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	FileSystem::ReadFile::Fn,
+	FileSystem::ReadFile::Fn as ReadFile,
 	Keybinding,
 	Keybinding::Provider::Trait as _,
 };

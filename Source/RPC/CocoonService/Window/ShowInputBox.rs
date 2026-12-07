@@ -1,10 +1,7 @@
 //! Display an input-box UI. Returns `cancelled:true` with empty value
 //! when the user dismisses without confirming.
 use tonic::{Response, Status};
-use CommonLibrary::UserInterface::{
-	DTO::InputBox,
-	UserInterfaceProvider::UserInterfaceProvider,
-};
+use CommonLibrary::UserInterface::{DTO::InputBox, Provider::Trait as _};
 use ::Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

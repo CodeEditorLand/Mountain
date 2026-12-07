@@ -394,11 +394,11 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// Tauri 2.x's async scheme handler API requires specific runtime setup.
 /// The thread-based approach works correctly and is production-ready.
 pub fn land_scheme_handler_async<R:tauri::Runtime>(
-	_ctx:tauri::URISchemeContext<'_, R>,
+	_ctx:tauri::UriSchemeContext<'_, R>,
 
 	request:tauri::http::request::Request<Vec<u8>>,
 
-	responder:tauri::URISchemeResponder,
+	responder:tauri::UriSchemeResponder,
 ) {
 	// Spawn a new thread to handle the request asynchronously
 	std::thread::spawn(move || {

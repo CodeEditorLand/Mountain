@@ -11,7 +11,7 @@ use CommonLibrary::{
 		DTO::{Overrides, Overrides::Struct},
 		Inspector::Trait as _,
 	},
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Emitter;

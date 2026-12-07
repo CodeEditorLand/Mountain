@@ -25,7 +25,10 @@ use CommonLibrary::{
 	Configuration::DTO::{Overrides, Target},
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	FileSystem::{ReadFile::ReadFile, WriteFileBytes::WriteFileBytes},
+	FileSystem::{
+		ReadFile::Fn as ReadFile,
+		WriteFileBytes::Fn as WriteFileBytes,
+	},
 	IPC::SkyEvent,
 };
 use serde_json::{Map, Value};

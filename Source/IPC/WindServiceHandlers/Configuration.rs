@@ -8,7 +8,7 @@ use CommonLibrary::{
 		DTO::{Overrides, Target},
 		Provider::Trait as _,
 	},
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
 

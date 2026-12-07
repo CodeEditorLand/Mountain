@@ -5,11 +5,7 @@
 //!
 //! Handles creation, disposal, and visibility management of webview panels.
 
-use CommonLibrary::{
-	Error::Common,
-	IPC::SkyEvent,
-	Webview::DTO::ContentOptions,
-};
+use CommonLibrary::{Error::Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;
@@ -88,7 +84,7 @@ pub(super) async fn create_webview_panel_impl(
 	// Create a new Tauri window for this webview with security settings.
 	// Use the localhost plugin URL (http://localhost:PORT/Mountain/WebviewHost.html)
 	// so the webview's scripts are served by the same localhost plugin as the
-	// main window. WebviewURL::App("WebviewHost.html") routes through
+	// main window. WebviewUrl::App("WebviewHost.html") routes through
 	// tauri::manager which has no assets when frontendDist is null.
 	let title_clone = title.clone();
 
@@ -99,7 +95,7 @@ pub(super) async fn create_webview_panel_impl(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let WebviewURLParsed = WebviewHostURL
+	let WebviewUrlParsed = WebviewHostURL
 		.parse::<url::Url>()
 		.map(tauri::WebviewUrl::External)
 		.unwrap_or_else(|_| tauri::WebviewUrl::App("WebviewHost.html".into()));
@@ -107,7 +103,7 @@ pub(super) async fn create_webview_panel_impl(
 	let _webview_window = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
 		&handle,
-		WebviewURLParsed,
+		WebviewUrlParsed,
 	)
 	.title(title)
 	.initialization_script(&format!(

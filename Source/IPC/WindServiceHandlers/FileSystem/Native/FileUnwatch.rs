@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::FileSystem::Watcher::Trait;
+use CommonLibrary::FileSystem::Watcher;
 use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};

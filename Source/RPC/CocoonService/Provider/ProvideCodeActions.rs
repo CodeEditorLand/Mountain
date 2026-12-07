@@ -29,7 +29,7 @@ pub async fn Fn(
 
 	let R = Request.range.as_ref();
 
-	let Range::Struct = json!({
+	let Range = json!({
 		"StartLineNumber": R.and_then(|R| R.start.as_ref()).map(|P| P.line).unwrap_or(0),
 		"StartColumn": R.and_then(|R| R.start.as_ref()).map(|P| P.character).unwrap_or(0),
 		"EndLineNumber": R.and_then(|R| R.end.as_ref()).map(|P| P.line).unwrap_or(0),
@@ -38,11 +38,8 @@ pub async fn Fn(
 
 	let ContextDTO = json!({ "diagnostics": [], "only": null });
 
-	let Forward = Service.environment.ProvideCodeActions(
-		DocumentURI,
-		Range::Struct,
-		ContextDTO,
-	);
+	let Forward =
+		Service.environment.ProvideCodeActions(DocumentURI, Range, ContextDTO);
 
 	let Outcome =
 		match Service.RunCancellable("ProvideCodeActions", Forward).await {

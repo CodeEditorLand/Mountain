@@ -4,9 +4,9 @@ use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
-	FileSystem::WriteFileBytes::Fn,
+	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
 	IPC,
 	IPC::Provider::Trait as _,
 };

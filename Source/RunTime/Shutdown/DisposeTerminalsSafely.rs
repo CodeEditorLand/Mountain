@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
 	Terminal,
 	Terminal::Provider::Trait as _,

@@ -435,7 +435,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		Options:&'a serde_json::Value,
 	) -> futures::future::BoxFuture<'a, Option<serde_json::Value>> {
 		use CommonLibrary::{
-			Environment::Requires,
+			Environment::Requires::Trait as _,
 			Terminal,
 			Terminal::Provider::Trait as _,
 		};
@@ -463,7 +463,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		_ExtID:&str,
 	) {
-		use CommonLibrary::SourceControlManagement::DTO::Provider::Struct;
+		use CommonLibrary::SourceControlManagement::DTO::Provider;
 
 		let Dto = Provider::Struct {
 			Handle,
@@ -499,8 +499,8 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
 		use CommonLibrary::{
-			Environment::Requires,
-			SourceControlManagement::Provider::Trait as _,
+			Environment::Requires::Trait as _,
+			SourceControlManagement,
 		};
 
 		let Environment = self.RunTime.Environment.clone();
@@ -521,8 +521,8 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
 		use CommonLibrary::{
-			Environment::Requires,
-			SourceControlManagement::Provider::Trait as _,
+			Environment::Requires::Trait as _,
+			SourceControlManagement,
 		};
 
 		let Environment = self.RunTime.Environment.clone();

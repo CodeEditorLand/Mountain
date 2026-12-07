@@ -10,7 +10,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	CustomEditor,
 	CustomEditor::Provider::Trait as _,
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;

@@ -31,9 +31,9 @@ use std::{path::PathBuf, sync::Arc};
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
-	FileSystem::WriteFileBytes::Fn,
+	FileSystem::WriteFileBytes::Fn as WriteFileBytes,
 	IPC::SkyEvent,
-	UserInterface::{DTO::SaveDialog, ShowSaveDialog::ShowSaveDialog},
+	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
 };
 use serde_json::json;
 use tauri::{Emitter, Manager};

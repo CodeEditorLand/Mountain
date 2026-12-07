@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Storage,
 	Storage::Provider::Trait as _,
 };

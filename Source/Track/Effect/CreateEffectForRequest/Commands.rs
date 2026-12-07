@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	IPC::DTO::Target,
 };
 use serde_json::{Value, json};

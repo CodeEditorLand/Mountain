@@ -3,7 +3,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::DTO::{ProviderType::Enum, TextEdit},
+	LanguageFeature::DTO::{ProviderType, TextEdit},
 };
 use serde_json::{Value, json};
 use url::Url;

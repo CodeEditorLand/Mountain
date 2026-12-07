@@ -7,11 +7,8 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
-	UserInterface::{
-		DTO::Severity,
-		UserInterfaceProvider::UserInterfaceProvider,
-	},
+	Environment::Requires::Trait as _,
+	UserInterface::{DTO::Severity, Provider},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
@@ -36,7 +33,7 @@ pub fn CreateEffect<R:Runtime>(
 			crate::effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let provider:Arc<dyn UserInterfaceProvider> =
+				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
 				let severity_str = string_at_or(&Parameters, 0, "info");
@@ -61,7 +58,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"UserInterface.ShowQuickPick" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> =
+				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
 				let items = Parameters
@@ -72,7 +69,7 @@ pub fn CreateEffect<R:Runtime>(
 					.into_iter()
 					.filter_map(|v| {
 						serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::QuickPickItem,
+							CommonLibrary::UserInterface::DTO::QuickPickItem::Struct,
 						>(v)
 						.ok()
 					})
@@ -81,13 +78,15 @@ pub fn CreateEffect<R:Runtime>(
 				let options = Parameters.get(1).and_then(|V| {
 					if V.is_object() {
 						match serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::QuickPick,
+							CommonLibrary::UserInterface::DTO::QuickPick::Struct,
 						>(V.clone())
+
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
+
 									"warn: Failed to deserialize \
 									 QuickPick::Struct: {}",
 									e
@@ -111,14 +110,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		"UserInterface.ShowInputBox" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> =
+				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
 				let options = if let Some(Value::Object(obj)) =
 					Parameters.get(0)
 				{
 					match serde_json::from_value::<
-						CommonLibrary::UserInterface::DTO::InputBox,
+						CommonLibrary::UserInterface::DTO::InputBox::Struct,
 					>(Value::Object(obj.clone()))
 					{
 						Ok(dto) => Some(dto),
@@ -130,7 +129,7 @@ pub fn CreateEffect<R:Runtime>(
 								e
 							);
 
-							Some(CommonLibrary::UserInterface::DTO::InputBox::default())
+							Some(CommonLibrary::UserInterface::DTO::InputBox::Struct::default())
 						},
 					}
 				} else {
@@ -147,14 +146,13 @@ pub fn CreateEffect<R:Runtime>(
 
 		"UserInterface.ShowOpenDialog" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> =
+				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = if let Some(Value::Object(obj)) =
-					Parameters.get(0)
-				{
-					match serde_json::from_value::<
-						CommonLibrary::UserInterface::DTO::OpenDialog,
+				let options =
+					if let Some(Value::Object(obj)) = Parameters.get(0) {
+						match serde_json::from_value::<
+						CommonLibrary::UserInterface::DTO::OpenDialog::Struct,
 					>(Value::Object(obj.clone()))
 					{
 						Ok(dto) => Some(dto),
@@ -169,9 +167,9 @@ pub fn CreateEffect<R:Runtime>(
 							Some(Default::default())
 						},
 					}
-				} else {
-					None
-				};
+					} else {
+						None
+					};
 
 				provider
 					.ShowOpenDialog(options)
@@ -183,14 +181,13 @@ pub fn CreateEffect<R:Runtime>(
 
 		"UserInterface.ShowSaveDialog" => {
 			crate::effect!(run_time, {
-				let provider:Arc<dyn UserInterfaceProvider> =
+				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = if let Some(Value::Object(obj)) =
-					Parameters.get(0)
-				{
-					match serde_json::from_value::<
-						CommonLibrary::UserInterface::DTO::SaveDialog,
+				let options =
+					if let Some(Value::Object(obj)) = Parameters.get(0) {
+						match serde_json::from_value::<
+						CommonLibrary::UserInterface::DTO::SaveDialog::Struct,
 					>(Value::Object(obj.clone()))
 					{
 						Ok(dto) => Some(dto),
@@ -205,9 +202,9 @@ pub fn CreateEffect<R:Runtime>(
 							Some(Default::default())
 						},
 					}
-				} else {
-					None
-				};
+					} else {
+						None
+					};
 
 				provider
 					.ShowSaveDialog(options)

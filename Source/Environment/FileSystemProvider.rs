@@ -43,7 +43,7 @@ use std::path::PathBuf;
 use CommonLibrary::{
 	Error::Common,
 	FileSystem::{
-		DTO::{DTO::Stat, Type::Enum::FileTypeDTO},
+		DTO::{Stat, Type},
 		Reader,
 		Writer,
 	},
@@ -60,7 +60,7 @@ mod ReadOperations;
 mod WriteOperations;
 
 #[async_trait]
-impl FileSystemReader for MountainEnvironment {
+impl Reader::Trait for MountainEnvironment {
 	/// Reads the full contents of a file at the given path.
 	async fn ReadFile(&self, path:&PathBuf) -> Result<Vec<u8>, Common::Enum> {
 		ReadOperations::read_file_impl(self, path).await
@@ -88,7 +88,7 @@ impl FileSystemReader for MountainEnvironment {
 }
 
 #[async_trait]
-impl FileSystemWriter for MountainEnvironment {
+impl Writer::Trait for MountainEnvironment {
 	/// Writes content to a file, optionally creating or overwriting it.
 	async fn WriteFile(
 		&self,

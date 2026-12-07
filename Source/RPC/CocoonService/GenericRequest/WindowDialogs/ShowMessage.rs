@@ -1,9 +1,6 @@
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::UserInterface::{
-	DTO::Severity,
-	UserInterfaceProvider::UserInterfaceProvider,
-};
+use CommonLibrary::UserInterface::{DTO::Severity, Provider::Trait as _};
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -15,7 +12,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 
-	Severity:MessageSeverity,
+	Severity:Severity::Enum,
 ) -> Response<GenericResponse> {
 	let Message = Params
 		.get("message")

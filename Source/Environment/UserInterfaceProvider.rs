@@ -39,14 +39,14 @@ use CommonLibrary::{
 	IPC::SkyEvent,
 	UserInterface::{
 		DTO::{
-			InputBox::Struct,
-			OpenDialog::Struct,
-			QuickPick::Struct,
-			QuickPickItem::Struct,
-			SaveDialog::Struct,
-			Severity::Enum,
+			InputBox,
+			OpenDialog,
+			QuickPick,
+			QuickPickItem,
+			SaveDialog,
+			Severity,
 		},
-		UserInterfaceProvider::UserInterfaceProvider,
+		Provider,
 	},
 };
 use async_trait::async_trait;
@@ -74,13 +74,13 @@ struct UserInterfaceRequest<TPayload:Serialize + Clone> {
 }
 
 #[async_trait]
-impl UserInterfaceProvider for MountainEnvironment {
+impl Provider::Trait for MountainEnvironment {
 	/// Shows a message to the user with a given severity and optional action
 	/// buttons.
 	async fn ShowMessage(
 		&self,
 
-		Severity:MessageSeverity,
+		Severity:Severity::Enum,
 
 		Message:String,
 

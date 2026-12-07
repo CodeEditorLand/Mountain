@@ -191,15 +191,15 @@ pub fn Fn() {
 
 	// Initialize the native keyring store (Keychain on macOS) before any
 	// code path that calls `Secret::Provider::Trait`. keyring-core 1.0 requires
-	// an explicit store set via set_default_store() before Entry::new() can
-	// create or look up credentials. omitting this causes "No default
-	// store has been set, so cannot search or create entries" on every
-	// secrets.get call, which in turn prevents extensions (e.g. Roo Code)
-	// from completing their webview initialisation.
+	// a default store before `Entry::new()` can create or look up credentials.
+	// Omitting this causes "No default store has been set, so cannot search or
+	// create entries" on every secrets.get call, which in turn prevents
+	// extensions (e.g. Roo Code) from completing their webview initialisation.
 	//
-	// The `not_keyutils` parameter only matters on Linux - macOS ignores
-	// it and always routes to the native Keychain.
-	match keyring::use_native_store(false) {
+	// `Entry::store_status()` performs the one-time platform store selection
+	// (`apple-native-keyring-store` on macOS) and reports its result, so this
+	// is the supported way to force it at boot.
+	match keyring::Entry::store_status() {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",

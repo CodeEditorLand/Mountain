@@ -45,7 +45,7 @@ mod InspectValue;
 pub mod Loading; // Make public for external callers like ConfigurationInitialize
 
 #[async_trait]
-impl ConfigurationProvider
+impl Configuration::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	async fn GetConfigurationValue(
@@ -84,7 +84,7 @@ impl ConfigurationProvider
 }
 
 #[async_trait]
-impl ConfigurationInspector
+impl Configuration::Inspector::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
 	async fn InspectConfigurationValue(

@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Keybinding,
 	Keybinding::Provider::Trait as _,
 };

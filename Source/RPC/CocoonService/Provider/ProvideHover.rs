@@ -2,7 +2,7 @@
 //! pieces with a Markdown horizontal-rule separator.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
+use CommonLibrary::LanguageFeature::Registry;
 use ::Vine::Generated::{
 	Position,
 	ProvideHoverRequest,
@@ -37,7 +37,10 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = Position::Struct { LineNumber:Line, Column:Character };
+	let PositionDTO_ = CommonLibrary::LanguageFeature::DTO::Position::Struct {
+		LineNumber:Line,
+		Column:Character,
+	};
 
 	let Forward = Service.environment.ProvideHover(DocumentURI, PositionDTO_);
 

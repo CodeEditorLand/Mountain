@@ -3,7 +3,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::DTO::{HoverResult, Position, ProviderType::Enum},
+	LanguageFeature::DTO::{HoverResult, Position, ProviderType},
 };
 use serde_json::json;
 use url::Url;

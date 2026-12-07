@@ -44,11 +44,7 @@ use std::{
 
 use parking_lot::Mutex;
 use CommonLibrary::{
-	SourceControlManagement::DTO::{
-		Group::Struct,
-		Provider::Struct,
-		Resource::Struct,
-	},
+	SourceControlManagement::DTO::{Group, Provider, Resource},
 	StatusBar::DTO::Entry::Struct,
 };
 

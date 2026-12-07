@@ -11,10 +11,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::UserInterface::{
-		DTO::InputBox,
-		UserInterfaceProvider::UserInterfaceProvider,
-	};
+	use CommonLibrary::UserInterface::{DTO::InputBox, Provider::Trait as _};
 
 	let ResolvedOptions = Arguments.first();
 

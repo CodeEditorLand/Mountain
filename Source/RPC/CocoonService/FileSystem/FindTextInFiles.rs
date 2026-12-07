@@ -11,7 +11,7 @@ use ::Vine::Generated::{
 	Position,
 	Range,
 	TextMatch,
-	URI,
+	Uri,
 };
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -108,7 +108,7 @@ pub async fn Fn(
 
 			for (Start, End) in Ranges {
 				Matches.push(TextMatch {
-					uri:Some(URI { value:Resource.to_string() }),
+					uri:Some(Uri { value:Resource.to_string() }),
 					range:Some(Range {
 						start:Some(Position { line:Line, character:Start }),
 						end:Some(Position { line:Line, character:End }),

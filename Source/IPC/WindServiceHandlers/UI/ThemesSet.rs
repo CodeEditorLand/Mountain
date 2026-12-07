@@ -39,10 +39,10 @@ pub async fn Fn(
 		.await
 		.map_err(|Error| format!("themes:set failed: {}", Error))?;
 
-	let _ = RunTime
-		.Environment
-		.ApplicationHandle
-		.emit(SkyEvent::Enum::ThemeChange.AsStr(), json!({ "themeId": ThemeID }));
+	let _ = RunTime.Environment.ApplicationHandle.emit(
+		SkyEvent::Enum::ThemeChange.AsStr(),
+		json!({ "themeId": ThemeID }),
+	);
 
 	// Dual-emit to Cocoon so `vscode.window.onDidChangeActiveColorTheme`
 	// subscribers fire inside the Node extension host. Without this, the

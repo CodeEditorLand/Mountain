@@ -118,7 +118,7 @@ use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Document::Open,
 	Effect::RunTime::Trait as _,
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
 	LanguageFeature::Registry,
 	UserInterface::ShowOpenDialog,

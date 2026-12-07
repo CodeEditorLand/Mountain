@@ -6,7 +6,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Terminal,
 	Terminal::Provider::Trait as _,
 };

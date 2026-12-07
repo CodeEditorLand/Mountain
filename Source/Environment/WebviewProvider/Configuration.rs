@@ -108,10 +108,13 @@ pub(super) async fn set_webview_html_impl(
 		webview_window
 			.emit::<String>(SkyEvent::Enum::WebviewSetHTML.AsStr(), html)
 			.map_err(|error| {
-			Common::Enum::IPCError {
-				Description:format!("Failed to set Webview HTML: {}", error),
-			}
-		})?;
+				Common::Enum::IPCError {
+					Description:format!(
+						"Failed to set Webview HTML: {}",
+						error
+					),
+				}
+			})?;
 
 		Ok(())
 	} else {

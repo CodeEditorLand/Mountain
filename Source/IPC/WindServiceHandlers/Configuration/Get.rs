@@ -15,7 +15,7 @@ pub async fn Fn(
 	use CommonLibrary::{
 		Configuration,
 		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
-		Environment::Requires,
+		Environment::Requires::Trait as _,
 	};
 
 	let key = Arguments

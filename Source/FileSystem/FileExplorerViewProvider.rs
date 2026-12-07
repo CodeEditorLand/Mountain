@@ -13,7 +13,7 @@ use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Environment,
 	Error::Common,
-	FileSystem::{DTO::Type, ReadDirectory::ReadDirectory},
+	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
 	TreeView,
 	TreeView::Provider::Trait as _,
 };

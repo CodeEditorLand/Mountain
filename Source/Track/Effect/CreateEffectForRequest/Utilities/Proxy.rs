@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };

@@ -6,7 +6,7 @@ pub fn Matches(MethodName:&str) -> bool {
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	IPC::SkyEvent,
 	TreeView,
 	TreeView::Provider::Trait as _,

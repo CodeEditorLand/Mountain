@@ -9,8 +9,8 @@ use CommonLibrary::IPC::SkyEvent;
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	crate::dev_log!("exthost", "extensionhostdebugservice:reload");
 
-	if let Err(Error) =
-		ApplicationHandle.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), json!({}))
+	if let Err(Error) = ApplicationHandle
+		.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), json!({}))
 	{
 		crate::dev_log!(
 			"exthost",

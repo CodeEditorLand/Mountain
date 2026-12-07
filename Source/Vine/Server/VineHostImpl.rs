@@ -1,6 +1,6 @@
 use std::{collections::HashMap, sync::Arc};
 
-use CommonLibrary::SourceControlManagement::DTO::Resource::Struct;
+use CommonLibrary::SourceControlManagement::DTO::Resource;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 

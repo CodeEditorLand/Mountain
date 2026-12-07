@@ -46,7 +46,11 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{Environment::Requires, IPC, IPC::Provider::Trait as _};
+use CommonLibrary::{
+	Environment::Requires::Trait as _,
+	IPC,
+	IPC::Provider::Trait as _,
+};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, command};
 

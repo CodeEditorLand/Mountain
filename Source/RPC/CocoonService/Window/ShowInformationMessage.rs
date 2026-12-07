@@ -1,9 +1,6 @@
 //! Display an info-severity message via the `UserInterfaceProvider`.
 use tonic::{Response, Status};
-use CommonLibrary::UserInterface::{
-	DTO::Severity,
-	UserInterfaceProvider::UserInterfaceProvider,
-};
+use CommonLibrary::UserInterface::{DTO::Severity, Provider::Trait as _};
 use ::Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

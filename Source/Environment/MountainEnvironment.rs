@@ -25,7 +25,7 @@ use CommonLibrary::{
 	Diagnostic::Manager::Trait as _,
 	Document,
 	Document::Provider::Trait as _,
-	Environment::{Environment::Environment, Requires::Requires},
+	Environment::{self, Requires},
 	Error::Common,
 	ExtensionManagement,
 	ExtensionManagement::Service::Trait as _,
@@ -41,7 +41,7 @@ use CommonLibrary::{
 	Search::Provider::Trait as _,
 	Secret,
 	Secret::Provider::Trait as _,
-	SourceControlManagement::Provider::Trait,
+	SourceControlManagement,
 	StatusBar,
 	StatusBar::Provider::Trait as _,
 	Storage,
@@ -601,7 +601,7 @@ impl_provider!(Testing::Controller::Trait);
 impl_provider!(TreeView::Provider::Trait);
 
 // UI and Webview
-impl_provider!(UserInterfaceProvider);
+impl_provider!(Provider::Trait);
 
 impl_provider!(Webview::Provider::Trait);
 

@@ -2,7 +2,7 @@
 //!
 //! Creates and configures the main application window.
 
-use tauri::{App, WebviewURL, WebviewWindow, WebviewWindowBuilder, Wry};
+use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 
 use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
 
@@ -47,7 +47,7 @@ pub fn WindowBuild(
 	// that destructive round-trip.
 	let InitialURL = BuildInitialURL(&LocalhostURL);
 
-	let WindowURL = WebviewURL::External(
+	let WindowURL = WebviewUrl::External(
 		InitialURL.parse().expect("FATAL: Failed to parse initial webview URL"),
 	);
 
@@ -256,7 +256,7 @@ pub fn WindowBuild(
 /// the file is missing, malformed, or has no resolvable path.
 ///
 /// The returned string is already URL-encoded and safe to feed to
-/// `WebviewURL::External`.
+/// `WebviewUrl::External`.
 fn BuildInitialURL(LocalhostURL:&str) -> String {
 	let Base = format!("{}/index.html", LocalhostURL);
 

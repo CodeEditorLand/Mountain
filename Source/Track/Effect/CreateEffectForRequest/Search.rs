@@ -12,7 +12,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::Runtime;
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Search,
 	Search::Provider::Trait as _,
 	Workspace,

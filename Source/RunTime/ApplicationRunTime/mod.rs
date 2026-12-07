@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Environment::{Environment::Environment, Has};
+use CommonLibrary::Environment::{self, Has};
 use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

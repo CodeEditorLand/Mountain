@@ -6,7 +6,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Storage,
 	Storage::Provider::Trait as _,
 };
@@ -341,7 +341,7 @@ pub(crate) async fn route(
 		// 4=ResolvedShellLaunchConfig, 5=ShellType
 		"localPty:refreshProperty" => {
 			use CommonLibrary::{
-				Environment::Requires,
+				Environment::Requires::Trait as _,
 				Terminal,
 				Terminal::Provider::Trait as _,
 			};

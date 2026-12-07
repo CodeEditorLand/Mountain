@@ -32,7 +32,7 @@ use std::{
 use CommonLibrary::{
 	CustomEditor,
 	CustomEditor::Provider::Trait as _,
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},

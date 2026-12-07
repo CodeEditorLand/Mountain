@@ -8,7 +8,7 @@
 use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
+use CommonLibrary::LanguageFeature::Registry;
 use ::Vine::Generated::{
 	CallHierarchyCall,
 	CallHierarchyItem,
@@ -16,22 +16,22 @@ use ::Vine::Generated::{
 	ProvideCallHierarchyRequest,
 	ProvideCallHierarchyResponse,
 	Range,
-	URI,
+	Uri,
 };
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 /// Maps a serialized `vscode.URI` (object with `external`/`scheme`/`path`
 /// fields, or a plain string) into the proto `URI`.
-fn JSONToURI(URIValue:Option<&Value>) -> Option<URI> {
+fn JSONToURI(URIValue:Option<&Value>) -> Option<Uri> {
 	let V = URIValue?;
 
 	if let Some(S) = V.as_str() {
-		return Some(URI { value:S.to_string() });
+		return Some(Uri { value:S.to_string() });
 	}
 
 	if let Some(External) = V.get("external").and_then(|E| E.as_str()) {
-		return Some(URI { value:External.to_string() });
+		return Some(Uri { value:External.to_string() });
 	}
 
 	let Scheme = V.get("scheme").and_then(|S| S.as_str()).unwrap_or("file");
@@ -44,7 +44,7 @@ fn JSONToURI(URIValue:Option<&Value>) -> Option<URI> {
 		return None;
 	}
 
-	Some(URI { value:format!("{}://{}{}", Scheme, Authority, Path) })
+	Some(Uri { value:format!("{}://{}{}", Scheme, Authority, Path) })
 }
 
 fn JSONToPosition(PositionValue:&Value) -> Position {
@@ -130,7 +130,10 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = Position::Struct { LineNumber:Line, Column:Character };
+	let PositionDTO_ = CommonLibrary::LanguageFeature::DTO::Position::Struct {
+		LineNumber:Line,
+		Column:Character,
+	};
 
 	let Forward =
 		Service.environment.PrepareCallHierarchy(DocumentURI, PositionDTO_);

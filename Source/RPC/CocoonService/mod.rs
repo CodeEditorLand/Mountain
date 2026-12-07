@@ -58,16 +58,12 @@ use std::{
 use async_trait::async_trait;
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
-	LanguageFeature::{
-		DTO::{Position, ProviderType::Enum},
-		Registry,
-	},
+	LanguageFeature::{DTO::ProviderType, Registry},
 	Secret::Provider::Trait as _,
-	Terminal,
 	Terminal::Provider::Trait as _,
 	UserInterface::{
-		DTO::{InputBox::Struct, QuickPick::Struct, QuickPickItem::Struct},
-		UserInterfaceProvider::UserInterfaceProvider,
+		DTO::{InputBox, QuickPick, QuickPickItem},
+		Provider::Trait as _,
 	},
 };
 use serde_json::json;
@@ -222,7 +218,7 @@ use ::Vine::Generated::{
 	SaveAllRequest,
 	SaveAllResponse,
 	SetStatusBarTextRequest,
-	SetWebviewHTMLRequest,
+	SetWebviewHtmlRequest,
 	ShowInputBoxRequest,
 	ShowInputBoxResponse,
 	ShowMessageRequest,
@@ -248,7 +244,7 @@ use ::Vine::Generated::{
 
 	TerminalInputRequest,
 	TerminalOpenedNotification,
-	TerminalProcessIDNotification,
+	TerminalProcessIdNotification,
 	TerminateTaskRequest,
 	TextDocumentSaveReason,
 	TextEdit,
@@ -257,13 +253,13 @@ use ::Vine::Generated::{
 	TextMatch,
 	TreeItem,
 
-	URI,
 	UnregisterCommandRequest,
 
 	UpdateConfigurationRequest,
 	UpdateScmGroupRequest,
 	UpdateWorkspaceFoldersRequest,
 
+	Uri,
 	ViewColumn,
 
 	WatchFileRequest,
@@ -494,7 +490,7 @@ impl CocoonServiceImpl {
 	/// `output:`, `vscode-*:`, `extension*:`) have no filesystem backing and
 	/// return `None`, as do unknown schemes. Returns `None` if the URI is
 	/// absent or the path cannot be extracted.
-	fn URIToPath(uri_opt:Option<&URI>) -> Option<std::path::PathBuf> {
+	fn URIToPath(uri_opt:Option<&Uri>) -> Option<std::path::PathBuf> {
 		let value = uri_opt?.value.as_str();
 
 		if value.is_empty() {
@@ -853,7 +849,7 @@ impl CocoonService for CocoonServiceImpl {
 	async fn set_webview_html(
 		&self,
 
-		request:Request<SetWebviewHTMLRequest>,
+		request:Request<SetWebviewHtmlRequest>,
 	) -> Result<Response<Empty>, Status> {
 		Window::SetWebviewHTML::Fn(self, request.into_inner()).await
 	}
@@ -1053,7 +1049,7 @@ impl CocoonService for CocoonServiceImpl {
 	async fn accept_terminal_process_id(
 		&self,
 
-		request:Request<TerminalProcessIDNotification>,
+		request:Request<TerminalProcessIdNotification>,
 	) -> Result<Response<Empty>, Status> {
 		Terminal::AcceptTerminalProcessID::Fn(self, request.into_inner()).await
 	}

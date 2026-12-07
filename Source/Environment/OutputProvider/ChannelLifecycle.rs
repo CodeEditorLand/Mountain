@@ -78,8 +78,8 @@ pub(super) async fn register_channel(
 	env.ApplicationHandle
 		.emit(SkyEvent::Enum::OutputCreate.AsStr(), event_payload)
 		.map_err(|Error| {
-		Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
-	})?;
+			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
+		})?;
 
 	Ok(channel_identifier)
 }

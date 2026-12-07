@@ -14,8 +14,10 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let ChannelName = arg_string(&Arguments, 0);
 
-	let _ = ApplicationHandle
-		.emit(SkyEvent::Enum::OutputClear.AsStr(), json!({ "channel": ChannelName }));
+	let _ = ApplicationHandle.emit(
+		SkyEvent::Enum::OutputClear.AsStr(),
+		json!({ "channel": ChannelName }),
+	);
 
 	Ok(Value::Null)
 }

@@ -10,7 +10,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Configuration,
 	Configuration::Provider::Trait as _,
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
 	Storage,
 	Storage::Provider::Trait as _,

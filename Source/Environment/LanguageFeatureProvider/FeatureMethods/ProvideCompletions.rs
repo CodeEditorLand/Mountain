@@ -7,7 +7,7 @@ use CommonLibrary::{
 		CompletionContext,
 		CompletionList,
 		Position,
-		ProviderType::Enum,
+		ProviderType,
 	},
 };
 use serde_json::{Value, json};

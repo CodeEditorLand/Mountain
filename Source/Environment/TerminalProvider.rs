@@ -55,10 +55,10 @@ use std::{
 };
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
 	IPC,
-	IPC::{Provider::Trait as _, SkyEvent::Enum},
+	IPC::{Provider::Trait as _, SkyEvent},
 	Terminal,
 	Terminal::Provider::Trait as _,
 };

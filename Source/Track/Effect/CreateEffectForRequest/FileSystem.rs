@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
 };
 use serde_json::{Value, json};

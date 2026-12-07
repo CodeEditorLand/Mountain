@@ -12,7 +12,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Diagnostic,
 	Diagnostic::Manager::Trait as _,
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;

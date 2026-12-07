@@ -14,12 +14,8 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Configuration,
-	Configuration::{
-		DTO::Target::Enum,
-		Inspector::Trait as _,
-		Provider::Trait as _,
-	},
-	Environment::Requires,
+	Configuration::{DTO::Target, Inspector::Trait as _, Provider::Trait as _},
+	Environment::Requires::Trait as _,
 	IPC,
 	IPC::Provider::Trait as _,
 };

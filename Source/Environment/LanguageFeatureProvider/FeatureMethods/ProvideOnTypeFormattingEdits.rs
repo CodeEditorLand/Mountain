@@ -4,7 +4,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::DTO::{Position, ProviderType::Enum, TextEdit},
+	LanguageFeature::DTO::{Position, ProviderType, TextEdit},
 };
 use serde_json::{Value, json};
 use url::Url;

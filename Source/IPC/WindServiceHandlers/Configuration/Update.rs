@@ -17,7 +17,7 @@ pub async fn Fn(
 			DTO::{Overrides, Target},
 			Provider::Trait as _,
 		},
-		Environment::Requires,
+		Environment::Requires::Trait as _,
 	};
 
 	let key = Arguments

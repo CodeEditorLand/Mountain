@@ -13,8 +13,10 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let ID = arg_string(&Arguments, 0);
 
-	let _ = ApplicationHandle
-		.emit(SkyEvent::Enum::NotificationProgressEnd.AsStr(), json!({ "id": ID }));
+	let _ = ApplicationHandle.emit(
+		SkyEvent::Enum::NotificationProgressEnd.AsStr(),
+		json!({ "id": ID }),
+	);
 
 	Ok(Value::Null)
 }

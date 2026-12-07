@@ -18,7 +18,7 @@ use std::{
 	},
 };
 
-use CommonLibrary::FileSystem::Watcher::Trait;
+use CommonLibrary::FileSystem::Watcher;
 use serde_json::{Value, json};
 
 use crate::{

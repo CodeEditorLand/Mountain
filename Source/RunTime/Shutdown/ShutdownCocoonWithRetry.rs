@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use CommonLibrary::{
-	Environment::Requires,
+	Environment::Requires::Trait as _,
 	Error::Common,
 	IPC,
 	IPC::Provider::Trait as _,
