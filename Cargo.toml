@@ -18,12 +18,16 @@ tokio-test = { workspace = true }
 [dependencies]
 Macro = { path = "Macro" }
 
+# Two features used to sit in this list that tauri 2.13.0 does not define -
+# `land-emit-buffer` and `land-simd-json` - and no Rust source references either
+# of them. Their presence made cargo fail to resolve the whole workspace
+# ("tauri does not have that feature"), which blocked every crate in it,
+# including Maintain. Declaring a feature nobody implements is not a plan; it is
+# a build that cannot start.
 tauri = { workspace = true, features = [
 	"compression",
 	"devtools",
 	"image-png",
-	"land-emit-buffer",
-	"land-simd-json",
 	"rustls-tls",
 	"tray-icon",
 	"wry",
