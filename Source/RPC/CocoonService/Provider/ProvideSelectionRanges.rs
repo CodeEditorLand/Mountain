@@ -2,7 +2,7 @@
 //! the registered provider.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position, Registry, Registry::Trait as _};
+use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};
 use ::Vine::Generated::{
 	ProvideSelectionRangesRequest,
 	ProvideSelectionRangesResponse,

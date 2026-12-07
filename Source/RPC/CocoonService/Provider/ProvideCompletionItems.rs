@@ -4,7 +4,6 @@ use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
 	DTO::{CompletionContext, Position},
-	Registry,
 	Registry::Trait as _,
 };
 use ::Vine::Generated::{
