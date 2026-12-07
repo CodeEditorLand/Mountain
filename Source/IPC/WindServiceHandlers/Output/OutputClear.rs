@@ -1,7 +1,7 @@
 //! Clear an output channel. Emits `sky://output/clear` with the
 //! channel name; Sky drops the channel's scroll buffer.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
@@ -15,7 +15,7 @@ pub async fn Fn(
 	let ChannelName = arg_string(&Arguments, 0);
 
 	let _ = ApplicationHandle
-		.emit(SkyEvent::OutputClear.AsStr(), json!({ "channel": ChannelName }));
+		.emit(SkyEvent::Enum::OutputClear.AsStr(), json!({ "channel": ChannelName }));
 
 	Ok(Value::Null)
 }

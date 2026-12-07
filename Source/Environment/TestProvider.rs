@@ -104,7 +104,7 @@ impl Testing::Controller::Trait for MountainEnvironment {
 
 		self.ApplicationHandle
 			.emit(
-				SkyEvent::TestRegistered.AsStr(),
+				SkyEvent::Enum::TestRegistered.AsStr(),
 				json!({ "ControllerIdentifier": ControllerID }),
 			)
 			.map_err(|Error| {
@@ -176,7 +176,7 @@ impl Testing::Controller::Trait for MountainEnvironment {
 
 		self.ApplicationHandle
 			.emit(
-				SkyEvent::TestRunStarted.AsStr(),
+				SkyEvent::Enum::TestRunStarted.AsStr(),
 
 				json!({ "RunIdentifier": RunIdentifier, "ControllerIdentifier": ControllerIdentifier }),
 			)
@@ -331,7 +331,7 @@ impl MountainEnvironment {
 
 			self.ApplicationHandle
 				.emit(
-					SkyEvent::TestRunStatusChanged.AsStr(),
+					SkyEvent::Enum::TestRunStatusChanged.AsStr(),
 					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 				)
 				.map_err(|Error| {

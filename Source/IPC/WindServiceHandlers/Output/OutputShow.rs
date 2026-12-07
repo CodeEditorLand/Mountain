@@ -1,7 +1,7 @@
 //! Show an output channel panel. Emits `sky://output/show`; Sky
 //! brings the panel to the front and focuses it.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
@@ -15,7 +15,7 @@ pub async fn Fn(
 	let ChannelName = arg_string(&Arguments, 0);
 
 	let _ = ApplicationHandle
-		.emit(SkyEvent::OutputShow.AsStr(), json!({ "channel": ChannelName }));
+		.emit(SkyEvent::Enum::OutputShow.AsStr(), json!({ "channel": ChannelName }));
 
 	Ok(Value::Null)
 }

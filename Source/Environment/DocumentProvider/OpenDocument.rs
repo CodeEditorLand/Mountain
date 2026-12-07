@@ -77,7 +77,7 @@ pub(super) async fn open_document(
 			Ok(dto) => {
 				if let Err(error) = LogSkyEmit(
 					&environment.ApplicationHandle,
-					SkyEvent::DocumentsOpen.AsStr(),
+					SkyEvent::Enum::DocumentsOpen.AsStr(),
 					dto,
 				) {
 					dev_log!(
@@ -179,7 +179,7 @@ pub(super) async fn open_document(
 
 	if let Err(error) = LogSkyEmit(
 		&environment.ApplicationHandle,
-		SkyEvent::DocumentsOpen.AsStr(),
+		SkyEvent::Enum::DocumentsOpen.AsStr(),
 		dto_for_notification.clone(),
 	) {
 		dev_log!(

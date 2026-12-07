@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 
 use crate::dev_log;
 
@@ -22,7 +22,7 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 	TV_CH.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<(AppHandle, Value)>();
 
-		let Channel = SkyEvent::TreeViewCreate.AsStr().to_string();
+		let Channel = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();
 
 		tokio::spawn(async move {
 			let mut Buffer:Vec<(AppHandle, Value)> = Vec::with_capacity(64);

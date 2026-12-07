@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 
 	document_uri:Url,
 
-	position_dto:CommonLibrary::LanguageFeature::DTO::Position::Struct,
+	position_dto:CommonLibrary::LanguageFeature::DTO::Position,
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {

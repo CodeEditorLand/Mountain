@@ -11,15 +11,15 @@ pub fn Fn(Command:&str) -> EchoPriority {
 	match CommonLibrary::IPC::Channel::Enum::from_str(Command) {
 		Ok(Channel) => {
 			match Channel.Priority() {
-				CommonLibrary::IPC::Channel::EnumPriority::High => {
+				CommonLibrary::IPC::Channel::Priority::Enum::High => {
 					EchoPriority::High
 				},
 
-				CommonLibrary::IPC::Channel::EnumPriority::Normal => {
+				CommonLibrary::IPC::Channel::Priority::Enum::Normal => {
 					EchoPriority::Normal
 				},
 
-				CommonLibrary::IPC::Channel::EnumPriority::Low => {
+				CommonLibrary::IPC::Channel::Priority::Enum::Low => {
 					EchoPriority::Low
 				},
 			}

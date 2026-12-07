@@ -42,7 +42,7 @@ impl Output::Manager::Trait
 		name:String,
 
 		language_identifier:Option<String>,
-	) -> Result<String, CommonLibrary::Error::Common> {
+	) -> Result<String, CommonLibrary::Error::Common::Enum> {
 		ChannelLifecycle::register_channel(self, name, language_identifier)
 			.await
 	}
@@ -53,7 +53,7 @@ impl Output::Manager::Trait
 		channel_identifier:String,
 
 		value:String,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ChannelContent::append_to_channel(self, channel_identifier, value).await
 	}
 
@@ -63,7 +63,7 @@ impl Output::Manager::Trait
 		channel_identifier:String,
 
 		value:String,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ChannelContent::replace_channel_content(self, channel_identifier, value)
 			.await
 	}
@@ -72,7 +72,7 @@ impl Output::Manager::Trait
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ChannelContent::clear_channel(self, channel_identifier).await
 	}
 
@@ -82,7 +82,7 @@ impl Output::Manager::Trait
 		channel_identifier:String,
 
 		preserve_focus:bool,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ChannelVisibility::reveal_channel(
 			self,
 			channel_identifier,
@@ -95,7 +95,7 @@ impl Output::Manager::Trait
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ChannelVisibility::close_channel(self, channel_identifier).await
 	}
 
@@ -103,7 +103,7 @@ impl Output::Manager::Trait
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ChannelLifecycle::dispose_channel(self, channel_identifier).await
 	}
 }

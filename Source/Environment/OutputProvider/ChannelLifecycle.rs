@@ -4,7 +4,7 @@
 //! These are not public API - they are called by the main provider
 //! implementation.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -76,7 +76,7 @@ pub(super) async fn register_channel(
 	let event_payload = json!({ "id": channel_identifier, "name": name, "languageId": language_identifier });
 
 	env.ApplicationHandle
-		.emit(SkyEvent::OutputCreate.AsStr(), event_payload)
+		.emit(SkyEvent::Enum::OutputCreate.AsStr(), event_payload)
 		.map_err(|Error| {
 		Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }
 	})?;
@@ -105,7 +105,7 @@ pub(super) async fn dispose_channel(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::OutputDispose.AsStr(),
+			SkyEvent::Enum::OutputDispose.AsStr(),
 			json!({ "channel": channel_identifier }),
 		)
 		.map_err(|Error| {

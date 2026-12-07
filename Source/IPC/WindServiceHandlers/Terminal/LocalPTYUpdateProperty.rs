@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -61,7 +61,7 @@ pub(crate) async fn Fn(
 			);
 
 			let _ = RunTime.Environment.ApplicationHandle.emit(
-				SkyEvent::TerminalPropertyChanged.AsStr(),
+				SkyEvent::Enum::TerminalPropertyChanged.AsStr(),
 				json!({
 					"id": TermID,
 					"property": PropID,

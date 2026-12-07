@@ -36,7 +36,7 @@ use std::path::PathBuf;
 
 use CommonLibrary::{
 	Error::Common,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	UserInterface::{
 		DTO::{
 			InputBox::Struct,
@@ -99,7 +99,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 
 		let ResponseValue = SendUserInterfaceRequest(
 			self,
-			SkyEvent::UIShowMessageRequest.AsStr(),
+			SkyEvent::Enum::UIShowMessageRequest.AsStr(),
 			Payload,
 		)
 		.await?;
@@ -256,7 +256,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 		// every emit silently disappeared.
 		let ResponseValue = SendUserInterfaceRequest(
 			self,
-			SkyEvent::QuickPickShow.AsStr(),
+			SkyEvent::Enum::QuickPickShow.AsStr(),
 			Payload,
 		)
 		.await?;
@@ -284,7 +284,7 @@ impl UserInterfaceProvider for MountainEnvironment {
 		// (`sky://ui/show-input-box-request`) had no Sky listener.
 		let ResponseValue = SendUserInterfaceRequest(
 			self,
-			SkyEvent::InputBoxShow.AsStr(),
+			SkyEvent::Enum::InputBoxShow.AsStr(),
 			Options,
 		)
 		.await?;

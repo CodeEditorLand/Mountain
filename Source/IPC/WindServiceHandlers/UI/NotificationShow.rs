@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	arg_string,
@@ -36,7 +36,7 @@ pub async fn Fn(
 	let ID = NewID();
 
 	let _ = ApplicationHandle.emit(
-		SkyEvent::NotificationShow.AsStr(),
+		SkyEvent::Enum::NotificationShow.AsStr(),
 		json!({
 			"id": ID,
 			"message": Message,

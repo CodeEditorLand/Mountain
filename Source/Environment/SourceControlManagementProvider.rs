@@ -50,7 +50,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	SourceControlManagement,
 	SourceControlManagement::{
 		DTO::{Create, Group, GroupUpdate, InputBox, Provider, Update},
@@ -135,7 +135,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.insert(Handle, Default::default());
 
 		self.ApplicationHandle
-			.emit(SkyEvent::SCMProviderAdded.AsStr(), ProviderState)
+			.emit(SkyEvent::Enum::SCMProviderAdded.AsStr(), ProviderState)
 			.map_err(|Error| {
 				Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to emit scm event: {}", Error),
@@ -172,7 +172,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.remove(&ProviderHandle);
 
 		self.ApplicationHandle
-			.emit(SkyEvent::SCMProviderRemoved.AsStr(), ProviderHandle)
+			.emit(SkyEvent::Enum::SCMProviderRemoved.AsStr(), ProviderHandle)
 			.map_err(|Error| {
 				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
@@ -237,7 +237,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 			self.ApplicationHandle
 				.emit(
-					SkyEvent::SCMProviderChanged.AsStr(),
+					SkyEvent::Enum::SCMProviderChanged.AsStr(),
 					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
 				)
 				.map_err(|Error| {
@@ -295,7 +295,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 			self.ApplicationHandle
 				.emit(
-					SkyEvent::SCMGroupChanged.AsStr(),
+					SkyEvent::Enum::SCMGroupChanged.AsStr(),
 					json!({ "providerHandle": ProviderHandle, "group": GroupClone }),
 				)
 				.map_err(|Error| {
@@ -349,7 +349,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 			self.ApplicationHandle
 				.emit(
-					SkyEvent::SCMProviderChanged.AsStr(),
+					SkyEvent::Enum::SCMProviderChanged.AsStr(),
 					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
 				)
 				.map_err(|Error| {

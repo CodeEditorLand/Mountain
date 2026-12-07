@@ -2,7 +2,7 @@
 //! with `{channel, text}` so Sky's `InstallEditorAndOutput.ts` can
 //! clear the existing buffer and set the new content in one step.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
@@ -18,7 +18,7 @@ pub async fn Fn(
 	let Text = arg_string(&Arguments, 1);
 
 	let _ = ApplicationHandle.emit(
-		SkyEvent::OutputReplace.AsStr(),
+		SkyEvent::Enum::OutputReplace.AsStr(),
 		json!({ "channel": ChannelName, "text": Text }),
 	);
 

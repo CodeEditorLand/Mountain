@@ -3,7 +3,7 @@
 //! Internal helper functions for handling user interaction events
 //! (expansion, selection).
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -33,7 +33,7 @@ pub(super) async fn on_tree_node_expanded(
 	// Propagate to frontend
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewNodeExpanded.AsStr(),
+			SkyEvent::Enum::TreeViewNodeExpanded.AsStr(),
 			json!({
 				"viewId": view_identifier,
 				"elementHandle": element_handle,
@@ -68,7 +68,7 @@ pub(super) async fn on_tree_selection_changed(
 	// Propagate to frontend
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewSelectionChanged.AsStr(),
+			SkyEvent::Enum::TreeViewSelectionChanged.AsStr(),
 			json!({
 				"viewId": view_identifier,
 				"selectedHandles": selected_handles

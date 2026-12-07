@@ -32,8 +32,8 @@ use CommonLibrary::{
 	ExtensionManagement,
 	ExtensionManagement::Service::Trait as _,
 	FileSystem::{Reader, Writer},
-	IPC::SkyEvent::Enum,
-	LanguageFeature::{DTO::Position::Struct, Registry},
+	IPC::SkyEvent,
+	LanguageFeature::{DTO::Position, Registry},
 	Storage,
 	Storage::Provider::Trait as _,
 };

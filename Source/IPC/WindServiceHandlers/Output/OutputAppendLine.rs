@@ -2,7 +2,7 @@
 //! `OutputAppend` with the newline pre-applied so the renderer
 //! doesn't need its own line-mode toggle.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
@@ -20,7 +20,7 @@ pub async fn Fn(
 	let Line = format!("{}\n", Text);
 
 	let _ = ApplicationHandle.emit(
-		SkyEvent::OutputAppend.AsStr(),
+		SkyEvent::Enum::OutputAppend.AsStr(),
 		json!({ "channel": ChannelName, "text": Line }),
 	);
 

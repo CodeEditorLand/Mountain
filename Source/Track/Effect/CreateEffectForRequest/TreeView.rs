@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
@@ -78,7 +78,7 @@ pub fn CreateEffect<R:Runtime>(
 				if Result.is_ok() {
 					if let Err(Error) = LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-						SkyEvent::TreeViewCreate.AsStr(),
+						SkyEvent::Enum::TreeViewCreate.AsStr(),
 						json!({ "viewId": ViewID, "options": Options }),
 					) {
 						dev_log!(
@@ -113,7 +113,7 @@ pub fn CreateEffect<R:Runtime>(
 				if Result.is_ok() {
 					if let Err(Error) = LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-						SkyEvent::TreeViewDispose.AsStr(),
+						SkyEvent::Enum::TreeViewDispose.AsStr(),
 						json!({ "viewId": ViewID }),
 					) {
 						dev_log!(

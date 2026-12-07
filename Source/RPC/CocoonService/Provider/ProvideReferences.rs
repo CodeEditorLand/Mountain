@@ -3,7 +3,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position::Struct, Registry};
+use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
 use ::Vine::Generated::{
 	Location,
 	Position,

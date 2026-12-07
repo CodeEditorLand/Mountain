@@ -187,7 +187,7 @@ impl WatcherState {
 							// listeners on the Sky side fire correctly.
 							if let Err(Error) = env_clone
 								.ApplicationHandle
-								.emit(SkyEvent::VFSFileChange.AsStr(), &payload)
+								.emit(SkyEvent::Enum::VFSFileChange.AsStr(), &payload)
 							{
 								dev_log!(
 									"filewatcher",

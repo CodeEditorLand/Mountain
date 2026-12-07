@@ -3,7 +3,7 @@
 //! Sky's output-channel panel mounts the text into its scroll
 //! buffer.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
@@ -19,7 +19,7 @@ pub async fn Fn(
 	let Text = arg_string(&Arguments, 1);
 
 	let _ = ApplicationHandle.emit(
-		SkyEvent::OutputAppend.AsStr(),
+		SkyEvent::Enum::OutputAppend.AsStr(),
 		json!({ "channel": ChannelName, "text": Text }),
 	);
 

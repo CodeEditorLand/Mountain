@@ -9,7 +9,7 @@ use tauri::Emitter;
 use tonic::{Response, Status};
 use CommonLibrary::{
 	LanguageFeature::DTO::ProviderType,
-	SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
+	SourceControlManagement::Provider::Trait,
 };
 use ::Vine::Generated::{Empty, RegisterScmProviderRequest};
 

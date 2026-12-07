@@ -4,7 +4,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	TreeView::DTO::Options::Struct,
 };
 use serde_json::json;
@@ -74,7 +74,7 @@ pub(super) async fn register_tree_data_provider(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewCreate.AsStr(),
+			SkyEvent::Enum::TreeViewCreate.AsStr(),
 			json!({ "viewId": view_identifier, "options": options }),
 		)
 		.map_err(|Error| {
@@ -105,7 +105,7 @@ pub(super) async fn unregister_tree_data_provider(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewDispose.AsStr(),
+			SkyEvent::Enum::TreeViewDispose.AsStr(),
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {

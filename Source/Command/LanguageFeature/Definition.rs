@@ -4,7 +4,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	LanguageFeature::{DTO::Position::Struct, Registry},
+	LanguageFeature::{DTO::Position, Registry},
 };
 use serde_json::Value;
 use tauri::{AppHandle, Wry};

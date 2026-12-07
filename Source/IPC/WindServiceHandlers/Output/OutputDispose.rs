@@ -2,7 +2,7 @@
 //! `{channel}` so Sky can remove the channel from its drop-down and
 //! free the buffer.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
@@ -16,7 +16,7 @@ pub async fn Fn(
 	let ChannelName = arg_string(&Arguments, 0);
 
 	let _ = ApplicationHandle.emit(
-		SkyEvent::OutputDispose.AsStr(),
+		SkyEvent::Enum::OutputDispose.AsStr(),
 		json!({ "channel": ChannelName }),
 	);
 

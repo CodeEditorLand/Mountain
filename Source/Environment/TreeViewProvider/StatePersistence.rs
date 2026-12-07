@@ -2,7 +2,7 @@
 //!
 //! Internal helper functions for saving and restoring tree view state.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -80,7 +80,7 @@ pub(super) async fn restore_tree_view_state(
 		// Emit to frontend
 		env.ApplicationHandle
 			.emit(
-				SkyEvent::TreeViewRestoreState.AsStr(),
+				SkyEvent::Enum::TreeViewRestoreState.AsStr(),
 				json!({
 					"viewId": view_identifier,
 					"state": state_value

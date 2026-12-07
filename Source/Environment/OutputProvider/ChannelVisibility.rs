@@ -4,7 +4,7 @@
 //! These are not public API - they are called by the main provider
 //! implementation.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -33,7 +33,7 @@ pub(super) async fn reveal_channel(
 		let event_payload = json!({ "channel": channel_identifier, "preserveFocus": preserve_focus });
 
 		env.ApplicationHandle
-			.emit(SkyEvent::OutputReveal.AsStr(), event_payload)
+			.emit(SkyEvent::Enum::OutputReveal.AsStr(), event_payload)
 			.map_err(|Error| {
 				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),
@@ -80,7 +80,7 @@ pub(super) async fn close_channel(
 		let event_payload = json!({ "channel": channel_identifier, "preserveFocus": true, "visible": false });
 
 		env.ApplicationHandle
-			.emit(SkyEvent::OutputReveal.AsStr(), event_payload)
+			.emit(SkyEvent::Enum::OutputReveal.AsStr(), event_payload)
 			.map_err(|Error| {
 				Common::Enum::UserInterfaceInteraction {
 					Reason:Error.to_string(),

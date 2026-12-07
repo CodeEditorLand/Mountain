@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires,
-	FileSystem::FileWatcherProvider::FileWatcherProvider,
+	FileSystem::Watcher::Trait,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;

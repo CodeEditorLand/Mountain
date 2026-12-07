@@ -45,7 +45,7 @@ impl Document::Provider::Trait
 		LanguageIdentifier:Option<String>,
 
 		Content:Option<String>,
-	) -> Result<url::Url, CommonLibrary::Error::Common> {
+	) -> Result<url::Url, CommonLibrary::Error::Common::Enum> {
 		OpenDocument::open_document(
 			self,
 			URIComponentsDTO,
@@ -59,7 +59,7 @@ impl Document::Provider::Trait
 		&self,
 
 		URI:url::Url,
-	) -> Result<bool, CommonLibrary::Error::Common> {
+	) -> Result<bool, CommonLibrary::Error::Common::Enum> {
 		SaveOperations::save_document(self, URI).await
 	}
 
@@ -69,7 +69,7 @@ impl Document::Provider::Trait
 		OriginalURI:url::Url,
 
 		NewTargetURI:Option<url::Url>,
-	) -> Result<Option<url::Url>, CommonLibrary::Error::Common> {
+	) -> Result<Option<url::Url>, CommonLibrary::Error::Common::Enum> {
 		SaveOperations::save_document_as(self, OriginalURI, NewTargetURI).await
 	}
 
@@ -77,7 +77,7 @@ impl Document::Provider::Trait
 		&self,
 
 		IncludeUntitled:bool,
-	) -> Result<Vec<bool>, CommonLibrary::Error::Common> {
+	) -> Result<Vec<bool>, CommonLibrary::Error::Common::Enum> {
 		SaveOperations::save_all_documents(self, IncludeUntitled).await
 	}
 
@@ -95,7 +95,7 @@ impl Document::Provider::Trait
 		_IsUndoing:bool,
 
 		_IsRedoing:bool,
-	) -> Result<(), CommonLibrary::Error::Common> {
+	) -> Result<(), CommonLibrary::Error::Common::Enum> {
 		ApplyChanges::apply_document_changes(
 			self,
 			URI,

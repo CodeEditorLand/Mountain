@@ -32,7 +32,7 @@ use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
 	FileSystem::WriteFileBytes::Fn,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::ShowSaveDialog},
 };
 use serde_json::json;
@@ -95,7 +95,7 @@ pub(super) async fn save_document(
 	runtime.Run(WriteFileBytes(file_path, content_bytes, true, true)).await?;
 
 	if let Err(error) = environment.ApplicationHandle.emit(
-		SkyEvent::DocumentsSaved.AsStr(),
+		SkyEvent::Enum::DocumentsSaved.AsStr(),
 		json!({ "uri": uri.to_string() }),
 	) {
 		dev_log!(
@@ -209,7 +209,7 @@ pub(super) async fn save_document_as(
 	.await;
 
 	if let Err(error) = environment.ApplicationHandle.emit(
-		SkyEvent::DocumentsRenamed.AsStr(),
+		SkyEvent::Enum::DocumentsRenamed.AsStr(),
 		json!({ "oldUri": original_uri.to_string(), "newUri": new_uri.to_string() }),
 	) {
 		dev_log!(

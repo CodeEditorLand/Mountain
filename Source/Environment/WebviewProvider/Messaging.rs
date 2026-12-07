@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Emitter, Listener, Manager};
@@ -66,7 +66,7 @@ pub(super) async fn post_message_to_webview_impl(
 
 		webview_window
 			.emit::<WebviewMessage>(
-				SkyEvent::WebviewPostMessage.AsStr(),
+				SkyEvent::Enum::WebviewPostMessage.AsStr(),
 				webview_message,
 			)
 			.map_err(|error| {

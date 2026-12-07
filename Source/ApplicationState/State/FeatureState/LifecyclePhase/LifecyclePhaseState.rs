@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 use tokio::sync::Notify;
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 
 use crate::{IPC::SkyEmit::LogSkyEmit, dev_log};
 
@@ -97,7 +97,7 @@ impl LifecyclePhaseState {
 
 		match LogSkyEmit(
 			ApplicationHandle,
-			SkyEvent::LifecyclePhaseChanged.AsStr(),
+			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
 			serde_json::json!({
 				"phase": NewPhase,
 				"previous": Previous,

@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
@@ -72,7 +72,7 @@ pub(super) async fn set_webview_options_impl(
 	// Emit options changed event
 	env.ApplicationHandle
 		.emit::<Value>(
-			SkyEvent::WebviewOptionsChanged.AsStr(),
+			SkyEvent::Enum::WebviewOptionsChanged.AsStr(),
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
@@ -106,7 +106,7 @@ pub(super) async fn set_webview_html_impl(
 		env.ApplicationHandle.get_webview_window(&handle)
 	{
 		webview_window
-			.emit::<String>(SkyEvent::WebviewSetHTML.AsStr(), html)
+			.emit::<String>(SkyEvent::Enum::WebviewSetHTML.AsStr(), html)
 			.map_err(|error| {
 			Common::Enum::IPCError {
 				Description:format!("Failed to set Webview HTML: {}", error),

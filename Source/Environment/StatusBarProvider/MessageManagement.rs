@@ -3,7 +3,7 @@
 //! Implementation of status bar temporary message handling for
 //! [`MountainEnvironment`]
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -27,7 +27,7 @@ pub(super) async fn set_status_bar_message_impl(
 
 	env.ApplicationHandle
 		.emit::<Value>(
-			SkyEvent::StatusBarSetMessage.AsStr(),
+			SkyEvent::Enum::StatusBarSetMessage.AsStr(),
 			json!({ "id": message_identifier, "text": text }),
 		)
 		.map_err(|error| {
@@ -49,7 +49,7 @@ pub(super) async fn dispose_status_bar_message_impl(
 
 	env.ApplicationHandle
 		.emit::<Value>(
-			SkyEvent::StatusBarDisposeMessage.AsStr(),
+			SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
 			json!({ "id": message_identifier }),
 		)
 		.map_err(|error| {

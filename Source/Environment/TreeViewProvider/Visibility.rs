@@ -2,7 +2,7 @@
 //!
 //! Internal helper functions for tree view visibility and refresh operations.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -27,7 +27,7 @@ pub(super) async fn reveal_tree_item(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewReveal.AsStr(),
+			SkyEvent::Enum::TreeViewReveal.AsStr(),
 
 			json!({ "viewId": view_identifier, "itemHandle": item_handle, "options": options }),
 		)
@@ -50,7 +50,7 @@ pub(super) async fn refresh_tree_view(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewRefresh.AsStr(),
+			SkyEvent::Enum::TreeViewRefresh.AsStr(),
 			json!({ "viewId": view_identifier, "itemsToRefresh": items_to_refresh }),
 		)
 		.map_err(|Error| {

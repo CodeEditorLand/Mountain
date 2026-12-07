@@ -41,7 +41,7 @@ use CommonLibrary::{
 	Diagnostic,
 	Diagnostic::Manager::Trait as _,
 	Error::Common,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -196,7 +196,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// invisible.
 		if let Err(Error) = LogSkyEmit(
 			&self.ApplicationHandle,
-			SkyEvent::DiagnosticsChanged.AsStr(),
+			SkyEvent::Enum::DiagnosticsChanged.AsStr(),
 			EventPayload,
 		) {
 			dev_log!(
@@ -263,7 +263,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			if let Err(Error) = LogSkyEmit(
 				&self.ApplicationHandle,
-				SkyEvent::DiagnosticsChanged.AsStr(),
+				SkyEvent::Enum::DiagnosticsChanged.AsStr(),
 				EventPayload,
 			) {
 				dev_log!(

@@ -1,7 +1,7 @@
 //! Forward a linked-editing-ranges request to the registered provider.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position::Struct, Registry};
+use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
 use ::Vine::Generated::{
 	ProvideLinkedEditingRangesRequest,
 	ProvideLinkedEditingRangesResponse,

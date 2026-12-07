@@ -14,7 +14,7 @@ use std::{
 	sync::atomic::{AtomicU64, Ordering},
 };
 
-use CommonLibrary::FileSystem::FileWatcherProvider::FileWatcherProvider;
+use CommonLibrary::FileSystem::Watcher::Trait;
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, WatchFileRequest};
 

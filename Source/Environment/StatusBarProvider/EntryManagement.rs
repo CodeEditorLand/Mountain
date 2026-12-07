@@ -5,7 +5,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	StatusBar::DTO::Entry::Struct,
 };
 use serde_json::json;
@@ -49,7 +49,7 @@ pub(super) async fn set_status_bar_entry_impl(
 	});
 
 	env.ApplicationHandle
-		.emit(SkyEvent::StatusBarSetEntry.AsStr(), payload)
+		.emit(SkyEvent::Enum::StatusBarSetEntry.AsStr(), payload)
 		.map_err(|error| {
 			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
 		})
@@ -76,7 +76,7 @@ pub(super) async fn dispose_status_bar_entry_impl(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::StatusBarDisposeEntry.AsStr(),
+			SkyEvent::Enum::StatusBarDisposeEntry.AsStr(),
 			json!({ "id": entry_identifier }),
 		)
 		.map_err(|error| {

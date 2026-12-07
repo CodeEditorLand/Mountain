@@ -26,7 +26,7 @@ use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
 	FileSystem::{ReadFile::ReadFile, WriteFileBytes::WriteFileBytes},
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 };
 use serde_json::{Map, Value};
 use tauri::Manager;
@@ -256,7 +256,7 @@ pub(super) async fn update_configuration_value(
 
 	if let Err(Error) = LogSkyEmit(
 		&environment.ApplicationHandle,
-		SkyEvent::ConfigurationChanged.AsStr(),
+		SkyEvent::Enum::ConfigurationChanged.AsStr(),
 		EmitPayload,
 	) {
 		dev_log!(

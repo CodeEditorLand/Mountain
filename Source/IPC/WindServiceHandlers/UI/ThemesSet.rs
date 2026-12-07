@@ -17,7 +17,7 @@ pub async fn Fn(
 			DTO::{Overrides, Target},
 			Provider::Trait as _,
 		},
-		IPC::SkyEvent::Enum,
+		IPC::SkyEvent,
 	};
 	use tauri::Emitter;
 
@@ -42,7 +42,7 @@ pub async fn Fn(
 	let _ = RunTime
 		.Environment
 		.ApplicationHandle
-		.emit(SkyEvent::ThemeChange.AsStr(), json!({ "themeId": ThemeID }));
+		.emit(SkyEvent::Enum::ThemeChange.AsStr(), json!({ "themeId": ThemeID }));
 
 	// Dual-emit to Cocoon so `vscode.window.onDidChangeActiveColorTheme`
 	// subscribers fire inside the Node extension host. Without this, the

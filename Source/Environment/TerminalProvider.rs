@@ -413,7 +413,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						}
 
 						if let Err(Error) = AppHandleForOutput.emit(
-							SkyEvent::TerminalData.AsStr(),
+							SkyEvent::Enum::TerminalData.AsStr(),
 							json!({
 								"id": TermIDForOutput,
 								"data": DataString,
@@ -509,7 +509,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// lingers until the next render cycle).
 			if let Err(Error) = LogSkyEmit(
 				&EnvironmentClone.ApplicationHandle,
-				SkyEvent::TerminalExit.AsStr(),
+				SkyEvent::Enum::TerminalExit.AsStr(),
 				json!({ "id": TermIDForExit }),
 			) {
 				dev_log!(
@@ -594,7 +594,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// invisible to the histogram.
 			if let Err(Error) = LogSkyEmit(
 				&CreateAppHandle,
-				SkyEvent::TerminalCreate.AsStr(),
+				SkyEvent::Enum::TerminalCreate.AsStr(),
 				CreatePayload.clone(),
 			) {
 				dev_log!(
@@ -726,7 +726,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		self.ApplicationHandle
 			.emit(
-				SkyEvent::TerminalShow.AsStr(),
+				SkyEvent::Enum::TerminalShow.AsStr(),
 				json!({ "id": TerminalID, "preserveFocus": PreserveFocus }),
 			)
 			.map_err(|Error| {
@@ -747,7 +747,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// `LogSkyEmit` for histogram visibility.
 		LogSkyEmit(
 			&self.ApplicationHandle,
-			SkyEvent::TerminalHide.AsStr(),
+			SkyEvent::Enum::TerminalHide.AsStr(),
 			json!({ "id": TerminalID }),
 		)
 		.map_err(|Error| {

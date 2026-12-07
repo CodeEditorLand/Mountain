@@ -16,7 +16,7 @@
 //! `vscode.workspace.workspaceFolders` returns the fresh list on subsequent
 //! synchronous reads.
 
-use CommonLibrary::IPC::SkyEvent::Enum;
+use CommonLibrary::IPC::SkyEvent;
 use serde_json::json;
 use ::Vine::Client;
 
@@ -172,7 +172,7 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	match LogSkyEmit(
 		ApplicationHandle,
-		SkyEvent::WorkspacesChanged.AsStr(),
+		SkyEvent::Enum::WorkspacesChanged.AsStr(),
 		BroadcastPayload,
 	) {
 		Ok(()) => {},

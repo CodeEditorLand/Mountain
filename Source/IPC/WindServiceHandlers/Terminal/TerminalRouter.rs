@@ -402,7 +402,7 @@ pub(crate) async fn route(
 		// forwarded to Sky so the xterm tab label updates live.
 		// ShellType is stored for later `refreshProperty` lookups.
 		"localPty:updateProperty" => {
-			use CommonLibrary::IPC::SkyEvent::Enum;
+			use CommonLibrary::IPC::SkyEvent;
 
 			let TermID = arg_u64(&Arguments, 0);
 
@@ -443,7 +443,7 @@ pub(crate) async fn route(
 						);
 
 						let _ = ApplicationHandle.emit(
-							SkyEvent::TerminalPropertyChanged.AsStr(),
+							SkyEvent::Enum::TerminalPropertyChanged.AsStr(),
 							json!({
 								"id": TermID,
 								"property": PropID,

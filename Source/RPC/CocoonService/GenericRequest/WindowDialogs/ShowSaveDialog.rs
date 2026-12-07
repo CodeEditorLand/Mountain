@@ -21,7 +21,7 @@ pub async fn Fn(
 		.map(|S| S.to_string());
 
 	let Options = SaveDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog {
+		Base:CommonLibrary::UserInterface::DTO::Dialog::Struct {
 			Title,
 			..Default::default()
 		},

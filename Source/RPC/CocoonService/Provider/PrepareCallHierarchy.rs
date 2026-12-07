@@ -8,7 +8,7 @@
 use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position::Struct, Registry};
+use CommonLibrary::LanguageFeature::{DTO::Position, Registry};
 use ::Vine::Generated::{
 	CallHierarchyCall,
 	CallHierarchyItem,

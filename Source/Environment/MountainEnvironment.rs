@@ -41,7 +41,7 @@ use CommonLibrary::{
 	Search::Provider::Trait as _,
 	Secret,
 	Secret::Provider::Trait as _,
-	SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
+	SourceControlManagement::Provider::Trait,
 	StatusBar,
 	StatusBar::Provider::Trait as _,
 	Storage,

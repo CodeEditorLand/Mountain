@@ -3,7 +3,7 @@
 //! Internal helper functions for updating tree view UI properties
 //! (message, title, badge).
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent::Enum};
+use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 
@@ -35,7 +35,7 @@ pub(super) async fn set_tree_view_message(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewSetMessage.AsStr(),
+			SkyEvent::Enum::TreeViewSetMessage.AsStr(),
 			json!({ "viewId": view_identifier, "message": message }),
 		)
 		.map_err(|Error| {
@@ -76,7 +76,7 @@ pub(super) async fn set_tree_view_title(
 
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewSetTitle.AsStr(),
+			SkyEvent::Enum::TreeViewSetTitle.AsStr(),
 			json!({
 				"viewId": view_identifier,
 				"title": title,
@@ -130,7 +130,7 @@ pub(super) async fn set_tree_view_badge(
 	// Emit to frontend
 	env.ApplicationHandle
 		.emit(
-			SkyEvent::TreeViewSetBadge.AsStr(),
+			SkyEvent::Enum::TreeViewSetBadge.AsStr(),
 			json!({ "viewId": view_identifier, "badge": badge }),
 		)
 		.map_err(|Error| {

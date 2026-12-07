@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires,
-	SourceControlManagement::SourceControlManagementProvider::SourceControlManagementProvider,
+	SourceControlManagement::Provider::Trait,
 };
 use serde_json::{Value, json};
 use tauri::Runtime;

@@ -7,7 +7,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	IPC::SkyEvent::Enum,
+	IPC::SkyEvent,
 	Webview::DTO::ContentOptions,
 };
 use serde_json::{Value, json};
@@ -101,8 +101,8 @@ pub(super) async fn create_webview_panel_impl(
 
 	let WebviewURLParsed = WebviewHostURL
 		.parse::<url::Url>()
-		.map(tauri::WebviewURL::External)
-		.unwrap_or_else(|_| tauri::WebviewURL::App("WebviewHost.html".into()));
+		.map(tauri::WebviewUrl::External)
+		.unwrap_or_else(|_| tauri::WebviewUrl::App("WebviewHost.html".into()));
 
 	let _webview_window = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
@@ -135,7 +135,7 @@ pub(super) async fn create_webview_panel_impl(
 	// Notify frontend about Webview creation
 	env.ApplicationHandle
 		.emit::<Value>(
-			SkyEvent::WebviewCreated.AsStr(),
+			SkyEvent::Enum::WebviewCreated.AsStr(),
 
 			json!({ "Handle": handle.clone(), "ViewType": view_type.clone(), "Title": title_clone }),
 		)
@@ -180,7 +180,7 @@ pub(super) async fn dispose_webview_panel_impl(
 	// Notify frontend about Webview disposal
 	env.ApplicationHandle
 		.emit::<Value>(
-			SkyEvent::WebviewDisposed.AsStr(),
+			SkyEvent::Enum::WebviewDisposed.AsStr(),
 			json!({ "Handle": handle }),
 		)
 		.map_err(|error| {
@@ -237,7 +237,7 @@ pub(super) async fn reveal_webview_panel_impl(
 		// Emit visibility event
 		env.ApplicationHandle
 			.emit::<Value>(
-				SkyEvent::WebviewRevealed.AsStr(),
+				SkyEvent::Enum::WebviewRevealed.AsStr(),
 				json!({ "Handle": handle }),
 			)
 			.map_err(|error| {

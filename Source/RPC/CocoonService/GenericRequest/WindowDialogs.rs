@@ -29,7 +29,7 @@ pub async fn HandleShowOpenDialog(
 		.map(|S| S.to_string());
 
 	let Options = OpenDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog {
+		Base:CommonLibrary::UserInterface::DTO::Dialog::Struct {
 			Title,
 			..Default::default()
 		},
@@ -70,7 +70,7 @@ pub async fn HandleShowSaveDialog(
 		.map(|S| S.to_string());
 
 	let Options = SaveDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog {
+		Base:CommonLibrary::UserInterface::DTO::Dialog::Struct {
 			Title,
 			..Default::default()
 		},
