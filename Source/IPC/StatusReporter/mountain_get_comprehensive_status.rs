@@ -9,7 +9,11 @@ use tauri::Manager;
 use crate::{
 	IPC::StatusReporter::{
 		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
-		Reporter::Struct as Reporter,
+		Reporter::{
+			Generate,
+			Read,
+			Struct as Reporter,
+		},
 	},
 	dev_log,
 };
@@ -20,23 +24,25 @@ pub async fn mountain_get_comprehensive_status(
 ) -> Result<ComprehensiveStatusReport, String> {
 	dev_log!("lifecycle", "Tauri command: get_comprehensive_status");
 
-	if let Some(reporter) = app_handle.try_state::<Reporter>() {
-		let basic_status = reporter.generate_status_report().await?;
+	match app_handle.try_state::<Reporter>() {
+		Some(StatusReporter) => {
+			let BasicStatus = Generate::Report::Fn(&StatusReporter).await?;
 
-		let performance_metrics = reporter.get_performance_metrics()?;
+			let PerformanceMetrics = Read::Performance::Fn(&StatusReporter)?;
 
-		let health_status = reporter.get_health_status()?;
+			let HealthStatus = Read::Health::Fn(&StatusReporter)?;
 
-		Ok(ComprehensiveStatusReport {
-			basic_status,
-			performance_metrics,
-			health_status,
-			timestamp:SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_millis() as u64,
-		})
-	} else {
-		Err("StatusReporter not found in application state".to_string())
+			Ok(ComprehensiveStatusReport {
+				basic_status:BasicStatus,
+				performance_metrics:PerformanceMetrics,
+				health_status:HealthStatus,
+				timestamp:SystemTime::now()
+					.duration_since(SystemTime::UNIX_EPOCH)
+					.unwrap_or_default()
+					.as_millis() as u64,
+			})
+		},
+
+		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }

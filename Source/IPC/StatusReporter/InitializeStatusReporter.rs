@@ -1,13 +1,21 @@
-//! Bootstrap helper - construct the `StatusReporter::Reporter`
-//! and stash a clone in the app's Tauri state so the
-//! `mountain_*` Tauri commands can `try_state::<Reporter>()`.
+//! # InitializeStatusReporter: construct and manage the reporter
+//!
+//! ## What this is
+//!
+//! Bootstrap helper: build the `Reporter::Struct`, then manage a second
+//! handle over the same shared state so the `mountain_*` commands can
+//! `try_state::<ReporterState>()`.
+//!
+//! ## What it refuses
+//!
+//! - A second reporter: both handles share one set of `Arc`s.
 
 use std::sync::Arc;
 
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::Struct as Reporter,
+	IPC::StatusReporter::Reporter::{self, Struct as ReporterState},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -19,9 +27,9 @@ pub fn initialize_status_reporter(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Initializing status reporter");
 
-	let reporter = Reporter::new(runtime);
+	let StatusReporter = ReporterState::Fn(runtime);
 
-	app_handle.manage(reporter.clone_reporter());
+	app_handle.manage(Reporter::Clone::Fn(&StatusReporter));
 
 	Ok(())
 }

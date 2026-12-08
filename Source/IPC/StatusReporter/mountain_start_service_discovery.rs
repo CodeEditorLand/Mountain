@@ -1,10 +1,21 @@
-//! `mountain_start_service_discovery` Tauri command - kicks
-//! off the periodic service-discovery background task driven
-//! by `ServiceRegistry::Struct::discovery_interval`.
+//! # mountain_start_service_discovery: start the discovery loop
+//!
+//! ## What this is
+//!
+//! One Tauri command: hand the reporter in app state to
+//! `Reporter::StartPeriodicDiscovery::Fn`, which spawns the loop paced by the
+//! registry's own interval.
+//!
+//! ## What it refuses
+//!
+//! - A second copy of the loop: the work belongs to the reporter.
 
 use tauri::Manager;
 
-use crate::{IPC::StatusReporter::Reporter::Struct as Reporter, dev_log};
+use crate::{
+	IPC::StatusReporter::Reporter::{Start, Struct as Reporter},
+	dev_log,
+};
 
 #[tauri::command]
 pub async fn mountain_start_service_discovery(
@@ -12,9 +23,9 @@ pub async fn mountain_start_service_discovery(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: start_service_discovery");
 
-	if let Some(reporter) = app_handle.try_state::<Reporter>() {
-		reporter.start_periodic_discovery().await
-	} else {
-		Err("StatusReporter not found in application state".to_string())
+	match app_handle.try_state::<Reporter>() {
+		Some(StatusReporter) => Start::Discovery::Fn(&StatusReporter).await,
+
+		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }

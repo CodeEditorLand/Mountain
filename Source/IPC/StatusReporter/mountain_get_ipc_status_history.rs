@@ -1,9 +1,20 @@
-//! `mountain_get_ipc_status_history` Tauri command - returns
-//! the last-100 ring buffer of `IPCStatusReport::Struct`.
+//! # mountain_get_ipc_status_history: the report ring
+//!
+//! ## What this is
+//!
+//! One Tauri command: hand the reporter in app state to
+//! `Reporter::ReadReportHistory::Fn` and serialise the last-100 ring.
+//!
+//! ## What it refuses
+//!
+//! - A second copy of the read: the work belongs to the reporter.
 
 use tauri::Manager;
 
-use crate::{IPC::StatusReporter::Reporter::Struct as Reporter, dev_log};
+use crate::{
+	IPC::StatusReporter::Reporter::{Read, Struct as Reporter},
+	dev_log,
+};
 
 #[tauri::command]
 pub async fn mountain_get_ipc_status_history(
@@ -11,11 +22,11 @@ pub async fn mountain_get_ipc_status_history(
 ) -> Result<serde_json::Value, String> {
 	dev_log!("lifecycle", "Tauri command: get_ipc_status_history");
 
-	if let Some(reporter) = app_handle.try_state::<Reporter>() {
-		reporter.get_status_history().map(|history| {
-			serde_json::to_value(history).unwrap_or(serde_json::Value::Null)
-		})
-	} else {
-		Err("StatusReporter not found in application state".to_string())
+	match app_handle.try_state::<Reporter>() {
+		Some(StatusReporter) => Read::History::Fn(&StatusReporter).map(|History| {
+			serde_json::to_value(History).unwrap_or(serde_json::Value::Null)
+		}),
+
+		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }

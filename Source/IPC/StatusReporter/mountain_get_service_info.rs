@@ -1,11 +1,19 @@
-//! `mountain_get_service_info` Tauri command - look up one
-//! service by name in the registry.
+//! # mountain_get_service_info: one discovered service
+//!
+//! ## What this is
+//!
+//! One Tauri command: hand the reporter in app state and the requested name
+//! to `Reporter::ReadServiceInfo::Fn`.
+//!
+//! ## What it refuses
+//!
+//! - A second copy of the lookup: the work belongs to the reporter.
 
 use tauri::Manager;
 
 use crate::{
 	IPC::StatusReporter::{
-		Reporter::Struct as Reporter,
+		Reporter::{Read, Struct as Reporter},
 		ServiceInfo::Struct as ServiceInfo,
 	},
 	dev_log,
@@ -19,9 +27,9 @@ pub async fn mountain_get_service_info(
 ) -> Result<Option<ServiceInfo>, String> {
 	dev_log!("lifecycle", "Tauri command: get_service_info");
 
-	if let Some(reporter) = app_handle.try_state::<Reporter>() {
-		reporter.get_service_info(&service_name).await
-	} else {
-		Err("StatusReporter not found in application state".to_string())
+	match app_handle.try_state::<Reporter>() {
+		Some(StatusReporter) => Read::Service::Fn(&StatusReporter, &service_name).await,
+
+		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }

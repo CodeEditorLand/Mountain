@@ -6,7 +6,7 @@ use tauri::Manager;
 use crate::{
 	IPC::StatusReporter::{
 		HealthMonitor::Struct as HealthMonitor,
-		Reporter::Struct as Reporter,
+		Reporter::{Read, Struct as Reporter},
 	},
 	dev_log,
 };
@@ -17,9 +17,9 @@ pub async fn mountain_get_health_status(
 ) -> Result<HealthMonitor, String> {
 	dev_log!("lifecycle", "Tauri command: get_health_status");
 
-	if let Some(reporter) = app_handle.try_state::<Reporter>() {
-		reporter.get_health_status()
-	} else {
-		Err("StatusReporter not found in application state".to_string())
+	match app_handle.try_state::<Reporter>() {
+		Some(StatusReporter) => Read::Health::Fn(&StatusReporter),
+
+		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }

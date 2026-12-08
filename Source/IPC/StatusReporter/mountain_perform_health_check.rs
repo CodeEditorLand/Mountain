@@ -1,13 +1,20 @@
-//! `mountain_perform_health_check` Tauri command - runs a
-//! synchronous health-check pass and returns the resulting
-//! `HealthMonitor::Struct`.
+//! # mountain_perform_health_check: a health pass
+//!
+//! ## What this is
+//!
+//! One Tauri command: run `Reporter::PerformHealthCheck::Fn`, then read the
+//! score it just wrote with `Reporter::ReadHealthStatus::Fn`.
+//!
+//! ## What it refuses
+//!
+//! - A second copy of the scoring: the work belongs to the reporter.
 
 use tauri::Manager;
 
 use crate::{
 	IPC::StatusReporter::{
 		HealthMonitor::Struct as HealthMonitor,
-		Reporter::Struct as Reporter,
+		Reporter::{Check, Read, Struct as Reporter},
 	},
 	dev_log,
 };
@@ -18,11 +25,13 @@ pub async fn mountain_perform_health_check(
 ) -> Result<HealthMonitor, String> {
 	dev_log!("lifecycle", "Tauri command: perform_health_check");
 
-	if let Some(reporter) = app_handle.try_state::<Reporter>() {
-		reporter.perform_health_check().await?;
+	match app_handle.try_state::<Reporter>() {
+		Some(StatusReporter) => {
+			Check::Health::Fn(&StatusReporter).await?;
 
-		reporter.get_health_status()
-	} else {
-		Err("StatusReporter not found in application state".to_string())
+			Read::Health::Fn(&StatusReporter)
+		},
+
+		None => Err("StatusReporter not found in application state".to_string()),
 	}
 }
