@@ -899,6 +899,14 @@ fn Value_(
 			Ok(quote!(::core::option::Option::Some((#Value).clone())))
 		},
 
+		Expression::Length { Target } => {
+			let Target = Value_(Target, Context)?;
+
+			// The container's own operation, not a field: `length` on an array
+			// is its element count on both sides, so no bound and no copy.
+			Ok(quote!((#Target).len()))
+		},
+
 		Expression::Narrowed { Value, Name } => {
 			let Value = Value_(Value, Context)?;
 
@@ -1445,6 +1453,12 @@ enum Expression {
 
 		/// The field read after the check.
 		Name:String,
+	},
+
+	/// The element count of an array: `target.length`.
+	Length {
+		/// The array whose count is read.
+		Target:Box<Expression>,
 	},
 
 	/// Compare two expressions.
