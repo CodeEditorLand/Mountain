@@ -234,6 +234,14 @@ fn Step_(Instruction:&Instruction) -> Result<Token, String> {
 			Ok(quote! { return #Value; })
 		},
 
+		Instruction::Let { Name, Value } => {
+			let Name = Ident::new(&Snake(Name), Span::call_site());
+
+			let Value = Value_(Value)?;
+
+			Ok(quote! { let #Name = #Value; })
+		},
+
 		Instruction::If { Condition, Then, Otherwise } => {
 			let Condition = Value_(Condition)?;
 
@@ -293,6 +301,32 @@ fn Value_(Expression:&Expression) -> Result<Token, String> {
 
 		Expression::Boolean { Value } => Ok(quote!(#Value)),
 
+		Expression::Number { Value } => {
+			let Literal = proc_macro2::Literal::i64_unsuffixed(*Value);
+
+			Ok(quote!(#Literal))
+		},
+
+		Expression::Arithmetic { Operator, Left, Right } => {
+			let Left = Value_(Left)?;
+
+			let Right = Value_(Right)?;
+
+			let Operator = match Operator {
+				Arithmetic::Subtract => quote!(-),
+
+				Arithmetic::Multiply => quote!(*),
+			};
+
+			Ok(quote!((#Left #Operator #Right)))
+		},
+
+		Expression::Int32Coerce { Value } => {
+			let Value = Value_(Value)?;
+
+			Ok(quote!((#Value as i32)))
+		},
+
 		Expression::Compare { Operator, Left, Right } => {
 			let Left = Value_(Left)?;
 
@@ -351,6 +385,8 @@ fn Value_(Expression:&Expression) -> Result<Token, String> {
 fn Rust(Type:&str) -> Result<Token, String> {
 	match Type {
 		"U32" => Ok(quote!(u32)),
+
+		"I32" => Ok(quote!(i32)),
 
 		"Boolean" => Ok(quote!(bool)),
 
@@ -506,6 +542,15 @@ enum Instruction {
 		Value:Expression,
 	},
 
+	/// Bind one expression to a local name.
+	Let {
+		/// The bound name.
+		Name:String,
+
+		/// The bound value.
+		Value:Expression,
+	},
+
 	/// Branch on one expression.
 	If {
 		/// The condition.
@@ -547,6 +592,30 @@ enum Expression {
 		Value:bool,
 	},
 
+	/// A numeric constant.
+	Number {
+		/// The constant's value.
+		Value:i64,
+	},
+
+	/// Subtract or multiply two numbers.
+	Arithmetic {
+		/// Which operation.
+		Operator:Arithmetic,
+
+		/// The left operand.
+		Left:Box<Expression>,
+
+		/// The right operand.
+		Right:Box<Expression>,
+	},
+
+	/// Coerce a number to a signed 32-bit integer.
+	Int32Coerce {
+		/// The coerced value.
+		Value:Box<Expression>,
+	},
+
 	/// Compare two expressions.
 	Compare {
 		/// Which comparison.
@@ -582,6 +651,16 @@ enum Expression {
 		/// The arguments.
 		Argument:Vec<Expression>,
 	},
+}
+
+/// An arithmetic operation the consumer has a lowering for.
+#[derive(Deserialize)]
+enum Arithmetic {
+	/// `a - b`
+	Subtract,
+
+	/// `a * b`
+	Multiply,
 }
 
 /// A comparison the consumer has a lowering for.

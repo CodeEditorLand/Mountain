@@ -44,6 +44,7 @@ const Result = Pair.map(([Left, Right]) => {
 		Pair: [Left, Right],
 		IsBefore: Position.isBefore(A, B),
 		IsBeforeOrEqual: Position.isBeforeOrEqual(A, B),
+		Compare: Position.compare(A, B),
 	};
 });
 

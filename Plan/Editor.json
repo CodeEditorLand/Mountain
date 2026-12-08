@@ -2,7 +2,7 @@
 	"Schema": "Land.BehaviouralIR/0",
 	"Source": {
 		"Path": "Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/core/position.ts",
-		"Revision": "ab169c5f5",
+		"Revision": "ae1b7c7c062",
 		"Fingerprint": "b69aae3ba93326bba1bab591cba8d59cb5314f95d81ee222237c0a802bc1d6c9",
 		"Bytes": 4436,
 		"Language": "TypeScript"
@@ -37,7 +37,7 @@
 						],
 						"Return": "Position",
 						"Body": null,
-						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "delta",
@@ -84,7 +84,7 @@
 						],
 						"Return": "Boolean",
 						"Body": null,
-						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "isBefore",
@@ -375,9 +375,118 @@
 								"Type": "Position"
 							}
 						],
-						"Return": "U32",
-						"Body": null,
-						"Unsupported": "a statement other than `return`, `if` or a block is outside the P0 vocabulary"
+						"Return": "I32",
+						"Body": [
+							{
+								"Kind": "Let",
+								"Name": "aLineNumber",
+								"Value": {
+									"Kind": "Int32Coerce",
+									"Value": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "a"
+										},
+										"Name": "lineNumber"
+									}
+								}
+							},
+							{
+								"Kind": "Let",
+								"Name": "bLineNumber",
+								"Value": {
+									"Kind": "Int32Coerce",
+									"Value": {
+										"Kind": "Member",
+										"Target": {
+											"Kind": "Local",
+											"Name": "b"
+										},
+										"Name": "lineNumber"
+									}
+								}
+							},
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Compare",
+									"Operator": "StrictEqual",
+									"Left": {
+										"Kind": "Local",
+										"Name": "aLineNumber"
+									},
+									"Right": {
+										"Kind": "Local",
+										"Name": "bLineNumber"
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Let",
+										"Name": "aColumn",
+										"Value": {
+											"Kind": "Int32Coerce",
+											"Value": {
+												"Kind": "Member",
+												"Target": {
+													"Kind": "Local",
+													"Name": "a"
+												},
+												"Name": "column"
+											}
+										}
+									},
+									{
+										"Kind": "Let",
+										"Name": "bColumn",
+										"Value": {
+											"Kind": "Int32Coerce",
+											"Value": {
+												"Kind": "Member",
+												"Target": {
+													"Kind": "Local",
+													"Name": "b"
+												},
+												"Name": "column"
+											}
+										}
+									},
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Arithmetic",
+											"Operator": "Subtract",
+											"Left": {
+												"Kind": "Local",
+												"Name": "aColumn"
+											},
+											"Right": {
+												"Kind": "Local",
+												"Name": "bColumn"
+											}
+										}
+									}
+								],
+								"Otherwise": []
+							},
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Arithmetic",
+									"Operator": "Subtract",
+									"Left": {
+										"Kind": "Local",
+										"Name": "aLineNumber"
+									},
+									"Right": {
+										"Kind": "Local",
+										"Name": "bLineNumber"
+									}
+								}
+							}
+						],
+						"Unsupported": null
 					},
 					{
 						"Name": "clone",
@@ -385,7 +494,7 @@
 						"Parameter": [],
 						"Return": "Position",
 						"Body": null,
-						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "toString",
@@ -393,7 +502,7 @@
 						"Parameter": [],
 						"Return": "String",
 						"Body": null,
-						"Unsupported": "a binary operator other than a comparison is outside the P0 vocabulary"
+						"Unsupported": "`+` is addition or string concatenation, and the vocabulary cannot tell them apart; it is refused rather than guessed"
 					},
 					{
 						"Name": "lift",
@@ -406,7 +515,7 @@
 						],
 						"Return": "Position",
 						"Body": null,
-						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "isIPosition",
@@ -419,7 +528,7 @@
 						],
 						"Return": "Unsupported",
 						"Body": null,
-						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "toJSON",
@@ -427,7 +536,7 @@
 						"Parameter": [],
 						"Return": "Position",
 						"Body": null,
-						"Unsupported": "an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 					}
 				]
 			}
@@ -435,22 +544,21 @@
 	},
 	"Diagnostic": {
 		"Symbol": 17,
-		"Supported": 4,
-		"Unsupported": 10,
+		"Supported": 5,
+		"Unsupported": 9,
 		"Note": [
 			"interface `IPosition` is projected as the selected type `Position`: the consumer emits one owned struct, so the interface and the class collapse",
-			"TypeScript `number` is projected as `U32`: every coordinate in the selected module is 1-based and non-negative, and the consumer validates that domain",
+			"TypeScript `number` is projected per position: as a field or a parameter it is `U32`, because the coordinates in the selected module are 1-based and non-negative; as an operation result it is `I32`, because a numeric result may be a signed difference. Both decisions are assumptions, and the consumer validates them",
 			"`constructor` is a constructor: struct construction belongs to the consumer, so it is not lowered",
-			"`equals` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
-			"`compare` refused: a statement other than `return`, `if` or a block is outside the P0 vocabulary",
-			"`lift` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
-			"`isIPosition` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
-			"`with` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
+			"`equals` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
+			"`lift` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
+			"`isIPosition` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
+			"`with` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
 			"`delta` refused: a call target that is not a named type is outside the P0 vocabulary",
 			"`equals` refused: `Position.equals` is not an operation this projection realised",
-			"`clone` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary",
-			"`toString` refused: a binary operator other than a comparison is outside the P0 vocabulary",
-			"`toJSON` refused: an expression other than a member, parameter, `this`, boolean, comparison, connective or realised call is outside the P0 vocabulary"
+			"`clone` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
+			"`toString` refused: `+` is addition or string concatenation, and the vocabulary cannot tell them apart; it is refused rather than guessed",
+			"`toJSON` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
 		]
 	}
 }

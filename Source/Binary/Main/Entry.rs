@@ -711,7 +711,7 @@ pub fn Fn() {
 							"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
 						);
 
-						let MistRegistry = Mist::WebSocket::HandlerRegistry::new();
+						let MistRegistry = Mist::WebSocket::Registry::Struct::New();
 
 						let MistSecret = Mist::WebSocket::Secret::Struct::random();
 
