@@ -62,22 +62,26 @@ pub(crate) async fn route(
 						.Feature
 						.ActiveSearches;
 
-					if let Some((_, Handle)) = ActiveSearches.remove(&SearchID)
-					{
-						Handle.abort();
+					match ActiveSearches.remove(&SearchID) {
+	Some((_, Handle)) => {
+							Handle.abort();
 
-						dev_log!(
-							"search",
-							"search:cancel aborted id={}",
-							SearchID
-						);
-					} else {
-						dev_log!(
-							"search",
-							"search:cancel id={} not found (already done?)",
-							SearchID
-						);
-					}
+							dev_log!(
+								"search",
+								"search:cancel aborted id={}",
+								SearchID
+							);
+					
+	},
+
+	_ => {
+							dev_log!(
+								"search",
+								"search:cancel id={} not found (already done?)",
+								SearchID
+							);
+					
+	}}
 				},
 
 				None => {

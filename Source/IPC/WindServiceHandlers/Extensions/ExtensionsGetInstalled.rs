@@ -221,18 +221,22 @@ pub async fn Fn(
 				_ => json!({}),
 			};
 
-			if let Value::Object(ref mut Map) = Manifest {
-				Map.insert("extensionLocation".to_string(), Location.clone());
+			match Manifest {
+	Value::Object(ref mut Map) => {
+					Map.insert("extensionLocation".to_string(), Location.clone());
 
-				Map.entry("publisher".to_string())
-					.or_insert_with(|| json!(Publisher.clone()));
+					Map.entry("publisher".to_string())
+						.or_insert_with(|| json!(Publisher.clone()));
 
-				Map.entry("name".to_string())
-					.or_insert_with(|| json!(Name.clone()));
+					Map.entry("name".to_string())
+						.or_insert_with(|| json!(Name.clone()));
 
-				Map.entry("version".to_string())
-					.or_insert_with(|| json!("0.0.0"));
-			}
+					Map.entry("version".to_string())
+						.or_insert_with(|| json!("0.0.0"));
+			
+	},
+
+	_ => {}}
 
 			Some(json!({
 				"type": ExtensionType,

@@ -674,9 +674,13 @@ fn CommandVscodeOpen(
 					Some(("xdg-open", vec![URIString.clone()]))
 				};
 
-			if let Some((Bin, Args)) = Command {
-				let _ = tokio::process::Command::new(Bin).args(&Args).spawn();
-			}
+			match Command {
+	Some((Bin, Args)) => {
+					let _ = tokio::process::Command::new(Bin).args(&Args).spawn();
+			
+	},
+
+	_ => {}}
 
 			Ok(json!(true))
 		}

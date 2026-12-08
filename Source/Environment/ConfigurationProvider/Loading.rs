@@ -191,22 +191,26 @@ pub async fn Fn(
 				if value.is_object()
 					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
 				{
-					if let (Some(user_value), Some(_base_value)) = (
+					match (
 						value.as_object(),
 						merged.get(key.as_str()).and_then(|v| v.as_object()),
 					) {
-						for (inner_key, inner_value) in user_value {
-							merged
-								.get_mut(key.as_str())
-								.and_then(|v| v.as_object_mut())
-								.map(|m| {
-									m.insert(
-										inner_key.clone(),
-										inner_value.clone(),
-									);
-								});
-						}
-					}
+	(Some(user_value), Some(_base_value)) => {
+							for (inner_key, inner_value) in user_value {
+								merged
+									.get_mut(key.as_str())
+									.and_then(|v| v.as_object_mut())
+									.map(|m| {
+										m.insert(
+											inner_key.clone(),
+											inner_value.clone(),
+										);
+									});
+							}
+					
+	},
+
+	_ => {}}
 				} else {
 					merged.insert(key.clone(), value.clone());
 				}
@@ -222,22 +226,26 @@ pub async fn Fn(
 				if value.is_object()
 					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
 				{
-					if let (Some(workspace_value), Some(_base_value)) = (
+					match (
 						value.as_object(),
 						merged.get(key.as_str()).and_then(|v| v.as_object()),
 					) {
-						for (inner_key, inner_value) in workspace_value {
-							merged
-								.get_mut(key.as_str())
-								.and_then(|v| v.as_object_mut())
-								.map(|m| {
-									m.insert(
-										inner_key.clone(),
-										inner_value.clone(),
-									);
-								});
-						}
-					}
+	(Some(workspace_value), Some(_base_value)) => {
+							for (inner_key, inner_value) in workspace_value {
+								merged
+									.get_mut(key.as_str())
+									.and_then(|v| v.as_object_mut())
+									.map(|m| {
+										m.insert(
+											inner_key.clone(),
+											inner_value.clone(),
+										);
+									});
+							}
+					
+	},
+
+	_ => {}}
 				} else {
 					merged.insert(key.clone(), value.clone());
 				}

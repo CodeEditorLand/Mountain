@@ -183,36 +183,39 @@ impl ConnectionPool {
 		{
 			let mut IdleConnection = self.IdleConnection.write().await;
 
-			if let Some((Key, mut Handle)) = IdleConnection
+			match IdleConnection
 				.iter()
 				.find(|(_, h)| {
 					h.Channel == Channel
 						&& h.Health == ConnectionHealth::Healthy
 				})
-				.map(|(k, v)| (k.clone(), v.clone()))
-			{
-				IdleConnection.remove(&Key);
+				.map(|(k, v)| (k.clone(), v.clone())) {
+	Some((Key, mut Handle)) => {
+					IdleConnection.remove(&Key);
 
-				Handle.ReuseCount += 1;
+					Handle.ReuseCount += 1;
 
-				Handle.LastActivity = Instant::now();
+					Handle.LastActivity = Instant::now();
 
-				{
-					let mut ActiveConnection =
-						self.ActiveConnection.write().await;
+					{
+						let mut ActiveConnection =
+							self.ActiveConnection.write().await;
 
-					ActiveConnection
-						.insert(Handle.ConnectionID.clone(), Handle.clone());
-				}
+						ActiveConnection
+							.insert(Handle.ConnectionID.clone(), Handle.clone());
+					}
 
-				{
-					let mut TotalAcquired = self.TotalAcquired.write().await;
+					{
+						let mut TotalAcquired = self.TotalAcquired.write().await;
 
-					*TotalAcquired += 1;
-				}
+						*TotalAcquired += 1;
+					}
 
-				return Ok(Handle);
-			}
+					return Ok(Handle);
+			
+	},
+
+	_ => {}}
 		}
 
 		// Create new connection

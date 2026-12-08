@@ -16,73 +16,75 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 	const PANEL_STATE_KEY:&str = "__webview_panel_state__";
 
-	if let Ok(Some(Stored)) =
-		Environment.GetStorageValue(true, PANEL_STATE_KEY).await
-	{
-		match Stored.as_array() {
-			Some(Entries) => {
-				if !Entries.is_empty() {
-					dev_log!(
-						"cocoon",
-						"[CocoonManagement] Restoring {} webview panel(s) \
-						 from previous reload",
-						Entries.len()
-					);
-				}
-
-				for Entry in Entries {
-					let ViewType = Entry
-						.get("viewType")
-						.and_then(|V| V.as_str())
-						.unwrap_or("");
-
-					if ViewType.is_empty() {
-						continue;
+	match Environment.GetStorageValue(true, PANEL_STATE_KEY).await {
+	Ok(Some(Stored)) => {
+			match Stored.as_array() {
+				Some(Entries) => {
+					if !Entries.is_empty() {
+						dev_log!(
+							"cocoon",
+							"[CocoonManagement] Restoring {} webview panel(s) \
+							 from previous reload",
+							Entries.len()
+						);
 					}
 
-					let State = Entry
-						.get("state")
-						.cloned()
-						.unwrap_or(serde_json::Value::Null);
+					for Entry in Entries {
+						let ViewType = Entry
+							.get("viewType")
+							.and_then(|V| V.as_str())
+							.unwrap_or("");
 
-					let DeserializeMethod =
-						"ExtHostWebviewPanels$deserializeWebviewPanel"
-							.to_string();
+						if ViewType.is_empty() {
+							continue;
+						}
 
-					match crate::Vine::Client::SendRequest::Fn(
-						SideCarID,
-						DeserializeMethod,
-						serde_json::json!([
-							ViewType,
-							serde_json::Value::Null,
-							State
-						]),
-						5_000,
-					)
-					.await
-					{
-						Err(Error) => {
-							dev_log!(
-								"cocoon",
-								"warn: [CocoonManagement] \
-								 deserializeWebviewPanel({}) failed: {:?}",
+						let State = Entry
+							.get("state")
+							.cloned()
+							.unwrap_or(serde_json::Value::Null);
+
+						let DeserializeMethod =
+							"ExtHostWebviewPanels$deserializeWebviewPanel"
+								.to_string();
+
+						match crate::Vine::Client::SendRequest::Fn(
+							SideCarID,
+							DeserializeMethod,
+							serde_json::json!([
 								ViewType,
-								Error
-							);
-						},
+								serde_json::Value::Null,
+								State
+							]),
+							5_000,
+						)
+						.await
+						{
+							Err(Error) => {
+								dev_log!(
+									"cocoon",
+									"warn: [CocoonManagement] \
+									 deserializeWebviewPanel({}) failed: {:?}",
+									ViewType,
+									Error
+								);
+							},
 
-						Ok(_) => {},
+							Ok(_) => {},
+						}
 					}
-				}
-			},
+				},
 
-			None => {},
-		}
+				None => {},
+			}
 
-		// Clear the cache so panels aren't re-restored on the NEXT
-		// reload if the user didn't have them open this session.
-		let _ = Environment
-			.UpdateStorageValue(true, PANEL_STATE_KEY.to_string(), None)
-			.await;
-	}
+			// Clear the cache so panels aren't re-restored on the NEXT
+			// reload if the user didn't have them open this session.
+			let _ = Environment
+				.UpdateStorageValue(true, PANEL_STATE_KEY.to_string(), None)
+				.await;
+	
+	},
+
+	_ => {}}
 }

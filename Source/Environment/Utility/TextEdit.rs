@@ -73,21 +73,29 @@ pub(crate) fn percent_decode(Input:&str) -> String {
 
 			let L = Bytes.next().copied();
 
-			if let (Some(H), Some(L)) = (H, L) {
-				if let (Some(Hi), Some(Lo)) = (hex_digit(H), hex_digit(L)) {
-					Out.push((Hi * 16 + Lo) as char);
+			match (H, L) {
+	(Some(H), Some(L)) => {
+					match (hex_digit(H), hex_digit(L)) {
+	(Some(Hi), Some(Lo)) => {
+							Out.push((Hi * 16 + Lo) as char);
+
+							continue;
+					
+	},
+
+	_ => {}}
+
+					Out.push('%');
+
+					Out.push(H as char);
+
+					Out.push(L as char);
 
 					continue;
-				}
+			
+	},
 
-				Out.push('%');
-
-				Out.push(H as char);
-
-				Out.push(L as char);
-
-				continue;
-			}
+	_ => {}}
 
 			Out.push('%');
 		} else {

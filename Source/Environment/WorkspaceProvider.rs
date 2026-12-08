@@ -1017,21 +1017,29 @@ fn percent_decode(Input:&str) -> String {
 
 			let L = Bytes.next().copied();
 
-			if let (Some(H), Some(L)) = (H, L) {
-				if let (Some(Hi), Some(Lo)) = (HexDigit(H), HexDigit(L)) {
-					Out.push((Hi * 16 + Lo) as char);
+			match (H, L) {
+	(Some(H), Some(L)) => {
+					match (HexDigit(H), HexDigit(L)) {
+	(Some(Hi), Some(Lo)) => {
+							Out.push((Hi * 16 + Lo) as char);
+
+							continue;
+					
+	},
+
+	_ => {}}
+
+					Out.push('%');
+
+					Out.push(H as char);
+
+					Out.push(L as char);
 
 					continue;
-				}
+			
+	},
 
-				Out.push('%');
-
-				Out.push(H as char);
-
-				Out.push(L as char);
-
-				continue;
-			}
+	_ => {}}
 
 			Out.push('%');
 		} else {

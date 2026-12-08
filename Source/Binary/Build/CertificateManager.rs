@@ -181,31 +181,36 @@ impl CertificateManager {
 	/// # }
 	/// ```
 	pub async fn initialize_ca(&mut self) -> Result<()> {
-		if let Some((cert, key)) = self.load_ca_from_keyring()? {
-			dev_log!("security", "loading CA certificate from keyring");
+		match self.load_ca_from_keyring()? {
+	Some((cert, key)) => {
+				dev_log!("security", "loading CA certificate from keyring");
 
-			self.ca_cert = Some(cert.clone());
+				self.ca_cert = Some(cert.clone());
 
-			self.ca_key = Some(key.clone());
+				self.ca_key = Some(key.clone());
 
-			dev_log!("security", "CA certificate loaded successfully");
-		} else {
-			dev_log!(
-				"security",
-				"CA certificate not found in keyring, generating new CA"
-			);
+				dev_log!("security", "CA certificate loaded successfully");
+		
+	},
 
-			let (cert, key) = self.generate_ca_cert()?;
+	_ => {
+				dev_log!(
+					"security",
+					"CA certificate not found in keyring, generating new CA"
+				);
 
-			// Store in keyring
-			self.save_ca_to_keyring(&cert, &key)?;
+				let (cert, key) = self.generate_ca_cert()?;
 
-			self.ca_cert = Some(cert.clone());
+				// Store in keyring
+				self.save_ca_to_keyring(&cert, &key)?;
 
-			self.ca_key = Some(key);
+				self.ca_cert = Some(cert.clone());
 
-			dev_log!("security", "new CA certificate generated and stored");
-		}
+				self.ca_key = Some(key);
+
+				dev_log!("security", "new CA certificate generated and stored");
+		
+	}}
 
 		Ok(())
 	}
@@ -806,35 +811,37 @@ impl CertificateManager {
 					e.oid == x509_parser::oid_registry::OID_X509_EXT_SUBJECT_ALT_NAME
 				}) {
 	Some(ext) => {
-				if let x509_parser::extensions::ParsedExtension::SubjectAlternativeName(sans_list) = ext.parsed_extension()
+				match ext.parsed_extension() {
+	x509_parser::extensions::ParsedExtension::SubjectAlternativeName(sans_list) => {
+						sans = sans_list
+							.general_names
+							.iter()
+							.filter_map(|gn| {
+								match gn {
+									x509_parser::extensions::GeneralName::DNSName(dns) => Some(dns.to_string()),
+									x509_parser::extensions::GeneralName::IPAddress(ip) => {
+										let octets:&[u8] = ip.as_ref();
 
-				{
-					sans = sans_list
-						.general_names
-						.iter()
-						.filter_map(|gn| {
-							match gn {
-								x509_parser::extensions::GeneralName::DNSName(dns) => Some(dns.to_string()),
-								x509_parser::extensions::GeneralName::IPAddress(ip) => {
-									let octets:&[u8] = ip.as_ref();
+										Some(match octets.len() {
+											4 => format!("{}.{}.{}.{}", octets[0], octets[1], octets[2], octets[3]),
+											16 => {
+												format!(
+													"::{}:{}:{}:{}:{}",
 
-									Some(match octets.len() {
-										4 => format!("{}.{}.{}.{}", octets[0], octets[1], octets[2], octets[3]),
-										16 => {
-											format!(
-												"::{}:{}:{}:{}:{}",
+													octets[0], octets[1], octets[2], octets[3], octets[4]
+												)
+											},
+											_ => "?".to_string(),
+										})
+									},
+									_ => None,
+								}
+							})
+							.collect();
+				
+	},
 
-												octets[0], octets[1], octets[2], octets[3], octets[4]
-											)
-										},
-										_ => "?".to_string(),
-									})
-								},
-								_ => None,
-							}
-						})
-						.collect();
-				}
+	_ => {}}
 		
 	},
 

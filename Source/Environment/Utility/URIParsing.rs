@@ -63,46 +63,50 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 
 	let Path = URIDTO.get("path").and_then(serde_json::Value::as_str);
 
-	if let (Some(Scheme), Some(Path)) = (Scheme, Path) {
-		let Authority = URIDTO
-			.get("authority")
-			.and_then(serde_json::Value::as_str)
-			.unwrap_or("");
+	match (Scheme, Path) {
+	(Some(Scheme), Some(Path)) => {
+			let Authority = URIDTO
+				.get("authority")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("");
 
-		let Query = URIDTO
-			.get("query")
-			.and_then(serde_json::Value::as_str)
-			.unwrap_or("");
+			let Query = URIDTO
+				.get("query")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("");
 
-		let Fragment = URIDTO
-			.get("fragment")
-			.and_then(serde_json::Value::as_str)
-			.unwrap_or("");
+			let Fragment = URIDTO
+				.get("fragment")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("");
 
-		let mut Reconstructed = format!("{}://{}{}", Scheme, Authority, Path);
+			let mut Reconstructed = format!("{}://{}{}", Scheme, Authority, Path);
 
-		if !Query.is_empty() {
-			Reconstructed.push('?');
+			if !Query.is_empty() {
+				Reconstructed.push('?');
 
-			Reconstructed.push_str(Query);
-		}
-
-		if !Fragment.is_empty() {
-			Reconstructed.push('#');
-
-			Reconstructed.push_str(Fragment);
-		}
-
-		return Url::parse(&Reconstructed).map_err(|Error| {
-			Common::Enum::InvalidArgument {
-				ArgumentName:"URIDTO".to_string(),
-				Reason:format!(
-					"Failed to parse reconstructed URI '{}': {}",
-					Reconstructed, Error
-				),
+				Reconstructed.push_str(Query);
 			}
-		});
-	}
+
+			if !Fragment.is_empty() {
+				Reconstructed.push('#');
+
+				Reconstructed.push_str(Fragment);
+			}
+
+			return Url::parse(&Reconstructed).map_err(|Error| {
+				Common::Enum::InvalidArgument {
+					ArgumentName:"URIDTO".to_string(),
+					Reason:format!(
+						"Failed to parse reconstructed URI '{}': {}",
+						Reconstructed, Error
+					),
+				}
+			});
+	
+	},
+
+	_ => {}}
 
 	Err(Common::Enum::InvalidArgument {
 		ArgumentName:"URIDTO".to_string(),

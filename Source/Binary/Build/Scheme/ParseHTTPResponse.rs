@@ -37,10 +37,14 @@ pub(crate) fn Fn(
 	let mut headers = HashMap::new();
 
 	for line in lines {
-		if let Some((name, value)) = line.split_once(':') {
-			headers
-				.insert(name.trim().to_lowercase(), value.trim().to_string());
-		}
+		match line.split_once(':') {
+	Some((name, value)) => {
+				headers
+					.insert(name.trim().to_lowercase(), value.trim().to_string());
+		
+	},
+
+	_ => {}}
 	}
 
 	Ok((status, body, headers))

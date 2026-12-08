@@ -23,11 +23,15 @@ pub async fn Fn() -> Result<Value, String> {
 
 	match Cache.lock() {
 		Ok(Guard) => {
-			if let Some((ComputedAt, Cached)) = Guard.as_ref() {
-				if ComputedAt.elapsed() < CACHE_TTL {
-					return Ok(Cached.clone());
-				}
-			}
+			match Guard.as_ref() {
+	Some((ComputedAt, Cached)) => {
+					if ComputedAt.elapsed() < CACHE_TTL {
+						return Ok(Cached.clone());
+					}
+			
+	},
+
+	_ => {}}
 		},
 
 		Err(_) => {},

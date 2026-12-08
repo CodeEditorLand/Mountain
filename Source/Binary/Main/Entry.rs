@@ -268,20 +268,24 @@ pub fn Fn() {
 						continue;
 					}
 
-					if let Some((Key, Value)) = Trimmed.split_once('=') {
-						let CleanKey = Key.trim();
+					match Trimmed.split_once('=') {
+	Some((Key, Value)) => {
+							let CleanKey = Key.trim();
 
-						let CleanValue =
-							Value.trim().trim_matches('"').trim_matches('\'');
+							let CleanValue =
+								Value.trim().trim_matches('"').trim_matches('\'');
 
-						if std::env::var_os(CleanKey).is_none() {
-							// SAFETY: set_var is called once per key during
-							// bootstrap before any
-							// threads read env (Tokio runtime starts later
-							// in this function).
-							unsafe { std::env::set_var(CleanKey, CleanValue) };
-						}
-					}
+							if std::env::var_os(CleanKey).is_none() {
+								// SAFETY: set_var is called once per key during
+								// bootstrap before any
+								// threads read env (Tokio runtime starts later
+								// in this function).
+								unsafe { std::env::set_var(CleanKey, CleanValue) };
+							}
+					
+	},
+
+	_ => {}}
 				}
 
 				true
@@ -1127,73 +1131,81 @@ pub fn Fn() {
 				// signals that the application is ready. Uses the AtomicU64
 				// set at the top of Fn() so the measurement spans the full
 				// boot path. Fires exactly once per process lifetime.
-				if let RunEvent::Ready = &event {
-					static STARTUP_LOGGED:AtomicBool = AtomicBool::new(false);
+				match &event {
+	RunEvent::Ready => {
+						static STARTUP_LOGGED:AtomicBool = AtomicBool::new(false);
 
-					if !STARTUP_LOGGED.swap(true, Ordering::SeqCst) {
-						let StartMs = STARTUP_TIME_MS.load(Ordering::Relaxed);
+						if !STARTUP_LOGGED.swap(true, Ordering::SeqCst) {
+							let StartMs = STARTUP_TIME_MS.load(Ordering::Relaxed);
 
-						if StartMs > 0 {
-							let NowMs = std::time::SystemTime::now()
-								.duration_since(std::time::UNIX_EPOCH)
-								.map(|D| D.as_millis() as u64)
-								.unwrap_or(0);
+							if StartMs > 0 {
+								let NowMs = std::time::SystemTime::now()
+									.duration_since(std::time::UNIX_EPOCH)
+									.map(|D| D.as_millis() as u64)
+									.unwrap_or(0);
 
-							let ElapsedMs = NowMs.saturating_sub(StartMs);
+								let ElapsedMs = NowMs.saturating_sub(StartMs);
 
-							dev_log!(
-								"lifecycle",
+								dev_log!(
+									"lifecycle",
 
-								"[Boot] [Perf] Startup ready in {}ms ({}s)",
+									"[Boot] [Perf] Startup ready in {}ms ({}s)",
 
-								ElapsedMs,
+									ElapsedMs,
 
-								ElapsedMs / 1000
-							);
+									ElapsedMs / 1000
+								);
+							}
 						}
-					}
-				}
+				
+	},
 
-				if let RunEvent::ExitRequested { api, .. } = event {
-					// Shutdown runs once. The graceful path ends with
-					// `app_handle.exit(0)`, which Tauri re-delivers as a
-					// second `ExitRequested { code: Some(0) }`. On re-entry
-					// we must NOT `prevent_exit` or spawn the shutdown task
-					// again - Cocoon has already been SIGKILLed and the
-					// second pass would log spurious "tcp connect error"
-					// warnings trying to notify a dead sidecar.
-					static SHUTTING_DOWN:AtomicBool = AtomicBool::new(false);
+	_ => {}}
 
-					if SHUTTING_DOWN.swap(true, Ordering::SeqCst) {
-						return;
-					}
+				match event {
+	RunEvent::ExitRequested { api, .. } => {
+						// Shutdown runs once. The graceful path ends with
+						// `app_handle.exit(0)`, which Tauri re-delivers as a
+						// second `ExitRequested { code: Some(0) }`. On re-entry
+						// we must NOT `prevent_exit` or spawn the shutdown task
+						// again - Cocoon has already been SIGKILLed and the
+						// second pass would log spurious "tcp connect error"
+						// warnings trying to notify a dead sidecar.
+						static SHUTTING_DOWN:AtomicBool = AtomicBool::new(false);
 
-					dev_log!(
-						"lifecycle",
+						if SHUTTING_DOWN.swap(true, Ordering::SeqCst) {
+							return;
+						}
 
-						"warn: [Lifecycle] [Shutdown] Exit requested. Starting graceful shutdown..."
-					);
+						dev_log!(
+							"lifecycle",
 
-					api.prevent_exit();
+							"warn: [Lifecycle] [Shutdown] Exit requested. Starting graceful shutdown..."
+						);
 
-					let SchedulerHandle = Scheduler.clone();
+						api.prevent_exit();
 
-					let app_handle_clone = app_handle.clone();
+						let SchedulerHandle = Scheduler.clone();
 
-					tokio::spawn(async move {
-						dev_log!("lifecycle", "[Lifecycle] [Shutdown] Shutting down ApplicationRunTime...");
+						let app_handle_clone = app_handle.clone();
 
-						let _ = RuntimeShutdownFn(&app_handle_clone).await;
+						tokio::spawn(async move {
+							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Shutting down ApplicationRunTime...");
 
-						dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping Echo scheduler...");
+							let _ = RuntimeShutdownFn(&app_handle_clone).await;
 
-						let _ = SchedulerShutdownFn(SchedulerHandle).await;
+							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping Echo scheduler...");
 
-						dev_log!("lifecycle", "[Lifecycle] [Shutdown] Done. Exiting process.");
+							let _ = SchedulerShutdownFn(SchedulerHandle).await;
 
-						app_handle_clone.exit(0);
-					});
-				}
+							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Done. Exiting process.");
+
+							app_handle_clone.exit(0);
+						});
+				
+	},
+
+	_ => {}}
 			});
 
 		dev_log!("lifecycle", "[Lifecycle] [Exit] Mountain application has shut down.");

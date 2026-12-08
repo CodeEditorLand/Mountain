@@ -346,11 +346,13 @@ impl Struct {
 				SecurityEventType::PerformanceAnomaly => "PerformanceAnomaly",
 			};
 
-			if let Some((_, count)) =
-				type_counts.iter_mut().find(|(name, _)| *name == type_name)
-			{
-				*count += 1;
-			}
+			match type_counts.iter_mut().find(|(name, _)| *name == type_name) {
+	Some((_, count)) => {
+					*count += 1;
+			
+	},
+
+	_ => {}}
 		}
 
 		(audit_log.len(), type_counts)

@@ -110,9 +110,13 @@ impl StorageWriteDebouncer {
 					Item
 				};
 
-				if let Some((StoragePath, StorageData)) = Item {
-					SaveStorageToDisk(StoragePath, StorageData).await;
-				}
+				match Item {
+	Some((StoragePath, StorageData)) => {
+						SaveStorageToDisk(StoragePath, StorageData).await;
+				
+	},
+
+	_ => {}}
 			});
 		}
 	}

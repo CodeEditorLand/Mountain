@@ -127,75 +127,77 @@ pub(crate) async fn route(
 		// sky://debug/breakpointsChanged for renderer decorations,
 		// then forward to Cocoon for onDidChangeBreakpoints.
 		"debug:addBreakpoints" => {
-			if let Some(serde_json::Value::Array(RawBreakpoints)) =
-				Arguments.first()
-			{
-				let Entries:Vec<crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry> =
-					RawBreakpoints
-						.iter()
-						.filter_map(|Raw| {
-							let ID = Raw
-								.get("id")
-								.or_else(|| Raw.get("Id"))
-								.and_then(serde_json::Value::as_str)
-								.map(str::to_string)?;
+			match Arguments.first() {
+	Some(serde_json::Value::Array(RawBreakpoints)) => {
+					let Entries:Vec<crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry> =
+						RawBreakpoints
+							.iter()
+							.filter_map(|Raw| {
+								let ID = Raw
+									.get("id")
+									.or_else(|| Raw.get("Id"))
+									.and_then(serde_json::Value::as_str)
+									.map(str::to_string)?;
 
-							let Kind = Raw
-								.get("type")
-								.or_else(|| Raw.get("kind"))
-								.and_then(serde_json::Value::as_str)
-								.unwrap_or("source")
-								.to_string();
+								let Kind = Raw
+									.get("type")
+									.or_else(|| Raw.get("kind"))
+									.and_then(serde_json::Value::as_str)
+									.unwrap_or("source")
+									.to_string();
 
-							let URI = Raw
-								.get("uri")
-								.or_else(|| Raw.get("source").and_then(|S| S.get("uri")))
-								.and_then(serde_json::Value::as_str)
-								.unwrap_or("")
-								.to_string();
+								let URI = Raw
+									.get("uri")
+									.or_else(|| Raw.get("source").and_then(|S| S.get("uri")))
+									.and_then(serde_json::Value::as_str)
+									.unwrap_or("")
+									.to_string();
 
-							let Line = Raw
-								.get("lineNumber")
-								.or_else(|| Raw.get("line"))
-								.and_then(serde_json::Value::as_u64)
-								.unwrap_or(0);
+								let Line = Raw
+									.get("lineNumber")
+									.or_else(|| Raw.get("line"))
+									.and_then(serde_json::Value::as_u64)
+									.unwrap_or(0);
 
-							let Column = Raw.get("column").and_then(serde_json::Value::as_u64);
+								let Column = Raw.get("column").and_then(serde_json::Value::as_u64);
 
-							let Enabled = Raw.get("enabled").and_then(serde_json::Value::as_bool).unwrap_or(true);
+								let Enabled = Raw.get("enabled").and_then(serde_json::Value::as_bool).unwrap_or(true);
 
-							Some(
-								crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
-									id:ID,
-									kind:Kind,
-									uri:URI,
-									line:Line,
-									column:Column,
-									enabled:Enabled,
-									raw:Raw.clone(),
-								},
-							)
-						})
-						.collect();
+								Some(
+									crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
+										id:ID,
+										kind:Kind,
+										uri:URI,
+										line:Line,
+										column:Column,
+										enabled:Enabled,
+										raw:Raw.clone(),
+									},
+								)
+							})
+							.collect();
 
-				if !Entries.is_empty() {
-					RunTime
-						.Environment
-						.ApplicationState
-						.Feature
-						.Debug
-						.AddBreakpoints(Entries);
+					if !Entries.is_empty() {
+						RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.AddBreakpoints(Entries);
 
-					let _ = ApplicationHandle.emit(
-						"sky://debug/breakpointsChanged",
-						json!({
-							"added": RawBreakpoints,
-							"removed": [],
-							"changed": [],
-						}),
-					);
-				}
-			}
+						let _ = ApplicationHandle.emit(
+							"sky://debug/breakpointsChanged",
+							json!({
+								"added": RawBreakpoints,
+								"removed": [],
+								"changed": [],
+							}),
+						);
+					}
+			
+	},
+
+	_ => {}}
 
 			Some(forward_to_cocoon("debug", command, Arguments).await)
 		},
@@ -216,30 +218,34 @@ pub(crate) async fn route(
 		// `debug:removeBreakpoints`: evict from local store and emit
 		// change event, then forward to Cocoon.
 		"debug:removeBreakpoints" => {
-			if let Some(serde_json::Value::Array(RawIDs)) = Arguments.first() {
-				let IDs:Vec<String> = RawIDs
-					.iter()
-					.filter_map(|V| V.as_str().map(str::to_string))
-					.collect();
+			match Arguments.first() {
+	Some(serde_json::Value::Array(RawIDs)) => {
+					let IDs:Vec<String> = RawIDs
+						.iter()
+						.filter_map(|V| V.as_str().map(str::to_string))
+						.collect();
 
-				if !IDs.is_empty() {
-					RunTime
-						.Environment
-						.ApplicationState
-						.Feature
-						.Debug
-						.RemoveBreakpoints(&IDs);
+					if !IDs.is_empty() {
+						RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.RemoveBreakpoints(&IDs);
 
-					let _ = ApplicationHandle.emit(
-						"sky://debug/breakpointsChanged",
-						json!({
-							"added": [],
-							"removed": RawIDs,
-							"changed": [],
-						}),
-					);
-				}
-			}
+						let _ = ApplicationHandle.emit(
+							"sky://debug/breakpointsChanged",
+							json!({
+								"added": [],
+								"removed": RawIDs,
+								"changed": [],
+							}),
+						);
+					}
+			
+	},
+
+	_ => {}}
 
 			Some(forward_to_cocoon("debug", command, Arguments).await)
 		},

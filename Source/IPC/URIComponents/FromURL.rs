@@ -33,25 +33,29 @@ pub fn Fn(Url:&str) -> Value {
 		None => {},
 	}
 
-	if let Some((Scheme, PathPart)) = Url.split_once(':') {
-		let Trimmed = PathPart.trim_start_matches("//");
+	match Url.split_once(':') {
+	Some((Scheme, PathPart)) => {
+			let Trimmed = PathPart.trim_start_matches("//");
 
-		let (Authority, Path) = match Trimmed.find('/') {
-			Some(0) => ("", Trimmed),
+			let (Authority, Path) = match Trimmed.find('/') {
+				Some(0) => ("", Trimmed),
 
-			Some(Index) => (&Trimmed[..Index], &Trimmed[Index..]),
+				Some(Index) => (&Trimmed[..Index], &Trimmed[Index..]),
 
-			None => ("", Trimmed),
-		};
+				None => ("", Trimmed),
+			};
 
-		return StampMidURI::Fn(json!({
-			"scheme": Scheme,
-			"authority": Authority,
-			"path": Path,
-			"query": "",
-			"fragment": "",
-		}));
-	}
+			return StampMidURI::Fn(json!({
+				"scheme": Scheme,
+				"authority": Authority,
+				"path": Path,
+				"query": "",
+				"fragment": "",
+			}));
+	
+	},
+
+	_ => {}}
 
 	StampMidURI::Fn(json!({
 		"scheme": "file",
