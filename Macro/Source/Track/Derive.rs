@@ -23,8 +23,19 @@
 use std::path::Path;
 
 use super::{
-	Arms, Complete, Declines, Domain, Evaluate, Evaluation, Exact, Finding, Matches, Order, Read,
-	Record, Table,
+	Arms,
+	Complete,
+	Declines,
+	Domain,
+	Evaluate,
+	Evaluation,
+	Exact,
+	Finding,
+	Matches,
+	Order,
+	Read,
+	Record,
+	Table,
 };
 
 /// Derive the whole model from one Mountain root.
@@ -47,7 +58,8 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		match (Step.Declining, Declares) {
 			(true, false) => {
 				return Err(vec![format!(
-					"`{}` is dispatched with `TryDeclining!` but does not declare `DECLINING`",
+					"`{}` is dispatched with `TryDeclining!` but does not \
+					 declare `DECLINING`",
 					Step.Name
 				)]);
 			},
@@ -62,10 +74,11 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 			_ => {},
 		}
 
-		let Form = Matches::Fn(&Module).map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
+		let Form = Matches::Fn(&Module)
+			.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
 
-		let Operation =
-			Arms::Fn(&Module).map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
+		let Operation = Arms::Fn(&Module)
+			.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
 
 		let Partial = !Complete::Fn(&Form);
 
@@ -80,7 +93,9 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 			false => {
 				Operation
 					.iter()
-					.filter(|Each| Evaluate::Fn(&Form, Each) != Evaluation::Enum::True)
+					.filter(|Each| {
+						Evaluate::Fn(&Form, Each) != Evaluation::Enum::True
+					})
 					.cloned()
 					.collect()
 			},
@@ -95,7 +110,9 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 				Subject:Each.clone(),
 
 				Detail:format!(
-					"`{0}::Matches` claims `{1}` but `{0}::CreateEffect` has no arm for it, so the dispatcher returns its matched-without-handler error",
+					"`{0}::Matches` claims `{1}` but `{0}::CreateEffect` has \
+					 no arm for it, so the dispatcher returns its \
+					 matched-without-handler error",
 					Step.Name, Each
 				),
 			});
@@ -110,7 +127,8 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 				Subject:Each.clone(),
 
 				Detail:format!(
-					"`{0}::CreateEffect` implements `{1}` but no form of `{0}::Matches` accepts it, so the arm is unreachable",
+					"`{0}::CreateEffect` implements `{1}` but no form of \
+					 `{0}::Matches` accepts it, so the arm is unreachable",
 					Step.Name, Each
 				),
 			});
@@ -149,7 +167,8 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 			Other => {
 				return Err(vec![format!(
-					"the registration predicate does not accept `{}` ({Other:?})",
+					"the registration predicate does not accept `{}` \
+					 ({Other:?})",
 					Row.Wire
 				)]);
 			},
@@ -169,7 +188,9 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 					Subject:Each.Name.clone(),
 
 					Detail:format!(
-						"`{}` stats a path without consulting `PathSecurity`; if a check applies, it is at transport admission and not in this atom",
+						"`{}` stats a path without consulting `PathSecurity`; \
+						 if a check applies, it is at transport admission and \
+						 not in this atom",
 						Each.Name
 					),
 				});
@@ -179,5 +200,11 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		}
 	}
 
-	Ok(Record::Struct { Domain, Provider, Finding, Realization, Delegate:crate::Protocol::Service::Fn(Root)? })
+	Ok(Record::Struct {
+		Domain,
+		Provider,
+		Finding,
+		Realization,
+		Delegate:crate::Protocol::Service::Fn(Root)?,
+	})
 }

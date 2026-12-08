@@ -17,8 +17,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A flattened conjunction: `All` and `Any` keep their structure, because
-//!   `(A && B)` and `(A || B)` accept different sets.
+//! - A flattened conjunction: `All` and `Any` keep their structure, because `(A
+//!   && B)` and `(A || B)` accept different sets.
 //! - A default form: there is no "empty" variant, so a reader cannot record a
 //!   predicate it did not understand as an accepting one.
 

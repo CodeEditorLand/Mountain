@@ -36,7 +36,10 @@ use CommonLibrary::{
 use serde_json::{Value, json};
 use tauri::Runtime;
 
-use crate::Track::Effect::{CreateEffectForRequest::Utilities::Params::{obj_str, obj_val}, MappedEffectType::MappedEffect};
+use crate::Track::Effect::{
+	CreateEffectForRequest::Utilities::Params::{obj_str, obj_val},
+	MappedEffectType::MappedEffect,
+};
 
 /// The registration table: the single declaration of wire name to provider
 /// kind, in the order the arms were written.
@@ -50,14 +53,8 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 		"register_document_highlight_provider",
 		ProviderType::Enum::DocumentHighlight,
 	),
-	(
-		"register_document_symbol_provider",
-		ProviderType::Enum::DocumentSymbol,
-	),
-	(
-		"register_workspace_symbol_provider",
-		ProviderType::Enum::WorkspaceSymbol,
-	),
+	("register_document_symbol_provider", ProviderType::Enum::DocumentSymbol),
+	("register_workspace_symbol_provider", ProviderType::Enum::WorkspaceSymbol),
 	("register_rename_provider", ProviderType::Enum::Rename),
 	(
 		"register_document_formatting_provider",
@@ -74,37 +71,19 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 	("register_signature_help_provider", ProviderType::Enum::SignatureHelp),
 	("register_code_lens_provider", ProviderType::Enum::CodeLens),
 	("register_folding_range_provider", ProviderType::Enum::FoldingRange),
-	(
-		"register_selection_range_provider",
-		ProviderType::Enum::SelectionRange,
-	),
-	(
-		"register_semantic_tokens_provider",
-		ProviderType::Enum::SemanticTokens,
-	),
+	("register_selection_range_provider", ProviderType::Enum::SelectionRange),
+	("register_semantic_tokens_provider", ProviderType::Enum::SemanticTokens),
 	("register_inlay_hints_provider", ProviderType::Enum::InlayHint),
-	(
-		"register_type_hierarchy_provider",
-		ProviderType::Enum::TypeHierarchy,
-	),
-	(
-		"register_call_hierarchy_provider",
-		ProviderType::Enum::CallHierarchy,
-	),
+	("register_type_hierarchy_provider", ProviderType::Enum::TypeHierarchy),
+	("register_call_hierarchy_provider", ProviderType::Enum::CallHierarchy),
 	(
 		"register_linked_editing_range_provider",
 		ProviderType::Enum::LinkedEditingRange,
 	),
 	("register_document_link_provider", ProviderType::Enum::DocumentLink),
 	("register_color_provider", ProviderType::Enum::Color),
-	(
-		"register_implementation_provider",
-		ProviderType::Enum::Implementation,
-	),
-	(
-		"register_type_definition_provider",
-		ProviderType::Enum::TypeDefinition,
-	),
+	("register_implementation_provider", ProviderType::Enum::Implementation),
+	("register_type_definition_provider", ProviderType::Enum::TypeDefinition),
 	("register_declaration_provider", ProviderType::Enum::Declaration),
 	(
 		"register_evaluatable_expression_provider",

@@ -25,8 +25,7 @@
 //!   reads with a different policy.
 //! - An invented policy: a body whose calls are not classified is `Unknown`.
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use super::Realization;
 
@@ -41,10 +40,7 @@ pub const SOURCES:&[(&str, &str)] = &[
 		"Source/IPC/WindServiceHandlers/FileSystem/Managed/FileStat.rs",
 	),
 	("CocoonRPC", "Source/RPC/CocoonService/FileSystem/Stat.rs"),
-	(
-		"CommonReader",
-		"Source/Environment/FileSystemProvider/ReadOperations.rs",
-	),
+	("CommonReader", "Source/Environment/FileSystemProvider/ReadOperations.rs"),
 ];
 
 /// The function each realisation's policy is read from.
@@ -117,7 +113,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 }
 
 /// The function name that is the subject of one realisation.
-fn Subject(Table:&'static [(&'static str, &'static str)], Name:&str) -> Option<&'static str> {
+fn Subject(
+	Table:&'static [(&'static str, &'static str)],
+	Name:&str,
+) -> Option<&'static str> {
 	for (Each, Function) in Table {
 		match *Each == Name {
 			true => return Some(*Function),
@@ -142,7 +141,10 @@ fn Body(Source:&syn::File, Name:&str) -> Result<BTreeSet<String>, Vec<String>> {
 ///
 /// The Common reader's `StatFile` is an impl method, not a free function, and a
 /// reader that only looks at items would report the file as having no subject.
-fn Method(Source:&syn::File, Name:&str) -> Result<BTreeSet<String>, Vec<String>> {
+fn Method(
+	Source:&syn::File,
+	Name:&str,
+) -> Result<BTreeSet<String>, Vec<String>> {
 	for Each in &Source.items {
 		let syn::Item::Impl(Value) = Each else {
 			continue;

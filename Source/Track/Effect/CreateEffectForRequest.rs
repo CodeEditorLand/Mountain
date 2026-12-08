@@ -158,7 +158,8 @@ pub fn Fn<R:Runtime>(
 	macro_rules! TryDeclining {
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
-				match $Module::CreateEffect::<R>(MethodName, Parameters.clone()) {
+				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
+				{
 					Some(Result) => {
 						return Result;
 					},

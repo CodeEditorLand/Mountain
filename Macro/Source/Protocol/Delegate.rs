@@ -37,7 +37,7 @@ pub struct Struct {
 	/// The call the body makes, as written, with token spacing normalised.
 	///
 	/// A generator needs the expression, not only its shape: the shape says
-	/// "this is a plain delegation", the call says *which* handler it delegates
-	/// to.
+	/// "this is a plain delegation", the call says *which* handler it
+	/// delegates to.
 	pub Call:String,
 }

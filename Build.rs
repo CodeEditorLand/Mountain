@@ -104,7 +104,8 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 
 		false => {
 			println!(
-				"cargo:warning=Vine is not checked out beside Mountain; `Proto/Vine.proto` was not verified against its owner"
+				"cargo:warning=Vine is not checked out beside Mountain; \
+				 `Proto/Vine.proto` was not verified against its owner"
 			);
 
 			return Ok(());
@@ -114,17 +115,23 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 	match std::fs::read(Local)? == std::fs::read(Owner)? {
 		true => Ok(()),
 
-		false => Err(
-			"`Proto/Vine.proto` differs from `../Vine/Proto/Vine.proto`: Vine owns the schema and Mountain ships a copy. Copy the owner's bytes instead of editing the copy here."
-				.into(),
-		),
+		false => {
+			Err("`Proto/Vine.proto` differs from `../Vine/Proto/Vine.proto`: \
+			     Vine owns the schema and Mountain ships a copy. Copy the \
+			     owner's bytes instead of editing the copy here."
+				.into())
+		},
 	}
 }
 
 fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
-	println!("cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest.rs");
+	println!(
+		"cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest.rs"
+	);
 
-	println!("cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest");
+	println!(
+		"cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest"
+	);
 
 	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;
 

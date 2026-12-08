@@ -4,8 +4,8 @@
 //!
 //! Reads `CreateEffectForRequest.rs` for the ordered `Try!` / `TryDeclining!`
 //! sequence, then each domain module for the predicate its `Matches` states,
-//! the operations its `CreateEffect` implements, and whether it declares that it
-//! may decline a claimed method. Emits the model as ordinary Rust.
+//! the operations its `CreateEffect` implements, and whether it declares that
+//! it may decline a claimed method. Emits the model as ordinary Rust.
 //!
 //! ## Why it exists
 //!

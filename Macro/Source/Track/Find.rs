@@ -7,9 +7,9 @@
 //! ## Why it exists
 //!
 //! A handler body may contain further matches - on a parameter, on a provider
-//! kind, on a nested result. Only the outer match is the operation dispatch, and
-//! selecting it by subject is what keeps an inner match from being read as a
-//! second set of wire methods.
+//! kind, on a nested result. Only the outer match is the operation dispatch,
+//! and selecting it by subject is what keeps an inner match from being read as
+//! a second set of wire methods.
 //!
 //! ## What it refuses
 //!

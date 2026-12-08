@@ -28,10 +28,12 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 	let Expression = Constant(Source)?;
 
 	let Array = match Expression {
-		syn::Expr::Reference(Each) => match &*Each.expr {
-			syn::Expr::Array(Each) => Each,
+		syn::Expr::Reference(Each) => {
+			match &*Each.expr {
+				syn::Expr::Array(Each) => Each,
 
-			_ => return Err("`REGISTRATION` is not an array".to_string()),
+				_ => return Err("`REGISTRATION` is not an array".to_string()),
+			}
 		},
 
 		syn::Expr::Array(Each) => Each,
@@ -59,10 +61,16 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 		let mut Parts = Tuple.elems.iter();
 
 		let Wire = match Parts.next() {
-			Some(syn::Expr::Lit(Each)) => match &Each.lit {
-				syn::Lit::Str(Value) => Value.value(),
+			Some(syn::Expr::Lit(Each)) => {
+				match &Each.lit {
+					syn::Lit::Str(Value) => Value.value(),
 
-				_ => return Err("a registration wire is not a string".to_string()),
+					_ => {
+						return Err(
+							"a registration wire is not a string".to_string()
+						);
+					},
+				}
 			},
 
 			_ => return Err("a registration wire is not a string".to_string()),
@@ -70,15 +78,25 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 
 		let Kind = match Parts.next() {
 			Some(syn::Expr::Path(Each)) => {
-				let Segments:Vec<String> =
-					Each.path.segments.iter().map(|One| One.ident.to_string()).collect();
+				let Segments:Vec<String> = Each
+					.path
+					.segments
+					.iter()
+					.map(|One| One.ident.to_string())
+					.collect();
 
 				match Segments.as_slice() {
-					[First, Second, Third] if First == "ProviderType" && Second == "Enum" => {
+					[First, Second, Third]
+						if First == "ProviderType" && Second == "Enum" =>
+					{
 						Third.clone()
 					},
 
-					_ => return Err(format!("`{Wire}` does not name a provider kind")),
+					_ => {
+						return Err(format!(
+							"`{Wire}` does not name a provider kind"
+						));
+					},
 				}
 			},
 

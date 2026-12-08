@@ -20,22 +20,33 @@
 //! - A skipped finding: the two discrepancies the derivation can prove are
 //!   asserted by domain and subject, so repairing one is a visible edit here.
 
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
-use crate::Track::{Derive, Emit, Evaluate, Evaluation, Predicate, Provider, Record, Table};
+use crate::Track::{
+	Derive,
+	Emit,
+	Evaluate,
+	Evaluation,
+	Predicate,
+	Provider,
+	Record,
+	Table,
+};
 
 /// Mountain's root, from the Macro crate's own location.
-fn Root() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
-}
+fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("..") }
 
 /// The derived model for this tree.
 fn Model() -> Record::Struct {
 	match Derive::Fn(&Root()) {
 		Ok(Each) => Each,
 
-		Err(Each) => panic!("the derivation must read this tree:\n{}", Each.join("\n")),
+		Err(Each) => {
+			panic!("the derivation must read this tree:\n{}", Each.join("\n"))
+		},
 	}
 }
 
@@ -50,7 +61,10 @@ fn keeps_the_dispatch_sequence() {
 	assert_eq!(Model.Domain[26].Name, "Authentication");
 
 	for Each in &Model.Domain {
-		assert_eq!(Each.Order as usize, Model.Domain.iter().position(|One| One.Name == Each.Name).unwrap());
+		assert_eq!(
+			Each.Order as usize,
+			Model.Domain.iter().position(|One| One.Name == Each.Name).unwrap()
+		);
 	}
 }
 
@@ -148,7 +162,9 @@ fn reports_the_findings_it_can_prove() {
 
 	for Each in &Model.Finding {
 		assert!(
-			Each.Kind == "Unimplemented" || Each.Kind == "Unclaimed" || Each.Kind == "Unchecked",
+			Each.Kind == "Unimplemented"
+				|| Each.Kind == "Unclaimed"
+				|| Each.Kind == "Unchecked",
 			"unknown finding kind: {}",
 			Each.Kind
 		);
@@ -170,11 +186,13 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 
 	for Each in &Model.Domain {
 		match Each.Partial {
-			true => assert!(
-				Each.Unclaimed.is_empty(),
-				"{} has a partial predicate and an unclaimed list",
-				Each.Name
-			),
+			true => {
+				assert!(
+					Each.Unclaimed.is_empty(),
+					"{} has a partial predicate and an unclaimed list",
+					Each.Name
+				)
+			},
 
 			false => {},
 		}
@@ -237,10 +255,8 @@ fn does_not_route_an_unclaimed_operation() {
 
 /// A fresh fixture root, cleared first.
 fn Scratch(Name:&str) -> PathBuf {
-	let Root = std::env::temp_dir().join(format!(
-		"mountain-track-{Name}-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("mountain-track-{Name}-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -252,7 +268,8 @@ fn Scratch(Name:&str) -> PathBuf {
 /// Write one fixture file, creating its parents.
 fn Write(Path:&Path, Text:&str) {
 	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent).expect("the fixture directory must be creatable");
+		std::fs::create_dir_all(Parent)
+			.expect("the fixture directory must be creatable");
 	}
 
 	std::fs::write(Path, Text).expect("the fixture file must be writable");
@@ -261,19 +278,28 @@ fn Write(Path:&Path, Text:&str) {
 /// A dispatcher whose only step is one macro invocation.
 fn Dispatcher(Step:&str) -> String {
 	format!(
-		"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Result<MappedEffect, String> {{\n	{Step}\n\n	Err(String::new())\n}}\n"
+		"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> \
+		 Result<MappedEffect, String> {{\n	{Step}\n\n	Err(String::new())\n}}\n"
 	)
 }
 
 /// A domain module with the two functions the dispatcher names.
 fn Domain(Declining:bool) -> String {
 	format!(
-		"pub const DECLINING:bool = {Declining};\n\npub fn Matches(_method:&str) -> bool {{ Gate::Enabled::Fn() }}\n\npub fn CreateEffect<R:Runtime>(_method:&str, _params:Value) -> Option<Result<MappedEffect, String>> {{ None }}\n"
+		"pub const DECLINING:bool = {Declining};\n\npub fn \
+		 Matches(_method:&str) -> bool {{ Gate::Enabled::Fn() }}\n\npub fn \
+		 CreateEffect<R:Runtime>(_method:&str, _params:Value) -> \
+		 Option<Result<MappedEffect, String>> {{ None }}\n"
 	)
 }
 
 /// A registration module with one row.
-const REGISTRATION_MODULE:&str = "pub fn Matches(MethodName:&str) -> bool {\n	MethodName.starts_with(\"register_\") && MethodName.ends_with(\"_provider\")\n}\n\npub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"register_hover_provider\", ProviderType::Enum::Hover)];\n";
+const REGISTRATION_MODULE:&str =
+	"pub fn Matches(MethodName:&str) -> bool {\n	\
+	 MethodName.starts_with(\"register_\") && \
+	 MethodName.ends_with(\"_provider\")\n}\n\npub const \
+	 REGISTRATION:&[(&str, ProviderType::Enum)] = \
+	 &[(\"register_hover_provider\", ProviderType::Enum::Hover)];\n";
 
 /// Build one fixture tree.
 fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
@@ -281,7 +307,10 @@ fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 
 	let Base = Root.join("Source/Track/Effect/CreateEffectForRequest");
 
-	Write(&Root.join("Source/Track/Effect/CreateEffectForRequest.rs"), &Dispatcher(Step));
+	Write(
+		&Root.join("Source/Track/Effect/CreateEffectForRequest.rs"),
+		&Dispatcher(Step),
+	);
 
 	Write(&Base.join("Shim.rs"), &Domain(Declining));
 
@@ -292,7 +321,11 @@ fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 
 #[test]
 fn refuses_a_declining_step_without_the_declaration() {
-	let Error = match Derive::Fn(&Tree("declining-without-declaration", "TryDeclining!(Shim);", false)) {
+	let Error = match Derive::Fn(&Tree(
+		"declining-without-declaration",
+		"TryDeclining!(Shim);",
+		false,
+	)) {
 		Ok(_) => panic!("the derivation must refuse the mismatch"),
 
 		Err(Each) => Each.join("\n"),
@@ -306,7 +339,11 @@ fn refuses_a_declining_step_without_the_declaration() {
 
 #[test]
 fn refuses_a_declaration_without_the_declining_step() {
-	let Error = match Derive::Fn(&Tree("declaration-without-declining", "Try!(Shim);", true)) {
+	let Error = match Derive::Fn(&Tree(
+		"declaration-without-declining",
+		"Try!(Shim);",
+		true,
+	)) {
 		Ok(_) => panic!("the derivation must refuse the mismatch"),
 
 		Err(Each) => Each.join("\n"),
@@ -331,31 +368,47 @@ fn TableError(Source:&str) -> String {
 
 #[test]
 fn refuses_an_unreadable_registration_row() {
-	assert!(TableError(
-		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", other())];"
-	)
-	.contains("does not name a provider kind"));
+	assert!(
+		TableError(
+			"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", \
+			 other())];"
+		)
+		.contains("does not name a provider kind")
+	);
 
-	assert!(TableError(
-		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(wire, ProviderType::Enum::Hover)];"
-	)
-	.contains("not a string"));
+	assert!(
+		TableError(
+			"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(wire, \
+			 ProviderType::Enum::Hover)];"
+		)
+		.contains("not a string")
+	);
 
-	assert!(TableError(
-		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", ProviderType::Hover)];"
-	)
-	.contains("does not name a provider kind"));
+	assert!(
+		TableError(
+			"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", \
+			 ProviderType::Hover)];"
+		)
+		.contains("does not name a provider kind")
+	);
 
-	assert!(TableError("pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[];")
-		.contains("declares no row"));
+	assert!(
+		TableError(
+			"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[];"
+		)
+		.contains("declares no row")
+	);
 
-	assert!(TableError("pub fn Matches() {}").contains("no `REGISTRATION` table"));
+	assert!(
+		TableError("pub fn Matches() {}").contains("no `REGISTRATION` table")
+	);
 }
 
 #[test]
 fn refuses_a_duplicate_registration_wire() {
 	let Error = TableError(
-		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", ProviderType::Enum::Hover), (\"a\", ProviderType::Enum::Rename)];",
+		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"a\", \
+		 ProviderType::Enum::Hover), (\"a\", ProviderType::Enum::Rename)];",
 	);
 
 	assert!(Error.contains("duplicate wire: a"), "unexpected error: {Error}");
@@ -364,7 +417,8 @@ fn refuses_a_duplicate_registration_wire() {
 #[test]
 fn reads_a_table_in_source_order() {
 	let File = syn::parse_file(
-		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"b\", ProviderType::Enum::Rename), (\"a\", ProviderType::Enum::Hover)];",
+		"pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[(\"b\", \
+		 ProviderType::Enum::Rename), (\"a\", ProviderType::Enum::Hover)];",
 	)
 	.expect("the fixture must parse");
 
@@ -422,7 +476,11 @@ fn keeps_the_stat_realisations_distinct() {
 	let Links:BTreeSet<&str> =
 		Model.Realization.iter().map(|Each| Each.Link.as_str()).collect();
 
-	assert_eq!(Links.len(), 4, "the four realisations must not share one policy");
+	assert_eq!(
+		Links.len(),
+		4,
+		"the four realisations must not share one policy"
+	);
 }
 
 #[test]
@@ -430,11 +488,7 @@ fn derives_the_cocoon_delegation_surface() {
 	let Model = Model();
 
 	let Count = |Kind:&str| {
-		Model
-			.Delegate
-			.iter()
-			.filter(|Each| Each.Kind == Kind)
-			.count()
+		Model.Delegate.iter().filter(|Each| Each.Kind == Kind).count()
 	};
 
 	assert_eq!(Model.Delegate.len(), 120);
@@ -470,8 +524,5 @@ fn derives_the_cocoon_delegation_surface() {
 
 	assert_eq!(Dispatch.Kind, "Dispatcher");
 
-	assert_eq!(
-		Dispatch.Call,
-		"GenericRequest::Dispatcher::Fn(self, request)"
-	);
+	assert_eq!(Dispatch.Call, "GenericRequest::Dispatcher::Fn(self, request)");
 }

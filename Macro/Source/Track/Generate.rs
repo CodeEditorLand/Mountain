@@ -22,7 +22,6 @@
 //!   into a generated file.
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
-
 use quote::quote;
 
 use super::{Predicate, Record};
@@ -149,8 +148,9 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 		}
 	};
 
-	let File = syn::parse2::<syn::File>(Tokens)
-		.map_err(|Error| format!("the generated model is not valid Rust: {Error}"))?;
+	let File = syn::parse2::<syn::File>(Tokens).map_err(|Error| {
+		format!("the generated model is not valid Rust: {Error}")
+	})?;
 
 	Ok(prettyplease::unparse(&File))
 }

@@ -58,9 +58,15 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 
 						_ => {
 							match (IsMethod(&Each.right), Literal(&Each.left)) {
-								(true, Some(Text)) => Predicate::Enum::Exact(Text),
+								(true, Some(Text)) => {
+									Predicate::Enum::Exact(Text)
+								},
 
-								_ => Predicate::Enum::Unsupported(Render(Expression)),
+								_ => {
+									Predicate::Enum::Unsupported(Render(
+										Expression,
+									))
+								},
 							}
 						},
 					}
@@ -72,7 +78,9 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 
 		syn::Expr::Unary(Each) => {
 			match Each.op {
-				syn::UnOp::Not(_) => Predicate::Enum::Not(Box::new(Fn(&Each.expr))),
+				syn::UnOp::Not(_) => {
+					Predicate::Enum::Not(Box::new(Fn(&Each.expr)))
+				},
 
 				_ => Predicate::Enum::Unsupported(Render(Expression)),
 			}
@@ -84,7 +92,9 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 					match Literal(Value) {
 						Some(Text) => Predicate::Enum::Prefix(Text),
 
-						None => Predicate::Enum::Unsupported(Render(Expression)),
+						None => {
+							Predicate::Enum::Unsupported(Render(Expression))
+						},
 					}
 				},
 
@@ -92,7 +102,9 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 					match Literal(Value) {
 						Some(Text) => Predicate::Enum::Suffix(Text),
 
-						None => Predicate::Enum::Unsupported(Render(Expression)),
+						None => {
+							Predicate::Enum::Unsupported(Render(Expression))
+						},
 					}
 				},
 

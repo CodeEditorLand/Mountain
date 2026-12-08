@@ -25,7 +25,9 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
 		Some(Each) => Each,
 
 		None => {
-			return Err(vec!["the dispatcher has no `Fn` function".to_string()]);
+			return Err(vec![
+				"the dispatcher has no `Fn` function".to_string(),
+			]);
 		},
 	};
 

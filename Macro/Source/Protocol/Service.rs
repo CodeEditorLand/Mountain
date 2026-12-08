@@ -49,11 +49,13 @@ pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
 
 		let Name = Value.sig.ident.to_string();
 
-		let Request = Request(&Value.sig)
-			.ok_or_else(|| vec![format!("`{Name}` has no readable request type")])?;
+		let Request = Request(&Value.sig).ok_or_else(|| {
+			vec![format!("`{Name}` has no readable request type")]
+		})?;
 
-		let Response = Response(&Value.sig)
-			.ok_or_else(|| vec![format!("`{Name}` has no readable response type")])?;
+		let Response = Response(&Value.sig).ok_or_else(|| {
+			vec![format!("`{Name}` has no readable response type")]
+		})?;
 
 		let (Kind, Call) = Shape(&Value.block);
 

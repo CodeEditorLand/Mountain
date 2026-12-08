@@ -7,9 +7,10 @@
 //!
 //! ## Why it exists
 //!
-//! The arm list is the implemented set. Comparing it with the predicate's claims
-//! is the whole point of the derivation, so it has to be read from syntax - not
-//! from a comment, and not from a list someone typed beside the match.
+//! The arm list is the implemented set. Comparing it with the predicate's
+//! claims is the whole point of the derivation, so it has to be read from
+//! syntax - not from a comment, and not from a list someone typed beside the
+//! match.
 //!
 //! ## What it refuses
 //!
