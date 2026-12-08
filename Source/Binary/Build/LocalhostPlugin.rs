@@ -204,10 +204,12 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 	// returns None (TierSchemeAssets=FileSystem / frontendDist: null).
 	// Production: Contents/Resources/   Dev: Element/Sky/Target/
 	//
-	// Only wired into the Builder when TierSchemeAssetsFileSystem is active.
-	// With TierSchemeAssets=Embedded the asset_resolver handles everything and
-	// static_root is never set, so the plugin behaves exactly as before.
-	#[cfg(feature = "TierSchemeAssetsFileSystem")]
+	// Computed unconditionally. The plugin consults `static_root` only when
+	// `asset_resolver` yields nothing, so an embedded build ignores it - and
+	// gating it on `TierSchemeAssetsFileSystem` meant that when the cfg was
+	// not compiled in, a FileSystem build silently served *no* assets at all:
+	// every `_astro/*.js` and `Worker.js` returned 404 and the workbench never
+	// booted.
 	let StaticRoot = ExeParent.as_ref().and_then(|Parent| {
 		// Production bundle: MacOS/<bin> → ../Resources/
 		let Bundle = Parent.join("../Resources");
@@ -268,7 +270,6 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 		None => {},
 	}
 
-	#[cfg(feature = "TierSchemeAssetsFileSystem")]
 	match StaticRoot {
 		Some(Root) => {
 			Builder = Builder.static_root(Root);

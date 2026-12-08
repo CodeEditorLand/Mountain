@@ -1054,7 +1054,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"progress.start" => {
-				::Vine::Server::Notification::ProgressStart::ProgressStart(
+				::Vine::Server::Notification::ProgressStart::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1068,10 +1068,8 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"progress.end" => {
-				::Vine::Server::Notification::ProgressEnd::ProgressEnd(
-					self, &Parameter,
-				)
-				.await;
+				::Vine::Server::Notification::ProgressEnd::Fn(self, &Parameter)
+					.await;
 			},
 
 			"languages.setDocumentLanguage" => {
@@ -1110,16 +1108,29 @@ impl MountainService for MountainVinegRPCService {
 			| "webview.setOptions"
 			| "webview.updateView"
 			| "webview.reveal" => {
-				::Vine::Server::Notification::WebviewLifecycle::WebviewLifecycle(self, &MethodName, &Parameter).await;
+				::Vine::Server::Notification::WebviewLifecycle::Fn(
+					self,
+					&MethodName,
+					&Parameter,
+				)
+				.await;
 			},
 
 			"window.createTerminal" => {
-				::Vine::Server::Notification::WindowCreateTerminal::WindowCreateTerminal(self, &Parameter).await;
+				::Vine::Server::Notification::WindowCreateTerminal::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"terminal.sendText" | "terminal.show" | "terminal.hide"
 			| "terminal.dispose" => {
-				::Vine::Server::Notification::TerminalLifecycle::TerminalLifecycle(self, &MethodName, &Parameter).await;
+				::Vine::Server::Notification::TerminalLifecycle::Fn(
+					self,
+					&MethodName,
+					&Parameter,
+				)
+				.await;
 			},
 
 			"tree.refresh" => {
@@ -1167,7 +1178,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"window.applyTextEdits" => {
-				::Vine::Server::Notification::ApplyTextEdits::ApplyTextEdits(
+				::Vine::Server::Notification::ApplyTextEdits::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1176,7 +1187,7 @@ impl MountainService for MountainVinegRPCService {
 			"debug.addBreakpoints"
 			| "debug.removeBreakpoints"
 			| "debug.consoleAppend" => {
-				::Vine::Server::Notification::DebugLifecycle::DebugLifecycle(
+				::Vine::Server::Notification::DebugLifecycle::Fn(
 					self,
 					&MethodName,
 					&Parameter,
@@ -1185,16 +1196,26 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"statusBar.update" | "statusBar.dispose" => {
-				::Vine::Server::Notification::StatusBarLifecycle::StatusBarLifecycle(self, &MethodName, &Parameter)
-					.await;
+				::Vine::Server::Notification::StatusBarLifecycle::Fn(
+					self,
+					&MethodName,
+					&Parameter,
+				)
+				.await;
 			},
 
 			"statusBar.message" => {
-				::Vine::Server::Notification::StatusBarMessage::StatusBarMessage(self, &Parameter).await;
+				::Vine::Server::Notification::StatusBarMessage::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"window.showMessage" => {
-				::Vine::Server::Notification::WindowShowMessage::WindowShowMessage(self, &Parameter).await;
+				::Vine::Server::Notification::WindowShowMessage::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"registerCommand" => {
@@ -1205,61 +1226,56 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"unregisterCommand" => {
-				::Vine::Server::Notification::UnregisterCommand::UnregisterCommand(self, &Parameter).await;
+				::Vine::Server::Notification::UnregisterCommand::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"unregister_authentication_provider" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"authentication",
 				);
 			},
 
 			"unregister_debug_adapter" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"debug_adapter",
 				);
 			},
 
 			"unregister_debug_configuration_provider" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"debug_configuration",
 				);
 			},
 
 			"unregister_external_uri_opener" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"external_uri_opener",
 				);
 			},
 
 			"unregister_remote_authority_resolver" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"remote_authority_resolver",
 				);
 			},
 
 			"unregister_task_provider" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(self, &Parameter, "task");
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+					self, &Parameter, "task",
+				);
 			},
 
 			"unregister_file_system_provider" => {
@@ -1272,17 +1288,18 @@ impl MountainService for MountainVinegRPCService {
 						.unwrap_or("")
 				);
 
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"file_system",
 				);
 			},
 
 			"unregister_scm_provider" => {
-				::Vine::Server::Notification::UnregisterScmProvider::UnregisterScmProvider(self, &Parameter).await;
+				::Vine::Server::Notification::UnregisterScmProvider::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"unregister_uri_handler" => {
@@ -1295,17 +1312,15 @@ impl MountainService for MountainVinegRPCService {
 						.unwrap_or("")
 				);
 
-				::Vine::Server::Notification::Support::UnregisterByHandle::UnregisterByHandle(
+				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 					self,
-
 					&Parameter,
-
 					"uri_handler",
 				);
 			},
 
 			"update_scm_group" => {
-				::Vine::Server::Notification::UpdateScmGroup::UpdateScmGroup(
+				::Vine::Server::Notification::UpdateScmGroup::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1319,8 +1334,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"register_scm_resource_group" => {
-				::Vine::Server::Notification::RegisterScmResourceGroup::RegisterScmResourceGroup(self, &Parameter)
-					.await;
+				::Vine::Server::Notification::RegisterScmResourceGroup::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"progress.update" => {
@@ -1344,11 +1361,17 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"setStatusBarText" => {
-				::Vine::Server::Notification::SetStatusBarText::SetStatusBarText(self, &Parameter).await;
+				::Vine::Server::Notification::SetStatusBarText::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"disposeStatusBarItem" => {
-				::Vine::Server::Notification::DisposeStatusBarItem::DisposeStatusBarItem(self, &Parameter).await;
+				::Vine::Server::Notification::DisposeStatusBarItem::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"tests.controller_created" => {
@@ -1412,7 +1435,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"output.appendLine" => {
-				::Vine::Server::Notification::OutputAppendLine::OutputAppendLine(self, &Parameter).await;
+				::Vine::Server::Notification::OutputAppendLine::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"output.clear" => {
@@ -1446,7 +1472,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"output.replace" => {
-				::Vine::Server::Notification::OutputReplace::OutputReplace(
+				::Vine::Server::Notification::OutputReplace::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1456,7 +1482,10 @@ impl MountainService for MountainVinegRPCService {
 				// Coalescence replaces the channel buffer with new content
 				// (similar to replace but may batch multiple replace
 				// operations)
-				::Vine::Server::Notification::OutputChannelReplace::OutputChannelReplace(self, &Parameter).await;
+				::Vine::Server::Notification::OutputChannelReplace::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"outputChannel.create" => {
@@ -1470,7 +1499,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"outputChannel.append" => {
-				::Vine::Server::Notification::OutputChannelAppend::OutputChannelAppend(self, &Parameter).await;
+				::Vine::Server::Notification::OutputChannelAppend::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"outputChannel.clear" => {
@@ -1504,7 +1536,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"outputChannel.hide" => {
-				::Vine::Server::Notification::OutputChannelHide::OutputChannelHide(self, &Parameter).await;
+				::Vine::Server::Notification::OutputChannelHide::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"outputChannel.dispose" => {
@@ -1518,30 +1553,38 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"webview.postMessage" => {
-				::Vine::Server::Notification::WebviewPostMessage::WebviewPostMessage(self, &Parameter).await;
+				::Vine::Server::Notification::WebviewPostMessage::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"webview.dispose" => {
-				::Vine::Server::Notification::WebviewDispose::WebviewDispose(
+				::Vine::Server::Notification::WebviewDispose::Fn(
 					self, &Parameter,
 				)
 				.await;
 			},
 
 			"set_language_configuration" => {
-				::Vine::Server::Notification::SetLanguageConfiguration::SetLanguageConfiguration(self, &Parameter)
-					.await;
+				::Vine::Server::Notification::SetLanguageConfiguration::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"openExternal" => {
-				::Vine::Server::Notification::OpenExternal::OpenExternal(
+				::Vine::Server::Notification::OpenExternal::Fn(
 					self, &Parameter,
 				)
 				.await;
 			},
 
 			"security.incident" => {
-				::Vine::Server::Notification::SecurityIncident::SecurityIncident(self, &Parameter).await;
+				::Vine::Server::Notification::SecurityIncident::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"register_file_system_provider" => {
@@ -1578,14 +1621,13 @@ impl MountainService for MountainVinegRPCService {
 
 				// Also register the provider via the standard language-feature
 				// registry so handle tracking works.
-				let Recognised = ::Vine::Server::Notification::RegisterLanguageProvider::RegisterLanguageProvider(
-					self,
-
-					&MethodName,
-
-					&Parameter,
-				)
-				.await;
+				let Recognised =
+					::Vine::Server::Notification::RegisterLanguageProvider::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
 
 				if !Recognised {
 					dev_log!(
@@ -1644,14 +1686,13 @@ impl MountainService for MountainVinegRPCService {
 			| "register_type_hierarchy_provider"
 			| "register_uri_handler"
 			| "register_workspace_symbol_provider" => {
-				let Recognised = ::Vine::Server::Notification::RegisterLanguageProvider::RegisterLanguageProvider(
-					self,
-
-					&MethodName,
-
-					&Parameter,
-				)
-				.await;
+				let Recognised =
+					::Vine::Server::Notification::RegisterLanguageProvider::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
 
 				if !Recognised {
 					dev_log!(
