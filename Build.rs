@@ -42,35 +42,17 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 
 	let Text = read_to_string(Plan)?;
 
-	let Parsed:Value = serde_json::from_str(&Text)?;
-
-	let Schema =
-		Parsed.get("Schema").and_then(|Each| Each.as_str()).unwrap_or("");
-
-	let Accepted = "Land.BehaviouralIR/0";
-
-	match Schema == Accepted {
-		true => {},
-
-		false => {
-			return Err(format!(
-				"Plan/Editor.json declares schema `{Schema}`, not \
-				 `{Accepted}`: re-run `cargo run -p Maintain -- Derive \
-				 --Source ... --Out Plan/Editor.json`"
-			)
-			.into());
-		},
-	}
-
 	let Out =
 		std::path::Path::new(&std::env::var("OUT_DIR")?).join("EditorModel.rs");
 
-	// The model is generated Rust, not macro expansion: the plan is parsed once
-	// here, and the consumer compiles ordinary items. `Macro-Specialization`
-	// prefers a generated function to a macro when the call shape is fixed, and
-	// the model has exactly one call shape - the whole plan.
-	let Model = Macro::Expand(&Text)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	// The schema check and the expansion are one call, because both are
+	// decisions about the plan rather than about building. They live in the
+	// consumer library where a test exercises them; this script knows only
+	// where the plan is and where the output goes.
+	let Model =
+		Macro::Plan(&Text).map_err(|Each| -> Box<dyn std::error::Error> {
+			Each.into()
+		})?;
 
 	std::fs::write(Out, format!("{Model}\n"))?;
 

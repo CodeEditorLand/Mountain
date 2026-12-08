@@ -49,7 +49,7 @@ use quote::quote;
 use serde::Deserialize;
 
 /// The one schema version this consumer reads.
-const SCHEMA:&str = "Land.BehaviouralIR/0";
+pub const SCHEMA:&str = "Land.BehaviouralIR/0";
 
 /// What a lowering needs to know about the type being emitted.
 struct Context<'a> {
@@ -68,6 +68,32 @@ struct Context<'a> {
 	/// `lift`. A colliding name is qualified by its type instead - only the
 	/// colliding ones, so the ordinary API keeps its plain spelling.
 	Collide:&'a BTreeSet<String>,
+}
+
+/// Validate one plan and expand it.
+///
+/// The schema check lives here rather than in a build script so a test can
+/// exercise it: a build script cannot be unit-tested, and a stale plan is the
+/// most likely reason a consumer fails. The build script keeps only the parts
+/// that are genuinely about building - where the plan is and where the output
+/// goes - and this keeps the part that is a decision.
+pub fn Plan(Text:&str) -> Result<String, String> {
+	let Parsed:serde_json::Value = serde_json::from_str(Text)
+		.map_err(|Each| format!("the projection is not valid JSON: {Each}"))?;
+
+	let Declared = Parsed
+		.get("Schema")
+		.and_then(|Each| Each.as_str())
+		.unwrap_or_default();
+
+	match Declared == SCHEMA {
+		true => Expand(Text),
+
+		false => Err(format!(
+			"the plan declares schema `{Declared}`, not `{SCHEMA}`: re-run \
+			 `Maintain Derive` to regenerate it"
+		)),
+	}
 }
 
 /// Expand one projection into ordinary Rust source.
@@ -1462,4 +1488,33 @@ enum Logic {
 
 	/// `a || b`
 	Or,
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn a_plan_that_declares_another_schema_is_refused() {
+		let Why = Plan(r#"{"Schema":"Land.BehaviouralIR/9"}"#)
+			.expect_err("a foreign schema must not expand");
+
+		assert!(Why.contains("Land.BehaviouralIR/9"), "{Why}");
+
+		assert!(Why.contains("Maintain Derive"), "{Why}");
+	}
+
+	#[test]
+	fn a_plan_that_is_not_json_is_refused_by_name() {
+		let Why = Plan("not json").expect_err("invalid JSON must not expand");
+
+		assert!(Why.contains("not valid JSON"), "{Why}");
+	}
+
+	#[test]
+	fn a_plan_without_a_schema_is_refused() {
+		let Why = Plan(r#"{"Module":{"Type":[]}}"#).expect_err("no schema must not expand");
+
+		assert!(Why.contains("declares schema"), "{Why}");
+	}
 }
