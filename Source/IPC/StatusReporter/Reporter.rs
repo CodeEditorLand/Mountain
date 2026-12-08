@@ -87,7 +87,7 @@ pub mod Update {
 pub struct Struct {
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
-	pub(super) ipc_server:Option<Arc<crate::IPC::TauriIPCServer_Old::TauriIPCServer>>,
+	pub(super) ipc_server:Option<Arc<crate::IPC::TauriIPCServer::TauriIPCServer>>,
 
 	pub(super) status_history:Arc<Mutex<Vec<IPCStatusReport>>>,
 

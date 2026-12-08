@@ -2,11 +2,7 @@
 //! Domain files handle the individual handler implementations.
 
 pub mod Cocoon;
-
-#[path = "Commands/mod.rs"]
 pub mod Commands;
-
-#[path = "Configuration/mod.rs"]
 pub mod Configuration;
 
 pub mod Debug;
@@ -42,8 +38,6 @@ pub mod Navigation;
 pub mod Notification;
 
 pub mod Output;
-
-#[path = "Search/mod.rs"]
 pub mod Search;
 
 pub mod Sky;

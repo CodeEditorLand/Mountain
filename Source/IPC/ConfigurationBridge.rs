@@ -520,7 +520,7 @@ impl ConfigurationBridge {
 			self.runtime
 				.Environment
 				.ApplicationHandle
-				.try_state::<crate::IPC::TauriIPCServer_Old::TauriIPCServer>()
+				.try_state::<crate::IPC::TauriIPCServer::TauriIPCServer>()
 		{
 			let config_json = serde_json::to_value(config).map_err(|e| {
 				format!("Failed to serialize configuration: {}", e)

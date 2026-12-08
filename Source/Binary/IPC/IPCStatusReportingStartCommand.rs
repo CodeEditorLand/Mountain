@@ -57,6 +57,6 @@ use tauri::AppHandle;
 pub async fn MountainStartIPCStatusReporting(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-	crate::IPC::StatusReporter::mountain_start_ipc_status_reporting::mountain_start_ipc_status_reporting(app_handle, 60)
+	crate::IPC::StatusReporter::Command::Start::Report::mountain_start_ipc_status_reporting(app_handle, 60)
 		.await
 }

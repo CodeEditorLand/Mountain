@@ -1,20 +1,40 @@
 //! # IPC Status Reporter
 //!
-//! Mountain-side observability for the Wind ↔ Mountain bridge.
-//! Collects per-channel message counters, latency, queue depth,
-//! and host resource samples; aggregates them into health-score
-//! and service-discovery snapshots; emits to Sky via Tauri
-//! events on a configurable interval.
+//! ## What this is
 //!
-//! Layout:
-//! - DTO siblings (`Struct` / `Enum` per file): the wire shapes Sky
-//!   deserialises.
-//! - `Reporter::Struct` - the aggregator + 30-method impl (one cohesive unit;
-//!   constructor, periodic loops, health check, service discovery, recovery).
-//! - `mountain_*` Tauri commands - one wire-bound entry per file, all
-//!   delegating to the `Reporter::Struct` in Tauri state.
-//! - `InitializeStatusReporter::initialize_status_reporter` - bootstrap helper
-//!   called from `Binary/Register/StatusReporterRegister.rs`.
+//! Mountain-side observability for the Wind <-> Mountain bridge: per-channel
+//! message counters, latency, queue depth and host resource samples,
+//! aggregated into a health score and a service-discovery snapshot, emitted to
+//! Sky on a configurable interval.
+//!
+//! ## Layout
+//!
+//! - The wire shapes Sky deserialises: one `Struct` / `Enum` per file
+//!   (`IPCStatusReport.rs`, `HealthMonitor.rs`, `ServiceRegistry.rs`, ...).
+//! - `Reporter::Struct` and its relations under `Reporter/` - the shared state
+//!   and every operation on it.
+//! - `Command/` - one Tauri command entry per file. The file takes the domain
+//!   name; the item keeps its `mountain_*` spelling, because that identifier is
+//!   the name Sky invokes.
+//! - `InitializeStatusReporter.rs` - the bootstrap
+//!   `Binary/Register/StatusReporterRegister.rs` calls.
+
+pub mod Command {
+	pub mod AttemptRecovery;
+	pub mod ComprehensiveStatus;
+	pub mod DiscoverServices;
+	pub mod HealthCheck;
+	pub mod HealthStatus;
+	pub mod History;
+	pub mod PerformanceMetrics;
+	pub mod ServiceInfo;
+	pub mod ServiceRegistry;
+	pub mod Start {
+		pub mod Discovery;
+		pub mod Report;
+	}
+	pub mod Status;
+}
 
 pub mod ComprehensiveStatusReport;
 
@@ -26,9 +46,9 @@ pub mod HealthIssueType;
 
 pub mod HealthMonitor;
 
-pub mod IPCStatusReport;
-
 pub mod InitializeStatusReporter;
+
+pub mod IPCStatusReport;
 
 pub mod MessageStats;
 
@@ -45,27 +65,3 @@ pub mod ServiceRegistry;
 pub mod ServiceStatus;
 
 pub mod SeverityLevel;
-
-pub mod mountain_attempt_recovery;
-
-pub mod mountain_discover_services;
-
-pub mod mountain_get_comprehensive_status;
-
-pub mod mountain_get_health_status;
-
-pub mod mountain_get_ipc_status;
-
-pub mod mountain_get_ipc_status_history;
-
-pub mod mountain_get_performance_metrics;
-
-pub mod mountain_get_service_info;
-
-pub mod mountain_get_service_registry;
-
-pub mod mountain_perform_health_check;
-
-pub mod mountain_start_ipc_status_reporting;
-
-pub mod mountain_start_service_discovery;

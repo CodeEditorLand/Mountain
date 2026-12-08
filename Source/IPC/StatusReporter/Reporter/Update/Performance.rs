@@ -18,7 +18,7 @@ use std::time::SystemTime;
 use crate::{
 	IPC::{
 		StatusReporter::Reporter::{Read, Struct},
-		TauriIPCServer_Old::ConnectionStats,
+		TauriIPCServer::ConnectionStats,
 	},
 	dev_log,
 };

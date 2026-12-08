@@ -17,7 +17,7 @@
 //! - Bridge between frontend and IPC server
 //!
 //! ### Dependencies
-//! - crate::IPC::TauriIPCServer_Old: Message processing
+//! - crate::IPC::TauriIPCServer: Message processing
 //! - tauri: IPC framework
 //! - serde_json: JSON parsing
 //!
@@ -68,7 +68,7 @@ pub async fn MountainIPCReceiveMessage(
 
 	message:Value,
 ) -> Result<Value, String> {
-	crate::IPC::TauriIPCServer_Old::mountain_ipc_receive_message(
+	crate::IPC::TauriIPCServer::mountain_ipc_receive_message(
 		app_handle,
 		serde_json::from_value(message).map_err(|e| e.to_string())?,
 	)

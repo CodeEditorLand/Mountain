@@ -1,12 +1,6 @@
 //! Generic-notification atom modules for `send_mountain_notification`.
-
-#[path = "Commands/mod.rs"]
 pub mod Commands;
 
 pub mod Dispatcher;
-
-#[path = "LanguageProviders/mod.rs"]
 pub mod LanguageProviders;
-
-#[path = "SkyEmit/mod.rs"]
 pub mod SkyEmit;

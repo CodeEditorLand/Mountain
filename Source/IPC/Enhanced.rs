@@ -403,7 +403,7 @@ impl EnhancedIPCManager {
 	pub async fn integrate_with_tauri_ipc(
 		&self,
 
-		_ipc_server:&crate::IPC::TauriIPCServer_Old::TauriIPCServer,
+		_ipc_server:&crate::IPC::TauriIPCServer::TauriIPCServer,
 	) -> Result<(), String> {
 		dev_log!(
 			"ipc",
@@ -420,10 +420,10 @@ impl EnhancedIPCManager {
 	/// Create enhanced message handler
 	pub async fn create_enhanced_handler(
 		&self,
-	) -> impl Fn(crate::IPC::TauriIPCServer_Old::TauriIPCMessage) -> Result<(), String>
+	) -> impl Fn(crate::IPC::TauriIPCServer::TauriIPCMessage) -> Result<(), String>
 	{
 		// Return a closure that handles messages with enhanced features
-		|message:crate::IPC::TauriIPCServer_Old::TauriIPCMessage| {
+		|message:crate::IPC::TauriIPCServer::TauriIPCMessage| {
 			dev_log!(
 				"ipc",
 				"[EnhancedIPCManager] Handling message on channel: {}",

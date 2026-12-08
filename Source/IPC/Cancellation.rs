@@ -47,7 +47,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::{
-	IPC::TauriIPCServer_Old::TauriIPCServer,
+	IPC::TauriIPCServer::TauriIPCServer,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };

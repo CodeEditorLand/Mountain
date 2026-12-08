@@ -3,8 +3,7 @@
 
 pub mod Common;
 
-#[path = "TauriIPCServer.rs"]
-pub mod TauriIPCServer_Old;
+pub mod TauriIPCServer;
 
 pub mod AdvancedFeatures;
 
@@ -13,12 +12,10 @@ pub mod AdvancedFeatures;
 /// (`mountain_ipc_receive_message`).
 pub mod Cancellation;
 
-#[path = "ConfigurationBridge.rs"]
 pub mod ConfigurationBridge;
 
 pub mod StatusReporter;
 
-#[path = "WindAdvancedSync.rs"]
 pub mod WindAdvancedSync;
 
 pub mod WindServiceAdapters;

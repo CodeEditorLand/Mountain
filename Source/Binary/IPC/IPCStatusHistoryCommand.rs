@@ -58,5 +58,5 @@ use tauri::AppHandle;
 pub async fn MountainGetIPCStatusHistory(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-	crate::IPC::StatusReporter::mountain_get_ipc_status_history::mountain_get_ipc_status_history(app_handle).await
+	crate::IPC::StatusReporter::Command::History::mountain_get_ipc_status_history(app_handle).await
 }
