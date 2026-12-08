@@ -5,12 +5,17 @@
 		"Revision": "ae1b7c7c062",
 		"Fingerprint": "b69aae3ba93326bba1bab591cba8d59cb5314f95d81ee222237c0a802bc1d6c9",
 		"Bytes": 4436,
-		"Language": "TypeScript"
+		"Language": "TypeScript",
+		"Dependency": []
 	},
 	"Module": {
 		"Type": [
 			{
 				"Name": "Position",
+				"Span": {
+					"Start": 694,
+					"End": 4435
+				},
 				"Field": [
 					{
 						"Name": "lineNumber",
@@ -24,6 +29,10 @@
 				"Operation": [
 					{
 						"Name": "with",
+						"Span": {
+							"Start": 1153,
+							"End": 1399
+						},
 						"Kind": "Instance",
 						"Parameter": [
 							{
@@ -120,6 +129,10 @@
 					},
 					{
 						"Name": "delta",
+						"Span": {
+							"Start": 1543,
+							"End": 1725
+						},
 						"Kind": "Instance",
 						"Parameter": [
 							{
@@ -205,6 +218,10 @@
 					},
 					{
 						"Name": "equals",
+						"Span": {
+							"Start": 1786,
+							"End": 1870
+						},
 						"Kind": "Instance",
 						"Parameter": [
 							{
@@ -219,6 +236,10 @@
 					},
 					{
 						"Name": "equals",
+						"Span": {
+							"Start": 1928,
+							"End": 2139
+						},
 						"Kind": "Static",
 						"Parameter": [
 							{
@@ -238,6 +259,10 @@
 					},
 					{
 						"Name": "isBefore",
+						"Span": {
+							"Start": 2266,
+							"End": 2354
+						},
 						"Kind": "Instance",
 						"Parameter": [
 							{
@@ -270,6 +295,10 @@
 					},
 					{
 						"Name": "isBefore",
+						"Span": {
+							"Start": 2478,
+							"End": 2687
+						},
 						"Kind": "Static",
 						"Parameter": [
 							{
@@ -379,6 +408,10 @@
 					},
 					{
 						"Name": "isBeforeOrEqual",
+						"Span": {
+							"Start": 2813,
+							"End": 2915
+						},
 						"Kind": "Instance",
 						"Parameter": [
 							{
@@ -411,6 +444,10 @@
 					},
 					{
 						"Name": "isBeforeOrEqual",
+						"Span": {
+							"Start": 3038,
+							"End": 3255
+						},
 						"Kind": "Static",
 						"Parameter": [
 							{
@@ -520,6 +557,10 @@
 					},
 					{
 						"Name": "compare",
+						"Span": {
+							"Start": 3327,
+							"End": 3643
+						},
 						"Kind": "Static",
 						"Parameter": [
 							{
@@ -648,6 +689,10 @@
 					},
 					{
 						"Name": "clone",
+						"Span": {
+							"Start": 3681,
+							"End": 3763
+						},
 						"Kind": "Instance",
 						"Parameter": [],
 						"Return": "Position",
@@ -680,6 +725,10 @@
 					},
 					{
 						"Name": "toString",
+						"Span": {
+							"Start": 3824,
+							"End": 3912
+						},
 						"Kind": "Instance",
 						"Parameter": [],
 						"Return": "String",
@@ -730,6 +779,10 @@
 					},
 					{
 						"Name": "lift",
+						"Span": {
+							"Start": 3979,
+							"End": 4079
+						},
 						"Kind": "Static",
 						"Parameter": [
 							{
@@ -770,6 +823,10 @@
 					},
 					{
 						"Name": "isIPosition",
+						"Span": {
+							"Start": 4129,
+							"End": 4328
+						},
 						"Kind": "Static",
 						"Parameter": [
 							{
@@ -784,6 +841,10 @@
 					},
 					{
 						"Name": "toJSON",
+						"Span": {
+							"Start": 4331,
+							"End": 4433
+						},
 						"Kind": "Instance",
 						"Parameter": [],
 						"Return": "Position",
