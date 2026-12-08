@@ -436,6 +436,33 @@ fn Spell(
 				return Ok(quote!(::core::option::Option<#Inner>));
 			}
 
+			if let Some(Rest) = Type.strip_prefix("Fn~") {
+				let (Argument, Return) = match Rest.rsplit_once('~') {
+					Some(Pair) => Pair,
+
+					None => {
+						return Err(format!(
+							"`{Type}` is not a closure spelling: expected \
+							 `Fn~args~result`"
+						));
+					},
+				};
+
+				let mut Spelled = Token::new();
+
+				for Each in Argument.split(',').filter(|Each| !Each.is_empty()) {
+					let Each = Spell(Each, Parameter, Context)?;
+
+					Spelled.extend(quote!(#Each,));
+				}
+
+				let Return = Spell(Return, Parameter, Context)?;
+
+				return Ok(quote!(
+					::std::boxed::Box<dyn ::core::ops::Fn(#Spelled) -> #Return>
+				));
+			}
+
 			Named(Type, Context)
 		},
 	}
@@ -1127,6 +1154,34 @@ fn Rust(Type:&str) -> Result<Token, String> {
 		let Inner = Rust(Inner)?;
 
 		return Ok(quote!(::std::vec::Vec<#Inner>));
+	}
+
+	// A callback is a value, so it is boxed: `Box<dyn Fn(..) -> ..>` covers
+	// storing, returning and calling it later, which `impl Fn` would reject.
+	if let Some(Rest) = Type.strip_prefix("Fn~") {
+		let (Argument, Return) = match Rest.rsplit_once('~') {
+			Some(Pair) => Pair,
+
+			None => {
+				return Err(format!(
+					"`{Type}` is not a closure spelling: expected `Fn~args~result`"
+				));
+			},
+		};
+
+		let mut Spelled = Token::new();
+
+		for Each in Argument.split(',').filter(|Each| !Each.is_empty()) {
+			let Each = Rust(Each)?;
+
+			Spelled.extend(quote!(#Each,));
+		}
+
+		let Return = Rust(Return)?;
+
+		return Ok(quote!(
+			::std::boxed::Box<dyn ::core::ops::Fn(#Spelled) -> #Return>
+		));
 	}
 
 	match Type {
