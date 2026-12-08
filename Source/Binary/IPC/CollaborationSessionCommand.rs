@@ -84,7 +84,7 @@ pub async fn MountainCreateCollaborationSession(
 			can_share:true,
 		};
 
-	crate::IPC::AdvancedFeatures::mountain_create_collaboration_session::mountain_create_collaboration_session(
+	crate::IPC::AdvancedFeatures::Create::mountain_create_collaboration_session(
 		app_handle,
 
 		session_id.clone(),
@@ -116,7 +116,7 @@ pub async fn MountainGetCollaborationSessions(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
 	let sessions =
-		crate::IPC::AdvancedFeatures::mountain_get_collaboration_sessions::mountain_get_collaboration_sessions(
+		crate::IPC::AdvancedFeatures::Sessions::mountain_get_collaboration_sessions(
 			app_handle,
 		)
 		.await;

@@ -5,7 +5,7 @@
 use tauri::State;
 
 use crate::Binary::Build::{
-	DNSCommands::dns_get_health_status::dns_get_health_status,
+	DNSCommands::Status::dns_get_health_status,
 	Scheme::DNSPort,
 };
 

@@ -8,23 +8,23 @@
 //! `process` keeps working unchanged.
 //!
 //! Layout (one Tauri command per file):
-//! - `process_get_exec_path::process_get_exec_path` - current executable path.
-//! - `process_get_platform::process_get_platform` - `darwin` / `win32` /
+//! - `Path::process_get_exec_path` - current executable path.
+//! - `Platform::process_get_platform` - `darwin` / `win32` /
 //!   `linux`.
-//! - `process_get_arch::process_get_arch` - CPU architecture.
-//! - `process_get_pid::process_get_pid` - running PID.
-//! - `process_get_shell_env::process_get_shell_env` - full environment map.
-//! - `process_get_memory_info::process_get_memory_info` - per-platform `{
+//! - `Architecture::process_get_arch` - CPU architecture.
+//! - `Process::process_get_pid` - running PID.
+//! - `Environment::process_get_shell_env` - full environment map.
+//! - `Memory::process_get_memory_info` - per-platform `{
 //!   private, shared, residentSet }` triple.
 
-pub mod process_get_arch;
+pub mod Architecture;
 
-pub mod process_get_exec_path;
+pub mod Path;
 
-pub mod process_get_memory_info;
+pub mod Memory;
 
-pub mod process_get_pid;
+pub mod Process;
 
-pub mod process_get_platform;
+pub mod Platform;
 
-pub mod process_get_shell_env;
+pub mod Environment;

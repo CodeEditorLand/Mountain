@@ -82,13 +82,13 @@ use crate::{
 	},
 	Binary::Build::DNSCommands::{
 		StartupTime::init_dns_startup_time,
-		dns_get_forward_allowlist::dns_get_forward_allowlist,
-		dns_get_health_status::dns_get_health_status,
-		dns_get_server_info::dns_get_server_info,
-		dns_get_zone_info::dns_get_zone_info,
-		dns_health_check::dns_health_check,
-		dns_resolve::dns_resolve,
-		dns_test_resolution::dns_test_resolution,
+		Allowlist::dns_get_forward_allowlist,
+		Status::dns_get_health_status,
+		Server::dns_get_server_info,
+		Zone::dns_get_zone_info,
+		Health::dns_health_check,
+		Resolve::dns_resolve,
+		Test::dns_test_resolution,
 	},
 	// Binary submodule imports
 	Binary::Build::LocalhostPlugin::LocalhostPlugin as LocalhostPluginFn,
@@ -1030,41 +1030,41 @@ pub fn Fn() {
 
 				crate::Binary::IPC::WorkspaceFolderCommand::MountainWorkspaceCloseAllFolders,
 
-				crate::Binary::Build::DNSCommands::dns_get_server_info::dns_get_server_info,
+				crate::Binary::Build::DNSCommands::Server::dns_get_server_info,
 
-				crate::Binary::Build::DNSCommands::dns_get_zone_info::dns_get_zone_info,
+				crate::Binary::Build::DNSCommands::Zone::dns_get_zone_info,
 
-				crate::Binary::Build::DNSCommands::dns_get_forward_allowlist::dns_get_forward_allowlist,
+				crate::Binary::Build::DNSCommands::Allowlist::dns_get_forward_allowlist,
 
-				crate::Binary::Build::DNSCommands::dns_get_health_status::dns_get_health_status,
+				crate::Binary::Build::DNSCommands::Status::dns_get_health_status,
 
-				crate::Binary::Build::DNSCommands::dns_resolve::dns_resolve,
+				crate::Binary::Build::DNSCommands::Resolve::dns_resolve,
 
-				crate::Binary::Build::DNSCommands::dns_test_resolution::dns_test_resolution,
+				crate::Binary::Build::DNSCommands::Test::dns_test_resolution,
 
-				crate::Binary::Build::DNSCommands::dns_health_check::dns_health_check,
+				crate::Binary::Build::DNSCommands::Health::dns_health_check,
 
 				// Process commands (direct Tauri invoke from ProcessPolyfill)
-				crate::Binary::IPC::ProcessCommand::process_get_exec_path::process_get_exec_path,
+				crate::Binary::IPC::ProcessCommand::Path::process_get_exec_path,
 
-				crate::Binary::IPC::ProcessCommand::process_get_platform::process_get_platform,
+				crate::Binary::IPC::ProcessCommand::Platform::process_get_platform,
 
-				crate::Binary::IPC::ProcessCommand::process_get_arch::process_get_arch,
+				crate::Binary::IPC::ProcessCommand::Architecture::process_get_arch,
 
-				crate::Binary::IPC::ProcessCommand::process_get_pid::process_get_pid,
+				crate::Binary::IPC::ProcessCommand::Process::process_get_pid,
 
-				crate::Binary::IPC::ProcessCommand::process_get_shell_env::process_get_shell_env,
+				crate::Binary::IPC::ProcessCommand::Environment::process_get_shell_env,
 
-				crate::Binary::IPC::ProcessCommand::process_get_memory_info::process_get_memory_info,
+				crate::Binary::IPC::ProcessCommand::Memory::process_get_memory_info,
 
 				// Health check commands (direct Tauri invoke from SharedProcessProxy)
-				crate::Binary::IPC::HealthCommand::cocoon_extension_host_health::cocoon_extension_host_health,
+				crate::Binary::IPC::HealthCommand::ExtensionHost::cocoon_extension_host_health,
 
-				crate::Binary::IPC::HealthCommand::cocoon_search_service_health::cocoon_search_service_health,
+				crate::Binary::IPC::HealthCommand::Search::cocoon_search_service_health,
 
-				crate::Binary::IPC::HealthCommand::cocoon_debug_service_health::cocoon_debug_service_health,
+				crate::Binary::IPC::HealthCommand::Debug::cocoon_debug_service_health,
 
-				crate::Binary::IPC::HealthCommand::shared_process_service_health::shared_process_service_health,
+				crate::Binary::IPC::HealthCommand::Process::shared_process_service_health,
 
 				crate::Binary::IPC::RenderDevLogCommand::RenderDevLog,
 

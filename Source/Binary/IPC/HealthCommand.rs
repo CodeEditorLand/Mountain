@@ -6,15 +6,15 @@
 //!
 //! Layout (one Tauri command per file, snake_case wire-bound names per
 //! the Naming-Convention exception):
-//! - `cocoon_extension_host_health::cocoon_extension_host_health`
-//! - `cocoon_search_service_health::cocoon_search_service_health`
-//! - `cocoon_debug_service_health::cocoon_debug_service_health`
-//! - `shared_process_service_health::shared_process_service_health`
+//! - `ExtensionHost::cocoon_extension_host_health`
+//! - `Search::cocoon_search_service_health`
+//! - `Debug::cocoon_debug_service_health`
+//! - `Process::shared_process_service_health`
 
-pub mod cocoon_debug_service_health;
+pub mod Debug;
 
-pub mod cocoon_extension_host_health;
+pub mod ExtensionHost;
 
-pub mod cocoon_search_service_health;
+pub mod Search;
 
-pub mod shared_process_service_health;
+pub mod Process;

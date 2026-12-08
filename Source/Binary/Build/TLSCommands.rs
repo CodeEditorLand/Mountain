@@ -14,21 +14,21 @@ pub mod CertificateGenerationResult;
 
 pub mod CertificateStatus;
 
-pub mod tls_check_cert_status;
+pub mod Status;
 
-pub mod tls_delete_cert;
+pub mod Delete;
 
-pub mod tls_generate_cert;
+pub mod Generate;
 
-pub mod tls_get_all_certs;
+pub mod List;
 
-pub mod tls_get_ca_cert;
+pub mod Authority;
 
-pub mod tls_get_server_cert_info;
+pub mod Server;
 
-pub mod tls_initialize;
+pub mod Initialize;
 
-pub mod tls_renew_certificate;
+pub mod Renew;
 
 #[cfg(test)]
 mod tests {

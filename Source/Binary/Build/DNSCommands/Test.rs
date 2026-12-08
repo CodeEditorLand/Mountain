@@ -5,7 +5,7 @@
 use tauri::State;
 
 use crate::Binary::Build::{
-	DNSCommands::dns_resolve::dns_resolve,
+	DNSCommands::Resolve::dns_resolve,
 	Scheme::DNSPort,
 };
 

@@ -21,19 +21,19 @@ pub mod ZoneInfo;
 
 pub mod ZoneRecord;
 
-pub mod dns_get_forward_allowlist;
+pub mod Allowlist;
 
-pub mod dns_get_health_status;
+pub mod Status;
 
-pub mod dns_get_server_info;
+pub mod Server;
 
-pub mod dns_get_zone_info;
+pub mod Zone;
 
-pub mod dns_health_check;
+pub mod Health;
 
-pub mod dns_resolve;
+pub mod Resolve;
 
-pub mod dns_test_resolution;
+pub mod Test;
 
 #[cfg(test)]
 mod tests {
