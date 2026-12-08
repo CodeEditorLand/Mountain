@@ -2,15 +2,16 @@
 //!
 //! ## What this is
 //!
-//! Every method under the `UserInterface.` prefix - `UserInterface.ShowMessage`,
-//! `UserInterface.ShowQuickPick` and their siblings.
+//! Every method under the `UserInterface.` prefix -
+//! `UserInterface.ShowMessage`, `UserInterface.ShowQuickPick` and their
+//! siblings.
 //!
 //! ## What it refuses
 //!
 //! - A `Window.` claim: this module answers only its own namespace, so
-//!   `Window.*` methods fall through to `WindowUI` instead of being claimed here
-//!   and dropped. Claiming the prefix without an arm for the method silently
-//!   swallowed every `Window.*` call.
+//!   `Window.*` methods fall through to `WindowUI` instead of being claimed
+//!   here and dropped. Claiming the prefix without an arm for the method
+//!   silently swallowed every `Window.*` call.
 
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
