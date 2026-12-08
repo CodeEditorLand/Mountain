@@ -42,6 +42,8 @@
 //! procedural macro should compile. A wire format's contract is its bytes;
 //! two independent readers is what that means.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;
@@ -59,6 +61,13 @@ struct Context<'a> {
 
 	/// Every type this projection carries, including dependencies.
 	Known:&'a [Type],
+
+	/// Static operation names declared by more than one carried type.
+	///
+	/// A static is emitted as a free function, so two types cannot both own
+	/// `lift`. A colliding name is qualified by its type instead - only the
+	/// colliding ones, so the ordinary API keeps its plain spelling.
+	Collide:&'a BTreeSet<String>,
 }
 
 /// Expand one projection into ordinary Rust source.
@@ -98,20 +107,41 @@ fn Lower(Json:&str) -> Result<Token, String> {
 		},
 	}
 
+	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+
+	for Each in &Projection.Module.Type {
+		for One in &Each.Operation {
+			if matches!(One.Kind, Kind::Static) {
+				*Seen.entry(Snake(&One.Name)).or_insert(0) += 1;
+			}
+		}
+	}
+
+	let Collide:BTreeSet<String> = Seen
+		.into_iter()
+		.filter(|(_, Count)| *Count > 1)
+		.map(|(Name, _)| Name)
+		.collect();
+
 	let mut Out = Token::new();
 
 	for Each in &Projection.Module.Type {
-		Out.extend(One(Each, &Projection.Module.Type)?);
+		Out.extend(One(Each, &Projection.Module.Type, &Collide)?);
 	}
 
 	Ok(Out)
 }
 
 /// Lower one type.
-fn One(Type:&Type, Known:&[Type]) -> Result<Token, String> {
+fn One(
+	Type:&Type,
+	Known:&[Type],
+	Collide:&BTreeSet<String>,
+) -> Result<Token, String> {
 	let Name = Ident::new(&Type.Name, Span::call_site());
 
-	let Context = Context { Owner:&Type.Name, Field:&Type.Field, Known };
+	let Context =
+		Context { Owner:&Type.Name, Field:&Type.Field, Known, Collide };
 
 	let mut Field = Token::new();
 
@@ -192,6 +222,25 @@ fn One(Type:&Type, Known:&[Type]) -> Result<Token, String> {
 	})
 }
 
+/// The consumer's spelling of one operation.
+///
+/// A static becomes a free function, so a name that two types share must be
+/// qualified by its type. Only the colliding names are qualified: the rest keep
+/// the plain spelling every existing caller uses.
+fn Operation_Name(
+	Operation:&Operation,
+	Owner:&str,
+	Context:&Context<'_>,
+) -> String {
+	let Name = Snake(&Operation.Name);
+
+	match (&Operation.Kind, Context.Collide.contains(&Name)) {
+		(Kind::Static, true) => format!("{}_{Name}", Snake(Owner)),
+
+		_ => Name,
+	}
+}
+
 /// Lower one realised member.
 fn Operation_(
 	Operation:&Operation,
@@ -199,11 +248,14 @@ fn Operation_(
 	Owner:&Ident,
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
-	let Name = Ident::new(&Snake(&Operation.Name), Span::call_site());
+	let Spelled = Owner.to_string();
+
+	let Name = Ident::new(
+		&Operation_Name(Operation, &Spelled, Context),
+		Span::call_site(),
+	);
 
 	let Return = Named(&Operation.Return, Context)?;
-
-	let Spelled = Owner.to_string();
 
 	let Receiver = match Operation.Kind {
 		Kind::Static => {
@@ -427,12 +479,18 @@ fn Step_(
 			Ok(quote! { return #Value; })
 		},
 
-		Instruction::Let { Name, Value } => {
+		Instruction::Let { Name, Value, Mutable } => {
 			let Name = Ident::new(&Snake(Name), Span::call_site());
 
 			let Value = Value_(Value, Context)?;
 
-			Ok(quote! { let #Name = #Value; })
+			let Mutable = match Mutable {
+				true => quote!(mut),
+
+				false => Token::new(),
+			};
+
+			Ok(quote! { let #Mutable #Name = #Value; })
 		},
 
 		Instruction::Declare { Name, Type } => {
@@ -660,7 +718,17 @@ fn Value_(
 		Expression::Call { Target, Method, Argument } => {
 			let _Target = Ident::new(Target, Span::call_site());
 
-			let Method = Ident::new(&Snake(Method), Span::call_site());
+			let Name = Snake(Method);
+
+			// The same qualification the declaration used: a colliding static
+			// is reachable only under its type-qualified name.
+			let Name = match Context.Collide.contains(&Name) {
+				true => format!("{}_{Name}", Snake(Target)),
+
+				false => Name,
+			};
+
+			let Method = Ident::new(&Name, Span::call_site());
 
 			let Argument = Argument_(Argument, Context)?;
 
@@ -680,6 +748,8 @@ fn Value_(
 
 			match Intrinsic {
 				Intrinsic::Max => Ok(quote!(::core::cmp::max(#Argument))),
+
+				Intrinsic::Min => Ok(quote!(::core::cmp::min(#Argument))),
 			}
 		},
 
@@ -945,6 +1015,9 @@ enum Instruction {
 
 		/// The bound value.
 		Value:Expression,
+
+		/// Whether a later statement assigns to the name.
+		Mutable:bool,
 	},
 
 	/// Declare one local without a value.
@@ -1179,6 +1252,9 @@ enum Arithmetic {
 enum Intrinsic {
 	/// `Math.max(a, b)`
 	Max,
+
+	/// `Math.min(a, b)`
+	Min,
 }
 
 /// A comparison the consumer has a lowering for.
