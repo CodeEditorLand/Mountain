@@ -16,27 +16,31 @@ pub async fn Fn(
 		Request.request_identifier_to_cancel
 	);
 
-	if let Some(Token) = Service
+	match Service
 		.ActiveOperations
 		.read()
 		.await
-		.get(&Request.request_identifier_to_cancel)
-	{
-		dev_log!(
-			"cocoon",
-			"[CocoonService] Triggering cancellation token for operation {}",
-			Request.request_identifier_to_cancel
-		);
+		.get(&Request.request_identifier_to_cancel) {
+	Some(Token) => {
+			dev_log!(
+				"cocoon",
+				"[CocoonService] Triggering cancellation token for operation {}",
+				Request.request_identifier_to_cancel
+			);
 
-		Token.cancel();
-	} else {
-		dev_log!(
-			"cocoon",
-			"warn: [CocoonService] No active operation found for \
-			 cancellation: {}",
-			Request.request_identifier_to_cancel
-		);
-	}
+			Token.cancel();
+	
+	},
+
+	None => {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] No active operation found for \
+				 cancellation: {}",
+				Request.request_identifier_to_cancel
+			);
+	
+	}}
 
 	Ok(Response::new(Empty {}))
 }

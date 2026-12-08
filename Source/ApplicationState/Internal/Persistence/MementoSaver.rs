@@ -53,29 +53,33 @@ pub async fn Fn(
 	MementoData:&HashMap<String, Value>,
 ) -> Result<(), Common::Enum> {
 	// Ensure parent directory exists
-	if let Some(parent) = StorageFilePath.parent() {
-		if !parent.exists() {
-			fs::create_dir_all(parent).map_err(|e| {
+	match StorageFilePath.parent() {
+	Some(parent) => {
+			if !parent.exists() {
+				fs::create_dir_all(parent).map_err(|e| {
+					dev_log!(
+						"storage",
+						"error: [MementoSaver] Failed to create directory '{}': {}",
+						parent.display(),
+						e
+					);
+
+					Common::Enum::FileSystemIO {
+						Path:parent.to_path_buf(),
+						Description:format!("Failed to create directory: {}", e),
+					}
+				})?;
+
 				dev_log!(
 					"storage",
-					"error: [MementoSaver] Failed to create directory '{}': {}",
-					parent.display(),
-					e
+					"[MementoSaver] Created directory: {}",
+					parent.display()
 				);
+			}
+	
+	},
 
-				Common::Enum::FileSystemIO {
-					Path:parent.to_path_buf(),
-					Description:format!("Failed to create directory: {}", e),
-				}
-			})?;
-
-			dev_log!(
-				"storage",
-				"[MementoSaver] Created directory: {}",
-				parent.display()
-			);
-		}
-	}
+	None => {}}
 
 	// Serialize memento data to JSON
 	let json_content =

@@ -53,19 +53,23 @@ pub async fn Fn(
 
 		Results:&mut Vec<String>,
 	) {
-		if let Ok(Entries) = std::fs::read_dir(Directory) {
-			for Entry in Entries.flatten() {
-				let EntryPath = Entry.path();
+		match std::fs::read_dir(Directory) {
+	Ok(Entries) => {
+				for Entry in Entries.flatten() {
+					let EntryPath = Entry.path();
 
-				if EntryPath.is_dir() {
-					WalkAndCollect(&EntryPath, Root, Matcher, Results);
-				} else if let Ok(Relative) = EntryPath.strip_prefix(Root) {
-					if Matcher.is_match(Relative) {
-						Results.push(format!("file://{}", EntryPath.display()));
+					if EntryPath.is_dir() {
+						WalkAndCollect(&EntryPath, Root, Matcher, Results);
+					} else if let Ok(Relative) = EntryPath.strip_prefix(Root) {
+						if Matcher.is_match(Relative) {
+							Results.push(format!("file://{}", EntryPath.display()));
+						}
 					}
 				}
-			}
-		}
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	for Root in &SearchRoots {

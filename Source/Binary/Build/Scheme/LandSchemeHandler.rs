@@ -84,11 +84,15 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 	// Check cache for static assets
 	if should_cache(&path) {
-		if let Some(cached) = get_cached(&path) {
-			dev_log!("lifecycle", "[Scheme] Cache hit for: {}", path);
+		match get_cached(&path) {
+	Some(cached) => {
+				dev_log!("lifecycle", "[Scheme] Cache hit for: {}", path);
 
-			return build_cached_response(cached);
-		}
+				return build_cached_response(cached);
+		
+	},
+
+	None => {}}
 	}
 
 	// Look up service in registry
@@ -233,10 +237,14 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			];
 
 			for header_name in &important_headers {
-				if let Some(value) = headers.get(*header_name) {
-					response_builder =
-						response_builder.header(*header_name, value);
-				}
+				match headers.get(*header_name) {
+	Some(value) => {
+						response_builder =
+							response_builder.header(*header_name, value);
+				
+	},
+
+	None => {}}
 			}
 
 			let response = response_builder.body(body_bytes);

@@ -158,32 +158,34 @@ pub(crate) fn Fn(
 				// Simple heuristic: if we have a full HTTP response with
 				// Content-Length, check if we've read
 				// everything
-				if let Some(headers_end) =
-					buffer.windows(4).position(|w| w == b"\r\n\r\n")
-				{
-					let headers =
-						String::from_utf8_lossy(&buffer[..headers_end]);
+				match buffer.windows(4).position(|w| w == b"\r\n\r\n") {
+	Some(headers_end) => {
+						let headers =
+							String::from_utf8_lossy(&buffer[..headers_end]);
 
-					if let Some(cl_line) = headers.lines().find(|l| {
-						l.to_lowercase().starts_with("content-length:")
-					}) {
-						if let Ok(cl) = cl_line
-							.trim_start_matches("content-length:")
-							.trim()
-							.parse::<usize>()
-						{
-							let body_expected = headers_end + 4 + cl;
+						if let Some(cl_line) = headers.lines().find(|l| {
+							l.to_lowercase().starts_with("content-length:")
+						}) {
+							if let Ok(cl) = cl_line
+								.trim_start_matches("content-length:")
+								.trim()
+								.parse::<usize>()
+							{
+								let body_expected = headers_end + 4 + cl;
 
-							if buffer.len() >= body_expected {
-								break;
+								if buffer.len() >= body_expected {
+									break;
+								}
 							}
+						} else if !headers.contains("Transfer-Encoding: chunked") {
+							// No Content-Length and not chunked, assume complete if
+							// connection closes
+							continue;
 						}
-					} else if !headers.contains("Transfer-Encoding: chunked") {
-						// No Content-Length and not chunked, assume complete if
-						// connection closes
-						continue;
-					}
-				}
+				
+	},
+
+	None => {}}
 			}
 
 			// Parse response - pass raw bytes so binary bodies (PNG, etc.)

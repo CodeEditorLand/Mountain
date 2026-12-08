@@ -48,11 +48,16 @@ pub async fn Fn(
 		URI
 	);
 
-	let Root = if let Ok(Url) = url::Url::parse(&URI) {
-		Url.to_file_path().unwrap_or_else(|_| PathBuf::from(&URI))
-	} else {
-		PathBuf::from(&URI)
-	};
+	let Root = match url::Url::parse(&URI) {
+	Ok(Url) => {
+			Url.to_file_path().unwrap_or_else(|_| PathBuf::from(&URI))
+	
+	},
+
+	Err(_) => {
+			PathBuf::from(&URI)
+	
+	}};
 
 	// Register recursive with no pattern filter - Cocoon's FileSystemWatcher
 	// subscribers apply their own glob matching on the extension side.

@@ -33,33 +33,38 @@ pub async fn tls_check_cert_status(
 		.lock()
 		.map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
-	if let Some(cert_info) = manager.get_server_cert_info(&hostname) {
-		let valid_until =
-			chrono::DateTime::parse_from_rfc3339(&cert_info.valid_until)
-				.map_err(|e| format!("Invalid certificate expiry time: {}", e))?
-				.with_timezone(&chrono::Utc);
+	match manager.get_server_cert_info(&hostname) {
+	Some(cert_info) => {
+			let valid_until =
+				chrono::DateTime::parse_from_rfc3339(&cert_info.valid_until)
+					.map_err(|e| format!("Invalid certificate expiry time: {}", e))?
+					.with_timezone(&chrono::Utc);
 
-		let now = chrono::Utc::now();
+			let now = chrono::Utc::now();
 
-		let days_until_expiry = (valid_until - now).num_days();
+			let days_until_expiry = (valid_until - now).num_days();
 
-		let needs_renewal =
-			days_until_expiry <= CertificateManager::RENEWAL_THRESHOLD_DAYS;
+			let needs_renewal =
+				days_until_expiry <= CertificateManager::RENEWAL_THRESHOLD_DAYS;
 
-		Ok(CertificateStatus {
-			exists:true,
-			is_valid:now <= valid_until,
-			days_until_expiry,
-			needs_renewal,
-			valid_until:cert_info.valid_until,
-		})
-	} else {
-		Ok(CertificateStatus {
-			exists:false,
-			is_valid:false,
-			days_until_expiry:0,
-			needs_renewal:true,
-			valid_until:String::new(),
-		})
-	}
+			Ok(CertificateStatus {
+				exists:true,
+				is_valid:now <= valid_until,
+				days_until_expiry,
+				needs_renewal,
+				valid_until:cert_info.valid_until,
+			})
+	
+	},
+
+	None => {
+			Ok(CertificateStatus {
+				exists:false,
+				is_valid:false,
+				days_until_expiry:0,
+				needs_renewal:true,
+				valid_until:String::new(),
+			})
+	
+	}}
 }

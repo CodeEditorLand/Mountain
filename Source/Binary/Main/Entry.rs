@@ -240,9 +240,13 @@ pub fn Fn() {
 	// so the keyring/log-init work above already consumed part of the
 	// shell's budget.
 	// -------------------------------------------------------------------------
-	if let Some(Pending) = PendingShellEnvironment {
-		Pending.Finish();
-	}
+	match PendingShellEnvironment {
+	Some(Pending) => {
+			Pending.Finish();
+	
+	},
+
+	None => {}}
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Load .env.Land into process env so standalone binary
@@ -293,34 +297,46 @@ pub fn Fn() {
 			// bundled .app's ancestor dirs), so probing `.env.Land` up the
 			// exe ancestry first short-circuits in one or two stat()s instead
 			// of walking the full list.
-			if let Ok(Exe) = std::env::current_exe() {
-				for Candidate in Exe.ancestors().skip(1).take(6) {
-					Candidates.push(Candidate.join(".env.Land"));
-				}
-			}
+			match std::env::current_exe() {
+	Ok(Exe) => {
+					for Candidate in Exe.ancestors().skip(1).take(6) {
+						Candidates.push(Candidate.join(".env.Land"));
+					}
+			
+	},
 
-			if let Ok(Cwd) = std::env::current_dir() {
-				Candidates.push(Cwd.join(".env.Land"));
+	Err(_) => {}}
 
-				if let Some(Parent) = Cwd.parent() {
-					Candidates.push(Parent.join(".env.Land"));
-				}
+			match std::env::current_dir() {
+	Ok(Cwd) => {
+					Candidates.push(Cwd.join(".env.Land"));
 
-				Candidates.push(Cwd.join(".env.Land.Sample"));
+					if let Some(Parent) = Cwd.parent() {
+						Candidates.push(Parent.join(".env.Land"));
+					}
 
-				if let Some(Parent) = Cwd.parent() {
-					Candidates.push(Parent.join(".env.Land.Sample"));
-				}
-			}
+					Candidates.push(Cwd.join(".env.Land.Sample"));
+
+					if let Some(Parent) = Cwd.parent() {
+						Candidates.push(Parent.join(".env.Land.Sample"));
+					}
+			
+	},
+
+	Err(_) => {}}
 
 			// Repository-layout fallback: `.env.Land.Sample` up the exe
 			// ancestry (the `.env.Land` siblings were already probed first
 			// above).
-			if let Ok(Exe) = std::env::current_exe() {
-				for Candidate in Exe.ancestors().skip(1).take(6) {
-					Candidates.push(Candidate.join(".env.Land.Sample"));
-				}
-			}
+			match std::env::current_exe() {
+	Ok(Exe) => {
+					for Candidate in Exe.ancestors().skip(1).take(6) {
+						Candidates.push(Candidate.join(".env.Land.Sample"));
+					}
+			
+	},
+
+	Err(_) => {}}
 
 			let mut Loaded = false;
 
@@ -762,10 +778,13 @@ pub fn Fn() {
 								 over WebSocket"
 							);
 
-							if let Err(Error) = Mist::WebSocket::Serve::Fn(5051, Some(MistSecret), MistRegistry).await
-							{
-								dev_log!("lifecycle", "warn: [Lifecycle] [Mist] WebSocket server exited: {:?}", Error);
-							}
+							match Mist::WebSocket::Serve::Fn(5051, Some(MistSecret), MistRegistry).await {
+	Err(Error) => {
+									dev_log!("lifecycle", "warn: [Lifecycle] [Mist] WebSocket server exited: {:?}", Error);
+							
+	},
+
+	Ok(_) => {}}
 						});
 					} else {
 						dev_log!(
@@ -786,7 +805,7 @@ pub fn Fn() {
 					// ---------------------------------------------------------
 					let AppStateArcFromClosure = AppStateArcForClosure.clone();
 
-					if let Err(e) = AppLifecycleSetup(
+					match AppLifecycleSetup(
 						app,
 
 						AppHandle.clone(),
@@ -797,8 +816,12 @@ pub fn Fn() {
 
 						AppStateArcFromClosure,
 					) {
-						dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
-					}
+	Err(e) => {
+							dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
+					
+	},
+
+	Ok(_) => {}}
 
 					Ok(())
 				}

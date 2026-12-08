@@ -25,24 +25,26 @@ pub fn CollectDefaultConfigurations(
 	let Extensions = State.Extension.ScannedExtensions.ScannedExtensions.lock();
 
 	for Extension in Extensions.values() {
-		if let Some(contributes) =
-			Extension.Contributes.as_ref().and_then(|v| v.as_object())
-		{
-			if let Some(configuration) =
-				contributes.get("configuration").and_then(|v| v.as_object())
-			{
-				if let Some(properties) =
-					configuration.get("properties").and_then(|v| v.as_object())
+		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
+	Some(contributes) => {
+				if let Some(configuration) =
+					contributes.get("configuration").and_then(|v| v.as_object())
 				{
-					process_configuration_properties(
-						&mut MergedDefaults,
-						"",
-						properties,
-						&mut Vec::new(),
-					)?;
+					if let Some(properties) =
+						configuration.get("properties").and_then(|v| v.as_object())
+					{
+						process_configuration_properties(
+							&mut MergedDefaults,
+							"",
+							properties,
+							&mut Vec::new(),
+						)?;
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 	}
 
 	Ok(Value::Object(MergedDefaults))
@@ -81,21 +83,25 @@ pub fn process_configuration_properties(
 
 		visited_keys.push(full_path.clone());
 
-		if let Some(prop_details) = value.as_object() {
-			if let Some(nested_properties) =
-				prop_details.get("properties").and_then(|v| v.as_object())
-			{
-				process_configuration_properties(
-					merged_defaults,
-					&full_path,
-					nested_properties,
-					visited_keys,
-				)?;
-			} else if let Some(default_value) = prop_details.get("default") {
-				merged_defaults
-					.insert(full_path.clone(), default_value.clone());
-			}
-		}
+		match value.as_object() {
+	Some(prop_details) => {
+				if let Some(nested_properties) =
+					prop_details.get("properties").and_then(|v| v.as_object())
+				{
+					process_configuration_properties(
+						merged_defaults,
+						&full_path,
+						nested_properties,
+						visited_keys,
+					)?;
+				} else if let Some(default_value) = prop_details.get("default") {
+					merged_defaults
+						.insert(full_path.clone(), default_value.clone());
+				}
+		
+	},
+
+	None => {}}
 
 		visited_keys.retain(|k| k != &full_path);
 	}

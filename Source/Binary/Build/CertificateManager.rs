@@ -309,21 +309,25 @@ impl CertificateManager {
 		{
 			let certs = self.server_certs.read();
 
-			if let Some(cert_data) = certs.get(hostname) {
-				// Check if certificate is still valid
-				if !self.should_renew(&cert_data.cert_pem) {
-					dev_log!(
-						"security",
-						"using cached server certificate for {}",
-						hostname
-					);
+			match certs.get(hostname) {
+	Some(cert_data) => {
+					// Check if certificate is still valid
+					if !self.should_renew(&cert_data.cert_pem) {
+						dev_log!(
+							"security",
+							"using cached server certificate for {}",
+							hostname
+						);
 
-					return Ok(cert_data.server_config.clone());
-				}
+						return Ok(cert_data.server_config.clone());
+					}
 
-				// Certificate needs renewal, drop lock and continue
-				drop(certs);
-			}
+					// Certificate needs renewal, drop lock and continue
+					drop(certs);
+			
+	},
+
+	None => {}}
 		}
 
 		// Generate or renew certificate
@@ -561,17 +565,22 @@ impl CertificateManager {
 	/// Returns true if the certificate is expiring within
 	/// RENEWAL_THRESHOLD_DAYS.
 	pub fn should_renew(&self, cert_pem:&[u8]) -> bool {
-		if let Ok(result) = self.check_cert_validity(cert_pem) {
-			result.should_renew
-		} else {
-			// If we can't parse validity, err on the side of renewal
-			dev_log!(
-				"security",
-				"warn: could not parse certificate validity, forcing renewal"
-			);
+		match self.check_cert_validity(cert_pem) {
+	Ok(result) => {
+				result.should_renew
+		
+	},
 
-			true
-		}
+	Err(_) => {
+				// If we can't parse validity, err on the side of renewal
+				dev_log!(
+					"security",
+					"warn: could not parse certificate validity, forcing renewal"
+				);
+
+				true
+		
+	}}
 	}
 
 	/// Force renewal of a server certificate
@@ -793,42 +802,45 @@ impl CertificateManager {
 			"::1".to_string(),
 		];
 
-		if let Some(ext) =
-			cert.extensions()
+		match cert.extensions()
 				.iter()
 				.find(|e| {
 					e.oid == x509_parser::oid_registry::OID_X509_EXT_SUBJECT_ALT_NAME
 				}) {
-			if let x509_parser::extensions::ParsedExtension::SubjectAlternativeName(sans_list) = ext.parsed_extension()
+	Some(ext) => {
+				if let x509_parser::extensions::ParsedExtension::SubjectAlternativeName(sans_list) = ext.parsed_extension()
 
-			{
-				sans = sans_list
-					.general_names
-					.iter()
-					.filter_map(|gn| {
-						match gn {
-							x509_parser::extensions::GeneralName::DNSName(dns) => Some(dns.to_string()),
-							x509_parser::extensions::GeneralName::IPAddress(ip) => {
-								let octets:&[u8] = ip.as_ref();
+				{
+					sans = sans_list
+						.general_names
+						.iter()
+						.filter_map(|gn| {
+							match gn {
+								x509_parser::extensions::GeneralName::DNSName(dns) => Some(dns.to_string()),
+								x509_parser::extensions::GeneralName::IPAddress(ip) => {
+									let octets:&[u8] = ip.as_ref();
 
-								Some(match octets.len() {
-									4 => format!("{}.{}.{}.{}", octets[0], octets[1], octets[2], octets[3]),
-									16 => {
-										format!(
-											"::{}:{}:{}:{}:{}",
+									Some(match octets.len() {
+										4 => format!("{}.{}.{}.{}", octets[0], octets[1], octets[2], octets[3]),
+										16 => {
+											format!(
+												"::{}:{}:{}:{}:{}",
 
-											octets[0], octets[1], octets[2], octets[3], octets[4]
-										)
-									},
-									_ => "?".to_string(),
-								})
-							},
-							_ => None,
-						}
-					})
-					.collect();
-			}
-		}
+												octets[0], octets[1], octets[2], octets[3], octets[4]
+											)
+										},
+										_ => "?".to_string(),
+									})
+								},
+								_ => None,
+							}
+						})
+						.collect();
+				}
+		
+	},
+
+	None => {}}
 
 		Ok(CertificateInfo {
 			subject,

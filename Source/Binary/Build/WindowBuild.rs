@@ -283,30 +283,44 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 		// historical `folderUri` / `workspace.configPath` shapes are kept
 		// as fallbacks so imported profiles and third-party writers keep
 		// working.
-		if let Some(URI) = Entry.get("uri").and_then(|V| V.as_str()) {
-			return Some(URI.to_string());
-		}
+		match Entry.get("uri").and_then(|V| V.as_str()) {
+	Some(URI) => {
+				return Some(URI.to_string());
+		
+	},
 
-		if let Some(URI) = Entry.get("folderUri").and_then(|V| V.as_str()) {
-			return Some(URI.to_string());
-		}
+	None => {}}
 
-		if let Some(Path) = Entry
+		match Entry.get("folderUri").and_then(|V| V.as_str()) {
+	Some(URI) => {
+				return Some(URI.to_string());
+		
+	},
+
+	None => {}}
+
+		match Entry
 			.get("folderUri")
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			return Some(Path.to_string());
-		}
+			.and_then(|V| V.as_str()) {
+	Some(Path) => {
+				return Some(Path.to_string());
+		
+	},
 
-		if let Some(Path) = Entry
+	None => {}}
+
+		match Entry
 			.get("workspace")
 			.and_then(|V| V.get("configPath"))
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			return Some(Path.to_string());
-		}
+			.and_then(|V| V.as_str()) {
+	Some(Path) => {
+				return Some(Path.to_string());
+		
+	},
+
+	None => {}}
 
 		None
 	};

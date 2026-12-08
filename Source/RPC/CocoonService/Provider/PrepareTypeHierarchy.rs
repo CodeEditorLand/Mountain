@@ -23,13 +23,21 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 fn JSONToURI(URIValue:Option<&Value>) -> Option<Uri> {
 	let V = URIValue?;
 
-	if let Some(S) = V.as_str() {
-		return Some(Uri { value:S.to_string() });
-	}
+	match V.as_str() {
+	Some(S) => {
+			return Some(Uri { value:S.to_string() });
+	
+	},
 
-	if let Some(External) = V.get("external").and_then(|E| E.as_str()) {
-		return Some(Uri { value:External.to_string() });
-	}
+	None => {}}
+
+	match V.get("external").and_then(|E| E.as_str()) {
+	Some(External) => {
+			return Some(Uri { value:External.to_string() });
+	
+	},
+
+	None => {}}
 
 	let Scheme = V.get("scheme").and_then(|S| S.as_str()).unwrap_or("file");
 
@@ -66,11 +74,16 @@ fn JSONToPosition(PositionValue:&Value) -> Position {
 fn JSONToRange(RangeValue:Option<&Value>) -> Option<Range> {
 	let V = RangeValue?;
 
-	let (Start, End) = if let Some(Pair) = V.as_array() {
-		(Pair.first()?, Pair.get(1)?)
-	} else {
-		(V.get("start")?, V.get("end")?)
-	};
+	let (Start, End) = match V.as_array() {
+	Some(Pair) => {
+			(Pair.first()?, Pair.get(1)?)
+	
+	},
+
+	None => {
+			(V.get("start")?, V.get("end")?)
+	
+	}};
 
 	Some(Range {
 		start:Some(JSONToPosition(Start)),

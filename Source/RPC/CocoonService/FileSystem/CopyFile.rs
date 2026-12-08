@@ -26,16 +26,20 @@ pub async fn Fn(
 		DestinationPath
 	);
 
-	if let Some(Parent) = DestinationPath.parent() {
-		if !Parent.as_os_str().is_empty() {
-			tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
-				Status::internal(format!(
-					"copy_file: create_dir_all failed: {}",
-					Error
-				))
-			})?;
-		}
-	}
+	match DestinationPath.parent() {
+	Some(Parent) => {
+			if !Parent.as_os_str().is_empty() {
+				tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
+					Status::internal(format!(
+						"copy_file: create_dir_all failed: {}",
+						Error
+					))
+				})?;
+			}
+	
+	},
+
+	None => {}}
 
 	tokio::fs::copy(&SourcePath, &DestinationPath).await.map_err(|Error| {
 		Status::internal(format!(

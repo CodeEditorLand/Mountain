@@ -78,29 +78,33 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// where `Sky/Target/Static/Application/` is bundled into Mountain's
 	// binary). Falls through to the filesystem fallback below for
 	// debug-electron-bundled, where assets ship next to Mountain.
-	if let Some(Asset) = AppHandle.asset_resolver().get(ResolvedPath.clone()) {
-		let Mime = MimeFromExtension::Fn(&ResolvedPath);
+	match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
+	Some(Asset) => {
+			let Mime = MimeFromExtension::Fn(&ResolvedPath);
 
-		dev_log!(
-			"scheme-assets",
-			"[LandFix:VscodeWebview] serve embedded {} ({}, {} bytes)",
-			ResolvedPath,
-			Mime,
-			Asset.bytes.len()
-		);
+			dev_log!(
+				"scheme-assets",
+				"[LandFix:VscodeWebview] serve embedded {} ({}, {} bytes)",
+				ResolvedPath,
+				Mime,
+				Asset.bytes.len()
+			);
 
-		return Builder::new()
-			.status(200)
-			.header("Content-Type", Mime)
-			.header("Access-Control-Allow-Origin", "*")
-			.header("Cross-Origin-Embedder-Policy", "require-corp")
-			.header("Cross-Origin-Resource-Policy", "cross-origin")
-			.header("Cache-Control", "no-cache")
-			.body(Asset.bytes.to_vec())
-			.unwrap_or_else(|_| {
-				build_error_response(500, "Failed to build response")
-			});
-	}
+			return Builder::new()
+				.status(200)
+				.header("Content-Type", Mime)
+				.header("Access-Control-Allow-Origin", "*")
+				.header("Cross-Origin-Embedder-Policy", "require-corp")
+				.header("Cross-Origin-Resource-Policy", "cross-origin")
+				.header("Cache-Control", "no-cache")
+				.body(Asset.bytes.to_vec())
+				.unwrap_or_else(|_| {
+					build_error_response(500, "Failed to build response")
+				});
+	
+	},
+
+	None => {}}
 
 	// Filesystem fallback for dev mode. `ApplicationRoot` is set by
 	// `Binary/Main/AppLifecycle.rs` to the resolved `Sky/Target/`
@@ -109,50 +113,54 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	let StaticRoot =
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
-	if let Some(Root) = StaticRoot {
-		let FilesystemPath = std::path::Path::new(&Root).join(&ResolvedPath);
+	match StaticRoot {
+	Some(Root) => {
+			let FilesystemPath = std::path::Path::new(&Root).join(&ResolvedPath);
 
-		if FilesystemPath.exists() && FilesystemPath.is_file() {
-			match std::fs::read(&FilesystemPath) {
-				Ok(Bytes) => {
-					let Mime = MimeFromExtension::Fn(&ResolvedPath);
+			if FilesystemPath.exists() && FilesystemPath.is_file() {
+				match std::fs::read(&FilesystemPath) {
+					Ok(Bytes) => {
+						let Mime = MimeFromExtension::Fn(&ResolvedPath);
 
-					dev_log!(
-						"scheme-assets",
-						"[LandFix:VscodeWebview] serve filesystem {} ({}, {} \
-						 bytes)",
-						FilesystemPath.display(),
-						Mime,
-						Bytes.len()
-					);
+						dev_log!(
+							"scheme-assets",
+							"[LandFix:VscodeWebview] serve filesystem {} ({}, {} \
+							 bytes)",
+							FilesystemPath.display(),
+							Mime,
+							Bytes.len()
+						);
 
-					return Builder::new()
-						.status(200)
-						.header("Content-Type", Mime)
-						.header("Access-Control-Allow-Origin", "*")
-						.header("Cross-Origin-Embedder-Policy", "require-corp")
-						.header("Cross-Origin-Resource-Policy", "cross-origin")
-						.header("Cache-Control", "no-cache")
-						.body(Bytes)
-						.unwrap_or_else(|_| {
-							build_error_response(
-								500,
-								"Failed to build response",
-							)
-						});
-				},
+						return Builder::new()
+							.status(200)
+							.header("Content-Type", Mime)
+							.header("Access-Control-Allow-Origin", "*")
+							.header("Cross-Origin-Embedder-Policy", "require-corp")
+							.header("Cross-Origin-Resource-Policy", "cross-origin")
+							.header("Cache-Control", "no-cache")
+							.body(Bytes)
+							.unwrap_or_else(|_| {
+								build_error_response(
+									500,
+									"Failed to build response",
+								)
+							});
+					},
 
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-						"warn: [LandFix:VscodeWebview] Failed to read {}: {}",
-						FilesystemPath.display(),
-						Error
-					);
-				},
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [LandFix:VscodeWebview] Failed to read {}: {}",
+							FilesystemPath.display(),
+							Error
+						);
+					},
+				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	dev_log!(
 		"lifecycle",

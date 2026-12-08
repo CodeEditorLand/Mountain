@@ -155,14 +155,17 @@ pub fn ResolveNLSPlaceholdersInner(
 				let Key = &Text[1..Text.len() - 1];
 
 				if !Key.is_empty() && !Key.contains('%') {
-					if let Some(Replacement) =
-						NLS.get(Key).and_then(|v| v.as_str())
-					{
-						*Text = Replacement.to_string();
-						*Replaced += 1;
-					} else {
-						*Unresolved += 1;
-					}
+					match NLS.get(Key).and_then(|v| v.as_str()) {
+	Some(Replacement) => {
+							*Text = Replacement.to_string();
+							*Replaced += 1;
+					
+	},
+
+	None => {
+							*Unresolved += 1;
+					
+	}}
 				}
 			}
 		},

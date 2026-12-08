@@ -145,12 +145,16 @@ impl ApplicationState {
 		// keeps the result deterministic across restarts with no workspace.
 		let key = if let Some(Path) = self.Workspace.GetConfigurationPath() {
 			Path.to_string_lossy().to_string()
-		} else if let Some(First) = self.Workspace.GetWorkspaceFolders().first()
-		{
-			First.URI.to_string()
-		} else {
-			return Ok("NO_WORKSPACE".to_string());
-		};
+		} else match self.Workspace.GetWorkspaceFolders().first() {
+	Some(First) => {
+				First.URI.to_string()
+		
+	},
+
+	None => {
+				return Ok("NO_WORKSPACE".to_string());
+		
+	}};
 
 		use std::{
 			collections::hash_map::DefaultHasher,

@@ -29,9 +29,13 @@ pub async fn Fn(
 	let mut Entries = Vec::new();
 
 	while let Ok(Some(Entry)) = ReadDir.next_entry().await {
-		if let Some(Name) = Entry.file_name().to_str() {
-			Entries.push(Name.to_string());
-		}
+		match Entry.file_name().to_str() {
+	Some(Name) => {
+				Entries.push(Name.to_string());
+		
+	},
+
+	None => {}}
 	}
 
 	Ok(Response::new(ReaddirResponse { entries:Entries }))

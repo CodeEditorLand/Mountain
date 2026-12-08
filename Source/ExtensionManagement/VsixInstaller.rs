@@ -135,35 +135,39 @@ pub fn InstallVsix(
 	// case where the directory was left in a half-written state by an earlier
 	// crash - BuildDescription will Err, and we fall through to re-extract.
 	if InstalledAt.exists() {
-		if let Ok(Description) = BuildDescription(&InstalledAt) {
-			// Retroactively heal exec bits on existing installs. Older
-			// VSIX installs predating the magic-number / bin-path
-			// promotion left native binaries (rust-analyzer's
-			// `server/rust-analyzer`, openai.chatgpt's
-			// `bin/<triple>/codex`, etc.) at 0o644 - the extension's
-			// own `child_process.spawn(...)` then fails with EACCES
-			// even though the file is intact on disk. Walk the install
-			// tree once and chmod +x anything matching the same
-			// heuristic ExtractPayload uses for fresh installs.
-			#[cfg(unix)]
-			HealExecutableBits(&InstalledAt);
+		match BuildDescription(&InstalledAt) {
+	Ok(Description) => {
+				// Retroactively heal exec bits on existing installs. Older
+				// VSIX installs predating the magic-number / bin-path
+				// promotion left native binaries (rust-analyzer's
+				// `server/rust-analyzer`, openai.chatgpt's
+				// `bin/<triple>/codex`, etc.) at 0o644 - the extension's
+				// own `child_process.spawn(...)` then fails with EACCES
+				// even though the file is intact on disk. Walk the install
+				// tree once and chmod +x anything matching the same
+				// heuristic ExtractPayload uses for fresh installs.
+				#[cfg(unix)]
+				HealExecutableBits(&InstalledAt);
 
-			dev_log!(
-				"extensions",
-				"[VsixInstaller] Reinstall no-op - '{}' v{} already present \
-				 at {}",
-				Identifier,
-				Facts.Version,
-				InstalledAt.display()
-			);
+				dev_log!(
+					"extensions",
+					"[VsixInstaller] Reinstall no-op - '{}' v{} already present \
+					 at {}",
+					Identifier,
+					Facts.Version,
+					InstalledAt.display()
+				);
 
-			return Ok(InstallOutcome {
-				Identifier,
-				Version:Facts.Version,
-				InstalledAt,
-				Description,
-			});
-		}
+				return Ok(InstallOutcome {
+					Identifier,
+					Version:Facts.Version,
+					InstalledAt,
+					Description,
+				});
+		
+	},
+
+	Err(_) => {}}
 
 		// Corrupt / partial previous install - wipe and re-extract below.
 		dev_log!(
@@ -281,10 +285,14 @@ fn ReadStringField(
 }
 
 fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
-	if let Some(Parent) = InstalledAt.parent() {
-		fs::create_dir_all(Parent)
-			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
-	}
+	match InstalledAt.parent() {
+	Some(Parent) => {
+			fs::create_dir_all(Parent)
+				.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
+	
+	},
+
+	None => {}}
 
 	Ok(())
 }
@@ -343,11 +351,15 @@ fn ExtractPayload(
 			continue;
 		}
 
-		if let Some(Parent) = Target.parent() {
-			fs::create_dir_all(Parent).map_err(|Error| {
-				InstallError::FilesystemIO(Error.to_string())
-			})?;
-		}
+		match Target.parent() {
+	Some(Parent) => {
+				fs::create_dir_all(Parent).map_err(|Error| {
+					InstallError::FilesystemIO(Error.to_string())
+				})?;
+		
+	},
+
+	None => {}}
 
 		let mut Output = File::create(&Target)
 			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;

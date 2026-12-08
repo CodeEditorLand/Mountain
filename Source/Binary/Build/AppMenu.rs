@@ -59,15 +59,19 @@ pub fn SetAppMenu(App:&tauri::App) {
 		Ok(())
 	})();
 
-	if let Err(Error) = Result {
-		dev_log!(
-			"lifecycle",
-			"warn: [UI] [Menu] Failed to override macOS app menu ({}); \
-			 default menu retained - Cmd+Z may trigger native undo instead of \
-			 Monaco undo.",
-			Error
-		);
-	}
+	match Result {
+	Err(Error) => {
+			dev_log!(
+				"lifecycle",
+				"warn: [UI] [Menu] Failed to override macOS app menu ({}); \
+				 default menu retained - Cmd+Z may trigger native undo instead of \
+				 Monaco undo.",
+				Error
+			);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 /// No-op on non-macOS platforms - the Edit menu interception is macOS-specific.

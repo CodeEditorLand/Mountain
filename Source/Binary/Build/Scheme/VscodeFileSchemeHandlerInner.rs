@@ -239,9 +239,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					.header("ETag", Entry.ETag.as_str())
 					.header("Cache-Control", CacheControl);
 
-				if let Some(Enc) = Encoding {
-					B = B.header("Content-Encoding", Enc);
-				}
+				match Encoding {
+	Some(Enc) => {
+						B = B.header("Content-Encoding", Enc);
+				
+	},
+
+	None => {}}
 
 				return B.body(Body).unwrap_or_else(|_| {
 					build_error_response(500, "Failed to build response")
@@ -274,147 +278,155 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// In debug: fall back to filesystem read from Sky/Target
 	let AssetResult = AppHandle.asset_resolver().get(CleanPath.clone());
 
-	if let Some(Asset) = AssetResult {
-		let Mime = MimeFromExtension::Fn(&CleanPath);
+	match AssetResult {
+	Some(Asset) => {
+			let Mime = MimeFromExtension::Fn(&CleanPath);
 
-		let CacheControl = CacheControlFor(&CleanPath);
+			let CacheControl = CacheControlFor(&CleanPath);
 
-		let ETag = EmbeddedETag(&CleanPath, &Asset.bytes);
+			let ETag = EmbeddedETag(&CleanPath, &Asset.bytes);
 
-		if IfNoneMatchSatisfied(Request, &ETag) {
+			if IfNoneMatchSatisfied(Request, &ETag) {
+				dev_log!(
+					"scheme-assets",
+					"[SchemeAssets] serve source=embedded path={} 304",
+					CleanPath
+				);
+
+				return BuildNotModified(&ETag, CacheControl);
+			}
+
 			dev_log!(
-				"scheme-assets",
-				"[SchemeAssets] serve source=embedded path={} 304",
-				CleanPath
+				"lifecycle",
+				"[LandFix:VscodeFile] Serving (embedded) {} ({}, {} bytes)",
+				CleanPath,
+				Mime,
+				Asset.bytes.len()
 			);
 
-			return BuildNotModified(&ETag, CacheControl);
-		}
+			dev_log!(
+				"scheme-assets",
+				"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
+				CleanPath,
+				Mime,
+				Asset.bytes.len()
+			);
 
-		dev_log!(
-			"lifecycle",
-			"[LandFix:VscodeFile] Serving (embedded) {} ({}, {} bytes)",
-			CleanPath,
-			Mime,
-			Asset.bytes.len()
-		);
+			return Builder::new()
+				.status(200)
+				.header("Content-Type", Mime)
+				.header("Access-Control-Allow-Origin", "*")
+				.header("Cross-Origin-Resource-Policy", "cross-origin")
+				.header("Cross-Origin-Embedder-Policy", "require-corp")
+				.header("ETag", ETag.as_str())
+				.header("Cache-Control", CacheControl)
+				.body(Asset.bytes.to_vec())
+				.unwrap_or_else(|_| {
+					build_error_response(500, "Failed to build response")
+				});
+	
+	},
 
-		dev_log!(
-			"scheme-assets",
-			"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
-			CleanPath,
-			Mime,
-			Asset.bytes.len()
-		);
-
-		return Builder::new()
-			.status(200)
-			.header("Content-Type", Mime)
-			.header("Access-Control-Allow-Origin", "*")
-			.header("Cross-Origin-Resource-Policy", "cross-origin")
-			.header("Cross-Origin-Embedder-Policy", "require-corp")
-			.header("ETag", ETag.as_str())
-			.header("Cache-Control", CacheControl)
-			.body(Asset.bytes.to_vec())
-			.unwrap_or_else(|_| {
-				build_error_response(500, "Failed to build response")
-			});
-	}
+	None => {}}
 
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)
 	let StaticRoot =
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
-	if let Some(Root) = StaticRoot {
-		let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
+	match StaticRoot {
+	Some(Root) => {
+			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
 
-		// LAND-PATCH B7.P01: mmap-cache the StaticRoot fallback
-		// path so dev-mode workbench reloads pay the syscall
-		// once per asset for the entire session. The open is the
-		// existence probe - `NotFound` falls through to the 404
-		// below without the former `exists()` / `is_file()`
-		// double-stat.
-		match ::Cache::AssetMemoryMap::LoadOrInsert::Fn(&FilesystemPath) {
-			Ok(Entry) => {
-				let CacheControl = CacheControlFor(&CleanPath);
+			// LAND-PATCH B7.P01: mmap-cache the StaticRoot fallback
+			// path so dev-mode workbench reloads pay the syscall
+			// once per asset for the entire session. The open is the
+			// existence probe - `NotFound` falls through to the 404
+			// below without the former `exists()` / `is_file()`
+			// double-stat.
+			match ::Cache::AssetMemoryMap::LoadOrInsert::Fn(&FilesystemPath) {
+				Ok(Entry) => {
+					let CacheControl = CacheControlFor(&CleanPath);
 
-				if IfNoneMatchSatisfied(Request, &Entry.ETag) {
+					if IfNoneMatchSatisfied(Request, &Entry.ETag) {
+						dev_log!(
+							"scheme-assets",
+							"[LandFix:VscodeFile] fs-mmap 304 {}",
+							CleanPath
+						);
+
+						return BuildNotModified(&Entry.ETag, CacheControl);
+					}
+
+					let AcceptsBrotli = Request
+						.headers()
+						.get("accept-encoding")
+						.and_then(|V| V.to_str().ok())
+						.map(|S| S.contains("br"))
+						.unwrap_or(false);
+
+					let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli
+					{
+						match Entry.AsBrotliSlice() {
+							Some(Slice) => (Slice.to_vec(), Some("br")),
+
+							None => (Entry.AsSlice().to_vec(), None),
+						}
+					} else {
+						(Entry.AsSlice().to_vec(), None)
+					};
+
 					dev_log!(
-						"scheme-assets",
-						"[LandFix:VscodeFile] fs-mmap 304 {}",
-						CleanPath
+						"lifecycle",
+						"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} bytes, \
+						 encoding={:?})",
+						CleanPath,
+						Entry.Mime,
+						Body.len(),
+						Encoding
 					);
 
-					return BuildNotModified(&Entry.ETag, CacheControl);
-				}
+					// `Cross-Origin-Resource-Policy: cross-origin` lets the
+					// COEP-isolated webview iframe (which Mountain serves
+					// from the `vscode-webview://` scheme with
+					// `Cross-Origin-Embedder-Policy: require-corp`) load
+					// these assets via `<script src=…>` / `<link href=…>`.
+					// Without it WebKit refuses to expose the response to
+					// the embedder document and the extension's React
+					// bundle / CSS / fonts come up as cross-origin
+					// resource-policy blocks.
+					let mut B = Builder::new()
+						.status(200)
+						.header("Content-Type", Entry.Mime)
+						.header("Access-Control-Allow-Origin", "*")
+						.header("Cross-Origin-Resource-Policy", "cross-origin")
+						.header("Cross-Origin-Embedder-Policy", "require-corp")
+						.header("ETag", Entry.ETag.as_str())
+						.header("Cache-Control", CacheControl);
 
-				let AcceptsBrotli = Request
-					.headers()
-					.get("accept-encoding")
-					.and_then(|V| V.to_str().ok())
-					.map(|S| S.contains("br"))
-					.unwrap_or(false);
-
-				let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli
-				{
-					match Entry.AsBrotliSlice() {
-						Some(Slice) => (Slice.to_vec(), Some("br")),
-
-						None => (Entry.AsSlice().to_vec(), None),
+					if let Some(Enc) = Encoding {
+						B = B.header("Content-Encoding", Enc);
 					}
-				} else {
-					(Entry.AsSlice().to_vec(), None)
-				};
 
-				dev_log!(
-					"lifecycle",
-					"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} bytes, \
-					 encoding={:?})",
-					CleanPath,
-					Entry.Mime,
-					Body.len(),
-					Encoding
-				);
+					return B.body(Body).unwrap_or_else(|_| {
+						build_error_response(500, "Failed to build response")
+					});
+				},
 
-				// `Cross-Origin-Resource-Policy: cross-origin` lets the
-				// COEP-isolated webview iframe (which Mountain serves
-				// from the `vscode-webview://` scheme with
-				// `Cross-Origin-Embedder-Policy: require-corp`) load
-				// these assets via `<script src=…>` / `<link href=…>`.
-				// Without it WebKit refuses to expose the response to
-				// the embedder document and the extension's React
-				// bundle / CSS / fonts come up as cross-origin
-				// resource-policy blocks.
-				let mut B = Builder::new()
-					.status(200)
-					.header("Content-Type", Entry.Mime)
-					.header("Access-Control-Allow-Origin", "*")
-					.header("Cross-Origin-Resource-Policy", "cross-origin")
-					.header("Cross-Origin-Embedder-Policy", "require-corp")
-					.header("ETag", Entry.ETag.as_str())
-					.header("Cache-Control", CacheControl);
+				Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
 
-				if let Some(Enc) = Encoding {
-					B = B.header("Content-Encoding", Enc);
-				}
+				Err(Error) => {
+					dev_log!(
+						"lifecycle",
+						"warn: [LandFix:VscodeFile] Failed to read {}: {}",
+						FilesystemPath.display(),
+						Error
+					);
+				},
+			}
+	
+	},
 
-				return B.body(Body).unwrap_or_else(|_| {
-					build_error_response(500, "Failed to build response")
-				});
-			},
-
-			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
-
-			Err(Error) => {
-				dev_log!(
-					"lifecycle",
-					"warn: [LandFix:VscodeFile] Failed to read {}: {}",
-					FilesystemPath.display(),
-					Error
-				);
-			},
-		}
-	}
+	None => {}}
 
 	dev_log!(
 		"lifecycle",
@@ -462,12 +474,16 @@ fn NormalizePath(FilePath:&str) -> String {
 		WithoutQuery.strip_prefix("Static/Application/out/")
 	{
 		format!("Static/Application/{}", Rest)
-	} else if let Some(Rest) = WithoutQuery.strip_prefix("Static/node_modules/")
-	{
-		format!("Static/Application/node_modules/{}", Rest)
-	} else {
-		WithoutQuery.to_string()
-	}
+	} else match WithoutQuery.strip_prefix("Static/node_modules/") {
+	Some(Rest) => {
+			format!("Static/Application/node_modules/{}", Rest)
+	
+	},
+
+	None => {
+			WithoutQuery.to_string()
+	
+	}}
 }
 
 /// Cache-Control policy for a resolved path. Fingerprinted bundle
@@ -540,11 +556,13 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 
 	let Lock = TAGS.get_or_init(|| RwLock::new(HashMap::new()));
 
-	if let Some(Existing) =
-		Lock.read().ok().and_then(|Guard| Guard.get(CleanPath).cloned())
-	{
-		return Existing;
-	}
+	match Lock.read().ok().and_then(|Guard| Guard.get(CleanPath).cloned()) {
+	Some(Existing) => {
+			return Existing;
+	
+	},
+
+	None => {}}
 
 	let mut Hash = std::collections::hash_map::DefaultHasher::new();
 
@@ -552,9 +570,13 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 
 	let Tag = format!("W/\"{:x}-{:x}\"", Hash.finish(), Bytes.len());
 
-	if let Ok(mut Guard) = Lock.write() {
-		Guard.insert(CleanPath.to_string(), Tag.clone());
-	}
+	match Lock.write() {
+	Ok(mut Guard) => {
+			Guard.insert(CleanPath.to_string(), Tag.clone());
+	
+	},
+
+	Err(_) => {}}
 
 	Tag
 }

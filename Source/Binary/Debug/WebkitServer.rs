@@ -179,10 +179,13 @@ fn start_server() {
 					WINDOW.lock().unwrap_or_else(|e| e.into_inner()).clone();
 
 				std::thread::spawn(move || {
-					if let Err(e) = handle_connection(&window_opt, &mut stream)
-					{
-						eprintln!("[WebkitDebug] Connection error: {}", e);
-					}
+					match handle_connection(&window_opt, &mut stream) {
+	Err(e) => {
+							eprintln!("[WebkitDebug] Connection error: {}", e);
+					
+	},
+
+	Ok(_) => {}}
 				});
 			},
 
@@ -243,27 +246,36 @@ fn handle_connection(
 				break;
 			}
 
-			if let Some(idx) = line.find(':') {
-				let name = line[..idx].trim().to_uppercase();
+			match line.find(':') {
+	Some(idx) => {
+					let name = line[..idx].trim().to_uppercase();
 
-				let value = line[idx + 1..].trim().to_string();
+					let value = line[idx + 1..].trim().to_string();
 
-				headers.insert(name, value);
-			}
+					headers.insert(name, value);
+			
+	},
+
+	None => {}}
 		}
 
 		// Read body if Content-Length present
-		let body = if let Some(len_str) = headers.get("CONTENT-LENGTH") {
-			let len:usize = len_str.parse().unwrap_or(0);
+		let body = match headers.get("CONTENT-LENGTH") {
+	Some(len_str) => {
+				let len:usize = len_str.parse().unwrap_or(0);
 
-			let mut body_bytes = vec![0; len];
+				let mut body_bytes = vec![0; len];
 
-			reader.read_exact(&mut body_bytes)?;
+				reader.read_exact(&mut body_bytes)?;
 
-			String::from_utf8_lossy(&body_bytes).to_string()
-		} else {
-			String::new()
-		};
+				String::from_utf8_lossy(&body_bytes).to_string()
+		
+	},
+
+	None => {
+				String::new()
+		
+	}};
 
 		(method, path_and_query, body)
 	};

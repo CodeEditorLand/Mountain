@@ -228,30 +228,54 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 
 	let mut Builder = tauri_plugin_localhost::Builder::new(ServerPort);
 
-	if let Some(Root) = LandExtensionsRoot {
-		Builder = Builder.extension_root(Root);
-	}
+	match LandExtensionsRoot {
+	Some(Root) => {
+			Builder = Builder.extension_root(Root);
+	
+	},
 
-	if let Some(Root) = VSCodeExtensionsRoot {
-		Builder = Builder.extension_root(Root);
-	}
+	None => {}}
 
-	if let Some(Root) = BundleExtensionsRoot {
-		Builder = Builder.extension_root(Root);
-	}
+	match VSCodeExtensionsRoot {
+	Some(Root) => {
+			Builder = Builder.extension_root(Root);
+	
+	},
 
-	if let Some(Root) = BundleExtensionsAppRoot {
-		Builder = Builder.extension_root(Root);
-	}
+	None => {}}
 
-	if let Some(Root) = RepoExtensionsRoot {
-		Builder = Builder.extension_root(Root);
-	}
+	match BundleExtensionsRoot {
+	Some(Root) => {
+			Builder = Builder.extension_root(Root);
+	
+	},
+
+	None => {}}
+
+	match BundleExtensionsAppRoot {
+	Some(Root) => {
+			Builder = Builder.extension_root(Root);
+	
+	},
+
+	None => {}}
+
+	match RepoExtensionsRoot {
+	Some(Root) => {
+			Builder = Builder.extension_root(Root);
+	
+	},
+
+	None => {}}
 
 	#[cfg(feature = "TierSchemeAssetsFileSystem")]
-	if let Some(Root) = StaticRoot {
-		Builder = Builder.static_root(Root);
-	}
+	match StaticRoot {
+	Some(Root) => {
+			Builder = Builder.static_root(Root);
+	
+	},
+
+	None => {}}
 
 	Builder
 		.on_request(|Request, Response| {
@@ -291,9 +315,13 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`
 			// before invoking the on_request callback, but the user-set
 			// value via `add_header` overrides it (HashMap insert).
-			if let Some(Mime) = MimeFromURL(Url) {
-				Response.add_header("Content-Type", Mime);
-			}
+			match MimeFromURL(Url) {
+	Some(Mime) => {
+					Response.add_header("Content-Type", Mime);
+			
+	},
+
+	None => {}}
 		})
 		.build()
 }

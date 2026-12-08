@@ -194,13 +194,17 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	};
 
 	// `${Lodge}` explicit override takes priority.
-	if let Ok(Override) = std::env::var("Lodge") {
-		if !Override.is_empty()
-			&& Normalised == std::path::PathBuf::from(&Override)
-		{
-			return true;
-		}
-	}
+	match std::env::var("Lodge") {
+	Ok(Override) => {
+			if !Override.is_empty()
+				&& Normalised == std::path::PathBuf::from(&Override)
+			{
+				return true;
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	// `${HOME}/.fiddee/extensions` is the default user-scope root - used by
 	// `VsixInstaller::InstallVsix` for local VSIX drops and by the scan
@@ -220,13 +224,17 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// `IsBuiltin=true` and hid under "Built-in" in the sidebar - and the
 	// `extensions:scanUserExtensions` IPC returned 0 entries. Treat it as
 	// a user-scope root so the classifier matches the scan-path config.
-	if let Some(Home) = dirs::home_dir() {
-		let LandLegacy = Home.join(".land").join("extensions");
+	match dirs::home_dir() {
+	Some(Home) => {
+			let LandLegacy = Home.join(".land").join("extensions");
 
-		if Normalised == LandLegacy {
-			return true;
-		}
-	}
+			if Normalised == LandLegacy {
+				return true;
+			}
+	
+	},
+
+	None => {}}
 
 	false
 }
@@ -382,33 +390,36 @@ pub async fn ScanDirectoryForExtensions(
 					let ManifestUsesPlaceholders =
 						ManifestContainsNLSPlaceholders(&ManifestValue);
 
-					if let Some(NLSMap) = LoadNLSBundle(
+					match LoadNLSBundle(
 						&RunTime,
 						&PotentialExtensionPath,
 						ManifestUsesPlaceholders,
 					)
-					.await
-					{
-						let mut Replaced = 0u32;
+					.await {
+	Some(NLSMap) => {
+							let mut Replaced = 0u32;
 
-						let mut Unresolved = 0u32;
+							let mut Unresolved = 0u32;
 
-						ResolveNLSPlaceholdersInner(
-							&mut ManifestValue,
-							&NLSMap,
-							&mut Replaced,
-							&mut Unresolved,
-						);
+							ResolveNLSPlaceholdersInner(
+								&mut ManifestValue,
+								&NLSMap,
+								&mut Replaced,
+								&mut Unresolved,
+							);
 
-						dev_log!(
-							"nls",
-							"[LandFix:NLS] {} → {} replaced, {} unresolved \
-							 placeholders",
-							PotentialExtensionPath.display(),
-							Replaced,
-							Unresolved
-						);
-					}
+							dev_log!(
+								"nls",
+								"[LandFix:NLS] {} → {} replaced, {} unresolved \
+								 placeholders",
+								PotentialExtensionPath.display(),
+								Replaced,
+								Unresolved
+							);
+					
+	},
+
+	None => {}}
 
 					match serde_json::from_value::<ExtensionDescriptionStateDTO>(
 						ManifestValue,
@@ -642,15 +653,24 @@ async fn LoadNLSBundle(
 	for (Key, RawValue) in Object {
 		let Text = if let Some(s) = RawValue.as_str() {
 			Some(s.to_string())
-		} else if let Some(obj) = RawValue.as_object() {
-			obj.get("message").and_then(|m| m.as_str()).map(|s| s.to_string())
-		} else {
-			None
-		};
+		} else match RawValue.as_object() {
+	Some(obj) => {
+				obj.get("message").and_then(|m| m.as_str()).map(|s| s.to_string())
+		
+	},
 
-		if let Some(t) = Text {
-			Resolved.insert(Key.clone(), Value::String(t));
-		}
+	None => {
+				None
+		
+	}};
+
+		match Text {
+	Some(t) => {
+				Resolved.insert(Key.clone(), Value::String(t));
+		
+	},
+
+	None => {}}
 	}
 
 	dev_log!(
@@ -681,14 +701,17 @@ fn ResolveNLSPlaceholdersInner(
 				let Key = &Text[1..Text.len() - 1];
 
 				if !Key.is_empty() && !Key.contains('%') {
-					if let Some(Replacement) =
-						NLS.get(Key).and_then(|v| v.as_str())
-					{
-						*Text = Replacement.to_string();
-						*Replaced += 1;
-					} else {
-						*Unresolved += 1;
-					}
+					match NLS.get(Key).and_then(|v| v.as_str()) {
+	Some(Replacement) => {
+							*Text = Replacement.to_string();
+							*Replaced += 1;
+					
+	},
+
+	None => {
+							*Unresolved += 1;
+					
+	}}
 				}
 			}
 		},
@@ -721,26 +744,28 @@ pub fn CollectDefaultConfigurations(
 	let Extensions = State.Extension.ScannedExtensions.ScannedExtensions.lock();
 
 	for Extension in Extensions.values() {
-		if let Some(contributes) =
-			Extension.Contributes.as_ref().and_then(|v| v.as_object())
-		{
-			if let Some(configuration) =
-				contributes.get("configuration").and_then(|v| v.as_object())
-			{
-				if let Some(properties) =
-					configuration.get("properties").and_then(|v| v.as_object())
+		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
+	Some(contributes) => {
+				if let Some(configuration) =
+					contributes.get("configuration").and_then(|v| v.as_object())
 				{
-					// NESTED OBJECT HANDLING: Recursively process configuration
-					// properties
-					self::process_configuration_properties(
-						&mut MergedDefaults,
-						"",
-						properties,
-						&mut Vec::new(),
-					)?;
+					if let Some(properties) =
+						configuration.get("properties").and_then(|v| v.as_object())
+					{
+						// NESTED OBJECT HANDLING: Recursively process configuration
+						// properties
+						self::process_configuration_properties(
+							&mut MergedDefaults,
+							"",
+							properties,
+							&mut Vec::new(),
+						)?;
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 	}
 
 	Ok(Value::Object(MergedDefaults))
@@ -777,24 +802,28 @@ fn process_configuration_properties(
 
 		visited_keys.push(full_path.clone());
 
-		if let Some(prop_details) = value.as_object() {
-			// Check if this is a nested object structure
-			if let Some(nested_properties) =
-				prop_details.get("properties").and_then(|v| v.as_object())
-			{
-				// Recursively process nested properties
-				self::process_configuration_properties(
-					merged_defaults,
-					&full_path,
-					nested_properties,
-					visited_keys,
-				)?;
-			} else if let Some(default_value) = prop_details.get("default") {
-				// Handle regular property with default value
-				merged_defaults
-					.insert(full_path.clone(), default_value.clone());
-			}
-		}
+		match value.as_object() {
+	Some(prop_details) => {
+				// Check if this is a nested object structure
+				if let Some(nested_properties) =
+					prop_details.get("properties").and_then(|v| v.as_object())
+				{
+					// Recursively process nested properties
+					self::process_configuration_properties(
+						merged_defaults,
+						&full_path,
+						nested_properties,
+						visited_keys,
+					)?;
+				} else if let Some(default_value) = prop_details.get("default") {
+					// Handle regular property with default value
+					merged_defaults
+						.insert(full_path.clone(), default_value.clone());
+				}
+		
+	},
+
+	None => {}}
 
 		// Remove current key from visited keys
 		visited_keys.retain(|k| k != &full_path);

@@ -28,20 +28,25 @@ pub async fn Fn(
 	);
 
 	// Build the task definition to keep in the registry.
-	let Definition = if let Some(ref Def) = Request.definition {
-		json!({
-			"id":     TaskID,
-			"name":   Request.name,
-			"source": Request.source,
-			"type":   Def.r#type,
-		})
-	} else {
-		json!({
-			"id":     TaskID,
-			"name":   Request.name,
-			"source": Request.source,
-		})
-	};
+	let Definition = match Request.definition {
+	Some(ref Def) => {
+			json!({
+				"id":     TaskID,
+				"name":   Request.name,
+				"source": Request.source,
+				"type":   Def.r#type,
+			})
+	
+	},
+
+	None => {
+			json!({
+				"id":     TaskID,
+				"name":   Request.name,
+				"source": Request.source,
+			})
+	
+	}};
 
 	// Store so `tasks:getTaskExecution` can find it by ID.
 	Service

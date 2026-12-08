@@ -102,19 +102,23 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	}
 
 	if Collected.is_empty() {
-		if let Ok(EnvironmentValue) = std::env::var("Open") {
-			let Separator = if cfg!(windows) { ';' } else { ':' };
+		match std::env::var("Open") {
+	Ok(EnvironmentValue) => {
+				let Separator = if cfg!(windows) { ';' } else { ':' };
 
-			for Piece in EnvironmentValue.split(Separator) {
-				let Piece = Piece.trim();
+				for Piece in EnvironmentValue.split(Separator) {
+					let Piece = Piece.trim();
 
-				if Piece.is_empty() {
-					continue;
+					if Piece.is_empty() {
+						continue;
+					}
+
+					Collected.push(PathBuf::from(Piece));
 				}
+		
+	},
 
-				Collected.push(PathBuf::from(Piece));
-			}
-		}
+	Err(_) => {}}
 	}
 
 	// Recently-opened fallback. The webview's initial URL is built from
@@ -131,9 +135,13 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	// workspace and the loaded URL agree. Slot this between env/CLI
 	// (explicit user intent) and CWD walk-up (last resort).
 	if Collected.is_empty() {
-		if let Some(Path) = ResolveRecentlyOpenedTopFolder() {
-			Collected.push(Path);
-		}
+		match ResolveRecentlyOpenedTopFolder() {
+	Some(Path) => {
+				Collected.push(Path);
+		
+	},
+
+	None => {}}
 	}
 
 	if Collected.is_empty() {
@@ -211,30 +219,44 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 	// Same priority order as BuildInitialURL: own writer's `uri`,
 	// VS Code's `folderUri`/`folderUri.path`, then `workspace.configPath.path`.
 	let Probe = |Entry:&serde_json::Value| -> Option<String> {
-		if let Some(URI) = Entry.get("uri").and_then(|V| V.as_str()) {
-			return Some(URI.to_string());
-		}
+		match Entry.get("uri").and_then(|V| V.as_str()) {
+	Some(URI) => {
+				return Some(URI.to_string());
+		
+	},
 
-		if let Some(URI) = Entry.get("folderUri").and_then(|V| V.as_str()) {
-			return Some(URI.to_string());
-		}
+	None => {}}
 
-		if let Some(Path) = Entry
+		match Entry.get("folderUri").and_then(|V| V.as_str()) {
+	Some(URI) => {
+				return Some(URI.to_string());
+		
+	},
+
+	None => {}}
+
+		match Entry
 			.get("folderUri")
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			return Some(Path.to_string());
-		}
+			.and_then(|V| V.as_str()) {
+	Some(Path) => {
+				return Some(Path.to_string());
+		
+	},
 
-		if let Some(Path) = Entry
+	None => {}}
+
+		match Entry
 			.get("workspace")
 			.and_then(|V| V.get("configPath"))
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			return Some(Path.to_string());
-		}
+			.and_then(|V| V.as_str()) {
+	Some(Path) => {
+				return Some(Path.to_string());
+		
+	},
+
+	None => {}}
 
 		None
 	};

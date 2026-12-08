@@ -107,9 +107,13 @@ impl TreeViewState {
 	pub fn SetVisible(&self, id:&str, visible:bool) {
 		let mut guard = self.ActiveTreeViews.lock();
 
-		if let Some(entry) = guard.get_mut(id) {
-			entry.IsVisible = visible;
-		}
+		match guard.get_mut(id) {
+	Some(entry) => {
+				entry.IsVisible = visible;
+		
+	},
+
+	None => {}}
 
 		dev_log!(
 			"extensions",

@@ -149,9 +149,13 @@ fn get_cached(path:&str) -> Option<CacheEntry> {
 fn set_cached(path:&str, entry:CacheEntry) {
 	let mut cache = CACHE.write().unwrap();
 
-	if let Some(cache) = cache.as_mut() {
-		cache.insert(path.to_string(), entry);
-	}
+	match cache.as_mut() {
+	Some(cache) => {
+			cache.insert(path.to_string(), entry);
+	
+	},
+
+	None => {}}
 }
 
 /// Check if a path should be cached
@@ -314,13 +318,21 @@ fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
 		.header("Cache-Control", &entry.cache_control);
 
-	if let Some(etag) = &entry.etag {
-		builder = builder.header("ETag", etag);
-	}
+	match &entry.etag {
+	Some(etag) => {
+			builder = builder.header("ETag", etag);
+	
+	},
 
-	if let Some(last_modified) = &entry.last_modified {
-		builder = builder.header("Last-Modified", last_modified);
-	}
+	None => {}}
+
+	match &entry.last_modified {
+	Some(last_modified) => {
+			builder = builder.header("Last-Modified", last_modified);
+	
+	},
+
+	None => {}}
 
 	builder
 		.body(entry.body)
@@ -483,11 +495,16 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 		Err(Panic) => {
 			let Info = if let Some(Text) = Panic.downcast_ref::<&str>() {
 				Text.to_string()
-			} else if let Some(Text) = Panic.downcast_ref::<String>() {
-				Text.clone()
-			} else {
-				"unknown panic".to_string()
-			};
+			} else match Panic.downcast_ref::<String>() {
+	Some(Text) => {
+					Text.clone()
+			
+	},
+
+	None => {
+					"unknown panic".to_string()
+			
+	}};
 
 			dev_log!(
 				"lifecycle",
@@ -571,11 +588,16 @@ pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
 		Err(Panic) => {
 			let Info = if let Some(Text) = Panic.downcast_ref::<&str>() {
 				Text.to_string()
-			} else if let Some(Text) = Panic.downcast_ref::<String>() {
-				Text.clone()
-			} else {
-				"unknown panic".to_string()
-			};
+			} else match Panic.downcast_ref::<String>() {
+	Some(Text) => {
+					Text.clone()
+			
+	},
+
+	None => {
+					"unknown panic".to_string()
+			
+	}};
 
 			dev_log!(
 				"lifecycle",

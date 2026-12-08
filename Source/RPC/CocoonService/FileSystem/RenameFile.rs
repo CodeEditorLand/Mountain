@@ -26,16 +26,20 @@ pub async fn Fn(
 		NewPath
 	);
 
-	if let Some(Parent) = NewPath.parent() {
-		if !Parent.as_os_str().is_empty() {
-			tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
-				Status::internal(format!(
-					"rename_file: create_dir_all failed: {}",
-					Error
-				))
-			})?;
-		}
-	}
+	match NewPath.parent() {
+	Some(Parent) => {
+			if !Parent.as_os_str().is_empty() {
+				tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
+					Status::internal(format!(
+						"rename_file: create_dir_all failed: {}",
+						Error
+					))
+				})?;
+			}
+	
+	},
+
+	None => {}}
 
 	tokio::fs::rename(&OldPath, &NewPath).await.map_err(|Error| {
 		Status::internal(format!(

@@ -180,29 +180,37 @@ async fn LaunchAndConnectAir(
 
 	// Drain Air's stdout/stderr into Mountain's dev log so the user
 	// can diagnose Air-side issues from a single log stream.
-	if let Some(Stdout) = Child.stdout.take() {
-		tokio::spawn(async move {
-			use tokio::io::{AsyncBufReadExt, BufReader};
+	match Child.stdout.take() {
+	Some(Stdout) => {
+			tokio::spawn(async move {
+				use tokio::io::{AsyncBufReadExt, BufReader};
 
-			let mut Reader = BufReader::new(Stdout).lines();
+				let mut Reader = BufReader::new(Stdout).lines();
 
-			while let Ok(Some(Line)) = Reader.next_line().await {
-				dev_log!("grpc", "[Air stdout] {}", Line);
-			}
-		});
-	}
+				while let Ok(Some(Line)) = Reader.next_line().await {
+					dev_log!("grpc", "[Air stdout] {}", Line);
+				}
+			});
+	
+	},
 
-	if let Some(Stderr) = Child.stderr.take() {
-		tokio::spawn(async move {
-			use tokio::io::{AsyncBufReadExt, BufReader};
+	None => {}}
 
-			let mut Reader = BufReader::new(Stderr).lines();
+	match Child.stderr.take() {
+	Some(Stderr) => {
+			tokio::spawn(async move {
+				use tokio::io::{AsyncBufReadExt, BufReader};
 
-			while let Ok(Some(Line)) = Reader.next_line().await {
-				dev_log!("grpc", "[Air stderr] {}", Line);
-			}
-		});
-	}
+				let mut Reader = BufReader::new(Stderr).lines();
+
+				while let Ok(Some(Line)) = Reader.next_line().await {
+					dev_log!("grpc", "[Air stderr] {}", Line);
+				}
+			});
+	
+	},
+
+	None => {}}
 
 	// Reap the child in a detached task so the OS doesn't keep a
 	// zombie around when Air exits.

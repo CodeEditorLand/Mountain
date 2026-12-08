@@ -66,161 +66,169 @@ pub fn ScanPathConfigure(
 	// relative probing chain. Useful for CI builds where the bundle layout
 	// differs from both the `.app` convention and the repo layout.
 	if !SkipBuiltins {
-		if let Ok(Override) = std::env::var("Ship") {
-			let OverridePath = ExpandUserPath(&Override);
+		match std::env::var("Ship") {
+	Ok(Override) => {
+				let OverridePath = ExpandUserPath(&Override);
 
-			if OverridePath.exists() {
-				dev_log!(
-					"extensions",
-					"[Extensions] [ScanPaths] + {} (Ship)",
-					OverridePath.display()
-				);
+				if OverridePath.exists() {
+					dev_log!(
+						"extensions",
+						"[Extensions] [ScanPaths] + {} (Ship)",
+						OverridePath.display()
+					);
 
-				ScanPathsGuard.push(OverridePath);
-			} else {
-				dev_log!(
-					"extensions",
-					"warn: [Extensions] [ScanPaths] Ship={} does not exist; \
-					 ignoring",
-					Override
-				);
-			}
-		}
+					ScanPathsGuard.push(OverridePath);
+				} else {
+					dev_log!(
+						"extensions",
+						"warn: [Extensions] [ScanPaths] Ship={} does not exist; \
+						 ignoring",
+						Override
+					);
+				}
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	// Resolve paths from executable directory
 	if !SkipBuiltins {
-		if let Ok(ExecutableDirectory) = std::env::current_exe() {
-			if let Some(Parent) = ExecutableDirectory.parent() {
-				// Resolve `..` segments lexically (no filesystem access needed)
-				// so log output is always clean even for non-existent paths.
-				// Falls back to `std::fs::canonicalize` for existing paths to
-				// also resolve symlinks.
-				let Normalize = |P:std::path::PathBuf| -> std::path::PathBuf {
-					if P.exists() {
-						return P.canonicalize().unwrap_or(P);
-					}
-
-					let mut Out:Vec<std::path::Component> = Vec::new();
-
-					for C in P.components() {
-						match C {
-							std::path::Component::ParentDir => {
-								Out.pop();
-							},
-
-							_ => Out.push(C),
+		match std::env::current_exe() {
+	Ok(ExecutableDirectory) => {
+				if let Some(Parent) = ExecutableDirectory.parent() {
+					// Resolve `..` segments lexically (no filesystem access needed)
+					// so log output is always clean even for non-existent paths.
+					// Falls back to `std::fs::canonicalize` for existing paths to
+					// also resolve symlinks.
+					let Normalize = |P:std::path::PathBuf| -> std::path::PathBuf {
+						if P.exists() {
+							return P.canonicalize().unwrap_or(P);
 						}
+
+						let mut Out:Vec<std::path::Component> = Vec::new();
+
+						for C in P.components() {
+							match C {
+								std::path::Component::ParentDir => {
+									Out.pop();
+								},
+
+								_ => Out.push(C),
+							}
+						}
+
+						Out.iter().collect()
+					};
+
+					// New canonical path:
+					// ../Resources/Static/Application/extensions.
+					// Extensions land here when tauri.conf.json bundle.resources
+					// maps them to "Static/Application/extensions"
+					// (single source layout).
+					let StaticAppExtPath =
+						Parent.join("../Resources/Static/Application/extensions");
+
+					if StaticAppExtPath.exists() {
+						let StaticAppExtPath = Normalize(StaticAppExtPath);
+
+						dev_log!(
+							"extensions",
+							"[Extensions] [ScanPaths] + {} (Static/Application \
+							 canonical)",
+							StaticAppExtPath.display()
+						);
+
+						ScanPathsGuard.push(StaticAppExtPath);
 					}
 
-					Out.iter().collect()
-				};
-
-				// New canonical path:
-				// ../Resources/Static/Application/extensions.
-				// Extensions land here when tauri.conf.json bundle.resources
-				// maps them to "Static/Application/extensions"
-				// (single source layout).
-				let StaticAppExtPath =
-					Parent.join("../Resources/Static/Application/extensions");
-
-				if StaticAppExtPath.exists() {
-					let StaticAppExtPath = Normalize(StaticAppExtPath);
+					// Legacy flat path: ../Resources/extensions (kept for backward
+					// compat while the tauri.conf.json resources remap takes
+					// effect).
+					let ResourcesPath =
+						Normalize(Parent.join("../Resources/extensions"));
 
 					dev_log!(
 						"extensions",
-						"[Extensions] [ScanPaths] + {} (Static/Application \
-						 canonical)",
-						StaticAppExtPath.display()
+						"[Extensions] [ScanPaths] + {}",
+						ResourcesPath.display()
 					);
 
-					ScanPathsGuard.push(StaticAppExtPath);
-				}
+					ScanPathsGuard.push(ResourcesPath);
 
-				// Legacy flat path: ../Resources/extensions (kept for backward
-				// compat while the tauri.conf.json resources remap takes
-				// effect).
-				let ResourcesPath =
-					Normalize(Parent.join("../Resources/extensions"));
-
-				dev_log!(
-					"extensions",
-					"[Extensions] [ScanPaths] + {}",
-					ResourcesPath.display()
-				);
-
-				ScanPathsGuard.push(ResourcesPath);
-
-				// VS Code-style bundle layout:
-				// `.app/Contents/Resources/app/extensions`.
-				let ResourcesAppPath =
-					Normalize(Parent.join("../Resources/app/extensions"));
-
-				dev_log!(
-					"extensions",
-					"[Extensions] [ScanPaths] + {}",
-					ResourcesAppPath.display()
-				);
-
-				ScanPathsGuard.push(ResourcesAppPath);
-
-				// Debug/dev path: Target/debug/extensions
-				let LocalPath = Parent.join("extensions");
-
-				dev_log!(
-					"extensions",
-					"[Extensions] [ScanPaths] + {}",
-					LocalPath.display()
-				);
-
-				ScanPathsGuard.push(LocalPath);
-
-				// Monorepo-layout fallback paths: resolved relative to
-				// `Element/Mountain/Target/{debug,release}/`, so they only
-				// materialise when the binary runs from inside the repo.
-				// Shipped `.app`s launched from `/Applications/` hit the
-				// `.exists()` guard and silently skip - no need for a
-				// `cfg(debug_assertions)` gate. Keeping these live in release
-				// lets a raw `Target/release/<name>` launch find the same 98
-				// built-in extensions a debug build does.
-				//
-				// Sky Target path: where CopyVSCodeAssets copies built-in
-				// extensions during the Sky build.
-				let SkyTargetPath = Parent
-					.join("../../../Sky/Target/Static/Application/extensions");
-
-				if SkyTargetPath.exists() {
-					let SkyTargetPath = Normalize(SkyTargetPath);
+					// VS Code-style bundle layout:
+					// `.app/Contents/Resources/app/extensions`.
+					let ResourcesAppPath =
+						Normalize(Parent.join("../Resources/app/extensions"));
 
 					dev_log!(
 						"extensions",
-						"[Extensions] [ScanPaths] + {} (Sky Target, \
-						 repo-layout)",
-						SkyTargetPath.display()
+						"[Extensions] [ScanPaths] + {}",
+						ResourcesAppPath.display()
 					);
 
-					ScanPathsGuard.push(SkyTargetPath);
-				}
+					ScanPathsGuard.push(ResourcesAppPath);
 
-				// VS Code dependency path: built-in extensions from the VS
-				// Code source checkout - avoids requiring a copy step.
-				let DependencyPath = Parent.join(
-					"../../../../Dependency/Microsoft/Dependency/Editor/\
-					 extensions",
-				);
+					// Debug/dev path: Target/debug/extensions
+					let LocalPath = Parent.join("extensions");
 
-				if DependencyPath.exists() {
 					dev_log!(
 						"extensions",
-						"[Extensions] [ScanPaths] + {} (VS Code Dependency, \
-						 repo-layout)",
-						DependencyPath.display()
+						"[Extensions] [ScanPaths] + {}",
+						LocalPath.display()
 					);
 
-					ScanPathsGuard.push(DependencyPath);
+					ScanPathsGuard.push(LocalPath);
+
+					// Monorepo-layout fallback paths: resolved relative to
+					// `Element/Mountain/Target/{debug,release}/`, so they only
+					// materialise when the binary runs from inside the repo.
+					// Shipped `.app`s launched from `/Applications/` hit the
+					// `.exists()` guard and silently skip - no need for a
+					// `cfg(debug_assertions)` gate. Keeping these live in release
+					// lets a raw `Target/release/<name>` launch find the same 98
+					// built-in extensions a debug build does.
+					//
+					// Sky Target path: where CopyVSCodeAssets copies built-in
+					// extensions during the Sky build.
+					let SkyTargetPath = Parent
+						.join("../../../Sky/Target/Static/Application/extensions");
+
+					if SkyTargetPath.exists() {
+						let SkyTargetPath = Normalize(SkyTargetPath);
+
+						dev_log!(
+							"extensions",
+							"[Extensions] [ScanPaths] + {} (Sky Target, \
+							 repo-layout)",
+							SkyTargetPath.display()
+						);
+
+						ScanPathsGuard.push(SkyTargetPath);
+					}
+
+					// VS Code dependency path: built-in extensions from the VS
+					// Code source checkout - avoids requiring a copy step.
+					let DependencyPath = Parent.join(
+						"../../../../Dependency/Microsoft/Dependency/Editor/\
+						 extensions",
+					);
+
+					if DependencyPath.exists() {
+						dev_log!(
+							"extensions",
+							"[Extensions] [ScanPaths] + {} (VS Code Dependency, \
+							 repo-layout)",
+							DependencyPath.display()
+						);
+
+						ScanPathsGuard.push(DependencyPath);
+					}
 				}
-			}
-		}
+		
+	},
+
+	Err(_) => {}}
 	} // end !SkipBuiltins
 
 	// User-scope paths: always scanned, independent of whether the binary
@@ -233,94 +241,107 @@ pub fn ScanPathConfigure(
 	// polluting the user's real profile. The default root is resolved
 	// through the `Utilities::FiddeeRoot` atom so the dotfile name lives
 	// in one place.
-	if let Ok(UserOverride) = std::env::var("Lodge") {
-		let OverridePath = ExpandUserPath(&UserOverride);
+	match std::env::var("Lodge") {
+	Ok(UserOverride) => {
+			let OverridePath = ExpandUserPath(&UserOverride);
 
-		dev_log!(
-			"extensions",
-			"[Extensions] [ScanPaths] + {} (Lodge)",
-			OverridePath.display()
-		);
+			dev_log!(
+				"extensions",
+				"[Extensions] [ScanPaths] + {} (Lodge)",
+				OverridePath.display()
+			);
 
-		ScanPathsGuard.push(OverridePath);
-	} else {
-		let UserExtensionPath =
-			crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-				.join("extensions");
+			ScanPathsGuard.push(OverridePath);
+	
+	},
 
-		dev_log!(
-			"extensions",
-			"[Extensions] [ScanPaths] + {} (User)",
-			UserExtensionPath.display()
-		);
+	Err(_) => {
+			let UserExtensionPath =
+				crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+					.join("extensions");
 
-		ScanPathsGuard.push(UserExtensionPath);
+			dev_log!(
+				"extensions",
+				"[Extensions] [ScanPaths] + {} (User)",
+				UserExtensionPath.display()
+			);
 
-		// Legacy `.land` extensions directory. Pre-FIDDEE installs landed
-		// here, and many users still have extensions installed at
-		// `~/.land/extensions` (Roo Code, GitLens, rust-analyzer, etc.).
-		// Scan it too when it exists, so the renderer's
-		// `extensions:scanUserExtensions` IPC doesn't return 0 entries
-		// while assets at those paths get served by the asset cache. The
-		// additive scan matches the task-plan T3 recommendation in
-		// `NEXT-SESSION-2026-05-26.md`. When `~/.land` is empty or
-		// missing, the push is harmless - the scanner skips paths whose
-		// directory enumeration yields no manifests.
-		if let Some(Home) = dirs::home_dir() {
-			let LandLegacy = Home.join(".land").join("extensions");
+			ScanPathsGuard.push(UserExtensionPath);
 
-			if LandLegacy.is_dir() {
-				dev_log!(
-					"extensions",
-					"[Extensions] [ScanPaths] + {} (User legacy ~/.land)",
-					LandLegacy.display()
-				);
+			// Legacy `.land` extensions directory. Pre-FIDDEE installs landed
+			// here, and many users still have extensions installed at
+			// `~/.land/extensions` (Roo Code, GitLens, rust-analyzer, etc.).
+			// Scan it too when it exists, so the renderer's
+			// `extensions:scanUserExtensions` IPC doesn't return 0 entries
+			// while assets at those paths get served by the asset cache. The
+			// additive scan matches the task-plan T3 recommendation in
+			// `NEXT-SESSION-2026-05-26.md`. When `~/.land` is empty or
+			// missing, the push is harmless - the scanner skips paths whose
+			// directory enumeration yields no manifests.
+			if let Some(Home) = dirs::home_dir() {
+				let LandLegacy = Home.join(".land").join("extensions");
 
-				ScanPathsGuard.push(LandLegacy);
+				if LandLegacy.is_dir() {
+					dev_log!(
+						"extensions",
+						"[Extensions] [ScanPaths] + {} (User legacy ~/.land)",
+						LandLegacy.display()
+					);
+
+					ScanPathsGuard.push(LandLegacy);
+				}
 			}
-		}
-	}
+	
+	}}
 
 	// Atom U1: additional paths via `Extend`. Mirrors
 	// VS Code's `--extensions-dir=<a>:<b>:<c>` CLI. Platform-separator:
 	// semicolon on Windows (matches PATHEXT), colon elsewhere.
-	if let Ok(Extras) = std::env::var("Extend") {
-		let Separator = if cfg!(target_os = "windows") { ';' } else { ':' };
+	match std::env::var("Extend") {
+	Ok(Extras) => {
+			let Separator = if cfg!(target_os = "windows") { ';' } else { ':' };
 
-		for Candidate in Extras.split(Separator) {
-			let Trimmed = Candidate.trim();
+			for Candidate in Extras.split(Separator) {
+				let Trimmed = Candidate.trim();
 
-			if Trimmed.is_empty() {
-				continue;
+				if Trimmed.is_empty() {
+					continue;
+				}
+
+				let ExtraPath = ExpandUserPath(Trimmed);
+
+				dev_log!(
+					"extensions",
+					"[Extensions] [ScanPaths] + {} (Extend)",
+					ExtraPath.display()
+				);
+
+				ScanPathsGuard.push(ExtraPath);
 			}
+	
+	},
 
-			let ExtraPath = ExpandUserPath(Trimmed);
-
-			dev_log!(
-				"extensions",
-				"[Extensions] [ScanPaths] + {} (Extend)",
-				ExtraPath.display()
-			);
-
-			ScanPathsGuard.push(ExtraPath);
-		}
-	}
+	Err(_) => {}}
 
 	// Atom U1: development extensions path - the VS Code equivalent of
 	// `--extensionDevelopmentPath=<dir>`. Extensions here always load
 	// regardless of enablement state; kept separate from user-scope so a
 	// broken dev extension doesn't persist into the user's profile.
-	if let Ok(DevExtensions) = std::env::var("Probe") {
-		let DevPath = ExpandUserPath(&DevExtensions);
+	match std::env::var("Probe") {
+	Ok(DevExtensions) => {
+			let DevPath = ExpandUserPath(&DevExtensions);
 
-		dev_log!(
-			"extensions",
-			"[Extensions] [ScanPaths] + {} (Probe)",
-			DevPath.display()
-		);
+			dev_log!(
+				"extensions",
+				"[Extensions] [ScanPaths] + {} (Probe)",
+				DevPath.display()
+			);
 
-		ScanPathsGuard.push(DevPath);
-	}
+			ScanPathsGuard.push(DevPath);
+	
+	},
+
+	Err(_) => {}}
 
 	let ScanPaths = ScanPathsGuard.clone();
 
@@ -338,11 +359,15 @@ pub fn ScanPathConfigure(
 /// without shell expansion (e.g. in `.env` files, GUI launchers, sidecar
 /// manifests). Leaves absolute and relative paths untouched.
 fn ExpandUserPath(Raw:&str) -> PathBuf {
-	if let Some(Stripped) = Raw.strip_prefix("~/") {
-		if let Some(Home) = dirs::home_dir() {
-			return Home.join(Stripped);
-		}
-	}
+	match Raw.strip_prefix("~/") {
+	Some(Stripped) => {
+			if let Some(Home) = dirs::home_dir() {
+				return Home.join(Stripped);
+			}
+	
+	},
+
+	None => {}}
 
 	PathBuf::from(Raw)
 }
