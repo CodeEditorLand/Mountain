@@ -1,3 +1,13 @@
+//! # WindowDialogs::ShowTextDocument: open a document and place the cursor
+//!
+//! ## What this is
+//!
+//! Emits `sky://editor/openDocument` with the URI, view column and whether focus is preserved.
+//!
+//! ## What it refuses
+//!
+//! - A delivery that failed silently: the emit result is checked, so a message the renderer never received comes back as JSON-RPC error -32000 instead of `{ "success": true }`.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tonic::Response;

@@ -1,3 +1,13 @@
+//! # WindowDialogs::ShowSaveDialog: ask where to save
+//!
+//! ## What this is
+//!
+//! Shows the save dialog with the caller's options and returns the chosen path.
+//!
+//! ## What it refuses
+//!
+//! - A cancel read as a failure: a dismissed dialog returns `null` through a success arm, so cancelling is not an error the extension has to catch.
+
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};

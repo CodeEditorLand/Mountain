@@ -1,3 +1,13 @@
+//! # GenericRequest::FileSystem::StatURI: describe a path by URI
+//!
+//! ## What this is
+//!
+//! Returns the type, flags, size and modification time for the path named by `uri`, with the `file://` scheme stripped first.
+//!
+//! ## What it refuses
+//!
+//! - A URI handed to the filesystem: the scheme is removed before the path is used, so `file:///x` cannot become a relative path named `file:`.
+
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
