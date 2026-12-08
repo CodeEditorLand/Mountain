@@ -104,6 +104,18 @@ use crate::Track::Effect::MappedEffectType::MappedEffect;
 /// executed by the ApplicationRunTime.
 /// Delegates to domain modules in priority order. The first module that returns
 /// `Some(result)` wins; unknown methods fall through to an error.
+///
+/// Two conventions, one per macro:
+///
+/// - `Try!(Domain)` - the domain claimed the method, so it must answer. `None`
+///   is the matched-without-handler error.
+/// - `TryDeclining!(Domain)` - the domain may hand the method on. `None` means
+///   "not mine" and the chain continues.
+///
+/// They are not interchangeable: an unimplemented claimed operation and an
+/// intentionally declining interceptor must not share a state. The shim is the
+/// only declining domain, and it declares `DECLINING` so the convention is
+/// visible where it is used.
 pub fn Fn<R:Runtime>(
 	_ApplicationHandle:&AppHandle<R>,
 
@@ -136,7 +148,28 @@ pub fn Fn<R:Runtime>(
 		};
 	}
 
-	Try!(Shim);
+	// A declining domain's `None` means "not mine", so the chain continues.
+	// Only a module that declares `DECLINING` may be reached this way, and
+	// `Macro::Track` refuses a tree where the declaration and the macro
+	// disagree. The parameters are cloned on this path because the owned value
+	// has to survive into the next domain; the clone happens only when a
+	// declining domain has already claimed the method, and the only such domain
+	// is the shim, whose gate is off by default.
+	macro_rules! TryDeclining {
+		($Module:ident) => {
+			if $Module::Matches(MethodName) {
+				match $Module::CreateEffect::<R>(MethodName, Parameters.clone()) {
+					Some(Result) => {
+						return Result;
+					},
+
+					None => {},
+				}
+			}
+		};
+	}
+
+	TryDeclining!(Shim);
 
 	Try!(FileSystem);
 

@@ -79,8 +79,75 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
+// ===========================================================================
+// Track model: `Macro::Track` reads the dispatcher and its domain modules and
+// emits the registration table and the derived evidence into `OUT_DIR`. The
+// source stays the only authority - there is no frozen copy to go stale - and
+// the directory watch means a change to any domain module re-derives it.
+// ===========================================================================
+
+// ===========================================================================
+// Protocol authority: Vine owns `Proto/Vine.proto`. Mountain ships a copy as a
+// bundle resource, so a copy that drifts is a second protocol definition. The
+// check runs only when the sibling checkout is present, because a standalone
+// Mountain checkout is a supported build and a monorepo-only invariant must not
+// break it.
+// ===========================================================================
+
+fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
+	let Local = std::path::Path::new("Proto/Vine.proto");
+
+	let Owner = std::path::Path::new("../Vine/Proto/Vine.proto");
+
+	match Owner.exists() {
+		true => {},
+
+		false => {
+			println!(
+				"cargo:warning=Vine is not checked out beside Mountain; `Proto/Vine.proto` was not verified against its owner"
+			);
+
+			return Ok(());
+		},
+	}
+
+	match std::fs::read(Local)? == std::fs::read(Owner)? {
+		true => Ok(()),
+
+		false => Err(
+			"`Proto/Vine.proto` differs from `../Vine/Proto/Vine.proto`: Vine owns the schema and Mountain ships a copy. Copy the owner's bytes instead of editing the copy here."
+				.into(),
+		),
+	}
+}
+
+fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
+	println!("cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest.rs");
+
+	println!("cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest");
+
+	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;
+
+	let Root = std::path::Path::new(&RootDirectory);
+
+	let OutDirectory = std::env::var("OUT_DIR")?;
+
+	let Out = std::path::Path::new(&OutDirectory).join("TrackModel.rs");
+
+	let Model = Macro::Track::Emit::Fn(Root)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	std::fs::write(Out, format!("{Model}\n"))?;
+
+	Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitEditorModel()?;
+
+	EmitTrackModel()?;
+
+	VerifyProtocolAuthority()?;
 
 	if !tauri_build::is_dev() {
 		println!("cargo:rerun-if-changed=Cargo.toml");

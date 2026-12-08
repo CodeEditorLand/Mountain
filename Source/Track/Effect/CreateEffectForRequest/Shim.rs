@@ -13,7 +13,18 @@ use crate::{
 	Track::Effect::MappedEffectType::MappedEffect,
 };
 
-/// Always true when the shim gate is active — gives this module
+/// This domain may decline a method it claimed.
+///
+/// `None` from `CreateEffect` means "not mine", and the dispatcher's
+/// `TryDeclining!` hands the method to the next domain. Every other domain is
+/// dispatched with `Try!`, where `None` is the matched-without-handler error,
+/// because a domain that claimed a method and then had no handler is a defect
+/// rather than a decision. The declaration lives here as well as in the
+/// dispatcher so a reader of this module knows which contract its `None`
+/// follows; `Macro::Track` refuses a tree where the two disagree.
+pub const DECLINING:bool = true;
+
+/// Always true when the shim gate is active - gives this module
 /// priority over every other domain module in the Try! chain.
 pub fn Matches(_method:&str) -> bool { Gate::Enabled::Fn() }
 

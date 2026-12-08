@@ -42,6 +42,13 @@
 //! procedural macro should compile. A wire format's contract is its bytes;
 //! two independent readers is what that means.
 
+pub mod Protocol;
+
+pub mod Track;
+
+#[cfg(test)]
+mod TrackTest;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};

@@ -21,6 +21,18 @@ pub mod Webview;
 /// Effect creation and routing.
 pub mod Effect;
 
+/// The predicate grammar a domain's `Matches` can state.
+pub mod Predicate;
+
+/// The three answers a predicate can give.
+pub mod Evaluation;
+
+/// One derived predicate against one method name.
+pub mod Evaluate;
+
+/// The dispatch model derived from this dispatcher's own source.
+pub mod Projection;
+
 // No `pub use` re-exports - callers spell the full path
 // (`Track::UIRequest::ResolveUIRequest::ResolveUIRequest`, etc.). The
 // double-segment shape is required by `tauri::generate_handler!` so the
