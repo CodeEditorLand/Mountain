@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Runs the command named by `commandId` with its first argument and returns `{ "result": <value> }`.
+//! Runs the command named by `commandId` with its first argument and returns `{
+//! "result": <value> }`.
 //!
 //! ## What it refuses
 //!
-//! - A swallowed return value: the command's own result is wrapped and returned, so the extension receives what the command produced rather than a bare acknowledgement.
+//! - A swallowed return value: the command's own result is wrapped and
+//!   returned, so the extension receives what the command produced rather than
+//!   a bare acknowledgement.
 
 use serde_json::{Value, json};
 use tonic::Response;

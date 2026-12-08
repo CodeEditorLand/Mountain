@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://editor/openDocument` with the document URI and the requested view column.
+//! Emits `sky://editor/openDocument` with the document URI and the requested
+//! view column.
 //!
 //! ## What it refuses
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message the renderer never received comes back as JSON-RPC error -32000 instead of `{ "success": true }`.
+//! - A delivery that failed silently: the emit result is checked, so a message
+//!   the renderer never received comes back as JSON-RPC error -32000 instead of
+//!   `{ "success": true }`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

@@ -6,7 +6,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A delivery that failed silently: the emit result is checked, so a message the renderer never received comes back as JSON-RPC error -32000 instead of `{ "success": true }`.
+//! - A delivery that failed silently: the emit result is checked, so a message
+//!   the renderer never received comes back as JSON-RPC error -32000 instead of
+//!   `{ "success": true }`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -32,12 +34,19 @@ pub fn Fn(
 		.ApplicationHandle
 		.emit("sky://statusbar/update", json!({ "id": ItemID, "text": Text }))
 	{
-		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
+		Ok(()) => {
+			super::super::FileSystem::Ok::Fn(
+				RequestID,
+				&json!({ "success": true }),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::Err::Fn(
-			RequestID,
-			-32000,
-			format!("statusbar.setText: {}", Error),
-		),
+		Err(Error) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("statusbar.setText: {}", Error),
+			)
+		},
 	}
 }

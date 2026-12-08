@@ -6,7 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A cancel read as a failure: a dismissed dialog returns `null` through a success arm, so cancelling is not an error the extension has to catch.
+//! - A cancel read as a failure: a dismissed dialog returns `null` through a
+//!   success arm, so cancelling is not an error the extension has to catch.
 
 use serde_json::{Value, json};
 use tonic::Response;

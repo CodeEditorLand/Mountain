@@ -3,20 +3,21 @@
 //! ## What this is
 //!
 //! Scans the extension directories and populates `ExtensionState`. It tries a
-//! pre-baked manifest first - `Maintain/Build/Manifest/PreBake.ts` writes one JSON
-//! blob beside the binary during a debug build - and only falls back to the live
-//! per-directory scan when that blob is absent or unreadable.
+//! pre-baked manifest first - `Maintain/Build/Manifest/PreBake.ts` writes one
+//! JSON blob beside the binary during a debug build - and only falls back to
+//! the live per-directory scan when that blob is absent or unreadable.
 //!
 //! ## What it refuses
 //!
-//! - A silent boot failure: the function returns `Result`, so a scan that cannot
-//!   complete is an error rather than an empty extension list that looks like "no
-//!   extensions installed".
-//! - A cache treated as truth: a miss or an unreadable manifest falls through to
-//!   the live scan, so a missing cache is a slower boot rather than an empty set.
-//! - An invisible cache hit: the cache path logs both the number of cached entries
-//!   and the number the state holds after the write, so a mismatch between the two
-//!   shows in the log instead of passing unnoticed.
+//! - A silent boot failure: the function returns `Result`, so a scan that
+//!   cannot complete is an error rather than an empty extension list that looks
+//!   like "no extensions installed".
+//! - A cache treated as truth: a miss or an unreadable manifest falls through
+//!   to the live scan, so a missing cache is a slower boot rather than an empty
+//!   set.
+//! - An invisible cache hit: the cache path logs both the number of cached
+//!   entries and the number the state holds after the write, so a mismatch
+//!   between the two shows in the log instead of passing unnoticed.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
