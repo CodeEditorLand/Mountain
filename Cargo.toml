@@ -204,6 +204,7 @@ path = "Source/Library.rs"
 crate-type = ["lib", "staticlib"]
 
 [package]
+build = "Build.rs"
 authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
 autobenches = false
 autobins = false
