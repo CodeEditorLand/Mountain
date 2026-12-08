@@ -1451,6 +1451,15 @@ enum Instruction {
 		Otherwise:Vec<Instruction>,
 	},
 
+	/// Append one value to an array.
+	Push {
+		/// The array being appended to.
+		Target:Expression,
+
+		/// The value appended.
+		Value:Expression,
+	},
+
 	/// Repeat while one expression holds.
 	While {
 		/// The condition, re-evaluated before each iteration.
