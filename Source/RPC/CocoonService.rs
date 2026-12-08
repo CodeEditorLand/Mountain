@@ -498,9 +498,13 @@ impl CocoonServiceImpl {
 		}
 
 		// Strip file:// prefix if present
-		let path_str = if let Some(Stripped) = value.strip_prefix("file://") {
-			Stripped
-		} else if value.starts_with('/')
+		let path_str = match value.strip_prefix("file://") {
+	Some(Stripped) => {
+				Stripped
+		
+	},
+
+	_ => if value.starts_with('/')
 			|| (value.len() > 1
 				&& value.as_bytes()[1] == b':'
 				&& value.as_bytes()[0].is_ascii_alphabetic()
@@ -559,7 +563,8 @@ impl CocoonServiceImpl {
 				value
 		
 	}
-}};
+}}
+};
 
 		Some(std::path::PathBuf::from(path_str))
 	}

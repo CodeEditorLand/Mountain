@@ -840,9 +840,13 @@ async fn ApplyEditsToDisk(
 ) -> Result<(), Common::Enum> {
 	use std::path::Path;
 
-	let RawPath = if let Some(Stripped) = URIString.strip_prefix("file://") {
-		percent_decode(Stripped)
-	} else if URIString.starts_with('/') {
+	let RawPath = match URIString.strip_prefix("file://") {
+	Some(Stripped) => {
+			percent_decode(Stripped)
+	
+	},
+
+	_ => if URIString.starts_with('/') {
 		URIString.to_string()
 	} else {
 		return Err(Common::Enum::InvalidArgument {
@@ -852,7 +856,8 @@ async fn ApplyEditsToDisk(
 				URIString
 			),
 		});
-	};
+	}
+};
 
 	let Path = Path::new(&RawPath);
 

@@ -567,71 +567,67 @@ fn CommandVscodeOpen(
 		let URIString = match &URIRaw {
 			Value::String(S) => S.clone(),
 			Value::Object(Object) => {
-				if let Some(External) =
-					Object.get("external").and_then(Value::as_str)
-				{
-					External.to_string()
-				} else if let Some(Scheme) =
-					Object.get("scheme").and_then(Value::as_str)
-					&& !Scheme.is_empty()
-				{
-					let Authority = Object
-						.get("authority")
-						.and_then(Value::as_str)
-						.unwrap_or("");
+				match Object.get("external").and_then(Value::as_str) {
+					Some(External) => External.to_string(),
 
-					let Path = Object
-						.get("path")
-						.and_then(Value::as_str)
-						.unwrap_or("");
+					None => {
+						match Object.get("scheme").and_then(Value::as_str) {
+							Some(Scheme) if !Scheme.is_empty() => {
+								let Authority = Object
+									.get("authority")
+									.and_then(Value::as_str)
+									.unwrap_or("");
 
-					let Query = Object
-						.get("query")
-						.and_then(Value::as_str)
-						.unwrap_or("");
+								let Path = Object
+									.get("path")
+									.and_then(Value::as_str)
+									.unwrap_or("");
 
-					let Fragment = Object
-						.get("fragment")
-						.and_then(Value::as_str)
-						.unwrap_or("");
+								let Query = Object
+									.get("query")
+									.and_then(Value::as_str)
+									.unwrap_or("");
 
-					let mut Out = format!("{}://{}{}", Scheme, Authority, Path);
+								let Fragment = Object
+									.get("fragment")
+									.and_then(Value::as_str)
+									.unwrap_or("");
 
-					if !Query.is_empty() {
-						Out.push('?');
+								let mut Out = format!("{}://{}{}", Scheme, Authority, Path);
 
-						Out.push_str(Query);
-					}
+								if !Query.is_empty() {
+									Out.push('?');
 
-					if !Fragment.is_empty() {
-						Out.push('#');
+									Out.push_str(Query);
+								}
 
-						Out.push_str(Fragment);
-					}
+								if !Fragment.is_empty() {
+									Out.push('#');
 
-					Out
-				} else {match Object.get("fsPath").and_then(Value::as_str) {
-	Some(FsPath) => {
-						if FsPath.starts_with('/') {
-							format!("file://{}", FsPath)
-						} else {
-							FsPath.to_string()
+									Out.push_str(Fragment);
+								}
+
+								Out
+							},
+
+							_ => match Object.get("fsPath").and_then(Value::as_str) {
+								Some(FsPath) => match FsPath.starts_with('/') {
+									true => format!("file://{}", FsPath),
+
+									false => FsPath.to_string(),
+								},
+
+								None => {
+									match Object.get("path").and_then(Value::as_str) {
+										Some(Path) => Path.to_string(),
+
+										None => String::new(),
+									}
+								},
+							},
 						}
-				
-	},
-
-	_ => match Object.get("path").and_then(Value::as_str) {
-	Some(Path) => {
-						Path.to_string()
-				
-	},
-
-	_ => {
-						String::new()
-				
-	}
-}
-}}
+					},
+				}
 			},
 			Value::Null => String::new(),
 			_ => URIRaw.to_string(),

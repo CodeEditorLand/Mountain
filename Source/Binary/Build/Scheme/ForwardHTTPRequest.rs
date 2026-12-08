@@ -163,31 +163,36 @@ pub(crate) fn Fn(
 						let headers =
 							String::from_utf8_lossy(&buffer[..headers_end]);
 
-						if let Some(cl_line) = headers.lines().find(|l| {
+						match headers.lines().find(|l| {
 							l.to_lowercase().starts_with("content-length:")
 						}) {
-							match cl_line
-								.trim_start_matches("content-length:")
-								.trim()
-								.parse::<usize>()
-							{
-								Ok(cl) => {
-									let body_expected = headers_end + 4 + cl;
+	Some(cl_line) => {
+								match cl_line
+									.trim_start_matches("content-length:")
+									.trim()
+									.parse::<usize>()
+								{
+									Ok(cl) => {
+										let body_expected = headers_end + 4 + cl;
 
-									if buffer.len() >= body_expected {
-										break;
-									}
-								},
+										if buffer.len() >= body_expected {
+											break;
+										}
+									},
 
-								Err(_) => {},
-							}
-						} else if !headers
+									Err(_) => {},
+								}
+						
+	},
+
+	_ => if !headers
 							.contains("Transfer-Encoding: chunked")
 						{
 							// No Content-Length and not chunked, assume
 							// complete if connection closes
 							continue;
 						}
+}
 					},
 
 					None => {},

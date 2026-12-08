@@ -112,9 +112,13 @@ pub(super) async fn open_document(
 	}
 
 	// Resolve the content based on the URI scheme.
-	let file_content = if let Some(c) = content {
-		c
-	} else if uri.scheme() == "file" {
+	let file_content = match content {
+	Some(c) => {
+			c
+	
+	},
+
+	_ => if uri.scheme() == "file" {
 		let file_path = uri.to_file_path().map_err(|_| {
 			Common::Enum::InvalidArgument {
 				ArgumentName:"URI".into(),
@@ -167,7 +171,8 @@ pub(super) async fn open_document(
 				),
 			}
 		})?
-	};
+	}
+};
 
 	// The rest of the flow is the same for all schemes.
 	let new_document = DocumentStateDTO::Create(
