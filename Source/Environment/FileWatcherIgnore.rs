@@ -24,8 +24,9 @@
 //! segments). Empty value disables the filter entirely. Useful
 //! when debugging an extension that legitimately probes inside a
 //! `Target/` tree.
-//! Implementation detail: `DEFAULT_IGNORE_SEGMENTS`, `IgnoreSegments`, `Path_ContainsSegment` are read by `Fn` alone, so they live here rather than at their own address.
-
+//! Implementation detail: `DEFAULT_IGNORE_SEGMENTS`, `IgnoreSegments`,
+//! `Path_ContainsSegment` are read by `Fn` alone, so they live here rather than
+//! at their own address.
 
 use std::sync::OnceLock;
 

@@ -27,10 +27,7 @@ pub async fn Fn(
 
 	match Environment.ExecuteCommand(CommandID, Argument).await {
 		Ok(V) => {
-			super::super::FileSystem::Ok::Fn(
-				RequestID,
-				&json!({ "result": V }),
-			)
+			super::super::FileSystem::Ok::Fn(RequestID, &json!({ "result": V }))
 		},
 
 		Err(Error) => {

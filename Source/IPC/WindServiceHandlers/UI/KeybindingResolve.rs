@@ -16,8 +16,8 @@
 //!
 //! Returns the winning rule (`{key, command, when?, args?, source?}`) or
 //! `null` when nothing is bound for the key in this context.
-//! Implementation detail: `SourceWeight`, `WhenSpecificity` are read by `Fn` alone, so they live here rather than at their own address.
-
+//! Implementation detail: `SourceWeight`, `WhenSpecificity` are read by `Fn`
+//! alone, so they live here rather than at their own address.
 
 use std::sync::Arc;
 

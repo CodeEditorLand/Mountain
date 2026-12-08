@@ -55,7 +55,6 @@
 //! `feature = "trace"` + `debug_assertions` and a no-op stub otherwise - so the
 //! pair is one subject in two build configurations, not two definitions.
 
-
 use serde::Serialize;
 use tauri::Emitter;
 

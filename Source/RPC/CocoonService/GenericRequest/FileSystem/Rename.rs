@@ -11,11 +11,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
-			super::Err::Fn(
-				RequestID,
-				-32000,
-				format!("fs.rename: {}", Error),
-			)
+			super::Err::Fn(RequestID, -32000, format!("fs.rename: {}", Error))
 		},
 	}
 }

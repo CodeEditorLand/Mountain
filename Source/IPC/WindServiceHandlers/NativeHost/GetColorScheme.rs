@@ -4,8 +4,8 @@
 //! (GTK color-scheme → GTK theme name → `KDE_COLOR_SCHEME` → xfconf).
 //! High-contrast probe is Windows `HighContrast/Flags` and the GNOME a11y
 //! `high-contrast` key; other OSes return false.
-//! Implementation detail: `DARK_MODE_CACHE`, `detect_dark_mode` are read by `Fn` alone, so they live here rather than at their own address.
-
+//! Implementation detail: `DARK_MODE_CACHE`, `detect_dark_mode` are read by
+//! `Fn` alone, so they live here rather than at their own address.
 
 use std::sync::OnceLock;
 

@@ -49,9 +49,7 @@ pub async fn Fn(
 			super::super::FileSystem::Ok::Fn(RequestID, &json!(Text))
 		},
 
-		Ok(None) => {
-			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
-		},
+		Ok(None) => super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(

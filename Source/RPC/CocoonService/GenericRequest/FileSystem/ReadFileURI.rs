@@ -14,11 +14,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Ok(Content) => super::Ok::Fn(RequestID, &Content),
 
 		Err(Error) => {
-			super::Err::Fn(
-				RequestID,
-				-32000,
-				format!("readFile: {}", Error),
-			)
+			super::Err::Fn(RequestID, -32000, format!("readFile: {}", Error))
 		},
 	}
 }

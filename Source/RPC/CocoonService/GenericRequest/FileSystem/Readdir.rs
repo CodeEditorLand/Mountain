@@ -32,11 +32,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 
 		Err(Error) => {
-			super::Err::Fn(
-				RequestID,
-				-32000,
-				format!("fs.listDir: {}", Error),
-			)
+			super::Err::Fn(RequestID, -32000, format!("fs.listDir: {}", Error))
 		},
 	}
 }

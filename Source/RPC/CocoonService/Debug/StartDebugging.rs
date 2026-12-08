@@ -2,13 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Mints a session id, emits `sky://debug/start` so the workbench can render the
-//! debug toolbar and console, and acknowledges the gRPC call.
+//! Mints a session id, emits `sky://debug/start` so the workbench can render
+//! the debug toolbar and console, and acknowledges the gRPC call.
 //!
 //! ## What it refuses
 //!
-//! - A repeated session id: the counter is atomic and monotonic, so two sessions
-//!   started in the same millisecond still differ.
+//! - A repeated session id: the counter is atomic and monotonic, so two
+//!   sessions started in the same millisecond still differ.
 //! - A silent start: the call logs the debug type before it emits.
 //!
 //! Implementation detail: `NEXT_DEBUG_SESSION_ID` is read by `Fn` alone, so it

@@ -38,8 +38,5 @@ pub fn Fn(
 		}),
 	);
 
-	super::super::FileSystem::Ok::Fn(
-		RequestID,
-		&json!({ "handle": Handle }),
-	)
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "handle": Handle }))
 }

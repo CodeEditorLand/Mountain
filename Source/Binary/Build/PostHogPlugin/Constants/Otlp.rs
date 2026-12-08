@@ -2,7 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Per-tier OTLP enable flag (`Emit`), mirroring `Enabled` for the OTLP pipe and independent of `Disable`, so each pipe can be flipped separately during diagnosis.
+//! Per-tier OTLP enable flag (`Emit`), mirroring `Enabled` for the OTLP pipe
+//! and independent of `Disable`, so each pipe can be flipped separately during
+//! diagnosis.
 //!
 //! ## What it refuses
 //!

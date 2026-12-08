@@ -11,7 +11,6 @@
 //!   cannot return an empty success.
 
 use tonic::Response;
-
 use ::Vine::Generated::{GenericResponse, RpcError};
 
 pub(crate) fn Fn(

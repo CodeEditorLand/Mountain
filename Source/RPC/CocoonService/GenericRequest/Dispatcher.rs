@@ -493,9 +493,7 @@ pub async fn Fn(
 						.PrepareCallHierarchy(DocURI, Position)
 						.await
 					{
-						Ok(Result) => {
-							FileSystem::Ok::Fn(RequestID, &Result)
-						},
+						Ok(Result) => FileSystem::Ok::Fn(RequestID, &Result),
 
 						Err(Error) => {
 							FileSystem::Err::Fn(
@@ -544,9 +542,7 @@ pub async fn Fn(
 						.PrepareTypeHierarchy(DocURI, Position)
 						.await
 					{
-						Ok(Result) => {
-							FileSystem::Ok::Fn(RequestID, &Result)
-						},
+						Ok(Result) => FileSystem::Ok::Fn(RequestID, &Result),
 
 						Err(Error) => {
 							FileSystem::Err::Fn(

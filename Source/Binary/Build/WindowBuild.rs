@@ -1,8 +1,8 @@
 //! # Window Build Module
 //!
 //! Creates and configures the main application window.
-//! Implementation detail: `BuildInitialURL` is read by the file's entry alone, so it lives here rather than at its own address.
-
+//! Implementation detail: `BuildInitialURL` is read by the file's entry alone,
+//! so it lives here rather than at its own address.
 
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 

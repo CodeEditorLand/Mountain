@@ -1,6 +1,6 @@
 //! Wire method: `notification:show`.
-//! Implementation detail: `NewID` is read by `Fn` alone, so it lives here rather than at its own address.
-
+//! Implementation detail: `NewID` is read by `Fn` alone, so it lives here
+//! rather than at its own address.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

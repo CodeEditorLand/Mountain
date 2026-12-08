@@ -2,9 +2,8 @@
 //! stale process still bound to it. Prevents the EADDRINUSE cascade that
 //! leaves the extension host in degraded mode when a prior Mountain exited
 //! without cleaning up its child.
-//! Implementation detail: `SweepBlocking` is read by `Fn` alone (the tests read it
-//! through `super`), so it lives here rather than at its own address.
-
+//! Implementation detail: `SweepBlocking` is read by `Fn` alone (the tests read
+//! it through `super`), so it lives here rather than at its own address.
 
 use crate::dev_log;
 

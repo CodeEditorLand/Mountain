@@ -15,13 +15,10 @@ use serde_json::Value;
 use super::MountainEnvironment::MountainEnvironment;
 
 // Private submodules containing the actual implementation
-#[path = "StatusBarProvider/EntryManagement.rs"]
 mod EntryManagement;
 
-#[path = "StatusBarProvider/MessageManagement.rs"]
 mod MessageManagement;
 
-#[path = "StatusBarProvider/Tooltip.rs"]
 mod Tooltip;
 
 #[async_trait]
@@ -53,12 +50,7 @@ impl Trait for MountainEnvironment {
 
 		text:String,
 	) -> Result<(), Common::Enum> {
-		MessageManagement::set_status_bar_message_impl(
-			self,
-			message_identifier,
-			text,
-		)
-		.await
+		MessageManagement::Set::Fn(self, message_identifier, text).await
 	}
 
 	/// Disposes of a temporary status bar message.
@@ -67,11 +59,7 @@ impl Trait for MountainEnvironment {
 
 		message_identifier:String,
 	) -> Result<(), Common::Enum> {
-		MessageManagement::dispose_status_bar_message_impl(
-			self,
-			message_identifier,
-		)
-		.await
+		MessageManagement::Dispose::Fn(self, message_identifier).await
 	}
 
 	/// Resolves a dynamic Tooltip by making a reverse call to the extension

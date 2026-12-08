@@ -2,7 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Master telemetry kill switch (`Capture`). `false` short-circuits both PostHog and OTLP regardless of their per-pipe toggles, and is distinct from `.env.Land.Diagnostics`'s `Disable`, which kills polyfills and shims.
+//! Master telemetry kill switch (`Capture`). `false` short-circuits both
+//! PostHog and OTLP regardless of their per-pipe toggles, and is distinct from
+//! `.env.Land.Diagnostics`'s `Disable`, which kills polyfills and shims.
 //!
 //! ## What it refuses
 //!

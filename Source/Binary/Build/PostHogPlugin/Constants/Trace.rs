@@ -2,7 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Span and element filter (`Trace`), a RUST_LOG-shaped string consumed by `IPC::DevLog::IsEnabled::Fn`; `all` enables every tag. Reserved for the eventual `tracing-subscriber` EnvFilter and currently duplicated with `IsEnabled`, which reads `Trace` at runtime.
+//! Span and element filter (`Trace`), a RUST_LOG-shaped string consumed by
+//! `IPC::DevLog::IsEnabled::Fn`; `all` enables every tag. Reserved for the
+//! eventual `tracing-subscriber` EnvFilter and currently duplicated with
+//! `IsEnabled`, which reads `Trace` at runtime.
 //!
 //! ## What it refuses
 //!

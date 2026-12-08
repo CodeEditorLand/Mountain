@@ -2,18 +2,18 @@
 //!
 //! ## What this is
 //!
-//! One module per file-system method, each answering a `GenericResponse` through
-//! the shared `Ok` and `Err` builders.
+//! One module per file-system method, each answering a `GenericResponse`
+//! through the shared `Ok` and `Err` builders.
 //!
 //! ## What it refuses
 //!
-//! - A per-handler response shape: every handler builds its frame through `Ok::Fn`
-//!   or `Err::Fn`, so the wire shape cannot drift between methods.
+//! - A per-handler response shape: every handler builds its frame through
+//!   `Ok::Fn` or `Err::Fn`, so the wire shape cannot drift between methods.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod CreateDir;
-
 
 pub mod Delete;
 

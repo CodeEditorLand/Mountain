@@ -2,7 +2,8 @@
 //!
 //! ## What this is
 //!
-//! PostHog ingestion host (`Beam`). Defaults to EU Cloud; operators override per environment.
+//! PostHog ingestion host (`Beam`). Defaults to EU Cloud; operators override
+//! per environment.
 //!
 //! ## What it refuses
 //!

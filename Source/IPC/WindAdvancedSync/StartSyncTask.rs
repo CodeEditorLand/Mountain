@@ -9,7 +9,6 @@
 //! Implementation detail: `SyncOnce` is read by `Fn` alone (the tests read it
 //! through `super`), so it lives here rather than at its own address.
 
-
 use std::{
 	sync::{Arc, Mutex},
 	time::{Duration, SystemTime},

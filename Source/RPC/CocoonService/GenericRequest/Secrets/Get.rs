@@ -23,15 +23,10 @@ pub async fn Fn(
 
 	match Environment.GetSecret(ExtensionID, Key).await {
 		Ok(Some(V)) => {
-			super::super::FileSystem::Ok::Fn(
-				RequestID,
-				&json!({ "value": V }),
-			)
+			super::super::FileSystem::Ok::Fn(RequestID, &json!({ "value": V }))
 		},
 
-		Ok(None) => {
-			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
-		},
+		Ok(None) => super::super::FileSystem::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(

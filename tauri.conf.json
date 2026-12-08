@@ -69,9 +69,7 @@
 		"category": "DeveloperTool",
 		"copyright": "PlayForm",
 		"createUpdaterArtifacts": false,
-		"externalBin": [
-			"Binary/node"
-		],
+		"externalBin": ["Binary/node"],
 		"fileAssociations": [],
 		"homepage": "https://editor.land",
 		"iOS": {
@@ -155,10 +153,7 @@
 			"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
 		},
 		"shortDescription": "",
-		"targets": [
-			"app",
-			"dmg"
-		],
+		"targets": ["app", "dmg"],
 		"windows": {
 			"allowDowngrades": true,
 			"certificateThumbprint": null,

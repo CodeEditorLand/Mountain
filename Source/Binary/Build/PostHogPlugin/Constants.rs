@@ -8,10 +8,11 @@
 //!
 //! ## What it refuses
 //!
-//! - A runtime lookup: every value is `env!`, so what the binary carries is what
-//!   its build was given.
+//! - A runtime lookup: every value is `env!`, so what the binary carries is
+//!   what its build was given.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod ApiKey;
 

@@ -12,8 +12,8 @@
 //! Errors / timeouts on the serialize path are intentionally swallowed:
 //! reload must remain instant for the operator; a missing panel state
 //! is a survivable degradation, a frozen reload button is not.
-//! Implementation detail: `PANEL_STATE_KEY` is read by `Fn` alone, so it lives here rather than at its own address.
-
+//! Implementation detail: `PANEL_STATE_KEY` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
 use std::{sync::Arc, time::Duration};
 

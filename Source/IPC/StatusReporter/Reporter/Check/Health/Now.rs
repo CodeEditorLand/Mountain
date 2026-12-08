@@ -2,13 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Unix time in milliseconds, for `detected_at` stamps and the last-health-check
-//! marker.
+//! Unix time in milliseconds, for `detected_at` stamps and the
+//! last-health-check marker.
 //!
 //! ## What it refuses
 //!
-//! - A panic on a pre-epoch clock: an out-of-range duration reads as zero rather
-//!   than aborting a health check.
+//! - A panic on a pre-epoch clock: an out-of-range duration reads as zero
+//!   rather than aborting a health check.
 
 use std::time::SystemTime;
 

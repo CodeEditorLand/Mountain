@@ -5,8 +5,9 @@
 //! Cached with a 10 s TTL - memory/load figures move slowly and allocating a
 //! fresh `sysinfo::System` plus a memory refresh on every call wastes async
 //! pool time.
-//! Implementation detail: `OS_STATISTICS_CACHE`, `CACHE_TTL`, `compute_os_statistics` are read by `Fn` alone, so they live here rather than at their own address.
-
+//! Implementation detail: `OS_STATISTICS_CACHE`, `CACHE_TTL`,
+//! `compute_os_statistics` are read by `Fn` alone, so they live here rather
+//! than at their own address.
 
 use std::{
 	sync::{Mutex, OnceLock},

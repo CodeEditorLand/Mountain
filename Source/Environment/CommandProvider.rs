@@ -41,8 +41,8 @@
 //!
 //! VS Code reference: `vs/platform/commands/common/commands.ts`,
 //! `vs/workbench/services/commands/common/commandService.ts`.
-//! Implementation detail: `LookupCommandContributingExtension` is read by the file's entry alone, so it lives here rather than at its own address.
-
+//! Implementation detail: `LookupCommandContributingExtension` is read by the
+//! file's entry alone, so it lives here rather than at its own address.
 
 use std::{future::Future, pin::Pin, sync::Arc};
 

@@ -2,7 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Per-tier enable flag (`Report`). A string comparison keeps one binary from needing a fork per environment.
+//! Per-tier enable flag (`Report`). A string comparison keeps one binary from
+//! needing a fork per environment.
 //!
 //! ## What it refuses
 //!

@@ -1,58 +1,18 @@
-//! # StatusBarProvider - Message Management
+//! # StatusBarProvider::MessageManagement: temporary status-bar messages
 //!
-//! Implementation of status bar temporary message handling for
-//! [`MountainEnvironment`]
+//! ## What this is
+//!
+//! The two operations behind the temporary-message surface: set one, dispose
+//! one. Each emits its own Sky event, so the renderer reacts to the same call
+//! that changed the state.
+//!
+//! ## What it refuses
+//!
+//! - A state change without an event: both operations emit before returning.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
+pub mod Dispose;
 
-use super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;
-
-/// Message management operations implementation for MountainEnvironment
-pub(super) async fn set_status_bar_message_impl(
-	env:&MountainEnvironment,
-
-	message_identifier:String,
-
-	text:String,
-) -> Result<(), Common::Enum> {
-	dev_log!(
-		"lifecycle",
-		"[StatusBarProvider] Setting status message '{}': {}",
-		message_identifier,
-		text
-	);
-
-	env.ApplicationHandle
-		.emit::<Value>(
-			SkyEvent::Enum::StatusBarSetMessage.AsStr(),
-			json!({ "id": message_identifier, "text": text }),
-		)
-		.map_err(|error| {
-			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
-		})
-}
-
-/// Disposes of a temporary status bar message.
-pub(super) async fn dispose_status_bar_message_impl(
-	env:&MountainEnvironment,
-
-	message_identifier:String,
-) -> Result<(), Common::Enum> {
-	dev_log!(
-		"lifecycle",
-		"[StatusBarProvider] Disposing status message '{}'",
-		message_identifier
-	);
-
-	env.ApplicationHandle
-		.emit::<Value>(
-			SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
-			json!({ "id": message_identifier }),
-		)
-		.map_err(|error| {
-			Common::Enum::UserInterfaceInteraction { Reason:error.to_string() }
-		})
-}
+pub mod Set;

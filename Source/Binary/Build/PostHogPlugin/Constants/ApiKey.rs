@@ -6,6 +6,7 @@
 //!
 //! ## What it refuses
 //!
-//! A runtime override: the value is `env!`, baked at compile time, so a binary cannot carry a token its build did not see.
+//! A runtime override: the value is `env!`, baked at compile time, so a binary
+//! cannot carry a token its build did not see.
 
 pub const Const:&str = env!("Authorize");
