@@ -182,7 +182,7 @@ impl CertificateManager {
 	/// ```
 	pub async fn initialize_ca(&mut self) -> Result<()> {
 		match self.load_ca_from_keyring()? {
-	Some((cert, key)) => {
+			Some((cert, key)) => {
 				dev_log!("security", "loading CA certificate from keyring");
 
 				self.ca_cert = Some(cert.clone());
@@ -190,10 +190,9 @@ impl CertificateManager {
 				self.ca_key = Some(key.clone());
 
 				dev_log!("security", "CA certificate loaded successfully");
-		
-	},
+			},
 
-	_ => {
+			_ => {
 				dev_log!(
 					"security",
 					"CA certificate not found in keyring, generating new CA"
@@ -209,8 +208,8 @@ impl CertificateManager {
 				self.ca_key = Some(key);
 
 				dev_log!("security", "new CA certificate generated and stored");
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}

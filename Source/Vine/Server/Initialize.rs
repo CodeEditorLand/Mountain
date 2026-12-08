@@ -72,8 +72,7 @@ mod ServerConfig {
 
 	/// Default message size limit, kept in lockstep with the Vine client's
 	/// [`::Vine::Client::Shared::Message::Const`] (4MB)
-	pub const MAX_MESSAGE_SIZE:usize =
-		::Vine::Client::Shared::Message::Const;
+	pub const MAX_MESSAGE_SIZE:usize = ::Vine::Client::Shared::Message::Const;
 }
 
 /// Validates a socket address string before parsing.

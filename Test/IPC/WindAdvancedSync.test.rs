@@ -249,12 +249,12 @@ mod Test {
 			let mut doc_sync = sync.document_sync.lock().unwrap();
 
 			match doc_sync.synchronized_documents.get_mut("status-doc-2") {
-	Some(doc) => {
+				Some(doc) => {
 					doc.sync_state = SyncState::Conflicted;
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// Update sync status

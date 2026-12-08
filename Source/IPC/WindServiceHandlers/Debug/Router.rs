@@ -128,7 +128,7 @@ pub(crate) async fn route(
 		// then forward to Cocoon for onDidChangeBreakpoints.
 		"debug:addBreakpoints" => {
 			match Arguments.first() {
-	Some(serde_json::Value::Array(RawBreakpoints)) => {
+				Some(serde_json::Value::Array(RawBreakpoints)) => {
 					let Entries:Vec<crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry> =
 						RawBreakpoints
 							.iter()
@@ -194,10 +194,10 @@ pub(crate) async fn route(
 							}),
 						);
 					}
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 
 			Some(forward_to_cocoon("debug", command, Arguments).await)
 		},
@@ -219,7 +219,7 @@ pub(crate) async fn route(
 		// change event, then forward to Cocoon.
 		"debug:removeBreakpoints" => {
 			match Arguments.first() {
-	Some(serde_json::Value::Array(RawIDs)) => {
+				Some(serde_json::Value::Array(RawIDs)) => {
 					let IDs:Vec<String> = RawIDs
 						.iter()
 						.filter_map(|V| V.as_str().map(str::to_string))
@@ -242,10 +242,10 @@ pub(crate) async fn route(
 							}),
 						);
 					}
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 
 			Some(forward_to_cocoon("debug", command, Arguments).await)
 		},

@@ -24,14 +24,14 @@ pub async fn Fn() -> Result<Value, String> {
 	match Cache.lock() {
 		Ok(Guard) => {
 			match Guard.as_ref() {
-	Some((ComputedAt, Cached)) => {
+				Some((ComputedAt, Cached)) => {
 					if ComputedAt.elapsed() < CACHE_TTL {
 						return Ok(Cached.clone());
 					}
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		},
 
 		Err(_) => {},

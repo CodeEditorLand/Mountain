@@ -653,23 +653,20 @@ async fn LoadNLSBundle(
 
 	for (Key, RawValue) in Object {
 		let Text = match RawValue.as_str() {
-	Some(s) => {
-				Some(s.to_string())
-		
-	},
+			Some(s) => Some(s.to_string()),
 
-	_ => match RawValue.as_object() {
-	Some(obj) => {
-				obj.get("message").and_then(|m| m.as_str()).map(|s| s.to_string())
-		
-	},
+			_ => {
+				match RawValue.as_object() {
+					Some(obj) => {
+						obj.get("message")
+							.and_then(|m| m.as_str())
+							.map(|s| s.to_string())
+					},
 
-	_ => {
-				None
-		
-	}
-}
-};
+					_ => None,
+				}
+			},
+		};
 
 		match Text {
 			Some(t) => {
@@ -821,8 +818,9 @@ fn process_configuration_properties(
 		match value.as_object() {
 			Some(prop_details) => {
 				// Check if this is a nested object structure
-				match prop_details.get("properties").and_then(|v| v.as_object()) {
-	Some(nested_properties) => {
+				match prop_details.get("properties").and_then(|v| v.as_object())
+				{
+					Some(nested_properties) => {
 						// Recursively process nested properties
 						self::process_configuration_properties(
 							merged_defaults,
@@ -830,20 +828,22 @@ fn process_configuration_properties(
 							nested_properties,
 							visited_keys,
 						)?;
-				
-	},
+					},
 
-	_ => match prop_details.get("default") {
-	Some(default_value) => {
-						// Handle regular property with default value
-						merged_defaults
-							.insert(full_path.clone(), default_value.clone());
-				
-	},
+					_ => {
+						match prop_details.get("default") {
+							Some(default_value) => {
+								// Handle regular property with default value
+								merged_defaults.insert(
+									full_path.clone(),
+									default_value.clone(),
+								);
+							},
 
-	_ => {}
-}
-}
+							_ => {},
+						}
+					},
+				}
 			},
 
 			None => {},

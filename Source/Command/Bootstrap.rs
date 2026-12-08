@@ -593,7 +593,10 @@ fn CommandVscodeOpen(
 									.and_then(Value::as_str)
 									.unwrap_or("");
 
-								let mut Out = format!("{}://{}{}", Scheme, Authority, Path);
+								let mut Out = format!(
+									"{}://{}{}",
+									Scheme, Authority, Path
+								);
 
 								if !Query.is_empty() {
 									Out.push('?');
@@ -610,20 +613,32 @@ fn CommandVscodeOpen(
 								Out
 							},
 
-							_ => match Object.get("fsPath").and_then(Value::as_str) {
-								Some(FsPath) => match FsPath.starts_with('/') {
-									true => format!("file://{}", FsPath),
+							_ => {
+								match Object
+									.get("fsPath")
+									.and_then(Value::as_str)
+								{
+									Some(FsPath) => {
+										match FsPath.starts_with('/') {
+											true => {
+												format!("file://{}", FsPath)
+											},
 
-									false => FsPath.to_string(),
-								},
+											false => FsPath.to_string(),
+										}
+									},
 
-								None => {
-									match Object.get("path").and_then(Value::as_str) {
-										Some(Path) => Path.to_string(),
+									None => {
+										match Object
+											.get("path")
+											.and_then(Value::as_str)
+										{
+											Some(Path) => Path.to_string(),
 
-										None => String::new(),
-									}
-								},
+											None => String::new(),
+										}
+									},
+								}
 							},
 						}
 					},
@@ -678,12 +693,13 @@ fn CommandVscodeOpen(
 				};
 
 			match Command {
-	Some((Bin, Args)) => {
-					let _ = tokio::process::Command::new(Bin).args(&Args).spawn();
-			
-	},
+				Some((Bin, Args)) => {
+					let _ =
+						tokio::process::Command::new(Bin).args(&Args).spawn();
+				},
 
-	_ => {}}
+				_ => {},
+			}
 
 			Ok(json!(true))
 		}

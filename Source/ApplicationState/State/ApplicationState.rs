@@ -144,23 +144,18 @@ impl ApplicationState {
 		// the first workspace folder URI. Falling back to a fixed sentinel
 		// keeps the result deterministic across restarts with no workspace.
 		let key = match self.Workspace.GetConfigurationPath() {
-	Some(Path) => {
-				Path.to_string_lossy().to_string()
-		
-	},
+			Some(Path) => Path.to_string_lossy().to_string(),
 
-	_ => match self.Workspace.GetWorkspaceFolders().first() {
-	Some(First) => {
-				First.URI.to_string()
-		
-	},
+			_ => {
+				match self.Workspace.GetWorkspaceFolders().first() {
+					Some(First) => First.URI.to_string(),
 
-	_ => {
-				return Ok("NO_WORKSPACE".to_string());
-		
-	}
-}
-};
+					_ => {
+						return Ok("NO_WORKSPACE".to_string());
+					},
+				}
+			},
+		};
 
 		use std::{
 			collections::hash_map::DefaultHasher,

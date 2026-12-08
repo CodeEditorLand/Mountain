@@ -113,26 +113,25 @@ pub async fn Fn(
 		let Guard = INSTALLED_CACHE[CacheSlot].lock();
 
 		match Guard.as_ref() {
-	Some((Generation, Cached)) => {
-		if *Generation == GenerationAtRead {
-				let Count = Cached.as_array().map(|A| A.len()).unwrap_or(0);
+			Some((Generation, Cached)) => {
+				if *Generation == GenerationAtRead {
+					let Count = Cached.as_array().map(|A| A.len()).unwrap_or(0);
 
-				dev_log!(
-					"extensions",
-					"extensions:getInstalled type={:?} returning {} entries \
-					 (cache hit, generation {})",
-					TypeFilter,
-					Count,
-					GenerationAtRead
-				);
+					dev_log!(
+						"extensions",
+						"extensions:getInstalled type={:?} returning {} \
+						 entries (cache hit, generation {})",
+						TypeFilter,
+						Count,
+						GenerationAtRead
+					);
 
-				return Ok(Cached.clone());
-		
+					return Ok(Cached.clone());
+				}
+			},
+
+			_ => {},
 		}
-	},
-
-	_ => {}
-}
 	}
 
 	// Subscribe to the scan-ready notify BEFORE calling GetExtensions() to
@@ -198,15 +197,14 @@ pub async fn Fn(
 			};
 
 			match TypeFilter {
-	Some(Wanted) => {
-		if Wanted != ExtensionType {
-					return None;
-			
-		}
-	},
+				Some(Wanted) => {
+					if Wanted != ExtensionType {
+						return None;
+					}
+				},
 
-	_ => {}
-}
+				_ => {},
+			}
 
 			let Publisher = Manifest
 				.get("publisher")
@@ -232,8 +230,11 @@ pub async fn Fn(
 			};
 
 			match Manifest {
-	Value::Object(ref mut Map) => {
-					Map.insert("extensionLocation".to_string(), Location.clone());
+				Value::Object(ref mut Map) => {
+					Map.insert(
+						"extensionLocation".to_string(),
+						Location.clone(),
+					);
 
 					Map.entry("publisher".to_string())
 						.or_insert_with(|| json!(Publisher.clone()));
@@ -243,10 +244,10 @@ pub async fn Fn(
 
 					Map.entry("version".to_string())
 						.or_insert_with(|| json!("0.0.0"));
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 
 			Some(json!({
 				"type": ExtensionType,

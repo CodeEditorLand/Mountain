@@ -27,53 +27,52 @@ pub async fn Fn(
 			match Updates.get("insert") {
 				Some(Inserts) => {
 					match Inserts.as_array() {
-	Some(Arr) => {
+						Some(Arr) => {
 							for Item in Arr {
 								match Item.as_array() {
-	Some(Pair) => {
-		match (
-										Pair.first().and_then(|V| V.as_str()),
-										Pair.get(1),
-									) {
-	(Some(Key), Some(Val)) => {
-											let _ = provider
-												.UpdateStorageValue(
-													true,
-													Key.to_string(),
-													Some(Val.clone()),
-												)
-												.await;
-								
-		
-	},
+									Some(Pair) => {
+										match (
+											Pair.first()
+												.and_then(|V| V.as_str()),
+											Pair.get(1),
+										) {
+											(Some(Key), Some(Val)) => {
+												let _ = provider
+													.UpdateStorageValue(
+														true,
+														Key.to_string(),
+														Some(Val.clone()),
+													)
+													.await;
+											},
 
-	_ => {}
-}
-	},
+											_ => {},
+										}
+									},
 
-	_ => {}
-}
+									_ => {},
+								}
 							}
-					
-	},
+						},
 
-	_ => match Inserts.as_object() {
-	Some(Obj) => {
-							for (Key, Val) in Obj {
-								let _ = provider
-									.UpdateStorageValue(
-										true,
-										Key.clone(),
-										Some(Val.clone()),
-									)
-									.await;
+						_ => {
+							match Inserts.as_object() {
+								Some(Obj) => {
+									for (Key, Val) in Obj {
+										let _ = provider
+											.UpdateStorageValue(
+												true,
+												Key.clone(),
+												Some(Val.clone()),
+											)
+											.await;
+									}
+								},
+
+								_ => {},
 							}
-					
-	},
-
-	_ => {}
-}
-}
+						},
+					}
 				},
 
 				None => {},

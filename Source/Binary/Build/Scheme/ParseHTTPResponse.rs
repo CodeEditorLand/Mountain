@@ -38,13 +38,15 @@ pub(crate) fn Fn(
 
 	for line in lines {
 		match line.split_once(':') {
-	Some((name, value)) => {
-				headers
-					.insert(name.trim().to_lowercase(), value.trim().to_string());
-		
-	},
+			Some((name, value)) => {
+				headers.insert(
+					name.trim().to_lowercase(),
+					value.trim().to_string(),
+				);
+			},
 
-	_ => {}}
+			_ => {},
+		}
 	}
 
 	Ok((status, body, headers))

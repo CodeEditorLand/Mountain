@@ -17,7 +17,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	const PANEL_STATE_KEY:&str = "__webview_panel_state__";
 
 	match Environment.GetStorageValue(true, PANEL_STATE_KEY).await {
-	Ok(Some(Stored)) => {
+		Ok(Some(Stored)) => {
 			match Stored.as_array() {
 				Some(Entries) => {
 					if !Entries.is_empty() {
@@ -83,8 +83,8 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			let _ = Environment
 				.UpdateStorageValue(true, PANEL_STATE_KEY.to_string(), None)
 				.await;
-	
-	},
+		},
 
-	_ => {}}
+		_ => {},
+	}
 }

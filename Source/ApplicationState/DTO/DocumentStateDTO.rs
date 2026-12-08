@@ -251,10 +251,10 @@ impl DocumentStateDTO {
 		}
 
 		// Attempt to deserialize as an array of delta changes first.
-		match serde_json::from_value::<
-			Vec<RPCModelContentChangeDTO>,
-		>(ChangesValue.clone()) {
-	Ok(RPCChange) => {
+		match serde_json::from_value::<Vec<RPCModelContentChangeDTO>>(
+			ChangesValue.clone(),
+		) {
+			Ok(RPCChange) => {
 				dev_log!(
 					"model",
 					"applying {} delta change(s) to document {}",
@@ -262,35 +262,37 @@ impl DocumentStateDTO {
 					self.URI
 				);
 
-				self.Lines = ApplyDeltaChanges(&self.Lines, &self.EOL, &RPCChange);
-		
-	},
+				self.Lines =
+					ApplyDeltaChanges(&self.Lines, &self.EOL, &RPCChange);
+			},
 
-	_ => match ChangesValue.as_str() {
-	Some(FullText) => {
-				// If it's not deltas, check if it's a full text replacement.
-				let (NewLines, NewEOL) = AnalyzeTextLinesAndEOL(FullText);
+			_ => {
+				match ChangesValue.as_str() {
+					Some(FullText) => {
+						// If it's not deltas, check if it's a full text
+						// replacement.
+						let (NewLines, NewEOL) =
+							AnalyzeTextLinesAndEOL(FullText);
 
-				self.Lines = NewLines;
+						self.Lines = NewLines;
 
-				self.EOL = NewEOL;
-		
-	},
+						self.EOL = NewEOL;
+					},
 
-	_ => {
-				return Err(Common::Enum::InvalidArgument {
-					ArgumentName:"ChangesValue".into(),
+					_ => {
+						return Err(Common::Enum::InvalidArgument {
+							ArgumentName:"ChangesValue".into(),
 
-					Reason:format!(
-						"Invalid change format for {}: expected string or \
-						 RPCModelContentChangeDTO array.",
-						self.URI
-					),
-				});
-		
-	}
-}
-}
+							Reason:format!(
+								"Invalid change format for {}: expected \
+								 string or RPCModelContentChangeDTO array.",
+								self.URI
+							),
+						});
+					},
+				}
+			},
+		}
 
 		// Update metadata after changes have been applied.
 		self.Version = NewVersion;

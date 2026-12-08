@@ -347,12 +347,12 @@ impl Struct {
 			};
 
 			match type_counts.iter_mut().find(|(name, _)| *name == type_name) {
-	Some((_, count)) => {
+				Some((_, count)) => {
 					*count += 1;
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		}
 
 		(audit_log.len(), type_counts)

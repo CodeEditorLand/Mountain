@@ -495,23 +495,16 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 
 		Err(Panic) => {
 			let Info = match Panic.downcast_ref::<&str>() {
-	Some(Text) => {
-					Text.to_string()
-			
-	},
+				Some(Text) => Text.to_string(),
 
-	_ => match Panic.downcast_ref::<String>() {
-	Some(Text) => {
-					Text.clone()
-			
-	},
+				_ => {
+					match Panic.downcast_ref::<String>() {
+						Some(Text) => Text.clone(),
 
-	_ => {
-					"unknown panic".to_string()
-			
-	}
-}
-};
+						_ => "unknown panic".to_string(),
+					}
+				},
+			};
 
 			dev_log!(
 				"lifecycle",
@@ -594,23 +587,16 @@ pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 		Err(Panic) => {
 			let Info = match Panic.downcast_ref::<&str>() {
-	Some(Text) => {
-					Text.to_string()
-			
-	},
+				Some(Text) => Text.to_string(),
 
-	_ => match Panic.downcast_ref::<String>() {
-	Some(Text) => {
-					Text.clone()
-			
-	},
+				_ => {
+					match Panic.downcast_ref::<String>() {
+						Some(Text) => Text.clone(),
 
-	_ => {
-					"unknown panic".to_string()
-			
-	}
-}
-};
+						_ => "unknown panic".to_string(),
+					}
+				},
+			};
 
 			dev_log!(
 				"lifecycle",

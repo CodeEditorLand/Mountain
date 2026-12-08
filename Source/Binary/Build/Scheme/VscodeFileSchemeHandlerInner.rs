@@ -474,30 +474,28 @@ fn NormalizePath(FilePath:&str) -> String {
 	};
 
 	match WithoutQuery.strip_prefix("Static/Application//out/") {
-	Some(Rest) => {
+		Some(Rest) => {
 			format!("Static/Application/{}", Rest)
-	
-	},
+		},
 
-	_ => match WithoutQuery.strip_prefix("Static/Application/out/") {
-	Some(Rest) => {
-			format!("Static/Application/{}", Rest)
-	
-	},
+		_ => {
+			match WithoutQuery.strip_prefix("Static/Application/out/") {
+				Some(Rest) => {
+					format!("Static/Application/{}", Rest)
+				},
 
-	_ => match WithoutQuery.strip_prefix("Static/node_modules/") {
-	Some(Rest) => {
-			format!("Static/Application/node_modules/{}", Rest)
-	
-	},
+				_ => {
+					match WithoutQuery.strip_prefix("Static/node_modules/") {
+						Some(Rest) => {
+							format!("Static/Application/node_modules/{}", Rest)
+						},
 
-	_ => {
-			WithoutQuery.to_string()
-	
+						_ => WithoutQuery.to_string(),
+					}
+				},
+			}
+		},
 	}
-}
-}
-}
 }
 
 /// Cache-Control policy for a resolved path. Fingerprinted bundle

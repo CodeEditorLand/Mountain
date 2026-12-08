@@ -3,8 +3,9 @@
 //! was a byte-identical copy of Vine's generated file; this module replaces
 //! it so all generated types are the same Rust types across the workspace.
 //!
-//! Adding a new protobuf message: add one `pub type Name = ::Vine::Generated::Name;` line.
-//! Service modules are forwarded as inline `pub mod` blocks with type aliases.
+//! Adding a new protobuf message: add one `pub type Name =
+//! ::Vine::Generated::Name;` line. Service modules are forwarded as inline `pub
+//! mod` blocks with type aliases.
 
 #![allow(non_camel_case_types, unused_imports)]
 
@@ -32,17 +33,23 @@ pub type CopyFileRequest = ::Vine::Generated::CopyFileRequest;
 
 pub type CreateDirectoryRequest = ::Vine::Generated::CreateDirectoryRequest;
 
-pub type CreateOutputChannelRequest = ::Vine::Generated::CreateOutputChannelRequest;
+pub type CreateOutputChannelRequest =
+	::Vine::Generated::CreateOutputChannelRequest;
 
-pub type CreateOutputChannelResponse = ::Vine::Generated::CreateOutputChannelResponse;
+pub type CreateOutputChannelResponse =
+	::Vine::Generated::CreateOutputChannelResponse;
 
-pub type CreateStatusBarItemRequest = ::Vine::Generated::CreateStatusBarItemRequest;
+pub type CreateStatusBarItemRequest =
+	::Vine::Generated::CreateStatusBarItemRequest;
 
-pub type CreateStatusBarItemResponse = ::Vine::Generated::CreateStatusBarItemResponse;
+pub type CreateStatusBarItemResponse =
+	::Vine::Generated::CreateStatusBarItemResponse;
 
-pub type CreateWebviewPanelRequest = ::Vine::Generated::CreateWebviewPanelRequest;
+pub type CreateWebviewPanelRequest =
+	::Vine::Generated::CreateWebviewPanelRequest;
 
-pub type CreateWebviewPanelResponse = ::Vine::Generated::CreateWebviewPanelResponse;
+pub type CreateWebviewPanelResponse =
+	::Vine::Generated::CreateWebviewPanelResponse;
 
 pub type DebugConfiguration = ::Vine::Generated::DebugConfiguration;
 
@@ -52,7 +59,8 @@ pub type DeleteSecretRequest = ::Vine::Generated::DeleteSecretRequest;
 
 pub type DisposeOutputRequest = ::Vine::Generated::DisposeOutputRequest;
 
-pub type DisposeWebviewPanelRequest = ::Vine::Generated::DisposeWebviewPanelRequest;
+pub type DisposeWebviewPanelRequest =
+	::Vine::Generated::DisposeWebviewPanelRequest;
 
 pub type Empty = ::Vine::Generated::Empty;
 
@@ -84,9 +92,11 @@ pub type GenericResponse = ::Vine::Generated::GenericResponse;
 
 pub type GetAllExtensionsResponse = ::Vine::Generated::GetAllExtensionsResponse;
 
-pub type GetAuthenticationSessionRequest = ::Vine::Generated::GetAuthenticationSessionRequest;
+pub type GetAuthenticationSessionRequest =
+	::Vine::Generated::GetAuthenticationSessionRequest;
 
-pub type GetAuthenticationSessionResponse = ::Vine::Generated::GetAuthenticationSessionResponse;
+pub type GetAuthenticationSessionResponse =
+	::Vine::Generated::GetAuthenticationSessionResponse;
 
 pub type GetConfigurationRequest = ::Vine::Generated::GetConfigurationRequest;
 
@@ -112,7 +122,8 @@ pub type InitExtensionHostRequest = ::Vine::Generated::InitExtensionHostRequest;
 
 pub type Location = ::Vine::Generated::Location;
 
-pub type OnDidReceiveMessageRequest = ::Vine::Generated::OnDidReceiveMessageRequest;
+pub type OnDidReceiveMessageRequest =
+	::Vine::Generated::OnDidReceiveMessageRequest;
 
 pub type OpenDocumentRequest = ::Vine::Generated::OpenDocumentRequest;
 
@@ -124,39 +135,53 @@ pub type OpenTerminalRequest = ::Vine::Generated::OpenTerminalRequest;
 
 pub type ParticipateInSaveRequest = ::Vine::Generated::ParticipateInSaveRequest;
 
-pub type ParticipateInSaveResponse = ::Vine::Generated::ParticipateInSaveResponse;
+pub type ParticipateInSaveResponse =
+	::Vine::Generated::ParticipateInSaveResponse;
 
 pub type Position = ::Vine::Generated::Position;
 
-pub type PostWebviewMessageRequest = ::Vine::Generated::PostWebviewMessageRequest;
+pub type PostWebviewMessageRequest =
+	::Vine::Generated::PostWebviewMessageRequest;
 
-pub type ProvideCallHierarchyRequest = ::Vine::Generated::ProvideCallHierarchyRequest;
+pub type ProvideCallHierarchyRequest =
+	::Vine::Generated::ProvideCallHierarchyRequest;
 
-pub type ProvideCallHierarchyResponse = ::Vine::Generated::ProvideCallHierarchyResponse;
+pub type ProvideCallHierarchyResponse =
+	::Vine::Generated::ProvideCallHierarchyResponse;
 
-pub type ProvideCodeActionsRequest = ::Vine::Generated::ProvideCodeActionsRequest;
+pub type ProvideCodeActionsRequest =
+	::Vine::Generated::ProvideCodeActionsRequest;
 
-pub type ProvideCodeActionsResponse = ::Vine::Generated::ProvideCodeActionsResponse;
+pub type ProvideCodeActionsResponse =
+	::Vine::Generated::ProvideCodeActionsResponse;
 
 pub type ProvideCodeLensesRequest = ::Vine::Generated::ProvideCodeLensesRequest;
 
-pub type ProvideCodeLensesResponse = ::Vine::Generated::ProvideCodeLensesResponse;
+pub type ProvideCodeLensesResponse =
+	::Vine::Generated::ProvideCodeLensesResponse;
 
-pub type ProvideCompletionItemsRequest = ::Vine::Generated::ProvideCompletionItemsRequest;
+pub type ProvideCompletionItemsRequest =
+	::Vine::Generated::ProvideCompletionItemsRequest;
 
-pub type ProvideCompletionItemsResponse = ::Vine::Generated::ProvideCompletionItemsResponse;
+pub type ProvideCompletionItemsResponse =
+	::Vine::Generated::ProvideCompletionItemsResponse;
 
 pub type ProvideDefinitionRequest = ::Vine::Generated::ProvideDefinitionRequest;
 
-pub type ProvideDefinitionResponse = ::Vine::Generated::ProvideDefinitionResponse;
+pub type ProvideDefinitionResponse =
+	::Vine::Generated::ProvideDefinitionResponse;
 
-pub type ProvideDocumentFormattingRequest = ::Vine::Generated::ProvideDocumentFormattingRequest;
+pub type ProvideDocumentFormattingRequest =
+	::Vine::Generated::ProvideDocumentFormattingRequest;
 
-pub type ProvideDocumentFormattingResponse = ::Vine::Generated::ProvideDocumentFormattingResponse;
+pub type ProvideDocumentFormattingResponse =
+	::Vine::Generated::ProvideDocumentFormattingResponse;
 
-pub type ProvideDocumentHighlightsRequest = ::Vine::Generated::ProvideDocumentHighlightsRequest;
+pub type ProvideDocumentHighlightsRequest =
+	::Vine::Generated::ProvideDocumentHighlightsRequest;
 
-pub type ProvideDocumentHighlightsResponse = ::Vine::Generated::ProvideDocumentHighlightsResponse;
+pub type ProvideDocumentHighlightsResponse =
+	::Vine::Generated::ProvideDocumentHighlightsResponse;
 
 pub type ProvideDocumentRangeFormattingRequest =
 	::Vine::Generated::ProvideDocumentRangeFormattingRequest;
@@ -164,13 +189,17 @@ pub type ProvideDocumentRangeFormattingRequest =
 pub type ProvideDocumentRangeFormattingResponse =
 	::Vine::Generated::ProvideDocumentRangeFormattingResponse;
 
-pub type ProvideDocumentSymbolsRequest = ::Vine::Generated::ProvideDocumentSymbolsRequest;
+pub type ProvideDocumentSymbolsRequest =
+	::Vine::Generated::ProvideDocumentSymbolsRequest;
 
-pub type ProvideDocumentSymbolsResponse = ::Vine::Generated::ProvideDocumentSymbolsResponse;
+pub type ProvideDocumentSymbolsResponse =
+	::Vine::Generated::ProvideDocumentSymbolsResponse;
 
-pub type ProvideFoldingRangesRequest = ::Vine::Generated::ProvideFoldingRangesRequest;
+pub type ProvideFoldingRangesRequest =
+	::Vine::Generated::ProvideFoldingRangesRequest;
 
-pub type ProvideFoldingRangesResponse = ::Vine::Generated::ProvideFoldingRangesResponse;
+pub type ProvideFoldingRangesResponse =
+	::Vine::Generated::ProvideFoldingRangesResponse;
 
 pub type ProvideHoverRequest = ::Vine::Generated::ProvideHoverRequest;
 
@@ -178,48 +207,67 @@ pub type ProvideHoverResponse = ::Vine::Generated::ProvideHoverResponse;
 
 pub type ProvideInlayHintsRequest = ::Vine::Generated::ProvideInlayHintsRequest;
 
-pub type ProvideInlayHintsResponse = ::Vine::Generated::ProvideInlayHintsResponse;
+pub type ProvideInlayHintsResponse =
+	::Vine::Generated::ProvideInlayHintsResponse;
 
-pub type ProvideInlineCompletionRequest = ::Vine::Generated::ProvideInlineCompletionRequest;
+pub type ProvideInlineCompletionRequest =
+	::Vine::Generated::ProvideInlineCompletionRequest;
 
-pub type ProvideInlineCompletionResponse = ::Vine::Generated::ProvideInlineCompletionResponse;
+pub type ProvideInlineCompletionResponse =
+	::Vine::Generated::ProvideInlineCompletionResponse;
 
-pub type ProvideLinkedEditingRangesRequest = ::Vine::Generated::ProvideLinkedEditingRangesRequest;
+pub type ProvideLinkedEditingRangesRequest =
+	::Vine::Generated::ProvideLinkedEditingRangesRequest;
 
 pub type ProvideLinkedEditingRangesResponse =
 	::Vine::Generated::ProvideLinkedEditingRangesResponse;
 
-pub type ProvideOnTypeFormattingRequest = ::Vine::Generated::ProvideOnTypeFormattingRequest;
+pub type ProvideOnTypeFormattingRequest =
+	::Vine::Generated::ProvideOnTypeFormattingRequest;
 
-pub type ProvideOnTypeFormattingResponse = ::Vine::Generated::ProvideOnTypeFormattingResponse;
+pub type ProvideOnTypeFormattingResponse =
+	::Vine::Generated::ProvideOnTypeFormattingResponse;
 
 pub type ProvideReferencesRequest = ::Vine::Generated::ProvideReferencesRequest;
 
-pub type ProvideReferencesResponse = ::Vine::Generated::ProvideReferencesResponse;
+pub type ProvideReferencesResponse =
+	::Vine::Generated::ProvideReferencesResponse;
 
-pub type ProvideRenameEditsRequest = ::Vine::Generated::ProvideRenameEditsRequest;
+pub type ProvideRenameEditsRequest =
+	::Vine::Generated::ProvideRenameEditsRequest;
 
-pub type ProvideRenameEditsResponse = ::Vine::Generated::ProvideRenameEditsResponse;
+pub type ProvideRenameEditsResponse =
+	::Vine::Generated::ProvideRenameEditsResponse;
 
-pub type ProvideSelectionRangesRequest = ::Vine::Generated::ProvideSelectionRangesRequest;
+pub type ProvideSelectionRangesRequest =
+	::Vine::Generated::ProvideSelectionRangesRequest;
 
-pub type ProvideSelectionRangesResponse = ::Vine::Generated::ProvideSelectionRangesResponse;
+pub type ProvideSelectionRangesResponse =
+	::Vine::Generated::ProvideSelectionRangesResponse;
 
-pub type ProvideSemanticTokensRequest = ::Vine::Generated::ProvideSemanticTokensRequest;
+pub type ProvideSemanticTokensRequest =
+	::Vine::Generated::ProvideSemanticTokensRequest;
 
-pub type ProvideSemanticTokensResponse = ::Vine::Generated::ProvideSemanticTokensResponse;
+pub type ProvideSemanticTokensResponse =
+	::Vine::Generated::ProvideSemanticTokensResponse;
 
-pub type ProvideSignatureHelpRequest = ::Vine::Generated::ProvideSignatureHelpRequest;
+pub type ProvideSignatureHelpRequest =
+	::Vine::Generated::ProvideSignatureHelpRequest;
 
-pub type ProvideSignatureHelpResponse = ::Vine::Generated::ProvideSignatureHelpResponse;
+pub type ProvideSignatureHelpResponse =
+	::Vine::Generated::ProvideSignatureHelpResponse;
 
-pub type ProvideTypeHierarchyRequest = ::Vine::Generated::ProvideTypeHierarchyRequest;
+pub type ProvideTypeHierarchyRequest =
+	::Vine::Generated::ProvideTypeHierarchyRequest;
 
-pub type ProvideTypeHierarchyResponse = ::Vine::Generated::ProvideTypeHierarchyResponse;
+pub type ProvideTypeHierarchyResponse =
+	::Vine::Generated::ProvideTypeHierarchyResponse;
 
-pub type ProvideWorkspaceSymbolsRequest = ::Vine::Generated::ProvideWorkspaceSymbolsRequest;
+pub type ProvideWorkspaceSymbolsRequest =
+	::Vine::Generated::ProvideWorkspaceSymbolsRequest;
 
-pub type ProvideWorkspaceSymbolsResponse = ::Vine::Generated::ProvideWorkspaceSymbolsResponse;
+pub type ProvideWorkspaceSymbolsResponse =
+	::Vine::Generated::ProvideWorkspaceSymbolsResponse;
 
 pub type Range = ::Vine::Generated::Range;
 
@@ -236,14 +284,16 @@ pub type RegisterAuthenticationProviderRequest =
 
 pub type RegisterCommandRequest = ::Vine::Generated::RegisterCommandRequest;
 
-pub type RegisterDebugAdapterRequest = ::Vine::Generated::RegisterDebugAdapterRequest;
+pub type RegisterDebugAdapterRequest =
+	::Vine::Generated::RegisterDebugAdapterRequest;
 
 pub type RegisterOnTypeFormattingProviderRequest =
 	::Vine::Generated::RegisterOnTypeFormattingProviderRequest;
 
 pub type RegisterProviderRequest = ::Vine::Generated::RegisterProviderRequest;
 
-pub type RegisterScmProviderRequest = ::Vine::Generated::RegisterScmProviderRequest;
+pub type RegisterScmProviderRequest =
+	::Vine::Generated::RegisterScmProviderRequest;
 
 pub type RegisterSemanticTokensProviderRequest =
 	::Vine::Generated::RegisterSemanticTokensProviderRequest;
@@ -251,9 +301,11 @@ pub type RegisterSemanticTokensProviderRequest =
 pub type RegisterSignatureHelpProviderRequest =
 	::Vine::Generated::RegisterSignatureHelpProviderRequest;
 
-pub type RegisterTaskProviderRequest = ::Vine::Generated::RegisterTaskProviderRequest;
+pub type RegisterTaskProviderRequest =
+	::Vine::Generated::RegisterTaskProviderRequest;
 
-pub type RegisterTreeViewProviderRequest = ::Vine::Generated::RegisterTreeViewProviderRequest;
+pub type RegisterTreeViewProviderRequest =
+	::Vine::Generated::RegisterTreeViewProviderRequest;
 
 pub type RenameFileRequest = ::Vine::Generated::RenameFileRequest;
 
@@ -293,7 +345,8 @@ pub type ShowTextDocumentRequest = ::Vine::Generated::ShowTextDocumentRequest;
 
 pub type ShowTextDocumentResponse = ::Vine::Generated::ShowTextDocumentResponse;
 
-pub type SourceControlResourceState = ::Vine::Generated::SourceControlResourceState;
+pub type SourceControlResourceState =
+	::Vine::Generated::SourceControlResourceState;
 
 pub type StartDebuggingRequest = ::Vine::Generated::StartDebuggingRequest;
 
@@ -307,15 +360,18 @@ pub type StopDebuggingRequest = ::Vine::Generated::StopDebuggingRequest;
 
 pub type StoreSecretRequest = ::Vine::Generated::StoreSecretRequest;
 
-pub type TerminalClosedNotification = ::Vine::Generated::TerminalClosedNotification;
+pub type TerminalClosedNotification =
+	::Vine::Generated::TerminalClosedNotification;
 
 pub type TerminalDataNotification = ::Vine::Generated::TerminalDataNotification;
 
 pub type TerminalInputRequest = ::Vine::Generated::TerminalInputRequest;
 
-pub type TerminalOpenedNotification = ::Vine::Generated::TerminalOpenedNotification;
+pub type TerminalOpenedNotification =
+	::Vine::Generated::TerminalOpenedNotification;
 
-pub type TerminalProcessIdNotification = ::Vine::Generated::TerminalProcessIdNotification;
+pub type TerminalProcessIdNotification =
+	::Vine::Generated::TerminalProcessIdNotification;
 
 pub type TerminateTaskRequest = ::Vine::Generated::TerminateTaskRequest;
 
@@ -333,11 +389,13 @@ pub type TreeItem = ::Vine::Generated::TreeItem;
 
 pub type UnregisterCommandRequest = ::Vine::Generated::UnregisterCommandRequest;
 
-pub type UpdateConfigurationRequest = ::Vine::Generated::UpdateConfigurationRequest;
+pub type UpdateConfigurationRequest =
+	::Vine::Generated::UpdateConfigurationRequest;
 
 pub type UpdateScmGroupRequest = ::Vine::Generated::UpdateScmGroupRequest;
 
-pub type UpdateWorkspaceFoldersRequest = ::Vine::Generated::UpdateWorkspaceFoldersRequest;
+pub type UpdateWorkspaceFoldersRequest =
+	::Vine::Generated::UpdateWorkspaceFoldersRequest;
 
 pub type Uri = ::Vine::Generated::Uri;
 
@@ -353,7 +411,8 @@ pub type WriteFileRequest = ::Vine::Generated::WriteFileRequest;
 
 pub mod on_did_receive_message_request {
 
-	pub type Message = ::Vine::Generated::on_did_receive_message_request::Message;
+	pub type Message =
+		::Vine::Generated::on_did_receive_message_request::Message;
 }
 
 pub mod post_webview_message_request {

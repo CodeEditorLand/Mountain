@@ -20,15 +20,10 @@ pub fn Fn(Raw:Option<&Value>) -> Value {
 		// URL.
 		Some(Value::Object(Map)) if Map.contains_key("value") => {
 			match Map.get("value") {
-	Some(Value::String(Url)) => {
-					FromURL::Fn(Url)
-			
-	},
+				Some(Value::String(Url)) => FromURL::Fn(Url),
 
-	_ => {
-					FromFilePath::Fn("/extensions/unknown")
-			
-	}}
+				_ => FromFilePath::Fn("/extensions/unknown"),
+			}
 		},
 
 		_ => FromFilePath::Fn("/extensions/unknown"),

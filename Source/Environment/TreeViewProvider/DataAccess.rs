@@ -42,44 +42,49 @@ pub(super) async fn get_children(
 	match provider_info {
 		Some(info) => {
 			match info.Provider {
-	Some(native_provider) => {
+				Some(native_provider) => {
 					// Case 1: Native Rust provider (e.g., File Explorer)
 					return native_provider
 						.GetChildren(view_identifier, element_handle)
 						.await;
-			
-	},
+				},
 
-	_ => match info.SideCarIdentifier {
-	Some(side_car_id) => {
-					// Case 2: Proxied extension provider
-					let ipc_provider:Arc<dyn IPC::Provider::Trait> = env.Require();
+				_ => {
+					match info.SideCarIdentifier {
+						Some(side_car_id) => {
+							// Case 2: Proxied extension provider
+							let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+								env.Require();
 
-					let rpc_method = format!(
-						"{}$getChildren",
-						Target::Enum::ExtHostTreeView.GetTargetPrefix()
-					);
+							let rpc_method = format!(
+								"{}$getChildren",
+								Target::Enum::ExtHostTreeView.GetTargetPrefix()
+							);
 
-					let rpc_params =
-						serde_json::json!([view_identifier, element_handle]);
+							let rpc_params = serde_json::json!([
+								view_identifier,
+								element_handle
+							]);
 
-					let response = ipc_provider
-						.SendRequestToSideCar(
-							side_car_id,
-							rpc_method,
-							rpc_params,
-							10000,
-						)
-						.await?;
+							let response = ipc_provider
+								.SendRequestToSideCar(
+									side_car_id,
+									rpc_method,
+									rpc_params,
+									10000,
+								)
+								.await?;
 
-					return serde_json::from_value::<Vec<Value>>(response)
-						.map_err(Common::Enum::from);
-			
-	},
+							return serde_json::from_value::<Vec<Value>>(
+								response,
+							)
+							.map_err(Common::Enum::from);
+						},
 
-	_ => {}
-}
-}
+						_ => {},
+					}
+				},
+			}
 		},
 
 		None => {},
@@ -118,39 +123,42 @@ pub(super) async fn get_tree_item(
 	match provider_info {
 		Some(info) => {
 			match info.Provider {
-	Some(native_provider) => {
+				Some(native_provider) => {
 					return native_provider
 						.GetTreeItem(view_identifier, element_handle)
 						.await;
-			
-	},
+				},
 
-	_ => match info.SideCarIdentifier {
-	Some(side_car_id) => {
-					let ipc_provider:Arc<dyn IPC::Provider::Trait> = env.Require();
+				_ => {
+					match info.SideCarIdentifier {
+						Some(side_car_id) => {
+							let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+								env.Require();
 
-					let rpc_method = format!(
-						"{}$getTreeItem",
-						Target::Enum::ExtHostTreeView.GetTargetPrefix()
-					);
+							let rpc_method = format!(
+								"{}$getTreeItem",
+								Target::Enum::ExtHostTreeView.GetTargetPrefix()
+							);
 
-					let rpc_params =
-						serde_json::json!([view_identifier, element_handle]);
+							let rpc_params = serde_json::json!([
+								view_identifier,
+								element_handle
+							]);
 
-					return ipc_provider
-						.SendRequestToSideCar(
-							side_car_id,
-							rpc_method,
-							rpc_params,
-							5000,
-						)
-						.await;
-			
-	},
+							return ipc_provider
+								.SendRequestToSideCar(
+									side_car_id,
+									rpc_method,
+									rpc_params,
+									5000,
+								)
+								.await;
+						},
 
-	_ => {}
-}
-}
+						_ => {},
+					}
+				},
+			}
 		},
 
 		None => {},

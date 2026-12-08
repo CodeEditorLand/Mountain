@@ -64,7 +64,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	let Path = URIDTO.get("path").and_then(serde_json::Value::as_str);
 
 	match (Scheme, Path) {
-	(Some(Scheme), Some(Path)) => {
+		(Some(Scheme), Some(Path)) => {
 			let Authority = URIDTO
 				.get("authority")
 				.and_then(serde_json::Value::as_str)
@@ -80,7 +80,8 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 				.and_then(serde_json::Value::as_str)
 				.unwrap_or("");
 
-			let mut Reconstructed = format!("{}://{}{}", Scheme, Authority, Path);
+			let mut Reconstructed =
+				format!("{}://{}{}", Scheme, Authority, Path);
 
 			if !Query.is_empty() {
 				Reconstructed.push('?');
@@ -103,10 +104,10 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 					),
 				}
 			});
-	
-	},
+		},
 
-	_ => {}}
+		_ => {},
+	}
 
 	Err(Common::Enum::InvalidArgument {
 		ArgumentName:"URIDTO".to_string(),

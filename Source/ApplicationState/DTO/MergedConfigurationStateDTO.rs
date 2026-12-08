@@ -118,24 +118,31 @@ impl MergedConfigurationStateDTO {
 		if Index == Keys.len() - 1 {
 			// At final key, set the value
 			*Data = Value;
-		} else {match Data.as_object_mut() {
-	Some(Map) => {
-				// Get or create nested object
-				Map.entry(Keys[Index])
-					.or_insert_with(|| Value::Object(serde_json::Map::new()));
+		} else {
+			match Data.as_object_mut() {
+				Some(Map) => {
+					// Get or create nested object
+					Map.entry(Keys[Index]).or_insert_with(|| {
+						Value::Object(serde_json::Map::new())
+					});
 
-				match Map.get_mut(Keys[Index]) {
-					Some(Nested) => {
-						Self::SetValueRecursive(Nested, Keys, Index + 1, Value);
-					},
+					match Map.get_mut(Keys[Index]) {
+						Some(Nested) => {
+							Self::SetValueRecursive(
+								Nested,
+								Keys,
+								Index + 1,
+								Value,
+							);
+						},
 
-					None => {},
-				}
-		
-	},
+						None => {},
+					}
+				},
 
-	_ => {}
-}}
+				_ => {},
+			}
+		}
 	}
 
 	/// Gets a boolean value from configuration with default fallback.

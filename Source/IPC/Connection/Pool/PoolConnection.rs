@@ -189,8 +189,9 @@ impl ConnectionPool {
 					h.Channel == Channel
 						&& h.Health == ConnectionHealth::Healthy
 				})
-				.map(|(k, v)| (k.clone(), v.clone())) {
-	Some((Key, mut Handle)) => {
+				.map(|(k, v)| (k.clone(), v.clone()))
+			{
+				Some((Key, mut Handle)) => {
 					IdleConnection.remove(&Key);
 
 					Handle.ReuseCount += 1;
@@ -201,21 +202,24 @@ impl ConnectionPool {
 						let mut ActiveConnection =
 							self.ActiveConnection.write().await;
 
-						ActiveConnection
-							.insert(Handle.ConnectionID.clone(), Handle.clone());
+						ActiveConnection.insert(
+							Handle.ConnectionID.clone(),
+							Handle.clone(),
+						);
 					}
 
 					{
-						let mut TotalAcquired = self.TotalAcquired.write().await;
+						let mut TotalAcquired =
+							self.TotalAcquired.write().await;
 
 						*TotalAcquired += 1;
 					}
 
 					return Ok(Handle);
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		}
 
 		// Create new connection

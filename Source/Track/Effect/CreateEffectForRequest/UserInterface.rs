@@ -113,12 +113,13 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = match Parameters.get(0) {
-	Some(Value::Object(obj)) => {
-						match serde_json::from_value::<
+				let options =
+					match Parameters.get(0) {
+						Some(Value::Object(obj)) => match serde_json::from_value::<
 							CommonLibrary::UserInterface::DTO::InputBox::Struct,
-						>(Value::Object(obj.clone()))
-						{
+						>(
+							Value::Object(obj.clone()),
+						) {
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
@@ -130,14 +131,10 @@ pub fn CreateEffect<R:Runtime>(
 
 								Some(CommonLibrary::UserInterface::DTO::InputBox::Struct::default())
 							},
-						}
-				
-	},
+						},
 
-	_ => {
-						None
-				
-	}};
+						_ => None,
+					};
 
 				provider
 					.ShowInputBox(options)
@@ -152,17 +149,18 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options =
-					match Parameters.get(0) {
-	Some(Value::Object(obj)) => {
-							match serde_json::from_value::<
+				let options = match Parameters.get(0) {
+					Some(Value::Object(obj)) => {
+						match serde_json::from_value::<
 							CommonLibrary::UserInterface::DTO::OpenDialog::Struct,
 						>(Value::Object(obj.clone()))
+
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
+
 									"warn: Failed to deserialize \
 									 OpenDialog::Struct: {}",
 									e
@@ -171,13 +169,10 @@ pub fn CreateEffect<R:Runtime>(
 								Some(Default::default())
 							},
 						}
-					
-	},
+					},
 
-	_ => {
-							None
-					
-	}};
+					_ => None,
+				};
 
 				provider
 					.ShowOpenDialog(options)
@@ -192,17 +187,18 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options =
-					match Parameters.get(0) {
-	Some(Value::Object(obj)) => {
-							match serde_json::from_value::<
+				let options = match Parameters.get(0) {
+					Some(Value::Object(obj)) => {
+						match serde_json::from_value::<
 							CommonLibrary::UserInterface::DTO::SaveDialog::Struct,
 						>(Value::Object(obj.clone()))
+
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
+
 									"warn: Failed to deserialize \
 									 SaveDialog::Struct: {}",
 									e
@@ -211,13 +207,10 @@ pub fn CreateEffect<R:Runtime>(
 								Some(Default::default())
 							},
 						}
-					
-	},
+					},
 
-	_ => {
-							None
-					
-	}};
+					_ => None,
+				};
 
 				provider
 					.ShowSaveDialog(options)

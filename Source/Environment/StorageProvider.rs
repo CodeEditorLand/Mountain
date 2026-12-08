@@ -111,12 +111,12 @@ impl StorageWriteDebouncer {
 				};
 
 				match Item {
-	Some((StoragePath, StorageData)) => {
+					Some((StoragePath, StorageData)) => {
 						SaveStorageToDisk(StoragePath, StorageData).await;
-				
-	},
+					},
 
-	_ => {}}
+					_ => {},
+				}
 			});
 		}
 	}

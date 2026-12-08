@@ -195,7 +195,7 @@ pub async fn Fn(
 						value.as_object(),
 						merged.get(key.as_str()).and_then(|v| v.as_object()),
 					) {
-	(Some(user_value), Some(_base_value)) => {
+						(Some(user_value), Some(_base_value)) => {
 							for (inner_key, inner_value) in user_value {
 								merged
 									.get_mut(key.as_str())
@@ -207,10 +207,10 @@ pub async fn Fn(
 										);
 									});
 							}
-					
-	},
+						},
 
-	_ => {}}
+						_ => {},
+					}
 				} else {
 					merged.insert(key.clone(), value.clone());
 				}
@@ -230,7 +230,7 @@ pub async fn Fn(
 						value.as_object(),
 						merged.get(key.as_str()).and_then(|v| v.as_object()),
 					) {
-	(Some(workspace_value), Some(_base_value)) => {
+						(Some(workspace_value), Some(_base_value)) => {
 							for (inner_key, inner_value) in workspace_value {
 								merged
 									.get_mut(key.as_str())
@@ -242,10 +242,10 @@ pub async fn Fn(
 										);
 									});
 							}
-					
-	},
+						},
 
-	_ => {}}
+						_ => {},
+					}
 				} else {
 					merged.insert(key.clone(), value.clone());
 				}

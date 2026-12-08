@@ -60,19 +60,20 @@ pub async fn Fn(
 
 					if EntryPath.is_dir() {
 						WalkAndCollect(&EntryPath, Root, Matcher, Results);
-					} else {match EntryPath.strip_prefix(Root) {
-	Ok(Relative) => {
-							if Matcher.is_match(Relative) {
-								Results.push(format!(
-									"file://{}",
-									EntryPath.display()
-								));
-							}
-					
-	},
+					} else {
+						match EntryPath.strip_prefix(Root) {
+							Ok(Relative) => {
+								if Matcher.is_match(Relative) {
+									Results.push(format!(
+										"file://{}",
+										EntryPath.display()
+									));
+								}
+							},
 
-	_ => {}
-}}
+							_ => {},
+						}
+					}
 				}
 			},
 

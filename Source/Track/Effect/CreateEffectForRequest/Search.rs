@@ -47,20 +47,21 @@ pub fn CreateEffect<R:Runtime>(
 				//     `TryMountainThenNode` Cocoon path
 				//   - `pattern` bare (legacy single-arg)
 				let Args = match Parameters.as_object() {
-	Some(Object) => {
+					Some(Object) => {
 						(
 							Object.get("pattern").cloned().unwrap_or_default(),
 							Object.get("options").cloned().unwrap_or_default(),
 						)
-				
-	},
+					},
 
-	_ => if Parameters.is_array() {
-					(val_at(&Parameters, 0), val_at(&Parameters, 1))
-				} else {
-					(Parameters.clone(), Value::Null)
-				}
-};
+					_ => {
+						if Parameters.is_array() {
+							(val_at(&Parameters, 0), val_at(&Parameters, 1))
+						} else {
+							(Parameters.clone(), Value::Null)
+						}
+					},
+				};
 
 				let (Pattern, Options) = Args;
 

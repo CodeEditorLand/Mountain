@@ -338,20 +338,21 @@ pub fn AppLifecycleSetup(
 
 		MainWindow.on_window_event(move |Event| {
 			match Event {
-	tauri::WindowEvent::CloseRequested { api, .. } => {
+				tauri::WindowEvent::CloseRequested { api, .. } => {
 					api.prevent_close();
 
-					let _ = CloseEmitter.emit("sky://window/close-requested", ());
+					let _ =
+						CloseEmitter.emit("sky://window/close-requested", ());
 
 					dev_log!(
 						"window",
-						"[UI] [Window] CloseRequested intercepted; forwarded to \
-						 webview"
+						"[UI] [Window] CloseRequested intercepted; forwarded \
+						 to webview"
 					);
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		});
 	}
 

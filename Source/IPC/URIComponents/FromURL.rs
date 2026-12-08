@@ -34,7 +34,7 @@ pub fn Fn(Url:&str) -> Value {
 	}
 
 	match Url.split_once(':') {
-	Some((Scheme, PathPart)) => {
+		Some((Scheme, PathPart)) => {
 			let Trimmed = PathPart.trim_start_matches("//");
 
 			let (Authority, Path) = match Trimmed.find('/') {
@@ -52,10 +52,10 @@ pub fn Fn(Url:&str) -> Value {
 				"query": "",
 				"fragment": "",
 			}));
-	
-	},
+		},
 
-	_ => {}}
+		_ => {},
+	}
 
 	StampMidURI::Fn(json!({
 		"scheme": "file",

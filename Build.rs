@@ -87,12 +87,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		};
 
 		match Tauri.get_mut("version") {
-	Some(Entry) => {
+			Some(Entry) => {
 				*Entry = Value::String(Version.clone());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// ---------------------------------------------------------------
 		// TierSchemeAssets gate: mutate tauri.conf.json so that the right
@@ -122,7 +122,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		// Patch build.frontendDist
 		match Tauri.get_mut("build") {
-	Some(Build) => {
+			Some(Build) => {
 				let FrontendDist = if TierSchemeAssets == "FileSystem" {
 					Value::Null
 				} else {
@@ -130,21 +130,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				};
 
 				match Build.as_object_mut() {
-	Some(B) => {
+					Some(B) => {
 						B.insert("frontendDist".into(), FrontendDist);
-				
-	},
+					},
 
-	_ => {}
-}
-		
-	},
+					_ => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Patch bundle.resources
 		match Tauri.get_mut("bundle") {
-	Some(Bundle) => {
+			Some(Bundle) => {
 				let Resources = if TierSchemeAssets == "FileSystem" {
 					// Full disk layout - every file served from
 					// Contents/Resources/.
@@ -199,17 +198,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				};
 
 				match Bundle.as_object_mut() {
-	Some(B) => {
+					Some(B) => {
 						B.insert("resources".into(), Resources);
-				
-	},
+					},
 
-	_ => {}
-}
-		
-	},
+					_ => {},
+				}
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let mut Serializer = serde_json::Serializer::with_formatter(
 			Vec::new(),
@@ -243,12 +241,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	if !ExtensionsManifest.exists() {
 		match ExtensionsManifest.parent() {
-	Some(Parent) => {
+			Some(Parent) => {
 				let _ = std::fs::create_dir_all(Parent);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Write a valid empty CacheBlob - the parser expects
 		// { version, count, extensions } not a bare array.
@@ -763,14 +761,16 @@ fn ReadTierValueFromEnvironmentFile(Key:&str) -> Option<String> {
 				}
 
 				match Trimmed.split_once('=') {
-	Some((K, V)) => {
+					Some((K, V)) => {
 						if K.trim() == Key {
-							return Some(V.trim().trim_matches('"').to_string());
+							return Some(
+								V.trim().trim_matches('"').to_string(),
+							);
 						}
-				
-	},
+					},
 
-	_ => {}}
+					_ => {},
+				}
 			}
 
 			// File found but key absent - stop here, don't search parents.

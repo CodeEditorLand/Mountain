@@ -42,15 +42,14 @@ pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
 	}
 
 	match Fragments.last() {
-	Some(Last) => {
-		if !Last.is_empty() {
-			return Segment.ends_with(Last);
-	
-		}
-	},
+		Some(Last) => {
+			if !Last.is_empty() {
+				return Segment.ends_with(Last);
+			}
+		},
 
-	_ => {}
-}
+		_ => {},
+	}
 
 	true
 }

@@ -269,23 +269,27 @@ pub fn Fn() {
 					}
 
 					match Trimmed.split_once('=') {
-	Some((Key, Value)) => {
+						Some((Key, Value)) => {
 							let CleanKey = Key.trim();
 
-							let CleanValue =
-								Value.trim().trim_matches('"').trim_matches('\'');
+							let CleanValue = Value
+								.trim()
+								.trim_matches('"')
+								.trim_matches('\'');
 
 							if std::env::var_os(CleanKey).is_none() {
 								// SAFETY: set_var is called once per key during
 								// bootstrap before any
 								// threads read env (Tokio runtime starts later
 								// in this function).
-								unsafe { std::env::set_var(CleanKey, CleanValue) };
+								unsafe {
+									std::env::set_var(CleanKey, CleanValue)
+								};
 							}
-					
-	},
+						},
 
-	_ => {}}
+						_ => {},
+					}
 				}
 
 				true

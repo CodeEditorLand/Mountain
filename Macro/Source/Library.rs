@@ -201,14 +201,14 @@ fn One(
 
 	for Each in &Type.Operation {
 		match &Each.Delegate {
-	Some(Base) => {
+			Some(Base) => {
 				Method.extend(Delegate_(Each, Base, &Context)?);
 
 				continue;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let Body = match &Each.Body {
 			Some(Body) => Body,
@@ -236,7 +236,7 @@ fn One(
 	// up, and the contract that says what the service offers. Emitting it as a
 	// struct with fields would invent state it does not have.
 	match &Type.Service {
-	Some(One) => {
+		Some(One) => {
 			let Identity = Literal::string(&One.Identity);
 
 			let Contract = Literal::string(&One.Contract);
@@ -254,10 +254,10 @@ fn One(
 					pub const CONTRACT:&str = #Contract;
 				}
 			});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// A string enum states text, not numbers, so it has no discriminant and no
 	// numeric conversion. What it does need is the mapping back to the text the
@@ -431,28 +431,29 @@ fn Spell(
 			// parameter it was spelled with.
 			match Type
 				.strip_prefix("Vec<")
-				.and_then(|Each| Each.strip_suffix('>')) {
-	Some(Inner) => {
+				.and_then(|Each| Each.strip_suffix('>'))
+			{
+				Some(Inner) => {
 					let Inner = Spell(Inner, Parameter, Context)?;
 
 					return Ok(quote!(::std::vec::Vec<#Inner>));
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match Type.strip_prefix("Option:") {
-	Some(Inner) => {
+				Some(Inner) => {
 					let Inner = Spell(Inner, Parameter, Context)?;
 
 					return Ok(quote!(::core::option::Option<#Inner>));
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match Type.strip_prefix("Fn~") {
-	Some(Rest) => {
+				Some(Rest) => {
 					let (Argument, Return) = match Rest.rsplit_once('~') {
 						Some(Pair) => Pair,
 
@@ -466,7 +467,8 @@ fn Spell(
 
 					let mut Spelled = Token::new();
 
-					for Each in Argument.split(',').filter(|Each| !Each.is_empty())
+					for Each in
+						Argument.split(',').filter(|Each| !Each.is_empty())
 					{
 						let Each = Spell(Each, Parameter, Context)?;
 
@@ -478,10 +480,10 @@ fn Spell(
 					return Ok(quote!(
 						::std::boxed::Box<dyn ::core::ops::Fn(#Spelled) -> #Return>
 					));
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			Named(Type, Context)
 		},
@@ -1154,14 +1156,14 @@ fn Argument_(
 /// name is not in the primitive table: it is the struct being emitted.
 fn Named(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 	match Type.strip_prefix("Option:") {
-	Some(Inner) => {
+		Some(Inner) => {
 			let Inner = Named(Inner, Context)?;
 
 			return Ok(quote!(::core::option::Option<#Inner>));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Context.Known.iter().any(|Each| Each.Name == Type) {
 		true => {
@@ -1177,33 +1179,33 @@ fn Named(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 /// The Rust type one projected type names.
 fn Rust(Type:&str) -> Result<Token, String> {
 	match Type.strip_prefix("Option:") {
-	Some(Inner) => {
+		Some(Inner) => {
 			let Inner = Rust(Inner)?;
 
 			return Ok(quote!(::core::option::Option<#Inner>));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// A container recurses into its element, so `Vec<U32>` is `Vec<u32>` and
 	// `Vec<Position>` is `Vec<Position>`. Spelling the container here rather
 	// than at every call site is what lets the producer name one without
 	// knowing the consumer's path to `Vec`.
 	match Type.strip_prefix("Vec<").and_then(|Each| Each.strip_suffix('>')) {
-	Some(Inner) => {
+		Some(Inner) => {
 			let Inner = Rust(Inner)?;
 
 			return Ok(quote!(::std::vec::Vec<#Inner>));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// A callback is a value, so it is boxed: `Box<dyn Fn(..) -> ..>` covers
 	// storing, returning and calling it later, which `impl Fn` would reject.
 	match Type.strip_prefix("Fn~") {
-	Some(Rest) => {
+		Some(Rest) => {
 			let (Argument, Return) = match Rest.rsplit_once('~') {
 				Some(Pair) => Pair,
 
@@ -1228,10 +1230,10 @@ fn Rust(Type:&str) -> Result<Token, String> {
 			return Ok(quote!(
 				::std::boxed::Box<dyn ::core::ops::Fn(#Spelled) -> #Return>
 			));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Type {
 		"U32" => Ok(quote!(u32)),

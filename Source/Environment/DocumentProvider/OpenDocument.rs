@@ -113,66 +113,66 @@ pub(super) async fn open_document(
 
 	// Resolve the content based on the URI scheme.
 	let file_content = match content {
-	Some(c) => {
-			c
-	
-	},
+		Some(c) => c,
 
-	_ => if uri.scheme() == "file" {
-		let file_path = uri.to_file_path().map_err(|_| {
-			Common::Enum::InvalidArgument {
-				ArgumentName:"URI".into(),
-				Reason:"Cannot convert non-file URI to path".into(),
-			}
-		})?;
+		_ => {
+			if uri.scheme() == "file" {
+				let file_path = uri.to_file_path().map_err(|_| {
+					Common::Enum::InvalidArgument {
+						ArgumentName:"URI".into(),
+						Reason:"Cannot convert non-file URI to path".into(),
+					}
+				})?;
 
-		let runtime = environment
-			.ApplicationHandle
-			.state::<Arc<ApplicationRunTime>>()
-			.inner()
-			.clone();
+				let runtime = environment
+					.ApplicationHandle
+					.state::<Arc<ApplicationRunTime>>()
+					.inner()
+					.clone();
 
-		let file_content_bytes =
-			runtime.Run(ReadFile(file_path.clone())).await?;
+				let file_content_bytes =
+					runtime.Run(ReadFile(file_path.clone())).await?;
 
-		String::from_utf8(file_content_bytes).map_err(|error| {
-			Common::Enum::FileSystemIO {
-				Path:file_path,
-				Description:error.to_string(),
-			}
-		})?
-	} else {
-		// Custom scheme: attempt to resolve from a sidecar provider.
-		dev_log!(
-			"model",
-			"[DocumentProvider] Non-native scheme '{}'. Attempting to resolve \
-			 from sidecar.",
-			uri.scheme()
-		);
-
-		let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
-
-		let rpc_result = ipc_provider
-			.SendRequestToSideCar(
-				// In a multi-host world, we'd look this up
-				"cocoon-main".to_string(),
-				"$provideTextDocumentContent".to_string(),
-				json!([uri_components_dto]),
-				10000,
-			)
-			.await?;
-
-		rpc_result.as_str().map(String::from).ok_or_else(|| {
-			Common::Enum::IPCError {
-				Description:format!(
-					"Failed to get valid string content for custom URI scheme \
-					 '{}'",
+				String::from_utf8(file_content_bytes).map_err(|error| {
+					Common::Enum::FileSystemIO {
+						Path:file_path,
+						Description:error.to_string(),
+					}
+				})?
+			} else {
+				// Custom scheme: attempt to resolve from a sidecar provider.
+				dev_log!(
+					"model",
+					"[DocumentProvider] Non-native scheme '{}'. Attempting to \
+					 resolve from sidecar.",
 					uri.scheme()
-				),
+				);
+
+				let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+					environment.Require();
+
+				let rpc_result = ipc_provider
+					.SendRequestToSideCar(
+						// In a multi-host world, we'd look this up
+						"cocoon-main".to_string(),
+						"$provideTextDocumentContent".to_string(),
+						json!([uri_components_dto]),
+						10000,
+					)
+					.await?;
+
+				rpc_result.as_str().map(String::from).ok_or_else(|| {
+					Common::Enum::IPCError {
+						Description:format!(
+							"Failed to get valid string content for custom \
+							 URI scheme '{}'",
+							uri.scheme()
+						),
+					}
+				})?
 			}
-		})?
-	}
-};
+		},
+	};
 
 	// The rest of the flow is the same for all schemes.
 	let new_document = DocumentStateDTO::Create(

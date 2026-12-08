@@ -168,16 +168,16 @@ pub fn percent_decode(Input:&str) -> String {
 			let Low = hex_digit(Bytes[I + 2]);
 
 			match (High, Low) {
-	(Some(H), Some(L)) => {
+				(Some(H), Some(L)) => {
 					DecodedBytes.push(H * 16 + L);
 
 					I += 3;
 
 					continue;
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		}
 
 		DecodedBytes.push(Bytes[I]);

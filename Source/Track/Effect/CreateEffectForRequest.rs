@@ -119,8 +119,7 @@ pub fn Fn<R:Runtime>(
 				// subsequent consumer. On the fall-through path the move
 				// never happened, which is why the later `Try!` arms still
 				// compile.
-				match $Module::CreateEffect::<R>(MethodName, Parameters)
-				{
+				match $Module::CreateEffect::<R>(MethodName, Parameters) {
 					Some(Result) => {
 						return Result;
 					},

@@ -841,23 +841,22 @@ async fn ApplyEditsToDisk(
 	use std::path::Path;
 
 	let RawPath = match URIString.strip_prefix("file://") {
-	Some(Stripped) => {
-			percent_decode(Stripped)
-	
-	},
+		Some(Stripped) => percent_decode(Stripped),
 
-	_ => if URIString.starts_with('/') {
-		URIString.to_string()
-	} else {
-		return Err(Common::Enum::InvalidArgument {
-			ArgumentName:"uri".into(),
-			Reason:format!(
-				"ApplyWorkspaceEdit: unsupported scheme in {}",
-				URIString
-			),
-		});
-	}
-};
+		_ => {
+			if URIString.starts_with('/') {
+				URIString.to_string()
+			} else {
+				return Err(Common::Enum::InvalidArgument {
+					ArgumentName:"uri".into(),
+					Reason:format!(
+						"ApplyWorkspaceEdit: unsupported scheme in {}",
+						URIString
+					),
+				});
+			}
+		},
+	};
 
 	let Path = Path::new(&RawPath);
 
@@ -1023,16 +1022,16 @@ fn percent_decode(Input:&str) -> String {
 			let L = Bytes.next().copied();
 
 			match (H, L) {
-	(Some(H), Some(L)) => {
+				(Some(H), Some(L)) => {
 					match (HexDigit(H), HexDigit(L)) {
-	(Some(Hi), Some(Lo)) => {
+						(Some(Hi), Some(Lo)) => {
 							Out.push((Hi * 16 + Lo) as char);
 
 							continue;
-					
-	},
+						},
 
-	_ => {}}
+						_ => {},
+					}
 
 					Out.push('%');
 
@@ -1041,10 +1040,10 @@ fn percent_decode(Input:&str) -> String {
 					Out.push(L as char);
 
 					continue;
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 
 			Out.push('%');
 		} else {

@@ -27,57 +27,63 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Content = Arguments.get(1).ok_or("Missing file content")?;
 
 	let Bytes = match Content.as_str() {
-	Some(S) => {
-			S.as_bytes().to_vec()
-	
-	},
+		Some(S) => S.as_bytes().to_vec(),
 
-	_ => match Content.as_object() {
-	Some(Obj) => {
-			match Obj.get("buffer") {
-				Some(Buffer) => {
-					match Buffer.as_array() {
-	Some(Arr) => {
-							Arr.iter()
-								.filter_map(|V| V.as_u64().map(|N| N as u8))
-								.collect()
-					
-	},
+		_ => {
+			match Content.as_object() {
+				Some(Obj) => {
+					match Obj.get("buffer") {
+						Some(Buffer) => {
+							match Buffer.as_array() {
+								Some(Arr) => {
+									Arr.iter()
+										.filter_map(|V| {
+											V.as_u64().map(|N| N as u8)
+										})
+										.collect()
+								},
 
-	_ => match Buffer.as_str() {
-	Some(S) => {
-							// base64-encoded buffer (sent by some VS Code serialisation
-							// paths). Decode it; fall back to raw UTF-8
-							// bytes if not valid base64.
-							use base64::Engine as _;
+								_ => {
+									match Buffer.as_str() {
+										Some(S) => {
+											// base64-encoded buffer (sent by
+											// some VS Code serialisation
+											// paths). Decode it; fall back to
+											// raw UTF-8 bytes if not valid
+											// base64.
+											use base64::Engine as _;
 
-							base64::engine::general_purpose::STANDARD
+											base64::engine::general_purpose::STANDARD
 								.decode(S)
 								.unwrap_or_else(|_| S.as_bytes().to_vec())
-					
-	},
+										},
 
-	_ => {
-							return Err("Unsupported buffer format".to_string());
-					
-	}
-}
-}
+										_ => {
+											return Err("Unsupported buffer \
+											            format"
+												.to_string());
+										},
+									}
+								},
+							}
+						},
+
+						None => {
+							serde_json::to_string(Content)
+								.unwrap_or_default()
+								.into_bytes()
+						},
+					}
 				},
 
-				None => {
-					serde_json::to_string(Content).unwrap_or_default().into_bytes()
+				_ => {
+					return Err(
+						"File content must be a string or VSBuffer".to_string()
+					);
 				},
 			}
-	
-	},
-
-	_ => {
-			return Err("File content must be a string or VSBuffer".to_string());
-	
-	}
-}
-};
+		},
+	};
 
 	match std::path::Path::new(&Path).parent() {
 		Some(Parent) => {

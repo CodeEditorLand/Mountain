@@ -174,13 +174,16 @@ pub(super) async fn update_configuration_value(
 		.unwrap_or_else(|_| Value::Object(Map::new()));
 
 	match current_config {
-	Value::Object(ref mut RootMap) => {
-			match overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty())
+		Value::Object(ref mut RootMap) => {
+			match overrides
+				.OverrideIdentifier
+				.as_deref()
+				.filter(|S| !S.is_empty())
 			{
 				Some(LangID) => {
-					// Language-scoped override: write into `"[<langId>]": { key:
-					// value }`. This is how VS Code stores per-language defaults:
-					//   `prettier-vscode` sets `"[typescript]": {
+					// Language-scoped override: write into `"[<langId>]": {
+					// key: value }`. This is how VS Code stores per-language
+					// defaults:   `prettier-vscode` sets `"[typescript]": {
 					// "editor.defaultFormatter": "..." }`   `vscode-eslint`
 					// sets `"[javascript]": { "editor.codeActionsOnSave":
 					// {...} }`
@@ -191,7 +194,7 @@ pub(super) async fn update_configuration_value(
 						.or_insert_with(|| Value::Object(Map::new()));
 
 					match LangScope {
-	Value::Object(LangMap) => {
+						Value::Object(LangMap) => {
 							if value.is_null() {
 								LangMap.remove(&key);
 
@@ -201,7 +204,8 @@ pub(super) async fn update_configuration_value(
 
 								dev_log!(
 									"config",
-									"[ConfigurationProvider] Removed '[{}]' key '{}'",
+									"[ConfigurationProvider] Removed '[{}]' \
+									 key '{}'",
 									LangID,
 									key
 								);
@@ -210,15 +214,16 @@ pub(super) async fn update_configuration_value(
 
 								dev_log!(
 									"config",
-									"[ConfigurationProvider] Updated '[{}]' key '{}'",
+									"[ConfigurationProvider] Updated '[{}]' \
+									 key '{}'",
 									LangID,
 									key
 								);
 							}
-					
-	},
+						},
 
-	_ => {}}
+						_ => {},
+					}
 				},
 
 				None => {
@@ -228,8 +233,8 @@ pub(super) async fn update_configuration_value(
 
 						dev_log!(
 							"config",
-							"[ConfigurationProvider] Removed configuration key \
-							 '{}'",
+							"[ConfigurationProvider] Removed configuration \
+							 key '{}'",
 							key
 						);
 					} else {
@@ -237,17 +242,17 @@ pub(super) async fn update_configuration_value(
 
 						dev_log!(
 							"config",
-							"[ConfigurationProvider] Updated configuration key \
-							 '{}'",
+							"[ConfigurationProvider] Updated configuration \
+							 key '{}'",
 							key
 						);
 					}
 				},
 			}
-	
-	},
+		},
 
-	_ => {}}
+		_ => {},
+	}
 
 	let content_bytes = serde_json::to_vec_pretty(&current_config)?;
 

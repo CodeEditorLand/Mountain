@@ -499,72 +499,74 @@ impl CocoonServiceImpl {
 
 		// Strip file:// prefix if present
 		let path_str = match value.strip_prefix("file://") {
-	Some(Stripped) => {
-				Stripped
-		
-	},
+			Some(Stripped) => Stripped,
 
-	_ => if value.starts_with('/')
-			|| (value.len() > 1
-				&& value.as_bytes()[1] == b':'
-				&& value.as_bytes()[0].is_ascii_alphabetic()
-				&& value.len() > 2
-				&& (value.as_bytes()[2] == b'\\'
-					|| value.as_bytes()[2] == b'/'))
-		{
-			// Bare absolute path (Unix or Windows drive)
-			value
-		} else {match value.split_once(':') {
-	Some((scheme, _)) => {
-				// RFC 3986 scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
-				let is_scheme = scheme
-					.as_bytes()
-					.first()
-					.is_some_and(|B| B.is_ascii_alphabetic())
-					&& scheme.bytes().all(|B| {
-						B.is_ascii_alphanumeric()
-							|| B == b'+'
-							|| B == b'-'
-							|| B == b'.'
-					});
-
-				if !is_scheme {
-					// Colon inside a bare relative path - treat as a path
-					value
-				} else if matches!(scheme, "untitled" | "output")
-					|| scheme.starts_with("vscode-")
-					|| scheme.starts_with("extension")
+			_ => {
+				if value.starts_with('/')
+					|| (value.len() > 1
+						&& value.as_bytes()[1] == b':'
+						&& value.as_bytes()[0].is_ascii_alphabetic()
+						&& value.len() > 2
+						&& (value.as_bytes()[2] == b'\\'
+							|| value.as_bytes()[2] == b'/'))
 				{
-					dev_log!(
-						"cocoon",
-						"[CocoonService] UriToPath: virtual scheme '{}' has no \
-						 filesystem path: {}",
-						scheme,
-						value
-					);
-
-					return None;
+					// Bare absolute path (Unix or Windows drive)
+					value
 				} else {
-					dev_log!(
-						"cocoon",
-						"warn: [CocoonService] UriToPath: unknown scheme '{}' - \
-						 refusing to treat as disk path: {}",
-						scheme,
-						value
-					);
+					match value.split_once(':') {
+						Some((scheme, _)) => {
+							// RFC 3986 scheme = ALPHA *( ALPHA / DIGIT / "+" /
+							// "-" / "." )
+							let is_scheme = scheme
+								.as_bytes()
+								.first()
+								.is_some_and(|B| B.is_ascii_alphabetic())
+								&& scheme.bytes().all(|B| {
+									B.is_ascii_alphanumeric()
+										|| B == b'+'
+										|| B == b'-'
+										|| B == b'.'
+								});
 
-					return None;
+							if !is_scheme {
+								// Colon inside a bare relative path - treat as
+								// a path
+								value
+							} else if matches!(scheme, "untitled" | "output")
+								|| scheme.starts_with("vscode-")
+								|| scheme.starts_with("extension")
+							{
+								dev_log!(
+									"cocoon",
+									"[CocoonService] UriToPath: virtual \
+									 scheme '{}' has no filesystem path: {}",
+									scheme,
+									value
+								);
+
+								return None;
+							} else {
+								dev_log!(
+									"cocoon",
+									"warn: [CocoonService] UriToPath: unknown \
+									 scheme '{}' - refusing to treat as disk \
+									 path: {}",
+									scheme,
+									value
+								);
+
+								return None;
+							}
+						},
+
+						_ => {
+							// Bare relative path
+							value
+						},
+					}
 				}
-		
-	},
-
-	_ => {
-				// Bare relative path
-				value
-		
-	}
-}}
-};
+			},
+		};
 
 		Some(std::path::PathBuf::from(path_str))
 	}
