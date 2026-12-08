@@ -6,6 +6,9 @@
 //! guard is held, drops the guard, and only then emits: Tauri delivers an event
 //! to Rust listeners on the emitting thread, so a listener that re-enters
 //! `document_sync` would otherwise deadlock against the tick's own guard.
+//! Implementation detail: `SyncOnce` is read by `Fn` alone (the tests read it
+//! through `super`), so it lives here rather than at its own address.
+
 
 use std::{
 	sync::{Arc, Mutex},
