@@ -50,6 +50,11 @@
 //! its own so you can audit exactly which channels are being emitted,
 //! in what order, and with what payload size - without re-running or
 //! adding ad-hoc prints.
+//! Implementation detail: `EmitMeasured` is read by `LogSkyEmit` alone, and
+//! `PayloadBytes` exists twice on purpose - a measuring body under
+//! `feature = "trace"` + `debug_assertions` and a no-op stub otherwise - so the
+//! pair is one subject in two build configurations, not two definitions.
+
 
 use serde::Serialize;
 use tauri::Emitter;

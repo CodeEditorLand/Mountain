@@ -7,6 +7,9 @@
 //! Tauri delivers an event to Rust listeners on the emitting thread, so a
 //! listener that re-enters `performance_stats` would otherwise deadlock
 //! against the tick's own guard.
+//! Implementation detail: `RefreshPerformance` is read by `Fn` alone (the tests
+//! reach it through `super`), so it lives here rather than at its own address.
+
 
 use std::{
 	sync::{Arc, Mutex},
