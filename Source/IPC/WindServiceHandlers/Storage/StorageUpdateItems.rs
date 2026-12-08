@@ -26,33 +26,43 @@ pub async fn Fn(
 		Some(Updates) => {
 			match Updates.get("insert") {
 				Some(Inserts) => {
-					if let Some(Arr) = Inserts.as_array() {
-						for Item in Arr {
-							if let Some(Pair) = Item.as_array()
-								&& let (Some(Key), Some(Val)) = (
-									Pair.first().and_then(|V| V.as_str()),
-									Pair.get(1),
-								) {
+					match Inserts.as_array() {
+	Some(Arr) => {
+							for Item in Arr {
+								if let Some(Pair) = Item.as_array()
+									&& let (Some(Key), Some(Val)) = (
+										Pair.first().and_then(|V| V.as_str()),
+										Pair.get(1),
+									) {
+									let _ = provider
+										.UpdateStorageValue(
+											true,
+											Key.to_string(),
+											Some(Val.clone()),
+										)
+										.await;
+								}
+							}
+					
+	},
+
+	_ => match Inserts.as_object() {
+	Some(Obj) => {
+							for (Key, Val) in Obj {
 								let _ = provider
 									.UpdateStorageValue(
 										true,
-										Key.to_string(),
+										Key.clone(),
 										Some(Val.clone()),
 									)
 									.await;
 							}
-						}
-					} else if let Some(Obj) = Inserts.as_object() {
-						for (Key, Val) in Obj {
-							let _ = provider
-								.UpdateStorageValue(
-									true,
-									Key.clone(),
-									Some(Val.clone()),
-								)
-								.await;
-						}
-					}
+					
+	},
+
+	_ => {}
+}
+}
 				},
 
 				None => {},

@@ -67,42 +67,57 @@ pub(super) async fn get_matching_provider(
 		// "typescript" }]   Wildcard:  [{ "language": "*" }]
 		//   Legacy obj: { "language": ["typescript"] }
 		//   Plain str: "*"
-		let Matched = if let Some(SelectorArray) = Provider.Selector.as_array()
-		{
-			SelectorArray.iter().any(|S| {
-				match S.get("language") {
-					Some(L) if L.as_str() == Some(&LanguageID) => true,
-					Some(L) if L.as_str() == Some("*") => true,
-					Some(L) => {
-						L.as_array()
-							.map(|Arr| {
-								Arr.iter().any(|Item| {
-									Item.as_str() == Some(&LanguageID)
-										|| Item.as_str() == Some("*")
+		let Matched = match Provider.Selector.as_array() {
+	Some(SelectorArray) => {
+				SelectorArray.iter().any(|S| {
+					match S.get("language") {
+						Some(L) if L.as_str() == Some(&LanguageID) => true,
+						Some(L) if L.as_str() == Some("*") => true,
+						Some(L) => {
+							L.as_array()
+								.map(|Arr| {
+									Arr.iter().any(|Item| {
+										Item.as_str() == Some(&LanguageID)
+											|| Item.as_str() == Some("*")
+									})
 								})
+								.unwrap_or(false)
+						},
+						None => false,
+					}
+				})
+		
+	},
+
+	_ => match Provider.Selector.get("language") {
+	Some(LangValue) => {
+				LangValue.as_str() == Some(&LanguageID)
+					|| LangValue.as_str() == Some("*")
+					|| LangValue
+						.as_array()
+						.map(|Arr| {
+							Arr.iter().any(|Item| {
+								Item.as_str() == Some(&LanguageID)
+									|| Item.as_str() == Some("*")
 							})
-							.unwrap_or(false)
-					},
-					None => false,
-				}
-			})
-		} else if let Some(LangValue) = Provider.Selector.get("language") {
-			LangValue.as_str() == Some(&LanguageID)
-				|| LangValue.as_str() == Some("*")
-				|| LangValue
-					.as_array()
-					.map(|Arr| {
-						Arr.iter().any(|Item| {
-							Item.as_str() == Some(&LanguageID)
-								|| Item.as_str() == Some("*")
 						})
-					})
-					.unwrap_or(false)
-		} else if let Some(LangStr) = Provider.Selector.as_str() {
-			LangStr == &LanguageID || LangStr == "*"
-		} else {
-			false
-		};
+						.unwrap_or(false)
+		
+	},
+
+	_ => match Provider.Selector.as_str() {
+	Some(LangStr) => {
+				LangStr == &LanguageID || LangStr == "*"
+		
+	},
+
+	_ => {
+				false
+		
+	}
+}
+}
+};
 
 		if Matched {
 			return Ok(Some(Provider.clone()));

@@ -95,20 +95,27 @@ pub fn process_configuration_properties(
 
 		match value.as_object() {
 			Some(prop_details) => {
-				if let Some(nested_properties) =
-					prop_details.get("properties").and_then(|v| v.as_object())
-				{
-					process_configuration_properties(
-						merged_defaults,
-						&full_path,
-						nested_properties,
-						visited_keys,
-					)?;
-				} else if let Some(default_value) = prop_details.get("default")
-				{
-					merged_defaults
-						.insert(full_path.clone(), default_value.clone());
-				}
+				match prop_details.get("properties").and_then(|v| v.as_object()) {
+	Some(nested_properties) => {
+						process_configuration_properties(
+							merged_defaults,
+							&full_path,
+							nested_properties,
+							visited_keys,
+						)?;
+				
+	},
+
+	_ => match prop_details.get("default") {
+	Some(default_value) => {
+						merged_defaults
+							.insert(full_path.clone(), default_value.clone());
+				
+	},
+
+	_ => {}
+}
+}
 			},
 
 			None => {},
