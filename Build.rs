@@ -243,8 +243,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						// image is still mounted (`hdiutil: couldn't unmount
 						// disk4 - Resource busy`). Build the .app only, and
 						// leave the DMG to the release profiles.
-						if std::env::var("Debug").unwrap_or_default() == "true" {
-							B.insert("targets".into(), serde_json::json!(["app"]));
+						if std::env::var("Debug").unwrap_or_default() == "true"
+						{
+							B.insert(
+								"targets".into(),
+								serde_json::json!(["app"]),
+							);
 						}
 					},
 
