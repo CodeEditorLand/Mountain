@@ -237,6 +237,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				match Bundle.as_object_mut() {
 					Some(B) => {
 						B.insert("resources".into(), Resources);
+
+						// A debug build is not shipped: a disk image of a dev
+						// bundle costs minutes and fails whenever a previous
+						// image is still mounted (`hdiutil: couldn't unmount
+						// disk4 - Resource busy`). Build the .app only, and
+						// leave the DMG to the release profiles.
+						if std::env::var("Debug").unwrap_or_default() == "true" {
+							B.insert("targets".into(), serde_json::json!(["app"]));
+						}
 					},
 
 					_ => {},
