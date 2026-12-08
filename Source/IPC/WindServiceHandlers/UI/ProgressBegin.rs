@@ -1,4 +1,19 @@
-//! Wire method: `progress:begin`.
+//! # UI::ProgressBegin: the `progress:begin` wire method
+//!
+//! ## What this is
+//!
+//! Opens a progress report: derives an id, and emits
+//! `SkyEvent::ProgressBegin` with the location, the title and whether the caller
+//! can cancel it.
+//!
+//! ## What it refuses
+//!
+//! - A reused id: `NewProgressID` stamps the current millisecond, so two reports
+//!   opened in the same millisecond still differ from one opened a millisecond
+//!   later, and the renderer can retire them independently.
+//!
+//! Implementation detail: `NewProgressID` is read by `Fn` alone, so it lives here
+//! rather than at its own address.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
