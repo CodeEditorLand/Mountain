@@ -227,6 +227,30 @@ fn One(
 		}
 	}
 
+	// A service is an identity, not a shape. It is emitted as a marker type
+	// carrying the two strings that matter: the key the dependency graph looks
+	// up, and the contract that says what the service offers. Emitting it as a
+	// struct with fields would invent state it does not have.
+	if let Some(One) = &Type.Service {
+		let Identity = Literal::string(&One.Identity);
+
+		let Contract = Literal::string(&One.Contract);
+
+		return Ok(quote! {
+			/// A service identity.
+			#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+			pub struct #Name;
+
+			impl #Name {
+				/// The key this service is registered and looked up under.
+				pub const IDENTITY:&str = #Identity;
+
+				/// The contract this service is parameterised with.
+				pub const CONTRACT:&str = #Contract;
+			}
+		});
+	}
+
 	// A string enum states text, not numbers, so it has no discriminant and no
 	// numeric conversion. What it does need is the mapping back to the text the
 	// source wrote, because that text is what crosses a wire.
@@ -1109,6 +1133,20 @@ struct Type {
 	/// and the discriminator is the list itself.
 	#[serde(default)]
 	Variant:Vec<Variant>,
+
+	/// The service, when the declaration is a `createDecorator` binding.
+	#[serde(default)]
+	Service:Option<Service>,
+}
+
+/// One service identity.
+#[derive(Deserialize)]
+struct Service {
+	/// The identity string the dependency graph looks up.
+	Identity:String,
+
+	/// The contract the decorator was parameterised with.
+	Contract:String,
 }
 
 /// One enum variant.
