@@ -16,7 +16,7 @@ use std::sync::Arc;
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tokio::sync::watch;
-use ::Vine::{Client::SendRequest::FnCancellable, Error::VineError};
+use ::Vine::{Client::SendRequest::Cancellable, Error::VineError};
 use dashmap::DashMap;
 
 use crate::{
@@ -107,7 +107,7 @@ pub(crate) async fn ForwardCancellable(
 	let SideCarForLog = SideCarIdentifier.clone();
 
 	let ForwardTask = tokio::spawn(async move {
-		FnCancellable(
+		Cancellable::Fn(
 			&SideCarIdentifier,
 			Method,
 			Arguments,
