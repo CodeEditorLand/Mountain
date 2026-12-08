@@ -243,7 +243,10 @@ fn One(
 			impl ::core::convert::TryFrom<u8> for #Name {
 				type Error = u8;
 
-				fn try_from(Value:u8) -> ::core::result::Result<Self, Self::Error> {
+				/// A variant name can shadow an associated item - this very
+				/// enum declares `Error` - so the error type is spelled
+				/// directly rather than as `Self::Error`.
+				fn try_from(Value:u8) -> ::core::result::Result<Self, u8> {
 					match Value {
 						#Arm
 						_ => ::core::result::Result::Err(Value),
