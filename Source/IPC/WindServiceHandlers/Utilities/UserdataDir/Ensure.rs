@@ -4,7 +4,9 @@
 use crate::dev_log;
 
 pub fn Fn() {
-	if super::INITIALIZED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+	if super::Initialized::Const
+		.swap(true, std::sync::atomic::Ordering::Relaxed)
+	{
 		return;
 	}
 

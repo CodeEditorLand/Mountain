@@ -1,7 +1,7 @@
 //! Returns the userdata base directory, falling back to platform defaults.
 
 pub fn Fn() -> String {
-	match super::BASE_DIR.get() {
+	match super::Base::Const.get() {
 		Some(Directory) => {
 			return Directory.clone();
 		},
