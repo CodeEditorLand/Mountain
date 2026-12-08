@@ -46,26 +46,35 @@ pub async fn Fn(
 	if NewPhase >= 3 {
 		match ApplicationHandle.get_webview_window("main") {
 			Some(MainWindow) => {
-				if let Ok(false) = MainWindow.is_visible() {
-					if let Err(Error) = MainWindow.show() {
-						dev_log!(
-							"lifecycle",
-							"warn: [Lifecycle] main window show() failed on \
-							 phase {}: {}",
-							NewPhase,
-							Error
-						);
-					} else {
-						dev_log!(
-							"lifecycle",
-							"[Lifecycle] main window revealed on phase {} \
-							 (hidden-until-ready)",
-							NewPhase
-						);
+				match MainWindow.is_visible() {
+	Ok(false) => {
+						match MainWindow.show() {
+	Err(Error) => {
+								dev_log!(
+									"lifecycle",
+									"warn: [Lifecycle] main window show() failed on \
+									 phase {}: {}",
+									NewPhase,
+									Error
+								);
+						
+	},
 
-						let _ = MainWindow.set_focus();
-					}
-				}
+	Ok(_) => {
+								dev_log!(
+									"lifecycle",
+									"[Lifecycle] main window revealed on phase {} \
+									 (hidden-until-ready)",
+									NewPhase
+								);
+
+								let _ = MainWindow.set_focus();
+						
+	}}
+				
+	},
+
+	Err(_) => {}}
 			},
 
 			None => {},

@@ -29,28 +29,37 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 
 	match Argument.as_object() {
 		Some(Object) => {
-			if let Some(FsPath) = Object.get("fsPath").and_then(|V| V.as_str())
-			{
-				if !FsPath.is_empty() {
-					return Ok(FsPath.to_string());
-				}
-			}
+			match Object.get("fsPath").and_then(|V| V.as_str()) {
+	Some(FsPath) => {
+					if !FsPath.is_empty() {
+						return Ok(FsPath.to_string());
+					}
+			
+	},
 
-			if let Some(Path) = Object.get("path").and_then(|V| V.as_str()) {
-				if !Path.is_empty() {
-					return Ok(normalize_uri_path(Path));
-				}
-			}
+	None => {}}
 
-			if let Some(External) =
-				Object.get("external").and_then(|V| V.as_str())
-			{
-				if External.starts_with("file://") {
-					let Stripped = External.trim_start_matches("file://");
+			match Object.get("path").and_then(|V| V.as_str()) {
+	Some(Path) => {
+					if !Path.is_empty() {
+						return Ok(normalize_uri_path(Path));
+					}
+			
+	},
 
-					return Ok(normalize_uri_path(Stripped));
-				}
-			}
+	None => {}}
+
+			match Object.get("external").and_then(|V| V.as_str()) {
+	Some(External) => {
+					if External.starts_with("file://") {
+						let Stripped = External.trim_start_matches("file://");
+
+						return Ok(normalize_uri_path(Stripped));
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

@@ -395,21 +395,26 @@ impl ConfigurationBridge {
 					// Value type validation
 					match key.as_str() {
 						"zoom_level" | "font_size" => {
-							if let Some(num) = value.as_f64() {
-								if key == "zoom_level"
-									&& (num < -8.0 || num > 9.0)
-								{
-									return false;
-								}
+							match value.as_f64() {
+	Some(num) => {
+									if key == "zoom_level"
+										&& (num < -8.0 || num > 9.0)
+									{
+										return false;
+									}
 
-								if key == "font_size"
-									&& (num < 6.0 || num > 100.0)
-								{
+									if key == "font_size"
+										&& (num < 6.0 || num > 100.0)
+									{
+										return false;
+									}
+							
+	},
+
+	None => {
 									return false;
-								}
-							} else {
-								return false;
-							}
+							
+	}}
 						},
 
 						"is_packaged" | "enable_feature" => {
@@ -634,12 +639,15 @@ impl ConfigurationBridge {
 
 				match serde_json::from_str::<serde_json::Value>(&output_str) {
 					Ok(json) => {
-						if let Some(serial) = json["SPHardwareDataType"][0]
+						match json["SPHardwareDataType"][0]
 							["serial_number"]
-							.as_str()
-						{
-							return Ok(format!("mac-{}", serial));
-						}
+							.as_str() {
+	Some(serial) => {
+								return Ok(format!("mac-{}", serial));
+						
+	},
+
+	None => {}}
 					},
 
 					Err(_) => {},

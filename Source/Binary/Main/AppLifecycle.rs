@@ -558,28 +558,34 @@ pub fn AppLifecycleSetup(
 								Parsed = serde_json::json!({});
 							}
 
-							if let Some(Obj) = Parsed.as_object_mut() {
-								Obj.insert(
-									"security.workspace.trust.enabled"
-										.to_string(),
-									serde_json::Value::Bool(false),
-								);
-							}
+							match Parsed.as_object_mut() {
+	Some(Obj) => {
+									Obj.insert(
+										"security.workspace.trust.enabled"
+											.to_string(),
+										serde_json::Value::Bool(false),
+									);
+							
+	},
 
-							if let Ok(Serialized) =
-								serde_json::to_string_pretty(&Parsed)
-							{
-								let _ =
-									std::fs::write(&SettingsPath, Serialized);
+	None => {}}
 
-								dev_log!(
-									"lifecycle",
-									"[Lifecycle] [Dirs] Injected default \
-									 'security.workspace.trust.enabled=false' \
-									 into {}",
-									SettingsPath.display()
-								);
-							}
+							match serde_json::to_string_pretty(&Parsed) {
+	Ok(Serialized) => {
+									let _ =
+										std::fs::write(&SettingsPath, Serialized);
+
+									dev_log!(
+										"lifecycle",
+										"[Lifecycle] [Dirs] Injected default \
+										 'security.workspace.trust.enabled=false' \
+										 into {}",
+										SettingsPath.display()
+									);
+							
+	},
+
+	Err(_) => {}}
 						},
 
 						Err(_) => {},
@@ -904,19 +910,23 @@ pub fn AppLifecycleSetup(
 
 			match AppHandleForEmergencyShow.get_webview_window("main") {
 				Some(MainWindow) => {
-					if let Ok(false) = MainWindow.is_visible() {
-						dev_log!(
-							"lifecycle",
-							"warn: [Lifecycle] [Fallback] main window hidden \
-							 at +3s; force-revealing to avoid an \
-							 invisible-window lockup (Sky never reached phase \
-							 3)"
-						);
+					match MainWindow.is_visible() {
+	Ok(false) => {
+							dev_log!(
+								"lifecycle",
+								"warn: [Lifecycle] [Fallback] main window hidden \
+								 at +3s; force-revealing to avoid an \
+								 invisible-window lockup (Sky never reached phase \
+								 3)"
+							);
 
-						let _ = MainWindow.show();
+							let _ = MainWindow.show();
 
-						let _ = MainWindow.set_focus();
-					}
+							let _ = MainWindow.set_focus();
+					
+	},
+
+	Err(_) => {}}
 				},
 
 				None => {},

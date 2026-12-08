@@ -166,17 +166,20 @@ pub(crate) fn Fn(
 						if let Some(cl_line) = headers.lines().find(|l| {
 							l.to_lowercase().starts_with("content-length:")
 						}) {
-							if let Ok(cl) = cl_line
+							match cl_line
 								.trim_start_matches("content-length:")
 								.trim()
-								.parse::<usize>()
-							{
-								let body_expected = headers_end + 4 + cl;
+								.parse::<usize>() {
+	Ok(cl) => {
+									let body_expected = headers_end + 4 + cl;
 
-								if buffer.len() >= body_expected {
-									break;
-								}
-							}
+									if buffer.len() >= body_expected {
+										break;
+									}
+							
+	},
+
+	Err(_) => {}}
 						} else if !headers
 							.contains("Transfer-Encoding: chunked")
 						{

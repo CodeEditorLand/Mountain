@@ -49,26 +49,33 @@ pub(super) async fn get_matching_provider(
 			// Simplified selector matching - match on language identifier
 			for provider in providers.values() {
 				if provider.ProviderType == feature_type {
-					if let Some(selector_array) = provider.Selector.as_array() {
-						for selector in selector_array {
-							if let Some(lang) = selector
-								.get("language")
-								.and_then(|l| l.as_str())
-							{
-								if lang == doc.LanguageIdentifier {
-									dev_log!(
-										"extensions",
-										"Found provider with handle {} for \
-										 document {}",
-										provider.Handle,
-										document_uri
-									);
+					match provider.Selector.as_array() {
+	Some(selector_array) => {
+							for selector in selector_array {
+								match selector
+									.get("language")
+									.and_then(|l| l.as_str()) {
+	Some(lang) => {
+										if lang == doc.LanguageIdentifier {
+											dev_log!(
+												"extensions",
+												"Found provider with handle {} for \
+												 document {}",
+												provider.Handle,
+												document_uri
+											);
 
-									return Ok(Some(provider.clone()));
-								}
+											return Ok(Some(provider.clone()));
+										}
+								
+	},
+
+	None => {}}
 							}
-						}
-					}
+					
+	},
+
+	None => {}}
 				}
 			}
 		},

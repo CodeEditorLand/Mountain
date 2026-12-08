@@ -262,17 +262,21 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		// If setting a value, validate it's not too large
 		match ValueToSet {
 			Some(ref value) => {
-				if let Ok(json_string) = serde_json::to_string(value) {
-					if json_string.len() > 10 * 1024 * 1024 {
-						// 10MB limit per value
-						return Err(Common::Enum::InvalidArgument {
-							ArgumentName:"ValueToSet".into(),
-							Reason:"Value size exceeds maximum allowed size \
-							        of 10MB"
-								.into(),
-						});
-					}
-				}
+				match serde_json::to_string(value) {
+	Ok(json_string) => {
+						if json_string.len() > 10 * 1024 * 1024 {
+							// 10MB limit per value
+							return Err(Common::Enum::InvalidArgument {
+								ArgumentName:"ValueToSet".into(),
+								Reason:"Value size exceeds maximum allowed size \
+								        of 10MB"
+									.into(),
+							});
+						}
+				
+	},
+
+	Err(_) => {}}
 			},
 
 			None => {},
@@ -440,19 +444,21 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 		Ok(JSONString) => {
 			match Path.parent() {
 				Some(ParentDirectory) => {
-					if let Err(Error) =
-						fs::create_dir_all(ParentDirectory).await
-					{
-						dev_log!(
-							"storage",
-							"error: [StorageProvider] Failed to create parent \
-							 directory for '{}': {}",
-							Path.display(),
-							Error
-						);
+					match fs::create_dir_all(ParentDirectory).await {
+	Err(Error) => {
+							dev_log!(
+								"storage",
+								"error: [StorageProvider] Failed to create parent \
+								 directory for '{}': {}",
+								Path.display(),
+								Error
+							);
 
-						return;
-					}
+							return;
+					
+	},
+
+	Ok(_) => {}}
 				},
 
 				None => {},

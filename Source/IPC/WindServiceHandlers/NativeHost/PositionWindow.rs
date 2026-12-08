@@ -23,17 +23,21 @@ pub fn Fn(
 			let H =
 				Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
-			if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-				let _ = Window.set_position(tauri::Position::Physical(
-					tauri::PhysicalPosition { x:X, y:Y },
-				));
-
-				if W > 0 && H > 0 {
-					let _ = Window.set_size(tauri::Size::Physical(
-						tauri::PhysicalSize { width:W, height:H },
+			match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+					let _ = Window.set_position(tauri::Position::Physical(
+						tauri::PhysicalPosition { x:X, y:Y },
 					));
-				}
-			}
+
+					if W > 0 && H > 0 {
+						let _ = Window.set_size(tauri::Size::Physical(
+							tauri::PhysicalSize { width:W, height:H },
+						));
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

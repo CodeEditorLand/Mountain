@@ -218,14 +218,18 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 	// Ensure directory exists
 	match machine_id_path.parent() {
 		Some(parent) => {
-			if let Err(e) = tokio::fs::create_dir_all(parent).await {
-				dev_log!(
-					"cocoon",
-					"warn: [InitializationData] Failed to create machine ID \
-					 directory: {}",
-					e
-				);
-			}
+			match tokio::fs::create_dir_all(parent).await {
+	Err(e) => {
+					dev_log!(
+						"cocoon",
+						"warn: [InitializationData] Failed to create machine ID \
+						 directory: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		},
 
 		None => {},

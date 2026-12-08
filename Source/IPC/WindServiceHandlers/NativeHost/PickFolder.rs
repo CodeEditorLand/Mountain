@@ -76,82 +76,99 @@ pub async fn Fn(
 
 				dev_log!("folder", "picked: {}", PathStr);
 
-				if let Some(State) = Handle.try_state::<Arc<ApplicationState>>()
-				{
-					let PathBuf = PathBuf::from(&PathStr);
+				match Handle.try_state::<Arc<ApplicationState>>() {
+	Some(State) => {
+						let PathBuf = PathBuf::from(&PathStr);
 
-					let Canonical =
-						PathBuf.canonicalize().unwrap_or(PathBuf.clone());
+						let Canonical =
+							PathBuf.canonicalize().unwrap_or(PathBuf.clone());
 
-					if let Ok(URI) = url::Url::from_directory_path(&Canonical) {
-						let Name = Canonical
-							.file_name()
-							.and_then(|N| N.to_str())
-							.map(str::to_string)
-							.unwrap_or_else(|| Canonical.display().to_string());
+						match url::Url::from_directory_path(&Canonical) {
+	Ok(URI) => {
+								let Name = Canonical
+									.file_name()
+									.and_then(|N| N.to_str())
+									.map(str::to_string)
+									.unwrap_or_else(|| Canonical.display().to_string());
 
-						match WorkspaceFolderStateDTO::New(URI, Name, 0) {
-							Ok(Dto) => {
+								match WorkspaceFolderStateDTO::New(URI, Name, 0) {
+									Ok(Dto) => {
+										dev_log!(
+											"folder",
+											"pre-nav workspace-delta: broadcasting 1 \
+											 folder to Cocoon"
+										);
+
+										UpdateWorkspaceFoldersAndBroadcast(
+											&Handle,
+											&State.Workspace,
+											vec![Dto],
+										);
+									},
+									Err(Error) => {
+										dev_log!(
+											"folder",
+											"warn: [pickFolderAndOpen] \
+											 WorkspaceFolderStateDTO::New failed: {}",
+											Error
+										);
+									},
+								}
+						
+	},
+
+	Err(_) => {
 								dev_log!(
 									"folder",
-									"pre-nav workspace-delta: broadcasting 1 \
-									 folder to Cocoon"
+									"warn: [pickFolderAndOpen] path → file URI \
+									 conversion failed for {}",
+									PathStr
 								);
+						
+	}}
+				
+	},
 
-								UpdateWorkspaceFoldersAndBroadcast(
-									&Handle,
-									&State.Workspace,
-									vec![Dto],
-								);
-							},
-							Err(Error) => {
+	None => {
+						dev_log!(
+							"folder",
+							"warn: [pickFolderAndOpen] ApplicationState not \
+							 managed by Tauri - delta skipped"
+						);
+				
+	}}
+
+				match Handle.get_webview_window("main") {
+	Some(Window) => {
+						match Window.url() {
+	Ok(CurrentURL) => {
+								let Origin =
+									CurrentURL.origin().unicode_serialization();
+
+								let EncodedPath =
+									url::form_urlencoded::Serializer::new(String::new())
+										.append_pair("folder", &PathStr)
+										.finish();
+
+								let NewURL = format!("{}/?{}", Origin, EncodedPath);
+
+								dev_log!("folder", "navigating: {}", NewURL);
+
+								let _ = Window.navigate(NewURL.parse().unwrap());
+
 								dev_log!(
 									"folder",
-									"warn: [pickFolderAndOpen] \
-									 WorkspaceFolderStateDTO::New failed: {}",
-									Error
+									"post-nav Window.navigate() returned; webview \
+									 reloading"
 								);
-							},
-						}
-					} else {
-						dev_log!(
-							"folder",
-							"warn: [pickFolderAndOpen] path → file URI \
-							 conversion failed for {}",
-							PathStr
-						);
-					}
-				} else {
-					dev_log!(
-						"folder",
-						"warn: [pickFolderAndOpen] ApplicationState not \
-						 managed by Tauri - delta skipped"
-					);
-				}
+						
+	},
 
-				if let Some(Window) = Handle.get_webview_window("main") {
-					if let Ok(CurrentURL) = Window.url() {
-						let Origin =
-							CurrentURL.origin().unicode_serialization();
+	Err(_) => {}}
+				
+	},
 
-						let EncodedPath =
-							url::form_urlencoded::Serializer::new(String::new())
-								.append_pair("folder", &PathStr)
-								.finish();
-
-						let NewURL = format!("{}/?{}", Origin, EncodedPath);
-
-						dev_log!("folder", "navigating: {}", NewURL);
-
-						let _ = Window.navigate(NewURL.parse().unwrap());
-
-						dev_log!(
-							"folder",
-							"post-nav Window.navigate() returned; webview \
-							 reloading"
-						);
-					}
-				}
+	None => {}}
 			},
 
 			None => {

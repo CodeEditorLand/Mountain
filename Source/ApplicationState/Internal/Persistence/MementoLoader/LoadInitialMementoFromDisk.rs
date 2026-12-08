@@ -50,17 +50,20 @@ pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
 				Error
 			);
 
-			if let Some(Parent) = StorageFilePath.parent()
+			match StorageFilePath.parent()
 				&& !Parent.exists()
-				&& let Err(DirError) = fs::create_dir_all(Parent)
-			{
-				dev_log!(
-					"storage",
-					"warn: [MementoLoader] Failed to create directory '{}': {}",
-					Parent.display(),
-					DirError
-				);
-			}
+				&& let Err(DirError) = fs::create_dir_all(Parent) {
+	Some(Parent) => {
+					dev_log!(
+						"storage",
+						"warn: [MementoLoader] Failed to create directory '{}': {}",
+						Parent.display(),
+						DirError
+					);
+			
+	},
+
+	None => {}}
 
 			HashMap::new()
 		},

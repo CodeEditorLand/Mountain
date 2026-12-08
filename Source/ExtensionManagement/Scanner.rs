@@ -741,23 +741,28 @@ pub fn CollectDefaultConfigurations(
 	for Extension in Extensions.values() {
 		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
 			Some(contributes) => {
-				if let Some(configuration) =
-					contributes.get("configuration").and_then(|v| v.as_object())
-				{
-					if let Some(properties) = configuration
-						.get("properties")
-						.and_then(|v| v.as_object())
-					{
-						// NESTED OBJECT HANDLING: Recursively process
-						// configuration properties
-						self::process_configuration_properties(
-							&mut MergedDefaults,
-							"",
-							properties,
-							&mut Vec::new(),
-						)?;
-					}
-				}
+				match contributes.get("configuration").and_then(|v| v.as_object()) {
+	Some(configuration) => {
+						match configuration
+							.get("properties")
+							.and_then(|v| v.as_object()) {
+	Some(properties) => {
+								// NESTED OBJECT HANDLING: Recursively process
+								// configuration properties
+								self::process_configuration_properties(
+									&mut MergedDefaults,
+									"",
+									properties,
+									&mut Vec::new(),
+								)?;
+						
+	},
+
+	None => {}}
+				
+	},
+
+	None => {}}
 			},
 
 			None => {},

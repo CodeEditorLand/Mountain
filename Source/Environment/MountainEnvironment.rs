@@ -497,26 +497,38 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 					extension_dto.Engines.clone(),
 				);
 
-				if let Some(main) = &extension_dto.Main {
-					extension_value.insert(
-						"Main".to_string(),
-						Value::String(main.clone()),
-					);
-				}
+				match &extension_dto.Main {
+	Some(main) => {
+						extension_value.insert(
+							"Main".to_string(),
+							Value::String(main.clone()),
+						);
+				
+	},
 
-				if let Some(browser) = &extension_dto.Browser {
-					extension_value.insert(
-						"Browser".to_string(),
-						Value::String(browser.clone()),
-					);
-				}
+	None => {}}
 
-				if let Some(module_type) = &extension_dto.ModuleType {
-					extension_value.insert(
-						"ModuleType".to_string(),
-						Value::String(module_type.clone()),
-					);
-				}
+				match &extension_dto.Browser {
+	Some(browser) => {
+						extension_value.insert(
+							"Browser".to_string(),
+							Value::String(browser.clone()),
+						);
+				
+	},
+
+	None => {}}
+
+				match &extension_dto.ModuleType {
+	Some(module_type) => {
+						extension_value.insert(
+							"ModuleType".to_string(),
+							Value::String(module_type.clone()),
+						);
+				
+	},
+
+	None => {}}
 
 				extension_value.insert(
 					"IsBuiltin".to_string(),
@@ -533,23 +545,30 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 					extension_dto.ExtensionLocation.clone(),
 				);
 
-				if let Some(activation_events) = &extension_dto.ActivationEvents
-				{
-					let events:Vec<Value> = activation_events
-						.iter()
-						.map(|e| Value::String(e.clone()))
-						.collect();
+				match &extension_dto.ActivationEvents {
+	Some(activation_events) => {
+						let events:Vec<Value> = activation_events
+							.iter()
+							.map(|e| Value::String(e.clone()))
+							.collect();
 
-					extension_value.insert(
-						"ActivationEvents".to_string(),
-						Value::Array(events),
-					);
-				}
+						extension_value.insert(
+							"ActivationEvents".to_string(),
+							Value::Array(events),
+						);
+				
+	},
 
-				if let Some(contributes) = &extension_dto.Contributes {
-					extension_value
-						.insert("Contributes".to_string(), contributes.clone());
-				}
+	None => {}}
+
+				match &extension_dto.Contributes {
+	Some(contributes) => {
+						extension_value
+							.insert("Contributes".to_string(), contributes.clone());
+				
+	},
+
+	None => {}}
 
 				Ok(Some(Value::Object(extension_value)))
 			},

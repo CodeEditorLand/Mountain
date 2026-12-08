@@ -7,9 +7,13 @@ use std::path::PathBuf;
 pub fn Fn(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
-			if let Ok(Home) = std::env::var("HOME") {
-				return PathBuf::from(Home).join(Stripped);
-			}
+			match std::env::var("HOME") {
+	Ok(Home) => {
+					return PathBuf::from(Home).join(Stripped);
+			
+	},
+
+	Err(_) => {}}
 		},
 
 		None => {},

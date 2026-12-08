@@ -152,9 +152,13 @@ pub(crate) async fn Fn(
 
 				match Trimmed.strip_prefix("Content-Length:") {
 					Some(Rest) => {
-						if let Ok(N) = Rest.trim().parse::<usize>() {
-							ContentLength = N;
-						}
+						match Rest.trim().parse::<usize>() {
+	Ok(N) => {
+								ContentLength = N;
+						
+	},
+
+	Err(_) => {}}
 					},
 
 					None => {},

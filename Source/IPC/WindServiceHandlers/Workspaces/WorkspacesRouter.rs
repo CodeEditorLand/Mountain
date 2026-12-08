@@ -171,11 +171,13 @@ pub(crate) async fn route(
 
 								Item.insert("uri".into(), json!(FolderURI));
 
-								if let Some(Label) =
-									Entry.get("label").and_then(|V| V.as_str())
-								{
-									Item.insert("label".into(), json!(Label));
-								}
+								match Entry.get("label").and_then(|V| V.as_str()) {
+	Some(Label) => {
+										Item.insert("label".into(), json!(Label));
+								
+	},
+
+	None => {}}
 
 								MergedWorkspaces.insert(0, Value::Object(Item));
 							},

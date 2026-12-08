@@ -26,47 +26,52 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 				loop {
 					match Lines.next_line().await {
 						Ok(Some(Line)) => {
-							if let Some(Tag) = ExtractDevTag(&Line) {
-								match Tag.as_str() {
-									"bootstrap-stage" => {
-										dev_log!(
-											"bootstrap-stage",
-											"[Cocoon stdout] {}",
-											Line
-										)
-									},
-									"ext-activate" => {
-										dev_log!(
-											"ext-activate",
-											"[Cocoon stdout] {}",
-											Line
-										)
-									},
-									"config-prime" => {
-										dev_log!(
-											"config-prime",
-											"[Cocoon stdout] {}",
-											Line
-										)
-									},
-									"breaker" => {
-										dev_log!(
-											"breaker",
-											"[Cocoon stdout] {}",
-											Line
-										)
-									},
-									_ => {
-										dev_log!(
-											"cocoon",
-											"[Cocoon stdout] {}",
-											Line
-										)
-									},
-								}
-							} else {
-								dev_log!("cocoon", "[Cocoon stdout] {}", Line);
-							}
+							match ExtractDevTag(&Line) {
+	Some(Tag) => {
+									match Tag.as_str() {
+										"bootstrap-stage" => {
+											dev_log!(
+												"bootstrap-stage",
+												"[Cocoon stdout] {}",
+												Line
+											)
+										},
+										"ext-activate" => {
+											dev_log!(
+												"ext-activate",
+												"[Cocoon stdout] {}",
+												Line
+											)
+										},
+										"config-prime" => {
+											dev_log!(
+												"config-prime",
+												"[Cocoon stdout] {}",
+												Line
+											)
+										},
+										"breaker" => {
+											dev_log!(
+												"breaker",
+												"[Cocoon stdout] {}",
+												Line
+											)
+										},
+										_ => {
+											dev_log!(
+												"cocoon",
+												"[Cocoon stdout] {}",
+												Line
+											)
+										},
+									}
+							
+	},
+
+	None => {
+									dev_log!("cocoon", "[Cocoon stdout] {}", Line);
+							
+	}}
 						},
 						Ok(None) => {
 							dev_log!(

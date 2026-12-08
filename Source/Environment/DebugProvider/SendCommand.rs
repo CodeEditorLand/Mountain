@@ -63,48 +63,52 @@ pub(crate) async fn Fn(
 
 	match SessionEntry.as_ref() {
 		Some(Entry) => {
-			if let Some(Sender) = Entry.StdinSender.as_ref() {
-				let Body =
-					serde_json::to_vec(&DapRequest).map_err(|Error| {
+			match Entry.StdinSender.as_ref() {
+	Some(Sender) => {
+					let Body =
+						serde_json::to_vec(&DapRequest).map_err(|Error| {
+							Common::Enum::IPCError {
+								Description:format!(
+									"Failed to serialize DAP request for session \
+									 {}: {}",
+									SessionID, Error
+								),
+							}
+						})?;
+
+					let Header = format!("Content-Length: {}\r\n\r\n", Body.len());
+
+					let mut Frame = Vec::with_capacity(Header.len() + Body.len());
+
+					Frame.extend_from_slice(Header.as_bytes());
+
+					Frame.extend_from_slice(&Body);
+
+					Sender.send(Frame).map_err(|Error| {
 						Common::Enum::IPCError {
 							Description:format!(
-								"Failed to serialize DAP request for session \
-								 {}: {}",
+								"Adapter stdin channel for session {} closed: {}",
 								SessionID, Error
 							),
 						}
 					})?;
 
-				let Header = format!("Content-Length: {}\r\n\r\n", Body.len());
+					// stdio adapters reply asynchronously through the
+					// stdout reader task, which fans the response out via
+					// `sky://debug/dap-message`. Returning an ack now lets
+					// the workbench's request sequencer continue; the actual
+					// response is correlated by `request_seq` on the
+					// renderer side.
+					return Ok(json!({
+						"success": true,
+						"sessionId": SessionID,
+						"command": Command,
+						"transport": "stdio",
+					}));
+			
+	},
 
-				let mut Frame = Vec::with_capacity(Header.len() + Body.len());
-
-				Frame.extend_from_slice(Header.as_bytes());
-
-				Frame.extend_from_slice(&Body);
-
-				Sender.send(Frame).map_err(|Error| {
-					Common::Enum::IPCError {
-						Description:format!(
-							"Adapter stdin channel for session {} closed: {}",
-							SessionID, Error
-						),
-					}
-				})?;
-
-				// stdio adapters reply asynchronously through the
-				// stdout reader task, which fans the response out via
-				// `sky://debug/dap-message`. Returning an ack now lets
-				// the workbench's request sequencer continue; the actual
-				// response is correlated by `request_seq` on the
-				// renderer side.
-				return Ok(json!({
-					"success": true,
-					"sessionId": SessionID,
-					"command": Command,
-					"transport": "stdio",
-				}));
-			}
+	None => {}}
 		},
 
 		None => {},

@@ -207,29 +207,57 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		match ProvidersGuard.get_mut(&ProviderHandle) {
 			Some(Provider) => {
-				if let Some(count) = UpdateData.Count {
-					Provider.Count = Some(count);
-				}
+				match UpdateData.Count {
+	Some(count) => {
+						Provider.Count = Some(count);
+				
+	},
 
-				if let Some(value) = UpdateData.InputBoxValue {
-					if let Some(input_box) = &mut Provider.InputBox {
-						input_box.Value = value;
-					}
-				}
+	None => {}}
 
-				if let Some(placeholder) = UpdateData.InputBoxPlaceholder {
-					if let Some(input_box) = &mut Provider.InputBox {
-						input_box.Placeholder = Some(placeholder);
-					}
-				}
+				match UpdateData.InputBoxValue {
+	Some(value) => {
+						match &mut Provider.InputBox {
+	Some(input_box) => {
+								input_box.Value = value;
+						
+	},
 
-				if let Some(template) = UpdateData.CommitTemplate {
-					Provider.CommitTemplate = Some(template);
-				}
+	None => {}}
+				
+	},
 
-				if let Some(cmd) = UpdateData.AcceptInputCommand {
-					Provider.AcceptInputCommand = Some(cmd);
-				}
+	None => {}}
+
+				match UpdateData.InputBoxPlaceholder {
+	Some(placeholder) => {
+						match &mut Provider.InputBox {
+	Some(input_box) => {
+								input_box.Placeholder = Some(placeholder);
+						
+	},
+
+	None => {}}
+				
+	},
+
+	None => {}}
+
+				match UpdateData.CommitTemplate {
+	Some(template) => {
+						Provider.CommitTemplate = Some(template);
+				
+	},
+
+	None => {}}
+
+				match UpdateData.AcceptInputCommand {
+	Some(cmd) => {
+						Provider.AcceptInputCommand = Some(cmd);
+				
+	},
+
+	None => {}}
 
 				let ProviderClone = Provider.clone();
 

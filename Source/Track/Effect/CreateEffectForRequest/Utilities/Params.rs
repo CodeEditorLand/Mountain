@@ -113,9 +113,13 @@ pub fn strip_file_uri(input:&str) -> &str {
 				return rest;
 			}
 
-			if let Some(idx) = rest.find('/') {
-				return &rest[idx..];
-			}
+			match rest.find('/') {
+	Some(idx) => {
+					return &rest[idx..];
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

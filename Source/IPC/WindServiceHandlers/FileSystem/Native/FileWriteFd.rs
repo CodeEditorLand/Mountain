@@ -47,13 +47,21 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 
 	match Data.as_object() {
 		Some(Object) => {
-			if let Some(Inner) = Object.get("buffer") {
-				return ExtractBytes(Inner);
-			}
+			match Object.get("buffer") {
+	Some(Inner) => {
+					return ExtractBytes(Inner);
+			
+	},
 
-			if let Some(Inner) = Object.get("data") {
-				return ExtractBytes(Inner);
-			}
+	None => {}}
+
+			match Object.get("data") {
+	Some(Inner) => {
+					return ExtractBytes(Inner);
+			
+	},
+
+	None => {}}
 
 			// Uint8Array stringified as an index map: keys "0".."N-1".
 			if !Object.is_empty()

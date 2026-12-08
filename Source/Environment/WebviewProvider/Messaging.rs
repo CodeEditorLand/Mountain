@@ -138,21 +138,24 @@ pub(super) async fn setup_webview_message_listener_impl(
 						"message": Parsed,
 					});
 
-					if let Err(E) = crate::Vine::Client::SendNotification::Fn(
+					match crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"webview.message".to_string(),
 						Notification,
 					)
-					.await
-					{
-						dev_log!(
-							"extensions",
-							"warn: [WebviewProvider] webview.message notify \
-							 failed handle={}: {}",
-							H2,
-							E
-						);
-					}
+					.await {
+	Err(E) => {
+							dev_log!(
+								"extensions",
+								"warn: [WebviewProvider] webview.message notify \
+								 failed handle={}: {}",
+								H2,
+								E
+							);
+					
+	},
+
+	Ok(_) => {}}
 				});
 			});
 

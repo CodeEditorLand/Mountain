@@ -153,17 +153,21 @@ pub async fn Fn(
 							// context (sidebar tree, title bar, breadcrumb).
 							use tauri::Emitter;
 
-							if let Err(Error) = ApplicationHandle.emit(
+							match ApplicationHandle.emit(
 								"sky://workspace/enter",
 								serde_json::json!({ "uri": FilePath }),
 							) {
-								dev_log!(
-									"workspaces",
-									"warn: [enterWorkspace] sky emit failed: \
-									 {}",
-									Error
-								);
-							}
+	Err(Error) => {
+									dev_log!(
+										"workspaces",
+										"warn: [enterWorkspace] sky emit failed: \
+										 {}",
+										Error
+									);
+							
+	},
+
+	Ok(_) => {}}
 
 							dev_log!(
 								"workspaces",

@@ -325,12 +325,16 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		match FilterURIKey {
 			Some(FilterKey) => {
 				for OwnerMap in &Snapshot {
-					if let Some(Markers) = OwnerMap.get(&FilterKey) {
-						ResultMap
-							.entry(FilterKey.clone())
-							.or_default()
-							.extend(Markers.clone());
-					}
+					match OwnerMap.get(&FilterKey) {
+	Some(Markers) => {
+							ResultMap
+								.entry(FilterKey.clone())
+								.or_default()
+								.extend(Markers.clone());
+					
+	},
+
+	None => {}}
 				}
 			},
 

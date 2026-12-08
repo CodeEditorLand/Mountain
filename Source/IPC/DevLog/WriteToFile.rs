@@ -19,15 +19,19 @@ pub fn Fn(Line:&str) {
 
 	match Sink.lock() {
 		Ok(mut Guard) => {
-			if let Some(Writer) = Guard.as_mut() {
-				let _ = Writer.write_all(Line.as_bytes());
+			match Guard.as_mut() {
+	Some(Writer) => {
+					let _ = Writer.write_all(Line.as_bytes());
 
-				if !Line.ends_with('\n') {
-					let _ = Writer.write_all(b"\n");
-				}
+					if !Line.ends_with('\n') {
+						let _ = Writer.write_all(b"\n");
+					}
 
-				let _ = Writer.flush();
-			}
+					let _ = Writer.flush();
+			
+	},
+
+	None => {}}
 		},
 
 		Err(_) => {},

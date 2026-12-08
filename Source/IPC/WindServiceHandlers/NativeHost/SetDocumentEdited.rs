@@ -16,19 +16,23 @@ pub fn Fn(
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Win) => {
-			if let Ok(Current) = Win.title() {
-				let New = if Edited {
-					if Current.starts_with('•') {
-						Current
+			match Win.title() {
+	Ok(Current) => {
+					let New = if Edited {
+						if Current.starts_with('•') {
+							Current
+						} else {
+							format!("• {}", Current)
+						}
 					} else {
-						format!("• {}", Current)
-					}
-				} else {
-					Current.trim_start_matches('•').trim().to_string()
-				};
+						Current.trim_start_matches('•').trim().to_string()
+					};
 
-				let _ = Win.set_title(&New);
-			}
+					let _ = Win.set_title(&New);
+			
+	},
+
+	Err(_) => {}}
 		},
 
 		None => {},

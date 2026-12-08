@@ -276,32 +276,36 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 
 	match std::env::current_exe() {
 		Ok(Exe) => {
-			if let Some(ExeParent) = Exe.parent() {
-				let BundleRoots = [
-					ExeParent.join("extensions"),
-					ExeParent.join("../Resources/extensions"),
-					ExeParent.join("../Resources/app/extensions"),
-					// Canonical bundle layout: tauri.conf.json maps Sky's
-					// Static/Application/extensions into
-					// Contents/Resources/Static/ Application/extensions. This
-					// is the path ScanPathConfigure adds first and it must
-					// bypass the workspace-folder gate.
-					ExeParent
-						.join("../Resources/Static/Application/extensions"),
-				];
+			match Exe.parent() {
+	Some(ExeParent) => {
+					let BundleRoots = [
+						ExeParent.join("extensions"),
+						ExeParent.join("../Resources/extensions"),
+						ExeParent.join("../Resources/app/extensions"),
+						// Canonical bundle layout: tauri.conf.json maps Sky's
+						// Static/Application/extensions into
+						// Contents/Resources/Static/ Application/extensions. This
+						// is the path ScanPathConfigure adds first and it must
+						// bypass the workspace-folder gate.
+						ExeParent
+							.join("../Resources/Static/Application/extensions"),
+					];
 
-				for Root in BundleRoots {
-					let Normalised =
-						::Cache::PathCanon::Canonicalize::Fn(&Root)
-							.unwrap_or(Root.clone());
+					for Root in BundleRoots {
+						let Normalised =
+							::Cache::PathCanon::Canonicalize::Fn(&Root)
+								.unwrap_or(Root.clone());
 
-					if Candidate.starts_with(&Normalised)
-						|| PathToCheck.starts_with(&Root)
-					{
-						return true;
+						if Candidate.starts_with(&Normalised)
+							|| PathToCheck.starts_with(&Root)
+						{
+							return true;
+						}
 					}
-				}
-			}
+			
+	},
+
+	None => {}}
 		},
 
 		Err(_) => {},

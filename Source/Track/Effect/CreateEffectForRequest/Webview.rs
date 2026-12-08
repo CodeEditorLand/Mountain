@@ -101,12 +101,16 @@ pub fn CreateEffect<R:Runtime>(
 									.insert(Alias.to_string(), Second.clone());
 
 								if Method.as_str() == "webview.create" {
-									if let Some(Third) = Parameters.get(2) {
-										Object.insert(
-											"title".to_string(),
-											Third.clone(),
-										);
-									}
+									match Parameters.get(2) {
+	Some(Third) => {
+											Object.insert(
+												"title".to_string(),
+												Third.clone(),
+											);
+									
+	},
+
+	None => {}}
 								}
 							},
 

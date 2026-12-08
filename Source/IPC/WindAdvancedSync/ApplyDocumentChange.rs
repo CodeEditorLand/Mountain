@@ -93,11 +93,13 @@ pub(crate) async fn Fn(
 
 	match sync.pending_changes.get_mut(&change.document_id) {
 		Some(changes) => {
-			if let Some(change_idx) =
-				changes.iter().position(|c| c.change_id == change.change_id)
-			{
-				changes[change_idx].applied = true;
-			}
+			match changes.iter().position(|c| c.change_id == change.change_id) {
+	Some(change_idx) => {
+					changes[change_idx].applied = true;
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

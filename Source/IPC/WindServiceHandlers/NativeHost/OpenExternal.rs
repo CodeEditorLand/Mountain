@@ -61,19 +61,22 @@ pub async fn Fn(
 				"uri": url_str,
 			});
 
-			if let Err(E) = crate::Vine::Client::SendNotification::Fn(
+			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_owned(),
 				"url:openExternal".to_owned(),
 				Payload,
 			)
-			.await
-			{
-				dev_log!(
-					"lifecycle",
-					"warn: openExternal notify failed: {}",
-					E
-				);
-			}
+			.await {
+	Err(E) => {
+					dev_log!(
+						"lifecycle",
+						"warn: openExternal notify failed: {}",
+						E
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			return Ok(Value::Bool(true));
 		},

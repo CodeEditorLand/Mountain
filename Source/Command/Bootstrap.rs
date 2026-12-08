@@ -178,22 +178,26 @@ fn CommandOpenFile(
 
 		match DialogResult {
 			Some(Paths) => {
-				if let Some(Path) = Paths.first() {
-					// We have a path, now open the document.
-					let URI = Url::from_file_path(Path)
-						.map_err(|_| "Invalid file path".to_string())?;
+				match Paths.first() {
+	Some(Path) => {
+						// We have a path, now open the document.
+						let URI = Url::from_file_path(Path)
+							.map_err(|_| "Invalid file path".to_string())?;
 
-					let OpenDocumentEffect = Open::Fn(
-						json!({ "external": URI.to_string() }),
-						None,
-						None,
-					);
+						let OpenDocumentEffect = Open::Fn(
+							json!({ "external": URI.to_string() }),
+							None,
+							None,
+						);
 
-					RunTime
-						.Run(OpenDocumentEffect)
-						.await
-						.map_err(|Error| Error.to_string())?;
-				}
+						RunTime
+							.Run(OpenDocumentEffect)
+							.await
+							.map_err(|Error| Error.to_string())?;
+				
+	},
+
+	None => {}}
 			},
 
 			None => {},

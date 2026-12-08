@@ -50,7 +50,7 @@ pub async fn Fn(
 			Ok(Ok(Snapshot)) if !Snapshot.is_null() => {
 				match ApplicationHandle.try_state::<Arc<ApplicationRunTime>>() {
 					Some(Runtime) => {
-						if let Err(StoreError) = Runtime
+						match Runtime
 							.inner()
 							.Environment
 							.UpdateStorageValue(
@@ -58,15 +58,18 @@ pub async fn Fn(
 								PANEL_STATE_KEY.to_string(),
 								Some(Snapshot),
 							)
-							.await
-						{
-							dev_log!(
-								"lifecycle",
-								"warn: [Reload] Failed to persist webview \
-								 panel snapshot: {:?}",
-								StoreError
-							);
-						}
+							.await {
+	Err(StoreError) => {
+								dev_log!(
+									"lifecycle",
+									"warn: [Reload] Failed to persist webview \
+									 panel snapshot: {:?}",
+									StoreError
+								);
+						
+	},
+
+	Ok(_) => {}}
 					},
 
 					None => {},

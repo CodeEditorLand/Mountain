@@ -126,70 +126,78 @@ pub(crate) async fn Fn(
 				let Key = RegistryKey(&Message, &ID);
 
 				// Already-settled request: a cancel can no longer affect work.
-				if let Some(ref Key) = Key {
-					let mut Guard = match ipc_server.settled_registry.lock() {
-						Ok(Guard) => Guard,
+				match Key {
+	Some(ref Key) => {
+						let mut Guard = match ipc_server.settled_registry.lock() {
+							Ok(Guard) => Guard,
 
-						Err(e) => {
+							Err(e) => {
+								dev_log!(
+									"ipc",
+									"warn: [TauriIPCServer] settled registry \
+									 poisoned ({}) - degrading",
+									e
+								);
+
+								return Ok(());
+							},
+						};
+
+						if Guard.contains(Key) {
+							// Consume the tombstone: a genuinely late cancel has
+							// now been handled, so the entry need not live forever.
+							Guard.remove(Key);
+
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] settled registry \
-								 poisoned ({}) - degrading",
-								e
+								"warn: [TauriIPCServer] cancel for {} arrived \
+								 after settle - ignoring",
+								ID
 							);
 
 							return Ok(());
-						},
-					};
+						}
+				
+	},
 
-					if Guard.contains(Key) {
-						// Consume the tombstone: a genuinely late cancel has
-						// now been handled, so the entry need not live forever.
-						Guard.remove(Key);
-
-						dev_log!(
-							"ipc",
-							"warn: [TauriIPCServer] cancel for {} arrived \
-							 after settle - ignoring",
-							ID
-						);
-
-						return Ok(());
-					}
-				}
+	None => {}}
 
 				// Duplicate cancel: only the first one emits a completion.
-				if let Some(ref Key) = Key {
-					let mut Guard = match ipc_server.cancel_registry.lock() {
-						Ok(Guard) => Guard,
+				match Key {
+	Some(ref Key) => {
+						let mut Guard = match ipc_server.cancel_registry.lock() {
+							Ok(Guard) => Guard,
 
-						Err(e) => {
+							Err(e) => {
+								dev_log!(
+									"ipc",
+									"warn: [TauriIPCServer] cancel registry \
+									 poisoned ({}) - degrading",
+									e
+								);
+
+								return Ok(());
+							},
+						};
+
+						if Guard.contains(Key) {
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] cancel registry \
-								 poisoned ({}) - degrading",
-								e
+								"warn: [TauriIPCServer] duplicate cancel for {} - \
+								 ignoring",
+								ID
 							);
 
 							return Ok(());
-						},
-					};
+						}
 
-					if Guard.contains(Key) {
-						dev_log!(
-							"ipc",
-							"warn: [TauriIPCServer] duplicate cancel for {} - \
-							 ignoring",
-							ID
-						);
+						BoundRegistry("cancel", &mut *Guard);
 
-						return Ok(());
-					}
+						Guard.insert((*Key).clone());
+				
+	},
 
-					BoundRegistry("cancel", &mut *Guard);
-
-					Guard.insert((*Key).clone());
-				}
+	None => {}}
 
 				// Hand the cancel to the invoke side.
 				// `IPC::Cancellation::Consume` takes the in-flight entry for
@@ -249,47 +257,53 @@ pub(crate) async fn Fn(
 						.as_millis() as u64,
 				};
 
-				if let Err(e) = ipc_server.emit_message(&Completion).await {
-					dev_log!(
-						"ipc",
-						"warn: [TauriIPCServer] failed to emit cancelled \
-						 completion for {}: {}",
-						ID,
-						e
-					);
-				}
+				match ipc_server.emit_message(&Completion).await {
+	Err(e) => {
+						dev_log!(
+							"ipc",
+							"warn: [TauriIPCServer] failed to emit cancelled \
+							 completion for {}: {}",
+							ID,
+							e
+						);
+				
+	},
+
+	Ok(_) => {}}
 
 				return Ok(());
 			}
 
 			// Advanced security: Validate permissions before processing
-			if let Err(e) =
-				ipc_server.validate_message_permissions(&Message).await
-			{
-				dev_log!(
-					"ipc",
-					"error: [TauriIPCServer] Permission validation failed for \
-					 channel {}: {}",
-					Message.channel,
-					e
-				);
+			match ipc_server.validate_message_permissions(&Message).await {
+	Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [TauriIPCServer] Permission validation failed for \
+						 channel {}: {}",
+						Message.channel,
+						e
+					);
 
-				// Log security event
-				ipc_server
-					.log_security_event(SecurityEvent {
-						event_type:SecurityEventType::PermissionDenied,
-						user_id:Message
-							.sender
-							.clone()
-							.unwrap_or("unknown".to_string()),
-						operation:Message.channel.clone(),
-						timestamp:std::time::SystemTime::now(),
-						details:Some(format!("Permission denied: {}", e)),
-					})
-					.await;
+					// Log security event
+					ipc_server
+						.log_security_event(SecurityEvent {
+							event_type:SecurityEventType::PermissionDenied,
+							user_id:Message
+								.sender
+								.clone()
+								.unwrap_or("unknown".to_string()),
+							operation:Message.channel.clone(),
+							timestamp:std::time::SystemTime::now(),
+							details:Some(format!("Permission denied: {}", e)),
+						})
+						.await;
 
-				return Err(format!("Permission denied: {}", e));
-			}
+					return Err(format!("Permission denied: {}", e));
+			
+	},
+
+	Ok(_) => {}}
 
 			// Advanced monitoring: Track Message processing time
 			let start_time = std::time::Instant::now();
@@ -300,48 +314,56 @@ pub(crate) async fn Fn(
 			// server, and clear any stale cancel tombstone for the same key so
 			// a caller reusing an id within the channel is not suppressed by a
 			// prior cancel.
-			if let Some(ID) = CorrelationIDOf(&Message) {
-				if let Some(Key) = RegistryKey(&Message, &ID) {
-					match ipc_server.cancel_registry.lock() {
-						Ok(mut Guard) => {
-							Guard.remove(&Key);
-						},
+			match CorrelationIDOf(&Message) {
+	Some(ID) => {
+					match RegistryKey(&Message, &ID) {
+	Some(Key) => {
+							match ipc_server.cancel_registry.lock() {
+								Ok(mut Guard) => {
+									Guard.remove(&Key);
+								},
 
-						Err(e) => {
-							dev_log!(
-								"ipc",
-								"warn: [TauriIPCServer] cancel registry \
-								 poisoned ({}) - degrading on settle",
-								e
-							);
-						},
-					}
-
-					match ipc_server.settled_registry.lock() {
-						Ok(mut Guard) => {
-							BoundRegistry("settled", &mut *Guard);
-
-							if !Guard.insert(Key) {
-								dev_log!(
-									"ipc",
-									"warn: [TauriIPCServer] duplicate settle \
-									 for {} - degrading",
-									ID
-								);
+								Err(e) => {
+									dev_log!(
+										"ipc",
+										"warn: [TauriIPCServer] cancel registry \
+										 poisoned ({}) - degrading on settle",
+										e
+									);
+								},
 							}
-						},
 
-						Err(e) => {
-							dev_log!(
-								"ipc",
-								"warn: [TauriIPCServer] settled registry \
-								 poisoned ({}) - degrading on settle",
-								e
-							);
-						},
-					}
-				}
-			}
+							match ipc_server.settled_registry.lock() {
+								Ok(mut Guard) => {
+									BoundRegistry("settled", &mut *Guard);
+
+									if !Guard.insert(Key) {
+										dev_log!(
+											"ipc",
+											"warn: [TauriIPCServer] duplicate settle \
+											 for {} - degrading",
+											ID
+										);
+									}
+								},
+
+								Err(e) => {
+									dev_log!(
+										"ipc",
+										"warn: [TauriIPCServer] settled registry \
+										 poisoned ({}) - degrading on settle",
+										e
+									);
+								},
+							}
+					
+	},
+
+	None => {}}
+			
+	},
+
+	None => {}}
 
 			let duration = start_time.elapsed();
 

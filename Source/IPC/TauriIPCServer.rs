@@ -443,15 +443,19 @@ impl TauriIPCServer {
 		match listeners.get(&Message.channel) {
 			Some(channel_listeners) => {
 				for callback in channel_listeners {
-					if let Err(e) = callback(Message.data.clone()) {
-						dev_log!(
-							"ipc",
-							"error: [TauriIPCServer] Error in listener for \
-							 channel {}: {}",
-							Message.channel,
-							e
-						);
-					}
+					match callback(Message.data.clone()) {
+	Err(e) => {
+							dev_log!(
+								"ipc",
+								"error: [TauriIPCServer] Error in listener for \
+								 channel {}: {}",
+								Message.channel,
+								e
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 			},
 

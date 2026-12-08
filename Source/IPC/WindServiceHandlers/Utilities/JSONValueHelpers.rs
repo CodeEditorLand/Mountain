@@ -17,13 +17,21 @@ pub fn Fn(Value:&Value) -> Option<String> {
 
 	match Value.as_object() {
 		Some(Object) => {
-			if let Some(s) = Object.get("external").and_then(|V| V.as_str()) {
-				return Some(s.to_string());
-			}
+			match Object.get("external").and_then(|V| V.as_str()) {
+	Some(s) => {
+					return Some(s.to_string());
+			
+	},
 
-			if let Some(s) = Object.get("path").and_then(|V| V.as_str()) {
-				return Some(s.to_string());
-			}
+	None => {}}
+
+			match Object.get("path").and_then(|V| V.as_str()) {
+	Some(s) => {
+					return Some(s.to_string());
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

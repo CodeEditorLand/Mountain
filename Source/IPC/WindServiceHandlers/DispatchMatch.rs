@@ -2820,11 +2820,13 @@ pub async fn mountain_ipc_invoke(
 					{
 						Some(Contributed) => {
 							for Entry in Contributed {
-								if let Some(ID) =
-									Entry.get("id").and_then(Value::as_str)
-								{
-									Languages.push(ID.to_string());
-								}
+								match Entry.get("id").and_then(Value::as_str) {
+	Some(ID) => {
+										Languages.push(ID.to_string());
+								
+	},
+
+	None => {}}
 							}
 						},
 

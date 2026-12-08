@@ -92,16 +92,18 @@ pub(super) async fn open_document(
 			// announcing it as newly opened.
 			let (Channel, Payload) = already_open_event(&uri);
 
-			if let Err(error) =
-				LogSkyEmit(&environment.ApplicationHandle, Channel, Payload)
-			{
-				dev_log!(
-					"model",
-					"error: [DocumentProvider] Failed to emit document focus \
-					 event: {}",
-					error
-				);
-			}
+			match LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
+	Err(error) => {
+					dev_log!(
+						"model",
+						"error: [DocumentProvider] Failed to emit document focus \
+						 event: {}",
+						error
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			return Ok(existing_document.URI.clone());
 		},

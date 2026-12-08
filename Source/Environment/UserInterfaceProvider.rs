@@ -120,25 +120,37 @@ impl Provider::Trait for MountainEnvironment {
 
 		let (CanSelectMany, CanSelectFolders, CanSelectFiles) = match Options {
 			Some(ref opts) => {
-				if let Some(title) = &opts.Base.Title {
-					Builder = Builder.set_title(title);
-				}
+				match &opts.Base.Title {
+	Some(title) => {
+						Builder = Builder.set_title(title);
+				
+	},
 
-				if let Some(path_string) = &opts.Base.DefaultPath {
-					Builder = Builder.set_directory(PathBuf::from(path_string));
-				}
+	None => {}}
 
-				if let Some(filters) = &opts.Base.FilterList {
-					for filter in filters {
-						let extensions:Vec<&str> = filter
-							.ExtensionList
-							.iter()
-							.map(AsRef::as_ref)
-							.collect();
+				match &opts.Base.DefaultPath {
+	Some(path_string) => {
+						Builder = Builder.set_directory(PathBuf::from(path_string));
+				
+	},
 
-						Builder = Builder.add_filter(&filter.Name, &extensions);
-					}
-				}
+	None => {}}
+
+				match &opts.Base.FilterList {
+	Some(filters) => {
+						for filter in filters {
+							let extensions:Vec<&str> = filter
+								.ExtensionList
+								.iter()
+								.map(AsRef::as_ref)
+								.collect();
+
+							Builder = Builder.add_filter(&filter.Name, &extensions);
+						}
+				
+	},
+
+	None => {}}
 
 				(
 					opts.CanSelectMany.unwrap_or(false),
@@ -192,35 +204,53 @@ impl Provider::Trait for MountainEnvironment {
 
 		match Options {
 			Some(options) => {
-				if let Some(title) = options.Base.Title {
-					Builder = Builder.set_title(title);
-				}
+				match options.Base.Title {
+	Some(title) => {
+						Builder = Builder.set_title(title);
+				
+	},
 
-				if let Some(path_string) = options.Base.DefaultPath {
-					let path = PathBuf::from(path_string);
+	None => {}}
 
-					if let Some(parent) = path.parent() {
-						Builder = Builder.set_directory(parent);
-					}
+				match options.Base.DefaultPath {
+	Some(path_string) => {
+						let path = PathBuf::from(path_string);
 
-					if let Some(file_name) =
-						path.file_name().and_then(|n| n.to_str())
-					{
-						Builder = Builder.set_file_name(file_name);
-					}
-				}
+						match path.parent() {
+	Some(parent) => {
+								Builder = Builder.set_directory(parent);
+						
+	},
 
-				if let Some(filters) = options.Base.FilterList {
-					for filter in filters {
-						let extensions:Vec<&str> = filter
-							.ExtensionList
-							.iter()
-							.map(AsRef::as_ref)
-							.collect();
+	None => {}}
 
-						Builder = Builder.add_filter(filter.Name, &extensions);
-					}
-				}
+						match path.file_name().and_then(|n| n.to_str()) {
+	Some(file_name) => {
+								Builder = Builder.set_file_name(file_name);
+						
+	},
+
+	None => {}}
+				
+	},
+
+	None => {}}
+
+				match options.Base.FilterList {
+	Some(filters) => {
+						for filter in filters {
+							let extensions:Vec<&str> = filter
+								.ExtensionList
+								.iter()
+								.map(AsRef::as_ref)
+								.collect();
+
+							Builder = Builder.add_filter(filter.Name, &extensions);
+						}
+				
+	},
+
+	None => {}}
 			},
 
 			None => {},

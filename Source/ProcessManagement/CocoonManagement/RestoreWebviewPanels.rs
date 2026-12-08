@@ -49,7 +49,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 						"ExtHostWebviewPanels$deserializeWebviewPanel"
 							.to_string();
 
-					if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
+					match crate::Vine::Client::SendRequest::Fn(
 						SideCarID,
 						DeserializeMethod,
 						serde_json::json!([
@@ -59,16 +59,19 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 						]),
 						5_000,
 					)
-					.await
-					{
-						dev_log!(
-							"cocoon",
-							"warn: [CocoonManagement] \
-							 deserializeWebviewPanel({}) failed: {:?}",
-							ViewType,
-							Error
-						);
-					}
+					.await {
+	Err(Error) => {
+							dev_log!(
+								"cocoon",
+								"warn: [CocoonManagement] \
+								 deserializeWebviewPanel({}) failed: {:?}",
+								ViewType,
+								Error
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 			},
 

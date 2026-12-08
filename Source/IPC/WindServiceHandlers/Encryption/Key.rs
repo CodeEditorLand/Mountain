@@ -50,13 +50,21 @@ fn ReadMachineID() -> Option<String> {
 
 				for Line in S.lines() {
 					if Line.contains("IOPlatformUUID") {
-						if let Some(Start) = Line.rfind('"') {
-							let Rest = &Line[..Start];
+						match Line.rfind('"') {
+	Some(Start) => {
+								let Rest = &Line[..Start];
 
-							if let Some(End) = Rest.rfind('"') {
-								return Some(Rest[End + 1..].to_string());
-							}
-						}
+								match Rest.rfind('"') {
+	Some(End) => {
+										return Some(Rest[End + 1..].to_string());
+								
+	},
+
+	None => {}}
+						
+	},
+
+	None => {}}
 					}
 				}
 			},
@@ -108,13 +116,19 @@ fn ReadMachineID() -> Option<String> {
 			Ok(Out) => {
 				let S = String::from_utf8_lossy(&Out.stdout);
 
-				if let Some(Line) =
-					S.lines().find(|L| L.contains("MachineGuid"))
-				{
-					if let Some(ID) = Line.split_whitespace().last() {
-						return Some(ID.to_string());
-					}
-				}
+				match S.lines().find(|L| L.contains("MachineGuid")) {
+	Some(Line) => {
+						match Line.split_whitespace().last() {
+	Some(ID) => {
+								return Some(ID.to_string());
+						
+	},
+
+	None => {}}
+				
+	},
+
+	None => {}}
 			},
 
 			Err(_) => {},

@@ -33,28 +33,36 @@ pub(crate) async fn Fn(
 	match Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID)
 	{
 		Some(Entry) => {
-			if let Some(Sender) = Entry.StdinSender.as_ref() {
-				let DisconnectRequest = json!({
-					"seq": 0,
-					"type": "request",
-					"command": "disconnect",
-					"arguments": { "restart": false, "terminateDebuggee": true },
-				});
+			match Entry.StdinSender.as_ref() {
+	Some(Sender) => {
+					let DisconnectRequest = json!({
+						"seq": 0,
+						"type": "request",
+						"command": "disconnect",
+						"arguments": { "restart": false, "terminateDebuggee": true },
+					});
 
-				if let Ok(Body) = serde_json::to_vec(&DisconnectRequest) {
-					let Header =
-						format!("Content-Length: {}\r\n\r\n", Body.len());
+					match serde_json::to_vec(&DisconnectRequest) {
+	Ok(Body) => {
+							let Header =
+								format!("Content-Length: {}\r\n\r\n", Body.len());
 
-					let mut Frame =
-						Vec::with_capacity(Header.len() + Body.len());
+							let mut Frame =
+								Vec::with_capacity(Header.len() + Body.len());
 
-					Frame.extend_from_slice(Header.as_bytes());
+							Frame.extend_from_slice(Header.as_bytes());
 
-					Frame.extend_from_slice(&Body);
+							Frame.extend_from_slice(&Body);
 
-					let _ = Sender.send(Frame);
-				}
-			}
+							let _ = Sender.send(Frame);
+					
+	},
+
+	Err(_) => {}}
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

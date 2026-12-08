@@ -140,9 +140,13 @@ pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
 pub fn Delete(ExtensionID:&str, Variable:&str) {
 	match Get().lock() {
 		Ok(mut Guard) => {
-			if let Some(Entry) = Guard.get_mut(ExtensionID) {
-				Entry.Mutators.remove(Variable);
-			}
+			match Guard.get_mut(ExtensionID) {
+	Some(Entry) => {
+					Entry.Mutators.remove(Variable);
+			
+	},
+
+	None => {}}
 		},
 
 		Err(_) => {},
@@ -153,9 +157,13 @@ pub fn Delete(ExtensionID:&str, Variable:&str) {
 pub fn Clear(ExtensionID:&str) {
 	match Get().lock() {
 		Ok(mut Guard) => {
-			if let Some(Entry) = Guard.get_mut(ExtensionID) {
-				Entry.Mutators.clear();
-			}
+			match Guard.get_mut(ExtensionID) {
+	Some(Entry) => {
+					Entry.Mutators.clear();
+			
+	},
+
+	None => {}}
 		},
 
 		Err(_) => {},

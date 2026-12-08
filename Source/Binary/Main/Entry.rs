@@ -311,15 +311,23 @@ pub fn Fn() {
 				Ok(Cwd) => {
 					Candidates.push(Cwd.join(".env.Land"));
 
-					if let Some(Parent) = Cwd.parent() {
-						Candidates.push(Parent.join(".env.Land"));
-					}
+					match Cwd.parent() {
+	Some(Parent) => {
+							Candidates.push(Parent.join(".env.Land"));
+					
+	},
+
+	None => {}}
 
 					Candidates.push(Cwd.join(".env.Land.Sample"));
 
-					if let Some(Parent) = Cwd.parent() {
-						Candidates.push(Parent.join(".env.Land.Sample"));
-					}
+					match Cwd.parent() {
+	Some(Parent) => {
+							Candidates.push(Parent.join(".env.Land.Sample"));
+					
+	},
+
+	None => {}}
 				},
 
 				Err(_) => {},

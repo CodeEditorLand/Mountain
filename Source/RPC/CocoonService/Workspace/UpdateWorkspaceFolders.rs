@@ -65,13 +65,17 @@ pub async fn Fn(
 
 			match url::Url::parse(URI) {
 				Ok(Parsed) => {
-					if let Ok(DTO) = WorkspaceFolderStateDTO::New(
+					match WorkspaceFolderStateDTO::New(
 						Parsed,
 						Addition.name.clone(),
 						ExistingCount + Index,
 					) {
-						Folders.push(DTO);
-					}
+	Ok(DTO) => {
+							Folders.push(DTO);
+					
+	},
+
+	Err(_) => {}}
 				},
 
 				Err(_) => {},

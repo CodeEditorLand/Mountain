@@ -403,9 +403,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						.header("ETag", Entry.ETag.as_str())
 						.header("Cache-Control", CacheControl);
 
-					if let Some(Enc) = Encoding {
-						B = B.header("Content-Encoding", Enc);
-					}
+					match Encoding {
+	Some(Enc) => {
+							B = B.header("Content-Encoding", Enc);
+					
+	},
+
+	None => {}}
 
 					return B.body(Body).unwrap_or_else(|_| {
 						build_error_response(500, "Failed to build response")

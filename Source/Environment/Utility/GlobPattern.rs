@@ -27,17 +27,29 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 
 	match Pattern.as_object() {
 		Some(Obj) => {
-			if let Some(P) = Obj.get("pattern").and_then(Value::as_str) {
-				return Some(P.to_string());
-			}
+			match Obj.get("pattern").and_then(Value::as_str) {
+	Some(P) => {
+					return Some(P.to_string());
+			
+	},
 
-			if let Some(P) = Obj.get("value").and_then(Value::as_str) {
-				return Some(P.to_string());
-			}
+	None => {}}
 
-			if let Some(P) = Obj.get("Pattern").and_then(Value::as_str) {
-				return Some(P.to_string());
-			}
+			match Obj.get("value").and_then(Value::as_str) {
+	Some(P) => {
+					return Some(P.to_string());
+			
+	},
+
+	None => {}}
+
+			match Obj.get("Pattern").and_then(Value::as_str) {
+	Some(P) => {
+					return Some(P.to_string());
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},
@@ -63,29 +75,43 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 
 	match Obj.get("baseUri") {
 		Some(B) => {
-			if let Some(S) = B.as_str() {
-				if let Some(Stripped) = S.strip_prefix("file://") {
-					return Some(Stripped.to_string());
-				}
+			match B.as_str() {
+	Some(S) => {
+					match S.strip_prefix("file://") {
+	Some(Stripped) => {
+							return Some(Stripped.to_string());
+					
+	},
 
-				return Some(S.to_string());
-			}
+	None => {}}
 
-			if let Some(P) = B
+					return Some(S.to_string());
+			
+	},
+
+	None => {}}
+
+			match B
 				.as_object()
 				.and_then(|O| O.get("path"))
-				.and_then(Value::as_str)
-			{
-				return Some(P.to_string());
-			}
+				.and_then(Value::as_str) {
+	Some(P) => {
+					return Some(P.to_string());
+			
+	},
 
-			if let Some(P) = B
+	None => {}}
+
+			match B
 				.as_object()
 				.and_then(|O| O.get("fsPath"))
-				.and_then(Value::as_str)
-			{
-				return Some(P.to_string());
-			}
+				.and_then(Value::as_str) {
+	Some(P) => {
+					return Some(P.to_string());
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

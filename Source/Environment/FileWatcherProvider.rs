@@ -151,11 +151,14 @@ impl WatcherState {
 
 						match state_clone.Aliases.lock() {
 							Ok(AliasGuard) => {
-								if let Some(AliasList) = AliasGuard.get(&Handle)
-								{
-									Recipients
-										.extend(AliasList.iter().cloned());
-								}
+								match AliasGuard.get(&Handle) {
+	Some(AliasList) => {
+										Recipients
+											.extend(AliasList.iter().cloned());
+								
+	},
+
+	None => {}}
 							},
 
 							Err(_) => {},
@@ -469,39 +472,43 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				match entries.lock() {
 					Ok(mut guard) => {
-						if let Some(entry) = guard.get_mut(&handle_for_callback)
-						{
-							let now = Instant::now();
+						match guard.get_mut(&handle_for_callback) {
+	Some(entry) => {
+								let now = Instant::now();
 
-							entry.LastSeen.retain(|_, instant| {
-								now.duration_since(*instant)
-									< Duration::from_secs(10)
-							});
+								entry.LastSeen.retain(|_, instant| {
+									now.duration_since(*instant)
+										< Duration::from_secs(10)
+								});
 
-							for path in matched_paths {
-								let key = (path.clone(), kind_tag);
+								for path in matched_paths {
+									let key = (path.clone(), kind_tag);
 
-								let keep = match entry.LastSeen.get(&key) {
-									Some(previous)
-										if now.duration_since(*previous)
-											< DebounceWindow =>
-									{
-										false
-									},
-									_ => {
-										entry.LastSeen.insert(key, now);
+									let keep = match entry.LastSeen.get(&key) {
+										Some(previous)
+											if now.duration_since(*previous)
+												< DebounceWindow =>
+										{
+											false
+										},
+										_ => {
+											entry.LastSeen.insert(key, now);
 
-										true
-									},
-								};
+											true
+										},
+									};
 
-								if keep {
-									final_paths.push(path);
+									if keep {
+										final_paths.push(path);
+									}
 								}
-							}
-						} else {
-							return;
-						}
+						
+	},
+
+	None => {
+								return;
+						
+	}}
 					},
 
 					Err(_) => {
@@ -654,13 +661,17 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 				let mut AliasGuard =
 					state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
 
-				if let Some(AliasList) = AliasGuard.get_mut(&PrimaryHandle) {
-					AliasList.retain(|EntryHandle| EntryHandle != &Handle);
+				match AliasGuard.get_mut(&PrimaryHandle) {
+	Some(AliasList) => {
+						AliasList.retain(|EntryHandle| EntryHandle != &Handle);
 
-					if AliasList.is_empty() {
-						AliasGuard.remove(&PrimaryHandle);
-					}
-				}
+						if AliasList.is_empty() {
+							AliasGuard.remove(&PrimaryHandle);
+						}
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"filewatcher",
