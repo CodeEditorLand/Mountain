@@ -152,14 +152,15 @@ where
 	};
 
 	match Payload {
-	Some(Payload) => {
-			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload).map_err(
-				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
-			);
-	
-	},
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload)
+				.map_err(|Error| {
+					Common::Enum::UserInterfaceInteraction { Reason:Error }
+				});
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"output",
@@ -197,14 +198,15 @@ where
 	};
 
 	match Payload {
-	Some(Payload) => {
-			return Emit(SkyEvent::Enum::OutputReplace.AsStr(), Payload).map_err(
-				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
-			);
-	
-	},
+		Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReplace.AsStr(), Payload)
+				.map_err(|Error| {
+					Common::Enum::UserInterfaceInteraction { Reason:Error }
+				});
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"output",
@@ -240,14 +242,14 @@ where
 	};
 
 	match Payload {
-	Some(Payload) => {
+		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
 				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
 			);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"output",
@@ -260,6 +262,7 @@ where
 
 #[cfg(test)]
 mod Test {
+
 	use std::time::Duration;
 
 	use serde_json::Value;

@@ -26,7 +26,8 @@
 //! - [`Webviews`]: Webview panel state
 //! - [`WorkingCopy`]: Working copy (unsaved/backup) state
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Debug session state.
 pub mod Debug;

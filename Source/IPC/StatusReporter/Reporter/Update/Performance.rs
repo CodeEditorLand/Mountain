@@ -24,10 +24,8 @@ use crate::{
 };
 
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-	let Server = Reporter
-		.ipc_server
-		.as_ref()
-		.ok_or("IPC Server not set".to_string())?;
+	let Server =
+		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Stats = Server.get_connection_stats().await.unwrap_or_default();
 
@@ -79,8 +77,8 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	dev_log!(
 		"lifecycle",
-		"[StatusReporter] Performance metrics updated: {:.2} msg/s, \
-		 {:.2}ms latency",
+		"[StatusReporter] Performance metrics updated: {:.2} msg/s, {:.2}ms \
+		 latency",
 		Metrics.messages_per_second,
 		Metrics.average_latency_ms
 	);
@@ -148,10 +146,8 @@ fn Average(Reporter:&Struct) -> f64 {
 		.map(|Message| Message.average_processing_time_ms)
 		.sum();
 
-	let Count = Recent
-		.iter()
-		.flat_map(|Report| &Report.recent_messages)
-		.count();
+	let Count =
+		Recent.iter().flat_map(|Report| &Report.recent_messages).count();
 
 	Total / Count.max(1) as f64
 }

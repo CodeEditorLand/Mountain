@@ -148,17 +148,18 @@ impl DiagnosticsState {
 		let mut guard = self.DiagnosticsMap.lock();
 
 		match guard.get_mut(owner) {
-	Some(resources) => {
+			Some(resources) => {
 				resources.remove(resource);
 
 				dev_log!(
 					"extensions",
-					"[DiagnosticsState] Diagnostics cleared for owner and resource"
+					"[DiagnosticsState] Diagnostics cleared for owner and \
+					 resource"
 				);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Clears all diagnostics.

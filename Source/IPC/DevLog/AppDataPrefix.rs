@@ -19,12 +19,12 @@ static RETRY:Mutex<bool> = Mutex::new(true);
 
 pub fn Fn() -> Option<&'static str> {
 	match RESOLVED.get() {
-	Some(S) => {
+		Some(S) => {
 			return Some(S.as_str());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Fast-path: guard without taking the mutex if we already have a result.
 	let Ok(mut Guard) = RETRY.try_lock() else {
@@ -36,16 +36,16 @@ pub fn Fn() -> Option<&'static str> {
 	}
 
 	match DetectAppDataPrefix() {
-	Some(Prefix) => {
+		Some(Prefix) => {
 			// RESOLVED may already be set by a concurrent caller - that's fine.
 			let _ = RESOLVED.set(Prefix);
 
 			*Guard = false;
 			return RESOLVED.get().map(String::as_str);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Not found yet - leave RETRY=true so the next write retries.
 	None
@@ -114,13 +114,15 @@ fn DetectAppDataPrefix() -> Option<String> {
 	let mut FirstMatchingMountain:Option<String> = None;
 
 	match std::fs::read_dir(&Base) {
-	Ok(Entries) => {
+		Ok(Entries) => {
 			for Entry in Entries.flatten() {
 				let Name = Entry.file_name();
 
 				let Name = Name.to_string_lossy().into_owned();
 
-				if !Name.starts_with("land.editor.") || !Name.contains("mountain") {
+				if !Name.starts_with("land.editor.")
+					|| !Name.contains("mountain")
+				{
 					continue;
 				}
 
@@ -132,10 +134,10 @@ fn DetectAppDataPrefix() -> Option<String> {
 					FirstMatchingMountain = Some(format!("{}/{}", Base, Name));
 				}
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	FirstMatchingMountain
 }

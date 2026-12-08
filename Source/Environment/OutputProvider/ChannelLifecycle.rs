@@ -42,7 +42,7 @@ pub(super) async fn register_channel(
 
 	// Validate language identifier length if provided
 	match language_identifier {
-	Some(ref lang_id) => {
+		Some(ref lang_id) => {
 			if lang_id.len() > 64 {
 				return Err(Common::Enum::InvalidArgument {
 					ArgumentName:"LanguageIdentifier".into(),
@@ -51,10 +51,10 @@ pub(super) async fn register_channel(
 						.into(),
 				});
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let channel_identifier = name.clone();
 

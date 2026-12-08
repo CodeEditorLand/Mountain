@@ -759,10 +759,11 @@ impl MountainService for MountainVinegRPCService {
 		}
 
 		match self.ValidateRequest(&RequestData) {
-	Err(status) => {
+			Err(status) => {
 				dev_log!(
 					"grpc",
-					"warn: [MountainVinegRPCService] Request validation failed: {}",
+					"warn: [MountainVinegRPCService] Request validation \
+					 failed: {}",
 					status
 				);
 
@@ -777,10 +778,10 @@ impl MountainService for MountainVinegRPCService {
 					status.message().to_string(),
 					ErrorData,
 				)));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		// Skip the serde parse (and its `Value` tree allocation) for the
 		// empty / trivially-empty parameter payloads that fire-and-forget
@@ -1152,17 +1153,17 @@ impl MountainService for MountainVinegRPCService {
 			| "window.disposeTextEditorDecorationType" => {
 				::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
 					self,
-
 					&MethodName,
-
 					&Parameter,
 				)
 				.await;
 			},
 
 			"window.setTextEditorDecorations" => {
-				::Vine::Server::Notification::SetTextEditorDecorations::Fn(self, &Parameter)
-					.await;
+				::Vine::Server::Notification::SetTextEditorDecorations::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"window.applyTextEdits" => {
@@ -1311,7 +1312,10 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"register_scm_provider" => {
-				::Vine::Server::Notification::RegisterScmProvider::Fn(self, &Parameter).await;
+				::Vine::Server::Notification::RegisterScmProvider::Fn(
+					self, &Parameter,
+				)
+				.await;
 			},
 
 			"register_scm_resource_group" => {
@@ -1789,17 +1793,18 @@ impl MountainService for MountainVinegRPCService {
 				let EventName = format!("cocoon:{}", SanitizedMethod);
 
 				match self.ApplicationHandle.emit(&EventName, &Parameter) {
-	Err(Error) => {
+					Err(Error) => {
 						dev_log!(
 							"grpc",
-							"warn: [MountainVinegRPCService] Failed to emit {}: {}",
+							"warn: [MountainVinegRPCService] Failed to emit \
+							 {}: {}",
 							EventName,
 							Error
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			},
 		}
 

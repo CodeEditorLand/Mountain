@@ -38,7 +38,7 @@ pub(crate) async fn route(
 
 		"search:cancel" => {
 			match Arguments.first().and_then(|V| V.as_u64()) {
-	Some(SearchID) => {
+				Some(SearchID) => {
 					let Flags = &RunTime
 						.Environment
 						.ApplicationState
@@ -55,10 +55,15 @@ pub(crate) async fn route(
 						.Feature
 						.ActiveSearches;
 
-					if let Some((_, Handle)) = ActiveSearches.remove(&SearchID) {
+					if let Some((_, Handle)) = ActiveSearches.remove(&SearchID)
+					{
 						Handle.abort();
 
-						dev_log!("search", "search:cancel aborted id={}", SearchID);
+						dev_log!(
+							"search",
+							"search:cancel aborted id={}",
+							SearchID
+						);
 					} else {
 						dev_log!(
 							"search",
@@ -66,13 +71,12 @@ pub(crate) async fn route(
 							SearchID
 						);
 					}
-			
-	},
+				},
 
-	None => {
+				None => {
 					dev_log!("search", "search:cancel (no id, ignoring)");
-			
-	}}
+				},
+			}
 
 			Some(Ok(Value::Null))
 		},

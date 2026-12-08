@@ -101,7 +101,7 @@ pub(crate) async fn Fn(
 
 	// Get the IPC server instance from application state
 	match app_handle.try_state::<TauriIPCServer>() {
-	Some(ipc_server) => {
+		Some(ipc_server) => {
 			// Envelope-level cancellation. A `Cancel` variant is keyed by the
 			// request's existing CorrelationID and is acknowledged with a
 			// cancelled completion instead of being dispatched to a handler.
@@ -133,8 +133,8 @@ pub(crate) async fn Fn(
 						Err(e) => {
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] settled registry poisoned \
-								 ({}) - degrading",
+								"warn: [TauriIPCServer] settled registry \
+								 poisoned ({}) - degrading",
 								e
 							);
 
@@ -143,14 +143,14 @@ pub(crate) async fn Fn(
 					};
 
 					if Guard.contains(Key) {
-						// Consume the tombstone: a genuinely late cancel has now
-						// been handled, so the entry need not live forever.
+						// Consume the tombstone: a genuinely late cancel has
+						// now been handled, so the entry need not live forever.
 						Guard.remove(Key);
 
 						dev_log!(
 							"ipc",
-							"warn: [TauriIPCServer] cancel for {} arrived after \
-							 settle - ignoring",
+							"warn: [TauriIPCServer] cancel for {} arrived \
+							 after settle - ignoring",
 							ID
 						);
 
@@ -166,8 +166,8 @@ pub(crate) async fn Fn(
 						Err(e) => {
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] cancel registry poisoned \
-								 ({}) - degrading",
+								"warn: [TauriIPCServer] cancel registry \
+								 poisoned ({}) - degrading",
 								e
 							);
 
@@ -191,12 +191,13 @@ pub(crate) async fn Fn(
 					Guard.insert((*Key).clone());
 				}
 
-				// Hand the cancel to the invoke side. `IPC::Cancellation::Consume`
-				// takes the in-flight entry for this id and fires the family's own
-				// stop verb - `search:cancel` for a ripgrep walk, `git:cancel` for
+				// Hand the cancel to the invoke side.
+				// `IPC::Cancellation::Consume` takes the in-flight entry for
+				// this id and fires the family's own stop verb -
+				// `search:cancel` for a ripgrep walk, `git:cancel` for
 				// a spawned subprocess. A request that was admitted but has no
-				// cooperative stop is flagged and finishes; the completion below
-				// still settles the caller so it cannot hang.
+				// cooperative stop is flagged and finishes; the completion
+				// below still settles the caller so it cannot hang.
 				let Stopped = crate::IPC::Cancellation::Consume(
 					&app_handle,
 					&Message.channel,
@@ -208,8 +209,8 @@ pub(crate) async fn Fn(
 					true => {
 						dev_log!(
 							"ipc",
-							"[TauriIPCServer] cancel for {} reached the in-flight \
-							 handler",
+							"[TauriIPCServer] cancel for {} reached the \
+							 in-flight handler",
 							ID
 						);
 					},
@@ -218,7 +219,8 @@ pub(crate) async fn Fn(
 						dev_log!(
 							"ipc",
 							"warn: [TauriIPCServer] cancel for {} has no \
-							 in-flight handler - tombstoned for the next request",
+							 in-flight handler - tombstoned for the next \
+							 request",
 							ID
 						);
 					},
@@ -261,7 +263,8 @@ pub(crate) async fn Fn(
 			}
 
 			// Advanced security: Validate permissions before processing
-			if let Err(e) = ipc_server.validate_message_permissions(&Message).await
+			if let Err(e) =
+				ipc_server.validate_message_permissions(&Message).await
 			{
 				dev_log!(
 					"ipc",
@@ -294,9 +297,9 @@ pub(crate) async fn Fn(
 			let result = ipc_server.IncomingMessage(Message.clone()).await;
 
 			// D27: mark this (channel, correlation id) as settled on the owning
-			// server, and clear any stale cancel tombstone for the same key so a
-			// caller reusing an id within the channel is not suppressed by a prior
-			// cancel.
+			// server, and clear any stale cancel tombstone for the same key so
+			// a caller reusing an id within the channel is not suppressed by a
+			// prior cancel.
 			if let Some(ID) = CorrelationIDOf(&Message) {
 				if let Some(Key) = RegistryKey(&Message, &ID) {
 					match ipc_server.cancel_registry.lock() {
@@ -307,8 +310,8 @@ pub(crate) async fn Fn(
 						Err(e) => {
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] cancel registry poisoned \
-								 ({}) - degrading on settle",
+								"warn: [TauriIPCServer] cancel registry \
+								 poisoned ({}) - degrading on settle",
 								e
 							);
 						},
@@ -321,8 +324,8 @@ pub(crate) async fn Fn(
 							if !Guard.insert(Key) {
 								dev_log!(
 									"ipc",
-									"warn: [TauriIPCServer] duplicate settle for \
-									 {} - degrading",
+									"warn: [TauriIPCServer] duplicate settle \
+									 for {} - degrading",
 									ID
 								);
 							}
@@ -331,8 +334,8 @@ pub(crate) async fn Fn(
 						Err(e) => {
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] settled registry poisoned \
-								 ({}) - degrading on settle",
+								"warn: [TauriIPCServer] settled registry \
+								 poisoned ({}) - degrading on settle",
 								e
 							);
 						},
@@ -352,11 +355,8 @@ pub(crate) async fn Fn(
 				.await;
 
 			result
-	
-	},
+		},
 
-	None => {
-			Err("IPC Server not found in application state".to_string())
-	
-	}}
+		None => Err("IPC Server not found in application state".to_string()),
+	}
 }

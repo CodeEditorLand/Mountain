@@ -7,7 +7,8 @@
 //! (`CheckForUpdates`, `DownloadUpdate`, etc.) are preserved
 //! so the front-end `invoke()` calls don't change.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod AirClientWrapper;
 

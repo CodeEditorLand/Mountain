@@ -26,6 +26,8 @@ pub async fn mountain_start_service_discovery(
 	match app_handle.try_state::<Reporter>() {
 		Some(StatusReporter) => Start::Discovery::Fn(&StatusReporter).await,
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

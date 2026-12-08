@@ -257,8 +257,9 @@ pub(crate) async fn Fn(
 			StartedMethod,
 			json!([StartedSession]),
 		)
-		.await {
-	Err(error) => {
+		.await
+	{
+		Err(error) => {
 			dev_log!(
 				"exthost",
 				"warn: [DebugProvider] StartDebugging notification failed for \
@@ -266,10 +267,10 @@ pub(crate) async fn Fn(
 				SessionID,
 				error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// Sky-side debug viewlet observers consume this stream so the
 	// debug toolbar / call stack panel light up without waiting on

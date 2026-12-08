@@ -23,12 +23,12 @@ pub fn Fn(
 
 	if !Title.is_empty() {
 		match ApplicationHandle.get_webview_window("main") {
-	Some(Win) => {
+			Some(Win) => {
 				let _ = Win.set_title(&Title);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	Ok(Value::Null)

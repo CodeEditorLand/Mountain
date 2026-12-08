@@ -18,15 +18,15 @@ use serde_json::Value;
 /// - Object with `Pattern` field (PascalCase variant).
 pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 	match Pattern.as_str() {
-	Some(S) => {
+		Some(S) => {
 			return Some(S.to_string());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Pattern.as_object() {
-	Some(Obj) => {
+		Some(Obj) => {
 			if let Some(P) = Obj.get("pattern").and_then(Value::as_str) {
 				return Some(P.to_string());
 			}
@@ -38,10 +38,10 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 			if let Some(P) = Obj.get("Pattern").and_then(Value::as_str) {
 				return Some(P.to_string());
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	None
 }
@@ -54,15 +54,15 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 	let Obj = Pattern.as_object()?;
 
 	match Obj.get("base").and_then(Value::as_str) {
-	Some(B) => {
+		Some(B) => {
 			return Some(B.to_string());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Obj.get("baseUri") {
-	Some(B) => {
+		Some(B) => {
 			if let Some(S) = B.as_str() {
 				if let Some(Stripped) = S.strip_prefix("file://") {
 					return Some(Stripped.to_string());
@@ -71,21 +71,25 @@ pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 				return Some(S.to_string());
 			}
 
-			if let Some(P) =
-				B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
+			if let Some(P) = B
+				.as_object()
+				.and_then(|O| O.get("path"))
+				.and_then(Value::as_str)
 			{
 				return Some(P.to_string());
 			}
 
-			if let Some(P) =
-				B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
+			if let Some(P) = B
+				.as_object()
+				.and_then(|O| O.get("fsPath"))
+				.and_then(Value::as_str)
 			{
 				return Some(P.to_string());
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	None
 }

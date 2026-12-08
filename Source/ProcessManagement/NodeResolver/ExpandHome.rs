@@ -6,14 +6,14 @@ use std::path::PathBuf;
 /// Public entry point for this module.
 pub fn Fn(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
-	Some(Stripped) => {
+		Some(Stripped) => {
 			if let Ok(Home) = std::env::var("HOME") {
 				return PathBuf::from(Home).join(Stripped);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	PathBuf::from(Raw)
 }

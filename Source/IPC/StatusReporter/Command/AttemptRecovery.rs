@@ -26,6 +26,8 @@ pub async fn mountain_attempt_recovery(
 	match app_handle.try_state::<Reporter>() {
 		Some(StatusReporter) => Attempt::Recovery::Fn(&StatusReporter).await,
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

@@ -263,29 +263,24 @@ impl DocumentStateDTO {
 			);
 
 			self.Lines = ApplyDeltaChanges(&self.Lines, &self.EOL, &RPCChange);
-		} else match ChangesValue.as_str() {
-	Some(FullText) => {
-				// If it's not deltas, check if it's a full text replacement.
-				let (NewLines, NewEOL) = AnalyzeTextLinesAndEOL(FullText);
+		} else if let Some(FullText) = ChangesValue.as_str() {
+			// If it's not deltas, check if it's a full text replacement.
+			let (NewLines, NewEOL) = AnalyzeTextLinesAndEOL(FullText);
 
-				self.Lines = NewLines;
+			self.Lines = NewLines;
 
-				self.EOL = NewEOL;
-		
-	},
+			self.EOL = NewEOL;
+		} else {
+			return Err(Common::Enum::InvalidArgument {
+				ArgumentName:"ChangesValue".into(),
 
-	None => {
-				return Err(Common::Enum::InvalidArgument {
-					ArgumentName:"ChangesValue".into(),
-
-					Reason:format!(
-						"Invalid change format for {}: expected string or \
-						 RPCModelContentChangeDTO array.",
-						self.URI
-					),
-				});
-		
-	}}
+				Reason:format!(
+					"Invalid change format for {}: expected string or \
+					 RPCModelContentChangeDTO array.",
+					self.URI
+				),
+			});
+		}
 
 		// Update metadata after changes have been applied.
 		self.Version = NewVersion;
@@ -466,7 +461,8 @@ mod Test {
 		let URI = Url::parse("file:///test/stale.txt").unwrap();
 
 		let mut Document =
-			DocumentStateDTO::Create(URI, None, "alpha\nbeta".to_string()).unwrap();
+			DocumentStateDTO::Create(URI, None, "alpha\nbeta".to_string())
+				.unwrap();
 
 		let Outcome = Document
 			.ApplyChanges(Document.Version, &json!("gamma"), true)
@@ -488,27 +484,27 @@ mod Test {
 	fn document_state_tracks_dirty_state_from_change_flags() {
 		let URI = Url::parse("file:///test/dirty.txt").unwrap();
 
-		let mut Document = DocumentStateDTO::Create(URI, None, "alpha".to_string()).unwrap();
+		let mut Document =
+			DocumentStateDTO::Create(URI, None, "alpha".to_string()).unwrap();
 
 		assert!(!Document.IsDirty);
 
-		let CleanOutcome = Document
-			.ApplyChanges(2, &json!("alpha"), false)
-			.unwrap();
+		let CleanOutcome =
+			Document.ApplyChanges(2, &json!("alpha"), false).unwrap();
 
 		assert_eq!(CleanOutcome, ApplyOutcome::Applied);
 
 		assert!(!Document.IsDirty);
 
-		let DirtyOutcome = Document
-			.ApplyChanges(3, &json!("alpha beta"), true)
-			.unwrap();
+		let DirtyOutcome =
+			Document.ApplyChanges(3, &json!("alpha beta"), true).unwrap();
 
 		assert_eq!(DirtyOutcome, ApplyOutcome::Applied);
 
 		assert!(Document.IsDirty);
 
-		let UndoOutcome = Document.ApplyChanges(4, &json!("alpha"), false).unwrap();
+		let UndoOutcome =
+			Document.ApplyChanges(4, &json!("alpha"), false).unwrap();
 
 		assert_eq!(UndoOutcome, ApplyOutcome::Applied);
 

@@ -45,14 +45,15 @@ pub(super) async fn get_matching_provider(
 		.cloned();
 
 	match document {
-	Some(doc) => {
+		Some(doc) => {
 			// Simplified selector matching - match on language identifier
 			for provider in providers.values() {
 				if provider.ProviderType == feature_type {
 					if let Some(selector_array) = provider.Selector.as_array() {
 						for selector in selector_array {
-							if let Some(lang) =
-								selector.get("language").and_then(|l| l.as_str())
+							if let Some(lang) = selector
+								.get("language")
+								.and_then(|l| l.as_str())
 							{
 								if lang == doc.LanguageIdentifier {
 									dev_log!(
@@ -70,10 +71,10 @@ pub(super) async fn get_matching_provider(
 					}
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"extensions",
@@ -96,8 +97,10 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 
 	mut provider_arguments:Value,
 ) -> Result<Option<TResponse>, Common::Enum> {
-	match get_matching_provider(environment, document_uri, provider_type).await? {
-	Some(provider) => {
+	match get_matching_provider(environment, document_uri, provider_type)
+		.await?
+	{
+		Some(provider) => {
 			let rpc_method =
 				format!("$provide{}", provider.ProviderType.to_string());
 
@@ -108,7 +111,8 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 				provider_arguments.as_array_mut().ok_or_else(|| {
 					Common::Enum::InvalidArgument {
 						argument_name:"ProviderArguments".into(),
-						reason:"Expected provider arguments to be a JSON array."
+						reason:"Expected provider arguments to be a JSON \
+						        array."
 							.into(),
 					}
 				})?;
@@ -120,7 +124,8 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 
 			let final_arguments = json!(final_arguments_vector);
 
-			let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
+			let ipc_provider:Arc<dyn IPC::Provider::Trait> =
+				environment.Require();
 
 			let response = ipc_provider
 				.SendRequestToSideCar(
@@ -143,11 +148,8 @@ pub(super) async fn invoke_provider<TResponse:serde::de::DeserializeOwned>(
 					),
 				}
 			})
-	
-	},
+		},
 
-	None => {
-			Ok(None)
-	
-	}}
+		None => Ok(None),
+	}
 }

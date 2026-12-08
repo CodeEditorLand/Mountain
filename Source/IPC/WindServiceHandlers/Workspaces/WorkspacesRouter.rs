@@ -85,8 +85,9 @@ pub(crate) async fn route(
 				MutateRecentlyOpened(|List| {
 					match List
 						.get_mut("workspaces")
-						.and_then(|V| V.as_array_mut()) {
-	Some(Workspaces) => {
+						.and_then(|V| V.as_array_mut())
+					{
+						Some(Workspaces) => {
 							Workspaces.retain(|Entry| {
 								Entry
 									.get("uri")
@@ -94,13 +95,13 @@ pub(crate) async fn route(
 									.unwrap_or("")
 									!= URI
 							});
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					match List.get_mut("files").and_then(|V| V.as_array_mut()) {
-	Some(Files) => {
+						Some(Files) => {
 							Files.retain(|Entry| {
 								Entry
 									.get("uri")
@@ -108,10 +109,10 @@ pub(crate) async fn route(
 									.unwrap_or("")
 									!= URI
 							});
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				});
 			}
 
@@ -158,7 +159,7 @@ pub(crate) async fn route(
 						let File = Entry.get("fileUri").cloned();
 
 						match Folder.and_then(|V| v_str(&V)) {
-	Some(FolderURI) => {
+							Some(FolderURI) => {
 								MergedWorkspaces.retain(|E| {
 									E.get("uri")
 										.and_then(|V| V.as_str())
@@ -177,13 +178,13 @@ pub(crate) async fn route(
 								}
 
 								MergedWorkspaces.insert(0, Value::Object(Item));
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 
 						match File.and_then(|V| v_str(&V)) {
-	Some(FileURI) => {
+							Some(FileURI) => {
 								MergedFiles.retain(|E| {
 									E.get("uri")
 										.and_then(|V| V.as_str())
@@ -196,10 +197,10 @@ pub(crate) async fn route(
 								Item.insert("uri".into(), json!(FileURI));
 
 								MergedFiles.insert(0, Value::Object(Item));
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 					}
 
 					// Cap at 50 each - matches VS Code's default.
@@ -264,7 +265,7 @@ pub(crate) async fn route(
 			let Folders = Workspace.GetWorkspaceFolders();
 
 			match Folders.first() {
-	Some(First) => {
+				Some(First) => {
 					use std::{
 						collections::hash_map::DefaultHasher,
 						hash::{Hash, Hasher},
@@ -281,13 +282,10 @@ pub(crate) async fn route(
 						"configPath": Value::Null,
 						"uri": First.URI.to_string(),
 					})))
-			
-	},
+				},
 
-	None => {
-					Some(Ok(Value::Null))
-			
-	}}
+				None => Some(Ok(Value::Null)),
+			}
 		},
 
 		// Workspace display name (delegates to LabelGetWorkspace)

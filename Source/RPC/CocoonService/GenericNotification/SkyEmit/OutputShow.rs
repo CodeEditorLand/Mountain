@@ -16,13 +16,14 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.OutputChannels
 		.OutputChannels
 		.lock()
-		.get_mut(&Channel) {
-	Some(Entry) => {
+		.get_mut(&Channel)
+	{
+		Some(Entry) => {
 			Entry.SetVisibility(true);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

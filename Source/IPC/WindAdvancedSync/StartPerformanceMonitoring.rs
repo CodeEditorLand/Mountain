@@ -76,16 +76,17 @@ where
 	};
 
 	match Payload {
-	Some(Payload) => {
+		Some(Payload) => {
 			let _ = Emit("mountain_performance_update", Payload);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 }
 
 #[cfg(test)]
 mod Test {
+
 	use std::{
 		sync::{Arc, Mutex},
 		time::Duration,

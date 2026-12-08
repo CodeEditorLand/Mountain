@@ -196,6 +196,7 @@ use super::{
 		Workbench::Fn as WorkbenchConfiguration,
 	},
 	Keybinding::Router::route as KeybindingRoute,
+	Model::ModelUpdateContent::ContentReplacedEventData,
 	Storage::{
 		StorageDelete::Fn as StorageDelete,
 		StorageGet::Fn as StorageGet,
@@ -219,8 +220,6 @@ use crate::{
 	dev_log,
 };
 
-use super::Model::ModelUpdateContent::ContentReplacedEventData;
-
 fn cocoon_payload(args:Vec<Value>) -> Value {
 	match args.len() {
 		0 => Value::Null,
@@ -237,7 +236,9 @@ fn cocoon_payload(args:Vec<Value>) -> Value {
 /// disk", so the event carries that flag. A URI Mountain does not track is
 /// not known to be dirty - claiming otherwise is a literal, not state.
 fn ContentChangedIsDirty(
-	Document:Option<&crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO>,
+	Document:Option<
+		&crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
+	>,
 ) -> bool {
 	Document.map(|D| D.IsDirty).unwrap_or(false)
 }
@@ -2340,7 +2341,8 @@ pub async fn mountain_ipc_invoke(
 
 								Document.IsDirty = true;
 
-								let IsDirty = ContentChangedIsDirty(Some(&Document));
+								let IsDirty =
+									ContentChangedIsDirty(Some(&Document));
 
 								RunTime
 									.Environment
@@ -2814,8 +2816,9 @@ pub async fn mountain_ipc_invoke(
 						.Contributes
 						.as_ref()
 						.and_then(|C| C.get("languages"))
-						.and_then(Value::as_array) {
-	Some(Contributed) => {
+						.and_then(Value::as_array)
+					{
+						Some(Contributed) => {
 							for Entry in Contributed {
 								if let Some(ID) =
 									Entry.get("id").and_then(Value::as_str)
@@ -2823,10 +2826,10 @@ pub async fn mountain_ipc_invoke(
 									Languages.push(ID.to_string());
 								}
 							}
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 
 				Languages.sort();
@@ -3392,11 +3395,10 @@ pub fn register_wind_ipc_handlers(
 #[cfg(test)]
 mod Test {
 
-	use super::*;
-
-	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
-
 	use url::Url;
+
+	use super::*;
+	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
 
 	/// A Sky content push must report the stored document's dirty state.
 	///
@@ -3413,7 +3415,8 @@ mod Test {
 		let Uri = Url::parse("file:///tmp/content-changed.rs").expect("uri");
 
 		let mut Document =
-			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string()).expect("document");
+			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string())
+				.expect("document");
 
 		assert!(!ContentChangedIsDirty(Some(&Document)), "clean document");
 

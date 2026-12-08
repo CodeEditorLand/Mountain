@@ -185,7 +185,7 @@ impl Testing::Controller::Trait for MountainEnvironment {
 			})?;
 
 		match &ControllerState.SideCarIdentifier {
-	Some(SideCarIdentifier) => {
+			Some(SideCarIdentifier) => {
 				Self::RunProxiedTests(
 					self,
 					SideCarIdentifier,
@@ -193,10 +193,9 @@ impl Testing::Controller::Trait for MountainEnvironment {
 					TestRunRequest,
 				)
 				.await?;
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"extensions",
 					"warn: [TestProvider] Native test controllers not yet \
@@ -210,8 +209,8 @@ impl Testing::Controller::Trait for MountainEnvironment {
 					TestRunStatus::Enum::Skipped,
 				)
 				.await;
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -259,34 +258,41 @@ impl MountainEnvironment {
 		.await
 		{
 			Ok(Response) => {
-				match serde_json::from_value::<Vec<TestResult::Struct>>(Response) {
-	Ok(Results) => {
-						let _ =
-							Self::StoreTestResults(self, RunIdentifier, Results)
-								.await;
+				match serde_json::from_value::<Vec<TestResult::Struct>>(
+					Response,
+				) {
+					Ok(Results) => {
+						let _ = Self::StoreTestResults(
+							self,
+							RunIdentifier,
+							Results,
+						)
+						.await;
 
 						let FinalStatus =
 							Self::CalculateRunStatus(self, RunIdentifier).await;
 
-						let _ =
-							Self::UpdateRunStatus(self, RunIdentifier, FinalStatus)
-								.await;
+						let _ = Self::UpdateRunStatus(
+							self,
+							RunIdentifier,
+							FinalStatus,
+						)
+						.await;
 
 						dev_log!(
 							"extensions",
-							"[TestProvider] Test run '{}' completed with status \
-							 {:?}",
+							"[TestProvider] Test run '{}' completed with \
+							 status {:?}",
 							RunIdentifier,
 							FinalStatus
 						);
-				
-	},
+					},
 
-	Err(_) => {
+					Err(_) => {
 						dev_log!(
 							"extensions",
-							"error: [TestProvider] Failed to parse test results \
-							 for run '{}'",
+							"error: [TestProvider] Failed to parse test \
+							 results for run '{}'",
 							RunIdentifier
 						);
 
@@ -296,8 +302,8 @@ impl MountainEnvironment {
 							TestRunStatus::Enum::Errored,
 						)
 						.await;
-				
-	}}
+					},
+				}
 
 				Ok(())
 			},
@@ -331,7 +337,7 @@ impl MountainEnvironment {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
 		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
-	Some(TestRunRecord) => {
+			Some(TestRunRecord) => {
 				TestRunRecord.Status = Status;
 
 				drop(StateGuard);
@@ -351,15 +357,14 @@ impl MountainEnvironment {
 					})?;
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				})
-		
-	}}
+			},
+		}
 	}
 
 	async fn StoreTestResults(
@@ -372,7 +377,7 @@ impl MountainEnvironment {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
 		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
-	Some(TestRunRecord) => {
+			Some(TestRunRecord) => {
 				for Result in Results {
 					TestRunRecord
 						.Results
@@ -380,15 +385,14 @@ impl MountainEnvironment {
 				}
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				})
-		
-	}}
+			},
+		}
 	}
 
 	async fn CalculateRunStatus(
@@ -399,7 +403,7 @@ impl MountainEnvironment {
 		let StateGuard = self.ApplicationState.TestProviderState.read();
 
 		match StateGuard.ActiveRuns.get(RunIdentifier) {
-	Some(TestRunRecord) => {
+			Some(TestRunRecord) => {
 				if TestRunRecord.Results.is_empty() {
 					TestRunStatus::Enum::Passed
 				} else {
@@ -421,12 +425,9 @@ impl MountainEnvironment {
 						TestRunStatus::Enum::Passed
 					}
 				}
-		
-	},
+			},
 
-	None => {
-				TestRunStatus::Enum::Errored
-		
-	}}
+			None => TestRunStatus::Enum::Errored,
+		}
 	}
 }

@@ -150,14 +150,16 @@ impl WatcherState {
 						let mut Recipients:Vec<String> = vec![Handle.clone()];
 
 						match state_clone.Aliases.lock() {
-	Ok(AliasGuard) => {
-								if let Some(AliasList) = AliasGuard.get(&Handle) {
-									Recipients.extend(AliasList.iter().cloned());
+							Ok(AliasGuard) => {
+								if let Some(AliasList) = AliasGuard.get(&Handle)
+								{
+									Recipients
+										.extend(AliasList.iter().cloned());
 								}
-						
-	},
+							},
 
-	Err(_) => {}}
+							Err(_) => {},
+						}
 
 						for RecipientHandle in Recipients {
 							let payload = json!({
@@ -172,22 +174,23 @@ impl WatcherState {
 									"$fileWatcher:event".to_string(),
 									payload.clone(),
 								)
-								.await {
-	Err(error) => {
+								.await
+							{
+								Err(error) => {
 									dev_log!(
 										"filewatcher",
-										"warn: [FileWatcherProvider] Failed to \
-										 forward event handle={} kind={} \
+										"warn: [FileWatcherProvider] Failed \
+										 to forward event handle={} kind={} \
 										 path={:?}: {:?}",
 										RecipientHandle,
 										Kind.AsString(),
 										Path,
 										error
 									);
-							
-	},
+								},
 
-	Ok(_) => {}}
+								Ok(_) => {},
+							}
 
 							// Dual-emit to Wind/Sky so the Explorer tree,
 							// search index, and any other webview-side
@@ -198,20 +201,20 @@ impl WatcherState {
 							// each get their own emit so per-handle
 							// listeners on the Sky side fire correctly.
 							match env_clone.ApplicationHandle.emit(
-									SkyEvent::Enum::VFSFileChange.AsStr(),
-									&payload,
-								) {
-	Err(Error) => {
+								SkyEvent::Enum::VFSFileChange.AsStr(),
+								&payload,
+							) {
+								Err(Error) => {
 									dev_log!(
 										"filewatcher",
 										"warn: [FileWatcherProvider] \
 										 sky://vfs/fileChange emit failed: {}",
 										Error
 									);
-							
-	},
+								},
 
-	Ok(_) => {}}
+								Ok(_) => {},
+							}
 						}
 					}
 				});
@@ -368,7 +371,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 				state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
 
 			match DedupGuard.get(&DedupKeyValue).cloned() {
-	Some(PrimaryHandle) => {
+				Some(PrimaryHandle) => {
 					drop(DedupGuard);
 
 					let mut AliasGuard =
@@ -388,8 +391,8 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 					dev_log!(
 						"filewatcher",
-						"[FileWatcherProvider] dedup hit; handle={} aliased to \
-						 primary={} root={} pattern={:?}",
+						"[FileWatcherProvider] dedup hit; handle={} aliased \
+						 to primary={} root={} pattern={:?}",
 						Handle,
 						PrimaryHandle,
 						Root.display(),
@@ -397,10 +400,10 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 					);
 
 					return Ok(());
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// First registration for this triple. The DedupIndex insert
@@ -465,8 +468,9 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 					Vec::with_capacity(matched_paths.len());
 
 				match entries.lock() {
-	Ok(mut guard) => {
-						if let Some(entry) = guard.get_mut(&handle_for_callback) {
+					Ok(mut guard) => {
+						if let Some(entry) = guard.get_mut(&handle_for_callback)
+						{
 							let now = Instant::now();
 
 							entry.LastSeen.retain(|_, instant| {
@@ -498,13 +502,12 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 						} else {
 							return;
 						}
-				
-	},
+					},
 
-	Err(_) => {
+					Err(_) => {
 						return;
-				
-	}}
+					},
+				}
 
 				for path in final_paths {
 					let _ = sender.send(
@@ -558,14 +561,14 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 				drop(guard);
 
 				match state.DedupIndex.lock() {
-	Ok(mut DedupGuard) => {
+					Ok(mut DedupGuard) => {
 						DedupGuard
 							.entry(DedupKeyValue.clone())
 							.or_insert_with(|| Handle.clone());
-				
-	},
+					},
 
-	Err(_) => {}}
+					Err(_) => {},
+				}
 
 				dev_log!(
 					"filewatcher",
@@ -647,7 +650,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		};
 
 		match MaybePrimary {
-	Some(PrimaryHandle) => {
+			Some(PrimaryHandle) => {
 				let mut AliasGuard =
 					state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
 
@@ -661,16 +664,17 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
-					"[FileWatcherProvider] Unregistered alias handle={} primary={}",
+					"[FileWatcherProvider] Unregistered alias handle={} \
+					 primary={}",
 					Handle,
 					PrimaryHandle
 				);
 
 				return Ok(());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Step 2: primary removal. Drop the OS watcher and clear the
 		// dedup index entry. Any still-aliased handles are left dangling -

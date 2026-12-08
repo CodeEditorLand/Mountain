@@ -89,13 +89,14 @@ pub(crate) async fn route(
 			);
 
 			match StartEffect {
-	Some(EffectResult) => {
+				Some(EffectResult) => {
 					match EffectResult {
 						Ok(task) => {
 							if let Err(e) = task(RunTime.clone()).await {
 								dev_log!(
 									"exthost",
-									"warn: debug:startDebugging effect failed: {}",
+									"warn: debug:startDebugging effect \
+									 failed: {}",
 									e
 								);
 							}
@@ -104,15 +105,16 @@ pub(crate) async fn route(
 						Err(e) => {
 							dev_log!(
 								"exthost",
-								"warn: debug:startDebugging effect build error: {}",
+								"warn: debug:startDebugging effect build \
+								 error: {}",
 								e
 							);
 						},
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			Some(forward_to_cocoon("debug", command, Arguments).await)
 		},

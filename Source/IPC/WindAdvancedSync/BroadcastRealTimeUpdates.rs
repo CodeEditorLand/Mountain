@@ -35,16 +35,17 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		if !updates.is_empty() {
 			// Broadcast updates to subscribers
 			match Sync.broadcast_updates(updates).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"ipc",
-						"error: [WindAdvancedSync] Failed to broadcast updates: {}",
+						"error: [WindAdvancedSync] Failed to broadcast \
+						 updates: {}",
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 	}
 }

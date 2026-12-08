@@ -284,43 +284,45 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 		// as fallbacks so imported profiles and third-party writers keep
 		// working.
 		match Entry.get("uri").and_then(|V| V.as_str()) {
-	Some(URI) => {
+			Some(URI) => {
 				return Some(URI.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		match Entry.get("folderUri").and_then(|V| V.as_str()) {
-	Some(URI) => {
+			Some(URI) => {
 				return Some(URI.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		match Entry
 			.get("folderUri")
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str()) {
-	Some(Path) => {
+			.and_then(|V| V.as_str())
+		{
+			Some(Path) => {
 				return Some(Path.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		match Entry
 			.get("workspace")
 			.and_then(|V| V.get("configPath"))
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str()) {
-	Some(Path) => {
+			.and_then(|V| V.as_str())
+		{
+			Some(Path) => {
 				return Some(Path.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		None
 	};

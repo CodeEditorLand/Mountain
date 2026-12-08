@@ -350,7 +350,7 @@ impl ConfigurationBridge {
 
 		// Update configuration values
 		match config.as_object() {
-	Some(obj) => {
+			Some(obj) => {
 				for (key, value) in obj {
 					config_provider
 						.UpdateConfigurationValue(
@@ -368,10 +368,10 @@ impl ConfigurationBridge {
 							)
 						})?;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -385,7 +385,7 @@ impl ConfigurationBridge {
 
 		// Validate individual configuration values
 		match config.as_object() {
-	Some(obj) => {
+			Some(obj) => {
 				for (key, value) in obj {
 					// Key validation
 					if key.trim().is_empty() {
@@ -396,12 +396,14 @@ impl ConfigurationBridge {
 					match key.as_str() {
 						"zoom_level" | "font_size" => {
 							if let Some(num) = value.as_f64() {
-								if key == "zoom_level" && (num < -8.0 || num > 9.0)
+								if key == "zoom_level"
+									&& (num < -8.0 || num > 9.0)
 								{
 									return false;
 								}
 
-								if key == "font_size" && (num < 6.0 || num > 100.0)
+								if key == "font_size"
+									&& (num < 6.0 || num > 100.0)
 								{
 									return false;
 								}
@@ -432,10 +434,10 @@ impl ConfigurationBridge {
 						},
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		true
 	}
@@ -524,14 +526,17 @@ impl ConfigurationBridge {
 		);
 
 		// Get the IPC server
-		match self.runtime
-				.Environment
-				.ApplicationHandle
-				.try_state::<crate::IPC::TauriIPCServer::TauriIPCServer>() {
-	Some(ipc_server) => {
-				let config_json = serde_json::to_value(config).map_err(|e| {
-					format!("Failed to serialize configuration: {}", e)
-				})?;
+		match self
+			.runtime
+			.Environment
+			.ApplicationHandle
+			.try_state::<crate::IPC::TauriIPCServer::TauriIPCServer>()
+		{
+			Some(ipc_server) => {
+				let config_json =
+					serde_json::to_value(config).map_err(|e| {
+						format!("Failed to serialize configuration: {}", e)
+					})?;
 
 				ipc_server
 					.send("configuration:update", config_json)
@@ -539,13 +544,12 @@ impl ConfigurationBridge {
 					.map_err(|e| {
 						format!("Failed to send configuration to Wind: {}", e)
 					})?;
-		
-	},
+			},
 
-	None => {
+			None => {
 				return Err("IPC Server not found".to_string());
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -600,15 +604,10 @@ impl ConfigurationBridge {
 				.as_millis() as u64,
 
 			configuration_keys:match mountain_config.as_object() {
-	Some(obj) => {
-					obj.keys().map(|k| k.clone()).collect()
-			
-	},
+				Some(obj) => obj.keys().map(|k| k.clone()).collect(),
 
-	None => {
-					Vec::new()
-			
-	}},
+				None => Vec::new(),
+			},
 		};
 
 		Ok(status)
@@ -634,16 +633,17 @@ impl ConfigurationBridge {
 				let output_str = String::from_utf8_lossy(&result.stdout);
 
 				match serde_json::from_str::<serde_json::Value>(&output_str) {
-	Ok(json) => {
-						if let Some(serial) =
-							json["SPHardwareDataType"][0]["serial_number"].as_str()
+					Ok(json) => {
+						if let Some(serial) = json["SPHardwareDataType"][0]
+							["serial_number"]
+							.as_str()
 						{
 							return Ok(format!("mac-{}", serial));
 						}
-				
-	},
+					},
 
-	Err(_) => {}}
+					Err(_) => {},
+				}
 			}
 		}
 
@@ -680,29 +680,29 @@ impl ConfigurationBridge {
 
 			// Try to read machine-id from /etc/machine-id
 			match fs::read_to_string("/etc/machine-id") {
-	Ok(content) => {
+				Ok(content) => {
 					let machine_id = content.trim();
 
 					if !machine_id.is_empty() {
 						return Ok(format!("linux-{}", machine_id));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 
 			// Fallback to /var/lib/dbus/machine-id
 			match fs::read_to_string("/var/lib/dbus/machine-id") {
-	Ok(content) => {
+				Ok(content) => {
 					let machine_id = content.trim();
 
 					if !machine_id.is_empty() {
 						return Ok(format!("linux-{}", machine_id));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		// Fallback: Generate a unique ID based on hostname and timestamp
@@ -783,17 +783,14 @@ pub async fn mountain_get_wind_desktop_configuration(
 	);
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
-	Some(runtime) => {
+		Some(runtime) => {
 			let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
 			bridge.get_wind_desktop_configuration().await
-	
-	},
+		},
 
-	None => {
-			Err("ApplicationRunTime not found".to_string())
-	
-	}}
+		None => Err("ApplicationRunTime not found".to_string()),
+	}
 }
 
 /// Tauri command to get configuration data for Wind frontend
@@ -807,7 +804,7 @@ pub async fn get_configuration_data(
 	);
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
-	Some(runtime) => {
+		Some(runtime) => {
 			let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
 			// Get Mountain's current configuration
@@ -822,17 +819,15 @@ pub async fn get_configuration_data(
 
 			dev_log!(
 				"config",
-				"[ConfigurationBridge] Configuration data retrieved successfully"
+				"[ConfigurationBridge] Configuration data retrieved \
+				 successfully"
 			);
 
 			Ok(config_data)
-	
-	},
+		},
 
-	None => {
-			Err("ApplicationRunTime not found".to_string())
-	
-	}}
+		None => Err("ApplicationRunTime not found".to_string()),
+	}
 }
 
 /// Tauri command to save configuration data from Wind frontend
@@ -848,7 +843,7 @@ pub async fn save_configuration_data(
 	);
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
-	Some(runtime) => {
+		Some(runtime) => {
 			let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
 			// Update Mountain configuration with the new data
@@ -860,13 +855,10 @@ pub async fn save_configuration_data(
 			);
 
 			Ok(())
-	
-	},
+		},
 
-	None => {
-			Err("ApplicationRunTime not found".to_string())
-	
-	}}
+		None => Err("ApplicationRunTime not found".to_string()),
+	}
 }
 
 /// Tauri command to update configuration from Wind
@@ -882,17 +874,14 @@ pub async fn mountain_update_configuration_from_wind(
 	);
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
-	Some(runtime) => {
+		Some(runtime) => {
 			let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
 			bridge.WindConfigurationChange(config).await
-	
-	},
+		},
 
-	None => {
-			Err("ApplicationRunTime not found".to_string())
-	
-	}}
+		None => Err("ApplicationRunTime not found".to_string()),
+	}
 }
 
 /// Tauri command to synchronize configuration
@@ -906,20 +895,17 @@ pub async fn mountain_synchronize_configuration(
 	);
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
-	Some(runtime) => {
+		Some(runtime) => {
 			let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
 			bridge
 				.synchronize_configuration()
 				.await
 				.map(|_| serde_json::json!({ "status": "success" }))
-	
-	},
+		},
 
-	None => {
-			Err("ApplicationRunTime not found".to_string())
-	
-	}}
+		None => Err("ApplicationRunTime not found".to_string()),
+	}
 }
 
 /// Tauri command to get configuration status
@@ -933,17 +919,14 @@ pub async fn mountain_get_configuration_status(
 	);
 
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
-	Some(runtime) => {
+		Some(runtime) => {
 			let bridge = ConfigurationBridge::new(runtime.inner().clone());
 
 			bridge.get_configuration_status().await.map(|status| {
 				serde_json::to_value(status).unwrap_or(serde_json::Value::Null)
 			})
-	
-	},
+		},
 
-	None => {
-			Err("ApplicationRunTime not found".to_string())
-	
-	}}
+		None => Err("ApplicationRunTime not found".to_string()),
+	}
 }

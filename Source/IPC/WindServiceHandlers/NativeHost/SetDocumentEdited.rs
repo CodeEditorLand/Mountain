@@ -15,7 +15,7 @@ pub fn Fn(
 	let Edited = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
 	match ApplicationHandle.get_webview_window("main") {
-	Some(Win) => {
+		Some(Win) => {
 			if let Ok(Current) = Win.title() {
 				let New = if Edited {
 					if Current.starts_with('•') {
@@ -29,10 +29,10 @@ pub fn Fn(
 
 				let _ = Win.set_title(&New);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Null)
 }

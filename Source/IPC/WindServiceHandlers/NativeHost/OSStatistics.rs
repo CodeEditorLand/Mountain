@@ -22,26 +22,26 @@ pub async fn Fn() -> Result<Value, String> {
 	let Cache = OS_STATISTICS_CACHE.get_or_init(|| Mutex::new(None));
 
 	match Cache.lock() {
-	Ok(Guard) => {
+		Ok(Guard) => {
 			if let Some((ComputedAt, Cached)) = Guard.as_ref() {
 				if ComputedAt.elapsed() < CACHE_TTL {
 					return Ok(Cached.clone());
 				}
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	let Result = compute_os_statistics();
 
 	match Cache.lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			*Guard = Some((Instant::now(), Result.clone()));
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Ok(Result)
 }

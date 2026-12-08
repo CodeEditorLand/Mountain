@@ -1,8 +1,11 @@
 //! Generic-notification atom modules for `send_mountain_notification`.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 pub mod Commands;
 
 pub mod Dispatcher;
+
 pub mod LanguageProviders;
+
 pub mod SkyEmit;

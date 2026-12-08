@@ -1,7 +1,8 @@
 //! Graceful shutdown of every Mountain service. `Shutdown` orchestrates;
 //! `ShutdownWithRecovery` continues across per-service failures.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Disposeterminalssafely module.
 pub mod DisposeTerminalsSafely;

@@ -159,7 +159,7 @@ pub(crate) fn Fn(
 				// Content-Length, check if we've read
 				// everything
 				match buffer.windows(4).position(|w| w == b"\r\n\r\n") {
-	Some(headers_end) => {
+					Some(headers_end) => {
 						let headers =
 							String::from_utf8_lossy(&buffer[..headers_end]);
 
@@ -177,15 +177,17 @@ pub(crate) fn Fn(
 									break;
 								}
 							}
-						} else if !headers.contains("Transfer-Encoding: chunked") {
-							// No Content-Length and not chunked, assume complete if
-							// connection closes
+						} else if !headers
+							.contains("Transfer-Encoding: chunked")
+						{
+							// No Content-Length and not chunked, assume
+							// complete if connection closes
 							continue;
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 
 			// Parse response - pass raw bytes so binary bodies (PNG, etc.)

@@ -16,10 +16,9 @@ use crate::IPC::StatusReporter::{
 };
 
 pub(crate) fn Fn(Reporter:&Struct) -> Result<HealthMonitor, String> {
-	let Monitor = Reporter
-		.health_monitor
-		.lock()
-		.map_err(|Error| format!("Failed to access health monitor: {}", Error))?;
+	let Monitor = Reporter.health_monitor.lock().map_err(|Error| {
+		format!("Failed to access health monitor: {}", Error)
+	})?;
 
 	Ok(Monitor.clone())
 }

@@ -27,18 +27,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				Method.clone(),
 				Payload,
 			)
-			.await {
-	Err(Error) => {
+			.await
+			{
+				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
 						"warn: [cocoon:notify] {} failed: {:?}",
 						Method,
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			Ok(Value::Null)
 		},

@@ -45,16 +45,15 @@ pub(super) async fn apply_document_changes(
 			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 		match open_documents_guard.get_mut(uri.as_str()) {
-	Some(document) => {
+			Some(document) => {
 				document.ApplyChanges(
 					new_version_identifier,
 					&changes_dto_collection,
 					is_dirty_after_change,
 				)?
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"model",
 					"warn: [DocumentProvider] Received changes for unknown \
@@ -63,8 +62,8 @@ pub(super) async fn apply_document_changes(
 				);
 
 				return Ok(());
-		
-	}}
+			},
+		}
 	};
 
 	// A stale change carries no new content: sending it would overwrite the
@@ -72,7 +71,8 @@ pub(super) async fn apply_document_changes(
 	if !Outcome.ShouldNotify() {
 		dev_log!(
 			"model",
-			"warn: [DocumentProvider] Ignoring stale change for {} at version {}",
+			"warn: [DocumentProvider] Ignoring stale change for {} at version \
+			 {}",
 			uri,
 			new_version_identifier
 		);

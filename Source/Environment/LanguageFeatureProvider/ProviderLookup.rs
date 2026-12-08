@@ -27,13 +27,11 @@ pub(super) async fn get_matching_provider(
 
 	// Derive language: prefer DocumentState record, fall back to URI extension.
 	let LanguageID:String = match open_documents.get(document_uri.as_str()) {
-	Some(Document) => {
-			Document.LanguageIdentifier.clone()
-	
-	},
+		Some(Document) => Document.LanguageIdentifier.clone(),
 
-	None => {
-			// Document not yet opened via model:open - infer from file extension.
+		None => {
+			// Document not yet opened via model:open - infer from file
+			// extension.
 			document_uri
 				.path()
 				.split('.')
@@ -56,8 +54,8 @@ pub(super) async fn get_matching_provider(
 				})
 				.unwrap_or("plaintext")
 				.to_string()
-	
-	}};
+		},
+	};
 
 	for Provider in providers.values() {
 		if Provider.ProviderType != feature_type {
@@ -100,16 +98,11 @@ pub(super) async fn get_matching_provider(
 						})
 					})
 					.unwrap_or(false)
-		} else match Provider.Selector.as_str() {
-	Some(LangStr) => {
-				LangStr == &LanguageID || LangStr == "*"
-		
-	},
-
-	None => {
-				false
-		
-	}};
+		} else if let Some(LangStr) = Provider.Selector.as_str() {
+			LangStr == &LanguageID || LangStr == "*"
+		} else {
+			false
+		};
 
 		if Matched {
 			return Ok(Some(Provider.clone()));

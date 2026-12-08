@@ -48,7 +48,7 @@ pub fn UpdateScmGroupMarkers(
 	let mut DtoList:Vec<Resource::Struct> = Vec::new();
 
 	match ResourceStates.as_array() {
-	Some(Array) => {
+		Some(Array) => {
 			for Raw in Array {
 				let ResourceURI = Raw
 					.get("resourceUri")
@@ -73,10 +73,10 @@ pub fn UpdateScmGroupMarkers(
 					Decorations,
 				});
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	GroupsForProvider.insert(GroupID.to_string(), DtoList);
 }

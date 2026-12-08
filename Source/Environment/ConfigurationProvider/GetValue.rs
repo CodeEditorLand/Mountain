@@ -74,23 +74,25 @@ pub(super) async fn get_configuration_value(
 	// the merged config and overlay any matching keys on top of the base value.
 	// VS Code uses `[rust]`, `[typescript]`, etc. as top-level keys.
 	let configuration_value = match overrides.OverrideIdentifier {
-	Some(ref lang_id) => {
+		Some(ref lang_id) => {
 			let lang = lang_id.as_str();
 
 			let lang_block_key = format!("[{}]", lang);
 
-			if let Some(lang_block) =
-				configuration_guard.get(&lang_block_key).and_then(|v| v.as_object())
+			if let Some(lang_block) = configuration_guard
+				.get(&lang_block_key)
+				.and_then(|v| v.as_object())
 			{
 				match section.as_deref() {
 					None => {
 						// Return the whole merged config with language block
 						// applied.
-						let mut merged = if let Some(obj) = base_value.as_object() {
-							obj.clone()
-						} else {
-							return Ok(base_value);
-						};
+						let mut merged =
+							if let Some(obj) = base_value.as_object() {
+								obj.clone()
+							} else {
+								return Ok(base_value);
+							};
 
 						for (k, v) in lang_block {
 							merged.insert(k.clone(), v.clone());
@@ -102,8 +104,10 @@ pub(super) async fn get_configuration_value(
 					Some(section_path) => {
 						// Check if the language block overrides this specific
 						// section key.
-						let top_key =
-							section_path.split('.').next().unwrap_or(section_path);
+						let top_key = section_path
+							.split('.')
+							.next()
+							.unwrap_or(section_path);
 
 						if let Some(lang_value) = lang_block.get(top_key) {
 							let remainder:Vec<&str> =
@@ -132,13 +136,10 @@ pub(super) async fn get_configuration_value(
 			} else {
 				base_value
 			}
-	
-	},
+		},
 
-	None => {
-			base_value
-	
-	}};
+		None => base_value,
+	};
 
 	// Validate that the configuration value exists
 	if configuration_value.is_null() {

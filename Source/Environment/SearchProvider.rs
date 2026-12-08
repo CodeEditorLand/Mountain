@@ -389,16 +389,17 @@ impl Sink for PerFileSink {
 
 		// Find the entry for our file, or create it if it's the first match.
 		match ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI) {
-	Some(FileMatch) => {
+			Some(FileMatch) => {
 				FileMatch.matches.push(NewMatch);
-		
-	},
+			},
 
-	None => {
-				ResultsGuard
-					.push(FileMatch { resource:FileURI, matches:vec![NewMatch] });
-		
-	}}
+			None => {
+				ResultsGuard.push(FileMatch {
+					resource:FileURI,
+					matches:vec![NewMatch],
+				});
+			},
+		}
 
 		// Continue searching
 		Ok(true)
@@ -517,7 +518,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 				}
 
 				match Folder.URI.to_file_path() {
-	Ok(FolderPath) => {
+					Ok(FolderPath) => {
 						let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
 
 						// Hidden files: off by default unless caller opts in.
@@ -541,8 +542,9 @@ impl Search::Provider::Trait for MountainEnvironment {
 						let CancelFlag = CancelFlag.clone();
 
 						Walker.run(move || {
-							let mut Searcher =
-								SearcherBuilder::new().line_number(true).build();
+							let mut Searcher = SearcherBuilder::new()
+								.line_number(true)
+								.build();
 
 							let Matcher = Matcher.clone();
 
@@ -565,7 +567,8 @@ impl Search::Provider::Trait for MountainEnvironment {
 									return ignore::WalkState::Quit;
 								}
 
-								// Bail early if we've already hit the result cap.
+								// Bail early if we've already hit the result
+								// cap.
 								{
 									let Guard = AllMatches
 										.lock()
@@ -587,8 +590,8 @@ impl Search::Provider::Trait for MountainEnvironment {
 										// relative
 										// to the workspace folder so `**/*.ts`
 										// matches
-										// nested files without requiring absolute
-										// paths.
+										// nested files without requiring
+										// absolute paths.
 										let RelPath = EntryPath
 											.strip_prefix(&FolderPath)
 											.unwrap_or(EntryPath)
@@ -618,8 +621,9 @@ impl Search::Provider::Trait for MountainEnvironment {
 										};
 
 										if let Err(Error) = Searcher
-											.search_path(&Matcher, EntryPath, Sink)
-										{
+											.search_path(
+												&Matcher, EntryPath, Sink,
+											) {
 											dev_log!(
 												"search",
 												"warn: [SearchProvider] Error \
@@ -634,25 +638,25 @@ impl Search::Provider::Trait for MountainEnvironment {
 								ignore::WalkState::Continue
 							})
 						});
-				
-	},
+					},
 
-	Err(_) => {}}
+					Err(_) => {},
+				}
 			}
 		})
 		.await;
 
 		match WalkResult {
-	Err(Error) => {
+			Err(Error) => {
 				dev_log!(
 					"search",
 					"warn: [SearchProvider] search walk task failed: {}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		let FinalMatches =
 			AllMatches.lock().unwrap_or_else(|e| e.into_inner()).clone();

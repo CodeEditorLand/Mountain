@@ -67,12 +67,12 @@ pub(crate) async fn Fn(
 		.stderr(std::process::Stdio::piped());
 
 	match &Cwd {
-	Some(CwdPath) => {
+		Some(CwdPath) => {
 			Builder.current_dir(CwdPath);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	for (Key, Value) in &EnvironmentOverrides {
 		Builder.env(Key, Value);
@@ -132,36 +132,36 @@ pub(crate) async fn Fn(
 
 		while let Some(Frame) = Receiver.recv().await {
 			match Pipe.write_all(&Frame).await {
-	Err(Error) => {
+				Err(Error) => {
 					crate::dev_log!(
 						"exthost",
-						"warn: [DebugAdapter] stdin write failed for session {}: \
-						 {}",
+						"warn: [DebugAdapter] stdin write failed for session \
+						 {}: {}",
 						StdinSessionID,
 						Error
 					);
 
 					break;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			match Pipe.flush().await {
-	Err(Error) => {
+				Err(Error) => {
 					crate::dev_log!(
 						"exthost",
-						"warn: [DebugAdapter] stdin flush failed for session {}: \
-						 {}",
+						"warn: [DebugAdapter] stdin flush failed for session \
+						 {}: {}",
 						StdinSessionID,
 						Error
 					);
 
 					break;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		let _ = Pipe.shutdown().await;
@@ -218,14 +218,14 @@ pub(crate) async fn Fn(
 				}
 
 				match Trimmed.strip_prefix("Content-Length:") {
-	Some(Rest) => {
+					Some(Rest) => {
 						if let Ok(N) = Rest.trim().parse::<usize>() {
 							ContentLength = N;
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 
 			if ContentLength == 0 {
@@ -235,20 +235,20 @@ pub(crate) async fn Fn(
 			let mut Body = vec![0u8; ContentLength];
 
 			match Reader.read_exact(&mut Body).await {
-	Err(Error) => {
+				Err(Error) => {
 					crate::dev_log!(
 						"exthost",
-						"warn: [DebugAdapter] stdout body read failed for session \
-						 {}: {}",
+						"warn: [DebugAdapter] stdout body read failed for \
+						 session {}: {}",
 						StdoutSessionID,
 						Error
 					);
 
 					return;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			let Parsed:Value =
 				serde_json::from_slice(&Body).unwrap_or(Value::Null);

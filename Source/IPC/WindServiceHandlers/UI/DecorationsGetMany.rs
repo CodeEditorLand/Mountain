@@ -28,13 +28,14 @@ pub async fn Fn(
 			.ApplicationState
 			.Feature
 			.Decorations
-			.GetDecoration(URI) {
-	Some(Decoration) => {
+			.GetDecoration(URI)
+		{
+			Some(Decoration) => {
 				Result.insert(URI.clone(), Decoration);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	Ok(Value::Object(Result))

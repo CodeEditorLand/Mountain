@@ -327,12 +327,12 @@ pub fn BindCurrent(Target:Target) {
 	};
 
 	match Slot.lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			*Guard = Target;
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Envelope side: stop the in-flight handler named by `ID`, if there is one.
@@ -397,7 +397,7 @@ pub async fn Consume(
 				.map(|State| State.inner().clone());
 
 			match RunTime {
-	Some(RunTime) => {
+				Some(RunTime) => {
 					let _ = crate::IPC::WindServiceHandlers::Search::SearchRouter::route(
 						RunTime,
 
@@ -414,10 +414,10 @@ pub async fn Consume(
 						SearchID,
 						Entry.Command
 					);
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Target::Git(OperationID) => {
@@ -458,10 +458,10 @@ pub fn Settle(Admission:&Admission) {
 	};
 
 	match Registry.lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			Guard.remove(ID);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }

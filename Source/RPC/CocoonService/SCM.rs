@@ -1,7 +1,8 @@
 //! Source-control-management domain handlers for `CocoonService`.
 //! `GitExec::Fn`, `RegisterScmProvider::Fn`, `UpdateScmGroup::Fn`.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 /// GitExec handler: executes a git command on behalf of an extension.
 pub mod GitExec;
 

@@ -28,15 +28,10 @@ pub async fn Fn(
 		.to_owned();
 
 	let FilePath = match URI.strip_prefix("file://") {
-	Some(stripped) => {
-			stripped.to_owned()
-	
-	},
+		Some(stripped) => stripped.to_owned(),
 
-	None => {
-			URI.clone()
-	
-	}};
+		None => URI.clone(),
+	};
 
 	let Content =
 		tokio::fs::read_to_string(&FilePath).await.map_err(|Error| {
@@ -78,8 +73,9 @@ pub async fn Fn(
 		.unwrap_or(1);
 
 	match url::Url::parse(&URI) {
-	Ok(ParsedURI) => {
-			let Lines:Vec<String> = Content.lines().map(|L| L.to_owned()).collect();
+		Ok(ParsedURI) => {
+			let Lines:Vec<String> =
+				Content.lines().map(|L| L.to_owned()).collect();
 
 			let Eol =
 				if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
@@ -108,10 +104,10 @@ pub async fn Fn(
 				.Feature
 				.Documents
 				.AddOrUpdate(URI.clone(), Document);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// Track the active document so `nativeHost:getWindows` and the Cocoon
 	// `vscode.window.activeTextEditor` shim stay in sync.

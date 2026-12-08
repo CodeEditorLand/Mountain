@@ -12,7 +12,7 @@ use crate::IPC::URIComponents::StampMidURI;
 
 pub fn Fn(Url:&str) -> Value {
 	match Url.strip_prefix("file://") {
-	Some(Rest) => {
+		Some(Rest) => {
 			let (Authority, Path) = match Rest.find('/') {
 				Some(0) => ("", Rest),
 
@@ -28,10 +28,10 @@ pub fn Fn(Url:&str) -> Value {
 				"query": "",
 				"fragment": "",
 			}));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	if let Some((Scheme, PathPart)) = Url.split_once(':') {
 		let Trimmed = PathPart.trim_start_matches("//");

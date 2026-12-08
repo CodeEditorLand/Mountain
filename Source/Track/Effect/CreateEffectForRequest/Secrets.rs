@@ -27,9 +27,12 @@ use crate::Track::Effect::{
 /// ExtensionIdentifier)`.
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	match Parameters.as_object() {
-	Some(Object) => {
-			let Key =
-				Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
+		Some(Object) => {
+			let Key = Object
+				.get("key")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
 			let ExtensionID = Object
 				.get("extension_id")
@@ -39,17 +42,16 @@ fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 				.to_string();
 
 			(Key, ExtensionID)
-	
-	},
+		},
 
-	None => {
+		None => {
 			let Key = string_at(Parameters, 0);
 
 			let ExtensionID = string_at_or(Parameters, 2, "unknown");
 
 			(Key, ExtensionID)
-	
-	}}
+		},
+	}
 }
 
 /// Creates effect.
@@ -82,19 +84,16 @@ pub fn CreateEffect<R:Runtime>(
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
 				let SecretValue = match Parameters.as_object() {
-	Some(Object) => {
+					Some(Object) => {
 						Object
 							.get("value")
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string()
-				
-	},
+					},
 
-	None => {
-						string_at(&Parameters, 1)
-				
-	}};
+					None => string_at(&Parameters, 1),
+				};
 
 				provider
 					.StoreSecret(ExtensionID, Key, SecretValue)

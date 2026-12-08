@@ -88,7 +88,7 @@ pub async fn MountainWebviewPostMessageFromGuest(
 		.await;
 
 	match RPCResult {
-	Err(Error) => {
+		Err(Error) => {
 			dev_log!(
 				"ipc",
 				"error: [Track/Webview] Failed to forward webview message to \
@@ -97,10 +97,10 @@ pub async fn MountainWebviewPostMessageFromGuest(
 			);
 
 			return Err(Error.to_string());
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	Ok(())
 }

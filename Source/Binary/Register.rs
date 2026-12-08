@@ -5,7 +5,8 @@
 //! IPC server setup, status reporting, Wind sync, or advanced features -
 //! and exposes a single `Fn()` entry point.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Register all `#[tauri::command]` handlers with the Tauri invoke handler.
 pub mod CommandRegister;

@@ -9,16 +9,16 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	crate::dev_log!("exthost", "extensionhostdebugservice:close");
 
 	match ApplicationHandle.emit("sky://exthost/debug-close", json!({})) {
-	Err(Error) => {
+		Err(Error) => {
 			crate::dev_log!(
 				"exthost",
 				"warn: extensionhostdebugservice:close emit failed: {}",
 				Error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),

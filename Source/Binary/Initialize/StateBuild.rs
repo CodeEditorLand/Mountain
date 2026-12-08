@@ -117,7 +117,7 @@ pub fn BuildWithConfig(
 		span.set_attribute(KeyValue::new("validation", "strict"));
 
 		match ValidateCapabilities(&environment) {
-	Err(err) => {
+			Err(err) => {
 				dev_log!(
 					"lifecycle",
 					"error: [StateBuild] Capability validation failed: {}",
@@ -128,10 +128,10 @@ pub fn BuildWithConfig(
 				span.set_attribute(KeyValue::new("error", err.clone()));
 
 				return Err(format!("Capability validation failed: {}", err));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		dev_log!(
 			"lifecycle",
@@ -191,7 +191,7 @@ fn ValidateCapabilities(
 	// A missing directory is created on-demand; a permissions failure is
 	// logged as a warning without aborting startup.
 	match std::fs::create_dir_all(&DataPath) {
-	Err(Error) => {
+		Err(Error) => {
 			dev_log!(
 				"lifecycle",
 				"warn: [StateBuild] Cannot create app data dir {}: {}",
@@ -200,10 +200,10 @@ fn ValidateCapabilities(
 			);
 
 			return Ok(());
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	let ProbeFile = DataPath.join(".mountain_capability_probe");
 

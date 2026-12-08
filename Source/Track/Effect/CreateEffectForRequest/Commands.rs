@@ -49,7 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 					run_time.Environment.Require();
 
 				let (command_id, args) = match Parameters.as_object() {
-	Some(Object) => {
+					Some(Object) => {
 						let ID = Object
 							.get("command")
 							.or_else(|| Object.get("commandId"))
@@ -57,22 +57,25 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or("")
 							.to_string();
 
-						let A = Object.get("args").cloned().unwrap_or_else(|| {
-							Object.get("arguments").cloned().unwrap_or_default()
-						});
+						let A =
+							Object.get("args").cloned().unwrap_or_else(|| {
+								Object
+									.get("arguments")
+									.cloned()
+									.unwrap_or_default()
+							});
 
 						(ID, A)
-				
-	},
+					},
 
-	None => {
+					None => {
 						let ID = string_at(&Parameters, 0);
 
 						let A = val_at(&Parameters, 1);
 
 						(ID, A)
-				
-	}};
+					},
+				};
 
 				let FallbackID = command_id.clone();
 

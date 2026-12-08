@@ -23,7 +23,7 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 
 	if !WorkspaceFolders.is_empty() {
 		match WorkspaceFolders.first() {
-	Some(First) => {
+			Some(First) => {
 				for (FileName, Event) in [
 					("Cargo.toml", "workspaceContains:Cargo.toml"),
 					("package.json", "workspaceContains:package.json"),
@@ -71,9 +71,9 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 					)
 					.await;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 }

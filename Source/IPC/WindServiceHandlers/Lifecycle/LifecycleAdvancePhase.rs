@@ -45,13 +45,13 @@ pub async fn Fn(
 
 	if NewPhase >= 3 {
 		match ApplicationHandle.get_webview_window("main") {
-	Some(MainWindow) => {
+			Some(MainWindow) => {
 				if let Ok(false) = MainWindow.is_visible() {
 					if let Err(Error) = MainWindow.show() {
 						dev_log!(
 							"lifecycle",
-							"warn: [Lifecycle] main window show() failed on phase \
-							 {}: {}",
+							"warn: [Lifecycle] main window show() failed on \
+							 phase {}: {}",
 							NewPhase,
 							Error
 						);
@@ -66,10 +66,10 @@ pub async fn Fn(
 						let _ = MainWindow.set_focus();
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	Ok(json!(RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase()))

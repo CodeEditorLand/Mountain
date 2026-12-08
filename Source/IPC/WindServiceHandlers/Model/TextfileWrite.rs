@@ -48,17 +48,19 @@ pub async fn Fn(
 			"$acceptModelSaved".to_string(),
 			json!({ "uri": FileURI }),
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"vfs",
-					"warn: [TextfileWrite] $acceptModelSaved notify failed: {:?}",
+					"warn: [TextfileWrite] $acceptModelSaved notify failed: \
+					 {:?}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(Value::Null)

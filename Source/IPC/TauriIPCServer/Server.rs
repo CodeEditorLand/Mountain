@@ -345,7 +345,7 @@ impl TauriIPCServer {
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
 		match listeners.get_mut(channel) {
-	Some(channel_listeners) => {
+			Some(channel_listeners) => {
 				channel_listeners.retain(|cb| {
 					!std::ptr::eq(
 						cb as *const _ as *const (),
@@ -356,10 +356,10 @@ impl TauriIPCServer {
 				if channel_listeners.is_empty() {
 					listeners.remove(channel);
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		dev_log!(
 			"ipc",
@@ -395,7 +395,7 @@ impl TauriIPCServer {
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
 		match listeners.get(&Message.channel) {
-	Some(channel_listeners) => {
+			Some(channel_listeners) => {
 				for callback in channel_listeners {
 					if let Err(e) = callback(Message.data.clone()) {
 						dev_log!(
@@ -407,17 +407,16 @@ impl TauriIPCServer {
 						);
 					}
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"ipc",
 					"[TauriIPCServer] No listeners found for channel: {}",
 					Message.channel
 				);
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -497,10 +496,11 @@ impl TauriIPCServer {
 
 		while let Some(Message) = queue.pop() {
 			match self.emit_message(&Message).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"ipc",
-						"error: [TauriIPCServer] Failed to send queued Message: {}",
+						"error: [TauriIPCServer] Failed to send queued \
+						 Message: {}",
 						e
 					);
 
@@ -508,10 +508,10 @@ impl TauriIPCServer {
 					queue.insert(0, Message);
 
 					break;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		dev_log!(
@@ -666,12 +666,12 @@ impl TauriIPCServer {
 		};
 
 		match permission_manager_guard.as_ref() {
-	Some(permission_manager) => {
+			Some(permission_manager) => {
 				permission_manager.log_security_event(event).await;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Record performance metrics

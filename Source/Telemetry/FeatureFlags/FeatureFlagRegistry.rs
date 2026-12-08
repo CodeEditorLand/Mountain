@@ -86,19 +86,16 @@ impl Struct {
 		let mut Flags = self.Flags.write();
 
 		match Flags.get_mut(FlagName) {
-	Some(Flag) => {
+			Some(Flag) => {
 				Flag.Enabled = true;
 
 				Flag.Reason = Reason.to_string();
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
-				Err(FeatureFlagError::Enum::NotFound(FlagName.to_string()))
-		
-	}}
+			None => Err(FeatureFlagError::Enum::NotFound(FlagName.to_string())),
+		}
 	}
 
 	/// disable.
@@ -112,19 +109,16 @@ impl Struct {
 		let mut Flags = self.Flags.write();
 
 		match Flags.get_mut(FlagName) {
-	Some(Flag) => {
+			Some(Flag) => {
 				Flag.Enabled = false;
 
 				Flag.Reason = Reason.to_string();
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
-				Err(FeatureFlagError::Enum::NotFound(FlagName.to_string()))
-		
-	}}
+			None => Err(FeatureFlagError::Enum::NotFound(FlagName.to_string())),
+		}
 	}
 
 	/// Adds flag.

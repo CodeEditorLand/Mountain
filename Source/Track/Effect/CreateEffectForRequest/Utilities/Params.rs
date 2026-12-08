@@ -77,15 +77,10 @@ pub fn obj_f64(p:&Value, key:&str) -> Option<f64> {
 /// str obj or pos.
 pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	match p.as_object() {
-	Some(obj) => {
-			obj.get(key).and_then(Value::as_str).unwrap_or("")
-	
-	},
+		Some(obj) => obj.get(key).and_then(Value::as_str).unwrap_or(""),
 
-	None => {
-			p.get(n).and_then(Value::as_str).unwrap_or("")
-	
-	}}
+		None => p.get(n).and_then(Value::as_str).unwrap_or(""),
+	}
 }
 
 /// Unwrap one level of outer array: `[payload]` → `payload`, else identity.
@@ -113,7 +108,7 @@ pub fn ensure_array(p:&Value) -> Value {
 /// `file://localhost/...` form by removing the host segment.
 pub fn strip_file_uri(input:&str) -> &str {
 	match input.strip_prefix("file://") {
-	Some(rest) => {
+		Some(rest) => {
 			if rest.starts_with('/') {
 				return rest;
 			}
@@ -121,10 +116,10 @@ pub fn strip_file_uri(input:&str) -> &str {
 			if let Some(idx) = rest.find('/') {
 				return &rest[idx..];
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	input
 }

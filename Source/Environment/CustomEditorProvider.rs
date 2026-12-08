@@ -103,23 +103,23 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 			.to_string();
 
 		match GetRegistry().lock() {
-	Ok(mut Registry) => {
+			Ok(mut Registry) => {
 				let IsNew = !Registry.contains_key(&ViewType);
 
 				Registry.insert(ViewType.clone(), SidecarID.clone());
 
 				dev_log!(
 					"extensions",
-					"[CustomEditorProvider] {} provider registered: viewType={} \
-					 sidecar={}",
+					"[CustomEditorProvider] {} provider registered: \
+					 viewType={} sidecar={}",
 					if IsNew { "New" } else { "Updated" },
 					ViewType,
 					SidecarID
 				);
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		Ok(())
 	}
@@ -136,20 +136,20 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 		);
 
 		match GetRegistry().lock() {
-	Ok(mut Registry) => {
+			Ok(mut Registry) => {
 				let Removed = Registry.remove(&ViewType).is_some();
 
 				dev_log!(
 					"extensions",
-					"[CustomEditorProvider] Provider unregistered: viewType={} \
-					 (was_present={})",
+					"[CustomEditorProvider] Provider unregistered: \
+					 viewType={} (was_present={})",
 					ViewType,
 					Removed
 				);
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		Ok(())
 	}

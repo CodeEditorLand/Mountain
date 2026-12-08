@@ -7,13 +7,13 @@
 //!
 //! ## What it refuses
 //!
-//! - A write guard held across an `.await` or across the emit: every service
-//!   is measured first, the registry is written in one block, and the emit
-//!   runs after the guards are gone. A tokio `RwLock` write guard held across
-//!   an await blocks every other task for the whole await, and one held at the
+//! - A write guard held across an `.await` or across the emit: every service is
+//!   measured first, the registry is written in one block, and the emit runs
+//!   after the guards are gone. A tokio `RwLock` write guard held across an
+//!   await blocks every other task for the whole await, and one held at the
 //!   emit blocks a listener that re-takes it.
-//! - A failed emit that fails the pass: the registry is already written, so
-//!   the error is logged and the measured list is returned.
+//! - A failed emit that fails the pass: the registry is already written, so the
+//!   error is logged and the measured list is returned.
 //!
 //! The `for` over the core services stays a `for`: it pushes into the list it
 //! is also measuring the length of, which a combinator would obscure.
@@ -96,9 +96,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 		let mut Discovered = Reporter.discovered_services.write().await;
 
 		for Info in &Services {
-			Registry
-				.services
-				.insert(Info.name.clone(), Info.clone());
+			Registry.services.insert(Info.name.clone(), Info.clone());
 
 			Discovered.insert(Info.name.clone());
 		}

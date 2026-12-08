@@ -15,12 +15,12 @@ pub async fn Fn(
 	dev_log!("devtools", "nativeHost:openDevTools");
 
 	match ApplicationHandle.get_webview_window("main") {
-	Some(Window) => {
+		Some(Window) => {
 			Window.open_devtools();
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Null)
 }

@@ -67,7 +67,7 @@ pub fn ScanPathConfigure(
 	// differs from both the `.app` convention and the repo layout.
 	if !SkipBuiltins {
 		match std::env::var("Ship") {
-	Ok(Override) => {
+			Ok(Override) => {
 				let OverridePath = ExpandUserPath(&Override);
 
 				if OverridePath.exists() {
@@ -81,70 +81,71 @@ pub fn ScanPathConfigure(
 				} else {
 					dev_log!(
 						"extensions",
-						"warn: [Extensions] [ScanPaths] Ship={} does not exist; \
-						 ignoring",
+						"warn: [Extensions] [ScanPaths] Ship={} does not \
+						 exist; ignoring",
 						Override
 					);
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	// Resolve paths from executable directory
 	if !SkipBuiltins {
 		match std::env::current_exe() {
-	Ok(ExecutableDirectory) => {
+			Ok(ExecutableDirectory) => {
 				if let Some(Parent) = ExecutableDirectory.parent() {
-					// Resolve `..` segments lexically (no filesystem access needed)
-					// so log output is always clean even for non-existent paths.
-					// Falls back to `std::fs::canonicalize` for existing paths to
-					// also resolve symlinks.
-					let Normalize = |P:std::path::PathBuf| -> std::path::PathBuf {
-						if P.exists() {
-							return P.canonicalize().unwrap_or(P);
-						}
-
-						let mut Out:Vec<std::path::Component> = Vec::new();
-
-						for C in P.components() {
-							match C {
-								std::path::Component::ParentDir => {
-									Out.pop();
-								},
-
-								_ => Out.push(C),
+					// Resolve `..` segments lexically (no filesystem access
+					// needed) so log output is always clean even for
+					// non-existent paths. Falls back to `std::fs::canonicalize`
+					// for existing paths to also resolve symlinks.
+					let Normalize =
+						|P:std::path::PathBuf| -> std::path::PathBuf {
+							if P.exists() {
+								return P.canonicalize().unwrap_or(P);
 							}
-						}
 
-						Out.iter().collect()
-					};
+							let mut Out:Vec<std::path::Component> = Vec::new();
+
+							for C in P.components() {
+								match C {
+									std::path::Component::ParentDir => {
+										Out.pop();
+									},
+
+									_ => Out.push(C),
+								}
+							}
+
+							Out.iter().collect()
+						};
 
 					// New canonical path:
 					// ../Resources/Static/Application/extensions.
-					// Extensions land here when tauri.conf.json bundle.resources
-					// maps them to "Static/Application/extensions"
-					// (single source layout).
-					let StaticAppExtPath =
-						Parent.join("../Resources/Static/Application/extensions");
+					// Extensions land here when tauri.conf.json
+					// bundle.resources maps them to
+					// "Static/Application/extensions" (single source layout).
+					let StaticAppExtPath = Parent
+						.join("../Resources/Static/Application/extensions");
 
 					if StaticAppExtPath.exists() {
 						let StaticAppExtPath = Normalize(StaticAppExtPath);
 
 						dev_log!(
 							"extensions",
-							"[Extensions] [ScanPaths] + {} (Static/Application \
-							 canonical)",
+							"[Extensions] [ScanPaths] + {} \
+							 (Static/Application canonical)",
 							StaticAppExtPath.display()
 						);
 
 						ScanPathsGuard.push(StaticAppExtPath);
 					}
 
-					// Legacy flat path: ../Resources/extensions (kept for backward
-					// compat while the tauri.conf.json resources remap takes
-					// effect).
+					// Legacy flat path: ../Resources/extensions (kept for
+					// backward compat while the tauri.conf.json resources remap
+					// takes effect).
 					let ResourcesPath =
 						Normalize(Parent.join("../Resources/extensions"));
 
@@ -185,14 +186,15 @@ pub fn ScanPathConfigure(
 					// materialise when the binary runs from inside the repo.
 					// Shipped `.app`s launched from `/Applications/` hit the
 					// `.exists()` guard and silently skip - no need for a
-					// `cfg(debug_assertions)` gate. Keeping these live in release
-					// lets a raw `Target/release/<name>` launch find the same 98
-					// built-in extensions a debug build does.
+					// `cfg(debug_assertions)` gate. Keeping these live in
+					// release lets a raw `Target/release/<name>` launch find
+					// the same 98 built-in extensions a debug build does.
 					//
 					// Sky Target path: where CopyVSCodeAssets copies built-in
 					// extensions during the Sky build.
-					let SkyTargetPath = Parent
-						.join("../../../Sky/Target/Static/Application/extensions");
+					let SkyTargetPath = Parent.join(
+						"../../../Sky/Target/Static/Application/extensions",
+					);
 
 					if SkyTargetPath.exists() {
 						let SkyTargetPath = Normalize(SkyTargetPath);
@@ -217,18 +219,18 @@ pub fn ScanPathConfigure(
 					if DependencyPath.exists() {
 						dev_log!(
 							"extensions",
-							"[Extensions] [ScanPaths] + {} (VS Code Dependency, \
-							 repo-layout)",
+							"[Extensions] [ScanPaths] + {} (VS Code \
+							 Dependency, repo-layout)",
 							DependencyPath.display()
 						);
 
 						ScanPathsGuard.push(DependencyPath);
 					}
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	} // end !SkipBuiltins
 
 	// User-scope paths: always scanned, independent of whether the binary
@@ -242,7 +244,7 @@ pub fn ScanPathConfigure(
 	// through the `Utilities::FiddeeRoot` atom so the dotfile name lives
 	// in one place.
 	match std::env::var("Lodge") {
-	Ok(UserOverride) => {
+		Ok(UserOverride) => {
 			let OverridePath = ExpandUserPath(&UserOverride);
 
 			dev_log!(
@@ -252,10 +254,9 @@ pub fn ScanPathConfigure(
 			);
 
 			ScanPathsGuard.push(OverridePath);
-	
-	},
+		},
 
-	Err(_) => {
+		Err(_) => {
 			let UserExtensionPath =
 				crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
 					.join("extensions");
@@ -291,14 +292,14 @@ pub fn ScanPathConfigure(
 					ScanPathsGuard.push(LandLegacy);
 				}
 			}
-	
-	}}
+		},
+	}
 
 	// Atom U1: additional paths via `Extend`. Mirrors
 	// VS Code's `--extensions-dir=<a>:<b>:<c>` CLI. Platform-separator:
 	// semicolon on Windows (matches PATHEXT), colon elsewhere.
 	match std::env::var("Extend") {
-	Ok(Extras) => {
+		Ok(Extras) => {
 			let Separator = if cfg!(target_os = "windows") { ';' } else { ':' };
 
 			for Candidate in Extras.split(Separator) {
@@ -318,17 +319,17 @@ pub fn ScanPathConfigure(
 
 				ScanPathsGuard.push(ExtraPath);
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// Atom U1: development extensions path - the VS Code equivalent of
 	// `--extensionDevelopmentPath=<dir>`. Extensions here always load
 	// regardless of enablement state; kept separate from user-scope so a
 	// broken dev extension doesn't persist into the user's profile.
 	match std::env::var("Probe") {
-	Ok(DevExtensions) => {
+		Ok(DevExtensions) => {
 			let DevPath = ExpandUserPath(&DevExtensions);
 
 			dev_log!(
@@ -338,10 +339,10 @@ pub fn ScanPathConfigure(
 			);
 
 			ScanPathsGuard.push(DevPath);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	let ScanPaths = ScanPathsGuard.clone();
 
@@ -360,14 +361,14 @@ pub fn ScanPathConfigure(
 /// manifests). Leaves absolute and relative paths untouched.
 fn ExpandUserPath(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
-	Some(Stripped) => {
+		Some(Stripped) => {
 			if let Some(Home) = dirs::home_dir() {
 				return Home.join(Stripped);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	PathBuf::from(Raw)
 }

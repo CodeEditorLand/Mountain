@@ -3,7 +3,8 @@
 //! Gzip compression optimizes message transfer; AES-256-GCM encrypts for
 //! confidentiality.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod MessageCompressor;
 

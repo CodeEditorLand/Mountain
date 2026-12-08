@@ -18,21 +18,21 @@ pub(crate) async fn Fn(
 
 	// Check for conflicts before applying changes
 	match Sync.check_for_conflicts(&change).await {
-	Err(conflict) => {
+		Err(conflict) => {
 			dev_log!("lifecycle", "Conflict detected: {}", conflict);
 
 			return Err(format!("Conflict detected: {}", conflict));
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// Apply change via Mountain IPC instead of mock file system
 	match change.change_type {
 		ChangeType::Update => {
 			// Update file content via Mountain IPC
 			match &change.content {
-	Some(_content) => {
+				Some(_content) => {
 
 					// self.mountain_ipc.update_document(
 					//     &change.document_id,
@@ -42,16 +42,16 @@ pub(crate) async fn Fn(
 					// .await
 					// .map_err(|e| format!("Failed to update document via
 					// Mountain IPC: {}", e))?;
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		ChangeType::Insert => {
 			// Create new file via Mountain IPC
 			match &change.content {
-	Some(_content) => {
+				Some(_content) => {
 
 					// self.mountain_ipc.create_document(
 					//     &change.document_id,
@@ -61,10 +61,10 @@ pub(crate) async fn Fn(
 					// .await
 					// .map_err(|e| format!("Failed to create document via
 					// Mountain IPC: {}", e))?;
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		ChangeType::Delete => {
@@ -92,16 +92,16 @@ pub(crate) async fn Fn(
 	let mut sync = Sync.document_sync.lock().unwrap_or_else(|e| e.into_inner());
 
 	match sync.pending_changes.get_mut(&change.document_id) {
-	Some(changes) => {
+		Some(changes) => {
 			if let Some(change_idx) =
 				changes.iter().position(|c| c.change_id == change.change_id)
 			{
 				changes[change_idx].applied = true;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// PERFORMANCE TRACKING: Microsoft-inspired operation metrics
 	let change_duration = change_start.elapsed();

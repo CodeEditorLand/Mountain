@@ -15,12 +15,9 @@ use crate::IPC::StatusReporter::{
 };
 
 pub(crate) fn Fn(Reporter:&Struct) -> Result<PerformanceMetrics, String> {
-	let Metrics = Reporter
-		.performance_metrics
-		.lock()
-		.map_err(|Error| {
-			format!("Failed to access performance metrics: {}", Error)
-		})?;
+	let Metrics = Reporter.performance_metrics.lock().map_err(|Error| {
+		format!("Failed to access performance metrics: {}", Error)
+	})?;
 
 	Ok(Metrics.clone())
 }

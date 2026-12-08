@@ -250,16 +250,16 @@ impl Struct {
 				interval.tick().await;
 
 				match pool.check_connection_health().await {
-	Err(e) => {
+					Err(e) => {
 						dev_log!(
 							"ipc",
 							"error: [ConnectionPool] Health check failed: {}",
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		});
 	}

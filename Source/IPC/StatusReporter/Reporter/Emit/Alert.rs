@@ -11,10 +11,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A guard held across the emit: Tauri delivers an event to Rust listeners
-//!   on the emitting thread, so a listener that re-enters `health_monitor`
-//!   would deadlock against this function's own guard. The snapshot is cloned
-//!   under the guard, and the guard is dropped before `Emit` runs.
+//! - A guard held across the emit: Tauri delivers an event to Rust listeners on
+//!   the emitting thread, so a listener that re-enters `health_monitor` would
+//!   deadlock against this function's own guard. The snapshot is cloned under
+//!   the guard, and the guard is dropped before `Emit` runs.
 
 use std::sync::Mutex;
 
@@ -49,6 +49,7 @@ where
 
 #[cfg(test)]
 mod Test {
+
 	use std::{
 		sync::{Arc, Mutex},
 		time::Duration,
@@ -84,15 +85,16 @@ mod Test {
 		std::thread::spawn(move || {
 			let Listener = Arc::clone(&Monitor);
 
-			let Result = super::Fn(&Monitor, 40.0, |_Event, Alert:&HealthMonitor| {
-				let Reentered = Listener.lock().expect("health monitor");
+			let Result =
+				super::Fn(&Monitor, 40.0, |_Event, Alert:&HealthMonitor| {
+					let Reentered = Listener.lock().expect("health monitor");
 
-				let _ = Reentered.health_score;
+					let _ = Reentered.health_score;
 
-				assert_eq!(Alert.health_score, 40.0);
+					assert_eq!(Alert.health_score, 40.0);
 
-				Ok(())
-			});
+					Ok(())
+				});
 
 			let _ = Sender.send(Result.is_ok());
 		});

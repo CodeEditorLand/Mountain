@@ -19,14 +19,14 @@ fn DebugOnceKeys() -> &'static Mutex<HashSet<String>> {
 
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {
 	match DebugOnceKeys().lock() {
-	Ok(mut Keys) => {
+		Ok(mut Keys) => {
 			if !Keys.insert(Key.to_string()) {
 				return;
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	if IsEnabled::Fn(Tag) || IsEnabled::Fn("all") {
 		let Formatted = format!("[DEV:{}] {}", Tag.to_uppercase(), Line);

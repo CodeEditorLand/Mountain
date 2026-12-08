@@ -310,7 +310,7 @@ impl CertificateManager {
 			let certs = self.server_certs.read();
 
 			match certs.get(hostname) {
-	Some(cert_data) => {
+				Some(cert_data) => {
 					// Check if certificate is still valid
 					if !self.should_renew(&cert_data.cert_pem) {
 						dev_log!(
@@ -324,10 +324,10 @@ impl CertificateManager {
 
 					// Certificate needs renewal, drop lock and continue
 					drop(certs);
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// Generate or renew certificate
@@ -566,21 +566,19 @@ impl CertificateManager {
 	/// RENEWAL_THRESHOLD_DAYS.
 	pub fn should_renew(&self, cert_pem:&[u8]) -> bool {
 		match self.check_cert_validity(cert_pem) {
-	Ok(result) => {
-				result.should_renew
-		
-	},
+			Ok(result) => result.should_renew,
 
-	Err(_) => {
+			Err(_) => {
 				// If we can't parse validity, err on the side of renewal
 				dev_log!(
 					"security",
-					"warn: could not parse certificate validity, forcing renewal"
+					"warn: could not parse certificate validity, forcing \
+					 renewal"
 				);
 
 				true
-		
-	}}
+			},
+		}
 	}
 
 	/// Force renewal of a server certificate

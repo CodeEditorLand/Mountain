@@ -21,20 +21,20 @@ pub const DOTFILE_NAME:&str = ".fcd";
 /// `PathBuf` - matches the previous `$HOME/.land` resolution semantics.
 pub fn Fn() -> PathBuf {
 	match dirs::home_dir() {
-	Some(Home) => {
+		Some(Home) => {
 			return Home.join(DOTFILE_NAME);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
-	Ok(Home) => {
+		Ok(Home) => {
 			return PathBuf::from(Home).join(DOTFILE_NAME);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	PathBuf::from(DOTFILE_NAME)
 }

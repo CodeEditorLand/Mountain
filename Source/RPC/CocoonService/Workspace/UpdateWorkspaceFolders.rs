@@ -64,7 +64,7 @@ pub async fn Fn(
 				Addition.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
 			match url::Url::parse(URI) {
-	Ok(Parsed) => {
+				Ok(Parsed) => {
 					if let Ok(DTO) = WorkspaceFolderStateDTO::New(
 						Parsed,
 						Addition.name.clone(),
@@ -72,10 +72,10 @@ pub async fn Fn(
 					) {
 						Folders.push(DTO);
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		UpdateWorkspaceFoldersAndNotify(

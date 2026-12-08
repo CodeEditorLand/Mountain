@@ -96,12 +96,12 @@ impl Struct {
 			let mut rotation_task = self.key_rotation_task.write().await;
 
 			match rotation_task.take() {
-	Some(task) => {
+				Some(task) => {
 					task.abort();
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		{
@@ -290,12 +290,12 @@ impl Struct {
 		let previous_keys = self.previous_keys.read().await;
 
 		match previous_keys.get(key_id) {
-	Some(key) => {
+			Some(key) => {
 				return Ok(key.clone());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Err(format!("Encryption key not found: {}", key_id))
 	}
@@ -313,17 +313,17 @@ impl Struct {
 				interval.tick().await;
 
 				match channel.rotate_keys().await {
-	Err(e) => {
+					Err(e) => {
 						dev_log!(
 							"ipc",
-							"error: [SecureMessageChannel] Automatic key rotation \
-							 failed: {}",
+							"error: [SecureMessageChannel] Automatic key \
+							 rotation failed: {}",
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		});
 

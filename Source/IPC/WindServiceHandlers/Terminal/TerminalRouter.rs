@@ -430,12 +430,12 @@ pub(crate) async fn route(
 								.lock();
 
 							match Guard.get(&TermID) {
-	Some(Entry) => {
+								Some(Entry) => {
 									Entry.lock().Title = PropValue.clone();
-							
-	},
+								},
 
-	None => {}}
+								None => {},
+							}
 						}
 
 						dev_log!(
@@ -469,13 +469,13 @@ pub(crate) async fn route(
 								.lock();
 
 							match Guard.get(&TermID) {
-	Some(Entry) => {
+								Some(Entry) => {
 									Entry.lock().ShellType =
 										Some(PropValue.clone());
-							
-	},
+								},
 
-	None => {}}
+								None => {},
+							}
 						}
 
 						dev_log!(

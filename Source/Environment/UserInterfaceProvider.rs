@@ -118,41 +118,37 @@ impl Provider::Trait for MountainEnvironment {
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
 
-		let (CanSelectMany, CanSelectFolders, CanSelectFiles) =
-			match Options {
-	Some(ref opts) => {
-					if let Some(title) = &opts.Base.Title {
-						Builder = Builder.set_title(title);
+		let (CanSelectMany, CanSelectFolders, CanSelectFiles) = match Options {
+			Some(ref opts) => {
+				if let Some(title) = &opts.Base.Title {
+					Builder = Builder.set_title(title);
+				}
+
+				if let Some(path_string) = &opts.Base.DefaultPath {
+					Builder = Builder.set_directory(PathBuf::from(path_string));
+				}
+
+				if let Some(filters) = &opts.Base.FilterList {
+					for filter in filters {
+						let extensions:Vec<&str> = filter
+							.ExtensionList
+							.iter()
+							.map(AsRef::as_ref)
+							.collect();
+
+						Builder = Builder.add_filter(&filter.Name, &extensions);
 					}
+				}
 
-					if let Some(path_string) = &opts.Base.DefaultPath {
-						Builder = Builder.set_directory(PathBuf::from(path_string));
-					}
+				(
+					opts.CanSelectMany.unwrap_or(false),
+					opts.CanSelectFolders.unwrap_or(false),
+					opts.CanSelectFiles.unwrap_or(true),
+				)
+			},
 
-					if let Some(filters) = &opts.Base.FilterList {
-						for filter in filters {
-							let extensions:Vec<&str> = filter
-								.ExtensionList
-								.iter()
-								.map(AsRef::as_ref)
-								.collect();
-
-							Builder = Builder.add_filter(&filter.Name, &extensions);
-						}
-					}
-
-					(
-						opts.CanSelectMany.unwrap_or(false),
-						opts.CanSelectFolders.unwrap_or(false),
-						opts.CanSelectFiles.unwrap_or(true),
-					)
-			
-	},
-
-	None => {
-					(false, false, true)
-			
-	}};
+			None => (false, false, true),
+		};
 
 		let PickedPaths:Option<Vec<FilePath>> =
 			tokio::task::spawn_blocking(move || {
@@ -195,7 +191,7 @@ impl Provider::Trait for MountainEnvironment {
 		let mut Builder = self.ApplicationHandle.dialog().file();
 
 		match Options {
-	Some(options) => {
+			Some(options) => {
 				if let Some(title) = options.Base.Title {
 					Builder = Builder.set_title(title);
 				}
@@ -225,10 +221,10 @@ impl Provider::Trait for MountainEnvironment {
 						Builder = Builder.add_filter(filter.Name, &extensions);
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let PickedFile =
 			tokio::task::spawn_blocking(move || Builder.blocking_save_file())

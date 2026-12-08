@@ -213,23 +213,22 @@ impl Struct {
 
 		for RoleName in &Context.Roles {
 			match roles_read.get(RoleName) {
-	Some(role) => {
+				Some(role) => {
 					for Permission in &role.Permissions {
 						if !UserPermissions.contains(Permission) {
 							UserPermissions.push(Permission.clone());
 						}
 					}
-			
-	},
+				},
 
-	None => {
+				None => {
 					dev_log!(
 						"ipc",
 						"[PermissionValidator] Role not found: {}, skipping",
 						RoleName
 					);
-			
-	}}
+				},
+			}
 		}
 
 		Ok(UserPermissions)
@@ -319,14 +318,14 @@ impl Struct {
 
 		for RoleName in &Context.Roles {
 			match roles.get(RoleName) {
-	Some(role) => {
+				Some(role) => {
 					if role.Permissions.contains(&PermissionName.to_string()) {
 						return true;
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		false

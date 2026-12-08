@@ -28,6 +28,8 @@ pub async fn mountain_get_service_registry(
 	match app_handle.try_state::<Reporter>() {
 		Some(StatusReporter) => Read::Registry::Fn(&StatusReporter).await,
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

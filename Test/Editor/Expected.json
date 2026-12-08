@@ -1,6 +1,9 @@
 [
 	{
-		"Pair": [[1, 5], [1, 5]],
+		"Pair": [
+			[1, 5],
+			[1, 5]
+		],
 		"IsBefore": false,
 		"IsBeforeOrEqual": true,
 		"Compare": 0,
@@ -14,7 +17,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[1, 5], [1, 6]],
+		"Pair": [
+			[1, 5],
+			[1, 6]
+		],
 		"IsBefore": true,
 		"IsBeforeOrEqual": true,
 		"Compare": -1,
@@ -28,7 +34,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[1, 6], [1, 5]],
+		"Pair": [
+			[1, 6],
+			[1, 5]
+		],
 		"IsBefore": false,
 		"IsBeforeOrEqual": false,
 		"Compare": 1,
@@ -42,7 +51,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[2, 1], [1, 9]],
+		"Pair": [
+			[2, 1],
+			[1, 9]
+		],
 		"IsBefore": false,
 		"IsBeforeOrEqual": false,
 		"Compare": 1,
@@ -56,7 +68,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[1, 9], [2, 1]],
+		"Pair": [
+			[1, 9],
+			[2, 1]
+		],
 		"IsBefore": true,
 		"IsBeforeOrEqual": true,
 		"Compare": -1,
@@ -70,7 +85,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[1, 1], [1, 1]],
+		"Pair": [
+			[1, 1],
+			[1, 1]
+		],
 		"IsBefore": false,
 		"IsBeforeOrEqual": true,
 		"Compare": 0,
@@ -84,7 +102,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[10, 20], [10, 19]],
+		"Pair": [
+			[10, 20],
+			[10, 19]
+		],
 		"IsBefore": false,
 		"IsBeforeOrEqual": false,
 		"Compare": 1,
@@ -98,7 +119,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[10, 19], [10, 20]],
+		"Pair": [
+			[10, 19],
+			[10, 20]
+		],
 		"IsBefore": true,
 		"IsBeforeOrEqual": true,
 		"Compare": -1,
@@ -112,7 +136,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[3, 7], [3, 7]],
+		"Pair": [
+			[3, 7],
+			[3, 7]
+		],
 		"IsBefore": false,
 		"IsBeforeOrEqual": true,
 		"Compare": 0,
@@ -126,7 +153,10 @@
 		"EqualsOneNull": false
 	},
 	{
-		"Pair": [[1, 1], [2, 1]],
+		"Pair": [
+			[1, 1],
+			[2, 1]
+		],
 		"IsBefore": true,
 		"IsBeforeOrEqual": true,
 		"Compare": -1,

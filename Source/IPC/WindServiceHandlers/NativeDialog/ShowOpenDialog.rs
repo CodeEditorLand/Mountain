@@ -75,12 +75,12 @@ pub async fn Fn(
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
 		match DefaultPath.as_deref() {
-	Some(Path) => {
+			Some(Path) => {
 				Builder = Builder.set_directory(Path);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Apply filters only for file pickers - Tauri returns an error on
 		// folder pickers if filters are set on some platforms.

@@ -60,19 +60,23 @@ pub async fn Fn(
 		.map(PathBuf::from);
 
 	match InstallDirectory.clone() {
-	Some(Directory) => {
+		Some(Directory) => {
 			let DirectoryForBlocking = Directory.clone();
 
 			tokio::task::spawn_blocking(move || {
 				VsixInstaller::UninstallExtension(&DirectoryForBlocking)
 			})
 			.await
-			.map_err(|Error| format!("extensions:uninstall join error: {}", Error))?
-			.map_err(|Error| format!("extensions:uninstall failed: {}", Error))?;
-	
-	},
+			.map_err(|Error| {
+				format!("extensions:uninstall join error: {}", Error)
+			})?
+			.map_err(|Error| {
+				format!("extensions:uninstall failed: {}", Error)
+			})?;
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let RemovedDescriptor = Descriptor
 		.as_ref()

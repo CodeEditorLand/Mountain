@@ -105,12 +105,12 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		#[cfg(feature = "AirIntegration")]
 		{
 			match &self.AirClient {
-	Some(AirClient) => {
+				Some(AirClient) => {
 					if IsAirAvailable(AirClient).await {
 						dev_log!(
 							"storage-verbose",
-							"[SecretProvider] Delegating GetSecret to Air service \
-							 for key: '{}'",
+							"[SecretProvider] Delegating GetSecret to Air \
+							 service for key: '{}'",
 							Key
 						);
 
@@ -128,10 +128,10 @@ impl Secret::Provider::Trait for MountainEnvironment {
 							Key
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		dev_log!(
@@ -203,7 +203,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		#[cfg(feature = "AirIntegration")]
 		{
 			match &self.AirClient {
-	Some(AirClient) => {
+				Some(AirClient) => {
 					if IsAirAvailable(AirClient).await {
 						dev_log!(
 							"storage-verbose",
@@ -227,10 +227,10 @@ impl Secret::Provider::Trait for MountainEnvironment {
 							Key
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		dev_log!(
@@ -292,7 +292,7 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		#[cfg(feature = "AirIntegration")]
 		{
 			match &self.AirClient {
-	Some(AirClient) => {
+				Some(AirClient) => {
 					if IsAirAvailable(AirClient).await {
 						dev_log!(
 							"storage-verbose",
@@ -315,10 +315,10 @@ impl Secret::Provider::Trait for MountainEnvironment {
 							Key
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		dev_log!(

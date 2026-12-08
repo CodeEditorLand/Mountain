@@ -31,55 +31,73 @@ use crate::{
 };
 
 pub mod Alert {
+
 	pub mod Threshold;
 }
 
 pub mod Attempt {
+
 	pub mod Recovery;
 }
 
 pub mod Check {
+
 	pub mod Health;
 }
 
 pub mod Clone;
 
 pub mod Discover {
+
 	pub mod Service;
 }
 
 pub mod Emit {
+
 	pub mod Alert;
+
 	pub mod Report;
 }
 
 pub mod Generate {
+
 	pub mod Report;
 }
 
 pub mod Read {
+
 	pub mod Health;
+
 	pub mod History;
+
 	pub mod Performance;
+
 	pub mod Registry;
+
 	pub mod Service;
+
 	pub mod Start;
 }
 
 pub mod Record {
+
 	pub mod Error;
 }
 
 pub mod Set {
+
 	pub mod Server;
 }
 
 pub mod Start {
+
 	pub mod Discovery;
+
 	pub mod Report;
 }
 
 pub mod Update {
+
 	pub mod Performance;
 }
 
@@ -87,7 +105,8 @@ pub mod Update {
 pub struct Struct {
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
-	pub(super) ipc_server:Option<Arc<crate::IPC::TauriIPCServer::TauriIPCServer>>,
+	pub(super) ipc_server:
+		Option<Arc<crate::IPC::TauriIPCServer::TauriIPCServer>>,
 
 	pub(super) status_history:Arc<Mutex<Vec<IPCStatusReport>>>,
 

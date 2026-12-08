@@ -2,7 +2,9 @@
 //! Domain files handle the individual handler implementations.
 
 pub mod Cocoon;
+
 pub mod Commands;
+
 pub mod Configuration;
 
 pub mod Debug;
@@ -38,6 +40,7 @@ pub mod Navigation;
 pub mod Notification;
 
 pub mod Output;
+
 pub mod Search;
 
 pub mod Sky;

@@ -23,10 +23,14 @@ pub async fn mountain_get_ipc_status_history(
 	dev_log!("lifecycle", "Tauri command: get_ipc_status_history");
 
 	match app_handle.try_state::<Reporter>() {
-		Some(StatusReporter) => Read::History::Fn(&StatusReporter).map(|History| {
-			serde_json::to_value(History).unwrap_or(serde_json::Value::Null)
-		}),
+		Some(StatusReporter) => {
+			Read::History::Fn(&StatusReporter).map(|History| {
+				serde_json::to_value(History).unwrap_or(serde_json::Value::Null)
+			})
+		},
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

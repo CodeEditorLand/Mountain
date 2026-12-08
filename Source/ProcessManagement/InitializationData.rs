@@ -184,19 +184,19 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
 	match MACHINE_ID.get() {
-	Some(Cached) => {
+		Some(Cached) => {
 			return Cached.clone();
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let machine_id_path = app_data_dir.join("machine-id.txt");
 
 	// Try to load existing machine ID using async I/O so the Tokio
 	// worker thread is not parked during the disk read at boot.
 	match tokio::fs::read_to_string(&machine_id_path).await {
-	Ok(content) => {
+		Ok(content) => {
 			let trimmed = content.trim();
 
 			if !trimmed.is_empty() {
@@ -207,17 +207,17 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 
 				return MACHINE_ID.get_or_init(|| trimmed.to_string()).clone();
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// Generate and save new machine ID
 	let new_machine_id = Uuid::new_v4().to_string();
 
 	// Ensure directory exists
 	match machine_id_path.parent() {
-	Some(parent) => {
+		Some(parent) => {
 			if let Err(e) = tokio::fs::create_dir_all(parent).await {
 				dev_log!(
 					"cocoon",
@@ -226,30 +226,29 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 					e
 				);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Save to disk
 	match tokio::fs::write(&machine_id_path, &new_machine_id).await {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"cocoon",
-				"warn: [InitializationData] Failed to persist machine ID to disk: \
-				 {}",
+				"warn: [InitializationData] Failed to persist machine ID to \
+				 disk: {}",
 				e
 			);
-	
-	},
+		},
 
-	Ok(_) => {
+		Ok(_) => {
 			dev_log!(
 				"cocoon",
 				"[InitializationData] Generated and persisted new machine ID"
 			);
-	
-	}}
+		},
+	}
 
 	MACHINE_ID.get_or_init(|| new_machine_id).clone()
 }

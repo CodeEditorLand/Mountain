@@ -67,17 +67,18 @@ impl OutputChannelStateDTO {
 
 		// Validate language identifier length
 		match &LanguageIdentifier {
-	Some(LangID) => {
+			Some(LangID) => {
 				if LangID.len() > MAX_LANGUAGE_ID_LENGTH {
 					return Err(format!(
-						"Language identifier exceeds maximum length of {} bytes",
+						"Language identifier exceeds maximum length of {} \
+						 bytes",
 						MAX_LANGUAGE_ID_LENGTH
 					));
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(Self {
 			Name:Name.to_string(),

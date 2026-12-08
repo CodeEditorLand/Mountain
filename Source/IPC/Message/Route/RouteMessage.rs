@@ -134,7 +134,7 @@ impl Router {
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
 		match listeners.get_mut(Channel) {
-	Some(channel_listeners) => {
+			Some(channel_listeners) => {
 				let initial_count = channel_listeners.len();
 
 				channel_listeners.retain(|cb| {
@@ -149,29 +149,30 @@ impl Router {
 
 					dev_log!(
 						"ipc",
-						"[Router] Channel cleaned up: {} (removed {} listeners)",
+						"[Router] Channel cleaned up: {} (removed {} \
+						 listeners)",
 						Channel,
 						removed_count
 					);
 				} else {
 					dev_log!(
 						"ipc",
-						"[Router] Listener removed from channel: {}, remaining: {}",
+						"[Router] Listener removed from channel: {}, \
+						 remaining: {}",
 						Channel,
 						channel_listeners.len()
 					);
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"ipc",
 					"warn: [Router] Channel not found for listener removal: {}",
 					Channel
 				);
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -207,7 +208,7 @@ impl Router {
 		let channel_listeners = listeners_map.get(&Message.channel);
 
 		match channel_listeners {
-	Some(channel_listeners) => {
+			Some(channel_listeners) => {
 				let listener_count = channel_listeners.len();
 
 				let mut success_count = 0;
@@ -223,8 +224,8 @@ impl Router {
 						Err(e) => {
 							dev_log!(
 								"ipc",
-								"error: [Router] Error in listener {} for channel \
-								 {}: {}",
+								"error: [Router] Error in listener {} for \
+								 channel {}: {}",
 								index,
 								Message.channel,
 								e
@@ -252,17 +253,16 @@ impl Router {
 						Message.channel
 					);
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"ipc",
 					"[Router] No listeners found for channel: {}",
 					Message.channel
 				);
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}

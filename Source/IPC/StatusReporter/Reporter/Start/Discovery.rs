@@ -9,8 +9,8 @@
 //!
 //! - A read guard held across the spawn: the interval is copied out and the
 //!   guard dropped before the task starts.
-//! - A loop that dies on one failed pass: the error is logged and the next
-//!   tick runs.
+//! - A loop that dies on one failed pass: the error is logged and the next tick
+//!   runs.
 
 use std::time::Duration;
 

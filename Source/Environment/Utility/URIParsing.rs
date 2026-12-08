@@ -26,7 +26,7 @@ use CommonLibrary::Error::Common;
 pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	// 1. Plain string: parse directly.
 	match URIDTO.as_str() {
-	Some(URIString) => {
+		Some(URIString) => {
 			return Url::parse(URIString).map_err(|Error| {
 				Common::Enum::InvalidArgument {
 					ArgumentName:"URIDTO".to_string(),
@@ -36,14 +36,14 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 					),
 				}
 			});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// 2. Object with `external` field (VS Code's URIComponents).
 	match URIDTO.get("external").and_then(serde_json::Value::as_str) {
-	Some(URIString) => {
+		Some(URIString) => {
 			return Url::parse(URIString).map_err(|Error| {
 				Common::Enum::InvalidArgument {
 					ArgumentName:"URIDTO.external".to_string(),
@@ -53,10 +53,10 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 					),
 				}
 			});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// 3. Object with scheme/authority/path - reconstruct the URI string.
 	let Scheme = URIDTO.get("scheme").and_then(serde_json::Value::as_str);

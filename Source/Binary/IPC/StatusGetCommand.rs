@@ -68,14 +68,14 @@ pub async fn MountainIPCGetStatus(
 		crate::IPC::TauriIPCServer::mountain_ipc_get_status(app_handle)
 			.await
 			.map_err(|Error| {
-				dev_log!(
-					"ipc",
-					"error: [IPC] [Command] Failed to get IPC status: {}",
-					Error
-				);
+			dev_log!(
+				"ipc",
+				"error: [IPC] [Command] Failed to get IPC status: {}",
+				Error
+			);
 
-				Error.to_string()
-			})?;
+			Error.to_string()
+		})?;
 
 	Ok(serde_json::to_value(Status).map_err(|e| e.to_string())?)
 }

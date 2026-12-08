@@ -14,16 +14,16 @@ pub async fn Fn(
 	dev_log!("devtools", "nativeHost:toggleDevTools");
 
 	match ApplicationHandle.get_webview_window("main") {
-	Some(Window) => {
+		Some(Window) => {
 			if Window.is_devtools_open() {
 				Window.close_devtools();
 			} else {
 				Window.open_devtools();
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Null)
 }

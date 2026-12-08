@@ -10,10 +10,7 @@
 //! - A half restart: a failed dispose or initialise returns before the error
 //!   counter is cleared, so the counter still shows the failures.
 
-use crate::{
-	IPC::StatusReporter::Reporter::Struct,
-	dev_log,
-};
+use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
 
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let mut Monitor = match Reporter.health_monitor.lock() {

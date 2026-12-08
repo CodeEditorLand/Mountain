@@ -244,17 +244,17 @@ impl ExtensionDescriptionStateDTO {
 
 		// Validate ActivationEvents count
 		match &self.ActivationEvents {
-	Some(Events) => {
+			Some(Events) => {
 				if Events.len() > MAX_ACTIVATION_EVENTS {
 					return Err(format!(
 						"Activation events exceed maximum count of {}",
 						MAX_ACTIVATION_EVENTS
 					));
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}

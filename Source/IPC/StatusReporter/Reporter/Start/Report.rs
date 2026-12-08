@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A loop that dies on one failed emit: the error is logged and the next
-//!   tick runs.
+//! - A loop that dies on one failed emit: the error is logged and the next tick
+//!   runs.
 
 use std::time::Duration;
 
@@ -17,15 +17,10 @@ use crate::{
 	dev_log,
 };
 
-pub(crate) async fn Fn(
-	Reporter:&Struct,
-
-	Interval:u64,
-) -> Result<(), String> {
+pub(crate) async fn Fn(Reporter:&Struct, Interval:u64) -> Result<(), String> {
 	dev_log!(
 		"lifecycle",
-		"[StatusReporter] Starting periodic status reporting (interval: \
-		 {}s)",
+		"[StatusReporter] Starting periodic status reporting (interval: {}s)",
 		Interval
 	);
 
@@ -43,8 +38,7 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
-						"error: [StatusReporter] Periodic reporting failed: \
-						 {}",
+						"error: [StatusReporter] Periodic reporting failed: {}",
 						Error
 					);
 				},

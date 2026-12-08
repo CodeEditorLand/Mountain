@@ -34,10 +34,12 @@ pub async fn tls_check_cert_status(
 		.map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
 	match manager.get_server_cert_info(&hostname) {
-	Some(cert_info) => {
+		Some(cert_info) => {
 			let valid_until =
 				chrono::DateTime::parse_from_rfc3339(&cert_info.valid_until)
-					.map_err(|e| format!("Invalid certificate expiry time: {}", e))?
+					.map_err(|e| {
+						format!("Invalid certificate expiry time: {}", e)
+					})?
 					.with_timezone(&chrono::Utc);
 
 			let now = chrono::Utc::now();
@@ -54,10 +56,9 @@ pub async fn tls_check_cert_status(
 				needs_renewal,
 				valid_until:cert_info.valid_until,
 			})
-	
-	},
+		},
 
-	None => {
+		None => {
 			Ok(CertificateStatus {
 				exists:false,
 				is_valid:false,
@@ -65,6 +66,6 @@ pub async fn tls_check_cert_status(
 				needs_renewal:true,
 				valid_until:String::new(),
 			})
-	
-	}}
+		},
+	}
 }

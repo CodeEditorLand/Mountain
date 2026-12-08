@@ -125,11 +125,10 @@ pub async fn Fn(
 #[cfg(test)]
 mod Test {
 
-	use super::*;
-
-	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
-
 	use url::Url;
+
+	use super::*;
+	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
 
 	/// A content replace must report the document's stored dirty state.
 	///
@@ -141,7 +140,8 @@ mod Test {
 		let Uri = Url::parse("file:///tmp/content-replace.rs").expect("uri");
 
 		let mut Document =
-			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string()).expect("document");
+			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string())
+				.expect("document");
 
 		assert!(!Document.IsDirty, "a freshly created document is clean");
 
@@ -152,7 +152,9 @@ mod Test {
 		);
 
 		assert_eq!(Clean["isDirty"], json!(false));
+
 		assert_eq!(Clean["content"], json!("let A = 1;\n"));
+
 		assert_eq!(Clean["versionId"], json!(Document.Version));
 
 		Document.IsDirty = true;

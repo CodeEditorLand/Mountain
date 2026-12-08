@@ -83,7 +83,7 @@ pub(crate) fn Fn(
 
 	if BundleProbe.is_none() {
 		match ScriptPath.parent() {
-	Some(BootstrapDirectory) => {
+			Some(BootstrapDirectory) => {
 				let RepoProbePath = BootstrapDirectory
 					.join("../..")
 					.join(super::COCOON_BUNDLE_PROBE);
@@ -92,13 +92,14 @@ pub(crate) fn Fn(
 					return Err(Common::Enum::IPCError {
 						Description:format!(
 							"Cocoon bundle is missing at {}. Run `pnpm run \
-							 prepublishOnly --filter=@codeeditorland/cocoon` (or \
-							 the full `Maintain Build --Profile debug-electron`) \
-							 before launching - node will fail to import without \
-							 it and Mountain will fall into degraded mode with \
-							 zero extensions available. Root cause is typically \
-							 an esbuild failure in an upstream Cocoon source file \
-							 or a stale `rm -rf Element/Cocoon/Target` without a \
+							 prepublishOnly --filter=@codeeditorland/cocoon` \
+							 (or the full `Maintain Build --Profile \
+							 debug-electron`) before launching - node will \
+							 fail to import without it and Mountain will fall \
+							 into degraded mode with zero extensions \
+							 available. Root cause is typically an esbuild \
+							 failure in an upstream Cocoon source file or a \
+							 stale `rm -rf Element/Cocoon/Target` without a \
 							 rebuild.",
 							RepoProbePath.display()
 						),
@@ -110,10 +111,10 @@ pub(crate) fn Fn(
 					"[CocoonManagement] pre-flight OK: bundle at {} (repo)",
 					RepoProbePath.display()
 				);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	} else {
 		dev_log!(
 			"cocoon",

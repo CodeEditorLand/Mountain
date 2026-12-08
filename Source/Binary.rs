@@ -48,7 +48,8 @@
 //! - Incremental service startup
 //! - Service health checks during startup
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Main application entry point and orchestration.
 pub mod Main;

@@ -22,12 +22,12 @@ pub fn Fn(
 	let OnTop = arg_bool(Arguments, 0);
 
 	match ApplicationHandle.get_webview_window("main") {
-	Some(Window) => {
+		Some(Window) => {
 			let _ = Window.set_always_on_top(OnTop);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Null)
 }

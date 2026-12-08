@@ -177,7 +177,7 @@ fn CommandOpenFile(
 			.map_err(|Error| Error.to_string())?;
 
 		match DialogResult {
-	Some(Paths) => {
+			Some(Paths) => {
 				if let Some(Path) = Paths.first() {
 					// We have a path, now open the document.
 					let URI = Url::from_file_path(Path)
@@ -194,10 +194,10 @@ fn CommandOpenFile(
 						.await
 						.map_err(|Error| Error.to_string())?;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(Value::Null)
 	})
@@ -241,7 +241,7 @@ fn CommandFormatDocument(
 			.map_err(|Error| Error.to_string())?;
 
 		match EditsOption {
-	Some(Edits) => {
+			Some(Edits) => {
 				if Edits.is_empty() {
 					dev_log!(
 						"commands",
@@ -274,17 +274,16 @@ fn CommandFormatDocument(
 					.Run(ApplyEdit::Fn(WorkspaceEdit))
 					.await
 					.map_err(|Error| Error.to_string())?;
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"commands",
 					"[Native Command] No formatting provider found for this \
 					 document."
 				);
-		
-	}}
+			},
+		}
 
 		Ok(Value::Null)
 	})
@@ -419,16 +418,16 @@ fn CommandCloseDocument(
 			.clone();
 
 		match &ActiveURI {
-	Some(URIString) => {
+			Some(URIString) => {
 				dev_log!(
 					"commands",
 					"[Native Command] Closing document: {}",
 					URIString
 				);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Window
 			.emit(
@@ -515,16 +514,16 @@ fn CommandReloadWindow(
 		// error - VS Code's contract returns `{ success: true }` on
 		// best-effort reload and extensions don't inspect it further.
 		match Window.eval("location.reload()") {
-	Err(Error) => {
+			Err(Error) => {
 				dev_log!(
 					"commands",
 					"warn: [Native Command] Reload Window eval failed: {}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		Ok(json!({ "success": true }))
 	})
@@ -615,16 +614,13 @@ fn CommandVscodeOpen(
 					} else {
 						FsPath.to_string()
 					}
-				} else match Object.get("path").and_then(Value::as_str) {
-	Some(Path) => {
-						Path.to_string()
-				
-	},
-
-	None => {
-						String::new()
-				
-	}}
+				} else if let Some(Path) =
+					Object.get("path").and_then(Value::as_str)
+				{
+					Path.to_string()
+				} else {
+					String::new()
+				}
 			},
 			Value::Null => String::new(),
 			_ => URIRaw.to_string(),
@@ -642,17 +638,17 @@ fn CommandVscodeOpen(
 				"sky://window/showTextDocument",
 				json!({ "uri": URIString }),
 			) {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"commands",
-						"warn: [vscode.open] sky://window/showTextDocument emit \
-						 failed: {}",
+						"warn: [vscode.open] sky://window/showTextDocument \
+						 emit failed: {}",
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			Ok(json!(true))
 		} else {

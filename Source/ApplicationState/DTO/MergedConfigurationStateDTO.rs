@@ -43,13 +43,14 @@ impl MergedConfigurationStateDTO {
 	/// The configuration value at the path, or Null if not found
 	pub fn GetValue(&self, Section:Option<&str>) -> Value {
 		match Section {
-	Some(Path) => {
+			Some(Path) => {
 				let Depth = Path.matches('.').count();
 
 				if Depth > MAX_CONFIGURATION_DEPTH {
 					dev_log!(
 						"config",
-						"warn: configuration path depth {} exceeds maximum of {}",
+						"warn: configuration path depth {} exceeds maximum of \
+						 {}",
 						Depth,
 						MAX_CONFIGURATION_DEPTH
 					);
@@ -61,13 +62,10 @@ impl MergedConfigurationStateDTO {
 					.try_fold(&self.Data, |Node, Key| Node.get(Key))
 					.unwrap_or(&Value::Null)
 					.clone()
-		
-	},
+			},
 
-	None => {
-				self.Data.clone()
-		
-	}}
+			None => self.Data.clone(),
+		}
 	}
 
 	/// Sets a value in the configuration using a dot-separated path.
@@ -120,19 +118,19 @@ impl MergedConfigurationStateDTO {
 		if Index == Keys.len() - 1 {
 			// At final key, set the value
 			*Data = Value;
-		} else match Data.as_object_mut() {
-	Some(Map) => {
-				// Get or create nested object
-				Map.entry(Keys[Index])
-					.or_insert_with(|| Value::Object(serde_json::Map::new()));
+		} else if let Some(Map) = Data.as_object_mut() {
+			// Get or create nested object
+			Map.entry(Keys[Index])
+				.or_insert_with(|| Value::Object(serde_json::Map::new()));
 
-				if let Some(Nested) = Map.get_mut(Keys[Index]) {
+			match Map.get_mut(Keys[Index]) {
+				Some(Nested) => {
 					Self::SetValueRecursive(Nested, Keys, Index + 1, Value);
-				}
-		
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
+		}
 	}
 
 	/// Gets a boolean value from configuration with default fallback.

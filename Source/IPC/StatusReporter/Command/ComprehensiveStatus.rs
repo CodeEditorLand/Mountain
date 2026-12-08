@@ -9,11 +9,7 @@ use tauri::Manager;
 use crate::{
 	IPC::StatusReporter::{
 		ComprehensiveStatusReport::Struct as ComprehensiveStatusReport,
-		Reporter::{
-			Generate,
-			Read,
-			Struct as Reporter,
-		},
+		Reporter::{Generate, Read, Struct as Reporter},
 	},
 	dev_log,
 };
@@ -43,6 +39,8 @@ pub async fn mountain_get_comprehensive_status(
 			})
 		},
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

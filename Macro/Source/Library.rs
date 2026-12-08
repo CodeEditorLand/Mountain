@@ -81,18 +81,18 @@ pub fn Plan(Text:&str) -> Result<String, String> {
 	let Parsed:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Each| format!("the projection is not valid JSON: {Each}"))?;
 
-	let Declared = Parsed
-		.get("Schema")
-		.and_then(|Each| Each.as_str())
-		.unwrap_or_default();
+	let Declared =
+		Parsed.get("Schema").and_then(|Each| Each.as_str()).unwrap_or_default();
 
 	match Declared == SCHEMA {
 		true => Expand(Text),
 
-		false => Err(format!(
-			"the plan declares schema `{Declared}`, not `{SCHEMA}`: re-run \
-			 `Maintain Derive` to regenerate it"
-		)),
+		false => {
+			Err(format!(
+				"the plan declares schema `{Declared}`, not `{SCHEMA}`: \
+				 re-run `Maintain Derive` to regenerate it"
+			))
+		},
 	}
 }
 
@@ -472,7 +472,8 @@ fn Operation_(
 	// A type parameter is a name the source declared and the consumer emits. It
 	// is spelled as an identifier rather than looked up, because `Rust` refuses
 	// an unknown name precisely so that this one case is explicit.
-	let Generic:BTreeSet<String> = Operation.TypeParameter.iter().cloned().collect();
+	let Generic:BTreeSet<String> =
+		Operation.TypeParameter.iter().cloned().collect();
 
 	let Generics = match Generic.is_empty() {
 		true => Token::new(),
@@ -1103,12 +1104,11 @@ fn Rust(Type:&str) -> Result<Token, String> {
 	}
 
 	// A container recurses into its element, so `Vec<U32>` is `Vec<u32>` and
-	// `Vec<Position>` is `Vec<Position>`. Spelling the container here rather than
-	// at every call site is what lets the producer name one without knowing the
-	// consumer's path to `Vec`.
-	if let Some(Inner) = Type
-		.strip_prefix("Vec<")
-		.and_then(|Each| Each.strip_suffix('>'))
+	// `Vec<Position>` is `Vec<Position>`. Spelling the container here rather
+	// than at every call site is what lets the producer name one without
+	// knowing the consumer's path to `Vec`.
+	if let Some(Inner) =
+		Type.strip_prefix("Vec<").and_then(|Each| Each.strip_suffix('>'))
 	{
 		let Inner = Rust(Inner)?;
 
@@ -1645,7 +1645,8 @@ mod Test {
 
 	#[test]
 	fn a_plan_without_a_schema_is_refused() {
-		let Why = Plan(r#"{"Module":{"Type":[]}}"#).expect_err("no schema must not expand");
+		let Why = Plan(r#"{"Module":{"Type":[]}}"#)
+			.expect_err("no schema must not expand");
 
 		assert!(Why.contains("declares schema"), "{Why}");
 	}

@@ -26,7 +26,7 @@ pub async fn Fn(
 	match provider.GetAllStorage(true).await {
 		Ok(State) => {
 			match State.as_object() {
-	Some(Obj) => {
+				Some(Obj) => {
 					let Tuples:Vec<Value> = Obj
 						.iter()
 						.map(|(K, V)| {
@@ -40,13 +40,10 @@ pub async fn Fn(
 						.collect();
 
 					Ok(json!(Tuples))
-			
-	},
+				},
 
-	None => {
-					Ok(json!([]))
-			
-	}}
+				None => Ok(json!([])),
+			}
 		},
 
 		Err(_) => Ok(json!([])),

@@ -45,19 +45,21 @@ pub(crate) fn Fn(
 			serde_json::json!({ "activationEvent": "*" }),
 			30_000,
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"cocoon",
-					"warn: [CocoonManagement] $activateByEvent(\"*\") failed: {}",
+					"warn: [CocoonManagement] $activateByEvent(\"*\") failed: \
+					 {}",
 					Error
 				);
 
 				return;
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		dev_log!(
 			"cocoon",
@@ -90,24 +92,24 @@ pub(crate) fn Fn(
 			serde_json::json!({ "activationEvent": "onStartupFinished" }),
 			30_000,
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"cocoon",
-					"warn: [CocoonManagement] $activateByEvent(onStartupFinished) \
-					 failed: {}",
+					"warn: [CocoonManagement] \
+					 $activateByEvent(onStartupFinished) failed: {}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {
+			Ok(_) => {
 				dev_log!(
 					"cocoon",
 					"[CocoonManagement] onStartupFinished activation triggered"
 				);
-		
-	}}
+			},
+		}
 
 		super::FireRootConfigActivationEvents::Fn(&EnvironmentForActivation)
 			.await;

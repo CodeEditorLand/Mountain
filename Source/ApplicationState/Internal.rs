@@ -10,7 +10,8 @@
 //! - [`Serialization`]: URL-based serialization/deserialization
 //! - [`TextProcessing`]: Text line and EOL analysis
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Extension directory scanning and cache management.
 pub mod ExtensionScanner;

@@ -23,14 +23,15 @@ pub async fn Fn(
 		RunTime.Environment.Require();
 
 	match Arguments.first().and_then(|V| V.as_object()) {
-	Some(Updates) => {
+		Some(Updates) => {
 			if let Some(Inserts) = Updates.get("insert") {
 				if let Some(Arr) = Inserts.as_array() {
 					for Item in Arr {
 						if let Some(Pair) = Item.as_array()
-							&& let (Some(Key), Some(Val)) =
-								(Pair.first().and_then(|V| V.as_str()), Pair.get(1))
-						{
+							&& let (Some(Key), Some(Val)) = (
+								Pair.first().and_then(|V| V.as_str()),
+								Pair.get(1),
+							) {
 							let _ = provider
 								.UpdateStorageValue(
 									true,
@@ -53,7 +54,8 @@ pub async fn Fn(
 				}
 			}
 
-			if let Some(Deletes) = Updates.get("delete").and_then(|V| V.as_array())
+			if let Some(Deletes) =
+				Updates.get("delete").and_then(|V| V.as_array())
 			{
 				for Key in Deletes {
 					if let Some(K) = Key.as_str() {
@@ -63,10 +65,10 @@ pub async fn Fn(
 					}
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Null)
 }

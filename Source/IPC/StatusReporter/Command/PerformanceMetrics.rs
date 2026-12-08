@@ -28,6 +28,8 @@ pub async fn mountain_get_performance_metrics(
 	match app_handle.try_state::<Reporter>() {
 		Some(StatusReporter) => Read::Performance::Fn(&StatusReporter),
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

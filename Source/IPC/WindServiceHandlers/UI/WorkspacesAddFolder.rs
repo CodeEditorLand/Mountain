@@ -40,14 +40,14 @@ pub async fn Fn(
 		.map_err(|E| format!("workspaces:addFolder invalid URI: {}", E))?;
 
 	match WorkspaceFolderStateDTO::New(URI, Name, Index) {
-	Ok(Folder) => {
+		Ok(Folder) => {
 			Folders.push(Folder);
 
 			UpdateWorkspaceFoldersAndNotify(Workspace, Folders);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Ok(Value::Null)
 }

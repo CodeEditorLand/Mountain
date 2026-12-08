@@ -41,14 +41,11 @@ pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
 		}
 	}
 
-	match Fragments.last()
-		&& !Last.is_empty() {
-	Some(Last) => {
-			return Segment.ends_with(Last);
-	
-	},
-
-	None => {}}
+	if let Some(Last) = Fragments.last()
+		&& !Last.is_empty()
+	{
+		return Segment.ends_with(Last);
+	}
 
 	true
 }

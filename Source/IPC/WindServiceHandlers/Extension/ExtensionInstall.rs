@@ -103,16 +103,16 @@ pub async fn Fn(
 			"location": Outcome.InstalledAt.to_string_lossy(),
 		}),
 	) {
-	Err(Error) => {
+		Err(Error) => {
 			dev_log!(
 				"extensions",
 				"warn: failed to emit sky://extensions/installed: {}",
 				Error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	dev_log!(
 		"extensions",

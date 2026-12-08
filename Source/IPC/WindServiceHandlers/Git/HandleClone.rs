@@ -26,14 +26,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let mut Argv:Vec<String> = vec!["clone".to_string()];
 
 	match Reference {
-	Some(Ref) => {
+		Some(Ref) => {
 			Argv.push("--branch".to_string());
 
 			Argv.push(Ref);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Argv.push("--".to_string());
 

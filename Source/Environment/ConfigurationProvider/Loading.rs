@@ -67,12 +67,12 @@ fn SettingsFileCache() -> &'static Mutex<HashMap<PathBuf, CachedSettingsValue>>
 /// `initialize_and_merge_configurations`).
 pub(crate) fn ClearSettingsFileCache() {
 	match SettingsFileCache().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			Guard.clear();
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// An internal helper to read and parse a single JSON configuration file.
@@ -82,7 +82,7 @@ pub(super) async fn read_and_parse_configuration_file(
 	path:&Option<PathBuf>,
 ) -> Result<Value, Common::Enum> {
 	match path {
-	Some(p) => {
+		Some(p) => {
 			// Cache check: return a clone of the parsed value if the same
 			// file was read within the TTL window.
 			if let Ok(Guard) = SettingsFileCache().lock() {
@@ -117,10 +117,10 @@ pub(super) async fn read_and_parse_configuration_file(
 
 				return Ok(Parsed);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Object(Map::new()))
 }
@@ -168,7 +168,7 @@ pub async fn Fn(
 	let mut merged = default_config.as_object().cloned().unwrap_or_default();
 
 	match user_config.as_object() {
-	Some(user_map) => {
+		Some(user_map) => {
 			for (key, value) in user_map {
 				// Deep merge nested objects, shallow merge at root level
 				if value.is_object()
@@ -194,13 +194,13 @@ pub async fn Fn(
 					merged.insert(key.clone(), value.clone());
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match workspace_config.as_object() {
-	Some(workspace_map) => {
+		Some(workspace_map) => {
 			for (key, value) in workspace_map {
 				if value.is_object()
 					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
@@ -225,10 +225,10 @@ pub async fn Fn(
 					merged.insert(key.clone(), value.clone());
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let configuration_size = merged.len();
 
@@ -304,15 +304,12 @@ pub(super) fn collect_default_configurations(
 
 		// Walk EITHER an array of {properties} blocks OR a single one.
 		let blocks:Vec<&Value> = match configuration.as_array() {
-	Some(array) => {
-				array.iter().collect()
-		
-	},
+			Some(array) => array.iter().collect(),
 
-	None => {
+			None => {
 				vec![configuration]
-		
-	}};
+			},
+		};
 
 		for block in blocks {
 			let Some(properties) =
@@ -376,7 +373,7 @@ fn InsertDottedDefault(
 	}
 
 	match entry.as_object_mut() {
-	Some(child) => {
+		Some(child) => {
 			// Walk the rest of the dotted path recursively. Re-build a
 			// `Map<String, Value>` and insert from there, then move it
 			// back. (Borrow-checker-friendly variant of in-place
@@ -388,8 +385,8 @@ fn InsertDottedDefault(
 			InsertDottedDefault(&mut sub, &RemainingDotted, value);
 
 			*child = sub;
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 }

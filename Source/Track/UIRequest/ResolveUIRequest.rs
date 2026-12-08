@@ -78,7 +78,7 @@ pub async fn ResolveUIRequest(
 	};
 
 	match Sender {
-	Some(Sender) => {
+		Some(Sender) => {
 			if Sender.send(Ok(Result)).is_err() {
 				let ErrorMessage = format!(
 					"Failed to send result for UI request '{}': receiver was \
@@ -90,18 +90,17 @@ pub async fn ResolveUIRequest(
 
 				return Err(ErrorMessage);
 			}
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!(
 				"ipc",
 				"warn: [Track/UIRequest] Received a result for an unknown or \
 				 timed-out UI request ID: {}",
 				RequestID
 			);
-	
-	}}
+		},
+	}
 
 	Ok(())
 }

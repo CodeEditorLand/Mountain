@@ -94,13 +94,13 @@ macro_rules! dev_log {
 
 								true
 							}
-					
+
 	},
 
 	Err(_) => {
 
 							true
-					
+
 	}}
 				};
 

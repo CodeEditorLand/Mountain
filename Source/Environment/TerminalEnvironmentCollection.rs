@@ -88,104 +88,104 @@ fn Get() -> &'static Mutex<HashMap<String, ExtensionCollection>> {
 /// inherited value.
 pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 			Entry.Mutators.insert(
 				Variable.clone(),
 				Mutator { Variable, Value, Kind:MutatorType::Replace },
 			);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.
 pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 			Entry.Mutators.insert(
 				Variable.clone(),
 				Mutator { Variable, Value, Kind:MutatorType::Append },
 			);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Prepends `value` before the inherited value of `variable` for the given
 /// extension.
 pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 			Entry.Mutators.insert(
 				Variable.clone(),
 				Mutator { Variable, Value, Kind:MutatorType::Prepend },
 			);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Removes the variable mutation for `variable` from the given extension's
 /// collection. Idempotent: calling for a non-existent variable is a no-op.
 pub fn Delete(ExtensionID:&str, Variable:&str) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			if let Some(Entry) = Guard.get_mut(ExtensionID) {
 				Entry.Mutators.remove(Variable);
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Removes all variable mutations for the given extension.
 pub fn Clear(ExtensionID:&str) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			if let Some(Entry) = Guard.get_mut(ExtensionID) {
 				Entry.Mutators.clear();
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Sets whether the given extension's mutations survive a window reload.
 pub fn SetPersistent(ExtensionID:&str, Persistent:bool) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 			Entry.Persistent = Persistent;
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Sets a user-facing description for the given extension's collection.
 pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
 	match Get().lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
 			Entry.Description = Description;
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 /// Apply every registered mutation across every extension to the supplied

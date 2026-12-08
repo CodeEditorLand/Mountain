@@ -326,7 +326,7 @@ impl ConnectionPool {
 				};
 
 				match connections.get_mut(&connection_id) {
-	Some(Handle) => {
+					Some(Handle) => {
 						let is_healthy =
 							checker.check_connection_health(Handle).await;
 
@@ -342,21 +342,20 @@ impl ConnectionPool {
 								Handle.error_count
 							);
 						}
-				
-	},
+					},
 
-	None => {
+					None => {
 						// Connection removed from pool, stop monitoring
 						dev_log!(
 							"ipc",
-							"[ConnectionPool] Connection {} removed from pool, \
-							 stopping health monitoring",
+							"[ConnectionPool] Connection {} removed from \
+							 pool, stopping health monitoring",
 							connection_id
 						);
 
 						break;
-				
-	}}
+					},
+				}
 			}
 		});
 	}

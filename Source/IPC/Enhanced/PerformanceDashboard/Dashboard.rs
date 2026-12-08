@@ -206,7 +206,7 @@ impl Struct {
 		let mut traces = self.traces.write().await;
 
 		match traces.get_mut(span_id) {
-	Some(span) => {
+			Some(span) => {
 				let end_time = SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					.unwrap_or_default()
@@ -214,23 +214,22 @@ impl Struct {
 
 				span.end_time = Some(end_time);
 
-				span.duration_ms = Some(end_time.saturating_sub(span.start_time));
+				span.duration_ms =
+					Some(end_time.saturating_sub(span.start_time));
 
 				dev_log!(
 					"ipc",
-					"[PerformanceDashboard] Ended trace span: {} (duration: {}ms)",
+					"[PerformanceDashboard] Ended trace span: {} (duration: \
+					 {}ms)",
 					span.operation_name,
 					span.duration_ms.unwrap_or(0)
 				);
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
-				Err(format!("Trace span not found: {}", span_id))
-		
-	}}
+			None => Err(format!("Trace span not found: {}", span_id)),
+		}
 	}
 
 	pub async fn add_trace_log(
@@ -243,17 +242,14 @@ impl Struct {
 		let mut traces = self.traces.write().await;
 
 		match traces.get_mut(span_id) {
-	Some(span) => {
+			Some(span) => {
 				span.logs.push(log);
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
-				Err(format!("Trace span not found: {}", span_id))
-		
-	}}
+			None => Err(format!("Trace span not found: {}", span_id)),
+		}
 	}
 
 	async fn start_metrics_collection(&self) {
@@ -304,7 +300,7 @@ impl Struct {
 
 	async fn collect_system_metrics(&self) {
 		match Self::get_memory_usage() {
-	Ok(memory_usage) => {
+			Ok(memory_usage) => {
 				let metric = PerformanceMetric {
 					metric_type:MetricType::MemoryUsage,
 
@@ -321,13 +317,13 @@ impl Struct {
 				};
 
 				self.record_metric(metric).await;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		match Self::get_cpu_usage() {
-	Ok(cpu_usage) => {
+			Ok(cpu_usage) => {
 				let metric = PerformanceMetric {
 					metric_type:MetricType::CPUUsage,
 
@@ -344,10 +340,10 @@ impl Struct {
 				};
 
 				self.record_metric(metric).await;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	async fn update_statistics(&self) {

@@ -240,12 +240,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					.header("Cache-Control", CacheControl);
 
 				match Encoding {
-	Some(Enc) => {
+					Some(Enc) => {
 						B = B.header("Content-Encoding", Enc);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				return B.body(Body).unwrap_or_else(|_| {
 					build_error_response(500, "Failed to build response")
@@ -279,7 +279,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	let AssetResult = AppHandle.asset_resolver().get(CleanPath.clone());
 
 	match AssetResult {
-	Some(Asset) => {
+		Some(Asset) => {
 			let Mime = MimeFromExtension::Fn(&CleanPath);
 
 			let CacheControl = CacheControlFor(&CleanPath);
@@ -324,17 +324,17 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				.unwrap_or_else(|_| {
 					build_error_response(500, "Failed to build response")
 				});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)
 	let StaticRoot =
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
 	match StaticRoot {
-	Some(Root) => {
+		Some(Root) => {
 			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
 
 			// LAND-PATCH B7.P01: mmap-cache the StaticRoot fallback
@@ -364,21 +364,21 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						.map(|S| S.contains("br"))
 						.unwrap_or(false);
 
-					let (Body, Encoding):(Vec<u8>, Option<&str>) = if AcceptsBrotli
-					{
-						match Entry.AsBrotliSlice() {
-							Some(Slice) => (Slice.to_vec(), Some("br")),
+					let (Body, Encoding):(Vec<u8>, Option<&str>) =
+						if AcceptsBrotli {
+							match Entry.AsBrotliSlice() {
+								Some(Slice) => (Slice.to_vec(), Some("br")),
 
-							None => (Entry.AsSlice().to_vec(), None),
-						}
-					} else {
-						(Entry.AsSlice().to_vec(), None)
-					};
+								None => (Entry.AsSlice().to_vec(), None),
+							}
+						} else {
+							(Entry.AsSlice().to_vec(), None)
+						};
 
 					dev_log!(
 						"lifecycle",
-						"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} bytes, \
-						 encoding={:?})",
+						"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} \
+						 bytes, encoding={:?})",
 						CleanPath,
 						Entry.Mime,
 						Body.len(),
@@ -412,7 +412,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					});
 				},
 
-				Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
+				Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {
+				},
 
 				Err(Error) => {
 					dev_log!(
@@ -423,10 +424,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					);
 				},
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"lifecycle",
@@ -474,16 +475,12 @@ fn NormalizePath(FilePath:&str) -> String {
 		WithoutQuery.strip_prefix("Static/Application/out/")
 	{
 		format!("Static/Application/{}", Rest)
-	} else match WithoutQuery.strip_prefix("Static/node_modules/") {
-	Some(Rest) => {
-			format!("Static/Application/node_modules/{}", Rest)
-	
-	},
-
-	None => {
-			WithoutQuery.to_string()
-	
-	}}
+	} else if let Some(Rest) = WithoutQuery.strip_prefix("Static/node_modules/")
+	{
+		format!("Static/Application/node_modules/{}", Rest)
+	} else {
+		WithoutQuery.to_string()
+	}
 }
 
 /// Cache-Control policy for a resolved path. Fingerprinted bundle
@@ -557,12 +554,12 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 	let Lock = TAGS.get_or_init(|| RwLock::new(HashMap::new()));
 
 	match Lock.read().ok().and_then(|Guard| Guard.get(CleanPath).cloned()) {
-	Some(Existing) => {
+		Some(Existing) => {
 			return Existing;
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let mut Hash = std::collections::hash_map::DefaultHasher::new();
 
@@ -571,12 +568,12 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 	let Tag = format!("W/\"{:x}-{:x}\"", Hash.finish(), Bytes.len());
 
 	match Lock.write() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			Guard.insert(CleanPath.to_string(), Tag.clone());
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Tag
 }

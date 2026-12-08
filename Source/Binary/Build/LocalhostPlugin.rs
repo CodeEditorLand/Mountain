@@ -229,53 +229,53 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 	let mut Builder = tauri_plugin_localhost::Builder::new(ServerPort);
 
 	match LandExtensionsRoot {
-	Some(Root) => {
+		Some(Root) => {
 			Builder = Builder.extension_root(Root);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match VSCodeExtensionsRoot {
-	Some(Root) => {
+		Some(Root) => {
 			Builder = Builder.extension_root(Root);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match BundleExtensionsRoot {
-	Some(Root) => {
+		Some(Root) => {
 			Builder = Builder.extension_root(Root);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match BundleExtensionsAppRoot {
-	Some(Root) => {
+		Some(Root) => {
 			Builder = Builder.extension_root(Root);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match RepoExtensionsRoot {
-	Some(Root) => {
+		Some(Root) => {
 			Builder = Builder.extension_root(Root);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	#[cfg(feature = "TierSchemeAssetsFileSystem")]
 	match StaticRoot {
-	Some(Root) => {
+		Some(Root) => {
 			Builder = Builder.static_root(Root);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Builder
 		.on_request(|Request, Response| {
@@ -316,12 +316,12 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// before invoking the on_request callback, but the user-set
 			// value via `add_header` overrides it (HashMap insert).
 			match MimeFromURL(Url) {
-	Some(Mime) => {
+				Some(Mime) => {
 					Response.add_header("Content-Type", Mime);
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		})
 		.build()
 }

@@ -13,7 +13,8 @@
 //!
 //! - `AirIntegration` enables [`CheckForUpdatesViaAir`] and [`IsAirAvailable`]
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Tauri bundled updater path.
 pub mod CheckForUpdates;

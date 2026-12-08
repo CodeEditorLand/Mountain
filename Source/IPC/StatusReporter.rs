@@ -19,22 +19,35 @@
 //! - `InitializeStatusReporter.rs` - the bootstrap
 //!   `Binary/Register/StatusReporterRegister.rs` calls.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod Command {
+
 	pub mod AttemptRecovery;
+
 	pub mod ComprehensiveStatus;
+
 	pub mod DiscoverServices;
+
 	pub mod HealthCheck;
+
 	pub mod HealthStatus;
+
 	pub mod History;
+
 	pub mod PerformanceMetrics;
+
 	pub mod ServiceInfo;
+
 	pub mod ServiceRegistry;
+
 	pub mod Start {
 		pub mod Discovery;
+
 		pub mod Report;
 	}
+
 	pub mod Status;
 }
 

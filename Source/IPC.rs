@@ -1,7 +1,8 @@
 //! Inter-process communication for Mountain: Tauri commands, Wind sync,
 //! Air daemon client, and Sky event emission.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod Common;
 

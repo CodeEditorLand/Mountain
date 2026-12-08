@@ -96,12 +96,12 @@ impl ConnectionStatus {
 			// Track downtime if disconnecting
 			if self.state == ConnectionState::Connected {
 				match self.last_connected {
-	Some(connected_since) => {
+					Some(connected_since) => {
 						self.total_uptime += connected_since.elapsed();
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 
 			// Update timestamps

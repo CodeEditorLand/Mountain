@@ -54,19 +54,23 @@ pub async fn Fn(
 ) -> Result<(), Common::Enum> {
 	// Ensure parent directory exists
 	match StorageFilePath.parent() {
-	Some(parent) => {
+		Some(parent) => {
 			if !parent.exists() {
 				fs::create_dir_all(parent).map_err(|e| {
 					dev_log!(
 						"storage",
-						"error: [MementoSaver] Failed to create directory '{}': {}",
+						"error: [MementoSaver] Failed to create directory \
+						 '{}': {}",
 						parent.display(),
 						e
 					);
 
 					Common::Enum::FileSystemIO {
 						Path:parent.to_path_buf(),
-						Description:format!("Failed to create directory: {}", e),
+						Description:format!(
+							"Failed to create directory: {}",
+							e
+						),
 					}
 				})?;
 
@@ -76,10 +80,10 @@ pub async fn Fn(
 					parent.display()
 				);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Serialize memento data to JSON
 	let json_content =

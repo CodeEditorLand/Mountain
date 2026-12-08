@@ -58,13 +58,13 @@ pub(super) async fn save_document(
 			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 		match open_documents_guard.get_mut(uri.as_str()) {
-	Some(document) => {
+			Some(document) => {
 				// For non-file URIs, use temporary file location
 				if uri.scheme() != "file" {
 					dev_log!(
 						"model",
-						"[DocumentProvider] Saving non-file URI '{}' to temporary \
-						 location",
+						"[DocumentProvider] Saving non-file URI '{}' to \
+						 temporary location",
 						uri
 					);
 				}
@@ -80,15 +80,14 @@ pub(super) async fn save_document(
 						}
 					})?,
 				)
-		
-	},
+			},
 
-	None => {
+			None => {
 				return Err(Common::Enum::FileSystemNotFound(
 					uri.to_file_path().unwrap_or_default(),
 				));
-		
-	}}
+			},
+		}
 	};
 
 	let runtime = environment
@@ -103,16 +102,17 @@ pub(super) async fn save_document(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),
 		json!({ "uri": uri.to_string() }),
 	) {
-	Err(error) => {
+		Err(error) => {
 			dev_log!(
 				"model",
-				"error: [DocumentProvider] Failed to emit document saved event: {}",
+				"error: [DocumentProvider] Failed to emit document saved \
+				 event: {}",
 				error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	crate::Environment::DocumentProvider::Notifications::notify_model_saved(
 		environment,
@@ -221,17 +221,17 @@ pub(super) async fn save_document_as(
 		SkyEvent::Enum::DocumentsRenamed.AsStr(),
 		json!({ "oldUri": original_uri.to_string(), "newUri": new_uri.to_string() }),
 	) {
-	Err(error) => {
+		Err(error) => {
 			dev_log!(
 				"model",
-				"error: [DocumentProvider] Failed to emit document renamed event: \
-				 {}",
+				"error: [DocumentProvider] Failed to emit document renamed \
+				 event: {}",
 				error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	Ok(Some(new_uri))
 }

@@ -181,7 +181,7 @@ async fn LaunchAndConnectAir(
 	// Drain Air's stdout/stderr into Mountain's dev log so the user
 	// can diagnose Air-side issues from a single log stream.
 	match Child.stdout.take() {
-	Some(Stdout) => {
+		Some(Stdout) => {
 			tokio::spawn(async move {
 				use tokio::io::{AsyncBufReadExt, BufReader};
 
@@ -191,13 +191,13 @@ async fn LaunchAndConnectAir(
 					dev_log!("grpc", "[Air stdout] {}", Line);
 				}
 			});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Child.stderr.take() {
-	Some(Stderr) => {
+		Some(Stderr) => {
 			tokio::spawn(async move {
 				use tokio::io::{AsyncBufReadExt, BufReader};
 
@@ -207,10 +207,10 @@ async fn LaunchAndConnectAir(
 					dev_log!("grpc", "[Air stderr] {}", Line);
 				}
 			});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Reap the child in a detached task so the OS doesn't keep a
 	// zombie around when Air exits.

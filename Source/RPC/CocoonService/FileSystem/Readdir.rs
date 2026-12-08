@@ -30,12 +30,12 @@ pub async fn Fn(
 
 	while let Ok(Some(Entry)) = ReadDir.next_entry().await {
 		match Entry.file_name().to_str() {
-	Some(Name) => {
+			Some(Name) => {
 				Entries.push(Name.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	Ok(Response::new(ReaddirResponse { entries:Entries }))

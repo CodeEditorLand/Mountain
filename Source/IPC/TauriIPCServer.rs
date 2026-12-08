@@ -401,7 +401,7 @@ impl TauriIPCServer {
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
 		match listeners.get_mut(channel) {
-	Some(channel_listeners) => {
+			Some(channel_listeners) => {
 				channel_listeners.retain(|cb| {
 					!std::ptr::eq(cb as *const _, callback as *const _)
 				});
@@ -409,10 +409,10 @@ impl TauriIPCServer {
 				if channel_listeners.is_empty() {
 					listeners.remove(channel);
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		dev_log!(
 			"ipc",
@@ -441,7 +441,7 @@ impl TauriIPCServer {
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
 		match listeners.get(&Message.channel) {
-	Some(channel_listeners) => {
+			Some(channel_listeners) => {
 				for callback in channel_listeners {
 					if let Err(e) = callback(Message.data.clone()) {
 						dev_log!(
@@ -453,17 +453,16 @@ impl TauriIPCServer {
 						);
 					}
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"ipc",
 					"[TauriIPCServer] No listeners found for channel: {}",
 					Message.channel
 				);
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -1122,19 +1121,17 @@ pub async fn mountain_ipc_get_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<ConnectionStatus, String> {
 	match app_handle.try_state::<TauriIPCServer>() {
-	Some(ipc_server) => {
-			let connected = ipc_server
-				.get_connection_status()
-				.map_err(|e| format!("Failed to get connection status: {}", e))?;
+		Some(ipc_server) => {
+			let connected =
+				ipc_server.get_connection_status().map_err(|e| {
+					format!("Failed to get connection status: {}", e)
+				})?;
 
 			Ok(ConnectionStatus { connected })
-	
-	},
+		},
 
-	None => {
-			Err("IPC Server not found in application state".to_string())
-	
-	}}
+		None => Err("IPC Server not found in application state".to_string()),
+	}
 }
 
 /// Security context for permission validation

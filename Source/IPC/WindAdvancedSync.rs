@@ -559,16 +559,17 @@ impl WindAdvancedSync {
 
 			// Update Mountain's UI state
 			match self.update_ui_state(ui_state).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"ipc",
-						"error: [WindAdvancedSync] Failed to update UI state: {}",
+						"error: [WindAdvancedSync] Failed to update UI state: \
+						 {}",
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 	}
 
@@ -773,15 +774,12 @@ pub async fn mountain_add_document_for_sync(
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
 	match app_handle.try_state::<WindAdvancedSync>() {
-	Some(sync) => {
-			sync.add_document(document_id, file_path).await
-	
-	},
+		Some(sync) => sync.add_document(document_id, file_path).await,
 
-	None => {
+		None => {
 			Err("WindAdvancedSync not found in application state".to_string())
-	
-	}}
+		},
+	}
 }
 
 /// Tauri command to get sync status
@@ -792,15 +790,12 @@ pub async fn mountain_get_sync_status(
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
 	match app_handle.try_state::<WindAdvancedSync>() {
-	Some(sync) => {
-			Ok(sync.get_sync_status().await)
-	
-	},
+		Some(sync) => Ok(sync.get_sync_status().await),
 
-	None => {
+		None => {
 			Err("WindAdvancedSync not found in application state".to_string())
-	
-	}}
+		},
+	}
 }
 
 /// Tauri command to subscribe to updates
@@ -815,15 +810,12 @@ pub async fn mountain_subscribe_to_updates(
 	dev_log!("lifecycle", "Tauri command: subscribe_to_updates");
 
 	match app_handle.try_state::<WindAdvancedSync>() {
-	Some(sync) => {
-			sync.subscribe_to_updates(target, subscriber).await
-	
-	},
+		Some(sync) => sync.subscribe_to_updates(target, subscriber).await,
 
-	None => {
+		None => {
 			Err("WindAdvancedSync not found in application state".to_string())
-	
-	}}
+		},
+	}
 }
 
 /// Initialize Wind advanced synchronization
@@ -844,16 +836,17 @@ pub fn initialize_wind_advanced_sync(
 
 	tokio::spawn(async move {
 		match sync_clone.start_synchronization().await {
-	Err(e) => {
+			Err(e) => {
 				dev_log!(
 					"ipc",
-					"error: [WindAdvancedSync] Failed to start synchronization: {}",
+					"error: [WindAdvancedSync] Failed to start \
+					 synchronization: {}",
 					e
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(())

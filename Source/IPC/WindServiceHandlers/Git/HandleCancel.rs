@@ -18,7 +18,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = arg_string(&Arguments, 0);
 
 	match TakePid(&OperationID) {
-	Some(Pid) => {
+		Some(Pid) => {
 			dev_log!("git", "[Git] cancel op={} pid={}", OperationID, Pid);
 
 			#[cfg(unix)]
@@ -34,13 +34,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					.args(["/PID", &Pid.to_string(), "/T", "/F"])
 					.output();
 			}
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!("git", "[Git] cancel op={} pid=<unknown>", OperationID);
-	
-	}}
+		},
+	}
 
 	Ok(Value::Null)
 }

@@ -2,7 +2,8 @@
 //! lifecycle (open/close), I/O (input/data), notifications (opened/closed/
 //! processID), and resize.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 /// AcceptTerminalClosed handler: notifies the environment that a terminal
 /// closed.
 pub mod AcceptTerminalClosed;

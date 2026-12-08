@@ -9,7 +9,8 @@
 //! - [`Execute`]: Effect execution wrappers (retry, timeout, direct run)
 //! - [`Shutdown`]: Graceful service shutdown and lifecycle management
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Runtime struct definition (accessible as
 /// `RunTime::ApplicationRunTime::ApplicationRunTime`).

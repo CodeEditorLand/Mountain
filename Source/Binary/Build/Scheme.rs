@@ -150,12 +150,12 @@ fn set_cached(path:&str, entry:CacheEntry) {
 	let mut cache = CACHE.write().unwrap();
 
 	match cache.as_mut() {
-	Some(cache) => {
+		Some(cache) => {
 			cache.insert(path.to_string(), entry);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 }
 
 /// Check if a path should be cached
@@ -194,7 +194,8 @@ fn should_cache(path:&str) -> bool {
 ///
 /// ```rust
 /// # use Mountain::Binary::Build::Scheme::parse_land_uri;
-/// let (domain, path) = parse_land_uri("land://code.editor.land/api/status").unwrap();
+/// let (domain, path) =
+/// 	parse_land_uri("land://code.editor.land/api/status").unwrap();
 /// assert_eq!(domain, "code.editor.land");
 /// assert_eq!(path, "/api/status");
 /// ```
@@ -319,20 +320,20 @@ fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
 		.header("Cache-Control", &entry.cache_control);
 
 	match &entry.etag {
-	Some(etag) => {
+		Some(etag) => {
 			builder = builder.header("ETag", etag);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match &entry.last_modified {
-	Some(last_modified) => {
+		Some(last_modified) => {
 			builder = builder.header("Last-Modified", last_modified);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	builder
 		.body(entry.body)
@@ -495,16 +496,11 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 		Err(Panic) => {
 			let Info = if let Some(Text) = Panic.downcast_ref::<&str>() {
 				Text.to_string()
-			} else match Panic.downcast_ref::<String>() {
-	Some(Text) => {
-					Text.clone()
-			
-	},
-
-	None => {
-					"unknown panic".to_string()
-			
-	}};
+			} else if let Some(Text) = Panic.downcast_ref::<String>() {
+				Text.clone()
+			} else {
+				"unknown panic".to_string()
+			};
 
 			dev_log!(
 				"lifecycle",
@@ -588,16 +584,11 @@ pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
 		Err(Panic) => {
 			let Info = if let Some(Text) = Panic.downcast_ref::<&str>() {
 				Text.to_string()
-			} else match Panic.downcast_ref::<String>() {
-	Some(Text) => {
-					Text.clone()
-			
-	},
-
-	None => {
-					"unknown panic".to_string()
-			
-	}};
+			} else if let Some(Text) = Panic.downcast_ref::<String>() {
+				Text.clone()
+			} else {
+				"unknown panic".to_string()
+			};
 
 			dev_log!(
 				"lifecycle",

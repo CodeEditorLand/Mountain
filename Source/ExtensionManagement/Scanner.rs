@@ -195,16 +195,16 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 
 	// `${Lodge}` explicit override takes priority.
 	match std::env::var("Lodge") {
-	Ok(Override) => {
+		Ok(Override) => {
 			if !Override.is_empty()
 				&& Normalised == std::path::PathBuf::from(&Override)
 			{
 				return true;
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// `${HOME}/.fiddee/extensions` is the default user-scope root - used by
 	// `VsixInstaller::InstallVsix` for local VSIX drops and by the scan
@@ -225,16 +225,16 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	// `extensions:scanUserExtensions` IPC returned 0 entries. Treat it as
 	// a user-scope root so the classifier matches the scan-path config.
 	match dirs::home_dir() {
-	Some(Home) => {
+		Some(Home) => {
 			let LandLegacy = Home.join(".land").join("extensions");
 
 			if Normalised == LandLegacy {
 				return true;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	false
 }
@@ -395,8 +395,9 @@ pub async fn ScanDirectoryForExtensions(
 						&PotentialExtensionPath,
 						ManifestUsesPlaceholders,
 					)
-					.await {
-	Some(NLSMap) => {
+					.await
+					{
+						Some(NLSMap) => {
 							let mut Replaced = 0u32;
 
 							let mut Unresolved = 0u32;
@@ -410,16 +411,16 @@ pub async fn ScanDirectoryForExtensions(
 
 							dev_log!(
 								"nls",
-								"[LandFix:NLS] {} → {} replaced, {} unresolved \
-								 placeholders",
+								"[LandFix:NLS] {} → {} replaced, {} \
+								 unresolved placeholders",
 								PotentialExtensionPath.display(),
 								Replaced,
 								Unresolved
 							);
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					match serde_json::from_value::<ExtensionDescriptionStateDTO>(
 						ManifestValue,
@@ -653,24 +654,19 @@ async fn LoadNLSBundle(
 	for (Key, RawValue) in Object {
 		let Text = if let Some(s) = RawValue.as_str() {
 			Some(s.to_string())
-		} else match RawValue.as_object() {
-	Some(obj) => {
-				obj.get("message").and_then(|m| m.as_str()).map(|s| s.to_string())
-		
-	},
-
-	None => {
-				None
-		
-	}};
+		} else if let Some(obj) = RawValue.as_object() {
+			obj.get("message").and_then(|m| m.as_str()).map(|s| s.to_string())
+		} else {
+			None
+		};
 
 		match Text {
-	Some(t) => {
+			Some(t) => {
 				Resolved.insert(Key.clone(), Value::String(t));
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	dev_log!(
@@ -702,16 +698,15 @@ fn ResolveNLSPlaceholdersInner(
 
 				if !Key.is_empty() && !Key.contains('%') {
 					match NLS.get(Key).and_then(|v| v.as_str()) {
-	Some(Replacement) => {
+						Some(Replacement) => {
 							*Text = Replacement.to_string();
 							*Replaced += 1;
-					
-	},
+						},
 
-	None => {
+						None => {
 							*Unresolved += 1;
-					
-	}}
+						},
+					}
 				}
 			}
 		},
@@ -745,15 +740,16 @@ pub fn CollectDefaultConfigurations(
 
 	for Extension in Extensions.values() {
 		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
-	Some(contributes) => {
+			Some(contributes) => {
 				if let Some(configuration) =
 					contributes.get("configuration").and_then(|v| v.as_object())
 				{
-					if let Some(properties) =
-						configuration.get("properties").and_then(|v| v.as_object())
+					if let Some(properties) = configuration
+						.get("properties")
+						.and_then(|v| v.as_object())
 					{
-						// NESTED OBJECT HANDLING: Recursively process configuration
-						// properties
+						// NESTED OBJECT HANDLING: Recursively process
+						// configuration properties
 						self::process_configuration_properties(
 							&mut MergedDefaults,
 							"",
@@ -762,10 +758,10 @@ pub fn CollectDefaultConfigurations(
 						)?;
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	Ok(Value::Object(MergedDefaults))
@@ -803,7 +799,7 @@ fn process_configuration_properties(
 		visited_keys.push(full_path.clone());
 
 		match value.as_object() {
-	Some(prop_details) => {
+			Some(prop_details) => {
 				// Check if this is a nested object structure
 				if let Some(nested_properties) =
 					prop_details.get("properties").and_then(|v| v.as_object())
@@ -815,15 +811,16 @@ fn process_configuration_properties(
 						nested_properties,
 						visited_keys,
 					)?;
-				} else if let Some(default_value) = prop_details.get("default") {
+				} else if let Some(default_value) = prop_details.get("default")
+				{
 					// Handle regular property with default value
 					merged_defaults
 						.insert(full_path.clone(), default_value.clone());
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Remove current key from visited keys
 		visited_keys.retain(|k| k != &full_path);

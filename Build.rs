@@ -49,10 +49,8 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 	// decisions about the plan rather than about building. They live in the
 	// consumer library where a test exercises them; this script knows only
 	// where the plan is and where the output goes.
-	let Model =
-		Macro::Plan(&Text).map_err(|Each| -> Box<dyn std::error::Error> {
-			Each.into()
-		})?;
+	let Model = Macro::Plan(&Text)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	std::fs::write(Out, format!("{Model}\n"))?;
 

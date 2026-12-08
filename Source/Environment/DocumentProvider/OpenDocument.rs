@@ -2,10 +2,10 @@
 //!
 //! Implements `OpenDocument` for `MountainEnvironment`. Resolution order:
 //!
-//! 1. **Already open** - if the URI is already in `OpenDocuments`, the
-//!    existing tab is focused (`sky://window/showTextDocument`) and the
-//!    call returns immediately without a disk read. An already-open
-//!    document is never re-announced as opened.
+//! 1. **Already open** - if the URI is already in `OpenDocuments`, the existing
+//!    tab is focused (`sky://window/showTextDocument`) and the call returns
+//!    immediately without a disk read. An already-open document is never
+//!    re-announced as opened.
 //! 2. **Caller-supplied content** - if the `content` argument is `Some`, it is
 //!    used verbatim (used by untitled / virtual documents).
 //! 3. **`file://` URI** - content is read from disk via `ApplicationRunTime`.
@@ -79,8 +79,9 @@ pub(super) async fn open_document(
 		.Documents
 		.OpenDocuments
 		.lock()
-		.get(uri.as_str()) {
-	Some(existing_document) => {
+		.get(uri.as_str())
+	{
+		Some(existing_document) => {
 			dev_log!(
 				"model",
 				"[DocumentProvider] Document {} is already open.",
@@ -91,20 +92,22 @@ pub(super) async fn open_document(
 			// announcing it as newly opened.
 			let (Channel, Payload) = already_open_event(&uri);
 
-			if let Err(error) = LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
+			if let Err(error) =
+				LogSkyEmit(&environment.ApplicationHandle, Channel, Payload)
+			{
 				dev_log!(
 					"model",
-					"error: [DocumentProvider] Failed to emit document \
-					 focus event: {}",
+					"error: [DocumentProvider] Failed to emit document focus \
+					 event: {}",
 					error
 				);
 			}
 
 			return Ok(existing_document.URI.clone());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Resolve the content based on the URI scheme.
 	let file_content = if let Some(c) = content {
@@ -186,16 +189,17 @@ pub(super) async fn open_document(
 		SkyEvent::Enum::DocumentsOpen.AsStr(),
 		dto_for_notification.clone(),
 	) {
-	Err(error) => {
+		Err(error) => {
 			dev_log!(
 				"model",
-				"error: [DocumentProvider] Failed to emit document open event: {}",
+				"error: [DocumentProvider] Failed to emit document open \
+				 event: {}",
 				error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	crate::Environment::DocumentProvider::Notifications::notify_model_added(
 		environment,

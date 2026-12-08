@@ -312,12 +312,13 @@ impl Executor::Trait for MountainEnvironment {
 						json!({ "id": CommandIdentifier, "args": Args });
 
 					match self.ApplicationHandle.get_webview_window("main") {
-	Some(Window) => {
-							let _ = Window.emit("sky://command/execute", Payload);
-					
-	},
+						Some(Window) => {
+							let _ =
+								Window.emit("sky://command/execute", Payload);
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					dev_log!(
 						"commands",
@@ -395,18 +396,18 @@ impl Executor::Trait for MountainEnvironment {
 					.await;
 
 					match ActivationResult {
-	Err(Error) => {
+						Err(Error) => {
 							dev_log!(
 								"commands",
-								"warn: [CommandProvider] onCommand:{} activation \
-								 failed: {}",
+								"warn: [CommandProvider] onCommand:{} \
+								 activation failed: {}",
 								CommandIdentifier,
 								Error
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 
 					// The registerCommand channel-drain delivers within ~16 ms.
 					// Yield for one frame so the batch flush lands before
@@ -424,7 +425,7 @@ impl Executor::Trait for MountainEnvironment {
 						.cloned();
 
 					match PostActivationHandler {
-	Some(Handler) => {
+						Some(Handler) => {
 							match Handler {
 								CommandHandler::Native(Function) => {
 									let MainWindow = self
@@ -432,8 +433,8 @@ impl Executor::Trait for MountainEnvironment {
 										.get_webview_window("main")
 										.ok_or_else(|| {
 											Common::Enum::IPCError {
-												Description:"Could not find main \
-												             window for \
+												Description:"Could not find \
+												             main window for \
 												             lazy-activated \
 												             native command"
 													.to_string(),
@@ -445,11 +446,12 @@ impl Executor::Trait for MountainEnvironment {
 										.try_state::<Arc<ApplicationRunTime>>()
 										.ok_or_else(|| {
 											Common::Enum::IPCError {
-												Description:"ApplicationRunTime \
-												             unavailable for \
-												             lazy-activated \
-												             native command"
-													.to_string(),
+												Description:
+													"ApplicationRunTime \
+													 unavailable for \
+													 lazy-activated native \
+													 command"
+														.to_string(),
 											}
 										})?;
 
@@ -495,10 +497,10 @@ impl Executor::Trait for MountainEnvironment {
 									});
 								},
 							}
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 
 				dev_log!(
@@ -602,14 +604,14 @@ fn LookupCommandContributingExtension(
 
 	for Description in Guard.values() {
 		match &Description.ActivationEvents {
-	Some(Events) => {
+			Some(Events) => {
 				if Events.iter().any(|E| E == &Event) {
 					return true;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	false

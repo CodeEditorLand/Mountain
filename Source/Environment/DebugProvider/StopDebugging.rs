@@ -30,8 +30,9 @@ pub(crate) async fn Fn(
 	// pending state and let the debuggee detach cleanly. Failures
 	// are logged-and-tolerated; the unregister below force-closes
 	// the stdin pipe regardless.
-	match Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID) {
-	Some(Entry) => {
+	match Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID)
+	{
+		Some(Entry) => {
 			if let Some(Sender) = Entry.StdinSender.as_ref() {
 				let DisconnectRequest = json!({
 					"seq": 0,
@@ -41,9 +42,11 @@ pub(crate) async fn Fn(
 				});
 
 				if let Ok(Body) = serde_json::to_vec(&DisconnectRequest) {
-					let Header = format!("Content-Length: {}\r\n\r\n", Body.len());
+					let Header =
+						format!("Content-Length: {}\r\n\r\n", Body.len());
 
-					let mut Frame = Vec::with_capacity(Header.len() + Body.len());
+					let mut Frame =
+						Vec::with_capacity(Header.len() + Body.len());
 
 					Frame.extend_from_slice(Header.as_bytes());
 
@@ -52,10 +55,10 @@ pub(crate) async fn Fn(
 					let _ = Sender.send(Frame);
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Drop the entry. The drained `Sender` clone in the in-flight
 	// stdin writer task will see the channel close on its next `recv`
@@ -80,8 +83,9 @@ pub(crate) async fn Fn(
 			TerminateMethod,
 			json!([{ "id": SessionID.clone() }]),
 		)
-		.await {
-	Err(error) => {
+		.await
+	{
+		Err(error) => {
 			dev_log!(
 				"exthost",
 				"warn: [DebugProvider] StopDebugging notification failed for \
@@ -89,10 +93,10 @@ pub(crate) async fn Fn(
 				SessionID,
 				error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionEnd",

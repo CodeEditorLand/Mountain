@@ -47,7 +47,7 @@ pub async fn Fn(
 		.cloned();
 
 	match registered_opener {
-	Some(Reg) => {
+		Some(Reg) => {
 			dev_log!(
 				"lifecycle",
 				"openExternal: scheme '{}' handled by opener '{}' (ext {})",
@@ -68,14 +68,18 @@ pub async fn Fn(
 			)
 			.await
 			{
-				dev_log!("lifecycle", "warn: openExternal notify failed: {}", E);
+				dev_log!(
+					"lifecycle",
+					"warn: openExternal notify failed: {}",
+					E
+				);
 			}
 
 			return Ok(Value::Bool(true));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Allowlist of safe protocols. Block `file://` (arbitrary filesystem
 	// access) and bare shell commands. Everything else that parses as a

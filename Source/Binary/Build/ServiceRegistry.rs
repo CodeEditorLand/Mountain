@@ -235,36 +235,35 @@ impl ServiceRegistry {
 		// Pre-provision TLS certificate if needed
 		if use_tls {
 			match &self.cert_manager {
-	Some(cert_manager) => {
+				Some(cert_manager) => {
 					// NOTE: TLS certificate is generated on-demand when needed
 					dev_log!(
 						"lifecycle",
-						"[ServiceRegistry] TLS will be provisioned on-demand for \
-						 {}",
+						"[ServiceRegistry] TLS will be provisioned on-demand \
+						 for {}",
 						name
 					);
-			
-	},
+				},
 
-	None => {
+				None => {
 					dev_log!(
 						"lifecycle",
-						"warn: [ServiceRegistry] Service {} requested TLS but no \
-						 certificate manager available",
+						"warn: [ServiceRegistry] Service {} requested TLS but \
+						 no certificate manager available",
 						name
 					);
-			
-	}}
+				},
+			}
 		}
 
 		match self.services.write() {
-	Ok(mut services) => {
+			Ok(mut services) => {
 				// Check if service already exists
 				if services.contains_key(&name) {
 					dev_log!(
 						"lifecycle",
-						"warn: [ServiceRegistry] Service {} already registered, \
-						 overwriting",
+						"warn: [ServiceRegistry] Service {} already \
+						 registered, overwriting",
 						name
 					);
 				}
@@ -276,17 +275,16 @@ impl ServiceRegistry {
 					"[ServiceRegistry] Service {} registered successfully",
 					name
 				);
-		
-	},
+			},
 
-	Err(_) => {
+			Err(_) => {
 				dev_log!(
 					"lifecycle",
-					"error: [ServiceRegistry] Failed to acquire write lock for \
-					 registration"
+					"error: [ServiceRegistry] Failed to acquire write lock \
+					 for registration"
 				);
-		
-	}}
+			},
+		}
 	}
 
 	/// Look up a service by domain name
@@ -314,7 +312,7 @@ impl ServiceRegistry {
 		dev_log!("lifecycle", "[ServiceRegistry] Looking up service: {}", name);
 
 		match self.services.read() {
-	Ok(services) => {
+			Ok(services) => {
 				let service = services.get(name).cloned();
 
 				if service.is_some() {
@@ -332,10 +330,9 @@ impl ServiceRegistry {
 				}
 
 				service
-		
-	},
+			},
 
-	Err(_) => {
+			Err(_) => {
 				dev_log!(
 					"lifecycle",
 					"error: [ServiceRegistry] Failed to acquire read lock for \
@@ -343,8 +340,8 @@ impl ServiceRegistry {
 				);
 
 				None
-		
-	}}
+			},
+		}
 	}
 
 	/// Get all registered services
@@ -354,12 +351,9 @@ impl ServiceRegistry {
 	/// A vector of all registered LocalService instances
 	pub fn all_services(&self) -> Vec<LocalService> {
 		match self.services.read() {
-	Ok(services) => {
-				services.values().cloned().collect()
-		
-	},
+			Ok(services) => services.values().cloned().collect(),
 
-	Err(_) => {
+			Err(_) => {
 				dev_log!(
 					"lifecycle",
 					"error: [ServiceRegistry] Failed to acquire read lock for \
@@ -367,8 +361,8 @@ impl ServiceRegistry {
 				);
 
 				Vec::new()
-		
-	}}
+			},
+		}
 	}
 
 	/// Perform a health check on a registered service
@@ -506,21 +500,18 @@ impl ServiceRegistry {
 		);
 
 		match self.services.write() {
-	Ok(mut services) => {
-				services.remove(name)
-		
-	},
+			Ok(mut services) => services.remove(name),
 
-	Err(_) => {
+			Err(_) => {
 				dev_log!(
 					"lifecycle",
-					"error: [ServiceRegistry] Failed to acquire write lock for \
-					 unregistration"
+					"error: [ServiceRegistry] Failed to acquire write lock \
+					 for unregistration"
 				);
 
 				None
-		
-	}}
+			},
+		}
 	}
 
 	/// Get TLS configuration for a service (if available)

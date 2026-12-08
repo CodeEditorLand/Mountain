@@ -191,12 +191,12 @@ async fn handle_file_stat(args:&[Value]) -> Result<Value, String> {
 	});
 
 	match permissions {
-	Some(perm) => {
+		Some(perm) => {
 			result["permissions"] = json!(perm);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(result)
 }
@@ -209,7 +209,7 @@ async fn handle_file_delete(args:&[Value]) -> Result<Value, String> {
 	let metadata = tokio::fs::metadata(&path).await.ok();
 
 	match metadata {
-	Some(meta) => {
+		Some(meta) => {
 			if meta.is_dir() {
 				tokio::fs::remove_dir_all(&path).await.map_err(|e| {
 					format!("file:delete dir failed for {}: {}", path, e)
@@ -219,10 +219,10 @@ async fn handle_file_delete(args:&[Value]) -> Result<Value, String> {
 					format!("file:delete file failed for {}: {}", path, e)
 				})?;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// If the file doesn't exist, silently succeed (idempotent delete)
 
@@ -354,17 +354,17 @@ async fn handle_terminal(
 
 			// Resize on a disposed terminal is a common race; log and swallow
 			match runtime.Environment.ResizeTerminal(pty_id, cols, rows).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"nativebus",
 						"terminal:resize failed for id={}: {}",
 						pty_id,
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			Ok(json!(null))
 		},

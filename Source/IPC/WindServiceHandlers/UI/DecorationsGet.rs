@@ -24,16 +24,17 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.Decorations
-		.GetDecoration(URI) {
-	Some(Cached) => {
+		.GetDecoration(URI)
+	{
+		Some(Cached) => {
 			return Ok(Cached);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match url::Url::parse(URI) {
-	Ok(ParsedURI) => {
+		Ok(ParsedURI) => {
 			match RunTime.Environment.ProvideFileDecoration(ParsedURI).await {
 				Ok(Some(Result)) => {
 					RunTime
@@ -57,10 +58,10 @@ pub async fn Fn(
 					);
 				},
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Ok(Value::Null)
 }

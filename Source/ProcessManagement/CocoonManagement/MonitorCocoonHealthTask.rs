@@ -91,12 +91,12 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 						let BackoffSecs = 1u64 << RestartCount.min(4);
 
 						match state_guard.RestartTx {
-	Some(ref Tx) => {
+							Some(ref Tx) => {
 								let _ = Tx.try_send(BackoffSecs);
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 
 						dev_log!(
 							"cocoon",

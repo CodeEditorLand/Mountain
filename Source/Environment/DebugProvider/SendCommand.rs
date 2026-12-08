@@ -62,16 +62,18 @@ pub(crate) async fn Fn(
 	});
 
 	match SessionEntry.as_ref() {
-	Some(Entry) => {
+		Some(Entry) => {
 			if let Some(Sender) = Entry.StdinSender.as_ref() {
-				let Body = serde_json::to_vec(&DapRequest).map_err(|Error| {
-					Common::Enum::IPCError {
-						Description:format!(
-							"Failed to serialize DAP request for session {}: {}",
-							SessionID, Error
-						),
-					}
-				})?;
+				let Body =
+					serde_json::to_vec(&DapRequest).map_err(|Error| {
+						Common::Enum::IPCError {
+							Description:format!(
+								"Failed to serialize DAP request for session \
+								 {}: {}",
+								SessionID, Error
+							),
+						}
+					})?;
 
 				let Header = format!("Content-Length: {}\r\n\r\n", Body.len());
 
@@ -103,10 +105,10 @@ pub(crate) async fn Fn(
 					"transport": "stdio",
 				}));
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// No live stdin pipe: route via reverse-RPC into the owning
 	// sidecar. This covers (1) sessions created with

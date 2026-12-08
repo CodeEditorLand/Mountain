@@ -73,7 +73,7 @@ pub fn CreateEffect<R:Runtime>(
 				match provider.GetAllStorage(true).await {
 					Ok(State) => {
 						match State.as_object() {
-	Some(Obj) => {
+							Some(Obj) => {
 								let Tuples:Vec<Value> = Obj
 									.iter()
 									.map(|(K, V)| {
@@ -87,13 +87,10 @@ pub fn CreateEffect<R:Runtime>(
 									.collect();
 
 								Ok(json!(Tuples))
-						
-	},
+							},
 
-	None => {
-								Ok(json!([]))
-						
-	}}
+							None => Ok(json!([])),
+						}
 					},
 					Err(_) => Ok(json!([])),
 				}

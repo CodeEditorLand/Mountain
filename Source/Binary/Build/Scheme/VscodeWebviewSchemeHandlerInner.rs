@@ -79,7 +79,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// binary). Falls through to the filesystem fallback below for
 	// debug-electron-bundled, where assets ship next to Mountain.
 	match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
-	Some(Asset) => {
+		Some(Asset) => {
 			let Mime = MimeFromExtension::Fn(&ResolvedPath);
 
 			dev_log!(
@@ -101,10 +101,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				.unwrap_or_else(|_| {
 					build_error_response(500, "Failed to build response")
 				});
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Filesystem fallback for dev mode. `ApplicationRoot` is set by
 	// `Binary/Main/AppLifecycle.rs` to the resolved `Sky/Target/`
@@ -114,8 +114,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get::Fn();
 
 	match StaticRoot {
-	Some(Root) => {
-			let FilesystemPath = std::path::Path::new(&Root).join(&ResolvedPath);
+		Some(Root) => {
+			let FilesystemPath =
+				std::path::Path::new(&Root).join(&ResolvedPath);
 
 			if FilesystemPath.exists() && FilesystemPath.is_file() {
 				match std::fs::read(&FilesystemPath) {
@@ -124,8 +125,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 						dev_log!(
 							"scheme-assets",
-							"[LandFix:VscodeWebview] serve filesystem {} ({}, {} \
-							 bytes)",
+							"[LandFix:VscodeWebview] serve filesystem {} ({}, \
+							 {} bytes)",
 							FilesystemPath.display(),
 							Mime,
 							Bytes.len()
@@ -135,8 +136,14 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.status(200)
 							.header("Content-Type", Mime)
 							.header("Access-Control-Allow-Origin", "*")
-							.header("Cross-Origin-Embedder-Policy", "require-corp")
-							.header("Cross-Origin-Resource-Policy", "cross-origin")
+							.header(
+								"Cross-Origin-Embedder-Policy",
+								"require-corp",
+							)
+							.header(
+								"Cross-Origin-Resource-Policy",
+								"cross-origin",
+							)
 							.header("Cache-Control", "no-cache")
 							.body(Bytes)
 							.unwrap_or_else(|_| {
@@ -150,17 +157,18 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-							"warn: [LandFix:VscodeWebview] Failed to read {}: {}",
+							"warn: [LandFix:VscodeWebview] Failed to read {}: \
+							 {}",
 							FilesystemPath.display(),
 							Error
 						);
 					},
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"lifecycle",

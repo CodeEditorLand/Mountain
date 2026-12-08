@@ -66,6 +66,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// Returns the number of documents the tick synchronized.
 fn SyncOnce<F>(
 	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
+
 	Emit:F,
 ) -> usize
 where
@@ -120,6 +121,7 @@ where
 
 #[cfg(test)]
 mod Test {
+
 	use std::{
 		collections::HashMap,
 		sync::{Arc, Mutex},

@@ -28,12 +28,12 @@ pub async fn Fn(
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
 		match DefaultPath.as_deref() {
-	Some(Path) => {
+			Some(Path) => {
 				Builder = Builder.set_directory(Path);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Builder.blocking_save_file().map(|P| P.to_string())
 	})

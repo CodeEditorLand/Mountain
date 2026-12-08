@@ -206,7 +206,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.lock();
 
 		match ProvidersGuard.get_mut(&ProviderHandle) {
-	Some(Provider) => {
+			Some(Provider) => {
 				if let Some(count) = UpdateData.Count {
 					Provider.Count = Some(count);
 				}
@@ -246,10 +246,10 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 							Reason:Error.to_string(),
 						}
 					})?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -280,7 +280,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.lock();
 
 		match GroupsGuard.get_mut(&ProviderHandle) {
-	Some(ProviderGroups) => {
+			Some(ProviderGroups) => {
 				let Group = ProviderGroups
 					.entry(GroupData.GroupID.clone())
 					.or_insert_with(|| {
@@ -308,18 +308,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 							Reason:Error.to_string(),
 						}
 					})?;
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"extensions",
 					"warn: [SourceControlManagementProvider] Received group \
 					 update for unknown provider handle: {}",
 					ProviderHandle
 				);
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -349,7 +348,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.lock();
 
 		match ProvidersGuard.get_mut(&ProviderHandle) {
-	Some(Provider) => {
+			Some(Provider) => {
 				Provider.InputBox = Some(InputBoxData);
 
 				let ProviderClone = Provider.clone();
@@ -367,10 +366,10 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 							Reason:Error.to_string(),
 						}
 					})?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}

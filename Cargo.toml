@@ -15,7 +15,6 @@ toml = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
-
 # Two features used to sit in this list that tauri 2.13.0 does not define -
 # `land-emit-buffer` and `land-simd-json` - and no Rust source references either
 # of them. Their presence made cargo fail to resolve the whole workspace

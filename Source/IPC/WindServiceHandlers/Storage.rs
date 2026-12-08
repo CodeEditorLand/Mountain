@@ -16,7 +16,8 @@
 //! - `StorageUpdateItems::StorageUpdateItems` - bulk insert + delete; matches
 //!   `IndexedDBStorageDatabase`'s wire shape.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod StorageDelete;
 

@@ -81,17 +81,17 @@ pub fn CreateEffect<R:Runtime>(
 						SkyEvent::Enum::TreeViewCreate.AsStr(),
 						json!({ "viewId": ViewID, "options": Options }),
 					) {
-	Err(Error) => {
+						Err(Error) => {
 							dev_log!(
 								"tree-view",
 								"warn: [TreeView] emit failed view={}: {}",
 								ViewID,
 								Error
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
 
 				Result.map(|_| json!(null)).map_err(|E| E.to_string())
@@ -120,17 +120,18 @@ pub fn CreateEffect<R:Runtime>(
 						SkyEvent::Enum::TreeViewDispose.AsStr(),
 						json!({ "viewId": ViewID }),
 					) {
-	Err(Error) => {
+						Err(Error) => {
 							dev_log!(
 								"tree-view",
-								"warn: [TreeView] dispose emit failed view={}: {}",
+								"warn: [TreeView] dispose emit failed \
+								 view={}: {}",
 								ViewID,
 								Error
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
 
 				Result.map(|_| json!(null)).map_err(|E| E.to_string())
@@ -158,16 +159,16 @@ pub fn CreateEffect<R:Runtime>(
 					"sky://tree-view/reveal",
 					Payload,
 				) {
-	Err(Error) => {
+					Err(Error) => {
 						dev_log!(
 							"tree-view",
 							"warn: [TreeView] reveal emit failed: {}",
 							Error
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 
 				Ok(json!(null))
 			})

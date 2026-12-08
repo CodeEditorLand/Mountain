@@ -13,8 +13,9 @@ use crate::ProcessManagement::NodeResolver::{
 /// Public entry point for this module.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	match std::env::var("NVM_BIN") {
-	Ok(NvmBin) => {
-			let Candidate = PathBuf::from(NvmBin).join(NodeExecutableName::Fn());
+		Ok(NvmBin) => {
+			let Candidate =
+				PathBuf::from(NvmBin).join(NodeExecutableName::Fn());
 
 			if Candidate.exists() {
 				return Some(ResolvedNode::Struct {
@@ -22,10 +23,10 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 					Source:NodeSource::Enum::Nvm,
 				});
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	let NvmDir = std::env::var("NVM_DIR").ok().or_else(|| {
 		std::env::var("HOME").ok().map(|H| {

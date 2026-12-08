@@ -29,15 +29,10 @@ pub async fn Fn(
 
 	if !Relative {
 		let Label = match URI.strip_prefix("file://") {
-	Some(stripped) => {
-				stripped.to_owned()
-		
-	},
+			Some(stripped) => stripped.to_owned(),
 
-	None => {
-				URI.clone()
-		
-	}};
+			None => URI.clone(),
+		};
 
 		return Ok(Value::String(Label));
 	}
@@ -53,26 +48,16 @@ pub async fn Fn(
 		.unwrap_or_default();
 
 	let RawPath = match URI.strip_prefix("file://") {
-	Some(stripped) => {
-			stripped.to_owned()
-	
-	},
+		Some(stripped) => stripped.to_owned(),
 
-	None => {
-			URI.clone()
-	
-	}};
+		None => URI.clone(),
+	};
 
 	let RootPath = match WorkspaceRoot.strip_prefix("file://") {
-	Some(stripped) => {
-			stripped.to_owned()
-	
-	},
+		Some(stripped) => stripped.to_owned(),
 
-	None => {
-			WorkspaceRoot
-	
-	}};
+		None => WorkspaceRoot,
+	};
 
 	let Label = if !RootPath.is_empty() && RawPath.starts_with(&RootPath) {
 		RawPath[RootPath.len()..].trim_start_matches('/').to_owned()

@@ -13,29 +13,24 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 
 	let RawString = if let Some(AsStr) = Raw.as_str() {
 		AsStr.to_string()
-	} else match Raw.as_object() {
-	Some(AsObject) => {
-			// Wind can pass a URIComponents object; pull the conventional fields.
-			if let Some(External) =
-				AsObject.get("external").and_then(|V| V.as_str())
-			{
-				External.to_string()
-			} else if let Some(Path) = AsObject.get("path").and_then(|V| V.as_str())
-			{
-				Path.to_string()
-			} else {
-				return None;
-			}
-	
-	},
-
-	None => {
+	} else if let Some(AsObject) = Raw.as_object() {
+		// Wind can pass a URIComponents object; pull the conventional fields.
+		if let Some(External) =
+			AsObject.get("external").and_then(|V| V.as_str())
+		{
+			External.to_string()
+		} else if let Some(Path) = AsObject.get("path").and_then(|V| V.as_str())
+		{
+			Path.to_string()
+		} else {
 			return None;
-	
-	}};
+		}
+	} else {
+		return None;
+	};
 
 	match url::Url::parse(&RawString) {
-	Ok(Parsed) => {
+		Ok(Parsed) => {
 			if Parsed.scheme() == "file" {
 				return Some(
 					Parsed
@@ -43,10 +38,10 @@ pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 						.unwrap_or_else(|_| PathBuf::from(Parsed.path())),
 				);
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Some(PathBuf::from(RawString))
 }

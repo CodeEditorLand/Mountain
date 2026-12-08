@@ -32,6 +32,8 @@ pub async fn mountain_perform_health_check(
 			Read::Health::Fn(&StatusReporter)
 		},
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

@@ -3,7 +3,8 @@
 //! Mountain RPC services. `CocoonService` is the active surface - the tonic
 //! server implementation that the extension host connects to.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// CocoonService: tonic gRPC server exposing the full extension-host API
 /// surface.

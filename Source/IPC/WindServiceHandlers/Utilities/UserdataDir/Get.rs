@@ -2,24 +2,24 @@
 
 pub fn Fn() -> String {
 	match super::BASE_DIR.get() {
-	Some(Directory) => {
+		Some(Directory) => {
 			return Directory.clone();
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match std::env::var("HOME") {
-	Ok(Home) => {
+		Ok(Home) => {
 			#[cfg(target_os = "macos")]
 			return format!("{}/Library/Application Support/Land", Home);
 
 			#[cfg(target_os = "linux")]
 			return format!("{}/.local/share/Land", Home);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	"/tmp/Land".to_string()
 }

@@ -107,18 +107,19 @@ impl Struct {
 				.runtime
 				.Environment
 				.ApplicationHandle
-				.emit("ipc-performance-stats", &stats) {
-	Err(e) => {
+				.emit("ipc-performance-stats", &stats)
+			{
+				Err(e) => {
 					dev_log!(
 						"ipc",
 						"error: [AdvancedFeatures] Failed to emit performance \
 						 stats: {}",
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			dev_log!("lifecycle", "Performance stats updated");
 		}
@@ -315,7 +316,7 @@ impl Struct {
 		})?;
 
 		match sessions.get_mut(session_id) {
-	Some(session) => {
+			Some(session) => {
 				if !session.participants.contains(&participant) {
 					session.participants.push(participant);
 
@@ -330,13 +331,12 @@ impl Struct {
 						session_id
 					);
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				return Err(format!("Session not found: {}", session_id));
-		
-	}}
+			},
+		}
 
 		Ok(())
 	}
@@ -454,6 +454,7 @@ where
 
 #[cfg(test)]
 mod Test {
+
 	use std::{
 		collections::HashMap,
 		sync::{Arc, Mutex},

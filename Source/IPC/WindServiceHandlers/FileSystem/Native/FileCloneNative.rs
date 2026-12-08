@@ -19,7 +19,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// Ensure the target parent directory exists (VS Code local history creates
 	// per-file history dirs that may not exist yet).
 	match std::path::Path::new(&Target).parent() {
-	Some(Parent) => {
+		Some(Parent) => {
 			if !Parent.as_os_str().is_empty() {
 				tokio::fs::create_dir_all(Parent).await.map_err(|E| {
 					format!(
@@ -29,10 +29,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					)
 				})?;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	tokio::fs::copy(&Source, &Target).await.map_err(|E| {
 		format!("Failed to clone: {} -> {} ({})", Source, Target, E)
@@ -49,18 +49,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			"$acceptDidCreateFiles".to_string(),
 			json!({ "files": [{ "uri": NewURI }] }),
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"vfs",
-					"warn: [FileCloneNative] $acceptDidCreateFiles notify failed: \
-					 {:?}",
+					"warn: [FileCloneNative] $acceptDidCreateFiles notify \
+					 failed: {:?}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(Value::Null)

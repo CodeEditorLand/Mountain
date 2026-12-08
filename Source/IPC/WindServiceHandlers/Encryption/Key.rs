@@ -43,8 +43,9 @@ fn ReadMachineID() -> Option<String> {
 	{
 		match std::process::Command::new("ioreg")
 			.args(["-rd1", "-c", "IOPlatformExpertDevice"])
-			.output() {
-	Ok(Out) => {
+			.output()
+		{
+			Ok(Out) => {
 				let S = String::from_utf8_lossy(&Out.stdout);
 
 				for Line in S.lines() {
@@ -58,37 +59,37 @@ fn ReadMachineID() -> Option<String> {
 						}
 					}
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	#[cfg(target_os = "linux")]
 	{
 		match std::fs::read_to_string("/etc/machine-id") {
-	Ok(ID) => {
+			Ok(ID) => {
 				let Trimmed = ID.trim().to_string();
 
 				if !Trimmed.is_empty() {
 					return Some(Trimmed);
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		match std::fs::read_to_string("/var/lib/dbus/machine-id") {
-	Ok(ID) => {
+			Ok(ID) => {
 				let Trimmed = ID.trim().to_string();
 
 				if !Trimmed.is_empty() {
 					return Some(Trimmed);
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	#[cfg(target_os = "windows")]
@@ -102,19 +103,22 @@ fn ReadMachineID() -> Option<String> {
 				"/v",
 				"MachineGuid",
 			])
-			.output() {
-	Ok(Out) => {
+			.output()
+		{
+			Ok(Out) => {
 				let S = String::from_utf8_lossy(&Out.stdout);
 
-				if let Some(Line) = S.lines().find(|L| L.contains("MachineGuid")) {
+				if let Some(Line) =
+					S.lines().find(|L| L.contains("MachineGuid"))
+				{
 					if let Some(ID) = Line.split_whitespace().last() {
 						return Some(ID.to_string());
 					}
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	None

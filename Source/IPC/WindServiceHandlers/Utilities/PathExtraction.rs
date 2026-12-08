@@ -20,16 +20,17 @@ use crate::dev_log;
 /// Unix paths start with `/` normally.
 pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match Argument.as_str() {
-	Some(Path) => {
+		Some(Path) => {
 			return Ok(normalize_uri_path(Path));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Argument.as_object() {
-	Some(Object) => {
-			if let Some(FsPath) = Object.get("fsPath").and_then(|V| V.as_str()) {
+		Some(Object) => {
+			if let Some(FsPath) = Object.get("fsPath").and_then(|V| V.as_str())
+			{
 				if !FsPath.is_empty() {
 					return Ok(FsPath.to_string());
 				}
@@ -41,7 +42,8 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 				}
 			}
 
-			if let Some(External) = Object.get("external").and_then(|V| V.as_str())
+			if let Some(External) =
+				Object.get("external").and_then(|V| V.as_str())
 			{
 				if External.starts_with("file://") {
 					let Stripped = External.trim_start_matches("file://");
@@ -49,10 +51,10 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 					return Ok(normalize_uri_path(Stripped));
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Err("File path must be a string or URI object with path/fsPath field"
 		.to_string())
@@ -120,7 +122,7 @@ fn resolve_static_application_path(Path:&str) -> String {
 	};
 
 	match get_static_application_root() {
-	Some(Root) => {
+		Some(Root) => {
 			let Relative =
 				Normalized.strip_prefix("/Static/Application").unwrap_or("");
 
@@ -129,13 +131,10 @@ fn resolve_static_application_path(Path:&str) -> String {
 			dev_log!("vfs", "resolve_static: {} -> {}", Path, Resolved);
 
 			Resolved
-	
-	},
+		},
 
-	None => {
-			Path.to_string()
-	
-	}}
+		None => Path.to_string(),
+	}
 }
 
 /// Decode percent-encoded characters in URI paths.

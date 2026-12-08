@@ -177,16 +177,16 @@ pub fn AppLifecycleSetup(
 	dev_log!("lifecycle", "[UI] [Tray] Initializing system tray...");
 
 	match EnableTrayFn::enable_tray(app) {
-	Err(Error) => {
+		Err(Error) => {
 			dev_log!(
 				"lifecycle",
 				"error: [UI] [Tray] Failed to enable tray: {}",
 				Error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [Commands] Register native commands
@@ -197,16 +197,16 @@ pub fn AppLifecycleSetup(
 	);
 
 	match CommandRegisterFn(&app_handle_for_setup, &app_state) {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"lifecycle",
 				"error: [Lifecycle] [Commands] Failed to register commands: {}",
 				e
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	dev_log!("lifecycle", "[Lifecycle] [Commands] Native commands registered.");
 
@@ -219,16 +219,16 @@ pub fn AppLifecycleSetup(
 	);
 
 	match IPCServerRegisterFn(&app_handle_for_setup) {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"lifecycle",
 				"error: [Lifecycle] [IPC] Failed to register IPC server: {}",
 				e
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Build main window
@@ -505,17 +505,17 @@ pub fn AppLifecycleSetup(
 
 			for Directory in &Dirs {
 				match std::fs::create_dir_all(Directory) {
-	Err(Error) => {
+					Err(Error) => {
 						dev_log!(
 							"lifecycle",
 							"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
 							Directory.display(),
 							Error
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 
 			// Default empty files VS Code reads on startup
@@ -553,14 +553,15 @@ pub fn AppLifecycleSetup(
 
 				if !Current.contains("\"security.workspace.trust.enabled\"") {
 					match serde_json::from_str::<serde_json::Value>(&Current) {
-	Ok(mut Parsed) => {
+						Ok(mut Parsed) => {
 							if !Parsed.is_object() {
 								Parsed = serde_json::json!({});
 							}
 
 							if let Some(Obj) = Parsed.as_object_mut() {
 								Obj.insert(
-									"security.workspace.trust.enabled".to_string(),
+									"security.workspace.trust.enabled"
+										.to_string(),
 									serde_json::Value::Bool(false),
 								);
 							}
@@ -568,7 +569,8 @@ pub fn AppLifecycleSetup(
 							if let Ok(Serialized) =
 								serde_json::to_string_pretty(&Parsed)
 							{
-								let _ = std::fs::write(&SettingsPath, Serialized);
+								let _ =
+									std::fs::write(&SettingsPath, Serialized);
 
 								dev_log!(
 									"lifecycle",
@@ -578,10 +580,10 @@ pub fn AppLifecycleSetup(
 									SettingsPath.display()
 								);
 							}
-					
-	},
+						},
 
-	Err(_) => {}}
+						Err(_) => {},
+					}
 				}
 			}
 
@@ -623,48 +625,49 @@ pub fn AppLifecycleSetup(
 	// [Lifecycle] [IPC] Initialize Status Reporter
 	// -------------------------------------------------------------------------
 	match StatusReporterRegisterFn(&app_handle_for_setup, Runtime.clone()) {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"lifecycle",
-				"error: [Lifecycle] [IPC] Failed to initialize status reporter: {}",
+				"error: [Lifecycle] [IPC] Failed to initialize status \
+				 reporter: {}",
 				e
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Advanced Features
 	// -------------------------------------------------------------------------
 	match AdvancedFeaturesRegisterFn(&app_handle_for_setup, Runtime.clone()) {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"lifecycle",
-				"error: [Lifecycle] [IPC] Failed to initialize advanced features: \
-				 {}",
+				"error: [Lifecycle] [IPC] Failed to initialize advanced \
+				 features: {}",
 				e
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Wind Advanced Sync
 	// -------------------------------------------------------------------------
 	match WindSyncRegisterFn(&app_handle_for_setup, Runtime.clone()) {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"lifecycle",
 				"error: [Lifecycle] [IPC] Failed to initialize wind advanced \
 				 sync: {}",
 				e
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [PostSetup] Async initialization work
@@ -900,23 +903,24 @@ pub fn AppLifecycleSetup(
 			tokio::time::sleep(tokio::time::Duration::from_millis(3_000)).await;
 
 			match AppHandleForEmergencyShow.get_webview_window("main") {
-	Some(MainWindow) => {
+				Some(MainWindow) => {
 					if let Ok(false) = MainWindow.is_visible() {
 						dev_log!(
 							"lifecycle",
-							"warn: [Lifecycle] [Fallback] main window hidden at \
-							 +3s; force-revealing to avoid an invisible-window \
-							 lockup (Sky never reached phase 3)"
+							"warn: [Lifecycle] [Fallback] main window hidden \
+							 at +3s; force-revealing to avoid an \
+							 invisible-window lockup (Sky never reached phase \
+							 3)"
 						);
 
 						let _ = MainWindow.show();
 
 						let _ = MainWindow.set_focus();
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		});
 
 		crate::otel_span!("lifecycle:postsetup:complete", PostSetupStart);

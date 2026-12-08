@@ -28,11 +28,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Bytes = if let Some(S) = Content.as_str() {
 		S.as_bytes().to_vec()
-	} else match Content.as_object() {
-	Some(Obj) => {
-			if let Some(Buffer) = Obj.get("buffer") {
+	} else if let Some(Obj) = Content.as_object() {
+		match Obj.get("buffer") {
+			Some(Buffer) => {
 				if let Some(Arr) = Buffer.as_array() {
-					Arr.iter().filter_map(|V| V.as_u64().map(|N| N as u8)).collect()
+					Arr.iter()
+						.filter_map(|V| V.as_u64().map(|N| N as u8))
+						.collect()
 				} else if let Some(S) = Buffer.as_str() {
 					// base64-encoded buffer (sent by some VS Code serialisation
 					// paths). Decode it; fall back to raw UTF-8
@@ -45,24 +47,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				} else {
 					return Err("Unsupported buffer format".to_string());
 				}
-			} else {
-				serde_json::to_string(Content).unwrap_or_default().into_bytes()
-			}
-	
-	},
+			},
 
-	None => {
-			return Err("File content must be a string or VSBuffer".to_string());
-	
-	}};
+			None => {
+				serde_json::to_string(Content).unwrap_or_default().into_bytes()
+			},
+		}
+	} else {
+		return Err("File content must be a string or VSBuffer".to_string());
+	};
 
 	match std::path::Path::new(&Path).parent() {
-	Some(Parent) => {
+		Some(Parent) => {
 			tokio::fs::create_dir_all(Parent).await.ok();
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let Start = std::time::Instant::now();
 
@@ -91,28 +92,29 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			"$acceptModelSaved".to_string(),
 			json!({ "uri": FileURI }),
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				let ErrStr = format!("{:?}", Error);
 
 				if ErrStr.contains("ClientNotConnected") {
 					dev_log!(
 						"vfs-verbose",
-						"[FileWriteNative] $acceptModelSaved skipped (Cocoon not \
-						 yet connected)"
+						"[FileWriteNative] $acceptModelSaved skipped (Cocoon \
+						 not yet connected)"
 					);
 				} else {
 					dev_log!(
 						"vfs",
-						"warn: [FileWriteNative] $acceptModelSaved notify failed: \
-						 {:?}",
+						"warn: [FileWriteNative] $acceptModelSaved notify \
+						 failed: {:?}",
 						Error
 					);
 				}
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	// Return mtime/size so VS Code's DiskFileSystemProvider can update its

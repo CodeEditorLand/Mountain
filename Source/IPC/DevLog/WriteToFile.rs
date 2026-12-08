@@ -18,7 +18,7 @@ pub fn Fn(Line:&str) {
 	let Sink = InitFileSink();
 
 	match Sink.lock() {
-	Ok(mut Guard) => {
+		Ok(mut Guard) => {
 			if let Some(Writer) = Guard.as_mut() {
 				let _ = Writer.write_all(Line.as_bytes());
 
@@ -28,10 +28,10 @@ pub fn Fn(Line:&str) {
 
 				let _ = Writer.flush();
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }
 
 pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {

@@ -87,19 +87,20 @@ pub(crate) async fn Fn(
 
 		while let Some(Frame) = Receiver.recv().await {
 			match Pipe.write_all(&Frame).await {
-	Err(Error) => {
+				Err(Error) => {
 					crate::dev_log!(
 						"exthost",
-						"warn: [DebugAdapter/pipe] write failed for session {}: {}",
+						"warn: [DebugAdapter/pipe] write failed for session \
+						 {}: {}",
 						PipeWriterSessionID,
 						Error
 					);
 
 					break;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			let _ = Pipe.flush().await;
 		}
@@ -150,14 +151,14 @@ pub(crate) async fn Fn(
 				}
 
 				match Trimmed.strip_prefix("Content-Length:") {
-	Some(Rest) => {
+					Some(Rest) => {
 						if let Ok(N) = Rest.trim().parse::<usize>() {
 							ContentLength = N;
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 
 			if ContentLength == 0 {
@@ -167,20 +168,20 @@ pub(crate) async fn Fn(
 			let mut Body = vec![0u8; ContentLength];
 
 			match Reader.read_exact(&mut Body).await {
-	Err(Error) => {
+				Err(Error) => {
 					crate::dev_log!(
 						"exthost",
-						"warn: [DebugAdapter/pipe] body read failed for session \
-						 {}: {}",
+						"warn: [DebugAdapter/pipe] body read failed for \
+						 session {}: {}",
 						PipeReaderSessionID,
 						Error
 					);
 
 					return;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			let Parsed:Value =
 				serde_json::from_slice(&Body).unwrap_or(Value::Null);

@@ -40,7 +40,7 @@ pub(super) async fn get_children(
 		.cloned();
 
 	match provider_info {
-	Some(info) => {
+		Some(info) => {
 			if let Some(native_provider) = info.Provider {
 				// Case 1: Native Rust provider (e.g., File Explorer)
 				return native_provider
@@ -70,10 +70,10 @@ pub(super) async fn get_children(
 				return serde_json::from_value::<Vec<Value>>(response)
 					.map_err(Common::Enum::from);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Err(Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
@@ -106,7 +106,7 @@ pub(super) async fn get_tree_item(
 		.cloned();
 
 	match provider_info {
-	Some(info) => {
+		Some(info) => {
 			if let Some(native_provider) = info.Provider {
 				return native_provider
 					.GetTreeItem(view_identifier, element_handle)
@@ -123,13 +123,18 @@ pub(super) async fn get_tree_item(
 					serde_json::json!([view_identifier, element_handle]);
 
 				return ipc_provider
-					.SendRequestToSideCar(side_car_id, rpc_method, rpc_params, 5000)
+					.SendRequestToSideCar(
+						side_car_id,
+						rpc_method,
+						rpc_params,
+						5000,
+					)
 					.await;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Err(Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,

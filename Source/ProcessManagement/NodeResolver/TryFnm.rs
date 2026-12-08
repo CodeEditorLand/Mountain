@@ -12,7 +12,7 @@ use crate::ProcessManagement::NodeResolver::{
 /// Public entry point for this module.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	match std::env::var("FNM_MULTISHELL_PATH") {
-	Ok(Multishell) => {
+		Ok(Multishell) => {
 			let Candidate = PathBuf::from(Multishell)
 				.join("bin")
 				.join(NodeExecutableName::Fn());
@@ -23,10 +23,10 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 					Source:NodeSource::Enum::Fnm,
 				});
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	let Home = std::env::var("HOME").ok()?;
 

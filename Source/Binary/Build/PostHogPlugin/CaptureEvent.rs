@@ -24,14 +24,14 @@ pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 	let _ = Event.insert_prop("$component", "mountain");
 
 	match Properties {
-	Some(Props) => {
+		Some(Props) => {
 			for (Key, Value) in Props {
 				let _ = Event.insert_prop(Key, Value);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let _ = C.capture(Event);
 }

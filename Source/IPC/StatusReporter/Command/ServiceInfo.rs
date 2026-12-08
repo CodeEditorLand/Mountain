@@ -28,8 +28,12 @@ pub async fn mountain_get_service_info(
 	dev_log!("lifecycle", "Tauri command: get_service_info");
 
 	match app_handle.try_state::<Reporter>() {
-		Some(StatusReporter) => Read::Service::Fn(&StatusReporter, &service_name).await,
+		Some(StatusReporter) => {
+			Read::Service::Fn(&StatusReporter, &service_name).await
+		},
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

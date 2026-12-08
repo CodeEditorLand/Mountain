@@ -1,7 +1,8 @@
 //! Command-registration RPC service. Three sub-files: `CommandService` (the
 //! impl handle), `CommandValidation` (input checks), `Command` (the DTO).
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 /// Command DTO: describes a registered command with id, title, and optional
 /// description.
 pub mod Command;

@@ -7,15 +7,15 @@ pub(crate) async fn Fn() {
 	let mut State = super::COCOON_STATE.lock().await;
 
 	match State.ChildProcess.take() {
-	Some(mut Child) => {
+		Some(mut Child) => {
 			let Pid = Child.id().unwrap_or(0);
 
 			match Child.try_wait() {
 				Ok(Some(_Status)) => {
 					dev_log!(
 						"cocoon",
-						"[CocoonShutdown] Child PID {} already exited; clearing \
-						 handle.",
+						"[CocoonShutdown] Child PID {} already exited; \
+						 clearing handle.",
 						Pid
 					);
 				},
@@ -31,8 +31,8 @@ pub(crate) async fn Fn() {
 					if let Err(Error) = Child.start_kill() {
 						dev_log!(
 							"cocoon",
-							"warn: [CocoonShutdown] start_kill failed on PID {}: \
-							 {}",
+							"warn: [CocoonShutdown] start_kill failed on PID \
+							 {}: {}",
 							Pid,
 							Error
 						);
@@ -55,10 +55,10 @@ pub(crate) async fn Fn() {
 					);
 				},
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	State.IsRunning = false;
 }

@@ -114,14 +114,14 @@ pub async fn Fn(
 	// ---- Fire-and-forget Sky emits (webview, status bar, output, progress,
 	// openExternal, language configuration) ----
 	match SKY_EMIT_HANDLERS.get(Method) {
-	Some(Handler) => {
+		Some(Handler) => {
 			Handler(Params, &Service.environment);
 
 			return Ok(Response::new(Empty {}));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Method {
 		// ---- Commands ----

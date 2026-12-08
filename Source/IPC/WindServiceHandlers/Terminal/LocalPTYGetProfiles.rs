@@ -59,16 +59,19 @@ pub async fn Fn() -> Result<Value, String> {
 		}
 
 		match std::fs::read_to_string("/etc/shells") {
-	Ok(ShellsFile) => {
+			Ok(ShellsFile) => {
 				for Line in ShellsFile.lines() {
 					let Trimmed = Line.trim();
 
 					if Trimmed.starts_with('/') && !Trimmed.starts_with('#') {
 						let AlreadyAdded = Profiles.iter().any(|P| {
-							P.get("path").and_then(|V| V.as_str()) == Some(Trimmed)
+							P.get("path").and_then(|V| V.as_str())
+								== Some(Trimmed)
 						});
 
-						if !AlreadyAdded && std::path::Path::new(Trimmed).exists() {
+						if !AlreadyAdded
+							&& std::path::Path::new(Trimmed).exists()
+						{
 							let Name = std::path::Path::new(Trimmed)
 								.file_name()
 								.and_then(|N| N.to_str())
@@ -85,10 +88,10 @@ pub async fn Fn() -> Result<Value, String> {
 						}
 					}
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	#[cfg(target_os = "windows")]

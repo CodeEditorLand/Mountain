@@ -199,17 +199,17 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			SkyEvent::Enum::DiagnosticsChanged.AsStr(),
 			EventPayload,
 		) {
-	Err(Error) => {
+			Err(Error) => {
 				dev_log!(
 					"extensions",
 					"error: [DiagnosticProvider] Failed to emit \
 					 'diagnostics_changed': {}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		dev_log!(
 			"extensions",
@@ -270,17 +270,17 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				SkyEvent::Enum::DiagnosticsChanged.AsStr(),
 				EventPayload,
 			) {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"extensions",
 						"error: [DiagnosticProvider] Failed to emit \
 						 'diagnostics_changed' on clear: {}",
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		Ok(())
@@ -323,7 +323,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		> = std::collections::HashMap::new();
 
 		match FilterURIKey {
-	Some(FilterKey) => {
+			Some(FilterKey) => {
 				for OwnerMap in &Snapshot {
 					if let Some(Markers) = OwnerMap.get(&FilterKey) {
 						ResultMap
@@ -332,10 +332,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 							.extend(Markers.clone());
 					}
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				for OwnerMap in &Snapshot {
 					for (URIKey, Markers) in OwnerMap.iter() {
 						ResultMap
@@ -344,8 +343,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 							.extend(Markers.clone());
 					}
 				}
-		
-	}}
+			},
+		}
 
 		let ResultList:Vec<(String, Vec<MarkerDataDTO>)> =
 			ResultMap.into_iter().collect();

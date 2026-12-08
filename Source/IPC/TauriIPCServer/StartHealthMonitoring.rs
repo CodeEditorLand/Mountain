@@ -27,8 +27,9 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 			};
 
 			match connections.get_mut(&connection_id) {
-	Some(Handle) => {
-					let is_healthy = checker.check_connection_health(Handle).await;
+				Some(Handle) => {
+					let is_healthy =
+						checker.check_connection_health(Handle).await;
 
 					Handle.update_health(is_healthy);
 
@@ -40,15 +41,14 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 							Handle.health_score
 						);
 					}
-			
-	},
+				},
 
-	None => {
+				None => {
 					// The connection has been removed from the pool, stop
 					// monitoring
 					break;
-			
-	}}
+				},
+			}
 		}
 	});
 }

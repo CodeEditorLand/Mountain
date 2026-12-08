@@ -98,8 +98,9 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			match Extension
 				.Contributes
 				.as_ref()
-				.and_then(|c| c.get("keybindings")) {
-	Some(Contributes) => {
+				.and_then(|c| c.get("keybindings"))
+			{
+				Some(Contributes) => {
 					if let Some(KeybindingsArray) = Contributes.as_array() {
 						for KeybindingValue in KeybindingsArray {
 							if let Ok(mut KeybindingRule) =
@@ -112,7 +113,10 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 								let UniqueKey = format!(
 									"{}{}",
 									KeybindingRule.key,
-									KeybindingRule.when.as_deref().unwrap_or("")
+									KeybindingRule
+										.when
+										.as_deref()
+										.unwrap_or("")
 								);
 
 								ResolvedKeybindings
@@ -120,10 +124,10 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 							}
 						}
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// 2. Overlay dynamically registered entries (keybinding:add /
@@ -177,7 +181,7 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			.clone();
 
 		match RunTime.Run(ReadFile(UserKeybindingsPath)).await {
-	Ok(Content) => {
+			Ok(Content) => {
 				if let Ok(UserKeybindings) =
 					serde_json::from_slice::<Vec<KeybindingRule>>(&Content)
 				{
@@ -195,7 +199,8 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 							// Override rule
 							UserKeybinding.source = Some("user".to_string());
 
-							ResolvedKeybindings.insert(UniqueKey, UserKeybinding);
+							ResolvedKeybindings
+								.insert(UniqueKey, UserKeybinding);
 						}
 					}
 				} else {
@@ -205,10 +210,10 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 						 keybindings.json. It may be malformed."
 					);
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		let mut FinalRules:Vec<KeybindingRule> =
 			ResolvedKeybindings.into_values().collect();

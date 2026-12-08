@@ -44,18 +44,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			"$acceptDidDeleteFiles".to_string(),
 			json!({ "files": [{ "uri": FileURI }] }),
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"vfs",
 					"warn: [FileDeleteNative] $acceptDidDeleteFiles notify \
 					 failed: {:?}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(Value::Null)

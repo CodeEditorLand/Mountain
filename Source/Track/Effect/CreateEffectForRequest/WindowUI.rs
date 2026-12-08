@@ -115,7 +115,7 @@ pub fn CreateEffect<R:Runtime>(
 						},
 					}),
 				) {
-	Err(Error) => {
+					Err(Error) => {
 						run_time
 							.Environment
 							.ApplicationState
@@ -129,10 +129,10 @@ pub fn CreateEffect<R:Runtime>(
 						);
 
 						return Ok(Value::Null);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 
 				match rx.await {
 					Ok(Ok(Value)) => Ok(Value),
@@ -179,8 +179,9 @@ pub fn CreateEffect<R:Runtime>(
 				let AppHandle = run_time.Environment.ApplicationHandle.clone();
 
 				match AppHandle
-					.emit(Channel, json!({ "nonce": Nonce, "args": Args })) {
-	Err(Error) => {
+					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
+				{
+					Err(Error) => {
 						// Emit failed -- remove the dangling sender so the map
 						// does not grow unboundedly on repeated failures.
 						run_time
@@ -201,10 +202,10 @@ pub fn CreateEffect<R:Runtime>(
 							"[{}] emit failed: {}",
 							MethodNameOwned, Error
 						));
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 
 				// Block until the frontend calls ResolveUIRequest with
 				// the same nonce, or the sender is dropped (dialog

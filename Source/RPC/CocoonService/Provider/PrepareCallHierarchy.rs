@@ -27,20 +27,20 @@ fn JSONToURI(URIValue:Option<&Value>) -> Option<Uri> {
 	let V = URIValue?;
 
 	match V.as_str() {
-	Some(S) => {
+		Some(S) => {
 			return Some(Uri { value:S.to_string() });
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match V.get("external").and_then(|E| E.as_str()) {
-	Some(External) => {
+		Some(External) => {
 			return Some(Uri { value:External.to_string() });
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let Scheme = V.get("scheme").and_then(|S| S.as_str()).unwrap_or("file");
 
@@ -78,15 +78,10 @@ fn JSONToRange(RangeValue:Option<&Value>) -> Option<Range> {
 	let V = RangeValue?;
 
 	let (Start, End) = match V.as_array() {
-	Some(Pair) => {
-			(Pair.first()?, Pair.get(1)?)
-	
-	},
+		Some(Pair) => (Pair.first()?, Pair.get(1)?),
 
-	None => {
-			(V.get("start")?, V.get("end")?)
-	
-	}};
+		None => (V.get("start")?, V.get("end")?),
+	};
 
 	Some(Range {
 		start:Some(JSONToPosition(Start)),

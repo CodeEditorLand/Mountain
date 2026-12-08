@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent first failure: the comprehensive emit is the report, so its
-//!   error is returned; the two slice emits only log.
+//! - A silent first failure: the comprehensive emit is the report, so its error
+//!   is returned; the two slice emits only log.
 //! - A stale snapshot: the emit reads the values it just refreshed.
 
 use std::time::SystemTime;
@@ -61,8 +61,8 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-				"error: [StatusReporter] Failed to emit status report to \
-				 Sky: {}",
+				"error: [StatusReporter] Failed to emit status report to Sky: \
+				 {}",
 				Error
 			);
 
@@ -81,8 +81,8 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-				"error: [StatusReporter] Failed to emit performance \
-				 metrics: {}",
+				"error: [StatusReporter] Failed to emit performance metrics: \
+				 {}",
 				Error
 			);
 		},

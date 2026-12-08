@@ -195,7 +195,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	match std::env::var("Lodge") {
-	Ok(Override) => {
+		Ok(Override) => {
 			if !Override.is_empty() {
 				let OverridePath = PathBuf::from(&Override);
 
@@ -205,13 +205,13 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 					return true;
 				}
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	match std::env::var("HOME") {
-	Ok(Home) => {
+		Ok(Home) => {
 			// Primary user-scope root post-rename. Resolved through the
 			// `FiddeeRoot` atom so any future rename touches a single file.
 			let FiddeeRoot =
@@ -235,8 +235,9 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 				return true;
 			}
 
-			// macOS / Linux Application-Support trees that host Land's per-profile
-			// state. `land.editor.*` prefix matches every build profile variant.
+			// macOS / Linux Application-Support trees that host Land's
+			// per-profile state. `land.editor.*` prefix matches every build
+			// profile variant.
 			let MacAppSupport =
 				PathBuf::from(&Home).join("Library/Application Support");
 
@@ -268,13 +269,13 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			{
 				return true;
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	match std::env::current_exe() {
-	Ok(Exe) => {
+		Ok(Exe) => {
 			if let Some(ExeParent) = Exe.parent() {
 				let BundleRoots = [
 					ExeParent.join("extensions"),
@@ -282,15 +283,17 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 					ExeParent.join("../Resources/app/extensions"),
 					// Canonical bundle layout: tauri.conf.json maps Sky's
 					// Static/Application/extensions into
-					// Contents/Resources/Static/ Application/extensions. This is
-					// the path ScanPathConfigure adds first and it must bypass the
-					// workspace-folder gate.
-					ExeParent.join("../Resources/Static/Application/extensions"),
+					// Contents/Resources/Static/ Application/extensions. This
+					// is the path ScanPathConfigure adds first and it must
+					// bypass the workspace-folder gate.
+					ExeParent
+						.join("../Resources/Static/Application/extensions"),
 				];
 
 				for Root in BundleRoots {
-					let Normalised = ::Cache::PathCanon::Canonicalize::Fn(&Root)
-						.unwrap_or(Root.clone());
+					let Normalised =
+						::Cache::PathCanon::Canonicalize::Fn(&Root)
+							.unwrap_or(Root.clone());
 
 					if Candidate.starts_with(&Normalised)
 						|| PathToCheck.starts_with(&Root)
@@ -299,10 +302,10 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 					}
 				}
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// Sky / Dependency bundled extension trees. These are debug-profile
 	// layouts where the scanner reaches the bundle root via relative hops
@@ -346,7 +349,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	}
 
 	match std::env::var("TMPDIR") {
-	Ok(TempDir) => {
+		Ok(TempDir) => {
 			let TempPath = PathBuf::from(&TempDir);
 
 			if !TempPath.as_os_str().is_empty()
@@ -355,10 +358,10 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			{
 				return true;
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// Platform-conventional scratch roots that don't show up in `TMPDIR`
 	// on macOS/Linux. Language servers (ruby-lsp, solargraph, jdtls,
@@ -387,7 +390,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// not user-content either - they're application state from another
 	// tool, safe to read/stat.
 	match std::env::var("HOME") {
-	Ok(Home) => {
+		Ok(Home) => {
 			for Suffix in [".gitkraken", ".gk", ".copilot", ".config/git"] {
 				let ToolRoot = PathBuf::from(&Home).join(Suffix);
 
@@ -397,10 +400,10 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 					return true;
 				}
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	// Read-only POSIX OS-info files. Many extensions (csharp, ruby-lsp,
 	// rust-analyzer, debug adapters, telemetry SDKs) probe these to

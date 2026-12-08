@@ -7,7 +7,8 @@
 //! health-status enum, the config, the stats DTO, and the
 //! background health checker each live in their own sibling.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod ConnectionHandle;
 

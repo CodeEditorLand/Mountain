@@ -20,6 +20,8 @@ pub async fn mountain_get_health_status(
 	match app_handle.try_state::<Reporter>() {
 		Some(StatusReporter) => Read::Health::Fn(&StatusReporter),
 
-		None => Err("StatusReporter not found in application state".to_string()),
+		None => {
+			Err("StatusReporter not found in application state".to_string())
+		},
 	}
 }

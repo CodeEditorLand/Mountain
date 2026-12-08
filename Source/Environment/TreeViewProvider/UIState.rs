@@ -29,12 +29,12 @@ pub(super) async fn set_tree_view_message(
 			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 		match tree_view_guard.get_mut(&view_identifier) {
-	Some(view_state) => {
+			Some(view_state) => {
 				view_state.Message = message.clone();
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	env.ApplicationHandle
@@ -72,14 +72,14 @@ pub(super) async fn set_tree_view_title(
 			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 		match tree_view_guard.get_mut(&view_identifier) {
-	Some(view_state) => {
+			Some(view_state) => {
 				view_state.Title = title.clone();
 
 				view_state.Description = description.clone();
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	env.ApplicationHandle
@@ -119,7 +119,7 @@ pub(super) async fn set_tree_view_badge(
 			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
 		match tree_view_guard.get_mut(&view_identifier) {
-	Some(view_state) => {
+			Some(view_state) => {
 				// Store badge in ViewState
 				if let Some(badge_value) = &badge {
 					let badge_str = badge_value.to_string();
@@ -133,10 +133,10 @@ pub(super) async fn set_tree_view_badge(
 						);
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	// Emit to frontend

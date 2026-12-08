@@ -109,7 +109,7 @@ impl ProviderRegistrationDTO {
 		// This is a simplified matching logic
 		// A full implementation would traverse the selector value
 		match self.Selector.as_object() {
-	Some(SelectorObj) => {
+			Some(SelectorObj) => {
 				if let Some(Languages) =
 					SelectorObj.get("language").and_then(Value::as_array)
 				{
@@ -117,10 +117,10 @@ impl ProviderRegistrationDTO {
 						Lang.as_str().map_or(false, |L| L == LanguageIdentifier)
 					});
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		false
 	}

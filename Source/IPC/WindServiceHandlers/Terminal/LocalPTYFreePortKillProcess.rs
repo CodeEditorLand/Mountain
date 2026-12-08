@@ -19,7 +19,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.await;
 
 			match Out {
-	Ok(O) => {
+				Ok(O) => {
 					let Pids = String::from_utf8_lossy(&O.stdout);
 
 					for Pid in Pids.split_whitespace() {
@@ -30,10 +30,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 								.await;
 						}
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 	}
 

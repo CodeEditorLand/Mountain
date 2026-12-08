@@ -103,7 +103,7 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 
 	if Collected.is_empty() {
 		match std::env::var("Open") {
-	Ok(EnvironmentValue) => {
+			Ok(EnvironmentValue) => {
 				let Separator = if cfg!(windows) { ';' } else { ':' };
 
 				for Piece in EnvironmentValue.split(Separator) {
@@ -115,10 +115,10 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 
 					Collected.push(PathBuf::from(Piece));
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	// Recently-opened fallback. The webview's initial URL is built from
@@ -136,12 +136,12 @@ pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	// (explicit user intent) and CWD walk-up (last resort).
 	if Collected.is_empty() {
 		match ResolveRecentlyOpenedTopFolder() {
-	Some(Path) => {
+			Some(Path) => {
 				Collected.push(Path);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	if Collected.is_empty() {
@@ -220,43 +220,45 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 	// VS Code's `folderUri`/`folderUri.path`, then `workspace.configPath.path`.
 	let Probe = |Entry:&serde_json::Value| -> Option<String> {
 		match Entry.get("uri").and_then(|V| V.as_str()) {
-	Some(URI) => {
+			Some(URI) => {
 				return Some(URI.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		match Entry.get("folderUri").and_then(|V| V.as_str()) {
-	Some(URI) => {
+			Some(URI) => {
 				return Some(URI.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		match Entry
 			.get("folderUri")
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str()) {
-	Some(Path) => {
+			.and_then(|V| V.as_str())
+		{
+			Some(Path) => {
 				return Some(Path.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		match Entry
 			.get("workspace")
 			.and_then(|V| V.get("configPath"))
 			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str()) {
-	Some(Path) => {
+			.and_then(|V| V.as_str())
+		{
+			Some(Path) => {
 				return Some(Path.to_string());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		None
 	};

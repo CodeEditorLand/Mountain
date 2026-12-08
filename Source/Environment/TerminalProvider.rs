@@ -235,7 +235,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			&self.ApplicationHandle,
 			&TerminalState.ShellPath,
 		) {
-	Some(Injection) => {
+			Some(Injection) => {
 				for (Key, Val) in Injection.EnvironmentVariables {
 					MergedEnvironment.insert(Key, Val);
 				}
@@ -249,13 +249,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				AllArgs.extend(Injection.AppendArgs);
 
 				Command.args(&AllArgs);
-		
-	},
+			},
 
-	None => {
+			None => {
 				Command.args(&TerminalState.ShellArguments);
-		
-	}}
+			},
+		}
 
 		// Apply the merged env to the child process. `portable-pty`'s
 		// CommandBuilder doesn't have `envs(IntoIterator)`, so iterate.
@@ -264,12 +263,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 
 		match &TerminalState.CurrentWorkingDirectory {
-	Some(CWD) => {
+			Some(CWD) => {
 				Command.cwd(CWD);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let mut ChildProcess =
 			PtyPair.slave.spawn_command(Command).map_err(|Error| {
@@ -305,20 +304,20 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		tokio::spawn(async move {
 			while let Some(Data) = InputReceiver.recv().await {
 				match PTYWriter.write_all(Data.as_bytes()) {
-	Err(Error) => {
+					Err(Error) => {
 						dev_log!(
 							"terminal",
-							"error: [TerminalProvider] PTY write failed for ID \
-							 {}: {}",
+							"error: [TerminalProvider] PTY write failed for \
+							 ID {}: {}",
 							TermIDForInput,
 							Error
 						);
 
 						break;
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		});
 
@@ -414,8 +413,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 								"$acceptTerminalProcessData".into(),
 								Payload,
 							)
-							.await {
-	Err(Error) => {
+							.await
+						{
+							Err(Error) => {
 								dev_log!(
 									"terminal",
 									"warn: [TerminalProvider] Failed to send \
@@ -423,10 +423,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 									TermIDForOutput,
 									Error
 								);
-						
-	},
+							},
 
-	Ok(_) => {}}
+							Ok(_) => {},
+						}
 
 						match AppHandleForOutput.emit(
 							SkyEvent::Enum::TerminalData.AsStr(),
@@ -435,18 +435,19 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 								"data": DataString,
 							}),
 						) {
-	Err(Error) => {
+							Err(Error) => {
 								dev_log!(
 									"terminal",
-									"warn: [TerminalProvider] sky://terminal/data \
-									 emit failed for ID {}: {}",
+									"warn: [TerminalProvider] \
+									 sky://terminal/data emit failed for ID \
+									 {}: {}",
 									TermIDForOutput,
 									Error
 								);
-						
-	},
+							},
 
-	Ok(_) => {}}
+							Ok(_) => {},
+						}
 					},
 
 					// Break on Ok(0) or Err
@@ -498,8 +499,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					"$acceptTerminalProcessExit".into(),
 					json!([TermIDForExit]),
 				)
-				.await {
-	Err(Error) => {
+				.await
+			{
+				Err(Error) => {
 					dev_log!(
 						"terminal",
 						"warn: [TerminalProvider] Failed to send process exit \
@@ -507,10 +509,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						TermIDForExit,
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			// Clean up the terminal from the state. The guard is scoped so
 			// it is released before the awaits below: a `parking_lot`
@@ -540,18 +542,18 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				SkyEvent::Enum::TerminalExit.AsStr(),
 				json!({ "id": TermIDForExit }),
 			) {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"terminal",
-						"warn: [TerminalProvider] sky://terminal/exit emit failed \
-						 for ID {}: {}",
+						"warn: [TerminalProvider] sky://terminal/exit emit \
+						 failed for ID {}: {}",
 						TermIDForExit,
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			// B6: Notify Cocoon so vscode.window.terminals removes the entry.
 			// Cocoon's NotificationHandler maps `$acceptTerminalClosed` →
@@ -629,7 +631,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				SkyEvent::Enum::TerminalCreate.AsStr(),
 				CreatePayload.clone(),
 			) {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"terminal",
 						"warn: [TerminalProvider] sky://terminal/create emit \
@@ -637,10 +639,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						CreateTermID,
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			// B6: Also notify Cocoon so vscode.window.terminals stays current
 			// when terminals are created from the UI rather than via the
@@ -700,36 +702,33 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
 
 			match TerminalsGuard.get(&TerminalID) {
-	Some(TerminalArc) => {
+				Some(TerminalArc) => {
 					let TerminalStateGuard = TerminalArc.lock();
 
 					TerminalStateGuard.PTYInputTransmitter.clone()
-			
-	},
+				},
 
-	None => {
-					None
-			
-	}}
+				None => None,
+			}
 		};
 
 		match SenderOption {
-	Some(Sender) => {
+			Some(Sender) => {
 				Sender.send(Text).await.map_err(|Error| {
 					Common::Enum::IPCError { Description:Error.to_string() }
 				})
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(Common::Enum::IPCError {
 					Description:format!(
-						"Terminal with ID {} not found or has no input channel.",
+						"Terminal with ID {} not found or has no input \
+						 channel.",
 						TerminalID
 					),
 				})
-		
-	}}
+			},
+		}
 	}
 
 	async fn DisposeTerminal(
@@ -752,14 +751,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.remove(&TerminalID);
 
 		match TerminalArc {
-	Some(TerminalArc) => {
-				// Dropping the PTY master's writer and reader handles will signal
-				// the underlying process to terminate.
+			Some(TerminalArc) => {
+				// Dropping the PTY master's writer and reader handles will
+				// signal the underlying process to terminate.
 				drop(TerminalArc);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -817,17 +816,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
 
 		Ok(match TerminalsGuard.get(&TerminalID) {
-	Some(t) => {
+			Some(t) => {
 				let g = t.lock();
 
 				g.OSProcessIdentifier
-		
-	},
+			},
 
-	None => {
-				None
-		
-	}})
+			None => None,
+		})
 	}
 
 	async fn ResizeTerminal(
@@ -857,17 +853,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
 
 			match TerminalsGuard.get(&TerminalID) {
-	Some(TerminalArc) => {
+				Some(TerminalArc) => {
 					let TerminalStateGuard = TerminalArc.lock();
 
 					TerminalStateGuard.PTYMaster.clone()
-			
-	},
+				},
 
-	None => {
-					None
-			
-	}}
+				None => None,
+			}
 		};
 
 		let Master = MasterOption.ok_or_else(|| {

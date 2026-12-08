@@ -6,10 +6,10 @@ pub fn Fn(OperationID:&str, Pid:u32) {
 	}
 
 	match super::running_processes().lock() {
-	Ok(mut Map) => {
+		Ok(mut Map) => {
 			Map.insert(OperationID.to_string(), Pid);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 }

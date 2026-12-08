@@ -9,13 +9,8 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	let Window = ApplicationHandle.get_webview_window("main");
 
 	match Window {
-	Some(W) => {
-			Ok(json!(W.is_maximized().unwrap_or(false)))
-	
-	},
+		Some(W) => Ok(json!(W.is_maximized().unwrap_or(false))),
 
-	None => {
-			Ok(json!(false))
-	
-	}}
+		None => Ok(json!(false)),
+	}
 }

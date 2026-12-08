@@ -25,10 +25,8 @@ use crate::{
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 	dev_log!("lifecycle", "Generating IPC status report");
 
-	let Server = Reporter
-		.ipc_server
-		.as_ref()
-		.ok_or("IPC Server not set".to_string())?;
+	let Server =
+		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Connection = ConnectionStatus {
 		is_connected:Server.get_connection_status()?,

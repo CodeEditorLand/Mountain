@@ -28,17 +28,17 @@ pub fn Fn() {
 
 	for Directory in &Dirs {
 		match std::fs::create_dir_all(Directory) {
-	Err(E) => {
+			Err(E) => {
 				dev_log!(
 					"lifecycle",
 					"Failed to create userdata dir {}: {}",
 					Directory,
 					E
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	}
 
 	let DefaultFiles = [
@@ -52,17 +52,17 @@ pub fn Fn() {
 	for (FilePath, DefaultContent) in &DefaultFiles {
 		if !std::path::Path::new(FilePath).exists() {
 			match std::fs::write(FilePath, DefaultContent) {
-	Err(E) => {
+				Err(E) => {
 					dev_log!(
 						"lifecycle",
 						"Failed to create default file {}: {}",
 						FilePath,
 						E
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 	}
 

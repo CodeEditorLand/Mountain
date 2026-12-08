@@ -44,15 +44,10 @@ impl Struct {
 
 	pub fn GetCategory(&self) -> String {
 		match self.Name.rfind('.') {
-	Some(pos) => {
-				self.Name[..pos].to_string()
-		
-	},
+			Some(pos) => self.Name[..pos].to_string(),
 
-	None => {
-				"unknown".to_string()
-		
-	}}
+			None => "unknown".to_string(),
+		}
 	}
 
 	pub fn Validate(&self) -> Result<(), String> {

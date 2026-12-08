@@ -29,29 +29,40 @@ pub(super) async fn set_webview_options_impl(
 	);
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
-	Some(webview_window) => {
-			let options_map:HashMap<String, Value> =
-				serde_json::from_value(options_value.clone()).map_err(|error| {
-					Common::Enum::SerializationError {
-						Description:format!(
-							"Failed to parse Webview options: {}",
+		Some(webview_window) => {
+			let options_map:HashMap<String, Value> = serde_json::from_value(
+				options_value.clone(),
+			)
+			.map_err(|error| {
+				Common::Enum::SerializationError {
+					Description:format!(
+						"Failed to parse Webview options: {}",
+						error
+					),
+				}
+			})?;
+
+			// Update title
+			if let Some(title) =
+				options_map.get("title").and_then(|v| v.as_str())
+			{
+				webview_window.set_title(title).map_err(|error| {
+					Common::Enum::UserInterfaceInteraction {
+						Reason:format!(
+							"Failed to set Webview title: {}",
 							error
 						),
 					}
 				})?;
 
-			// Update title
-			if let Some(title) = options_map.get("title").and_then(|v| v.as_str()) {
-				webview_window.set_title(title).map_err(|error| {
-					Common::Enum::UserInterfaceInteraction {
-						Reason:format!("Failed to set Webview title: {}", error),
-					}
-				})?;
-
 				// Update state
 				{
-					let mut webview_guard =
-						env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
+					let mut webview_guard = env
+						.ApplicationState
+						.Feature
+						.Webviews
+						.ActiveWebviews
+						.lock();
 
 					if let Some(state) = webview_guard.get_mut(&handle) {
 						state.Title = title.to_string();
@@ -66,10 +77,10 @@ pub(super) async fn set_webview_options_impl(
 			// area, and emit an event to refresh the frontend
 			// representation. The icon path can be a theme-aware icon path or a
 			// custom image file URI.
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Emit options changed event
 	env.ApplicationHandle
@@ -105,7 +116,7 @@ pub(super) async fn set_webview_html_impl(
 	);
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
-	Some(webview_window) => {
+		Some(webview_window) => {
 			webview_window
 				.emit::<String>(SkyEvent::Enum::WebviewSetHTML.AsStr(), html)
 				.map_err(|error| {
@@ -118,11 +129,8 @@ pub(super) async fn set_webview_html_impl(
 				})?;
 
 			Ok(())
-	
-	},
+		},
 
-	None => {
-			Err(Common::Enum::WebviewNotFound { Handle:handle })
-	
-	}}
+		None => Err(Common::Enum::WebviewNotFound { Handle:handle }),
+	}
 }

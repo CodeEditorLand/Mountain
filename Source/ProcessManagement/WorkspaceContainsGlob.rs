@@ -169,14 +169,13 @@ pub fn SingleSegmentMatch(Pattern:&str, Segment:&str) -> bool {
 		}
 	}
 
-	match Fragments.last()
-		&& !Last.is_empty() {
-	Some(Last) => {
+	match Fragments.last() && !Last.is_empty() {
+		Some(Last) => {
 			return Segment.ends_with(Last);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	true
 }

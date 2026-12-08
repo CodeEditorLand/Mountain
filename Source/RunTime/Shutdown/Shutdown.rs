@@ -19,17 +19,17 @@ impl ApplicationRunTime {
 			"sky://lifecycle/willShutdown",
 			serde_json::json!({ "reason": "quit" }),
 		) {
-	Err(Error) => {
+			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-					"warn: [ApplicationRunTime] sky://lifecycle/willShutdown emit \
-					 failed: {}",
+					"warn: [ApplicationRunTime] sky://lifecycle/willShutdown \
+					 emit failed: {}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		match self.ShutdownWithRecovery().await {
 			Ok(()) => {

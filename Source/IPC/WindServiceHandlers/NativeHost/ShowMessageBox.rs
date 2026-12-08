@@ -52,7 +52,7 @@ pub async fn Fn(
 		}
 
 		match Detail.as_deref() {
-	Some(DetailText) => {
+			Some(DetailText) => {
 				// MessageDialogBuilder has no .body() method. Append the detail
 				// text to the message so it appears in the dialog body rather
 				// than overwriting the title (the original bug).
@@ -63,10 +63,10 @@ pub async fn Fn(
 				if !Title.is_empty() {
 					Builder = Builder.title(&Title);
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Builder.blocking_show()
 	})

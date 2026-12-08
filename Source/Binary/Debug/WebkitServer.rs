@@ -180,12 +180,12 @@ fn start_server() {
 
 				std::thread::spawn(move || {
 					match handle_connection(&window_opt, &mut stream) {
-	Err(e) => {
+						Err(e) => {
 							eprintln!("[WebkitDebug] Connection error: {}", e);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				});
 			},
 
@@ -247,21 +247,21 @@ fn handle_connection(
 			}
 
 			match line.find(':') {
-	Some(idx) => {
+				Some(idx) => {
 					let name = line[..idx].trim().to_uppercase();
 
 					let value = line[idx + 1..].trim().to_string();
 
 					headers.insert(name, value);
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// Read body if Content-Length present
 		let body = match headers.get("CONTENT-LENGTH") {
-	Some(len_str) => {
+			Some(len_str) => {
 				let len:usize = len_str.parse().unwrap_or(0);
 
 				let mut body_bytes = vec![0; len];
@@ -269,13 +269,10 @@ fn handle_connection(
 				reader.read_exact(&mut body_bytes)?;
 
 				String::from_utf8_lossy(&body_bytes).to_string()
-		
-	},
+			},
 
-	None => {
-				String::new()
-		
-	}};
+			None => String::new(),
+		};
 
 		(method, path_and_query, body)
 	};

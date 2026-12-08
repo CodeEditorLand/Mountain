@@ -104,16 +104,19 @@ pub fn CreateEffect<R:Runtime>(
 									.or_insert_with(|| json!([]));
 
 								match bucket.as_array_mut() {
-	Some(bucket_arr) => {
+									Some(bucket_arr) => {
 										for v in incoming_arr {
-											if !bucket_arr.iter().any(|e| e == v) {
+											if !bucket_arr
+												.iter()
+												.any(|e| e == v)
+											{
 												bucket_arr.push(v.clone());
 											}
 										}
-								
-	},
+									},
 
-	None => {}}
+									None => {},
+								}
 							};
 
 						merge_array(Existing, "aliases", Entry);
@@ -132,15 +135,15 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or(true)
 						{
 							match Entry.get("configuration") {
-	Some(cfg) => {
+								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),
 										cfg.clone(),
 									);
-							
-	},
+								},
 
-	None => {}}
+								None => {},
+							}
 						}
 					}
 				}

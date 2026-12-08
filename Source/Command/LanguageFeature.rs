@@ -32,7 +32,8 @@
 //! - Document color, folding/selection range
 //! - Request dedupe and cancellation tokens for long-running ops
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Mountainprovidecodeactions module.
 pub mod MountainProvideCodeActions;

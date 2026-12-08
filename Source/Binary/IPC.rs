@@ -7,7 +7,8 @@
 //! Commands are async and do not block the main thread. All follow the
 //! Tauri security model; no command bypasses the invoke allow-list.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Return the current workbench configuration as JSON.
 pub mod WorkbenchConfigurationCommand;

@@ -71,12 +71,13 @@ pub async fn Fn(
 		};
 
 		match PickedPath {
-	Some(Path) => {
+			Some(Path) => {
 				let PathStr = Path.to_string();
 
 				dev_log!("folder", "picked: {}", PathStr);
 
-				if let Some(State) = Handle.try_state::<Arc<ApplicationState>>() {
+				if let Some(State) = Handle.try_state::<Arc<ApplicationState>>()
+				{
 					let PathBuf = PathBuf::from(&PathStr);
 
 					let Canonical =
@@ -115,22 +116,23 @@ pub async fn Fn(
 					} else {
 						dev_log!(
 							"folder",
-							"warn: [pickFolderAndOpen] path → file URI conversion \
-							 failed for {}",
+							"warn: [pickFolderAndOpen] path → file URI \
+							 conversion failed for {}",
 							PathStr
 						);
 					}
 				} else {
 					dev_log!(
 						"folder",
-						"warn: [pickFolderAndOpen] ApplicationState not managed \
-						 by Tauri - delta skipped"
+						"warn: [pickFolderAndOpen] ApplicationState not \
+						 managed by Tauri - delta skipped"
 					);
 				}
 
 				if let Some(Window) = Handle.get_webview_window("main") {
 					if let Ok(CurrentURL) = Window.url() {
-						let Origin = CurrentURL.origin().unicode_serialization();
+						let Origin =
+							CurrentURL.origin().unicode_serialization();
 
 						let EncodedPath =
 							url::form_urlencoded::Serializer::new(String::new())
@@ -150,13 +152,12 @@ pub async fn Fn(
 						);
 					}
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!("folder", "pickFolderAndOpen cancelled by user");
-		
-	}}
+			},
+		}
 	});
 
 	Ok(Value::Null)

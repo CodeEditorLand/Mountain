@@ -31,18 +31,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			"$acceptDidRenameFiles".to_string(),
 			json!({ "files": [{ "oldUri": OldURI, "newUri": NewURI }] }),
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"vfs",
 					"warn: [FileRenameNative] $acceptDidRenameFiles notify \
 					 failed: {:?}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(Value::Null)

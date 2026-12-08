@@ -67,20 +67,22 @@ pub(super) async fn write_file_impl(
 
 	// Create parent directories if they don't exist
 	match path.parent() {
-	Some(parent_directory) => {
+		Some(parent_directory) => {
 			if !fs::try_exists(parent_directory).await.unwrap_or(false) {
-				fs::create_dir_all(parent_directory).await.map_err(|error| {
-					Common::Enum::FromStandardIOError(
-						error,
-						parent_directory.to_path_buf(),
-						"WriteFile.CreateParent",
-					)
-				})?;
+				fs::create_dir_all(parent_directory).await.map_err(
+					|error| {
+						Common::Enum::FromStandardIOError(
+							error,
+							parent_directory.to_path_buf(),
+							"WriteFile.CreateParent",
+						)
+					},
+				)?;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	fs::write(path, &content).await.map_err(|error| {
 		Common::Enum::FromStandardIOError(error, path.clone(), "WriteFile")
@@ -112,7 +114,7 @@ pub(super) async fn create_directory_impl(
 
 	// Validate that parent path doesn't point to a file
 	match path.parent().filter(|p| !p.as_os_str().is_empty()) {
-	Some(parent_path) => {
+		Some(parent_path) => {
 			if fs::try_exists(parent_path).await.unwrap_or(false) {
 				let parent_metadata =
 					fs::metadata(parent_path).await.map_err(|error| {
@@ -127,16 +129,17 @@ pub(super) async fn create_directory_impl(
 					return Err(Common::Enum::InvalidArgument {
 						ArgumentName:"Path".to_string(),
 						Reason:format!(
-							"Cannot create directory: parent path is a file: {}",
+							"Cannot create directory: parent path is a file: \
+							 {}",
 							parent_path.display()
 						),
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let operation = if recursive {
 		fs::create_dir_all(path).await
@@ -264,7 +267,7 @@ pub(super) async fn copy_impl(
 	// and directory copies; the directory copy below also creates
 	// the target itself).
 	match target.parent() {
-	Some(target_parent) => {
+		Some(target_parent) => {
 			if !fs::try_exists(target_parent).await.unwrap_or(false) {
 				fs::create_dir_all(target_parent).await.map_err(|error| {
 					Common::Enum::FromStandardIOError(
@@ -274,10 +277,10 @@ pub(super) async fn copy_impl(
 					)
 				})?;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	if SourceIsDir {
 		// Recursive directory copy. Walks the source tree iteratively

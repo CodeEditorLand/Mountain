@@ -29,7 +29,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	);
 
 	match Extensions.first() {
-	Some(First) => {
+		Some(First) => {
 			dev_log!(
 				"extensions",
 				"extensions:getAll sample: {}",
@@ -39,10 +39,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 					.take(300)
 					.collect::<String>()
 			);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(json!(Extensions))
 }

@@ -80,16 +80,16 @@ impl Struct {
 		}
 
 		match self.BatchStartTime {
-	Some(start_time) => {
+			Some(start_time) => {
 				let elapsed = start_time.elapsed();
 
 				if elapsed.as_millis() >= self.Config.MaxBatchDelayMs as u128 {
 					return true;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		false
 	}
@@ -254,19 +254,18 @@ impl Struct {
 		batch:&CompressedBatch,
 	) -> Result<Vec<Vec<u8>>, String> {
 		let data = match batch.compressed_data {
-	Some(ref compressed_data) => {
+			Some(ref compressed_data) => {
 				self.decompress_data(
 					compressed_data,
 					&batch.compression_info.algorithm,
 				)?
-		
-	},
+			},
 
-	None => {
+			None => {
 				encode_to_vec(&batch, bincode::config::standard())
 					.map_err(|e| format!("Serialization failed: {}", e))?
-		
-	}};
+			},
+		};
 
 		let (decoded, _) = decode_from_slice::<Vec<Vec<u8>>, _>(
 			&data,

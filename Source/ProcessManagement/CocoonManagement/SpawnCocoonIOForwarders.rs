@@ -19,7 +19,7 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 	);
 
 	match Process.stdout.take() {
-	Some(Stdout) => {
+		Some(Stdout) => {
 			tauri::async_runtime::spawn(async move {
 				let mut Lines = BufReader::new(Stdout).lines();
 
@@ -88,20 +88,19 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 					}
 				}
 			});
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonIO] stdout pipe not available (Stdio::piped() not \
-				 set?)"
+				"warn: [CocoonIO] stdout pipe not available (Stdio::piped() \
+				 not set?)"
 			);
-	
-	}}
+		},
+	}
 
 	match Process.stderr.take() {
-	Some(Stderr) => {
+		Some(Stderr) => {
 			tauri::async_runtime::spawn(async move {
 				let mut Lines = BufReader::new(Stderr).lines();
 
@@ -130,18 +129,25 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 							SuppressStack = false;
 
 							let Benign = Line.contains(": is already signed")
-								|| Line.contains(": replacing existing signature")
+								|| Line
+									.contains(": replacing existing signature")
 								|| Line.contains("DeprecationWarning:")
 								|| Line.contains("--trace-deprecation")
 								|| Line.contains("--trace-warnings");
 
 							let BenignHead = Line
 								.contains("EntryNotFound (FileSystemError):")
-								|| Line.contains("FileNotFound (FileSystemError):")
-								|| Line.contains("[LandFix:UnhandledRejection]")
+								|| Line.contains(
+									"FileNotFound (FileSystemError):",
+								)
 								|| Line
-									.starts_with("[Patcher] unhandledRejection:")
-								|| Line.starts_with("[Patcher] uncaughtException:");
+									.contains("[LandFix:UnhandledRejection]")
+								|| Line.starts_with(
+									"[Patcher] unhandledRejection:",
+								)
+								|| Line.starts_with(
+									"[Patcher] uncaughtException:",
+								);
 
 							if BenignHead {
 								SuppressStack = true;
@@ -181,11 +187,10 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 					}
 				}
 			});
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!("cocoon", "warn: [CocoonIO] stderr pipe not available");
-	
-	}}
+		},
+	}
 }

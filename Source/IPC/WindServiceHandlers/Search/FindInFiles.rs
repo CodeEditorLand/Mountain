@@ -50,58 +50,68 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::{Search, Search::Provider::Trait as _};
 
-	let (QueryValue, mut OptionsValue) =
-		if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
-			let Query = Arguments.remove(0);
+	let (QueryValue, mut OptionsValue) = if Arguments
+		.first()
+		.map(|V| V.is_object())
+		.unwrap_or(false)
+	{
+		let Query = Arguments.remove(0);
 
-			let Options = Arguments.into_iter().next().unwrap_or(Value::Null);
+		let Options = Arguments.into_iter().next().unwrap_or(Value::Null);
 
-			(Query, Options)
-		} else match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned) {
-	Some(Pattern) => {
-				let IsRegex = arg_bool(&Arguments, 1);
+		(Query, Options)
+	} else if let Some(Pattern) =
+		Arguments.first().and_then(|V| V.as_str()).map(str::to_owned)
+	{
+		let IsRegex = arg_bool(&Arguments, 1);
 
-				let IsCase = arg_bool(&Arguments, 2);
+		let IsCase = arg_bool(&Arguments, 2);
 
-				let IsWord = arg_bool(&Arguments, 3);
+		let IsWord = arg_bool(&Arguments, 3);
 
-				// Positional wire shape (Wind's Effect SearchService):
-				// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
-				// exclude, maxResults]. include/exclude accept both a single
-				// glob string and a string[].
-				let mut Options = serde_json::Map::new();
+		// Positional wire shape (Wind's Effect SearchService):
+		// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
+		// exclude, maxResults]. include/exclude accept both a single
+		// glob string and a string[].
+		let mut Options = serde_json::Map::new();
 
-				if let Some(Include) = NormalizeGlobArgument(Arguments.get(4)) {
-					Options.insert("include".to_string(), Value::Array(Include));
-				}
+		match NormalizeGlobArgument(Arguments.get(4)) {
+			Some(Include) => {
+				Options.insert("include".to_string(), Value::Array(Include));
+			},
 
-				if let Some(Exclude) = NormalizeGlobArgument(Arguments.get(5)) {
-					Options.insert("exclude".to_string(), Value::Array(Exclude));
-				}
+			None => {},
+		}
 
-				if let Some(MaxResults) = Arguments.get(6).and_then(|V| V.as_u64())
-				{
-					Options.insert("maxResults".to_string(), json!(MaxResults));
-				}
+		match NormalizeGlobArgument(Arguments.get(5)) {
+			Some(Exclude) => {
+				Options.insert("exclude".to_string(), Value::Array(Exclude));
+			},
 
-				(
-					json!({
-						"pattern": Pattern,
-						"isRegExp": IsRegex,
-						"isCaseSensitive": IsCase,
-						"isWordMatch": IsWord,
-					}),
-					Value::Object(Options),
-				)
-		
-	},
+			None => {},
+		}
 
-	None => {
-				return Err("search:findInFiles requires pattern or \
-				            TextSearchQuery"
-					.to_string());
-		
-	}};
+		match Arguments.get(6).and_then(|V| V.as_u64()) {
+			Some(MaxResults) => {
+				Options.insert("maxResults".to_string(), json!(MaxResults));
+			},
+
+			None => {},
+		}
+
+		(
+			json!({
+				"pattern": Pattern,
+				"isRegExp": IsRegex,
+				"isCaseSensitive": IsCase,
+				"isWordMatch": IsWord,
+			}),
+			Value::Object(Options),
+		)
+	} else {
+		return Err("search:findInFiles requires pattern or TextSearchQuery"
+			.to_string());
+	};
 
 	// Mint a stable search_id for this call so `search:cancel` can
 	// abort the in-flight task without a race against future searches.
@@ -139,12 +149,12 @@ pub async fn Fn(
 	}
 
 	match OptionsValue.as_object_mut() {
-	Some(Object) => {
+		Some(Object) => {
 			Object.insert("__searchId".to_string(), json!(SearchID));
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	dev_log!(
 		"search",

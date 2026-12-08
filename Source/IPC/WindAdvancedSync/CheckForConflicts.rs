@@ -19,14 +19,14 @@ pub(crate) async fn Fn(
 
 	// Check if document exists and has been modified since last sync
 	match sync.synchronized_documents.get(&change.document_id) {
-	Some(document) => {
+		Some(document) => {
 			let current_time = SystemTime::now()
 				.duration_since(SystemTime::UNIX_EPOCH)
 				.unwrap_or_default()
 				.as_secs();
 
-			// If document was modified recently (within last 10 seconds), potential
-			// conflict
+			// If document was modified recently (within last 10 seconds),
+			// potential conflict
 			if current_time - document.last_modified < 10 {
 				return Err(format!(
 					"Document {} was modified recently ({}s ago)",
@@ -42,10 +42,10 @@ pub(crate) async fn Fn(
 					document.document_id
 				));
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(())
 }

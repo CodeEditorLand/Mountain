@@ -14,10 +14,9 @@ use crate::IPC::StatusReporter::{
 };
 
 pub(crate) fn Fn(Reporter:&Struct) -> Result<Vec<IPCStatusReport>, String> {
-	let History = Reporter
-		.status_history
-		.lock()
-		.map_err(|Error| format!("Failed to access status history: {}", Error))?;
+	let History = Reporter.status_history.lock().map_err(|Error| {
+		format!("Failed to access status history: {}", Error)
+	})?;
 
 	Ok(History.clone())
 }

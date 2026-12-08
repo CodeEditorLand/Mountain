@@ -2,7 +2,8 @@
 //! show/hide messages, status-bar items, webview panels, and the prompt
 //! family (quick-pick / input-box / progress).
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 /// CreateStatusBarItem handler: creates a status-bar item for an extension.
 pub mod CreateStatusBarItem;
 

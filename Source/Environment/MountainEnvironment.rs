@@ -176,27 +176,26 @@ impl MountainEnvironment {
 		// &mut self for health_check RPC. MountainEnvironment stores an
 		// immutable reference, so this is blocked on the wrapper integration.
 		match &self.AirClient {
-	Some(_AirClient) => {
+			Some(_AirClient) => {
 				// For now, assume Air is available if the client exists
 				dev_log!(
 					"lifecycle",
-					"[MountainEnvironment] Air client configured (health check \
-					 disabled pending integration)"
+					"[MountainEnvironment] Air client configured (health \
+					 check disabled pending integration)"
 				);
 
 				true
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!(
 					"lifecycle",
 					"[MountainEnvironment] No Air client configured"
 				);
 
 				false
-		
-	}}
+			},
+		}
 	}
 
 	/// Returns `false` unconditionally when Air integration is disabled.
@@ -265,7 +264,7 @@ impl MountainEnvironment {
 								Ok(mut package_json) => {
 									// Add extension location information
 									match package_json.as_object_mut() {
-	Some(obj) => {
+										Some(obj) => {
 											obj.insert(
 												"ExtensionLocation".to_string(),
 												Value::String(
@@ -274,10 +273,10 @@ impl MountainEnvironment {
 														.to_string(),
 												),
 											);
-									
-	},
+										},
 
-	None => {}}
+										None => {},
+									}
 
 									extensions.push(package_json);
 
@@ -352,12 +351,12 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 		// Scan each extension directory
 		for path in ScanPaths {
 			match self.ScanExtensionDirectory(&path).await {
-	Ok(mut scan_result) => {
+				Ok(mut scan_result) => {
 					extensions.append(&mut scan_result);
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		// Update ApplicationState with scanned extensions
@@ -469,7 +468,7 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 			.lock();
 
 		match ScannedExtensionsGuard.get(&id) {
-	Some(extension_dto) => {
+			Some(extension_dto) => {
 				// Convert ExtensionDescriptionStateDTO back to JSON Value
 				let mut extension_value = serde_json::Map::new();
 
@@ -493,12 +492,16 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 					Value::String(extension_dto.Publisher.clone()),
 				);
 
-				extension_value
-					.insert("Engines".to_string(), extension_dto.Engines.clone());
+				extension_value.insert(
+					"Engines".to_string(),
+					extension_dto.Engines.clone(),
+				);
 
 				if let Some(main) = &extension_dto.Main {
-					extension_value
-						.insert("Main".to_string(), Value::String(main.clone()));
+					extension_value.insert(
+						"Main".to_string(),
+						Value::String(main.clone()),
+					);
 				}
 
 				if let Some(browser) = &extension_dto.Browser {
@@ -530,7 +533,8 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 					extension_dto.ExtensionLocation.clone(),
 				);
 
-				if let Some(activation_events) = &extension_dto.ActivationEvents {
+				if let Some(activation_events) = &extension_dto.ActivationEvents
+				{
 					let events:Vec<Value> = activation_events
 						.iter()
 						.map(|e| Value::String(e.clone()))
@@ -548,13 +552,10 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 				}
 
 				Ok(Some(Value::Object(extension_value)))
-		
-	},
+			},
 
-	None => {
-				Ok(None)
-		
-	}}
+			None => Ok(None),
+		}
 	}
 }
 

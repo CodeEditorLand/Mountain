@@ -50,7 +50,8 @@
 //! - [`self::CocoonManagement`]: Cocoon sidecar process lifecycle management
 //! - [`self::InitializationData`]: Initialization data construction
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Cocoonmanagement module.
 pub mod CocoonManagement;

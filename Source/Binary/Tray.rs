@@ -15,7 +15,8 @@
 //! - Optimal icon sizes for HiDPI settings across platforms
 //! - Platform-specific tray behavior investigation (macOS, Windows, Linux)
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Create and register the initial system tray icon and menu.
 pub mod EnableTray;

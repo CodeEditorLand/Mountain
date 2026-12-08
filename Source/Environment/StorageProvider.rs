@@ -82,12 +82,12 @@ impl StorageWriteDebouncer {
 		Debouncer:Arc<Self>,
 	) {
 		match self.Pending.lock() {
-	Ok(mut Guard) => {
+			Ok(mut Guard) => {
 				*Guard = Some((Path, Data));
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		if !self.FlushScheduled.swap(true, Ordering::AcqRel) {
 			tokio::spawn(async move {
@@ -145,24 +145,24 @@ pub async fn FlushPendingWrites(
 	WorkspaceData:HashMap<String, Value>,
 ) {
 	match GlobalPath {
-	Some(Path) => {
+		Some(Path) => {
 			if !GlobalData.is_empty() {
 				SaveStorageToDisk(Path, GlobalData).await;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match WorkspacePath {
-	Some(Path) => {
+		Some(Path) => {
 			if !WorkspaceData.is_empty() {
 				SaveStorageToDisk(Path, WorkspaceData).await;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 }
 
 // TODO: storage quotas per extension, encryption for sensitive values,
@@ -261,22 +261,22 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		// If setting a value, validate it's not too large
 		match ValueToSet {
-	Some(ref value) => {
+			Some(ref value) => {
 				if let Ok(json_string) = serde_json::to_string(value) {
 					if json_string.len() > 10 * 1024 * 1024 {
 						// 10MB limit per value
 						return Err(Common::Enum::InvalidArgument {
 							ArgumentName:"ValueToSet".into(),
-							Reason:"Value size exceeds maximum allowed size of \
-							        10MB"
+							Reason:"Value size exceeds maximum allowed size \
+							        of 10MB"
 								.into(),
 						});
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let (StorageMapMutex, StoragePathOption) = if IsGlobalScope {
 			(
@@ -301,23 +301,23 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			let mut StorageMapGuard = StorageMapMutex.lock();
 
 			match ValueToSet {
-	Some(Value) => {
+				Some(Value) => {
 					StorageMapGuard.insert(Key, Value);
-			
-	},
+				},
 
-	None => {
+				None => {
 					StorageMapGuard.remove(&Key);
-			
-	}}
+				},
+			}
 
 			StorageMapGuard.clone()
 		};
 
 		match StoragePathOption {
-	Some(StoragePath) => {
+			Some(StoragePath) => {
 				// Coalesce rapid writes: queue the latest snapshot and let the
-				// debouncer emit a single disk write 100 ms after the burst ends.
+				// debouncer emit a single disk write 100 ms after the burst
+				// ends.
 				let Debouncer = if IsGlobalScope {
 					GetGlobalDebouncer()
 				} else {
@@ -325,10 +325,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				};
 
 				Debouncer.Queue(StoragePath, DataToSave, Debouncer.clone());
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -401,18 +401,22 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		// Persist to disk via the scope-correct debouncer so a workspace
 		// bulk-save and a global bulk-save never share the same Pending slot.
 		match StoragePathOption {
-	Some(StoragePath) => {
+			Some(StoragePath) => {
 				let Debouncer = if IsGlobalScope {
 					GetGlobalDebouncer()
 				} else {
 					GetWorkspaceDebouncer()
 				};
 
-				Debouncer.Queue(StoragePath, DeserializedState, Debouncer.clone());
-		
-	},
+				Debouncer.Queue(
+					StoragePath,
+					DeserializedState,
+					Debouncer.clone(),
+				);
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -435,8 +439,10 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 	match serde_json::to_string_pretty(&Data) {
 		Ok(JSONString) => {
 			match Path.parent() {
-	Some(ParentDirectory) => {
-					if let Err(Error) = fs::create_dir_all(ParentDirectory).await {
+				Some(ParentDirectory) => {
+					if let Err(Error) =
+						fs::create_dir_all(ParentDirectory).await
+					{
 						dev_log!(
 							"storage",
 							"error: [StorageProvider] Failed to create parent \
@@ -447,10 +453,10 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 
 						return;
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			// Atomic write: persist to a sibling temp file, then rename over
 			// the target. `rename` is atomic on POSIX, so a crash mid-write
@@ -465,37 +471,37 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 			};
 
 			match fs::write(&TempPath, JSONString).await {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"storage",
-						"error: [StorageProvider] Failed to write temp storage \
-						 file '{}': {}",
+						"error: [StorageProvider] Failed to write temp \
+						 storage file '{}': {}",
 						TempPath.display(),
 						Error
 					);
 
 					return;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			match fs::rename(&TempPath, &Path).await {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"storage",
-						"error: [StorageProvider] Failed to rename temp storage \
-						 file '{}' over '{}': {}",
+						"error: [StorageProvider] Failed to rename temp \
+						 storage file '{}' over '{}': {}",
 						TempPath.display(),
 						Path.display(),
 						Error
 					);
 
 					let _ = fs::remove_file(&TempPath).await;
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		},
 
 		Err(Error) => {

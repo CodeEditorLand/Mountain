@@ -11,12 +11,12 @@ static OS_PROPERTIES_CACHE:OnceLock<Value> = OnceLock::new();
 
 pub async fn Fn() -> Result<Value, String> {
 	match OS_PROPERTIES_CACHE.get() {
-	Some(Cached) => {
+		Some(Cached) => {
 			return Ok(Cached.clone());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let Result = compute_os_properties();
 

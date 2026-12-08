@@ -18,13 +18,10 @@ pub async fn mountain_get_performance_stats(
 	dev_log!("lifecycle", "Tauri command: get_performance_stats");
 
 	match app_handle.try_state::<Features>() {
-	Some(features) => {
-			features.get_performance_stats().await
-	
-	},
+		Some(features) => features.get_performance_stats().await,
 
-	None => {
+		None => {
 			Err("AdvancedFeatures not found in application state".to_string())
-	
-	}}
+		},
+	}
 }

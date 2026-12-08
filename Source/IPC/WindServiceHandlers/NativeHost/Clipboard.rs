@@ -23,12 +23,12 @@ pub async fn NativeWriteClipboardText(
 	let Text = arg_string(&Arguments, 0);
 
 	match arboard::Clipboard::new() {
-	Ok(mut Cb) => {
+		Ok(mut Cb) => {
 			let _ = Cb.set_text(Text);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Ok(Value::Null)
 }
@@ -51,12 +51,12 @@ pub async fn NativeWriteClipboardFindText(
 	let Text = arg_string(&Arguments, 0);
 
 	match arboard::Clipboard::new() {
-	Ok(mut Cb) => {
+		Ok(mut Cb) => {
 			let _ = Cb.set_text(Text);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	Ok(Value::Null)
 }

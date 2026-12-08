@@ -18,14 +18,16 @@ pub fn CreateEffect<R:Runtime>(
 		"$gitExec" => {
 			crate::effect!(_run_time, {
 				let (Args, WorkingDir) = match Parameters.as_object() {
-	Some(Object) => {
+					Some(Object) => {
 						let ArgsVec:Vec<String> = Object
 							.get("args")
 							.and_then(Value::as_array)
 							.map(|Array| {
 								Array
 									.iter()
-									.filter_map(|V| V.as_str().map(str::to_string))
+									.filter_map(|V| {
+										V.as_str().map(str::to_string)
+									})
 									.collect()
 							})
 							.unwrap_or_default();
@@ -38,17 +40,18 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or_default();
 
 						(ArgsVec, RepoPath)
-				
-	},
+					},
 
-	None => {
+					None => {
 						let ArgsVec:Vec<String> = Parameters
 							.get(0)
 							.and_then(Value::as_array)
 							.map(|Array| {
 								Array
 									.iter()
-									.filter_map(|V| V.as_str().map(str::to_string))
+									.filter_map(|V| {
+										V.as_str().map(str::to_string)
+									})
 									.collect()
 							})
 							.unwrap_or_default();
@@ -60,8 +63,8 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or_default();
 
 						(ArgsVec, RepoPath)
-				
-	}};
+					},
+				};
 
 				let Cwd = if WorkingDir.is_empty() {
 					std::env::current_dir().unwrap_or_default()

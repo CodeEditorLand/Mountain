@@ -2,7 +2,8 @@
 //! covering read/write/stat, directory ops, watch, glob/text search, and
 //! delete/rename/copy/create-directory.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 /// CopyFile handler: copies a file from source to destination.
 pub mod CopyFile;
 

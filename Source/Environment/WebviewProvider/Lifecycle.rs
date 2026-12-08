@@ -159,18 +159,19 @@ pub(super) async fn dispose_webview_panel_impl(
 
 	// Close the window
 	match env.ApplicationHandle.get_webview_window(&handle) {
-	Some(webview_window) => {
+		Some(webview_window) => {
 			if let Err(error) = webview_window.close() {
 				dev_log!(
 					"extensions",
-					"warn: [WebviewProvider] Failed to close Webview window: {}",
+					"warn: [WebviewProvider] Failed to close Webview window: \
+					 {}",
 					error
 				);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Remove state
 	env.ApplicationState.Feature.Webviews.ActiveWebviews.lock().remove(&handle);
@@ -208,7 +209,7 @@ pub(super) async fn reveal_webview_panel_impl(
 	);
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
-	Some(webview_window) => {
+		Some(webview_window) => {
 			webview_window.show().map_err(|error| {
 				Common::Enum::UserInterfaceInteraction {
 					Reason:format!("Failed to show Webview window: {}", error),
@@ -245,10 +246,10 @@ pub(super) async fn reveal_webview_panel_impl(
 						),
 					}
 				})?;
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(())
 }

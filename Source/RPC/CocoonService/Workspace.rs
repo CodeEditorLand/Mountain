@@ -2,7 +2,8 @@
 //! document open/save, edit application, configuration changes, and
 //! workspace-folder updates.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 /// ApplyEdit handler: applies a text edit to an open document.
 pub mod ApplyEdit;
 

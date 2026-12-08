@@ -21,7 +21,7 @@ pub async fn Fn(
 	);
 
 	match Path.parent() {
-	Some(Parent) => {
+		Some(Parent) => {
 			if !Parent.as_os_str().is_empty() {
 				tokio::fs::create_dir_all(Parent).await.map_err(|Error| {
 					Status::internal(format!(
@@ -30,10 +30,10 @@ pub async fn Fn(
 					))
 				})?;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	tokio::fs::write(&Path, &Request.content).await.map_err(|Error| {
 		dev_log!(

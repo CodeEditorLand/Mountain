@@ -118,9 +118,9 @@ where
 #[cfg(all(feature = "trace", debug_assertions))]
 fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
 	match crate::IPC::DevLog::IsEnabled::Fn("sky-emit") {
-		true => serde_json::to_vec(Payload)
-			.map(|Vector| Vector.len())
-			.unwrap_or(0),
+		true => {
+			serde_json::to_vec(Payload).map(|Vector| Vector.len()).unwrap_or(0)
+		},
 
 		false => 0,
 	}
@@ -166,6 +166,7 @@ mod Test {
 	impl Serialize for CountedPayload {
 		fn serialize<S:serde::Serializer>(
 			&self,
+
 			Serializer:S,
 		) -> Result<S::Ok, S::Error> {
 			self.Serialisations.fetch_add(1, Ordering::SeqCst);
@@ -180,7 +181,8 @@ mod Test {
 	fn MockEmit(Channel:&str, Payload:CountedPayload) -> tauri::Result<()> {
 		assert_eq!(Channel, "sky://test/payload");
 
-		serde_json::to_value(&Payload).expect("mock emit serialises the payload");
+		serde_json::to_value(&Payload)
+			.expect("mock emit serialises the payload");
 
 		Ok(())
 	}
@@ -193,16 +195,14 @@ mod Test {
 	fn one_emission_serialises_the_payload_once() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
-			"run with Trace unset: this fixture asserts the unselected construction"
+			"run with Trace unset: this fixture asserts the unselected \
+			 construction"
 		);
 
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload = CountedPayload {
-			Value:7,
-
-			Serialisations:Serialisations.clone(),
-		};
+		let Payload =
+			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
 
 		EmitMeasured("sky://test/payload", Payload, MockEmit).unwrap();
 
@@ -220,16 +220,14 @@ mod Test {
 	fn unselected_tag_measures_nothing() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
-			"run with Trace unset: this fixture asserts the unselected construction"
+			"run with Trace unset: this fixture asserts the unselected \
+			 construction"
 		);
 
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload = CountedPayload {
-			Value:7,
-
-			Serialisations:Serialisations.clone(),
-		};
+		let Payload =
+			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
 
 		assert_eq!(PayloadBytes(&Payload), 0);
 
@@ -241,7 +239,8 @@ mod Test {
 	/// The tag list is cached in a `OnceLock`, so selection cannot be changed
 	/// inside a running test process. This fixture therefore runs only in a
 	/// process started with `Trace=sky-emit`:
-	/// `Trace=sky-emit cargo test -p Mountain --features trace IPC::SkyEmit -- --ignored`.
+	/// `Trace=sky-emit cargo test -p Mountain --features trace IPC::SkyEmit --
+	/// --ignored`.
 	#[cfg(all(feature = "trace", debug_assertions))]
 	#[test]
 	#[ignore = "requires Trace=sky-emit in the test process"]
@@ -252,11 +251,8 @@ mod Test {
 
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload = CountedPayload {
-			Value:7,
-
-			Serialisations:Serialisations.clone(),
-		};
+		let Payload =
+			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
 
 		assert_eq!(PayloadBytes(&Payload), 1);
 
@@ -269,11 +265,8 @@ mod Test {
 	fn measurement_is_not_compiled() {
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Payload = CountedPayload {
-			Value:7,
-
-			Serialisations:Serialisations.clone(),
-		};
+		let Payload =
+			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
 
 		assert_eq!(PayloadBytes(&Payload), 0);
 

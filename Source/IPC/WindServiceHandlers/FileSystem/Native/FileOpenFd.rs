@@ -79,12 +79,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Fd = NEXT_FD.fetch_add(1, Ordering::Relaxed);
 
 	match GetFdTable().Files.lock() {
-	Ok(mut Table) => {
+		Ok(mut Table) => {
 			Table.insert(Fd, F);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	dev_log!("vfs", "file:open fd={} path={} create={}", Fd, Path, Create);
 

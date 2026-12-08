@@ -15,7 +15,7 @@ use crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn as FiddeeRoot;
 
 pub fn Fn() -> PathBuf {
 	match std::env::var("Lodge") {
-	Ok(Override) => {
+		Ok(Override) => {
 			if let Some(Stripped) = Override.strip_prefix("~/") {
 				if let Some(HomeDirectory) = dirs::home_dir() {
 					return HomeDirectory.join(Stripped);
@@ -23,10 +23,10 @@ pub fn Fn() -> PathBuf {
 			}
 
 			return PathBuf::from(Override);
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	FiddeeRoot().join("extensions")
 }

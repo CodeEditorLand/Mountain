@@ -24,7 +24,7 @@ impl ApplicationRunTime {
 			self.Environment.ApplicationState.GlobalMementoPath.lock().clone();
 
 		match GlobalMementoPath.parent() {
-	Some(Parent) => {
+			Some(Parent) => {
 				if !Parent.exists() {
 					std::fs::create_dir_all(Parent).map_err(|E| {
 						Common::Enum::FileSystemIO {
@@ -33,10 +33,10 @@ impl ApplicationRunTime {
 						}
 					})?;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let MementoJSON = serde_json::to_string_pretty(&*GlobalMementoGuard)
 			.map_err(|E| {

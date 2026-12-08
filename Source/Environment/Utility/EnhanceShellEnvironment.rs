@@ -40,12 +40,12 @@ pub struct Probe {
 /// is spawned.
 pub fn Fn() {
 	match Begin() {
-	Some(Pending) => {
+		Some(Pending) => {
 			Pending.Finish();
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 }
 
 /// Spawn the interactive-shell probe without waiting on it. Returns

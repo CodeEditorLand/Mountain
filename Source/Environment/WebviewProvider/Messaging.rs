@@ -52,7 +52,7 @@ pub(super) async fn post_message_to_webview_impl(
 	);
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
-	Some(webview_window) => {
+		Some(webview_window) => {
 			let webview_message = WebviewMessage {
 				MessageIdentifier:Uuid::new_v4().to_string(),
 
@@ -84,10 +84,9 @@ pub(super) async fn post_message_to_webview_impl(
 			);
 
 			Ok(true)
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!(
 				"extensions",
 				"warn: [WebviewProvider] Webview not found for message: {}",
@@ -95,8 +94,8 @@ pub(super) async fn post_message_to_webview_impl(
 			);
 
 			Ok(false)
-	
-	}}
+		},
+	}
 }
 
 /// Sets up a message listener for a specific Webview.
@@ -118,7 +117,7 @@ pub(super) async fn setup_webview_message_listener_impl(
 	);
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
-	Some(WebviewWin) => {
+		Some(WebviewWin) => {
 			let H = handle.clone();
 
 			WebviewWin.listen("webview-message", move |Event| {
@@ -126,10 +125,10 @@ pub(super) async fn setup_webview_message_listener_impl(
 
 				let RawPayload = Event.payload();
 
-				let Parsed:Value =
-					serde_json::from_str(RawPayload).unwrap_or_else(|_| {
-						// If it's not valid JSON, wrap as a string value so Cocoon
-						// still receives something meaningful.
+				let Parsed:Value = serde_json::from_str(RawPayload)
+					.unwrap_or_else(|_| {
+						// If it's not valid JSON, wrap as a string value so
+						// Cocoon still receives something meaningful.
 						Value::String(RawPayload.to_string())
 					});
 
@@ -162,18 +161,17 @@ pub(super) async fn setup_webview_message_listener_impl(
 				"[WebviewProvider] Message listener installed for handle={}",
 				handle
 			);
-	
-	},
+		},
 
-	None => {
+		None => {
 			dev_log!(
 				"extensions",
-				"warn: [WebviewProvider] Webview window not found for handle={}, \
-				 listener skipped",
+				"warn: [WebviewProvider] Webview window not found for \
+				 handle={}, listener skipped",
 				handle
 			);
-	
-	}}
+		},
+	}
 
 	Ok(())
 }

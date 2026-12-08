@@ -26,12 +26,13 @@ pub fn CollectDefaultConfigurations(
 
 	for Extension in Extensions.values() {
 		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
-	Some(contributes) => {
+			Some(contributes) => {
 				if let Some(configuration) =
 					contributes.get("configuration").and_then(|v| v.as_object())
 				{
-					if let Some(properties) =
-						configuration.get("properties").and_then(|v| v.as_object())
+					if let Some(properties) = configuration
+						.get("properties")
+						.and_then(|v| v.as_object())
 					{
 						process_configuration_properties(
 							&mut MergedDefaults,
@@ -41,10 +42,10 @@ pub fn CollectDefaultConfigurations(
 						)?;
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	Ok(Value::Object(MergedDefaults))
@@ -84,7 +85,7 @@ pub fn process_configuration_properties(
 		visited_keys.push(full_path.clone());
 
 		match value.as_object() {
-	Some(prop_details) => {
+			Some(prop_details) => {
 				if let Some(nested_properties) =
 					prop_details.get("properties").and_then(|v| v.as_object())
 				{
@@ -94,14 +95,15 @@ pub fn process_configuration_properties(
 						nested_properties,
 						visited_keys,
 					)?;
-				} else if let Some(default_value) = prop_details.get("default") {
+				} else if let Some(default_value) = prop_details.get("default")
+				{
 					merged_defaults
 						.insert(full_path.clone(), default_value.clone());
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		visited_keys.retain(|k| k != &full_path);
 	}

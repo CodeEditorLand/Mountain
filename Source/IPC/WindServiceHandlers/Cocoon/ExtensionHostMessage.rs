@@ -37,17 +37,18 @@ pub async fn Fn(
 			"extensionHostMessage".to_string(),
 			Payload,
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				crate::dev_log!(
 					"exthost",
 					"cocoon:extensionHostMessage forward failed: {}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(Value::Null)

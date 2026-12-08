@@ -174,10 +174,11 @@ pub(super) async fn update_configuration_value(
 		.unwrap_or_else(|_| Value::Object(Map::new()));
 
 	if let Value::Object(ref mut RootMap) = current_config {
-		match overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty()) {
-	Some(LangID) => {
-				// Language-scoped override: write into `"[<langId>]": { key: value
-				// }`. This is how VS Code stores per-language defaults:
+		match overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty())
+		{
+			Some(LangID) => {
+				// Language-scoped override: write into `"[<langId>]": { key:
+				// value }`. This is how VS Code stores per-language defaults:
 				//   `prettier-vscode` sets `"[typescript]": {
 				// "editor.defaultFormatter": "..." }`   `vscode-eslint`
 				// sets `"[javascript]": { "editor.codeActionsOnSave":
@@ -213,17 +214,17 @@ pub(super) async fn update_configuration_value(
 						);
 					}
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				// Top-level key - standard behaviour.
 				if value.is_null() {
 					RootMap.remove(&key);
 
 					dev_log!(
 						"config",
-						"[ConfigurationProvider] Removed configuration key '{}'",
+						"[ConfigurationProvider] Removed configuration key \
+						 '{}'",
 						key
 					);
 				} else {
@@ -231,12 +232,13 @@ pub(super) async fn update_configuration_value(
 
 					dev_log!(
 						"config",
-						"[ConfigurationProvider] Updated configuration key '{}'",
+						"[ConfigurationProvider] Updated configuration key \
+						 '{}'",
 						key
 					);
 				}
-		
-	}}
+			},
+		}
 	}
 
 	let content_bytes = serde_json::to_vec_pretty(&current_config)?;
@@ -265,17 +267,17 @@ pub(super) async fn update_configuration_value(
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
 		EmitPayload,
 	) {
-	Err(Error) => {
+		Err(Error) => {
 			dev_log!(
 				"config",
-				"warn: [ConfigurationProvider] sky://configuration/changed emit \
-				 failed: {}",
+				"warn: [ConfigurationProvider] sky://configuration/changed \
+				 emit failed: {}",
 				Error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// Also notify Cocoon's extension host so its ConfigCache invalidates the
 	// affected key and re-primes. Without this, extensions calling
@@ -291,18 +293,19 @@ pub(super) async fn update_configuration_value(
 			"configuration.change".to_string(),
 			serde_json::json!({ "keys": [NotifyKey] }),
 		)
-		.await {
-	Err(Error) => {
+		.await
+		{
+			Err(Error) => {
 				crate::dev_log!(
 					"config",
-					"warn: [ConfigurationProvider] configuration.change Cocoon \
-					 notify failed: {:?}",
+					"warn: [ConfigurationProvider] configuration.change \
+					 Cocoon notify failed: {:?}",
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 	});
 
 	Ok(())

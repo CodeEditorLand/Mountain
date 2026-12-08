@@ -42,20 +42,22 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let mut Issues = Vec::new();
 
 	match &Reporter.ipc_server {
-		Some(Server) => match Server.get_connection_status()? {
-			true => {},
+		Some(Server) => {
+			match Server.get_connection_status()? {
+				true => {},
 
-			false => {
-				Score -= 25.0;
+				false => {
+					Score -= 25.0;
 
-				Issues.push(HealthIssue {
-					issue_type:HealthIssueType::ConnectionLoss,
-					severity:SeverityLevel::Critical,
-					description:"IPC connection lost".to_string(),
-					detected_at:Now(),
-					resolved_at:None,
-				});
-			},
+					Issues.push(HealthIssue {
+						issue_type:HealthIssueType::ConnectionLoss,
+						severity:SeverityLevel::Critical,
+						description:"IPC connection lost".to_string(),
+						detected_at:Now(),
+						resolved_at:None,
+					});
+				},
+			}
 		},
 
 		None => {},
@@ -125,14 +127,18 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 			Score
 		);
 
-		match Emit::Alert::Fn(&Reporter.health_monitor, Score, |Event, Payload| {
-			Reporter
-				.runtime
-				.Environment
-				.ApplicationHandle
-				.emit(Event, Payload)
-				.map_err(|Error| Error.to_string())
-		}) {
+		match Emit::Alert::Fn(
+			&Reporter.health_monitor,
+			Score,
+			|Event, Payload| {
+				Reporter
+					.runtime
+					.Environment
+					.ApplicationHandle
+					.emit(Event, Payload)
+					.map_err(|Error| Error.to_string())
+			},
+		) {
 			Ok(()) => {},
 
 			Err(Error) => {

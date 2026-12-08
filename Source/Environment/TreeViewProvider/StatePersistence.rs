@@ -103,20 +103,20 @@ where
 		match TreeViewsGuard.get_mut(ViewIdentifier) {
 			Some(ViewState) => {
 				match StateValue.get("Title").and_then(|V| V.as_str()) {
-	Some(Title) => {
+					Some(Title) => {
 						ViewState.Title = Some(Title.to_string());
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match StateValue.get("Description").and_then(|V| V.as_str()) {
-	Some(Description) => {
+					Some(Description) => {
 						ViewState.Description = Some(Description.to_string());
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				// Restore additional UI state properties from the persisted
 				// StateValue:
@@ -153,6 +153,7 @@ where
 
 #[cfg(test)]
 mod Test {
+
 	use std::{collections::HashMap, sync::Arc, time::Duration};
 
 	use parking_lot::Mutex;

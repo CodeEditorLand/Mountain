@@ -136,7 +136,7 @@ pub fn InstallVsix(
 	// crash - BuildDescription will Err, and we fall through to re-extract.
 	if InstalledAt.exists() {
 		match BuildDescription(&InstalledAt) {
-	Ok(Description) => {
+			Ok(Description) => {
 				// Retroactively heal exec bits on existing installs. Older
 				// VSIX installs predating the magic-number / bin-path
 				// promotion left native binaries (rust-analyzer's
@@ -151,8 +151,8 @@ pub fn InstallVsix(
 
 				dev_log!(
 					"extensions",
-					"[VsixInstaller] Reinstall no-op - '{}' v{} already present \
-					 at {}",
+					"[VsixInstaller] Reinstall no-op - '{}' v{} already \
+					 present at {}",
 					Identifier,
 					Facts.Version,
 					InstalledAt.display()
@@ -164,10 +164,10 @@ pub fn InstallVsix(
 					InstalledAt,
 					Description,
 				});
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		// Corrupt / partial previous install - wipe and re-extract below.
 		dev_log!(
@@ -286,13 +286,14 @@ fn ReadStringField(
 
 fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
 	match InstalledAt.parent() {
-	Some(Parent) => {
-			fs::create_dir_all(Parent)
-				.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;
-	
-	},
+		Some(Parent) => {
+			fs::create_dir_all(Parent).map_err(|Error| {
+				InstallError::FilesystemIO(Error.to_string())
+			})?;
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(())
 }
@@ -352,14 +353,14 @@ fn ExtractPayload(
 		}
 
 		match Target.parent() {
-	Some(Parent) => {
+			Some(Parent) => {
 				fs::create_dir_all(Parent).map_err(|Error| {
 					InstallError::FilesystemIO(Error.to_string())
 				})?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		let mut Output = File::create(&Target)
 			.map_err(|Error| InstallError::FilesystemIO(Error.to_string()))?;

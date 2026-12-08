@@ -1,5 +1,5 @@
-//!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

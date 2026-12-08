@@ -99,12 +99,12 @@ pub(crate) async fn ForwardCancellable(
 	// If the renderer provided a request identifier, register the sender
 	// so that `language:cancelRequest` can trigger cancellation externally.
 	match RequestIdentifier {
-	Some(ref ID) => {
+		Some(ref ID) => {
 			Cancellations.insert(ID.clone(), CancelSender.clone());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	let MethodForLog = Method.clone();
 
@@ -129,12 +129,12 @@ pub(crate) async fn ForwardCancellable(
 
 	// Remove the cancellation entry now that the forward has finished.
 	match RequestIdentifier {
-	Some(ref ID) => {
+		Some(ref ID) => {
 			Cancellations.remove(ID);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Outcome {
 		Ok(Ok(Response)) => Ok(Response),

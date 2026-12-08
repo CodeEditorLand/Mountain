@@ -70,18 +70,20 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 				serde_json::json!({ "activationEvent": Event }),
 				30_000,
 			)
-			.await {
-	Err(Error) => {
+			.await
+			{
+				Err(Error) => {
 					dev_log!(
 						"cocoon",
-						"warn: [CocoonManagement] $activateByEvent({}) failed: {}",
+						"warn: [CocoonManagement] $activateByEvent({}) \
+						 failed: {}",
 						Event,
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 	}
 }

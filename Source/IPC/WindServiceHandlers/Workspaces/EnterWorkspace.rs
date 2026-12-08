@@ -33,10 +33,13 @@ pub async fn Fn(
 	let RawArg = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let WorkspacePath = match RawArg.as_object() {
-	Some(URIObj) => {
+		Some(URIObj) => {
 			// Serialised `vscode.URI` - prefer the `path` field.
-			URIObj.get("path").and_then(|V| V.as_str()).map(str::to_string).or_else(
-				|| {
+			URIObj
+				.get("path")
+				.and_then(|V| V.as_str())
+				.map(str::to_string)
+				.or_else(|| {
 					// Sometimes the whole thing is `{ _formatted: "file:///..." }`
 					URIObj
 						.get("_formatted")
@@ -44,12 +47,10 @@ pub async fn Fn(
 						.and_then(|S| url::Url::parse(S).ok())
 						.and_then(|U| U.to_file_path().ok())
 						.map(|P| P.to_string_lossy().into_owned())
-				},
-			)
-	
-	},
+				})
+		},
 
-	None => {
+		None => {
 			// Plain string argument - may be a `file://…` URI or a raw POSIX
 			// path.
 			RawArg.as_str().map(|S| {
@@ -63,11 +64,11 @@ pub async fn Fn(
 					S.to_string()
 				}
 			})
-	
-	}};
+		},
+	};
 
 	match WorkspacePath {
-	Some(FilePath) => {
+		Some(FilePath) => {
 			let FilePathBuf = std::path::PathBuf::from(&FilePath);
 
 			match tokio::fs::read_to_string(&FilePathBuf).await {
@@ -77,61 +78,68 @@ pub async fn Fn(
 
 					match Parsed {
 						Ok(Workspace) => {
-							let Folders:Vec<WorkspaceFolderStateDTO> = Workspace
-								.get("folders")
-								.and_then(|V| V.as_array())
-								.map(|Array| {
-									Array
-										.iter()
-										.enumerate()
-										.filter_map(|(Index, Entry)| {
-											let FolderPath = Entry
-												.get("path")
-												.and_then(|V| V.as_str())?;
+							let Folders:Vec<WorkspaceFolderStateDTO> =
+								Workspace
+									.get("folders")
+									.and_then(|V| V.as_array())
+									.map(|Array| {
+										Array
+											.iter()
+											.enumerate()
+											.filter_map(|(Index, Entry)| {
+												let FolderPath = Entry
+													.get("path")
+													.and_then(|V| V.as_str())?;
 
-											// Resolve relative paths against the
-											// directory that contains the
-											// .code-workspace file.
-											let Resolved =
-												if std::path::Path::new(FolderPath)
-													.is_absolute()
-												{
-													std::path::PathBuf::from(
+												// Resolve relative paths
+												// against the directory that
+												// contains the .code-workspace
+												// file.
+												let Resolved =
+													if std::path::Path::new(
 														FolderPath,
 													)
-												} else {
-													FilePathBuf
-														.parent()
-														.unwrap_or_else(|| {
-															std::path::Path::new(
+													.is_absolute()
+													{
+														std::path::PathBuf::from(
+															FolderPath,
+														)
+													} else {
+														FilePathBuf
+															.parent()
+															.unwrap_or_else(
+																|| {
+																	std::path::Path::new(
 																"/",
 															)
-														})
-														.join(FolderPath)
-												};
+																},
+															)
+															.join(FolderPath)
+													};
 
-											let URIStr = format!(
-												"file://{}",
-												Resolved.to_string_lossy()
-											);
+												let URIStr = format!(
+													"file://{}",
+													Resolved.to_string_lossy()
+												);
 
-											let URI =
-												url::Url::parse(&URIStr).ok()?;
+												let URI =
+													url::Url::parse(&URIStr)
+														.ok()?;
 
-											let Name = Entry
-												.get("name")
-												.and_then(|V| V.as_str())
-												.unwrap_or("")
-												.to_string();
+												let Name = Entry
+													.get("name")
+													.and_then(|V| V.as_str())
+													.unwrap_or("")
+													.to_string();
 
-											WorkspaceFolderStateDTO::New(
-												URI, Name, Index,
-											)
-											.ok()
-										})
-										.collect()
-								})
-								.unwrap_or_default();
+												WorkspaceFolderStateDTO::New(
+													URI, Name, Index,
+												)
+												.ok()
+											})
+											.collect()
+									})
+									.unwrap_or_default();
 
 							let State = &RunTime.Environment.ApplicationState;
 
@@ -151,7 +159,8 @@ pub async fn Fn(
 							) {
 								dev_log!(
 									"workspaces",
-									"warn: [enterWorkspace] sky emit failed: {}",
+									"warn: [enterWorkspace] sky emit failed: \
+									 {}",
 									Error
 								);
 							}
@@ -166,8 +175,8 @@ pub async fn Fn(
 						Err(Error) => {
 							dev_log!(
 								"workspaces",
-								"warn: [enterWorkspace] JSON parse failed for {}: \
-								 {}",
+								"warn: [enterWorkspace] JSON parse failed for \
+								 {}: {}",
 								FilePath,
 								Error
 							);
@@ -184,13 +193,15 @@ pub async fn Fn(
 					);
 				},
 			}
-	
-	},
+		},
 
-	None => {
-			dev_log!("workspaces", "warn: [enterWorkspace] no path in arguments");
-	
-	}}
+		None => {
+			dev_log!(
+				"workspaces",
+				"warn: [enterWorkspace] no path in arguments"
+			);
+		},
+	}
 
 	Ok(Value::Null)
 }

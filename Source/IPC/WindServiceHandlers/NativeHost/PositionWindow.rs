@@ -12,14 +12,16 @@ pub fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
 	match Arguments.first() {
-	Some(Rect) => {
+		Some(Rect) => {
 			let X = Rect.get("x").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
 
 			let Y = Rect.get("y").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
 
-			let W = Rect.get("width").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
+			let W =
+				Rect.get("width").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
-			let H = Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
+			let H =
+				Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
 			if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 				let _ = Window.set_position(tauri::Position::Physical(
@@ -32,10 +34,10 @@ pub fn Fn(
 					));
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(Value::Null)
 }

@@ -12,7 +12,7 @@ pub async fn UnregisterExternalURIOpener(
 	// the FeatureState map so `nativeHost:openExternal` stops routing
 	// to a provider whose extension has deactivated.
 	match Parameter.get("opener_id").and_then(Value::as_str) {
-	Some(OpenerID) => {
+		Some(OpenerID) => {
 			let mut Guard = Service
 				.RunTime()
 				.Environment
@@ -22,10 +22,10 @@ pub async fn UnregisterExternalURIOpener(
 				.lock();
 
 			Guard.retain(|_, Registration| Registration.OpenerID != OpenerID);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Also unregister from the Vine provider registry by handle (the
 	// standard path for all provider-unregistration notifications).

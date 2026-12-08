@@ -8,7 +8,8 @@
 //! Zero external call sites today. Wire from `Binary::Main` when the
 //! Telemetry feature ships.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Gates module.
 pub mod Gates;

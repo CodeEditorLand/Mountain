@@ -10,17 +10,18 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	crate::dev_log!("exthost", "extensionhostdebugservice:reload");
 
 	match ApplicationHandle
-		.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), json!({})) {
-	Err(Error) => {
+		.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), json!({}))
+	{
+		Err(Error) => {
 			crate::dev_log!(
 				"exthost",
 				"warn: extensionhostdebugservice:reload emit failed: {}",
 				Error
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),

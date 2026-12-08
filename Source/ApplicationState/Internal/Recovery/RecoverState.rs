@@ -18,7 +18,8 @@
 //! `ApplicationState/Internal/Recovery` flow once the recovery
 //! triggers are formalised.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Recoverstatewithbackoff module.
 pub mod RecoverStateWithBackoff;

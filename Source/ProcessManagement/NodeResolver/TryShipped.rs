@@ -19,18 +19,19 @@ pub fn Fn<R:Runtime>(
 
 	match ApplicationHandle
 		.path()
-		.resolve(RelativeToResource, BaseDirectory::Resource) {
-	Ok(Resolved) => {
+		.resolve(RelativeToResource, BaseDirectory::Resource)
+	{
+		Ok(Resolved) => {
 			if Resolved.exists() {
 				return Some(ResolvedNode::Struct {
 					Path:Resolved,
 					Source:NodeSource::Enum::Shipped,
 				});
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	let ExecutablePath = std::env::current_exe().ok()?;
 

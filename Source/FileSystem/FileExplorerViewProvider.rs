@@ -208,7 +208,7 @@ impl TreeView::Provider::Trait for Struct {
 		let AppState = RunTime.Environment.ApplicationState.clone();
 
 		let PathToRead = match ElementHandle {
-	Some(Handle) => {
+			Some(Handle) => {
 				Url::parse(&Handle)
 					.map_err(|_| {
 						Common::Enum::InvalidArgument {
@@ -223,10 +223,9 @@ impl TreeView::Provider::Trait for Struct {
 							Reason:"Handle URI is not a file path".into(),
 						}
 					})?
-		
-	},
+			},
 
-	None => {
+			None => {
 				let Folders = AppState.Workspace.WorkspaceFolders.lock();
 
 				let RootItems:Vec<Value> = Folders
@@ -241,8 +240,8 @@ impl TreeView::Provider::Trait for Struct {
 					.collect();
 
 				return Ok(RootItems);
-		
-	}};
+			},
+		};
 
 		dev_log!("vfs", "[FileExplorer] GetChildren {}", PathToRead.display());
 

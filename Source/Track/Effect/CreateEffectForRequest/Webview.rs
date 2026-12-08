@@ -69,23 +69,23 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload:Value = if Parameters.is_object() {
 					Parameters.clone()
-				} else match Parameters.get(0) {
-	Some(First) => {
-						if First.is_object() {
-							First.clone()
-						} else {
-							let mut Object = serde_json::Map::new();
+				} else if let Some(First) = Parameters.get(0) {
+					if First.is_object() {
+						First.clone()
+					} else {
+						let mut Object = serde_json::Map::new();
 
-							Object.insert(
-								"method".to_string(),
-								Value::String(Method.clone()),
-							);
+						Object.insert(
+							"method".to_string(),
+							Value::String(Method.clone()),
+						);
 
-							Object.insert("handle".to_string(), First.clone());
+						Object.insert("handle".to_string(), First.clone());
 
-							Object.insert("args".to_string(), Parameters.clone());
+						Object.insert("args".to_string(), Parameters.clone());
 
-							if let Some(Second) = Parameters.get(1) {
+						match Parameters.get(1) {
+							Some(Second) => {
 								let Alias = match Method.as_str() {
 									"webview.setHtml" => "html",
 									"webview.postMessage" => "message",
@@ -97,7 +97,8 @@ pub fn CreateEffect<R:Runtime>(
 									_ => "value",
 								};
 
-								Object.insert(Alias.to_string(), Second.clone());
+								Object
+									.insert(Alias.to_string(), Second.clone());
 
 								if Method.as_str() == "webview.create" {
 									if let Some(Third) = Parameters.get(2) {
@@ -107,20 +108,19 @@ pub fn CreateEffect<R:Runtime>(
 										);
 									}
 								}
-							}
+							},
 
-							Value::Object(Object)
+							None => {},
 						}
-				
-	},
 
-	None => {
-						json!({
-							"method": Method,
-							"handle": Parameters.clone(),
-						})
-				
-	}};
+						Value::Object(Object)
+					}
+				} else {
+					json!({
+						"method": Method,
+						"handle": Parameters.clone(),
+					})
+				};
 
 				let EventName = format!("sky://webview/{}", Suffix);
 
@@ -129,17 +129,17 @@ pub fn CreateEffect<R:Runtime>(
 					&EventName,
 					&Payload,
 				) {
-	Err(Error) => {
+					Err(Error) => {
 						dev_log!(
 							"ipc",
 							"warn: [WebviewEffect] emit {} failed: {}",
 							EventName,
 							Error
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 
 				Ok(json!(null))
 			})

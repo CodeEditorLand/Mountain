@@ -20,12 +20,12 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		Environment.GetStorageValue(true, PANEL_STATE_KEY).await
 	{
 		match Stored.as_array() {
-	Some(Entries) => {
+			Some(Entries) => {
 				if !Entries.is_empty() {
 					dev_log!(
 						"cocoon",
-						"[CocoonManagement] Restoring {} webview panel(s) from \
-						 previous reload",
+						"[CocoonManagement] Restoring {} webview panel(s) \
+						 from previous reload",
 						Entries.len()
 					);
 				}
@@ -46,7 +46,8 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 						.unwrap_or(serde_json::Value::Null);
 
 					let DeserializeMethod =
-						"ExtHostWebviewPanels$deserializeWebviewPanel".to_string();
+						"ExtHostWebviewPanels$deserializeWebviewPanel"
+							.to_string();
 
 					if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
 						SideCarID,
@@ -62,17 +63,17 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 					{
 						dev_log!(
 							"cocoon",
-							"warn: [CocoonManagement] deserializeWebviewPanel({}) \
-							 failed: {:?}",
+							"warn: [CocoonManagement] \
+							 deserializeWebviewPanel({}) failed: {:?}",
 							ViewType,
 							Error
 						);
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Clear the cache so panels aren't re-restored on the NEXT
 		// reload if the user didn't have them open this session.

@@ -81,14 +81,14 @@ use crate::{
 		SharedApplicationState,
 	},
 	Binary::Build::DNSCommands::{
-		StartupTime::init_dns_startup_time,
 		Allowlist::dns_get_forward_allowlist,
-		Status::dns_get_health_status,
-		Server::dns_get_server_info,
-		Zone::dns_get_zone_info,
 		Health::dns_health_check,
 		Resolve::dns_resolve,
+		Server::dns_get_server_info,
+		StartupTime::init_dns_startup_time,
+		Status::dns_get_health_status,
 		Test::dns_test_resolution,
+		Zone::dns_get_zone_info,
 	},
 	// Binary submodule imports
 	Binary::Build::LocalhostPlugin::LocalhostPlugin as LocalhostPluginFn,
@@ -241,12 +241,12 @@ pub fn Fn() {
 	// shell's budget.
 	// -------------------------------------------------------------------------
 	match PendingShellEnvironment {
-	Some(Pending) => {
+		Some(Pending) => {
 			Pending.Finish();
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Load .env.Land into process env so standalone binary
@@ -298,17 +298,17 @@ pub fn Fn() {
 			// exe ancestry first short-circuits in one or two stat()s instead
 			// of walking the full list.
 			match std::env::current_exe() {
-	Ok(Exe) => {
+				Ok(Exe) => {
 					for Candidate in Exe.ancestors().skip(1).take(6) {
 						Candidates.push(Candidate.join(".env.Land"));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 
 			match std::env::current_dir() {
-	Ok(Cwd) => {
+				Ok(Cwd) => {
 					Candidates.push(Cwd.join(".env.Land"));
 
 					if let Some(Parent) = Cwd.parent() {
@@ -320,23 +320,23 @@ pub fn Fn() {
 					if let Some(Parent) = Cwd.parent() {
 						Candidates.push(Parent.join(".env.Land.Sample"));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 
 			// Repository-layout fallback: `.env.Land.Sample` up the exe
 			// ancestry (the `.env.Land` siblings were already probed first
 			// above).
 			match std::env::current_exe() {
-	Ok(Exe) => {
+				Ok(Exe) => {
 					for Candidate in Exe.ancestors().skip(1).take(6) {
 						Candidates.push(Candidate.join(".env.Land.Sample"));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 
 			let mut Loaded = false;
 

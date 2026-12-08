@@ -32,17 +32,21 @@ use crate::{
 /// wire. Returns None when the value carries no byte payload.
 fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 	match Data.as_array() {
-	Some(Array) => {
+		Some(Array) => {
 			return Some(
-				Array.iter().filter_map(Value::as_u64).map(|B| B as u8).collect(),
+				Array
+					.iter()
+					.filter_map(Value::as_u64)
+					.map(|B| B as u8)
+					.collect(),
 			);
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	match Data.as_object() {
-	Some(Object) => {
+		Some(Object) => {
 			if let Some(Inner) = Object.get("buffer") {
 				return ExtractBytes(Inner);
 			}
@@ -69,10 +73,10 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 
 				return Some(Bytes);
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	None
 }
