@@ -16,14 +16,17 @@
 					"Start": 694,
 					"End": 4435
 				},
+				"Extends": null,
 				"Field": [
 					{
 						"Name": "lineNumber",
-						"Type": "U32"
+						"Type": "U32",
+						"Inherited": false
 					},
 					{
 						"Name": "column",
-						"Type": "U32"
+						"Type": "U32",
+						"Inherited": false
 					}
 				],
 				"Operation": [
@@ -125,6 +128,7 @@
 								]
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -214,6 +218,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -232,6 +237,7 @@
 						],
 						"Return": "Boolean",
 						"Body": null,
+						"Delegate": null,
 						"Unsupported": "`Position.equals` is not an operation this projection realised"
 					},
 					{
@@ -255,6 +261,7 @@
 						],
 						"Return": "Boolean",
 						"Body": null,
+						"Delegate": null,
 						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary"
 					},
 					{
@@ -291,6 +298,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -404,6 +412,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -440,6 +449,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -553,6 +563,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -685,6 +696,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -721,6 +733,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -775,6 +788,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -819,6 +833,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					},
 					{
@@ -837,6 +852,7 @@
 						],
 						"Return": "Unsupported",
 						"Body": null,
+						"Delegate": null,
 						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary"
 					},
 					{
@@ -878,6 +894,7 @@
 								}
 							}
 						],
+						"Delegate": null,
 						"Unsupported": null
 					}
 				]
@@ -896,5 +913,10 @@
 			"`isIPosition` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary",
 			"`equals` refused: `Position.equals` is not an operation this projection realised"
 		]
+	},
+	"Generator": {
+		"Name": "Maintain",
+		"Version": "0.0.1",
+		"Build": "0.0.1+Build.27a853349691"
 	}
 }

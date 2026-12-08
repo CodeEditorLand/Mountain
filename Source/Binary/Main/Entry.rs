@@ -762,7 +762,7 @@ pub fn Fn() {
 								 over WebSocket"
 							);
 
-							if let Err(Error) = Mist::WebSocket::ServeLocal(5051, Some(MistSecret), MistRegistry).await
+							if let Err(Error) = Mist::WebSocket::Serve::Fn(5051, Some(MistSecret), MistRegistry).await
 							{
 								dev_log!("lifecycle", "warn: [Lifecycle] [Mist] WebSocket server exited: {:?}", Error);
 							}
