@@ -8,7 +8,7 @@ pub fn Fn() {
 	// dev_log! call holding the mutex) simply skips the dedup tail rather
 	// than parking the Tokio worker thread. The dedup compression is
 	// cosmetic; missing one flush never loses a log line.
-	let Ok(mut State) = DedupState::DEDUP.try_lock() else {
+	let Ok(mut State) = DedupState::Const.try_lock() else {
 		return;
 	};
 

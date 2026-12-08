@@ -65,7 +65,7 @@ macro_rules! dev_log {
 
 				let ShouldPrint = {
 
-					match $crate::IPC::DevLog::DedupState::DEDUP.lock() {
+					match $crate::IPC::DevLog::DedupState::Const.lock() {
 	Ok(mut State) => {
 
 							if State.LastKey == Key {
