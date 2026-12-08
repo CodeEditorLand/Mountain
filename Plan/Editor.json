@@ -28,16 +28,95 @@
 						"Parameter": [
 							{
 								"Name": "newLineNumber",
-								"Type": "U32"
+								"Type": "U32",
+								"Default": {
+									"Kind": "Member",
+									"Target": {
+										"Kind": "This"
+									},
+									"Name": "lineNumber"
+								}
 							},
 							{
 								"Name": "newColumn",
-								"Type": "U32"
+								"Type": "U32",
+								"Default": {
+									"Kind": "Member",
+									"Target": {
+										"Kind": "This"
+									},
+									"Name": "column"
+								}
 							}
 						],
 						"Return": "Position",
-						"Body": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+						"Body": [
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Logic",
+									"Operator": "And",
+									"Left": {
+										"Kind": "Compare",
+										"Operator": "StrictEqual",
+										"Left": {
+											"Kind": "Local",
+											"Name": "newLineNumber"
+										},
+										"Right": {
+											"Kind": "Member",
+											"Target": {
+												"Kind": "This"
+											},
+											"Name": "lineNumber"
+										}
+									},
+									"Right": {
+										"Kind": "Compare",
+										"Operator": "StrictEqual",
+										"Left": {
+											"Kind": "Local",
+											"Name": "newColumn"
+										},
+										"Right": {
+											"Kind": "Member",
+											"Target": {
+												"Kind": "This"
+											},
+											"Name": "column"
+										}
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "This"
+										}
+									}
+								],
+								"Otherwise": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Construct",
+											"Type": "Position",
+											"Argument": [
+												{
+													"Kind": "Local",
+													"Name": "newLineNumber"
+												},
+												{
+													"Kind": "Local",
+													"Name": "newColumn"
+												}
+											]
+										}
+									}
+								]
+							}
+						],
+						"Unsupported": null
 					},
 					{
 						"Name": "delta",
@@ -45,16 +124,84 @@
 						"Parameter": [
 							{
 								"Name": "deltaLineNumber",
-								"Type": "U32"
+								"Type": "U32",
+								"Default": {
+									"Kind": "Number",
+									"Value": 0
+								}
 							},
 							{
 								"Name": "deltaColumn",
-								"Type": "U32"
+								"Type": "U32",
+								"Default": {
+									"Kind": "Number",
+									"Value": 0
+								}
 							}
 						],
 						"Return": "Position",
-						"Body": null,
-						"Unsupported": "a call target that is not a named type is outside the P0 vocabulary"
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Method",
+									"Name": "with",
+									"Argument": [
+										{
+											"Kind": "Intrinsic",
+											"Intrinsic": "Max",
+											"Argument": [
+												{
+													"Kind": "Number",
+													"Value": 1
+												},
+												{
+													"Kind": "Arithmetic",
+													"Operator": "SaturatingAdd",
+													"Left": {
+														"Kind": "Member",
+														"Target": {
+															"Kind": "This"
+														},
+														"Name": "lineNumber"
+													},
+													"Right": {
+														"Kind": "Local",
+														"Name": "deltaLineNumber"
+													}
+												}
+											]
+										},
+										{
+											"Kind": "Intrinsic",
+											"Intrinsic": "Max",
+											"Argument": [
+												{
+													"Kind": "Number",
+													"Value": 1
+												},
+												{
+													"Kind": "Arithmetic",
+													"Operator": "SaturatingAdd",
+													"Left": {
+														"Kind": "Member",
+														"Target": {
+															"Kind": "This"
+														},
+														"Name": "column"
+													},
+													"Right": {
+														"Kind": "Local",
+														"Name": "deltaColumn"
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						],
+						"Unsupported": null
 					},
 					{
 						"Name": "equals",
@@ -62,7 +209,8 @@
 						"Parameter": [
 							{
 								"Name": "other",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "Boolean",
@@ -75,16 +223,18 @@
 						"Parameter": [
 							{
 								"Name": "a",
-								"Type": "Unsupported"
+								"Type": "Unsupported",
+								"Default": null
 							},
 							{
 								"Name": "b",
-								"Type": "Unsupported"
+								"Type": "Unsupported",
+								"Default": null
 							}
 						],
 						"Return": "Boolean",
 						"Body": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "isBefore",
@@ -92,7 +242,8 @@
 						"Parameter": [
 							{
 								"Name": "other",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "Boolean",
@@ -123,11 +274,13 @@
 						"Parameter": [
 							{
 								"Name": "a",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							},
 							{
 								"Name": "b",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "Boolean",
@@ -230,7 +383,8 @@
 						"Parameter": [
 							{
 								"Name": "other",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "Boolean",
@@ -261,11 +415,13 @@
 						"Parameter": [
 							{
 								"Name": "a",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							},
 							{
 								"Name": "b",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "Boolean",
@@ -368,11 +524,13 @@
 						"Parameter": [
 							{
 								"Name": "a",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							},
 							{
 								"Name": "b",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "I32",
@@ -493,16 +651,82 @@
 						"Kind": "Instance",
 						"Parameter": [],
 						"Return": "Position",
-						"Body": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Construct",
+									"Type": "Position",
+									"Argument": [
+										{
+											"Kind": "Member",
+											"Target": {
+												"Kind": "This"
+											},
+											"Name": "lineNumber"
+										},
+										{
+											"Kind": "Member",
+											"Target": {
+												"Kind": "This"
+											},
+											"Name": "column"
+										}
+									]
+								}
+							}
+						],
+						"Unsupported": null
 					},
 					{
 						"Name": "toString",
 						"Kind": "Instance",
 						"Parameter": [],
 						"Return": "String",
-						"Body": null,
-						"Unsupported": "`+` is addition or string concatenation, and the vocabulary cannot tell them apart; it is refused rather than guessed"
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Concat",
+									"Left": {
+										"Kind": "Concat",
+										"Left": {
+											"Kind": "Concat",
+											"Left": {
+												"Kind": "Concat",
+												"Left": {
+													"Kind": "Text",
+													"Value": "("
+												},
+												"Right": {
+													"Kind": "Member",
+													"Target": {
+														"Kind": "This"
+													},
+													"Name": "lineNumber"
+												}
+											},
+											"Right": {
+												"Kind": "Text",
+												"Value": ","
+											}
+										},
+										"Right": {
+											"Kind": "Member",
+											"Target": {
+												"Kind": "This"
+											},
+											"Name": "column"
+										}
+									},
+									"Right": {
+										"Kind": "Text",
+										"Value": ")"
+									}
+								}
+							}
+						],
+						"Unsupported": null
 					},
 					{
 						"Name": "lift",
@@ -510,12 +734,39 @@
 						"Parameter": [
 							{
 								"Name": "pos",
-								"Type": "Position"
+								"Type": "Position",
+								"Default": null
 							}
 						],
 						"Return": "Position",
-						"Body": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Construct",
+									"Type": "Position",
+									"Argument": [
+										{
+											"Kind": "Member",
+											"Target": {
+												"Kind": "Local",
+												"Name": "pos"
+											},
+											"Name": "lineNumber"
+										},
+										{
+											"Kind": "Member",
+											"Target": {
+												"Kind": "Local",
+												"Name": "pos"
+											},
+											"Name": "column"
+										}
+									]
+								}
+							}
+						],
+						"Unsupported": null
 					},
 					{
 						"Name": "isIPosition",
@@ -523,20 +774,50 @@
 						"Parameter": [
 							{
 								"Name": "obj",
-								"Type": "Unknown"
+								"Type": "Unknown",
+								"Default": null
 							}
 						],
 						"Return": "Unsupported",
 						"Body": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary"
 					},
 					{
 						"Name": "toJSON",
 						"Kind": "Instance",
 						"Parameter": [],
 						"Return": "Position",
-						"Body": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Record",
+									"Field": [
+										{
+											"Name": "lineNumber",
+											"Value": {
+												"Kind": "Member",
+												"Target": {
+													"Kind": "This"
+												},
+												"Name": "lineNumber"
+											}
+										},
+										{
+											"Name": "column",
+											"Value": {
+												"Kind": "Member",
+												"Target": {
+													"Kind": "This"
+												},
+												"Name": "column"
+											}
+										}
+									]
+								}
+							}
+						],
+						"Unsupported": null
 					}
 				]
 			}
@@ -544,21 +825,15 @@
 	},
 	"Diagnostic": {
 		"Symbol": 17,
-		"Supported": 5,
-		"Unsupported": 9,
+		"Supported": 11,
+		"Unsupported": 3,
 		"Note": [
 			"interface `IPosition` is projected as the selected type `Position`: the consumer emits one owned struct, so the interface and the class collapse",
 			"TypeScript `number` is projected per position: as a field or a parameter it is `U32`, because the coordinates in the selected module are 1-based and non-negative; as an operation result it is `I32`, because a numeric result may be a signed difference. Both decisions are assumptions, and the consumer validates them",
 			"`constructor` is a constructor: struct construction belongs to the consumer, so it is not lowered",
-			"`equals` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
-			"`lift` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
-			"`isIPosition` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
-			"`with` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
-			"`delta` refused: a call target that is not a named type is outside the P0 vocabulary",
-			"`equals` refused: `Position.equals` is not an operation this projection realised",
-			"`clone` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary",
-			"`toString` refused: `+` is addition or string concatenation, and the vocabulary cannot tell them apart; it is refused rather than guessed",
-			"`toJSON` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0` or a realised call is outside the P0 vocabulary"
+			"`equals` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary",
+			"`isIPosition` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary",
+			"`equals` refused: `Position.equals` is not an operation this projection realised"
 		]
 	}
 }

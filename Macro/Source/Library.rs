@@ -26,10 +26,12 @@
 //!
 //! - A schema it does not read: the version is checked before anything is
 //!   lowered, so a producer change is a loud failure and not a misparse.
-//! - A type it cannot spell: a projection naming a type outside `U32`,
+//! - A type it cannot spell: a projection naming a type outside `U32`, `I32`,
 //!   `Boolean`, `String` and `Unit` fails the build rather than guessing.
 //! - A member without a body: it is not emitted, and its name appears in
 //!   `UNSUPPORTED` so the gap is visible in the generated API.
+//! - A construction whose argument count does not match the projected field
+//!   count: the field order is the only mapping this lowering can prove.
 //!
 //! ## Why the schema is declared twice
 //!
@@ -48,6 +50,18 @@ use syn::{LitStr, parse_macro_input};
 
 /// The one schema version this consumer reads.
 const SCHEMA:&str = "Land.BehaviouralIR/0";
+
+/// What a lowering needs to know about the type being emitted.
+struct Context<'a> {
+	/// The selected type's name.
+	Owner:&'a str,
+
+	/// The selected type's fields, in projected order.
+	Field:&'a [Field],
+
+	/// Every type this projection carries, including dependencies.
+	Known:&'a [Type],
+}
 
 /// Expand one projection into a struct and its realised operations.
 #[proc_macro]
@@ -81,15 +95,17 @@ fn Expand(Json:&str) -> Result<Token, String> {
 	let mut Out = Token::new();
 
 	for Each in &Projection.Module.Type {
-		Out.extend(One(Each)?);
+		Out.extend(One(Each, &Projection.Module.Type)?);
 	}
 
 	Ok(Out)
 }
 
 /// Lower one type.
-fn One(Type:&Type) -> Result<Token, String> {
+fn One(Type:&Type, Known:&[Type]) -> Result<Token, String> {
 	let Name = Ident::new(&Type.Name, Span::call_site());
+
+	let Context = Context { Owner:&Type.Name, Field:&Type.Field, Known };
 
 	let mut Field = Token::new();
 
@@ -101,7 +117,7 @@ fn One(Type:&Type) -> Result<Token, String> {
 		let FieldType = Rust(&Each.Type)?;
 
 		match Each.Type.as_str() {
-			"U32" | "Boolean" => {},
+			"U32" | "I32" | "Boolean" => {},
 
 			_ => Scalar = false,
 		}
@@ -133,9 +149,13 @@ fn One(Type:&Type) -> Result<Token, String> {
 		};
 
 		match Each.Kind {
-			Kind::Static => Free.extend(Operation_(Each, Body, &Name)?),
+			Kind::Static => {
+				Free.extend(Operation_(Each, Body, &Name, &Context)?)
+			},
 
-			Kind::Instance => Method.extend(Operation_(Each, Body, &Name)?),
+			Kind::Instance => {
+				Method.extend(Operation_(Each, Body, &Name, &Context)?)
+			},
 		}
 	}
 
@@ -165,18 +185,19 @@ fn Operation_(
 	Operation:&Operation,
 	Body:&[Instruction],
 	Owner:&Ident,
+	Context:&Context<'_>,
 ) -> Result<Token, String> {
 	let Name = Ident::new(&Snake(&Operation.Name), Span::call_site());
 
-	let Return = Rust(&Operation.Return)?;
+	let Return = Named(&Operation.Return, Context)?;
 
-	let Owner = Owner.to_string();
+	let Spelled = Owner.to_string();
 
 	let Receiver = match Operation.Kind {
 		Kind::Static => {
-			let Spelled = Ident::new(&Owner, Span::call_site());
+			let Type = Ident::new(&Spelled, Span::call_site());
 
-			quote!(&#Spelled)
+			quote!(&#Type)
 		},
 
 		Kind::Instance => quote!(&Self),
@@ -187,13 +208,13 @@ fn Operation_(
 	for Each in &Operation.Parameter {
 		let ParameterName = Ident::new(&Snake(&Each.Name), Span::call_site());
 
-		let ParameterType = match Each.Type == Owner {
+		let ParameterType = match Each.Type == Spelled {
 			true => Receiver.clone(),
 
 			false => {
-				let Spelled = Rust(&Each.Type)?;
+				let Named = Rust(&Each.Type)?;
 
-				quote!(#Spelled)
+				quote!(#Named)
 			},
 		};
 
@@ -203,22 +224,102 @@ fn Operation_(
 	let mut Step = Token::new();
 
 	for Each in Body {
-		Step.extend(Step_(Each)?);
+		Step.extend(Step_(Each, Context)?);
+	}
+
+	let Main = match Operation.Kind {
+		Kind::Static => {
+			quote! {
+				pub fn #Name(#Parameter) -> #Return {
+					#Step
+				}
+			}
+		},
+
+		Kind::Instance => {
+			quote! {
+				pub fn #Name(&self, #Parameter) -> #Return {
+					#Step
+				}
+			}
+		},
+	};
+
+	let Default = Default_(Operation, &Name, Context)?;
+
+	Ok(quote! {
+		#Main
+		#Default
+	})
+}
+
+/// Lower the all-defaults companion, when every parameter has a default.
+///
+/// Rust has no default arguments, so the faithful projection is the full-arity
+/// function plus one companion that supplies every default at once. A partial
+/// default set has no representable call, and the producer refuses it.
+fn Default_(
+	Operation:&Operation,
+	Name:&Ident,
+	Context:&Context<'_>,
+) -> Result<Token, String> {
+	let Any = Operation.Parameter.iter().any(|Each| Each.Default.is_some());
+
+	let All = Operation.Parameter.iter().all(|Each| Each.Default.is_some());
+
+	match (Any, All) {
+		(false, _) => return Ok(Token::new()),
+
+		(true, false) => {
+			return Err(format!(
+				"`{}` declares some but not all parameter defaults: the \
+				 consumer cannot express a partial default call",
+				Operation.Name
+			));
+		},
+
+		(true, true) => {},
+	}
+
+	let Return = Named(&Operation.Return, Context)?;
+
+	let Companion = Ident::new(
+		&format!("{}_default", Snake(&Operation.Name)),
+		Span::call_site(),
+	);
+
+	let mut Argument = Token::new();
+
+	for Each in &Operation.Parameter {
+		let Value = match &Each.Default {
+			Some(Value) => Value_(Value, Context)?,
+
+			None => {
+				return Err(format!(
+					"`{}` has a parameter with no default in a default set",
+					Operation.Name
+				));
+			},
+		};
+
+		Argument.extend(quote! { #Value, });
 	}
 
 	match Operation.Kind {
-		Kind::Static => {
+		Kind::Instance => {
 			Ok(quote! {
-				pub fn #Name(#Parameter) -> #Return {
-					#Step
+				/// The upstream defaults, applied in one call.
+				pub fn #Companion(&self) -> #Return {
+					self.#Name(#Argument)
 				}
 			})
 		},
 
-		Kind::Instance => {
+		Kind::Static => {
 			Ok(quote! {
-				pub fn #Name(&self, #Parameter) -> #Return {
-					#Step
+				/// The upstream defaults, applied in one call.
+				pub fn #Companion() -> #Return {
+					#Name(#Argument)
 				}
 			})
 		},
@@ -226,10 +327,20 @@ fn Operation_(
 }
 
 /// Lower one instruction.
-fn Step_(Instruction:&Instruction) -> Result<Token, String> {
+fn Step_(
+	Instruction:&Instruction,
+	Context:&Context<'_>,
+) -> Result<Token, String> {
 	match Instruction {
+		// `return this;` in TypeScript returns the receiver itself. Rust's
+		// receiver is a borrow, so the value is cloned rather than moved out
+		// of it; the projection always derives `Clone`.
+		Instruction::Return { Value: Expression::This } => {
+			Ok(quote! { return self.clone(); })
+		},
+
 		Instruction::Return { Value } => {
-			let Value = Value_(Value)?;
+			let Value = Value_(Value, Context)?;
 
 			Ok(quote! { return #Value; })
 		},
@@ -237,24 +348,24 @@ fn Step_(Instruction:&Instruction) -> Result<Token, String> {
 		Instruction::Let { Name, Value } => {
 			let Name = Ident::new(&Snake(Name), Span::call_site());
 
-			let Value = Value_(Value)?;
+			let Value = Value_(Value, Context)?;
 
 			Ok(quote! { let #Name = #Value; })
 		},
 
 		Instruction::If { Condition, Then, Otherwise } => {
-			let Condition = Value_(Condition)?;
+			let Condition = Value_(Condition, Context)?;
 
 			let mut Then_ = Token::new();
 
 			for Each in Then {
-				Then_.extend(Step_(Each)?);
+				Then_.extend(Step_(Each, Context)?);
 			}
 
 			let mut Otherwise_ = Token::new();
 
 			for Each in Otherwise {
-				Otherwise_.extend(Step_(Each)?);
+				Otherwise_.extend(Step_(Each, Context)?);
 			}
 
 			match Otherwise.is_empty() {
@@ -281,10 +392,13 @@ fn Step_(Instruction:&Instruction) -> Result<Token, String> {
 }
 
 /// Lower one expression.
-fn Value_(Expression:&Expression) -> Result<Token, String> {
+fn Value_(
+	Expression:&Expression,
+	Context:&Context<'_>,
+) -> Result<Token, String> {
 	match Expression {
 		Expression::Member { Target, Name } => {
-			let Target = Value_(Target)?;
+			let Target = Value_(Target, Context)?;
 
 			let Name = Ident::new(&Snake(Name), Span::call_site());
 
@@ -307,30 +421,78 @@ fn Value_(Expression:&Expression) -> Result<Token, String> {
 			Ok(quote!(#Literal))
 		},
 
+		Expression::Text { Value } => {
+			let Literal = proc_macro2::Literal::string(Value);
+
+			Ok(quote!(#Literal))
+		},
+
+		Expression::Concat { Left, Right } => {
+			let Left = Value_(Left, Context)?;
+
+			let Right = Value_(Right, Context)?;
+
+			Ok(quote!(::std::format!("{}{}", #Left, #Right)))
+		},
+
+		Expression::Record { Field } => {
+			let Spelled = Ident::new(Context.Owner, Span::call_site());
+
+			let mut Init = Token::new();
+
+			for Each in Context.Field {
+				let Named = Field
+					.iter()
+					.find(|One| One.Name == Each.Name)
+					.ok_or_else(|| {
+						format!(
+							"the record literal has no field `{}`",
+							Each.Name
+						)
+					})?;
+
+				let Name = Ident::new(&Snake(&Each.Name), Span::call_site());
+
+				let Value = Value_(&Named.Value, Context)?;
+
+				Init.extend(quote! { #Name:#Value, });
+			}
+
+			Ok(quote!(#Spelled { #Init }))
+		},
+
 		Expression::Arithmetic { Operator, Left, Right } => {
-			let Left = Value_(Left)?;
+			let Left = Value_(Left, Context)?;
 
-			let Right = Value_(Right)?;
+			let Right = Value_(Right, Context)?;
 
-			let Operator = match Operator {
-				Arithmetic::Subtract => quote!(-),
+			match Operator {
+				Arithmetic::Add => Ok(quote!((#Left + #Right))),
 
-				Arithmetic::Multiply => quote!(*),
-			};
+				Arithmetic::Subtract => Ok(quote!((#Left - #Right))),
 
-			Ok(quote!((#Left #Operator #Right)))
+				Arithmetic::Multiply => Ok(quote!((#Left * #Right))),
+
+				Arithmetic::SaturatingAdd => {
+					Ok(quote!((#Left).saturating_add(#Right)))
+				},
+
+				Arithmetic::SaturatingSubtract => {
+					Ok(quote!((#Left).saturating_sub(#Right)))
+				},
+			}
 		},
 
 		Expression::Int32Coerce { Value } => {
-			let Value = Value_(Value)?;
+			let Value = Value_(Value, Context)?;
 
 			Ok(quote!((#Value as i32)))
 		},
 
 		Expression::Compare { Operator, Left, Right } => {
-			let Left = Value_(Left)?;
+			let Left = Value_(Left, Context)?;
 
-			let Right = Value_(Right)?;
+			let Right = Value_(Right, Context)?;
 
 			let Operator = match Operator {
 				Comparison::LessThan => quote!(<),
@@ -350,9 +512,9 @@ fn Value_(Expression:&Expression) -> Result<Token, String> {
 		},
 
 		Expression::Logic { Operator, Left, Right } => {
-			let Left = Value_(Left)?;
+			let Left = Value_(Left, Context)?;
 
-			let Right = Value_(Right)?;
+			let Right = Value_(Right, Context)?;
 
 			let Operator = match Operator {
 				Logic::And => quote!(&&),
@@ -368,16 +530,100 @@ fn Value_(Expression:&Expression) -> Result<Token, String> {
 
 			let Method = Ident::new(&Snake(Method), Span::call_site());
 
-			let mut Argument_ = Token::new();
+			let Argument = Argument_(Argument, Context)?;
 
-			for Each in Argument {
-				let Value = Value_(Each)?;
+			Ok(quote!(#Method(#Argument)))
+		},
 
-				Argument_.extend(quote! { #Value, });
+		Expression::Method { Name, Argument } => {
+			let Name = Ident::new(&Snake(Name), Span::call_site());
+
+			let Argument = Argument_(Argument, Context)?;
+
+			Ok(quote!(self.#Name(#Argument)))
+		},
+
+		Expression::Intrinsic { Intrinsic, Argument } => {
+			let Argument = Argument_(Argument, Context)?;
+
+			match Intrinsic {
+				Intrinsic::Max => Ok(quote!(::core::cmp::max(#Argument))),
+			}
+		},
+
+		Expression::Construct { Type, Argument } => {
+			let Spelled = Ident::new(Type, Span::call_site());
+
+			let Field = Context
+				.Known
+				.iter()
+				.find(|Each| Each.Name == *Type)
+				.map(|Each| Each.Field.as_slice())
+				.ok_or_else(|| {
+					format!(
+						"`new {Type}(..)` names a type this projection did \
+						 not carry"
+					)
+				})?;
+
+			match Argument.len() == Field.len() {
+				true => {},
+
+				false => {
+					return Err(format!(
+						"`new {Type}(..)` passes {} arguments but the \
+						 projection declares {} fields",
+						Argument.len(),
+						Field.len()
+					));
+				},
 			}
 
-			Ok(quote!(#Method(#Argument_)))
+			let mut Init = Token::new();
+
+			for (Each, Value) in Field.iter().zip(Argument) {
+				let FieldName =
+					Ident::new(&Snake(&Each.Name), Span::call_site());
+
+				let Value = Value_(Value, Context)?;
+
+				Init.extend(quote! { #FieldName:#Value, });
+			}
+
+			Ok(quote!(#Spelled { #Init }))
 		},
+	}
+}
+
+/// Lower a call's arguments, comma-separated and ready to interpolate.
+fn Argument_(
+	Argument:&[Expression],
+	Context:&Context<'_>,
+) -> Result<Token, String> {
+	let mut Out = Token::new();
+
+	for Each in Argument {
+		let Value = Value_(Each, Context)?;
+
+		Out.extend(quote! { #Value, });
+	}
+
+	Ok(Out)
+}
+
+/// The Rust type one projected type names, resolving the selected type itself.
+///
+/// A projection names its own type in parameter and return positions, and that
+/// name is not in the primitive table: it is the struct being emitted.
+fn Named(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
+	match Context.Known.iter().any(|Each| Each.Name == Type) {
+		true => {
+			let Ident = Ident::new(Type, Span::call_site());
+
+			Ok(quote!(#Ident))
+		},
+
+		false => Rust(Type),
 	}
 }
 
@@ -498,6 +744,9 @@ struct Parameter {
 
 	/// The projected type.
 	Type:String,
+
+	/// The upstream default, when the parameter has one.
+	Default:Option<Expression>,
 }
 
 /// Whether a member is reached through the type or an instance.
@@ -598,7 +847,28 @@ enum Expression {
 		Value:i64,
 	},
 
-	/// Subtract or multiply two numbers.
+	/// A string constant.
+	Text {
+		/// The constant's value.
+		Value:String,
+	},
+
+	/// Join two values as text.
+	Concat {
+		/// The left operand.
+		Left:Box<Expression>,
+
+		/// The right operand.
+		Right:Box<Expression>,
+	},
+
+	/// Build a record from named fields.
+	Record {
+		/// The fields, in source order.
+		Field:Vec<RecordField>,
+	},
+
+	/// Add, subtract or multiply two numbers.
 	Arithmetic {
 		/// Which operation.
 		Operator:Arithmetic,
@@ -640,7 +910,7 @@ enum Expression {
 		Right:Box<Expression>,
 	},
 
-	/// Invoke one realised operation of this projection.
+	/// Invoke one realised static operation of this projection.
 	Call {
 		/// The type that declares it.
 		Target:String,
@@ -651,16 +921,69 @@ enum Expression {
 		/// The arguments.
 		Argument:Vec<Expression>,
 	},
+
+	/// Invoke a realised instance operation on the receiver.
+	Method {
+		/// The operation name.
+		Name:String,
+
+		/// The arguments.
+		Argument:Vec<Expression>,
+	},
+
+	/// Call one qualified intrinsic.
+	Intrinsic {
+		/// Which intrinsic.
+		Intrinsic:Intrinsic,
+
+		/// The arguments.
+		Argument:Vec<Expression>,
+	},
+
+	/// Construct the selected type from its fields.
+	Construct {
+		/// The type being constructed.
+		Type:String,
+
+		/// The field values, in the projected field order.
+		Argument:Vec<Expression>,
+	},
+}
+
+/// One named value in a record literal.
+#[derive(Deserialize)]
+struct RecordField {
+	/// The key, in upstream spelling.
+	Name:String,
+
+	/// The value.
+	Value:Expression,
 }
 
 /// An arithmetic operation the consumer has a lowering for.
 #[derive(Deserialize)]
 enum Arithmetic {
-	/// `a - b`
+	/// `a + b` over signed operands.
+	Add,
+
+	/// `a - b` over signed operands.
 	Subtract,
 
-	/// `a * b`
+	/// `a * b` over signed operands.
 	Multiply,
+
+	/// `a + b` over unsigned operands, saturating at the domain edge.
+	SaturatingAdd,
+
+	/// `a - b` over unsigned operands, saturating at zero.
+	SaturatingSubtract,
+}
+
+/// A qualified intrinsic the consumer has a lowering for.
+#[derive(Deserialize)]
+enum Intrinsic {
+	/// `Math.max(a, b)`
+	Max,
 }
 
 /// A comparison the consumer has a lowering for.

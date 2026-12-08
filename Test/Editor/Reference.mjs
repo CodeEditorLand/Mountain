@@ -40,11 +40,20 @@ const Result = Pair.map(([Left, Right]) => {
 	const A = new Position(Left[0], Left[1]);
 	const B = new Position(Right[0], Right[1]);
 
+	const With = A.with(2, 3);
+	const Delta = A.delta(1, 2);
+	const Clone = A.clone();
+
 	return {
 		Pair: [Left, Right],
 		IsBefore: Position.isBefore(A, B),
 		IsBeforeOrEqual: Position.isBeforeOrEqual(A, B),
 		Compare: Position.compare(A, B),
+		With: [With.lineNumber, With.column],
+		Delta: [Delta.lineNumber, Delta.column],
+		Clone: [Clone.lineNumber, Clone.column],
+		ToString: A.toString(),
+		ToJSON: [A.toJSON().lineNumber, A.toJSON().column],
 	};
 });
 
