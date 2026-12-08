@@ -10,8 +10,6 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 tauri-build = { workspace = true, features = [] }
 toml = { workspace = true }
-tonic-build = { workspace = true, features = ["transport"] }
-tonic-prost-build = { workspace = true }
 
 [dev-dependencies]
 tokio-test = { workspace = true }

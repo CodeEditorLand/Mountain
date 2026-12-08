@@ -1031,6 +1031,19 @@ fn Rust(Type:&str) -> Result<Token, String> {
 		return Ok(quote!(::core::option::Option<#Inner>));
 	}
 
+	// A container recurses into its element, so `Vec<U32>` is `Vec<u32>` and
+	// `Vec<Position>` is `Vec<Position>`. Spelling the container here rather than
+	// at every call site is what lets the producer name one without knowing the
+	// consumer's path to `Vec`.
+	if let Some(Inner) = Type
+		.strip_prefix("Vec<")
+		.and_then(|Each| Each.strip_suffix('>'))
+	{
+		let Inner = Rust(Inner)?;
+
+		return Ok(quote!(::std::vec::Vec<#Inner>));
+	}
+
 	match Type {
 		"U32" => Ok(quote!(u32)),
 
