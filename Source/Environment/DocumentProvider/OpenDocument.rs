@@ -2,9 +2,10 @@
 //!
 //! Implements `OpenDocument` for `MountainEnvironment`. Resolution order:
 //!
-//! 1. **Already open** - if the URI is already in `OpenDocuments`, re-emits
-//!    `sky://documents/open` so the Sky workbench focuses the existing tab and
-//!    returns immediately without a disk read.
+//! 1. **Already open** - if the URI is already in `OpenDocuments`, the
+//!    existing tab is focused (`sky://window/showTextDocument`) and the
+//!    call returns immediately without a disk read. An already-open
+//!    document is never re-announced as opened.
 //! 2. **Caller-supplied content** - if the `content` argument is `Some`, it is
 //!    used verbatim (used by untitled / virtual documents).
 //! 3. **`file://` URI** - content is read from disk via `ApplicationRunTime`.
@@ -42,6 +43,19 @@ use crate::{
 	dev_log,
 };
 
+/// The channel and payload for an open request on a document that is
+/// already open.
+///
+/// Opening an already-open document is a focus operation: the workbench
+/// already has the tab, so re-announcing `sky://documents/open` makes it
+/// treat an existing document as a new one.
+fn already_open_event(uri:&Url) -> (&'static str, Value) {
+	(
+		SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+		json!({ "uri": uri.as_str() }),
+	)
+}
+
 /// Opens a document. If the URI scheme is not native (`file`), it attempts to
 /// resolve the content from a registered sidecar provider
 /// (`TextDocumentContentProvider`).
@@ -73,30 +87,17 @@ pub(super) async fn open_document(
 			uri
 		);
 
-		match existing_document.ToDTO() {
-			Ok(dto) => {
-				if let Err(error) = LogSkyEmit(
-					&environment.ApplicationHandle,
-					SkyEvent::Enum::DocumentsOpen.AsStr(),
-					dto,
-				) {
-					dev_log!(
-						"model",
-						"error: [DocumentProvider] Failed to emit document \
-						 open event: {}",
-						error
-					);
-				}
-			},
+		// Focus the tab that already holds the document instead of
+		// announcing it as newly opened.
+		let (Channel, Payload) = already_open_event(&uri);
 
-			Err(error) => {
-				dev_log!(
-					"model",
-					"error: [DocumentProvider] Failed to serialize existing \
-					 document DTO: {}",
-					error
-				);
-			},
+		if let Err(error) = LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to emit document \
+				 focus event: {}",
+				error
+			);
 		}
 
 		return Ok(existing_document.URI.clone());
@@ -196,4 +197,37 @@ pub(super) async fn open_document(
 	.await;
 
 	Ok(uri)
+}
+
+#[cfg(test)]
+mod tests {
+
+	use super::*;
+
+	/// Opening a document that is already open must not announce it as
+	/// newly opened.
+	///
+	/// The already-open branch re-emitted `sky://documents/open`, so every
+	/// repeat open looked like a fresh document to the workbench instead of
+	/// focusing the tab that already holds it.
+	#[test]
+	fn already_open_document_focuses_instead_of_reopening() {
+		let Uri = Url::parse("file:///tmp/already-open.rs").expect("uri");
+
+		let (Channel, Payload) = already_open_event(&Uri);
+
+		assert_ne!(
+			Channel,
+			SkyEvent::Enum::DocumentsOpen.AsStr(),
+			"an already-open document must not be re-announced as opened"
+		);
+
+		assert_eq!(
+			Channel,
+			SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+			"an already-open document is focused"
+		);
+
+		assert_eq!(Payload["uri"], json!(Uri.as_str()));
+	}
 }

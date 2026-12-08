@@ -144,7 +144,7 @@ fn ValidateSocketAddress(
 /// - Server task spawning fails (rare)
 /// # Example
 /// ```rust,no_run
-/// # use Vine::Server::Initialize::Initialize;
+/// # use Mountain::Vine::Server::Initialize::Initialize;
 /// # use tauri::AppHandle;
 /// # async fn example(handle: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 /// Initialize(handle, "[::1]:50051".to_string(), "[::1]:50052".to_string())?;

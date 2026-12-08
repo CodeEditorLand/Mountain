@@ -178,37 +178,36 @@ impl Struct {
 				.unwrap_or_default()
 				.as_secs();
 
-			let mut sessions = self
-				.collaboration_sessions
-				.lock()
-				.unwrap_or_else(|e| e.into_inner());
-
-			sessions.retain(|_, session| {
-				current_time - session.last_activity < 300
-			});
-
-			let active_sessions:Vec<CollaborationSession> =
-				sessions.values().cloned().collect();
-
-			if let Err(e) = self
-				.runtime
-				.Environment
-				.ApplicationHandle
-				.emit("collaboration-sessions-update", &active_sessions)
-			{
-				dev_log!(
-					"ipc",
-					"error: [AdvancedFeatures] Failed to emit collaboration \
-					 sessions: {}",
-					e
-				);
-			}
-
-			dev_log!(
-				"lifecycle",
-				"Collaboration sessions monitored, {} active",
-				sessions.len()
+			let ActiveSessions = PublishActiveSessions(
+				&self.collaboration_sessions,
+				current_time,
+				|Event, Sessions| {
+					self.runtime
+						.Environment
+						.ApplicationHandle
+						.emit(Event, Sessions)
+						.map_err(|e| e.to_string())
+				},
 			);
+
+			match ActiveSessions {
+				Ok(Count) => {
+					dev_log!(
+						"lifecycle",
+						"Collaboration sessions monitored, {} active",
+						Count
+					);
+				},
+
+				Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [AdvancedFeatures] Failed to emit \
+						 collaboration sessions: {}",
+						e
+					);
+				},
+			}
 		}
 	}
 
@@ -400,5 +399,132 @@ impl Struct {
 
 			message_cache:self.message_cache.clone(),
 		}
+	}
+}
+
+/// Idle age, in seconds, after which a collaboration session is pruned.
+const SESSION_IDLE_TIMEOUT_SECS:u64 = 300;
+
+/// Prunes idle sessions, then emits `collaboration-sessions-update` with the
+/// survivors.
+///
+/// `Emit` is the sink, `(event, payload) -> result`;
+/// `monitor_collaboration_sessions` passes the Tauri handle's `emit`, the tests
+/// pass a listener that re-enters the state.
+///
+/// The active list and the count the caller logs afterwards are both taken
+/// while the guard is held, and the guard is dropped before `Emit` runs: Tauri
+/// delivers an event to Rust listeners on the emitting thread, so a listener
+/// that re-enters `collaboration_sessions` would otherwise deadlock against
+/// this function's own guard.
+///
+/// Returns the number of sessions still active.
+fn PublishActiveSessions<F>(
+	Sessions:&Mutex<HashMap<String, CollaborationSession>>,
+
+	CurrentTime:u64,
+
+	Emit:F,
+) -> Result<usize, String>
+where
+	F: Fn(&str, &[CollaborationSession]) -> Result<(), String>, {
+	let (Active, Count):(Vec<CollaborationSession>, usize) = {
+		let mut SessionsGuard =
+			Sessions.lock().unwrap_or_else(|e| e.into_inner());
+
+		SessionsGuard.retain(|_, Session| {
+			CurrentTime - Session.last_activity < SESSION_IDLE_TIMEOUT_SECS
+		});
+
+		(SessionsGuard.values().cloned().collect(), SessionsGuard.len())
+	};
+
+	Emit("collaboration-sessions-update", &Active)?;
+
+	Ok(Count)
+}
+
+#[cfg(test)]
+mod tests {
+	use std::{
+		collections::HashMap,
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
+
+	use super::PublishActiveSessions;
+	use crate::IPC::AdvancedFeatures::{
+		CollaborationPermissions::Struct as CollaborationPermissions,
+		CollaborationSession::Struct as CollaborationSession,
+	};
+
+	/// An emit that holds the guard across the listener blocks forever, so the
+	/// bound is what turns the hang into a failure instead of a stuck suite.
+	const BOUND:Duration = Duration::from_secs(2);
+
+	fn Sessions() -> Arc<Mutex<HashMap<String, CollaborationSession>>> {
+		Arc::new(Mutex::new(HashMap::from([(
+			"session-1".to_string(),
+			CollaborationSession {
+				session_id:"session-1".to_string(),
+				participants:vec!["alice".to_string()],
+				active_documents:Vec::new(),
+				last_activity:100,
+				permissions:CollaborationPermissions {
+					can_edit:true,
+					can_view:true,
+					can_comment:false,
+					can_share:false,
+				},
+			},
+		)])))
+	}
+
+	/// `collaboration-sessions-update` reaches the advanced-features surface,
+	/// which reads `collaboration_sessions` to answer. Tauri delivers the event
+	/// to listeners on the emitting thread, so the listener below runs inside
+	/// `emit`; if the monitor still holds that guard, both wait forever.
+	#[tokio::test]
+	async fn collaboration_sessions_survive_a_listener_that_reenters_the_guard()
+	{
+		let Sessions = Sessions();
+
+		let Observer = Arc::clone(&Sessions);
+
+		let (Sender, Receiver) = tokio::sync::oneshot::channel();
+
+		std::thread::spawn(move || {
+			let ListenerSessions = Arc::clone(&Sessions);
+
+			let Result = PublishActiveSessions(
+				&Sessions,
+				200,
+				|_Event, Active:&[CollaborationSession]| {
+					let Reentered = ListenerSessions
+						.lock()
+						.expect("collaboration sessions");
+
+					let _ = Reentered.len();
+
+					assert_eq!(Active.len(), 1);
+
+					Ok(())
+				},
+			);
+
+			let _ = Sender.send(Result);
+		});
+
+		let Count = tokio::time::timeout(BOUND, Receiver)
+			.await
+			.expect(
+				"collaboration monitor held collaboration_sessions across emit",
+			)
+			.expect("collaboration monitor thread panicked")
+			.expect("collaboration sessions emit failed");
+
+		assert_eq!(Count, 1);
+
+		assert_eq!(Observer.lock().expect("collaboration sessions").len(), 1);
 	}
 }

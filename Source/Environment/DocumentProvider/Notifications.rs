@@ -21,7 +21,7 @@ use CommonLibrary::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
-use serde_json::json;
+use serde_json::{Value, json};
 use url::Url;
 
 use crate::dev_log;
@@ -65,6 +65,30 @@ pub(super) async fn notify_model_added(
 	}
 }
 
+/// Builds the `$acceptModelChanged` event body from the workbench state.
+///
+/// `IsDirty` is the workbench's answer to "is the model dirty after this
+/// change", so an undo back to the saved state arrives as `false`.
+fn ModelChangedEventData(
+	NewVersion:i64,
+
+	Changes:Value,
+
+	IsDirty:bool,
+
+	IsUndoing:bool,
+
+	IsRedoing:bool,
+) -> Value {
+	json!({
+		"versionId": NewVersion,
+		"changes": Changes,
+		"isDirty": IsDirty,
+		"isUndoing": IsUndoing,
+		"isRedoing": IsRedoing,
+	})
+}
+
 /// Notifies Cocoon that a document's content has changed.
 pub(super) async fn notify_model_changed(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -74,12 +98,24 @@ pub(super) async fn notify_model_changed(
 	new_version:i64,
 
 	changes:serde_json::Value,
+
+	is_dirty:bool,
+
+	is_undoing:bool,
+
+	is_redoing:bool,
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelChanged for: {}", uri);
 
 	let uri_components = json!({ "external": uri.to_string(), "$mid": 1 });
 
-	let event_data = json!({ "versionId": new_version, "changes": changes, "isDirty": true });
+	let event_data = ModelChangedEventData(
+		new_version,
+		changes,
+		is_dirty,
+		is_undoing,
+		is_redoing,
+	);
 
 	let payload = json!([uri_components, event_data]);
 
@@ -164,5 +200,35 @@ pub(super) async fn notify_model_removed(
 			uri,
 			error
 		);
+	}
+}
+
+#[cfg(test)]
+mod tests {
+
+	use super::*;
+
+	/// The event body must carry the workbench's dirty/undo/redo state, not a
+	/// literal `isDirty: true`: a clean edit and an undo back to the saved
+	/// state both report clean.
+	#[test]
+	fn model_changed_event_carries_dirty_undo_redo() {
+		let Dirty = ModelChangedEventData(2, json!([]), true, false, false);
+
+		assert_eq!(Dirty["isDirty"], json!(true));
+
+		assert_eq!(Dirty["isUndoing"], json!(false));
+
+		assert_eq!(Dirty["isRedoing"], json!(false));
+
+		let UndoToSaved = ModelChangedEventData(3, json!([]), false, true, false);
+
+		assert_eq!(UndoToSaved["isDirty"], json!(false));
+
+		assert_eq!(UndoToSaved["isUndoing"], json!(true));
+
+		let Redo = ModelChangedEventData(4, json!([]), true, false, true);
+
+		assert_eq!(Redo["isRedoing"], json!(true));
 	}
 }

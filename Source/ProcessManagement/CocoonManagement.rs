@@ -46,13 +46,20 @@
 //! ## Example
 //!
 //! ```rust,no_run
-//! use crate::Source::ProcessManagement::CocoonManagement::InitializeCocoon;
+//! use Mountain::ProcessManagement::CocoonManagement::InitializeCocoon;
 //!
+//! # async fn example(
+//! # 	app_handle: tauri::AppHandle,
+//! # 	environment: std::sync::Arc<
+//! # 		Mountain::Environment::MountainEnvironment::MountainEnvironment,
+//! # 	>,
+//! # ) {
 //! // Initialize Cocoon with application handle and environment
 //! match InitializeCocoon(&app_handle, &environment).await {
 //! 	Ok(()) => println!("Cocoon initialized successfully"),
 //! 	Err(e) => eprintln!("Cocoon initialization failed: {:?}", e),
 //! }
+//! # }
 //! ```
 
 use std::sync::{Arc, OnceLock};
@@ -263,8 +270,16 @@ pub fn GetCocoonPid() -> Option<u32> {
 /// - `IPCError`: Failed to spawn process or establish gRPC connection
 /// # Example
 /// ```rust,no_run
-/// use crate::Source::ProcessManagement::CocoonManagement::InitializeCocoon;
+/// # use Mountain::ProcessManagement::CocoonManagement::InitializeCocoon;
+/// # async fn example(
+/// # 	app_handle: tauri::AppHandle,
+/// # 	environment: std::sync::Arc<
+/// # 		Mountain::Environment::MountainEnvironment::MountainEnvironment,
+/// # 	>,
+/// # ) -> Result<(), CommonLibrary::Error::Common::Enum> {
 /// InitializeCocoon(&app_handle, &environment).await?;
+/// # Ok(())
+/// # }
 /// ```
 pub async fn InitializeCocoon(
 	ApplicationHandle:&AppHandle,

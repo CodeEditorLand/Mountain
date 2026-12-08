@@ -219,6 +219,8 @@ use crate::{
 	dev_log,
 };
 
+use super::Model::ModelUpdateContent::ContentReplacedEventData;
+
 fn cocoon_payload(args:Vec<Value>) -> Value {
 	match args.len() {
 		0 => Value::Null,
@@ -227,6 +229,17 @@ fn cocoon_payload(args:Vec<Value>) -> Value {
 
 		_ => Value::Array(args),
 	}
+}
+
+/// Dirty state to report to Cocoon for a Sky content push.
+///
+/// The stored document is the only record Mountain keeps of "differs from
+/// disk", so the event carries that flag. A URI Mountain does not track is
+/// not known to be dirty - claiming otherwise is a literal, not state.
+fn ContentChangedIsDirty(
+	Document:Option<&crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO>,
+) -> bool {
+	Document.map(|D| D.IsDirty).unwrap_or(false)
 }
 
 macro_rules! forward_to_cocoon {
@@ -2307,8 +2320,10 @@ pub async fn mountain_ipc_invoke(
 							.and_then(Value::as_i64)
 							.unwrap_or(1);
 
-						// Update in-memory document state.
-						match RunTime
+						// Update in-memory document state. The dirty flag
+						// Cocoon is told comes from that state, not a
+						// literal.
+						let IsDirty = match RunTime
 							.Environment
 							.ApplicationState
 							.Feature
@@ -2325,23 +2340,27 @@ pub async fn mountain_ipc_invoke(
 
 								Document.IsDirty = true;
 
+								let IsDirty = ContentChangedIsDirty(Some(&Document));
+
 								RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.Documents
 									.AddOrUpdate(URI.clone(), Document);
+
+								IsDirty
 							},
 
-							None => {},
-						}
+							None => ContentChangedIsDirty(None),
+						};
 
 						// Notify Cocoon so onDidChangeTextDocument fires in
 						// extensions.
 						let Payload2 = json!([
 							{ "external": URI.clone(), "$mid": 1 },
 
-							{ "content": Content, "versionId": Version, "isDirty": true, "changes": [] }
+							ContentReplacedEventData(&Content, Version, IsDirty)
 						]);
 
 						tokio::spawn(async move {
@@ -3365,4 +3384,38 @@ pub fn register_wind_ipc_handlers(
 	// Tauri invoke_handler macro in the main binary
 
 	Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+
+	use super::*;
+
+	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
+
+	use url::Url;
+
+	/// A Sky content push must report the stored document's dirty state.
+	///
+	/// The event body used to hard-code `isDirty: true`, so a document the
+	/// user had undone back to the saved state - and a URI Mountain never
+	/// opened - both reached Cocoon as dirty.
+	#[test]
+	fn content_changed_reports_the_document_dirty_state() {
+		assert!(
+			!ContentChangedIsDirty(None),
+			"an untracked document is not known to be dirty"
+		);
+
+		let Uri = Url::parse("file:///tmp/content-changed.rs").expect("uri");
+
+		let mut Document =
+			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string()).expect("document");
+
+		assert!(!ContentChangedIsDirty(Some(&Document)), "clean document");
+
+		Document.IsDirty = true;
+
+		assert!(ContentChangedIsDirty(Some(&Document)), "dirty document");
+	}
 }

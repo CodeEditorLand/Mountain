@@ -24,7 +24,7 @@
 //! **Bidirectional Synchronization Flow:**
 //!
 //! **Mountain → Wind Sync:**
-//! ```
+//! ```text
 //! Mountain Services (Internal Config)
 //!       |
 //!       | get_mountain_configuration()
@@ -41,7 +41,7 @@
 //! ```
 //!
 //! **Wind → Mountain Sync:**
-//! ```
+//! ```text
 //! Wind Frontend (User Changes)
 //!       |
 //!       | WindConfigurationChange()

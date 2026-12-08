@@ -23,7 +23,7 @@
 //! ## Usage Example
 //!
 //! ```rust,no_run
-//! use Binary::Build::CertificateManager::{
+//! use Mountain::Binary::Build::CertificateManager::{
 //! 	CertificateInfo,
 //! 	CertificateManager,
 //! };
@@ -150,7 +150,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let cert_manager = CertificateManager::new("myapp").await?;
 	/// # Ok(())
@@ -173,7 +173,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;
@@ -291,7 +291,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;
@@ -583,7 +583,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;
@@ -625,7 +625,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;
@@ -654,7 +654,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;
@@ -678,7 +678,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;
@@ -707,7 +707,7 @@ impl CertificateManager {
 	/// # Example
 	///
 	/// ```rust,no_run
-	/// # use Binary::Build::CertificateManager::CertificateManager;
+	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.initialize_ca().await?;

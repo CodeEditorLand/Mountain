@@ -78,6 +78,22 @@ pub struct DocumentStateDTO {
 	pub VersionIdentifier:i64,
 }
 
+/// The outcome of applying a set of changes to a document.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ApplyOutcome {
+	/// The changes were newer than the stored version and have been applied.
+	Applied,
+
+	/// The changes were at or behind the stored version and were ignored.
+	Stale,
+}
+
+impl ApplyOutcome {
+	/// Whether a change with this outcome should be forwarded to Cocoon.
+	/// A stale change carries no new content, so nothing is sent.
+	pub fn ShouldNotify(&self) -> bool { matches!(self, Self::Applied) }
+}
+
 impl DocumentStateDTO {
 	/// Creates a new `DocumentStateDTO` from its initial content with
 	/// validation.
@@ -226,10 +242,12 @@ impl DocumentStateDTO {
 		NewVersion:i64,
 
 		ChangesValue:&Value,
-	) -> Result<(), Common::Enum> {
-		// Ignore stale changes.
+
+		IsDirtyAfterChange:bool,
+	) -> Result<ApplyOutcome, Common::Enum> {
+		// Ignore stale changes: the caller must not forward them.
 		if NewVersion <= self.Version {
-			return Ok(());
+			return Ok(ApplyOutcome::Stale);
 		}
 
 		// Attempt to deserialize as an array of delta changes first.
@@ -269,9 +287,12 @@ impl DocumentStateDTO {
 
 		self.VersionIdentifier += 1;
 
-		self.IsDirty = true;
+		// The workbench already knows whether the model is dirty after this
+		// change (an undo back to the saved state is not), so take its answer
+		// rather than assuming every change dirties the document.
+		self.IsDirty = IsDirtyAfterChange;
 
-		Ok(())
+		Ok(ApplyOutcome::Applied)
 	}
 }
 
@@ -424,4 +445,68 @@ fn CMP_Range_Position(A:&RPCRangeDTO, B:&RPCRangeDTO) -> std::cmp::Ordering {
 	A.StartLineNumber
 		.cmp(&B.StartLineNumber)
 		.then_with(|| A.StartColumn.cmp(&B.StartColumn))
+}
+
+#[cfg(test)]
+mod tests {
+
+	use serde_json::json;
+
+	use super::*;
+
+	/// A change at or behind the stored version is `Stale`, leaves the
+	/// document untouched, and must not be forwarded to Cocoon.
+	#[test]
+	fn stale_change_is_stale_and_not_notified() {
+		let URI = Url::parse("file:///test/stale.txt").unwrap();
+
+		let mut Document =
+			DocumentStateDTO::Create(URI, None, "alpha\nbeta".to_string()).unwrap();
+
+		let Outcome = Document
+			.ApplyChanges(Document.Version, &json!("gamma"), true)
+			.unwrap();
+
+		assert_eq!(Outcome, ApplyOutcome::Stale);
+
+		assert!(!Outcome.ShouldNotify());
+
+		assert_eq!(Document.GetText(), "alpha\nbeta");
+
+		assert_eq!(Document.Version, 1);
+	}
+
+	/// The dirty flag arrives with the change and must survive the DTO: a
+	/// clean edit reports clean, and an undo back to the saved state reports
+	/// clean again.
+	#[test]
+	fn document_state_tracks_dirty_state_from_change_flags() {
+		let URI = Url::parse("file:///test/dirty.txt").unwrap();
+
+		let mut Document = DocumentStateDTO::Create(URI, None, "alpha".to_string()).unwrap();
+
+		assert!(!Document.IsDirty);
+
+		let CleanOutcome = Document
+			.ApplyChanges(2, &json!("alpha"), false)
+			.unwrap();
+
+		assert_eq!(CleanOutcome, ApplyOutcome::Applied);
+
+		assert!(!Document.IsDirty);
+
+		let DirtyOutcome = Document
+			.ApplyChanges(3, &json!("alpha beta"), true)
+			.unwrap();
+
+		assert_eq!(DirtyOutcome, ApplyOutcome::Applied);
+
+		assert!(Document.IsDirty);
+
+		let UndoOutcome = Document.ApplyChanges(4, &json!("alpha"), false).unwrap();
+
+		assert_eq!(UndoOutcome, ApplyOutcome::Applied);
+
+		assert!(!Document.IsDirty);
+	}
 }

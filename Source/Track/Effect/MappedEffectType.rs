@@ -55,7 +55,7 @@ pub type MappedEffect = Box<
 /// Wraps an async body into the full `MappedEffect` closure boilerplate.
 /// `$run_time` names the `Arc<ApplicationRunTime>` parameter inside the body.
 /// Before:
-/// ```rust
+/// ```text
 /// let effect = move |run_time: Arc<ApplicationRunTime>|
 ///     -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
 ///     Box::pin(async move { ... })

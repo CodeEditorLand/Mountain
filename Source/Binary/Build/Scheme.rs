@@ -189,11 +189,12 @@ fn should_cache(path:&str) -> bool {
 /// # Example
 ///
 /// ```rust
-/// let (domain, path) = parse_land_uri("land://code.editor.land/api/status");
+/// # use Mountain::Binary::Build::Scheme::parse_land_uri;
+/// let (domain, path) = parse_land_uri("land://code.editor.land/api/status").unwrap();
 /// assert_eq!(domain, "code.editor.land");
 /// assert_eq!(path, "/api/status");
 /// ```
-fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
+pub fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
 	// Remove the land:// prefix
 	let without_scheme = uri
 		.strip_prefix("land://")
@@ -260,10 +261,11 @@ fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
 /// # Example
 ///
 /// ```rust
+/// # use Mountain::Binary::Build::Scheme::land_scheme_handler;
 /// tauri::Builder::default()
 /// 	.register_uri_scheme_protocol("fiddee", |_app, request| {
-/// 		fiddee_scheme_handler(request)
-/// 	})
+/// 		land_scheme_handler(&request)
+/// 	});
 /// ```
 pub fn land_scheme_handler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	LandSchemeHandler::Fn(request)
@@ -382,12 +384,13 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// # Example
 ///
 /// ```rust
+/// # use Mountain::Binary::Build::Scheme::land_scheme_handler_async;
 /// tauri::Builder::default().register_asynchronous_uri_scheme_protocol(
 /// 	"fiddee",
 /// 	|_ctx, request, responder| {
 /// 		land_scheme_handler_async(_ctx, request, responder)
 /// 	},
-/// )
+/// );
 /// ```
 ///
 /// Note: This implementation uses thread spawning as a workaround since

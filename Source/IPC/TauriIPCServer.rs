@@ -55,7 +55,7 @@
 //! ```
 //!
 //! **3. Broadcast Pattern:**
-//! ```rust
+//! ```text
 //! // Broadcast to all subscribers on a channel
 //! for listener in listeners.get(channel) {
 //! 	listener(Message.clone()).await;

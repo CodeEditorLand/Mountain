@@ -101,7 +101,7 @@
 //! - Multiple simultaneous changes detected
 //!
 //! **Conflict Response:**
-//! ```rust
+//! ```text
 //! return Err(format!(
 //! 	"Conflict detected: Document {} was modified recently ({}s ago)",
 //! 	document_id,
@@ -125,7 +125,7 @@
 //! **Trackable Metrics:**
 //!
 //! **Sync.Status:**
-//! ```rust
+//! ```text
 //! SyncStatus {
 //! 	total_documents:u32,       // All tracked documents
 //! 	synced_documents:u32,      // Successfully synced
@@ -137,7 +137,7 @@
 //!
 //! **UI State Tracked:**
 //!
-//! ```rust
+//! ```text
 //! UIStateSynchronization {
 //!     active_editor: Option<String>,
 //!     cursor_positions: HashMap<String, (u32, u32)>,  // Document -> (line, col)
@@ -162,7 +162,7 @@
 //! 4. Emit events via Tauri
 //!
 //! **Subscription Model:**
-//! ```rust
+//! ```text
 //! // Subscribe to updates for a target
 //! sync.subscribe_to_updates("file-changes", "window-1").await?;
 //!

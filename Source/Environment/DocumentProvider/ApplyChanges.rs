@@ -28,11 +28,11 @@ pub(super) async fn apply_document_changes(
 
 	changes_dto_collection:Value,
 
-	_is_dirty_after_change:bool,
+	is_dirty_after_change:bool,
 
-	_is_undoing:bool,
+	is_undoing:bool,
 
-	_is_redoing:bool,
+	is_redoing:bool,
 ) -> Result<(), Common::Enum> {
 	dev_log!(
 		"model",
@@ -40,7 +40,7 @@ pub(super) async fn apply_document_changes(
 		uri
 	);
 
-	{
+	let Outcome = {
 		let mut open_documents_guard =
 			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
@@ -48,7 +48,8 @@ pub(super) async fn apply_document_changes(
 			document.ApplyChanges(
 				new_version_identifier,
 				&changes_dto_collection,
-			)?;
+				is_dirty_after_change,
+			)?
 		} else {
 			dev_log!(
 				"model",
@@ -59,6 +60,19 @@ pub(super) async fn apply_document_changes(
 
 			return Ok(());
 		}
+	};
+
+	// A stale change carries no new content: sending it would overwrite the
+	// extension host's newer model with an older version.
+	if !Outcome.ShouldNotify() {
+		dev_log!(
+			"model",
+			"warn: [DocumentProvider] Ignoring stale change for {} at version {}",
+			uri,
+			new_version_identifier
+		);
+
+		return Ok(());
 	}
 
 	super::Notifications::notify_model_changed(
@@ -66,6 +80,9 @@ pub(super) async fn apply_document_changes(
 		&uri,
 		new_version_identifier,
 		changes_dto_collection,
+		is_dirty_after_change,
+		is_undoing,
+		is_redoing,
 	)
 	.await;
 

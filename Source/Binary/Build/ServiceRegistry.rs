@@ -25,6 +25,7 @@
 //! ## USAGE
 //!
 //! ```rust
+//! use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
 //! let registry = ServiceRegistry::new();
 //! registry.register(
 //! 	"code.editor.land".to_string(),
@@ -152,6 +153,8 @@ impl ServiceRegistry {
 	/// # Example
 	///
 	/// ```rust
+	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
+	/// # let registry = ServiceRegistry::new();
 	/// registry.register(
 	/// 	"code.editor.land".to_string(),
 	/// 	8080,
@@ -183,6 +186,8 @@ impl ServiceRegistry {
 	/// # Example
 	///
 	/// ```rust
+	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
+	/// # let registry = ServiceRegistry::new();
 	/// // Register with TLS enabled
 	/// registry.register_with_options(
 	/// 	"code.editor.land".to_string(),
@@ -288,6 +293,8 @@ impl ServiceRegistry {
 	/// # Example
 	///
 	/// ```rust
+	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
+	/// # let registry = ServiceRegistry::new();
 	/// let service = registry.lookup("code.editor.land");
 	/// if let Some(svc) = service {
 	/// 	println!("Service running on port {}", svc.port);

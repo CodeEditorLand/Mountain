@@ -12,6 +12,27 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Builds the `$acceptModelChanged` body for a full-content replace.
+///
+/// `IsDirty` is the stored document's flag, never a literal: a document
+/// that is clean again (an undo back to the saved state) has to reach
+/// Cocoon as clean, or every `document.isDirty` read in an extension
+/// reports the wrong state.
+pub(crate) fn ContentReplacedEventData(
+	Content:&str,
+
+	Version:i64,
+
+	IsDirty:bool,
+) -> Value {
+	json!({
+		"content": Content,
+		"versionId": Version,
+		"isDirty": IsDirty,
+		"changes": [],
+	})
+}
+
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -29,7 +50,7 @@ pub async fn Fn(
 		.ok_or("model:updateContent requires content".to_string())?
 		.to_owned();
 
-	let (NewVersion, LanguageID) = match RunTime
+	let (NewVersion, LanguageID, IsDirty) = match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
@@ -54,6 +75,10 @@ pub async fn Fn(
 
 			let LangID = Document.LanguageIdentifier.clone();
 
+			// The store's record of "differs from disk" is what Cocoon is
+			// told; the event carries the document's flag, not a literal.
+			let IsDirty = Document.IsDirty;
+
 			RunTime
 				.Environment
 				.ApplicationState
@@ -61,7 +86,7 @@ pub async fn Fn(
 				.Documents
 				.AddOrUpdate(URI.clone(), Document);
 
-			(Version, LangID)
+			(Version, LangID, IsDirty)
 		},
 	};
 
@@ -72,6 +97,8 @@ pub async fn Fn(
 
 	let VersionForCocoon = NewVersion;
 
+	let IsDirtyForCocoon = IsDirty;
+
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
@@ -81,7 +108,7 @@ pub async fn Fn(
 			serde_json::json!([
 				{ "external": URIForCocoon, "$mid": 1 },
 
-				{ "content": ContentForCocoon, "versionId": VersionForCocoon, "isDirty": true, "changes": [] }
+				ContentReplacedEventData(&ContentForCocoon, VersionForCocoon, IsDirtyForCocoon)
 			]),
 		)
 		.await;
@@ -93,4 +120,49 @@ pub async fn Fn(
 		"version": NewVersion,
 		"languageId": LanguageID,
 	}))
+}
+
+#[cfg(test)]
+mod tests {
+
+	use super::*;
+
+	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
+
+	use url::Url;
+
+	/// A content replace must report the document's stored dirty state.
+	///
+	/// The `$acceptModelChanged` body used to hard-code `isDirty: true`, so
+	/// a clean document looked dirty to every extension reading
+	/// `document.isDirty` after the workbench pushed its content.
+	#[test]
+	fn content_replaced_event_carries_the_document_dirty_state() {
+		let Uri = Url::parse("file:///tmp/content-replace.rs").expect("uri");
+
+		let mut Document =
+			DocumentStateDTO::Create(Uri, None, "let A = 1;\n".to_string()).expect("document");
+
+		assert!(!Document.IsDirty, "a freshly created document is clean");
+
+		let Clean = ContentReplacedEventData(
+			"let A = 1;\n",
+			Document.Version,
+			Document.IsDirty,
+		);
+
+		assert_eq!(Clean["isDirty"], json!(false));
+		assert_eq!(Clean["content"], json!("let A = 1;\n"));
+		assert_eq!(Clean["versionId"], json!(Document.Version));
+
+		Document.IsDirty = true;
+
+		let Dirty = ContentReplacedEventData(
+			"let A = 2;\n",
+			Document.Version,
+			Document.IsDirty,
+		);
+
+		assert_eq!(Dirty["isDirty"], json!(true));
+	}
 }

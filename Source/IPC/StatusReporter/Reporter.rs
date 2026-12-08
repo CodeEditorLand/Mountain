@@ -487,19 +487,30 @@ impl Struct {
 			.unwrap_or_default()
 			.as_millis() as u64;
 
-		if health_score < 70.0 {
+		// The snapshot above is complete: release the guard before anything is
+		// emitted. Tauri delivers an event to Rust listeners on the emitting
+		// thread, so a listener that re-enters `health_monitor` would otherwise
+		// deadlock against this function's own guard.
+		drop(health_monitor);
+
+		if health_score < HEALTH_ALERT_THRESHOLD {
 			dev_log!(
 				"lifecycle",
 				"warn: [StatusReporter] Health check failed: score {:.1}%",
 				health_score
 			);
 
-			if let Err(e) = self
-				.runtime
-				.Environment
-				.ApplicationHandle
-				.emit("ipc-health-alert", &health_monitor.clone())
-			{
+			if let Err(e) = EmitHealthAlert(
+				&self.health_monitor,
+				health_score,
+				|Event, Alert| {
+					self.runtime
+						.Environment
+						.ApplicationHandle
+						.emit(Event, Alert)
+						.map_err(|e| e.to_string())
+				},
+			) {
 				dev_log!(
 					"lifecycle",
 					"error: [StatusReporter] Failed to emit health alert: {}",
@@ -911,5 +922,108 @@ impl Struct {
 
 			discovered_services:self.discovered_services.clone(),
 		}
+	}
+}
+
+/// Score below which `perform_health_check` raises `ipc-health-alert`.
+const HEALTH_ALERT_THRESHOLD:f64 = 70.0;
+
+/// Emits `ipc-health-alert` with a snapshot of `Monitor` when `Score` is below
+/// [`HEALTH_ALERT_THRESHOLD`].
+///
+/// `Emit` is the sink, `(event, payload) -> result`; `perform_health_check`
+/// passes the Tauri handle's `emit`, the tests pass a listener that re-enters
+/// the state. The snapshot is cloned while the guard is held and the guard is
+/// dropped before `Emit` runs: Tauri delivers an event to Rust listeners on the
+/// emitting thread, so a listener that re-enters `health_monitor` would
+/// otherwise deadlock against this function's own guard.
+fn EmitHealthAlert<F>(
+	Monitor:&Mutex<HealthMonitor>,
+
+	Score:f64,
+
+	Emit:F,
+) -> Result<(), String>
+where
+	F: Fn(&str, &HealthMonitor) -> Result<(), String>, {
+	if Score >= HEALTH_ALERT_THRESHOLD {
+		return Ok(());
+	}
+
+	let Alert:HealthMonitor = {
+		let MonitorGuard = Monitor
+			.lock()
+			.map_err(|e| format!("Failed to access health monitor: {}", e))?;
+
+		MonitorGuard.clone()
+	};
+
+	Emit("ipc-health-alert", &Alert)
+}
+
+#[cfg(test)]
+mod tests {
+	use std::{
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
+
+	use super::EmitHealthAlert;
+	use crate::IPC::StatusReporter::HealthMonitor::Struct as HealthMonitor;
+
+	/// An emit that holds the guard across the listener blocks forever, so the
+	/// bound is what turns the hang into a failure instead of a stuck suite.
+	const BOUND:Duration = Duration::from_secs(2);
+
+	fn Monitor(Score:f64) -> Arc<Mutex<HealthMonitor>> {
+		Arc::new(Mutex::new(HealthMonitor {
+			health_score:Score,
+			last_health_check:0,
+			issues_detected:Vec::new(),
+			recovery_attempts:0,
+		}))
+	}
+
+	/// `ipc-health-alert` reaches the status reporter, which reads
+	/// `health_monitor` to answer. Tauri delivers the event to listeners on the
+	/// emitting thread, so the listener below runs inside `emit`; if the alert
+	/// still holds that guard, both wait forever.
+	#[tokio::test]
+	async fn health_alert_survives_a_listener_that_reenters_the_guard() {
+		let Monitor = Monitor(40.0);
+
+		let Observer = Arc::clone(&Monitor);
+
+		let (Sender, Receiver) = tokio::sync::oneshot::channel();
+
+		std::thread::spawn(move || {
+			let ListenerMonitor = Arc::clone(&Monitor);
+
+			let Result = EmitHealthAlert(
+				&Monitor,
+				40.0,
+				|_Event, Alert:&HealthMonitor| {
+					let Reentered =
+						ListenerMonitor.lock().expect("health monitor");
+
+					let _ = Reentered.health_score;
+
+					assert_eq!(Alert.health_score, 40.0);
+
+					Ok(())
+				},
+			);
+
+			let _ = Sender.send(Result.is_ok());
+		});
+
+		let Emitted = tokio::time::timeout(BOUND, Receiver)
+			.await
+			.expect("health alert held health_monitor across emit")
+			.expect("health alert thread panicked");
+
+		assert!(Emitted);
+
+		assert_eq!(Observer.lock().expect("health monitor").health_score, 40.0);
 	}
 }

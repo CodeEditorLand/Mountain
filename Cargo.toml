@@ -191,6 +191,11 @@ FileSystem = []
 # Shim tier (experimental)
 Shim = []
 
+# Diagnostic measurement. Off by default: the `sky-emit` byte count costs a
+# second serialisation of every payload, and the log line it feeds is compiled
+# out in release builds. `--features trace` restores the measurement.
+trace = []
+
 # Tier-gating feature flags - each mirrors a name in build.rs::IsDeclaredTierFeature
 
 [lib]
