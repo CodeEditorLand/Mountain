@@ -1056,7 +1056,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"progress.report" => {
-				::Vine::Server::Notification::ProgressReport::ProgressReport(
+				::Vine::Server::Notification::ProgressReport::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1146,7 +1146,7 @@ impl MountainService for MountainVinegRPCService {
 
 			"window.createTextEditorDecorationType"
 			| "window.disposeTextEditorDecorationType" => {
-				::Vine::Server::Notification::DecorationTypeLifecycle::DecorationTypeLifecycle(
+				::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
 					self,
 
 					&MethodName,
@@ -1157,7 +1157,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"window.setTextEditorDecorations" => {
-				::Vine::Server::Notification::SetTextEditorDecorations::SetTextEditorDecorations(self, &Parameter)
+				::Vine::Server::Notification::SetTextEditorDecorations::Fn(self, &Parameter)
 					.await;
 			},
 
@@ -1193,7 +1193,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"registerCommand" => {
-				::Vine::Server::Notification::RegisterCommand::RegisterCommand(
+				::Vine::Server::Notification::RegisterCommand::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1307,7 +1307,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"register_scm_provider" => {
-				::Vine::Server::Notification::RegisterScmProvider::RegisterScmProvider(self, &Parameter).await;
+				::Vine::Server::Notification::RegisterScmProvider::Fn(self, &Parameter).await;
 			},
 
 			"register_scm_resource_group" => {

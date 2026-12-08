@@ -8,7 +8,7 @@ pub async fn SetTextEditorDecorations(
 
 	Parameter:&Value,
 ) {
-	::Vine::Server::Notification::SetTextEditorDecorations::SetTextEditorDecorations(Service, Parameter).await;
+	::Vine::Server::Notification::SetTextEditorDecorations::Fn(Service, Parameter).await;
 
 	// P4.6: Lazy-register unknown decoration type keys. Extensions may call
 	// `editor.setDecorations(type, ranges)` before
@@ -30,7 +30,7 @@ pub async fn SetTextEditorDecorations(
 				"options": Parameter.get("options").unwrap_or(&Value::Null),
 			});
 
-			::Vine::Server::Notification::DecorationTypeLifecycle::DecorationTypeLifecycle(
+			::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
 				Service,
 
 				"window.createTextEditorDecorationType",

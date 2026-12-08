@@ -17,7 +17,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	super::OutputAppend::RecordAppend(Environment, &Channel, &Text);
 
-	if crate::Vine::Server::Notification::OutputChannelCoalesce::TryEnqueue(
+	if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		&Environment.ApplicationHandle,
 		Channel.clone(),
 		Text.clone(),

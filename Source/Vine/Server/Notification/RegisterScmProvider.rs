@@ -8,7 +8,7 @@ pub async fn RegisterScmProvider(
 
 	Parameter:&Value,
 ) {
-	::Vine::Server::Notification::RegisterScmProvider::RegisterScmProvider(
+	::Vine::Server::Notification::RegisterScmProvider::Fn(
 		Service, Parameter,
 	)
 	.await;

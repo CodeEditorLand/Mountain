@@ -399,6 +399,28 @@ fn One(
 /// A static becomes a free function, so a name that two types share must be
 /// qualified by its type. Only the colliding names are qualified: the rest keep
 /// the plain spelling every existing caller uses.
+/// Spell one type, allowing the operation's own generic parameters.
+///
+/// A type parameter is a name the source declared and the consumer emitted, so
+/// it is spelled as an identifier rather than looked up. `Rust` refuses an
+/// unknown name precisely so that this one case has to be written down instead
+/// of happening by accident.
+fn Spell(
+	Type:&str,
+	Parameter:&BTreeSet<String>,
+	Context:&Context<'_>,
+) -> Result<Token, String> {
+	match Parameter.contains(Type) {
+		true => {
+			let Name = Ident::new(Type, Span::call_site());
+
+			Ok(quote!(#Name))
+		},
+
+		false => Named(Type, Context),
+	}
+}
+
 fn Operation_Name(
 	Operation:&Operation,
 	Owner:&str,
@@ -427,7 +449,28 @@ fn Operation_(
 		Span::call_site(),
 	);
 
-	let Return = Named(&Operation.Return, Context)?;
+	// A type parameter is a name the source declared and the consumer emits. It
+	// is spelled as an identifier rather than looked up, because `Rust` refuses
+	// an unknown name precisely so that this one case is explicit.
+	let Generic:BTreeSet<String> = Operation.TypeParameter.iter().cloned().collect();
+
+	let Generics = match Generic.is_empty() {
+		true => Token::new(),
+
+		false => {
+			let mut Each = Token::new();
+
+			for One in &Operation.TypeParameter {
+				let Name = Ident::new(One, Span::call_site());
+
+				Each.extend(quote! { #Name, });
+			}
+
+			quote!(<#Each>)
+		},
+	};
+
+	let Return = Spell(&Operation.Return, &Generic, Context)?;
 
 	let Receiver = match Operation.Kind {
 		Kind::Static => {
@@ -448,7 +491,7 @@ fn Operation_(
 			true => Receiver.clone(),
 
 			false => {
-				let Type = Named(&Each.Type, Context)?;
+				let Type = Spell(&Each.Type, &Generic, Context)?;
 
 				quote!(#Type)
 			},
@@ -466,7 +509,7 @@ fn Operation_(
 	let Main = match Operation.Kind {
 		Kind::Static => {
 			quote! {
-				pub fn #Name(#Parameter) -> #Return {
+				pub fn #Name #Generics (#Parameter) -> #Return {
 					#Step
 				}
 			}
@@ -474,7 +517,7 @@ fn Operation_(
 
 		Kind::Instance => {
 			quote! {
-				pub fn #Name(&self, #Parameter) -> #Return {
+				pub fn #Name #Generics (&self, #Parameter) -> #Return {
 					#Step
 				}
 			}
@@ -1226,6 +1269,10 @@ struct Operation {
 
 	/// The lowered body, or `None` when `Unsupported` says why not.
 	Body:Option<Vec<Instruction>>,
+
+	/// The operation's type parameters, in source order.
+	#[serde(default)]
+	TypeParameter:Vec<String>,
 
 	/// The base type this operation is inherited from, when it is.
 	Delegate:Option<String>,

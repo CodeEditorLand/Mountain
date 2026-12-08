@@ -19,7 +19,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	// `sky://output/append` carrying the joined text (`{channel, value}`,
 	// which Sky's handler reads alongside `text`) instead of one
 	// WKWebView IPC event per appended line.
-	match crate::Vine::Server::Notification::OutputChannelCoalesce::TryEnqueue(
+	match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		&Environment.ApplicationHandle,
 		Channel.clone(),
 		Text.clone(),

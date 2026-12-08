@@ -8,7 +8,7 @@ pub async fn RegisterCommand(
 
 	Parameter:&Value,
 ) {
-	::Vine::Server::Notification::RegisterCommand::RegisterCommand(
+	::Vine::Server::Notification::RegisterCommand::Fn(
 		Service, Parameter,
 	)
 	.await;

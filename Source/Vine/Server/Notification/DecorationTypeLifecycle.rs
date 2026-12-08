@@ -10,6 +10,6 @@ pub async fn DecorationTypeLifecycle(
 
 	Parameter:&Value,
 ) {
-	::Vine::Server::Notification::DecorationTypeLifecycle::DecorationTypeLifecycle(Service, MethodName, Parameter)
+	::Vine::Server::Notification::DecorationTypeLifecycle::Fn(Service, MethodName, Parameter)
 		.await;
 }

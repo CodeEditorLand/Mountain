@@ -8,7 +8,7 @@ pub async fn ProgressReport(
 
 	Parameter:&Value,
 ) {
-	::Vine::Server::Notification::ProgressReport::ProgressReport(
+	::Vine::Server::Notification::ProgressReport::Fn(
 		Service, Parameter,
 	)
 	.await;
