@@ -7,6 +7,8 @@
 //! permission tables, the operation → permissions map, and
 //! enforces the default-deny policy through
 //! `Validator::Struct::ValidatePermission`.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod SecurityContext;
 

@@ -1,4 +1,6 @@
 //! Vine client - callers use `::Vine::Client::X::Fn(...)` directly.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Checks the health of a sidecar connection.
 pub mod CheckSideCarHealth;

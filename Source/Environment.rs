@@ -32,6 +32,8 @@
 //!
 //! Providers use `Error::Common::Enum` for error reporting. Trait resolution is
 //! compile-time, ensuring type safety with zero runtime overhead.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Main dependency injection container struct implementing all provider traits.
 pub mod MountainEnvironment;

@@ -1,5 +1,7 @@
 //! Central request dispatcher that routes commands from the Sky frontend and
 //! Cocoon sidecar into strongly-typed Action::Structs executed by the runtime.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 // --- Sub-modules ---
 

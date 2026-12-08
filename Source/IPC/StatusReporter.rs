@@ -18,6 +18,8 @@
 //!   the name Sky invokes.
 //! - `InitializeStatusReporter.rs` - the bootstrap
 //!   `Binary/Register/StatusReporterRegister.rs` calls.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Command {
 	pub mod AttemptRecovery;

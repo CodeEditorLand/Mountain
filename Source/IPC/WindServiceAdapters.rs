@@ -8,6 +8,8 @@
 //! `WindEnvironmentService::Struct`). The
 //! `WindServiceAdapter::Struct` factory holds the runtime
 //! handle and produces the per-domain wrappers on demand.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod FileToDiff;
 

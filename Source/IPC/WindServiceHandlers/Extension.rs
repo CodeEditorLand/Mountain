@@ -7,6 +7,8 @@
 //! `VsixPathFromArgs`) live in their own atoms so the three fns they
 //! support can import them individually and future handlers reuse the
 //! same code without the transitive-import ballooning a parent file.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod ExtensionGetManifest;
 

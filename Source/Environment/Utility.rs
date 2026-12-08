@@ -3,6 +3,8 @@
 //! parsing, and context-key when-clause evaluation. Callers spell the
 //! full path (`Environment::Utility::ErrorMapping::Fn`, etc.) - no
 //! `pub use` re-exports.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Appends environment variables for extension contributions before PTY spawns.
 pub mod EnhanceShellEnvironment;

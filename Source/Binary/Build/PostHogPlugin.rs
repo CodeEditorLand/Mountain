@@ -20,6 +20,8 @@
 //! - `Client::CLIENT` - `OnceLock<posthog_rs::Client>` singleton.
 //! - `DistinctID::Fn` - pinned-or-derived dev distinct id.
 //! - `CaptureAllowed::Fn` - `debug_assertions` && `Report != off`.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod CaptureError;
 

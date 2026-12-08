@@ -9,6 +9,8 @@
 //! aggregator + 25-method impl lives in one sibling because
 //! the impl is tightly coupled with the DTOs (see Convention's
 //! "tightly-coupled cluster" exception).
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod AlertSeverity;
 

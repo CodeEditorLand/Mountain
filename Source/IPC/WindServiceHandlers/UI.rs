@@ -1,4 +1,6 @@
 //! UI-layer IPC handlers - one `pub async fn Fn` per file.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod DecorationsClear;
 

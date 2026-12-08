@@ -1,5 +1,7 @@
 //! OTEL telemetry RPC. `TelemetryService::Struct` is the impl handle;
 //! `TraceSpan::Struct` and `ServiceMetrics::Struct` are the wire DTOs.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 /// Service metrics DTO: captures name, count, and sum for a single metric
 /// snapshot.
 pub mod ServiceMetrics;

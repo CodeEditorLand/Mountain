@@ -3,6 +3,8 @@
 //! Pre-Tauri startup utilities invoked before the event loop begins.
 //! Covers Tokio runtime construction, CLI argument parsing, application
 //! state assembly, port selection, and log-level configuration.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Parse and validate command-line arguments into a typed configuration struct.
 pub mod CliParse;

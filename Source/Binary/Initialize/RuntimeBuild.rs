@@ -20,6 +20,8 @@
 //! Zero callers as of 2026-05-02. `Binary::Main` currently creates the
 //! scheduler inline. Wire through this module when the profile-aware
 //! build sites land.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Build;
 

@@ -35,6 +35,8 @@
 //! - Stash / merge / rebase operations
 //! - Diff viewing and resource decoration
 //! - SCM input-box interactions
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Checkoutscmbranch module.
 pub mod CheckoutSCMBranch;

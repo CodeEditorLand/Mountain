@@ -6,6 +6,8 @@
 //!
 //! - [`Scanner`]: Extension directory scanning and manifest parsing
 //! - [`VsixInstaller`]: VSIX extension archive installation
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Extension directory scanner: discovers bundled and user-installed
 /// extensions.

@@ -9,6 +9,8 @@
 //! - `HoverContent::Enum` - `PlainText` / `Markdown` / `Markup` payload.
 //! - `HoverResponse::Struct` - outbound response DTO with `contents` list and
 //!   optional `Range::Struct`.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Hovercontent module.
 pub mod HoverContent;

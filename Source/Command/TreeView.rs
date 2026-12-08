@@ -29,6 +29,8 @@
 //!   (expansion, selection, persist, restore)
 //! - Drag-and-drop, multi-column, badge / tooltip / icon-theming support
 //! - Tree-item validation
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Gettreeviewchildren module.
 pub mod GetTreeViewChildren;

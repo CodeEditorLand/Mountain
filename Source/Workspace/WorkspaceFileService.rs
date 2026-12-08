@@ -10,6 +10,8 @@
 //! - [`ParseWorkspaceFile`]: Main entry point for workspace file parsing
 //! - [`WorkspaceFile`]: Workspace file data model
 //! - [`WorkspaceFolderEntry`]: Single workspace folder entry model
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Main entry point for `.code-workspace` file parsing.
 pub mod ParseWorkspaceFile;

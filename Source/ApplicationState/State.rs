@@ -19,6 +19,8 @@
 //!   etc.)
 //! - [`UIState`]: User interface request state
 //! - [`ApplicationState`]: Main state container aggregating all sub-states
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Workspace folder and trust management.
 pub mod WorkspaceState;

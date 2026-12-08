@@ -10,6 +10,8 @@
 //!   (`OnceLock<Mutex<HashMap<...>>>`); no cross-crate trait exists for it.
 //! - `OutputChannelCoalesce`: Utility shim that constructs a
 //!   `TauriRendererEmitter` before calling Vine's coalescer.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Support helpers (unregister by handle).
 pub mod Support;

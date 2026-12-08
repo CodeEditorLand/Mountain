@@ -35,6 +35,8 @@
 //! - [`VineHostImpl`]: Vine host implementation
 //! - [`Notification`]: Cocoon-to-Mountain notification atoms (one handler per
 //!   file)
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Server initialization and startup.
 pub mod Initialize;

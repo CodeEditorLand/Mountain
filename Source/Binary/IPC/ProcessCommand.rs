@@ -16,6 +16,8 @@
 //! - `Environment::process_get_shell_env` - full environment map.
 //! - `Memory::process_get_memory_info` - per-platform `{
 //!   private, shared, residentSet }` triple.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Architecture;
 

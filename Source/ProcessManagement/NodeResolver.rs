@@ -5,6 +5,8 @@
 //!   fnm → volta → asdf → nvm → homebrew → PATH `node`.
 //!
 //! Each step logs its outcome so the resolved source is visible in the log.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Checkminmajor module.
 pub mod CheckMinMajor;

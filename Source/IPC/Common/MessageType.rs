@@ -16,6 +16,8 @@
 //! for the Tauri-IPC envelope; superseded by the gRPC channel and
 //! direct Tauri events. Kept in place so a future router can adopt it
 //! without re-deriving fields.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod IPCCommand;
 

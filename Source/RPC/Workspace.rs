@@ -1,6 +1,8 @@
 //! Workspace RPC service. `WorkspaceService::Struct` is the impl handle;
 //! `WorkspaceFolder::Struct` and `TextDocumentInfo::Struct` are the DTOs
 //! returned over the wire.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 /// Text document info DTO: models an open document's URI, version, and language
 /// ID.
 pub mod TextDocumentInfo;

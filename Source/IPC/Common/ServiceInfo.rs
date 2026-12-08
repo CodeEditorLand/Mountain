@@ -19,6 +19,8 @@
 //!
 //! Zero callers as of 2026-05-02. Pending wire-up from the
 //! gRPC and Tauri IPC dispatch hot paths.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod ServiceEndpoint;
 

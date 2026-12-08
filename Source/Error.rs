@@ -13,6 +13,8 @@
 //! - [`IPCError`]: Inter-process communication errors
 //! - [`ProviderError`]: Capability provider errors
 //! - [`ServiceError`]: Service lifecycle errors
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Configuration read/write/validation errors.
 pub mod ConfigurationError;

@@ -10,6 +10,8 @@
 //! The state is wrapped in Arc and mutated via poisoned-lock guard patterns.
 //! Every subsystem operates through the same ApplicationState instance,
 //! ensuring consistency.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Serializable data transfer objects used for state persistence.
 pub mod DTO;

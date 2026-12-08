@@ -4,6 +4,8 @@
 //! Each sub-module owns one plugin, one scheme handler, or one
 //! command group, and exposes a single `Fn()` or `Plugin()` entry point
 //! consumed by `Binary::Main::AppLifecycle`.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Construct and return the configured `tauri::Builder`.
 pub mod TauriBuild;

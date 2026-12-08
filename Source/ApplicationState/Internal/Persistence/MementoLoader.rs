@@ -19,6 +19,8 @@
 //!
 //! Zero callers as of 2026-05-02 - pending wire-up from
 //! `Environment::StorageProvider` boot path.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Attemptmementorecovery module.
 pub mod AttemptMementoRecovery;

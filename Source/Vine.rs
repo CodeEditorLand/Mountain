@@ -51,6 +51,8 @@
 //! - [`Client`]: gRPC client for connecting to Cocoon services
 //! - [`Error`]: Error types for Vine operations
 //! - [`Server`]: gRPC server implementations for Mountain services
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// gRPC client for connecting to Cocoon services.
 pub mod Client;

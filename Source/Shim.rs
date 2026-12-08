@@ -7,6 +7,8 @@
 //!
 //! - `Gate` — Compile-time tier gate (reads `env!("TierShim")`)
 //! - `SwallowMap` — Pattern-matching engine for IPC method routing
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Gate;
 

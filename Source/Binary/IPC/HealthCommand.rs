@@ -10,6 +10,8 @@
 //! - `Search::cocoon_search_service_health`
 //! - `Debug::cocoon_debug_service_health`
 //! - `Process::shared_process_service_health`
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Debug;
 

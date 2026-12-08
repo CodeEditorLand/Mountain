@@ -15,6 +15,8 @@
 //! Zero callers as of 2026-05-02. `IPC::StatusReporter` defines
 //! its own `HealthMonitor` / `HealthIssue` with different shapes; the
 //! two should converge in a future batch.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod HealthIssue;
 

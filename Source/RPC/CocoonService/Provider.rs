@@ -4,6 +4,8 @@
 //! that carry custom request shapes) and `Provide*` (23 files dispatching
 //! the typed gRPC requests to the corresponding
 //! `LanguageFeatureProviderRegistry` methods on the environment).
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 // --- Hierarchy prepare entry-points ---
 // These establish the root item before incoming/outgoing/sub/supertypes.
 /// PrepareCallHierarchy handler: prepares the root call-hierarchy item for a

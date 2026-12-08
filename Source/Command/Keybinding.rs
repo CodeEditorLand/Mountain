@@ -33,6 +33,8 @@
 //!
 //! - Localization, custom schemes (vim/emacs/sublime)
 //! - Keybinding recording, per-profile keybindings, export/import
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Checkkeybindingconflicts module.
 pub mod CheckKeybindingConflicts;

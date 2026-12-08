@@ -31,6 +31,8 @@
 //! - [`StatusResponse`]: Status response DTO
 //! - [`UpdateCheckRequest`]: Update check request DTO
 //! - [`UpdateCheckResponse`]: Update check response DTO
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Stub client type used while AirIntegration feature is off.
 pub mod AirClientType;

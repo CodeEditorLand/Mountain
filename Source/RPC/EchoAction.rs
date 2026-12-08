@@ -6,6 +6,8 @@
 //! Without this gate a `$activateByEvent("*")` fan-out (28+ `ReadFile` +
 //! 28+ `Stat` + 28+ `Configuration.Inspect`) starves any interactive Wind
 //! IPC arriving during the burst.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 /// Echo action server: singleton submission gate that dispatches extension host
 /// requests.
 pub mod EchoActionServer;
