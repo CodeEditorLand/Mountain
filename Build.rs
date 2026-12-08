@@ -1,3 +1,24 @@
+//! # Build: Mountain's build script
+//!
+//! ## What this is
+//!
+//! Runs before the crate compiles. It emits the editor model from `Plan/Editor.json`,
+//! generates the Vine proto bindings, propagates build-time sentinels - profile,
+//! PostHog, tier gating - into the environment, writes the tier defaults and tier
+//! features, ensures the extension manifest exists, and finishes by handing the
+//! Tauri configuration to `tauri_build::build()`.
+//!
+//! ## What it refuses
+//!
+//! - A stale rebuild: every input is declared with `rerun-if-changed` -
+//!   `Plan/Editor.json`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5` and
+//!   `Proto/Vine.proto` - so a change to any of them re-runs the script instead of
+//!   leaving old generated output in place.
+//! - A missing manifest at build time: the extension manifest is ensured to exist
+//!   before `tauri_build::build()` is reached.
+//! - An undeclared tier feature: emission is gated on `IsDeclaredTierFeature`, so a
+//!   feature name outside the declared set is not written into the environment.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
