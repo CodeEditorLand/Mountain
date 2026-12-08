@@ -713,7 +713,7 @@ pub fn Fn() {
 
 						let MistRegistry = Mist::WebSocket::HandlerRegistry::new();
 
-						let MistSecret = Mist::WebSocket::SharedSecret::random();
+						let MistSecret = Mist::WebSocket::Secret::Struct::random();
 
 						// Expose the secret to Cocoon/Sky via env. The startup
 						// helper (`MountainGetWorkbenchConfiguration`) reads
