@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The consumer context. `Model` is the generated type and its operations,
-//! expanded from `Plan/Editor.json` by `build.rs` and `Macro::Model!`.
+//! generated from `Plan/Editor.json` by `build.rs` through `Macro::Expand`.
 //!
 //! ## Why it exists
 //!

@@ -42,11 +42,9 @@
 //! procedural macro should compile. A wire format's contract is its bytes;
 //! two independent readers is what that means.
 
-use proc_macro::TokenStream;
 use proc_macro2::{Ident, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;
-use syn::{LitStr, parse_macro_input};
 
 /// The one schema version this consumer reads.
 const SCHEMA:&str = "Land.BehaviouralIR/0";
@@ -63,22 +61,30 @@ struct Context<'a> {
 	Known:&'a [Type],
 }
 
-/// Expand one projection into a struct and its realised operations.
-#[proc_macro]
-pub fn Model(Input:TokenStream) -> TokenStream {
-	let Literal = parse_macro_input!(Input as LitStr);
+/// Expand one projection into ordinary Rust source.
+///
+/// This is a library function, not a proc macro. `Macro-Specialization` prefers
+/// a generated function to a macro when the call shape is fixed, and the model
+/// has exactly one call shape: the whole plan. A build script calls this once
+/// and writes the result into `OUT_DIR`, so the plan is parsed once per build
+/// rather than once per expansion, and the output is inspectable before rustc
+/// sees it.
+pub fn Expand(Json:&str) -> Result<String, String> {
+	let Tokens = Lower(Json)?;
 
-	match Expand(&Literal.value()) {
-		Ok(Tokens) => Tokens.into(),
+	// Formatting is not cosmetic here: the generated file is the artefact a
+	// reader inspects and a reviewer diffs. Parsing it first also turns a
+	// generation defect into one clear build message instead of a rustc error
+	// pointing into a generated file.
+	let File = syn::parse_file(&Tokens.to_string()).map_err(|Error| {
+		format!("the generated model is not valid Rust: {Error}")
+	})?;
 
-		Err(Reason) => {
-			syn::Error::new(Literal.span(), Reason).to_compile_error().into()
-		},
-	}
+	Ok(prettyplease::unparse(&File))
 }
 
 /// Deserialise one projection and lower it.
-fn Expand(Json:&str) -> Result<Token, String> {
+fn Lower(Json:&str) -> Result<Token, String> {
 	let Projection:Projection = serde_json::from_str(Json)
 		.map_err(|Error| format!("projection is not valid JSON: {Error}"))?;
 

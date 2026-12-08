@@ -65,8 +65,14 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 	let Out =
 		std::path::Path::new(&std::env::var("OUT_DIR")?).join("EditorModel.rs");
 
-	// `r##"..."##` so a projection containing `"#` cannot end the literal.
-	std::fs::write(Out, format!("Macro::Model!{{ r##\"{Text}\"## }}\n"))?;
+	// The model is generated Rust, not macro expansion: the plan is parsed once
+	// here, and the consumer compiles ordinary items. `Macro-Specialization`
+	// prefers a generated function to a macro when the call shape is fixed, and
+	// the model has exactly one call shape - the whole plan.
+	let Model = Macro::Expand(&Text)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	std::fs::write(Out, format!("{Model}\n"))?;
 
 	Ok(())
 }

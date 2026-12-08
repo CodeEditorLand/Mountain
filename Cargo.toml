@@ -3,6 +3,7 @@ name = "Mountain"
 path = "Source/Library.rs"
 
 [build-dependencies]
+Macro = { path = "Macro" }
 json5 = { workspace = true }
 toml_edit = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -16,7 +17,6 @@ tonic-prost-build = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
-Macro = { path = "Macro" }
 
 # Two features used to sit in this list that tauri 2.13.0 does not define -
 # `land-emit-buffer` and `land-simd-json` - and no Rust source references either
