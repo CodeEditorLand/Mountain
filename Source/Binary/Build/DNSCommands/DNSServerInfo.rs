@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DNSServerInfo {
+pub struct Struct {
 	pub port:u16,
 
 	pub is_running:bool,

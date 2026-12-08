@@ -6,8 +6,7 @@
 //! Eight wire-bound commands, each in its own file (file name =
 //! Tauri command identifier per the Naming-Convention exception):
 //!
-//! - `GetTreeViewChildren::Fn` - fetch children for a tree
-//!   node (or root).
+//! - `GetTreeViewChildren::Fn` - fetch children for a tree node (or root).
 //! - `GetTreeViewItem::Fn` - fetch a single item's metadata.
 //! - `OnTreeViewExpansionChanged::Fn` (stub).
 //! - `OnTreeViewSelectionChanged::Fn` (stub).

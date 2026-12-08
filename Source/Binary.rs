@@ -37,8 +37,8 @@
 //! 4. **Error Resilience**: Graceful degradation on startup failures.
 //!
 //! No `pub use` re-exports - callers spell the full reverse-hierarchical
-//! path (`Binary::Main::Entry::Fn`, `Binary::Build::LocalhostPlugin::Fn`,
-//! etc.).
+//! path (`Binary::Main::Entry::Fn`,
+//! `Binary::Build::LocalhostPlugin::LocalhostPlugin`, etc.).
 //!
 //! ## Planned Work
 //!

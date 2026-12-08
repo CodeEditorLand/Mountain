@@ -8,7 +8,7 @@
 use tauri::State;
 
 use crate::Binary::Build::{
-	DNSCommands::DNSResolutionResult::DNSResolutionResult,
+	DNSCommands::DNSResolutionResult::Struct as DNSResolutionResult,
 	Scheme::DNSPort,
 };
 

@@ -5,7 +5,10 @@
 use tauri::State;
 
 use crate::Binary::Build::{
-	DNSCommands::{ZoneInfo::ZoneInfo, ZoneRecord::ZoneRecord},
+	DNSCommands::{
+		ZoneInfo::Struct as ZoneInfo,
+		ZoneRecord::Struct as ZoneRecord,
+	},
 	Scheme::DNSPort,
 };
 

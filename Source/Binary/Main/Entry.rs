@@ -91,8 +91,8 @@ use crate::{
 		Zone::dns_get_zone_info,
 	},
 	// Binary submodule imports
-	Binary::Build::LocalhostPlugin::LocalhostPlugin as LocalhostPluginFn,
-	Binary::Build::LoggingPlugin::LoggingPlugin as LoggingPluginFn,
+	Binary::Build::LocalhostPlugin::LocalhostPlugin,
+	Binary::Build::LoggingPlugin::LoggingPlugin,
 	Binary::Build::Scheme::{
 		self,
 		DNSPort,
@@ -101,25 +101,25 @@ use crate::{
 		register_land_service,
 	},
 	Binary::Build::ServiceRegistry::ServiceRegistry as ServiceRegistryFn,
-	Binary::Build::TauriBuild::TauriBuild as TauriBuildFn,
-	Binary::Build::WindowBuild::WindowBuild as WindowBuildFn,
+	Binary::Build::TauriBuild::TauriBuild,
+	Binary::Build::WindowBuild::WindowBuild,
 	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
-	Binary::Extension::ScanPathConfigure::ScanPathConfigure as ScanPathConfigureFn,
+	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
 	Binary::Initialize::CliParse::Parse as CliParseFn,
 	Binary::Initialize::LogLevel::Resolve as ResolveLogLevel,
 	Binary::Initialize::PortSelector::BuildURL as BuildPortURL,
 	Binary::Initialize::PortSelector::Select as SelectPort,
 	Binary::Initialize::StateBuild::Build as BuildStateFn,
-	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister as AdvancedFeaturesRegisterFn,
-	Binary::Register::CommandRegister::CommandRegister as CommandRegisterFn,
-	Binary::Register::IPCServerRegister::IPCServerRegister as IPCServerRegisterFn,
-	Binary::Register::StatusReporterRegister::StatusReporterRegister as StatusReporterRegisterFn,
-	Binary::Register::WindSyncRegister::WindSyncRegister as WindSyncRegisterFn,
+	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister,
+	Binary::Register::CommandRegister::CommandRegister,
+	Binary::Register::IPCServerRegister::IPCServerRegister,
+	Binary::Register::StatusReporterRegister::StatusReporterRegister,
+	Binary::Register::WindSyncRegister::WindSyncRegister,
 	Binary::Service::CocoonStart::Fn as CocoonStartFn,
 	Binary::Service::ConfigurationInitialize::Fn as ConfigurationInitializeFn,
 	Binary::Service::VineStart::Fn as VineStartFn,
-	Binary::Shutdown::RuntimeShutdown::RuntimeShutdown as RuntimeShutdownFn,
-	Binary::Shutdown::SchedulerShutdown::SchedulerShutdown as SchedulerShutdownFn,
+	Binary::Shutdown::RuntimeShutdown::RuntimeShutdown,
+	Binary::Shutdown::SchedulerShutdown::SchedulerShutdown,
 	Command,
 	Environment::MountainEnvironment::MountainEnvironment,
 	ProcessManagement::InitializationData,
@@ -588,11 +588,11 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		// [Boot] [Tauri] Builder setup (using TauriBuild module)
 		// ---------------------------------------------------------------------
-		let Builder = TauriBuildFn();
+		let Builder = TauriBuild();
 
 		Builder
-			.plugin(LoggingPluginFn(log_level))
-			.plugin(LocalhostPluginFn(ServerPort))
+			.plugin(LoggingPlugin(log_level))
+			.plugin(LocalhostPlugin(ServerPort))
 			.manage(AppStateArcForClosure.clone())
 			.setup({
 				let LocalhostURL = LocalhostURL.clone();
@@ -1196,11 +1196,11 @@ pub fn Fn() {
 						tokio::spawn(async move {
 							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Shutting down ApplicationRunTime...");
 
-							let _ = RuntimeShutdownFn(&app_handle_clone).await;
+							let _ = RuntimeShutdown(&app_handle_clone).await;
 
 							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping Echo scheduler...");
 
-							let _ = SchedulerShutdownFn(SchedulerHandle).await;
+							let _ = SchedulerShutdown(SchedulerHandle).await;
 
 							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Done. Exiting process.");
 

@@ -96,14 +96,14 @@ use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
 	// Binary submodule imports
 	Binary::Build::AppMenu::SetAppMenu,
-	Binary::Build::WindowBuild::WindowBuild as WindowBuildFn,
+	Binary::Build::WindowBuild::WindowBuild,
 	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
-	Binary::Extension::ScanPathConfigure::ScanPathConfigure as ScanPathConfigureFn,
-	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister as AdvancedFeaturesRegisterFn,
-	Binary::Register::CommandRegister::CommandRegister as CommandRegisterFn,
-	Binary::Register::IPCServerRegister::IPCServerRegister as IPCServerRegisterFn,
-	Binary::Register::StatusReporterRegister::StatusReporterRegister as StatusReporterRegisterFn,
-	Binary::Register::WindSyncRegister::WindSyncRegister as WindSyncRegisterFn,
+	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
+	Binary::Register::AdvancedFeaturesRegister::AdvancedFeaturesRegister,
+	Binary::Register::CommandRegister::CommandRegister,
+	Binary::Register::IPCServerRegister::IPCServerRegister,
+	Binary::Register::StatusReporterRegister::StatusReporterRegister,
+	Binary::Register::WindSyncRegister::WindSyncRegister,
 	Binary::Service::AirStart::Fn as AirStartFn,
 	Binary::Service::CocoonStart::Fn as CocoonStartFn,
 	Binary::Service::ConfigurationInitialize::Fn as ConfigurationInitializeFn,
@@ -196,7 +196,7 @@ pub fn AppLifecycleSetup(
 		"[Lifecycle] [Commands] Registering native commands..."
 	);
 
-	match CommandRegisterFn(&app_handle_for_setup, &app_state) {
+	match CommandRegister(&app_handle_for_setup, &app_state) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -218,7 +218,7 @@ pub fn AppLifecycleSetup(
 		"[Lifecycle] [IPC] Initializing Mountain IPC Server..."
 	);
 
-	match IPCServerRegisterFn(&app_handle_for_setup) {
+	match IPCServerRegister(&app_handle_for_setup) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -235,7 +235,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[UI] [Window] Building main window...");
 
-	let MainWindow = WindowBuildFn(app, localhost_url.clone());
+	let MainWindow = WindowBuild(app, localhost_url.clone());
 
 	dev_log!("lifecycle", "[UI] [Window] Main window ready.");
 
@@ -637,7 +637,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Status Reporter
 	// -------------------------------------------------------------------------
-	match StatusReporterRegisterFn(&app_handle_for_setup, Runtime.clone()) {
+	match StatusReporterRegister(&app_handle_for_setup, Runtime.clone()) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -653,7 +653,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Advanced Features
 	// -------------------------------------------------------------------------
-	match AdvancedFeaturesRegisterFn(&app_handle_for_setup, Runtime.clone()) {
+	match AdvancedFeaturesRegister(&app_handle_for_setup, Runtime.clone()) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -669,7 +669,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [IPC] Initialize Wind Advanced Sync
 	// -------------------------------------------------------------------------
-	match WindSyncRegisterFn(&app_handle_for_setup, Runtime.clone()) {
+	match WindSyncRegister(&app_handle_for_setup, Runtime.clone()) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -734,7 +734,7 @@ pub fn AppLifecycleSetup(
 				// [Extensions] [ScanPaths]
 				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
 
-				let _ = ScanPathConfigureFn(&AppStateForSetup);
+				let _ = ScanPathConfigure(&AppStateForSetup);
 
 				// [Extensions] [Scan]
 				let _ = ExtensionPopulateFn(

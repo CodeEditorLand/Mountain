@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DNSResolutionResult {
+pub struct Struct {
 	pub domain:String,
 
 	pub record_type:String,

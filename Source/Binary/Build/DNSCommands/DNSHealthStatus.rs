@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DNSHealthStatus {
+pub struct Struct {
 	pub server_status:String,
 
 	pub zone_status:String,

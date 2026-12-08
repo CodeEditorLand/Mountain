@@ -39,11 +39,11 @@ pub mod Test;
 mod Tests {
 
 	use super::{
-		DNSHealthStatus::DNSHealthStatus,
-		DNSResolutionResult::DNSResolutionResult,
-		DNSServerInfo::DNSServerInfo,
-		ForwardAllowList::ForwardAllowList,
-		ZoneRecord::ZoneRecord,
+		DNSHealthStatus::Struct as DNSHealthStatus,
+		DNSResolutionResult::Struct as DNSResolutionResult,
+		DNSServerInfo::Struct as DNSServerInfo,
+		ForwardAllowList::Struct as ForwardAllowList,
+		ZoneRecord::Struct as ZoneRecord,
 	};
 
 	#[test]

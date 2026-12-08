@@ -4,6 +4,6 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ForwardAllowList {
+pub struct Struct {
 	pub domains:Vec<String>,
 }

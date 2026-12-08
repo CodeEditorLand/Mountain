@@ -4,10 +4,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Binary::Build::DNSCommands::ZoneRecord::ZoneRecord;
+use crate::Binary::Build::DNSCommands::ZoneRecord::Struct as ZoneRecord;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ZoneInfo {
+pub struct Struct {
 	pub origin:String,
 
 	pub record_count:usize,

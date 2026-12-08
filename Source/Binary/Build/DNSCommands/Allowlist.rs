@@ -4,7 +4,7 @@
 use tauri::State;
 
 use crate::Binary::Build::{
-	DNSCommands::ForwardAllowList::ForwardAllowList,
+	DNSCommands::ForwardAllowList::Struct as ForwardAllowList,
 	Scheme::DNSPort,
 };
 
