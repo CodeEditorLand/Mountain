@@ -1017,6 +1017,7 @@ enum Instruction {
 		Value:Expression,
 
 		/// Whether a later statement assigns to the name.
+		#[serde(default)]
 		Mutable:bool,
 	},
 
