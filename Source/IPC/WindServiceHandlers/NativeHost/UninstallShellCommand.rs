@@ -1,5 +1,7 @@
 //! `nativeHost:uninstallShellCommand` - remove the `land` symlink from
 //! `/usr/local/bin`. Mirrors VS Code's "Uninstall 'code' command from PATH".
+//! Implementation detail: `CLI_NAME`, `SYMLINK_DIR` are read by `Fn` alone, so they live here rather than at their own address.
+
 
 use std::path::PathBuf;
 

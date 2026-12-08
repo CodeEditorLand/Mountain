@@ -9,6 +9,8 @@
 //!   …) lazy-created on first write.
 //! - `vscode://schemas-associations/` virtual-resource probes.
 //! - External-editor / vim-config detection paths used by "Open With…" pickers.
+//! Implementation detail: `BENIGN_ENOENT_SUBSTRINGS` is read by `Fn` alone, so it lives here rather than at its own address.
+
 
 const BENIGN_ENOENT_SUBSTRINGS:&[&str] = &[
 	"/.claude",

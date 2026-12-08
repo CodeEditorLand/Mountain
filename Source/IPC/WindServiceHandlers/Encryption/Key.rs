@@ -6,6 +6,8 @@
 //! If the machine ID cannot be obtained on this system, `DeriveKey` returns
 //! `Err` so callers can surface a meaningful error rather than silently
 //! falling back to a constant key that is identical on every affected machine.
+//! Implementation detail: `DERIVED_KEY`, `ComputeKey`, `ReadMachineID` are read by `Fn` alone, so they live here rather than at their own address.
+
 
 use std::sync::OnceLock;
 

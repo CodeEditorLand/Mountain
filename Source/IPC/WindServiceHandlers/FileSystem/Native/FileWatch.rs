@@ -9,6 +9,8 @@
 //!
 //! Events flow through `FileWatcherProvider` → `$fileWatcher:event` gRPC
 //! notification → Cocoon → `onDidChangeFile` extension API.
+//! Implementation detail: `WATCH_HANDLE_SEQ` is read by `Fn` alone, so it lives here rather than at its own address.
+
 
 use std::{
 	path::PathBuf,

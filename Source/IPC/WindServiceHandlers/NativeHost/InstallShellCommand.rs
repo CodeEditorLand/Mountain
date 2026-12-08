@@ -3,6 +3,8 @@
 //! the editor from a terminal. Mirrors VS Code's "Install 'code' command in
 //! PATH" command. Uses `pkexec`/`osascript` to acquire elevated privileges
 //! when `/usr/local/bin` is not writable by the current user.
+//! Implementation detail: `CLI_NAME`, `SYMLINK_DIR` are read by `Fn` alone, so they live here rather than at their own address.
+
 
 use std::path::PathBuf;
 
