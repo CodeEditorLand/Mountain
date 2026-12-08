@@ -2,19 +2,19 @@
 //!
 //! ## What this is
 //!
-//! Every method under the `UserInterface.` prefix, and every method under the
-//! `Window.` prefix.
+//! Every method under the `UserInterface.` prefix - `UserInterface.ShowMessage`,
+//! `UserInterface.ShowQuickPick` and their siblings.
 //!
 //! ## What it refuses
 //!
-//! - A disjoint claim: this module and `WindowUI` both match the `Window.`
-//!   prefix, so which one answers a `Window.*` method depends on the order of
-//!   the dispatch chain rather than on the method name.
+//! - A `Window.` claim: this module answers only its own namespace, so
+//!   `Window.*` methods fall through to `WindowUI` instead of being claimed here
+//!   and dropped. Claiming the prefix without an arm for the method silently
+//!   swallowed every `Window.*` call.
 
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("UserInterface.")
-		|| MethodName.starts_with("Window.")
 }
 
 use std::sync::Arc;

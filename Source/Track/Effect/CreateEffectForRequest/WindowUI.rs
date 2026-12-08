@@ -7,9 +7,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A disjoint claim: `UserInterface` matches the `Window.` prefix too, so
-//!   which module answers a `Window.*` method depends on the order of the
-//!   dispatch chain rather than on the name.
+//! - A swallowed method: this module owns the `Window.` prefix outright, so a
+//!   `Window.*` method reaches an arm that handles it rather than stopping at an
+//!   earlier module that matched the prefix and had nothing to do with it.
 
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
