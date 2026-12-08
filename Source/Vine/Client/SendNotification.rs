@@ -6,8 +6,7 @@
 //! Mist-WS bridge, dev log) can observe the same flow concurrently.
 
 use serde_json::Value;
-
-use crate::Vine::Error::VineError;
+use ::Vine::Error::VineError;
 
 /// Public entry point for this module.
 pub async fn Fn(

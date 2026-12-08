@@ -59,7 +59,5 @@
 pub mod Client;
 
 /// Error types for Vine operations.
-pub mod Error;
-
 /// gRPC server implementations for Mountain services.
 pub mod Server;

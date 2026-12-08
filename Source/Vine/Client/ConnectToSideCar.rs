@@ -2,7 +2,7 @@
 //! back-off retry. On success initialises the per-connection metadata
 //! tracked by `Shared::CONNECTION_METADATA`.
 
-use crate::Vine::Error::VineError;
+use ::Vine::Error::VineError;
 
 /// Public entry point for this module.
 pub async fn Fn(

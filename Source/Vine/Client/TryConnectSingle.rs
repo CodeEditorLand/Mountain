@@ -9,7 +9,7 @@
 //! client; failures there are logged and tolerated (Cocoon's streaming
 //! handler tree is still on its way).
 
-use crate::Vine::Error::VineError;
+use ::Vine::Error::VineError;
 
 /// Public entry point for this module.
 pub async fn Fn(
