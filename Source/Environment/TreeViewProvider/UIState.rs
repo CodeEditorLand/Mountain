@@ -28,9 +28,13 @@ pub(super) async fn set_tree_view_message(
 		let mut tree_view_guard =
 			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
-		if let Some(view_state) = tree_view_guard.get_mut(&view_identifier) {
-			view_state.Message = message.clone();
-		}
+		match tree_view_guard.get_mut(&view_identifier) {
+	Some(view_state) => {
+				view_state.Message = message.clone();
+		
+	},
+
+	None => {}}
 	}
 
 	env.ApplicationHandle
@@ -67,11 +71,15 @@ pub(super) async fn set_tree_view_title(
 		let mut tree_view_guard =
 			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
-		if let Some(view_state) = tree_view_guard.get_mut(&view_identifier) {
-			view_state.Title = title.clone();
+		match tree_view_guard.get_mut(&view_identifier) {
+	Some(view_state) => {
+				view_state.Title = title.clone();
 
-			view_state.Description = description.clone();
-		}
+				view_state.Description = description.clone();
+		
+	},
+
+	None => {}}
 	}
 
 	env.ApplicationHandle
@@ -110,21 +118,25 @@ pub(super) async fn set_tree_view_badge(
 		let mut tree_view_guard =
 			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
 
-		if let Some(view_state) = tree_view_guard.get_mut(&view_identifier) {
-			// Store badge in ViewState
-			if let Some(badge_value) = &badge {
-				let badge_str = badge_value.to_string();
+		match tree_view_guard.get_mut(&view_identifier) {
+	Some(view_state) => {
+				// Store badge in ViewState
+				if let Some(badge_value) = &badge {
+					let badge_str = badge_value.to_string();
 
-				if let Err(e) = view_state.SetBadge(badge_str) {
-					dev_log!(
-						"extensions",
-						"warn: Failed to set badge for view '{}': {}",
-						view_identifier,
-						e
-					);
+					if let Err(e) = view_state.SetBadge(badge_str) {
+						dev_log!(
+							"extensions",
+							"warn: Failed to set badge for view '{}': {}",
+							view_identifier,
+							e
+						);
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 	}
 
 	// Emit to frontend

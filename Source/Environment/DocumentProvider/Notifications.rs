@@ -47,22 +47,25 @@ pub(super) async fn notify_model_added(
 
 	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
-	if let Err(error) = ipc_provider
+	match ipc_provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			"$acceptModelAdded".to_string(),
 			payload,
 		)
-		.await
-	{
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelAdded for \
-			 {}: {}",
-			uri_string,
-			error
-		);
-	}
+		.await {
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send $acceptModelAdded for \
+				 {}: {}",
+				uri_string,
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 /// Builds the `$acceptModelChanged` event body from the workbench state.
@@ -121,22 +124,25 @@ pub(super) async fn notify_model_changed(
 
 	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
-	if let Err(error) = ipc_provider
+	match ipc_provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			"$acceptModelChanged".to_string(),
 			payload,
 		)
-		.await
-	{
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelChanged for \
-			 {}: {}",
-			uri,
-			error
-		);
-	}
+		.await {
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send $acceptModelChanged for \
+				 {}: {}",
+				uri,
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 /// Notifies Cocoon that a document has been saved to disk.
@@ -153,22 +159,25 @@ pub(super) async fn notify_model_saved(
 
 	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
-	if let Err(error) = ipc_provider
+	match ipc_provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
 			payload,
 		)
-		.await
-	{
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelSaved for \
-			 {}: {}",
-			uri,
-			error
-		);
-	}
+		.await {
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send $acceptModelSaved for \
+				 {}: {}",
+				uri,
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 /// Notifies Cocoon that a document has been closed or renamed.
@@ -185,22 +194,25 @@ pub(super) async fn notify_model_removed(
 
 	let ipc_provider:Arc<dyn IPC::Provider::Trait> = environment.Require();
 
-	if let Err(error) = ipc_provider
+	match ipc_provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			"$acceptModelRemoved".to_string(),
 			payload,
 		)
-		.await
-	{
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to send $acceptModelRemoved for \
-			 {}: {}",
-			uri,
-			error
-		);
-	}
+		.await {
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to send $acceptModelRemoved for \
+				 {}: {}",
+				uri,
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 #[cfg(test)]

@@ -70,17 +70,21 @@ pub(crate) async fn Fn(
 		let mut Pipe = WriteHalf;
 
 		while let Some(Frame) = Receiver.recv().await {
-			if let Err(Error) = Pipe.write_all(&Frame).await {
-				crate::dev_log!(
-					"exthost",
-					"warn: [DebugAdapter/server] write failed for session {}: \
-					 {}",
-					WriterSessionID,
-					Error
-				);
+			match Pipe.write_all(&Frame).await {
+	Err(Error) => {
+					crate::dev_log!(
+						"exthost",
+						"warn: [DebugAdapter/server] write failed for session {}: \
+						 {}",
+						WriterSessionID,
+						Error
+					);
 
-				break;
-			}
+					break;
+			
+	},
+
+	Ok(_) => {}}
 
 			let _ = Pipe.flush().await;
 		}
@@ -132,11 +136,15 @@ pub(crate) async fn Fn(
 					break;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Content-Length:") {
-					if let Ok(N) = Rest.trim().parse::<usize>() {
-						ContentLength = N;
-					}
-				}
+				match Trimmed.strip_prefix("Content-Length:") {
+	Some(Rest) => {
+						if let Ok(N) = Rest.trim().parse::<usize>() {
+							ContentLength = N;
+						}
+				
+	},
+
+	None => {}}
 			}
 
 			if ContentLength == 0 {
@@ -145,17 +153,21 @@ pub(crate) async fn Fn(
 
 			let mut Body = vec![0u8; ContentLength];
 
-			if let Err(Error) = Reader.read_exact(&mut Body).await {
-				crate::dev_log!(
-					"exthost",
-					"warn: [DebugAdapter/server] body read failed for session \
-					 {}: {}",
-					ReaderSessionID,
-					Error
-				);
+			match Reader.read_exact(&mut Body).await {
+	Err(Error) => {
+					crate::dev_log!(
+						"exthost",
+						"warn: [DebugAdapter/server] body read failed for session \
+						 {}: {}",
+						ReaderSessionID,
+						Error
+					);
 
-				return;
-			}
+					return;
+			
+	},
+
+	Ok(_) => {}}
 
 			let Parsed:Value =
 				serde_json::from_slice(&Body).unwrap_or(Value::Null);

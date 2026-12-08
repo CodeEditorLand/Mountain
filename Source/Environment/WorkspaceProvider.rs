@@ -95,32 +95,36 @@ fn FindFilesCache()
 /// avoids tracking access order per entry while still keeping memory
 /// bounded under sustained workbench traffic.
 fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
-	if let Ok(mut Guard) = FindFilesCache().lock() {
-		if Guard.len() >= FIND_FILES_CACHE_CAPACITY {
-			let Cutoff = Instant::now() - FIND_FILES_CACHE_TTL;
-
-			Guard.retain(|_, V| V.StoredAt > Cutoff);
-
+	match FindFilesCache().lock() {
+	Ok(mut Guard) => {
 			if Guard.len() >= FIND_FILES_CACHE_CAPACITY {
-				let DropCount = Guard.len() / 2;
+				let Cutoff = Instant::now() - FIND_FILES_CACHE_TTL;
 
-				let StaleKeys:Vec<FindFilesCacheKey> = Guard
-					.iter()
-					.take(DropCount)
-					.map(|(K, _)| K.clone())
-					.collect();
+				Guard.retain(|_, V| V.StoredAt > Cutoff);
 
-				for K in StaleKeys {
-					Guard.remove(&K);
+				if Guard.len() >= FIND_FILES_CACHE_CAPACITY {
+					let DropCount = Guard.len() / 2;
+
+					let StaleKeys:Vec<FindFilesCacheKey> = Guard
+						.iter()
+						.take(DropCount)
+						.map(|(K, _)| K.clone())
+						.collect();
+
+					for K in StaleKeys {
+						Guard.remove(&K);
+					}
 				}
 			}
-		}
 
-		Guard.insert(
-			Key,
-			FindFilesCacheEntry { Result, StoredAt:Instant::now() },
-		);
-	}
+			Guard.insert(
+				Key,
+				FindFilesCacheEntry { Result, StoredAt:Instant::now() },
+			);
+	
+	},
+
+	Err(_) => {}}
 }
 
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
@@ -141,9 +145,13 @@ fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 /// Cache holds for at most `FIND_FILES_CACHE_TTL` anyway, so missing
 /// an invalidation point here is bounded latency, not correctness.
 pub fn ClearFindFilesCache() {
-	if let Ok(mut Guard) = FindFilesCache().lock() {
-		Guard.clear();
-	}
+	match FindFilesCache().lock() {
+	Ok(mut Guard) => {
+			Guard.clear();
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Single-flight registry: keys with a walk currently in progress
@@ -431,15 +439,19 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			RestrictBase:RestrictBase.clone(),
 		};
 
-		if let Some(Cached) = FindFilesCacheGet(&CacheKey) {
-			dev_log!(
-				"workspaces",
-				"[FindFilesInWorkspace] cache hit → {} match(es)",
-				Cached.len()
-			);
+		match FindFilesCacheGet(&CacheKey) {
+	Some(Cached) => {
+				dev_log!(
+					"workspaces",
+					"[FindFilesInWorkspace] cache hit → {} match(es)",
+					Cached.len()
+				);
 
-			return Ok(Cached);
-		}
+				return Ok(Cached);
+		
+	},
+
+	None => {}}
 
 		// Single-flight: if another caller is already walking for this
 		// exact key, register as a follower and await the leader's
@@ -504,9 +516,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		impl Drop for LeaderGuard {
 			fn drop(&mut self) {
 				if !self.Completed {
-					if let Ok(mut Guard) = FindFilesInFlight().lock() {
-						Guard.remove(&self.Key);
-					}
+					match FindFilesInFlight().lock() {
+	Ok(mut Guard) => {
+							Guard.remove(&self.Key);
+					
+	},
+
+	Err(_) => {}}
 
 					self.Notify.notify_waiters();
 				}
@@ -587,30 +603,38 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						Err(_) => Path.to_string_lossy().to_string(),
 					};
 
-					if let Some(Excl) = &ExcludeMatcher {
-						if Excl.is_match(&Relative) {
-							return ignore::WalkState::Continue;
-						}
-					}
+					match &ExcludeMatcher {
+	Some(Excl) => {
+							if Excl.is_match(&Relative) {
+								return ignore::WalkState::Continue;
+							}
+					
+	},
+
+	None => {}}
 
 					if !IncludeMatcher.is_match(&Relative) {
 						return ignore::WalkState::Continue;
 					}
 
-					if let Ok(FileURL) = Url::from_file_path(Path) {
-						let mut Guard = match ResultsArc.lock() {
-							Ok(G) => G,
-							Err(_) => return ignore::WalkState::Quit,
-						};
+					match Url::from_file_path(Path) {
+	Ok(FileURL) => {
+							let mut Guard = match ResultsArc.lock() {
+								Ok(G) => G,
+								Err(_) => return ignore::WalkState::Quit,
+							};
 
-						if Guard.len() < Cap {
-							Guard.push(FileURL);
-						}
+							if Guard.len() < Cap {
+								Guard.push(FileURL);
+							}
 
-						if Guard.len() >= Cap {
-							return ignore::WalkState::Quit;
-						}
-					}
+							if Guard.len() >= Cap {
+								return ignore::WalkState::Quit;
+							}
+					
+	},
+
+	Err(_) => {}}
 
 					ignore::WalkState::Continue
 				})
@@ -645,9 +669,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// followers see `Completed=true` and skip the drop-time
 		// fallback path.
 		{
-			if let Ok(mut Guard) = FindFilesInFlight().lock() {
-				Guard.remove(&CacheKey);
-			}
+			match FindFilesInFlight().lock() {
+	Ok(mut Guard) => {
+					Guard.remove(&CacheKey);
+			
+	},
+
+	Err(_) => {}}
 
 			Leader.Notify.notify_waiters();
 
@@ -778,19 +806,21 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			let IsOpen = DocumentMirror.Get(&URIString).is_some();
 
 			if !IsOpen {
-				if let Err(Error) =
-					ApplyEditsToDisk(&URIString, &TextEdits).await
-				{
-					AnyFailure = true;
+				match ApplyEditsToDisk(&URIString, &TextEdits).await {
+	Err(Error) => {
+						AnyFailure = true;
 
-					dev_log!(
-						"workspaces",
-						"warn: [WorkspaceEditApplier] on-disk apply failed \
-						 for {}: {}",
-						URIString,
-						Error
-					);
-				}
+						dev_log!(
+							"workspaces",
+							"warn: [WorkspaceEditApplier] on-disk apply failed \
+							 for {}: {}",
+							URIString,
+							Error
+						);
+				
+	},
+
+	Ok(_) => {}}
 			}
 		}
 
@@ -1030,23 +1060,31 @@ fn HexDigit(Byte:u8) -> Option<u8> {
 ///     VS Code's `RelativePattern`).
 ///   - Object whose `value` field is a string: legacy serialised form.
 fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
-	if let Some(S) = Pattern.as_str() {
-		return Some(S.to_string());
-	}
+	match Pattern.as_str() {
+	Some(S) => {
+			return Some(S.to_string());
+	
+	},
 
-	if let Some(Obj) = Pattern.as_object() {
-		if let Some(P) = Obj.get("pattern").and_then(Value::as_str) {
-			return Some(P.to_string());
-		}
+	None => {}}
 
-		if let Some(P) = Obj.get("value").and_then(Value::as_str) {
-			return Some(P.to_string());
-		}
+	match Pattern.as_object() {
+	Some(Obj) => {
+			if let Some(P) = Obj.get("pattern").and_then(Value::as_str) {
+				return Some(P.to_string());
+			}
 
-		if let Some(P) = Obj.get("Pattern").and_then(Value::as_str) {
-			return Some(P.to_string());
-		}
-	}
+			if let Some(P) = Obj.get("value").and_then(Value::as_str) {
+				return Some(P.to_string());
+			}
+
+			if let Some(P) = Obj.get("Pattern").and_then(Value::as_str) {
+				return Some(P.to_string());
+			}
+	
+	},
+
+	None => {}}
 
 	None
 }
@@ -1058,31 +1096,39 @@ fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 	let Obj = Pattern.as_object()?;
 
-	if let Some(B) = Obj.get("base").and_then(Value::as_str) {
-		return Some(B.to_string());
-	}
+	match Obj.get("base").and_then(Value::as_str) {
+	Some(B) => {
+			return Some(B.to_string());
+	
+	},
 
-	if let Some(B) = Obj.get("baseUri") {
-		if let Some(S) = B.as_str() {
-			if let Some(Stripped) = S.strip_prefix("file://") {
-				return Some(Stripped.to_string());
+	None => {}}
+
+	match Obj.get("baseUri") {
+	Some(B) => {
+			if let Some(S) = B.as_str() {
+				if let Some(Stripped) = S.strip_prefix("file://") {
+					return Some(Stripped.to_string());
+				}
+
+				return Some(S.to_string());
 			}
 
-			return Some(S.to_string());
-		}
+			if let Some(P) =
+				B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
+			{
+				return Some(P.to_string());
+			}
 
-		if let Some(P) =
-			B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
-		{
-			return Some(P.to_string());
-		}
+			if let Some(P) =
+				B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
+			{
+				return Some(P.to_string());
+			}
+	
+	},
 
-		if let Some(P) =
-			B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
-		{
-			return Some(P.to_string());
-		}
-	}
+	None => {}}
 
 	None
 }

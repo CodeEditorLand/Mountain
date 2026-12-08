@@ -205,47 +205,51 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.SourceControlManagementProviders
 			.lock();
 
-		if let Some(Provider) = ProvidersGuard.get_mut(&ProviderHandle) {
-			if let Some(count) = UpdateData.Count {
-				Provider.Count = Some(count);
-			}
-
-			if let Some(value) = UpdateData.InputBoxValue {
-				if let Some(input_box) = &mut Provider.InputBox {
-					input_box.Value = value;
+		match ProvidersGuard.get_mut(&ProviderHandle) {
+	Some(Provider) => {
+				if let Some(count) = UpdateData.Count {
+					Provider.Count = Some(count);
 				}
-			}
 
-			if let Some(placeholder) = UpdateData.InputBoxPlaceholder {
-				if let Some(input_box) = &mut Provider.InputBox {
-					input_box.Placeholder = Some(placeholder);
-				}
-			}
-
-			if let Some(template) = UpdateData.CommitTemplate {
-				Provider.CommitTemplate = Some(template);
-			}
-
-			if let Some(cmd) = UpdateData.AcceptInputCommand {
-				Provider.AcceptInputCommand = Some(cmd);
-			}
-
-			let ProviderClone = Provider.clone();
-
-			// Release lock before emitting
-			drop(ProvidersGuard);
-
-			self.ApplicationHandle
-				.emit(
-					SkyEvent::Enum::SCMProviderChanged.AsStr(),
-					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
-				)
-				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction {
-						Reason:Error.to_string(),
+				if let Some(value) = UpdateData.InputBoxValue {
+					if let Some(input_box) = &mut Provider.InputBox {
+						input_box.Value = value;
 					}
-				})?;
-		}
+				}
+
+				if let Some(placeholder) = UpdateData.InputBoxPlaceholder {
+					if let Some(input_box) = &mut Provider.InputBox {
+						input_box.Placeholder = Some(placeholder);
+					}
+				}
+
+				if let Some(template) = UpdateData.CommitTemplate {
+					Provider.CommitTemplate = Some(template);
+				}
+
+				if let Some(cmd) = UpdateData.AcceptInputCommand {
+					Provider.AcceptInputCommand = Some(cmd);
+				}
+
+				let ProviderClone = Provider.clone();
+
+				// Release lock before emitting
+				drop(ProvidersGuard);
+
+				self.ApplicationHandle
+					.emit(
+						SkyEvent::Enum::SCMProviderChanged.AsStr(),
+						json!({ "handle": ProviderHandle, "provider": ProviderClone }),
+					)
+					.map_err(|Error| {
+						Common::Enum::UserInterfaceInteraction {
+							Reason:Error.to_string(),
+						}
+					})?;
+		
+	},
+
+	None => {}}
 
 		Ok(())
 	}
@@ -275,42 +279,47 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.SourceControlManagementGroups
 			.lock();
 
-		if let Some(ProviderGroups) = GroupsGuard.get_mut(&ProviderHandle) {
-			let Group = ProviderGroups
-				.entry(GroupData.GroupID.clone())
-				.or_insert_with(|| {
-					Group::Struct {
-						ProviderHandle,
-						Identifier:GroupData.GroupID.clone(),
-						Label:GroupData.Label.clone(),
-					}
-				});
+		match GroupsGuard.get_mut(&ProviderHandle) {
+	Some(ProviderGroups) => {
+				let Group = ProviderGroups
+					.entry(GroupData.GroupID.clone())
+					.or_insert_with(|| {
+						Group::Struct {
+							ProviderHandle,
+							Identifier:GroupData.GroupID.clone(),
+							Label:GroupData.Label.clone(),
+						}
+					});
 
-			Group.Label = GroupData.Label;
+				Group.Label = GroupData.Label;
 
-			let GroupClone = Group.clone();
+				let GroupClone = Group.clone();
 
-			// Release lock before emitting
-			drop(GroupsGuard);
+				// Release lock before emitting
+				drop(GroupsGuard);
 
-			self.ApplicationHandle
-				.emit(
-					SkyEvent::Enum::SCMGroupChanged.AsStr(),
-					json!({ "providerHandle": ProviderHandle, "group": GroupClone }),
-				)
-				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction {
-						Reason:Error.to_string(),
-					}
-				})?;
-		} else {
-			dev_log!(
-				"extensions",
-				"warn: [SourceControlManagementProvider] Received group \
-				 update for unknown provider handle: {}",
-				ProviderHandle
-			);
-		}
+				self.ApplicationHandle
+					.emit(
+						SkyEvent::Enum::SCMGroupChanged.AsStr(),
+						json!({ "providerHandle": ProviderHandle, "group": GroupClone }),
+					)
+					.map_err(|Error| {
+						Common::Enum::UserInterfaceInteraction {
+							Reason:Error.to_string(),
+						}
+					})?;
+		
+	},
+
+	None => {
+				dev_log!(
+					"extensions",
+					"warn: [SourceControlManagementProvider] Received group \
+					 update for unknown provider handle: {}",
+					ProviderHandle
+				);
+		
+	}}
 
 		Ok(())
 	}
@@ -339,25 +348,29 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.SourceControlManagementProviders
 			.lock();
 
-		if let Some(Provider) = ProvidersGuard.get_mut(&ProviderHandle) {
-			Provider.InputBox = Some(InputBoxData);
+		match ProvidersGuard.get_mut(&ProviderHandle) {
+	Some(Provider) => {
+				Provider.InputBox = Some(InputBoxData);
 
-			let ProviderClone = Provider.clone();
+				let ProviderClone = Provider.clone();
 
-			// Release lock before emitting
-			drop(ProvidersGuard);
+				// Release lock before emitting
+				drop(ProvidersGuard);
 
-			self.ApplicationHandle
-				.emit(
-					SkyEvent::Enum::SCMProviderChanged.AsStr(),
-					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
-				)
-				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction {
-						Reason:Error.to_string(),
-					}
-				})?;
-		}
+				self.ApplicationHandle
+					.emit(
+						SkyEvent::Enum::SCMProviderChanged.AsStr(),
+						json!({ "handle": ProviderHandle, "provider": ProviderClone }),
+					)
+					.map_err(|Error| {
+						Common::Enum::UserInterfaceInteraction {
+							Reason:Error.to_string(),
+						}
+					})?;
+		
+	},
+
+	None => {}}
 
 		Ok(())
 	}

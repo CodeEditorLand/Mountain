@@ -175,23 +175,28 @@ impl MountainEnvironment {
 		// TODO: implement proper health check when AirClient wrapper supports
 		// &mut self for health_check RPC. MountainEnvironment stores an
 		// immutable reference, so this is blocked on the wrapper integration.
-		if let Some(_AirClient) = &self.AirClient {
-			// For now, assume Air is available if the client exists
-			dev_log!(
-				"lifecycle",
-				"[MountainEnvironment] Air client configured (health check \
-				 disabled pending integration)"
-			);
+		match &self.AirClient {
+	Some(_AirClient) => {
+				// For now, assume Air is available if the client exists
+				dev_log!(
+					"lifecycle",
+					"[MountainEnvironment] Air client configured (health check \
+					 disabled pending integration)"
+				);
 
-			true
-		} else {
-			dev_log!(
-				"lifecycle",
-				"[MountainEnvironment] No Air client configured"
-			);
+				true
+		
+	},
 
-			false
-		}
+	None => {
+				dev_log!(
+					"lifecycle",
+					"[MountainEnvironment] No Air client configured"
+				);
+
+				false
+		
+	}}
 	}
 
 	/// Returns `false` unconditionally when Air integration is disabled.
@@ -259,18 +264,20 @@ impl MountainEnvironment {
 							match serde_json::from_str::<Value>(&content) {
 								Ok(mut package_json) => {
 									// Add extension location information
-									if let Some(obj) =
-										package_json.as_object_mut()
-									{
-										obj.insert(
-											"ExtensionLocation".to_string(),
-											Value::String(
-												entry_path
-													.to_string_lossy()
-													.to_string(),
-											),
-										);
-									}
+									match package_json.as_object_mut() {
+	Some(obj) => {
+											obj.insert(
+												"ExtensionLocation".to_string(),
+												Value::String(
+													entry_path
+														.to_string_lossy()
+														.to_string(),
+												),
+											);
+									
+	},
+
+	None => {}}
 
 									extensions.push(package_json);
 
@@ -344,11 +351,13 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 
 		// Scan each extension directory
 		for path in ScanPaths {
-			if let Ok(mut scan_result) =
-				self.ScanExtensionDirectory(&path).await
-			{
-				extensions.append(&mut scan_result);
-			}
+			match self.ScanExtensionDirectory(&path).await {
+	Ok(mut scan_result) => {
+					extensions.append(&mut scan_result);
+			
+	},
+
+	Err(_) => {}}
 		}
 
 		// Update ApplicationState with scanned extensions
@@ -459,88 +468,93 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 			.ScannedExtensions
 			.lock();
 
-		if let Some(extension_dto) = ScannedExtensionsGuard.get(&id) {
-			// Convert ExtensionDescriptionStateDTO back to JSON Value
-			let mut extension_value = serde_json::Map::new();
+		match ScannedExtensionsGuard.get(&id) {
+	Some(extension_dto) => {
+				// Convert ExtensionDescriptionStateDTO back to JSON Value
+				let mut extension_value = serde_json::Map::new();
 
-			extension_value.insert(
-				"Identifier".to_string(),
-				extension_dto.Identifier.clone(),
-			);
+				extension_value.insert(
+					"Identifier".to_string(),
+					extension_dto.Identifier.clone(),
+				);
 
-			extension_value.insert(
-				"Name".to_string(),
-				Value::String(extension_dto.Name.clone()),
-			);
+				extension_value.insert(
+					"Name".to_string(),
+					Value::String(extension_dto.Name.clone()),
+				);
 
-			extension_value.insert(
-				"Version".to_string(),
-				Value::String(extension_dto.Version.clone()),
-			);
+				extension_value.insert(
+					"Version".to_string(),
+					Value::String(extension_dto.Version.clone()),
+				);
 
-			extension_value.insert(
-				"Publisher".to_string(),
-				Value::String(extension_dto.Publisher.clone()),
-			);
+				extension_value.insert(
+					"Publisher".to_string(),
+					Value::String(extension_dto.Publisher.clone()),
+				);
 
-			extension_value
-				.insert("Engines".to_string(), extension_dto.Engines.clone());
-
-			if let Some(main) = &extension_dto.Main {
 				extension_value
-					.insert("Main".to_string(), Value::String(main.clone()));
-			}
+					.insert("Engines".to_string(), extension_dto.Engines.clone());
 
-			if let Some(browser) = &extension_dto.Browser {
-				extension_value.insert(
-					"Browser".to_string(),
-					Value::String(browser.clone()),
-				);
-			}
+				if let Some(main) = &extension_dto.Main {
+					extension_value
+						.insert("Main".to_string(), Value::String(main.clone()));
+				}
 
-			if let Some(module_type) = &extension_dto.ModuleType {
-				extension_value.insert(
-					"ModuleType".to_string(),
-					Value::String(module_type.clone()),
-				);
-			}
+				if let Some(browser) = &extension_dto.Browser {
+					extension_value.insert(
+						"Browser".to_string(),
+						Value::String(browser.clone()),
+					);
+				}
 
-			extension_value.insert(
-				"IsBuiltin".to_string(),
-				Value::Bool(extension_dto.IsBuiltin),
-			);
-
-			extension_value.insert(
-				"IsUnderDevelopment".to_string(),
-				Value::Bool(extension_dto.IsUnderDevelopment),
-			);
-
-			extension_value.insert(
-				"ExtensionLocation".to_string(),
-				extension_dto.ExtensionLocation.clone(),
-			);
-
-			if let Some(activation_events) = &extension_dto.ActivationEvents {
-				let events:Vec<Value> = activation_events
-					.iter()
-					.map(|e| Value::String(e.clone()))
-					.collect();
+				if let Some(module_type) = &extension_dto.ModuleType {
+					extension_value.insert(
+						"ModuleType".to_string(),
+						Value::String(module_type.clone()),
+					);
+				}
 
 				extension_value.insert(
-					"ActivationEvents".to_string(),
-					Value::Array(events),
+					"IsBuiltin".to_string(),
+					Value::Bool(extension_dto.IsBuiltin),
 				);
-			}
 
-			if let Some(contributes) = &extension_dto.Contributes {
-				extension_value
-					.insert("Contributes".to_string(), contributes.clone());
-			}
+				extension_value.insert(
+					"IsUnderDevelopment".to_string(),
+					Value::Bool(extension_dto.IsUnderDevelopment),
+				);
 
-			Ok(Some(Value::Object(extension_value)))
-		} else {
-			Ok(None)
-		}
+				extension_value.insert(
+					"ExtensionLocation".to_string(),
+					extension_dto.ExtensionLocation.clone(),
+				);
+
+				if let Some(activation_events) = &extension_dto.ActivationEvents {
+					let events:Vec<Value> = activation_events
+						.iter()
+						.map(|e| Value::String(e.clone()))
+						.collect();
+
+					extension_value.insert(
+						"ActivationEvents".to_string(),
+						Value::Array(events),
+					);
+				}
+
+				if let Some(contributes) = &extension_dto.Contributes {
+					extension_value
+						.insert("Contributes".to_string(), contributes.clone());
+				}
+
+				Ok(Some(Value::Object(extension_value)))
+		
+	},
+
+	None => {
+				Ok(None)
+		
+	}}
 	}
 }
 

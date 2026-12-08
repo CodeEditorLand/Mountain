@@ -18,18 +18,22 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.output()
 				.await;
 
-			if let Ok(O) = Out {
-				let Pids = String::from_utf8_lossy(&O.stdout);
+			match Out {
+	Ok(O) => {
+					let Pids = String::from_utf8_lossy(&O.stdout);
 
-				for Pid in Pids.split_whitespace() {
-					if let Ok(P) = Pid.parse::<u32>() {
-						let _ = tokio::process::Command::new("kill")
-							.args(["-9", &P.to_string()])
-							.status()
-							.await;
+					for Pid in Pids.split_whitespace() {
+						if let Ok(P) = Pid.parse::<u32>() {
+							let _ = tokio::process::Command::new("kill")
+								.args(["-9", &P.to_string()])
+								.status()
+								.await;
+						}
 					}
-				}
-			}
+			
+	},
+
+	Err(_) => {}}
 		}
 	}
 

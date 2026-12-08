@@ -73,35 +73,38 @@ pub(super) async fn open_document(
 	dev_log!("model", "[DocumentProvider] Opening document: {}", uri);
 
 	// First, check if the document is already open.
-	if let Some(existing_document) = environment
+	match environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
 		.lock()
-		.get(uri.as_str())
-	{
-		dev_log!(
-			"model",
-			"[DocumentProvider] Document {} is already open.",
-			uri
-		);
-
-		// Focus the tab that already holds the document instead of
-		// announcing it as newly opened.
-		let (Channel, Payload) = already_open_event(&uri);
-
-		if let Err(error) = LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
+		.get(uri.as_str()) {
+	Some(existing_document) => {
 			dev_log!(
 				"model",
-				"error: [DocumentProvider] Failed to emit document \
-				 focus event: {}",
-				error
+				"[DocumentProvider] Document {} is already open.",
+				uri
 			);
-		}
 
-		return Ok(existing_document.URI.clone());
-	}
+			// Focus the tab that already holds the document instead of
+			// announcing it as newly opened.
+			let (Channel, Payload) = already_open_event(&uri);
+
+			if let Err(error) = LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
+				dev_log!(
+					"model",
+					"error: [DocumentProvider] Failed to emit document \
+					 focus event: {}",
+					error
+				);
+			}
+
+			return Ok(existing_document.URI.clone());
+	
+	},
+
+	None => {}}
 
 	// Resolve the content based on the URI scheme.
 	let file_content = if let Some(c) = content {
@@ -178,17 +181,21 @@ pub(super) async fn open_document(
 		.lock()
 		.insert(uri.to_string(), new_document);
 
-	if let Err(error) = LogSkyEmit(
+	match LogSkyEmit(
 		&environment.ApplicationHandle,
 		SkyEvent::Enum::DocumentsOpen.AsStr(),
 		dto_for_notification.clone(),
 	) {
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to emit document open event: {}",
-			error
-		);
-	}
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to emit document open event: {}",
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	crate::Environment::DocumentProvider::Notifications::notify_model_added(
 		environment,

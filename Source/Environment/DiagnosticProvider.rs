@@ -194,18 +194,22 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// signals to over- or under-count when triaging "Problems panel
 		// shows count but no items"; without LogSkyEmit the channel was
 		// invisible.
-		if let Err(Error) = LogSkyEmit(
+		match LogSkyEmit(
 			&self.ApplicationHandle,
 			SkyEvent::Enum::DiagnosticsChanged.AsStr(),
 			EventPayload,
 		) {
-			dev_log!(
-				"extensions",
-				"error: [DiagnosticProvider] Failed to emit \
-				 'diagnostics_changed': {}",
-				Error
-			);
-		}
+	Err(Error) => {
+				dev_log!(
+					"extensions",
+					"error: [DiagnosticProvider] Failed to emit \
+					 'diagnostics_changed': {}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		dev_log!(
 			"extensions",
@@ -261,18 +265,22 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				"changedURIs": ChangedEntries,
 			});
 
-			if let Err(Error) = LogSkyEmit(
+			match LogSkyEmit(
 				&self.ApplicationHandle,
 				SkyEvent::Enum::DiagnosticsChanged.AsStr(),
 				EventPayload,
 			) {
-				dev_log!(
-					"extensions",
-					"error: [DiagnosticProvider] Failed to emit \
-					 'diagnostics_changed' on clear: {}",
-					Error
-				);
-			}
+	Err(Error) => {
+					dev_log!(
+						"extensions",
+						"error: [DiagnosticProvider] Failed to emit \
+						 'diagnostics_changed' on clear: {}",
+						Error
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		Ok(())
@@ -314,25 +322,30 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			Vec<MarkerDataDTO>,
 		> = std::collections::HashMap::new();
 
-		if let Some(FilterKey) = FilterURIKey {
-			for OwnerMap in &Snapshot {
-				if let Some(Markers) = OwnerMap.get(&FilterKey) {
-					ResultMap
-						.entry(FilterKey.clone())
-						.or_default()
-						.extend(Markers.clone());
+		match FilterURIKey {
+	Some(FilterKey) => {
+				for OwnerMap in &Snapshot {
+					if let Some(Markers) = OwnerMap.get(&FilterKey) {
+						ResultMap
+							.entry(FilterKey.clone())
+							.or_default()
+							.extend(Markers.clone());
+					}
 				}
-			}
-		} else {
-			for OwnerMap in &Snapshot {
-				for (URIKey, Markers) in OwnerMap.iter() {
-					ResultMap
-						.entry(URIKey.clone())
-						.or_default()
-						.extend(Markers.clone());
+		
+	},
+
+	None => {
+				for OwnerMap in &Snapshot {
+					for (URIKey, Markers) in OwnerMap.iter() {
+						ResultMap
+							.entry(URIKey.clone())
+							.or_default()
+							.extend(Markers.clone());
+					}
 				}
-			}
-		}
+		
+	}}
 
 		let ResultList:Vec<(String, Vec<MarkerDataDTO>)> =
 			ResultMap.into_iter().collect();

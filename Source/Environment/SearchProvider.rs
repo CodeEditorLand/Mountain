@@ -388,14 +388,17 @@ impl Sink for PerFileSink {
 		})?;
 
 		// Find the entry for our file, or create it if it's the first match.
-		if let Some(FileMatch) =
-			ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI)
-		{
-			FileMatch.matches.push(NewMatch);
-		} else {
-			ResultsGuard
-				.push(FileMatch { resource:FileURI, matches:vec![NewMatch] });
-		}
+		match ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI) {
+	Some(FileMatch) => {
+				FileMatch.matches.push(NewMatch);
+		
+	},
+
+	None => {
+				ResultsGuard
+					.push(FileMatch { resource:FileURI, matches:vec![NewMatch] });
+		
+	}}
 
 		// Continue searching
 		Ok(true)
@@ -513,135 +516,143 @@ impl Search::Provider::Trait for MountainEnvironment {
 					break;
 				}
 
-				if let Ok(FolderPath) = Folder.URI.to_file_path() {
-					let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
+				match Folder.URI.to_file_path() {
+	Ok(FolderPath) => {
+						let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
 
-					// Hidden files: off by default unless caller opts in.
-					WalkBuilderInst.hidden(!IncludeHidden);
+						// Hidden files: off by default unless caller opts in.
+						WalkBuilderInst.hidden(!IncludeHidden);
 
-					// Symlinks: follow by default.
-					WalkBuilderInst.follow_links(FollowSymlinks);
+						// Symlinks: follow by default.
+						WalkBuilderInst.follow_links(FollowSymlinks);
 
-					let Walker = WalkBuilderInst.build_parallel();
+						let Walker = WalkBuilderInst.build_parallel();
 
-					let Matcher = WalkMatcher.clone();
+						let Matcher = WalkMatcher.clone();
 
-					let AllMatchesWalker = AllMatchesRef.clone();
-
-					let IncludePatterns = IncludePatterns.clone();
-
-					let ExcludePatterns = ExcludePatterns.clone();
-
-					let FolderPathClone = FolderPath.clone();
-
-					let CancelFlag = CancelFlag.clone();
-
-					Walker.run(move || {
-						let mut Searcher =
-							SearcherBuilder::new().line_number(true).build();
-
-						let Matcher = Matcher.clone();
-
-						let AllMatches = AllMatchesWalker.clone();
+						let AllMatchesWalker = AllMatchesRef.clone();
 
 						let IncludePatterns = IncludePatterns.clone();
 
 						let ExcludePatterns = ExcludePatterns.clone();
 
-						let FolderPath = FolderPathClone.clone();
+						let FolderPathClone = FolderPath.clone();
 
 						let CancelFlag = CancelFlag.clone();
 
-						Box::new(move |EntryResult| {
-							// Cancelled via search:cancel - stop all walker
-							// threads.
-							if CancelFlag.as_ref().is_some_and(|F| {
-								F.load(std::sync::atomic::Ordering::Relaxed)
-							}) {
-								return ignore::WalkState::Quit;
-							}
+						Walker.run(move || {
+							let mut Searcher =
+								SearcherBuilder::new().line_number(true).build();
 
-							// Bail early if we've already hit the result cap.
-							{
-								let Guard = AllMatches
-									.lock()
-									.unwrap_or_else(|e| e.into_inner());
+							let Matcher = Matcher.clone();
 
-								if Guard.len() >= MaxResults {
+							let AllMatches = AllMatchesWalker.clone();
+
+							let IncludePatterns = IncludePatterns.clone();
+
+							let ExcludePatterns = ExcludePatterns.clone();
+
+							let FolderPath = FolderPathClone.clone();
+
+							let CancelFlag = CancelFlag.clone();
+
+							Box::new(move |EntryResult| {
+								// Cancelled via search:cancel - stop all walker
+								// threads.
+								if CancelFlag.as_ref().is_some_and(|F| {
+									F.load(std::sync::atomic::Ordering::Relaxed)
+								}) {
 									return ignore::WalkState::Quit;
 								}
-							}
 
-							if let Ok(Entry) = EntryResult {
-								if Entry
-									.file_type()
-									.map_or(false, |ft| ft.is_file())
+								// Bail early if we've already hit the result cap.
 								{
-									let EntryPath = Entry.path();
+									let Guard = AllMatches
+										.lock()
+										.unwrap_or_else(|e| e.into_inner());
 
-									// Apply include/exclude glob patterns
-									// relative
-									// to the workspace folder so `**/*.ts`
-									// matches
-									// nested files without requiring absolute
-									// paths.
-									let RelPath = EntryPath
-										.strip_prefix(&FolderPath)
-										.unwrap_or(EntryPath)
-										.to_string_lossy();
-
-									// Exclude takes priority over include.
-									if !ExcludePatterns.is_empty()
-										&& ExcludePatterns
-											.iter()
-											.any(|P| P.is_match(&*RelPath))
-									{
-										return ignore::WalkState::Continue;
-									}
-
-									if !IncludePatterns.is_empty()
-										&& !IncludePatterns
-											.iter()
-											.any(|P| P.is_match(&*RelPath))
-									{
-										return ignore::WalkState::Continue;
-									}
-
-									let Sink = PerFileSink {
-										path:EntryPath.to_path_buf(),
-										results:AllMatches.clone(),
-										matcher:Matcher.clone(),
-									};
-
-									if let Err(Error) = Searcher
-										.search_path(&Matcher, EntryPath, Sink)
-									{
-										dev_log!(
-											"search",
-											"warn: [SearchProvider] Error \
-											 searching path {}: {}",
-											EntryPath.display(),
-											Error
-										);
+									if Guard.len() >= MaxResults {
+										return ignore::WalkState::Quit;
 									}
 								}
-							}
 
-							ignore::WalkState::Continue
-						})
-					});
-				}
+								if let Ok(Entry) = EntryResult {
+									if Entry
+										.file_type()
+										.map_or(false, |ft| ft.is_file())
+									{
+										let EntryPath = Entry.path();
+
+										// Apply include/exclude glob patterns
+										// relative
+										// to the workspace folder so `**/*.ts`
+										// matches
+										// nested files without requiring absolute
+										// paths.
+										let RelPath = EntryPath
+											.strip_prefix(&FolderPath)
+											.unwrap_or(EntryPath)
+											.to_string_lossy();
+
+										// Exclude takes priority over include.
+										if !ExcludePatterns.is_empty()
+											&& ExcludePatterns
+												.iter()
+												.any(|P| P.is_match(&*RelPath))
+										{
+											return ignore::WalkState::Continue;
+										}
+
+										if !IncludePatterns.is_empty()
+											&& !IncludePatterns
+												.iter()
+												.any(|P| P.is_match(&*RelPath))
+										{
+											return ignore::WalkState::Continue;
+										}
+
+										let Sink = PerFileSink {
+											path:EntryPath.to_path_buf(),
+											results:AllMatches.clone(),
+											matcher:Matcher.clone(),
+										};
+
+										if let Err(Error) = Searcher
+											.search_path(&Matcher, EntryPath, Sink)
+										{
+											dev_log!(
+												"search",
+												"warn: [SearchProvider] Error \
+												 searching path {}: {}",
+												EntryPath.display(),
+												Error
+											);
+										}
+									}
+								}
+
+								ignore::WalkState::Continue
+							})
+						});
+				
+	},
+
+	Err(_) => {}}
 			}
 		})
 		.await;
 
-		if let Err(Error) = WalkResult {
-			dev_log!(
-				"search",
-				"warn: [SearchProvider] search walk task failed: {}",
-				Error
-			);
-		}
+		match WalkResult {
+	Err(Error) => {
+				dev_log!(
+					"search",
+					"warn: [SearchProvider] search walk task failed: {}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		let FinalMatches =
 			AllMatches.lock().unwrap_or_else(|e| e.into_inner()).clone();

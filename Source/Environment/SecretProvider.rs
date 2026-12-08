@@ -104,30 +104,34 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		#[cfg(feature = "AirIntegration")]
 		{
-			if let Some(AirClient) = &self.AirClient {
-				if IsAirAvailable(AirClient).await {
-					dev_log!(
-						"storage-verbose",
-						"[SecretProvider] Delegating GetSecret to Air service \
-						 for key: '{}'",
-						Key
-					);
+			match &self.AirClient {
+	Some(AirClient) => {
+					if IsAirAvailable(AirClient).await {
+						dev_log!(
+							"storage-verbose",
+							"[SecretProvider] Delegating GetSecret to Air service \
+							 for key: '{}'",
+							Key
+						);
 
-					return GetSecretFromAir(
-						AirClient,
-						ExtensionIdentifier.clone(),
-						Key,
-					)
-					.await;
-				} else {
-					dev_log!(
-						"storage",
-						"warn: [SecretProvider] Air client unavailable, \
-						 falling back to local keyring for key: '{}'",
-						Key
-					);
-				}
-			}
+						return GetSecretFromAir(
+							AirClient,
+							ExtensionIdentifier.clone(),
+							Key,
+						)
+						.await;
+					} else {
+						dev_log!(
+							"storage",
+							"warn: [SecretProvider] Air client unavailable, \
+							 falling back to local keyring for key: '{}'",
+							Key
+						);
+					}
+			
+	},
+
+	None => {}}
 		}
 
 		dev_log!(
@@ -198,31 +202,35 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		#[cfg(feature = "AirIntegration")]
 		{
-			if let Some(AirClient) = &self.AirClient {
-				if IsAirAvailable(AirClient).await {
-					dev_log!(
-						"storage-verbose",
-						"[SecretProvider] Delegating StoreSecret to Air \
-						 service for key: '{}'",
-						Key
-					);
+			match &self.AirClient {
+	Some(AirClient) => {
+					if IsAirAvailable(AirClient).await {
+						dev_log!(
+							"storage-verbose",
+							"[SecretProvider] Delegating StoreSecret to Air \
+							 service for key: '{}'",
+							Key
+						);
 
-					return StoreSecretToAir(
-						AirClient,
-						ExtensionIdentifier.clone(),
-						Key,
-						Value,
-					)
-					.await;
-				} else {
-					dev_log!(
-						"storage",
-						"warn: [SecretProvider] Air client unavailable, \
-						 falling back to local keyring for key: '{}'",
-						Key
-					);
-				}
-			}
+						return StoreSecretToAir(
+							AirClient,
+							ExtensionIdentifier.clone(),
+							Key,
+							Value,
+						)
+						.await;
+					} else {
+						dev_log!(
+							"storage",
+							"warn: [SecretProvider] Air client unavailable, \
+							 falling back to local keyring for key: '{}'",
+							Key
+						);
+					}
+			
+	},
+
+	None => {}}
 		}
 
 		dev_log!(
@@ -283,30 +291,34 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		#[cfg(feature = "AirIntegration")]
 		{
-			if let Some(AirClient) = &self.AirClient {
-				if IsAirAvailable(AirClient).await {
-					dev_log!(
-						"storage-verbose",
-						"[SecretProvider] Delegating DeleteSecret to Air \
-						 service for key: '{}'",
-						Key
-					);
+			match &self.AirClient {
+	Some(AirClient) => {
+					if IsAirAvailable(AirClient).await {
+						dev_log!(
+							"storage-verbose",
+							"[SecretProvider] Delegating DeleteSecret to Air \
+							 service for key: '{}'",
+							Key
+						);
 
-					return DeleteSecretFromAir(
-						AirClient,
-						ExtensionIdentifier.clone(),
-						Key,
-					)
-					.await;
-				} else {
-					dev_log!(
-						"storage",
-						"warn: [SecretProvider] Air client unavailable, \
-						 falling back to local keyring for key: '{}'",
-						Key
-					);
-				}
-			}
+						return DeleteSecretFromAir(
+							AirClient,
+							ExtensionIdentifier.clone(),
+							Key,
+						)
+						.await;
+					} else {
+						dev_log!(
+							"storage",
+							"warn: [SecretProvider] Air client unavailable, \
+							 falling back to local keyring for key: '{}'",
+							Key
+						);
+					}
+			
+	},
+
+	None => {}}
 		}
 
 		dev_log!(

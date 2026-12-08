@@ -26,35 +26,38 @@ pub(super) async fn get_matching_provider(
 		environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
 	// Derive language: prefer DocumentState record, fall back to URI extension.
-	let LanguageID:String = if let Some(Document) =
-		open_documents.get(document_uri.as_str())
-	{
-		Document.LanguageIdentifier.clone()
-	} else {
-		// Document not yet opened via model:open - infer from file extension.
-		document_uri
-			.path()
-			.split('.')
-			.next_back()
-			.map(|Ext| {
-				match Ext {
-					"rs" => "rust",
-					"ts" | "tsx" => "typescript",
-					"js" | "jsx" | "mjs" | "cjs" => "javascript",
-					"json" | "jsonc" => "json",
-					"toml" => "toml",
-					"yaml" | "yml" => "yaml",
-					"md" => "markdown",
-					"py" => "python",
-					"go" => "go",
-					"c" | "h" => "c",
-					"cpp" | "cc" | "cxx" | "hpp" => "cpp",
-					Other => Other,
-				}
-			})
-			.unwrap_or("plaintext")
-			.to_string()
-	};
+	let LanguageID:String = match open_documents.get(document_uri.as_str()) {
+	Some(Document) => {
+			Document.LanguageIdentifier.clone()
+	
+	},
+
+	None => {
+			// Document not yet opened via model:open - infer from file extension.
+			document_uri
+				.path()
+				.split('.')
+				.next_back()
+				.map(|Ext| {
+					match Ext {
+						"rs" => "rust",
+						"ts" | "tsx" => "typescript",
+						"js" | "jsx" | "mjs" | "cjs" => "javascript",
+						"json" | "jsonc" => "json",
+						"toml" => "toml",
+						"yaml" | "yml" => "yaml",
+						"md" => "markdown",
+						"py" => "python",
+						"go" => "go",
+						"c" | "h" => "c",
+						"cpp" | "cc" | "cxx" | "hpp" => "cpp",
+						Other => Other,
+					}
+				})
+				.unwrap_or("plaintext")
+				.to_string()
+	
+	}};
 
 	for Provider in providers.values() {
 		if Provider.ProviderType != feature_type {
@@ -97,11 +100,16 @@ pub(super) async fn get_matching_provider(
 						})
 					})
 					.unwrap_or(false)
-		} else if let Some(LangStr) = Provider.Selector.as_str() {
-			LangStr == &LanguageID || LangStr == "*"
-		} else {
-			false
-		};
+		} else match Provider.Selector.as_str() {
+	Some(LangStr) => {
+				LangStr == &LanguageID || LangStr == "*"
+		
+	},
+
+	None => {
+				false
+		
+	}};
 
 		if Matched {
 			return Ok(Some(Provider.clone()));

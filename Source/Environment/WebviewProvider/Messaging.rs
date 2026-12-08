@@ -51,49 +51,52 @@ pub(super) async fn post_message_to_webview_impl(
 		handle
 	);
 
-	if let Some(webview_window) =
-		env.ApplicationHandle.get_webview_window(&handle)
-	{
-		let webview_message = WebviewMessage {
-			MessageIdentifier:Uuid::new_v4().to_string(),
+	match env.ApplicationHandle.get_webview_window(&handle) {
+	Some(webview_window) => {
+			let webview_message = WebviewMessage {
+				MessageIdentifier:Uuid::new_v4().to_string(),
 
-			MessageType:"request".to_string(),
+				MessageType:"request".to_string(),
 
-			Payload:message,
+				Payload:message,
 
-			Source:Some("host".to_string()),
-		};
+				Source:Some("host".to_string()),
+			};
 
-		webview_window
-			.emit::<WebviewMessage>(
-				SkyEvent::Enum::WebviewPostMessage.AsStr(),
-				webview_message,
-			)
-			.map_err(|error| {
-				Common::Enum::IPCError {
-					Description:format!(
-						"Failed to post message to Webview: {}",
-						error
-					),
-				}
-			})?;
+			webview_window
+				.emit::<WebviewMessage>(
+					SkyEvent::Enum::WebviewPostMessage.AsStr(),
+					webview_message,
+				)
+				.map_err(|error| {
+					Common::Enum::IPCError {
+						Description:format!(
+							"Failed to post message to Webview: {}",
+							error
+						),
+					}
+				})?;
 
-		dev_log!(
-			"extensions",
-			"[WebviewProvider] Message sent successfully to Webview: {}",
-			handle
-		);
+			dev_log!(
+				"extensions",
+				"[WebviewProvider] Message sent successfully to Webview: {}",
+				handle
+			);
 
-		Ok(true)
-	} else {
-		dev_log!(
-			"extensions",
-			"warn: [WebviewProvider] Webview not found for message: {}",
-			handle
-		);
+			Ok(true)
+	
+	},
 
-		Ok(false)
-	}
+	None => {
+			dev_log!(
+				"extensions",
+				"warn: [WebviewProvider] Webview not found for message: {}",
+				handle
+			);
+
+			Ok(false)
+	
+	}}
 }
 
 /// Sets up a message listener for a specific Webview.
@@ -114,59 +117,63 @@ pub(super) async fn setup_webview_message_listener_impl(
 		handle
 	);
 
-	if let Some(WebviewWin) = env.ApplicationHandle.get_webview_window(&handle)
-	{
-		let H = handle.clone();
+	match env.ApplicationHandle.get_webview_window(&handle) {
+	Some(WebviewWin) => {
+			let H = handle.clone();
 
-		WebviewWin.listen("webview-message", move |Event| {
-			let H2 = H.clone();
+			WebviewWin.listen("webview-message", move |Event| {
+				let H2 = H.clone();
 
-			let RawPayload = Event.payload();
+				let RawPayload = Event.payload();
 
-			let Parsed:Value =
-				serde_json::from_str(RawPayload).unwrap_or_else(|_| {
-					// If it's not valid JSON, wrap as a string value so Cocoon
-					// still receives something meaningful.
-					Value::String(RawPayload.to_string())
+				let Parsed:Value =
+					serde_json::from_str(RawPayload).unwrap_or_else(|_| {
+						// If it's not valid JSON, wrap as a string value so Cocoon
+						// still receives something meaningful.
+						Value::String(RawPayload.to_string())
+					});
+
+				tokio::spawn(async move {
+					let Notification = serde_json::json!({
+						"handle": H2,
+						"message": Parsed,
+					});
+
+					if let Err(E) = crate::Vine::Client::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"webview.message".to_string(),
+						Notification,
+					)
+					.await
+					{
+						dev_log!(
+							"extensions",
+							"warn: [WebviewProvider] webview.message notify \
+							 failed handle={}: {}",
+							H2,
+							E
+						);
+					}
 				});
-
-			tokio::spawn(async move {
-				let Notification = serde_json::json!({
-					"handle": H2,
-					"message": Parsed,
-				});
-
-				if let Err(E) = crate::Vine::Client::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"webview.message".to_string(),
-					Notification,
-				)
-				.await
-				{
-					dev_log!(
-						"extensions",
-						"warn: [WebviewProvider] webview.message notify \
-						 failed handle={}: {}",
-						H2,
-						E
-					);
-				}
 			});
-		});
 
-		dev_log!(
-			"extensions",
-			"[WebviewProvider] Message listener installed for handle={}",
-			handle
-		);
-	} else {
-		dev_log!(
-			"extensions",
-			"warn: [WebviewProvider] Webview window not found for handle={}, \
-			 listener skipped",
-			handle
-		);
-	}
+			dev_log!(
+				"extensions",
+				"[WebviewProvider] Message listener installed for handle={}",
+				handle
+			);
+	
+	},
+
+	None => {
+			dev_log!(
+				"extensions",
+				"warn: [WebviewProvider] Webview window not found for handle={}, \
+				 listener skipped",
+				handle
+			);
+	
+	}}
 
 	Ok(())
 }

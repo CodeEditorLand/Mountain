@@ -206,7 +206,7 @@ pub(crate) async fn Fn(
 	// resolve it. Without this, every subsequent DAP command from the
 	// workbench would land on the "session not found" path even though
 	// the adapter is alive and listening.
-	if let Err(RegError) = Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
+	match Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
 		crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
 			SessionID:SessionID.clone(),
 			DebugType:DebugType.clone(),
@@ -215,16 +215,20 @@ pub(crate) async fn Fn(
 			ChildPid:AdapterChildPid,
 		},
 	) {
-		dev_log!(
-			"exthost",
+	Err(RegError) => {
+			dev_log!(
+				"exthost",
 
-			"warn: [DebugProvider] Failed to register session '{}' in DebugState: {}",
+				"warn: [DebugProvider] Failed to register session '{}' in DebugState: {}",
 
-			SessionID,
+				SessionID,
 
-			RegError
-		);
-	}
+				RegError
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	// Notify Cocoon that the session has started so any
 	// `vscode.debug.onDidStartDebugSession` listeners (registered
@@ -247,22 +251,25 @@ pub(crate) async fn Fn(
 		"configuration": ResolvedConfig.clone(),
 	});
 
-	if let Err(error) = IPCProvider
+	match IPCProvider
 		.SendNotificationToSideCar(
 			TargetSideCar.clone(),
 			StartedMethod,
 			json!([StartedSession]),
 		)
-		.await
-	{
-		dev_log!(
-			"exthost",
-			"warn: [DebugProvider] StartDebugging notification failed for \
-			 '{}': {:?}",
-			SessionID,
-			error
-		);
-	}
+		.await {
+	Err(error) => {
+			dev_log!(
+				"exthost",
+				"warn: [DebugProvider] StartDebugging notification failed for \
+				 '{}': {:?}",
+				SessionID,
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	// Sky-side debug viewlet observers consume this stream so the
 	// debug toolbar / call stack panel light up without waiting on

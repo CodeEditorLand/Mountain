@@ -158,17 +158,19 @@ pub(super) async fn dispose_webview_panel_impl(
 	let _ = crate::Environment::WebviewProvider::Messaging::remove_webview_message_listener_impl(env, &handle).await;
 
 	// Close the window
-	if let Some(webview_window) =
-		env.ApplicationHandle.get_webview_window(&handle)
-	{
-		if let Err(error) = webview_window.close() {
-			dev_log!(
-				"extensions",
-				"warn: [WebviewProvider] Failed to close Webview window: {}",
-				error
-			);
-		}
-	}
+	match env.ApplicationHandle.get_webview_window(&handle) {
+	Some(webview_window) => {
+			if let Err(error) = webview_window.close() {
+				dev_log!(
+					"extensions",
+					"warn: [WebviewProvider] Failed to close Webview window: {}",
+					error
+				);
+			}
+	
+	},
+
+	None => {}}
 
 	// Remove state
 	env.ApplicationState.Feature.Webviews.ActiveWebviews.lock().remove(&handle);
@@ -205,46 +207,48 @@ pub(super) async fn reveal_webview_panel_impl(
 		handle
 	);
 
-	if let Some(webview_window) =
-		env.ApplicationHandle.get_webview_window(&handle)
-	{
-		webview_window.show().map_err(|error| {
-			Common::Enum::UserInterfaceInteraction {
-				Reason:format!("Failed to show Webview window: {}", error),
-			}
-		})?;
-
-		webview_window.set_focus().map_err(|error| {
-			Common::Enum::UserInterfaceInteraction {
-				Reason:format!("Failed to focus Webview window: {}", error),
-			}
-		})?;
-
-		// Update visibility state
-		{
-			let mut webview_guard =
-				env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
-
-			if let Some(state) = webview_guard.get_mut(&handle) {
-				state.IsVisible = true;
-			}
-		}
-
-		// Emit visibility event
-		env.ApplicationHandle
-			.emit::<Value>(
-				SkyEvent::Enum::WebviewRevealed.AsStr(),
-				json!({ "Handle": handle }),
-			)
-			.map_err(|error| {
-				Common::Enum::IPCError {
-					Description:format!(
-						"Failed to emit Webview revealed event: {}",
-						error
-					),
+	match env.ApplicationHandle.get_webview_window(&handle) {
+	Some(webview_window) => {
+			webview_window.show().map_err(|error| {
+				Common::Enum::UserInterfaceInteraction {
+					Reason:format!("Failed to show Webview window: {}", error),
 				}
 			})?;
-	}
+
+			webview_window.set_focus().map_err(|error| {
+				Common::Enum::UserInterfaceInteraction {
+					Reason:format!("Failed to focus Webview window: {}", error),
+				}
+			})?;
+
+			// Update visibility state
+			{
+				let mut webview_guard =
+					env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
+
+				if let Some(state) = webview_guard.get_mut(&handle) {
+					state.IsVisible = true;
+				}
+			}
+
+			// Emit visibility event
+			env.ApplicationHandle
+				.emit::<Value>(
+					SkyEvent::Enum::WebviewRevealed.AsStr(),
+					json!({ "Handle": handle }),
+				)
+				.map_err(|error| {
+					Common::Enum::IPCError {
+						Description:format!(
+							"Failed to emit Webview revealed event: {}",
+							error
+						),
+					}
+				})?;
+	
+	},
+
+	None => {}}
 
 	Ok(())
 }

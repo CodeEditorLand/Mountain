@@ -66,9 +66,13 @@ pub(crate) async fn Fn(
 		.stdout(std::process::Stdio::piped())
 		.stderr(std::process::Stdio::piped());
 
-	if let Some(CwdPath) = &Cwd {
-		Builder.current_dir(CwdPath);
-	}
+	match &Cwd {
+	Some(CwdPath) => {
+			Builder.current_dir(CwdPath);
+	
+	},
+
+	None => {}}
 
 	for (Key, Value) in &EnvironmentOverrides {
 		Builder.env(Key, Value);
@@ -127,29 +131,37 @@ pub(crate) async fn Fn(
 		let mut Pipe = Stdin;
 
 		while let Some(Frame) = Receiver.recv().await {
-			if let Err(Error) = Pipe.write_all(&Frame).await {
-				crate::dev_log!(
-					"exthost",
-					"warn: [DebugAdapter] stdin write failed for session {}: \
-					 {}",
-					StdinSessionID,
-					Error
-				);
+			match Pipe.write_all(&Frame).await {
+	Err(Error) => {
+					crate::dev_log!(
+						"exthost",
+						"warn: [DebugAdapter] stdin write failed for session {}: \
+						 {}",
+						StdinSessionID,
+						Error
+					);
 
-				break;
-			}
+					break;
+			
+	},
 
-			if let Err(Error) = Pipe.flush().await {
-				crate::dev_log!(
-					"exthost",
-					"warn: [DebugAdapter] stdin flush failed for session {}: \
-					 {}",
-					StdinSessionID,
-					Error
-				);
+	Ok(_) => {}}
 
-				break;
-			}
+			match Pipe.flush().await {
+	Err(Error) => {
+					crate::dev_log!(
+						"exthost",
+						"warn: [DebugAdapter] stdin flush failed for session {}: \
+						 {}",
+						StdinSessionID,
+						Error
+					);
+
+					break;
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		let _ = Pipe.shutdown().await;
@@ -205,11 +217,15 @@ pub(crate) async fn Fn(
 					break;
 				}
 
-				if let Some(Rest) = Trimmed.strip_prefix("Content-Length:") {
-					if let Ok(N) = Rest.trim().parse::<usize>() {
-						ContentLength = N;
-					}
-				}
+				match Trimmed.strip_prefix("Content-Length:") {
+	Some(Rest) => {
+						if let Ok(N) = Rest.trim().parse::<usize>() {
+							ContentLength = N;
+						}
+				
+	},
+
+	None => {}}
 			}
 
 			if ContentLength == 0 {
@@ -218,17 +234,21 @@ pub(crate) async fn Fn(
 
 			let mut Body = vec![0u8; ContentLength];
 
-			if let Err(Error) = Reader.read_exact(&mut Body).await {
-				crate::dev_log!(
-					"exthost",
-					"warn: [DebugAdapter] stdout body read failed for session \
-					 {}: {}",
-					StdoutSessionID,
-					Error
-				);
+			match Reader.read_exact(&mut Body).await {
+	Err(Error) => {
+					crate::dev_log!(
+						"exthost",
+						"warn: [DebugAdapter] stdout body read failed for session \
+						 {}: {}",
+						StdoutSessionID,
+						Error
+					);
 
-				return;
-			}
+					return;
+			
+	},
+
+	Ok(_) => {}}
 
 			let Parsed:Value =
 				serde_json::from_slice(&Body).unwrap_or(Value::Null);

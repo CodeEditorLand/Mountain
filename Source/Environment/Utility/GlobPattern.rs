@@ -17,23 +17,31 @@ use serde_json::Value;
 /// - Object with `value` field (legacy serialised form).
 /// - Object with `Pattern` field (PascalCase variant).
 pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
-	if let Some(S) = Pattern.as_str() {
-		return Some(S.to_string());
-	}
+	match Pattern.as_str() {
+	Some(S) => {
+			return Some(S.to_string());
+	
+	},
 
-	if let Some(Obj) = Pattern.as_object() {
-		if let Some(P) = Obj.get("pattern").and_then(Value::as_str) {
-			return Some(P.to_string());
-		}
+	None => {}}
 
-		if let Some(P) = Obj.get("value").and_then(Value::as_str) {
-			return Some(P.to_string());
-		}
+	match Pattern.as_object() {
+	Some(Obj) => {
+			if let Some(P) = Obj.get("pattern").and_then(Value::as_str) {
+				return Some(P.to_string());
+			}
 
-		if let Some(P) = Obj.get("Pattern").and_then(Value::as_str) {
-			return Some(P.to_string());
-		}
-	}
+			if let Some(P) = Obj.get("value").and_then(Value::as_str) {
+				return Some(P.to_string());
+			}
+
+			if let Some(P) = Obj.get("Pattern").and_then(Value::as_str) {
+				return Some(P.to_string());
+			}
+	
+	},
+
+	None => {}}
 
 	None
 }
@@ -45,31 +53,39 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 	let Obj = Pattern.as_object()?;
 
-	if let Some(B) = Obj.get("base").and_then(Value::as_str) {
-		return Some(B.to_string());
-	}
+	match Obj.get("base").and_then(Value::as_str) {
+	Some(B) => {
+			return Some(B.to_string());
+	
+	},
 
-	if let Some(B) = Obj.get("baseUri") {
-		if let Some(S) = B.as_str() {
-			if let Some(Stripped) = S.strip_prefix("file://") {
-				return Some(Stripped.to_string());
+	None => {}}
+
+	match Obj.get("baseUri") {
+	Some(B) => {
+			if let Some(S) = B.as_str() {
+				if let Some(Stripped) = S.strip_prefix("file://") {
+					return Some(Stripped.to_string());
+				}
+
+				return Some(S.to_string());
 			}
 
-			return Some(S.to_string());
-		}
+			if let Some(P) =
+				B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
+			{
+				return Some(P.to_string());
+			}
 
-		if let Some(P) =
-			B.as_object().and_then(|O| O.get("path")).and_then(Value::as_str)
-		{
-			return Some(P.to_string());
-		}
+			if let Some(P) =
+				B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
+			{
+				return Some(P.to_string());
+			}
+	
+	},
 
-		if let Some(P) =
-			B.as_object().and_then(|O| O.get("fsPath")).and_then(Value::as_str)
-		{
-			return Some(P.to_string());
-		}
-	}
+	None => {}}
 
 	None
 }

@@ -117,14 +117,18 @@ impl TreeViewStateDTO {
 		}
 
 		// Validate sidecar identifier length
-		if let Some(SideCarID) = &SideCarIdentifier {
-			if SideCarID.len() > MAX_SIDECAR_IDENTIFIER_LENGTH {
-				return Err(format!(
-					"SideCar identifier exceeds maximum length of {} bytes",
-					MAX_SIDECAR_IDENTIFIER_LENGTH
-				));
-			}
-		}
+		match &SideCarIdentifier {
+	Some(SideCarID) => {
+				if SideCarID.len() > MAX_SIDECAR_IDENTIFIER_LENGTH {
+					return Err(format!(
+						"SideCar identifier exceeds maximum length of {} bytes",
+						MAX_SIDECAR_IDENTIFIER_LENGTH
+					));
+				}
+		
+	},
+
+	None => {}}
 
 		Ok(Self {
 			ViewIdentifier,

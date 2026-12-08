@@ -39,9 +39,13 @@ pub struct Probe {
 /// to invoke this exactly once during boot, before any child process
 /// is spawned.
 pub fn Fn() {
-	if let Some(Pending) = Begin() {
-		Pending.Finish();
-	}
+	match Begin() {
+	Some(Pending) => {
+			Pending.Finish();
+	
+	},
+
+	None => {}}
 }
 
 /// Spawn the interactive-shell probe without waiting on it. Returns

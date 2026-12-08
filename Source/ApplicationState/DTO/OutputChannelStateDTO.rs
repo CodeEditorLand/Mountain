@@ -66,14 +66,18 @@ impl OutputChannelStateDTO {
 		}
 
 		// Validate language identifier length
-		if let Some(LangID) = &LanguageIdentifier {
-			if LangID.len() > MAX_LANGUAGE_ID_LENGTH {
-				return Err(format!(
-					"Language identifier exceeds maximum length of {} bytes",
-					MAX_LANGUAGE_ID_LENGTH
-				));
-			}
-		}
+		match &LanguageIdentifier {
+	Some(LangID) => {
+				if LangID.len() > MAX_LANGUAGE_ID_LENGTH {
+					return Err(format!(
+						"Language identifier exceeds maximum length of {} bytes",
+						MAX_LANGUAGE_ID_LENGTH
+					));
+				}
+		
+	},
+
+	None => {}}
 
 		Ok(Self {
 			Name:Name.to_string(),

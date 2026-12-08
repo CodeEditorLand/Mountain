@@ -109,11 +109,15 @@ where
 		}
 	};
 
-	if let Some(Payload) = Payload {
-		return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload).map_err(
-			|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
-		);
-	}
+	match Payload {
+	Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload).map_err(
+				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
+			);
+	
+	},
+
+	None => {}}
 
 	dev_log!(
 		"output",
@@ -156,11 +160,15 @@ where
 		}
 	};
 
-	if let Some(Payload) = Payload {
-		return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload).map_err(
-			|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
-		);
-	}
+	match Payload {
+	Some(Payload) => {
+			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload).map_err(
+				|Error| Common::Enum::UserInterfaceInteraction { Reason:Error },
+			);
+	
+	},
+
+	None => {}}
 
 	dev_log!(
 		"output",

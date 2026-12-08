@@ -11,23 +11,27 @@ use serde_json::{Value, json};
 use crate::IPC::URIComponents::StampMidURI;
 
 pub fn Fn(Url:&str) -> Value {
-	if let Some(Rest) = Url.strip_prefix("file://") {
-		let (Authority, Path) = match Rest.find('/') {
-			Some(0) => ("", Rest),
+	match Url.strip_prefix("file://") {
+	Some(Rest) => {
+			let (Authority, Path) = match Rest.find('/') {
+				Some(0) => ("", Rest),
 
-			Some(Index) => (&Rest[..Index], &Rest[Index..]),
+				Some(Index) => (&Rest[..Index], &Rest[Index..]),
 
-			None => ("", ""),
-		};
+				None => ("", ""),
+			};
 
-		return StampMidURI::Fn(json!({
-			"scheme": "file",
-			"authority": Authority,
-			"path": Path,
-			"query": "",
-			"fragment": "",
-		}));
-	}
+			return StampMidURI::Fn(json!({
+				"scheme": "file",
+				"authority": Authority,
+				"path": Path,
+				"query": "",
+				"fragment": "",
+			}));
+	
+	},
+
+	None => {}}
 
 	if let Some((Scheme, PathPart)) = Url.split_once(':') {
 		let Trimmed = PathPart.trim_start_matches("//");

@@ -102,20 +102,24 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 			.unwrap_or("cocoon-main")
 			.to_string();
 
-		if let Ok(mut Registry) = GetRegistry().lock() {
-			let IsNew = !Registry.contains_key(&ViewType);
+		match GetRegistry().lock() {
+	Ok(mut Registry) => {
+				let IsNew = !Registry.contains_key(&ViewType);
 
-			Registry.insert(ViewType.clone(), SidecarID.clone());
+				Registry.insert(ViewType.clone(), SidecarID.clone());
 
-			dev_log!(
-				"extensions",
-				"[CustomEditorProvider] {} provider registered: viewType={} \
-				 sidecar={}",
-				if IsNew { "New" } else { "Updated" },
-				ViewType,
-				SidecarID
-			);
-		}
+				dev_log!(
+					"extensions",
+					"[CustomEditorProvider] {} provider registered: viewType={} \
+					 sidecar={}",
+					if IsNew { "New" } else { "Updated" },
+					ViewType,
+					SidecarID
+				);
+		
+	},
+
+	Err(_) => {}}
 
 		Ok(())
 	}
@@ -131,17 +135,21 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 			ViewType
 		);
 
-		if let Ok(mut Registry) = GetRegistry().lock() {
-			let Removed = Registry.remove(&ViewType).is_some();
+		match GetRegistry().lock() {
+	Ok(mut Registry) => {
+				let Removed = Registry.remove(&ViewType).is_some();
 
-			dev_log!(
-				"extensions",
-				"[CustomEditorProvider] Provider unregistered: viewType={} \
-				 (was_present={})",
-				ViewType,
-				Removed
-			);
-		}
+				dev_log!(
+					"extensions",
+					"[CustomEditorProvider] Provider unregistered: viewType={} \
+					 (was_present={})",
+					ViewType,
+					Removed
+				);
+		
+	},
+
+	Err(_) => {}}
 
 		Ok(())
 	}

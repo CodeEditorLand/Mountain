@@ -184,29 +184,34 @@ impl Testing::Controller::Trait for MountainEnvironment {
 				Common::Enum::IPCError { Description:format!("Failed to emit test run started event: {}", Error) }
 			})?;
 
-		if let Some(SideCarIdentifier) = &ControllerState.SideCarIdentifier {
-			Self::RunProxiedTests(
-				self,
-				SideCarIdentifier,
-				&RunIdentifier,
-				TestRunRequest,
-			)
-			.await?;
-		} else {
-			dev_log!(
-				"extensions",
-				"warn: [TestProvider] Native test controllers not yet \
-				 implemented for '{}'",
-				ControllerIdentifier
-			);
+		match &ControllerState.SideCarIdentifier {
+	Some(SideCarIdentifier) => {
+				Self::RunProxiedTests(
+					self,
+					SideCarIdentifier,
+					&RunIdentifier,
+					TestRunRequest,
+				)
+				.await?;
+		
+	},
 
-			let _ = Self::UpdateRunStatus(
-				self,
-				&RunIdentifier,
-				TestRunStatus::Enum::Skipped,
-			)
-			.await;
-		}
+	None => {
+				dev_log!(
+					"extensions",
+					"warn: [TestProvider] Native test controllers not yet \
+					 implemented for '{}'",
+					ControllerIdentifier
+				);
+
+				let _ = Self::UpdateRunStatus(
+					self,
+					&RunIdentifier,
+					TestRunStatus::Enum::Skipped,
+				)
+				.await;
+		
+	}}
 
 		Ok(())
 	}
@@ -254,42 +259,45 @@ impl MountainEnvironment {
 		.await
 		{
 			Ok(Response) => {
-				if let Ok(Results) =
-					serde_json::from_value::<Vec<TestResult::Struct>>(Response)
-				{
-					let _ =
-						Self::StoreTestResults(self, RunIdentifier, Results)
-							.await;
+				match serde_json::from_value::<Vec<TestResult::Struct>>(Response) {
+	Ok(Results) => {
+						let _ =
+							Self::StoreTestResults(self, RunIdentifier, Results)
+								.await;
 
-					let FinalStatus =
-						Self::CalculateRunStatus(self, RunIdentifier).await;
+						let FinalStatus =
+							Self::CalculateRunStatus(self, RunIdentifier).await;
 
-					let _ =
-						Self::UpdateRunStatus(self, RunIdentifier, FinalStatus)
-							.await;
+						let _ =
+							Self::UpdateRunStatus(self, RunIdentifier, FinalStatus)
+								.await;
 
-					dev_log!(
-						"extensions",
-						"[TestProvider] Test run '{}' completed with status \
-						 {:?}",
-						RunIdentifier,
-						FinalStatus
-					);
-				} else {
-					dev_log!(
-						"extensions",
-						"error: [TestProvider] Failed to parse test results \
-						 for run '{}'",
-						RunIdentifier
-					);
+						dev_log!(
+							"extensions",
+							"[TestProvider] Test run '{}' completed with status \
+							 {:?}",
+							RunIdentifier,
+							FinalStatus
+						);
+				
+	},
 
-					let _ = Self::UpdateRunStatus(
-						self,
-						RunIdentifier,
-						TestRunStatus::Enum::Errored,
-					)
-					.await;
-				}
+	Err(_) => {
+						dev_log!(
+							"extensions",
+							"error: [TestProvider] Failed to parse test results \
+							 for run '{}'",
+							RunIdentifier
+						);
+
+						let _ = Self::UpdateRunStatus(
+							self,
+							RunIdentifier,
+							TestRunStatus::Enum::Errored,
+						)
+						.await;
+				
+	}}
 
 				Ok(())
 			},
@@ -322,33 +330,36 @@ impl MountainEnvironment {
 	) -> Result<(), Common::Enum> {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
-		if let Some(TestRunRecord) =
-			StateGuard.ActiveRuns.get_mut(RunIdentifier)
-		{
-			TestRunRecord.Status = Status;
+		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
+	Some(TestRunRecord) => {
+				TestRunRecord.Status = Status;
 
-			drop(StateGuard);
+				drop(StateGuard);
 
-			self.ApplicationHandle
-				.emit(
-					SkyEvent::Enum::TestRunStatusChanged.AsStr(),
-					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
-				)
-				.map_err(|Error| {
-					Common::Enum::IPCError {
-						Description:format!(
-							"Failed to emit test status change event: {}",
-							Error
-						),
-					}
-				})?;
+				self.ApplicationHandle
+					.emit(
+						SkyEvent::Enum::TestRunStatusChanged.AsStr(),
+						json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
+					)
+					.map_err(|Error| {
+						Common::Enum::IPCError {
+							Description:format!(
+								"Failed to emit test status change event: {}",
+								Error
+							),
+						}
+					})?;
 
-			Ok(())
-		} else {
-			Err(Common::Enum::TestRunNotFound {
-				RunIdentifier:RunIdentifier.to_string(),
-			})
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(Common::Enum::TestRunNotFound {
+					RunIdentifier:RunIdentifier.to_string(),
+				})
+		
+	}}
 	}
 
 	async fn StoreTestResults(
@@ -360,21 +371,24 @@ impl MountainEnvironment {
 	) -> Result<(), Common::Enum> {
 		let mut StateGuard = self.ApplicationState.TestProviderState.write();
 
-		if let Some(TestRunRecord) =
-			StateGuard.ActiveRuns.get_mut(RunIdentifier)
-		{
-			for Result in Results {
-				TestRunRecord
-					.Results
-					.insert(Result.TestIdentifier.clone(), Result);
-			}
+		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
+	Some(TestRunRecord) => {
+				for Result in Results {
+					TestRunRecord
+						.Results
+						.insert(Result.TestIdentifier.clone(), Result);
+				}
 
-			Ok(())
-		} else {
-			Err(Common::Enum::TestRunNotFound {
-				RunIdentifier:RunIdentifier.to_string(),
-			})
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(Common::Enum::TestRunNotFound {
+					RunIdentifier:RunIdentifier.to_string(),
+				})
+		
+	}}
 	}
 
 	async fn CalculateRunStatus(
@@ -384,30 +398,35 @@ impl MountainEnvironment {
 	) -> TestRunStatus::Enum {
 		let StateGuard = self.ApplicationState.TestProviderState.read();
 
-		if let Some(TestRunRecord) = StateGuard.ActiveRuns.get(RunIdentifier) {
-			if TestRunRecord.Results.is_empty() {
-				TestRunStatus::Enum::Passed
-			} else {
-				let HasFailed = TestRunRecord
-					.Results
-					.values()
-					.any(|R| R.Status == TestRunStatus::Enum::Failed);
-
-				let HasErrored = TestRunRecord
-					.Results
-					.values()
-					.any(|R| R.Status == TestRunStatus::Enum::Errored);
-
-				if HasErrored {
-					TestRunStatus::Enum::Errored
-				} else if HasFailed {
-					TestRunStatus::Enum::Failed
-				} else {
+		match StateGuard.ActiveRuns.get(RunIdentifier) {
+	Some(TestRunRecord) => {
+				if TestRunRecord.Results.is_empty() {
 					TestRunStatus::Enum::Passed
+				} else {
+					let HasFailed = TestRunRecord
+						.Results
+						.values()
+						.any(|R| R.Status == TestRunStatus::Enum::Failed);
+
+					let HasErrored = TestRunRecord
+						.Results
+						.values()
+						.any(|R| R.Status == TestRunStatus::Enum::Errored);
+
+					if HasErrored {
+						TestRunStatus::Enum::Errored
+					} else if HasFailed {
+						TestRunStatus::Enum::Failed
+					} else {
+						TestRunStatus::Enum::Passed
+					}
 				}
-			}
-		} else {
-			TestRunStatus::Enum::Errored
-		}
+		
+	},
+
+	None => {
+				TestRunStatus::Enum::Errored
+		
+	}}
 	}
 }

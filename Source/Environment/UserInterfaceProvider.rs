@@ -119,35 +119,40 @@ impl Provider::Trait for MountainEnvironment {
 		let mut Builder = self.ApplicationHandle.dialog().file();
 
 		let (CanSelectMany, CanSelectFolders, CanSelectFiles) =
-			if let Some(ref opts) = Options {
-				if let Some(title) = &opts.Base.Title {
-					Builder = Builder.set_title(title);
-				}
-
-				if let Some(path_string) = &opts.Base.DefaultPath {
-					Builder = Builder.set_directory(PathBuf::from(path_string));
-				}
-
-				if let Some(filters) = &opts.Base.FilterList {
-					for filter in filters {
-						let extensions:Vec<&str> = filter
-							.ExtensionList
-							.iter()
-							.map(AsRef::as_ref)
-							.collect();
-
-						Builder = Builder.add_filter(&filter.Name, &extensions);
+			match Options {
+	Some(ref opts) => {
+					if let Some(title) = &opts.Base.Title {
+						Builder = Builder.set_title(title);
 					}
-				}
 
-				(
-					opts.CanSelectMany.unwrap_or(false),
-					opts.CanSelectFolders.unwrap_or(false),
-					opts.CanSelectFiles.unwrap_or(true),
-				)
-			} else {
-				(false, false, true)
-			};
+					if let Some(path_string) = &opts.Base.DefaultPath {
+						Builder = Builder.set_directory(PathBuf::from(path_string));
+					}
+
+					if let Some(filters) = &opts.Base.FilterList {
+						for filter in filters {
+							let extensions:Vec<&str> = filter
+								.ExtensionList
+								.iter()
+								.map(AsRef::as_ref)
+								.collect();
+
+							Builder = Builder.add_filter(&filter.Name, &extensions);
+						}
+					}
+
+					(
+						opts.CanSelectMany.unwrap_or(false),
+						opts.CanSelectFolders.unwrap_or(false),
+						opts.CanSelectFiles.unwrap_or(true),
+					)
+			
+	},
+
+	None => {
+					(false, false, true)
+			
+	}};
 
 		let PickedPaths:Option<Vec<FilePath>> =
 			tokio::task::spawn_blocking(move || {
@@ -189,37 +194,41 @@ impl Provider::Trait for MountainEnvironment {
 
 		let mut Builder = self.ApplicationHandle.dialog().file();
 
-		if let Some(options) = Options {
-			if let Some(title) = options.Base.Title {
-				Builder = Builder.set_title(title);
-			}
-
-			if let Some(path_string) = options.Base.DefaultPath {
-				let path = PathBuf::from(path_string);
-
-				if let Some(parent) = path.parent() {
-					Builder = Builder.set_directory(parent);
+		match Options {
+	Some(options) => {
+				if let Some(title) = options.Base.Title {
+					Builder = Builder.set_title(title);
 				}
 
-				if let Some(file_name) =
-					path.file_name().and_then(|n| n.to_str())
-				{
-					Builder = Builder.set_file_name(file_name);
-				}
-			}
+				if let Some(path_string) = options.Base.DefaultPath {
+					let path = PathBuf::from(path_string);
 
-			if let Some(filters) = options.Base.FilterList {
-				for filter in filters {
-					let extensions:Vec<&str> = filter
-						.ExtensionList
-						.iter()
-						.map(AsRef::as_ref)
-						.collect();
+					if let Some(parent) = path.parent() {
+						Builder = Builder.set_directory(parent);
+					}
 
-					Builder = Builder.add_filter(filter.Name, &extensions);
+					if let Some(file_name) =
+						path.file_name().and_then(|n| n.to_str())
+					{
+						Builder = Builder.set_file_name(file_name);
+					}
 				}
-			}
-		}
+
+				if let Some(filters) = options.Base.FilterList {
+					for filter in filters {
+						let extensions:Vec<&str> = filter
+							.ExtensionList
+							.iter()
+							.map(AsRef::as_ref)
+							.collect();
+
+						Builder = Builder.add_filter(filter.Name, &extensions);
+					}
+				}
+		
+	},
+
+	None => {}}
 
 		let PickedFile =
 			tokio::task::spawn_blocking(move || Builder.blocking_save_file())

@@ -174,66 +174,69 @@ pub(super) async fn update_configuration_value(
 		.unwrap_or_else(|_| Value::Object(Map::new()));
 
 	if let Value::Object(ref mut RootMap) = current_config {
-		if let Some(LangID) =
-			overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty())
-		{
-			// Language-scoped override: write into `"[<langId>]": { key: value
-			// }`. This is how VS Code stores per-language defaults:
-			//   `prettier-vscode` sets `"[typescript]": {
-			// "editor.defaultFormatter": "..." }`   `vscode-eslint`
-			// sets `"[javascript]": { "editor.codeActionsOnSave":
-			// {...} }`
-			let ScopeKey = format!("[{}]", LangID);
+		match overrides.OverrideIdentifier.as_deref().filter(|S| !S.is_empty()) {
+	Some(LangID) => {
+				// Language-scoped override: write into `"[<langId>]": { key: value
+				// }`. This is how VS Code stores per-language defaults:
+				//   `prettier-vscode` sets `"[typescript]": {
+				// "editor.defaultFormatter": "..." }`   `vscode-eslint`
+				// sets `"[javascript]": { "editor.codeActionsOnSave":
+				// {...} }`
+				let ScopeKey = format!("[{}]", LangID);
 
-			let LangScope = RootMap
-				.entry(ScopeKey.clone())
-				.or_insert_with(|| Value::Object(Map::new()));
+				let LangScope = RootMap
+					.entry(ScopeKey.clone())
+					.or_insert_with(|| Value::Object(Map::new()));
 
-			if let Value::Object(LangMap) = LangScope {
-				if value.is_null() {
-					LangMap.remove(&key);
+				if let Value::Object(LangMap) = LangScope {
+					if value.is_null() {
+						LangMap.remove(&key);
 
-					if LangMap.is_empty() {
-						RootMap.remove(&ScopeKey);
+						if LangMap.is_empty() {
+							RootMap.remove(&ScopeKey);
+						}
+
+						dev_log!(
+							"config",
+							"[ConfigurationProvider] Removed '[{}]' key '{}'",
+							LangID,
+							key
+						);
+					} else {
+						LangMap.insert(key.clone(), value.clone());
+
+						dev_log!(
+							"config",
+							"[ConfigurationProvider] Updated '[{}]' key '{}'",
+							LangID,
+							key
+						);
 					}
+				}
+		
+	},
+
+	None => {
+				// Top-level key - standard behaviour.
+				if value.is_null() {
+					RootMap.remove(&key);
 
 					dev_log!(
 						"config",
-						"[ConfigurationProvider] Removed '[{}]' key '{}'",
-						LangID,
+						"[ConfigurationProvider] Removed configuration key '{}'",
 						key
 					);
 				} else {
-					LangMap.insert(key.clone(), value.clone());
+					RootMap.insert(key.clone(), value.clone());
 
 					dev_log!(
 						"config",
-						"[ConfigurationProvider] Updated '[{}]' key '{}'",
-						LangID,
+						"[ConfigurationProvider] Updated configuration key '{}'",
 						key
 					);
 				}
-			}
-		} else {
-			// Top-level key - standard behaviour.
-			if value.is_null() {
-				RootMap.remove(&key);
-
-				dev_log!(
-					"config",
-					"[ConfigurationProvider] Removed configuration key '{}'",
-					key
-				);
-			} else {
-				RootMap.insert(key.clone(), value.clone());
-
-				dev_log!(
-					"config",
-					"[ConfigurationProvider] Updated configuration key '{}'",
-					key
-				);
-			}
-		}
+		
+	}}
 	}
 
 	let content_bytes = serde_json::to_vec_pretty(&current_config)?;
@@ -257,18 +260,22 @@ pub(super) async fn update_configuration_value(
 	// don't reflect extension-triggered writes until a window reload.
 	let EmitPayload = serde_json::json!({ "keys": [key] });
 
-	if let Err(Error) = LogSkyEmit(
+	match LogSkyEmit(
 		&environment.ApplicationHandle,
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
 		EmitPayload,
 	) {
-		dev_log!(
-			"config",
-			"warn: [ConfigurationProvider] sky://configuration/changed emit \
-			 failed: {}",
-			Error
-		);
-	}
+	Err(Error) => {
+			dev_log!(
+				"config",
+				"warn: [ConfigurationProvider] sky://configuration/changed emit \
+				 failed: {}",
+				Error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	// Also notify Cocoon's extension host so its ConfigCache invalidates the
 	// affected key and re-primes. Without this, extensions calling
@@ -279,20 +286,23 @@ pub(super) async fn update_configuration_value(
 	let NotifyKey = key.clone();
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"configuration.change".to_string(),
 			serde_json::json!({ "keys": [NotifyKey] }),
 		)
-		.await
-		{
-			crate::dev_log!(
-				"config",
-				"warn: [ConfigurationProvider] configuration.change Cocoon \
-				 notify failed: {:?}",
-				Error
-			);
-		}
+		.await {
+	Err(Error) => {
+				crate::dev_log!(
+					"config",
+					"warn: [ConfigurationProvider] configuration.change Cocoon \
+					 notify failed: {:?}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(())

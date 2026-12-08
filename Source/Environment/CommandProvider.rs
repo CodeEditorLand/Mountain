@@ -311,11 +311,13 @@ impl Executor::Trait for MountainEnvironment {
 					let Payload =
 						json!({ "id": CommandIdentifier, "args": Args });
 
-					if let Some(Window) =
-						self.ApplicationHandle.get_webview_window("main")
-					{
-						let _ = Window.emit("sky://command/execute", Payload);
-					}
+					match self.ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+							let _ = Window.emit("sky://command/execute", Payload);
+					
+	},
+
+	None => {}}
 
 					dev_log!(
 						"commands",
@@ -392,15 +394,19 @@ impl Executor::Trait for MountainEnvironment {
 					)
 					.await;
 
-					if let Err(Error) = ActivationResult {
-						dev_log!(
-							"commands",
-							"warn: [CommandProvider] onCommand:{} activation \
-							 failed: {}",
-							CommandIdentifier,
-							Error
-						);
-					}
+					match ActivationResult {
+	Err(Error) => {
+							dev_log!(
+								"commands",
+								"warn: [CommandProvider] onCommand:{} activation \
+								 failed: {}",
+								CommandIdentifier,
+								Error
+							);
+					
+	},
+
+	Ok(_) => {}}
 
 					// The registerCommand channel-drain delivers within ~16 ms.
 					// Yield for one frame so the batch flush lands before
@@ -417,78 +423,82 @@ impl Executor::Trait for MountainEnvironment {
 						.get(&CommandIdentifier)
 						.cloned();
 
-					if let Some(Handler) = PostActivationHandler {
-						match Handler {
-							CommandHandler::Native(Function) => {
-								let MainWindow = self
-									.ApplicationHandle
-									.get_webview_window("main")
-									.ok_or_else(|| {
-										Common::Enum::IPCError {
-											Description:"Could not find main \
-											             window for \
-											             lazy-activated \
-											             native command"
-												.to_string(),
+					match PostActivationHandler {
+	Some(Handler) => {
+							match Handler {
+								CommandHandler::Native(Function) => {
+									let MainWindow = self
+										.ApplicationHandle
+										.get_webview_window("main")
+										.ok_or_else(|| {
+											Common::Enum::IPCError {
+												Description:"Could not find main \
+												             window for \
+												             lazy-activated \
+												             native command"
+													.to_string(),
+											}
+										})?;
+
+									let RunTime = self
+										.ApplicationHandle
+										.try_state::<Arc<ApplicationRunTime>>()
+										.ok_or_else(|| {
+											Common::Enum::IPCError {
+												Description:"ApplicationRunTime \
+												             unavailable for \
+												             lazy-activated \
+												             native command"
+													.to_string(),
+											}
+										})?;
+
+									return Function(
+										self.ApplicationHandle.clone(),
+										MainWindow,
+										(*RunTime).clone(),
+										Argument,
+									)
+									.await
+									.map_err(|Error| {
+										Common::Enum::CommandExecution {
+											CommandIdentifier,
+											Reason:Error,
 										}
-									})?;
+									});
+								},
 
-								let RunTime = self
-									.ApplicationHandle
-									.try_state::<Arc<ApplicationRunTime>>()
-									.ok_or_else(|| {
+								CommandHandler::Proxied {
+									SideCarIdentifier,
+									CommandIdentifier: ProxiedID,
+								} => {
+									let RPCParameters =
+										json!([ProxiedID, Argument]);
+
+									let RPCMethod = format!(
+										"{}$ExecuteContributedCommand",
+										Target::Enum::ExtHostCommands
+											.GetTargetPrefix()
+									);
+
+									return Client::SendRequest::Fn(
+										&SideCarIdentifier,
+										RPCMethod,
+										RPCParameters,
+										30_000,
+									)
+									.await
+									.map_err(|Error| {
 										Common::Enum::IPCError {
-											Description:"ApplicationRunTime \
-											             unavailable for \
-											             lazy-activated \
-											             native command"
-												.to_string(),
+											Description:Error.to_string(),
 										}
-									})?;
+									});
+								},
+							}
+					
+	},
 
-								return Function(
-									self.ApplicationHandle.clone(),
-									MainWindow,
-									(*RunTime).clone(),
-									Argument,
-								)
-								.await
-								.map_err(|Error| {
-									Common::Enum::CommandExecution {
-										CommandIdentifier,
-										Reason:Error,
-									}
-								});
-							},
-
-							CommandHandler::Proxied {
-								SideCarIdentifier,
-								CommandIdentifier: ProxiedID,
-							} => {
-								let RPCParameters =
-									json!([ProxiedID, Argument]);
-
-								let RPCMethod = format!(
-									"{}$ExecuteContributedCommand",
-									Target::Enum::ExtHostCommands
-										.GetTargetPrefix()
-								);
-
-								return Client::SendRequest::Fn(
-									&SideCarIdentifier,
-									RPCMethod,
-									RPCParameters,
-									30_000,
-								)
-								.await
-								.map_err(|Error| {
-									Common::Enum::IPCError {
-										Description:Error.to_string(),
-									}
-								});
-							},
-						}
-					}
+	None => {}}
 				}
 
 				dev_log!(
@@ -591,11 +601,15 @@ fn LookupCommandContributingExtension(
 		.lock();
 
 	for Description in Guard.values() {
-		if let Some(Events) = &Description.ActivationEvents {
-			if Events.iter().any(|E| E == &Event) {
-				return true;
-			}
-		}
+		match &Description.ActivationEvents {
+	Some(Events) => {
+				if Events.iter().any(|E| E == &Event) {
+					return true;
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	false

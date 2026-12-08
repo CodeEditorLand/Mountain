@@ -2810,20 +2810,23 @@ pub async fn mountain_ipc_invoke(
 					.clone();
 
 				for Extension in Extensions.values() {
-					if let Some(Contributed) = Extension
+					match Extension
 						.Contributes
 						.as_ref()
 						.and_then(|C| C.get("languages"))
-						.and_then(Value::as_array)
-					{
-						for Entry in Contributed {
-							if let Some(ID) =
-								Entry.get("id").and_then(Value::as_str)
-							{
-								Languages.push(ID.to_string());
+						.and_then(Value::as_array) {
+	Some(Contributed) => {
+							for Entry in Contributed {
+								if let Some(ID) =
+									Entry.get("id").and_then(Value::as_str)
+								{
+									Languages.push(ID.to_string());
+								}
 							}
-						}
-					}
+					
+	},
+
+	None => {}}
 				}
 
 				Languages.sort();

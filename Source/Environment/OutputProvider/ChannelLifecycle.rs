@@ -41,16 +41,20 @@ pub(super) async fn register_channel(
 	}
 
 	// Validate language identifier length if provided
-	if let Some(ref lang_id) = language_identifier {
-		if lang_id.len() > 64 {
-			return Err(Common::Enum::InvalidArgument {
-				ArgumentName:"LanguageIdentifier".into(),
-				Reason:"Language identifier exceeds maximum length of 64 \
-				        characters"
-					.into(),
-			});
-		}
-	}
+	match language_identifier {
+	Some(ref lang_id) => {
+			if lang_id.len() > 64 {
+				return Err(Common::Enum::InvalidArgument {
+					ArgumentName:"LanguageIdentifier".into(),
+					Reason:"Language identifier exceeds maximum length of 64 \
+					        characters"
+						.into(),
+				});
+			}
+	
+	},
+
+	None => {}}
 
 	let channel_identifier = name.clone();
 

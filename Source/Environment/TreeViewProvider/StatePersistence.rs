@@ -102,17 +102,21 @@ where
 
 		match TreeViewsGuard.get_mut(ViewIdentifier) {
 			Some(ViewState) => {
-				if let Some(Title) =
-					StateValue.get("Title").and_then(|V| V.as_str())
-				{
-					ViewState.Title = Some(Title.to_string());
-				}
+				match StateValue.get("Title").and_then(|V| V.as_str()) {
+	Some(Title) => {
+						ViewState.Title = Some(Title.to_string());
+				
+	},
 
-				if let Some(Description) =
-					StateValue.get("Description").and_then(|V| V.as_str())
-				{
-					ViewState.Description = Some(Description.to_string());
-				}
+	None => {}}
+
+				match StateValue.get("Description").and_then(|V| V.as_str()) {
+	Some(Description) => {
+						ViewState.Description = Some(Description.to_string());
+				
+	},
+
+	None => {}}
 
 				// Restore additional UI state properties from the persisted
 				// StateValue:

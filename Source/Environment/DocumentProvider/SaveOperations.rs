@@ -57,33 +57,38 @@ pub(super) async fn save_document(
 		let mut open_documents_guard =
 			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
 
-		if let Some(document) = open_documents_guard.get_mut(uri.as_str()) {
-			// For non-file URIs, use temporary file location
-			if uri.scheme() != "file" {
-				dev_log!(
-					"model",
-					"[DocumentProvider] Saving non-file URI '{}' to temporary \
-					 location",
-					uri
-				);
-			}
+		match open_documents_guard.get_mut(uri.as_str()) {
+	Some(document) => {
+				// For non-file URIs, use temporary file location
+				if uri.scheme() != "file" {
+					dev_log!(
+						"model",
+						"[DocumentProvider] Saving non-file URI '{}' to temporary \
+						 location",
+						uri
+					);
+				}
 
-			document.IsDirty = false;
+				document.IsDirty = false;
 
-			(
-				document.GetText().into_bytes(),
-				uri.to_file_path().map_err(|_| {
-					Common::Enum::InvalidArgument {
-						ArgumentName:"URI".into(),
-						Reason:"Cannot convert file URI to path".into(),
-					}
-				})?,
-			)
-		} else {
-			return Err(Common::Enum::FileSystemNotFound(
-				uri.to_file_path().unwrap_or_default(),
-			));
-		}
+				(
+					document.GetText().into_bytes(),
+					uri.to_file_path().map_err(|_| {
+						Common::Enum::InvalidArgument {
+							ArgumentName:"URI".into(),
+							Reason:"Cannot convert file URI to path".into(),
+						}
+					})?,
+				)
+		
+	},
+
+	None => {
+				return Err(Common::Enum::FileSystemNotFound(
+					uri.to_file_path().unwrap_or_default(),
+				));
+		
+	}}
 	};
 
 	let runtime = environment
@@ -94,16 +99,20 @@ pub(super) async fn save_document(
 
 	runtime.Run(WriteFileBytes(file_path, content_bytes, true, true)).await?;
 
-	if let Err(error) = environment.ApplicationHandle.emit(
+	match environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),
 		json!({ "uri": uri.to_string() }),
 	) {
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to emit document saved event: {}",
-			error
-		);
-	}
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to emit document saved event: {}",
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	crate::Environment::DocumentProvider::Notifications::notify_model_saved(
 		environment,
@@ -208,17 +217,21 @@ pub(super) async fn save_document_as(
 	)
 	.await;
 
-	if let Err(error) = environment.ApplicationHandle.emit(
+	match environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsRenamed.AsStr(),
 		json!({ "oldUri": original_uri.to_string(), "newUri": new_uri.to_string() }),
 	) {
-		dev_log!(
-			"model",
-			"error: [DocumentProvider] Failed to emit document renamed event: \
-			 {}",
-			error
-		);
-	}
+	Err(error) => {
+			dev_log!(
+				"model",
+				"error: [DocumentProvider] Failed to emit document renamed event: \
+				 {}",
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	Ok(Some(new_uri))
 }

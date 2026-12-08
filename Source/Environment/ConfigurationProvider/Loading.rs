@@ -66,9 +66,13 @@ fn SettingsFileCache() -> &'static Mutex<HashMap<PathBuf, CachedSettingsValue>>
 /// that mutates settings (`UpdateConfigurationValue`,
 /// `initialize_and_merge_configurations`).
 pub(crate) fn ClearSettingsFileCache() {
-	if let Ok(mut Guard) = SettingsFileCache().lock() {
-		Guard.clear();
-	}
+	match SettingsFileCache().lock() {
+	Ok(mut Guard) => {
+			Guard.clear();
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// An internal helper to read and parse a single JSON configuration file.
@@ -77,42 +81,46 @@ pub(super) async fn read_and_parse_configuration_file(
 
 	path:&Option<PathBuf>,
 ) -> Result<Value, Common::Enum> {
-	if let Some(p) = path {
-		// Cache check: return a clone of the parsed value if the same
-		// file was read within the TTL window.
-		if let Ok(Guard) = SettingsFileCache().lock() {
-			if let Some(Entry) = Guard.get(p) {
-				if Entry.StoredAt.elapsed()
-					< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS)
-				{
-					return Ok(Entry.Parsed.clone());
+	match path {
+	Some(p) => {
+			// Cache check: return a clone of the parsed value if the same
+			// file was read within the TTL window.
+			if let Ok(Guard) = SettingsFileCache().lock() {
+				if let Some(Entry) = Guard.get(p) {
+					if Entry.StoredAt.elapsed()
+						< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS)
+					{
+						return Ok(Entry.Parsed.clone());
+					}
 				}
 			}
-		}
 
-		let runtime = environment
-			.ApplicationHandle
-			.state::<Arc<ApplicationRunTime>>()
-			.inner()
-			.clone();
+			let runtime = environment
+				.ApplicationHandle
+				.state::<Arc<ApplicationRunTime>>()
+				.inner()
+				.clone();
 
-		if let Ok(bytes) = runtime.Run(ReadFile(p.clone())).await {
-			let Parsed = serde_json::from_slice(&bytes)
-				.unwrap_or_else(|_| Value::Object(Map::new()));
+			if let Ok(bytes) = runtime.Run(ReadFile(p.clone())).await {
+				let Parsed = serde_json::from_slice(&bytes)
+					.unwrap_or_else(|_| Value::Object(Map::new()));
 
-			if let Ok(mut Guard) = SettingsFileCache().lock() {
-				Guard.insert(
-					p.clone(),
-					CachedSettingsValue {
-						StoredAt:Instant::now(),
-						Parsed:Parsed.clone(),
-					},
-				);
+				if let Ok(mut Guard) = SettingsFileCache().lock() {
+					Guard.insert(
+						p.clone(),
+						CachedSettingsValue {
+							StoredAt:Instant::now(),
+							Parsed:Parsed.clone(),
+						},
+					);
+				}
+
+				return Ok(Parsed);
 			}
+	
+	},
 
-			return Ok(Parsed);
-		}
-	}
+	None => {}}
 
 	Ok(Value::Object(Map::new()))
 }
@@ -159,60 +167,68 @@ pub async fn Fn(
 	// Default (base) → User (overrides default) → Workspace (overrides user)
 	let mut merged = default_config.as_object().cloned().unwrap_or_default();
 
-	if let Some(user_map) = user_config.as_object() {
-		for (key, value) in user_map {
-			// Deep merge nested objects, shallow merge at root level
-			if value.is_object()
-				&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
-			{
-				if let (Some(user_value), Some(_base_value)) = (
-					value.as_object(),
-					merged.get(key.as_str()).and_then(|v| v.as_object()),
-				) {
-					for (inner_key, inner_value) in user_value {
-						merged
-							.get_mut(key.as_str())
-							.and_then(|v| v.as_object_mut())
-							.map(|m| {
-								m.insert(
-									inner_key.clone(),
-									inner_value.clone(),
-								);
-							});
+	match user_config.as_object() {
+	Some(user_map) => {
+			for (key, value) in user_map {
+				// Deep merge nested objects, shallow merge at root level
+				if value.is_object()
+					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
+				{
+					if let (Some(user_value), Some(_base_value)) = (
+						value.as_object(),
+						merged.get(key.as_str()).and_then(|v| v.as_object()),
+					) {
+						for (inner_key, inner_value) in user_value {
+							merged
+								.get_mut(key.as_str())
+								.and_then(|v| v.as_object_mut())
+								.map(|m| {
+									m.insert(
+										inner_key.clone(),
+										inner_value.clone(),
+									);
+								});
+						}
 					}
+				} else {
+					merged.insert(key.clone(), value.clone());
 				}
-			} else {
-				merged.insert(key.clone(), value.clone());
 			}
-		}
-	}
+	
+	},
 
-	if let Some(workspace_map) = workspace_config.as_object() {
-		for (key, value) in workspace_map {
-			if value.is_object()
-				&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
-			{
-				if let (Some(workspace_value), Some(_base_value)) = (
-					value.as_object(),
-					merged.get(key.as_str()).and_then(|v| v.as_object()),
-				) {
-					for (inner_key, inner_value) in workspace_value {
-						merged
-							.get_mut(key.as_str())
-							.and_then(|v| v.as_object_mut())
-							.map(|m| {
-								m.insert(
-									inner_key.clone(),
-									inner_value.clone(),
-								);
-							});
+	None => {}}
+
+	match workspace_config.as_object() {
+	Some(workspace_map) => {
+			for (key, value) in workspace_map {
+				if value.is_object()
+					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
+				{
+					if let (Some(workspace_value), Some(_base_value)) = (
+						value.as_object(),
+						merged.get(key.as_str()).and_then(|v| v.as_object()),
+					) {
+						for (inner_key, inner_value) in workspace_value {
+							merged
+								.get_mut(key.as_str())
+								.and_then(|v| v.as_object_mut())
+								.map(|m| {
+									m.insert(
+										inner_key.clone(),
+										inner_value.clone(),
+									);
+								});
+						}
 					}
+				} else {
+					merged.insert(key.clone(), value.clone());
 				}
-			} else {
-				merged.insert(key.clone(), value.clone());
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	let configuration_size = merged.len();
 
@@ -287,11 +303,16 @@ pub(super) fn collect_default_configurations(
 		};
 
 		// Walk EITHER an array of {properties} blocks OR a single one.
-		let blocks:Vec<&Value> = if let Some(array) = configuration.as_array() {
-			array.iter().collect()
-		} else {
-			vec![configuration]
-		};
+		let blocks:Vec<&Value> = match configuration.as_array() {
+	Some(array) => {
+				array.iter().collect()
+		
+	},
+
+	None => {
+				vec![configuration]
+		
+	}};
 
 		for block in blocks {
 			let Some(properties) =
@@ -354,17 +375,21 @@ fn InsertDottedDefault(
 		*entry = Value::Object(Map::new());
 	}
 
-	if let Some(child) = entry.as_object_mut() {
-		// Walk the rest of the dotted path recursively. Re-build a
-		// `Map<String, Value>` and insert from there, then move it
-		// back. (Borrow-checker-friendly variant of in-place
-		// recursion.)
-		let mut sub = std::mem::take(child);
+	match entry.as_object_mut() {
+	Some(child) => {
+			// Walk the rest of the dotted path recursively. Re-build a
+			// `Map<String, Value>` and insert from there, then move it
+			// back. (Borrow-checker-friendly variant of in-place
+			// recursion.)
+			let mut sub = std::mem::take(child);
 
-		let RemainingDotted = parts[1..].join(".");
+			let RemainingDotted = parts[1..].join(".");
 
-		InsertDottedDefault(&mut sub, &RemainingDotted, value);
+			InsertDottedDefault(&mut sub, &RemainingDotted, value);
 
-		*child = sub;
-	}
+			*child = sub;
+	
+	},
+
+	None => {}}
 }

@@ -66,17 +66,21 @@ pub(super) async fn write_file_impl(
 	}
 
 	// Create parent directories if they don't exist
-	if let Some(parent_directory) = path.parent() {
-		if !fs::try_exists(parent_directory).await.unwrap_or(false) {
-			fs::create_dir_all(parent_directory).await.map_err(|error| {
-				Common::Enum::FromStandardIOError(
-					error,
-					parent_directory.to_path_buf(),
-					"WriteFile.CreateParent",
-				)
-			})?;
-		}
-	}
+	match path.parent() {
+	Some(parent_directory) => {
+			if !fs::try_exists(parent_directory).await.unwrap_or(false) {
+				fs::create_dir_all(parent_directory).await.map_err(|error| {
+					Common::Enum::FromStandardIOError(
+						error,
+						parent_directory.to_path_buf(),
+						"WriteFile.CreateParent",
+					)
+				})?;
+			}
+	
+	},
+
+	None => {}}
 
 	fs::write(path, &content).await.map_err(|error| {
 		Common::Enum::FromStandardIOError(error, path.clone(), "WriteFile")
@@ -107,30 +111,32 @@ pub(super) async fn create_directory_impl(
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
 	// Validate that parent path doesn't point to a file
-	if let Some(parent_path) =
-		path.parent().filter(|p| !p.as_os_str().is_empty())
-	{
-		if fs::try_exists(parent_path).await.unwrap_or(false) {
-			let parent_metadata =
-				fs::metadata(parent_path).await.map_err(|error| {
-					Common::Enum::FromStandardIOError(
-						error,
-						parent_path.to_path_buf(),
-						"CreateDirectory.ParentStat",
-					)
-				})?;
+	match path.parent().filter(|p| !p.as_os_str().is_empty()) {
+	Some(parent_path) => {
+			if fs::try_exists(parent_path).await.unwrap_or(false) {
+				let parent_metadata =
+					fs::metadata(parent_path).await.map_err(|error| {
+						Common::Enum::FromStandardIOError(
+							error,
+							parent_path.to_path_buf(),
+							"CreateDirectory.ParentStat",
+						)
+					})?;
 
-			if parent_metadata.is_file() {
-				return Err(Common::Enum::InvalidArgument {
-					ArgumentName:"Path".to_string(),
-					Reason:format!(
-						"Cannot create directory: parent path is a file: {}",
-						parent_path.display()
-					),
-				});
+				if parent_metadata.is_file() {
+					return Err(Common::Enum::InvalidArgument {
+						ArgumentName:"Path".to_string(),
+						Reason:format!(
+							"Cannot create directory: parent path is a file: {}",
+							parent_path.display()
+						),
+					});
+				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	let operation = if recursive {
 		fs::create_dir_all(path).await
@@ -257,17 +263,21 @@ pub(super) async fn copy_impl(
 	// Create target parent directory if needed (works for both file
 	// and directory copies; the directory copy below also creates
 	// the target itself).
-	if let Some(target_parent) = target.parent() {
-		if !fs::try_exists(target_parent).await.unwrap_or(false) {
-			fs::create_dir_all(target_parent).await.map_err(|error| {
-				Common::Enum::FromStandardIOError(
-					error,
-					target_parent.to_path_buf(),
-					"Copy.CreateTargetParent",
-				)
-			})?;
-		}
-	}
+	match target.parent() {
+	Some(target_parent) => {
+			if !fs::try_exists(target_parent).await.unwrap_or(false) {
+				fs::create_dir_all(target_parent).await.map_err(|error| {
+					Common::Enum::FromStandardIOError(
+						error,
+						target_parent.to_path_buf(),
+						"Copy.CreateTargetParent",
+					)
+				})?;
+			}
+	
+	},
+
+	None => {}}
 
 	if SourceIsDir {
 		// Recursive directory copy. Walks the source tree iteratively

@@ -194,103 +194,115 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	let Candidate = ::Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
-	if let Ok(Override) = std::env::var("Lodge") {
-		if !Override.is_empty() {
-			let OverridePath = PathBuf::from(&Override);
+	match std::env::var("Lodge") {
+	Ok(Override) => {
+			if !Override.is_empty() {
+				let OverridePath = PathBuf::from(&Override);
 
-			if Candidate.starts_with(&OverridePath)
-				|| PathToCheck.starts_with(&OverridePath)
-			{
-				return true;
-			}
-		}
-	}
-
-	if let Ok(Home) = std::env::var("HOME") {
-		// Primary user-scope root post-rename. Resolved through the
-		// `FiddeeRoot` atom so any future rename touches a single file.
-		let FiddeeRoot =
-			crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
-
-		if Candidate.starts_with(&FiddeeRoot)
-			|| PathToCheck.starts_with(&FiddeeRoot)
-		{
-			return true;
-		}
-
-		// Legacy alias - pre-rename installs still hold extensions and
-		// recently-opened state under `~/.land`. Reads stay allow-listed
-		// so existing data remains visible until the user reinstalls or
-		// migrates to `~/.fiddee`.
-		let LandRoot = PathBuf::from(&Home).join(".land");
-
-		if Candidate.starts_with(&LandRoot)
-			|| PathToCheck.starts_with(&LandRoot)
-		{
-			return true;
-		}
-
-		// macOS / Linux Application-Support trees that host Land's per-profile
-		// state. `land.editor.*` prefix matches every build profile variant.
-		let MacAppSupport =
-			PathBuf::from(&Home).join("Library/Application Support");
-
-		if (Candidate.starts_with(&MacAppSupport)
-			|| PathToCheck.starts_with(&MacAppSupport))
-			&& ContainsLandEditorSegment(PathToCheck)
-		{
-			return true;
-		}
-
-		let XdgConfig = std::env::var("XDG_CONFIG_HOME")
-			.map(PathBuf::from)
-			.unwrap_or_else(|_| PathBuf::from(&Home).join(".config"));
-
-		if (Candidate.starts_with(&XdgConfig)
-			|| PathToCheck.starts_with(&XdgConfig))
-			&& ContainsLandEditorSegment(PathToCheck)
-		{
-			return true;
-		}
-
-		let XdgData = std::env::var("XDG_DATA_HOME")
-			.map(PathBuf::from)
-			.unwrap_or_else(|_| PathBuf::from(&Home).join(".local/share"));
-
-		if (Candidate.starts_with(&XdgData)
-			|| PathToCheck.starts_with(&XdgData))
-			&& ContainsLandEditorSegment(PathToCheck)
-		{
-			return true;
-		}
-	}
-
-	if let Ok(Exe) = std::env::current_exe() {
-		if let Some(ExeParent) = Exe.parent() {
-			let BundleRoots = [
-				ExeParent.join("extensions"),
-				ExeParent.join("../Resources/extensions"),
-				ExeParent.join("../Resources/app/extensions"),
-				// Canonical bundle layout: tauri.conf.json maps Sky's
-				// Static/Application/extensions into
-				// Contents/Resources/Static/ Application/extensions. This is
-				// the path ScanPathConfigure adds first and it must bypass the
-				// workspace-folder gate.
-				ExeParent.join("../Resources/Static/Application/extensions"),
-			];
-
-			for Root in BundleRoots {
-				let Normalised = ::Cache::PathCanon::Canonicalize::Fn(&Root)
-					.unwrap_or(Root.clone());
-
-				if Candidate.starts_with(&Normalised)
-					|| PathToCheck.starts_with(&Root)
+				if Candidate.starts_with(&OverridePath)
+					|| PathToCheck.starts_with(&OverridePath)
 				{
 					return true;
 				}
 			}
-		}
-	}
+	
+	},
+
+	Err(_) => {}}
+
+	match std::env::var("HOME") {
+	Ok(Home) => {
+			// Primary user-scope root post-rename. Resolved through the
+			// `FiddeeRoot` atom so any future rename touches a single file.
+			let FiddeeRoot =
+				crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn();
+
+			if Candidate.starts_with(&FiddeeRoot)
+				|| PathToCheck.starts_with(&FiddeeRoot)
+			{
+				return true;
+			}
+
+			// Legacy alias - pre-rename installs still hold extensions and
+			// recently-opened state under `~/.land`. Reads stay allow-listed
+			// so existing data remains visible until the user reinstalls or
+			// migrates to `~/.fiddee`.
+			let LandRoot = PathBuf::from(&Home).join(".land");
+
+			if Candidate.starts_with(&LandRoot)
+				|| PathToCheck.starts_with(&LandRoot)
+			{
+				return true;
+			}
+
+			// macOS / Linux Application-Support trees that host Land's per-profile
+			// state. `land.editor.*` prefix matches every build profile variant.
+			let MacAppSupport =
+				PathBuf::from(&Home).join("Library/Application Support");
+
+			if (Candidate.starts_with(&MacAppSupport)
+				|| PathToCheck.starts_with(&MacAppSupport))
+				&& ContainsLandEditorSegment(PathToCheck)
+			{
+				return true;
+			}
+
+			let XdgConfig = std::env::var("XDG_CONFIG_HOME")
+				.map(PathBuf::from)
+				.unwrap_or_else(|_| PathBuf::from(&Home).join(".config"));
+
+			if (Candidate.starts_with(&XdgConfig)
+				|| PathToCheck.starts_with(&XdgConfig))
+				&& ContainsLandEditorSegment(PathToCheck)
+			{
+				return true;
+			}
+
+			let XdgData = std::env::var("XDG_DATA_HOME")
+				.map(PathBuf::from)
+				.unwrap_or_else(|_| PathBuf::from(&Home).join(".local/share"));
+
+			if (Candidate.starts_with(&XdgData)
+				|| PathToCheck.starts_with(&XdgData))
+				&& ContainsLandEditorSegment(PathToCheck)
+			{
+				return true;
+			}
+	
+	},
+
+	Err(_) => {}}
+
+	match std::env::current_exe() {
+	Ok(Exe) => {
+			if let Some(ExeParent) = Exe.parent() {
+				let BundleRoots = [
+					ExeParent.join("extensions"),
+					ExeParent.join("../Resources/extensions"),
+					ExeParent.join("../Resources/app/extensions"),
+					// Canonical bundle layout: tauri.conf.json maps Sky's
+					// Static/Application/extensions into
+					// Contents/Resources/Static/ Application/extensions. This is
+					// the path ScanPathConfigure adds first and it must bypass the
+					// workspace-folder gate.
+					ExeParent.join("../Resources/Static/Application/extensions"),
+				];
+
+				for Root in BundleRoots {
+					let Normalised = ::Cache::PathCanon::Canonicalize::Fn(&Root)
+						.unwrap_or(Root.clone());
+
+					if Candidate.starts_with(&Normalised)
+						|| PathToCheck.starts_with(&Root)
+					{
+						return true;
+					}
+				}
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	// Sky / Dependency bundled extension trees. These are debug-profile
 	// layouts where the scanner reaches the bundle root via relative hops
@@ -333,16 +345,20 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 		return true;
 	}
 
-	if let Ok(TempDir) = std::env::var("TMPDIR") {
-		let TempPath = PathBuf::from(&TempDir);
+	match std::env::var("TMPDIR") {
+	Ok(TempDir) => {
+			let TempPath = PathBuf::from(&TempDir);
 
-		if !TempPath.as_os_str().is_empty()
-			&& (Candidate.starts_with(&TempPath)
-				|| PathToCheck.starts_with(&TempPath))
-		{
-			return true;
-		}
-	}
+			if !TempPath.as_os_str().is_empty()
+				&& (Candidate.starts_with(&TempPath)
+					|| PathToCheck.starts_with(&TempPath))
+			{
+				return true;
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	// Platform-conventional scratch roots that don't show up in `TMPDIR`
 	// on macOS/Linux. Language servers (ruby-lsp, solargraph, jdtls,
@@ -370,17 +386,21 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// cached completions. These live outside Land's namespace but are
 	// not user-content either - they're application state from another
 	// tool, safe to read/stat.
-	if let Ok(Home) = std::env::var("HOME") {
-		for Suffix in [".gitkraken", ".gk", ".copilot", ".config/git"] {
-			let ToolRoot = PathBuf::from(&Home).join(Suffix);
+	match std::env::var("HOME") {
+	Ok(Home) => {
+			for Suffix in [".gitkraken", ".gk", ".copilot", ".config/git"] {
+				let ToolRoot = PathBuf::from(&Home).join(Suffix);
 
-			if Candidate.starts_with(&ToolRoot)
-				|| PathToCheck.starts_with(&ToolRoot)
-			{
-				return true;
+				if Candidate.starts_with(&ToolRoot)
+					|| PathToCheck.starts_with(&ToolRoot)
+				{
+					return true;
+				}
 			}
-		}
-	}
+	
+	},
+
+	Err(_) => {}}
 
 	// Read-only POSIX OS-info files. Many extensions (csharp, ruby-lsp,
 	// rust-analyzer, debug adapters, telemetry SDKs) probe these to

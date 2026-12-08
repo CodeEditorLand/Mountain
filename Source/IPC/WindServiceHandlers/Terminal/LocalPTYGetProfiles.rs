@@ -58,33 +58,37 @@ pub async fn Fn() -> Result<Value, String> {
 			}
 		}
 
-		if let Ok(ShellsFile) = std::fs::read_to_string("/etc/shells") {
-			for Line in ShellsFile.lines() {
-				let Trimmed = Line.trim();
+		match std::fs::read_to_string("/etc/shells") {
+	Ok(ShellsFile) => {
+				for Line in ShellsFile.lines() {
+					let Trimmed = Line.trim();
 
-				if Trimmed.starts_with('/') && !Trimmed.starts_with('#') {
-					let AlreadyAdded = Profiles.iter().any(|P| {
-						P.get("path").and_then(|V| V.as_str()) == Some(Trimmed)
-					});
+					if Trimmed.starts_with('/') && !Trimmed.starts_with('#') {
+						let AlreadyAdded = Profiles.iter().any(|P| {
+							P.get("path").and_then(|V| V.as_str()) == Some(Trimmed)
+						});
 
-					if !AlreadyAdded && std::path::Path::new(Trimmed).exists() {
-						let Name = std::path::Path::new(Trimmed)
-							.file_name()
-							.and_then(|N| N.to_str())
-							.unwrap_or("shell");
+						if !AlreadyAdded && std::path::Path::new(Trimmed).exists() {
+							let Name = std::path::Path::new(Trimmed)
+								.file_name()
+								.and_then(|N| N.to_str())
+								.unwrap_or("shell");
 
-						Profiles.push(json!({
-							"profileName": Name,
-							"path": Trimmed,
-							"isDefault": Trimmed == DefaultShell.as_str(),
-							"args": [],
-							"env": {},
-							"icon": "terminal"
-						}));
+							Profiles.push(json!({
+								"profileName": Name,
+								"path": Trimmed,
+								"isDefault": Trimmed == DefaultShell.as_str(),
+								"args": [],
+								"env": {},
+								"icon": "terminal"
+							}));
+						}
 					}
 				}
-			}
-		}
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	#[cfg(target_os = "windows")]

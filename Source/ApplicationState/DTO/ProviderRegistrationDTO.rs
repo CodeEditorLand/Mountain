@@ -108,15 +108,19 @@ impl ProviderRegistrationDTO {
 	) -> bool {
 		// This is a simplified matching logic
 		// A full implementation would traverse the selector value
-		if let Some(SelectorObj) = self.Selector.as_object() {
-			if let Some(Languages) =
-				SelectorObj.get("language").and_then(Value::as_array)
-			{
-				return Languages.iter().any(|Lang| {
-					Lang.as_str().map_or(false, |L| L == LanguageIdentifier)
-				});
-			}
-		}
+		match self.Selector.as_object() {
+	Some(SelectorObj) => {
+				if let Some(Languages) =
+					SelectorObj.get("language").and_then(Value::as_array)
+				{
+					return Languages.iter().any(|Lang| {
+						Lang.as_str().map_or(false, |L| L == LanguageIdentifier)
+					});
+				}
+		
+	},
+
+	None => {}}
 
 		false
 	}

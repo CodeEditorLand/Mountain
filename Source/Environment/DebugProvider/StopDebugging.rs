@@ -30,30 +30,32 @@ pub(crate) async fn Fn(
 	// pending state and let the debuggee detach cleanly. Failures
 	// are logged-and-tolerated; the unregister below force-closes
 	// the stdin pipe regardless.
-	if let Some(Entry) =
-		Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID)
-	{
-		if let Some(Sender) = Entry.StdinSender.as_ref() {
-			let DisconnectRequest = json!({
-				"seq": 0,
-				"type": "request",
-				"command": "disconnect",
-				"arguments": { "restart": false, "terminateDebuggee": true },
-			});
+	match Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID) {
+	Some(Entry) => {
+			if let Some(Sender) = Entry.StdinSender.as_ref() {
+				let DisconnectRequest = json!({
+					"seq": 0,
+					"type": "request",
+					"command": "disconnect",
+					"arguments": { "restart": false, "terminateDebuggee": true },
+				});
 
-			if let Ok(Body) = serde_json::to_vec(&DisconnectRequest) {
-				let Header = format!("Content-Length: {}\r\n\r\n", Body.len());
+				if let Ok(Body) = serde_json::to_vec(&DisconnectRequest) {
+					let Header = format!("Content-Length: {}\r\n\r\n", Body.len());
 
-				let mut Frame = Vec::with_capacity(Header.len() + Body.len());
+					let mut Frame = Vec::with_capacity(Header.len() + Body.len());
 
-				Frame.extend_from_slice(Header.as_bytes());
+					Frame.extend_from_slice(Header.as_bytes());
 
-				Frame.extend_from_slice(&Body);
+					Frame.extend_from_slice(&Body);
 
-				let _ = Sender.send(Frame);
+					let _ = Sender.send(Frame);
+				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	// Drop the entry. The drained `Sender` clone in the in-flight
 	// stdin writer task will see the channel close on its next `recv`
@@ -72,22 +74,25 @@ pub(crate) async fn Fn(
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
-	if let Err(error) = IPCProvider
+	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			TerminateMethod,
 			json!([{ "id": SessionID.clone() }]),
 		)
-		.await
-	{
-		dev_log!(
-			"exthost",
-			"warn: [DebugProvider] StopDebugging notification failed for \
-			 '{}': {:?}",
-			SessionID,
-			error
-		);
-	}
+		.await {
+	Err(error) => {
+			dev_log!(
+				"exthost",
+				"warn: [DebugProvider] StopDebugging notification failed for \
+				 '{}': {:?}",
+				SessionID,
+				error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionEnd",

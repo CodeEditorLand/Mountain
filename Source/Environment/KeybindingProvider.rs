@@ -95,32 +95,35 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			.clone();
 
 		for (Identifier, Extension) in Extensions.iter() {
-			if let Some(Contributes) = Extension
+			match Extension
 				.Contributes
 				.as_ref()
-				.and_then(|c| c.get("keybindings"))
-			{
-				if let Some(KeybindingsArray) = Contributes.as_array() {
-					for KeybindingValue in KeybindingsArray {
-						if let Ok(mut KeybindingRule) =
-							serde_json::from_value::<KeybindingRule>(
-								KeybindingValue.clone(),
-							) {
-							KeybindingRule.source =
-								Some(format!("extension:{}", Identifier));
+				.and_then(|c| c.get("keybindings")) {
+	Some(Contributes) => {
+					if let Some(KeybindingsArray) = Contributes.as_array() {
+						for KeybindingValue in KeybindingsArray {
+							if let Ok(mut KeybindingRule) =
+								serde_json::from_value::<KeybindingRule>(
+									KeybindingValue.clone(),
+								) {
+								KeybindingRule.source =
+									Some(format!("extension:{}", Identifier));
 
-							let UniqueKey = format!(
-								"{}{}",
-								KeybindingRule.key,
-								KeybindingRule.when.as_deref().unwrap_or("")
-							);
+								let UniqueKey = format!(
+									"{}{}",
+									KeybindingRule.key,
+									KeybindingRule.when.as_deref().unwrap_or("")
+								);
 
-							ResolvedKeybindings
-								.insert(UniqueKey, KeybindingRule);
+								ResolvedKeybindings
+									.insert(UniqueKey, KeybindingRule);
+							}
 						}
 					}
-				}
-			}
+			
+	},
+
+	None => {}}
 		}
 
 		// 2. Overlay dynamically registered entries (keybinding:add /
@@ -173,35 +176,39 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			.inner()
 			.clone();
 
-		if let Ok(Content) = RunTime.Run(ReadFile(UserKeybindingsPath)).await {
-			if let Ok(UserKeybindings) =
-				serde_json::from_slice::<Vec<KeybindingRule>>(&Content)
-			{
-				for mut UserKeybinding in UserKeybindings {
-					let UniqueKey = format!(
-						"{}{}",
-						UserKeybinding.key,
-						UserKeybinding.when.as_deref().unwrap_or("")
-					);
+		match RunTime.Run(ReadFile(UserKeybindingsPath)).await {
+	Ok(Content) => {
+				if let Ok(UserKeybindings) =
+					serde_json::from_slice::<Vec<KeybindingRule>>(&Content)
+				{
+					for mut UserKeybinding in UserKeybindings {
+						let UniqueKey = format!(
+							"{}{}",
+							UserKeybinding.key,
+							UserKeybinding.when.as_deref().unwrap_or("")
+						);
 
-					if UserKeybinding.command.starts_with('-') {
-						// Unbind rule
-						ResolvedKeybindings.remove(&UniqueKey);
-					} else {
-						// Override rule
-						UserKeybinding.source = Some("user".to_string());
+						if UserKeybinding.command.starts_with('-') {
+							// Unbind rule
+							ResolvedKeybindings.remove(&UniqueKey);
+						} else {
+							// Override rule
+							UserKeybinding.source = Some("user".to_string());
 
-						ResolvedKeybindings.insert(UniqueKey, UserKeybinding);
+							ResolvedKeybindings.insert(UniqueKey, UserKeybinding);
+						}
 					}
+				} else {
+					dev_log!(
+						"keybinding",
+						"warn: [KeybindingProvider] Failed to parse user \
+						 keybindings.json. It may be malformed."
+					);
 				}
-			} else {
-				dev_log!(
-					"keybinding",
-					"warn: [KeybindingProvider] Failed to parse user \
-					 keybindings.json. It may be malformed."
-				);
-			}
-		}
+		
+	},
+
+	Err(_) => {}}
 
 		let mut FinalRules:Vec<KeybindingRule> =
 			ResolvedKeybindings.into_values().collect();

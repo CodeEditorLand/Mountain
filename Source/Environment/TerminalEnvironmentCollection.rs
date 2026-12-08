@@ -87,77 +87,105 @@ fn Get() -> &'static Mutex<HashMap<String, ExtensionCollection>> {
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.
 pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
-	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
+	match Get().lock() {
+	Ok(mut Guard) => {
+			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
-		Entry.Mutators.insert(
-			Variable.clone(),
-			Mutator { Variable, Value, Kind:MutatorType::Replace },
-		);
-	}
+			Entry.Mutators.insert(
+				Variable.clone(),
+				Mutator { Variable, Value, Kind:MutatorType::Replace },
+			);
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.
 pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
-	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
+	match Get().lock() {
+	Ok(mut Guard) => {
+			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
-		Entry.Mutators.insert(
-			Variable.clone(),
-			Mutator { Variable, Value, Kind:MutatorType::Append },
-		);
-	}
+			Entry.Mutators.insert(
+				Variable.clone(),
+				Mutator { Variable, Value, Kind:MutatorType::Append },
+			);
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Prepends `value` before the inherited value of `variable` for the given
 /// extension.
 pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
-	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
+	match Get().lock() {
+	Ok(mut Guard) => {
+			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
-		Entry.Mutators.insert(
-			Variable.clone(),
-			Mutator { Variable, Value, Kind:MutatorType::Prepend },
-		);
-	}
+			Entry.Mutators.insert(
+				Variable.clone(),
+				Mutator { Variable, Value, Kind:MutatorType::Prepend },
+			);
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Removes the variable mutation for `variable` from the given extension's
 /// collection. Idempotent: calling for a non-existent variable is a no-op.
 pub fn Delete(ExtensionID:&str, Variable:&str) {
-	if let Ok(mut Guard) = Get().lock() {
-		if let Some(Entry) = Guard.get_mut(ExtensionID) {
-			Entry.Mutators.remove(Variable);
-		}
-	}
+	match Get().lock() {
+	Ok(mut Guard) => {
+			if let Some(Entry) = Guard.get_mut(ExtensionID) {
+				Entry.Mutators.remove(Variable);
+			}
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Removes all variable mutations for the given extension.
 pub fn Clear(ExtensionID:&str) {
-	if let Ok(mut Guard) = Get().lock() {
-		if let Some(Entry) = Guard.get_mut(ExtensionID) {
-			Entry.Mutators.clear();
-		}
-	}
+	match Get().lock() {
+	Ok(mut Guard) => {
+			if let Some(Entry) = Guard.get_mut(ExtensionID) {
+				Entry.Mutators.clear();
+			}
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Sets whether the given extension's mutations survive a window reload.
 pub fn SetPersistent(ExtensionID:&str, Persistent:bool) {
-	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
+	match Get().lock() {
+	Ok(mut Guard) => {
+			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
-		Entry.Persistent = Persistent;
-	}
+			Entry.Persistent = Persistent;
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Sets a user-facing description for the given extension's collection.
 pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
-	if let Ok(mut Guard) = Get().lock() {
-		let Entry = Guard.entry(ExtensionID.to_string()).or_default();
+	match Get().lock() {
+	Ok(mut Guard) => {
+			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
 
-		Entry.Description = Description;
-	}
+			Entry.Description = Description;
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Apply every registered mutation across every extension to the supplied

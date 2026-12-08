@@ -263,24 +263,29 @@ impl DocumentStateDTO {
 			);
 
 			self.Lines = ApplyDeltaChanges(&self.Lines, &self.EOL, &RPCChange);
-		} else if let Some(FullText) = ChangesValue.as_str() {
-			// If it's not deltas, check if it's a full text replacement.
-			let (NewLines, NewEOL) = AnalyzeTextLinesAndEOL(FullText);
+		} else match ChangesValue.as_str() {
+	Some(FullText) => {
+				// If it's not deltas, check if it's a full text replacement.
+				let (NewLines, NewEOL) = AnalyzeTextLinesAndEOL(FullText);
 
-			self.Lines = NewLines;
+				self.Lines = NewLines;
 
-			self.EOL = NewEOL;
-		} else {
-			return Err(Common::Enum::InvalidArgument {
-				ArgumentName:"ChangesValue".into(),
+				self.EOL = NewEOL;
+		
+	},
 
-				Reason:format!(
-					"Invalid change format for {}: expected string or \
-					 RPCModelContentChangeDTO array.",
-					self.URI
-				),
-			});
-		}
+	None => {
+				return Err(Common::Enum::InvalidArgument {
+					ArgumentName:"ChangesValue".into(),
+
+					Reason:format!(
+						"Invalid change format for {}: expected string or \
+						 RPCModelContentChangeDTO array.",
+						self.URI
+					),
+				});
+		
+	}}
 
 		// Update metadata after changes have been applied.
 		self.Version = NewVersion;
