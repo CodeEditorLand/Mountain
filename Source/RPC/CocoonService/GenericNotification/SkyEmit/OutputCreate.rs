@@ -1,3 +1,13 @@
+//! # SkyEmit::OutputCreate: register an output channel
+//!
+//! ## What this is
+//!
+//! Registers an output channel by id and name, then tells the renderer it exists.
+//!
+//! ## What it refuses
+//!
+//! - An unaddressable channel: an empty `id` returns without registering, so no channel is created that nothing could later write to or dispose.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 
