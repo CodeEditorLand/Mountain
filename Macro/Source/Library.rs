@@ -44,7 +44,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use proc_macro2::{Ident, Span, TokenStream as Token};
+use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;
 
@@ -199,6 +199,64 @@ fn One(
 				Method.extend(Operation_(Each, Body, &Name, &Context)?)
 			},
 		}
+	}
+
+	// An enum is projected as its variants and nothing else: no fields, no
+	// methods, no construction. Its numbering is the source's own, because
+	// those numbers cross a wire - `MarkerSeverity` declares 1, 2, 4 and 8, and
+	// compacting them would change what every existing message means.
+	if !Type.Variant.is_empty() {
+		let mut Variant = Token::new();
+
+		let mut All = Token::new();
+
+		let mut Arm = Token::new();
+
+		for One in &Type.Variant {
+			let VariantName = Ident::new(&One.Name, Span::call_site());
+
+			let Value = Literal::i64_unsuffixed(One.Value);
+
+			let Match = Literal::u8_suffixed(One.Value as u8);
+
+			Variant.extend(quote! { #VariantName = #Value, });
+
+			All.extend(quote! { Self::#VariantName, });
+
+			Arm.extend(quote! {
+				#Match => ::core::result::Result::Ok(Self::#VariantName),
+			});
+		}
+
+		return Ok(quote! {
+			#[repr(u8)]
+			#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+			pub enum #Name {
+				#Variant
+			}
+
+			impl #Name {
+				/// Every variant the source declares, in source order.
+				pub const ALL:&[Self] = &[#All];
+			}
+
+			impl ::core::convert::TryFrom<u8> for #Name {
+				type Error = u8;
+
+				fn try_from(Value:u8) -> ::core::result::Result<Self, Self::Error> {
+					match Value {
+						#Arm
+						_ => ::core::result::Result::Err(Value),
+					}
+				}
+			}
+
+			impl ::core::convert::From<#Name> for u8 {
+				fn from(Value:#Name) -> u8 {
+					Value as u8
+				}
+			}
+		});
 	}
 
 	Ok(quote! {
@@ -954,6 +1012,23 @@ struct Type {
 
 	/// Every member, lowered or refused.
 	Operation:Vec<Operation>,
+
+	/// The variants, when the declaration is an enum rather than a class.
+	///
+	/// An older plan has no such field and is a class, so the default is empty
+	/// and the discriminator is the list itself.
+	#[serde(default)]
+	Variant:Vec<Variant>,
+}
+
+/// One enum variant.
+#[derive(Deserialize)]
+struct Variant {
+	/// The variant name, in upstream spelling.
+	Name:String,
+
+	/// The discriminant the source states.
+	Value:i64,
 }
 
 /// One owned field.
