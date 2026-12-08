@@ -46,22 +46,16 @@ use tauri::http::{
 use super::ServiceRegistry::ServiceRegistry;
 use crate::dev_log;
 
-#[path = "Scheme/ForwardHTTPRequest.rs"]
 pub mod ForwardHTTPRequest;
 
-#[path = "Scheme/LandSchemeHandler.rs"]
 pub mod LandSchemeHandler;
 
-#[path = "Scheme/MimeFromExtension.rs"]
 pub mod MimeFromExtension;
 
-#[path = "Scheme/ParseHTTPResponse.rs"]
 pub mod ParseHTTPResponse;
 
-#[path = "Scheme/VscodeFileSchemeHandlerInner.rs"]
 pub mod VscodeFileSchemeHandlerInner;
 
-#[path = "Scheme/VscodeWebviewSchemeHandlerInner.rs"]
 pub mod VscodeWebviewSchemeHandlerInner;
 
 // Global service registry (will be initialized in Tauri setup)

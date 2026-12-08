@@ -169,28 +169,20 @@ use tokio::{
 
 use crate::dev_log;
 
-#[path = "TauriIPCServer/DecryptMessage.rs"]
 pub mod DecryptMessage;
 
-#[path = "TauriIPCServer/Dispose.rs"]
 pub mod Dispose;
 
-#[path = "TauriIPCServer/InitializeDefaults.rs"]
 pub mod InitializeDefaults;
 
-#[path = "TauriIPCServer/ProcessMessageQueue.rs"]
 pub mod ProcessMessageQueue;
 
-#[path = "TauriIPCServer/ReceiveMessage.rs"]
 pub mod ReceiveMessage;
 
-#[path = "TauriIPCServer/SendMessage.rs"]
 pub mod SendMessage;
 
-#[path = "TauriIPCServer/StartHealthMonitoring.rs"]
 pub mod StartHealthMonitoring;
 
-#[path = "TauriIPCServer/ValidatePermission.rs"]
 pub mod ValidatePermission;
 
 /// IPC Message structure matching Wind's ITauriIPCMessage interface

@@ -47,7 +47,6 @@ pub mod HandleRevListCount;
 
 pub mod HandleRevParse;
 
-#[path = "Git/Router.rs"]
 pub mod Router;
 
 pub(crate) mod Shared;

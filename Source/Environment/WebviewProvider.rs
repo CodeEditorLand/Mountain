@@ -57,13 +57,10 @@ pub mod WebviewMessage;
 
 // Private submodules - implementation only, accessed through the
 // trait impl below.
-#[path = "WebviewProvider/Configuration.rs"]
 mod Configuration;
 
-#[path = "WebviewProvider/Lifecycle.rs"]
 mod Lifecycle;
 
-#[path = "WebviewProvider/Messaging.rs"]
 mod Messaging;
 
 // TODO: content caching for faster reloads, theming (dark/light auto),
