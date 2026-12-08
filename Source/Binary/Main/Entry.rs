@@ -711,7 +711,7 @@ pub fn Fn() {
 							);
 
 							// Initialize DNS startup time for tracking
-							crate::Binary::Build::DNSCommands::StartupTime::init_dns_startup_time();
+							crate::Binary::Build::DNSCommands::StartupTime::Init::Fn();
 						}
 
 						// Register DNSPort as managed state for Tauri commands
