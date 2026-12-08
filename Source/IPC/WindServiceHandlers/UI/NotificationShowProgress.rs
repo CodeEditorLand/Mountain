@@ -1,4 +1,17 @@
-//! Wire method: `notification:showProgress`.
+//! # UI::NotificationShowProgress: the `notification:showProgress` wire method
+//!
+//! ## What this is
+//!
+//! Answers one renderer call by emitting a `sky://notification/progress-update`
+//! carrying a fresh progress id, the title and whether the caller can cancel it.
+//!
+//! ## What it refuses
+//!
+//! - A reused id: `NewID` draws from a monotonic counter, so two progress reports
+//!   never collide and the renderer can retire them independently.
+//!
+//! Implementation detail: `NewID` is read by `Fn` alone, so it lives here rather
+//! than at its own address.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
