@@ -565,6 +565,38 @@ fn Value_(
 			Ok(quote!((#Value as i32)))
 		},
 
+		Expression::Not { Value } => {
+			let Value = Value_(Value, Context)?;
+
+			Ok(quote!(!(#Value)))
+		},
+
+		Expression::IsNone { Value } => {
+			let Value = Value_(Value, Context)?;
+
+			Ok(quote!((#Value).is_none()))
+		},
+
+		Expression::Some { Value } => {
+			let Value = Value_(Value, Context)?;
+
+			// Promotion clones: the argument may be a borrowed parameter or the
+			// receiver, and the callee declared an owned optional. Every
+			// projected type derives `Clone`, and a scalar clone is free.
+			Ok(quote!(::core::option::Option::Some((#Value).clone())))
+		},
+
+		Expression::Narrowed { Value, Name } => {
+			let Value = Value_(Value, Context)?;
+
+			let Name = Ident::new(&Snake(Name), Span::call_site());
+
+			// The unwrap is guarded by the source's own short-circuit: the
+			// projection only emits this after an `is_none()` test on the same
+			// value in the same `&&` chain.
+			Ok(quote!((#Value).as_ref().unwrap().#Name))
+		},
+
 		Expression::Compare { Operator, Left, Right } => {
 			let Left = Value_(Left, Context)?;
 
@@ -692,6 +724,12 @@ fn Argument_(
 /// A projection names its own type in parameter and return positions, and that
 /// name is not in the primitive table: it is the struct being emitted.
 fn Named(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
+	if let Some(Inner) = Type.strip_prefix("Option:") {
+		let Inner = Named(Inner, Context)?;
+
+		return Ok(quote!(::core::option::Option<#Inner>));
+	}
+
 	match Context.Known.iter().any(|Each| Each.Name == Type) {
 		true => {
 			let Ident = Ident::new(Type, Span::call_site());
@@ -705,6 +743,12 @@ fn Named(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 
 /// The Rust type one projected type names.
 fn Rust(Type:&str) -> Result<Token, String> {
+	if let Some(Inner) = Type.strip_prefix("Option:") {
+		let Inner = Rust(Inner)?;
+
+		return Ok(quote!(::core::option::Option<#Inner>));
+	}
+
 	match Type {
 		"U32" => Ok(quote!(u32)),
 
@@ -963,6 +1007,33 @@ enum Expression {
 	Int32Coerce {
 		/// The coerced value.
 		Value:Box<Expression>,
+	},
+
+	/// `!value` over a boolean.
+	Not {
+		/// The negated value.
+		Value:Box<Expression>,
+	},
+
+	/// `!value` over an optional value.
+	IsNone {
+		/// The tested value.
+		Value:Box<Expression>,
+	},
+
+	/// `Some(value)`.
+	Some {
+		/// The wrapped value.
+		Value:Box<Expression>,
+	},
+
+	/// Read a field through a presence check.
+	Narrowed {
+		/// The optional value being narrowed.
+		Value:Box<Expression>,
+
+		/// The field read after the check.
+		Name:String,
 	},
 
 	/// Compare two expressions.

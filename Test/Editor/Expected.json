@@ -8,7 +8,10 @@
 		"Delta": [2, 7],
 		"Clone": [1, 5],
 		"ToString": "(1,5)",
-		"ToJSON": [1, 5]
+		"ToJSON": [1, 5],
+		"Equals": true,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[1, 5], [1, 6]],
@@ -19,7 +22,10 @@
 		"Delta": [2, 7],
 		"Clone": [1, 5],
 		"ToString": "(1,5)",
-		"ToJSON": [1, 5]
+		"ToJSON": [1, 5],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[1, 6], [1, 5]],
@@ -30,7 +36,10 @@
 		"Delta": [2, 8],
 		"Clone": [1, 6],
 		"ToString": "(1,6)",
-		"ToJSON": [1, 6]
+		"ToJSON": [1, 6],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[2, 1], [1, 9]],
@@ -41,7 +50,10 @@
 		"Delta": [3, 3],
 		"Clone": [2, 1],
 		"ToString": "(2,1)",
-		"ToJSON": [2, 1]
+		"ToJSON": [2, 1],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[1, 9], [2, 1]],
@@ -52,7 +64,10 @@
 		"Delta": [2, 11],
 		"Clone": [1, 9],
 		"ToString": "(1,9)",
-		"ToJSON": [1, 9]
+		"ToJSON": [1, 9],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[1, 1], [1, 1]],
@@ -63,7 +78,10 @@
 		"Delta": [2, 3],
 		"Clone": [1, 1],
 		"ToString": "(1,1)",
-		"ToJSON": [1, 1]
+		"ToJSON": [1, 1],
+		"Equals": true,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[10, 20], [10, 19]],
@@ -74,7 +92,10 @@
 		"Delta": [11, 22],
 		"Clone": [10, 20],
 		"ToString": "(10,20)",
-		"ToJSON": [10, 20]
+		"ToJSON": [10, 20],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[10, 19], [10, 20]],
@@ -85,7 +106,10 @@
 		"Delta": [11, 21],
 		"Clone": [10, 19],
 		"ToString": "(10,19)",
-		"ToJSON": [10, 19]
+		"ToJSON": [10, 19],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[3, 7], [3, 7]],
@@ -96,7 +120,10 @@
 		"Delta": [4, 9],
 		"Clone": [3, 7],
 		"ToString": "(3,7)",
-		"ToJSON": [3, 7]
+		"ToJSON": [3, 7],
+		"Equals": true,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	},
 	{
 		"Pair": [[1, 1], [2, 1]],
@@ -107,6 +134,9 @@
 		"Delta": [2, 3],
 		"Clone": [1, 1],
 		"ToString": "(1,1)",
-		"ToJSON": [1, 1]
+		"ToJSON": [1, 1],
+		"Equals": false,
+		"EqualsNulls": true,
+		"EqualsOneNull": false
 	}
 ]

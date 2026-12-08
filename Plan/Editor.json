@@ -236,9 +236,33 @@
 							}
 						],
 						"Return": "Boolean",
-						"Body": null,
+						"Body": [
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Call",
+									"Target": "Position",
+									"Method": "equals",
+									"Argument": [
+										{
+											"Kind": "Some",
+											"Value": {
+												"Kind": "This"
+											}
+										},
+										{
+											"Kind": "Some",
+											"Value": {
+												"Kind": "Local",
+												"Name": "other"
+											}
+										}
+									]
+								}
+							}
+						],
 						"Delegate": null,
-						"Unsupported": "`Position.equals` is not an operation this projection realised"
+						"Unsupported": null
 					},
 					{
 						"Name": "equals",
@@ -250,19 +274,126 @@
 						"Parameter": [
 							{
 								"Name": "a",
-								"Type": "Unsupported",
+								"Type": "Option:Position",
 								"Default": null
 							},
 							{
 								"Name": "b",
-								"Type": "Unsupported",
+								"Type": "Option:Position",
 								"Default": null
 							}
 						],
 						"Return": "Boolean",
-						"Body": null,
+						"Body": [
+							{
+								"Kind": "If",
+								"Condition": {
+									"Kind": "Logic",
+									"Operator": "And",
+									"Left": {
+										"Kind": "IsNone",
+										"Value": {
+											"Kind": "Local",
+											"Name": "a"
+										}
+									},
+									"Right": {
+										"Kind": "IsNone",
+										"Value": {
+											"Kind": "Local",
+											"Name": "b"
+										}
+									}
+								},
+								"Then": [
+									{
+										"Kind": "Return",
+										"Value": {
+											"Kind": "Boolean",
+											"Value": true
+										}
+									}
+								],
+								"Otherwise": []
+							},
+							{
+								"Kind": "Return",
+								"Value": {
+									"Kind": "Logic",
+									"Operator": "And",
+									"Left": {
+										"Kind": "Logic",
+										"Operator": "And",
+										"Left": {
+											"Kind": "Logic",
+											"Operator": "And",
+											"Left": {
+												"Kind": "Not",
+												"Value": {
+													"Kind": "IsNone",
+													"Value": {
+														"Kind": "Local",
+														"Name": "a"
+													}
+												}
+											},
+											"Right": {
+												"Kind": "Not",
+												"Value": {
+													"Kind": "IsNone",
+													"Value": {
+														"Kind": "Local",
+														"Name": "b"
+													}
+												}
+											}
+										},
+										"Right": {
+											"Kind": "Compare",
+											"Operator": "StrictEqual",
+											"Left": {
+												"Kind": "Narrowed",
+												"Value": {
+													"Kind": "Local",
+													"Name": "a"
+												},
+												"Name": "lineNumber"
+											},
+											"Right": {
+												"Kind": "Narrowed",
+												"Value": {
+													"Kind": "Local",
+													"Name": "b"
+												},
+												"Name": "lineNumber"
+											}
+										}
+									},
+									"Right": {
+										"Kind": "Compare",
+										"Operator": "StrictEqual",
+										"Left": {
+											"Kind": "Narrowed",
+											"Value": {
+												"Kind": "Local",
+												"Name": "a"
+											},
+											"Name": "column"
+										},
+										"Right": {
+											"Kind": "Narrowed",
+											"Value": {
+												"Kind": "Local",
+												"Name": "b"
+											},
+											"Name": "column"
+										}
+									}
+								}
+							}
+						],
 						"Delegate": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary"
+						"Unsupported": null
 					},
 					{
 						"Name": "isBefore",
@@ -853,7 +984,7 @@
 						"Return": "Unsupported",
 						"Body": null,
 						"Delegate": null,
-						"Unsupported": "an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary"
+						"Unsupported": "`!` on a value that is neither a boolean nor an optional is outside the P0 vocabulary"
 					},
 					{
 						"Name": "toJSON",
@@ -903,20 +1034,18 @@
 	},
 	"Diagnostic": {
 		"Symbol": 17,
-		"Supported": 11,
-		"Unsupported": 3,
+		"Supported": 13,
+		"Unsupported": 1,
 		"Note": [
 			"interface `IPosition` is projected as the selected type `Position`: the consumer emits one owned struct, so the interface and the class collapse",
 			"TypeScript `number` is projected per position: as a field or a parameter it is `U32`, because the coordinates in the selected module are 1-based and non-negative; as an operation result it is `I32`, because a numeric result may be a signed difference. Both decisions are assumptions, and the consumer validates them",
 			"`constructor` is a constructor: struct construction belongs to the consumer, so it is not lowered",
-			"`equals` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary",
-			"`isIPosition` refused: an expression other than a member, a name, `this`, a boolean, an integer, a comparison, a connective, an arithmetic operation, `| 0`, `Math.max`, `new Type(..)` or a realised call is outside the P0 vocabulary",
-			"`equals` refused: `Position.equals` is not an operation this projection realised"
+			"`isIPosition` refused: `!` on a value that is neither a boolean nor an optional is outside the P0 vocabulary"
 		]
 	},
 	"Generator": {
 		"Name": "Maintain",
 		"Version": "0.0.1",
-		"Build": "0.0.1+Build.27a853349691"
+		"Build": "0.0.1+Build.d1beca96f138"
 	}
 }

@@ -54,6 +54,9 @@ const Result = Pair.map(([Left, Right]) => {
 		Clone: [Clone.lineNumber, Clone.column],
 		ToString: A.toString(),
 		ToJSON: [A.toJSON().lineNumber, A.toJSON().column],
+		Equals: Position.equals(A, B),
+		EqualsNulls: Position.equals(null, null),
+		EqualsOneNull: Position.equals(A, null),
 	};
 });
 
