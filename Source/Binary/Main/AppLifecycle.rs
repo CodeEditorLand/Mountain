@@ -927,7 +927,7 @@ pub fn AppLifecycleSetup(
 							let _ = MainWindow.set_focus();
 						},
 
-						Err(_) => {},
+						_ => {},
 					}
 				},
 

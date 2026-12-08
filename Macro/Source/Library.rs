@@ -546,7 +546,13 @@ fn Operation_(
 			},
 		};
 
-		Parameter.extend(quote! { #ParameterName:#ParameterType, });
+		let Mutable = match Each.Mutable {
+			true => quote!(mut),
+
+			false => Token::new(),
+		};
+
+		Parameter.extend(quote! { #Mutable #ParameterName:#ParameterType, });
 	}
 
 	let mut Step = Token::new();
@@ -771,6 +777,14 @@ fn Step_(
 			let Value = Value_(Value, Context)?;
 
 			Ok(quote! { #Name = #Value; })
+		},
+
+		Instruction::Push { Target, Value } => {
+			let Target = Value_(Target, Context)?;
+
+			let Value = Value_(Value, Context)?;
+
+			Ok(quote! { (#Target).push(#Value); })
 		},
 
 		Instruction::While { Condition, Body } => {
@@ -1339,6 +1353,10 @@ struct Parameter {
 
 	/// The upstream default, when the parameter has one.
 	Default:Option<Expression>,
+
+	/// Whether the body writes to it, so the binding must be `mut`.
+	#[serde(default)]
+	Mutable:bool,
 }
 
 /// Whether a member is reached through the type or an instance.
