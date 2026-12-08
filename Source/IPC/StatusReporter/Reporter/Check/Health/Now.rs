@@ -1,0 +1,20 @@
+//! # Check::Health::Now: the millisecond clock
+//!
+//! ## What this is
+//!
+//! Unix time in milliseconds, for `detected_at` stamps and the last-health-check
+//! marker.
+//!
+//! ## What it refuses
+//!
+//! - A panic on a pre-epoch clock: an out-of-range duration reads as zero rather
+//!   than aborting a health check.
+
+use std::time::SystemTime;
+
+pub(crate) fn Fn() -> u64 {
+	SystemTime::now()
+		.duration_since(SystemTime::UNIX_EPOCH)
+		.unwrap_or_default()
+		.as_millis() as u64
+}

@@ -14,7 +14,7 @@
 //! - A silent connection error: `get_connection_status` and `get_queue_size`
 //!   propagate, because a check that cannot read the server is not a score.
 
-use std::time::SystemTime;
+pub mod Now;
 
 use tauri::Emitter;
 
@@ -53,7 +53,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 						issue_type:HealthIssueType::ConnectionLoss,
 						severity:SeverityLevel::Critical,
 						description:"IPC connection lost".to_string(),
-						detected_at:Now(),
+						detected_at:Now::Fn(),
 						resolved_at:None,
 					});
 				},
@@ -77,7 +77,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 						"Message queue overflow: {} messages",
 						Queue
 					),
-					detected_at:Now(),
+					detected_at:Now::Fn(),
 					resolved_at:None,
 				});
 			}
@@ -107,7 +107,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				"High latency detected: {:.2}ms",
 				Metrics.average_latency_ms
 			),
-			detected_at:Now(),
+			detected_at:Now::Fn(),
 			resolved_at:None,
 		});
 	}
@@ -116,7 +116,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	Monitor.issues_detected = Issues;
 
-	Monitor.last_health_check = Now();
+	Monitor.last_health_check = Now::Fn();
 
 	drop(Monitor);
 
@@ -152,12 +152,4 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	}
 
 	Ok(())
-}
-
-/// Milliseconds since the Unix epoch, as the report fields carry it.
-fn Now() -> u64 {
-	SystemTime::now()
-		.duration_since(SystemTime::UNIX_EPOCH)
-		.unwrap_or_default()
-		.as_millis() as u64
 }
