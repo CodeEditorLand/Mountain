@@ -114,7 +114,12 @@ pub fn Fn<R:Runtime>(
 	macro_rules! Try {
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
-				match $Module::CreateEffect::<R>(MethodName, Parameters.clone())
+				// `Parameters` is moved, not cloned: every path after a
+				// successful predicate returns, so the owned value has no
+				// subsequent consumer. On the fall-through path the move
+				// never happened, which is why the later `Try!` arms still
+				// compile.
+				match $Module::CreateEffect::<R>(MethodName, Parameters)
 				{
 					Some(Result) => {
 						return Result;
