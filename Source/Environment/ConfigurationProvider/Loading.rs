@@ -86,22 +86,23 @@ pub(super) async fn read_and_parse_configuration_file(
 			// Cache check: return a clone of the parsed value if the same
 			// file was read within the TTL window.
 			match SettingsFileCache().lock() {
-	Ok(Guard) => {
+				Ok(Guard) => {
 					match Guard.get(p) {
-	Some(Entry) => {
+						Some(Entry) => {
 							if Entry.StoredAt.elapsed()
-								< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS)
-							{
+								< Duration::from_millis(
+									SETTINGS_FILE_CACHE_TTL_MS,
+								) {
 								return Ok(Entry.Parsed.clone());
 							}
-					
-	},
+						},
 
-	None => {}}
-			
-	},
+						None => {},
+					}
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 
 			let runtime = environment
 				.ApplicationHandle
@@ -110,12 +111,12 @@ pub(super) async fn read_and_parse_configuration_file(
 				.clone();
 
 			match runtime.Run(ReadFile(p.clone())).await {
-	Ok(bytes) => {
+				Ok(bytes) => {
 					let Parsed = serde_json::from_slice(&bytes)
 						.unwrap_or_else(|_| Value::Object(Map::new()));
 
 					match SettingsFileCache().lock() {
-	Ok(mut Guard) => {
+						Ok(mut Guard) => {
 							Guard.insert(
 								p.clone(),
 								CachedSettingsValue {
@@ -123,16 +124,16 @@ pub(super) async fn read_and_parse_configuration_file(
 									Parsed:Parsed.clone(),
 								},
 							);
-					
-	},
+						},
 
-	Err(_) => {}}
+						Err(_) => {},
+					}
 
 					return Ok(Parsed);
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		},
 
 		None => {},

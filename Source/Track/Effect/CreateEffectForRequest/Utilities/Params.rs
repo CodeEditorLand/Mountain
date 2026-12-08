@@ -114,12 +114,12 @@ pub fn strip_file_uri(input:&str) -> &str {
 			}
 
 			match rest.find('/') {
-	Some(idx) => {
+				Some(idx) => {
 					return &rest[idx..];
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		None => {},

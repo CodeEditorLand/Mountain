@@ -498,37 +498,37 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 				);
 
 				match &extension_dto.Main {
-	Some(main) => {
+					Some(main) => {
 						extension_value.insert(
 							"Main".to_string(),
 							Value::String(main.clone()),
 						);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match &extension_dto.Browser {
-	Some(browser) => {
+					Some(browser) => {
 						extension_value.insert(
 							"Browser".to_string(),
 							Value::String(browser.clone()),
 						);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match &extension_dto.ModuleType {
-	Some(module_type) => {
+					Some(module_type) => {
 						extension_value.insert(
 							"ModuleType".to_string(),
 							Value::String(module_type.clone()),
 						);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				extension_value.insert(
 					"IsBuiltin".to_string(),
@@ -546,7 +546,7 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 				);
 
 				match &extension_dto.ActivationEvents {
-	Some(activation_events) => {
+					Some(activation_events) => {
 						let events:Vec<Value> = activation_events
 							.iter()
 							.map(|e| Value::String(e.clone()))
@@ -556,19 +556,21 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 							"ActivationEvents".to_string(),
 							Value::Array(events),
 						);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match &extension_dto.Contributes {
-	Some(contributes) => {
-						extension_value
-							.insert("Contributes".to_string(), contributes.clone());
-				
-	},
+					Some(contributes) => {
+						extension_value.insert(
+							"Contributes".to_string(),
+							contributes.clone(),
+						);
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				Ok(Some(Value::Object(extension_value)))
 			},

@@ -17,18 +17,18 @@ pub fn Fn() -> PathBuf {
 	match std::env::var("Lodge") {
 		Ok(Override) => {
 			match Override.strip_prefix("~/") {
-	Some(Stripped) => {
+				Some(Stripped) => {
 					match dirs::home_dir() {
-	Some(HomeDirectory) => {
+						Some(HomeDirectory) => {
 							return HomeDirectory.join(Stripped);
-					
-	},
+						},
 
-	None => {}}
-			
-	},
+						None => {},
+					}
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			return PathBuf::from(Override);
 		},

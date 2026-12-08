@@ -81,23 +81,20 @@ pub(super) async fn get_configuration_value(
 
 			match configuration_guard
 				.get(&lang_block_key)
-				.and_then(|v| v.as_object()) {
-	Some(lang_block) => {
+				.and_then(|v| v.as_object())
+			{
+				Some(lang_block) => {
 					match section.as_deref() {
 						None => {
-							// Return the whole merged config with language block
-							// applied.
-							let mut merged =
-								match base_value.as_object() {
-	Some(obj) => {
-										obj.clone()
-								
-	},
+							// Return the whole merged config with language
+							// block applied.
+							let mut merged = match base_value.as_object() {
+								Some(obj) => obj.clone(),
 
-	None => {
-										return Ok(base_value);
-								
-	}};
+								None => {
+									return Ok(base_value);
+								},
+							};
 
 							for (k, v) in lang_block {
 								merged.insert(k.clone(), v.clone());
@@ -107,17 +104,19 @@ pub(super) async fn get_configuration_value(
 						},
 
 						Some(section_path) => {
-							// Check if the language block overrides this specific
-							// section key.
+							// Check if the language block overrides this
+							// specific section key.
 							let top_key = section_path
 								.split('.')
 								.next()
 								.unwrap_or(section_path);
 
 							match lang_block.get(top_key) {
-	Some(lang_value) => {
-									let remainder:Vec<&str> =
-										section_path.splitn(2, '.').skip(1).collect();
+								Some(lang_value) => {
+									let remainder:Vec<&str> = section_path
+										.splitn(2, '.')
+										.skip(1)
+										.collect();
 
 									if remainder.is_empty() {
 										lang_value.clone()
@@ -134,22 +133,16 @@ pub(super) async fn get_configuration_value(
 
 										cur.clone()
 									}
-							
-	},
+								},
 
-	None => {
-									base_value
-							
-	}}
+								None => base_value,
+							}
 						},
 					}
-			
-	},
+				},
 
-	None => {
-					base_value
-			
-	}}
+				None => base_value,
+			}
 		},
 
 		None => base_value,

@@ -122,25 +122,26 @@ pub(super) async fn set_tree_view_badge(
 			Some(view_state) => {
 				// Store badge in ViewState
 				match &badge {
-	Some(badge_value) => {
+					Some(badge_value) => {
 						let badge_str = badge_value.to_string();
 
 						match view_state.SetBadge(badge_str) {
-	Err(e) => {
+							Err(e) => {
 								dev_log!(
 									"extensions",
-									"warn: Failed to set badge for view '{}': {}",
+									"warn: Failed to set badge for view '{}': \
+									 {}",
 									view_identifier,
 									e
 								);
-						
-	},
+							},
 
-	Ok(_) => {}}
-				
-	},
+							Ok(_) => {},
+						}
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},

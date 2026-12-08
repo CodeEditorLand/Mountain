@@ -450,7 +450,8 @@ fn Spell(
 
 				let mut Spelled = Token::new();
 
-				for Each in Argument.split(',').filter(|Each| !Each.is_empty()) {
+				for Each in Argument.split(',').filter(|Each| !Each.is_empty())
+				{
 					let Each = Spell(Each, Parameter, Context)?;
 
 					Spelled.extend(quote!(#Each,));
@@ -1164,7 +1165,8 @@ fn Rust(Type:&str) -> Result<Token, String> {
 
 			None => {
 				return Err(format!(
-					"`{Type}` is not a closure spelling: expected `Fn~args~result`"
+					"`{Type}` is not a closure spelling: expected \
+					 `Fn~args~result`"
 				));
 			},
 		};

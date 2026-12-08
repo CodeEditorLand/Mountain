@@ -46,12 +46,15 @@ pub(crate) async fn route(
 						.SearchCancellationFlags;
 
 					match Flags.get(&SearchID) {
-	Some(Flag) => {
-							Flag.store(true, std::sync::atomic::Ordering::Relaxed);
-					
-	},
+						Some(Flag) => {
+							Flag.store(
+								true,
+								std::sync::atomic::Ordering::Relaxed,
+							);
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					let ActiveSearches = &RunTime
 						.Environment

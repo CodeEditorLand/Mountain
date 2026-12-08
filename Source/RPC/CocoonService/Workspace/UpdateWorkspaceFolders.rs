@@ -70,12 +70,12 @@ pub async fn Fn(
 						Addition.name.clone(),
 						ExistingCount + Index,
 					) {
-	Ok(DTO) => {
+						Ok(DTO) => {
 							Folders.push(DTO);
-					
-	},
+						},
 
-	Err(_) => {}}
+						Err(_) => {},
+					}
 				},
 
 				Err(_) => {},

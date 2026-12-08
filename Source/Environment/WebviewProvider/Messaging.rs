@@ -143,19 +143,20 @@ pub(super) async fn setup_webview_message_listener_impl(
 						"webview.message".to_string(),
 						Notification,
 					)
-					.await {
-	Err(E) => {
+					.await
+					{
+						Err(E) => {
 							dev_log!(
 								"extensions",
-								"warn: [WebviewProvider] webview.message notify \
-								 failed handle={}: {}",
+								"warn: [WebviewProvider] webview.message \
+								 notify failed handle={}: {}",
 								H2,
 								E
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				});
 			});
 

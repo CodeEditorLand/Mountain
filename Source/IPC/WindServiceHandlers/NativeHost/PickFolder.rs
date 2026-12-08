@@ -77,26 +77,29 @@ pub async fn Fn(
 				dev_log!("folder", "picked: {}", PathStr);
 
 				match Handle.try_state::<Arc<ApplicationState>>() {
-	Some(State) => {
+					Some(State) => {
 						let PathBuf = PathBuf::from(&PathStr);
 
 						let Canonical =
 							PathBuf.canonicalize().unwrap_or(PathBuf.clone());
 
 						match url::Url::from_directory_path(&Canonical) {
-	Ok(URI) => {
+							Ok(URI) => {
 								let Name = Canonical
 									.file_name()
 									.and_then(|N| N.to_str())
 									.map(str::to_string)
-									.unwrap_or_else(|| Canonical.display().to_string());
+									.unwrap_or_else(|| {
+										Canonical.display().to_string()
+									});
 
-								match WorkspaceFolderStateDTO::New(URI, Name, 0) {
+								match WorkspaceFolderStateDTO::New(URI, Name, 0)
+								{
 									Ok(Dto) => {
 										dev_log!(
 											"folder",
-											"pre-nav workspace-delta: broadcasting 1 \
-											 folder to Cocoon"
+											"pre-nav workspace-delta: \
+											 broadcasting 1 folder to Cocoon"
 										);
 
 										UpdateWorkspaceFoldersAndBroadcast(
@@ -109,66 +112,69 @@ pub async fn Fn(
 										dev_log!(
 											"folder",
 											"warn: [pickFolderAndOpen] \
-											 WorkspaceFolderStateDTO::New failed: {}",
+											 WorkspaceFolderStateDTO::New \
+											 failed: {}",
 											Error
 										);
 									},
 								}
-						
-	},
+							},
 
-	Err(_) => {
+							Err(_) => {
 								dev_log!(
 									"folder",
-									"warn: [pickFolderAndOpen] path → file URI \
-									 conversion failed for {}",
+									"warn: [pickFolderAndOpen] path → file \
+									 URI conversion failed for {}",
 									PathStr
 								);
-						
-	}}
-				
-	},
+							},
+						}
+					},
 
-	None => {
+					None => {
 						dev_log!(
 							"folder",
 							"warn: [pickFolderAndOpen] ApplicationState not \
 							 managed by Tauri - delta skipped"
 						);
-				
-	}}
+					},
+				}
 
 				match Handle.get_webview_window("main") {
-	Some(Window) => {
+					Some(Window) => {
 						match Window.url() {
-	Ok(CurrentURL) => {
+							Ok(CurrentURL) => {
 								let Origin =
 									CurrentURL.origin().unicode_serialization();
 
 								let EncodedPath =
-									url::form_urlencoded::Serializer::new(String::new())
-										.append_pair("folder", &PathStr)
-										.finish();
+									url::form_urlencoded::Serializer::new(
+										String::new(),
+									)
+									.append_pair("folder", &PathStr)
+									.finish();
 
-								let NewURL = format!("{}/?{}", Origin, EncodedPath);
+								let NewURL =
+									format!("{}/?{}", Origin, EncodedPath);
 
 								dev_log!("folder", "navigating: {}", NewURL);
 
-								let _ = Window.navigate(NewURL.parse().unwrap());
+								let _ =
+									Window.navigate(NewURL.parse().unwrap());
 
 								dev_log!(
 									"folder",
-									"post-nav Window.navigate() returned; webview \
-									 reloading"
+									"post-nav Window.navigate() returned; \
+									 webview reloading"
 								);
-						
-	},
+							},
 
-	Err(_) => {}}
-				
-	},
+							Err(_) => {},
+						}
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {

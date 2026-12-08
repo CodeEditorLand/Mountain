@@ -404,12 +404,12 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						.header("Cache-Control", CacheControl);
 
 					match Encoding {
-	Some(Enc) => {
+						Some(Enc) => {
 							B = B.header("Content-Encoding", Enc);
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					return B.body(Body).unwrap_or_else(|_| {
 						build_error_response(500, "Failed to build response")

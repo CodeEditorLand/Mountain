@@ -30,36 +30,36 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match Argument.as_object() {
 		Some(Object) => {
 			match Object.get("fsPath").and_then(|V| V.as_str()) {
-	Some(FsPath) => {
+				Some(FsPath) => {
 					if !FsPath.is_empty() {
 						return Ok(FsPath.to_string());
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match Object.get("path").and_then(|V| V.as_str()) {
-	Some(Path) => {
+				Some(Path) => {
 					if !Path.is_empty() {
 						return Ok(normalize_uri_path(Path));
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match Object.get("external").and_then(|V| V.as_str()) {
-	Some(External) => {
+				Some(External) => {
 					if External.starts_with("file://") {
 						let Stripped = External.trim_start_matches("file://");
 
 						return Ok(normalize_uri_path(Stripped));
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		None => {},

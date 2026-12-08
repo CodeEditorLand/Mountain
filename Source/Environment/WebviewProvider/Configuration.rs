@@ -44,7 +44,7 @@ pub(super) async fn set_webview_options_impl(
 
 			// Update title
 			match options_map.get("title").and_then(|v| v.as_str()) {
-	Some(title) => {
+				Some(title) => {
 					webview_window.set_title(title).map_err(|error| {
 						Common::Enum::UserInterfaceInteraction {
 							Reason:format!(
@@ -64,17 +64,17 @@ pub(super) async fn set_webview_options_impl(
 							.lock();
 
 						match webview_guard.get_mut(&handle) {
-	Some(state) => {
+							Some(state) => {
 								state.Title = title.to_string();
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			// Set the webview panel's icon by storing the icon path in the
 			// webview state in ApplicationState.Feature.Webviews. Validate the

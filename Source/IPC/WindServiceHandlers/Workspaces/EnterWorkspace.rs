@@ -157,17 +157,17 @@ pub async fn Fn(
 								"sky://workspace/enter",
 								serde_json::json!({ "uri": FilePath }),
 							) {
-	Err(Error) => {
+								Err(Error) => {
 									dev_log!(
 										"workspaces",
-										"warn: [enterWorkspace] sky emit failed: \
-										 {}",
+										"warn: [enterWorkspace] sky emit \
+										 failed: {}",
 										Error
 									);
-							
-	},
+								},
 
-	Ok(_) => {}}
+								Ok(_) => {},
+							}
 
 							dev_log!(
 								"workspaces",

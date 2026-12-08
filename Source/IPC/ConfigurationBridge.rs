@@ -396,7 +396,7 @@ impl ConfigurationBridge {
 					match key.as_str() {
 						"zoom_level" | "font_size" => {
 							match value.as_f64() {
-	Some(num) => {
+								Some(num) => {
 									if key == "zoom_level"
 										&& (num < -8.0 || num > 9.0)
 									{
@@ -408,13 +408,12 @@ impl ConfigurationBridge {
 									{
 										return false;
 									}
-							
-	},
+								},
 
-	None => {
+								None => {
 									return false;
-							
-	}}
+								},
+							}
 						},
 
 						"is_packaged" | "enable_feature" => {
@@ -639,15 +638,15 @@ impl ConfigurationBridge {
 
 				match serde_json::from_str::<serde_json::Value>(&output_str) {
 					Ok(json) => {
-						match json["SPHardwareDataType"][0]
-							["serial_number"]
-							.as_str() {
-	Some(serial) => {
+						match json["SPHardwareDataType"][0]["serial_number"]
+							.as_str()
+						{
+							Some(serial) => {
 								return Ok(format!("mac-{}", serial));
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 					},
 
 					Err(_) => {},

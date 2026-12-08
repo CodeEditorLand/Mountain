@@ -2821,12 +2821,12 @@ pub async fn mountain_ipc_invoke(
 						Some(Contributed) => {
 							for Entry in Contributed {
 								match Entry.get("id").and_then(Value::as_str) {
-	Some(ID) => {
+									Some(ID) => {
 										Languages.push(ID.to_string());
-								
-	},
+									},
 
-	None => {}}
+									None => {},
+								}
 							}
 						},
 

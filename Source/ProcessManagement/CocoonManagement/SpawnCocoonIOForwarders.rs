@@ -27,7 +27,7 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 					match Lines.next_line().await {
 						Ok(Some(Line)) => {
 							match ExtractDevTag(&Line) {
-	Some(Tag) => {
+								Some(Tag) => {
 									match Tag.as_str() {
 										"bootstrap-stage" => {
 											dev_log!(
@@ -65,13 +65,16 @@ pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 											)
 										},
 									}
-							
-	},
+								},
 
-	None => {
-									dev_log!("cocoon", "[Cocoon stdout] {}", Line);
-							
-	}}
+								None => {
+									dev_log!(
+										"cocoon",
+										"[Cocoon stdout] {}",
+										Line
+									);
+								},
+							}
 						},
 						Ok(None) => {
 							dev_log!(

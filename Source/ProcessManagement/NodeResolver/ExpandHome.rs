@@ -8,12 +8,12 @@ pub fn Fn(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
 			match std::env::var("HOME") {
-	Ok(Home) => {
+				Ok(Home) => {
 					return PathBuf::from(Home).join(Stripped);
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		},
 
 		None => {},

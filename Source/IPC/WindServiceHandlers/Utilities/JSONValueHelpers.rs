@@ -18,20 +18,20 @@ pub fn Fn(Value:&Value) -> Option<String> {
 	match Value.as_object() {
 		Some(Object) => {
 			match Object.get("external").and_then(|V| V.as_str()) {
-	Some(s) => {
+				Some(s) => {
 					return Some(s.to_string());
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match Object.get("path").and_then(|V| V.as_str()) {
-	Some(s) => {
+				Some(s) => {
 					return Some(s.to_string());
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		None => {},

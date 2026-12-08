@@ -559,33 +559,35 @@ pub fn AppLifecycleSetup(
 							}
 
 							match Parsed.as_object_mut() {
-	Some(Obj) => {
+								Some(Obj) => {
 									Obj.insert(
 										"security.workspace.trust.enabled"
 											.to_string(),
 										serde_json::Value::Bool(false),
 									);
-							
-	},
+								},
 
-	None => {}}
+								None => {},
+							}
 
 							match serde_json::to_string_pretty(&Parsed) {
-	Ok(Serialized) => {
-									let _ =
-										std::fs::write(&SettingsPath, Serialized);
+								Ok(Serialized) => {
+									let _ = std::fs::write(
+										&SettingsPath,
+										Serialized,
+									);
 
 									dev_log!(
 										"lifecycle",
 										"[Lifecycle] [Dirs] Injected default \
-										 'security.workspace.trust.enabled=false' \
-										 into {}",
+										 'security.workspace.trust.\
+										 enabled=false' into {}",
 										SettingsPath.display()
 									);
-							
-	},
+								},
 
-	Err(_) => {}}
+								Err(_) => {},
+							}
 						},
 
 						Err(_) => {},
@@ -911,22 +913,22 @@ pub fn AppLifecycleSetup(
 			match AppHandleForEmergencyShow.get_webview_window("main") {
 				Some(MainWindow) => {
 					match MainWindow.is_visible() {
-	Ok(false) => {
+						Ok(false) => {
 							dev_log!(
 								"lifecycle",
-								"warn: [Lifecycle] [Fallback] main window hidden \
-								 at +3s; force-revealing to avoid an \
-								 invisible-window lockup (Sky never reached phase \
-								 3)"
+								"warn: [Lifecycle] [Fallback] main window \
+								 hidden at +3s; force-revealing to avoid an \
+								 invisible-window lockup (Sky never reached \
+								 phase 3)"
 							);
 
 							let _ = MainWindow.show();
 
 							let _ = MainWindow.set_focus();
-					
-	},
+						},
 
-	Err(_) => {}}
+						Err(_) => {},
+					}
 				},
 
 				None => {},

@@ -741,12 +741,16 @@ pub fn CollectDefaultConfigurations(
 	for Extension in Extensions.values() {
 		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
 			Some(contributes) => {
-				match contributes.get("configuration").and_then(|v| v.as_object()) {
-	Some(configuration) => {
+				match contributes
+					.get("configuration")
+					.and_then(|v| v.as_object())
+				{
+					Some(configuration) => {
 						match configuration
 							.get("properties")
-							.and_then(|v| v.as_object()) {
-	Some(properties) => {
+							.and_then(|v| v.as_object())
+						{
+							Some(properties) => {
 								// NESTED OBJECT HANDLING: Recursively process
 								// configuration properties
 								self::process_configuration_properties(
@@ -755,14 +759,14 @@ pub fn CollectDefaultConfigurations(
 									properties,
 									&mut Vec::new(),
 								)?;
-						
-	},
+							},
 
-	None => {}}
-				
-	},
+							None => {},
+						}
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},

@@ -102,14 +102,16 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			{
 				Some(Contributes) => {
 					match Contributes.as_array() {
-	Some(KeybindingsArray) => {
+						Some(KeybindingsArray) => {
 							for KeybindingValue in KeybindingsArray {
 								match serde_json::from_value::<KeybindingRule>(
-										KeybindingValue.clone(),
-									) {
-	Ok(mut KeybindingRule) => {
-										KeybindingRule.source =
-											Some(format!("extension:{}", Identifier));
+									KeybindingValue.clone(),
+								) {
+									Ok(mut KeybindingRule) => {
+										KeybindingRule.source = Some(format!(
+											"extension:{}",
+											Identifier
+										));
 
 										let UniqueKey = format!(
 											"{}{}",
@@ -122,15 +124,15 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 
 										ResolvedKeybindings
 											.insert(UniqueKey, KeybindingRule);
-								
-	},
+									},
 
-	Err(_) => {}}
+									Err(_) => {},
+								}
 							}
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				},
 
 				None => {},
@@ -190,7 +192,7 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 		match RunTime.Run(ReadFile(UserKeybindingsPath)).await {
 			Ok(Content) => {
 				match serde_json::from_slice::<Vec<KeybindingRule>>(&Content) {
-	Ok(UserKeybindings) => {
+					Ok(UserKeybindings) => {
 						for mut UserKeybinding in UserKeybindings {
 							let UniqueKey = format!(
 								"{}{}",
@@ -203,23 +205,23 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 								ResolvedKeybindings.remove(&UniqueKey);
 							} else {
 								// Override rule
-								UserKeybinding.source = Some("user".to_string());
+								UserKeybinding.source =
+									Some("user".to_string());
 
 								ResolvedKeybindings
 									.insert(UniqueKey, UserKeybinding);
 							}
 						}
-				
-	},
+					},
 
-	Err(_) => {
+					Err(_) => {
 						dev_log!(
 							"keybinding",
 							"warn: [KeybindingProvider] Failed to parse user \
 							 keybindings.json. It may be malformed."
 						);
-				
-	}}
+					},
+				}
 			},
 
 			Err(_) => {},

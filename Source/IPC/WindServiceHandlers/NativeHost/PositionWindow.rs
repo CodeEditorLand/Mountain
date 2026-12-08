@@ -24,7 +24,7 @@ pub fn Fn(
 				Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
 			match ApplicationHandle.get_webview_window("main") {
-	Some(Window) => {
+				Some(Window) => {
 					let _ = Window.set_position(tauri::Position::Physical(
 						tauri::PhysicalPosition { x:X, y:Y },
 					));
@@ -34,10 +34,10 @@ pub fn Fn(
 							tauri::PhysicalSize { width:W, height:H },
 						));
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		None => {},

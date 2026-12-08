@@ -20,7 +20,7 @@ pub fn Fn(Line:&str) {
 	match Sink.lock() {
 		Ok(mut Guard) => {
 			match Guard.as_mut() {
-	Some(Writer) => {
+				Some(Writer) => {
 					let _ = Writer.write_all(Line.as_bytes());
 
 					if !Line.ends_with('\n') {
@@ -28,10 +28,10 @@ pub fn Fn(Line:&str) {
 					}
 
 					let _ = Writer.flush();
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Err(_) => {},

@@ -141,12 +141,12 @@ pub fn Delete(ExtensionID:&str, Variable:&str) {
 	match Get().lock() {
 		Ok(mut Guard) => {
 			match Guard.get_mut(ExtensionID) {
-	Some(Entry) => {
+				Some(Entry) => {
 					Entry.Mutators.remove(Variable);
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Err(_) => {},
@@ -158,12 +158,12 @@ pub fn Clear(ExtensionID:&str) {
 	match Get().lock() {
 		Ok(mut Guard) => {
 			match Guard.get_mut(ExtensionID) {
-	Some(Entry) => {
+				Some(Entry) => {
 					Entry.Mutators.clear();
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Err(_) => {},

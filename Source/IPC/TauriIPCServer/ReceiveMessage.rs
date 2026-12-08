@@ -127,8 +127,9 @@ pub(crate) async fn Fn(
 
 				// Already-settled request: a cancel can no longer affect work.
 				match Key {
-	Some(ref Key) => {
-						let mut Guard = match ipc_server.settled_registry.lock() {
+					Some(ref Key) => {
+						let mut Guard = match ipc_server.settled_registry.lock()
+						{
 							Ok(Guard) => Guard,
 
 							Err(e) => {
@@ -144,8 +145,9 @@ pub(crate) async fn Fn(
 						};
 
 						if Guard.contains(Key) {
-							// Consume the tombstone: a genuinely late cancel has
-							// now been handled, so the entry need not live forever.
+							// Consume the tombstone: a genuinely late cancel
+							// has now been handled, so the entry need not live
+							// forever.
 							Guard.remove(Key);
 
 							dev_log!(
@@ -157,15 +159,16 @@ pub(crate) async fn Fn(
 
 							return Ok(());
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				// Duplicate cancel: only the first one emits a completion.
 				match Key {
-	Some(ref Key) => {
-						let mut Guard = match ipc_server.cancel_registry.lock() {
+					Some(ref Key) => {
+						let mut Guard = match ipc_server.cancel_registry.lock()
+						{
 							Ok(Guard) => Guard,
 
 							Err(e) => {
@@ -183,8 +186,8 @@ pub(crate) async fn Fn(
 						if Guard.contains(Key) {
 							dev_log!(
 								"ipc",
-								"warn: [TauriIPCServer] duplicate cancel for {} - \
-								 ignoring",
+								"warn: [TauriIPCServer] duplicate cancel for \
+								 {} - ignoring",
 								ID
 							);
 
@@ -194,10 +197,10 @@ pub(crate) async fn Fn(
 						BoundRegistry("cancel", &mut *Guard);
 
 						Guard.insert((*Key).clone());
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				// Hand the cancel to the invoke side.
 				// `IPC::Cancellation::Consume` takes the in-flight entry for
@@ -258,7 +261,7 @@ pub(crate) async fn Fn(
 				};
 
 				match ipc_server.emit_message(&Completion).await {
-	Err(e) => {
+					Err(e) => {
 						dev_log!(
 							"ipc",
 							"warn: [TauriIPCServer] failed to emit cancelled \
@@ -266,21 +269,21 @@ pub(crate) async fn Fn(
 							ID,
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 
 				return Ok(());
 			}
 
 			// Advanced security: Validate permissions before processing
 			match ipc_server.validate_message_permissions(&Message).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"ipc",
-						"error: [TauriIPCServer] Permission validation failed for \
-						 channel {}: {}",
+						"error: [TauriIPCServer] Permission validation failed \
+						 for channel {}: {}",
 						Message.channel,
 						e
 					);
@@ -300,10 +303,10 @@ pub(crate) async fn Fn(
 						.await;
 
 					return Err(format!("Permission denied: {}", e));
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			// Advanced monitoring: Track Message processing time
 			let start_time = std::time::Instant::now();
@@ -315,9 +318,9 @@ pub(crate) async fn Fn(
 			// a caller reusing an id within the channel is not suppressed by a
 			// prior cancel.
 			match CorrelationIDOf(&Message) {
-	Some(ID) => {
+				Some(ID) => {
 					match RegistryKey(&Message, &ID) {
-	Some(Key) => {
+						Some(Key) => {
 							match ipc_server.cancel_registry.lock() {
 								Ok(mut Guard) => {
 									Guard.remove(&Key);
@@ -326,8 +329,9 @@ pub(crate) async fn Fn(
 								Err(e) => {
 									dev_log!(
 										"ipc",
-										"warn: [TauriIPCServer] cancel registry \
-										 poisoned ({}) - degrading on settle",
+										"warn: [TauriIPCServer] cancel \
+										 registry poisoned ({}) - degrading \
+										 on settle",
 										e
 									);
 								},
@@ -340,8 +344,8 @@ pub(crate) async fn Fn(
 									if !Guard.insert(Key) {
 										dev_log!(
 											"ipc",
-											"warn: [TauriIPCServer] duplicate settle \
-											 for {} - degrading",
+											"warn: [TauriIPCServer] duplicate \
+											 settle for {} - degrading",
 											ID
 										);
 									}
@@ -350,20 +354,21 @@ pub(crate) async fn Fn(
 								Err(e) => {
 									dev_log!(
 										"ipc",
-										"warn: [TauriIPCServer] settled registry \
-										 poisoned ({}) - degrading on settle",
+										"warn: [TauriIPCServer] settled \
+										 registry poisoned ({}) - degrading \
+										 on settle",
 										e
 									);
 								},
 							}
-					
-	},
+						},
 
-	None => {}}
-			
-	},
+						None => {},
+					}
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			let duration = start_time.elapsed();
 

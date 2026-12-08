@@ -66,17 +66,18 @@ pub async fn Fn(
 				"url:openExternal".to_owned(),
 				Payload,
 			)
-			.await {
-	Err(E) => {
+			.await
+			{
+				Err(E) => {
 					dev_log!(
 						"lifecycle",
 						"warn: openExternal notify failed: {}",
 						E
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			return Ok(Value::Bool(true));
 		},

@@ -29,18 +29,18 @@ pub(crate) async fn Fn() {
 					);
 
 					match Child.start_kill() {
-	Err(Error) => {
+						Err(Error) => {
 							dev_log!(
 								"cocoon",
-								"warn: [CocoonShutdown] start_kill failed on PID \
-								 {}: {}",
+								"warn: [CocoonShutdown] start_kill failed on \
+								 PID {}: {}",
 								Pid,
 								Error
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 
 					// Best-effort wait so the OS reaps and frees the port.
 					let _ = tokio::time::timeout(

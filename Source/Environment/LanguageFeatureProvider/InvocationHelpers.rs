@@ -50,32 +50,33 @@ pub(super) async fn get_matching_provider(
 			for provider in providers.values() {
 				if provider.ProviderType == feature_type {
 					match provider.Selector.as_array() {
-	Some(selector_array) => {
+						Some(selector_array) => {
 							for selector in selector_array {
 								match selector
 									.get("language")
-									.and_then(|l| l.as_str()) {
-	Some(lang) => {
+									.and_then(|l| l.as_str())
+								{
+									Some(lang) => {
 										if lang == doc.LanguageIdentifier {
 											dev_log!(
 												"extensions",
-												"Found provider with handle {} for \
-												 document {}",
+												"Found provider with handle \
+												 {} for document {}",
 												provider.Handle,
 												document_uri
 											);
 
 											return Ok(Some(provider.clone()));
 										}
-								
-	},
+									},
 
-	None => {}}
+									None => {},
+								}
 							}
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 			}
 		},

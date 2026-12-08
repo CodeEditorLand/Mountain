@@ -580,17 +580,17 @@ impl Search::Provider::Trait for MountainEnvironment {
 								}
 
 								match EntryResult {
-	Ok(Entry) => {
+									Ok(Entry) => {
 										if Entry
 											.file_type()
 											.map_or(false, |ft| ft.is_file())
 										{
 											let EntryPath = Entry.path();
 
-											// Apply include/exclude glob patterns
-											// relative
-											// to the workspace folder so `**/*.ts`
-											// matches
+											// Apply include/exclude glob
+											// patterns relative
+											// to the workspace folder so
+											// `**/*.ts` matches
 											// nested files without requiring
 											// absolute paths.
 											let RelPath = EntryPath
@@ -598,20 +598,19 @@ impl Search::Provider::Trait for MountainEnvironment {
 												.unwrap_or(EntryPath)
 												.to_string_lossy();
 
-											// Exclude takes priority over include.
+											// Exclude takes priority over
+											// include.
 											if !ExcludePatterns.is_empty()
-												&& ExcludePatterns
-													.iter()
-													.any(|P| P.is_match(&*RelPath))
-											{
+												&& ExcludePatterns.iter().any(
+													|P| P.is_match(&*RelPath),
+												) {
 												return ignore::WalkState::Continue;
 											}
 
 											if !IncludePatterns.is_empty()
-												&& !IncludePatterns
-													.iter()
-													.any(|P| P.is_match(&*RelPath))
-											{
+												&& !IncludePatterns.iter().any(
+													|P| P.is_match(&*RelPath),
+												) {
 												return ignore::WalkState::Continue;
 											}
 
@@ -621,27 +620,28 @@ impl Search::Provider::Trait for MountainEnvironment {
 												matcher:Matcher.clone(),
 											};
 
-											match Searcher
-												.search_path(
-													&Matcher, EntryPath, Sink,
-												) {
-	Err(Error) => {
+											match Searcher.search_path(
+												&Matcher, EntryPath, Sink,
+											) {
+												Err(Error) => {
 													dev_log!(
 														"search",
+
 														"warn: [SearchProvider] Error \
 														 searching path {}: {}",
 														EntryPath.display(),
+
 														Error
 													);
-											
-	},
+												},
 
-	Ok(_) => {}}
+												Ok(_) => {},
+											}
 										}
-								
-	},
+									},
 
-	Err(_) => {}}
+									Err(_) => {},
+								}
 
 								ignore::WalkState::Continue
 							})

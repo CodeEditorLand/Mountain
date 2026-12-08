@@ -59,8 +59,9 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 						]),
 						5_000,
 					)
-					.await {
-	Err(Error) => {
+					.await
+					{
+						Err(Error) => {
 							dev_log!(
 								"cocoon",
 								"warn: [CocoonManagement] \
@@ -68,10 +69,10 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 								ViewType,
 								Error
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
 			},
 

@@ -34,7 +34,7 @@ pub(crate) async fn Fn(
 	{
 		Some(Entry) => {
 			match Entry.StdinSender.as_ref() {
-	Some(Sender) => {
+				Some(Sender) => {
 					let DisconnectRequest = json!({
 						"seq": 0,
 						"type": "request",
@@ -43,9 +43,11 @@ pub(crate) async fn Fn(
 					});
 
 					match serde_json::to_vec(&DisconnectRequest) {
-	Ok(Body) => {
-							let Header =
-								format!("Content-Length: {}\r\n\r\n", Body.len());
+						Ok(Body) => {
+							let Header = format!(
+								"Content-Length: {}\r\n\r\n",
+								Body.len()
+							);
 
 							let mut Frame =
 								Vec::with_capacity(Header.len() + Body.len());
@@ -55,14 +57,14 @@ pub(crate) async fn Fn(
 							Frame.extend_from_slice(&Body);
 
 							let _ = Sender.send(Frame);
-					
-	},
+						},
 
-	Err(_) => {}}
-			
-	},
+						Err(_) => {},
+					}
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		None => {},

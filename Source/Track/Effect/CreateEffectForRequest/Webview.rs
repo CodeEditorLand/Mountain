@@ -102,15 +102,15 @@ pub fn CreateEffect<R:Runtime>(
 
 								if Method.as_str() == "webview.create" {
 									match Parameters.get(2) {
-	Some(Third) => {
+										Some(Third) => {
 											Object.insert(
 												"title".to_string(),
 												Third.clone(),
 											);
-									
-	},
+										},
 
-	None => {}}
+										None => {},
+									}
 								}
 							},
 

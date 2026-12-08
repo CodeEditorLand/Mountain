@@ -17,7 +17,7 @@ pub fn Fn(
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Win) => {
 			match Win.title() {
-	Ok(Current) => {
+				Ok(Current) => {
 					let New = if Edited {
 						if Current.starts_with('•') {
 							Current
@@ -29,10 +29,10 @@ pub fn Fn(
 					};
 
 					let _ = Win.set_title(&New);
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		},
 
 		None => {},

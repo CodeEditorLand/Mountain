@@ -179,7 +179,7 @@ fn CommandOpenFile(
 		match DialogResult {
 			Some(Paths) => {
 				match Paths.first() {
-	Some(Path) => {
+					Some(Path) => {
 						// We have a path, now open the document.
 						let URI = Url::from_file_path(Path)
 							.map_err(|_| "Invalid file path".to_string())?;
@@ -194,10 +194,10 @@ fn CommandOpenFile(
 							.Run(OpenDocumentEffect)
 							.await
 							.map_err(|Error| Error.to_string())?;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},

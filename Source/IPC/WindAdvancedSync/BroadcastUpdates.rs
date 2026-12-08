@@ -29,21 +29,21 @@ pub(crate) async fn Fn(
 			Some(subscriber_list) => {
 				for subscriber in subscriber_list {
 					match Sync.runtime.Environment.ApplicationHandle.emit(
-							&format!("real-time-update-{}", subscriber),
-							&update,
-						) {
-	Err(e) => {
+						&format!("real-time-update-{}", subscriber),
+						&update,
+					) {
+						Err(e) => {
 							dev_log!(
 								"ipc",
-								"error: [WindAdvancedSync] Failed to broadcast to \
-								 {}: {}",
+								"error: [WindAdvancedSync] Failed to \
+								 broadcast to {}: {}",
 								subscriber,
 								e
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
 			},
 

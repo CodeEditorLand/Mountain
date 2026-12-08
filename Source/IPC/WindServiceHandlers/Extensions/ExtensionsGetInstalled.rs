@@ -192,14 +192,11 @@ pub async fn Fn(
 				EXTENSION_TYPE_USER
 			};
 
-			match TypeFilter
-				&& Wanted != ExtensionType {
-	Some(Wanted) => {
-					return None;
-			
-	},
-
-	None => {}}
+			if let Some(Wanted) = TypeFilter
+				&& Wanted != ExtensionType
+			{
+				return None;
+			}
 
 			let Publisher = Manifest
 				.get("publisher")

@@ -263,20 +263,20 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		match ValueToSet {
 			Some(ref value) => {
 				match serde_json::to_string(value) {
-	Ok(json_string) => {
+					Ok(json_string) => {
 						if json_string.len() > 10 * 1024 * 1024 {
 							// 10MB limit per value
 							return Err(Common::Enum::InvalidArgument {
 								ArgumentName:"ValueToSet".into(),
-								Reason:"Value size exceeds maximum allowed size \
-								        of 10MB"
+								Reason:"Value size exceeds maximum allowed \
+								        size of 10MB"
 									.into(),
 							});
 						}
-				
-	},
+					},
 
-	Err(_) => {}}
+					Err(_) => {},
+				}
 			},
 
 			None => {},
@@ -445,20 +445,20 @@ async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 			match Path.parent() {
 				Some(ParentDirectory) => {
 					match fs::create_dir_all(ParentDirectory).await {
-	Err(Error) => {
+						Err(Error) => {
 							dev_log!(
 								"storage",
-								"error: [StorageProvider] Failed to create parent \
-								 directory for '{}': {}",
+								"error: [StorageProvider] Failed to create \
+								 parent directory for '{}': {}",
 								Path.display(),
 								Error
 							);
 
 							return;
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				},
 
 				None => {},

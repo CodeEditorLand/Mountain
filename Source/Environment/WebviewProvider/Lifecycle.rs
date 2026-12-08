@@ -161,17 +161,17 @@ pub(super) async fn dispose_webview_panel_impl(
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {
 			match webview_window.close() {
-	Err(error) => {
+				Err(error) => {
 					dev_log!(
 						"extensions",
-						"warn: [WebviewProvider] Failed to close Webview window: \
-						 {}",
+						"warn: [WebviewProvider] Failed to close Webview \
+						 window: {}",
 						error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		},
 
 		None => {},
@@ -232,12 +232,12 @@ pub(super) async fn reveal_webview_panel_impl(
 					env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
 
 				match webview_guard.get_mut(&handle) {
-	Some(state) => {
+					Some(state) => {
 						state.IsVisible = true;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 
 			// Emit visibility event

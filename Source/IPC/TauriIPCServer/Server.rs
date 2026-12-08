@@ -398,18 +398,18 @@ impl TauriIPCServer {
 			Some(channel_listeners) => {
 				for callback in channel_listeners {
 					match callback(Message.data.clone()) {
-	Err(e) => {
+						Err(e) => {
 							dev_log!(
 								"ipc",
-								"error: [TauriIPCServer] Error in listener for \
-								 channel {}: {}",
+								"error: [TauriIPCServer] Error in listener \
+								 for channel {}: {}",
 								Message.channel,
 								e
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
 			},
 

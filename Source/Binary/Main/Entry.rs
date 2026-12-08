@@ -312,22 +312,22 @@ pub fn Fn() {
 					Candidates.push(Cwd.join(".env.Land"));
 
 					match Cwd.parent() {
-	Some(Parent) => {
+						Some(Parent) => {
 							Candidates.push(Parent.join(".env.Land"));
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					Candidates.push(Cwd.join(".env.Land.Sample"));
 
 					match Cwd.parent() {
-	Some(Parent) => {
+						Some(Parent) => {
 							Candidates.push(Parent.join(".env.Land.Sample"));
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				},
 
 				Err(_) => {},

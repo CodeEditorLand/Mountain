@@ -121,23 +121,24 @@ impl Provider::Trait for MountainEnvironment {
 		let (CanSelectMany, CanSelectFolders, CanSelectFiles) = match Options {
 			Some(ref opts) => {
 				match &opts.Base.Title {
-	Some(title) => {
+					Some(title) => {
 						Builder = Builder.set_title(title);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match &opts.Base.DefaultPath {
-	Some(path_string) => {
-						Builder = Builder.set_directory(PathBuf::from(path_string));
-				
-	},
+					Some(path_string) => {
+						Builder =
+							Builder.set_directory(PathBuf::from(path_string));
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match &opts.Base.FilterList {
-	Some(filters) => {
+					Some(filters) => {
 						for filter in filters {
 							let extensions:Vec<&str> = filter
 								.ExtensionList
@@ -145,12 +146,13 @@ impl Provider::Trait for MountainEnvironment {
 								.map(AsRef::as_ref)
 								.collect();
 
-							Builder = Builder.add_filter(&filter.Name, &extensions);
+							Builder =
+								Builder.add_filter(&filter.Name, &extensions);
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				(
 					opts.CanSelectMany.unwrap_or(false),
@@ -205,39 +207,39 @@ impl Provider::Trait for MountainEnvironment {
 		match Options {
 			Some(options) => {
 				match options.Base.Title {
-	Some(title) => {
+					Some(title) => {
 						Builder = Builder.set_title(title);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match options.Base.DefaultPath {
-	Some(path_string) => {
+					Some(path_string) => {
 						let path = PathBuf::from(path_string);
 
 						match path.parent() {
-	Some(parent) => {
+							Some(parent) => {
 								Builder = Builder.set_directory(parent);
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 
 						match path.file_name().and_then(|n| n.to_str()) {
-	Some(file_name) => {
+							Some(file_name) => {
 								Builder = Builder.set_file_name(file_name);
-						
-	},
+							},
 
-	None => {}}
-				
-	},
+							None => {},
+						}
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				match options.Base.FilterList {
-	Some(filters) => {
+					Some(filters) => {
 						for filter in filters {
 							let extensions:Vec<&str> = filter
 								.ExtensionList
@@ -245,12 +247,13 @@ impl Provider::Trait for MountainEnvironment {
 								.map(AsRef::as_ref)
 								.collect();
 
-							Builder = Builder.add_filter(filter.Name, &extensions);
+							Builder =
+								Builder.add_filter(filter.Name, &extensions);
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},

@@ -58,18 +58,19 @@ pub async fn Fn(
 								PANEL_STATE_KEY.to_string(),
 								Some(Snapshot),
 							)
-							.await {
-	Err(StoreError) => {
+							.await
+						{
+							Err(StoreError) => {
 								dev_log!(
 									"lifecycle",
 									"warn: [Reload] Failed to persist webview \
 									 panel snapshot: {:?}",
 									StoreError
 								);
-						
-	},
+							},
 
-	Ok(_) => {}}
+							Ok(_) => {},
+						}
 					},
 
 					None => {},

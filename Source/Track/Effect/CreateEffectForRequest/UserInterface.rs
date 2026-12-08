@@ -149,9 +149,10 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options =
-					if let Some(Value::Object(obj)) = Parameters.get(0) {
-						match serde_json::from_value::<
+				let options = if let Some(Value::Object(obj)) =
+					Parameters.get(0)
+				{
+					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::OpenDialog::Struct,
 					>(Value::Object(obj.clone()))
 					{
@@ -167,9 +168,9 @@ pub fn CreateEffect<R:Runtime>(
 							Some(Default::default())
 						},
 					}
-					} else {
-						None
-					};
+				} else {
+					None
+				};
 
 				provider
 					.ShowOpenDialog(options)
@@ -184,9 +185,10 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options =
-					if let Some(Value::Object(obj)) = Parameters.get(0) {
-						match serde_json::from_value::<
+				let options = if let Some(Value::Object(obj)) =
+					Parameters.get(0)
+				{
+					match serde_json::from_value::<
 						CommonLibrary::UserInterface::DTO::SaveDialog::Struct,
 					>(Value::Object(obj.clone()))
 					{
@@ -202,9 +204,9 @@ pub fn CreateEffect<R:Runtime>(
 							Some(Default::default())
 						},
 					}
-					} else {
-						None
-					};
+				} else {
+					None
+				};
 
 				provider
 					.ShowSaveDialog(options)

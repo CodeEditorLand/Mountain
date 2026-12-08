@@ -277,16 +277,16 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	match std::env::current_exe() {
 		Ok(Exe) => {
 			match Exe.parent() {
-	Some(ExeParent) => {
+				Some(ExeParent) => {
 					let BundleRoots = [
 						ExeParent.join("extensions"),
 						ExeParent.join("../Resources/extensions"),
 						ExeParent.join("../Resources/app/extensions"),
 						// Canonical bundle layout: tauri.conf.json maps Sky's
 						// Static/Application/extensions into
-						// Contents/Resources/Static/ Application/extensions. This
-						// is the path ScanPathConfigure adds first and it must
-						// bypass the workspace-folder gate.
+						// Contents/Resources/Static/ Application/extensions.
+						// This is the path ScanPathConfigure adds first and it
+						// must bypass the workspace-folder gate.
 						ExeParent
 							.join("../Resources/Static/Application/extensions"),
 					];
@@ -302,10 +302,10 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 							return true;
 						}
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Err(_) => {},

@@ -93,17 +93,17 @@ pub(crate) async fn route(
 					match EffectResult {
 						Ok(task) => {
 							match task(RunTime.clone()).await {
-	Err(e) => {
+								Err(e) => {
 									dev_log!(
 										"exthost",
 										"warn: debug:startDebugging effect \
 										 failed: {}",
 										e
 									);
-							
-	},
+								},
 
-	Ok(_) => {}}
+								Ok(_) => {},
+							}
 						},
 
 						Err(e) => {
