@@ -71,9 +71,9 @@ mod ServerConfig {
 	pub const CONNECTION_TIMEOUT:Duration = Duration::from_secs(30);
 
 	/// Default message size limit, kept in lockstep with the Vine client's
-	/// [`::Vine::Client::Shared::MAX_MESSAGE_SIZE_BYTES`] (4MB)
+	/// [`::Vine::Client::Shared::Message::Const`] (4MB)
 	pub const MAX_MESSAGE_SIZE:usize =
-		::Vine::Client::Shared::MAX_MESSAGE_SIZE_BYTES;
+		::Vine::Client::Shared::Message::Const;
 }
 
 /// Validates a socket address string before parsing.
