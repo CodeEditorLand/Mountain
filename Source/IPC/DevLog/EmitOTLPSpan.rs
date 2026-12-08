@@ -49,11 +49,11 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		return;
 	}
 
-	if matches!(Constants::TELEMETRY_CAPTURE, "false" | "0" | "off") {
+	if matches!(Constants::Capture::Const, "false" | "0" | "off") {
 		return;
 	}
 
-	if matches!(Constants::OTLP_ENABLED, "false" | "0" | "off") {
+	if matches!(Constants::Otlp::Const, "false" | "0" | "off") {
 		return;
 	}
 
@@ -104,7 +104,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 	// Resolve `Pipe` (e.g. `http://127.0.0.1:4318`) → host:port + path.
 	// Strip scheme, split on `/` for the path component if any, default to
 	// `/v1/traces`.
-	let (HostAddress, PathSegment) = ParseEndpoint(Constants::OTLP_ENDPOINT);
+	let (HostAddress, PathSegment) = ParseEndpoint(Constants::Endpoint::Const);
 
 	std::thread::spawn(move || {
 		use std::{

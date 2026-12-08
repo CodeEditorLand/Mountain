@@ -23,13 +23,13 @@ pub fn Fn() {
 	}
 
 	for (Key, Value) in [
-		("Authorize", Constants::POSTHOG_API_KEY),
-		("Beam", Constants::POSTHOG_HOST),
-		("Report", Constants::POSTHOG_ENABLED),
-		("Brand", Constants::POSTHOG_DISTINCT_ID_SEED),
-		("Pipe", Constants::OTLP_ENDPOINT),
-		("Emit", Constants::OTLP_ENABLED),
-		("Capture", Constants::TELEMETRY_CAPTURE),
+		("Authorize", Constants::ApiKey::Const),
+		("Beam", Constants::Host::Const),
+		("Report", Constants::Enabled::Const),
+		("Brand", Constants::Seed::Const),
+		("Pipe", Constants::Endpoint::Const),
+		("Emit", Constants::Otlp::Const),
+		("Capture", Constants::Capture::Const),
 	] {
 		if Value.is_empty() {
 			continue;
@@ -52,9 +52,9 @@ pub fn Fn() {
 		"lifecycle",
 		"[PostHog] Hydrated runtime env from baked Constants (Authorize={}, \
 		 Beam={}, Capture={}, Emit={})",
-		if Constants::POSTHOG_API_KEY.is_empty() { "<unset>" } else { "<set>" },
-		Constants::POSTHOG_HOST,
-		Constants::TELEMETRY_CAPTURE,
-		Constants::OTLP_ENABLED,
+		if Constants::ApiKey::Const.is_empty() { "<unset>" } else { "<set>" },
+		Constants::Host::Const,
+		Constants::Capture::Const,
+		Constants::Otlp::Const,
 	);
 }

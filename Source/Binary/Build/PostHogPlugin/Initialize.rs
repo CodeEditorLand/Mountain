@@ -23,8 +23,8 @@ pub async fn Fn() {
 	}
 
 	let Options = posthog_rs::ClientOptionsBuilder::default()
-		.api_key(Constants::POSTHOG_API_KEY.to_string())
-		.host(Constants::POSTHOG_HOST.to_string())
+		.api_key(Constants::ApiKey::Const.to_string())
+		.host(Constants::Host::Const.to_string())
 		.build()
 		.expect("PostHog client options");
 
@@ -35,7 +35,7 @@ pub async fn Fn() {
 	dev_log!(
 		"lifecycle",
 		"[PostHog] Initialized (host={}, debug mode)",
-		Constants::POSTHOG_HOST
+		Constants::Host::Const
 	);
 
 	CaptureEvent::Fn(
