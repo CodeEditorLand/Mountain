@@ -1,3 +1,13 @@
+//! # SkyEmit::ProgressStart: open a progress report
+//!
+//! ## What this is
+//!
+//! Emits `sky://progress/start` with the report id, title and whether it can be cancelled, so the renderer shows the progress entry.
+//!
+//! ## What it refuses
+//!
+//! - A dropped start: the fields default rather than the call being abandoned, so the renderer always learns that a report began.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 

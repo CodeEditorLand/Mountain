@@ -1,3 +1,13 @@
+//! # SkyEmit::OutputDispose: retire an output channel
+//!
+//! ## What this is
+//!
+//! Emits `sky://output/dispose` for the channel being closed, so the renderer removes it from the panel list.
+//!
+//! ## What it refuses
+//!
+//! - A dropped disposal: a missing id defaults to an empty string and the event still fires, so a closed channel never lingers in the renderer.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 

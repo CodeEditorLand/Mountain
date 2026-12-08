@@ -1,3 +1,13 @@
+//! # SkyEmit::OutputShow: reveal an output channel
+//!
+//! ## What this is
+//!
+//! Emits `sky://output/show`, asking the renderer to bring the named channel to the front.
+//!
+//! ## What it refuses
+//!
+//! - A dropped reveal: a missing id defaults to an empty string and the event still fires, so the request reaches the renderer and it decides.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 

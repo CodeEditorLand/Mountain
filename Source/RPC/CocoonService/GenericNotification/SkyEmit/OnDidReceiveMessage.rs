@@ -1,3 +1,13 @@
+//! # SkyEmit::OnDidReceiveMessage: relay a message a webview sent back
+//!
+//! ## What this is
+//!
+//! Emits `sky://webview/postMessage` carrying the panel handle and the message text, so the renderer sees what the page posted.
+//!
+//! ## What it refuses
+//!
+//! - A silent binary: a `bytesMessage` is relayed as the literal `[binary]`, so the renderer learns a message arrived even though the payload is not text.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 

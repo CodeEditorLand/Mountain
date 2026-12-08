@@ -1,3 +1,13 @@
+//! # SkyEmit::ProgressUpdate: advance a progress report
+//!
+//! ## What this is
+//!
+//! Emits `sky://progress/update` carrying the new message and increment for an open report.
+//!
+//! ## What it refuses
+//!
+//! - A dropped update: a missing field defaults and the event still fires, so the renderer never shows a stale percentage.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 
