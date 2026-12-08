@@ -435,6 +435,22 @@ fn Step_(
 			Ok(quote! { let #Name = #Value; })
 		},
 
+		Instruction::Declare { Name, Type } => {
+			let Name = Ident::new(&Snake(Name), Span::call_site());
+
+			let Type = Named(Type, Context)?;
+
+			Ok(quote! { let mut #Name:#Type; })
+		},
+
+		Instruction::Assign { Name, Value } => {
+			let Name = Ident::new(&Snake(Name), Span::call_site());
+
+			let Value = Value_(Value, Context)?;
+
+			Ok(quote! { #Name = #Value; })
+		},
+
 		Instruction::If { Condition, Then, Otherwise } => {
 			let Condition = Value_(Condition, Context)?;
 
@@ -496,6 +512,8 @@ fn Value_(
 		Expression::This => Ok(quote!(self)),
 
 		Expression::Boolean { Value } => Ok(quote!(#Value)),
+
+		Expression::Null => Ok(quote!(::core::option::Option::None)),
 
 		Expression::Number { Value } => {
 			let Literal = proc_macro2::Literal::i64_unsuffixed(*Value);
@@ -929,6 +947,24 @@ enum Instruction {
 		Value:Expression,
 	},
 
+	/// Declare one local without a value.
+	Declare {
+		/// The declared name.
+		Name:String,
+
+		/// The projected type from the annotation.
+		Type:String,
+	},
+
+	/// Assign to a local declared earlier.
+	Assign {
+		/// The assigned name.
+		Name:String,
+
+		/// The assigned value.
+		Value:Expression,
+	},
+
 	/// Branch on one expression.
 	If {
 		/// The condition.
@@ -969,6 +1005,9 @@ enum Expression {
 		/// The constant's value.
 		Value:bool,
 	},
+
+	/// The absent value.
+	Null,
 
 	/// A numeric constant.
 	Number {
