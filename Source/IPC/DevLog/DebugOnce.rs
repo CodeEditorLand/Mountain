@@ -1,8 +1,20 @@
-//! Emit a tagged dev-log line exactly once per process, keyed
-//! on `Key`. Subsequent calls with the same key are dropped
-//! from the console; the file sink still records the first
-//! occurrence so post-mortems show every probe path that
-//! fired.
+//! # IPC::DevLog::DebugOnce: one line per key, per process
+//!
+//! ## What this is
+//!
+//! Emits a tagged dev-log line exactly once per process, keyed on `Key`.
+//! Subsequent calls with the same key are dropped from the console, while the file
+//! sink still records the first occurrence - so a post-mortem shows every probe
+//! path that fired.
+//!
+//! ## What it refuses
+//!
+//! - A repeated console line: the key set decides, and a key is inserted once.
+//! - A lost trace: the file sink is written on the first occurrence regardless of
+//!   whether the tag is enabled for the console.
+//!
+//! Implementation detail: `DebugOnceKeys` is read by `Fn` alone and owns the key
+//! set, so it lives here rather than at its own address.
 
 use std::{
 	collections::HashSet,
