@@ -39,7 +39,7 @@ pub fn Fn(
 		.map(|D| D.as_millis() as u64)
 		.unwrap_or(0);
 
-	let _ = Environment.ApplicationHandle.emit(
+	match Environment.ApplicationHandle.emit(
 		"sky://webview/create",
 
 		json!({
@@ -49,7 +49,13 @@ pub fn Fn(
 			"viewColumn": Params.get("viewColumn"),
 			"preserveFocus": Params.get("preserveFocus").and_then(|V| V.as_bool()).unwrap_or(false),
 		}),
-	);
+	) {
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "handle": Handle })),
 
-	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "handle": Handle }))
+		Err(Error) => super::super::FileSystem::Err::Fn(
+			RequestID,
+			-32000,
+			format!("webview.createPanel: {}", Error),
+		),
+	}
 }

@@ -17,10 +17,16 @@ pub fn Fn(
 		.and_then(|V| V.as_bool())
 		.unwrap_or(false);
 
-	let _ = Environment.ApplicationHandle.emit(
+	match Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
 		json!({ "includeUntitled": IncludeUntitled }),
-	);
+	) {
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
 
-	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
+		Err(Error) => super::super::FileSystem::Err::Fn(
+			RequestID,
+			-32000,
+			format!("editor.saveAll: {}", Error),
+		),
+	}
 }

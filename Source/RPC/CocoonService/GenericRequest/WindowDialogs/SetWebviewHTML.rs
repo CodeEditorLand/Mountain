@@ -17,10 +17,16 @@ pub fn Fn(
 	let HTMLString =
 		Params.get("html").and_then(|V| V.as_str()).unwrap_or("").to_string();
 
-	let _ = Environment.ApplicationHandle.emit(
+	match Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
 		json!({ "handle": Handle, "html": HTMLString }),
-	);
+	) {
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
 
-	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
+		Err(Error) => super::super::FileSystem::Err::Fn(
+			RequestID,
+			-32000,
+			format!("webview.setHtml: {}", Error),
+		),
+	}
 }

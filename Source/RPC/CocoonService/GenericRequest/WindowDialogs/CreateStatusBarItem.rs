@@ -24,10 +24,16 @@ pub fn Fn(
 		.unwrap_or("")
 		.to_string();
 
-	let _ = Environment.ApplicationHandle.emit(
+	match Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",
 		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
-	);
+	) {
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "itemId": ID })),
 
-	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "itemId": ID }))
+		Err(Error) => super::super::FileSystem::Err::Fn(
+			RequestID,
+			-32000,
+			format!("statusbar.createItem: {}", Error),
+		),
+	}
 }
