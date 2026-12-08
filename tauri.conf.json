@@ -53,7 +53,7 @@
 		"withGlobalTauri": true
 	},
 	"build": {
-		"beforeBuildCommand": "pnpm run prepublishOnly --filter=@codeeditorland/sky",
+		"beforeBuildCommand": "pnpm run prepublishOnly --filter=@codeeditorland/sky --force",
 		"beforeBundleCommand": "",
 		"beforeDevCommand": "pnpm run Run --filter=@codeeditorland/sky --force",
 		"devUrl": null,

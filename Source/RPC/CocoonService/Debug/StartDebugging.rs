@@ -1,5 +1,18 @@
-//! Start a debug session. Mints a session id, emits `sky://debug/start` so
-//! the workbench can render the debug toolbar/console.
+//! # Debug::StartDebugging: open a debug session
+//!
+//! ## What this is
+//!
+//! Mints a session id, emits `sky://debug/start` so the workbench can render the
+//! debug toolbar and console, and acknowledges the gRPC call.
+//!
+//! ## What it refuses
+//!
+//! - A repeated session id: the counter is atomic and monotonic, so two sessions
+//!   started in the same millisecond still differ.
+//! - A silent start: the call logs the debug type before it emits.
+//!
+//! Implementation detail: `NEXT_DEBUG_SESSION_ID` is read by `Fn` alone, so it
+//! lives here rather than at its own address.
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::json;
