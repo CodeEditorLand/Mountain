@@ -7,9 +7,9 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing about delivery: the emit result is discarded and the reply is
-//!   always `success: true`, so a URL the system refused still reads as opened.
-//!   The reply acknowledges the request, not the outcome.
+//! - A delivery that failed silently: the emit result is checked, so a URL the
+//!   shell never received is returned as JSON-RPC error -32000 instead of
+//!   `{ "success": true }`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -31,9 +31,16 @@ pub fn Fn(
 		.unwrap_or("")
 		.to_string();
 
-	let _ = Environment
+	match 	Environment
 		.ApplicationHandle
-		.emit("sky://native/openExternal", json!({ "url": Url }));
+		.emit("sky://native/openExternal", json!({ "url": Url })) {
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
+
+		Err(Error) => super::super::FileSystem::Err::Fn(
+			RequestID,
+			-32000,
+			format!("native.openExternal: {}", Error),
+		),
 
 	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

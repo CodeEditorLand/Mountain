@@ -40,10 +40,12 @@ pub async fn Fn(
 		})
 		.collect();
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	Service.environment.ApplicationHandle.emit(
 		"sky://editor/applyEdits",
 		json!({ "uri": URI, "edits": EditsJSON }),
-	);
+	) {
+		Ok(()) => Ok(Response::new(ApplyEditResponse { success:true })),
 
-	Ok(Response::new(ApplyEditResponse { success:true }))
+		Err(Error) => Err(tonic::Status::internal(format!("editor.applyEdits: {}", Error))),
+	}
 }

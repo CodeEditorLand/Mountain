@@ -6,9 +6,9 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing about delivery: the emit result is discarded, so this reply does
-//!   not confirm that the editor applied the edits - a caller must not read it
-//!   as one.
+//! - A delivery that failed silently: the emit result is checked, so an
+//!   `sky://editor/applyEdits` the editor never received is returned as
+//!   JSON-RPC error -32000 instead of `{ "success": true }`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -33,9 +33,16 @@ pub fn Fn(
 
 	let Edits = Params.get("edits").cloned().unwrap_or(json!([]));
 
-	let _ = Environment
+	match Environment
 		.ApplicationHandle
-		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }));
+		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }))
+	{
+		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
 
-	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
+		Err(Error) => super::super::FileSystem::Err::Fn(
+			RequestID,
+			-32000,
+			format!("editor.applyEdits: {}", Error),
+		),
+	}
 }

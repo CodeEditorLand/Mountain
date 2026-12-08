@@ -17,10 +17,12 @@ pub async fn Fn(
 
 	dev_log!("cocoon", "[CocoonService] show_text_document: {}", URI);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	Service.environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
 		json!({ "uri": URI, "viewColumn": Request.view_column }),
-	);
+	) {
+		Ok(()) => Ok(Response::new(ShowTextDocumentResponse { success:true })),
 
-	Ok(Response::new(ShowTextDocumentResponse { success:true }))
+		Err(Error) => Err(tonic::Status::internal(format!("editor.openDocument: {}", Error))),
+	}
 }
