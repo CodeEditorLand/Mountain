@@ -28,11 +28,16 @@ pub async fn Fn(
 	let Relative = arg_bool(&Arguments, 1);
 
 	if !Relative {
-		let Label = if let Some(stripped) = URI.strip_prefix("file://") {
-			stripped.to_owned()
-		} else {
-			URI.clone()
-		};
+		let Label = match URI.strip_prefix("file://") {
+	Some(stripped) => {
+				stripped.to_owned()
+		
+	},
+
+	None => {
+				URI.clone()
+		
+	}};
 
 		return Ok(Value::String(Label));
 	}
@@ -47,18 +52,27 @@ pub async fn Fn(
 		.map(|F| F.URI.to_string())
 		.unwrap_or_default();
 
-	let RawPath = if let Some(stripped) = URI.strip_prefix("file://") {
-		stripped.to_owned()
-	} else {
-		URI.clone()
-	};
+	let RawPath = match URI.strip_prefix("file://") {
+	Some(stripped) => {
+			stripped.to_owned()
+	
+	},
 
-	let RootPath = if let Some(stripped) = WorkspaceRoot.strip_prefix("file://")
-	{
-		stripped.to_owned()
-	} else {
-		WorkspaceRoot
-	};
+	None => {
+			URI.clone()
+	
+	}};
+
+	let RootPath = match WorkspaceRoot.strip_prefix("file://") {
+	Some(stripped) => {
+			stripped.to_owned()
+	
+	},
+
+	None => {
+			WorkspaceRoot
+	
+	}};
 
 	let Label = if !RootPath.is_empty() && RawPath.starts_with(&RootPath) {
 		RawPath[RootPath.len()..].trim_start_matches('/').to_owned()

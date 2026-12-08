@@ -19,41 +19,48 @@ pub async fn Fn(
 		.and_then(|V| V.as_str())
 		.ok_or("decorations:get requires uri".to_string())?;
 
-	if let Some(Cached) = RunTime
+	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Decorations
-		.GetDecoration(URI)
-	{
-		return Ok(Cached);
-	}
+		.GetDecoration(URI) {
+	Some(Cached) => {
+			return Ok(Cached);
+	
+	},
 
-	if let Ok(ParsedURI) = url::Url::parse(URI) {
-		match RunTime.Environment.ProvideFileDecoration(ParsedURI).await {
-			Ok(Some(Result)) => {
-				RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Decorations
-					.SetDecoration(URI, Result.clone());
+	None => {}}
 
-				return Ok(Result);
-			},
+	match url::Url::parse(URI) {
+	Ok(ParsedURI) => {
+			match RunTime.Environment.ProvideFileDecoration(ParsedURI).await {
+				Ok(Some(Result)) => {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Decorations
+						.SetDecoration(URI, Result.clone());
 
-			Ok(None) => {},
+					return Ok(Result);
+				},
 
-			Err(E) => {
-				crate::dev_log!(
-					"decorations",
-					"warn: [DecorationsGet] provider error for {}: {}",
-					URI,
-					E
-				);
-			},
-		}
-	}
+				Ok(None) => {},
+
+				Err(E) => {
+					crate::dev_log!(
+						"decorations",
+						"warn: [DecorationsGet] provider error for {}: {}",
+						URI,
+						E
+					);
+				},
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	Ok(Value::Null)
 }

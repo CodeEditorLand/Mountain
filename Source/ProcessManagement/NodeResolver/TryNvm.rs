@@ -12,16 +12,20 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Public entry point for this module.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	if let Ok(NvmBin) = std::env::var("NVM_BIN") {
-		let Candidate = PathBuf::from(NvmBin).join(NodeExecutableName::Fn());
+	match std::env::var("NVM_BIN") {
+	Ok(NvmBin) => {
+			let Candidate = PathBuf::from(NvmBin).join(NodeExecutableName::Fn());
 
-		if Candidate.exists() {
-			return Some(ResolvedNode::Struct {
-				Path:Candidate,
-				Source:NodeSource::Enum::Nvm,
-			});
-		}
-	}
+			if Candidate.exists() {
+				return Some(ResolvedNode::Struct {
+					Path:Candidate,
+					Source:NodeSource::Enum::Nvm,
+				});
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	let NvmDir = std::env::var("NVM_DIR").ok().or_else(|| {
 		std::env::var("HOME").ok().map(|H| {

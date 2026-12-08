@@ -18,9 +18,13 @@ static RESOLVED:OnceLock<String> = OnceLock::new();
 static RETRY:Mutex<bool> = Mutex::new(true);
 
 pub fn Fn() -> Option<&'static str> {
-	if let Some(S) = RESOLVED.get() {
-		return Some(S.as_str());
-	}
+	match RESOLVED.get() {
+	Some(S) => {
+			return Some(S.as_str());
+	
+	},
+
+	None => {}}
 
 	// Fast-path: guard without taking the mutex if we already have a result.
 	let Ok(mut Guard) = RETRY.try_lock() else {
@@ -31,13 +35,17 @@ pub fn Fn() -> Option<&'static str> {
 		return None;
 	}
 
-	if let Some(Prefix) = DetectAppDataPrefix() {
-		// RESOLVED may already be set by a concurrent caller - that's fine.
-		let _ = RESOLVED.set(Prefix);
+	match DetectAppDataPrefix() {
+	Some(Prefix) => {
+			// RESOLVED may already be set by a concurrent caller - that's fine.
+			let _ = RESOLVED.set(Prefix);
 
-		*Guard = false;
-		return RESOLVED.get().map(String::as_str);
-	}
+			*Guard = false;
+			return RESOLVED.get().map(String::as_str);
+	
+	},
+
+	None => {}}
 
 	// Not found yet - leave RETRY=true so the next write retries.
 	None
@@ -105,25 +113,29 @@ fn DetectAppDataPrefix() -> Option<String> {
 
 	let mut FirstMatchingMountain:Option<String> = None;
 
-	if let Ok(Entries) = std::fs::read_dir(&Base) {
-		for Entry in Entries.flatten() {
-			let Name = Entry.file_name();
+	match std::fs::read_dir(&Base) {
+	Ok(Entries) => {
+			for Entry in Entries.flatten() {
+				let Name = Entry.file_name();
 
-			let Name = Name.to_string_lossy().into_owned();
+				let Name = Name.to_string_lossy().into_owned();
 
-			if !Name.starts_with("land.editor.") || !Name.contains("mountain") {
-				continue;
+				if !Name.starts_with("land.editor.") || !Name.contains("mountain") {
+					continue;
+				}
+
+				if Name.ends_with(&Signature) {
+					return Some(format!("{}/{}", Base, Name));
+				}
+
+				if FirstMatchingMountain.is_none() {
+					FirstMatchingMountain = Some(format!("{}/{}", Base, Name));
+				}
 			}
+	
+	},
 
-			if Name.ends_with(&Signature) {
-				return Some(format!("{}/{}", Base, Name));
-			}
-
-			if FirstMatchingMountain.is_none() {
-				FirstMatchingMountain = Some(format!("{}/{}", Base, Name));
-			}
-		}
-	}
+	Err(_) => {}}
 
 	FirstMatchingMountain
 }

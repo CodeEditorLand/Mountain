@@ -11,18 +11,22 @@ use crate::ProcessManagement::NodeResolver::{
 
 /// Public entry point for this module.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-	if let Ok(Multishell) = std::env::var("FNM_MULTISHELL_PATH") {
-		let Candidate = PathBuf::from(Multishell)
-			.join("bin")
-			.join(NodeExecutableName::Fn());
+	match std::env::var("FNM_MULTISHELL_PATH") {
+	Ok(Multishell) => {
+			let Candidate = PathBuf::from(Multishell)
+				.join("bin")
+				.join(NodeExecutableName::Fn());
 
-		if Candidate.exists() {
-			return Some(ResolvedNode::Struct {
-				Path:Candidate,
-				Source:NodeSource::Enum::Fnm,
-			});
-		}
-	}
+			if Candidate.exists() {
+				return Some(ResolvedNode::Struct {
+					Path:Candidate,
+					Source:NodeSource::Enum::Fnm,
+				});
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	let Home = std::env::var("HOME").ok()?;
 

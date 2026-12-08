@@ -28,32 +28,41 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Bytes = if let Some(S) = Content.as_str() {
 		S.as_bytes().to_vec()
-	} else if let Some(Obj) = Content.as_object() {
-		if let Some(Buffer) = Obj.get("buffer") {
-			if let Some(Arr) = Buffer.as_array() {
-				Arr.iter().filter_map(|V| V.as_u64().map(|N| N as u8)).collect()
-			} else if let Some(S) = Buffer.as_str() {
-				// base64-encoded buffer (sent by some VS Code serialisation
-				// paths). Decode it; fall back to raw UTF-8
-				// bytes if not valid base64.
-				use base64::Engine as _;
+	} else match Content.as_object() {
+	Some(Obj) => {
+			if let Some(Buffer) = Obj.get("buffer") {
+				if let Some(Arr) = Buffer.as_array() {
+					Arr.iter().filter_map(|V| V.as_u64().map(|N| N as u8)).collect()
+				} else if let Some(S) = Buffer.as_str() {
+					// base64-encoded buffer (sent by some VS Code serialisation
+					// paths). Decode it; fall back to raw UTF-8
+					// bytes if not valid base64.
+					use base64::Engine as _;
 
-				base64::engine::general_purpose::STANDARD
-					.decode(S)
-					.unwrap_or_else(|_| S.as_bytes().to_vec())
+					base64::engine::general_purpose::STANDARD
+						.decode(S)
+						.unwrap_or_else(|_| S.as_bytes().to_vec())
+				} else {
+					return Err("Unsupported buffer format".to_string());
+				}
 			} else {
-				return Err("Unsupported buffer format".to_string());
+				serde_json::to_string(Content).unwrap_or_default().into_bytes()
 			}
-		} else {
-			serde_json::to_string(Content).unwrap_or_default().into_bytes()
-		}
-	} else {
-		return Err("File content must be a string or VSBuffer".to_string());
-	};
+	
+	},
 
-	if let Some(Parent) = std::path::Path::new(&Path).parent() {
-		tokio::fs::create_dir_all(Parent).await.ok();
-	}
+	None => {
+			return Err("File content must be a string or VSBuffer".to_string());
+	
+	}};
+
+	match std::path::Path::new(&Path).parent() {
+	Some(Parent) => {
+			tokio::fs::create_dir_all(Parent).await.ok();
+	
+	},
+
+	None => {}}
 
 	let Start = std::time::Instant::now();
 
@@ -77,30 +86,33 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let FileURI = ExternalURI.unwrap_or_else(|| format!("file://{}", Path));
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
 			json!({ "uri": FileURI }),
 		)
-		.await
-		{
-			let ErrStr = format!("{:?}", Error);
+		.await {
+	Err(Error) => {
+				let ErrStr = format!("{:?}", Error);
 
-			if ErrStr.contains("ClientNotConnected") {
-				dev_log!(
-					"vfs-verbose",
-					"[FileWriteNative] $acceptModelSaved skipped (Cocoon not \
-					 yet connected)"
-				);
-			} else {
-				dev_log!(
-					"vfs",
-					"warn: [FileWriteNative] $acceptModelSaved notify failed: \
-					 {:?}",
-					Error
-				);
-			}
-		}
+				if ErrStr.contains("ClientNotConnected") {
+					dev_log!(
+						"vfs-verbose",
+						"[FileWriteNative] $acceptModelSaved skipped (Cocoon not \
+						 yet connected)"
+					);
+				} else {
+					dev_log!(
+						"vfs",
+						"warn: [FileWriteNative] $acceptModelSaved notify failed: \
+						 {:?}",
+						Error
+					);
+				}
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	// Return mtime/size so VS Code's DiskFileSystemProvider can update its

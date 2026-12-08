@@ -22,11 +22,19 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 
 	Apply(&mut Parsed);
 
-	if let Some(Parent) = Path.parent() {
-		let _ = std::fs::create_dir_all(Parent);
-	}
+	match Path.parent() {
+	Some(Parent) => {
+			let _ = std::fs::create_dir_all(Parent);
+	
+	},
 
-	if let Ok(Serialised) = serde_json::to_vec_pretty(&Value::Object(Parsed)) {
-		let _ = std::fs::write(&Path, Serialised);
-	}
+	None => {}}
+
+	match serde_json::to_vec_pretty(&Value::Object(Parsed)) {
+	Ok(Serialised) => {
+			let _ = std::fs::write(&Path, Serialised);
+	
+	},
+
+	Err(_) => {}}
 }

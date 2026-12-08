@@ -70,88 +70,93 @@ pub async fn Fn(
 			return;
 		};
 
-		if let Some(Path) = PickedPath {
-			let PathStr = Path.to_string();
+		match PickedPath {
+	Some(Path) => {
+				let PathStr = Path.to_string();
 
-			dev_log!("folder", "picked: {}", PathStr);
+				dev_log!("folder", "picked: {}", PathStr);
 
-			if let Some(State) = Handle.try_state::<Arc<ApplicationState>>() {
-				let PathBuf = PathBuf::from(&PathStr);
+				if let Some(State) = Handle.try_state::<Arc<ApplicationState>>() {
+					let PathBuf = PathBuf::from(&PathStr);
 
-				let Canonical =
-					PathBuf.canonicalize().unwrap_or(PathBuf.clone());
+					let Canonical =
+						PathBuf.canonicalize().unwrap_or(PathBuf.clone());
 
-				if let Ok(URI) = url::Url::from_directory_path(&Canonical) {
-					let Name = Canonical
-						.file_name()
-						.and_then(|N| N.to_str())
-						.map(str::to_string)
-						.unwrap_or_else(|| Canonical.display().to_string());
+					if let Ok(URI) = url::Url::from_directory_path(&Canonical) {
+						let Name = Canonical
+							.file_name()
+							.and_then(|N| N.to_str())
+							.map(str::to_string)
+							.unwrap_or_else(|| Canonical.display().to_string());
 
-					match WorkspaceFolderStateDTO::New(URI, Name, 0) {
-						Ok(Dto) => {
-							dev_log!(
-								"folder",
-								"pre-nav workspace-delta: broadcasting 1 \
-								 folder to Cocoon"
-							);
+						match WorkspaceFolderStateDTO::New(URI, Name, 0) {
+							Ok(Dto) => {
+								dev_log!(
+									"folder",
+									"pre-nav workspace-delta: broadcasting 1 \
+									 folder to Cocoon"
+								);
 
-							UpdateWorkspaceFoldersAndBroadcast(
-								&Handle,
-								&State.Workspace,
-								vec![Dto],
-							);
-						},
-						Err(Error) => {
-							dev_log!(
-								"folder",
-								"warn: [pickFolderAndOpen] \
-								 WorkspaceFolderStateDTO::New failed: {}",
-								Error
-							);
-						},
+								UpdateWorkspaceFoldersAndBroadcast(
+									&Handle,
+									&State.Workspace,
+									vec![Dto],
+								);
+							},
+							Err(Error) => {
+								dev_log!(
+									"folder",
+									"warn: [pickFolderAndOpen] \
+									 WorkspaceFolderStateDTO::New failed: {}",
+									Error
+								);
+							},
+						}
+					} else {
+						dev_log!(
+							"folder",
+							"warn: [pickFolderAndOpen] path → file URI conversion \
+							 failed for {}",
+							PathStr
+						);
 					}
 				} else {
 					dev_log!(
 						"folder",
-						"warn: [pickFolderAndOpen] path → file URI conversion \
-						 failed for {}",
-						PathStr
+						"warn: [pickFolderAndOpen] ApplicationState not managed \
+						 by Tauri - delta skipped"
 					);
 				}
-			} else {
-				dev_log!(
-					"folder",
-					"warn: [pickFolderAndOpen] ApplicationState not managed \
-					 by Tauri - delta skipped"
-				);
-			}
 
-			if let Some(Window) = Handle.get_webview_window("main") {
-				if let Ok(CurrentURL) = Window.url() {
-					let Origin = CurrentURL.origin().unicode_serialization();
+				if let Some(Window) = Handle.get_webview_window("main") {
+					if let Ok(CurrentURL) = Window.url() {
+						let Origin = CurrentURL.origin().unicode_serialization();
 
-					let EncodedPath =
-						url::form_urlencoded::Serializer::new(String::new())
-							.append_pair("folder", &PathStr)
-							.finish();
+						let EncodedPath =
+							url::form_urlencoded::Serializer::new(String::new())
+								.append_pair("folder", &PathStr)
+								.finish();
 
-					let NewURL = format!("{}/?{}", Origin, EncodedPath);
+						let NewURL = format!("{}/?{}", Origin, EncodedPath);
 
-					dev_log!("folder", "navigating: {}", NewURL);
+						dev_log!("folder", "navigating: {}", NewURL);
 
-					let _ = Window.navigate(NewURL.parse().unwrap());
+						let _ = Window.navigate(NewURL.parse().unwrap());
 
-					dev_log!(
-						"folder",
-						"post-nav Window.navigate() returned; webview \
-						 reloading"
-					);
+						dev_log!(
+							"folder",
+							"post-nav Window.navigate() returned; webview \
+							 reloading"
+						);
+					}
 				}
-			}
-		} else {
-			dev_log!("folder", "pickFolderAndOpen cancelled by user");
-		}
+		
+	},
+
+	None => {
+				dev_log!("folder", "pickFolderAndOpen cancelled by user");
+		
+	}}
 	});
 
 	Ok(Value::Null)

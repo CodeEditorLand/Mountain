@@ -76,11 +76,16 @@ pub fn obj_f64(p:&Value, key:&str) -> Option<f64> {
 
 /// str obj or pos.
 pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
-	if let Some(obj) = p.as_object() {
-		obj.get(key).and_then(Value::as_str).unwrap_or("")
-	} else {
-		p.get(n).and_then(Value::as_str).unwrap_or("")
-	}
+	match p.as_object() {
+	Some(obj) => {
+			obj.get(key).and_then(Value::as_str).unwrap_or("")
+	
+	},
+
+	None => {
+			p.get(n).and_then(Value::as_str).unwrap_or("")
+	
+	}}
 }
 
 /// Unwrap one level of outer array: `[payload]` → `payload`, else identity.
@@ -107,15 +112,19 @@ pub fn ensure_array(p:&Value) -> Value {
 /// Strip a leading `file://` or `file:///` scheme. Handles the
 /// `file://localhost/...` form by removing the host segment.
 pub fn strip_file_uri(input:&str) -> &str {
-	if let Some(rest) = input.strip_prefix("file://") {
-		if rest.starts_with('/') {
-			return rest;
-		}
+	match input.strip_prefix("file://") {
+	Some(rest) => {
+			if rest.starts_with('/') {
+				return rest;
+			}
 
-		if let Some(idx) = rest.find('/') {
-			return &rest[idx..];
-		}
-	}
+			if let Some(idx) = rest.find('/') {
+				return &rest[idx..];
+			}
+	
+	},
+
+	None => {}}
 
 	input
 }

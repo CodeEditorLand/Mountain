@@ -249,13 +249,17 @@ impl Struct {
 			while *pool.is_running.lock().await {
 				interval.tick().await;
 
-				if let Err(e) = pool.check_connection_health().await {
-					dev_log!(
-						"ipc",
-						"error: [ConnectionPool] Health check failed: {}",
-						e
-					);
-				}
+				match pool.check_connection_health().await {
+	Err(e) => {
+						dev_log!(
+							"ipc",
+							"error: [ConnectionPool] Health check failed: {}",
+							e
+						);
+				
+	},
+
+	Ok(_) => {}}
 			}
 		});
 	}

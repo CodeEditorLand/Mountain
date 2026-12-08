@@ -64,21 +64,24 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		for Pattern in Matched {
 			let Event = format!("workspaceContains:{}", Pattern);
 
-			if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
+			match crate::Vine::Client::SendRequest::Fn(
 				SideCarID,
 				"$activateByEvent".to_string(),
 				serde_json::json!({ "activationEvent": Event }),
 				30_000,
 			)
-			.await
-			{
-				dev_log!(
-					"cocoon",
-					"warn: [CocoonManagement] $activateByEvent({}) failed: {}",
-					Event,
-					Error
-				);
-			}
+			.await {
+	Err(Error) => {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonManagement] $activateByEvent({}) failed: {}",
+						Event,
+						Error
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 }

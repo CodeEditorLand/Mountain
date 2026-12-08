@@ -176,24 +176,28 @@ fn CommandOpenFile(
 			.await
 			.map_err(|Error| Error.to_string())?;
 
-		if let Some(Paths) = DialogResult {
-			if let Some(Path) = Paths.first() {
-				// We have a path, now open the document.
-				let URI = Url::from_file_path(Path)
-					.map_err(|_| "Invalid file path".to_string())?;
+		match DialogResult {
+	Some(Paths) => {
+				if let Some(Path) = Paths.first() {
+					// We have a path, now open the document.
+					let URI = Url::from_file_path(Path)
+						.map_err(|_| "Invalid file path".to_string())?;
 
-				let OpenDocumentEffect = Open::Fn(
-					json!({ "external": URI.to_string() }),
-					None,
-					None,
-				);
+					let OpenDocumentEffect = Open::Fn(
+						json!({ "external": URI.to_string() }),
+						None,
+						None,
+					);
 
-				RunTime
-					.Run(OpenDocumentEffect)
-					.await
-					.map_err(|Error| Error.to_string())?;
-			}
-		}
+					RunTime
+						.Run(OpenDocumentEffect)
+						.await
+						.map_err(|Error| Error.to_string())?;
+				}
+		
+	},
+
+	None => {}}
 
 		Ok(Value::Null)
 	})
@@ -236,46 +240,51 @@ fn CommandFormatDocument(
 			.await
 			.map_err(|Error| Error.to_string())?;
 
-		if let Some(Edits) = EditsOption {
-			if Edits.is_empty() {
+		match EditsOption {
+	Some(Edits) => {
+				if Edits.is_empty() {
+					dev_log!(
+						"commands",
+						"[Native Command] No formatting changes to apply."
+					);
+
+					return Ok(Value::Null);
+				}
+
+				// 2. Convert the text edits into a WorkspaceEdit.
+				let WorkspaceEdit = Struct {
+					Edits:vec![(
+						serde_json::to_value(&URI)
+							.map_err(|Error| Error.to_string())?,
+						Edits
+							.into_iter()
+							.map(serde_json::to_value)
+							.collect::<Result<Vec<_>, _>>()
+							.map_err(|Error| Error.to_string())?,
+					)],
+				};
+
+				// 3. Apply the workspace edit.
 				dev_log!(
 					"commands",
-					"[Native Command] No formatting changes to apply."
+					"[Native Command] Applying formatting edits..."
 				);
 
-				return Ok(Value::Null);
-			}
+				RunTime
+					.Run(ApplyEdit::Fn(WorkspaceEdit))
+					.await
+					.map_err(|Error| Error.to_string())?;
+		
+	},
 
-			// 2. Convert the text edits into a WorkspaceEdit.
-			let WorkspaceEdit = Struct {
-				Edits:vec![(
-					serde_json::to_value(&URI)
-						.map_err(|Error| Error.to_string())?,
-					Edits
-						.into_iter()
-						.map(serde_json::to_value)
-						.collect::<Result<Vec<_>, _>>()
-						.map_err(|Error| Error.to_string())?,
-				)],
-			};
-
-			// 3. Apply the workspace edit.
-			dev_log!(
-				"commands",
-				"[Native Command] Applying formatting edits..."
-			);
-
-			RunTime
-				.Run(ApplyEdit::Fn(WorkspaceEdit))
-				.await
-				.map_err(|Error| Error.to_string())?;
-		} else {
-			dev_log!(
-				"commands",
-				"[Native Command] No formatting provider found for this \
-				 document."
-			);
-		}
+	None => {
+				dev_log!(
+					"commands",
+					"[Native Command] No formatting provider found for this \
+					 document."
+				);
+		
+	}}
 
 		Ok(Value::Null)
 	})
@@ -409,13 +418,17 @@ fn CommandCloseDocument(
 			.lock()
 			.clone();
 
-		if let Some(URIString) = &ActiveURI {
-			dev_log!(
-				"commands",
-				"[Native Command] Closing document: {}",
-				URIString
-			);
-		}
+		match &ActiveURI {
+	Some(URIString) => {
+				dev_log!(
+					"commands",
+					"[Native Command] Closing document: {}",
+					URIString
+				);
+		
+	},
+
+	None => {}}
 
 		Window
 			.emit(
@@ -501,13 +514,17 @@ fn CommandReloadWindow(
 		// changes take effect without restarting the process. Swallow the
 		// error - VS Code's contract returns `{ success: true }` on
 		// best-effort reload and extensions don't inspect it further.
-		if let Err(Error) = Window.eval("location.reload()") {
-			dev_log!(
-				"commands",
-				"warn: [Native Command] Reload Window eval failed: {}",
-				Error
-			);
-		}
+		match Window.eval("location.reload()") {
+	Err(Error) => {
+				dev_log!(
+					"commands",
+					"warn: [Native Command] Reload Window eval failed: {}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		Ok(json!({ "success": true }))
 	})
@@ -598,13 +615,16 @@ fn CommandVscodeOpen(
 					} else {
 						FsPath.to_string()
 					}
-				} else if let Some(Path) =
-					Object.get("path").and_then(Value::as_str)
-				{
-					Path.to_string()
-				} else {
-					String::new()
-				}
+				} else match Object.get("path").and_then(Value::as_str) {
+	Some(Path) => {
+						Path.to_string()
+				
+	},
+
+	None => {
+						String::new()
+				
+	}}
 			},
 			Value::Null => String::new(),
 			_ => URIRaw.to_string(),
@@ -618,17 +638,21 @@ fn CommandVscodeOpen(
 			URIString.starts_with("file:") || URIString.starts_with('/');
 
 		if IsFileLike {
-			if let Err(Error) = ApplicationHandle.emit(
+			match ApplicationHandle.emit(
 				"sky://window/showTextDocument",
 				json!({ "uri": URIString }),
 			) {
-				dev_log!(
-					"commands",
-					"warn: [vscode.open] sky://window/showTextDocument emit \
-					 failed: {}",
-					Error
-				);
-			}
+	Err(Error) => {
+					dev_log!(
+						"commands",
+						"warn: [vscode.open] sky://window/showTextDocument emit \
+						 failed: {}",
+						Error
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			Ok(json!(true))
 		} else {

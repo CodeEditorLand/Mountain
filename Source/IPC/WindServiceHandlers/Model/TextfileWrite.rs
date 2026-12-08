@@ -43,19 +43,22 @@ pub async fn Fn(
 	let FileURI = format!("file://{}", Path);
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptModelSaved".to_string(),
 			json!({ "uri": FileURI }),
 		)
-		.await
-		{
-			dev_log!(
-				"vfs",
-				"warn: [TextfileWrite] $acceptModelSaved notify failed: {:?}",
-				Error
-			);
-		}
+		.await {
+	Err(Error) => {
+				dev_log!(
+					"vfs",
+					"warn: [TextfileWrite] $acceptModelSaved notify failed: {:?}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(Value::Null)

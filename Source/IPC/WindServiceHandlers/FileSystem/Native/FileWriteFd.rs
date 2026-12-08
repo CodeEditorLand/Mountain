@@ -31,40 +31,48 @@ use crate::{
 /// Recover raw bytes from any of the JSON shapes a VSBuffer takes on the
 /// wire. Returns None when the value carries no byte payload.
 fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
-	if let Some(Array) = Data.as_array() {
-		return Some(
-			Array.iter().filter_map(Value::as_u64).map(|B| B as u8).collect(),
-		);
-	}
+	match Data.as_array() {
+	Some(Array) => {
+			return Some(
+				Array.iter().filter_map(Value::as_u64).map(|B| B as u8).collect(),
+			);
+	
+	},
 
-	if let Some(Object) = Data.as_object() {
-		if let Some(Inner) = Object.get("buffer") {
-			return ExtractBytes(Inner);
-		}
+	None => {}}
 
-		if let Some(Inner) = Object.get("data") {
-			return ExtractBytes(Inner);
-		}
-
-		// Uint8Array stringified as an index map: keys "0".."N-1".
-		if !Object.is_empty()
-			&& Object.keys().all(|K| K.bytes().all(|B| B.is_ascii_digit()))
-		{
-			let mut Bytes = vec![0u8; Object.len()];
-
-			for (Key, Val) in Object {
-				let Index:usize = Key.parse().ok()?;
-
-				if Index >= Bytes.len() {
-					return None;
-				}
-
-				Bytes[Index] = Val.as_u64()? as u8;
+	match Data.as_object() {
+	Some(Object) => {
+			if let Some(Inner) = Object.get("buffer") {
+				return ExtractBytes(Inner);
 			}
 
-			return Some(Bytes);
-		}
-	}
+			if let Some(Inner) = Object.get("data") {
+				return ExtractBytes(Inner);
+			}
+
+			// Uint8Array stringified as an index map: keys "0".."N-1".
+			if !Object.is_empty()
+				&& Object.keys().all(|K| K.bytes().all(|B| B.is_ascii_digit()))
+			{
+				let mut Bytes = vec![0u8; Object.len()];
+
+				for (Key, Val) in Object {
+					let Index:usize = Key.parse().ok()?;
+
+					if Index >= Bytes.len() {
+						return None;
+					}
+
+					Bytes[Index] = Val.as_u64()? as u8;
+				}
+
+				return Some(Bytes);
+			}
+	
+	},
+
+	None => {}}
 
 	None
 }

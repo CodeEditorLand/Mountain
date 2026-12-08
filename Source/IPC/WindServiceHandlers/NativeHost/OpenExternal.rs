@@ -46,32 +46,36 @@ pub async fn Fn(
 		.get(&url_scheme)
 		.cloned();
 
-	if let Some(Reg) = registered_opener {
-		dev_log!(
-			"lifecycle",
-			"openExternal: scheme '{}' handled by opener '{}' (ext {})",
-			url_scheme,
-			Reg.OpenerID,
-			Reg.ExtensionID
-		);
+	match registered_opener {
+	Some(Reg) => {
+			dev_log!(
+				"lifecycle",
+				"openExternal: scheme '{}' handled by opener '{}' (ext {})",
+				url_scheme,
+				Reg.OpenerID,
+				Reg.ExtensionID
+			);
 
-		let Payload = serde_json::json!({
-			"openerId": Reg.OpenerID,
-			"uri": url_str,
-		});
+			let Payload = serde_json::json!({
+				"openerId": Reg.OpenerID,
+				"uri": url_str,
+			});
 
-		if let Err(E) = crate::Vine::Client::SendNotification::Fn(
-			"cocoon-main".to_owned(),
-			"url:openExternal".to_owned(),
-			Payload,
-		)
-		.await
-		{
-			dev_log!("lifecycle", "warn: openExternal notify failed: {}", E);
-		}
+			if let Err(E) = crate::Vine::Client::SendNotification::Fn(
+				"cocoon-main".to_owned(),
+				"url:openExternal".to_owned(),
+				Payload,
+			)
+			.await
+			{
+				dev_log!("lifecycle", "warn: openExternal notify failed: {}", E);
+			}
 
-		return Ok(Value::Bool(true));
-	}
+			return Ok(Value::Bool(true));
+	
+	},
+
+	None => {}}
 
 	// Allowlist of safe protocols. Block `file://` (arbitrary filesystem
 	// access) and bare shell commands. Everything else that parses as a

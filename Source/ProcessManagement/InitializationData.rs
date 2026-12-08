@@ -183,56 +183,73 @@ use crate::{
 async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
-	if let Some(Cached) = MACHINE_ID.get() {
-		return Cached.clone();
-	}
+	match MACHINE_ID.get() {
+	Some(Cached) => {
+			return Cached.clone();
+	
+	},
+
+	None => {}}
 
 	let machine_id_path = app_data_dir.join("machine-id.txt");
 
 	// Try to load existing machine ID using async I/O so the Tokio
 	// worker thread is not parked during the disk read at boot.
-	if let Ok(content) = tokio::fs::read_to_string(&machine_id_path).await {
-		let trimmed = content.trim();
+	match tokio::fs::read_to_string(&machine_id_path).await {
+	Ok(content) => {
+			let trimmed = content.trim();
 
-		if !trimmed.is_empty() {
-			dev_log!(
-				"cocoon",
-				"[InitializationData] Loaded existing machine ID from disk"
-			);
+			if !trimmed.is_empty() {
+				dev_log!(
+					"cocoon",
+					"[InitializationData] Loaded existing machine ID from disk"
+				);
 
-			return MACHINE_ID.get_or_init(|| trimmed.to_string()).clone();
-		}
-	}
+				return MACHINE_ID.get_or_init(|| trimmed.to_string()).clone();
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	// Generate and save new machine ID
 	let new_machine_id = Uuid::new_v4().to_string();
 
 	// Ensure directory exists
-	if let Some(parent) = machine_id_path.parent() {
-		if let Err(e) = tokio::fs::create_dir_all(parent).await {
-			dev_log!(
-				"cocoon",
-				"warn: [InitializationData] Failed to create machine ID \
-				 directory: {}",
-				e
-			);
-		}
-	}
+	match machine_id_path.parent() {
+	Some(parent) => {
+			if let Err(e) = tokio::fs::create_dir_all(parent).await {
+				dev_log!(
+					"cocoon",
+					"warn: [InitializationData] Failed to create machine ID \
+					 directory: {}",
+					e
+				);
+			}
+	
+	},
+
+	None => {}}
 
 	// Save to disk
-	if let Err(e) = tokio::fs::write(&machine_id_path, &new_machine_id).await {
-		dev_log!(
-			"cocoon",
-			"warn: [InitializationData] Failed to persist machine ID to disk: \
-			 {}",
-			e
-		);
-	} else {
-		dev_log!(
-			"cocoon",
-			"[InitializationData] Generated and persisted new machine ID"
-		);
-	}
+	match tokio::fs::write(&machine_id_path, &new_machine_id).await {
+	Err(e) => {
+			dev_log!(
+				"cocoon",
+				"warn: [InitializationData] Failed to persist machine ID to disk: \
+				 {}",
+				e
+			);
+	
+	},
+
+	Ok(_) => {
+			dev_log!(
+				"cocoon",
+				"[InitializationData] Generated and persisted new machine ID"
+			);
+	
+	}}
 
 	MACHINE_ID.get_or_init(|| new_machine_id).clone()
 }

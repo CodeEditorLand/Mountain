@@ -32,19 +32,22 @@ pub async fn Fn(
 	let Payload = arg_val(&Arguments, 0);
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"extensionHostMessage".to_string(),
 			Payload,
 		)
-		.await
-		{
-			crate::dev_log!(
-				"exthost",
-				"cocoon:extensionHostMessage forward failed: {}",
-				Error
-			);
-		}
+		.await {
+	Err(Error) => {
+				crate::dev_log!(
+					"exthost",
+					"cocoon:extensionHostMessage forward failed: {}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(Value::Null)

@@ -32,155 +32,165 @@ pub async fn Fn(
 
 	let RawArg = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let WorkspacePath = if let Some(URIObj) = RawArg.as_object() {
-		// Serialised `vscode.URI` - prefer the `path` field.
-		URIObj.get("path").and_then(|V| V.as_str()).map(str::to_string).or_else(
-			|| {
-				// Sometimes the whole thing is `{ _formatted: "file:///..." }`
-				URIObj
-					.get("_formatted")
-					.and_then(|V| V.as_str())
-					.and_then(|S| url::Url::parse(S).ok())
-					.and_then(|U| U.to_file_path().ok())
-					.map(|P| P.to_string_lossy().into_owned())
-			},
-		)
-	} else {
-		// Plain string argument - may be a `file://…` URI or a raw POSIX
-		// path.
-		RawArg.as_str().map(|S| {
-			if S.starts_with("file://") {
-				url::Url::parse(S)
-					.ok()
-					.and_then(|U| U.to_file_path().ok())
-					.map(|P| P.to_string_lossy().into_owned())
-					.unwrap_or_else(|| S.to_string())
-			} else {
-				S.to_string()
-			}
-		})
-	};
+	let WorkspacePath = match RawArg.as_object() {
+	Some(URIObj) => {
+			// Serialised `vscode.URI` - prefer the `path` field.
+			URIObj.get("path").and_then(|V| V.as_str()).map(str::to_string).or_else(
+				|| {
+					// Sometimes the whole thing is `{ _formatted: "file:///..." }`
+					URIObj
+						.get("_formatted")
+						.and_then(|V| V.as_str())
+						.and_then(|S| url::Url::parse(S).ok())
+						.and_then(|U| U.to_file_path().ok())
+						.map(|P| P.to_string_lossy().into_owned())
+				},
+			)
+	
+	},
 
-	if let Some(FilePath) = WorkspacePath {
-		let FilePathBuf = std::path::PathBuf::from(&FilePath);
+	None => {
+			// Plain string argument - may be a `file://…` URI or a raw POSIX
+			// path.
+			RawArg.as_str().map(|S| {
+				if S.starts_with("file://") {
+					url::Url::parse(S)
+						.ok()
+						.and_then(|U| U.to_file_path().ok())
+						.map(|P| P.to_string_lossy().into_owned())
+						.unwrap_or_else(|| S.to_string())
+				} else {
+					S.to_string()
+				}
+			})
+	
+	}};
 
-		match tokio::fs::read_to_string(&FilePathBuf).await {
-			Ok(Contents) => {
-				let Parsed:Result<serde_json::Value, _> =
-					serde_json::from_str(&Contents);
+	match WorkspacePath {
+	Some(FilePath) => {
+			let FilePathBuf = std::path::PathBuf::from(&FilePath);
 
-				match Parsed {
-					Ok(Workspace) => {
-						let Folders:Vec<WorkspaceFolderStateDTO> = Workspace
-							.get("folders")
-							.and_then(|V| V.as_array())
-							.map(|Array| {
-								Array
-									.iter()
-									.enumerate()
-									.filter_map(|(Index, Entry)| {
-										let FolderPath = Entry
-											.get("path")
-											.and_then(|V| V.as_str())?;
+			match tokio::fs::read_to_string(&FilePathBuf).await {
+				Ok(Contents) => {
+					let Parsed:Result<serde_json::Value, _> =
+						serde_json::from_str(&Contents);
 
-										// Resolve relative paths against the
-										// directory that contains the
-										// .code-workspace file.
-										let Resolved =
-											if std::path::Path::new(FolderPath)
-												.is_absolute()
-											{
-												std::path::PathBuf::from(
-													FolderPath,
-												)
-											} else {
-												FilePathBuf
-													.parent()
-													.unwrap_or_else(|| {
-														std::path::Path::new(
-															"/",
-														)
-													})
-													.join(FolderPath)
-											};
+					match Parsed {
+						Ok(Workspace) => {
+							let Folders:Vec<WorkspaceFolderStateDTO> = Workspace
+								.get("folders")
+								.and_then(|V| V.as_array())
+								.map(|Array| {
+									Array
+										.iter()
+										.enumerate()
+										.filter_map(|(Index, Entry)| {
+											let FolderPath = Entry
+												.get("path")
+												.and_then(|V| V.as_str())?;
 
-										let URIStr = format!(
-											"file://{}",
-											Resolved.to_string_lossy()
-										);
+											// Resolve relative paths against the
+											// directory that contains the
+											// .code-workspace file.
+											let Resolved =
+												if std::path::Path::new(FolderPath)
+													.is_absolute()
+												{
+													std::path::PathBuf::from(
+														FolderPath,
+													)
+												} else {
+													FilePathBuf
+														.parent()
+														.unwrap_or_else(|| {
+															std::path::Path::new(
+																"/",
+															)
+														})
+														.join(FolderPath)
+												};
 
-										let URI =
-											url::Url::parse(&URIStr).ok()?;
+											let URIStr = format!(
+												"file://{}",
+												Resolved.to_string_lossy()
+											);
 
-										let Name = Entry
-											.get("name")
-											.and_then(|V| V.as_str())
-											.unwrap_or("")
-											.to_string();
+											let URI =
+												url::Url::parse(&URIStr).ok()?;
 
-										WorkspaceFolderStateDTO::New(
-											URI, Name, Index,
-										)
-										.ok()
-									})
-									.collect()
-							})
-							.unwrap_or_default();
+											let Name = Entry
+												.get("name")
+												.and_then(|V| V.as_str())
+												.unwrap_or("")
+												.to_string();
 
-						let State = &RunTime.Environment.ApplicationState;
+											WorkspaceFolderStateDTO::New(
+												URI, Name, Index,
+											)
+											.ok()
+										})
+										.collect()
+								})
+								.unwrap_or_default();
 
-						UpdateWorkspaceFoldersAndBroadcast(
-							&ApplicationHandle,
-							&State.Workspace,
-							Folders,
-						);
+							let State = &RunTime.Environment.ApplicationState;
 
-						// Signal the workbench to reload its workspace
-						// context (sidebar tree, title bar, breadcrumb).
-						use tauri::Emitter;
+							UpdateWorkspaceFoldersAndBroadcast(
+								&ApplicationHandle,
+								&State.Workspace,
+								Folders,
+							);
 
-						if let Err(Error) = ApplicationHandle.emit(
-							"sky://workspace/enter",
-							serde_json::json!({ "uri": FilePath }),
-						) {
+							// Signal the workbench to reload its workspace
+							// context (sidebar tree, title bar, breadcrumb).
+							use tauri::Emitter;
+
+							if let Err(Error) = ApplicationHandle.emit(
+								"sky://workspace/enter",
+								serde_json::json!({ "uri": FilePath }),
+							) {
+								dev_log!(
+									"workspaces",
+									"warn: [enterWorkspace] sky emit failed: {}",
+									Error
+								);
+							}
+
 							dev_log!(
 								"workspaces",
-								"warn: [enterWorkspace] sky emit failed: {}",
+								"[enterWorkspace] loaded workspace from {}",
+								FilePath
+							);
+						},
+
+						Err(Error) => {
+							dev_log!(
+								"workspaces",
+								"warn: [enterWorkspace] JSON parse failed for {}: \
+								 {}",
+								FilePath,
 								Error
 							);
-						}
+						},
+					}
+				},
 
-						dev_log!(
-							"workspaces",
-							"[enterWorkspace] loaded workspace from {}",
-							FilePath
-						);
-					},
+				Err(Error) => {
+					dev_log!(
+						"workspaces",
+						"warn: [enterWorkspace] read failed for {}: {}",
+						FilePath,
+						Error
+					);
+				},
+			}
+	
+	},
 
-					Err(Error) => {
-						dev_log!(
-							"workspaces",
-							"warn: [enterWorkspace] JSON parse failed for {}: \
-							 {}",
-							FilePath,
-							Error
-						);
-					},
-				}
-			},
-
-			Err(Error) => {
-				dev_log!(
-					"workspaces",
-					"warn: [enterWorkspace] read failed for {}: {}",
-					FilePath,
-					Error
-				);
-			},
-		}
-	} else {
-		dev_log!("workspaces", "warn: [enterWorkspace] no path in arguments");
-	}
+	None => {
+			dev_log!("workspaces", "warn: [enterWorkspace] no path in arguments");
+	
+	}}
 
 	Ok(Value::Null)
 }

@@ -452,10 +452,14 @@ mod Test {
 		{
 			let mut IdleConnection = Pool.IdleConnection.write().await;
 
-			if let Some(Connection) = IdleConnection.values_mut().next() {
-				Connection.LastActivity =
-					Instant::now() - Duration::from_secs(600);
-			}
+			match IdleConnection.values_mut().next() {
+	Some(Connection) => {
+					Connection.LastActivity =
+						Instant::now() - Duration::from_secs(600);
+			
+	},
+
+	None => {}}
 		}
 
 		let Cleaned = Pool.CleanUpStaleConnections().await;

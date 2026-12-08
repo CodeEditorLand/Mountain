@@ -212,19 +212,24 @@ impl Struct {
 		let roles_read = self.Roles.read().await;
 
 		for RoleName in &Context.Roles {
-			if let Some(role) = roles_read.get(RoleName) {
-				for Permission in &role.Permissions {
-					if !UserPermissions.contains(Permission) {
-						UserPermissions.push(Permission.clone());
+			match roles_read.get(RoleName) {
+	Some(role) => {
+					for Permission in &role.Permissions {
+						if !UserPermissions.contains(Permission) {
+							UserPermissions.push(Permission.clone());
+						}
 					}
-				}
-			} else {
-				dev_log!(
-					"ipc",
-					"[PermissionValidator] Role not found: {}, skipping",
-					RoleName
-				);
-			}
+			
+	},
+
+	None => {
+					dev_log!(
+						"ipc",
+						"[PermissionValidator] Role not found: {}, skipping",
+						RoleName
+					);
+			
+	}}
 		}
 
 		Ok(UserPermissions)
@@ -313,11 +318,15 @@ impl Struct {
 		let roles = self.Roles.read().await;
 
 		for RoleName in &Context.Roles {
-			if let Some(role) = roles.get(RoleName) {
-				if role.Permissions.contains(&PermissionName.to_string()) {
-					return true;
-				}
-			}
+			match roles.get(RoleName) {
+	Some(role) => {
+					if role.Permissions.contains(&PermissionName.to_string()) {
+						return true;
+					}
+			
+	},
+
+	None => {}}
 		}
 
 		false

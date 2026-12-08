@@ -22,54 +22,58 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 		.collect();
 
 	if !WorkspaceFolders.is_empty() {
-		if let Some(First) = WorkspaceFolders.first() {
-			for (FileName, Event) in [
-				("Cargo.toml", "workspaceContains:Cargo.toml"),
-				("package.json", "workspaceContains:package.json"),
-				("tsconfig.json", "workspaceContains:tsconfig.json"),
-				("go.mod", "workspaceContains:go.mod"),
-				("pyproject.toml", "workspaceContains:pyproject.toml"),
-				("CMakeLists.txt", "workspaceContains:CMakeLists.txt"),
-				("build.gradle", "workspaceContains:build.gradle"),
-				("pom.xml", "workspaceContains:pom.xml"),
-				("Dockerfile", "workspaceContains:Dockerfile"),
-				("composer.json", "workspaceContains:composer.json"),
-				("Gemfile", "workspaceContains:Gemfile"),
-			] {
-				let FilePath = First.join(FileName);
+		match WorkspaceFolders.first() {
+	Some(First) => {
+				for (FileName, Event) in [
+					("Cargo.toml", "workspaceContains:Cargo.toml"),
+					("package.json", "workspaceContains:package.json"),
+					("tsconfig.json", "workspaceContains:tsconfig.json"),
+					("go.mod", "workspaceContains:go.mod"),
+					("pyproject.toml", "workspaceContains:pyproject.toml"),
+					("CMakeLists.txt", "workspaceContains:CMakeLists.txt"),
+					("build.gradle", "workspaceContains:build.gradle"),
+					("pom.xml", "workspaceContains:pom.xml"),
+					("Dockerfile", "workspaceContains:Dockerfile"),
+					("composer.json", "workspaceContains:composer.json"),
+					("Gemfile", "workspaceContains:Gemfile"),
+				] {
+					let FilePath = First.join(FileName);
 
-				if FilePath.exists() {
+					if FilePath.exists() {
+						let _ = crate::Vine::Client::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$activateByEvent".to_string(),
+							serde_json::json!({ "activationEvent": Event }),
+						)
+						.await;
+					}
+				}
+
+				// C#/.NET solution files match `**/*.sln` - a glob that
+				// cannot be resolved with a simple path join. Probe the
+				// workspace root for any `.sln` entry directly instead.
+				let HasSln = First
+					.read_dir()
+					.ok()
+					.map(|Entries| {
+						Entries.flatten().any(|E| {
+							E.path().extension().and_then(|X| X.to_str())
+								== Some("sln")
+						})
+					})
+					.unwrap_or(false);
+
+				if HasSln {
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$activateByEvent".to_string(),
-						serde_json::json!({ "activationEvent": Event }),
+						serde_json::json!({ "activationEvent": "workspaceContains:**/*.sln" }),
 					)
 					.await;
 				}
-			}
+		
+	},
 
-			// C#/.NET solution files match `**/*.sln` - a glob that
-			// cannot be resolved with a simple path join. Probe the
-			// workspace root for any `.sln` entry directly instead.
-			let HasSln = First
-				.read_dir()
-				.ok()
-				.map(|Entries| {
-					Entries.flatten().any(|E| {
-						E.path().extension().and_then(|X| X.to_str())
-							== Some("sln")
-					})
-				})
-				.unwrap_or(false);
-
-			if HasSln {
-				let _ = crate::Vine::Client::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$activateByEvent".to_string(),
-					serde_json::json!({ "activationEvent": "workspaceContains:**/*.sln" }),
-				)
-				.await;
-			}
-		}
+	None => {}}
 	}
 }

@@ -100,9 +100,13 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	}
 
 	for Key in ["PATH", "HOME"] {
-		if let Ok(V) = std::env::var(Key) {
-			Environment.insert(Key.into(), V);
-		}
+		match std::env::var(Key) {
+	Ok(V) => {
+				Environment.insert(Key.into(), V);
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	for (Key, Value) in std::env::vars() {
@@ -116,9 +120,13 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	}
 
 	for Key in ["NODE_ENV", "TAURI_ENV_DEBUG"] {
-		if let Ok(V) = std::env::var(Key) {
-			Environment.insert(Key.into(), V);
-		}
+		match std::env::var(Key) {
+	Ok(V) => {
+				Environment.insert(Key.into(), V);
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	Environment

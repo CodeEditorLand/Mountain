@@ -8,9 +8,14 @@ use tauri::{AppHandle, Manager};
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	let Window = ApplicationHandle.get_webview_window("main");
 
-	if let Some(W) = Window {
-		Ok(json!(W.is_fullscreen().unwrap_or(false)))
-	} else {
-		Ok(json!(false))
-	}
+	match Window {
+	Some(W) => {
+			Ok(json!(W.is_fullscreen().unwrap_or(false)))
+	
+	},
+
+	None => {
+			Ok(json!(false))
+	
+	}}
 }

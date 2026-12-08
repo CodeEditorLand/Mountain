@@ -17,25 +17,30 @@ use crate::{
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = arg_string(&Arguments, 0);
 
-	if let Some(Pid) = TakePid(&OperationID) {
-		dev_log!("git", "[Git] cancel op={} pid={}", OperationID, Pid);
+	match TakePid(&OperationID) {
+	Some(Pid) => {
+			dev_log!("git", "[Git] cancel op={} pid={}", OperationID, Pid);
 
-		#[cfg(unix)]
-		{
-			let _ = std::process::Command::new("kill")
-				.args(["-TERM", &Pid.to_string()])
-				.output();
-		}
+			#[cfg(unix)]
+			{
+				let _ = std::process::Command::new("kill")
+					.args(["-TERM", &Pid.to_string()])
+					.output();
+			}
 
-		#[cfg(windows)]
-		{
-			let _ = std::process::Command::new("taskkill")
-				.args(["/PID", &Pid.to_string(), "/T", "/F"])
-				.output();
-		}
-	} else {
-		dev_log!("git", "[Git] cancel op={} pid=<unknown>", OperationID);
-	}
+			#[cfg(windows)]
+			{
+				let _ = std::process::Command::new("taskkill")
+					.args(["/PID", &Pid.to_string(), "/T", "/F"])
+					.output();
+			}
+	
+	},
+
+	None => {
+			dev_log!("git", "[Git] cancel op={} pid=<unknown>", OperationID);
+	
+	}}
 
 	Ok(Value::Null)
 }

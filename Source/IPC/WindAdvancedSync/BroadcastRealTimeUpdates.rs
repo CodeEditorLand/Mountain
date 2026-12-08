@@ -34,13 +34,17 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 		if !updates.is_empty() {
 			// Broadcast updates to subscribers
-			if let Err(e) = Sync.broadcast_updates(updates).await {
-				dev_log!(
-					"ipc",
-					"error: [WindAdvancedSync] Failed to broadcast updates: {}",
-					e
-				);
-			}
+			match Sync.broadcast_updates(updates).await {
+	Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [WindAdvancedSync] Failed to broadcast updates: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 }

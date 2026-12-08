@@ -21,9 +21,13 @@ static RESOLVED:OnceLock<ResolvedNode::Struct> = OnceLock::new();
 
 /// Public entry point for this module.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
-	if let Some(Cached) = RESOLVED.get() {
-		return Cached.clone();
-	}
+	match RESOLVED.get() {
+	Some(Cached) => {
+			return Cached.clone();
+	
+	},
+
+	None => {}}
 
 	let Resolved = ResolveUncached::Fn(ApplicationHandle);
 

@@ -118,11 +118,16 @@ pub fn CreateEffect<R:Runtime>(
 
 				let ID:u64 = if let Some(n) = Handle.as_u64() {
 					n
-				} else if let Some(s) = Handle.as_str() {
-					s.trim_start_matches("terminal:").parse().unwrap_or(0)
-				} else {
-					0
-				};
+				} else match Handle.as_str() {
+	Some(s) => {
+						s.trim_start_matches("terminal:").parse().unwrap_or(0)
+				
+	},
+
+	None => {
+						0
+				
+	}};
 
 				match Provider.GetTerminalProcessID(ID).await {
 					Ok(Some(Pid)) => Ok(json!(Pid)),

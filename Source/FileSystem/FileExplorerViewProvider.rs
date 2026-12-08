@@ -207,37 +207,42 @@ impl TreeView::Provider::Trait for Struct {
 
 		let AppState = RunTime.Environment.ApplicationState.clone();
 
-		let PathToRead = if let Some(Handle) = ElementHandle {
-			Url::parse(&Handle)
-				.map_err(|_| {
-					Common::Enum::InvalidArgument {
-						ArgumentName:"ElementHandle".into(),
-						Reason:"Handle is not a valid URI".into(),
-					}
-				})?
-				.to_file_path()
-				.map_err(|_| {
-					Common::Enum::InvalidArgument {
-						ArgumentName:"ElementHandle".into(),
-						Reason:"Handle URI is not a file path".into(),
-					}
-				})?
-		} else {
-			let Folders = AppState.Workspace.WorkspaceFolders.lock();
+		let PathToRead = match ElementHandle {
+	Some(Handle) => {
+				Url::parse(&Handle)
+					.map_err(|_| {
+						Common::Enum::InvalidArgument {
+							ArgumentName:"ElementHandle".into(),
+							Reason:"Handle is not a valid URI".into(),
+						}
+					})?
+					.to_file_path()
+					.map_err(|_| {
+						Common::Enum::InvalidArgument {
+							ArgumentName:"ElementHandle".into(),
+							Reason:"Handle URI is not a file path".into(),
+						}
+					})?
+		
+	},
 
-			let RootItems:Vec<Value> = Folders
-				.iter()
-				.map(|Folder| {
-					self.CreateTreeItemDTO(
-						&Folder.Name,
-						&Folder.URI,
-						Type::Enum::Directory,
-					)
-				})
-				.collect();
+	None => {
+				let Folders = AppState.Workspace.WorkspaceFolders.lock();
 
-			return Ok(RootItems);
-		};
+				let RootItems:Vec<Value> = Folders
+					.iter()
+					.map(|Folder| {
+						self.CreateTreeItemDTO(
+							&Folder.Name,
+							&Folder.URI,
+							Type::Enum::Directory,
+						)
+					})
+					.collect();
+
+				return Ok(RootItems);
+		
+	}};
 
 		dev_log!("vfs", "[FileExplorer] GetChildren {}", PathToRead.display());
 

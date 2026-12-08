@@ -28,17 +28,21 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		Extensions.len()
 	);
 
-	if let Some(First) = Extensions.first() {
-		dev_log!(
-			"extensions",
-			"extensions:getAll sample: {}",
-			serde_json::to_string(First)
-				.unwrap_or_default()
-				.chars()
-				.take(300)
-				.collect::<String>()
-		);
-	}
+	match Extensions.first() {
+	Some(First) => {
+			dev_log!(
+				"extensions",
+				"extensions:getAll sample: {}",
+				serde_json::to_string(First)
+					.unwrap_or_default()
+					.chars()
+					.take(300)
+					.collect::<String>()
+			);
+	
+	},
+
+	None => {}}
 
 	Ok(json!(Extensions))
 }

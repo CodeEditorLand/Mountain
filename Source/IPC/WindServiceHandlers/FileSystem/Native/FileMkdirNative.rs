@@ -22,20 +22,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let FileURI = format!("file://{}", Path);
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidCreateFiles".to_string(),
 			json!({ "files": [{ "uri": FileURI }] }),
 		)
-		.await
-		{
-			dev_log!(
-				"vfs",
-				"warn: [FileMkdirNative] $acceptDidCreateFiles notify failed: \
-				 {:?}",
-				Error
-			);
-		}
+		.await {
+	Err(Error) => {
+				dev_log!(
+					"vfs",
+					"warn: [FileMkdirNative] $acceptDidCreateFiles notify failed: \
+					 {:?}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(Value::Null)

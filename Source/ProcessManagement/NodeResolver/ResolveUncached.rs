@@ -22,33 +22,61 @@ use crate::{
 
 /// Public entry point for this module.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
-	if let Some(Found) = TryOverride::Fn() {
-		return Found;
-	}
+	match TryOverride::Fn() {
+	Some(Found) => {
+			return Found;
+	
+	},
 
-	if let Some(Found) = TryShipped::Fn(ApplicationHandle) {
-		return Found;
-	}
+	None => {}}
 
-	if let Some(Found) = TryFnm::Fn() {
-		return Found;
-	}
+	match TryShipped::Fn(ApplicationHandle) {
+	Some(Found) => {
+			return Found;
+	
+	},
 
-	if let Some(Found) = TryVolta::Fn() {
-		return Found;
-	}
+	None => {}}
 
-	if let Some(Found) = TryAsdf::Fn() {
-		return Found;
-	}
+	match TryFnm::Fn() {
+	Some(Found) => {
+			return Found;
+	
+	},
 
-	if let Some(Found) = TryNvm::Fn() {
-		return Found;
-	}
+	None => {}}
 
-	if let Some(Found) = TryHomebrew::Fn() {
-		return Found;
-	}
+	match TryVolta::Fn() {
+	Some(Found) => {
+			return Found;
+	
+	},
+
+	None => {}}
+
+	match TryAsdf::Fn() {
+	Some(Found) => {
+			return Found;
+	
+	},
+
+	None => {}}
+
+	match TryNvm::Fn() {
+	Some(Found) => {
+			return Found;
+	
+	},
+
+	None => {}}
+
+	match TryHomebrew::Fn() {
+	Some(Found) => {
+			return Found;
+	
+	},
+
+	None => {}}
 
 	dev_log!(
 		"cocoon",

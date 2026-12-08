@@ -17,17 +17,21 @@ static LOG_FILE:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
 pub fn Fn(Line:&str) {
 	let Sink = InitFileSink();
 
-	if let Ok(mut Guard) = Sink.lock() {
-		if let Some(Writer) = Guard.as_mut() {
-			let _ = Writer.write_all(Line.as_bytes());
+	match Sink.lock() {
+	Ok(mut Guard) => {
+			if let Some(Writer) = Guard.as_mut() {
+				let _ = Writer.write_all(Line.as_bytes());
 
-			if !Line.ends_with('\n') {
-				let _ = Writer.write_all(b"\n");
+				if !Line.ends_with('\n') {
+					let _ = Writer.write_all(b"\n");
+				}
+
+				let _ = Writer.flush();
 			}
+	
+	},
 
-			let _ = Writer.flush();
-		}
-	}
+	Err(_) => {}}
 }
 
 pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {

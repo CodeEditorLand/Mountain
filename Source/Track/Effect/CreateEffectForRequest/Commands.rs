@@ -48,28 +48,31 @@ pub fn CreateEffect<R:Runtime>(
 				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				let (command_id, args) = if let Some(Object) =
-					Parameters.as_object()
-				{
-					let ID = Object
-						.get("command")
-						.or_else(|| Object.get("commandId"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string();
+				let (command_id, args) = match Parameters.as_object() {
+	Some(Object) => {
+						let ID = Object
+							.get("command")
+							.or_else(|| Object.get("commandId"))
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string();
 
-					let A = Object.get("args").cloned().unwrap_or_else(|| {
-						Object.get("arguments").cloned().unwrap_or_default()
-					});
+						let A = Object.get("args").cloned().unwrap_or_else(|| {
+							Object.get("arguments").cloned().unwrap_or_default()
+						});
 
-					(ID, A)
-				} else {
-					let ID = string_at(&Parameters, 0);
+						(ID, A)
+				
+	},
 
-					let A = val_at(&Parameters, 1);
+	None => {
+						let ID = string_at(&Parameters, 0);
 
-					(ID, A)
-				};
+						let A = val_at(&Parameters, 1);
+
+						(ID, A)
+				
+	}};
 
 				let FallbackID = command_id.clone();
 

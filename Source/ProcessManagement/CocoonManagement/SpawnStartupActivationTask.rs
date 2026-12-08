@@ -39,22 +39,25 @@ pub(crate) fn Fn(
 
 		crate::dev_log!("exthost", "Sending $activateByEvent(\"*\") to Cocoon");
 
-		if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
+		match crate::Vine::Client::SendRequest::Fn(
 			&SideCarID,
 			"$activateByEvent".to_string(),
 			serde_json::json!({ "activationEvent": "*" }),
 			30_000,
 		)
-		.await
-		{
-			dev_log!(
-				"cocoon",
-				"warn: [CocoonManagement] $activateByEvent(\"*\") failed: {}",
-				Error
-			);
+		.await {
+	Err(Error) => {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonManagement] $activateByEvent(\"*\") failed: {}",
+					Error
+				);
 
-			return;
-		}
+				return;
+		
+	},
+
+	Ok(_) => {}}
 
 		dev_log!(
 			"cocoon",
@@ -81,26 +84,30 @@ pub(crate) fn Fn(
 		// of startup contributions resolve in the expected order.
 		sleep(Duration::from_millis(2_000)).await;
 
-		if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
+		match crate::Vine::Client::SendRequest::Fn(
 			&SideCarID,
 			"$activateByEvent".to_string(),
 			serde_json::json!({ "activationEvent": "onStartupFinished" }),
 			30_000,
 		)
-		.await
-		{
-			dev_log!(
-				"cocoon",
-				"warn: [CocoonManagement] $activateByEvent(onStartupFinished) \
-				 failed: {}",
-				Error
-			);
-		} else {
-			dev_log!(
-				"cocoon",
-				"[CocoonManagement] onStartupFinished activation triggered"
-			);
-		}
+		.await {
+	Err(Error) => {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonManagement] $activateByEvent(onStartupFinished) \
+					 failed: {}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {
+				dev_log!(
+					"cocoon",
+					"[CocoonManagement] onStartupFinished activation triggered"
+				);
+		
+	}}
 
 		super::FireRootConfigActivationEvents::Fn(&EnvironmentForActivation)
 			.await;

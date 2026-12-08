@@ -83,30 +83,35 @@ pub(crate) async fn route(
 
 			if !URI.is_empty() {
 				MutateRecentlyOpened(|List| {
-					if let Some(Workspaces) = List
+					match List
 						.get_mut("workspaces")
-						.and_then(|V| V.as_array_mut())
-					{
-						Workspaces.retain(|Entry| {
-							Entry
-								.get("uri")
-								.and_then(|V| V.as_str())
-								.unwrap_or("")
-								!= URI
-						});
-					}
+						.and_then(|V| V.as_array_mut()) {
+	Some(Workspaces) => {
+							Workspaces.retain(|Entry| {
+								Entry
+									.get("uri")
+									.and_then(|V| V.as_str())
+									.unwrap_or("")
+									!= URI
+							});
+					
+	},
 
-					if let Some(Files) =
-						List.get_mut("files").and_then(|V| V.as_array_mut())
-					{
-						Files.retain(|Entry| {
-							Entry
-								.get("uri")
-								.and_then(|V| V.as_str())
-								.unwrap_or("")
-								!= URI
-						});
-					}
+	None => {}}
+
+					match List.get_mut("files").and_then(|V| V.as_array_mut()) {
+	Some(Files) => {
+							Files.retain(|Entry| {
+								Entry
+									.get("uri")
+									.and_then(|V| V.as_str())
+									.unwrap_or("")
+									!= URI
+							});
+					
+	},
+
+	None => {}}
 				});
 			}
 
@@ -152,42 +157,49 @@ pub(crate) async fn route(
 
 						let File = Entry.get("fileUri").cloned();
 
-						if let Some(FolderURI) = Folder.and_then(|V| v_str(&V))
-						{
-							MergedWorkspaces.retain(|E| {
-								E.get("uri")
-									.and_then(|V| V.as_str())
-									.unwrap_or("")
-									!= FolderURI
-							});
+						match Folder.and_then(|V| v_str(&V)) {
+	Some(FolderURI) => {
+								MergedWorkspaces.retain(|E| {
+									E.get("uri")
+										.and_then(|V| V.as_str())
+										.unwrap_or("")
+										!= FolderURI
+								});
 
-							let mut Item = serde_json::Map::new();
+								let mut Item = serde_json::Map::new();
 
-							Item.insert("uri".into(), json!(FolderURI));
+								Item.insert("uri".into(), json!(FolderURI));
 
-							if let Some(Label) =
-								Entry.get("label").and_then(|V| V.as_str())
-							{
-								Item.insert("label".into(), json!(Label));
-							}
+								if let Some(Label) =
+									Entry.get("label").and_then(|V| V.as_str())
+								{
+									Item.insert("label".into(), json!(Label));
+								}
 
-							MergedWorkspaces.insert(0, Value::Object(Item));
-						}
+								MergedWorkspaces.insert(0, Value::Object(Item));
+						
+	},
 
-						if let Some(FileURI) = File.and_then(|V| v_str(&V)) {
-							MergedFiles.retain(|E| {
-								E.get("uri")
-									.and_then(|V| V.as_str())
-									.unwrap_or("")
-									!= FileURI
-							});
+	None => {}}
 
-							let mut Item = serde_json::Map::new();
+						match File.and_then(|V| v_str(&V)) {
+	Some(FileURI) => {
+								MergedFiles.retain(|E| {
+									E.get("uri")
+										.and_then(|V| V.as_str())
+										.unwrap_or("")
+										!= FileURI
+								});
 
-							Item.insert("uri".into(), json!(FileURI));
+								let mut Item = serde_json::Map::new();
 
-							MergedFiles.insert(0, Value::Object(Item));
-						}
+								Item.insert("uri".into(), json!(FileURI));
+
+								MergedFiles.insert(0, Value::Object(Item));
+						
+	},
+
+	None => {}}
 					}
 
 					// Cap at 50 each - matches VS Code's default.
@@ -251,26 +263,31 @@ pub(crate) async fn route(
 
 			let Folders = Workspace.GetWorkspaceFolders();
 
-			if let Some(First) = Folders.first() {
-				use std::{
-					collections::hash_map::DefaultHasher,
-					hash::{Hash, Hasher},
-				};
+			match Folders.first() {
+	Some(First) => {
+					use std::{
+						collections::hash_map::DefaultHasher,
+						hash::{Hash, Hasher},
+					};
 
-				let mut Hasher = DefaultHasher::new();
+					let mut Hasher = DefaultHasher::new();
 
-				First.URI.as_str().hash(&mut Hasher);
+					First.URI.as_str().hash(&mut Hasher);
 
-				let ID = format!("{:016x}", Hasher.finish());
+					let ID = format!("{:016x}", Hasher.finish());
 
-				Some(Ok(json!({
-					"id": ID,
-					"configPath": Value::Null,
-					"uri": First.URI.to_string(),
-				})))
-			} else {
-				Some(Ok(Value::Null))
-			}
+					Some(Ok(json!({
+						"id": ID,
+						"configPath": Value::Null,
+						"uri": First.URI.to_string(),
+					})))
+			
+	},
+
+	None => {
+					Some(Ok(Value::Null))
+			
+	}}
 		},
 
 		// Workspace display name (delegates to LabelGetWorkspace)

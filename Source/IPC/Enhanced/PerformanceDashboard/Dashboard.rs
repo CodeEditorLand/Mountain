@@ -205,27 +205,32 @@ impl Struct {
 	pub async fn end_trace_span(&self, span_id:&str) -> Result<(), String> {
 		let mut traces = self.traces.write().await;
 
-		if let Some(span) = traces.get_mut(span_id) {
-			let end_time = SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_millis() as u64;
+		match traces.get_mut(span_id) {
+	Some(span) => {
+				let end_time = SystemTime::now()
+					.duration_since(SystemTime::UNIX_EPOCH)
+					.unwrap_or_default()
+					.as_millis() as u64;
 
-			span.end_time = Some(end_time);
+				span.end_time = Some(end_time);
 
-			span.duration_ms = Some(end_time.saturating_sub(span.start_time));
+				span.duration_ms = Some(end_time.saturating_sub(span.start_time));
 
-			dev_log!(
-				"ipc",
-				"[PerformanceDashboard] Ended trace span: {} (duration: {}ms)",
-				span.operation_name,
-				span.duration_ms.unwrap_or(0)
-			);
+				dev_log!(
+					"ipc",
+					"[PerformanceDashboard] Ended trace span: {} (duration: {}ms)",
+					span.operation_name,
+					span.duration_ms.unwrap_or(0)
+				);
 
-			Ok(())
-		} else {
-			Err(format!("Trace span not found: {}", span_id))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(format!("Trace span not found: {}", span_id))
+		
+	}}
 	}
 
 	pub async fn add_trace_log(
@@ -237,13 +242,18 @@ impl Struct {
 	) -> Result<(), String> {
 		let mut traces = self.traces.write().await;
 
-		if let Some(span) = traces.get_mut(span_id) {
-			span.logs.push(log);
+		match traces.get_mut(span_id) {
+	Some(span) => {
+				span.logs.push(log);
 
-			Ok(())
-		} else {
-			Err(format!("Trace span not found: {}", span_id))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(format!("Trace span not found: {}", span_id))
+		
+	}}
 	}
 
 	async fn start_metrics_collection(&self) {
@@ -293,43 +303,51 @@ impl Struct {
 	}
 
 	async fn collect_system_metrics(&self) {
-		if let Ok(memory_usage) = Self::get_memory_usage() {
-			let metric = PerformanceMetric {
-				metric_type:MetricType::MemoryUsage,
+		match Self::get_memory_usage() {
+	Ok(memory_usage) => {
+				let metric = PerformanceMetric {
+					metric_type:MetricType::MemoryUsage,
 
-				value:memory_usage,
+					value:memory_usage,
 
-				timestamp:SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64,
+					timestamp:SystemTime::now()
+						.duration_since(SystemTime::UNIX_EPOCH)
+						.unwrap_or_default()
+						.as_millis() as u64,
 
-				channel:None,
+					channel:None,
 
-				tags:HashMap::new(),
-			};
+					tags:HashMap::new(),
+				};
 
-			self.record_metric(metric).await;
-		}
+				self.record_metric(metric).await;
+		
+	},
 
-		if let Ok(cpu_usage) = Self::get_cpu_usage() {
-			let metric = PerformanceMetric {
-				metric_type:MetricType::CPUUsage,
+	Err(_) => {}}
 
-				value:cpu_usage,
+		match Self::get_cpu_usage() {
+	Ok(cpu_usage) => {
+				let metric = PerformanceMetric {
+					metric_type:MetricType::CPUUsage,
 
-				timestamp:SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64,
+					value:cpu_usage,
 
-				channel:None,
+					timestamp:SystemTime::now()
+						.duration_since(SystemTime::UNIX_EPOCH)
+						.unwrap_or_default()
+						.as_millis() as u64,
 
-				tags:HashMap::new(),
-			};
+					channel:None,
 
-			self.record_metric(metric).await;
-		}
+					tags:HashMap::new(),
+				};
+
+				self.record_metric(metric).await;
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	async fn update_statistics(&self) {

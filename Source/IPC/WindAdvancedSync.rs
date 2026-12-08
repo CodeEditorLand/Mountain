@@ -558,13 +558,17 @@ impl WindAdvancedSync {
 			let ui_state = self.get_ui_state().await;
 
 			// Update Mountain's UI state
-			if let Err(e) = self.update_ui_state(ui_state).await {
-				dev_log!(
-					"ipc",
-					"error: [WindAdvancedSync] Failed to update UI state: {}",
-					e
-				);
-			}
+			match self.update_ui_state(ui_state).await {
+	Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [WindAdvancedSync] Failed to update UI state: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 
@@ -768,11 +772,16 @@ pub async fn mountain_add_document_for_sync(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
-	if let Some(sync) = app_handle.try_state::<WindAdvancedSync>() {
-		sync.add_document(document_id, file_path).await
-	} else {
-		Err("WindAdvancedSync not found in application state".to_string())
-	}
+	match app_handle.try_state::<WindAdvancedSync>() {
+	Some(sync) => {
+			sync.add_document(document_id, file_path).await
+	
+	},
+
+	None => {
+			Err("WindAdvancedSync not found in application state".to_string())
+	
+	}}
 }
 
 /// Tauri command to get sync status
@@ -782,11 +791,16 @@ pub async fn mountain_get_sync_status(
 ) -> Result<SyncStatus, String> {
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
-	if let Some(sync) = app_handle.try_state::<WindAdvancedSync>() {
-		Ok(sync.get_sync_status().await)
-	} else {
-		Err("WindAdvancedSync not found in application state".to_string())
-	}
+	match app_handle.try_state::<WindAdvancedSync>() {
+	Some(sync) => {
+			Ok(sync.get_sync_status().await)
+	
+	},
+
+	None => {
+			Err("WindAdvancedSync not found in application state".to_string())
+	
+	}}
 }
 
 /// Tauri command to subscribe to updates
@@ -800,11 +814,16 @@ pub async fn mountain_subscribe_to_updates(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: subscribe_to_updates");
 
-	if let Some(sync) = app_handle.try_state::<WindAdvancedSync>() {
-		sync.subscribe_to_updates(target, subscriber).await
-	} else {
-		Err("WindAdvancedSync not found in application state".to_string())
-	}
+	match app_handle.try_state::<WindAdvancedSync>() {
+	Some(sync) => {
+			sync.subscribe_to_updates(target, subscriber).await
+	
+	},
+
+	None => {
+			Err("WindAdvancedSync not found in application state".to_string())
+	
+	}}
 }
 
 /// Initialize Wind advanced synchronization
@@ -824,13 +843,17 @@ pub fn initialize_wind_advanced_sync(
 	let sync_clone = sync.clone();
 
 	tokio::spawn(async move {
-		if let Err(e) = sync_clone.start_synchronization().await {
-			dev_log!(
-				"ipc",
-				"error: [WindAdvancedSync] Failed to start synchronization: {}",
-				e
-			);
-		}
+		match sync_clone.start_synchronization().await {
+	Err(e) => {
+				dev_log!(
+					"ipc",
+					"error: [WindAdvancedSync] Failed to start synchronization: {}",
+					e
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(())

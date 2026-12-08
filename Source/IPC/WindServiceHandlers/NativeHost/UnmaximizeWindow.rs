@@ -11,9 +11,13 @@ use crate::dev_log;
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		let _ = Window.unmaximize();
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			let _ = Window.unmaximize();
+	
+	},
+
+	None => {}}
 
 	let _ = ApplicationHandle.emit("sky://window/maximize-changed", false);
 

@@ -44,28 +44,32 @@ pub async fn Fn(
 		.AdvanceAndBroadcast(NewPhase, &ApplicationHandle);
 
 	if NewPhase >= 3 {
-		if let Some(MainWindow) = ApplicationHandle.get_webview_window("main") {
-			if let Ok(false) = MainWindow.is_visible() {
-				if let Err(Error) = MainWindow.show() {
-					dev_log!(
-						"lifecycle",
-						"warn: [Lifecycle] main window show() failed on phase \
-						 {}: {}",
-						NewPhase,
-						Error
-					);
-				} else {
-					dev_log!(
-						"lifecycle",
-						"[Lifecycle] main window revealed on phase {} \
-						 (hidden-until-ready)",
-						NewPhase
-					);
+		match ApplicationHandle.get_webview_window("main") {
+	Some(MainWindow) => {
+				if let Ok(false) = MainWindow.is_visible() {
+					if let Err(Error) = MainWindow.show() {
+						dev_log!(
+							"lifecycle",
+							"warn: [Lifecycle] main window show() failed on phase \
+							 {}: {}",
+							NewPhase,
+							Error
+						);
+					} else {
+						dev_log!(
+							"lifecycle",
+							"[Lifecycle] main window revealed on phase {} \
+							 (hidden-until-ready)",
+							NewPhase
+						);
 
-					let _ = MainWindow.set_focus();
+						let _ = MainWindow.set_focus();
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 	}
 
 	Ok(json!(RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase()))

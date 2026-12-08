@@ -95,9 +95,13 @@ impl ConnectionStatus {
 		if new_state != self.state {
 			// Track downtime if disconnecting
 			if self.state == ConnectionState::Connected {
-				if let Some(connected_since) = self.last_connected {
-					self.total_uptime += connected_since.elapsed();
-				}
+				match self.last_connected {
+	Some(connected_since) => {
+						self.total_uptime += connected_since.elapsed();
+				
+	},
+
+	None => {}}
 			}
 
 			// Update timestamps

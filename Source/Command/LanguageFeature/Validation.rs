@@ -17,33 +17,43 @@ pub(super) fn validate_language_feature_request(
 	}
 
 	// Validate position format
-	if let Some(line) = position.get("line") {
-		if !line.is_u64() {
-			return Err(format!(
-				"Invalid line position for {} request",
-				request_type
-			));
-		}
-	} else {
-		return Err(format!(
-			"Missing line position for {} request",
-			request_type
-		));
-	}
+	match position.get("line") {
+	Some(line) => {
+			if !line.is_u64() {
+				return Err(format!(
+					"Invalid line position for {} request",
+					request_type
+				));
+			}
+	
+	},
 
-	if let Some(character) = position.get("character") {
-		if !character.is_u64() {
+	None => {
 			return Err(format!(
-				"Invalid character position for {} request",
+				"Missing line position for {} request",
 				request_type
 			));
-		}
-	} else {
-		return Err(format!(
-			"Missing character position for {} request",
-			request_type
-		));
-	}
+	
+	}}
+
+	match position.get("character") {
+	Some(character) => {
+			if !character.is_u64() {
+				return Err(format!(
+					"Invalid character position for {} request",
+					request_type
+				));
+			}
+	
+	},
+
+	None => {
+			return Err(format!(
+				"Missing character position for {} request",
+				request_type
+			));
+	
+	}}
 
 	Ok(())
 }

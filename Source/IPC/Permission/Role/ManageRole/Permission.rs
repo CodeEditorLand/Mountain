@@ -43,11 +43,16 @@ impl Struct {
 	}
 
 	pub fn GetCategory(&self) -> String {
-		if let Some(pos) = self.Name.rfind('.') {
-			self.Name[..pos].to_string()
-		} else {
-			"unknown".to_string()
-		}
+		match self.Name.rfind('.') {
+	Some(pos) => {
+				self.Name[..pos].to_string()
+		
+	},
+
+	None => {
+				"unknown".to_string()
+		
+	}}
 	}
 
 	pub fn Validate(&self) -> Result<(), String> {

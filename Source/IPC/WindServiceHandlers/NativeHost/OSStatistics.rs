@@ -21,19 +21,27 @@ const CACHE_TTL:Duration = Duration::from_secs(10);
 pub async fn Fn() -> Result<Value, String> {
 	let Cache = OS_STATISTICS_CACHE.get_or_init(|| Mutex::new(None));
 
-	if let Ok(Guard) = Cache.lock() {
-		if let Some((ComputedAt, Cached)) = Guard.as_ref() {
-			if ComputedAt.elapsed() < CACHE_TTL {
-				return Ok(Cached.clone());
+	match Cache.lock() {
+	Ok(Guard) => {
+			if let Some((ComputedAt, Cached)) = Guard.as_ref() {
+				if ComputedAt.elapsed() < CACHE_TTL {
+					return Ok(Cached.clone());
+				}
 			}
-		}
-	}
+	
+	},
+
+	Err(_) => {}}
 
 	let Result = compute_os_statistics();
 
-	if let Ok(mut Guard) = Cache.lock() {
-		*Guard = Some((Instant::now(), Result.clone()));
-	}
+	match Cache.lock() {
+	Ok(mut Guard) => {
+			*Guard = Some((Instant::now(), Result.clone()));
+	
+	},
+
+	Err(_) => {}}
 
 	Ok(Result)
 }

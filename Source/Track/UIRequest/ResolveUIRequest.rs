@@ -77,26 +77,31 @@ pub async fn ResolveUIRequest(
 		PendingRequests.remove(&RequestID)
 	};
 
-	if let Some(Sender) = Sender {
-		if Sender.send(Ok(Result)).is_err() {
-			let ErrorMessage = format!(
-				"Failed to send result for UI request '{}': receiver was \
-				 dropped.",
+	match Sender {
+	Some(Sender) => {
+			if Sender.send(Ok(Result)).is_err() {
+				let ErrorMessage = format!(
+					"Failed to send result for UI request '{}': receiver was \
+					 dropped.",
+					RequestID
+				);
+
+				dev_log!("ipc", "error: {}", ErrorMessage);
+
+				return Err(ErrorMessage);
+			}
+	
+	},
+
+	None => {
+			dev_log!(
+				"ipc",
+				"warn: [Track/UIRequest] Received a result for an unknown or \
+				 timed-out UI request ID: {}",
 				RequestID
 			);
-
-			dev_log!("ipc", "error: {}", ErrorMessage);
-
-			return Err(ErrorMessage);
-		}
-	} else {
-		dev_log!(
-			"ipc",
-			"warn: [Track/UIRequest] Received a result for an unknown or \
-			 timed-out UI request ID: {}",
-			RequestID
-		);
-	}
+	
+	}}
 
 	Ok(())
 }

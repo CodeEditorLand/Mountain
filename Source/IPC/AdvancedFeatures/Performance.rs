@@ -17,9 +17,14 @@ pub async fn mountain_get_performance_stats(
 ) -> Result<PerformanceStats, String> {
 	dev_log!("lifecycle", "Tauri command: get_performance_stats");
 
-	if let Some(features) = app_handle.try_state::<Features>() {
-		features.get_performance_stats().await
-	} else {
-		Err("AdvancedFeatures not found in application state".to_string())
-	}
+	match app_handle.try_state::<Features>() {
+	Some(features) => {
+			features.get_performance_stats().await
+	
+	},
+
+	None => {
+			Err("AdvancedFeatures not found in application state".to_string())
+	
+	}}
 }

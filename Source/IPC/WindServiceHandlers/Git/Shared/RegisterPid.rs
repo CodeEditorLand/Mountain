@@ -5,7 +5,11 @@ pub fn Fn(OperationID:&str, Pid:u32) {
 		return;
 	}
 
-	if let Ok(mut Map) = super::running_processes().lock() {
-		Map.insert(OperationID.to_string(), Pid);
-	}
+	match super::running_processes().lock() {
+	Ok(mut Map) => {
+			Map.insert(OperationID.to_string(), Pid);
+	
+	},
+
+	Err(_) => {}}
 }

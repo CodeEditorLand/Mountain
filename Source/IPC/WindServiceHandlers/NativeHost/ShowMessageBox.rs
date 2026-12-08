@@ -51,18 +51,22 @@ pub async fn Fn(
 			Builder = Builder.title(&Title);
 		}
 
-		if let Some(DetailText) = Detail.as_deref() {
-			// MessageDialogBuilder has no .body() method. Append the detail
-			// text to the message so it appears in the dialog body rather
-			// than overwriting the title (the original bug).
-			let Combined = format!("{}\n\n{}", &Message, DetailText);
+		match Detail.as_deref() {
+	Some(DetailText) => {
+				// MessageDialogBuilder has no .body() method. Append the detail
+				// text to the message so it appears in the dialog body rather
+				// than overwriting the title (the original bug).
+				let Combined = format!("{}\n\n{}", &Message, DetailText);
 
-			Builder = Handle.dialog().message(&Combined).kind(Kind);
+				Builder = Handle.dialog().message(&Combined).kind(Kind);
 
-			if !Title.is_empty() {
-				Builder = Builder.title(&Title);
-			}
-		}
+				if !Title.is_empty() {
+					Builder = Builder.title(&Title);
+				}
+		
+	},
+
+	None => {}}
 
 		Builder.blocking_show()
 	})

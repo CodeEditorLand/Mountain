@@ -114,11 +114,13 @@ pub fn Fn<R:Runtime>(
 	macro_rules! Try {
 		($Module:ident) => {
 			if $Module::Matches(MethodName) {
-				if let Some(Result) =
-					$Module::CreateEffect::<R>(MethodName, Parameters.clone())
-				{
-					return Result;
-				}
+				match $Module::CreateEffect::<R>(MethodName, Parameters.clone()) {
+	Some(Result) => {
+						return Result;
+				
+	},
+
+	None => {}}
 
 				return Err(format!(
 					"{}: {} matched method but did not return a handler",

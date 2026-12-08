@@ -17,11 +17,15 @@ pub fn Fn(
 
 	let Height = arg_u64_or(Arguments, 1, 300) as u32;
 
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		let _ = Window.set_min_size(Some(tauri::Size::Physical(
-			tauri::PhysicalSize { width:Width, height:Height },
-		)));
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			let _ = Window.set_min_size(Some(tauri::Size::Physical(
+				tauri::PhysicalSize { width:Width, height:Height },
+			)));
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

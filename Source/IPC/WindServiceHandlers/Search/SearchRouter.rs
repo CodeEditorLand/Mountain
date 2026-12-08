@@ -37,37 +37,42 @@ pub(crate) async fn route(
 		},
 
 		"search:cancel" => {
-			if let Some(SearchID) = Arguments.first().and_then(|V| V.as_u64()) {
-				let Flags = &RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.SearchCancellationFlags;
+			match Arguments.first().and_then(|V| V.as_u64()) {
+	Some(SearchID) => {
+					let Flags = &RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.SearchCancellationFlags;
 
-				if let Some(Flag) = Flags.get(&SearchID) {
-					Flag.store(true, std::sync::atomic::Ordering::Relaxed);
-				}
+					if let Some(Flag) = Flags.get(&SearchID) {
+						Flag.store(true, std::sync::atomic::Ordering::Relaxed);
+					}
 
-				let ActiveSearches = &RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.ActiveSearches;
+					let ActiveSearches = &RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.ActiveSearches;
 
-				if let Some((_, Handle)) = ActiveSearches.remove(&SearchID) {
-					Handle.abort();
+					if let Some((_, Handle)) = ActiveSearches.remove(&SearchID) {
+						Handle.abort();
 
-					dev_log!("search", "search:cancel aborted id={}", SearchID);
-				} else {
-					dev_log!(
-						"search",
-						"search:cancel id={} not found (already done?)",
-						SearchID
-					);
-				}
-			} else {
-				dev_log!("search", "search:cancel (no id, ignoring)");
-			}
+						dev_log!("search", "search:cancel aborted id={}", SearchID);
+					} else {
+						dev_log!(
+							"search",
+							"search:cancel id={} not found (already done?)",
+							SearchID
+						);
+					}
+			
+	},
+
+	None => {
+					dev_log!("search", "search:cancel (no id, ignoring)");
+			
+	}}
 
 			Some(Ok(Value::Null))
 		},

@@ -7,19 +7,27 @@
 use serde_json::Value;
 
 pub fn Fn(Value:&Value) -> Option<String> {
-	if let Some(s) = Value.as_str() {
-		return Some(s.to_string());
-	}
-
-	if let Some(Object) = Value.as_object() {
-		if let Some(s) = Object.get("external").and_then(|V| V.as_str()) {
+	match Value.as_str() {
+	Some(s) => {
 			return Some(s.to_string());
-		}
+	
+	},
 
-		if let Some(s) = Object.get("path").and_then(|V| V.as_str()) {
-			return Some(s.to_string());
-		}
-	}
+	None => {}}
+
+	match Value.as_object() {
+	Some(Object) => {
+			if let Some(s) = Object.get("external").and_then(|V| V.as_str()) {
+				return Some(s.to_string());
+			}
+
+			if let Some(s) = Object.get("path").and_then(|V| V.as_str()) {
+				return Some(s.to_string());
+			}
+	
+	},
+
+	None => {}}
 
 	None
 }

@@ -15,17 +15,21 @@ impl ApplicationRunTime {
 			"[ApplicationRunTime] Initiating graceful shutdown of services..."
 		);
 
-		if let Err(Error) = self.Environment.ApplicationHandle.emit(
+		match self.Environment.ApplicationHandle.emit(
 			"sky://lifecycle/willShutdown",
 			serde_json::json!({ "reason": "quit" }),
 		) {
-			dev_log!(
-				"lifecycle",
-				"warn: [ApplicationRunTime] sky://lifecycle/willShutdown emit \
-				 failed: {}",
-				Error
-			);
-		}
+	Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warn: [ApplicationRunTime] sky://lifecycle/willShutdown emit \
+					 failed: {}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		match self.ShutdownWithRecovery().await {
 			Ok(()) => {

@@ -11,27 +11,31 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-	if let Some(Rect) = Arguments.first() {
-		let X = Rect.get("x").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
+	match Arguments.first() {
+	Some(Rect) => {
+			let X = Rect.get("x").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
 
-		let Y = Rect.get("y").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
+			let Y = Rect.get("y").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
 
-		let W = Rect.get("width").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
+			let W = Rect.get("width").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
-		let H = Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
+			let H = Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
 
-		if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-			let _ = Window.set_position(tauri::Position::Physical(
-				tauri::PhysicalPosition { x:X, y:Y },
-			));
-
-			if W > 0 && H > 0 {
-				let _ = Window.set_size(tauri::Size::Physical(
-					tauri::PhysicalSize { width:W, height:H },
+			if let Some(Window) = ApplicationHandle.get_webview_window("main") {
+				let _ = Window.set_position(tauri::Position::Physical(
+					tauri::PhysicalPosition { x:X, y:Y },
 				));
+
+				if W > 0 && H > 0 {
+					let _ = Window.set_size(tauri::Size::Physical(
+						tauri::PhysicalSize { width:W, height:H },
+					));
+				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

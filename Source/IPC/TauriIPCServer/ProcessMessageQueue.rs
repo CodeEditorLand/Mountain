@@ -20,18 +20,22 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 	};
 
 	while let Some(Message) = queue.pop() {
-		if let Err(e) = Server.emit_message(&Message).await {
-			dev_log!(
-				"ipc",
-				"error: [TauriIPCServer] Failed to send queued Message: {}",
-				e
-			);
+		match Server.emit_message(&Message).await {
+	Err(e) => {
+				dev_log!(
+					"ipc",
+					"error: [TauriIPCServer] Failed to send queued Message: {}",
+					e
+				);
 
-			// Put the Message back in the queue
-			queue.insert(0, Message);
+				// Put the Message back in the queue
+				queue.insert(0, Message);
 
-			break;
-		}
+				break;
+		
+	},
+
+	Ok(_) => {}}
 	}
 
 	dev_log!(

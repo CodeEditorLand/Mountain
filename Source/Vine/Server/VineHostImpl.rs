@@ -47,32 +47,36 @@ pub fn UpdateScmGroupMarkers(
 
 	let mut DtoList:Vec<Resource::Struct> = Vec::new();
 
-	if let Some(Array) = ResourceStates.as_array() {
-		for Raw in Array {
-			let ResourceURI = Raw
-				.get("resourceUri")
-				.or_else(|| Raw.get("sourceUri"))
-				.or_else(|| Raw.get("uri"))
-				.cloned()
-				.unwrap_or(Value::Null);
+	match ResourceStates.as_array() {
+	Some(Array) => {
+			for Raw in Array {
+				let ResourceURI = Raw
+					.get("resourceUri")
+					.or_else(|| Raw.get("sourceUri"))
+					.or_else(|| Raw.get("uri"))
+					.cloned()
+					.unwrap_or(Value::Null);
 
-			if ResourceURI.is_null() {
-				continue;
+				if ResourceURI.is_null() {
+					continue;
+				}
+
+				let Decorations = Raw
+					.get("decorations")
+					.cloned()
+					.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
+
+				DtoList.push(Resource::Struct {
+					ProviderHandle:ScmHandle,
+					GroupIdentifier:GroupID.to_string(),
+					ResourceURI,
+					Decorations,
+				});
 			}
+	
+	},
 
-			let Decorations = Raw
-				.get("decorations")
-				.cloned()
-				.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
-
-			DtoList.push(Resource::Struct {
-				ProviderHandle:ScmHandle,
-				GroupIdentifier:GroupID.to_string(),
-				ResourceURI,
-				Decorations,
-			});
-		}
-	}
+	None => {}}
 
 	GroupsForProvider.insert(GroupID.to_string(), DtoList);
 }

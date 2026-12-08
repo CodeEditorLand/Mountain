@@ -190,9 +190,13 @@ async fn handle_file_stat(args:&[Value]) -> Result<Value, String> {
 		"readonly": readonly,
 	});
 
-	if let Some(perm) = permissions {
-		result["permissions"] = json!(perm);
-	}
+	match permissions {
+	Some(perm) => {
+			result["permissions"] = json!(perm);
+	
+	},
+
+	None => {}}
 
 	Ok(result)
 }
@@ -204,17 +208,21 @@ async fn handle_file_delete(args:&[Value]) -> Result<Value, String> {
 
 	let metadata = tokio::fs::metadata(&path).await.ok();
 
-	if let Some(meta) = metadata {
-		if meta.is_dir() {
-			tokio::fs::remove_dir_all(&path).await.map_err(|e| {
-				format!("file:delete dir failed for {}: {}", path, e)
-			})?;
-		} else {
-			tokio::fs::remove_file(&path).await.map_err(|e| {
-				format!("file:delete file failed for {}: {}", path, e)
-			})?;
-		}
-	}
+	match metadata {
+	Some(meta) => {
+			if meta.is_dir() {
+				tokio::fs::remove_dir_all(&path).await.map_err(|e| {
+					format!("file:delete dir failed for {}: {}", path, e)
+				})?;
+			} else {
+				tokio::fs::remove_file(&path).await.map_err(|e| {
+					format!("file:delete file failed for {}: {}", path, e)
+				})?;
+			}
+	
+	},
+
+	None => {}}
 
 	// If the file doesn't exist, silently succeed (idempotent delete)
 
@@ -345,16 +353,18 @@ async fn handle_terminal(
 				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 			// Resize on a disposed terminal is a common race; log and swallow
-			if let Err(e) =
-				runtime.Environment.ResizeTerminal(pty_id, cols, rows).await
-			{
-				dev_log!(
-					"nativebus",
-					"terminal:resize failed for id={}: {}",
-					pty_id,
-					e
-				);
-			}
+			match runtime.Environment.ResizeTerminal(pty_id, cols, rows).await {
+	Err(e) => {
+					dev_log!(
+						"nativebus",
+						"terminal:resize failed for id={}: {}",
+						pty_id,
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			Ok(json!(null))
 		},

@@ -325,33 +325,38 @@ impl ConnectionPool {
 					Err(_) => continue,
 				};
 
-				if let Some(Handle) = connections.get_mut(&connection_id) {
-					let is_healthy =
-						checker.check_connection_health(Handle).await;
+				match connections.get_mut(&connection_id) {
+	Some(Handle) => {
+						let is_healthy =
+							checker.check_connection_health(Handle).await;
 
-					Handle.update_health(is_healthy);
+						Handle.update_health(is_healthy);
 
-					if !Handle.is_healthy() {
+						if !Handle.is_healthy() {
+							dev_log!(
+								"ipc",
+								"[ConnectionPool] Connection {} marked as \
+								 unhealthy (score: {:.1}, errors: {})",
+								Handle.id,
+								Handle.health_score,
+								Handle.error_count
+							);
+						}
+				
+	},
+
+	None => {
+						// Connection removed from pool, stop monitoring
 						dev_log!(
 							"ipc",
-							"[ConnectionPool] Connection {} marked as \
-							 unhealthy (score: {:.1}, errors: {})",
-							Handle.id,
-							Handle.health_score,
-							Handle.error_count
+							"[ConnectionPool] Connection {} removed from pool, \
+							 stopping health monitoring",
+							connection_id
 						);
-					}
-				} else {
-					// Connection removed from pool, stop monitoring
-					dev_log!(
-						"ipc",
-						"[ConnectionPool] Connection {} removed from pool, \
-						 stopping health monitoring",
-						connection_id
-					);
 
-					break;
-				}
+						break;
+				
+	}}
 			}
 		});
 	}

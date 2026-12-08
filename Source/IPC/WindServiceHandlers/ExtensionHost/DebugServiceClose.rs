@@ -8,15 +8,17 @@ use tauri::{AppHandle, Emitter};
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	crate::dev_log!("exthost", "extensionhostdebugservice:close");
 
-	if let Err(Error) =
-		ApplicationHandle.emit("sky://exthost/debug-close", json!({}))
-	{
-		crate::dev_log!(
-			"exthost",
-			"warn: extensionhostdebugservice:close emit failed: {}",
-			Error
-		);
-	}
+	match ApplicationHandle.emit("sky://exthost/debug-close", json!({})) {
+	Err(Error) => {
+			crate::dev_log!(
+				"exthost",
+				"warn: extensionhostdebugservice:close emit failed: {}",
+				Error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),

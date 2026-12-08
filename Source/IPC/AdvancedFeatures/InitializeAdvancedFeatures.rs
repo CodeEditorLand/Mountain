@@ -26,13 +26,17 @@ pub fn initialize_advanced_features(
 	let features_clone = features.clone();
 
 	tokio::spawn(async move {
-		if let Err(e) = features_clone.start_monitoring().await {
-			dev_log!(
-				"ipc",
-				"error: [AdvancedFeatures] Failed to start monitoring: {}",
-				e
-			);
-		}
+		match features_clone.start_monitoring().await {
+	Err(e) => {
+				dev_log!(
+					"ipc",
+					"error: [AdvancedFeatures] Failed to start monitoring: {}",
+					e
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(())

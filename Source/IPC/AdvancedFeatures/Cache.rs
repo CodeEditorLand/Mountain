@@ -18,9 +18,14 @@ pub async fn mountain_get_cache_stats(
 ) -> Result<MessageCache, String> {
 	dev_log!("lifecycle", "Tauri command: get_cache_stats");
 
-	if let Some(features) = app_handle.try_state::<Features>() {
-		features.get_cache_stats().await
-	} else {
-		Err("AdvancedFeatures not found in application state".to_string())
-	}
+	match app_handle.try_state::<Features>() {
+	Some(features) => {
+			features.get_cache_stats().await
+	
+	},
+
+	None => {
+			Err("AdvancedFeatures not found in application state".to_string())
+	
+	}}
 }

@@ -82,34 +82,38 @@ pub(crate) fn Fn(
 	drop(path_resolver);
 
 	if BundleProbe.is_none() {
-		if let Some(BootstrapDirectory) = ScriptPath.parent() {
-			let RepoProbePath = BootstrapDirectory
-				.join("../..")
-				.join(super::COCOON_BUNDLE_PROBE);
+		match ScriptPath.parent() {
+	Some(BootstrapDirectory) => {
+				let RepoProbePath = BootstrapDirectory
+					.join("../..")
+					.join(super::COCOON_BUNDLE_PROBE);
 
-			if !RepoProbePath.exists() {
-				return Err(Common::Enum::IPCError {
-					Description:format!(
-						"Cocoon bundle is missing at {}. Run `pnpm run \
-						 prepublishOnly --filter=@codeeditorland/cocoon` (or \
-						 the full `Maintain Build --Profile debug-electron`) \
-						 before launching - node will fail to import without \
-						 it and Mountain will fall into degraded mode with \
-						 zero extensions available. Root cause is typically \
-						 an esbuild failure in an upstream Cocoon source file \
-						 or a stale `rm -rf Element/Cocoon/Target` without a \
-						 rebuild.",
-						RepoProbePath.display()
-					),
-				});
-			}
+				if !RepoProbePath.exists() {
+					return Err(Common::Enum::IPCError {
+						Description:format!(
+							"Cocoon bundle is missing at {}. Run `pnpm run \
+							 prepublishOnly --filter=@codeeditorland/cocoon` (or \
+							 the full `Maintain Build --Profile debug-electron`) \
+							 before launching - node will fail to import without \
+							 it and Mountain will fall into degraded mode with \
+							 zero extensions available. Root cause is typically \
+							 an esbuild failure in an upstream Cocoon source file \
+							 or a stale `rm -rf Element/Cocoon/Target` without a \
+							 rebuild.",
+							RepoProbePath.display()
+						),
+					});
+				}
 
-			dev_log!(
-				"cocoon",
-				"[CocoonManagement] pre-flight OK: bundle at {} (repo)",
-				RepoProbePath.display()
-			);
-		}
+				dev_log!(
+					"cocoon",
+					"[CocoonManagement] pre-flight OK: bundle at {} (repo)",
+					RepoProbePath.display()
+				);
+		
+	},
+
+	None => {}}
 	} else {
 		dev_log!(
 			"cocoon",

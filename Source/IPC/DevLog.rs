@@ -65,38 +65,43 @@ macro_rules! dev_log {
 
 				let ShouldPrint = {
 
-					if let Ok(mut State) = $crate::IPC::DevLog::DedupState::DEDUP.lock() {
+					match $crate::IPC::DevLog::DedupState::DEDUP.lock() {
+	Ok(mut State) => {
 
-						if State.LastKey == Key {
+							if State.LastKey == Key {
 
-							State.Count += 1;
+								State.Count += 1;
 
-							false
-						} else {
+								false
+							} else {
 
-							let PrevCount = State.Count;
+								let PrevCount = State.Count;
 
-							let HadPrev = !State.LastKey.is_empty();
+								let HadPrev = !State.LastKey.is_empty();
 
-							State.LastKey = Key;
+								State.LastKey = Key;
 
-							State.Count = 1;
+								State.Count = 1;
 
-							if HadPrev && PrevCount > 1 {
+								if HadPrev && PrevCount > 1 {
 
-								let Tail = format!("  (x{})", PrevCount);
+									let Tail = format!("  (x{})", PrevCount);
 
-								eprintln!("{}", Tail);
+									eprintln!("{}", Tail);
 
-								$crate::IPC::DevLog::WriteToFile::Fn(&Tail);
+									$crate::IPC::DevLog::WriteToFile::Fn(&Tail);
+								}
+
+								true
 							}
+					
+	},
+
+	Err(_) => {
 
 							true
-						}
-					} else {
-
-						true
-					}
+					
+	}}
 				};
 
 				if ShouldPrint {

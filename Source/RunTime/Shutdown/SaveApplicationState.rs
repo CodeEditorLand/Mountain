@@ -23,16 +23,20 @@ impl ApplicationRunTime {
 		let GlobalMementoPath =
 			self.Environment.ApplicationState.GlobalMementoPath.lock().clone();
 
-		if let Some(Parent) = GlobalMementoPath.parent() {
-			if !Parent.exists() {
-				std::fs::create_dir_all(Parent).map_err(|E| {
-					Common::Enum::FileSystemIO {
-						Path:Parent.to_path_buf(),
-						Description:E.to_string(),
-					}
-				})?;
-			}
-		}
+		match GlobalMementoPath.parent() {
+	Some(Parent) => {
+				if !Parent.exists() {
+					std::fs::create_dir_all(Parent).map_err(|E| {
+						Common::Enum::FileSystemIO {
+							Path:Parent.to_path_buf(),
+							Description:E.to_string(),
+						}
+					})?;
+				}
+		
+	},
+
+	None => {}}
 
 		let MementoJSON = serde_json::to_string_pretty(&*GlobalMementoGuard)
 			.map_err(|E| {

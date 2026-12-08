@@ -133,40 +133,45 @@ impl Router {
 			.lock()
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
-		if let Some(channel_listeners) = listeners.get_mut(Channel) {
-			let initial_count = channel_listeners.len();
+		match listeners.get_mut(Channel) {
+	Some(channel_listeners) => {
+				let initial_count = channel_listeners.len();
 
-			channel_listeners.retain(|cb| {
-				!std::ptr::eq(cb as *const _, Callback as *const _)
-			});
+				channel_listeners.retain(|cb| {
+					!std::ptr::eq(cb as *const _, Callback as *const _)
+				});
 
-			let removed_count = initial_count - channel_listeners.len();
+				let removed_count = initial_count - channel_listeners.len();
 
-			// Clean up empty channels
-			if channel_listeners.is_empty() {
-				listeners.remove(Channel);
+				// Clean up empty channels
+				if channel_listeners.is_empty() {
+					listeners.remove(Channel);
 
+					dev_log!(
+						"ipc",
+						"[Router] Channel cleaned up: {} (removed {} listeners)",
+						Channel,
+						removed_count
+					);
+				} else {
+					dev_log!(
+						"ipc",
+						"[Router] Listener removed from channel: {}, remaining: {}",
+						Channel,
+						channel_listeners.len()
+					);
+				}
+		
+	},
+
+	None => {
 				dev_log!(
 					"ipc",
-					"[Router] Channel cleaned up: {} (removed {} listeners)",
-					Channel,
-					removed_count
+					"warn: [Router] Channel not found for listener removal: {}",
+					Channel
 				);
-			} else {
-				dev_log!(
-					"ipc",
-					"[Router] Listener removed from channel: {}, remaining: {}",
-					Channel,
-					channel_listeners.len()
-				);
-			}
-		} else {
-			dev_log!(
-				"ipc",
-				"warn: [Router] Channel not found for listener removal: {}",
-				Channel
-			);
-		}
+		
+	}}
 
 		Ok(())
 	}
@@ -201,58 +206,63 @@ impl Router {
 
 		let channel_listeners = listeners_map.get(&Message.channel);
 
-		if let Some(channel_listeners) = channel_listeners {
-			let listener_count = channel_listeners.len();
+		match channel_listeners {
+	Some(channel_listeners) => {
+				let listener_count = channel_listeners.len();
 
-			let mut success_count = 0;
+				let mut success_count = 0;
 
-			let mut error_count = 0;
+				let mut error_count = 0;
 
-			for (index, callback) in channel_listeners.iter().enumerate() {
-				let message_data = Message.data.clone();
+				for (index, callback) in channel_listeners.iter().enumerate() {
+					let message_data = Message.data.clone();
 
-				match callback(message_data) {
-					Ok(_) => success_count += 1,
+					match callback(message_data) {
+						Ok(_) => success_count += 1,
 
-					Err(e) => {
-						dev_log!(
-							"ipc",
-							"error: [Router] Error in listener {} for channel \
-							 {}: {}",
-							index,
-							Message.channel,
-							e
-						);
+						Err(e) => {
+							dev_log!(
+								"ipc",
+								"error: [Router] Error in listener {} for channel \
+								 {}: {}",
+								index,
+								Message.channel,
+								e
+							);
 
-						error_count += 1;
-					},
+							error_count += 1;
+						},
+					}
 				}
-			}
 
-			dev_log!(
-				"ipc",
-				"[Router] Message routed to channel {}: {}/{} listeners \
-				 succeeded",
-				Message.channel,
-				success_count,
-				listener_count
-			);
-
-			if error_count > 0 {
 				dev_log!(
 					"ipc",
-					"warn: [Router] {} listener(s) failed on channel {}",
-					error_count,
+					"[Router] Message routed to channel {}: {}/{} listeners \
+					 succeeded",
+					Message.channel,
+					success_count,
+					listener_count
+				);
+
+				if error_count > 0 {
+					dev_log!(
+						"ipc",
+						"warn: [Router] {} listener(s) failed on channel {}",
+						error_count,
+						Message.channel
+					);
+				}
+		
+	},
+
+	None => {
+				dev_log!(
+					"ipc",
+					"[Router] No listeners found for channel: {}",
 					Message.channel
 				);
-			}
-		} else {
-			dev_log!(
-				"ipc",
-				"[Router] No listeners found for channel: {}",
-				Message.channel
-			);
-		}
+		
+	}}
 
 		Ok(())
 	}

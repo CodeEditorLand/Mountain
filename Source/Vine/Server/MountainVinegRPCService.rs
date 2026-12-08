@@ -758,25 +758,29 @@ impl MountainService for MountainVinegRPCService {
 			);
 		}
 
-		if let Err(status) = self.ValidateRequest(&RequestData) {
-			dev_log!(
-				"grpc",
-				"warn: [MountainVinegRPCService] Request validation failed: {}",
-				status
-			);
+		match self.ValidateRequest(&RequestData) {
+	Err(status) => {
+				dev_log!(
+					"grpc",
+					"warn: [MountainVinegRPCService] Request validation failed: {}",
+					status
+				);
 
-			let ErrorData = serde_json::to_vec(
-				&json!({ "method": &MethodName, "detail": status.message() }),
-			)
-			.ok();
+				let ErrorData = serde_json::to_vec(
+					&json!({ "method": &MethodName, "detail": status.message() }),
+				)
+				.ok();
 
-			return Ok(Response::new(Self::CreateErrorResponse(
-				RequestIdentifier,
-				-32602,
-				status.message().to_string(),
-				ErrorData,
-			)));
-		}
+				return Ok(Response::new(Self::CreateErrorResponse(
+					RequestIdentifier,
+					-32602,
+					status.message().to_string(),
+					ErrorData,
+				)));
+		
+	},
+
+	Ok(_) => {}}
 
 		// Skip the serde parse (and its `Value` tree allocation) for the
 		// empty / trivially-empty parameter payloads that fire-and-forget
@@ -1784,16 +1788,18 @@ impl MountainService for MountainVinegRPCService {
 
 				let EventName = format!("cocoon:{}", SanitizedMethod);
 
-				if let Err(Error) =
-					self.ApplicationHandle.emit(&EventName, &Parameter)
-				{
-					dev_log!(
-						"grpc",
-						"warn: [MountainVinegRPCService] Failed to emit {}: {}",
-						EventName,
-						Error
-					);
-				}
+				match self.ApplicationHandle.emit(&EventName, &Parameter) {
+	Err(Error) => {
+						dev_log!(
+							"grpc",
+							"warn: [MountainVinegRPCService] Failed to emit {}: {}",
+							EventName,
+							Error
+						);
+				
+	},
+
+	Ok(_) => {}}
 			},
 		}
 

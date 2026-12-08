@@ -76,18 +76,22 @@ pub fn CreateEffect<R:Runtime>(
 				);
 
 				if Result.is_ok() {
-					if let Err(Error) = LogSkyEmit(
+					match LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						SkyEvent::Enum::TreeViewCreate.AsStr(),
 						json!({ "viewId": ViewID, "options": Options }),
 					) {
-						dev_log!(
-							"tree-view",
-							"warn: [TreeView] emit failed view={}: {}",
-							ViewID,
-							Error
-						);
-					}
+	Err(Error) => {
+							dev_log!(
+								"tree-view",
+								"warn: [TreeView] emit failed view={}: {}",
+								ViewID,
+								Error
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 
 				Result.map(|_| json!(null)).map_err(|E| E.to_string())
@@ -111,18 +115,22 @@ pub fn CreateEffect<R:Runtime>(
 					provider.UnregisterTreeDataProvider(ViewID.clone()).await;
 
 				if Result.is_ok() {
-					if let Err(Error) = LogSkyEmit(
+					match LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						SkyEvent::Enum::TreeViewDispose.AsStr(),
 						json!({ "viewId": ViewID }),
 					) {
-						dev_log!(
-							"tree-view",
-							"warn: [TreeView] dispose emit failed view={}: {}",
-							ViewID,
-							Error
-						);
-					}
+	Err(Error) => {
+							dev_log!(
+								"tree-view",
+								"warn: [TreeView] dispose emit failed view={}: {}",
+								ViewID,
+								Error
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 
 				Result.map(|_| json!(null)).map_err(|E| E.to_string())
@@ -145,17 +153,21 @@ pub fn CreateEffect<R:Runtime>(
 					})
 				};
 
-				if let Err(Error) = LogSkyEmit(
+				match LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://tree-view/reveal",
 					Payload,
 				) {
-					dev_log!(
-						"tree-view",
-						"warn: [TreeView] reveal emit failed: {}",
-						Error
-					);
-				}
+	Err(Error) => {
+						dev_log!(
+							"tree-view",
+							"warn: [TreeView] reveal emit failed: {}",
+							Error
+						);
+				
+	},
+
+	Ok(_) => {}}
 
 				Ok(json!(null))
 			})

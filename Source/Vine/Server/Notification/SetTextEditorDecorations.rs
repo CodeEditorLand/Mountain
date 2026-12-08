@@ -17,39 +17,47 @@ pub async fn SetTextEditorDecorations(
 	// batch. When a `decorationTypeKey` in the payload isn't yet known,
 	// auto-forward it as a create so Monaco has styling registered by
 	// the time `setDecorationsByType` executes.
-	if let Some(Key) = Parameter.get("key").and_then(|K| K.as_str()) {
-		let Decorations =
-			&Service.RunTime().Environment.ApplicationState.Feature.Decorations;
+	match Parameter.get("key").and_then(|K| K.as_str()) {
+	Some(Key) => {
+			let Decorations =
+				&Service.RunTime().Environment.ApplicationState.Feature.Decorations;
 
-		if Decorations.RegisterTypeKey(Key) {
-			// This is a newly-seen decoration type key. Forward a synthetic
-			// createTextEditorDecorationType notification so Sky can call
-			// `ICodeEditorService.registerDecorationType("ext", Key, options)`.
-			let CreatePayload = serde_json::json!({
-				"key": Key,
-				"options": Parameter.get("options").unwrap_or(&Value::Null),
-			});
+			if Decorations.RegisterTypeKey(Key) {
+				// This is a newly-seen decoration type key. Forward a synthetic
+				// createTextEditorDecorationType notification so Sky can call
+				// `ICodeEditorService.registerDecorationType("ext", Key, options)`.
+				let CreatePayload = serde_json::json!({
+					"key": Key,
+					"options": Parameter.get("options").unwrap_or(&Value::Null),
+				});
 
-			::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
-				Service,
+				::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
+					Service,
 
-				"window.createTextEditorDecorationType",
+					"window.createTextEditorDecorationType",
 
-				&CreatePayload,
-			)
-			.await;
-		}
-	}
+					&CreatePayload,
+				)
+				.await;
+			}
+	
+	},
+
+	None => {}}
 
 	// Persist the decoration range batch in ApplicationState so it survives
 	// window reloads and can be replayed via sky:replay-events.
-	if let Some(URI) = Parameter.get("uri").and_then(|U| U.as_str()) {
-		Service
-			.RunTime()
-			.Environment
-			.ApplicationState
-			.Feature
-			.Decorations
-			.SetDecoration(URI, Parameter.clone());
-	}
+	match Parameter.get("uri").and_then(|U| U.as_str()) {
+	Some(URI) => {
+			Service
+				.RunTime()
+				.Environment
+				.ApplicationState
+				.Feature
+				.Decorations
+				.SetDecoration(URI, Parameter.clone());
+	
+	},
+
+	None => {}}
 }

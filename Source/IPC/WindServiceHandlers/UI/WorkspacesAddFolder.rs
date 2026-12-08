@@ -39,11 +39,15 @@ pub async fn Fn(
 	let URI = Url::parse(&URIStr)
 		.map_err(|E| format!("workspaces:addFolder invalid URI: {}", E))?;
 
-	if let Ok(Folder) = WorkspaceFolderStateDTO::New(URI, Name, Index) {
-		Folders.push(Folder);
+	match WorkspaceFolderStateDTO::New(URI, Name, Index) {
+	Ok(Folder) => {
+			Folders.push(Folder);
 
-		UpdateWorkspaceFoldersAndNotify(Workspace, Folders);
-	}
+			UpdateWorkspaceFoldersAndNotify(Workspace, Folders);
+	
+	},
+
+	Err(_) => {}}
 
 	Ok(Value::Null)
 }

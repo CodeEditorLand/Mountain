@@ -22,20 +22,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(Method) => {
 			let Payload = arg_val(&Arguments, 1);
 
-			if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				Method.clone(),
 				Payload,
 			)
-			.await
-			{
-				crate::dev_log!(
-					"ipc",
-					"warn: [cocoon:notify] {} failed: {:?}",
-					Method,
-					Error
-				);
-			}
+			.await {
+	Err(Error) => {
+					crate::dev_log!(
+						"ipc",
+						"warn: [cocoon:notify] {} failed: {:?}",
+						Method,
+						Error
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			Ok(Value::Null)
 		},

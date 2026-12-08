@@ -19,32 +19,40 @@ use crate::dev_log;
 /// Windows URI paths have a leading slash: `/C:/Users/...` → strip it.
 /// Unix paths start with `/` normally.
 pub fn Fn(Argument:&Value) -> Result<String, String> {
-	if let Some(Path) = Argument.as_str() {
-		return Ok(normalize_uri_path(Path));
-	}
+	match Argument.as_str() {
+	Some(Path) => {
+			return Ok(normalize_uri_path(Path));
+	
+	},
 
-	if let Some(Object) = Argument.as_object() {
-		if let Some(FsPath) = Object.get("fsPath").and_then(|V| V.as_str()) {
-			if !FsPath.is_empty() {
-				return Ok(FsPath.to_string());
+	None => {}}
+
+	match Argument.as_object() {
+	Some(Object) => {
+			if let Some(FsPath) = Object.get("fsPath").and_then(|V| V.as_str()) {
+				if !FsPath.is_empty() {
+					return Ok(FsPath.to_string());
+				}
 			}
-		}
 
-		if let Some(Path) = Object.get("path").and_then(|V| V.as_str()) {
-			if !Path.is_empty() {
-				return Ok(normalize_uri_path(Path));
+			if let Some(Path) = Object.get("path").and_then(|V| V.as_str()) {
+				if !Path.is_empty() {
+					return Ok(normalize_uri_path(Path));
+				}
 			}
-		}
 
-		if let Some(External) = Object.get("external").and_then(|V| V.as_str())
-		{
-			if External.starts_with("file://") {
-				let Stripped = External.trim_start_matches("file://");
+			if let Some(External) = Object.get("external").and_then(|V| V.as_str())
+			{
+				if External.starts_with("file://") {
+					let Stripped = External.trim_start_matches("file://");
 
-				return Ok(normalize_uri_path(Stripped));
+					return Ok(normalize_uri_path(Stripped));
+				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	Err("File path must be a string or URI object with path/fsPath field"
 		.to_string())
@@ -111,18 +119,23 @@ fn resolve_static_application_path(Path:&str) -> String {
 		return Path.to_string();
 	};
 
-	if let Some(Root) = get_static_application_root() {
-		let Relative =
-			Normalized.strip_prefix("/Static/Application").unwrap_or("");
+	match get_static_application_root() {
+	Some(Root) => {
+			let Relative =
+				Normalized.strip_prefix("/Static/Application").unwrap_or("");
 
-		let Resolved = format!("{}/Static/Application{}", Root, Relative);
+			let Resolved = format!("{}/Static/Application{}", Root, Relative);
 
-		dev_log!("vfs", "resolve_static: {} -> {}", Path, Resolved);
+			dev_log!("vfs", "resolve_static: {} -> {}", Path, Resolved);
 
-		Resolved
-	} else {
-		Path.to_string()
-	}
+			Resolved
+	
+	},
+
+	None => {
+			Path.to_string()
+	
+	}}
 }
 
 /// Decode percent-encoded characters in URI paths.

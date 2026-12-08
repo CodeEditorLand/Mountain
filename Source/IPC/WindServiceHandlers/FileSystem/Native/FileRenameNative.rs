@@ -26,20 +26,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidRenameFiles".to_string(),
 			json!({ "files": [{ "oldUri": OldURI, "newUri": NewURI }] }),
 		)
-		.await
-		{
-			dev_log!(
-				"vfs",
-				"warn: [FileRenameNative] $acceptDidRenameFiles notify \
-				 failed: {:?}",
-				Error
-			);
-		}
+		.await {
+	Err(Error) => {
+				dev_log!(
+					"vfs",
+					"warn: [FileRenameNative] $acceptDidRenameFiles notify \
+					 failed: {:?}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(Value::Null)

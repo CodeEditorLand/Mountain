@@ -21,9 +21,13 @@ pub fn Fn(
 
 	let OnTop = arg_bool(Arguments, 0);
 
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		let _ = Window.set_always_on_top(OnTop);
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			let _ = Window.set_always_on_top(OnTop);
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

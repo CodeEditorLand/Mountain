@@ -18,17 +18,21 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	// Ensure the target parent directory exists (VS Code local history creates
 	// per-file history dirs that may not exist yet).
-	if let Some(Parent) = std::path::Path::new(&Target).parent() {
-		if !Parent.as_os_str().is_empty() {
-			tokio::fs::create_dir_all(Parent).await.map_err(|E| {
-				format!(
-					"Failed to create target dir {}: {}",
-					Parent.display(),
-					E
-				)
-			})?;
-		}
-	}
+	match std::path::Path::new(&Target).parent() {
+	Some(Parent) => {
+			if !Parent.as_os_str().is_empty() {
+				tokio::fs::create_dir_all(Parent).await.map_err(|E| {
+					format!(
+						"Failed to create target dir {}: {}",
+						Parent.display(),
+						E
+					)
+				})?;
+			}
+	
+	},
+
+	None => {}}
 
 	tokio::fs::copy(&Source, &Target).await.map_err(|E| {
 		format!("Failed to clone: {} -> {} ({})", Source, Target, E)
@@ -40,20 +44,23 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("vfs", "file:clone ok {} -> {}", Source, Target);
 
 	tokio::spawn(async move {
-		if let Err(Error) = crate::Vine::Client::SendNotification::Fn(
+		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidCreateFiles".to_string(),
 			json!({ "files": [{ "uri": NewURI }] }),
 		)
-		.await
-		{
-			dev_log!(
-				"vfs",
-				"warn: [FileCloneNative] $acceptDidCreateFiles notify failed: \
-				 {:?}",
-				Error
-			);
-		}
+		.await {
+	Err(Error) => {
+				dev_log!(
+					"vfs",
+					"warn: [FileCloneNative] $acceptDidCreateFiles notify failed: \
+					 {:?}",
+					Error
+				);
+		
+	},
+
+	Ok(_) => {}}
 	});
 
 	Ok(Value::Null)

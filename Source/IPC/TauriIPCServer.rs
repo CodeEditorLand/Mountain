@@ -400,15 +400,19 @@ impl TauriIPCServer {
 			.lock()
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
-		if let Some(channel_listeners) = listeners.get_mut(channel) {
-			channel_listeners.retain(|cb| {
-				!std::ptr::eq(cb as *const _, callback as *const _)
-			});
+		match listeners.get_mut(channel) {
+	Some(channel_listeners) => {
+				channel_listeners.retain(|cb| {
+					!std::ptr::eq(cb as *const _, callback as *const _)
+				});
 
-			if channel_listeners.is_empty() {
-				listeners.remove(channel);
-			}
-		}
+				if channel_listeners.is_empty() {
+					listeners.remove(channel);
+				}
+		
+	},
+
+	None => {}}
 
 		dev_log!(
 			"ipc",
@@ -436,25 +440,30 @@ impl TauriIPCServer {
 			.lock()
 			.map_err(|e| format!("Failed to access listeners: {}", e))?;
 
-		if let Some(channel_listeners) = listeners.get(&Message.channel) {
-			for callback in channel_listeners {
-				if let Err(e) = callback(Message.data.clone()) {
-					dev_log!(
-						"ipc",
-						"error: [TauriIPCServer] Error in listener for \
-						 channel {}: {}",
-						Message.channel,
-						e
-					);
+		match listeners.get(&Message.channel) {
+	Some(channel_listeners) => {
+				for callback in channel_listeners {
+					if let Err(e) = callback(Message.data.clone()) {
+						dev_log!(
+							"ipc",
+							"error: [TauriIPCServer] Error in listener for \
+							 channel {}: {}",
+							Message.channel,
+							e
+						);
+					}
 				}
-			}
-		} else {
-			dev_log!(
-				"ipc",
-				"[TauriIPCServer] No listeners found for channel: {}",
-				Message.channel
-			);
-		}
+		
+	},
+
+	None => {
+				dev_log!(
+					"ipc",
+					"[TauriIPCServer] No listeners found for channel: {}",
+					Message.channel
+				);
+		
+	}}
 
 		Ok(())
 	}
@@ -1112,15 +1121,20 @@ pub async fn mountain_ipc_receive_message(
 pub async fn mountain_ipc_get_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<ConnectionStatus, String> {
-	if let Some(ipc_server) = app_handle.try_state::<TauriIPCServer>() {
-		let connected = ipc_server
-			.get_connection_status()
-			.map_err(|e| format!("Failed to get connection status: {}", e))?;
+	match app_handle.try_state::<TauriIPCServer>() {
+	Some(ipc_server) => {
+			let connected = ipc_server
+				.get_connection_status()
+				.map_err(|e| format!("Failed to get connection status: {}", e))?;
 
-		Ok(ConnectionStatus { connected })
-	} else {
-		Err("IPC Server not found in application state".to_string())
-	}
+			Ok(ConnectionStatus { connected })
+	
+	},
+
+	None => {
+			Err("IPC Server not found in application state".to_string())
+	
+	}}
 }
 
 /// Security context for permission validation

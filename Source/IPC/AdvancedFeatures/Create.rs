@@ -22,9 +22,14 @@ pub async fn mountain_create_collaboration_session(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: create_collaboration_session");
 
-	if let Some(features) = app_handle.try_state::<Features>() {
-		features.create_collaboration_session(session_id, permissions).await
-	} else {
-		Err("AdvancedFeatures not found in application state".to_string())
-	}
+	match app_handle.try_state::<Features>() {
+	Some(features) => {
+			features.create_collaboration_session(session_id, permissions).await
+	
+	},
+
+	None => {
+			Err("AdvancedFeatures not found in application state".to_string())
+	
+	}}
 }

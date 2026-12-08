@@ -74,9 +74,13 @@ pub async fn Fn(
 	let Selected = tokio::task::spawn_blocking(move || -> Vec<String> {
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
-		if let Some(Path) = DefaultPath.as_deref() {
-			Builder = Builder.set_directory(Path);
-		}
+		match DefaultPath.as_deref() {
+	Some(Path) => {
+				Builder = Builder.set_directory(Path);
+		
+	},
+
+	None => {}}
 
 		// Apply filters only for file pickers - Tauri returns an error on
 		// folder pickers if filters are set on some platforms.

@@ -21,12 +21,16 @@ pub async fn Fn(
 	dev_log!("output", "output:create channel='{}'", ChannelName);
 
 	// Notify Sky to register the channel in the Output panel.
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		let _ = Window.emit(
-			"sky://output/create",
-			json!({ "id": ChannelName, "name": ChannelName }),
-		);
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			let _ = Window.emit(
+				"sky://output/create",
+				json!({ "id": ChannelName, "name": ChannelName }),
+			);
+	
+	},
+
+	None => {}}
 
 	Ok(json!({ "channelName": ChannelName }))
 }

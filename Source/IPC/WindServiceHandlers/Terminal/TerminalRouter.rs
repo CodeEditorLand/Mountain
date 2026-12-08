@@ -429,9 +429,13 @@ pub(crate) async fn route(
 								.ActiveTerminals
 								.lock();
 
-							if let Some(Entry) = Guard.get(&TermID) {
-								Entry.lock().Title = PropValue.clone();
-							}
+							match Guard.get(&TermID) {
+	Some(Entry) => {
+									Entry.lock().Title = PropValue.clone();
+							
+	},
+
+	None => {}}
 						}
 
 						dev_log!(
@@ -464,10 +468,14 @@ pub(crate) async fn route(
 								.ActiveTerminals
 								.lock();
 
-							if let Some(Entry) = Guard.get(&TermID) {
-								Entry.lock().ShellType =
-									Some(PropValue.clone());
-							}
+							match Guard.get(&TermID) {
+	Some(Entry) => {
+									Entry.lock().ShellType =
+										Some(PropValue.clone());
+							
+	},
+
+	None => {}}
 						}
 
 						dev_log!(

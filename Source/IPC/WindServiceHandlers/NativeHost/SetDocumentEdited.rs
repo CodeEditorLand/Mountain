@@ -14,21 +14,25 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	let Edited = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
-	if let Some(Win) = ApplicationHandle.get_webview_window("main") {
-		if let Ok(Current) = Win.title() {
-			let New = if Edited {
-				if Current.starts_with('•') {
-					Current
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Win) => {
+			if let Ok(Current) = Win.title() {
+				let New = if Edited {
+					if Current.starts_with('•') {
+						Current
+					} else {
+						format!("• {}", Current)
+					}
 				} else {
-					format!("• {}", Current)
-				}
-			} else {
-				Current.trim_start_matches('•').trim().to_string()
-			};
+					Current.trim_start_matches('•').trim().to_string()
+				};
 
-			let _ = Win.set_title(&New);
-		}
-	}
+				let _ = Win.set_title(&New);
+			}
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

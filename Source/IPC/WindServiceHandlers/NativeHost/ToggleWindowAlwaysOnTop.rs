@@ -17,9 +17,13 @@ pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 
 	let Next = !ALWAYS_ON_TOP.fetch_xor(true, Ordering::Relaxed);
 
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		let _ = Window.set_always_on_top(Next);
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			let _ = Window.set_always_on_top(Next);
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

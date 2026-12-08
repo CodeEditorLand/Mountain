@@ -27,11 +27,16 @@ pub async fn Fn(
 		.ok_or("model:open requires uri".to_string())?
 		.to_owned();
 
-	let FilePath = if let Some(stripped) = URI.strip_prefix("file://") {
-		stripped.to_owned()
-	} else {
-		URI.clone()
-	};
+	let FilePath = match URI.strip_prefix("file://") {
+	Some(stripped) => {
+			stripped.to_owned()
+	
+	},
+
+	None => {
+			URI.clone()
+	
+	}};
 
 	let Content =
 		tokio::fs::read_to_string(&FilePath).await.map_err(|Error| {
@@ -72,37 +77,41 @@ pub async fn Fn(
 		.map(|D| D.Version + 1)
 		.unwrap_or(1);
 
-	if let Ok(ParsedURI) = url::Url::parse(&URI) {
-		let Lines:Vec<String> = Content.lines().map(|L| L.to_owned()).collect();
+	match url::Url::parse(&URI) {
+	Ok(ParsedURI) => {
+			let Lines:Vec<String> = Content.lines().map(|L| L.to_owned()).collect();
 
-		let Eol =
-			if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
+			let Eol =
+				if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
 
-		let Document = DocumentStateDTO {
-			URI:ParsedURI,
+			let Document = DocumentStateDTO {
+				URI:ParsedURI,
 
-			LanguageIdentifier:LanguageID.clone(),
+				LanguageIdentifier:LanguageID.clone(),
 
-			Version,
+				Version,
 
-			Lines,
+				Lines,
 
-			EOL:Eol,
+				EOL:Eol,
 
-			IsDirty:false,
+				IsDirty:false,
 
-			Encoding:"utf-8".to_owned(),
+				Encoding:"utf-8".to_owned(),
 
-			VersionIdentifier:Version,
-		};
+				VersionIdentifier:Version,
+			};
 
-		RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.Documents
-			.AddOrUpdate(URI.clone(), Document);
-	}
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Documents
+				.AddOrUpdate(URI.clone(), Document);
+	
+	},
+
+	Err(_) => {}}
 
 	// Track the active document so `nativeHost:getWindows` and the Cocoon
 	// `vscode.window.activeTextEditor` shim stay in sync.

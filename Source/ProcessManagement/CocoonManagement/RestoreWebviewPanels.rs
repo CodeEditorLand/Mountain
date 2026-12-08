@@ -19,56 +19,60 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	if let Ok(Some(Stored)) =
 		Environment.GetStorageValue(true, PANEL_STATE_KEY).await
 	{
-		if let Some(Entries) = Stored.as_array() {
-			if !Entries.is_empty() {
-				dev_log!(
-					"cocoon",
-					"[CocoonManagement] Restoring {} webview panel(s) from \
-					 previous reload",
-					Entries.len()
-				);
-			}
-
-			for Entry in Entries {
-				let ViewType = Entry
-					.get("viewType")
-					.and_then(|V| V.as_str())
-					.unwrap_or("");
-
-				if ViewType.is_empty() {
-					continue;
-				}
-
-				let State = Entry
-					.get("state")
-					.cloned()
-					.unwrap_or(serde_json::Value::Null);
-
-				let DeserializeMethod =
-					"ExtHostWebviewPanels$deserializeWebviewPanel".to_string();
-
-				if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
-					SideCarID,
-					DeserializeMethod,
-					serde_json::json!([
-						ViewType,
-						serde_json::Value::Null,
-						State
-					]),
-					5_000,
-				)
-				.await
-				{
+		match Stored.as_array() {
+	Some(Entries) => {
+				if !Entries.is_empty() {
 					dev_log!(
 						"cocoon",
-						"warn: [CocoonManagement] deserializeWebviewPanel({}) \
-						 failed: {:?}",
-						ViewType,
-						Error
+						"[CocoonManagement] Restoring {} webview panel(s) from \
+						 previous reload",
+						Entries.len()
 					);
 				}
-			}
-		}
+
+				for Entry in Entries {
+					let ViewType = Entry
+						.get("viewType")
+						.and_then(|V| V.as_str())
+						.unwrap_or("");
+
+					if ViewType.is_empty() {
+						continue;
+					}
+
+					let State = Entry
+						.get("state")
+						.cloned()
+						.unwrap_or(serde_json::Value::Null);
+
+					let DeserializeMethod =
+						"ExtHostWebviewPanels$deserializeWebviewPanel".to_string();
+
+					if let Err(Error) = crate::Vine::Client::SendRequest::Fn(
+						SideCarID,
+						DeserializeMethod,
+						serde_json::json!([
+							ViewType,
+							serde_json::Value::Null,
+							State
+						]),
+						5_000,
+					)
+					.await
+					{
+						dev_log!(
+							"cocoon",
+							"warn: [CocoonManagement] deserializeWebviewPanel({}) \
+							 failed: {:?}",
+							ViewType,
+							Error
+						);
+					}
+				}
+		
+	},
+
+	None => {}}
 
 		// Clear the cache so panels aren't re-restored on the NEXT
 		// reload if the user didn't have them open this session.

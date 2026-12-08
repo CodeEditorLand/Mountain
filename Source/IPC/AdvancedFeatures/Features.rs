@@ -103,19 +103,22 @@ impl Struct {
 
 			let stats = self.calculate_performance_stats().await;
 
-			if let Err(e) = self
+			match self
 				.runtime
 				.Environment
 				.ApplicationHandle
-				.emit("ipc-performance-stats", &stats)
-			{
-				dev_log!(
-					"ipc",
-					"error: [AdvancedFeatures] Failed to emit performance \
-					 stats: {}",
-					e
-				);
-			}
+				.emit("ipc-performance-stats", &stats) {
+	Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [AdvancedFeatures] Failed to emit performance \
+						 stats: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			dev_log!("lifecycle", "Performance stats updated");
 		}
@@ -311,24 +314,29 @@ impl Struct {
 			format!("Failed to access collaboration sessions: {}", e)
 		})?;
 
-		if let Some(session) = sessions.get_mut(session_id) {
-			if !session.participants.contains(&participant) {
-				session.participants.push(participant);
+		match sessions.get_mut(session_id) {
+	Some(session) => {
+				if !session.participants.contains(&participant) {
+					session.participants.push(participant);
 
-				session.last_activity = SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_secs();
+					session.last_activity = SystemTime::now()
+						.duration_since(SystemTime::UNIX_EPOCH)
+						.unwrap_or_default()
+						.as_secs();
 
-				dev_log!(
-					"lifecycle",
-					"Participant added to session: {}",
-					session_id
-				);
-			}
-		} else {
-			return Err(format!("Session not found: {}", session_id));
-		}
+					dev_log!(
+						"lifecycle",
+						"Participant added to session: {}",
+						session_id
+					);
+				}
+		
+	},
+
+	None => {
+				return Err(format!("Session not found: {}", session_id));
+		
+	}}
 
 		Ok(())
 	}

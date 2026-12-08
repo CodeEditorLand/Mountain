@@ -5,7 +5,11 @@ pub fn Fn(OperationID:&str) {
 		return;
 	}
 
-	if let Ok(mut Map) = super::running_processes().lock() {
-		Map.remove(OperationID);
-	}
+	match super::running_processes().lock() {
+	Ok(mut Map) => {
+			Map.remove(OperationID);
+	
+	},
+
+	Err(_) => {}}
 }

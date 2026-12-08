@@ -51,18 +51,22 @@ pub async fn Fn(
 		format!("git spawn failed: {}", Error)
 	})?;
 
-	if let Some(Pid) = Child.id() {
-		super::RegisterPid::Fn(OperationID, Pid);
+	match Child.id() {
+	Some(Pid) => {
+			super::RegisterPid::Fn(OperationID, Pid);
 
-		// Publish the operation id so a `Cancel` envelope naming this
-		// request's correlation id reaches `git:cancel`, which looks the pid
-		// up in the shared registry and SIGTERMs it. One bind here covers
-		// exec / clone / pull / checkout / fetch / revListCount - every git
-		// operation goes through this function.
-		crate::IPC::Cancellation::BindCurrent(
-			crate::IPC::Cancellation::Target::Git(OperationID.to_string()),
-		);
-	}
+			// Publish the operation id so a `Cancel` envelope naming this
+			// request's correlation id reaches `git:cancel`, which looks the pid
+			// up in the shared registry and SIGTERMs it. One bind here covers
+			// exec / clone / pull / checkout / fetch / revListCount - every git
+			// operation goes through this function.
+			crate::IPC::Cancellation::BindCurrent(
+				crate::IPC::Cancellation::Target::Git(OperationID.to_string()),
+			);
+	
+	},
+
+	None => {}}
 
 	let WaitFuture = Child.wait_with_output();
 

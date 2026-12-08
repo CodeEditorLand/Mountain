@@ -104,7 +104,7 @@ pub fn CreateEffect<R:Runtime>(
 					})
 					.collect();
 
-				if let Err(Error) = AppHandle.emit(
+				match AppHandle.emit(
 					"sky://ui/show-message-request",
 					json!({
 						"RequestIdentifier": Nonce,
@@ -115,20 +115,24 @@ pub fn CreateEffect<R:Runtime>(
 						},
 					}),
 				) {
-					run_time
-						.Environment
-						.ApplicationState
-						.UI
-						.RemovePendingRequest(&Nonce);
+	Err(Error) => {
+						run_time
+							.Environment
+							.ApplicationState
+							.UI
+							.RemovePendingRequest(&Nonce);
 
-					dev_log!(
-						"notification",
-						"warn: [Window.ShowMessage] emit failed: {}",
-						Error
-					);
+						dev_log!(
+							"notification",
+							"warn: [Window.ShowMessage] emit failed: {}",
+							Error
+						);
 
-					return Ok(Value::Null);
-				}
+						return Ok(Value::Null);
+				
+	},
+
+	Ok(_) => {}}
 
 				match rx.await {
 					Ok(Ok(Value)) => Ok(Value),
@@ -174,30 +178,33 @@ pub fn CreateEffect<R:Runtime>(
 
 				let AppHandle = run_time.Environment.ApplicationHandle.clone();
 
-				if let Err(Error) = AppHandle
-					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
-				{
-					// Emit failed -- remove the dangling sender so the map
-					// does not grow unboundedly on repeated failures.
-					run_time
-						.Environment
-						.ApplicationState
-						.UI
-						.RemovePendingRequest(&Nonce.clone());
+				match AppHandle
+					.emit(Channel, json!({ "nonce": Nonce, "args": Args })) {
+	Err(Error) => {
+						// Emit failed -- remove the dangling sender so the map
+						// does not grow unboundedly on repeated failures.
+						run_time
+							.Environment
+							.ApplicationState
+							.UI
+							.RemovePendingRequest(&Nonce.clone());
 
-					dev_log!(
-						"ipc",
-						"warn: [{}] {} emit failed: {}",
-						MethodNameOwned,
-						Channel,
-						Error
-					);
+						dev_log!(
+							"ipc",
+							"warn: [{}] {} emit failed: {}",
+							MethodNameOwned,
+							Channel,
+							Error
+						);
 
-					return Err(format!(
-						"[{}] emit failed: {}",
-						MethodNameOwned, Error
-					));
-				}
+						return Err(format!(
+							"[{}] emit failed: {}",
+							MethodNameOwned, Error
+						));
+				
+	},
+
+	Ok(_) => {}}
 
 				// Block until the frontend calls ResolveUIRequest with
 				// the same nonce, or the sender is dropped (dialog

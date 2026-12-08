@@ -41,66 +41,80 @@ fn ComputeKey() -> Option<[u8; 32]> {
 fn ReadMachineID() -> Option<String> {
 	#[cfg(target_os = "macos")]
 	{
-		if let Ok(Out) = std::process::Command::new("ioreg")
+		match std::process::Command::new("ioreg")
 			.args(["-rd1", "-c", "IOPlatformExpertDevice"])
-			.output()
-		{
-			let S = String::from_utf8_lossy(&Out.stdout);
+			.output() {
+	Ok(Out) => {
+				let S = String::from_utf8_lossy(&Out.stdout);
 
-			for Line in S.lines() {
-				if Line.contains("IOPlatformUUID") {
-					if let Some(Start) = Line.rfind('"') {
-						let Rest = &Line[..Start];
+				for Line in S.lines() {
+					if Line.contains("IOPlatformUUID") {
+						if let Some(Start) = Line.rfind('"') {
+							let Rest = &Line[..Start];
 
-						if let Some(End) = Rest.rfind('"') {
-							return Some(Rest[End + 1..].to_string());
+							if let Some(End) = Rest.rfind('"') {
+								return Some(Rest[End + 1..].to_string());
+							}
 						}
 					}
 				}
-			}
-		}
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	#[cfg(target_os = "linux")]
 	{
-		if let Ok(ID) = std::fs::read_to_string("/etc/machine-id") {
-			let Trimmed = ID.trim().to_string();
+		match std::fs::read_to_string("/etc/machine-id") {
+	Ok(ID) => {
+				let Trimmed = ID.trim().to_string();
 
-			if !Trimmed.is_empty() {
-				return Some(Trimmed);
-			}
-		}
+				if !Trimmed.is_empty() {
+					return Some(Trimmed);
+				}
+		
+	},
 
-		if let Ok(ID) = std::fs::read_to_string("/var/lib/dbus/machine-id") {
-			let Trimmed = ID.trim().to_string();
+	Err(_) => {}}
 
-			if !Trimmed.is_empty() {
-				return Some(Trimmed);
-			}
-		}
+		match std::fs::read_to_string("/var/lib/dbus/machine-id") {
+	Ok(ID) => {
+				let Trimmed = ID.trim().to_string();
+
+				if !Trimmed.is_empty() {
+					return Some(Trimmed);
+				}
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	#[cfg(target_os = "windows")]
 	{
 		use std::process::Command;
 
-		if let Ok(Out) = Command::new("reg")
+		match Command::new("reg")
 			.args([
 				"query",
 				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
 				"/v",
 				"MachineGuid",
 			])
-			.output()
-		{
-			let S = String::from_utf8_lossy(&Out.stdout);
+			.output() {
+	Ok(Out) => {
+				let S = String::from_utf8_lossy(&Out.stdout);
 
-			if let Some(Line) = S.lines().find(|L| L.contains("MachineGuid")) {
-				if let Some(ID) = Line.split_whitespace().last() {
-					return Some(ID.to_string());
+				if let Some(Line) = S.lines().find(|L| L.contains("MachineGuid")) {
+					if let Some(ID) = Line.split_whitespace().last() {
+						return Some(ID.to_string());
+					}
 				}
-			}
-		}
+		
+	},
+
+	Err(_) => {}}
 	}
 
 	None

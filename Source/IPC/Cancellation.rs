@@ -326,9 +326,13 @@ pub fn BindCurrent(Target:Target) {
 		return;
 	};
 
-	if let Ok(mut Guard) = Slot.lock() {
-		*Guard = Target;
-	}
+	match Slot.lock() {
+	Ok(mut Guard) => {
+			*Guard = Target;
+	
+	},
+
+	Err(_) => {}}
 }
 
 /// Envelope side: stop the in-flight handler named by `ID`, if there is one.
@@ -392,24 +396,28 @@ pub async fn Consume(
 				.try_state::<Arc<ApplicationRunTime>>()
 				.map(|State| State.inner().clone());
 
-			if let Some(RunTime) = RunTime {
-				let _ = crate::IPC::WindServiceHandlers::Search::SearchRouter::route(
-					RunTime,
+			match RunTime {
+	Some(RunTime) => {
+					let _ = crate::IPC::WindServiceHandlers::Search::SearchRouter::route(
+						RunTime,
 
-					"search:cancel",
+						"search:cancel",
 
-					vec![serde_json::json!(SearchID)],
-				)
-				.await;
+						vec![serde_json::json!(SearchID)],
+					)
+					.await;
 
-				dev_log!(
-					"search",
-					"[Cancellation] {} → search:cancel id={} ({})",
-					ID,
-					SearchID,
-					Entry.Command
-				);
-			}
+					dev_log!(
+						"search",
+						"[Cancellation] {} → search:cancel id={} ({})",
+						ID,
+						SearchID,
+						Entry.Command
+					);
+			
+	},
+
+	None => {}}
 		},
 
 		Target::Git(OperationID) => {
@@ -449,7 +457,11 @@ pub fn Settle(Admission:&Admission) {
 		return;
 	};
 
-	if let Ok(mut Guard) = Registry.lock() {
-		Guard.remove(ID);
-	}
+	match Registry.lock() {
+	Ok(mut Guard) => {
+			Guard.remove(ID);
+	
+	},
+
+	Err(_) => {}}
 }

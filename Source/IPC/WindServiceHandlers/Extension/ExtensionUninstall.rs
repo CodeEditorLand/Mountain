@@ -59,16 +59,20 @@ pub async fn Fn(
 		})
 		.map(PathBuf::from);
 
-	if let Some(Directory) = InstallDirectory.clone() {
-		let DirectoryForBlocking = Directory.clone();
+	match InstallDirectory.clone() {
+	Some(Directory) => {
+			let DirectoryForBlocking = Directory.clone();
 
-		tokio::task::spawn_blocking(move || {
-			VsixInstaller::UninstallExtension(&DirectoryForBlocking)
-		})
-		.await
-		.map_err(|Error| format!("extensions:uninstall join error: {}", Error))?
-		.map_err(|Error| format!("extensions:uninstall failed: {}", Error))?;
-	}
+			tokio::task::spawn_blocking(move || {
+				VsixInstaller::UninstallExtension(&DirectoryForBlocking)
+			})
+			.await
+			.map_err(|Error| format!("extensions:uninstall join error: {}", Error))?
+			.map_err(|Error| format!("extensions:uninstall failed: {}", Error))?;
+	
+	},
+
+	None => {}}
 
 	let RemovedDescriptor = Descriptor
 		.as_ref()
@@ -92,7 +96,7 @@ pub async fn Fn(
 		NotifyCocoonDeltaExtensions(Vec::new(), vec![RemovedDescriptor]);
 	}
 
-	if let Err(Error) = ApplicationHandle.emit(
+	match ApplicationHandle.emit(
 		"sky://extensions/uninstalled",
 
 		json!({
@@ -100,8 +104,12 @@ pub async fn Fn(
 			"location": InstallDirectory.as_ref().map(|Value| Value.to_string_lossy().to_string()),
 		}),
 	) {
-		dev_log!("extensions", "warn: failed to emit sky://extensions/uninstalled: {}", Error);
-	}
+	Err(Error) => {
+			dev_log!("extensions", "warn: failed to emit sky://extensions/uninstalled: {}", Error);
+	
+	},
+
+	Ok(_) => {}}
 
 	dev_log!("extensions", "extensions:uninstall succeeded: {}", Identifier);
 

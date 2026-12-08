@@ -75,9 +75,13 @@ where
 		serde_json::to_value(&*StatsGuard).ok()
 	};
 
-	if let Some(Payload) = Payload {
-		let _ = Emit("mountain_performance_update", Payload);
-	}
+	match Payload {
+	Some(Payload) => {
+			let _ = Emit("mountain_performance_update", Payload);
+	
+	},
+
+	None => {}}
 }
 
 #[cfg(test)]

@@ -95,7 +95,7 @@ pub async fn Fn(
 
 	NotifyCocoonDeltaExtensions(vec![Descriptor.clone()], Vec::new());
 
-	if let Err(Error) = ApplicationHandle.emit(
+	match ApplicationHandle.emit(
 		"sky://extensions/installed",
 		json!({
 			"identifier": Outcome.Identifier,
@@ -103,12 +103,16 @@ pub async fn Fn(
 			"location": Outcome.InstalledAt.to_string_lossy(),
 		}),
 	) {
-		dev_log!(
-			"extensions",
-			"warn: failed to emit sky://extensions/installed: {}",
-			Error
-		);
-	}
+	Err(Error) => {
+			dev_log!(
+				"extensions",
+				"warn: failed to emit sky://extensions/installed: {}",
+				Error
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	dev_log!(
 		"extensions",

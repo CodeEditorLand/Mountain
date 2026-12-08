@@ -87,16 +87,20 @@ pub async fn MountainWebviewPostMessageFromGuest(
 		)
 		.await;
 
-	if let Err(Error) = RPCResult {
-		dev_log!(
-			"ipc",
-			"error: [Track/Webview] Failed to forward webview message to \
-			 Cocoon: {}",
-			Error
-		);
+	match RPCResult {
+	Err(Error) => {
+			dev_log!(
+				"ipc",
+				"error: [Track/Webview] Failed to forward webview message to \
+				 Cocoon: {}",
+				Error
+			);
 
-		return Err(Error.to_string());
-	}
+			return Err(Error.to_string());
+	
+	},
+
+	Ok(_) => {}}
 
 	Ok(())
 }

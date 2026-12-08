@@ -14,9 +14,13 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("devtools", "nativeHost:openDevTools");
 
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		Window.open_devtools();
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			Window.open_devtools();
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

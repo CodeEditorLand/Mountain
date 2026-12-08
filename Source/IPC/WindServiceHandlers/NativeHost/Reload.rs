@@ -48,27 +48,29 @@ pub async fn Fn(
 			.await
 		{
 			Ok(Ok(Snapshot)) if !Snapshot.is_null() => {
-				if let Some(Runtime) =
-					ApplicationHandle.try_state::<Arc<ApplicationRunTime>>()
-				{
-					if let Err(StoreError) = Runtime
-						.inner()
-						.Environment
-						.UpdateStorageValue(
-							true,
-							PANEL_STATE_KEY.to_string(),
-							Some(Snapshot),
-						)
-						.await
-					{
-						dev_log!(
-							"lifecycle",
-							"warn: [Reload] Failed to persist webview panel \
-							 snapshot: {:?}",
-							StoreError
-						);
-					}
-				}
+				match ApplicationHandle.try_state::<Arc<ApplicationRunTime>>() {
+	Some(Runtime) => {
+						if let Err(StoreError) = Runtime
+							.inner()
+							.Environment
+							.UpdateStorageValue(
+								true,
+								PANEL_STATE_KEY.to_string(),
+								Some(Snapshot),
+							)
+							.await
+						{
+							dev_log!(
+								"lifecycle",
+								"warn: [Reload] Failed to persist webview panel \
+								 snapshot: {:?}",
+								StoreError
+							);
+						}
+				
+	},
+
+	None => {}}
 			},
 
 			Ok(Ok(_)) => {
@@ -93,11 +95,15 @@ pub async fn Fn(
 		}
 	}
 
-	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
-		Window
-			.eval("location.reload()")
-			.map_err(|E| format!("reload eval failed: {E}"))?;
-	}
+	match ApplicationHandle.get_webview_window("main") {
+	Some(Window) => {
+			Window
+				.eval("location.reload()")
+				.map_err(|E| format!("reload eval failed: {E}"))?;
+	
+	},
+
+	None => {}}
 
 	Ok(Value::Null)
 }

@@ -25,23 +25,28 @@ pub async fn Fn(
 
 	match provider.GetAllStorage(true).await {
 		Ok(State) => {
-			if let Some(Obj) = State.as_object() {
-				let Tuples:Vec<Value> = Obj
-					.iter()
-					.map(|(K, V)| {
-						let ValStr = match V {
-							Value::String(S) => S.clone(),
-							_ => V.to_string(),
-						};
+			match State.as_object() {
+	Some(Obj) => {
+					let Tuples:Vec<Value> = Obj
+						.iter()
+						.map(|(K, V)| {
+							let ValStr = match V {
+								Value::String(S) => S.clone(),
+								_ => V.to_string(),
+							};
 
-						json!([K, ValStr])
-					})
-					.collect();
+							json!([K, ValStr])
+						})
+						.collect();
 
-				Ok(json!(Tuples))
-			} else {
-				Ok(json!([]))
-			}
+					Ok(json!(Tuples))
+			
+	},
+
+	None => {
+					Ok(json!([]))
+			
+	}}
 		},
 
 		Err(_) => Ok(json!([])),

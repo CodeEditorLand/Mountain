@@ -27,9 +27,13 @@ pub async fn Fn(
 	let Joined = tokio::task::spawn_blocking(move || -> Option<String> {
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
-		if let Some(Path) = DefaultPath.as_deref() {
-			Builder = Builder.set_directory(Path);
-		}
+		match DefaultPath.as_deref() {
+	Some(Path) => {
+				Builder = Builder.set_directory(Path);
+		
+	},
+
+	None => {}}
 
 		Builder.blocking_save_file().map(|P| P.to_string())
 	})

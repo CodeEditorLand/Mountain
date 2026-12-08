@@ -17,42 +17,54 @@ pub(crate) async fn Fn(
 	let change_start = std::time::Instant::now();
 
 	// Check for conflicts before applying changes
-	if let Err(conflict) = Sync.check_for_conflicts(&change).await {
-		dev_log!("lifecycle", "Conflict detected: {}", conflict);
+	match Sync.check_for_conflicts(&change).await {
+	Err(conflict) => {
+			dev_log!("lifecycle", "Conflict detected: {}", conflict);
 
-		return Err(format!("Conflict detected: {}", conflict));
-	}
+			return Err(format!("Conflict detected: {}", conflict));
+	
+	},
+
+	Ok(_) => {}}
 
 	// Apply change via Mountain IPC instead of mock file system
 	match change.change_type {
 		ChangeType::Update => {
 			// Update file content via Mountain IPC
-			if let Some(_content) = &change.content {
+			match &change.content {
+	Some(_content) => {
 
-				// self.mountain_ipc.update_document(
-				//     &change.document_id,
-				//     content,
-				//     change.change_id.clone()
-				// )
-				// .await
-				// .map_err(|e| format!("Failed to update document via
-				// Mountain IPC: {}", e))?;
-			}
+					// self.mountain_ipc.update_document(
+					//     &change.document_id,
+					//     content,
+					//     change.change_id.clone()
+					// )
+					// .await
+					// .map_err(|e| format!("Failed to update document via
+					// Mountain IPC: {}", e))?;
+			
+	},
+
+	None => {}}
 		},
 
 		ChangeType::Insert => {
 			// Create new file via Mountain IPC
-			if let Some(_content) = &change.content {
+			match &change.content {
+	Some(_content) => {
 
-				// self.mountain_ipc.create_document(
-				//     &change.document_id,
-				//     content.as_str(),
-				//     change.change_id.clone()
-				// )
-				// .await
-				// .map_err(|e| format!("Failed to create document via
-				// Mountain IPC: {}", e))?;
-			}
+					// self.mountain_ipc.create_document(
+					//     &change.document_id,
+					//     content.as_str(),
+					//     change.change_id.clone()
+					// )
+					// .await
+					// .map_err(|e| format!("Failed to create document via
+					// Mountain IPC: {}", e))?;
+			
+	},
+
+	None => {}}
 		},
 
 		ChangeType::Delete => {
@@ -79,13 +91,17 @@ pub(crate) async fn Fn(
 	// Mark change as applied
 	let mut sync = Sync.document_sync.lock().unwrap_or_else(|e| e.into_inner());
 
-	if let Some(changes) = sync.pending_changes.get_mut(&change.document_id) {
-		if let Some(change_idx) =
-			changes.iter().position(|c| c.change_id == change.change_id)
-		{
-			changes[change_idx].applied = true;
-		}
-	}
+	match sync.pending_changes.get_mut(&change.document_id) {
+	Some(changes) => {
+			if let Some(change_idx) =
+				changes.iter().position(|c| c.change_id == change.change_id)
+			{
+				changes[change_idx].applied = true;
+			}
+	
+	},
+
+	None => {}}
 
 	// PERFORMANCE TRACKING: Microsoft-inspired operation metrics
 	let change_duration = change_start.elapsed();

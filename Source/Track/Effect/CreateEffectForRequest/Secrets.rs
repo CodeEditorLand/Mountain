@@ -26,25 +26,30 @@ use crate::Track::Effect::{
 /// `{ key, extension_id?, extensionID? }`, returning `(Key,
 /// ExtensionIdentifier)`.
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
-	if let Some(Object) = Parameters.as_object() {
-		let Key =
-			Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
+	match Parameters.as_object() {
+	Some(Object) => {
+			let Key =
+				Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
 
-		let ExtensionID = Object
-			.get("extension_id")
-			.or_else(|| Object.get("extensionId"))
-			.and_then(Value::as_str)
-			.unwrap_or("unknown")
-			.to_string();
+			let ExtensionID = Object
+				.get("extension_id")
+				.or_else(|| Object.get("extensionId"))
+				.and_then(Value::as_str)
+				.unwrap_or("unknown")
+				.to_string();
 
-		(Key, ExtensionID)
-	} else {
-		let Key = string_at(Parameters, 0);
+			(Key, ExtensionID)
+	
+	},
 
-		let ExtensionID = string_at_or(Parameters, 2, "unknown");
+	None => {
+			let Key = string_at(Parameters, 0);
 
-		(Key, ExtensionID)
-	}
+			let ExtensionID = string_at_or(Parameters, 2, "unknown");
+
+			(Key, ExtensionID)
+	
+	}}
 }
 
 /// Creates effect.
@@ -76,15 +81,20 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
-				let SecretValue = if let Some(Object) = Parameters.as_object() {
-					Object
-						.get("value")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string()
-				} else {
-					string_at(&Parameters, 1)
-				};
+				let SecretValue = match Parameters.as_object() {
+	Some(Object) => {
+						Object
+							.get("value")
+							.and_then(Value::as_str)
+							.unwrap_or("")
+							.to_string()
+				
+	},
+
+	None => {
+						string_at(&Parameters, 1)
+				
+	}};
 
 				provider
 					.StoreSecret(ExtensionID, Key, SecretValue)
