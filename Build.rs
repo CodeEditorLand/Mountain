@@ -86,9 +86,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			Err(_) => serde_json::from_str(&Content)?,
 		};
 
-		if let Some(Entry) = Tauri.get_mut("version") {
-			*Entry = Value::String(Version.clone());
-		}
+		match Tauri.get_mut("version") {
+	Some(Entry) => {
+				*Entry = Value::String(Version.clone());
+		
+	},
+
+	None => {}}
 
 		// ---------------------------------------------------------------
 		// TierSchemeAssets gate: mutate tauri.conf.json so that the right
@@ -117,77 +121,95 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			});
 
 		// Patch build.frontendDist
-		if let Some(Build) = Tauri.get_mut("build") {
-			let FrontendDist = if TierSchemeAssets == "FileSystem" {
-				Value::Null
-			} else {
-				Value::String("../Sky/Target".into())
-			};
+		match Tauri.get_mut("build") {
+	Some(Build) => {
+				let FrontendDist = if TierSchemeAssets == "FileSystem" {
+					Value::Null
+				} else {
+					Value::String("../Sky/Target".into())
+				};
 
-			if let Some(B) = Build.as_object_mut() {
-				B.insert("frontendDist".into(), FrontendDist);
-			}
-		}
+				match Build.as_object_mut() {
+	Some(B) => {
+						B.insert("frontendDist".into(), FrontendDist);
+				
+	},
+
+	_ => {}
+}
+		
+	},
+
+	None => {}}
 
 		// Patch bundle.resources
-		if let Some(Bundle) = Tauri.get_mut("bundle") {
-			let Resources = if TierSchemeAssets == "FileSystem" {
-				// Full disk layout - every file served from
-				// Contents/Resources/.
-				serde_json::json!({
-					"../Sky/Target/Browser": "Browser",
-					"../Sky/Target/BrowserProxy": "BrowserProxy",
-					"../Sky/Target/Bundled": "Bundled",
-					"../Sky/Target/Electron": "Electron",
-					"../Sky/Target/Favicon": "Favicon",
-					"../Sky/Target/Isolation": "Isolation",
-					"../Sky/Target/Manifest.json": "Manifest.json",
-					"../Sky/Target/Mountain": "Mountain",
-					"../Sky/Target/Static/Application/bootstrap-esm.js": "Static/Application/bootstrap-esm.js",
-					"../Sky/Target/Static/Application/bootstrap-import.js": "Static/Application/bootstrap-import.js",
-					"../Sky/Target/Static/Application/bootstrap-meta.js": "Static/Application/bootstrap-meta.js",
-					"../Sky/Target/Static/Application/extensions": "Static/Application/extensions",
-					"../Sky/Target/Static/Application/nls.keys.json": "Static/Application/nls.keys.json",
-					"../Sky/Target/Static/Application/nls.messages.js": "Static/Application/nls.messages.js",
-					"../Sky/Target/Static/Application/nls.messages.json": "Static/Application/nls.messages.json",
-					"../Sky/Target/Static/Application/nls.metadata.json": "Static/Application/nls.metadata.json",
-					"../Sky/Target/Static/Application/node_modules": "Static/Application/node_modules",
-					"../Sky/Target/Static/Application/vs": "Static/Application/vs",
-					"../Sky/Target/Worker.js": "Worker.js",
-					"../Sky/Target/_astro": "_astro",
-					"../Sky/Target/index.html": "index.html",
-					"../Sky/Target/product.json": "product.json",
-					"../Sky/Target/robots.txt": "robots.txt",
-					"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
-					"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
-					"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
-					"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
-				})
-			} else {
-				// Embedded layout - only Cocoon-needed files on disk; all
-				// workbench JS is Brotli-compressed into the binary.
-				serde_json::json!({
-					"../Sky/Target/Static/Application/bootstrap-esm.js": "bootstrap-esm.js",
-					"../Sky/Target/Static/Application/bootstrap-import.js": "bootstrap-import.js",
-					"../Sky/Target/Static/Application/bootstrap-meta.js": "bootstrap-meta.js",
-					"../Sky/Target/Static/Application/extensions": "extensions",
-					"../Sky/Target/Static/Application/nls.keys.json": "nls.keys.json",
-					"../Sky/Target/Static/Application/nls.messages.js": "nls.messages.js",
-					"../Sky/Target/Static/Application/nls.messages.json": "nls.messages.json",
-					"../Sky/Target/Static/Application/nls.metadata.json": "nls.metadata.json",
-					"../Sky/Target/Static/Application/node_modules": "node_modules",
-					"../Sky/Target/product.json": "product.json",
-					"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
-					"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
-					"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
-					"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
-				})
-			};
+		match Tauri.get_mut("bundle") {
+	Some(Bundle) => {
+				let Resources = if TierSchemeAssets == "FileSystem" {
+					// Full disk layout - every file served from
+					// Contents/Resources/.
+					serde_json::json!({
+						"../Sky/Target/Browser": "Browser",
+						"../Sky/Target/BrowserProxy": "BrowserProxy",
+						"../Sky/Target/Bundled": "Bundled",
+						"../Sky/Target/Electron": "Electron",
+						"../Sky/Target/Favicon": "Favicon",
+						"../Sky/Target/Isolation": "Isolation",
+						"../Sky/Target/Manifest.json": "Manifest.json",
+						"../Sky/Target/Mountain": "Mountain",
+						"../Sky/Target/Static/Application/bootstrap-esm.js": "Static/Application/bootstrap-esm.js",
+						"../Sky/Target/Static/Application/bootstrap-import.js": "Static/Application/bootstrap-import.js",
+						"../Sky/Target/Static/Application/bootstrap-meta.js": "Static/Application/bootstrap-meta.js",
+						"../Sky/Target/Static/Application/extensions": "Static/Application/extensions",
+						"../Sky/Target/Static/Application/nls.keys.json": "Static/Application/nls.keys.json",
+						"../Sky/Target/Static/Application/nls.messages.js": "Static/Application/nls.messages.js",
+						"../Sky/Target/Static/Application/nls.messages.json": "Static/Application/nls.messages.json",
+						"../Sky/Target/Static/Application/nls.metadata.json": "Static/Application/nls.metadata.json",
+						"../Sky/Target/Static/Application/node_modules": "Static/Application/node_modules",
+						"../Sky/Target/Static/Application/vs": "Static/Application/vs",
+						"../Sky/Target/Worker.js": "Worker.js",
+						"../Sky/Target/_astro": "_astro",
+						"../Sky/Target/index.html": "index.html",
+						"../Sky/Target/product.json": "product.json",
+						"../Sky/Target/robots.txt": "robots.txt",
+						"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
+						"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
+						"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
+						"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
+					})
+				} else {
+					// Embedded layout - only Cocoon-needed files on disk; all
+					// workbench JS is Brotli-compressed into the binary.
+					serde_json::json!({
+						"../Sky/Target/Static/Application/bootstrap-esm.js": "bootstrap-esm.js",
+						"../Sky/Target/Static/Application/bootstrap-import.js": "bootstrap-import.js",
+						"../Sky/Target/Static/Application/bootstrap-meta.js": "bootstrap-meta.js",
+						"../Sky/Target/Static/Application/extensions": "extensions",
+						"../Sky/Target/Static/Application/nls.keys.json": "nls.keys.json",
+						"../Sky/Target/Static/Application/nls.messages.js": "nls.messages.js",
+						"../Sky/Target/Static/Application/nls.messages.json": "nls.messages.json",
+						"../Sky/Target/Static/Application/nls.metadata.json": "nls.metadata.json",
+						"../Sky/Target/Static/Application/node_modules": "node_modules",
+						"../Sky/Target/product.json": "product.json",
+						"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
+						"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
+						"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
+						"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
+					})
+				};
 
-			if let Some(B) = Bundle.as_object_mut() {
-				B.insert("resources".into(), Resources);
-			}
-		}
+				match Bundle.as_object_mut() {
+	Some(B) => {
+						B.insert("resources".into(), Resources);
+				
+	},
+
+	_ => {}
+}
+		
+	},
+
+	None => {}}
 
 		let mut Serializer = serde_json::Serializer::with_formatter(
 			Vec::new(),
@@ -220,9 +242,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		std::path::Path::new("../Sky/Target/extensions.manifest.json");
 
 	if !ExtensionsManifest.exists() {
-		if let Some(Parent) = ExtensionsManifest.parent() {
-			let _ = std::fs::create_dir_all(Parent);
-		}
+		match ExtensionsManifest.parent() {
+	Some(Parent) => {
+				let _ = std::fs::create_dir_all(Parent);
+		
+	},
+
+	None => {}}
 
 		// Write a valid empty CacheBlob - the parser expects
 		// { version, count, extensions } not a bare array.
@@ -736,11 +762,15 @@ fn ReadTierValueFromEnvironmentFile(Key:&str) -> Option<String> {
 					continue;
 				}
 
-				if let Some((K, V)) = Trimmed.split_once('=') {
-					if K.trim() == Key {
-						return Some(V.trim().trim_matches('"').to_string());
-					}
-				}
+				match Trimmed.split_once('=') {
+	Some((K, V)) => {
+						if K.trim() == Key {
+							return Some(V.trim().trim_matches('"').to_string());
+						}
+				
+	},
+
+	_ => {}}
 			}
 
 			// File found but key absent - stop here, don't search parents.

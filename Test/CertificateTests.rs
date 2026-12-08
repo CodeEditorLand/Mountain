@@ -461,9 +461,13 @@ async fn test_certificate_manager_without_ca() {
 	// Should fail with appropriate error
 	assert!(result.is_err(), "Should fail without CA initialization");
 
-	if let Err(e) = result {
-		println!("Expected error without CA: {}", e);
-	}
+	match result {
+	Err(e) => {
+			println!("Expected error without CA: {}", e);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 /// Test concurrent certificate generation
