@@ -16,7 +16,7 @@ use tonic::Response;
 
 use ::Vine::Generated::GenericResponse;
 
-pub(super) fn Fn(RequestID:u64, Value:&impl serde::Serialize) -> Response<GenericResponse> {
+pub(crate) fn Fn(RequestID:u64, Value:&impl serde::Serialize) -> Response<GenericResponse> {
 	let Bytes = serde_json::to_vec(Value).unwrap_or_default();
 
 	Response::new(GenericResponse {

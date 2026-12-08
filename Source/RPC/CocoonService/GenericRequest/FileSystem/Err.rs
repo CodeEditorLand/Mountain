@@ -14,7 +14,7 @@ use tonic::Response;
 
 use ::Vine::Generated::{GenericResponse, RpcError};
 
-pub(super) fn Fn(
+pub(crate) fn Fn(
 	RequestID:u64,
 
 	Code:i32,
