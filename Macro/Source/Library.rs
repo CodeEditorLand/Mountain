@@ -509,6 +509,22 @@ fn Step_(
 			Ok(quote! { #Name = #Value; })
 		},
 
+		Instruction::While { Condition, Body } => {
+			let Condition = Value_(Condition, Context)?;
+
+			let mut Step = Token::new();
+
+			for Each in Body {
+				Step.extend(Step_(Each, Context)?);
+			}
+
+			Ok(quote! {
+				while #Condition {
+					#Step
+				}
+			})
+		},
+
 		Instruction::If { Condition, Then, Otherwise } => {
 			let Condition = Value_(Condition, Context)?;
 
@@ -1049,6 +1065,15 @@ enum Instruction {
 
 		/// The steps taken when it does not.
 		Otherwise:Vec<Instruction>,
+	},
+
+	/// Repeat while one expression holds.
+	While {
+		/// The condition, re-evaluated before each iteration.
+		Condition:Expression,
+
+		/// The steps of one iteration.
+		Body:Vec<Instruction>,
 	},
 }
 
