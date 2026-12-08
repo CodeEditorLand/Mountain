@@ -22,11 +22,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 				}
 			}
 
-			super::OkResponse(RequestID, &Names)
+			super::Ok::Fn(RequestID, &Names)
 		},
 
 		Err(Error) => {
-			super::ErrResponse(RequestID, -32000, format!("readdir: {}", Error))
+			super::Err::Fn(RequestID, -32000, format!("readdir: {}", Error))
 		},
 	}
 }

@@ -26,14 +26,14 @@ pub async fn Fn(
 
 	match Environment.UnregisterCommand(ExtensionID, CommandID).await {
 		Ok(()) => {
-			super::super::FileSystem::OkResponse(
+			super::super::FileSystem::Ok::Fn(
 				RequestID,
 				&json!({ "success": true }),
 			)
 		},
 
 		Err(Error) => {
-			super::super::FileSystem::ErrResponse(
+			super::super::FileSystem::Err::Fn(
 				RequestID,
 				-32000,
 				Error.to_string(),

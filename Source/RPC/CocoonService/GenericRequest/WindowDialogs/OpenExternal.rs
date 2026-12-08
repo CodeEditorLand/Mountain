@@ -22,5 +22,5 @@ pub fn Fn(
 		.ApplicationHandle
 		.emit("sky://native/openExternal", json!({ "url": Url }));
 
-	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

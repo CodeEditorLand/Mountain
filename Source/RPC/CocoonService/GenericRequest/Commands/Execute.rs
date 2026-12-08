@@ -18,10 +18,10 @@ pub async fn Fn(
 	let Argument = Params.get("arg").cloned().unwrap_or(Value::Null);
 
 	match Environment.ExecuteCommand(CommandID, Argument).await {
-		Ok(V) => super::super::FileSystem::OkResponse(RequestID, &V),
+		Ok(V) => super::super::FileSystem::Ok::Fn(RequestID, &V),
 
 		Err(Error) => {
-			super::super::FileSystem::ErrResponse(
+			super::super::FileSystem::Err::Fn(
 				RequestID,
 				-32000,
 				Error.to_string(),

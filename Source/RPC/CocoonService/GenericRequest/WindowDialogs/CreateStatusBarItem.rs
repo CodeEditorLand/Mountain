@@ -29,5 +29,5 @@ pub fn Fn(
 		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestID, &json!({ "itemId": ID }))
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "itemId": ID }))
 }

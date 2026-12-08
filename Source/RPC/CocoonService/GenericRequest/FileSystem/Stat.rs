@@ -19,7 +19,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 				.map(|D| D.as_millis() as u64)
 				.unwrap_or(0);
 
-			super::OkResponse(
+			super::Ok::Fn(
 				RequestID,
 				&json!({
 					"type": match Meta.is_dir() { true => 2, false => 1 },
@@ -32,7 +32,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 
 		Err(Error) => {
-			super::ErrResponse(RequestID, -32000, format!("fs.stat: {}", Error))
+			super::Err::Fn(RequestID, -32000, format!("fs.stat: {}", Error))
 		},
 	}
 }

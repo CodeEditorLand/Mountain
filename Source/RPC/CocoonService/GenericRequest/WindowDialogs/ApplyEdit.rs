@@ -25,5 +25,5 @@ pub fn Fn(
 		.ApplicationHandle
 		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }));
 
-	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

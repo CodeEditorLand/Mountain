@@ -22,5 +22,5 @@ pub fn Fn(
 		json!({ "handle": Handle, "html": HTMLString }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

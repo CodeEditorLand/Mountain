@@ -1,41 +1,25 @@
-//! Generic-request file-system handlers.
-//! `OkResponse`/`ErrResponse` are shared helpers available to sibling modules.
-
-use serde_json::Value;
-use tonic::Response;
-use ::Vine::Generated::{GenericResponse, RpcError};
-
-pub(super) fn OkResponse(
-	RequestID:u64,
-
-	Value:&impl serde::Serialize,
-) -> Response<GenericResponse> {
-	let Bytes = serde_json::to_vec(Value).unwrap_or_default();
-
-	Response::new(GenericResponse {
-		request_identifier:RequestID,
-		result:Bytes,
-		error:None,
-	})
-}
-
-pub(super) fn ErrResponse(
-	RequestID:u64,
-
-	Code:i32,
-
-	Message:String,
-) -> Response<GenericResponse> {
-	Response::new(GenericResponse {
-		request_identifier:RequestID,
-		result:Vec::new(),
-		error:Some(RpcError { code:Code, message:Message, data:Vec::new() }),
-	})
-}
+//! # GenericRequest::FileSystem: the file-system handlers
+//!
+//! ## What this is
+//!
+//! One module per file-system method, each answering a `GenericResponse` through
+//! the shared `Ok` and `Err` builders.
+//!
+//! ## What it refuses
+//!
+//! - A per-handler response shape: every handler builds its frame through `Ok::Fn`
+//!   or `Err::Fn`, so the wire shape cannot drift between methods.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod CreateDir;
 
+
 pub mod Delete;
+
+pub mod Err;
+
+pub mod Ok;
 
 pub mod ReadFile;
 

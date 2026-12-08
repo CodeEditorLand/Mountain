@@ -31,5 +31,5 @@ pub fn Fn(
 		json!({ "uri": URI, "viewColumn": ViewColumn, "preserveFocus": PreserveFocus }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

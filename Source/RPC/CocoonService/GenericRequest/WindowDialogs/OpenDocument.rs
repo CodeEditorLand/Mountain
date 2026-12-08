@@ -26,5 +26,5 @@ pub fn Fn(
 		json!({ "uri": URI, "viewColumn": ViewColumn }),
 	);
 
-	super::super::FileSystem::OkResponse(RequestID, &json!({ "success": true }))
+	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

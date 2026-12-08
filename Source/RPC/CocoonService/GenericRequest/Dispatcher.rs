@@ -198,7 +198,7 @@ pub async fn Fn(
 				Request.method
 			);
 
-			return Ok(FileSystem::ErrResponse(
+			return Ok(FileSystem::Err::Fn(
 				RequestID,
 				-32601,
 				format!("Method '{}' not found", Request.method),
@@ -400,14 +400,14 @@ pub async fn Fn(
 				.await
 			{
 				Ok(URLs) => {
-					FileSystem::OkResponse(
+					FileSystem::Ok::Fn(
 						RequestID,
 						&json!({ "uris": URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>() }),
 					)
 				},
 
 				Err(Error) => {
-					FileSystem::ErrResponse(
+					FileSystem::Err::Fn(
 						RequestID,
 						-32000,
 						format!("findFiles: {}", Error),
@@ -444,14 +444,14 @@ pub async fn Fn(
 
 			match Environment.TextSearch(QueryValue, OptionsValue).await {
 				Ok(Matches) => {
-					FileSystem::OkResponse(
+					FileSystem::Ok::Fn(
 						RequestID,
 						&json!({ "matches": Matches }),
 					)
 				},
 
 				Err(Error) => {
-					FileSystem::ErrResponse(
+					FileSystem::Err::Fn(
 						RequestID,
 						-32000,
 						format!("findTextInFiles: {}", Error),
@@ -494,11 +494,11 @@ pub async fn Fn(
 						.await
 					{
 						Ok(Result) => {
-							FileSystem::OkResponse(RequestID, &Result)
+							FileSystem::Ok::Fn(RequestID, &Result)
 						},
 
 						Err(Error) => {
-							FileSystem::ErrResponse(
+							FileSystem::Err::Fn(
 								RequestID,
 								-32000,
 								format!("prepareCallHierarchy: {}", Error),
@@ -508,7 +508,7 @@ pub async fn Fn(
 				},
 
 				Err(_) => {
-					FileSystem::OkResponse(
+					FileSystem::Ok::Fn(
 						RequestID,
 						&serde_json::Value::Array(Vec::new()),
 					)
@@ -545,11 +545,11 @@ pub async fn Fn(
 						.await
 					{
 						Ok(Result) => {
-							FileSystem::OkResponse(RequestID, &Result)
+							FileSystem::Ok::Fn(RequestID, &Result)
 						},
 
 						Err(Error) => {
-							FileSystem::ErrResponse(
+							FileSystem::Err::Fn(
 								RequestID,
 								-32000,
 								format!("prepareTypeHierarchy: {}", Error),
@@ -559,7 +559,7 @@ pub async fn Fn(
 				},
 
 				Err(_) => {
-					FileSystem::OkResponse(
+					FileSystem::Ok::Fn(
 						RequestID,
 						&serde_json::Value::Array(Vec::new()),
 					)

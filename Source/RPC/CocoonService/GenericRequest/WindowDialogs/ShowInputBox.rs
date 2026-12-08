@@ -46,15 +46,15 @@ pub async fn Fn(
 
 	match Environment.ShowInputBox(Some(Options)).await {
 		Ok(Some(Text)) => {
-			super::super::FileSystem::OkResponse(RequestID, &json!(Text))
+			super::super::FileSystem::Ok::Fn(RequestID, &json!(Text))
 		},
 
 		Ok(None) => {
-			super::super::FileSystem::OkResponse(RequestID, &Value::Null)
+			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
 		},
 
 		Err(Error) => {
-			super::super::FileSystem::ErrResponse(
+			super::super::FileSystem::Err::Fn(
 				RequestID,
 				-32000,
 				Error.to_string(),

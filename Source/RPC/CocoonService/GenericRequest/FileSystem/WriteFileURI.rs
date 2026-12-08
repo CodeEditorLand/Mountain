@@ -16,10 +16,10 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		.unwrap_or_default();
 
 	match tokio::fs::write(&URI, &Content).await {
-		Ok(()) => super::OkResponse(RequestID, &Value::Null),
+		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
-			super::ErrResponse(
+			super::Err::Fn(
 				RequestID,
 				-32000,
 				format!("writeFile: {}", Error),

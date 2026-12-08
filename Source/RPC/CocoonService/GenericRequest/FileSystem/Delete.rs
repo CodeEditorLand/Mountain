@@ -15,10 +15,10 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	};
 
 	match Result {
-		Ok(()) => super::OkResponse(RequestID, &Value::Null),
+		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
-			super::ErrResponse(
+			super::Err::Fn(
 				RequestID,
 				-32000,
 				format!("fs.delete: {}", Error),

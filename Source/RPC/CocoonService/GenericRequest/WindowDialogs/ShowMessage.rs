@@ -27,18 +27,18 @@ pub async fn Fn(
 
 	match Environment.ShowMessage(Severity, Message, Items).await {
 		Ok(Some(Selected)) => {
-			super::super::FileSystem::OkResponse(
+			super::super::FileSystem::Ok::Fn(
 				RequestID,
 				&json!({ "selectedItem": Selected }),
 			)
 		},
 
 		Ok(None) => {
-			super::super::FileSystem::OkResponse(RequestID, &Value::Null)
+			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
 		},
 
 		Err(Error) => {
-			super::super::FileSystem::ErrResponse(
+			super::super::FileSystem::Err::Fn(
 				RequestID,
 				-32000,
 				Error.to_string(),

@@ -9,10 +9,10 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		.unwrap_or("");
 
 	match tokio::fs::read(Path).await {
-		Ok(Content) => super::OkResponse(RequestID, &Content),
+		Ok(Content) => super::Ok::Fn(RequestID, &Content),
 
 		Err(Error) => {
-			super::ErrResponse(
+			super::Err::Fn(
 				RequestID,
 				-32000,
 				format!("fs.readFile: {}", Error),

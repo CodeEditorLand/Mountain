@@ -30,18 +30,18 @@ pub async fn Fn(
 
 	match Environment.ShowSaveDialog(Some(Options)).await {
 		Ok(Some(Path)) => {
-			super::super::FileSystem::OkResponse(
+			super::super::FileSystem::Ok::Fn(
 				RequestID,
 				&json!(format!("file://{}", Path.display())),
 			)
 		},
 
 		Ok(None) => {
-			super::super::FileSystem::OkResponse(RequestID, &Value::Null)
+			super::super::FileSystem::Ok::Fn(RequestID, &Value::Null)
 		},
 
 		Err(Error) => {
-			super::super::FileSystem::ErrResponse(
+			super::super::FileSystem::Err::Fn(
 				RequestID,
 				-32000,
 				Error.to_string(),
