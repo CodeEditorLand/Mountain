@@ -1,3 +1,16 @@
+//! # WindowDialogs::CreateWebviewPanel: create a webview panel
+//!
+//! ## What this is
+//!
+//! Emits the panel creation with its view type, title and a handle derived from
+//! the current time, and returns the handle to the caller.
+//!
+//! ## What it refuses
+//!
+//! - A handle from a clock: the identifier is the current time in milliseconds,
+//!   so two panels created in the same millisecond would receive the same
+//!   handle.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tonic::Response;

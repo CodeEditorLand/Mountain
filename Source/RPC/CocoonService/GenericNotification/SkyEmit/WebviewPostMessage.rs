@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://webview/message` carrying the panel id and the payload, so the renderer delivers it to the panel's page.
+//! Emits `sky://webview/message` carrying the panel id and the payload, so the
+//! renderer delivers it to the panel's page.
 //!
 //! ## What it refuses
 //!
-//! - A dropped message: the fields default and the event still fires, so the renderer is told a message arrived even when the payload is empty.
+//! - A dropped message: the fields default and the event still fires, so the
+//!   renderer is told a message arrived even when the payload is empty.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

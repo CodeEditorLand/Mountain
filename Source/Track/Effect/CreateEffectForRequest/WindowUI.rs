@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::WindowUI: the window methods
+//!
+//! ## What this is
+//!
+//! Every method under the `Window.` prefix - `Window.ShowMessage`,
+//! `Window.ShowQuickPick` and their siblings.
+//!
+//! ## What it refuses
+//!
+//! - A disjoint claim: `UserInterface` matches the `Window.` prefix too, so
+//!   which module answers a `Window.*` method depends on the order of the
+//!   dispatch chain rather than on the name.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	// WindowUI handles Window.ShowMessage, Window.ShowQuickPick, etc.

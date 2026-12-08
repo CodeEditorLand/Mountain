@@ -1,3 +1,17 @@
+//! # GenericRequest::FileSystem::ReaddirURI: list a directory by URI
+//!
+//! ## What this is
+//!
+//! Lists the directory named by `uri` as bare entry names, with the `file://` scheme stripped.
+//!
+//! ## What it refuses
+//!
+//! - A substituted name: an entry whose name is not valid UTF-8 is skipped
+//!   rather than replaced with a placeholder, so no listing ever names a file
+//!   that does not exist.
+//! - Note the shape differs from `Readdir`: this returns names only, without
+//!   the type record.
+
 use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;

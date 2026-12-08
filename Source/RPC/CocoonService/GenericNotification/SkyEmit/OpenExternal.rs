@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://native/openExternal` carrying the URL, so the renderer hands it to the platform rather than the extension shelling out.
+//! Emits `sky://native/openExternal` carrying the URL, so the renderer hands it
+//! to the platform rather than the extension shelling out.
 //!
 //! ## What it refuses
 //!
-//! - A dropped request: a missing `url` defaults to an empty string and the event still fires, so the renderer decides what to do instead of the call vanishing.
+//! - A dropped request: a missing `url` defaults to an empty string and the
+//!   event still fires, so the renderer decides what to do instead of the call
+//!   vanishing.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

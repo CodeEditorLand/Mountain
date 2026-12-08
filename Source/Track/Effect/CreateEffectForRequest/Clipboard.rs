@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::Clipboard: the clipboard methods
+//!
+//! ## What this is
+//!
+//! Answers for `Clipboard.Read` and `Clipboard.Write`, building the effect that
+//! performs the read or the write.
+//!
+//! ## What it refuses
+//!
+//! - A blocking call on the async runtime: both directions go through
+//!   `spawn_blocking`, so a synchronous platform clipboard call does not stall
+//!   the runtime.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {

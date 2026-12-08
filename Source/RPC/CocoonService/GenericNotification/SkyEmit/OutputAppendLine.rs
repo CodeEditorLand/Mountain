@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Records the line against its channel and emits `sky://output/append` directly, bypassing the coalescer because the caller already has a whole line.
+//! Records the line against its channel and emits `sky://output/append`
+//! directly, bypassing the coalescer because the caller already has a whole
+//! line.
 //!
 //! ## What it refuses
 //!
-//! - An unrecorded line: `RecordAppend` runs before the emit, so the channel keeps the text even if the renderer is behind.
+//! - An unrecorded line: `RecordAppend` runs before the emit, so the channel
+//!   keeps the text even if the renderer is behind.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

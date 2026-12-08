@@ -1,3 +1,16 @@
+//! # GenericRequest::FileSystem::Stat: describe a path
+//!
+//! ## What this is
+//!
+//! Returns the type, file and directory flags, size and modification time in
+//! milliseconds for the named path.
+//!
+//! ## What it refuses
+//!
+//! - A fabricated timestamp: `mtime` falls back to 0 when the time cannot be
+//!   read, rather than to the current time, so a caller can tell "unknown" from
+//!   "just now".
+
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};

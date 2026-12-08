@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::NativeHost: the native-host method
+//!
+//! ## What this is
+//!
+//! Answers for `NativeHost.OpenExternal`, building the effect that carries out
+//! each one. `Matches` decides whether a method belongs here; `CreateEffect`
+//! returns `None` when it does not and the built effect when it does.
+//!
+//! ## What it refuses
+//!
+//! - A method outside that list: `Matches` compares against literal names, so
+//!   no neighbouring RPC method is silently absorbed by this module.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {

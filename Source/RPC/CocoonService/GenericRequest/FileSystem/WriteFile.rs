@@ -1,3 +1,15 @@
+//! # GenericRequest::FileSystem::WriteFile: write a file by path
+//!
+//! ## What this is
+//!
+//! Writes the byte array in `content` to the file named by `path`.
+//!
+//! ## What it refuses
+//!
+//! - A partial write reported as success: any error from `fs::write` becomes
+//!   JSON-RPC error -32000, so a caller never sees success for a file that was
+//!   only partly written.
+
 use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;

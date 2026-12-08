@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://statusbar/dispose` carrying the item id, so the renderer removes exactly the item the extension asked to retire.
+//! Emits `sky://statusbar/dispose` carrying the item id, so the renderer
+//! removes exactly the item the extension asked to retire.
 //!
 //! ## What it refuses
 //!
-//! - A dropped call: a missing `itemId` defaults to an empty string and the event still fires, so the renderer learns the disposal happened instead of seeing nothing.
+//! - A dropped call: a missing `itemId` defaults to an empty string and the
+//!   event still fires, so the renderer learns the disposal happened instead of
+//!   seeing nothing.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

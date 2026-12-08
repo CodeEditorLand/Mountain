@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::LanguageFeatures: the provider registration methods
+//!
+//! ## What this is
+//!
+//! Every method matching `register_*_provider` - the language-feature
+//! registrations, matched by prefix and suffix together.
+//!
+//! ## What it refuses
+//!
+//! - An unregistration: the match requires the `register_` prefix, so
+//!   `unregister_*_provider` is not claimed here and disposal is handled
+//!   elsewhere.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")

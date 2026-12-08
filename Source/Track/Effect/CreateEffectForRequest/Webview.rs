@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::Webview: the webview methods
+//!
+//! ## What this is
+//!
+//! `$resolveCustomEditor`, every method under the `$webview:` prefix, and every
+//! method under the `webview.` prefix.
+//!
+//! ## What it refuses
+//!
+//! - A webview that resolves to nothing: custom-editor resolution is a distinct
+//!   matched method rather than a fallback, so an unresolved editor is not
+//!   mistaken for an empty one.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName == "$resolveCustomEditor"

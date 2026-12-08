@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://output/clear` for the channel the extension named, so the renderer discards what it had shown.
+//! Emits `sky://output/clear` for the channel the extension named, so the
+//! renderer discards what it had shown.
 //!
 //! ## What it refuses
 //!
-//! - A dropped clear: a missing channel id defaults to an empty string and the event still fires, so the renderer is told the channel was cleared rather than left showing stale text.
+//! - A dropped clear: a missing channel id defaults to an empty string and the
+//!   event still fires, so the renderer is told the channel was cleared rather
+//!   than left showing stale text.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

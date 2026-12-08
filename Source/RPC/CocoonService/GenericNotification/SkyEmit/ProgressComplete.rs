@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://progress/complete` carrying the report id, so the renderer retires the progress entry the extension opened.
+//! Emits `sky://progress/complete` carrying the report id, so the renderer
+//! retires the progress entry the extension opened.
 //!
 //! ## What it refuses
 //!
-//! - A dropped call: a missing `id` defaults to an empty string and the event still fires, so a completion is never silently lost.
+//! - A dropped call: a missing `id` defaults to an empty string and the event
+//!   still fires, so a completion is never silently lost.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

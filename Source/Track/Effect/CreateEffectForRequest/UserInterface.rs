@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::UserInterface: the user-interface methods
+//!
+//! ## What this is
+//!
+//! Every method under the `UserInterface.` prefix, and every method under the
+//! `Window.` prefix.
+//!
+//! ## What it refuses
+//!
+//! - A disjoint claim: this module and `WindowUI` both match the `Window.`
+//!   prefix, so which one answers a `Window.*` method depends on the order of
+//!   the dispatch chain rather than on the method name.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("UserInterface.")

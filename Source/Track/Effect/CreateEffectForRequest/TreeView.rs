@@ -1,3 +1,14 @@
+//! # CreateEffectForRequest::TreeView: the tree-view methods
+//!
+//! ## What this is
+//!
+//! Every method under the `$tree:` prefix or the `tree.` prefix.
+//!
+//! ## What it refuses
+//!
+//! - A half-matched family: both the `$`-prefixed internal spelling and the
+//!   dotted public one are claimed, so neither spelling falls through.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$tree:") || MethodName.starts_with("tree.")

@@ -1,3 +1,16 @@
+//! # GenericRequest::FileSystem::Delete: remove a file or a tree
+//!
+//! ## What this is
+//!
+//! Deletes the named path - a directory with everything under it, or a single
+//! file.
+//!
+//! ## What it refuses
+//!
+//! - A half-deleted directory: a directory goes through `remove_dir_all`, so a
+//!   non-empty tree is removed entirely rather than failing at the first
+//!   non-empty directory.
+
 use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;

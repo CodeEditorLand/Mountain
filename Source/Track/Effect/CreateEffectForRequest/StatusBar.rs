@@ -1,3 +1,16 @@
+//! # CreateEffectForRequest::StatusBar: the status-bar methods
+//!
+//! ## What this is
+//!
+//! Every method under the `$statusBar:` prefix, plus `$setStatusBarMessage` and
+//! `$disposeStatusBarMessage`.
+//!
+//! ## What it refuses
+//!
+//! - A status item that outlives its message: `$disposeStatusBarMessage` is a
+//!   separate matched method, so disposal is an explicit request rather than
+//!   something inferred from the next message.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$statusBar:")

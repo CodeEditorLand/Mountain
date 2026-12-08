@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Emits `sky://webview/dispose` carrying the panel id, so the renderer removes the panel the extension closed.
+//! Emits `sky://webview/dispose` carrying the panel id, so the renderer removes
+//! the panel the extension closed.
 //!
 //! ## What it refuses
 //!
-//! - A dropped call: a missing `panelId` defaults to an empty string and the event still fires, so a panel teardown is never silently lost.
+//! - A dropped call: a missing `panelId` defaults to an empty string and the
+//!   event still fires, so a panel teardown is never silently lost.
 
 use serde_json::{Value, json};
 use tauri::Emitter;

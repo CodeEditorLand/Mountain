@@ -1,3 +1,15 @@
+//! # CreateEffectForRequest::Git: the git exec method
+//!
+//! ## What this is
+//!
+//! The single method `$gitExec`, which runs a git command and returns its
+//! output.
+//!
+//! ## What it refuses
+//!
+//! - A second git entry point: the match is one exact name, so no other
+//!   git-shaped RPC is absorbed by this module.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool { MethodName == "$gitExec" }
 

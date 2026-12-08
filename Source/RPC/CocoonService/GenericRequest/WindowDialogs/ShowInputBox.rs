@@ -1,3 +1,16 @@
+//! # WindowDialogs::ShowInputBox: ask for one line of input
+//!
+//! ## What this is
+//!
+//! Builds an `InputBox` from the first parameter - prompt, placeholder and
+//! their siblings - and forwards it to the environment.
+//!
+//! ## What it refuses
+//!
+//! - A required prompt: every field of the box is optional and absent fields
+//!   stay absent, so the dialog is never filled in with a placeholder the
+//!   caller did not ask for.
+
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};

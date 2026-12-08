@@ -1,3 +1,15 @@
+//! # CreateEffectForRequest::Terminal: the terminal methods
+//!
+//! ## What this is
+//!
+//! Every method under the `$terminal:` prefix or the `Terminal.` prefix.
+//!
+//! ## What it refuses
+//!
+//! - A half-matched family: both the `$`-prefixed internal spelling and the
+//!   dotted public one are claimed, so neither spelling falls through to a
+//!   generic handler.
+
 /// matches.
 pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$terminal:") || MethodName.starts_with("Terminal.")

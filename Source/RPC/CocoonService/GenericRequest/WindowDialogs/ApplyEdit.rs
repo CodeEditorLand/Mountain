@@ -1,3 +1,15 @@
+//! # WindowDialogs::ApplyEdit: ask the editor to apply edits
+//!
+//! ## What this is
+//!
+//! Emits `sky://editor/applyEdits` with the document URI and the edit list.
+//!
+//! ## What it refuses
+//!
+//! - Nothing about delivery: the emit result is discarded, so this reply does
+//!   not confirm that the editor applied the edits - a caller must not read it
+//!   as one.
+
 use serde_json::{Value, json};
 use tauri::Emitter;
 use tonic::Response;

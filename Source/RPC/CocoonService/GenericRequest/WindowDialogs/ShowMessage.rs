@@ -1,3 +1,16 @@
+//! # WindowDialogs::ShowMessage: show a message and return the choice
+//!
+//! ## What this is
+//!
+//! Forwards a message, its severity and its optional pick list to the
+//! environment, and returns the item the user selected, if any.
+//!
+//! ## What it refuses
+//!
+//! - An empty pick list: `items` is filtered to a non-empty array before it is
+//!   forwarded, so an empty array is treated as no pick list rather than as a
+//!   pick list with nothing in it.
+
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::UserInterface::{DTO::Severity, Provider::Trait as _};

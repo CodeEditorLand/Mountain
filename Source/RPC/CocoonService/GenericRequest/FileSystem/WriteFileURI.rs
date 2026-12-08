@@ -1,3 +1,13 @@
+//! # GenericRequest::FileSystem::WriteFileURI: write a file by URI
+//!
+//! ## What this is
+//!
+//! Writes the byte array in `content` to the file named by `uri`, with the `file://` scheme stripped first.
+//!
+//! ## What it refuses
+//!
+//! - A URI handed to the filesystem: the scheme is removed before the path is used, so `file:///x` cannot become a relative path named `file:`.
+
 use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;

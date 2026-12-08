@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Records the text against its channel, then emits it through the per-channel coalescer so a burst of appends becomes one renderer event.
+//! Records the text against its channel, then emits it through the per-channel
+//! coalescer so a burst of appends becomes one renderer event.
 //!
 //! ## What it refuses
 //!
-//! - An unrecorded append: `RecordAppend` runs before the coalescing, so the channel keeps its full text even when the renderer is behind.
+//! - An unrecorded append: `RecordAppend` runs before the coalescing, so the
+//!   channel keeps its full text even when the renderer is behind.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
