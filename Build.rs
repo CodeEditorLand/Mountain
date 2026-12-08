@@ -144,6 +144,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		// Patch bundle.resources
 		match Tauri.get_mut("bundle") {
 			Some(Bundle) => {
+				// A debug build copies resources next to the binary, so a
+				// destination named exactly like the executable - `Mountain` -
+				// lands on the path cargo links to, and the build dies with
+				// "failed to remove file .../Target/debug/Mountain". The route
+				// directory is the only side that can move: Cargo.toml fixes
+				// the binary name and cannot be env-driven. Release bundles put
+				// resources under Contents/Resources/, so they are unaffected
+				// and keep the name the runtime asks for.
+				let WorkbenchRoute =
+					if std::env::var("Debug").unwrap_or_default() == "true" {
+						"MountainRoute"
+					} else {
+						"Mountain"
+					};
+
 				let Resources = if TierSchemeAssets == "FileSystem" {
 					// Full disk layout - every file served from
 					// Contents/Resources/.
@@ -155,7 +170,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						"../Sky/Target/Favicon": "Favicon",
 						"../Sky/Target/Isolation": "Isolation",
 						"../Sky/Target/Manifest.json": "Manifest.json",
-						"../Sky/Target/Mountain": "Mountain",
+						"../Sky/Target/Mountain": WorkbenchRoute,
 						"../Sky/Target/Static/Application/bootstrap-esm.js": "Static/Application/bootstrap-esm.js",
 						"../Sky/Target/Static/Application/bootstrap-import.js": "Static/Application/bootstrap-import.js",
 						"../Sky/Target/Static/Application/bootstrap-meta.js": "Static/Application/bootstrap-meta.js",
@@ -173,7 +188,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						"../Sky/Target/robots.txt": "robots.txt",
 						"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
 						"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
-						"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
+						"Proto/Vine.proto": format!("{WorkbenchRoute}/Proto/Vine.proto"),
 						"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
 					})
 				} else {
@@ -192,7 +207,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						"../Sky/Target/product.json": "product.json",
 						"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
 						"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
-						"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
+						"Proto/Vine.proto": format!("{WorkbenchRoute}/Proto/Vine.proto"),
 						"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
 					})
 				};
