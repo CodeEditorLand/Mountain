@@ -417,7 +417,27 @@ fn Spell(
 			Ok(quote!(#Name))
 		},
 
-		false => Named(Type, Context),
+		false => {
+			// A container of a parameter is still a container: `Vec<T>` must
+			// recurse here, not through `Rust`, or the element loses the
+			// parameter it was spelled with.
+			if let Some(Inner) = Type
+				.strip_prefix("Vec<")
+				.and_then(|Each| Each.strip_suffix('>'))
+			{
+				let Inner = Spell(Inner, Parameter, Context)?;
+
+				return Ok(quote!(::std::vec::Vec<#Inner>));
+			}
+
+			if let Some(Inner) = Type.strip_prefix("Option:") {
+				let Inner = Spell(Inner, Parameter, Context)?;
+
+				return Ok(quote!(::core::option::Option<#Inner>));
+			}
+
+			Named(Type, Context)
+		},
 	}
 }
 
