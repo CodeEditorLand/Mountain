@@ -112,22 +112,27 @@ pub async fn Fn(
 	{
 		let Guard = INSTALLED_CACHE[CacheSlot].lock();
 
-		if let Some((Generation, Cached)) = Guard.as_ref()
-			&& *Generation == GenerationAtRead
-		{
-			let Count = Cached.as_array().map(|A| A.len()).unwrap_or(0);
+		match Guard.as_ref() {
+	Some((Generation, Cached)) => {
+		if *Generation == GenerationAtRead {
+				let Count = Cached.as_array().map(|A| A.len()).unwrap_or(0);
 
-			dev_log!(
-				"extensions",
-				"extensions:getInstalled type={:?} returning {} entries \
-				 (cache hit, generation {})",
-				TypeFilter,
-				Count,
-				GenerationAtRead
-			);
+				dev_log!(
+					"extensions",
+					"extensions:getInstalled type={:?} returning {} entries \
+					 (cache hit, generation {})",
+					TypeFilter,
+					Count,
+					GenerationAtRead
+				);
 
-			return Ok(Cached.clone());
+				return Ok(Cached.clone());
+		
 		}
+	},
+
+	_ => {}
+}
 	}
 
 	// Subscribe to the scan-ready notify BEFORE calling GetExtensions() to
@@ -192,11 +197,16 @@ pub async fn Fn(
 				EXTENSION_TYPE_USER
 			};
 
-			if let Some(Wanted) = TypeFilter
-				&& Wanted != ExtensionType
-			{
-				return None;
-			}
+			match TypeFilter {
+	Some(Wanted) => {
+		if Wanted != ExtensionType {
+					return None;
+			
+		}
+	},
+
+	_ => {}
+}
 
 			let Publisher = Manifest
 				.get("publisher")

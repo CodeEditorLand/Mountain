@@ -610,21 +610,28 @@ fn CommandVscodeOpen(
 					}
 
 					Out
-				} else if let Some(FsPath) =
-					Object.get("fsPath").and_then(Value::as_str)
-				{
-					if FsPath.starts_with('/') {
-						format!("file://{}", FsPath)
-					} else {
-						FsPath.to_string()
-					}
-				} else if let Some(Path) =
-					Object.get("path").and_then(Value::as_str)
-				{
-					Path.to_string()
-				} else {
-					String::new()
-				}
+				} else {match Object.get("fsPath").and_then(Value::as_str) {
+	Some(FsPath) => {
+						if FsPath.starts_with('/') {
+							format!("file://{}", FsPath)
+						} else {
+							FsPath.to_string()
+						}
+				
+	},
+
+	_ => match Object.get("path").and_then(Value::as_str) {
+	Some(Path) => {
+						Path.to_string()
+				
+	},
+
+	_ => {
+						String::new()
+				
+	}
+}
+}}
 			},
 			Value::Null => String::new(),
 			_ => URIRaw.to_string(),

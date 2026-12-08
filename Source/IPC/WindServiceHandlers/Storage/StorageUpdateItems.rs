@@ -29,19 +29,30 @@ pub async fn Fn(
 					match Inserts.as_array() {
 	Some(Arr) => {
 							for Item in Arr {
-								if let Some(Pair) = Item.as_array()
-									&& let (Some(Key), Some(Val)) = (
+								match Item.as_array() {
+	Some(Pair) => {
+		match (
 										Pair.first().and_then(|V| V.as_str()),
 										Pair.get(1),
 									) {
-									let _ = provider
-										.UpdateStorageValue(
-											true,
-											Key.to_string(),
-											Some(Val.clone()),
-										)
-										.await;
-								}
+	(Some(Key), Some(Val)) => {
+											let _ = provider
+												.UpdateStorageValue(
+													true,
+													Key.to_string(),
+													Some(Val.clone()),
+												)
+												.await;
+								
+		
+	},
+
+	_ => {}
+}
+	},
+
+	_ => {}
+}
 							}
 					
 	},

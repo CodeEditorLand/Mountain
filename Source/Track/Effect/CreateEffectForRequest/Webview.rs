@@ -69,62 +69,68 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload:Value = if Parameters.is_object() {
 					Parameters.clone()
-				} else if let Some(First) = Parameters.get(0) {
-					if First.is_object() {
-						First.clone()
-					} else {
-						let mut Object = serde_json::Map::new();
+				} else {match Parameters.get(0) {
+	Some(First) => {
+						if First.is_object() {
+							First.clone()
+						} else {
+							let mut Object = serde_json::Map::new();
 
-						Object.insert(
-							"method".to_string(),
-							Value::String(Method.clone()),
-						);
+							Object.insert(
+								"method".to_string(),
+								Value::String(Method.clone()),
+							);
 
-						Object.insert("handle".to_string(), First.clone());
+							Object.insert("handle".to_string(), First.clone());
 
-						Object.insert("args".to_string(), Parameters.clone());
+							Object.insert("args".to_string(), Parameters.clone());
 
-						match Parameters.get(1) {
-							Some(Second) => {
-								let Alias = match Method.as_str() {
-									"webview.setHtml" => "html",
-									"webview.postMessage" => "message",
-									"webview.registerView"
-									| "webview.unregisterView" => "viewId",
-									"webview.registerCustomEditor"
-									| "webview.unregisterCustomEditor"
-									| "webview.create" => "viewType",
-									_ => "value",
-								};
+							match Parameters.get(1) {
+								Some(Second) => {
+									let Alias = match Method.as_str() {
+										"webview.setHtml" => "html",
+										"webview.postMessage" => "message",
+										"webview.registerView"
+										| "webview.unregisterView" => "viewId",
+										"webview.registerCustomEditor"
+										| "webview.unregisterCustomEditor"
+										| "webview.create" => "viewType",
+										_ => "value",
+									};
 
-								Object
-									.insert(Alias.to_string(), Second.clone());
+									Object
+										.insert(Alias.to_string(), Second.clone());
 
-								if Method.as_str() == "webview.create" {
-									match Parameters.get(2) {
-										Some(Third) => {
-											Object.insert(
-												"title".to_string(),
-												Third.clone(),
-											);
-										},
+									if Method.as_str() == "webview.create" {
+										match Parameters.get(2) {
+											Some(Third) => {
+												Object.insert(
+													"title".to_string(),
+													Third.clone(),
+												);
+											},
 
-										None => {},
+											None => {},
+										}
 									}
-								}
-							},
+								},
 
-							None => {},
+								None => {},
+							}
+
+							Value::Object(Object)
 						}
+				
+	},
 
-						Value::Object(Object)
-					}
-				} else {
-					json!({
-						"method": Method,
-						"handle": Parameters.clone(),
-					})
-				};
+	_ => {
+						json!({
+							"method": Method,
+							"handle": Parameters.clone(),
+						})
+				
+	}
+}};
 
 				let EventName = format!("sky://webview/{}", Suffix);
 

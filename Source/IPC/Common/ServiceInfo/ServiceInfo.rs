@@ -78,11 +78,16 @@ impl Struct {
 			return false;
 		}
 
-		if let Some(Heartbeat) = self.LastHeartbeat
-			&& Heartbeat.elapsed() > Duration::from_secs(30)
-		{
-			return false;
+		match self.LastHeartbeat {
+	Some(Heartbeat) => {
+		if Heartbeat.elapsed() > Duration::from_secs(30) {
+				return false;
+		
 		}
+	},
+
+	_ => {}
+}
 
 		if self.Performance.ErrorRate() > 0.1 {
 			return false;

@@ -510,50 +510,56 @@ impl CocoonServiceImpl {
 		{
 			// Bare absolute path (Unix or Windows drive)
 			value
-		} else if let Some((scheme, _)) = value.split_once(':') {
-			// RFC 3986 scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
-			let is_scheme = scheme
-				.as_bytes()
-				.first()
-				.is_some_and(|B| B.is_ascii_alphabetic())
-				&& scheme.bytes().all(|B| {
-					B.is_ascii_alphanumeric()
-						|| B == b'+'
-						|| B == b'-'
-						|| B == b'.'
-				});
+		} else {match value.split_once(':') {
+	Some((scheme, _)) => {
+				// RFC 3986 scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+				let is_scheme = scheme
+					.as_bytes()
+					.first()
+					.is_some_and(|B| B.is_ascii_alphabetic())
+					&& scheme.bytes().all(|B| {
+						B.is_ascii_alphanumeric()
+							|| B == b'+'
+							|| B == b'-'
+							|| B == b'.'
+					});
 
-			if !is_scheme {
-				// Colon inside a bare relative path - treat as a path
+				if !is_scheme {
+					// Colon inside a bare relative path - treat as a path
+					value
+				} else if matches!(scheme, "untitled" | "output")
+					|| scheme.starts_with("vscode-")
+					|| scheme.starts_with("extension")
+				{
+					dev_log!(
+						"cocoon",
+						"[CocoonService] UriToPath: virtual scheme '{}' has no \
+						 filesystem path: {}",
+						scheme,
+						value
+					);
+
+					return None;
+				} else {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonService] UriToPath: unknown scheme '{}' - \
+						 refusing to treat as disk path: {}",
+						scheme,
+						value
+					);
+
+					return None;
+				}
+		
+	},
+
+	_ => {
+				// Bare relative path
 				value
-			} else if matches!(scheme, "untitled" | "output")
-				|| scheme.starts_with("vscode-")
-				|| scheme.starts_with("extension")
-			{
-				dev_log!(
-					"cocoon",
-					"[CocoonService] UriToPath: virtual scheme '{}' has no \
-					 filesystem path: {}",
-					scheme,
-					value
-				);
-
-				return None;
-			} else {
-				dev_log!(
-					"cocoon",
-					"warn: [CocoonService] UriToPath: unknown scheme '{}' - \
-					 refusing to treat as disk path: {}",
-					scheme,
-					value
-				);
-
-				return None;
-			}
-		} else {
-			// Bare relative path
-			value
-		};
+		
+	}
+}};
 
 		Some(std::path::PathBuf::from(path_str))
 	}
