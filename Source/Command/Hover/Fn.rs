@@ -105,7 +105,7 @@ async fn ProvideHover(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

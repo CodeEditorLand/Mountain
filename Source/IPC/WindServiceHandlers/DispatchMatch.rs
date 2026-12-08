@@ -3387,7 +3387,7 @@ pub fn register_wind_ipc_handlers(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

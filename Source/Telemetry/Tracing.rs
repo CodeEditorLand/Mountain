@@ -35,7 +35,7 @@ pub mod InstrumentRPC;
 pub mod MeasureTime;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::InitializeTracing;
 

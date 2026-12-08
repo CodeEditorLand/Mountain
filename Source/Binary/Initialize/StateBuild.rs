@@ -238,7 +238,7 @@ pub fn BuildMinimal<Handle>(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

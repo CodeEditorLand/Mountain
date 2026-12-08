@@ -36,7 +36,7 @@ pub mod Resolve;
 pub mod Test;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::{
 		DNSHealthStatus::DNSHealthStatus,

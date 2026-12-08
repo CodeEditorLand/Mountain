@@ -200,7 +200,7 @@ pub(super) async fn open_document(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

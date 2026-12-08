@@ -31,7 +31,7 @@ pub mod Initialize;
 pub mod Renew;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::CertificateStatus::CertificateStatus;
 

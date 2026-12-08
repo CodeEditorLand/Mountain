@@ -939,7 +939,7 @@ impl TauriIPCServer {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

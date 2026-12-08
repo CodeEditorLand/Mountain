@@ -46,7 +46,7 @@ pub mod Timer;
 pub(crate) mod GlobalRegistry;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::collections::HashMap;
 

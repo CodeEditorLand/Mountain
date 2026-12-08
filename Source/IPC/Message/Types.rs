@@ -201,7 +201,7 @@ pub type ListenerCallback =
 	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

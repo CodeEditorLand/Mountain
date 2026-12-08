@@ -307,7 +307,7 @@ impl From<CompressionError> for String {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use serde_json::json;
 

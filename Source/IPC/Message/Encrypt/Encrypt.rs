@@ -328,7 +328,7 @@ impl SecureMessageChannel {
 use super::super::Define::DefineMessage::TauriIPCMessage;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use serde_json::json;
 

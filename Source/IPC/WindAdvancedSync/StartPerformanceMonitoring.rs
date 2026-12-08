@@ -81,7 +81,7 @@ where
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 	use std::{
 		sync::{Arc, Mutex},
 		time::Duration,

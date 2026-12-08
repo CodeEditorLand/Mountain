@@ -436,7 +436,7 @@ impl EnhancedIPCManager {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

@@ -123,7 +123,7 @@ pub async fn Fn(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

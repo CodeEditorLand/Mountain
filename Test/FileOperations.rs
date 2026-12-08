@@ -3,7 +3,7 @@
 //! Test file operations integration between Mountain and Wind
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::{path::PathBuf, sync::Arc};
 

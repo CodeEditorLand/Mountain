@@ -116,7 +116,7 @@ fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::sync::atomic::{AtomicUsize, Ordering};
 

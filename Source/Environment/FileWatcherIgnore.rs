@@ -148,7 +148,7 @@ fn Path_ContainsSegment(Path:&str, Needle:&str) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

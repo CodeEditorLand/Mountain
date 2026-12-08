@@ -376,7 +376,7 @@ impl Router {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use serde_json::json;
 

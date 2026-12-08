@@ -119,7 +119,7 @@ where
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 	use std::{
 		collections::HashMap,
 		sync::{Arc, Mutex},

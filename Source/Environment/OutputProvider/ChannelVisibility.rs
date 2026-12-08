@@ -172,7 +172,7 @@ where
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 	use std::time::Duration;
 
 	use serde_json::Value;

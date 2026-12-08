@@ -177,7 +177,7 @@ fn hex_digit(Byte:u8) -> Option<u8> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use serde_json::json;
 

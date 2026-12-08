@@ -77,7 +77,7 @@ impl Permission {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

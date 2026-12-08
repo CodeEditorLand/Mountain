@@ -224,7 +224,7 @@ impl ConnectionState {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

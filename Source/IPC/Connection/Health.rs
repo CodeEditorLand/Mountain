@@ -176,7 +176,7 @@ impl Default for HealthChecker {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

@@ -3,7 +3,7 @@
 //! Tests for the Wind Advanced Synchronization engine
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::sync::Arc;
 

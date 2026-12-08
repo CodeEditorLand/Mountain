@@ -204,7 +204,7 @@ pub(super) async fn notify_model_removed(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

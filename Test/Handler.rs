@@ -6,7 +6,7 @@
 // crate. It requires `mockall` to be added as a `[dev-dependency]`.
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::{path::PathBuf, sync::Arc};
 
