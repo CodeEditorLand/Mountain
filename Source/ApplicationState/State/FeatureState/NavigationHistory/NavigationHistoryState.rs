@@ -1,3 +1,15 @@
+//! # FeatureState::NavigationHistory: the back and forward history
+//!
+//! ## What this is
+//!
+//! Holds the visited locations and moves through them, answering whether a back
+//! or forward step is possible.
+//!
+//! ## What it refuses
+//!
+//! - A forward into nothing: `GoForward` returns `Option`, so at the end of the
+//!   history there is no destination rather than a stale one.
+
 use std::sync::Arc;
 
 use parking_lot::Mutex;

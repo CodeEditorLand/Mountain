@@ -1,3 +1,16 @@
+//! # FeatureState::Keybindings: the registered keybindings
+//!
+//! ## What this is
+//!
+//! Holds keybinding entries, adds them from a named source, and removes every
+//! entry belonging to a source.
+//!
+//! ## What it refuses
+//!
+//! - An orphaned keybinding: `RemoveKeybindingsBySource` returns the number
+//!   removed, so an extension disposing its keybindings can report what
+//!   actually went rather than assume they are all gone.
+
 use std::sync::Arc;
 
 use parking_lot::Mutex;

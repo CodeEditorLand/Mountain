@@ -1,3 +1,15 @@
+//! # FeatureState::LifecyclePhase: where startup has reached
+//!
+//! ## What this is
+//!
+//! Holds the current lifecycle phase and advances it, broadcasting the new
+//! phase when it does.
+//!
+//! ## What it refuses
+//!
+//! - A silent transition: `AdvanceAndBroadcast` announces the phase it moved
+//!   to, so a phase change is published rather than only recorded in memory.
+
 use std::sync::Arc;
 
 use parking_lot::Mutex;

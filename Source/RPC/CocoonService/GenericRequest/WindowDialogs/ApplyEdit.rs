@@ -37,12 +37,19 @@ pub fn Fn(
 		.ApplicationHandle
 		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }))
 	{
-		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
+		Ok(()) => {
+			super::super::FileSystem::Ok::Fn(
+				RequestID,
+				&json!({ "success": true }),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::Err::Fn(
-			RequestID,
-			-32000,
-			format!("editor.applyEdits: {}", Error),
-		),
+		Err(Error) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("editor.applyEdits: {}", Error),
+			)
+		},
 	}
 }

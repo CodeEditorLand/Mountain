@@ -1,3 +1,16 @@
+//! # GenericRequest::Commands::UnregisterCommand: drop a command
+//!
+//! ## What this is
+//!
+//! Removes the command registered by an extension, by extension id and command
+//! id.
+//!
+//! ## What it refuses
+//!
+//! - An unregistered command still reachable: the result is checked, so a
+//!   failed unregistration is an error rather than a success that leaves the
+//!   command callable.
+
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::Command::{Executor, Executor::Trait as _};

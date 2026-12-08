@@ -1,3 +1,15 @@
+//! # FeatureState::Decorations: the decoration data per document
+//!
+//! ## What this is
+//!
+//! Holds the decoration set for each document URI, and gets, sets or clears it.
+//!
+//! ## What it refuses
+//!
+//! - A decoration for a document that has none: `GetDecoration` returns
+//!   `Option`, so an undecorated URI is absent rather than an empty decoration
+//!   object.
+
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;

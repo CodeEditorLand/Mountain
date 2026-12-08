@@ -1,3 +1,15 @@
+//! # FeatureState::WorkingCopy: which documents are dirty
+//!
+//! ## What this is
+//!
+//! Holds the dirty flag for each document URI and reports which documents are
+//! dirty and how many.
+//!
+//! ## What it refuses
+//!
+//! - A phantom dirty document: the getters read the same map that `SetDirty`
+//!   writes, so a count cannot include a document that was never marked.
+
 use std::{collections::HashSet, sync::Arc};
 
 use parking_lot::Mutex;

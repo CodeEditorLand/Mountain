@@ -28,12 +28,19 @@ pub fn Fn(
 		"sky://statusbar/set-entry",
 		json!({ "id": ID, "text": Text, "tooltip": Tooltip }),
 	) {
-		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "itemId": ID })),
+		Ok(()) => {
+			super::super::FileSystem::Ok::Fn(
+				RequestID,
+				&json!({ "itemId": ID }),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::Err::Fn(
-			RequestID,
-			-32000,
-			format!("statusbar.createItem: {}", Error),
-		),
+		Err(Error) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("statusbar.createItem: {}", Error),
+			)
+		},
 	}
 }

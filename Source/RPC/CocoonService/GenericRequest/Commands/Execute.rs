@@ -1,3 +1,16 @@
+//! # GenericRequest::Commands::Execute: run a registered command
+//!
+//! ## What this is
+//!
+//! Runs the command named by `commandId` with its first argument and returns
+//! whatever the command returned.
+//!
+//! ## What it refuses
+//!
+//! - A fabricated result: the command's own return value is passed through
+//!   unchanged, so the extension sees what the command produced rather than a
+//!   generic acknowledgement.
+
 use serde_json::Value;
 use tonic::Response;
 use CommonLibrary::Command::{Executor, Executor::Trait as _};

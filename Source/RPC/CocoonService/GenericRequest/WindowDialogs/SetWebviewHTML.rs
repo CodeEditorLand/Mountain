@@ -21,12 +21,19 @@ pub fn Fn(
 		"sky://webview/set-html",
 		json!({ "handle": Handle, "html": HTMLString }),
 	) {
-		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
+		Ok(()) => {
+			super::super::FileSystem::Ok::Fn(
+				RequestID,
+				&json!({ "success": true }),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::Err::Fn(
-			RequestID,
-			-32000,
-			format!("webview.setHtml: {}", Error),
-		),
+		Err(Error) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("webview.setHtml: {}", Error),
+			)
+		},
 	}
 }

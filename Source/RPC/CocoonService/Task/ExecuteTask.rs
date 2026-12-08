@@ -56,7 +56,7 @@ pub async fn Fn(
 		.Insert(TaskID, Definition.clone());
 
 	// Notify Sky to start the task in the workbench.
-	Service.environment.ApplicationHandle.emit(
+	match Service.environment.ApplicationHandle.emit(
 		"sky://task/execute",
 		json!({
 			"id":         TaskID,
@@ -65,11 +65,15 @@ pub async fn Fn(
 			"definition": Definition,
 		}),
 	) {
-		Ok(()) => Ok(Response::new(ExecuteTaskResponse {,
+		Ok(()) => {
+			Ok(Response::new(ExecuteTaskResponse {
+				task_id:TaskID as u32,
+				success:true,
+			}))
+		},
 
-		Err(Error) => Err(tonic::Status::internal(format!("task.execute: {}", Error))),
+		Err(Error) => {
+			Err(tonic::Status::internal(format!("task.execute: {}", Error)))
+		},
 	}
-		task_id:TaskID as u32,
-		success:true,
-	}))
 }

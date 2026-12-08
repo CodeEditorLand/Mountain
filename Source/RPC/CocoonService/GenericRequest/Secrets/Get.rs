@@ -1,3 +1,15 @@
+//! # GenericRequest::Secrets::Get: read one stored secret
+//!
+//! ## What this is
+//!
+//! Looks up the secret stored under an extension id and key, and returns it.
+//!
+//! ## What it refuses
+//!
+//! - A missing secret read as an empty one: the lookup distinguishes "stored"
+//!   from "nothing stored", so an extension can tell an absent secret from one
+//!   saved as the empty string.
+
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::{Secret, Secret::Provider::Trait as _};

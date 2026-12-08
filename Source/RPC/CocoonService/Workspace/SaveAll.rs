@@ -18,12 +18,14 @@ pub async fn Fn(
 		Request.include_untitled
 	);
 
-	Service.environment.ApplicationHandle.emit(
+	match Service.environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
 		json!({ "includeUntitled": Request.include_untitled }),
 	) {
 		Ok(()) => Ok(Response::new(SaveAllResponse { success:true })),
 
-		Err(Error) => Err(tonic::Status::internal(format!("editor.saveAll: {}", Error))),
+		Err(Error) => {
+			Err(tonic::Status::internal(format!("editor.saveAll: {}", Error)))
+		},
 	}
 }

@@ -34,7 +34,9 @@ pub fn Fn(
 
 		Err(Error) => super::super::FileSystem::Err::Fn(
 			RequestID,
+
 			-32000,
+
 			format!("editor.showTextDocument: {}", Error),
 		),
 	}

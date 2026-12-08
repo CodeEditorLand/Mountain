@@ -42,7 +42,7 @@ pub async fn Fn(
 		NEXT_DEBUG_SESSION_ID.fetch_add(1, Ordering::Relaxed)
 	);
 
-	Service.environment.ApplicationHandle.emit(
+	match Service.environment.ApplicationHandle.emit(
 		"sky://debug/start",
 		json!({
 			"sessionId": SessionIdentifier,
@@ -56,6 +56,8 @@ pub async fn Fn(
 	) {
 		Ok(()) => Ok(Response::new(StartDebuggingResponse { success:true })),
 
-		Err(Error) => Err(tonic::Status::internal(format!("debug.start: {}", Error))),
+		Err(Error) => {
+			Err(tonic::Status::internal(format!("debug.start: {}", Error)))
+		},
 	}
 }

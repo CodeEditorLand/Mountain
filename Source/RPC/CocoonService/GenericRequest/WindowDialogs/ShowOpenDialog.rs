@@ -1,3 +1,15 @@
+//! # WindowDialogs::ShowOpenDialog: ask for files to open
+//!
+//! ## What this is
+//!
+//! Shows the open dialog with the caller's options and returns the chosen URIs.
+//!
+//! ## What it refuses
+//!
+//! - A cancel read as a failure: a dismissed dialog returns an empty selection
+//!   through a success arm, so cancelling is not an error the extension has to
+//!   catch.
+
 use serde_json::{Value, json};
 use tonic::Response;
 use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};

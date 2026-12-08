@@ -1,3 +1,17 @@
+//! # Vine::Server::VineHostImpl: the renderer emitter
+//!
+//! ## What this is
+//!
+//! `TauriRendererEmitter` satisfies `::Vine::Host::RendererEmitter` by
+//! forwarding each event to a Tauri `AppHandle`; the file also carries
+//! `UpdateScmGroupMarkers`.
+//!
+//! ## What it refuses
+//!
+//! - A delivery failure: the `Emit` trait method returns nothing, so the result
+//!   of the underlying Tauri emit is discarded and this emitter cannot tell its
+//!   caller that the renderer never received the event.
+
 use std::{collections::HashMap, sync::Arc};
 
 use CommonLibrary::SourceControlManagement::DTO::Resource;
