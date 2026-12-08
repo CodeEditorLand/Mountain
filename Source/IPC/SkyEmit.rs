@@ -1,7 +1,7 @@
 //! # SkyEmit
 //!
 //! Wrapper over `tauri::Emitter::emit(channel, payload)` that logs every
-//! Mountain → Wind/Sky emit under the `sky-emit` DevLog tag. Drop-in
+//! Mountain -> Wind/Sky emit under the `sky-emit` DevLog tag. Drop-in
 //! replacement for `handle.emit(channel, payload)` at any call site that
 //! benefits from per-channel traffic instrumentation.
 //!
@@ -25,9 +25,24 @@
 //! [DEV:SKY-EMIT] [SkyEmit] fail channel=sky://... bytes=64 error=<reason>
 //! ```
 //!
-//! `bytes` is `0` unless the `trace` feature is on: measuring it means
-//! serialising the payload a second time, for a log line that release
-//! builds compile out. Build with `--features trace` to get real sizes.
+//! ## When `bytes` is measured
+//!
+//! Measuring a payload serialises it a second time, so it is paid for only
+//! when a consumer of the number exists. Three conditions must all hold:
+//!
+//! 1. the `trace` feature is enabled at compile time;
+//! 2. the build has `debug_assertions`, because the line it feeds is compiled
+//!    out of release builds;
+//! 3. the `sky-emit` tag is selected in `Trace`.
+//!
+//! Where the first two do not hold, the measurement is not compiled at all and
+//! `PayloadBytes` is a constant `0` - the payload is serialised exactly once,
+//! by the transport. Where they hold but the tag is not selected, the
+//! measurement is compiled and returns `0` before serialising anything.
+//!
+//! `bytes=0` therefore means "not measured", never "an empty payload". A typed
+//! measurement that distinguishes an unavailable sample from a measured zero
+//! is a later change; this file keeps the display sentinel for compatibility.
 //!
 //! ## Tag filtering
 //!
@@ -96,51 +111,66 @@ where
 
 /// Serialised size of `Payload`, for the `sky-emit` log line only.
 ///
-/// Measuring serialises the payload a second time, and the line it feeds
-/// is gated on `cfg!(debug_assertions)` inside `dev_log!` - so release
-/// builds pay that serialisation for a line that does not exist. Under
-/// `trace` this is the JSON length; otherwise it is `0` and the payload
-/// is serialised exactly once, by the emit itself.
+/// Compiled only where the number can reach a reader: the `trace` feature and
+/// `debug_assertions` are both required, because the line it feeds is compiled
+/// out otherwise. A build without both pays nothing - there is no formatting,
+/// no allocation and no tag lookup, because this function is not in it.
+#[cfg(all(feature = "trace", debug_assertions))]
 fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
-	#[cfg(not(feature = "trace"))]
+	match crate::IPC::DevLog::IsEnabled::Fn("sky-emit") {
+		true => serde_json::to_vec(Payload)
+			.map(|Vector| Vector.len())
+			.unwrap_or(0),
+
+		false => 0,
+	}
+}
+
+/// Serialised size of `Payload`, where measurement is not compiled.
+///
+/// The payload is still borrowed so call sites do not change shape, and the
+/// body performs nothing: this is the construction where no consumer of the
+/// number exists.
+#[cfg(not(all(feature = "trace", debug_assertions)))]
+fn PayloadBytes<P:Serialize>(Payload:&P) -> usize {
 	let _ = Payload;
 
-	#[cfg(feature = "trace")]
-	let Bytes =
-		serde_json::to_vec(Payload).map(|Vector| Vector.len()).unwrap_or(0);
-
-	#[cfg(not(feature = "trace"))]
-	let Bytes = 0usize;
-
-	Bytes
+	0
 }
 
 #[cfg(test)]
 mod Test {
 
-	use std::sync::atomic::{AtomicUsize, Ordering};
+	use std::sync::{
+		Arc,
+		atomic::{AtomicUsize, Ordering},
+	};
 
 	use serde_json::json;
 
 	use super::*;
 
-	/// `Serialize::serialize` calls made through [`CountedPayload`].
-	static Serialisations:AtomicUsize = AtomicUsize::new(0);
-
-	/// A payload that counts how often it is serialised. Counting the
-	/// `Serialize` call itself - not a call to `to_vec` or `to_value` -
-	/// catches every route into a second serialisation.
+	/// A payload that counts its own serialisations.
+	///
+	/// The counter is owned by the fixture rather than shared by the module, so
+	/// two tests running in one process cannot read each other's count.
 	#[derive(Clone)]
-	struct CountedPayload(u32);
+	struct CountedPayload {
+		/// The value the payload serialises.
+		Value:u32,
+
+		/// How many times this payload has been serialised.
+		Serialisations:Arc<AtomicUsize>,
+	}
 
 	impl Serialize for CountedPayload {
 		fn serialize<S:serde::Serializer>(
 			&self,
 			Serializer:S,
 		) -> Result<S::Ok, S::Error> {
-			Serialisations.fetch_add(1, Ordering::SeqCst);
+			self.Serialisations.fetch_add(1, Ordering::SeqCst);
 
-			self.0.serialize(Serializer)
+			self.Value.serialize(Serializer)
 		}
 	}
 
@@ -150,55 +180,102 @@ mod Test {
 	fn MockEmit(Channel:&str, Payload:CountedPayload) -> tauri::Result<()> {
 		assert_eq!(Channel, "sky://test/payload");
 
-		serde_json::to_value(&Payload)
-			.expect("mock emit serialises the payload");
+		serde_json::to_value(&Payload).expect("mock emit serialises the payload");
 
 		Ok(())
 	}
 
-	#[cfg(feature = "trace")]
-	const ExpectedSerialisations:usize = 2;
-
-	#[cfg(not(feature = "trace"))]
-	const ExpectedSerialisations:usize = 1;
-
-	/// One emission serialises the payload once - for the emit. The
-	/// measurement behind the `sky-emit` log line is a second
-	/// serialisation, paid for only under `trace`.
+	/// One emission serialises the payload once - for the transport. The
+	/// measurement behind the `sky-emit` line is a second serialisation, and it
+	/// is paid for only when the tag is selected; this fixture asserts the
+	/// unselected construction, so it also asserts its own precondition.
 	#[test]
 	fn one_emission_serialises_the_payload_once() {
-		Serialisations.store(0, Ordering::SeqCst);
+		assert!(
+			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
+			"run with Trace unset: this fixture asserts the unselected construction"
+		);
 
-		EmitMeasured("sky://test/payload", CountedPayload(7), MockEmit)
-			.unwrap();
+		let Serialisations = Arc::new(AtomicUsize::new(0));
 
-		let Count = Serialisations.load(Ordering::SeqCst);
+		let Payload = CountedPayload {
+			Value:7,
 
-		println!("serialisations={} trace={}", Count, cfg!(feature = "trace"));
+			Serialisations:Serialisations.clone(),
+		};
+
+		EmitMeasured("sky://test/payload", Payload, MockEmit).unwrap();
 
 		assert_eq!(
-			Count,
-			ExpectedSerialisations,
-			"payload serialisations per emission with trace={}",
-			cfg!(feature = "trace")
+			Serialisations.load(Ordering::SeqCst),
+			1,
+			"only the transport serialises; measurement is unselected"
 		);
 	}
 
-	/// With `trace` on, the log line's byte count is the real JSON length.
-	#[cfg(feature = "trace")]
+	/// A compiled measurement whose tag is not selected returns before
+	/// serialising anything.
+	#[cfg(all(feature = "trace", debug_assertions))]
 	#[test]
-	fn measurement_is_the_json_length() {
-		assert_eq!(PayloadBytes(&json!({ "a": 1 })), 7);
+	fn unselected_tag_measures_nothing() {
+		assert!(
+			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
+			"run with Trace unset: this fixture asserts the unselected construction"
+		);
+
+		let Serialisations = Arc::new(AtomicUsize::new(0));
+
+		let Payload = CountedPayload {
+			Value:7,
+
+			Serialisations:Serialisations.clone(),
+		};
+
+		assert_eq!(PayloadBytes(&Payload), 0);
+
+		assert_eq!(Serialisations.load(Ordering::SeqCst), 0);
 	}
 
-	/// With `trace` off, measuring costs nothing and reports `0`, so the
-	/// payload is never serialised for a line release builds drop.
-	#[cfg(not(feature = "trace"))]
+	/// A selected measurement serialises once and reports the JSON length.
+	///
+	/// The tag list is cached in a `OnceLock`, so selection cannot be changed
+	/// inside a running test process. This fixture therefore runs only in a
+	/// process started with `Trace=sky-emit`:
+	/// `Trace=sky-emit cargo test -p Mountain --features trace IPC::SkyEmit -- --ignored`.
+	#[cfg(all(feature = "trace", debug_assertions))]
 	#[test]
-	fn measurement_is_free_without_the_trace_feature() {
-		Serialisations.store(0, Ordering::SeqCst);
+	#[ignore = "requires Trace=sky-emit in the test process"]
+	fn selected_tag_measures_once() {
+		assert!(crate::IPC::DevLog::IsEnabled::Fn("sky-emit"));
 
-		assert_eq!(PayloadBytes(&CountedPayload(7)), 0);
+		assert_eq!(PayloadBytes(&json!({ "a": 1 })), 7);
+
+		let Serialisations = Arc::new(AtomicUsize::new(0));
+
+		let Payload = CountedPayload {
+			Value:7,
+
+			Serialisations:Serialisations.clone(),
+		};
+
+		assert_eq!(PayloadBytes(&Payload), 1);
+
+		assert_eq!(Serialisations.load(Ordering::SeqCst), 1);
+	}
+
+	/// Where measurement is not compiled, it costs nothing and reports `0`.
+	#[cfg(not(all(feature = "trace", debug_assertions)))]
+	#[test]
+	fn measurement_is_not_compiled() {
+		let Serialisations = Arc::new(AtomicUsize::new(0));
+
+		let Payload = CountedPayload {
+			Value:7,
+
+			Serialisations:Serialisations.clone(),
+		};
+
+		assert_eq!(PayloadBytes(&Payload), 0);
 
 		assert_eq!(Serialisations.load(Ordering::SeqCst), 0);
 	}

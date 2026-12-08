@@ -190,8 +190,9 @@ FileSystem = []
 Shim = []
 
 # Diagnostic measurement. Off by default: the `sky-emit` byte count costs a
-# second serialisation of every payload, and the log line it feeds is compiled
-# out in release builds. `--features trace` restores the measurement.
+# second serialisation of every payload, and it is paid for only when a reader
+# exists - the feature, `debug_assertions` and the selected `Trace` tag must all
+# hold. `--features trace` compiles the measurement in.
 trace = []
 
 # Tier-gating feature flags - each mirrors a name in build.rs::IsDeclaredTierFeature
