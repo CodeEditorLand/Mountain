@@ -201,6 +201,67 @@ fn One(
 		}
 	}
 
+	// A string enum states text, not numbers, so it has no discriminant and no
+	// numeric conversion. What it does need is the mapping back to the text the
+	// source wrote, because that text is what crosses a wire.
+	if Type.Variant.iter().any(|One| One.Text.is_some()) {
+		let mut Variant = Token::new();
+
+		let mut All = Token::new();
+
+		let mut Written = Token::new();
+
+		let mut Arm = Token::new();
+
+		for One in &Type.Variant {
+			let VariantName = Ident::new(&One.Name, Span::call_site());
+
+			let Text = One.Text.clone().unwrap_or_else(|| One.Name.clone());
+
+			let Literal_ = Literal::string(&Text);
+
+			Variant.extend(quote! { #VariantName, });
+
+			All.extend(quote! { Self::#VariantName, });
+
+			Written.extend(quote! { Self::#VariantName => #Literal_, });
+
+			Arm.extend(quote! {
+				#Literal_ => ::core::result::Result::Ok(Self::#VariantName),
+			});
+		}
+
+		return Ok(quote! {
+			#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+			pub enum #Name {
+				#Variant
+			}
+
+			impl #Name {
+				/// Every variant the source declares, in source order.
+				pub const ALL:&[Self] = &[#All];
+
+				/// The text the source states for this variant.
+				pub fn as_str(&self) -> &'static str {
+					match self {
+						#Written
+					}
+				}
+			}
+
+			impl ::core::convert::TryFrom<&str> for #Name {
+				type Error = ();
+
+				fn try_from(Text:&str) -> ::core::result::Result<Self, ()> {
+					match Text {
+						#Arm
+						_ => ::core::result::Result::Err(()),
+					}
+				}
+			}
+		});
+	}
+
 	// An enum is projected as its variants and nothing else: no fields, no
 	// methods, no construction. Its numbering is the source's own, because
 	// those numbers cross a wire - `MarkerSeverity` declares 1, 2, 4 and 8, and
@@ -1032,6 +1093,10 @@ struct Variant {
 
 	/// The discriminant the source states.
 	Value:i64,
+
+	/// The text, when the source states a string value.
+	#[serde(default)]
+	Text:Option<String>,
 }
 
 /// One owned field.
