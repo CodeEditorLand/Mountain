@@ -85,7 +85,7 @@ use crate::{
 		Health::dns_health_check,
 		Resolve::dns_resolve,
 		Server::dns_get_server_info,
-		StartupTime::init_dns_startup_time,
+		StartupTime::Init,
 		Status::dns_get_health_status,
 		Test::dns_test_resolution,
 		Zone::dns_get_zone_info,
