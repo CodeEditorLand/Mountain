@@ -928,6 +928,20 @@ fn Value_(
 			Ok(quote!((#Target).len()))
 		},
 
+		Expression::Invoke { Callee, Argument } => {
+			let Callee = Value_(Callee, Context)?;
+
+			let mut Spelled = Token::new();
+
+			for Each in Argument {
+				let Each = Value_(Each, Context)?;
+
+				Spelled.extend(quote!(#Each,));
+			}
+
+			Ok(quote!((#Callee)(#Spelled)))
+		},
+
 		Expression::Narrowed { Value, Name } => {
 			let Value = Value_(Value, Context)?;
 
@@ -1479,6 +1493,15 @@ enum Expression {
 	Length {
 		/// The array whose count is read.
 		Target:Box<Expression>,
+	},
+
+	/// Invoke a value: `callee(argument, ..)`.
+	Invoke {
+		/// The value being called.
+		Callee:Box<Expression>,
+
+		/// The arguments, in source order.
+		Argument:Vec<Expression>,
 	},
 
 	/// Compare two expressions.

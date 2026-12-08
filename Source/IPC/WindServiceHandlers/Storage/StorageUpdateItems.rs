@@ -23,66 +23,50 @@ pub async fn Fn(
 		RunTime.Environment.Require();
 
 	match Arguments.first().and_then(|V| V.as_object()) {
-		Some(Updates) => {
-			match Updates.get("insert") {
-	Some(Inserts) => {
-					if let Some(Arr) = Inserts.as_array() {
-						for Item in Arr {
-							match Item.as_array()
-								&& let (Some(Key), Some(Val)) = (
-									Pair.first().and_then(|V| V.as_str()),
-									Pair.get(1),
-								) {
-	Some(Pair) => {
-									let _ = provider
-										.UpdateStorageValue(
-											true,
-											Key.to_string(),
-											Some(Val.clone()),
-										)
-										.await;
-							
-	},
-
-	None => {}}
-						}
-					} else if let Some(Obj) = Inserts.as_object() {
-						for (Key, Val) in Obj {
+	Some(Updates) => {
+			if let Some(Inserts) = Updates.get("insert") {
+				if let Some(Arr) = Inserts.as_array() {
+					for Item in Arr {
+						if let Some(Pair) = Item.as_array()
+							&& let (Some(Key), Some(Val)) =
+								(Pair.first().and_then(|V| V.as_str()), Pair.get(1))
+						{
 							let _ = provider
 								.UpdateStorageValue(
 									true,
-									Key.clone(),
+									Key.to_string(),
 									Some(Val.clone()),
 								)
 								.await;
 						}
 					}
-			
-	},
-
-	None => {}}
-
-			match Updates.get("delete").and_then(|V| V.as_array()) {
-	Some(Deletes) => {
-					for Key in Deletes {
-						match Key.as_str() {
-	Some(K) => {
-								let _ = provider
-									.UpdateStorageValue(true, K.to_string(), None)
-									.await;
-						
-	},
-
-	None => {}}
+				} else if let Some(Obj) = Inserts.as_object() {
+					for (Key, Val) in Obj {
+						let _ = provider
+							.UpdateStorageValue(
+								true,
+								Key.clone(),
+								Some(Val.clone()),
+							)
+							.await;
 					}
-			
+				}
+			}
+
+			if let Some(Deletes) = Updates.get("delete").and_then(|V| V.as_array())
+			{
+				for Key in Deletes {
+					if let Some(K) = Key.as_str() {
+						let _ = provider
+							.UpdateStorageValue(true, K.to_string(), None)
+							.await;
+					}
+				}
+			}
+	
 	},
 
 	None => {}}
-		},
-
-		None => {},
-	}
 
 	Ok(Value::Null)
 }
