@@ -1,36 +1,38 @@
-//! # Shim — Gate\n//!
-//! Reads `TierShim` at compile time via `env!("TierShim")` (baked by
-//! `build.rs → EmitTierDefaults`) and exports boolean gate functions.
+//! # Mountain::Shim::Gate: the compile-time shim gates
 //!
-//! ## Shim Levels
+//! ## What this is
+//!
+//! Reads `TierShim` as the build script baked it (`env!("TierShim")`) and
+//! answers one question per level.
+//!
+//! ## Shim levels
 //!
 //! | Level | Meaning |
 //! |-------|---------|
-//! | `None` | All shim code compiled out — zero overhead (default) |
-//! | `Proxy` | 🔵 Audit-only: observe service resolution, no redirect |
-//! | `Replace` | 🔵 Replace individual services with Land shims |
-//! | `Own` | 🟠 Land owns InstantiationService container |
-//! | `Preempt` | 🟠 Land controls BrowserMain.open() entirely |
+//! | `None` | All shim code compiled out - zero overhead (default) |
+//! | `Proxy` | Audit-only: observe service resolution, no redirect |
+//! | `Replace` | Replace individual services with Land shims |
+//! | `Own` | Land owns the InstantiationService container |
+//! | `Preempt` | Land controls `BrowserMain.open()` entirely |
+//!
+//! ## What it refuses
+//!
+//! - A runtime decision: every answer is derived from one compile-time
+//!   constant, so the shim level cannot drift from the tier the build declared.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
-/// Resolved at compile time — `build.rs` emits `cargo:rustc-env=TierShim=...`
-const TIER_SHIM:&str = env!("TierShim");
+pub mod Enabled;
 
-/// Master gate: true when ANY shim functionality is active.
-pub fn is_enabled() -> bool { TIER_SHIM != "None" }
+pub mod Level;
 
-/// 🔵 Audit-only: observe, don't change anything.
-pub fn is_proxy() -> bool { TIER_SHIM == "Proxy" }
+pub mod Own;
 
-/// 🔵 Service replacement active (Replace or deeper).
-pub fn is_replace_or_deeper() -> bool {
-	matches!(TIER_SHIM, "Replace" | "Own" | "Preempt")
-}
+pub mod Preempt;
 
-/// 🟠 Full container ownership active (Own or Preempt).
-pub fn is_own_or_preempt() -> bool { matches!(TIER_SHIM, "Own" | "Preempt") }
+pub mod Proxy;
 
-/// 🟠 Nuclear option: Land controls BrowserMain.open().
-pub fn is_preempt() -> bool { TIER_SHIM == "Preempt" }
+pub mod Replace;
 
-/// The current shim level as a string.
-pub fn current_level() -> &'static str { TIER_SHIM }
+pub mod Tier;

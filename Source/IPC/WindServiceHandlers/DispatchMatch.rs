@@ -487,7 +487,7 @@ pub async fn mountain_ipc_invoke(
 		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 	// Shim interception pre-check (gated behind TierShim)
-	match crate::Shim::Gate::is_enabled() {
+	match crate::Shim::Gate::Enabled::Fn() {
 		true => {
 			match crate::Shim::SwallowMap::should_swallow(&command) {
 				true => {

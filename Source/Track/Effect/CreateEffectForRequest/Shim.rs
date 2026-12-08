@@ -15,7 +15,7 @@ use crate::{
 
 /// Always true when the shim gate is active — gives this module
 /// priority over every other domain module in the Try! chain.
-pub fn Matches(_method:&str) -> bool { Gate::is_enabled() }
+pub fn Matches(_method:&str) -> bool { Gate::Enabled::Fn() }
 
 /// If SwallowMap decides this method should be swallowed,
 /// return a Null-ack effect. Otherwise return `None` so the
