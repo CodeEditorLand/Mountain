@@ -406,6 +406,74 @@ pub fn Fn(
 		None => json!({ "State": "Unavailable" }),
 	};
 
+	// The dispatch and the feature gates are derivations of their own; an
+	// export that omitted them would be a record of the model rather than of
+	// the tree.
+	let Dispatch = match crate::Protocol::Dispatch::Fn(Root) {
+		Ok(Each) => json!({ "Count": Each.len() }),
+
+		Err(_) => json!({ "State": "Unavailable" }),
+	};
+
+	let Feature = match crate::Protocol::Feature::UndeclaredAt(Root) {
+		Ok(Each) => {
+			json!(
+				Each.iter()
+					.map(
+						|One| json!({ "Name": One.Name, "Source": One.Source, "Line": One.Line })
+					)
+					.collect::<Vec<_>>()
+			)
+		},
+
+		Err(_) => json!({ "State": "Unavailable" }),
+	};
+
+	let Policy = match crate::Protocol::Policy::Fn(Root) {
+		Ok(Each) => {
+			json!(
+				Each.iter()
+					.map(|One| {
+						json!({
+							"Source": One.Source,
+							"Line": One.Line,
+							"Owner": One.Owner,
+							"Call": One.Call,
+							"Value": One.Value,
+						})
+					})
+					.collect::<Vec<_>>()
+			)
+		},
+
+		Err(_) => json!({ "State": "Unavailable" }),
+	};
+
+	let Event = match crate::Protocol::Event::Missing(Root) {
+		Ok((Undeclared, Unemitted)) => {
+			json!({
+				"Registry": crate::Protocol::Event::REGISTRY,
+				"Declared": crate::Protocol::Event::Declared(Root).map(|Each| Each.len()).unwrap_or(0),
+				"Emitted": crate::Protocol::Event::Emitted(Root).map(|Each| Each.len()).unwrap_or(0),
+				"Undeclared": Undeclared,
+				"Unemitted": Unemitted,
+			})
+		},
+
+		Err(_) => json!({ "State": "Unavailable" }),
+	};
+
+	let Priority = match crate::Protocol::Priority::Fn(Root) {
+		Ok(Each) => {
+			json!(Each
+				.iter()
+				.map(|One| json!({ "Method": One.Method, "Lane": One.Lane }))
+				.collect::<Vec<_>>())
+		},
+
+		Err(_) => json!({ "State": "Unavailable" }),
+	};
+
 	let Value = json!({
 		"Schema": SCHEMA,
 		"Producer": format!("Mountain+Macro/{}", env!("CARGO_PKG_VERSION")),
@@ -415,7 +483,12 @@ pub fn Fn(
 		"Binding": Binding,
 		"Channel": Channel,
 		"Contract": Contract,
+		"Dispatch": Dispatch,
+		"Event": Event,
+		"Feature": Feature,
 		"FileType": FileType,
+		"Policy": Policy,
+		"Priority": Priority,
 		"Lifetime": Lifetime,
 		"Representation": Representation,
 		"Finding": Finding,

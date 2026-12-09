@@ -1108,7 +1108,8 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 		},
 	};
 
-	let Lexical = crate::Protocol::Channel::Scanned(&Root()).expect("the scan must run");
+	let Lexical =
+		crate::Protocol::Channel::Scanned(&Root()).expect("the scan must run");
 
 	println!("arms={} lexical={}", Arms.len(), Lexical.len());
 
@@ -1117,4 +1118,126 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 	// The structural read must not report more than the lexical scan: the scan
 	// sees strings the arms do not.
 	assert!(Arms.len() <= Lexical.len());
+}
+
+#[test]
+fn finds_a_cfg_that_names_an_undeclared_feature() {
+	let Undeclared = match crate::Protocol::Feature::Undeclared(&Root()) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the feature sets must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	println!("undeclared={Undeclared:?}");
+
+	// rustc warns about this one; the derivation makes it a recorded fact.
+	assert!(Undeclared.iter().any(|Each| Each == "Telemetry"));
+}
+
+#[test]
+fn locates_every_undeclared_feature() {
+	let Rows = match crate::Protocol::Feature::UndeclaredAt(&Root()) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the feature sites must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	// A name without a location is a rumour; the audit asks for the occurrence.
+	let Windows = Rows
+		.iter()
+		.filter(|Each| Each.Source.ends_with("RPC/Windows.rs"))
+		.count();
+
+	assert_eq!(Windows, 6);
+
+	assert!(Rows.iter().all(|Each| Each.Line > 0));
+}
+
+#[test]
+fn inventories_the_runtime_policy_values() {
+	let Rows = match crate::Protocol::Policy::Fn(&Root()) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the policy values must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	println!("policy values: {}", Rows.len());
+
+	for Each in Rows.iter().take(6) {
+		println!(
+			"{}:{} {} {}={}",
+			Each.Source, Each.Line, Each.Owner, Each.Call, Each.Value
+		);
+	}
+
+	assert!(!Rows.is_empty());
+
+	assert!(Rows.iter().all(|Each| Each.Line > 0 && !Each.Owner.is_empty()));
+}
+
+#[test]
+fn reconciles_emitted_events_with_the_registry() {
+	let (Undeclared, Unemitted) = match crate::Protocol::Event::Missing(&Root())
+	{
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the event sets must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	let Declared = crate::Protocol::Event::Declared(&Root())
+		.expect("the registry must declare");
+
+	let Emitted =
+		crate::Protocol::Event::Emitted(&Root()).expect("the tree must emit");
+
+	println!(
+		"declared={} emitted={} undeclared={} unemitted={}",
+		Declared.len(),
+		Emitted.len(),
+		Undeclared.len(),
+		Unemitted.len()
+	);
+
+	assert!(!Emitted.is_empty());
+
+	// The two differences must reconcile against both sets, or the comparison
+	// is reading different populations.
+	let Shared = Emitted.len() - Undeclared.len();
+
+	assert_eq!(Shared + Unemitted.len(), Declared.len());
+}
+
+#[test]
+fn reads_the_scheduler_lanes_from_their_table() {
+	let Rows = match crate::Protocol::Priority::Fn(&Root()) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the lane table must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	let High = Rows.iter().filter(|Each| Each.Lane == "High").count();
+
+	let Low = Rows.iter().filter(|Each| Each.Lane == "Low").count();
+
+	println!("lanes={} high={} low={}", Rows.len(), High, Low);
+
+	assert_eq!(Rows.len(), 12);
+
+	assert_eq!(High, 8);
+
+	assert_eq!(Low, 4);
+
+	// The default is not a row, so "named Normal" and "fell through" stay
+	// distinguishable.
+	assert!(Rows.iter().all(|Each| Each.Lane != "Normal"));
 }

@@ -39,9 +39,17 @@ pub mod Contract;
 
 pub mod Encoding;
 
+pub mod Event;
+
 pub mod FileType;
 
+pub mod Feature;
+
 pub mod Literal;
+
+pub mod Policy;
+
+pub mod Priority;
 
 pub mod Realization;
 
