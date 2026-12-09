@@ -19,6 +19,17 @@
 
 /// The operations one `CreateEffect` body implements.
 pub fn Fn(Source:&syn::File) -> Result<Vec<String>, String> {
+	// A module that declares the registration table states its operations
+	// there. The absence of an outer match is then a different declaration,
+	// not a missing implementation.
+	match super::Table::Fn(Source) {
+		Ok(Rows) => {
+			return Ok(Rows.into_iter().map(|Each| Each.Wire).collect());
+		},
+
+		Err(_) => {},
+	}
+
 	let Function = match super::Function::Fn(Source, "CreateEffect") {
 		Some(Each) => Each,
 

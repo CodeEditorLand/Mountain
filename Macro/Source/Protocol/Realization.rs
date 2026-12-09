@@ -31,7 +31,11 @@ pub struct Struct {
 	/// `Unknown`.
 	pub Link:String,
 
-	/// `Checked`, `Unchecked` or `Delegated`.
+	/// `CheckObserved`, `NoLocalCheckObserved`, `Delegated` or `Unknown`.
+	///
+	/// `CheckObserved` means a check appears in the source; it does not mean
+	/// the check dominates every path to the metadata call. Establishing that
+	/// needs control-flow evidence, which this derivation does not produce.
 	pub Authority:String,
 
 	/// `IStat`, `CommonDTO` or `StatResponse`.

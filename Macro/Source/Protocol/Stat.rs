@@ -80,12 +80,17 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 			_ => "Unknown",
 		};
 
+		// The presence of a check is evidence, not proof: it does not establish
+		// that the check dominates every path to the metadata call. Reporting
+		// `Checked` would turn a syntactic observation into a security claim.
 		let Authority = match (Names.contains("PathSecurity"), Link) {
-			(true, _) => "Checked",
+			(_, "Unknown") => "Unknown",
+
+			(true, _) => "CheckObserved",
 
 			(false, "Delegated") => "Delegated",
 
-			(false, _) => "Unchecked",
+			(false, _) => "NoLocalCheckObserved",
 		};
 
 		let Representation = match *Name {
@@ -115,6 +120,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 /// The function name that is the subject of one realisation.
 fn Subject(
 	Table:&'static [(&'static str, &'static str)],
+
 	Name:&str,
 ) -> Option<&'static str> {
 	for (Each, Function) in Table {
@@ -143,6 +149,7 @@ fn Body(Source:&syn::File, Name:&str) -> Result<BTreeSet<String>, Vec<String>> {
 /// reader that only looks at items would report the file as having no subject.
 fn Method(
 	Source:&syn::File,
+
 	Name:&str,
 ) -> Result<BTreeSet<String>, Vec<String>> {
 	for Each in &Source.items {

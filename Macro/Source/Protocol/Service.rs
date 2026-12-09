@@ -204,16 +204,47 @@ fn Shape(Body:&syn::Block) -> (String, String) {
 
 	let Written = Written(&syn::Expr::Call(Call.clone()));
 
-	match Call.args.iter().last() {
-		Some(syn::Expr::MethodCall(Each)) => {
-			match Each.method == "into_inner" {
-				true => (String::from("Uniform"), Written),
+	// The call must be `Handler(self, <request>)`: `self` passed first, and the
+	// request either consumed by `into_inner()` or passed whole. A generator
+	// may not infer a delegation from the last argument merely mentioning a
+	// method named `into_inner`.
+	let SelfPassed = match Call.args.first() {
+		Some(syn::Expr::Path(Each)) => Each.path.is_ident("self"),
+
+		_ => false,
+	};
+
+	let Request = |Expression:&syn::Expr| {
+		match Expression {
+			syn::Expr::Path(Each) => Each.path.is_ident("request"),
+
+			_ => false,
+		}
+	};
+
+	match (SelfPassed, Call.args.iter().last()) {
+		(true, Some(syn::Expr::MethodCall(Each))) => {
+			let Consumes = match &*Each.receiver {
+				syn::Expr::Path(Path) => Path.path.is_ident("request"),
+
+				_ => false,
+			};
+
+			match (Each.method == "into_inner", Each.args.is_empty(), Consumes)
+			{
+				(true, true, true) => (String::from("Uniform"), Written),
+
+				_ => Special,
+			}
+		},
+
+		(true, Some(Each)) => {
+			match Request(Each) {
+				true => (String::from("Dispatcher"), Written),
 
 				false => Special,
 			}
 		},
-
-		Some(syn::Expr::Path(_)) => (String::from("Dispatcher"), Written),
 
 		_ => Special,
 	}
@@ -229,4 +260,59 @@ fn Written<T:quote::ToTokens>(Value:&T) -> String {
 		.replace(" (", "(")
 		.replace(" )", ")")
 		.replace(" . ", ".")
+}
+
+#[cfg(test)]
+mod Test {
+
+	use super::Shape;
+
+	/// One body, classified.
+	fn Classify(Text:&str) -> String {
+		let Block =
+			syn::parse_str::<syn::Block>(Text).expect("the fixture must parse");
+
+		Shape(&Block).0
+	}
+
+	#[test]
+	fn reads_the_uniform_delegation() {
+		assert_eq!(
+			Classify("{ Handler(self, request.into_inner()).await }"),
+			"Uniform"
+		);
+	}
+
+	#[test]
+	fn reads_the_dispatcher() {
+		assert_eq!(
+			Classify("{ Generic::Dispatcher::Fn(self, request).await }"),
+			"Dispatcher"
+		);
+	}
+
+	#[test]
+	fn refuses_a_lookalike_that_consumes_another_value() {
+		// `into_inner` on something that is not the request binding.
+		assert_eq!(
+			Classify("{ Handler(self, payload.into_inner()).await }"),
+			"Special"
+		);
+	}
+
+	#[test]
+	fn refuses_a_lookalike_that_does_not_pass_self() {
+		assert_eq!(
+			Classify("{ Handler(other, request.into_inner()).await }"),
+			"Special"
+		);
+	}
+
+	#[test]
+	fn refuses_a_body_with_more_than_one_statement() {
+		assert_eq!(
+			Classify("{ Log(); Handler(self, request.into_inner()).await }"),
+			"Special"
+		);
+	}
 }

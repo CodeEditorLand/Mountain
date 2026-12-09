@@ -24,15 +24,17 @@ use std::path::Path;
 
 use super::{
 	Arms,
-	Complete,
 	Declines,
 	Domain,
+	Enumeration,
 	Evaluate,
 	Evaluation,
 	Exact,
+	Extraction,
 	Finding,
 	Matches,
 	Order,
+	Reachability,
 	Read,
 	Record,
 	Table,
@@ -44,6 +46,8 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 	let Steps = Order::Fn(&Dispatcher)?;
 
+	let mut Input:Vec<String> = vec![super::DISPATCHER.to_string()];
+
 	let mut Domain:Vec<Domain::Struct> = Vec::new();
 
 	let mut Finding:Vec<Finding::Struct> = Vec::new();
@@ -52,6 +56,8 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		let Relative = format!("{}/{}.rs", super::DOMAIN_ROOT, Step.Name);
 
 		let Module = Read::Fn(&Root.join(&Relative))?;
+
+		Input.push(Relative.clone());
 
 		let Declares = Declines::Fn(&Module);
 
@@ -80,17 +86,22 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		let Operation = Arms::Fn(&Module)
 			.map_err(|Each| vec![format!("{}: {Each}", Step.Name)])?;
 
-		let Partial = !Complete::Fn(&Form);
+		let Extraction = Extraction::Fn(&Form);
+
+		let Enumeration = Enumeration::Fn(&Form);
 
 		let Unimplemented:Vec<String> = Exact::Fn(&Form)
 			.into_iter()
 			.filter(|Each| !Operation.iter().any(|One| One == Each))
 			.collect();
 
-		let Unclaimed:Vec<String> = match Partial {
-			true => Vec::new(),
+		// Membership is decidable whenever the predicate was fully read, even
+		// when its accepted set cannot be listed. A prefix still rejects a name
+		// it does not cover, so a handler outside it is provably unreachable.
+		let Unclaimed:Vec<String> = match Extraction {
+			false => Vec::new(),
 
-			false => {
+			true => {
 				Operation
 					.iter()
 					.filter(|Each| {
@@ -145,11 +156,45 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 			Operation,
 
-			Partial,
+			Extraction,
+
+			Enumeration,
 
 			Unimplemented,
 
 			Unclaimed,
+		});
+	}
+
+	// Reachability is a property of the chain, not of a domain: an arm in a
+	// later domain is dead when an earlier one claims the method and cannot
+	// decline.
+	for Each in Reachability::Fn(&Domain) {
+		Finding.push(Finding::Struct {
+			Kind:Each.State.clone(),
+
+			Domain:Each.Domain.clone(),
+
+			Subject:Each.Operation.clone(),
+
+			Detail:match Each.State.as_str() {
+				"Shadowed" => {
+					format!(
+						"`{}` implements `{}`, but `{}` claims it earlier and \
+						 cannot decline, so the arm never runs",
+						Each.Domain, Each.Operation, Each.By
+					)
+				},
+
+				_ => {
+					format!(
+						"`{}` implements `{}`, and `{}` claims an unreadable \
+						 set earlier without declining, so reachability is \
+						 unresolved",
+						Each.Domain, Each.Operation, Each.By
+					)
+				},
+			},
 		});
 	}
 
@@ -179,9 +224,9 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 	for Each in &Realization {
 		match Each.Authority.as_str() {
-			"Unchecked" => {
+			"NoLocalCheckObserved" => {
 				Finding.push(Finding::Struct {
-					Kind:"Unchecked".to_string(),
+					Kind:"NoLocalCheckObserved".to_string(),
 
 					Domain:"FileSystem.Stat".to_string(),
 
@@ -200,11 +245,22 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		}
 	}
 
+	let Delegate = crate::Protocol::Service::Fn(Root)?;
+
+	Input.push(super::REGISTRATION.to_string());
+
+	for (_, Relative) in crate::Protocol::Stat::SOURCES {
+		Input.push(Relative.to_string());
+	}
+
+	Input.push(crate::Protocol::Service::SOURCE.to_string());
+
 	Ok(Record::Struct {
 		Domain,
 		Provider,
 		Finding,
 		Realization,
-		Delegate:crate::Protocol::Service::Fn(Root)?,
+		Delegate,
+		Input,
 	})
 }

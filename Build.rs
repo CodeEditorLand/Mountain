@@ -113,7 +113,13 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 	}
 
 	match std::fs::read(Local)? == std::fs::read(Owner)? {
-		true => Ok(()),
+		true => {
+			// The authoritative schema is a rebuild input: a change to Vine's
+			// copy must re-run the comparison, not wait for another trigger.
+			println!("cargo:rerun-if-changed=../Vine/Proto/Vine.proto");
+
+			Ok(())
+		},
 
 		false => {
 			Err("`Proto/Vine.proto` differs from `../Vine/Proto/Vine.proto`: \
@@ -144,7 +150,24 @@ fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
 	let Model = Macro::Track::Emit::Fn(Root)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	std::fs::write(Out, format!("{Model}\n"))?;
+	// Every file the derivation read is a rebuild input. A derivation that
+	// reads a file it does not declare is a stale model waiting for a rebuild
+	// that never comes.
+	for Each in &Model.Input {
+		println!("cargo:rerun-if-changed={Each}");
+	}
+
+	// Rewrite only when the bytes change: touching the file forces every
+	// consumer to rebuild for a model that is identical.
+	let Text = format!("{}\n", Model.Text);
+
+	match std::fs::read_to_string(&Out) {
+		Ok(Each) if Each == Text => {},
+
+		_ => {
+			std::fs::write(&Out, &Text)?;
+		},
+	}
 
 	Ok(())
 }

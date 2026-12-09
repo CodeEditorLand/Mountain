@@ -87,9 +87,15 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 		},
 
 		syn::Expr::MethodCall(Each) => {
-			match (Each.method.to_string().as_str(), Each.args.first()) {
-				("starts_with", Some(Value)) => {
-					match Literal(Value) {
+			// The receiver must be the method-name binding. A future predicate
+			// such as `Other.starts_with("register_")` would otherwise be read
+			// as a claim about the incoming method, which it is not.
+			let Receiver = IsMethod(&Each.receiver);
+
+			match (Each.method.to_string().as_str(), Each.args.len(), Receiver)
+			{
+				("starts_with", 1, true) => {
+					match Each.args.first().and_then(Literal) {
 						Some(Text) => Predicate::Enum::Prefix(Text),
 
 						None => {
@@ -98,8 +104,8 @@ pub fn Fn(Expression:&syn::Expr) -> Predicate::Enum {
 					}
 				},
 
-				("ends_with", Some(Value)) => {
-					match Literal(Value) {
+				("ends_with", 1, true) => {
+					match Each.args.first().and_then(Literal) {
 						Some(Text) => Predicate::Enum::Suffix(Text),
 
 						None => {
@@ -130,7 +136,17 @@ fn MatchForms(Whole:&syn::Expr, Each:&syn::ExprMatch) -> Predicate::Enum {
 		}
 
 		match &Arm.pat {
-			syn::Pat::Wild(_) => continue,
+			// A wildcard is the fallback, and its answer decides whether the
+			// literals above it are the whole claim. `_ => true` makes the
+			// predicate accept every method, so recording only the literals
+			// would understate it.
+			syn::Pat::Wild(_) => {
+				match Body(&Arm.body) {
+					Some(false) => continue,
+
+					_ => return Predicate::Enum::Unsupported(Render(Whole)),
+				}
+			},
 
 			_ => {},
 		}

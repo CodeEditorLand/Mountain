@@ -32,8 +32,6 @@
 
 pub mod Arms;
 
-pub mod Complete;
-
 pub mod Declines;
 
 pub mod Derive;
@@ -42,11 +40,15 @@ pub mod Domain;
 
 pub mod Emit;
 
+pub mod Enumeration;
+
 pub mod Evaluate;
 
 pub mod Evaluation;
 
 pub mod Exact;
+
+pub mod Extraction;
 
 pub mod Finding;
 
@@ -60,6 +62,8 @@ pub mod Generate;
 
 pub mod Matches;
 
+pub mod Observation;
+
 pub mod Order;
 
 pub mod Patterns;
@@ -69,6 +73,8 @@ pub mod Predicate;
 pub mod Provider;
 
 pub mod Read;
+
+pub mod Reachability;
 
 pub mod Record;
 

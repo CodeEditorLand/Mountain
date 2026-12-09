@@ -27,6 +27,10 @@
 
 pub mod Delegate;
 
+pub mod Capability;
+
+pub mod Encoding;
+
 pub mod Realization;
 
 pub mod Service;

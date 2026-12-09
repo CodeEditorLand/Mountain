@@ -29,9 +29,20 @@ pub fn Fn(Source:&syn::File) -> Result<Predicate::Enum, String> {
 		},
 	};
 
-	match Function.block.stmts.last() {
-		Some(syn::Stmt::Expr(Value, None)) => Ok(Forms::Fn(Value)),
+	match Function.block.stmts.as_slice() {
+		// The body must be one expression. A statement before it is an effect
+		// this reader does not model, so the claim becomes unreadable rather
+		// than being taken from the tail alone.
+		[syn::Stmt::Expr(Value, None)] => Ok(Forms::Fn(Value)),
 
-		_ => Ok(Predicate::Enum::Unsupported("no tail expression".to_string())),
+		[] => {
+			Ok(Predicate::Enum::Unsupported("no tail expression".to_string()))
+		},
+
+		_ => {
+			Ok(Predicate::Enum::Unsupported(
+				"more than one statement".to_string(),
+			))
+		},
 	}
 }

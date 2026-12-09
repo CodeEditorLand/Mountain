@@ -1,37 +1,44 @@
-//! # Track::Exact: the exact method names a predicate claims
+//! # Track::Exact: the method names a predicate provably accepts
 //!
 //! ## What this is
 //!
-//! The `Exact` leaves of a recursive predicate, in source order, without
-//! repeats.
+//! The names a predicate accepts, taken from the string literals it mentions
+//! and retained only when the whole predicate evaluates to `True` for them.
 //!
 //! ## Why it exists
 //!
-//! A domain that claims an exact name and has no handler arm is a reachable
-//! failure: the dispatcher matches the method and then returns its
-//! matched-without-handler error. Those names are the only claims that can be
-//! enumerated, so they are the only ones a derivation may compare with the arm
-//! list.
+//! A literal appearing in a predicate is a *candidate*, not a member of its
+//! denotation. `!MethodName.eq("excluded")` mentions `excluded` and rejects it;
+//! a contradiction mentions names it cannot accept. Collecting literals
+//! directly reports an excluded operation as claimed, and then reports a
+//! handler for it as unimplemented - a finding manufactured by the reader.
+//!
+//! The algorithm is therefore two steps: collect finite candidates, evaluate
+//! the complete predicate for each, keep the proven ones.
 //!
 //! ## What it refuses
 //!
+//! - A name under a negation: it is a candidate that fails the evaluation.
 //! - An enumerated prefix: a prefix claims a set this function cannot name, so
-//!   it contributes nothing here and the domain is marked partial instead.
+//!   it contributes no candidate and the domain is marked partial instead.
 //! - A duplicated name: the first occurrence is kept, so the record reads like
 //!   the source.
 
-use super::Predicate;
+use super::{Evaluate, Evaluation, Predicate};
 
-/// The exact method names a form claims.
+/// The method names a form provably accepts.
 pub fn Fn(Form:&Predicate::Enum) -> Vec<String> {
-	let mut Names:Vec<String> = Vec::new();
+	let mut Candidates:Vec<String> = Vec::new();
 
-	Collect(Form, &mut Names);
+	Collect(Form, &mut Candidates);
 
-	Names
+	Candidates
+		.into_iter()
+		.filter(|Name| Evaluate::Fn(Form, Name) == Evaluation::Enum::True)
+		.collect()
 }
 
-/// Collect the exact leaves of one form.
+/// Collect the string literals one form mentions, wherever they sit.
 ///
 /// Implementation detail: `Collect` is private and used by `Fn` alone.
 fn Collect(Form:&Predicate::Enum, Names:&mut Vec<String>) {

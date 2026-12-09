@@ -1,0 +1,47 @@
+#![allow(non_snake_case, non_camel_case_types, non_upper_case_globals)]
+
+//! # ObservationMain: publish one Track observation
+//!
+//! ## What this is
+//!
+//! A local command: derive Mountain's Track model from a checkout and write it
+//! as an export.
+//!
+//! ## Why it exists
+//!
+//! The export is a separate act from the build. `Build.rs` materialises local
+//! code into `OUT_DIR` and nothing else; publishing an observation that another
+//! Element will ingest is a decision, made by a person or a parent build, with
+//! a path in hand.
+//!
+//! ## What it refuses
+//!
+//! - A default path: both the root and the destination are required, so an
+//!   export never lands somewhere unstated.
+//! - A partial model: a derivation error is reported, and nothing is written.
+//!
+//! Usage: `cargo run -p Macro --bin ObservationMain -- <MountainRoot> <Out>`
+
+use std::path::Path;
+
+/// Derive and write one observation.
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let Arguments:Vec<String> = std::env::args().skip(1).collect();
+
+	let [Root, Out] = Arguments.as_slice() else {
+		return Err("usage: ObservationMain <MountainRoot> <OutPath>".into());
+	};
+
+	let Root = Path::new(Root);
+
+	let Model =
+		Macro::Track::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
+
+	let Text = Macro::Track::Observation::Fn(Root, &Model)?;
+
+	std::fs::write(Out, format!("{Text}\n"))?;
+
+	println!("{Out}: {} bindings", Model.Provider.len() + Model.Delegate.len());
+
+	Ok(())
+}

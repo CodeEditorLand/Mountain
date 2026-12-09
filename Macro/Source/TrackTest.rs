@@ -27,9 +27,14 @@ use std::{
 
 use crate::Track::{
 	Derive,
+	Domain,
 	Emit,
+	Enumeration,
 	Evaluate,
 	Evaluation,
+	Exact,
+	Extraction,
+	Forms,
 	Predicate,
 	Provider,
 	Record,
@@ -100,7 +105,9 @@ fn states_the_registration_predicate_as_a_conjunction() {
 		])
 	);
 
-	assert!(LanguageFeatures.Partial);
+	assert!(LanguageFeatures.Extraction);
+
+	assert!(!LanguageFeatures.Enumeration);
 
 	assert_eq!(
 		Evaluate::Fn(&LanguageFeatures.Predicate, "register_hover_provider"),
@@ -164,16 +171,27 @@ fn reports_the_findings_it_can_prove() {
 		assert!(
 			Each.Kind == "Unimplemented"
 				|| Each.Kind == "Unclaimed"
-				|| Each.Kind == "Unchecked",
+				|| Each.Kind == "NoLocalCheckObserved"
+				|| Each.Kind == "Shadowed"
+				|| Each.Kind == "Unresolved",
 			"unknown finding kind: {}",
 			Each.Kind
 		);
 	}
 
+	let Reachability:Vec<String> = Model
+		.Finding
+		.iter()
+		.filter(|Each| Each.Kind == "Shadowed" || Each.Kind == "Unresolved")
+		.map(|Each| format!("{}:{}:{}", Each.Kind, Each.Domain, Each.Subject))
+		.collect();
+
+	assert!(Reachability.is_empty(), "{Reachability:#?}");
+
 	let Unchecked:Vec<&str> = Model
 		.Finding
 		.iter()
-		.filter(|Each| Each.Kind == "Unchecked")
+		.filter(|Each| Each.Kind == "NoLocalCheckObserved")
 		.map(|Each| Each.Subject.as_str())
 		.collect();
 
@@ -185,16 +203,17 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 	let Model = Model();
 
 	for Each in &Model.Domain {
-		match Each.Partial {
-			true => {
+		match Each.Extraction {
+			true => {},
+
+			false => {
 				assert!(
 					Each.Unclaimed.is_empty(),
-					"{} has a partial predicate and an unclaimed list",
+					"{} was not fully read and must not report an unclaimed \
+					 handler",
 					Each.Name
-				)
+				);
 			},
-
-			false => {},
 		}
 	}
 }
@@ -202,7 +221,7 @@ fn does_not_report_a_defect_from_a_partial_predicate() {
 #[test]
 fn emits_valid_rust_with_every_registration() {
 	let Text = match Emit::Fn(&Root()) {
-		Ok(Each) => Each,
+		Ok(Each) => Each.Text,
 
 		Err(Each) => panic!("the emission must succeed:\n{Each}"),
 	};
@@ -229,7 +248,26 @@ fn reproduces_identically_on_unchanged_input() {
 
 	let Second = Emit::Fn(&Root()).expect("the second emission must succeed");
 
-	assert_eq!(First, Second);
+	assert_eq!(First.Text, Second.Text);
+
+	assert_eq!(First.Input, Second.Input);
+
+	// Every file the derivation reads must be declared, or the build serves a
+	// stale model after a change to one of them.
+	for Each in [
+		"Source/Track/Effect/CreateEffectForRequest.rs",
+		"Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs",
+		"Source/RPC/CocoonService.rs",
+		"Source/RPC/CocoonService/FileSystem/Stat.rs",
+		"Source/Environment/FileSystemProvider/ReadOperations.rs",
+		"Source/IPC/WindServiceHandlers/FileSystem/Native/FileStatNative.rs",
+		"Source/IPC/WindServiceHandlers/FileSystem/Managed/FileStat.rs",
+	] {
+		assert!(
+			First.Input.iter().any(|One| One == Each),
+			"the derivation reads `{Each}` and must declare it"
+		);
+	}
 }
 
 #[test]
@@ -450,21 +488,21 @@ fn keeps_the_stat_realisations_distinct() {
 	// The native wire path inspects the link and does not consult the policy.
 	assert_eq!(Find("NativeIPC").Link, "InspectLink");
 
-	assert_eq!(Find("NativeIPC").Authority, "Unchecked");
+	assert_eq!(Find("NativeIPC").Authority, "NoLocalCheckObserved");
 
 	assert_eq!(Find("NativeIPC").Representation, "IStat");
 
 	// The Cocoon RPC path follows the link and does not consult the policy.
 	assert_eq!(Find("CocoonRPC").Link, "FollowTarget");
 
-	assert_eq!(Find("CocoonRPC").Authority, "Unchecked");
+	assert_eq!(Find("CocoonRPC").Authority, "NoLocalCheckObserved");
 
 	assert_eq!(Find("CocoonRPC").Representation, "StatResponse");
 
 	// The Common reader follows the link, identifies it, and checks authority.
 	assert_eq!(Find("CommonReader").Link, "FollowAndIdentifyLink");
 
-	assert_eq!(Find("CommonReader").Authority, "Checked");
+	assert_eq!(Find("CommonReader").Authority, "CheckObserved");
 
 	assert_eq!(Find("CommonReader").Representation, "CommonDTO");
 
@@ -525,4 +563,284 @@ fn derives_the_cocoon_delegation_surface() {
 	assert_eq!(Dispatch.Kind, "Dispatcher");
 
 	assert_eq!(Dispatch.Call, "GenericRequest::Dispatcher::Fn(self, request)");
+}
+
+/// One expression, parsed.
+fn Expression(Text:&str) -> syn::Expr {
+	syn::parse_str::<syn::Expr>(Text).expect("the fixture must parse")
+}
+
+#[test]
+fn accepts_a_prefix_on_the_method_binding() {
+	assert_eq!(
+		Forms::Fn(&Expression(r#"MethodName.starts_with("register_")"#)),
+		Predicate::Enum::Prefix("register_".to_string())
+	);
+}
+
+#[test]
+fn refuses_a_prefix_on_another_receiver() {
+	// The receiver decides whether the claim is about the incoming method. A
+	// reader that ignored it would record a claim about some other value.
+	assert!(matches!(
+		Forms::Fn(&Expression(r#"Other.starts_with("register_")"#)),
+		Predicate::Enum::Unsupported(_)
+	));
+}
+
+#[test]
+fn refuses_a_prefix_with_the_wrong_arity() {
+	assert!(matches!(
+		Forms::Fn(&Expression(r#"MethodName.starts_with("a", "b")"#)),
+		Predicate::Enum::Unsupported(_)
+	));
+}
+
+#[test]
+fn refuses_a_match_whose_wildcard_accepts() {
+	// `_ => true` makes the predicate accept every method; recording only the
+	// literal would understate the claim.
+	assert!(matches!(
+		Forms::Fn(&Expression(
+			r#"match MethodName { "known" => true, _ => true }"#
+		)),
+		Predicate::Enum::Unsupported(_)
+	));
+}
+
+#[test]
+fn reads_a_match_whose_wildcard_rejects() {
+	assert_eq!(
+		Forms::Fn(&Expression(
+			r#"match MethodName { "known" => true, _ => false }"#
+		)),
+		Predicate::Enum::Any(vec![Predicate::Enum::Exact("known".to_string())])
+	);
+}
+
+#[test]
+fn keeps_only_the_names_the_predicate_proves() {
+	// `excluded` is mentioned and rejected; reporting it would manufacture an
+	// "unimplemented" finding for a name the predicate never accepts.
+	let Form = Predicate::Enum::All(vec![
+		Predicate::Enum::Exact("kept".to_string()),
+		Predicate::Enum::Not(Box::new(Predicate::Enum::Exact(
+			"excluded".to_string(),
+		))),
+	]);
+
+	assert_eq!(Exact::Fn(&Form), vec!["kept".to_string()]);
+}
+
+#[test]
+fn a_negated_comparison_claims_nothing() {
+	// vectors.json: `MethodName != "excluded"` has no accepted exact claim for
+	// `excluded`. The form is not read, so nothing is claimed.
+	let Expression = Expression(r#"MethodName != "excluded""#);
+
+	assert!(matches!(Forms::Fn(&Expression), Predicate::Enum::Unsupported(_)));
+
+	assert!(Exact::Fn(&Forms::Fn(&Expression)).is_empty());
+}
+
+#[test]
+fn a_contradiction_accepts_nothing() {
+	// vectors.json: `MethodName == "a" && MethodName == "b"` accepts no name,
+	// so neither literal may be reported as claimed.
+	let Form =
+		Forms::Fn(&Expression(r#"MethodName == "a" && MethodName == "b""#));
+
+	assert!(Exact::Fn(&Form).is_empty());
+}
+
+#[test]
+fn a_prefix_rejects_a_name_it_does_not_cover() {
+	// vectors.json: for `starts_with("register_")`, `dispose` is not a member
+	// and the set is not finite - two different answers to two questions.
+	let Form = Forms::Fn(&Expression(r#"MethodName.starts_with("register_")"#));
+
+	assert_eq!(Evaluate::Fn(&Form, "dispose"), Evaluation::Enum::False);
+
+	assert!(Extraction::Fn(&Form));
+
+	assert!(!Enumeration::Fn(&Form));
+}
+
+#[test]
+fn reads_the_registration_table_as_the_declared_operations() {
+	let Model = Model();
+
+	let LanguageFeatures = Model
+		.Domain
+		.iter()
+		.find(|Each| Each.Name == "LanguageFeatures")
+		.expect("LanguageFeatures must be a domain");
+
+	// The table is the declaration; an absent match is not a missing
+	// implementation.
+	assert_eq!(LanguageFeatures.Operation.len(), 34);
+
+	assert!(LanguageFeatures.Unclaimed.is_empty());
+}
+
+/// One domain, for a reachability fixture.
+fn Fixture(
+	Name:&str,
+	Order:u32,
+	Declining:bool,
+	Claim:&str,
+	Operation:&str,
+) -> Domain::Struct {
+	Domain::Struct {
+		Name:Name.to_string(),
+
+		Order,
+
+		Declining,
+
+		Predicate:Predicate::Enum::Exact(Claim.to_string()),
+
+		Operation:vec![Operation.to_string()],
+
+		Extraction:true,
+
+		Enumeration:true,
+
+		Unimplemented:Vec::new(),
+
+		Unclaimed:Vec::new(),
+	}
+}
+
+#[test]
+fn a_later_arm_is_shadowed_by_an_earlier_claim() {
+	let Domains = vec![
+		Fixture("First", 0, false, "shared", "shared"),
+		Fixture("Second", 1, false, "other", "shared"),
+	];
+
+	let Rows = crate::Track::Reachability::Fn(&Domains);
+
+	assert_eq!(Rows.len(), 1);
+
+	assert_eq!(Rows[0].State, "Shadowed");
+
+	assert_eq!(Rows[0].By, "First");
+}
+
+#[test]
+fn a_declining_domain_never_shadows() {
+	let Domains = vec![
+		Fixture("First", 0, true, "shared", "shared"),
+		Fixture("Second", 1, false, "other", "shared"),
+	];
+
+	assert!(crate::Track::Reachability::Fn(&Domains).is_empty());
+}
+
+#[test]
+fn an_unreadable_earlier_claim_leaves_reachability_unresolved() {
+	let mut First = Fixture("First", 0, false, "shared", "shared");
+
+	First.Predicate =
+		Predicate::Enum::Unsupported("Gate::Enabled::Fn()".to_string());
+
+	let Domains = vec![First, Fixture("Second", 1, false, "other", "shared")];
+
+	let Rows = crate::Track::Reachability::Fn(&Domains);
+
+	assert_eq!(Rows.len(), 1);
+
+	assert_eq!(Rows[0].State, "Unresolved");
+}
+
+#[test]
+fn the_dispatch_chain_shadows_nothing() {
+	// Every arm in this tree is reachable from the chain: no earlier domain
+	// claims a later domain's operation without declining. An empty list means
+	// no shadowing was found, not that reachability was proven for every arm.
+	let Model = Model();
+
+	let Rows:Vec<String> = Model
+		.Finding
+		.iter()
+		.filter(|Each| Each.Kind == "Shadowed" || Each.Kind == "Unresolved")
+		.map(|Each| format!("{}:{}:{}", Each.Kind, Each.Domain, Each.Subject))
+		.collect();
+
+	assert!(Rows.is_empty(), "{Rows:#?}");
+}
+
+#[test]
+fn publishes_the_observation() {
+	let Model = Model();
+
+	let Text = crate::Track::Observation::Fn(&Root(), &Model)
+		.expect("the observation must serialise");
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&Text).expect("the observation must be JSON");
+
+	assert_eq!(Value["Schema"], "TrackObservation/v1");
+
+	assert_eq!(Value["Input"].as_array().unwrap().len(), Model.Input.len());
+
+	assert_eq!(Value["Domain"].as_array().unwrap().len(), 27);
+
+	assert_eq!(Value["Binding"].as_array().unwrap().len(), 34 + 120);
+
+	// Every input carries a content digest, so a consumer can tell whether the
+	// observation still describes the tree it was taken from.
+	for Each in Value["Input"].as_array().unwrap() {
+		assert_eq!(Each["Digest"].as_str().unwrap().len(), 64);
+	}
+
+	// The two atoms that stat without a local check are the export's demands.
+	assert_eq!(Value["Demand"].as_array().unwrap().len(), 2);
+
+	// The IStat key set is derived from the encoder, so a consumer can tell a
+	// key mismatch from a value mismatch.
+	assert_eq!(
+		Value["Representation"]["IStat"]["Field"],
+		serde_json::json!(["type", "size", "mtime", "ctime"])
+	);
+}
+
+#[test]
+fn resolves_the_upstream_identity_of_each_registration() {
+	// The pinned Editor is a sibling checkout, not a build input: a build
+	// without it cannot answer this question, and says so instead of guessing.
+	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
+
+	if !Editor.join(crate::Protocol::Capability::SURFACE).exists() {
+		return;
+	}
+
+	let Rows = match crate::Protocol::Capability::Fn(&Editor, &Model().Provider) {
+		Ok(Each) => Each,
+
+		Err(Each) => panic!("the surface must be readable:\n{}", Each.join("\n")),
+	};
+
+	assert_eq!(Rows.len(), 34);
+
+	let Find = |Kind:&str| {
+		Rows.iter()
+			.find(|Each| Each.Kind == Kind)
+			.unwrap_or_else(|| panic!("{Kind} must be a registration"))
+	};
+
+	// The method is read from the source, not assembled from the kind.
+	assert_eq!(Find("Hover").Api.as_deref(), Some("registerHoverProvider"));
+
+	assert_eq!(
+		Find("Completion").Api.as_deref(),
+		Some("registerCompletionItemProvider")
+	);
+
+	assert!(Find("Hover").Evidence.as_deref().unwrap().contains("extHost.api.impl.ts"));
+
+	let Resolved = Rows.iter().filter(|Each| Each.Api.is_some()).count();
+
+	assert!(Resolved >= 30, "only {Resolved} of 34 resolved to an upstream API");
 }

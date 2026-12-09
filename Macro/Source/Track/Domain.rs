@@ -40,8 +40,11 @@ pub struct Struct {
 	/// The operations its `CreateEffect` implements.
 	pub Operation:Vec<String>,
 
-	/// Whether the accepted set cannot be enumerated from the predicate.
-	pub Partial:bool,
+	/// Whether every part of the predicate was read.
+	pub Extraction:bool,
+
+	/// Whether the accepted set can be listed from the predicate alone.
+	pub Enumeration:bool,
 
 	/// Claimed exactly, but with no handler arm.
 	pub Unimplemented:Vec<String>,

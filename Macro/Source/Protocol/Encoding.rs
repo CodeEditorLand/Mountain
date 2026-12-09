@@ -1,0 +1,101 @@
+//! # Protocol::Encoding: the keys one wire representation emits
+//!
+//! ## What this is
+//!
+//! The object keys of the VS Code `IStat` encoder, read from its source.
+//!
+//! ## Why it exists
+//!
+//! A consumer that decodes `IStat` depends on the key set, and the key set is
+//! only stated inside the encoder. Reading it makes the shape a derived fact
+//! rather than something a reader of the JavaScript side has to assume - and it
+//! separates a key mismatch from a value mismatch, which are different defects
+//! with different repairs.
+//!
+//! ## What it refuses
+//!
+//! - An assumed key set: only the keys the source states are reported.
+//! - A silent empty answer: an encoder with no readable keys is an error, not
+//!   an empty list.
+//! - A depth limit: the body of a `json!` invocation nests its object inside a
+//!   group, so the scan descends into groups rather than reading one flat list.
+
+use std::path::Path;
+
+/// The encoder, relative to Mountain's root.
+pub const SOURCE:&str =
+	"Source/IPC/WindServiceHandlers/Utilities/MetadataEncoding.rs";
+
+/// The keys the encoder emits, in source order.
+pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
+	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
+
+	let mut Keys:Vec<String> = Vec::new();
+
+	syn::visit::Visit::visit_file(&mut Found { Keys:&mut Keys }, &Parsed);
+
+	match Keys.is_empty() {
+		true => Err(vec![format!("`{SOURCE}` states no key")]),
+
+		false => Ok(Keys),
+	}
+}
+
+/// The keys a walk collects.
+struct Found<'a> {
+	Keys:&'a mut Vec<String>,
+}
+
+impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
+	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
+		let Tokens:Vec<proc_macro2::TokenTree> =
+			Node.mac.tokens.clone().into_iter().collect();
+
+		Keys(&Tokens, self.Keys);
+
+		syn::visit::visit_expr_macro(self, Node);
+	}
+}
+
+/// Collect `"key":` pairs at any depth.
+fn Keys(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
+	let mut Index = 0;
+
+	while Index < Tokens.len() {
+		match &Tokens[Index] {
+			proc_macro2::TokenTree::Group(Group) => {
+				let Inner:Vec<proc_macro2::TokenTree> =
+					Group.stream().into_iter().collect();
+
+				Keys(&Inner, Out);
+			},
+
+			proc_macro2::TokenTree::Literal(Literal) => {
+				let Text = Literal.to_string();
+
+				let Colon = matches!(
+					Tokens.get(Index + 1),
+
+					Some(proc_macro2::TokenTree::Punct(Punct)) if Punct.as_char() == ':'
+				);
+
+				match (
+					Colon,
+					Text.len() > 1,
+					Text.starts_with('"'),
+					Text.ends_with('"'),
+				) {
+					(true, true, true, true) => {
+						Out.push(Text[1..Text.len() - 1].to_string());
+					},
+
+					_ => {},
+				}
+			},
+
+			_ => {},
+		}
+
+		Index += 1;
+	}
+}

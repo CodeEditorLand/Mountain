@@ -35,4 +35,11 @@ pub struct Struct {
 
 	/// The delegation surface of the Cocoon service.
 	pub Delegate:Vec<crate::Protocol::Delegate::Struct>,
+
+	/// Every file the derivation read, relative to Mountain's root.
+	///
+	/// The build script turns this into `cargo:rerun-if-changed` directives. A
+	/// derivation that reads a file it does not declare is a stale model
+	/// waiting for a rebuild that never comes.
+	pub Input:Vec<String>,
 }
