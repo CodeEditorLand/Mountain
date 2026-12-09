@@ -465,14 +465,73 @@ pub fn Fn(
 
 	let Priority = match crate::Protocol::Priority::Fn(Root) {
 		Ok(Each) => {
-			json!(Each
-				.iter()
-				.map(|One| json!({ "Method": One.Method, "Lane": One.Lane }))
-				.collect::<Vec<_>>())
+			json!(
+				Each.iter()
+					.map(
+						|One| json!({ "Method": One.Method, "Lane": One.Lane })
+					)
+					.collect::<Vec<_>>()
+			)
 		},
 
 		Err(_) => json!({ "State": "Unavailable" }),
 	};
+
+	// The reconciliations are published as data; these say they are outstanding
+	// work, so a consumer reads a request rather than a table to interpret.
+	match Channel["Declared"].as_u64() {
+		Some(Declared) => {
+			let Dispatched = Dispatch["Count"].as_u64().unwrap_or(0);
+
+			Demand.push(json!({
+				"Family": "Protocol.Wire",
+				"Key": "Channel/*",
+				"Reason": format!(
+					"{Dispatched} dispatch arms against {Declared} declared channels: the two sets are not reconciled and which side is authoritative is a product decision"
+				),
+			}));
+		},
+
+		None => {},
+	}
+
+	match Event["Undeclared"].as_array() {
+		Some(Undeclared) => {
+			let Emitted = Event["Emitted"].as_u64().unwrap_or(0);
+
+			let Declared = Event["Declared"].as_u64().unwrap_or(0);
+
+			Demand.push(json!({
+				"Family": "Protocol.Event",
+				"Key": "SkyEvent/*",
+				"Reason": format!(
+					"{Declared} declared and {Emitted} emitted: {} emitted without a declaration and {} declared without an emission, so the two surfaces are not reconciled",
+
+					Undeclared.len(),
+
+					Event["Unemitted"].as_array().map(|Each| Each.len()).unwrap_or(0)
+				),
+			}));
+		},
+
+		None => {},
+	}
+
+	match Priority.as_array() {
+		Some(Lanes) => {
+			Demand.push(json!({
+				"Family": "Operation.Scheduling",
+				"Key": "EchoAction.Priority/*",
+				"Reason": format!(
+					"{} explicit lanes; every other Track operation takes `Normal` by fallthrough, which is a scheduling decision made by omission",
+
+					Lanes.len()
+				),
+			}));
+		},
+
+		None => {},
+	}
 
 	let Value = json!({
 		"Schema": SCHEMA,

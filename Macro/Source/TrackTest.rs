@@ -799,9 +799,9 @@ fn publishes_the_observation() {
 		assert_eq!(Each["Digest"].as_str().unwrap().len(), 64);
 	}
 
-	// The two atoms that stat without a local check, plus the single demand
-	// saying no upstream was supplied, are the export's demands.
-	assert_eq!(Value["Demand"].as_array().unwrap().len(), 3);
+	// Two unchecked stat atoms, the single "no upstream supplied" demand, and
+	// the three unreconciled families that need no upstream at all.
+	assert_eq!(Value["Demand"].as_array().unwrap().len(), 6);
 
 	// The IStat key set is derived from the encoder, so a consumer can tell a
 	// key mismatch from a value mismatch.
