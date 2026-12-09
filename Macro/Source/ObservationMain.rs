@@ -28,8 +28,16 @@ use std::path::Path;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Arguments:Vec<String> = std::env::args().skip(1).collect();
 
-	let [Root, Out] = Arguments.as_slice() else {
-		return Err("usage: ObservationMain <MountainRoot> <OutPath>".into());
+	let (Root, Out, Upstream) = match Arguments.as_slice() {
+		[Root, Out] => (Root, Out, None),
+
+		[Root, Out, Upstream] => (Root, Out, Some(Path::new(Upstream))),
+
+		_ => {
+			return Err("usage: ObservationMain <MountainRoot> <OutPath> \
+			            [<EditorRoot>]"
+				.into());
+		},
 	};
 
 	let Root = Path::new(Root);
@@ -37,7 +45,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Model =
 		Macro::Track::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
 
-	let Text = Macro::Track::Observation::Fn(Root, &Model)?;
+	let Text = Macro::Track::Observation::Fn(Root, &Model, Upstream)?;
 
 	std::fs::write(Out, format!("{Text}\n"))?;
 

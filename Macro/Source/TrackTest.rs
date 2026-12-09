@@ -686,9 +686,13 @@ fn reads_the_registration_table_as_the_declared_operations() {
 /// One domain, for a reachability fixture.
 fn Fixture(
 	Name:&str,
+
 	Order:u32,
+
 	Declining:bool,
+
 	Claim:&str,
+
 	Operation:&str,
 ) -> Domain::Struct {
 	Domain::Struct {
@@ -775,7 +779,7 @@ fn the_dispatch_chain_shadows_nothing() {
 fn publishes_the_observation() {
 	let Model = Model();
 
-	let Text = crate::Track::Observation::Fn(&Root(), &Model)
+	let Text = crate::Track::Observation::Fn(&Root(), &Model, None)
 		.expect("the observation must serialise");
 
 	let Value:serde_json::Value =
@@ -795,8 +799,9 @@ fn publishes_the_observation() {
 		assert_eq!(Each["Digest"].as_str().unwrap().len(), 64);
 	}
 
-	// The two atoms that stat without a local check are the export's demands.
-	assert_eq!(Value["Demand"].as_array().unwrap().len(), 2);
+	// The two atoms that stat without a local check, plus the single demand
+	// saying no upstream was supplied, are the export's demands.
+	assert_eq!(Value["Demand"].as_array().unwrap().len(), 3);
 
 	// The IStat key set is derived from the encoder, so a consumer can tell a
 	// key mismatch from a value mismatch.
@@ -816,10 +821,13 @@ fn resolves_the_upstream_identity_of_each_registration() {
 		return;
 	}
 
-	let Rows = match crate::Protocol::Capability::Fn(&Editor, &Model().Provider) {
+	let Rows = match crate::Protocol::Capability::Fn(&Editor, &Model().Provider)
+	{
 		Ok(Each) => Each,
 
-		Err(Each) => panic!("the surface must be readable:\n{}", Each.join("\n")),
+		Err(Each) => {
+			panic!("the surface must be readable:\n{}", Each.join("\n"))
+		},
 	};
 
 	assert_eq!(Rows.len(), 34);
@@ -838,9 +846,186 @@ fn resolves_the_upstream_identity_of_each_registration() {
 		Some("registerCompletionItemProvider")
 	);
 
-	assert!(Find("Hover").Evidence.as_deref().unwrap().contains("extHost.api.impl.ts"));
+	assert!(
+		Find("Hover")
+			.Evidence
+			.as_deref()
+			.unwrap()
+			.contains("extHost.api.impl.ts")
+	);
 
 	let Resolved = Rows.iter().filter(|Each| Each.Api.is_some()).count();
 
-	assert!(Resolved >= 30, "only {Resolved} of 34 resolved to an upstream API");
+	assert!(
+		Resolved >= 30,
+		"only {Resolved} of 34 resolved to an upstream API"
+	);
+}
+
+#[test]
+fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
+	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
+
+	if !Editor.join(crate::Protocol::Capability::SURFACE).exists() {
+		return;
+	}
+
+	let Text = crate::Track::Observation::Fn(&Root(), &Model(), Some(&Editor))
+		.expect("the observation must serialise");
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&Text).expect("the observation must be JSON");
+
+	let Hover = Value["Binding"]
+		.as_array()
+		.unwrap()
+		.iter()
+		.find(|Each| Each["Wire"] == "register_hover_provider")
+		.expect("the hover registration must be exported");
+
+	assert_eq!(Hover["Semantic"], "registerHoverProvider");
+
+	// What was searched for and not found is stated, not left as an absence.
+	let Lookup = Value["Lookup"].as_array().unwrap();
+
+	assert_eq!(Lookup.len(), 1);
+
+	assert!(
+		Lookup[0]["Query"]
+			.as_array()
+			.unwrap()
+			.iter()
+			.any(|Each| Each == "InlineEditProvider")
+	);
+
+	assert_eq!(Lookup[0]["Found"], false);
+
+	assert!(
+		Hover["Evidence"].as_str().unwrap().contains("extHost.api.impl.ts")
+	);
+
+	// Without the upstream the export says so, rather than omitting the rows.
+	let Bare:serde_json::Value = serde_json::from_str(
+		&crate::Track::Observation::Fn(&Root(), &Model(), None)
+			.expect("the bare observation must serialise"),
+	)
+	.expect("the bare observation must be JSON");
+
+	assert!(
+		Bare["Demand"]
+			.as_array()
+			.unwrap()
+			.iter()
+			.any(|Each| Each["Family"] == "Protocol.Capability")
+	);
+}
+
+#[test]
+fn states_the_codec_a_registration_accepts() {
+	let Keys = match crate::Protocol::Codec::Fn(&Root()) {
+		Ok(Each) => Each,
+
+		Err(Each) => panic!("the codec must be readable:\n{}", Each.join("\n")),
+	};
+
+	// The handler's own reads, not a guess from the wire name.
+	for Each in ["handle", "language_selector", "extension_id", "options"] {
+		assert!(Keys.iter().any(|One| One == Each), "the codec omits `{Each}`");
+	}
+
+	let Text = crate::Track::Observation::Fn(&Root(), &Model(), None)
+		.expect("the observation must serialise");
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&Text).expect("the observation must be JSON");
+
+	let Row = Value["Binding"]
+		.as_array()
+		.unwrap()
+		.iter()
+		.find(|Each| Each["Wire"] == "register_hover_provider")
+		.expect("the hover registration must be exported");
+
+	assert_eq!(
+		Row["Codec"],
+		serde_json::json!([
+			"handle",
+			"language_selector",
+			"extension_id",
+			"options"
+		])
+	);
+
+	// The handler is named by symbol *and* by the file revision it was read
+	// from, so a moved tree is a mismatch rather than a silent claim.
+	assert!(
+		Row["HandlerSource"]["Path"]
+			.as_str()
+			.unwrap()
+			.ends_with("LanguageFeatures.rs")
+	);
+
+	assert_eq!(Row["HandlerSource"]["Digest"].as_str().unwrap().len(), 64);
+
+	// No domain claims a provider unregistration, so the lifetime is the
+	// process, not the registration.
+	assert_eq!(Value["Lifetime"]["Disposal"], "Process");
+}
+
+#[test]
+fn inventories_the_static_values_of_a_file() {
+	let Rows = match crate::Protocol::Literal::Fn(
+		&Root(),
+		crate::Protocol::Codec::SOURCE,
+	) {
+		Ok(Each) => Each,
+
+		Err(Each) => panic!("the file must be readable:\n{}", Each.join("\n")),
+	};
+
+	// The registration table's wire names are literals with an external
+	// contract; the inventory finds them, with the declaration that owns them.
+	let Wires = Rows
+		.iter()
+		.filter(|Each| {
+			Each.Value.starts_with("register_")
+				&& Each.Value.ends_with("_provider")
+		})
+		.count();
+
+	assert_eq!(Wires, 34);
+
+	assert!(
+		Rows.iter().any(|Each| Each.Kind == "Str" && Each.Value == "options")
+	);
+
+	assert!(Rows.iter().all(|Each| !Each.Owner.is_empty() && Each.Line > 0));
+}
+
+#[test]
+fn compares_the_wire_set_with_the_caller() {
+	if !Root().join(crate::Protocol::Contract::SOURCE).exists() {
+		return;
+	}
+
+	let (MountainOnly, CallerOnly) =
+		match crate::Protocol::Contract::Fn(&Root(), &Model().Provider) {
+			Ok(Each) => Each,
+
+			Err(Each) => {
+				panic!("the contract must be readable:\n{}", Each.join("\n"))
+			},
+		};
+
+	// The two tables are compared as sets, so a name either side declares and
+	// the other does not is reported rather than assumed away.
+	assert_eq!(MountainOnly.len() + CallerOnly.len(), {
+		let Declared = crate::Protocol::Contract::Declared(&Root())
+			.expect("the caller must declare wires");
+
+		let Ours:std::collections::BTreeSet<String> =
+			Model().Provider.iter().map(|Each| Each.Wire.clone()).collect();
+
+		Ours.symmetric_difference(&Declared).count()
+	});
 }

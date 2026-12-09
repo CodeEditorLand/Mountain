@@ -29,7 +29,15 @@ pub mod Delegate;
 
 pub mod Capability;
 
+pub mod Channel;
+
+pub mod Codec;
+
+pub mod Contract;
+
 pub mod Encoding;
+
+pub mod Literal;
 
 pub mod Realization;
 

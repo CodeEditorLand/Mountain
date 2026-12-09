@@ -32,7 +32,11 @@ use super::Record;
 pub const SCHEMA:&str = "TrackObservation/v1";
 
 /// One model as an export.
-pub fn Fn(Root:&Path, Model:&Record::Struct) -> Result<String, String> {
+pub fn Fn(
+	Root:&Path,
+	Model:&Record::Struct,
+	Upstream:Option<&Path>,
+) -> Result<String, String> {
 	let Input = Model
 		.Input
 		.iter()
@@ -69,13 +73,104 @@ pub fn Fn(Root:&Path, Model:&Record::Struct) -> Result<String, String> {
 
 	let mut Binding:Vec<Value> = Vec::new();
 
+	// The upstream identity is resolved only when the caller names the pinned
+	// Editor: a build without it cannot answer, and says so instead of
+	// guessing.
+	let Capability = match Upstream {
+		Some(Editor) => {
+			Some(
+				crate::Protocol::Capability::Fn(Editor, &Model.Provider)
+					.map_err(|Each| Each.join("\n"))?,
+			)
+		},
+
+		None => None,
+	};
+
+	let mut Shape:Vec<Value> = Vec::new();
+
+	// The codec is what the handler actually reads, so a binding states both
+	// what it represents and what it accepts.
+	let Codec =
+		crate::Protocol::Codec::Fn(Root).map_err(|Each| Each.join("\n"))?;
+
+	// The handler's own file and digest: a binding that names a symbol without
+	// the revision it was read from cannot be checked after the tree moves.
+	let HandlerSource = {
+		let Path = Root.join(crate::Protocol::Codec::SOURCE);
+
+		let Bytes = std::fs::read(&Path)
+			.map_err(|Each| format!("{}: {Each}", Path.display()))?;
+
+		json!({
+			"Path": crate::Protocol::Codec::SOURCE,
+			"Digest": Digest(&Bytes),
+		})
+	};
+
 	for Each in &Model.Provider {
-		Binding.push(json!({
+		let Resolved = Capability
+			.as_ref()
+			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire));
+
+		let mut Row = json!({
 			"Namespace": "Track.Registration",
 			"Wire": Each.Wire,
 			"Operation": Each.Provider,
 			"Handler": Each.Realization,
-		}));
+			"HandlerSource": &HandlerSource,
+			"Codec": &Codec,
+		});
+
+		match Resolved {
+			Some(Found) => {
+				Row["Semantic"] = json!(Found.Api);
+
+				Row["Evidence"] = json!(Found.Evidence);
+
+				match (&Found.Api, Upstream) {
+					(Some(Method), Some(Editor)) => {
+						match crate::Protocol::Capability::Parameter(
+							Editor, Method,
+						) {
+							Ok(Parameter) => {
+								// The wire forwards a selector, a provider, the
+								// extension and an options bag. Anything beyond
+								// the first two has to travel inside `options`,
+								// which this derivation cannot establish.
+								match Parameter.len() > 2 {
+									true => {
+										Shape.push(json!({
+											"Family": "Protocol.Capability.Shape",
+											"Key": format!("Track.Registration/{}", Each.Wire),
+											"Reason": format!(
+												"`{Method}` declares {} parameters ({}); the wire carries selector and provider, so the remainder is qualified only if the extension host places it in `options`",
+
+												Parameter.len(),
+
+												Parameter.join(", ")
+											),
+										}));
+									},
+
+									false => {},
+								}
+
+								Row["Parameter"] = json!(Parameter);
+							},
+
+							Err(_) => {},
+						}
+					},
+
+					_ => {},
+				}
+			},
+
+			None => {},
+		}
+
+		Binding.push(Row);
 	}
 
 	for Each in &Model.Delegate {
@@ -104,6 +199,8 @@ pub fn Fn(Root:&Path, Model:&Record::Struct) -> Result<String, String> {
 
 	let mut Demand:Vec<Value> = Vec::new();
 
+	Demand.extend(Shape);
+
 	for Each in &Model.Finding {
 		match Each.Kind.as_str() {
 			"NoLocalCheckObserved" => {
@@ -126,6 +223,32 @@ pub fn Fn(Root:&Path, Model:&Record::Struct) -> Result<String, String> {
 		}
 	}
 
+	match &Capability {
+		Some(Rows) => {
+			for Each in Rows {
+				match Each.Api.is_none() {
+					true => {
+						Demand.push(json!({
+							"Family": "Protocol.Capability",
+							"Key": format!("Track.Registration/{}", Each.Wire),
+							"Reason": "no unique upstream extension-API method was found for this provider kind",
+						}));
+					},
+
+					false => {},
+				}
+			}
+		},
+
+		None => {
+			Demand.push(json!({
+				"Family": "Protocol.Capability",
+				"Key": "Track.Registration/*",
+				"Reason": "the pinned Editor was not supplied, so no registration was reconciled against its upstream API",
+			}));
+		},
+	}
+
 	let Representation = match crate::Protocol::Encoding::Fn(Root) {
 		Ok(Each) => {
 			json!({
@@ -139,12 +262,136 @@ pub fn Fn(Root:&Path, Model:&Record::Struct) -> Result<String, String> {
 		Err(Each) => return Err(Each.join("\n")),
 	};
 
+	// A registration's lifetime is not the same as its handler's: if no domain
+	// claims an unregistration method, every registration made over the wire is
+	// retained for the life of the process.
+	let Disposal =
+		Model.Domain.iter().flat_map(|Each| Each.Operation.iter()).find(
+			|Each| {
+				let Lower = Each.to_lowercase();
+
+				Lower.contains("unregister") && Lower.contains("provider")
+			},
+		);
+
+	let Lifetime = match Disposal {
+		Some(Each) => json!({ "Disposal": "Wire", "Method": Each }),
+
+		None => {
+			json!({
+				"Disposal": "Process",
+				"Reason": "no Track domain claims a method that unregisters a provider",
+			})
+		},
+	};
+
+	// The caller's declaration is a sibling checkout, so its absence degrades
+	// the export rather than failing it.
+	let Contract = match Root.join(crate::Protocol::Contract::SOURCE).exists() {
+		true => {
+			match crate::Protocol::Contract::Fn(Root, &Model.Provider) {
+				Ok((MountainOnly, CallerOnly)) => {
+					for Each in &MountainOnly {
+						Demand.push(json!({
+							"Family": "Protocol.Contract",
+							"Key": Each,
+							"Reason": "Mountain declares this wire and the caller's extension-API surface does not",
+						}));
+					}
+
+					json!({
+						"Source": crate::Protocol::Contract::SOURCE,
+						"MountainOnly": MountainOnly,
+						"CallerOnly": CallerOnly,
+					})
+				},
+
+				Err(Each) => return Err(Each.join("\n")),
+			}
+		},
+
+		false => {
+			json!({
+				"Source": crate::Protocol::Contract::SOURCE,
+				"State": "Unavailable",
+			})
+		},
+	};
+
+	let Lookup:Vec<Value> = match &Capability {
+		Some(Rows) => {
+			Rows.iter()
+				.filter(|Each| Each.Api.is_none())
+				.map(|Each| {
+					let Stem = Each
+						.Kind
+						.strip_suffix('s')
+						.unwrap_or(Each.Kind.as_str());
+
+					let mut Query = vec![
+						format!("{}Provider", Each.Kind),
+						format!("{Stem}Provider"),
+						format!("Document{}Provider", Each.Kind),
+					];
+
+					// A kind that is already singular produces the same query
+					// twice; the inventory states each spelling once.
+					Query.dedup();
+
+					json!({
+						"Path": crate::Protocol::Capability::SURFACE,
+						"Query": Query,
+						"Found": false,
+					})
+				})
+				.collect()
+		},
+
+		None => Vec::new(),
+	};
+
+	// The channel namespace and the Track namespace are different surfaces; the
+	// report states both, and the intersection, rather than joining them.
+	let Channel = match Root.join(crate::Protocol::Channel::SOURCE).exists() {
+		true => {
+			let Operation:Vec<String> = Model
+				.Domain
+				.iter()
+				.flat_map(|Each| Each.Operation.iter())
+				.cloned()
+				.collect();
+
+			match crate::Protocol::Channel::Shared(Root, &Operation) {
+				Ok((Declared, Shared)) => {
+					json!({
+						"Source": crate::Protocol::Channel::SOURCE,
+						"Declared": Declared,
+						"SharedWithTrack": Shared,
+					})
+				},
+
+				Err(Each) => return Err(Each.join("\n")),
+			}
+		},
+
+		false => {
+			json!({
+				"Source": crate::Protocol::Channel::SOURCE,
+				"State": "Unavailable",
+			})
+		},
+	};
+
 	let Value = json!({
 		"Schema": SCHEMA,
 		"Producer": format!("Mountain+Macro/{}", env!("CARGO_PKG_VERSION")),
 		"Input": Input,
+		"Lookup": Lookup,
 		"Domain": Domain,
 		"Binding": Binding,
+		"Channel": Channel,
+		"Contract": Contract,
+		"Lifetime": Lifetime,
 		"Representation": Representation,
 		"Finding": Finding,
 		"Demand": Demand,
