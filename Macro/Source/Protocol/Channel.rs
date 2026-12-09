@@ -78,6 +78,68 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	}
 }
 
+/// The dispatch table, relative to Mountain's root.
+pub const DISPATCH:&str = "Source/IPC/WindServiceHandlers/DispatchMatch.rs";
+
+/// The channel names Mountain's IPC dispatch matches on, read as text.
+///
+/// This is the candidate set: it sees every quoted `namespace:name` in the
+/// file, including strings that are not dispatch arms. `Protocol::Dispatch`
+/// reads the arms and is the authority; this remains so the two can be
+/// compared.
+pub fn Scanned(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+	let Path = Root.join(DISPATCH);
+
+	let Text = match std::fs::read_to_string(&Path) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			return Err(vec![format!("{}: {Each}", Path.display())]);
+		},
+	};
+
+	let Names:BTreeSet<String> = Text
+		.match_indices('"')
+		.filter_map(|(At, _)| {
+			let Rest = &Text[At + 1..];
+
+			let End = Rest.find('"')?;
+
+			let Value = &Rest[..End];
+
+			match Value.contains(':')
+				&& !Value.contains(' ')
+				&& !Value.contains('/')
+			{
+				true => Some(Value.to_string()),
+
+				false => None,
+			}
+		})
+		.collect();
+
+	match Names.is_empty() {
+		true => Err(vec![format!("`{DISPATCH}` matches no channel")]),
+
+		false => Ok(Names),
+	}
+}
+
+/// The difference between what Common declares and what Mountain dispatches.
+pub fn Missing(
+	Root:&Path,
+) -> Result<(usize, Vec<String>, Vec<String>), Vec<String>> {
+	let Declared = Declared(Root)?;
+
+	let Dispatch = crate::Protocol::Dispatch::Fn(Root)?;
+
+	let Dispatched = Dispatch.difference(&Declared).cloned().collect();
+
+	let Undispatched = Declared.difference(&Dispatch).cloned().collect();
+
+	Ok((Declared.len(), Dispatched, Undispatched))
+}
+
 /// The channel names one operation set also declares.
 pub fn Shared(
 	Root:&Path,

@@ -52,7 +52,9 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 
 	let mut Found = Collector {
 		Source:Relative.to_string(),
+
 		Owner:Relative.to_string(),
+
 		Out:Vec::new(),
 	};
 

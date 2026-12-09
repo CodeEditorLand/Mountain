@@ -973,6 +973,74 @@ fn states_the_codec_a_registration_accepts() {
 }
 
 #[test]
+fn reconciles_the_channel_table_with_the_dispatch() {
+	let (Declared, Dispatched, Undispatched) =
+		match crate::Protocol::Channel::Missing(&Root()) {
+			Ok(Each) => Each,
+
+			Err(Each) => {
+				panic!(
+					"the channel sets must be readable:\n{}",
+					Each.join("\n")
+				)
+			},
+		};
+
+	println!(
+		"declared={Declared} dispatch-only={} undispatched={}",
+		Dispatched.len(),
+		Undispatched.len()
+	);
+
+	// These are lexical candidates, not a proven set difference: the scan reads
+	// every quoted `namespace:name` in the dispatch table, including strings in
+	// comments and error messages. A qualified extraction would match only the
+	// arms of the outer dispatch match. The counts are pinned loosely so a
+	// large shift is visible without freezing today's noise.
+	assert_eq!(Declared, 215);
+
+	assert!(Dispatched.len() > 0);
+
+	assert!(Undispatched.len() > 0);
+}
+
+#[test]
+fn derives_the_file_type_contract() {
+	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
+
+	if !Editor.join(crate::Protocol::FileType::SOURCE).exists() {
+		return;
+	}
+
+	let Rows = match crate::Protocol::FileType::Fn(&Editor) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the declaration must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	let Find = |Name:&str| {
+		Rows.iter()
+			.find(|Each| Each.Name == Name)
+			.unwrap_or_else(|| panic!("{Name} must be declared"))
+			.Value
+	};
+
+	assert_eq!(Find("Unknown"), 0);
+
+	assert_eq!(Find("File"), 1);
+
+	assert_eq!(Find("Directory"), 2);
+
+	assert_eq!(Find("SymbolicLink"), 64);
+
+	// Read by declaration, so the unrelated `File = 0` and `File = 16`
+	// elsewhere in the same file are not picked up.
+	assert_eq!(Rows.len(), 4);
+}
+
+#[test]
 fn inventories_the_static_values_of_a_file() {
 	let Rows = match crate::Protocol::Literal::Fn(
 		&Root(),
@@ -1028,4 +1096,25 @@ fn compares_the_wire_set_with_the_caller() {
 
 		Ours.symmetric_difference(&Declared).count()
 	});
+}
+
+#[test]
+fn reads_the_dispatch_arms_instead_of_scanning_text() {
+	let Arms = match crate::Protocol::Dispatch::Fn(&Root()) {
+		Ok(Each) => Each,
+
+		Err(Each) => {
+			panic!("the dispatch must be readable:\n{}", Each.join("\n"))
+		},
+	};
+
+	let Lexical = crate::Protocol::Channel::Scanned(&Root()).expect("the scan must run");
+
+	println!("arms={} lexical={}", Arms.len(), Lexical.len());
+
+	assert!(Arms.contains("file:stat"));
+
+	// The structural read must not report more than the lexical scan: the scan
+	// sees strings the arms do not.
+	assert!(Arms.len() <= Lexical.len());
 }

@@ -34,7 +34,9 @@ pub const SCHEMA:&str = "TrackObservation/v1";
 /// One model as an export.
 pub fn Fn(
 	Root:&Path,
+
 	Model:&Record::Struct,
+
 	Upstream:Option<&Path>,
 ) -> Result<String, String> {
 	let Input = Model
@@ -382,6 +384,28 @@ pub fn Fn(
 		},
 	};
 
+	// The type bits are an external contract, so the declared values travel
+	// with the export instead of living only inside the encoder.
+	let FileType = match Upstream {
+		Some(Editor) => {
+			match crate::Protocol::FileType::Fn(Editor) {
+				Ok(Each) => {
+					json!(
+						Each.iter()
+							.map(
+								|One| json!({ "Name": One.Name, "Value": One.Value })
+							)
+							.collect::<Vec<_>>()
+					)
+				},
+
+				Err(_) => json!({ "State": "Unavailable" }),
+			}
+		},
+
+		None => json!({ "State": "Unavailable" }),
+	};
+
 	let Value = json!({
 		"Schema": SCHEMA,
 		"Producer": format!("Mountain+Macro/{}", env!("CARGO_PKG_VERSION")),
@@ -391,6 +415,7 @@ pub fn Fn(
 		"Binding": Binding,
 		"Channel": Channel,
 		"Contract": Contract,
+		"FileType": FileType,
 		"Lifetime": Lifetime,
 		"Representation": Representation,
 		"Finding": Finding,

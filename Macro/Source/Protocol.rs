@@ -27,6 +27,8 @@
 
 pub mod Delegate;
 
+pub mod Dispatch;
+
 pub mod Capability;
 
 pub mod Channel;
@@ -36,6 +38,8 @@ pub mod Codec;
 pub mod Contract;
 
 pub mod Encoding;
+
+pub mod FileType;
 
 pub mod Literal;
 
