@@ -4,6 +4,7 @@ path = "Source/Library.rs"
 
 [build-dependencies]
 Macro = { path = "Macro" }
+Maintain = { path = "../Maintain" }
 json5 = { workspace = true }
 toml_edit = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
