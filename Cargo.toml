@@ -195,6 +195,14 @@ Shim = []
 # hold. `--features trace` compiles the measurement in.
 trace = []
 
+grove = []
+
+cocoon = []
+
+Telemetry = []
+
+Test = []
+
 # Tier-gating feature flags - each mirrors a name in build.rs::IsDeclaredTierFeature
 
 [lib]
@@ -243,4 +251,7 @@ targets = [
 ]
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(no_node_host)"] }
+unexpected_cfgs = { level = "warn", check-cfg = [
+	"cfg(no_node_host)",
+	"cfg(mobile)"
+] }

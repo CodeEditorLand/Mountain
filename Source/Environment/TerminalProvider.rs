@@ -666,7 +666,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 						E
 					);
-			
+
 	},
 
 	Ok(_) => {}}

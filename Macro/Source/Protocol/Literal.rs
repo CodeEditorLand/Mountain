@@ -25,8 +25,6 @@
 
 use std::path::Path;
 
-use syn::spanned::Spanned;
-
 /// One literal occurrence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {

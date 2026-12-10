@@ -110,7 +110,7 @@ pub async fn Fn(
 	) {
 	Err(Error) => {
 			dev_log!("extensions", "warn: failed to emit sky://extensions/uninstalled: {}", Error);
-	
+
 	},
 
 	Ok(_) => {}}

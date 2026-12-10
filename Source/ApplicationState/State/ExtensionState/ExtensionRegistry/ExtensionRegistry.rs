@@ -85,7 +85,7 @@ impl Registry {
 	pub fn GetNextProviderHandle(&self) -> u32 {
 		let current = self.NextProviderHandle.load(AtomicOrdering::Relaxed);
 
-		if current > std::u32::MAX / 2 {
+		if current > u32::MAX / 2 {
 			dev_log!(
 				"extensions",
 				"warn: [ExtensionRegistry] GetNextProviderHandle near \

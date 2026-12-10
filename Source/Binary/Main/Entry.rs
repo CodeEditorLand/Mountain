@@ -797,7 +797,7 @@ pub fn Fn() {
 							match Mist::WebSocket::Serve::Fn(5051, Some(MistSecret), MistRegistry).await {
 	Err(Error) => {
 									dev_log!("lifecycle", "warn: [Lifecycle] [Mist] WebSocket server exited: {:?}", Error);
-							
+
 	},
 
 	Ok(_) => {}}
@@ -834,7 +834,7 @@ pub fn Fn() {
 					) {
 	Err(e) => {
 							dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
-					
+
 	},
 
 	Ok(_) => {}}
@@ -1161,7 +1161,7 @@ pub fn Fn() {
 								);
 							}
 						}
-				
+
 	},
 
 	_ => {}}
@@ -1206,7 +1206,7 @@ pub fn Fn() {
 
 							app_handle_clone.exit(0);
 						});
-				
+
 	},
 
 	_ => {}}

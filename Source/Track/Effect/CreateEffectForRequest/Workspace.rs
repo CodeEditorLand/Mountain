@@ -234,11 +234,11 @@ pub fn CreateEffect<R:Runtime>(
 								) {
 	Ok(Dto) => {
 									Folders.push(Dto);
-							
+
 	},
 
 	Err(_) => {}}
-					
+
 	},
 
 	Err(_) => {}}
