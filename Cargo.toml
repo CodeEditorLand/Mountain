@@ -4,7 +4,6 @@ path = "Source/Library.rs"
 
 [build-dependencies]
 Macro = { path = "Macro" }
-Maintain = { path = "../Maintain" }
 json5 = { workspace = true }
 toml_edit = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -41,7 +40,6 @@ anyhow = { workspace = true }  # TODO: Added for error handling in CertificateMa
 arboard = { workspace = true }
 base64 = { workspace = true }
 chrono = { workspace = true, features = ["serde"] }
-colored = { workspace = true }
 Common = { workspace = true }
 dirs = { workspace = true }
 Echo = { workspace = true }
@@ -89,7 +87,6 @@ tokio-tungstenite = { workspace = true, features = ["rustls-tls-native-roots"] }
 tokio-util = { workspace = true, features = ["full"] }
 pem = { workspace = true }
 rcgen = { workspace = true }
-p256 = { workspace = true }
 x509-parser = { workspace = true }
 rustls-pki-types = { workspace = true }
 rustls = { workspace = true }  # TODO: Added for TLS configuration in CertificateManager
@@ -100,10 +97,7 @@ url = { workspace = true, features = ["serde"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 flate2 = { workspace = true }
 ring = { workspace = true }
-bincode = { workspace = true }
-brotli = { workspace = true }
 hex = { workspace = true }
-opentelemetry = { workspace = true, features = ["trace"] }
 posthog-rs = { workspace = true }
 zip = { workspace = true }
 
