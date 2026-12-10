@@ -100,20 +100,22 @@ pub async fn Fn(
 		NotifyCocoonDeltaExtensions(Vec::new(), vec![RemovedDescriptor]);
 	}
 
-	match ApplicationHandle.emit(
-		"sky://extensions/uninstalled",
+	let Payload = json!({
+		"identifier": Identifier,
+		"location": InstallDirectory.as_ref().map(|Value| Value.to_string_lossy().to_string()),
+	});
 
-		json!({
-			"identifier": Identifier,
-			"location": InstallDirectory.as_ref().map(|Value| Value.to_string_lossy().to_string()),
-		}),
-	) {
-	Err(Error) => {
-			dev_log!("extensions", "warn: failed to emit sky://extensions/uninstalled: {}", Error);
+	match ApplicationHandle.emit("sky://extensions/uninstalled", Payload) {
+		Err(Error) => {
+			dev_log!(
+				"extensions",
+				"warn: failed to emit sky://extensions/uninstalled: {}",
+				Error
+			);
+		},
 
-	},
-
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	dev_log!("extensions", "extensions:uninstall succeeded: {}", Identifier);
 

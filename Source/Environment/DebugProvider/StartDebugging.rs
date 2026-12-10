@@ -206,29 +206,34 @@ pub(crate) async fn Fn(
 	// resolve it. Without this, every subsequent DAP command from the
 	// workbench would land on the "session not found" path even though
 	// the adapter is alive and listening.
-	match Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
+	let SessionEntry =
 		crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
 			SessionID:SessionID.clone(),
 			DebugType:DebugType.clone(),
 			SideCarIdentifier:TargetSideCar.clone(),
 			StdinSender:AdapterStdinSender,
 			ChildPid:AdapterChildPid,
-		},
-	) {
-	Err(RegError) => {
+		};
+
+	let Registered = Environment
+		.ApplicationState
+		.Feature
+		.Debug
+		.RegisterDebugSession(SessionEntry);
+
+	match Registered {
+		Err(RegError) => {
 			dev_log!(
 				"exthost",
-
-				"warn: [DebugProvider] Failed to register session '{}' in DebugState: {}",
-
+				"warn: [DebugProvider] Failed to register session '{}' in \
+				 DebugState: {}",
 				SessionID,
-
 				RegError
 			);
+		},
 
-	},
-
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	// Notify Cocoon that the session has started so any
 	// `vscode.debug.onDidStartDebugSession` listeners (registered

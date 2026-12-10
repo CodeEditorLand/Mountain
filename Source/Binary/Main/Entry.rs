@@ -821,17 +821,15 @@ pub fn Fn() {
 					// ---------------------------------------------------------
 					let AppStateArcFromClosure = AppStateArcForClosure.clone();
 
-					match AppLifecycleSetup(
+					let Setup = AppLifecycleSetup(
 						app,
-
 						AppHandle.clone(),
-
 						LocalhostURL.clone(),
-
 						SchedulerForClosure.clone(),
-
 						AppStateArcFromClosure,
-					) {
+					);
+
+					match Setup {
 	Err(e) => {
 							dev_log!("lifecycle", "error: [Lifecycle] [Setup] Failed to setup lifecycle: {}", e);
 

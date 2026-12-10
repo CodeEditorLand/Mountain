@@ -333,7 +333,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// whole `Sky/Target/` subtree mirrors the bundled-extension carve-out
 	// above and keeps third-party probes from getting "outside workspace"
 	// rejections for files Land itself shipped.
-	if ContainsPathSegments(PathToCheck, &["Sky", "Target"])
+	let Bundled = ContainsPathSegments(PathToCheck, &["Sky", "Target"])
 		|| ContainsPathSegments(PathToCheck, &["Output", "Target"])
 		|| ContainsPathSegments(
 			PathToCheck,
@@ -348,7 +348,9 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 				"Editor",
 				"product.json",
 			],
-		) {
+		);
+
+	if Bundled {
 		return true;
 	}
 

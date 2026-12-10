@@ -89,10 +89,12 @@ pub(super) async fn read_and_parse_configuration_file(
 				Ok(Guard) => {
 					match Guard.get(p) {
 						Some(Entry) => {
-							if Entry.StoredAt.elapsed()
+							let Fresh = Entry.StoredAt.elapsed()
 								< Duration::from_millis(
 									SETTINGS_FILE_CACHE_TTL_MS,
-								) {
+								);
+
+							if Fresh {
 								return Ok(Entry.Parsed.clone());
 							}
 						},

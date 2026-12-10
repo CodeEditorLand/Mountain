@@ -600,17 +600,23 @@ impl Search::Provider::Trait for MountainEnvironment {
 
 											// Exclude takes priority over
 											// include.
-											if !ExcludePatterns.is_empty()
+											let Excluded = !ExcludePatterns
+												.is_empty()
 												&& ExcludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
-												) {
+												);
+
+											if Excluded {
 												return ignore::WalkState::Continue;
 											}
 
-											if !IncludePatterns.is_empty()
-												&& !IncludePatterns.iter().any(
+											let Included = IncludePatterns
+												.is_empty()
+												|| IncludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
-												) {
+												);
+
+											if !Included {
 												return ignore::WalkState::Continue;
 											}
 

@@ -224,24 +224,24 @@ pub fn CreateEffect<R:Runtime>(
 
 				for (Index, (URIStr, Name)) in Additions.iter().enumerate() {
 					match url::Url::parse(URIStr) {
-	Ok(Url) => {
-							match crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO::New(
-									Url,
+						Ok(Url) => {
+							let Folder = crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO::New(
+								Url,
+								Name.clone(),
+								Base + Index,
+							);
 
-									Name.clone(),
-
-									Base + Index,
-								) {
-	Ok(Dto) => {
+							match Folder {
+								Ok(Dto) => {
 									Folders.push(Dto);
+								},
 
-	},
+								Err(_) => {},
+							}
+						},
 
-	Err(_) => {}}
-
-	},
-
-	Err(_) => {}}
+						Err(_) => {},
+					}
 				}
 
 				crate::ApplicationState::State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndNotify(
