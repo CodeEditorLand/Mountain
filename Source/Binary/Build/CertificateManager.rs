@@ -60,6 +60,7 @@ use chrono::{DateTime, Utc};
 use rustls::ServerConfig;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use keyring_core::{Entry, Error as KeyringError};
+use x509_parser::extensions::ParsedExtension;
 
 use crate::dev_log;
 
@@ -804,50 +805,20 @@ impl CertificateManager {
 			"::1".to_string(),
 		];
 
-		match cert.extensions()
+		let san_extension =
+			cert.extensions()
 				.iter()
 				.find(|e| {
 					e.oid == x509_parser::oid_registry::OID_X509_EXT_SUBJECT_ALT_NAME
-				}) {
-	Some(ext) => {
-				match ext.parsed_extension() {
-	x509_parser::extensions::ParsedExtension::SubjectAlternativeName(sans_list) => {
-						sans = sans_list
-							.general_names
-							.iter()
-							.filter_map(|gn| {
-								match gn {
-									x509_parser::extensions::GeneralName::DNSName(dns) => Some(dns.to_string()),
-									x509_parser::extensions::GeneralName::IPAddress(ip) => {
-										let octets:&[u8] = ip.as_ref();
+				});
 
-										Some(match octets.len() {
-											4 => format!("{}.{}.{}.{}", octets[0], octets[1], octets[2], octets[3]),
-											16 => {
-												format!(
-													"::{}:{}:{}:{}:{}",
+		if let Some(ext) = san_extension {
+			let Parsed = ext.parsed_extension();
 
-													octets[0], octets[1], octets[2], octets[3], octets[4]
-												)
-											},
-											_ => "?".to_string(),
-										})
-									},
-									_ => None,
-								}
-							})
-							.collect();
-
-	},
-
-
-
-
-	_ => {}}
-
-	},
-
-	None => {}}
+			if let ParsedExtension::SubjectAlternativeName(sans_list) = Parsed {
+				sans = SanNames(&sans_list.general_names);
+			}
+		}
 
 		Ok(CertificateInfo {
 			subject,
@@ -997,5 +968,45 @@ mod Test {
 			CertificateManager::pem_to_der(&pem, "PRIVATE KEY").unwrap();
 
 		assert_eq!(recovered, test_data);
+	}
+}
+
+/// The text form of every subject alternative name a certificate carries.
+///
+/// The certificate's SAN extension is optional and its entries are a closed
+/// union of address families; both facts are decided here rather than in the
+/// method that reads the certificate, so the extraction site stays one call.
+fn SanNames(Names:&[x509_parser::extensions::GeneralName<'_>]) -> Vec<String> {
+	Names
+		.iter()
+		.filter_map(|Each| {
+			match Each {
+				x509_parser::extensions::GeneralName::DNSName(Dns) => {
+					Some(Dns.to_string())
+				},
+
+				x509_parser::extensions::GeneralName::IPAddress(Address) => {
+					Some(AddressText(Address.as_ref()))
+				},
+
+				_ => None,
+			}
+		})
+		.collect()
+}
+
+/// Render one address SAN as text: a dotted quad, or the compressed form.
+fn AddressText(Octets:&[u8]) -> String {
+	match Octets.len() {
+		4 => format!("{}.{}.{}.{}", Octets[0], Octets[1], Octets[2], Octets[3]),
+
+		16 => {
+			format!(
+				"::{}:{}:{}:{}:{}",
+				Octets[0], Octets[1], Octets[2], Octets[3], Octets[4]
+			)
+		},
+
+		_ => "?".to_string(),
 	}
 }
