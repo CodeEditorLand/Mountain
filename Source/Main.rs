@@ -22,6 +22,4 @@
 //! - A second start-up path: everything here is one call, so there is no
 //!   behaviour that could drift from the library's.
 
-fn main() {
-	Mountain::main();
-}
+fn main() { Mountain::main(); }

@@ -209,9 +209,13 @@ pub(crate) async fn Fn(
 	let SessionEntry =
 		crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
 			SessionID:SessionID.clone(),
+
 			DebugType:DebugType.clone(),
+
 			SideCarIdentifier:TargetSideCar.clone(),
+
 			StdinSender:AdapterStdinSender,
+
 			ChildPid:AdapterChildPid,
 		};
 

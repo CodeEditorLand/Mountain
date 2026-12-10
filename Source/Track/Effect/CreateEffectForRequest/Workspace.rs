@@ -227,7 +227,9 @@ pub fn CreateEffect<R:Runtime>(
 						Ok(Url) => {
 							let Folder = crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO::New(
 								Url,
+
 								Name.clone(),
+
 								Base + Index,
 							);
 

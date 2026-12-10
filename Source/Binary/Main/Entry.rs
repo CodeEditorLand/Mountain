@@ -823,9 +823,13 @@ pub fn Fn() {
 
 					let Setup = AppLifecycleSetup(
 						app,
+
 						AppHandle.clone(),
+
 						LocalhostURL.clone(),
+
 						SchedulerForClosure.clone(),
+
 						AppStateArcFromClosure,
 					);
 
