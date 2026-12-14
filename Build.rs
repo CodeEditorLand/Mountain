@@ -353,7 +353,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 					);
 
 					Resources.insert(
-						"../Sky/Target/Worker.js".into(),
+						"../Worker/Target/Worker.js".into(),
 						Value::String("Worker.js".into()),
 					);
 
