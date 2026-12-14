@@ -316,17 +316,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 					Value::String("scripts/cocoon/bootstrap-fork.js".into()),
 				);
 
-				// Shells: the one this variant emits, or all of them when no
-				// variant is named. A build that emits one page names one page.
-				for Name in [
-					"Browser",
-					"BrowserProxy",
-					"Bundled",
-					"Electron",
-					"Isolation",
-					"Favicon",
-					"Manifest.json",
-				] {
+				// Shells: the auxiliary pages the app actually fetches. The workbench
+				// itself is one page (`index.html`) whose layout the variant selects,
+				// so there are no per-shell directories to name.
+				for Name in ["Favicon", "Isolation", "Manifest.json"] {
 					if !Variant.is_empty() && Variant != Name {
 						continue;
 					}
@@ -336,12 +329,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						Value::String(Name.into()),
 					);
 				}
-
-				// The route directory is named by the debug switch, not the variant.
-				Resources.insert(
-					"../Sky/Target/Mountain".into(),
-					Value::String(WorkbenchRoute.into()),
-				);
 
 				// Disk layout: the served tree and the shell assets beside it.
 				if Disk {
