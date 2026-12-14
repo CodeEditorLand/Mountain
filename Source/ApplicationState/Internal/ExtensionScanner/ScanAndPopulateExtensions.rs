@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Scans the extension directories and populates `ExtensionState`. It tries a
-//! pre-baked manifest first - `Maintain/Build/Manifest/PreBake.ts` writes one
-//! JSON blob beside the binary during a debug build - and only falls back to
-//! the live per-directory scan when that blob is absent or unreadable.
+//! Scans the extension directories and populates `ExtensionState`. It tries the
+//! derived manifest first - `Rest::Extensions` writes one JSON blob during
+//! `Rest server`, and the build bundles it beside the binary - and only falls
+//! back to the live per-directory scan when that blob is absent or unreadable.
 //!
 //! ## What it refuses
 //!
@@ -45,9 +45,9 @@ pub async fn Fn(
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache (B7.P08) ---
-	// `Maintain/Build/Manifest/PreBake.ts` writes a single JSON blob to
-	// `Target/debug/extensions.manifest.json` as part of the debug build.
-	// Loading it avoids the N×disk-read scan and cuts ~1200 ms from boot.
+	// `Rest::Extensions` writes a single JSON blob during `Rest server`, and
+	// the build bundles it to `Target/debug/extensions.manifest.json`.
+	// Loading it avoids the Nxdisk-read scan and cuts ~1200 ms from boot.
 	match std::env::current_exe() {
 		Ok(ExecutablePath) => {
 			match ExecutablePath.parent() {
@@ -90,12 +90,10 @@ pub async fn Fn(
 							_State.ScanReady.notify_waiters();
 
 							// Supplementary live-scan of user-writable paths
-							// only. PreBake at
-							// build time walks the bundled extension trees
-							// (Mountain/Target/Resources/extensions,
-							// Sky/Target/Static/Application/extensions, VS Code
-							// Dependency/.../extensions) - it does NOT walk
-							// `~/.fiddee/extensions` or `~/.land/extensions`.
+							// only. The derived manifest is built at build time
+							// from the tree Rest placed plus the user roots, and it
+							// covers the bundled trees - but a user who installs an
+							// extension after the build is not in it.
 							// Without this supplementary scan, the cache hit
 							// hides
 							// every VSIX-installed extension from the

@@ -1,15 +1,17 @@
 //! # Extension Manifest Cache Loader (B7.P08)
 //!
-//! Loads the pre-baked extension manifest from
-//! `Target/debug/extensions.manifest.json` (written by
-//! `Maintain/Build/Manifest/PreBake.ts` as part of the debug build step).
+//! Loads the derived extension manifest from
+//! `Target/debug/extensions.manifest.json`. It is derived by
+//! `Rest::Extensions` inside `Rest server`, from the tree that verb just placed;
+//! Sky copies it into its target and Mountain bundles it as a resource. Nothing
+//! in this repository writes it at bundle time.
 //!
 //! ## Why this exists
 //!
 //! Mountain's `ScanAndPopulateExtensions` currently reads 113+ `package.json`
 //! files sequentially from disk during boot, taking ~1200 ms on cold storage.
-//! After the build step runs `PreBake.ts`, the manifests are pre-merged into a
-//! single JSON blob. `LoadFromCache` reads that blob with a single `fs::read`
+//! After `Rest server` derives it, the manifests are merged into a single JSON
+//! blob. `LoadFromCache` reads that blob with a single `fs::read`
 //! and deserializes with `serde_json::from_slice`, reducing boot cost to <50
 //! ms.
 //!
@@ -18,7 +20,7 @@
 //! If the cache file is missing, stale (older than 10 min), or corrupt, the
 //! caller falls back to the normal `ScanAndPopulateExtensions` path.
 //!
-//! ## Cache format (written by PreBake.ts)
+//! ## Cache format (written by `Rest::Extensions`)
 //!
 //! ```json
 //! {
