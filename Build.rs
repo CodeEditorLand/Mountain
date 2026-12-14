@@ -278,58 +278,100 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						"Mountain"
 					};
 
-				let Resources = if TierSchemeAssets == "FileSystem" {
-					// Full disk layout - every file served from
-					// Contents/Resources/.
-					serde_json::json!({
-						"../Sky/Target/Browser": "Browser",
-						"../Sky/Target/BrowserProxy": "BrowserProxy",
-						"../Sky/Target/Bundled": "Bundled",
-						"../Sky/Target/Electron": "Electron",
-						"../Sky/Target/Favicon": "Favicon",
-						"../Sky/Target/Isolation": "Isolation",
-						"../Sky/Target/Manifest.json": "Manifest.json",
-						"../Sky/Target/Mountain": WorkbenchRoute,
-						"../Sky/Target/Static/Application/bootstrap-esm.js": "Static/Application/bootstrap-esm.js",
-						"../Sky/Target/Static/Application/bootstrap-import.js": "Static/Application/bootstrap-import.js",
-						"../Sky/Target/Static/Application/bootstrap-meta.js": "Static/Application/bootstrap-meta.js",
-						"../Sky/Target/Static/Application/extensions": "Static/Application/extensions",
-						"../Sky/Target/Static/Application/nls.keys.json": "Static/Application/nls.keys.json",
-						"../Sky/Target/Static/Application/nls.messages.js": "Static/Application/nls.messages.js",
-						"../Sky/Target/Static/Application/nls.messages.json": "Static/Application/nls.messages.json",
-						"../Sky/Target/Static/Application/nls.metadata.json": "Static/Application/nls.metadata.json",
-						"../Sky/Target/Static/Application/node_modules": "Static/Application/node_modules",
-						"../Sky/Target/Static/Application/vs": "Static/Application/vs",
-						"../Sky/Target/Worker.js": "Worker.js",
-						"../Sky/Target/_astro": "_astro",
-						"../Sky/Target/index.html": "index.html",
-						"../Sky/Target/product.json": "product.json",
-						"../Sky/Target/robots.txt": "robots.txt",
-						"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
-						"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
-						"Proto/Vine.proto": format!("{WorkbenchRoute}/Proto/Vine.proto"),
-						"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
-					})
-				} else {
-					// Embedded layout - only Cocoon-needed files on disk; all
-					// workbench JS is Brotli-compressed into the binary.
-					serde_json::json!({
-						"../Sky/Target/Static/Application/bootstrap-esm.js": "bootstrap-esm.js",
-						"../Sky/Target/Static/Application/bootstrap-import.js": "bootstrap-import.js",
-						"../Sky/Target/Static/Application/bootstrap-meta.js": "bootstrap-meta.js",
-						"../Sky/Target/Static/Application/extensions": "extensions",
-						"../Sky/Target/Static/Application/nls.keys.json": "nls.keys.json",
-						"../Sky/Target/Static/Application/nls.messages.js": "nls.messages.js",
-						"../Sky/Target/Static/Application/nls.messages.json": "nls.messages.json",
-						"../Sky/Target/Static/Application/nls.metadata.json": "nls.metadata.json",
-						"../Sky/Target/Static/Application/node_modules": "node_modules",
-						"../Sky/Target/product.json": "product.json",
-						"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
-						"../Sky/Target/extensions.manifest.json": "extensions.manifest.json",
-						"Proto/Vine.proto": format!("{WorkbenchRoute}/Proto/Vine.proto"),
-						"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
-					})
-				};
+				// The resource surface is assembled from what this build decided to
+				// produce - never from a list trimmed afterwards. Each tier
+				// contributes its own entries, so a variant that does not emit a
+				// shell never names it, and a file nothing generates is never
+				// claimed.
+				let Disk = TierSchemeAssets == "FileSystem";
+
+				let Variant = std::env::var("Variant").unwrap_or_default();
+
+				let mut Resources = serde_json::Map::new();
+
+				// Always: the sidecar, the manifest, the product identity and the
+				// protocol projection. The app cannot start without them.
+				Resources.insert(
+					"../Cocoon/Target/Bootstrap/Implementation/Cocoon".into(),
+					Value::String("Cocoon/Target/Bootstrap/Implementation/Cocoon".into()),
+				);
+
+				Resources.insert(
+					"../Sky/Target/extensions.manifest.json".into(),
+					Value::String("extensions.manifest.json".into()),
+				);
+
+				Resources.insert(
+					"../Sky/Target/product.json".into(),
+					Value::String("product.json".into()),
+				);
+
+				Resources.insert(
+					"Proto/Vine.proto".into(),
+					Value::String(format!("{WorkbenchRoute}/Proto/Vine.proto")),
+				);
+
+				Resources.insert(
+					"scripts/cocoon/bootstrap-fork.js".into(),
+					Value::String("scripts/cocoon/bootstrap-fork.js".into()),
+				);
+
+				// Shells: the one this variant emits, or all of them when no
+				// variant is named. A build that emits one page names one page.
+				for Name in [
+					"Browser",
+					"BrowserProxy",
+					"Bundled",
+					"Electron",
+					"Isolation",
+					"Favicon",
+					"Manifest.json",
+				] {
+					if !Variant.is_empty() && Variant != Name {
+						continue;
+					}
+
+					Resources.insert(
+						format!("../Sky/Target/{Name}"),
+						Value::String(Name.into()),
+					);
+				}
+
+				// The route directory is named by the debug switch, not the variant.
+				Resources.insert(
+					"../Sky/Target/Mountain".into(),
+					Value::String(WorkbenchRoute.into()),
+				);
+
+				// Disk layout: the served tree and the shell assets beside it.
+				if Disk {
+					Resources.insert(
+						"../Sky/Target/_astro".into(),
+						Value::String("_astro".into()),
+					);
+
+					Resources.insert(
+						"../Sky/Target/index.html".into(),
+						Value::String("index.html".into()),
+					);
+
+					Resources.insert(
+						"../Sky/Target/Static/Application/vs".into(),
+						Value::String("Static/Application/vs".into()),
+					);
+
+					Resources.insert(
+						"../Sky/Target/Static/Application/extensions".into(),
+						Value::String("Static/Application/extensions".into()),
+					);
+
+					Resources.insert(
+						"../Sky/Target/Worker.js".into(),
+						Value::String("Worker.js".into()),
+					);
+				}
+
+				let Resources = Value::Object(Resources);
 
 				match Bundle.as_object_mut() {
 					Some(B) => {
