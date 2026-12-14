@@ -278,22 +278,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						"Mountain"
 					};
 
-				// The resource surface is assembled from what this build decided to
-				// produce - never from a list trimmed afterwards. Each tier
-				// contributes its own entries, so a variant that does not emit a
-				// shell never names it, and a file nothing generates is never
-				// claimed.
+				// The resource surface is assembled from what this build
+				// decided to produce - never from a list trimmed afterwards.
+				// Each tier contributes its own entries, so a variant that does
+				// not emit a shell never names it, and a file nothing generates
+				// is never claimed.
 				let Disk = TierSchemeAssets == "FileSystem";
 
 				let Variant = std::env::var("Variant").unwrap_or_default();
 
 				let mut Resources = serde_json::Map::new();
 
-				// Always: the sidecar, the manifest, the product identity and the
-				// protocol projection. The app cannot start without them.
+				// Always: the sidecar, the manifest, the product identity and
+				// the protocol projection. The app cannot start without them.
 				Resources.insert(
 					"../Cocoon/Target/Bootstrap/Implementation/Cocoon".into(),
-					Value::String("Cocoon/Target/Bootstrap/Implementation/Cocoon".into()),
+					Value::String(
+						"Cocoon/Target/Bootstrap/Implementation/Cocoon".into(),
+					),
 				);
 
 				Resources.insert(
@@ -316,9 +318,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 					Value::String("scripts/cocoon/bootstrap-fork.js".into()),
 				);
 
-				// Shells: the auxiliary pages the app actually fetches. The workbench
-				// itself is one page (`index.html`) whose layout the variant selects,
-				// so there are no per-shell directories to name.
+				// Shells: the auxiliary pages the app actually fetches. The
+				// workbench itself is one page (`index.html`) whose layout the
+				// variant selects, so there are no per-shell directories to
+				// name.
 				for Name in ["Favicon", "Isolation", "Manifest.json"] {
 					if !Variant.is_empty() && Variant != Name {
 						continue;
@@ -357,13 +360,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						Value::String("Worker.js".into()),
 					);
 
-					// A FileSystem bundle is served from disk, so `tauri_build` requires
-					// every one of these paths to exist. Three of them name something
-					// no component produces today - the served tree and its extensions
-					// were projected by Output, and `Worker.js` was copied by Sky - so
-					// the failure arrives as a resource-path error that names none of
-					// that. Name it here instead of letting the validator be the
-					// first thing to speak.
+					// A FileSystem bundle is served from disk, so `tauri_build`
+					// requires every one of these paths to exist. Three of them
+					// name something no component produces today - the served
+					// tree and its extensions were projected by Output, and
+					// `Worker.js` was copied by Sky - so the failure arrives as
+					// a resource-path error that names none of that. Name it
+					// here instead of letting the validator be the first thing
+					// to speak.
 					for Each in [
 						"../Sky/Target/Static/Application/vs",
 						"../Sky/Target/Static/Application/extensions",
@@ -371,7 +375,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 					] {
 						if !std::path::Path::new(Each).exists() {
 							println!(
-								"cargo:warning=FileSystem resource {} is absent: no component produces it",
+								"cargo:warning=FileSystem resource {} is \
+								 absent: no component produces it",
 								Each
 							);
 						}

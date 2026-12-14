@@ -2,9 +2,9 @@
 //!
 //! Loads the derived extension manifest from
 //! `Target/debug/extensions.manifest.json`. It is derived by
-//! `Rest::Extensions` inside `Rest server`, from the tree that verb just placed;
-//! Sky copies it into its target and Mountain bundles it as a resource. Nothing
-//! in this repository writes it at bundle time.
+//! `Rest::Extensions` inside `Rest server`, from the tree that verb just
+//! placed; Sky copies it into its target and Mountain bundles it as a resource.
+//! Nothing in this repository writes it at bundle time.
 //!
 //! ## Why this exists
 //!

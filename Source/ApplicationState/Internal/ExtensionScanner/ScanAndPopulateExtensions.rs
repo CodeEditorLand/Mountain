@@ -91,11 +91,11 @@ pub async fn Fn(
 
 							// Supplementary live-scan of user-writable paths
 							// only. The derived manifest is built at build time
-							// from the tree Rest placed plus the user roots, and it
-							// covers the bundled trees - but a user who installs an
-							// extension after the build is not in it.
-							// Without this supplementary scan, the cache hit
-							// hides
+							// from the tree Rest placed plus the user roots,
+							// and it covers the bundled trees - but a user who
+							// installs an extension after the build is not in
+							// it. Without this supplementary scan, the cache
+							// hit hides
 							// every VSIX-installed extension from the
 							// workbench:
 							// `extensions:scanUserExtensions` returns 0 and the
