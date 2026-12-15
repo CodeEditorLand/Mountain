@@ -1,4 +1,4 @@
-//! # DebugRepl: the in-process debugger, research-preview only
+//! # DebugREPL: the in-process debugger, research-preview only
 //!
 //! ## What this is
 //!
@@ -17,8 +17,8 @@
 //!
 //! ## Gating
 //!
-//! Compiled only with the `DebugRepl` Cargo feature (default off, research
-//! preview) and started only when `DebugRepl=1` (or `on`/`true`/`yes`) is in
+//! Compiled only with the `DebugREPL` Cargo feature (default off, research
+//! preview) and started only when `DebugREPL=1` (or `on`/`true`/`yes`) is in
 //! the environment. No product build carries it.
 //!
 //! ## What it refuses
@@ -67,14 +67,14 @@ pub fn Watch(Line:impl Into<String>) {
 /// Whether the research-preview flag is on.
 fn Enabled() -> bool {
 	matches!(
-		std::env::var("DebugRepl").ok().as_deref().map(str::trim),
+		std::env::var("DebugREPL").ok().as_deref().map(str::trim),
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }
 
 /// The port to listen on.
 fn Port() -> u16 {
-	std::env::var("DebugReplPort")
+	std::env::var("DebugREPLPort")
 		.ok()
 		.and_then(|Each| Each.parse().ok())
 		.unwrap_or(5051)
@@ -92,7 +92,7 @@ pub fn Install() {
 		Ok(It) => It,
 
 		Err(Cause) => {
-			eprintln!("[DebugRepl] bind 127.0.0.1:{Port}: {Cause}");
+			eprintln!("[DebugREPL] bind 127.0.0.1:{Port}: {Cause}");
 
 			return;
 		},
