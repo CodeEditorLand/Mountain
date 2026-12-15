@@ -83,6 +83,14 @@
 //! - All commands are registered up-front; no lazy loading
 //! - Tree view providers are created once at startup
 //!
+//! ## COMPOSED CAPABILITIES
+//!
+//! Registration reflects what the composition carries, it does not assume it.
+//! Commands whose owner lives on the UI side take a `CommandRelay` and are
+//! registered only when the caller passes one - so a composition without a
+//! workbench has no `closeActiveEditor` at all, rather than a handler that
+//! emits into nothing and reports success. See `Command::Relay`.
+//!
 //! ## ERROR HANDLING
 //!
 //! - Command registration errors are logged as errors
@@ -128,6 +136,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
+use super::Relay::CommandRelay;
 use crate::{
 	ApplicationState::{
 		DTO::TreeViewStateDTO::TreeViewStateDTO,
@@ -388,61 +397,6 @@ fn CommandSaveDocument(
 		.await;
 
 		Ok(SaveResult)
-	})
-}
-
-/// A native command for closing the current document. The editor (Sky)
-/// owns open-editor state, dirty checks, and the save/discard/cancel
-/// prompt, so this forwards to the workbench's own
-/// `workbench.action.closeActiveEditor` via the `sky://command/execute`
-/// bridge (same channel `CommandProvider` uses for renderer commands).
-/// Registered natively - rather than relying on the generic renderer
-/// forwarding - so the close gesture still works when invoked through
-/// the native command registry path.
-fn CommandCloseDocument(
-	_ApplicationHandle:AppHandle<Wry>,
-
-	Window:WebviewWindow<Wry>,
-
-	RunTime:Arc<ApplicationRunTime>,
-
-	_Argument:Value,
-) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-	Box::pin(async move {
-		use tauri::Emitter;
-
-		dev_log!("commands", "[Native Command] Executing Close Document...");
-
-		let ActiveURI = RunTime
-			.Environment
-			.ApplicationState
-			.Workspace
-			.ActiveDocumentURI
-			.lock()
-			.clone();
-
-		match &ActiveURI {
-			Some(URIString) => {
-				dev_log!(
-					"commands",
-					"[Native Command] Closing document: {}",
-					URIString
-				);
-			},
-
-			None => {},
-		}
-
-		Window
-			.emit(
-				"sky://command/execute",
-				json!({ "id": super::Registry::Id::workbench_action_closeActiveEditor, "args": [] }),
-			)
-			.map_err(|Error| {
-				format!("Close Document relay to Sky failed: {}", Error)
-			})?;
-
-		Ok(json!({ "success": true, "uri": ActiveURI }))
 	})
 }
 
@@ -734,6 +688,8 @@ pub fn RegisterNativeCommands(
 	AppHandle:&AppHandle<Wry>,
 
 	ApplicationState:&Arc<ApplicationState>,
+
+	Relay:Option<Arc<dyn CommandRelay>>,
 ) -> Result<(), Common::Enum> {
 	// --- Command Registration ---
 	let mut CommandRegistry =
@@ -767,10 +723,21 @@ pub fn RegisterNativeCommands(
 		CommandHandler::Native(CommandSaveDocument),
 	);
 
-	CommandRegistry.insert(
-		super::Registry::Id::workbench_action_closeActiveEditor.to_string(),
-		CommandHandler::Native(CommandCloseDocument),
-	);
+	// `workbench.action.closeActiveEditor` is owned by the workbench: Sky
+	// holds open-editor state, the dirty check, and the save/discard/cancel
+	// prompt. Registering it here is a relay, not an implementation, so it
+	// exists only where the composition carries a relay to the UI side.
+	// Without one there is no owner and no `sky://` channel to reach, so the
+	// command stays unregistered: the caller gets "command not found", which
+	// is the truth for that composition. Registering a handler that emits
+	// into nothing and returns `{ "success": true }` would instead report
+	// work nobody did.
+	if let Some(Relay) = Relay.as_ref() {
+		CommandRegistry.insert(
+			super::Registry::Id::workbench_action_closeActiveEditor.to_string(),
+			CommandHandler::Relay(Arc::clone(Relay)),
+		);
+	}
 
 	CommandRegistry.insert(
 		super::Registry::Id::workbench_action_reloadWindow.to_string(),

@@ -2,9 +2,11 @@
 //!
 //! Registers native commands with the Tauri application.
 
+use std::sync::Arc;
+
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
-	Command,
+	Command::{self, Relay::CommandRelay},
 };
 
 /// Registers all native commands with the Tauri application.
@@ -13,6 +15,9 @@ use crate::{
 ///
 /// * `ApplicationHandle` - The Tauri application handle
 /// * `AppState` - The application state structure
+/// * `Relay` - The composition's UI-side command bridge, or `None` where the
+///   composition carries no workbench. Commands owned by the UI side are
+///   registered only when a relay is present.
 ///
 /// # Returns
 ///
@@ -35,12 +40,18 @@ use crate::{
 pub fn CommandRegister(
 	ApplicationHandle:&tauri::AppHandle,
 
-	AppState:&std::sync::Arc<ApplicationState>,
+	AppState:&Arc<ApplicationState>,
+
+	Relay:Option<Arc<dyn CommandRelay>>,
 ) -> Result<(), String> {
-	Command::Bootstrap::RegisterNativeCommands(ApplicationHandle, AppState)
-		.map_err(|Error| {
-			format!("Failed to register native commands: {}", Error)
-		})?;
+	Command::Bootstrap::RegisterNativeCommands(
+		ApplicationHandle,
+		AppState,
+		Relay,
+	)
+	.map_err(|Error| {
+		format!("Failed to register native commands: {}", Error)
+	})?;
 
 	Ok(())
 }

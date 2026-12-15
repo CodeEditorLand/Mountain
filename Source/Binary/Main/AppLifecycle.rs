@@ -196,7 +196,16 @@ pub fn AppLifecycleSetup(
 		"[Lifecycle] [Commands] Registering native commands..."
 	);
 
-	match CommandRegister(&app_handle_for_setup, &app_state) {
+	// This binary carries Sky, so the workbench bridge is composed in. A
+	// composition without a workbench passes `None` here and the
+	// relay-dependent commands (closeActiveEditor) are never registered -
+	// absence, not a no-op that reports success. See `Command::Relay`.
+	let Relay:Option<Arc<dyn crate::Command::Relay::CommandRelay>> =
+		Some(Arc::new(crate::Command::Relay::SkyCommandRelay::New(
+			app_handle_for_setup.clone(),
+		)));
+
+	match CommandRegister(&app_handle_for_setup, &app_state, Relay) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",

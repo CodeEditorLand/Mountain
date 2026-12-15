@@ -57,7 +57,11 @@ use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
 use ::Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
-use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
+use crate::{
+	Command::Relay::CommandRelay,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
+};
 
 /// Command dispatch strategy.
 ///
@@ -80,6 +84,11 @@ pub enum CommandHandler<R:Runtime + 'static> {
 
 	/// A command implemented in an extension and proxied to a sidecar.
 	Proxied { SideCarIdentifier:String, CommandIdentifier:String },
+
+	/// A command owned by the UI side, reached through the composition's
+	/// relay. Registered only where a relay exists - see `Command::Relay`.
+	/// Carries no logic: the owner holds the behaviour, this holds the id.
+	Relay(Arc<dyn CommandRelay>),
 }
 
 impl<R:Runtime> Clone for CommandHandler<R> {
@@ -94,6 +103,8 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 					CommandIdentifier:CommandIdentifier.clone(),
 				}
 			},
+
+			Self::Relay(Relay) => Self::Relay(Relay.clone()),
 		}
 	}
 }
@@ -119,6 +130,23 @@ impl Executor::Trait for MountainEnvironment {
 			.cloned();
 
 		match HandlerInfoOption {
+			// A UI-owned command: the owner holds the behaviour, so there is
+			// nothing to compute here - hand the id across the bridge. The
+			// relay is only in the registry where the composition has one,
+			// so this arm cannot fire in a composition without a UI side.
+			Some(CommandHandler::Relay(Relay)) => {
+				Relay.Execute(&CommandIdentifier, Argument).map_err(
+					|Error| {
+						Common::Enum::CommandExecution {
+							CommandIdentifier,
+							Reason:Error,
+						}
+					},
+				)?;
+
+				return Ok(json!({ "success": true }));
+			},
+
 			Some(CommandHandler::Native(Function)) => {
 				// Per-execution line. The setContext dominator is already
 				// gated in Command/Bootstrap.rs; other native commands
@@ -429,6 +457,19 @@ impl Executor::Trait for MountainEnvironment {
 					match PostActivationHandler {
 						Some(Handler) => {
 							match Handler {
+								CommandHandler::Relay(Relay) => {
+									Relay
+										.Execute(&CommandIdentifier, Argument)
+										.map_err(|Error| {
+											Common::Enum::CommandExecution {
+												CommandIdentifier,
+												Reason:Error,
+											}
+										})?;
+
+									return Ok(json!({ "success": true }));
+								},
+
 								CommandHandler::Native(Function) => {
 									let MainWindow = self
 										.ApplicationHandle

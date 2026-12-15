@@ -246,6 +246,11 @@ pub async fn Fn(
 		let Kind = match Handler {
 			CommandHandler::Native(_) => continue,
 
+			// Relay commands are the workbench's own - Sky already knows
+			// them, so replaying them back as extension commands would
+			// duplicate the catalogue it just registered.
+			CommandHandler::Relay(_) => continue,
+
 			CommandHandler::Proxied { .. } => "extension",
 		};
 
