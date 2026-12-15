@@ -43,10 +43,10 @@ use std::path::{Path, PathBuf};
 ///
 /// Returns the workspace file path if found, or None.
 pub fn Parse() -> Option<PathBuf> {
-	let CliArgs:Vec<String> = std::env::args().collect();
+	let CLIArgs:Vec<String> = std::env::args().collect();
 
 	let WorkspacePathArgument =
-		CliArgs.iter().find(|Argument| Argument.ends_with(".code-workspace"));
+		CLIArgs.iter().find(|Argument| Argument.ends_with(".code-workspace"));
 
 	WorkspacePathArgument.map(|PathString| PathBuf::from(PathString))
 }
@@ -71,17 +71,17 @@ pub fn HasWorkspaceArgument() -> bool { Parse().is_some() }
 pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
 	let mut Collected:Vec<PathBuf> = Vec::new();
 
-	let CliArgs:Vec<String> = std::env::args().skip(1).collect();
+	let CLIArgs:Vec<String> = std::env::args().skip(1).collect();
 
 	let mut Index = 0;
 
-	while Index < CliArgs.len() {
-		let Argument = &CliArgs[Index];
+	while Index < CLIArgs.len() {
+		let Argument = &CLIArgs[Index];
 
 		if (Argument == "--folder" || Argument == "-F")
-			&& Index + 1 < CliArgs.len()
+			&& Index + 1 < CLIArgs.len()
 		{
-			Collected.push(PathBuf::from(&CliArgs[Index + 1]));
+			Collected.push(PathBuf::from(&CLIArgs[Index + 1]));
 
 			Index += 2;
 
