@@ -139,3 +139,10 @@ pub mod Shim;
 #[allow(unexpected_cfgs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn main() { Binary::Main::Entry::Fn(); }
+
+// What Mountain announces to the store, and how it asks: Mountain needs
+// Sky/Pages, the tree Sky's `prepublishOnly` publishes after it builds.
+StoreNotice::Notice! {
+	Element: "Mountain",
+	Needs: [("Sky", "Pages")],
+}
