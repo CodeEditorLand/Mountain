@@ -3,7 +3,7 @@
 # Mountain - Changes
 
 revision: `working-tree`
-digest: `a66a1142bee685358bc0d1c4f0dffce71b96288a20dbb9fac37378ab15eec581`
+digest: `2ae910d2bc4c868af6b54f1fed705a2a234bbc402b3c8bc9d1ba12ddcab418e3`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -33,6 +33,8 @@ digest: `a66a1142bee685358bc0d1c4f0dffce71b96288a20dbb9fac37378ab15eec581`
 | 57be6a03e31d | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 874e5e1251bd | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 9639be1be6ed | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 9ac54a2cd433 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 9dd235ae88ef | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a05c059507ea | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a3cb97a56f71 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | aa970fd882c5 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
