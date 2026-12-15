@@ -187,34 +187,13 @@ fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+	// cfg is a pure function of one crate: `Composition::CFG`. No env, no redb, no
+	// watcher - cargo re-runs this script when the crate's fingerprint changes.
+	for Flag in Composition::CFG {
+		println!("cargo:rustc-check-cfg=cfg({Flag})");
 
-	Store::Emit::Rerun(&Knowledge.to_string_lossy());
-
-	// The selected composition is a build input: without this, switching
-	// `LAND_COMPOSITION` reuses the previous run's cfg set and every
-	// compile-out gate silently passes against the wrong composition.
-	println!("cargo:rerun-if-env-changed=LAND_COMPOSITION");
-
-	if !Knowledge.is_file() {
-		return Ok(());
+		println!("cargo:rustc-cfg={Flag}");
 	}
-
-	let Capabilities = Store::Capability::Read(Knowledge)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	let Compositions = Store::Composition::Read(Knowledge)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	let Selected = std::env::var("LAND_COMPOSITION")
-		.unwrap_or_else(|_| String::from("Desktop+Sky"));
-
-	let Composition = Compositions
-		.iter()
-		.find(|Each| Each.Id == Selected)
-		.ok_or_else(|| format!("composition `{Selected}` is absent from Knowledge.redb"))?;
-
-	print!("{}", Store::Emit::Cfg_Flags(Composition, &Capabilities));
 
 	Ok(())
 }
@@ -229,13 +208,12 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Capabilities = Vec::new();
 
 	let mut Composition = Store::Composition::Type {
-		Id:String::from("Desktop+Sky"),
+		Id:Composition::ACTIVE.to_string(),
 
-		Capabilities:vec![
-			String::from("CommandRelay"),
-			String::from("Window"),
-			String::from("DocumentService"),
-		],
+		Capabilities:Composition::CAPABILITIES
+			.iter()
+			.map(|Each| Each.to_string())
+			.collect(),
 	};
 
 	if Knowledge.is_file() {
@@ -245,15 +223,6 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 		Capabilities = Store::Capability::Read(Knowledge)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-		let Compositions = Store::Composition::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-		let Selected = std::env::var("LAND_COMPOSITION")
-			.unwrap_or_else(|_| String::from("Desktop+Sky"));
-
-		if let Some(Found) = Compositions.iter().find(|Each| Each.Id == Selected) {
-			Composition = Found.clone();
-		}
 	}
 
 	let Text = Store::Emit::Route_Registration_For(&Composition, &Rows, &Capabilities)
