@@ -209,7 +209,12 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 	// is the input; `Emit::Cfg_Flags_From` stays the one implementation.
 	let Database = Store::Query::Database::Store::default();
 
-	let Input = Store::Query::Tables::Struct::new(&Database, Rails, Subscriptions, Vec::new());
+	let Input = Store::Query::Tables::Struct::new(
+		&Database,
+		Rails,
+		Subscriptions,
+		Vec::new(),
+	);
 
 	print!("{}", Store::Query::Cfg::Fn(&Database, Input));
 

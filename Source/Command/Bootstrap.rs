@@ -571,13 +571,13 @@ fn CommandVscodeOpen(
 									.get("fsPath")
 									.and_then(Value::as_str)
 								{
-									Some(FsPath) => {
-										match FsPath.starts_with('/') {
+									Some(FSPath) => {
+										match FSPath.starts_with('/') {
 											true => {
-												format!("file://{}", FsPath)
+												format!("file://{}", FSPath)
 											},
 
-											false => FsPath.to_string(),
+											false => FSPath.to_string(),
 										}
 									},
 

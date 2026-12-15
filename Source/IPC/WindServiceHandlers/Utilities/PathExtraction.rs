@@ -30,9 +30,9 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match Argument.as_object() {
 		Some(Object) => {
 			match Object.get("fsPath").and_then(|V| V.as_str()) {
-				Some(FsPath) => {
-					if !FsPath.is_empty() {
-						return Ok(FsPath.to_string());
+				Some(FSPath) => {
+					if !FSPath.is_empty() {
+						return Ok(FSPath.to_string());
 					}
 				},
 
