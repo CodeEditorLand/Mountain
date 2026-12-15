@@ -1,7 +1,7 @@
 //! Dispatcher for the generic `process_mountain_request` gRPC endpoint.
 //!
 //! Legacy JSON-over-gRPC rail used by Cocoon's
-//! `MountainGRPCClient.sendRequest(method, params)` for method names that
+//! `MountaingRPCClient.sendRequest(method, params)` for method names that
 //! predate the typed proto endpoints.
 //!
 //! Dispatch shape: method names resolve to a `Route` discriminant through
@@ -129,7 +129,7 @@ static ROUTES:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("UserInterface.ShowInputBox", Route::ShowInputBox),
 		// ---- Native shell operations ----
 		("openExternal", Route::OpenExternal),
-		// ---- Window (Cocoon MountainGRPCClient format) ----
+		// ---- Window (Cocoon MountaingRPCClient format) ----
 		("showTextDocument", Route::ShowTextDocument),
 		("showInformation", Route::ShowInformation),
 		("showWarning", Route::ShowWarning),
@@ -138,17 +138,17 @@ static ROUTES:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("setStatusBarText", Route::SetStatusBarText),
 		("createWebviewPanel", Route::CreateWebviewPanel),
 		("setWebviewHtml", Route::SetWebviewHTML),
-		// ---- Workspace (Cocoon MountainGRPCClient format) ----
+		// ---- Workspace (Cocoon MountaingRPCClient format) ----
 		("findFiles", Route::FindFiles),
 		("findTextInFiles", Route::FindTextInFiles),
 		("openDocument", Route::OpenDocument),
 		("saveAll", Route::SaveAll),
 		("applyEdit", Route::ApplyEdit),
-		// ---- Secret Storage (Cocoon MountainGRPCClient format) ----
+		// ---- Secret Storage (Cocoon MountaingRPCClient format) ----
 		("getSecret", Route::GetSecret),
 		("storeSecret", Route::StoreSecret),
 		("deleteSecret", Route::DeleteSecret),
-		// ---- FS aliases (Cocoon MountainGRPCClient uses different key names)
+		// ---- FS aliases (Cocoon MountaingRPCClient uses different key names)
 		// ----
 		("readFile", Route::ReadFileURI),
 		("writeFile", Route::WriteFileURI),

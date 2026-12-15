@@ -30,13 +30,13 @@ pub(crate) async fn Fn(
 	//     the error - no point retrying against a dead process, and the exit
 	//     code usually reveals the import failure (1 = unhandled exception, 13
 	//     = invalid module).
-	let GRPCAddress = format!("127.0.0.1:{}", super::COCOON_GRPC_PORT);
+	let gRPCAddress = format!("127.0.0.1:{}", super::COCOON_GRPC_PORT);
 
 	crate::dev_log!(
 		"cocoon",
 		"[CocoonManagement] Connecting to Cocoon gRPC at {} (exponential \
 		 backoff, budget={}ms)...",
-		GRPCAddress,
+		gRPCAddress,
 		super::GRPC_CONNECT_BUDGET_MS
 	);
 
@@ -52,14 +52,14 @@ pub(crate) async fn Fn(
 		crate::dev_log!(
 			"grpc",
 			"connecting to Cocoon at {} (attempt {}, elapsed={}ms)",
-			GRPCAddress,
+			gRPCAddress,
 			ConnectAttempt,
 			ConnectStart.elapsed().as_millis()
 		);
 
 		match ::Vine::Client::ConnectToSideCar::Fn(
 			SideCarIdentifier.to_string(),
-			GRPCAddress.clone(),
+			gRPCAddress.clone(),
 		)
 		.await
 		{
@@ -142,7 +142,7 @@ pub(crate) async fn Fn(
 							 `[DEV:COCOON]` log lines for stderr, or re-run \
 							 with the debug-electron build profile if the \
 							 bundle is stale)",
-							GRPCAddress,
+							gRPCAddress,
 							ConnectAttempt,
 							super::GRPC_CONNECT_BUDGET_MS,
 							Error

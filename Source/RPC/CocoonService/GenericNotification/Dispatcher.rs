@@ -1,7 +1,7 @@
 //! Dispatcher for the generic `send_mountain_notification` gRPC endpoint.
 //!
 //! Legacy fire-and-forget rail used by Cocoon's
-//! `MountainGRPCClient.sendNotification(method, params)` for method names
+//! `MountaingRPCClient.sendNotification(method, params)` for method names
 //! that predate the typed proto endpoints.
 //!
 //! Dispatch shape: `register_*` provider names route through
