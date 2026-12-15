@@ -126,6 +126,7 @@
 		},
 		"publisher": "PlayForm",
 		"resources": {
+			"../../node_modules/@xterm/xterm": "Static/Application/node_modules.asar/@xterm/xterm",
 			"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
 			"../Rest/Target/Microsoft/VSCode/extensions": "Static/Application/extensions",
 			"../Rest/Target/Microsoft/VSCode/out/vs": "Static/Application/vs",
