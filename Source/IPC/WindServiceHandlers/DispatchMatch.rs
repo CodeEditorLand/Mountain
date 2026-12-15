@@ -101,8 +101,6 @@ use NativeHost::{
 	GetColorScheme::Fn as NativeGetColorScheme,
 	GetEnvironmentPaths::Fn as NativeGetEnvironmentPaths,
 	InstallShellCommand::Fn as InstallShellCommand,
-	IsFullscreen::Fn as NativeIsFullscreen,
-	IsMaximized::Fn as NativeIsMaximized,
 	IsRunningUnderARM64Translation::Fn as NativeIsRunningUnderARM64Translation,
 	KillProcess::Fn as KillProcess,
 	MoveItemToTrash::Fn as NativeMoveItemToTrash,
