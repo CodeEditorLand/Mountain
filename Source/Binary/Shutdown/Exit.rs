@@ -21,22 +21,27 @@ include!(concat!(env!("OUT_DIR"), "/Terminals.rs"));
 
 pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 	match Terminal(Id) {
-		Some(One) => crate::dev_log!(
-			"lifecycle",
-			"[Exit] {} owner={} kind={} trigger={} code={} cleanup={}",
-			One.0,
-			One.1,
-			One.2,
-			One.3,
-			One.4,
-			One.5.join(" -> ")
-		),
+		Some(One) => {
+			crate::dev_log!(
+				"lifecycle",
+				"[Exit] {} owner={} kind={} trigger={} code={} cleanup={}",
+				One.0,
+				One.1,
+				One.2,
+				One.3,
+				One.4,
+				One.5.join(" -> ")
+			)
+		},
 
-		None => crate::dev_log!(
-			"lifecycle",
-			"warn: [Exit] unknown terminal `{}`; refusing an unmodelled exit",
-			Id
-		),
+		None => {
+			crate::dev_log!(
+				"lifecycle",
+				"warn: [Exit] unknown terminal `{}`; refusing an unmodelled \
+				 exit",
+				Id
+			)
+		},
 	}
 
 	App.exit(Code);

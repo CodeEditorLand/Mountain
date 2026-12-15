@@ -20,7 +20,11 @@ pub async fn Fn(
 
 	dev_log!("lifecycle", "nativeHost:exit code={}", Code);
 
-	crate::Binary::Shutdown::Exit::Fn(&ApplicationHandle, "IpcNativeHostExit", Code);
+	crate::Binary::Shutdown::Exit::Fn(
+		&ApplicationHandle,
+		"IpcNativeHostExit",
+		Code,
+	);
 
 	Ok(Value::Null)
 }

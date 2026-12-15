@@ -246,7 +246,6 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-
 fn EmitTerminals() -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
