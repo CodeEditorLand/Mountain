@@ -3,7 +3,7 @@
 # Mountain - Changes
 
 revision: `working-tree`
-digest: `94dd69498fb0a91481ffe9c978e6e17f88dda1df9e3c08559cdc6ea3f35eaf5a`
+digest: `5a8ca8b573e6d270d77075cd4b513d45452bcb5d938b0ec973a1120adbdd398d`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ digest: `94dd69498fb0a91481ffe9c978e6e17f88dda1df9e3c08559cdc6ea3f35eaf5a`
 | 022ce99bc896 | Element/Mountain/Model/Capabilities.md | Tuple: Mountain Model/Capabilities.md projection (Store::Model::Capabilities; store project Mountain; mountain_capabilities_current gate) + REPL capabilities [filter] | landed | cargo test -p Build |
 | 74b63f8a1274 | Element/Mountain/Model/Capabilities.md | SPIKE-NeilAmendment slice 1 + SPIKE-LoopVerb slice 1: Neil_Deltas_Applied check + requirement; EvidenceClaim rename; Store::Round family; Mountain projections refreshed | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 08ff1df03726 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 0ce77c62b623 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 12f91652016f | Element/Mountain/Model/Changes.md | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 1fb9782440ed | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 20cbbf97b56c | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -29,6 +30,7 @@ digest: `94dd69498fb0a91481ffe9c978e6e17f88dda1df9e3c08559cdc6ea3f35eaf5a`
 | 288022ccd5dd | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 3c29861847cd | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 4d7527e3de75 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 57be6a03e31d | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 874e5e1251bd | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 9639be1be6ed | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a05c059507ea | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -36,6 +38,7 @@ digest: `94dd69498fb0a91481ffe9c978e6e17f88dda1df9e3c08559cdc6ea3f35eaf5a`
 | aa970fd882c5 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | ab428ed93eb8 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | b8ce7bdb5daa | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| c0d992e8b358 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cd7ce59c31d9 | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d9ab506ce3aa | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | e77a717d354c | Element/Mountain/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
