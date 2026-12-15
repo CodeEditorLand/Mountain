@@ -204,7 +204,14 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 	let Subscriptions = Store::Subscription::Read(Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	print!("{}", Store::Emit::Cfg_Flags_From(&Rails, &Subscriptions));
+	// The flags are a function of the rows, so the question is a tracked query
+	// in the store's graph rather than two reads and a call here. The capture
+	// is the input; `Emit::Cfg_Flags_From` stays the one implementation.
+	let Database = Store::Query::Database::Store::default();
+
+	let Input = Store::Query::Tables::Struct::new(&Database, Rails, Subscriptions, Vec::new());
+
+	print!("{}", Store::Query::Cfg::Fn(&Database, Input));
 
 	Ok(())
 }

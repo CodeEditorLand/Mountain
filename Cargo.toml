@@ -4,7 +4,7 @@ path = "Source/Main.rs"
 
 [build-dependencies]
 Macro = { path = "Macro" }
-Store = { path = "../../Shared/Store" }
+Store = { path = "../../Shared/Store", features = ["Query"] }
 json5 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
