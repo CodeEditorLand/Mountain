@@ -717,11 +717,11 @@ pub fn RegisterNativeCommands(
 	for (Command, Handler, Capability, State) in super::Registry::Routes() {
 		// `Refused` is the store's decision not to serve this command in any
 		// composition; honour it rather than registering it as if routed.
-		if *State == "Refused" {
+		if State == "Refused" {
 			continue;
 		}
 
-		let Capability_Present = match *Capability {
+		let Capability_Present = match Capability {
 			"" => true,
 
 			"CommandRelay" => Relay.is_some(),
@@ -742,7 +742,7 @@ pub fn RegisterNativeCommands(
 			continue;
 		}
 
-		let Handler_Enum = match *Handler {
+		let Handler_Enum = match Handler {
 			"OpenFile" => CommandHandler::Native(CommandOpenFile),
 
 			"SaveDocument" => CommandHandler::Native(CommandSaveDocument),
