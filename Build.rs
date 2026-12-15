@@ -414,7 +414,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				);
 
 				Resources.insert(
-					"../Sky/Target/extensions.manifest.json".into(),
+					"../Rest/Target/Microsoft/VSCode/extensions.manifest.json".into(),
 					Value::String("extensions.manifest.json".into()),
 				);
 
@@ -480,11 +480,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 					// which resolves under `node_modules.asar/` - an Electron
 					// path this bundle never carried, so the terminal 404ed on
 					// `Static/Application/node_modules.asar/@xterm/xterm/lib/
-					// xterm.js`. Sky stages the package under its Target
-					// (Tauri's resource walk skipped a source path that went
-					// through a `node_modules` directory); map the staged tree.
+					// xterm.js`. Rest places the package in its own tree
+					// (what upstream's `installvscodemodules` did), so the
+					// served root is self-contained; map it from there.
 					Resources.insert(
-						"../Sky/Target/node_modules.asar".into(),
+						"../Rest/Target/Microsoft/VSCode/node_modules.asar".into(),
 						Value::String("Static/Application/node_modules.asar".into()),
 					);
 
@@ -559,14 +559,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	PropagatePostHogSentinel();
 
 	// Ensure extensions.manifest.json exists before tauri_build::build()
-	// validates resource paths. Sky's BakeExtensionManifest integration writes
-	// the real file during astro:build:done (part of beforeBuildCommand), so it
-	// will be present for normal tauri builds. This stub covers the edge case
-	// of a direct `cargo build -p Mountain` run without a prior Sky build.
+	// validates resource paths. Rest derives the manifest (`Rest server`
+	// writes it into its tree from the extensions it placed), and Sky no
+	// longer copies it - no JavaScript copying at all. This stub covers the
+	// edge case of a direct `cargo build -p Mountain` run without a prior
+	// `Rest server`.
 	// At runtime LoadFromCache.rs falls back to a live scan when the array
 	// is empty.
 	let ExtensionsManifest =
-		std::path::Path::new("../Sky/Target/extensions.manifest.json");
+		std::path::Path::new("../Rest/Target/Microsoft/VSCode/extensions.manifest.json");
 
 	if !ExtensionsManifest.exists() {
 		match ExtensionsManifest.parent() {
