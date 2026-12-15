@@ -94,12 +94,14 @@ pub(crate) async fn route(
 			Some(Ok(json!(false)))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:isFullScreen" => {
 			dev_log!("window", "nativeHost:isFullScreen");
 
 			Some(NativeHost::IsFullscreen::Fn(ApplicationHandle).await)
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:isMaximized" => {
 			dev_log!("window", "nativeHost:isMaximized");
 
@@ -118,6 +120,7 @@ pub(crate) async fn route(
 			Some(Ok(json!({ "x": 0, "y": 0 })))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:getWindows" => {
 			Some(NativeHost::GetWindows::Fn(RunTime).await)
 		},
@@ -138,26 +141,32 @@ pub(crate) async fn route(
 		},
 
 		// ── Window control (AppHandle-managed) ──────────────────────────
+		#[cfg(land_cap_window)]
 		"nativeHost:focusWindow" => {
 			Some(NativeHost::FocusWindow::Fn(&ApplicationHandle, command))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:maximizeWindow" => {
 			Some(NativeHost::MaximizeWindow::Fn(&ApplicationHandle, command))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:unmaximizeWindow" => {
 			Some(NativeHost::UnmaximizeWindow::Fn(&ApplicationHandle, command))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:minimizeWindow" => {
 			Some(NativeHost::MinimizeWindow::Fn(&ApplicationHandle, command))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:toggleFullScreen" => {
 			Some(NativeHost::ToggleFullScreen::Fn(&ApplicationHandle, command))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:onDidChangeMaximizeState" => {
 			Some(NativeHost::OnDidChangeMaximizeState::Fn(
 				&ApplicationHandle,
@@ -165,10 +174,12 @@ pub(crate) async fn route(
 			))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:closeWindow" => {
 			Some(NativeHost::CloseWindow::Fn(&ApplicationHandle, command))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:setWindowAlwaysOnTop" => {
 			Some(NativeHost::SetWindowAlwaysOnTop::Fn(
 				&ApplicationHandle,
@@ -177,6 +188,7 @@ pub(crate) async fn route(
 			))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:toggleWindowAlwaysOnTop" => {
 			Some(NativeHost::ToggleWindowAlwaysOnTop::Fn(
 				&ApplicationHandle,
@@ -184,6 +196,7 @@ pub(crate) async fn route(
 			))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:setRepresentedFilename" => {
 			Some(NativeHost::SetRepresentedFilename::Fn(
 				&ApplicationHandle,
@@ -192,6 +205,7 @@ pub(crate) async fn route(
 			))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:setTitle" => {
 			Some(NativeHost::SetTitle::Fn(
 				&ApplicationHandle,
@@ -200,6 +214,7 @@ pub(crate) async fn route(
 			))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:setDocumentEdited" => {
 			Some(NativeHost::SetDocumentEdited::Fn(
 				&ApplicationHandle,
@@ -207,10 +222,12 @@ pub(crate) async fn route(
 			))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:setMinimumSize" => {
 			Some(NativeHost::SetMinimumSize::Fn(&ApplicationHandle, &Arguments))
 		},
 
+		#[cfg(land_cap_window)]
 		"nativeHost:positionWindow" => {
 			Some(NativeHost::PositionWindow::Fn(&ApplicationHandle, &Arguments))
 		},
@@ -404,6 +421,28 @@ pub(crate) async fn route(
 		"nativeHost:uninstallShellCommand" => {
 			Some(NativeHost::UninstallShellCommand::Fn(Arguments).await)
 		},
+
+		// ── Window capability compiled out ──────────────────────────────
+		#[cfg(not(land_cap_window))]
+		"nativeHost:focusWindow"
+		| "nativeHost:closeWindow"
+		| "nativeHost:maximizeWindow"
+		| "nativeHost:unmaximizeWindow"
+		| "nativeHost:minimizeWindow"
+		| "nativeHost:toggleFullScreen"
+		| "nativeHost:onDidChangeMaximizeState"
+		| "nativeHost:setWindowAlwaysOnTop"
+		| "nativeHost:toggleWindowAlwaysOnTop"
+		| "nativeHost:setRepresentedFilename"
+		| "nativeHost:setTitle"
+		| "nativeHost:setDocumentEdited"
+		| "nativeHost:setMinimumSize"
+		| "nativeHost:positionWindow"
+		| "nativeHost:isFullScreen"
+		| "nativeHost:isMaximized"
+		| "nativeHost:getWindows" => Some(Err(String::from(
+			"capability `Window` is not compiled in this build",
+		))),
 
 		// ── Not a nativeHost command this router handles ────────────────
 		_ => None,
