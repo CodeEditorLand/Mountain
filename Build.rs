@@ -186,19 +186,72 @@ fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
+fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+
+	if !Knowledge.is_file() {
+		return Ok(());
+	}
+
+	let Capabilities = Store::Capability::Read(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Compositions = Store::Composition::Read(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Selected = std::env::var("LAND_COMPOSITION")
+		.unwrap_or_else(|_| String::from("Desktop+Sky"));
+
+	let Composition = Compositions
+		.iter()
+		.find(|Each| Each.Id == Selected)
+		.ok_or_else(|| format!("composition `{Selected}` is absent from Knowledge.redb"))?;
+
+	print(Store::Emit::Cfg_Flags(Composition, &Capabilities));
+
+	Ok(())
+}
+
 fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	Store::Emit::Rerun(&Knowledge.to_string_lossy());
 
-	let Rows = if Knowledge.is_file() {
-		Store::Route::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
-	} else {
-		Vec::new()
+	let mut Rows = Vec::new();
+
+	let mut Capabilities = Vec::new();
+
+	let mut Composition = Store::Composition::Type {
+		Id:String::from("Desktop+Sky"),
+
+		Capabilities:vec![
+			String::from("CommandRelay"),
+			String::from("Window"),
+			String::from("DocumentService"),
+		],
 	};
 
-	let Text = Store::Emit::Route_Registration(&Rows)
+	if Knowledge.is_file() {
+		Rows = Store::Route::Read(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+		Capabilities = Store::Capability::Read(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+		let Compositions = Store::Composition::Read(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+		let Selected = std::env::var("LAND_COMPOSITION")
+			.unwrap_or_else(|_| String::from("Desktop+Sky"));
+
+		if let Some(Found) = Compositions.iter().find(|Each| Each.Id == Selected) {
+			Composition = Found.clone();
+		}
+	}
+
+	let Text = Store::Emit::Route_Registration_For(&Composition, &Rows, &Capabilities)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	Store::Emit::Out("Routes.rs", &Text)
@@ -211,6 +264,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitEditorModel()?;
 
 	EmitTrackModel()?;
+
+	EmitCfgFlags()?;
 
 	EmitCommandRegistry()?;
 

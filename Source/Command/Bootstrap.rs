@@ -714,7 +714,7 @@ pub fn RegisterNativeCommands(
 	// VS Code commands come from Store::Route (Knowledge.redb): command -> handler,
 	// owner, required capability. A route whose capability this composition does not
 	// provide is not registered - absence stays absence, never a fake success.
-	for (Command, Handler, Capability, State) in super::Registry::ROUTES {
+	for (Command, Handler, Capability, State) in super::Registry::Routes() {
 		// `Refused` is the store's decision not to serve this command in any
 		// composition; honour it rather than registering it as if routed.
 		if *State == "Refused" {
