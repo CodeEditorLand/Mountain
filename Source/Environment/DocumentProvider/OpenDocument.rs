@@ -230,9 +230,9 @@ mod Test {
 	/// focusing the tab that already holds it.
 	#[test]
 	fn already_open_document_focuses_instead_of_reopening() {
-		let Uri = Url::parse("file:///tmp/already-open.rs").expect("uri");
+		let URI = Url::parse("file:///tmp/already-open.rs").expect("uri");
 
-		let (Channel, Payload) = already_open_event(&Uri);
+		let (Channel, Payload) = already_open_event(&URI);
 
 		assert_ne!(
 			Channel,
@@ -246,6 +246,6 @@ mod Test {
 			"an already-open document is focused"
 		);
 
-		assert_eq!(Payload["uri"], json!(Uri.as_str()));
+		assert_eq!(Payload["uri"], json!(URI.as_str()));
 	}
 }

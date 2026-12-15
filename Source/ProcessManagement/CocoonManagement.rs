@@ -84,7 +84,7 @@ pub mod BuildCocoonEnvironment;
 pub mod CocoonProcessState;
 
 #[path = "CocoonManagement/ConnectToCocoongRPC.rs"]
-/// Connecttococoongrpc module.
+/// ConnectToCocoonGRPC module.
 pub mod ConnectToCocoongRPC;
 
 #[path = "CocoonManagement/FindMatchingWorkspaceContainsPatterns.rs"]
