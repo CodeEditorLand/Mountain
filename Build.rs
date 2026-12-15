@@ -191,6 +191,11 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 
 	Store::Emit::Rerun(&Knowledge.to_string_lossy());
 
+	// The selected composition is a build input: without this, switching
+	// `LAND_COMPOSITION` reuses the previous run's cfg set and every
+	// compile-out gate silently passes against the wrong composition.
+	println!("cargo:rerun-if-env-changed=LAND_COMPOSITION");
+
 	if !Knowledge.is_file() {
 		return Ok(());
 	}

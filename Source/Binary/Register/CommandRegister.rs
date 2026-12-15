@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
-	Command::{self, Relay::CommandRelay},
+	Command::{self, Composition},
 };
 
 /// Registers all native commands with the Tauri application.
@@ -42,7 +42,7 @@ pub fn CommandRegister(
 
 	AppState:&Arc<ApplicationState>,
 
-	Relay:Option<Arc<dyn CommandRelay>>,
+	Relay:Composition::Relay,
 ) -> Result<(), String> {
 	Command::Bootstrap::RegisterNativeCommands(
 		ApplicationHandle,

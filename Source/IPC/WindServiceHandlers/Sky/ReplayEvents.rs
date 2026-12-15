@@ -249,6 +249,7 @@ pub async fn Fn(
 			// Relay commands are the workbench's own - Sky already knows
 			// them, so replaying them back as extension commands would
 			// duplicate the catalogue it just registered.
+			#[cfg(land_cap_command_relay)]
 			CommandHandler::Relay(_) => continue,
 
 			CommandHandler::Proxied { .. } => "extension",

@@ -9,7 +9,14 @@ pub mod Bootstrap;
 /// Generated command registry (from Knowledge.redb).
 pub mod Registry;
 
+/// The composition seam: what this build carries.
+pub mod Composition;
+
 /// UI-side command bridge, composed as a capability.
+///
+/// Compiled only where the composition provides `CommandRelay`: in a headless
+/// build the module, its trait, its impl and its `sky://` strings do not exist.
+#[cfg(land_cap_command_relay)]
 pub mod Relay;
 
 /// Keybinding module.

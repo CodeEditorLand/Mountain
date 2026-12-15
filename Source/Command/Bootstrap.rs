@@ -136,7 +136,6 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, WebviewWindow, Wry};
 use url::Url;
 
-use super::Relay::CommandRelay;
 use crate::{
 	ApplicationState::{
 		DTO::TreeViewStateDTO::TreeViewStateDTO,
@@ -689,7 +688,7 @@ pub fn RegisterNativeCommands(
 
 	ApplicationState:&Arc<ApplicationState>,
 
-	Relay:Option<Arc<dyn CommandRelay>>,
+	Relay:super::Composition::Relay,
 ) -> Result<(), Common::Enum> {
 	// --- Command Registration ---
 	let mut CommandRegistry =
@@ -724,6 +723,7 @@ pub fn RegisterNativeCommands(
 		let Capability_Present = match Capability {
 			"" => true,
 
+			#[cfg(land_cap_command_relay)]
 			"CommandRelay" => Relay.is_some(),
 
 			Other => {
@@ -757,6 +757,7 @@ pub fn RegisterNativeCommands(
 
 			"VscodeOpen" => CommandHandler::Native(CommandVscodeOpen),
 
+			#[cfg(land_cap_command_relay)]
 			"CloseDocument" => match Relay.as_ref() {
 				Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
 

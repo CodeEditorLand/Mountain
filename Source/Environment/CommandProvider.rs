@@ -58,10 +58,12 @@ use ::Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::{
-	Command::Relay::CommandRelay,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
+#[cfg(land_cap_command_relay)]
+use crate::Command::Relay::CommandRelay;
 
 /// Command dispatch strategy.
 ///
@@ -88,6 +90,10 @@ pub enum CommandHandler<R:Runtime + 'static> {
 	/// A command owned by the UI side, reached through the composition's
 	/// relay. Registered only where a relay exists - see `Command::Relay`.
 	/// Carries no logic: the owner holds the behaviour, this holds the id.
+	///
+	/// Absent, not merely skipped, where the composition composes no relay:
+	/// the variant does not exist, so a stray reference is a compile error.
+	#[cfg(land_cap_command_relay)]
 	Relay(Arc<dyn CommandRelay>),
 }
 
@@ -104,6 +110,7 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 				}
 			},
 
+			#[cfg(land_cap_command_relay)]
 			Self::Relay(Relay) => Self::Relay(Relay.clone()),
 		}
 	}
@@ -134,6 +141,7 @@ impl Executor::Trait for MountainEnvironment {
 			// nothing to compute here - hand the id across the bridge. The
 			// relay is only in the registry where the composition has one,
 			// so this arm cannot fire in a composition without a UI side.
+			#[cfg(land_cap_command_relay)]
 			Some(CommandHandler::Relay(Relay)) => {
 				Relay.Execute(&CommandIdentifier, Argument).map_err(
 					|Error| {
@@ -457,6 +465,7 @@ impl Executor::Trait for MountainEnvironment {
 					match PostActivationHandler {
 						Some(Handler) => {
 							match Handler {
+								#[cfg(land_cap_command_relay)]
 								CommandHandler::Relay(Relay) => {
 									Relay
 										.Execute(&CommandIdentifier, Argument)
