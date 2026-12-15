@@ -1206,7 +1206,7 @@ pub fn Fn() {
 
 							dev_log!("lifecycle", "[Lifecycle] [Shutdown] Done. Exiting process.");
 
-							app_handle_clone.exit(0);
+							crate::Binary::Shutdown::Exit::Fn(&app_handle_clone, "ShutdownExit", 0);
 						});
 
 	},

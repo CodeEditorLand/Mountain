@@ -9,6 +9,8 @@
 //! own.
 
 /// Drain pending tasks and shut down the Tokio runtime.
+pub mod Exit;
+
 pub mod RuntimeShutdown;
 
 /// Flush the task scheduler queue and cancel outstanding timers.

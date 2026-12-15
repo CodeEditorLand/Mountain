@@ -246,6 +246,28 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
+
+fn EmitTerminals() -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+
+	let Rows = if Knowledge.is_file() {
+		Store::Terminal::Read(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
+	} else {
+		Vec::new()
+	};
+
+	let Text = Store::Emit::Terminal_Registry(&Rows)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Store::Emit::Out("Terminals.rs", &Text)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitEditorModel()?;
 
@@ -256,6 +278,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitCommandRegistry()?;
 
 	EmitRouteRegistration()?;
+
+	EmitTerminals()?;
 
 	VerifyProtocolAuthority()?;
 
