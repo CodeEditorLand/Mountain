@@ -86,6 +86,11 @@ pub fn Install() {
 		return;
 	}
 
+	// Start the clock here, not at the first `state` query: `Booted` is a
+	// OnceLock, so an un-primed clock reports uptime from the question, not
+	// from the process.
+	let _ = Booted();
+
 	let Port = Port();
 
 	let Listener = match TcpListener::bind(("127.0.0.1", Port)) {
