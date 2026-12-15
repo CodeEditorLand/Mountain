@@ -1,4 +1,4 @@
-//! # CliParse
+//! # CLIParse
 //!
 //! Parses command-line arguments for workspace configuration.
 //!

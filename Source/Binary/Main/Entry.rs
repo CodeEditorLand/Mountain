@@ -105,7 +105,7 @@ use crate::{
 	Binary::Build::WindowBuild::WindowBuild,
 	Binary::Extension::ExtensionPopulate::Fn as ExtensionPopulateFn,
 	Binary::Extension::ScanPathConfigure::ScanPathConfigure,
-	Binary::Initialize::CliParse::Parse as CliParseFn,
+	Binary::Initialize::CLIParse::Parse as CLIParseFn,
 	Binary::Initialize::LogLevel::Resolve as ResolveLogLevel,
 	Binary::Initialize::PortSelector::BuildURL as BuildPortURL,
 	Binary::Initialize::PortSelector::Select as SelectPort,
@@ -460,9 +460,9 @@ pub fn Fn() {
 		});
 
 		// ---------------------------------------------------------------------
-		// [Boot] [Args] CLI parsing (using CliParse module)
+		// [Boot] [Args] CLI parsing (using CLIParse module)
 		// ---------------------------------------------------------------------
-		let _WorkspaceConfigurationPath = CliParseFn();
+		let _WorkspaceConfigurationPath = CLIParseFn();
 
 		let _InitialFolders:Vec<String> = vec![];
 
@@ -480,10 +480,10 @@ pub fn Fn() {
 		// that calls `vscode.workspace.findFiles(...)` at activation has
 		// something to walk. Precedence: --folder flags → positional dirs →
 		// Open env → CWD fallback. See
-		// CliParse::ParseWorkspaceFolders.
+		// CLIParse::ParseWorkspaceFolders.
 		// -------------------------------------------------------------------
 		{
-			let InitialFolderPaths = crate::Binary::Initialize::CliParse::ParseWorkspaceFolders();
+			let InitialFolderPaths = crate::Binary::Initialize::CLIParse::ParseWorkspaceFolders();
 
 			if InitialFolderPaths.is_empty() {
 				dev_log!(

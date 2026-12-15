@@ -8,7 +8,7 @@
 //! own.
 
 /// Parse and validate command-line arguments into a typed configuration struct.
-pub mod CliParse;
+pub mod CLIParse;
 
 /// Assemble the initial `MountainState` from disk and defaults.
 pub mod StateBuild;
