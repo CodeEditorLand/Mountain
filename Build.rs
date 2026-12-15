@@ -187,13 +187,22 @@ fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
-	// cfg is a pure function of one crate: `Composition::CFG`. No env, no redb, no
-	// watcher - cargo re-runs this script when the crate's fingerprint changes.
-	for Flag in Composition::CFG {
-		println!("cargo:rustc-check-cfg=cfg({Flag})");
+	// cfg comes from the rails in Knowledge.redb, read read-only (SingleWriter mode).
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-		println!("cargo:rustc-cfg={Flag}");
+	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+
+	if !Knowledge.is_file() {
+		return Ok(());
 	}
+
+	let Rails = Store::Rail::Read(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Subscriptions = Store::Subscription::Read(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	print!("{}", Store::Emit::Cfg_Flags_From(&Rails, &Subscriptions));
 
 	Ok(())
 }
@@ -208,12 +217,13 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Capabilities = Vec::new();
 
 	let mut Composition = Store::Composition::Type {
-		Id:Composition::ACTIVE.to_string(),
+		Id:String::from("Desktop+Sky"),
 
-		Capabilities:Composition::CAPABILITIES
-			.iter()
-			.map(|Each| Each.to_string())
-			.collect(),
+		Capabilities:vec![
+			String::from("CommandRelay"),
+			String::from("Window"),
+			String::from("DocumentService"),
+		],
 	};
 
 	if Knowledge.is_file() {
