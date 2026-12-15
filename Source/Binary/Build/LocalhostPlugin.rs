@@ -40,9 +40,9 @@ const OTLP_HOST:&str = "127.0.0.1:4318";
 ///
 /// Returns `None` for unknown extensions so the plugin's `asset.mime_type`
 /// fallback still applies (images, WASM, etc.).
-fn MimeFromURL(Url:&str) -> Option<&'static str> {
+fn MimeFromURL(URL:&str) -> Option<&'static str> {
 	// Strip query string / fragment before extension match.
-	let Path = Url.split(['?', '#']).next().unwrap_or(Url);
+	let Path = URL.split(['?', '#']).next().unwrap_or(URL);
 
 	let Extension = Path.rsplit('.').next()?.to_ascii_lowercase();
 
@@ -293,7 +293,7 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 				"Content-Type, Authorization, Origin, Accept",
 			);
 
-			let Url = Request.url();
+			let URL = Request.url();
 
 			// LAND-PATCH B1.X: the upstream tauri-plugin-localhost `Response`
 			// only exposes `add_header` - no `set_handled` / `set_status`,
@@ -316,7 +316,7 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`
 			// before invoking the on_request callback, but the user-set
 			// value via `add_header` overrides it (HashMap insert).
-			match MimeFromURL(Url) {
+			match MimeFromURL(URL) {
 				Some(Mime) => {
 					Response.add_header("Content-Type", Mime);
 				},

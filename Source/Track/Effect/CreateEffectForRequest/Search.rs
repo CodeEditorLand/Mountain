@@ -89,7 +89,7 @@ pub fn CreateEffect<R:Runtime>(
 				// `WorkspaceProvider::FindFilesInWorkspace` so we
 				// get the same `ignore`-aware glob walker that
 				// `search:fileSearch` uses. The trait returns
-				// `Vec<Url>`; map to `Vec<String>` for the wire.
+				// `Vec<URL>`; map to `Vec<String>` for the wire.
 				if Pattern.is_null() {
 					return Ok(json!([]));
 				}

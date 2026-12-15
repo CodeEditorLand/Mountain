@@ -9,9 +9,9 @@ use serde_json::{Value, json};
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_str;
 
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Url = arg_str(&Arguments, 0);
+	let URL = arg_str(&Arguments, 0);
 
-	let Scheme = if Url.starts_with("https") { "HTTPS" } else { "HTTP" };
+	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
 
 	let ProxyEnvironmentValue = std::env::var(format!("{}_PROXY", Scheme))
 		.or_else(|_| std::env::var(format!("{}_proxy", Scheme.to_lowercase())))

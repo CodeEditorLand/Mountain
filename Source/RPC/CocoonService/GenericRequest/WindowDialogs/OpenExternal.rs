@@ -25,7 +25,7 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Url = Params
+	let URL = Params
 		.as_str()
 		.or_else(|| Params.get("url").and_then(|V| V.as_str()))
 		.unwrap_or("")
@@ -33,7 +33,7 @@ pub fn Fn(
 
 	match Environment
 		.ApplicationHandle
-		.emit("sky://native/openExternal", json!({ "url": Url }))
+		.emit("sky://native/openExternal", json!({ "url": URL }))
 	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

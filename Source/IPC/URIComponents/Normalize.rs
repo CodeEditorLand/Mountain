@@ -13,14 +13,14 @@ pub fn Fn(Raw:Option<&Value>) -> Value {
 			StampMidURI::Fn(Value::Object(Map.clone()))
 		},
 
-		Some(Value::String(Url)) => FromURL::Fn(Url),
+		Some(Value::String(URL)) => FromURL::Fn(URL),
 
 		// {"value": "url_string"} - legacy cache loader format where the URI
 		// was mistakenly wrapped in the Identifier shape. Unwrap and parse as
 		// URL.
 		Some(Value::Object(Map)) if Map.contains_key("value") => {
 			match Map.get("value") {
-				Some(Value::String(Url)) => FromURL::Fn(Url),
+				Some(Value::String(URL)) => FromURL::Fn(URL),
 
 				_ => FromFilePath::Fn("/extensions/unknown"),
 			}

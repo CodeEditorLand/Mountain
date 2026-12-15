@@ -115,7 +115,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			// once, keep going so the rest of the batch reaches the
 			// renderer.
 			let URIKey = match Utility::URIParsing::Fn(&URIComponentsValue) {
-				Ok(Url) => Url.to_string(),
+				Ok(URL) => URL.to_string(),
 
 				Err(Error) => {
 					dev_log!(
