@@ -22,7 +22,7 @@ pub async fn Fn(
 
 	crate::Binary::Shutdown::Exit::Fn(
 		&ApplicationHandle,
-		"IpcNativeHostExit",
+		"IPCNativeHostExit",
 		Code,
 	);
 

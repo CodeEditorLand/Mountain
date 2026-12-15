@@ -14,7 +14,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("lifecycle", "nativeHost:quit - exiting cleanly");
 
-	crate::Binary::Shutdown::Exit::Fn(&ApplicationHandle, "IpcQuit", 0);
+	crate::Binary::Shutdown::Exit::Fn(&ApplicationHandle, "IPCQuit", 0);
 
 	Ok(Value::Null)
 }
