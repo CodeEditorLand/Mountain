@@ -42,48 +42,71 @@ pub async fn Fn(
 		Roots
 	};
 
-	let mut URIs = Vec::new();
+	// Every root is its own parallel walk: the ignore walker fans entries out
+	// across its own worker threads, and the matches are collected behind one
+	// mutex only when a file matches. Hidden files are walked and no ignore
+	// rule is consulted, matching the plain recursive walk this replaces.
+	let URIs = tokio::task::spawn_blocking(move || {
+		let Mutex = std::sync::Mutex::new(Vec::<String>::new());
 
-	fn WalkAndCollect(
-		Directory:&std::path::Path,
+		for Root in &SearchRoots {
+			let Builder = ignore::WalkBuilder::new(Root)
+				.standard_filters(false)
+				.hidden(false)
+				.follow_links(false);
 
-		Root:&std::path::Path,
+			let Walk = Builder.build_parallel();
 
-		Matcher:&globset::GlobMatcher,
+			Walk.run(|| {
+				let Matcher = Matcher.clone();
 
-		Results:&mut Vec<String>,
-	) {
-		match std::fs::read_dir(Directory) {
-			Ok(Entries) => {
-				for Entry in Entries.flatten() {
-					let EntryPath = Entry.path();
+				let Root = Root.clone();
 
-					if EntryPath.is_dir() {
-						WalkAndCollect(&EntryPath, Root, Matcher, Results);
-					} else {
-						match EntryPath.strip_prefix(Root) {
-							Ok(Relative) => {
-								if Matcher.is_match(Relative) {
-									Results.push(format!(
-										"file://{}",
-										EntryPath.display()
-									));
-								}
-							},
+				let Mutex = &Mutex;
 
-							_ => {},
+				Box::new(move |Result| {
+					let Entry = match Result {
+						Ok(Entry) => Entry,
+
+						Err(_) => return ignore::WalkState::Continue,
+					};
+
+					match Entry.file_type().map(|Each| Each.is_file()) {
+						Some(true) => {},
+
+						_ => return ignore::WalkState::Continue,
+					}
+
+					let Relative = match Entry.path().strip_prefix(&Root) {
+						Ok(Each) => Each,
+
+						Err(_) => return ignore::WalkState::Continue,
+					};
+
+					if Matcher.is_match(Relative) {
+						match Mutex.lock() {
+							Ok(mut Guard) => Guard.push(format!(
+								"file://{}",
+								Entry.path().display()
+							)),
+
+							Err(_) => {},
 						}
 					}
-				}
-			},
 
-			Err(_) => {},
+					ignore::WalkState::Continue
+				})
+			});
 		}
-	}
 
-	for Root in &SearchRoots {
-		WalkAndCollect(Root, Root, &Matcher, &mut URIs);
-	}
+		match Mutex.into_inner() {
+			Ok(Guard) => Guard,
+
+			Err(Cause) => Cause.into_inner(),
+		}
+	})
+	.await
+	.unwrap_or_default();
 
 	dev_log!(
 		"cocoon",
