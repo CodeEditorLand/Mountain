@@ -51,10 +51,9 @@ pub async fn Fn(
 			std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
 
 		for Root in &SearchRoots {
-			let Builder = ignore::WalkBuilder::new(Root)
-				.standard_filters(false)
-				.hidden(false)
-				.follow_links(false);
+			let mut Builder = ignore::WalkBuilder::new(Root);
+
+			Builder.standard_filters(false).hidden(false).follow_links(false);
 
 			let Walk = Builder.build_parallel();
 
