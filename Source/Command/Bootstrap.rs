@@ -436,7 +436,7 @@ fn CommandCloseDocument(
 		Window
 			.emit(
 				"sky://command/execute",
-				json!({ "id": "workbench.action.closeActiveEditor", "args": [] }),
+				json!({ "id": Registry::Id::workbench_action_closeActiveEditor, "args": [] }),
 			)
 			.map_err(|Error| {
 				format!("Close Document relay to Sky failed: {}", Error)
@@ -713,12 +713,12 @@ fn ValidateCommandParameters(
 	Arguments:&Value,
 ) -> Result<(), String> {
 	match CommandName {
-		"mountain.openFile" | "workbench.action.files.openFile" => {
+		"mountain.openFile" | Registry::Id::workbench_action_files_openFile => {
 			// No specific validation needed for open file
 			Ok(())
 		},
 
-		"editor.action.formatDocument" => {
+		Registry::Id::editor_action_formatDocument => {
 			// Ensure there's an active document
 			Ok(())
 		},
@@ -753,27 +753,27 @@ pub fn RegisterNativeCommands(
 	);
 
 	CommandRegistry.insert(
-		"workbench.action.files.openFile".to_string(),
+		Registry::Id::workbench_action_files_openFile.to_string(),
 		CommandHandler::Native(CommandOpenFile),
 	);
 
 	CommandRegistry.insert(
-		"editor.action.formatDocument".to_string(),
+		Registry::Id::editor_action_formatDocument.to_string(),
 		CommandHandler::Native(CommandFormatDocument),
 	);
 
 	CommandRegistry.insert(
-		"workbench.action.files.save".to_string(),
+		Registry::Id::workbench_action_files_save.to_string(),
 		CommandHandler::Native(CommandSaveDocument),
 	);
 
 	CommandRegistry.insert(
-		"workbench.action.closeActiveEditor".to_string(),
+		Registry::Id::workbench_action_closeActiveEditor.to_string(),
 		CommandHandler::Native(CommandCloseDocument),
 	);
 
 	CommandRegistry.insert(
-		"workbench.action.reloadWindow".to_string(),
+		Registry::Id::workbench_action_reloadWindow.to_string(),
 		CommandHandler::Native(CommandReloadWindow),
 	);
 
@@ -781,7 +781,7 @@ pub fn RegisterNativeCommands(
 	// declare UI context keys. Registering as a no-op silences the routing
 	// error until Wind/Sky wire through a real context key service.
 	CommandRegistry.insert(
-		"setContext".to_string(),
+		Registry::Id::setContext.to_string(),
 		CommandHandler::Native(CommandSetContext),
 	);
 
@@ -790,12 +790,12 @@ pub fn RegisterNativeCommands(
 	// guarding on whether we've registered it; a missing registration shows
 	// up as "command 'vscode.open' not found" in user-visible error toasts.
 	CommandRegistry.insert(
-		"vscode.open".to_string(),
+		Registry::Id::vscode_open.to_string(),
 		CommandHandler::Native(CommandVscodeOpen),
 	);
 
 	CommandRegistry.insert(
-		"vscode.openFolder".to_string(),
+		Registry::Id::vscode_openFolder.to_string(),
 		CommandHandler::Native(CommandVscodeOpen),
 	);
 
@@ -805,7 +805,7 @@ pub fn RegisterNativeCommands(
 	// activation. Land has no walkthrough UI yet - register both as no-ops so
 	// extension activation doesn't surface "command not found" errors.
 	CommandRegistry.insert(
-		"workbench.action.openWalkthrough".to_string(),
+		Registry::Id::workbench_action_openWalkthrough.to_string(),
 		CommandHandler::Native(CommandOpenWalkthrough),
 	);
 

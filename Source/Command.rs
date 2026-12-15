@@ -6,6 +6,9 @@
 /// Bootstrap module.
 pub mod Bootstrap;
 
+/// Generated command registry (from Knowledge.redb).
+pub mod Registry;
+
 /// Keybinding module.
 pub mod Keybinding;
 
