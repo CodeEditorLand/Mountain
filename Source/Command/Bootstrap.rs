@@ -697,89 +697,89 @@ pub fn RegisterNativeCommands(
 
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
-	// Register core commands
-	CommandRegistry.insert(
-		"mountain.helloWorld".to_string(),
-		CommandHandler::Native(CommandHelloWorld),
-	);
-
-	CommandRegistry.insert(
-		"mountain.openFile".to_string(),
-		CommandHandler::Native(CommandOpenFile),
-	);
-
-	CommandRegistry.insert(
-		super::Registry::Id::workbench_action_files_openFile.to_string(),
-		CommandHandler::Native(CommandOpenFile),
-	);
-
-	CommandRegistry.insert(
-		super::Registry::Id::editor_action_formatDocument.to_string(),
-		CommandHandler::Native(CommandFormatDocument),
-	);
-
-	CommandRegistry.insert(
-		super::Registry::Id::workbench_action_files_save.to_string(),
-		CommandHandler::Native(CommandSaveDocument),
-	);
-
-	// `workbench.action.closeActiveEditor` is owned by the workbench: Sky
-	// holds open-editor state, the dirty check, and the save/discard/cancel
-	// prompt. Registering it here is a relay, not an implementation, so it
-	// exists only where the composition carries a relay to the UI side.
-	// Without one there is no owner and no `sky://` channel to reach, so the
-	// command stays unregistered: the caller gets "command not found", which
-	// is the truth for that composition. Registering a handler that emits
-	// into nothing and returns `{ "success": true }` would instead report
-	// work nobody did.
-	if let Some(Relay) = Relay.as_ref() {
-		CommandRegistry.insert(
-			super::Registry::Id::workbench_action_closeActiveEditor.to_string(),
-			CommandHandler::Relay(Arc::clone(Relay)),
-		);
+	// Local commands (not VS Code's catalogue): authored here.
+	//
+	// `claude-vscode.openWalkthrough` is a third-party extension's id, not a
+	// VS Code source command, so it has no route either - but the extension
+	// invokes it at activation, and a missing registration surfaces as a
+	// user-visible "command not found" toast. Keep it beside the local ids.
+	for (Command, Handler) in [
+		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld)),
+		("mountain.openFile", CommandHandler::Native(CommandOpenFile)),
+		(
+			"claude-vscode.openWalkthrough",
+			CommandHandler::Native(CommandOpenWalkthrough),
+		),
+	] {
+		CommandRegistry.insert(Command.to_string(), Handler);
 	}
 
-	CommandRegistry.insert(
-		super::Registry::Id::workbench_action_reloadWindow.to_string(),
-		CommandHandler::Native(CommandReloadWindow),
-	);
+	// VS Code commands come from Store::Route (Knowledge.redb): command -> handler,
+	// owner, required capability. A route whose capability this composition does not
+	// provide is not registered - absence stays absence, never a fake success.
+	for (Command, Handler, Capability, State) in super::Registry::ROUTES {
+		// `Refused` is the store's decision not to serve this command in any
+		// composition; honour it rather than registering it as if routed.
+		if *State == "Refused" {
+			continue;
+		}
 
-	// setContext is VS Code built-in - extensions invoke it on activation to
-	// declare UI context keys. Registering as a no-op silences the routing
-	// error until Wind/Sky wire through a real context key service.
-	CommandRegistry.insert(
-		super::Registry::Id::setContext.to_string(),
-		CommandHandler::Native(CommandSetContext),
-	);
+		let Capability_Present = match *Capability {
+			"" => true,
 
-	// `vscode.open(uri)` - dispatches to the editor for file URIs and to the
-	// platform shell for everything else. Extensions call this without
-	// guarding on whether we've registered it; a missing registration shows
-	// up as "command 'vscode.open' not found" in user-visible error toasts.
-	CommandRegistry.insert(
-		super::Registry::Id::vscode_open.to_string(),
-		CommandHandler::Native(CommandVscodeOpen),
-	);
+			"CommandRelay" => Relay.is_some(),
 
-	CommandRegistry.insert(
-		super::Registry::Id::vscode_openFolder.to_string(),
-		CommandHandler::Native(CommandVscodeOpen),
-	);
+			Other => {
+				dev_log!(
+					"commands",
+					"[Bootstrap] route `{}` names unknown capability `{}`",
+					Command,
+					Other
+				);
 
-	// `workbench.action.openWalkthrough` is VS Code's welcome/getting-started
-	// walkthrough entry point; the `claude-code` extension wraps it with its
-	// own `claude-vscode.openWalkthrough` command and invokes both at
-	// activation. Land has no walkthrough UI yet - register both as no-ops so
-	// extension activation doesn't surface "command not found" errors.
-	CommandRegistry.insert(
-		super::Registry::Id::workbench_action_openWalkthrough.to_string(),
-		CommandHandler::Native(CommandOpenWalkthrough),
-	);
+				false
+			},
+		};
 
-	CommandRegistry.insert(
-		"claude-vscode.openWalkthrough".to_string(),
-		CommandHandler::Native(CommandOpenWalkthrough),
-	);
+		if !Capability_Present {
+			continue;
+		}
+
+		let Handler_Enum = match *Handler {
+			"OpenFile" => CommandHandler::Native(CommandOpenFile),
+
+			"SaveDocument" => CommandHandler::Native(CommandSaveDocument),
+
+			"FormatDocument" => CommandHandler::Native(CommandFormatDocument),
+
+			"ReloadWindow" => CommandHandler::Native(CommandReloadWindow),
+
+			"OpenWalkthrough" => CommandHandler::Native(CommandOpenWalkthrough),
+
+			"SetContext" => CommandHandler::Native(CommandSetContext),
+
+			"VscodeOpen" => CommandHandler::Native(CommandVscodeOpen),
+
+			"CloseDocument" => match Relay.as_ref() {
+				Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
+
+				None => continue,
+			},
+
+			Other => {
+				dev_log!(
+					"commands",
+					"[Bootstrap] route `{}` names unknown handler `{}`",
+					Command,
+					Other
+				);
+
+				continue;
+			},
+		};
+
+		CommandRegistry.insert(Command.to_string(), Handler_Enum);
+	}
 
 	dev_log!(
 		"commands",

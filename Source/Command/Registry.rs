@@ -15,3 +15,4 @@
 //! A literal VS Code command id in Mountain source: the build gate rejects it.
 #![allow(non_upper_case_globals)]
 include!(concat!(env!("OUT_DIR"), "/Commands.rs"));
+include!(concat!(env!("OUT_DIR"), "/Routes.rs"));

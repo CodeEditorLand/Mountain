@@ -186,12 +186,35 @@ fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
+fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+
+	let Rows = if Knowledge.is_file() {
+		Store::Route::Read(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
+	} else {
+		Vec::new()
+	};
+
+	let Text = Store::Emit::Route_Registration(&Rows)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Store::Emit::Out("Routes.rs", &Text)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitEditorModel()?;
 
 	EmitTrackModel()?;
 
 	EmitCommandRegistry()?;
+
+	EmitRouteRegistration()?;
 
 	VerifyProtocolAuthority()?;
 
