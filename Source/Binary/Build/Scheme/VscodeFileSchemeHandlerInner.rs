@@ -5,7 +5,7 @@
 
 use tauri::http::response::{Builder, Response};
 
-use super::{MimeFromExtension, build_error_response};
+use super::{MIMEFromExtension, build_error_response};
 use crate::dev_log;
 
 pub(crate) fn Fn<R:tauri::Runtime>(
@@ -280,7 +280,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	match AssetResult {
 		Some(Asset) => {
-			let Mime = MimeFromExtension::Fn(&CleanPath);
+			let Mime = MIMEFromExtension::Fn(&CleanPath);
 
 			let CacheControl = CacheControlFor(&CleanPath);
 

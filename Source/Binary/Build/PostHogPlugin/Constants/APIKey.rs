@@ -1,4 +1,4 @@
-//! # PostHogPlugin::Constants::ApiKey: the PostHog project token
+//! # PostHogPlugin::Constants::APIKey: the PostHog project token
 //!
 //! ## What this is
 //!

@@ -23,7 +23,7 @@ pub async fn Fn() {
 	}
 
 	let Options = posthog_rs::ClientOptionsBuilder::default()
-		.api_key(Constants::ApiKey::Const.to_string())
+		.api_key(Constants::APIKey::Const.to_string())
 		.host(Constants::Host::Const.to_string())
 		.build()
 		.expect("PostHog client options");

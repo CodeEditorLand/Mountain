@@ -179,10 +179,10 @@ fn InitializeWsConfig() {
 }
 
 /// Wss port.
-pub fn WsPort() -> u16 { *COCOON_WS_PORT_CELL.get().unwrap_or(&0) }
+pub fn WSPort() -> u16 { *COCOON_WS_PORT_CELL.get().unwrap_or(&0) }
 
 /// Wss secret hex.
-pub fn WsSecretHex() -> String {
+pub fn WSSecretHex() -> String {
 	COCOON_WS_SECRET_CELL.get().cloned().unwrap_or_default()
 }
 

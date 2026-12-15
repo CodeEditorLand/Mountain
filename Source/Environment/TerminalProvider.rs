@@ -604,7 +604,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let CreateName = Name.clone();
 
-		let CreatePid = TerminalState.OSProcessIdentifier;
+		let CreatePID = TerminalState.OSProcessIdentifier;
 
 		tokio::spawn(async move {
 			// 20 ms: enough for the Tauri invoke round-trip +
@@ -618,7 +618,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			let CreatePayload = json!({
 				"id": CreateTermID,
 				"name": CreateName.clone(),
-				"pid": CreatePid,
+				"pid": CreatePID,
 			});
 
 			// `LogSkyEmit` makes the deferred emit visible under
@@ -653,7 +653,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				"$acceptTerminalOpened".to_string(),
 
-				serde_json::json!({ "id": CreateTermID, "name": CreateName, "pid": CreatePid }),
+				serde_json::json!({ "id": CreateTermID, "name": CreateName, "pid": CreatePID }),
 			)
 			.await {
 	Err(E) => {

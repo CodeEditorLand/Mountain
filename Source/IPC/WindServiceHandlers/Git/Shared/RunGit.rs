@@ -74,7 +74,7 @@ pub async fn Fn(
 	{
 		Ok(WaitResult) => {
 			WaitResult.map_err(|Error| {
-				super::ClearPid::Fn(OperationID);
+				super::ClearPID::Fn(OperationID);
 
 				format!("git wait failed: {}", Error)
 			})?
@@ -85,7 +85,7 @@ pub async fn Fn(
 			// so the running-process accounting stays consistent; the
 			// kill_on_drop(true) on the Command also covers the race where
 			// the subprocess hasn't been observed yet.
-			let _ = super::TakePid::Fn(OperationID);
+			let _ = super::TakePID::Fn(OperationID);
 
 			dev_log!(
 				"git",
@@ -104,7 +104,7 @@ pub async fn Fn(
 		},
 	};
 
-	super::ClearPid::Fn(OperationID);
+	super::ClearPID::Fn(OperationID);
 
 	let ExitCode = Output.status.code().unwrap_or(-1);
 

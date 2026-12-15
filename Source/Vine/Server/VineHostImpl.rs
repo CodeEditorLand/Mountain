@@ -59,7 +59,7 @@ pub fn UpdateScmGroupMarkers(
 	let GroupsForProvider =
 		Resources.entry(ScmHandle).or_insert_with(HashMap::new);
 
-	let mut DtoList:Vec<Resource::Struct> = Vec::new();
+	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	match ResourceStates.as_array() {
 		Some(Array) => {
@@ -80,7 +80,7 @@ pub fn UpdateScmGroupMarkers(
 					.cloned()
 					.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
 
-				DtoList.push(Resource::Struct {
+				DTOList.push(Resource::Struct {
 					ProviderHandle:ScmHandle,
 					GroupIdentifier:GroupID.to_string(),
 					ResourceURI,
@@ -92,5 +92,5 @@ pub fn UpdateScmGroupMarkers(
 		None => {},
 	}
 
-	GroupsForProvider.insert(GroupID.to_string(), DtoList);
+	GroupsForProvider.insert(GroupID.to_string(), DTOList);
 }

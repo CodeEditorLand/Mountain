@@ -23,7 +23,7 @@ pub fn Fn() {
 	}
 
 	for (Key, Value) in [
-		("Authorize", Constants::ApiKey::Const),
+		("Authorize", Constants::APIKey::Const),
 		("Beam", Constants::Host::Const),
 		("Report", Constants::Enabled::Const),
 		("Brand", Constants::Seed::Const),
@@ -52,7 +52,7 @@ pub fn Fn() {
 		"lifecycle",
 		"[PostHog] Hydrated runtime env from baked Constants (Authorize={}, \
 		 Beam={}, Capture={}, Emit={})",
-		if Constants::ApiKey::Const.is_empty() { "<unset>" } else { "<set>" },
+		if Constants::APIKey::Const.is_empty() { "<unset>" } else { "<set>" },
 		Constants::Host::Const,
 		Constants::Capture::Const,
 		Constants::Otlp::Const,

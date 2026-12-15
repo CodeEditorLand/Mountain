@@ -6,7 +6,7 @@
 
 use tauri::http::response::{Builder, Response};
 
-use super::{MimeFromExtension, build_error_response};
+use super::{MIMEFromExtension, build_error_response};
 use crate::dev_log;
 
 pub(crate) fn Fn<R:tauri::Runtime>(
@@ -80,7 +80,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// debug-electron-bundled, where assets ship next to Mountain.
 	match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
 		Some(Asset) => {
-			let Mime = MimeFromExtension::Fn(&ResolvedPath);
+			let Mime = MIMEFromExtension::Fn(&ResolvedPath);
 
 			dev_log!(
 				"scheme-assets",
@@ -121,7 +121,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			if FilesystemPath.exists() && FilesystemPath.is_file() {
 				match std::fs::read(&FilesystemPath) {
 					Ok(Bytes) => {
-						let Mime = MimeFromExtension::Fn(&ResolvedPath);
+						let Mime = MIMEFromExtension::Fn(&ResolvedPath);
 
 						dev_log!(
 							"scheme-assets",

@@ -30,7 +30,7 @@
 //!
 //! Non-goal: this module does not abort a handler. Dropping the dispatch
 //! future would skip the handler's own cleanup (`ActiveSearches::remove`,
-//! `ClearPid`) and, for git, leave a stale pid that a later `git:cancel` could
+//! `ClearPID`) and, for git, leave a stale pid that a later `git:cancel` could
 //! SIGTERM after the OS recycles it. Cancellation therefore lands at the next
 //! cooperative boundary and the handler runs its own release path.
 

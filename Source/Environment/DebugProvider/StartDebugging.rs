@@ -129,7 +129,7 @@ pub(crate) async fn Fn(
 
 	let AdapterStdinSender:Option<tokio::sync::mpsc::UnboundedSender<Vec<u8>>>;
 
-	let AdapterChildPid:Option<u32>;
+	let AdapterChildPID:Option<u32>;
 
 	match DescriptorType.as_str() {
 		"executable" => {
@@ -143,7 +143,7 @@ pub(crate) async fn Fn(
 
 			AdapterStdinSender = Some(Sender);
 
-			AdapterChildPid = Pid;
+			AdapterChildPID = Pid;
 		},
 
 		"server" => {
@@ -157,7 +157,7 @@ pub(crate) async fn Fn(
 
 			AdapterStdinSender = Some(Sender);
 
-			AdapterChildPid = None;
+			AdapterChildPID = None;
 		},
 
 		"pipeServer" => {
@@ -171,7 +171,7 @@ pub(crate) async fn Fn(
 
 			AdapterStdinSender = Some(Sender);
 
-			AdapterChildPid = None;
+			AdapterChildPID = None;
 		},
 
 		"implementation" => {
@@ -184,7 +184,7 @@ pub(crate) async fn Fn(
 
 			AdapterStdinSender = None;
 
-			AdapterChildPid = None;
+			AdapterChildPID = None;
 		},
 
 		_ => {
@@ -198,7 +198,7 @@ pub(crate) async fn Fn(
 
 			AdapterStdinSender = None;
 
-			AdapterChildPid = None;
+			AdapterChildPID = None;
 		},
 	}
 
@@ -216,7 +216,7 @@ pub(crate) async fn Fn(
 
 			StdinSender:AdapterStdinSender,
 
-			ChildPid:AdapterChildPid,
+			ChildPID:AdapterChildPID,
 		};
 
 	let Registered = Environment

@@ -13,7 +13,7 @@ pub(crate) fn running_processes() -> &'static Mutex<HashMap<String, u32>> {
 
 pub mod AsStringArray;
 
-pub mod ClearPid;
+pub mod ClearPID;
 
 pub mod RegisterPid;
 
@@ -23,4 +23,4 @@ pub mod RunGit;
 
 pub mod RunningProcesses;
 
-pub mod TakePid;
+pub mod TakePID;

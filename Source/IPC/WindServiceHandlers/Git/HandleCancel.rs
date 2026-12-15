@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::{
-		Git::Shared::TakePid::Fn as TakePid,
+		Git::Shared::TakePID::Fn as TakePID,
 		Utilities::JSONValueHelpers::arg_string,
 	},
 	dev_log,
@@ -17,7 +17,7 @@ use crate::{
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = arg_string(&Arguments, 0);
 
-	match TakePid(&OperationID) {
+	match TakePID(&OperationID) {
 		Some(Pid) => {
 			dev_log!("git", "[Git] cancel op={} pid={}", OperationID, Pid);
 

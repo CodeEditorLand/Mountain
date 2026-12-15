@@ -90,12 +90,12 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	if TierWS != "Disabled" {
 		super::InitializeWsConfig();
 
-		let WsPort = super::WsPort();
+		let WSPort = super::WSPort();
 
-		if WsPort > 0 {
-			Environment.insert("COCOON_WS_PORT".into(), WsPort.to_string());
+		if WSPort > 0 {
+			Environment.insert("COCOON_WS_PORT".into(), WSPort.to_string());
 
-			Environment.insert("COCOON_WS_SECRET".into(), super::WsSecretHex());
+			Environment.insert("COCOON_WS_SECRET".into(), super::WSSecretHex());
 		}
 	}
 

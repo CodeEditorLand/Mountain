@@ -81,7 +81,7 @@ pub struct DebugSessionEntry {
 	/// here because `Child` isn't `Clone`; the process termination is
 	/// signalled via dropping `StdinSender`, which the spawn's
 	/// stdout/stderr drain tasks treat as shutdown.
-	pub ChildPid:Option<u32>,
+	pub ChildPID:Option<u32>,
 }
 
 /// A single breakpoint stored in Mountain's debug state. Mirrors the

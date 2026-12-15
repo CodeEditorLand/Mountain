@@ -50,7 +50,7 @@ pub mod ForwardHTTPRequest;
 
 pub mod LandSchemeHandler;
 
-pub mod MimeFromExtension;
+pub mod MIMEFromExtension;
 
 pub mod ParseHTTPResponse;
 
