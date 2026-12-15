@@ -138,6 +138,11 @@ default = [
 
 ExtensionHostCocoon = []
 
+# Research-preview only: the in-process debugger (`Binary/DebugRepl.rs`),
+# started only when `DebugRepl=1` is in the environment. Off by default; no
+# product build carries it.
+DebugRepl = []
+
 MistNative = []
 
 Debug = []

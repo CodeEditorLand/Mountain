@@ -161,6 +161,13 @@ pub fn AppLifecycleSetup(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
+	#[cfg(feature = "DebugRepl")]
+	{
+		crate::Binary::DebugRepl::Watch("[lifecycle] setup");
+
+		crate::Binary::DebugRepl::Install();
+	}
+
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", localhost_url);
 
 	crate::IPC::WindServiceHandlers::Utilities::LocalhostURL::Set::Fn(
@@ -249,6 +256,11 @@ pub fn AppLifecycleSetup(
 	dev_log!("lifecycle", "[UI] [Window] Building main window...");
 
 	let MainWindow = WindowBuild(app, localhost_url.clone());
+
+	#[cfg(feature = "DebugRepl")]
+	{
+		crate::Binary::DebugRepl::Watch("[lifecycle] window built");
+	}
 
 	dev_log!("lifecycle", "[UI] [Window] Main window ready.");
 

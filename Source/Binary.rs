@@ -80,3 +80,6 @@ pub mod Shutdown;
 
 /// Debug and trace logging utilities.
 pub mod Debug;
+
+#[cfg(feature = "DebugRepl")]
+pub mod DebugRepl;
