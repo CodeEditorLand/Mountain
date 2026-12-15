@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Runs before the crate compiles. It emits the editor model from
-//! `Plan/Editor.json`, generates the Vine proto bindings, propagates build-time
+//! Runs before the crate compiles. It emits the editor model from the `Editor`
+//! plan in `Knowledge.redb`, generates the Vine proto bindings, propagates build-time
 //! sentinels - profile, PostHog, tier gating - into the environment, writes the
 //! tier defaults and tier features, ensures the extension manifest exists, and
 //! finishes by handing the Tauri configuration to `tauri_build::build()`.
@@ -11,7 +11,7 @@
 //! ## What it refuses
 //!
 //! - A stale rebuild: every input is declared with `rerun-if-changed` -
-//!   `Plan/Editor.json`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`
+//!   `Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`
 //!   and `Proto/Vine.proto` - so a change to any of them re-runs the script
 //!   instead of leaving old generated output in place.
 //! - A missing manifest at build time: the extension manifest is ensured to
@@ -46,8 +46,8 @@ struct Package {
 }
 
 // ===========================================================================
-// Editor model: `Plan/Editor.json` is the projection `Maintain Derive`
-// writes. This script validates it and emits the macro invocation into
+// Editor model: the `Editor` plan is a record in `Knowledge.redb` (no JSON
+// file). This script validates it and emits the macro invocation into
 // `OUT_DIR`, so `Source/Editor/Model.rs` is ordinary generated Rust and the
 // consumer never reads the plan by itself.
 //
@@ -58,17 +58,23 @@ struct Package {
 // ===========================================================================
 
 fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
-	let Plan = std::path::Path::new("Plan/Editor.json");
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Store::Emit::Rerun("Plan/Editor.json");
+	Store::Emit::Rerun(&Knowledge.to_string_lossy());
 
-	let Text = read_to_string(Plan)?;
+	let Plans = Store::Plan::Read(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Plan = Plans
+		.iter()
+		.find(|Each| Each.Id == "Editor")
+		.ok_or("plan `Editor` is absent from Knowledge.redb")?;
 
 	// The schema check and the expansion are one call, because both are
 	// decisions about the plan rather than about building. They live in the
 	// consumer library where a test exercises them; this script knows only
 	// where the plan is and where the output goes.
-	let Model = Macro::Plan(&Text)
+	let Model = Macro::Plan(&Plan.Text)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	Store::Emit::Out("EditorModel.rs", &format!("{Model}\n"))
