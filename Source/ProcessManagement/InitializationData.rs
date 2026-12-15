@@ -390,7 +390,7 @@ pub async fn ConstructSandboxConfiguration(
 
 	// Pre-build other nested sections that contribute heavily to the token
 	// count of the outer json! call and could push it past the limit.
-	let NlsSection = json!({
+	let NLSSection = json!({
 		"messages": {},
 		"language": "en",
 		"availableLanguages": { "en": "English" }
@@ -486,7 +486,7 @@ pub async fn ConstructSandboxConfiguration(
 
 		"os": OSSection,
 
-		"nls": NlsSection,
+		"nls": NLSSection,
 
 		// Atom I5: read from process env. Pre-built above to reduce the
 		// token count inside this json! call.
