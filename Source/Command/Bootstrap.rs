@@ -699,17 +699,14 @@ pub fn RegisterNativeCommands(
 
 	// Local commands (not VS Code's catalogue): authored here.
 	//
-	// `claude-vscode.openWalkthrough` is a third-party extension's id, not a
-	// VS Code source command, so it has no route either - but the extension
-	// invokes it at activation, and a missing registration surfaces as a
-	// user-visible "command not found" toast. Keep it beside the local ids.
+	// An extension's own commands are not listed here either - the extension
+	// registers them through Cocoon's `registerCommand` and Mountain serves
+	// them as `Proxied` routes. Pre-registering one would shadow the
+	// extension's registration, so `mountain_routes_come_from_store` refuses
+	// it by name.
 	for (Command, Handler) in [
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld)),
 		("mountain.openFile", CommandHandler::Native(CommandOpenFile)),
-		(
-			"claude-vscode.openWalkthrough",
-			CommandHandler::Native(CommandOpenWalkthrough),
-		),
 	] {
 		CommandRegistry.insert(Command.to_string(), Handler);
 	}
