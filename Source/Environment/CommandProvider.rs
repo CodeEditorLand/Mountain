@@ -57,11 +57,7 @@ use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
 use ::Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
-};
-
+use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 #[cfg(land_cap_command_relay)]
 use crate::Command::Relay::CommandRelay;
 

@@ -666,7 +666,8 @@ fn ValidateCommandParameters(
 	Arguments:&Value,
 ) -> Result<(), String> {
 	match CommandName {
-		"mountain.openFile" | super::Registry::Id::workbench_action_files_openFile => {
+		"mountain.openFile"
+		| super::Registry::Id::workbench_action_files_openFile => {
 			// No specific validation needed for open file
 			Ok(())
 		},
@@ -710,9 +711,10 @@ pub fn RegisterNativeCommands(
 		CommandRegistry.insert(Command.to_string(), Handler);
 	}
 
-	// VS Code commands come from Store::Route (Knowledge.redb): command -> handler,
-	// owner, required capability. A route whose capability this composition does not
-	// provide is not registered - absence stays absence, never a fake success.
+	// VS Code commands come from Store::Route (Knowledge.redb): command ->
+	// handler, owner, required capability. A route whose capability this
+	// composition does not provide is not registered - absence stays absence,
+	// never a fake success.
 	for (Command, Handler, Capability, State) in super::Registry::Routes() {
 		// `Refused` is the store's decision not to serve this command in any
 		// composition; honour it rather than registering it as if routed.
@@ -758,10 +760,12 @@ pub fn RegisterNativeCommands(
 			"VscodeOpen" => CommandHandler::Native(CommandVscodeOpen),
 
 			#[cfg(land_cap_command_relay)]
-			"CloseDocument" => match Relay.as_ref() {
-				Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
+			"CloseDocument" => {
+				match Relay.as_ref() {
+					Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
 
-				None => continue,
+					None => continue,
+				}
 			},
 
 			Other => {

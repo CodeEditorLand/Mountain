@@ -3,17 +3,18 @@
 //! ## What this is
 //!
 //! Runs before the crate compiles. It emits the editor model from the `Editor`
-//! plan in `Knowledge.redb`, generates the Vine proto bindings, propagates build-time
-//! sentinels - profile, PostHog, tier gating - into the environment, writes the
-//! tier defaults and tier features, ensures the extension manifest exists, and
-//! finishes by handing the Tauri configuration to `tauri_build::build()`.
+//! plan in `Knowledge.redb`, generates the Vine proto bindings, propagates
+//! build-time sentinels - profile, PostHog, tier gating - into the environment,
+//! writes the tier defaults and tier features, ensures the extension manifest
+//! exists, and finishes by handing the Tauri configuration to
+//! `tauri_build::build()`.
 //!
 //! ## What it refuses
 //!
 //! - A stale rebuild: every input is declared with `rerun-if-changed` -
-//!   `Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`
-//!   and `Proto/Vine.proto` - so a change to any of them re-runs the script
-//!   instead of leaving old generated output in place.
+//!   `Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5` and
+//!   `Proto/Vine.proto` - so a change to any of them re-runs the script instead
+//!   of leaving old generated output in place.
 //! - A missing manifest at build time: the extension manifest is ensured to
 //!   exist before `tauri_build::build()` is reached.
 //! - An undeclared tier feature: emission is gated on `IsDeclaredTierFeature`,
@@ -187,7 +188,8 @@ fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
-	// cfg comes from the rails in Knowledge.redb, read read-only (SingleWriter mode).
+	// cfg comes from the rails in Knowledge.redb, read read-only (SingleWriter
+	// mode).
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	Store::Emit::Rerun(&Knowledge.to_string_lossy());
@@ -232,11 +234,11 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 
 		Capabilities = Store::Capability::Read(Knowledge)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
 	}
 
-	let Text = Store::Emit::Route_Registration_For(&Composition, &Rows, &Capabilities)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	let Text =
+		Store::Emit::Route_Registration_For(&Composition, &Rows, &Capabilities)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	Store::Emit::Out("Routes.rs", &Text)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
