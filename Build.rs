@@ -480,14 +480,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 					// which resolves under `node_modules.asar/` - an Electron
 					// path this bundle never carried, so the terminal 404ed on
 					// `Static/Application/node_modules.asar/@xterm/xterm/lib/
-					// xterm.js`. The package is in the repo's own node_modules;
-					// map it in.
+					// xterm.js`. Sky stages the package under its Target
+					// (Tauri's resource walk skipped a source path that went
+					// through a `node_modules` directory); map the staged tree.
 					Resources.insert(
-						"../../node_modules/@xterm/xterm".into(),
-						Value::String(
-							"Static/Application/node_modules.asar/@xterm/xterm"
-								.into(),
-						),
+						"../Sky/Target/node_modules.asar".into(),
+						Value::String("Static/Application/node_modules.asar".into()),
 					);
 
 					// A FileSystem bundle is served from disk, so `tauri_build`
