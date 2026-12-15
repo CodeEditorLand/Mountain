@@ -67,10 +67,7 @@ pub fn Watch(Line:impl Into<String>) {
 /// Whether the research-preview flag is on.
 fn Enabled() -> bool {
 	matches!(
-		std::env::var("DebugRepl")
-			.ok()
-			.as_deref()
-			.map(str::trim),
+		std::env::var("DebugRepl").ok().as_deref().map(str::trim),
 		Some("1") | Some("on") | Some("true") | Some("yes")
 	)
 }
@@ -152,7 +149,8 @@ fn Answer(Line:&str) -> String {
 				std::process::id(),
 				Booted().elapsed().as_millis(),
 				Buf.len(),
-				std::env::var("DebugServer").unwrap_or_else(|_| String::from("off")),
+				std::env::var("DebugServer")
+					.unwrap_or_else(|_| String::from("off")),
 			)
 		},
 
