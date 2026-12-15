@@ -209,7 +209,7 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 		.find(|Each| Each.Id == Selected)
 		.ok_or_else(|| format!("composition `{Selected}` is absent from Knowledge.redb"))?;
 
-	print(Store::Emit::Cfg_Flags(Composition, &Capabilities));
+	print!("{}", Store::Emit::Cfg_Flags(Composition, &Capabilities));
 
 	Ok(())
 }
