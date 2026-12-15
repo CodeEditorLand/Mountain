@@ -47,9 +47,8 @@ pub async fn Fn(
 	// mutex only when a file matches. Hidden files are walked and no ignore
 	// rule is consulted, matching the plain recursive walk this replaces.
 	let URIs = tokio::task::spawn_blocking(move || {
-		let Matches = std::sync::Arc::new(std::sync::Mutex::new(
-			Vec::<String>::new(),
-		));
+		let Matches =
+			std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
 
 		for Root in &SearchRoots {
 			let Builder = ignore::WalkBuilder::new(Root)
@@ -89,10 +88,12 @@ pub async fn Fn(
 
 					if Matcher.is_match(Relative) {
 						match Matches.lock() {
-							Ok(mut Guard) => Guard.push(format!(
-								"file://{}",
-								Entry.path().display()
-							)),
+							Ok(mut Guard) => {
+								Guard.push(format!(
+									"file://{}",
+									Entry.path().display()
+								))
+							},
 
 							Err(_) => {},
 						}
