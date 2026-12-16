@@ -6,6 +6,9 @@ path = "Configuration/Source/Library.rs"
 name = "ObservationMain"
 path = "Configuration/Source/ObservationMain.rs"
 
+[lints]
+workspace = true
+
 [package]
 edition.workspace = true
 license-file.workspace = true
