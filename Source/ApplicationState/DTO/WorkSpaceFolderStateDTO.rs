@@ -1,4 +1,4 @@
-//! # WorkspaceFolderStateDTO
+//! # WorkSpaceFolderStateDTO
 //!
 //! # RESPONSIBILITY
 //! - Data transfer object for workspace folder state
@@ -23,7 +23,7 @@ const MAX_WORKSPACE_FOLDERS:usize = 100;
 /// Compatible with VS Code's WorkspaceFolder interface.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkspaceFolderStateDTO {
+pub struct WorkSpaceFolderStateDTO {
 	/// The URI of the folder.
 	#[serde(rename = "uri", with = "URLSerializationHelper")]
 	pub URI:Url,
@@ -36,8 +36,8 @@ pub struct WorkspaceFolderStateDTO {
 	pub Index:usize,
 }
 
-impl WorkspaceFolderStateDTO {
-	/// Creates a new WorkspaceFolderStateDTO with validation.
+impl WorkSpaceFolderStateDTO {
+	/// Creates a new WorkSpaceFolderStateDTO with validation.
 	/// # Arguments
 	/// * `URI` - Folder URI
 	/// * `Name` - Display name
@@ -149,7 +149,7 @@ mod Test {
 		let URI = Url::parse("file:///workspace/project").unwrap();
 
 		let dto =
-			WorkspaceFolderStateDTO::New(URI.clone(), "project".to_string(), 0);
+			WorkSpaceFolderStateDTO::New(URI.clone(), "project".to_string(), 0);
 
 		assert!(dto.is_ok());
 
@@ -162,7 +162,7 @@ mod Test {
 
 		let LongName = "a".repeat(257);
 
-		let dto = WorkspaceFolderStateDTO::New(URI, LongName, 0);
+		let dto = WorkSpaceFolderStateDTO::New(URI, LongName, 0);
 
 		assert!(dto.is_err());
 	}
@@ -171,7 +171,7 @@ mod Test {
 	fn test_invalid_index() {
 		let URI = Url::parse("file:///workspace/project").unwrap();
 
-		let dto = WorkspaceFolderStateDTO::New(URI, "project".to_string(), 100);
+		let dto = WorkSpaceFolderStateDTO::New(URI, "project".to_string(), 100);
 
 		assert!(dto.is_err());
 	}

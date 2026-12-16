@@ -68,7 +68,7 @@ pub mod ProcessCommand;
 pub mod HealthCommand;
 
 /// Add, remove, or list workspace folder entries.
-pub mod WorkspaceFolderCommand;
+pub mod WorkSpaceFolderCommand;
 
 /// Forward a renderer dev-log entry to the native trace sink.
 pub mod RenderDevLogCommand;

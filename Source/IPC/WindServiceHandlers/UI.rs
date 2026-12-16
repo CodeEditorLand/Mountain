@@ -61,10 +61,10 @@ pub mod WorkingCopyIsDirty;
 
 pub mod WorkingCopySetDirty;
 
-pub mod WorkspacesAddFolder;
+pub mod WorkSpacesAddFolder;
 
-pub mod WorkspacesGetFolders;
+pub mod WorkSpacesGetFolders;
 
-pub mod WorkspacesGetName;
+pub mod WorkSpacesGetName;
 
-pub mod WorkspacesRemoveFolder;
+pub mod WorkSpacesRemoveFolder;

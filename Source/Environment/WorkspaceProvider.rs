@@ -7,9 +7,9 @@
 //! ## Responsibilities
 //!
 //! - Multi-root workspace folder enumeration and URI matching
-//! - Workspace trust management (`IsWorkspaceTrusted` /
-//!   `RequestWorkspaceTrust`)
-//! - File discovery (`FindFilesInWorkspace`) with LRU cache + single-flight
+//! - Workspace trust management (`IsWorkSpaceTrusted` /
+//!   `RequestWorkSpaceTrust`)
+//! - File discovery (`FindFilesInWorkSpace`) with LRU cache + single-flight
 //!   dedup (see inline doc on that method)
 //! - Workspace edit application - two-tier: emit Sky event for open documents;
 //!   atomic on-disk splice for closed files
@@ -42,7 +42,7 @@ use url::Url;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-/// Process-wide LRU cache for `FindFilesInWorkspace`. Cache key folds
+/// Process-wide LRU cache for `FindFilesInWorkSpace`. Cache key folds
 /// every input that influences the walk; TTL is short so we never serve
 /// a stale result after a file-system mutation. Entry budget is small
 /// to bound memory across many workspace folders + glob shapes.
@@ -140,7 +140,7 @@ fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 }
 
 /// Drop every cached find-files result. Callers: workspace folder
-/// add/remove (`UpdateWorkspaceFolders`), file system watcher events
+/// add/remove (`UpdateWorkSpaceFolders`), file system watcher events
 /// from Mountain's notifier, explicit refresh from the renderer.
 /// Cache holds for at most `FIND_FILES_CACHE_TTL` anyway, so missing
 /// an invalidation point here is bounded latency, not correctness.
@@ -177,7 +177,7 @@ fn FindFilesInFlight() -> &'static Mutex<HashMap<FindFilesCacheKey, Arc<Notify>>
 #[async_trait]
 impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Retrieves information about all currently open workspace folders.
-	async fn GetWorkspaceFoldersInfo(
+	async fn GetWorkSpaceFoldersInfo(
 		&self,
 	) -> Result<Vec<(Url, String, usize)>, Common::Enum> {
 		dev_log!(
@@ -186,7 +186,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		);
 
 		let FoldersGuard =
-			self.ApplicationState.Workspace.WorkspaceFolders.lock();
+			self.ApplicationState.Workspace.WorkSpaceFolders.lock();
 
 		Ok(FoldersGuard
 			.iter()
@@ -196,13 +196,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 	/// Retrieves information for the specific workspace folder that contains a
 	/// given URI.
-	async fn GetWorkspaceFolderInfo(
+	async fn GetWorkSpaceFolderInfo(
 		&self,
 
 		URIToMatch:Url,
 	) -> Result<Option<(Url, String, usize)>, Common::Enum> {
 		let FoldersGuard =
-			self.ApplicationState.Workspace.WorkspaceFolders.lock();
+			self.ApplicationState.Workspace.WorkSpaceFolders.lock();
 
 		for Folder in FoldersGuard.iter() {
 			if URIToMatch.as_str().starts_with(Folder.URI.as_str()) {
@@ -218,24 +218,24 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Gets the name of the current workspace.
-	async fn GetWorkspaceName(&self) -> Result<Option<String>, Common::Enum> {
-		self.ApplicationState.GetWorkspaceIdentifier().map(Some)
+	async fn GetWorkSpaceName(&self) -> Result<Option<String>, Common::Enum> {
+		self.ApplicationState.GetWorkSpaceIdentifier().map(Some)
 	}
 
 	/// Gets the path to the workspace configuration file (`.code-workspace`).
-	async fn GetWorkspaceConfigurationPath(
+	async fn GetWorkSpaceConfigurationPath(
 		&self,
 	) -> Result<Option<PathBuf>, Common::Enum> {
 		Ok(self
 			.ApplicationState
 			.Workspace
-			.WorkspaceConfigurationPath
+			.WorkSpaceConfigurationPath
 			.lock()
 			.clone())
 	}
 
 	/// Checks if the current workspace is trusted.
-	async fn IsWorkspaceTrusted(&self) -> Result<bool, Common::Enum> {
+	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Common::Enum> {
 		Ok(self
 			.ApplicationState
 			.Workspace
@@ -244,14 +244,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Requests workspace trust from the user.
-	async fn RequestWorkspaceTrust(
+	async fn RequestWorkSpaceTrust(
 		&self,
 
 		_Options:Option<Value>,
 	) -> Result<bool, Common::Enum> {
 		dev_log!(
 			"workspaces",
-			"warn: [WorkspaceProvider] RequestWorkspaceTrust is not \
+			"warn: [WorkspaceProvider] RequestWorkSpaceTrust is not \
 			 implemented; defaulting to trusted."
 		);
 
@@ -282,7 +282,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// `WalkBuilder::standard_filters` regardless of `use_ignore_files`
 	/// to keep walks bounded on monorepos that don't carry a
 	/// top-level `.gitignore`.
-	async fn FindFilesInWorkspace(
+	async fn FindFilesInWorkSpace(
 		&self,
 
 		IncludePatternDTO:Value,
@@ -297,7 +297,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<Vec<Url>, Common::Enum> {
 		dev_log!(
 			"workspaces",
-			"[WorkspaceProvider] FindFilesInWorkspace called"
+			"[WorkspaceProvider] FindFilesInWorkSpace called"
 		);
 
 		let IncludePattern = ExtractGlobPattern(&IncludePatternDTO);
@@ -308,7 +308,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			_ => {
 				dev_log!(
 					"workspaces",
-					"[FindFilesInWorkspace] empty include pattern → []"
+					"[FindFilesInWorkSpace] empty include pattern → []"
 				);
 
 				return Ok(Vec::new());
@@ -327,7 +327,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// `Path.strip_prefix(...)`.
 		dev_log!(
 			"workspaces",
-			"[FindFilesInWorkspace] include={} dto_shape={}",
+			"[FindFilesInWorkSpace] include={} dto_shape={}",
 			IncludePattern,
 			if IncludePatternDTO.is_string() {
 				"string"
@@ -386,7 +386,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Folders:Vec<PathBuf> = self
 			.ApplicationState
 			.Workspace
-			.WorkspaceFolders
+			.WorkSpaceFolders
 			.lock()
 			.iter()
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
@@ -395,7 +395,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"workspaces",
-				"[FindFilesInWorkspace] no workspace folders → []"
+				"[FindFilesInWorkSpace] no workspace folders → []"
 			);
 
 			return Ok(Vec::new());
@@ -443,7 +443,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			Some(Cached) => {
 				dev_log!(
 					"workspaces",
-					"[FindFilesInWorkspace] cache hit → {} match(es)",
+					"[FindFilesInWorkSpace] cache hit → {} match(es)",
 					Cached.len()
 				);
 
@@ -489,7 +489,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			SingleFlightRole::Follower(WaitNotify) => {
 				dev_log!(
 					"workspaces",
-					"[FindFilesInWorkspace] singleflight wait - leader walk \
+					"[FindFilesInWorkSpace] singleflight wait - leader walk \
 					 in progress for include={}",
 					IncludePattern
 				);
@@ -644,7 +644,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Final = Arc::try_unwrap(Results)
 			.map_err(|_| {
 				Common::Enum::Unknown {
-					Description:"FindFilesInWorkspace: result Arc had \
+					Description:"FindFilesInWorkSpace: result Arc had \
 					             outstanding refs"
 						.into(),
 				}
@@ -654,7 +654,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
-			"[FindFilesInWorkspace] returned {} match(es) include={} \
+			"[FindFilesInWorkSpace] returned {} match(es) include={} \
 			 exclude={:?} roots={}",
 			Final.len(),
 			IncludePattern,
@@ -748,7 +748,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 	/// `TextEditDTO`: `{ range: { start: {line, character}, end:
 	/// {line, character} }, newText: string }`. Line/character are
 	/// zero-based.
-	async fn ApplyWorkspaceEdit(
+	async fn ApplyWorkSpaceEdit(
 		&self,
 
 		Edit:Struct,
@@ -757,7 +757,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
-			"[WorkspaceEditApplier] Applying workspace edit"
+			"[WorkSpaceEditApplier] Applying workspace edit"
 		);
 
 		let Struct { Edits } = Edit;
@@ -781,7 +781,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			if URIString.is_empty() {
 				dev_log!(
 					"workspaces",
-					"warn: [WorkspaceEditApplier] empty URI in edit; skipping"
+					"warn: [WorkSpaceEditApplier] empty URI in edit; skipping"
 				);
 
 				continue;
@@ -812,7 +812,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 
 						dev_log!(
 							"workspaces",
-							"warn: [WorkspaceEditApplier] on-disk apply \
+							"warn: [WorkSpaceEditApplier] on-disk apply \
 							 failed for {}: {}",
 							URIString,
 							Error
@@ -850,7 +850,7 @@ async fn ApplyEditsToDisk(
 				return Err(Common::Enum::InvalidArgument {
 					ArgumentName:"uri".into(),
 					Reason:format!(
-						"ApplyWorkspaceEdit: unsupported scheme in {}",
+						"ApplyWorkSpaceEdit: unsupported scheme in {}",
 						URIString
 					),
 				});
@@ -864,7 +864,7 @@ async fn ApplyEditsToDisk(
 		Common::Enum::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
-			"ApplyWorkspaceEdit.Read",
+			"ApplyWorkSpaceEdit.Read",
 		)
 	})?;
 
@@ -937,7 +937,7 @@ async fn ApplyEditsToDisk(
 		Common::Enum::FromStandardIOError(
 			Error,
 			TempPath.clone(),
-			"ApplyWorkspaceEdit.Write",
+			"ApplyWorkSpaceEdit.Write",
 		)
 	})?;
 
@@ -945,7 +945,7 @@ async fn ApplyEditsToDisk(
 		Common::Enum::FromStandardIOError(
 			Error,
 			Path.to_path_buf(),
-			"ApplyWorkspaceEdit.Rename",
+			"ApplyWorkSpaceEdit.Rename",
 		)
 	})?;
 

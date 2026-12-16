@@ -6,12 +6,12 @@ use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::{
-		Navigation::LabelGetWorkspace,
+		Navigation::LabelGetWorkSpace,
 		UI::{
-			WorkspacesAddFolder,
-			WorkspacesGetFolders,
-			WorkspacesGetName,
-			WorkspacesRemoveFolder,
+			WorkSpacesAddFolder,
+			WorkSpacesGetFolders,
+			WorkSpacesGetName,
+			WorkSpacesRemoveFolder,
 		},
 		Utilities::{
 			JSONValueHelpers::{Fn as v_str, arg_string},
@@ -21,9 +21,9 @@ use crate::{
 			},
 		},
 		Workspaces::{
-			CreateUntitledWorkspace,
-			DeleteUntitledWorkspace,
-			EnterWorkspace,
+			CreateUntitledWorkSpace,
+			DeleteUntitledWorkSpace,
+			EnterWorkSpace,
 		},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -48,25 +48,25 @@ pub(crate) async fn route(
 		| "workspaces:getWorkspace" => {
 			dev_log!("workspaces", "{}", command);
 
-			Some(WorkspacesGetFolders::Fn(RunTime.clone()).await)
+			Some(WorkSpacesGetFolders::Fn(RunTime.clone()).await)
 		},
 
-		"workspaces:addFolder" | "workspaces:addWorkspaceFolders" => {
+		"workspaces:addFolder" | "workspaces:addWorkSpaceFolders" => {
 			dev_log!("workspaces", "{}", command);
 
-			Some(WorkspacesAddFolder::Fn(RunTime.clone(), Arguments).await)
+			Some(WorkSpacesAddFolder::Fn(RunTime.clone(), Arguments).await)
 		},
 
-		"workspaces:removeFolder" | "workspaces:removeWorkspaceFolders" => {
+		"workspaces:removeFolder" | "workspaces:removeWorkSpaceFolders" => {
 			dev_log!("workspaces", "{}", command);
 
-			Some(WorkspacesRemoveFolder::Fn(RunTime.clone(), Arguments).await)
+			Some(WorkSpacesRemoveFolder::Fn(RunTime.clone(), Arguments).await)
 		},
 
 		"workspaces:getName" => {
 			dev_log!("workspaces", "{}", command);
 
-			Some(WorkspacesGetName::Fn(RunTime.clone()).await)
+			Some(WorkSpacesGetName::Fn(RunTime.clone()).await)
 		},
 
 		// Recently-opened bookkeeping
@@ -144,7 +144,7 @@ pub(crate) async fn route(
 						.map(|V| std::mem::take(V))
 						.unwrap_or_default();
 
-					let mut MergedWorkspaces = Workspaces;
+					let mut MergedWorkSpaces = Workspaces;
 
 					let mut MergedFiles = Files;
 
@@ -160,7 +160,7 @@ pub(crate) async fn route(
 
 						match Folder.and_then(|V| v_str(&V)) {
 							Some(FolderURI) => {
-								MergedWorkspaces.retain(|E| {
+								MergedWorkSpaces.retain(|E| {
 									E.get("uri")
 										.and_then(|V| V.as_str())
 										.unwrap_or("")
@@ -185,7 +185,7 @@ pub(crate) async fn route(
 									None => {},
 								}
 
-								MergedWorkspaces.insert(0, Value::Object(Item));
+								MergedWorkSpaces.insert(0, Value::Object(Item));
 							},
 
 							None => {},
@@ -212,13 +212,13 @@ pub(crate) async fn route(
 					}
 
 					// Cap at 50 each - matches VS Code's default.
-					MergedWorkspaces.truncate(50);
+					MergedWorkSpaces.truncate(50);
 
 					MergedFiles.truncate(50);
 
 					List.insert(
 						"workspaces".into(),
-						Value::Array(MergedWorkspaces),
+						Value::Array(MergedWorkSpaces),
 					);
 
 					List.insert("files".into(), Value::Array(MergedFiles));
@@ -243,7 +243,7 @@ pub(crate) async fn route(
 		// Workspace enter/create/delete
 		"workspaces:enterWorkspace" => {
 			Some(
-				EnterWorkspace::Fn(
+				EnterWorkSpace::Fn(
 					ApplicationHandle.clone(),
 					RunTime.clone(),
 					Arguments,
@@ -253,12 +253,12 @@ pub(crate) async fn route(
 		},
 
 		"workspaces:createUntitledWorkspace" => {
-			Some(CreateUntitledWorkspace::Fn(ApplicationHandle.clone()).await)
+			Some(CreateUntitledWorkSpace::Fn(ApplicationHandle.clone()).await)
 		},
 
 		"workspaces:deleteUntitledWorkspace" => {
 			Some(
-				DeleteUntitledWorkspace::Fn(
+				DeleteUntitledWorkSpace::Fn(
 					ApplicationHandle.clone(),
 					Arguments,
 				)
@@ -270,7 +270,7 @@ pub(crate) async fn route(
 		"workspaces:getWorkspaceIdentifier" => {
 			let Workspace = &RunTime.Environment.ApplicationState.Workspace;
 
-			let Folders = Workspace.GetWorkspaceFolders();
+			let Folders = Workspace.GetWorkSpaceFolders();
 
 			match Folders.first() {
 				Some(First) => {
@@ -296,9 +296,9 @@ pub(crate) async fn route(
 			}
 		},
 
-		// Workspace display name (delegates to LabelGetWorkspace)
-		"workspaces:getWorkspaceName" => {
-			Some(LabelGetWorkspace::Fn(RunTime.clone()).await)
+		// Workspace display name (delegates to LabelGetWorkSpace)
+		"workspaces:getWorkSpaceName" => {
+			Some(LabelGetWorkSpace::Fn(RunTime.clone()).await)
 		},
 
 		// Hot-exit backup check — query real dirty state from WorkingCopy.

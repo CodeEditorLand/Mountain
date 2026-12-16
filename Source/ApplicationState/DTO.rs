@@ -19,7 +19,7 @@
 //! - [`TreeViewStateDTO`]: Tree view panel state
 //! - [`WebviewStateDTO`]: Webview panel state
 //! - [`WindowStateDTO`]: Window state
-//! - [`WorkspaceFolderStateDTO`]: Workspace folder state
+//! - [`WorkSpaceFolderStateDTO`]: Workspace folder state
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -67,4 +67,4 @@ pub mod WebviewStateDTO;
 pub mod WindowStateDTO;
 
 /// Workspace folder state DTO.
-pub mod WorkspaceFolderStateDTO;
+pub mod WorkSpaceFolderStateDTO;

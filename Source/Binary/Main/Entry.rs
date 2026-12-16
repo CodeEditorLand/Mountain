@@ -462,7 +462,7 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		// [Boot] [Args] CLI parsing (using CLIParse module)
 		// ---------------------------------------------------------------------
-		let _WorkspaceConfigurationPath = CLIParseFn();
+		let _WorkSpaceConfigurationPath = CLIParseFn();
 
 		let _InitialFolders:Vec<String> = vec![];
 
@@ -480,10 +480,10 @@ pub fn Fn() {
 		// that calls `vscode.workspace.findFiles(...)` at activation has
 		// something to walk. Precedence: --folder flags → positional dirs →
 		// Open env → CWD fallback. See
-		// CLIParse::ParseWorkspaceFolders.
+		// CLIParse::ParseWorkSpaceFolders.
 		// -------------------------------------------------------------------
 		{
-			let InitialFolderPaths = crate::Binary::Initialize::CLIParse::ParseWorkspaceFolders();
+			let InitialFolderPaths = crate::Binary::Initialize::CLIParse::ParseWorkSpaceFolders();
 
 			if InitialFolderPaths.is_empty() {
 				dev_log!(
@@ -492,9 +492,9 @@ pub fn Fn() {
 					"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 				);
 			} else {
-				use crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO;
+				use crate::ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO;
 
-				let mut Folders:Vec<WorkspaceFolderStateDTO> = Vec::new();
+				let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 				for (Index, Path) in InitialFolderPaths.iter().enumerate() {
 					let URI = match url::Url::from_directory_path(Path) {
@@ -518,7 +518,7 @@ pub fn Fn() {
 						.map(str::to_string)
 						.unwrap_or_else(|| Path.display().to_string());
 
-					match WorkspaceFolderStateDTO::New(URI, Name, Index) {
+					match WorkSpaceFolderStateDTO::New(URI, Name, Index) {
 						Ok(Dto) => Folders.push(Dto),
 						Err(Error) => {
 							dev_log!(
@@ -540,7 +540,7 @@ pub fn Fn() {
 					// workspace makes it to Cocoon via
 					// `InitializeExtensionHost`'s
 					// `workspace` payload during its handshake instead.
-					AppState.Workspace.SetWorkspaceFolders(Folders);
+					AppState.Workspace.SetWorkSpaceFolders(Folders);
 
 					dev_log!(
 						"lifecycle",
@@ -558,7 +558,7 @@ pub fn Fn() {
 
 			"[Boot] [State] ApplicationState created with {} workspace folders.",
 
-			AppState.Workspace.WorkspaceFolders.lock().len()
+			AppState.Workspace.WorkSpaceFolders.lock().len()
 		);
 
 		// Create Arc for application state to be managed by Tauri
@@ -1065,11 +1065,11 @@ pub fn Fn() {
 
 				crate::Binary::IPC::ConfigurationDataCommand::SaveConfigurationData,
 
-				crate::Binary::IPC::WorkspaceFolderCommand::MountainWorkspaceOpenFolder,
+				crate::Binary::IPC::WorkSpaceFolderCommand::MountainWorkSpaceOpenFolder,
 
-				crate::Binary::IPC::WorkspaceFolderCommand::MountainWorkspaceListFolders,
+				crate::Binary::IPC::WorkSpaceFolderCommand::MountainWorkSpaceListFolders,
 
-				crate::Binary::IPC::WorkspaceFolderCommand::MountainWorkspaceCloseAllFolders,
+				crate::Binary::IPC::WorkSpaceFolderCommand::MountainWorkSpaceCloseAllFolders,
 
 				crate::Binary::Build::DNSCommands::Server::dns_get_server_info,
 

@@ -10,8 +10,8 @@
 //!   shared across all workspaces; persisted to `GlobalMementoPath`. Used for
 //!   user preferences, extension state.
 //! - **Workspace** (`IsGlobalScope = false`) - workspace-specific state;
-//!   persisted to `WorkspaceMementoPath` (reloaded on workspace change via
-//!   `UpdateWorkspaceMementoPathAndReload`). Used for workspace configs.
+//!   persisted to `WorkSpaceMementoPath` (reloaded on workspace change via
+//!   `UpdateWorkSpaceMementoPathAndReload`). Used for workspace configs.
 //!
 //! ## Storage operations
 //!
@@ -131,7 +131,7 @@ fn GetGlobalDebouncer() -> Arc<StorageWriteDebouncer> {
 	GLOBAL_DEBOUNCER.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
-fn GetWorkspaceDebouncer() -> Arc<StorageWriteDebouncer> {
+fn GetWorkSpaceDebouncer() -> Arc<StorageWriteDebouncer> {
 	WORKSPACE_DEBOUNCER.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
@@ -142,11 +142,11 @@ fn GetWorkspaceDebouncer() -> Arc<StorageWriteDebouncer> {
 pub async fn FlushPendingWrites(
 	GlobalPath:Option<std::path::PathBuf>,
 
-	WorkspacePath:Option<std::path::PathBuf>,
+	WorkSpacePath:Option<std::path::PathBuf>,
 
 	GlobalData:HashMap<String, Value>,
 
-	WorkspaceData:HashMap<String, Value>,
+	WorkSpaceData:HashMap<String, Value>,
 ) {
 	match GlobalPath {
 		Some(Path) => {
@@ -158,10 +158,10 @@ pub async fn FlushPendingWrites(
 		None => {},
 	}
 
-	match WorkspacePath {
+	match WorkSpacePath {
 		Some(Path) => {
-			if !WorkspaceData.is_empty() {
-				SaveStorageToDisk(Path, WorkspaceData).await;
+			if !WorkSpaceData.is_empty() {
+				SaveStorageToDisk(Path, WorkSpaceData).await;
 			}
 		},
 
@@ -210,7 +210,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		let StorageMapMutex = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
-			&self.ApplicationState.Configuration.MementoWorkspaceStorage
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
 		Ok(StorageMapMutex.lock().get(Key).cloned())
@@ -298,9 +298,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			(
 				self.ApplicationState
 					.Configuration
-					.MementoWorkspaceStorage
+					.MementoWorkSpaceStorage
 					.clone(),
-				self.ApplicationState.WorkspaceMementoPath.lock().clone(),
+				self.ApplicationState.WorkSpaceMementoPath.lock().clone(),
 			)
 		};
 
@@ -329,7 +329,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				let Debouncer = if IsGlobalScope {
 					GetGlobalDebouncer()
 				} else {
-					GetWorkspaceDebouncer()
+					GetWorkSpaceDebouncer()
 				};
 
 				Debouncer.Queue(StoragePath, DataToSave, Debouncer.clone());
@@ -358,7 +358,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		let StorageMapMutex = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
-			&self.ApplicationState.Configuration.MementoWorkspaceStorage
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
 		let StorageMapGuard = StorageMapMutex.lock();
@@ -397,9 +397,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			(
 				self.ApplicationState
 					.Configuration
-					.MementoWorkspaceStorage
+					.MementoWorkSpaceStorage
 					.clone(),
-				self.ApplicationState.WorkspaceMementoPath.lock().clone(),
+				self.ApplicationState.WorkSpaceMementoPath.lock().clone(),
 			)
 		};
 
@@ -413,7 +413,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				let Debouncer = if IsGlobalScope {
 					GetGlobalDebouncer()
 				} else {
-					GetWorkspaceDebouncer()
+					GetWorkSpaceDebouncer()
 				};
 
 				Debouncer.Queue(

@@ -97,9 +97,9 @@ pub mod ProvideTypeHierarchySubtypes;
 /// type-hierarchy item.
 pub mod ProvideTypeHierarchySupertypes;
 
-/// ProvideWorkspaceSymbols handler: provides workspace-wide symbol search
+/// ProvideWorkSpaceSymbols handler: provides workspace-wide symbol search
 /// results.
-pub mod ProvideWorkspaceSymbols;
+pub mod ProvideWorkSpaceSymbols;
 
 /// RegisterCallHierarchyProvider handler: registers a call-hierarchy provider.
 pub mod RegisterCallHierarchyProvider;
@@ -170,6 +170,6 @@ pub mod RegisterSignatureHelpProvider;
 /// RegisterTypeHierarchyProvider handler: registers a type-hierarchy provider.
 pub mod RegisterTypeHierarchyProvider;
 
-/// RegisterWorkspaceSymbolProvider handler: registers a workspace-symbol
+/// RegisterWorkSpaceSymbolProvider handler: registers a workspace-symbol
 /// provider.
-pub mod RegisterWorkspaceSymbolProvider;
+pub mod RegisterWorkSpaceSymbolProvider;

@@ -102,7 +102,7 @@
 //!
 //! - Path resolution failures return `Error::Common::Enum::ConfigurationLoad`
 //! - Workspace identifier errors propagate from
-//!   `ApplicationState::GetWorkspaceIdentifier`
+//!   `ApplicationState::GetWorkSpaceIdentifier`
 //! - JSON serialization errors should not occur (using `json!` macro)
 //!
 //! ## PLATFORM DETECTION
@@ -298,7 +298,7 @@ pub async fn ConstructSandboxConfiguration(
 
 	let BackupPath = AppDataDir
 		.join("Backups")
-		.join(ApplicationState.GetWorkspaceIdentifier()?);
+		.join(ApplicationState.GetWorkSpaceIdentifier()?);
 
 	// `logsPath` is a required field of `ISandboxConfiguration`. VS Code reads
 	// it via `NativeWorkbenchEnvironmentService.logsHome` →
@@ -532,8 +532,8 @@ pub async fn ConstructExtensionHostInitializationData(
 	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> =
 		Environment.Require();
 
-	let WorkspaceName = WorkspaceProvider
-		.GetWorkspaceName()
+	let WorkSpaceName = WorkspaceProvider
+		.GetWorkSpaceName()
 		.await?
 		.unwrap_or_else(|| "Mountain Workspace".to_string());
 
@@ -541,13 +541,13 @@ pub async fn ConstructExtensionHostInitializationData(
 	// `MutexGuard<T>` is not `Send`; holding it across an await makes the
 	// future non-Send, breaking `tauri::async_runtime::spawn`. Extract the
 	// two scalars needed for logging before moving `FoldersWire` into
-	// `WorkspaceDTO` - no clone required.
-	let WorkspaceDTO = {
-		let Guard = ApplicationState.Workspace.WorkspaceFolders.lock();
+	// `WorkSpaceDTO` - no clone required.
+	let WorkSpaceDTO = {
+		let Guard = ApplicationState.Workspace.WorkSpaceFolders.lock();
 
-		// Cocoon's `WorkspaceNamespace/Index.ts` reads
+		// Cocoon's `WorkSpaceNamespace/Index.ts` reads
 		// `ExtensionHostInitData.workspace.folders` at shim construction time,
-		// then mutates the same array in place on `$deltaWorkspaceFolders`. If
+		// then mutates the same array in place on `$deltaWorkSpaceFolders`. If
 		// `folders` is missing from the init payload, every
 		// `vscode.workspace.workspaceFolders` read returns `[]` until a delta
 		// fires - which means the git extension boots with zero folders to
@@ -589,11 +589,11 @@ pub async fn ConstructExtensionHostInitializationData(
 			Value::Null
 		} else {
 			json!({
-				"id": ApplicationState.GetWorkspaceIdentifier()?,
-				"name": WorkspaceName,
+				"id": ApplicationState.GetWorkSpaceIdentifier()?,
+				"name": WorkSpaceName,
 				"folders": FoldersWire, // moved in - zero extra allocation
-				"configuration": ApplicationState.Workspace.WorkspaceConfigurationPath.lock().as_ref().map(|p| p.to_string_lossy()),
-				"isUntitled": ApplicationState.Workspace.WorkspaceConfigurationPath.lock().is_none(),
+				"configuration": ApplicationState.Workspace.WorkSpaceConfigurationPath.lock().as_ref().map(|p| p.to_string_lossy()),
+				"isUntitled": ApplicationState.Workspace.WorkSpaceConfigurationPath.lock().is_none(),
 				"transient": false
 			})
 		}
@@ -653,7 +653,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	let GlobalStorage = AppData.join("User/globalStorage");
 
-	let WorkspaceStorage = AppData.join("User/workspaceStorage");
+	let WorkSpaceStorage = AppData.join("User/workspaceStorage");
 
 	// `Url::from_directory_path` fails on relative paths (common in dev
 	// launches); propagate as ConfigurationLoad instead of panicking.
@@ -673,7 +673,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	let GlobalStorageURL = DirectoryURL(&GlobalStorage)?;
 
-	let WorkspaceStorageURL = DirectoryURL(&WorkspaceStorage)?;
+	let WorkSpaceStorageURL = DirectoryURL(&WorkSpaceStorage)?;
 
 	let LogsLocationURL = DirectoryURL(&LogsLocation)?;
 
@@ -712,7 +712,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"globalStorageHome": GlobalStorageURL,
 
-			"workspaceStorageHome": WorkspaceStorageURL,
+			"workspaceStorageHome": WorkSpaceStorageURL,
 
 			"extensionDevelopmentLocationURI": [],
 
@@ -722,7 +722,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		},
 
-		"workspace": WorkspaceDTO,
+		"workspace": WorkSpaceDTO,
 
 		"remote": {
 

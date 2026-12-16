@@ -93,7 +93,7 @@ pub mod ProvideTypeHierarchySubtypes;
 pub mod ProvideTypeHierarchySupertypes;
 
 /// Workspace symbols provider registration and dispatch.
-pub mod ProvideWorkspaceSymbols;
+pub mod ProvideWorkSpaceSymbols;
 
 use CommonLibrary::{
 	Error::Common,
@@ -272,7 +272,7 @@ pub(super) async fn provide_workspace_symbols(
 
 	query:String,
 ) -> Result<Option<Value>, Common::Enum> {
-	ProvideWorkspaceSymbols::Fn(environment, query).await
+	ProvideWorkSpaceSymbols::Fn(environment, query).await
 }
 
 pub(super) async fn provide_signature_help(

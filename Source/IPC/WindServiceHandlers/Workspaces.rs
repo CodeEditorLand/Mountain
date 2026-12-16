@@ -2,7 +2,7 @@
 //!
 //! Atomic handlers for the `.code-workspace` lifecycle commands that
 //! mutate state. Read-only `workspaces:*` arms (identifier derivation,
-//! recently-opened bookkeeping) are delegated through WorkspacesRouter.
+//! recently-opened bookkeeping) are delegated through WorkSpacesRouter.
 //!
 //! VS Code reference: `vs/platform/workspaces/electron-main/
 //! workspacesManagementMainService.ts`.
@@ -10,10 +10,10 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod CreateUntitledWorkspace;
+pub mod CreateUntitledWorkSpace;
 
-pub mod DeleteUntitledWorkspace;
+pub mod DeleteUntitledWorkSpace;
 
-pub mod EnterWorkspace;
+pub mod EnterWorkSpace;
 
-pub mod WorkspacesRouter;
+pub mod WorkSpacesRouter;

@@ -92,8 +92,8 @@ pub(crate) async fn route(
 						"value": Result.EffectiveValue,
 						"defaultValue": Result.DefaultValue,
 						"userValue": Result.UserValue,
-						"workspaceValue": Result.WorkspaceValue,
-						"workspaceFolderValue": Result.WorkspaceFolderValue,
+						"workspaceValue": Result.WorkSpaceValue,
+						"workspaceFolderValue": Result.WorkSpaceFolderValue,
 						"memoryValue": Result.MemoryValue,
 					}))
 				},

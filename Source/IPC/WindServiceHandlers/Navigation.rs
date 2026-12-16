@@ -14,7 +14,7 @@
 //!   `HistoryCanGoBack::HistoryCanGoBack`,
 //!   `HistoryCanGoForward::HistoryCanGoForward`, `HistoryPush::HistoryPush`,
 //!   `HistoryClear::HistoryClear`, `HistoryGetStack::HistoryGetStack`.
-//! - `LabelGetURI::LabelGetURI`, `LabelGetWorkspace::LabelGetWorkspace`,
+//! - `LabelGetURI::LabelGetURI`, `LabelGetWorkSpace::LabelGetWorkSpace`,
 //!   `LabelGetBase::LabelGetBase`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
@@ -38,4 +38,4 @@ pub mod LabelGetBase;
 
 pub mod LabelGetURI;
 
-pub mod LabelGetWorkspace;
+pub mod LabelGetWorkSpace;

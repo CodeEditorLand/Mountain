@@ -8,7 +8,7 @@ use crate::{
 	IPC::WindServiceHandlers::Navigation::{
 		LabelGetBase::Fn as LabelGetBase,
 		LabelGetURI::Fn as LabelGetURI,
-		LabelGetWorkspace::Fn as LabelGetWorkspace,
+		LabelGetWorkSpace::Fn as LabelGetWorkSpace,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -33,7 +33,7 @@ pub(crate) async fn route(
 		"label:getWorkspace" => {
 			dev_log!("label", "label:getWorkspace");
 
-			Some(LabelGetWorkspace(RunTime.clone()).await)
+			Some(LabelGetWorkSpace(RunTime.clone()).await)
 		},
 
 		"label:getBase" => {

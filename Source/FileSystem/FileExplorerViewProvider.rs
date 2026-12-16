@@ -226,7 +226,7 @@ impl TreeView::Provider::Trait for Struct {
 			},
 
 			None => {
-				let Folders = AppState.Workspace.WorkspaceFolders.lock();
+				let Folders = AppState.Workspace.WorkSpaceFolders.lock();
 
 				let RootItems:Vec<Value> = Folders
 					.iter()

@@ -89,17 +89,17 @@ pub mod CocoonProcessState;
 /// ConnectToCocoongRPC module.
 pub mod ConnectToCocoongRPC;
 
-#[path = "CocoonManagement/FindMatchingWorkspaceContainsPatterns.rs"]
+#[path = "CocoonManagement/FindMatchingWorkSpaceContainsPatterns.rs"]
 /// Findmatchingworkspacecontainspatterns module.
-pub mod FindMatchingWorkspaceContainsPatterns;
+pub mod FindMatchingWorkSpaceContainsPatterns;
 
 #[path = "CocoonManagement/FireRootConfigActivationEvents.rs"]
 /// Firerootconfigactivationevents module.
 pub mod FireRootConfigActivationEvents;
 
-#[path = "CocoonManagement/FireWorkspaceContainsEvents.rs"]
+#[path = "CocoonManagement/FireWorkSpaceContainsEvents.rs"]
 /// Fireworkspacecontainsevents module.
-pub mod FireWorkspaceContainsEvents;
+pub mod FireWorkSpaceContainsEvents;
 
 #[path = "CocoonManagement/HardKillCocoon.rs"]
 /// Hardkillcocoon module.

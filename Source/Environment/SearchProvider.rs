@@ -472,7 +472,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 		let AllMatches = Arc::new(Mutex::new(Vec::<FileMatch>::new()));
 
 		let Folders =
-			self.ApplicationState.Workspace.WorkspaceFolders.lock().clone();
+			self.ApplicationState.Workspace.WorkSpaceFolders.lock().clone();
 
 		if Folders.is_empty() {
 			dev_log!(

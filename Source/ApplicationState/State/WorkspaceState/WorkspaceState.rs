@@ -46,7 +46,7 @@ use parking_lot::Mutex;
 use crate::{
 	ApplicationState::DTO::{
 		WindowStateDTO::WindowStateDTO,
-		WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+		WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 	},
 	dev_log,
 };
@@ -55,10 +55,10 @@ use crate::{
 #[derive(Clone)]
 pub struct State {
 	/// Currently open workspace folders.
-	pub WorkspaceFolders:Arc<Mutex<Vec<WorkspaceFolderStateDTO>>>,
+	pub WorkSpaceFolders:Arc<Mutex<Vec<WorkSpaceFolderStateDTO>>>,
 
 	/// Path to the workspace configuration file (if any).
-	pub WorkspaceConfigurationPath:Arc<Mutex<Option<std::path::PathBuf>>>,
+	pub WorkSpaceConfigurationPath:Arc<Mutex<Option<std::path::PathBuf>>>,
 
 	/// Workspace trust status (security).
 	pub IsTrusted:Arc<AtomicBool>,
@@ -78,9 +78,9 @@ impl Default for State {
 		);
 
 		Self {
-			WorkspaceFolders:Arc::new(Mutex::new(Vec::new())),
+			WorkSpaceFolders:Arc::new(Mutex::new(Vec::new())),
 
-			WorkspaceConfigurationPath:Arc::new(Mutex::new(None)),
+			WorkSpaceConfigurationPath:Arc::new(Mutex::new(None)),
 
 			IsTrusted:Arc::new(AtomicBool::new(false)),
 
@@ -110,12 +110,12 @@ impl State {
 
 	/// Gets the workspace configuration path.
 	pub fn GetConfigurationPath(&self) -> Option<std::path::PathBuf> {
-		self.WorkspaceConfigurationPath.lock().clone()
+		self.WorkSpaceConfigurationPath.lock().clone()
 	}
 
 	/// Sets the workspace configuration path.
 	pub fn SetConfigurationPath(&self, path:Option<std::path::PathBuf>) {
-		let mut guard = self.WorkspaceConfigurationPath.lock();
+		let mut guard = self.WorkSpaceConfigurationPath.lock();
 
 		*guard = path.clone();
 		dev_log!(
@@ -143,13 +143,13 @@ impl State {
 	}
 
 	/// Gets all workspace folders.
-	pub fn GetWorkspaceFolders(&self) -> Vec<WorkspaceFolderStateDTO> {
-		self.WorkspaceFolders.lock().clone()
+	pub fn GetWorkSpaceFolders(&self) -> Vec<WorkSpaceFolderStateDTO> {
+		self.WorkSpaceFolders.lock().clone()
 	}
 
 	/// Sets the workspace folders.
-	pub fn SetWorkspaceFolders(&self, folders:Vec<WorkspaceFolderStateDTO>) {
-		let mut guard = self.WorkspaceFolders.lock();
+	pub fn SetWorkSpaceFolders(&self, folders:Vec<WorkSpaceFolderStateDTO>) {
+		let mut guard = self.WorkSpaceFolders.lock();
 
 		*guard = folders;
 		dev_log!(
@@ -165,14 +165,14 @@ impl State {
 	/// the new. Comparison is by URI, so re-indexing does not produce spurious
 	/// add/remove pairs.
 	/// Callers use the delta to drive downstream events such as
-	/// `$deltaWorkspaceFolders` (Cocoon) and `onDidChangeWorkspaceFolders`
+	/// `$deltaWorkSpaceFolders` (Cocoon) and `onDidChangeWorkspaceFolders`
 	/// listeners inside extensions.
-	pub fn SetWorkspaceFoldersReturnDelta(
+	pub fn SetWorkSpaceFoldersReturnDelta(
 		&self,
 
-		folders:Vec<WorkspaceFolderStateDTO>,
-	) -> (Vec<WorkspaceFolderStateDTO>, Vec<WorkspaceFolderStateDTO>) {
-		let mut guard = self.WorkspaceFolders.lock();
+		folders:Vec<WorkSpaceFolderStateDTO>,
+	) -> (Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>) {
+		let mut guard = self.WorkSpaceFolders.lock();
 
 		let Old = guard.clone();
 
@@ -182,13 +182,13 @@ impl State {
 		let NewUris:std::collections::HashSet<String> =
 			folders.iter().map(|F| F.URI.to_string()).collect();
 
-		let Added:Vec<WorkspaceFolderStateDTO> = folders
+		let Added:Vec<WorkSpaceFolderStateDTO> = folders
 			.iter()
 			.filter(|F| !OldUris.contains(&F.URI.to_string()))
 			.cloned()
 			.collect();
 
-		let Removed:Vec<WorkspaceFolderStateDTO> = Old
+		let Removed:Vec<WorkSpaceFolderStateDTO> = Old
 			.iter()
 			.filter(|F| !NewUris.contains(&F.URI.to_string()))
 			.cloned()

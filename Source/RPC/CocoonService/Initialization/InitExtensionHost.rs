@@ -5,7 +5,7 @@ use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, InitExtensionHostRequest};
 
 use crate::{
-	ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 	RPC::CocoonService::CocoonServiceImpl,
 	dev_log,
 };
@@ -36,7 +36,7 @@ pub async fn Fn(
 		Request.configuration.len()
 	);
 
-	let Folders:Vec<WorkspaceFolderStateDTO> = Request
+	let Folders:Vec<WorkSpaceFolderStateDTO> = Request
 		.workspace_folders
 		.iter()
 		.enumerate()
@@ -44,7 +44,7 @@ pub async fn Fn(
 			let URI = F.uri.as_ref().map(|U| U.value.as_str()).unwrap_or("");
 
 			url::Url::parse(URI).ok().and_then(|Parsed| {
-				WorkspaceFolderStateDTO::New(Parsed, F.name.clone(), Index).ok()
+				WorkSpaceFolderStateDTO::New(Parsed, F.name.clone(), Index).ok()
 			})
 		})
 		.collect();
@@ -54,7 +54,7 @@ pub async fn Fn(
 			.environment
 			.ApplicationState
 			.Workspace
-			.SetWorkspaceFolders(Folders);
+			.SetWorkSpaceFolders(Folders);
 
 		dev_log!(
 			"cocoon",

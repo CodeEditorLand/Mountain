@@ -75,7 +75,7 @@ pub(crate) fn Fn(
 		super::SeedOpenTerminals::Fn(&SideCarID, &EnvironmentForActivation)
 			.await;
 
-		super::FireWorkspaceContainsEvents::Fn(
+		super::FireWorkSpaceContainsEvents::Fn(
 			&SideCarID,
 			&EnvironmentForActivation,
 		)

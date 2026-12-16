@@ -45,16 +45,16 @@ use std::path::{Path, PathBuf};
 pub fn Parse() -> Option<PathBuf> {
 	let CLIArgs:Vec<String> = std::env::args().collect();
 
-	let WorkspacePathArgument =
+	let WorkSpacePathArgument =
 		CLIArgs.iter().find(|Argument| Argument.ends_with(".code-workspace"));
 
-	WorkspacePathArgument.map(|PathString| PathBuf::from(PathString))
+	WorkSpacePathArgument.map(|PathString| PathBuf::from(PathString))
 }
 
 /// Check if a workspace argument was provided.
 ///
 /// Returns true if a workspace file path was found in CLI arguments.
-pub fn HasWorkspaceArgument() -> bool { Parse().is_some() }
+pub fn HasWorkSpaceArgument() -> bool { Parse().is_some() }
 
 /// Parse workspace folder paths from CLI / env with the following precedence:
 ///
@@ -68,7 +68,7 @@ pub fn HasWorkspaceArgument() -> bool { Parse().is_some() }
 ///
 /// Returned paths are canonicalised; non-existent / non-directory entries
 /// are dropped with a warning.
-pub fn ParseWorkspaceFolders() -> Vec<PathBuf> {
+pub fn ParseWorkSpaceFolders() -> Vec<PathBuf> {
 	let mut Collected:Vec<PathBuf> = Vec::new();
 
 	let CLIArgs:Vec<String> = std::env::args().skip(1).collect();

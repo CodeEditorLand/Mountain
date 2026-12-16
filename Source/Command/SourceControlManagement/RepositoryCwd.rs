@@ -11,7 +11,7 @@ use crate::ApplicationState::State::ApplicationState::ApplicationState;
 pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 	State
 		.Workspace
-		.GetWorkspaceFolders()
+		.GetWorkSpaceFolders()
 		.first()
 		.and_then(|Folder| Folder.URI.to_file_path().ok())
 		.map(|Path| Path.to_string_lossy().into_owned())

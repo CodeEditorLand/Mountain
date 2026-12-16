@@ -88,7 +88,7 @@ pub struct ApplicationState {
 	/// Memento storage paths.
 	pub GlobalMementoPath:Arc<Mutex<std::path::PathBuf>>,
 
-	pub WorkspaceMementoPath:Arc<Mutex<Option<std::path::PathBuf>>>,
+	pub WorkSpaceMementoPath:Arc<Mutex<Option<std::path::PathBuf>>>,
 }
 
 impl Default for ApplicationState {
@@ -113,7 +113,7 @@ impl Default for ApplicationState {
 
 			GlobalMementoPath:Arc::new(Mutex::new(Default::default())),
 
-			WorkspaceMementoPath:Arc::new(Mutex::new(None)),
+			WorkSpaceMementoPath:Arc::new(Mutex::new(None)),
 		}
 	}
 }
@@ -139,7 +139,7 @@ impl ApplicationState {
 	/// workspace folder URI so it remains constant across callers for
 	/// the same workspace, enabling deduplication in recently-opened
 	/// lists, per-workspace storage paths, and window-title derivation.
-	pub fn GetWorkspaceIdentifier(&self) -> Result<String, Common::Enum> {
+	pub fn GetWorkSpaceIdentifier(&self) -> Result<String, Common::Enum> {
 		// Prefer the configuration file path when present; otherwise hash
 		// the first workspace folder URI. Falling back to a fixed sentinel
 		// keeps the result deterministic across restarts with no workspace.
@@ -147,7 +147,7 @@ impl ApplicationState {
 			Some(Path) => Path.to_string_lossy().to_string(),
 
 			_ => {
-				match self.Workspace.GetWorkspaceFolders().first() {
+				match self.Workspace.GetWorkSpaceFolders().first() {
 					Some(First) => First.URI.to_string(),
 
 					_ => {

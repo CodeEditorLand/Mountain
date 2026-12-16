@@ -113,10 +113,10 @@ service CocoonService {
   rpc ProvideDocumentSymbols(ProvideDocumentSymbolsRequest) returns (ProvideDocumentSymbolsResponse);
 
   // Register Workspace Symbol Provider
-  rpc RegisterWorkspaceSymbolProvider(RegisterProviderRequest) returns (Empty);
+  rpc RegisterWorkSpaceSymbolProvider(RegisterProviderRequest) returns (Empty);
 
   // Provide Workspace Symbols
-  rpc ProvideWorkspaceSymbols(ProvideWorkspaceSymbolsRequest) returns (ProvideWorkspaceSymbolsResponse);
+  rpc ProvideWorkSpaceSymbols(ProvideWorkSpaceSymbolsRequest) returns (ProvideWorkSpaceSymbolsResponse);
 
   // Register Rename Provider
   rpc RegisterRenameProvider(RegisterProviderRequest) returns (Empty);
@@ -371,7 +371,7 @@ service CocoonService {
   rpc UpdateConfiguration(UpdateConfigurationRequest) returns (Empty);
 
   // Update Workspace Folders - Update workspace folders
-  rpc UpdateWorkspaceFolders(UpdateWorkspaceFoldersRequest) returns (Empty);
+  rpc UpdateWorkSpaceFolders(UpdateWorkSpaceFoldersRequest) returns (Empty);
 
   // ==================== Terminal ====================
 
@@ -592,7 +592,7 @@ enum TextDocumentSaveReason {
 
 // Request to initialize the extension host.
 message InitExtensionHostRequest {
-  repeated WorkspaceFolder WorkspaceFolders = 1;
+  repeated WorkspaceFolder WorkSpaceFolders = 1;
   map<string, string> Configuration = 2;
   string WorkspaceId = 3;
 }
@@ -913,7 +913,7 @@ message UpdateConfigurationRequest {
 }
 
 // Request to update workspace folders.
-message UpdateWorkspaceFoldersRequest {
+message UpdateWorkSpaceFoldersRequest {
   repeated WorkspaceFolder Additions = 1;
   repeated WorkspaceFolder Removals = 2;
 }
@@ -1139,7 +1139,7 @@ message ProvideDocumentSymbolsResponse {
 }
 
 // Request for workspace symbols.
-message ProvideWorkspaceSymbolsRequest {
+message ProvideWorkSpaceSymbolsRequest {
   string Query = 1;
   uint32 ProviderHandle = 2;
 }
@@ -1154,7 +1154,7 @@ message WorkspaceSymbol {
 }
 
 // Response with workspace symbols.
-message ProvideWorkspaceSymbolsResponse {
+message ProvideWorkSpaceSymbolsResponse {
   repeated WorkspaceSymbol Symbols = 1;
 }
 

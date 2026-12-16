@@ -17,7 +17,7 @@ use tauri::plugin::TauriPlugin;
 /// Currently unused - the OTLP proxy path requires `Response::set_handled` /
 /// `set_status` / `Request::body()` from a patched fork of
 /// `tauri-plugin-localhost`. After resetting the vendored copy to upstream
-/// (`Dependency/Tauri/Dependency/PluginsWorkspace/plugins/localhost`),
+/// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost`),
 /// those methods are gone;
 const OTLP_HOST:&str = "127.0.0.1:4318";
 
@@ -308,7 +308,7 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			//
 			// To restore the OTLP-proxy / status-override path, patch the
 			// vendored `tauri-plugin-localhost` (`Dependency/Tauri/
-			// Dependency/PluginsWorkspace/plugins/localhost/src/lib.rs`)
+			// Dependency/PluginsWorkSpace/plugins/localhost/src/lib.rs`)
 			// to add `Response::set_handled(bool)`, `Response::set_status(
 			// u16)`, and `Request::body() -> &[u8]`.
 

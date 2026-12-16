@@ -1,5 +1,5 @@
 //! Wire method: `search:findFiles` / `search:fileSearch`.
-//! Delegates to `Workspace::Provider::Trait::FindFilesInWorkspace`.
+//! Delegates to `Workspace::Provider::Trait::FindFilesInWorkSpace`.
 
 use std::sync::Arc;
 
@@ -37,14 +37,14 @@ pub async fn Fn(
 	dev_log!(
 		"search",
 		"search:fileSearch delegating to \
-		 WorkspaceProvider::FindFilesInWorkspace (ignore={}, symlinks={})",
+		 WorkspaceProvider::FindFilesInWorkSpace (ignore={}, symlinks={})",
 		UseIgnoreFiles,
 		FollowSymlinks
 	);
 
 	let URLs = RunTime
 		.Environment
-		.FindFilesInWorkspace(
+		.FindFilesInWorkSpace(
 			IncludePattern,
 			ExcludePattern,
 			MaxResults,

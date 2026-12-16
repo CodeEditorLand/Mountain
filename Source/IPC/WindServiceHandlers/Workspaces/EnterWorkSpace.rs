@@ -14,8 +14,8 @@ use tauri::AppHandle;
 
 use crate::{
 	ApplicationState::{
-		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
-		State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndBroadcast,
+		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -32,7 +32,7 @@ pub async fn Fn(
 
 	let RawArg = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let WorkspacePath = match RawArg.as_object() {
+	let WorkSpacePath = match RawArg.as_object() {
 		Some(URIObj) => {
 			// Serialised `vscode.URI` - prefer the `path` field.
 			URIObj
@@ -67,7 +67,7 @@ pub async fn Fn(
 		},
 	};
 
-	match WorkspacePath {
+	match WorkSpacePath {
 		Some(FilePath) => {
 			let FilePathBuf = std::path::PathBuf::from(&FilePath);
 
@@ -78,7 +78,7 @@ pub async fn Fn(
 
 					match Parsed {
 						Ok(Workspace) => {
-							let Folders:Vec<WorkspaceFolderStateDTO> =
+							let Folders:Vec<WorkSpaceFolderStateDTO> =
 								Workspace
 									.get("folders")
 									.and_then(|V| V.as_array())
@@ -132,7 +132,7 @@ pub async fn Fn(
 													.unwrap_or("")
 													.to_string();
 
-												WorkspaceFolderStateDTO::New(
+												WorkSpaceFolderStateDTO::New(
 													URI, Name, Index,
 												)
 												.ok()
@@ -143,7 +143,7 @@ pub async fn Fn(
 
 							let State = &RunTime.Environment.ApplicationState;
 
-							UpdateWorkspaceFoldersAndBroadcast(
+							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
 								&State.Workspace,
 								Folders,

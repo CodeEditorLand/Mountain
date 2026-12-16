@@ -259,12 +259,12 @@ mod Test {
 
 		assert_eq!(
 			state
-				.GetWorkspaceIdentifier()
+				.GetWorkSpaceIdentifier()
 				.expect("workspace identifier resolves"),
 			"NO_WORKSPACE"
 		);
 
-		assert!(state.WorkspaceMementoPath.lock().is_none());
+		assert!(state.WorkSpaceMementoPath.lock().is_none());
 	}
 
 	#[test]
@@ -275,7 +275,7 @@ mod Test {
 
 		assert_eq!(
 			state
-				.GetWorkspaceIdentifier()
+				.GetWorkSpaceIdentifier()
 				.expect("workspace identifier resolves"),
 			"NO_WORKSPACE"
 		);

@@ -358,7 +358,7 @@ pub async fn Fn(
 		// `findFiles` / `findTextInFiles` are called by Cocoon's
 		// `workspace.findFiles()` / `workspace.findTextInFiles()`
 		// API shims. Delegate to the real trait implementations
-		// (`WorkspaceProvider::FindFilesInWorkspace`,
+		// (`WorkspaceProvider::FindFilesInWorkSpace`,
 		// `SearchProvider::TextSearch`) which use `ignore::WalkBuilder`
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
 		// walks, and producing properly-constructed `Url` results.
@@ -390,7 +390,7 @@ pub async fn Fn(
 				.unwrap_or(false);
 
 			match Environment
-				.FindFilesInWorkspace(
+				.FindFilesInWorkSpace(
 					Include,
 					Exclude,
 					MaxResults,

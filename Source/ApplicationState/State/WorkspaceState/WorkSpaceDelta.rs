@@ -1,18 +1,18 @@
-//! # WorkspaceDelta
+//! # WorkSpaceDelta
 //!
-//! Dispatches `$deltaWorkspaceFolders` notifications from Mountain to Cocoon
+//! Dispatches `$deltaWorkSpaceFolders` notifications from Mountain to Cocoon
 //! whenever the open workspace folder set mutates. Called by every site that
-//! flips the folder list (boot-time seed, the `MountainWorkspaceOpen*`
+//! flips the folder list (boot-time seed, the `MountainWorkSpaceOpen*`
 //! commands, pick-folder navigation, Wind add/remove, and the Cocoon-driven
 //! `$updateWorkspaceFolders` request).
 //!
 //! The delta is computed by
-//! `WorkspaceState::SetWorkspaceFoldersReturnDelta` and shipped as a
+//! `WorkspaceState::SetWorkSpaceFoldersReturnDelta` and shipped as a
 //! fire-and-forget Vine notification: Cocoon's `NotificationHandler` converts
-//! it into a `didChangeWorkspaceFolders` event on
-//! `WorkspaceEventEmitter`, which powers every extension's
+//! it into a `didChangeWorkSpaceFolders` event on
+//! `WorkSpaceEventEmitter`, which powers every extension's
 //! `vscode.workspace.onDidChangeWorkspaceFolders` subscription. The same
-//! payload primes the local workspace snapshot in `WorkspaceNamespace` so
+//! payload primes the local workspace snapshot in `WorkSpaceNamespace` so
 //! `vscode.workspace.workspaceFolders` returns the fresh list on subsequent
 //! synchronous reads.
 
@@ -21,7 +21,7 @@ use serde_json::json;
 use ::Vine::Client;
 
 use crate::{
-	ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+	ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
@@ -30,7 +30,7 @@ use crate::{
 /// camelCase DTO Sky already serialises for `workspaces:getFolders`, so the
 /// Cocoon handler can pass the payload through to extension listeners without
 /// renaming fields.
-fn FolderToWire(Folder:&WorkspaceFolderStateDTO) -> serde_json::Value {
+fn FolderToWire(Folder:&WorkSpaceFolderStateDTO) -> serde_json::Value {
 	json!({
 		"uri": Folder.URI.to_string(),
 		"name": Folder.GetDisplayName(),
@@ -38,16 +38,16 @@ fn FolderToWire(Folder:&WorkspaceFolderStateDTO) -> serde_json::Value {
 	})
 }
 
-/// Dispatch `$deltaWorkspaceFolders` to Cocoon. Returns immediately if both
+/// Dispatch `$deltaWorkSpaceFolders` to Cocoon. Returns immediately if both
 /// arrays are empty - no point waking the sidecar for a no-op mutation.
 /// Errors are logged and swallowed: the workspace state is already updated by
 /// the caller, so a failed notification should not roll the mutation back. The
 /// log tag `[LandFix:WsDelta]` keeps the event grep-able in dev logs and is
 /// deliberately consistent with `[LandFix:WsNs]` on the Cocoon side.
-pub async fn DispatchDeltaWorkspaceFolders(
-	Added:Vec<WorkspaceFolderStateDTO>,
+pub async fn DispatchDeltaWorkSpaceFolders(
+	Added:Vec<WorkSpaceFolderStateDTO>,
 
-	Removed:Vec<WorkspaceFolderStateDTO>,
+	Removed:Vec<WorkSpaceFolderStateDTO>,
 ) {
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
@@ -63,7 +63,7 @@ pub async fn DispatchDeltaWorkspaceFolders(
 
 	dev_log!(
 		"workspaces",
-		"[LandFix:WsDelta] $deltaWorkspaceFolders +{} -{} (first added={})",
+		"[LandFix:WsDelta] $deltaWorkSpaceFolders +{} -{} (first added={})",
 		AddedWire.len(),
 		RemovedWire.len(),
 		Added.first().map(|F| F.URI.as_str()).unwrap_or("<none>")
@@ -76,7 +76,7 @@ pub async fn DispatchDeltaWorkspaceFolders(
 
 	match Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
-		"$deltaWorkspaceFolders".to_string(),
+		"$deltaWorkSpaceFolders".to_string(),
 		Payload,
 	)
 	.await
@@ -86,7 +86,7 @@ pub async fn DispatchDeltaWorkspaceFolders(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-				"warn: [LandFix:WsDelta] $deltaWorkspaceFolders notification \
+				"warn: [LandFix:WsDelta] $deltaWorkSpaceFolders notification \
 				 failed: {}",
 				Error
 			)
@@ -99,12 +99,12 @@ pub async fn DispatchDeltaWorkspaceFolders(
 /// contexts (Tauri command handlers, boot-time seeding) don't have to build an
 /// async scope just to reach Cocoon. If no runtime is available (very early
 /// boot, unit tests), the notification is dropped - the state still mutates.
-pub fn UpdateWorkspaceFoldersAndNotify(
+pub fn UpdateWorkSpaceFoldersAndNotify(
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::State,
 
-	Folders:Vec<WorkspaceFolderStateDTO>,
+	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
-	let (Added, Removed) = State.SetWorkspaceFoldersReturnDelta(Folders);
+	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
@@ -115,7 +115,7 @@ pub fn UpdateWorkspaceFoldersAndNotify(
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle) => {
 			Handle.spawn(async move {
-				DispatchDeltaWorkspaceFolders(Added, Removed).await;
+				DispatchDeltaWorkSpaceFolders(Added, Removed).await;
 			});
 		},
 
@@ -135,18 +135,18 @@ pub fn UpdateWorkspaceFoldersAndNotify(
 /// so Wind/Sky can update their own caches (recent-folders list, sidebar
 /// breadcrumb) without polling `workspaces:getFolders`. Preferred call site
 /// whenever the caller already has an `AppHandle` in scope.
-pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
+pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::State,
 
-	Folders:Vec<WorkspaceFolderStateDTO>,
+	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
 	// `tauri::Emitter` was previously imported here because the body
 	// called `.emit(...)` directly. Now routed through `LogSkyEmit`
 	// (which imports `Emitter` itself), so the local import would be
 	// dead code - removed to keep the file warning-clean.
-	let (Added, Removed) = State.SetWorkspaceFoldersReturnDelta(Folders);
+	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
@@ -164,7 +164,7 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 		"added": AddedWire.clone(),
 		"removed": RemovedWire.clone(),
 		"folders": State
-			.GetWorkspaceFolders()
+			.GetWorkSpaceFolders()
 			.iter()
 			.map(FolderToWire)
 			.collect::<Vec<_>>(),
@@ -172,7 +172,7 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	match LogSkyEmit(
 		ApplicationHandle,
-		SkyEvent::Enum::WorkspacesChanged.AsStr(),
+		SkyEvent::Enum::WorkSpacesChanged.AsStr(),
 		BroadcastPayload,
 	) {
 		Ok(()) => {},
@@ -189,13 +189,13 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	// Persist the additions into the recently-opened list so the next boot's
 	// File → Open Recent menu and the Welcome screen can surface them.
-	// Mirrors VS Code's `ElectronMainWorkspacesMainService` behaviour.
+	// Mirrors VS Code's `ElectronMainWorkSpacesMainService` behaviour.
 	PersistRecentlyOpened(&Added);
 
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle) => {
 			Handle.spawn(async move {
-				DispatchDeltaWorkspaceFolders(Added, Removed).await;
+				DispatchDeltaWorkSpaceFolders(Added, Removed).await;
 			});
 		},
 
@@ -208,7 +208,7 @@ pub fn UpdateWorkspaceFoldersAndBroadcast<R:tauri::Runtime>(
 /// 50 entries (the VS Code default). Swallows every error - a failed write
 /// must not prevent the workspace change. The dotfile root is resolved
 /// through the `FiddeeRoot` atom so a future rename touches a single file.
-fn PersistRecentlyOpened(Added:&[WorkspaceFolderStateDTO]) {
+fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 	match Added.is_empty() {
 		true => return,
 

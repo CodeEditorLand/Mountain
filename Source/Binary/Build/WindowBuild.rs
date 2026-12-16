@@ -276,9 +276,9 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 
 	// VS Code's Recently-Opened record can store the folder under a few
 	// different shapes depending on whether the entry came from the
-	// extension host, the workbench, or a `$deltaWorkspaceFolders`
+	// extension host, the workbench, or a `$deltaWorkSpaceFolders`
 	// broadcast. Probe them in the same priority order the workbench
-	// itself uses in `getRecentlyOpenedWorkspaces`.
+	// itself uses in `getRecentlyOpenedWorkSpaces`.
 	let Probe = |Entry:&serde_json::Value| -> Option<String> {
 		// Mountain's own writer emits `{ uri: "file://…", label }` (see
 		// `RecentlyOpened.json` on a freshly closed window). VS Code's

@@ -93,7 +93,7 @@ pub(super) async fn update_configuration_value(
 			environment
 				.ApplicationState
 				.Workspace
-				.WorkspaceConfigurationPath
+				.WorkSpaceConfigurationPath
 				.lock()
 				.clone()
 				.ok_or_else(|| {
@@ -111,7 +111,7 @@ pub(super) async fn update_configuration_value(
 		// trait the first folder is the closest stable approximation.
 		Target::Enum::WorkspaceFolder => {
 			let FoldersGuard =
-				environment.ApplicationState.Workspace.WorkspaceFolders.lock();
+				environment.ApplicationState.Workspace.WorkSpaceFolders.lock();
 
 			let First = FoldersGuard.first().ok_or_else(|| {
 				Common::Enum::ConfigurationLoad {

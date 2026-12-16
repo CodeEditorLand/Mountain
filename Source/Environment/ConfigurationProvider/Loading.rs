@@ -168,7 +168,7 @@ pub async fn Fn(
 	let workspace_settings_path = environment
 		.ApplicationState
 		.Workspace
-		.WorkspaceConfigurationPath
+		.WorkSpaceConfigurationPath
 		.lock()
 		.clone();
 

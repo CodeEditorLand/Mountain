@@ -41,7 +41,7 @@ pub async fn Fn(
 		.Environment
 		.ApplicationState
 		.Workspace
-		.GetWorkspaceFolders()
+		.GetWorkSpaceFolders()
 		.into_iter()
 		.next()
 		.map(|F| F.URI.to_string())

@@ -147,7 +147,7 @@ pub fn CreateEffect<R:Runtime>(
 		// Workspace-trust family. vscode.git's `Model.openRepository` calls
 		// `await workspace.requestResourceTrust({uri, message})` and
 		// `await workspace.isResourceTrusted(uri)` before constructing the
-		// Repository. The Cocoon `WrapWorkspaceNamespace` Proxy fallback
+		// Repository. The Cocoon `WrapWorkSpaceNamespace` Proxy fallback
 		// already returns a permissive `true` heuristic so vscode.git
 		// proceeds; routing the same method names through Mountain here
 		// gives the canonical handler a place to live (and makes
@@ -216,7 +216,7 @@ pub fn CreateEffect<R:Runtime>(
 				let Workspace =
 					&run_time.Environment.ApplicationState.Workspace;
 
-				let mut Folders = Workspace.GetWorkspaceFolders();
+				let mut Folders = Workspace.GetWorkSpaceFolders();
 
 				Folders.retain(|F| !Removals.contains(&F.URI.to_string()));
 
@@ -225,7 +225,7 @@ pub fn CreateEffect<R:Runtime>(
 				for (Index, (URIStr, Name)) in Additions.iter().enumerate() {
 					match url::Url::parse(URIStr) {
 						Ok(Url) => {
-							let Folder = crate::ApplicationState::DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO::New(
+							let Folder = crate::ApplicationState::DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO::New(
 								Url,
 
 								Name.clone(),
@@ -246,7 +246,7 @@ pub fn CreateEffect<R:Runtime>(
 					}
 				}
 
-				crate::ApplicationState::State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndNotify(
+				crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify(
 					Workspace, Folders,
 				);
 

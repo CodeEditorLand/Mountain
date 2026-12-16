@@ -208,10 +208,10 @@ use super::{
 };
 use crate::{
 	ApplicationState::{
-		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 		State::{
 			ApplicationState::ApplicationState,
-			WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndBroadcast,
+			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 		},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -974,8 +974,8 @@ pub async fn mountain_ipc_invoke(
 							"value": Result.EffectiveValue,
 							"defaultValue": Result.DefaultValue,
 							"userValue": Result.UserValue,
-							"workspaceValue": Result.WorkspaceValue,
-							"workspaceFolderValue": Result.WorkspaceFolderValue,
+							"workspaceValue": Result.WorkSpaceValue,
+							"workspaceFolderValue": Result.WorkSpaceFolderValue,
 							"memoryValue": Result.MemoryValue,
 						}))
 					},
@@ -1222,10 +1222,10 @@ pub async fn mountain_ipc_invoke(
 					.clone(),
 				);
 
-				let WorkspacePath = (*RunTime
+				let WorkSpacePath = (*RunTime
 					.Environment
 					.ApplicationState
-					.WorkspaceMementoPath
+					.WorkSpaceMementoPath
 					.lock())
 				.clone();
 
@@ -1237,19 +1237,19 @@ pub async fn mountain_ipc_invoke(
 					.lock())
 				.clone();
 
-				let WorkspaceData = (*RunTime
+				let WorkSpaceData = (*RunTime
 					.Environment
 					.ApplicationState
 					.Configuration
-					.MementoWorkspaceStorage
+					.MementoWorkSpaceStorage
 					.lock())
 				.clone();
 
 				crate::Environment::StorageProvider::FlushPendingWrites(
 					GlobalPath,
-					WorkspacePath,
+					WorkSpacePath,
 					GlobalData,
-					WorkspaceData,
+					WorkSpaceData,
 				)
 				.await;
 
@@ -1533,9 +1533,9 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			// Workspaces commands - routed through WorkspacesRouter
+			// Workspaces commands - routed through WorkSpacesRouter
 			command if command.starts_with("workspaces:") => {
-				Workspaces::WorkspacesRouter::route(
+				Workspaces::WorkSpacesRouter::route(
 					ApplicationHandle.clone(),
 					RunTime.clone(),
 					&command,
@@ -1791,7 +1791,7 @@ pub async fn mountain_ipc_invoke(
 					.Environment
 					.ApplicationState
 					.Workspace
-					.WorkspaceFolders
+					.WorkSpaceFolders
 					.lock()
 					.len();
 

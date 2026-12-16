@@ -62,7 +62,7 @@ pub struct State {
 	pub MementoGlobalStorage:Arc<Mutex<HashMap<String, serde_json::Value>>>,
 
 	/// Workspace memento storage for crash recovery.
-	pub MementoWorkspaceStorage:Arc<Mutex<HashMap<String, serde_json::Value>>>,
+	pub MementoWorkSpaceStorage:Arc<Mutex<HashMap<String, serde_json::Value>>>,
 }
 
 impl Default for State {
@@ -83,7 +83,7 @@ impl Default for State {
 
 			MementoGlobalStorage:Arc::new(Mutex::new(HashMap::new())),
 
-			MementoWorkspaceStorage:Arc::new(Mutex::new(HashMap::new())),
+			MementoWorkSpaceStorage:Arc::new(Mutex::new(HashMap::new())),
 		}
 	}
 }
@@ -103,12 +103,12 @@ impl State {
 	}
 
 	/// Gets the workspace configuration.
-	pub fn GetWorkspaceConfiguration(&self) -> serde_json::Value {
+	pub fn GetWorkSpaceConfiguration(&self) -> serde_json::Value {
 		self.WorkspaceConfiguration.lock().clone()
 	}
 
 	/// Sets the workspace configuration.
-	pub fn SetWorkspaceConfiguration(&self, config:serde_json::Value) {
+	pub fn SetWorkSpaceConfiguration(&self, config:serde_json::Value) {
 		let mut guard = self.WorkspaceConfiguration.lock();
 
 		*guard = config;
@@ -199,17 +199,17 @@ impl State {
 	}
 
 	/// Gets all workspace memento storage.
-	pub fn GetWorkspaceMemento(&self) -> HashMap<String, serde_json::Value> {
-		self.MementoWorkspaceStorage.lock().clone()
+	pub fn GetWorkSpaceMemento(&self) -> HashMap<String, serde_json::Value> {
+		self.MementoWorkSpaceStorage.lock().clone()
 	}
 
 	/// Sets all workspace memento storage.
-	pub fn SetWorkspaceMemento(
+	pub fn SetWorkSpaceMemento(
 		&self,
 
 		storage:HashMap<String, serde_json::Value>,
 	) {
-		let mut guard = self.MementoWorkspaceStorage.lock();
+		let mut guard = self.MementoWorkSpaceStorage.lock();
 
 		*guard = storage;
 		dev_log!(
@@ -220,23 +220,23 @@ impl State {
 	}
 
 	/// Gets a value from workspace memento storage.
-	pub fn GetWorkspaceMementoValue(
+	pub fn GetWorkSpaceMementoValue(
 		&self,
 
 		key:&str,
 	) -> Option<serde_json::Value> {
-		self.MementoWorkspaceStorage.lock().get(key).cloned()
+		self.MementoWorkSpaceStorage.lock().get(key).cloned()
 	}
 
 	/// Sets a value in workspace memento storage.
-	pub fn SetWorkspaceMementoValue(
+	pub fn SetWorkSpaceMementoValue(
 		&self,
 
 		key:String,
 
 		value:serde_json::Value,
 	) {
-		let mut guard = self.MementoWorkspaceStorage.lock();
+		let mut guard = self.MementoWorkSpaceStorage.lock();
 
 		guard.insert(key.clone(), value);
 
@@ -248,8 +248,8 @@ impl State {
 	}
 
 	/// Clears a value from workspace memento storage.
-	pub fn ClearWorkspaceMementoValue(&self, key:&str) {
-		let mut guard = self.MementoWorkspaceStorage.lock();
+	pub fn ClearWorkSpaceMementoValue(&self, key:&str) {
+		let mut guard = self.MementoWorkSpaceStorage.lock();
 
 		guard.remove(key);
 
@@ -273,8 +273,8 @@ impl State {
 	}
 
 	/// Clears workspace memento storage.
-	pub fn ClearWorkspaceMemento(&self) {
-		let mut guard = self.MementoWorkspaceStorage.lock();
+	pub fn ClearWorkSpaceMemento(&self) {
+		let mut guard = self.MementoWorkSpaceStorage.lock();
 
 		guard.clear();
 

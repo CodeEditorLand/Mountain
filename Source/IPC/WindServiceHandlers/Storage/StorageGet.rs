@@ -34,7 +34,7 @@ pub async fn Fn(
 		.Environment
 		.ApplicationState
 		.Configuration
-		.MementoWorkspaceStorage
+		.MementoWorkSpaceStorage
 		.lock()
 		.is_empty()
 	{

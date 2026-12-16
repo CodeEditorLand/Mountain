@@ -86,7 +86,7 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				// `findFiles` - delegate to
-				// `WorkspaceProvider::FindFilesInWorkspace` so we
+				// `WorkspaceProvider::FindFilesInWorkSpace` so we
 				// get the same `ignore`-aware glob walker that
 				// `search:fileSearch` uses. The trait returns
 				// `Vec<URL>`; map to `Vec<String>` for the wire.
@@ -114,7 +114,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let URLs = run_time
 					.Environment
-					.FindFilesInWorkspace(
+					.FindFilesInWorkSpace(
 						Pattern,
 						Exclude,
 						MaxResults,

@@ -17,6 +17,6 @@ pub mod SaveAll;
 /// extension host.
 pub mod UpdateConfiguration;
 
-/// UpdateWorkspaceFolders handler: notifies the environment of workspace folder
+/// UpdateWorkSpaceFolders handler: notifies the environment of workspace folder
 /// changes.
-pub mod UpdateWorkspaceFolders;
+pub mod UpdateWorkSpaceFolders;

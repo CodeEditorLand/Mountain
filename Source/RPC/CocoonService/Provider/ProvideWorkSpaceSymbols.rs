@@ -2,8 +2,8 @@
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{
-	ProvideWorkspaceSymbolsRequest,
-	ProvideWorkspaceSymbolsResponse,
+	ProvideWorkSpaceSymbolsRequest,
+	ProvideWorkSpaceSymbolsResponse,
 };
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -11,31 +11,31 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:ProvideWorkspaceSymbolsRequest,
-) -> Result<Response<ProvideWorkspaceSymbolsResponse>, Status> {
+	Request:ProvideWorkSpaceSymbolsRequest,
+) -> Result<Response<ProvideWorkSpaceSymbolsResponse>, Status> {
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Providing workspace symbols for query: {}",
 		Request.query
 	);
 
-	let Forward = Service.environment.ProvideWorkspaceSymbols(Request.query);
+	let Forward = Service.environment.ProvideWorkSpaceSymbols(Request.query);
 
 	let Outcome = match Service
-		.RunCancellable("ProvideWorkspaceSymbols", Forward)
+		.RunCancellable("ProvideWorkSpaceSymbols", Forward)
 		.await
 	{
 		Some(Outcome) => Outcome,
 
 		None => {
 			return Ok(Response::new(
-				ProvideWorkspaceSymbolsResponse::default(),
+				ProvideWorkSpaceSymbolsResponse::default(),
 			));
 		},
 	};
 
 	match Outcome {
-		Ok(_) => Ok(Response::new(ProvideWorkspaceSymbolsResponse::default())),
+		Ok(_) => Ok(Response::new(ProvideWorkSpaceSymbolsResponse::default())),
 
 		Err(Error) => {
 			Err(Status::internal(format!(

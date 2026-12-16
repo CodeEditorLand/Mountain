@@ -15,12 +15,12 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// relative to any workspace folder root; matching is done with
 	// a lightweight walk bounded by depth 3 and 2048 total visited
 	// entries per folder to cap worst-case cost on huge repos.
-	let WorkspacePatterns = {
+	let WorkSpacePatterns = {
 		let AppState = &Environment.ApplicationState;
 
 		let Folders:Vec<std::path::PathBuf> = AppState
 			.Workspace
-			.WorkspaceFolders
+			.WorkSpaceFolders
 			.lock()
 			.iter()
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
@@ -44,12 +44,12 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 		(Folders, Patterns)
 	};
 
-	let (WorkspaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) =
-		WorkspacePatterns;
+	let (WorkSpaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) =
+		WorkSpacePatterns;
 
-	if !WorkspaceFolders.is_empty() && !Patterns.is_empty() {
-		let Matched = super::FindMatchingWorkspaceContainsPatterns::Fn(
-			&WorkspaceFolders,
+	if !WorkSpaceFolders.is_empty() && !Patterns.is_empty() {
+		let Matched = super::FindMatchingWorkSpaceContainsPatterns::Fn(
+			&WorkSpaceFolders,
 			&Patterns,
 		);
 
@@ -58,7 +58,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			"[CocoonManagement] workspaceContains scan: {} pattern(s) matched \
 			 across {} folder(s)",
 			Matched.len(),
-			WorkspaceFolders.len()
+			WorkSpaceFolders.len()
 		);
 
 		for Pattern in Matched {

@@ -480,7 +480,7 @@ pub fn AppLifecycleSetup(
 		// corruption, manual edit gone wrong) gets quarantined to a timestamped
 		// `.json.corrupted.<ts>` sibling and the in-memory map starts empty
 		// rather than panicking the boot path. Workspace memento is loaded on
-		// `UpdateWorkspaceMementoPathAndReload` so we only hydrate global here.
+		// `UpdateWorkSpaceMementoPathAndReload` so we only hydrate global here.
 		// Kept synchronous: the webview's first `storage:getItems` must see
 		// the hydrated map or the workbench loses its persisted state.
 		{

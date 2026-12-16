@@ -6,8 +6,8 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
-		State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndNotify,
+		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify,
 	},
 	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
@@ -32,18 +32,18 @@ pub async fn Fn(
 
 	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
 
-	let mut Folders = Workspace.GetWorkspaceFolders();
+	let mut Folders = Workspace.GetWorkSpaceFolders();
 
 	let Index = Folders.len();
 
 	let URI = Url::parse(&URIStr)
 		.map_err(|E| format!("workspaces:addFolder invalid URI: {}", E))?;
 
-	match WorkspaceFolderStateDTO::New(URI, Name, Index) {
+	match WorkSpaceFolderStateDTO::New(URI, Name, Index) {
 		Ok(Folder) => {
 			Folders.push(Folder);
 
-			UpdateWorkspaceFoldersAndNotify(Workspace, Folders);
+			UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
 		},
 
 		Err(_) => {},

@@ -2,12 +2,12 @@
 //! drive removal matching; new folders are appended after the existing
 //! set so existing indices stay stable.
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, UpdateWorkspaceFoldersRequest};
+use ::Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 
 use crate::{
 	ApplicationState::{
-		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
-		State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndNotify,
+		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
+		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify,
 	},
 	RPC::CocoonService::CocoonServiceImpl,
 	dev_log,
@@ -16,7 +16,7 @@ use crate::{
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:UpdateWorkspaceFoldersRequest,
+	Request:UpdateWorkSpaceFoldersRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
@@ -47,7 +47,7 @@ pub async fn Fn(
 			.environment
 			.ApplicationState
 			.Workspace
-			.GetWorkspaceFolders();
+			.GetWorkSpaceFolders();
 
 		let RemovalURIs:Vec<String> = Request
 			.removals
@@ -65,7 +65,7 @@ pub async fn Fn(
 
 			match url::Url::parse(URI) {
 				Ok(Parsed) => {
-					match WorkspaceFolderStateDTO::New(
+					match WorkSpaceFolderStateDTO::New(
 						Parsed,
 						Addition.name.clone(),
 						ExistingCount + Index,
@@ -82,7 +82,7 @@ pub async fn Fn(
 			}
 		}
 
-		UpdateWorkspaceFoldersAndNotify(
+		UpdateWorkSpaceFoldersAndNotify(
 			&Service.environment.ApplicationState.Workspace,
 			Folders,
 		);

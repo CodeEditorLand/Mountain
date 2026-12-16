@@ -4,7 +4,7 @@
 //! and routes to the correct Tauri dialog picker type (file vs folder).
 //!
 //! Atom I1 (2026-04-21): before webview reload, mutate
-//! ApplicationState.Workspace and fire `$deltaWorkspaceFolders` to Cocoon so
+//! ApplicationState.Workspace and fire `$deltaWorkSpaceFolders` to Cocoon so
 //! extensions see the folder arrive synchronously.
 
 use std::sync::Arc;
@@ -14,10 +14,10 @@ use tauri::{AppHandle, Manager};
 
 use crate::{
 	ApplicationState::{
-		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 		State::{
 			ApplicationState::ApplicationState,
-			WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndBroadcast,
+			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 		},
 	},
 	dev_log,
@@ -93,7 +93,7 @@ pub async fn Fn(
 										Canonical.display().to_string()
 									});
 
-								match WorkspaceFolderStateDTO::New(URI, Name, 0)
+								match WorkSpaceFolderStateDTO::New(URI, Name, 0)
 								{
 									Ok(Dto) => {
 										dev_log!(
@@ -102,7 +102,7 @@ pub async fn Fn(
 											 broadcasting 1 folder to Cocoon"
 										);
 
-										UpdateWorkspaceFoldersAndBroadcast(
+										UpdateWorkSpaceFoldersAndBroadcast(
 											&Handle,
 											&State.Workspace,
 											vec![Dto],
@@ -112,7 +112,7 @@ pub async fn Fn(
 										dev_log!(
 											"folder",
 											"warn: [pickFolderAndOpen] \
-											 WorkspaceFolderStateDTO::New \
+											 WorkSpaceFolderStateDTO::New \
 											 failed: {}",
 											Error
 										);

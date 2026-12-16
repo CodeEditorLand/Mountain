@@ -12,17 +12,17 @@ pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
 	// this block fires well-known events that extensions may declare via
 	// exact filenames rather than glob patterns, ensuring activations aren't
 	// missed when the manifest scan completes before the workspace is open.
-	let WorkspaceFolders:Vec<std::path::PathBuf> = Environment
+	let WorkSpaceFolders:Vec<std::path::PathBuf> = Environment
 		.ApplicationState
 		.Workspace
-		.WorkspaceFolders
+		.WorkSpaceFolders
 		.lock()
 		.iter()
 		.filter_map(|Folder| Folder.URI.to_file_path().ok())
 		.collect();
 
-	if !WorkspaceFolders.is_empty() {
-		match WorkspaceFolders.first() {
+	if !WorkSpaceFolders.is_empty() {
+		match WorkSpaceFolders.first() {
 			Some(First) => {
 				for (FileName, Event) in [
 					("Cargo.toml", "workspaceContains:Cargo.toml"),

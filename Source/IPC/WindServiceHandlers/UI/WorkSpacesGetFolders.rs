@@ -9,7 +9,7 @@ use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
 
-	let Folders = Workspace.GetWorkspaceFolders();
+	let Folders = Workspace.GetWorkSpaceFolders();
 
 	let FolderList:Vec<Value> = Folders
 		.iter()

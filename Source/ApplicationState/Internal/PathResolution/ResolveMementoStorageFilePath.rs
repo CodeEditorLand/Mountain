@@ -36,7 +36,7 @@ use crate::dev_log;
 /// # Arguments
 /// * `ApplicationDataDirectory` - Base application data directory
 /// * `IsGlobalScope` - True for global storage, false for workspace storage
-/// * `WorkspaceIdentifier` - Workspace identifier (ignored for global scope)
+/// * `WorkSpaceIdentifier` - Workspace identifier (ignored for global scope)
 /// # Returns
 /// PathBuf pointing to the memento storage file
 /// # Behavior
@@ -49,7 +49,7 @@ pub fn Fn(
 
 	IsGlobalScope:bool,
 
-	WorkspaceIdentifier:&str,
+	WorkSpaceIdentifier:&str,
 ) -> std::path::PathBuf {
 	let user_storage_base_path = ApplicationDataDirectory.join("User");
 
@@ -65,7 +65,7 @@ pub fn Fn(
 		path
 	} else {
 		// Sanitize the workspace identifier to be a safe directory name
-		let segment = WorkspaceIdentifier.replace(
+		let segment = WorkSpaceIdentifier.replace(
 			|c:char| !c.is_alphanumeric() && c != '-' && c != '_',
 			"_",
 		);

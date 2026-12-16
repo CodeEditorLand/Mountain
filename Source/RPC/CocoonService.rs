@@ -188,8 +188,8 @@ use ::Vine::Generated::{
 	ProvideSignatureHelpResponse,
 	ProvideTypeHierarchyRequest,
 	ProvideTypeHierarchyResponse,
-	ProvideWorkspaceSymbolsRequest,
-	ProvideWorkspaceSymbolsResponse,
+	ProvideWorkSpaceSymbolsRequest,
+	ProvideWorkSpaceSymbolsResponse,
 	Range,
 	// File System
 	ReadFileRequest,
@@ -257,7 +257,7 @@ use ::Vine::Generated::{
 
 	UpdateConfigurationRequest,
 	UpdateSCMGroupRequest,
-	UpdateWorkspaceFoldersRequest,
+	UpdateWorkSpaceFoldersRequest,
 
 	Uri,
 	ViewColumn,
@@ -277,7 +277,7 @@ use tokio_stream::wrappers::ReceiverStream;
 use crate::{
 	ApplicationState::DTO::{
 		ProviderRegistrationDTO::ProviderRegistrationDTO,
-		WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+		WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 	},
 	Environment::MountainEnvironment::MountainEnvironment,
 };
@@ -1014,9 +1014,9 @@ impl CocoonService for CocoonServiceImpl {
 	async fn update_workspace_folders(
 		&self,
 
-		request:Request<UpdateWorkspaceFoldersRequest>,
+		request:Request<UpdateWorkSpaceFoldersRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Workspace::UpdateWorkspaceFolders::Fn(self, request.into_inner()).await
+		Workspace::UpdateWorkSpaceFolders::Fn(self, request.into_inner()).await
 	}
 
 	async fn open_terminal(
@@ -1223,7 +1223,7 @@ impl CocoonService for CocoonServiceImpl {
 
 		request:Request<RegisterProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		Provider::RegisterWorkspaceSymbolProvider::Fn(
+		Provider::RegisterWorkSpaceSymbolProvider::Fn(
 			self,
 			request.into_inner(),
 		)
@@ -1233,9 +1233,9 @@ impl CocoonService for CocoonServiceImpl {
 	async fn provide_workspace_symbols(
 		&self,
 
-		request:Request<ProvideWorkspaceSymbolsRequest>,
-	) -> Result<Response<ProvideWorkspaceSymbolsResponse>, Status> {
-		Provider::ProvideWorkspaceSymbols::Fn(self, request.into_inner()).await
+		request:Request<ProvideWorkSpaceSymbolsRequest>,
+	) -> Result<Response<ProvideWorkSpaceSymbolsResponse>, Status> {
+		Provider::ProvideWorkSpaceSymbols::Fn(self, request.into_inner()).await
 	}
 
 	async fn register_rename_provider(

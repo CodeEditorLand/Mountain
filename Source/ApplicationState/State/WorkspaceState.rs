@@ -5,7 +5,7 @@
 //! own.
 
 /// Workspace state delta tracking.
-pub mod WorkspaceDelta;
+pub mod WorkSpaceDelta;
 
 /// Workspace state container.
 pub mod WorkspaceState;

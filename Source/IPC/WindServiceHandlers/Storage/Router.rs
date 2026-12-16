@@ -65,10 +65,10 @@ pub(crate) async fn route(
 				.clone(),
 			);
 
-			let WorkspacePath = (*RunTime
+			let WorkSpacePath = (*RunTime
 				.Environment
 				.ApplicationState
-				.WorkspaceMementoPath
+				.WorkSpaceMementoPath
 				.lock())
 			.clone();
 
@@ -80,19 +80,19 @@ pub(crate) async fn route(
 				.lock())
 			.clone();
 
-			let WorkspaceData = (*RunTime
+			let WorkSpaceData = (*RunTime
 				.Environment
 				.ApplicationState
 				.Configuration
-				.MementoWorkspaceStorage
+				.MementoWorkSpaceStorage
 				.lock())
 			.clone();
 
 			FlushPendingWrites(
 				GlobalPath,
-				WorkspacePath,
+				WorkSpacePath,
 				GlobalData,
-				WorkspaceData,
+				WorkSpaceData,
 			)
 			.await;
 

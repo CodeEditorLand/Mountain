@@ -14,7 +14,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.Environment
 		.ApplicationState
 		.Workspace
-		.GetWorkspaceFolders()
+		.GetWorkSpaceFolders()
 		.into_iter()
 		.next()
 		.map(|F| {

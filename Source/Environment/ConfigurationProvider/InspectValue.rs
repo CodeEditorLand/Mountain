@@ -9,7 +9,7 @@
 //! |---|---|
 //! | `DefaultValue` | Extension `contributes.configuration` defaults |
 //! | `UserValue` | `<app-config>/settings.json` |
-//! | `WorkspaceValue` | workspace `settings.json` |
+//! | `WorkSpaceValue` | workspace `settings.json` |
 //! | `EffectiveValue` | Workspace → User → Default (first non-`None`) |
 //!
 //! Returns `None` when the key is not present in any scope. Dot-notation
@@ -45,7 +45,7 @@ pub(super) async fn inspect_configuration_value(
 	let workspace_settings_path = environment
 		.ApplicationState
 		.Workspace
-		.WorkspaceConfigurationPath
+		.WorkSpaceConfigurationPath
 		.lock()
 		.clone();
 
@@ -76,12 +76,12 @@ pub(super) async fn inspect_configuration_value(
 
 	result_dto.UserValue = get_value_from_dot_path(&user_config, &key);
 
-	result_dto.WorkspaceValue =
+	result_dto.WorkSpaceValue =
 		get_value_from_dot_path(&workspace_config, &key);
 
 	// Determine the final effective value based on the correct cascade order.
 	result_dto.EffectiveValue = result_dto
-		.WorkspaceValue
+		.WorkSpaceValue
 		.clone()
 		.or_else(|| result_dto.UserValue.clone())
 		.or_else(|| result_dto.DefaultValue.clone());

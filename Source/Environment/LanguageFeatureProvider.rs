@@ -246,7 +246,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::provide_document_symbols(self, DocumentURI).await
 	}
 
-	async fn ProvideWorkspaceSymbols(
+	async fn ProvideWorkSpaceSymbols(
 		&self,
 
 		Query:String,

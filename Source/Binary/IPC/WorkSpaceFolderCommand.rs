@@ -1,8 +1,8 @@
-//! # WorkspaceFolderCommand
+//! # WorkSpaceFolderCommand
 //!
 //! Tauri commands for opening, listing, and closing workspace folders at
 //! runtime. These are the second half of Plan BATCH-02: the first half
-//! (autoload at startup) seeds `ApplicationState.Workspace.WorkspaceFolders`
+//! (autoload at startup) seeds `ApplicationState.Workspace.WorkSpaceFolders`
 //! from CLI / env. These commands let Sky drive the same state change
 //! after boot, for a welcome-screen "Open Folder" button or a recent-files
 //! picker.
@@ -10,12 +10,12 @@
 //! ## Flow
 //!
 //! ```text
-//! Sky clicks "Open Folder" ──invoke──> MountainWorkspaceOpenFolder
+//! Sky clicks "Open Folder" ──invoke──> MountainWorkSpaceOpenFolder
 //!                                           │
 //!                                           ▼
-//!             ApplicationState.Workspace.SetWorkspaceFolders(...)
+//!             ApplicationState.Workspace.SetWorkSpaceFolders(...)
 //!                                           │
-//!                                           ├── UpdateWorkspaceFoldersRequest
+//!                                           ├── UpdateWorkSpaceFoldersRequest
 //!                                           ▼        (to Cocoon via gRPC)
 //!           extensions see new `vscode.workspace.workspaceFolders`
 //!           and receive `onDidChangeWorkspaceFolders`.
@@ -34,10 +34,10 @@ use url::Url;
 
 use crate::{
 	ApplicationState::{
-		DTO::WorkspaceFolderStateDTO::WorkspaceFolderStateDTO,
+		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 		State::{
 			ApplicationState::ApplicationState,
-			WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndBroadcast,
+			WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndBroadcast,
 		},
 	},
 	dev_log,
@@ -46,7 +46,7 @@ use crate::{
 /// JSON-serialisable record returned to Sky for every folder in the set.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkspaceFolderPayload {
+pub struct WorkSpaceFolderPayload {
 	pub URI:String,
 
 	pub Name:String,
@@ -54,8 +54,8 @@ pub struct WorkspaceFolderPayload {
 	pub Index:usize,
 }
 
-impl From<&WorkspaceFolderStateDTO> for WorkspaceFolderPayload {
-	fn from(Dto:&WorkspaceFolderStateDTO) -> Self {
+impl From<&WorkSpaceFolderStateDTO> for WorkSpaceFolderPayload {
+	fn from(Dto:&WorkSpaceFolderStateDTO) -> Self {
 		Self { URI:Dto.URI.to_string(), Name:Dto.Name.clone(), Index:Dto.Index }
 	}
 }
@@ -66,18 +66,18 @@ impl From<&WorkspaceFolderStateDTO> for WorkspaceFolderPayload {
 /// round-trip. The caller should pass absolute filesystem paths; URLs
 /// are accepted and parsed, but Tauri dialog results are typically paths.
 #[tauri::command]
-pub async fn MountainWorkspaceOpenFolder(
+pub async fn MountainWorkSpaceOpenFolder(
 	app_handle:AppHandle,
 
 	state:State<'_, Arc<ApplicationState>>,
 
 	paths:Vec<String>,
-) -> Result<Vec<WorkspaceFolderPayload>, String> {
+) -> Result<Vec<WorkSpaceFolderPayload>, String> {
 	if paths.is_empty() {
 		return Err("No paths provided".to_string());
 	}
 
-	let mut Folders:Vec<WorkspaceFolderStateDTO> =
+	let mut Folders:Vec<WorkSpaceFolderStateDTO> =
 		Vec::with_capacity(paths.len());
 
 	for (Index, Raw) in paths.iter().enumerate() {
@@ -108,10 +108,10 @@ pub async fn MountainWorkspaceOpenFolder(
 			.map(str::to_string)
 			.unwrap_or_else(|| Raw.clone());
 
-		Folders.push(WorkspaceFolderStateDTO::New(URI, Name, Index)?);
+		Folders.push(WorkSpaceFolderStateDTO::New(URI, Name, Index)?);
 	}
 
-	UpdateWorkspaceFoldersAndBroadcast(
+	UpdateWorkSpaceFoldersAndBroadcast(
 		&app_handle,
 		&state.Workspace,
 		Folders.clone(),
@@ -119,24 +119,24 @@ pub async fn MountainWorkspaceOpenFolder(
 
 	dev_log!(
 		"lifecycle",
-		"[WorkspaceFolderCommand] Opened {} folder(s); first URI={}",
+		"[WorkSpaceFolderCommand] Opened {} folder(s); first URI={}",
 		Folders.len(),
 		Folders.first().map(|F| F.URI.as_str()).unwrap_or("")
 	);
 
-	Ok(Folders.iter().map(WorkspaceFolderPayload::from).collect())
+	Ok(Folders.iter().map(WorkSpaceFolderPayload::from).collect())
 }
 
 /// Return the current workspace folder set without mutating anything.
 #[tauri::command]
-pub async fn MountainWorkspaceListFolders(
+pub async fn MountainWorkSpaceListFolders(
 	state:State<'_, Arc<ApplicationState>>,
-) -> Result<Vec<WorkspaceFolderPayload>, String> {
+) -> Result<Vec<WorkSpaceFolderPayload>, String> {
 	Ok(state
 		.Workspace
-		.GetWorkspaceFolders()
+		.GetWorkSpaceFolders()
 		.iter()
-		.map(WorkspaceFolderPayload::from)
+		.map(WorkSpaceFolderPayload::from)
 		.collect())
 }
 
@@ -145,18 +145,18 @@ pub async fn MountainWorkspaceListFolders(
 /// `onDidChangeWorkspaceFolders` receive an event whose `removed` array
 /// contains every previously-open folder.
 #[tauri::command]
-pub async fn MountainWorkspaceCloseAllFolders(
+pub async fn MountainWorkSpaceCloseAllFolders(
 	app_handle:AppHandle,
 
 	state:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-	UpdateWorkspaceFoldersAndBroadcast(
+	UpdateWorkSpaceFoldersAndBroadcast(
 		&app_handle,
 		&state.Workspace,
 		Vec::new(),
 	);
 
-	dev_log!("lifecycle", "[WorkspaceFolderCommand] All folders closed");
+	dev_log!("lifecycle", "[WorkSpaceFolderCommand] All folders closed");
 
 	Ok(Value::Null)
 }

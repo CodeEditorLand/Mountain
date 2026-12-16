@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	ApplicationState::State::WorkspaceState::WorkspaceDelta::UpdateWorkspaceFoldersAndNotify,
+	ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -25,7 +25,7 @@ pub async fn Fn(
 
 	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
 
-	let mut Folders = Workspace.GetWorkspaceFolders();
+	let mut Folders = Workspace.GetWorkSpaceFolders();
 
 	Folders.retain(|F| F.URI.to_string() != URIStr);
 
@@ -33,7 +33,7 @@ pub async fn Fn(
 		F.Index = I;
 	}
 
-	UpdateWorkspaceFoldersAndNotify(Workspace, Folders);
+	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
 
 	Ok(Value::Null)
 }

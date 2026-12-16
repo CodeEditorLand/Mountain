@@ -83,7 +83,7 @@ pub fn Fn(
 		});
 	}
 
-	let FoldersGuard = ApplicationState.Workspace.WorkspaceFolders.lock();
+	let FoldersGuard = ApplicationState.Workspace.WorkSpaceFolders.lock();
 
 	if FoldersGuard.is_empty() {
 		// Allow access if no folder is open, as operations are likely on
