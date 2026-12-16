@@ -10,7 +10,6 @@
 //!   JSON-RPC error -32000, so a caller never sees success for a file that was
 //!   only partly written.
 
-use FactoryMacro::T;
 use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;
@@ -18,7 +17,7 @@ use ::Vine::Generated::GenericResponse;
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Path = Params.get("path").and_then(|V| V.as_str()).unwrap_or("");
 
-	let Content:Vec<u8> = T!(Params
+	let Content:Vec<u8> = M!(Params
 		.get("content")
 		.and_then(|V| V.as_array())
 		.map(|A| A.iter().filter_map(|B| B.as_u64().map(|N| N as u8)).collect())

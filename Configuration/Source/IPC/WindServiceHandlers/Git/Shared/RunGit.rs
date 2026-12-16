@@ -3,7 +3,6 @@
 
 use std::time::Duration;
 
-use FactoryMacro::T;
 use tokio::process::Command;
 
 use crate::dev_log;
@@ -32,9 +31,9 @@ pub async fn Fn(
 		Args.join(" ")
 	);
 
-	let WorkingDir = T!(Cwd
+	let WorkingDir = M!(Cwd
 		.map(super::ResolveCwd::Fn)
-		|> Or(T!(std::env::current_dir() |> Default)));
+		|> Or(M!(std::env::current_dir() |> Default)));
 
 	let mut Spawn = Command::new("git");
 

@@ -282,7 +282,6 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::time::interval;
 use tauri::Manager;
@@ -571,7 +570,7 @@ impl WindAdvancedSync {
 
 	/// Get pending document changes
 	async fn get_pending_changes(&self) -> Vec<DocumentChange> {
-		let sync = T!(Locked(self.document_sync));
+		let sync = M!(Locked(self.document_sync));
 
 		sync.pending_changes.values().flatten().cloned().collect()
 	}
@@ -599,7 +598,7 @@ impl WindAdvancedSync {
 
 	/// Get UI state
 	async fn get_ui_state(&self) -> UIStateSynchronization {
-		let sync = T!(Locked(self.ui_state_sync));
+		let sync = M!(Locked(self.ui_state_sync));
 
 		sync.clone()
 	}
@@ -610,7 +609,7 @@ impl WindAdvancedSync {
 
 		ui_state:UIStateSynchronization,
 	) -> Result<(), String> {
-		let mut sync = T!(Locked(self.ui_state_sync));
+		let mut sync = M!(Locked(self.ui_state_sync));
 
 		*sync = ui_state;
 
@@ -624,7 +623,7 @@ impl WindAdvancedSync {
 
 	/// Get pending updates
 	async fn get_pending_updates(&self) -> Vec<RealTimeUpdate> {
-		let mut updates = T!(Locked(self.real_time_updates));
+		let mut updates = M!(Locked(self.real_time_updates));
 
 		let pending = updates.UpdateQueue.clone();
 
@@ -650,14 +649,14 @@ impl WindAdvancedSync {
 
 		file_path:String,
 	) -> Result<(), String> {
-		let mut sync = T!(Locked(self.document_sync));
+		let mut sync = M!(Locked(self.document_sync));
 
 		let document = SynchronizedDocument {
 			document_id:document_id.clone(),
 
 			file_path,
 
-			last_modified:T!(Since(SystemTime::now())),
+			last_modified:M!(Since(SystemTime::now())),
 
 			content_hash:"".to_string(),
 
@@ -681,7 +680,7 @@ impl WindAdvancedSync {
 
 		subscriber:String,
 	) -> Result<(), String> {
-		let mut updates = T!(Locked(self.real_time_updates));
+		let mut updates = M!(Locked(self.real_time_updates));
 
 		let target_clone = target.clone();
 
@@ -702,11 +701,11 @@ impl WindAdvancedSync {
 
 		update:RealTimeUpdate,
 	) -> Result<(), String> {
-		let mut updates = T!(Locked(self.real_time_updates));
+		let mut updates = M!(Locked(self.real_time_updates));
 
 		updates.UpdateQueue.push(update);
 
-		updates.LastBroadcast = T!(Since(SystemTime::now()));
+		updates.LastBroadcast = M!(Since(SystemTime::now()));
 
 		dev_log!("ipc", "[WindAdvancedSync] Update queued");
 
@@ -715,7 +714,7 @@ impl WindAdvancedSync {
 
 	/// Get sync status
 	pub async fn get_sync_status(&self) -> SyncStatus {
-		let sync = T!(Locked(self.document_sync));
+		let sync = M!(Locked(self.document_sync));
 
 		sync.sync_status.clone()
 	}

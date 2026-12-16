@@ -3,7 +3,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
@@ -13,7 +12,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uris:Vec<String> = T!(Arguments
+	let Uris:Vec<String> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {

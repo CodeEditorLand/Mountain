@@ -3,7 +3,6 @@
 //! logs, home, and temp directories. The session-timestamped logs subdirectory
 //! is created on first call so VS Code can write output files immediately.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
@@ -45,7 +44,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		HomeDir.display()
 	);
 
-	let DevLogEnvironmentValue = T!(std::env::var("Trace") |> Default);
+	let DevLogEnvironmentValue = M!(std::env::var("Trace") |> Default);
 
 	Ok(json!({
 		"userDataDir": AppDataDir.to_string_lossy(),

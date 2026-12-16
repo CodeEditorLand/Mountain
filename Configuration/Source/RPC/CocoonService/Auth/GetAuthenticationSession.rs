@@ -5,7 +5,6 @@
 //! `ExtHostAuthentication$getSession` and maps the response back to proto
 //! fields. If no provider is registered the default (empty) response is
 //! returned, which VS Code treats as "no session available".
-use FactoryMacro::T;
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};
@@ -122,7 +121,7 @@ pub async fn Fn(
 				.unwrap_or("")
 				.to_string();
 
-			let scopes = T!(Session
+			let scopes = M!(Session
 				.get("scopes")
 				.and_then(|v| v.as_array())
 				.map(|arr| {

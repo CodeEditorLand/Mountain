@@ -67,7 +67,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use tauri::Manager;
 use Echo::Scheduler::Struct as Scheduler;
 
@@ -395,11 +394,11 @@ pub fn AppLifecycleSetup(
 	let DirsReady = {
 		let PathResolver = app.path();
 
-		let AppDataDir = T!(PathResolver.app_data_dir() |> Default);
+		let AppDataDir = M!(PathResolver.app_data_dir() |> Default);
 
-		let LogDir = T!(PathResolver.app_log_dir() |> Default);
+		let LogDir = M!(PathResolver.app_log_dir() |> Default);
 
-		let HomeDir = T!(PathResolver.home_dir() |> Default);
+		let HomeDir = M!(PathResolver.home_dir() |> Default);
 
 		// Set the canonical userdata base so WindServiceHandlers resolves
 		// /User/... paths to the real Tauri app_data_dir (not hardcoded
@@ -424,7 +423,7 @@ pub fn AppLifecycleSetup(
 			.ok()
 			.filter(|P| !P.as_os_str().is_empty() && P.exists())
 			.unwrap_or_else(|| {
-				let ExeParent = T!(std::env::current_exe()
+				let ExeParent = M!(std::env::current_exe()
 					.ok()
 					.and_then(|Exe| Exe.parent().map(|P| P.to_path_buf()))
 					|> Default);

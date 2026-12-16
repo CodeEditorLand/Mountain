@@ -4,11 +4,10 @@
 //! proxy env var is set, or the var's value in PAC format when one is
 //! configured. VS Code uses this before every authenticated HTTP request.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let URL = T!(Texted(Arguments, 0, ""));
+	let URL = M!(Texted(Arguments, 0, ""));
 
 	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
 

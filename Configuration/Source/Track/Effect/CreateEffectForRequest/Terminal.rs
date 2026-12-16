@@ -17,7 +17,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Terminal,
@@ -55,7 +54,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = val_at(&Parameters, 0);
 
-				T!(provider.CreateTerminal(options).await |> Text)
+				M!(provider.CreateTerminal(options).await |> Text)
 			})
 		},
 
@@ -68,7 +67,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let text = string_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.SendTextToTerminal(terminal_id, text)
 					.await
 					.map(|_| json!(null))
@@ -83,7 +82,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let terminal_id = i64_at(&Parameters, 0) as u64;
 
-				T!(provider
+				M!(provider
 					.DisposeTerminal(terminal_id)
 					.await
 					.map(|_| json!(null))
@@ -111,7 +110,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let rows = u64_at_or(&Parameters, 2, 24) as u16;
 
-				T!(provider
+				M!(provider
 					.ResizeTerminal(terminal_id, cols, rows)
 					.await
 					.map(|()| json!(null))
@@ -165,7 +164,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let preserve_focus = bool_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.ShowTerminal(terminal_id, preserve_focus)
 					.await
 					.map(|()| json!(null))
@@ -180,7 +179,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let terminal_id = u64_at(&Parameters, 0);
 
-				T!(provider
+				M!(provider
 					.HideTerminal(terminal_id)
 					.await
 					.map(|()| json!(null))

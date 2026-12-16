@@ -24,7 +24,6 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 use tauri::Emitter;
 
 use crate::{
@@ -62,7 +61,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 			last_heartbeat:Now(),
 
-			uptime:T!(SystemTime::now()
+			uptime:M!(SystemTime::now()
 				.duration_since(Reporter.start_time)
 				|> Map(|Each| Each.as_secs())
 				|> Default),
@@ -134,7 +133,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 /// Milliseconds since the Unix epoch, as the report fields carry it.
 fn Now() -> u64 {
-	T!(SystemTime::now()
+	M!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
 		|> Map(|Each| Each.as_millis() as u64)
 		|> Default)

@@ -2,7 +2,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use super::*;
@@ -88,7 +87,7 @@ pub(crate) async fn route(
 				.iter()
 				.enumerate()
 				.map(|(Index, V)| {
-					let Preview = T!(serde_json::to_string(V) |> Default);
+					let Preview = M!(serde_json::to_string(V) |> Default);
 
 					let Trimmed = if Preview.len() > 180 {
 						let CutAt = Preview

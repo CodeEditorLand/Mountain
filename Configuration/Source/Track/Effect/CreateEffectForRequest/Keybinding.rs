@@ -22,7 +22,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Keybinding,
@@ -45,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Keybinding::Provider::Trait> =
 					run_time.Environment.Require();
 
-				T!(provider
+				M!(provider
 					.GetResolvedKeybinding()
 					.await
 					|> Text)

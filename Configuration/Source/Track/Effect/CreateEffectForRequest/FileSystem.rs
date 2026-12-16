@@ -35,7 +35,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
@@ -96,7 +95,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				T!(fs_reader
+				M!(fs_reader
 					.ReadFile(&path)
 					.await
 					.map(|bytes| json!(bytes))
@@ -141,7 +140,7 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
-				T!(fs_writer
+				M!(fs_writer
 					.WriteFile(&path, content_bytes, true, true)
 					.await
 					.map(|_| json!(null))
@@ -160,7 +159,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				T!(fs_reader
+				M!(fs_reader
 					.ReadDirectory(&path)
 					.await
 					.map(|entries| json!(entries))
@@ -181,7 +180,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				T!(fs_reader
+				M!(fs_reader
 					.StatFile(&path)
 					.await
 					.map(|stat| json!(stat))
@@ -198,7 +197,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				T!(fs_writer
+				M!(fs_writer
 					.CreateDirectory(&path, true)
 					.await
 					.map(|_| json!(null))
@@ -217,7 +216,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let recursive = bool_at(&Parameters, 1);
 
-				T!(fs_writer
+				M!(fs_writer
 					.Delete(&path, recursive, false)
 					.await
 					.map(|_| json!(null))
@@ -234,7 +233,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let target = str_at(&Parameters, 1);
 
-				T!(fs_writer
+				M!(fs_writer
 					.Rename(
 						&std::path::PathBuf::from(strip_file_uri(source)),
 
@@ -257,7 +256,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let target = str_at(&Parameters, 1);
 
-				T!(fs_writer
+				M!(fs_writer
 					.Copy(
 						&std::path::PathBuf::from(strip_file_uri(source)),
 

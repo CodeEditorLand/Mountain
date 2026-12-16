@@ -15,7 +15,6 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 
 use crate::{
 	IPC::{
@@ -29,7 +28,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
-	let Stats = T!(Server.get_connection_stats().await |> Default);
+	let Stats = M!(Server.get_connection_stats().await |> Default);
 
 	let Rate = Rate(Reporter);
 
@@ -45,7 +44,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let Processor = Processor();
 
-	let Updated = T!(SystemTime::now()
+	let Updated = M!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
 		|> Map(|Each| Each.as_millis() as u64)
 		|> Default);

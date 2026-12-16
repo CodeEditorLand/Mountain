@@ -22,7 +22,6 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
@@ -185,7 +184,7 @@ pub async fn Fn(
 
 	// A true deep merge is required here. The merge order matches the cascade:
 	// Default (base) → User (overrides default) → Workspace (overrides user)
-	let mut merged = T!(default_config.as_object().cloned() |> Default);
+	let mut merged = M!(default_config.as_object().cloned() |> Default);
 
 	match user_config.as_object() {
 		Some(user_map) => {

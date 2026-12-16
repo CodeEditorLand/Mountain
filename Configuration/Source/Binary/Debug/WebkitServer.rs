@@ -48,7 +48,6 @@ use std::{
 	time::Duration,
 };
 
-use FactoryMacro::T;
 use once_cell::sync::Lazy;
 use serde_json::{Value, json};
 use tauri::{WebviewWindow, Wry};
@@ -129,7 +128,7 @@ fn cocoon_port() -> u16 {
 pub fn install(window:&WebviewWindow<Wry>) {
 	// Always store the window: even in cocoon-only mode the eval pipeline
 	// stays useful for tests that imported this module directly.
-	let mut guard = T!(Locked(WINDOW));
+	let mut guard = M!(Locked(WINDOW));
 
 	*guard = Some(Arc::new(window.clone()));
 	drop(guard);
@@ -176,7 +175,7 @@ fn start_server() {
 	for stream in listener.incoming() {
 		match stream {
 			Ok(mut stream) => {
-				let window_opt = T!(Locked(WINDOW)).clone();
+				let window_opt = M!(Locked(WINDOW)).clone();
 
 				std::thread::spawn(move || {
 					match handle_connection(&window_opt, &mut stream) {
@@ -551,7 +550,7 @@ fn eval_js(
 
 	let (tx, rx) = std::sync::mpsc::sync_channel(1);
 
-	T!(window.eval_with_callback(js.to_string(), move |result| {
+	M!(window.eval_with_callback(js.to_string(), move |result| {
 		let _ = tx.send(result);
 	}) |> Text)?;
 
@@ -559,7 +558,7 @@ fn eval_js(
 		.recv_timeout(Duration::from_secs(5))
 		.map_err(|_| "timeout waiting for eval result".to_string())?;
 
-	T!(serde_json::from_str(&result_str) |> Text)
+	M!(serde_json::from_str(&result_str) |> Text)
 }
 
 /// Best-effort forward to the Cocoon DebugServer over loopback.

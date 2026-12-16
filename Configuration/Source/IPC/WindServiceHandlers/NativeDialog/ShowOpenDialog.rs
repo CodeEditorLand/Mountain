@@ -13,7 +13,6 @@
 //! to `.vsix` and on `openFile + multiSelections` so the user can pick
 //! multiple archives at once.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::AppHandle;
 
@@ -42,7 +41,7 @@ pub async fn Fn(
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	let Properties:Vec<String> = T!(Options
+	let Properties:Vec<String> = M!(Options
 		|> Key("properties")
 		|> Listed
 		|> Map(|Array| {
@@ -96,27 +95,27 @@ pub async fn Fn(
 
 		if IsFolder {
 			if IsMultiple {
-				T!(Builder
+				M!(Builder
 					.blocking_pick_folders()
 					|> Default)
 				.into_iter()
 				.map(|P| P.to_string())
 				.collect()
 			} else {
-				T!(Builder
+				M!(Builder
 					.blocking_pick_folder()
 					.map(|P| vec![P.to_string()])
 					|> Default)
 			}
 		} else if IsMultiple {
-			T!(Builder
+			M!(Builder
 				.blocking_pick_files()
 				|> Default)
 			.into_iter()
 			.map(|P| P.to_string())
 			.collect()
 		} else {
-			T!(Builder
+			M!(Builder
 				.blocking_pick_file()
 				.map(|P| vec![P.to_string()])
 				|> Default)

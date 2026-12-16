@@ -17,7 +17,6 @@ use std::{
 	time::SystemTime,
 };
 
-use FactoryMacro::T;
 use tokio::sync::RwLock;
 
 use crate::{
@@ -150,7 +149,7 @@ impl Struct {
 				connection_pool_utilization:0.0,
 				memory_usage_mb:0.0,
 				cpu_usage_percent:0.0,
-				last_update:T!(SystemTime::now()
+				last_update:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)
 					|> Default),
@@ -158,7 +157,7 @@ impl Struct {
 
 			health_monitor:Arc::new(Mutex::new(HealthMonitor {
 				health_score:100.0,
-				last_health_check:T!(SystemTime::now()
+				last_health_check:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)
 					|> Default),
@@ -168,7 +167,7 @@ impl Struct {
 
 			service_registry:Arc::new(RwLock::new(ServiceRegistry {
 				services:HashMap::new(),
-				last_discovery:T!(SystemTime::now()
+				last_discovery:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)
 					|> Default),

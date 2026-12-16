@@ -36,7 +36,6 @@ use std::{
 	time::Instant,
 };
 
-use FactoryMacro::T;
 
 /// How many watcher lines are kept.
 const CAPACITY:usize = 256;
@@ -164,7 +163,7 @@ fn Answer(Line:&str) -> String {
 		"where" => {
 			let Buf = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
 
-			format!("ok {}", T!(Buf.back().cloned() |> Default))
+			format!("ok {}", M!(Buf.back().cloned() |> Default))
 		},
 
 		"log" => {

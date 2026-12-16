@@ -4,7 +4,6 @@
 //! `$acceptModelSaved` to Cocoon so `onDidSaveTextDocument` reaches
 //! extensions (T1.4 save notification).
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{
@@ -70,7 +69,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 						},
 
 						None => {
-							T!(serde_json::to_string(Content) |> Default)
+							M!(serde_json::to_string(Content) |> Default)
 								.into_bytes()
 						},
 					}

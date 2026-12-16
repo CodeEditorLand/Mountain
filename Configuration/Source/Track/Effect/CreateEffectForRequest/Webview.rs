@@ -20,7 +20,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	CustomEditor,
 	CustomEditor::Provider::Trait as _,
@@ -249,7 +248,7 @@ pub fn CreateEffect<R:Runtime>(
 					));
 				}
 
-				T!(provider
+				M!(provider
 					.ResolveCustomEditor(
 						view_type,
 

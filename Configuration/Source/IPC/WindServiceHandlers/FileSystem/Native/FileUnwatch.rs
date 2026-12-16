@@ -7,7 +7,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::FileSystem::{Watcher, Watcher::Trait as _};
 use serde_json::Value;
 
@@ -18,7 +17,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Token = T!(Arguments
+	let Token = M!(Arguments
 		.first()
 		.and_then(|V| {
 			// Handle both numeric and string tokens.

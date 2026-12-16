@@ -26,7 +26,6 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Error::Common,
@@ -470,7 +469,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		}
 
 		let RoleResolved:SingleFlightRole = {
-			let mut Guard = T!(Locked(FindFilesInFlight()));
+			let mut Guard = M!(Locked(FindFilesInFlight()));
 
 			match Guard.get(&CacheKey) {
 				Some(Existing) => SingleFlightRole::Follower(Existing.clone()),
@@ -496,7 +495,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 				WaitNotify.notified().await;
 
-				return Ok(T!(FindFilesCacheGet(&CacheKey) |> Default));
+				return Ok(M!(FindFilesCacheGet(&CacheKey) |> Default));
 			},
 
 			SingleFlightRole::Leader(N) => N,
@@ -543,7 +542,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Cap = Cap;
 
 		for Root in WalkRoots {
-			if T!(Locked(Results)).len() >= Cap {
+			if M!(Locked(Results)).len() >= Cap {
 				break;
 			}
 
@@ -767,7 +766,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 		let mut AnyFailure = false;
 
 		for (DocumentURIValue, TextEdits) in Edits {
-			let URIString = T!(DocumentURIValue
+			let URIString = M!(DocumentURIValue
 				.as_str()
 				.map(String::from)
 				.or_else(|| {

@@ -12,10 +12,9 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 
 pub(crate) fn Fn() -> u64 {
-	T!(SystemTime::now()
+	M!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
 		|> Map(|Each| Each.as_millis() as u64)
 		|> Default)

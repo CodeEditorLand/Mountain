@@ -1,7 +1,6 @@
 //! Apply a single document change after conflict checking, mark it as
 //! applied in the pending-changes map, and log the operation duration.
 
-use FactoryMacro::T;
 
 use crate::{
 	IPC::WindAdvancedSync::{ChangeType, DocumentChange, WindAdvancedSync},
@@ -91,7 +90,7 @@ pub(crate) async fn Fn(
 	}
 
 	// Mark change as applied
-	let mut sync = T!(Locked(Sync.document_sync));
+	let mut sync = M!(Locked(Sync.document_sync));
 
 	match sync.pending_changes.get_mut(&change.document_id) {
 		Some(changes) => {

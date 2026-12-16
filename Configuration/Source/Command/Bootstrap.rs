@@ -122,7 +122,6 @@
 
 use std::{future::Future, pin::Pin, sync::Arc};
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Document::Open,
@@ -504,7 +503,7 @@ fn CommandVSCodeOpen(
 		use tauri::Emitter;
 
 		let URIRaw = if Argument.is_array() {
-			T!(Valued(Argument, 0))
+			M!(Valued(Argument, 0))
 		} else {
 			Argument.clone()
 		};

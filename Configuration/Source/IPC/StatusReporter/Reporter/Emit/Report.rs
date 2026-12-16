@@ -14,7 +14,6 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 use tauri::Emitter;
 
 use crate::{
@@ -45,7 +44,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 		health_status:HealthStatus.clone(),
 
-		timestamp:T!(SystemTime::now()
+		timestamp:M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default),

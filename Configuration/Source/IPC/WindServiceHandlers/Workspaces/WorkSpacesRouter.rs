@@ -1,8 +1,7 @@
-//! Workspaces command router — all `workspaces:*` IPC commands.
+//! Workspaces command router - all `workspaces:*` IPC commands.
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{
@@ -125,7 +124,7 @@ pub(crate) async fn route(
 
 			// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
 			// ...]`.
-			let Entries:Vec<Value> = T!(Arguments
+			let Entries:Vec<Value> = M!(Arguments
 				.first()
 				.and_then(|V| V.as_array())
 				.cloned()
@@ -133,13 +132,13 @@ pub(crate) async fn route(
 
 			if !Entries.is_empty() {
 				MutateRecentlyOpened(|List| {
-					let Workspaces = T!(List
+					let Workspaces = M!(List
 						.get_mut("workspaces")
 						.and_then(|V| V.as_array_mut())
 						.map(|V| std::mem::take(V))
 						|> Default);
 
-					let Files = T!(List
+					let Files = M!(List
 						.get_mut("files")
 						.and_then(|V| V.as_array_mut())
 						.map(|V| std::mem::take(V))
@@ -302,7 +301,7 @@ pub(crate) async fn route(
 			Some(LabelGetWorkSpace::Fn(RunTime.clone()).await)
 		},
 
-		// Hot-exit backup check — query real dirty state from WorkingCopy.
+		// Hot-exit backup check - query real dirty state from WorkingCopy.
 		"workspaces:getDirtyWorkspaces" => {
 			let DirtyUris = RunTime
 				.Environment

@@ -12,7 +12,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Keybinding,
@@ -41,14 +40,14 @@ pub async fn CheckKeybindingConflicts(
 	let Provider:Arc<dyn Keybinding::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let Rules = T!(Provider
+	let Rules = M!(Provider
 		.GetResolvedKeybinding()
 		.await
 		|> Text)?;
 
 	let Normalized = WhenClause::NormalizeKeyExpression(&Keybinding);
 
-	let Conflicts:Vec<Value> = T!(Rules
+	let Conflicts:Vec<Value> = M!(Rules
 		.as_array()
 		.map(|All| {
 			All.iter()

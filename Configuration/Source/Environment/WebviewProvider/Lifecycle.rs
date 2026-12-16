@@ -5,7 +5,6 @@
 //!
 //! Handles creation, disposal, and visibility management of webview panels.
 
-use FactoryMacro::T;
 use CommonLibrary::{Error::Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
@@ -63,7 +62,7 @@ pub(super) async fn create_webview_panel_impl(
 
 		SideCarIdentifier:"cocoon-main".to_string(),
 
-		ExtensionIdentifier:T!(extension_data_value
+		ExtensionIdentifier:M!(extension_data_value
 			.get("id")
 			.and_then(|v| v.as_str())
 			.map(str::to_string)

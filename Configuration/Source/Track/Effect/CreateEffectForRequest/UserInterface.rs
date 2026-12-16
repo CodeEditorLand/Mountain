@@ -20,7 +20,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	UserInterface::{DTO::Severity, Provider},
@@ -63,7 +62,7 @@ pub fn CreateEffect<R:Runtime>(
 					_ => Severity::Enum::Info,
 				};
 
-				T!(provider
+				M!(provider
 					.ShowMessage(severity, message, options)
 					.await
 					.map(|_| json!(null))
@@ -76,7 +75,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let items = T!(Parameters
+				let items = M!(Parameters
 					|> Key(0)
 					|> Listed
 					|> Clone
@@ -115,7 +114,7 @@ pub fn CreateEffect<R:Runtime>(
 					}
 				});
 
-				T!(provider
+				M!(provider
 					.ShowQuickPick(items, options)
 					.await
 					.map(|selected_items| json!(selected_items))
@@ -151,7 +150,7 @@ pub fn CreateEffect<R:Runtime>(
 						_ => None,
 					};
 
-				T!(provider
+				M!(provider
 					.ShowInputBox(options)
 					.await
 					.map(|input_opt| json!(input_opt))
@@ -189,7 +188,7 @@ pub fn CreateEffect<R:Runtime>(
 					_ => None,
 				};
 
-				T!(provider
+				M!(provider
 					.ShowOpenDialog(options)
 					.await
 					.map(|path_buf_opt| json!(path_buf_opt))
@@ -227,7 +226,7 @@ pub fn CreateEffect<R:Runtime>(
 					_ => None,
 				};
 
-				T!(provider
+				M!(provider
 					.ShowSaveDialog(options)
 					.await
 					.map(|path_buf_opt| json!(path_buf_opt))

@@ -26,7 +26,6 @@
 
 use std::path::{Path, PathBuf};
 
-use FactoryMacro::T;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
@@ -131,7 +130,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				return None;
 			}
 
-			let OrigZdotDir = T!(std::env::var("ZDOTDIR") |> Or(T!(std::env::var("HOME") |> Default)));
+			let OrigZdotDir = M!(std::env::var("ZDOTDIR") |> Or(M!(std::env::var("HOME") |> Default)));
 
 			// Write a minimal .zshrc that forwards to our integration script.
 			let ZshRcContent = format!(

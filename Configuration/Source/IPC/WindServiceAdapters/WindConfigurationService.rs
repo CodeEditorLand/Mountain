@@ -6,7 +6,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{
@@ -29,7 +28,7 @@ impl Struct {
 
 		key:String,
 	) -> Result<serde_json::Value, String> {
-		T!(self
+		M!(self
 			.provider
 			.GetConfigurationValue(
 				Some(key.to_string()),
@@ -47,7 +46,7 @@ impl Struct {
 
 		value:serde_json::Value,
 	) -> Result<(), String> {
-		T!(self
+		M!(self
 			.provider
 			.UpdateConfigurationValue(
 				key,

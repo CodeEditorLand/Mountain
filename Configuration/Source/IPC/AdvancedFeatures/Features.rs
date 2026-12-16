@@ -13,7 +13,6 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
-use FactoryMacro::T;
 use tauri::Emitter;
 use tokio::time::interval;
 
@@ -54,7 +53,7 @@ impl Struct {
 				average_processing_time_ms:0.0,
 				peak_message_rate:0,
 				error_count:0,
-				last_update:T!(Since(SystemTime::now())),
+				last_update:M!(Since(SystemTime::now())),
 				connection_uptime:0,
 			})),
 
@@ -124,12 +123,12 @@ impl Struct {
 	}
 
 	async fn calculate_performance_stats(&self) -> PerformanceStats {
-		let mut stats = T!(Locked(self.performance_stats));
+		let mut stats = M!(Locked(self.performance_stats));
 
 		stats.connection_uptime =
-			T!(Since(SystemTime::now())) - stats.last_update;
+			M!(Since(SystemTime::now())) - stats.last_update;
 
-		stats.last_update = T!(Since(SystemTime::now()));
+		stats.last_update = M!(Since(SystemTime::now()));
 
 		stats.clone()
 	}
@@ -140,9 +139,9 @@ impl Struct {
 		loop {
 			interval.tick().await;
 
-			let current_time = T!(Since(SystemTime::now()));
+			let current_time = M!(Since(SystemTime::now()));
 
-			let mut cache = T!(Locked(self.message_cache));
+			let mut cache = M!(Locked(self.message_cache));
 
 			cache.cached_messages.retain(|_, cached_message| {
 				current_time < cached_message.timestamp + cached_message.ttl
@@ -164,13 +163,13 @@ impl Struct {
 		loop {
 			interval.tick().await;
 
-			let current_time = T!(Since(SystemTime::now()));
+			let current_time = M!(Since(SystemTime::now()));
 
 			let ActiveSessions = PublishActiveSessions(
 				&self.collaboration_sessions,
 				current_time,
 				|Event, Sessions| {
-					T!(self.runtime
+					M!(self.runtime
 						.Environment
 						.ApplicationHandle
 						.emit(Event, Sessions)
@@ -214,7 +213,7 @@ impl Struct {
 			.map_err(|e| format!("Failed to access message cache: {}", e))?;
 
 		let cached_message =
-			CachedMessage { data, timestamp:T!(Since(SystemTime::now())), ttl };
+			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl };
 
 		cache.cached_messages.insert(message_id.clone(), cached_message);
 
@@ -230,7 +229,7 @@ impl Struct {
 
 		message_id:&str,
 	) -> Option<serde_json::Value> {
-		let mut cache = T!(Locked(self.message_cache));
+		let mut cache = M!(Locked(self.message_cache));
 
 		let result = cache
 			.cached_messages
@@ -264,7 +263,7 @@ impl Struct {
 
 			active_documents:Vec::new(),
 
-			last_activity:T!(Since(SystemTime::now())),
+			last_activity:M!(Since(SystemTime::now())),
 
 			permissions,
 		};
@@ -292,7 +291,7 @@ impl Struct {
 				if !session.participants.contains(&participant) {
 					session.participants.push(participant);
 
-					session.last_activity = T!(Since(SystemTime::now()));
+					session.last_activity = M!(Since(SystemTime::now()));
 
 					dev_log!(
 						"lifecycle",
@@ -317,7 +316,7 @@ impl Struct {
 
 		processing_time_ms:u64,
 	) {
-		let mut stats = T!(Locked(self.performance_stats));
+		let mut stats = M!(Locked(self.performance_stats));
 
 		if sent {
 			stats.total_messages_sent += 1;
@@ -335,7 +334,7 @@ impl Struct {
 	}
 
 	pub async fn record_error(&self) {
-		let mut stats = T!(Locked(self.performance_stats));
+		let mut stats = M!(Locked(self.performance_stats));
 
 		stats.error_count += 1;
 	}
@@ -347,7 +346,7 @@ impl Struct {
 	}
 
 	pub async fn get_cache_stats(&self) -> Result<MessageCache, String> {
-		let cache = T!(Locked(self.message_cache));
+		let cache = M!(Locked(self.message_cache));
 
 		Ok(cache.clone())
 	}
@@ -403,7 +402,7 @@ fn PublishActiveSessions<F>(
 where
 	F: Fn(&str, &[CollaborationSession]) -> Result<(), String>, {
 	let (Active, Count):(Vec<CollaborationSession>, usize) = {
-		let mut SessionsGuard = T!(Locked(Sessions));
+		let mut SessionsGuard = M!(Locked(Sessions));
 
 		SessionsGuard.retain(|_, Session| {
 			CurrentTime - Session.last_activity < SESSION_IDLE_TIMEOUT_SECS

@@ -27,7 +27,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{DTO::Target, Inspector::Trait as _, Provider::Trait as _},
@@ -120,7 +119,7 @@ async fn UpdateConfigurationValueAndNotify(
 		}
 	}
 
-	T!(result.map(|_| json!(null)) |> Text)
+	M!(result.map(|_| json!(null)) |> Text)
 }
 
 /// Creates effect.
@@ -141,7 +140,7 @@ pub fn CreateEffect<R:Runtime>(
 					.InspectConfigurationValue(Key, Default::default())
 					.await;
 
-				T!(result
+				M!(result
 					.map(|Inspection| {
 						serde_json::to_value(Inspection).unwrap_or(Value::Null)
 					})
@@ -159,7 +158,7 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or("")
 							.to_string();
 
-						let V = T!(Valued(Object, "value"));
+						let V = M!(Valued(Object, "value"));
 
 						let T = match Object
 							.get("target")
@@ -210,7 +209,7 @@ pub fn CreateEffect<R:Runtime>(
 					.InspectConfigurationValue(section, Default::default())
 					.await;
 
-				T!(result
+				M!(result
 					.map(|Inspection| {
 						serde_json::to_value(Inspection).unwrap_or(Value::Null)
 					})

@@ -34,7 +34,6 @@
 //! - Safe error messages (no sensitive data)
 use std::{collections::HashMap, sync::Arc};
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::RwLock;
@@ -242,7 +241,7 @@ impl MountainVinegRPCService {
 
 			result:vec![],
 
-			error:Some(RPCError { code, message, data:T!(data |> Default) }),
+			error:Some(RPCError { code, message, data:M!(data |> Default) }),
 		}
 	}
 

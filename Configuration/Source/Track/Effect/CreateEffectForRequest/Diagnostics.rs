@@ -23,7 +23,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Diagnostic,
 	Diagnostic::Manager::Trait as _,
@@ -53,7 +52,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let entries = val_at(&Parameters, 1);
 
-				let Result = T!(provider
+				let Result = M!(provider
 					.SetDiagnostics(owner.clone(), entries.clone())
 					.await
 					.map(|_| json!(null))
@@ -66,7 +65,7 @@ pub fn CreateEffect<R:Runtime>(
 				// `diagnostics.didChange` Emitter channel. Extract the
 				// list of changed URIs from the entries payload
 				// (`entries` is `[[uriString, diagnostics[]], ...]`).
-				let Uris:Vec<Value> = T!(entries
+				let Uris:Vec<Value> = M!(entries
 					.as_array()
 					.map(|Arr| {
 						Arr.iter()
@@ -95,7 +94,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let owner = string_at(&Parameters, 0);
 
-				let Result = T!(provider
+				let Result = M!(provider
 					.ClearDiagnostics(owner.clone())
 					.await
 					.map(|_| json!(null))

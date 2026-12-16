@@ -220,7 +220,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{
@@ -489,7 +488,7 @@ impl ConfigurationBridge {
 			"platform": wind_config.platform,
 			"arch": wind_config.arch,
 			"zoom_level": wind_config.zoom_level.unwrap_or(0.0),
-			"backup_path": T!(wind_config.backup_path |> Default),
+			"backup_path": M!(wind_config.backup_path |> Default),
 			"home_dir": wind_config.profiles.home,
 			"is_packaged": wind_config.is_packaged,
 		});
@@ -603,7 +602,7 @@ impl ConfigurationBridge {
 		let status = ConfigurationStatus {
 			is_valid,
 
-			last_sync:T!(std::time::SystemTime::now()
+			last_sync:M!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				|> Map(|Each| Each.as_millis() as u64)
 				|> Default),
@@ -719,7 +718,7 @@ impl ConfigurationBridge {
 			.to_string_lossy()
 			.to_string();
 
-		let timestamp = T!(std::time::SystemTime::now()
+		let timestamp = M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
 			|> Default);
@@ -734,7 +733,7 @@ impl ConfigurationBridge {
 		// IMPLEMENTATION: Secure session ID generation
 		let random_part:u64 = rand::random();
 
-		let timestamp = T!(SystemTime::now()
+		let timestamp = M!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())
 			|> Default);

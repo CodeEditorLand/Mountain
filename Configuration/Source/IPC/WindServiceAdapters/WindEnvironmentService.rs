@@ -4,16 +4,15 @@
 
 pub struct Struct {}
 
-use FactoryMacro::T;
 
 impl Struct {
 	pub fn new() -> Self { Self {} }
 
 	pub async fn get_app_root(&self) -> Result<String, String> {
-		T!(std::env::var("APP_ROOT") |> Text)
+		M!(std::env::var("APP_ROOT") |> Text)
 	}
 
 	pub async fn get_user_data_path(&self) -> Result<String, String> {
-		T!(std::env::var("USER_DATA_PATH") |> Text)
+		M!(std::env::var("USER_DATA_PATH") |> Text)
 	}
 }

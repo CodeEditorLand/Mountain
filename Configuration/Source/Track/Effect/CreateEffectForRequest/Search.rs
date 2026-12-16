@@ -22,7 +22,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::Runtime;
 use CommonLibrary::{
@@ -63,8 +62,8 @@ pub fn CreateEffect<R:Runtime>(
 				let Args = match Parameters.as_object() {
 					Some(Object) => {
 						(
-							T!(Valued(Object, "pattern")),
-							T!(Valued(Object, "options")),
+							M!(Valued(Object, "pattern")),
+							M!(Valued(Object, "options")),
 						)
 					},
 
@@ -80,7 +79,7 @@ pub fn CreateEffect<R:Runtime>(
 				let (Pattern, Options) = Args;
 
 				if MethodNameOwned == "findTextInFiles" {
-					return T!(provider
+					return M!(provider
 						.TextSearch(Pattern, Options)
 						.await
 						|> Text);
@@ -140,7 +139,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = val_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.TextSearch(query, options)
 					.await
 					|> Text)

@@ -23,7 +23,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Storage,
@@ -51,7 +50,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let key = string_at(&Parameters, 0);
 
-				T!(provider
+				M!(provider
 					.GetStorageValue(false, &key)
 					.await
 					.map(|opt_val| json!(opt_val))
@@ -68,7 +67,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let value = Parameters.get(1).cloned();
 
-				T!(provider
+				M!(provider
 					.UpdateStorageValue(false, key, value)
 					.await
 					.map(|_| json!(null))

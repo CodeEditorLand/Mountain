@@ -10,7 +10,6 @@
 //! lookup; only the handful of async arms remain in a `match`.
 use std::collections::HashMap;
 
-use FactoryMacro::T;
 use once_cell::sync::Lazy;
 use serde_json::Value;
 use tonic::{Request, Response, Status};
@@ -187,7 +186,7 @@ pub async fn Fn(
 				.unwrap_or("")
 				.replace("file://", "");
 
-			let Content:Vec<u8> = T!(Params
+			let Content:Vec<u8> = M!(Params
 				.get("content")
 				.and_then(|V| V.as_array())
 				.map(|A| {

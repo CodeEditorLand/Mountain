@@ -20,7 +20,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	StatusBar::{DTO::Entry::Struct, Provider::Trait},
@@ -54,12 +53,12 @@ pub fn CreateEffect<R:Runtime>(
 				// layer (EntryIdentifier = id).
 				let Parameters = Parameters.clone();
 
-				let entry_id = T!(Parameters
+				let entry_id = M!(Parameters
 					|> Key("id")
 					|> Texted
 					|> Require("$statusBar:set: missing 'id' field"))?;
 
-				let item_id = T!(Texted(Parameters, "itemId", entry_id));
+				let item_id = M!(Texted(Parameters, "itemId", entry_id));
 
 				let ext_id = obj_str(&Parameters, "extensionId");
 
@@ -97,7 +96,7 @@ pub fn CreateEffect<R:Runtime>(
 					AccessibilityInformation:accessibility,
 				};
 
-				T!(provider
+				M!(provider
 					.SetStatusBarEntry(entry)
 					.await
 					.map(|_| json!(null))
@@ -112,13 +111,13 @@ pub fn CreateEffect<R:Runtime>(
 				// Require a non-empty id - a missing id would silently target
 				// the wrong entry (previously fell back to the
 				// literal string "id").
-				let id = T!(Parameters
+				let id = M!(Parameters
 					|> Key(0)
 					|> Texted
 					|> Filtered(|s| !s.is_empty())
 					|> Require("$statusBar:dispose: missing or empty entry id"))?;
 
-				T!(provider
+				M!(provider
 					.DisposeStatusBarEntry(id.to_string())
 					.await
 					.map(|_| json!(null))
@@ -150,7 +149,7 @@ pub fn CreateEffect<R:Runtime>(
 				// Re-use the text-only message path (same semantics as
 				// `$setStatusBarMessage`). The item lives under itemID
 				// from the prior `$statusBar:set` registration.
-				T!(provider
+				M!(provider
 					.SetStatusBarMessage(item_id.to_string(), text)
 					.await
 					.map(|_| json!(null))
@@ -173,7 +172,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let text = string_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.SetStatusBarMessage(message_id.to_string(), text)
 					.await
 					.map(|_| json!(null))
@@ -194,7 +193,7 @@ pub fn CreateEffect<R:Runtime>(
 							.to_string()
 					})?;
 
-				T!(provider
+				M!(provider
 					.DisposeStatusBarMessage(message_id.to_string())
 					.await
 					.map(|_| json!(null))

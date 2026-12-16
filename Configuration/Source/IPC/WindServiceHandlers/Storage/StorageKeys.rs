@@ -4,7 +4,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{Storage, Storage::Provider::Trait as _};
 use serde_json::{Value, json};
 
@@ -17,7 +16,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.await
 		.map_err(|Error| format!("storage:keys failed: {}", Error))?;
 
-	let Keys:Vec<String> = T!(Storage
+	let Keys:Vec<String> = M!(Storage
 		.as_object()
 		.map(|O| O.keys().cloned().collect())
 		|> Default);

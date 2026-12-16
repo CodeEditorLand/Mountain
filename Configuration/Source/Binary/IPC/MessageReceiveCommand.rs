@@ -39,7 +39,6 @@
 //! - Async execution doesn't block main thread
 //! - Consider message batching for high-frequency updates
 
-use FactoryMacro::T;
 use serde_json::Value;
 use tauri::AppHandle;
 
@@ -71,7 +70,7 @@ pub async fn MountainIPCReceiveMessage(
 ) -> Result<Value, String> {
 	crate::IPC::TauriIPCServer::mountain_ipc_receive_message(
 		app_handle,
-		T!(serde_json::from_value(message) |> Text)?,
+		M!(serde_json::from_value(message) |> Text)?,
 	)
 	.await?;
 

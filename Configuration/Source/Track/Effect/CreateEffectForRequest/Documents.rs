@@ -23,7 +23,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Document,
 	Document::Provider::Trait as _,
@@ -58,10 +57,10 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let uri = T!(Url::parse(uri_str)
+				let uri = M!(Url::parse(uri_str)
 					|> Spanned("Document.Save: invalid URI '{}': {}", uri_str))?;
 
-				T!(document_provider
+				M!(document_provider
 					.SaveDocument(uri)
 					.await
 					.map(|success| json!(success))
@@ -82,7 +81,7 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let original_uri = T!(Url::parse(original_uri_str)
+				let original_uri = M!(Url::parse(original_uri_str)
 						|> Spanned("Document.SaveAs: invalid URI '{}': {}", original_uri_str))?;
 
 				let target_uri = Parameters
@@ -92,7 +91,7 @@ pub fn CreateEffect<R:Runtime>(
 					.transpose()
 					.unwrap_or(None);
 
-				T!(document_provider
+				M!(document_provider
 					.SaveDocumentAs(original_uri, target_uri)
 					.await
 					.map(|uri_option| json!(uri_option))

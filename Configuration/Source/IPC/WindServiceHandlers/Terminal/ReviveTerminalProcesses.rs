@@ -30,7 +30,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 
@@ -112,7 +111,7 @@ pub async fn Fn(
 			.unwrap_or("terminal")
 			.to_string();
 
-		let ShellArgs:Vec<Value> = T!(Config
+		let ShellArgs:Vec<Value> = M!(Config
 			.get("args")
 			.and_then(Value::as_array)
 			.cloned()

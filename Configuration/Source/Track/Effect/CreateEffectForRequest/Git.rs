@@ -15,7 +15,6 @@ pub fn Matches(MethodName:&str) -> bool { MethodName == "$gitExec" }
 
 use std::time::Duration;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -32,7 +31,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				let (Args, WorkingDir) = match Parameters.as_object() {
 					Some(Object) => {
-						let ArgsVec:Vec<String> = T!(Object
+						let ArgsVec:Vec<String> = M!(Object
 							.get("args")
 							.and_then(Value::as_array)
 							.map(|Array| {
@@ -45,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							|> Default);
 
-						let RepoPath = T!(Object
+						let RepoPath = M!(Object
 							.get("repository")
 							.or_else(|| Object.get("cwd"))
 							.and_then(Value::as_str)
@@ -56,7 +55,7 @@ pub fn CreateEffect<R:Runtime>(
 					},
 
 					None => {
-						let ArgsVec:Vec<String> = T!(Parameters
+						let ArgsVec:Vec<String> = M!(Parameters
 							.get(0)
 							.and_then(Value::as_array)
 							.map(|Array| {
@@ -69,7 +68,7 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							|> Default);
 
-						let RepoPath = T!(Parameters
+						let RepoPath = M!(Parameters
 							.get(1)
 							.and_then(Value::as_str)
 							.map(str::to_string)
@@ -80,7 +79,7 @@ pub fn CreateEffect<R:Runtime>(
 				};
 
 				let Cwd = if WorkingDir.is_empty() {
-					T!(std::env::current_dir() |> Default)
+					M!(std::env::current_dir() |> Default)
 				} else {
 					std::path::PathBuf::from(&WorkingDir)
 				};

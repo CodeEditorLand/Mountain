@@ -12,7 +12,6 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 
 use crate::{
 	IPC::StatusReporter::{
@@ -33,9 +32,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 	let Connection = ConnectionStatus {
 		is_connected:Server.get_connection_status()?,
 
-		last_heartbeat:T!(Since(SystemTime::now())),
+		last_heartbeat:M!(Since(SystemTime::now())),
 
-		connection_duration:T!(SystemTime::now()
+		connection_duration:M!(SystemTime::now()
 			.duration_since(Reporter.start_time)
 			|> Map(|Each| Each.as_secs())
 			|> Default),
@@ -55,7 +54,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			message_count:10,
 
-			last_message_time:T!(Since(SystemTime::now())),
+			last_message_time:M!(Since(SystemTime::now())),
 
 			average_processing_time_ms:5.0,
 		},
@@ -64,7 +63,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			message_count:5,
 
-			last_message_time:T!(Since(SystemTime::now())) - 10,
+			last_message_time:M!(Since(SystemTime::now())) - 10,
 
 			average_processing_time_ms:15.0,
 		},
@@ -78,13 +77,13 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		},
 	};
 
-	let Uptime = T!(SystemTime::now()
+	let Uptime = M!(SystemTime::now()
 		.duration_since(Reporter.start_time)
 		|> Map(|Each| Each.as_secs())
 		|> Default);
 
 	let Report = IPCStatusReport {
-		timestamp:T!(SystemTime::now()
+		timestamp:M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default),

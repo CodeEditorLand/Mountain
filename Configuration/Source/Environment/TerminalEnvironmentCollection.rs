@@ -27,7 +27,6 @@ use std::{
 	sync::{Mutex, OnceLock},
 };
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 /// Supported environment variable mutation operations.
@@ -212,7 +211,7 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 	for (_ExtID, Collection) in Snapshot {
 		for Mut in Collection.Mutators.values() {
 			let Inherited =
-				T!(Environment.get(&Mut.Variable).cloned() |> Default);
+				M!(Environment.get(&Mut.Variable).cloned() |> Default);
 
 			let Next = match Mut.Kind {
 				MutatorType::Replace => Mut.Value.clone(),

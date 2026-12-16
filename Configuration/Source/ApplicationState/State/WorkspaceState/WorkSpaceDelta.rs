@@ -16,7 +16,6 @@
 //! `vscode.workspace.workspaceFolders` returns the fresh list on subsequent
 //! synchronous reads.
 
-use FactoryMacro::T;
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::json;
 use ::Vine::Client;
@@ -220,7 +219,7 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 		.join("workspaces")
 		.join("RecentlyOpened.json");
 
-	let mut Current:serde_json::Map<String, serde_json::Value> = T!(std::fs::read_to_string(&Path)
+	let mut Current:serde_json::Map<String, serde_json::Value> = M!(std::fs::read_to_string(&Path)
 		.ok()
 		.and_then(|Contents| {
 			serde_json::from_str::<serde_json::Value>(&Contents).ok()
@@ -228,7 +227,7 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 		.and_then(|V| V.as_object().cloned())
 		|> Default);
 
-	let mut Workspaces = T!(Current
+	let mut Workspaces = M!(Current
 		.get("workspaces")
 		.and_then(|V| V.as_array())
 		.cloned()

@@ -4,7 +4,6 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 
 use crate::IPC::WindAdvancedSync::{
 	DocumentChange,
@@ -17,12 +16,12 @@ pub(crate) async fn Fn(
 
 	change:&DocumentChange,
 ) -> Result<(), String> {
-	let sync = T!(Locked(Sync.document_sync));
+	let sync = M!(Locked(Sync.document_sync));
 
 	// Check if document exists and has been modified since last sync
 	match sync.synchronized_documents.get(&change.document_id) {
 		Some(document) => {
-			let current_time = T!(Since(SystemTime::now()));
+			let current_time = M!(Since(SystemTime::now()));
 
 			// If document was modified recently (within last 10 seconds),
 			// potential conflict

@@ -4,7 +4,6 @@
 //! an install is confirmed. Accepts a bare path string or a serialised
 //! URI object (`fsPath`/`path`).
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::dev_log;
@@ -14,7 +13,7 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		Some(Value::String(Path)) => Path.clone(),
 
 		Some(Obj) => {
-			T!(Obj
+			M!(Obj
 				.get("fsPath")
 				.and_then(|V| V.as_str())
 				.map(str::to_owned)

@@ -28,7 +28,6 @@
 
 use std::{path::PathBuf, sync::Arc};
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
@@ -85,7 +84,7 @@ pub(super) async fn save_document(
 
 			None => {
 				return Err(Common::Enum::FileSystemNotFound(
-					T!(uri.to_file_path() |> Default),
+					M!(uri.to_file_path() |> Default),
 				));
 			},
 		}

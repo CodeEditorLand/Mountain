@@ -8,7 +8,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	IPC,
@@ -34,7 +33,7 @@ pub async fn proxy_cocoon(
 
 	let method = format!("{}${}", target.GetTargetPrefix(), method_suffix);
 
-	T!(ipc.SendRequestToSideCar(
+	M!(ipc.SendRequestToSideCar(
 		"cocoon-main".to_string(),
 
 		method,

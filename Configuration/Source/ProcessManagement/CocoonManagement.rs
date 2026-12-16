@@ -66,7 +66,6 @@
 
 use std::sync::{Arc, OnceLock};
 
-use FactoryMacro::T;
 use once_cell::sync::Lazy;
 use CommonLibrary::Error::Common;
 use tauri::AppHandle;
@@ -227,7 +226,7 @@ pub fn WSPort() -> u16 { *COCOON_WS_PORT_CELL.get().unwrap_or(&0) }
 
 /// Wss secret hex.
 pub fn WSSecretHex() -> String {
-	T!(COCOON_WS_SECRET_CELL.get().cloned() |> Default)
+	M!(COCOON_WS_SECRET_CELL.get().cloned() |> Default)
 }
 
 /// The Mountain gRPC port, overridden by `NetworkMountainPort` from
@@ -242,7 +241,7 @@ const BOOTSTRAP_SCRIPT_PATH:&str = "scripts/cocoon/bootstrap-fork.js";
 /// is available within 2-5 seconds of spawn. Budget raised to 30 s as a
 /// defensive buffer for slow hardware or contended startup.
 /// Policy: start at 200 ms (matching real Cocoon bind times of
-/// 150–600 ms), double each attempt up to a 2 s ceiling,
+/// 150-600 ms), double each attempt up to a 2 s ceiling,
 /// with a hard 30 s total-budget. Under healthy spawn timing (Cocoon
 /// binds 50052 within 2-3s) this converges on attempts 5-8 in <~3s total;
 /// under a genuinely dead Cocoon the loop abandons at the budget.

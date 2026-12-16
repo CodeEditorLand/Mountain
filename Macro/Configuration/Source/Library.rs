@@ -51,7 +51,8 @@ mod TrackTest;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use FactoryMacro::T;
+#[macro_use]
+extern crate FactoryMacro;
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;

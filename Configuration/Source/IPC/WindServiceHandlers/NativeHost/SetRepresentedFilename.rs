@@ -4,7 +4,6 @@
 //! `NSWindow.representedFilename` directly, so this sets the window
 //! title to the filename component as a best-effort visual proxy.
 
-use FactoryMacro::T;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -19,7 +18,7 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	let Path = T!(Texted(Arguments, 0, "")).to_string();
+	let Path = M!(Texted(Arguments, 0, "")).to_string();
 
 	if !Path.is_empty() {
 		match ApplicationHandle.get_webview_window("main") {

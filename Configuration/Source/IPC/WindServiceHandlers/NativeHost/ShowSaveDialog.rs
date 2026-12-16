@@ -1,7 +1,6 @@
 //! Wire method: `nativeHost:showSaveDialog`.
 //! Returns `{ canceled: bool, filePath?: string }`.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
@@ -14,10 +13,10 @@ pub async fn Fn(
 	let Options =
 		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
-	let Title = T!(Texted(Options, "title", "Save")).to_string();
+	let Title = M!(Texted(Options, "title", "Save")).to_string();
 
 	let DefaultPath =
-		T!(Options |> Key("defaultPath") |> Texted |> Map(|S| S.to_string()));
+		M!(Options |> Key("defaultPath") |> Texted |> Map(|S| S.to_string()));
 
 	let Handle = ApplicationHandle.clone();
 

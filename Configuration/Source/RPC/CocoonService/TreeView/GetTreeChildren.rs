@@ -1,7 +1,6 @@
 //! Round-trip a `getChildren` request to the Cocoon-side
 //! `TreeDataProvider` over Vine. Returns an empty list when no provider
 //! is registered or the sidecar call times out (5 s default).
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use ::Vine::{
@@ -95,7 +94,7 @@ pub async fn Fn(
 		},
 	};
 
-	let Items = T!(Reply
+	let Items = M!(Reply
 		.get("items")
 		.and_then(Value::as_array)
 		.cloned()

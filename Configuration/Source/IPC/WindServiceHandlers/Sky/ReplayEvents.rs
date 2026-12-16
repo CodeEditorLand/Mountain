@@ -14,7 +14,6 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use FactoryMacro::T;
 use parking_lot::Mutex;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
@@ -71,7 +70,7 @@ pub async fn Fn(
 					"options": {
 						"canSelectMany": Dto.CanSelectMany,
 						"showCollapseAll": Dto.HasHandleDrag,
-						"title": T!(Dto.Title.clone() |> Default),
+						"title": M!(Dto.Title.clone() |> Default),
 					},
 				})
 			})

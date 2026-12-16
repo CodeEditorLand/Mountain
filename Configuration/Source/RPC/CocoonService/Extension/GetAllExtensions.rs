@@ -1,6 +1,5 @@
 //! Return every scanned extension projected into the gRPC `ExtensionInfo`
 //! shape.
-use FactoryMacro::T;
 use tonic::{Response, Status};
 use CommonLibrary::{
 	ExtensionManagement,
@@ -15,7 +14,7 @@ pub async fn Fn(
 
 	_Request:Empty,
 ) -> Result<Response<GetAllExtensionsResponse>, Status> {
-	let Extensions = T!(Service.environment.GetExtensions().await |> Default);
+	let Extensions = M!(Service.environment.GetExtensions().await |> Default);
 
 	let List = Extensions
 		.iter()

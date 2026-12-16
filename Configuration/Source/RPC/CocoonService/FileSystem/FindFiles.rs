@@ -1,6 +1,5 @@
 //! Walk every workspace root collecting paths that match `pattern`
 //! (globset). Falls back to cwd when no roots are open.
-use FactoryMacro::T;
 use globset::Glob;
 use tonic::{Response, Status};
 use ::Vine::Generated::{FindFilesRequest, FindFilesResponse};
@@ -38,7 +37,7 @@ pub async fn Fn(
 		.collect();
 
 	let SearchRoots = if Roots.is_empty() {
-		vec![T!(std::env::current_dir() |> Default)]
+		vec![M!(std::env::current_dir() |> Default)]
 	} else {
 		Roots
 	};
@@ -47,7 +46,7 @@ pub async fn Fn(
 	// across its own worker threads, and the matches are collected behind one
 	// mutex only when a file matches. Hidden files are walked and no ignore
 	// rule is consulted, matching the plain recursive walk this replaces.
-	let URIs = T!(tokio::task::spawn_blocking(move || {
+	let URIs = M!(tokio::task::spawn_blocking(move || {
 		let Matches =
 			std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
 

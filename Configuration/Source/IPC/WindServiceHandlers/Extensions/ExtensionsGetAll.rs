@@ -7,7 +7,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	ExtensionManagement,
 	ExtensionManagement::Service::Trait as _,
@@ -34,7 +33,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			dev_log!(
 				"extensions",
 				"extensions:getAll sample: {}",
-				T!(serde_json::to_string(First) |> Default)
+				M!(serde_json::to_string(First) |> Default)
 					.chars()
 					.take(300)
 					.collect::<String>()

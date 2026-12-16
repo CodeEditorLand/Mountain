@@ -3,12 +3,11 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 
 use crate::IPC::WindAdvancedSync::{SyncState, WindAdvancedSync};
 
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-	let mut sync = T!(Locked(Sync.document_sync));
+	let mut sync = M!(Locked(Sync.document_sync));
 
 	sync.sync_status.total_documents = sync.synchronized_documents.len() as u32;
 
@@ -30,5 +29,5 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		.filter(|doc| matches!(doc.sync_state, SyncState::Offline))
 		.count() as u32;
 
-	sync.last_sync_time = T!(Since(SystemTime::now()));
+	sync.last_sync_time = M!(Since(SystemTime::now()));
 }

@@ -3,7 +3,6 @@
 //! Returns `{ response: 0 }` (OK pressed) or `{ response: 1 }` (dismissed).
 //! VS Code destructures `result.response` to determine which button was chosen.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -25,7 +24,7 @@ pub async fn Fn(
 	let Detail =
 		Options.get("detail").and_then(Value::as_str).map(str::to_string);
 
-	let DialogType = T!(Options
+	let DialogType = M!(Options
 		.get("type")
 		.and_then(Value::as_str)
 		.map(|S| S.to_lowercase())

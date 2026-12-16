@@ -2,11 +2,10 @@
 
 use std::path::PathBuf;
 
-use FactoryMacro::T;
 
 pub fn Fn(Raw:&str) -> PathBuf {
 	if Raw.is_empty() {
-		T!(std::env::current_dir() |> Default)
+		M!(std::env::current_dir() |> Default)
 	} else {
 		PathBuf::from(Raw)
 	}

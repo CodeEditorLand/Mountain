@@ -2,7 +2,6 @@
 //! delivery when the connection is down. Body of
 //! `TauriIPCServer::send`.
 
-use FactoryMacro::T;
 
 use super::{TauriIPCMessage, TauriIPCServer};
 use crate::dev_log;
@@ -21,7 +20,7 @@ pub(crate) async fn Fn(
 
 		sender:Some("mountain".to_string()),
 
-		timestamp:T!(std::time::SystemTime::now()
+		timestamp:M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default),

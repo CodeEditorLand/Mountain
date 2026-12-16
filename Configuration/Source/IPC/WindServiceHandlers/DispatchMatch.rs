@@ -19,7 +19,6 @@
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
 	Configuration::{
@@ -1044,7 +1043,7 @@ pub async fn mountain_ipc_invoke(
 					},
 
 					false => {
-						T!(Arguments
+						M!(Arguments
 							.first()
 							.and_then(|V| V.as_str().map(str::to_owned))
 							|> Default)
@@ -1344,7 +1343,7 @@ pub async fn mountain_ipc_invoke(
 							.iter()
 							.skip(2)
 							.map(|V| {
-								let S = T!(serde_json::to_string(V) |> Default);
+								let S = M!(serde_json::to_string(V) |> Default);
 
 								// Char-aware truncation - JSON-encoded
 								// values may
@@ -1827,7 +1826,7 @@ pub async fn mountain_ipc_invoke(
 					.await
 				{
 					Ok(Response) => {
-						let Paths = T!(Response
+						let Paths = M!(Response
 							.get("filePaths")
 							.and_then(|V| V.as_array())
 							.cloned()
@@ -2046,7 +2045,7 @@ pub async fn mountain_ipc_invoke(
 
 			"process:getExecPath" => {
 				Ok(json!(
-					T!(std::env::current_exe() |> Default)
+					M!(std::env::current_exe() |> Default)
 						.to_string_lossy()
 						.into_owned()
 				))

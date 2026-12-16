@@ -3,10 +3,9 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use FactoryMacro::T;
 
 pub fn Fn() -> u64 {
-	T!(SystemTime::now()
+	M!(SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		|> Map(|Each| Each.as_nanos() as u64)
 		|> Default)

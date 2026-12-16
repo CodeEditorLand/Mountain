@@ -3,22 +3,21 @@
 //! malformed or empty entries - the user still gets the picker, just
 //! without the filter hint.
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::NativeDialog::DialogFilter::DialogFilter;
 
 pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
-	T!(Options
+	M!(Options
 		.get("filters")
 		.and_then(Value::as_array)
 		.map(|Array| {
 			Array
 				.iter()
 				.filter_map(|Entry| {
-					let Name = T!(Texted(Entry, "name", "Files")).to_string();
+					let Name = M!(Texted(Entry, "name", "Files")).to_string();
 
-					let Extensions:Vec<String> = T!(Entry
+					let Extensions:Vec<String> = M!(Entry
 						.get("extensions")
 						.and_then(Value::as_array)
 						.map(|List| {

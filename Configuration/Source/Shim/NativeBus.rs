@@ -1,8 +1,8 @@
-//! # Shim — NativeBus
+//! # Shim - NativeBus
 //!
 //! Direct Rust handlers for IPC methods swallowed by SwallowMap.
 //! When SwallowMap redirects an IPC method to `Mountain`, NativeBus
-//! handles the operation natively — no Cocoon gRPC round-trip, no
+//! handles the operation natively - no Cocoon gRPC round-trip, no
 //! serialization overhead, just Rust calling the OS directly.
 //!
 //! ## Handled Methods
@@ -23,7 +23,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
@@ -44,7 +43,7 @@ pub async fn handle(
 	args:&[Value],
 ) -> Result<Value, String> {
 	match method {
-		// ── File System — direct tokio::fs ──
+		// ── File System - direct tokio::fs ──
 		m if m.starts_with("file:read") => handle_file_read(args).await,
 
 		m if m.starts_with("file:write") => handle_file_write(args).await,
@@ -57,31 +56,31 @@ pub async fn handle(
 
 		m if m.starts_with("file:readdir") => handle_file_readdir(args).await,
 
-		// ── Terminal — direct PTY ──
+		// ── Terminal - direct PTY ──
 		m if m.starts_with("terminal:") => {
 			let params = args.first().ok_or("terminal: missing params")?;
 
 			handle_terminal(_app_handle, method, params).await
 		},
 
-		// ── Search — direct ripgrep ──
+		// ── Search - direct ripgrep ──
 		m if m.starts_with("search:") => {
 			let params = args.first().ok_or("search: missing params")?;
 
 			handle_search(params).await
 		},
 
-		// ── Dialog — Mountain native ──
+		// ── Dialog - Mountain native ──
 		m if m.starts_with("dialog:") => handle_dialog(args).await,
 
-		// ── Status bar — emit to Sky directly ──
+		// ── Status bar - emit to Sky directly ──
 		m if m.starts_with("statusbar:") => {
 			let params = args.first().ok_or("statusbar: missing params")?;
 
 			handle_statusbar(_app_handle, method, params)
 		},
 
-		// ── Telemetry — discard ──
+		// ── Telemetry - discard ──
 		m if m.starts_with("telemetry:") => Ok(json!(null)),
 
 		// ── Unknown swallowed method ──
@@ -316,7 +315,7 @@ async fn handle_terminal(
 			let runtime:Arc<ApplicationRunTime> =
 				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-			T!(runtime
+			M!(runtime
 				.Environment
 				.SendTextToTerminal(pty_id, data.to_string())
 				.await
@@ -337,14 +336,14 @@ async fn handle_terminal(
 			let rows = params.get("rows").and_then(|v| v.as_u64()).unwrap_or(24)
 				as u16;
 
-			// Clamp to ≥ 1 — portable-pty crashes on 0×0
+			// Clamp to ≥ 1 - portable-pty crashes on 0x0
 			let cols = if cols == 0 { 1 } else { cols };
 
 			let rows = if rows == 0 { 1 } else { rows };
 
 			dev_log!(
 				"nativebus",
-				"terminal:resize id={} {}×{}",
+				"terminal:resize id={} {}x{}",
 				pty_id,
 				cols,
 				rows
@@ -378,7 +377,7 @@ async fn handle_terminal(
 
 async fn handle_search(params:&Value) -> Result<Value, String> {
 	// Search operations are forwarded to the native ripgrep backend.
-	// For now, return empty results — the native rg integration
+	// For now, return empty results - the native rg integration
 	// lives in the Search subsystem and will be wired in a follow-up.
 	let _ = params; // params reserved for future use (query, include, exclude, etc.)
 
@@ -413,7 +412,7 @@ fn handle_statusbar(
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");
 
-			T!(app_handle
+			M!(app_handle
 				.emit("sky:statusbar:set", params.clone())
 				|> Text)?;
 		},

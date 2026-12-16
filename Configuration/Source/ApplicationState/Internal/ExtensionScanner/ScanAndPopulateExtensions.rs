@@ -21,7 +21,6 @@
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use FactoryMacro::T;
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
@@ -201,7 +200,7 @@ pub async fn Fn(
 
 									for Found in UserResults {
 										for Extension in Found {
-											let Identifier = T!(Extension
+											let Identifier = M!(Extension
 												.Identifier
 												|> Key("value")
 												|> Texted
@@ -270,7 +269,7 @@ pub async fn Fn(
 								// sidebar so
 								// the @installed view picks up the late merge.
 								for (Identifier, Description) in &Merged {
-									let Location = T!(Description
+									let Location = M!(Description
 										.ExtensionLocation
 										.as_str()
 										.map(str::to_string)
@@ -428,7 +427,7 @@ pub async fn Fn(
 				SuccessfulScans += 1;
 
 				for Extension in Found {
-					let Identifier = T!(Extension
+					let Identifier = M!(Extension
 						.Identifier
 						|> Key("value")
 						|> Texted

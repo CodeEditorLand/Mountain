@@ -2,7 +2,6 @@
 //! Composes `section.key` when both are present, otherwise falls back to
 //! whichever side is non-empty.
 
-use FactoryMacro::T;
 use CommonLibrary::Configuration::{
 	DTO::{Overrides, Overrides::Struct},
 	Provider::Trait as _,
@@ -33,7 +32,7 @@ pub async fn Fn(
 		.await
 	{
 		Ok(Value) => {
-			let Bytes = T!(serde_json::to_vec(&Value) |> Default);
+			let Bytes = M!(serde_json::to_vec(&Value) |> Default);
 
 			Ok(Response::new(GetConfigurationResponse { value:Bytes }))
 		},

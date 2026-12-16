@@ -36,7 +36,8 @@ use std::{
 	fs::read_to_string,
 };
 
-use FactoryMacro::T;
+#[macro_use]
+extern crate FactoryMacro;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

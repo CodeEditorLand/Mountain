@@ -3,7 +3,6 @@
 
 use std::{path::PathBuf, sync::Arc};
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Error::Common,
 	FileSystem::{Reader, Writer},
@@ -26,7 +25,7 @@ impl Struct {
 	}
 
 	pub async fn read_file(&self, path:String) -> Result<Vec<u8>, String> {
-		T!(self.reader
+		M!(self.reader
 			.ReadFile(&PathBuf::from(path))
 			.await
 			|> Text)

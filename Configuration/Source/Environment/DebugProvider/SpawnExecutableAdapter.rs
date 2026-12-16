@@ -3,7 +3,6 @@
 //! that re-emits each message on `sky://debug/dap-message`, and a stderr
 //! drain that surfaces adapter logs through `dev_log`.
 
-use FactoryMacro::T;
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -33,7 +32,7 @@ pub(crate) async fn Fn(
 		})?
 		.to_string();
 
-	let Args:Vec<String> = T!(Descriptor
+	let Args:Vec<String> = M!(Descriptor
 		.get("args")
 		.and_then(Value::as_array)
 		.map(|A| {
@@ -47,7 +46,7 @@ pub(crate) async fn Fn(
 	let Cwd =
 		OptionsValue.get("cwd").and_then(Value::as_str).map(str::to_string);
 
-	let EnvironmentOverrides:Vec<(String, String)> = T!(OptionsValue
+	let EnvironmentOverrides:Vec<(String, String)> = M!(OptionsValue
 		.get("env")
 		.and_then(Value::as_object)
 		.map(|O| {

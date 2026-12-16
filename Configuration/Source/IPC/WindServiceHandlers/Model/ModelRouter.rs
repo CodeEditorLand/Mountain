@@ -2,7 +2,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::Emitter;
 
@@ -72,7 +71,7 @@ pub(crate) async fn route(
 
 		// relay open intent to Sky so Monaco loads the document
 		"text:open" | "workspace:openTextDocument" => {
-			let URIStr = T!(Texted(Arguments, 0, "")).to_string();
+			let URIStr = M!(Texted(Arguments, 0, "")).to_string();
 
 			if !URIStr.is_empty() {
 				let _ = ApplicationHandle.emit(

@@ -27,7 +27,6 @@
 //! - Prefix `[RenderDevLog]` is added so grep can always separate TS-originated
 //!   lines from native `dev_log!` entries that share the same tag.
 
-use FactoryMacro::T;
 
 use crate::dev_log;
 
@@ -48,9 +47,9 @@ pub async fn RenderDevLog(
 
 	message:Option<String>,
 ) -> Result<(), String> {
-	let ResolvedTag = T!(Tag.or(tag) |> Default);
+	let ResolvedTag = M!(Tag.or(tag) |> Default);
 
-	let ResolvedMessage = T!(Message.or(message) |> Default);
+	let ResolvedMessage = M!(Message.or(message) |> Default);
 
 	if ResolvedTag.is_empty() {
 		return Ok(());

@@ -153,7 +153,6 @@ use std::{
 	time::Duration,
 };
 
-use FactoryMacro::T;
 use base64::{Engine, engine::general_purpose};
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use ring::{
@@ -639,7 +638,7 @@ impl TauriIPCServer {
 
 			sender:Some("mountain".to_string()),
 
-			timestamp:T!(std::time::SystemTime::now()
+			timestamp:M!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				|> Map(|Each| Each.as_millis() as u64)
 				|> Default),
@@ -726,7 +725,7 @@ impl TauriIPCServer {
 
 			sender:Some("mountain".to_string()),
 
-			timestamp:T!(std::time::SystemTime::now()
+			timestamp:M!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				|> Map(|Each| Each.as_millis() as u64)
 				|> Default),
@@ -1245,7 +1244,7 @@ impl PermissionManager {
 	async fn get_role_permissions(&self, role_name:&str) -> Vec<String> {
 		let roles = self.roles.read().await;
 
-		T!(roles
+		M!(roles
 			.get(role_name)
 			.map(|role| role.permissions.clone())
 			|> Default)

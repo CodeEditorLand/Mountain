@@ -20,7 +20,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	SourceControlManagement,
@@ -52,7 +51,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let resource = val_at(&Parameters, 0);
 
-				T!(provider
+				M!(provider
 					.CreateSourceControl(resource)
 					.await
 					.map(|handle| json!(handle))
@@ -69,7 +68,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let update = val_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.UpdateSourceControl(handle, update)
 					.await
 					.map(|_| json!(null))
@@ -86,7 +85,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let group_data = val_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.UpdateSourceControlGroup(handle, group_data)
 					.await
 					.map(|_| json!(null))
@@ -103,7 +102,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = val_at(&Parameters, 1);
 
-				T!(provider
+				M!(provider
 					.RegisterInputBox(handle, options)
 					.await
 					.map(|_| json!(null))

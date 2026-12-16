@@ -23,7 +23,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Secret,
@@ -43,10 +42,10 @@ use crate::Track::Effect::{
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	match Parameters.as_object() {
 		Some(Object) => {
-			let Key = T!(Owned(Object, "key", ""));
+			let Key = M!(Owned(Object, "key", ""));
 
-			let ExtensionID = T!(Object |> Key("extension_id") |> Texted)
-				.or_else(|| T!(Object |> Key("extensionId") |> Texted))
+			let ExtensionID = M!(Object |> Key("extension_id") |> Texted)
+				.or_else(|| M!(Object |> Key("extensionId") |> Texted))
 				.unwrap_or("unknown")
 				.to_string();
 
@@ -93,12 +92,12 @@ pub fn CreateEffect<R:Runtime>(
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
 				let SecretValue = match Parameters.as_object() {
-					Some(Object) => T!(Owned(Object, "value", "")),
+					Some(Object) => M!(Owned(Object, "value", "")),
 
 					None => string_at(&Parameters, 1),
 				};
 
-				T!(provider
+				M!(provider
 					.StoreSecret(ExtensionID, Key, SecretValue)
 					.await
 					.map(|_| json!(null))
@@ -113,7 +112,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
-				T!(provider
+				M!(provider
 					.DeleteSecret(ExtensionID, Key)
 					.await
 					.map(|_| json!(null))

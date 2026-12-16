@@ -33,7 +33,6 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use FactoryMacro::T;
 use parking_lot::Mutex;
 
 use crate::{ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO, dev_log};
@@ -72,7 +71,7 @@ impl DiagnosticsState {
 
 		owner:&str,
 	) -> HashMap<String, Vec<MarkerDataDTO>> {
-		T!(self.DiagnosticsMap.lock().get(owner).cloned() |> Default)
+		M!(self.DiagnosticsMap.lock().get(owner).cloned() |> Default)
 	}
 
 	/// Gets all diagnostics for a specific owner and resource.
@@ -83,7 +82,7 @@ impl DiagnosticsState {
 
 		resource:&str,
 	) -> Vec<MarkerDataDTO> {
-		T!(self
+		M!(self
 			.DiagnosticsMap
 			.lock()
 			.get(owner)

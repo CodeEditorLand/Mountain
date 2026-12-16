@@ -31,7 +31,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -64,7 +63,7 @@ pub fn CreateEffect<R:Runtime>(
 				// ran, racing listeners that
 				// expected post-apply state.
 				let Payload = if Parameters.is_array() {
-					T!(Valued(Parameters, 0))
+					M!(Valued(Parameters, 0))
 				} else {
 					Parameters.clone()
 				};
@@ -88,7 +87,7 @@ pub fn CreateEffect<R:Runtime>(
 		"showTextDocument" => {
 			// Pre-clone the payload so it can be moved into the async closure.
 			let ShowDocumentPayload = if Parameters.is_array() {
-				T!(Valued(Parameters, 0))
+				M!(Valued(Parameters, 0))
 			} else {
 				Parameters.clone()
 			};
@@ -166,7 +165,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Payload = array_unwrap(&Parameters);
 
-				let Additions:Vec<(String, String)> = T!(Payload
+				let Additions:Vec<(String, String)> = M!(Payload
 					.get("additions")
 					.and_then(Value::as_array)
 					.map(|Array| {
@@ -194,7 +193,7 @@ pub fn CreateEffect<R:Runtime>(
 					})
 					|> Default);
 
-				let Removals:Vec<String> = T!(Payload
+				let Removals:Vec<String> = M!(Payload
 					.get("removals")
 					.and_then(Value::as_array)
 					.map(|Array| {

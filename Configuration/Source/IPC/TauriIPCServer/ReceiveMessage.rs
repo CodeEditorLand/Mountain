@@ -4,7 +4,6 @@
 
 use std::collections::HashSet;
 
-use FactoryMacro::T;
 use tauri::Manager;
 
 use super::{
@@ -247,7 +246,7 @@ pub(crate) async fn Fn(
 						"Success": false,
 						"Error": "cancelled",
 						"Cancelled": true,
-						"Timestamp": T!(std::time::SystemTime::now()
+						"Timestamp": M!(std::time::SystemTime::now()
 							.duration_since(std::time::UNIX_EPOCH)
 							|> Map(|Each| Each.as_millis() as u64)
 							|> Default),
@@ -255,7 +254,7 @@ pub(crate) async fn Fn(
 
 					sender:Some("mountain".to_string()),
 
-					timestamp:T!(std::time::SystemTime::now()
+					timestamp:M!(std::time::SystemTime::now()
 						.duration_since(std::time::UNIX_EPOCH)
 						|> Map(|Each| Each.as_millis() as u64)
 						|> Default),

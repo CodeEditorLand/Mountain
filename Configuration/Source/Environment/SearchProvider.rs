@@ -46,7 +46,6 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use FactoryMacro::T;
 use CommonLibrary::{Error::Common, Search, Search::Provider::Trait as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
@@ -103,12 +102,12 @@ struct TextSearchQuery {
 ///
 /// ## Parameters
 ///
-/// * `Deserializer` — A Serde deserializer providing the input data.
+/// * `Deserializer` - A Serde deserializer providing the input data.
 ///
 /// ## Returns
 ///
-/// * `Ok(Some(Vec<String>))` — One or more non-empty glob patterns.
-/// * `Ok(None)` — The field was absent, null, or an empty string/array.
+/// * `Ok(Some(Vec<String>))` - One or more non-empty glob patterns.
+/// * `Ok(None)` - The field was absent, null, or an empty string/array.
 ///
 /// ## Errors
 ///
@@ -419,7 +418,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
 		let Options:TextSearchOptions =
-			T!(serde_json::from_value(OptionsValue) |> Default);
+			M!(serde_json::from_value(OptionsValue) |> Default);
 
 		dev_log!(
 			"search",
@@ -454,12 +453,12 @@ impl Search::Provider::Trait for MountainEnvironment {
 
 		// Pre-compile include/exclude glob patterns so the walker can
 		// filter files cheaply without regex overhead per-entry.
-		let IncludePatterns:Vec<GlobMatcher> = T!(Options.include |> Default)
+		let IncludePatterns:Vec<GlobMatcher> = M!(Options.include |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
 
-		let ExcludePatterns:Vec<GlobMatcher> = T!(Options.exclude |> Default)
+		let ExcludePatterns:Vec<GlobMatcher> = M!(Options.exclude |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
@@ -669,7 +668,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 			Ok(_) => {},
 		}
 
-		let FinalMatches = T!(Locked(AllMatches)).clone();
+		let FinalMatches = M!(Locked(AllMatches)).clone();
 
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();

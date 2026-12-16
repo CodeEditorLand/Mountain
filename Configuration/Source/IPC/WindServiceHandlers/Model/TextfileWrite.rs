@@ -5,7 +5,6 @@
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -23,7 +22,7 @@ pub async fn Fn(
 		})?
 		.to_string();
 
-	let Content = T!(Texted(Arguments, 1, "")).to_string();
+	let Content = M!(Texted(Arguments, 1, "")).to_string();
 
 	tokio::fs::write(&Path, Content.as_bytes())
 		.await

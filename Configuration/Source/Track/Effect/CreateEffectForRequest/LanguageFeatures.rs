@@ -29,7 +29,6 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	LanguageFeature::{DTO::ProviderType, Registry},
@@ -148,7 +147,7 @@ fn CreateProviderEffect(
 
 		let options = options_need;
 
-		T!(provider
+		M!(provider
 			.RegisterProvider(id, ProviderKind, selector, extension_id, options)
 			.await
 			.map(|handle| json!(handle))

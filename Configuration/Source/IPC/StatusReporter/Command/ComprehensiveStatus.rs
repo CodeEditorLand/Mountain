@@ -4,7 +4,6 @@
 
 use std::time::SystemTime;
 
-use FactoryMacro::T;
 use tauri::Manager;
 
 use crate::{
@@ -33,7 +32,7 @@ pub async fn mountain_get_comprehensive_status(
 				basic_status:BasicStatus,
 				performance_metrics:PerformanceMetrics,
 				health_status:HealthStatus,
-				timestamp:T!(SystemTime::now()
+				timestamp:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)
 					|> Default),
