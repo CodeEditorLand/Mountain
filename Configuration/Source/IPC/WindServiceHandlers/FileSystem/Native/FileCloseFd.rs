@@ -7,15 +7,12 @@
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::{
-		FileSystem::Native::FileOpenFd::GetFdTable,
-		Utilities::JSONValueHelpers::arg_u64,
-	},
+	IPC::WindServiceHandlers::FileSystem::Native::FileOpenFd::GetFdTable,
 	dev_log,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Fd = arg_u64(&Arguments, 0) as u32;
+	let Fd = Factory::T!(Numbered(Arguments, 0, 0)) as u32;
 
 	if Fd == 0 {
 		return Ok(Value::Null);

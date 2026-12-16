@@ -5,10 +5,8 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64_or;
-
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let StartPort = arg_u64_or(&Arguments, 0, 9000) as u16;
+	let StartPort = Factory::T!(Numbered(Arguments, 0, 9000)) as u16;
 
 	for Port in StartPort..StartPort + 100 {
 		if std::net::TcpListener::bind(("127.0.0.1", Port)).is_ok() {
