@@ -1685,7 +1685,7 @@ impl MountainService for MountainVinegRPCService {
 			| "register_type_definition_provider"
 			| "register_type_hierarchy_provider"
 			| "register_uri_handler"
-			| "register_workspace_symbol_provider" => {
+			| "register_work_space_symbol_provider" => {
 				let Recognised =
 					::Vine::Server::Notification::RegisterLanguageProvider::Fn(
 						self,

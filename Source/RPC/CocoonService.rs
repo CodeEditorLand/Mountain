@@ -205,7 +205,7 @@ use ::Vine::Generated::{
 	// Language Features
 	RegisterProviderRequest,
 	// SCM
-	RegisterSCMProviderRequest,
+	RegisterScmProviderRequest,
 	RegisterSemanticTokensProviderRequest,
 	RegisterSignatureHelpProviderRequest,
 	RegisterTaskProviderRequest,
@@ -256,7 +256,7 @@ use ::Vine::Generated::{
 	UnregisterCommandRequest,
 
 	UpdateConfigurationRequest,
-	UpdateSCMGroupRequest,
+	UpdateScmGroupRequest,
 	UpdateWorkSpaceFoldersRequest,
 
 	Uri,
@@ -1011,7 +1011,7 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::UpdateConfiguration::Fn(self, request.into_inner()).await
 	}
 
-	async fn update_workspace_folders(
+	async fn update_work_space_folders(
 		&self,
 
 		request:Request<UpdateWorkSpaceFoldersRequest>,
@@ -1103,7 +1103,7 @@ impl CocoonService for CocoonServiceImpl {
 	async fn register_scm_provider(
 		&self,
 
-		request:Request<RegisterSCMProviderRequest>,
+		request:Request<RegisterScmProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
 		SCM::RegisterSCMProvider::Fn(self, request.into_inner()).await
 	}
@@ -1111,7 +1111,7 @@ impl CocoonService for CocoonServiceImpl {
 	async fn update_scm_group(
 		&self,
 
-		request:Request<UpdateSCMGroupRequest>,
+		request:Request<UpdateScmGroupRequest>,
 	) -> Result<Response<Empty>, Status> {
 		SCM::UpdateSCMGroup::Fn(self, request.into_inner()).await
 	}
@@ -1218,7 +1218,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideDocumentSymbols::Fn(self, request.into_inner()).await
 	}
 
-	async fn register_workspace_symbol_provider(
+	async fn register_work_space_symbol_provider(
 		&self,
 
 		request:Request<RegisterProviderRequest>,
@@ -1230,7 +1230,7 @@ impl CocoonService for CocoonServiceImpl {
 		.await
 	}
 
-	async fn provide_workspace_symbols(
+	async fn provide_work_space_symbols(
 		&self,
 
 		request:Request<ProvideWorkSpaceSymbolsRequest>,

@@ -18,10 +18,10 @@ pub async fn Fn(
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Initializing extension host with {} workspace folders",
-		Request.workspace_folders.len()
+		Request.work_space_folders.len()
 	);
 
-	for Folder in &Request.workspace_folders {
+	for Folder in &Request.work_space_folders {
 		dev_log!(
 			"cocoon",
 			"[CocoonService] Workspace folder: {} ({})",
@@ -37,7 +37,7 @@ pub async fn Fn(
 	);
 
 	let Folders:Vec<WorkSpaceFolderStateDTO> = Request
-		.workspace_folders
+		.work_space_folders
 		.iter()
 		.enumerate()
 		.filter_map(|(Index, F)| {
@@ -59,7 +59,7 @@ pub async fn Fn(
 		dev_log!(
 			"cocoon",
 			"[CocoonService] Workspace folders stored: {}",
-			Request.workspace_folders.len()
+			Request.work_space_folders.len()
 		);
 	}
 

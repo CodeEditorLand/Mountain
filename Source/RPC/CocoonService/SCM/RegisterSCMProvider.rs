@@ -11,7 +11,7 @@ use CommonLibrary::{
 	LanguageFeature::DTO::ProviderType,
 	SourceControlManagement::Provider::Trait,
 };
-use ::Vine::Generated::{Empty, RegisterSCMProviderRequest};
+use ::Vine::Generated::{Empty, RegisterScmProviderRequest};
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
@@ -22,7 +22,7 @@ use crate::{
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:RegisterSCMProviderRequest,
+	Request:RegisterScmProviderRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",

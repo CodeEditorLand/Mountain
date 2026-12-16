@@ -25,7 +25,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
 			ProviderType::Enum::DocumentSymbol
 		},
 
-		"register_workspace_symbol_provider" => {
+		"register_work_space_symbol_provider" => {
 			ProviderType::Enum::WorkspaceSymbol
 		},
 

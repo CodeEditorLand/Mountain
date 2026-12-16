@@ -3,14 +3,14 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, UpdateSCMGroupRequest};
+use ::Vine::Generated::{Empty, UpdateScmGroupRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:UpdateSCMGroupRequest,
+	Request:UpdateScmGroupRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",

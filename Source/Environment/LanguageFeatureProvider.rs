@@ -251,7 +251,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		Query:String,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::provide_workspace_symbols(self, Query).await
+		FeatureMethods::provide_work_space_symbols(self, Query).await
 	}
 
 	async fn ProvideSignatureHelp(

@@ -267,7 +267,7 @@ pub(super) async fn provide_document_symbols(
 	ProvideDocumentSymbols::Fn(environment, document_uri).await
 }
 
-pub(super) async fn provide_workspace_symbols(
+pub(super) async fn provide_work_space_symbols(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
