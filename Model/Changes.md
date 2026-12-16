@@ -3,7 +3,7 @@
 # Mountain - Changes
 
 revision: `working-tree`
-digest: `5ef58763540fba3653953c897703253510ffcb73296e7a2b518c75027fcdec09`
+digest: `427b278397686637f90a3bde994c8bbf279a681487db81d91525557d416d7fc2`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ digest: `5ef58763540fba3653953c897703253510ffcb73296e7a2b518c75027fcdec09`
 | `022ce99bc896` | `Element/Mountain/Model/Capabilities.md` | Tuple: Mountain Model/Capabilities.md projection (Store::Model::Capabilities; store project Mountain; mountain_capabilities_current gate) + REPL capabilities [filter] | `landed` | cargo test -p Build |
 | `74b63f8a1274` | `Element/Mountain/Model/Capabilities.md` | SPIKE-NeilAmendment slice 1 + SPIKE-LoopVerb slice 1: Neil_Deltas_Applied check + requirement; EvidenceClaim rename; Store::Round family; Mountain projections refreshed | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `e1c5c6b140cd` | `Element/Mountain/Model/Capabilities.md` | SPIKE-Phase1Facts slice 3: ExtensionPoint Rest collector (registerExtensionPoint extensionPoint property -> 53 rows), Scan/Outcome/Partial wired, facts writes ExtensionPoint via Write_With; Mountain projections refreshed (DocumentService compiled) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
+| `ea98899557f1` | `Element/Mountain/Model/Capabilities.md` | SPIKE-Phase1Facts slice 5: Every_Extension_Point_Is_Modelled check (source extensionPoint lines vs ExtensionPoint rows at module:line); element projections refreshed after facts rewrites | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `08ff1df03726` | `Element/Mountain/Model/Changes.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `0ce77c62b623` | `Element/Mountain/Model/Changes.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `12f91652016f` | `Element/Mountain/Model/Changes.md` | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
@@ -49,9 +50,11 @@ digest: `5ef58763540fba3653953c897703253510ffcb73296e7a2b518c75027fcdec09`
 | `f0e33ab48ee8` | `Element/Mountain/Model/Changes.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `f708212d8fee` | `Element/Mountain/Model/Changes.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `6ebc1547cc07` | `Element/Mountain/Model/Commands.md` | Land feature: Mountain Model/Commands.md projection from Store::Route (store project <store> Mountain <dir>); mountain_model_current gate | `landed` | cargo test -p Build |
+| `0fbfc5d00091` | `Element/Mountain/Model/Manifest.md` | SPIKE-Phase1Facts slice 5: Every_Extension_Point_Is_Modelled check (source extensionPoint lines vs ExtensionPoint rows at module:line); element projections refreshed after facts rewrites | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `7925ecb5e668` | `Element/Mountain/Model/Manifest.md` | Tuple: Mountain Model/Manifest.md projection from rails (store project writes Commands.md + Manifest.md; mountain_manifest_current gate) + REPL selection observer | `landed` | cargo test -p Build |
 | `cd0ce9559f28` | `Element/Mountain/Model/Manifest.md` | SPIKE-Phase1Facts slice 3: ExtensionPoint Rest collector (registerExtensionPoint extensionPoint property -> 53 rows), Scan/Outcome/Partial wired, facts writes ExtensionPoint via Write_With; Mountain projections refreshed (DocumentService compiled) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `48c1f4dee655` | `Element/Mountain/Model/Rails.md` | SPIKE-Phase1Facts slice 3: ExtensionPoint Rest collector (registerExtensionPoint extensionPoint property -> 53 rows), Scan/Outcome/Partial wired, facts writes ExtensionPoint via Write_With; Mountain projections refreshed (DocumentService compiled) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
+| `7c2f994a3d9f` | `Element/Mountain/Model/Rails.md` | SPIKE-Phase1Facts slice 5: Every_Extension_Point_Is_Modelled check (source extensionPoint lines vs ExtensionPoint rows at module:line); element projections refreshed after facts rewrites | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `19b1f5618cfa` | `Element/Mountain/Source/Binary/Main/AppLifecycle.rs` | compose the Sky relay into this binary command registration | `landed` | cargo test -p Build, cargo test -p Store |
 | `8c1593214efe` | `Element/Mountain/Source/Binary/Main/AppLifecycle.rs` | compose the relay only where the capability is compiled in | `landed` | LAND_COMPOSITION=Headless cargo check -p Mountain, cargo check -p Mountain, cargo test -p Build |
 | `bb73ab0a424d` | `Element/Mountain/Source/Binary/Main/Entry.rs` | Spike 2: Exit::Fn funnel + generated Terminals.rs from Store::Terminal; Mountain Entry/IPC exits rewired; Every_Exit_Is_Modelled allows funnel and requires Shutdown::Exit::Fn sites | `landed` | cargo test -p Build |
