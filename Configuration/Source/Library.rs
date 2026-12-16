@@ -81,6 +81,10 @@
 
 // Core Infrastructure
 
+/// Crate-specific lexemes for Mountain's parameter extraction.
+#[macro_use]
+pub mod Template;
+
 /// Centralized, thread-safe application state managed by Tauri.
 #[macro_use]
 pub mod IPC;
@@ -89,9 +93,6 @@ pub mod IPC;
 pub mod Track;
 
 pub mod ApplicationState;
-
-/// Crate-specific lexemes for Mountain's parameter extraction.
-pub mod Template;
 
 /// Capability providers: file system, process, terminal, and extension host.
 pub mod Environment;
