@@ -4,7 +4,7 @@
 //! preserves the stable handler name while the actual file/folder picker
 //! lives under the NativeDialog domain (filter parsing, DialogFilter DTO,
 //! etc. each in their own atom). Prior stub returned `canceled:true`, which
-//! silently broke "Install from VSIX…"; delegation restores correctness.
+//! silently broke "Install from VSIX..."; delegation restores correctness.
 
 use serde_json::Value;
 use tauri::AppHandle;

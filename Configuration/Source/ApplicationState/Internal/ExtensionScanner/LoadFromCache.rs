@@ -27,7 +27,7 @@
 //!   "version": 1,
 //!   "count": 113,
 //!   "extensions": [
-//!     { "id": "publisher.name", "path": "/abs/path/to/ext", "manifest": { … } }
+//!     { "id": "publisher.name", "path": "/abs/path/to/ext", "manifest": { ... } }
 //!   ]
 //! }
 //! ```
@@ -249,7 +249,7 @@ pub async fn Fn(
 			IsUnderDevelopment:false,
 
 			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
-			// the {scheme, authority, path, …} URIComponents shape.
+			// the {scheme, authority, path, ...} URIComponents shape.
 			ExtensionLocation:Value::String(format!("file://{}", Path)),
 
 			ActivationEvents:arr("activationEvents"),

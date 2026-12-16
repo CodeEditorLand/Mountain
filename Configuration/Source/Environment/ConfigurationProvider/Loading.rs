@@ -287,9 +287,9 @@ pub async fn Fn(
 ///   "configuration": {
 ///     "title": "Git",
 ///     "properties": {
-///       "git.enabled":                 { "type": "boolean", "default": true,  "description": "…" },
-///       "git.path":                    { "type": ["string","array"], "default": null, "description": "…" },
-///       "git.autoRepositoryDetection": { "type": ["boolean","string"], "default": true, "description": "…" }
+///       "git.enabled":                 { "type": "boolean", "default": true,  "description": "..." },
+///       "git.path":                    { "type": ["string","array"], "default": null, "description": "..." },
+///       "git.autoRepositoryDetection": { "type": ["boolean","string"], "default": true, "description": "..." }
 ///     }
 ///   }
 /// }

@@ -243,7 +243,7 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 
 /// Read the full `extension/package.json` from a `.vsix` without extracting
 /// the archive to disk. Used by the IPC `extensions:getManifest` handler so
-/// the "Install from VSIX…" preview dialog and drag-and-drop flow can inspect
+/// the "Install from VSIX..." preview dialog and drag-and-drop flow can inspect
 /// a manifest before the user confirms installation.
 /// The returned value is the raw parsed JSON (`serde_json::Value`) - callers
 /// can project it into VS Code's `IExtensionManifest` shape. No NLS bundle
@@ -386,7 +386,7 @@ fn ExtractPayload(
 			//   1. Zip already recorded any exec bit (user/group/other).
 			//   2. Path lives under a `bin/` segment (vscode convention for
 			//      shipped CLI tools: openai.chatgpt's `bin/<triple>/codex`,
-			//      rust-analyzer's `bin/ra_lsp`, Dart-Code's `bin/dart`, …).
+			//      rust-analyzer's `bin/ra_lsp`, Dart-Code's `bin/dart`, ...).
 			//   3. First two bytes match a known executable magic number:
 			//      Mach-O (`\xCF\xFA\xED\xFE` / `\xCE\xFA\xED\xFE` / fat
 			//      `\xCA\xFE\xBA\xBE`), ELF (`\x7FELF`), or shebang (`#!`).

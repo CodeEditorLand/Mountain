@@ -303,7 +303,7 @@ pub async fn ConstructSandboxConfiguration(
 	// `logsPath` is a required field of `ISandboxConfiguration`. VS Code reads
 	// it via `NativeWorkbenchEnvironmentService.logsHome` →
 	// `URI.file(logsPath)`. Missing it leaves logsPath=undefined →
-	// URI.file(undefined).fsPath=undefined → path.join(undefined,"…") →
+	// URI.file(undefined).fsPath=undefined → path.join(undefined,"...") →
 	// "The path argument must be of type string".
 	let LogsPath = AppDataDir
 		.join("logs")
@@ -436,7 +436,7 @@ pub async fn ConstructSandboxConfiguration(
 		// VS Code's `AbstractNativeEnvironmentService.appRoot` returns this
 		// string directly and passes it to `path.join(appRoot, ...)`.
 		// Previously sent as a `file://` URL which caused `URI.file(fileUrl)`
-		// to construct a URI with path `/file:///…` (double-scheme), making
+		// to construct a URI with path `/file:///...` (double-scheme), making
 		// every downstream `path.join` operate on a malformed base.
 		"appRoot": AppRootURI.to_string_lossy(),
 
@@ -457,7 +457,7 @@ pub async fn ConstructSandboxConfiguration(
 		"execPath": env::current_exe().unwrap_or_default().to_string_lossy(),
 
 		// Plain OS paths for all home/data/tmp/backup.
-		// VS Code wraps these in `URI.file(path)` and `path.join(path, …)`;
+		// VS Code wraps these in `URI.file(path)` and `path.join(path, ...)`;
 		// both require a real filesystem path, not a `file://` URL string.
 		"homeDir": HomeDir.to_string_lossy(),
 

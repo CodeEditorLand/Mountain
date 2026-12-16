@@ -97,7 +97,7 @@ pub(crate) async fn route(
 							.last()
 							.unwrap_or(0);
 
-						format!("{}…", &Preview[..CutAt])
+						format!("{}...", &Preview[..CutAt])
 					} else {
 						Preview
 					};

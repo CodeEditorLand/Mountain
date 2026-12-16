@@ -251,8 +251,8 @@ fn MapEventKind(
 
 /// Translate a VS Code glob pattern into a `regex::Regex` so the native
 /// watcher can apply the caller's filter before paying for an IPC hop. A
-/// small subset of the glob grammar is supported (`**`, `*`, `?`, `[…]`,
-/// `{…,…}` alternation) - exactly what TypeScript-language-features and
+/// small subset of the glob grammar is supported (`**`, `*`, `?`, `[...]`,
+/// `{...,...}` alternation) - exactly what TypeScript-language-features and
 /// the other ship-time extensions rely on.
 fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 	let mut Regex = String::with_capacity(Pattern.len() * 2 + 4);
@@ -541,7 +541,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		// Watching a non-existent path is a common pattern: extensions
 		// register watchers on optional config dirs (`~/.roo/skills-*`,
-		// `.vscode/settings.json` in fresh workspaces, …) that may appear
+		// `.vscode/settings.json` in fresh workspaces, ...) that may appear
 		// later. `notify` returns `Error::PathNotFound` / "No path was
 		// found"; failing the gRPC call counts against Cocoon's circuit
 		// breaker - 5 such probes at boot trip the breaker open and

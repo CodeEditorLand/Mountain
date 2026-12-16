@@ -41,7 +41,7 @@ rejections per workspace session** to **zero**.
   now log under the `vfs` tag.
 - **`Identifier:String` field** on `SourceControlManagementProviderDTO` in
   Common, threaded through `Environment/SourceControlManagementProvider.rs` so
-  SCM replay re-emits with the original provider id (`git`, `github`, `hg`, …)
+  SCM replay re-emits with the original provider id (`git`, `github`, `hg`, ...)
   instead of a hardcoded fallback.
 - **`sky:replay-events` IPC handler** in `IPC/WindServiceHandlers/mod.rs`. On
   renderer-bridge install we drain tree-view registrations, SCM providers,
@@ -76,7 +76,7 @@ SCM, debug, and custom editors all worked.
 - **24-module split of `WindServiceHandlers`** and **15-submodule split of
   `CocoonService`** so each domain (Commands, Configuration, Extensions,
   FileSystem, Model, NativeHost, Navigation, Output, Search, Storage,
-  Terminal/PTY, UI, Utilities, …) lives in its own file. Easier to grep, easier
+  Terminal/PTY, UI, Utilities, ...) lives in its own file. Easier to grep, easier
   to land per-domain fixes.
 - **`dev_log!` macro** rolled across 170 files. Replaces the old `log` crate
   with a tag-filtered stream - `Trace=terminal,exthost ./Mountain` filters live.
@@ -84,7 +84,7 @@ SCM, debug, and custom editors all worked.
   `nativehost`, `clipboard`, `commands`, `model`, `output`, `notification`,
   `progress`, `quickinput`, `workingcopy`, `workspaces`, `keybinding`, `label`,
   `history`, `decorations`, `textfile`, `update`, `encryption`, `menubar`,
-  `url`, `grpc`, `cocoon`, `bootstrap`, `preload`, …).
+  `url`, `grpc`, `cocoon`, `bootstrap`, `preload`, ...).
 - **`Trace=short` mode**: compresses module targets (`D::Binary::Main::Entry` →
   `Entry`), aliases verbose app-data path to `$APP`, and dedupes consecutive
   identical messages with `(xN)` suffix.
@@ -222,7 +222,7 @@ SCM, debug, and custom editors all worked.
 - **Provider selector format** standardised to `[{"language": ...}]`;
   `SideCarIdentifier` always routes to `"cocoon-main"`.
 - **Language-inference fallback** in `ProviderLookup`: derives language from
-  file extension (`.rs` → rust, `.ts` → typescript, …) when the document isn't
+  file extension (`.rs` → rust, `.ts` → typescript, ...) when the document isn't
   in open state.
 - **Storage `DeleteItem`** replaced with `UpdateStorageValue(true, Key, None)`.
 - **`QuickInput` field naming**: `Placeholder` → `PlaceHolder`.
@@ -350,7 +350,7 @@ The complete-architecture quarter - 185 commits.
 - **`Source/ApplicationState/` reorganization**:
   `Internal/{Persistence, Recovery, TextProcessing, PathResolution, ExtensionScanner, Serialization}`,
   `DTO/` with 12 classes (`DocumentStateDTO`, `TerminalStateDTO`,
-  `TreeViewStateDTO`, `WindowStateDTO`, …), `State/` with feature-organized
+  `TreeViewStateDTO`, `WindowStateDTO`, ...), `State/` with feature-organized
   state.
 - **`.github/workflows/Auto.yml`** (68 lines) for the automated update/push CI.
 - **`Knowledge.dot`** + **`Knowledge.svg`** module dependency graph.

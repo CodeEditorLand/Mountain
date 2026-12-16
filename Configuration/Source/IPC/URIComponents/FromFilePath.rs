@@ -1,6 +1,6 @@
 //! Build a `file://` `URIComponents` from an absolute filesystem path.
 //! Path is emitted verbatim - no percent-encoding, no normalisation -
-//! mirroring what VS Code's `URI.file(…)` readers expect.
+//! mirroring what VS Code's `URI.file(...)` readers expect.
 
 use serde_json::{Value, json};
 

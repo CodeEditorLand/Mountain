@@ -20,7 +20,7 @@ pub struct Struct {
 	/// Identifier of the controller that owns this run.
 	pub ControllerIdentifier:String,
 
-	/// Current lifecycle status (Queued, Running, …).
+	/// Current lifecycle status (Queued, Running, ...).
 	pub Status:TestRunStatus::Enum,
 
 	/// Instant when this run started.

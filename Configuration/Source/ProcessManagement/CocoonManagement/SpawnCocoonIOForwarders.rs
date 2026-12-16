@@ -1,5 +1,5 @@
 //! Spawn background tasks that forward Cocoon's stdout and stderr into
-//! Mountain's dev-log. Tagged lines (`[DEV:<TAG>] …`) are re-emitted under
+//! Mountain's dev-log. Tagged lines (`[DEV:<TAG>] ...`) are re-emitted under
 //! the matching tag; plain lines stay under `cocoon`.
 //!
 //! Uses `tauri::async_runtime::spawn` (not bare `tokio::spawn`) so the tasks

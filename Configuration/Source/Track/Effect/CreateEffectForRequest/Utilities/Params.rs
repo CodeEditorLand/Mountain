@@ -94,7 +94,7 @@ pub fn array_unwrap(p:&Value) -> Value {
 	if p.is_array() { p.get(0).cloned().unwrap_or_default() } else { p.clone() }
 }
 
-/// Extract a URI parameter that may arrive as `[uri]`, `{uri:…}`, or bare.
+/// Extract a URI parameter that may arrive as `[uri]`, `{uri:...}`, or bare.
 pub fn uri_from_params(p:&Value) -> Value {
 	if p.is_array() {
 		p.get(0).cloned().unwrap_or_default()

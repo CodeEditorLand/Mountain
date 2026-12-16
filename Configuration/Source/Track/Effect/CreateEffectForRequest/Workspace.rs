@@ -57,7 +57,7 @@ pub fn CreateEffect<R:Runtime>(
 			crate::effect!(run_time, {
 				// Atom T1: round-trip via Mountain's request/reply plumbing so
 				// the extension's `await
-				// workspace.applyEdit(…)` resolves when Sky has
+				// workspace.applyEdit(...)` resolves when Sky has
 				// actually applied the edit (or refused). Previously a
 				// synthetic `true` returned before the edit
 				// ran, racing listeners that

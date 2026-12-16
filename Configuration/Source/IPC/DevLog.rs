@@ -10,7 +10,7 @@
 //! Layout: every public Fn/Struct lives in its own sibling
 //! file. The two macros (`dev_log!`, `otel_span!`) live here
 //! so `#[macro_export]` puts them at the crate root and the
-//! callsite spelling stays `dev_log!("ipc", "…")`.
+//! callsite spelling stays `dev_log!("ipc", "...")`.
 
 pub mod AliasPath;
 

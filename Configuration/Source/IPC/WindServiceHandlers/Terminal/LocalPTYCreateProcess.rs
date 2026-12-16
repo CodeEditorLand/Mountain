@@ -1,6 +1,6 @@
 //! Wire method: `localPty:createProcess`.
 //! VS Code's `IPtyService.createProcess` is typed `Promise<number>`.
-//! The workbench does `new LocalPty(id, …)` and keys `_ptys` by that integer;
+//! The workbench does `new LocalPty(id, ...)` and keys `_ptys` by that integer;
 //! returning the full `{ id, name, pid }` object causes every subsequent
 //! `_ptys.get(<integer>)` lookup to return `undefined` and xterm to receive
 //! zero bytes. This handler strips down to the integer id.
@@ -33,7 +33,7 @@ pub async fn Fn(
 					// Defensive: if `CreateTerminal` returned without a usable
 					// id (shape drift or
 					// `GetNextTerminalIdentifier` regression),
-					// surface an error so the workbench binds `LocalPty(0, …)`
+					// surface an error so the workbench binds `LocalPty(0, ...)`
 					// and every subsequent `_proxy.input(0, data)` fails
 					// loudly.
 					crate::dev_log!(

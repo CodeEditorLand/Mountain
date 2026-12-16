@@ -85,7 +85,7 @@ use crate::{
 // Per-terminal recent-output buffer. The PTY reader task races SkyBridge's
 // `listen("sky://terminal/data", ...)` install: in the bundled-electron
 // profile, the shell's first prompt + any startup chatter (zsh's MOTD,
-// `direnv` exports, fish's greeting, …) fires within ~50 ms of
+// `direnv` exports, fish's greeting, ...) fires within ~50 ms of
 // `localPty:createProcess` while Sky's bundle is still parsing for ~1500 ms.
 // Without buffering, those bytes vanish and the user sees an empty pane
 // until they type something to coax fresh output. We buffer up to
@@ -462,7 +462,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// the exit-watcher task so the exit log line can correlate with the
 		// spawn log (`[TerminalProvider] localPty:spawn OK id=N pid=M`). Also
 		// surface the actual exit status code - previously discarded via
-		// `let _exit_status = …`, which meant the log could only say "has
+		// `let _exit_status = ...`, which meant the log could only say "has
 		// exited" without distinguishing a clean `exit 0`, `echo hi; exit`
 		// flow from a crash. That distinction is what the BATCH-19 smoke test
 		// needs to confirm the shell really ran and returned.
@@ -579,7 +579,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// synchronously. The workbench's `LocalTerminalBackend.createProcess`
 		// flow is:
 		//   1. await this._proxy.createProcess(...)   // RPC IN-FLIGHT
-		//   2. const pty = new LocalPty(id, …)        // POST-await
+		//   2. const pty = new LocalPty(id, ...)        // POST-await
 		//   3. this._ptys.set(id, pty)                // POST-await
 		// The patched `_connectToDirectProxy` listener for
 		// `_localPtyService.onProcessReady` does

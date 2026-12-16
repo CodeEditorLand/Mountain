@@ -1,5 +1,5 @@
 //! Supplementary startup activation: probe the first workspace folder for
-//! well-known root-level config files (Cargo.toml, package.json, `*.sln`, …)
+//! well-known root-level config files (Cargo.toml, package.json, `*.sln`, ...)
 //! and fire the matching `workspaceContains:` events.
 
 use std::sync::Arc;

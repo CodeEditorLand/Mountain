@@ -47,7 +47,7 @@ pub(crate) async fn Fn(
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
 	// Atom I6: zombie-Cocoon sweep. If a prior Mountain exited without
-	// killing its child (segfault, SIGKILL, debugger detach, …), the stale
+	// killing its child (segfault, SIGKILL, debugger detach, ...), the stale
 	// node process keeps port COCOON_GRPC_PORT bound. The new Mountain's
 	// VineClient then "successfully connects" to the zombie while the
 	// freshly-spawned Cocoon fails to bind with EADDRINUSE, and the whole

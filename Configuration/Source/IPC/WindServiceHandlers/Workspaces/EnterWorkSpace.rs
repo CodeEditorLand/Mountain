@@ -51,7 +51,7 @@ pub async fn Fn(
 		},
 
 		None => {
-			// Plain string argument - may be a `file://…` URI or a raw POSIX
+			// Plain string argument - may be a `file://...` URI or a raw POSIX
 			// path.
 			RawArg.as_str().map(|S| {
 				if S.starts_with("file://") {

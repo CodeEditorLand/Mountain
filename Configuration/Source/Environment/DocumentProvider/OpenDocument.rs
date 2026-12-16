@@ -31,7 +31,7 @@ use serde_json::{Value, json};
 // `Emitter` was previously imported here for the now-replaced
 // direct `.emit(...)` calls; emit is now done via `LogSkyEmit`
 // which carries the trait import internally. `Manager` remains
-// because `.state::<…>()` below depends on it.
+// because `.state::<...>()` below depends on it.
 use tauri::Manager;
 use url::Url;
 

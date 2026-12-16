@@ -371,7 +371,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 
 	// Platform-conventional scratch roots that don't show up in `TMPDIR`
 	// on macOS/Linux. Language servers (ruby-lsp, solargraph, jdtls,
-	// pyright, …) write port-handoff / reporter / socket files under
+	// pyright, ...) write port-handoff / reporter / socket files under
 	// `/tmp/<tool>/` as a matter of course. `/var/folders/.../T/` IS
 	// covered by `TMPDIR` on macOS, but `/tmp` and `/private/tmp` are
 	// the ones extensions actually target. Guarding these under the

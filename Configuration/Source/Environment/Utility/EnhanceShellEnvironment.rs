@@ -1,7 +1,7 @@
 //! macOS / Linux GUI launches (Finder double-click, Dock, Spotlight,
 //! `open <bundle>.app`) hand the app a minimal environment:
 //! `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, no `NVM_DIR`, no `HOMEBREW_PREFIX`,
-//! no `JAVA_HOME`, …
+//! no `JAVA_HOME`, ...
 //!
 //! That breaks every child process Mountain or its extensions spawn:
 //! - Cocoon's `node` binary can't find Homebrew installs (`/opt/homebrew/bin`,

@@ -2,7 +2,7 @@
 //! Inherited by every PTY spawned through `TerminalCreate`. Includes
 //! the keys merged in by `EnhanceShellEnvironment` at boot, so a
 //! Finder-launched `.app` exposes the user's interactive shell PATH
-//! / NVM_DIR / HOMEBREW_PREFIX / … to terminals it spawns.
+//! / NVM_DIR / HOMEBREW_PREFIX / ... to terminals it spawns.
 
 use std::collections::HashMap;
 

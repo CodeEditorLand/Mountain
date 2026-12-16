@@ -1,5 +1,5 @@
 //! `localGit:exec` - arbitrary `git` argv. Used by the Git
-//! extension for commands not on the curated `clone/pull/…`
+//! extension for commands not on the curated `clone/pull/...`
 //! list. Accepts both the modern `{ Arguments, cwd?,
 //! operationID? }` shape and the legacy positional
 //! `(argv: string[], cwd?: string)`.

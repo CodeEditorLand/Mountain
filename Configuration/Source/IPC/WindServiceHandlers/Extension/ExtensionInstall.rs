@@ -134,7 +134,7 @@ pub async fn Fn(
 	// ILocalExtension envelope - matches `ExtensionsGetInstalled`
 	// so VS Code's ExtensionEnablementService merges it into the sidebar.
 	// `location` must carry `$mid: 1` so the renderer's `URI.revive()`
-	// runs; otherwise `resources.joinPath(local.location, …)` hits
+	// runs; otherwise `resources.joinPath(local.location, ...)` hits
 	// `uri.with is not a function`. Routed through `URIFromFilePath` so
 	// the marker never drops off.
 	Ok(json!({

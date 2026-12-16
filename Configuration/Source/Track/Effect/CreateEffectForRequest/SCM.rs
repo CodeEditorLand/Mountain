@@ -113,7 +113,7 @@ pub fn CreateEffect<R:Runtime>(
 		// `vscode.diff` is the canonical command the vscode.git extension
 		// calls when the user clicks a staged or unstaged file in the SCM
 		// sidebar. It receives three positional args:
-		//   [0] leftUri   - the "before" URI  (e.g. git://…?HEAD)
+		//   [0] leftUri   - the "before" URI  (e.g. git://...?HEAD)
 		//   [1] rightUri  - the "after"  URI  (e.g. the working-tree file)
 		//   [2] title     - string label shown in the editor tab
 		//
@@ -123,7 +123,7 @@ pub fn CreateEffect<R:Runtime>(
 		//
 		// We forward the full parameter array to Sky on
 		// `sky://editor/diff` as a round-trip request so the extension's
-		// `await commands.executeCommand("vscode.diff", …)` resolves when
+		// `await commands.executeCommand("vscode.diff", ...)` resolves when
 		// the workbench has actually opened the diff editor.
 		//
 		// `$scm:openDiff` is an older alias emitted by some extension

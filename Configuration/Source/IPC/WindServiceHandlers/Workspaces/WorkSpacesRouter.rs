@@ -123,7 +123,7 @@ pub(crate) async fn route(
 			dev_log!("workspaces", "workspaces:addRecentlyOpened");
 
 			// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
-			// …]`.
+			// ...]`.
 			let Entries:Vec<Value> = Arguments
 				.first()
 				.and_then(|V| V.as_array())

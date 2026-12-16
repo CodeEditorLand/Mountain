@@ -14,7 +14,7 @@
 //!
 //! Each command is a thin shell that validates input and delegates to
 //! the matching `provide_*_impl` in the sibling `Hover` / `CodeActions`
-//! / … modules. Implementation files are `pub(crate)` because callers
+//! / ... modules. Implementation files are `pub(crate)` because callers
 //! outside this directory should go through the wire-bound shells.
 //!
 //! Errors propagate as `Result<Value, String>` with the string sent

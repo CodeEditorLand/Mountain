@@ -75,7 +75,7 @@ use crate::dev_log;
 ///   doesn't blow up the regex parser.
 /// - `isCaseSensitive` (default `false`): controls the regex's case-insensitive
 ///   flag.
-/// - `isWordMatch` (default `false`): wraps the pattern in `\b…\b` via
+/// - `isWordMatch` (default `false`): wraps the pattern in `\b...\b` via
 ///   `RegexMatcherBuilder::word(true)`.
 /// - `isMultiline` (default `false`): toggles `.` matching `\n`.
 #[derive(Deserialize, Debug, Default)]

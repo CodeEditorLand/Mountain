@@ -185,7 +185,7 @@ fn IsTestOnlyExtension(Name:&str) -> bool {
 /// `Lodge` override in case callers remap it.
 /// Everything else - the Mountain build's own `Resources/extensions`,
 /// Sky's `Static/Application/extensions`, the VS Code submodule's
-/// `Dependency/…/extensions` - is treated as built-in.
+/// `Dependency/.../extensions` - is treated as built-in.
 pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	let Normalised = match DirectoryPath.canonicalize() {
 		Ok(Canonical) => Canonical,

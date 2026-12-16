@@ -27,7 +27,7 @@
 //! |--------|------------------|----------------------------------------------------|
 //! | GET    | `/health`        | Layer identity + capability advertisement          |
 //! | GET    | `/layers`        | Discoverability: lists every reachable layer       |
-//! | GET    | `/eval?js=…`     | Eval JS in the renderer; returns parsed JSON       |
+//! | GET    | `/eval?js=...`     | Eval JS in the renderer; returns parsed JSON       |
 //! | POST   | `/execute`       | Body `{js,target?}`; target=`renderer\|iframe:<id>` |
 //! | GET    | `/iframes`       | Walk DOM iframes (src/id/name)                     |
 //! | GET    | `/console`       | Drain the renderer console mirror buffer          |

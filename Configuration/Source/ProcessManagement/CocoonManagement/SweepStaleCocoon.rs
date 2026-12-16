@@ -13,7 +13,7 @@ use crate::dev_log;
 ///   PID. `lsof` is ubiquitous on macOS/Linux and doesn't require root for
 ///   local user-owned processes.
 /// - SIGTERM first, 500ms grace window, then SIGKILL if still alive.
-/// - Logs every step via `dev_log!("cocoon", …)` so the sweep is visible in
+/// - Logs every step via `dev_log!("cocoon", ...)` so the sweep is visible in
 ///   Mountain.dev.log without parsing stderr.
 /// - Best-effort: failures don't abort Mountain boot. A real EADDRINUSE later
 ///   will surface via Cocoon's own bootstrap error.

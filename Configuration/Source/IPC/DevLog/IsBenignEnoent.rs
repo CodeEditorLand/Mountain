@@ -6,9 +6,9 @@
 //! - Per-extension state probes (`globalStorage`, `workspaceStorage`, sqlite
 //!   state files).
 //! - First-run user-config files (`tasks.json`, `mcp.json`, `keybindings.json`,
-//!   …) lazy-created on first write.
+//!   ...) lazy-created on first write.
 //! - `vscode://schemas-associations/` virtual-resource probes.
-//! - External-editor / vim-config detection paths used by "Open With…" pickers.
+//! - External-editor / vim-config detection paths used by "Open With..." pickers.
 //! Implementation detail: `BENIGN_ENOENT_SUBSTRINGS` is read by `Fn` alone, so
 //! it lives here rather than at its own address.
 
