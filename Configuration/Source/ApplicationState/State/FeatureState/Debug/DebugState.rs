@@ -227,9 +227,7 @@ impl DebugState {
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
 	) -> HashMap<String, DebugConfigurationProviderRegistration> {
-		self.DebugConfigurationProviders
-			.range_cloned::<String, _>(..)
-			.collect()
+		self.DebugConfigurationProviders.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets all registered debug adapter descriptor factories.
@@ -256,8 +254,7 @@ impl DebugState {
 	/// Resolves an active session by id. Returns a `Clone` so the caller
 	/// can drop the lock before doing IO with the entry's `StdinSender`.
 	pub fn GetDebugSession(&self, SessionID:&str) -> Option<DebugSessionEntry> {
-		self.DebugSessions
-			.read(SessionID, |_, Session| Session.clone())
+		self.DebugSessions.read(SessionID, |_, Session| Session.clone())
 	}
 
 	/// Removes a session from the registry. Dropping the returned entry's

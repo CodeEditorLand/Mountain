@@ -72,21 +72,17 @@ pub(crate) async fn route(
 				.lock())
 			.clone();
 
-			let GlobalData = (*RunTime
+			let GlobalData = RunTime
 				.Environment
 				.ApplicationState
 				.Configuration
-				.MementoGlobalStorage
-				.lock())
-			.clone();
+				.GetGlobalMemento();
 
-			let WorkSpaceData = (*RunTime
+			let WorkSpaceData = RunTime
 				.Environment
 				.ApplicationState
 				.Configuration
-				.MementoWorkSpaceStorage
-				.lock())
-			.clone();
+				.GetWorkSpaceMemento();
 
 			FlushPendingWrites(
 				GlobalPath,

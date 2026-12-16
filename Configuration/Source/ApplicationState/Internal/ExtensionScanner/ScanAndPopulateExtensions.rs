@@ -59,14 +59,11 @@ pub async fn Fn(
 							let CachedLen = CachedMap.len();
 
 							let PostWriteCount = {
-								let mut Guard = _State
+								_State
 									.ScannedExtensions
-									.ScannedExtensions
-									.lock();
+									.SetAll(CachedMap);
 
-								*Guard = CachedMap;
-
-								Guard.len()
+								_State.ScannedExtensions.Count()
 							};
 
 							dev_log!(
@@ -194,9 +191,8 @@ pub async fn Fn(
 								)> = Vec::new();
 
 								{
-									let mut Guard = ScannedExtensions
-										.ScannedExtensions
-										.lock();
+									let State =
+										&ScannedExtensions.ScannedExtensions;
 
 									for Found in UserResults {
 										for Extension in Found {
@@ -210,7 +206,7 @@ pub async fn Fn(
 											match Identifier.is_empty() {
 												true => {},
 												false => {
-													Guard.insert(
+													let _ = State.insert(
 														Identifier.clone(),
 														Extension.clone(),
 													);
@@ -457,11 +453,9 @@ pub async fn Fn(
 	let AllLen = All.len();
 
 	let PostWriteCount = {
-		let mut Guard = _State.ScannedExtensions.ScannedExtensions.lock();
+		_State.ScannedExtensions.SetAll(All); // move - no clone needed
 
-		*Guard = All; // move - no clone needed
-
-		Guard.len()
+		_State.ScannedExtensions.Count()
 	};
 
 	dev_log!(

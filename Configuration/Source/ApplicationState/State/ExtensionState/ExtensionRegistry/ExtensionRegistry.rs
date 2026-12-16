@@ -107,7 +107,9 @@ impl Registry {
 
 	/// Gets all registered commands.
 	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
-		self.WithCommands(|commands| commands.range_cloned::<String, _>(..).collect())
+		self.WithCommands(|commands| {
+			commands.range_cloned::<String, _>(..).collect()
+		})
 	}
 
 	/// Registers a command.

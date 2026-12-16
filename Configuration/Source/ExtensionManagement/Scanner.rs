@@ -744,41 +744,47 @@ pub fn CollectDefaultConfigurations(
 ) -> Result<Value, Common::Enum> {
 	let mut MergedDefaults = Map::new();
 
-	let Extensions = State.Extension.ScannedExtensions.ScannedExtensions.lock();
+	let mut ScanError = None;
 
-	for Extension in Extensions.values() {
-		match Extension.Contributes.as_ref().and_then(|v| v.as_object()) {
-			Some(contributes) => {
-				match contributes
+	let _ = State
+		.Extension
+		.ScannedExtensions
+		.ScannedExtensions
+		.scan::<String, ()>(.., |_, Extension| {
+			if let Some(contributes) =
+				Extension.Contributes.as_ref().and_then(|v| v.as_object())
+			{
+				if let Some(configuration) = contributes
 					.get("configuration")
 					.and_then(|v| v.as_object())
 				{
-					Some(configuration) => {
-						match configuration
-							.get("properties")
-							.and_then(|v| v.as_object())
+					if let Some(properties) = configuration
+						.get("properties")
+						.and_then(|v| v.as_object())
+					{
+						// NESTED OBJECT HANDLING: Recursively process
+						// configuration properties
+						if let Err(Error) =
+							self::process_configuration_properties(
+								&mut MergedDefaults,
+								"",
+								properties,
+								&mut Vec::new(),
+							)
 						{
-							Some(properties) => {
-								// NESTED OBJECT HANDLING: Recursively process
-								// configuration properties
-								self::process_configuration_properties(
-									&mut MergedDefaults,
-									"",
-									properties,
-									&mut Vec::new(),
-								)?;
-							},
+							ScanError = Some(Error);
 
-							None => {},
+							return std::ops::ControlFlow::Break(());
 						}
-					},
-
-					None => {},
+					}
 				}
-			},
+			}
 
-			None => {},
-		}
+			std::ops::ControlFlow::Continue(())
+		});
+
+	if let Some(Error) = ScanError {
+		return Err(Error);
 	}
 
 	Ok(Value::Object(MergedDefaults))

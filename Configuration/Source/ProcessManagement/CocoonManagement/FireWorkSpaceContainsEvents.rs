@@ -26,20 +26,28 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
 			.collect::<Vec<_>>();
 
-		let Patterns:Vec<String> = AppState
+		let mut Patterns:std::collections::BTreeSet<String> =
+			std::collections::BTreeSet::new();
+
+		let _ = AppState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
-			.lock()
-			.values()
-			.filter_map(|D| D.ActivationEvents.as_ref())
-			.flat_map(|Events| Events.iter())
-			.filter_map(|E| {
-				E.strip_prefix("workspaceContains:").map(str::to_string)
-			})
-			.collect::<std::collections::BTreeSet<_>>()
-			.into_iter()
-			.collect();
+			.scan::<String, ()>(.., |_, D| {
+				if let Some(Events) = D.ActivationEvents.as_ref() {
+					for E in Events.iter() {
+						if let Some(Pattern) =
+							E.strip_prefix("workspaceContains:")
+						{
+							Patterns.insert(Pattern.to_string());
+						}
+					}
+				}
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		let Patterns:Vec<String> = Patterns.into_iter().collect();
 
 		(Folders, Patterns)
 	};

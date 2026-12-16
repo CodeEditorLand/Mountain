@@ -21,33 +21,35 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 
 			let checker = health_checker.lock().await;
 
-			let mut connections = match active_connection.try_lock() {
-				Ok(conns) => conns,
-				Err(_) => continue,
+			let Handle = active_connection.read(&connection_id, |_, Handle| {
+				Handle.clone()
+			});
+
+			let Some(Handle) = Handle else {
+				// The connection has been removed from the pool, stop
+				// monitoring
+				break;
 			};
 
-			match connections.get_mut(&connection_id) {
-				Some(Handle) => {
-					let is_healthy =
-						checker.check_connection_health(Handle).await;
+			let is_healthy = checker.check_connection_health(&Handle).await;
 
-					Handle.update_health(is_healthy);
+			let Updated = active_connection.update(&connection_id, |_, Handle| {
+				Handle.update_health(is_healthy);
 
-					if !Handle.is_healthy() {
-						dev_log!(
-							"ipc",
-							"Connection {} marked as unhealthy (score: {:.1})",
-							Handle.id,
-							Handle.health_score
-						);
-					}
-				},
+				if !Handle.is_healthy() {
+					dev_log!(
+						"ipc",
+						"Connection {} marked as unhealthy (score: {:.1})",
+						Handle.id,
+						Handle.health_score
+					);
+				}
+			});
 
-				None => {
-					// The connection has been removed from the pool, stop
-					// monitoring
-					break;
-				},
+			if Updated.is_none() {
+				// The connection has been removed from the pool, stop
+				// monitoring
+				break;
 			}
 		}
 	});

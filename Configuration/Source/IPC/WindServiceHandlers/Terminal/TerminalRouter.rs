@@ -648,9 +648,7 @@ pub(crate) async fn route(
 					.Feature
 					.Terminals
 					.ActiveTerminals
-					.lock()
-					.get(&TermID)
-					.map(|E| {
+					.update(&TermID, |_, E| {
 						E.lock().CurrentWorkingDirectory =
 							Some(std::path::PathBuf::from(&Cwd));
 					})

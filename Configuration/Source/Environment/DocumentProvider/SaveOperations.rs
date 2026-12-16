@@ -53,41 +53,47 @@ pub(super) async fn save_document(
 ) -> Result<bool, Common::Enum> {
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
-	let (content_bytes, file_path) = {
-		let mut open_documents_guard =
-			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Common::Enum>> =
+		None;
 
-		match open_documents_guard.get_mut(uri.as_str()) {
-			Some(document) => {
-				// For non-file URIs, use temporary file location
-				if uri.scheme() != "file" {
-					dev_log!(
-						"model",
-						"[DocumentProvider] Saving non-file URI '{}' to \
-						 temporary location",
-						uri
-					);
+	environment.ApplicationState.Feature.Documents.OpenDocuments.update(
+		uri.as_str(),
+		|_, document| {
+			// For non-file URIs, use temporary file location
+			if uri.scheme() != "file" {
+				dev_log!(
+					"model",
+					"[DocumentProvider] Saving non-file URI '{}' to \
+					 temporary location",
+					uri
+				);
+			}
+
+			document.IsDirty = false;
+
+			let Content = document.GetText().into_bytes();
+
+			let Path = uri.to_file_path().map_err(|_| {
+				Common::Enum::InvalidArgument {
+					ArgumentName:"URI".into(),
+					Reason:"Cannot convert file URI to path".into(),
 				}
+			});
 
-				document.IsDirty = false;
+			SaveOutcome = Some(Path.map(|Path| (Content, Path)));
+		},
+	);
 
-				(
-					document.GetText().into_bytes(),
-					uri.to_file_path().map_err(|_| {
-						Common::Enum::InvalidArgument {
-							ArgumentName:"URI".into(),
-							Reason:"Cannot convert file URI to path".into(),
-						}
-					})?,
-				)
-			},
+	let (content_bytes, file_path) = match SaveOutcome {
+		Some(Ok(Value)) => Value,
 
-			None => {
-				return Err(Common::Enum::FileSystemNotFound(
-					M!(uri.to_file_path() |> Default),
-				));
-			},
-		}
+		Some(Err(Error)) => return Err(Error),
+
+		None => {
+			return Err(Common::Enum::FileSystemNotFound(
+				M!(uri.to_file_path() |> Default),
+			));
+		},
 	};
 
 	let runtime = environment
@@ -164,18 +170,17 @@ pub(super) async fn save_document_as(
 		}
 	})?;
 
-	let original_content = {
-		let guard =
-			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
-
-		guard.get(original_uri.as_str()).map(|doc| doc.GetText()).ok_or_else(
-			|| {
-				Common::Enum::FileSystemNotFound(PathBuf::from(
-					original_uri.path(),
-				))
-			},
-		)?
-	};
+	let original_content = environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.read(original_uri.as_str(), |_, doc| doc.GetText())
+		.ok_or_else(|| {
+			Common::Enum::FileSystemNotFound(PathBuf::from(
+				original_uri.path(),
+			))
+		})?;
 
 	runtime
 		.Run(WriteFileBytes(
@@ -186,24 +191,27 @@ pub(super) async fn save_document_as(
 		))
 		.await?;
 
-	let new_document_state = {
-		let mut guard =
-			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+	let old_document = environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.remove(original_uri.as_str());
 
-		let old_document = guard.remove(original_uri.as_str());
+	let new_document = DocumentStateDTO::Create(
+		new_uri.clone(),
+		old_document.map(|d| d.LanguageIdentifier),
+		original_content,
+	)?;
 
-		let new_document = DocumentStateDTO::Create(
-			new_uri.clone(),
-			old_document.map(|d| d.LanguageIdentifier),
-			original_content,
-		)?;
+	let new_document_state = new_document.ToDTO()?;
 
-		let dto = new_document.ToDTO()?;
-
-		guard.insert(new_uri.to_string(), new_document);
-
-		dto
-	};
+	let _ = environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.insert(new_uri.to_string(), new_document);
 
 	crate::Environment::DocumentProvider::Notifications::notify_model_removed(
 		environment,
@@ -249,27 +257,31 @@ pub(super) async fn save_all_documents(
 	);
 
 	let uris_to_save:Vec<Url> = {
-		let open_documents_guard =
-			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let mut Uris = Vec::new();
 
-		open_documents_guard
-			.values()
-			.filter(|document| {
+		let _ = environment
+			.ApplicationState
+			.Feature
+			.Documents
+			.OpenDocuments
+			.scan::<String, ()>(.., |_, document| {
 				// Include documents that are dirty
 				if !document.IsDirty {
-					return false;
+					return std::ops::ControlFlow::Continue(());
 				}
 
 				// Include only file-scheme documents unless IncludeUntitled is
 				// true
 				if !include_untitled && document.URI.scheme() != "file" {
-					return false;
+					return std::ops::ControlFlow::Continue(());
 				}
 
-				true
-			})
-			.map(|document| document.URI.clone())
-			.collect()
+				Uris.push(document.URI.clone());
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		Uris
 	};
 
 	let mut results = Vec::with_capacity(uris_to_save.len());

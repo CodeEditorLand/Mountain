@@ -13,12 +13,11 @@ impl ApplicationRunTime {
 			"[ApplicationRunTime] Saving application state..."
 		);
 
-		let GlobalMementoGuard = self
+		let GlobalMemento = self
 			.Environment
 			.ApplicationState
 			.Configuration
-			.MementoGlobalStorage
-			.lock();
+			.GetGlobalMemento();
 
 		let GlobalMementoPath =
 			self.Environment.ApplicationState.GlobalMementoPath.lock().clone();
@@ -38,7 +37,7 @@ impl ApplicationRunTime {
 			None => {},
 		}
 
-		let MementoJSON = serde_json::to_string_pretty(&*GlobalMementoGuard)
+		let MementoJSON = serde_json::to_string_pretty(&GlobalMemento)
 			.map_err(|E| {
 				Common::Enum::SerializationError { Description:E.to_string() }
 			})?;

@@ -41,17 +41,23 @@ pub(super) async fn apply_document_changes(
 	);
 
 	let Outcome = {
-		let mut open_documents_guard =
-			environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+		let mut Outcome = None;
 
-		match open_documents_guard.get_mut(uri.as_str()) {
-			Some(document) => {
-				document.ApplyChanges(
+		environment.ApplicationState.Feature.Documents.OpenDocuments.update(
+			uri.as_str(),
+			|_, document| {
+				Outcome = Some(document.ApplyChanges(
 					new_version_identifier,
 					&changes_dto_collection,
 					is_dirty_after_change,
-				)?
+				));
 			},
+		);
+
+		match Outcome {
+			Some(Ok(Outcome)) => Outcome,
+
+			Some(Err(Error)) => return Err(Error),
 
 			None => {
 				dev_log!(

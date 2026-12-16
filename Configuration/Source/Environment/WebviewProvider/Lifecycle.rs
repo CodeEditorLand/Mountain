@@ -75,10 +75,12 @@ pub(super) async fn create_webview_panel_impl(
 
 	// Store the initial state with lifecycle state
 	{
-		let mut webview_guard =
-			env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
-
-		webview_guard.insert(handle.clone(), state);
+		let _ = env
+			.ApplicationState
+			.Feature
+			.Webviews
+			.ActiveWebviews
+			.insert(handle.clone(), state);
 	}
 
 	// Create a new Tauri window for this webview with security settings.
@@ -178,7 +180,7 @@ pub(super) async fn dispose_webview_panel_impl(
 	}
 
 	// Remove state
-	env.ApplicationState.Feature.Webviews.ActiveWebviews.lock().remove(&handle);
+	env.ApplicationState.Feature.Webviews.ActiveWebviews.remove(&handle);
 
 	// Notify frontend about Webview disposal
 	env.ApplicationHandle
@@ -227,18 +229,13 @@ pub(super) async fn reveal_webview_panel_impl(
 			})?;
 
 			// Update visibility state
-			{
-				let mut webview_guard =
-					env.ApplicationState.Feature.Webviews.ActiveWebviews.lock();
-
-				match webview_guard.get_mut(&handle) {
-					Some(state) => {
-						state.IsVisible = true;
-					},
-
-					None => {},
-				}
-			}
+			env.ApplicationState
+				.Feature
+				.Webviews
+				.ActiveWebviews
+				.update(&handle, |_, state| {
+					state.IsVisible = true;
+				});
 
 			// Emit visibility event
 			env.ApplicationHandle

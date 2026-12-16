@@ -15,21 +15,29 @@ pub(super) async fn get_matching_provider(
 
 	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Common::Enum> {
-	let providers = environment
+	let mut Providers = Vec::new();
+
+	let _ = environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
-		.lock();
+		.scan::<u32, ()>(.., |_, Provider| {
+			Providers.push(Provider.clone());
 
-	let open_documents =
-		environment.ApplicationState.Feature.Documents.OpenDocuments.lock();
+			std::ops::ControlFlow::Continue(())
+		});
 
 	// Derive language: prefer DocumentState record, fall back to URI extension.
-	let LanguageID:String = match open_documents.get(document_uri.as_str()) {
-		Some(Document) => Document.LanguageIdentifier.clone(),
-
-		None => {
+	let LanguageID:String = environment
+		.ApplicationState
+		.Feature
+		.Documents
+		.OpenDocuments
+		.read(document_uri.as_str(), |_, Document| {
+			Document.LanguageIdentifier.clone()
+		})
+		.unwrap_or_else(|| {
 			// Document not yet opened via model:open - infer from file
 			// extension.
 			document_uri
@@ -54,10 +62,9 @@ pub(super) async fn get_matching_provider(
 				})
 				.unwrap_or("plaintext")
 				.to_string()
-		},
-	};
+		});
 
-	for Provider in providers.values() {
+	for Provider in &Providers {
 		if Provider.ProviderType != feature_type {
 			continue;
 		}

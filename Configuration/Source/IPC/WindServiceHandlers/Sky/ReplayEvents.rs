@@ -206,8 +206,7 @@ pub async fn Fn(
 					.unwrap_or_else(|| "git".to_string());
 
 				for (GroupID, ResourceList) in GroupsByID.iter() {
-					let GroupHandle =
-						format!("{}/{}", ProviderHandle, GroupID);
+					let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
 					Payloads.push(serde_json::json!({
 						"scmHandle": *ProviderHandle,

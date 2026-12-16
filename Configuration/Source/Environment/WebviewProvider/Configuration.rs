@@ -55,22 +55,13 @@ pub(super) async fn set_webview_options_impl(
 					})?;
 
 					// Update state
-					{
-						let mut webview_guard = env
-							.ApplicationState
-							.Feature
-							.Webviews
-							.ActiveWebviews
-							.lock();
-
-						match webview_guard.get_mut(&handle) {
-							Some(state) => {
-								state.Title = title.to_string();
-							},
-
-							None => {},
-						}
-					}
+					env.ApplicationState
+						.Feature
+						.Webviews
+						.ActiveWebviews
+						.update(&handle, |_, state| {
+							state.Title = title.to_string();
+						});
 				},
 
 				None => {},

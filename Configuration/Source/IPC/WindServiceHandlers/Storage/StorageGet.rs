@@ -35,7 +35,6 @@ pub async fn Fn(
 		.ApplicationState
 		.Configuration
 		.MementoWorkSpaceStorage
-		.lock()
 		.is_empty()
 	{
 		dev_log!("storage", "get: {} (empty-store short-circuit)", key);

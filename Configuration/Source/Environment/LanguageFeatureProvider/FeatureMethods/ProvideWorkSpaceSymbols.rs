@@ -14,17 +14,25 @@ pub(crate) async fn Fn(
 	// lookup. The provider is registered globally, so we pick the first
 	// WorkspaceSymbol provider.
 	let MatchingRegistration = {
-		let providers = environment
+		let mut Found = None;
+
+		let _ = environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.LanguageProviders
-			.lock();
+			.scan::<u32, ()>(.., |_, Provider| {
+				if Provider.ProviderType == ProviderType::Enum::WorkspaceSymbol
+				{
+					Found = Some(Provider.clone());
 
-		providers
-			.values()
-			.find(|p| p.ProviderType == ProviderType::Enum::WorkspaceSymbol)
-			.cloned()
+					return std::ops::ControlFlow::Break(());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		Found
 	};
 
 	match MatchingRegistration {

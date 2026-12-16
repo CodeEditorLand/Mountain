@@ -37,12 +37,11 @@ pub(super) async fn register_provider(
 		Options:options_dto,
 	};
 
-	environment
+	let _ = environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
-		.lock()
 		.insert(handle, new_registration);
 
 	Ok(handle)
@@ -53,14 +52,14 @@ pub(super) async fn unregister_provider(
 
 	handle:u32,
 ) -> Result<(), Common::Enum> {
-	let mut providers = environment
+	if environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
-		.lock();
-
-	if providers.remove(&handle).is_none() {
+		.remove(&handle)
+		.is_none()
+	{
 		dev_log!(
 			"extensions",
 			"warn: Attempted to unregister non-existent provider handle: {}",
