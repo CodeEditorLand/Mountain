@@ -145,7 +145,7 @@ pub fn CreateEffect<R:Runtime>(
 				};
 
 				match Provider.GetTerminalProcessID(ID).await {
-					Ok(Some(Pid)) => Ok(json!(Pid)),
+					Ok(Some(PID)) => Ok(json!(PID)),
 					Ok(None) => Ok(Value::Null),
 					Err(Error) => Err(Error.to_string()),
 				}

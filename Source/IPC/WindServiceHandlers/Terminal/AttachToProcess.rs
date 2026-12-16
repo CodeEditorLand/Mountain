@@ -51,15 +51,15 @@ pub async fn Fn(
 	// Fetch the PID so the workbench can bind its tooltip + debug adapter.
 	// If the terminal no longer exists the provider returns None.
 	match Provider.GetTerminalProcessID(TerminalID).await {
-		Ok(Some(Pid)) => {
+		Ok(Some(PID)) => {
 			dev_log!(
 				"terminal",
 				"[AttachToProcess] attached id={} pid={}",
 				TerminalID,
-				Pid
+				PID
 			);
 
-			Ok(json!({ "id": TerminalID, "pid": Pid }))
+			Ok(json!({ "id": TerminalID, "pid": PID }))
 		},
 
 		Ok(None) => {

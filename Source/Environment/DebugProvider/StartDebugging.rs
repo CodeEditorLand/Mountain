@@ -133,7 +133,7 @@ pub(crate) async fn Fn(
 
 	match DescriptorType.as_str() {
 		"executable" => {
-			let (Sender, Pid) = super::SpawnExecutableAdapter::Fn(
+			let (Sender, PID) = super::SpawnExecutableAdapter::Fn(
 				Environment,
 				&Descriptor,
 				&SessionID,
@@ -143,7 +143,7 @@ pub(crate) async fn Fn(
 
 			AdapterStdinSender = Some(Sender);
 
-			AdapterChildPID = Pid;
+			AdapterChildPID = PID;
 		},
 
 		"server" => {

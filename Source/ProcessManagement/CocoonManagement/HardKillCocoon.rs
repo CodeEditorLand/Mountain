@@ -8,7 +8,7 @@ pub(crate) async fn Fn() {
 
 	match State.ChildProcess.take() {
 		Some(mut Child) => {
-			let Pid = Child.id().unwrap_or(0);
+			let PID = Child.id().unwrap_or(0);
 
 			match Child.try_wait() {
 				Ok(Some(_Status)) => {
@@ -16,7 +16,7 @@ pub(crate) async fn Fn() {
 						"cocoon",
 						"[CocoonShutdown] Child PID {} already exited; \
 						 clearing handle.",
-						Pid
+						PID
 					);
 				},
 
@@ -25,7 +25,7 @@ pub(crate) async fn Fn() {
 						"cocoon",
 						"[CocoonShutdown] Child PID {} still alive after \
 						 $shutdown; sending SIGKILL.",
-						Pid
+						PID
 					);
 
 					match Child.start_kill() {
@@ -34,7 +34,7 @@ pub(crate) async fn Fn() {
 								"cocoon",
 								"warn: [CocoonShutdown] start_kill failed on \
 								 PID {}: {}",
-								Pid,
+								PID,
 								Error
 							);
 						},
@@ -54,7 +54,7 @@ pub(crate) async fn Fn() {
 					dev_log!(
 						"cocoon",
 						"warn: [CocoonShutdown] try_wait failed on PID {}: {}",
-						Pid,
+						PID,
 						Error
 					);
 				},

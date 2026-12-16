@@ -22,8 +22,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				Ok(O) => {
 					let Pids = String::from_utf8_lossy(&O.stdout);
 
-					for Pid in Pids.split_whitespace() {
-						match Pid.parse::<u32>() {
+					for PID in Pids.split_whitespace() {
+						match PID.parse::<u32>() {
 							Ok(P) => {
 								let _ = tokio::process::Command::new("kill")
 									.args(["-9", &P.to_string()])

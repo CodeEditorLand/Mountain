@@ -22,14 +22,14 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTOs:Vec<Position::Struct> = Request
+	let PositionDTOS:Vec<Position::Struct> = Request
 		.positions
 		.iter()
 		.map(|P| Position::Struct { LineNumber:P.line, Column:P.character })
 		.collect();
 
 	let Forward =
-		Service.environment.ProvideSelectionRanges(DocumentURI, PositionDTOs);
+		Service.environment.ProvideSelectionRanges(DocumentURI, PositionDTOS);
 
 	let Outcome =
 		match Service.RunCancellable("ProvideSelectionRanges", Forward).await {

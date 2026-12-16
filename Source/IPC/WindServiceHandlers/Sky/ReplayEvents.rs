@@ -552,7 +552,7 @@ where
 		let mut Payloads:Vec<Value> = Vec::new();
 
 		for (TerminalID, Arc) in Terminals.iter() {
-			let (Name, Pid) = {
+			let (Name, PID) = {
 				let State = Arc.lock();
 
 				(State.Name.clone(), State.OSProcessIdentifier.unwrap_or(0))
@@ -561,7 +561,7 @@ where
 			Payloads.push(serde_json::json!({
 				"id": *TerminalID,
 				"name": Name,
-				"pid": Pid,
+				"pid": PID,
 			}));
 		}
 

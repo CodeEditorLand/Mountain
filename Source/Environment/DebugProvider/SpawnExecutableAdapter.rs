@@ -87,7 +87,7 @@ pub(crate) async fn Fn(
 		}
 	})?;
 
-	let Pid = Child.id();
+	let PID = Child.id();
 
 	let Stdin = Child.stdin.take().ok_or_else(|| {
 		Common::Enum::IPCError {
@@ -292,9 +292,9 @@ pub(crate) async fn Fn(
 		"[DebugProvider] Spawned executable adapter for session '{}' pid={:?} \
 		 command={:?}",
 		SessionID,
-		Pid,
+		PID,
 		Command
 	);
 
-	Ok((Sender, Pid))
+	Ok((Sender, PID))
 }

@@ -174,9 +174,9 @@ async fn LaunchAndConnectAir(
 		},
 	};
 
-	let AirPid = Child.id();
+	let AirPID = Child.id();
 
-	dev_log!("grpc", "[AirStart] Air spawned successfully (pid={:?})", AirPid);
+	dev_log!("grpc", "[AirStart] Air spawned successfully (pid={:?})", AirPID);
 
 	// Drain Air's stdout/stderr into Mountain's dev log so the user
 	// can diagnose Air-side issues from a single log stream.

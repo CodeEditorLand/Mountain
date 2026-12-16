@@ -45,7 +45,7 @@ pub(crate) async fn Fn(
 		SessionID
 	);
 
-	let TcpStream =
+	let TCPStream =
 		tokio::net::TcpStream::connect(&Addr).await.map_err(|Error| {
 			Common::Enum::IPCError {
 				Description:format!(
@@ -56,7 +56,7 @@ pub(crate) async fn Fn(
 			}
 		})?;
 
-	let (ReadHalf, WriteHalf) = tokio::io::split(TcpStream);
+	let (ReadHalf, WriteHalf) = tokio::io::split(TCPStream);
 
 	let (Sender, mut Receiver) =
 		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();

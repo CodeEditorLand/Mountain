@@ -2063,16 +2063,16 @@ pub async fn mountain_ipc_invoke(
 				// diagnostics display this feeds.
 				let ResidentKB = sysinfo::get_current_pid()
 					.ok()
-					.and_then(|Pid| {
+					.and_then(|PID| {
 						let mut System = sysinfo::System::new();
 
 						System.refresh_processes(
-							sysinfo::ProcessesToUpdate::Some(&[Pid]),
+							sysinfo::ProcessesToUpdate::Some(&[PID]),
 							true,
 						);
 
 						System
-							.process(Pid)
+							.process(PID)
 							.map(|Process| Process.memory() / 1024)
 					})
 					.unwrap_or(0);

@@ -51,7 +51,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 			let Cwd = State.GetWorkingDirectory();
 
-			let Pid = State.OSProcessIdentifier.unwrap_or(0) as u64;
+			let PID = State.OSProcessIdentifier.unwrap_or(0) as u64;
 
 			Some(json!({
 				"id": TerminalID,
@@ -63,7 +63,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 				},
 				"processDetails": {
 					"cwd":   Cwd,
-					"pid":   Pid,
+					"pid":   PID,
 					"title": State.Name,
 				},
 				// False means the orphan-question dialog was NOT shown;

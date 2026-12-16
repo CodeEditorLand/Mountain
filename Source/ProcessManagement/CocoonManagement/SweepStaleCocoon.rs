@@ -110,16 +110,16 @@ fn SweepBlocking(Port:u16) {
 
 	// Guard against self-kill. Mountain currently binds 50051, not Cocoon's
 	// 50052, but belt-and-braces for future refactors.
-	let SelfPid = std::process::id() as i32;
+	let SelfPID = std::process::id() as i32;
 
-	for Pid in Pids {
-		if Pid == SelfPid {
+	for PID in Pids {
+		if PID == SelfPID {
 			dev_log!(
 				"cocoon",
 				"warn: [CocoonSweep] Port {} owned by Mountain itself (PID \
 				 {}); refusing to kill.",
 				Port,
-				Pid
+				PID
 			);
 
 			continue;
@@ -128,17 +128,17 @@ fn SweepBlocking(Port:u16) {
 		dev_log!(
 			"cocoon",
 			"[CocoonSweep] Killing stale PID {} (SIGTERM).",
-			Pid
+			PID
 		);
 
 		let _ =
-			std::process::Command::new("kill").arg(Pid.to_string()).status();
+			std::process::Command::new("kill").arg(PID.to_string()).status();
 
 		std::thread::sleep(Duration::from_millis(500));
 
 		// Recheck - if still alive, escalate.
 		let StillAlive = std::process::Command::new("kill")
-			.args(["-0", &Pid.to_string()])
+			.args(["-0", &PID.to_string()])
 			.status()
 			.map(|S| S.success())
 			.unwrap_or(false);
@@ -147,16 +147,16 @@ fn SweepBlocking(Port:u16) {
 			dev_log!(
 				"cocoon",
 				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",
-				Pid
+				PID
 			);
 
 			let _ = std::process::Command::new("kill")
-				.args(["-9", &Pid.to_string()])
+				.args(["-9", &PID.to_string()])
 				.status();
 
 			std::thread::sleep(Duration::from_millis(200));
 		}
 
-		dev_log!("cocoon", "[CocoonSweep] PID {} reaped.", Pid);
+		dev_log!("cocoon", "[CocoonSweep] PID {} reaped.", PID);
 	}
 }

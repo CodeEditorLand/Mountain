@@ -18,20 +18,20 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = arg_string(&Arguments, 0);
 
 	match TakePID(&OperationID) {
-		Some(Pid) => {
-			dev_log!("git", "[Git] cancel op={} pid={}", OperationID, Pid);
+		Some(PID) => {
+			dev_log!("git", "[Git] cancel op={} pid={}", OperationID, PID);
 
 			#[cfg(unix)]
 			{
 				let _ = std::process::Command::new("kill")
-					.args(["-TERM", &Pid.to_string()])
+					.args(["-TERM", &PID.to_string()])
 					.output();
 			}
 
 			#[cfg(windows)]
 			{
 				let _ = std::process::Command::new("taskkill")
-					.args(["/PID", &Pid.to_string(), "/T", "/F"])
+					.args(["/PID", &PID.to_string(), "/T", "/F"])
 					.output();
 			}
 		},

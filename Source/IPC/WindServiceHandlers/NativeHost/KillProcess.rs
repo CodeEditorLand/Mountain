@@ -11,19 +11,19 @@ use crate::{
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Pid = arg_u64(&Arguments, 0) as u32;
+	let PID = arg_u64(&Arguments, 0) as u32;
 
-	if Pid == 0 {
+	if PID == 0 {
 		return Ok(Value::Null);
 	}
 
-	dev_log!("process", "nativeHost:killProcess pid={}", Pid);
+	dev_log!("process", "nativeHost:killProcess pid={}", PID);
 
 	#[cfg(unix)]
 	{
 		use std::process::Command;
 
-		let _ = Command::new("kill").args(["-9", &Pid.to_string()]).status();
+		let _ = Command::new("kill").args(["-9", &PID.to_string()]).status();
 	}
 
 	#[cfg(windows)]
@@ -31,7 +31,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		use std::process::Command;
 
 		let _ = Command::new("taskkill")
-			.args(["/F", "/PID", &Pid.to_string()])
+			.args(["/F", "/PID", &PID.to_string()])
 			.status();
 	}
 

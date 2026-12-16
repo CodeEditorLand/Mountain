@@ -95,7 +95,7 @@ pub(super) async fn create_webview_panel_impl(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let WebviewUrlParsed = WebviewHostURL
+	let WebViewURLParsed = WebviewHostURL
 		.parse::<url::Url>()
 		.map(tauri::WebviewUrl::External)
 		.unwrap_or_else(|_| tauri::WebviewUrl::App("WebviewHost.html".into()));
@@ -103,7 +103,7 @@ pub(super) async fn create_webview_panel_impl(
 	let _webview_window = WebviewWindowBuilder::new(
 		&env.ApplicationHandle,
 		&handle,
-		WebviewUrlParsed,
+		WebViewURLParsed,
 	)
 	.title(title)
 	.initialization_script(&format!(

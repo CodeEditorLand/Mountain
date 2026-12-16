@@ -286,11 +286,11 @@ static COCOON_PID:std::sync::atomic::AtomicU32 =
 
 /// Return the Cocoon child process's OS PID, or `None` if Cocoon has not
 /// been spawned (or has exited).
-pub fn GetCocoonPid() -> Option<u32> {
+pub fn GetCocoonPID() -> Option<u32> {
 	match COCOON_PID.load(std::sync::atomic::Ordering::Relaxed) {
 		0 => None,
 
-		Pid => Some(Pid),
+		PID => Some(PID),
 	}
 }
 

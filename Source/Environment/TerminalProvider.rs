@@ -466,7 +466,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// exited" without distinguishing a clean `exit 0`, `echo hi; exit`
 		// flow from a crash. That distinction is what the BATCH-19 smoke test
 		// needs to confirm the shell really ran and returned.
-		let PidForExit = ChildProcess.process_id();
+		let PIDForExit = ChildProcess.process_id();
 
 		let EnvironmentClone = self.clone();
 
@@ -486,7 +486,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				"terminal",
 				"[TerminalProvider] Process for terminal ID {} pid={:?} {}",
 				TermIDForExit,
-				PidForExit,
+				PIDForExit,
 				StatusSummary
 			);
 
