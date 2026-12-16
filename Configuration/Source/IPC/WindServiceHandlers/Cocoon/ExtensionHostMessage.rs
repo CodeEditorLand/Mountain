@@ -6,8 +6,6 @@
 use serde_json::Value;
 use tauri::AppHandle;
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val;
-
 pub async fn Fn(
 	_ApplicationHandle:AppHandle,
 
@@ -29,7 +27,7 @@ pub async fn Fn(
 		ByteCount
 	);
 
-	let Payload = arg_val(&Arguments, 0);
+	let Payload = Factory::T!(Valued(Arguments, 0));
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(

@@ -8,7 +8,6 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -26,7 +25,7 @@ pub async fn Fn(
 		})?
 		.to_string();
 
-	let Content = arg_string(&Arguments, 1);
+	let Content = Factory::T!(Owned(Arguments, 1, ""));
 
 	tokio::fs::write(&Path, Content.as_bytes())
 		.await

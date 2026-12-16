@@ -5,8 +5,6 @@
 
 use serde_json::Value;
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val;
-
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	crate::dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
@@ -19,7 +17,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			let Payload = arg_val(&Arguments, 1);
+			let Payload = Factory::T!(Valued(Arguments, 1));
 
 			// Boot-race guard: the renderer can dispatch `cocoon:request`
 			// before Cocoon's gRPC handshake completes. 5000 ms

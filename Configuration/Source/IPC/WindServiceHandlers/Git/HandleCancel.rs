@@ -7,15 +7,12 @@
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::{
-		Git::Shared::TakePID::Fn as TakePID,
-		Utilities::JSONValueHelpers::arg_string,
-	},
+	IPC::WindServiceHandlers::Git::Shared::TakePID::Fn as TakePID,
 	dev_log,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationID = arg_string(&Arguments, 0);
+	let OperationID = Factory::T!(Owned(Arguments, 0, ""));
 
 	match TakePID(&OperationID) {
 		Some(PID) => {

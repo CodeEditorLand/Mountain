@@ -22,7 +22,6 @@ use serde_json::{Value, json};
 use tauri::Manager;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64_or,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -34,7 +33,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let NewPhase = arg_u64_or(&Arguments, 0, 1) as u8;
+	let NewPhase = Factory::T!(Numbered(Arguments, 0, 1)) as u8;
 
 	RunTime
 		.Environment

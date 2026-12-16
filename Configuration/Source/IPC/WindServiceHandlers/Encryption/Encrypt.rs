@@ -12,14 +12,11 @@ use ring::{
 };
 use serde_json::{Value, json};
 
-use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
-	dev_log,
-};
+use crate::{dev_log};
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Plaintext = arg_string(&Arguments, 0);
+	let Plaintext = Factory::T!(Owned(Arguments, 0, ""));
 
 	if Plaintext.is_empty() {
 		return Ok(json!(""));
