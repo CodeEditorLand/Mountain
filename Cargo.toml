@@ -113,28 +113,9 @@ default = [
 	"scm-support",
 	"child-processes",
 	"Development",
-	# Experimental tier flags (Task 02 - High Priority)
-	"TierExtensionScanParallel",
-	"TierFileWatcherLayer4",
-	"TierFindFilesLayer4",
-	"TierGlobNative",
-	"TierFileSystemLayer4",
-	"TierRemoteProcedureCallSharedMemory",
-	# Subsystem feature flags
-	"Terminal",
-	"SCM",
-	"Debug",
-	"LanguageFeatures",
-	"Search",
-	"OutputChannel",
-	"NativeHost",
-	"TreeView",
-	"Storage",
-	"Model",
-	"FileSystem",
-	"Encryption",
-	"Tasks",
-	"Auth",
+	# Tier flags and subsystem features are emitted by Build.rs from the
+	# resolved `.env.Land*` values; keeping them out of `default` makes the
+	# build script the single authority for what compiles in.
 	"ExtensionHost",
 ]
 

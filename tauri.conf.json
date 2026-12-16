@@ -138,7 +138,7 @@
 			"../Sky/Target/index.html": "index.html",
 			"../Sky/Target/product.json": "product.json",
 			"../Worker/Target/Worker.js": "Worker.js",
-			"Proto/Vine.proto": "Mountain/Proto/Vine.proto",
+			"Proto/Vine.proto": "MountainRoute/Proto/Vine.proto",
 			"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
 		},
 		"shortDescription": "",

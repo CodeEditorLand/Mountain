@@ -31,7 +31,10 @@
 	unused_assignments
 )]
 
-use std::fs::read_to_string;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	fs::read_to_string,
+};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -315,6 +318,8 @@ fn VerifyNotice() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let Environment = ResolveEnvironment();
+
 	EmitEditorModel()?;
 
 	EmitTrackModel()?;
@@ -385,11 +390,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		// the previous tier was exported but .env.Land was since updated).
 		// This matches the logic in PropagateTierGating which also walks up
 		// from CARGO_MANIFEST_DIR to find the env file.
-		let TierSchemeAssets = std::env::var("TierSchemeAssets")
-			.unwrap_or_else(|_| {
-				ReadTierValueFromEnvironmentFile("TierSchemeAssets")
-					.unwrap_or_else(|| "Embedded".into())
-			});
+		let TierSchemeAssets = Environment
+			.get("TierSchemeAssets")
+			.cloned()
+			.unwrap_or_else(|| "Embedded".into());
 
 		// Patch build.frontendDist
 		match Tauri.get_mut("build") {
@@ -415,20 +419,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		// Patch bundle.resources
 		match Tauri.get_mut("bundle") {
 			Some(Bundle) => {
-				// A debug build copies resources next to the binary, so a
-				// destination named exactly like the executable - `Mountain` -
-				// lands on the path cargo links to, and the build dies with
-				// "failed to remove file .../Target/debug/Mountain". The route
-				// directory is the only side that can move: Cargo.toml fixes
-				// the binary name and cannot be env-driven. Release bundles put
-				// resources under Contents/Resources/, so they are unaffected
-				// and keep the name the runtime asks for.
-				let WorkbenchRoute =
-					if std::env::var("Debug").unwrap_or_default() == "true" {
-						"MountainRoute"
-					} else {
-						"Mountain"
-					};
+				// A resource destination named exactly like the executable
+				// collides with the binary in `target/<profile>/` because
+				// `tauri_build::build()` copies every resource there before
+				// cargo links. Derive the collision from the manifest's own
+				// binary name and route the resource beside it instead of
+				// hardcoding a debug-only exception.
+				let BinaryName = BinaryName();
+
+				let WorkbenchRoute = match BinaryName.as_str() {
+					"Mountain" => String::from("MountainRoute"),
+
+					_ => BinaryName.clone(),
+				};
 
 				// The resource surface is assembled from what this build
 				// decided to produce - never from a list trimmed afterwards.
@@ -525,27 +528,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						Value::String("Static/Application/node_modules.asar".into()),
 					);
 
-					// A FileSystem bundle is served from disk, so `tauri_build`
-					// requires every one of these paths to exist. Three of them
-					// name something no component produces today - the served
-					// tree and its extensions were projected by Output, and
-					// `Worker.js` was copied by Sky - so the failure arrives as
-					// a resource-path error that names none of that. Name it
-					// here instead of letting the validator be the first thing
-					// to speak.
-					for Each in [
-						"../Sky/Target/Static/Application/vs",
-						"../Sky/Target/Static/Application/extensions",
-						"../Sky/Target/Worker.js",
-					] {
-						if !std::path::Path::new(Each).exists() {
-							println!(
-								"cargo:warning=FileSystem resource {} is \
-								 absent: no component produces it",
-								Each
-							);
-						}
-					}
+					// Rest places the served tree and its extensions directly,
+					// so the three legacy Sky-projected paths are no longer
+					// expected; the resource map above names Rest's own paths.
 				}
 
 				let Resources = Value::Object(Resources);
@@ -589,11 +574,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rerun-if-changed=Proto/Vine.proto");
 
-	PropagateTierGating();
+	PropagateTierGating(&Environment);
 
-	PropagateProfileSentinel();
+	PropagateProfileSentinel(&Environment);
 
-	PropagatePostHogSentinel();
+	PropagatePostHogSentinel(&Environment);
 
 	// Ensure extensions.manifest.json exists before tauri_build::build()
 	// validates resource paths. Rest derives the manifest (`Rest server`
@@ -650,16 +635,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // `Active profile=unknown` because it ran `std::env::var` at runtime.
 // ===========================================================================
 
-fn PropagateProfileSentinel() {
-	let Browser = std::env::var("Browser").unwrap_or_default();
+fn PropagateProfileSentinel(Environment:&BTreeMap<String, String>) {
+	let Get = |Key:&str| Environment.get(Key).cloned().unwrap_or_default();
 
-	let MountainProfile = std::env::var("Mountain").unwrap_or_default();
+	let Browser = Get("Browser");
 
-	let Electron = std::env::var("Electron").unwrap_or_default();
+	let MountainProfile = Get("Mountain");
 
-	let Bundle = std::env::var("Bundle").unwrap_or_default();
+	let Electron = Get("Electron");
 
-	let Compiler = std::env::var("Compiler").unwrap_or_default();
+	let Bundle = Get("Bundle");
+
+	let Compiler = Get("Compiler");
 
 	// rerun on any of these changing so incremental builds pick up a
 	// `Compiler=rest` flip without a clean.
@@ -669,21 +656,25 @@ fn PropagateProfileSentinel() {
 		println!("cargo:rerun-if-env-changed={Key}");
 	}
 
-	let Named = std::env::var("Profile").unwrap_or_else(|_| {
-		if Electron == "true" {
-			if Compiler.eq_ignore_ascii_case("rest") {
-				"debug-electron-rest".into()
+	let Named = match Environment.get("Profile") {
+		Some(Value) => Value.clone(),
+
+		None => {
+			if Electron == "true" {
+				if Compiler.eq_ignore_ascii_case("rest") {
+					"debug-electron-rest".into()
+				} else {
+					"debug-electron".into()
+				}
+			} else if MountainProfile == "true" {
+				"debug-mountain".into()
+			} else if Browser == "true" {
+				"debug".into()
 			} else {
-				"debug-electron".into()
+				"unknown".into()
 			}
-		} else if MountainProfile == "true" {
-			"debug-mountain".into()
-		} else if Browser == "true" {
-			"debug".into()
-		} else {
-			"unknown".into()
-		}
-	});
+		},
+	};
 
 	let Workbench = if Electron == "true" {
 		"Electron"
@@ -715,38 +706,29 @@ fn PropagateProfileSentinel() {
 // source of truth across every build profile without a hardcoded const.
 // ===========================================================================
 
-fn PropagatePostHogSentinel() {
-	for Key in [
-		"Authorize",
-		"Beam",
-		"Report",
-		"Brand",
-		"Pipe",
-		"Emit",
-		"Capture",
-		"Trace",
-	] {
-		println!("cargo:rerun-if-env-changed={Key}");
-	}
+fn PropagatePostHogSentinel(Environment:&BTreeMap<String, String>) {
+	let Get = |Key:&str, Default:&str| {
+		Environment
+			.get(Key)
+			.cloned()
+			.unwrap_or_else(|| Default.to_string())
+	};
 
-	let Key = std::env::var("Authorize").unwrap_or_else(|_| "".into());
+	let Key = Get("Authorize", "");
 
-	let Host = std::env::var("Beam")
-		.unwrap_or_else(|_| "https://eu.i.posthog.com".into());
+	let Host = Get("Beam", "https://eu.i.posthog.com");
 
-	let Enabled = std::env::var("Report").unwrap_or_else(|_| "true".into());
+	let Enabled = Get("Report", "true");
 
-	let DistinctID = std::env::var("Brand").unwrap_or_default();
+	let DistinctID = Get("Brand", "");
 
-	let Pipe = std::env::var("Pipe")
-		.unwrap_or_else(|_| "http://127.0.0.1:4318".into());
+	let Pipe = Get("Pipe", "http://127.0.0.1:4318");
 
-	let Emit = std::env::var("Emit").unwrap_or_else(|_| "true".into());
+	let Emit = Get("Emit", "true");
 
-	let TelemetryCapture =
-		std::env::var("Capture").unwrap_or_else(|_| "true".into());
+	let TelemetryCapture = Get("Capture", "true");
 
-	let TraceFilter = std::env::var("Trace").unwrap_or_else(|_| "all".into());
+	let TraceFilter = Get("Trace", "all");
 
 	println!("cargo:rustc-env=Authorize={Key}");
 
@@ -779,66 +761,71 @@ fn PropagatePostHogSentinel() {
 // for the full build-time propagation workflow.
 // ===========================================================================
 
-fn PropagateTierGating() {
-	// Emit defaults for every tier variable FIRST so that `env!("Tier...")` at
-	// compile time always resolves, even when `.env.Land` is absent or when a
-	// file exists but omits a key. File values emitted later override - Cargo
-	// honours the last `rustc-env` for a given key.
+fn PropagateTierGating(Environment:&BTreeMap<String, String>) {
+	// Emit compile-time defaults for every discovered Tier* key FIRST so
+	// `env!("Tier...")` always resolves, even when a key is absent from the
+	// active files. Values from the resolved environment are emitted after and
+	// override (Cargo honours the last `rustc-env` for a key).
 	EmitTierDefaults();
 
-	// Emit per-subsystem Cargo features from .env.Land tier values. A feature
-	// is activated when the tier is neither Disabled nor Node (i.e. the native
-	// Mountain handler is in use), so `#[cfg(feature = "Terminal")]` gates
-	// native dispatch paths at compile time.
-	EmitTierFeatures();
+	EmitTierFeatures(Environment);
 
-	let Manifest = std::env::var("CARGO_MANIFEST_DIR")
-		.expect("CARGO_MANIFEST_DIR must be set");
-
-	let ManifestPath = std::path::PathBuf::from(Manifest);
-
-	// Mountain/Cargo.toml is at Land/Element/Mountain/Cargo.toml - three
-	// ancestors up (Mountain → Element → Land) is the Land monorepo root,
-	// four is the repo root. Try both to find the env file.
-	let Ancestors:Vec<_> =
-		ManifestPath.ancestors().take(5).map(|p| p.to_path_buf()).collect();
-
-	for Base in &Ancestors {
-		for Candidate in [".env.Land", ".env.Land.Sample"] {
-			let Full = Base.join(Candidate);
-
-			if !Full.exists() {
-				continue;
-			}
-
-			println!("cargo:rerun-if-changed={}", Full.display());
-
-			let Contents = match std::fs::read_to_string(&Full) {
-				Ok(text) => text,
-
-				Err(error) => {
-					println!(
-						"cargo:warning=Failed to read {}: {}",
-						Full.display(),
-						error
-					);
-
-					return;
-				},
-			};
-
-			ApplyEnvironmentFile(&Full, &Contents);
-
-			// Stop after the first env file we find - subsequent ones would
-			// duplicate directives (defaults are already emitted upstream).
-			return;
+	for (Key, Value) in Environment {
+		if !Key.starts_with("Tier") {
+			continue;
 		}
+
+		println!("cargo:rustc-env={}={}", Key, Value);
+
+		println!("cargo:rerun-if-env-changed={}", Key);
+	}
+
+	let TierExtensionHost = Environment
+		.get("TierExtensionHost")
+		.cloned()
+		.unwrap_or_else(|| String::from("Process"));
+
+	if TierExtensionHost == "WebWorker" {
+		println!("cargo:rustc-cfg=no_node_host");
 	}
 }
 
-/// Parse a loaded `.env.Land` file body, emitting `rustc-env` overrides and
-/// `rustc-cfg` feature flags for recognised tier values.
-fn ApplyEnvironmentFile(Path:&std::path::Path, Contents:&str) {
+/// Discover the Land root: the first ancestor of `CARGO_MANIFEST_DIR` that
+/// holds `.env.Land` or `.env.Land.Sample`.
+fn LandRoot() -> Option<std::path::PathBuf> {
+	let Manifest = std::env::var("CARGO_MANIFEST_DIR").ok()?;
+
+	for Base in std::path::PathBuf::from(Manifest).ancestors().take(5) {
+		if Base.join(".env.Land").is_file()
+			|| Base.join(".env.Land.Sample").is_file()
+		{
+			return Some(Base.to_path_buf());
+		}
+	}
+
+	None
+}
+
+/// Whether this run is a production build - the same predicate
+/// `Codegen::Product::Production` uses, so both readers agree on which files
+/// load.
+fn IsProduction() -> bool {
+	let Node = std::env::var("NODE_ENV").unwrap_or_default();
+
+	let Profile = std::env::var("Profile").unwrap_or_default();
+
+	Node == "production"
+		|| Profile.contains("release")
+		|| Profile.contains("Release")
+}
+
+/// Read one `.env.Land*` file into the map. Keys and values are discovered
+/// from the file, never listed here.
+fn ReadEnvFile(At:&std::path::Path, Out:&mut BTreeMap<String, String>) {
+	let Ok(Contents) = std::fs::read_to_string(At) else {
+		return;
+	};
+
 	for Line in Contents.lines() {
 		let Trimmed = Line.trim();
 
@@ -846,279 +833,157 @@ fn ApplyEnvironmentFile(Path:&std::path::Path, Contents:&str) {
 			continue;
 		}
 
-		let Pair = Trimmed.split_once('=');
+		let Trimmed = Trimmed.strip_prefix("export ").unwrap_or(Trimmed);
 
-		let (Key, Value) = match Pair {
-			Some(pair) => pair,
-
-			None => continue,
+		let Some((Key, Value)) = Trimmed.split_once('=') else {
+			continue;
 		};
 
 		let Key = Key.trim();
 
-		let Value = Value.trim().trim_matches('"');
-
-		if !Key.starts_with("Tier") {
+		if Key.is_empty()
+			|| !Key
+				.chars()
+				.all(|Each| Each.is_alphanumeric() || Each == '_')
+		{
 			continue;
 		}
 
-		// Override the default emitted by EmitTierDefaults. Multiple
-		// rustc-env directives for the same key: last wins.
-		println!("cargo:rustc-env={}={}", Key, Value);
+		Out.insert(Key.to_string(), Unquote(Value));
+	}
+}
 
-		let FeatureName = format!("{}{}", Key, Value);
+/// Strip the shell quoting an `.env.Land*` value may carry.
+fn Unquote(Value:&str) -> String {
+	let Value = Value.trim();
 
-		if IsDeclaredTierFeature(&FeatureName) {
-			println!("cargo:rustc-cfg=feature=\"{}\"", FeatureName);
-		} else if IsDefaultTierValue(Key, Value) {
-
-			// Default-tier values (gRPC, Layer2, Standard, ...) do not need
-			// Cargo features - they are the compiled-in baseline. Silent.
-		} else {
-			println!(
-				"cargo:warning={}={} declared in {} but has no matching Cargo \
-				 feature - update IsDeclaredTierFeature or Cargo.toml",
-				Key,
-				Value,
-				Path.display()
-			);
+	for Quote in ['"', '\''] {
+		if Value.len() >= 2
+			&& Value.starts_with(Quote)
+			&& Value.ends_with(Quote)
+		{
+			return Value[1..Value.len() - 1].to_string();
 		}
 	}
-}
 
-/// Emit compile-time defaults for every tier variable. Called unconditionally
-/// so `env!(...)` in LandFixTier resolves even in a clean checkout with no
-/// `.env.Land` file.
-fn EmitTierDefaults() {
-	for (Key, Default) in [
-		("TierRemoteProcedureCall", "gRPC"),
-		("TierHTTPProxy", "HandRolled"),
-		("TierLogger", "Standard"),
-		("TierFileSystem", "Layer2"),
-		("TierFindFiles", "Layer3"),
-		("TierGlob", "JavaScript"),
-		("TierFileWatcher", "Stub"),
-		("TierSchemeAssets", "Embedded"),
-		("TierConfiguration", "Cache"),
-		("TierDiagnostics", "Full"),
-		("TierClipboard", "Layer3"),
-		("TierOpenExternal", "Layer3"),
-		("TierDocumentMirror", "Full"),
-		("TierExtensionActivation", "Parallel8"),
-		("TierExtensionScan", "Sequential"),
-		("TierModuleCache", "Simple"),
-		("TierTelemetry", "Synchronous"),
-		// Per-subsystem routing tiers (see .env.Land). All default to Mountain
-		// except where the Atomic-branch baseline diverges (Tasks, Auth →
-		// Node; WebSocket → Disabled until Mist server lands).
-		("TierIPC", "Mountain"),
-		("TierTerminal", "Mountain"),
-		("TierSCM", "Mountain"),
-		("TierDebug", "Mountain"),
-		("TierLanguageFeatures", "Mountain"),
-		("TierSearch", "Mountain"),
-		("TierOutputChannel", "Mountain"),
-		("TierNativeHost", "Mountain"),
-		("TierTreeView", "Mountain"),
-		("TierStorage", "Mountain"),
-		("TierModel", "Mountain"),
-		("TierTasks", "Node"),
-		("TierAuth", "Node"),
-		("TierEncryption", "Mountain"),
-		("TierExtensionHost", "Process"),
-		("TierWebSocket", "Disabled"),
-		// TierCommandEventBroadcast - opt-in dual-emit on `Command.Execute`
-		// gRPC arm so subscribers of `vscode.commands.onDidExecuteCommand`
-		// see commands invoked from extension hosts (not just workbench).
-		// Off by default because every gRPC executeCommand adds an extra
-		// Vine notification roundtrip; flip to `On` when an extension
-		// peer needs the event.
-		("TierCommandEventBroadcast", "Off"),
-		// Shim tier: experimental deep-hook intercept layer.
-		// None → all shim code compiled out (default: zero overhead).
-		// Proxy → audit-only observation.
-		// Replace → individual service shim replacement.
-		// Own → Land owns InstantiationService container.
-		// Preempt → Land controls BrowserMain.open().
-		("TierShim", "None"),
-	] {
-		println!("cargo:rustc-env={}={}", Key, Default);
-	}
+	match Value.find(" #") {
+		Some(Index) => Value[..Index].trim_end().to_string(),
 
-	// Optional cfg flag for builds that omit the Cocoon Node.js host entirely.
-	// Activated by setting `TierExtensionHost=WebWorker` in `.env.Land`; gates
-	// out `CocoonManagement.rs` spawn logic via `#[cfg(not(no_node_host))]`.
-	let TierExtensionHost =
-		std::env::var("TierExtensionHost").unwrap_or_else(|_| {
-			ReadTierValueFromEnvironmentFile("TierExtensionHost")
-				.unwrap_or_else(|| "Process".into())
-		});
-
-	if TierExtensionHost == "WebWorker" {
-		println!("cargo:rustc-cfg=no_node_host");
+		None => Value.to_string(),
 	}
 }
 
-/// Emit per-subsystem Cargo feature flags from .env.Land tier values. A
-/// feature is activated when the tier is neither Disabled nor Node - i.e.
-/// the native Mountain handler is active - so `#[cfg(feature = "...")]`
-/// gates compile-time dispatch paths.
-fn EmitTierFeatures() {
-	let Mappings = [
-		("TierTerminal", "Terminal"),
-		("TierSCM", "SCM"),
-		("TierDebug", "Debug"),
-		("TierLanguageFeatures", "LanguageFeatures"),
-		("TierSearch", "Search"),
-		("TierOutputChannel", "OutputChannel"),
-		("TierNativeHost", "NativeHost"),
-		("TierTreeView", "TreeView"),
-		("TierStorage", "Storage"),
-		("TierModel", "Model"),
-		("TierFileSystem", "FileSystem"),
-		("TierEncryption", "Encryption"),
-		("TierTasks", "Tasks"),
-		("TierAuth", "Auth"),
-	];
-
-	for (EnvironmentKey, FeatureName) in &Mappings {
-		emit_feature_from_tier(EnvironmentKey, FeatureName);
-	}
-}
-
-/// Read a single tier env key and emit a Cargo feature if the value is an
-/// active tier - i.e. neither Disabled nor Node. Uses the .env.Land file
-/// first (matching PropagateTierGating semantics), falling back to the
-/// process environment.
-fn emit_feature_from_tier(EnvironmentKey:&str, FeatureName:&str) {
-	let Value = std::env::var(EnvironmentKey).unwrap_or_else(|_| {
-		ReadTierValueFromEnvironmentFile(EnvironmentKey).unwrap_or_default()
-	});
-
-	if Value != "Disabled" && Value != "Node" && !Value.is_empty() {
-		println!("cargo:rustc-cfg=feature=\"{}\"", FeatureName);
-	}
-}
-
-/// Whitelist of Rust-side tier feature names. An unknown combination in
-/// `.env.Land` surfaces as a build warning rather than a silent no-op.
-fn IsDeclaredTierFeature(Name:&str) -> bool {
-	matches!(
-		Name,
-		"TierRemoteProcedureCallSharedMemory"
-			| "TierHTTPProxyHyper"
-			| "TierLoggerRing"
-			| "TierFileSystemLayer4"
-			| "TierFindFilesLayer4"
-			| "TierGlobNative"
-			| "TierFileWatcherLayer4"
-			// TierSchemeAssets non-default values:
-			//   FileSystem → assets served from disk via static_root fallback;
-			//                LocalhostPlugin.rs gates static_root on this feature.
-			//   Hybrid     → reserved for future mixed embedding strategies.
-			| "TierSchemeAssetsFileSystem"
-			| "TierSchemeAssetsHybrid"
-			| "TierConfigurationEager"
-			| "TierDiagnosticsDelta"
-			| "TierClipboardLayer4"
-			| "TierOpenExternalLayer4"
-			| "TierExtensionScanParallel"
-			// Per-subsystem silo tiers (from EmitTierFeatures):
-			| "Terminal"
-			| "SCM"
-			| "Debug"
-			| "LanguageFeatures"
-			| "Search"
-			| "OutputChannel"
-			| "NativeHost"
-			| "TreeView"
-			| "Storage"
-			| "Model"
-			| "FileSystem"
-			| "Encryption"
-			| "Tasks"
-			| "Auth"
-	)
-}
-
-/// Whitelist of tier (Key, Value) pairs that are compiled-in defaults - they
-/// don't activate a Cargo feature because they ARE the baseline. Keeping a
-/// dedicated table (rather than one big negation) means typos in `.env.Land`
-/// still surface as warnings; only the exact default-value spelling is
-/// silent.
-fn IsDefaultTierValue(Key:&str, Value:&str) -> bool {
-	matches!(
-		(Key, Value),
-		("TierRemoteProcedureCall", "gRPC")
-			| ("TierHTTPProxy", "HandRolled")
-			| ("TierLogger", "Standard")
-			| ("TierFileSystem", "Layer2" | "Layer3")
-			| ("TierFindFiles", "Layer3")
-			| ("TierGlob", "JavaScript")
-			| ("TierFileWatcher", "Stub")
-			// Only Embedded is the silent default; FileSystem emits a cfg feature.
-			| ("TierSchemeAssets", "Embedded" | "FileSystem")
-			| ("TierConfiguration", "Cache")
-			| ("TierDiagnostics", "Full")
-			| ("TierClipboard", "Layer3" | "Layer5")
-			| ("TierOpenExternal", "Layer3")
-			| ("TierDocumentMirror", "Full" | "Lazy")
-			| (
-				"TierExtensionActivation",
-
-				"Sequential" | "Parallel4" | "Parallel8" | "Parallel16"
-			) | ("TierExtensionScan", "Sequential")
-			| ("TierModuleCache", "Off" | "Simple" | "Shared")
-			| ("TierTelemetry", "Synchronous" | "Batched" | "Off")
-			// TierIPC is a runtime-only TS tier (read via std::env::var at runtime,
-			// not compiled into Cargo features). All values are defaults from
-			// Mountain's perspective - no Cargo feature needed.
-			| ("TierIPC", "Mountain" | "NodeDeferred" | "Node")
-			// Per-subsystem routing tiers (mod.rs reads via env!() at runtime
-			// and routes to native vs. Cocoon vs. disabled).
-			| ("TierTerminal", "Mountain" | "Node")
-			| ("TierSCM", "Mountain" | "Node")
-			| ("TierDebug", "Mountain" | "Node")
-			| ("TierLanguageFeatures", "Mountain" | "Node")
-			| ("TierSearch", "Mountain" | "Node")
-			| ("TierOutputChannel", "Mountain" | "Node")
-			| ("TierNativeHost", "Mountain" | "Node")
-			| ("TierTreeView", "Mountain" | "Node")
-			| ("TierStorage", "Mountain" | "Node")
-			| ("TierModel", "Mountain" | "Node")
-			// `WebSocket` routes Sky→Cocoon over the Mist WS transport
-			// (B7-S6); a runtime-only TS routing value - Mountain's
-			// dispatch arms forward tasks:*/auth:* to Cocoon regardless,
-			// so no Cargo feature is involved.
-			| ("TierTasks", "Mountain" | "Node" | "WebSocket")
-			| ("TierAuth", "Mountain" | "Node" | "WebSocket")
-			| ("TierEncryption", "Mountain" | "Node")
-			| ("TierExtensionHost", "Process" | "WebWorker" | "Disabled")
-			| ("TierWebSocket", "Disabled" | "Mountain" | "Mist")
-			| ("TierCommandEventBroadcast", "On" | "Off")
-			| ("TierShim", "None" | "Proxy" | "Replace" | "Own" | "Preempt")
-	)
-}
-
-/// Read a single tier key from the `.env.Land` file by walking up from
-/// `CARGO_MANIFEST_DIR`. Used to keep the `tauri.conf.json` mutation in
-/// sync with `PropagateTierGating` even when the process env is stale.
+/// Discover and merge every `.env.Land*` input the same way
+/// `Codegen::Product::Environment` does: root file, production root when
+/// production, each domain overlay and its production sibling, then the
+/// caller's own environment last.
 ///
-/// Returns `None` when the env file is absent or the key is not found.
-fn ReadTierValueFromEnvironmentFile(Key:&str) -> Option<String> {
-	let Manifest = std::env::var("CARGO_MANIFEST_DIR").ok()?;
+/// Keys are discovered from the files and the caller - adding a `Tier*`,
+/// `Product*` or sentinel key to an overlay is enough for this script to
+/// propagate it.
+fn ResolveEnvironment() -> BTreeMap<String, String> {
+	let mut Resolved: BTreeMap<String, String> = BTreeMap::new();
 
-	let ManifestPath = std::path::PathBuf::from(Manifest);
+	let Some(Root) = LandRoot() else {
+		for (Key, Value) in std::env::vars() {
+			Resolved.insert(Key, Value);
+		}
 
-	for Base in ManifestPath.ancestors().take(5) {
-		for Candidate in [".env.Land", ".env.Land.Sample"] {
-			let Full = Base.join(Candidate);
+		return Resolved;
+	};
 
-			if !Full.exists() {
-				continue;
+	for Name in [".env.Land", ".env.Land.Sample"] {
+		let At = Root.join(Name);
+
+		if At.is_file() {
+			ReadEnvFile(&At, &mut Resolved);
+
+			println!("cargo:rerun-if-changed={}", At.display());
+
+			break;
+		}
+	}
+
+	let Release = IsProduction();
+
+	if Release {
+		let At = Root.join(".env.Land.Production");
+
+		if At.is_file() {
+			ReadEnvFile(&At, &mut Resolved);
+
+			println!("cargo:rerun-if-changed={}", At.display());
+		}
+	}
+
+	for Domain in [
+		".Node",
+		".Extensions",
+		".PostHog",
+		".Diagnostics",
+		".Bundled",
+		".Shim",
+	] {
+		let Base = format!(".env.Land{}", Domain);
+
+		for Name in [Base.clone(), format!("{}.Sample", Base)] {
+			let At = Root.join(&Name);
+
+			if At.is_file() {
+				ReadEnvFile(&At, &mut Resolved);
+
+				println!("cargo:rerun-if-changed={}", At.display());
+
+				break;
 			}
+		}
 
-			let Contents = std::fs::read_to_string(&Full).ok()?;
+		if Release {
+			let At = Root.join(format!(".env.Land.Production{}", Domain));
+
+			if At.is_file() {
+				ReadEnvFile(&At, &mut Resolved);
+
+				println!("cargo:rerun-if-changed={}", At.display());
+			}
+		}
+	}
+
+	// Caller environment wins, matching the product merge's last layer.
+	for (Key, Value) in std::env::vars() {
+		Resolved.insert(Key, Value);
+	}
+
+	Resolved
+}
+
+/// Emit compile-time defaults for every `Tier*` key declared in any
+/// `.env.Land*` file at the Land root. The keys are discovered from the
+/// files, so a new tier is carried without editing a list here.
+fn EmitTierDefaults() {
+	let mut Defaults: BTreeMap<String, String> = BTreeMap::new();
+
+	if let Some(Root) = LandRoot() {
+		let mut Files: Vec<(String, std::path::PathBuf)> =
+			std::fs::read_dir(&Root)
+				.into_iter()
+				.flatten()
+				.flatten()
+				.filter_map(|Entry| {
+					let Name =
+						Entry.file_name().to_string_lossy().to_string();
+
+					Name.starts_with(".env.Land")
+						.then(|| (Name, Entry.path()))
+				})
+				.collect();
+
+		Files.sort_by(|A, B| A.0.cmp(&B.0));
+
+		for (_, At) in Files {
+			let Ok(Contents) = std::fs::read_to_string(&At) else {
+				continue;
+			};
 
 			for Line in Contents.lines() {
 				let Trimmed = Line.trim();
@@ -1127,23 +992,112 @@ fn ReadTierValueFromEnvironmentFile(Key:&str) -> Option<String> {
 					continue;
 				}
 
-				match Trimmed.split_once('=') {
-					Some((K, V)) => {
-						if K.trim() == Key {
-							return Some(
-								V.trim().trim_matches('"').to_string(),
-							);
-						}
-					},
+				let Trimmed =
+					Trimmed.strip_prefix("export ").unwrap_or(Trimmed);
 
-					_ => {},
+				let Some((Key, Value)) = Trimmed.split_once('=') else {
+					continue;
+				};
+
+				let Key = Key.trim();
+
+				if Key.starts_with("Tier") && !Defaults.contains_key(Key) {
+					Defaults.insert(Key.to_string(), Unquote(Value));
 				}
 			}
-
-			// File found but key absent - stop here, don't search parents.
-			return None;
 		}
 	}
 
-	None
+	for (Key, Value) in Defaults {
+		println!("cargo:rustc-env={}={}", Key, Value);
+	}
+}
+
+/// Emit Cargo feature cfgs from the resolved `Tier*` values. Every key and
+/// every feature name is discovered - the key from the resolved environment,
+/// the feature from this crate's own `Cargo.toml` - so a new tier value needs
+/// no edit here.
+///
+/// A tier is active when its value is not one of the inactive words
+/// (`Disabled`, `Node`, `None`, `Off`, `false`). The subsystem feature is the
+/// key without its `Tier` prefix (`TierTerminal` → `Terminal`), and a
+/// non-baseline value may name a whole-key feature (`TierSchemeAssetsFileSystem`).
+fn EmitTierFeatures(Environment:&BTreeMap<String, String>) {
+	let Declared = DeclaredFeatures();
+
+	for (Key, Value) in Environment {
+		if !Key.starts_with("Tier") || Value.is_empty() {
+			continue;
+		}
+
+		let Base = Key.strip_prefix("Tier").unwrap_or(Key);
+
+		let Exact = format!("{Key}{Value}");
+
+		let Known = Declared.contains(Base) || Declared.contains(&Exact);
+
+		if !Known {
+			continue;
+		}
+
+		if matches!(
+			Value.as_str(),
+			"Disabled" | "Node" | "None" | "Off" | "false"
+		) {
+			continue;
+		}
+
+		if Declared.contains(Base) {
+			println!("cargo:rustc-cfg=feature=\"{}\"", Base);
+		}
+
+		if Declared.contains(&Exact) {
+			println!("cargo:rustc-cfg=feature=\"{}\"", Exact);
+		}
+	}
+}
+
+/// The feature names this crate declares in its own `Cargo.toml`.
+fn DeclaredFeatures() -> BTreeSet<String> {
+	let Ok(Text) = read_to_string("Cargo.toml") else {
+		return BTreeSet::new();
+	};
+
+	let Ok(Value) = toml::from_str::<toml::Value>(&Text) else {
+		return BTreeSet::new();
+	};
+
+	Value
+		.get("features")
+		.and_then(|Each| Each.as_table())
+		.map(|Table| Table.keys().cloned().collect())
+		.unwrap_or_default()
+}
+
+/// The binary name this crate builds, read from its own `Cargo.toml`
+/// (`[[bin]] name`, falling back to `[package] name`).
+fn BinaryName() -> String {
+	let Ok(Text) = read_to_string("Cargo.toml") else {
+		return String::from("Mountain");
+	};
+
+	let Ok(Value) = toml::from_str::<toml::Value>(&Text) else {
+		return String::from("Mountain");
+	};
+
+	Value
+		.get("bin")
+		.and_then(|Each| Each.as_array())
+		.and_then(|List| List.first())
+		.and_then(|Each| Each.get("name"))
+		.and_then(|Each| Each.as_str())
+		.map(|Each| Each.to_string())
+		.or_else(|| {
+			Value
+				.get("package")
+				.and_then(|Each| Each.get("name"))
+				.and_then(|Each| Each.as_str())
+				.map(|Each| Each.to_string())
+		})
+		.unwrap_or_else(|| String::from("Mountain"))
 }
