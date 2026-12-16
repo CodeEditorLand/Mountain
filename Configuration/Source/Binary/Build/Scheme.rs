@@ -32,6 +32,7 @@
 //! - CORS headers set appropriately for cross-origin requests
 //! - Request validation and sanitization
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	panic::{AssertUnwindSafe, catch_unwind},
@@ -281,7 +282,7 @@ fn build_error_response(status:u16, message:&str) -> Response<Vec<u8>> {
 		.status(status)
 		.header("Content-Type", "application/json")
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
-		.body(serde_json::to_vec(&body).unwrap_or_default())
+		.body(T!(serde_json::to_vec(&body) |> Default))
 		.unwrap_or_else(|_| {
 			Builder::new().status(500).body(Vec::new()).unwrap()
 		})

@@ -5,6 +5,7 @@
 //!
 //! Arguments\[0\] = the numeric token string returned by `file:watch`.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::FileSystem::{Watcher, Watcher::Trait as _};
@@ -17,7 +18,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Token = Arguments
+	let Token = T!(Arguments
 		.first()
 		.and_then(|V| {
 			// Handle both numeric and string tokens.
@@ -25,7 +26,7 @@ pub async fn Fn(
 				.map(str::to_owned)
 				.or_else(|| V.as_u64().map(|N| N.to_string()))
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	if Token.is_empty() {
 		return Ok(Value::Null);

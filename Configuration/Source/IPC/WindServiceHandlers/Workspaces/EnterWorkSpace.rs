@@ -7,6 +7,7 @@
 //! sidebar and title. Relative folder paths resolve against the
 //! directory containing the `.code-workspace` file.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -78,8 +79,7 @@ pub async fn Fn(
 
 					match Parsed {
 						Ok(Workspace) => {
-							let Folders:Vec<WorkSpaceFolderStateDTO> =
-								Workspace
+							let Folders:Vec<WorkSpaceFolderStateDTO> = T!(Workspace
 									.get("folders")
 									.and_then(|V| V.as_array())
 									.map(|Array| {
@@ -139,7 +139,7 @@ pub async fn Fn(
 											})
 											.collect()
 									})
-									.unwrap_or_default();
+									|> Default);
 
 							let State = &RunTime.Environment.ApplicationState;
 

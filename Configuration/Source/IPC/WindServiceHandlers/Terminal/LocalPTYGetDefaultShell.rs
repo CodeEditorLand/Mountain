@@ -4,6 +4,7 @@
 //! Terminal" command and by extensions that spawn unparented
 //! shells.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 pub async fn Fn() -> Result<Value, String> {
@@ -29,7 +30,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 		let PwshPath = format!(
 			"{}\\PowerShell\\7\\pwsh.exe",
-			std::env::var("ProgramFiles").unwrap_or_default()
+			T!(std::env::var("ProgramFiles") |> Default)
 		);
 
 		if std::path::Path::new(&PwshPath).exists() {

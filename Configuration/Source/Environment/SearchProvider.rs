@@ -670,7 +670,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 		}
 
 		let FinalMatches =
-			AllMatches.lock().unwrap_or_else(|e| e.into_inner()).clone();
+			T!(Locked(AllMatches)).clone();
 
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();

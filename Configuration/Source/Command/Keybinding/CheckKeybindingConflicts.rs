@@ -10,6 +10,7 @@
 //! whether a clause exists, and `keybinding:resolve` settles which one
 //! actually fires in a given context.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -40,14 +41,14 @@ pub async fn CheckKeybindingConflicts(
 	let Provider:Arc<dyn Keybinding::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let Rules = Provider
+	let Rules = T!(Provider
 		.GetResolvedKeybinding()
 		.await
-		.map_err(|Error| Error.to_string())?;
+		|> Text)?;
 
 	let Normalized = WhenClause::NormalizeKeyExpression(&Keybinding);
 
-	let Conflicts:Vec<Value> = Rules
+	let Conflicts:Vec<Value> = T!(Rules
 		.as_array()
 		.map(|All| {
 			All.iter()
@@ -67,7 +68,7 @@ pub async fn CheckKeybindingConflicts(
 				})
 				.collect()
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	Ok(json!({ "conflicts": Conflicts }))
 }

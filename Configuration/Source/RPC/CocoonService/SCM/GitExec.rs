@@ -1,6 +1,7 @@
 //! Spawn `git` with the requested args inside `repository_path` (or cwd
 //! if unset). stdout lines are returned verbatim; stderr lines are
 //! prefixed with `stderr: ` so the extension can differentiate.
+use FactoryMacro::T;
 use tonic::{Response, Status};
 use ::Vine::Generated::{GitExecRequest, GitExecResponse};
 
@@ -24,7 +25,7 @@ pub async fn Fn(
 	);
 
 	let WorkingDirectory = match Request.repository_path.is_empty() {
-		true => std::env::current_dir().unwrap_or_default(),
+		true => T!(std::env::current_dir() |> Default),
 
 		false => std::path::PathBuf::from(&Request.repository_path),
 	};

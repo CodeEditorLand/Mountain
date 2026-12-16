@@ -28,6 +28,7 @@
 //! - Entries whose `shellLaunchConfig.executable` is empty are skipped to avoid
 //!   spawning a headless PTY that would immediately exit.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
@@ -111,11 +112,11 @@ pub async fn Fn(
 			.unwrap_or("terminal")
 			.to_string();
 
-		let ShellArgs:Vec<Value> = Config
+		let ShellArgs:Vec<Value> = T!(Config
 			.get("args")
 			.and_then(Value::as_array)
 			.cloned()
-			.unwrap_or_default();
+			|> Default);
 
 		let Options = json!({
 			"shellPath": Executable,

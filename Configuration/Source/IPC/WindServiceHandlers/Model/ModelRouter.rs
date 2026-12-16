@@ -1,5 +1,6 @@
 //! Model + textFile command router.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -71,11 +72,7 @@ pub(crate) async fn route(
 
 		// relay open intent to Sky so Monaco loads the document
 		"text:open" | "workspace:openTextDocument" => {
-			let URIStr = (Arguments)
-				.get(0)
-				.and_then(::serde_json::Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let URIStr = T!(Texted(Arguments, 0, "")).to_string();
 
 			if !URIStr.is_empty() {
 				let _ = ApplicationHandle.emit(

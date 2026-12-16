@@ -8,6 +8,7 @@
 //! `LanguageProviders::Dispatch` after a single prefix check; the
 //! fire-and-forget Sky-emit handlers resolve through a `Lazy<HashMap>`
 //! lookup; only the handful of async arms remain in a `match`.
+use FactoryMacro::T;
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
@@ -186,7 +187,7 @@ pub async fn Fn(
 				.unwrap_or("")
 				.replace("file://", "");
 
-			let Content:Vec<u8> = Params
+			let Content:Vec<u8> = T!(Params
 				.get("content")
 				.and_then(|V| V.as_array())
 				.map(|A| {
@@ -194,7 +195,7 @@ pub async fn Fn(
 						.filter_map(|B| B.as_u64().map(|N| N as u8))
 						.collect()
 				})
-				.unwrap_or_default();
+				|> Default);
 
 			let _ = tokio::fs::write(&URI, &Content).await;
 		},

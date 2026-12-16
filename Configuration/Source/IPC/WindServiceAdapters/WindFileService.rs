@@ -1,6 +1,7 @@
 //! Wind-shaped file service: read / write / stat over the
 //! injected `FileSystemReader` / `FileSystemWriter` traits.
 
+use FactoryMacro::T;
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
@@ -25,10 +26,10 @@ impl Struct {
 	}
 
 	pub async fn read_file(&self, path:String) -> Result<Vec<u8>, String> {
-		self.reader
+		T!(self.reader
 			.ReadFile(&PathBuf::from(path))
 			.await
-			.map_err(|e| e.to_string())
+			|> Text)
 	}
 
 	pub async fn write_file(

@@ -2,6 +2,7 @@
 //! Wind's storage-debug surfaces and by extensions iterating
 //! the global storage namespace.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{Storage, Storage::Provider::Trait as _};
@@ -16,10 +17,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.await
 		.map_err(|Error| format!("storage:keys failed: {}", Error))?;
 
-	let Keys:Vec<String> = Storage
+	let Keys:Vec<String> = T!(Storage
 		.as_object()
 		.map(|O| O.keys().cloned().collect())
-		.unwrap_or_default();
+		|> Default);
 
 	Ok(json!(Keys))
 }

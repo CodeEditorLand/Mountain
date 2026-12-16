@@ -12,6 +12,7 @@
 //!   is returned; the two slice emits only log.
 //! - A stale snapshot: the emit reads the values it just refreshed.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 use tauri::Emitter;
@@ -44,10 +45,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 		health_status:HealthStatus.clone(),
 
-		timestamp:SystemTime::now()
+		timestamp:T!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis() as u64,
+			|> Map(|Each| Each.as_millis() as u64)
+			|> Default),
 	};
 
 	match Reporter

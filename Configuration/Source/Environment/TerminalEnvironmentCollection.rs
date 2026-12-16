@@ -22,6 +22,7 @@
 //! point in the Tauri+PTY world; the upstream `applyAtShellIntegration`
 //! second-chance hook is irrelevant when we already control the spawn.
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
@@ -211,7 +212,7 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 	for (_ExtID, Collection) in Snapshot {
 		for Mut in Collection.Mutators.values() {
 			let Inherited =
-				Environment.get(&Mut.Variable).cloned().unwrap_or_default();
+				T!(Environment.get(&Mut.Variable).cloned() |> Default);
 
 			let Next = match Mut.Kind {
 				MutatorType::Replace => Mut.Value.clone(),

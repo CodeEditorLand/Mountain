@@ -15,6 +15,7 @@
 //! - `ClearSettingsFileCache` - invalidates the parse cache; called by
 //!   `UpdateValue` after any write so the next read sees fresh content.
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -184,7 +185,7 @@ pub async fn Fn(
 
 	// A true deep merge is required here. The merge order matches the cascade:
 	// Default (base) → User (overrides default) → Workspace (overrides user)
-	let mut merged = default_config.as_object().cloned().unwrap_or_default();
+	let mut merged = T!(default_config.as_object().cloned() |> Default);
 
 	match user_config.as_object() {
 		Some(user_map) => {

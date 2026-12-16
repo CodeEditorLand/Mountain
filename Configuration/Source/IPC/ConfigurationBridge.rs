@@ -489,7 +489,7 @@ impl ConfigurationBridge {
 			"platform": wind_config.platform,
 			"arch": wind_config.arch,
 			"zoom_level": wind_config.zoom_level.unwrap_or(0.0),
-			"backup_path": wind_config.backup_path.unwrap_or_default(),
+			"backup_path": T!(wind_config.backup_path |> Default),
 			"home_dir": wind_config.profiles.home,
 			"is_packaged": wind_config.is_packaged,
 		});

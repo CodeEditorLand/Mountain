@@ -3,6 +3,7 @@
 //! write, fires `$acceptModelSaved` to Cocoon so extensions
 //! receive `onDidSaveTextDocument` (T1.4).
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -22,11 +23,7 @@ pub async fn Fn(
 		})?
 		.to_string();
 
-	let Content = (Arguments)
-		.get(1)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Content = T!(Texted(Arguments, 1, "")).to_string();
 
 	tokio::fs::write(&Path, Content.as_bytes())
 		.await

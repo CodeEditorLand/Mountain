@@ -1,6 +1,7 @@
 //! Apply a sequence of text edits to a document via
 //! `sky://editor/applyEdits`. Each edit carries a `range` (start/end
 //! position) plus the replacement `newText`.
+use FactoryMacro::T;
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -13,7 +14,7 @@ pub async fn Fn(
 
 	Request:ApplyEditRequest,
 ) -> Result<Response<ApplyEditResponse>, Status> {
-	let URI = Request.uri.as_ref().map(|U| U.value.clone()).unwrap_or_default();
+	let URI = T!(Request.uri.as_ref().map(|U| U.value.clone()) |> Default);
 
 	dev_log!(
 		"cocoon",

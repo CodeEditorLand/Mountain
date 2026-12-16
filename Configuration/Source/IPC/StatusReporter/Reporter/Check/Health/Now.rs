@@ -10,11 +10,12 @@
 //! - A panic on a pre-epoch clock: an out-of-range duration reads as zero
 //!   rather than aborting a health check.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 pub(crate) fn Fn() -> u64 {
-	SystemTime::now()
+	T!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
-		.unwrap_or_default()
-		.as_millis() as u64
+		|> Map(|Each| Each.as_millis() as u64)
+		|> Default)
 }

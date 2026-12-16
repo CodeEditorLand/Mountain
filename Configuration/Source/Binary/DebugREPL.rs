@@ -28,6 +28,7 @@
 //! - A non-local bind: the listener is `127.0.0.1` only.
 //! - A write: every form reads; nothing mutates the process.
 
+use FactoryMacro::T;
 use std::{
 	collections::VecDeque,
 	io::{BufRead, BufReader, Write},
@@ -162,7 +163,7 @@ fn Answer(Line:&str) -> String {
 		"where" => {
 			let Buf = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
 
-			format!("ok {}", Buf.back().cloned().unwrap_or_default())
+			format!("ok {}", T!(Buf.back().cloned() |> Default))
 		},
 
 		"log" => {

@@ -26,6 +26,7 @@
 //! returns a `Vec<bool>` result per URI. Individual save failures are
 //! logged but do not abort the remaining saves.
 
+use FactoryMacro::T;
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
@@ -84,7 +85,7 @@ pub(super) async fn save_document(
 
 			None => {
 				return Err(Common::Enum::FileSystemNotFound(
-					uri.to_file_path().unwrap_or_default(),
+					T!(uri.to_file_path() |> Default),
 				));
 			},
 		}

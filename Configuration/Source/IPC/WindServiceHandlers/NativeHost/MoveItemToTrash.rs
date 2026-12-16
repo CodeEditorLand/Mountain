@@ -3,14 +3,11 @@
 //! macOS uses Finder via osascript; Linux prefers `gio trash` then `trash`;
 //! Windows uses PowerShell Shell.Application. Returns `true` on success.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Path = (Arguments)
-		.get(0)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Path = T!(Texted(Arguments, 0, "")).to_string();
 
 	if Path.is_empty() {
 		return Ok(json!(false));

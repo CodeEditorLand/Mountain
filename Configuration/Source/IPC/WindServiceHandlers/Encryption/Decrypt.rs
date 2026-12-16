@@ -5,6 +5,7 @@
 //! original plaintext string. Returns an empty string on any failure so the
 //! workbench treats a corrupt blob as "no stored secret" rather than crashing.
 
+use FactoryMacro::T;
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 use serde_json::{Value, json};
@@ -13,11 +14,7 @@ use crate::dev_log;
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Ciphertext = (Arguments)
-		.get(0)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Ciphertext = T!(Texted(Arguments, 0, "")).to_string();
 
 	if Ciphertext.is_empty() {
 		return Ok(json!(""));

@@ -1,6 +1,7 @@
 //! Open a document in the workbench. Maps to `sky://editor/openDocument`
 //! (same channel as `Workspace::OpenDocument::Fn`; this is the
 //! window-namespace alias).
+use FactoryMacro::T;
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -13,7 +14,7 @@ pub async fn Fn(
 
 	Request:ShowTextDocumentRequest,
 ) -> Result<Response<ShowTextDocumentResponse>, Status> {
-	let URI = Request.uri.as_ref().map(|U| U.value.clone()).unwrap_or_default();
+	let URI = T!(Request.uri.as_ref().map(|U| U.value.clone()) |> Default);
 
 	dev_log!("cocoon", "[CocoonService] show_text_document: {}", URI);
 

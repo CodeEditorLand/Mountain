@@ -5,6 +5,7 @@
 //! reverse. Called by VS Code's `EncryptionMainService` to store extension
 //! secrets and auth tokens safely at rest.
 
+use FactoryMacro::T;
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::{
 	aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey},
@@ -16,11 +17,7 @@ use crate::dev_log;
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Plaintext = (Arguments)
-		.get(0)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Plaintext = T!(Texted(Arguments, 0, "")).to_string();
 
 	if Plaintext.is_empty() {
 		return Ok(json!(""));

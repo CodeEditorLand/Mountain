@@ -24,6 +24,7 @@
 //! - **fish**: `--init-command 'source <script>'`
 //! - All others: no injection; integration unavailable for that shell.
 
+use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
 use tauri::{AppHandle, Manager};
@@ -130,8 +131,7 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 				return None;
 			}
 
-			let OrigZdotDir = std::env::var("ZDOTDIR")
-				.unwrap_or_else(|_| std::env::var("HOME").unwrap_or_default());
+			let OrigZdotDir = T!(std::env::var("ZDOTDIR") |> Or(T!(std::env::var("HOME") |> Default)));
 
 			// Write a minimal .zshrc that forwards to our integration script.
 			let ZshRcContent = format!(

@@ -40,7 +40,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			let Cwd = T!(Arguments
 				.get(1)
-				.and_then(::serde_json::Value::as_str)
+				.and_then(|V| V.as_str())
 				.map(str::to_string)
 				|> Default);
 

@@ -11,6 +11,7 @@
 //!   value yields an empty body, so the caller sees a success with no payload
 //!   rather than a spurious RPC error.
 
+use FactoryMacro::T;
 use serde_json::Value;
 use tonic::Response;
 use ::Vine::Generated::GenericResponse;
@@ -20,7 +21,7 @@ pub(crate) fn Fn(
 
 	Value:&impl serde::Serialize,
 ) -> Response<GenericResponse> {
-	let Bytes = serde_json::to_vec(Value).unwrap_or_default();
+	let Bytes = T!(serde_json::to_vec(Value) |> Default);
 
 	Response::new(GenericResponse {
 		request_identifier:RequestID,

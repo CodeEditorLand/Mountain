@@ -3,6 +3,7 @@
 //! can add the channel to its in-memory `OutputChannels` map and make
 //! it selectable in the Output panel drop-down.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -13,11 +14,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = (Arguments)
-		.get(0)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("Output")
-		.to_string();
+	let ChannelName = T!(Texted(Arguments, 0, "Output")).to_string();
 
 	dev_log!("output", "output:create channel='{}'", ChannelName);
 

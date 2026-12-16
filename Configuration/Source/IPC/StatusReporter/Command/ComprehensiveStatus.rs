@@ -2,6 +2,7 @@
 //! assembles a `ComprehensiveStatusReport::Struct` (basic
 //! status + performance metrics + health) in one call.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 use tauri::Manager;
@@ -32,10 +33,10 @@ pub async fn mountain_get_comprehensive_status(
 				basic_status:BasicStatus,
 				performance_metrics:PerformanceMetrics,
 				health_status:HealthStatus,
-				timestamp:SystemTime::now()
+				timestamp:T!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64,
+					|> Map(|Each| Each.as_millis() as u64)
+					|> Default),
 			})
 		},
 

@@ -8,6 +8,7 @@
 //!
 //! The response is a list of `InlineCompletionItem` messages that Mountain
 //! maps back into Monaco's `InlineCompletionList`.
+use FactoryMacro::T;
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};
@@ -78,12 +79,12 @@ pub async fn Fn(
 			// Raw is a JSON Value returned by Cocoon's provider.
 			// Shape: { items: [{ insertText, range?, isSnippet?, command? }] }
 			// or an array directly.
-			let ItemsArr = Raw
+			let ItemsArr = T!(Raw
 				.get("items")
 				.and_then(|V| V.as_array())
 				.cloned()
 				.or_else(|| Raw.as_array().cloned())
-				.unwrap_or_default();
+				|> Default);
 
 			let Items:Vec<InlineCompletionItem> = ItemsArr
 				.iter()

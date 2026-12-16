@@ -19,6 +19,7 @@
 //! target file rather than writing a `null` literal, matching
 //! VS Code's "reset to default" behaviour.
 
+use FactoryMacro::T;
 use std::{path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
@@ -168,7 +169,7 @@ pub(super) async fn update_configuration_value(
 
 	// Read the file, modify it, and write it back.
 	let bytes =
-		runtime.Run(ReadFile(config_path.clone())).await.unwrap_or_default();
+		T!(runtime.Run(ReadFile(config_path.clone())).await |> Default);
 
 	let mut current_config:Value = serde_json::from_slice(&bytes)
 		.unwrap_or_else(|_| Value::Object(Map::new()));

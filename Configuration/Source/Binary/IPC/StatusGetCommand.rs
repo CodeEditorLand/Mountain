@@ -37,6 +37,7 @@
 //! - Status query is typically fast, in-memory operation
 //! - Consider rate limiting if called frequently
 
+use FactoryMacro::T;
 use serde_json::Value;
 use tauri::AppHandle;
 
@@ -77,5 +78,5 @@ pub async fn MountainIPCGetStatus(
 			Error.to_string()
 		})?;
 
-	Ok(serde_json::to_value(Status).map_err(|e| e.to_string())?)
+	Ok(T!(serde_json::to_value(Status) |> Text)?)
 }
