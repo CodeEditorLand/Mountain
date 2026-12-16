@@ -249,6 +249,19 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 
 		Capabilities = Store::Capability::Read(Knowledge)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+		// The active composition is a store fact; the fallback above is only
+		// for a build that runs before any store exists.
+		if let Ok(Compositions) = Store::Composition::Read(Knowledge) {
+			if let Ok(Active) = Store::Selection::Active(Knowledge) {
+				if let Some(Found) = Compositions
+					.into_iter()
+					.find(|Each| Each.Id == Active.Composition)
+				{
+					Composition = Found;
+				}
+			}
+		}
 	}
 
 	let Text =

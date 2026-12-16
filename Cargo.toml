@@ -15,7 +15,6 @@ toml = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
-LandRail = { path = "../../Shared/LandRail" }
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
 # Two features used to sit in this list that tauri 2.13.0 does not define -
