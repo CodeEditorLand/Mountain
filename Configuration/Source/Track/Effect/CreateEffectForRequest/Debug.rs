@@ -24,6 +24,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -107,11 +108,11 @@ pub fn CreateEffect<R:Runtime>(
 					.cloned()
 					.unwrap_or_else(|| json!({ "type": "node" }));
 
-				provider
+				T!(provider
 					.StartDebugging(folder_uri, configuration)
 					.await
 					.map(|session_id| json!(session_id))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -145,11 +146,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let SessionID = string_at(&Parameters, 0);
 
-				provider
+				T!(provider
 					.StopDebugging(SessionID)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

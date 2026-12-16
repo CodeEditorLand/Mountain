@@ -2,6 +2,7 @@
 //! (ripgrep-backed: parallel walk, gitignore-aware, literal patterns
 //! escaped before compilation). Maps the provider's `FileMatch` JSON
 //! into this RPC's `TextMatch` entries.
+use FactoryMacro::T;
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use CommonLibrary::{Search, Search::Provider::Trait as _};
@@ -55,7 +56,7 @@ pub async fn Fn(
 	let mut Matches:Vec<TextMatch> = Vec::new();
 
 	for FileMatch in
-		Results.as_array().map(|A| A.as_slice()).unwrap_or_default()
+		T!(Results.as_array().map(|A| A.as_slice()) |> Default)
 	{
 		let Resource =
 			FileMatch.get("resource").and_then(|R| R.as_str()).unwrap_or("");
@@ -64,11 +65,11 @@ pub async fn Fn(
 			continue;
 		}
 
-		let FileMatches = FileMatch
+		let FileMatches = T!(FileMatch
 			.get("matches")
 			.and_then(|M| M.as_array())
 			.map(|A| A.as_slice())
-			.unwrap_or_default();
+			|> Default);
 
 		for Match in FileMatches {
 			let Preview =
@@ -82,11 +83,11 @@ pub async fn Fn(
 				.unwrap_or(1)
 				.saturating_sub(1) as u32;
 
-			let Columns = Match
+			let Columns = T!(Match
 				.get("columns")
 				.and_then(|C| C.as_array())
 				.map(|A| A.as_slice())
-				.unwrap_or_default();
+				|> Default);
 
 			// Empty `columns` means match-position lookup failed in the
 			// provider; highlight the whole preview line instead.

@@ -80,10 +80,10 @@ pub fn CreateEffect<R:Runtime>(
 				let (Pattern, Options) = Args;
 
 				if MethodNameOwned == "findTextInFiles" {
-					return provider
+					return T!(provider
 						.TextSearch(Pattern, Options)
 						.await
-						.map_err(|e| e.to_string());
+						|> Text);
 				}
 
 				// `findFiles` - delegate to
@@ -140,10 +140,10 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = val_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.TextSearch(query, options)
 					.await
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

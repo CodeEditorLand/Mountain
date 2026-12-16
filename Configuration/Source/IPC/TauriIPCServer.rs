@@ -146,6 +146,7 @@
 //! - Binary protocol Message serialization
 //! - Protocol versioning for compatibility
 
+use FactoryMacro::T;
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -638,10 +639,10 @@ impl TauriIPCServer {
 
 			sender:Some("mountain".to_string()),
 
-			timestamp:std::time::SystemTime::now()
+			timestamp:T!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_millis() as u64,
+				|> Map(|Each| Each.as_millis() as u64)
+				|> Default),
 		};
 
 		self.send(channel, serde_json::to_value(batch_message).unwrap()).await
@@ -725,10 +726,10 @@ impl TauriIPCServer {
 
 			sender:Some("mountain".to_string()),
 
-			timestamp:std::time::SystemTime::now()
+			timestamp:T!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_millis() as u64,
+				|> Map(|Each| Each.as_millis() as u64)
+				|> Default),
 		};
 
 		let encrypted_message = secure_channel
@@ -1244,10 +1245,10 @@ impl PermissionManager {
 	async fn get_role_permissions(&self, role_name:&str) -> Vec<String> {
 		let roles = self.roles.read().await;
 
-		roles
+		T!(roles
 			.get(role_name)
 			.map(|role| role.permissions.clone())
-			.unwrap_or_default()
+			|> Default)
 	}
 
 	/// Log security event

@@ -21,6 +21,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -52,11 +53,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let entries = val_at(&Parameters, 1);
 
-				let Result = provider
+				let Result = T!(provider
 					.SetDiagnostics(owner.clone(), entries.clone())
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string());
+					|> Text);
 
 				// Fan back to Cocoon so peer extensions hooking
 				// `vscode.languages.onDidChangeDiagnostics` observe the
@@ -94,11 +95,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let owner = string_at(&Parameters, 0);
 
-				let Result = provider
+				let Result = T!(provider
 					.ClearDiagnostics(owner.clone())
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string());
+					|> Text);
 
 				// Clear translates to "every URI previously held by this
 				// owner now has zero diagnostics". Without knowing the

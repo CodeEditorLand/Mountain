@@ -150,11 +150,11 @@ pub fn CreateEffect<R:Runtime>(
 				// Re-use the text-only message path (same semantics as
 				// `$setStatusBarMessage`). The item lives under itemID
 				// from the prior `$statusBar:set` registration.
-				provider
+				T!(provider
 					.SetStatusBarMessage(item_id.to_string(), text)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -173,11 +173,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let text = string_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.SetStatusBarMessage(message_id.to_string(), text)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -194,11 +194,11 @@ pub fn CreateEffect<R:Runtime>(
 							.to_string()
 					})?;
 
-				provider
+				T!(provider
 					.DisposeStatusBarMessage(message_id.to_string())
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

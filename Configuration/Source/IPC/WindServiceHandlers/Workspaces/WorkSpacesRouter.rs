@@ -1,5 +1,6 @@
 //! Workspaces command router — all `workspaces:*` IPC commands.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -124,25 +125,25 @@ pub(crate) async fn route(
 
 			// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
 			// ...]`.
-			let Entries:Vec<Value> = Arguments
+			let Entries:Vec<Value> = T!(Arguments
 				.first()
 				.and_then(|V| V.as_array())
 				.cloned()
-				.unwrap_or_default();
+				|> Default);
 
 			if !Entries.is_empty() {
 				MutateRecentlyOpened(|List| {
-					let Workspaces = List
+					let Workspaces = T!(List
 						.get_mut("workspaces")
 						.and_then(|V| V.as_array_mut())
 						.map(|V| std::mem::take(V))
-						.unwrap_or_default();
+						|> Default);
 
-					let Files = List
+					let Files = T!(List
 						.get_mut("files")
 						.and_then(|V| V.as_array_mut())
 						.map(|V| std::mem::take(V))
-						.unwrap_or_default();
+						|> Default);
 
 					let mut MergedWorkSpaces = Workspaces;
 

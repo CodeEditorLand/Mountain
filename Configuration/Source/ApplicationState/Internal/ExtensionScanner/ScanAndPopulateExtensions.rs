@@ -19,6 +19,7 @@
 //!   entries and the number the state holds after the write, so a mismatch
 //!   between the two shows in the log instead of passing unnoticed.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use CommonLibrary::Error::Common;
@@ -200,12 +201,12 @@ pub async fn Fn(
 
 									for Found in UserResults {
 										for Extension in Found {
-											let Identifier = Extension
+											let Identifier = T!(Extension
 												.Identifier
-												.get("value")
-												.and_then(Value::as_str)
-												.unwrap_or_default()
-												.to_string();
+												|> Key("value")
+												|> Texted
+												|> Map(|Each| Each.to_string())
+												|> Default);
 
 											match Identifier.is_empty() {
 												true => {},
@@ -269,7 +270,7 @@ pub async fn Fn(
 								// sidebar so
 								// the @installed view picks up the late merge.
 								for (Identifier, Description) in &Merged {
-									let Location = Description
+									let Location = T!(Description
 										.ExtensionLocation
 										.as_str()
 										.map(str::to_string)
@@ -280,7 +281,7 @@ pub async fn Fn(
 												.and_then(Value::as_str)
 												.map(str::to_string)
 										})
-										.unwrap_or_default();
+										|> Default);
 
 									match BackgroundHandle.emit(
 										"sky://extensions/installed",
@@ -427,12 +428,12 @@ pub async fn Fn(
 				SuccessfulScans += 1;
 
 				for Extension in Found {
-					let Identifier = Extension
+					let Identifier = T!(Extension
 						.Identifier
-						.get("value")
-						.and_then(Value::as_str)
-						.unwrap_or_default()
-						.to_string();
+						|> Key("value")
+						|> Texted
+						|> Map(|Each| Each.to_string())
+						|> Default);
 
 					match Identifier.is_empty() {
 						true => {},

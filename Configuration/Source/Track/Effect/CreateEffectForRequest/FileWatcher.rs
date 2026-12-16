@@ -25,6 +25,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{Environment::Requires::Trait as _, FileSystem::Watcher};
@@ -67,7 +68,7 @@ pub fn CreateEffect<R:Runtime>(
 					.map(str::to_string)
 					.filter(|Pat| !Pat.is_empty());
 
-				provider
+				T!(provider
 					.RegisterWatcher(
 						Handle,
 						std::path::PathBuf::from(Root),
@@ -76,7 +77,7 @@ pub fn CreateEffect<R:Runtime>(
 					)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -91,11 +92,11 @@ pub fn CreateEffect<R:Runtime>(
 					_ => String::new(),
 				};
 
-				provider
+				T!(provider
 					.UnregisterWatcher(Handle)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
