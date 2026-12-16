@@ -1149,7 +1149,16 @@ fn EmitTierFeatures(Environment:&BTreeMap<String, String>) {
 			continue;
 		}
 
-		if Declared.contains(Base) {
+		// The subsystem feature is the key's base name only for routing
+		// tiers (a value naming an implementation). A mode value such as
+		// `TierTelemetry=Synchronous` is not a feature switch even when a
+		// feature with that base name exists.
+		let Routed = matches!(
+			Value.as_str(),
+			"Mountain" | "Node" | "Disabled" | "Process" | "WebWorker"
+		);
+
+		if Routed && Declared.contains(Base) {
 			println!("cargo:rustc-cfg=feature=\"{}\"", Base);
 		}
 
