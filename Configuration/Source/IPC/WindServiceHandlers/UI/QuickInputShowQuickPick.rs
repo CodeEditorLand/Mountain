@@ -1,5 +1,6 @@
 //! Wire method: `quickInput:showQuickPick`.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};

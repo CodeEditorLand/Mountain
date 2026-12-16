@@ -31,6 +31,7 @@
 	unused_assignments
 )]
 
+use FactoryMacro::T;
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	fs::read_to_string,
@@ -214,11 +215,11 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 	let Active = Store::Selection::Active(Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	let Capabilities = Store::Capability::Read(Knowledge).unwrap_or_default();
+	let Capabilities = T!(Store::Capability::Read(Knowledge) |> Default);
 
-	let Compositions = Store::Composition::Read(Knowledge).unwrap_or_default();
+	let Compositions = T!(Store::Composition::Read(Knowledge) |> Default);
 
-	let Routes = Store::Route::Read(Knowledge).unwrap_or_default();
+	let Routes = T!(Store::Route::Read(Knowledge) |> Default);
 
 	let Rails = Store::Rail::Reduce(
 		&Capabilities,
@@ -266,7 +267,7 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 		// The rails are the one reduced source for the active selection.
-		let Existing = Store::Rail::Read(Knowledge).unwrap_or_default();
+		let Existing = T!(Store::Rail::Read(Knowledge) |> Default);
 
 		let Active = Store::Selection::Active(Knowledge)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -470,7 +471,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				// is never claimed.
 				let Disk = TierSchemeAssets == "FileSystem";
 
-				let Variant = std::env::var("Variant").unwrap_or_default();
+				let Variant = T!(std::env::var("Variant") |> Default);
 
 				let mut Resources = serde_json::Map::new();
 
@@ -578,7 +579,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						// image is still mounted (`hdiutil: couldn't unmount
 						// disk4 - Resource busy`). Build the .app only, and
 						// leave the DMG to the release profiles.
-						if std::env::var("Debug").unwrap_or_default() == "true"
+						if T!(std::env::var("Debug") |> Default) == "true"
 						{
 							B.insert(
 								"targets".into(),
@@ -671,7 +672,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // ===========================================================================
 
 fn PropagateProfileSentinel(Environment:&BTreeMap<String, String>) {
-	let Get = |Key:&str| Environment.get(Key).cloned().unwrap_or_default();
+	let Get = |Key:&str| T!(Environment.get(Key).cloned() |> Default);
 
 	let Browser = Get("Browser");
 
@@ -842,9 +843,9 @@ fn LandRoot() -> Option<std::path::PathBuf> {
 /// `Codegen::Product::Production` uses, so both readers agree on which files
 /// load.
 fn IsProduction() -> bool {
-	let Node = std::env::var("NODE_ENV").unwrap_or_default();
+	let Node = T!(std::env::var("NODE_ENV") |> Default);
 
-	let Profile = std::env::var("Profile").unwrap_or_default();
+	let Profile = T!(std::env::var("Profile") |> Default);
 
 	Node == "production"
 		|| Profile.contains("release")
@@ -1196,11 +1197,11 @@ fn DeclaredFeatures() -> BTreeSet<String> {
 		return BTreeSet::new();
 	};
 
-	Value
+	T!(Value
 		.get("features")
 		.and_then(|Each| Each.as_table())
 		.map(|Table| Table.keys().cloned().collect())
-		.unwrap_or_default()
+		|> Default)
 }
 
 /// The binary name this crate builds, read from its own `Cargo.toml`

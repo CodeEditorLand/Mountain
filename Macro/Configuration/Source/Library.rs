@@ -49,6 +49,7 @@ pub mod Track;
 #[cfg(test)]
 mod TrackTest;
 
+use FactoryMacro::T;
 use std::collections::{BTreeMap, BTreeSet};
 
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
@@ -89,7 +90,7 @@ pub fn Plan(Text:&str) -> Result<String, String> {
 		.map_err(|Each| format!("the projection is not valid JSON: {Each}"))?;
 
 	let Declared =
-		Parsed.get("Schema").and_then(|Each| Each.as_str()).unwrap_or_default();
+		T!(Parsed.get("Schema").and_then(|Each| Each.as_str()) |> Default);
 
 	match Declared == SCHEMA {
 		true => Expand(Text),
