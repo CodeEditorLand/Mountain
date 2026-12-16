@@ -24,10 +24,9 @@
 //! - `vs/workbench/contrib/customEditor/browser/customEditorService.ts`
 //! - `vs/workbench/contrib/customEditor/common/customEditor.ts`
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex, OnceLock},
-};
+use std::sync::{Arc, OnceLock};
+
+use bbtree::BBTreeMap;
 
 use CommonLibrary::{
 	CustomEditor,
@@ -53,20 +52,18 @@ use crate::{
 /// Populated by `RegisterCustomEditorProvider`, consumed by
 /// `ResolveCustomEditor` to route the save/resolve RPC to the
 /// correct extension host sidecar.
-static CUSTOM_EDITOR_REGISTRY:OnceLock<Mutex<HashMap<String, String>>> =
+static CUSTOM_EDITOR_REGISTRY:OnceLock<BBTreeMap<String, String>> =
 	OnceLock::new();
 
-fn GetRegistry() -> &'static Mutex<HashMap<String, String>> {
-	CUSTOM_EDITOR_REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
+fn GetRegistry() -> &'static BBTreeMap<String, String> {
+	CUSTOM_EDITOR_REGISTRY.get_or_init(BBTreeMap::new)
 }
 
 /// Return the sidecar identifier for a registered ViewType, or
 /// `"cocoon-main"` as the canonical fallback.
 pub fn LookupSidecarForViewType(ViewType:&str) -> String {
 	GetRegistry()
-		.lock()
-		.ok()
-		.and_then(|G| G.get(ViewType).cloned())
+		.get_cloned(ViewType)
 		.unwrap_or_else(|| "cocoon-main".to_string())
 }
 
@@ -102,24 +99,18 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 			.unwrap_or("cocoon-main")
 			.to_string();
 
-		match GetRegistry().lock() {
-			Ok(mut Registry) => {
-				let IsNew = !Registry.contains_key(&ViewType);
+		let IsNew = !GetRegistry().contains_key(&ViewType);
 
-				Registry.insert(ViewType.clone(), SidecarID.clone());
+		let _ = GetRegistry().insert(ViewType.clone(), SidecarID.clone());
 
-				dev_log!(
-					"extensions",
-					"[CustomEditorProvider] {} provider registered: \
-					 viewType={} sidecar={}",
-					if IsNew { "New" } else { "Updated" },
-					ViewType,
-					SidecarID
-				);
-			},
-
-			Err(_) => {},
-		}
+		dev_log!(
+			"extensions",
+			"[CustomEditorProvider] {} provider registered: \
+			 viewType={} sidecar={}",
+			if IsNew { "New" } else { "Updated" },
+			ViewType,
+			SidecarID
+		);
 
 		Ok(())
 	}
@@ -135,21 +126,15 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 			ViewType
 		);
 
-		match GetRegistry().lock() {
-			Ok(mut Registry) => {
-				let Removed = Registry.remove(&ViewType).is_some();
+		let Removed = GetRegistry().remove(&ViewType).is_some();
 
-				dev_log!(
-					"extensions",
-					"[CustomEditorProvider] Provider unregistered: \
-					 viewType={} (was_present={})",
-					ViewType,
-					Removed
-				);
-			},
-
-			Err(_) => {},
-		}
+		dev_log!(
+			"extensions",
+			"[CustomEditorProvider] Provider unregistered: \
+			 viewType={} (was_present={})",
+			ViewType,
+			Removed
+		);
 
 		Ok(())
 	}

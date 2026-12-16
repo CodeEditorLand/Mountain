@@ -24,9 +24,10 @@
 
 use std::{
 	collections::HashMap,
-	sync::{Mutex, OnceLock},
+	sync::OnceLock,
 };
 
+use bbtree::BBTreeMap;
 use serde_json::Value;
 
 /// Supported environment variable mutation operations.

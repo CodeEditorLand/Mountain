@@ -1,14 +1,13 @@
 //! Shared state and utilities for `Git/*` atomic handlers.
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::OnceLock;
 
-pub(crate) fn running_processes() -> &'static Mutex<HashMap<String, u32>> {
-	static SLOT:OnceLock<Mutex<HashMap<String, u32>>> = OnceLock::new();
+use bbtree::BBTreeMap;
 
-	SLOT.get_or_init(|| Mutex::new(HashMap::new()))
+pub(crate) fn running_processes() -> &'static BBTreeMap<String, u32> {
+	static SLOT:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
+
+	SLOT.get_or_init(BBTreeMap::new)
 }
 
 pub mod AsStringArray;
