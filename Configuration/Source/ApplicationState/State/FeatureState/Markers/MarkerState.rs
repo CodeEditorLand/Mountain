@@ -57,15 +57,13 @@ use crate::{
 #[derive(Clone)]
 pub struct MarkerState {
 	/// Active custom documents organized by ID.
-	pub ActiveCustomDocuments:
-		Arc<BBTreeMap<String, CustomDocumentStateDTO>>,
+	pub ActiveCustomDocuments:Arc<BBTreeMap<String, CustomDocumentStateDTO>>,
 
 	/// Active status bar items organized by ID.
 	pub ActiveStatusBarItems:Arc<BBTreeMap<String, Struct>>,
 
 	/// SCM providers organized by handle.
-	pub SourceControlManagementProviders:
-		Arc<BBTreeMap<u32, Provider::Struct>>,
+	pub SourceControlManagementProviders:Arc<BBTreeMap<u32, Provider::Struct>>,
 
 	/// SCM groups organized by provider handle and group ID.
 	pub SourceControlManagementGroups:

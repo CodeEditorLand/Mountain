@@ -27,10 +27,11 @@
 use std::{
 	collections::HashMap,
 	path::PathBuf,
-	sync::{Arc, Mutex as StandardMutex},
+	sync::Arc,
 	time::{Duration, Instant},
 };
 
+use bbtree::BBTreeMap;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Error::Common,
@@ -72,7 +73,7 @@ type DedupKey = (PathBuf, bool, Option<String>);
 /// event-forwarder task are singletons keyed on the MountainEnvironment
 /// handle. Access through `WatcherState::Get`.
 pub struct WatcherState {
-	pub Entries:Arc<StandardMutex<HashMap<String, WatcherEntry>>>,
+	pub Entries:Arc<BBTreeMap<String, WatcherEntry>>,
 
 	pub EventSender: TokioMPSC::UnboundedSender<
 		CommonLibrary::FileSystem::Watcher::Event::Struct,
@@ -82,18 +83,18 @@ pub struct WatcherState {
 	/// the live OS watcher. Subsequent registrations matching the same
 	/// triple are aliased to the primary; only the primary creates a
 	/// notify::Watcher.
-	pub DedupIndex:Arc<StandardMutex<HashMap<DedupKey, String>>>,
+	pub DedupIndex:Arc<BBTreeMap<DedupKey, String>>,
 
 	/// Reverse index: primary handle → all aliased handles. When the
 	/// forwarder task gets an event for a primary, it fans the same
 	/// event out to every aliased handle so each extension's
 	/// `vscode.workspace.createFileSystemWatcher` callback fires once.
-	pub Aliases:Arc<StandardMutex<HashMap<String, Vec<String>>>>,
+	pub Aliases:Arc<BBTreeMap<String, Vec<String>>>,
 
 	/// Reverse lookup for unregister: any handle (primary or alias) →
 	/// its primary. Lets `UnregisterWatcher` clean up alias entries
 	/// without scanning the entire `Aliases` map.
-	pub HandleToPrimary:Arc<StandardMutex<HashMap<String, String>>>,
+	pub HandleToPrimary:Arc<BBTreeMap<String, String>>,
 }
 
 impl WatcherState {
@@ -113,13 +114,11 @@ impl WatcherState {
 				>();
 
 				let state = Arc::new(WatcherState {
-					Entries:Arc::new(StandardMutex::new(HashMap::new())),
+					Entries:Arc::new(BBTreeMap::new()),
 					EventSender:tx,
-					DedupIndex:Arc::new(StandardMutex::new(HashMap::new())),
-					Aliases:Arc::new(StandardMutex::new(HashMap::new())),
-					HandleToPrimary:Arc::new(
-						StandardMutex::new(HashMap::new()),
-					),
+					DedupIndex:Arc::new(BBTreeMap::new()),
+					Aliases:Arc::new(BBTreeMap::new()),
+					HandleToPrimary:Arc::new(BBTreeMap::new()),
 				});
 
 				// The forwarder task holds a weak ref to the environment so
@@ -149,19 +148,11 @@ impl WatcherState {
 						// silently miss every event.
 						let mut Recipients:Vec<String> = vec![Handle.clone()];
 
-						match state_clone.Aliases.lock() {
-							Ok(AliasGuard) => {
-								match AliasGuard.get(&Handle) {
-									Some(AliasList) => {
-										Recipients
-											.extend(AliasList.iter().cloned());
-									},
-
-									None => {},
-								}
-							},
-
-							Err(_) => {},
+						if let Some(AliasList) = state_clone
+							.Aliases
+							.read(&Handle, |_, AliasList| AliasList.clone())
+						{
+							Recipients.extend(AliasList);
 						}
 
 						for RecipientHandle in Recipients {
@@ -345,9 +336,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
 		{
-			let guard = M!(Locked(state.Entries));
-
-			if guard.contains_key(&Handle) {
+			if state.Entries.contains_key(&Handle) {
 				dev_log!(
 					"filewatcher",
 					"[FileWatcherProvider] handle={} already registered; \
@@ -370,40 +359,34 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 			(Root.clone(), IsRecursive, Pattern.clone());
 
 		{
-			let DedupGuard = M!(Locked(state.DedupIndex));
+			let Primary = state
+				.DedupIndex
+				.read(&DedupKeyValue, |_, PrimaryHandle| PrimaryHandle.clone());
 
-			match DedupGuard.get(&DedupKeyValue).cloned() {
-				Some(PrimaryHandle) => {
-					drop(DedupGuard);
+			if let Some(PrimaryHandle) = Primary {
+				let _ = state.Aliases.update_or_insert(
+					PrimaryHandle.clone(),
+					Vec::new(),
+					|_, List, _| {
+						List.push(Handle.clone());
+					},
+				);
 
-					let mut AliasGuard = M!(Locked(state.Aliases));
+				let _ = state
+					.HandleToPrimary
+					.insert(Handle.clone(), PrimaryHandle.clone());
 
-					AliasGuard
-						.entry(PrimaryHandle.clone())
-						.or_insert_with(Vec::new)
-						.push(Handle.clone());
+				dev_log!(
+					"filewatcher",
+					"[FileWatcherProvider] dedup hit; handle={} aliased to \
+					 primary={} root={} pattern={:?}",
+					Handle,
+					PrimaryHandle,
+					Root.display(),
+					Pattern
+				);
 
-					let mut H2PGuard = state
-						.HandleToPrimary
-						.lock()
-						.unwrap_or_else(|e| e.into_inner());
-
-					H2PGuard.insert(Handle.clone(), PrimaryHandle.clone());
-
-					dev_log!(
-						"filewatcher",
-						"[FileWatcherProvider] dedup hit; handle={} aliased \
-						 to primary={} root={} pattern={:?}",
-						Handle,
-						PrimaryHandle,
-						Root.display(),
-						Pattern
-					);
-
-					return Ok(());
-				},
-
-				None => {},
+				return Ok(());
 			}
 		}
 
@@ -468,50 +451,41 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 				let mut final_paths:Vec<PathBuf> =
 					Vec::with_capacity(matched_paths.len());
 
-				match entries.lock() {
-					Ok(mut guard) => {
-						match guard.get_mut(&handle_for_callback) {
-							Some(entry) => {
-								let now = Instant::now();
+				let Matched =
+					entries.update(&handle_for_callback, |_, entry| {
+						let now = Instant::now();
 
-								entry.LastSeen.retain(|_, instant| {
-									now.duration_since(*instant)
-										< Duration::from_secs(10)
-								});
+						entry.LastSeen.retain(|_, instant| {
+							now.duration_since(*instant)
+								< Duration::from_secs(10)
+						});
 
-								for path in matched_paths {
-									let key = (path.clone(), kind_tag);
+						for path in matched_paths {
+							let key = (path.clone(), kind_tag);
 
-									let keep = match entry.LastSeen.get(&key) {
-										Some(previous)
-											if now
-												.duration_since(*previous)
-												< DebounceWindow =>
-										{
-											false
-										},
-										_ => {
-											entry.LastSeen.insert(key, now);
+							let keep = match entry.LastSeen.get(&key) {
+								Some(previous)
+									if now.duration_since(*previous)
+										< DebounceWindow =>
+								{
+									false
+								},
 
-											true
-										},
-									};
+								_ => {
+									entry.LastSeen.insert(key, now);
 
-									if keep {
-										final_paths.push(path);
-									}
-								}
-							},
+									true
+								},
+							};
 
-							None => {
-								return;
-							},
+							if keep {
+								final_paths.push(path);
+							}
 						}
-					},
+					});
 
-					Err(_) => {
-						return;
-					},
+				if Matched.is_none() {
+					return;
 				}
 
 				for path in final_paths {
@@ -549,31 +523,20 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// register once the directory appears, just like in stock VS Code.
 		let WatchResult = watcher.watch(&Root, mode);
 
-		let mut guard = M!(Locked(state.Entries));
-
 		let _ = CompiledPattern;
 
 		match WatchResult {
 			Ok(()) => {
-				guard.insert(
+				let _ = state.Entries.insert(
 					Handle.clone(),
 					WatcherEntry { Watcher:watcher, LastSeen:HashMap::new() },
 				);
 
-				// Drop the Entries lock before grabbing DedupIndex to
-				// avoid lock-order divergence vs the alias path (which
-				// takes DedupIndex first). Re-acquire is cheap.
-				drop(guard);
-
-				match state.DedupIndex.lock() {
-					Ok(mut DedupGuard) => {
-						DedupGuard
-							.entry(DedupKeyValue.clone())
-							.or_insert_with(|| Handle.clone());
-					},
-
-					Err(_) => {},
-				}
+				let _ = state.DedupIndex.update_or_insert(
+					DedupKeyValue.clone(),
+					Handle.clone(),
+					|_, _, _| {},
+				);
 
 				dev_log!(
 					"filewatcher",
@@ -647,26 +610,19 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// Step 1: alias removal. If the handle was aliased to a primary,
 		// just remove it from the alias list and the lookup map. The OS
 		// watcher stays alive because the primary still owns it.
-		let MaybePrimary = {
-			let mut H2PGuard = M!(Locked(state.HandleToPrimary));
-
-			H2PGuard.remove(&Handle)
-		};
+		let MaybePrimary = state.HandleToPrimary.remove(&Handle);
 
 		match MaybePrimary {
 			Some(PrimaryHandle) => {
-				let mut AliasGuard = M!(Locked(state.Aliases));
-
-				match AliasGuard.get_mut(&PrimaryHandle) {
-					Some(AliasList) => {
+				let Empty =
+					state.Aliases.update(&PrimaryHandle, |_, AliasList| {
 						AliasList.retain(|EntryHandle| EntryHandle != &Handle);
 
-						if AliasList.is_empty() {
-							AliasGuard.remove(&PrimaryHandle);
-						}
-					},
+						AliasList.is_empty()
+					});
 
-					None => {},
+				if Empty == Some(true) {
+					state.Aliases.remove(&PrimaryHandle);
 				}
 
 				dev_log!(
@@ -688,9 +644,9 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// callers requesting a primary unregister while aliases still
 		// exist is unusual but not fatal; the alias entries simply
 		// stop receiving events.
-		let mut Guard = M!(Locked(state.Entries));
+		let Removed = state.Entries.remove(&Handle).is_some();
 
-		if Guard.remove(&Handle).is_some() {
+		if Removed {
 			dev_log!(
 				"filewatcher",
 				"[FileWatcherProvider] Unregistered watcher handle={}",
@@ -698,14 +654,23 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 			);
 		}
 
-		drop(Guard);
-
 		// Clear the dedup-index entry pointing at this primary so a
 		// future registration for the same triple opens a fresh OS
 		// watcher rather than aliasing to a removed handle.
-		let mut DedupGuard = M!(Locked(state.DedupIndex));
+		let mut Keys = Vec::new();
 
-		DedupGuard.retain(|_, PrimaryHandle| PrimaryHandle != &Handle);
+		let _ =
+			state.DedupIndex.scan::<DedupKey, ()>(.., |Key, PrimaryHandle| {
+				if PrimaryHandle == &Handle {
+					Keys.push(Key.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		for Key in Keys {
+			state.DedupIndex.remove(&Key);
+		}
 
 		Ok(())
 	}

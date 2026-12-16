@@ -1988,22 +1988,20 @@ pub async fn mountain_ipc_invoke(
 				{
 					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration;
 
-					let mut Guard = RunTime
-						.Environment
-						.ApplicationState
-						.Feature
-						.ExternalURIOpeners
-						.lock();
-
 					for Scheme in Schemes {
-						Guard.insert(
-							Scheme.clone(),
-							ExternalURIOpenerRegistration {
-								Scheme,
-								ExtensionID:ExtensionID.clone(),
-								OpenerID:OpenerID.clone(),
-							},
-						);
+						let _ = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.ExternalURIOpeners
+							.insert(
+								Scheme.clone(),
+								ExternalURIOpenerRegistration {
+									Scheme,
+									ExtensionID:ExtensionID.clone(),
+									OpenerID:OpenerID.clone(),
+								},
+							);
 					}
 				}
 

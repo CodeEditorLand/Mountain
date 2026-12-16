@@ -286,7 +286,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			None => {},
 		}
 
-		let (StorageMapMutex, StoragePathOption) = if IsGlobalScope {
+		let (StorageMap, StoragePathOption) = if IsGlobalScope {
 			(
 				self.ApplicationState
 					.Configuration
@@ -306,19 +306,19 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		// Perform the in-memory update.
 		let DataToSave = {
-			let mut StorageMapGuard = StorageMapMutex.lock();
-
 			match ValueToSet {
 				Some(Value) => {
-					StorageMapGuard.insert(Key, Value);
+					let _ = StorageMap.insert(Key, Value);
 				},
 
 				None => {
-					StorageMapGuard.remove(&Key);
+					StorageMap.remove(&Key);
 				},
 			}
 
-			StorageMapGuard.clone()
+			StorageMap
+				.range_cloned::<String, _>(..)
+				.collect::<HashMap<String, Value>>()
 		};
 
 		match StoragePathOption {
@@ -355,15 +355,17 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			ScopeName
 		);
 
-		let StorageMapMutex = if IsGlobalScope {
+		let StorageMap = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		let StorageMapGuard = StorageMapMutex.lock();
-
-		Ok(serde_json::to_value(&*StorageMapGuard)?)
+		Ok(serde_json::to_value(
+			StorageMap
+				.range_cloned::<String, _>(..)
+				.collect::<HashMap<String, Value>>(),
+		)?)
 	}
 
 	/// Overwrites the entire storage map for a given scope and persists it.
@@ -385,7 +387,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		let DeserializedState:HashMap<String, Value> =
 			serde_json::from_value(FullState)?;
 
-		let (StorageMapMutex, StoragePathOption) = if IsGlobalScope {
+		let (StorageMap, StoragePathOption) = if IsGlobalScope {
 			(
 				self.ApplicationState
 					.Configuration
@@ -404,7 +406,21 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		};
 
 		// Update in-memory state
-		*StorageMapMutex.lock() = DeserializedState.clone();
+		let mut Keys = Vec::new();
+
+		let _ = StorageMap.scan::<String, ()>(.., |Key, _| {
+			Keys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Keys {
+			StorageMap.remove(&Key);
+		}
+
+		for (Key, Value) in &DeserializedState {
+			let _ = StorageMap.insert(Key.clone(), Value.clone());
+		}
 
 		// Persist to disk via the scope-correct debouncer so a workspace
 		// bulk-save and a global bulk-save never share the same Pending slot.

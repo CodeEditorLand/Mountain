@@ -11,15 +11,12 @@
 //! Returns: integer fd number, or 0 on error (VS Code ignores the error
 //! for read-only opens and falls back to the full-read path).
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU32, Ordering},
-	},
+use std::sync::{
+	OnceLock,
+	atomic::{AtomicU32, Ordering},
 };
 
+use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 use tokio::fs::File;
 
@@ -31,13 +28,13 @@ use crate::{
 static NEXT_FD:AtomicU32 = AtomicU32::new(1);
 
 pub struct FdTable {
-	pub Files:Mutex<HashMap<u32, File>>,
+	pub Files:BBTreeMap<u32, File>,
 }
 
 static FD_TABLE:OnceLock<FdTable> = OnceLock::new();
 
 pub(crate) fn GetFdTable() -> &'static FdTable {
-	FD_TABLE.get_or_init(|| FdTable { Files:Mutex::new(HashMap::new()) })
+	FD_TABLE.get_or_init(|| FdTable { Files:BBTreeMap::new() })
 }
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
@@ -78,13 +75,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Fd = NEXT_FD.fetch_add(1, Ordering::Relaxed);
 
-	match GetFdTable().Files.lock() {
-		Ok(mut Table) => {
-			Table.insert(Fd, F);
-		},
-
-		Err(_) => {},
-	}
+	let _ = GetFdTable().Files.insert(Fd, F);
 
 	dev_log!("vfs", "file:open fd={} path={} create={}", Fd, Path, Create);
 

@@ -110,14 +110,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Slice = Bytes.get(Offset..End).unwrap_or(&[]);
 
-	let mut File = {
-		let mut Table =
-			GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
-
-		Table
-			.remove(&Fd)
-			.ok_or_else(|| format!("file:write: unknown fd {}", Fd))?
-	};
+	let mut File = GetFdTable()
+		.Files
+		.remove(&Fd)
+		.ok_or_else(|| format!("file:write: unknown fd {}", Fd))?;
 
 	let WriteResult = async {
 		File.seek(std::io::SeekFrom::Start(Position)).await.map_err(|E| {
@@ -136,12 +132,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 	.await;
 
-	{
-		let mut Table =
-			GetFdTable().Files.lock().unwrap_or_else(|E| E.into_inner());
-
-		Table.insert(Fd, File);
-	}
+	let _ = GetFdTable().Files.insert(Fd, File);
 
 	let Written = WriteResult?;
 

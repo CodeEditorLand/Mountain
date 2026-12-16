@@ -32,7 +32,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
@@ -43,7 +43,7 @@ use crate::{
 #[derive(Clone)]
 pub struct Registration {
 	/// Registered language providers by handle.
-	pub LanguageProviders:Arc<Mutex<HashMap<u32, ProviderRegistrationDTO>>>,
+	pub LanguageProviders:Arc<BBTreeMap<u32, ProviderRegistrationDTO>>,
 }
 
 impl Default for Registration {
@@ -54,19 +54,19 @@ impl Default for Registration {
 			 registration..."
 		);
 
-		Self { LanguageProviders:Arc::new(Mutex::new(HashMap::new())) }
+		Self { LanguageProviders:Arc::new(BBTreeMap::new()) }
 	}
 }
 
 impl Registration {
 	/// Gets all registered language providers.
 	pub fn GetProviders(&self) -> HashMap<u32, ProviderRegistrationDTO> {
-		self.LanguageProviders.lock().clone()
+		self.LanguageProviders.range_cloned::<u32, _>(..).collect()
 	}
 
 	/// Gets a provider by its handle.
 	pub fn GetProvider(&self, handle:u32) -> Option<ProviderRegistrationDTO> {
-		self.LanguageProviders.lock().get(&handle).cloned()
+		self.LanguageProviders.read(&handle, |_, Provider| Provider.clone())
 	}
 
 	/// Registers a language provider.
@@ -77,9 +77,7 @@ impl Registration {
 
 		provider:ProviderRegistrationDTO,
 	) {
-		let mut guard = self.LanguageProviders.lock();
-
-		guard.insert(handle, provider);
+		let _ = self.LanguageProviders.insert(handle, provider);
 
 		// Duplicate of the `provider-register` log line emitted by
 		// `MountainVinegRPCService`'s OR match - both fire per
@@ -96,9 +94,7 @@ impl Registration {
 
 	/// Unregisters a language provider.
 	pub fn UnregisterProvider(&self, handle:u32) {
-		let mut guard = self.LanguageProviders.lock();
-
-		guard.remove(&handle);
+		self.LanguageProviders.remove(&handle);
 
 		dev_log!(
 			"extensions",
@@ -113,11 +109,16 @@ impl Registration {
 
 		language:&str,
 	) -> Vec<ProviderRegistrationDTO> {
-		self.LanguageProviders
-			.lock()
-			.values()
-			.filter(|p| p.MatchesSelector("", language))
-			.cloned()
-			.collect()
+		let mut Providers = Vec::new();
+
+		let _ = self.LanguageProviders.scan::<u32, ()>(.., |_, Provider| {
+			if Provider.MatchesSelector("", language) {
+				Providers.push(Provider.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Providers
 	}
 }

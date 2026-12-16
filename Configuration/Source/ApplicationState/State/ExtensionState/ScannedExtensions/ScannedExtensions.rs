@@ -32,7 +32,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO,
@@ -43,8 +43,7 @@ use crate::{
 #[derive(Clone)]
 pub struct ScannedExtensionCollection {
 	/// Scanned extensions by identifier.
-	pub ScannedExtensions:
-		Arc<Mutex<HashMap<String, ExtensionDescriptionStateDTO>>>,
+	pub ScannedExtensions:Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 }
 
 impl Default for ScannedExtensionCollection {
@@ -54,19 +53,20 @@ impl Default for ScannedExtensionCollection {
 			"[ScannedExtensions] Initializing default scanned extensions..."
 		);
 
-		Self { ScannedExtensions:Arc::new(Mutex::new(HashMap::new())) }
+		Self { ScannedExtensions:Arc::new(BBTreeMap::new()) }
 	}
 }
 
 impl ScannedExtensionCollection {
 	/// Gets all scanned extensions.
 	pub fn GetAll(&self) -> HashMap<String, ExtensionDescriptionStateDTO> {
-		self.ScannedExtensions.lock().clone()
+		self.ScannedExtensions.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets an extension by its identifier.
 	pub fn Get(&self, identifier:&str) -> Option<ExtensionDescriptionStateDTO> {
-		self.ScannedExtensions.lock().get(identifier).cloned()
+		self.ScannedExtensions
+			.read(identifier, |_, Extension| Extension.clone())
 	}
 
 	/// Sets all scanned extensions.
@@ -75,13 +75,34 @@ impl ScannedExtensionCollection {
 
 		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
 	) {
-		let mut guard = self.ScannedExtensions.lock();
+		let mut Keys = Vec::new();
 
-		*guard = extensions;
+		let _ = self.ScannedExtensions.scan::<String, ()>(.., |Key, _| {
+			Keys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Keys {
+			self.ScannedExtensions.remove(&Key);
+		}
+
+		for (Key, Extension) in extensions {
+			let _ = self.ScannedExtensions.insert(Key, Extension);
+		}
+
+		let mut Count = 0usize;
+
+		let _ = self.ScannedExtensions.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 		dev_log!(
 			"extensions",
 			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
-			guard.len()
+			Count
 		);
 	}
 
@@ -93,18 +114,14 @@ impl ScannedExtensionCollection {
 
 		extension:ExtensionDescriptionStateDTO,
 	) {
-		let mut guard = self.ScannedExtensions.lock();
-
-		guard.insert(identifier, extension);
+		let _ = self.ScannedExtensions.insert(identifier, extension);
 
 		dev_log!("extensions", "[ScannedExtensions] Extension added/updated");
 	}
 
 	/// Removes an extension by its identifier.
 	pub fn Remove(&self, identifier:&str) {
-		let mut guard = self.ScannedExtensions.lock();
-
-		guard.remove(identifier);
+		self.ScannedExtensions.remove(identifier);
 
 		dev_log!(
 			"extensions",
@@ -115,18 +132,36 @@ impl ScannedExtensionCollection {
 
 	/// Clears all scanned extensions.
 	pub fn Clear(&self) {
-		let mut guard = self.ScannedExtensions.lock();
+		let mut Keys = Vec::new();
 
-		guard.clear();
+		let _ = self.ScannedExtensions.scan::<String, ()>(.., |Key, _| {
+			Keys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Keys {
+			self.ScannedExtensions.remove(&Key);
+		}
 
 		dev_log!("extensions", "[ScannedExtensions] All extensions cleared");
 	}
 
 	/// Gets the count of scanned extensions.
-	pub fn Count(&self) -> usize { self.ScannedExtensions.lock().len() }
+	pub fn Count(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.ScannedExtensions.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
 
 	/// Checks if an extension exists.
 	pub fn Contains(&self, identifier:&str) -> bool {
-		self.ScannedExtensions.lock().contains_key(identifier)
+		self.ScannedExtensions.contains_key(identifier)
 	}
 }

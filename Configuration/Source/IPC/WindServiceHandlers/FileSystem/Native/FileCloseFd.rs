@@ -20,15 +20,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(Value::Null);
 	}
 
-	match GetFdTable().Files.lock() {
-		Ok(mut Table) => {
-			let Removed = Table.remove(&Fd).is_some();
+	let Removed = GetFdTable().Files.remove(&Fd).is_some();
 
-			dev_log!("vfs", "file:close fd={} removed={}", Fd, Removed);
-		},
-
-		Err(_) => {},
-	}
+	dev_log!("vfs", "file:close fd={} removed={}", Fd, Removed);
 
 	Ok(Value::Null)
 }

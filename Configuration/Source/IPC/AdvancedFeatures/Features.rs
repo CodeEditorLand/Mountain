@@ -13,6 +13,7 @@ use std::{
 	time::{Duration, SystemTime},
 };
 
+use bbtree::BBTreeMap;
 use tauri::Emitter;
 use tokio::time::interval;
 
@@ -35,7 +36,7 @@ pub struct Struct {
 	pub(super) performance_stats:Arc<Mutex<PerformanceStats>>,
 
 	pub(super) collaboration_sessions:
-		Arc<Mutex<HashMap<String, CollaborationSession>>>,
+		Arc<BBTreeMap<String, CollaborationSession>>,
 
 	pub(super) message_cache:Arc<Mutex<MessageCache>>,
 }
@@ -57,7 +58,7 @@ impl Struct {
 				connection_uptime:0,
 			})),
 
-			collaboration_sessions:Arc::new(Mutex::new(HashMap::new())),
+			collaboration_sessions:Arc::new(BBTreeMap::new()),
 
 			message_cache:Arc::new(Mutex::new(MessageCache {
 				cached_messages:HashMap::new(),
@@ -252,10 +253,6 @@ impl Struct {
 
 		permissions:CollaborationPermissions,
 	) -> Result<(), String> {
-		let mut sessions = self.collaboration_sessions.lock().map_err(|e| {
-			format!("Failed to access collaboration sessions: {}", e)
-		})?;
-
 		let session = CollaborationSession {
 			session_id:session_id.clone(),
 
@@ -268,7 +265,7 @@ impl Struct {
 			permissions,
 		};
 
-		sessions.insert(session_id, session);
+		let _ = self.collaboration_sessions.insert(session_id, session);
 
 		dev_log!("lifecycle", "Collaboration session created");
 
@@ -282,12 +279,8 @@ impl Struct {
 
 		participant:String,
 	) -> Result<(), String> {
-		let mut sessions = self.collaboration_sessions.lock().map_err(|e| {
-			format!("Failed to access collaboration sessions: {}", e)
-		})?;
-
-		match sessions.get_mut(session_id) {
-			Some(session) => {
+		let Updated =
+			self.collaboration_sessions.update(session_id, |_, session| {
 				if !session.participants.contains(&participant) {
 					session.participants.push(participant);
 
@@ -299,11 +292,10 @@ impl Struct {
 						session_id
 					);
 				}
-			},
+			});
 
-			None => {
-				return Err(format!("Session not found: {}", session_id));
-			},
+		if Updated.is_none() {
+			return Err(format!("Session not found: {}", session_id));
 		}
 
 		Ok(())
@@ -354,12 +346,10 @@ impl Struct {
 	pub async fn get_collaboration_sessions(
 		&self,
 	) -> Vec<CollaborationSession> {
-		let sessions = self
-			.collaboration_sessions
-			.lock()
-			.unwrap_or_else(|e| e.into_inner());
-
-		sessions.values().cloned().collect()
+		self.collaboration_sessions
+			.range_cloned::<String, _>(..)
+			.map(|(_, Session)| Session)
+			.collect()
 	}
 
 	pub(super) fn clone_features(&self) -> Self {
@@ -393,7 +383,7 @@ const SESSION_IDLE_TIMEOUT_SECS:u64 = 300;
 ///
 /// Returns the number of sessions still active.
 fn PublishActiveSessions<F>(
-	Sessions:&Mutex<HashMap<String, CollaborationSession>>,
+	Sessions:&BBTreeMap<String, CollaborationSession>,
 
 	CurrentTime:u64,
 
@@ -401,15 +391,26 @@ fn PublishActiveSessions<F>(
 ) -> Result<usize, String>
 where
 	F: Fn(&str, &[CollaborationSession]) -> Result<(), String>, {
-	let (Active, Count):(Vec<CollaborationSession>, usize) = {
-		let mut SessionsGuard = M!(Locked(Sessions));
+	let mut Stale:Vec<String> = Vec::new();
 
-		SessionsGuard.retain(|_, Session| {
-			CurrentTime - Session.last_activity < SESSION_IDLE_TIMEOUT_SECS
-		});
+	let _ = Sessions.scan::<String, ()>(.., |Key, Session| {
+		if !(CurrentTime - Session.last_activity < SESSION_IDLE_TIMEOUT_SECS) {
+			Stale.push(Key.clone());
+		}
 
-		(SessionsGuard.values().cloned().collect(), SessionsGuard.len())
-	};
+		std::ops::ControlFlow::Continue(())
+	});
+
+	for Key in Stale {
+		Sessions.remove(&Key);
+	}
+
+	let Active:Vec<CollaborationSession> = Sessions
+		.range_cloned::<String, _>(..)
+		.map(|(_, Session)| Session)
+		.collect();
+
+	let Count = Active.len();
 
 	Emit("collaboration-sessions-update", &Active)?;
 
@@ -419,11 +420,9 @@ where
 #[cfg(test)]
 mod Test {
 
-	use std::{
-		collections::HashMap,
-		sync::{Arc, Mutex},
-		time::Duration,
-	};
+	use std::{sync::Arc, time::Duration};
+
+	use bbtree::BBTreeMap;
 
 	use super::PublishActiveSessions;
 	use crate::IPC::AdvancedFeatures::{
@@ -435,8 +434,10 @@ mod Test {
 	/// bound is what turns the hang into a failure instead of a stuck suite.
 	const BOUND:Duration = Duration::from_secs(2);
 
-	fn Sessions() -> Arc<Mutex<HashMap<String, CollaborationSession>>> {
-		Arc::new(Mutex::new(HashMap::from([(
+	fn Sessions() -> Arc<BBTreeMap<String, CollaborationSession>> {
+		let Sessions = Arc::new(BBTreeMap::new());
+
+		let _ = Sessions.insert(
 			"session-1".to_string(),
 			CollaborationSession {
 				session_id:"session-1".to_string(),
@@ -450,7 +451,9 @@ mod Test {
 					can_share:false,
 				},
 			},
-		)])))
+		);
+
+		Sessions
 	}
 
 	/// `collaboration-sessions-update` reaches the advanced-features surface,
@@ -473,11 +476,7 @@ mod Test {
 				&Sessions,
 				200,
 				|_Event, Active:&[CollaborationSession]| {
-					let Reentered = ListenerSessions
-						.lock()
-						.expect("collaboration sessions");
-
-					let _ = Reentered.len();
+					let _ = ListenerSessions.contains_key("session-1");
 
 					assert_eq!(Active.len(), 1);
 
@@ -498,6 +497,6 @@ mod Test {
 
 		assert_eq!(Count, 1);
 
-		assert_eq!(Observer.lock().expect("collaboration sessions").len(), 1);
+		assert!(Observer.contains_key("session-1"));
 	}
 }

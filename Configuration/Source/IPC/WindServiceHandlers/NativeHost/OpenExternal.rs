@@ -42,9 +42,7 @@ pub async fn Fn(
 		.ApplicationState
 		.Feature
 		.ExternalURIOpeners
-		.lock()
-		.get(&url_scheme)
-		.cloned();
+		.read(&url_scheme, |_, Opener| Opener.clone());
 
 	match registered_opener {
 		Some(Reg) => {

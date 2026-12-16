@@ -35,16 +35,13 @@
 //! - [ ] Implement feature lifecycle events
 //! - [ ] Add feature state metrics collection
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::{AtomicU32, AtomicU64, Ordering as AtomicOrdering},
-	},
+use std::sync::{
+	Arc,
+	atomic::{AtomicU32, AtomicU64, Ordering as AtomicOrdering},
 };
 
+use bbtree::BBTreeMap;
 use dashmap::DashMap;
-use parking_lot::Mutex;
 use tokio::sync::watch;
 
 use super::{
@@ -118,7 +115,7 @@ pub struct State {
 	/// Populated by `url:registerExternalUriOpener`; consulted by
 	/// `nativeHost:openExternal` before falling back to the OS default.
 	pub ExternalURIOpeners:
-		Arc<Mutex<HashMap<String, ExternalURIOpenerRegistration>>>,
+		Arc<BBTreeMap<String, ExternalURIOpenerRegistration>>,
 
 	/// Active text-search task abort handles, keyed by search_id.
 	/// Populated when a `search:findInFiles` task is spawned;
@@ -195,7 +192,7 @@ impl Default for State {
 
 			SCMHandleCounter:Arc::new(AtomicU32::new(1)),
 
-			ExternalURIOpeners:Arc::new(Mutex::new(HashMap::new())),
+			ExternalURIOpeners:Arc::new(BBTreeMap::new()),
 
 			ActiveSearches:Arc::new(DashMap::new()),
 

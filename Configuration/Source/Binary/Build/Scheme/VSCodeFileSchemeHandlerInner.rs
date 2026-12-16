@@ -558,22 +558,16 @@ fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 /// no mtime, so hash the content once per path and memoize the tag;
 /// the format matches the mmap-cache `W/"<a>-<b>"` shape.
 fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
-	use std::{
-		collections::HashMap,
-		hash::Hasher,
-		sync::{OnceLock, RwLock},
-	};
+	use std::{hash::Hasher, sync::OnceLock};
 
-	static TAGS:OnceLock<RwLock<HashMap<String, String>>> = OnceLock::new();
+	use bbtree::BBTreeMap;
 
-	let Lock = TAGS.get_or_init(|| RwLock::new(HashMap::new()));
+	static TAGS:OnceLock<BBTreeMap<String, String>> = OnceLock::new();
 
-	match Lock.read().ok().and_then(|Guard| Guard.get(CleanPath).cloned()) {
-		Some(Existing) => {
-			return Existing;
-		},
+	let Map = TAGS.get_or_init(|| BBTreeMap::new());
 
-		None => {},
+	if let Some(Existing) = Map.read(CleanPath, |_, Tag| Tag.clone()) {
+		return Existing;
 	}
 
 	let mut Hash = std::collections::hash_map::DefaultHasher::new();
@@ -582,13 +576,7 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 
 	let Tag = format!("W/\"{:x}-{:x}\"", Hash.finish(), Bytes.len());
 
-	match Lock.write() {
-		Ok(mut Guard) => {
-			Guard.insert(CleanPath.to_string(), Tag.clone());
-		},
-
-		Err(_) => {},
-	}
+	let _ = Map.insert(CleanPath.to_string(), Tag.clone());
 
 	Tag
 }
