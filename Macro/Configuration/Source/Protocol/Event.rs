@@ -66,7 +66,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 /// The names Mountain emits, read from the calls.
 pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
-	let Files = crate::Protocol::Feature::Files(&Root.join("Source"));
+	let Files = crate::Protocol::Feature::Files(&Root.join("Configuration/Source"));
 
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
