@@ -26,7 +26,7 @@ use crate::Track::Provider;
 
 /// The caller's declaration, relative to Mountain's root.
 pub const SOURCE:&str =
-	"../Cocoon/Source/Services/Handler/VscodeAPI/Languages/Namespace.ts";
+	"../Cocoon/Source/Services/Handler/VSCodeAPI/Languages/Namespace.ts";
 
 /// The wire names the caller declares.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {

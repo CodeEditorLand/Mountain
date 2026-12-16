@@ -861,7 +861,7 @@ pub fn Fn() {
 				// dedicated blocking pool is the right home. Saves the
 				// ~100µs thread-spawn cost × 800+ requests at boot.
 				tauri::async_runtime::spawn_blocking(move || {
-					let response = crate::Binary::Build::Scheme::VscodeFileSchemeHandler(&AppHandle, &request);
+					let response = crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &request);
 
 					responder.respond(response);
 				});
@@ -882,7 +882,7 @@ pub fn Fn() {
 				// Blocking pool (sync body, disk IO on miss) - see the
 				// vscode-file handler above.
 				tauri::async_runtime::spawn_blocking(move || {
-					let response = crate::Binary::Build::Scheme::VscodeWebviewSchemeHandler(&AppHandle, &request);
+					let response = crate::Binary::Build::Scheme::VSCodeWebviewSchemeHandler(&AppHandle, &request);
 
 					responder.respond(response);
 				});
@@ -898,7 +898,7 @@ pub fn Fn() {
 				// this scheme directly so any extension that hard-codes
 				// the URI form (or didn't go through Cocoon's `asWebviewUri`
 				// rewrite) still resolves. Strip the `<auth>` and forward
-				// the path to `VscodeFileSchemeHandler` by rewriting the
+				// the path to `VSCodeFileSchemeHandler` by rewriting the
 				// URI to `vscode-file://vscode-app/<path>`.
 				let AppHandle = ctx.app_handle().clone();
 
@@ -919,7 +919,7 @@ pub fn Fn() {
 					crate::dev_log!(
 						"scheme-assets",
 
-						"[LandFix:VscodeWebviewResource] {} -> {}",
+						"[LandFix:VSCodeWebviewResource] {} -> {}",
 
 						Original,
 
@@ -937,7 +937,7 @@ pub fn Fn() {
 						.body(request.body().clone())
 						.unwrap_or_else(|_| request.clone());
 
-					let response = crate::Binary::Build::Scheme::VscodeFileSchemeHandler(&AppHandle, &Forwarded);
+					let response = crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &Forwarded);
 
 					responder.respond(response);
 				});
@@ -962,7 +962,7 @@ pub fn Fn() {
 						None => "vscode-file://vscode-app/".to_string(),
 					};
 
-					crate::dev_log!("scheme-assets", "[LandFix:VscodeResource] {} -> {}", Original, RewrittenURI);
+					crate::dev_log!("scheme-assets", "[LandFix:VSCodeResource] {} -> {}", Original, RewrittenURI);
 
 					let mut Builder = tauri::http::request::Request::builder().uri(&RewrittenURI);
 
@@ -975,7 +975,7 @@ pub fn Fn() {
 						.body(request.body().clone())
 						.unwrap_or_else(|_| request.clone());
 
-					let response = crate::Binary::Build::Scheme::VscodeFileSchemeHandler(&AppHandle, &Forwarded);
+					let response = crate::Binary::Build::Scheme::VSCodeFileSchemeHandler(&AppHandle, &Forwarded);
 
 					responder.respond(response);
 				});

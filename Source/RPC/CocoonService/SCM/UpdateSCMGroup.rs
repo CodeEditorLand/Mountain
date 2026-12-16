@@ -3,14 +3,14 @@
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
-use ::Vine::Generated::{Empty, UpdateScmGroupRequest};
+use ::Vine::Generated::{Empty, UpdateSCMGroupRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:UpdateScmGroupRequest,
+	Request:UpdateSCMGroupRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
@@ -32,7 +32,7 @@ pub async fn Fn(
 
 	// update_scm_group carries resource states, not group metadata.
 	// Emit directly to Sky so the SCM panel shows changed files.
-	// scmID + providerID both set so Sky's ResolveScmShim finds the shim.
+	// scmID + providerID both set so Sky's ResolveSCMShim finds the shim.
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://scm/updateGroup",
 		json!({

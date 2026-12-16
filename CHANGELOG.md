@@ -54,7 +54,7 @@ rejections per workspace session** to **zero**.
   listener install so the shell's first prompt + zsh MOTD reach xterm even when
   the renderer bundle takes ~1.5 s to boot.
 - **`LogSkyEmit` instrumentation** on the SCM register emit
-  (`Vine/Server/Notification/RegisterScmProvider.rs`). Visibility for the prior
+  (`Vine/Server/Notification/RegisterSCMProvider.rs`). Visibility for the prior
   fire-and-forget path that dropped silently.
 
 ### Changed

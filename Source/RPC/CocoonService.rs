@@ -205,7 +205,7 @@ use ::Vine::Generated::{
 	// Language Features
 	RegisterProviderRequest,
 	// SCM
-	RegisterScmProviderRequest,
+	RegisterSCMProviderRequest,
 	RegisterSemanticTokensProviderRequest,
 	RegisterSignatureHelpProviderRequest,
 	RegisterTaskProviderRequest,
@@ -256,7 +256,7 @@ use ::Vine::Generated::{
 	UnregisterCommandRequest,
 
 	UpdateConfigurationRequest,
-	UpdateScmGroupRequest,
+	UpdateSCMGroupRequest,
 	UpdateWorkspaceFoldersRequest,
 
 	Uri,
@@ -1103,17 +1103,17 @@ impl CocoonService for CocoonServiceImpl {
 	async fn register_scm_provider(
 		&self,
 
-		request:Request<RegisterScmProviderRequest>,
+		request:Request<RegisterSCMProviderRequest>,
 	) -> Result<Response<Empty>, Status> {
-		SCM::RegisterScmProvider::Fn(self, request.into_inner()).await
+		SCM::RegisterSCMProvider::Fn(self, request.into_inner()).await
 	}
 
 	async fn update_scm_group(
 		&self,
 
-		request:Request<UpdateScmGroupRequest>,
+		request:Request<UpdateSCMGroupRequest>,
 	) -> Result<Response<Empty>, Status> {
-		SCM::UpdateScmGroup::Fn(self, request.into_inner()).await
+		SCM::UpdateSCMGroup::Fn(self, request.into_inner()).await
 	}
 
 	async fn git_exec(

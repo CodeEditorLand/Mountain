@@ -1,7 +1,7 @@
 //! Resolves a `vscode-file://` request against embedded assets, the
 //! mmap asset cache, absolute OS paths, and the dev-mode `Sky/Target`
 //! filesystem root. Called inside the panic guard in
-//! `Scheme::VscodeFileSchemeHandler`.
+//! `Scheme::VSCodeFileSchemeHandler`.
 
 use tauri::http::response::{Builder, Response};
 
@@ -20,7 +20,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// `scheme-assets` line below (opt-in tag) already captures the
 	// same data; duplicating under `lifecycle` at the default level
 	// just floods the log.
-	dev_log!("scheme-assets", "[LandFix:VscodeFile] Request: {}", URI);
+	dev_log!("scheme-assets", "[LandFix:VSCodeFile] Request: {}", URI);
 
 	dev_log!("scheme-assets", "[SchemeAssets] request uri={}", URI);
 
@@ -115,7 +115,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"scheme-assets",
-			"[LandFix:VscodeFile] css-shim {} -> _LOAD_CSS_WORKER({})",
+			"[LandFix:VSCodeFile] css-shim {} -> _LOAD_CSS_WORKER({})",
 			CleanPath,
 			LocalPath
 		);
@@ -168,7 +168,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"scheme-assets",
-			"[LandFix:VscodeFile] os-abs candidate {}",
+			"[LandFix:VSCodeFile] os-abs candidate {}",
 			AbsolutePath
 		);
 
@@ -186,7 +186,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				if IfNoneMatchSatisfied(Request, &Entry.ETag) {
 					dev_log!(
 						"scheme-assets",
-						"[LandFix:VscodeFile] os-abs 304 {}",
+						"[LandFix:VSCodeFile] os-abs 304 {}",
 						AbsolutePath
 					);
 
@@ -213,7 +213,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 				dev_log!(
 					"scheme-assets",
-					"[LandFix:VscodeFile] os-abs served {} ({}, {} bytes, \
+					"[LandFix:VSCodeFile] os-abs served {} ({}, {} bytes, \
 					 encoding={:?})",
 					AbsolutePath,
 					Entry.Mime,
@@ -255,7 +255,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {
 				dev_log!(
 					"lifecycle",
-					"warn: [LandFix:VscodeFile] os-abs not on disk: {}",
+					"warn: [LandFix:VSCodeFile] os-abs not on disk: {}",
 					AbsolutePath
 				);
 			},
@@ -263,7 +263,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-					"warn: [LandFix:VscodeFile] os-abs mmap failure {}: {}",
+					"warn: [LandFix:VSCodeFile] os-abs mmap failure {}: {}",
 					AbsolutePath,
 					Error
 				);
@@ -271,7 +271,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		}
 	}
 
-	dev_log!("lifecycle", "[LandFix:VscodeFile] Resolved path: {}", CleanPath);
+	dev_log!("lifecycle", "[LandFix:VSCodeFile] Resolved path: {}", CleanPath);
 
 	// Resolve against the frontendDist directory
 	// In production: embedded in the binary via asset_resolver
@@ -298,7 +298,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 			dev_log!(
 				"lifecycle",
-				"[LandFix:VscodeFile] Serving (embedded) {} ({}, {} bytes)",
+				"[LandFix:VSCodeFile] Serving (embedded) {} ({}, {} bytes)",
 				CleanPath,
 				Mime,
 				Asset.bytes.len()
@@ -350,7 +350,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					if IfNoneMatchSatisfied(Request, &Entry.ETag) {
 						dev_log!(
 							"scheme-assets",
-							"[LandFix:VscodeFile] fs-mmap 304 {}",
+							"[LandFix:VSCodeFile] fs-mmap 304 {}",
 							CleanPath
 						);
 
@@ -377,7 +377,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 					dev_log!(
 						"lifecycle",
-						"[LandFix:VscodeFile] Serving (fs-mmap) {} ({}, {} \
+						"[LandFix:VSCodeFile] Serving (fs-mmap) {} ({}, {} \
 						 bytes, encoding={:?})",
 						CleanPath,
 						Entry.Mime,
@@ -422,7 +422,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
-						"warn: [LandFix:VscodeFile] Failed to read {}: {}",
+						"warn: [LandFix:VSCodeFile] Failed to read {}: {}",
 						FilesystemPath.display(),
 						Error
 					);
@@ -435,7 +435,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
-		"warn: [LandFix:VscodeFile] Not found: {} (resolved: {})",
+		"warn: [LandFix:VSCodeFile] Not found: {} (resolved: {})",
 		URI,
 		CleanPath
 	);

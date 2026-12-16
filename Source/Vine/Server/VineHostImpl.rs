@@ -4,7 +4,7 @@
 //!
 //! `TauriRendererEmitter` satisfies `::Vine::Host::RendererEmitter` by
 //! forwarding each event to a Tauri `AppHandle`; the file also carries
-//! `UpdateScmGroupMarkers`.
+//! `UpdateSCMGroupMarkers`.
 //!
 //! ## What it refuses
 //!
@@ -39,10 +39,10 @@ impl ::Vine::Host::RendererEmitter for TauriRendererEmitter {
 }
 
 /// Updates scm group markers.
-pub fn UpdateScmGroupMarkers(
+pub fn UpdateSCMGroupMarkers(
 	RunTime:&Arc<ApplicationRunTime>,
 
-	ScmHandle:u32,
+	SCMHandle:u32,
 
 	GroupID:&str,
 
@@ -57,7 +57,7 @@ pub fn UpdateScmGroupMarkers(
 		.lock();
 
 	let GroupsForProvider =
-		Resources.entry(ScmHandle).or_insert_with(HashMap::new);
+		Resources.entry(SCMHandle).or_insert_with(HashMap::new);
 
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
@@ -81,7 +81,7 @@ pub fn UpdateScmGroupMarkers(
 					.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
 
 				DTOList.push(Resource::Struct {
-					ProviderHandle:ScmHandle,
+					ProviderHandle:SCMHandle,
 					GroupIdentifier:GroupID.to_string(),
 					ResourceURI,
 					Decorations,

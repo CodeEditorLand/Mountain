@@ -7,7 +7,7 @@
 //!
 //! Each SCM provider maintains:
 //! - **Handle** - unique `u32` identifier; callers may supply their own so the
-//!   same handle key used in `ScmNamespace.ts` maps correctly on both sides of
+//!   same handle key used in `SCMNamespace.ts` maps correctly on both sides of
 //!   the IPC boundary.
 //! - **Label** - user-friendly name (e.g., "Git")
 //! - **Root URI** - URI of the repository root
@@ -82,7 +82,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		// Honor caller-supplied handle when present so the marker maps
 		// (`SourceControlManagementProviders` /
 		// `SourceControlManagementGroups`) key under the SAME
-		// identifier Cocoon's `ScmNamespace.ts` uses for subsequent
+		// identifier Cocoon's `SCMNamespace.ts` uses for subsequent
 		// `register_scm_resource_group` and `update_scm_group`
 		// notifications. Without this, `UpdateSourceControlGroup` looks up
 		// Cocoon's handle in a map keyed by a Mountain-allocated handle,

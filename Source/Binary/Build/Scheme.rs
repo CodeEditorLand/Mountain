@@ -54,9 +54,9 @@ pub mod MIMEFromExtension;
 
 pub mod ParseHTTPResponse;
 
-pub mod VscodeFileSchemeHandlerInner;
+pub mod VSCodeFileSchemeHandlerInner;
 
-pub mod VscodeWebviewSchemeHandlerInner;
+pub mod VSCodeWebviewSchemeHandlerInner;
 
 // Global service registry (will be initialized in Tauri setup)
 static SERVICE_REGISTRY:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
@@ -470,7 +470,7 @@ pub fn Scheme() {}
 /// # Returns
 ///
 /// Response with file contents and correct MIME type, or 404
-pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
+pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
@@ -481,7 +481,7 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 	// panic so a bad mmap or MIME bug returns a 500 instead of taking
 	// the whole editor down.
 	let Result = catch_unwind(AssertUnwindSafe(|| {
-		VscodeFileSchemeHandlerInner::Fn(AppHandle, Request)
+		VSCodeFileSchemeHandlerInner::Fn(AppHandle, Request)
 	}));
 
 	match Result {
@@ -502,7 +502,7 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 
 			dev_log!(
 				"lifecycle",
-				"error: [LandFix:VscodeFile] caught panic in scheme handler: \
+				"error: [LandFix:VSCodeFile] caught panic in scheme handler: \
 				 {}",
 				Info
 			);
@@ -552,7 +552,7 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 ///
 /// - `AppHandle`: Tauri AppHandle for resolving the embedded asset resolver and
 ///   the dev-mode `Static/Application/` filesystem fallback (same chain as
-///   `VscodeFileSchemeHandler`).
+///   `VSCodeFileSchemeHandler`).
 /// - `Request`: The incoming request - typically a `GET` for one of the three
 ///   pre-baked files.
 ///
@@ -567,13 +567,13 @@ pub fn VscodeFileSchemeHandler<R:tauri::Runtime>(
 /// CORS headers are permissive (`*`) to match the workbench host's
 /// `vscode-webview-resource:` traffic, which round-trips through the
 /// service worker registered by `index.html`.
-pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
+pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
 	let Result = catch_unwind(AssertUnwindSafe(|| {
-		VscodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)
+		VSCodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)
 	}));
 
 	match Result {
@@ -594,7 +594,7 @@ pub fn VscodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 			dev_log!(
 				"lifecycle",
-				"error: [LandFix:VscodeWebview] caught panic in scheme \
+				"error: [LandFix:VSCodeWebview] caught panic in scheme \
 				 handler: {}",
 				Info
 			);

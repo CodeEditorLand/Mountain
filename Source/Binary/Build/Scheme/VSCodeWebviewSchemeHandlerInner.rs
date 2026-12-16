@@ -2,7 +2,7 @@
 //! under `vs/workbench/contrib/webview/browser/pre/`, trying the
 //! embedded asset resolver first and the dev-mode filesystem root
 //! second. Called inside the panic guard in
-//! `Scheme::VscodeWebviewSchemeHandler`.
+//! `Scheme::VSCodeWebviewSchemeHandler`.
 
 use tauri::http::response::{Builder, Response};
 
@@ -16,7 +16,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 ) -> Response<Vec<u8>> {
 	let URI = Request.uri().to_string();
 
-	dev_log!("scheme-assets", "[LandFix:VscodeWebview] Request: {}", URI);
+	dev_log!("scheme-assets", "[LandFix:VSCodeWebview] Request: {}", URI);
 
 	// `vscode-webview://<authority>/<path>?<query>`. We only care about
 	// `<path>` - authority is per-instance noise, querystring is the
@@ -69,7 +69,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"scheme-assets",
-		"[LandFix:VscodeWebview] resolve {} -> {}",
+		"[LandFix:VSCodeWebview] resolve {} -> {}",
 		CleanPath,
 		ResolvedPath
 	);
@@ -84,7 +84,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 			dev_log!(
 				"scheme-assets",
-				"[LandFix:VscodeWebview] serve embedded {} ({}, {} bytes)",
+				"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
 				ResolvedPath,
 				Mime,
 				Asset.bytes.len()
@@ -125,7 +125,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 						dev_log!(
 							"scheme-assets",
-							"[LandFix:VscodeWebview] serve filesystem {} ({}, \
+							"[LandFix:VSCodeWebview] serve filesystem {} ({}, \
 							 {} bytes)",
 							FilesystemPath.display(),
 							Mime,
@@ -157,7 +157,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-							"warn: [LandFix:VscodeWebview] Failed to read {}: \
+							"warn: [LandFix:VSCodeWebview] Failed to read {}: \
 							 {}",
 							FilesystemPath.display(),
 							Error
@@ -172,7 +172,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
-		"warn: [LandFix:VscodeWebview] Not found: {} (resolved: {})",
+		"warn: [LandFix:VSCodeWebview] Not found: {} (resolved: {})",
 		URI,
 		ResolvedPath
 	);

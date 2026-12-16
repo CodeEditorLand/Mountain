@@ -452,12 +452,12 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		})
 	}
 
-	fn RegisterScmInRegistry(
+	fn RegisterSCMInRegistry(
 		&self,
 
 		Handle:u32,
 
-		ScmID:&str,
+		SCMID:&str,
 
 		Label:&str,
 
@@ -468,7 +468,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		let Dto = Provider::Struct {
 			Handle,
 
-			Identifier:ScmID.to_string(),
+			Identifier:SCMID.to_string(),
 
 			Label:Label.to_string(),
 
@@ -516,7 +516,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 	fn UpdateSourceControlGroup<'a>(
 		&'a self,
 
-		ScmHandle:u32,
+		SCMHandle:u32,
 
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
@@ -531,7 +531,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 				Environment.Require();
 
-			let _ = Provider.UpdateSourceControlGroup(ScmHandle, Payload).await;
+			let _ = Provider.UpdateSourceControlGroup(SCMHandle, Payload).await;
 		})
 	}
 
@@ -630,18 +630,18 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 		true
 	}
 
-	fn UpdateScmGroupMarkers(
+	fn UpdateSCMGroupMarkers(
 		&self,
 
-		ScmHandle:u32,
+		SCMHandle:u32,
 
 		GroupID:&str,
 
 		ResourceStates:&serde_json::Value,
 	) {
-		crate::Vine::Server::VineHostImpl::UpdateScmGroupMarkers(
+		crate::Vine::Server::VineHostImpl::UpdateSCMGroupMarkers(
 			&self.RunTime,
-			ScmHandle,
+			SCMHandle,
 			GroupID,
 			ResourceStates,
 		);
@@ -1296,7 +1296,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"unregister_scm_provider" => {
-				::Vine::Server::Notification::UnregisterScmProvider::Fn(
+				::Vine::Server::Notification::UnregisterSCMProvider::Fn(
 					self, &Parameter,
 				)
 				.await;
@@ -1320,21 +1320,21 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"update_scm_group" => {
-				::Vine::Server::Notification::UpdateScmGroup::Fn(
+				::Vine::Server::Notification::UpdateSCMGroup::Fn(
 					self, &Parameter,
 				)
 				.await;
 			},
 
 			"register_scm_provider" => {
-				::Vine::Server::Notification::RegisterScmProvider::Fn(
+				::Vine::Server::Notification::RegisterSCMProvider::Fn(
 					self, &Parameter,
 				)
 				.await;
 			},
 
 			"register_scm_resource_group" => {
-				::Vine::Server::Notification::RegisterScmResourceGroup::Fn(
+				::Vine::Server::Notification::RegisterSCMResourceGroup::Fn(
 					self, &Parameter,
 				)
 				.await;

@@ -490,7 +490,7 @@ fn CommandReloadWindow(
 /// extension uses to jump to a file or open an external URL. Routes to
 /// `window.showTextDocument` for `file://` URIs (via the sky-channel so Sky
 /// can open the editor) and to `NativeHost.OpenExternal` for anything else.
-fn CommandVscodeOpen(
+fn CommandVSCodeOpen(
 	ApplicationHandle:AppHandle<Wry>,
 
 	_Window:WebviewWindow<Wry>,
@@ -757,7 +757,7 @@ pub fn RegisterNativeCommands(
 
 			"SetContext" => CommandHandler::Native(CommandSetContext),
 
-			"VscodeOpen" => CommandHandler::Native(CommandVscodeOpen),
+			"VSCodeOpen" => CommandHandler::Native(CommandVSCodeOpen),
 
 			#[cfg(land_cap_command_relay)]
 			"CloseDocument" => {

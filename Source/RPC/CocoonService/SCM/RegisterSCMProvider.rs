@@ -3,7 +3,7 @@
 //! in `ApplicationState::SourceControl` (the surface Sky's SCM view binds
 //! to). The prior direct Sky emit bypassed state tracking - providers
 //! registered by gitlens/svn/etc. never appeared in the SCM view until a
-//! `UpdateScmGroup` call landed.
+//! `UpdateSCMGroup` call landed.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
@@ -11,7 +11,7 @@ use CommonLibrary::{
 	LanguageFeature::DTO::ProviderType,
 	SourceControlManagement::Provider::Trait,
 };
-use ::Vine::Generated::{Empty, RegisterScmProviderRequest};
+use ::Vine::Generated::{Empty, RegisterSCMProviderRequest};
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
@@ -22,7 +22,7 @@ use crate::{
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 
-	Request:RegisterScmProviderRequest,
+	Request:RegisterSCMProviderRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",

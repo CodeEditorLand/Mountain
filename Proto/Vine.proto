@@ -407,10 +407,10 @@ service CocoonService {
   // ==================== SCM ====================
 
   // Register SCM Provider - Register source control provider
-  rpc RegisterSCMProvider(RegisterScmProviderRequest) returns (Empty);
+  rpc RegisterSCMProvider(RegisterSCMProviderRequest) returns (Empty);
 
   // Update SCM Group - Update SCM group
-  rpc UpdateSCMGroup(UpdateScmGroupRequest) returns (Empty);
+  rpc UpdateSCMGroup(UpdateSCMGroupRequest) returns (Empty);
 
   // Execute Git - Execute git command
   rpc GitExec(GitExecRequest) returns (GitExecResponse);
@@ -991,13 +991,13 @@ message TreeItem {
 // ==================== SCM ====================
 
 // Request to register an SCM provider.
-message RegisterScmProviderRequest {
+message RegisterSCMProviderRequest {
   string SCMId = 1;
   string ExtensionId = 2;
 }
 
 // Request to update SCM group.
-message UpdateScmGroupRequest {
+message UpdateSCMGroupRequest {
   string ProviderId = 1;
   string GroupId = 2;
   repeated SourceControlResourceState ResourceStates = 3;

@@ -36,11 +36,11 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let mut TreeViewCount:usize = 0;
 
-	let mut ScmCount:usize = 0;
+	let mut SCMCount:usize = 0;
 
-	let mut ScmGroupCount:usize = 0;
+	let mut SCMGroupCount:usize = 0;
 
-	let mut ScmResourceUpdateCount:usize = 0;
+	let mut SCMResourceUpdateCount:usize = 0;
 
 	let mut CommandCount:usize = 0;
 
@@ -88,8 +88,8 @@ pub async fn Fn(
 	// default); fall back to "git" - the only SCM provider in production
 	// today is `vscode.git` and a stale state file with empty id is the
 	// realistic upgrade-path mismatch.
-	let ScmProviderPayloads:Vec<Value> = {
-		let ScmProvidersGuard = RunTime
+	let SCMProviderPayloads:Vec<Value> = {
+		let SCMProvidersGuard = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
@@ -97,7 +97,7 @@ pub async fn Fn(
 			.SourceControlManagementProviders
 			.lock();
 
-		ScmProvidersGuard
+		SCMProvidersGuard
 			.iter()
 			.map(|(Handle, Dto)| {
 				let RootURIStr = Dto
@@ -108,14 +108,14 @@ pub async fn Fn(
 					.unwrap_or("")
 					.to_string();
 
-				let ScmID = if Dto.Identifier.is_empty() {
+				let SCMID = if Dto.Identifier.is_empty() {
 					"git".to_string()
 				} else {
 					Dto.Identifier.clone()
 				};
 
 				serde_json::json!({
-					"scmId": ScmID,
+					"scmId": SCMID,
 					"label": Dto.Label,
 					"rootUri": RootURIStr,
 					"extensionId": "",
@@ -125,9 +125,9 @@ pub async fn Fn(
 			.collect()
 	};
 
-	for Payload in ScmProviderPayloads {
+	for Payload in SCMProviderPayloads {
 		if ApplicationHandle.emit("sky://scm/register", Payload).is_ok() {
-			ScmCount += 1;
+			SCMCount += 1;
 		}
 	}
 
@@ -135,7 +135,7 @@ pub async fn Fn(
 	// Cocoon's `createResourceGroup(GroupID, Label)` mints
 	// `GroupHandle = "${ProviderHandle}/${GroupId}"` and fires
 	// `register_scm_resource_group` to Mountain. Replay must reconstruct the
-	// same handle so InstallScm's `ScmShimByHandle`/`ScmShimRegistry` lookup
+	// same handle so InstallSCM's `SCMShimByHandle`/`SCMShimRegistry` lookup
 	// resolves the same shim that the live wire path would. Without this
 	// replay leg the workbench shows the provider header but zero groups,
 	// because `sky://scm/registerGroup` was emitted before SkyBridge's
@@ -144,7 +144,7 @@ pub async fn Fn(
 	// We resolve `scmID` from the providers map (defaulting to "git" if
 	// `Identifier` is empty - matches the provider-replay fallback above).
 	let ProviderIdentifierByHandle:std::collections::HashMap<u32, String> = {
-		let ScmProviders = RunTime
+		let SCMProviders = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
@@ -152,7 +152,7 @@ pub async fn Fn(
 			.SourceControlManagementProviders
 			.lock();
 
-		ScmProviders
+		SCMProviders
 			.iter()
 			.map(|(Handle, Dto)| {
 				let ID = if Dto.Identifier.is_empty() {
@@ -166,10 +166,10 @@ pub async fn Fn(
 			.collect()
 	};
 
-	// The payloads are collected inside `ReplayScmGroups` while the guard is
+	// The payloads are collected inside `ReplaySCMGroups` while the guard is
 	// held and emitted after it is released, so a listener that re-enters
 	// `SourceControlManagementGroups` cannot meet the replay's own guard.
-	ScmGroupCount = ReplayScmGroups(
+	SCMGroupCount = ReplaySCMGroups(
 		&RunTime
 			.Environment
 			.ApplicationState
@@ -186,8 +186,8 @@ pub async fn Fn(
 	// extension's current working-tree state without waiting for the next
 	// `update_scm_group` to land. Without this the panel stays empty until
 	// the user makes a file change that triggers a fresh group update.
-	let ScmResourcePayloads:Vec<Value> = {
-		let ScmResources = RunTime
+	let SCMResourcePayloads:Vec<Value> = {
+		let SCMResources = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
@@ -197,8 +197,8 @@ pub async fn Fn(
 
 		let mut Payloads:Vec<Value> = Vec::new();
 
-		for (ProviderHandle, GroupsByID) in ScmResources.iter() {
-			let ScmID = ProviderIdentifierByHandle
+		for (ProviderHandle, GroupsByID) in SCMResources.iter() {
+			let SCMID = ProviderIdentifierByHandle
 				.get(ProviderHandle)
 				.cloned()
 				.unwrap_or_else(|| "git".to_string());
@@ -208,7 +208,7 @@ pub async fn Fn(
 
 				Payloads.push(serde_json::json!({
 					"scmHandle": *ProviderHandle,
-					"providerId": ScmID,
+					"providerId": SCMID,
 					"groupHandle": GroupHandle,
 					"groupId": GroupID,
 					"resourceStates": ResourceList,
@@ -219,9 +219,9 @@ pub async fn Fn(
 		Payloads
 	};
 
-	for Payload in ScmResourcePayloads {
+	for Payload in SCMResourcePayloads {
 		if ApplicationHandle.emit("sky://scm/updateGroup", Payload).is_ok() {
-			ScmResourceUpdateCount += 1;
+			SCMResourceUpdateCount += 1;
 		}
 	}
 
@@ -447,9 +447,9 @@ pub async fn Fn(
 		 output-channels={} output-bytes={} diagnostics-owners={} \
 		 diagnostics-uris={} statusbar={}",
 		TreeViewCount,
-		ScmCount,
-		ScmGroupCount,
-		ScmResourceUpdateCount,
+		SCMCount,
+		SCMGroupCount,
+		SCMResourceUpdateCount,
 		CommandCount,
 		TerminalCount,
 		TerminalDataBytes,
@@ -462,9 +462,9 @@ pub async fn Fn(
 
 	Ok(serde_json::json!({
 		"treeViews": TreeViewCount,
-		"scmProviders": ScmCount,
-		"scmGroups": ScmGroupCount,
-		"scmResourceUpdates": ScmResourceUpdateCount,
+		"scmProviders": SCMCount,
+		"scmGroups": SCMGroupCount,
+		"scmResourceUpdates": SCMResourceUpdateCount,
 		"commands": CommandCount,
 		"terminals": TerminalCount,
 		"terminalDataBytes": TerminalDataBytes,
@@ -486,7 +486,7 @@ pub async fn Fn(
 /// listener that reads `SourceControlManagementGroups` - the live
 /// `register_scm_resource_group` handler does - would otherwise deadlock
 /// against this function's own guard.
-fn ReplayScmGroups<F>(
+fn ReplaySCMGroups<F>(
 	Groups:&Mutex<HashMap<u32, HashMap<String, Group::Struct>>>,
 
 	ProviderIdentifierByHandle:&HashMap<u32, String>,
@@ -498,12 +498,12 @@ where
 	let mut Count:usize = 0;
 
 	let Payloads:Vec<Value> = {
-		let ScmGroups = Groups.lock();
+		let SCMGroups = Groups.lock();
 
 		let mut Payloads:Vec<Value> = Vec::new();
 
-		for (ProviderHandle, GroupsByID) in ScmGroups.iter() {
-			let ScmID = ProviderIdentifierByHandle
+		for (ProviderHandle, GroupsByID) in SCMGroups.iter() {
+			let SCMID = ProviderIdentifierByHandle
 				.get(ProviderHandle)
 				.cloned()
 				.unwrap_or_else(|| "git".to_string());
@@ -512,7 +512,7 @@ where
 				let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
 				Payloads.push(serde_json::json!({
-					"scmId": ScmID,
+					"scmId": SCMID,
 					"scmHandle": *ProviderHandle,
 					"groupHandle": GroupHandle,
 					"groupId": GroupID,
@@ -535,7 +535,7 @@ where
 
 /// Emit `sky://terminal/create` for every active terminal.
 ///
-/// Same ordering as [`ReplayScmGroups`]: the map is read under the guard,
+/// Same ordering as [`ReplaySCMGroups`]: the map is read under the guard,
 /// the guard is released, and only then is the event emitted.
 fn ReplayTerminals<F>(
 	Terminals:&Mutex<HashMap<u64, Arc<Mutex<TerminalStateDTO>>>>,
@@ -586,7 +586,7 @@ mod Test {
 	use serde_json::json;
 	use CommonLibrary::SourceControlManagement::DTO::Group;
 
-	use super::{ReplayScmGroups, ReplayTerminals};
+	use super::{ReplaySCMGroups, ReplayTerminals};
 	use crate::ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO;
 
 	/// A replay that holds a state guard across `emit` blocks forever, so the
@@ -625,7 +625,7 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerGroups = Arc::clone(&Groups);
 
-			let Count = ReplayScmGroups(
+			let Count = ReplaySCMGroups(
 				&Groups,
 				&IdentifierByHandle,
 				|_Event, _Payload| {
