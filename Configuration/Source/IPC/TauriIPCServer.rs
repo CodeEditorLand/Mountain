@@ -146,7 +146,6 @@
 //! - Binary protocol Message serialization
 //! - Protocol versioning for compatibility
 
-use FactoryMacro::T;
 use std::{
 	collections::{HashMap, HashSet},
 	io::{Read, Write},
@@ -154,6 +153,7 @@ use std::{
 	time::Duration,
 };
 
+use FactoryMacro::T;
 use base64::{Engine, engine::general_purpose};
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use ring::{

@@ -2,9 +2,9 @@
 //! managed `TauriIPCServer` state, and records performance metrics.
 //! Body of the `mountain_ipc_receive_message` command.
 
-use FactoryMacro::T;
 use std::collections::HashSet;
 
+use FactoryMacro::T;
 use tauri::Manager;
 
 use super::{

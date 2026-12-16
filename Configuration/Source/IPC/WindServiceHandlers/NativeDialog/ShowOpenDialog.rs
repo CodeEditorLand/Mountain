@@ -99,9 +99,9 @@ pub async fn Fn(
 				T!(Builder
 					.blocking_pick_folders()
 					|> Default)
-					.into_iter()
-					.map(|P| P.to_string())
-					.collect()
+				.into_iter()
+				.map(|P| P.to_string())
+				.collect()
 			} else {
 				T!(Builder
 					.blocking_pick_folder()
@@ -112,9 +112,9 @@ pub async fn Fn(
 			T!(Builder
 				.blocking_pick_files()
 				|> Default)
-				.into_iter()
-				.map(|P| P.to_string())
-				.collect()
+			.into_iter()
+			.map(|P| P.to_string())
+			.collect()
 		} else {
 			T!(Builder
 				.blocking_pick_file()

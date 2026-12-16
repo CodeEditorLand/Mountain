@@ -120,9 +120,9 @@
 //
 // ============================================================================
 
-use FactoryMacro::T;
 use std::{future::Future, pin::Pin, sync::Arc};
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Document::Open,

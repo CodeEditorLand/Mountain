@@ -218,9 +218,9 @@
 //! 5. **Fallback Support:** Provide sensible defaults for all settings
 //! 6. **Conflict Detection:** Implement proper conflict detection before merges
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{

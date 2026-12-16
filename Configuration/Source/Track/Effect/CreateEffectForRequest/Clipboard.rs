@@ -43,7 +43,8 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				let result = tokio::task::spawn_blocking(
 					|| -> Result<String, String> {
-						let mut Clipboard = T!(arboard::Clipboard::new() |> Text)?;
+						let mut Clipboard =
+							T!(arboard::Clipboard::new() |> Text)?;
 
 						T!(Clipboard.get_text() |> Text)
 					},
@@ -74,7 +75,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let result = tokio::task::spawn_blocking(
 					move || -> Result<(), String> {
-						let mut Clipboard = T!(arboard::Clipboard::new() |> Text)?;
+						let mut Clipboard =
+							T!(arboard::Clipboard::new() |> Text)?;
 
 						T!(Clipboard.set_text(text) |> Text)
 					},

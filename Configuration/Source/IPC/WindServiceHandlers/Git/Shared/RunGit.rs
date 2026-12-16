@@ -1,9 +1,9 @@
 //! Spawns `git`, registers the PID, awaits output, returns
 //! `(exit_code, stdout, stderr)`.
 
-use FactoryMacro::T;
 use std::time::Duration;
 
+use FactoryMacro::T;
 use tokio::process::Command;
 
 use crate::dev_log;

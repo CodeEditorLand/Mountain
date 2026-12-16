@@ -4,9 +4,9 @@
 //! writes; `Overrides::Struct::default()` resolves to
 //! the active scope.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{
@@ -33,6 +33,7 @@ impl Struct {
 			.provider
 			.GetConfigurationValue(
 				Some(key.to_string()),
+
 				Overrides::Struct::default(),
 			)
 			.await
@@ -50,9 +51,13 @@ impl Struct {
 			.provider
 			.UpdateConfigurationValue(
 				key,
+
 				value,
+
 				Target::Enum::User,
+
 				Overrides::Struct::default(),
+
 				None,
 			)
 			.await

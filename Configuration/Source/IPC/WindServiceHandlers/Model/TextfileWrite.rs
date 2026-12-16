@@ -3,9 +3,9 @@
 //! write, fires `$acceptModelSaved` to Cocoon so extensions
 //! receive `onDidSaveTextDocument` (T1.4).
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};

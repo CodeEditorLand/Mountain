@@ -28,7 +28,6 @@
 //! - A non-local bind: the listener is `127.0.0.1` only.
 //! - A write: every form reads; nothing mutates the process.
 
-use FactoryMacro::T;
 use std::{
 	collections::VecDeque,
 	io::{BufRead, BufReader, Write},
@@ -36,6 +35,8 @@ use std::{
 	sync::{Mutex, OnceLock},
 	time::Instant,
 };
+
+use FactoryMacro::T;
 
 /// How many watcher lines are kept.
 const CAPACITY:usize = 256;

@@ -65,9 +65,9 @@
 //! - Setup timeout handling
 //! - Setup rollback mechanism on failure
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use tauri::Manager;
 use Echo::Scheduler::Struct as Scheduler;
 

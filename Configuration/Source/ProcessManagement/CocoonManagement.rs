@@ -64,9 +64,9 @@
 //! # }
 //! ```
 
-use FactoryMacro::T;
 use std::sync::{Arc, OnceLock};
 
+use FactoryMacro::T;
 use once_cell::sync::Lazy;
 use CommonLibrary::Error::Common;
 use tauri::AppHandle;

@@ -2,6 +2,7 @@
 //! applied in the pending-changes map, and log the operation duration.
 
 use FactoryMacro::T;
+
 use crate::{
 	IPC::WindAdvancedSync::{ChangeType, DocumentChange, WindAdvancedSync},
 	dev_log,

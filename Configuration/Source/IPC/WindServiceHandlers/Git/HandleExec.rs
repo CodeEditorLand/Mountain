@@ -17,8 +17,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(First) if First.is_object() => {
 			let Obj = First.as_object().unwrap();
 
-			let Argv =
-				T!(Obj.get("Arguments").map(AsStringArray) |> Default);
+			let Argv = T!(Obj.get("Arguments").map(AsStringArray) |> Default);
 
 			let Cwd = Obj
 				.get("cwd")

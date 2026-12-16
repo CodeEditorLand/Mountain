@@ -7,13 +7,13 @@
 //! The 12-method impl is kept in one file - tightly-coupled
 //! cluster.
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
 	time::{Duration, SystemTime},
 };
 
+use FactoryMacro::T;
 use tauri::Emitter;
 use tokio::time::interval;
 
@@ -126,7 +126,8 @@ impl Struct {
 	async fn calculate_performance_stats(&self) -> PerformanceStats {
 		let mut stats = T!(Locked(self.performance_stats));
 
-		stats.connection_uptime = T!(Since(SystemTime::now())) - stats.last_update;
+		stats.connection_uptime =
+			T!(Since(SystemTime::now())) - stats.last_update;
 
 		stats.last_update = T!(Since(SystemTime::now()));
 
@@ -212,13 +213,8 @@ impl Struct {
 			.lock()
 			.map_err(|e| format!("Failed to access message cache: {}", e))?;
 
-		let cached_message = CachedMessage {
-			data,
-
-			timestamp:T!(Since(SystemTime::now())),
-
-			ttl,
-		};
+		let cached_message =
+			CachedMessage { data, timestamp:T!(Since(SystemTime::now())), ttl };
 
 		cache.cached_messages.insert(message_id.clone(), cached_message);
 

@@ -21,9 +21,9 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Document,
 	Document::Provider::Trait as _,
@@ -82,8 +82,7 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let original_uri =
-					T!(Url::parse(original_uri_str)
+				let original_uri = T!(Url::parse(original_uri_str)
 						|> Spanned("Document.SaveAs: invalid URI '{}': {}", original_uri_str))?;
 
 				let target_uri = Parameters

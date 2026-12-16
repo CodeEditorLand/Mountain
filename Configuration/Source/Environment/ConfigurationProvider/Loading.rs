@@ -15,7 +15,6 @@
 //! - `ClearSettingsFileCache` - invalidates the parse cache; called by
 //!   `UpdateValue` after any write so the next read sees fresh content.
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -23,6 +22,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,

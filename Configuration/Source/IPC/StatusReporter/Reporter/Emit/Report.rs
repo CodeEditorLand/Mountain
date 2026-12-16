@@ -12,9 +12,9 @@
 //!   is returned; the two slice emits only log.
 //! - A stale snapshot: the emit reads the values it just refreshed.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
 
+use FactoryMacro::T;
 use tauri::Emitter;
 
 use crate::{

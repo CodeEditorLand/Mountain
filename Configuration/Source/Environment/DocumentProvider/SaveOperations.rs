@@ -26,9 +26,9 @@
 //! returns a `Vec<bool>` result per URI. Individual save failures are
 //! logged but do not abort the remaining saves.
 
-use FactoryMacro::T;
 use std::{path::PathBuf, sync::Arc};
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,

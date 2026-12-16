@@ -25,9 +25,9 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Configuration,
 	Configuration::{DTO::Target, Inspector::Trait as _, Provider::Trait as _},

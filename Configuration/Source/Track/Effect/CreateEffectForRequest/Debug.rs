@@ -24,9 +24,9 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Debug,
 	Debug::Service::Trait as _,
@@ -130,7 +130,9 @@ pub fn CreateEffect<R:Runtime>(
 				T!(provider
 					.RegisterDebugConfigurationProvider(
 						debug_type,
+
 						provider_handle,
+
 						sidecar_id,
 					)
 					.await

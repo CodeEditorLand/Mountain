@@ -18,9 +18,9 @@ pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("UserInterface.")
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	UserInterface::{DTO::Severity, Provider},
@@ -81,14 +81,14 @@ pub fn CreateEffect<R:Runtime>(
 					|> Listed
 					|> Clone
 					|> Default)
-					.into_iter()
-					.filter_map(|v| {
-						serde_json::from_value::<
+				.into_iter()
+				.filter_map(|v| {
+					serde_json::from_value::<
 							CommonLibrary::UserInterface::DTO::QuickPickItem::Struct,
 						>(v)
 						.ok()
-					})
-					.collect::<Vec<_>>();
+				})
+				.collect::<Vec<_>>();
 
 				let options = Parameters.get(1).and_then(|V| {
 					if V.is_object() {

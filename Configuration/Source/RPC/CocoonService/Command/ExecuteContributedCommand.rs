@@ -63,8 +63,7 @@ pub async fn Fn(
 		},
 
 		Err(Error) => {
-			let Bytes =
-				T!(serde_json::to_vec(&Error.to_string()) |> Default);
+			let Bytes = T!(serde_json::to_vec(&Error.to_string()) |> Default);
 
 			Ok(Response::new(ExecuteCommandResponse {
 				result:Some(execute_command_response::Result::Error(

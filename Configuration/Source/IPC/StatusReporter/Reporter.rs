@@ -11,13 +11,13 @@
 //! directly - a getter per field would be a second address for a definition
 //! that already has one.
 
-use FactoryMacro::T;
 use std::{
 	collections::{HashMap, HashSet},
 	sync::{Arc, Mutex},
 	time::SystemTime,
 };
 
+use FactoryMacro::T;
 use tokio::sync::RwLock;
 
 use crate::{

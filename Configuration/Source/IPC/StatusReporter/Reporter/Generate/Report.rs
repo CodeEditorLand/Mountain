@@ -10,8 +10,9 @@
 //! - A report without a server: no handle is an error, not a zeroed report.
 //! - An unbounded ring: the oldest entry is dropped past 100.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
+
+use FactoryMacro::T;
 
 use crate::{
 	IPC::StatusReporter::{

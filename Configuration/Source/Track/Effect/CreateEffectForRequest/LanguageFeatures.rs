@@ -27,9 +27,9 @@ pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	LanguageFeature::{DTO::ProviderType, Registry},

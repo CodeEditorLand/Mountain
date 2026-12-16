@@ -13,9 +13,9 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool { MethodName == "$gitExec" }
 
-use FactoryMacro::T;
 use std::time::Duration;
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::Runtime;
 

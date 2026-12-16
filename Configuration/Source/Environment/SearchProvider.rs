@@ -40,13 +40,13 @@
 //! - `vs/platform/search/common/search.ts`
 //! - `vs/platform/search/common/fileSearch.ts`
 
-use FactoryMacro::T;
 use std::{
 	io,
 	path::PathBuf,
 	sync::{Arc, Mutex},
 };
 
+use FactoryMacro::T;
 use CommonLibrary::{Error::Common, Search, Search::Provider::Trait as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
@@ -669,8 +669,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 			Ok(_) => {},
 		}
 
-		let FinalMatches =
-			T!(Locked(AllMatches)).clone();
+		let FinalMatches = T!(Locked(AllMatches)).clone();
 
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();

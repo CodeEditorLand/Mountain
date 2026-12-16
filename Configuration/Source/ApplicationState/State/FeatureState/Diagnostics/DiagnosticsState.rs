@@ -31,9 +31,9 @@
 //! - [ ] Implement diagnostics change events
 //! - [ ] Add diagnostics metrics collection
 
-use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
+use FactoryMacro::T;
 use parking_lot::Mutex;
 
 use crate::{ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO, dev_log};

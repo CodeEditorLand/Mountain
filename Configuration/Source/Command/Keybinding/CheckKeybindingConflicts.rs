@@ -10,9 +10,9 @@
 //! whether a clause exists, and `keybinding:resolve` settles which one
 //! actually fires in a given context.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Keybinding,

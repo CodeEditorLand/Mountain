@@ -5,9 +5,9 @@
 //! - `Relative=true`: same, then trim the workspace-folder prefix so the user
 //!   sees `Source/main.rs` instead of `/Volumes/.../Mountain/Source/main.rs`.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;

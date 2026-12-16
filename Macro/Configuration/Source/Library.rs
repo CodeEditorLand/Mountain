@@ -49,9 +49,9 @@ pub mod Track;
 #[cfg(test)]
 mod TrackTest;
 
-use FactoryMacro::T;
 use std::collections::{BTreeMap, BTreeSet};
 
+use FactoryMacro::T;
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;

@@ -22,12 +22,12 @@
 //! point in the Tauri+PTY world; the upstream `applyAtShellIntegration`
 //! second-chance hook is irrelevant when we already control the spawn.
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	sync::{Mutex, OnceLock},
 };
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 /// Supported environment variable mutation operations.

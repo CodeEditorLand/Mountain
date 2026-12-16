@@ -8,9 +8,9 @@
 //! `LanguageProviders::Dispatch` after a single prefix check; the
 //! fire-and-forget Sky-emit handlers resolve through a `Lazy<HashMap>`
 //! lookup; only the handful of async arms remain in a `match`.
-use FactoryMacro::T;
 use std::collections::HashMap;
 
+use FactoryMacro::T;
 use once_cell::sync::Lazy;
 use serde_json::Value;
 use tonic::{Request, Response, Status};

@@ -24,7 +24,6 @@
 //!   `notify::Error::MaxFilesWatch`. We propagate that verbatim to the caller
 //!   so the UI can show a guidance message.
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,6 +31,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Error::Common,
@@ -371,15 +371,13 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 			(Root.clone(), IsRecursive, Pattern.clone());
 
 		{
-			let DedupGuard =
-				T!(Locked(state.DedupIndex));
+			let DedupGuard = T!(Locked(state.DedupIndex));
 
 			match DedupGuard.get(&DedupKeyValue).cloned() {
 				Some(PrimaryHandle) => {
 					drop(DedupGuard);
 
-					let mut AliasGuard =
-						T!(Locked(state.Aliases));
+					let mut AliasGuard = T!(Locked(state.Aliases));
 
 					AliasGuard
 						.entry(PrimaryHandle.clone())
@@ -651,16 +649,14 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// just remove it from the alias list and the lookup map. The OS
 		// watcher stays alive because the primary still owns it.
 		let MaybePrimary = {
-			let mut H2PGuard =
-				T!(Locked(state.HandleToPrimary));
+			let mut H2PGuard = T!(Locked(state.HandleToPrimary));
 
 			H2PGuard.remove(&Handle)
 		};
 
 		match MaybePrimary {
 			Some(PrimaryHandle) => {
-				let mut AliasGuard =
-					T!(Locked(state.Aliases));
+				let mut AliasGuard = T!(Locked(state.Aliases));
 
 				match AliasGuard.get_mut(&PrimaryHandle) {
 					Some(AliasList) => {
@@ -708,8 +704,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// Clear the dedup-index entry pointing at this primary so a
 		// future registration for the same triple opens a fresh OS
 		// watcher rather than aliasing to a removed handle.
-		let mut DedupGuard =
-			T!(Locked(state.DedupIndex));
+		let mut DedupGuard = T!(Locked(state.DedupIndex));
 
 		DedupGuard.retain(|_, PrimaryHandle| PrimaryHandle != &Handle);
 

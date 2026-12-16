@@ -32,13 +32,13 @@
 //! - CORS headers set appropriately for cross-origin requests
 //! - Request validation and sanitization
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	panic::{AssertUnwindSafe, catch_unwind},
 	sync::RwLock,
 };
 
+use FactoryMacro::T;
 use tauri::http::{
 	request::Request,
 	response::{Builder, Response},

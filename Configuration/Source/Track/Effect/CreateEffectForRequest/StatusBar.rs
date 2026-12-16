@@ -18,9 +18,9 @@ pub fn Matches(MethodName:&str) -> bool {
 		|| MethodName == "$disposeStatusBarMessage"
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	StatusBar::{DTO::Entry::Struct, Provider::Trait},

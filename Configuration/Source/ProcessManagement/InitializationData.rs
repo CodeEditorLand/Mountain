@@ -132,13 +132,14 @@
 //! - [`ConstructExtensionHostInitializationData`]: Build IExtensionHostInitData
 //!   for Cocoon
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	env,
 	path::PathBuf,
 	sync::{Arc, OnceLock},
 };
+
+use FactoryMacro::T;
 
 /// Stable session ID for the lifetime of this process. Generated once on
 /// first access and reused by every call to `ConstructSandboxConfiguration`

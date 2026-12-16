@@ -70,7 +70,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 						},
 
 						None => {
-							T!(serde_json::to_string(Content) |> Default).into_bytes()
+							T!(serde_json::to_string(Content) |> Default)
+								.into_bytes()
 						},
 					}
 				},

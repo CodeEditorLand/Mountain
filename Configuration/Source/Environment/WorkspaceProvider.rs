@@ -19,7 +19,6 @@
 //! - `vs/workbench/services/workspace/browser/workspaceService.ts`
 //! - `vs/platform/workspace/common/workspace.ts`
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -27,6 +26,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Error::Common,

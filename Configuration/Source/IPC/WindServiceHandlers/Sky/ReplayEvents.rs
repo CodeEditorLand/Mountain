@@ -12,9 +12,9 @@
 //! `OUTPUT_REPLAY_MAX_LINES` lines per channel), diagnostics per owner,
 //! and status bar entries.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
+use FactoryMacro::T;
 use parking_lot::Mutex;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};

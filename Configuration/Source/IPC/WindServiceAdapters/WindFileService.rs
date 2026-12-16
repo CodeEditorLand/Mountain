@@ -1,9 +1,9 @@
 //! Wind-shaped file service: read / write / stat over the
 //! injected `FileSystemReader` / `FileSystemWriter` traits.
 
-use FactoryMacro::T;
 use std::{path::PathBuf, sync::Arc};
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Error::Common,
 	FileSystem::{Reader, Writer},

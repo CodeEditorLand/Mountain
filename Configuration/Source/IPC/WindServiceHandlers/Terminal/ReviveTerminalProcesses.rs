@@ -28,9 +28,9 @@
 //! - Entries whose `shellLaunchConfig.executable` is empty are skipped to avoid
 //!   spawning a headless PTY that would immediately exit.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 

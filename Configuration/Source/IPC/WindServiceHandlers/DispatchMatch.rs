@@ -17,9 +17,9 @@
 // external callers must spell the full path
 // (`WindServiceHandlers::Utilities::foo`).
 
-use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
 	Configuration::{

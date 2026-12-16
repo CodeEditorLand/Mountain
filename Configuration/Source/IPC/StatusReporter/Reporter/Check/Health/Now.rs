@@ -10,8 +10,9 @@
 //! - A panic on a pre-epoch clock: an out-of-range duration reads as zero
 //!   rather than aborting a health check.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
+
+use FactoryMacro::T;
 
 pub(crate) fn Fn() -> u64 {
 	T!(SystemTime::now()

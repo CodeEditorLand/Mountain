@@ -6,9 +6,9 @@
 //! into a single await-able call. The caller retains the fallback / dev_log
 //! choice since error values differ per handler.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	IPC,
@@ -36,8 +36,11 @@ pub async fn proxy_cocoon(
 
 	T!(ipc.SendRequestToSideCar(
 		"cocoon-main".to_string(),
+
 		method,
+
 		params,
+
 		timeout_ms,
 	)
 	.await

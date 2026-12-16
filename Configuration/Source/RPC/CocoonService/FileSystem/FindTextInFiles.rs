@@ -55,9 +55,7 @@ pub async fn Fn(
 
 	let mut Matches:Vec<TextMatch> = Vec::new();
 
-	for FileMatch in
-		T!(Results.as_array().map(|A| A.as_slice()) |> Default)
-	{
+	for FileMatch in T!(Results.as_array().map(|A| A.as_slice()) |> Default) {
 		let Resource =
 			FileMatch.get("resource").and_then(|R| R.as_str()).unwrap_or("");
 

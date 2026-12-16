@@ -2,8 +2,9 @@
 //! change when the target document was modified within the last 10 seconds
 //! or is already in conflicted state.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
+
+use FactoryMacro::T;
 
 use crate::IPC::WindAdvancedSync::{
 	DocumentChange,

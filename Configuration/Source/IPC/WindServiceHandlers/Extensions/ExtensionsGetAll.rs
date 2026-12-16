@@ -5,9 +5,9 @@
 //! consumers MUST go through `ExtensionsGetInstalled` for the
 //! workbench-shaped data.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	ExtensionManagement,
 	ExtensionManagement::Service::Trait as _,

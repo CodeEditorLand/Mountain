@@ -7,9 +7,9 @@
 //! sidebar and title. Relative folder paths resolve against the
 //! directory containing the `.code-workspace` file.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use serde_json::Value;
 use tauri::AppHandle;
 
@@ -100,6 +100,7 @@ pub async fn Fn(
 														FolderPath,
 													)
 													.is_absolute()
+
 													{
 														std::path::PathBuf::from(
 															FolderPath,
@@ -119,6 +120,7 @@ pub async fn Fn(
 
 												let URIStr = format!(
 													"file://{}",
+
 													Resolved.to_string_lossy()
 												);
 

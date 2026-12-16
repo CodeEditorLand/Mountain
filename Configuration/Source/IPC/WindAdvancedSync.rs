@@ -276,13 +276,13 @@
 //! - **Sync Prioritization:** Prioritize active documents
 //! - **Offline Sync Support:** Queue changes when offline
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
 	time::{Duration, SystemTime},
 };
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::time::interval;
 use tauri::Manager;
@@ -610,8 +610,7 @@ impl WindAdvancedSync {
 
 		ui_state:UIStateSynchronization,
 	) -> Result<(), String> {
-		let mut sync =
-			T!(Locked(self.ui_state_sync));
+		let mut sync = T!(Locked(self.ui_state_sync));
 
 		*sync = ui_state;
 
@@ -625,8 +624,7 @@ impl WindAdvancedSync {
 
 	/// Get pending updates
 	async fn get_pending_updates(&self) -> Vec<RealTimeUpdate> {
-		let mut updates =
-			T!(Locked(self.real_time_updates));
+		let mut updates = T!(Locked(self.real_time_updates));
 
 		let pending = updates.UpdateQueue.clone();
 
@@ -652,8 +650,7 @@ impl WindAdvancedSync {
 
 		file_path:String,
 	) -> Result<(), String> {
-		let mut sync =
-			T!(Locked(self.document_sync));
+		let mut sync = T!(Locked(self.document_sync));
 
 		let document = SynchronizedDocument {
 			document_id:document_id.clone(),
@@ -684,8 +681,7 @@ impl WindAdvancedSync {
 
 		subscriber:String,
 	) -> Result<(), String> {
-		let mut updates =
-			T!(Locked(self.real_time_updates));
+		let mut updates = T!(Locked(self.real_time_updates));
 
 		let target_clone = target.clone();
 
@@ -706,8 +702,7 @@ impl WindAdvancedSync {
 
 		update:RealTimeUpdate,
 	) -> Result<(), String> {
-		let mut updates =
-			T!(Locked(self.real_time_updates));
+		let mut updates = T!(Locked(self.real_time_updates));
 
 		updates.UpdateQueue.push(update);
 

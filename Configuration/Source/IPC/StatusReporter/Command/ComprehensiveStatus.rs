@@ -2,9 +2,9 @@
 //! assembles a `ComprehensiveStatusReport::Struct` (basic
 //! status + performance metrics + health) in one call.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
 
+use FactoryMacro::T;
 use tauri::Manager;
 
 use crate::{

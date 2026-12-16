@@ -13,8 +13,9 @@
 //! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
 //! than taking an address of their own.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
+
+use FactoryMacro::T;
 
 use crate::{
 	IPC::{

@@ -21,9 +21,9 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
 	Environment::Requires::Trait as _,
@@ -72,8 +72,7 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or("")
 							.to_string();
 
-						let A =
-							T!(Object.get("args").cloned() |> Or(T!(Valued(Object, "arguments"))));
+						let A = T!(Object.get("args").cloned() |> Or(T!(Valued(Object, "arguments"))));
 
 						(ID, A)
 					},
@@ -131,8 +130,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let BroadcastArgs = args.clone();
 
-				let ExecResult =
-					T!(command_executor.ExecuteCommand(command_id, args).await |> Text);
+				let ExecResult = T!(command_executor.ExecuteCommand(command_id, args).await |> Text);
 
 				// Palette-invoked extension commands: when the id never made
 				// it into Mountain's registry (lost/raced `registerCommand`

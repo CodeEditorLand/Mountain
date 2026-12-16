@@ -21,9 +21,9 @@
 //! | `statusbar:*` | `handle_statusbar` | Sky emit |
 //! | `telemetry:*` | (discard) | Drop |
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};

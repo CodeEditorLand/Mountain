@@ -1,9 +1,9 @@
 //! Wire method: `decorations:getMany`.
 //! Bulk-reads decorations for an array of URIs from the in-memory cache.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;

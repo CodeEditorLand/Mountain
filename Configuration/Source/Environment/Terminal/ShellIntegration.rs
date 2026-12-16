@@ -24,9 +24,9 @@
 //! - **fish**: `--init-command 'source <script>'`
 //! - All others: no injection; integration unavailable for that shell.
 
-use FactoryMacro::T;
 use std::path::{Path, PathBuf};
 
+use FactoryMacro::T;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

@@ -5,9 +5,9 @@
 //!
 //! Arguments\[0\] = the numeric token string returned by `file:watch`.
 
-use FactoryMacro::T;
 use std::sync::Arc;
 
+use FactoryMacro::T;
 use CommonLibrary::FileSystem::{Watcher, Watcher::Trait as _};
 use serde_json::Value;
 

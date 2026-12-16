@@ -1,8 +1,9 @@
 //! Recompute the aggregate `sync_status` counters from the tracked document
 //! map and stamp `last_sync_time`.
 
-use FactoryMacro::T;
 use std::time::SystemTime;
+
+use FactoryMacro::T;
 
 use crate::IPC::WindAdvancedSync::{SyncState, WindAdvancedSync};
 

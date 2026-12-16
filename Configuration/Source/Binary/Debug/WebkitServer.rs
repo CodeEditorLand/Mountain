@@ -40,7 +40,6 @@
 //! via `WebviewWindow::eval_with_callback`. Cocoon-targeted requests are
 //! HTTP-forwarded to the Cocoon DebugServer when present, transparently.
 
-use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	io::{self, BufRead, BufReader, Read, Write},
@@ -49,6 +48,7 @@ use std::{
 	time::Duration,
 };
 
+use FactoryMacro::T;
 use once_cell::sync::Lazy;
 use serde_json::{Value, json};
 use tauri::{WebviewWindow, Wry};

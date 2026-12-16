@@ -31,12 +31,12 @@
 	unused_assignments
 )]
 
-use FactoryMacro::T;
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	fs::read_to_string,
 };
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -579,8 +579,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						// image is still mounted (`hdiutil: couldn't unmount
 						// disk4 - Resource busy`). Build the .app only, and
 						// leave the DMG to the release profiles.
-						if T!(std::env::var("Debug") |> Default) == "true"
-						{
+						if T!(std::env::var("Debug") |> Default) == "true" {
 							B.insert(
 								"targets".into(),
 								serde_json::json!(["app"]),

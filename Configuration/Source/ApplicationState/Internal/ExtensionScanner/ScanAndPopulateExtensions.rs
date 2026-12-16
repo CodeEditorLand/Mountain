@@ -19,9 +19,9 @@
 //!   entries and the number the state holds after the write, so a mismatch
 //!   between the two shows in the log instead of passing unnoticed.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
+use FactoryMacro::T;
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
