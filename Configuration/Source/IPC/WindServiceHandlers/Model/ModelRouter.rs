@@ -6,17 +6,15 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	IPC::WindServiceHandlers::{
-		Model::{
-			ModelClose::Fn as ModelClose,
-			ModelGet::Fn as ModelGet,
-			ModelGetAll::Fn as ModelGetAll,
-			ModelOpen::Fn as ModelOpen,
-			ModelUpdateContent::Fn as ModelUpdateContent,
-			TextfileRead::Fn as TextfileRead,
-			TextfileSave::Fn as TextfileSave,
-			TextfileWrite::Fn as TextfileWrite,
-		},
+	IPC::WindServiceHandlers::Model::{
+		ModelClose::Fn as ModelClose,
+		ModelGet::Fn as ModelGet,
+		ModelGetAll::Fn as ModelGetAll,
+		ModelOpen::Fn as ModelOpen,
+		ModelUpdateContent::Fn as ModelUpdateContent,
+		TextfileRead::Fn as TextfileRead,
+		TextfileSave::Fn as TextfileSave,
+		TextfileWrite::Fn as TextfileWrite,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -73,7 +71,11 @@ pub(crate) async fn route(
 
 		// relay open intent to Sky so Monaco loads the document
 		"text:open" | "workspace:openTextDocument" => {
-			let URIStr = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+			let URIStr = (Arguments)
+				.get(0)
+				.and_then(::serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
 			if !URIStr.is_empty() {
 				let _ = ApplicationHandle.emit(

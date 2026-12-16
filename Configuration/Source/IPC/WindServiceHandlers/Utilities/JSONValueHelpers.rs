@@ -6,8 +6,6 @@
 
 use serde_json::Value;
 
-
-
 pub fn Fn(Value:&Value) -> Option<String> {
 	match Value.as_str() {
 		Some(s) => {
@@ -47,11 +45,19 @@ pub fn arg_str(args:&[Value], n:usize) -> &str {
 }
 
 pub fn arg_string(args:&[Value], n:usize) -> String {
-	(args).get(n).and_then(::serde_json::Value::as_str).unwrap_or("").to_string()
+	(args)
+		.get(n)
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string()
 }
 
 pub fn arg_string_or(args:&[Value], n:usize, default:&str) -> String {
-	(args).get(n).and_then(::serde_json::Value::as_str).unwrap_or(default).to_string()
+	(args)
+		.get(n)
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or(default)
+		.to_string()
 }
 
 pub fn arg_val(args:&[Value], n:usize) -> Value {
@@ -89,7 +95,10 @@ pub fn req_str<'a>(
 
 	msg:&str,
 ) -> Result<&'a str, String> {
-	(args).get(n).and_then(::serde_json::Value::as_str).ok_or_else(||::std::string::String::from(msg))
+	(args)
+		.get(n)
+		.and_then(::serde_json::Value::as_str)
+		.ok_or_else(|| ::std::string::String::from(msg))
 }
 
 pub fn req_string(args:&[Value], n:usize, msg:&str) -> Result<String, String> {

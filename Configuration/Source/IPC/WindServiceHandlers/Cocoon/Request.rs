@@ -17,7 +17,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			let Payload = (Arguments).get(1).cloned().unwrap_or(::serde_json::Value::Null);
+			let Payload = (Arguments)
+				.get(1)
+				.cloned()
+				.unwrap_or(::serde_json::Value::Null);
 
 			// Boot-race guard: the renderer can dispatch `cocoon:request`
 			// before Cocoon's gRPC handshake completes. 5000 ms

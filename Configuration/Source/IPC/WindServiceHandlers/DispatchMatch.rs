@@ -3335,11 +3335,7 @@ pub async fn mountain_ipc_invoke(
 			false => format!("land:mountain:ipc:{}", command),
 		};
 
-		otel_span!(
-			&SpanName,
-			OTLPStart,
-			&[("ipc.command", command.as_str())]
-		);
+		otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
 
 		// Emit `land:mountain:handler:complete` to PostHog for every dispatched
 		// IPC. Pairs with `land:cocoon:handler:complete` to populate

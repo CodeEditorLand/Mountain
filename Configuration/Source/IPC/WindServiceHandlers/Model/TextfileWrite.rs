@@ -7,10 +7,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
-};
+use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 pub async fn Fn(
 	_runtime:Arc<ApplicationRunTime>,
@@ -25,7 +22,11 @@ pub async fn Fn(
 		})?
 		.to_string();
 
-	let Content = (Arguments).get(1).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+	let Content = (Arguments)
+		.get(1)
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
 	tokio::fs::write(&Path, Content.as_bytes())
 		.await

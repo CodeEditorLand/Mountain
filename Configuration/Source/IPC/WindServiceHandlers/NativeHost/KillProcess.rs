@@ -5,10 +5,12 @@
 
 use serde_json::Value;
 
-use crate::{dev_log};
+use crate::dev_log;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let PID = (Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0) as u32;
+	let PID =
+		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)
+			as u32;
 
 	if PID == 0 {
 		return Ok(Value::Null);

@@ -12,11 +12,15 @@ use ring::{
 };
 use serde_json::{Value, json};
 
-use crate::{dev_log};
+use crate::dev_log;
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Plaintext = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+	let Plaintext = (Arguments)
+		.get(0)
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
 	if Plaintext.is_empty() {
 		return Ok(json!(""));

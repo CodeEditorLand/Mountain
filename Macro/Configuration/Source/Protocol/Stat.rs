@@ -33,14 +33,19 @@ use super::Realization;
 pub const SOURCES:&[(&str, &str)] = &[
 	(
 		"NativeIPC",
-		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileStatNative.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/\
+		 FileStatNative.rs",
 	),
 	(
 		"ManagedIPC",
-		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileStat.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/\
+		 FileStat.rs",
 	),
 	("CocoonRPC", "Configuration/Source/RPC/CocoonService/FileSystem/Stat.rs"),
-	("CommonReader", "Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs"),
+	(
+		"CommonReader",
+		"Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs",
+	),
 ];
 
 /// The function each realisation's policy is read from.

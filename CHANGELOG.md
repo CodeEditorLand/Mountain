@@ -76,8 +76,8 @@ SCM, debug, and custom editors all worked.
 - **24-module split of `WindServiceHandlers`** and **15-submodule split of
   `CocoonService`** so each domain (Commands, Configuration, Extensions,
   FileSystem, Model, NativeHost, Navigation, Output, Search, Storage,
-  Terminal/PTY, UI, Utilities, ...) lives in its own file. Easier to grep, easier
-  to land per-domain fixes.
+  Terminal/PTY, UI, Utilities, ...) lives in its own file. Easier to grep,
+  easier to land per-domain fixes.
 - **`dev_log!` macro** rolled across 170 files. Replaces the old `log` crate
   with a tag-filtered stream - `Trace=terminal,exthost ./Mountain` filters live.
   38 granular tags (`terminal`, `extensions`, `search`, `themes`, `window`,

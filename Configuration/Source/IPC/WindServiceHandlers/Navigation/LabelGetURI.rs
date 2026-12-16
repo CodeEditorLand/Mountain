@@ -9,9 +9,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-};
+use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -24,7 +22,10 @@ pub async fn Fn(
 		.ok_or("label:getUri requires uri".to_string())?
 		.to_owned();
 
-	let Relative = (Arguments).get(1).and_then(::serde_json::Value::as_bool).unwrap_or(false);
+	let Relative = (Arguments)
+		.get(1)
+		.and_then(::serde_json::Value::as_bool)
+		.unwrap_or(false);
 
 	if !Relative {
 		let Label = match URI.strip_prefix("file://") {

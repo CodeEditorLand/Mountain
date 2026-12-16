@@ -228,11 +228,7 @@ pub fn Fn<R:Runtime>(
 
 	Try!(Authentication);
 
-	dev_log!(
-		"ipc",
-		"warn: [EffectCreation] Unknown method: {}",
-		MethodName
-	);
+	dev_log!("ipc", "warn: [EffectCreation] Unknown method: {}", MethodName);
 
 	Err(format!("Unknown method: {}", MethodName))
 }

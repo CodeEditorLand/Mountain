@@ -26,7 +26,8 @@ use std::path::Path;
 use crate::Track::Patterns;
 
 /// The table, relative to Mountain's root.
-pub const SOURCE:&str = "Configuration/Source/RPC/EchoAction/ResolveMethodPriority.rs";
+pub const SOURCE:&str =
+	"Configuration/Source/RPC/EchoAction/ResolveMethodPriority.rs";
 
 /// One method and its lane.
 #[derive(Debug, Clone, PartialEq, Eq)]

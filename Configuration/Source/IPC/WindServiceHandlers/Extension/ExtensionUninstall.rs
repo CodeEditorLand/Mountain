@@ -36,10 +36,7 @@ pub async fn Fn(
 				"extensions:uninstall no-op: Arguments[0] missing identifier"
 			);
 
-			otel_span!(
-				"extensions:uninstall:noop-missing-id",
-				OTELStart
-			);
+			otel_span!("extensions:uninstall:noop-missing-id", OTELStart);
 
 			return Ok(Value::Null);
 		},

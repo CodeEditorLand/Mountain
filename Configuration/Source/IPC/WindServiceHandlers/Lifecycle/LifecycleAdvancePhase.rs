@@ -21,10 +21,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use tauri::Manager;
 
-use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
-};
+use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -33,7 +30,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let NewPhase = (Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(1) as u8;
+	let NewPhase =
+		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(1)
+			as u8;
 
 	RunTime
 		.Environment

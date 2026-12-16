@@ -10,10 +10,7 @@ use CommonLibrary::{
 };
 use serde_json::Value;
 
-use crate::{
-	RunTime::ApplicationRunTime::ApplicationRunTime,
-	dev_log,
-};
+use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -26,7 +23,10 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Directory path must be a string".to_string())?;
 
-	let recursive = (Arguments).get(1).and_then(::serde_json::Value::as_bool).unwrap_or(true);
+	let recursive = (Arguments)
+		.get(1)
+		.and_then(::serde_json::Value::as_bool)
+		.unwrap_or(true);
 
 	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 

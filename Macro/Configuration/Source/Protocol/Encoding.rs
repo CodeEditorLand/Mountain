@@ -23,8 +23,8 @@
 use std::path::Path;
 
 /// The encoder, relative to Mountain's root.
-pub const SOURCE:&str =
-	"Configuration/Source/IPC/WindServiceHandlers/Utilities/MetadataEncoding.rs";
+pub const SOURCE:&str = "Configuration/Source/IPC/WindServiceHandlers/\
+                         Utilities/MetadataEncoding.rs";
 
 /// The keys the encoder emits, in source order.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {

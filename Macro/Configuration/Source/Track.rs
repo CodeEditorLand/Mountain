@@ -83,11 +83,13 @@ pub mod Step;
 pub mod Table;
 
 /// The dispatcher, relative to Mountain's root.
-pub const DISPATCHER:&str = "Configuration/Source/Track/Effect/CreateEffectForRequest.rs";
+pub const DISPATCHER:&str =
+	"Configuration/Source/Track/Effect/CreateEffectForRequest.rs";
 
 /// The domain modules' directory, relative to Mountain's root.
-pub const DOMAIN_ROOT:&str = "Configuration/Source/Track/Effect/CreateEffectForRequest";
+pub const DOMAIN_ROOT:&str =
+	"Configuration/Source/Track/Effect/CreateEffectForRequest";
 
 /// The registration module, relative to Mountain's root.
-pub const REGISTRATION:&str =
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs";
+pub const REGISTRATION:&str = "Configuration/Source/Track/Effect/\
+                               CreateEffectForRequest/LanguageFeatures.rs";

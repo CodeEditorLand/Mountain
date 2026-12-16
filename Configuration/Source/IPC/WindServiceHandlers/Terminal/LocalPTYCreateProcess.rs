@@ -33,8 +33,8 @@ pub async fn Fn(
 					// Defensive: if `CreateTerminal` returned without a usable
 					// id (shape drift or
 					// `GetNextTerminalIdentifier` regression),
-					// surface an error so the workbench binds `LocalPty(0, ...)`
-					// and every subsequent `_proxy.input(0, data)` fails
+					// surface an error so the workbench binds `LocalPty(0,
+					// ...)` and every subsequent `_proxy.input(0, data)` fails
 					// loudly.
 					dev_log!(
 						"terminal",

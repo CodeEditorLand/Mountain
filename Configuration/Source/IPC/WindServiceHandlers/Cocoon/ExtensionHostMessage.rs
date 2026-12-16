@@ -21,13 +21,10 @@ pub async fn Fn(
 		})
 		.unwrap_or(0);
 
-	dev_log!(
-		"exthost",
-		"cocoon:extensionHostMessage bytes={}",
-		ByteCount
-	);
+	dev_log!("exthost", "cocoon:extensionHostMessage bytes={}", ByteCount);
 
-	let Payload = (Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
+	let Payload =
+		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(

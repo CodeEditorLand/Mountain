@@ -7,7 +7,8 @@
 use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::Git::Shared::{
-	AsStringArray::Fn as AsStringArray, RunGit::Fn as RunGit,
+	AsStringArray::Fn as AsStringArray,
+	RunGit::Fn as RunGit,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
@@ -36,7 +37,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(First) if First.is_array() => {
 			let Argv = AsStringArray(First);
 
-			let Cwd = (Arguments).get(1).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+			let Cwd = (Arguments)
+				.get(1)
+				.and_then(::serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
 
 			(Argv, Cwd, String::new())
 		},

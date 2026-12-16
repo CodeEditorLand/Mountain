@@ -6,14 +6,18 @@
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{dev_log};
+use crate::dev_log;
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("Output").to_string();
+	let ChannelName = (Arguments)
+		.get(0)
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("Output")
+		.to_string();
 
 	dev_log!("output", "output:create channel='{}'", ChannelName);
 

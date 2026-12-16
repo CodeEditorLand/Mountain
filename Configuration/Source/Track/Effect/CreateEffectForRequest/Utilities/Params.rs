@@ -6,19 +6,22 @@
 
 use serde_json::{Value, json};
 
-
-
 /// str at.
 pub fn str_at(p:&Value, n:usize) -> &str {
 	(p).get(n).and_then(::serde_json::Value::as_str).unwrap_or("")
 }
 
 /// string at.
-pub fn string_at(p:&Value, n:usize) -> String { (p).get(n).and_then(::serde_json::Value::as_str).unwrap_or("").to_string() }
+pub fn string_at(p:&Value, n:usize) -> String {
+	(p).get(n).and_then(::serde_json::Value::as_str).unwrap_or("").to_string()
+}
 
 /// string at or.
 pub fn string_at_or(p:&Value, n:usize, default:&str) -> String {
-	(p).get(n).and_then(::serde_json::Value::as_str).unwrap_or(default).to_string()
+	(p).get(n)
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or(default)
+		.to_string()
 }
 
 /// val at.
@@ -79,7 +82,9 @@ pub fn obj_f64(p:&Value, key:&str) -> Option<f64> {
 /// str obj or pos.
 pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	match p.as_object() {
-		Some(obj) => (obj).get(key).and_then(::serde_json::Value::as_str).unwrap_or(""),
+		Some(obj) => {
+			(obj).get(key).and_then(::serde_json::Value::as_str).unwrap_or("")
+		},
 
 		None => (p).get(n).and_then(::serde_json::Value::as_str).unwrap_or(""),
 	}

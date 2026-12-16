@@ -26,8 +26,8 @@ use std::path::Path;
 use quote::ToTokens;
 
 /// The handler whose codec is read, relative to Mountain's root.
-pub const SOURCE:&str =
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs";
+pub const SOURCE:&str = "Configuration/Source/Track/Effect/\
+                         CreateEffectForRequest/LanguageFeatures.rs";
 
 /// The keys the handler reads.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {

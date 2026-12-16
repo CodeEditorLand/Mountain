@@ -79,7 +79,8 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 }
 
 /// The dispatch table, relative to Mountain's root.
-pub const DISPATCH:&str = "Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
+pub const DISPATCH:&str =
+	"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
 /// The channel names Mountain's IPC dispatch matches on, read as text.
 ///

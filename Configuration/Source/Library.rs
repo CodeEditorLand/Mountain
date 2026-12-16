@@ -103,7 +103,6 @@ pub mod RunTime;
 
 /// Inter-process communication primitives.
 
-
 /// gRPC server and client for Cocoon extension host communication.
 pub mod Vine;
 
@@ -129,7 +128,6 @@ pub mod Command;
 pub mod Editor;
 
 /// Central command dispatcher routing UI requests to the correct provider.
-
 
 /// `.code-workspace` file parsing and multi-root workspace support.
 pub mod Workspace;

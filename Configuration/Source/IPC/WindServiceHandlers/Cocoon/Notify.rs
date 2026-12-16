@@ -18,7 +18,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			let Payload = (Arguments).get(1).cloned().unwrap_or(::serde_json::Value::Null);
+			let Payload = (Arguments)
+				.get(1)
+				.cloned()
+				.unwrap_or(::serde_json::Value::Null);
 
 			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),

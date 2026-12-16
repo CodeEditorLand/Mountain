@@ -10,11 +10,19 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Options = (Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
+	let Options =
+		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
-	let Title = (Options).get("title").and_then(::serde_json::Value::as_str).unwrap_or("Save").to_string();
+	let Title = (Options)
+		.get("title")
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("Save")
+		.to_string();
 
-	let DefaultPath = (Options).get("defaultPath").and_then(::serde_json::Value::as_str).map(|S| S.to_string());
+	let DefaultPath = (Options)
+		.get("defaultPath")
+		.and_then(::serde_json::Value::as_str)
+		.map(|S| S.to_string());
 
 	let Handle = ApplicationHandle.clone();
 

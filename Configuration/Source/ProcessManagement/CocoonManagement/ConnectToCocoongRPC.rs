@@ -98,11 +98,11 @@ pub(crate) async fn Fn(
 							Description:format!(
 								"Cocoon spawned but exited with code {} \
 								 before Mountain could connect. See \
-								 `[DEV:COCOON] warn: [Cocoon stderr] ...` lines \
-								 above for the Node-side error - typically a \
-								 missing bundle (\"Cannot find module ...\") or \
-								 an ESM/CJS import drift after a partial \
-								 build.",
+								 `[DEV:COCOON] warn: [Cocoon stderr] ...` \
+								 lines above for the Node-side error - \
+								 typically a missing bundle (\"Cannot find \
+								 module ...\") or an ESM/CJS import drift \
+								 after a partial build.",
 								ExitCode
 							),
 						});
