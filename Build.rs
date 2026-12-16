@@ -207,6 +207,29 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 	let Subscriptions = Store::Subscription::Read(Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
+	// Resolve the rails from the active selection at build time: the stored
+	// rows are a cache, the selection is the input.
+	let Active = Store::Selection::Active(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Capabilities = Store::Capability::Read(Knowledge).unwrap_or_default();
+
+	let Compositions = Store::Composition::Read(Knowledge).unwrap_or_default();
+
+	let Routes = Store::Route::Read(Knowledge).unwrap_or_default();
+
+	let Rails = match Store::Rail::Reduce(
+		&Capabilities,
+		&Compositions,
+		&Routes,
+		&Active.Composition,
+		&Rails,
+	) {
+		Ok((Reduced, _)) => Reduced,
+
+		Err(_) => Rails,
+	};
+
 	// The flags are a function of the rows, so the question is a tracked query
 	// in the store's graph rather than two reads and a call here. The capture
 	// is the input; `Emit::Cfg_Flags_From` stays the one implementation.
@@ -241,6 +264,8 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 			String::from("Window"),
 			String::from("DocumentService"),
 		],
+
+		Roots:Vec::new(),
 	};
 
 	if Knowledge.is_file() {
