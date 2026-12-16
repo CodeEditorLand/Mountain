@@ -37,7 +37,8 @@ use std::{
 };
 
 #[macro_use]
-extern crate FactoryMacro;
+#[path = "Source/Template.rs"]
+mod Template;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -216,11 +217,11 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 	let Active = Store::Selection::Active(Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	let Capabilities = T!(Store::Capability::Read(Knowledge) |> Default);
+	let Capabilities = M!(Store::Capability::Read(Knowledge) |> Default);
 
-	let Compositions = T!(Store::Composition::Read(Knowledge) |> Default);
+	let Compositions = M!(Store::Composition::Read(Knowledge) |> Default);
 
-	let Routes = T!(Store::Route::Read(Knowledge) |> Default);
+	let Routes = M!(Store::Route::Read(Knowledge) |> Default);
 
 	let Rails = Store::Rail::Reduce(
 		&Capabilities,
@@ -268,7 +269,7 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 		// The rails are the one reduced source for the active selection.
-		let Existing = T!(Store::Rail::Read(Knowledge) |> Default);
+		let Existing = M!(Store::Rail::Read(Knowledge) |> Default);
 
 		let Active = Store::Selection::Active(Knowledge)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -472,7 +473,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				// is never claimed.
 				let Disk = TierSchemeAssets == "FileSystem";
 
-				let Variant = T!(std::env::var("Variant") |> Default);
+				let Variant = M!(std::env::var("Variant") |> Default);
 
 				let mut Resources = serde_json::Map::new();
 
@@ -580,7 +581,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						// image is still mounted (`hdiutil: couldn't unmount
 						// disk4 - Resource busy`). Build the .app only, and
 						// leave the DMG to the release profiles.
-						if T!(std::env::var("Debug") |> Default) == "true" {
+						if M!(std::env::var("Debug") |> Default) == "true" {
 							B.insert(
 								"targets".into(),
 								serde_json::json!(["app"]),
@@ -672,7 +673,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // ===========================================================================
 
 fn PropagateProfileSentinel(Environment:&BTreeMap<String, String>) {
-	let Get = |Key:&str| T!(Environment.get(Key).cloned() |> Default);
+	let Get = |Key:&str| M!(Environment.get(Key).cloned() |> Default);
 
 	let Browser = Get("Browser");
 
@@ -843,9 +844,9 @@ fn LandRoot() -> Option<std::path::PathBuf> {
 /// `Codegen::Product::Production` uses, so both readers agree on which files
 /// load.
 fn IsProduction() -> bool {
-	let Node = T!(std::env::var("NODE_ENV") |> Default);
+	let Node = M!(std::env::var("NODE_ENV") |> Default);
 
-	let Profile = T!(std::env::var("Profile") |> Default);
+	let Profile = M!(std::env::var("Profile") |> Default);
 
 	Node == "production"
 		|| Profile.contains("release")
@@ -1197,7 +1198,7 @@ fn DeclaredFeatures() -> BTreeSet<String> {
 		return BTreeSet::new();
 	};
 
-	T!(Value
+	M!(Value
 		.get("features")
 		.and_then(|Each| Each.as_table())
 		.map(|Table| Table.keys().cloned().collect())
