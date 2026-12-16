@@ -20,7 +20,9 @@
 //! ## Process Communication
 //!
 //! The Cocoon process communicates via:
-//! - gRPC on port 50052 (configured via MOUNTAIN_GRPC_PORT/COCOON_GRPC_PORT)
+//! - gRPC on port 50052 (overridable at build time via `NetworkCocoonPort` /
+//!   `NetworkMountainPort`; prewarmed into `COCOON_GRPC_PORT` /
+//!   `MOUNTAIN_GRPC_PORT`)
 //! - Vine protocol for cross-process messaging
 //! - Standard streams for logging (VSCODE_PIPE_LOGGING)
 //!
@@ -150,7 +152,48 @@ pub mod SweepStaleCocoon;
 /// Configuration constants for Cocoon process management
 const COCOON_SIDE_CAR_IDENTIFIER:&str = "cocoon-main";
 
-const COCOON_GRPC_PORT:u16 = 50052;
+/// Parse a prewarmed `Network*Port` value at compile time, falling back to the
+/// default when the value is absent or not a `u16`.
+const fn Port(Value:Option<&str>, Default:u16) -> u16 {
+	let Text = match Value {
+		Some(Text) => Text,
+
+		None => return Default,
+	};
+
+	let Bytes = Text.as_bytes();
+
+	if Bytes.is_empty() {
+		return Default;
+	}
+
+	let mut Total:u32 = 0;
+
+	let mut Index = 0;
+
+	while Index < Bytes.len() {
+		let Byte = Bytes[Index];
+
+		if Byte < b'0' || Byte > b'9' {
+			return Default;
+		}
+
+		Total = Total * 10 + (Byte - b'0') as u32;
+
+		if Total > u16::MAX as u32 {
+			return Default;
+		}
+
+		Index += 1;
+	}
+
+	Total as u16
+}
+
+/// The Cocoon gRPC port, overridden by `NetworkCocoonPort` from `.env.Land*`
+/// (prewarmed by `Build.rs` as `cargo:rustc-env`), so parallel sessions can
+/// pick distinct ports without editing code.
+const COCOON_GRPC_PORT:u16 = Port(option_env!("NetworkCocoonPort"), 50052);
 
 // ============================================================================
 // B7-S6: Per-spawn WebSocket configuration for Sky<->Cocoon direct transport.
@@ -186,7 +229,9 @@ pub fn WSSecretHex() -> String {
 	COCOON_WS_SECRET_CELL.get().cloned().unwrap_or_default()
 }
 
-const MOUNTAIN_GRPC_PORT:u16 = 50051;
+/// The Mountain gRPC port, overridden by `NetworkMountainPort` from
+/// `.env.Land*` (prewarmed by `Build.rs` as `cargo:rustc-env`).
+const MOUNTAIN_GRPC_PORT:u16 = Port(option_env!("NetworkMountainPort"), 50051);
 
 const BOOTSTRAP_SCRIPT_PATH:&str = "scripts/cocoon/bootstrap-fork.js";
 
