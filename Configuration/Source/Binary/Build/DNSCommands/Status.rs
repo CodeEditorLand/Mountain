@@ -12,9 +12,7 @@ use crate::Binary::Build::{
 pub fn dns_get_health_status(
 	dns_port:State<DNSPort>,
 ) -> Result<DNSHealthStatus, String> {
-	let port = dns_port.0;
-
-	if port == 0 {
+	if dns_port.0 == 0 {
 		return Ok(DNSHealthStatus {
 			server_status:"stopped".to_string(),
 			zone_status:"inactive".to_string(),

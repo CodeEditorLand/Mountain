@@ -7,9 +7,8 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
-
-	let Folders = Workspace.GetWorkSpaceFolders();
+	let Folders =
+		(&RunTime.Environment.ApplicationState.Workspace).GetWorkSpaceFolders();
 
 	let FolderList:Vec<Value> = Folders
 		.iter()

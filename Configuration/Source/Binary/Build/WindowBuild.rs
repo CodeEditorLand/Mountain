@@ -72,7 +72,20 @@ pub fn WindowBuild(
 	// runtime, mis-scoped capability, race condition) is detectable from
 	// the captured DevTools console + `window.__MOUNTAIN_TAURI_DIAG`
 	// snapshot - without depending on the rest of the bundle loading.
-	let TauriDiagnosticScript = r#"(function() {
+
+	// Capture-phase keydown listener that fires BEFORE WKWebView dispatches
+	// undo:/redo: via doCommandBySelector:. Even without a native menu entry
+	// WKWebView binds Cmd+Z to NSUndoManager through its internal responder
+	// chain. preventDefault() at the capture phase stops that dispatch so
+	// Monaco's own keydown handler handles the undo stack exclusively.
+	// Cmd+Y (redo) is included for completeness. Monaco's handlers still fire
+	// and process the keystroke normally - only the native NSUndoManager path
+	// is blocked.
+
+	let mut WindowBuilder =
+		WebviewWindowBuilder::new(Application, "main", WindowURL)
+			.use_https_scheme(false)
+			.initialization_script(r#"(function() {
 		if (window.__MOUNTAIN_TAURI_DIAG) { return; }
 
 		const Stamp = (Reason) => ({
@@ -100,17 +113,8 @@ pub fn WindowBuild(
 				window.__MOUNTAIN_TAURI_DIAG.load = Stamp('load');
 			});
 		} catch {}
-	})();"#;
-
-	// Capture-phase keydown listener that fires BEFORE WKWebView dispatches
-	// undo:/redo: via doCommandBySelector:. Even without a native menu entry
-	// WKWebView binds Cmd+Z to NSUndoManager through its internal responder
-	// chain. preventDefault() at the capture phase stops that dispatch so
-	// Monaco's own keydown handler handles the undo stack exclusively.
-	// Cmd+Y (redo) is included for completeness. Monaco's handlers still fire
-	// and process the keystroke normally - only the native NSUndoManager path
-	// is blocked.
-	let WkUndoSuppressScript = r#"(function() {
+	})();"#)
+			.initialization_script(r#"(function() {
 		document.addEventListener('keydown', function(e) {
 			if (e.metaKey && !e.ctrlKey && !e.altKey) {
 				if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); }
@@ -118,15 +122,10 @@ pub fn WindowBuild(
 				if (e.key === 'y' || e.key === 'Y') { e.preventDefault(); }
 			}
 		}, true);
-	})();"#;
-
-	let mut WindowBuilder =
-		WebviewWindowBuilder::new(Application, "main", WindowURL)
-			.use_https_scheme(false)
-			.initialization_script(TauriDiagnosticScript)
-			.initialization_script(WkUndoSuppressScript)
+	})();"#)
 			.zoom_hotkeys_enabled(true)
 			.browser_extensions_enabled(false)
+
 			// macOS first-responder: by default WKWebView swallows the
 			// first click on an unfocused window as a "make me key"
 			// no-op and the click never reaches the inner content. With

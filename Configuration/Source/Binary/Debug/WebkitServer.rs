@@ -319,14 +319,16 @@ fn handle_connection(
 
 		// ---------- Renderer-side primitives ---------------------------
 		("GET", "/console") => {
-			let js = r#"(function() {
+			match eval_js(
+				window_opt,
+				r#"(function() {
                 const logs = window.__MOUNTAIN_DEBUG_CONSOLE || [];
 
                 window.__MOUNTAIN_DEBUG_CONSOLE = [];
 
                 return JSON.stringify(logs);
-            })()"#;
-			match eval_js(window_opt, js) {
+            })()"#,
+			) {
 				Ok(value) => (200, json!({"logs": value})),
 
 				Err(e) => (500, json!({"error": e})),
@@ -404,7 +406,9 @@ fn handle_connection(
 		},
 
 		("GET", "/iframes") => {
-			let js = r#"(function() {
+			match eval_js(
+				window_opt,
+				r#"(function() {
                 const frames = document.querySelectorAll(iframe);
 
                 const arr = [];
@@ -417,8 +421,8 @@ fn handle_connection(
                 });
 
                 return JSON.stringify(arr);
-            })()"#;
-			match eval_js(window_opt, js) {
+            })()"#,
+			) {
 				Ok(value) => (200, json!({"iframes": value})),
 
 				Err(e) => (500, json!({"error": e})),
@@ -427,7 +431,9 @@ fn handle_connection(
 
 		// ---------- Workbench command surface ---------------------------
 		("GET", "/commands") => {
-			let js = r#"(async function(){
+			match eval_js(
+				window_opt,
+				r#"(async function(){
                 try {
 
                   const r = require(vs/platform/commands/common/commands);
@@ -436,8 +442,8 @@ fn handle_connection(
 
                   return JSON.stringify(Array.from(all.keys()).slice(0, 5000));
                 } catch (e) { return JSON.stringify({error:String(e)}); }
-            })()"#;
-			match eval_js(window_opt, js) {
+            })()"#,
+			) {
 				Ok(v) => (200, json!({"commands": v})),
 
 				Err(e) => (500, json!({"error": e})),

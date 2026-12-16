@@ -471,23 +471,23 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 	/// serialize (these are logged and skipped rather than causing
 	/// an error).
 	async fn GetExtensions(&self) -> Result<Vec<Value>, Common::Enum> {
-		let Map = &self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions;
-
 		let mut GuardLen = 0usize;
 
 		let mut Extensions:Vec<Value> = Vec::new();
 
-		let _ = Map.scan::<String, ()>(.., |_, ext| {
-			GuardLen += 1;
+		let _ = (&self
+			.ApplicationState
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions)
+			.scan::<String, ()>(.., |_, ext| {
+				GuardLen += 1;
 
-			Extensions.push(serde_json::to_value(ext).unwrap_or(Value::Null));
+				Extensions
+					.push(serde_json::to_value(ext).unwrap_or(Value::Null));
 
-			std::ops::ControlFlow::Continue(())
-		});
+				std::ops::ControlFlow::Continue(())
+			});
 
 		let SerializedCount =
 			Extensions.iter().filter(|v| !v.is_null()).count();

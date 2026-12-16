@@ -268,9 +268,8 @@ pub(crate) async fn route(
 
 		// Workspace identifier derivation (hash of first folder URI)
 		"workspaces:getWorkspaceIdentifier" => {
-			let Workspace = &RunTime.Environment.ApplicationState.Workspace;
-
-			let Folders = Workspace.GetWorkSpaceFolders();
+			let Folders = (&RunTime.Environment.ApplicationState.Workspace)
+				.GetWorkSpaceFolders();
 
 			match Folders.first() {
 				Some(First) => {

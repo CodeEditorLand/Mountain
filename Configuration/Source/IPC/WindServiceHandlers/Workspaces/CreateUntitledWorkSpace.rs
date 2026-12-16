@@ -27,11 +27,11 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	let FilePath = UntitledDir.join(&FileName);
 
-	let Content = r#"{"folders":[],"settings":{}}"#;
-
-	tokio::fs::write(&FilePath, Content).await.map_err(|E| {
-		format!("workspaces:createUntitledWorkspace write: {}", E)
-	})?;
+	tokio::fs::write(&FilePath, r#"{"folders":[],"settings":{}}"#)
+		.await
+		.map_err(|E| {
+			format!("workspaces:createUntitledWorkspace write: {}", E)
+		})?;
 
 	let FilePathStr = FilePath.to_string_lossy().to_string();
 

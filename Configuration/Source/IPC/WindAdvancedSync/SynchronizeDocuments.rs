@@ -13,8 +13,6 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 	let mut consecutive_failures = 0;
 
-	let max_consecutive_failures = 3;
-
 	loop {
 		interval.tick().await;
 
@@ -49,7 +47,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 					// failures
 					consecutive_failures += 1;
 
-					if consecutive_failures >= max_consecutive_failures {
+					if consecutive_failures >= 3 {
 						dev_log!(
 							"lifecycle",
 							"Too many consecutive failures, slowing sync \

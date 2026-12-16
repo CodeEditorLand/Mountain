@@ -142,11 +142,10 @@ pub async fn Fn(
 									})
 									|> Default);
 
-							let State = &RunTime.Environment.ApplicationState;
-
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
-								&State.Workspace,
+								&(&RunTime.Environment.ApplicationState)
+									.Workspace,
 								Folders,
 							);
 

@@ -39,28 +39,24 @@ pub(crate) async fn route(
 		"search:cancel" => {
 			match Arguments.first().and_then(|V| V.as_u64()) {
 				Some(SearchID) => {
-					let Flags = &RunTime
+					let Flag = (&RunTime
 						.Environment
 						.ApplicationState
 						.Feature
-						.SearchCancellationFlags;
-
-					let Flag = Flags.read(&SearchID, |_, Flag| Flag.clone());
+						.SearchCancellationFlags)
+						.read(&SearchID, |_, Flag| Flag.clone());
 
 					if let Some(Flag) = Flag {
-						Flag.store(
-							true,
-							std::sync::atomic::Ordering::Relaxed,
-						);
+						Flag.store(true, std::sync::atomic::Ordering::Relaxed);
 					}
 
-					let ActiveSearches = &RunTime
+					match (&RunTime
 						.Environment
 						.ApplicationState
 						.Feature
-						.ActiveSearches;
-
-					match ActiveSearches.remove(&SearchID) {
+						.ActiveSearches)
+						.remove(&SearchID)
+					{
 						Some(Handle) => {
 							Handle.abort();
 

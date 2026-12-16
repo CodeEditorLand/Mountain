@@ -228,9 +228,7 @@ fn CommandFormatDocument(
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Format Document...");
 
-		let AppState = &RunTime.Environment.ApplicationState;
-
-		let URIString = AppState
+		let URIString = (&RunTime.Environment.ApplicationState)
 			.Workspace
 			.ActiveDocumentURI
 			.lock()

@@ -98,9 +98,8 @@ impl MergedConfigurationStateDTO {
 		}
 
 		// Navigate or create nested structure
-		let MutData = &mut self.Data;
 
-		Self::SetValueRecursive(MutData, &Keys, 0, Value);
+		Self::SetValueRecursive(&mut self.Data, &Keys, 0, Value);
 
 		Ok(())
 	}

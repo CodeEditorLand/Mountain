@@ -1513,14 +1513,12 @@ impl CocoonService for CocoonServiceImpl {
 		// definition.
 		let Inner = request.into_inner();
 
-		let Handle = Inner.handle;
-
 		let Selector = Inner.language_selector.clone();
 
 		let ExtID = Inner.extension_id.clone();
 
 		self.RegisterProvider(
-			Handle,
+			Inner.handle,
 			ProviderType::Enum::InlineCompletion,
 			&Selector,
 			&ExtID,
