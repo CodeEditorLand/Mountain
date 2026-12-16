@@ -121,9 +121,7 @@ pub(crate) async fn route(
 		},
 
 		#[cfg(land_cap_window)]
-		"nativeHost:getWindows" => {
-			Some(NativeHost::GetWindows::Fn(RunTime).await)
-		},
+		"nativeHost:getWindows" => Some(NativeHost::GetWindows::Fn(RunTime).await),
 
 		"nativeHost:getWindowCount" => Some(Ok(json!(1))),
 
@@ -440,9 +438,11 @@ pub(crate) async fn route(
 		| "nativeHost:positionWindow"
 		| "nativeHost:isFullScreen"
 		| "nativeHost:isMaximized"
-		| "nativeHost:getWindows" => Some(Err(String::from(
-			"capability `Window` is not compiled in this build",
-		))),
+		| "nativeHost:getWindows" => {
+			Some(Err(String::from(
+				"capability `Window` is not compiled in this build",
+			)))
+		},
 
 		// ── Not a nativeHost command this router handles ────────────────
 		_ => None,

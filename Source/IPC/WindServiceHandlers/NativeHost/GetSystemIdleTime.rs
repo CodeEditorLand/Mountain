@@ -10,7 +10,7 @@ pub fn Fn() -> Result<Value, String> {
 	{
 		use std::ffi::c_double;
 
-		unsafe extern "C" {
+		unsafe extern {
 			fn CGEventSourceSecondsSinceLastEventType(
 				eventSourceState:i32,
 

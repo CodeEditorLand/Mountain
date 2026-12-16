@@ -1,8 +1,9 @@
 //! Model + textFile command router when `DocumentService` is compiled out.
 //!
-//! The handlers and their command names are behind `#[cfg(land_cap_document_service)]`;
-//! this module is the fallback: every document command is refused by name
-//! rather than disappearing into a silent `Ok(Value::Null)`.
+//! The handlers and their command names are behind
+//! `#[cfg(land_cap_document_service)]`; this module is the fallback: every
+//! document command is refused by name rather than disappearing into a silent
+//! `Ok(Value::Null)`.
 
 use std::sync::Arc;
 
@@ -29,9 +30,11 @@ pub(crate) async fn route(
 		| "model:get"
 		| "model:getAll"
 		| "model:updateContent"
-		| "text:open" => Some(Err(String::from(
-			"capability `DocumentService` is not compiled in this build",
-		))),
+		| "text:open" => {
+			Some(Err(String::from(
+				"capability `DocumentService` is not compiled in this build",
+			)))
+		},
 
 		_ => None,
 	}
