@@ -25,13 +25,12 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 				Handle.clone()
 			});
 
-			let Some(Handle) = Handle else {
-				// The connection has been removed from the pool, stop
-				// monitoring
+			let Some(mut Handle) = Handle else {
+				// The connection has been removed from the pool, stop monitoring
 				break;
 			};
 
-			let is_healthy = checker.check_connection_health(&Handle).await;
+			let is_healthy = checker.check_connection_health(&mut Handle).await;
 
 			let Updated = active_connection.update(&connection_id, |_, Handle| {
 				Handle.update_health(is_healthy);

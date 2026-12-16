@@ -1229,21 +1229,17 @@ pub async fn mountain_ipc_invoke(
 					.lock())
 				.clone();
 
-				let GlobalData = (*RunTime
+				let GlobalData = RunTime
 					.Environment
 					.ApplicationState
 					.Configuration
-					.MementoGlobalStorage
-					.lock())
-				.clone();
+					.GetGlobalMemento();
 
-				let WorkSpaceData = (*RunTime
+				let WorkSpaceData = RunTime
 					.Environment
 					.ApplicationState
 					.Configuration
-					.MementoWorkSpaceStorage
-					.lock())
-				.clone();
+					.GetWorkSpaceMemento();
 
 				crate::Environment::StorageProvider::FlushPendingWrites(
 					GlobalPath,
@@ -2802,8 +2798,8 @@ pub async fn mountain_ipc_invoke(
 					.Extension
 					.ScannedExtensions
 					.ScannedExtensions
-					.lock()
-					.clone();
+					.range_cloned::<String, _>(..)
+					.collect::<HashMap<_, _>>();
 
 				for Extension in Extensions.values() {
 					match Extension
@@ -2911,9 +2907,8 @@ pub async fn mountain_ipc_invoke(
 					.Feature
 					.Markers
 					.SourceControlManagementProviders
-					.lock()
-					.values()
-					.cloned()
+					.range_cloned::<u32, _>(..)
+					.map(|(_, Provider)| Provider)
 					.collect();
 
 				Ok(json!(Providers))

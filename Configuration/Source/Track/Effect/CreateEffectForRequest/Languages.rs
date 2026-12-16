@@ -46,11 +46,9 @@ pub fn CreateEffect<R:Runtime>(
 					.ScannedExtensions
 					.clone();
 
-				let Snapshot = {
-					let Guard = scanned.lock();
-
-					Guard.clone()
-				};
+				let Snapshot:HashMap<String, crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO> = scanned
+					.range_cloned::<String, _>(..)
+					.collect();
 
 				let mut merged:HashMap<String, serde_json::Map<String, Value>> =
 					HashMap::new();

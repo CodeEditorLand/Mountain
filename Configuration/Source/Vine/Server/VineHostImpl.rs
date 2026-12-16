@@ -48,17 +48,6 @@ pub fn UpdateSCMGroupMarkers(
 
 	ResourceStates:&Value,
 ) {
-	let mut Resources = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Markers
-		.SourceControlManagementResources
-		.lock();
-
-	let GroupsForProvider =
-		Resources.entry(SCMHandle).or_insert_with(HashMap::new);
-
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	match ResourceStates.as_array() {
@@ -92,5 +81,13 @@ pub fn UpdateSCMGroupMarkers(
 		None => {},
 	}
 
-	GroupsForProvider.insert(GroupID.to_string(), DTOList);
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Markers
+		.SourceControlManagementResources
+		.update_or_insert(SCMHandle, HashMap::new(), |_, GroupsForProvider, _| {
+			GroupsForProvider.insert(GroupID.to_string(), DTOList);
+		});
 }

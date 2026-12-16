@@ -394,7 +394,6 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.Extension
 			.Registry
 			.CommandRegistry
-			.lock()
 			.remove(CommandID);
 	}
 
@@ -478,13 +477,13 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			InputBox:None,
 		};
 
-		self.RunTime
+		let _ = self
+			.RunTime
 			.Environment
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock()
 			.insert(Handle, Dto);
 	}
 

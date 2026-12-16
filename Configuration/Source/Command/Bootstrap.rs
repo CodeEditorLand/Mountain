@@ -692,9 +692,6 @@ pub fn RegisterNativeCommands(
 	Relay:super::Composition::Relay,
 ) -> Result<(), Common::Enum> {
 	// --- Command Registration ---
-	let mut CommandRegistry =
-		ApplicationState.Extension.Registry.CommandRegistry.lock();
-
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
 	// Local commands (not VS Code's catalogue): authored here.
@@ -708,7 +705,11 @@ pub fn RegisterNativeCommands(
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld)),
 		("mountain.openFile", CommandHandler::Native(CommandOpenFile)),
 	] {
-		CommandRegistry.insert(Command.to_string(), Handler);
+		let _ = ApplicationState
+			.Extension
+			.Registry
+			.CommandRegistry
+			.insert(Command.to_string(), Handler);
 	}
 
 	// VS Code commands come from Store::Route (Knowledge.redb): command ->
@@ -780,16 +781,30 @@ pub fn RegisterNativeCommands(
 			},
 		};
 
-		CommandRegistry.insert(Command.to_string(), Handler_Enum);
+		let _ = ApplicationState
+			.Extension
+			.Registry
+			.CommandRegistry
+			.insert(Command.to_string(), Handler_Enum);
 	}
+
+	let mut CommandCount = 0usize;
+
+	let _ = ApplicationState
+		.Extension
+		.Registry
+		.CommandRegistry
+		.scan::<String, ()>(.., |_, _| {
+			CommandCount += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 	dev_log!(
 		"commands",
 		"[Bootstrap] {} native commands registered.",
-		CommandRegistry.len()
+		CommandCount
 	);
-
-	drop(CommandRegistry);
 
 	// --- Command Validation ---
 	dev_log!("commands", "[Bootstrap] Validating registered commands...");

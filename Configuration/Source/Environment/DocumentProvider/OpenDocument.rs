@@ -78,8 +78,7 @@ pub(super) async fn open_document(
 		.Feature
 		.Documents
 		.OpenDocuments
-		.lock()
-		.get(uri.as_str())
+		.read(uri.as_str(), |_, Document| Document.clone())
 	{
 		Some(existing_document) => {
 			dev_log!(
@@ -183,12 +182,11 @@ pub(super) async fn open_document(
 
 	let dto_for_notification = new_document.ToDTO()?;
 
-	environment
+	let _ = environment
 		.ApplicationState
 		.Feature
 		.Documents
 		.OpenDocuments
-		.lock()
 		.insert(uri.to_string(), new_document);
 
 	match LogSkyEmit(

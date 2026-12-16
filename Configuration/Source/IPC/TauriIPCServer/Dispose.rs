@@ -6,12 +6,17 @@ use crate::dev_log;
 
 pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 	{
-		let mut listeners = Server
-			.listeners
-			.lock()
-			.map_err(|e| format!("Failed to access listeners: {}", e))?;
+		let mut Keys = Vec::new();
 
-		listeners.clear();
+		let _ = Server.listeners.scan::<String, ()>(.., |Key, _| {
+			Keys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Keys {
+			Server.listeners.remove(&Key);
+		}
 	}
 
 	{
