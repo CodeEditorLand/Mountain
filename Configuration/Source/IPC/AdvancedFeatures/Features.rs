@@ -7,6 +7,7 @@
 //! The 12-method impl is kept in one file - tightly-coupled
 //! cluster.
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -53,10 +54,7 @@ impl Struct {
 				average_processing_time_ms:0.0,
 				peak_message_rate:0,
 				error_count:0,
-				last_update:SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_secs(),
+				last_update:T!(Since(SystemTime::now())),
 				connection_uptime:0,
 			})),
 
@@ -126,19 +124,11 @@ impl Struct {
 	}
 
 	async fn calculate_performance_stats(&self) -> PerformanceStats {
-		let mut stats =
-			self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
+		let mut stats = T!(Locked(self.performance_stats));
 
-		stats.connection_uptime = SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs()
-			- stats.last_update;
+		stats.connection_uptime = T!(Since(SystemTime::now())) - stats.last_update;
 
-		stats.last_update = SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs();
+		stats.last_update = T!(Since(SystemTime::now()));
 
 		stats.clone()
 	}
@@ -149,13 +139,9 @@ impl Struct {
 		loop {
 			interval.tick().await;
 
-			let current_time = SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs();
+			let current_time = T!(Since(SystemTime::now()));
 
-			let mut cache =
-				self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
+			let mut cache = T!(Locked(self.message_cache));
 
 			cache.cached_messages.retain(|_, cached_message| {
 				current_time < cached_message.timestamp + cached_message.ttl
@@ -177,10 +163,7 @@ impl Struct {
 		loop {
 			interval.tick().await;
 
-			let current_time = SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs();
+			let current_time = T!(Since(SystemTime::now()));
 
 			let ActiveSessions = PublishActiveSessions(
 				&self.collaboration_sessions,
@@ -232,10 +215,7 @@ impl Struct {
 		let cached_message = CachedMessage {
 			data,
 
-			timestamp:SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs(),
+			timestamp:T!(Since(SystemTime::now())),
 
 			ttl,
 		};
@@ -254,8 +234,7 @@ impl Struct {
 
 		message_id:&str,
 	) -> Option<serde_json::Value> {
-		let mut cache =
-			self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
+		let mut cache = T!(Locked(self.message_cache));
 
 		let result = cache
 			.cached_messages
@@ -289,10 +268,7 @@ impl Struct {
 
 			active_documents:Vec::new(),
 
-			last_activity:SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs(),
+			last_activity:T!(Since(SystemTime::now())),
 
 			permissions,
 		};

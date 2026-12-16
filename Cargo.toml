@@ -15,6 +15,7 @@ toml = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
 

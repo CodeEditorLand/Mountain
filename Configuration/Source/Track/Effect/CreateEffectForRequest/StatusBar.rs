@@ -18,6 +18,7 @@ pub fn Matches(MethodName:&str) -> bool {
 		|| MethodName == "$disposeStatusBarMessage"
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -53,15 +54,12 @@ pub fn CreateEffect<R:Runtime>(
 				// layer (EntryIdentifier = id).
 				let Parameters = Parameters.clone();
 
-				let entry_id =
-					Parameters.get("id").and_then(Value::as_str).ok_or_else(
-						|| "$statusBar:set: missing 'id' field".to_string(),
-					)?;
+				let entry_id = T!(Parameters
+					|> Key("id")
+					|> Texted
+					|> Require("$statusBar:set: missing 'id' field"))?;
 
-				let item_id = Parameters
-					.get("itemId")
-					.and_then(Value::as_str)
-					.unwrap_or(entry_id);
+				let item_id = T!(Texted(Parameters, "itemId", entry_id));
 
 				let ext_id = obj_str(&Parameters, "extensionId");
 
@@ -99,11 +97,11 @@ pub fn CreateEffect<R:Runtime>(
 					AccessibilityInformation:accessibility,
 				};
 
-				provider
+				T!(provider
 					.SetStatusBarEntry(entry)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -114,20 +112,17 @@ pub fn CreateEffect<R:Runtime>(
 				// Require a non-empty id - a missing id would silently target
 				// the wrong entry (previously fell back to the
 				// literal string "id").
-				let id = Parameters
-					.get(0)
-					.and_then(Value::as_str)
-					.filter(|s| !s.is_empty())
-					.ok_or_else(|| {
-						"$statusBar:dispose: missing or empty entry id"
-							.to_string()
-					})?;
+				let id = T!(Parameters
+					|> Key(0)
+					|> Texted
+					|> Filtered(|s| !s.is_empty())
+					|> Require("$statusBar:dispose: missing or empty entry id"))?;
 
-				provider
+				T!(provider
 					.DisposeStatusBarEntry(id.to_string())
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

@@ -24,6 +24,7 @@
 //!   `notify::Error::MaxFilesWatch`. We propagate that verbatim to the caller
 //!   so the UI can show a guidance message.
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -345,7 +346,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		// De-dup pass 1: same handle re-registered (cheap idempotency).
 		{
-			let guard = state.Entries.lock().unwrap_or_else(|e| e.into_inner());
+			let guard = T!(Locked(state.Entries));
 
 			if guard.contains_key(&Handle) {
 				dev_log!(
@@ -371,14 +372,14 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		{
 			let DedupGuard =
-				state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
+				T!(Locked(state.DedupIndex));
 
 			match DedupGuard.get(&DedupKeyValue).cloned() {
 				Some(PrimaryHandle) => {
 					drop(DedupGuard);
 
 					let mut AliasGuard =
-						state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
+						T!(Locked(state.Aliases));
 
 					AliasGuard
 						.entry(PrimaryHandle.clone())
@@ -551,7 +552,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// register once the directory appears, just like in stock VS Code.
 		let WatchResult = watcher.watch(&Root, mode);
 
-		let mut guard = state.Entries.lock().unwrap_or_else(|e| e.into_inner());
+		let mut guard = T!(Locked(state.Entries));
 
 		let _ = CompiledPattern;
 
@@ -651,7 +652,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// watcher stays alive because the primary still owns it.
 		let MaybePrimary = {
 			let mut H2PGuard =
-				state.HandleToPrimary.lock().unwrap_or_else(|e| e.into_inner());
+				T!(Locked(state.HandleToPrimary));
 
 			H2PGuard.remove(&Handle)
 		};
@@ -659,7 +660,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		match MaybePrimary {
 			Some(PrimaryHandle) => {
 				let mut AliasGuard =
-					state.Aliases.lock().unwrap_or_else(|e| e.into_inner());
+					T!(Locked(state.Aliases));
 
 				match AliasGuard.get_mut(&PrimaryHandle) {
 					Some(AliasList) => {
@@ -692,7 +693,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// callers requesting a primary unregister while aliases still
 		// exist is unusual but not fatal; the alias entries simply
 		// stop receiving events.
-		let mut Guard = state.Entries.lock().unwrap_or_else(|e| e.into_inner());
+		let mut Guard = T!(Locked(state.Entries));
 
 		if Guard.remove(&Handle).is_some() {
 			dev_log!(
@@ -708,7 +709,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 		// future registration for the same triple opens a fresh OS
 		// watcher rather than aliasing to a removed handle.
 		let mut DedupGuard =
-			state.DedupIndex.lock().unwrap_or_else(|e| e.into_inner());
+			T!(Locked(state.DedupIndex));
 
 		DedupGuard.retain(|_, PrimaryHandle| PrimaryHandle != &Handle);
 

@@ -21,6 +21,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -57,15 +58,14 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let uri = Url::parse(uri_str).map_err(|e| {
-					format!("Document.Save: invalid URI '{}': {}", uri_str, e)
-				})?;
+				let uri = T!(Url::parse(uri_str)
+					|> Spanned("Document.Save: invalid URI '{}': {}", uri_str))?;
 
-				document_provider
+				T!(document_provider
 					.SaveDocument(uri)
 					.await
 					.map(|success| json!(success))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -83,12 +83,8 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				let original_uri =
-					Url::parse(original_uri_str).map_err(|e| {
-						format!(
-							"Document.SaveAs: invalid URI '{}': {}",
-							original_uri_str, e
-						)
-					})?;
+					T!(Url::parse(original_uri_str)
+						|> Spanned("Document.SaveAs: invalid URI '{}': {}", original_uri_str))?;
 
 				let target_uri = Parameters
 					.get(1)
@@ -97,11 +93,11 @@ pub fn CreateEffect<R:Runtime>(
 					.transpose()
 					.unwrap_or(None);
 
-				document_provider
+				T!(document_provider
 					.SaveDocumentAs(original_uri, target_uri)
 					.await
 					.map(|uri_option| json!(uri_option))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

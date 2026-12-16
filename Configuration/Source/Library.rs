@@ -91,7 +91,7 @@ pub mod Track;
 pub mod ApplicationState;
 
 /// Crate-specific lexemes for Mountain's parameter extraction.
-pub mod Lexeme;
+pub mod Template;
 
 /// Capability providers: file system, process, terminal, and extension host.
 pub mod Environment;

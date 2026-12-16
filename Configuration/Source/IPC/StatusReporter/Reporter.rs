@@ -11,6 +11,7 @@
 //! directly - a getter per field would be a second address for a definition
 //! that already has one.
 
+use FactoryMacro::T;
 use std::{
 	collections::{HashMap, HashSet},
 	sync::{Arc, Mutex},
@@ -149,28 +150,28 @@ impl Struct {
 				connection_pool_utilization:0.0,
 				memory_usage_mb:0.0,
 				cpu_usage_percent:0.0,
-				last_update:SystemTime::now()
+				last_update:T!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64,
+					|> Map(|Each| Each.as_millis() as u64)
+					|> Default),
 			})),
 
 			health_monitor:Arc::new(Mutex::new(HealthMonitor {
 				health_score:100.0,
-				last_health_check:SystemTime::now()
+				last_health_check:T!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64,
+					|> Map(|Each| Each.as_millis() as u64)
+					|> Default),
 				issues_detected:Vec::new(),
 				recovery_attempts:0,
 			})),
 
 			service_registry:Arc::new(RwLock::new(ServiceRegistry {
 				services:HashMap::new(),
-				last_discovery:SystemTime::now()
+				last_discovery:T!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64,
+					|> Map(|Each| Each.as_millis() as u64)
+					|> Default),
 				discovery_interval:30000,
 			})),
 

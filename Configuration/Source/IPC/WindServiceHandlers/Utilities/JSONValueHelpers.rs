@@ -4,7 +4,10 @@
 //! from `&[Value]` (Wind handler argument lists) at a given position index.
 //! Any new cross-cutting coercer for both shapes belongs here.
 
+use FactoryMacro::T;
 use serde_json::Value;
+
+use crate::Template::M;
 
 pub fn Fn(Value:&Value) -> Option<String> {
 	match Value.as_str() {
@@ -40,52 +43,32 @@ pub fn Fn(Value:&Value) -> Option<String> {
 	None
 }
 
-pub fn arg_str(args:&[Value], n:usize) -> &str {
-	(args).get(n).and_then(::serde_json::Value::as_str).unwrap_or("")
-}
+pub fn arg_str(args:&[Value], n:usize) -> &str { T!(Texted(args, n, "")) }
 
-pub fn arg_string(args:&[Value], n:usize) -> String {
-	(args)
-		.get(n)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string()
-}
+pub fn arg_string(args:&[Value], n:usize) -> String { T!(Owned(args, n, "")) }
 
 pub fn arg_string_or(args:&[Value], n:usize, default:&str) -> String {
-	(args)
-		.get(n)
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or(default)
-		.to_string()
+	T!(Owned(args, n, default))
 }
 
-pub fn arg_val(args:&[Value], n:usize) -> Value {
-	(args).get(n).cloned().unwrap_or(::serde_json::Value::Null)
-}
+pub fn arg_val(args:&[Value], n:usize) -> Value { T!(Valued(args, n)) }
 
-pub fn arg_u64(args:&[Value], n:usize) -> u64 {
-	(args).get(n).and_then(::serde_json::Value::as_u64).unwrap_or(0)
-}
+pub fn arg_u64(args:&[Value], n:usize) -> u64 { T!(Numbered(args, n, 0)) }
 
 pub fn arg_u64_or(args:&[Value], n:usize, default:u64) -> u64 {
-	(args).get(n).and_then(::serde_json::Value::as_u64).unwrap_or(default)
+	T!(Numbered(args, n, default))
 }
 
-pub fn arg_i64(args:&[Value], n:usize) -> i64 {
-	(args).get(n).and_then(::serde_json::Value::as_i64).unwrap_or(0)
-}
+pub fn arg_i64(args:&[Value], n:usize) -> i64 { M!(Int(args, n, 0)) }
 
-pub fn arg_f64(args:&[Value], n:usize) -> f64 {
-	(args).get(n).and_then(::serde_json::Value::as_f64).unwrap_or(0.0)
-}
+pub fn arg_f64(args:&[Value], n:usize) -> f64 { M!(Float(args, n, 0.0)) }
 
 pub fn arg_bool(args:&[Value], n:usize) -> bool {
-	(args).get(n).and_then(::serde_json::Value::as_bool).unwrap_or(false)
+	T!(args |> Key(n) |> Flagged |> Or(false))
 }
 
 pub fn arg_bool_true(args:&[Value], n:usize) -> bool {
-	(args).get(n).and_then(::serde_json::Value::as_bool).unwrap_or(true)
+	T!(args |> Key(n) |> Flagged |> Or(true))
 }
 
 pub fn req_str<'a>(
@@ -95,10 +78,7 @@ pub fn req_str<'a>(
 
 	msg:&str,
 ) -> Result<&'a str, String> {
-	(args)
-		.get(n)
-		.and_then(::serde_json::Value::as_str)
-		.ok_or_else(|| ::std::string::String::from(msg))
+	T!(args |> Key(n) |> Texted |> Require(msg))
 }
 
 pub fn req_string(args:&[Value], n:usize, msg:&str) -> Result<String, String> {

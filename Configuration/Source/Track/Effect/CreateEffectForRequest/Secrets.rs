@@ -21,6 +21,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -42,16 +43,10 @@ use crate::Track::Effect::{
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	match Parameters.as_object() {
 		Some(Object) => {
-			let Key = Object
-				.get("key")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let Key = T!(Owned(Object, "key", ""));
 
-			let ExtensionID = Object
-				.get("extension_id")
-				.or_else(|| Object.get("extensionId"))
-				.and_then(Value::as_str)
+			let ExtensionID = T!(Object |> Key("extension_id") |> Texted)
+				.or_else(|| T!(Object |> Key("extensionId") |> Texted))
 				.unwrap_or("unknown")
 				.to_string();
 
@@ -98,22 +93,16 @@ pub fn CreateEffect<R:Runtime>(
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
 				let SecretValue = match Parameters.as_object() {
-					Some(Object) => {
-						Object
-							.get("value")
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string()
-					},
+					Some(Object) => T!(Owned(Object, "value", "")),
 
 					None => string_at(&Parameters, 1),
 				};
 
-				provider
+				T!(provider
 					.StoreSecret(ExtensionID, Key, SecretValue)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -124,11 +113,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
-				provider
+				T!(provider
 					.DeleteSecret(ExtensionID, Key)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

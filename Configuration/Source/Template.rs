@@ -1,4 +1,4 @@
-//! # Lexeme: Mountain's crate-specific lexemes
+//! # Template: Mountain's crate-specific lexemes
 //!
 //! ## What this is
 //!
@@ -17,3 +17,23 @@
 //!
 //! - A shape whose fold fails: refused at the shape's name span.
 //! - Anything outside the declared shapes: `M!` has only these arms.
+
+use FactoryMacro::L;
+
+L! {
+	local M
+
+	shape Int(Value, At, Fallback) = quote {
+		(#Value).get(#At).and_then(::serde_json::Value::as_i64).unwrap_or(#Fallback)
+	};
+
+	shape Float(Value, At, Fallback) = quote {
+		(#Value).get(#At).and_then(::serde_json::Value::as_f64).unwrap_or(#Fallback)
+	};
+
+	shape Option_Float(Value, At) = quote {
+		(#Value).get(#At).and_then(::serde_json::Value::as_f64)
+	};
+}
+
+pub(crate) use M;

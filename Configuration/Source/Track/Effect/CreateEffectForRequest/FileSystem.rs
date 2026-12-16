@@ -33,6 +33,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -95,11 +96,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				fs_reader
+				T!(fs_reader
 					.ReadFile(&path)
 					.await
 					.map(|bytes| json!(bytes))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -140,11 +141,11 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
-				fs_writer
+				T!(fs_writer
 					.WriteFile(&path, content_bytes, true, true)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -159,11 +160,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				fs_reader
+				T!(fs_reader
 					.ReadDirectory(&path)
 					.await
 					.map(|entries| json!(entries))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -180,11 +181,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				fs_reader
+				T!(fs_reader
 					.StatFile(&path)
 					.await
 					.map(|stat| json!(stat))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -197,11 +198,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let path = std::path::PathBuf::from(strip_file_uri(path_str));
 
-				fs_writer
+				T!(fs_writer
 					.CreateDirectory(&path, true)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -216,11 +217,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let recursive = bool_at(&Parameters, 1);
 
-				fs_writer
+				T!(fs_writer
 					.Delete(&path, recursive, false)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -233,7 +234,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let target = str_at(&Parameters, 1);
 
-				fs_writer
+				T!(fs_writer
 					.Rename(
 						&std::path::PathBuf::from(strip_file_uri(source)),
 						&std::path::PathBuf::from(strip_file_uri(target)),
@@ -241,7 +242,7 @@ pub fn CreateEffect<R:Runtime>(
 					)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -254,7 +255,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let target = str_at(&Parameters, 1);
 
-				fs_writer
+				T!(fs_writer
 					.Copy(
 						&std::path::PathBuf::from(strip_file_uri(source)),
 						&std::path::PathBuf::from(strip_file_uri(target)),
@@ -262,7 +263,7 @@ pub fn CreateEffect<R:Runtime>(
 					)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

@@ -218,6 +218,7 @@
 //! 5. **Fallback Support:** Provide sensible defaults for all settings
 //! 6. **Conflict Detection:** Implement proper conflict detection before merges
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -602,10 +603,10 @@ impl ConfigurationBridge {
 		let status = ConfigurationStatus {
 			is_valid,
 
-			last_sync:std::time::SystemTime::now()
+			last_sync:T!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_millis() as u64,
+				|> Map(|Each| Each.as_millis() as u64)
+				|> Default),
 
 			configuration_keys:match mountain_config.as_object() {
 				Some(obj) => obj.keys().map(|k| k.clone()).collect(),
@@ -718,10 +719,10 @@ impl ConfigurationBridge {
 			.to_string_lossy()
 			.to_string();
 
-		let timestamp = std::time::SystemTime::now()
+		let timestamp = T!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis();
+			|> Map(|Each| Each.as_millis())
+			|> Default);
 
 		Ok(format!("fallback-{}-{}", hostname, timestamp))
 	}
@@ -733,10 +734,10 @@ impl ConfigurationBridge {
 		// IMPLEMENTATION: Secure session ID generation
 		let random_part:u64 = rand::random();
 
-		let timestamp = SystemTime::now()
+		let timestamp = T!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis();
+			|> Map(|Each| Each.as_millis())
+			|> Default);
 
 		// Get process ID for additional uniqueness
 		let process_id = std::process::id();
