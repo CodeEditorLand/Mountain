@@ -1,4 +1,4 @@
-//! # Template: Mountain's crate-specific lexemes
+//! # Lexeme: Mountain's crate-specific lexemes
 //!
 //! ## What this is
 //!
