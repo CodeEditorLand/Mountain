@@ -11,7 +11,7 @@ use serde_json::Value;
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Label = RunTime
+	let Label = T!(RunTime
 		.Environment
 		.ApplicationState
 		.Workspace
@@ -29,7 +29,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 					.unwrap_or_else(|| F.URI.to_string())
 			}
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	Ok(Value::String(Label))
 }

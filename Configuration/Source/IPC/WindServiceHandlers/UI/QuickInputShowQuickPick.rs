@@ -16,7 +16,7 @@ pub async fn Fn(
 		Provider::Trait as _,
 	};
 
-	let Items:Vec<QuickPickItem::Struct> = Arguments
+	let Items:Vec<QuickPickItem::Struct> = T!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
@@ -53,7 +53,7 @@ pub async fn Fn(
 				})
 				.collect()
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	let Options = QuickPick::Struct {
 		PlaceHolder:Arguments
