@@ -84,6 +84,9 @@
 /// Centralized, thread-safe application state managed by Tauri.
 pub mod ApplicationState;
 
+/// Crate-specific lexemes for Mountain's parameter extraction.
+pub mod Template;
+
 /// Capability providers: file system, process, terminal, and extension host.
 pub mod Environment;
 

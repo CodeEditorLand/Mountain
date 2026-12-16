@@ -6,80 +6,84 @@
 
 use serde_json::{Value, json};
 
+use Factory::T;
+
+use crate::Template::M;
+
 /// str at.
 pub fn str_at(p:&Value, n:usize) -> &str {
-	p.get(n).and_then(Value::as_str).unwrap_or("")
+	T!(Texted(p, n, ""))
 }
 
 /// string at.
-pub fn string_at(p:&Value, n:usize) -> String { str_at(p, n).to_string() }
+pub fn string_at(p:&Value, n:usize) -> String { T!(Owned(p, n, "")) }
 
 /// string at or.
 pub fn string_at_or(p:&Value, n:usize, default:&str) -> String {
-	p.get(n).and_then(Value::as_str).unwrap_or(default).to_string()
+	T!(Owned(p, n, default))
 }
 
 /// val at.
 pub fn val_at(p:&Value, n:usize) -> Value {
-	p.get(n).cloned().unwrap_or(Value::Null)
+	T!(Valued(p, n))
 }
 
 /// u64 at.
 pub fn u64_at(p:&Value, n:usize) -> u64 {
-	p.get(n).and_then(Value::as_u64).unwrap_or(0)
+	T!(Numbered(p, n, 0))
 }
 
 /// bool at.
 pub fn bool_at(p:&Value, n:usize) -> bool {
-	p.get(n).and_then(Value::as_bool).unwrap_or(false)
+	T!(p |> Key(n) |> Flagged |> Or(false))
 }
 
 /// bool at true.
 pub fn bool_at_true(p:&Value, n:usize) -> bool {
-	p.get(n).and_then(Value::as_bool).unwrap_or(true)
+	T!(p |> Key(n) |> Flagged |> Or(true))
 }
 
 /// i64 at.
 pub fn i64_at(p:&Value, n:usize) -> i64 {
-	p.get(n).and_then(Value::as_i64).unwrap_or(0)
+	M!(Int(p, n, 0))
 }
 
 /// i64 at or.
 pub fn i64_at_or(p:&Value, n:usize, default:i64) -> i64 {
-	p.get(n).and_then(Value::as_i64).unwrap_or(default)
+	M!(Int(p, n, default))
 }
 
 /// u64 at or.
 pub fn u64_at_or(p:&Value, n:usize, default:u64) -> u64 {
-	p.get(n).and_then(Value::as_u64).unwrap_or(default)
+	T!(Numbered(p, n, default))
 }
 
 /// obj str.
 pub fn obj_str<'a>(p:&'a Value, key:&str) -> &'a str {
-	p.get(key).and_then(Value::as_str).unwrap_or("")
+	T!(Texted(p, key, ""))
 }
 
 /// obj val.
 pub fn obj_val(p:&Value, key:&str) -> Value {
-	p.get(key).cloned().unwrap_or(Value::Null)
+	T!(Valued(p, key))
 }
 
 /// obj bool.
 pub fn obj_bool(p:&Value, key:&str) -> bool {
-	p.get(key).and_then(Value::as_bool).unwrap_or(false)
+	T!(p |> Key(key) |> Flagged |> Or(false))
 }
 
 /// obj f64.
 pub fn obj_f64(p:&Value, key:&str) -> Option<f64> {
-	p.get(key).and_then(Value::as_f64)
+	M!(Option_Float(p, key))
 }
 
 /// str obj or pos.
 pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	match p.as_object() {
-		Some(obj) => obj.get(key).and_then(Value::as_str).unwrap_or(""),
+		Some(obj) => T!(Texted(obj, key, "")),
 
-		None => p.get(n).and_then(Value::as_str).unwrap_or(""),
+		None => T!(Texted(p, n, "")),
 	}
 }
 
