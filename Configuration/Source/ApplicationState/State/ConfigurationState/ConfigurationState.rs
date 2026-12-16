@@ -42,6 +42,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{
@@ -59,10 +60,10 @@ pub struct State {
 	pub WorkspaceConfiguration:Arc<Mutex<serde_json::Value>>,
 
 	/// Global memento storage for crash recovery.
-	pub MementoGlobalStorage:Arc<Mutex<HashMap<String, serde_json::Value>>>,
+	pub MementoGlobalStorage:Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Workspace memento storage for crash recovery.
-	pub MementoWorkSpaceStorage:Arc<Mutex<HashMap<String, serde_json::Value>>>,
+	pub MementoWorkSpaceStorage:Arc<BBTreeMap<String, serde_json::Value>>,
 }
 
 impl Default for State {
@@ -81,9 +82,9 @@ impl Default for State {
 				serde_json::Value::Object(serde_json::Map::new()),
 			)),
 
-			MementoGlobalStorage:Arc::new(Mutex::new(HashMap::new())),
+			MementoGlobalStorage:Arc::new(BBTreeMap::new()),
 
-			MementoWorkSpaceStorage:Arc::new(Mutex::new(HashMap::new())),
+			MementoWorkSpaceStorage:Arc::new(BBTreeMap::new()),
 		}
 	}
 }
@@ -165,31 +166,36 @@ impl State {
 
 	/// Gets all global memento storage.
 	pub fn GetGlobalMemento(&self) -> HashMap<String, serde_json::Value> {
-		self.MementoGlobalStorage.lock().clone()
+		self.MementoGlobalStorage.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Sets all global memento storage.
 	pub fn SetGlobalMemento(&self, storage:HashMap<String, serde_json::Value>) {
-		let mut guard = self.MementoGlobalStorage.lock();
+		ReplaceMemento(&self.MementoGlobalStorage, storage);
 
-		*guard = storage;
+		let mut Count = 0usize;
+
+		let _ = self.MementoGlobalStorage.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 		dev_log!(
 			"config",
 			"[ConfigurationState] Global memento storage updated ({} keys)",
-			guard.len()
+			Count
 		);
 	}
 
 	/// Gets a value from global memento storage.
 	pub fn GetGlobalMementoValue(&self, key:&str) -> Option<serde_json::Value> {
-		self.MementoGlobalStorage.lock().get(key).cloned()
+		self.MementoGlobalStorage.read(key, |_, Value| Value.clone())
 	}
 
 	/// Sets a value in global memento storage.
 	pub fn SetGlobalMementoValue(&self, key:String, value:serde_json::Value) {
-		let mut guard = self.MementoGlobalStorage.lock();
-
-		guard.insert(key.clone(), value);
+		let _ = self.MementoGlobalStorage.insert(key.clone(), value);
 
 		dev_log!(
 			"config",
@@ -200,7 +206,7 @@ impl State {
 
 	/// Gets all workspace memento storage.
 	pub fn GetWorkSpaceMemento(&self) -> HashMap<String, serde_json::Value> {
-		self.MementoWorkSpaceStorage.lock().clone()
+		self.MementoWorkSpaceStorage.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Sets all workspace memento storage.
@@ -209,13 +215,20 @@ impl State {
 
 		storage:HashMap<String, serde_json::Value>,
 	) {
-		let mut guard = self.MementoWorkSpaceStorage.lock();
+		ReplaceMemento(&self.MementoWorkSpaceStorage, storage);
 
-		*guard = storage;
+		let mut Count = 0usize;
+
+		let _ = self.MementoWorkSpaceStorage.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 		dev_log!(
 			"config",
 			"[ConfigurationState] Workspace memento storage updated ({} keys)",
-			guard.len()
+			Count
 		);
 	}
 
@@ -225,7 +238,7 @@ impl State {
 
 		key:&str,
 	) -> Option<serde_json::Value> {
-		self.MementoWorkSpaceStorage.lock().get(key).cloned()
+		self.MementoWorkSpaceStorage.read(key, |_, Value| Value.clone())
 	}
 
 	/// Sets a value in workspace memento storage.
@@ -236,9 +249,7 @@ impl State {
 
 		value:serde_json::Value,
 	) {
-		let mut guard = self.MementoWorkSpaceStorage.lock();
-
-		guard.insert(key.clone(), value);
+		let _ = self.MementoWorkSpaceStorage.insert(key.clone(), value);
 
 		dev_log!(
 			"config",
@@ -249,9 +260,7 @@ impl State {
 
 	/// Clears a value from workspace memento storage.
 	pub fn ClearWorkSpaceMementoValue(&self, key:&str) {
-		let mut guard = self.MementoWorkSpaceStorage.lock();
-
-		guard.remove(key);
+		self.MementoWorkSpaceStorage.remove(key);
 
 		dev_log!(
 			"config",
@@ -262,9 +271,7 @@ impl State {
 
 	/// Clears global memento storage.
 	pub fn ClearGlobalMemento(&self) {
-		let mut guard = self.MementoGlobalStorage.lock();
-
-		guard.clear();
+		ReplaceMemento(&self.MementoGlobalStorage, HashMap::new());
 
 		dev_log!(
 			"config",
@@ -274,13 +281,33 @@ impl State {
 
 	/// Clears workspace memento storage.
 	pub fn ClearWorkSpaceMemento(&self) {
-		let mut guard = self.MementoWorkSpaceStorage.lock();
-
-		guard.clear();
+		ReplaceMemento(&self.MementoWorkSpaceStorage, HashMap::new());
 
 		dev_log!(
 			"config",
 			"[ConfigurationState] Workspace memento storage cleared"
 		);
+	}
+}
+
+/// Replaces every entry in `Map` with the entries of `Storage`.
+fn ReplaceMemento(
+	Map:&BBTreeMap<String, serde_json::Value>,
+	Storage:HashMap<String, serde_json::Value>,
+) {
+	let mut Keys = Vec::new();
+
+	let _ = Map.scan::<String, ()>(.., |Key, _| {
+		Keys.push(Key.clone());
+
+		std::ops::ControlFlow::Continue(())
+	});
+
+	for Key in Keys {
+		Map.remove(&Key);
+	}
+
+	for (Key, Value) in Storage {
+		let _ = Map.insert(Key, Value);
 	}
 }

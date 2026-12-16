@@ -25,7 +25,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::dev_log;
 
@@ -124,24 +124,24 @@ fn default_true() -> bool { true }
 pub struct DebugState {
 	/// Debug configuration providers organized by debug type.
 	pub DebugConfigurationProviders:
-		Arc<Mutex<HashMap<String, DebugConfigurationProviderRegistration>>>,
+		Arc<BBTreeMap<String, DebugConfigurationProviderRegistration>>,
 
 	/// Debug adapter descriptor factories organized by debug type.
 	pub DebugAdapterDescriptorFactories:
-		Arc<Mutex<HashMap<String, DebugAdapterDescriptorFactoryRegistration>>>,
+		Arc<BBTreeMap<String, DebugAdapterDescriptorFactoryRegistration>>,
 
 	/// Active debug sessions indexed by session-id. Populated by
 	/// `DebugProvider::StartDebugging` after the adapter is resolved
 	/// (and optionally spawned); removed by `DebugProvider::StopDebugging`
 	/// or when the adapter exits. `SendCommand` reads this map to find
 	/// the writer for the targeted session.
-	pub DebugSessions:Arc<Mutex<HashMap<String, DebugSessionEntry>>>,
+	pub DebugSessions:Arc<BBTreeMap<String, DebugSessionEntry>>,
 
 	/// Breakpoints registered via `debug:addBreakpoints`, keyed by
 	/// breakpoint id. Mountain keeps this as the authoritative store so
 	/// `debug:getBreakpoints` can be served locally without a Cocoon
 	/// round-trip.
-	pub Breakpoints:Arc<Mutex<HashMap<String, BreakpointEntry>>>,
+	pub Breakpoints:Arc<BBTreeMap<String, BreakpointEntry>>,
 }
 
 impl Default for DebugState {
@@ -149,15 +149,13 @@ impl Default for DebugState {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
 		Self {
-			DebugConfigurationProviders:Arc::new(Mutex::new(HashMap::new())),
+			DebugConfigurationProviders:Arc::new(BBTreeMap::new()),
 
-			DebugAdapterDescriptorFactories:Arc::new(
-				Mutex::new(HashMap::new()),
-			),
+			DebugAdapterDescriptorFactories:Arc::new(BBTreeMap::new()),
 
-			DebugSessions:Arc::new(Mutex::new(HashMap::new())),
+			DebugSessions:Arc::new(BBTreeMap::new()),
 
-			Breakpoints:Arc::new(Mutex::new(HashMap::new())),
+			Breakpoints:Arc::new(BBTreeMap::new()),
 		}
 	}
 }
@@ -173,9 +171,7 @@ impl DebugState {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
-		let mut guard = self.DebugConfigurationProviders.lock();
-
-		guard.insert(
+		let _ = self.DebugConfigurationProviders.insert(
 			debug_type,
 			DebugConfigurationProviderRegistration {
 				ProviderHandle:provider_handle,
@@ -192,7 +188,8 @@ impl DebugState {
 
 		debug_type:&str,
 	) -> Option<DebugConfigurationProviderRegistration> {
-		self.DebugConfigurationProviders.lock().get(debug_type).cloned()
+		self.DebugConfigurationProviders
+			.read(debug_type, |_, Provider| Provider.clone())
 	}
 
 	/// Registers a debug adapter descriptor factory.
@@ -205,9 +202,7 @@ impl DebugState {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
-		let mut guard = self.DebugAdapterDescriptorFactories.lock();
-
-		guard.insert(
+		let _ = self.DebugAdapterDescriptorFactories.insert(
 			debug_type,
 			DebugAdapterDescriptorFactoryRegistration {
 				FactoryHandle:factory_handle,
@@ -224,21 +219,26 @@ impl DebugState {
 
 		debug_type:&str,
 	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
-		self.DebugAdapterDescriptorFactories.lock().get(debug_type).cloned()
+		self.DebugAdapterDescriptorFactories
+			.read(debug_type, |_, Factory| Factory.clone())
 	}
 
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
 	) -> HashMap<String, DebugConfigurationProviderRegistration> {
-		self.DebugConfigurationProviders.lock().clone()
+		self.DebugConfigurationProviders
+			.range_cloned::<String, _>(..)
+			.collect()
 	}
 
 	/// Gets all registered debug adapter descriptor factories.
 	pub fn GetAllDebugAdapterDescriptorFactories(
 		&self,
 	) -> HashMap<String, DebugAdapterDescriptorFactoryRegistration> {
-		self.DebugAdapterDescriptorFactories.lock().clone()
+		self.DebugAdapterDescriptorFactories
+			.range_cloned::<String, _>(..)
+			.collect()
 	}
 
 	/// Records an active debug session. Replaces any prior entry under the
@@ -248,9 +248,7 @@ impl DebugState {
 
 		Entry:DebugSessionEntry,
 	) -> Result<(), String> {
-		let mut Guard = self.DebugSessions.lock();
-
-		Guard.insert(Entry.SessionID.clone(), Entry);
+		let _ = self.DebugSessions.insert(Entry.SessionID.clone(), Entry);
 
 		Ok(())
 	}
@@ -258,7 +256,8 @@ impl DebugState {
 	/// Resolves an active session by id. Returns a `Clone` so the caller
 	/// can drop the lock before doing IO with the entry's `StdinSender`.
 	pub fn GetDebugSession(&self, SessionID:&str) -> Option<DebugSessionEntry> {
-		self.DebugSessions.lock().get(SessionID).cloned()
+		self.DebugSessions
+			.read(SessionID, |_, Session| Session.clone())
 	}
 
 	/// Removes a session from the registry. Dropping the returned entry's
@@ -270,40 +269,42 @@ impl DebugState {
 
 		SessionID:&str,
 	) -> Option<DebugSessionEntry> {
-		let mut Guard = self.DebugSessions.lock();
-
-		Guard.remove(SessionID)
+		self.DebugSessions.remove(SessionID)
 	}
 
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> {
-		self.DebugSessions.lock().clone()
+		self.DebugSessions.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// Each entry's `raw` field is set to the original JSON value so
 	/// `GetBreakpoints` can round-trip the full payload shape VS Code expects.
 	pub fn AddBreakpoints(&self, Entries:Vec<BreakpointEntry>) {
-		let mut Guard = self.Breakpoints.lock();
-
 		for Entry in Entries {
-			Guard.insert(Entry.id.clone(), Entry);
+			let _ = self.Breakpoints.insert(Entry.id.clone(), Entry);
 		}
 	}
 
 	/// Removes breakpoints by id. IDs not present are silently skipped.
 	pub fn RemoveBreakpoints(&self, IDs:&[String]) {
-		let mut Guard = self.Breakpoints.lock();
-
 		for ID in IDs {
-			Guard.remove(ID.as_str());
+			self.Breakpoints.remove(ID.as_str());
 		}
 	}
 
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
-		self.Breakpoints.lock().values().map(|E| E.raw.clone()).collect()
+		let mut Raw = Vec::new();
+
+		let _ = self.Breakpoints.scan::<String, ()>(.., |_, Entry| {
+			Raw.push(Entry.raw.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Raw
 	}
 }

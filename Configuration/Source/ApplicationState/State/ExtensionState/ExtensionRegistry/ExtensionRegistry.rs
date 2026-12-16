@@ -40,6 +40,7 @@ use std::{
 	},
 };
 
+use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use tauri::Wry;
 
@@ -49,7 +50,7 @@ use crate::{Environment::CommandProvider::CommandHandler, dev_log};
 #[derive(Clone)]
 pub struct Registry {
 	/// Registered CLI commands.
-	pub CommandRegistry:Arc<Mutex<HashMap<String, CommandHandler<Wry>>>>,
+	pub CommandRegistry:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
 	/// Counter for generating unique provider handles.
 	pub NextProviderHandle:Arc<AtomicU32>,
@@ -58,7 +59,7 @@ pub struct Registry {
 	pub ExtensionScanPaths:Arc<Mutex<Vec<PathBuf>>>,
 
 	/// Enabled proposed APIs for extensions.
-	pub EnabledProposedAPIs:Arc<Mutex<HashMap<String, Vec<String>>>>,
+	pub EnabledProposedAPIs:Arc<BBTreeMap<String, Vec<String>>>,
 }
 
 impl Default for Registry {
@@ -69,13 +70,13 @@ impl Default for Registry {
 		);
 
 		Self {
-			CommandRegistry:Arc::new(Mutex::new(HashMap::new())),
+			CommandRegistry:Arc::new(BBTreeMap::new()),
 
 			NextProviderHandle:Arc::new(AtomicU32::new(1)),
 
 			ExtensionScanPaths:Arc::new(Mutex::new(Vec::new())),
 
-			EnabledProposedAPIs:Arc::new(Mutex::new(HashMap::new())),
+			EnabledProposedAPIs:Arc::new(BBTreeMap::new()),
 		}
 	}
 }
@@ -97,28 +98,23 @@ impl Registry {
 		self.NextProviderHandle.fetch_add(1, AtomicOrdering::Relaxed)
 	}
 
-	/// Executes a closure with exclusive access to the command registry,
-	/// recovering from poison without silently discarding mutations.
+	/// Executes a closure with access to the command registry.
 	pub fn WithCommands<F, T>(&self, f:F) -> T
 	where
-		F: FnOnce(&HashMap<String, CommandHandler<Wry>>) -> T, {
-		let guard = self.CommandRegistry.lock();
-
-		f(&*guard)
+		F: FnOnce(&BBTreeMap<String, CommandHandler<Wry>>) -> T, {
+		f(&self.CommandRegistry)
 	}
 
 	/// Gets all registered commands.
 	pub fn GetCommands(&self) -> HashMap<String, CommandHandler<Wry>> {
-		self.WithCommands(|commands| commands.clone())
+		self.WithCommands(|commands| commands.range_cloned::<String, _>(..).collect())
 	}
 
 	/// Registers a command.
 	pub fn RegisterCommand(&self, name:String, handler:CommandHandler<Wry>) {
 		let name_for_log = name.clone();
 
-		let mut guard = self.CommandRegistry.lock();
-
-		guard.insert(name, handler);
+		let _ = self.CommandRegistry.insert(name, handler);
 
 		dev_log!(
 			"extensions",
@@ -129,9 +125,7 @@ impl Registry {
 
 	/// Unregisters a command.
 	pub fn UnregisterCommand(&self, name:&str) {
-		let mut guard = self.CommandRegistry.lock();
-
-		guard.remove(name);
+		self.CommandRegistry.remove(name);
 
 		dev_log!(
 			"extensions",
@@ -172,26 +166,51 @@ impl Registry {
 
 	/// Gets all enabled proposed APIs.
 	pub fn GetEnabledProposedAPIs(&self) -> HashMap<String, Vec<String>> {
-		self.EnabledProposedAPIs.lock().clone()
+		self.EnabledProposedAPIs.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Sets the enabled proposed APIs.
 	pub fn SetEnabledProposedAPIs(&self, apis:HashMap<String, Vec<String>>) {
-		let mut guard = self.EnabledProposedAPIs.lock();
+		let mut Keys = Vec::new();
 
-		*guard = apis;
+		let _ = self.EnabledProposedAPIs.scan::<String, ()>(.., |Key, _| {
+			Keys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Keys {
+			self.EnabledProposedAPIs.remove(&Key);
+		}
+
+		for (Key, Value) in apis {
+			let _ = self.EnabledProposedAPIs.insert(Key, Value);
+		}
+
+		let mut Count = 0usize;
+
+		let _ = self.EnabledProposedAPIs.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 		dev_log!(
 			"extensions",
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
-			guard.len()
+			Count
 		);
 	}
 
 	/// Enables a proposed API for an extension.
 	pub fn EnableProposedAPI(&self, extension_id:String, api_name:String) {
-		let mut guard = self.EnabledProposedAPIs.lock();
-
-		guard.entry(extension_id).or_insert_with(Vec::new).push(api_name);
+		let _ = self.EnabledProposedAPIs.update_or_insert(
+			extension_id,
+			Vec::new(),
+			|_, List, _| {
+				List.push(api_name);
+			},
+		);
 
 		dev_log!("extensions", "[ExtensionRegistry] Proposed API enabled");
 	}

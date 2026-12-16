@@ -14,6 +14,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
@@ -54,27 +55,28 @@ pub async fn Fn(
 	// thread, so a listener that re-enters `ActiveTreeViews` would otherwise
 	// deadlock against the replay's own guard.
 	let TreeViewPayloads:Vec<Value> = {
-		let TreeViews = RunTime
+		let mut Payloads:Vec<Value> = Vec::new();
+
+		let _ = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
 			.TreeViews
 			.ActiveTreeViews
-			.lock();
-
-		TreeViews
-			.iter()
-			.map(|(ViewID, Dto)| {
-				serde_json::json!({
+			.scan::<String, ()>(.., |ViewID, Dto| {
+				Payloads.push(serde_json::json!({
 					"viewId": ViewID,
 					"options": {
 						"canSelectMany": Dto.CanSelectMany,
 						"showCollapseAll": Dto.HasHandleDrag,
 						"title": M!(Dto.Title.clone() |> Default),
 					},
-				})
-			})
-			.collect()
+				}));
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		Payloads
 	};
 
 	for Payload in TreeViewPayloads {
@@ -89,17 +91,15 @@ pub async fn Fn(
 	// today is `vscode.git` and a stale state file with empty id is the
 	// realistic upgrade-path mismatch.
 	let SCMProviderPayloads:Vec<Value> = {
-		let SCMProvidersGuard = RunTime
+		let mut Payloads:Vec<Value> = Vec::new();
+
+		let _ = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock();
-
-		SCMProvidersGuard
-			.iter()
-			.map(|(Handle, Dto)| {
+			.scan::<u32, ()>(.., |Handle, Dto| {
 				let RootURIStr = Dto
 					.RootURI
 					.as_ref()
@@ -114,15 +114,18 @@ pub async fn Fn(
 					Dto.Identifier.clone()
 				};
 
-				serde_json::json!({
+				Payloads.push(serde_json::json!({
 					"scmId": SCMID,
 					"label": Dto.Label,
 					"rootUri": RootURIStr,
 					"extensionId": "",
 					"handle": *Handle,
-				})
-			})
-			.collect()
+				}));
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		Payloads
 	};
 
 	for Payload in SCMProviderPayloads {
@@ -144,26 +147,27 @@ pub async fn Fn(
 	// We resolve `scmID` from the providers map (defaulting to "git" if
 	// `Identifier` is empty - matches the provider-replay fallback above).
 	let ProviderIdentifierByHandle:std::collections::HashMap<u32, String> = {
-		let SCMProviders = RunTime
+		let mut Map = std::collections::HashMap::new();
+
+		let _ = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock();
-
-		SCMProviders
-			.iter()
-			.map(|(Handle, Dto)| {
+			.scan::<u32, ()>(.., |Handle, Dto| {
 				let ID = if Dto.Identifier.is_empty() {
 					"git".to_string()
 				} else {
 					Dto.Identifier.clone()
 				};
 
-				(*Handle, ID)
-			})
-			.collect()
+				Map.insert(*Handle, ID);
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+		Map
 	};
 
 	// The payloads are collected inside `ReplaySCMGroups` while the guard is
