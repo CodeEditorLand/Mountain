@@ -270,7 +270,6 @@ use ::Vine::Generated::{
 	on_did_receive_message_request,
 	post_webview_message_request,
 };
-use dashmap::DashMap;
 use lazy_static::lazy_static;
 use tokio_stream::wrappers::ReceiverStream;
 
@@ -302,8 +301,9 @@ lazy_static! {
 	/// Callers that hold a channel_id can push frames back to the Cocoon
 	/// peer over the bidirectional stream without touching the original
 	/// `open_channel_from_mountain` future.
-	pub(crate) static ref CHANNEL_REGISTRY:DashMap<u64, mpsc::Sender<::Vine::Generated::Envelope>> =
-		DashMap::new();
+	pub(crate) static ref CHANNEL_REGISTRY:
+		BBTreeMap<u64, mpsc::Sender<::Vine::Generated::Envelope>> =
+		BBTreeMap::new();
 }
 
 /// Implementation of the `CocoonService` gRPC server.
@@ -607,8 +607,13 @@ impl CocoonService for CocoonServiceImpl {
 		// into a dead stream. Drop the stored senders so registry pushes
 		// only reach the new channel; each stale pump removes its own
 		// (already-gone) entry when its inbound stream ends.
-		let StaleChannelIDs:Vec<u64> =
-			CHANNEL_REGISTRY.iter().map(|Entry| *Entry.key()).collect();
+		let mut StaleChannelIDs:Vec<u64> = Vec::new();
+
+		let _ = CHANNEL_REGISTRY.scan::<u64, ()>(.., |Key, _| {
+			StaleChannelIDs.push(*Key);
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		for StaleChannelID in StaleChannelIDs {
 			if CHANNEL_REGISTRY.remove(&StaleChannelID).is_some() {
@@ -624,7 +629,7 @@ impl CocoonService for CocoonServiceImpl {
 
 		// Register the outbound sender so other subsystems can push frames
 		// to this stream using the channel_id.
-		CHANNEL_REGISTRY.insert(ChannelID, OutTx.clone());
+		let _ = CHANNEL_REGISTRY.insert(ChannelID, OutTx.clone());
 
 		dev_log!(
 			"cocoon",

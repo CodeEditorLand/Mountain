@@ -147,7 +147,7 @@ pub async fn Fn(
 		.SearchCancellationFlags
 		.clone();
 
-	CancellationFlags.insert(SearchID, CancelFlag);
+	let _ = CancellationFlags.insert(SearchID, CancelFlag);
 
 	// Publish the internal id so a `Cancel` envelope naming this request's
 	// correlation id can flip the flag the ripgrep walk polls per entry - and
@@ -186,7 +186,7 @@ pub async fn Fn(
 
 	let AbortHandle = Handle.abort_handle();
 
-	ActiveSearches.insert(SearchID, AbortHandle);
+	let _ = ActiveSearches.insert(SearchID, AbortHandle);
 
 	let Result = Handle.await;
 

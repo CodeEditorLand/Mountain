@@ -17,7 +17,7 @@ use CommonLibrary::Error::Common;
 use serde_json::{Value, json};
 use tokio::sync::watch;
 use ::Vine::{Client::SendRequest::Cancellable, Error::VineError};
-use dashmap::DashMap;
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO,
@@ -90,7 +90,7 @@ pub(crate) async fn ForwardCancellable(
 
 	Arguments:Value,
 
-	Cancellations:Arc<DashMap<String, watch::Sender<bool>>>,
+	Cancellations:Arc<BBTreeMap<String, watch::Sender<bool>>>,
 
 	RequestIdentifier:Option<String>,
 ) -> Result<Value, Common::Enum> {
@@ -100,7 +100,7 @@ pub(crate) async fn ForwardCancellable(
 	// so that `language:cancelRequest` can trigger cancellation externally.
 	match RequestIdentifier {
 		Some(ref ID) => {
-			Cancellations.insert(ID.clone(), CancelSender.clone());
+			let _ = Cancellations.insert(ID.clone(), CancelSender.clone());
 		},
 
 		None => {},

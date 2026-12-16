@@ -358,7 +358,6 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.Extension
 			.ProviderRegistration
 			.LanguageProviders
-			.lock()
 			.remove(&Handle);
 	}
 
@@ -676,7 +675,7 @@ impl MountainService for MountainVinegRPCService {
 		let (OutTx, OutRx) =
 			tokio::sync::mpsc::channel::<::Vine::Generated::Envelope>(1024);
 
-		crate::RPC::CocoonService::CHANNEL_REGISTRY
+		let _ = crate::RPC::CocoonService::CHANNEL_REGISTRY
 			.insert(ChannelID, OutTx.clone());
 
 		dev_log!(

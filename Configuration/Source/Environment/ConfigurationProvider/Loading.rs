@@ -304,13 +304,14 @@ pub(super) fn collect_default_configurations(
 ) -> Result<Value, Common::Enum> {
 	let mut default_config = Map::new();
 
-	for extension in application_state
+	let Extensions:std::collections::HashMap<String, crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO> = application_state
 		.Extension
 		.ScannedExtensions
 		.ScannedExtensions
-		.lock()
-		.values()
-	{
+		.range_cloned::<String, _>(..)
+		.collect();
+
+	for extension in Extensions.values() {
 		let Some(contributes) = &extension.Contributes else {
 			continue;
 		};

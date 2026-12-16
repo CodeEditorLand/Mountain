@@ -207,13 +207,13 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
-		let StorageMapMutex = if IsGlobalScope {
+		let StorageMap = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		Ok(StorageMapMutex.lock().get(Key).cloned())
+		Ok(StorageMap.read(Key, |_, Value| Value.clone()))
 	}
 
 	/// Updates or deletes a value in either global or workspace storage.

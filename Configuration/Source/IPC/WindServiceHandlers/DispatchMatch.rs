@@ -2740,7 +2740,7 @@ pub async fn mountain_ipc_invoke(
 							.remove(RequestID)
 						{
 							Some(Sender) => {
-								let _ = Sender.1.send(true);
+								let _ = Sender.send(true);
 
 								dev_log!(
 									"language",

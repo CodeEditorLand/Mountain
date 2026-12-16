@@ -86,13 +86,13 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			HashMap::new();
 
 		// 1. Collect default keybindings from extensions
-		let Extensions = self
+		let Extensions:HashMap<String, crate::ApplicationState::DTO::ExtensionDescriptionStateDTO::ExtensionDescriptionStateDTO> = self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
-			.lock()
-			.clone();
+			.range_cloned::<String, _>(..)
+			.collect();
 
 		for (Identifier, Extension) in Extensions.iter() {
 			match Extension

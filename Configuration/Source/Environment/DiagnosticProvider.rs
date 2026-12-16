@@ -89,10 +89,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				}
 			})?;
 
-		let mut DiagnosticsMapGuard =
-			self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
-
-		let OwnerMap = DiagnosticsMapGuard.entry(Owner.clone()).or_default();
+		let DiagnosticsMap =
+			&self.ApplicationState.Feature.Diagnostics.DiagnosticsMap;
 
 		let mut ChangedURIKeys = Vec::new();
 
@@ -149,20 +147,30 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			let MarkersForEvent = match MarkersOption {
 				Some(Markers) => {
 					if Markers.is_empty() {
-						OwnerMap.remove(&URIKey);
+						let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
+							OwnerMap.remove(&URIKey);
+						});
 
 						Vec::new()
 					} else {
 						let MarkersClone = Markers.clone();
 
-						OwnerMap.insert(URIKey.clone(), Markers);
+						let _ = DiagnosticsMap.update_or_insert(
+							Owner.clone(),
+							std::collections::HashMap::new(),
+							|_, OwnerMap, _| {
+								OwnerMap.insert(URIKey.clone(), Markers);
+							},
+						);
 
 						MarkersClone
 					}
 				},
 
 				None => {
-					OwnerMap.remove(&URIKey);
+					let _ = DiagnosticsMap.update(&Owner, |_, OwnerMap| {
+						OwnerMap.remove(&URIKey);
+					});
 
 					Vec::new()
 				},
@@ -173,8 +181,6 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				"markers": MarkersForEvent,
 			}));
 		}
-
-		drop(DiagnosticsMapGuard);
 
 		// Notify the frontend that diagnostics have changed. Both keys are
 		// included for backward compatibility - older listeners read `Uris`
@@ -228,19 +234,18 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			Owner
 		);
 
-		let (ClearedCount, ChangedURIKeys):(usize, Vec<String>) = {
-			let mut DiagnosticsMapGuard =
-				self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
+		let (ClearedCount, ChangedURIKeys):(usize, Vec<String>) = self
+			.ApplicationState
+			.Feature
+			.Diagnostics
+			.DiagnosticsMap
+			.remove(&Owner)
+			.map(|OwnerMap| {
+				let keys:Vec<String> = OwnerMap.keys().cloned().collect();
 
-			DiagnosticsMapGuard
-				.remove(&Owner)
-				.map(|OwnerMap| {
-					let keys:Vec<String> = OwnerMap.keys().cloned().collect();
-
-					(keys.len(), keys)
-				})
-				.unwrap_or((0, vec![]))
-		};
+				(keys.len(), keys)
+			})
+			.unwrap_or((0, vec![]));
 
 		if !ChangedURIKeys.is_empty() {
 			dev_log!(
@@ -310,12 +315,14 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let Snapshot:Vec<
 			std::collections::HashMap<String, Vec<MarkerDataDTO>>,
-		> = {
-			let DiagnosticsMapGuard =
-				self.ApplicationState.Feature.Diagnostics.DiagnosticsMap.lock();
-
-			DiagnosticsMapGuard.values().cloned().collect()
-		};
+		> = self
+			.ApplicationState
+			.Feature
+			.Diagnostics
+			.DiagnosticsMap
+			.range_cloned::<String, _>(..)
+			.map(|(_, OwnerMap)| OwnerMap)
+			.collect();
 
 		let mut ResultMap:std::collections::HashMap<
 			String,

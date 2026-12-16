@@ -128,9 +128,7 @@ impl Executor::Trait for MountainEnvironment {
 			.Extension
 			.Registry
 			.CommandRegistry
-			.lock()
-			.get(&CommandIdentifier)
-			.cloned();
+			.read(&CommandIdentifier, |_, Handler| Handler.clone());
 
 		match HandlerInfoOption {
 			// A UI-owned command: the owner holds the behaviour, so there is
@@ -454,9 +452,7 @@ impl Executor::Trait for MountainEnvironment {
 						.Extension
 						.Registry
 						.CommandRegistry
-						.lock()
-						.get(&CommandIdentifier)
-						.cloned();
+						.read(&CommandIdentifier, |_, Handler| Handler.clone());
 
 					match PostActivationHandler {
 						Some(Handler) => {
@@ -582,10 +578,7 @@ impl Executor::Trait for MountainEnvironment {
 			SideCarIdentifier
 		);
 
-		let mut Registry =
-			self.ApplicationState.Extension.Registry.CommandRegistry.lock();
-
-		Registry.insert(
+		let _ = self.ApplicationState.Extension.Registry.CommandRegistry.insert(
 			CommandIdentifier.clone(),
 			CommandHandler::Proxied { SideCarIdentifier, CommandIdentifier },
 		);
@@ -611,7 +604,6 @@ impl Executor::Trait for MountainEnvironment {
 			.Extension
 			.Registry
 			.CommandRegistry
-			.lock()
 			.remove(&CommandIdentifier);
 
 		Ok(())
@@ -624,10 +616,13 @@ impl Executor::Trait for MountainEnvironment {
 			"[CommandProvider] Getting all command identifiers."
 		);
 
-		let Registry =
-			self.ApplicationState.Extension.Registry.CommandRegistry.lock();
-
-		Ok(Registry.keys().cloned().collect())
+		Ok(self
+			.ApplicationState
+			.Extension
+			.Registry
+			.GetCommands()
+			.into_keys()
+			.collect())
 	}
 }
 
@@ -644,24 +639,24 @@ fn LookupCommandContributingExtension(
 ) -> bool {
 	let Event = format!("onCommand:{}", CommandIdentifier);
 
-	let Guard = Environment
+	let mut Found = false;
+
+	let _ = Environment
 		.ApplicationState
 		.Extension
 		.ScannedExtensions
 		.ScannedExtensions
-		.lock();
-
-	for Description in Guard.values() {
-		match &Description.ActivationEvents {
-			Some(Events) => {
+		.scan::<String, ()>(.., |_, Description| {
+			if let Some(Events) = &Description.ActivationEvents {
 				if Events.iter().any(|E| E == &Event) {
-					return true;
+					Found = true;
+
+					return std::ops::ControlFlow::Break(());
 				}
-			},
+			}
 
-			None => {},
-		}
-	}
+			std::ops::ControlFlow::Continue(())
+		});
 
-	false
+	Found
 }

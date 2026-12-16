@@ -489,8 +489,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 				self.ApplicationState
 					.Feature
 					.SearchCancellationFlags
-					.get(&ID)
-					.map(|F| F.clone())
+					.read(&ID, |_, F| F.clone())
 			});
 
 		let AllMatchesRef = AllMatches.clone();

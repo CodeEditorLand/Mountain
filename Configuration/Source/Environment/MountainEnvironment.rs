@@ -391,14 +391,23 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 		}
 
 		// Update ApplicationState with scanned extensions
-		let mut ScannedExtensionsGuard = self
+		let Map = &self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
-			.ScannedExtensions
-			.lock();
+			.ScannedExtensions;
 
-		ScannedExtensionsGuard.clear();
+		let mut ExistingKeys = Vec::new();
+
+		let _ = Map.scan::<String, ()>(.., |Key, _| {
+			ExistingKeys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in ExistingKeys {
+			Map.remove(&Key);
+		}
 
 		for extension in extensions {
 			// The scanner returns camelCase JSON (serde rename_all =
@@ -418,7 +427,7 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 						.to_string();
 
 					if !Key.is_empty() {
-						ScannedExtensionsGuard.insert(Key, Dto);
+						let _ = Map.insert(Key, Dto);
 					}
 				},
 
@@ -439,10 +448,18 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 			}
 		}
 
+		let mut ExtensionCount = 0usize;
+
+		let _ = Map.scan::<String, ()>(.., |_, _| {
+			ExtensionCount += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 		dev_log!(
 			"lifecycle",
 			"[ExtensionManagementService] Found {} extensions",
-			ScannedExtensionsGuard.len()
+			ExtensionCount
 		);
 
 		Ok(())
@@ -454,19 +471,23 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 	/// serialize (these are logged and skipped rather than causing
 	/// an error).
 	async fn GetExtensions(&self) -> Result<Vec<Value>, Common::Enum> {
-		let ScannedExtensionsGuard = self
+		let Map = &self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
-			.ScannedExtensions
-			.lock();
+			.ScannedExtensions;
 
-		let GuardLen = ScannedExtensionsGuard.len();
+		let mut GuardLen = 0usize;
 
-		let Extensions:Vec<Value> = ScannedExtensionsGuard
-			.values()
-			.map(|ext| serde_json::to_value(ext).unwrap_or(Value::Null))
-			.collect();
+		let mut Extensions:Vec<Value> = Vec::new();
+
+		let _ = Map.scan::<String, ()>(.., |_, ext| {
+			GuardLen += 1;
+
+			Extensions.push(serde_json::to_value(ext).unwrap_or(Value::Null));
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		let SerializedCount =
 			Extensions.iter().filter(|v| !v.is_null()).count();
@@ -491,14 +512,14 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 
 		id:String,
 	) -> Result<Option<Value>, Common::Enum> {
-		let ScannedExtensionsGuard = self
+		let ScannedExtension = self
 			.ApplicationState
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
-			.lock();
+			.read(&id, |_, Extension| Extension.clone());
 
-		match ScannedExtensionsGuard.get(&id) {
+		match ScannedExtension {
 			Some(extension_dto) => {
 				// Convert ExtensionDescriptionStateDTO back to JSON Value
 				let mut extension_value = serde_json::Map::new();

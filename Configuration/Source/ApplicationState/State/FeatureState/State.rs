@@ -41,7 +41,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-use dashmap::DashMap;
 use tokio::sync::watch;
 
 use super::{
@@ -120,7 +119,7 @@ pub struct State {
 	/// Active text-search task abort handles, keyed by search_id.
 	/// Populated when a `search:findInFiles` task is spawned;
 	/// `search:cancel` looks up by ID and calls `abort()`.
-	pub ActiveSearches:Arc<DashMap<u64, tokio::task::AbortHandle>>,
+	pub ActiveSearches:Arc<BBTreeMap<u64, tokio::task::AbortHandle>>,
 
 	/// Cooperative cancellation flags for in-flight text searches, keyed
 	/// by search_id. The task-level `AbortHandle` in `ActiveSearches`
@@ -128,7 +127,7 @@ pub struct State {
 	/// `Search::Provider::Trait::TextSearch` is synchronous - the walker polls
 	/// this flag per entry and quits early when `search:cancel` sets it.
 	pub SearchCancellationFlags:
-		Arc<DashMap<u64, Arc<std::sync::atomic::AtomicBool>>>,
+		Arc<BBTreeMap<u64, Arc<std::sync::atomic::AtomicBool>>>,
 
 	/// Monotonically increasing counter for minting search IDs.
 	pub SearchIDCounter:Arc<AtomicU64>,
@@ -138,7 +137,7 @@ pub struct State {
 	/// looks up the sender and flips it; the provider forward's
 	/// `ForwardCancellable` receives the signal via `FnCancellable`
 	/// and delivers `CancelOperation` on the wire.
-	pub LanguageProviderCancellations:Arc<DashMap<String, watch::Sender<bool>>>,
+	pub LanguageProviderCancellations:Arc<BBTreeMap<String, watch::Sender<bool>>>,
 }
 
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
@@ -194,13 +193,13 @@ impl Default for State {
 
 			ExternalURIOpeners:Arc::new(BBTreeMap::new()),
 
-			ActiveSearches:Arc::new(DashMap::new()),
+			ActiveSearches:Arc::new(BBTreeMap::new()),
 
-			SearchCancellationFlags:Arc::new(DashMap::new()),
+			SearchCancellationFlags:Arc::new(BBTreeMap::new()),
 
 			SearchIDCounter:Arc::new(AtomicU64::new(1)),
 
-			LanguageProviderCancellations:Arc::new(DashMap::new()),
+			LanguageProviderCancellations:Arc::new(BBTreeMap::new()),
 		}
 	}
 }
