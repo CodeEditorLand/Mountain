@@ -3,8 +3,8 @@
 # Mountain - Manifests
 
 revision: `working-tree`
-digest: `027feb75cbb1b923720c6565a969e90a4de5a4a10416f94c2abf92fd7ca4c239`
+digest: `ec0038e90bd057b68c375d2734e369985e03c959439231a1fd7df9d240d7b411`
 
 | Composition | Included | Forbidden |
 |---|---|---|
-| Desktop+Sky | cap:CommandRelay, cap:DocumentService, cap:Window, route:editor.action.formatDocument\|FormatDocument, route:setContext\|SetContext, route:vscode.openFolder\|VscodeOpen, route:vscode.open\|VscodeOpen, route:workbench.action.closeActiveEditor\|CloseDocument, route:workbench.action.files.openFile\|OpenFile, route:workbench.action.files.save\|SaveDocument, route:workbench.action.openWalkthrough\|OpenWalkthrough, route:workbench.action.reloadWindow\|ReloadWindow |  |
+| Desktop+Sky | cap:CommandRelay,<br>cap:DocumentService,<br>cap:Window,<br>route:editor.action.formatDocument\|FormatDocument,<br>route:setContext\|SetContext,<br>route:vscode.openFolder\|VscodeOpen,<br>route:vscode.open\|VscodeOpen,<br>route:workbench.action.closeActiveEditor\|CloseDocument,<br>route:workbench.action.files.openFile\|OpenFile,<br>route:workbench.action.files.save\|SaveDocument,<br>route:workbench.action.openWalkthrough\|OpenWalkthrough,<br>route:workbench.action.reloadWindow\|ReloadWindow |  |
