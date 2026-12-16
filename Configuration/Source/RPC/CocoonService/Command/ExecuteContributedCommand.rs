@@ -1,5 +1,6 @@
 //! Look up a contributed command and execute it. Marshals the first
 //! protobuf `argument` oneof into `serde_json::Value` for the executor.
+use FactoryMacro::T;
 use CommonLibrary::Command::{Executor, Executor::Trait as _};
 use serde_json::json;
 use tonic::{Response, Status};
@@ -54,7 +55,7 @@ pub async fn Fn(
 	match Service.environment.ExecuteCommand(Request.command_id, Argument).await
 	{
 		Ok(Value) => {
-			let Bytes = serde_json::to_vec(&Value).unwrap_or_default();
+			let Bytes = T!(serde_json::to_vec(&Value) |> Default);
 
 			Ok(Response::new(ExecuteCommandResponse {
 				result:Some(execute_command_response::Result::Value(Bytes)),
@@ -63,7 +64,7 @@ pub async fn Fn(
 
 		Err(Error) => {
 			let Bytes =
-				serde_json::to_vec(&Error.to_string()).unwrap_or_default();
+				T!(serde_json::to_vec(&Error.to_string()) |> Default);
 
 			Ok(Response::new(ExecuteCommandResponse {
 				result:Some(execute_command_response::Result::Error(

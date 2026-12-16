@@ -13,6 +13,7 @@
 //! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
 //! than taking an address of their own.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 use crate::{
@@ -27,7 +28,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
-	let Stats = Server.get_connection_stats().await.unwrap_or_default();
+	let Stats = T!(Server.get_connection_stats().await |> Default);
 
 	let Rate = Rate(Reporter);
 
@@ -43,10 +44,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let Processor = Processor();
 
-	let Updated = SystemTime::now()
+	let Updated = T!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
-		.unwrap_or_default()
-		.as_millis() as u64;
+		|> Map(|Each| Each.as_millis() as u64)
+		|> Default);
 
 	let mut Metrics = match Reporter.performance_metrics.lock() {
 		Ok(Guard) => Guard,

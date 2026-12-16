@@ -31,6 +31,7 @@
 //! - [ ] Implement diagnostics change events
 //! - [ ] Add diagnostics metrics collection
 
+use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
@@ -71,7 +72,7 @@ impl DiagnosticsState {
 
 		owner:&str,
 	) -> HashMap<String, Vec<MarkerDataDTO>> {
-		self.DiagnosticsMap.lock().get(owner).cloned().unwrap_or_default()
+		T!(self.DiagnosticsMap.lock().get(owner).cloned() |> Default)
 	}
 
 	/// Gets all diagnostics for a specific owner and resource.
@@ -82,11 +83,12 @@ impl DiagnosticsState {
 
 		resource:&str,
 	) -> Vec<MarkerDataDTO> {
-		self.DiagnosticsMap
+		T!(self
+			.DiagnosticsMap
 			.lock()
 			.get(owner)
 			.and_then(|resources| resources.get(resource).cloned())
-			.unwrap_or_default()
+			|> Default)
 	}
 
 	/// Sets all diagnostics for a specific owner.

@@ -2,6 +2,7 @@
 //! change when the target document was modified within the last 10 seconds
 //! or is already in conflicted state.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 use crate::IPC::WindAdvancedSync::{
@@ -15,15 +16,12 @@ pub(crate) async fn Fn(
 
 	change:&DocumentChange,
 ) -> Result<(), String> {
-	let sync = Sync.document_sync.lock().unwrap_or_else(|e| e.into_inner());
+	let sync = T!(Locked(Sync.document_sync));
 
 	// Check if document exists and has been modified since last sync
 	match sync.synchronized_documents.get(&change.document_id) {
 		Some(document) => {
-			let current_time = SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs();
+			let current_time = T!(Since(SystemTime::now()));
 
 			// If document was modified recently (within last 10 seconds),
 			// potential conflict

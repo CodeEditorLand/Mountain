@@ -4,6 +4,7 @@
 //! writes; `Overrides::Struct::default()` resolves to
 //! the active scope.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -28,13 +29,14 @@ impl Struct {
 
 		key:String,
 	) -> Result<serde_json::Value, String> {
-		self.provider
+		T!(self
+			.provider
 			.GetConfigurationValue(
 				Some(key.to_string()),
 				Overrides::Struct::default(),
 			)
 			.await
-			.map_err(|e| e.to_string())
+			|> Text)
 	}
 
 	pub async fn update_value(
@@ -44,7 +46,8 @@ impl Struct {
 
 		value:serde_json::Value,
 	) -> Result<(), String> {
-		self.provider
+		T!(self
+			.provider
 			.UpdateConfigurationValue(
 				key,
 				value,
@@ -53,6 +56,6 @@ impl Struct {
 				None,
 			)
 			.await
-			.map_err(|e| e.to_string())
+			|> Text)
 	}
 }

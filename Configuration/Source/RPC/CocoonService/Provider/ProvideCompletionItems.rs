@@ -1,5 +1,6 @@
 //! Forward a completion request to the registered provider and project
 //! the suggestions into the gRPC `CompletionItem` shape.
+use FactoryMacro::T;
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
@@ -73,13 +74,13 @@ pub async fn Fn(
 				.iter()
 				.map(|S| {
 					CompletionItem {
-						label:S
+						label:T!(S
 							.Label
 							.as_str()
 							.map(|L| L.to_string())
-							.unwrap_or_default(),
+							|> Default),
 						kind:format!("{}", S.Kind),
-						detail:S.Detail.clone().unwrap_or_default(),
+						detail:T!(S.Detail.clone() |> Default),
 						documentation:Vec::new(),
 						insert_text:S
 							.InsertText

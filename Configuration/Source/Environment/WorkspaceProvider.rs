@@ -470,8 +470,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		}
 
 		let RoleResolved:SingleFlightRole = {
-			let mut Guard =
-				FindFilesInFlight().lock().unwrap_or_else(|e| e.into_inner());
+			let mut Guard = T!(Locked(FindFilesInFlight()));
 
 			match Guard.get(&CacheKey) {
 				Some(Existing) => SingleFlightRole::Follower(Existing.clone()),
@@ -544,7 +543,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Cap = Cap;
 
 		for Root in WalkRoots {
-			if Results.lock().unwrap_or_else(|e| e.into_inner()).len() >= Cap {
+			if T!(Locked(Results)).len() >= Cap {
 				break;
 			}
 

@@ -129,7 +129,7 @@ fn cocoon_port() -> u16 {
 pub fn install(window:&WebviewWindow<Wry>) {
 	// Always store the window: even in cocoon-only mode the eval pipeline
 	// stays useful for tests that imported this module directly.
-	let mut guard = WINDOW.lock().unwrap_or_else(|e| e.into_inner());
+	let mut guard = T!(Locked(WINDOW));
 
 	*guard = Some(Arc::new(window.clone()));
 	drop(guard);
@@ -176,8 +176,7 @@ fn start_server() {
 	for stream in listener.incoming() {
 		match stream {
 			Ok(mut stream) => {
-				let window_opt =
-					WINDOW.lock().unwrap_or_else(|e| e.into_inner()).clone();
+				let window_opt = T!(Locked(WINDOW)).clone();
 
 				std::thread::spawn(move || {
 					match handle_connection(&window_opt, &mut stream) {

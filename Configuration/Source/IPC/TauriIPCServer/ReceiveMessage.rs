@@ -2,6 +2,7 @@
 //! managed `TauriIPCServer` state, and records performance metrics.
 //! Body of the `mountain_ipc_receive_message` command.
 
+use FactoryMacro::T;
 use std::collections::HashSet;
 
 use tauri::Manager;
@@ -246,18 +247,18 @@ pub(crate) async fn Fn(
 						"Success": false,
 						"Error": "cancelled",
 						"Cancelled": true,
-						"Timestamp": std::time::SystemTime::now()
+						"Timestamp": T!(std::time::SystemTime::now()
 							.duration_since(std::time::UNIX_EPOCH)
-							.unwrap_or_default()
-							.as_millis() as u64,
+							|> Map(|Each| Each.as_millis() as u64)
+							|> Default),
 					}),
 
 					sender:Some("mountain".to_string()),
 
-					timestamp:std::time::SystemTime::now()
+					timestamp:T!(std::time::SystemTime::now()
 						.duration_since(std::time::UNIX_EPOCH)
-						.unwrap_or_default()
-						.as_millis() as u64,
+						|> Map(|Each| Each.as_millis() as u64)
+						|> Default),
 				};
 
 				match ipc_server.emit_message(&Completion).await {
