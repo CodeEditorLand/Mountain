@@ -16,10 +16,8 @@ pub async fn Fn(
 
 	let Title = T!(Texted(Options, "title", "Save")).to_string();
 
-	let DefaultPath = T!(Options
-		.get("defaultPath")
-		.and_then(|V| V.as_str())
-		.map(|S| S.to_string()));
+	let DefaultPath =
+		T!(Options |> Key("defaultPath") |> Texted |> Map(|S| S.to_string()));
 
 	let Handle = ApplicationHandle.clone();
 

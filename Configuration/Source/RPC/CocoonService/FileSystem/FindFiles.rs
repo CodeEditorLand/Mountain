@@ -104,11 +104,13 @@ pub async fn Fn(
 			});
 		}
 
-		match Matches.lock() {
+		let Collected = match Matches.lock() {
 			Ok(Guard) => Guard.clone(),
 
 			Err(Cause) => Cause.into_inner().clone(),
-		}
+		};
+
+		Collected
 	})
 	.await
 	|> Default);
