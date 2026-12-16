@@ -54,7 +54,10 @@ pub const REGISTRATION:&[(&str, ProviderType::Enum)] = &[
 		ProviderType::Enum::DocumentHighlight,
 	),
 	("register_document_symbol_provider", ProviderType::Enum::DocumentSymbol),
-	("register_work_space_symbol_provider", ProviderType::Enum::WorkspaceSymbol),
+	(
+		"register_work_space_symbol_provider",
+		ProviderType::Enum::WorkspaceSymbol,
+	),
 	("register_rename_provider", ProviderType::Enum::Rename),
 	(
 		"register_document_formatting_provider",

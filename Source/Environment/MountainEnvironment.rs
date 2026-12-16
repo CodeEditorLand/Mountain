@@ -15,8 +15,8 @@ use std::sync::Arc;
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
 use AirLibrary::Vine::Generated::air::{
-	air_service_client::AirServiceClient,
 	HealthCheckRequest,
+	air_service_client::AirServiceClient,
 };
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
@@ -187,7 +187,8 @@ impl MountainEnvironment {
 
 						dev_log!(
 							"lifecycle",
-							"[MountainEnvironment] Air health check: healthy={}",
+							"[MountainEnvironment] Air health check: \
+							 healthy={}",
 							Healthy
 						);
 
@@ -197,7 +198,8 @@ impl MountainEnvironment {
 					Ok(Err(Status)) => {
 						dev_log!(
 							"lifecycle",
-							"warn: [MountainEnvironment] Air health check failed: {}",
+							"warn: [MountainEnvironment] Air health check \
+							 failed: {}",
 							Status
 						);
 
@@ -207,7 +209,8 @@ impl MountainEnvironment {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
-							"warn: [MountainEnvironment] Air health check timed out"
+							"warn: [MountainEnvironment] Air health check \
+							 timed out"
 						);
 
 						false
