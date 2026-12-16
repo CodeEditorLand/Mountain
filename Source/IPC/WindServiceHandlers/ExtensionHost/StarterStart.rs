@@ -5,7 +5,7 @@
 use serde_json::{Value, json};
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	let PID = crate::ProcessManagement::CocoonManagement::GetCocoonPid()
+	let PID = crate::ProcessManagement::CocoonManagement::GetCocoonPID()
 		.unwrap_or_else(std::process::id);
 
 	crate::dev_log!("exthost", "extensionHostStarter:start pid={}", PID);
