@@ -3,6 +3,7 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
 Macro = { path = "Macro" }
 Store = { path = "../../Shared/Store", features = ["Query"] }
 json5 = { workspace = true }
