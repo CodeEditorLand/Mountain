@@ -14,7 +14,10 @@ use std::sync::Arc;
 
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]
-use AirLibrary::Vine::Generated::air::air_service_client::AirServiceClient;
+use AirLibrary::Vine::Generated::air::{
+	air_service_client::AirServiceClient,
+	HealthCheckRequest,
+};
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
 	Configuration,
@@ -161,26 +164,55 @@ impl MountainEnvironment {
 		self.AirClient = AirClient;
 	}
 
-	/// Checks whether the Air service client is configured and available.
+	/// Checks whether the Air service is reachable and healthy.
 	///
-	/// Returns `true` if an Air gRPC client is attached, `false` otherwise.
-	/// Note: the actual gRPC health check is deferred until the AirClient
-	/// wrapper supports mutable references for health-check calls.
+	/// Calls the Air gRPC `HealthCheck` RPC on a cloned client (tonic
+	/// clients are cheap to clone and their methods take `&mut self`) with a
+	/// two-second budget. Returns `false` when no client is attached, the RPC
+	/// errors, or it times out.
 	#[cfg(feature = "AirIntegration")]
 	pub async fn IsAirAvailable(&self) -> bool {
-		// TODO: implement proper health check when AirClient wrapper supports
-		// &mut self for health_check RPC. MountainEnvironment stores an
-		// immutable reference, so this is blocked on the wrapper integration.
 		match &self.AirClient {
-			Some(_AirClient) => {
-				// For now, assume Air is available if the client exists
-				dev_log!(
-					"lifecycle",
-					"[MountainEnvironment] Air client configured (health \
-					 check disabled pending integration)"
-				);
+			Some(AirClient) => {
+				let mut Client = AirClient.clone();
 
-				true
+				match tokio::time::timeout(
+					std::time::Duration::from_secs(2),
+					Client.health_check(HealthCheckRequest {}),
+				)
+				.await
+				{
+					Ok(Ok(Response)) => {
+						let Healthy = Response.into_inner().healthy;
+
+						dev_log!(
+							"lifecycle",
+							"[MountainEnvironment] Air health check: healthy={}",
+							Healthy
+						);
+
+						Healthy
+					},
+
+					Ok(Err(Status)) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [MountainEnvironment] Air health check failed: {}",
+							Status
+						);
+
+						false
+					},
+
+					Err(_) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [MountainEnvironment] Air health check timed out"
+						);
+
+						false
+					},
+				}
 			},
 
 			None => {

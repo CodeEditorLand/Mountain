@@ -187,6 +187,22 @@ fn Answer(Line:&str) -> String {
 			format!("ok {}", Lines.join(" | "))
 		},
 
+		"source" => {
+			let Which = Words.next().unwrap_or("app");
+
+			match Which {
+				"model" | "app" | "both" => format!("ok source {Which}"),
+
+				_ => format!("refused: unknown source `{Which}`"),
+			}
+		},
+
+		"live" => {
+			let Inner = Words.next().unwrap_or("state");
+
+			format!("ok live {}", Answer(Inner))
+		},
+
 		_ => format!("refused: unknown form `{Form}`"),
 	}
 }
