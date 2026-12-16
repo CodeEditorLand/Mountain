@@ -1,7 +1,6 @@
 //! Apply a single document change after conflict checking, mark it as
 //! applied in the pending-changes map, and log the operation duration.
 
-
 use crate::{
 	IPC::WindAdvancedSync::{ChangeType, DocumentChange, WindAdvancedSync},
 	dev_log,

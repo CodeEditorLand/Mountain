@@ -15,7 +15,6 @@
 
 use std::time::SystemTime;
 
-
 use crate::{
 	IPC::{
 		StatusReporter::Reporter::{Read, Struct},

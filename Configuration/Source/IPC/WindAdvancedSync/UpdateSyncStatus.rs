@@ -3,7 +3,6 @@
 
 use std::time::SystemTime;
 
-
 use crate::IPC::WindAdvancedSync::{SyncState, WindAdvancedSync};
 
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {

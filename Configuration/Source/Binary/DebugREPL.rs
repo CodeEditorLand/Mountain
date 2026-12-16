@@ -36,7 +36,6 @@ use std::{
 	time::Instant,
 };
 
-
 /// How many watcher lines are kept.
 const CAPACITY:usize = 256;
 

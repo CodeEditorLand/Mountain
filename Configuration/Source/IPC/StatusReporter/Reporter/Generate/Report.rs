@@ -12,7 +12,6 @@
 
 use std::time::SystemTime;
 
-
 use crate::{
 	IPC::StatusReporter::{
 		ConnectionStatus::Struct as ConnectionStatus,

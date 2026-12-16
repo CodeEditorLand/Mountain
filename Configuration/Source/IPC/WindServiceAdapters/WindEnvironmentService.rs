@@ -4,7 +4,6 @@
 
 pub struct Struct {}
 
-
 impl Struct {
 	pub fn new() -> Self { Self {} }
 

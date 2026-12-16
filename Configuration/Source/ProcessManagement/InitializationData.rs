@@ -139,7 +139,6 @@ use std::{
 	sync::{Arc, OnceLock},
 };
 
-
 /// Stable session ID for the lifetime of this process. Generated once on
 /// first access and reused by every call to `ConstructSandboxConfiguration`
 /// and `ConstructExtensionHostInitializationData` so extensions comparing

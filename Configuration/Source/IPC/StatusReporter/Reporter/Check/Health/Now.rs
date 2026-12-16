@@ -12,7 +12,6 @@
 
 use std::time::SystemTime;
 
-
 pub(crate) fn Fn() -> u64 {
 	M!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)

@@ -31,10 +31,9 @@
 	unused_assignments
 )]
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fs::read_to_string,
-};
+use std::{collections::BTreeSet, fs::read_to_string};
+
+use bbtree::unsync::BBTreeMap;
 
 #[macro_use]
 #[path = "Source/Template.rs"]
@@ -672,7 +671,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // `Active profile=unknown` because it ran `std::env::var` at runtime.
 // ===========================================================================
 
-fn PropagateProfileSentinel(Environment:&BTreeMap<String, String>) {
+fn PropagateProfileSentinel(Environment:&BBTreeMap<String, String>) {
 	let Get = |Key:&str| M!(Environment.get(Key).cloned() |> Default);
 
 	let Browser = Get("Browser");
@@ -743,7 +742,7 @@ fn PropagateProfileSentinel(Environment:&BTreeMap<String, String>) {
 // source of truth across every build profile without a hardcoded const.
 // ===========================================================================
 
-fn PropagatePostHogSentinel(Environment:&BTreeMap<String, String>) {
+fn PropagatePostHogSentinel(Environment:&BBTreeMap<String, String>) {
 	let Get = |Key:&str, Default:&str| {
 		Environment.get(Key).cloned().unwrap_or_else(|| Default.to_string())
 	};
@@ -795,7 +794,7 @@ fn PropagatePostHogSentinel(Environment:&BTreeMap<String, String>) {
 // for the full build-time propagation workflow.
 // ===========================================================================
 
-fn PropagateTierGating(Environment:&BTreeMap<String, String>) {
+fn PropagateTierGating(Environment:&BBTreeMap<String, String>) {
 	// Emit compile-time defaults for every discovered Tier* key FIRST so
 	// `env!("Tier...")` always resolves, even when a key is absent from the
 	// active files. Values from the resolved environment are emitted after and
@@ -858,7 +857,7 @@ fn IsProduction() -> bool {
 fn ReadEnvFile(
 	At:&std::path::Path,
 
-	Out:&mut BTreeMap<String, String>,
+	Out:&mut BBTreeMap<String, String>,
 
 	Discovered:&mut BTreeSet<String>,
 ) {
@@ -921,8 +920,8 @@ fn Unquote(Value:&str) -> String {
 /// Keys are discovered from the files and the caller - adding a `Tier*`,
 /// `Product*` or sentinel key to an overlay is enough for this script to
 /// propagate it.
-fn ResolveEnvironment() -> (BTreeMap<String, String>, BTreeSet<String>) {
-	let mut Resolved:BTreeMap<String, String> = BTreeMap::new();
+fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
+	let mut Resolved:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Discovered:BTreeSet<String> = BTreeSet::new();
 
@@ -1022,7 +1021,7 @@ fn ResolveEnvironment() -> (BTreeMap<String, String>, BTreeSet<String>) {
 /// the generated `Environment::Get`/`Environment::Resolve` without a hardcoded
 /// key list.
 fn PrewarmEnvironment(
-	Environment:&BTreeMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	Discovered:&BTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -1084,7 +1083,7 @@ fn PrewarmEnvironment(
 /// `.env.Land*` file at the Land root. The keys are discovered from the
 /// files, so a new tier is carried without editing a list here.
 fn EmitTierDefaults() {
-	let mut Defaults:BTreeMap<String, String> = BTreeMap::new();
+	let mut Defaults:BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Root) = LandRoot() {
 		let mut Files:Vec<(String, std::path::PathBuf)> =
@@ -1144,7 +1143,7 @@ fn EmitTierDefaults() {
 /// key without its `Tier` prefix (`TierTerminal` → `Terminal`), and a
 /// non-baseline value may name a whole-key feature
 /// (`TierSchemeAssetsFileSystem`).
-fn EmitTierFeatures(Environment:&BTreeMap<String, String>) {
+fn EmitTierFeatures(Environment:&BBTreeMap<String, String>) {
 	let Declared = DeclaredFeatures();
 
 	for (Key, Value) in Environment {

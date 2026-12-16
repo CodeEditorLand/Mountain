@@ -4,8 +4,10 @@ path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 FactoryMacro = { path = "../../Shared/Factory/Macro" }
+
 Macro = { path = "Macro" }
 Store = { path = "../../Shared/Store", features = ["Query"] }
+bbtree = { workspace = true }
 json5 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
@@ -17,6 +19,7 @@ tokio-test = { workspace = true }
 
 [dependencies]
 FactoryMacro = { path = "../../Shared/Factory/Macro" }
+
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
 

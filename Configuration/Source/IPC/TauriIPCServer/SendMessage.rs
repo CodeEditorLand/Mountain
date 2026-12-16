@@ -2,7 +2,6 @@
 //! delivery when the connection is down. Body of
 //! `TauriIPCServer::send`.
 
-
 use super::{TauriIPCMessage, TauriIPCServer};
 use crate::dev_log;
 

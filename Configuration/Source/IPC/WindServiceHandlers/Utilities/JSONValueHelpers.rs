@@ -6,7 +6,6 @@
 
 use serde_json::Value;
 
-
 pub fn Fn(Value:&Value) -> Option<String> {
 	match Value.as_str() {
 		Some(s) => {

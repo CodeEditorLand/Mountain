@@ -35,4 +35,3 @@ L! {
 		(#Value).get(#At).and_then(::serde_json::Value::as_f64)
 	};
 }
-

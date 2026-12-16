@@ -6,7 +6,6 @@
 
 use serde_json::{Value, json};
 
-
 /// str at.
 pub fn str_at(p:&Value, n:usize) -> &str { M!(Texted(p, n, "")) }
 

@@ -4,7 +4,6 @@
 
 use std::time::SystemTime;
 
-
 use crate::IPC::WindAdvancedSync::{
 	DocumentChange,
 	SyncState,

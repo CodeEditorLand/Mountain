@@ -49,7 +49,9 @@ pub mod Track;
 #[cfg(test)]
 mod TrackTest;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
+
+use bbtree::unsync::BBTreeMap;
 
 #[macro_use]
 pub mod Template;
@@ -142,7 +144,7 @@ fn Lower(Json:&str) -> Result<Token, String> {
 		},
 	}
 
-	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Each in &Projection.Module.Type {
 		for One in &Each.Operation {
