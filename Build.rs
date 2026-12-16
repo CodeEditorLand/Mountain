@@ -218,17 +218,15 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 
 	let Routes = Store::Route::Read(Knowledge).unwrap_or_default();
 
-	let Rails = match Store::Rail::Reduce(
+	let Rails = Store::Rail::Reduce(
 		&Capabilities,
 		&Compositions,
 		&Routes,
 		&Active.Composition,
 		&Rails,
-	) {
-		Ok((Reduced, _)) => Reduced,
-
-		Err(_) => Rails,
-	};
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
+	.0;
 
 	// The flags are a function of the rows, so the question is a tracked query
 	// in the store's graph rather than two reads and a call here. The capture
@@ -256,17 +254,7 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 
 	let mut Capabilities = Vec::new();
 
-	let mut Composition = Store::Composition::Type {
-		Id:String::from("Desktop+Sky"),
-
-		Capabilities:vec![
-			String::from("CommandRelay"),
-			String::from("Window"),
-			String::from("DocumentService"),
-		],
-
-		Roots:Vec::new(),
-	};
+	let mut Rails = Vec::new();
 
 	if Knowledge.is_file() {
 		Rows = Store::Route::Read(Knowledge)
@@ -275,22 +263,28 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 		Capabilities = Store::Capability::Read(Knowledge)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-		// The active composition is a store fact; the fallback above is only
-		// for a build that runs before any store exists.
-		if let Ok(Compositions) = Store::Composition::Read(Knowledge) {
-			if let Ok(Active) = Store::Selection::Active(Knowledge) {
-				if let Some(Found) = Compositions
-					.into_iter()
-					.find(|Each| Each.Id == Active.Composition)
-				{
-					Composition = Found;
-				}
-			}
-		}
+		// The rails are the one reduced source for the active selection.
+		let Existing = Store::Rail::Read(Knowledge).unwrap_or_default();
+
+		let Active = Store::Selection::Active(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+		let Compositions = Store::Composition::Read(Knowledge)
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+		Rails = Store::Rail::Reduce(
+			&Capabilities,
+			&Compositions,
+			&Rows,
+			&Active.Composition,
+			&Existing,
+		)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
+		.0;
 	}
 
 	let Text =
-		Store::Emit::Route_Registration_For(&Composition, &Rows, &Capabilities)
+		Store::Emit::Route_Registration_For(&Rails, &Rows, &Capabilities)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	Store::Emit::Out("Routes.rs", &Text)
