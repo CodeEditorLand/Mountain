@@ -311,7 +311,7 @@ impl TauriIPCServer {
 
 			settled_registry:Arc::new(Mutex::new(HashSet::new())),
 
-			inflight_registry:Arc::new(Mutex::new(HashMap::new())),
+			inflight_registry:Arc::new(bbtree::BBTreeMap::new()),
 		}
 	}
 

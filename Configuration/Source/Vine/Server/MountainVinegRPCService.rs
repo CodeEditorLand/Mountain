@@ -32,11 +32,11 @@
 //! - Parameter validation before processing
 //! - Message size limits enforced
 //! - Safe error messages (no sensitive data)
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use tokio::sync::RwLock;
 use tonic::{Request, Response, Status};
 use ::Vine::Generated::{
 	CancelOperationRequest,
@@ -79,8 +79,7 @@ pub struct MountainVinegRPCService {
 	/// by the wire `RequestIdentifier`. `process_cocoon_request` registers
 	/// every request and unregisters it on all exit paths, so the map stays
 	/// bounded by in-flight requests; `cancel_operation` fires the token.
-	ActiveOperations:
-		Arc<RwLock<HashMap<u64, tokio_util::sync::CancellationToken>>>,
+	ActiveOperations:Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
 }
 
 impl MountainVinegRPCService {
@@ -117,7 +116,7 @@ impl MountainVinegRPCService {
 
 			RunTime,
 
-			ActiveOperations:Arc::new(RwLock::new(HashMap::new())),
+			ActiveOperations:Arc::new(BBTreeMap::new()),
 		};
 
 		// Inject the reverse-RPC request handler into the Vine multiplexer:
@@ -170,7 +169,7 @@ impl MountainVinegRPCService {
 	) -> tokio_util::sync::CancellationToken {
 		let token = tokio_util::sync::CancellationToken::new();
 
-		self.ActiveOperations.write().await.insert(request_id, token.clone());
+		let _ = self.ActiveOperations.insert(request_id, token.clone());
 
 		dev_log!(
 			"grpc",
@@ -188,7 +187,7 @@ impl MountainVinegRPCService {
 	/// # Parameters
 	/// - `request_id`: The request identifier to unregister
 	pub async fn UnregisterOperation(&self, request_id:u64) {
-		self.ActiveOperations.write().await.remove(&request_id);
+		self.ActiveOperations.remove(&request_id);
 
 		dev_log!(
 			"grpc",
@@ -1865,20 +1864,13 @@ impl MountainService for MountainVinegRPCService {
 			RequestIdentifierToCancel
 		);
 
-		let cancel_token = {
-			let operations = self.ActiveOperations.read().await;
-
-			operations.get(&RequestIdentifierToCancel).cloned()
-		};
+		let cancel_token = self.ActiveOperations.get_cloned(&RequestIdentifierToCancel);
 
 		match cancel_token {
 			Some(token) => {
 				token.cancel();
 
-				self.ActiveOperations
-					.write()
-					.await
-					.remove(&RequestIdentifierToCancel);
+				self.ActiveOperations.remove(&RequestIdentifierToCancel);
 
 				dev_log!(
 					"grpc",

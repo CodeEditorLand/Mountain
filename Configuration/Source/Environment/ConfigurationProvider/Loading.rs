@@ -22,6 +22,8 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use bbtree::BBTreeMap;
+
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
@@ -54,24 +56,29 @@ struct CachedSettingsValue {
 	Parsed:Value,
 }
 
-fn SettingsFileCache() -> &'static Mutex<HashMap<PathBuf, CachedSettingsValue>>
-{
-	static CACHE:OnceLock<Mutex<HashMap<PathBuf, CachedSettingsValue>>> =
+fn SettingsFileCache() -> &'static BBTreeMap<PathBuf, CachedSettingsValue> {
+	static CACHE:OnceLock<BBTreeMap<PathBuf, CachedSettingsValue>> =
 		OnceLock::new();
 
-	CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+	CACHE.get_or_init(BBTreeMap::new)
 }
 
 /// Drop every cached settings.json parse. Caller: any code path
 /// that mutates settings (`UpdateConfigurationValue`,
 /// `initialize_and_merge_configurations`).
 pub(crate) fn ClearSettingsFileCache() {
-	match SettingsFileCache().lock() {
-		Ok(mut Guard) => {
-			Guard.clear();
-		},
+	let Cache = SettingsFileCache();
 
-		Err(_) => {},
+	let mut Keys:Vec<PathBuf> = Vec::new();
+
+	let _ = Cache.scan::<PathBuf, ()>(.., |Key, _| {
+		Keys.push(Key.clone());
+
+		std::ops::ControlFlow::Continue(())
+	});
+
+	for Key in Keys {
+		Cache.remove(&Key);
 	}
 }
 
@@ -85,25 +92,17 @@ pub(super) async fn read_and_parse_configuration_file(
 		Some(p) => {
 			// Cache check: return a clone of the parsed value if the same
 			// file was read within the TTL window.
-			match SettingsFileCache().lock() {
-				Ok(Guard) => {
-					match Guard.get(p) {
-						Some(Entry) => {
-							let Fresh = Entry.StoredAt.elapsed()
-								< Duration::from_millis(
-									SETTINGS_FILE_CACHE_TTL_MS,
-								);
-
-							if Fresh {
-								return Ok(Entry.Parsed.clone());
-							}
-						},
-
-						None => {},
-					}
-				},
-
-				Err(_) => {},
+			if let Some(Parsed) = SettingsFileCache()
+				.read(p, |_, Entry| {
+					(Entry.StoredAt.elapsed()
+						< Duration::from_millis(
+							SETTINGS_FILE_CACHE_TTL_MS,
+						))
+					.then(|| Entry.Parsed.clone())
+				})
+				.flatten()
+			{
+				return Ok(Parsed);
 			}
 
 			let runtime = environment
@@ -117,19 +116,13 @@ pub(super) async fn read_and_parse_configuration_file(
 					let Parsed = serde_json::from_slice(&bytes)
 						.unwrap_or_else(|_| Value::Object(Map::new()));
 
-					match SettingsFileCache().lock() {
-						Ok(mut Guard) => {
-							Guard.insert(
-								p.clone(),
-								CachedSettingsValue {
-									StoredAt:Instant::now(),
-									Parsed:Parsed.clone(),
-								},
-							);
+					let _ = SettingsFileCache().insert(
+						p.clone(),
+						CachedSettingsValue {
+							StoredAt:Instant::now(),
+							Parsed:Parsed.clone(),
 						},
-
-						Err(_) => {},
-					}
+					);
 
 					return Ok(Parsed);
 				},

@@ -47,7 +47,6 @@ pub mod Window;
 pub mod Workspace;
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
@@ -55,6 +54,7 @@ use std::{
 	time::{SystemTime, UNIX_EPOCH},
 };
 
+use bbtree::BBTreeMap;
 use async_trait::async_trait;
 use CommonLibrary::{
 	Command::{Executor, Executor::Trait as _},
@@ -67,7 +67,7 @@ use CommonLibrary::{
 	},
 };
 use serde_json::json;
-use tokio::sync::{RwLock, mpsc};
+use tokio::sync::mpsc;
 use tonic::{Request, Response, Status};
 use url::Url;
 use ::Vine::Generated::cocoon_service_server::CocoonService;
@@ -318,7 +318,7 @@ pub struct CocoonServiceImpl {
 	/// ActiveOperations - Registry of active operations keyed by request ID,
 	/// each with a cancellation token for operation cancellation.
 	ActiveOperations:
-		Arc<RwLock<HashMap<u64, tokio_util::sync::CancellationToken>>>,
+		Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
 }
 
 impl CocoonServiceImpl {
@@ -335,7 +335,7 @@ impl CocoonServiceImpl {
 		Self {
 			environment,
 
-			ActiveOperations:Arc::new(RwLock::new(HashMap::new())),
+			ActiveOperations:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -353,7 +353,7 @@ impl CocoonServiceImpl {
 	) -> tokio_util::sync::CancellationToken {
 		let token = tokio_util::sync::CancellationToken::new();
 
-		self.ActiveOperations.write().await.insert(request_id, token.clone());
+		let _ = self.ActiveOperations.insert(request_id, token.clone());
 
 		dev_log!(
 			"cocoon",
@@ -369,7 +369,7 @@ impl CocoonServiceImpl {
 	/// ## Parameters
 	/// - `request_id`: The request identifier to unregister.
 	pub async fn UnregisterOperation(&self, request_id:u64) {
-		self.ActiveOperations.write().await.remove(&request_id);
+		self.ActiveOperations.remove(&request_id);
 
 		dev_log!(
 			"cocoon",

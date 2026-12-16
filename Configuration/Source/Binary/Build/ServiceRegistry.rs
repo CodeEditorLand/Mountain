@@ -37,11 +37,9 @@
 //! assert_eq!(service.port, 8080);
 //! ```
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, RwLock},
-};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use http::{Request as HTTPRequest, Response as HTTPResponse, header};
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
@@ -91,8 +89,8 @@ impl LocalService {
 /// provisioning.
 #[derive(Clone)]
 pub struct ServiceRegistry {
-	/// Inner storage using `Arc<RwLock>` for thread-safe concurrent access
-	services:Arc<RwLock<HashMap<String, LocalService>>>,
+	/// Inner storage using a concurrent `BBTreeMap`
+	services:Arc<BBTreeMap<String, LocalService>>,
 
 	/// Optional certificate manager for HTTPS support
 	cert_manager: Option<
@@ -110,7 +108,7 @@ impl ServiceRegistry {
 		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry");
 
 		Self {
-			services:Arc::new(RwLock::new(HashMap::new())),
+			services:Arc::new(BBTreeMap::new()),
 
 			cert_manager:None,
 		}
@@ -135,7 +133,7 @@ impl ServiceRegistry {
 		);
 
 		Self {
-			services:Arc::new(RwLock::new(HashMap::new())),
+			services:Arc::new(BBTreeMap::new()),
 
 			cert_manager:Some(cert_manager),
 		}
@@ -256,35 +254,23 @@ impl ServiceRegistry {
 			}
 		}
 
-		match self.services.write() {
-			Ok(mut services) => {
-				// Check if service already exists
-				if services.contains_key(&name) {
-					dev_log!(
-						"lifecycle",
-						"warn: [ServiceRegistry] Service {} already \
-						 registered, overwriting",
-						name
-					);
-				}
-
-				services.insert(name.clone(), service);
-
-				dev_log!(
-					"lifecycle",
-					"[ServiceRegistry] Service {} registered successfully",
-					name
-				);
-			},
-
-			Err(_) => {
-				dev_log!(
-					"lifecycle",
-					"error: [ServiceRegistry] Failed to acquire write lock \
-					 for registration"
-				);
-			},
+		// Check if service already exists
+		if self.services.contains_key(&name) {
+			dev_log!(
+				"lifecycle",
+				"warn: [ServiceRegistry] Service {} already \
+				 registered, overwriting",
+				name
+			);
 		}
+
+		let _ = self.services.insert(name.clone(), service);
+
+		dev_log!(
+			"lifecycle",
+			"[ServiceRegistry] Service {} registered successfully",
+			name
+		);
 	}
 
 	/// Look up a service by domain name
@@ -311,37 +297,23 @@ impl ServiceRegistry {
 	pub fn lookup(&self, name:&str) -> Option<LocalService> {
 		dev_log!("lifecycle", "[ServiceRegistry] Looking up service: {}", name);
 
-		match self.services.read() {
-			Ok(services) => {
-				let service = services.get(name).cloned();
+		let service = self.services.get_cloned(name);
 
-				if service.is_some() {
-					dev_log!(
-						"lifecycle",
-						"[ServiceRegistry] Service {} found",
-						name
-					);
-				} else {
-					dev_log!(
-						"lifecycle",
-						"[ServiceRegistry] Service {} not found",
-						name
-					);
-				}
-
-				service
-			},
-
-			Err(_) => {
-				dev_log!(
-					"lifecycle",
-					"error: [ServiceRegistry] Failed to acquire read lock for \
-					 lookup"
-				);
-
-				None
-			},
+		if service.is_some() {
+			dev_log!(
+				"lifecycle",
+				"[ServiceRegistry] Service {} found",
+				name
+			);
+		} else {
+			dev_log!(
+				"lifecycle",
+				"[ServiceRegistry] Service {} not found",
+				name
+			);
 		}
+
+		service
 	}
 
 	/// Get all registered services
@@ -350,19 +322,10 @@ impl ServiceRegistry {
 	///
 	/// A vector of all registered LocalService instances
 	pub fn all_services(&self) -> Vec<LocalService> {
-		match self.services.read() {
-			Ok(services) => services.values().cloned().collect(),
-
-			Err(_) => {
-				dev_log!(
-					"lifecycle",
-					"error: [ServiceRegistry] Failed to acquire read lock for \
-					 all_services"
-				);
-
-				Vec::new()
-			},
-		}
+		self.services
+			.range_cloned::<String, _>(..)
+			.map(|(_, Service)| Service)
+			.collect()
 	}
 
 	/// Perform a health check on a registered service
@@ -499,19 +462,7 @@ impl ServiceRegistry {
 			name
 		);
 
-		match self.services.write() {
-			Ok(mut services) => services.remove(name),
-
-			Err(_) => {
-				dev_log!(
-					"lifecycle",
-					"error: [ServiceRegistry] Failed to acquire write lock \
-					 for unregistration"
-				);
-
-				None
-			},
-		}
+		self.services.remove(name)
 	}
 
 	/// Get TLS configuration for a service (if available)

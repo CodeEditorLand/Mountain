@@ -77,7 +77,7 @@ fn Impl<'a>(Source:&'a syn::File) -> Result<&'a syn::ItemImpl, Vec<String>> {
 		};
 
 		let Trait = match &Value.trait_ {
-			Some((_, Path, _)) => Path,
+			Some((Path, _)) => Path,
 
 			None => continue,
 		};

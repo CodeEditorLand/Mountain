@@ -18,9 +18,7 @@ pub async fn Fn(
 
 	match Service
 		.ActiveOperations
-		.read()
-		.await
-		.get(&Request.request_identifier_to_cancel)
+		.get_cloned(&Request.request_identifier_to_cancel)
 	{
 		Some(Token) => {
 			dev_log!(

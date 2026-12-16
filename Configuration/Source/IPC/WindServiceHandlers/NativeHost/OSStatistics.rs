@@ -56,7 +56,17 @@ pub async fn Fn() -> Result<Value, String> {
 fn compute_os_statistics() -> Value {
 	use sysinfo::System;
 
-	let mut Sys = System::new();
+	let mut Sys = match System::new() {
+		Ok(Sys) => Sys,
+
+		Err(_) => {
+			return json!({
+				"totalmem": 0u64,
+				"freemem": 0u64,
+				"loadavg": [0.0, 0.0, 0.0]
+			});
+		},
+	};
 
 	Sys.refresh_memory();
 
@@ -67,7 +77,7 @@ fn compute_os_statistics() -> Value {
 	let LoadAvg = {
 		#[cfg(unix)]
 		{
-			let Load = System::load_average();
+			let Load = System::load_average().unwrap_or_default();
 
 			vec![Load.one, Load.five, Load.fifteen]
 		}

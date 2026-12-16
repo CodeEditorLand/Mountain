@@ -317,7 +317,10 @@ fn ExtractPayload(
 			.by_index(Index)
 			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
-		let EntryName = Entry.name().to_string();
+		let EntryName = Entry
+			.name()
+			.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?
+			.to_string();
 
 		// Only the `extension/...` subtree is the addon payload. Manifest-level
 		// files (`[Content_Types].xml`, `extension.vsixmanifest`, `assets/`,

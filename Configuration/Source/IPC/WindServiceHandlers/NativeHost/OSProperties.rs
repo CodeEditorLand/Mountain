@@ -89,20 +89,26 @@ fn compute_os_properties() -> Value {
 		}
 	};
 
-	let mut Sys = System::new();
+	let mut Sys = System::new().ok();
 
-	Sys.refresh_cpu_all();
+	if let Some(Sys) = Sys.as_mut() {
+		Sys.refresh_cpu_all();
+	}
 
 	let Cpus:Vec<Value> = Sys
-		.cpus()
-		.iter()
-		.map(|CPU| {
-			json!({
-				"model": CPU.brand(),
-				"speed": CPU.frequency()
-			})
+		.as_ref()
+		.map(|Sys| {
+			Sys.cpus()
+				.iter()
+				.map(|CPU| {
+					json!({
+						"model": CPU.brand(),
+						"speed": CPU.frequency()
+					})
+				})
+				.collect()
 		})
-		.collect();
+		.unwrap_or_default();
 
 	json!({
 		"type": OSType,

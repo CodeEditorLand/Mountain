@@ -2062,7 +2062,7 @@ pub async fn mountain_ipc_invoke(
 				let ResidentKB = sysinfo::get_current_pid()
 					.ok()
 					.and_then(|PID| {
-						let mut System = sysinfo::System::new();
+						let mut System = sysinfo::System::new().ok()?;
 
 						System.refresh_processes(
 							sysinfo::ProcessesToUpdate::Some(&[PID]),

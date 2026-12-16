@@ -129,7 +129,7 @@ fn MatchForms(Whole:&syn::Expr, Each:&syn::ExprMatch) -> Predicate::Enum {
 	let mut Forms:Vec<Predicate::Enum> = Vec::new();
 
 	for Arm in &Each.arms {
-		match Arm.guard.is_some() {
+		match matches!(&Arm.pat, syn::Pat::Guard(_)) {
 			true => return Predicate::Enum::Unsupported(Render(Whole)),
 
 			false => {},

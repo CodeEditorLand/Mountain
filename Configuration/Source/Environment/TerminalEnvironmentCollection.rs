@@ -78,123 +78,93 @@ pub struct ExtensionCollection {
 	pub Mutators:HashMap<String, Mutator>,
 }
 
-static REGISTRY:OnceLock<Mutex<HashMap<String, ExtensionCollection>>> =
+static REGISTRY:OnceLock<BBTreeMap<String, ExtensionCollection>> =
 	OnceLock::new();
 
-fn Get() -> &'static Mutex<HashMap<String, ExtensionCollection>> {
-	REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
+fn Get() -> &'static BBTreeMap<String, ExtensionCollection> {
+	REGISTRY.get_or_init(BBTreeMap::new)
 }
 
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.
 pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
-
+	let _ = Get().update_or_insert(
+		ExtensionID.to_string(),
+		ExtensionCollection::default(),
+		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
 				Mutator { Variable, Value, Kind:MutatorType::Replace },
 			);
 		},
-
-		Err(_) => {},
-	}
+	);
 }
 
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.
 pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
-
+	let _ = Get().update_or_insert(
+		ExtensionID.to_string(),
+		ExtensionCollection::default(),
+		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
 				Mutator { Variable, Value, Kind:MutatorType::Append },
 			);
 		},
-
-		Err(_) => {},
-	}
+	);
 }
 
 /// Prepends `value` before the inherited value of `variable` for the given
 /// extension.
 pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
-
+	let _ = Get().update_or_insert(
+		ExtensionID.to_string(),
+		ExtensionCollection::default(),
+		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
 				Mutator { Variable, Value, Kind:MutatorType::Prepend },
 			);
 		},
-
-		Err(_) => {},
-	}
+	);
 }
 
 /// Removes the variable mutation for `variable` from the given extension's
 /// collection. Idempotent: calling for a non-existent variable is a no-op.
 pub fn Delete(ExtensionID:&str, Variable:&str) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			match Guard.get_mut(ExtensionID) {
-				Some(Entry) => {
-					Entry.Mutators.remove(Variable);
-				},
-
-				None => {},
-			}
-		},
-
-		Err(_) => {},
-	}
+	Get().update(ExtensionID, |_, Entry| {
+		Entry.Mutators.remove(Variable);
+	});
 }
 
 /// Removes all variable mutations for the given extension.
 pub fn Clear(ExtensionID:&str) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			match Guard.get_mut(ExtensionID) {
-				Some(Entry) => {
-					Entry.Mutators.clear();
-				},
-
-				None => {},
-			}
-		},
-
-		Err(_) => {},
-	}
+	Get().update(ExtensionID, |_, Entry| {
+		Entry.Mutators.clear();
+	});
 }
 
 /// Sets whether the given extension's mutations survive a window reload.
 pub fn SetPersistent(ExtensionID:&str, Persistent:bool) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
-
+	let _ = Get().update_or_insert(
+		ExtensionID.to_string(),
+		ExtensionCollection::default(),
+		|_, Entry, _| {
 			Entry.Persistent = Persistent;
 		},
-
-		Err(_) => {},
-	}
+	);
 }
 
 /// Sets a user-facing description for the given extension's collection.
 pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
-	match Get().lock() {
-		Ok(mut Guard) => {
-			let Entry = Guard.entry(ExtensionID.to_string()).or_default();
-
+	let _ = Get().update_or_insert(
+		ExtensionID.to_string(),
+		ExtensionCollection::default(),
+		|_, Entry, _| {
 			Entry.Description = Description;
 		},
-
-		Err(_) => {},
-	}
+	);
 }
 
 /// Apply every registered mutation across every extension to the supplied
@@ -203,11 +173,8 @@ pub fn SetDescription(ExtensionID:&str, Description:Option<String>) {
 /// avoid relying on cross-extension ordering for the same variable
 /// (matches VS Code's documented behavior).
 pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
-	let Snapshot = match Get().lock() {
-		Ok(Guard) => Guard.clone(),
-
-		Err(_) => return,
-	};
+	let Snapshot:Vec<(String, ExtensionCollection)> =
+		Get().range_cloned::<String, _>(..).collect();
 
 	for (_ExtID, Collection) in Snapshot {
 		for Mut in Collection.Mutators.values() {

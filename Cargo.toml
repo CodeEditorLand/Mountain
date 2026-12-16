@@ -3,10 +3,10 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
-Macro = { path = "Macro" }
-Store = { path = "../../Shared/Store", features = ["Query"] }
+Macro = { workspace = true }
+Store = { workspace = true, features = ["Query"] }
 bbtree = { workspace = true }
 json5 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -18,10 +18,10 @@ toml = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
-Store = { path = "../../Shared/Store" }
-StoreNotice = { path = "../../Shared/StoreNotice" }
+Store = { workspace = true }
+StoreNotice = { workspace = true }
 
 # Two features used to sit in this list that tauri 2.13.0 does not define -
 # `land-emit-buffer` and `land-simd-json` - and no Rust source references either
@@ -47,6 +47,7 @@ async-trait = { workspace = true }
 anyhow = { workspace = true }  # TODO: Added for error handling in CertificateManager
 arboard = { workspace = true }
 base64 = { workspace = true }
+bbtree = { workspace = true }
 chrono = { workspace = true, features = ["serde"] }
 Common = { workspace = true }
 dirs = { workspace = true }

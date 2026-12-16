@@ -34,15 +34,13 @@
 //! SIGTERM after the OS recycles it. Cancellation therefore lands at the next
 //! cooperative boundary and the handler runs its own release path.
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicBool, Ordering},
-	},
+use std::sync::{
+	Arc,
+	Mutex,
+	atomic::{AtomicBool, Ordering},
 };
 
+use bbtree::BBTreeMap;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -97,7 +95,7 @@ pub struct InFlight {
 
 /// Correlation id -> admitted request. Cloned out of the managed IPC server so
 /// a dispatch task can hold it without borrowing Tauri state across an await.
-pub type Registry = Arc<Mutex<HashMap<String, InFlight>>>;
+pub type Registry = Arc<BBTreeMap<String, InFlight>>;
 
 tokio::task_local! {
 
@@ -221,50 +219,44 @@ pub fn Admit(
 
 	let Registry = Server.inflight_registry.clone();
 
-	match Registry.lock() {
-		Ok(mut Guard) => {
-			if Guard.len() >= INFLIGHT_LIMIT {
-				dev_log!(
-					"ipc",
-					"warn: [Cancellation] in-flight registry reached {} \
-					 entries - clearing to stay bounded",
-					INFLIGHT_LIMIT
-				);
+	let mut InFlightCount = 0usize;
 
-				Guard.clear();
-			}
+	let _ = Registry.scan::<String, ()>(.., |_, _| {
+		InFlightCount += 1;
 
-			Guard.insert(
-				ID.to_string(),
-				InFlight {
-					Command:Command.to_string(),
-					Channel,
-					Cancelled:Token.clone(),
-					Bound:Arc::new(Mutex::new(Target::Unbound)),
-				},
-			);
-		},
+		std::ops::ControlFlow::Continue(())
+	});
 
-		Err(Error) => {
-			dev_log!(
-				"ipc",
-				"warn: [Cancellation] in-flight registry poisoned ({}) - {} \
-				 cannot be cancelled mid-flight",
-				Error,
-				Command
-			);
+	if InFlightCount >= INFLIGHT_LIMIT {
+		dev_log!(
+			"ipc",
+			"warn: [Cancellation] in-flight registry reached {} \
+			 entries - clearing to stay bounded",
+			INFLIGHT_LIMIT
+		);
 
-			return Admission {
-				CorrelationID:Some(ID.to_string()),
+		let mut Keys:Vec<String> = Vec::new();
 
-				Token:None,
+		let _ = Registry.scan::<String, ()>(.., |Key, _| {
+			Keys.push(Key.clone());
 
-				Scope:None,
+			std::ops::ControlFlow::Continue(())
+		});
 
-				Refused:false,
-			};
-		},
+		for Key in Keys {
+			Registry.remove(&Key);
+		}
 	}
+
+	let _ = Registry.insert(
+		ID.to_string(),
+		InFlight {
+			Command:Command.to_string(),
+			Channel,
+			Cancelled:Token.clone(),
+			Bound:Arc::new(Mutex::new(Target::Unbound)),
+		},
+	);
 
 	Admission {
 		CorrelationID:Some(ID.to_string()),
@@ -314,13 +306,9 @@ pub fn BindCurrent(Target:Target) {
 		return;
 	};
 
-	// Clone the slot out first so the registry lock is never held while the
+	// Clone the slot out first so the registry read is never held while the
 	// per-request lock is taken.
-	let Slot = match Registry.lock() {
-		Ok(Guard) => Guard.get(&ID).map(|Entry| Entry.Bound.clone()),
-
-		Err(_) => None,
-	};
+	let Slot = Registry.read(&ID, |_, Entry| Entry.Bound.clone());
 
 	let Some(Slot) = Slot else {
 		return;
@@ -352,28 +340,23 @@ pub async fn Consume(
 	};
 
 	let Entry = {
-		let Ok(mut Guard) = Server.inflight_registry.lock() else {
-			return false;
-		};
-
 		// A cancel scoped to another session must not stop this request.
 		// Both sides derive the channel the same way; an empty channel on
 		// either side degrades to matching on the id alone.
-		let Belongs = match Guard.get(ID) {
-			Some(Entry) => {
+		let Belongs = Server
+			.inflight_registry
+			.read(ID, |_, Entry| {
 				!Channel.is_empty()
 					&& !Entry.Channel.is_empty()
 					&& Entry.Channel != Channel
-			},
+			})
+			.unwrap_or(false);
 
-			None => false,
-		};
-
-		match Belongs {
-			true => return false,
-
-			false => Guard.remove(ID),
+		if Belongs {
+			return false;
 		}
+
+		Server.inflight_registry.remove(ID)
 	};
 
 	let Some(Entry) = Entry else {
@@ -457,11 +440,5 @@ pub fn Settle(Admission:&Admission) {
 		return;
 	};
 
-	match Registry.lock() {
-		Ok(mut Guard) => {
-			Guard.remove(ID);
-		},
-
-		Err(_) => {},
-	}
+	Registry.remove(ID);
 }

@@ -54,6 +54,8 @@ use std::{
 	sync::{Arc, OnceLock},
 };
 
+use bbtree::BBTreeMap;
+
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Error::Common,
@@ -96,46 +98,40 @@ use crate::{
 // see.
 const MAX_BUFFERED_BYTES:usize = 64 * 1024;
 
-static TERMINAL_OUTPUT_BUFFER:OnceLock<
-	parking_lot::Mutex<std::collections::HashMap<u64, Vec<u8>>>,
-> = OnceLock::new();
+static TERMINAL_OUTPUT_BUFFER:OnceLock<BBTreeMap<u64, Vec<u8>>> =
+	OnceLock::new();
 
-fn TerminalOutputBuffer()
--> &'static parking_lot::Mutex<std::collections::HashMap<u64, Vec<u8>>> {
-	TERMINAL_OUTPUT_BUFFER.get_or_init(|| {
-		parking_lot::Mutex::new(std::collections::HashMap::new())
-	})
+fn TerminalOutputBuffer() -> &'static BBTreeMap<u64, Vec<u8>> {
+	TERMINAL_OUTPUT_BUFFER.get_or_init(BBTreeMap::new)
 }
 
 pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
-	let mut Map = TerminalOutputBuffer().lock();
+	let Map = TerminalOutputBuffer();
 
-	let Entry = Map.entry(TerminalID).or_insert_with(Vec::new);
+	let _ = Map.update_or_insert(TerminalID, Vec::new(), |_, Entry, _| {
+		Entry.extend_from_slice(Bytes);
 
-	Entry.extend_from_slice(Bytes);
+		// Drop oldest if over cap. Keep the trailing MAX_BUFFERED_BYTES so
+		// the prompt + most-recent context survive.
+		if Entry.len() > MAX_BUFFERED_BYTES {
+			let DropCount = Entry.len() - MAX_BUFFERED_BYTES;
 
-	// Drop oldest if over cap. Keep the trailing MAX_BUFFERED_BYTES so
-	// the prompt + most-recent context survive.
-	if Entry.len() > MAX_BUFFERED_BYTES {
-		let DropCount = Entry.len() - MAX_BUFFERED_BYTES;
-
-		Entry.drain(..DropCount);
-	}
+			Entry.drain(..DropCount);
+		}
+	});
 }
 
-/// Returns all buffered terminal output for replay — each entry is a
+/// Returns all buffered terminal output for replay - each entry is a
 /// `(terminal_id, bytes)` pair. Called on `sky:replay-events` to
 /// recover output that arrived before SkyBridge's listener was installed.
 pub fn Fn() -> Vec<(u64, Vec<u8>)> {
-	let Map = TerminalOutputBuffer().lock();
-
-	Map.iter().map(|(K, V)| (*K, V.clone())).collect()
+	TerminalOutputBuffer()
+		.range_cloned::<u64, _>(..)
+		.collect()
 }
 
 pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
-	let mut Map = TerminalOutputBuffer().lock();
-
-	Map.remove(&TerminalID);
+	TerminalOutputBuffer().remove(&TerminalID);
 }
 
 // TODO: terminal profiles + env var management, resize handling (PtySize),
