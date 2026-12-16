@@ -40,6 +40,7 @@
 //! via `WebviewWindow::eval_with_callback`. Cocoon-targeted requests are
 //! HTTP-forwarded to the Cocoon DebugServer when present, transparently.
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	io::{self, BufRead, BufReader, Read, Write},
@@ -551,17 +552,15 @@ fn eval_js(
 
 	let (tx, rx) = std::sync::mpsc::sync_channel(1);
 
-	window
-		.eval_with_callback(js.to_string(), move |result| {
-			let _ = tx.send(result);
-		})
-		.map_err(|e| e.to_string())?;
+	T!(window.eval_with_callback(js.to_string(), move |result| {
+		let _ = tx.send(result);
+	}) |> Text)?;
 
 	let result_str = rx
 		.recv_timeout(Duration::from_secs(5))
 		.map_err(|_| "timeout waiting for eval result".to_string())?;
 
-	serde_json::from_str(&result_str).map_err(|e| e.to_string())
+	T!(serde_json::from_str(&result_str) |> Text)
 }
 
 /// Best-effort forward to the Cocoon DebugServer over loopback.

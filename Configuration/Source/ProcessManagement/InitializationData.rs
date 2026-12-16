@@ -132,6 +132,7 @@
 //! - [`ConstructExtensionHostInitializationData`]: Build IExtensionHostInitData
 //!   for Cocoon
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	env,
@@ -454,7 +455,7 @@ pub async fn ConstructSandboxConfiguration(
 
 		"versions": Versions,
 
-		"execPath": env::current_exe().unwrap_or_default().to_string_lossy(),
+		"execPath": T!(env::current_exe() |> Default).to_string_lossy(),
 
 		// Plain OS paths for all home/data/tmp/backup.
 		// VS Code wraps these in `URI.file(path)` and `path.join(path, ...)`;
@@ -492,9 +493,9 @@ pub async fn ConstructSandboxConfiguration(
 		// token count inside this json! call.
 		"productConfiguration": ProductConfig,
 
-		"resourcesPath": PathResolver.resource_dir().unwrap_or_default().to_string_lossy(),
+		"resourcesPath": T!(PathResolver.resource_dir() |> Default).to_string_lossy(),
 
-		"VSCODE_CWD": env::current_dir().unwrap_or_default().to_string_lossy(),
+		"VSCODE_CWD": T!(env::current_dir() |> Default).to_string_lossy(),
 
 		// Pre-built outside json! to avoid macro recursion limit (see above).
 		"profiles": ProfilesSection,
@@ -614,10 +615,10 @@ pub async fn ConstructExtensionHostInitializationData(
 			//      bundle, raw-binary launch from inside the bundle tree).
 			//   2. `Element/Mountain/Target/<profile>/<bin>` →
 			//      `Element/Sky/Target/` (monorepo dev / raw release).
-			let ExeDir = std::env::current_exe()
+			let ExeDir = T!(std::env::current_exe()
 				.ok()
 				.and_then(|P| P.parent().map(|D| D.to_path_buf()))
-				.unwrap_or_default();
+				|> Default);
 
 			let BundleResources = ExeDir.join("../Resources");
 

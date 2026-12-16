@@ -19,6 +19,7 @@
 //! - `vs/workbench/services/workspace/browser/workspaceService.ts`
 //! - `vs/platform/workspace/common/workspace.ts`
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -496,7 +497,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 				WaitNotify.notified().await;
 
-				return Ok(FindFilesCacheGet(&CacheKey).unwrap_or_default());
+				return Ok(T!(FindFilesCacheGet(&CacheKey) |> Default));
 			},
 
 			SingleFlightRole::Leader(N) => N,
@@ -767,7 +768,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 		let mut AnyFailure = false;
 
 		for (DocumentURIValue, TextEdits) in Edits {
-			let URIString = DocumentURIValue
+			let URIString = T!(DocumentURIValue
 				.as_str()
 				.map(String::from)
 				.or_else(|| {
@@ -776,7 +777,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 						.and_then(Value::as_str)
 						.map(String::from)
 				})
-				.unwrap_or_default();
+				|> Default);
 
 			if URIString.is_empty() {
 				dev_log!(

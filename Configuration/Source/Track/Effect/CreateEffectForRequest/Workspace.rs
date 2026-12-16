@@ -29,6 +29,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -63,7 +64,7 @@ pub fn CreateEffect<R:Runtime>(
 				// ran, racing listeners that
 				// expected post-apply state.
 				let Payload = if Parameters.is_array() {
-					Parameters.get(0).cloned().unwrap_or_default()
+					T!(Valued(Parameters, 0))
 				} else {
 					Parameters.clone()
 				};
@@ -165,7 +166,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let Payload = array_unwrap(&Parameters);
 
-				let Additions:Vec<(String, String)> = Payload
+				let Additions:Vec<(String, String)> = T!(Payload
 					.get("additions")
 					.and_then(Value::as_array)
 					.map(|Array| {
@@ -191,9 +192,9 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							.collect()
 					})
-					.unwrap_or_default();
+					|> Default);
 
-				let Removals:Vec<String> = Payload
+				let Removals:Vec<String> = T!(Payload
 					.get("removals")
 					.and_then(Value::as_array)
 					.map(|Array| {
@@ -211,7 +212,7 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							.collect()
 					})
-					.unwrap_or_default();
+					|> Default);
 
 				let Workspace =
 					&run_time.Environment.ApplicationState.Workspace;

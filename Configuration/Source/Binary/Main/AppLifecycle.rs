@@ -65,6 +65,7 @@
 //! - Setup timeout handling
 //! - Setup rollback mechanism on failure
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use tauri::Manager;
@@ -394,11 +395,11 @@ pub fn AppLifecycleSetup(
 	let DirsReady = {
 		let PathResolver = app.path();
 
-		let AppDataDir = PathResolver.app_data_dir().unwrap_or_default();
+		let AppDataDir = T!(PathResolver.app_data_dir() |> Default);
 
-		let LogDir = PathResolver.app_log_dir().unwrap_or_default();
+		let LogDir = T!(PathResolver.app_log_dir() |> Default);
 
-		let HomeDir = PathResolver.home_dir().unwrap_or_default();
+		let HomeDir = T!(PathResolver.home_dir() |> Default);
 
 		// Set the canonical userdata base so WindServiceHandlers resolves
 		// /User/... paths to the real Tauri app_data_dir (not hardcoded
@@ -423,10 +424,10 @@ pub fn AppLifecycleSetup(
 			.ok()
 			.filter(|P| !P.as_os_str().is_empty() && P.exists())
 			.unwrap_or_else(|| {
-				let ExeParent = std::env::current_exe()
+				let ExeParent = T!(std::env::current_exe()
 					.ok()
 					.and_then(|Exe| Exe.parent().map(|P| P.to_path_buf()))
-					.unwrap_or_default();
+					|> Default);
 
 				// `.app/Contents/MacOS/<bin>` → `Contents/Resources/`
 				let BundleResources = ExeParent.join("../Resources");

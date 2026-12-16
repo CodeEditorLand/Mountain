@@ -40,6 +40,7 @@
 //! - `vs/platform/search/common/search.ts`
 //! - `vs/platform/search/common/fileSearch.ts`
 
+use FactoryMacro::T;
 use std::{
 	io,
 	path::PathBuf,
@@ -418,7 +419,7 @@ impl Search::Provider::Trait for MountainEnvironment {
 		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
 
 		let Options:TextSearchOptions =
-			serde_json::from_value(OptionsValue).unwrap_or_default();
+			T!(serde_json::from_value(OptionsValue) |> Default);
 
 		dev_log!(
 			"search",
@@ -453,16 +454,12 @@ impl Search::Provider::Trait for MountainEnvironment {
 
 		// Pre-compile include/exclude glob patterns so the walker can
 		// filter files cheaply without regex overhead per-entry.
-		let IncludePatterns:Vec<GlobMatcher> = Options
-			.include
-			.unwrap_or_default()
+		let IncludePatterns:Vec<GlobMatcher> = T!(Options.include |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
 
-		let ExcludePatterns:Vec<GlobMatcher> = Options
-			.exclude
-			.unwrap_or_default()
+		let ExcludePatterns:Vec<GlobMatcher> = T!(Options.exclude |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();

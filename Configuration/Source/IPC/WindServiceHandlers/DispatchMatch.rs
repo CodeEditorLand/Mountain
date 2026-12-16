@@ -17,6 +17,7 @@
 // external callers must spell the full path
 // (`WindServiceHandlers::Utilities::foo`).
 
+use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use CommonLibrary::{
@@ -1043,10 +1044,10 @@ pub async fn mountain_ipc_invoke(
 					},
 
 					false => {
-						Arguments
+						T!(Arguments
 							.first()
 							.and_then(|V| V.as_str().map(str::to_owned))
-							.unwrap_or_default()
+							|> Default)
 					},
 				};
 
@@ -1343,8 +1344,7 @@ pub async fn mountain_ipc_invoke(
 							.iter()
 							.skip(2)
 							.map(|V| {
-								let S = serde_json::to_string(V)
-									.unwrap_or_default();
+								let S = T!(serde_json::to_string(V) |> Default);
 
 								// Char-aware truncation - JSON-encoded
 								// values may
@@ -1827,11 +1827,11 @@ pub async fn mountain_ipc_invoke(
 					.await
 				{
 					Ok(Response) => {
-						let Paths = Response
+						let Paths = T!(Response
 							.get("filePaths")
 							.and_then(|V| V.as_array())
 							.cloned()
-							.unwrap_or_default();
+							|> Default);
 
 						Ok(Value::Array(Paths))
 					},
@@ -2046,8 +2046,7 @@ pub async fn mountain_ipc_invoke(
 
 			"process:getExecPath" => {
 				Ok(json!(
-					std::env::current_exe()
-						.unwrap_or_default()
+					T!(std::env::current_exe() |> Default)
 						.to_string_lossy()
 						.into_owned()
 				))

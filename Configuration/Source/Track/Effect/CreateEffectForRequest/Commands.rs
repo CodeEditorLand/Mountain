@@ -21,6 +21,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -72,12 +73,7 @@ pub fn CreateEffect<R:Runtime>(
 							.to_string();
 
 						let A =
-							Object.get("args").cloned().unwrap_or_else(|| {
-								Object
-									.get("arguments")
-									.cloned()
-									.unwrap_or_default()
-							});
+							T!(Object.get("args").cloned() |> Or(T!(Valued(Object, "arguments"))));
 
 						(ID, A)
 					},
@@ -95,10 +91,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let FallbackArgs = args.clone();
 
-				match command_executor
-					.ExecuteCommand(command_id, args)
-					.await
-					.map_err(|e| e.to_string())
+				match T!(command_executor.ExecuteCommand(command_id, args).await |> Text)
 				{
 					Err(E) if IsCommandNotFound(&E) => {
 						dev_log!(
@@ -138,10 +131,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let BroadcastArgs = args.clone();
 
-				let ExecResult = command_executor
-					.ExecuteCommand(command_id, args)
-					.await
-					.map_err(|e| e.to_string());
+				let ExecResult =
+					T!(command_executor.ExecuteCommand(command_id, args).await |> Text);
 
 				// Palette-invoked extension commands: when the id never made
 				// it into Mountain's registry (lost/raced `registerCommand`
@@ -211,11 +202,11 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				provider
+				T!(provider
 					.GetAllCommands()
 					.await
 					.map(|cmds| json!(cmds))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
