@@ -4,10 +4,8 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64;
-
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Port = arg_u64(&Arguments, 0) as u16;
+	let Port = Factory::T!(Numbered(Arguments, 0, 0)) as u16;
 
 	if Port == 0 {
 		Ok(json!(false))

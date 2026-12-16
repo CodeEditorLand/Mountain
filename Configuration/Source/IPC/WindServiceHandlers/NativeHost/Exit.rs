@@ -6,17 +6,16 @@
 use serde_json::Value;
 use tauri::AppHandle;
 
-use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_i64,
-	dev_log,
-};
+use crate::{dev_log};
+
+use crate::Lexeme::M;
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Code = arg_i64(&Arguments, 0) as i32;
+	let Code = M!(Int(Arguments, 0, 0)) as i32;
 
 	dev_log!("lifecycle", "nativeHost:exit code={}", Code);
 

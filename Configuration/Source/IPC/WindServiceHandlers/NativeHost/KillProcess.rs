@@ -5,13 +5,10 @@
 
 use serde_json::Value;
 
-use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64,
-	dev_log,
-};
+use crate::{dev_log};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let PID = arg_u64(&Arguments, 0) as u32;
+	let PID = Factory::T!(Numbered(Arguments, 0, 0)) as u32;
 
 	if PID == 0 {
 		return Ok(Value::Null);

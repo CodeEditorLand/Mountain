@@ -9,14 +9,11 @@ use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 use serde_json::{Value, json};
 
-use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
-	dev_log,
-};
+use crate::{dev_log};
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Ciphertext = arg_string(&Arguments, 0);
+	let Ciphertext = Factory::T!(Owned(Arguments, 0, ""));
 
 	if Ciphertext.is_empty() {
 		return Ok(json!(""));

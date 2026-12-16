@@ -11,7 +11,6 @@ use CommonLibrary::{
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool_true,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -27,7 +26,7 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Directory path must be a string".to_string())?;
 
-	let recursive = arg_bool_true(&Arguments, 1);
+	let recursive = Factory::T!(Arguments |> Key(1) |> Flagged |> Or(true));
 
 	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 

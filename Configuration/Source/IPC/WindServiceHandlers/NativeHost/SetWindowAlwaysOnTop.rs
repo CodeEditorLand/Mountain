@@ -5,10 +5,7 @@
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool,
-	dev_log,
-};
+use crate::{dev_log};
 
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
@@ -19,7 +16,7 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	let OnTop = arg_bool(Arguments, 0);
+	let OnTop = Factory::T!(Arguments |> Key(0) |> Flagged |> Or(false));
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
