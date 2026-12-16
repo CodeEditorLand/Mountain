@@ -16,6 +16,7 @@ publish.workspace = true
 version = "0.0.1"
 
 [dependencies]
+FactoryMacro = { path = "../../../Shared/Factory/Macro" }
 hex = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
