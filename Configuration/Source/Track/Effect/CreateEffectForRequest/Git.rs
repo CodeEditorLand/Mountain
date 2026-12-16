@@ -13,6 +13,7 @@
 /// matches.
 pub fn Matches(MethodName:&str) -> bool { MethodName == "$gitExec" }
 
+use FactoryMacro::T;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -31,7 +32,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				let (Args, WorkingDir) = match Parameters.as_object() {
 					Some(Object) => {
-						let ArgsVec:Vec<String> = Object
+						let ArgsVec:Vec<String> = T!(Object
 							.get("args")
 							.and_then(Value::as_array)
 							.map(|Array| {
@@ -42,20 +43,20 @@ pub fn CreateEffect<R:Runtime>(
 									})
 									.collect()
 							})
-							.unwrap_or_default();
+							|> Default);
 
-						let RepoPath = Object
+						let RepoPath = T!(Object
 							.get("repository")
 							.or_else(|| Object.get("cwd"))
 							.and_then(Value::as_str)
 							.map(str::to_string)
-							.unwrap_or_default();
+							|> Default);
 
 						(ArgsVec, RepoPath)
 					},
 
 					None => {
-						let ArgsVec:Vec<String> = Parameters
+						let ArgsVec:Vec<String> = T!(Parameters
 							.get(0)
 							.and_then(Value::as_array)
 							.map(|Array| {
@@ -66,20 +67,20 @@ pub fn CreateEffect<R:Runtime>(
 									})
 									.collect()
 							})
-							.unwrap_or_default();
+							|> Default);
 
-						let RepoPath = Parameters
+						let RepoPath = T!(Parameters
 							.get(1)
 							.and_then(Value::as_str)
 							.map(str::to_string)
-							.unwrap_or_default();
+							|> Default);
 
 						(ArgsVec, RepoPath)
 					},
 				};
 
 				let Cwd = if WorkingDir.is_empty() {
-					std::env::current_dir().unwrap_or_default()
+					T!(std::env::current_dir() |> Default)
 				} else {
 					std::path::PathBuf::from(&WorkingDir)
 				};

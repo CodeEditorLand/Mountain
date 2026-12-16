@@ -169,11 +169,11 @@ impl Struct {
 				&self.collaboration_sessions,
 				current_time,
 				|Event, Sessions| {
-					self.runtime
+					T!(self.runtime
 						.Environment
 						.ApplicationHandle
 						.emit(Event, Sessions)
-						.map_err(|e| e.to_string())
+						|> Text)
 				},
 			);
 
@@ -296,10 +296,7 @@ impl Struct {
 				if !session.participants.contains(&participant) {
 					session.participants.push(participant);
 
-					session.last_activity = SystemTime::now()
-						.duration_since(SystemTime::UNIX_EPOCH)
-						.unwrap_or_default()
-						.as_secs();
+					session.last_activity = T!(Since(SystemTime::now()));
 
 					dev_log!(
 						"lifecycle",
@@ -324,8 +321,7 @@ impl Struct {
 
 		processing_time_ms:u64,
 	) {
-		let mut stats =
-			self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
+		let mut stats = T!(Locked(self.performance_stats));
 
 		if sent {
 			stats.total_messages_sent += 1;
@@ -343,8 +339,7 @@ impl Struct {
 	}
 
 	pub async fn record_error(&self) {
-		let mut stats =
-			self.performance_stats.lock().unwrap_or_else(|e| e.into_inner());
+		let mut stats = T!(Locked(self.performance_stats));
 
 		stats.error_count += 1;
 	}
@@ -356,8 +351,7 @@ impl Struct {
 	}
 
 	pub async fn get_cache_stats(&self) -> Result<MessageCache, String> {
-		let cache =
-			self.message_cache.lock().unwrap_or_else(|e| e.into_inner());
+		let cache = T!(Locked(self.message_cache));
 
 		Ok(cache.clone())
 	}
@@ -413,8 +407,7 @@ fn PublishActiveSessions<F>(
 where
 	F: Fn(&str, &[CollaborationSession]) -> Result<(), String>, {
 	let (Active, Count):(Vec<CollaborationSession>, usize) = {
-		let mut SessionsGuard =
-			Sessions.lock().unwrap_or_else(|e| e.into_inner());
+		let mut SessionsGuard = T!(Locked(Sessions));
 
 		SessionsGuard.retain(|_, Session| {
 			CurrentTime - Session.last_activity < SESSION_IDLE_TIMEOUT_SECS

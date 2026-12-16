@@ -10,6 +10,7 @@
 //! - A report without a server: no handle is an error, not a zeroed report.
 //! - An unbounded ring: the oldest entry is dropped past 100.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 use crate::{
@@ -31,15 +32,12 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 	let Connection = ConnectionStatus {
 		is_connected:Server.get_connection_status()?,
 
-		last_heartbeat:SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs(),
+		last_heartbeat:T!(Since(SystemTime::now())),
 
-		connection_duration:SystemTime::now()
+		connection_duration:T!(SystemTime::now()
 			.duration_since(Reporter.start_time)
-			.unwrap_or_default()
-			.as_secs(),
+			|> Map(|Each| Each.as_secs())
+			|> Default),
 	};
 
 	let Queue = Server.get_queue_size()?;
@@ -56,10 +54,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			message_count:10,
 
-			last_message_time:SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs(),
+			last_message_time:T!(Since(SystemTime::now())),
 
 			average_processing_time_ms:5.0,
 		},
@@ -68,11 +63,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			message_count:5,
 
-			last_message_time:SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs()
-				- 10,
+			last_message_time:T!(Since(SystemTime::now())) - 10,
 
 			average_processing_time_ms:15.0,
 		},
@@ -86,16 +77,16 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		},
 	};
 
-	let Uptime = SystemTime::now()
+	let Uptime = T!(SystemTime::now()
 		.duration_since(Reporter.start_time)
-		.unwrap_or_default()
-		.as_secs();
+		|> Map(|Each| Each.as_secs())
+		|> Default);
 
 	let Report = IPCStatusReport {
-		timestamp:SystemTime::now()
+		timestamp:T!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis() as u64,
+			|> Map(|Each| Each.as_millis() as u64)
+			|> Default),
 
 		connection_status:Connection,
 

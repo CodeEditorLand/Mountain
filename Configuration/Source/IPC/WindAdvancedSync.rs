@@ -276,6 +276,7 @@
 //! - **Sync Prioritization:** Prioritize active documents
 //! - **Offline Sync Support:** Queue changes when offline
 
+use FactoryMacro::T;
 use std::{
 	collections::HashMap,
 	sync::{Arc, Mutex},
@@ -570,7 +571,7 @@ impl WindAdvancedSync {
 
 	/// Get pending document changes
 	async fn get_pending_changes(&self) -> Vec<DocumentChange> {
-		let sync = self.document_sync.lock().unwrap_or_else(|e| e.into_inner());
+		let sync = T!(Locked(self.document_sync));
 
 		sync.pending_changes.values().flatten().cloned().collect()
 	}
@@ -598,7 +599,7 @@ impl WindAdvancedSync {
 
 	/// Get UI state
 	async fn get_ui_state(&self) -> UIStateSynchronization {
-		let sync = self.ui_state_sync.lock().unwrap_or_else(|e| e.into_inner());
+		let sync = T!(Locked(self.ui_state_sync));
 
 		sync.clone()
 	}
@@ -610,7 +611,7 @@ impl WindAdvancedSync {
 		ui_state:UIStateSynchronization,
 	) -> Result<(), String> {
 		let mut sync =
-			self.ui_state_sync.lock().unwrap_or_else(|e| e.into_inner());
+			T!(Locked(self.ui_state_sync));
 
 		*sync = ui_state;
 
@@ -625,7 +626,7 @@ impl WindAdvancedSync {
 	/// Get pending updates
 	async fn get_pending_updates(&self) -> Vec<RealTimeUpdate> {
 		let mut updates =
-			self.real_time_updates.lock().unwrap_or_else(|e| e.into_inner());
+			T!(Locked(self.real_time_updates));
 
 		let pending = updates.UpdateQueue.clone();
 
@@ -652,17 +653,14 @@ impl WindAdvancedSync {
 		file_path:String,
 	) -> Result<(), String> {
 		let mut sync =
-			self.document_sync.lock().unwrap_or_else(|e| e.into_inner());
+			T!(Locked(self.document_sync));
 
 		let document = SynchronizedDocument {
 			document_id:document_id.clone(),
 
 			file_path,
 
-			last_modified:SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_secs(),
+			last_modified:T!(Since(SystemTime::now())),
 
 			content_hash:"".to_string(),
 
@@ -687,7 +685,7 @@ impl WindAdvancedSync {
 		subscriber:String,
 	) -> Result<(), String> {
 		let mut updates =
-			self.real_time_updates.lock().unwrap_or_else(|e| e.into_inner());
+			T!(Locked(self.real_time_updates));
 
 		let target_clone = target.clone();
 
@@ -709,14 +707,11 @@ impl WindAdvancedSync {
 		update:RealTimeUpdate,
 	) -> Result<(), String> {
 		let mut updates =
-			self.real_time_updates.lock().unwrap_or_else(|e| e.into_inner());
+			T!(Locked(self.real_time_updates));
 
 		updates.UpdateQueue.push(update);
 
-		updates.LastBroadcast = SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs();
+		updates.LastBroadcast = T!(Since(SystemTime::now()));
 
 		dev_log!("ipc", "[WindAdvancedSync] Update queued");
 
@@ -725,7 +720,7 @@ impl WindAdvancedSync {
 
 	/// Get sync status
 	pub async fn get_sync_status(&self) -> SyncStatus {
-		let sync = self.document_sync.lock().unwrap_or_else(|e| e.into_inner());
+		let sync = T!(Locked(self.document_sync));
 
 		sync.sync_status.clone()
 	}

@@ -13,6 +13,7 @@
 //! to `.vsix` and on `openFile + multiSelections` so the user can pick
 //! multiple archives at once.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::AppHandle;
 
@@ -41,16 +42,16 @@ pub async fn Fn(
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	let Properties:Vec<String> = Options
-		.get("properties")
-		.and_then(Value::as_array)
-		.map(|Array| {
+	let Properties:Vec<String> = T!(Options
+		|> Key("properties")
+		|> Listed
+		|> Map(|Array| {
 			Array
 				.iter()
 				.filter_map(|V| V.as_str().map(str::to_string))
 				.collect()
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	let IsFolder = Properties.iter().any(|P| P == "openDirectory");
 
@@ -95,30 +96,30 @@ pub async fn Fn(
 
 		if IsFolder {
 			if IsMultiple {
-				Builder
+				T!(Builder
 					.blocking_pick_folders()
-					.unwrap_or_default()
+					|> Default)
 					.into_iter()
 					.map(|P| P.to_string())
 					.collect()
 			} else {
-				Builder
+				T!(Builder
 					.blocking_pick_folder()
 					.map(|P| vec![P.to_string()])
-					.unwrap_or_default()
+					|> Default)
 			}
 		} else if IsMultiple {
-			Builder
+			T!(Builder
 				.blocking_pick_files()
-				.unwrap_or_default()
+				|> Default)
 				.into_iter()
 				.map(|P| P.to_string())
 				.collect()
 		} else {
-			Builder
+			T!(Builder
 				.blocking_pick_file()
 				.map(|P| vec![P.to_string()])
-				.unwrap_or_default()
+				|> Default)
 		}
 	})
 	.await
