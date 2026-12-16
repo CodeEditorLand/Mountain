@@ -107,11 +107,7 @@ impl ServiceRegistry {
 	pub fn new() -> Self {
 		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry");
 
-		Self {
-			services:Arc::new(BBTreeMap::new()),
-
-			cert_manager:None,
-		}
+		Self { services:Arc::new(BBTreeMap::new()), cert_manager:None }
 	}
 
 	/// Create a new ServiceRegistry instance with TLS support
@@ -258,8 +254,8 @@ impl ServiceRegistry {
 		if self.services.contains_key(&name) {
 			dev_log!(
 				"lifecycle",
-				"warn: [ServiceRegistry] Service {} already \
-				 registered, overwriting",
+				"warn: [ServiceRegistry] Service {} already registered, \
+				 overwriting",
 				name
 			);
 		}
@@ -300,11 +296,7 @@ impl ServiceRegistry {
 		let service = self.services.get_cloned(name);
 
 		if service.is_some() {
-			dev_log!(
-				"lifecycle",
-				"[ServiceRegistry] Service {} found",
-				name
-			);
+			dev_log!("lifecycle", "[ServiceRegistry] Service {} found", name);
 		} else {
 			dev_log!(
 				"lifecycle",

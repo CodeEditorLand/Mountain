@@ -13,7 +13,10 @@
 use serde_json::{Value, json};
 use tauri::Emitter;
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{
+	ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO,
+	Environment::MountainEnvironment::MountainEnvironment,
+};
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = Params
@@ -64,14 +67,16 @@ pub(super) fn RecordAppend(
 		false => {},
 	}
 
-	let mut Channels = Environment
+	let _ = Environment
 		.ApplicationState
 		.Feature
 		.OutputChannels
 		.OutputChannels
-		.lock();
-
-	let Entry = Channels.entry(Channel.to_string()).or_default();
-
-	let _ = Entry.Append(Text);
+		.update_or_insert(
+			Channel.to_string(),
+			OutputChannelStateDTO::default(),
+			|_, Entry, _| {
+				let _ = Entry.Append(Text);
+			},
+		);
 }

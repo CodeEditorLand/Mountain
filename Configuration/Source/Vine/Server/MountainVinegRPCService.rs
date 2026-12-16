@@ -1864,7 +1864,8 @@ impl MountainService for MountainVinegRPCService {
 			RequestIdentifierToCancel
 		);
 
-		let cancel_token = self.ActiveOperations.get_cloned(&RequestIdentifierToCancel);
+		let cancel_token =
+			self.ActiveOperations.get_cloned(&RequestIdentifierToCancel);
 
 		match cancel_token {
 			Some(token) => {

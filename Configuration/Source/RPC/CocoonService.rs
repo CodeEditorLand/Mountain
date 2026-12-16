@@ -317,8 +317,7 @@ pub struct CocoonServiceImpl {
 
 	/// ActiveOperations - Registry of active operations keyed by request ID,
 	/// each with a cancellation token for operation cancellation.
-	ActiveOperations:
-		Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
+	ActiveOperations:Arc<BBTreeMap<u64, tokio_util::sync::CancellationToken>>,
 }
 
 impl CocoonServiceImpl {
@@ -332,11 +331,7 @@ impl CocoonServiceImpl {
 	pub fn new(environment:Arc<MountainEnvironment>) -> Self {
 		dev_log!("cocoon", "[CocoonService] New instance created");
 
-		Self {
-			environment,
-
-			ActiveOperations:Arc::new(BBTreeMap::new()),
-		}
+		Self { environment, ActiveOperations:Arc::new(BBTreeMap::new()) }
 	}
 
 	/// Registers an operation for potential cancellation.

@@ -8,9 +8,9 @@
 //! listener that re-enters `ActiveTreeViews` would otherwise deadlock against
 //! the helper's own guard.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// The shared tree-view map owned by `TreeViewState`.
-type TreeViewsState = Arc<Mutex<HashMap<String, TreeViewStateDTO>>>;
+type TreeViewsState = Arc<BBTreeMap<String, TreeViewStateDTO>>;
 
 /// Persists the current state of a tree view.
 /// Saves the expansion, selection, and other state for later restoration.
@@ -37,20 +37,20 @@ pub(super) async fn persist_tree_view_state(
 		view_identifier
 	);
 
-	let tree_views =
-		env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
-
-	let state = tree_views.get(&view_identifier).map(|view| {
-		json!({
-			"ViewIdentifier": view_identifier,
-			"Title": view.Title,
-			"Description": view.Description,
-			"CanSelectMany": view.CanSelectMany,
-			"Message": view.Message,
-			"HasHandleDrag": view.HasHandleDrag,
-			"HasHandleDrop": view.HasHandleDrop,
-		})
-	});
+	let state = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.read(
+		&view_identifier,
+		|_, view| {
+			json!({
+				"ViewIdentifier": view_identifier,
+				"Title": view.Title,
+				"Description": view.Description,
+				"CanSelectMany": view.CanSelectMany,
+				"Message": view.Message,
+				"HasHandleDrag": view.HasHandleDrag,
+				"HasHandleDrop": view.HasHandleDrop,
+			})
+		},
+	);
 
 	state.ok_or(Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,
@@ -97,44 +97,37 @@ fn RestoreTreeViewState<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = {
-		let mut TreeViewsGuard = TreeViews.lock();
+	let Payload:Option<Value> =
+		TreeViews.update(ViewIdentifier, |_, ViewState| {
+			match StateValue.get("Title").and_then(|V| V.as_str()) {
+				Some(Title) => {
+					ViewState.Title = Some(Title.to_string());
+				},
 
-		match TreeViewsGuard.get_mut(ViewIdentifier) {
-			Some(ViewState) => {
-				match StateValue.get("Title").and_then(|V| V.as_str()) {
-					Some(Title) => {
-						ViewState.Title = Some(Title.to_string());
-					},
+				None => {},
+			}
 
-					None => {},
-				}
+			match StateValue.get("Description").and_then(|V| V.as_str()) {
+				Some(Description) => {
+					ViewState.Description = Some(Description.to_string());
+				},
 
-				match StateValue.get("Description").and_then(|V| V.as_str()) {
-					Some(Description) => {
-						ViewState.Description = Some(Description.to_string());
-					},
+				None => {},
+			}
 
-					None => {},
-				}
+			// Restore additional UI state properties from the persisted
+			// StateValue:
+			// - expansion state (which nodes are open)
+			// - scroll position (viewport position)
+			// - column widths (for detail views)
+			// - sorting order
+			// - provider-specific state extensions
 
-				// Restore additional UI state properties from the persisted
-				// StateValue:
-				// - expansion state (which nodes are open)
-				// - scroll position (viewport position)
-				// - column widths (for detail views)
-				// - sorting order
-				// - provider-specific state extensions
-
-				Some(json!({
-					"viewId": ViewIdentifier,
-					"state": StateValue,
-				}))
-			},
-
-			None => None,
-		}
-	};
+			json!({
+				"viewId": ViewIdentifier,
+				"state": StateValue,
+			})
+		});
 
 	match Payload {
 		Some(Payload) => {
@@ -154,9 +147,9 @@ where
 #[cfg(test)]
 mod Test {
 
-	use std::{collections::HashMap, sync::Arc, time::Duration};
+	use std::{sync::Arc, time::Duration};
 
-	use parking_lot::Mutex;
+	use bbtree::BBTreeMap;
 	use serde_json::{Value, json};
 
 	use super::{RestoreTreeViewState, TreeViewsState};
@@ -177,7 +170,11 @@ mod Test {
 		)
 		.expect("tree view DTO");
 
-		Arc::new(Mutex::new(HashMap::from([("explorer".to_string(), View)])))
+		let Views = Arc::new(BBTreeMap::new());
+
+		let _ = Views.insert("explorer".to_string(), View);
+
+		Views
 	}
 
 	/// `TreeViewRestoreState` reaches the tree-view provider, which re-reads
@@ -200,9 +197,7 @@ mod Test {
 				"explorer",
 				&json!({ "Title": "Explorer", "Description": "Files" }),
 				|_Event, _Payload:Value| {
-					let Reentered = ListenerViews.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerViews.contains_key("explorer");
 
 					Ok(())
 				},
@@ -218,12 +213,13 @@ mod Test {
 
 		assert!(Restored);
 
-		let Views = Observer.lock();
+		let Title = Observer.read("explorer", |_, View| View.Title.clone());
 
-		let View = Views.get("explorer").expect("view retained");
+		let Description =
+			Observer.read("explorer", |_, View| View.Description.clone());
 
-		assert_eq!(View.Title.as_deref(), Some("Explorer"));
+		assert_eq!(Title.flatten().as_deref(), Some("Explorer"));
 
-		assert_eq!(View.Description.as_deref(), Some("Files"));
+		assert_eq!(Description.flatten().as_deref(), Some("Files"));
 	}
 }

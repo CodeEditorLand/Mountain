@@ -803,9 +803,6 @@ pub fn RegisterNativeCommands(
 	// actual validation checks.
 
 	// --- Tree View Provider Registration ---
-	let mut TreeViewRegistry =
-		ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
-
 	dev_log!(
 		"commands",
 		"[Bootstrap] Registering native tree view providers..."
@@ -816,7 +813,7 @@ pub fn RegisterNativeCommands(
 	let ExplorerProvider =
 		Arc::new(FileExplorerViewProvider::New(AppHandle.clone()));
 
-	TreeViewRegistry.insert(
+	let _ = ApplicationState.Feature.TreeViews.ActiveTreeViews.insert(
 		ExplorerViewID.clone(),
 		TreeViewStateDTO {
 			ViewIdentifier:ExplorerViewID,
@@ -844,10 +841,22 @@ pub fn RegisterNativeCommands(
 		},
 	);
 
+	let mut TreeViewRegistry = 0usize;
+
+	let _ = ApplicationState
+		.Feature
+		.TreeViews
+		.ActiveTreeViews
+		.scan::<String, ()>(.., |_, _| {
+			TreeViewRegistry += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
 	dev_log!(
 		"commands",
 		"[Bootstrap] {} native tree view providers registered.",
-		TreeViewRegistry.len()
+		TreeViewRegistry
 	);
 
 	Ok(())

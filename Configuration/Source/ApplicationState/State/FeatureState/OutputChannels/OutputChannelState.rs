@@ -32,7 +32,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO,
@@ -43,7 +43,7 @@ use crate::{
 #[derive(Clone)]
 pub struct OutputChannelState {
 	/// Output channels organized by ID.
-	pub OutputChannels:Arc<Mutex<HashMap<String, OutputChannelStateDTO>>>,
+	pub OutputChannels:Arc<BBTreeMap<String, OutputChannelStateDTO>>,
 }
 
 impl Default for OutputChannelState {
@@ -53,35 +53,31 @@ impl Default for OutputChannelState {
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 
-		Self { OutputChannels:Arc::new(Mutex::new(HashMap::new())) }
+		Self { OutputChannels:Arc::new(BBTreeMap::new()) }
 	}
 }
 
 impl OutputChannelState {
 	/// Gets all output channels.
 	pub fn GetAll(&self) -> HashMap<String, OutputChannelStateDTO> {
-		self.OutputChannels.lock().clone()
+		self.OutputChannels.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets an output channel by its ID.
 	pub fn Get(&self, id:&str) -> Option<OutputChannelStateDTO> {
-		self.OutputChannels.lock().get(id).cloned()
+		self.OutputChannels.read(id, |_, Channel| Channel.clone())
 	}
 
 	/// Adds or updates an output channel.
 	pub fn AddOrUpdate(&self, id:String, channel:OutputChannelStateDTO) {
-		let mut guard = self.OutputChannels.lock();
-
-		guard.insert(id, channel);
+		let _ = self.OutputChannels.insert(id, channel);
 
 		dev_log!("output", "[OutputChannelState] Output channel added/updated");
 	}
 
 	/// Removes an output channel by its ID.
 	pub fn Remove(&self, id:&str) {
-		let mut guard = self.OutputChannels.lock();
-
-		guard.remove(id);
+		self.OutputChannels.remove(id);
 
 		dev_log!(
 			"output",
@@ -92,18 +88,36 @@ impl OutputChannelState {
 
 	/// Clears all output channels.
 	pub fn Clear(&self) {
-		let mut guard = self.OutputChannels.lock();
+		let mut IDs = Vec::new();
 
-		guard.clear();
+		let _ = self.OutputChannels.scan::<String, ()>(.., |ID, _| {
+			IDs.push(ID.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for ID in IDs {
+			self.OutputChannels.remove(&ID);
+		}
 
 		dev_log!("output", "[OutputChannelState] All output channels cleared");
 	}
 
 	/// Gets the count of output channels.
-	pub fn Count(&self) -> usize { self.OutputChannels.lock().len() }
+	pub fn Count(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.OutputChannels.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
 
 	/// Checks if an output channel exists.
 	pub fn Contains(&self, id:&str) -> bool {
-		self.OutputChannels.lock().contains_key(id)
+		self.OutputChannels.contains_key(id)
 	}
 }

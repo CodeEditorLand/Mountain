@@ -31,7 +31,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO,
@@ -42,7 +42,7 @@ use crate::{
 #[derive(Clone)]
 pub struct TreeViewState {
 	/// Active tree views organized by ID.
-	pub ActiveTreeViews:Arc<Mutex<HashMap<String, TreeViewStateDTO>>>,
+	pub ActiveTreeViews:Arc<BBTreeMap<String, TreeViewStateDTO>>,
 }
 
 impl Default for TreeViewState {
@@ -52,68 +52,76 @@ impl Default for TreeViewState {
 			"[TreeViewState] Initializing default tree view state..."
 		);
 
-		Self { ActiveTreeViews:Arc::new(Mutex::new(HashMap::new())) }
+		Self { ActiveTreeViews:Arc::new(BBTreeMap::new()) }
 	}
 }
 
 impl TreeViewState {
 	/// Gets all active tree views.
 	pub fn GetAll(&self) -> HashMap<String, TreeViewStateDTO> {
-		self.ActiveTreeViews.lock().clone()
+		self.ActiveTreeViews.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets a tree view by its ID.
 	pub fn Get(&self, id:&str) -> Option<TreeViewStateDTO> {
-		self.ActiveTreeViews.lock().get(id).cloned()
+		self.ActiveTreeViews.read(id, |_, View| View.clone())
 	}
 
 	/// Adds or updates a tree view.
 	pub fn AddOrUpdate(&self, id:String, tree_view:TreeViewStateDTO) {
-		let mut guard = self.ActiveTreeViews.lock();
-
-		guard.insert(id, tree_view);
+		let _ = self.ActiveTreeViews.insert(id, tree_view);
 
 		dev_log!("extensions", "[TreeViewState] Tree view added/updated");
 	}
 
 	/// Removes a tree view by its ID.
 	pub fn Remove(&self, id:&str) {
-		let mut guard = self.ActiveTreeViews.lock();
-
-		guard.remove(id);
+		self.ActiveTreeViews.remove(id);
 
 		dev_log!("extensions", "[TreeViewState] Tree view removed: {}", id);
 	}
 
 	/// Clears all active tree views.
 	pub fn Clear(&self) {
-		let mut guard = self.ActiveTreeViews.lock();
+		let mut IDs = Vec::new();
 
-		guard.clear();
+		let _ = self.ActiveTreeViews.scan::<String, ()>(.., |ID, _| {
+			IDs.push(ID.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for ID in IDs {
+			self.ActiveTreeViews.remove(&ID);
+		}
 
 		dev_log!("extensions", "[TreeViewState] All tree views cleared");
 	}
 
 	/// Gets the count of active tree views.
-	pub fn Count(&self) -> usize { self.ActiveTreeViews.lock().len() }
+	pub fn Count(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.ActiveTreeViews.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
 
 	/// Checks if a tree view exists.
 	pub fn Contains(&self, id:&str) -> bool {
-		self.ActiveTreeViews.lock().contains_key(id)
+		self.ActiveTreeViews.contains_key(id)
 	}
 
 	/// Updates the visibility state for a tree view by ID.
 	/// Creates a minimal entry if the view is not yet registered.
 	pub fn SetVisible(&self, id:&str, visible:bool) {
-		let mut guard = self.ActiveTreeViews.lock();
-
-		match guard.get_mut(id) {
-			Some(entry) => {
-				entry.IsVisible = visible;
-			},
-
-			None => {},
-		}
+		self.ActiveTreeViews.update(id, |_, entry| {
+			entry.IsVisible = visible;
+		});
 
 		dev_log!(
 			"extensions",

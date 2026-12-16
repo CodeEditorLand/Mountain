@@ -31,29 +31,27 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Terminals = RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.Terminals
-		.ActiveTerminals
-		.lock();
-
 	let NowMs = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|D| D.as_millis() as u64)
 		.unwrap_or(0);
 
-	let Serialized:Vec<Value> = Terminals
-		.iter()
-		.filter_map(|(TerminalID, ArcState)| {
+	let mut Serialized:Vec<Value> = Vec::new();
+
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Terminals
+		.ActiveTerminals
+		.scan::<u64, ()>(.., |TerminalID, ArcState| {
 			let State = ArcState.lock();
 
 			let Cwd = State.GetWorkingDirectory();
 
 			let PID = State.OSProcessIdentifier.unwrap_or(0) as u64;
 
-			Some(json!({
+			Serialized.push(json!({
 				"id": TerminalID,
 				"shellLaunchConfig": {
 					"name":       State.Name,
@@ -73,9 +71,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 				// output replay buffer separately via `sky:replay-events`.
 				"replayEvent": { "events": [] },
 				"timestamp": NowMs,
-			}))
-		})
-		.collect();
+			}));
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 	Ok(Value::Array(Serialized))
 }

@@ -19,17 +19,19 @@ impl ApplicationRunTime {
 		let Capability:Arc<dyn Terminal::Provider::Trait> =
 			self.Environment.Require();
 
-		let TerminalIdentifiers:Vec<u64> = {
-			let TerminalsGuard = self
-				.Environment
-				.ApplicationState
-				.Feature
-				.Terminals
-				.ActiveTerminals
-				.lock();
+		let mut TerminalIdentifiers:Vec<u64> = Vec::new();
 
-			TerminalsGuard.keys().cloned().collect()
-		};
+		let _ = self
+			.Environment
+			.ApplicationState
+			.Feature
+			.Terminals
+			.ActiveTerminals
+			.scan::<u64, ()>(.., |Identifier, _| {
+				TerminalIdentifiers.push(*Identifier);
+
+				std::ops::ControlFlow::Continue(())
+			});
 
 		let mut DisposalErrors:Vec<String> = Vec::new();
 

@@ -39,6 +39,7 @@ use std::{
 	},
 };
 
+use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{
@@ -70,7 +71,7 @@ pub struct AutoReplyRule {
 #[derive(Clone)]
 pub struct TerminalState {
 	/// Active terminals organized by ID.
-	pub ActiveTerminals:Arc<Mutex<HashMap<u64, Arc<Mutex<TerminalStateDTO>>>>>,
+	pub ActiveTerminals:Arc<BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>>,
 
 	/// Counter for generating unique terminal identifiers.
 	pub NextTerminalIdentifier:Arc<AtomicU64>,
@@ -79,7 +80,7 @@ pub struct TerminalState {
 	/// Populated by `localPty:reviveTerminalProcesses`; consumed by
 	/// `localPty:getRevivedPtyNewID`. Each entry is popped on first
 	/// read so the map stays small across reloads.
-	pub RevivedIDMap:Arc<Mutex<HashMap<u64, u64>>>,
+	pub RevivedIDMap:Arc<BBTreeMap<u64, u64>>,
 
 	/// Auto-reply rules installed via `localPty:installAutoReply`.
 	/// Shared across all terminals for the session. The PTY output
@@ -96,11 +97,11 @@ impl Default for TerminalState {
 		);
 
 		Self {
-			ActiveTerminals:Arc::new(Mutex::new(HashMap::new())),
+			ActiveTerminals:Arc::new(BBTreeMap::new()),
 
 			NextTerminalIdentifier:Arc::new(AtomicU64::new(1)),
 
-			RevivedIDMap:Arc::new(Mutex::new(HashMap::new())),
+			RevivedIDMap:Arc::new(BBTreeMap::new()),
 
 			AutoReplies:Arc::new(Mutex::new(Vec::new())),
 		}
@@ -115,41 +116,32 @@ impl TerminalState {
 
 	/// Gets all active terminals.
 	pub fn GetAll(&self) -> HashMap<u64, TerminalStateDTO> {
-		let guard = self.ActiveTerminals.lock();
+		let mut Result = HashMap::new();
 
-		guard
-			.iter()
-			.filter_map(|(id, arc)| {
-				let dto_guard = arc.lock();
+		let _ = self.ActiveTerminals.scan::<u64, ()>(.., |ID, Terminal| {
+			let DTO = Terminal.lock().clone();
 
-				Some((*id, (*dto_guard).clone()))
-			})
-			.collect()
+			Result.insert(*ID, DTO);
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Result
 	}
 
 	/// Gets a terminal by its ID.
 	pub fn Get(&self, id:u64) -> Option<TerminalStateDTO> {
-		let guard = self.ActiveTerminals.lock();
-
-		guard.get(&id).and_then(|arc| {
-			let dto_guard = arc.lock();
-
-			Some((*dto_guard).clone())
-		})
+		self.ActiveTerminals.read(&id, |_, Terminal| Terminal.lock().clone())
 	}
 
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
 	pub fn GetArc(&self, id:u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {
-		let guard = self.ActiveTerminals.lock();
-
-		guard.get(&id).cloned()
+		self.ActiveTerminals.read(&id, |_, Terminal| Terminal.clone())
 	}
 
 	/// Adds or updates a terminal.
 	pub fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
-		let mut guard = self.ActiveTerminals.lock();
-
-		guard.insert(id, Arc::new(Mutex::new(terminal)));
+		let _ = self.ActiveTerminals.insert(id, Arc::new(Mutex::new(terminal)));
 
 		dev_log!(
 			"terminal",
@@ -160,9 +152,7 @@ impl TerminalState {
 
 	/// Removes a terminal by its ID.
 	pub fn Remove(&self, id:u64) {
-		let mut guard = self.ActiveTerminals.lock();
-
-		guard.remove(&id);
+		self.ActiveTerminals.remove(&id);
 
 		dev_log!(
 			"terminal",
@@ -173,24 +163,36 @@ impl TerminalState {
 
 	/// Clears all active terminals.
 	pub fn Clear(&self) {
-		let mut guard = self.ActiveTerminals.lock();
+		let mut IDs = Vec::new();
 
-		guard.clear();
+		let _ = self.ActiveTerminals.scan::<u64, ()>(.., |ID, _| {
+			IDs.push(*ID);
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for ID in IDs {
+			self.ActiveTerminals.remove(&ID);
+		}
 
 		dev_log!("terminal", "[TerminalState] All terminals cleared");
 	}
 
 	/// Gets the count of active terminals.
 	pub fn Count(&self) -> usize {
-		let guard = self.ActiveTerminals.lock();
+		let mut Count = 0usize;
 
-		guard.len()
+		let _ = self.ActiveTerminals.scan::<u64, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 
 	/// Checks if a terminal exists.
 	pub fn Contains(&self, id:u64) -> bool {
-		let guard = self.ActiveTerminals.lock();
-
-		guard.contains_key(&id)
+		self.ActiveTerminals.contains_key(&id)
 	}
 }

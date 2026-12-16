@@ -4,10 +4,6 @@
 use super::{Permission, PermissionManager, Role};
 
 pub(crate) async fn Fn(Manager:&PermissionManager) {
-	let mut permissions = Manager.permissions.write().await;
-
-	let mut roles = Manager.roles.write().await;
-
 	// Define standard permissions
 	let standard_permissions = vec![
 		("file.read", "Read file operations"),
@@ -20,7 +16,7 @@ pub(crate) async fn Fn(Manager:&PermissionManager) {
 	];
 
 	for (name, description) in standard_permissions {
-		permissions.insert(
+		let _ = Manager.permissions.insert(
 			name.to_string(),
 			Permission {
 				name:name.to_string(),
@@ -58,7 +54,7 @@ pub(crate) async fn Fn(Manager:&PermissionManager) {
 	];
 
 	for (name, role_permissions) in standard_roles {
-		roles.insert(
+		let _ = Manager.roles.insert(
 			name.to_string(),
 			Role {
 				name:name.to_string(),

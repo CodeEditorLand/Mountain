@@ -25,18 +25,25 @@ pub async fn GetSCMResourceChanges(
 		ProviderIdentifier
 	);
 
-	let resources_map =
-		State.Feature.Markers.SourceControlManagementResources.lock().clone();
-
 	let provider_handle_u32 = ProviderIdentifier.parse::<u32>().unwrap_or(0);
 
-	let ProviderResources:Vec<_> = resources_map
-		.iter()
-		.flat_map(|(_group_id, group_resources)| group_resources.values())
-		.flat_map(|vec_resources| vec_resources.iter())
-		.filter(|r| r.ProviderHandle == provider_handle_u32)
-		.cloned()
-		.collect();
+	let mut ProviderResources = Vec::new();
+
+	let _ = State
+		.Feature
+		.Markers
+		.SourceControlManagementResources
+		.scan::<u32, ()>(.., |_, group_resources| {
+			for vec_resources in group_resources.values() {
+				for r in vec_resources {
+					if r.ProviderHandle == provider_handle_u32 {
+						ProviderResources.push(r.clone());
+					}
+				}
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 	Ok(json!({ "resources": ProviderResources }))
 }

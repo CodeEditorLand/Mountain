@@ -230,8 +230,8 @@ pub fn Admit(
 	if InFlightCount >= INFLIGHT_LIMIT {
 		dev_log!(
 			"ipc",
-			"warn: [Cancellation] in-flight registry reached {} \
-			 entries - clearing to stay bounded",
+			"warn: [Cancellation] in-flight registry reached {} entries - \
+			 clearing to stay bounded",
 			INFLIGHT_LIMIT
 		);
 

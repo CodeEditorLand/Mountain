@@ -12,6 +12,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
 
@@ -38,7 +39,7 @@ pub struct DecorationData {
 /// badges) and a registry of known decoration type keys.
 #[derive(Clone)]
 pub struct DecorationsState {
-	Entries:Arc<Mutex<HashMap<String, Value>>>,
+	Entries:Arc<BBTreeMap<String, Value>>,
 
 	/// P4.6: Track which decoration type keys have been registered so
 	/// setTextEditorDecorations can auto-register unknown types instead
@@ -54,7 +55,7 @@ impl Default for DecorationsState {
 		);
 
 		Self {
-			Entries:Arc::new(Mutex::new(HashMap::new())),
+			Entries:Arc::new(BBTreeMap::new()),
 
 			KnownTypeKeys:Arc::new(
 				Mutex::new(std::collections::HashSet::new()),
@@ -66,14 +67,12 @@ impl Default for DecorationsState {
 impl DecorationsState {
 	/// Return the JSON decoration value for a URI, or `None` when not set.
 	pub fn GetDecoration(&self, URI:&str) -> Option<Value> {
-		self.Entries.lock().get(URI).cloned()
+		self.Entries.read(URI, |_, Decoration| Decoration.clone())
 	}
 
 	/// Store or overwrite the decoration for a URI.
 	pub fn SetDecoration(&self, URI:&str, Decoration:Value) {
-		let mut Guard = self.Entries.lock();
-
-		Guard.insert(URI.to_owned(), Decoration);
+		let _ = self.Entries.insert(URI.to_owned(), Decoration);
 
 		dev_log!(
 			"decorations",
@@ -84,9 +83,7 @@ impl DecorationsState {
 
 	/// Remove the decoration for a URI.
 	pub fn ClearDecoration(&self, URI:&str) {
-		let mut Guard = self.Entries.lock();
-
-		Guard.remove(URI);
+		self.Entries.remove(URI);
 
 		dev_log!(
 			"decorations",
@@ -97,7 +94,7 @@ impl DecorationsState {
 
 	/// Return all stored decorations as a cloned map.
 	pub fn GetAll(&self) -> HashMap<String, Value> {
-		self.Entries.lock().clone()
+		self.Entries.range_cloned::<String, _>(..).collect()
 	}
 
 	/// P4.6: Check if a decoration type key is already registered.

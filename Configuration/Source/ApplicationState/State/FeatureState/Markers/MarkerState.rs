@@ -42,7 +42,7 @@ use std::{
 	},
 };
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 use CommonLibrary::{
 	SourceControlManagement::DTO::{Group, Provider, Resource},
 	StatusBar::DTO::Entry::Struct,
@@ -58,22 +58,22 @@ use crate::{
 pub struct MarkerState {
 	/// Active custom documents organized by ID.
 	pub ActiveCustomDocuments:
-		Arc<Mutex<HashMap<String, CustomDocumentStateDTO>>>,
+		Arc<BBTreeMap<String, CustomDocumentStateDTO>>,
 
 	/// Active status bar items organized by ID.
-	pub ActiveStatusBarItems:Arc<Mutex<HashMap<String, Struct>>>,
+	pub ActiveStatusBarItems:Arc<BBTreeMap<String, Struct>>,
 
 	/// SCM providers organized by handle.
 	pub SourceControlManagementProviders:
-		Arc<Mutex<HashMap<u32, Provider::Struct>>>,
+		Arc<BBTreeMap<u32, Provider::Struct>>,
 
 	/// SCM groups organized by provider handle and group ID.
 	pub SourceControlManagementGroups:
-		Arc<Mutex<HashMap<u32, HashMap<String, Group::Struct>>>>,
+		Arc<BBTreeMap<u32, HashMap<String, Group::Struct>>>,
 
 	/// SCM resources organized by provider handle and group ID.
 	pub SourceControlManagementResources:
-		Arc<Mutex<HashMap<u32, HashMap<String, Vec<Resource::Struct>>>>>,
+		Arc<BBTreeMap<u32, HashMap<String, Vec<Resource::Struct>>>>,
 
 	/// Counter for generating unique SCM provider handles.
 	pub NextSourceControlManagementProviderHandle:Arc<AtomicU32>,
@@ -90,19 +90,15 @@ impl Default for MarkerState {
 		);
 
 		Self {
-			ActiveCustomDocuments:Arc::new(Mutex::new(HashMap::new())),
+			ActiveCustomDocuments:Arc::new(BBTreeMap::new()),
 
-			ActiveStatusBarItems:Arc::new(Mutex::new(HashMap::new())),
+			ActiveStatusBarItems:Arc::new(BBTreeMap::new()),
 
-			SourceControlManagementProviders:Arc::new(Mutex::new(
-				HashMap::new(),
-			)),
+			SourceControlManagementProviders:Arc::new(BBTreeMap::new()),
 
-			SourceControlManagementGroups:Arc::new(Mutex::new(HashMap::new())),
+			SourceControlManagementGroups:Arc::new(BBTreeMap::new()),
 
-			SourceControlManagementResources:Arc::new(Mutex::new(
-				HashMap::new(),
-			)),
+			SourceControlManagementResources:Arc::new(BBTreeMap::new()),
 
 			NextSourceControlManagementProviderHandle:Arc::new(AtomicU32::new(
 				1,
@@ -124,7 +120,7 @@ impl MarkerState {
 	pub fn GetCustomDocuments(
 		&self,
 	) -> HashMap<String, CustomDocumentStateDTO> {
-		self.ActiveCustomDocuments.lock().clone()
+		self.ActiveCustomDocuments.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Adds or updates a custom document.
@@ -135,41 +131,33 @@ impl MarkerState {
 
 		document:CustomDocumentStateDTO,
 	) {
-		let mut guard = self.ActiveCustomDocuments.lock();
-
-		guard.insert(id, document);
+		let _ = self.ActiveCustomDocuments.insert(id, document);
 
 		dev_log!("extensions", "[MarkerState] Custom document added/updated");
 	}
 
 	/// Removes a custom document by its ID.
 	pub fn RemoveCustomDocument(&self, id:&str) {
-		let mut guard = self.ActiveCustomDocuments.lock();
-
-		guard.remove(id);
+		self.ActiveCustomDocuments.remove(id);
 
 		dev_log!("extensions", "[MarkerState] Custom document removed: {}", id);
 	}
 
 	/// Gets all active status bar items.
 	pub fn GetStatusBarItems(&self) -> HashMap<String, Struct> {
-		self.ActiveStatusBarItems.lock().clone()
+		self.ActiveStatusBarItems.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Adds or updates a status bar item.
 	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:Struct) {
-		let mut guard = self.ActiveStatusBarItems.lock();
-
-		guard.insert(id, item);
+		let _ = self.ActiveStatusBarItems.insert(id, item);
 
 		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
 	}
 
 	/// Removes a status bar item by its ID.
 	pub fn RemoveStatusBarItem(&self, id:&str) {
-		let mut guard = self.ActiveStatusBarItems.lock();
-
-		guard.remove(id);
+		self.ActiveStatusBarItems.remove(id);
 
 		dev_log!("extensions", "[MarkerState] Status bar item removed: {}", id);
 	}

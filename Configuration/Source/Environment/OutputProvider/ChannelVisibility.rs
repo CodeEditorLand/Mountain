@@ -10,9 +10,9 @@
 //! that re-enters `OutputChannels` would otherwise deadlock against the
 //! helper's own guard.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -24,7 +24,7 @@ use crate::{
 };
 
 /// The shared channel map owned by `OutputChannelState`.
-type ChannelsState = Arc<Mutex<HashMap<String, OutputChannelStateDTO>>>;
+type ChannelsState = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
 
 /// Reveals an output channel in the UI.
 pub(super) async fn reveal_channel(
@@ -92,22 +92,15 @@ fn RevealChannel<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = {
-		let mut ChannelsGuard = Channels.lock();
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			ChannelState.IsVisible = true;
 
-		match ChannelsGuard.get_mut(ChannelIdentifier) {
-			Some(ChannelState) => {
-				ChannelState.IsVisible = true;
-
-				Some(json!({
-					"channel": ChannelIdentifier,
-					"preserveFocus": PreserveFocus,
-				}))
-			},
-
-			None => None,
-		}
-	};
+			json!({
+				"channel": ChannelIdentifier,
+				"preserveFocus": PreserveFocus,
+			})
+		});
 
 	match Payload {
 		Some(Payload) => {
@@ -139,27 +132,20 @@ fn CloseChannel<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = {
-		let mut ChannelsGuard = Channels.lock();
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			ChannelState.IsVisible = false;
 
-		match ChannelsGuard.get_mut(ChannelIdentifier) {
-			Some(ChannelState) => {
-				ChannelState.IsVisible = false;
-
-				// Re-use OutputReveal with `PreserveFocus: false` to push
-				// the updated visibility state - SkyEvent doesn't yet have
-				// a dedicated Hide variant; the renderer's reveal handler
-				// is idempotent and reads the latest IsVisible from state.
-				Some(json!({
-					"channel": ChannelIdentifier,
-					"preserveFocus": true,
-					"visible": false,
-				}))
-			},
-
-			None => None,
-		}
-	};
+			// Re-use OutputReveal with `PreserveFocus: false` to push
+			// the updated visibility state - SkyEvent doesn't yet have
+			// a dedicated Hide variant; the renderer's reveal handler
+			// is idempotent and reads the latest IsVisible from state.
+			json!({
+				"channel": ChannelIdentifier,
+				"preserveFocus": true,
+				"visible": false,
+			})
+		});
 
 	match Payload {
 		Some(Payload) => {
@@ -186,8 +172,8 @@ mod Test {
 
 	use std::time::Duration;
 
+	use bbtree::BBTreeMap;
 	use serde_json::Value;
-	use parking_lot::Mutex;
 
 	use super::{ChannelsState, CloseChannel, RevealChannel};
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
@@ -197,10 +183,14 @@ mod Test {
 	const BOUND:Duration = Duration::from_secs(2);
 
 	fn ChannelState(Visible:bool) -> ChannelsState {
-		std::sync::Arc::new(Mutex::new(std::collections::HashMap::from([(
+		let Channels = std::sync::Arc::new(BBTreeMap::new());
+
+		let _ = Channels.insert(
 			"build".to_string(),
 			OutputChannelStateDTO { IsVisible:Visible, ..Default::default() },
-		)])))
+		);
+
+		Channels
 	}
 
 	/// `OutputReveal` reaches the output provider, which re-reads
@@ -223,9 +213,7 @@ mod Test {
 				"build",
 				true,
 				|_Event, _Payload:Value| {
-					let Reentered = ListenerChannels.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
 				},
@@ -241,7 +229,9 @@ mod Test {
 
 		assert!(Emitted);
 
-		assert!(Observer.lock()["build"].IsVisible);
+		assert!(
+			Observer.read("build", |_, State| State.IsVisible).unwrap_or(false)
+		);
 	}
 
 	/// The same shape for `OutputReveal` emitted by the close path.
@@ -258,9 +248,7 @@ mod Test {
 
 			let Result =
 				CloseChannel(&Channels, "build", |_Event, _Payload:Value| {
-					let Reentered = ListenerChannels.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
 				});
@@ -275,6 +263,8 @@ mod Test {
 
 		assert!(Emitted);
 
-		assert!(!Observer.lock()["build"].IsVisible);
+		assert!(
+			!Observer.read("build", |_, State| State.IsVisible).unwrap_or(true)
+		);
 	}
 }

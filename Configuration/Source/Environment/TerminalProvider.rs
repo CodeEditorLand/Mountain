@@ -55,7 +55,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Error::Common,
@@ -125,9 +124,7 @@ pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
 /// `(terminal_id, bytes)` pair. Called on `sky:replay-events` to
 /// recover output that arrived before SkyBridge's listener was installed.
 pub fn Fn() -> Vec<(u64, Vec<u8>)> {
-	TerminalOutputBuffer()
-		.range_cloned::<u64, _>(..)
-		.collect()
+	TerminalOutputBuffer().range_cloned::<u64, _>(..).collect()
 }
 
 pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
@@ -514,16 +511,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			// it is released before the awaits below: a `parking_lot`
 			// guard is not `Send`, and holding one across an await makes
 			// the whole spawned future non-`Send`.
-			{
-				let mut Guard = EnvironmentClone
-					.ApplicationState
-					.Feature
-					.Terminals
-					.ActiveTerminals
-					.lock();
-
-				Guard.remove(&TermIDForExit);
-			}
+			EnvironmentClone
+				.ApplicationState
+				.Feature
+				.Terminals
+				.ActiveTerminals
+				.remove(&TermIDForExit);
 
 			// Drop the recent-output replay buffer; nothing left to replay
 			// after the shell has exited.
@@ -562,7 +555,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.await;
 		});
 
-		self.ApplicationState.Feature.Terminals.ActiveTerminals.lock().insert(
+		let _ = self.ApplicationState.Feature.Terminals.ActiveTerminals.insert(
 			TerminalIdentifier,
 			Arc::new(Mutex::new(TerminalState.clone())),
 		);
@@ -693,20 +686,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			TerminalID
 		);
 
-		let SenderOption = {
-			let TerminalsGuard =
-				self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+		let SenderOption = self
+			.ApplicationState
+			.Feature
+			.Terminals
+			.ActiveTerminals
+			.read(&TerminalID, |_, TerminalArc| {
+				let TerminalStateGuard = TerminalArc.lock();
 
-			match TerminalsGuard.get(&TerminalID) {
-				Some(TerminalArc) => {
-					let TerminalStateGuard = TerminalArc.lock();
-
-					TerminalStateGuard.PTYInputTransmitter.clone()
-				},
-
-				None => None,
-			}
-		};
+				TerminalStateGuard.PTYInputTransmitter.clone()
+			})
+			.flatten();
 
 		match SenderOption {
 			Some(Sender) => {
@@ -743,7 +733,6 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Terminals
 			.ActiveTerminals
-			.lock()
 			.remove(&TerminalID);
 
 		match TerminalArc {
@@ -808,18 +797,19 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		TerminalID:u64,
 	) -> Result<Option<u32>, Common::Enum> {
-		let TerminalsGuard =
-			self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
-
-		Ok(match TerminalsGuard.get(&TerminalID) {
-			Some(t) => {
+		let ProcessID = self
+			.ApplicationState
+			.Feature
+			.Terminals
+			.ActiveTerminals
+			.read(&TerminalID, |_, t| {
 				let g = t.lock();
 
 				g.OSProcessIdentifier
-			},
+			})
+			.flatten();
 
-			None => None,
-		})
+		Ok(ProcessID)
 	}
 
 	async fn ResizeTerminal(
@@ -844,20 +834,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Pull the shared master-PTY handle out of the state lock before
 		// touching it so we never hold the outer terminals map while
 		// performing IO.
-		let MasterOption = {
-			let TerminalsGuard =
-				self.ApplicationState.Feature.Terminals.ActiveTerminals.lock();
+		let MasterOption = self
+			.ApplicationState
+			.Feature
+			.Terminals
+			.ActiveTerminals
+			.read(&TerminalID, |_, TerminalArc| {
+				let TerminalStateGuard = TerminalArc.lock();
 
-			match TerminalsGuard.get(&TerminalID) {
-				Some(TerminalArc) => {
-					let TerminalStateGuard = TerminalArc.lock();
-
-					TerminalStateGuard.PTYMaster.clone()
-				},
-
-				None => None,
-			}
-		};
+				TerminalStateGuard.PTYMaster.clone()
+			})
+			.flatten();
 
 		let Master = MasterOption.ok_or_else(|| {
 			Common::Enum::IPCError {

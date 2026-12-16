@@ -35,9 +35,7 @@ pub(super) async fn get_children(
 		.Feature
 		.TreeViews
 		.ActiveTreeViews
-		.lock()
-		.get(&view_identifier)
-		.cloned();
+		.read(&view_identifier, |_, View| View.clone());
 
 	match provider_info {
 		Some(info) => {
@@ -116,9 +114,7 @@ pub(super) async fn get_tree_item(
 		.Feature
 		.TreeViews
 		.ActiveTreeViews
-		.lock()
-		.get(&view_identifier)
-		.cloned();
+		.read(&view_identifier, |_, View| View.clone());
 
 	match provider_info {
 		Some(info) => {

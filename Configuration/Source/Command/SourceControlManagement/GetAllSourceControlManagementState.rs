@@ -19,14 +19,26 @@ pub async fn GetAllSourceControlManagementState(
 ) -> Result<Value, String> {
 	dev_log!("commands", "getting all SCM state for UI");
 
-	let Providers =
-		State.Feature.Markers.SourceControlManagementProviders.lock().clone();
+	let Providers = State
+		.Feature
+		.Markers
+		.SourceControlManagementProviders
+		.range_cloned::<u32, _>(..)
+		.collect::<std::collections::HashMap<_, _>>();
 
-	let Groups =
-		State.Feature.Markers.SourceControlManagementGroups.lock().clone();
+	let Groups = State
+		.Feature
+		.Markers
+		.SourceControlManagementGroups
+		.range_cloned::<u32, _>(..)
+		.collect::<std::collections::HashMap<_, _>>();
 
-	let Resources =
-		State.Feature.Markers.SourceControlManagementResources.lock().clone();
+	let Resources = State
+		.Feature
+		.Markers
+		.SourceControlManagementResources
+		.range_cloned::<u32, _>(..)
+		.collect::<std::collections::HashMap<_, _>>();
 
 	Ok(json!({
 		"providers": Providers,

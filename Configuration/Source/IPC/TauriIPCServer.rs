@@ -147,13 +147,14 @@
 //! - Protocol versioning for compatibility
 
 use std::{
-	collections::{HashMap, HashSet},
+	collections::HashSet,
 	io::{Read, Write},
 	sync::{Arc, Mutex},
 	time::Duration,
 };
 
 use base64::{Engine, engine::general_purpose};
+use bbtree::BBTreeMap;
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
@@ -212,7 +213,7 @@ type ListenerCallback =
 pub struct TauriIPCServer {
 	app_handle:AppHandle,
 
-	listeners:Arc<Mutex<HashMap<String, Vec<ListenerCallback>>>>,
+	listeners:Arc<BBTreeMap<String, Vec<ListenerCallback>>>,
 
 	is_connected:Arc<Mutex<bool>>,
 
@@ -301,7 +302,7 @@ impl TauriIPCServer {
 		Self {
 			app_handle,
 
-			listeners:Arc::new(Mutex::new(HashMap::new())),
+			listeners:Arc::new(BBTreeMap::new()),
 
 			is_connected:Arc::new(Mutex::new(false)),
 
@@ -360,15 +361,13 @@ impl TauriIPCServer {
 
 		callback:ListenerCallback,
 	) -> Result<(), String> {
-		let mut listeners = self
-			.listeners
-			.lock()
-			.map_err(|e| format!("Failed to access listeners: {}", e))?;
-
-		listeners
-			.entry(channel.to_string())
-			.or_insert_with(Vec::new)
-			.push(callback);
+		let _ = self.listeners.update_or_insert(
+			channel.to_string(),
+			Vec::new(),
+			|_, List, _| {
+				List.push(callback);
+			},
+		);
 
 		dev_log!(
 			"ipc",
@@ -387,23 +386,16 @@ impl TauriIPCServer {
 
 		callback:&ListenerCallback,
 	) -> Result<(), String> {
-		let mut listeners = self
-			.listeners
-			.lock()
-			.map_err(|e| format!("Failed to access listeners: {}", e))?;
+		let Empty = self.listeners.update(channel, |_, channel_listeners| {
+			channel_listeners.retain(|cb| {
+				!std::ptr::eq(cb as *const _, callback as *const _)
+			});
 
-		match listeners.get_mut(channel) {
-			Some(channel_listeners) => {
-				channel_listeners.retain(|cb| {
-					!std::ptr::eq(cb as *const _, callback as *const _)
-				});
+			channel_listeners.is_empty()
+		});
 
-				if channel_listeners.is_empty() {
-					listeners.remove(channel);
-				}
-			},
-
-			None => {},
+		if Empty == Some(true) {
+			self.listeners.remove(channel);
 		}
 
 		dev_log!(
@@ -427,14 +419,14 @@ impl TauriIPCServer {
 			Message.channel
 		);
 
-		let listeners = self
-			.listeners
-			.lock()
-			.map_err(|e| format!("Failed to access listeners: {}", e))?;
+		let Callbacks =
+			self.listeners.read(&Message.channel, |_, channel_listeners| {
+				channel_listeners.clone()
+			});
 
-		match listeners.get(&Message.channel) {
+		match Callbacks {
 			Some(channel_listeners) => {
-				for callback in channel_listeners {
+				for callback in &channel_listeners {
 					match callback(Message.data.clone()) {
 						Err(e) => {
 							dev_log!(
@@ -798,7 +790,7 @@ pub struct ConnectionPool {
 
 	Semaphore:Arc<Semaphore>,
 
-	ActiveConnection:Arc<AsyncMutex<HashMap<String, ConnectionHandle>>>,
+	ActiveConnection:Arc<BBTreeMap<String, ConnectionHandle>>,
 
 	HealthChecker:Arc<AsyncMutex<ConnectionHealthChecker>>,
 }
@@ -869,7 +861,7 @@ impl ConnectionPool {
 
 			Semaphore:Arc::new(Semaphore::new(MaxConnections)),
 
-			ActiveConnection:Arc::new(AsyncMutex::new(HashMap::new())),
+			ActiveConnection:Arc::new(BBTreeMap::new()),
 
 			HealthChecker:Arc::new(AsyncMutex::new(
 				ConnectionHealthChecker::new(),
@@ -886,11 +878,7 @@ impl ConnectionPool {
 
 		let Handle = ConnectionHandle::new();
 
-		{
-			let mut connections = self.ActiveConnection.lock().await;
-
-			connections.insert(Handle.id.clone(), Handle.clone());
-		}
+		let _ = self.ActiveConnection.insert(Handle.id.clone(), Handle.clone());
 
 		// Start health monitoring for this connection
 		self.StartHealthMonitoring(&Handle.id).await;
@@ -900,24 +888,29 @@ impl ConnectionPool {
 
 	/// Release a connection Handle back to the pool
 	pub async fn ReleaseConnection(&self, Handle:ConnectionHandle) {
-		{
-			let mut connections = self.ActiveConnection.lock().await;
-
-			connections.remove(&Handle.id);
-		}
+		self.ActiveConnection.remove(&Handle.id);
 
 		// The permit is released when dropped
 	}
 
 	/// Get connection statistics for monitoring
 	pub async fn GetStats(&self) -> ConnectionStats {
-		let connections = self.ActiveConnection.lock().await;
+		let mut total_connections = 0usize;
 
-		let healthy_connections =
-			connections.values().filter(|h| h.is_healthy()).count();
+		let mut healthy_connections = 0usize;
+
+		let _ = self.ActiveConnection.scan::<String, ()>(.., |_, h| {
+			total_connections += 1;
+
+			if h.is_healthy() {
+				healthy_connections += 1;
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		ConnectionStats {
-			total_connections:connections.len(),
+			total_connections,
 
 			healthy_connections,
 
@@ -931,26 +924,27 @@ impl ConnectionPool {
 
 	/// Clean up stale connections
 	pub async fn CleanUpStaleConnections(&self) -> usize {
-		let mut connections = self.ActiveConnection.lock().await;
-
 		let now = std::time::Instant::now();
 
 		// Stale connections are those unused for 5 minutes (300 seconds)
 		let stale_threshold = Duration::from_secs(300);
 
-		let stale_ids:Vec<String> = connections
-			.iter()
-			.filter(|(_, Handle)| {
-				now.duration_since(Handle.last_used) > stale_threshold
-					|| !Handle.is_healthy()
-			})
-			.map(|(id, _)| id.clone())
-			.collect();
+		let mut stale_ids:Vec<String> = Vec::new();
+
+		let _ = self.ActiveConnection.scan::<String, ()>(.., |Id, Handle| {
+			if now.duration_since(Handle.last_used) > stale_threshold
+				|| !Handle.is_healthy()
+			{
+				stale_ids.push(Id.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		let stale_count = stale_ids.len();
 
 		for id in stale_ids {
-			connections.remove(&id);
+			self.ActiveConnection.remove(&id);
 		}
 
 		stale_count
@@ -1146,9 +1140,9 @@ pub struct SecurityContext {
 
 /// Permission manager for IPC operations
 pub struct PermissionManager {
-	roles:Arc<RwLock<HashMap<String, Role>>>,
+	roles:Arc<BBTreeMap<String, Role>>,
 
-	permissions:Arc<RwLock<HashMap<String, Permission>>>,
+	permissions:Arc<BBTreeMap<String, Permission>>,
 
 	audit_log:Arc<RwLock<Vec<SecurityEvent>>>,
 }
@@ -1203,9 +1197,9 @@ pub struct Permission {
 impl PermissionManager {
 	pub fn new() -> Self {
 		Self {
-			roles:Arc::new(RwLock::new(HashMap::new())),
+			roles:Arc::new(BBTreeMap::new()),
 
-			permissions:Arc::new(RwLock::new(HashMap::new())),
+			permissions:Arc::new(BBTreeMap::new()),
 
 			audit_log:Arc::new(RwLock::new(Vec::new())),
 		}
@@ -1242,11 +1236,9 @@ impl PermissionManager {
 
 	/// Get permissions for a role
 	async fn get_role_permissions(&self, role_name:&str) -> Vec<String> {
-		let roles = self.roles.read().await;
-
-		M!(roles
-			.get(role_name)
-			.map(|role| role.permissions.clone())
+		M!(self
+			.roles
+			.read(role_name, |_, role| role.permissions.clone())
 			|> Default)
 	}
 

@@ -2,15 +2,12 @@
 //! execution time.  Each entry stores the raw task definition JSON so
 //! `tasks:getTaskExecution` can return it without asking Cocoon again.
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering as AtomicOrdering},
-	},
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering as AtomicOrdering},
 };
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 use serde_json::Value;
 
 use crate::dev_log;
@@ -19,7 +16,7 @@ use crate::dev_log;
 #[derive(Clone)]
 pub struct TaskExecutionState {
 	/// Active executions: run-ID → task definition JSON.
-	pub ActiveExecutions:Arc<Mutex<HashMap<u64, Value>>>,
+	pub ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
 
 	/// Monotonic counter used to stamp each new execution.
 	pub NextExecutionID:Arc<AtomicU64>,
@@ -33,7 +30,7 @@ impl Default for TaskExecutionState {
 		);
 
 		Self {
-			ActiveExecutions:Arc::new(Mutex::new(HashMap::new())),
+			ActiveExecutions:Arc::new(BBTreeMap::new()),
 
 			NextExecutionID:Arc::new(AtomicU64::new(1)),
 		}
@@ -48,23 +45,19 @@ impl TaskExecutionState {
 
 	/// Inserts or replaces the stored definition for a run-ID.
 	pub fn Insert(&self, id:u64, definition:Value) {
-		let mut guard = self.ActiveExecutions.lock();
-
-		guard.insert(id, definition);
+		let _ = self.ActiveExecutions.insert(id, definition);
 
 		dev_log!("task", "[TaskExecutionState] Execution registered id={}", id);
 	}
 
 	/// Returns the stored definition for a run-ID, or `None` if not found.
 	pub fn Get(&self, id:u64) -> Option<Value> {
-		self.ActiveExecutions.lock().get(&id).cloned()
+		self.ActiveExecutions.read(&id, |_, Definition| Definition.clone())
 	}
 
 	/// Removes a run-ID from the registry (called on task.didEnd).
 	pub fn Remove(&self, id:u64) {
-		let mut guard = self.ActiveExecutions.lock();
-
-		guard.remove(&id);
+		self.ActiveExecutions.remove(&id);
 
 		dev_log!("task", "[TaskExecutionState] Execution removed id={}", id);
 	}

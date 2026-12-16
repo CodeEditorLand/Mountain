@@ -23,20 +23,12 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.unwrap_or("")
 		.to_string();
 
-	match Environment
-		.ApplicationState
-		.Feature
-		.OutputChannels
-		.OutputChannels
-		.lock()
-		.get_mut(&Channel)
-	{
-		Some(Entry) => {
+	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
+		&Channel,
+		|_, Entry| {
 			Entry.Clear();
 		},
-
-		None => {},
-	}
+	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

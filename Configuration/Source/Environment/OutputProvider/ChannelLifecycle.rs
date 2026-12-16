@@ -58,24 +58,24 @@ pub(super) async fn register_channel(
 
 	let channel_identifier = name.clone();
 
-	let mut channels_guard =
-		env.ApplicationState.Feature.OutputChannels.OutputChannels.lock();
+	let Channels = &env.ApplicationState.Feature.OutputChannels.OutputChannels;
 
-	channels_guard.entry(channel_identifier.clone()).or_insert_with(|| {
-		OutputChannelStateDTO::Create(&name, language_identifier.clone())
-			.unwrap_or_else(|e| {
-				dev_log!(
-					"output",
-					"error: [OutputProvider] Failed to create output channel: \
-					 {}",
-					e
-				);
+	if !Channels.contains_key(&channel_identifier) {
+		let _ = Channels.insert(
+			channel_identifier.clone(),
+			OutputChannelStateDTO::Create(&name, language_identifier.clone())
+				.unwrap_or_else(|e| {
+					dev_log!(
+						"output",
+						"error: [OutputProvider] Failed to create output \
+						 channel: {}",
+						e
+					);
 
-				OutputChannelStateDTO::default()
-			})
-	});
-
-	drop(channels_guard);
+					OutputChannelStateDTO::default()
+				}),
+		);
+	}
 
 	let event_payload = json!({ "id": channel_identifier, "name": name, "languageId": language_identifier });
 
@@ -104,7 +104,6 @@ pub(super) async fn dispose_channel(
 		.Feature
 		.OutputChannels
 		.OutputChannels
-		.lock()
 		.remove(&channel_identifier);
 
 	env.ApplicationHandle

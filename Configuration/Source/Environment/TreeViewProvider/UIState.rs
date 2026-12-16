@@ -24,18 +24,12 @@ pub(super) async fn set_tree_view_message(
 		message
 	);
 
-	{
-		let mut tree_view_guard =
-			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
-
-		match tree_view_guard.get_mut(&view_identifier) {
-			Some(view_state) => {
-				view_state.Message = message.clone();
-			},
-
-			None => {},
-		}
-	}
+	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
+		&view_identifier,
+		|_, view_state| {
+			view_state.Message = message.clone();
+		},
+	);
 
 	env.ApplicationHandle
 		.emit(
@@ -67,20 +61,14 @@ pub(super) async fn set_tree_view_title(
 		description
 	);
 
-	{
-		let mut tree_view_guard =
-			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
+		&view_identifier,
+		|_, view_state| {
+			view_state.Title = title.clone();
 
-		match tree_view_guard.get_mut(&view_identifier) {
-			Some(view_state) => {
-				view_state.Title = title.clone();
-
-				view_state.Description = description.clone();
-			},
-
-			None => {},
-		}
-	}
+			view_state.Description = description.clone();
+		},
+	);
 
 	env.ApplicationHandle
 		.emit(
@@ -114,39 +102,32 @@ pub(super) async fn set_tree_view_badge(
 	);
 
 	// Update state (badge field may need to be added to TreeViewStateDTO)
-	{
-		let mut tree_view_guard =
-			env.ApplicationState.Feature.TreeViews.ActiveTreeViews.lock();
+	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
+		&view_identifier,
+		|_, view_state| {
+			// Store badge in ViewState
+			match &badge {
+				Some(badge_value) => {
+					let badge_str = badge_value.to_string();
 
-		match tree_view_guard.get_mut(&view_identifier) {
-			Some(view_state) => {
-				// Store badge in ViewState
-				match &badge {
-					Some(badge_value) => {
-						let badge_str = badge_value.to_string();
+					match view_state.SetBadge(badge_str) {
+						Err(e) => {
+							dev_log!(
+								"extensions",
+								"warn: Failed to set badge for view '{}': {}",
+								view_identifier,
+								e
+							);
+						},
 
-						match view_state.SetBadge(badge_str) {
-							Err(e) => {
-								dev_log!(
-									"extensions",
-									"warn: Failed to set badge for view '{}': \
-									 {}",
-									view_identifier,
-									e
-								);
-							},
+						Ok(_) => {},
+					}
+				},
 
-							Ok(_) => {},
-						}
-					},
-
-					None => {},
-				}
-			},
-
-			None => {},
-		}
-	}
+				None => {},
+			}
+		},
+	);
 
 	// Emit to frontend
 	env.ApplicationHandle

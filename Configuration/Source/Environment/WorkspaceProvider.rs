@@ -26,7 +26,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use CommonLibrary::{
 	DTO::WorkspaceEdit::Struct,
 	Error::Common,
@@ -80,8 +79,8 @@ struct FindFilesCacheEntry {
 	StoredAt:Instant,
 }
 
-fn FindFilesCache()
--> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry> {
+fn FindFilesCache() -> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>
+{
 	static CACHE:OnceLock<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> =
 		OnceLock::new();
 
@@ -147,10 +146,8 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 		}
 	}
 
-	let _ = Cache.insert(
-		Key,
-		FindFilesCacheEntry { Result, StoredAt:Instant::now() },
-	);
+	let _ = Cache
+		.insert(Key, FindFilesCacheEntry { Result, StoredAt:Instant::now() });
 }
 
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {

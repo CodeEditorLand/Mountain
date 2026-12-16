@@ -120,18 +120,18 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			InputBox:None,
 		};
 
-		self.ApplicationState
+		let _ = self
+			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock()
 			.insert(Handle, ProviderState.clone());
 
-		self.ApplicationState
+		let _ = self
+			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
-			.lock()
 			.insert(Handle, Default::default());
 
 		self.ApplicationHandle
@@ -161,14 +161,12 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock()
 			.remove(&ProviderHandle);
 
 		self.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
-			.lock()
 			.remove(&ProviderHandle);
 
 		self.ApplicationHandle
@@ -198,15 +196,12 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
-		let mut ProvidersGuard = self
+		let ProviderClone = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock();
-
-		match ProvidersGuard.get_mut(&ProviderHandle) {
-			Some(Provider) => {
+			.update(&ProviderHandle, |_, Provider| {
 				match UpdateData.Count {
 					Some(count) => {
 						Provider.Count = Some(count);
@@ -259,24 +254,20 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 					None => {},
 				}
 
-				let ProviderClone = Provider.clone();
+				Provider.clone()
+			});
 
-				// Release lock before emitting
-				drop(ProvidersGuard);
-
-				self.ApplicationHandle
-					.emit(
-						SkyEvent::Enum::SCMProviderChanged.AsStr(),
-						json!({ "handle": ProviderHandle, "provider": ProviderClone }),
-					)
-					.map_err(|Error| {
-						Common::Enum::UserInterfaceInteraction {
-							Reason:Error.to_string(),
-						}
-					})?;
-			},
-
-			None => {},
+		if let Some(ProviderClone) = ProviderClone {
+			self.ApplicationHandle
+				.emit(
+					SkyEvent::Enum::SCMProviderChanged.AsStr(),
+					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
+				)
+				.map_err(|Error| {
+					Common::Enum::UserInterfaceInteraction {
+						Reason:Error.to_string(),
+					}
+				})?;
 		}
 
 		Ok(())
@@ -300,15 +291,12 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
-		let mut GroupsGuard = self
+		let GroupClone = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
-			.lock();
-
-		match GroupsGuard.get_mut(&ProviderHandle) {
-			Some(ProviderGroups) => {
+			.update(&ProviderHandle, |_, ProviderGroups| {
 				let Group = ProviderGroups
 					.entry(GroupData.GroupID.clone())
 					.or_insert_with(|| {
@@ -321,11 +309,11 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 				Group.Label = GroupData.Label;
 
-				let GroupClone = Group.clone();
+				Group.clone()
+			});
 
-				// Release lock before emitting
-				drop(GroupsGuard);
-
+		match GroupClone {
+			Some(GroupClone) => {
 				self.ApplicationHandle
 					.emit(
 						SkyEvent::Enum::SCMGroupChanged.AsStr(),
@@ -368,35 +356,28 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			ProviderHandle
 		);
 
-		let mut ProvidersGuard = self
+		let ProviderClone = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.lock();
-
-		match ProvidersGuard.get_mut(&ProviderHandle) {
-			Some(Provider) => {
+			.update(&ProviderHandle, |_, Provider| {
 				Provider.InputBox = Some(InputBoxData);
 
-				let ProviderClone = Provider.clone();
+				Provider.clone()
+			});
 
-				// Release lock before emitting
-				drop(ProvidersGuard);
-
-				self.ApplicationHandle
-					.emit(
-						SkyEvent::Enum::SCMProviderChanged.AsStr(),
-						json!({ "handle": ProviderHandle, "provider": ProviderClone }),
-					)
-					.map_err(|Error| {
-						Common::Enum::UserInterfaceInteraction {
-							Reason:Error.to_string(),
-						}
-					})?;
-			},
-
-			None => {},
+		if let Some(ProviderClone) = ProviderClone {
+			self.ApplicationHandle
+				.emit(
+					SkyEvent::Enum::SCMProviderChanged.AsStr(),
+					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
+				)
+				.map_err(|Error| {
+					Common::Enum::UserInterfaceInteraction {
+						Reason:Error.to_string(),
+					}
+				})?;
 		}
 
 		Ok(())

@@ -12,9 +12,7 @@ pub struct Struct {
 
 /// Creates a new empty `ExtensionHostRegistry`.
 impl Struct {
-	pub fn new() -> Self {
-		Self { Hosts:Arc::new(BBTreeMap::new()) }
-	}
+	pub fn new() -> Self { Self { Hosts:Arc::new(BBTreeMap::new()) } }
 
 	/// Record an extension-to-host mapping.
 	pub async fn Record(

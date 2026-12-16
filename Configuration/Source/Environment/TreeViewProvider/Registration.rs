@@ -65,11 +65,11 @@ pub(super) async fn register_tree_data_provider(
 		Badge:None,
 	};
 
-	env.ApplicationState
+	let _ = env
+		.ApplicationState
 		.Feature
 		.TreeViews
 		.ActiveTreeViews
-		.lock()
 		.insert(view_identifier.clone(), new_state);
 
 	env.ApplicationHandle
@@ -100,7 +100,6 @@ pub(super) async fn unregister_tree_data_provider(
 		.Feature
 		.TreeViews
 		.ActiveTreeViews
-		.lock()
 		.remove(&view_identifier);
 
 	env.ApplicationHandle

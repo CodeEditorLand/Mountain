@@ -26,12 +26,12 @@ pub(super) async fn set_status_bar_entry_impl(
 		entry.EntryIdentifier
 	);
 
-	let mut items_guard =
-		env.ApplicationState.Feature.Markers.ActiveStatusBarItems.lock();
-
-	items_guard.insert(entry.EntryIdentifier.clone(), entry.clone());
-
-	drop(items_guard);
+	let _ = env
+		.ApplicationState
+		.Feature
+		.Markers
+		.ActiveStatusBarItems
+		.insert(entry.EntryIdentifier.clone(), entry.clone());
 
 	let payload = json!({
 		"id": entry.EntryIdentifier,
@@ -71,7 +71,6 @@ pub(super) async fn dispose_status_bar_entry_impl(
 		.Feature
 		.Markers
 		.ActiveStatusBarItems
-		.lock()
 		.remove(&entry_identifier);
 
 	env.ApplicationHandle

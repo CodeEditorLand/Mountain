@@ -31,7 +31,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO,
@@ -42,7 +42,7 @@ use crate::{
 #[derive(Clone)]
 pub struct DocumentState {
 	/// Open documents organized by URI.
-	pub OpenDocuments:Arc<Mutex<HashMap<String, DocumentStateDTO>>>,
+	pub OpenDocuments:Arc<BBTreeMap<String, DocumentStateDTO>>,
 }
 
 impl Default for DocumentState {
@@ -52,58 +52,75 @@ impl Default for DocumentState {
 			"[DocumentState] Initializing default document state..."
 		);
 
-		Self { OpenDocuments:Arc::new(Mutex::new(HashMap::new())) }
+		Self { OpenDocuments:Arc::new(BBTreeMap::new()) }
 	}
 }
 
 impl DocumentState {
 	/// Gets all open documents.
 	pub fn GetAll(&self) -> HashMap<String, DocumentStateDTO> {
-		self.OpenDocuments.lock().clone()
+		self.OpenDocuments.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets a document by its URI.
 	pub fn Get(&self, uri:&str) -> Option<DocumentStateDTO> {
-		self.OpenDocuments.lock().get(uri).cloned()
+		self.OpenDocuments.read(uri, |_, Document| Document.clone())
 	}
 
 	/// Adds or updates a document.
 	pub fn AddOrUpdate(&self, uri:String, document:DocumentStateDTO) {
-		let mut guard = self.OpenDocuments.lock();
-
-		guard.insert(uri, document);
+		let _ = self.OpenDocuments.insert(uri, document);
 
 		dev_log!("model", "[DocumentState] Document added/updated");
 	}
 
 	/// Removes a document by its URI.
 	pub fn Remove(&self, uri:&str) {
-		let mut guard = self.OpenDocuments.lock();
-
-		guard.remove(uri);
+		self.OpenDocuments.remove(uri);
 
 		dev_log!("model", "[DocumentState] Document removed: {}", uri);
 	}
 
 	/// Clears all open documents.
 	pub fn Clear(&self) {
-		let mut guard = self.OpenDocuments.lock();
+		let mut URIs = Vec::new();
 
-		guard.clear();
+		let _ = self.OpenDocuments.scan::<String, ()>(.., |URI, _| {
+			URIs.push(URI.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for URI in URIs {
+			self.OpenDocuments.remove(&URI);
+		}
 
 		dev_log!("model", "[DocumentState] All documents cleared");
 	}
 
 	/// Gets the count of open documents.
-	pub fn Count(&self) -> usize { self.OpenDocuments.lock().len() }
+	pub fn Count(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.OpenDocuments.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
 
 	/// Checks if a document exists.
 	pub fn Contains(&self, uri:&str) -> bool {
-		self.OpenDocuments.lock().contains_key(uri)
+		self.OpenDocuments.contains_key(uri)
 	}
 
 	/// Gets all document URIs.
 	pub fn GetURIs(&self) -> Vec<String> {
-		self.OpenDocuments.lock().keys().cloned().collect()
+		self.OpenDocuments
+			.range_cloned::<String, _>(..)
+			.map(|(URI, _)| URI)
+			.collect()
 	}
 }

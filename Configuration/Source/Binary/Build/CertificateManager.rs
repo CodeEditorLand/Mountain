@@ -54,7 +54,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::RwLock;
+use bbtree::BBTreeMap;
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use rustls::ServerConfig;
@@ -120,7 +120,7 @@ pub struct CertificateManager {
 	ca_key:Option<Vec<u8>>,
 
 	/// Cached server certificates (hostname -> cert data)
-	server_certs:Arc<RwLock<HashMap<String, ServerCertData>>>,
+	server_certs:Arc<BBTreeMap<String, ServerCertData>>,
 }
 
 impl CertificateManager {
@@ -162,7 +162,7 @@ impl CertificateManager {
 			app_id:app_id.to_string(),
 			ca_cert:None,
 			ca_key:None,
-			server_certs:Arc::new(RwLock::new(HashMap::new())),
+			server_certs:Arc::new(BBTreeMap::new()),
 		})
 	}
 
@@ -312,26 +312,21 @@ impl CertificateManager {
 	) -> Result<Arc<ServerConfig>> {
 		// Check cache first
 		{
-			let certs = self.server_certs.read();
+			let Cached = self.server_certs.read(hostname, |_, cert_data| {
+				(cert_data.cert_pem.clone(), cert_data.server_config.clone())
+			});
 
-			match certs.get(hostname) {
-				Some(cert_data) => {
-					// Check if certificate is still valid
-					if !self.should_renew(&cert_data.cert_pem) {
-						dev_log!(
-							"security",
-							"using cached server certificate for {}",
-							hostname
-						);
+			if let Some((CertPem, ServerConfig)) = Cached {
+				// Check if certificate is still valid
+				if !self.should_renew(&CertPem) {
+					dev_log!(
+						"security",
+						"using cached server certificate for {}",
+						hostname
+					);
 
-						return Ok(cert_data.server_config.clone());
-					}
-
-					// Certificate needs renewal, drop lock and continue
-					drop(certs);
-				},
-
-				None => {},
+					return Ok(ServerConfig);
+				}
 			}
 		}
 
@@ -342,9 +337,9 @@ impl CertificateManager {
 
 		// Cache the certificate
 		{
-			let mut certs = self.server_certs.write();
-
-			certs.insert(hostname.to_string(), cert_data.clone());
+			let _ = self
+				.server_certs
+				.insert(hostname.to_string(), cert_data.clone());
 		}
 
 		Ok(cert_data.server_config)
@@ -607,19 +602,13 @@ impl CertificateManager {
 		dev_log!("security", "forcing renewal of certificate for {}", hostname);
 
 		// Remove from cache
-		let mut certs = self.server_certs.write();
-
-		certs.remove(hostname);
-
-		drop(certs);
+		self.server_certs.remove(hostname);
 
 		// Generate new certificate
 		let cert_data = self.generate_server_cert(hostname)?;
 
 		// Cache the new certificate
-		let mut certs = self.server_certs.write();
-
-		certs.insert(hostname.to_string(), cert_data);
+		let _ = self.server_certs.insert(hostname.to_string(), cert_data);
 
 		dev_log!("security", "certificate renewed for {}", hostname);
 
@@ -705,9 +694,7 @@ impl CertificateManager {
 
 		hostname:&str,
 	) -> Option<CertificateInfo> {
-		let certs = self.server_certs.read();
-
-		certs.get(hostname).map(|d| d.info.clone())
+		self.server_certs.read(hostname, |_, d| d.info.clone())
 	}
 
 	/// Get all cached server certificates
@@ -733,9 +720,10 @@ impl CertificateManager {
 	/// # }
 	/// ```
 	pub fn get_all_certs(&self) -> HashMap<String, CertificateInfo> {
-		let certs = self.server_certs.read();
-
-		certs.iter().map(|(k, v)| (k.clone(), v.info.clone())).collect()
+		self.server_certs
+			.range_cloned::<String, _>(..)
+			.map(|(K, V)| (K, V.info))
+			.collect()
 	}
 
 	/// Convert DER certificate to PEM format

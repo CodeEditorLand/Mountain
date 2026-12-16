@@ -33,7 +33,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO, dev_log};
 
@@ -43,7 +43,7 @@ pub struct DiagnosticsState {
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
 	pub DiagnosticsMap:
-		Arc<Mutex<HashMap<String, HashMap<String, Vec<MarkerDataDTO>>>>>,
+		Arc<BBTreeMap<String, HashMap<String, Vec<MarkerDataDTO>>>>,
 }
 
 impl Default for DiagnosticsState {
@@ -53,7 +53,7 @@ impl Default for DiagnosticsState {
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
-		Self { DiagnosticsMap:Arc::new(Mutex::new(HashMap::new())) }
+		Self { DiagnosticsMap:Arc::new(BBTreeMap::new()) }
 	}
 }
 
@@ -62,7 +62,7 @@ impl DiagnosticsState {
 	pub fn GetAll(
 		&self,
 	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
-		self.DiagnosticsMap.lock().clone()
+		self.DiagnosticsMap.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets all diagnostics for a specific owner.
@@ -71,7 +71,10 @@ impl DiagnosticsState {
 
 		owner:&str,
 	) -> HashMap<String, Vec<MarkerDataDTO>> {
-		M!(self.DiagnosticsMap.lock().get(owner).cloned() |> Default)
+		M!(self
+			.DiagnosticsMap
+			.read(owner, |_, Resources| Resources.clone())
+			|> Default)
 	}
 
 	/// Gets all diagnostics for a specific owner and resource.
@@ -82,12 +85,10 @@ impl DiagnosticsState {
 
 		resource:&str,
 	) -> Vec<MarkerDataDTO> {
-		M!(self
-			.DiagnosticsMap
-			.lock()
-			.get(owner)
-			.and_then(|resources| resources.get(resource).cloned())
-			|> Default)
+		self.DiagnosticsMap
+			.read(owner, |_, Resources| Resources.get(resource).cloned())
+			.flatten()
+			.unwrap_or_default()
 	}
 
 	/// Sets all diagnostics for a specific owner.
@@ -98,9 +99,7 @@ impl DiagnosticsState {
 
 		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
 	) {
-		let mut guard = self.DiagnosticsMap.lock();
-
-		guard.insert(owner, diagnostics);
+		let _ = self.DiagnosticsMap.insert(owner, diagnostics);
 
 		dev_log!(
 			"extensions",
@@ -118,12 +117,13 @@ impl DiagnosticsState {
 
 		markers:Vec<MarkerDataDTO>,
 	) {
-		let mut guard = self.DiagnosticsMap.lock();
-
-		guard
-			.entry(owner)
-			.or_insert_with(HashMap::new)
-			.insert(resource, markers);
+		let _ = self.DiagnosticsMap.update_or_insert(
+			owner,
+			HashMap::new(),
+			|_, Resources, _| {
+				Resources.insert(resource, markers);
+			},
+		);
 
 		dev_log!(
 			"extensions",
@@ -133,9 +133,7 @@ impl DiagnosticsState {
 
 	/// Clears all diagnostics for a specific owner.
 	pub fn ClearByOwner(&self, owner:&str) {
-		let mut guard = self.DiagnosticsMap.lock();
-
-		guard.remove(owner);
+		self.DiagnosticsMap.remove(owner);
 
 		dev_log!(
 			"extensions",
@@ -146,28 +144,31 @@ impl DiagnosticsState {
 
 	/// Clears diagnostics for a specific owner and resource.
 	pub fn ClearByOwnerAndResource(&self, owner:&str, resource:&str) {
-		let mut guard = self.DiagnosticsMap.lock();
+		let Cleared = self
+			.DiagnosticsMap
+			.update(owner, |_, Resources| Resources.remove(resource).is_some());
 
-		match guard.get_mut(owner) {
-			Some(resources) => {
-				resources.remove(resource);
-
-				dev_log!(
-					"extensions",
-					"[DiagnosticsState] Diagnostics cleared for owner and \
-					 resource"
-				);
-			},
-
-			None => {},
+		if Cleared == Some(true) {
+			dev_log!(
+				"extensions",
+				"[DiagnosticsState] Diagnostics cleared for owner and resource"
+			);
 		}
 	}
 
 	/// Clears all diagnostics.
 	pub fn ClearAll(&self) {
-		let mut guard = self.DiagnosticsMap.lock();
+		let mut Owners = Vec::new();
 
-		guard.clear();
+		let _ = self.DiagnosticsMap.scan::<String, ()>(.., |Owner, _| {
+			Owners.push(Owner.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Owner in Owners {
+			self.DiagnosticsMap.remove(&Owner);
+		}
 
 		dev_log!("extensions", "[DiagnosticsState] All diagnostics cleared");
 	}

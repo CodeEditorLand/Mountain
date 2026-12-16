@@ -144,13 +144,12 @@ pub async fn Fn(
 				// table. The entry is consumed (popped) on first lookup to
 				// keep the map small across multiple reloads.
 				if OldID != 0 && NewID != 0 {
-					RunTime
+					let _ = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Terminals
 						.RevivedIDMap
-						.lock()
 						.insert(OldID, NewID);
 				}
 			},

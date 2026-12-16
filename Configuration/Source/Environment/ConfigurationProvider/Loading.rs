@@ -23,7 +23,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use CommonLibrary::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
@@ -95,9 +94,7 @@ pub(super) async fn read_and_parse_configuration_file(
 			if let Some(Parsed) = SettingsFileCache()
 				.read(p, |_, Entry| {
 					(Entry.StoredAt.elapsed()
-						< Duration::from_millis(
-							SETTINGS_FILE_CACHE_TTL_MS,
-						))
+						< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS))
 					.then(|| Entry.Parsed.clone())
 				})
 				.flatten()

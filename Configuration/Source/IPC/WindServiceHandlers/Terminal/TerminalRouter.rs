@@ -354,25 +354,19 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			} else if PropID == 0 {
 				// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
-				let Cwd = {
-					let guard = RunTime
-						.Environment
-						.ApplicationState
-						.Feature
-						.Terminals
-						.ActiveTerminals
-						.lock();
+				let Cwd = RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.Terminals
+					.ActiveTerminals
+					.read(&TerminalID, |_, S| {
+						let s_guard = S.lock();
 
-					guard
-						.get(&TerminalID)
-						.cloned()
-						.and_then(|S| {
-							let s_guard = S.lock();
-
-							s_guard.CurrentWorkingDirectory.clone()
-						})
-						.map(|P| P.to_string_lossy().into_owned())
-				};
+						s_guard.CurrentWorkingDirectory.clone()
+					})
+					.flatten()
+					.map(|P| P.to_string_lossy().into_owned());
 
 				Some(Ok(Cwd.map(|C| json!(C)).unwrap_or(Value::Null)))
 			} else if PropID == 1 {
@@ -420,23 +414,15 @@ pub(crate) async fn route(
 				match PropID {
 					// Title (2) or OverrideName (3): persist + emit to Sky.
 					2 | 3 => {
-						{
-							let Guard = RunTime
-								.Environment
-								.ApplicationState
-								.Feature
-								.Terminals
-								.ActiveTerminals
-								.lock();
-
-							match Guard.get(&TermID) {
-								Some(Entry) => {
-									Entry.lock().Title = PropValue.clone();
-								},
-
-								None => {},
-							}
-						}
+						let _ = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.ActiveTerminals
+							.update(&TermID, |_, Entry| {
+								Entry.lock().Title = PropValue.clone();
+							});
 
 						dev_log!(
 							"terminal",
@@ -459,24 +445,16 @@ pub(crate) async fn route(
 					// ShellType (5): store only; workbench derives its own
 					// icon.
 					5 => {
-						{
-							let Guard = RunTime
-								.Environment
-								.ApplicationState
-								.Feature
-								.Terminals
-								.ActiveTerminals
-								.lock();
-
-							match Guard.get(&TermID) {
-								Some(Entry) => {
-									Entry.lock().ShellType =
-										Some(PropValue.clone());
-								},
-
-								None => {},
-							}
-						}
+						let _ = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.ActiveTerminals
+							.update(&TermID, |_, Entry| {
+								Entry.lock().ShellType =
+									Some(PropValue.clone());
+							});
 
 						dev_log!(
 							"terminal",
@@ -552,7 +530,6 @@ pub(crate) async fn route(
 					.Feature
 					.Terminals
 					.RevivedIDMap
-					.lock()
 					.remove(&OldID)
 			} else {
 				None

@@ -32,7 +32,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 
 use crate::{ApplicationState::DTO::WebviewStateDTO::WebviewStateDTO, dev_log};
 
@@ -40,7 +40,7 @@ use crate::{ApplicationState::DTO::WebviewStateDTO::WebviewStateDTO, dev_log};
 #[derive(Clone)]
 pub struct WebviewState {
 	/// Active webviews organized by ID.
-	pub ActiveWebviews:Arc<Mutex<HashMap<String, WebviewStateDTO>>>,
+	pub ActiveWebviews:Arc<BBTreeMap<String, WebviewStateDTO>>,
 }
 
 impl Default for WebviewState {
@@ -50,53 +50,67 @@ impl Default for WebviewState {
 			"[WebviewState] Initializing default webview state..."
 		);
 
-		Self { ActiveWebviews:Arc::new(Mutex::new(HashMap::new())) }
+		Self { ActiveWebviews:Arc::new(BBTreeMap::new()) }
 	}
 }
 
 impl WebviewState {
 	/// Gets all active webviews.
 	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
-		self.ActiveWebviews.lock().clone()
+		self.ActiveWebviews.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Gets a webview by its ID.
 	pub fn Get(&self, id:&str) -> Option<WebviewStateDTO> {
-		self.ActiveWebviews.lock().get(id).cloned()
+		self.ActiveWebviews.read(id, |_, Webview| Webview.clone())
 	}
 
 	/// Adds or updates a webview.
 	pub fn AddOrUpdate(&self, id:String, webview:WebviewStateDTO) {
-		let mut guard = self.ActiveWebviews.lock();
-
-		guard.insert(id, webview);
+		let _ = self.ActiveWebviews.insert(id, webview);
 
 		dev_log!("extensions", "[WebviewState] Webview added/updated");
 	}
 
 	/// Removes a webview by its ID.
 	pub fn Remove(&self, id:&str) {
-		let mut guard = self.ActiveWebviews.lock();
-
-		guard.remove(id);
+		self.ActiveWebviews.remove(id);
 
 		dev_log!("extensions", "[WebviewState] Webview removed: {}", id);
 	}
 
 	/// Clears all active webviews.
 	pub fn Clear(&self) {
-		let mut guard = self.ActiveWebviews.lock();
+		let mut IDs = Vec::new();
 
-		guard.clear();
+		let _ = self.ActiveWebviews.scan::<String, ()>(.., |ID, _| {
+			IDs.push(ID.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for ID in IDs {
+			self.ActiveWebviews.remove(&ID);
+		}
 
 		dev_log!("extensions", "[WebviewState] All webviews cleared");
 	}
 
 	/// Gets the count of active webviews.
-	pub fn Count(&self) -> usize { self.ActiveWebviews.lock().len() }
+	pub fn Count(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.ActiveWebviews.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
 
 	/// Checks if a webview exists.
 	pub fn Contains(&self, id:&str) -> bool {
-		self.ActiveWebviews.lock().contains_key(id)
+		self.ActiveWebviews.contains_key(id)
 	}
 }

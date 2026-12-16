@@ -27,7 +27,6 @@
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use CommonLibrary::{
 	CustomEditor,
 	CustomEditor::Provider::Trait as _,
@@ -105,8 +104,8 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-			"[CustomEditorProvider] {} provider registered: \
-			 viewType={} sidecar={}",
+			"[CustomEditorProvider] {} provider registered: viewType={} \
+			 sidecar={}",
 			if IsNew { "New" } else { "Updated" },
 			ViewType,
 			SidecarID
@@ -130,8 +129,8 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-			"[CustomEditorProvider] Provider unregistered: \
-			 viewType={} (was_present={})",
+			"[CustomEditorProvider] Provider unregistered: viewType={} \
+			 (was_present={})",
 			ViewType,
 			Removed
 		);

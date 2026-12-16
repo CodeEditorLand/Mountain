@@ -9,9 +9,9 @@
 //! listeners on the emitting thread, so a listener that re-enters
 //! `OutputChannels` would otherwise deadlock against the helper's own guard.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use parking_lot::Mutex;
+use bbtree::BBTreeMap;
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -23,7 +23,7 @@ use crate::{
 };
 
 /// The shared channel map owned by `OutputChannelState`.
-type ChannelsState = Arc<Mutex<HashMap<String, OutputChannelStateDTO>>>;
+type ChannelsState = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
 
 /// Appends text to an output channel.
 /// Includes buffer size validation to prevent memory exhaustion.
@@ -122,34 +122,27 @@ fn AppendToChannel<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = {
-		let mut ChannelsGuard = Channels.lock();
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			// Enforce total buffer size limit of 10MB per channel to
+			// prevent unbounded memory growth from excessive output
+			// accumulation.
+			const MAX_BUFFER_SIZE:usize = 10 * 1_048_576;
 
-		match ChannelsGuard.get_mut(ChannelIdentifier) {
-			Some(ChannelState) => {
-				// Enforce total buffer size limit of 10MB per channel to
-				// prevent unbounded memory growth from excessive output
-				// accumulation.
-				const MAX_BUFFER_SIZE:usize = 10 * 1_048_576;
+			if ChannelState.Buffer.len() + Value.len() > MAX_BUFFER_SIZE {
+				// Trim from beginning to make room for new content.
+				// Keep 1MB headroom to avoid frequent reallocation.
+				let TrimSize:usize = Value.len() + 1_048_576;
 
-				if ChannelState.Buffer.len() + Value.len() > MAX_BUFFER_SIZE {
-					// Trim from beginning to make room for new content.
-					// Keep 1MB headroom to avoid frequent reallocation.
-					let TrimSize:usize = Value.len() + 1_048_576;
-
-					if ChannelState.Buffer.len() > TrimSize {
-						let _ = ChannelState.Buffer.drain(..TrimSize);
-					}
+				if ChannelState.Buffer.len() > TrimSize {
+					let _ = ChannelState.Buffer.drain(..TrimSize);
 				}
+			}
 
-				ChannelState.Buffer.push_str(Value);
+			ChannelState.Buffer.push_str(Value);
 
-				Some(json!({ "channel": ChannelIdentifier, "text": Value }))
-			},
-
-			None => None,
-		}
-	};
+			json!({ "channel": ChannelIdentifier, "text": Value })
+		});
 
 	match Payload {
 		Some(Payload) => {
@@ -183,19 +176,12 @@ fn ReplaceChannel<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = {
-		let mut ChannelsGuard = Channels.lock();
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			ChannelState.Buffer = Value.to_string();
 
-		match ChannelsGuard.get_mut(ChannelIdentifier) {
-			Some(ChannelState) => {
-				ChannelState.Buffer = Value.to_string();
-
-				Some(json!({ "channel": ChannelIdentifier, "content": Value }))
-			},
-
-			None => None,
-		}
-	};
+			json!({ "channel": ChannelIdentifier, "content": Value })
+		});
 
 	match Payload {
 		Some(Payload) => {
@@ -227,19 +213,12 @@ fn ClearChannel<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = {
-		let mut ChannelsGuard = Channels.lock();
+	let Payload:Option<Value> =
+		Channels.update(ChannelIdentifier, |_, ChannelState| {
+			ChannelState.Buffer.clear();
 
-		match ChannelsGuard.get_mut(ChannelIdentifier) {
-			Some(ChannelState) => {
-				ChannelState.Buffer.clear();
-
-				Some(json!({ "channel": ChannelIdentifier }))
-			},
-
-			None => None,
-		}
-	};
+			json!({ "channel": ChannelIdentifier })
+		});
 
 	match Payload {
 		Some(Payload) => {
@@ -265,8 +244,8 @@ mod Test {
 
 	use std::time::Duration;
 
+	use bbtree::BBTreeMap;
 	use serde_json::Value;
-	use parking_lot::Mutex;
 
 	use super::{AppendToChannel, ChannelsState, ClearChannel, ReplaceChannel};
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
@@ -276,13 +255,17 @@ mod Test {
 	const BOUND:Duration = Duration::from_secs(2);
 
 	fn ChannelState(Buffer:&str) -> ChannelsState {
-		std::sync::Arc::new(Mutex::new(std::collections::HashMap::from([(
+		let Channels = std::sync::Arc::new(BBTreeMap::new());
+
+		let _ = Channels.insert(
 			"build".to_string(),
 			OutputChannelStateDTO {
 				Buffer:Buffer.to_string(),
 				..Default::default()
 			},
-		)])))
+		);
+
+		Channels
 	}
 
 	/// `OutputAppend` reaches the output provider, which re-reads
@@ -305,9 +288,7 @@ mod Test {
 				"build",
 				"hello",
 				|_Event, _Payload:Value| {
-					let Reentered = ListenerChannels.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
 				},
@@ -323,7 +304,10 @@ mod Test {
 
 		assert!(Emitted);
 
-		assert_eq!(Observer.lock()["build"].Buffer, "hello");
+		assert_eq!(
+			Observer.read("build", |_, State| State.Buffer.clone()),
+			Some("hello".to_string())
+		);
 	}
 
 	/// The same shape for `OutputReplace`.
@@ -343,9 +327,7 @@ mod Test {
 				"build",
 				"fresh",
 				|_Event, _Payload:Value| {
-					let Reentered = ListenerChannels.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
 				},
@@ -361,7 +343,10 @@ mod Test {
 
 		assert!(Emitted);
 
-		assert_eq!(Observer.lock()["build"].Buffer, "fresh");
+		assert_eq!(
+			Observer.read("build", |_, State| State.Buffer.clone()),
+			Some("fresh".to_string())
+		);
 	}
 
 	/// The same shape for `OutputClear`.
@@ -378,9 +363,7 @@ mod Test {
 
 			let Result =
 				ClearChannel(&Channels, "build", |_Event, _Payload:Value| {
-					let Reentered = ListenerChannels.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
 				});
@@ -395,6 +378,10 @@ mod Test {
 
 		assert!(Emitted);
 
-		assert!(Observer.lock()["build"].Buffer.is_empty());
+		assert!(
+			Observer
+				.read("build", |_, State| State.Buffer.is_empty())
+				.unwrap_or(false)
+		);
 	}
 }

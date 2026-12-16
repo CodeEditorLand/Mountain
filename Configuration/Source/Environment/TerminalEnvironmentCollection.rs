@@ -22,10 +22,7 @@
 //! point in the Tauri+PTY world; the upstream `applyAtShellIntegration`
 //! second-chance hook is irrelevant when we already control the spawn.
 
-use std::{
-	collections::HashMap,
-	sync::OnceLock,
-};
+use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
 use serde_json::Value;
