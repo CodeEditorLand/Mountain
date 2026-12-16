@@ -7,14 +7,12 @@ use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val;
-
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Options = arg_val(&Arguments, 0);
+	let Options = Factory::T!(Valued(Arguments, 0));
 
 	let Message = Options
 		.get("message")

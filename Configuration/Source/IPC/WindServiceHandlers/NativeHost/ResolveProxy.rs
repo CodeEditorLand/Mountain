@@ -6,10 +6,8 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_str;
-
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let URL = arg_str(&Arguments, 0);
+	let URL = Factory::T!(Texted(Arguments, 0, ""));
 
 	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
 

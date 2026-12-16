@@ -10,7 +10,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -25,7 +24,7 @@ pub async fn Fn(
 		.ok_or("label:getUri requires uri".to_string())?
 		.to_owned();
 
-	let Relative = arg_bool(&Arguments, 1);
+	let Relative = Factory::T!(Arguments |> Key(1) |> Flagged |> Or(false));
 
 	if !Relative {
 		let Label = match URI.strip_prefix("file://") {

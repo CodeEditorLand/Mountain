@@ -6,17 +6,14 @@
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string_or,
-	dev_log,
-};
+use crate::{dev_log};
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = arg_string_or(&Arguments, 0, "Output");
+	let ChannelName = Factory::T!(Owned(Arguments, 0, "Output"));
 
 	dev_log!("output", "output:create channel='{}'", ChannelName);
 
