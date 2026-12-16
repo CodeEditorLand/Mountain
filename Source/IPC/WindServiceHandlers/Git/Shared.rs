@@ -15,7 +15,7 @@ pub mod AsStringArray;
 
 pub mod ClearPID;
 
-pub mod RegisterPid;
+pub mod RegisterPID;
 
 pub mod ResolveCwd;
 

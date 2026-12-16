@@ -52,8 +52,8 @@ pub async fn Fn(
 	})?;
 
 	match Child.id() {
-		Some(Pid) => {
-			super::RegisterPid::Fn(OperationID, Pid);
+		Some(PID) => {
+			super::RegisterPID::Fn(OperationID, PID);
 
 			// Publish the operation id so a `Cancel` envelope naming this
 			// request's correlation id reaches `git:cancel`, which looks the
