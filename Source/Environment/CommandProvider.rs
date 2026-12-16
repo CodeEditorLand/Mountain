@@ -520,6 +520,7 @@ impl Executor::Trait for MountainEnvironment {
 
 								CommandHandler::Proxied {
 									SideCarIdentifier,
+
 									CommandIdentifier: ProxiedID,
 								} => {
 									let RPCParameters =
