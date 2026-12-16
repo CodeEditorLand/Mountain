@@ -20,6 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 use tauri::Runtime;
 
@@ -42,10 +43,9 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(_run_time, {
 				let result = tokio::task::spawn_blocking(
 					|| -> Result<String, String> {
-						let mut Clipboard = arboard::Clipboard::new()
-							.map_err(|e| e.to_string())?;
+						let mut Clipboard = T!(arboard::Clipboard::new() |> Text)?;
 
-						Clipboard.get_text().map_err(|e| e.to_string())
+						T!(Clipboard.get_text() |> Text)
 					},
 				)
 				.await
@@ -74,10 +74,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				let result = tokio::task::spawn_blocking(
 					move || -> Result<(), String> {
-						let mut Clipboard = arboard::Clipboard::new()
-							.map_err(|e| e.to_string())?;
+						let mut Clipboard = T!(arboard::Clipboard::new() |> Text)?;
 
-						Clipboard.set_text(text).map_err(|e| e.to_string())
+						T!(Clipboard.set_text(text) |> Text)
 					},
 				)
 				.await

@@ -18,6 +18,7 @@ pub fn Matches(MethodName:&str) -> bool {
 		|| MethodName.starts_with("$scm:")
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -51,11 +52,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let resource = val_at(&Parameters, 0);
 
-				provider
+				T!(provider
 					.CreateSourceControl(resource)
 					.await
 					.map(|handle| json!(handle))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -68,11 +69,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let update = val_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.UpdateSourceControl(handle, update)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -85,11 +86,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let group_data = val_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.UpdateSourceControlGroup(handle, group_data)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -102,11 +103,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = val_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.RegisterInputBox(handle, options)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

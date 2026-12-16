@@ -15,6 +15,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("$terminal:") || MethodName.starts_with("Terminal.")
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -54,10 +55,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = val_at(&Parameters, 0);
 
-				provider
-					.CreateTerminal(options)
-					.await
-					.map_err(|e| e.to_string())
+				T!(provider.CreateTerminal(options).await |> Text)
 			})
 		},
 
@@ -70,11 +68,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let text = string_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.SendTextToTerminal(terminal_id, text)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -85,11 +83,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let terminal_id = i64_at(&Parameters, 0) as u64;
 
-				provider
+				T!(provider
 					.DisposeTerminal(terminal_id)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -113,11 +111,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let rows = u64_at_or(&Parameters, 2, 24) as u16;
 
-				provider
+				T!(provider
 					.ResizeTerminal(terminal_id, cols, rows)
 					.await
 					.map(|()| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -167,11 +165,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let preserve_focus = bool_at(&Parameters, 1);
 
-				provider
+				T!(provider
 					.ShowTerminal(terminal_id, preserve_focus)
 					.await
 					.map(|()| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -182,11 +180,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let terminal_id = u64_at(&Parameters, 0);
 
-				provider
+				T!(provider
 					.HideTerminal(terminal_id)
 					.await
 					.map(|()| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

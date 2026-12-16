@@ -20,6 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -62,8 +63,8 @@ pub fn CreateEffect<R:Runtime>(
 				let Args = match Parameters.as_object() {
 					Some(Object) => {
 						(
-							Object.get("pattern").cloned().unwrap_or_default(),
-							Object.get("options").cloned().unwrap_or_default(),
+							T!(Valued(Object, "pattern")),
+							T!(Valued(Object, "options")),
 						)
 					},
 

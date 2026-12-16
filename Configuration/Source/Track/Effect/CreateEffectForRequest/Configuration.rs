@@ -25,6 +25,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -119,7 +120,7 @@ async fn UpdateConfigurationValueAndNotify(
 		}
 	}
 
-	result.map(|_| json!(null)).map_err(|e| e.to_string())
+	T!(result.map(|_| json!(null)) |> Text)
 }
 
 /// Creates effect.
@@ -158,8 +159,7 @@ pub fn CreateEffect<R:Runtime>(
 							.unwrap_or("")
 							.to_string();
 
-						let V =
-							Object.get("value").cloned().unwrap_or_default();
+						let V = T!(Valued(Object, "value"));
 
 						let T = match Object
 							.get("target")

@@ -18,6 +18,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("UserInterface.")
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -62,11 +63,11 @@ pub fn CreateEffect<R:Runtime>(
 					_ => Severity::Enum::Info,
 				};
 
-				provider
+				T!(provider
 					.ShowMessage(severity, message, options)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -75,11 +76,11 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let items = Parameters
-					.get(0)
-					.and_then(Value::as_array)
-					.cloned()
-					.unwrap_or_default()
+				let items = T!(Parameters
+					|> Key(0)
+					|> Listed
+					|> Clone
+					|> Default)
 					.into_iter()
 					.filter_map(|v| {
 						serde_json::from_value::<
@@ -114,11 +115,11 @@ pub fn CreateEffect<R:Runtime>(
 					}
 				});
 
-				provider
+				T!(provider
 					.ShowQuickPick(items, options)
 					.await
 					.map(|selected_items| json!(selected_items))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -150,11 +151,11 @@ pub fn CreateEffect<R:Runtime>(
 						_ => None,
 					};
 
-				provider
+				T!(provider
 					.ShowInputBox(options)
 					.await
 					.map(|input_opt| json!(input_opt))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -188,11 +189,11 @@ pub fn CreateEffect<R:Runtime>(
 					_ => None,
 				};
 
-				provider
+				T!(provider
 					.ShowOpenDialog(options)
 					.await
 					.map(|path_buf_opt| json!(path_buf_opt))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -226,11 +227,11 @@ pub fn CreateEffect<R:Runtime>(
 					_ => None,
 				};
 
-				provider
+				T!(provider
 					.ShowSaveDialog(options)
 					.await
 					.map(|path_buf_opt| json!(path_buf_opt))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
