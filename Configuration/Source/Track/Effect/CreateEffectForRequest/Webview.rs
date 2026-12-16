@@ -18,6 +18,7 @@ pub fn Matches(MethodName:&str) -> bool {
 		|| MethodName.starts_with("webview.")
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -248,7 +249,7 @@ pub fn CreateEffect<R:Runtime>(
 					));
 				}
 
-				provider
+				T!(provider
 					.ResolveCustomEditor(
 						view_type,
 						resource_uri,
@@ -256,7 +257,7 @@ pub fn CreateEffect<R:Runtime>(
 					)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

@@ -27,6 +27,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -147,11 +148,11 @@ fn CreateProviderEffect(
 
 		let options = options_need;
 
-		provider
+		T!(provider
 			.RegisterProvider(id, ProviderKind, selector, extension_id, options)
 			.await
 			.map(|handle| json!(handle))
-			.map_err(|e| e.to_string())
+			|> Text)
 	})
 }
 

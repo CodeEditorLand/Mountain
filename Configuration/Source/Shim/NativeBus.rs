@@ -21,6 +21,7 @@
 //! | `statusbar:*` | `handle_statusbar` | Sky emit |
 //! | `telemetry:*` | (discard) | Drop |
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
@@ -315,11 +316,11 @@ async fn handle_terminal(
 			let runtime:Arc<ApplicationRunTime> =
 				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-			runtime
+			T!(runtime
 				.Environment
 				.SendTextToTerminal(pty_id, data.to_string())
 				.await
-				.map_err(|e| e.to_string())?;
+				|> Text)?;
 
 			Ok(json!(null))
 		},
@@ -412,9 +413,9 @@ fn handle_statusbar(
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");
 
-			app_handle
+			T!(app_handle
 				.emit("sky:statusbar:set", params.clone())
-				.map_err(|e| e.to_string())?;
+				|> Text)?;
 		},
 
 		_ => {

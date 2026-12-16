@@ -3,6 +3,7 @@
 //! Returns Cocoon WS + Mountain Mist WS ports/secrets so the renderer
 //! can establish direct WebSocket transports.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 pub async fn Fn() -> Result<Value, String> {
@@ -14,7 +15,7 @@ pub async fn Fn() -> Result<Value, String> {
 		.unwrap_or(0);
 
 	let MountainSecret =
-		std::env::var("MountainWebSocketSecret").ok().unwrap_or_default();
+		T!(std::env::var("MountainWebSocketSecret").ok() |> Default);
 
 	Ok(json!({
 		"port": WSPort(),

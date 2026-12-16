@@ -20,6 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -44,10 +45,10 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Keybinding::Provider::Trait> =
 					run_time.Environment.Require();
 
-				provider
+				T!(provider
 					.GetResolvedKeybinding()
 					.await
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

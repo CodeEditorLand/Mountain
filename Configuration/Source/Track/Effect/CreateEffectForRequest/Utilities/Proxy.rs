@@ -6,6 +6,7 @@
 //! into a single await-able call. The caller retains the fallback / dev_log
 //! choice since error values differ per handler.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -33,12 +34,12 @@ pub async fn proxy_cocoon(
 
 	let method = format!("{}${}", target.GetTargetPrefix(), method_suffix);
 
-	ipc.SendRequestToSideCar(
+	T!(ipc.SendRequestToSideCar(
 		"cocoon-main".to_string(),
 		method,
 		params,
 		timeout_ms,
 	)
 	.await
-	.map_err(|e| e.to_string())
+	|> Text)
 }

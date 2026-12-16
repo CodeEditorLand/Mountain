@@ -3,6 +3,7 @@
 //! (`.code-workspace`'s `name` field); otherwise falls back to
 //! the trailing path segment of the URI.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::Value;

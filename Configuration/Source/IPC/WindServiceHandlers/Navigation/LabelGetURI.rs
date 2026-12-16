@@ -5,6 +5,7 @@
 //! - `Relative=true`: same, then trim the workspace-folder prefix so the user
 //!   sees `Source/main.rs` instead of `/Volumes/.../Mountain/Source/main.rs`.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -37,7 +38,7 @@ pub async fn Fn(
 		return Ok(Value::String(Label));
 	}
 
-	let WorkspaceRoot = RunTime
+	let WorkspaceRoot = T!(RunTime
 		.Environment
 		.ApplicationState
 		.Workspace
@@ -45,7 +46,7 @@ pub async fn Fn(
 		.into_iter()
 		.next()
 		.map(|F| F.URI.to_string())
-		.unwrap_or_default();
+		|> Default);
 
 	let RawPath = match URI.strip_prefix("file://") {
 		Some(stripped) => stripped.to_owned(),

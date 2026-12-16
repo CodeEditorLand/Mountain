@@ -4,6 +4,7 @@
 //! operationID? }` shape and the legacy positional
 //! `(argv: string[], cwd?: string)`.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::Git::Shared::{
@@ -17,7 +18,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let Obj = First.as_object().unwrap();
 
 			let Argv =
-				Obj.get("Arguments").map(AsStringArray).unwrap_or_default();
+				T!(Obj.get("Arguments").map(AsStringArray) |> Default);
 
 			let Cwd = Obj
 				.get("cwd")
@@ -37,11 +38,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Some(First) if First.is_array() => {
 			let Argv = AsStringArray(First);
 
-			let Cwd = (Arguments)
+			let Cwd = T!(Arguments
 				.get(1)
 				.and_then(::serde_json::Value::as_str)
-				.unwrap_or("")
-				.to_string();
+				.map(str::to_string)
+				|> Default);
 
 			(Argv, Cwd, String::new())
 		},

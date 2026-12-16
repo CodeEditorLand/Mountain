@@ -17,6 +17,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	MethodName.starts_with("Window.")
 }
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -66,11 +67,11 @@ pub fn CreateEffect<R:Runtime>(
 					.unwrap_or("info")
 					.to_string();
 
-				let Items = Payload
+				let Items = T!(Payload
 					.get("items")
 					.and_then(Value::as_array)
 					.cloned()
-					.unwrap_or_default();
+					|> Default);
 
 				let Options =
 					Payload.get("options").cloned().unwrap_or(json!({}));

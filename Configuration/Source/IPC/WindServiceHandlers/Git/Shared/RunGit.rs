@@ -1,6 +1,7 @@
 //! Spawns `git`, registers the PID, awaits output, returns
 //! `(exit_code, stdout, stderr)`.
 
+use FactoryMacro::T;
 use std::time::Duration;
 
 use tokio::process::Command;
@@ -31,9 +32,9 @@ pub async fn Fn(
 		Args.join(" ")
 	);
 
-	let WorkingDir = Cwd
+	let WorkingDir = T!(Cwd
 		.map(super::ResolveCwd::Fn)
-		.unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+		|> Or(T!(std::env::current_dir() |> Default)));
 
 	let mut Spawn = Command::new("git");
 

@@ -1,6 +1,7 @@
 //! Wire method: `decorations:getMany`.
 //! Bulk-reads decorations for an array of URIs from the in-memory cache.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -12,13 +13,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Uris:Vec<String> = Arguments
+	let Uris:Vec<String> = T!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
 			Arr.iter().filter_map(|U| U.as_str().map(str::to_owned)).collect()
 		})
-		.unwrap_or_default();
+		|> Default);
 
 	let mut Result = serde_json::Map::new();
 

@@ -88,7 +88,7 @@ pub fn CreateEffect<R:Runtime>(
 		"showTextDocument" => {
 			// Pre-clone the payload so it can be moved into the async closure.
 			let ShowDocumentPayload = if Parameters.is_array() {
-				Parameters.get(0).cloned().unwrap_or_default()
+				T!(Valued(Parameters, 0))
 			} else {
 				Parameters.clone()
 			};

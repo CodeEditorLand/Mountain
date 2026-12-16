@@ -22,6 +22,7 @@
 //! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
 //! than taking an address of their own.
 
+use FactoryMacro::T;
 use std::time::SystemTime;
 
 use tauri::Emitter;
@@ -61,10 +62,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 			last_heartbeat:Now(),
 
-			uptime:SystemTime::now()
+			uptime:T!(SystemTime::now()
 				.duration_since(Reporter.start_time)
-				.unwrap_or_default()
-				.as_secs(),
+				|> Map(|Each| Each.as_secs())
+				|> Default),
 
 			dependencies:Dependencies(Name),
 
@@ -133,10 +134,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 /// Milliseconds since the Unix epoch, as the report fields carry it.
 fn Now() -> u64 {
-	SystemTime::now()
+	T!(SystemTime::now()
 		.duration_since(SystemTime::UNIX_EPOCH)
-		.unwrap_or_default()
-		.as_millis() as u64
+		|> Map(|Each| Each.as_millis() as u64)
+		|> Default)
 }
 
 /// Services this service needs before it can start.

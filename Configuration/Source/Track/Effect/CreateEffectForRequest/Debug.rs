@@ -127,7 +127,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let sidecar_id = string_at_or(&Parameters, 2, "cocoon-main");
 
-				provider
+				T!(provider
 					.RegisterDebugConfigurationProvider(
 						debug_type,
 						provider_handle,
@@ -135,7 +135,7 @@ pub fn CreateEffect<R:Runtime>(
 					)
 					.await
 					.map(|_| json!(null))
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 

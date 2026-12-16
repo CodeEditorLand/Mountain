@@ -12,6 +12,7 @@
 //! `OUTPUT_REPLAY_MAX_LINES` lines per channel), diagnostics per owner,
 //! and status bar entries.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::Mutex;
@@ -70,7 +71,7 @@ pub async fn Fn(
 					"options": {
 						"canSelectMany": Dto.CanSelectMany,
 						"showCollapseAll": Dto.HasHandleDrag,
-						"title": Dto.Title.clone().unwrap_or_default(),
+						"title": T!(Dto.Title.clone() |> Default),
 					},
 				})
 			})

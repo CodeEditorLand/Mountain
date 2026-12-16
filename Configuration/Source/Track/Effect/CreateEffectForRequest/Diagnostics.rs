@@ -66,7 +66,7 @@ pub fn CreateEffect<R:Runtime>(
 				// `diagnostics.didChange` Emitter channel. Extract the
 				// list of changed URIs from the entries payload
 				// (`entries` is `[[uriString, diagnostics[]], ...]`).
-				let Uris:Vec<Value> = entries
+				let Uris:Vec<Value> = T!(entries
 					.as_array()
 					.map(|Arr| {
 						Arr.iter()
@@ -75,7 +75,7 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							.collect()
 					})
-					.unwrap_or_default();
+					|> Default);
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),

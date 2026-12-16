@@ -5,6 +5,7 @@
 //! consumers MUST go through `ExtensionsGetInstalled` for the
 //! workbench-shaped data.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use CommonLibrary::{
@@ -33,8 +34,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			dev_log!(
 				"extensions",
 				"extensions:getAll sample: {}",
-				serde_json::to_string(First)
-					.unwrap_or_default()
+				T!(serde_json::to_string(First) |> Default)
 					.chars()
 					.take(300)
 					.collect::<String>()

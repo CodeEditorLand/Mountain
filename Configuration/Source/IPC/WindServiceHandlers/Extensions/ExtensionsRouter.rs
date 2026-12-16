@@ -1,5 +1,6 @@
 //! Extension commands router - delegates all `extensions:*` IPC commands.
 
+use FactoryMacro::T;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -87,7 +88,7 @@ pub(crate) async fn route(
 				.iter()
 				.enumerate()
 				.map(|(Index, V)| {
-					let Preview = serde_json::to_string(V).unwrap_or_default();
+					let Preview = T!(serde_json::to_string(V) |> Default);
 
 					let Trimmed = if Preview.len() > 180 {
 						let CutAt = Preview

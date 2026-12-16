@@ -32,6 +32,7 @@
 //! - Parameter validation before processing
 //! - Message size limits enforced
 //! - Safe error messages (no sensitive data)
+use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
 use serde_json::{Value, json};
@@ -244,7 +245,7 @@ impl MountainVinegRPCService {
 			error:Some(RPCError {
 				code,
 				message,
-				data:data.unwrap_or_default(),
+				data:T!(data |> Default),
 			}),
 		}
 	}

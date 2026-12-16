@@ -4,6 +4,7 @@
 //! late-arriving cancels for already-finished operations
 //! don't spam errors.
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{
@@ -12,11 +13,11 @@ use crate::{
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationID = (Arguments)
+	let OperationID = T!(Arguments
 		.get(0)
 		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+		.map(str::to_string)
+		|> Default);
 
 	match TakePID(&OperationID) {
 		Some(PID) => {

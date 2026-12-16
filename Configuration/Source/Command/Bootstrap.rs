@@ -120,6 +120,7 @@
 //
 // ============================================================================
 
+use FactoryMacro::T;
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use CommonLibrary::{
@@ -503,7 +504,7 @@ fn CommandVSCodeOpen(
 		use tauri::Emitter;
 
 		let URIRaw = if Argument.is_array() {
-			Argument.get(0).cloned().unwrap_or_default()
+			T!(Valued(Argument, 0))
 		} else {
 			Argument.clone()
 		};

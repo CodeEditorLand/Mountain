@@ -141,11 +141,11 @@ pub fn CreateEffect<R:Runtime>(
 					.InspectConfigurationValue(Key, Default::default())
 					.await;
 
-				result
+				T!(result
 					.map(|Inspection| {
 						serde_json::to_value(Inspection).unwrap_or(Value::Null)
 					})
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
@@ -210,11 +210,11 @@ pub fn CreateEffect<R:Runtime>(
 					.InspectConfigurationValue(section, Default::default())
 					.await;
 
-				result
+				T!(result
 					.map(|Inspection| {
 						serde_json::to_value(Inspection).unwrap_or(Value::Null)
 					})
-					.map_err(|e| e.to_string())
+					|> Text)
 			})
 		},
 
