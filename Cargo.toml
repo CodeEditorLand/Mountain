@@ -45,7 +45,7 @@ chrono = { workspace = true, features = ["serde"] }
 Common = { workspace = true }
 dirs = { workspace = true }
 Echo = { workspace = true }
-Air = { workspace = true }
+Air = { workspace = true, optional = true }
 Cache = { workspace = true }
 Mist = { workspace = true }
 Vine = { workspace = true, features = ["multiplexer"] }
@@ -129,7 +129,7 @@ MistNative = []
 
 Debug = []
 
-AirIntegration = []
+AirIntegration = ["dep:Air"]
 
 # Feature flags for conditional compilation
 terminals = []
