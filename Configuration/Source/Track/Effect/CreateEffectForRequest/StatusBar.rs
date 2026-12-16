@@ -45,7 +45,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$statusBar:set" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				// The extension host serialises this as an object with named
@@ -108,7 +108,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$statusBar:dispose" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				// Require a non-empty id - a missing id would silently target
@@ -139,7 +139,7 @@ pub fn CreateEffect<R:Runtime>(
 		// StatusBarProvider's text-only mutation path. Without this arm,
 		// status bar text never updates after the initial create.
 		"setStatusBarText" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				let item_id = obj_str(&Parameters, "itemId");
@@ -164,7 +164,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$setStatusBarMessage" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				let message_id = Parameters
@@ -187,7 +187,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$disposeStatusBarMessage" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
 				let message_id = Parameters

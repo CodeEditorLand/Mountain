@@ -22,7 +22,7 @@ include!(concat!(env!("OUT_DIR"), "/Terminals.rs"));
 pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 	match Terminal(Id) {
 		Some(One) => {
-			crate::dev_log!(
+			dev_log!(
 				"lifecycle",
 				"[Exit] {} owner={} kind={} trigger={} code={} cleanup={}",
 				One.0,
@@ -35,7 +35,7 @@ pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 		},
 
 		None => {
-			crate::dev_log!(
+			dev_log!(
 				"lifecycle",
 				"warn: [Exit] unknown terminal `{}`; refusing an unmodelled \
 				 exit",

@@ -37,7 +37,7 @@ pub async fn Fn(
 		.unwrap_or("")
 		.to_string();
 
-	crate::dev_log!(
+	dev_log!(
 		"tree-view",
 		"[TreeView] invoke:getChildren view={} parent={}",
 		ViewID,

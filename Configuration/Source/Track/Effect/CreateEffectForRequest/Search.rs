@@ -47,7 +47,7 @@ pub fn CreateEffect<R:Runtime>(
 		"findFiles" | "findTextInFiles" => {
 			let MethodNameOwned = MethodName.to_string();
 
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let _workspace:Arc<dyn Workspace::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -131,7 +131,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Search.TextSearch" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Search::Provider::Trait> =
 					run_time.Environment.Require();
 

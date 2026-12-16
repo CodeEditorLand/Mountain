@@ -164,7 +164,7 @@ pub fn Initialize(
 ) -> Result<(), VineError> {
 	dev_log!("grpc", "[VineServer] Initializing Vine gRPC servers...");
 
-	crate::dev_log!("grpc", "initializing Vine gRPC servers");
+	dev_log!("grpc", "initializing Vine gRPC servers");
 
 	// Validate and parse socket addresses
 	let MountainAddress =
@@ -185,7 +185,7 @@ pub fn Initialize(
 		CocoonAddress
 	);
 
-	crate::dev_log!(
+	dev_log!(
 		"grpc",
 		"Mountain={} Cocoon(remote)={}",
 		MountainAddress,

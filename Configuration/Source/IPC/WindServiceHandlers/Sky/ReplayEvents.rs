@@ -440,7 +440,7 @@ pub async fn Fn(
 		}
 	}
 
-	crate::dev_log!(
+	dev_log!(
 		"sky-emit",
 		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} \
 		 scm-resource-updates={} commands={} terminals={} terminal-bytes={} \

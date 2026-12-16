@@ -309,7 +309,7 @@ pub(super) async fn update_configuration_value(
 		.await
 		{
 			Err(Error) => {
-				crate::dev_log!(
+				dev_log!(
 					"config",
 					"warn: [ConfigurationProvider] configuration.change \
 					 Cocoon notify failed: {:?}",

@@ -18,7 +18,7 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	let Path = Factory::T!(Owned(Arguments, 0, ""));
+	let Path = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	if !Path.is_empty() {
 		match ApplicationHandle.get_webview_window("main") {

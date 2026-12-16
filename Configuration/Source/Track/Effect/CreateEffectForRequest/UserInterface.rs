@@ -44,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"UserInterface.ShowMessage" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
 				let provider:Arc<dyn Provider::Trait> =
@@ -71,7 +71,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"UserInterface.ShowQuickPick" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -123,7 +123,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"UserInterface.ShowInputBox" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -159,7 +159,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"UserInterface.ShowOpenDialog" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -197,7 +197,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"UserInterface.ShowSaveDialog" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 

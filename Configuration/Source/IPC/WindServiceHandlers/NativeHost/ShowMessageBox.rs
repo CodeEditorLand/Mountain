@@ -12,7 +12,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Options = Factory::T!(Valued(Arguments, 0));
+	let Options = (Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
 	let Message = Options
 		.get("message")

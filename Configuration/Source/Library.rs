@@ -82,6 +82,12 @@
 // Core Infrastructure
 
 /// Centralized, thread-safe application state managed by Tauri.
+#[macro_use]
+pub mod IPC;
+
+#[macro_use]
+pub mod Track;
+
 pub mod ApplicationState;
 
 /// Crate-specific lexemes for Mountain's parameter extraction.
@@ -96,7 +102,7 @@ pub mod RunTime;
 // Communication
 
 /// Inter-process communication primitives.
-pub mod IPC;
+
 
 /// gRPC server and client for Cocoon extension host communication.
 pub mod Vine;
@@ -123,7 +129,7 @@ pub mod Command;
 pub mod Editor;
 
 /// Central command dispatcher routing UI requests to the correct provider.
-pub mod Track;
+
 
 /// `.code-workspace` file parsing and multi-root workspace support.
 pub mod Workspace;

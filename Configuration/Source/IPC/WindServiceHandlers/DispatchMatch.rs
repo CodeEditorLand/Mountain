@@ -3335,7 +3335,7 @@ pub async fn mountain_ipc_invoke(
 			false => format!("land:mountain:ipc:{}", command),
 		};
 
-		crate::otel_span!(
+		otel_span!(
 			&SpanName,
 			OTLPStart,
 			&[("ipc.command", command.as_str())]

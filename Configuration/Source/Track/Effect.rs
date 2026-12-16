@@ -6,8 +6,9 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// Typed effect result alias.
+#[macro_use]
+pub mod MappedEffectType;
+
 /// Central effect router: maps method names to effect constructors.
 pub mod CreateEffectForRequest;
-
-/// Typed effect result alias.
-pub mod MappedEffectType;

@@ -47,7 +47,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$tree:register" | "tree.register" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
 				let provider:Arc<dyn TreeView::Provider::Trait> =
@@ -110,7 +110,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"tree.unregister" | "tree.dispose" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let ViewID = string_at(&Parameters, 0);
 
 				if ViewID.is_empty() {
@@ -154,7 +154,7 @@ pub fn CreateEffect<R:Runtime>(
 		// existed in the Tauri IPC path (mod.rs), so Cocoon's gRPC
 		// sendRequest("tree.reveal", ...) fell through to "Unknown method".
 		"tree.reveal" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Payload = if Parameters.is_object() {
 					Parameters.clone()
 				} else {

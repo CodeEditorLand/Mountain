@@ -23,6 +23,7 @@ pub mod WindAdvancedSync;
 
 pub mod WindServiceAdapters;
 
+#[macro_use]
 pub mod DevLog;
 
 pub mod SkyEmit;

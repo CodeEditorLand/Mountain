@@ -130,7 +130,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"config.get" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Configuration::Inspector::Trait> =
 					run_time.Environment.Require();
 
@@ -149,7 +149,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"config.update" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let (Key, Value_, Target) = match Parameters.as_object() {
 					Some(Object) => {
 						let K = Object
@@ -200,7 +200,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Configuration.Inspect" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Configuration::Inspector::Trait> =
 					run_time.Environment.Require();
 
@@ -219,7 +219,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Configuration.Update" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let key = string_at(&Parameters, 0);
 
 				let value = val_at(&Parameters, 1);

@@ -40,7 +40,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Keybinding.GetResolved" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Keybinding::Provider::Trait> =
 					run_time.Environment.Require();
 

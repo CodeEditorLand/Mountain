@@ -36,7 +36,7 @@ pub async fn Fn(
 				"extensions:uninstall no-op: Arguments[0] missing identifier"
 			);
 
-			crate::otel_span!(
+			otel_span!(
 				"extensions:uninstall:noop-missing-id",
 				OTELStart
 			);
@@ -119,7 +119,7 @@ pub async fn Fn(
 
 	dev_log!("extensions", "extensions:uninstall succeeded: {}", Identifier);
 
-	crate::otel_span!(
+	otel_span!(
 		"extensions:uninstall:ok",
 		OTELStart,
 		&[("extension.identifier", Identifier.as_str())]

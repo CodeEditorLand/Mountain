@@ -35,7 +35,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Languages.GetAll" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
 				let scanned = run_time

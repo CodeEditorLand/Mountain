@@ -72,7 +72,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"FileSystem.ReadFile" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let path_str = str_at(&Parameters, 0);
 
 				require_non_empty_path("FileSystem.ReadFile", path_str)?;
@@ -104,7 +104,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.WriteFile" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let path_str = str_at(&Parameters, 0);
 
 				require_non_empty_path("FileSystem.WriteFile", path_str)?;
@@ -149,7 +149,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.ReadDirectory" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let path_str = str_at(&Parameters, 0);
 
 				require_non_empty_path("FileSystem.ReadDirectory", path_str)?;
@@ -168,7 +168,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.Stat" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let path_str = str_at(&Parameters, 0);
 
 				// Validate path before Environment.Require() - consistent with
@@ -189,7 +189,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.CreateDirectory" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
@@ -206,7 +206,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.Delete" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
@@ -225,7 +225,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.Rename" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
@@ -246,7 +246,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileSystem.Copy" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 

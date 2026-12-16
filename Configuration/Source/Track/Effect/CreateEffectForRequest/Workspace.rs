@@ -54,7 +54,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"applyEdit" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				// Atom T1: round-trip via Mountain's request/reply plumbing so
 				// the extension's `await
 				// workspace.applyEdit(...)` resolves when Sky has
@@ -92,7 +92,7 @@ pub fn CreateEffect<R:Runtime>(
 				Parameters.clone()
 			};
 
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				// Atom T1: same round-trip as applyEdit. The canonical vscode
 				// return shape is a `TextEditor` - today Sky resolves with a
 				// thin `{ uri, viewColumn }` stub. Extensions that chain
@@ -128,7 +128,7 @@ pub fn CreateEffect<R:Runtime>(
 		// "reveal cursor", reference highlights, error navigation, etc.
 		// Routes to Sky's ICodeEditorService so Monaco scrolls its viewport.
 		"window.revealRange" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
 
@@ -158,11 +158,11 @@ pub fn CreateEffect<R:Runtime>(
 		// per-OS trust query (Gatekeeper / SmartScreen / xattrs); single-
 		// window dev runtime stays trust-by-default.
 		"Workspace.RequestResourceTrust" | "Workspace.IsResourceTrusted" => {
-			crate::effect!(_run_time, { Ok(json!({ "trusted": true })) })
+			effect!(_run_time, { Ok(json!({ "trusted": true })) })
 		},
 
 		"$updateWorkspaceFolders" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Payload = array_unwrap(&Parameters);
 
 				let Additions:Vec<(String, String)> = Payload
@@ -260,7 +260,7 @@ pub fn CreateEffect<R:Runtime>(
 		// copy to disk. Returns the URI on success so the caller can confirm
 		// the file was saved.
 		"Workspace.Save" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let URIVal = uri_from_params(&Parameters);
 
 				// Fire `document.willSave` to Cocoon BEFORE writing to disk.
@@ -325,7 +325,7 @@ pub fn CreateEffect<R:Runtime>(
 		// Currently delegates to the same Save path; a future Sky-side handler
 		// can drive the dialog independently.
 		"Workspace.SaveAs" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let URIVal = uri_from_params(&Parameters);
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
@@ -349,7 +349,7 @@ pub fn CreateEffect<R:Runtime>(
 		// delegates to VS Code's `ITextFileService.save({ saveReason: AutoSave
 		// })` for all dirty models.
 		"saveAll" | "Workspace.SaveAll" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,
 

@@ -44,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"FileWatcher.Register" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Watcher::Trait> =
 					run_time.Environment.Require();
 
@@ -81,7 +81,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"FileWatcher.Unregister" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Watcher::Trait> =
 					run_time.Environment.Require();
 

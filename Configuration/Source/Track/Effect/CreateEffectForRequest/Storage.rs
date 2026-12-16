@@ -44,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Storage.Get" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -59,7 +59,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Storage.Set" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -80,7 +80,7 @@ pub fn CreateEffect<R:Runtime>(
 		// Without this arm the call fell through to "Unknown method" and
 		// every extension's persisted state was lost on each session.
 		"Storage.GetItems" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 

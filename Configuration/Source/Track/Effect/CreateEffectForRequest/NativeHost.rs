@@ -39,7 +39,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"NativeHost.OpenExternal" => {
-			crate::effect!(_run_time, {
+			effect!(_run_time, {
 				let uri = string_at(&Parameters, 0);
 
 				let lower = uri.to_ascii_lowercase();

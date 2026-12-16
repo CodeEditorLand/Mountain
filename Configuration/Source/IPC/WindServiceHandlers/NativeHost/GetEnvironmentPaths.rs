@@ -36,7 +36,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	let _ = std::fs::create_dir_all(&SessionLogWindowDir);
 
-	crate::dev_log!(
+	dev_log!(
 		"config",
 		"getEnvironmentPaths: userDataDir={} logsPath={} homeDir={}",
 		AppDataDir.display(),

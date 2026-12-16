@@ -33,7 +33,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let NewPhase = Factory::T!(Numbered(Arguments, 0, 1)) as u8;
+	let NewPhase = (Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(1) as u8;
 
 	RunTime
 		.Environment

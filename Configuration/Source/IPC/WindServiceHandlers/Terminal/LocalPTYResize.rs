@@ -73,7 +73,7 @@ pub async fn Fn(
 			// the resize call lands on a dropped master. Log at warn, return
 			// Null so the workbench's resize loop continues instead of
 			// stalling.
-			crate::dev_log!(
+			dev_log!(
 				"terminal",
 				"warn: localPty:resize id={} cols={} rows={} failed: {}",
 				TerminalID,

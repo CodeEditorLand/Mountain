@@ -753,7 +753,7 @@ pub fn AppLifecycleSetup(
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
-				crate::otel_span!("lifecycle:config:initialize", ConfigStart);
+				otel_span!("lifecycle:config:initialize", ConfigStart);
 			},
 			async {
 				// [Extensions] [ScanPaths]
@@ -768,7 +768,7 @@ pub fn AppLifecycleSetup(
 				)
 				.await;
 
-				crate::otel_span!("lifecycle:extensions:scan", ExtScanStart);
+				otel_span!("lifecycle:extensions:scan", ExtScanStart);
 			}
 		);
 
@@ -794,7 +794,7 @@ pub fn AppLifecycleSetup(
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
-				crate::otel_span!(
+				otel_span!(
 					"lifecycle:config:remerge-after-extension-scan",
 					ConfigRemergeStart
 				);
@@ -810,7 +810,7 @@ pub fn AppLifecycleSetup(
 				)
 				.await;
 
-				crate::otel_span!("lifecycle:vine:start", VineStart);
+				otel_span!("lifecycle:vine:start", VineStart);
 			}
 		);
 
@@ -839,7 +839,7 @@ pub fn AppLifecycleSetup(
 					)
 					.await;
 
-					crate::otel_span!("lifecycle:cocoon:start", CocoonStart);
+					otel_span!("lifecycle:cocoon:start", CocoonStart);
 				}
 			},
 			async {
@@ -861,7 +861,7 @@ pub fn AppLifecycleSetup(
 						AirStartFn(&PostSetupAppHandle, &PostSetupEnvironment)
 							.await;
 
-					crate::otel_span!("lifecycle:air:start", AirStartT0);
+					otel_span!("lifecycle:air:start", AirStartT0);
 				}
 			}
 		);
@@ -965,7 +965,7 @@ pub fn AppLifecycleSetup(
 			}
 		});
 
-		crate::otel_span!("lifecycle:postsetup:complete", PostSetupStart);
+		otel_span!("lifecycle:postsetup:complete", PostSetupStart);
 
 		dev_log!(
 			"lifecycle",

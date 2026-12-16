@@ -32,7 +32,7 @@ pub(crate) async fn Fn(
 	//     = invalid module).
 	let gRPCAddress = format!("127.0.0.1:{}", super::COCOON_GRPC_PORT);
 
-	crate::dev_log!(
+	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Connecting to Cocoon gRPC at {} (exponential \
 		 backoff, budget={}ms)...",
@@ -49,7 +49,7 @@ pub(crate) async fn Fn(
 	loop {
 		ConnectAttempt += 1;
 
-		crate::dev_log!(
+		dev_log!(
 			"grpc",
 			"connecting to Cocoon at {} (attempt {}, elapsed={}ms)",
 			gRPCAddress,
@@ -64,7 +64,7 @@ pub(crate) async fn Fn(
 		.await
 		{
 			Ok(()) => {
-				crate::dev_log!(
+				dev_log!(
 					"grpc",
 					"connected to Cocoon on attempt {} (elapsed={}ms)",
 					ConnectAttempt,
@@ -84,7 +84,7 @@ pub(crate) async fn Fn(
 					Ok(Some(ExitStatus)) => {
 						let ExitCode = ExitStatus.code().unwrap_or(-1);
 
-						crate::dev_log!(
+						dev_log!(
 							"grpc",
 							"attempt {} aborted: Cocoon Node process exited \
 							 with code={} after {}ms - stderr above (if any) \
@@ -115,7 +115,7 @@ pub(crate) async fn Fn(
 						// (would imply a kernel-level issue). Surface
 						// it but keep trying - the dial may still
 						// succeed on the next attempt.
-						crate::dev_log!(
+						dev_log!(
 							"grpc",
 							"warn: try_wait on Cocoon child failed: {} \
 							 (continuing)",
@@ -127,7 +127,7 @@ pub(crate) async fn Fn(
 				let Elapsed = ConnectStart.elapsed().as_millis() as u64;
 
 				if Elapsed >= super::GRPC_CONNECT_BUDGET_MS {
-					crate::dev_log!(
+					dev_log!(
 						"grpc",
 						"attempt {} timed out (budget {}ms exhausted): {}",
 						ConnectAttempt,
@@ -150,7 +150,7 @@ pub(crate) async fn Fn(
 					});
 				}
 
-				crate::dev_log!(
+				dev_log!(
 					"grpc",
 					"attempt {} pending (Cocoon still booting): {}, backing \
 					 off {}ms",

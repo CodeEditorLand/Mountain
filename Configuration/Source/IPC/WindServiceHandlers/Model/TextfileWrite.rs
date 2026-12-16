@@ -25,7 +25,7 @@ pub async fn Fn(
 		})?
 		.to_string();
 
-	let Content = Factory::T!(Owned(Arguments, 1, ""));
+	let Content = (Arguments).get(1).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	tokio::fs::write(&Path, Content.as_bytes())
 		.await

@@ -10,7 +10,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = Factory::T!(Owned(Arguments, 0, ""));
+	let ChannelName = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputShow.AsStr(),

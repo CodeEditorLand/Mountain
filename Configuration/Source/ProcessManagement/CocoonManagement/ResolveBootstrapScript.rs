@@ -53,7 +53,7 @@ pub(crate) fn Fn(
 		ScriptPath.display()
 	);
 
-	crate::dev_log!("cocoon", "bootstrap script: {}", ScriptPath.display());
+	dev_log!("cocoon", "bootstrap script: {}", ScriptPath.display());
 
 	// Pre-flight: Cocoon's bundle must exist or the spawned Node will
 	// die silently on the first `import()` and we'll sit through 20+

@@ -6,84 +6,82 @@
 
 use serde_json::{Value, json};
 
-use Factory::T;
 
-use crate::Lexeme::M;
 
 /// str at.
 pub fn str_at(p:&Value, n:usize) -> &str {
-	T!(Texted(p, n, ""))
+	(p).get(n).and_then(::serde_json::Value::as_str).unwrap_or("")
 }
 
 /// string at.
-pub fn string_at(p:&Value, n:usize) -> String { T!(Owned(p, n, "")) }
+pub fn string_at(p:&Value, n:usize) -> String { (p).get(n).and_then(::serde_json::Value::as_str).unwrap_or("").to_string() }
 
 /// string at or.
 pub fn string_at_or(p:&Value, n:usize, default:&str) -> String {
-	T!(Owned(p, n, default))
+	(p).get(n).and_then(::serde_json::Value::as_str).unwrap_or(default).to_string()
 }
 
 /// val at.
 pub fn val_at(p:&Value, n:usize) -> Value {
-	T!(Valued(p, n))
+	(p).get(n).cloned().unwrap_or(::serde_json::Value::Null)
 }
 
 /// u64 at.
 pub fn u64_at(p:&Value, n:usize) -> u64 {
-	T!(Numbered(p, n, 0))
+	(p).get(n).and_then(::serde_json::Value::as_u64).unwrap_or(0)
 }
 
 /// bool at.
 pub fn bool_at(p:&Value, n:usize) -> bool {
-	T!(p |> Key(n) |> Flagged |> Or(false))
+	(p).get(n).and_then(::serde_json::Value::as_bool).unwrap_or(false)
 }
 
 /// bool at true.
 pub fn bool_at_true(p:&Value, n:usize) -> bool {
-	T!(p |> Key(n) |> Flagged |> Or(true))
+	(p).get(n).and_then(::serde_json::Value::as_bool).unwrap_or(true)
 }
 
 /// i64 at.
 pub fn i64_at(p:&Value, n:usize) -> i64 {
-	M!(Int(p, n, 0))
+	(p).get(n).and_then(::serde_json::Value::as_i64).unwrap_or(0)
 }
 
 /// i64 at or.
 pub fn i64_at_or(p:&Value, n:usize, default:i64) -> i64 {
-	M!(Int(p, n, default))
+	(p).get(n).and_then(::serde_json::Value::as_i64).unwrap_or(default)
 }
 
 /// u64 at or.
 pub fn u64_at_or(p:&Value, n:usize, default:u64) -> u64 {
-	T!(Numbered(p, n, default))
+	(p).get(n).and_then(::serde_json::Value::as_u64).unwrap_or(default)
 }
 
 /// obj str.
 pub fn obj_str<'a>(p:&'a Value, key:&str) -> &'a str {
-	T!(Texted(p, key, ""))
+	(p).get(key).and_then(::serde_json::Value::as_str).unwrap_or("")
 }
 
 /// obj val.
 pub fn obj_val(p:&Value, key:&str) -> Value {
-	T!(Valued(p, key))
+	(p).get(key).cloned().unwrap_or(::serde_json::Value::Null)
 }
 
 /// obj bool.
 pub fn obj_bool(p:&Value, key:&str) -> bool {
-	T!(p |> Key(key) |> Flagged |> Or(false))
+	(p).get(key).and_then(::serde_json::Value::as_bool).unwrap_or(false)
 }
 
 /// obj f64.
 pub fn obj_f64(p:&Value, key:&str) -> Option<f64> {
-	M!(Option_Float(p, key))
+	(p).get(key).and_then(::serde_json::Value::as_f64)
 }
 
 /// str obj or pos.
 pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	match p.as_object() {
-		Some(obj) => T!(Texted(obj, key, "")),
+		Some(obj) => (obj).get(key).and_then(::serde_json::Value::as_str).unwrap_or(""),
 
-		None => T!(Texted(p, n, "")),
+		None => (p).get(n).and_then(::serde_json::Value::as_str).unwrap_or(""),
 	}
 }
 

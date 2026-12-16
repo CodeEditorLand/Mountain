@@ -136,7 +136,7 @@ fn CreateProviderEffect(
 
 	let options_need = Parameters.get("options").cloned();
 
-	crate::effect!(run_time, {
+	effect!(run_time, {
 		let provider:Arc<dyn Registry::Trait> = run_time.Environment.Require();
 
 		let id = id_need;

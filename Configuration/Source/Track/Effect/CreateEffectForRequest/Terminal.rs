@@ -48,7 +48,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$terminal:create" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -62,7 +62,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$terminal:sendText" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -79,7 +79,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$terminal:dispose" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -94,7 +94,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Terminal.Resize" | "$terminal:resize" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -122,7 +122,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Terminal.GetProcessId" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -159,7 +159,7 @@ pub fn CreateEffect<R:Runtime>(
 		// `terminal:hide` IPC handlers use so both call sites share one
 		// implementation.
 		"$terminal:show" | "Terminal.Show" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -176,7 +176,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$terminal:hide" | "Terminal.Hide" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 

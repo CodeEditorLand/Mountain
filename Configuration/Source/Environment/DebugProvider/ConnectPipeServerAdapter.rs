@@ -88,7 +88,7 @@ pub(crate) async fn Fn(
 		while let Some(Frame) = Receiver.recv().await {
 			match Pipe.write_all(&Frame).await {
 				Err(Error) => {
-					crate::dev_log!(
+					dev_log!(
 						"exthost",
 						"warn: [DebugAdapter/pipe] write failed for session \
 						 {}: {}",
@@ -131,7 +131,7 @@ pub(crate) async fn Fn(
 					Ok(0) => return,
 					Ok(_) => {},
 					Err(Error) => {
-						crate::dev_log!(
+						dev_log!(
 							"exthost",
 							"warn: [DebugAdapter/pipe] read failed for \
 							 session {}: {}",
@@ -173,7 +173,7 @@ pub(crate) async fn Fn(
 
 			match Reader.read_exact(&mut Body).await {
 				Err(Error) => {
-					crate::dev_log!(
+					dev_log!(
 						"exthost",
 						"warn: [DebugAdapter/pipe] body read failed for \
 						 session {}: {}",

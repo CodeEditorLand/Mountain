@@ -43,7 +43,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Window.ShowMessage" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
 				use std::sync::atomic::{AtomicU64, Ordering as AO};
@@ -160,7 +160,7 @@ pub fn CreateEffect<R:Runtime>(
 		| "Window.ShowSaveDialog" => {
 			let MethodNameOwned = MethodName.to_string();
 
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				use tauri::Emitter;
 
 				let Args = ensure_array(&Parameters);

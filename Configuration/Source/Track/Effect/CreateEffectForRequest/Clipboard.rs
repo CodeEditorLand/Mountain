@@ -39,7 +39,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Clipboard.Read" => {
-			crate::effect!(_run_time, {
+			effect!(_run_time, {
 				let result = tokio::task::spawn_blocking(
 					|| -> Result<String, String> {
 						let mut Clipboard = arboard::Clipboard::new()
@@ -67,7 +67,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Clipboard.Write" => {
-			crate::effect!(_run_time, {
+			effect!(_run_time, {
 				let text = string_at(&Parameters, 0);
 
 				let text_len = text.len();

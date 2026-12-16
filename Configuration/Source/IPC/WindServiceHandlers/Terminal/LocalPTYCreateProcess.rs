@@ -36,7 +36,7 @@ pub async fn Fn(
 					// surface an error so the workbench binds `LocalPty(0, ...)`
 					// and every subsequent `_proxy.input(0, data)` fails
 					// loudly.
-					crate::dev_log!(
+					dev_log!(
 						"terminal",
 						"error: [localPty:createProcess] CreateTerminal \
 						 returned no usable id; response={:?}",

@@ -21,13 +21,13 @@ pub async fn Fn(
 		})
 		.unwrap_or(0);
 
-	crate::dev_log!(
+	dev_log!(
 		"exthost",
 		"cocoon:extensionHostMessage bytes={}",
 		ByteCount
 	);
 
-	let Payload = Factory::T!(Valued(Arguments, 0));
+	let Payload = (Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
@@ -38,7 +38,7 @@ pub async fn Fn(
 		.await
 		{
 			Err(Error) => {
-				crate::dev_log!(
+				dev_log!(
 					"exthost",
 					"cocoon:extensionHostMessage forward failed: {}",
 					Error

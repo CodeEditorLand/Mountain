@@ -73,7 +73,7 @@ pub(crate) async fn route(
 
 		// relay open intent to Sky so Monaco loads the document
 		"text:open" | "workspace:openTextDocument" => {
-			let URIStr = Factory::T!(Owned(Arguments, 0, ""));
+			let URIStr = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 			if !URIStr.is_empty() {
 				let _ = ApplicationHandle.emit(

@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 pub async fn Fn() -> Result<Value, String> {
-	crate::dev_log!("update", "update:checkForUpdates");
+	dev_log!("update", "update:checkForUpdates");
 
 	Ok(Value::Null)
 }

@@ -24,7 +24,7 @@ pub async fn Fn(
 		.ok_or("label:getUri requires uri".to_string())?
 		.to_owned();
 
-	let Relative = Factory::T!(Arguments |> Key(1) |> Flagged |> Or(false));
+	let Relative = (Arguments).get(1).and_then(::serde_json::Value::as_bool).unwrap_or(false);
 
 	if !Relative {
 		let Label = match URI.strip_prefix("file://") {

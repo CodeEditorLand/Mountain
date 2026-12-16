@@ -46,7 +46,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Task.Fetch" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let filter = val_at(&Parameters, 0);
 
 				proxy_cocoon(
@@ -71,7 +71,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Task.Execute" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let task = val_at(&Parameters, 0);
 
 				proxy_cocoon(
@@ -102,7 +102,7 @@ pub fn CreateEffect<R:Runtime>(
 		// best-effort: a missing/dead task provider should not throw,
 		// since the task may have already exited.
 		"terminate_task" | "Task.Terminate" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let execution = val_at(&Parameters, 0);
 
 				proxy_cocoon(

@@ -8,14 +8,13 @@ use tauri::AppHandle;
 
 use crate::{dev_log};
 
-use crate::Lexeme::M;
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Code = M!(Int(Arguments, 0, 0)) as i32;
+	let Code = (Arguments).get(0).and_then(::serde_json::Value::as_i64).unwrap_or(0) as i32;
 
 	dev_log!("lifecycle", "nativeHost:exit code={}", Code);
 

@@ -361,7 +361,7 @@ pub fn Fn() {
 				// the open doubles as the existence probe - no separate
 				// `exists()` stat() per candidate.
 				if LoadEnvironmentFile(&Candidate) {
-					crate::dev_log!(
+					dev_log!(
 						"lifecycle",
 						"[Boot] [Env] Loaded env from {}",
 						Candidate.display()
@@ -374,7 +374,7 @@ pub fn Fn() {
 			}
 
 			if !Loaded {
-				crate::dev_log!(
+				dev_log!(
 					"lifecycle",
 					"[Boot] [Env] No .env.Land / .env.Land.Sample found - \
 					 using defaults"
@@ -916,7 +916,7 @@ pub fn Fn() {
 						None => "vscode-file://vscode-app/".to_string(),
 					};
 
-					crate::dev_log!(
+					dev_log!(
 						"scheme-assets",
 
 						"[LandFix:VSCodeWebviewResource] {} -> {}",
@@ -962,7 +962,7 @@ pub fn Fn() {
 						None => "vscode-file://vscode-app/".to_string(),
 					};
 
-					crate::dev_log!("scheme-assets", "[LandFix:VSCodeResource] {} -> {}", Original, RewrittenURI);
+					dev_log!("scheme-assets", "[LandFix:VSCodeResource] {} -> {}", Original, RewrittenURI);
 
 					let mut Builder = tauri::http::request::Request::builder().uri(&RewrittenURI);
 

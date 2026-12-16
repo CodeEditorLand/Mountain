@@ -50,7 +50,7 @@ pub async fn Fn(
 				Ok(None) => {},
 
 				Err(E) => {
-					crate::dev_log!(
+					dev_log!(
 						"decorations",
 						"warn: [DecorationsGet] provider error for {}: {}",
 						URI,

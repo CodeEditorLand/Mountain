@@ -45,7 +45,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	match MethodName {
 		"$scm:createSourceControl" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -60,7 +60,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$scm:updateSourceControl" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -77,7 +77,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$scm:updateGroup" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -94,7 +94,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$scm:registerInputBox" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -135,7 +135,7 @@ pub fn CreateEffect<R:Runtime>(
 		// SCM sidebar dispatches one of these. We alias them onto the
 		// same diff-forward path so the diff editor opens.
 		"vscode.diff" | "$scm:openDiff" | "git.openChange" | "git.openFile" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				dev_log!(
 					"scm",
 					"[SCM] diff forwarding to sky://editor/diff params={:?}",

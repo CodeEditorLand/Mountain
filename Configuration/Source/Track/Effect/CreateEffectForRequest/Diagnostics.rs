@@ -44,7 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Diagnostic.Set" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 
@@ -88,7 +88,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Diagnostic.Clear" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 

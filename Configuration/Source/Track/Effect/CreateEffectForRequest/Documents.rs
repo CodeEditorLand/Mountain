@@ -45,7 +45,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Document.Save" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -70,7 +70,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Document.SaveAs" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 

@@ -19,6 +19,7 @@ pub mod UIRequest;
 pub mod Webview;
 
 /// Effect creation and routing.
+#[macro_use]
 pub mod Effect;
 
 /// The predicate grammar a domain's `Matches` can state.

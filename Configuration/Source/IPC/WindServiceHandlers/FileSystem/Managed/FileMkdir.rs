@@ -26,7 +26,7 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Directory path must be a string".to_string())?;
 
-	let recursive = Factory::T!(Arguments |> Key(1) |> Flagged |> Or(true));
+	let recursive = (Arguments).get(1).and_then(::serde_json::Value::as_bool).unwrap_or(true);
 
 	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 

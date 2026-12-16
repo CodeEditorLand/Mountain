@@ -46,7 +46,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"Authentication.GetSession" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider_id = string_at(&Parameters, 0);
 
 				let scopes = Parameters.get(1).cloned().unwrap_or(json!([]));
@@ -75,7 +75,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Authentication.GetAccounts" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider_id = string_at(&Parameters, 0);
 
 				proxy_cocoon(
@@ -104,7 +104,7 @@ pub fn CreateEffect<R:Runtime>(
 		// Cocoon fires `$onDidChangeAuthenticationSessions` on all listeners
 		// (Copilot, GitHub PR, etc.) so they can refresh their session cache.
 		"Authentication.OnSessionsChange" => {
-			crate::effect!(_run_time, {
+			effect!(_run_time, {
 				let provider_id = string_at(&Parameters, 0);
 
 				let added = Parameters.get(1).cloned().unwrap_or(json!([]));

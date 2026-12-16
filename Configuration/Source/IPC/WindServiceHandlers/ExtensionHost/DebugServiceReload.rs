@@ -7,13 +7,13 @@ use tauri::{AppHandle, Emitter};
 use CommonLibrary::IPC::SkyEvent;
 
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-	crate::dev_log!("exthost", "extensionhostdebugservice:reload");
+	dev_log!("exthost", "extensionhostdebugservice:reload");
 
 	match ApplicationHandle
 		.emit(SkyEvent::Enum::ExtHostDebugReload.AsStr(), json!({}))
 	{
 		Err(Error) => {
-			crate::dev_log!(
+			dev_log!(
 				"exthost",
 				"warn: extensionhostdebugservice:reload emit failed: {}",
 				Error

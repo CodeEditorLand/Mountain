@@ -37,7 +37,7 @@ pub(crate) fn Fn(
 		// Small delay to let Cocoon finish processing the init response
 		sleep(Duration::from_millis(500)).await;
 
-		crate::dev_log!("exthost", "Sending $activateByEvent(\"*\") to Cocoon");
+		dev_log!("exthost", "Sending $activateByEvent(\"*\") to Cocoon");
 
 		match crate::Vine::Client::SendRequest::Fn(
 			&SideCarID,

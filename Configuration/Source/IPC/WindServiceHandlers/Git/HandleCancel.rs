@@ -12,7 +12,7 @@ use crate::{
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let OperationID = Factory::T!(Owned(Arguments, 0, ""));
+	let OperationID = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	match TakePID(&OperationID) {
 		Some(PID) => {

@@ -133,7 +133,7 @@ pub(crate) async fn Fn(
 		while let Some(Frame) = Receiver.recv().await {
 			match Pipe.write_all(&Frame).await {
 				Err(Error) => {
-					crate::dev_log!(
+					dev_log!(
 						"exthost",
 						"warn: [DebugAdapter] stdin write failed for session \
 						 {}: {}",
@@ -149,7 +149,7 @@ pub(crate) async fn Fn(
 
 			match Pipe.flush().await {
 				Err(Error) => {
-					crate::dev_log!(
+					dev_log!(
 						"exthost",
 						"warn: [DebugAdapter] stdin flush failed for session \
 						 {}: {}",
@@ -198,7 +198,7 @@ pub(crate) async fn Fn(
 					Ok(0) => return, // EOF
 					Ok(_) => {},
 					Err(Error) => {
-						crate::dev_log!(
+						dev_log!(
 							"exthost",
 							"warn: [DebugAdapter] stdout read failed for \
 							 session {}: {}",
@@ -240,7 +240,7 @@ pub(crate) async fn Fn(
 
 			match Reader.read_exact(&mut Body).await {
 				Err(Error) => {
-					crate::dev_log!(
+					dev_log!(
 						"exthost",
 						"warn: [DebugAdapter] stdout body read failed for \
 						 session {}: {}",
@@ -278,7 +278,7 @@ pub(crate) async fn Fn(
 		let mut Lines = BufReader::new(Stderr).lines();
 
 		while let Ok(Some(Line)) = Lines.next_line().await {
-			crate::dev_log!(
+			dev_log!(
 				"exthost",
 				"[DebugAdapter] stderr session={}: {}",
 				StderrSessionID,

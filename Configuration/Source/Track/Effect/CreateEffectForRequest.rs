@@ -228,7 +228,7 @@ pub fn Fn<R:Runtime>(
 
 	Try!(Authentication);
 
-	crate::dev_log!(
+	dev_log!(
 		"ipc",
 		"warn: [EffectCreation] Unknown method: {}",
 		MethodName

@@ -13,7 +13,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = Factory::T!(Owned(Arguments, 0, "Output"));
+	let ChannelName = (Arguments).get(0).and_then(::serde_json::Value::as_str).unwrap_or("Output").to_string();
 
 	dev_log!("output", "output:create channel='{}'", ChannelName);
 

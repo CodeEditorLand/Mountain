@@ -76,7 +76,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"secrets.get" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Secret::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -91,7 +91,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"secrets.store" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Secret::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -118,7 +118,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"secrets.delete" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Secret::Provider::Trait> =
 					run_time.Environment.Require();
 

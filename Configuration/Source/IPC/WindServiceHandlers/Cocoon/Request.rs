@@ -6,7 +6,7 @@
 use serde_json::Value;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	crate::dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
+	dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
 	let MethodOpt =
 		Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string());
@@ -17,7 +17,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			let Payload = Factory::T!(Valued(Arguments, 1));
+			let Payload = (Arguments).get(1).cloned().unwrap_or(::serde_json::Value::Null);
 
 			// Boot-race guard: the renderer can dispatch `cocoon:request`
 			// before Cocoon's gRPC handshake completes. 5000 ms

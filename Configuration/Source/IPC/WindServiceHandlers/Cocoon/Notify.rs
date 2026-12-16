@@ -7,7 +7,7 @@
 use serde_json::Value;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	crate::dev_log!("ipc", "cocoon:notify method={:?}", Arguments.first());
+	dev_log!("ipc", "cocoon:notify method={:?}", Arguments.first());
 
 	let MethodOpt =
 		Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string());
@@ -18,7 +18,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 
 		Some(Method) => {
-			let Payload = Factory::T!(Valued(Arguments, 1));
+			let Payload = (Arguments).get(1).cloned().unwrap_or(::serde_json::Value::Null);
 
 			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
@@ -28,7 +28,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.await
 			{
 				Err(Error) => {
-					crate::dev_log!(
+					dev_log!(
 						"ipc",
 						"warn: [cocoon:notify] {} failed: {:?}",
 						Method,

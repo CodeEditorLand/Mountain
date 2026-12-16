@@ -236,7 +236,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		// default log stays clean; `Trace=storage-verbose` restores
 		// the original verbose tracing.
 		if crate::IPC::DevLog::IsShort::Fn() {
-			crate::dev_log!("storage-verbose", "update {} {}", ScopeName, Key);
+			dev_log!("storage-verbose", "update {} {}", ScopeName, Key);
 		} else {
 			dev_log!(
 				"storage-verbose",

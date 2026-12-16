@@ -65,7 +65,7 @@ pub fn CreateEffect<R:Runtime>(
 
 			let Method = MethodName.to_string();
 
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
 				let Method = Method.clone();
@@ -177,7 +177,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"$resolveCustomEditor" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn CustomEditor::Provider::Trait> =
 					run_time.Environment.Require();
 

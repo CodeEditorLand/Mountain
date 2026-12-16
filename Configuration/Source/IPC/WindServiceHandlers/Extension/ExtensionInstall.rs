@@ -52,7 +52,7 @@ pub async fn Fn(
 				 URI"
 			);
 
-			crate::otel_span!("extensions:install:noop-missing-arg", OTELStart);
+			otel_span!("extensions:install:noop-missing-arg", OTELStart);
 
 			return Ok(Value::Null);
 		},
@@ -65,7 +65,7 @@ pub async fn Fn(
 			VsixPath.display()
 		);
 
-		crate::otel_span!("extensions:install:noop-not-vsix", OTELStart);
+		otel_span!("extensions:install:noop-not-vsix", OTELStart);
 
 		return Ok(Value::Null);
 	}
@@ -122,7 +122,7 @@ pub async fn Fn(
 		Outcome.InstalledAt.display()
 	);
 
-	crate::otel_span!(
+	otel_span!(
 		"extensions:install:ok",
 		OTELStart,
 		&[

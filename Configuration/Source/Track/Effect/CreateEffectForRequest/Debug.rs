@@ -60,7 +60,7 @@ pub fn CreateEffect<R:Runtime>(
 		// RawDebugSession sequencer can correlate it against the pending
 		// request by `request_seq`. Payload: `{ sessionID, message }`.
 		"debug.dap-response" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let session_id = Parameters
 					.get("sessionId")
 					.and_then(Value::as_str)
@@ -90,7 +90,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Debug.Start" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Debug::Service::Trait> =
 					run_time.Environment.Require();
 
@@ -116,7 +116,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Debug.RegisterConfigurationProvider" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Debug::Service::Trait> =
 					run_time.Environment.Require();
 
@@ -139,7 +139,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Debug.Stop" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Debug::Service::Trait> =
 					run_time.Environment.Require();
 

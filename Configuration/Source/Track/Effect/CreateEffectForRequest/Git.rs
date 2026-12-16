@@ -28,7 +28,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"$gitExec" => {
-			crate::effect!(_run_time, {
+			effect!(_run_time, {
 				let (Args, WorkingDir) = match Parameters.as_object() {
 					Some(Object) => {
 						let ArgsVec:Vec<String> = Object

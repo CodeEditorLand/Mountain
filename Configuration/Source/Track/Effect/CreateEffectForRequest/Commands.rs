@@ -58,7 +58,7 @@ pub fn CreateEffect<R:Runtime>(
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
 		"executeCommand" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
@@ -124,7 +124,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Command.Execute" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
@@ -207,7 +207,7 @@ pub fn CreateEffect<R:Runtime>(
 		},
 
 		"Command.GetAll" => {
-			crate::effect!(run_time, {
+			effect!(run_time, {
 				let provider:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 

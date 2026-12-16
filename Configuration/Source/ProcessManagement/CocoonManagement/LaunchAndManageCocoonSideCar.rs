@@ -96,7 +96,7 @@ pub(crate) async fn Fn(
 		ProcessID
 	);
 
-	crate::dev_log!("cocoon", "spawned PID={}", ProcessID);
+	dev_log!("cocoon", "spawned PID={}", ProcessID);
 
 	super::SpawnCocoonIOForwarders::Fn(&mut ChildProcess);
 
