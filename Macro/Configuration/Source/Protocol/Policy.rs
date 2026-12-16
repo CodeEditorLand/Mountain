@@ -64,7 +64,7 @@ pub struct Struct {
 
 /// Every policy value under one root.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
-	let Files = crate::Protocol::Feature::Files(&Root.join("Source"));
+	let Files = crate::Protocol::Feature::Files(&Root.join("Configuration/Source"));
 
 	let mut Out:Vec<Struct> = Vec::new();
 

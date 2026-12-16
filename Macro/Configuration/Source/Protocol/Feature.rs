@@ -29,7 +29,7 @@ use quote::ToTokens;
 pub const MANIFEST:&str = "Cargo.toml";
 
 /// The source root, relative to Mountain's root.
-pub const SOURCE:&str = "Source";
+pub const SOURCE:&str = "Configuration/Source";
 
 /// The features the manifest declares.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {

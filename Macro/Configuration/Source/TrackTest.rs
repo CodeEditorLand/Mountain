@@ -255,13 +255,13 @@ fn reproduces_identically_on_unchanged_input() {
 	// Every file the derivation reads must be declared, or the build serves a
 	// stale model after a change to one of them.
 	for Each in [
-		"Source/Track/Effect/CreateEffectForRequest.rs",
-		"Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs",
-		"Source/RPC/CocoonService.rs",
-		"Source/RPC/CocoonService/FileSystem/Stat.rs",
-		"Source/Environment/FileSystemProvider/ReadOperations.rs",
-		"Source/IPC/WindServiceHandlers/FileSystem/Native/FileStatNative.rs",
-		"Source/IPC/WindServiceHandlers/FileSystem/Managed/FileStat.rs",
+		"Configuration/Source/Track/Effect/CreateEffectForRequest.rs",
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/LanguageFeatures.rs",
+		"Configuration/Source/RPC/CocoonService.rs",
+		"Configuration/Source/RPC/CocoonService/FileSystem/Stat.rs",
+		"Configuration/Source/Environment/FileSystemProvider/ReadOperations.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Native/FileStatNative.rs",
+		"Configuration/Source/IPC/WindServiceHandlers/FileSystem/Managed/FileStat.rs",
 	] {
 		assert!(
 			First.Input.iter().any(|One| One == Each),
@@ -343,10 +343,10 @@ const REGISTRATION_MODULE:&str =
 fn Tree(Name:&str, Step:&str, Declining:bool) -> PathBuf {
 	let Root = Scratch(Name);
 
-	let Base = Root.join("Source/Track/Effect/CreateEffectForRequest");
+	let Base = Root.join("Configuration/Source/Track/Effect/CreateEffectForRequest");
 
 	Write(
-		&Root.join("Source/Track/Effect/CreateEffectForRequest.rs"),
+		&Root.join("Configuration/Source/Track/Effect/CreateEffectForRequest.rs"),
 		&Dispatcher(Step),
 	);
 

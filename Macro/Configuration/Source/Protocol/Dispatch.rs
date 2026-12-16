@@ -24,7 +24,7 @@
 use std::{collections::BTreeSet, path::Path};
 
 /// The dispatch table, relative to Mountain's root.
-pub const SOURCE:&str = "Source/IPC/WindServiceHandlers/DispatchMatch.rs";
+pub const SOURCE:&str = "Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
 /// The channels the dispatch match arms name.
 pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {

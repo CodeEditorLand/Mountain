@@ -1,6 +1,6 @@
 [[bin]]
 name = "Mountain"
-path = "Source/Main.rs"
+path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 Macro = { path = "Macro" }
@@ -190,11 +190,11 @@ Test = []
 
 [lib]
 name = "Mountain"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 crate-type = ["lib", "staticlib"]
 
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
@@ -216,7 +216,7 @@ include = [
 	"Mountain.key.pub",
 	"Proto/**/*",
 	"README.md",
-	"Source/**/*",
+	"Configuration/Source/**/*",
 	"tauri.conf.json",
 	"Test/**/*",
 ]

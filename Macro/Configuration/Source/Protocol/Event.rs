@@ -23,7 +23,7 @@
 use std::{collections::BTreeSet, path::Path};
 
 /// The registry, relative to Mountain's root.
-pub const REGISTRY:&str = "../Common/Source/IPC/SkyEvent.rs";
+pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
 
 /// The names the registry declares.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {

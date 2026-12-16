@@ -1,10 +1,10 @@
 [lib]
 name = "Macro"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [[bin]]
 name = "ObservationMain"
-path = "Source/ObservationMain.rs"
+path = "Configuration/Source/ObservationMain.rs"
 
 [package]
 edition.workspace = true

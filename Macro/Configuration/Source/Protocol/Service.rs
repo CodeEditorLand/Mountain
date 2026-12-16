@@ -29,7 +29,7 @@ use quote::ToTokens;
 use super::Delegate;
 
 /// The service file, relative to Mountain's root.
-pub const SOURCE:&str = "Source/RPC/CocoonService.rs";
+pub const SOURCE:&str = "Configuration/Source/RPC/CocoonService.rs";
 
 /// The trait whose impl is read.
 pub const TRAIT:&str = "CocoonService";

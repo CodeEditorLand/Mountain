@@ -140,11 +140,11 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 
 fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
 	println!(
-		"cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest.rs"
+		"cargo:rerun-if-changed=Configuration/Source/Track/Effect/CreateEffectForRequest.rs"
 	);
 
 	println!(
-		"cargo:rerun-if-changed=Source/Track/Effect/CreateEffectForRequest"
+		"cargo:rerun-if-changed=Configuration/Source/Track/Effect/CreateEffectForRequest"
 	);
 
 	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;

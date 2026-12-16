@@ -27,7 +27,7 @@
 use std::{collections::BTreeSet, path::Path};
 
 /// The channel table, relative to Mountain's root.
-pub const SOURCE:&str = "../Common/Source/IPC/Channel.rs";
+pub const SOURCE:&str = "../Common/Configuration/Source/IPC/Channel.rs";
 
 /// The wire names the channel table declares.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
@@ -79,7 +79,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 }
 
 /// The dispatch table, relative to Mountain's root.
-pub const DISPATCH:&str = "Source/IPC/WindServiceHandlers/DispatchMatch.rs";
+pub const DISPATCH:&str = "Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
 /// The channel names Mountain's IPC dispatch matches on, read as text.
 ///
