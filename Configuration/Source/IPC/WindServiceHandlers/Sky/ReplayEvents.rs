@@ -191,34 +191,35 @@ pub async fn Fn(
 	// `update_scm_group` to land. Without this the panel stays empty until
 	// the user makes a file change that triggers a fresh group update.
 	let SCMResourcePayloads:Vec<Value> = {
-		let SCMResources = RunTime
+		let mut Payloads:Vec<Value> = Vec::new();
+
+		let _ = RunTime
 			.Environment
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementResources
-			.lock();
+			.scan::<u32, ()>(.., |ProviderHandle, GroupsByID| {
+				let SCMID = ProviderIdentifierByHandle
+					.get(ProviderHandle)
+					.cloned()
+					.unwrap_or_else(|| "git".to_string());
 
-		let mut Payloads:Vec<Value> = Vec::new();
+				for (GroupID, ResourceList) in GroupsByID.iter() {
+					let GroupHandle =
+						format!("{}/{}", ProviderHandle, GroupID);
 
-		for (ProviderHandle, GroupsByID) in SCMResources.iter() {
-			let SCMID = ProviderIdentifierByHandle
-				.get(ProviderHandle)
-				.cloned()
-				.unwrap_or_else(|| "git".to_string());
+					Payloads.push(serde_json::json!({
+						"scmHandle": *ProviderHandle,
+						"providerId": SCMID,
+						"groupHandle": GroupHandle,
+						"groupId": GroupID,
+						"resourceStates": ResourceList,
+					}));
+				}
 
-			for (GroupID, ResourceList) in GroupsByID.iter() {
-				let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
-
-				Payloads.push(serde_json::json!({
-					"scmHandle": *ProviderHandle,
-					"providerId": SCMID,
-					"groupHandle": GroupHandle,
-					"groupId": GroupID,
-					"resourceStates": ResourceList,
-				}));
-			}
-		}
+				std::ops::ControlFlow::Continue(())
+			});
 
 		Payloads
 	};
@@ -234,39 +235,42 @@ pub async fn Fn(
 	// (one per registered command, ~1000+ during extension boot) saturate
 	// Tauri's shared WKWebView IPC channel and starve keystroke delivery.
 	// SkyBridge accepts `{ commands: [...] }` or `{ id, commandID, kind }`.
-	let Commands = RunTime
+	let mut Batch:Vec<serde_json::Value> = Vec::new();
+
+	let _ = RunTime
 		.Environment
 		.ApplicationState
 		.Extension
 		.Registry
 		.CommandRegistry
-		.lock();
+		.scan::<String, ()>(.., |CommandID, Handler| {
+			use crate::Environment::CommandProvider::CommandHandler;
 
-	let mut Batch:Vec<serde_json::Value> = Vec::new();
+			let Kind = match Handler {
+				CommandHandler::Native(_) => {
+					return std::ops::ControlFlow::Continue(());
+				},
 
-	for (CommandID, Handler) in Commands.iter() {
-		use crate::Environment::CommandProvider::CommandHandler;
+				// Relay commands are the workbench's own - Sky already
+				// knows them, so replaying them back as extension
+				// commands would duplicate the catalogue it just
+				// registered.
+				#[cfg(land_cap_command_relay)]
+				CommandHandler::Relay(_) => {
+					return std::ops::ControlFlow::Continue(());
+				},
 
-		let Kind = match Handler {
-			CommandHandler::Native(_) => continue,
+				CommandHandler::Proxied { .. } => "extension",
+			};
 
-			// Relay commands are the workbench's own - Sky already knows
-			// them, so replaying them back as extension commands would
-			// duplicate the catalogue it just registered.
-			#[cfg(land_cap_command_relay)]
-			CommandHandler::Relay(_) => continue,
+			Batch.push(serde_json::json!({
+				"id": CommandID,
+				"commandId": CommandID,
+				"kind": Kind,
+			}));
 
-			CommandHandler::Proxied { .. } => "extension",
-		};
-
-		Batch.push(serde_json::json!({
-			"id": CommandID,
-			"commandId": CommandID,
-			"kind": Kind,
-		}));
-	}
-
-	drop(Commands);
+			std::ops::ControlFlow::Continue(())
+		});
 
 	if !Batch.is_empty() {
 		let Count = Batch.len();
@@ -491,7 +495,7 @@ pub async fn Fn(
 /// `register_scm_resource_group` handler does - would otherwise deadlock
 /// against this function's own guard.
 fn ReplaySCMGroups<F>(
-	Groups:&Mutex<HashMap<u32, HashMap<String, Group::Struct>>>,
+	Groups:&BBTreeMap<u32, HashMap<String, Group::Struct>>,
 
 	ProviderIdentifierByHandle:&HashMap<u32, String>,
 
@@ -501,32 +505,28 @@ where
 	F: Fn(&str, Value) -> bool, {
 	let mut Count:usize = 0;
 
-	let Payloads:Vec<Value> = {
-		let SCMGroups = Groups.lock();
+	let mut Payloads:Vec<Value> = Vec::new();
 
-		let mut Payloads:Vec<Value> = Vec::new();
+	let _ = Groups.scan::<u32, ()>(.., |ProviderHandle, GroupsByID| {
+		let SCMID = ProviderIdentifierByHandle
+			.get(ProviderHandle)
+			.cloned()
+			.unwrap_or_else(|| "git".to_string());
 
-		for (ProviderHandle, GroupsByID) in SCMGroups.iter() {
-			let SCMID = ProviderIdentifierByHandle
-				.get(ProviderHandle)
-				.cloned()
-				.unwrap_or_else(|| "git".to_string());
+		for (GroupID, GroupDto) in GroupsByID.iter() {
+			let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
-			for (GroupID, GroupDto) in GroupsByID.iter() {
-				let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
-
-				Payloads.push(serde_json::json!({
-					"scmId": SCMID,
-					"scmHandle": *ProviderHandle,
-					"groupHandle": GroupHandle,
-					"groupId": GroupID,
-					"label": GroupDto.Label,
-				}));
-			}
+			Payloads.push(serde_json::json!({
+				"scmId": SCMID,
+				"scmHandle": *ProviderHandle,
+				"groupHandle": GroupHandle,
+				"groupId": GroupID,
+				"label": GroupDto.Label,
+			}));
 		}
 
-		Payloads
-	};
+		std::ops::ControlFlow::Continue(())
+	});
 
 	for Payload in Payloads {
 		if Emit("sky://scm/registerGroup", Payload) {
@@ -542,7 +542,7 @@ where
 /// Same ordering as [`ReplaySCMGroups`]: the map is read under the guard,
 /// the guard is released, and only then is the event emitted.
 fn ReplayTerminals<F>(
-	Terminals:&Mutex<HashMap<u64, Arc<Mutex<TerminalStateDTO>>>>,
+	Terminals:&BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>,
 
 	Emit:F,
 ) -> usize
@@ -550,27 +550,23 @@ where
 	F: Fn(&str, Value) -> bool, {
 	let mut Count:usize = 0;
 
-	let Payloads:Vec<Value> = {
-		let Terminals = Terminals.lock();
+	let mut Payloads:Vec<Value> = Vec::new();
 
-		let mut Payloads:Vec<Value> = Vec::new();
+	let _ = Terminals.scan::<u64, ()>(.., |TerminalID, Arc| {
+		let (Name, PID) = {
+			let State = Arc.lock();
 
-		for (TerminalID, Arc) in Terminals.iter() {
-			let (Name, PID) = {
-				let State = Arc.lock();
+			(State.Name.clone(), State.OSProcessIdentifier.unwrap_or(0))
+		};
 
-				(State.Name.clone(), State.OSProcessIdentifier.unwrap_or(0))
-			};
+		Payloads.push(serde_json::json!({
+			"id": *TerminalID,
+			"name": Name,
+			"pid": PID,
+		}));
 
-			Payloads.push(serde_json::json!({
-				"id": *TerminalID,
-				"name": Name,
-				"pid": PID,
-			}));
-		}
-
-		Payloads
-	};
+		std::ops::ControlFlow::Continue(())
+	});
 
 	for Payload in Payloads {
 		if Emit("sky://terminal/create", Payload) {
@@ -586,6 +582,7 @@ mod Test {
 
 	use std::{collections::HashMap, sync::Arc, time::Duration};
 
+	use bbtree::BBTreeMap;
 	use parking_lot::Mutex;
 	use serde_json::json;
 	use CommonLibrary::SourceControlManagement::DTO::Group;
@@ -597,10 +594,9 @@ mod Test {
 	/// bound is what turns the hang into a failure instead of a stuck suite.
 	const BOUND:Duration = Duration::from_secs(2);
 
-	type GroupsState = Arc<Mutex<HashMap<u32, HashMap<String, Group::Struct>>>>;
+	type GroupsState = Arc<BBTreeMap<u32, HashMap<String, Group::Struct>>>;
 
-	type TerminalsState =
-		Arc<Mutex<HashMap<u64, Arc<Mutex<TerminalStateDTO>>>>>;
+	type TerminalsState = Arc<BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>>;
 
 	/// `sky://scm/registerGroup` reaches the SCM provider, which records the
 	/// group in `SourceControlManagementGroups`. Tauri delivers the event to
@@ -608,9 +604,9 @@ mod Test {
 	/// `emit`; if the replay still holds that guard, both wait forever.
 	#[tokio::test]
 	async fn replay_scm_groups_survives_a_listener_that_reenters_the_guard() {
-		let Groups:GroupsState = Arc::new(Mutex::new(HashMap::new()));
+		let Groups:GroupsState = Arc::new(BBTreeMap::new());
 
-		Groups.lock().insert(
+		let _ = Groups.insert(
 			7,
 			HashMap::from([(
 				"changes".to_string(),
@@ -633,9 +629,7 @@ mod Test {
 				&Groups,
 				&IdentifierByHandle,
 				|_Event, _Payload| {
-					let Reentered = ListenerGroups.lock();
-
-					let _ = Reentered.len();
+					let _ = ListenerGroups.contains_key(&7);
 
 					true
 				},
@@ -656,7 +650,7 @@ mod Test {
 	/// the terminal provider, which reads the terminal map.
 	#[tokio::test]
 	async fn replay_terminals_survives_a_listener_that_reenters_the_guard() {
-		let Terminals:TerminalsState = Arc::new(Mutex::new(HashMap::new()));
+		let Terminals:TerminalsState = Arc::new(BBTreeMap::new());
 
 		let Dto = TerminalStateDTO::Create(
 			1,
@@ -666,7 +660,7 @@ mod Test {
 		)
 		.expect("terminal DTO");
 
-		Terminals.lock().insert(1, Arc::new(Mutex::new(Dto)));
+		let _ = Terminals.insert(1, Arc::new(Mutex::new(Dto)));
 
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
@@ -674,9 +668,7 @@ mod Test {
 			let ListenerTerminals = Arc::clone(&Terminals);
 
 			let Count = ReplayTerminals(&Terminals, |_Event, _Payload| {
-				let Reentered = ListenerTerminals.lock();
-
-				let _ = Reentered.len();
+				let _ = ListenerTerminals.contains_key(&1);
 
 				true
 			});
