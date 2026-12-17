@@ -126,7 +126,7 @@ use CommonLibrary::{
 use serde_json::Value;
 use url::Url;
 
-pub(super) async fn provide_code_actions(
+pub(super) async fn ProvideCodeActions(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -144,7 +144,7 @@ pub(super) async fn provide_code_actions(
 	.await
 }
 
-pub(super) async fn provide_code_lenses(
+pub(super) async fn ProvideCodeLenses(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -152,7 +152,7 @@ pub(super) async fn provide_code_lenses(
 	ProvideCodeLenses::Fn(environment, document_uri).await
 }
 
-pub(super) async fn provide_completions(
+pub(super) async fn ProvideCompletions(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -173,7 +173,7 @@ pub(super) async fn provide_completions(
 	.await
 }
 
-pub(super) async fn provide_definition(
+pub(super) async fn ProvideDefinition(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -183,7 +183,7 @@ pub(super) async fn provide_definition(
 	ProvideDefinition::Fn(environment, document_uri, position_dto).await
 }
 
-pub(super) async fn provide_document_formatting_edits(
+pub(super) async fn ProvideDocumentFormattingEdits(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -194,7 +194,7 @@ pub(super) async fn provide_document_formatting_edits(
 		.await
 }
 
-pub(super) async fn provide_document_highlights(
+pub(super) async fn ProvideDocumentHighlights(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -204,7 +204,7 @@ pub(super) async fn provide_document_highlights(
 	ProvideDocumentHighlights::Fn(environment, document_uri, position_dto).await
 }
 
-pub(super) async fn provide_document_links(
+pub(super) async fn ProvideDocumentLinks(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -212,7 +212,7 @@ pub(super) async fn provide_document_links(
 	ProvideDocumentLinks::Fn(environment, document_uri).await
 }
 
-pub(super) async fn provide_document_range_formatting_edits(
+pub(super) async fn ProvideDocumentRangeFormattingEdits(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -230,7 +230,7 @@ pub(super) async fn provide_document_range_formatting_edits(
 	.await
 }
 
-pub(super) async fn provide_hover(
+pub(super) async fn ProvideHover(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -240,7 +240,7 @@ pub(super) async fn provide_hover(
 	ProvideHover::Fn(environment, document_uri, position_dto).await
 }
 
-pub(super) async fn provide_references(
+pub(super) async fn ProvideReferences(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -253,7 +253,7 @@ pub(super) async fn provide_references(
 		.await
 }
 
-pub(super) async fn prepare_rename(
+pub(super) async fn PrepareRename(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -263,7 +263,7 @@ pub(super) async fn prepare_rename(
 	PrepareRename::Fn(environment, document_uri, position_dto).await
 }
 
-pub(super) async fn provide_rename_edits(
+pub(super) async fn ProvideRenameEdits(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -276,7 +276,7 @@ pub(super) async fn provide_rename_edits(
 		.await
 }
 
-pub(super) async fn provide_document_symbols(
+pub(super) async fn ProvideDocumentSymbols(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -284,7 +284,7 @@ pub(super) async fn provide_document_symbols(
 	ProvideDocumentSymbols::Fn(environment, document_uri).await
 }
 
-pub(super) async fn provide_work_space_symbols(
+pub(super) async fn ProvideWorkSpaceSymbols(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
@@ -292,7 +292,7 @@ pub(super) async fn provide_work_space_symbols(
 	ProvideWorkSpaceSymbols::Fn(environment, query).await
 }
 
-pub(super) async fn provide_signature_help(
+pub(super) async fn ProvideSignatureHelp(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -310,7 +310,7 @@ pub(super) async fn provide_signature_help(
 	.await
 }
 
-pub(super) async fn provide_folding_ranges(
+pub(super) async fn ProvideFoldingRanges(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -318,7 +318,7 @@ pub(super) async fn provide_folding_ranges(
 	ProvideFoldingRanges::Fn(environment, document_uri).await
 }
 
-pub(super) async fn provide_selection_ranges(
+pub(super) async fn ProvideSelectionRanges(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -328,7 +328,7 @@ pub(super) async fn provide_selection_ranges(
 	ProvideSelectionRanges::Fn(environment, document_uri, positions).await
 }
 
-pub(super) async fn provide_semantic_tokens_full(
+pub(super) async fn ProvideSemanticTokensFull(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -336,7 +336,7 @@ pub(super) async fn provide_semantic_tokens_full(
 	ProvideSemanticTokensFull::Fn(environment, document_uri).await
 }
 
-pub(super) async fn provide_inlay_hints(
+pub(super) async fn ProvideInlayHints(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -346,7 +346,7 @@ pub(super) async fn provide_inlay_hints(
 	ProvideInlayHints::Fn(environment, document_uri, range_dto).await
 }
 
-pub(super) async fn provide_type_hierarchy_supertypes(
+pub(super) async fn ProvideTypeHierarchySupertypes(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
@@ -354,7 +354,7 @@ pub(super) async fn provide_type_hierarchy_supertypes(
 	ProvideTypeHierarchySupertypes::Fn(environment, item_dto).await
 }
 
-pub(super) async fn provide_type_hierarchy_subtypes(
+pub(super) async fn ProvideTypeHierarchySubtypes(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
@@ -362,7 +362,7 @@ pub(super) async fn provide_type_hierarchy_subtypes(
 	ProvideTypeHierarchySubtypes::Fn(environment, item_dto).await
 }
 
-pub(super) async fn prepare_call_hierarchy(
+pub(super) async fn PrepareCallHierarchy(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -372,7 +372,7 @@ pub(super) async fn prepare_call_hierarchy(
 	PrepareCallHierarchy::Fn(environment, document_uri, position_dto).await
 }
 
-pub(super) async fn prepare_type_hierarchy(
+pub(super) async fn PrepareTypeHierarchy(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -382,7 +382,7 @@ pub(super) async fn prepare_type_hierarchy(
 	PrepareTypeHierarchy::Fn(environment, document_uri, position_dto).await
 }
 
-pub(super) async fn provide_call_hierarchy_incoming_calls(
+pub(super) async fn ProvideCallHierarchyIncomingCalls(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
@@ -390,7 +390,7 @@ pub(super) async fn provide_call_hierarchy_incoming_calls(
 	ProvideCallHierarchyIncomingCalls::Fn(environment, item_dto).await
 }
 
-pub(super) async fn provide_call_hierarchy_outgoing_calls(
+pub(super) async fn ProvideCallHierarchyOutgoingCalls(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	item_dto:Value,
@@ -398,7 +398,7 @@ pub(super) async fn provide_call_hierarchy_outgoing_calls(
 	ProvideCallHierarchyOutgoingCalls::Fn(environment, item_dto).await
 }
 
-pub(super) async fn provide_linked_editing_ranges(
+pub(super) async fn ProvideLinkedEditingRanges(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -409,7 +409,7 @@ pub(super) async fn provide_linked_editing_ranges(
 		.await
 }
 
-pub(super) async fn provide_on_type_formatting_edits(
+pub(super) async fn ProvideOnTypeFormattingEdits(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
@@ -430,7 +430,7 @@ pub(super) async fn provide_on_type_formatting_edits(
 	.await
 }
 
-pub(super) async fn provide_file_decoration(
+pub(super) async fn ProvideFileDecoration(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	resource_uri:Url,
@@ -438,7 +438,7 @@ pub(super) async fn provide_file_decoration(
 	ProvideFileDecoration::Fn(environment, resource_uri).await
 }
 
-pub(super) async fn provide_inline_completion_items(
+pub(super) async fn ProvideInlineCompletionItems(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:Url,
