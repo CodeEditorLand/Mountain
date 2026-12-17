@@ -12,7 +12,7 @@
 use tonic::{Response, Status};
 use CommonLibrary::{
 	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
+	ExtensionManagement::Trait as _,
 };
 use ::Vine::Generated::{Empty, ExtensionInfo, GetAllExtensionsResponse};
 

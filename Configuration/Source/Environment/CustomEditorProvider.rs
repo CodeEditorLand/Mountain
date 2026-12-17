@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `CustomEditor::Provider::Trait` for `MountainEnvironment`: a process-global
+//! `CustomEditor::Trait` for `MountainEnvironment`: a process-global
 //! `ViewType → SidecarID` registry (`LookupSidecarForViewType` falls back to
 //! `cocoon-main`); `OnSaveCustomDocument` proxies `$onSaveCustomDocument` to
 //! Cocoon (30 s) and emits `sky://customEditor/saved`; `ResolveCustomEditor`
@@ -18,7 +18,7 @@ use std::sync::{Arc, OnceLock};
 use bbtree::BBTreeMap;
 use CommonLibrary::{
 	CustomEditor,
-	CustomEditor::Provider::Trait as _,
+	CustomEditor::Trait as _,
 	Environment::Requires::Trait as _,
 	Error::Common,
 	IPC,
@@ -56,7 +56,7 @@ pub fn LookupSidecarForViewType(ViewType:&str) -> String {
 }
 
 #[async_trait]
-impl CustomEditor::Provider::Trait for MountainEnvironment {
+impl CustomEditor::Trait for MountainEnvironment {
 	async fn RegisterCustomEditorProvider(
 		&self,
 

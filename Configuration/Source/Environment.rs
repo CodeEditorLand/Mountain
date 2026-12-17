@@ -32,7 +32,7 @@ pub mod CommandProvider;
 /// `ConfigurationProvider`: reads, writes, and watches workspace configuration.
 pub mod ConfigurationProvider;
 
-/// `CustomEditorProvider`: implements `CustomEditor::Provider::Trait`.
+/// `CustomEditorProvider`: implements `CustomEditor::Trait`.
 pub mod CustomEditorProvider;
 
 /// `DebugProvider`: implements `Debug::Service::Trait`.

@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
+	ExtensionManagement::Trait as _,
 };
 use serde_json::Value;
 

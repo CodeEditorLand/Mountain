@@ -23,7 +23,7 @@ use std::{
 
 use CommonLibrary::{
 	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
+	ExtensionManagement::Trait as _,
 };
 use parking_lot::Mutex;
 use serde_json::{Value, json};

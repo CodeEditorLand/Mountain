@@ -32,7 +32,7 @@ use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Error::Common,
 	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
+	ExtensionManagement::Trait as _,
 	FileSystem::{Reader, Writer},
 	IPC::SkyEvent,
 	LanguageFeature::{DTO::Position, Registry::Trait as _},

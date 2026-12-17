@@ -40,7 +40,7 @@ use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Error::Common,
 	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
+	ExtensionManagement::Trait as _,
 	Workspace,
 	Workspace::Provider::Trait as _,
 };
@@ -405,7 +405,7 @@ pub async fn ConstructExtensionHostInitializationData(
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
 	let ExtensionManagementProvider:Arc<
-		dyn ExtensionManagement::Service::Trait,
+		dyn ExtensionManagement::Trait,
 	> = Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;

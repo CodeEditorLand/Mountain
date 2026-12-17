@@ -5,7 +5,7 @@
 //! Top-level dependency-injection container wrapping application state, runtime
 //! and the optional Air service client; constructed once and shared as
 //! `Arc<MountainEnvironment>`, implementing `Environment`, `Requires` and
-//! `ExtensionManagement::Service::Trait`; provider resolution happens at
+//! `ExtensionManagement::Trait`; provider resolution happens at
 //! compile time through `impl_provider!`.
 //!
 //! ## What it refuses
@@ -33,7 +33,7 @@ use CommonLibrary::{
 	Environment::{self, Requires},
 	Error::Common,
 	ExtensionManagement,
-	ExtensionManagement::Service::Trait as _,
+	ExtensionManagement::Trait as _,
 	FileSystem::{Reader, Watcher, Writer},
 	IPC,
 	IPC::Provider::Trait as _,
@@ -356,7 +356,7 @@ impl Environment::Trait for MountainEnvironment {}
 
 /// Extension discovery implementation.
 #[async_trait]
-impl ExtensionManagement::Service::Trait for MountainEnvironment {
+impl ExtensionManagement::Trait for MountainEnvironment {
 	/// Scans registered extension directories, parses package.json files,
 	/// and populates `ApplicationState.Extension.ScannedExtensions`.
 	/// Errors during individual extension parsing are logged but do not
@@ -640,7 +640,7 @@ impl_provider!(Configuration::Provider::Trait);
 impl_provider!(Configuration::Inspector::Trait);
 
 // Custom Editor and Debug
-impl_provider!(CustomEditor::Provider::Trait);
+impl_provider!(CustomEditor::Trait);
 
 impl_provider!(Debug::Service::Trait);
 
@@ -697,6 +697,6 @@ impl_provider!(Workspace::Provider::Trait);
 impl_provider!(Workspace::EditApplier::Trait);
 
 // Extension Management and Search
-impl_provider!(ExtensionManagement::Service::Trait);
+impl_provider!(ExtensionManagement::Trait);
 
 impl_provider!(Search::Provider::Trait);

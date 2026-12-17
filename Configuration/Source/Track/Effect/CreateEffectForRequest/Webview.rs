@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	CustomEditor,
-	CustomEditor::Provider::Trait as _,
+	CustomEditor::Trait as _,
 	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
@@ -178,7 +178,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$resolveCustomEditor" => {
 			effect!(run_time, {
-				let provider:Arc<dyn CustomEditor::Provider::Trait> =
+				let provider:Arc<dyn CustomEditor::Trait> =
 					run_time.Environment.Require();
 
 				let view_type = string_at(&Parameters, 0);
