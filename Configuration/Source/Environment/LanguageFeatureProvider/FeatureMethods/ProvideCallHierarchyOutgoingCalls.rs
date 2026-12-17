@@ -1,5 +1,14 @@
-//! Provides call-hierarchy outgoing calls for an item by invoking the
-//! matching `CallHierarchy` provider, resolved from the item's URI.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCallHierarchyOutgoingCalls
+//!
+//! ## What this is
+//!
+//! Provides call-hierarchy outgoing calls for an item by invoking the matching
+//! `CallHierarchy` provider, resolved from the item's `uri` field (falling back
+//! to `file:///unknown`).
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

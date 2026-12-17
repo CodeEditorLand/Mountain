@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentHighlights
+//!
+//! ## What this is
+//!
 //! Provides document highlights for a position by invoking the matching
-//! `DocumentHighlight` provider in its owning sidecar.
+//! `DocumentHighlight` provider in its owning sidecar with `[handle, tagged
+//! URI, position]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

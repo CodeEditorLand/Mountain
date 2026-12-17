@@ -1,5 +1,15 @@
-//! Wire method: `decorations:getMany`.
-//! Bulk-reads decorations for an array of URIs from the in-memory cache.
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGetMany
+//!
+//! ## What this is
+//!
+//! Wire method `decorations:getMany`: bulk-reads decorations for the array of
+//! URIs in argument 0 from the in-memory cache, returning a map of URI →
+//! decoration for the ones present.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-array argument: yields an empty map; unknown URIs are
+//!   omitted.
 
 use std::sync::Arc;
 

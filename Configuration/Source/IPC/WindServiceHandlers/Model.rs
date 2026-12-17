@@ -1,20 +1,19 @@
-//! # Text Model registry + TextFile handlers
+//! # Mountain::IPC::WindServiceHandlers::Model: model registry and textFile handlers
 //!
-//! Two related responsibilities sharing the same dispatcher
-//! family:
+//! ## What this is
 //!
-//! - `Model*` - Monaco-side text model registry. Mountain owns
-//!   `ApplicationState.Feature.Documents`; Wind reads/writes through these
-//!   handlers so the document state survives a webview reload.
-//! - `Textfile*` - disk-only paths that bypass the registry. Used for tooling
-//!   reads (settings, manifests) and for the actual save round-trip.
+//! Two related responsibilities sharing the dispatcher family: `Model*` (Monaco
+//! text-model registry backed by `ApplicationState.Feature.Documents` so state
+//! survives webview reloads) and `Textfile*` (disk-only paths bypassing the
+//! registry for tooling reads and the save round-trip). It declares
+//! `ModelClose`, `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelUpdateContent`,
+//! `TextfileRead`, `TextfileSave`, `TextfileWrite` and `ModelRouter` (selected
+//! by `Capability/DocumentService`).
 //!
-//! Layout (one export per file, file name = identity):
-//! - `ModelOpen::ModelOpen`, `ModelClose::ModelClose`, `ModelGet::ModelGet`,
-//!   `ModelGetAll::ModelGetAll`, `ModelUpdateContent::ModelUpdateContent`.
-//! - `TextfileRead::TextfileRead`, `TextfileWrite::TextfileWrite`,
-//!   `TextfileSave::TextfileSave`.
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

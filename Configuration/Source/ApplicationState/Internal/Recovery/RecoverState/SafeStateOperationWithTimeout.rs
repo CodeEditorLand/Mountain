@@ -1,7 +1,16 @@
-//! Run a synchronous, blocking state operation off-thread with a hard
-//! timeout. The thread is allowed to finish in the background after
-//! the timeout fires; only the receiver gives up. Used during
-//! recovery where a hung repair must not stall the main runtime.
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::SafeStateOperationWithTimeout
+//!
+//! ## What this is
+//!
+//! Runs a synchronous, blocking state operation off-thread with a hard timeout
+//! (`recv_timeout`); the thread may finish in the background after the timeout
+//! fires, only the receiver gives up. Used during recovery so a hung repair
+//! cannot stall the main runtime.
+//!
+//! ## What it refuses
+//!
+//! - Operations exceeding `TimeoutMs`: logged and refused with
+//!   `Common::Enum::Unknown` naming the operation.
 
 use CommonLibrary::Error::Common;
 

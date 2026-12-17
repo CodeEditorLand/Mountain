@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeActions
+//!
+//! ## What this is
+//!
 //! Provides code actions for a document range by invoking the matching
-//! `CodeAction` provider in its owning sidecar.
+//! `CodeAction` provider in its owning sidecar with `[handle, tagged URI, range
+//! or selection, context]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

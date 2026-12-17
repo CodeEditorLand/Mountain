@@ -1,4 +1,13 @@
-//! Enumerate the entries of a directory by name.
+//! # Mountain::RPC::CocoonService::FileSystem::Readdir
+//!
+//! ## What this is
+//!
+//! Enumerates the entries of a directory by name, skipping non-UTF-8 names.
+//!
+//! ## What it refuses
+//!
+//! - Missing/empty URI: `Status::invalid_argument`; read failure:
+//!   `Status::not_found` with `"readdir: <path>: <error>"`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{ReaddirRequest, ReaddirResponse};
 

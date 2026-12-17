@@ -9,9 +9,9 @@
 //!
 //! ## What it refuses
 //!
-//! - `textFile:read`, `textFile:write`, `model:open`, `model:close`, `model:get`,
-//!   `model:getAll`, `model:updateContent` and `text:open`: error naming the
-//!   missing capability.
+//! - `textFile:read`, `textFile:write`, `model:open`, `model:close`,
+//!   `model:get`, `model:getAll`, `model:updateContent` and `text:open`: error
+//!   naming the missing capability.
 
 use std::sync::Arc;
 

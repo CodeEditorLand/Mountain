@@ -7,9 +7,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing or non-string key: `"Missing configuration key"` / `"Configuration
-//!   key must be a string"`; provider failures: `"Failed to get configuration:
-//!   …"`.
+//! - A missing or non-string key: `"Missing configuration key"` /
+//!   `"Configuration key must be a string"`; provider failures: `"Failed to get
+//!   configuration: …"`.
 
 use std::sync::Arc;
 

@@ -1,6 +1,15 @@
-//! Spawn a new PTY via `Terminal::Provider::Trait::CreateTerminal`. Builds the
-//! options JSON `TerminalStateDTO::Create` expects (name + shellPath +
-//! shellArgs + cwd) and forwards through.
+//! # Mountain::RPC::CocoonService::Terminal::OpenTerminal
+//!
+//! ## What this is
+//!
+//! Spawns a new PTY via `Terminal::Provider::Trait::CreateTerminal`, building
+//! the options JSON `TerminalStateDTO::Create` expects (`name`, `shellPath`,
+//! `shellArgs`, `cwd`; empty `shellPath`/`cwd` become `null`).
+//!
+//! ## What it refuses
+//!
+//! - Create failures: logged and returned as `Status::internal` with
+//!   `"open_terminal: …"`.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};

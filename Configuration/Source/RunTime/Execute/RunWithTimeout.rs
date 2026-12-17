@@ -1,6 +1,15 @@
-//! Cancel an effect that exceeds a wall-clock budget. Wraps `Run` in
-//! `tokio::time::timeout` and converts the elapsed-error into
-//! `Error::Common::Enum::Unknown`.
+//! # Mountain::RunTime::Execute::RunWithTimeout
+//!
+//! ## What this is
+//!
+//! Cancels an effect that exceeds a wall-clock budget: wraps `Run` in
+//! `tokio::time::timeout` and converts the elapsed error into
+//! `Error::Common::Enum::Unknown` naming the timeout.
+//!
+//! ## What it refuses
+//!
+//! - Effects exceeding `Timeout`: refused with `"Effect execution timed out
+//!   after …"`.
 
 use std::sync::Arc;
 

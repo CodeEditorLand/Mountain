@@ -1,7 +1,15 @@
-//! Wire method: `lifecycle:whenPhase`.
-//! Awaits `LifecyclePhaseState::PhaseNotify` instead of polling.
-//! Each forward phase transition calls `notify_waiters()`, so callers wake
-//! exactly when the target phase arrives. Hard cap at 30 s.
+//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleWhenPhase
+//!
+//! ## What this is
+//!
+//! Wire method `lifecycle:whenPhase`: awaits `LifecyclePhaseState::PhaseNotify`
+//! until the requested phase (argument 0, default 1) is reached instead of
+//! polling; each forward transition calls `notify_waiters()`. Hard cap at 30 s.
+//!
+//! ## What it refuses
+//!
+//! - A phase already reached: returns immediately; the 30 s timeout yields
+//!   `null` without error.
 
 use std::sync::Arc;
 

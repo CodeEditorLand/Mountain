@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideTypeHierarchySubtypes
+//!
+//! ## What this is
+//!
 //! Provides type-hierarchy subtypes for an item by invoking the matching
-//! `TypeHierarchy` provider, resolved from the item's URI.
+//! `TypeHierarchy` provider, resolved from the item's `uri` field (falling back
+//! to `file:///unknown`).
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

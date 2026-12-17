@@ -1,6 +1,14 @@
-//! # Configuration Initialize Module
+//! # Mountain::Binary::Service::ConfigurationInitialize
 //!
-//! Initializes and merges application configurations.
+//! ## What this is
+//!
+//! Initialises and merges application configurations via
+//! `ConfigurationProvider::Loading::Fn`.
+//!
+//! ## What it refuses
+//!
+//! - Merge failures: logged and returned as `"Failed to initialize and merge
+//!   configurations: …"`.
 
 use crate::{
 	Environment::{

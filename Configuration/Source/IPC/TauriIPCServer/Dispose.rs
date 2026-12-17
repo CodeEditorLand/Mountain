@@ -1,5 +1,13 @@
-//! Clears listeners, queued messages, and connection state. Body of
-//! `TauriIPCServer::dispose`.
+//! # Mountain::IPC::TauriIPCServer::Dispose
+//!
+//! ## What this is
+//!
+//! Body of `TauriIPCServer::dispose`: clears all listeners, empties the queued
+//! messages and marks the connection as disconnected.
+//!
+//! ## What it refuses
+//!
+//! - Poisoned queue/connection mutexes: returned as formatted errors.
 
 use super::TauriIPCServer;
 use crate::dev_log;

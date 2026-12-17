@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareRename
+//!
+//! ## What this is
+//!
 //! Prepares a rename at a document position (range + placeholder check) by
-//! invoking the matching `Rename` provider in its owning sidecar.
+//! invoking the matching `Rename` provider in its owning sidecar with `[handle,
+//! tagged URI, position]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

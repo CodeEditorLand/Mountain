@@ -1,8 +1,14 @@
-//! Wire method: `nativeHost:setDocumentEdited`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetDocumentEdited
 //!
-//! Tauri 2.x does not expose `NSWindow.setDocumentEdited` directly.
-//! Prefixes the window title with '•' as a visual proxy for the macOS
-//! dirty-dot indicator.
+//! ## What this is
+//!
+//! Wire method `nativeHost:setDocumentEdited`: Tauri 2.x does not expose
+//! `NSWindow.setDocumentEdited`, so this prefixes/removes a `• ` on the window
+//! title as a visual proxy for the macOS dirty dot.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or title/set failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
