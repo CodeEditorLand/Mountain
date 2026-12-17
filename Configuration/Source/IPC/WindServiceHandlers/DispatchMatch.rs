@@ -3235,7 +3235,6 @@ pub async fn mountain_ipc_invoke(
 					}
 				}
 			},
-		},
 		};
 
 		if ResultSender.send(MatchResult).is_err() {
