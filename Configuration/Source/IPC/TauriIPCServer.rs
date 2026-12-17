@@ -118,7 +118,7 @@ impl MessageCompressor {
 	}
 
 	/// Compress messages using Gzip for efficient transfer
-	pub fn compress_messages(
+	pub fn CompressMessages(
 		&self,
 
 		Messages:Vec<TauriIPCMessage>,
@@ -139,7 +139,7 @@ impl MessageCompressor {
 	}
 
 	/// Decompress messages from compressed data
-	pub fn decompress_messages(
+	pub fn DecompressMessages(
 		&self,
 
 		CompressedData:&[u8],
@@ -157,7 +157,7 @@ impl MessageCompressor {
 	}
 
 	/// Check if messages should be batched for compression
-	pub fn should_batch(&self, MessagesCount:usize) -> bool {
+	pub fn ShouldBatch(&self, MessagesCount:usize) -> bool {
 		MessagesCount >= self.BatchSize
 	}
 }
@@ -198,14 +198,14 @@ impl TauriIPCServer {
 		}
 
 		// Notify Wind that Mountain is ready
-		self.send_connection_status(true)
+		self.SendConnectionStatus(true)
 			.await
 			.map_err(|e| format!("Failed to send connection status: {}", e))?;
 
 		dev_log!("ipc", "[TauriIPCServer] IPC Server initialized successfully");
 
 		// Process any queued messages
-		self.process_message_queue().await;
+		self.ProcessMessageQueue().await;
 
 		Ok(())
 	}
@@ -318,7 +318,7 @@ impl TauriIPCServer {
 	}
 
 	/// Send connection status to Wind
-	async fn send_connection_status(
+	async fn SendConnectionStatus(
 		&self,
 
 		connected:bool,
@@ -339,7 +339,7 @@ impl TauriIPCServer {
 	}
 
 	/// Emit a Message to Wind
-	async fn emit_message(
+	async fn EmitMessage(
 		&self,
 
 		Message:&TauriIPCMessage,
@@ -358,12 +358,12 @@ impl TauriIPCServer {
 	}
 
 	/// Process queued messages
-	async fn process_message_queue(&self) {
+	async fn ProcessMessageQueue(&self) {
 		ProcessMessageQueue::Fn(self).await
 	}
 
 	/// Get connection status
-	pub fn get_connection_status(&self) -> Result<bool, String> {
+	pub fn GetConnectionStatus(&self) -> Result<bool, String> {
 		let guard = self
 			.is_connected
 			.lock()
@@ -373,7 +373,7 @@ impl TauriIPCServer {
 	}
 
 	/// Get queued Message count
-	pub fn get_queue_size(&self) -> Result<usize, String> {
+	pub fn GetQueueSize(&self) -> Result<usize, String> {
 		let guard = self
 			.message_queue
 			.lock()
@@ -386,26 +386,26 @@ impl TauriIPCServer {
 	pub fn dispose(&self) -> Result<(), String> { Dispose::Fn(self) }
 
 	/// Advanced: Validate Message permissions
-	pub async fn validate_message_permissions(
+	pub async fn ValidateMessagePermissions(
 		&self,
 
 		Message:&TauriIPCMessage,
 	) -> Result<(), String> {
 		let permission_manager = PermissionManager::new();
 
-		permission_manager.initialize_defaults().await;
+		permission_manager.InitializeDefaults().await;
 
-		let context = self.create_security_context(Message);
+		let context = self.CreateSecurityContext(Message);
 
 		// Extract operation from channel name
 		let operation = Message.channel.replace("mountain_", "");
 
 		// Validate permission
-		permission_manager.validate_permission(&operation, &context).await
+		permission_manager.ValidatePermission(&operation, &context).await
 	}
 
 	/// Advanced: Create security context from Message
-	fn create_security_context(
+	fn CreateSecurityContext(
 		&self,
 
 		Message:&TauriIPCMessage,
@@ -428,14 +428,14 @@ impl TauriIPCServer {
 	}
 
 	/// Advanced: Log security event
-	pub async fn log_security_event(&self, event:SecurityEvent) {
+	pub async fn LogSecurityEvent(&self, event:SecurityEvent) {
 		let permission_manager = PermissionManager::new();
 
-		permission_manager.log_security_event(event).await;
+		permission_manager.LogSecurityEvent(event).await;
 	}
 
 	/// Advanced: Record performance metrics
-	pub async fn record_performance_metrics(
+	pub async fn RecordPerformanceMetrics(
 		&self,
 
 		channel:String,
@@ -456,18 +456,18 @@ impl TauriIPCServer {
 	}
 
 	/// Advanced: Get security audit log
-	pub async fn get_security_audit_log(
+	pub async fn GetSecurityAuditLog(
 		&self,
 
 		limit:usize,
 	) -> Result<Vec<SecurityEvent>, String> {
 		let permission_manager = PermissionManager::new();
 
-		Ok(permission_manager.get_audit_log(limit).await)
+		Ok(permission_manager.GetAuditLog(limit).await)
 	}
 
 	/// Send compressed Message batch
-	pub async fn send_compressed_batch(
+	pub async fn SendCompressedBatch(
 		&self,
 
 		channel:&str,
@@ -480,7 +480,7 @@ impl TauriIPCServer {
 		let compressor = MessageCompressor::new(6, 10);
 
 		let compressed_data = compressor
-			.compress_messages(messages)
+			.CompressMessages(messages)
 			.map_err(|e| format!("Failed to compress batch: {}", e))?;
 
 		let batch_message = TauriIPCMessage {
@@ -522,7 +522,7 @@ impl TauriIPCServer {
 		let compressor = MessageCompressor::new(6, 10);
 
 		let messages = compressor
-			.decompress_messages(&compressed_data)
+			.DecompressMessages(&compressed_data)
 			.map_err(|e| format!("Failed to decompress batch: {}", e))?;
 
 		// Process each Message in the batch
@@ -534,7 +534,7 @@ impl TauriIPCServer {
 	}
 
 	/// Send Message using connection pool
-	pub async fn send_with_pool(
+	pub async fn SendWithPool(
 		&self,
 
 		channel:&str,
@@ -556,7 +556,7 @@ impl TauriIPCServer {
 	}
 
 	/// Get connection pool statistics
-	pub async fn get_connection_stats(
+	pub async fn GetConnectionStats(
 		&self,
 	) -> Result<ConnectionStats, String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
@@ -565,7 +565,7 @@ impl TauriIPCServer {
 	}
 
 	/// Send encrypted Message
-	pub async fn send_secure(
+	pub async fn SendSecure(
 		&self,
 
 		channel:&str,
@@ -589,7 +589,7 @@ impl TauriIPCServer {
 		};
 
 		let encrypted_message = secure_channel
-			.encrypt_message(&Message)
+			.EncryptMessage(&Message)
 			.map_err(|e| format!("Failed to encrypt Message: {}", e))?;
 
 		let encrypted_data =
@@ -615,7 +615,7 @@ impl TauriIPCServer {
 			.map_err(|e| format!("Failed to create secure channel: {}", e))?;
 
 		let Message = secure_channel
-			.decrypt_message(&encrypted_message)
+			.DecryptMessage(&encrypted_message)
 			.map_err(|e| format!("Failed to decrypt Message: {}", e))?;
 
 		self.IncomingMessage(Message).await
@@ -629,13 +629,13 @@ impl TauriIPCServer {
 	) -> Result<(), String> {
 		let permission_manager = PermissionManager::new();
 
-		let context = self.create_security_context(&Message);
+		let context = self.CreateSecurityContext(&Message);
 
 		// Extract operation from channel name
 		let operation = Message.channel.replace("mountain_", "");
 
 		// Validate permission
-		permission_manager.validate_permission(&operation, &context).await?;
+		permission_manager.ValidatePermission(&operation, &context).await?;
 
 		// Process the Message
 		self.IncomingMessage(Message).await
@@ -691,7 +691,7 @@ impl ConnectionHandle {
 	}
 
 	/// Update health score based on operation success
-	pub fn update_health(&mut self, success:bool) {
+	pub fn UpdateHealth(&mut self, success:bool) {
 		if success {
 			self.health_score = (self.health_score + 10.0).min(100.0);
 
@@ -706,12 +706,12 @@ impl ConnectionHandle {
 	}
 
 	/// Check if connection is healthy
-	pub fn is_healthy(&self) -> bool {
+	pub fn IsHealthy(&self) -> bool {
 		self.health_score > 50.0 && self.error_count < 5
 	}
 
 	/// Check if connection is alive (non-degraded, not expired).
-	pub fn is_alive(&self) -> bool {
+	pub fn IsAlive(&self) -> bool {
 		self.health_score > 0.0 && self.error_count < 10
 	}
 }
@@ -767,7 +767,7 @@ impl ConnectionPool {
 		let _ = self.ActiveConnection.scan::<String, ()>(.., |_, h| {
 			total_connections += 1;
 
-			if h.is_healthy() {
+			if h.IsHealthy() {
 				healthy_connections += 1;
 			}
 
@@ -798,7 +798,7 @@ impl ConnectionPool {
 
 		let _ = self.ActiveConnection.scan::<String, ()>(.., |Id, Handle| {
 			if now.duration_since(Handle.last_used) > stale_threshold
-				|| !Handle.is_healthy()
+				|| !Handle.IsHealthy()
 			{
 				stale_ids.push(Id.clone());
 			}
@@ -830,12 +830,12 @@ impl ConnectionHealthChecker {
 	/// Check connection health - returns true if the connection handle has a
 	/// live channel. No artificial sleep; this is called from an idle
 	/// background task so latency doesn't matter.
-	async fn check_connection_health(
+	async fn CheckConnectionHealth(
 		&self,
 
 		Handle:&mut ConnectionHandle,
 	) -> bool {
-		Handle.is_alive()
+		Handle.IsAlive()
 	}
 }
 
@@ -886,7 +886,7 @@ impl SecureMessageChannel {
 	}
 
 	/// Encrypt and authenticate a Message
-	pub fn encrypt_message(
+	pub fn EncryptMessage(
 		&self,
 
 		Message:&TauriIPCMessage,
@@ -925,7 +925,7 @@ impl SecureMessageChannel {
 	}
 
 	/// Decrypt and verify a Message
-	pub fn decrypt_message(
+	pub fn DecryptMessage(
 		&self,
 
 		encrypted:&EncryptedMessage,
@@ -934,7 +934,7 @@ impl SecureMessageChannel {
 	}
 
 	/// Rotate encryption keys
-	pub fn rotate_keys(&mut self) -> Result<(), String> {
+	pub fn RotateKeys(&mut self) -> Result<(), String> {
 		*self = Self::new()?;
 		Ok(())
 	}
@@ -978,7 +978,7 @@ pub async fn mountain_ipc_get_status(
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
 			let connected =
-				ipc_server.get_connection_status().map_err(|e| {
+				ipc_server.GetConnectionStatus().map_err(|e| {
 					format!("Failed to get connection status: {}", e)
 				})?;
 
@@ -1071,7 +1071,7 @@ impl PermissionManager {
 	}
 
 	/// Validate permission for an operation
-	pub async fn validate_permission(
+	pub async fn ValidatePermission(
 		&self,
 
 		operation:&str,
@@ -1082,7 +1082,7 @@ impl PermissionManager {
 	}
 
 	/// Get required permissions for an operation
-	async fn get_required_permissions(&self, operation:&str) -> Vec<String> {
+	async fn GetRequiredPermissions(&self, operation:&str) -> Vec<String> {
 		// Define operation-to-permission mapping
 		match operation {
 			"file:write" | "file:delete" => vec!["file.write".to_string()],
@@ -1100,7 +1100,7 @@ impl PermissionManager {
 	}
 
 	/// Get permissions for a role
-	async fn get_role_permissions(&self, role_name:&str) -> Vec<String> {
+	async fn GetRolePermissions(&self, role_name:&str) -> Vec<String> {
 		M!(self
 			.roles
 			.read(role_name, |_, role| role.permissions.clone())
@@ -1108,7 +1108,7 @@ impl PermissionManager {
 	}
 
 	/// Log security event
-	pub async fn log_security_event(&self, event:SecurityEvent) {
+	pub async fn LogSecurityEvent(&self, event:SecurityEvent) {
 		let mut audit_log = self.audit_log.write().await;
 
 		audit_log.push(event);
@@ -1120,14 +1120,14 @@ impl PermissionManager {
 	}
 
 	/// Get security audit log
-	pub async fn get_audit_log(&self, limit:usize) -> Vec<SecurityEvent> {
+	pub async fn GetAuditLog(&self, limit:usize) -> Vec<SecurityEvent> {
 		let audit_log = self.audit_log.read().await;
 
 		audit_log.iter().rev().take(limit).cloned().collect()
 	}
 
 	/// Initialize default roles and permissions
-	pub async fn initialize_defaults(&self) {
+	pub async fn InitializeDefaults(&self) {
 		InitializeDefaults::Fn(self).await
 	}
 }
