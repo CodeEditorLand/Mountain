@@ -21,7 +21,7 @@ pub async fn Fn(
 			|> First
 			|> Texted
 			|> Require("commands:execute requires string command_id as first argument")
-	)
+	)?
 	.to_string();
 
 	let CommandArgs:Vec<Value> = Arguments.into_iter().skip(1).collect();
