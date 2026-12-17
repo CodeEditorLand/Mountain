@@ -1,6 +1,16 @@
-//! Supplementary startup activation: probe the first workspace folder for
-//! well-known root-level config files (Cargo.toml, package.json, `*.sln`, ...)
-//! and fire the matching `workspaceContains:` events.
+//! # Mountain::ProcessManagement::CocoonManagement::FireRootConfigActivationEvents
+//!
+//! ## What this is
+//!
+//! Supplementary startup activation: probes the first workspace folder for
+//! well-known root config files (`Cargo.toml`, `package.json`, `tsconfig.json`,
+//! `go.mod`, `pyproject.toml`, `CMakeLists.txt`, `build.gradle`, `pom.xml`,
+//! `Dockerfile`, `composer.json`, `Gemfile`, or any `*.sln`) and fires the
+//! matching `workspaceContains:` events to Cocoon via `$activateByEvent`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: no folders or send failures are ignored.
 
 use std::sync::Arc;
 

@@ -1,12 +1,22 @@
-//! # Binary::IPC
+//! # Mountain::Binary::IPC: frontend Tauri commands
 //!
-//! All `#[tauri::command]` handlers exposed to the frontend invoke system.
-//! Each sub-module owns exactly one command function and its supporting
-//! types, keeping the Tauri invoke handler registration flat and auditable.
+//! ## What this is
 //!
-//! Commands are async and do not block the main thread. All follow the
-//! Tauri security model; no command bypasses the invoke allow-list.
+//! All `#[tauri::command]` handlers exposed to the frontend invoke system, one
+//! per child: `WorkbenchConfigurationCommand`, `MessageReceiveCommand`,
+//! `StatusGetCommand`, `InvokeCommand`, `WindConfigurationCommand`,
+//! `ConfigurationUpdateCommand`, `ConfigurationSyncCommand`,
+//! `ConfigurationStatusCommand`, `ConfigurationDataCommand`, `IPCStatusCommand`,
+//! `IPCStatusHistoryCommand`, `IPCStatusReportingStartCommand`,
+//! `PerformanceStatsCommand`, `CollaborationSessionCommand`,
+//! `DocumentSyncCommand`, `UpdateSubscriptionCommand`, `CacheStatsCommand`,
+//! `ProcessCommand`, `HealthCommand`, `WorkSpaceFolderCommand`,
+//! `RenderDevLogCommand` and `VineSubscribeCommand`.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   command.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

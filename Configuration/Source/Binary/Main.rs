@@ -1,5 +1,3 @@
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -10,43 +8,23 @@
 	unused_assignments
 )]
 
-//! # Binary::Main
+//! # Mountain::Binary::Main: application orchestration
 //!
-//! Application orchestration layer providing entry point, IPC command
-//! handlers, lifecycle management, and tray integration for the Mountain
-//! desktop application.
+//! ## What this is
 //!
-//! ## Module Layout
+//! Application orchestration layer for the Mountain desktop app, declaring
+//! `Entry` (Tokio runtime creation + Tauri builder), `IPCCommands` (all
+//! `#[tauri::command]` handlers), `AppLifecycle` (setup hook: tray, command
+//! registration, IPC server, window, service startup) and `Tray`
+//! (`SwitchTrayIcon`); `Entry::Fn` panics on fatal errors and callers use full
+//! paths, no `pub use`.
 //!
-//! ```text
-//! main.rs --> Binary::Main::Entry::Fn()
-//!                      |
-//!                      +-> Entry       (Tokio runtime creation, Tauri builder)
-//!                      +-> IPCCommands (all #[tauri::command] handlers)
-//!                      +-> AppLifecycle(setup hook: tray, IPC server, window)
-//!                      +-> Tray        (SwitchTrayIcon Tauri command)
-//! ```
+//! ## What it refuses
 //!
-//! ## Error Handling
-//!
-//! - `Entry::Fn` panics on fatal errors (Tokio runtime failure, Tauri build).
-//! - IPC commands return `Result<serde_json::Value, String>`.
-//! - Lifecycle setup returns `Result<(), Box<dyn std::error::Error>>`.
-//! - Non-critical failures are logged but do not prevent operation.
-//!
-//! ## Logging
-//!
-//! Log prefixes used throughout: `[Boot]`, `[Lifecycle]`, `[IPC]`, `[UI]`.
-//!
-//! No `pub use` re-exports - callers use the full path
-//! `Binary::Main::Entry::Fn()` directly.
-//!
-//! ## Planned Work
-//!
-//! - Comprehensive error recovery mechanism
-//! - Startup progress indicator
-//! - Graceful degradation for service failures
-//! - Performance metrics collection
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   surfaces.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Main application entry point.
 ///

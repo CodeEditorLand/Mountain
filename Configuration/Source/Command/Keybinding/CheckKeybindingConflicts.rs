@@ -1,14 +1,15 @@
-//! Tauri command - report every resolved keybinding that collides with a
-//! candidate key expression. Key expressions are compared after
-//! normalisation (`Environment::Utility::WhenClause::NormalizeKeyExpression`):
-//! modifier aliases collapse (`cmd`/`meta`/`super` → `cmd`), modifier
-//! order is canonicalised, and chords compare stroke-for-stroke, so
-//! `"Shift+CMD+p"` conflicts with `"meta+shift+P"`.
+//! # Mountain::Command::Keybinding::CheckKeybindingConflicts
 //!
-//! Mountain has no live context-key store, so two bindings with different
-//! `when` clauses are still reported - the `guarded` flag tells the UI
-//! whether a clause exists, and `keybinding:resolve` settles which one
-//! actually fires in a given context.
+//! ## What this is
+//!
+//! Tauri command `CheckKeybindingConflicts`: reports every resolved keybinding
+//! whose normalised key expression collides with the candidate (modifier
+//! aliases collapsed, canonical order, chord stroke-for-stroke), with a
+//! `guarded` flag marking bindings that carry a `when` clause.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: an empty rule list yields an empty `conflicts` array.
 
 use std::sync::Arc;
 

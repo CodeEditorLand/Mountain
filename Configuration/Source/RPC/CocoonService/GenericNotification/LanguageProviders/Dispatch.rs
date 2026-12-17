@@ -1,5 +1,13 @@
-//! Dispatch a `register_*_provider` method string to the correct ProviderType.
-//! Returns `true` if recognised.
+//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Dispatch
+//!
+//! ## What this is
+//!
+//! Dispatches a `register_*_provider` method string (29 variants) to the
+//! correct `ProviderType` and registers it via `super::Register::Fn`.
+//!
+//! ## What it refuses
+//!
+//! - An unrecognised method: returns `false` without registering.
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 

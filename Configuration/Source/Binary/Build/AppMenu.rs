@@ -1,20 +1,15 @@
-//! macOS application menu - Edit submenu without Undo/Redo.
+//! # Mountain::Binary::Build::AppMenu
 //!
-//! Tauri's `Builder::default()` on macOS installs the standard AppKit menu
-//! bar, which includes `Edit → Undo (Cmd+Z)` and `Edit → Redo (Cmd+Shift+Z)`.
-//! These native items intercept Cmd+Z at the macOS responder-chain level
-//! *before* the WKWebView's JavaScript keydown handler fires, so VS Code's
-//! Monaco editor never sees the event - the native WKWebView text-buffer undo
-//! runs instead, and nothing happens visually (Monaco's undo stack is
-//! untouched). Ctrl+Z reaches the JS layer because no native menu binds it.
+//! ## What this is
 //!
-//! Removing Undo/Redo from the native Edit menu lets Cmd+Z pass through to
-//! the WKWebView's keydown handler where VS Code registers `meta+z` → undo.
-//! Cut/Copy/Paste/SelectAll stay as predefined items so native text fields
-//! (e.g., address bar inputs) keep working correctly.
+//! macOS application menu: installs an Edit submenu (Cut/Copy/Paste/Select All)
+//! without Undo/Redo so Cmd+Z reaches the WKWebView JS layer where Monaco
+//! handles it instead of the native responder chain; a failure logs a warning
+//! and retains the default menu.
 //!
-//! On Windows / Linux, no menu override is applied - those platforms do not
-//! have the same WKWebView responder-chain interception.
+//! ## What it refuses
+//!
+//! - Non-macOS platforms: no-op.
 
 use crate::dev_log;
 

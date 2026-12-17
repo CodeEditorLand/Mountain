@@ -1,4 +1,17 @@
-//! Wire method: `themes:set`.
+//! # Mountain::IPC::WindServiceHandlers::UI::ThemesSet
+//!
+//! ## What this is
+//!
+//! Wire method `themes:set`: writes `workbench.colorTheme` (user target), emits
+//! Sky `ThemeChange` with `{themeId}` and notifies Cocoon
+//! `$acceptActiveColorTheme` with `{id, kind}` (1=Light, 2=Dark,
+//! 3=HighContrast, 4=HighContrastLight) so Node extensions' theme listeners
+//! fire.
+//!
+//! ## What it refuses
+//!
+//! - A missing theme id: `"themes:set requires themeId as first argument"`;
+//!   update failures: `"themes:set failed: …"`; emit/notify failures ignored.
 
 use std::sync::Arc;
 

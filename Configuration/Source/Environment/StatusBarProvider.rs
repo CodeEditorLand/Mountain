@@ -1,11 +1,15 @@
-//! # StatusBarProvider (Environment)
+//! # Mountain::Environment::StatusBarProvider
 //!
-//! Implements the `StatusBar::Provider::Trait` trait for the
-//! `MountainEnvironment`. This provider handles creating, updating, and
-//! removing status bar items, and orchestrates communication between the
-//! `Cocoon` sidecar and the `Sky` frontend.
+//! ## What this is
 //!
-//! Schema index: `StatusBarProvider` declares its child modules.
+//! `StatusBar::Provider::Trait` for `MountainEnvironment`: `SetStatusBarEntry`,
+//! `DisposeStatusBarEntry`, `SetStatusBarMessage`, `DisposeStatusBarMessage` and
+//! `ProvideTooltip`, delegating to the private `EntryManagement`,
+//! `MessageManagement` and `Tooltip` submodules.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: submodule errors propagate as `Common::Enum`.
 
 use CommonLibrary::{
 	Error::Common,

@@ -1,28 +1,15 @@
-//! Serialise all active terminals to the `ISerializedTerminalState[]` shape
-//! that VS Code's `ILocalPtyService.serializeTerminalProcesses` contract
-//! requires.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::SerializeTerminalState
 //!
-//! VS Code calls this immediately before a window reload to snapshot running
-//! PTY state. The result is written to storage and later passed back via
-//! `localPty:reviveTerminalProcesses` so the workbench can restore the panel
-//! without the user losing their shell sessions.
+//! ## What this is
 //!
-//! ## Output shape per terminal
-//! ```json
-//! {
-//!   "id": 1,
-//!   "shellLaunchConfig": { "name": "zsh", "executable": "/bin/zsh", "args": [] },
-//!   "processDetails":    { "cwd": "/...", "pid": 1234, "title": "zsh" },
-//!   "orphanQuestionReply": false,
-//!   "replayEvent":        { "events": [] },
-//!   "timestamp":          1716134400000
-//! }
-//! ```
+//! Serialises all active terminals to the `ISerializedTerminalState[]` shape VS
+//! Code's `ILocalPtyService.serializeTerminalProcesses` requires before a window
+//! reload: `id`, `shellLaunchConfig`, `processDetails`, `orphanQuestionReply:
+//! false`, empty `replayEvent` and `timestamp`; runtime handles are skipped.
 //!
-//! Runtime handles (`PTYMaster`, `PTYInputTransmitter`, task `JoinHandle`s)
-//! are `#[serde(skip)]` in `TerminalStateDTO` and are intentionally absent
-//! from the wire payload - only the configuration fields needed to respawn
-//! the shell are serialised.
+//! ## What it refuses
+//!
+//! - Nothing at this level: no active terminals yields an empty array.
 
 use std::sync::Arc;
 

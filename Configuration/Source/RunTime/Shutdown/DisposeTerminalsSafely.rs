@@ -1,6 +1,13 @@
-//! Dispose every active PTY through
-//! `Terminal::Provider::Trait::DisposeTerminal`. Errors per terminal are
-//! collected; the loop never aborts early.
+//! # Mountain::RunTime::Shutdown::DisposeTerminalsSafely
+//!
+//! ## What this is
+//!
+//! Disposes every active PTY through `Terminal::Provider::Trait::DisposeTerminal`,
+//! collecting per-terminal errors so the loop never aborts early.
+//!
+//! ## What it refuses
+//!
+//! - Any disposal errors: `Common::Enum::Unknown` summarising count and list.
 
 use std::sync::Arc;
 

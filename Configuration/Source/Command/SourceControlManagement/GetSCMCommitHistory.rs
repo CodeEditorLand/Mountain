@@ -1,8 +1,16 @@
-//! Tauri command - paginated commit log for the SCM viewlet's Timeline
-//! panel. `git log` with a tab-separated pretty format yields hash,
-//! author, ISO date, parent hashes, and subject in one pass; subjects
-//! containing tabs are preserved because the subject is the final field
-//! and the splitter caps at five pieces.
+//! # Mountain::Command::SourceControlManagement::GetSCMCommitHistory
+//!
+//! ## What this is
+//!
+//! Tauri command `GetSCMCommitHistory`: paginated commit log for the Timeline
+//! panel via `git log` with a tab-separated pretty format (hash, author, ISO
+//! date, parents, subject), capping the split at five pieces so tabs in subjects
+//! survive; returns `{commits, maxCount}` (default 50).
+//!
+//! ## What it refuses
+//!
+//! - An empty repository: empty list rather than an error; other non-zero exits:
+//!   git's stderr verbatim.
 
 use std::sync::Arc;
 

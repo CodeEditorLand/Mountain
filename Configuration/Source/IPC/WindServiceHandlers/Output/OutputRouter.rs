@@ -1,4 +1,14 @@
-//! Output channel command router.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputRouter
+//!
+//! ## What this is
+//!
+//! Output channel command router: dispatches `output:create`, `:append`,
+//! `:appendLine`, `:clear`, `:show`, `:replace` and `:dispose` via
+//! `Backplane::Lookup!` on the `"output"` log channel.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use std::sync::Arc;
 

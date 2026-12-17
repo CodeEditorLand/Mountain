@@ -1,9 +1,14 @@
-//! Forward a task-execution request to Sky over the
-//! `sky://task/execute` channel.
+//! # Mountain::RPC::CocoonService::Task::ExecuteTask
 //!
-//! Allocates a unique run-ID from the task execution registry, stores the
-//! task definition JSON so `tasks:getTaskExecution` can return it later,
-//! then emits the sky event and returns the real ID.
+//! ## What this is
+//!
+//! Forwards a task-execution request to Sky over `sky://task/execute`:
+//! allocates a run-ID from the task registry, stores the task definition JSON
+//! for `tasks:getTaskExecution`, emits the event and returns the real id.
+//!
+//! ## What it refuses
+//!
+//! - Emission failure: `Status::internal` with `"task.execute: …"`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

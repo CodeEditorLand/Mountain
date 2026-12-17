@@ -1,5 +1,14 @@
-//! Look up a contributed command and execute it. Marshals the first
-//! protobuf `argument` oneof into `serde_json::Value` for the executor.
+//! # Mountain::RPC::CocoonService::Command::ExecuteContributedCommand
+//!
+//! ## What this is
+//!
+//! Looks up a contributed command and executes it: marshals the first protobuf
+//! `argument` oneof (string/int/bool/JSON bytes) into `serde_json::Value`,
+//! returns the result as bytes, or an `RpcError` with code `-32000` on failure.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at gRPC level: execution errors are encoded in the response.
 use CommonLibrary::Command::{Executor, Executor::Trait as _};
 use serde_json::json;
 use tonic::{Response, Status};
