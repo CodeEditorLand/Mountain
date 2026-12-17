@@ -63,9 +63,9 @@ pub(super) async fn create_webview_panel_impl(
 		SideCarIdentifier:"cocoon-main".to_string(),
 
 		ExtensionIdentifier:M!(extension_data_value
-			.get("id")
-			.and_then(|v| v.as_str())
-			.map(str::to_string)
+			|> Key("id")
+			|> Texted
+			|> Map(str::to_string)
 			|> Default),
 
 		IsActive:true,

@@ -43,7 +43,7 @@ pub(super) async fn set_webview_options_impl(
 			})?;
 
 			// Update title
-			match options_map.get("title").and_then(|v| v.as_str()) {
+			match M!(options_map |> Key("title") |> Texted) {
 				Some(title) => {
 					webview_window.set_title(title).map_err(|error| {
 						Common::Enum::UserInterfaceInteraction {
