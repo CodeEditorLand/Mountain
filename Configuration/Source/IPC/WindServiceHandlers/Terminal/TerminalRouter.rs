@@ -680,11 +680,11 @@ pub(crate) async fn route(
 
 			let Payload = arg_val(&Arguments, 0);
 
-			let Answer = M!(Texted(Payload, "answer", "")).to_string();
+			let Answer = M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
 
-			let MatchStr = M!(Texted(Payload, "match", "")).to_string();
+			let MatchStr = M!(Payload |> Key("match") |> Texted |> Or("") |> Genic);
 
-			let UseCustom = M!(Flagged(Payload, "useCustomAnswer", false));
+			let UseCustom = M!(Payload |> Key("useCustomAnswer") |> Flagged |> Or(false));
 
 			if !Answer.is_empty() && !MatchStr.is_empty() {
 				RunTime
