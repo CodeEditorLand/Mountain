@@ -37,20 +37,20 @@ mod ServerConfig {
 	use std::time::Duration;
 
 	/// Default port for MountainService server
-	pub const DEFAULT_MOUNTAIN_PORT:u16 = 50051;
+	pub const DefaultMountainPort:u16 = 50051;
 
 	/// Default port for CocoonService server
-	pub const DEFAULT_COCOON_PORT:u16 = 50052;
+	pub const DefaultCocoonPort:u16 = 50052;
 
 	/// Maximum concurrent connections per server
-	pub const MAX_CONNECTIONS:usize = 100;
+	pub const MaxConnections:usize = 100;
 
 	/// Connection timeout duration
-	pub const CONNECTION_TIMEOUT:Duration = Duration::from_secs(30);
+	pub const ConnectionTimeout:Duration = Duration::from_secs(30);
 
 	/// Default message size limit, kept in lockstep with the Vine client's
 	/// [`::Vine::Client::Shared::Message::Const`] (4MB)
-	pub const MAX_MESSAGE_SIZE:usize = ::Vine::Client::Shared::Message::Const;
+	pub const MaxMessageSize:usize = ::Vine::Client::Shared::Message::Const;
 }
 
 /// Validates a socket address string before parsing.
@@ -213,13 +213,13 @@ pub fn Initialize(
 		let ServerResult = Server::builder()
 			.add_service(
 				MountainServiceServer::new(MountainService)
-					.max_decoding_message_size(ServerConfig::MAX_MESSAGE_SIZE)
-					.max_encoding_message_size(ServerConfig::MAX_MESSAGE_SIZE),
+					.max_decoding_message_size(ServerConfig::MaxMessageSize)
+					.max_encoding_message_size(ServerConfig::MaxMessageSize),
 			)
 			.add_service(
 				CocoonServiceServer::new(cocoon_service_impl)
-					.max_decoding_message_size(ServerConfig::MAX_MESSAGE_SIZE)
-					.max_encoding_message_size(ServerConfig::MAX_MESSAGE_SIZE),
+					.max_decoding_message_size(ServerConfig::MaxMessageSize)
+					.max_encoding_message_size(ServerConfig::MaxMessageSize),
 			)
 			.serve(MountainAddress)
 			.await;
