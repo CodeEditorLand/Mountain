@@ -1,36 +1,14 @@
-//! # IPCProvider (Environment)
+//! # Mountain::Environment::IPCProvider
 //!
-//! Implements [`IPC::Provider::Trait`](CommonLibrary::IPC::Provider::Trait) for
-//! `MountainEnvironment`. Serves as the IPC bridge between Mountain and
-//! extension sidecar processes (Cocoon), delegating all transport to the
-//! Vine gRPC client with JSON-RPC 2.0 over the wire.
+//! ## What this is
 //!
-//! ## Communication patterns
+//! `IPC::Provider::Trait` for `MountainEnvironment`: `SendNotificationToSideCar`
+//! (fire-and-forget) and `SendRequestToSideCar` (synchronous RPC with caller
+//! timeout), delegating transport to the Vine gRPC client over JSON-RPC 2.0.
 //!
-//! - **Request/response** (`SendRequestToSideCar`) - synchronous RPC with
-//!   caller-specified timeout; used for config resolution, URI lookup, and
-//!   content retrieval.
-//! - **Notification** (`SendNotificationToSideCar`) - fire-and-forget; used for
-//!   document changes, diagnostics, and UI events. Returns `Result<(),
-//!   Error::Common::Enum>` indicating send success only.
+//! ## What it refuses
 //!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/services/extensions/common/extensionHostProtocol.ts`
-//! - `vs/base/parts/ipc/common/ipc.net.ts`
-//! - `vs/workbench/services/extensions/common/rpcProtocol.ts`
-//!
-//! ## Planned Work
-//!
-//! - Message queuing for offline scenarios
-//! - Bidirectional request handling (sidecar → main)
-//! - Streaming support
-//! - Request cancellation
-//! - Priority queue and batch operations
-//! - Request deduplication
-//! - Connection health checking
-//! - Unix domain socket support
-//! - Latency/success-rate telemetry
+//! - Vine errors: `Common::Enum::IPCError` with the error text.
 
 use CommonLibrary::{Error::Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;

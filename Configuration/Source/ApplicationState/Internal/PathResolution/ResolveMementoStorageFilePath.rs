@@ -1,32 +1,15 @@
-//! # ResolveMementoStorageFilePath Module (Internal)
+//! # Mountain::ApplicationState::Internal::PathResolution::ResolveMementoStorageFilePath
 //!
-//! ## RESPONSIBILITIES
-//! Resolves the absolute path for a Memento storage file based on scope.
-//! Handles both global and workspace-scoped memento paths with proper
-//! sanitization.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! ResolveMementoStorageFilePath is part of the **Internal::PathResolution**
-//! module, resolving memento storage file paths.
+//! Resolves a memento storage file path by scope: global →
+//! `{AppData}/User/globalStorage.json`; workspace →
+//! `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json`, sanitising
+//! the workspace id to alphanumerics, hyphens and underscores.
 //!
-//! ## KEY COMPONENTS
-//! - ResolveMementoStorageFilePath: Function to resolve memento paths
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Sanitizes workspace identifiers to be filesystem-safe
-//! - Uses alphanumeric, hyphens, and underscores only
-//!
-//! ## LOGGING
-//! Operations are logged at appropriate levels (debug).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Efficient path manipulation
-//! - Sanitization prevents filesystem issues
-//!
-//! ## TODO
-//! - [ ] Add path validation
-//! - [ ] Implement path normalization
-//! - [ ] Add cross-platform path handling
+//! - Nothing at this level: always yields a path.
 
 use std::path::Path;
 

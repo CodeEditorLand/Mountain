@@ -1,6 +1,16 @@
-//! Restore webview panels persisted before the previous reload by asking
-//! Cocoon to deserialize each entry stashed under `__webview_panel_state__`
-//! in global storage, then clear the cache.
+//! # Mountain::ProcessManagement::CocoonManagement::RestoreWebviewPanels
+//!
+//! ## What this is
+//!
+//! Restores webview panels persisted before the previous reload: reads the
+//! `__webview_panel_state__` array from global storage, asks Cocoon
+//! `ExtHostWebviewPanels$deserializeWebviewPanel` for each entry (5 s timeout,
+//! per-panel failures logged) and clears the cache afterwards.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: entries without a `viewType` are skipped; read/clear
+//!   failures are ignored.
 
 use std::sync::Arc;
 

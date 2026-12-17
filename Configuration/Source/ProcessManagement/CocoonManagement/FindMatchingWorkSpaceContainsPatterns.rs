@@ -1,5 +1,15 @@
-//! Bounded workspace walk that returns the subset of `workspaceContains:`
-//! patterns matched by at least one workspace folder.
+//! # Mountain::ProcessManagement::CocoonManagement::FindMatchingWorkSpaceContainsPatterns
+//!
+//! ## What this is
+//!
+//! Bounded workspace walk returning the subset of `workspaceContains:` patterns
+//! matched by at least one folder: bare filenames, direct descendant paths and
+//! globs (`*`/`**`), capped at depth 3 and 4096 entries per root to stay under
+//! 100 ms on large monorepos.
+//!
+//! ## What it refuses
+//!
+//! - Non-directory folders and unreadable directories: skipped.
 
 /// Return the subset of `Patterns` for which at least one workspace folder
 /// contains a matching file or directory. Patterns are interpreted the same

@@ -1,6 +1,14 @@
-//! Document synchronization loop with a circuit-breaker: applies pending
-//! changes every 5 seconds, slowing to a 30-second interval after repeated
-//! consecutive failures and restoring on success.
+//! # Mountain::IPC::WindAdvancedSync::SynchronizeDocuments
+//!
+//! ## What this is
+//!
+//! Document-sync loop with a circuit breaker: applies pending changes every
+//! 5 seconds, slows to 30 seconds after 3 consecutive failures and restores on
+//! success, updating sync status and logging per-cycle metrics.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: per-change failures are logged and counted.
 
 use std::time::Duration;
 

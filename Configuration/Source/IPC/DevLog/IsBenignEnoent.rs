@@ -1,17 +1,16 @@
-//! Recognise known-optional probe paths so `stat ENOENT`
-//! lines for them downgrade to debug-once instead of full
-//! error noise. The list is the union of:
+//! # Mountain::IPC::DevLog::IsBenignEnoent
 //!
-//! - VS Code / Copilot / Claude / vim probe paths.
-//! - Per-extension state probes (`globalStorage`, `workspaceStorage`, sqlite
-//!   state files).
-//! - First-run user-config files (`tasks.json`, `mcp.json`, `keybindings.json`,
-//!   ...) lazy-created on first write.
-//! - `vscode://schemas-associations/` virtual-resource probes.
-//! - External-editor / vim-config detection paths used by "Open With..."
-//!   pickers.
-//! Implementation detail: `BENIGN_ENOENT_SUBSTRINGS` is read by `Fn` alone, so
-//! it lives here rather than at its own address.
+//! ## What this is
+//!
+//! Recognises known-optional probe paths (VS Code/Copilot/Claude/vim probes,
+//! extension storage, first-run config files, schema-association and
+//! external-editor detection paths) so their `stat ENOENT` lines downgrade to
+//! debug-once; `BENIGN_ENOENT_SUBSTRINGS` lives here because `Fn` alone reads
+//! it.
+//!
+//! ## What it refuses
+//!
+//! - Paths not containing any listed substring: `false` (normal error noise).
 
 const BENIGN_ENOENT_SUBSTRINGS:&[&str] = &[
 	"/.claude",

@@ -1,7 +1,15 @@
-//! Wire method: `nativeHost:moveItemToTrash`.
-//! Routes deletions to the OS trash bin so they are recoverable.
-//! macOS uses Finder via osascript; Linux prefers `gio trash` then `trash`;
-//! Windows uses PowerShell Shell.Application. Returns `true` on success.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::MoveItemToTrash
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:moveItemToTrash`: routes deletions to the OS trash
+//! bin — macOS Finder via `osascript`, Linux `gio trash` then `trash`, Windows
+//! PowerShell `Shell.Application.MoveHere`; paths pass through env vars, never
+//! interpolated into script source.
+//!
+//! ## What it refuses
+//!
+//! - An empty path or any command failure: `false`.
 
 use serde_json::{Value, json};
 

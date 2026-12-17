@@ -1,7 +1,15 @@
-//! # Tree View Event Handlers
+//! # Mountain::Environment::TreeViewProvider::Events
 //!
-//! Internal helper functions for handling user interaction events
-//! (expansion, selection).
+//! ## What this is
+//!
+//! Tree-view interaction event helpers: `on_tree_node_expanded` emits
+//! `TreeViewNodeExpanded` with `{viewId, elementHandle, expanded}` and
+//! `on_tree_selection_changed` emits `TreeViewSelectionChanged` with
+//! `{viewId, selectedHandles}`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
 
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;

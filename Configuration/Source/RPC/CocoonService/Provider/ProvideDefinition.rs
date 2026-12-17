@@ -1,5 +1,15 @@
-//! Resolve "go to definition" via the registered provider, mapping each
-//! result location into the gRPC `Location` shape.
+//! # Mountain::RPC::CocoonService::Provider::ProvideDefinition
+//!
+//! ## What this is
+//!
+//! Resolves "go to definition" via the registered provider and maps each result
+//! location into the gRPC `Location` shape (`uri`, `range`).
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Definition failed: …"`; cancellation and `None`
+//!   yield an empty location list.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

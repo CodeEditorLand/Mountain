@@ -1,5 +1,14 @@
-//! Construct a `WindAdvancedSync` instance with empty document, UI-state,
-//! real-time-update, and performance-stats containers.
+//! # Mountain::IPC::WindAdvancedSync::New
+//!
+//! ## What this is
+//!
+//! Constructs a `WindAdvancedSync` with empty document-sync, UI-state,
+//! real-time-update and performance-stats containers (default theme
+//! `"default"`, 1×1 grid, zoom 1.0).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: construction is infallible.
 
 use std::{
 	collections::HashMap,

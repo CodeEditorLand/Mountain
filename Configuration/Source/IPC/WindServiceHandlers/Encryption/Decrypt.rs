@@ -1,9 +1,15 @@
-//! `encryption:decrypt(value: string) -> string`
+//! # Mountain::IPC::WindServiceHandlers::Encryption::Decrypt
 //!
-//! Reverses `encryption:encrypt`: base64-decodes, splits the 12-byte nonce
-//! from the ciphertext+tag, decrypts with AES-256-GCM, and returns the
-//! original plaintext string. Returns an empty string on any failure so the
-//! workbench treats a corrupt blob as "no stored secret" rather than crashing.
+//! ## What this is
+//!
+//! Wire method `encryption:decrypt(value) -> string`: reverses
+//! `encryption:encrypt` — base64-decodes, splits the 12-byte nonce, decrypts
+//! AES-256-GCM and returns the plaintext.
+//!
+//! ## What it refuses
+//!
+//! - Empty input, bad base64, blobs under 28 bytes, key/open failures: empty
+//!   string so the workbench treats a corrupt blob as "no stored secret".
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};

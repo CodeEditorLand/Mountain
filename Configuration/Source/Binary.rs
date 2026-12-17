@@ -1,53 +1,18 @@
-//! # Binary
+//! # Mountain::Binary: application startup layer
 //!
-//! Main entry point and initialization for the Mountain desktop application.
-//! Handles application startup, Tauri command registration, configuration,
-//! and lifecycle management.
+//! ## What this is
 //!
-//! ## Module Layout
+//! Main entry point and initialisation layer for the Mountain desktop app,
+//! declaring `Main` (entry + orchestration), `Build` (Tauri builder config),
+//! `Register` (commands/services), `Service` (Vine, Cocoon, Configuration),
+//! `Initialize`, `IPC`, `Tray`, `Extension`, `Shutdown`, `Debug` and
+//! `DebugREPL` (feature-gated); callers spell the full reverse-hierarchical
+//! path, no `pub use`.
 //!
-//! - [`self::Main`]: Application entry point and orchestration
-//! - [`self::Build`]: Tauri application builder configuration
-//! - [`self::Register`]: Command and service registration
-//! - [`self::Service`]: Service initialization (Vine, Cocoon, Configuration)
-//! - [`self::Initialize`]: Application state initialization
-//! - [`self::IPC`]: IPC command handlers bridging the frontend invoke calls to
-//!   Rust
-//! - [`self::Tray`]: System tray integration
-//! - [`self::Extension`]: Extension startup and management
-//! - [`self::Shutdown`]: Graceful shutdown handling
-//! - [`self::Debug`]: Debug and trace logging utilities
+//! ## What it refuses
 //!
-//! ## Architectural Role
-//!
-//! ```text
-//! main.rs --> Binary::Main (Entry) --> Build --> Register --> Initialize --> Services
-//!                                    |           |            |             |
-//!                                    v           v            v             v
-//!                               AppLifecycle  Commands    Services    Vine/Cocoon
-//!                                        |            |            |
-//!                                  IPCCommands  IPCBridge  ProcessMgmt
-//! ```
-//!
-//! ## Design Principles
-//!
-//! 1. **Single Entry Point**: One clear entry point for the application.
-//! 2. **Lazy Initialization**: Services started only when needed.
-//! 3. **Graceful Shutdown**: Clean shutdown of all services.
-//! 4. **Error Resilience**: Graceful degradation on startup failures.
-//!
-//! No `pub use` re-exports - callers spell the full reverse-hierarchical
-//! path (`Binary::Main::Entry::Fn`,
-//! `Binary::Build::LocalhostPlugin::LocalhostPlugin`, etc.).
-//!
-//! ## Planned Work
-//!
-//! - Crash recovery mechanism
-//! - Error dialog for startup failures
-//! - Startup performance metrics
-//! - Incremental service startup
-//! - Service health checks during startup
-//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   surface.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

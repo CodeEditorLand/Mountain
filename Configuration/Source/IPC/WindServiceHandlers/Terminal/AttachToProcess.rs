@@ -1,14 +1,14 @@
-//! `localPty:attachToProcess` - reconnect the workbench to an existing
-//! Mountain-owned PTY after a window reload.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::AttachToProcess
 //!
-//! VS Code calls this when the workbench learns that a terminal ID from the
-//! previous session is already live (via `localPty:getTerminalLayoutInfo` or
-//! `localPty:reviveTerminalProcesses`). Instead of spawning a new PTY it
-//! attaches to the one that Mountain kept running.
+//! ## What this is
 //!
-//! Wire shape: `Arguments[0]` = id (u64)
+//! Wire method `localPty:attachToProcess`: reconnects the workbench to an
+//! existing Mountain-owned PTY after a window reload (id in argument 0, numeric
+//! or `{id}`), returning `{id, pid}` from `GetTerminalProcessID`.
 //!
-//! Returns `{ id, pid }` on success or `null` when the id is unknown.
+//! ## What it refuses
+//!
+//! - Id `0`, unknown ids or provider errors: logged and `null`.
 
 use std::sync::Arc;
 

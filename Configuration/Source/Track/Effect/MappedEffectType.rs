@@ -1,40 +1,15 @@
-//! # MappedEffect (Track)
+//! # Mountain::Track::Effect::MappedEffectType
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! This module defines the MappedEffect type alias, which is the type-erased
-//! unit of work that the dispatch logic can execute.
+//! Type-erased unit of work for the dispatch layer: `MappedEffect` is a boxed
+//! `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn Future<Output = Result<Value,
+//! String>> + Send>>` and `effect!` wraps an async body into that boilerplate.
 //!
-//! ## ARCHITECTURAL ROLE
+//! ## What it refuses
 //!
-//! MappedEffect serves as the **effect abstraction** in Track's dispatch
-//! system:
-//!
-//! ```text
-//! Dispatch Logic ──► MappedEffect (Boxed Closure) ──► ApplicationRunTime Execution
-//! ```
-//!
-//! ## KEY COMPONENTS
-//!
-//! - **MappedEffect**: Type alias for boxed async closure signature
-//!
-//! ## ERROR HANDLING
-//!
-//! - All effects return Result<Value, String> for IPC compatibility
-//!
-//! ## LOGGING
-//!
-//! - Logging is handled by individual effect implementations
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! - Boxed closure allocation is lightweight
-//! - Async operations avoid blocking
-//!
-//! ## TODO
-//!
-//! - [ ] Consider implementing an effect pool to cache frequently created
-//!   effects
+//! - Nothing at this level: all effects return `Result<Value, String>` for IPC
+//!   compatibility.
 
 use std::{future::Future, pin::Pin, sync::Arc};
 

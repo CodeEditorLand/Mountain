@@ -1,9 +1,15 @@
-//! Register a Cocoon SCM provider in `ApplicationState` AND route through
-//! the `SourceControlManagementProvider` trait so SCM state is materialised
-//! in `ApplicationState::SourceControl` (the surface Sky's SCM view binds
-//! to). The prior direct Sky emit bypassed state tracking - providers
-//! registered by gitlens/svn/etc. never appeared in the SCM view until a
-//! `UpdateSCMGroup` call landed.
+//! # Mountain::RPC::CocoonService::SCM::RegisterSCMProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon SCM provider in `ApplicationState` (×31 hash of `scm_id`,
+//! type `SourceControl`) and routes it through `CreateSourceControl` so SCM
+//! state is materialised for Sky's view.
+//!
+//! ## What it refuses
+//!
+//! - Trait failures: logged as a warning and fall back to emitting
+//!   `sky://scm/register`; still returns `Empty`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
