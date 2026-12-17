@@ -13,7 +13,7 @@ use crate::dev_log;
 use super::Key::Fn as DeriveKey;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Ciphertext = M!(Texted(Arguments, 0, "")).to_string();
+	let Ciphertext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Ciphertext.is_empty() {
 		return Ok(json!(""));
