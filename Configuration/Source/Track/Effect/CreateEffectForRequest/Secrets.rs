@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{string_at, string_at_or},
+	CreateEffectForRequest::Utilities::Params::{StringAt, StringAtOr},
 	MappedEffectType::MappedEffect,
 };
 
@@ -53,9 +53,9 @@ fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 		},
 
 		None => {
-			let Key = string_at(Parameters, 0);
+			let Key = StringAt(Parameters, 0);
 
-			let ExtensionID = string_at_or(Parameters, 2, "unknown");
+			let ExtensionID = StringAtOr(Parameters, 2, "unknown");
 
 			(Key, ExtensionID)
 		},
@@ -96,7 +96,7 @@ pub fn CreateEffect<R:Runtime>(
 						M!(Object |> Key("value") |> Texted |> Or("") |> Genic)
 					},
 
-					None => string_at(&Parameters, 1),
+					None => StringAt(&Parameters, 1),
 				};
 
 				M!(provider

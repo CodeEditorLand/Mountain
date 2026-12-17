@@ -34,7 +34,7 @@ use tauri::{Emitter, Runtime};
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
-			Params::{string_at, val_at},
+			Params::{StringAt, ValAt},
 			Proxy::proxy_cocoon,
 		},
 		MappedEffectType::MappedEffect,
@@ -76,9 +76,9 @@ pub fn CreateEffect<R:Runtime>(
 					},
 
 					None => {
-						let ID = string_at(&Parameters, 0);
+						let ID = StringAt(&Parameters, 0);
 
-						let A = val_at(&Parameters, 1);
+						let A = ValAt(&Parameters, 1);
 
 						(ID, A)
 					},
@@ -118,9 +118,9 @@ pub fn CreateEffect<R:Runtime>(
 				let command_executor:Arc<dyn Executor::Trait> =
 					run_time.Environment.Require();
 
-				let command_id = string_at(&Parameters, 0);
+				let command_id = StringAt(&Parameters, 0);
 
-				let args = val_at(&Parameters, 1);
+				let args = ValAt(&Parameters, 1);
 
 				// Capture before the move so the tier-gated dual-emit can
 				// reuse them. The executor consumes both by value.

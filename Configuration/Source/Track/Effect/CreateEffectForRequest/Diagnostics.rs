@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{string_at, val_at},
+	CreateEffectForRequest::Utilities::Params::{StringAt, ValAt},
 	MappedEffectType::MappedEffect,
 };
 
@@ -48,9 +48,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 
-				let owner = string_at(&Parameters, 0);
+				let owner = StringAt(&Parameters, 0);
 
-				let entries = val_at(&Parameters, 1);
+				let entries = ValAt(&Parameters, 1);
 
 				let Result = M!(provider
 					.SetDiagnostics(owner.clone(), entries.clone())
@@ -92,7 +92,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 
-				let owner = string_at(&Parameters, 0);
+				let owner = StringAt(&Parameters, 0);
 
 				let Result = M!(provider
 					.ClearDiagnostics(owner.clone())

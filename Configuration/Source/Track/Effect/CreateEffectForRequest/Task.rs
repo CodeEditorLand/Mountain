@@ -30,7 +30,7 @@ use tauri::Runtime;
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
-			Params::val_at,
+			Params::ValAt,
 			Proxy::proxy_cocoon,
 		},
 		MappedEffectType::MappedEffect,
@@ -47,7 +47,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Task.Fetch" => {
 			effect!(run_time, {
-				let filter = val_at(&Parameters, 0);
+				let filter = ValAt(&Parameters, 0);
 
 				proxy_cocoon(
 					&run_time,
@@ -72,7 +72,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Task.Execute" => {
 			effect!(run_time, {
-				let task = val_at(&Parameters, 0);
+				let task = ValAt(&Parameters, 0);
 
 				proxy_cocoon(
 					&run_time,
@@ -103,7 +103,7 @@ pub fn CreateEffect<R:Runtime>(
 		// since the task may have already exited.
 		"terminate_task" | "Task.Terminate" => {
 			effect!(run_time, {
-				let execution = val_at(&Parameters, 0);
+				let execution = ValAt(&Parameters, 0);
 
 				proxy_cocoon(
 					&run_time,

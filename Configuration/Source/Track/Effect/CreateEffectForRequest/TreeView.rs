@@ -30,9 +30,9 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			str_at,
-			string_at,
-			val_at,
+			StrAt,
+			StringAt,
+			ValAt,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -53,7 +53,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn TreeView::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let first = str_at(&Parameters, 0);
+				let first = StrAt(&Parameters, 0);
 
 				let (ViewID, Options) = if Parameters.get(2).is_some() {
 					let vid = Parameters
@@ -62,13 +62,13 @@ pub fn CreateEffect<R:Runtime>(
 						.unwrap_or(first)
 						.to_string();
 
-					let opts = val_at(&Parameters, 2);
+					let opts = ValAt(&Parameters, 2);
 
 					(vid, opts)
 				} else {
 					let vid = first.to_string();
 
-					let opts = val_at(&Parameters, 1);
+					let opts = ValAt(&Parameters, 1);
 
 					(vid, opts)
 				};
@@ -111,7 +111,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"tree.unregister" | "tree.dispose" => {
 			effect!(run_time, {
-				let ViewID = string_at(&Parameters, 0);
+				let ViewID = StringAt(&Parameters, 0);
 
 				if ViewID.is_empty() {
 					return Ok(json!(null));
@@ -159,9 +159,9 @@ pub fn CreateEffect<R:Runtime>(
 					Parameters.clone()
 				} else {
 					json!({
-						"viewId": val_at(&Parameters, 0),
-						"element": val_at(&Parameters, 1),
-						"options": val_at(&Parameters, 2),
+						"viewId": ValAt(&Parameters, 0),
+						"element": ValAt(&Parameters, 1),
+						"options": ValAt(&Parameters, 2),
 					})
 				};
 

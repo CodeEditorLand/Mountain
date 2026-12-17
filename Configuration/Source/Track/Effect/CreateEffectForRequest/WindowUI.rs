@@ -27,8 +27,8 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			array_unwrap,
-			ensure_array,
+			ArrayUnwrap,
+			EnsureArray,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -52,7 +52,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let AppHandle = run_time.Environment.ApplicationHandle.clone();
 
-				let Payload = array_unwrap(&Parameters);
+				let Payload = ArrayUnwrap(&Parameters);
 
 				let Message =
 					M!(Payload |> Key("message") |> Texted |> Or("") |> Genic);
@@ -158,7 +158,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				use tauri::Emitter;
 
-				let Args = ensure_array(&Parameters);
+				let Args = EnsureArray(&Parameters);
 
 				let Channel = match MethodNameOwned.as_str() {
 					"Window.ShowQuickPick" => "sky://quickpick/show",

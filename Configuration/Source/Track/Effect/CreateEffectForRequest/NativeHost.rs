@@ -25,7 +25,7 @@ use tauri::Runtime;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::string_at,
+		CreateEffectForRequest::Utilities::Params::StringAt,
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -40,7 +40,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"NativeHost.OpenExternal" => {
 			effect!(_run_time, {
-				let uri = string_at(&Parameters, 0);
+				let uri = StringAt(&Parameters, 0);
 
 				let lower = uri.to_ascii_lowercase();
 

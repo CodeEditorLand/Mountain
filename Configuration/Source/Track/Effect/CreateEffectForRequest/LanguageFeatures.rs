@@ -37,7 +37,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{obj_str, obj_val},
+	CreateEffectForRequest::Utilities::Params::{ObjStr, ObjVal},
 	MappedEffectType::MappedEffect,
 };
 

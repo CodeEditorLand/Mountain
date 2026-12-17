@@ -33,7 +33,7 @@ use tauri::Runtime;
 use url::Url;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::str_at,
+	CreateEffectForRequest::Utilities::Params::StrAt,
 	MappedEffectType::MappedEffect,
 };
 
@@ -49,7 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let uri_str = str_at(&Parameters, 0);
+				let uri_str = StrAt(&Parameters, 0);
 
 				if uri_str.is_empty() {
 					return Err("Document.Save: empty URI (resource not \
@@ -73,7 +73,7 @@ pub fn CreateEffect<R:Runtime>(
 				let document_provider:Arc<dyn Document::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let original_uri_str = str_at(&Parameters, 0);
+				let original_uri_str = StrAt(&Parameters, 0);
 
 				if original_uri_str.is_empty() {
 					return Err("Document.SaveAs: empty URI (resource not \

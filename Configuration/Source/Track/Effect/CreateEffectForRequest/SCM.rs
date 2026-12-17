@@ -29,7 +29,7 @@ use tauri::Runtime;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{i64_at, val_at},
+		CreateEffectForRequest::Utilities::Params::{I64At, ValAt},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -49,7 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let resource = val_at(&Parameters, 0);
+				let resource = ValAt(&Parameters, 0);
 
 				M!(provider
 					.CreateSourceControl(resource)
@@ -64,9 +64,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let handle = i64_at(&Parameters, 0) as u32;
+				let handle = I64At(&Parameters, 0) as u32;
 
-				let update = val_at(&Parameters, 1);
+				let update = ValAt(&Parameters, 1);
 
 				M!(provider
 					.UpdateSourceControl(handle, update)
@@ -81,9 +81,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let handle = i64_at(&Parameters, 0) as u32;
+				let handle = I64At(&Parameters, 0) as u32;
 
-				let group_data = val_at(&Parameters, 1);
+				let group_data = ValAt(&Parameters, 1);
 
 				M!(provider
 					.UpdateSourceControlGroup(handle, group_data)
@@ -98,9 +98,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let handle = i64_at(&Parameters, 0) as u32;
+				let handle = I64At(&Parameters, 0) as u32;
 
-				let options = val_at(&Parameters, 1);
+				let options = ValAt(&Parameters, 1);
 
 				M!(provider
 					.RegisterInputBox(handle, options)

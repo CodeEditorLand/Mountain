@@ -41,10 +41,10 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			str_obj_or_pos,
-			string_at,
-			u64_at,
-			val_at,
+			StrObjOrPos,
+			StringAt,
+			U64At,
+			ValAt,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -134,7 +134,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Configuration::Inspector::Trait> =
 					run_time.Environment.Require();
 
-				let Key = str_obj_or_pos(&Parameters, "key", 0).to_string();
+				let Key = StrObjOrPos(&Parameters, "key", 0).to_string();
 
 				let result = provider
 					.InspectConfigurationValue(Key, Default::default())
@@ -166,11 +166,11 @@ pub fn CreateEffect<R:Runtime>(
 					},
 
 					None => {
-						let K = string_at(&Parameters, 0);
+						let K = StringAt(&Parameters, 0);
 
-						let V = val_at(&Parameters, 1);
+						let V = ValAt(&Parameters, 1);
 
-						let T = match u64_at(&Parameters, 2) {
+						let T = match U64At(&Parameters, 2) {
 							0 => Target::Enum::User,
 							1 => Target::Enum::Workspace,
 							_ => Target::Enum::User,
@@ -196,7 +196,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Configuration::Inspector::Trait> =
 					run_time.Environment.Require();
 
-				let section = string_at(&Parameters, 0);
+				let section = StringAt(&Parameters, 0);
 
 				let result = provider
 					.InspectConfigurationValue(section, Default::default())
@@ -212,11 +212,11 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Configuration.Update" => {
 			effect!(run_time, {
-				let key = string_at(&Parameters, 0);
+				let key = StringAt(&Parameters, 0);
 
-				let value = val_at(&Parameters, 1);
+				let value = ValAt(&Parameters, 1);
 
-				let target = match u64_at(&Parameters, 2) {
+				let target = match U64At(&Parameters, 2) {
 					0 => Target::Enum::User,
 					1 => Target::Enum::Workspace,
 					_ => Target::Enum::User,

@@ -29,10 +29,10 @@ use tauri::Runtime;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::{
-		obj_bool,
-		obj_f64,
-		obj_str,
-		string_at,
+		ObjBool,
+		ObjF64,
+		ObjStr,
+		StringAt,
 	},
 	MappedEffectType::MappedEffect,
 };
@@ -61,9 +61,9 @@ pub fn CreateEffect<R:Runtime>(
 				let item_id =
 					M!(Parameters |> Key("itemId") |> Texted |> Or(entry_id));
 
-				let ext_id = obj_str(&Parameters, "extensionId");
+				let ext_id = ObjStr(&Parameters, "extensionId");
 
-				let text = obj_str(&Parameters, "text").to_string();
+				let text = ObjStr(&Parameters, "text").to_string();
 
 				let tooltip = M!(Parameters |> Key("tooltip") |> Clone);
 
@@ -74,9 +74,9 @@ pub fn CreateEffect<R:Runtime>(
 				let background_color =
 					M!(Parameters |> Key("backgroundColor") |> Clone);
 
-				let is_aligned_left = obj_bool(&Parameters, "alignLeft");
+				let is_aligned_left = ObjBool(&Parameters, "alignLeft");
 
-				let priority = obj_f64(&Parameters, "priority");
+				let priority = ObjF64(&Parameters, "priority");
 
 				let accessibility =
 					M!(Parameters |> Key("accessibilityInformation") |> Clone);
@@ -137,7 +137,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let item_id = obj_str(&Parameters, "itemId");
+				let item_id = ObjStr(&Parameters, "itemId");
 
 				if item_id.is_empty() {
 					return Err(
@@ -145,7 +145,7 @@ pub fn CreateEffect<R:Runtime>(
 					);
 				}
 
-				let text = obj_str(&Parameters, "text").to_string();
+				let text = ObjStr(&Parameters, "text").to_string();
 
 				// Re-use the text-only message path (same semantics as
 				// `$setStatusBarMessage`). The item lives under itemID
@@ -171,7 +171,7 @@ pub fn CreateEffect<R:Runtime>(
 							.to_string()
 					})?;
 
-				let text = string_at(&Parameters, 1);
+				let text = StringAt(&Parameters, 1);
 
 				M!(provider
 					.SetStatusBarMessage(message_id.to_string(), text)

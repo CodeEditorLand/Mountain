@@ -25,7 +25,7 @@ use tauri::Runtime;
 
 use crate::{
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::string_at,
+		CreateEffectForRequest::Utilities::Params::StringAt,
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -68,7 +68,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Clipboard.Write" => {
 			effect!(_run_time, {
-				let text = string_at(&Parameters, 0);
+				let text = StringAt(&Parameters, 0);
 
 				let text_len = text.len();
 

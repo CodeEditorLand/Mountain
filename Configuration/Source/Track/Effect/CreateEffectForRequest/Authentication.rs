@@ -30,7 +30,7 @@ use tauri::Runtime;
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
-			Params::string_at,
+			Params::StringAt,
 			Proxy::proxy_cocoon,
 		},
 		MappedEffectType::MappedEffect,
@@ -47,7 +47,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Authentication.GetSession" => {
 			effect!(run_time, {
-				let provider_id = string_at(&Parameters, 0);
+				let provider_id = StringAt(&Parameters, 0);
 
 				let scopes = Parameters.get(1).cloned().unwrap_or(json!([]));
 
@@ -76,7 +76,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Authentication.GetAccounts" => {
 			effect!(run_time, {
-				let provider_id = string_at(&Parameters, 0);
+				let provider_id = StringAt(&Parameters, 0);
 
 				proxy_cocoon(
 					&run_time,
@@ -105,7 +105,7 @@ pub fn CreateEffect<R:Runtime>(
 		// (Copilot, GitHub PR, etc.) so they can refresh their session cache.
 		"Authentication.OnSessionsChange" => {
 			effect!(_run_time, {
-				let provider_id = string_at(&Parameters, 0);
+				let provider_id = StringAt(&Parameters, 0);
 
 				let added = Parameters.get(1).cloned().unwrap_or(json!([]));
 

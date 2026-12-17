@@ -38,8 +38,8 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			array_unwrap,
-			uri_from_params,
+			ArrayUnwrap,
+			URIFromParams,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -163,7 +163,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"$updateWorkspaceFolders" => {
 			effect!(run_time, {
-				let Payload = array_unwrap(&Parameters);
+				let Payload = ArrayUnwrap(&Parameters);
 
 				let Additions:Vec<(String, String)> = M!(Payload
 					|> Key("additions")
@@ -258,7 +258,7 @@ pub fn CreateEffect<R:Runtime>(
 		// the file was saved.
 		"Workspace.Save" => {
 			effect!(run_time, {
-				let URIVal = uri_from_params(&Parameters);
+				let URIVal = URIFromParams(&Parameters);
 
 				// Fire `document.willSave` to Cocoon BEFORE writing to disk.
 				// This gives `onWillSaveTextDocument` listeners a chance to
@@ -323,7 +323,7 @@ pub fn CreateEffect<R:Runtime>(
 		// can drive the dialog independently.
 		"Workspace.SaveAs" => {
 			effect!(run_time, {
-				let URIVal = uri_from_params(&Parameters);
+				let URIVal = URIFromParams(&Parameters);
 
 				match crate::Environment::UserInterfaceProvider::SendUserInterfaceRequest(
 					&run_time.Environment,

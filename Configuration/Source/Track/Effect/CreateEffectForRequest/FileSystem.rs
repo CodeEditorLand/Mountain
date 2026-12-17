@@ -45,9 +45,9 @@ use tauri::Runtime;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::{
-		bool_at,
-		str_at,
-		strip_file_uri,
+		BoolAt,
+		StrAt,
+		StripFileURI,
 	},
 	MappedEffectType::MappedEffect,
 };
@@ -73,7 +73,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"FileSystem.ReadFile" => {
 			effect!(run_time, {
-				let path_str = str_at(&Parameters, 0);
+				let path_str = StrAt(&Parameters, 0);
 
 				require_non_empty_path("FileSystem.ReadFile", path_str)?;
 
@@ -93,7 +93,7 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
-				let path = std::path::PathBuf::from(strip_file_uri(path_str));
+				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
 				M!(fs_reader
 					.ReadFile(&path)
@@ -105,11 +105,11 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.WriteFile" => {
 			effect!(run_time, {
-				let path_str = str_at(&Parameters, 0);
+				let path_str = StrAt(&Parameters, 0);
 
 				require_non_empty_path("FileSystem.WriteFile", path_str)?;
 
-				let path = std::path::PathBuf::from(strip_file_uri(path_str));
+				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
 				let content = Parameters.get(1).cloned();
 
@@ -150,14 +150,14 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.ReadDirectory" => {
 			effect!(run_time, {
-				let path_str = str_at(&Parameters, 0);
+				let path_str = StrAt(&Parameters, 0);
 
 				require_non_empty_path("FileSystem.ReadDirectory", path_str)?;
 
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
-				let path = std::path::PathBuf::from(strip_file_uri(path_str));
+				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
 				M!(fs_reader
 					.ReadDirectory(&path)
@@ -169,7 +169,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"FileSystem.Stat" => {
 			effect!(run_time, {
-				let path_str = str_at(&Parameters, 0);
+				let path_str = StrAt(&Parameters, 0);
 
 				// Validate path before Environment.Require() - consistent with
 				// ReadFile, WriteFile, ReadDirectory ordering.
@@ -178,7 +178,7 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
 
-				let path = std::path::PathBuf::from(strip_file_uri(path_str));
+				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
 				M!(fs_reader
 					.StatFile(&path)
@@ -193,9 +193,9 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
-				let path_str = str_at(&Parameters, 0);
+				let path_str = StrAt(&Parameters, 0);
 
-				let path = std::path::PathBuf::from(strip_file_uri(path_str));
+				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
 				M!(fs_writer
 					.CreateDirectory(&path, true)
@@ -210,11 +210,11 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
-				let path_str = str_at(&Parameters, 0);
+				let path_str = StrAt(&Parameters, 0);
 
-				let path = std::path::PathBuf::from(strip_file_uri(path_str));
+				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
-				let recursive = bool_at(&Parameters, 1);
+				let recursive = BoolAt(&Parameters, 1);
 
 				M!(fs_writer
 					.Delete(&path, recursive, false)
@@ -229,15 +229,15 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
-				let source = str_at(&Parameters, 0);
+				let source = StrAt(&Parameters, 0);
 
-				let target = str_at(&Parameters, 1);
+				let target = StrAt(&Parameters, 1);
 
 				M!(fs_writer
 					.Rename(
-						&std::path::PathBuf::from(strip_file_uri(source)),
+						&std::path::PathBuf::from(StripFileURI(source)),
 
-						&std::path::PathBuf::from(strip_file_uri(target)),
+						&std::path::PathBuf::from(StripFileURI(target)),
 
 						true,
 					)
@@ -252,15 +252,15 @@ pub fn CreateEffect<R:Runtime>(
 				let fs_writer:Arc<dyn Writer::Trait> =
 					run_time.Environment.Require();
 
-				let source = str_at(&Parameters, 0);
+				let source = StrAt(&Parameters, 0);
 
-				let target = str_at(&Parameters, 1);
+				let target = StrAt(&Parameters, 1);
 
 				M!(fs_writer
 					.Copy(
-						&std::path::PathBuf::from(strip_file_uri(source)),
+						&std::path::PathBuf::from(StripFileURI(source)),
 
-						&std::path::PathBuf::from(strip_file_uri(target)),
+						&std::path::PathBuf::from(StripFileURI(target)),
 
 						true,
 					)

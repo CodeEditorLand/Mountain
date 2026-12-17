@@ -33,7 +33,7 @@ use CommonLibrary::{
 };
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::val_at,
+	CreateEffectForRequest::Utilities::Params::ValAt,
 	MappedEffectType::MappedEffect,
 };
 
@@ -69,7 +69,7 @@ pub fn CreateEffect<R:Runtime>(
 
 					_ => {
 						if Parameters.is_array() {
-							(val_at(&Parameters, 0), val_at(&Parameters, 1))
+							(ValAt(&Parameters, 0), ValAt(&Parameters, 1))
 						} else {
 							(Parameters.clone(), Value::Null)
 						}
@@ -132,9 +132,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Search::Trait> =
 					run_time.Environment.Require();
 
-				let query = val_at(&Parameters, 0);
+				let query = ValAt(&Parameters, 0);
 
-				let options = val_at(&Parameters, 1);
+				let options = ValAt(&Parameters, 1);
 
 				M!(provider
 					.TextSearch(query, options)

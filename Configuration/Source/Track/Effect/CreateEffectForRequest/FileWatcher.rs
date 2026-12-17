@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{bool_at_true, string_at},
+	CreateEffectForRequest::Utilities::Params::{BoolAtTrue, StringAt},
 	MappedEffectType::MappedEffect,
 };
 
@@ -57,9 +57,9 @@ pub fn CreateEffect<R:Runtime>(
 					_ => String::new(),
 				};
 
-				let Root = string_at(&Parameters, 1);
+				let Root = StringAt(&Parameters, 1);
 
-				let IsRecursive = bool_at_true(&Parameters, 2);
+				let IsRecursive = BoolAtTrue(&Parameters, 2);
 
 				let Pattern = Parameters
 					.get(3)

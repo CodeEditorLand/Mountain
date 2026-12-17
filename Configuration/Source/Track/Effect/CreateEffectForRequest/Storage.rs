@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::string_at,
+	CreateEffectForRequest::Utilities::Params::StringAt,
 	MappedEffectType::MappedEffect,
 };
 
@@ -48,7 +48,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let key = string_at(&Parameters, 0);
+				let key = StringAt(&Parameters, 0);
 
 				M!(provider
 					.GetStorageValue(false, &key)
@@ -63,7 +63,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Storage::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let key = string_at(&Parameters, 0);
+				let key = StringAt(&Parameters, 0);
 
 				let value = Parameters.get(1).cloned();
 

@@ -33,7 +33,7 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{str_at, string_at},
+		CreateEffectForRequest::Utilities::Params::{StrAt, StringAt},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -181,9 +181,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn CustomEditor::Trait> =
 					run_time.Environment.Require();
 
-				let view_type = string_at(&Parameters, 0);
+				let view_type = StringAt(&Parameters, 0);
 
-				let resource_uri_str = str_at(&Parameters, 1);
+				let resource_uri_str = StrAt(&Parameters, 1);
 
 				// Do not substitute a fallback path for a missing
 				// or malformed URI. A silent swap to
@@ -230,7 +230,7 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				};
 
-				let webview_handle = string_at(&Parameters, 2);
+				let webview_handle = StringAt(&Parameters, 2);
 
 				if webview_handle.is_empty() {
 					dev_log!(

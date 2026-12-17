@@ -28,12 +28,12 @@ use tauri::Runtime;
 use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
-			bool_at,
-			i64_at,
-			string_at,
-			u64_at,
-			u64_at_or,
-			val_at,
+			BoolAt,
+			I64At,
+			StringAt,
+			U64At,
+			U64AtOr,
+			ValAt,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -52,7 +52,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options = val_at(&Parameters, 0);
+				let options = ValAt(&Parameters, 0);
 
 				M!(provider.CreateTerminal(options).await |> Text)
 			})
@@ -63,9 +63,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = i64_at(&Parameters, 0) as u64;
+				let terminal_id = I64At(&Parameters, 0) as u64;
 
-				let text = string_at(&Parameters, 1);
+				let text = StringAt(&Parameters, 1);
 
 				M!(provider
 					.SendTextToTerminal(terminal_id, text)
@@ -80,7 +80,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = i64_at(&Parameters, 0) as u64;
+				let terminal_id = I64At(&Parameters, 0) as u64;
 
 				M!(provider
 					.DisposeTerminal(terminal_id)
@@ -106,9 +106,9 @@ pub fn CreateEffect<R:Runtime>(
 					_ => 0,
 				};
 
-				let cols = u64_at_or(&Parameters, 1, 80) as u16;
+				let cols = U64AtOr(&Parameters, 1, 80) as u16;
 
-				let rows = u64_at_or(&Parameters, 2, 24) as u16;
+				let rows = U64AtOr(&Parameters, 2, 24) as u16;
 
 				M!(provider
 					.ResizeTerminal(terminal_id, cols, rows)
@@ -123,7 +123,7 @@ pub fn CreateEffect<R:Runtime>(
 				let Provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let Handle = val_at(&Parameters, 0);
+				let Handle = ValAt(&Parameters, 0);
 
 				let ID:u64 = match Handle.as_u64() {
 					Some(n) => n,
@@ -160,9 +160,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = u64_at(&Parameters, 0);
+				let terminal_id = U64At(&Parameters, 0);
 
-				let preserve_focus = bool_at(&Parameters, 1);
+				let preserve_focus = BoolAt(&Parameters, 1);
 
 				M!(provider
 					.ShowTerminal(terminal_id, preserve_focus)
@@ -177,7 +177,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let terminal_id = u64_at(&Parameters, 0);
+				let terminal_id = U64At(&Parameters, 0);
 
 				M!(provider
 					.HideTerminal(terminal_id)

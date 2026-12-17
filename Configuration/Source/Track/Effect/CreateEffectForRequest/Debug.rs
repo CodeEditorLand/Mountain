@@ -37,10 +37,10 @@ use url::Url;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::{
-		i64_at_or,
-		str_at,
-		string_at,
-		string_at_or,
+		I64AtOr,
+		StrAt,
+		StringAt,
+		StringAtOr,
 	},
 	MappedEffectType::MappedEffect,
 };
@@ -89,7 +89,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Debug::Trait> =
 					run_time.Environment.Require();
 
-				let folder_uri_str = str_at(&Parameters, 0);
+				let folder_uri_str = StrAt(&Parameters, 0);
 
 				let folder_uri = if folder_uri_str.is_empty() {
 					None
@@ -115,11 +115,11 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Debug::Trait> =
 					run_time.Environment.Require();
 
-				let debug_type = string_at_or(&Parameters, 0, "node");
+				let debug_type = StringAtOr(&Parameters, 0, "node");
 
-				let provider_handle = i64_at_or(&Parameters, 1, 1) as u32;
+				let provider_handle = I64AtOr(&Parameters, 1, 1) as u32;
 
-				let sidecar_id = string_at_or(&Parameters, 2, "cocoon-main");
+				let sidecar_id = StringAtOr(&Parameters, 2, "cocoon-main");
 
 				M!(provider
 					.RegisterDebugConfigurationProvider(
@@ -140,7 +140,7 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Debug::Trait> =
 					run_time.Environment.Require();
 
-				let SessionID = string_at(&Parameters, 0);
+				let SessionID = StringAt(&Parameters, 0);
 
 				M!(provider
 					.StopDebugging(SessionID)

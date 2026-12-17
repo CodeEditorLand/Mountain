@@ -30,7 +30,7 @@ use tauri::Runtime;
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{string_at, string_at_or},
+		CreateEffectForRequest::Utilities::Params::{StringAt, StringAtOr},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -50,9 +50,9 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let severity_str = string_at_or(&Parameters, 0, "info");
+				let severity_str = StringAtOr(&Parameters, 0, "info");
 
-				let message = string_at(&Parameters, 1);
+				let message = StringAt(&Parameters, 1);
 
 				let options = Parameters.get(2).cloned();
 
