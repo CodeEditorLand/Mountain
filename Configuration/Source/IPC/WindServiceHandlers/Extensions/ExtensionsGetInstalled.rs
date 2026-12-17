@@ -98,7 +98,7 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	let TypeFilter:Option<u8> =
-		Arguments.first().and_then(|V| V.as_u64()).map(|N| N as u8);
+		M!(Arguments |> First |> Numbered |> Map(|N| N as u8));
 
 	// Fast path: return the cached response if it was built against the
 	// current scan generation. Capture the generation BEFORE reading any
@@ -115,7 +115,8 @@ pub async fn Fn(
 		match Guard.as_ref() {
 			Some((Generation, Cached)) => {
 				if *Generation == GenerationAtRead {
-					let Count = Cached.as_array().map(|A| A.len()).unwrap_or(0);
+					let Count =
+						M!(Cached |> Arrayed |> Map(|A| A.len()) |> Default);
 
 					dev_log!(
 						"extensions",
@@ -185,10 +186,7 @@ pub async fn Fn(
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
 		.filter_map(|Manifest| {
-			let IsBuiltin = Manifest
-				.get("isBuiltin")
-				.and_then(Value::as_bool)
-				.unwrap_or(true);
+			let IsBuiltin = M!(Flagged(Manifest, "isBuiltin", true));
 
 			let ExtensionType = if IsBuiltin {
 				EXTENSION_TYPE_SYSTEM
@@ -206,23 +204,24 @@ pub async fn Fn(
 				_ => {},
 			}
 
-			let Publisher = Manifest
-				.get("publisher")
-				.and_then(Value::as_str)
-				.filter(|S| !S.is_empty())
-				.unwrap_or("unknown")
-				.to_string();
+			let Publisher = M!(Manifest
+				|> Key("publisher")
+				|> Texted
+				|> Filtered(|S| !S.is_empty())
+				|> Or("unknown"))
+			.to_string();
 
-			let Name = Manifest
-				.get("name")
-				.and_then(Value::as_str)
-				.filter(|S| !S.is_empty())
-				.unwrap_or("unknown")
-				.to_string();
+			let Name = M!(Manifest
+				|> Key("name")
+				|> Texted
+				|> Filtered(|S| !S.is_empty())
+				|> Or("unknown"))
+			.to_string();
 
 			let ID = format!("{}.{}", Publisher, Name);
 
-			let Location = NormalizeURI(Manifest.get("extensionLocation"));
+			let Location =
+				NormalizeURI(M!(Manifest |> Key("extensionLocation")));
 
 			let mut Manifest = match Manifest {
 				Value::Object(_) => Manifest,
