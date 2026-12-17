@@ -28,30 +28,32 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"lifecycle:getPhase" => Some(LifecycleGetPhase(RunTime).await),
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			"lifecycle:getPhase" => Some(LifecycleGetPhase(RunTime).await),
 
-		"lifecycle:whenPhase" => {
-			dev_log!("lifecycle", "{}", command);
+			"lifecycle:whenPhase" => {
+				dev_log!("lifecycle", "{}", command);
 
-			Some(LifecycleWhenPhase(RunTime, Arguments).await)
+				Some(LifecycleWhenPhase(RunTime, Arguments).await)
+			},
+
+			"lifecycle:requestShutdown" => {
+				dev_log!("lifecycle", "{}", command);
+
+				Some(LifecycleRequestShutdown(ApplicationHandle).await)
+			},
+
+			"lifecycle:advancePhase" | "lifecycle:setPhase" => {
+				dev_log!("lifecycle", "{}", command);
+
+				Some(
+					LifecycleAdvancePhase(RunTime, ApplicationHandle, Arguments)
+						.await,
+				)
+			},
 		},
-
-		"lifecycle:requestShutdown" => {
-			dev_log!("lifecycle", "{}", command);
-
-			Some(LifecycleRequestShutdown(ApplicationHandle).await)
-		},
-
-		"lifecycle:advancePhase" | "lifecycle:setPhase" => {
-			dev_log!("lifecycle", "{}", command);
-
-			Some(
-				LifecycleAdvancePhase(RunTime, ApplicationHandle, Arguments)
-					.await,
-			)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

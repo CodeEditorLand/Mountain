@@ -25,31 +25,33 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"themes:getActive" => {
-			dev_log!("themes", "{}", command);
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			"themes:getActive" => {
+				dev_log!("themes", "{}", command);
 
-			Some(ThemesGetActive(RunTime.clone()).await)
+				Some(ThemesGetActive(RunTime.clone()).await)
+			},
+
+			"themes:list" => {
+				dev_log!("themes", "{}", command);
+
+				Some(ThemesList(RunTime.clone()).await)
+			},
+
+			"themes:set" => {
+				dev_log!("themes", "{}", command);
+
+				Some(ThemesSet(RunTime.clone(), Arguments).await)
+			},
+
+			"themes:getColorTheme" => {
+				dev_log!("themes", "themes:getColorTheme (→ getActive)");
+
+				Some(ThemesGetActive(RunTime.clone()).await)
+			},
 		},
-
-		"themes:list" => {
-			dev_log!("themes", "{}", command);
-
-			Some(ThemesList(RunTime.clone()).await)
-		},
-
-		"themes:set" => {
-			dev_log!("themes", "{}", command);
-
-			Some(ThemesSet(RunTime.clone(), Arguments).await)
-		},
-
-		"themes:getColorTheme" => {
-			dev_log!("themes", "themes:getColorTheme (→ getActive)");
-
-			Some(ThemesGetActive(RunTime.clone()).await)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

@@ -41,269 +41,271 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		// Primary workspace folder lifecycle
-		"workspaces:getFolders"
-		| "workspaces:getWorkspaceFolders"
-		| "workspaces:getWorkspace" => {
-			dev_log!("workspaces", "{}", command);
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			// Primary workspace folder lifecycle
+			"workspaces:getFolders"
+			| "workspaces:getWorkspaceFolders"
+			| "workspaces:getWorkspace" => {
+				dev_log!("workspaces", "{}", command);
 
-			Some(WorkSpacesGetFolders::Fn(RunTime.clone()).await)
-		},
+				Some(WorkSpacesGetFolders::Fn(RunTime.clone()).await)
+			},
 
-		"workspaces:addFolder" | "workspaces:addWorkSpaceFolders" => {
-			dev_log!("workspaces", "{}", command);
+			"workspaces:addFolder" | "workspaces:addWorkSpaceFolders" => {
+				dev_log!("workspaces", "{}", command);
 
-			Some(WorkSpacesAddFolder::Fn(RunTime.clone(), Arguments).await)
-		},
+				Some(WorkSpacesAddFolder::Fn(RunTime.clone(), Arguments).await)
+			},
 
-		"workspaces:removeFolder" | "workspaces:removeWorkSpaceFolders" => {
-			dev_log!("workspaces", "{}", command);
+			"workspaces:removeFolder" | "workspaces:removeWorkSpaceFolders" => {
+				dev_log!("workspaces", "{}", command);
 
-			Some(WorkSpacesRemoveFolder::Fn(RunTime.clone(), Arguments).await)
-		},
+				Some(WorkSpacesRemoveFolder::Fn(RunTime.clone(), Arguments).await)
+			},
 
-		"workspaces:getName" => {
-			dev_log!("workspaces", "{}", command);
+			"workspaces:getName" => {
+				dev_log!("workspaces", "{}", command);
 
-			Some(WorkSpacesGetName::Fn(RunTime.clone()).await)
-		},
+				Some(WorkSpacesGetName::Fn(RunTime.clone()).await)
+			},
 
-		// Recently-opened bookkeeping
-		"workspaces:getRecentlyOpened" => {
-			dev_log!("workspaces", "workspaces:getRecentlyOpened");
+			// Recently-opened bookkeeping
+			"workspaces:getRecentlyOpened" => {
+				dev_log!("workspaces", "workspaces:getRecentlyOpened");
 
-			Some(ReadRecentlyOpened())
-		},
+				Some(ReadRecentlyOpened())
+			},
 
-		"workspaces:removeRecentlyOpened" => {
-			dev_log!("workspaces", "workspaces:removeRecentlyOpened");
+			"workspaces:removeRecentlyOpened" => {
+				dev_log!("workspaces", "workspaces:removeRecentlyOpened");
 
-			let URI = arg_string(&Arguments, 0);
+				let URI = arg_string(&Arguments, 0);
 
-			if !URI.is_empty() {
-				MutateRecentlyOpened(|List| {
-					match List
-						.get_mut("workspaces")
-						.and_then(|V| V.as_array_mut())
-					{
-						Some(Workspaces) => {
-							Workspaces.retain(|Entry| {
-								M!(Entry |> Key("uri") |> Texted |> Or(""))
-									!= URI
-							});
-						},
+				if !URI.is_empty() {
+					MutateRecentlyOpened(|List| {
+						match List
+							.get_mut("workspaces")
+							.and_then(|V| V.as_array_mut())
+						{
+							Some(Workspaces) => {
+								Workspaces.retain(|Entry| {
+									M!(Entry |> Key("uri") |> Texted |> Or(""))
+										!= URI
+								});
+							},
 
-						None => {},
-					}
+							None => {},
+						}
 
-					match List.get_mut("files").and_then(|V| V.as_array_mut()) {
-						Some(Files) => {
-							Files.retain(|Entry| {
-								M!(Entry |> Key("uri") |> Texted |> Or(""))
-									!= URI
-							});
-						},
+						match List.get_mut("files").and_then(|V| V.as_array_mut()) {
+							Some(Files) => {
+								Files.retain(|Entry| {
+									M!(Entry |> Key("uri") |> Texted |> Or(""))
+										!= URI
+								});
+							},
 
-						None => {},
-					}
-				});
-			}
+							None => {},
+						}
+					});
+				}
 
-			Some(Ok(Value::Null))
-		},
+				Some(Ok(Value::Null))
+			},
 
-		"workspaces:addRecentlyOpened" => {
-			dev_log!("workspaces", "workspaces:addRecentlyOpened");
+			"workspaces:addRecentlyOpened" => {
+				dev_log!("workspaces", "workspaces:addRecentlyOpened");
 
-			// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
-			// ...]`.
-			let Entries:Vec<Value> = M!(
-				Arguments
-					|> First
-					|> Listed
-					|> Map(|V| V.clone())
-					|> Default
-			);
+				// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
+				// ...]`.
+				let Entries:Vec<Value> = M!(
+					Arguments
+						|> First
+						|> Listed
+						|> Map(|V| V.clone())
+						|> Default
+				);
 
-			if !Entries.is_empty() {
-				MutateRecentlyOpened(|List| {
-					let Workspaces = M!(List
-						.get_mut("workspaces")
-						.and_then(|V| V.as_array_mut())
-						.map(|V| std::mem::take(V))
-						|> Default);
+				if !Entries.is_empty() {
+					MutateRecentlyOpened(|List| {
+						let Workspaces = M!(List
+							.get_mut("workspaces")
+							.and_then(|V| V.as_array_mut())
+							.map(|V| std::mem::take(V))
+							|> Default);
 
-					let Files = M!(List
-						.get_mut("files")
-						.and_then(|V| V.as_array_mut())
-						.map(|V| std::mem::take(V))
-						|> Default);
+						let Files = M!(List
+							.get_mut("files")
+							.and_then(|V| V.as_array_mut())
+							.map(|V| std::mem::take(V))
+							|> Default);
 
-					let mut MergedWorkSpaces = Workspaces;
+						let mut MergedWorkSpaces = Workspaces;
 
-					let mut MergedFiles = Files;
+						let mut MergedFiles = Files;
 
-					for Entry in Entries {
-						let Folder = M!(
-							Entry
-								|> Key("folderUri")
-								|> Clone
-								|> Or_Else(|| M!(Entry
-									|> Key("workspace")
-									|> Child("configPath")
-									|> Clone))
+						for Entry in Entries {
+							let Folder = M!(
+								Entry
+									|> Key("folderUri")
+									|> Clone
+									|> Or_Else(|| M!(Entry
+										|> Key("workspace")
+										|> Child("configPath")
+										|> Clone))
+							);
+
+							let File = M!(Entry |> Key("fileUri") |> Clone);
+
+							match Folder.and_then(|V| v_str(&V)) {
+								Some(FolderURI) => {
+									MergedWorkSpaces.retain(|E| {
+										M!(E |> Key("uri") |> Texted |> Or(""))
+											!= FolderURI
+									});
+
+									let mut Item = serde_json::Map::new();
+
+									Item.insert("uri".into(), json!(FolderURI));
+
+									match M!(Entry |> Key("label") |> Texted) {
+										Some(Label) => {
+											Item.insert(
+												"label".into(),
+												json!(Label),
+											);
+										},
+
+										None => {},
+									}
+
+									MergedWorkSpaces.insert(0, Value::Object(Item));
+								},
+
+								None => {},
+							}
+
+							match File.and_then(|V| v_str(&V)) {
+								Some(FileURI) => {
+									MergedFiles.retain(|E| {
+										M!(E |> Key("uri") |> Texted |> Or(""))
+											!= FileURI
+									});
+
+									let mut Item = serde_json::Map::new();
+
+									Item.insert("uri".into(), json!(FileURI));
+
+									MergedFiles.insert(0, Value::Object(Item));
+								},
+
+								None => {},
+							}
+						}
+
+						// Cap at 50 each - matches VS Code's default.
+						MergedWorkSpaces.truncate(50);
+
+						MergedFiles.truncate(50);
+
+						List.insert(
+							"workspaces".into(),
+							Value::Array(MergedWorkSpaces),
 						);
 
-						let File = M!(Entry |> Key("fileUri") |> Clone);
+						List.insert("files".into(), Value::Array(MergedFiles));
+					});
+				}
 
-						match Folder.and_then(|V| v_str(&V)) {
-							Some(FolderURI) => {
-								MergedWorkSpaces.retain(|E| {
-									M!(E |> Key("uri") |> Texted |> Or(""))
-										!= FolderURI
-								});
+				Some(Ok(Value::Null))
+			},
 
-								let mut Item = serde_json::Map::new();
+			"workspaces:clearRecentlyOpened" => {
+				dev_log!("workspaces", "workspaces:clearRecentlyOpened");
 
-								Item.insert("uri".into(), json!(FolderURI));
+				MutateRecentlyOpened(|List| {
+					List.insert("workspaces".into(), json!([]));
 
-								match M!(Entry |> Key("label") |> Texted) {
-									Some(Label) => {
-										Item.insert(
-											"label".into(),
-											json!(Label),
-										);
-									},
-
-									None => {},
-								}
-
-								MergedWorkSpaces.insert(0, Value::Object(Item));
-							},
-
-							None => {},
-						}
-
-						match File.and_then(|V| v_str(&V)) {
-							Some(FileURI) => {
-								MergedFiles.retain(|E| {
-									M!(E |> Key("uri") |> Texted |> Or(""))
-										!= FileURI
-								});
-
-								let mut Item = serde_json::Map::new();
-
-								Item.insert("uri".into(), json!(FileURI));
-
-								MergedFiles.insert(0, Value::Object(Item));
-							},
-
-							None => {},
-						}
-					}
-
-					// Cap at 50 each - matches VS Code's default.
-					MergedWorkSpaces.truncate(50);
-
-					MergedFiles.truncate(50);
-
-					List.insert(
-						"workspaces".into(),
-						Value::Array(MergedWorkSpaces),
-					);
-
-					List.insert("files".into(), Value::Array(MergedFiles));
+					List.insert("files".into(), json!([]));
 				});
-			}
 
-			Some(Ok(Value::Null))
-		},
+				Some(Ok(Value::Null))
+			},
 
-		"workspaces:clearRecentlyOpened" => {
-			dev_log!("workspaces", "workspaces:clearRecentlyOpened");
-
-			MutateRecentlyOpened(|List| {
-				List.insert("workspaces".into(), json!([]));
-
-				List.insert("files".into(), json!([]));
-			});
-
-			Some(Ok(Value::Null))
-		},
-
-		// Workspace enter/create/delete
-		"workspaces:enterWorkspace" => {
-			Some(
-				EnterWorkSpace::Fn(
-					ApplicationHandle.clone(),
-					RunTime.clone(),
-					Arguments,
+			// Workspace enter/create/delete
+			"workspaces:enterWorkspace" => {
+				Some(
+					EnterWorkSpace::Fn(
+						ApplicationHandle.clone(),
+						RunTime.clone(),
+						Arguments,
+					)
+					.await,
 				)
-				.await,
-			)
-		},
+			},
 
-		"workspaces:createUntitledWorkspace" => {
-			Some(CreateUntitledWorkSpace::Fn(ApplicationHandle.clone()).await)
-		},
+			"workspaces:createUntitledWorkspace" => {
+				Some(CreateUntitledWorkSpace::Fn(ApplicationHandle.clone()).await)
+			},
 
-		"workspaces:deleteUntitledWorkspace" => {
-			Some(
-				DeleteUntitledWorkSpace::Fn(
-					ApplicationHandle.clone(),
-					Arguments,
+			"workspaces:deleteUntitledWorkspace" => {
+				Some(
+					DeleteUntitledWorkSpace::Fn(
+						ApplicationHandle.clone(),
+						Arguments,
+					)
+					.await,
 				)
-				.await,
-			)
+			},
+
+			// Workspace identifier derivation (hash of first folder URI)
+			"workspaces:getWorkspaceIdentifier" => {
+				let Folders = (&RunTime.Environment.ApplicationState.Workspace)
+					.GetWorkSpaceFolders();
+
+				match Folders.first() {
+					Some(First) => {
+						use std::{
+							collections::hash_map::DefaultHasher,
+							hash::{Hash, Hasher},
+						};
+
+						let mut Hasher = DefaultHasher::new();
+
+						First.URI.as_str().hash(&mut Hasher);
+
+						let ID = format!("{:016x}", Hasher.finish());
+
+						Some(Ok(json!({
+							"id": ID,
+							"configPath": Value::Null,
+							"uri": First.URI.to_string(),
+						})))
+					},
+
+					None => Some(Ok(Value::Null)),
+				}
+			},
+
+			// Workspace display name (delegates to LabelGetWorkSpace)
+			"workspaces:getWorkSpaceName" => {
+				Some(LabelGetWorkSpace::Fn(RunTime.clone()).await)
+			},
+
+			// Hot-exit backup check - query real dirty state from WorkingCopy.
+			"workspaces:getDirtyWorkspaces" => {
+				let DirtyUris = RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.WorkingCopy
+					.GetAllDirty();
+
+				Some(Ok(serde_json::json!(DirtyUris)))
+			},
 		},
-
-		// Workspace identifier derivation (hash of first folder URI)
-		"workspaces:getWorkspaceIdentifier" => {
-			let Folders = (&RunTime.Environment.ApplicationState.Workspace)
-				.GetWorkSpaceFolders();
-
-			match Folders.first() {
-				Some(First) => {
-					use std::{
-						collections::hash_map::DefaultHasher,
-						hash::{Hash, Hasher},
-					};
-
-					let mut Hasher = DefaultHasher::new();
-
-					First.URI.as_str().hash(&mut Hasher);
-
-					let ID = format!("{:016x}", Hasher.finish());
-
-					Some(Ok(json!({
-						"id": ID,
-						"configPath": Value::Null,
-						"uri": First.URI.to_string(),
-					})))
-				},
-
-				None => Some(Ok(Value::Null)),
-			}
-		},
-
-		// Workspace display name (delegates to LabelGetWorkSpace)
-		"workspaces:getWorkSpaceName" => {
-			Some(LabelGetWorkSpace::Fn(RunTime.clone()).await)
-		},
-
-		// Hot-exit backup check - query real dirty state from WorkingCopy.
-		"workspaces:getDirtyWorkspaces" => {
-			let DirtyUris = RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.WorkingCopy
-				.GetAllDirty();
-
-			Some(Ok(serde_json::json!(DirtyUris)))
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }
