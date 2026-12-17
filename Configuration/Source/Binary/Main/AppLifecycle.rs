@@ -1,69 +1,17 @@
-//! # AppLifecycle (Binary/Main)
+//! # Mountain::Binary::Main::AppLifecycle
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! Application lifecycle management for the Tauri application setup and
-//! initialization. This module handles the complete setup process during the
-//! Tauri setup hook, including tray initialization, command registration, IPC
-//! server setup, window creation, environment configuration, and async service
-//! initialization.
+//! Tauri setup hook orchestration: tray initialisation (Dark/Light),
+//! command registration, IPC server setup, main window build,
+//! `MountainEnvironment`/`ApplicationRunTime` creation, status reporter,
+//! advanced features, Wind sync and post-setup async service initialisation;
+//! also hosts the `Disable=true` master gate and dev-only DebugServer launch.
 //!
-//! ## ARCHITECTURAL ROLE
+//! ## What it refuses
 //!
-//! The AppLifecycle module is the **initialization layer** in Mountain's
-//! architecture:
-//!
-//! ```text
-//! Tauri Builder Setup ──► AppLifecycle::AppLifecycleSetup()
-//!                              │
-//!                              ├─► Tray Initialization
-//!                              ├─► Command Registration
-//!                              ├─► IPC Server Setup
-//!                              ├─► Window Building
-//!                              ├─► Environment Setup
-//!                              ├─► Runtime Setup
-//!                              └─► Async Service Initialization
-//! ```
-//!
-//! ## KEY COMPONENTS
-//!
-//! - **AppLifecycleSetup()**: Main setup function orchestrating all
-//!   initialization
-//! - **Tray Initialization**: System tray icon with Dark/Light mode support
-//! - **Command Registration**: Native command registration with application
-//!   state
-//! - **IPC Server**: Mountain IPC server for frontend-backend communication
-//! - **Window Building**: Main application window configuration
-//! - **MountainEnvironment**: Environment context for application services
-//! - **ApplicationRunTime**: Runtime context with scheduler and environment
-//! - **Status Reporter**: IPC status reporting initialization
-//! - **Advanced Features**: Advanced IPC features initialization
-//! - **Wind Sync**: Wind advanced sync initialization
-//! - **Async Initialization**: Post-setup async service initialization
-//!
-//! ## ERROR HANDLING
-//!
-//! Returns `Result<(), Box<dyn std::error::Error>>` for setup errors.
-//! Non-critical failures are logged but don't prevent application startup.
-//! Critical failures are propagated to prevent incomplete startup.
-//!
-//! ## LOGGING
-//!
-//! Comprehensive logging at INFO level for major setup steps,
-//! DEBUG level for detailed processing, and ERROR for failures.
-//! All logs are prefixed with `[Lifecycle] [ComponentName]`.
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! - Async initialization spawned after main setup to avoid blocking
-//! - Services initialized only when needed
-//! - Clone operations minimized for Arc-wrapped shared state
-//!
-//! ## Planned Work
-//!
-//! - Setup progress tracking
-//! - Setup timeout handling
-//! - Setup rollback mechanism on failure
+//! - Setup errors return `Result<(), Box<dyn Error>>`; non-critical failures
+//!   are logged and startup continues.
 
 use std::sync::Arc;
 

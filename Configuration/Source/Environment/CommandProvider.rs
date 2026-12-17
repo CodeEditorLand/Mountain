@@ -1,48 +1,18 @@
-//! # CommandProvider
+//! # Mountain::Environment::CommandProvider
 //!
-//! Implements `Command::Executor::Trait` for `MountainEnvironment` - the
-//! central registry and dispatcher for all commands in Mountain. Commands are
-//! identified by string IDs and handled either by native Rust functions
-//! or proxied to extension sidecar processes via IPC.
+//! ## What this is
 //!
-//! ## Execution flow
+//! `Command::Executor::Trait` for `MountainEnvironment`: looks a command id up
+//! in the registry and runs a native Rust handler or proxies to the owning
+//! sidecar via Vine; unknown commands declared with `onCommand:<id>` trigger
+//! `$activateByEvent`, a 50 ms yield and a retry.
 //!
-//! 1. Caller invokes `ExecuteCommand(id, args)`.
-//! 2. Provider looks up `id` in `ApplicationState::CommandRegistry`.
-//! 3. **Native handler**: calls the Rust function pointer directly with
-//!    `AppHandle`, the main `WebviewWindow`, `ApplicationRunTime`, and `args`.
-//! 4. **Proxied handler**: sends an RPC request to the owning extension sidecar
-//!    via the Vine IPC client.
-//! 5. Returns a serialized `serde_json::Value` result or a
-//!    `Error::Common::Enum`.
+//! ## What it refuses
 //!
-//! ## Special-case no-ops
-//!
-//! Three categories of unknown commands are silently returned as
-//! `Value::Null` rather than an error, to match VS Code's behaviour:
-//! - View-action auto-commands (`.focus`, `.resetViewLocation`, `.removeView`)
-//! - Workbench-internal commands with no Land backing service
-//!   (`getTelemetrySenderObject`, `testing.clearTestResults`)
-//! - Bootstrap-phase activation-race commands (`_typescript.*`, etc.)
-//!
-//! ## Lazy activation
-//!
-//! If a command is not yet in the registry but a scanned extension declares
-//! `onCommand:<id>` as an activation event, `ExecuteCommand` fires
-//! `$activateByEvent` to Cocoon, yields 50 ms for the fire-and-forget
-//! `registerCommand` notification to arrive, then retries the lookup.
-//!
-//! ## Backlog
-//!
-//! - Contribution points from extensions; enablement/disable state
-//! - Categories, grouping, aliases, deprecation
-//! - History and undo/redo stack; keyboard shortcut resolution
-//! - Permission validation; batching for related operations; telemetry
-//!
-//! VS Code reference: `vs/platform/commands/common/commands.ts`,
-//! `vs/workbench/services/commands/common/commandService.ts`.
-//! Implementation detail: `LookupCommandContributingExtension` is read by the
-//! file's entry alone, so it lives here rather than at its own address.
+//! - Unknown ids return `Value::Null` for view-action auto-commands,
+//!   workbench-internal no-ops and bootstrap-race commands; otherwise an error.
+//!   `LookupCommandContributingExtension` lives here because the entry alone
+//!   reads it.
 
 use std::{future::Future, pin::Pin, sync::Arc};
 

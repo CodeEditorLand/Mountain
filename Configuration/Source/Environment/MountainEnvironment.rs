@@ -1,14 +1,16 @@
-//! # MountainEnvironment
+//! # Mountain::Environment::MountainEnvironment
 //!
-//! Top-level dependency injection container wrapping application state,
-//! runtime, and optional Air service client.
+//! ## What this is
 //!
-//! Constructed once during startup and shared as `Arc<MountainEnvironment>`
-//! across all subsystems. Implements `Environment`, `Requires`, and
-//! `ExtensionManagement::Service::Trait` traits from the Common crate.
+//! Top-level dependency-injection container wrapping application state, runtime
+//! and the optional Air service client; constructed once and shared as
+//! `Arc<MountainEnvironment>`, implementing `Environment`, `Requires` and
+//! `ExtensionManagement::Service::Trait`; provider resolution happens at
+//! compile time through `impl_provider!`.
 //!
-//! Components declare provider requirements via `Requires<T>`. Resolution
-//! happens at compile time through `impl_provider!`.
+//! ## What it refuses
+//!
+//! - Nothing at this level: missing providers fail at compile time.
 
 use std::sync::Arc;
 

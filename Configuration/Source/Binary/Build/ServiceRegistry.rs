@@ -1,41 +1,15 @@
-//! # Service Registry Module
+//! # Mountain::Binary::Build::ServiceRegistry
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! - Track mapping from land:// domain names to local HTTP service ports
-//! - Provide thread-safe access using Arc<RwLock<>>
-//! - Support service registration and lookup
-//! - Enable health checks for registered services
+//! Thread-safe map from `land://` domain names to local HTTP service ports
+//! (`Arc<RwLock<…>>`-style access over `BBTreeMap`), with `register`, `lookup`
+//! and health-check helpers backing the `land://` scheme handler.
 //!
-//! ## ARCHITECTURAL ROLE
+//! ## What it refuses
 //!
-//! The ServiceRegistry provides the bridge between land:// URIs and local
-//! services:
-//!
-//! ```text
-//! land://code.editor.land/path ──► ServiceRegistry ──► http://127.0.0.1:PORT/path
-//! ```
-//!
-//! ## THREAD SAFETY
-//!
-//! - Uses Arc<RwLock<HashMap<String, LocalService>>> for concurrent access
-//! - Multiple readers allowed concurrently
-//! - Writers lock exclusively
-//!
-//! ## USAGE
-//!
-//! ```rust
-//! use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
-//! let registry = ServiceRegistry::new();
-//! registry.register(
-//! 	"code.editor.land".to_string(),
-//! 	8080,
-//! 	Some("/health".to_string()),
-//! );
-//!
-//! let service = registry.lookup("code.editor.land").unwrap();
-//! assert_eq!(service.port, 8080);
-//! ```
+//! - An unknown domain: `None` from lookup; health checks report failure rather
+//!   than panicking.
 
 use std::sync::Arc;
 

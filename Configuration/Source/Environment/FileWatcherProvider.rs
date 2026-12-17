@@ -1,28 +1,16 @@
-//! # FileWatcherProvider (Environment)
+//! # Mountain::Environment::FileWatcherProvider
 //!
-//! Backing implementation of
-//! [`FileWatcherProvider`](CommonLibrary::FileSystem::FileWatcherProvider)
-//! for [`MountainEnvironment`].
+//! ## What this is
 //!
-//! Native filesystem notifications are delegated to the `notify` crate, which
-//! picks up inotify on Linux, FSEvents on macOS, and ReadDirectoryChangesW
-//! on Windows. Events from the watcher thread flow through an unbounded
-//! channel into a tokio task that forwards them back to Cocoon over the
-//! reverse-RPC channel as `$fileWatcher:event` notifications.
+//! `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
+//! watchers (inotify/FSEvents/ReadDirectoryChangesW) feed a single forwarder
+//! task that sends `$fileWatcher:event` notifications to Cocoon; events are
+//! debounced per `(handle, path, kind)` for 100 ms.
 //!
-//! # Concurrency notes
+//! ## What it refuses
 //!
-//! - `notify::recommended_watcher` executes callbacks on its own native thread,
-//!   so we tunnel events through a bounded channel before touching async code.
-//!   The forwarder task is spawned once on first registration and lives for the
-//!   entire process lifetime.
-//! - macOS FSEvents may emit duplicate Create/Change events for the same path
-//!   in very short succession. We debounce by path within a 100 ms window
-//!   per-handle, keyed on `(handle, path, kind)`.
-//! - Linux inotify has a small per-user watcher cap
-//!   (`fs.inotify.max_user_watches`); hitting it surfaces as
-//!   `notify::Error::MaxFilesWatch`. We propagate that verbatim to the caller
-//!   so the UI can show a guidance message.
+//! - `notify::Error::MaxFilesWatch` (Linux watch cap) is propagated verbatim;
+//!   unwatch of an unknown handle is a no-op.
 
 use std::{
 	collections::HashMap,

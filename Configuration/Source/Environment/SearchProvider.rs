@@ -1,44 +1,17 @@
-//! # SearchProvider (Environment)
+//! # Mountain::Environment::SearchProvider
 //!
-//! Implements the `Search::Provider::Trait` trait using the `grep-searcher`
-//! crate (the ripgrep library) for `MountainEnvironment`.
+//! ## What this is
 //!
-//! ## Search architecture
+//! `Search::Provider::Trait` for `MountainEnvironment` built on `grep-searcher`:
+//! compiles the pattern (plain text escaped; case/word/multiline flags), walks
+//! files in parallel via `WalkBuilder` respecting `.gitignore`/`.ignore`,
+//! searches each file with a sink and aggregates `FileMatch` results
+//! (`resource`, 1-based `lineNumber`, `preview` capped at 512 bytes,
+//! `columns` char ranges).
 //!
-//! The search implementation uses a multi-threaded approach:
+//! ## What it refuses
 //!
-//! 1. **Pattern compilation** - regex is compiled with case/word/multiline
-//!    modifiers; plain-text queries are `regex::escape`d first.
-//! 2. **Parallel walking** - workspace files are walked via
-//!    `WalkBuilder::build_parallel()`, respecting `.gitignore` and `.ignore`
-//!    files automatically.
-//! 3. **Per-file search** - each file is searched individually using a `Sink`
-//!    pattern (`PerFileSink`).
-//! 4. **Result aggregation** - matches are collected in a shared
-//!    `Arc<Mutex<Vec<FileMatch>>>`.
-//!
-//! ## Search features
-//!
-//! - **Case sensitivity** - controlled by `isCaseSensitive` option
-//! - **Word matching** - controlled by `isWordMatch` option
-//! - **Regex support** - full regex via `grep-regex`
-//! - **Ignore files** - respects `.gitignore`, `.ignore`, and siblings
-//! - **Memory efficient** - streams results; never loads entire files
-//!
-//! ## Search result format
-//!
-//! Each match includes:
-//! - `resource` - file URI
-//! - `lineNumber` - 1-based line number
-//! - `preview` - matched text line (capped at 512 bytes)
-//! - `columns` - per-match `{start, end}` char-offset ranges (0-based, UTF-8
-//!   code units to match VS Code's `ISearchRange`)
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/contrib/search/browser/searchWidget.ts`
-//! - `vs/platform/search/common/search.ts`
-//! - `vs/platform/search/common/fileSearch.ts`
+//! - Invalid regex: error; unreadable files and non-UTF-8 content are skipped.
 
 use std::{
 	io,

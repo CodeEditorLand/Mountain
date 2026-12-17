@@ -1,16 +1,16 @@
-//! Wire method: `sky:replay-events`.
-//! Called by SkyBridge after every `sky://*` Tauri listener is installed.
-//! Mountain → Sky `app.emit()` events are NOT buffered: any emit fired before
-//! the listener was registered is silently dropped. In the bundled-electron
-//! profile, extension activation starts ~580 log lines before the Sky bundle
-//! finishes booting (~1995 lines). Without replay, all tree-view + SCM
-//! register events are lost and the Activity Bar comes up empty.
+//! # Mountain::IPC::WindServiceHandlers::Sky::ReplayEvents
 //!
-//! Replays: tree-views, SCM providers, extension commands, active terminals
-//! (including buffered stdout from before SkyBridge's listeners were up),
-//! output channels (create + buffered content, capped at the last
-//! `OUTPUT_REPLAY_MAX_LINES` lines per channel), diagnostics per owner,
-//! and status bar entries.
+//! ## What this is
+//!
+//! Wire method `sky:replay-events` (`#[LandRail::gated]`): after SkyBridge
+//! installs its listeners, replays the Mountain state that was emitted before
+//! boot finished — tree views, SCM providers/groups/resources, extension
+//! commands, active terminals (with buffered stdout), output channels (last
+//! 200 lines each), diagnostics per owner and status bar entries.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: empty collections are skipped; emit failures are ignored.
 
 use std::{collections::HashMap, sync::Arc};
 

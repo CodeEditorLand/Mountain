@@ -1,44 +1,18 @@
-//! Debug server for inspecting webview content via HTTP API.
-//! Only compiled in debug builds.
+//! # Mountain::Binary::Debug::WebkitServer
 //!
-//! # Layered DebugServer (Mountain layer)
+//! ## What this is
 //!
-//! This is the **Mountain** half of the dual-layer DebugServer. It exposes
-//! an HTTP surface bound to `127.0.0.1` for live inspection and command
-//! invocation against the running renderer (workbench webview).
+//! Debug-only Mountain half of the dual-layer DebugServer: an HTTP surface on
+//! `127.0.0.1` (default port 9933) gated by `DebugServer`
+//! (`1`/`true`/`mountain`/`both`, default off) exposing `/health`, `/layers`,
+//! `/eval`, `/execute`, `/iframes`, `/console`, `/commands`, `/command`,
+//! `/vscode/diff` and `/extensions`; renderer calls run via
+//! `eval_with_callback`, Cocoon-targeted requests are forwarded.
 //!
-//! Activation is gated by the unified `DebugServer` env var:
+//! ## What it refuses
 //!
-//! | Value                          | Mountain layer | Cocoon layer |
-//! |--------------------------------|----------------|--------------|
-//! | unset, `0`, `false`, `off`     | off            | off          |
-//! | `1`, `true`, `on`              | on             | off (compat) |
-//! | `mountain`, `m`                | on             | off          |
-//! | `cocoon`, `c`, `eh`            | off            | on           |
-//! | `both`, `all`                  | on             | on           |
-//!
-//! Ports: `DebugServerPort` (legacy alias `DebugServerPortMountain`,
-//! default `9933`) - Mountain. Cocoon uses `DebugServerPortCocoon`
-//! (default `9934`).
-//!
-//! ## Endpoints
-//!
-//! | Method | Path             | Purpose                                            |
-//! |--------|------------------|----------------------------------------------------|
-//! | GET    | `/health`        | Layer identity + capability advertisement          |
-//! | GET    | `/layers`        | Discoverability: lists every reachable layer       |
-//! | GET    | `/eval?js=...`     | Eval JS in the renderer; returns parsed JSON       |
-//! | POST   | `/execute`       | Body `{js,target?}`; target=`renderer\|iframe:<id>` |
-//! | GET    | `/iframes`       | Walk DOM iframes (src/id/name)                     |
-//! | GET    | `/console`       | Drain the renderer console mirror buffer          |
-//! | GET    | `/commands`      | Enumerate registered workbench commands           |
-//! | POST   | `/command`       | Body `{id,args?}` - invoke a workbench command    |
-//! | POST   | `/vscode/diff`   | Body `{left,right,title?}` - open diff editor      |
-//! | GET    | `/extensions`    | Proxies Cocoon `/extensions` if reachable          |
-//!
-//! All responses are JSON. Mountain-layer endpoints execute in the renderer
-//! via `WebviewWindow::eval_with_callback`. Cocoon-targeted requests are
-//! HTTP-forwarded to the Cocoon DebugServer when present, transparently.
+//! - Release builds: not compiled; `DebugServer` off: server not started;
+//!   invalid requests: JSON errors.
 
 use std::{
 	collections::HashMap,

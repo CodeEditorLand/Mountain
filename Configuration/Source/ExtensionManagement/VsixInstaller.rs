@@ -1,50 +1,18 @@
-//! # VSIX Installer
+//! # Mountain::ExtensionManagement::VsixInstaller
 //!
-//! Unpacks a `.vsix` file (ZIP with `extension/` as the payload prefix) into
-//! Land's user-extensions directory and produces an
-//! `ExtensionDescriptionStateDTO` ready for insertion into the application
-//! state's `ScannedExtensionCollection`.
+//! ## What this is
 //!
-//! ## Flow
+//! Unpacks a `.vsix` (ZIP with `extension/` prefix) into the user extension
+//! directory and returns an `InstallOutcome`/`ExtensionDescriptionStateDTO`:
+//! two-pass read (`extension/package.json` first to compute
+//! `<publisher>.<name>-<version>/`), idempotent reinstall, streaming extract
+//! with the prefix stripped, `IsBuiltin=false`; `UninstallExtension`
+//! recursively deletes the directory.
 //!
-//! 1. `InstallVsix(VsixPath, InstallRoot)`:
-//!    - Open the `.vsix` as a zip archive.
-//!    - Read `extension/package.json`, parse minimal fields (publisher, name,
-//!      version). These three determine the install directory.
-//!    - Compute target: `<InstallRoot>/<publisher>.<name>-<version>/`.
-//!    - If target already exists with a readable manifest, treat the install as
-//!      idempotent - return the existing outcome instead of re-extracting.
-//!      Matches VS Code's reinstall-is-a-no-op semantics and prevents the
-//!      renderer crash where `ExtensionsWorkbenchService` dereferences a null
-//!      result from a rejected install.
-//!    - Stream every entry whose path begins with `extension/` into the target,
-//!      stripping that prefix.
-//!    - Re-parse the extracted `package.json` as a full
-//!      `ExtensionDescriptionStateDTO`, stamp `ExtensionLocation`,
-//!      `Identifier`, and `IsBuiltin=false`.
-//! 2. `UninstallExtension(InstallDir)`:
-//!    - Recursively delete the install directory.
+//! ## What it refuses
 //!
-//! The caller (`WindServiceHandlers::extensions:install`) is responsible for
-//! `ScannedExtensionCollection::AddOrUpdate` and for broadcasting the
-//! `extensions:installed` Tauri event so Wind re-fetches the extension list.
-//!
-//! ## Why the minimal two-pass read?
-//!
-//! The first pass reads only `extension/package.json` to compute the install
-//! path (we need publisher+name+version *before* writing any files, so we can
-//! reject collisions without partial writes). The second pass streams
-//! everything to disk. This keeps memory low - we never hold the full archive
-//! in RAM, and we don't unpack to a temp dir just to move it.
-//!
-//! ## Why no gallery API?
-//!
-//! `extensions:install` in `WindServiceHandlers.rs` previously responded to
-//! both `install` (gallery) and `install-vsix` (local file). This installer
-//! handles the local-file case - VS Code's gallery contract requires an
-//! online marketplace which Land does not currently host. Gallery support
-//! can layer on later by resolving a publisher identifier + version to a
-//! VSIX URL, downloading to a temp file, and calling `InstallVsix`.
+//! - Missing/invalid manifest, non-ZIP input or IO failures: error strings; an
+//!   existing install is returned as-is without re-extracting.
 
 use std::{
 	fs::{self, File},
