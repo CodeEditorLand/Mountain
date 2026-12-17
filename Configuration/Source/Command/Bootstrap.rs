@@ -1,117 +1,18 @@
-//! # Bootstrap (Command)
+//! # Mountain::Command::Bootstrap
 //!
-//! Registers all native, Rust-implemented commands and providers into the
-//! application's state at startup. This module ensures all core functionality
-//! is available as soon as the application initializes.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Registration orchestrator run from `Binary::Main` before Tauri `.run()`:
+//! `RegisterAll` registers every Tauri command handler (`Command::*`,
+//! `Track::*`, `IPC::*`, `Binary::Main::*`), registers native tree-view
+//! providers (`fileExplorer` via `FileExplorerViewProvider`) and initialises
+//! early providers; UI-side commands register only when a `CommandRelay` is
+//! passed.
 //!
-//! ### 1. Command Registration
-//! - Register all Tauri command handlers from `Command::` module
-//! - Register core IPC command handlers from `Track::` module
-//! - Build the complete `invoke_handler` vector for Tauri builder
-//! - Ensure all commands are available before UI starts
+//! ## What it refuses
 //!
-//! ### 2. Tree View Provider Registration
-//! - Register native tree view providers (FileExplorer, etc.)
-//! - Create provider instances and store in `ApplicationState::ActiveTreeViews`
-//! - Associate view identifiers with provider implementations
-//!
-//! ### 3. Provider Registration
-//! - Initialize Environment providers that need early setup
-//! - Register command executors and configuration providers
-//! - Set up document and workspace providers
-//!
-//! ## ARCHITECTURAL ROLE
-//!
-//! Bootstrap is the **registration orchestrator** for Mountain's startup:
-//!
-//! ```text
-//! Binary::Main ──► Bootstrap::RegisterAll ──► Tauri Builder ──► App Ready
-//!                      │
-//!                      ├─► Command Handlers Registered
-//!                      ├─► Tree View Providers Registered
-//!                      └─► ApplicationState Populated
-//! ```
-//!
-//! ### Position in Mountain
-//! - `Command` module: Command system initialization
-//! - Called from `Binary::Main::Fn` during Tauri builder setup
-//! - Must complete before `.run()` is called on Tauri app
-//!
-//! ### Key Functions
-//! - `RegisterAll`: Main entry point that registers everything
-//! - `RegisterCommands`: Adds all Tauri command handlers
-//! - `RegisterTreeViewProviders`: Registers native tree view providers
-//!
-//! ## REGISTRATION PROCESS
-//!
-//! 1. **Commands**: All command functions are added to Tauri's `invoke_handler`
-//!    via `tauri::generate_handler![]` macro
-//! 2. **Tree Views**: Native providers are instantiated and stored in state
-//! 3. **Error Handling**: Registration failures are logged but don't stop
-//!    startup
-//!
-//! ## COMMAND REGISTRATION
-//!
-//! The following command modules are registered:
-//! - `Command::TreeView::GetTreeViewChildren`
-//! - `Command::LanguageFeature::MountainProvideHover`
-//! - `Command::LanguageFeature::MountainProvideCompletions`
-//! - `Command::LanguageFeature::MountainProvideDefinition`
-//! - `Command::LanguageFeature::MountainProvideReferences`
-//! - `Command::SourceControlManagement::GetAllSourceControlManagementState`
-//! - `Command::Keybinding::GetResolvedKeybinding`
-//! - `Track::DispatchLogic::DispatchFrontendCommand`
-//! - `Track::DispatchLogic::ResolveUIRequest`
-//! - `IPC::TauriIPCServer::mountain_ipc_receive_message`
-//! - `IPC::TauriIPCServer::mountain_ipc_get_status`
-//! - `Binary::Main::SwitchTrayIcon`
-//! - `Binary::Main::MountainGetWorkbenchConfiguration`
-//! - (and more...)
-//!
-//! ## TREE VIEW PROVIDERS
-//!
-//! Currently registered native providers:
-//! - `FileExplorerViewProvider`: File system tree view
-//!   - View ID: `"fileExplorer"`
-//!   - Provides workspace folders and file listings
-//!
-//! ## PERFORMANCE
-//!
-//! - Registration is synchronous and fast (no async allowed in registration)
-//! - All commands are registered up-front; no lazy loading
-//! - Tree view providers are created once at startup
-//!
-//! ## COMPOSED CAPABILITIES
-//!
-//! Registration reflects what the composition carries, it does not assume it.
-//! Commands whose owner lives on the UI side take a `CommandRelay` and are
-//! registered only when the caller passes one - so a composition without a
-//! workbench has no `closeActiveEditor` at all, rather than a handler that
-//! emits into nothing and reports success. See `Command::Relay`.
-//!
-//! ## ERROR HANDLING
-//!
-//! - Command registration errors are logged as errors
-//! - Tree view provider errors are logged as warnings
-//! - Registration continues even if some components fail
-//!
-//! ## TODO
-//!
-//! - [ ] Add command registration metrics (count, duplicates detection)
-//! - [ ] Implement command dependency ordering
-//! - [ ] Add command validation (duplicate names, signature checking)
-//! - [ ] Support dynamic command registration after startup
-//! - [ ] Add command unregistration for hot-reload scenarios
-//! - [ ] Implement command permission system
-//!
-//! ## MODULE CONTENTS
-//!
-//! - `RegisterAll`: Main registration function called from Binary::Main
-//! - `RegisterCommands`: Internal function to register all command handlers
-//! - `RegisterTreeViewProviders`: Internal function to register tree view
-//! providers
+//! - Command registration errors are logged; tree-view provider errors are
+//!   warnings; registration continues past partial failures.
 
 // ## VSCode Reference:
 // - vs/workbench/services/actions/common/menuService.ts
