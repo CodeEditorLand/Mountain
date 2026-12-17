@@ -635,7 +635,7 @@ pub fn Fn() {
 					// on the blocking pool overlaps the port probe with the
 					// rest of setup instead of serializing it here. The task
 					// installs the `DNSPort` managed state the moment the bind
-					// resolves; `Mist::dns_port()` exposes the same value
+					// resolves; `Mist::Port()` exposes the same value
 					// process-wide for anything that races the task.
 					dev_log!(
 						"lifecycle",
@@ -727,7 +727,7 @@ pub fn Fn() {
 						// MountainWebSocketSecret + Port to surface in the
 						// workbench configuration payload that Sky consumes.
 						unsafe {
-							std::env::set_var("MountainWebSocketSecret", MistSecret.as_hex());
+							std::env::set_var("MountainWebSocketSecret", MistSecret.AsHex());
 
 							std::env::set_var("MountainWebSocketPort", "5051");
 						}
