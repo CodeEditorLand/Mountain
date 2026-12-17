@@ -161,7 +161,7 @@ mod Test {
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	fn TreeViews() -> TreeViewsState {
 		let View = TreeViewStateDTO::New(
@@ -210,7 +210,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Restored = tokio::time::timeout(BOUND, Receiver)
+		let Restored = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("restore held ActiveTreeViews across emit")
 			.expect("restore thread panicked");

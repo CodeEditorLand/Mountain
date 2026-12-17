@@ -51,7 +51,7 @@ static Registry:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 /// This must be called once during application setup before any land://
 /// requests.
 pub fn init_service_registry(registry:ServiceRegistry) {
-	let Ok(mut registry_lock) = SERVICE_REGISTRY.write() else {
+	let Ok(mut registry_lock) = Registry.write() else {
 		dev_log!("lifecycle", "error: [Scheme] service registry lock poisoned");
 
 		return;
@@ -67,12 +67,12 @@ pub fn init_service_registry(registry:ServiceRegistry) {
 /// # Safety
 /// This function uses an unsafe block to get a static reference to the
 /// service registry. This is safe because:
-/// 1. The SERVICE_REGISTRY is a static RwLock that lives for the entire program
+/// 1. The Registry is a static RwLock that lives for the entire program
 /// 2. We only write to it during initialization (before any land:// requests)
 /// 3. After initialization, we only read from it
 /// 4. The RwLock guarantees thread-safe access
 fn get_service_registry() -> Option<ServiceRegistry> {
-	let guard = SERVICE_REGISTRY.read().ok()?;
+	let guard = Registry.read().ok()?;
 
 	guard.clone()
 }
@@ -114,7 +114,7 @@ static Cache:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
 
 /// Initialize the static asset cache
 fn init_cache() {
-	let Ok(mut cache) = CACHE.write() else {
+	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
 
@@ -125,14 +125,14 @@ fn init_cache() {
 
 /// Get a cached response if available
 fn get_cached(path:&str) -> Option<CacheEntry> {
-	let cache = CACHE.read().ok()?;
+	let cache = Cache.read().ok()?;
 
 	cache.as_ref()?.get(path).cloned()
 }
 
 /// Store a response in the cache
 fn set_cached(path:&str, entry:CacheEntry) {
-	let Ok(mut cache) = CACHE.write() else {
+	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
 

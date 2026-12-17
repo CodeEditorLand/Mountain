@@ -37,7 +37,7 @@ pub async fn Fn() {
 
 	let PostHogClient = posthog_rs::client(Options).await;
 
-	let _ = Client::CLIENT.set(PostHogClient);
+	let _ = Client::Instance.set(PostHogClient);
 
 	dev_log!(
 		"lifecycle",

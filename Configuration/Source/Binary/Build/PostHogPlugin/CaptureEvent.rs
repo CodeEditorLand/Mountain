@@ -18,7 +18,7 @@ pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 		return;
 	}
 
-	let Some(C) = Client::CLIENT.get() else {
+	let Some(C) = Client::Instance.get() else {
 		return;
 	};
 
