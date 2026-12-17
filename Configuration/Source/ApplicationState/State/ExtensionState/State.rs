@@ -21,15 +21,15 @@ use crate::dev_log;
 /// Extension state combining all extension-related components.
 pub struct State {
 	/// Extension registry containing command registry and provider state.
-	pub Registry:ExtensionRegistry::ExtensionRegistry::Registry,
+	pub Registry:ExtensionRegistry::Registry,
 
 	/// Language provider registration state.
 	pub ProviderRegistration:
-		ProviderRegistration::ProviderRegistration::Registration,
+		ProviderRegistration::Registration,
 
 	/// Scanned extensions containing discovered extensions.
 	pub ScannedExtensions:
-		ScannedExtensions::ScannedExtensions::ScannedExtensionCollection,
+		ScannedExtensions::ScannedExtensionCollection,
 
 	/// Fires once when the initial extension scan has written at least one
 	/// extension into `ScannedExtensions`. Callers that need extensions
@@ -46,11 +46,11 @@ impl Default for State {
 		);
 
 		Self {
-			Registry:ExtensionRegistry::ExtensionRegistry::Registry::default(),
+			Registry:ExtensionRegistry::Registry::default(),
 
-			ProviderRegistration:ProviderRegistration::ProviderRegistration::Registration::default(),
+			ProviderRegistration:ProviderRegistration::Registration::default(),
 
-			ScannedExtensions:ScannedExtensions::ScannedExtensions::ScannedExtensionCollection::default(),
+			ScannedExtensions:ScannedExtensions::ScannedExtensionCollection::default(),
 
 			ScanReady:Arc::new(Notify::new()),
 		}
