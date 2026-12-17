@@ -1,6 +1,14 @@
-//! Aggregate state for the TestProvider: registered controllers and
-//! currently active test runs. Held inside `ApplicationState` behind a
-//! `tokio::sync::RwLock` for concurrent reads during test runs.
+//! # Mountain::Environment::TestProvider::TestProviderState
+//!
+//! ## What this is
+//!
+//! Aggregate TestProvider state: registered controllers keyed by
+//! `ControllerIdentifier` and active runs keyed by `RunIdentifier`, held
+//! inside `ApplicationState` behind a `tokio::sync::RwLock`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is an in-memory state container.
 
 use std::collections::HashMap;
 

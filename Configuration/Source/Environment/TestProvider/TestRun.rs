@@ -1,7 +1,14 @@
-//! Active test run record: run identifier, owning controller, current
-//! status, start instant, and per-test results keyed by test
-//! identifier. Stored in `TestProviderState::Struct::ActiveRuns` for
-//! the duration of the run.
+//! # Mountain::Environment::TestProvider::TestRun
+//!
+//! ## What this is
+//!
+//! Active test run record stored in `TestProviderState::Struct::ActiveRuns`:
+//! run identifier, owning controller, current status, start instant and
+//! per-test results keyed by test identifier.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain data struct.
 
 use std::collections::HashMap;
 

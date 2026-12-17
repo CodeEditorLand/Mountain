@@ -1,4 +1,13 @@
-//! Update a progress notification with a new message + increment.
+//! # Mountain::RPC::CocoonService::Window::ReportProgress
+//!
+//! ## What this is
+//!
+//! Updates a progress notification: emits `sky://progress/update` with
+//! `{handle, message, increment}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

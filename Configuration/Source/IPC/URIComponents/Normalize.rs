@@ -1,7 +1,15 @@
-//! Normalise an `extensionLocation` (or any similar) field that arrives
-//! as either a URL string, a pre-built `URIComponents` object (possibly
-//! already tagged), or is missing / null. The output is always a
-//! tagged object with the five URI fields.
+//! # Mountain::IPC::URIComponents::Normalize
+//!
+//! ## What this is
+//!
+//! Normalises an `extensionLocation`-style field arriving as a URL string, a
+//! pre-built `URIComponents` object (possibly already tagged), a legacy
+//! `{ "value": "url" }` wrapper, or missing/null, into a tagged object with
+//! the five URI fields.
+//!
+//! ## What it refuses
+//!
+//! - Unrecognised shapes: fall back to `file:///extensions/unknown`.
 
 use serde_json::Value;
 

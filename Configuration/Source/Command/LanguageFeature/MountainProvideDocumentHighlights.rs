@@ -1,5 +1,13 @@
-//! Tauri command - symbol occurrences in a document. Delegates to
-//! `LanguageFeature::Highlights::provide_document_highlights_impl`.
+//! # Mountain::Command::LanguageFeature::MountainProvideDocumentHighlights
+//!
+//! ## What this is
+//!
+//! Tauri command `MountainProvideDocumentHighlights`: delegates symbol
+//! occurrences to `LanguageFeature::Highlights::provide_document_highlights_impl`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the implementation propagate.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

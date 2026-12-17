@@ -1,6 +1,15 @@
-//! Wire method: `extensionhostdebugservice:close`.
-//! Emits `sky://exthost/debug-close` so the Sky bridge can react,
-//! then notifies Cocoon so it can tear down its extension host state.
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceClose
+//!
+//! ## What this is
+//!
+//! Wire method `extensionhostdebugservice:close`: emits `sky://exthost/debug-
+//! close` then notifies `cocoon-main` with `extensionHost.close` so Cocoon
+//! tears down its extension host state.
+//!
+//! ## What it refuses
+//!
+//! - Emission failures: logged as warnings; the Cocoon notification result is
+//!   discarded and `null` returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

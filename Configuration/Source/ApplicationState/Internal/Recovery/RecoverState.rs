@@ -1,23 +1,17 @@
-//! # RecoverState - Internal Recovery Utilities
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState
 //!
-//! Three composable primitives the recovery flow uses to clean up
-//! corrupted state without taking the runtime down:
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `ValidateAndCleanState::Fn` - predicate-driven map filter with
-//!   warn-on-removal logging.
-//! - `SafeStateOperationWithTimeout::Fn` - off-thread blocking op with a hard
-//!   timeout (the worker is allowed to finish in the background; only the
-//!   receiver gives up).
-//! - `RecoverStateWithBackoff::Fn` - async retry with exponential backoff (100
-//!   ms, doubled per failure).
+//! Composable primitives the recovery flow uses to clean corrupted state
+//! without taking the runtime down: `ValidateAndCleanState::Fn` (predicate map
+//! filter with warn-on-removal), `SafeStateOperationWithTimeout::Fn` (off-
+//! thread blocking op with hard timeout) and `RecoverStateWithBackoff::Fn`
+//! (async retry, 100 ms doubled per failure). Zero callers as of 2026-05-02.
 //!
-//! ## Status
+//! ## What it refuses
 //!
-//! Zero callers as of 2026-05-02. Wire into the
-//! `ApplicationState/Internal/Recovery` flow once the recovery
-//! triggers are formalised.
-//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   primitive.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
