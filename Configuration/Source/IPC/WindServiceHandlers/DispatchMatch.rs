@@ -196,7 +196,7 @@ use super::{
 		Update::Fn as ConfigurationUpdate,
 		Workbench::Fn as WorkbenchConfiguration,
 	},
-	Keybinding::Router::route as KeybindingRoute,
+	Keybinding::route as KeybindingRoute,
 	Model::ModelUpdateContent::ContentReplacedEventData,
 	Storage::{
 		StorageDelete::Fn as StorageDelete,
@@ -1807,14 +1807,14 @@ pub async fn mountain_ipc_invoke(
 
 			// Label commands - routed through LabelRouter
 			command if command.starts_with("label:") => {
-				Label::LabelRouter::route(RunTime.clone(), &command, Arguments)
+				Label::route(RunTime.clone(), &command, Arguments)
 					.await
 					.unwrap_or_else(|| Ok(Value::Null))
 			},
 
 			// Navigation history commands - routed through HistoryRouter
 			command if command.starts_with("history:") => {
-				History::HistoryRouter::route(
+				History::route(
 					RunTime.clone(),
 
 					&command,

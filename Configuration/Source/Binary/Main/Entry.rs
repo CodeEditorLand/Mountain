@@ -996,7 +996,7 @@ pub fn Fn() {
 
 				Command::Keybinding::CheckKeybindingConflicts::CheckKeybindingConflicts,
 
-				Track::FrontendCommand::DispatchFrontendCommand::DispatchFrontendCommand,
+				Track::FrontendCommand::DispatchFrontendCommand,
 
 				Track::UIRequest::ResolveUIRequest::ResolveUIRequest,
 

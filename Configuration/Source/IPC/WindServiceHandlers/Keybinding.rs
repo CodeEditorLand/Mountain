@@ -1,15 +1,62 @@
-//! # Mountain::IPC::WindServiceHandlers::Keybinding: keybinding router
+//! # Mountain::IPC::WindServiceHandlers::Keybinding
 //!
 //! ## What this is
 //!
-//! Declaration file routing `keybinding:*` IPC commands to their handler
-//! atoms under `WindServiceHandlers::UI`; it declares `Router` and holds no
-//! definition of its own.
+//! Keybinding command router: dispatches `keybinding:add`, `:remove`,
+//! `:lookup`, `:getAll`, `:resolve` and `:evaluateWhen` via
+//! `Backplane::Routes!` on the `"keybinding"` log channel.
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; `Router` owns dispatch.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Any other command: fallback `None`.
 
-pub mod Router;
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::{
+	IPC::WindServiceHandlers::UI::{
+		KeybindingAdd::Fn as KeybindingAdd,
+		KeybindingEvaluateWhen::Fn as KeybindingEvaluateWhen,
+		KeybindingGetAll::Fn as KeybindingGetAll,
+		KeybindingLookup::Fn as KeybindingLookup,
+		KeybindingRemove::Fn as KeybindingRemove,
+		KeybindingResolve::Fn as KeybindingResolve,
+	},
+	RunTime::ApplicationRunTime::ApplicationRunTime,
+	dev_log,
+};
+
+/// Routes keybinding commands. Returns Some(result) for handled commands,
+/// None otherwise.
+pub(crate) async fn route(
+	RunTime:Arc<ApplicationRunTime>,
+
+	command:&str,
+
+	Arguments:Vec<Value>,
+) -> Option<Result<Value, String>> {
+	Backplane::Routes! {
+		Match: command,
+
+		Log: dev_log,
+
+		Channel: "keybinding",
+
+		Rows: {
+			"keybinding:add" => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
+
+			"keybinding:remove" => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
+
+			"keybinding:lookup" => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
+
+			"keybinding:getAll" => Some(KeybindingGetAll(RunTime.clone()).await),
+
+			"keybinding:resolve" => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
+
+			"keybinding:evaluateWhen" => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
+		},
+
+		Fallback: None,
+	}
+}
