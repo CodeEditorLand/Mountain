@@ -63,7 +63,7 @@ pub fn CreateEffect<R:Runtime>(
 				// ran, racing listeners that
 				// expected post-apply state.
 				let Payload = if Parameters.is_array() {
-					M!(Valued(Parameters, 0))
+					M!(Parameters |> Key(0) |> Clone |> Null)
 				} else {
 					Parameters.clone()
 				};
@@ -87,7 +87,7 @@ pub fn CreateEffect<R:Runtime>(
 		"showTextDocument" => {
 			// Pre-clone the payload so it can be moved into the async closure.
 			let ShowDocumentPayload = if Parameters.is_array() {
-				M!(Valued(Parameters, 0))
+				M!(Parameters |> Key(0) |> Clone |> Null)
 			} else {
 				Parameters.clone()
 			};
@@ -182,7 +182,7 @@ pub fn CreateEffect<R:Runtime>(
 									|> Default)?;
 
 								let Name =
-									M!(Texted(Entry, "name", "")).to_string();
+									M!(Entry |> Key("name") |> Texted |> Or("") |> Genic);
 
 								Some((URI, Name))
 							})

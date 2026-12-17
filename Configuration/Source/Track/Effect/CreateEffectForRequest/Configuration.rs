@@ -152,9 +152,9 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let (Key, Value_, Target) = match Parameters.as_object() {
 					Some(Object) => {
-						let K = M!(Texted(Object, "key", "")).to_string();
+						let K = M!(Object |> Key("key") |> Texted |> Or("") |> Genic);
 
-						let V = M!(Valued(Object, "value"));
+						let V = M!(Object |> Key("value") |> Clone |> Null);
 
 						let T = match M!(Object |> Key("target") |> Numbered) {
 							Some(0) => Target::Enum::User,

@@ -62,8 +62,8 @@ pub fn CreateEffect<R:Runtime>(
 				let Args = match Parameters.as_object() {
 					Some(Object) => {
 						(
-							M!(Valued(Object, "pattern")),
-							M!(Valued(Object, "options")),
+							M!(Object |> Key("pattern") |> Clone |> Null),
+							M!(Object |> Key("options") |> Clone |> Null),
 						)
 					},
 
@@ -104,9 +104,9 @@ pub fn CreateEffect<R:Runtime>(
 					|> Numbered
 					|> Map(|N| N as usize));
 
-				let UseIgnoreFiles = M!(Flagged(Options, "useIgnoreFiles", true));
+				let UseIgnoreFiles = M!(Options |> Key("useIgnoreFiles") |> Flagged |> Or(true));
 
-				let FollowSymlinks = M!(Flagged(Options, "followSymlinks", false));
+				let FollowSymlinks = M!(Options |> Key("followSymlinks") |> Flagged |> Or(false));
 
 				let URLs = run_time
 					.Environment

@@ -44,15 +44,7 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							|> Default);
 
-						let RepoPath = M!(Object
-							|> Key("repository")
-							|> Texted
-							|> Map(str::to_string)
-							|> Or_Else(|| M!(Object
-								|> Key("cwd")
-								|> Texted
-								|> Map(str::to_string)))
-							|> Default);
+						let RepoPath = M!(Alias_Owned(Object, "repository", "cwd", ""));
 
 						(ArgsVec, RepoPath)
 					},

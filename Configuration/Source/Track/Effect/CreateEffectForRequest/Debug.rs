@@ -61,7 +61,7 @@ pub fn CreateEffect<R:Runtime>(
 		// request by `request_seq`. Payload: `{ sessionID, message }`.
 		"debug.dap-response" => {
 			effect!(run_time, {
-				let session_id = M!(Texted(Parameters, "sessionId", "")).to_string();
+				let session_id = M!(Parameters |> Key("sessionId") |> Texted |> Or("") |> Genic);
 
 				if session_id.is_empty() {
 					return Err("debug.dap-response: missing 'sessionId' \

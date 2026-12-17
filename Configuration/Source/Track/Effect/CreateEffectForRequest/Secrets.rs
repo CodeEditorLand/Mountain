@@ -42,7 +42,7 @@ use crate::Track::Effect::{
 fn ExtractSecretKey(Parameters:&Value) -> (String, String) {
 	match Parameters.as_object() {
 		Some(Object) => {
-			let Key = M!(Owned(Object, "key", ""));
+			let Key = M!(Object |> Key("key") |> Texted |> Or("") |> Genic);
 
 			let ExtensionID = M!(Object |> Key("extension_id") |> Texted)
 				.or_else(|| M!(Object |> Key("extensionId") |> Texted))
@@ -92,7 +92,7 @@ pub fn CreateEffect<R:Runtime>(
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
 				let SecretValue = match Parameters.as_object() {
-					Some(Object) => M!(Owned(Object, "value", "")),
+					Some(Object) => M!(Object |> Key("value") |> Texted |> Or("") |> Genic),
 
 					None => string_at(&Parameters, 1),
 				};

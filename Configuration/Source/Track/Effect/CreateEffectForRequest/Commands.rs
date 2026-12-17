@@ -64,22 +64,12 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (command_id, args) = match Parameters.as_object() {
 					Some(Object) => {
-						let ID = M!(
-							Object
-								|> Key("command")
-								|> Texted
-								|> Map(str::to_string)
-								|> Or_Else(|| M!(Object
-									|> Key("commandId")
-									|> Texted
-									|> Map(str::to_string)))
-								|> Default
-						);
+						let ID = M!(Alias_Owned(Object, "command", "commandId", ""));
 
 						let A = M!(Object
 							|> Key("args")
 							|> Clone
-							|> Or(M!(Valued(Object, "arguments"))));
+							|> Or(M!(Object |> Key("arguments") |> Clone |> Null)));
 
 						(ID, A)
 					},

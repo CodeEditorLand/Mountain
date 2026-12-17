@@ -58,7 +58,7 @@ pub fn CreateEffect<R:Runtime>(
 					|> Texted
 					|> Require("$statusBar:set: missing 'id' field"))?;
 
-				let item_id = M!(Texted(Parameters, "itemId", entry_id));
+				let item_id = M!(Parameters |> Key("itemId") |> Texted |> Or(entry_id));
 
 				let ext_id = obj_str(&Parameters, "extensionId");
 

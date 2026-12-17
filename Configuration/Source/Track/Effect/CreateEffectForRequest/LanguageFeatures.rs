@@ -122,7 +122,7 @@ fn CreateProviderEffect(
 	ProviderKind:ProviderType::Enum,
 ) -> Option<Result<MappedEffect, String>> {
 	// Defer registration into the async effect so we clone once here.
-	let id_need = M!(Texted(Parameters, "handle", "")).to_string();
+	let id_need = M!(Parameters |> Key("handle") |> Texted |> Or("") |> Genic);
 
 	let selector_need =
 		M!(Parameters |> Key("language_selector") |> Clone |> Null);
