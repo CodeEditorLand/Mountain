@@ -4,121 +4,58 @@
 //!
 //! The generated registry tables Mountain's build script writes into
 //! `Configuration/Source/Generated` from the rows stored in `Knowledge.redb`:
-//! commands, routes and terminals.
+//! routes (`EmitRouteRegistration`) and the settled registry set
+//! (`SettleRegistries`: commands, terminals, services, boundaries, channels,
+//! proxies, extension points, state families, menus, and the settlement
+//! receipt).
+//!
+//! ## Why it exists
+//!
+//! One place names the store path and the `Generated` directory; the macro
+//! `Emit_Step!` turns each `::Build::Emit` writer into a build-script step so a
+//! new registry is one line, not a copied function body.
 //!
 //! ## What it refuses
 //!
 //! - A missing store: an absent `Knowledge.redb` emits an empty registry rather
 //!   than failing the build.
+//! - A registry set that does not settle in the fold/expand loop: the build
+//!   script fails with the file and the mismatch.
 
 use super::*;
 
-pub(super) fn EmitCommandRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+/// Declare an `Emit<Step>` build-script step: read
+/// `../../Target/Knowledge.redb` and write into `Generated()`.
+macro_rules! Emit_Step {
+	($Name:ident, $Emit:ident) => {
+		pub(super) fn $Name(
+			Directives:&mut Build,
+		) -> Result<(), Box<dyn std::error::Error>> {
+			let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	let Dir = Generated();
+			let Dir = Generated();
 
-	::Build::Emit::Emit_Command_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+			::Build::Emit::$Emit(Directives, Knowledge, Some(&Dir))
+				.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+		}
+	};
 }
 
-pub(super) fn EmitRouteRegistration(
+Emit_Step!(EmitRouteRegistration, Emit_Route_Registration);
+
+/// Fold, expand, fold the registry set until it settles, then write the final
+/// files (including `Settlement.rs`) into `Generated()`.
+pub(super) fn SettleRegistries(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	let Dir = Generated();
 
-	::Build::Emit::Emit_Route_Registration(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
+	let Passes = ::Build::Emit::Settle_Registries(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-pub(super) fn EmitTerminals(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+	println!("Generated registries settled in {Passes} pass(es)");
 
-	let Dir = Generated();
-
-	::Build::Emit::Emit_Terminals(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitServiceRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_Service_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitBoundaryRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_Boundary_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitChannelRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_Channel_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitProxyRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_Proxy_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitExtensionPointRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_ExtensionPoint_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitStateFamilyRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_StateFamily_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
-}
-
-pub(super) fn EmitMenuRegistry(
-	Directives:&mut Build,
-) -> Result<(), Box<dyn std::error::Error>> {
-	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
-
-	let Dir = Generated();
-
-	::Build::Emit::Emit_Menu_Registry(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+	Ok(())
 }

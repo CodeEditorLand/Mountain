@@ -73,3 +73,9 @@ pub mod Menus {
 
 	include!("Generated/Menus.rs");
 }
+
+pub mod Settlement {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Settlement.rs");
+}
