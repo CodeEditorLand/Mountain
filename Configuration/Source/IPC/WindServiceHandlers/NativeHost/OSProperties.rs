@@ -27,14 +27,14 @@ pub async fn Fn() -> Result<Value, String> {
 		None => {},
 	}
 
-	let Result = compute_os_properties();
+	let Result = ComputeOSProperties();
 
 	let _ = OSPropertiesCache.set(Result.clone());
 
 	Ok(Result)
 }
 
-fn compute_os_properties() -> Value {
+fn ComputeOSProperties() -> Value {
 	use sysinfo::System;
 
 	let OSType = match std::env::consts::OS {

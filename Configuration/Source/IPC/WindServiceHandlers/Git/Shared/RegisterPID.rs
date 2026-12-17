@@ -13,5 +13,5 @@ pub fn Fn(OperationID:&str, PID:u32) {
 		return;
 	}
 
-	let _ = super::running_processes().insert(OperationID.to_string(), PID);
+	let _ = super::RunningProcesses().insert(OperationID.to_string(), PID);
 }

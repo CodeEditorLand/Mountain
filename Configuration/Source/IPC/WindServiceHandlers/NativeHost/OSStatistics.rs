@@ -5,7 +5,7 @@
 //! Wire method `nativeHost:getOSStatistics`: returns Electron-shaped
 //! `{totalmem, freemem, loadavg}` (Unix triple; `[0,0,0]` elsewhere), cached
 //! with a 10 s TTL; `OSStatisticsCache`, `CacheTTL` and
-//! `compute_os_statistics` live here because `Fn` alone reads them.
+//! `ComputeOSStatistics` live here because `Fn` alone reads them.
 //!
 //! ## What it refuses
 //!
@@ -42,7 +42,7 @@ pub async fn Fn() -> Result<Value, String> {
 		Err(_) => {},
 	}
 
-	let Result = compute_os_statistics();
+	let Result = ComputeOSStatistics();
 
 	match Cache.lock() {
 		Ok(mut Guard) => {
@@ -55,7 +55,7 @@ pub async fn Fn() -> Result<Value, String> {
 	Ok(Result)
 }
 
-fn compute_os_statistics() -> Value {
+fn ComputeOSStatistics() -> Value {
 	use sysinfo::System;
 
 	let mut Sys = match System::new() {

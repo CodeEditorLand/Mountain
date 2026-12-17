@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Shared state and utilities for `Git/*` atomic handlers: the process-wide
-//! `running_processes` registry (`OnceLock<BBTreeMap<String,u32>>`) plus
+//! `RunningProcesses` registry (`OnceLock<BBTreeMap<String,u32>>`) plus
 //! children `AsStringArray`, `ClearPID`, `RegisterPID`, `ResolveCwd`,
 //! `RunGit`, `RunningProcesses` and `TakePID`.
 //!
@@ -18,7 +18,7 @@ use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
 
-pub(crate) fn running_processes() -> &'static BBTreeMap<String, u32> {
+pub(crate) fn RunningProcesses() -> &'static BBTreeMap<String, u32> {
 	static Slot:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
 
 	Slot.get_or_init(BBTreeMap::new)

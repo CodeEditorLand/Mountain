@@ -10,4 +10,4 @@
 
 use bbtree::BBTreeMap;
 
-pub fn Fn() -> &'static BBTreeMap<String, u32> { super::running_processes() }
+pub fn Fn() -> &'static BBTreeMap<String, u32> { super::RunningProcesses() }

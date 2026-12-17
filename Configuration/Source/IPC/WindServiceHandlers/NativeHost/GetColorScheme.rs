@@ -6,7 +6,7 @@
 //! dark via macOS `AppleInterfaceStyle`, Windows `AppsUseLightTheme`, or a
 //! Linux ladder (GTK color-scheme, GTK theme, `KDE_COLOR_SCHEME`, xfconf),
 //! cached in `DarkModeCache`; high-contrast via Windows registry or GNOME a11y.
-//! `DarkModeCache`/`detect_dark_mode` live here because `Fn` alone reads them.
+//! `DarkModeCache`/`DetectDarkMode` live here because `Fn` alone reads them.
 //!
 //! ## What it refuses
 //!
@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 static DarkModeCache:OnceLock<bool> = OnceLock::new();
 
 pub async fn Fn() -> Result<Value, String> {
-	let Dark = *DarkModeCache.get_or_init(detect_dark_mode);
+	let Dark = *DarkModeCache.get_or_init(DetectDarkMode);
 
 	let HighContrast = {
 		#[cfg(target_os = "windows")]
@@ -75,7 +75,7 @@ pub async fn Fn() -> Result<Value, String> {
 	Ok(json!({ "dark": Dark, "highContrast": HighContrast }))
 }
 
-fn detect_dark_mode() -> bool {
+fn DetectDarkMode() -> bool {
 	// runs once then cached via OnceLock
 	#[cfg(target_os = "macos")]
 	{

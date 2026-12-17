@@ -13,5 +13,5 @@ pub fn Fn(OperationID:&str) {
 		return;
 	}
 
-	super::running_processes().remove(OperationID);
+	super::RunningProcesses().remove(OperationID);
 }

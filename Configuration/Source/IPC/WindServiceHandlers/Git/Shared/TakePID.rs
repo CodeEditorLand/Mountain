@@ -13,5 +13,5 @@ pub fn Fn(OperationID:&str) -> Option<u32> {
 		return None;
 	}
 
-	super::running_processes().remove(OperationID)
+	super::RunningProcesses().remove(OperationID)
 }

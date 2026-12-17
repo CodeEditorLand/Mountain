@@ -221,7 +221,7 @@ use crate::{
 	dev_log,
 };
 
-fn cocoon_payload(args:Vec<Value>) -> Value {
+fn CocoonPayload(args:Vec<Value>) -> Value {
 	match args.len() {
 		0 => Value::Null,
 
@@ -248,7 +248,7 @@ macro_rules! forward_to_cocoon {
 	($tag:literal, $command:ident, $Arguments:ident) => {{
 		dev_log!("ipc", "{}: {} (→ Cocoon)", $tag, $command);
 
-		let Payload = cocoon_payload($Arguments);
+		let Payload = CocoonPayload($Arguments);
 
 		// Non-blocking check - `IsClientConnected` is a cheap read of the
 		// shared connection-pool map (no RPC). When Cocoon is gone we
@@ -352,7 +352,7 @@ enum RouteTier {
 /// shell export (`export TierStorage=Node`) flips routing without a
 /// rebuild. Unrecognised values resolve to Mountain - the safe default
 /// is the native Rust path.
-fn resolve_route_tier(
+fn ResolveRouteTier(
 	BakedConst:&'static str,
 
 	EnvironmentKey:&str,
@@ -370,8 +370,8 @@ fn resolve_route_tier(
 }
 
 #[inline]
-fn tier_routes_to_node(BakedConst:&'static str, EnvironmentKey:&str) -> bool {
-	resolve_route_tier(BakedConst, EnvironmentKey) == RouteTier::Node
+fn TierRoutesToNode(BakedConst:&'static str, EnvironmentKey:&str) -> bool {
+	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
 pub async fn mountain_ipc_invoke(
@@ -614,7 +614,7 @@ pub async fn mountain_ipc_invoke(
 			// family gate forwards them instead of swallowing the ack.
 			"storage:onDidChangeItems" | "storage:logStorage"
 			| "storage:isUsed" | "storage:close"
-				if !tier_routes_to_node(TierStorage, "TierStorage") => {
+				if !TierRoutesToNode(TierStorage, "TierStorage") => {
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge
 				// receives storage events for reactive consumers.
@@ -805,14 +805,14 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("terminal:")
 				|| command.starts_with("localPty:"))
 
-				&& tier_routes_to_node(TierTerminal, "TierTerminal") =>
+				&& TierRoutesToNode(TierTerminal, "TierTerminal") =>
 			{
 				forward_to_cocoon!("terminal", command, Arguments)
 			},
 
 			_ if command.starts_with("output:")
 
-				&& tier_routes_to_node(
+				&& TierRoutesToNode(
 					TierOutputChannel,
 
 					"TierOutputChannel",
@@ -823,7 +823,7 @@ pub async fn mountain_ipc_invoke(
 
 			_ if command.starts_with("search:")
 
-				&& tier_routes_to_node(TierSearch, "TierSearch") =>
+				&& TierRoutesToNode(TierSearch, "TierSearch") =>
 			{
 				forward_to_cocoon!("search", command, Arguments)
 			},
@@ -831,7 +831,7 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("tree:")
 				|| command.starts_with("tree."))
 
-				&& tier_routes_to_node(TierTreeView, "TierTreeView") =>
+				&& TierRoutesToNode(TierTreeView, "TierTreeView") =>
 			{
 				forward_to_cocoon!("tree", command, Arguments)
 			},
@@ -841,7 +841,7 @@ pub async fn mountain_ipc_invoke(
 			// disk provider. Keep `model:` / `textFile:` under `TierModel`.
 			_ if command.starts_with("file:")
 
-				&& tier_routes_to_node(TierFileSystem, "TierFileSystem") =>
+				&& TierRoutesToNode(TierFileSystem, "TierFileSystem") =>
 			{
 				forward_to_cocoon!("file", command, Arguments)
 			},
@@ -849,7 +849,7 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("model:")
 				|| command.starts_with("textFile:"))
 
-				&& tier_routes_to_node(TierModel, "TierModel") =>
+				&& TierRoutesToNode(TierModel, "TierModel") =>
 			{
 				forward_to_cocoon!("model", command, Arguments)
 			},
@@ -857,7 +857,7 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("language:")
 				|| command.starts_with("languages:"))
 
-				&& tier_routes_to_node(
+				&& TierRoutesToNode(
 					TierLanguageFeatures,
 
 					"TierLanguageFeatures",
@@ -870,28 +870,28 @@ pub async fn mountain_ipc_invoke(
 				|| command.starts_with("extensionhostdebugservice:")
 				|| command.starts_with("extensionHostStarter:"))
 
-				&& tier_routes_to_node(TierDebug, "TierDebug") =>
+				&& TierRoutesToNode(TierDebug, "TierDebug") =>
 			{
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
 			_ if command.starts_with("tasks:")
 
-				&& tier_routes_to_node(TierTasks, "TierTasks") =>
+				&& TierRoutesToNode(TierTasks, "TierTasks") =>
 			{
 				forward_to_cocoon!("tasks", command, Arguments)
 			},
 
 			_ if command.starts_with("auth:")
 
-				&& tier_routes_to_node(TierAuth, "TierAuth") =>
+				&& TierRoutesToNode(TierAuth, "TierAuth") =>
 			{
 				forward_to_cocoon!("auth", command, Arguments)
 			},
 
 			_ if command.starts_with("encryption:")
 
-				&& tier_routes_to_node(TierEncryption, "TierEncryption") =>
+				&& TierRoutesToNode(TierEncryption, "TierEncryption") =>
 			{
 				forward_to_cocoon!("encryption", command, Arguments)
 			},
@@ -902,21 +902,21 @@ pub async fn mountain_ipc_invoke(
 			// for parity with the Wind-side table - default stays Mountain.
 			_ if command.starts_with("nativeHost:")
 
-				&& tier_routes_to_node(TierNativeHost, "TierNativeHost") =>
+				&& TierRoutesToNode(TierNativeHost, "TierNativeHost") =>
 			{
 				forward_to_cocoon!("nativeHost", command, Arguments)
 			},
 
 			_ if command.starts_with("storage:")
 
-				&& tier_routes_to_node(TierStorage, "TierStorage") =>
+				&& TierRoutesToNode(TierStorage, "TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
 			_ if command.starts_with("git:")
 
-				&& tier_routes_to_node(TierSCM, "TierSCM") =>
+				&& TierRoutesToNode(TierSCM, "TierSCM") =>
 			{
 				forward_to_cocoon!("scm", command, Arguments)
 			},
@@ -1206,7 +1206,7 @@ pub async fn mountain_ipc_invoke(
 			| "storage:keys"
 			| "storage:onDidChangeItems"
 			| "storage:logStorage"
-				if tier_routes_to_node(TierStorage, "TierStorage") =>
+				if TierRoutesToNode(TierStorage, "TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
@@ -3388,7 +3388,7 @@ pub async fn mountain_ipc_invoke(
 					// Cocoon's RequestRoutingHandler + extension namespaces
 					// cover language:*, scm:*, debug:*, tasks:*, auth:*,
 					// etc.
-					let Payload = cocoon_payload(Arguments);
+					let Payload = CocoonPayload(Arguments);
 
 					dev_log!("ipc", "deferred → Cocoon: {}", command);
 

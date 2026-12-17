@@ -28,8 +28,8 @@ use crate::{
 };
 
 /// Build a Cocoon-forward payload from arguments (mirrors the
-/// `cocoon_payload` helper in DispatchMatch.rs).
-fn cocoon_payload(args:Vec<Value>) -> Value {
+/// `CocoonPayload` helper in DispatchMatch.rs).
+fn CocoonPayload(args:Vec<Value>) -> Value {
 	match args.len() {
 		0 => Value::Null,
 
@@ -40,7 +40,7 @@ fn cocoon_payload(args:Vec<Value>) -> Value {
 }
 
 /// Forward a command result to Cocoon via gRPC.
-async fn forward_to_cocoon(
+async fn ForwardToCocoon(
 	tag:&str,
 
 	command:&str,
@@ -49,7 +49,7 @@ async fn forward_to_cocoon(
 ) -> Result<Value, String> {
 	dev_log!("ipc", "{}: {} (→ Cocoon)", tag, command);
 
-	let payload = cocoon_payload(arguments);
+	let payload = CocoonPayload(arguments);
 
 	if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
 		Ok(crate::Vine::Client::SendRequest::Fn(
@@ -193,7 +193,7 @@ pub(crate) async fn route(
 				None => {},
 			}
 
-			Some(forward_to_cocoon("debug", command, Arguments).await)
+			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
 		// `debug:addBreakpoints`: store in ApplicationState and emit
@@ -226,7 +226,7 @@ pub(crate) async fn route(
 				_ => {},
 			}
 
-			Some(forward_to_cocoon("debug", command, Arguments).await)
+			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
 		// `debug:getBreakpoints`: served from Mountain's local store;
@@ -274,11 +274,11 @@ pub(crate) async fn route(
 				_ => {},
 			}
 
-			Some(forward_to_cocoon("debug", command, Arguments).await)
+			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
 		"debug:stopDebugging" | "debug:getSessions" => {
-			Some(forward_to_cocoon("debug", command, Arguments).await)
+			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
 		_ => None,
