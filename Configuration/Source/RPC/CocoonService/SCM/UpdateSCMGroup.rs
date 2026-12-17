@@ -1,5 +1,14 @@
-//! Forward resource-state updates from the Vine gRPC notification to Sky.
-//! Group label/metadata is already stored from register_scm_resource_group.
+//! # Mountain::RPC::CocoonService::SCM::UpdateSCMGroup
+//!
+//! ## What this is
+//!
+//! Forwards resource-state updates from the Vine gRPC notification to Sky on
+//! `sky://scm/updateGroup` with `{scmId, providerId, groupId, resourceStates}`
+//! (group label/metadata is already stored from `register_scm_resource_group`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

@@ -1,4 +1,14 @@
-//! Label command router.
+//! # Mountain::IPC::WindServiceHandlers::Label::LabelRouter
+//!
+//! ## What this is
+//!
+//! Label command router: dispatches `label:getUri` → `LabelGetURI`,
+//! `label:getWorkspace` → `LabelGetWorkSpace` and `label:getBase` →
+//! `LabelGetBase`.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: returns `None` so the caller's chain continues.
 
 use std::sync::Arc;
 

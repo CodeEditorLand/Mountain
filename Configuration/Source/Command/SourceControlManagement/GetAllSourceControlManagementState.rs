@@ -1,6 +1,15 @@
-//! Tauri command - full snapshot of every registered SCM provider,
-//! its resource groups, and the resources within those groups.
-//! Drives the SCM viewlet's first paint.
+//! # Mountain::Command::SourceControlManagement::GetAllSourceControlManagementState
+//!
+//! ## What this is
+//!
+//! Tauri command `GetAllSourceControlManagementState`: full snapshot of every
+//! registered SCM provider, its resource groups and resources (from the
+//! `Markers` tables) as `{providers, groups, resources}`, driving the SCM
+//! viewlet's first paint.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: empty tables yield empty maps.
 
 use std::sync::Arc;
 

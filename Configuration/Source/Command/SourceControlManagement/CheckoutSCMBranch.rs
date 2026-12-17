@@ -1,8 +1,15 @@
-//! Tauri command - switch the working tree to a different branch via
-//! `git checkout`. Git itself guards uncommitted changes (refuses the
-//! switch and reports which files conflict); that stderr is surfaced
-//! verbatim so the UI can show it. Stash-and-switch prompts and
-//! create-if-missing (`-b`) remain future work in the module doc.
+//! # Mountain::Command::SourceControlManagement::CheckoutSCMBranch
+//!
+//! ## What this is
+//!
+//! Tauri command `CheckoutSCMBranch`: switches the working tree via
+//! `git checkout`, relying on git's own guard for uncommitted changes; success
+//! returns `{success: true, branch}`.
+//!
+//! ## What it refuses
+//!
+//! - Empty branch name: `"checkout requires a branch name"`; non-zero exit:
+//!   git's stderr verbatim (or an exit-code message when stderr is empty).
 
 use std::sync::Arc;
 

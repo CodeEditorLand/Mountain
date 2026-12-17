@@ -1,8 +1,17 @@
-//! # RPC
+//! # Mountain::RPC: gRPC services
 //!
-//! Mountain RPC services. `CocoonService` is the active surface - the tonic
-//! server implementation that the extension host connects to.
+//! ## What this is
 //!
+//! Mountain RPC services: `CocoonService` (the tonic gRPC server the extension
+//! host connects to), plus `Commands`, `Configuration`, `Debug`
+//! (`debug-protocol`), `EchoAction`, `Processes` (`child-processes`), `SCM`
+//! (`scm-support`), `Telemetry`, `Terminals` (`terminals`), `Types`, `Vine`,
+//! `Windows` (`grove`/`cocoon`) and `Workspace`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   services.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

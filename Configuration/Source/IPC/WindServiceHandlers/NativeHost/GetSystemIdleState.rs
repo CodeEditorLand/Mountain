@@ -1,8 +1,14 @@
-//! Wire method: `nativeHost:getSystemIdleState`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleState
 //!
-//! Queries CGEventSource for last keyboard/mouse event on macOS.
-//! Returns "idle" when inactive > 60s, "active" otherwise. Falls back
-//! to "unknown" on non-macOS platforms.
+//! ## What this is
+//!
+//! Wire method `nativeHost:getSystemIdleState`: on macOS queries CGEventSource
+//! for the last key/mouse event and returns `"idle"` when inactive over 60 s,
+//! `"active"` otherwise.
+//!
+//! ## What it refuses
+//!
+//! - Non-macOS hosts: `"unknown"`.
 
 use serde_json::{Value, json};
 

@@ -1,10 +1,15 @@
-//! Cocoon-proxy helper for `CreateEffectForRequest` handlers that forward
-//! calls to the Cocoon Node.js sidecar via `IPCProvider::SendRequestToSideCar`.
+//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Proxy
 //!
-//! All 17 proxy handlers follow the same skeleton; `proxy_cocoon` collapses
-//! the repeated `Require()` / `format!` / `SendRequestToSideCar` boilerplate
-//! into a single await-able call. The caller retains the fallback / dev_log
-//! choice since error values differ per handler.
+//! ## What this is
+//!
+//! Cocoon-proxy helper for `CreateEffectForRequest` handlers: collapses the
+//! repeated `Require()` / `format!` / `SendRequestToSideCar` boilerplate for
+//! the 17 proxy handlers into `proxy_cocoon`, building `"<prefix>$<suffix>"`
+//! against `cocoon-main`.
+//!
+//! ## What it refuses
+//!
+//! - Sidecar errors: converted to strings for the caller's fallback choice.
 
 use std::sync::Arc;
 

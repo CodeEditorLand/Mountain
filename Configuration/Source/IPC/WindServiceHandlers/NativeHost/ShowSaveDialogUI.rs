@@ -1,6 +1,14 @@
-//! Wire method: `UserInterface.ShowSaveDialog`.
-//! Returns bare path string or null so Wind's `typeof Result === "string"`
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowSaveDialogUI
+//!
+//! ## What this is
+//!
+//! Wire method `UserInterface.ShowSaveDialog`: blocking native save dialog
+//! returning a bare path string or `null` so Wind's `typeof Result === "string"`
 //! guard finds a string value directly.
+//!
+//! ## What it refuses
+//!
+//! - Join failures: `"UserInterface.ShowSaveDialog join error: …"`.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;
