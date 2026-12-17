@@ -1295,9 +1295,17 @@ pub async fn mountain_ipc_invoke(
 				// Parse the URI into its components so VS Code can
 				// reconstruct the URI object without
 				// undefined fields.
-				let Parsed = URIStr
-					.parse::<url::Url>()
-					.unwrap_or_else(|_| url::Url::parse("file:///").unwrap());
+				let Parsed = match URIStr.parse::<url::Url>() {
+					Ok(Parsed) => Parsed,
+
+					Err(_) => match url::Url::parse("file:///") {
+						Ok(Fallback) => Fallback,
+
+						Err(_) => {
+							return Err(format!("invalid URI: {}", URIStr));
+						},
+					},
+				};
 
 				Ok(serde_json::json!({
 					"scheme": Parsed.scheme(),
