@@ -99,7 +99,7 @@ where
 	F: Fn(&str, Value) -> Result<(), String>, {
 	let Payload:Option<Value> =
 		TreeViews.update(ViewIdentifier, |_, ViewState| {
-			match StateValue.get("Title").and_then(|V| V.as_str()) {
+			match M!(StateValue |> Key("Title") |> Texted) {
 				Some(Title) => {
 					ViewState.Title = Some(Title.to_string());
 				},
@@ -107,7 +107,7 @@ where
 				None => {},
 			}
 
-			match StateValue.get("Description").and_then(|V| V.as_str()) {
+			match M!(StateValue |> Key("Description") |> Texted) {
 				Some(Description) => {
 					ViewState.Description = Some(Description.to_string());
 				},
