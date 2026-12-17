@@ -91,7 +91,7 @@ pub(super) async fn read_and_parse_configuration_file(
 		Some(p) => {
 			// Cache check: return a clone of the parsed value if the same
 			// file was read within the TTL window.
-			if let Some(Parsed) = SettingsFileCache()
+			match SettingsFileCache()
 				.read(p, |_, Entry| {
 					(Entry.StoredAt.elapsed()
 						< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS))
@@ -99,7 +99,11 @@ pub(super) async fn read_and_parse_configuration_file(
 				})
 				.flatten()
 			{
-				return Ok(Parsed);
+				Some(Parsed) => {
+					return Ok(Parsed);
+				},
+
+				None => {},
 			}
 
 			let runtime = environment

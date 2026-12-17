@@ -257,17 +257,24 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				Provider.clone()
 			});
 
-		if let Some(ProviderClone) = ProviderClone {
-			self.ApplicationHandle
-				.emit(
-					SkyEvent::Enum::SCMProviderChanged.AsStr(),
-					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
-				)
-				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction {
-						Reason:Error.to_string(),
-					}
-				})?;
+		match ProviderClone {
+			Some(ProviderClone) => {
+				self.ApplicationHandle
+					.emit(
+						SkyEvent::Enum::SCMProviderChanged.AsStr(),
+						json!({
+							"handle": ProviderHandle,
+							"provider": ProviderClone
+						}),
+					)
+					.map_err(|Error| {
+						Common::Enum::UserInterfaceInteraction {
+							Reason:Error.to_string(),
+						}
+					})?;
+			},
+
+			None => {},
 		}
 
 		Ok(())
@@ -367,17 +374,24 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				Provider.clone()
 			});
 
-		if let Some(ProviderClone) = ProviderClone {
-			self.ApplicationHandle
-				.emit(
-					SkyEvent::Enum::SCMProviderChanged.AsStr(),
-					json!({ "handle": ProviderHandle, "provider": ProviderClone }),
-				)
-				.map_err(|Error| {
-					Common::Enum::UserInterfaceInteraction {
-						Reason:Error.to_string(),
-					}
-				})?;
+		match ProviderClone {
+			Some(ProviderClone) => {
+				self.ApplicationHandle
+					.emit(
+						SkyEvent::Enum::SCMProviderChanged.AsStr(),
+						json!({
+							"handle": ProviderHandle,
+							"provider": ProviderClone
+						}),
+					)
+					.map_err(|Error| {
+						Common::Enum::UserInterfaceInteraction {
+							Reason:Error.to_string(),
+						}
+					})?;
+			},
+
+			None => {},
 		}
 
 		Ok(())

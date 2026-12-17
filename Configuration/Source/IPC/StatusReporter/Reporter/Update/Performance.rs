@@ -112,12 +112,13 @@ fn Rate(Reporter:&Struct) -> f64 {
 		})
 		.sum();
 
-	let Span =
-		if let (Some(First), Some(Last)) = (Recent.first(), Recent.last()) {
+	let Span = match (Recent.first(), Recent.last()) {
+		(Some(First), Some(Last)) => {
 			(Last.timestamp - First.timestamp) as f64 / 1000.0
-		} else {
-			1.0
-		};
+		},
+
+		_ => 1.0,
+	};
 
 	Total as f64 / Span.max(1.0)
 }

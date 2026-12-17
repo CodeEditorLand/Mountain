@@ -148,11 +148,15 @@ impl WatcherState {
 						// silently miss every event.
 						let mut Recipients:Vec<String> = vec![Handle.clone()];
 
-						if let Some(AliasList) = state_clone
+						match state_clone
 							.Aliases
 							.read(&Handle, |_, AliasList| AliasList.clone())
 						{
-							Recipients.extend(AliasList);
+							Some(AliasList) => {
+								Recipients.extend(AliasList);
+							},
+
+							None => {},
 						}
 
 						for RecipientHandle in Recipients {
@@ -363,30 +367,34 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 				.DedupIndex
 				.read(&DedupKeyValue, |_, PrimaryHandle| PrimaryHandle.clone());
 
-			if let Some(PrimaryHandle) = Primary {
-				let _ = state.Aliases.update_or_insert(
-					PrimaryHandle.clone(),
-					Vec::new(),
-					|_, List, _| {
-						List.push(Handle.clone());
-					},
-				);
+			match Primary {
+				Some(PrimaryHandle) => {
+					let _ = state.Aliases.update_or_insert(
+						PrimaryHandle.clone(),
+						Vec::new(),
+						|_, List, _| {
+							List.push(Handle.clone());
+						},
+					);
 
-				let _ = state
-					.HandleToPrimary
-					.insert(Handle.clone(), PrimaryHandle.clone());
+					let _ = state
+						.HandleToPrimary
+						.insert(Handle.clone(), PrimaryHandle.clone());
 
-				dev_log!(
-					"filewatcher",
-					"[FileWatcherProvider] dedup hit; handle={} aliased to \
-					 primary={} root={} pattern={:?}",
-					Handle,
-					PrimaryHandle,
-					Root.display(),
-					Pattern
-				);
+					dev_log!(
+						"filewatcher",
+						"[FileWatcherProvider] dedup hit; handle={} aliased \
+						 to primary={} root={} pattern={:?}",
+						Handle,
+						PrimaryHandle,
+						Root.display(),
+						Pattern
+					);
 
-				return Ok(());
+					return Ok(());
+				},
+
+				None => {},
 			}
 		}
 

@@ -34,14 +34,20 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			.ScannedExtensions
 			.ScannedExtensions
 			.scan::<String, ()>(.., |_, D| {
-				if let Some(Events) = D.ActivationEvents.as_ref() {
-					for E in Events.iter() {
-						if let Some(Pattern) =
-							E.strip_prefix("workspaceContains:")
-						{
-							Patterns.insert(Pattern.to_string());
+				match D.ActivationEvents.as_ref() {
+					Some(Events) => {
+						for E in Events.iter() {
+							match E.strip_prefix("workspaceContains:") {
+								Some(Pattern) => {
+									Patterns.insert(Pattern.to_string());
+								},
+
+								None => {},
+							}
 						}
-					}
+					},
+
+					None => {},
 				}
 
 				std::ops::ControlFlow::Continue(())

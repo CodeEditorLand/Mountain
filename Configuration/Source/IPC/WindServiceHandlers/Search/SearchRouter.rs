@@ -46,8 +46,15 @@ pub(crate) async fn route(
 						.SearchCancellationFlags)
 						.read(&SearchID, |_, Flag| Flag.clone());
 
-					if let Some(Flag) = Flag {
-						Flag.store(true, std::sync::atomic::Ordering::Relaxed);
+					match Flag {
+						Some(Flag) => {
+							Flag.store(
+								true,
+								std::sync::atomic::Ordering::Relaxed,
+							);
+						},
+
+						None => {},
 					}
 
 					match (&RunTime

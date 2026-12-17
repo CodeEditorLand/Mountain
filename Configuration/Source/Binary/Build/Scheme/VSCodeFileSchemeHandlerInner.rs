@@ -566,8 +566,12 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 
 	let Map = TAGS.get_or_init(|| BBTreeMap::new());
 
-	if let Some(Existing) = Map.read(CleanPath, |_, Tag| Tag.clone()) {
-		return Existing;
+	match Map.read(CleanPath, |_, Tag| Tag.clone()) {
+		Some(Existing) => {
+			return Existing;
+		},
+
+		None => {},
 	}
 
 	let mut Hash = std::collections::hash_map::DefaultHasher::new();

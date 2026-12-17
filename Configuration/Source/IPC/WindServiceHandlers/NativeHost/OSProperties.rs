@@ -91,8 +91,12 @@ fn compute_os_properties() -> Value {
 
 	let mut Sys = System::new().ok();
 
-	if let Some(Sys) = Sys.as_mut() {
-		Sys.refresh_cpu_all();
+	match Sys.as_mut() {
+		Some(Sys) => {
+			Sys.refresh_cpu_all();
+		},
+
+		None => {},
 	}
 
 	let Cpus:Vec<Value> = Sys

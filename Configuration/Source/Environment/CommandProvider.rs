@@ -654,12 +654,16 @@ fn LookupCommandContributingExtension(
 		.ScannedExtensions
 		.ScannedExtensions
 		.scan::<String, ()>(.., |_, Description| {
-			if let Some(Events) = &Description.ActivationEvents {
-				if Events.iter().any(|E| E == &Event) {
-					Found = true;
+			match &Description.ActivationEvents {
+				Some(Events) => {
+					if Events.iter().any(|E| E == &Event) {
+						Found = true;
 
-					return std::ops::ControlFlow::Break(());
-				}
+						return std::ops::ControlFlow::Break(());
+					}
+				},
+
+				None => {},
 			}
 
 			std::ops::ControlFlow::Continue(())

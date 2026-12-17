@@ -25,29 +25,37 @@ use CommonLibrary::Error::Common;
 /// across all language extensions.
 pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	// 1. Plain string: parse directly.
-	if let Some(URIString) = M!(URIDTO |> Str) {
-		return Url::parse(URIString).map_err(|Error| {
-			Common::Enum::InvalidArgument {
-				ArgumentName:"URIDTO".to_string(),
-				Reason:format!(
-					"Failed to parse URI string '{}': {}",
-					URIString, Error
-				),
-			}
-		});
+	match M!(URIDTO |> Str) {
+		Some(URIString) => {
+			return Url::parse(URIString).map_err(|Error| {
+				Common::Enum::InvalidArgument {
+					ArgumentName:"URIDTO".to_string(),
+					Reason:format!(
+						"Failed to parse URI string '{}': {}",
+						URIString, Error
+					),
+				}
+			});
+		},
+
+		None => {},
 	}
 
 	// 2. Object with `external` field (VS Code's URIComponents).
-	if let Some(URIString) = M!(URIDTO |> Key("external") |> Texted) {
-		return Url::parse(URIString).map_err(|Error| {
-			Common::Enum::InvalidArgument {
-				ArgumentName:"URIDTO.external".to_string(),
-				Reason:format!(
-					"Failed to parse URI string '{}': {}",
-					URIString, Error
-				),
-			}
-		});
+	match M!(URIDTO |> Key("external") |> Texted) {
+		Some(URIString) => {
+			return Url::parse(URIString).map_err(|Error| {
+				Common::Enum::InvalidArgument {
+					ArgumentName:"URIDTO.external".to_string(),
+					Reason:format!(
+						"Failed to parse URI string '{}': {}",
+						URIString, Error
+					),
+				}
+			});
+		},
+
+		None => {},
 	}
 
 	// 3. Object with scheme/authority/path - reconstruct the URI string.

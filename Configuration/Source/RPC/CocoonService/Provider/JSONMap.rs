@@ -26,12 +26,20 @@ use ::Vine::Generated::{Position, Range, Uri};
 pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
 	let V = URIValue?;
 
-	if let Some(S) = M!(V |> Str) {
-		return Some(Uri { value:S.to_string() });
+	match M!(V |> Str) {
+		Some(S) => {
+			return Some(Uri { value:S.to_string() });
+		},
+
+		None => {},
 	}
 
-	if let Some(External) = M!(V |> Key("external") |> Texted) {
-		return Some(Uri { value:External.to_string() });
+	match M!(V |> Key("external") |> Texted) {
+		Some(External) => {
+			return Some(Uri { value:External.to_string() });
+		},
+
+		None => {},
 	}
 
 	let Scheme = M!(V |> Key("scheme") |> Texted |> Or(""));

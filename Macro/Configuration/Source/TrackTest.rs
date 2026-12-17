@@ -308,9 +308,13 @@ fn Scratch(Name:&str) -> PathBuf {
 
 /// Write one fixture file, creating its parents.
 fn Write(Path:&Path, Text:&str) {
-	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent)
-			.expect("the fixture directory must be creatable");
+	match Path.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent)
+				.expect("the fixture directory must be creatable");
+		},
+
+		None => {},
 	}
 
 	std::fs::write(Path, Text).expect("the fixture file must be writable");
