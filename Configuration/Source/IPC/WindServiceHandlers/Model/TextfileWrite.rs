@@ -22,7 +22,7 @@ pub async fn Fn(
 	)?
 	.to_string();
 
-	let Content = M!(Texted(Arguments, 1, "")).to_string();
+	let Content = M!(Arguments |> Key(1) |> Texted |> Or("") |> Genic);
 
 	tokio::fs::write(&Path, Content.as_bytes())
 		.await

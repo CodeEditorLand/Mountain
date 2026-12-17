@@ -71,7 +71,7 @@ pub(crate) async fn route(
 
 		// relay open intent to Sky so Monaco loads the document
 		"text:open" | "workspace:openTextDocument" => {
-			let URIStr = M!(Texted(Arguments, 0, "")).to_string();
+			let URIStr = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 			if !URIStr.is_empty() {
 				let _ = ApplicationHandle.emit(
