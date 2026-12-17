@@ -48,7 +48,7 @@ pub async fn CheckKeybindingConflicts(
 	let Normalized = WhenClause::NormalizeKeyExpression(&Keybinding);
 
 	let Conflicts:Vec<Value> = M!(Rules
-		|> Listed
+		|> Arrayed
 		|> Map(|All| {
 			All.iter()
 				.filter(|Rule| {
