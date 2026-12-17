@@ -22,17 +22,17 @@ use bbtree::BBTreeMap;
 use tokio::sync::watch;
 
 use super::{
-	Debug::DebugState::DebugState,
+	Debug::DebugState,
 	Decorations::DecorationsState,
-	Diagnostics::DiagnosticsState::DiagnosticsState,
+	Diagnostics::DiagnosticsState,
 	Documents::DocumentState,
-	Keybindings::KeybindingState::KeybindingState,
+	Keybindings::KeybindingState,
 	LifecyclePhase::LifecyclePhaseState,
 	Markers::MarkerState,
-	NavigationHistory::NavigationHistoryState::NavigationHistoryState,
+	NavigationHistory::NavigationHistoryState,
 	OutputChannels::OutputChannelState,
 	Tasks::TaskExecutionState,
-	Terminals::TerminalState::TerminalState,
+	Terminals::TerminalState,
 	TreeViews::TreeViewState,
 	Webviews::WebviewState,
 	WorkingCopy::WorkingCopyState,
