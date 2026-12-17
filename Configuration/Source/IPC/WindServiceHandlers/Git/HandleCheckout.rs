@@ -1,6 +1,15 @@
-//! `localGit:checkout(operationID, repoPath, treeish, detached?)`.
-//! `Detached=true` adds `--detach` so the caller can land on a
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleCheckout
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:checkout(operationID, repoPath, treeish, detached?)`:
+//! runs `git checkout` with `--detach` when requested so callers can land on a
 //! commit hash without creating a tracking branch.
+//!
+//! ## What it refuses
+//!
+//! - Empty `repoPath` or `treeish`: `"git:checkout requires repoPath and
+//!   treeish"`; non-zero exit: `"git checkout failed: <stderr>"`.
 
 use serde_json::Value;
 
@@ -10,6 +19,7 @@ use crate::IPC::WindServiceHandlers::{
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let OperationID = arg_string(&Arguments, 0);
 
 	let RepoPath = arg_string(&Arguments, 1);

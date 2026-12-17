@@ -29,6 +29,7 @@ pub const SOURCE:&str =
 
 /// The channels the dispatch match arms name.
 pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
 	let mut Found = Collector { Names:BTreeSet::new() };
@@ -44,10 +45,12 @@ pub fn Fn(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 /// The largest set of literal patterns one match declares.
 struct Collector {
+
 	Names:BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
+
 	fn visit_expr_match(&mut self, Node:&'ast syn::ExprMatch) {
 		let mut Names:BTreeSet<String> = BTreeSet::new();
 

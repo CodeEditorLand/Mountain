@@ -1,7 +1,17 @@
-//! File-system-domain handlers for `CocoonService`. Eleven entry points
-//! covering read/write/stat, directory ops, watch, glob/text search, and
+//! # Mountain::RPC::CocoonService::FileSystem: file-system handlers
+//!
+//! ## What this is
+//!
+//! File-system-domain handlers for `CocoonService`: `CopyFile`,
+//! `CreateDirectory`, `DeleteFile`, `FindFiles`, `FindTextInFiles`, `ReadFile`,
+//! `Readdir`, `RenameFile`, `Stat`, `WatchFile` and `WriteFile` covering
+//! read/write/stat, directory ops, watch, glob/text search and
 //! delete/rename/copy/create-directory.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   operation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// CopyFile handler: copies a file from source to destination.

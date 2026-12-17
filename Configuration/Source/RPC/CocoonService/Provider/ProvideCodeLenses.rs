@@ -1,7 +1,21 @@
-//! Forward a code-lens request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideCodeLenses
+//!
+//! ## What this is
+//!
+//! Forwards a code-lens request to the registered provider via the
+//! cancellable `ProvideCodeLenses` run.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Code lenses failed: …"`; cancellation returns an
+//!   empty response.
 use tonic::{Response, Status};
+
 use url::Url;
+
 use CommonLibrary::LanguageFeature::Registry::Trait as _;
+
 use ::Vine::Generated::{ProvideCodeLensesRequest, ProvideCodeLensesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -11,6 +25,7 @@ pub async fn Fn(
 
 	Request:ProvideCodeLensesRequest,
 ) -> Result<Response<ProvideCodeLensesResponse>, Status> {
+
 	dev_log!("cocoon", "[CocoonService] Providing code lenses");
 
 	let DocumentURI = Url::parse(

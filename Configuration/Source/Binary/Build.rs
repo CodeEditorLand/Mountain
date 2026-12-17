@@ -1,10 +1,19 @@
-//! # Binary::Build
+//! # Mountain::Binary::Build: Tauri builder and plugin configuration
 //!
-//! Tauri builder and plugin configuration functions.
-//! Each sub-module owns one plugin, one scheme handler, or one
-//! command group, and exposes a single `Fn()` or `Plugin()` entry point
-//! consumed by `Binary::Main::AppLifecycle`.
+//! ## What this is
 //!
+//! Builder and plugin configuration functions, each sub-module owning one
+//! plugin, scheme handler or command group with a single `Fn()`/`Plugin()`
+//! entry point consumed by `Binary::Main::AppLifecycle`: `TauriBuild`,
+//! `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme` (`vscode-file://`,
+//! `tauri://`, `land://`), `ServiceRegistry`, `DNSCommands`,
+//! `CertificateManager`, `PostHogPlugin` and `AppMenu` (removes Undo/Redo so
+//! Cmd+Z reaches Monaco).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   configuration.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

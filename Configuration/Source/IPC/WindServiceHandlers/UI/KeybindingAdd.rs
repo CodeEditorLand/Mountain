@@ -1,4 +1,14 @@
-//! Wire method: `keybinding:add`.
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingAdd
+//!
+//! ## What this is
+//!
+//! Wire method `keybinding:add`: registers a dynamic keybinding (command id,
+//! key expression, optional when clause) on the keybindings feature state.
+//!
+//! ## What it refuses
+//!
+//! - A missing command id or key expression: `"keybinding:add requires
+//!   commandId"` / `"keybinding:add requires keybinding"`.
 
 use std::sync::Arc;
 
@@ -11,6 +21,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let CommandID = M!(
 		Arguments
 			|> First
@@ -31,7 +42,9 @@ pub async fn Fn(
 
 	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
 		CommandID,
+
 		KeyExpression,
+
 		When,
 	);
 

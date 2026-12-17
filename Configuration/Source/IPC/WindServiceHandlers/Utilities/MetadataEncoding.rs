@@ -1,6 +1,16 @@
-//! Converts `std::fs::Metadata` to VS Code's `IStat` wire shape. The
-//! `FileType` bits are VS Code's enum (File=1, Directory=2,
-//! SymbolicLink=64); the readdir atoms also emit these values.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::MetadataEncoding
+//!
+//! ## What this is
+//!
+//! Converts `std::fs::Metadata` to VS Code's `IStat` wire shape
+//! `{type,size,mtime,ctime}`; the `FileType` bits are VS Code's enum
+//! (File=1, Directory=2, SymbolicLink=64), matching what the readdir atoms
+//! emit.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unavailable timestamps default to `0` (ctime falls
+//!   back to mtime).
 
 use serde_json::{Value, json};
 

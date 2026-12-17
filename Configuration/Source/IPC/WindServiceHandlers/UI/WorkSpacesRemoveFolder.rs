@@ -1,4 +1,15 @@
-//! Wire method: `workspaces:removeFolder`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesRemoveFolder
+//!
+//! ## What this is
+//!
+//! Wire method `workspaces:removeFolder`: removes the folder matching argument
+//! 0, re-indexes the remaining folders and notifies through
+//! `UpdateWorkSpaceFoldersAndNotify`.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: `"workspaces:removeFolder requires uri as
+//!   first argument"`.
 
 use std::sync::Arc;
 

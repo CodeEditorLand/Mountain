@@ -1,15 +1,25 @@
-//! `nativeHost:killProcess` - send SIGKILL (Unix) or TerminateProcess
-//! (Windows) to a child process. VS Code uses this to forcibly stop
-//! language servers and debug adapters that don't respond to graceful
-//! shutdown within their timeout.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::KillProcess
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:killProcess`: sends SIGKILL (Unix) or
+//! `taskkill /F /PID` (Windows) to a child process, used by VS Code to stop
+//! language servers and debug adapters that ignore graceful shutdown.
+//!
+//! ## What it refuses
+//!
+//! - A missing or zero PID: returns `null` without spawning anything; spawn
+//!   failures are ignored.
 
 use serde_json::Value;
 
 use crate::dev_log;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let PID =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)
+
 			as u32;
 
 	if PID == 0 {

@@ -27,6 +27,7 @@ pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
 
 /// The names the registry declares.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+
 	let Path = Root.join(REGISTRY);
 
 	let Text = match std::fs::read_to_string(&Path) {
@@ -66,6 +67,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 /// The names Mountain emits, read from the calls.
 pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
+
 	let Files =
 		crate::Protocol::Feature::Files(&Root.join("Configuration/Source"));
 
@@ -98,6 +100,7 @@ pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 /// The emitted names the registry does not declare, and the reverse.
 pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
+
 	let Declared = Declared(Root)?;
 
 	let Emitted = Emitted(Root)?;
@@ -111,10 +114,12 @@ pub fn Missing(Root:&Path) -> Result<(Vec<String>, Vec<String>), Vec<String>> {
 
 /// The emitted names a walk collects.
 struct Collector<'a> {
+
 	Names:&'a mut BTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
+
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		let Literal = match (Node.method == "emit", Node.args.first()) {
 			(true, Some(syn::Expr::Lit(Each))) => {

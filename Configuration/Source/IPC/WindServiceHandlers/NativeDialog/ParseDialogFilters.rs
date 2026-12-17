@@ -1,13 +1,22 @@
-//! Parse `options.filters` from a VS Code `showOpenDialog` call into the
-//! `DialogFilter` shape the Tauri dialog plugin accepts. Silently skips
-//! malformed or empty entries - the user still gets the picker, just
-//! without the filter hint.
+//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters
+//!
+//! ## What this is
+//!
+//! Parses `options.filters` from a VS Code `showOpenDialog` call into the
+//! `DialogFilter` shape the Tauri dialog plugin accepts (name defaults to
+//! `"Files"`).
+//!
+//! ## What it refuses
+//!
+//! - Malformed or empty filter entries: skipped silently; the picker still
+//!   opens without the filter hint.
 
 use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::NativeDialog::DialogFilter::DialogFilter;
 
 pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
+
 	M!(Options
 		|> Key("filters")
 		|> Listed

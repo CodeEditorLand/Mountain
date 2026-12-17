@@ -1,4 +1,15 @@
-//! Reads, mutates, and writes back RecentlyOpened.json atomically.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Mutate
+//!
+//! ## What this is
+//!
+//! Reads, mutates and writes back `RecentlyOpened.json`, ensuring the
+//! `workspaces` and `files` arrays exist and creating the parent directory
+//! before writing pretty-printed JSON.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: unreadable or malformed files start from an empty map and
+//!   write/serialisation failures are ignored.
 
 use serde_json::{Value, json};
 

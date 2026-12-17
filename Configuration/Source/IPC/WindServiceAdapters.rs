@@ -1,14 +1,19 @@
-//! # Wind service adapters
+//! # Mountain::IPC::WindServiceAdapters: Mountain → Wind bridge
 //!
-//! Mountain → Wind bridge: takes Mountain's sandbox config
-//! and runtime providers, exposes them in Wind's expected
-//! shape (`WindDesktopConfiguration::Struct`,
-//! `WindFileService::Struct`, `WindStorageService::Struct`,
-//! `WindConfigurationService::Struct`,
-//! `WindEnvironmentService::Struct`). The
-//! `WindServiceAdapter::Struct` factory holds the runtime
-//! handle and produces the per-domain wrappers on demand.
+//! ## What this is
 //!
+//! Takes Mountain's sandbox config and runtime providers and exposes them in
+//! Wind's expected shape (`WindDesktopConfiguration`, `WindFileService`,
+//! `WindStorageService`, `WindConfigurationService`, `WindEnvironmentService`);
+//! the `WindServiceAdapter` factory holds the runtime handle and produces
+//! per-domain wrappers on demand. Siblings: `FileToDiff`,
+//! `FileToOpenOrCreate`, `FilesToWait`, `Logger`, `MountainSandboxConfiguration`,
+//! `OSInfo` and `Profiles`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   adapter.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
