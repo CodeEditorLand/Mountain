@@ -13,7 +13,7 @@
 use serde_json;
 
 /// Validates language feature request parameters.
-pub(super) fn validate_language_feature_request(
+pub(super) fn ValidateLanguageFeatureRequest(
 	request_type:&str,
 
 	uri:&str,

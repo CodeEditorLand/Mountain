@@ -16,14 +16,14 @@ use tauri::{AppHandle, Wry};
 use url::Url;
 
 use super::{
-	InvokeProvider::invoke_provider,
-	Validation::validate_language_feature_request,
+	InvokeProvider::InvokeProvider,
+	Validation::ValidateLanguageFeatureRequest,
 };
 use crate::dev_log;
 
 /// Implementation of code actions command - called by the command wrapper in
 /// the parent module.
-pub(super) async fn provide_code_actions_impl(
+pub(super) async fn ProvideCodeActionsImpl(
 	application_handle:AppHandle<Wry>,
 
 	uri:String,
@@ -39,12 +39,12 @@ pub(super) async fn provide_code_actions_impl(
 		position
 	);
 
-	validate_language_feature_request("code_actions", &uri, &position)?;
+	ValidateLanguageFeatureRequest("code_actions", &uri, &position)?;
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
 	// Position is passed as RangeOrSelectionDTO (raw Value) per trait signature
-	invoke_provider(application_handle, |provider| {
+	InvokeProvider(application_handle, |provider| {
 		async move {
 			let result = provider
 				.ProvideCodeActions(

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Tauri command `MountainProvideDefinition` (go-to-definition): delegates to
-//! `LanguageFeature::Definition::provide_definition_impl` with the URI and
+//! `LanguageFeature::Definition::ProvideDefinitionImpl` with the URI and
 //! position.
 //!
 //! ## What it refuses
@@ -31,5 +31,5 @@ pub async fn MountainProvideDefinition(
 		position
 	);
 
-	Definition::provide_definition_impl(application_handle, uri, position).await
+	Definition::ProvideDefinitionImpl(application_handle, uri, position).await
 }

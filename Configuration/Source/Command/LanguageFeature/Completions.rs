@@ -22,14 +22,14 @@ use tauri::{AppHandle, Wry};
 use url::Url;
 
 use super::{
-	InvokeProvider::invoke_provider,
-	Validation::validate_language_feature_request,
+	InvokeProvider::InvokeProvider,
+	Validation::ValidateLanguageFeatureRequest,
 };
 use crate::dev_log;
 
 /// Implementation of completions command - called by the command wrapper in the
 /// parent module.
-pub(super) async fn provide_completions_impl(
+pub(super) async fn ProvideCompletionsImpl(
 	application_handle:AppHandle<Wry>,
 
 	uri:String,
@@ -45,7 +45,7 @@ pub(super) async fn provide_completions_impl(
 		position
 	);
 
-	validate_language_feature_request("completions", &uri, &position)?;
+	ValidateLanguageFeatureRequest("completions", &uri, &position)?;
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
@@ -57,7 +57,7 @@ pub(super) async fn provide_completions_impl(
 		serde_json::from_value(context.clone())
 			.map_err(|error| format!("Failed to parse context: {}", error))?;
 
-	invoke_provider(application_handle, |provider| {
+	InvokeProvider(application_handle, |provider| {
 		async move {
 			// Cancellation token currently not used, pass None
 			let result = provider

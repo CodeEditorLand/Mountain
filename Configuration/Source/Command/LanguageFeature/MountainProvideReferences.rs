@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Tauri command `MountainProvideReferences`: finds all references to a symbol,
-//! delegating to `LanguageFeature::References::provide_references_impl`.
+//! delegating to `LanguageFeature::References::ProvideReferencesImpl`.
 //!
 //! ## What it refuses
 //!
@@ -32,7 +32,7 @@ pub async fn MountainProvideReferences(
 		position
 	);
 
-	References::provide_references_impl(
+	References::ProvideReferencesImpl(
 		application_handle,
 		uri,
 		position,

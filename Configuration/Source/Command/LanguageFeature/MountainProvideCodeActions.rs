@@ -4,7 +4,7 @@
 //!
 //! Tauri command `MountainProvideCodeActions`: quick fixes and refactorings
 //! for a code range, delegating to
-//! `LanguageFeature::CodeActions::provide_code_actions_impl`.
+//! `LanguageFeature::CodeActions::ProvideCodeActionsImpl`.
 //!
 //! ## What it refuses
 //!
@@ -33,7 +33,7 @@ pub async fn MountainProvideCodeActions(
 		position
 	);
 
-	CodeActions::provide_code_actions_impl(
+	CodeActions::ProvideCodeActionsImpl(
 		application_handle,
 		uri,
 		position,

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Tauri command `MountainProvideHover` (hover at cursor): delegates to
-//! `LanguageFeature::Hover::provide_hover_impl` with the URI and position.
+//! `LanguageFeature::Hover::ProvideHoverImpl` with the URI and position.
 //!
 //! ## What it refuses
 //!
@@ -30,5 +30,5 @@ pub async fn MountainProvideHover(
 		position
 	);
 
-	Hover::provide_hover_impl(application_handle, uri, position).await
+	Hover::ProvideHoverImpl(application_handle, uri, position).await
 }

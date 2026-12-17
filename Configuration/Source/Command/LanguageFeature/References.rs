@@ -19,14 +19,14 @@ use tauri::{AppHandle, Wry};
 use url::Url;
 
 use super::{
-	InvokeProvider::invoke_provider,
-	Validation::validate_language_feature_request,
+	InvokeProvider::InvokeProvider,
+	Validation::ValidateLanguageFeatureRequest,
 };
 use crate::dev_log;
 
 /// Implementation of references command - called by the command wrapper in the
 /// parent module.
-pub(super) async fn provide_references_impl(
+pub(super) async fn ProvideReferencesImpl(
 	application_handle:AppHandle<Wry>,
 
 	uri:String,
@@ -42,7 +42,7 @@ pub(super) async fn provide_references_impl(
 		position
 	);
 
-	validate_language_feature_request("references", &uri, &position)?;
+	ValidateLanguageFeatureRequest("references", &uri, &position)?;
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
@@ -51,7 +51,7 @@ pub(super) async fn provide_references_impl(
 			.map_err(|error| format!("Failed to parse position: {}", error))?;
 
 	// Context is passed as raw Value per trait signature
-	invoke_provider(application_handle, |provider| {
+	InvokeProvider(application_handle, |provider| {
 		async move {
 			let result = provider
 				.ProvideReferences(document_uri, position_dto, context.clone())

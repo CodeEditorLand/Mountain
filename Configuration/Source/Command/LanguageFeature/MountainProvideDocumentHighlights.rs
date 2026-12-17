@@ -4,7 +4,7 @@
 //!
 //! Tauri command `MountainProvideDocumentHighlights`: delegates symbol
 //! occurrences to
-//! `LanguageFeature::Highlights::provide_document_highlights_impl`.
+//! `LanguageFeature::Highlights::ProvideDocumentHighlightsImpl`.
 //!
 //! ## What it refuses
 //!
@@ -31,7 +31,7 @@ pub async fn MountainProvideDocumentHighlights(
 		position
 	);
 
-	Highlights::provide_document_highlights_impl(
+	Highlights::ProvideDocumentHighlightsImpl(
 		application_handle,
 		uri,
 		position,

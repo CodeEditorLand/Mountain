@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Tauri command `MountainProvideCompletions`: code-completion suggestions,
-//! delegating to `LanguageFeature::Completions::provide_completions_impl`.
+//! delegating to `LanguageFeature::Completions::ProvideCompletionsImpl`.
 //!
 //! ## What it refuses
 //!
@@ -32,7 +32,7 @@ pub async fn MountainProvideCompletions(
 		position
 	);
 
-	Completions::provide_completions_impl(
+	Completions::ProvideCompletionsImpl(
 		application_handle,
 		uri,
 		position,
