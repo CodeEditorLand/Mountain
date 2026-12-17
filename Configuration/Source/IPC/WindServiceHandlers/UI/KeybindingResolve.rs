@@ -34,7 +34,7 @@ use crate::{
 };
 
 fn SourceWeight(Rule:&Value) -> u32 {
-	match Rule.get("source").and_then(Value::as_str) {
+	match M!(Rule |> Key("source") |> Texted) {
 		Some("user") => 3,
 
 		Some(Source) if Source.starts_with("dynamic") => 2,
@@ -46,8 +46,7 @@ fn SourceWeight(Rule:&Value) -> u32 {
 }
 
 fn WhenSpecificity(Rule:&Value) -> u32 {
-	Rule.get("when")
-		.and_then(Value::as_str)
+	M!(Rule |> Key("when") |> Texted)
 		.and_then(|Clause| WhenClause::Parse(Clause).ok())
 		.map(|Expression| WhenClause::SpecificityOf(&Expression))
 		.unwrap_or(0)
@@ -58,18 +57,18 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let KeyExpression = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("keybinding:resolve requires a key expression".to_string())?;
+	let KeyExpression = M!(Arguments
+		|> First
+		|> Texted
+		|> Require("keybinding:resolve requires a key expression"))?;
 
 	let EmptyContext = json!({});
 
-	let Context = Arguments
-		.get(1)
-		.filter(|V| V.is_object())
-		.unwrap_or(&EmptyContext)
-		.clone();
+	let Context = M!(Arguments
+		|> Key(1)
+		|> Clone
+		|> Filtered(|V| V.is_object())
+		|> Or(EmptyContext));
 
 	let NormalizedInput = WhenClause::NormalizeKeyExpression(KeyExpression);
 
@@ -81,26 +80,28 @@ pub async fn Fn(
 		.await
 		.map_err(|Error| Error.to_string())?;
 
-	let Best = Rules
-		.as_array()
-		.map(|All| {
+	let Best = M!(Rules
+		|> Arrayed
+		|> Map(|All| {
 			All.iter()
 				.filter(|Rule| {
-					Rule.get("key").and_then(Value::as_str).is_some_and(|Key| {
-						WhenClause::NormalizeKeyExpression(Key)
-							== NormalizedInput
-					})
+					M!(Rule
+						|> Key("key")
+						|> Texted
+						|> Map(|Key| WhenClause::NormalizeKeyExpression(Key)
+							== NormalizedInput)
+						|> Default)
 				})
 				.filter(|Rule| {
 					WhenClause::EvaluateClause(
-						Rule.get("when").and_then(Value::as_str),
+						M!(Rule |> Key("when") |> Texted),
 						&Context,
 					)
 				})
 				.max_by_key(|Rule| (SourceWeight(Rule), WhenSpecificity(Rule)))
 				.cloned()
 		})
-		.unwrap_or(None);
+		|> Default);
 
 	Ok(Best.unwrap_or(Value::Null))
 }

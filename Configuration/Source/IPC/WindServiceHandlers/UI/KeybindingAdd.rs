@@ -16,7 +16,7 @@ pub async fn Fn(
 			|> First
 			|> Texted
 			|> Require("keybinding:add requires commandId")
-	)
+	)?
 	.to_owned();
 
 	let KeyExpression = M!(
@@ -24,7 +24,7 @@ pub async fn Fn(
 			|> Key(1)
 			|> Texted
 			|> Require("keybinding:add requires keybinding")
-	)
+	)?
 	.to_owned();
 
 	let When = M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned));
