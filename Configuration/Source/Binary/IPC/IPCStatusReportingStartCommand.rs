@@ -1,39 +1,14 @@
-//! # IPCStatusReportingStartCommand
+//! # Mountain::Binary::IPC::IPCStatusReportingStartCommand
 //!
-//! Starts periodic IPC status reporting.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainStartIPCStatusReporting`: starts periodic IPC status
+//! reporting with the default 60-second interval by delegating to
+//! `StatusReporter::Command::Start::Report`.
 //!
-//! ### Reporting Control
-//! - Start periodic status reporting
-//! - Configure reporting interval
-//! - Enable status monitoring
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Status reporting control endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::StatusReporter: Reporting logic
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Starts status monitoring
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Rate limit reporting intervals
-//! - Validate authorization before starting
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Periodic reporting has ongoing overhead
-//! - Default interval should be reasonable (60s)
+//! - Nothing locally: start failures propagate as strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

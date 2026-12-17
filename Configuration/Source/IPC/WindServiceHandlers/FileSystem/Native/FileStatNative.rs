@@ -1,8 +1,16 @@
-//! Wire method `file:stat`. Returns VS Code's `IStat` shape via
-//! `metadata_to_istat`. Uses `symlink_metadata` to avoid following
-//! symlinks (matches Electron behaviour). Noise from benign ENOENTs on
-//! known VS Code probe paths is squelched via `IsBenignEnoent` +
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileStatNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:stat`: returns VS Code's `IStat` shape via
+//! `metadata_to_istat` using `symlink_metadata` (no symlink following, matching
+//! Electron); benign ENOENT probes are squelched via `IsBenignEnoent` +
 //! `DebugOnce`.
+//!
+//! ## What it refuses
+//!
+//! - Missing path: `"Missing file path"`; not-found and other stat failures:
+//!   distinct formatted errors ("resource not found" suffix for the classifier).
 
 use serde_json::Value;
 

@@ -1,5 +1,15 @@
-//! `Trait::Run` - submit an `Action::Struct` to the Echo
-//! work-stealing scheduler and block on the oneshot reply.
+//! # Mountain::RunTime::Execute::Run
+//!
+//! ## What this is
+//!
+//! `Trait::Run` for `ApplicationRunTime`: submits an `Action::Struct` to the
+//! Echo work-stealing scheduler at `Priority::Normal` and awaits the oneshot
+//! reply.
+//!
+//! ## What it refuses
+//!
+//! - A dropped result receiver: logs an error; a closed oneshot channel maps to
+//!   `Common::Enum::IPCError` ("Effect execution canceled").
 
 use std::sync::Arc;
 

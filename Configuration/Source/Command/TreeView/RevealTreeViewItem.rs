@@ -1,6 +1,15 @@
-//! Tauri command - focus / scroll-into-view a specific tree item.
-//! `Options` carries the LSP-shaped `select`, `focus`, `expand`
-//! booleans (matches `vscode.TreeView.reveal`).
+//! # Mountain::Command::TreeView::RevealTreeViewItem
+//!
+//! ## What this is
+//!
+//! Tauri command `RevealTreeViewItem`: focuses / scrolls to a specific tree item
+//! with LSP-shaped `Options` (`select`, `focus`, `expand`, matching
+//! `vscode.TreeView.reveal`) and returns `{success: true}`.
+//!
+//! ## What it refuses
+//!
+//! - Reveal failures: logged and returned as `"Failed to reveal tree item in
+//!   view '<id>': …"`.
 
 use std::sync::Arc;
 

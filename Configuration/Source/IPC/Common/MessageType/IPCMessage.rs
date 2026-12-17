@@ -1,7 +1,14 @@
-//! Standard IPC message: identifier, command name, JSON payload,
-//! creation timestamp, optional correlation ID, and a priority. Built
-//! through `new` and the `WithPayload` / `WithCorrelationID` /
-//! `WithPriority` builder shims.
+//! # Mountain::IPC::Common::MessageType::IPCMessage
+//!
+//! ## What this is
+//!
+//! Standard IPC message envelope: `Id`, `Command`, `Payload`, millisecond
+//! `Timestamp`, optional `CorrelationId` and `Priority`; built via `new` and the
+//! `WithPayload` / `WithCorrelationID` / `WithPriority` builder shims.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

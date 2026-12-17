@@ -1,5 +1,15 @@
-//! Forward a code-actions request to the registered provider. Currently
-//! returns an empty list pending the action-DTO mapping.
+//! # Mountain::RPC::CocoonService::Provider::ProvideCodeActions
+//!
+//! ## What this is
+//!
+//! Forwards a code-actions request to the registered provider via the
+//! cancellable `ProvideCodeActions` run with range and an empty-diagnostics
+//! context; currently always returns an empty list pending action-DTO mapping.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Code actions failed: …"`.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;

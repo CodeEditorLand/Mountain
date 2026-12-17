@@ -1,7 +1,15 @@
-//! Resolve the Node binary used to spawn Cocoon and cache for the life of
-//! the process. If everything fails returns `node` so `Command::new` still
-//! tries a bare PATH lookup at spawn time, matching legacy behaviour while
-//! logging the chain of misses.
+//! # Mountain::ProcessManagement::NodeResolver::ResolveNodeBinary
+//!
+//! ## What this is
+//!
+//! Resolves the Node binary used to spawn Cocoon and caches it in a `OnceLock`
+//! for the process lifetime; logs the resolved path/source/version and runs
+//! `CheckMinMajor`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: an unresolved chain falls back to bare `node` for a PATH
+//!   lookup at spawn time.
 
 use std::sync::OnceLock;
 

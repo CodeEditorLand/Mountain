@@ -1,7 +1,15 @@
-//! Write text to a file on disk. Counterpart to `TextfileRead`;
-//! does not touch the document registry. After a successful disk
-//! write, fires `$acceptModelSaved` to Cocoon so extensions
-//! receive `onDidSaveTextDocument` (T1.4).
+//! # Mountain::IPC::WindServiceHandlers::Model::TextfileWrite
+//!
+//! ## What this is
+//!
+//! Wire method `textFile:write`: writes text to disk without touching the
+//! document registry, then fires `$acceptModelSaved` to Cocoon from a spawned
+//! task so extensions receive `onDidSaveTextDocument`.
+//!
+//! ## What it refuses
+//!
+//! - Missing path: `"textFile:write requires path as first argument"`; write
+//!   failures: `"textFile:write failed: …"`; notification failures are logged.
 
 use std::sync::Arc;
 

@@ -1,6 +1,15 @@
-//! Active task execution registry keyed by a u64 run-ID generated at
-//! execution time.  Each entry stores the raw task definition JSON so
-//! `tasks:getTaskExecution` can return it without asking Cocoon again.
+//! # Mountain::ApplicationState::State::FeatureState::Tasks::TaskExecutionState
+//!
+//! ## What this is
+//!
+//! Active task execution registry keyed by a u64 run-ID from a monotonic
+//! atomic counter: `NextID`, `Insert`, `Get` and `Remove`, storing the raw task
+//! definition JSON so `tasks:getTaskExecution` can return it without asking
+//! Cocoon again.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown ids return `None`.
 
 use std::sync::{
 	Arc,

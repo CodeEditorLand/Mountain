@@ -1,5 +1,15 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCompletions
+//!
+//! ## What this is
+//!
 //! Provides completion items at a document position by invoking the matching
-//! `Completion` provider and deserialising the result to `CompletionListDTO`.
+//! `Completion` provider with `[handle, tagged URI, position, context,
+//! cancellation token]` and deserialising into `CompletionList::Struct`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: `Ok(None)`; deserialisation
+//!   failures: `Common::Enum::SerializationError`.
 
 use CommonLibrary::{
 	Error::Common,

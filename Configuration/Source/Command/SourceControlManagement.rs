@@ -1,41 +1,18 @@
-//! # SourceControlManagement (Tauri command surface)
+//! # Mountain::Command::SourceControlManagement: Tauri SCM commands
 //!
-//! Bridges SCM-viewlet UI requests from Sky to the
-//! `SourceControlManagementProvider` registry. Seven wire-bound
-//! commands, each in its own file (file name = Tauri command
-//! identifier per the Naming-Convention exception):
+//! ## What this is
 //!
-//! - `GetAllSourceControlManagementState` - full snapshot of every provider,
-//!   group, and resource.
-//! - `GetSCMResourceChanges` - per-provider resource list.
-//! - `ExecuteSCMCommand` - commit / push / pull / fetch via `git` subprocess
-//!   (shared `Git::Shared::RunGit` runner).
-//! - `GetSCMBranches` - branch picker data from `git branch -a`.
-//! - `CheckoutSCMBranch` - working-tree switch via `git checkout`.
-//! - `GetSCMCommitHistory` - Timeline-panel commit log via `git log`.
-//! - `StageSCMResource` - `git add` / `git restore --staged`.
+//! Bridges SCM-viewlet requests from Sky to the SCM provider registry via eight
+//! wire-bound commands: `CheckoutSCMBranch`, `ExecuteSCMCommand`,
+//! `GetAllSourceControlManagementState`, `GetSCMBranches`, `GetSCMCommitHistory`,
+//! `GetSCMResourceChanges`, `RepositoryCwd` and `StageSCMResource`; subprocess
+//! commands resolve their working directory through `RepositoryCwd` and surface
+//! git's stderr verbatim on non-zero exit.
 //!
-//! All subprocess commands resolve their working directory through
-//! `RepositoryCwd` (first workspace folder) and surface git's stderr
-//! verbatim on non-zero exit.
+//! ## What it refuses
 //!
-//! Errors propagate as `Result<Value, String>` for direct frontend
-//! display.
-//!
-//! VS Code reference:
-//! `vs/workbench/contrib/scm/common/scm.ts`,
-//! `vs/workbench/contrib/scm/browser/scmView.ts`,
-//! `vs/workbench/services/scm/common/scmService.ts`.
-//!
-//! ## Planned Work
-//!
-//! - Multi-root: pick the repository from the provider's rootUri instead of the
-//!   first workspace folder
-//! - Progress reporting and cancellation for long push/pull operations
-//! - Stash / merge / rebase operations
-//! - Diff viewing and resource decoration
-//! - SCM input-box interactions
-//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   command.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

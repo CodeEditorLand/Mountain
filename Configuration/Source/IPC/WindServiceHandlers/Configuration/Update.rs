@@ -1,4 +1,16 @@
-//! Wire method: `configuration:update`.
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Update
+//!
+//! ## What this is
+//!
+//! Wire method `configuration:update`: writes the value for a key to user
+//! settings via `UpdateConfigurationValue` and notifies Cocoon
+//! `configuration.change` with `{keys: [key]}` so
+//! `vscode.workspace.onDidChangeConfiguration` fires in extensions.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string key or missing value: error strings; provider failures:
+//!   `"Failed to update configuration: …"`; notification failure ignored.
 
 use std::sync::Arc;
 

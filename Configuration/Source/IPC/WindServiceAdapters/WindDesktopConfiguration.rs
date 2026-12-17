@@ -1,7 +1,16 @@
-//! Mirror of Wind's `IDesktopConfiguration` interface - the
-//! shape Sky deserialises on boot. Built by
-//! `WindServiceAdapter::convert_to_wind_configuration` from
-//! Mountain's sandbox config.
+//! # Mountain::IPC::WindServiceAdapters::WindDesktopConfiguration
+//!
+//! ## What this is
+//!
+//! Mirror of Wind's `IDesktopConfiguration` interface (the shape Sky
+//! deserialises on boot), built by
+//! `WindServiceAdapter::convert_to_wind_configuration` from Mountain's sandbox
+//! config: window/paths/level/platform fields plus files, profiles, loggers,
+//! policies and OS info.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 
