@@ -19,7 +19,7 @@ use crate::dev_log;
 /// Windows URI paths have a leading slash: `/C:/Users/...` → strip it.
 /// Unix paths start with `/` normally.
 pub fn Fn(Argument:&Value) -> Result<String, String> {
-	match Argument.as_str() {
+	match M!(Argument |> Str) {
 		Some(Path) => {
 			return Ok(normalize_uri_path(Path));
 		},
@@ -27,38 +27,32 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 		None => {},
 	}
 
-	match Argument.as_object() {
-		Some(Object) => {
-			match Object.get("fsPath").and_then(|V| V.as_str()) {
-				Some(FSPath) => {
-					if !FSPath.is_empty() {
-						return Ok(FSPath.to_string());
-					}
-				},
-
-				None => {},
+	match M!(Argument |> Key("fsPath") |> Texted) {
+		Some(FSPath) => {
+			if !FSPath.is_empty() {
+				return Ok(FSPath.to_string());
 			}
+		},
 
-			match Object.get("path").and_then(|V| V.as_str()) {
-				Some(Path) => {
-					if !Path.is_empty() {
-						return Ok(normalize_uri_path(Path));
-					}
-				},
+		None => {},
+	}
 
-				None => {},
+	match M!(Argument |> Key("path") |> Texted) {
+		Some(Path) => {
+			if !Path.is_empty() {
+				return Ok(normalize_uri_path(Path));
 			}
+		},
 
-			match Object.get("external").and_then(|V| V.as_str()) {
-				Some(External) => {
-					if External.starts_with("file://") {
-						let Stripped = External.trim_start_matches("file://");
+		None => {},
+	}
 
-						return Ok(normalize_uri_path(Stripped));
-					}
-				},
+	match M!(Argument |> Key("external") |> Texted) {
+		Some(External) => {
+			if External.starts_with("file://") {
+				let Stripped = External.trim_start_matches("file://");
 
-				None => {},
+				return Ok(normalize_uri_path(Stripped));
 			}
 		},
 

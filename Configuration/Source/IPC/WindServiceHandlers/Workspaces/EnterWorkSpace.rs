@@ -30,30 +30,26 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("workspaces", "workspaces:enterWorkspace");
 
-	let RawArg = Arguments.first().cloned().unwrap_or(Value::Null);
+	let RawArg = M!(Arguments |> First |> Clone |> Default);
 
 	let WorkSpacePath = match RawArg.as_object() {
 		Some(URIObj) => {
 			// Serialised `vscode.URI` - prefer the `path` field.
-			URIObj
-				.get("path")
-				.and_then(|V| V.as_str())
-				.map(str::to_string)
-				.or_else(|| {
+			M!(URIObj |> Key("path") |> Texted |> Map(str::to_string)).or_else(
+				|| {
 					// Sometimes the whole thing is `{ _formatted: "file:///..." }`
-					URIObj
-						.get("_formatted")
-						.and_then(|V| V.as_str())
+					M!(URIObj |> Key("_formatted") |> Texted)
 						.and_then(|S| url::Url::parse(S).ok())
 						.and_then(|U| U.to_file_path().ok())
 						.map(|P| P.to_string_lossy().into_owned())
-				})
+				},
+			)
 		},
 
 		None => {
 			// Plain string argument - may be a `file://...` URI or a raw POSIX
 			// path.
-			RawArg.as_str().map(|S| {
+			M!(RawArg |> Str).map(|S| {
 				if S.starts_with("file://") {
 					url::Url::parse(S)
 						.ok()
@@ -79,68 +75,66 @@ pub async fn Fn(
 					match Parsed {
 						Ok(Workspace) => {
 							let Folders:Vec<WorkSpaceFolderStateDTO> = M!(Workspace
-									.get("folders")
-									.and_then(|V| V.as_array())
-									.map(|Array| {
-										Array
-											.iter()
-											.enumerate()
-											.filter_map(|(Index, Entry)| {
-												let FolderPath = Entry
-													.get("path")
-													.and_then(|V| V.as_str())?;
+								|> Key("folders")
+								|> Listed
+								|> Map(|Array| {
+									Array
+										.iter()
+										.enumerate()
+										.filter_map(|(Index, Entry)| {
+											let FolderPath = M!(Entry
+												|> Key("path")
+												|> Texted)?;
 
-												// Resolve relative paths
-												// against the directory that
-												// contains the .code-workspace
-												// file.
-												let Resolved =
-													if std::path::Path::new(
+											// Resolve relative paths
+											// against the directory that
+											// contains the .code-workspace
+											// file.
+											let Resolved =
+												if std::path::Path::new(
+													FolderPath,
+												)
+												.is_absolute()
+
+												{
+													std::path::PathBuf::from(
 														FolderPath,
 													)
-													.is_absolute()
-
-													{
-														std::path::PathBuf::from(
-															FolderPath,
+												} else {
+													FilePathBuf
+														.parent()
+														.unwrap_or_else(
+															|| {
+																std::path::Path::new(
+																	"/",
+																)
+															},
 														)
-													} else {
-														FilePathBuf
-															.parent()
-															.unwrap_or_else(
-																|| {
-																	std::path::Path::new(
-																"/",
-															)
-																},
-															)
-															.join(FolderPath)
-													};
+														.join(FolderPath)
+												};
 
-												let URIStr = format!(
-													"file://{}",
+											let URIStr = format!(
+												"file://{}",
 
-													Resolved.to_string_lossy()
-												);
+												Resolved.to_string_lossy()
+											);
 
-												let URI =
-													url::Url::parse(&URIStr)
-														.ok()?;
+											let URI =
+												url::Url::parse(&URIStr)
+													.ok()?;
 
-												let Name = Entry
-													.get("name")
-													.and_then(|V| V.as_str())
-													.unwrap_or("")
+											let Name =
+												M!(Texted(Entry, "name", ""))
 													.to_string();
 
-												WorkSpaceFolderStateDTO::New(
-													URI, Name, Index,
-												)
-												.ok()
-											})
-											.collect()
-									})
-									|> Default);
+											WorkSpaceFolderStateDTO::New(
+												URI, Name, Index,
+											)
+											.ok()
+										})
+										.collect()
+								})
+								|> Default);
 
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,

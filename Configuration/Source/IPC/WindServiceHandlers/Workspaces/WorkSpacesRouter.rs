@@ -89,11 +89,7 @@ pub(crate) async fn route(
 					{
 						Some(Workspaces) => {
 							Workspaces.retain(|Entry| {
-								Entry
-									.get("uri")
-									.and_then(|V| V.as_str())
-									.unwrap_or("")
-									!= URI
+								M!(Texted(Entry, "uri", "")) != URI
 							});
 						},
 
@@ -103,11 +99,7 @@ pub(crate) async fn route(
 					match List.get_mut("files").and_then(|V| V.as_array_mut()) {
 						Some(Files) => {
 							Files.retain(|Entry| {
-								Entry
-									.get("uri")
-									.and_then(|V| V.as_str())
-									.unwrap_or("")
-									!= URI
+								M!(Texted(Entry, "uri", "")) != URI
 							});
 						},
 
@@ -124,11 +116,13 @@ pub(crate) async fn route(
 
 			// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
 			// ...]`.
-			let Entries:Vec<Value> = M!(Arguments
-				.first()
-				.and_then(|V| V.as_array())
-				.cloned()
-				|> Default);
+			let Entries:Vec<Value> = M!(
+				Arguments
+					|> First
+					|> Listed
+					|> Map(|V| V.clone())
+					|> Default
+			);
 
 			if !Entries.is_empty() {
 				MutateRecentlyOpened(|List| {
@@ -149,32 +143,29 @@ pub(crate) async fn route(
 					let mut MergedFiles = Files;
 
 					for Entry in Entries {
-						let Folder =
-							Entry.get("folderUri").cloned().or_else(|| {
-								Entry
-									.get("workspace")
-									.and_then(|W| W.get("configPath").cloned())
-							});
+						let Folder = M!(
+							Entry
+								|> Key("folderUri")
+								|> Clone
+								|> Or_Else(|| M!(Entry
+									|> Key("workspace")
+									|> Child("configPath")
+									|> Clone))
+						);
 
-						let File = Entry.get("fileUri").cloned();
+						let File = M!(Entry |> Key("fileUri") |> Clone);
 
 						match Folder.and_then(|V| v_str(&V)) {
 							Some(FolderURI) => {
 								MergedWorkSpaces.retain(|E| {
-									E.get("uri")
-										.and_then(|V| V.as_str())
-										.unwrap_or("")
-										!= FolderURI
+									M!(Texted(E, "uri", "")) != FolderURI
 								});
 
 								let mut Item = serde_json::Map::new();
 
 								Item.insert("uri".into(), json!(FolderURI));
 
-								match Entry
-									.get("label")
-									.and_then(|V| V.as_str())
-								{
+								match M!(Entry |> Key("label") |> Texted) {
 									Some(Label) => {
 										Item.insert(
 											"label".into(),
@@ -194,10 +185,7 @@ pub(crate) async fn route(
 						match File.and_then(|V| v_str(&V)) {
 							Some(FileURI) => {
 								MergedFiles.retain(|E| {
-									E.get("uri")
-										.and_then(|V| V.as_str())
-										.unwrap_or("")
-										!= FileURI
+									M!(Texted(E, "uri", "")) != FileURI
 								});
 
 								let mut Item = serde_json::Map::new();

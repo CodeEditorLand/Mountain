@@ -11,16 +11,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
+	let Options = M!(Arguments |> First |> Clone |> Default);
 
-	let Title = Options
-		.get("title")
-		.and_then(Value::as_str)
-		.unwrap_or("Save")
-		.to_string();
+	let Title = M!(Texted(Options, "title", "Save")).to_string();
 
-	let DefaultPath =
-		Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
+	let DefaultPath = M!(Options |> Key("defaultPath") |> Texted |> Map(str::to_string));
 
 	let Handle = ApplicationHandle.clone();
 

@@ -122,19 +122,15 @@ fn CreateProviderEffect(
 	ProviderKind:ProviderType::Enum,
 ) -> Option<Result<MappedEffect, String>> {
 	// Defer registration into the async effect so we clone once here.
-	let id_need = Parameters
-		.get("handle")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let id_need = M!(Texted(Parameters, "handle", "")).to_string();
 
 	let selector_need =
-		Parameters.get("language_selector").cloned().unwrap_or(Value::Null);
+		M!(Parameters |> Key("language_selector") |> Clone |> Null);
 
 	let extension_id_need =
-		Parameters.get("extension_id").cloned().unwrap_or(Value::Null);
+		M!(Parameters |> Key("extension_id") |> Clone |> Null);
 
-	let options_need = Parameters.get("options").cloned();
+	let options_need = M!(Parameters |> Key("options") |> Clone);
 
 	effect!(run_time, {
 		let provider:Arc<dyn Registry::Trait> = run_time.Environment.Require();

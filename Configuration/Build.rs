@@ -106,11 +106,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Backplane::Environment::Emit_PostHog(&mut Directives, &Environment);
 
-	Directives.Validate()?;
-
-	for Line in Directives.Lines() {
-		println!("{Line}");
-	}
+	Directives.Emit()?;
 
 	Ensure_Extensions_Manifest();
 

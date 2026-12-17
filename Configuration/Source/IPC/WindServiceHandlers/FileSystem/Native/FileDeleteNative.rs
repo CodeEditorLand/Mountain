@@ -13,12 +13,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
-	let Recursive = Arguments
-		.get(1)
-		.and_then(|V| V.as_object())
-		.and_then(|O| O.get("recursive"))
-		.and_then(|V| V.as_bool())
-		.unwrap_or(false);
+	let Recursive = M!(
+		Arguments
+			|> Key(1)
+			|> Objected
+			|> Child("recursive")
+			|> Flagged
+			|> Default
+	);
 
 	let PathBuf = std::path::Path::new(&Path);
 

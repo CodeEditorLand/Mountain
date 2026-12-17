@@ -14,9 +14,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Path = Arguments.first().and_then(|V| V.as_str()).ok_or_else(|| {
-		"textFile:read requires path as first argument".to_string()
-	})?;
+	let Path = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("textFile:read requires path as first argument")
+	)?;
 
 	tokio::fs::read_to_string(Path)
 		.await

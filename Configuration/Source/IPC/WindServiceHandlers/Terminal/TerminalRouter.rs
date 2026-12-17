@@ -402,11 +402,7 @@ pub(crate) async fn route(
 
 			let PropID = arg_u64(&Arguments, 1);
 
-			let PropValue = Arguments
-				.get(2)
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let PropValue = M!(Arguments |> Key(2) |> Texted |> Default).to_string();
 
 			if TermID == 0 || PropValue.is_empty() {
 				Some(Ok(Value::Null))
@@ -504,11 +500,7 @@ pub(crate) async fn route(
 			dev_log!(
 				"terminal",
 				"localPty:reviveTerminalProcesses count={}",
-				Arguments
-					.first()
-					.and_then(|V| V.as_array())
-					.map(|A| A.len())
-					.unwrap_or(0)
+				M!(Arguments |> First |> Listed |> Map(|A| A.len()) |> Default)
 			);
 
 			Some(ReviveTerminalProcesses(RunTime.clone(), Arguments).await)
@@ -570,7 +562,7 @@ pub(crate) async fn route(
 		// switches terminal tabs. Notifies Cocoon so that
 		// `vscode.window.activeTerminal` reflects the focused terminal.
 		"localPty:setActive" => {
-			let TermID = Arguments.first().and_then(Value::as_i64);
+			let TermID = M!(Arguments |> First |> Signed);
 
 			let Payload = match TermID {
 				Some(ID) => serde_json::json!({ "id": ID }),
@@ -594,7 +586,7 @@ pub(crate) async fn route(
 		// and `onDidChangeTerminalShellIntegration` fires.
 		"localPty:setShellIntegrationActive" => {
 			let TermID =
-				Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
+				M!(Arguments |> First |> Signed |> Default) as u64;
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
@@ -631,13 +623,9 @@ pub(crate) async fn route(
 		// shellIntegration.cwd` reflects the shell's current directory.
 		"localPty:setCwd" => {
 			let TermID =
-				Arguments.first().and_then(Value::as_i64).unwrap_or(0) as u64;
+				M!(Arguments |> First |> Signed |> Default) as u64;
 
-			let Cwd = Arguments
-				.get(1)
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let Cwd = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
 
 			if !Cwd.is_empty() {
 				// Persist CWD in ApplicationState. Lock, update, drop
@@ -692,22 +680,11 @@ pub(crate) async fn route(
 
 			let Payload = arg_val(&Arguments, 0);
 
-			let Answer = Payload
-				.get("answer")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let Answer = M!(Texted(Payload, "answer", "")).to_string();
 
-			let MatchStr = Payload
-				.get("match")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let MatchStr = M!(Texted(Payload, "match", "")).to_string();
 
-			let UseCustom = Payload
-				.get("useCustomAnswer")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let UseCustom = M!(Flagged(Payload, "useCustomAnswer", false));
 
 			if !Answer.is_empty() && !MatchStr.is_empty() {
 				RunTime

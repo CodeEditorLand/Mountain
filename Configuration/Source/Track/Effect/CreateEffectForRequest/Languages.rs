@@ -60,12 +60,12 @@ pub fn CreateEffect<R:Runtime>(
 					};
 
 					let Languages =
-						Contributes.get("languages").and_then(Value::as_array);
+						M!(Contributes |> Key("languages") |> Listed);
 
 					let Some(Languages) = Languages else { continue };
 
 					for Entry in Languages {
-						let ID = match Entry.get("id").and_then(Value::as_str) {
+						let ID = match M!(Entry |> Key("id") |> Texted) {
 							Some(id) if !id.is_empty() => id.to_string(),
 							_ => continue,
 						};
@@ -140,12 +140,12 @@ pub fn CreateEffect<R:Runtime>(
 
 						merge_array(Existing, "mimetypes", Entry);
 
-						if Existing
-							.get("configuration")
-							.map(Value::is_null)
-							.unwrap_or(true)
+						if M!(Existing
+							|> Key("configuration")
+							|> Map(Value::is_null)
+							|> Or(true))
 						{
-							match Entry.get("configuration") {
+							match M!(Entry |> Key("configuration")) {
 								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),

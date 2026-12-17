@@ -54,26 +54,20 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload = array_unwrap(&Parameters);
 
-				let Message = Payload
-					.get("message")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let Message = M!(Texted(Payload, "message", "")).to_string();
 
-				let Level = Payload
-					.get("level")
-					.and_then(Value::as_str)
-					.unwrap_or("info")
-					.to_string();
+				let Level = M!(Texted(Payload, "level", "info")).to_string();
 
 				let Items = M!(Payload
-					.get("items")
-					.and_then(Value::as_array)
-					.cloned()
+					|> Key("items")
+					|> Listed
+					|> Map(|A| A.clone())
 					|> Default);
 
-				let Options =
-					Payload.get("options").cloned().unwrap_or(json!({}));
+				let Options = M!(Payload
+					|> Key("options")
+					|> Clone
+					|> Or(json!({})));
 
 				if Items.is_empty() {
 					// Fire-and-forget: no action buttons needed.

@@ -61,11 +61,7 @@ pub fn CreateEffect<R:Runtime>(
 		// request by `request_seq`. Payload: `{ sessionID, message }`.
 		"debug.dap-response" => {
 			effect!(run_time, {
-				let session_id = Parameters
-					.get("sessionId")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let session_id = M!(Texted(Parameters, "sessionId", "")).to_string();
 
 				if session_id.is_empty() {
 					return Err("debug.dap-response: missing 'sessionId' \
@@ -74,7 +70,7 @@ pub fn CreateEffect<R:Runtime>(
 				}
 
 				let message =
-					Parameters.get("message").cloned().unwrap_or(Value::Null);
+					M!(Parameters |> Key("message") |> Clone |> Null);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",

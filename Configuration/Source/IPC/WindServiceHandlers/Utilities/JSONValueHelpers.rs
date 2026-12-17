@@ -7,37 +7,17 @@
 use serde_json::Value;
 
 pub fn Fn(Value:&Value) -> Option<String> {
-	match Value.as_str() {
-		Some(s) => {
-			return Some(s.to_string());
-		},
-
-		None => {},
-	}
-
-	match Value.as_object() {
-		Some(Object) => {
-			match Object.get("external").and_then(|V| V.as_str()) {
-				Some(s) => {
-					return Some(s.to_string());
-				},
-
-				None => {},
-			}
-
-			match Object.get("path").and_then(|V| V.as_str()) {
-				Some(s) => {
-					return Some(s.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	None
+	M!(Value
+		|> Str
+		|> Map(str::to_string)
+		|> Or_Else(|| M!(Value
+			|> Key("external")
+			|> Texted
+			|> Map(str::to_string)))
+		|> Or_Else(|| M!(Value
+			|> Key("path")
+			|> Texted
+			|> Map(str::to_string))))
 }
 
 pub fn arg_str(args:&[Value], n:usize) -> &str { M!(Texted(args, n, "")) }

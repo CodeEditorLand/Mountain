@@ -56,14 +56,17 @@ pub async fn Fn(
 
 	let IsMultiple = Properties.iter().any(|P| P == "multiSelections");
 
-	let Title = Options
-		.get("title")
-		.and_then(Value::as_str)
-		.unwrap_or(if IsFolder { "Open Folder" } else { "Open File" })
-		.to_string();
+	let Title = M!(
+		Texted(
+			Options,
+			"title",
+			if IsFolder { "Open Folder" } else { "Open File" }
+		)
+	)
+	.to_string();
 
 	let DefaultPath =
-		Options.get("defaultPath").and_then(Value::as_str).map(str::to_string);
+		M!(Options |> Key("defaultPath") |> Texted |> Map(str::to_string));
 
 	let Filters = ParseDialogFilters(&Options);
 

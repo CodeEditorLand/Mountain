@@ -166,26 +166,23 @@ pub fn CreateEffect<R:Runtime>(
 				let Payload = array_unwrap(&Parameters);
 
 				let Additions:Vec<(String, String)> = M!(Payload
-					.get("additions")
-					.and_then(Value::as_array)
-					.map(|Array| {
+					|> Key("additions")
+					|> Listed
+					|> Map(|Array| {
 						Array
 							.iter()
 							.filter_map(|Entry| {
-								let URI = Entry
-									.get("uri")
-									.and_then(|U| {
-										U.get("value")
-											.and_then(Value::as_str)
-											.or_else(|| U.as_str())
-									})
-									.map(str::to_string)?;
+								let URI = M!(Entry
+									|> Key("uri")
+									|> Map(|U| U
+										.get("value")
+										.and_then(Value::as_str)
+										.or_else(|| U.as_str())
+										.map(str::to_string))
+									|> Default)?;
 
-								let Name = Entry
-									.get("name")
-									.and_then(Value::as_str)
-									.unwrap_or("")
-									.to_string();
+								let Name =
+									M!(Texted(Entry, "name", "")).to_string();
 
 								Some((URI, Name))
 							})
@@ -194,20 +191,20 @@ pub fn CreateEffect<R:Runtime>(
 					|> Default);
 
 				let Removals:Vec<String> = M!(Payload
-					.get("removals")
-					.and_then(Value::as_array)
-					.map(|Array| {
+					|> Key("removals")
+					|> Listed
+					|> Map(|Array| {
 						Array
 							.iter()
 							.filter_map(|Entry| {
-								Entry
-									.get("uri")
-									.and_then(|U| {
-										U.get("value")
-											.and_then(Value::as_str)
-											.or_else(|| U.as_str())
-									})
-									.map(str::to_string)
+								M!(Entry
+									|> Key("uri")
+									|> Map(|U| U
+										.get("value")
+										.and_then(Value::as_str)
+										.or_else(|| U.as_str())
+										.map(str::to_string))
+									|> Default)
 							})
 							.collect()
 					})

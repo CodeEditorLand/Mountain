@@ -101,13 +101,18 @@ pub async fn Fn(
 			.Markers
 			.SourceControlManagementProviders
 			.scan::<u32, ()>(.., |Handle, Dto| {
-				let RootURIStr = Dto
-					.RootURI
-					.as_ref()
-					.and_then(|V| V.get("external").or_else(|| V.get("path")))
-					.and_then(serde_json::Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let RootURIStr = M!(
+					Dto.RootURI
+						.as_ref()
+						|> Child("external")
+						|> Clone
+						|> Or_Else(|| M!(Dto.RootURI
+							.as_ref()
+							|> Child("path")
+							|> Clone))
+						|> Map(|V| V.as_str().unwrap_or("").to_string())
+						|> Default
+				);
 
 				let SCMID = if Dto.Identifier.is_empty() {
 					"git".to_string()

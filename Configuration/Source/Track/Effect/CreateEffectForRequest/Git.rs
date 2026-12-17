@@ -32,9 +32,9 @@ pub fn CreateEffect<R:Runtime>(
 				let (Args, WorkingDir) = match Parameters.as_object() {
 					Some(Object) => {
 						let ArgsVec:Vec<String> = M!(Object
-							.get("args")
-							.and_then(Value::as_array)
-							.map(|Array| {
+							|> Key("args")
+							|> Listed
+							|> Map(|Array| {
 								Array
 									.iter()
 									.filter_map(|V| {
@@ -45,10 +45,13 @@ pub fn CreateEffect<R:Runtime>(
 							|> Default);
 
 						let RepoPath = M!(Object
-							.get("repository")
-							.or_else(|| Object.get("cwd"))
-							.and_then(Value::as_str)
-							.map(str::to_string)
+							|> Key("repository")
+							|> Texted
+							|> Map(str::to_string)
+							|> Or_Else(|| M!(Object
+								|> Key("cwd")
+								|> Texted
+								|> Map(str::to_string)))
 							|> Default);
 
 						(ArgsVec, RepoPath)
@@ -56,9 +59,9 @@ pub fn CreateEffect<R:Runtime>(
 
 					None => {
 						let ArgsVec:Vec<String> = M!(Parameters
-							.get(0)
-							.and_then(Value::as_array)
-							.map(|Array| {
+							|> Key(0)
+							|> Listed
+							|> Map(|Array| {
 								Array
 									.iter()
 									.filter_map(|V| {
@@ -69,9 +72,9 @@ pub fn CreateEffect<R:Runtime>(
 							|> Default);
 
 						let RepoPath = M!(Parameters
-							.get(1)
-							.and_then(Value::as_str)
-							.map(str::to_string)
+							|> Key(1)
+							|> Texted
+							|> Map(str::to_string)
 							|> Default);
 
 						(ArgsVec, RepoPath)

@@ -12,26 +12,21 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Options =
-		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
+	let Options = M!(Arguments |> Key(0) |> Clone |> Default);
 
-	let Message = Options
-		.get("message")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Message = M!(Texted(Options, "message", "")).to_string();
 
-	let Detail =
-		Options.get("detail").and_then(Value::as_str).map(str::to_string);
+	let Detail = M!(Options |> Key("detail") |> Texted |> Map(str::to_string));
 
-	let DialogType = M!(Options
-		.get("type")
-		.and_then(Value::as_str)
-		.map(|S| S.to_lowercase())
-		|> Default);
+	let DialogType = M!(
+		Options
+			|> Key("type")
+			|> Texted
+			|> Map(|S| S.to_lowercase())
+			|> Default
+	);
 
-	let Title =
-		Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+	let Title = M!(Texted(Options, "title", "")).to_string();
 
 	let Kind = match DialogType.as_str() {
 		"warning" | "warn" => MessageDialogKind::Warning,

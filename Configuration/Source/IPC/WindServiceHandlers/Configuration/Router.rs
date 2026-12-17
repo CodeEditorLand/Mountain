@@ -75,7 +75,7 @@ pub(crate) async fn route(
 		"configuration:inspect" => {
 			dev_log!("config", "configuration:inspect");
 
-			let Key = Arguments.get(0).and_then(|v| v.as_str()).unwrap_or("");
+			let Key = M!(Arguments |> Key(0) |> Texted |> Default);
 
 			let Inspector:Arc<dyn Configuration::Inspector::Trait> =
 				RunTime.Environment.Require();

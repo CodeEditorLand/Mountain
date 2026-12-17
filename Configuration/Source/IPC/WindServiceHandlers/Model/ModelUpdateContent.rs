@@ -38,17 +38,21 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("model:updateContent requires uri".to_string())?
-		.to_owned();
+	let URI = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("model:updateContent requires uri")
+	)
+	.to_owned();
 
-	let NewContent = Arguments
-		.get(1)
-		.and_then(|V| V.as_str())
-		.ok_or("model:updateContent requires content".to_string())?
-		.to_owned();
+	let NewContent = M!(
+		Arguments
+			|> Key(1)
+			|> Texted
+			|> Require("model:updateContent requires content")
+	)
+	.to_owned();
 
 	let (NewVersion, LanguageID, IsDirty) = match RunTime
 		.Environment

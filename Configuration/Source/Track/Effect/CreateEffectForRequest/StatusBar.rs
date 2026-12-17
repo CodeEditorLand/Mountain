@@ -64,21 +64,21 @@ pub fn CreateEffect<R:Runtime>(
 
 				let text = obj_str(&Parameters, "text").to_string();
 
-				let tooltip = Parameters.get("tooltip").cloned();
+				let tooltip = M!(Parameters |> Key("tooltip") |> Clone);
 
-				let command = Parameters.get("command").cloned();
+				let command = M!(Parameters |> Key("command") |> Clone);
 
-				let color = Parameters.get("color").cloned();
+				let color = M!(Parameters |> Key("color") |> Clone);
 
 				let background_color =
-					Parameters.get("backgroundColor").cloned();
+					M!(Parameters |> Key("backgroundColor") |> Clone);
 
 				let is_aligned_left = obj_bool(&Parameters, "alignLeft");
 
 				let priority = obj_f64(&Parameters, "priority");
 
 				let accessibility =
-					Parameters.get("accessibilityInformation").cloned();
+					M!(Parameters |> Key("accessibilityInformation") |> Clone);
 
 				let entry = Struct {
 					EntryIdentifier:entry_id.to_string(),

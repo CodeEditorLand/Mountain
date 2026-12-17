@@ -15,10 +15,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("model:get requires uri".to_string())?;
+	let URI = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("model:get requires uri")
+	)?;
 
 	match RunTime.Environment.ApplicationState.Feature.Documents.Get(URI) {
 		None => Ok(Value::Null),

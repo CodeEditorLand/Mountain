@@ -14,10 +14,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("decorations:get requires uri".to_string())?;
+	let URI = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("decorations:get requires uri")
+	)?;
 
 	match RunTime
 		.Environment

@@ -14,13 +14,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Path = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or_else(|| {
-			"textFile:write requires path as first argument".to_string()
-		})?
-		.to_string();
+	let Path = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("textFile:write requires path as first argument")
+	)
+	.to_string();
 
 	let Content = M!(Texted(Arguments, 1, "")).to_string();
 

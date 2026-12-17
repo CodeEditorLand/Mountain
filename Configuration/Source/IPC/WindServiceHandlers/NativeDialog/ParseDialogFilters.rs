@@ -9,18 +9,18 @@ use crate::IPC::WindServiceHandlers::NativeDialog::DialogFilter::DialogFilter;
 
 pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
 	M!(Options
-		.get("filters")
-		.and_then(Value::as_array)
-		.map(|Array| {
+		|> Key("filters")
+		|> Listed
+		|> Map(|Array| {
 			Array
 				.iter()
 				.filter_map(|Entry| {
 					let Name = M!(Texted(Entry, "name", "Files")).to_string();
 
 					let Extensions:Vec<String> = M!(Entry
-						.get("extensions")
-						.and_then(Value::as_array)
-						.map(|List| {
+						|> Key("extensions")
+						|> Listed
+						|> Map(|List| {
 							List.iter()
 								.filter_map(|V| V.as_str().map(str::to_string))
 								.collect()

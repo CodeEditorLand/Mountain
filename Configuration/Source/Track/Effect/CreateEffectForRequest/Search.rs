@@ -94,23 +94,19 @@ pub fn CreateEffect<R:Runtime>(
 					return Ok(json!([]));
 				}
 
-				let Exclude =
-					Options.get("exclude").cloned().filter(|V| !V.is_null());
+				let Exclude = M!(Options
+					|> Key("exclude")
+					|> Clone
+					|> Filtered(|V| !V.is_null()));
 
-				let MaxResults = Options
-					.get("maxResults")
-					.and_then(Value::as_u64)
-					.map(|N| N as usize);
+				let MaxResults = M!(Options
+					|> Key("maxResults")
+					|> Numbered
+					|> Map(|N| N as usize));
 
-				let UseIgnoreFiles = Options
-					.get("useIgnoreFiles")
-					.and_then(Value::as_bool)
-					.unwrap_or(true);
+				let UseIgnoreFiles = M!(Flagged(Options, "useIgnoreFiles", true));
 
-				let FollowSymlinks = Options
-					.get("followSymlinks")
-					.and_then(Value::as_bool)
-					.unwrap_or(false);
+				let FollowSymlinks = M!(Flagged(Options, "followSymlinks", false));
 
 				let URLs = run_time
 					.Environment

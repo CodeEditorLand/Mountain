@@ -15,11 +15,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Key = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("storage:delete requires key as first argument".to_string())?
-		.to_string();
+	let Key = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("storage:delete requires key as first argument")
+	)
+	.to_string();
 
 	RunTime
 		.Environment

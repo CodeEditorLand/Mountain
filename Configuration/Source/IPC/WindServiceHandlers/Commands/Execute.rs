@@ -16,18 +16,17 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::Command::{Executor, Executor::Trait as _};
 
-	let CommandID = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or_else(|| {
-			"commands:execute requires string command_id as first argument"
-				.to_string()
-		})?
-		.to_string();
+	let CommandID = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("commands:execute requires string command_id as first argument")
+	)
+	.to_string();
 
 	let CommandArgs:Vec<Value> = Arguments.into_iter().skip(1).collect();
 
-	let Argument = CommandArgs.first().cloned().unwrap_or(Value::Null);
+	let Argument = M!(CommandArgs |> First |> Clone |> Default);
 
 	dev_log!("ipc", "commands:execute id={}", CommandID);
 

@@ -11,19 +11,23 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let CommandID = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("keybinding:add requires commandId".to_string())?
-		.to_owned();
+	let CommandID = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("keybinding:add requires commandId")
+	)
+	.to_owned();
 
-	let KeyExpression = Arguments
-		.get(1)
-		.and_then(|V| V.as_str())
-		.ok_or("keybinding:add requires keybinding".to_string())?
-		.to_owned();
+	let KeyExpression = M!(
+		Arguments
+			|> Key(1)
+			|> Texted
+			|> Require("keybinding:add requires keybinding")
+	)
+	.to_owned();
 
-	let When = Arguments.get(2).and_then(|V| V.as_str()).map(str::to_owned);
+	let When = M!(Arguments |> Key(2) |> Texted |> Map(str::to_owned));
 
 	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
 		CommandID,

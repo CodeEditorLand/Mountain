@@ -21,11 +21,13 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let URI = Arguments
-		.first()
-		.and_then(|V| V.as_str())
-		.ok_or("model:open requires uri".to_string())?
-		.to_owned();
+	let URI = M!(
+		Arguments
+			|> First
+			|> Texted
+			|> Require("model:open requires uri")
+	)
+	.to_owned();
 
 	let FilePath = match URI.strip_prefix("file://") {
 		Some(stripped) => stripped.to_owned(),
@@ -38,30 +40,31 @@ pub async fn Fn(
 			format!("model:open read failed for {}: {}", FilePath, Error)
 		})?;
 
-	let LanguageID = std::path::Path::new(&FilePath)
-		.extension()
-		.and_then(|E| E.to_str())
-		.map(|Ext| {
-			match Ext {
-				"rs" => "rust",
-				"ts" | "tsx" => "typescript",
-				"js" | "jsx" | "mjs" | "cjs" => "javascript",
-				"json" | "jsonc" => "json",
-				"toml" => "toml",
-				"yaml" | "yml" => "yaml",
-				"md" => "markdown",
-				"html" | "htm" => "html",
-				"css" | "scss" | "less" => "css",
-				"sh" | "bash" | "zsh" => "shellscript",
-				"py" => "python",
-				"go" => "go",
-				"c" | "h" => "c",
-				"cpp" | "cc" | "cxx" | "hpp" => "cpp",
-				_ => "plaintext",
-			}
-		})
-		.unwrap_or("plaintext")
-		.to_owned();
+	let LanguageID = M!(
+		std::path::Path::new(&FilePath)
+			|> Extension
+			|> Map(|Ext| {
+				match Ext {
+					"rs" => "rust",
+					"ts" | "tsx" => "typescript",
+					"js" | "jsx" | "mjs" | "cjs" => "javascript",
+					"json" | "jsonc" => "json",
+					"toml" => "toml",
+					"yaml" | "yml" => "yaml",
+					"md" => "markdown",
+					"html" | "htm" => "html",
+					"css" | "scss" | "less" => "css",
+					"sh" | "bash" | "zsh" => "shellscript",
+					"py" => "python",
+					"go" => "go",
+					"c" | "h" => "c",
+					"cpp" | "cc" | "cxx" | "hpp" => "cpp",
+					_ => "plaintext",
+				}
+			})
+			|> Or("plaintext")
+	)
+	.to_owned();
 
 	let Version = RunTime
 		.Environment
