@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Initialises IPC status reporting (connection status tracking, history,
-//! real-time updates, subscriptions) via `initialize_status_reporter`.
+//! real-time updates, subscriptions) via `InitializeStatusReporter`.
 //!
 //! ## What it refuses
 //!
@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use crate::{
-	IPC::StatusReporter::InitializeStatusReporter::initialize_status_reporter,
+	IPC::StatusReporter::InitializeStatusReporter::InitializeStatusReporter,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -45,7 +45,7 @@ pub fn StatusReporterRegister(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-	match initialize_status_reporter(ApplicationHandle, RunTime) {
+	match InitializeStatusReporter(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",

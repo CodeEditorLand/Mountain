@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Wind-shaped configuration service: `get_value`/`update_value` over the
+//! Wind-shaped configuration service: `GetValue`/`UpdateValue` over the
 //! injected `Configuration::Provider::Trait`; writes default to the user target
 //! with `Overrides::Struct::default()` resolving the active scope.
 //!
@@ -29,7 +29,7 @@ impl Struct {
 		Self { provider }
 	}
 
-	pub async fn get_value(
+	pub async fn GetValue(
 		&self,
 
 		key:String,
@@ -45,7 +45,7 @@ impl Struct {
 			|> Text)
 	}
 
-	pub async fn update_value(
+	pub async fn UpdateValue(
 		&self,
 
 		key:String,

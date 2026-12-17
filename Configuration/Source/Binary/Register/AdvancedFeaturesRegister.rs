@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Initialises IPC advanced features (performance stats, cache management,
-//! collaboration sessions) via `initialize_advanced_features`.
+//! collaboration sessions) via `InitializeAdvancedFeatures`.
 //!
 //! ## What it refuses
 //!
@@ -13,7 +13,7 @@
 use std::sync::Arc;
 
 use crate::{
-	IPC::AdvancedFeatures::InitializeAdvancedFeatures::initialize_advanced_features,
+	IPC::AdvancedFeatures::InitializeAdvancedFeatures::InitializeAdvancedFeatures,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -45,7 +45,7 @@ pub fn AdvancedFeaturesRegister(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-	match initialize_advanced_features(ApplicationHandle, RunTime) {
+	match InitializeAdvancedFeatures(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",

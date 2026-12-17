@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Bridge between Mountain's runtime and Wind's service interfaces:
-//! `convert_to_wind_configuration` turns the sandbox config into
-//! `WindDesktopConfiguration`; `get_environment_service`, `get_file_service`,
-//! `get_storage_service` and `get_configuration_service` produce the per-domain
+//! `ConvertToWindConfiguration` turns the sandbox config into
+//! `WindDesktopConfiguration`; `GetEnvironmentService`, `GetFileService`,
+//! `GetStorageService` and `GetConfigurationService` produce the per-domain
 //! wrappers from `Requires` providers.
 //!
 //! ## What it refuses
@@ -50,7 +50,7 @@ impl Struct {
 		Self { runtime }
 	}
 
-	pub async fn convert_to_wind_configuration(
+	pub async fn ConvertToWindConfiguration(
 		&self,
 
 		mountain_config:serde_json::Value,
@@ -95,7 +95,7 @@ impl Struct {
 		})
 	}
 
-	pub async fn get_environment_service(
+	pub async fn GetEnvironmentService(
 		&self,
 	) -> Result<WindEnvironmentService, String> {
 		dev_log!(
@@ -106,7 +106,7 @@ impl Struct {
 		Ok(WindEnvironmentService::new())
 	}
 
-	pub async fn get_file_service(&self) -> Result<WindFileService, String> {
+	pub async fn GetFileService(&self) -> Result<WindFileService, String> {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind file service");
 
 		let file_system_reader:Arc<dyn Reader::Trait> =
@@ -118,7 +118,7 @@ impl Struct {
 		Ok(WindFileService::new(file_system_reader, file_system_writer))
 	}
 
-	pub async fn get_storage_service(
+	pub async fn GetStorageService(
 		&self,
 	) -> Result<WindStorageService, String> {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind storage service");
@@ -129,7 +129,7 @@ impl Struct {
 		Ok(WindStorageService::new(storage))
 	}
 
-	pub async fn get_configuration_service(
+	pub async fn GetConfigurationService(
 		&self,
 	) -> Result<WindConfigurationService, String> {
 		dev_log!(

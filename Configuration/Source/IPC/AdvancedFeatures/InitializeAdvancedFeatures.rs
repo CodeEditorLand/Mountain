@@ -20,7 +20,7 @@ use crate::{
 	dev_log,
 };
 
-pub fn initialize_advanced_features(
+pub fn InitializeAdvancedFeatures(
 	app_handle:&tauri::AppHandle,
 
 	runtime:Arc<ApplicationRunTime>,

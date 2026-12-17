@@ -4,9 +4,9 @@
 //!
 //! IPC connection health tracking: `ConnectionState`
 //! (`Connected`/`Connecting`/`Disconnected`/`Failed`/`Closing`/`Closed`) and
-//! `ConnectionStatus` with `update_state` (accumulates uptime, counts attempts,
-//! stamps timestamps), `is_connected`, `is_healthy`,
-//! `current_state_duration`, `time_since_last_connection`.
+//! `ConnectionStatus` with `UpdateState` (accumulates uptime, counts attempts,
+//! stamps timestamps), `IsConnected`, `IsHealthy`,
+//! `CurrentStateDuration`, `TimeSinceLastConnection`.
 //!
 //! ## What it refuses
 //!
@@ -95,7 +95,7 @@ impl ConnectionStatus {
 	pub fn new() -> Self { Self::default() }
 
 	/// Update connection state
-	pub fn update_state(
+	pub fn UpdateState(
 		&mut self,
 
 		new_state:ConnectionState,
@@ -138,12 +138,12 @@ impl ConnectionStatus {
 	}
 
 	/// Check if connection is currently active
-	pub fn is_connected(&self) -> bool {
+	pub fn IsConnected(&self) -> bool {
 		self.state == ConnectionState::Connected
 	}
 
 	/// Check if connection is in a healthy state
-	pub fn is_healthy(&self) -> bool {
+	pub fn IsHealthy(&self) -> bool {
 		matches!(
 			self.state,
 			ConnectionState::Connected | ConnectionState::Connecting
@@ -151,12 +151,12 @@ impl ConnectionStatus {
 	}
 
 	/// Get the duration the connection has been in its current state
-	pub fn current_state_duration(&self) -> Duration {
+	pub fn CurrentStateDuration(&self) -> Duration {
 		self.state_since.elapsed()
 	}
 
 	/// Get the duration since last successful connection
-	pub fn time_since_last_connection(&self) -> Option<Duration> {
+	pub fn TimeSinceLastConnection(&self) -> Option<Duration> {
 		self.last_connected.map(|t| t.elapsed())
 	}
 }

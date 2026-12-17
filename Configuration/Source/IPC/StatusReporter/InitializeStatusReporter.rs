@@ -20,7 +20,7 @@ use crate::{
 	dev_log,
 };
 
-pub fn initialize_status_reporter(
+pub fn InitializeStatusReporter(
 	app_handle:&tauri::AppHandle,
 
 	runtime:Arc<ApplicationRunTime>,

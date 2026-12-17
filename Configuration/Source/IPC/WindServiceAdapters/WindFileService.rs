@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Wind-shaped file service: `read_file`, `write_file` (create + overwrite) and
-//! `stat_file` over the injected `FileSystemReader` / `FileSystemWriter`
+//! Wind-shaped file service: `ReadFile`, `WriteFile` (create + overwrite) and
+//! `StatFile` over the injected `FileSystemReader` / `FileSystemWriter`
 //! traits.
 //!
 //! ## What it refuses
@@ -33,14 +33,14 @@ impl Struct {
 		Self { reader, writer }
 	}
 
-	pub async fn read_file(&self, path:String) -> Result<Vec<u8>, String> {
+	pub async fn ReadFile(&self, path:String) -> Result<Vec<u8>, String> {
 		M!(self.reader
 			.ReadFile(&PathBuf::from(path))
 			.await
 			|> Text)
 	}
 
-	pub async fn write_file(
+	pub async fn WriteFile(
 		&self,
 
 		path:String,
@@ -53,7 +53,7 @@ impl Struct {
 			.map_err(|e:Common::Enum| e.to_string())
 	}
 
-	pub async fn stat_file(
+	pub async fn StatFile(
 		&self,
 
 		path:String,

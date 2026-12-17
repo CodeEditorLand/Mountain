@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Mountain's own sandbox-config payload (input to
-//! `WindServiceAdapter::convert_to_wind_configuration`): `Struct` plus the
+//! `WindServiceAdapter::ConvertToWindConfiguration`): `Struct` plus the
 //! inline nested DTOs `Versions`, `NLSConfiguration` and
 //! `ProductConfiguration` (private to this module, never built externally).
 //!

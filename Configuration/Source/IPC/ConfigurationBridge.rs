@@ -4,7 +4,7 @@
 //!
 //! Bidirectional configuration sync between Mountain and Wind: translates
 //! Mountain's internal config to `WindDesktopConfiguration` via
-//! `WindServiceAdapter::convert_to_wind_configuration`, accepts Wind updates
+//! `WindServiceAdapter::ConvertToWindConfiguration`, accepts Wind updates
 //! (last-write-wins with validation), generates machine/session ids and backs
 //! the `mountain_get_wind_desktop_configuration`,
 //! `mountain_update_configuration_from_wind`, `mountain_synchronize_configuration`
@@ -71,7 +71,7 @@ impl ConfigurationBridge {
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
 		let wind_config = service_adapter
-			.convert_to_wind_configuration(mountain_config)
+			.ConvertToWindConfiguration(mountain_config)
 			.await?;
 
 		dev_log!("config", "[ConfigurationBridge] Wind configuration ready");
@@ -307,7 +307,7 @@ impl ConfigurationBridge {
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
 		let wind_config = service_adapter
-			.convert_to_wind_configuration(mountain_config)
+			.ConvertToWindConfiguration(mountain_config)
 			.await?;
 
 		// Send configuration to Wind via IPC
