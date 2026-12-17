@@ -23,19 +23,21 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ViewID = Arguments
-		.first()
-		.and_then(|V| V.get("viewId").or_else(|| V.get(0)))
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let ViewID = M!(Arguments
+		|> First
+		|> Child("viewId")
+		|> Clone
+		|> Or_Else(|| M!(Arguments |> First |> Child(0) |> Clone))
+		|> Map(|V| V.as_str().unwrap_or("").to_string())
+		|> Default);
 
-	let ItemHandle = Arguments
-		.first()
-		.and_then(|V| V.get("treeItemHandle").or_else(|| V.get(1)))
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let ItemHandle = M!(Arguments
+		|> First
+		|> Child("treeItemHandle")
+		|> Clone
+		|> Or_Else(|| M!(Arguments |> First |> Child(1) |> Clone))
+		|> Map(|V| V.as_str().unwrap_or("").to_string())
+		|> Default);
 
 	dev_log!(
 		"tree-view",
