@@ -10,6 +10,8 @@
 //! ## What it refuses
 //!
 //! - Nothing locally: submodule errors propagate as `Common::Enum`.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 use CommonLibrary::{
 	Error::Common,

@@ -11,6 +11,8 @@
 //! ## What it refuses
 //!
 //! - Native controller runs: short-circuit to `Skipped`.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Test controller registration - stores identifier, label, owning sidecar,
 /// and active state in `ApplicationState`.

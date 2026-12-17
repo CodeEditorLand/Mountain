@@ -13,6 +13,8 @@
 //! ## What it refuses
 //!
 //! - Nothing at this level: child errors propagate as `Common::Enum`.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Connects to a debug adapter over a Unix pipe or Windows named pipe.
 pub mod ConnectPipeServerAdapter;

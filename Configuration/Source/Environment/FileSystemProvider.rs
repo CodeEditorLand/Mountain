@@ -12,6 +12,8 @@
 //!
 //! - Nothing at this level: path security and IO errors propagate as
 //!   `Common::Enum`.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 use std::path::PathBuf;
 
