@@ -76,7 +76,7 @@ pub(super) async fn RestoreTreeViewState(
 		view_identifier
 	);
 
-	RestoreTreeViewState(
+	RestoreTreeViewState_With(
 		&env.ApplicationState.Feature.TreeViews.ActiveTreeViews,
 		&view_identifier,
 		&state_value,
@@ -90,7 +90,7 @@ pub(super) async fn RestoreTreeViewState(
 
 /// Applies the persisted fields to the named view, then emits
 /// `TreeViewRestoreState`.
-fn RestoreTreeViewState<F>(
+fn RestoreTreeViewState_With<F>(
 	TreeViews:&TreeViewsState,
 
 	ViewIdentifier:&str,
@@ -156,7 +156,7 @@ mod Test {
 	use bbtree::BBTreeMap;
 	use serde_json::{Value, json};
 
-	use super::{RestoreTreeViewState, TreeViewsState};
+	use super::{RestoreTreeViewState_With, TreeViewsState};
 	use crate::ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO;
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
@@ -196,7 +196,7 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerViews = Arc::clone(&Views);
 
-			let Result = RestoreTreeViewState(
+			let Result = RestoreTreeViewState_With(
 				&Views,
 				"explorer",
 				&json!({ "Title": "Explorer", "Description": "Files" }),

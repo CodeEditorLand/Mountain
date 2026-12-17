@@ -28,7 +28,7 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 	Channel.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<(AppHandle, Value)>();
 
-		let Channel = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();
+		let Event_Name = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();
 
 		tokio::spawn(async move {
 			let mut Buffer:Vec<(AppHandle, Value)> = Vec::with_capacity(64);
@@ -57,12 +57,12 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 
 				let Count = Views.len();
 
-				match Handle.emit(&Channel, json!({ "views": Views })) {
+				match Handle.emit(&Event_Name, json!({ "views": Views })) {
 					Ok(()) => {
 						dev_log!(
 							"sky-emit",
 							"[SkyEmit] ok channel={} batch={}",
-							Channel,
+							Event_Name,
 							Count
 						)
 					},
@@ -70,7 +70,7 @@ fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
 						dev_log!(
 							"sky-emit",
 							"[SkyEmit] fail channel={} batch={} error={}",
-							Channel,
+							Event_Name,
 							Count,
 							E
 						)

@@ -37,17 +37,17 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		None => {},
 	}
 
-	let Resolved = ResolveUncached::Fn(ApplicationHandle);
+	let Found = ResolveUncached::Fn(ApplicationHandle);
 
-	let Version = QueryNodeVersion::Fn(&Resolved.Path);
+	let Version = QueryNodeVersion::Fn(&Found.Path);
 
 	match &Version {
 		Some(Reported) => {
 			dev_log!(
 				"cocoon",
 				"[NodeResolver] Using: {} (source={}, version={})",
-				Resolved.Path.display(),
-				Resolved.Source.AsLabel(),
+				Found.Path.display(),
+				Found.Source.AsLabel(),
 				Reported
 			);
 
@@ -58,15 +58,15 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 			dev_log!(
 				"cocoon",
 				"[NodeResolver] Using: {} (source={}, version=unknown)",
-				Resolved.Path.display(),
-				Resolved.Source.AsLabel()
+				Found.Path.display(),
+				Found.Source.AsLabel()
 			);
 		},
 	}
 
 	// `OnceLock::set` is benign-racy: parallel callers resolve to the same
 	// value; the first store wins.
-	let _ = Resolved.set(Resolved.clone());
+	let _ = Resolved.set(Found.clone());
 
-	Resolved
+	Found
 }

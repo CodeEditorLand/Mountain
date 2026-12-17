@@ -374,7 +374,7 @@ impl ConfigurationBridge {
 			})?;
 
 		// Update Mountain configuration
-		self.update_configuration_from_wind(wind_config).await?;
+		self.UpdateConfigurationFromWind(wind_config).await?;
 
 		dev_log!(
 			"config",

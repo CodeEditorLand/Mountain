@@ -52,7 +52,7 @@ pub(super) async fn AppendToChannel(
 		});
 	}
 
-	AppendToChannel(
+	AppendToChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		&value,
@@ -102,7 +102,7 @@ pub(super) async fn ClearChannel(
 		channel_identifier
 	);
 
-	ClearChannel(
+	ClearChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		|Event, Payload| {
@@ -114,7 +114,7 @@ pub(super) async fn ClearChannel(
 }
 
 /// Appends `Value` to the named channel, then emits `OutputAppend`.
-fn AppendToChannel<F>(
+fn AppendToChannel_With<F>(
 	Channels:&ChannelsState,
 
 	ChannelIdentifier:&str,
@@ -207,7 +207,7 @@ where
 }
 
 /// Clears the buffer of the named channel, then emits `OutputClear`.
-fn ClearChannel<F>(
+fn ClearChannel_With<F>(
 	Channels:&ChannelsState,
 
 	ChannelIdentifier:&str,
@@ -250,7 +250,9 @@ mod Test {
 	use bbtree::BBTreeMap;
 	use serde_json::Value;
 
-	use super::{AppendToChannel, ChannelsState, ClearChannel, ReplaceChannel};
+	use super::{
+		AppendToChannel_With, ChannelsState, ClearChannel_With, ReplaceChannel,
+	};
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
@@ -286,7 +288,7 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerChannels = std::sync::Arc::clone(&Channels);
 
-			let Result = AppendToChannel(
+			let Result = AppendToChannel_With(
 				&Channels,
 				"build",
 				"hello",
@@ -365,7 +367,7 @@ mod Test {
 			let ListenerChannels = std::sync::Arc::clone(&Channels);
 
 			let Result =
-				ClearChannel(&Channels, "build", |_Event, _Payload:Value| {
+				ClearChannel_With(&Channels, "build", |_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())

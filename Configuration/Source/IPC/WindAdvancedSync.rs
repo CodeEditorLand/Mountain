@@ -508,7 +508,7 @@ pub async fn mountain_get_sync_status(
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
 	match app_handle.try_state::<WindAdvancedSync>() {
-		Some(sync) => Ok(sync.get_sync_status().await),
+		Some(sync) => Ok(sync.GetSyncStatus().await),
 
 		None => {
 			Err("WindAdvancedSync not found in application state".to_string())

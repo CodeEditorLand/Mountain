@@ -42,7 +42,7 @@ pub(super) async fn RevealChannel(
 		channel_identifier
 	);
 
-	RevealChannel(
+	RevealChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		preserve_focus,
@@ -71,7 +71,7 @@ pub(super) async fn CloseChannel(
 		channel_identifier
 	);
 
-	CloseChannel(
+	CloseChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
 		&channel_identifier,
 		|Event, Payload| {
@@ -83,7 +83,7 @@ pub(super) async fn CloseChannel(
 }
 
 /// Marks the named channel visible, then emits `OutputReveal`.
-fn RevealChannel<F>(
+fn RevealChannel_With<F>(
 	Channels:&ChannelsState,
 
 	ChannelIdentifier:&str,
@@ -125,7 +125,7 @@ where
 }
 
 /// Marks the named channel hidden, then emits `OutputReveal`.
-fn CloseChannel<F>(
+fn CloseChannel_With<F>(
 	Channels:&ChannelsState,
 
 	ChannelIdentifier:&str,
@@ -177,7 +177,7 @@ mod Test {
 	use bbtree::BBTreeMap;
 	use serde_json::Value;
 
-	use super::{ChannelsState, CloseChannel, RevealChannel};
+	use super::{ChannelsState, CloseChannel_With, RevealChannel_With};
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
@@ -210,7 +210,7 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerChannels = std::sync::Arc::clone(&Channels);
 
-			let Result = RevealChannel(
+			let Result = RevealChannel_With(
 				&Channels,
 				"build",
 				true,
@@ -249,7 +249,7 @@ mod Test {
 			let ListenerChannels = std::sync::Arc::clone(&Channels);
 
 			let Result =
-				CloseChannel(&Channels, "build", |_Event, _Payload:Value| {
+				CloseChannel_With(&Channels, "build", |_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
