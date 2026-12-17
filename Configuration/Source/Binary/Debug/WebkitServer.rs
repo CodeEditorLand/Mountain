@@ -570,14 +570,14 @@ fn eval_js(
 /// Best-effort forward to the Cocoon DebugServer over loopback.
 /// Returns (status, json). If Cocoon is unreachable, returns 502.
 fn proxy_to_cocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
-	use std::net::TcpStream;
+	use std::net::{SocketAddr, TcpStream};
 
 	let port = cocoon_port();
 
-	let addr = format!("127.0.0.1:{}", port);
+	let addr = SocketAddr::from(([127, 0, 0, 1], port));
 
 	let mut stream = match TcpStream::connect_timeout(
-		&addr.parse().unwrap(),
+		&addr,
 		Duration::from_millis(300),
 	) {
 		Ok(s) => s,
