@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Output channel visibility: `reveal_channel`/`close_channel` flip `IsVisible`
+//! Output channel visibility: `RevealChannel`/`CloseChannel` flip `IsVisible`
 //! and emit `OutputReveal` only after dropping the `OutputChannels` guard
 //! (close reuses the reveal event with `visible: false`); re-entrancy tests
 //! included.
@@ -29,7 +29,7 @@ use crate::{
 type ChannelsState = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
 
 /// Reveals an output channel in the UI.
-pub(super) async fn reveal_channel(
+pub(super) async fn RevealChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
@@ -59,8 +59,8 @@ pub(super) async fn reveal_channel(
 /// so the renderer can collapse the panel; the channel itself stays
 /// in state with its buffered lines so a later `reveal` can re-open
 /// it without losing content. To remove the channel entirely, use
-/// `dispose_channel` instead.
-pub(super) async fn close_channel(
+/// `DisposeChannel` instead.
+pub(super) async fn CloseChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

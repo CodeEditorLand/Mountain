@@ -35,7 +35,7 @@ use crate::{
 };
 
 /// Saves the document at the given URI.
-pub(super) async fn save_document(
+pub(super) async fn SaveDocument(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
@@ -108,7 +108,7 @@ pub(super) async fn save_document(
 		Ok(_) => {},
 	}
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_saved(
+	crate::Environment::DocumentProvider::Notifications::NotifyModelSaved(
 		environment,
 		&uri,
 	)
@@ -118,7 +118,7 @@ pub(super) async fn save_document(
 }
 
 /// Saves a document to a new location.
-pub(super) async fn save_document_as(
+pub(super) async fn SaveDocumentAs(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	original_uri:Url,
@@ -199,13 +199,13 @@ pub(super) async fn save_document_as(
 		.OpenDocuments
 		.insert(new_uri.to_string(), new_document);
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_removed(
+	crate::Environment::DocumentProvider::Notifications::NotifyModelRemoved(
 		environment,
 		&original_uri,
 	)
 	.await;
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_added(
+	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded(
 		environment,
 		&new_document_state,
 	)
@@ -231,7 +231,7 @@ pub(super) async fn save_document_as(
 }
 
 /// Saves all currently dirty documents.
-pub(super) async fn save_all_documents(
+pub(super) async fn SaveAllDocuments(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	include_untitled:bool,
@@ -279,7 +279,7 @@ pub(super) async fn save_all_documents(
 	);
 
 	for uri in uris_to_save {
-		let result = save_document(environment, uri.clone()).await;
+		let result = SaveDocument(environment, uri.clone()).await;
 
 		match &result {
 			Ok(_) => {

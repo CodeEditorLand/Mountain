@@ -4,7 +4,7 @@
 //!
 //! `ApplyDocumentChanges` for `MountainEnvironment`: applies an LSP-style
 //! change payload to the in-memory `DocumentStateDTO` in `OpenDocuments`, then
-//! forwards it to Cocoon via `notify_model_changed` unless the change is stale
+//! forwards it to Cocoon via `NotifyModelChanged` unless the change is stale
 //! (`ShouldNotify`).
 //!
 //! ## What it refuses
@@ -19,7 +19,7 @@ use url::Url;
 use crate::{Environment::Utility, dev_log};
 
 /// Applies a collection of content changes to a document.
-pub(super) async fn apply_document_changes(
+pub(super) async fn ApplyDocumentChanges(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:Url,
@@ -86,7 +86,7 @@ pub(super) async fn apply_document_changes(
 		return Ok(());
 	}
 
-	super::Notifications::notify_model_changed(
+	super::Notifications::NotifyModelChanged(
 		environment,
 		&uri,
 		new_version_identifier,

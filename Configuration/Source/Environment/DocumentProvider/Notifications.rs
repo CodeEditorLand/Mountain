@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Fire-and-forget document lifecycle notifications to Cocoon: `notify_model_added`
-//! (`$acceptModelAdded`), `notify_model_changed` (`$acceptModelChanged` with
+//! Fire-and-forget document lifecycle notifications to Cocoon: `NotifyModelAdded`
+//! (`$acceptModelAdded`), `NotifyModelChanged` (`$acceptModelChanged` with
 //! `versionId`/`changes`/`isDirty`/`isUndoing`/`isRedoing`),
-//! `notify_model_saved` (`$acceptModelSaved`) and `notify_model_removed`
+//! `NotifyModelSaved` (`$acceptModelSaved`) and `NotifyModelRemoved`
 //! (`$acceptModelRemoved`), all using `{external, $mid: 1}` URI components.
 //!
 //! ## What it refuses
@@ -25,7 +25,7 @@ use url::Url;
 use crate::dev_log;
 
 /// Notifies Cocoon that a new document model has been added.
-pub(super) async fn notify_model_added(
+pub(super) async fn NotifyModelAdded(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_state_dto:&serde_json::Value,
@@ -90,7 +90,7 @@ fn ModelChangedEventData(
 }
 
 /// Notifies Cocoon that a document's content has changed.
-pub(super) async fn notify_model_changed(
+pub(super) async fn NotifyModelChanged(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
@@ -144,7 +144,7 @@ pub(super) async fn notify_model_changed(
 }
 
 /// Notifies Cocoon that a document has been saved to disk.
-pub(super) async fn notify_model_saved(
+pub(super) async fn NotifyModelSaved(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,
@@ -180,7 +180,7 @@ pub(super) async fn notify_model_saved(
 }
 
 /// Notifies Cocoon that a document has been closed or renamed.
-pub(super) async fn notify_model_removed(
+pub(super) async fn NotifyModelRemoved(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri:&Url,

@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Output channel content: `append_to_channel` (1 MB per append cap, 10 MB
-//! buffer with head trim), `replace_channel_content` and `clear_channel` mutate
+//! Output channel content: `AppendToChannel` (1 MB per append cap, 10 MB
+//! buffer with head trim), `ReplaceChannelContent` and `ClearChannel` mutate
 //! `OutputChannels` and emit `OutputAppend`/`OutputReplace`/`OutputClear` only
 //! after dropping the guard; re-entrancy tests included.
 //!
@@ -30,7 +30,7 @@ type ChannelsState = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
 
 /// Appends text to an output channel.
 /// Includes buffer size validation to prevent memory exhaustion.
-pub(super) async fn append_to_channel(
+pub(super) async fn AppendToChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
@@ -65,7 +65,7 @@ pub(super) async fn append_to_channel(
 }
 
 /// Replaces the entire content of an output channel.
-pub(super) async fn replace_channel_content(
+pub(super) async fn ReplaceChannelContent(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
@@ -91,7 +91,7 @@ pub(super) async fn replace_channel_content(
 }
 
 /// Clears all content from an output channel.
-pub(super) async fn clear_channel(
+pub(super) async fn ClearChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,

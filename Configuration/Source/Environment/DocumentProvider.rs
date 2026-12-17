@@ -38,7 +38,7 @@ impl Document::Provider::Trait
 
 		Content:Option<String>,
 	) -> Result<url::Url, CommonLibrary::Error::Common::Enum> {
-		OpenDocument::open_document(
+		OpenDocument::OpenDocument(
 			self,
 			URIComponentsDTO,
 			LanguageIdentifier,
@@ -52,7 +52,7 @@ impl Document::Provider::Trait
 
 		URI:url::Url,
 	) -> Result<bool, CommonLibrary::Error::Common::Enum> {
-		SaveOperations::save_document(self, URI).await
+		SaveOperations::SaveDocument(self, URI).await
 	}
 
 	async fn SaveDocumentAs(
@@ -62,7 +62,7 @@ impl Document::Provider::Trait
 
 		NewTargetURI:Option<url::Url>,
 	) -> Result<Option<url::Url>, CommonLibrary::Error::Common::Enum> {
-		SaveOperations::save_document_as(self, OriginalURI, NewTargetURI).await
+		SaveOperations::SaveDocumentAs(self, OriginalURI, NewTargetURI).await
 	}
 
 	async fn SaveAllDocuments(
@@ -70,7 +70,7 @@ impl Document::Provider::Trait
 
 		IncludeUntitled:bool,
 	) -> Result<Vec<bool>, CommonLibrary::Error::Common::Enum> {
-		SaveOperations::save_all_documents(self, IncludeUntitled).await
+		SaveOperations::SaveAllDocuments(self, IncludeUntitled).await
 	}
 
 	async fn ApplyDocumentChanges(
@@ -88,7 +88,7 @@ impl Document::Provider::Trait
 
 		_IsRedoing:bool,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		ApplyChanges::apply_document_changes(
+		ApplyChanges::ApplyDocumentChanges(
 			self,
 			URI,
 			NewVersionIdentifier,

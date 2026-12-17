@@ -45,7 +45,7 @@ use crate::{
 /// Opening an already-open document is a focus operation: the workbench
 /// already has the tab, so re-announcing `sky://documents/open` makes it
 /// treat an existing document as a new one.
-fn already_open_event(uri:&Url) -> (&'static str, Value) {
+fn AlreadyOpenEvent(uri:&Url) -> (&'static str, Value) {
 	(
 		SkyEvent::Enum::WindowShowTextDocument.AsStr(),
 		json!({ "uri": uri.as_str() }),
@@ -55,7 +55,7 @@ fn already_open_event(uri:&Url) -> (&'static str, Value) {
 /// Opens a document. If the URI scheme is not native (`file`), it attempts to
 /// resolve the content from a registered sidecar provider
 /// (`TextDocumentContentProvider`).
-pub(super) async fn open_document(
+pub(super) async fn OpenDocument(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	uri_components_dto:Value,
@@ -85,7 +85,7 @@ pub(super) async fn open_document(
 
 			// Focus the tab that already holds the document instead of
 			// announcing it as newly opened.
-			let (Channel, Payload) = already_open_event(&uri);
+			let (Channel, Payload) = AlreadyOpenEvent(&uri);
 
 			match LogSkyEmit(&environment.ApplicationHandle, Channel, Payload) {
 				Err(error) => {
@@ -202,7 +202,7 @@ pub(super) async fn open_document(
 		Ok(_) => {},
 	}
 
-	crate::Environment::DocumentProvider::Notifications::notify_model_added(
+	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded(
 		environment,
 		&dto_for_notification,
 	)
@@ -226,7 +226,7 @@ mod Test {
 	fn already_open_document_focuses_instead_of_reopening() {
 		let URI = Url::parse("file:///tmp/already-open.rs").expect("uri");
 
-		let (Channel, Payload) = already_open_event(&URI);
+		let (Channel, Payload) = AlreadyOpenEvent(&URI);
 
 		assert_ne!(
 			Channel,

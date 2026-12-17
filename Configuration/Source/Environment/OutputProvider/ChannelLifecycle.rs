@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Output channel creation and disposal: `register_channel` validates the name
+//! Output channel creation and disposal: `RegisterChannel` validates the name
 //! (≤256 chars) and language id (≤64), inserts into `OutputChannels` and emits
-//! `OutputCreate`; `dispose_channel` removes it and emits `OutputDispose`.
+//! `OutputCreate`; `DisposeChannel` removes it and emits `OutputDispose`.
 //!
 //! ## What it refuses
 //!
@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// Registers a new output channel.
-pub(super) async fn register_channel(
+pub(super) async fn RegisterChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	name:String,
@@ -96,7 +96,7 @@ pub(super) async fn register_channel(
 }
 
 /// Disposes of an output channel permanently.
-pub(super) async fn dispose_channel(
+pub(super) async fn DisposeChannel(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	channel_identifier:String,
