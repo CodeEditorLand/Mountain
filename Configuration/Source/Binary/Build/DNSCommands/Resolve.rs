@@ -1,9 +1,16 @@
-//! `dns_resolve` Tauri command - manual resolution helper used
-//! by the diagnostic panel and by `dns_test_resolution`.
+//! # Mountain::Binary::Build::DNSCommands::Resolve
 //!
-//! `editor.land` zone names resolve to 127.0.0.1; allowlisted
-//! external domains return a TEST-NET-1 placeholder; everything
-//! else fails with `error="Domain not in forward allowlist"`.
+//! ## What this is
+//!
+//! Tauri command `dns_resolve`: manual resolution helper for the diagnostic
+//! panel; `editor.land` zone names resolve to `127.0.0.1` (TTL 3600),
+//! allowlisted external domains (e.g. `update.editor.land.`) to the TEST-NET-1
+//! placeholder `192.0.2.1` (TTL 300).
+//!
+//! ## What it refuses
+//!
+//! - A stopped server (`dns_port == 0`): `"DNS server is not running"`; other
+//!   domains: `succeeded: false` with `"Domain not in forward allowlist"`.
 
 use tauri::State;
 

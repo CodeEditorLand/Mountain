@@ -1,28 +1,16 @@
-//! # SynchronizationProvider (Environment)
+//! # Mountain::Environment::SynchronizationProvider
 //!
-//! Implements [`Synchronization::Provider::Trait`] for [`MountainEnvironment`],
-//! providing two-way synchronisation of user data across devices.
+//! ## What this is
 //!
-//! **Current status: stub.** Both methods log a warning and return
-//! successfully without contacting any backend. Production work will
-//! integrate with a cloud sync service (Firebase, Supabase, or custom).
+//! Stub `Synchronization::Provider::Trait` for `MountainEnvironment`:
+//! `PushUserData` and `PullUserData` log a warning and return success/null
+//! without contacting any backend; production work will integrate a cloud sync
+//! service with conflict resolution (Latest Wins, Local Wins, Remote Wins,
+//! Manual, Three-way Merge).
 //!
-//! ## Operations
+//! ## What it refuses
 //!
-//! - `PushUserData` - upload local settings/keybindings/extensions/snippets
-//!   snapshot to remote; detect conflicts via version vectors; queue when
-//!   offline.
-//! - `PullUserData` - download latest remote snapshot; apply changes or surface
-//!   conflict UI in Sky via notifications.
-//!
-//! ## Conflict resolution strategies (planned)
-//!
-//! Latest Wins · Local Wins · Remote Wins · Manual · Three-way Merge
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/services/settings/common/settingsSync.ts`
-//! - `vs/workbench/common/sync/syncService.ts`
+//! - Any actual synchronisation: both operations are no-ops.
 
 use CommonLibrary::{
 	Error::Common,

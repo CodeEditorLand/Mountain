@@ -1,7 +1,15 @@
-//! Bundled Node lookup. Production: Tauri ships Node under
-//! `Resources/Node/bin/node` (`Resources/Node/node.exe` on Windows). Dev:
-//! same layout next to the executable so the dev build dogfoods the same
-//! resolution path.
+//! # Mountain::ProcessManagement::NodeResolver::TryShipped
+//!
+//! ## What this is
+//!
+//! Bundled Node lookup: resolves `Resources/Node/bin/node` (or
+//! `Resources/Node/node.exe` on Windows) via `BaseDirectory::Resource`, then a
+//! sibling next to the executable, then the Tauri externalBin sidecar layout
+//! (`node` beside the main executable), returning `NodeSource::Shipped`.
+//!
+//! ## What it refuses
+//!
+//! - None of the three layouts present: returns `None`.
 
 use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 

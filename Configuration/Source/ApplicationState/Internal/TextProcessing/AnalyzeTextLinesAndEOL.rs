@@ -1,31 +1,13 @@
-//! # AnalyzeTextLinesAndEOL Module (Internal)
+//! # Mountain::ApplicationState::Internal::TextProcessing::AnalyzeTextLinesAndEOL
 //!
-//! ## RESPONSIBILITIES
-//! Analyzes text content to determine its line endings and splits it into a
-//! vector of lines for document state management.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! AnalyzeTextLinesAndEOL is part of the **Internal::TextProcessing** module,
-//! providing text analysis utilities.
+//! Splits text into lines and detects its line ending: CRLF if `\r\n` is
+//! present, LF otherwise, returning `(lines, eol)`.
 //!
-//! ## KEY COMPONENTS
-//! - AnalyzeTextLinesAndEOL: Function to analyze text lines and EOL
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Detects both CRLF and LF line endings
-//! - Returns safe defaults for empty text
-//!
-//! ## LOGGING
-//! Operations are logged at appropriate levels (debug).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Efficient line splitting
-//! - EOL detection
-//!
-//! ## TODO
-//! - [ ] Add encoding detection
-//! - [ ] Implement line ending normalization
-//! - [ ] Add performance metrics
+//! - Nothing at this level: empty text yields one empty line and LF.
 
 /// Analyzes text content to determine its line endings and splits it into a
 /// vector of lines.

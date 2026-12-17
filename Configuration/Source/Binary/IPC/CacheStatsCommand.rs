@@ -1,39 +1,14 @@
-//! # CacheStatsCommand
+//! # Mountain::Binary::IPC::CacheStatsCommand
 //!
-//! Retrieves cache statistics for monitoring.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainGetCacheStats`: returns cache performance statistics
+//! (hit/miss rates, memory usage) from `AdvancedFeatures::Cache`.
 //!
-//! ### Cache Monitoring
-//! - Get cache metrics
-//! - Report cache hit/miss rates
-//! - Return memory usage statistics
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Cache monitoring endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::AdvancedFeatures: Cache tracking
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Queries cache stats
-//! - DevTools: Performance monitoring
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Stats are read-only, no security impact
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Stats collection should be lightweight
-//! - Update interval affects accuracy
+//! - Collection failures propagate; serialisation failures:
+//!   `"Failed to serialize cache stats: …"`.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;

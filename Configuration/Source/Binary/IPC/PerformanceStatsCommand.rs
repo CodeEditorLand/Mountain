@@ -1,40 +1,15 @@
-//! # PerformanceStatsCommand
+//! # Mountain::Binary::IPC::PerformanceStatsCommand
 //!
-//! Retrieves application performance statistics.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainGetPerformanceStats`: returns application performance
+//! metrics (CPU/memory, operational statistics) from
+//! `AdvancedFeatures::Performance`.
 //!
-//! ### Performance Monitoring
-//! - Get performance metrics
-//! - Report CPU/memory usage
-//! - Return operational statistics
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Performance monitoring endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::AdvancedFeatures: Performance tracking
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Queries performance stats
-//! - DevTools: Performance monitoring
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Stats are read-only, no security impact
-//! - Avoid exposing sensitive paths in stats
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Stats collection should be lightweight
-//! - Sampling rate affects accuracy vs overhead
+//! - Collection failures propagate; serialisation failures:
+//!   `"Failed to serialize performance stats: …"`.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;

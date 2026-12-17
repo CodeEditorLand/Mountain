@@ -1,4 +1,15 @@
-//! Wire method: `quickInput:showInputBox`.
+//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowInputBox
+//!
+//! ## What this is
+//!
+//! Wire method `quickInput:showInputBox`: builds an `InputBox::Struct` from
+//! `{prompt, placeholder, password, value, title}` and shows it via
+//! `UserInterface::Provider::Trait::ShowInputBox`, returning the string or
+//! `null`.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: `"quickInput:showInputBox failed: …"`.
 
 use std::sync::Arc;
 

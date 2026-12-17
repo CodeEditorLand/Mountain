@@ -1,7 +1,17 @@
-//! `nativeHost:uninstallShellCommand` - remove the `land` symlink from
-//! `/usr/local/bin`. Mirrors VS Code's "Uninstall 'code' command from PATH".
-//! Implementation detail: `CLI_NAME`, `SYMLINK_DIR` are read by `Fn` alone, so
-//! they live here rather than at their own address.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::UninstallShellCommand
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:uninstallShellCommand`: removes the `land` symlink
+//! from `/usr/local/bin`, mirroring VS Code's "Uninstall 'code' command from
+//! PATH"; on macOS `PermissionDenied` retries via `osascript` with administrator
+//! privileges (path passed through env, shell-quoted). `CLI_NAME` and
+//! `SYMLINK_DIR` live here because `Fn` alone reads them.
+//!
+//! ## What it refuses
+//!
+//! - A missing symlink: `true`; denied without macOS elevation or other
+//!   failures: formatted error strings.
 
 use std::path::PathBuf;
 

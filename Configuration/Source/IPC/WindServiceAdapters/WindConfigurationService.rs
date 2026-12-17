@@ -1,8 +1,14 @@
-//! Wind-shaped configuration service - read / write of
-//! configuration values via the injected
-//! `ConfigurationProvider` trait. Defaults to user-target
-//! writes; `Overrides::Struct::default()` resolves to
-//! the active scope.
+//! # Mountain::IPC::WindServiceAdapters::WindConfigurationService
+//!
+//! ## What this is
+//!
+//! Wind-shaped configuration service: `get_value`/`update_value` over the
+//! injected `Configuration::Provider::Trait`; writes default to the user target
+//! with `Overrides::Struct::default()` resolving the active scope.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: provider errors are stringified.
 
 use std::sync::Arc;
 

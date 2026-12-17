@@ -1,7 +1,14 @@
-//! Per-service request/error counters and a rolling-mean response
-//! latency. `RecordRequest` updates the running average using
-//! `(prev * (n-1) + new) / n` so the value stays bounded under high
-//! request volume.
+//! # Mountain::IPC::Common::ServiceInfo::ServicePerformance
+//!
+//! ## What this is
+//!
+//! Per-service request/error counters and a rolling-mean response latency
+//! (`(prev * (n-1) + new) / n`, bounded under high volume), with
+//! `RecordRequest`, `RecordError` and `ErrorRate`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: zero requests yield an error rate of `0.0`.
 
 use std::time::Instant;
 

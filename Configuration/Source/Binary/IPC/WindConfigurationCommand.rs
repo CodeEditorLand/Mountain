@@ -1,40 +1,14 @@
-//! # WindConfigurationCommand
+//! # Mountain::Binary::IPC::WindConfigurationCommand
 //!
-//! Retrieves Wind desktop configuration via IPC.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainGetWindDesktopConfiguration`: returns the Wind
+//! desktop configuration for frontend initialisation via `ConfigurationBridge`.
 //!
-//! ### Configuration Retrieval
-//! - Get Wind desktop configuration from ConfigurationBridge
-//! - Return structured configuration data
-//! - Handle configuration retrieval errors
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Bridge to ConfigurationBridge for Wind config
-//!
-//! ### Dependencies
-//! - crate::IPC::ConfigurationBridge: Configuration management
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Retrieves desktop configuration
-//! - Tauri IPC handler: Routes configuration requests
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Configuration may contain sensitive information
-//! - Ensure access control for sensitive configuration keys
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Configuration is typically cached, fast retrieval
-//! - Consider caching in memory for frequently accessed config
+//! - Load failures propagate; serialisation failures:
+//!   `"Failed to serialize configuration: …"`.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;

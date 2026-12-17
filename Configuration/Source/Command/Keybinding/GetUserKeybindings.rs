@@ -1,8 +1,16 @@
-//! Tauri command - return user-defined keybinding overrides, read from
-//! `keybindings.json` in the app config directory (the same file
-//! `Keybinding::Provider::Trait::GetResolvedKeybinding` overlays last). Unbind
-//! rules (`-command`) are returned as-is so the shortcuts UI can show
-//! and edit them. A missing or malformed file yields an empty list.
+//! # Mountain::Command::Keybinding::GetUserKeybindings
+//!
+//! ## What this is
+//!
+//! Tauri command `GetUserKeybindings`: returns user overrides from
+//! `keybindings.json` in the app config directory as `{keybindings: [...]}`,
+//! including `-command` unbind rules, so the shortcuts UI can show and edit
+//! them.
+//!
+//! ## What it refuses
+//!
+//! - A missing, non-array or malformed file: empty list (absent is the normal
+//!   first-run state); config-dir failure: formatted error.
 
 use std::sync::Arc;
 

@@ -1,40 +1,14 @@
-//! # ConfigurationStatusCommand
+//! # Mountain::Binary::IPC::ConfigurationStatusCommand
 //!
-//! Retrieves the current configuration status.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainGetConfigurationStatus`: returns the current
+//! configuration state (sources, validation results, pending changes) via
+//! `ConfigurationBridge`.
 //!
-//! ### Status Query
-//! - Get current configuration state
-//! - Report configuration source status
-//! - Return validation results
-//! - Indicate pending changes
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Configuration status endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::ConfigurationBridge: Status queries
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Queries configuration status
-//! - Tauri IPC handler: Routes status requests
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Status is read-only, no security impact
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Status query is typically fast, in-memory
-//! - Cache results if computed value
+//! - Nothing locally: status errors propagate as strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

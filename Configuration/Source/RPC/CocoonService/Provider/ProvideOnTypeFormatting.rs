@@ -1,4 +1,16 @@
-//! Forward an on-type-formatting request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideOnTypeFormatting
+//!
+//! ## What this is
+//!
+//! Forwards an on-type-formatting request to the registered provider via the
+//! cancellable `ProvideOnTypeFormatting` run with the typed character and fixed
+//! `{tabSize: 4, insertSpaces: true}` options.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"On-type formatting failed: …"`; cancellation
+//!   returns an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;

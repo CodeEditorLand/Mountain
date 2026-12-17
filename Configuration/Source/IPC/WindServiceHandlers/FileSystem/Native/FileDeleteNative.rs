@@ -1,6 +1,16 @@
-//! Wire method `file:delete`. Honours `{ recursive }` option for
-//! directories; `useTrash` is accepted but not yet implemented (future
-//! atom: trash.rs on macOS/Linux via `trash-rs`, Windows via SHFileOp).
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileDeleteNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:delete`: removes a file, empty directory or (with
+//! `{recursive: true}`) a directory tree, then notifies Cocoon
+//! `$acceptDidDeleteFiles` from a spawned task so `onDidDeleteFiles` fires;
+//! `useTrash` is accepted but not yet implemented.
+//!
+//! ## What it refuses
+//!
+//! - Missing path: `"Missing file path"`; delete failures:
+//!   `"Failed to delete: <path> (<error>)"`.
 
 use serde_json::{Value, json};
 
