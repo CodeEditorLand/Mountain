@@ -1,53 +1,15 @@
-//! # ResolveUIRequest (Track)
+//! # Mountain::Track::UIRequest::ResolveUIRequest
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! This module provides a Tauri command handler for the UI to send back the
-//! result of a request-response interaction (like a dialog or message box).
+//! Tauri command `ResolveUIRequest`: looks up a pending UI request by id, removes
+//! it from `PendingUserInterfaceRequest` and completes its oneshot with the
+//! result.
 //!
-//! ### Core Functions:
-//! - Look up pending UI request by ID
-//! - Remove request from pending requests map
-//! - Send result through oneshot channel
-//! - Handle dropped receiver errors gracefully
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ResolveUIRequest acts as the **UI response handler** in Track's dispatch
-//! layer:
-//!
-//! ```text
-//! UI (Frontend) ──► ResolveUIRequest ──► Complete Pending Request ──► Return Result
-//! ```
-//!
-//! ## KEY COMPONENTS
-//!
-//! - **Fn**: Main UI request resolution function (public async fn Fn)
-//!
-//! ## ERROR HANDLING
-//!
-//! - Unknown or timed-out requests are logged as warnings
-//! - Dropped receiver errors are logged and returned as errors
-//! - Lock errors on pending requests map are propagated
-//!
-//! ## LOGGING
-//!
-//! - All UI request resolutions are logged at debug level
-//! - Unknown/timed-out requests are logged at warn level
-//! - Dropped receiver errors are logged at error level
-//! - Log format: "[Track/UIRequest] Resolving UI request ID: {}"
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! - Minimal locking duration on pending requests map
-//! - Fast lookup and removal from HashMap
-//! - Non-blocking channel sends
-//!
-//! ## TODO
-//!
-//! - [ ] Add request timeout handling
-//! - [ ] Implement request cancellation support (VS Code compatibility)
-//! - [ ] Add request metrics and telemetry
+//! - A dropped receiver: `"Failed to send result for UI request '…': receiver was
+//!   dropped."`; unknown or timed-out ids are logged as warnings and accepted.
 
 use std::sync::Arc;
 

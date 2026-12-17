@@ -1,9 +1,15 @@
+//! # Mountain::IPC::WindServiceAdapters::MountainSandboxConfiguration
+//!
+//! ## What this is
+//!
 //! Mountain's own sandbox-config payload (input to
-//! `WindServiceAdapter::convert_to_wind_configuration`).
-//! Private to this module; the trio of nested DTOs
-//! (`Versions`, `NLSConfiguration`, `ProductConfiguration`)
-//! lives inline because they're consumed only here and never
-//! constructed externally.
+//! `WindServiceAdapter::convert_to_wind_configuration`): `Struct` plus the
+//! inline nested DTOs `Versions`, `NLSConfiguration` and
+//! `ProductConfiguration` (private to this module, never built externally).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use std::collections::HashMap;
 

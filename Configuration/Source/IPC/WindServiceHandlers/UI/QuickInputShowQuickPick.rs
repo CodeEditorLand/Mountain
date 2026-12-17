@@ -1,4 +1,16 @@
-//! Wire method: `quickInput:showQuickPick`.
+//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowQuickPick
+//!
+//! ## What this is
+//!
+//! Wire method `quickInput:showQuickPick`: maps `[{label, description, detail,
+//! picked}]` plus `{placeholder, canPickMany, title}` to the provider's
+//! `QuickPick` DTO; returns the label array when `canPickMany`, else the first
+//! label or `null`.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: `"quickInput:showQuickPick failed: …"`; no selection:
+//!   `null`.
 
 use std::sync::Arc;
 

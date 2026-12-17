@@ -1,20 +1,16 @@
-//! Configuration value introspection across all scopes.
+//! # Mountain::Environment::ConfigurationProvider::InspectValue
 //!
-//! Implements `InspectConfigurationValue` for `MountainEnvironment`.
-//! Unlike `GetValue` (which reads the merged cache), this function
-//! re-reads each configuration layer individually so callers can see
-//! exactly which scope provides a value:
+//! ## What this is
 //!
-//! | Field | Source |
-//! |---|---|
-//! | `DefaultValue` | Extension `contributes.configuration` defaults |
-//! | `UserValue` | `<app-config>/settings.json` |
-//! | `WorkSpaceValue` | workspace `settings.json` |
-//! | `EffectiveValue` | Workspace → User → Default (first non-`None`) |
+//! `InspectConfigurationValue` for `MountainEnvironment`: re-reads each
+//! configuration layer individually (extension defaults, user
+//! `settings.json`, workspace `settings.json`) so callers see which scope
+//! supplies a value; dot-notation keys walk the nested JSON tree and
+//! `EffectiveValue` resolves Workspace → User → Default.
 //!
-//! Returns `None` when the key is not present in any scope. Dot-notation
-//! keys (e.g. `"git.enabled"`) are resolved by splitting on `.` and
-//! walking the nested JSON tree, matching `GetValue`'s traversal.
+//! ## What it refuses
+//!
+//! - A key absent from every scope: `None`; layer load failures propagate.
 
 use CommonLibrary::{
 	Configuration::DTO::{InspectResult, Overrides},

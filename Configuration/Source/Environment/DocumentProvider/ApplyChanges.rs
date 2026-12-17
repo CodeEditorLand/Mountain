@@ -1,16 +1,16 @@
-//! Document change application logic.
+//! # Mountain::Environment::DocumentProvider::ApplyChanges
 //!
-//! Implements `ApplyDocumentChanges` for `MountainEnvironment`. Receives an
-//! LSP-style `DidChangeTextDocument` payload (a JSON array of range-based
-//! text edits), applies it to the in-memory `DocumentStateDTO` stored in
-//! `ApplicationState::Feature::Documents::OpenDocuments`, then forwards the
-//! same payload to Cocoon via `notify_model_changed` so the extension host's
-//! model mirrors the workbench state.
+//! ## What this is
 //!
-//! Unknown URIs (document not in `OpenDocuments`) are silently ignored with
-//! a `warn:` log - this can legitimately happen during the brief window
-//! between a document being closed on the Sky side and the last in-flight
-//! change notification arriving from Cocoon.
+//! `ApplyDocumentChanges` for `MountainEnvironment`: applies an LSP-style
+//! change payload to the in-memory `DocumentStateDTO` in `OpenDocuments`, then
+//! forwards it to Cocoon via `notify_model_changed` unless the change is stale
+//! (`ShouldNotify`).
+//!
+//! ## What it refuses
+//!
+//! - Unknown URIs: logged as a warning and ignored; stale changes: logged and
+//!   not forwarded; model errors propagate.
 
 use CommonLibrary::Error::Common;
 use serde_json::Value;

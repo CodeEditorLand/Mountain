@@ -1,5 +1,16 @@
-//! Resolve "find references" via the registered provider, mapping each
-//! result into the gRPC `Location` shape.
+//! # Mountain::RPC::CocoonService::Provider::ProvideReferences
+//!
+//! ## What this is
+//!
+//! Resolves "find references" via the registered provider (with
+//! `includeDeclaration: true`) and maps each result into the gRPC `Location`
+//! shape (`uri`, `range`).
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"References failed: …"`; cancellation and `None`
+//!   yield an empty location list.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;

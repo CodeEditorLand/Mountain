@@ -1,7 +1,14 @@
-//! Aggregate IPC perf snapshot: throughput, latency (avg + peak),
-//! compression ratio, pool utilisation, memory + CPU usage, and
-//! success/failure counters. `RecordMessage` updates the running mean
-//! latency without bias under high message volume.
+//! # Mountain::IPC::Common::PerformanceMetrics::PerformanceMetrics
+//!
+//! ## What this is
+//!
+//! Aggregate IPC perf snapshot: throughput, average/peak latency, compression
+//! ratio, pool utilisation, memory + CPU, and success/failure counters;
+//! `RecordMessage` updates the running mean latency and peak.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: zero messages yields a success rate of `1.0`.
 
 use std::time::{Duration, Instant};
 

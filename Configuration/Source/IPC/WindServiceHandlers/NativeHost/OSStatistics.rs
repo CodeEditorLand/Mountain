@@ -1,13 +1,15 @@
-//! Wire method: `nativeHost:getOSStatistics`.
-//! Returns Electron-shaped `{ totalmem, freemem, loadavg }` snapshot.
-//! `loadavg` is the Unix triple; on Windows it's `[0,0,0]` by policy so the
-//! caller gets a well-formed array.
-//! Cached with a 10 s TTL - memory/load figures move slowly and allocating a
-//! fresh `sysinfo::System` plus a memory refresh on every call wastes async
-//! pool time.
-//! Implementation detail: `OS_STATISTICS_CACHE`, `CACHE_TTL`,
-//! `compute_os_statistics` are read by `Fn` alone, so they live here rather
-//! than at their own address.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSStatistics
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:getOSStatistics`: returns Electron-shaped
+//! `{totalmem, freemem, loadavg}` (Unix triple; `[0,0,0]` elsewhere), cached
+//! with a 10 s TTL; `OS_STATISTICS_CACHE`, `CACHE_TTL` and
+//! `compute_os_statistics` live here because `Fn` alone reads them.
+//!
+//! ## What it refuses
+//!
+//! - A `System::new()` failure: zeroed figures with a well-formed array.
 
 use std::{
 	sync::{Mutex, OnceLock},

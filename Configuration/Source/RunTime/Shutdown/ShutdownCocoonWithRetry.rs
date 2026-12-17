@@ -1,8 +1,15 @@
-//! Send `$shutdown` over gRPC to Cocoon (3 attempts), then SIGKILL the child
-//! regardless of gRPC outcome. The hard-kill (Atom I6) is critical: a gRPC
-//! failure (transport error, broken pipe) used to leave the child orphaned,
-//! holding port 50052, and the next Mountain launch hit EADDRINUSE with the
-//! extension host stuck in degraded mode.
+//! # Mountain::RunTime::Shutdown::ShutdownCocoonWithRetry
+//!
+//! ## What this is
+//!
+//! Sends `$shutdown` over gRPC to Cocoon (3 attempts, 500 ms settle on success,
+//! 1 s between retries), marks the Vine client shutting down, then hard-kills
+//! the child regardless so a gRPC failure never orphans it on port 50052.
+//!
+//! ## What it refuses
+//!
+//! - All attempts failing: the last `Common::Enum` error (or `Unknown` naming
+//!   the exhausted retries); the hard-kill still runs.
 
 use std::sync::Arc;
 

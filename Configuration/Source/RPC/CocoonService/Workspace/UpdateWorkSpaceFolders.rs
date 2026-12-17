@@ -1,6 +1,15 @@
-//! Apply folder additions/removals to `ApplicationState.Workspace`. URIs
-//! drive removal matching; new folders are appended after the existing
-//! set so existing indices stay stable.
+//! # Mountain::RPC::CocoonService::Workspace::UpdateWorkSpaceFolders
+//!
+//! ## What this is
+//!
+//! Applies folder additions/removals to `ApplicationState.Workspace`: removals
+//! match by URI, additions are appended after the existing set so existing
+//! indices stay stable, then `UpdateWorkSpaceFoldersAndNotify`.
+//!
+//! ## What it refuses
+//!
+//! - Unparseable addition URIs or DTO construction errors: that folder is
+//!   skipped; still returns `Empty`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, UpdateWorkSpaceFoldersRequest};
 

@@ -1,6 +1,16 @@
-//! Wire the automatic-restart channel: the health monitor sends a backoff
-//! duration (seconds) on crash; a dedicated current-thread runtime sleeps
-//! then respawns Cocoon via `LaunchAndManageCocoonSideCar`.
+//! # Mountain::ProcessManagement::CocoonManagement::SpawnRestartHandler
+//!
+//! ## What this is
+//!
+//! Wires the automatic-restart channel: a dedicated `cocoon-restart` thread runs
+//! a current-thread runtime + `LocalSet` (because `LaunchAndManageCocoonSideCar`
+//! is `!Send`), sleeps the backoff duration sent by the health monitor, clears
+//! the state and respawns Cocoon, resetting `RestartCount` on success.
+//!
+//! ## What it refuses
+//!
+//! - Runtime build or thread spawn failures: logged; restart failures: logged
+//!   with the counter kept.
 
 use std::sync::Arc;
 

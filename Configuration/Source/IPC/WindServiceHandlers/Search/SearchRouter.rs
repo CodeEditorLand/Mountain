@@ -1,4 +1,16 @@
-//! Search command router - delegates all `search:*` IPC commands.
+//! # Mountain::IPC::WindServiceHandlers::Search::SearchRouter
+//!
+//! ## What this is
+//!
+//! Search command router: `search:findInFiles`/`:textSearch`/`:searchText` and
+//! `search:findFiles`/`:fileSearch`/`:searchFile` delegate to `FindInFiles` /
+//! `FindFiles`; `search:cancel` sets the cancellation flag and aborts the active
+//! task; `search:clearCache` and `search:onDidChangeResult` are stub-acks.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: `None`; `search:cancel` without an id is logged and
+//!   ignored.
 
 use std::sync::Arc;
 

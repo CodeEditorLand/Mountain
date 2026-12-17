@@ -1,7 +1,15 @@
-//! Bulk insert + delete in one round-trip. VS Code's
-//! `IndexedDBStorageDatabase` batches every write through this
-//! shape: `{ insert: [[key,value], ...] | { key: value }, delete: [keys...] }`.
-//! Both insert encodings (array-of-pairs and object-map) accepted.
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageUpdateItems
+//!
+//! ## What this is
+//!
+//! Wire method `storage:updateItems`: bulk insert + delete in one round-trip from
+//! `{insert: [[key, value], ...] | {key: value}, delete: [keys...]}`; inserts go
+//! through `UpdateStorageValue(true, key, Some(value))`, deletes with `None`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: malformed entries are skipped and storage errors ignored;
+//!   always returns `null`.
 
 use std::sync::Arc;
 

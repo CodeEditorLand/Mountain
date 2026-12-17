@@ -1,7 +1,16 @@
+//! # Mountain::IPC::Common::ServiceInfo::ServiceInfo
+//!
+//! ## What this is
+//!
 //! Per-service descriptor: name, version, lifecycle state, performance
-//! counters, dependency list, optional endpoint. Health is the
-//! conjunction of operational state, recent heartbeat (≤ 30s), and
-//! error rate ≤ 10 %.
+//! counters, dependency list and optional endpoint; `IsHealthy` is the
+//! conjunction of operational state, heartbeat within 30 s and error rate
+//! ≤ 10 %.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an unoperational state or stale heartbeat reads
+//!   unhealthy.
 
 use std::time::{Duration, Instant};
 

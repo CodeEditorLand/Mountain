@@ -1,43 +1,13 @@
-//! # ConfigurationDataCommand
+//! # Mountain::Binary::IPC::ConfigurationDataCommand
 //!
-//! Handles configuration data retrieval and saving for Wind frontend.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri commands `GetConfigurationData` and `SaveConfigurationData`: retrieve
+//! and persist Wind configuration data through `ConfigurationBridge`.
 //!
-//! ### Configuration Data Access
-//! - Retrieve configuration data for Wind
-//! - Save configuration data from Wind
-//! - Validate configuration structure
-//! - Handle partial updates
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Configuration data CRUD endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::ConfigurationBridge: Data persistence
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Gets and sets configuration data
-//! - Tauri IPC handler: Routes configuration operations
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate configuration structure on save
-//! - Sanitize user input to prevent injection
-//! - Prevent modification of protected keys
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Configuration reads are cached when possible
-//! - Writes trigger persistence, may be slower
-//! - Consider debouncing save operations
+//! - Load, validation or persistence failures: bridge error strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

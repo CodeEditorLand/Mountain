@@ -1,15 +1,16 @@
-//! Post-install/uninstall Cocoon notification.
+//! # Mountain::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions
 //!
-//! `$deltaExtensions` adds or removes the supplied descriptors from
-//! Cocoon's extension registry and indexes `activationEvents`, but it
-//! does **not** fire those events. The workbench emits
-//! `$activateByEvent("*")` exactly once at boot; anything installed
-//! later never sees its startup events re-fired. This helper bursts the
-//! single always-satisfied activation event (`onStartupFinished`) after
-//! delta so a VSIX with that trigger activates without a reload.
+//! ## What this is
 //!
-//! Fire-and-forget: missing Cocoon (`Spawn=false`) or a
-//! transient RPC failure is logged and swallowed.
+//! Post-install/uninstall Cocoon notification: fire-and-forget
+//! `$deltaExtensions` (`{toAdd, toRemove}`, 10 s timeout) then a single
+//! `$activateByEvent("onStartupFinished")` burst so a new VSIX with that
+//! trigger activates without a reload.
+//!
+//! ## What it refuses
+//!
+//! - Missing Cocoon or RPC failures: logged and swallowed; the activation burst
+//!   is skipped when delta fails.
 
 use serde_json::{Value, json};
 

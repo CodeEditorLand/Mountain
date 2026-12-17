@@ -1,5 +1,16 @@
-//! Wire method: `native:showItemInFolder`, `nativeHost:showItemInFolder`.
-//! Reveals a path in the platform file manager (Finder / Explorer / Linux FM).
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowItemInFolder
+//!
+//! ## What this is
+//!
+//! Wire method `native:showItemInFolder` / `nativeHost:showItemInFolder`: reveals
+//! a path in the platform file manager — macOS `open -R`, Windows
+//! `explorer /select,`, Linux tries nautilus/dolphin/thunar/pcmanfm/nemo;
+//! returns `true` on success.
+//!
+//! ## What it refuses
+//!
+//! - A missing/non-string path, a nonexistent path, or any command failure:
+//!   error strings.
 
 use std::sync::Arc;
 

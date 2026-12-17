@@ -1,43 +1,16 @@
-//! # InvokeCommand
+//! # Mountain::Binary::IPC::InvokeCommand
 //!
-//! Invokes IPC methods for Wind service communication.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainIPCInvoke`: accepts a method name, params and optional
+//! `correlation_id` from Wind and delegates to
+//! `WindServiceHandlers::mountain_ipc_invoke_correlated`; params arrays pass
+//! through, other values wrap in a one-element array, and `correlationID` never
+//! reaches the positional array.
 //!
-//! ### Method Invocation
-//! - Accept method invocation requests from frontend
-//! - Delegate to WindServiceHandlers for processing
-//! - Return method execution results
-//! - Handle method parameters validation
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Bridge to Wind service handlers
-//!
-//! ### Dependencies
-//! - crate::IPC::WindServiceHandlers: Method execution
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Invokes methods via this command
-//! - Tauri IPC handler: Routes invocation requests
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate method names to prevent unauthorized access
-//! - Sanitize method parameters before execution
-//! - Restrict access to privileged methods
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Method execution varies by implementation
-//! - Consider async for long-running operations
-//! - Rate limiting may be needed for expensive operations
+//! - Invalid params array or handler failures: error strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

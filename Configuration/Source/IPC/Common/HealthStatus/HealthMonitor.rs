@@ -1,9 +1,15 @@
-//! Aggregate health monitor: a 0-100 score, the list of currently
-//! tracked issues (each paired with its severity for fast filtering),
-//! a recovery-attempt counter, and the timestamp of the last update.
-//! `Recalculate` derives the score deterministically from the issue
-//! list using the severity → penalty table:
-//! Low=5, Medium=15, High=25, Critical=40.
+//! # Mountain::IPC::Common::HealthStatus::HealthMonitor
+//!
+//! ## What this is
+//!
+//! Aggregate health monitor: 0–100 score, tracked issues paired with severity,
+//! recovery-attempt counter and last-update time; `Recalculate` subtracts
+//! Low=5, Medium=15, High=25, Critical=40 and clamps to 0–100 (healthy ≥ 70,
+//! critical < 50).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: removing an absent issue is a no-op.
 
 use std::time::Instant;
 

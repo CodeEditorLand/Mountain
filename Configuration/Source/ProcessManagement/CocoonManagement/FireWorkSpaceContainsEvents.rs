@@ -1,6 +1,16 @@
-//! Phase 2 startup activation: collect every `workspaceContains:<pattern>`
-//! activation event from the scanned extension registry and fire each event
-//! whose pattern matches at least one workspace folder.
+//! # Mountain::ProcessManagement::CocoonManagement::FireWorkSpaceContainsEvents
+//!
+//! ## What this is
+//!
+//! Phase 2 startup activation: collects every `workspaceContains:<pattern>`
+//! event from the scanned extension registry, matches the patterns against the
+//! workspace folders via `FindMatchingWorkSpaceContainsPatterns`, and fires each
+//! match to Cocoon as `$activateByEvent` (30 s timeout).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: no folders or patterns does nothing; per-event failures
+//!   are logged as warnings.
 
 use std::sync::Arc;
 

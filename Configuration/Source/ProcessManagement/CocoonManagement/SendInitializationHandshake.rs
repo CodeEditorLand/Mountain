@@ -1,5 +1,15 @@
-//! Send the `InitializeExtensionHost` payload to a freshly connected Cocoon
-//! and validate the `"initialized"` handshake response.
+//! # Mountain::ProcessManagement::CocoonManagement::SendInitializationHandshake
+//!
+//! ## What this is
+//!
+//! Sends the `InitializeExtensionHost` payload to a freshly connected Cocoon
+//! after a 200 ms settle delay (gRPC handler registration race) and validates
+//! the `"initialized"` handshake response.
+//!
+//! ## What it refuses
+//!
+//! - Construction/send failures, an unexpected response string or no response:
+//!   `Common::Enum::IPCError` with a descriptive message.
 
 use std::{sync::Arc, time::Duration};
 

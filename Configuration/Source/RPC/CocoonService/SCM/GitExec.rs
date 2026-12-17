@@ -1,6 +1,14 @@
-//! Spawn `git` with the requested args inside `repository_path` (or cwd
-//! if unset). stdout lines are returned verbatim; stderr lines are
-//! prefixed with `stderr: ` so the extension can differentiate.
+//! # Mountain::RPC::CocoonService::SCM::GitExec
+//!
+//! ## What this is
+//!
+//! Spawns `git` with the requested args inside `repository_path` (or cwd when
+//! unset) and returns stdout lines verbatim plus stderr lines prefixed with
+//! `"stderr: "` and the exit code (`-1` when signalled).
+//!
+//! ## What it refuses
+//!
+//! - Spawn failure: `Status::internal` `"git_exec: failed to spawn git: …"`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{GitExecRequest, GitExecResponse};
 

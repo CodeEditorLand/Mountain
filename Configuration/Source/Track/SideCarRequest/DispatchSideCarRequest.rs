@@ -1,53 +1,15 @@
-//! # DispatchSideCarRequest (Track)
+//! # Mountain::Track::SideCarRequest::DispatchSideCarRequest
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! This module provides the primary dispatcher for requests originating from
-//! Cocoon sidecars via gRPC. It routes RPC calls to the correct effect-based
-//! implementation.
+//! Dispatcher for requests originating from Cocoon sidecars via gRPC: routes RPC
+//! calls to the effect creation system and executes them through
+//! `ApplicationRunTime`; the per-request line logs on `grpc-verbose` only.
 //!
-//! ### Core Functions:
-//! - Receive gRPC requests from Cocoon sidecars
-//! - Route requests to the effect creation system
-//! - Execute effects through the ApplicationRunTime
-//! - Return results or errors to the sidecar
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! DispatchSideCarRequest acts as the **sidecar gateway** in Track's dispatch
-//! layer:
-//!
-//! ```text
-//! Cocoon (Sidecar) ──► DispatchSideCarRequest ──► CreateEffectForRequest ──► ApplicationRunTime ──► Providers
-//! ```
-//!
-//! ## KEY COMPONENTS
-//!
-//! - **Fn**: Main dispatch function (public async fn Fn<R:Runtime>)
-//!
-//! ## ERROR HANDLING
-//!
-//! - Effect creation failures are caught and logged
-//! - Unknown methods are reported with context
-//! - Errors are propagated to the sidecar with descriptive messages
-//!
-//! ## LOGGING
-//!
-//! - All incoming sidecar requests are logged at debug level with sidecar ID
-//! - Effect creation failures are logged at error level
-//! - Log format: "[Track/SideCarRequest] Dispatching sidecar request from '{}':
-//!   {}"
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! - Direct effect execution without intermediate overhead
-//! - Minimal locking to avoid blocking
-//! - Async operations for non-blocking dispatch
-//!
-//! ## FUTURE
-//!
-//! - `SideCarIdentifier` is passed for **future multi-sidecar routing**.
-//!   Tracked via planned follow-up; see post-launch work items.
+//! - Effect creation failures: logged and returned as the error string; effect
+//!   errors propagate.
 
 use std::sync::Arc;
 

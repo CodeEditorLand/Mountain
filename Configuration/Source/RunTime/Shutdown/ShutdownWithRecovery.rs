@@ -1,6 +1,15 @@
-//! Robust shutdown that continues across individual service failures.
-//! Cocoon retry → terminal disposal → state save → flush. Errors collected
-//! into one summary instead of crashing.
+//! # Mountain::RunTime::Shutdown::ShutdownWithRecovery
+//!
+//! ## What this is
+//!
+//! Robust shutdown that continues across individual service failures: Cocoon
+//! retry → terminal disposal → state save → flush, collecting errors into one
+//! summary.
+//!
+//! ## What it refuses
+//!
+//! - Any sub-step failure: aggregated into `Common::Enum::Unknown` naming the
+//!   count and list; all steps still run.
 
 use CommonLibrary::Error::Common;
 

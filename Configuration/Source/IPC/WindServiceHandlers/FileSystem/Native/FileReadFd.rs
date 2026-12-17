@@ -1,24 +1,16 @@
-//! `file:read` (fd form) - positional read from a descriptor opened via
-//! `file:open`.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileReadFd
 //!
-//! VS Code's `DiskFileSystemProviderClient.read(fd, pos, data, offset,
-//! length)` sends `channel.call('read', [fd, pos, length])` and expects a
-//! `[VSBuffer, bytesRead]` tuple back. Mountain returns
-//! `{ buffer: [u8...], bytesRead: N }`; Wind's `TauriMainProcessService`
-//! reshapes that into the tuple. This is the read primitive behind EVERY
-//! editor file open: `TextFileEditorModelManager.resolve` →
-//! `fileService.readFileStream` → buffered fd reads.
+//! ## What this is
 //!
-//! Arguments\[0\] = integer fd (from FileOpenFd)
-//! Arguments\[1\] = position (byte offset from file start)
-//! Arguments\[2\] = length (max bytes to read)
+//! Wire method `file:read` (fd form): positional read from a descriptor opened
+//! via `file:open`, taking `[fd, pos, length]` and returning
+//! `{buffer: [u8...], bytesRead}`; the file is taken out of `FD_TABLE` for the
+//! seek+read and reinserted afterwards (also on error).
 //!
-//! The fd table stores `tokio::fs::File` behind a sync Mutex, so the file
-//! is taken out of the table for the await-bearing seek+read and reinserted
-//! afterwards (also on error, so a transient failure does not poison the
-//! descriptor). VS Code serialises reads per fd, so the brief absence is
-//! not observable in practice; a racing read on the same fd fails fast
-//! with "unknown fd" rather than corrupting offsets.
+//! ## What it refuses
+//!
+//! - Fd `0`: `"file:read: missing or zero fd"`; unknown fd, seek/read failures:
+//!   formatted error strings.
 
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};

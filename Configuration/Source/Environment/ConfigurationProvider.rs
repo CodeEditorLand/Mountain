@@ -1,26 +1,16 @@
-//! # ConfigurationProvider (Environment)
+//! # Mountain::Environment::ConfigurationProvider
 //!
-//! Implements `ConfigurationProvider` and `ConfigurationInspector` traits,
-//! managing all application settings across multiple scopes (Default, User,
-//! Workspace, Folder). It handles the configuration cascade, merging settings
-//! from various sources in the correct precedence order.
+//! ## What this is
 //!
-//! ## Implementation Strategy
+//! `Configuration::Provider::Trait` and `Configuration::Inspector::Trait` for
+//! `MountainEnvironment`: the single impl block delegates to private helper
+//! modules `GetValue` (merged-cache read), `UpdateValue` (persist + re-merge),
+//! `InspectValue` (per-scope introspection) and public `Loading`
+//! (parse/cache/merge).
 //!
-//! The trait implementation is split across multiple helper modules for
-//! maintainability:
-//! - `GetValue`: `GetConfigurationValue` - retrieval from merged cache
-//! - `UpdateValue`: `UpdateConfigurationValue` - persistence and re-merge
-//! - `InspectValue`: `InspectConfigurationValue` - introspection across
-//! scopes
-//! - `Loading`: `ReadAndParseConfigurationFile`,
-//! `InitializeAndMergeConfigurations`
+//! ## What it refuses
 //!
-//! The single `impl Configuration::Provider::Trait for MountainEnvironment`
-//! block in this file delegates to those helper functions. This satisfies
-//! Rust's orphan rules while keeping code organized.
-//!
-//! Schema index: `ConfigurationProvider` declares its child modules.
+//! - Nothing at this level: helper errors propagate as `Common::Enum`.
 
 use CommonLibrary::{
 	Configuration,

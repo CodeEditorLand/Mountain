@@ -1,5 +1,14 @@
-//! First-hit-wins ladder over the manager-specific lookups. Falls back to
-//! `node` on PATH if every manager misses.
+//! # Mountain::ProcessManagement::NodeResolver::ResolveUncached
+//!
+//! ## What this is
+//!
+//! First-hit-wins Node lookup ladder: `TryOverride` → `TryShipped` → `TryFnm` →
+//! `TryVolta` → `TryAsdf` → `TryNvm` → `TryHomebrew`.
+//!
+//! ## What it refuses
+//!
+//! - Every manager missing: falls back to `node` on PATH
+//!   (`NodeSource::Enum::Path`).
 
 use std::path::PathBuf;
 

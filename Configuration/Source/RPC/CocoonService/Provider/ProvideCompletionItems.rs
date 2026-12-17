@@ -1,5 +1,16 @@
-//! Forward a completion request to the registered provider and project
-//! the suggestions into the gRPC `CompletionItem` shape.
+//! # Mountain::RPC::CocoonService::Provider::ProvideCompletionItems
+//!
+//! ## What this is
+//!
+//! Forwards a completion request to the registered provider and projects the
+//! suggestions into the gRPC `CompletionItem` shape (`label`, `kind`, `detail`,
+//! `insert_text`).
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Completions failed: …"`; cancellation and `None`
+//!   yield an empty item list.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{
