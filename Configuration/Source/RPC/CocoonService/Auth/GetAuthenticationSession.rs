@@ -95,9 +95,9 @@ pub async fn Fn(
 	.await
 	{
 		Ok(Session) if !Session.is_null() => {
-			let id = M!(Texted(Session, "id", "")).to_string();
+			let id = M!(Session |> Key("id") |> Texted |> Or("") |> Genic);
 
-			let access_token = M!(Texted(Session, "accessToken", "")).to_string();
+			let access_token = M!(Session |> Key("accessToken") |> Texted |> Or("") |> Genic);
 
 			let account_label = M!(Session
 				|> Key("account")
