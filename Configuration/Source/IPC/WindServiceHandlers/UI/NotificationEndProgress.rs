@@ -1,4 +1,13 @@
-//! Wire method: `notification:endProgress`.
+//! # Mountain::IPC::WindServiceHandlers::UI::NotificationEndProgress
+//!
+//! ## What this is
+//!
+//! Wire method `notification:endProgress`: emits the Sky
+//! `NotificationProgressEnd` event with the id from argument 0.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

@@ -1,10 +1,16 @@
-//! Wire method: `nativeHost:showOpenDialog`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowOpenDialog
 //!
-//! Delegates to `NativeDialog::ShowOpenDialog::ShowOpenDialog`. This atom
-//! preserves the stable handler name while the actual file/folder picker
-//! lives under the NativeDialog domain (filter parsing, DialogFilter DTO,
-//! etc. each in their own atom). Prior stub returned `canceled:true`, which
-//! silently broke "Install from VSIX..."; delegation restores correctness.
+//! ## What this is
+//!
+//! Wire method `nativeHost:showOpenDialog`: delegates to
+//! `NativeDialog::ShowOpenDialog::ShowOpenDialog`, preserving the stable
+//! handler name while the file/folder picker lives under the NativeDialog
+//! domain (replacing the old `canceled:true` stub that broke "Install from
+//! VSIX...").
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the dialog handler propagate.
 
 use serde_json::Value;
 use tauri::AppHandle;

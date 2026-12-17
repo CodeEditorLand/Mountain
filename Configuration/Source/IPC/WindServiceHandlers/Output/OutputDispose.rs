@@ -1,6 +1,13 @@
-//! Dispose of an output channel. Emits `sky://output/dispose` with
-//! `{channel}` so Sky can remove the channel from its drop-down and
-//! free the buffer.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputDispose
+//!
+//! ## What this is
+//!
+//! Disposes an output channel: emits `sky://output/dispose` with `{channel}`
+//! so Sky removes it from its drop-down and frees the buffer.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};

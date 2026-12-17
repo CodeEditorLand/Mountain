@@ -1,7 +1,16 @@
-//! Workspace-domain handlers for `CocoonService`. Five entry points cover
-//! document open/save, edit application, configuration changes, and
+//! # Mountain::RPC::CocoonService::Workspace: workspace handlers
+//!
+//! ## What this is
+//!
+//! Workspace-domain handlers for `CocoonService`: `ApplyEdit`, `OpenDocument`,
+//! `SaveAll`, `UpdateConfiguration` and `UpdateWorkSpaceFolders` covering
+//! document open/save, edit application, configuration changes and
 //! workspace-folder updates.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   document operations.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// ApplyEdit handler: applies a text edit to an open document.

@@ -1,12 +1,17 @@
-//! Capture gate. Combines the compile-time `debug_assertions` check with
-//! the master telemetry kill switch (`Capture`) and the per-pipe
-//! `Report` toggle, both baked at build time. Cheap early-exit consulted
-//! by every PostHog capture path.
+//! # Mountain::Binary::Build::PostHogPlugin::CaptureAllowed
 //!
-//! Pair: the OTLP pipe in `IPC::DevLog::EmitOTLPSpan` runs the same
-//! `Capture` master + its own `Emit` toggle. The `Capture` knob
-//! is distinct from `.env.Land.Diagnostics`'s `Disable`, which kills
-//! polyfills/shims (not telemetry).
+//! ## What this is
+//!
+//! Capture gate combining `debug_assertions` with the build-time `Capture`
+//! master kill switch and the per-pipe `Enabled` toggle; cheap early-exit
+//! consulted by every PostHog capture path. Distinct from
+//! `.env.Land.Diagnostics`'s `Disable`, which kills polyfills/shims, not
+//! telemetry.
+//!
+//! ## What it refuses
+//!
+//! - Any capture in release builds or when `Capture`/`Enabled` is
+//!   `false`/`0`/`off`.
 
 use crate::Binary::Build::PostHogPlugin::Constants;
 

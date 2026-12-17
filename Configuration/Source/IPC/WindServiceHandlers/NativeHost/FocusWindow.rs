@@ -1,6 +1,13 @@
-//! Wire method: `nativeHost:focusWindow`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::FocusWindow
 //!
-//! Sets focus on the main Tauri webview window.
+//! ## What this is
+//!
+//! Wire method `nativeHost:focusWindow`: sets focus on the main Tauri webview
+//! window.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or focus failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

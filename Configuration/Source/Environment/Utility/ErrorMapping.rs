@@ -1,8 +1,15 @@
-//! # Error Mapping Utilities
+//! # Mountain::Environment::Utility::ErrorMapping: error utilities
 //!
-//! Functions for converting various error types into [`Error::Common::Enum`].
-//! Note: With `parking_lot::Mutex`, poison handling is not needed as it
-//! panics on poison instead of returning a Result.
+//! ## What this is
+//!
+//! Helpers for converting error types into `Error::Common::Enum`, plus
+//! `WithParkingLotMutex` which locks a `parking_lot::Mutex` and runs a closure
+//! (no poison handling: parking_lot panics on poison instead of returning a
+//! `Result`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure helpers.
 
 use CommonLibrary::Error::Common;
 

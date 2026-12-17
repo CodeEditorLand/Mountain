@@ -1,5 +1,13 @@
-//! `dns_get_server_info` Tauri command - returns port, running
-//! flag, and startup time.
+//! # Mountain::Binary::Build::DNSCommands::Server
+//!
+//! ## What this is
+//!
+//! `dns_get_server_info` Tauri command: returns `port`, `is_running`
+//! (`port > 0`) and `startup_time`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: read-only status.
 
 use tauri::State;
 

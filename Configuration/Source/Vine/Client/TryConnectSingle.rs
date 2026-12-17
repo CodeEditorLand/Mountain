@@ -1,13 +1,16 @@
-//! Attempts a single gRPC connection without retry logic. Tunes h2 transport
-//! windows for loopback-to-Cocoon traffic (4 MB stream / 16 MB connection)
-//! so a single rust-analyzer diagnostic emit (200-500 KB) does not cause
-//! `WINDOW_UPDATE` ping-pong.
+//! # Mountain::Vine::Client::TryConnectSingle
 //!
-//! On success stores the connected `CocoonClient` in
-//! `Shared::SIDECAR_CLIENTS`. If `LAND_VINE_STREAMING=1` is set we also
-//! open the bidirectional streaming multiplexer alongside the unary
-//! client; failures there are logged and tolerated (Cocoon's streaming
-//! handler tree is still on its way).
+//! ## What this is
+//!
+//! Single gRPC connection attempt without retry via
+//! `Vine::Client::TryConnectSingle`: tunes h2 transport windows (4 MB stream /
+//! 16 MB connection) for loopback-to-Cocoon traffic, stores the client in
+//! `Shared::SIDECAR_CLIENTS` and, under `LAND_VINE_STREAMING=1`, also opens
+//! the streaming multiplexer (failures logged and tolerated).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
 use ::Vine::Error::VineError;
 

@@ -1,7 +1,15 @@
-//! Resolves the working directory for SCM `git` subprocess commands:
-//! the first workspace folder's file-system path. SCM viewlet commands
-//! operate on "the open repository"; multi-root selection by provider
-//! rootUri is future work tracked in the parent module doc.
+//! # Mountain::Command::SourceControlManagement::RepositoryCwd
+//!
+//! ## What this is
+//!
+//! Resolves the working directory for SCM `git` subprocess commands: the
+//! first workspace folder's filesystem path (multi-root selection by provider
+//! `rootUri` is future work).
+//!
+//! ## What it refuses
+//!
+//! - No open workspace folder or a non-file URI: returns the error `"No
+//!   workspace folder open - SCM commands require a repository root"`.
 
 use std::sync::Arc;
 
