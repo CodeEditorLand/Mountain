@@ -1,8 +1,14 @@
-//! Wire method: `nativeHost:onDidChangeMaximizeState`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OnDidChangeMaximizeState
 //!
-//! Bridge: Cocoon notifies Mountain when maximize state changes (e.g.
-//! when the native window is maximized by the OS or Tauri). Forwards the
-//! payload to Sky so Wind's listen() bridge receives window state events.
+//! ## What this is
+//!
+//! Wire method `nativeHost:onDidChangeMaximizeState`: bridge where Cocoon
+//! notifies Mountain of maximize-state changes; forwards the payload to Sky as
+//! `sky://window/maximize-changed`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};

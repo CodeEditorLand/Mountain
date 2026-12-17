@@ -1,6 +1,13 @@
-//! Wire method: `nativeHost:hasWSLFeatureInstalled`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::HasWSLFeatureInstalled
 //!
-//! On Windows, checks if WSL is installed. Returns false on non-Windows.
+//! ## What this is
+//!
+//! Wire method `nativeHost:hasWSLFeatureInstalled`: on Windows checks whether
+//! `C:\Windows\System32\wsl.exe` exists.
+//!
+//! ## What it refuses
+//!
+//! - Non-Windows hosts: always returns `false`.
 
 use serde_json::{Value, json};
 

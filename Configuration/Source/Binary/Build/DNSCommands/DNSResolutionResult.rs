@@ -1,6 +1,13 @@
-//! Result envelope from a manual DNS resolution test
-//! (`dns_resolve`). Carries the resolved address list and a
-//! success flag so callers can branch without parsing strings.
+//! # Mountain::Binary::Build::DNSCommands::DNSResolutionResult
+//!
+//! ## What this is
+//!
+//! Result envelope from a manual DNS resolution test (`dns_resolve`): domain,
+//! record type, resolved addresses, TTL, success flag and optional error.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

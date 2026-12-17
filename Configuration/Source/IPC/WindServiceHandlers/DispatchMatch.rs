@@ -541,7 +541,9 @@ pub async fn mountain_ipc_invoke(
 	// These account for the bulk of high-frequency IPC traffic (logger,
 	// file watch, storage events, command registration).
 	if IsHighFrequencyCommand {
-		match command.as_str() {
+		Backplane::Trigger! {
+			Match: command.as_str(),
+			Rows: {
 
 			// Logger: forward error/warn/critical to dev_log; drop the rest.
 			// `logger:log` (info/debug/trace) fires thousands of times per boot
@@ -638,8 +640,9 @@ pub async fn mountain_ipc_invoke(
 				return Ok(Value::Null);
 			},
 
-			_ => {}, // fall through to Echo dispatch for real work
-		}
+			},
+			Fallback: {}, // fall through to Echo dispatch for real work
+		};
 	}
 
 	// Tag the pending IPC with its priority lane and submit the entire

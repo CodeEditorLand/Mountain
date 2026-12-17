@@ -1,5 +1,12 @@
-//! Predicate: is the forward-stack non-empty? Twin of
-//! `HistoryCanGoBack`.
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryCanGoForward
+//!
+//! ## What this is
+//!
+//! Predicate: is the forward-stack non-empty? Twin of `HistoryCanGoBack`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

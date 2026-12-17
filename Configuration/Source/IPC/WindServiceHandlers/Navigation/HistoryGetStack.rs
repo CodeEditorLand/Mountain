@@ -1,6 +1,14 @@
-//! Snapshot of the entire navigation history as a `Vec<String>`.
-//! Used by the navigate-history quick-pick (Cmd+Alt+-) which
-//! lists every recently-visited file inline.
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGetStack
+//!
+//! ## What this is
+//!
+//! Snapshot of the entire navigation history as `Vec<String>`; used by the
+//! navigate-history quick-pick (Cmd+Alt+-) listing every recently-visited
+//! file inline.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

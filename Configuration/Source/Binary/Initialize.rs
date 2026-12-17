@@ -1,9 +1,16 @@
-//! # Binary::Initialize
+//! # Mountain::Binary::Initialize: pre-Tauri startup utilities
 //!
-//! Pre-Tauri startup utilities invoked before the event loop begins.
-//! Covers Tokio runtime construction, CLI argument parsing, application
-//! state assembly, port selection, and log-level configuration.
+//! ## What this is
 //!
+//! Pre-Tauri startup utilities invoked before the event loop begins:
+//! `CLIParse` (typed configuration), `StateBuild` (`MountainState` from disk
+//! and defaults), `PortSelector` (available TCP port for IPC) and `LogLevel`
+//! (from flags and env).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   startup.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

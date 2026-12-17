@@ -1,4 +1,13 @@
-//! OTEL trace-span DTO.
+//! # Mountain::RPC::Telemetry::TraceSpan: OTEL span DTO
+//!
+//! ## What this is
+//!
+//! OTEL trace-span DTO modelling a single span: `trace_id`, `span_id`,
+//! optional `parent_span_id`, `name`, `start_time` and optional `end_time`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 use serde::{Deserialize, Serialize};
 
 /// OTEL trace span: models a single span with trace ID, span ID, parent, name,

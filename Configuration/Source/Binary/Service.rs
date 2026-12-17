@@ -1,9 +1,17 @@
-//! # Binary::Service
+//! # Mountain::Binary::Service: external service startup
 //!
-//! External service startup functions called from `Binary::Main::AppLifecycle`.
-//! Each sub-module owns the full launch sequence for one service
-//! and exposes a single async `Fn()` entry point.
+//! ## What this is
 //!
+//! External service startup functions called from
+//! `Binary::Main::AppLifecycle`: `VineStart` (notification broadcast),
+//! `CocoonStart` (sandboxed extension host), `ConfigurationInitialize` (load
+//! and validate config from disk) and `AirStart` (realtime collaboration),
+//! each exposing a single async `Fn()` entry point.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own launch
+//!   sequences.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

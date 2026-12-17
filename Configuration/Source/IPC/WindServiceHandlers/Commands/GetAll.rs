@@ -1,5 +1,13 @@
-//! Wire method: `commands:getAll`.
-//! Returns all registered command IDs from Mountain's CommandRegistry.
+//! # Mountain::IPC::WindServiceHandlers::Commands::GetAll
+//!
+//! ## What this is
+//!
+//! Wire method `commands:getAll`: returns all registered command IDs from
+//! Mountain's `CommandRegistry`.
+//!
+//! ## What it refuses
+//!
+//! - Registry errors: returned as `"commands:getAll failed: …"`.
 
 use std::sync::Arc;
 

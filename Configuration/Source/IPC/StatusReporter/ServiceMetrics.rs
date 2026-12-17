@@ -1,6 +1,14 @@
-//! Per-service performance counters embedded inside
-//! `ServiceInfo::Struct`. Currently filled with mock values
-//! pending real metric plumbing.
+//! # Mountain::IPC::StatusReporter::ServiceMetrics
+//!
+//! ## What this is
+//!
+//! Per-service performance counters embedded in `ServiceInfo::Struct`:
+//! response time, error rate, throughput, memory/CPU usage and last update;
+//! currently filled with mock values pending real metric plumbing.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

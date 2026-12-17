@@ -1,5 +1,13 @@
-//! Pop the next URI off the forward-stack and return it.
-//! Mirrors `HistoryGoBack`.
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGoForward
+//!
+//! ## What this is
+//!
+//! Pops the next URI off the forward-stack and returns it; mirrors
+//! `HistoryGoBack`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: empty stack returns `null`.
 
 use std::sync::Arc;
 

@@ -1,6 +1,14 @@
-//! `nativeHost:quit` - save state and gracefully exit the process.
-//! VS Code calls this from `ILifecycleMainService.quit()` on Cmd+Q,
-//! File → Quit, and the "Quit" tray item.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Quit
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:quit`: saves state and exits gracefully (reason
+//! `"IPCQuit"`, code 0); VS Code calls it from
+//! `ILifecycleMainService.quit()` on Cmd+Q, File → Quit and the tray item.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: delegates to `Binary::Shutdown::Exit::Fn`.
 
 use serde_json::Value;
 use tauri::AppHandle;

@@ -1,6 +1,14 @@
-//! `dns_health_check` Tauri command - thin wrapper over
-//! `dns_get_health_status` that flattens to a `bool` for
-//! automated monitoring.
+//! # Mountain::Binary::Build::DNSCommands::Health
+//!
+//! ## What this is
+//!
+//! `dns_health_check` Tauri command: thin wrapper over `dns_get_health_status`
+//! flattening to a `bool` (server running, zone and forward active, no last
+//! error) for automated monitoring.
+//!
+//! ## What it refuses
+//!
+//! - Any unhealthy component or recorded last error: returns `false`.
 
 use tauri::State;
 

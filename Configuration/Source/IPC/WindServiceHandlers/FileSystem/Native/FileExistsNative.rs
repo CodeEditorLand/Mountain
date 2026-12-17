@@ -1,4 +1,14 @@
-//! Wire method `file:exists`. Boolean probe via `tokio::fs::try_exists`.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileExistsNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:exists`: boolean probe via `tokio::fs::try_exists`.
+//!
+//! ## What it refuses
+//!
+//! - I/O errors (permission denied, broken symlink): propagated rather than
+//!   collapsed to `false`, so VS Code cannot mistake an unreadable existing
+//!   file for missing and overwrite it.
 
 use serde_json::{Value, json};
 

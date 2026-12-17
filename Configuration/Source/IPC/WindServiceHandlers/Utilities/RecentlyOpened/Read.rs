@@ -1,4 +1,13 @@
-//! Reads and parses RecentlyOpened.json. Degrades to empty envelope on error.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read
+//!
+//! ## What this is
+//!
+//! Reads and parses `RecentlyOpened.json` from `super::Path`.
+//!
+//! ## What it refuses
+//!
+//! - Missing file or invalid JSON: degrades to the empty envelope
+//!   `{ "workspaces": [], "files": [] }`.
 
 use serde_json::{Value, json};
 

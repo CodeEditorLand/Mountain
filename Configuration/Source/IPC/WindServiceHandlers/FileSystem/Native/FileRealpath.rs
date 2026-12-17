@@ -1,6 +1,15 @@
-//! Wire method `file:realpath`. Emits a VS Code `URIComponents` (`$mid: 1`)
-//! so the renderer reviver promotes it to a real `URI` with `.fsPath` /
-//! `.with`. Plain string would be treated as a relative path.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileRealpath
+//!
+//! ## What this is
+//!
+//! Wire method `file:realpath`: canonicalizes the path and emits a VS Code
+//! `URIComponents` (`$mid: 1`) so the renderer reviver promotes it to a real
+//! `URI` with `.fsPath`/`.with`.
+//!
+//! ## What it refuses
+//!
+//! - Canonicalization failures and a missing path argument: returned as error
+//!   strings.
 
 use serde_json::Value;
 

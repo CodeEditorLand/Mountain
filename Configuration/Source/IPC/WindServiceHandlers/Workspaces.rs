@@ -1,12 +1,17 @@
-//! # Workspace-file IPC handlers (`workspaces:*` mutation arms)
+//! # Mountain::IPC::WindServiceHandlers::Workspaces: workspace mutation arms
 //!
-//! Atomic handlers for the `.code-workspace` lifecycle commands that
-//! mutate state. Read-only `workspaces:*` arms (identifier derivation,
-//! recently-opened bookkeeping) are delegated through WorkSpacesRouter.
+//! ## What this is
 //!
-//! VS Code reference: `vs/platform/workspaces/electron-main/
-//! workspacesManagementMainService.ts`.
+//! Atomic handlers for the `.code-workspace` lifecycle commands that mutate
+//! state (`CreateUntitledWorkSpace`, `DeleteUntitledWorkSpace`,
+//! `EnterWorkSpace`, `WorkSpacesRouter`); read-only `workspaces:*` arms
+//! delegate through `WorkSpacesRouter`. VS Code reference:
+//! `vs/platform/workspaces/electron-main/workspacesManagementMainService.ts`.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   mutations.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

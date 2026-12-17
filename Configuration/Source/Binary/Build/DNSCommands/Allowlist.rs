@@ -1,5 +1,14 @@
-//! `dns_get_forward_allowlist` Tauri command - returns the
-//! external domains the forwarder is allowed to query.
+//! # Mountain::Binary::Build::DNSCommands::Allowlist
+//!
+//! ## What this is
+//!
+//! `dns_get_forward_allowlist` Tauri command: returns the external domains the
+//! forwarder is allowed to query (`update.editor.land.`).
+//!
+//! ## What it refuses
+//!
+//! - A stopped DNS server (`dns_port == 0`): returns the error `"DNS server is
+//!   not running"`.
 
 use tauri::State;
 

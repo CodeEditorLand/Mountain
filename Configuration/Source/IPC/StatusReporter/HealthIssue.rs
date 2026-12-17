@@ -1,6 +1,14 @@
-//! Single health-check finding: what went wrong, how serious,
-//! when detected, and (optionally) when resolved. Carried in
+//! # Mountain::IPC::StatusReporter::HealthIssue
+//!
+//! ## What this is
+//!
+//! Single health-check finding: issue type, severity, description, detection
+//! time and optional resolution time; carried in
 //! `HealthMonitor::Struct::issues_detected`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

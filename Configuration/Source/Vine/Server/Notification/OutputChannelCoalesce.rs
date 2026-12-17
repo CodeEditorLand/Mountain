@@ -1,8 +1,15 @@
-//! Mountain-side compat surface for the per-channel coalescing buffer.
-//! The canonical implementation lives in
-//! `::Vine::Server::Notification::OutputChannelCoalesce`. This thin
-//! delegator keeps one Mountain-path entry, `Fn`, for any historical
-//! caller; the Vine-side handler is the steady-state path.
+//! # Mountain::Vine::Server::Notification::OutputChannelCoalesce
+//!
+//! ## What this is
+//!
+//! Mountain-side compat surface for the per-channel coalescing buffer: `Fn`
+//! delegates to `Vine::Server::Notification::OutputChannelCoalesce` via a
+//! `TauriRendererEmitter`, keeping one Mountain-path entry for historical
+//! callers while the Vine-side handler is the steady-state path.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: thin delegator.
 use std::sync::Arc;
 
 use tauri::AppHandle;
