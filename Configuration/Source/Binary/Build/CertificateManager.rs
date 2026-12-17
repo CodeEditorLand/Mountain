@@ -316,17 +316,21 @@ impl CertificateManager {
 				(cert_data.cert_pem.clone(), cert_data.server_config.clone())
 			});
 
-			if let Some((CertPem, ServerConfig)) = Cached {
-				// Check if certificate is still valid
-				if !self.should_renew(&CertPem) {
-					dev_log!(
-						"security",
-						"using cached server certificate for {}",
-						hostname
-					);
+			match Cached {
+				Some((CertPem, ServerConfig)) => {
+					// Check if certificate is still valid
+					if !self.should_renew(&CertPem) {
+						dev_log!(
+							"security",
+							"using cached server certificate for {}",
+							hostname
+						);
 
-					return Ok(ServerConfig);
-				}
+						return Ok(ServerConfig);
+					}
+				},
+
+				None => {},
 			}
 		}
 
@@ -796,12 +800,20 @@ impl CertificateManager {
 					e.oid == x509_parser::oid_registry::OID_X509_EXT_SUBJECT_ALT_NAME
 				});
 
-		if let Some(ext) = san_extension {
-			let Parsed = ext.parsed_extension();
+		match san_extension {
+			Some(ext) => {
+				let Parsed = ext.parsed_extension();
 
-			if let ParsedExtension::SubjectAlternativeName(sans_list) = Parsed {
-				sans = SanNames(&sans_list.general_names);
-			}
+				match Parsed {
+					ParsedExtension::SubjectAlternativeName(sans_list) => {
+						sans = SanNames(&sans_list.general_names);
+					},
+
+					_ => {},
+				}
+			},
+
+			None => {},
 		}
 
 		Ok(CertificateInfo {

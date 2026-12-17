@@ -750,37 +750,54 @@ pub fn CollectDefaultConfigurations(
 		.ScannedExtensions
 		.ScannedExtensions
 		.scan::<String, ()>(.., |_, Extension| {
-			if let Some(contributes) =
-				M!(Extension.Contributes.as_ref() |> Objected)
-			{
-				if let Some(configuration) =
-					M!(contributes |> Key("configuration") |> Objected)
-				{
-					if let Some(properties) =
-						M!(configuration |> Key("properties") |> Objected)
-					{
-						// NESTED OBJECT HANDLING: Recursively process
-						// configuration properties
-						if let Err(Error) =
-							self::process_configuration_properties(
-								&mut MergedDefaults,
-								"",
-								properties,
-								&mut Vec::new(),
+			match M!(Extension.Contributes.as_ref() |> Objected) {
+				Some(contributes) => {
+					match M!(
+						contributes |> Key("configuration") |> Objected
+					) {
+						Some(configuration) => {
+							match M!(
+								configuration |> Key("properties") |> Objected
 							) {
-							ScanError = Some(Error);
+								Some(properties) => {
+									// NESTED OBJECT HANDLING: Recursively process
+									// configuration properties
+									match self::process_configuration_properties(
+										&mut MergedDefaults,
+										"",
+										properties,
+										&mut Vec::new(),
+									) {
+										Err(Error) => {
+											ScanError = Some(Error);
 
-							return std::ops::ControlFlow::Break(());
-						}
+											return std::ops::ControlFlow::Break(());
+										},
+
+										Ok(_) => {},
+									}
+								},
+
+								None => {},
+							}
+						},
+
+						None => {},
 					}
-				}
+				},
+
+				None => {},
 			}
 
 			std::ops::ControlFlow::Continue(())
 		});
 
-	if let Some(Error) = ScanError {
-		return Err(Error);
+	match ScanError {
+		Some(Error) => {
+			return Err(Error);
+		},
+
+		None => {},
 	}
 
 	Ok(Value::Object(MergedDefaults))

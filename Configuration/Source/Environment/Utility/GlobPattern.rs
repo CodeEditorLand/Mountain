@@ -41,25 +41,41 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 	let Obj = Pattern.as_object()?;
 
-	if let Some(B) = M!(Obj |> Key("base") |> Texted) {
-		return Some(B.to_string());
+	match M!(Obj |> Key("base") |> Texted) {
+		Some(B) => {
+			return Some(B.to_string());
+		},
+
+		None => {},
 	}
 
-	if let Some(B) = M!(Obj |> Key("baseUri")) {
-		if M!(B |> Str).is_some() {
-			return Some(M!(B
-				|> Str
-				|> Map(|S| S.strip_prefix("file://").unwrap_or(S).to_string())
-				|> Default));
-		}
+	match M!(Obj |> Key("baseUri")) {
+		Some(B) => {
+			if M!(B |> Str).is_some() {
+				return Some(M!(B
+					|> Str
+					|> Map(|S| S.strip_prefix("file://").unwrap_or(S).to_string())
+					|> Default));
+			}
 
-		if let Some(P) = M!(B |> Key("path") |> Texted) {
-			return Some(P.to_string());
-		}
+			match M!(B |> Key("path") |> Texted) {
+				Some(P) => {
+					return Some(P.to_string());
+				},
 
-		if let Some(P) = M!(B |> Key("fsPath") |> Texted) {
-			return Some(P.to_string());
-		}
+				None => {},
+			}
+
+			match M!(B |> Key("fsPath") |> Texted) {
+				Some(P) => {
+					return Some(P.to_string());
+				},
+
+				None => {},
+			}
+		},
+
+		None => {},
 	}
 
 	None
