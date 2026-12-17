@@ -4,7 +4,16 @@
 
 //! # Enable Tray Function
 //!
-//! System tray configuration and initialization.
+//! ## What this is
+//!
+//! System tray initialization called during Mountain startup. Today it logs
+//! the start and completion and returns `Ok(())`; the tray icon, menu and
+//! event handlers it is meant to own are described in the body's comments.
+//!
+//! ## What it refuses
+//!
+//! - A missing tray: not yet enforced - the function logs and returns `Ok(())`
+//!   unconditionally, so a platform without a tray is not refused here.
 
 use tauri::App;
 

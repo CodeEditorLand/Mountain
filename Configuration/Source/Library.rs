@@ -6,7 +6,8 @@
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments
+	unused_assignments,
+	clippy::single_match
 )]
 
 //! # Mountain: Native Backend for Code Editor Land

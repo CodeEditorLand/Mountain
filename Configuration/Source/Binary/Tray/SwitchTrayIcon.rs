@@ -4,43 +4,20 @@
 //
 //! # Switch Tray Icon Command
 //!
-//! Tauri command to dynamically switch the tray icon based on the theme.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command that switches the tray icon between the light and dark
+//! embedded `icons/32x32.png` images when the frontend reports a theme
+//! change. It looks up the tray by id `tray`, decodes the chosen bytes and
+//! sets the icon.
 //!
-//! ### Icon Switching
-//! - Switch between light and dark theme tray icons
-//! - Load appropriate icon bytes from embedded resources
-//! - Handle icon loading errors gracefully
+//! ## What it refuses
 //!
-//! ### Theme Integration
-//! - Respond to theme changes from the frontend
-//! - Provide smooth visual transition when switching themes
-//!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - Tauri command handler for tray icon switching
-//! - Exposed to frontend for theme integration
-//! - Part of the Binary/Tray subsystem
-//!
-//! ### Dependencies
-//! - Tauri: AppHandle, image loading, and tray API
-//! - log: Error logging
-//!
-//! ### Dependents
-//! - Frontend (Sky): Invokes this command when theme changes
-//!
-//! ## Planned Work
-//!
-//! - Support for custom icon paths
-//! - Icon caching to reduce memory usage
-//! - Animated tray icons
-//! - Icon transition effects
-//! - Support for third-party icon themes
-//! - Platform-specific icon format requirements
-//! - Icon size optimization for different DPI settings
-//! - Icon loading performance characteristics
+//! - A silent failure: a missing tray, undecodable bytes or a failed
+//!   `set_icon` is logged as a warning or error and the command returns
+//!   without panicking.
+//! - Unknown theme states: `IsDarkMode` is a `bool`; anything other than
+//!   `true` takes the light icon.
 
 use tauri::{AppHandle, image::Image};
 
