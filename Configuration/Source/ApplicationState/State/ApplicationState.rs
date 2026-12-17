@@ -21,7 +21,7 @@ use super::{
 	ConfigurationState::ConfigurationState::State as ConfigurationState,
 	ExtensionState::State::State as ExtensionState,
 	FeatureState::State::State as FeatureState,
-	UIState::UIState::State as UIState,
+	UIState::State as UIState,
 	WorkspaceState::WorkspaceState::State as WorkspaceState,
 };
 use crate::{
