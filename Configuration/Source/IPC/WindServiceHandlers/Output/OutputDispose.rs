@@ -11,7 +11,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = M!(Texted(Arguments, 0, "")).to_string();
+	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::OutputDispose.AsStr(),
