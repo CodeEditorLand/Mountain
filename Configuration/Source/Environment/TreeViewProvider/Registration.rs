@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Tree-view provider registration and unregistration:
-//! `register_tree_data_provider` deserialises `Options`, inserts a
+//! `RegisterTreeDataProvider` deserialises `Options`, inserts a
 //! `TreeViewStateDTO` into `ActiveTreeViews` and emits `TreeViewCreate`;
-//! `unregister_tree_data_provider` removes it and emits `TreeViewDispose`.
+//! `UnregisterTreeDataProvider` removes it and emits `TreeViewDispose`.
 //!
 //! ## What it refuses
 //!
@@ -27,7 +27,7 @@ use crate::{
 };
 
 /// Registers a new tree data provider.
-pub(super) async fn register_tree_data_provider(
+pub(super) async fn RegisterTreeDataProvider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -95,7 +95,7 @@ pub(super) async fn register_tree_data_provider(
 }
 
 /// Unregisters a tree data provider.
-pub(super) async fn unregister_tree_data_provider(
+pub(super) async fn UnregisterTreeDataProvider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

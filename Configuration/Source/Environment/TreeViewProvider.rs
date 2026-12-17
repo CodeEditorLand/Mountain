@@ -43,7 +43,7 @@ impl TreeView::Provider::Trait
 
 		options:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Registration::register_tree_data_provider(
+		Registration::RegisterTreeDataProvider(
 			self,
 			view_identifier,
 			options,
@@ -56,7 +56,7 @@ impl TreeView::Provider::Trait
 
 		view_identifier:String,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Registration::unregister_tree_data_provider(self, view_identifier).await
+		Registration::UnregisterTreeDataProvider(self, view_identifier).await
 	}
 
 	async fn GetChildren(
@@ -67,7 +67,7 @@ impl TreeView::Provider::Trait
 		element_handle:Option<String>,
 	) -> Result<Vec<serde_json::Value>, CommonLibrary::Error::Common::Enum>
 	{
-		DataAccess::get_children(self, view_identifier, element_handle).await
+		DataAccess::GetChildren(self, view_identifier, element_handle).await
 	}
 
 	async fn GetTreeItem(
@@ -77,7 +77,7 @@ impl TreeView::Provider::Trait
 
 		element_handle:String,
 	) -> Result<serde_json::Value, CommonLibrary::Error::Common::Enum> {
-		DataAccess::get_tree_item(self, view_identifier, element_handle).await
+		DataAccess::GetTreeItem(self, view_identifier, element_handle).await
 	}
 
 	async fn SetTreeViewMessage(
@@ -87,7 +87,7 @@ impl TreeView::Provider::Trait
 
 		message:Option<String>,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		UIState::set_tree_view_message(self, view_identifier, message).await
+		UIState::SetTreeViewMessage(self, view_identifier, message).await
 	}
 
 	async fn SetTreeViewTitle(
@@ -99,7 +99,7 @@ impl TreeView::Provider::Trait
 
 		description:Option<String>,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		UIState::set_tree_view_title(self, view_identifier, title, description)
+		UIState::SetTreeViewTitle(self, view_identifier, title, description)
 			.await
 	}
 
@@ -110,7 +110,7 @@ impl TreeView::Provider::Trait
 
 		badge:Option<serde_json::Value>,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		UIState::set_tree_view_badge(self, view_identifier, badge).await
+		UIState::SetTreeViewBadge(self, view_identifier, badge).await
 	}
 
 	async fn OnTreeNodeExpanded(
@@ -122,7 +122,7 @@ impl TreeView::Provider::Trait
 
 		is_expanded:bool,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Events::on_tree_node_expanded(
+		Events::OnTreeNodeExpanded(
 			self,
 			view_identifier,
 			element_handle,
@@ -138,7 +138,7 @@ impl TreeView::Provider::Trait
 
 		selected_handles:Vec<String>,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Events::on_tree_selection_changed(
+		Events::OnTreeSelectionChanged(
 			self,
 			view_identifier,
 			selected_handles,
@@ -151,7 +151,7 @@ impl TreeView::Provider::Trait
 
 		view_identifier:String,
 	) -> Result<serde_json::Value, CommonLibrary::Error::Common::Enum> {
-		StatePersistence::persist_tree_view_state(self, view_identifier).await
+		StatePersistence::PersistTreeViewState(self, view_identifier).await
 	}
 
 	async fn RestoreTreeViewState(
@@ -161,7 +161,7 @@ impl TreeView::Provider::Trait
 
 		state_value:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		StatePersistence::restore_tree_view_state(
+		StatePersistence::RestoreTreeViewState(
 			self,
 			view_identifier,
 			state_value,
@@ -178,7 +178,7 @@ impl TreeView::Provider::Trait
 
 		options:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Visibility::reveal_tree_item(
+		Visibility::RevealTreeItem(
 			self,
 			view_identifier,
 			item_handle,
@@ -194,7 +194,7 @@ impl TreeView::Provider::Trait
 
 		items_to_refresh:Option<serde_json::Value>,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Visibility::refresh_tree_view(self, view_identifier, items_to_refresh)
+		Visibility::RefreshTreeView(self, view_identifier, items_to_refresh)
 			.await
 	}
 }

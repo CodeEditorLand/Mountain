@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Tree-view visibility and refresh helpers: `reveal_tree_item` emits
+//! Tree-view visibility and refresh helpers: `RevealTreeItem` emits
 //! `TreeViewReveal` with `{viewId, itemHandle, options}` and
-//! `refresh_tree_view` emits `TreeViewRefresh` with `{viewId, itemsToRefresh}`.
+//! `RefreshTreeView` emits `TreeViewRefresh` with `{viewId, itemsToRefresh}`.
 //!
 //! ## What it refuses
 //!
@@ -17,7 +17,7 @@ use tauri::Emitter;
 use crate::dev_log;
 
 /// Reveals a specific item in the tree view by notifying the UI.
-pub(super) async fn reveal_tree_item(
+pub(super) async fn RevealTreeItem(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -43,7 +43,7 @@ pub(super) async fn reveal_tree_item(
 }
 
 /// Refreshes the tree view by notifying the UI.
-pub(super) async fn refresh_tree_view(
+pub(super) async fn RefreshTreeView(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

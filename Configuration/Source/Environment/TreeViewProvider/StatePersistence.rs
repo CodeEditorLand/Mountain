@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tree-view state persistence: `persist_tree_view_state` returns the view's
-//! `Title`/`Description`/flags/`Message` JSON; `restore_tree_view_state` applies
+//! Tree-view state persistence: `PersistTreeViewState` returns the view's
+//! `Title`/`Description`/flags/`Message` JSON; `RestoreTreeViewState` applies
 //! persisted `Title`/`Description` under the map guard and emits
 //! `TreeViewRestoreState` only after dropping it (re-entrancy test included).
 //!
@@ -30,7 +30,7 @@ type TreeViewsState = Arc<BBTreeMap<String, TreeViewStateDTO>>;
 
 /// Persists the current state of a tree view.
 /// Saves the expansion, selection, and other state for later restoration.
-pub(super) async fn persist_tree_view_state(
+pub(super) async fn PersistTreeViewState(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -63,7 +63,7 @@ pub(super) async fn persist_tree_view_state(
 
 /// Restores a previously persisted tree view state.
 /// Restores expansion, selection, and other state from a JSON representation.
-pub(super) async fn restore_tree_view_state(
+pub(super) async fn RestoreTreeViewState(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

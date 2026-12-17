@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Tree-view interaction event helpers: `on_tree_node_expanded` emits
+//! Tree-view interaction event helpers: `OnTreeNodeExpanded` emits
 //! `TreeViewNodeExpanded` with `{viewId, elementHandle, expanded}` and
-//! `on_tree_selection_changed` emits `TreeViewSelectionChanged` with
+//! `OnTreeSelectionChanged` emits `TreeViewSelectionChanged` with
 //! `{viewId, selectedHandles}`.
 //!
 //! ## What it refuses
@@ -19,7 +19,7 @@ use crate::dev_log;
 
 /// Handles tree node expansion/collapse events.
 /// Called when a user expands or collapses a node in the tree view.
-pub(super) async fn on_tree_node_expanded(
+pub(super) async fn OnTreeNodeExpanded(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -57,7 +57,7 @@ pub(super) async fn on_tree_node_expanded(
 
 /// Handles tree selection changes.
 /// Called when the user selects or deselects items in the tree view.
-pub(super) async fn on_tree_selection_changed(
+pub(super) async fn OnTreeSelectionChanged(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

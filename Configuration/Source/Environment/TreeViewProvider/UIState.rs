@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tree-view UI property updates: `set_tree_view_message`,
-//! `set_tree_view_title` (title + description) and `set_tree_view_badge` update
+//! Tree-view UI property updates: `SetTreeViewMessage`,
+//! `SetTreeViewTitle` (title + description) and `SetTreeViewBadge` update
 //! `ActiveTreeViews` and emit `TreeViewSetMessage`/`TreeViewSetTitle`/
 //! `TreeViewSetBadge`.
 //!
@@ -18,7 +18,7 @@ use tauri::Emitter;
 use crate::{Environment::Utility, dev_log};
 
 /// Updates the tree view message displayed in the UI.
-pub(super) async fn set_tree_view_message(
+pub(super) async fn SetTreeViewMessage(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -52,7 +52,7 @@ pub(super) async fn set_tree_view_message(
 }
 
 /// Updates the tree view's title and description.
-pub(super) async fn set_tree_view_title(
+pub(super) async fn SetTreeViewTitle(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -95,7 +95,7 @@ pub(super) async fn set_tree_view_title(
 }
 
 /// Sets a badge on the tree view.
-pub(super) async fn set_tree_view_badge(
+pub(super) async fn SetTreeViewBadge(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,

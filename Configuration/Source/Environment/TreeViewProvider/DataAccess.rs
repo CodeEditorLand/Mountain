@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Tree-view data fetchers: `get_children` and `get_tree_item` dispatch to a
+//! Tree-view data fetchers: `GetChildren` and `GetTreeItem` dispatch to a
 //! native provider when `Provider` is set, else proxy to Cocoon via
 //! `$getChildren` (10 s) / `$getTreeItem` (5 s).
 //!
@@ -25,7 +25,7 @@ use crate::{Environment::Utility, dev_log};
 
 /// Gets the children for a given element.
 /// Acts as a dispatcher to native or extension providers.
-pub(super) async fn get_children(
+pub(super) async fn GetChildren(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
@@ -104,7 +104,7 @@ pub(super) async fn get_children(
 
 /// Gets the TreeItem for a given element.
 /// Acts as a dispatcher to native or extension providers.
-pub(super) async fn get_tree_item(
+pub(super) async fn GetTreeItem(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	view_identifier:String,
