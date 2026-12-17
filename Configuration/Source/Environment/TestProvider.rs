@@ -22,6 +22,8 @@
 //! VS Code reference:
 //! - `vs/workbench/contrib/testing/common/testService.ts`,
 //! - `vs/workbench/contrib/testing/common/testTypes.ts`.
+//!
+//! Schema index: `TestProvider` declares its child modules.
 
 /// Test controller registration - stores identifier, label, owning sidecar,
 /// and active state in `ApplicationState`.

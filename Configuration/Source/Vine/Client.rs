@@ -21,9 +21,6 @@ pub mod IsShuttingDown;
 /// Marks the client for shutdown, preventing new requests.
 pub mod MarkShutdown;
 
-/// Encapsulates a single notification frame for the multiplexer.
-pub mod NotificationFrame;
-
 /// Publishes a notification to the broadcast channel.
 pub mod PublishNotification;
 

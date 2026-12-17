@@ -20,6 +20,8 @@
 //! The single `impl Document::Provider::Trait for MountainEnvironment` block in
 //! this file delegates to those helper functions. This satisfies Rust's orphan
 //! rules while keeping code organized and atomic.
+//!
+//! Schema index: `DocumentProvider` declares its child modules.
 
 use CommonLibrary::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;

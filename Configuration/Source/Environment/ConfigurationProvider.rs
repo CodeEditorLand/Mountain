@@ -19,6 +19,8 @@
 //! The single `impl Configuration::Provider::Trait for MountainEnvironment`
 //! block in this file delegates to those helper functions. This satisfies
 //! Rust's orphan rules while keeping code organized.
+//!
+//! Schema index: `ConfigurationProvider` declares its child modules.
 
 use CommonLibrary::{
 	Configuration,

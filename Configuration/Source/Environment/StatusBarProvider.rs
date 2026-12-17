@@ -4,6 +4,8 @@
 //! `MountainEnvironment`. This provider handles creating, updating, and
 //! removing status bar items, and orchestrates communication between the
 //! `Cocoon` sidecar and the `Sky` frontend.
+//!
+//! Schema index: `StatusBarProvider` declares its child modules.
 
 use CommonLibrary::{
 	Error::Common,

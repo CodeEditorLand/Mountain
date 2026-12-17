@@ -3,9 +3,7 @@
 //! subscribe time (broadcast semantics; no historical replay). Drop the
 //! receiver to unsubscribe.
 
-use crate::Vine::Client::NotificationFrame;
-
 /// Public entry point for this module.
-pub fn Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::Struct> {
+pub fn Fn() -> tokio::sync::broadcast::Receiver<::Vine::Client::NotificationFrame::Struct> {
 	::Vine::Client::SubscribeNotifications::Fn()
 }

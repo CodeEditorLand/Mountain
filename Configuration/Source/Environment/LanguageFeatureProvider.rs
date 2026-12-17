@@ -14,6 +14,8 @@
 //! The single `impl LanguageFeatureProviderRegistry for MountainEnvironment`
 //! block in this file delegates to those helper functions. This satisfies
 //! Rust's orphan rules while keeping code organized and atomic.
+//!
+//! Schema index: `LanguageFeatureProvider` declares its child modules.
 
 use CommonLibrary::{
 	Error::Common,

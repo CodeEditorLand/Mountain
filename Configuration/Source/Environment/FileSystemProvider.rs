@@ -37,6 +37,8 @@
 //! - Case-sensitivity handling
 //! - Filesystem usage statistics
 //! - Metadata caching
+//!
+//! Schema index: `FileSystemProvider` declares its child modules.
 
 use std::path::PathBuf;
 

@@ -6,6 +6,8 @@
 //! handlers live in sibling files; the wire-bound names match
 //! the file names so the `invoke_handler!` registration in
 //! `Binary/Main/Entry.rs` is a 1:1 mapping.
+//!
+//! Schema index: `DNSCommands` declares its child modules.
 
 pub mod DNSHealthStatus;
 

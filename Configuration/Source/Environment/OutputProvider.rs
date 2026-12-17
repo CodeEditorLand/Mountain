@@ -21,6 +21,8 @@
 //! The single `impl Output::Manager::Trait for MountainEnvironment` block in
 //! this file delegates to those helper functions. This satisfies Rust's orphan
 //! rules while keeping code organized.
+//!
+//! Schema index: `OutputProvider` declares its child modules.
 
 use CommonLibrary::{Output, Output::Manager::Trait as _};
 use async_trait::async_trait;

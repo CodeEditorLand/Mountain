@@ -77,39 +77,30 @@ use crate::{
 	dev_log,
 };
 
-#[path = "CocoonManagement/BuildCocoonEnvironment.rs"]
 /// Buildcocoonenvironment module.
 pub mod BuildCocoonEnvironment;
 
-#[path = "CocoonManagement/CocoonProcessState.rs"]
 /// Cocoonprocessstate module.
 pub mod CocoonProcessState;
 
-#[path = "CocoonManagement/ConnectToCocoongRPC.rs"]
 /// ConnectToCocoongRPC module.
 pub mod ConnectToCocoongRPC;
 
-#[path = "CocoonManagement/FindMatchingWorkSpaceContainsPatterns.rs"]
 /// Findmatchingworkspacecontainspatterns module.
 pub mod FindMatchingWorkSpaceContainsPatterns;
 
-#[path = "CocoonManagement/FireRootConfigActivationEvents.rs"]
 /// Firerootconfigactivationevents module.
 pub mod FireRootConfigActivationEvents;
 
-#[path = "CocoonManagement/FireWorkSpaceContainsEvents.rs"]
 /// Fireworkspacecontainsevents module.
 pub mod FireWorkSpaceContainsEvents;
 
-#[path = "CocoonManagement/HardKillCocoon.rs"]
 /// Hardkillcocoon module.
 pub mod HardKillCocoon;
 
-#[path = "CocoonManagement/LaunchAndManageCocoonSideCar.rs"]
 /// Launchandmanagecocoonsidecar module.
 pub mod LaunchAndManageCocoonSideCar;
 
-#[path = "CocoonManagement/MonitorCocoonHealthTask.rs"]
 /// Monitorcocoonhealthtask module.
 pub mod MonitorCocoonHealthTask;
 

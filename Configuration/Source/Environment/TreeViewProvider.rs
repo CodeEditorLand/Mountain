@@ -23,6 +23,8 @@
 //! The single `impl TreeView::Provider::Trait for MountainEnvironment` block in
 //! this file delegates to those helper functions. This satisfies Rust's orphan
 //! rules while keeping code organized.
+//!
+//! Schema index: `TreeViewProvider` declares its child modules.
 
 use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
 use async_trait::async_trait;
