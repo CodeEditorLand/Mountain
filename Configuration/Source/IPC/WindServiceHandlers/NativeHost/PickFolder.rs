@@ -159,8 +159,19 @@ pub async fn Fn(
 
 								dev_log!("folder", "navigating: {}", NewURL);
 
-								let _ =
-									Window.navigate(NewURL.parse().unwrap());
+								let _ = Window.navigate(match NewURL.parse() {
+									Ok(TargetURL) => TargetURL,
+
+									Err(Error) => {
+										dev_log!(
+											"folder",
+											"warn: could not parse navigation URL: {}",
+											Error
+										);
+
+										return;
+									},
+								});
 
 								dev_log!(
 									"folder",
