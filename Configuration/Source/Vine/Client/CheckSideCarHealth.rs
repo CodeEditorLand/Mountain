@@ -1,6 +1,14 @@
-//! Health check: connection exists in the pool, last activity within
-//! `crate::Client::Shared::Interval::Const`, and failure count below the retry
-//! threshold.
+//! # Mountain::Vine::Client::CheckSideCarHealth
+//!
+//! ## What this is
+//!
+//! Health check via `Vine::Client`: connection exists in the pool, last
+//! activity is within `Client::Shared::Interval::Const`, and failure count is
+//! below the retry threshold.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
 use ::Vine::Error::VineError;
 

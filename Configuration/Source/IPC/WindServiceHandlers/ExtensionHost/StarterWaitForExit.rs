@@ -1,6 +1,14 @@
-//! Wire method: `extensionHostStarter:waitForExit`.
-//! Resolves when the extension host exits. Returns stub exit-info so callers
-//! do not hang - Cocoon runs indefinitely while Mountain is alive.
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterWaitForExit
+//!
+//! ## What this is
+//!
+//! Wire method `extensionHostStarter:waitForExit`: resolves immediately with
+//! the stub exit-info `{code:null,signal:null}` so callers do not hang (Cocoon
+//! runs indefinitely while Mountain is alive).
+//!
+//! ## What it refuses
+//!
+//! - Waiting for a real exit: always resolves immediately.
 
 use serde_json::{Value, json};
 

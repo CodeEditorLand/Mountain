@@ -1,4 +1,13 @@
-//! Wire method: `nativeHost:readClipboardText`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadText
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:readClipboardText`: reads clipboard text via
+//! `arboard`.
+//!
+//! ## What it refuses
+//!
+//! - Clipboard or read failures: returns `""`.
 
 use serde_json::{Value, json};
 

@@ -1,5 +1,13 @@
-//! Wall-clock nanoseconds since UNIX epoch. Used as the start
-//! tick for OTLP spans and per-IPC latency measurements.
+//! # Mountain::IPC::DevLog::NowNano: wall-clock nanoseconds
+//!
+//! ## What this is
+//!
+//! Wall-clock nanoseconds since the UNIX epoch, used as the start tick for OTLP
+//! spans and per-IPC latency measurements.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: returns `0` if the clock is before the epoch.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
