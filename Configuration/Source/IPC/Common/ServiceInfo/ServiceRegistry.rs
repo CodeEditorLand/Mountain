@@ -1,7 +1,15 @@
-//! Map of registered services keyed by name + a configurable discovery
-//! cadence. `ShouldDiscover` returns true once the configured interval
-//! has elapsed since the last `MarkDiscovery` (or `Register` /
-//! `Unregister`, both of which stamp the timestamp implicitly).
+//! # Mountain::IPC::Common::ServiceInfo::ServiceRegistry
+//!
+//! ## What this is
+//!
+//! Map of registered services keyed by name plus a discovery cadence:
+//! `Register`/`Unregister` stamp `LastDiscovery` implicitly, `ShouldDiscover`
+//! turns true once the interval elapses, and `HealthyServices`/
+//! `UnhealthyServices` partition by `IsHealthy`; default interval 60 s.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown names return `None`.
 
 use std::{
 	collections::HashMap,

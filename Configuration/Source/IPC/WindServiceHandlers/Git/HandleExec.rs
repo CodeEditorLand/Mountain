@@ -1,8 +1,15 @@
-//! `localGit:exec` - arbitrary `git` argv. Used by the Git
-//! extension for commands not on the curated `clone/pull/...`
-//! list. Accepts both the modern `{ Arguments, cwd?,
-//! operationID? }` shape and the legacy positional
-//! `(argv: string[], cwd?: string)`.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleExec
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:exec`: runs arbitrary `git` argv for commands outside
+//! the curated list; accepts `{Arguments, cwd?, operationId?}` or the legacy
+//! `(argv, cwd?)` shape and returns `{stdout, stderr, exitCode}`.
+//!
+//! ## What it refuses
+//!
+//! - Empty arguments: `"git:exec requires non-empty Arguments"`; non-object
+//!   modern shape: `"localGit:exec arguments must be an object"`.
 
 use serde_json::{Value, json};
 

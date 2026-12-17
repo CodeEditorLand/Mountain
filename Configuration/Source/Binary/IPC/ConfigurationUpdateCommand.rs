@@ -1,42 +1,14 @@
-//! # ConfigurationUpdateCommand
+//! # Mountain::Binary::IPC::ConfigurationUpdateCommand
 //!
-//! Updates configuration from Wind frontend.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainUpdateConfigurationFromWind`: accepts configuration
+//! updates from Wind and applies them through `ConfigurationBridge`, returning
+//! `null` on success.
 //!
-//! ### Configuration Update
-//! - Accept configuration updates from Wind
-//! - Delegate to ConfigurationBridge for processing
-//! - Validate configuration structure
-//! - Return update confirmation
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Bridge for Wind configuration updates
-//!
-//! ### Dependencies
-//! - crate::IPC::ConfigurationBridge: Configuration management
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Sends configuration updates
-//! - Tauri IPC handler: Routes update requests
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate configuration structure before applying
-//! - Prevent modification of protected configuration keys
-//! - Sanitize user-provided values
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Configuration updates trigger I/O operations
-//! - Consider debouncing rapid updates
+//! - Invalid structure or persistence failures: error strings from the bridge.
 
 use serde_json::Value;
 use tauri::AppHandle;

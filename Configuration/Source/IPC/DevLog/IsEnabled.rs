@@ -1,11 +1,15 @@
-//! Tag-resolution helper. Reads `Trace` once into a static
-//! list, then matches against four rules per call:
+//! # Mountain::IPC::DevLog::IsEnabled
 //!
-//! 1. Explicit tag match always wins.
-//! 2. `Trace=all` opens every tag.
-//! 3. `Trace=short` opens every tag *except* the firehose-mute list
-//!    (`SHORT_MODE_MUTED_TAGS`).
-//! 4. Otherwise the tag is closed.
+//! ## What this is
+//!
+//! Tag-resolution helper: reads `Trace` once into a static list and matches
+//! four rules per call — explicit tag match wins, `all` opens everything,
+//! `short` opens everything except the firehose-mute list
+//! (`SHORT_MODE_MUTED_TAGS`), otherwise closed.
+//!
+//! ## What it refuses
+//!
+//! - An unset or empty `Trace`: every tag is disabled.
 
 use std::sync::OnceLock;
 

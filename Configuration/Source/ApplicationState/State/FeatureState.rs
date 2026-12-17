@@ -1,31 +1,17 @@
-//! # FeatureState
+//! # Mountain::ApplicationState::State::FeatureState: feature state slices
 //!
-//! Feature-specific state management for diagnostics, documents,
-//! terminals, webviews, tree views, output channels, keybindings,
-//! navigation history, decorations, debug state, lifecycle phase,
-//! markers, tasks, and working copies.
+//! ## What this is
 //!
-//! Each sub-module owns a slice of the application state. Access is
-//! via `Arc<Mutex<...>>` with short-held locks.
+//! Feature-specific state management, each child owning a slice accessed via
+//! `Arc<Mutex<...>>` with short-held locks: `Debug`, `Decorations`,
+//! `Diagnostics`, `Documents`, `Keybindings`, `LifecyclePhase`, `Markers`,
+//! `NavigationHistory`, `OutputChannels`, `State` (aggregate container),
+//! `Tasks`, `Terminals`, `TreeViews`, `Webviews` and `WorkingCopy`.
 //!
-//! ## Sub-modules
+//! ## What it refuses
 //!
-//! - [`Debug`]: Debug session state
-//! - [`Decorations`]: Text editor decoration state
-//! - [`Diagnostics`]: Diagnostic markers state
-//! - [`Documents`]: Document state
-//! - [`Keybindings`]: Keybinding state
-//! - [`LifecyclePhase`]: Lifecycle phase tracking
-//! - [`Markers`]: General marker state
-//! - [`NavigationHistory`]: Navigation history state
-//! - [`OutputChannels`]: Output channel state
-//! - [`State`]: Aggregate state container
-//! - [`Tasks`]: Task execution state
-//! - [`Terminals`]: Terminal instance state
-//! - [`TreeViews`]: Tree view panel state
-//! - [`Webviews`]: Webview panel state
-//! - [`WorkingCopy`]: Working copy (unsaved/backup) state
-//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   state.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

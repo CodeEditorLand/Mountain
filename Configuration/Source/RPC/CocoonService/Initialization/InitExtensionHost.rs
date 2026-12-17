@@ -1,6 +1,15 @@
-//! Mountain → Cocoon initialization payload (workspace folders +
-//! configuration). Stores parsed folders into `ApplicationState.Workspace`
-//! so the rest of the boot path sees them.
+//! # Mountain::RPC::CocoonService::Initialization::InitExtensionHost
+//!
+//! ## What this is
+//!
+//! Mountain → Cocoon initialisation payload (workspace folders + configuration):
+//! parses the requested folders into `WorkSpaceFolderStateDTO`s and stores them
+//! in `ApplicationState.Workspace` so the rest of the boot path sees them.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: unparseable folder URIs are skipped; always replies
+//!   `Empty`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, InitExtensionHostRequest};
 

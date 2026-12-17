@@ -1,42 +1,14 @@
-//! # ConfigurationSyncCommand
+//! # Mountain::Binary::IPC::ConfigurationSyncCommand
 //!
-//! Synchronizes configuration across the application.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainSynchronizeConfiguration`: triggers configuration
+//! synchronisation across sources through `ConfigurationBridge` and returns the
+//! sync status.
 //!
-//! ### Configuration Synchronization
-//! - Trigger configuration synchronization
-//! - Coordinate between configuration sources
-//! - Return sync status and conflicts
-//! - Handle offline/online state
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Configuration synchronization endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::ConfigurationBridge: Synchronization logic
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Triggers configuration sync
-//! - Tauri IPC handler: Routes sync requests
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate configuration during sync
-//! - Prevent sync of sensitive data without encryption
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Sync may involve network operations
-//! - Implement conflict detection early
-//! - Consider incremental sync for large configs
+//! - Nothing locally: sync failures propagate as strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

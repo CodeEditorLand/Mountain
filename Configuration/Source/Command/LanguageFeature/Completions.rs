@@ -1,6 +1,14 @@
-//! # LanguageFeature - Completions
+//! # Mountain::Command::LanguageFeature::Completions
 //!
-//! Provides code completion suggestions
+//! ## What this is
+//!
+//! Completions implementation for the command wrapper: validates the request,
+//! parses URI, position and context and invokes `ProvideCompletions` with a
+//! `None` cancellation token.
+//!
+//! ## What it refuses
+//!
+//! - Invalid requests, URI, position or context parse failures: error strings.
 
 use CommonLibrary::{
 	Error::Common,

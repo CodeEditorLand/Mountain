@@ -1,5 +1,15 @@
-//! Singleton submission gate for every extension-host → Mountain request. Wraps
-//! the Echo scheduler with a per-method priority lane.
+//! # Mountain::RPC::EchoAction::EchoActionServer
+//!
+//! ## What this is
+//!
+//! Singleton submission gate for every extension-host → Mountain request: wraps
+//! the Echo scheduler with the per-method priority lane from
+//! `ResolveMethodPriority`, submits the task and awaits a oneshot reply.
+//!
+//! ## What it refuses
+//!
+//! - A task cancelled before completion: `"EchoAction task cancelled before
+//!   completion"`.
 use std::sync::Arc;
 
 use Echo::{

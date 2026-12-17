@@ -1,5 +1,15 @@
-//! Force-terminate the stored Cocoon child after the graceful `$shutdown`
-//! attempt, then reset the process state. No-op when no child is stored.
+//! # Mountain::ProcessManagement::CocoonManagement::HardKillCocoon
+//!
+//! ## What this is
+//!
+//! Force-terminates the stored Cocoon child after the graceful `$shutdown`
+//! attempt: clears the handle, sends `start_kill` (SIGKILL) if still alive with
+//! a 2 s best-effort wait, and sets `IsRunning = false`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: no stored child is a no-op; kill/wait failures are
+//!   logged.
 
 use crate::dev_log;
 

@@ -1,6 +1,14 @@
-//! Per-direction message + byte counters with a fixed start time so
-//! `MessagesPerSecond*` / `BytesPerSecond*` are derivable as
-//! divisions over the elapsed period.
+//! # Mountain::IPC::Common::PerformanceMetrics::ThroughputMetrics
+//!
+//! ## What this is
+//!
+//! Per-direction message and byte counters with a fixed start time:
+//! `RecordReceived`/`RecordSent` update totals and `MessagesPerSecond*` /
+//! `BytesPerSecond*` divide by elapsed seconds.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: zero elapsed time yields `0.0`.
 
 use std::time::Instant;
 

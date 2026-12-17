@@ -1,6 +1,15 @@
-//! Retry a failing effect with exponential back-off, doubling the inter-
+//! # Mountain::RunTime::Execute::RunWithRetry
+//!
+//! ## What this is
+//!
+//! Retries a failing effect with exponential back-off, doubling the inter-
 //! attempt delay after each failure to avoid overwhelming the recovering
 //! system.
+//!
+//! ## What it refuses
+//!
+//! - Exhausted retries: the last error; zero retries: `Unknown` naming the
+//!   retry count.
 
 use std::sync::Arc;
 

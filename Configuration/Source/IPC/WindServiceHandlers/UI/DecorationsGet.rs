@@ -1,6 +1,15 @@
-//! Wire method: `decorations:get`.
-//! Reads a URI decoration from cache, then falls back to a registered
-//! FileDecoration provider via Cocoon gRPC.
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGet
+//!
+//! ## What this is
+//!
+//! Wire method `decorations:get`: reads a URI decoration from cache, then falls
+//! back to a registered `FileDecoration` provider via Cocoon gRPC and caches
+//! the result.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string URI: `"decorations:get requires uri"`; provider and
+//!   parse errors are logged and yield `null`.
 
 use std::sync::Arc;
 

@@ -1,26 +1,18 @@
-//! Serializable DTOs used for state persistence and IPC transmission.
+//! # Mountain::ApplicationState::DTO: state DTOs
 //!
-//! Each DTO module follows the convention: one file per type, `pub struct
-//! Struct` as the primary export, matching the Cocoon wire format.
+//! ## What this is
 //!
-//! ## Sub-modules
+//! Serializable DTOs for state persistence and IPC transmission, one file per
+//! type with `pub struct Struct` matching the Cocoon wire format: it declares
+//! `CustomDocumentStateDTO`, `DocumentStateDTO`, `ExtensionDescriptionStateDTO`,
+//! `MarkerDataDTO`, `MarkerSeverity`, `MergedConfigurationStateDTO`,
+//! `OutputChannelStateDTO`, `ProviderRegistrationDTO`, `RPCRangeDTO`,
+//! `RPCModelContentChangeDTO`, `TerminalStateDTO`, `TreeViewStateDTO`,
+//! `WebviewStateDTO`, `WindowStateDTO` and `WorkSpaceFolderStateDTO`.
 //!
-//! - [`CustomDocumentStateDTO`]: Custom document state
-//! - [`DocumentStateDTO`]: Standard document state
-//! - [`ExtensionDescriptionStateDTO`]: Extension description state
-//! - [`MarkerDataDTO`]: Marker (diagnostic) data
-//! - [`MarkerSeverity`]: Marker severity levels
-//! - [`MergedConfigurationStateDTO`]: Merged configuration state
-//! - [`OutputChannelStateDTO`]: Output channel state
-//! - [`ProviderRegistrationDTO`]: Provider registration state
-//! - [`RPCRangeDTO`]: LSP-compatible range DTO
-//! - [`RPCModelContentChangeDTO`]: Model content change DTO
-//! - [`TerminalStateDTO`]: Terminal instance state
-//! - [`TreeViewStateDTO`]: Tree view panel state
-//! - [`WebviewStateDTO`]: Webview panel state
-//! - [`WindowStateDTO`]: Window state
-//! - [`WorkSpaceFolderStateDTO`]: Workspace folder state
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children own each DTO.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

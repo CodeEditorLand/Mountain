@@ -1,9 +1,15 @@
-//! Tauri command - stage / unstage a single resource. `Staged:true`
-//! runs `git add -- <path>`; `Staged:false` runs
-//! `git restore --staged -- <path>`. The resource may arrive as a
-//! `file://` URI (the SCM viewlet's serialised vscode.URI) or a raw
-//! file-system path; both resolve to the same argv. The `--` separator
-//! keeps a path that looks like a flag from being parsed as one.
+//! # Mountain::Command::SourceControlManagement::StageSCMResource
+//!
+//! ## What this is
+//!
+//! Tauri command `StageSCMResource`: stages (`git add -- <path>`) or unstages
+//! (`git restore --staged -- <path>`) one resource; accepts a `file://` URI or
+//! raw path, and `--` keeps flag-like paths from being parsed as flags.
+//!
+//! ## What it refuses
+//!
+//! - Empty path: `"stage requires a resource path"`; non-zero exit: git's
+//!   stderr verbatim (or an exit-code message).
 
 use std::sync::Arc;
 

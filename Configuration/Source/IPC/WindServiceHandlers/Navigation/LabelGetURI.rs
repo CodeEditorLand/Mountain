@@ -1,9 +1,14 @@
-//! Resolve a human-readable display label for a URI. Two modes:
+//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetURI
 //!
-//! - `Relative=false`: strip the `file://` scheme and return the raw absolute
-//!   path.
-//! - `Relative=true`: same, then trim the workspace-folder prefix so the user
-//!   sees `Source/main.rs` instead of `/Volumes/.../Mountain/Source/main.rs`.
+//! ## What this is
+//!
+//! Wire method `label:getUri`: resolves a display label for a URI by stripping
+//! `file://`; with `Relative = true` it also trims the first workspace-folder
+//! prefix so the user sees `Source/main.rs`.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: `"label:getUri requires uri"`.
 
 use std::sync::Arc;
 

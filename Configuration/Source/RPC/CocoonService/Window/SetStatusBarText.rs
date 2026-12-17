@@ -1,6 +1,15 @@
-//! Update the text of a status-bar entry. Re-issues `SetStatusBarEntry`
-//! so the stored DTO's `Text` field is refreshed in
-//! `ActiveStatusBarItems` (HashMap insert acts as create-or-update).
+//! # Mountain::RPC::CocoonService::Window::SetStatusBarText
+//!
+//! ## What this is
+//!
+//! Updates the text of a status-bar entry by re-issuing `SetStatusBarEntry`
+//! (HashMap insert acts as create-or-update) so `Text` is refreshed in
+//! `ActiveStatusBarItems`.
+//!
+//! ## What it refuses
+//!
+//! - Trait failures: logged as a warning and fall back to emitting
+//!   `sky://statusbar/update`; still returns `Empty`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

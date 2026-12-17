@@ -1,7 +1,15 @@
-//! Wire method: `nativeHost:showMessageBox`.
-//! Surfaces a blocking modal message dialog via `tauri_plugin_dialog`.
-//! Returns `{ response: 0 }` (OK pressed) or `{ response: 1 }` (dismissed).
-//! VS Code destructures `result.response` to determine which button was chosen.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowMessageBox
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:showMessageBox`: surfaces a blocking modal message
+//! dialog via `tauri_plugin_dialog` (`warning`/`warn`, `error`, else info;
+//! detail appended to the message body) and returns `{response: 0}` for OK or
+//! `{response: 1}` when dismissed.
+//!
+//! ## What it refuses
+//!
+//! - Join failures: `"showMessageBox join error: …"`.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;

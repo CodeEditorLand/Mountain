@@ -1,5 +1,26 @@
-//! UI-layer IPC handlers - one `pub async fn Fn` per file.
+//! # Mountain::IPC::WindServiceHandlers::UI: UI-layer IPC handlers
 //!
+//! ## What this is
+//!
+//! UI-layer IPC handlers, one `pub async fn Fn` per child: decorations
+//! (`DecorationsClear`, `DecorationsGet`, `DecorationsGetMany`,
+//! `DecorationsSet`), keybindings (`KeybindingAdd`, `KeybindingEvaluateWhen`,
+//! `KeybindingGetAll`, `KeybindingLookup`, `KeybindingRemove`,
+//! `KeybindingResolve`), lifecycle (`LifecycleGetPhase`,
+//! `LifecycleRequestShutdown`, `LifecycleWhenPhase`), notifications and
+//! progress (`NotificationEndProgress`, `NotificationShow`,
+//! `NotificationShowProgress`, `NotificationUpdateProgress`, `ProgressBegin`,
+//! `ProgressEnd`, `ProgressReport`), quick input (`QuickInputShowInputBox`,
+//! `QuickInputShowQuickPick`), themes (`ThemesGetActive`, `ThemesList`,
+//! `ThemesSet`), working copy (`WorkingCopyGetAllDirty`,
+//! `WorkingCopyGetDirtyCount`, `WorkingCopyIsDirty`, `WorkingCopySetDirty`) and
+//! workspaces (`WorkSpacesAddFolder`, `WorkSpacesGetFolders`,
+//! `WorkSpacesGetName`, `WorkSpacesRemoveFolder`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

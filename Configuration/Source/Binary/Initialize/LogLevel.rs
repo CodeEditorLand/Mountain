@@ -1,37 +1,14 @@
-//! # LogLevel
+//! # Mountain::Binary::Initialize::LogLevel
 //!
-//! Resolves the logging level for the application.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Resolves the application log level: `RUST_LOG` if parseable, otherwise
+//! `Debug` in debug builds and `Info` in release; `GetDefault` exposes the
+//! build-type default.
 //!
-//! ### Log Level Resolution
-//! - Read RUST_LOG environment variable
-//! - Apply default log level based on build type
-//! - Resolve final log level for logging initialization
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - Early initialization component in Binary subsystem
-//! - Provides log level configuration
-//!
-//! ### Dependencies
-//! - log: Logging framework
-//! - std::env: Environment variable access
-//!
-//! ### Dependents
-//! - Fn() main entry point: Uses resolved log level
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - No security impact (logging only)
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Log level resolution is fast
-//! - Correct log level reduces logging overhead
+//! - An unparseable `RUST_LOG`: ignored in favour of the default.
 
 use log::LevelFilter;
 

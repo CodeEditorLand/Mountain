@@ -1,8 +1,17 @@
-//! Serde-Value helpers shared across Wind handlers. `v_str` (`Fn`) extracts a
-//! string from either a raw JSON string or a VS Code `URIComponents` object
-//! (`external` / `path` field). The `arg_*` family extracts typed scalars
-//! from `&[Value]` (Wind handler argument lists) at a given position index.
-//! Any new cross-cutting coercer for both shapes belongs here.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::JSONValueHelpers
+//!
+//! ## What this is
+//!
+//! Shared serde-`Value` coercers: `Fn` extracts a string from a raw JSON string
+//! or a `URIComponents` object (`external`/`path`), and the `arg_*`/`req_*`
+//! family extracts typed scalars from Wind handler argument lists at a position
+//! with defaults (`arg_u64_or`, `arg_string_or`, `arg_bool_true`) or required
+//! messages (`req_str`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: missing or mistyped values fall back to defaults or
+//!   the caller's error message.
 
 use serde_json::Value;
 

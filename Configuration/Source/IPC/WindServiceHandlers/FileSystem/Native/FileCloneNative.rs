@@ -1,6 +1,14 @@
-//! Wire method `file:copy` / `file:cloneFile`. `tokio::fs::copy`
-//! preserves content but not xattrs/acls; callers that need metadata
-//! should use an OS-specific clone atom (future work).
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileCloneNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:copy` / `file:cloneFile`: creates the target parent
+//! directory, `tokio::fs::copy`s the file (content only, no xattrs/acls), then
+//! notifies Cocoon `$acceptDidCreateFiles` from a spawned task.
+//!
+//! ## What it refuses
+//!
+//! - Missing paths: error strings; directory or copy failures: formatted errors.
 
 use serde_json::{Value, json};
 

@@ -1,4 +1,14 @@
-//! Provider registration and unregistration logic.
+//! # Mountain::Environment::LanguageFeatureProvider::Registration
+//!
+//! ## What this is
+//!
+//! Provider registration and unregistration logic: `register_provider` mints a
+//! handle via `GetNextProviderHandle` and inserts a `ProviderRegistrationDTO`
+//! into `LanguageProviders`; `unregister_provider` removes it by handle.
+//!
+//! ## What it refuses
+//!
+//! - Unregistering an unknown handle: logged as a warning; returns `Ok(())`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::Value;

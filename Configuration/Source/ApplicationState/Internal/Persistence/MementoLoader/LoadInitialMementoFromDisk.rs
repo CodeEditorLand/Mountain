@@ -1,7 +1,15 @@
-//! Best-effort synchronous memento loader for `ApplicationState`'s
-//! `default()` path. Failures don't propagate - corrupted files are
-//! backed up, missing directories are created, and an empty map is
-//! returned so initialisation always succeeds.
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk
+//!
+//! ## What this is
+//!
+//! Best-effort synchronous memento loader for `ApplicationState::default()`:
+//! missing file returns an empty map, parse failures write a `.backup` via
+//! `AttemptMementoRecovery`, read failures create the parent directory and
+//! initialisation always succeeds.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: failures are logged and yield an empty map.
 
 use std::{collections::HashMap, fs, path::Path};
 

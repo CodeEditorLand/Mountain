@@ -1,10 +1,15 @@
-//! Build a `URIComponents` from a fully-formed URL string. Handles
-//! `file://` (authority-optional) and any other scheme generically
-//! (`scheme:path` + optional `//authority`). Fragment / query are split
-//! off verbatim so downstream `URI.revive()` reconstructs the same URL.
-//! Strings that don't parse as URLs fall back to `{ scheme:"file",
-//! path:<input> }` - a defensive shape the workbench tolerates for
-//! unknown-location placeholders.
+//! # Mountain::IPC::URIComponents::FromURL
+//!
+//! ## What this is
+//!
+//! Builds a tagged `URIComponents` from a URL string: `file://` with optional
+//! authority, or any `scheme:path` with optional `//authority`, split into
+//! `{scheme, authority, path, query: "", fragment: ""}` so `URI.revive()`
+//! reconstructs the same URL.
+//!
+//! ## What it refuses
+//!
+//! - Unparseable strings: fall back to `{scheme: "file", path: <input>}`.
 
 use serde_json::{Value, json};
 

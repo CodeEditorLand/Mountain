@@ -1,5 +1,14 @@
-//! Display an input-box UI. Returns `cancelled:true` with empty value
-//! when the user dismisses without confirming.
+//! # Mountain::RPC::CocoonService::Window::ShowInputBox
+//!
+//! ## What this is
+//!
+//! Displays an input-box UI from the request's title, placeholder, value,
+//! prompt and password flag (empty fields become `None`); returns the entered
+//! value or `cancelled: true` with an empty value.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged as warnings and returned as cancelled.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{DTO::InputBox, Provider::Trait as _};
 use ::Vine::Generated::{ShowInputBoxRequest, ShowInputBoxResponse};

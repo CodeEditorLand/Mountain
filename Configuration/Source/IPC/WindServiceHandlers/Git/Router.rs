@@ -1,5 +1,14 @@
-//! Git command router — delegates all `git:*` IPC commands to
-//! the corresponding atom handlers.
+//! # Mountain::IPC::WindServiceHandlers::Git::Router
+//!
+//! ## What this is
+//!
+//! Git command router: dispatches `git:exec`, `:clone`, `:pull`, `:checkout`,
+//! `:revParse`, `:fetch`, `:revListCount`, `:cancel` and `:isAvailable` via
+//! `Backplane::Routes!` on the `"git"` log channel.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None` so the caller falls through.
 
 use std::sync::Arc;
 

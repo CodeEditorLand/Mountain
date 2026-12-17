@@ -1,16 +1,16 @@
-//! `watch_file` gRPC endpoint - Cocoon calls this when an extension uses
-//! `vscode.workspace.createFileSystemWatcher`. Routes to Mountain's
-//! `FileWatcherProvider::RegisterWatcher` so OS events (FSEvents on macOS,
-//! inotify on Linux) flow back to Cocoon as `$fileWatcher:event` gRPC
-//! notifications which Cocoon fans out to extension `onDidChangeFile`
-//! listeners.
+//! # Mountain::RPC::CocoonService::FileSystem::WatchFile
 //!
-//! The proto `WatchFileRequest` only carries a `uri` field. We derive the
-//! watch handle from a hash of the URI so dedup-by-triple logic in
-//! `FileWatcherProvider` can collapse identical registrations from multiple
-//! extensions watching the same root.
-//! Implementation detail: `WATCH_SEQ` is read by `Fn` alone, so it lives here
-//! rather than at its own address.
+//! ## What this is
+//!
+//! gRPC endpoint `watch_file`: registers a recursive watcher for the URI's path
+//! (handle `grpc-watch-<seq>`, no pattern filter — Cocoon applies its own glob
+//! matching) via `FileWatcherProvider::RegisterWatcher`; `WATCH_SEQ` lives here
+//! because `Fn` alone reads it.
+//!
+//! ## What it refuses
+//!
+//! - An empty URI: `Empty`; registration failures: `Status::internal` with
+//!   `"watch_file: …"`.
 
 use std::{
 	path::PathBuf,

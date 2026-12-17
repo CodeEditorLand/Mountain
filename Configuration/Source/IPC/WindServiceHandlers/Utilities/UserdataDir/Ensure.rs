@@ -1,5 +1,17 @@
-//! First-access scaffolding: creates userdata directories and default files.
-//! Idempotent - the atomic flag skips the walk after the first pass.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Ensure
+//!
+//! ## What this is
+//!
+//! First-access scaffolding: idempotently (atomic `Initialized` flag) creates
+//! the userdata directories (`User`, `globalStorage`, profiles, snippets,
+//! prompts, cacheHome, logs, workspaceStorage, cached defaults) and default
+//! files (`settings.json` `{}`, `keybindings.json` `[]`, `tasks.json`,
+//! `extensions.json`, `mcp.json`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: per-directory/file failures are logged; existing files
+//!   are left untouched.
 
 use crate::dev_log;
 
