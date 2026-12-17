@@ -77,7 +77,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"clear" => TerminalEnvironmentCollection::Clear(&ExtensionID),
 
 		"setPersistent" => {
-			let Persistent = M!(Flagged(Parameter, "persistent", false));
+			let Persistent = M!(Parameter |> Key("persistent") |> Flagged |> Or(false));
 
 			TerminalEnvironmentCollection::SetPersistent(
 				&ExtensionID,
