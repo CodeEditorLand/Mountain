@@ -11,20 +11,16 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ByteCount = Arguments
-		.first()
-		.map(|P| {
-			P.get("data")
-				.and_then(|D| D.as_array())
-				.map(|A| A.len())
-				.unwrap_or(0)
-		})
-		.unwrap_or(0);
+	let ByteCount = M!(Arguments
+		|> First
+		|> Child("data")
+		|> Listed
+		|> Map(|A| A.len())
+		|> Default);
 
 	dev_log!("exthost", "cocoon:extensionHostMessage bytes={}", ByteCount);
 
-	let Payload =
-		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
+	let Payload = M!(Arguments |> Key(0) |> Clone |> Null);
 
 	tokio::spawn(async move {
 		match crate::Vine::Client::SendNotification::Fn(
