@@ -78,7 +78,9 @@ pub(crate) async fn route(
 				) {
 					dev_log!(
 						"extensions",
+
 						"extensions:activate refused (disabled): {}",
+
 						ExtensionID
 					);
 
@@ -222,12 +224,15 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:setDisabled count={}",
+
 					Ids.len()
 				);
 
 				crate::ExtensionManagement::Enablement::SetDisabled(
 					&RunTime.Environment,
+
 					&Ids,
 				)
 				.await;

@@ -45,3 +45,47 @@ pub(super) fn EmitTerminals(
 	::Build::Emit::Emit_Terminals(Directives, Knowledge, Some(&Dir))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
+
+pub(super) fn EmitServiceRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Service_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
+pub(super) fn EmitBoundaryRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Boundary_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
+pub(super) fn EmitChannelRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Channel_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
+pub(super) fn EmitProxyRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Proxy_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}

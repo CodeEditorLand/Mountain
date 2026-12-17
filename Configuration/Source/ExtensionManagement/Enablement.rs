@@ -49,7 +49,6 @@ pub fn Disabled(Environment:&MountainEnvironment) -> Vec<String> {
 			.ApplicationState
 			.Configuration
 			.GetGlobalMementoValue(DisabledKey),
-
 		Environment
 			.ApplicationState
 			.Configuration
@@ -89,33 +88,29 @@ pub fn Parse(Value:&Value) -> Vec<String> {
 	Out
 }
 
-/// Persist the disabled list under the storage key and update the in-memory map.
-pub async fn SetDisabled(
-	Environment:&MountainEnvironment,
+/// Persist the disabled list under the storage key and update the in-memory
+/// map.
+pub async fn SetDisabled(Environment:&MountainEnvironment, Ids:&[String]) {
+	let Serialized =
+		json!(Ids.iter().map(|Id| json!({ "id": Id })).collect::<Vec<_>>());
 
-	Ids:&[String],
-) {
-	let Serialized = json!(Ids
-		.iter()
-		.map(|Id| json!({ "id": Id }))
-		.collect::<Vec<_>>());
+	let Text =
+		serde_json::to_string(&Serialized).unwrap_or_else(|_| "[]".to_string());
 
-	let Text = serde_json::to_string(&Serialized)
-		.unwrap_or_else(|_| "[]".to_string());
-
-	Environment
-		.ApplicationState
-		.Configuration
-		.SetGlobalMementoValue(
-			DisabledKey.to_string(),
-			Value::String(Text.clone()),
-		);
+	Environment.ApplicationState.Configuration.SetGlobalMementoValue(
+		DisabledKey.to_string(),
+		Value::String(Text.clone()),
+	);
 
 	let Provider:std::sync::Arc<dyn Storage::Provider::Trait> =
 		Environment.Require();
 
 	let _ = Provider
-		.UpdateStorageValue(true, DisabledKey.to_string(), Some(Value::String(Text)))
+		.UpdateStorageValue(
+			true,
+			DisabledKey.to_string(),
+			Some(Value::String(Text)),
+		)
 		.await;
 }
 
@@ -197,25 +192,21 @@ pub fn Sync(Environment:&MountainEnvironment) {
 	}
 }
 
-/// The serialized descriptor for one scanned extension, matched case-insensitively.
-fn Extension_Value(
-	Environment:&MountainEnvironment,
-
-	Id:&str,
-) -> Option<Value> {
-	let Collection = &Environment
-		.ApplicationState
-		.Extension
-		.ScannedExtensions;
+/// The serialized descriptor for one scanned extension, matched
+/// case-insensitively.
+fn Extension_Value(Environment:&MountainEnvironment, Id:&str) -> Option<Value> {
+	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
 	let Found = match Collection.Get(Id) {
 		Some(Each) => Some(Each),
 
-		None => Collection
-			.GetAll()
-			.into_iter()
-			.find(|(Key, _)| Key.eq_ignore_ascii_case(Id))
-			.map(|(_, Each)| Each),
+		None => {
+			Collection
+				.GetAll()
+				.into_iter()
+				.find(|(Key, _)| Key.eq_ignore_ascii_case(Id))
+				.map(|(_, Each)| Each)
+		},
 	};
 
 	Found.and_then(|Each| serde_json::to_value(Each).ok())

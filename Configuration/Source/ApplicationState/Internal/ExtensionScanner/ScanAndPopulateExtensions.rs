@@ -52,8 +52,7 @@ pub async fn Fn(
 		Ok(ExecutablePath) => {
 			match ExecutablePath.parent() {
 				Some(BinaryDir) => {
-					let ScanPaths =
-						_State.Registry.GetExtensionScanPaths();
+					let ScanPaths = _State.Registry.GetExtensionScanPaths();
 
 					match super::LoadFromCache::Fn(
 						&BinaryDir.to_path_buf(),

@@ -29,3 +29,33 @@ pub fn LogResolvedTiers() {
 		dev_log!("lifecycle", "[LandFix:Tier] {}={}", Key, Resolved);
 	}
 }
+
+#[cfg(test)]
+mod Test {
+
+	use super::{Expand, Get, Resolve};
+
+	#[test]
+	fn a_tier_key_resolves_from_the_generated_table() {
+		let Value =
+			Get("TierAuth").expect("TierAuth is in the generated table");
+
+		assert_eq!(Resolve("TierAuth").as_deref(), Some(Value));
+	}
+
+	#[test]
+	fn resolve_expands_references_recursively() {
+		let A = Resolve("TierAuth").expect("TierAuth resolves");
+
+		assert_eq!(Expand("${TierAuth}!", 0), format!("{A}!"));
+
+		assert_eq!(Expand("$TierAuth/$TierAuth", 0), format!("{A}/{A}"));
+	}
+
+	#[test]
+	fn an_unknown_reference_stays_unexpanded() {
+		assert_eq!(Expand("$NoSuchKey!", 0), "$NoSuchKey!");
+
+		assert_eq!(Expand("${NoSuchKey}!", 0), "$NoSuchKey!");
+	}
+}

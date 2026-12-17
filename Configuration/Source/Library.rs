@@ -95,6 +95,8 @@ pub mod Binary;
 /// Engine-level interception layer (gated behind TierShim env var).
 pub mod Shim;
 
+pub mod Surface;
+
 /// Main entry point for both mobile and desktop builds.
 #[allow(unexpected_cfgs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
