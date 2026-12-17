@@ -23,8 +23,10 @@ use crate::{
 /// Language provider registration state.
 #[derive(Clone)]
 pub struct Registration {
-	/// Registered language providers by handle.
-	pub LanguageProviders:Arc<BBTreeMap<u32, ProviderRegistrationDTO>>,
+	/// Registered language providers by handle (handles are `u32`; the map
+	/// key is `u64` because a thread-shared `BBTreeMap` needs a key with an
+	/// inline key and only 64- and 128-bit integers have one).
+	pub LanguageProviders:Arc<BBTreeMap<u64, ProviderRegistrationDTO>>,
 }
 
 impl Default for Registration {
@@ -42,12 +44,16 @@ impl Default for Registration {
 impl Registration {
 	/// Gets all registered language providers.
 	pub fn GetProviders(&self) -> HashMap<u32, ProviderRegistrationDTO> {
-		self.LanguageProviders.range_cloned::<u32, _>(..).collect()
+		self.LanguageProviders
+			.range_cloned::<u64, _>(..)
+			.map(|(Handle, Provider)| (Handle as u32, Provider))
+			.collect()
 	}
 
 	/// Gets a provider by its handle.
 	pub fn GetProvider(&self, handle:u32) -> Option<ProviderRegistrationDTO> {
-		self.LanguageProviders.read(&handle, |_, Provider| Provider.clone())
+		self.LanguageProviders
+			.read(&u64::from(handle), |_, Provider| Provider.clone())
 	}
 
 	/// Registers a language provider.
@@ -58,7 +64,7 @@ impl Registration {
 
 		provider:ProviderRegistrationDTO,
 	) {
-		let _ = self.LanguageProviders.insert(handle, provider);
+		let _ = self.LanguageProviders.insert(u64::from(handle), provider);
 
 		// Duplicate of the `provider-register` log line emitted by
 		// `MountainVinegRPCService`'s OR match - both fire per
@@ -75,7 +81,7 @@ impl Registration {
 
 	/// Unregisters a language provider.
 	pub fn UnregisterProvider(&self, handle:u32) {
-		self.LanguageProviders.remove(&handle);
+		self.LanguageProviders.remove(&u64::from(handle));
 
 		dev_log!(
 			"extensions",
@@ -92,7 +98,7 @@ impl Registration {
 	) -> Vec<ProviderRegistrationDTO> {
 		let mut Providers = Vec::new();
 
-		let _ = self.LanguageProviders.scan::<u32, ()>(.., |_, Provider| {
+		let _ = self.LanguageProviders.scan::<u64, ()>(.., |_, Provider| {
 			if Provider.MatchesSelector("", language) {
 				Providers.push(Provider.clone());
 			}

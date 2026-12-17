@@ -4,7 +4,7 @@
 //!
 //! Wire method `file:open`: opens argument 0 (URI or path) with `{create?,
 //! truncate?}` and returns an integer fd from the process-global `FDTable`
-//! (`BBTreeMap<u32, File>`, `NextFD` starting at 1).
+//! (`BBTreeMap<u64, File>`, `NextFD` starting at 1).
 //!
 //! ## What it refuses
 //!
@@ -27,7 +27,7 @@ use crate::{
 static NextFD:AtomicU32 = AtomicU32::new(1);
 
 pub struct FdTable {
-	pub Files:BBTreeMap<u32, File>,
+	pub Files:BBTreeMap<u64, File>,
 }
 
 static FDTable:OnceLock<FdTable> = OnceLock::new();
@@ -72,7 +72,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.map_err(|E| format!("file:open '{}': {}", Path, E))?
 	};
 
-	let Fd = NextFD.fetch_add(1, Ordering::Relaxed);
+	let Fd = NextFD.fetch_add(1, Ordering::Relaxed) as u64;
 
 	let _ = GetFdTable().Files.insert(Fd, F);
 

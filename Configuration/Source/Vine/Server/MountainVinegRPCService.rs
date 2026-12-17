@@ -338,7 +338,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.Extension
 			.ProviderRegistration
 			.LanguageProviders
-			.remove(&Handle);
+			.remove(&u64::from(Handle));
 	}
 
 	fn RegisterCommandInRegistry(
@@ -463,7 +463,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.insert(Handle, Dto);
+			.insert(u64::from(Handle), Dto);
 	}
 
 	fn CreateSourceControl<'a>(

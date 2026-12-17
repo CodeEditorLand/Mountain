@@ -100,7 +100,7 @@ pub async fn Fn(
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.scan::<u32, ()>(.., |Handle, Dto| {
+			.scan::<u64, ()>(.., |Handle, Dto| {
 				let RootURIStr = M!(
 					Dto.RootURI
 						.as_ref()
@@ -152,7 +152,7 @@ pub async fn Fn(
 	//
 	// We resolve `scmID` from the providers map (defaulting to "git" if
 	// `Identifier` is empty - matches the provider-replay fallback above).
-	let ProviderIdentifierByHandle:std::collections::HashMap<u32, String> = {
+	let ProviderIdentifierByHandle:std::collections::HashMap<u64, String> = {
 		let mut Map = std::collections::HashMap::new();
 
 		let _ = RunTime
@@ -161,7 +161,7 @@ pub async fn Fn(
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.scan::<u32, ()>(.., |Handle, Dto| {
+			.scan::<u64, ()>(.., |Handle, Dto| {
 				let ID = if Dto.Identifier.is_empty() {
 					"git".to_string()
 				} else {
@@ -205,7 +205,7 @@ pub async fn Fn(
 			.Feature
 			.Markers
 			.SourceControlManagementResources
-			.scan::<u32, ()>(.., |ProviderHandle, GroupsByID| {
+			.scan::<u64, ()>(.., |ProviderHandle, GroupsByID| {
 				let SCMID = ProviderIdentifierByHandle
 					.get(ProviderHandle)
 					.cloned()
@@ -500,9 +500,9 @@ pub async fn Fn(
 /// `register_scm_resource_group` handler does - would otherwise deadlock
 /// against this function's own guard.
 fn ReplaySCMGroups<F>(
-	Groups:&BBTreeMap<u32, HashMap<String, Group::Struct>>,
+	Groups:&BBTreeMap<u64, HashMap<String, Group::Struct>>,
 
-	ProviderIdentifierByHandle:&HashMap<u32, String>,
+	ProviderIdentifierByHandle:&HashMap<u64, String>,
 
 	Emit:F,
 ) -> usize
@@ -512,7 +512,7 @@ where
 
 	let mut Payloads:Vec<Value> = Vec::new();
 
-	let _ = Groups.scan::<u32, ()>(.., |ProviderHandle, GroupsByID| {
+	let _ = Groups.scan::<u64, ()>(.., |ProviderHandle, GroupsByID| {
 		let SCMID = ProviderIdentifierByHandle
 			.get(ProviderHandle)
 			.cloned()
@@ -599,7 +599,7 @@ mod Test {
 	/// bound is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
-	type GroupsState = Arc<BBTreeMap<u32, HashMap<String, Group::Struct>>>;
+	type GroupsState = Arc<BBTreeMap<u64, HashMap<String, Group::Struct>>>;
 
 	type TerminalsState = Arc<BBTreeMap<u64, Arc<Mutex<TerminalStateDTO>>>>;
 
@@ -623,7 +623,7 @@ mod Test {
 			)]),
 		);
 
-		let IdentifierByHandle = HashMap::from([(7u32, "git".to_string())]);
+		let IdentifierByHandle = HashMap::from([(7u64, "git".to_string())]);
 
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 

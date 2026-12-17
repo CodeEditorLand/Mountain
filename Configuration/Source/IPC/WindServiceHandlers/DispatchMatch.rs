@@ -3115,7 +3115,7 @@ pub async fn mountain_ipc_invoke(
 					.Feature
 					.Markers
 					.SourceControlManagementProviders
-					.range_cloned::<u32, _>(..)
+					.range_cloned::<u64, _>(..)
 					.map(|(_, Provider)| Provider)
 					.collect();
 

@@ -85,7 +85,7 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 }
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Fd = ArgU64(&Arguments, 0) as u32;
+	let Fd = ArgU64(&Arguments, 0);
 
 	let Position = ArgU64(&Arguments, 1);
 

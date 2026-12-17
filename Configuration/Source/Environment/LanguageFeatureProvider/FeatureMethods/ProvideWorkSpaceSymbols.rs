@@ -29,7 +29,7 @@ pub(crate) async fn Fn(
 			.Extension
 			.ProviderRegistration
 			.LanguageProviders
-			.scan::<u32, ()>(.., |_, Provider| {
+			.scan::<u64, ()>(.., |_, Provider| {
 				if Provider.ProviderType == ProviderType::Enum::WorkspaceSymbol
 				{
 					Found = Some(Provider.clone());

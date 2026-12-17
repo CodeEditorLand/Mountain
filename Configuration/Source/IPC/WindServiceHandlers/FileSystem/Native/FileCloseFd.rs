@@ -19,8 +19,7 @@ use crate::{
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Fd =
-		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)
-			as u32;
+		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0);
 
 	if Fd == 0 {
 		return Ok(Value::Null);

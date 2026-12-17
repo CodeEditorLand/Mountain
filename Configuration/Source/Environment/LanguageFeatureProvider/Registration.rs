@@ -52,7 +52,7 @@ pub(super) async fn RegisterProvider(
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
-		.insert(handle, new_registration);
+		.insert(u64::from(handle), new_registration);
 
 	Ok(handle)
 }
@@ -67,7 +67,7 @@ pub(super) async fn UnregisterProvider(
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
-		.remove(&handle)
+		.remove(&u64::from(handle))
 		.is_none()
 	{
 		dev_log!(

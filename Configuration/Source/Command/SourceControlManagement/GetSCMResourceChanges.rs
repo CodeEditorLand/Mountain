@@ -42,7 +42,7 @@ pub async fn GetSCMResourceChanges(
 		.Feature
 		.Markers
 		.SourceControlManagementResources
-		.scan::<u32, ()>(.., |_, group_resources| {
+		.scan::<u64, ()>(.., |_, group_resources| {
 			for vec_resources in group_resources.values() {
 				for r in vec_resources {
 					if r.ProviderHandle == provider_handle_u32 {

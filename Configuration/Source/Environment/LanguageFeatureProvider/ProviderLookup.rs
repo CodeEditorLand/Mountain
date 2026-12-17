@@ -33,7 +33,7 @@ pub(super) async fn GetMatchingProvider(
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
-		.scan::<u32, ()>(.., |_, Provider| {
+		.scan::<u64, ()>(.., |_, Provider| {
 			Providers.push(Provider.clone());
 
 			std::ops::ControlFlow::Continue(())

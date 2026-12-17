@@ -39,16 +39,18 @@ pub struct MarkerState {
 	/// Active status bar items organized by ID.
 	pub ActiveStatusBarItems:Arc<BBTreeMap<String, Struct>>,
 
-	/// SCM providers organized by handle.
-	pub SourceControlManagementProviders:Arc<BBTreeMap<u32, Provider::Struct>>,
+	/// SCM providers organized by handle (handles are `u32`; the map key is
+	/// `u64` because a thread-shared `BBTreeMap` needs a key with an inline
+	/// key and only 64- and 128-bit integers have one).
+	pub SourceControlManagementProviders:Arc<BBTreeMap<u64, Provider::Struct>>,
 
 	/// SCM groups organized by provider handle and group ID.
 	pub SourceControlManagementGroups:
-		Arc<BBTreeMap<u32, HashMap<String, Group::Struct>>>,
+		Arc<BBTreeMap<u64, HashMap<String, Group::Struct>>>,
 
 	/// SCM resources organized by provider handle and group ID.
 	pub SourceControlManagementResources:
-		Arc<BBTreeMap<u32, HashMap<String, Vec<Resource::Struct>>>>,
+		Arc<BBTreeMap<u64, HashMap<String, Vec<Resource::Struct>>>>,
 
 	/// Counter for generating unique SCM provider handles.
 	pub NextSourceControlManagementProviderHandle:Arc<AtomicU32>,

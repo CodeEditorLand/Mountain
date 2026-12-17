@@ -92,14 +92,14 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.insert(Handle, ProviderState.clone());
+			.insert(u64::from(Handle), ProviderState.clone());
 
 		let _ = self
 			.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
-			.insert(Handle, Default::default());
+			.insert(u64::from(Handle), Default::default());
 
 		self.ApplicationHandle
 			.emit(SkyEvent::Enum::SCMProviderAdded.AsStr(), ProviderState)
@@ -128,13 +128,13 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.remove(&ProviderHandle);
+			.remove(&u64::from(ProviderHandle));
 
 		self.ApplicationState
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
-			.remove(&ProviderHandle);
+			.remove(&u64::from(ProviderHandle));
 
 		self.ApplicationHandle
 			.emit(SkyEvent::Enum::SCMProviderRemoved.AsStr(), ProviderHandle)
@@ -168,7 +168,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.update(&ProviderHandle, |_, Provider| {
+			.update(&u64::from(ProviderHandle), |_, Provider| {
 				match UpdateData.Count {
 					Some(count) => {
 						Provider.Count = Some(count);
@@ -270,7 +270,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Markers
 			.SourceControlManagementGroups
-			.update(&ProviderHandle, |_, ProviderGroups| {
+			.update(&u64::from(ProviderHandle), |_, ProviderGroups| {
 				let Group = ProviderGroups
 					.entry(GroupData.GroupID.clone())
 					.or_insert_with(|| {
@@ -335,7 +335,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			.Feature
 			.Markers
 			.SourceControlManagementProviders
-			.update(&ProviderHandle, |_, Provider| {
+			.update(&u64::from(ProviderHandle), |_, Provider| {
 				Provider.InputBox = Some(InputBoxData);
 
 				Provider.clone()
