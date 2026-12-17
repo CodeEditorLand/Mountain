@@ -13,7 +13,7 @@
 //!   error strings.
 use serde::{Deserialize, Serialize};
 use url::Url;
-use CommonLibrary::Utility::Serialization::URLSerializationHelper;
+use CommonLibrary::Utility::URLSerializationHelper;
 
 /// Maximum folder name length
 const MAX_FOLDER_NAME_LENGTH:usize = 256;

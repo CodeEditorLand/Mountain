@@ -24,7 +24,7 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use CommonLibrary::{
-	DTO::WorkspaceEdit::Struct,
+	DTO::Struct,
 	Document::Open,
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,

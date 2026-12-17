@@ -22,7 +22,7 @@ use std::{
 
 use bbtree::BBTreeMap;
 use CommonLibrary::{
-	DTO::WorkspaceEdit::Struct,
+	DTO::Struct,
 	Error::Common,
 	Workspace,
 	Workspace::{EditApplier::Trait as _, Provider::Trait as _},
