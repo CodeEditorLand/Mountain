@@ -1,8 +1,15 @@
-//! Local-time session timestamp (`%Y%m%dT%H%M%S`) cached once
-//! per process. Must agree with
-//! `WindServiceHandlers::nativeHost:getEnvironmentPaths` so the
-//! Mountain dev log and VS Code's `window<N>/output_*` log
-//! land in the same session directory.
+//! # Mountain::IPC::DevLog::SessionTimestamp: cached session stamp
+//!
+//! ## What this is
+//!
+//! Local-time session timestamp (`%Y%m%dT%H%M%S`) cached once per process; must
+//! agree with `WindServiceHandlers::nativeHost:getEnvironmentPaths` so the
+//! Mountain dev log and VS Code's `window<N>/output_*` log land in the same
+//! session directory.
+//!
+//! ## What it refuses
+//!
+//! - Recomputing per call: the `OnceLock` freezes the first value.
 
 use std::sync::OnceLock;
 

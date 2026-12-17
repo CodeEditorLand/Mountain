@@ -1,5 +1,13 @@
-//! Service-discovery registry - the map of known services
-//! and the schedule on which discovery refreshes it.
+//! # Mountain::IPC::StatusReporter::ServiceRegistry
+//!
+//! ## What this is
+//!
+//! Service-discovery registry: the map of known services plus the schedule on
+//! which discovery refreshes it (`last_discovery`, `discovery_interval`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use std::collections::HashMap;
 

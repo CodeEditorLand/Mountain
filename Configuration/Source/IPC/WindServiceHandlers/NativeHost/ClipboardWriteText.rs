@@ -1,4 +1,13 @@
-//! Wire method: `nativeHost:writeClipboardText`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteText
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:writeClipboardText`: writes the first argument as
+//! text to the clipboard via `arboard`.
+//!
+//! ## What it refuses
+//!
+//! - Clipboard failures: ignored; always returns `null`.
 
 use serde_json::Value;
 

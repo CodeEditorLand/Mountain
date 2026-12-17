@@ -1,6 +1,14 @@
-//! Machine-stable distinct ID for the dev session. When the `Brand`
-//! env var is populated, it wins - same value across every process in
-//! the same dev run. Otherwise falls back to `land-dev-<USER>`.
+//! # Mountain::Binary::Build::PostHogPlugin::DistinctID
+//!
+//! ## What this is
+//!
+//! Machine-stable distinct ID for the dev session: `Brand` env var wins when
+//! populated (same value across every process in a dev run), otherwise falls
+//! back to `land-dev-<USER>`.
+//!
+//! ## What it refuses
+//!
+//! - Random per-process IDs: deterministic by design.
 
 use crate::Binary::Build::PostHogPlugin::Constants;
 

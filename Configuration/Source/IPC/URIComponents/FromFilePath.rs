@@ -1,6 +1,14 @@
-//! Build a `file://` `URIComponents` from an absolute filesystem path.
-//! Path is emitted verbatim - no percent-encoding, no normalisation -
-//! mirroring what VS Code's `URI.file(...)` readers expect.
+//! # Mountain::IPC::URIComponents::FromFilePath
+//!
+//! ## What this is
+//!
+//! Builds a `file://` `URIComponents` from an absolute path, emitted verbatim
+//! (no percent-encoding or normalisation) to mirror what VS Code's
+//! `URI.file(...)` readers expect; stamped with `MID_URI`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure value construction.
 
 use serde_json::{Value, json};
 

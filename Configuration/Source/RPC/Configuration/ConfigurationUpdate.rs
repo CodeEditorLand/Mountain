@@ -1,4 +1,13 @@
-//! Configuration-update DTO. Carries key + value + scope.
+//! # Mountain::RPC::Configuration::ConfigurationUpdate
+//!
+//! ## What this is
+//!
+//! Configuration-update DTO carrying `key`, `value` and `scope` for a single
+//! configuration change.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 
