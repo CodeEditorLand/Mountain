@@ -36,7 +36,9 @@ pub async fn Fn(
 	let Items:Option<Value> = Params
 		.get("items")
 		.cloned()
-		.filter(|V| V.is_array() && !V.as_array().unwrap().is_empty());
+		.filter(|V| {
+			V.as_array().is_some_and(|Items| !Items.is_empty())
+		});
 
 	match Environment.ShowMessage(Severity, Message, Items).await {
 		Ok(Some(Selected)) => {
