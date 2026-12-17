@@ -18,11 +18,7 @@ pub async fn Fn(
 		Some(Value::String(S)) => S.as_str(),
 
 		Some(Value::Object(Obj)) => {
-			M!(Obj
-				|> Key("uri")
-				|> Texted
-				|> Or_Else(|| M!(Obj |> Key("url") |> Texted))
-				|> Default)
+			M!(Alias_Text(Obj, "uri", "url", ""))
 		},
 
 		_ => return Ok(Value::Bool(false)),

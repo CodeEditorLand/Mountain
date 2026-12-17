@@ -14,7 +14,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Options = M!(Arguments |> Key(0) |> Clone |> Default);
 
-	let Message = M!(Texted(Options, "message", "")).to_string();
+	let Message = M!(Options |> Key("message") |> Texted |> Or("") |> Genic);
 
 	let Detail = M!(Options |> Key("detail") |> Texted |> Map(str::to_string));
 
@@ -26,7 +26,7 @@ pub async fn Fn(
 			|> Default
 	);
 
-	let Title = M!(Texted(Options, "title", "")).to_string();
+	let Title = M!(Options |> Key("title") |> Texted |> Or("") |> Genic);
 
 	let Kind = match DialogType.as_str() {
 		"warning" | "warn" => MessageDialogKind::Warning,

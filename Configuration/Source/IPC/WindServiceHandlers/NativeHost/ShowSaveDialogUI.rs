@@ -13,7 +13,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Options = M!(Arguments |> First |> Clone |> Default);
 
-	let Title = M!(Texted(Options, "title", "Save")).to_string();
+	let Title = M!(Options |> Key("title") |> Texted |> Or("Save") |> Genic);
 
 	let DefaultPath = M!(Options |> Key("defaultPath") |> Texted |> Map(str::to_string));
 

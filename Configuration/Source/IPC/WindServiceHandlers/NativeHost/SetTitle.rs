@@ -16,7 +16,7 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	let Title = M!(Texted(Arguments, 0, "")).to_string();
+	let Title = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if !Title.is_empty() {
 		match ApplicationHandle.get_webview_window("main") {

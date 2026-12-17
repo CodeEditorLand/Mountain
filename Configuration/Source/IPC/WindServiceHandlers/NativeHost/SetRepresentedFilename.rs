@@ -18,7 +18,7 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	let Path = M!(Texted(Arguments, 0, "")).to_string();
+	let Path = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if !Path.is_empty() {
 		match ApplicationHandle.get_webview_window("main") {

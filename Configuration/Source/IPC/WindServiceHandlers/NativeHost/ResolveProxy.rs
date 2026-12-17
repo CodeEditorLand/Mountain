@@ -7,7 +7,7 @@
 use serde_json::{Value, json};
 
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let URL = M!(Texted(Arguments, 0, ""));
+	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
 	let Scheme = if URL.starts_with("https") { "HTTPS" } else { "HTTP" };
 

@@ -6,7 +6,7 @@
 use serde_json::{Value, json};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Path = M!(Texted(Arguments, 0, "")).to_string();
+	let Path = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Path.is_empty() {
 		return Ok(json!(false));

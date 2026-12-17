@@ -13,7 +13,7 @@ pub async fn Fn(
 	let Options =
 		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
-	let Title = M!(Texted(Options, "title", "Save")).to_string();
+	let Title = M!(Options |> Key("title") |> Texted |> Or("Save") |> Genic);
 
 	let DefaultPath =
 		M!(Options |> Key("defaultPath") |> Texted |> Map(|S| S.to_string()));
