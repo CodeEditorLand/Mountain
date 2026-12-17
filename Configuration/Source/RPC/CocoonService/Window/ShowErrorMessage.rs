@@ -1,4 +1,13 @@
-//! Display an error-severity message via the `UserInterfaceProvider`.
+//! # Mountain::RPC::CocoonService::Window::ShowErrorMessage
+//!
+//! ## What this is
+//!
+//! Displays an error-severity message via the `UserInterfaceProvider`
+//! (`Severity::Enum::Error`) with optional items.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: show errors are ignored and `success: true` returned.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{DTO::Severity, Provider::Trait as _};
 use ::Vine::Generated::{ShowMessageRequest, ShowMessageResponse};

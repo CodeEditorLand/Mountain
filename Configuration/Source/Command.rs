@@ -1,5 +1,17 @@
-//! Commands registered at startup and dispatched via Tauri invoke handlers.
+//! # Mountain::Command: startup-registered commands
 //!
+//! ## What this is
+//!
+//! Commands registered at startup and dispatched via Tauri invoke handlers:
+//! `Bootstrap`, `Registry` (generated from Knowledge.redb), `Composition` (the
+//! build seam), `Relay` (UI command bridge, compiled only where the composition
+//! provides `CommandRelay`), `Keybinding`, `LanguageFeature`,
+//! `SourceControlManagement` and `TreeView`.
+//!
+//! ## What it refuses
+//!
+//! - `Relay` in headless builds: the module, trait, impl and `sky://` strings
+//!   do not exist.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

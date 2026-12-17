@@ -1,15 +1,16 @@
-//! Private utilities for ApplicationState: extension scanning, persistence,
-//! recovery, serialization, and text processing.
+//! # Mountain::ApplicationState::Internal: private state utilities
 //!
-//! ## Sub-modules
+//! ## What this is
 //!
-//! - [`ExtensionScanner`]: Extension directory scanning and caching
-//! - [`PathResolution`]: Memento storage path resolution
-//! - [`Persistence`]: State persistence (memento load/save)
-//! - [`Recovery`]: State recovery on corruption
-//! - [`Serialization`]: URL-based serialization/deserialization
-//! - [`TextProcessing`]: Text line and EOL analysis
+//! Private utilities for `ApplicationState`: `ExtensionScanner` (scanning and
+//! cache), `PathResolution` (memento paths), `Persistence` (memento load/save),
+//! `Recovery` (validation after corruption), `Serialization` (URL-based
+//! encode/decode) and `TextProcessing` (line/EOL analysis).
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   utility.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

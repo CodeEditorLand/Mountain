@@ -1,5 +1,13 @@
-//! Segment-by-segment glob walk for `workspaceContains:` patterns,
-//! honouring `*` (one segment) and `**` (zero or more segments).
+//! # Mountain::ProcessManagement::CocoonManagement::SegmentMatch
+//!
+//! ## What this is
+//!
+//! Segment-by-segment glob walk for `workspaceContains:` patterns, honouring
+//! `*` (one segment) and `**` (zero or more segments).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure recursive predicate.
 
 pub(crate) fn Fn(Pattern:&[&str], Entry:&[&str]) -> bool {
 	if Pattern.is_empty() {

@@ -1,6 +1,13 @@
+//! # Mountain::Environment::TestProvider::TestResult
+//!
+//! ## What this is
+//!
 //! Per-test outcome: identifier, fully-qualified name, status, optional
-//! duration in ms, and optional error/stack-trace pair populated on
-//! failures.
+//! duration in ms and optional error/stack-trace pair populated on failures.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

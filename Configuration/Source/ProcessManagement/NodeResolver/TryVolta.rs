@@ -1,5 +1,13 @@
-//! Volta shim lookup. `VOLTA_HOME` wins; otherwise `~/.volta`. Volta installs
-//! shim binaries under `<VOLTA_HOME>/bin`.
+//! # Mountain::ProcessManagement::NodeResolver::TryVolta
+//!
+//! ## What this is
+//!
+//! Volta shim lookup: `VOLTA_HOME` wins, otherwise `~/.volta`; probes
+//! `<VOLTA_HOME>/bin/<node>` and returns it with `NodeSource::Volta`.
+//!
+//! ## What it refuses
+//!
+//! - No Volta home or shim: returns `None`.
 
 use std::path::PathBuf;
 

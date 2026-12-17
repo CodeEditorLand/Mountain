@@ -1,4 +1,14 @@
-//! Open a document in the workbench via `sky://editor/openDocument`.
+//! # Mountain::RPC::CocoonService::Workspace::OpenDocument
+//!
+//! ## What this is
+//!
+//! Opens a document in the workbench via `sky://editor/openDocument` with
+//! `{uri, viewColumn}`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failure: returns `Status::internal` with `"editor.openDocument:
+//!   …"`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

@@ -1,7 +1,13 @@
-//! Wire method: `nativeHost:setMinimumSize`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetMinimumSize
 //!
-//! Enforces a minimum window size so the workbench never collapses
-//! to a 1×1 pixel frame. Defaults to 400×300.
+//! ## What this is
+//!
+//! Wire method `nativeHost:setMinimumSize`: enforces a minimum window size
+//! (arguments default 400×300) so the workbench never collapses to 1×1.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or set failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

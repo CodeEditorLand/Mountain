@@ -1,5 +1,14 @@
-//! Recompute the aggregate `sync_status` counters from the tracked document
-//! map and stamp `last_sync_time`.
+//! # Mountain::IPC::WindAdvancedSync::UpdateSyncStatus
+//!
+//! ## What this is
+//!
+//! Recomputes the aggregate `sync_status` counters (total/synced/conflicted/
+//! offline documents) from the tracked document map and stamps
+//! `last_sync_time`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure recomputation over locked state.
 
 use std::time::SystemTime;
 

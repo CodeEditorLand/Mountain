@@ -1,5 +1,14 @@
-//! Legacy wire method `file:stat`. Not currently wired (native variant
-//! handles `file:stat`). Preserved for provider-routed callers.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileStat
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:stat`: stats a path through the run time's `Reader`
+//! trait object; not currently wired (the native variant handles `file:stat`)
+//! but preserved for provider-routed callers.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or stat failures: returned as error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

@@ -1,5 +1,13 @@
-//! Save every dirty editor (optionally including untitled) via
-//! `sky://editor/saveAll`.
+//! # Mountain::RPC::CocoonService::Workspace::SaveAll
+//!
+//! ## What this is
+//!
+//! Saves every dirty editor (optionally including untitled) via
+//! `sky://editor/saveAll` with `{includeUntitled}`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failure: returns `Status::internal` with `"editor.saveAll: …"`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

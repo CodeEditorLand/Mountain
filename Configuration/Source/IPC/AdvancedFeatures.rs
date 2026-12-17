@@ -1,11 +1,18 @@
-//! # Advanced IPC features
+//! # Mountain::IPC::AdvancedFeatures: performance and collaboration
 //!
-//! Performance counters, message-cache, realtime collaboration
-//! session tracking, and the four `mountain_*` Tauri commands
-//! that surface them. The `Features::Struct` aggregator + impl
-//! lives in `Features.rs` (tightly-coupled cluster); the DTOs
-//! and Tauri commands live in their own siblings.
+//! ## What this is
 //!
+//! Advanced IPC features: performance counters, message cache, collaboration
+//! session tracking and the four `mountain_*` Tauri commands surfacing them;
+//! `Features::Struct` is the aggregator, with DTOs and commands as siblings
+//! (`CachedMessage`, `CollaborationPermissions`, `CollaborationSession`,
+//! `Features`, `InitializeAdvancedFeatures`, `MessageCache`,
+//! `PerformanceStats`, `Create`, `Cache`, `Sessions`, `Performance`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   behaviour.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

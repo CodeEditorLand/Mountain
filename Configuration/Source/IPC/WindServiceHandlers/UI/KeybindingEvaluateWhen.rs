@@ -1,10 +1,15 @@
-//! Wire method: `keybinding:evaluateWhen`.
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingEvaluateWhen
 //!
-//! Arguments: `[whenClause, contextSnapshot]`. Evaluates a context-key
-//! when clause against the caller-supplied context object (Sky owns the
-//! live context-key store; Mountain only sees snapshots). Returns a JSON
-//! boolean. A missing/empty clause is `true`; an unparseable clause is
-//! `false` (VS Code semantics for invalid expressions).
+//! ## What this is
+//!
+//! Wire method `keybinding:evaluateWhen` with `[whenClause, contextSnapshot]`:
+//! evaluates a when-clause against the caller-supplied context object (Sky owns
+//! the live store; Mountain only sees snapshots).
+//!
+//! ## What it refuses
+//!
+//! - An unparseable clause: `false` (VS Code semantics); missing/empty clause:
+//!   `true`.
 
 use std::sync::Arc;
 

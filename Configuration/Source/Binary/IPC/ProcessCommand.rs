@@ -1,21 +1,16 @@
-//! # ProcessCommand - Wind ProcessPolyfill bridge
+//! # Mountain::Binary::IPC::ProcessCommand: ProcessPolyfill bridge
 //!
-//! Tauri commands invoked directly (not through `MountainIPCInvoke`)
-//! by Wind's `ProcessPolyfill`. Each command file holds exactly one
-//! `#[tauri::command]` whose function name IS the wire identifier
-//! (Naming-Convention exception); the snake_case names are required
-//! to mirror Node's `process.*` so renderer code that imports
-//! `process` keeps working unchanged.
+//! ## What this is
 //!
-//! Layout (one Tauri command per file):
-//! - `Path::process_get_exec_path` - current executable path.
-//! - `Platform::process_get_platform` - `darwin` / `win32` / `linux`.
-//! - `Architecture::process_get_arch` - CPU architecture.
-//! - `Process::process_get_pid` - running PID.
-//! - `Environment::process_get_shell_env` - full environment map.
-//! - `Memory::process_get_memory_info` - per-platform `{ private, shared,
-//!   residentSet }` triple.
+//! Tauri commands invoked by Wind's `ProcessPolyfill`: `Path` (exec path),
+//! `Platform` (`darwin`/`win32`/`linux`), `Architecture` (CPU arch), `Process`
+//! (PID), `Environment` (full env map) and `Memory` (`{private, shared,
+//! residentSet}`); snake_case function names are the wire identifiers so
+//! renderer `process.*` imports keep working.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own probes.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
