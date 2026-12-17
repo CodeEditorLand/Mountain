@@ -32,10 +32,10 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 				state_guard.ChildProcess.as_ref().map(|c| c.id().unwrap_or(0));
 
 			// Check if process is still running
-			let exit_status = {
-				let child = state_guard.ChildProcess.as_mut().unwrap();
+			let exit_status = match state_guard.ChildProcess.as_mut() {
+				Some(Child) => Child.try_wait(),
 
-				child.try_wait()
+				None => continue,
 			};
 
 			match exit_status {

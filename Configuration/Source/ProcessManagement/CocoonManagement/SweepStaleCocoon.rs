@@ -35,16 +35,17 @@ pub(crate) fn Fn(Port:u16) {
 }
 
 fn SweepBlocking(Port:u16) {
-	use std::{net::TcpStream, time::Duration};
+	use std::{
+		net::{SocketAddr, TcpStream},
+		time::Duration,
+	};
 
-	let Addr = format!("127.0.0.1:{}", Port);
+	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
 
 	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
 	// immediately; a clean port is ECONNREFUSED and returns instantly.
-	let Probe = TcpStream::connect_timeout(
-		&Addr.parse().expect("valid socket addr literal"),
-		Duration::from_millis(200),
-	);
+	let Probe =
+		TcpStream::connect_timeout(&Addr, Duration::from_millis(200));
 
 	if Probe.is_err() {
 		dev_log!(
