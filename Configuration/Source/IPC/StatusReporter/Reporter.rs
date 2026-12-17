@@ -1,15 +1,17 @@
-//! # IPC Status Reporter aggregator
+//! # Mountain::IPC::StatusReporter::Reporter
 //!
-//! Shared state behind the `mountain_*` status commands: the IPC server
-//! handle, the last-100 status-history ring, the error counter, and the
-//! performance / health / service-registry snapshots `ReportToSky` emits on
-//! an interval.
+//! ## What this is
 //!
-//! The struct and its constructor are this family's entry answer; every
-//! operation on it is a relation in `Reporter/`, one definition per file.
-//! Fields stay `pub(super)` so those relations read and write the state
-//! directly - a getter per field would be a second address for a definition
-//! that already has one.
+//! Shared state behind the `mountain_*` status commands: the optional IPC server
+//! handle, last-100 status-history ring, error counter, start time and the
+//! performance / health / service-registry snapshots; `Struct::Fn` builds it
+//! with a 100 health score and a 30 s discovery interval, and declares the
+//! relation modules (`Alert`, `Attempt`, `Check`, `Clone`, `Discover`, `Emit`,
+//! `Generate`, `Read`, `Record`, `Set`, `Start`, `Update`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file plus constructor.
 
 use std::{
 	collections::{HashMap, HashSet},

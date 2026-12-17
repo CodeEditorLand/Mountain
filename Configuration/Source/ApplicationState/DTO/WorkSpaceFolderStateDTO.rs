@@ -1,14 +1,16 @@
-//! # WorkSpaceFolderStateDTO
+//! # Mountain::ApplicationState::DTO::WorkSpaceFolderStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for workspace folder state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track workspace folder configuration
+//! ## What this is
 //!
-//! # FIELDS
-//! - URI: Folder resource URI
-//! - Name: Display name
-//! - Index: Zero-based position in workspace
+//! One workspace folder (camelCase: `URI` via `URLSerializationHelper`, `Name`,
+//! `Index`) with `New` (non-empty URI, name ≤256 bytes, index <100),
+//! `UpdateName`, `GetDisplayName` (URI last segment or `"Untitled"`), `IsRoot`
+//! (index 0) and `FromPath`.
+//!
+//! ## What it refuses
+//!
+//! - Empty URI, overlong name, index ≥100, invalid path or a non-directory URI:
+//!   error strings.
 use serde::{Deserialize, Serialize};
 use url::Url;
 use CommonLibrary::Utility::Serialization::URLSerializationHelper;

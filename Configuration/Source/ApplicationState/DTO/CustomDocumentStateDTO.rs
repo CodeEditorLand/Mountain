@@ -1,17 +1,15 @@
-//! # CustomDocumentStateDTO
+//! # Mountain::ApplicationState::DTO::CustomDocumentStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for custom editor document state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track custom document lifecycle
+//! ## What this is
 //!
-//! # FIELDS
-//! - URI: Resource identifier for the document
-//! - ViewType: Custom editor type identifier
-//! - SideCarIdentifier: Sidecar process hosting the provider
-//! - IsEditable: User edit permission flag
-//! - BackupIdentifier: Optional backup file reference
-//! - Edits: Version tracking and edit history map
+//! Custom editor document state (camelCase: `URI`, `ViewType`,
+//! `SideCarIdentifier`, `IsEditable`, optional `BackupIdentifier`, `Edits` map)
+//! with `New` (ViewType ≤256 bytes, sidecar id ≤128 bytes, non-empty URI),
+//! `AddEdit` (max 1000), `ClearEdits` and `GetEditCount`.
+//!
+//! ## What it refuses
+//!
+//! - Overlong identifiers, empty URI or edits past 1000: error strings.
 
 use std::collections::HashMap;
 

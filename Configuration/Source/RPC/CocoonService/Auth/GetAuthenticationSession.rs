@@ -1,10 +1,17 @@
-//! Return an authentication session for the requested provider. Cocoon
-//! auth providers register themselves via `RegisterAuthenticationProvider`
-//! and live in `ApplicationState`. If a provider with the requested id is
-//! registered, Mountain forwards the call to Cocoon's
-//! `ExtHostAuthentication$getSession` and maps the response back to proto
-//! fields. If no provider is registered the default (empty) response is
-//! returned, which VS Code treats as "no session available".
+//! # Mountain::RPC::CocoonService::Auth::GetAuthenticationSession
+//!
+//! ## What this is
+//!
+//! Returns an authentication session for the requested provider: finds a
+//! registered `Authentication` provider whose selector encodes `provider_id`,
+//! forwards `[providerID, scopes, {createIfNone, clearSessionPreference,
+//! forceNewSession}]` to Cocoon `ExtHostAuthentication$getSession` (10 s timeout)
+//! and maps `{id, accessToken, account{label,id}, scopes}` back to proto.
+//!
+//! ## What it refuses
+//!
+//! - No registered provider, a `null` reply or a Cocoon error: the default empty
+//!   response ("no session available").
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};

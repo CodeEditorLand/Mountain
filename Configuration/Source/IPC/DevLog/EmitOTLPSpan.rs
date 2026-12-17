@@ -1,11 +1,16 @@
-//! Fire-and-forget OTLP span exporter. Sends a single
-//! `resourceSpans` payload over plain HTTP to the collector at
-//! `Pipe` (default `127.0.0.1:4318`, configurable via
-//! `.env.Land.PostHog`). Stops trying after the first failure
-//! (`OTLP_AVAILABLE` flips to `false`) so a missing collector
-//! doesn't tax every IPC call. Release builds are compiled out
-//! via `cfg!(debug_assertions)`. Honors the `Capture` master
-//! telemetry kill switch and the per-pipe `Emit` toggle.
+//! # Mountain::IPC::DevLog::EmitOTLPSpan
+//!
+//! ## What this is
+//!
+//! Fire-and-forget OTLP span exporter: posts one `resourceSpans` JSON payload
+//! over plain HTTP to the collector (`Pipe`, default `/v1/traces`, 200 ms
+//! timeouts), debug builds only, honouring the `Capture` and `Otlp` toggles;
+//! flips `OTLP_AVAILABLE` to `false` after the first failure.
+//!
+//! ## What it refuses
+//!
+//! - Release builds, disabled toggles, unavailable collector, bad endpoint or
+//!   non-2xx reply: the span is dropped.
 
 use std::{
 	collections::hash_map::DefaultHasher,

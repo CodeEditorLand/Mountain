@@ -1,35 +1,15 @@
-//! # DiagnosticsState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::Diagnostics::DiagnosticsState
 //!
-//! ## RESPONSIBILITIES
-//! Manages diagnostic errors state including markers organized by owner and
-//! resource URI. Supports multiple diagnostic owners with their respective
-//! marker collections.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! DiagnosticsState is part of the **FeatureState** module, representing
-//! diagnostic errors state.
+//! Diagnostic markers keyed by owner then resource URI: a `BBTreeMap` of
+//! `HashMap<String, Vec<MarkerDataDTO>>` with `GetAll`, `GetByOwner`,
+//! `GetByOwnerAndResource`, `SetByOwner`, `SetByOwnerAndResource`,
+//! `ClearByOwner`, `ClearByOwnerAndResource` and `ClearAll`.
 //!
-//! ## KEY COMPONENTS
-//! - DiagnosticsState: Main struct containing diagnostics map
-//! - Default: Initialization implementation
-//! - Helper methods: Diagnostics manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add diagnostics validation invariants
-//! - [ ] Implement diagnostics change events
-//! - [ ] Add diagnostics metrics collection
+//! - Nothing at this level: missing owners/resources yield empty maps/vectors.
 
 use std::{collections::HashMap, sync::Arc};
 

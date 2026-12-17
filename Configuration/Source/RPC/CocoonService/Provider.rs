@@ -1,10 +1,19 @@
-//! Language-feature-provider handlers for `CocoonService`. 44 entry points
-//! split between `Register*` (21 files: hover/completion/definition/...,
-//! the on-type-formatting / signature-help / semantic-tokens variants
-//! that carry custom request shapes) and `Provide*` (23 files dispatching
-//! the typed gRPC requests to the corresponding
-//! `LanguageFeatureProviderRegistry` methods on the environment).
+//! # Mountain::RPC::CocoonService::Provider: language-feature handlers
 //!
+//! ## What this is
+//!
+//! Language-feature-provider handlers for `CocoonService` — 44 entry points:
+//! hierarchy prepare (`PrepareCallHierarchy`, `PrepareTypeHierarchy`), shared
+//! `JSONMap`, 25 `Provide*` handlers (call/type hierarchy, code actions/lenses,
+//! completion, definition, formatting, highlights, symbols, folding, hover,
+//! inlay hints, inline completion, linked editing, on-type formatting,
+//! references, rename, selection ranges, semantic tokens, signature help,
+//! workspace symbols) and 21 `Register*` handlers.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 // --- Hierarchy prepare entry-points ---

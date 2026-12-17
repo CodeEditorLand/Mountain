@@ -1,13 +1,19 @@
-//! # DNS commands
+//! # Mountain::Binary::Build::DNSCommands: Mist DNS commands
 //!
-//! Tauri commands that surface the Mist-managed DNS server
-//! (Hickory) to the webview - server state, zone snapshot,
-//! forward allowlist, manual resolution. The DTOs and command
-//! handlers live in sibling files; the wire-bound names match
-//! the file names so the `invoke_handler!` registration in
-//! `Binary/Main/Entry.rs` is a 1:1 mapping.
+//! ## What this is
 //!
-//! Schema index: `DNSCommands` declares its child modules.
+//! Tauri commands surfacing the Mist-managed DNS server (Hickory) to the
+//! webview: DTOs (`DNSHealthStatus`, `DNSResolutionResult`, `DNSServerInfo`,
+//! `ForwardAllowList`, `StartupTime`, `ZoneInfo`, `ZoneRecord`) and commands
+//! (`Allowlist`, `Status`, `Server`, `Zone`, `Health`, `Resolve`, `Test`), named
+//! 1:1 with `invoke_handler!` registration, plus serialization tests.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   command and DTO.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod DNSHealthStatus;
 

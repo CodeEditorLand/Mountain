@@ -1,10 +1,16 @@
-//! Replace an open model's content. Increments `Version`,
-//! recomputes `Lines`, marks `IsDirty=true`. Mirrors VS Code's
-//! `TextDocument.update(...)` semantics - the Monaco model
-//! observers see a single coherent edit, not partial state.
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelUpdateContent
 //!
-//! Errors when the URI isn't open; callers must `ModelOpen`
-//! first.
+//! ## What this is
+//!
+//! Wire method `model:updateContent`: replaces an open model's content,
+//! increments `Version`, recomputes `Lines`, marks `IsDirty=true`, notifies
+//! Cocoon `$acceptModelChanged` with `ContentReplacedEventData` (dirty flag from
+//! the stored document) and returns `{uri, content, version, languageId}`.
+//!
+//! ## What it refuses
+//!
+//! - Missing URI/content: `"model:updateContent requires …"`; a model not open:
+//!   `"model:updateContent - model not open: …"`.
 
 use std::sync::Arc;
 

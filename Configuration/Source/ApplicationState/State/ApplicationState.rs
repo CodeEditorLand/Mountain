@@ -1,46 +1,16 @@
-//! # ApplicationState
+//! # Mountain::ApplicationState::State::ApplicationState
 //!
-//! Central state management for the Mountain application, aggregating all
-//! state modules into a single source of truth.
+//! ## What this is
 //!
-//! ## Architectural Role
+//! Central aggregated state container (`Workspace`, `Configuration`,
+//! `Extension`, `Feature`, `UI`, `TestProviderState` and the global/workspace
+//! memento paths) with handle allocators and `GetWorkSpaceIdentifier` (hashes
+//! the configuration path or first folder URI, or `"NO_WORKSPACE"`).
 //!
-//! The ApplicationState is the state container that aggregates all
-//! domain-specific state modules and provides thread-safe access.
+//! ## What it refuses
 //!
-//! ```text
-//! UI ──► Commands ──► ApplicationState (State) ──► Providers/Services
-//!                      │
-//!                      ↓
-//!                   Disk (Persistence)
-//! ```
-//!
-//! ### Design Principles
-//!
-//! 1. **Single Source of Truth**: All state lives in one place
-//! 2. **Thread Safety**: All state is protected by `Arc<Mutex<...>>`
-//! 3. **Recovery-Oriented**: Comprehensive error handling and recovery
-//! 4. **Type Safety**: Strong typing at all levels
-//! 5. **Observability**: Comprehensive logging for state changes
-//!
-//! ## Key Components
-//!
-//! - Workspace: workspace folders, trust, active document
-//! - Configuration: memento storage paths
-//! - Extension: extension registry, providers, scanned extensions
-//! - Feature: diagnostics, documents, terminals, webviews, etc.
-//! - UI: pending UI requests
-//!
-//! ## Error Handling
-//!
-//! All state operations use `Arc<Mutex<...>>` for thread safety with proper
-//! error handling via `MapLockError` helpers.
-//!
-//! ## Performance Considerations
-//!
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use `Arc` for shared ownership across threads
+//! - Nothing at this level: a workspace-less instance yields the fixed sentinel
+//!   identifier.
 
 use std::sync::Arc;
 

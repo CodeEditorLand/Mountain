@@ -1,8 +1,16 @@
-//! Resolves a `vscode-webview://` request to the webview shell files
-//! under `vs/workbench/contrib/webview/browser/pre/`, trying the
-//! embedded asset resolver first and the dev-mode filesystem root
-//! second. Called inside the panic guard in
-//! `Scheme::VSCodeWebviewSchemeHandler`.
+//! # Mountain::Binary::Build::Scheme::VSCodeWebviewSchemeHandlerInner
+//!
+//! ## What this is
+//!
+//! Resolves a `vscode-webview://` request to the webview shell files under
+//! `vs/workbench/contrib/webview/browser/pre/`: strips authority/query, rejects
+//! traversal, tries the embedded asset resolver first, then the dev-mode
+//! filesystem root, serving with MIME + COEP/CORP/CORS headers.
+//!
+//! ## What it refuses
+//!
+//! - Missing prefix/path: 400; empty or `..` path: 404; unresolved: 404 error
+//!   response.
 
 use tauri::http::response::{Builder, Response};
 

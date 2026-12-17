@@ -1,25 +1,15 @@
-//! macOS / Linux GUI launches (Finder double-click, Dock, Spotlight,
-//! `open <bundle>.app`) hand the app a minimal environment:
-//! `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, no `NVM_DIR`, no `HOMEBREW_PREFIX`,
-//! no `JAVA_HOME`, ...
+//! # Mountain::Environment::Utility::EnhanceShellEnvironment
 //!
-//! That breaks every child process Mountain or its extensions spawn:
-//! - Cocoon's `node` binary can't find Homebrew installs (`/opt/homebrew/bin`,
-//!   `/usr/local/bin`).
-//! - Language servers (rust-analyzer, gopls, pyright) probe `PATH` and fail to
-//!   launch.
-//! - Git extensions invoking `git` fall back to `/usr/bin/git` (Apple's ancient
-//!   stock copy) instead of the Homebrew one.
+//! ## What this is
 //!
-//! VS Code, Atom, and most other Electron editors solve this by spawning
-//! the user's interactive shell with `-ilc env` once at boot and merging
-//! the result into the process environment. We do the same here.
+//! macOS/Linux GUI-launch environment repair: spawns `$SHELL -ilc env` with an
+//! 800 ms deadline (skipped on a TTY) and merges novel portable-named keys into
+//! `std::env`; `PATH` is always replaced, other existing vars are preserved.
 //!
-//! Skipped when:
-//! - The launcher is already a TTY (the user invoked from a terminal - PATH is
-//!   already correct).
-//! - `Walk=0` (matches the existing knob users may rely on).
-//! - The shell probe fails or times out (best-effort; never fatal).
+//! ## What it refuses
+//!
+//! - Spawn failure, timeout or non-UTF-8 output: best-effort no-op; keys outside
+//!   `[A-Za-z_][A-Za-z0-9_]*`: dropped.
 
 use std::time::Duration;
 

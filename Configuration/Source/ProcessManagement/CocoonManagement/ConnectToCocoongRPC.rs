@@ -1,6 +1,15 @@
-//! Dial Cocoon's gRPC server with exponential backoff and child-exit
-//! detection. Abandons immediately (with the real exit status) if the Node
-//! child dies, and gives up once the total connect budget is exhausted.
+//! # Mountain::ProcessManagement::CocoonManagement::ConnectToCocoongRPC
+//!
+//! ## What this is
+//!
+//! Dials Cocoon's gRPC server with exponential backoff (initial 50 ms doubling to
+//! a 2 s ceiling) under a hard total budget, polling `ChildProcess.try_wait()`
+//! before each sleep so a dead Node child abandons the loop immediately.
+//!
+//! ## What it refuses
+//!
+//! - Child exit: `IPCError` naming the exit code and likely causes; budget
+//!   exhausted: `IPCError` naming address, attempts and elapsed ms.
 
 use std::time::Duration;
 

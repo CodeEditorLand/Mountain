@@ -1,15 +1,17 @@
-//! Invokes a registered language provider over reverse-RPC using the
-//! `$provide{ProviderType}` method-name convention.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProvider
 //!
-//! The forward runs through [`ForwardCancellable`]: the Vine call executes on
-//! a detached task guarded by a cancel-on-drop watch signal. When the calling
-//! future is dropped mid-flight (typed-rail `CancelOperation` firing
-//! `CocoonServiceImpl::RunCancellable`'s token, a gRPC peer disconnect, or
-//! any caller-side `select!` loss), the guard flips the signal and the
-//! detached task delivers `CocoonService.CancelOperation` for the wire
-//! request id before exiting, so the side-car aborts the provider instead of
-//! computing a result nobody is waiting for. A side-car timeout inside the
-//! Vine client likewise fires `CancelOperation`.
+//! ## What this is
+//!
+//! Invokes a registered language provider over reverse-RPC using the
+//! `$provide{ProviderType}` convention: the forward runs detached (5 s timeout)
+//! guarded by a cancel-on-drop watch signal, and an optional renderer request id
+//! (argument 4) registers the sender in `LanguageProviderCancellations` so
+//! `language:cancelRequest` can flip it.
+//!
+//! ## What it refuses
+//!
+//! - Cancelled requests, Vine errors and join errors: `Common::Enum::IPCError`
+//!   with a descriptive message.
 
 use std::sync::Arc;
 

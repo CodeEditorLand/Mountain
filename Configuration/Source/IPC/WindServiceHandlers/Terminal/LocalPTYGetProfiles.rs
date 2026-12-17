@@ -1,14 +1,15 @@
-//! Discover available terminal profiles. Probes every well-
-//! known shell location plus `/etc/shells` (Unix) or known
-//! Windows install paths. The first existing match flags
-//! `isDefault=true`; on Unix the user's `$SHELL` wins.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetProfiles
 //!
-//! The wire shape matches VS Code's
-//! `ITerminalProfileProvider.profileName / path / args /
-//! env / icon / isDefault` so Wind's terminal picker renders
-//! without reshaping. VS Code's `ITerminalProfile` reads
-//! `args` (lowercase); emitting `Arguments` silently mis-parses
-//! and the profile dropdown falls back to `$SHELL`.
+//! ## What this is
+//!
+//! Discovers terminal profiles: probes known shell paths plus `/etc/shells`
+//! (Unix, `$SHELL` default) or Windows install paths (first existing flagged
+//! default), returning VS Code's `ITerminalProfile` shape
+//! (`profileName`, `path`, `args`, `env`, `icon`, `isDefault`).
+//!
+//! ## What it refuses
+//!
+//! - Non-existent shells are skipped; a missing `/etc/shells` is ignored.
 
 use serde_json::{Value, json};
 

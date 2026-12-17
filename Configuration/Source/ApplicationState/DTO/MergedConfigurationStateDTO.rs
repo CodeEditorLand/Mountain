@@ -1,12 +1,15 @@
-//! # MergedConfigurationStateDTO
+//! # Mountain::ApplicationState::DTO::MergedConfigurationStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for merged application configuration
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to provide final effective configuration to UI features
+//! ## What this is
 //!
-//! # FIELDS
-//! - Data: Merged configuration JSON object from all sources
+//! Final effective configuration (`Data: Value`, camelCase) with `Create`,
+//! `GetValue`/`SetValue` on dot-separated paths (creating nested objects) and
+//! typed getters `GetBool`, `GetNumber`, `GetString`.
+//!
+//! ## What it refuses
+//!
+//! - Paths deeper than 50 segments: `Value::Null` on read, error on write; an
+//!   empty section: `"Section path cannot be empty"`.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
