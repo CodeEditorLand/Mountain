@@ -4,6 +4,7 @@ path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 Backplane = { workspace = true }
+Build = { workspace = true }
 FactoryMacro = { workspace = true }
 
 Macro = { workspace = true }

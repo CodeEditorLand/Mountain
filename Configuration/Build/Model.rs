@@ -79,35 +79,8 @@ pub(super) fn VerifyProtocolAuthority(
 
 	let Owner = std::path::Path::new("../Vine/Proto/Vine.proto");
 
-	match Owner.exists() {
-		true => {},
-
-		false => {
-			Directives.Warn(
-				"Vine is not checked out beside Mountain; `Proto/Vine.proto` \
-				 was not verified against its owner",
-			);
-
-			return Ok(());
-		},
-	}
-
-	match std::fs::read(Local)? == std::fs::read(Owner)? {
-		true => {
-			// The authoritative schema is a rebuild input: a change to Vine's
-			// copy must re-run the comparison, not wait for another trigger.
-			Directives.Watch("../Vine/Proto/Vine.proto");
-
-			Ok(())
-		},
-
-		false => {
-			Err("`Proto/Vine.proto` differs from `../Vine/Proto/Vine.proto`: \
-			     Vine owns the schema and Mountain ships a copy. Copy the \
-			     owner's bytes instead of editing the copy here."
-				.into())
-		},
-	}
+	::Build::Emit::Verify_Protocol_Authority(Directives, Local, Owner)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 pub(super) fn EmitTrackModel(
@@ -149,22 +122,6 @@ pub(super) fn EmitTrackModel(
 pub(super) fn VerifyNotice() -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	if !Knowledge.is_file() {
-		return Ok(());
-	}
-
-	let Needs = [Store::Poll::Need { From:"Sky", Kind:"Pages", Variant:"" }];
-
-	let Readiness = Store::Poll::Fn(Knowledge, &Needs)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	if !Readiness.Ready {
-		return Err(format!(
-			"Mountain waits for: {}",
-			Readiness.Waiting.join(", ")
-		)
-		.into());
-	}
-
-	Ok(())
+	::Build::Emit::Verify_Notice(Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

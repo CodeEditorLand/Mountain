@@ -18,21 +18,8 @@ pub(super) fn EmitCommandRegistry(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Directives.Watch(&Knowledge.to_string_lossy());
-
-	let Rows = if Knowledge.is_file() {
-		Store::Command::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
-	} else {
-		Vec::new()
-	};
-
-	let Text = Store::Emit::Command_Registry(&Rows)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	Out("Commands.rs", &Text)?;
-
-	Ok(())
+	::Build::Emit::Emit_Command_Registry(Directives, Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 pub(super) fn EmitRouteRegistration(
@@ -40,48 +27,8 @@ pub(super) fn EmitRouteRegistration(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Directives.Watch(&Knowledge.to_string_lossy());
-
-	let mut Rows = Vec::new();
-
-	let mut Capabilities = Vec::new();
-
-	let mut Rails = Vec::new();
-
-	if Knowledge.is_file() {
-		Rows = Store::Route::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-		Capabilities = Store::Capability::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-		// The rails are the one reduced source for the active selection.
-		let Existing = M!(Store::Rail::Read(Knowledge) |> Default);
-
-		let Active = Store::Selection::Active(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-		let Compositions = Store::Composition::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-		Rails = Store::Rail::Reduce(
-			&Capabilities,
-			&Compositions,
-			&Rows,
-			&Active.Composition,
-			&Existing,
-		)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
-		.0;
-	}
-
-	let Text =
-		Store::Emit::Route_Registration_For(&Rails, &Rows, &Capabilities)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	Out("Routes.rs", &Text)?;
-
-	Ok(())
+	::Build::Emit::Emit_Route_Registration(Directives, Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 pub(super) fn EmitTerminals(
@@ -89,19 +36,6 @@ pub(super) fn EmitTerminals(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Directives.Watch(&Knowledge.to_string_lossy());
-
-	let Rows = if Knowledge.is_file() {
-		Store::Terminal::Read(Knowledge)
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?
-	} else {
-		Vec::new()
-	};
-
-	let Text = Store::Emit::Terminal_Registry(&Rows)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
-	Out("Terminals.rs", &Text)?;
-
-	Ok(())
+	::Build::Emit::Emit_Terminals(Directives, Knowledge)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
