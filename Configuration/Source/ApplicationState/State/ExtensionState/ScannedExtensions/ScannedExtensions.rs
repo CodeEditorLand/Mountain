@@ -1,34 +1,14 @@
-//! # ScannedExtensions Module (ApplicationState)
+//! # Mountain::ApplicationState::State::ExtensionState::ScannedExtensions::ScannedExtensions
 //!
-//! ## RESPONSIBILITIES
-//! Manages scanned extensions metadata state including extension descriptions,
-//! capabilities, and identifiers.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! ScannedExtensions is part of the **ExtensionState** module, representing
-//! discovered extensions metadata state.
+//! Scanned extension metadata: a `BBTreeMap` of `ExtensionDescriptionStateDTO`
+//! keyed by identifier with `GetAll`, `Get`, `SetAll` (replace whole set),
+//! `AddOrUpdate`, `Remove`, `Clear`, `Count` and `Contains`.
 //!
-//! ## KEY COMPONENTS
-//! - Extensions: Main struct containing scanned extensions map
-//! - Default: Initialization implementation
-//! - Helper methods: Extension manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add extension validation invariants
-//! - [ ] Implement extension discovery events
-//! - [ ] Add extension metrics collection
+//! - Nothing at this level: a missing identifier yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

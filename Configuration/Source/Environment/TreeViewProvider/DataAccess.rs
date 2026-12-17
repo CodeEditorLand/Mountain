@@ -1,6 +1,15 @@
-//! # Tree View Data Access Helpers
+//! # Mountain::Environment::TreeViewProvider::DataAccess
 //!
-//! Internal helper functions for fetching tree data (children, tree items).
+//! ## What this is
+//!
+//! Tree-view data fetchers: `get_children` and `get_tree_item` dispatch to a
+//! native provider when `Provider` is set, else proxy to Cocoon via
+//! `$getChildren` (10 s) / `$getTreeItem` (5 s).
+//!
+//! ## What it refuses
+//!
+//! - Unknown view or no native provider and no sidecar:
+//!   `TreeViewProviderNotFound`; RPC errors propagate.
 
 use std::sync::Arc;
 

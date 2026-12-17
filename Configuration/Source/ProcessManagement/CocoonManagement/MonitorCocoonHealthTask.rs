@@ -1,6 +1,16 @@
-//! Background task that monitors Cocoon process health, logs crashes,
-//! reports health issues, and schedules automatic restarts with
-//! exponential backoff.
+//! # Mountain::ProcessManagement::CocoonManagement::MonitorCocoonHealthTask
+//!
+//! ## What this is
+//!
+//! Background Cocoon health monitor: every `HEALTH_CHECK_INTERVAL_SECONDS`
+//! polls `try_wait`; on exit it logs the crash, clears state and PID, records a
+//! `ProcessCrashed` health issue and schedules a restart with exponential
+//! backoff (1, 2, 4, 8, 16 s, max 5 attempts).
+//!
+//! ## What it refuses
+//!
+//! - No child process: logs once and exits the loop; check errors: logged and
+//!   recorded as `ProcessCheckError`; max restarts reached: no restart.
 
 use std::{sync::Arc, time::Duration};
 

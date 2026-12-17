@@ -1,43 +1,17 @@
-//! # WebviewProvider (Environment)
+//! # Mountain::Environment::WebviewProvider
 //!
-//! Implements the `Webview::Provider::Trait` trait for `MountainEnvironment`,
-//! providing the core logic for creating, managing, and securing Webview
-//! panels.
+//! ## What this is
 //!
-//! ## Architecture
+//! `Webview::Provider::Trait` for `MountainEnvironment`: the impl block
+//! delegates `CreateWebviewPanel`, `DisposeWebviewPanel`, `RevealWebviewPanel`,
+//! `SetWebviewOptions`, `SetWebviewHTML` and `PostMessageToWebview` to the
+//! private `Configuration`, `Lifecycle` and `Messaging` submodules; public DTOs
+//! `WebviewLifecycleState` and `WebviewMessage`; `WebviewMessageContext` is
+//! private to messaging.
 //!
-//! ```text
-//! Extension → CreateWebviewPanel → WebviewProvider → Tauri WebviewWindow
-//!                     │                              │
-//!                     └→ IPC → Cocoon ◄───────────┘
-//! ```
+//! ## What it refuses
 //!
-//! ## Webview types
-//!
-//! - **Panel** - sidebar or panel webview (non-floating)
-//! - **Editor** - webview as custom editor (full editor area)
-//! - **Modal** - modal dialog webview (blocks interaction)
-//! - **Widget** - small embedded webview (e.g., diff viewer)
-//!
-//! ## Lifecycle
-//!
-//! 1. `CreateWebviewPanel` - build Tauri `WebviewWindow`, set up event
-//!    handlers, record in `ApplicationState.Feature.Webviews`.
-//! 2. `SetWebviewHTML` / `SetWebviewOptions` - configure content and title.
-//! 3. `RevealWebviewPanel` - show and focus.
-//! 4. `PostMessageToWebview` - bidirectional IPC between host and webview.
-//! 5. `DisposeWebviewPanel` - close window and clean up state.
-//!
-//! ## Security
-//!
-//! Webview runs in a sandboxed process (no Node.js). All `postMessage` calls
-//! are validated; origins are checked to prevent XSS.
-//! Memory footprint is ~50-100 MB per webview - reuse panels when possible.
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/contrib/webview/browser/webviewService.ts`
-//! - `vs/workbench/api/browser/mainThreadWebview.ts`
+//! - Nothing at this level: child errors propagate as `Common::Enum`.
 
 use std::collections::HashMap;
 

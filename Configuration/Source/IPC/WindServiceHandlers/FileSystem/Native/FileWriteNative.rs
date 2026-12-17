@@ -1,8 +1,16 @@
-//! Wire method `file:write` / `file:writeFile`. Accepts either a plain
-//! string body or a `{ buffer: number[] | base64 }` VSBuffer. Parent
-//! directory is created best-effort. After a successful write, fires
-//! `$acceptModelSaved` to Cocoon so `onDidSaveTextDocument` reaches
-//! extensions (T1.4 save notification).
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:write`/`file:writeFile`: accepts a string body or a
+//! `{buffer: number[] | base64}` VSBuffer, creates the parent directory
+//! best-effort, writes the file, fires `$acceptModelSaved` to Cocoon and
+//! returns the encoded metadata (`mtime`/size) so the provider cache updates.
+//!
+//! ## What it refuses
+//!
+//! - Missing path/content, unsupported buffer format, write failures and
+//!   post-write stat failures: error strings.
 
 use serde_json::{Value, json};
 

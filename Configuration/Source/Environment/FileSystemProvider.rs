@@ -1,44 +1,17 @@
-//! # FileSystemProvider (Environment)
+//! # Mountain::Environment::FileSystemProvider
 //!
-//! Implements [`FileSystemReader`](CommonLibrary::FileSystem::FileSystemReader)
-//! and [`FileSystemWriter`](CommonLibrary::FileSystem::FileSystemWriter) for
-//! `MountainEnvironment`, providing secure, validated filesystem access with
-//! workspace trust enforcement. Handles read, write, stat, delete, rename,
-//! copy, and directory traversal; detects symbolic links.
+//! ## What this is
 //!
-//! ## Security model
+//! `FileSystem::Reader::Trait` and `Writer::Trait` for `MountainEnvironment`:
+//! the impl blocks delegate `ReadFile`, `StatFile`, `ReadDirectory`,
+//! `WriteFile`, `CreateDirectory`, `Delete`, `Rename`, `Copy` and `CreateFile`
+//! to the private `ReadOperations`/`WriteOperations` submodules, which enforce
+//! `Utility::PathSecurity::IsPathAllowedForAccess` before touching the disk.
 //!
-//! All operations call `Utility::PathSecurity::IsPathAllowedForAccess` before
-//! touching the filesystem. Access is sandboxed to registered workspace
-//! folders, path normalization blocks `../` traversal, and symbolic links
-//! outside the workspace are not followed.
+//! ## What it refuses
 //!
-//! ## Implementation
-//!
-//! The trait impl is split across two sub-modules loaded via `#[path]`:
-//! - `FileSystemProvider/ReadOperations.rs` - `FileSystemReader` impl
-//! - `FileSystemProvider/WriteOperations.rs` - `FileSystemWriter` impl
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/services/files/electron-browser/diskFileSystemProvider.ts`
-//! - `vs/platform/files/common/files.ts`
-//! - `vs/base/common/network.ts`
-//!
-//! ## Planned Work
-//!
-//! - Filesystem change watching
-//! - Path normalization enforcement
-//! - Atomic writes via temp+rename
-//! - File permissions/ownership metadata
-//! - Extended attributes
-//! - Trash API (not delete)
-//! - Encoding detection
-//! - Case-sensitivity handling
-//! - Filesystem usage statistics
-//! - Metadata caching
-//!
-//! Schema index: `FileSystemProvider` declares its child modules.
+//! - Nothing at this level: path security and IO errors propagate as
+//!   `Common::Enum`.
 
 use std::path::PathBuf;
 

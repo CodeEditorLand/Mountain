@@ -1,14 +1,15 @@
-//! Spawn the background performance-monitoring task: every 10 seconds,
-//! refresh uptime/last-update stats and optionally emit
-//! `mountain_performance_update` (gated by `LAND_PERF_EMIT`).
+//! # Mountain::IPC::WindAdvancedSync::StartPerformanceMonitoring
 //!
-//! The tick updates the counters and clones the snapshot while the
-//! `performance_stats` guard is held, drops the guard, and only then emits:
-//! Tauri delivers an event to Rust listeners on the emitting thread, so a
-//! listener that re-enters `performance_stats` would otherwise deadlock
-//! against the tick's own guard.
-//! Implementation detail: `RefreshPerformance` is read by `Fn` alone (the tests
-//! reach it through `super`), so it lives here rather than at its own address.
+//! ## What this is
+//!
+//! Background performance-monitoring task: every 10 s `RefreshPerformance`
+//! advances uptime and `last_update`, clones the snapshot while the guard is
+//! held and emits `mountain_performance_update` only after releasing it (so a
+//! re-entrant listener cannot deadlock), gated by `LAND_PERF_EMIT`.
+//!
+//! ## What it refuses
+//!
+//! - A poisoned stats lock or a disabled emit gate: tick skipped.
 
 use std::{
 	sync::{Arc, Mutex},

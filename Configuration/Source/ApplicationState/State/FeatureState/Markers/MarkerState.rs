@@ -1,38 +1,15 @@
-//! # MarkerState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::Markers::MarkerState
 //!
-//! ## RESPONSIBILITIES
-//! Manages marker-related state including custom documents, status bar items,
-//! and source control management (SCM) state.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! MarkerState is part of the **FeatureState** module, representing
-//! marker-related state including:
-//! - Custom documents
-//! - Status bar items
-//! - SCM providers, groups, and resources
-//! - SCM provider handle counter
+//! Marker-related state: `BBTreeMap`s for custom documents, status bar items,
+//! SCM providers, groups and resources, plus atomic `AtomicU32` counters for
+//! the next SCM provider handle (starts at 1) and the active provider (0 =
+//! none), with get/add/remove helpers.
 //!
-//! ## KEY COMPONENTS
-//! - MarkerState: Main struct containing marker-related state and counter
-//! - Default: Initialization implementation
-//! - Helper methods: Marker manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//! - Use AtomicU32 for unique SCM provider handles
-//!
-//! ## TODO
-//! - [ ] Add marker validation invariants
-//! - [ ] Implement marker lifecycle events
-//! - [ ] Add marker metrics collection
+//! - Nothing at this level: a missing id yields `None`.
 
 use std::{
 	collections::HashMap,

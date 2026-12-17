@@ -1,6 +1,16 @@
-//! Sends a DAP command to a debug session's adapter: frames it onto the
-//! adapter's stdin pipe when one is live, otherwise routes it via reverse-RPC
-//! (`$sendDAPRequest`) into the owning sidecar.
+//! # Mountain::Environment::DebugProvider::SendCommand
+//!
+//! ## What this is
+//!
+//! Sends a DAP command to a debug session's adapter: frames
+//! `Content-Length: <n>\r\n\r\n{seq, type, command, arguments}` onto the
+//! adapter's stdin pipe when live, returning a stdio ack; otherwise routes via
+//! reverse-RPC `$sendDAPRequest` into the owning sidecar (15 s timeout).
+//!
+//! ## What it refuses
+//!
+//! - Serialisation or closed-channel failures: `IPCError`; reverse-RPC errors:
+//!   logged and returned.
 
 use std::sync::Arc;
 

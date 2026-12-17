@@ -1,11 +1,16 @@
-//! Wire method: `nativeHost:getColorScheme`.
-//! Returns `{ dark, highContrast }`. Dark-mode probe covers macOS
-//! `AppleInterfaceStyle`, Windows `AppsUseLightTheme`, and a Linux ladder
-//! (GTK color-scheme → GTK theme name → `KDE_COLOR_SCHEME` → xfconf).
-//! High-contrast probe is Windows `HighContrast/Flags` and the GNOME a11y
-//! `high-contrast` key; other OSes return false.
-//! Implementation detail: `DARK_MODE_CACHE`, `detect_dark_mode` are read by
-//! `Fn` alone, so they live here rather than at their own address.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetColorScheme
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:getColorScheme`: returns `{dark, highContrast}` —
+//! dark via macOS `AppleInterfaceStyle`, Windows `AppsUseLightTheme`, or a
+//! Linux ladder (GTK color-scheme, GTK theme, `KDE_COLOR_SCHEME`, xfconf),
+//! cached in `DARK_MODE_CACHE`; high-contrast via Windows registry or GNOME a11y.
+//! `DARK_MODE_CACHE`/`detect_dark_mode` live here because `Fn` alone reads them.
+//!
+//! ## What it refuses
+//!
+//! - Probe failures or unsupported platforms: `false` for that flag.
 
 use std::sync::OnceLock;
 

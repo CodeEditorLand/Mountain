@@ -1,4 +1,15 @@
-//! Extension host commands router.
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::ExtensionHostRouter
+//!
+//! ## What this is
+//!
+//! Extension-host command router: `extensionHostStarter:{createExtensionHost,
+//! start,kill,getExitInfo,waitForExit}`, `cocoon:extensionHostMessage`,
+//! `extensionhostdebugservice:{reload,close,attachSession,terminateSession}`;
+//! attach registers a debug session if absent, terminate unregisters it.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`; empty session ids: ignored.
 
 use std::sync::Arc;
 

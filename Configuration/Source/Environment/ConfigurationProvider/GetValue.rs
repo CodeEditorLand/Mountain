@@ -1,15 +1,16 @@
-//! Configuration value retrieval.
+//! # Mountain::Environment::ConfigurationProvider::GetValue
 //!
-//! Implements `GetConfigurationValue` for `MountainEnvironment`. Reads
-//! from the pre-merged `ApplicationState::Configuration::GlobalConfiguration`
-//! cache - no disk I/O on the hot path.
+//! ## What this is
 //!
-//! If `section` is `None`, the entire merged object is returned. If it
-//! is `Some("a.b.c")`, the key is split on `.` and the function walks
-//! the nested JSON tree one segment at a time, returning `Value::Null`
-//! (not an error) for any missing intermediate or leaf node. This
-//! matches VS Code's behaviour where `getConfiguration('a.b').get('c')`
-//! returns `undefined` rather than throwing.
+//! `GetConfigurationValue` for `MountainEnvironment`: reads the pre-merged
+//! `GlobalConfiguration` cache with no disk I/O; `None` returns the whole
+//! object, `Some("a.b.c")` walks nested keys; a matching `[<language>]` block
+//! overlays language-scoped values when `OverrideIdentifier` is set.
+//!
+//! ## What it refuses
+//!
+//! - Missing intermediate/leaf keys: `Value::Null` (not an error), matching VS
+//!   Code's `undefined`.
 
 use CommonLibrary::{
 	Configuration::DTO::{Overrides, Overrides::Struct},

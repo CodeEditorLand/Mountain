@@ -1,9 +1,16 @@
-//! Atom I6: pre-boot sweep. TCP-probe the Cocoon gRPC port and kill any
-//! stale process still bound to it. Prevents the EADDRINUSE cascade that
-//! leaves the extension host in degraded mode when a prior Mountain exited
-//! without cleaning up its child.
-//! Implementation detail: `SweepBlocking` is read by `Fn` alone (the tests read
-//! it through `super`), so it lives here rather than at its own address.
+//! # Mountain::ProcessManagement::CocoonManagement::SweepStaleCocoon
+//!
+//! ## What this is
+//!
+//! Pre-boot sweep: TCP-probes the Cocoon gRPC port, resolves any listener PID
+//! via `lsof -nP -iTCP:<port> -sTCP:LISTEN -t`, sends SIGTERM, waits 500 ms and
+//! escalates to SIGKILL; runs under `block_in_place` on multi-thread runtimes.
+//! `SweepBlocking` lives here because `Fn` alone reads it.
+//!
+//! ## What it refuses
+//!
+//! - A clean port, missing `lsof`, non-zero exit, no PID or its own PID: logged
+//!   and the sweep stops (best-effort; boot continues).
 
 use crate::dev_log;
 

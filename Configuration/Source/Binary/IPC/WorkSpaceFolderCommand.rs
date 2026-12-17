@@ -1,29 +1,17 @@
-//! # WorkSpaceFolderCommand
+//! # Mountain::Binary::IPC::WorkSpaceFolderCommand
 //!
-//! Tauri commands for opening, listing, and closing workspace folders at
-//! runtime. These are the second half of Plan BATCH-02: the first half
-//! (autoload at startup) seeds `ApplicationState.Workspace.WorkSpaceFolders`
-//! from CLI / env. These commands let Sky drive the same state change
-//! after boot, for a welcome-screen "Open Folder" button or a recent-files
-//! picker.
+//! ## What this is
 //!
-//! ## Flow
+//! Tauri commands for runtime workspace folders:
+//! `MountainWorkSpaceOpenFolder` validates each path (canonicalises, builds a
+//! directory URL), replaces the folder set and broadcasts;
+//! `MountainWorkSpaceListFolders` returns the current set;
+//! `MountainWorkSpaceCloseAllFolders` clears it.
 //!
-//! ```text
-//! Sky clicks "Open Folder" ──invoke──> MountainWorkSpaceOpenFolder
-//!                                           │
-//!                                           ▼
-//!             ApplicationState.Workspace.SetWorkSpaceFolders(...)
-//!                                           │
-//!                                           ├── UpdateWorkSpaceFoldersRequest
-//!                                           ▼        (to Cocoon via gRPC)
-//!           extensions see new `vscode.workspace.workspaceFolders`
-//!           and receive `onDidChangeWorkspaceFolders`.
-//! ```
+//! ## What it refuses
 //!
-//! The command deliberately validates the path before touching state: a
-//! non-existent directory (user fat-fingered a drag, for instance) returns
-//! an error and the existing folder set is untouched.
+//! - Empty path list: `"No paths provided"`; bad file URL, non-directory or URL
+//!   build failure: error strings, existing set untouched.
 
 use std::{path::PathBuf, sync::Arc};
 

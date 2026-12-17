@@ -1,32 +1,16 @@
-//! Revive serialised terminal processes after a window reload.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::ReviveTerminalProcesses
 //!
-//! VS Code calls `localPty:reviveTerminalProcesses` with the array previously
-//! returned by `localPty:serializeTerminalState`. Each entry describes a shell
-//! that was running before the reload; Mountain respawns each one and emits a
-//! `sky://terminal/create` event so the xterm panel re-binds.
+//! ## What this is
 //!
-//! ## Wire shape (Arguments\[0\])
-//! ```json
-//! [
-//!   {
-//!     "id": 1,
-//!     "shellLaunchConfig": { "executable": "/bin/zsh", "args": [], "cwd": "/Users/..." },
-//!     "processDetails":    { "cwd": "/Users/...", "pid": 1234, "title": "zsh" }
-//!   }
-//! ]
-//! ```
+//! Wire method `localPty:reviveTerminalProcesses`: respawns each serialised
+//! terminal (arguments 0 array of `{id, shellLaunchConfig, processDetails}`)
+//! through `CreateTerminal` and records the old→new id mapping in
+//! `RevivedIDMap` for `getRevivedPtyNewID`.
 //!
-//! Arguments\[1\] is the locale string used for date formatting in VS Code's
-//! UI; Mountain ignores it.
+//! ## What it refuses
 //!
-//! ## Behaviour
-//! - Each entry is forwarded to `TerminalCreate` with `{ shellPath, cwd, name
-//!   }`.
-//! - The newly allocated terminal ID (assigned by Mountain's atomic counter) is
-//!   returned alongside the requested ID so the workbench can remap its
-//!   internal `_ptys` table.
-//! - Entries whose `shellLaunchConfig.executable` is empty are skipped to avoid
-//!   spawning a headless PTY that would immediately exit.
+//! - Non-array/empty arguments: `null`; entries with an empty `executable`:
+//!   skipped; per-terminal failures: logged.
 
 use std::sync::Arc;
 

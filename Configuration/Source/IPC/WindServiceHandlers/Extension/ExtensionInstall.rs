@@ -1,18 +1,17 @@
-//! `extensions:install` IPC handler - local VSIX only. Gallery installs are
-//! declined (Land has no marketplace backend) and return `null`.
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionInstall
 //!
-//! Sequence:
-//!   1. Resolve the VSIX path from `Arguments[0]` (string or URIComponents).
-//!   2. Reject non-`.vsix` files.
-//!   3. Unpack into the user-scope extension directory via
-//!      `VsixInstaller::InstallVsix`.
-//!   4. Register with `ScannedExtensions` so `GetExtensions()` reflects the
-//!      install on the next read.
-//!   5. Fire-and-forget `$deltaExtensions` + `$activateByEvent` to Cocoon so
-//!      the extension activates without a workbench reload.
-//!   6. Emit `sky://extensions/installed` so Wind refreshes the sidebar.
-//!   7. Return an `ILocalExtension` envelope shaped for VS Code's
-//!      ExtensionEnablementService sidebar merge path.
+//! ## What this is
+//!
+//! Wire method `extensions:install`: local VSIX only — resolves the path,
+//! unpacks into the user extension directory via `VsixInstaller::InstallVsix`,
+//! registers in `ScannedExtensions`, bumps the scan generation, notifies Cocoon
+//! `$deltaExtensions`, emits `sky://extensions/installed` and returns the
+//! `ILocalExtension` envelope (`$mid: 1` location).
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-file arg or non-`.vsix` path: `null` no-op; join/install
+//!   failures: error strings.
 
 use std::sync::Arc;
 
