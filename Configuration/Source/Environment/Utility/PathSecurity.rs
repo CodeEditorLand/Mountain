@@ -334,7 +334,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	// above and keeps third-party probes from getting "outside workspace"
 	// rejections for files Land itself shipped.
 	let Bundled = ContainsPathSegments(PathToCheck, &["Sky", "Target"])
-		|| ContainsPathSegments(PathToCheck, &["Output", "Target"])
+		|| ContainsPathSegments(PathToCheck, &["Rest", "Target"])
 		|| ContainsPathSegments(
 			PathToCheck,
 			&["Dependency", "Microsoft", "Dependency", "Editor", "out"],

@@ -77,7 +77,7 @@ const BENIGN_ENOENT_SUBSTRINGS:&[&str] = &[
 	"/globalStorage/RooVeterinaryInc.roo-cline",
 	".registers",
 	"/Sky/Target/product.json",
-	"/Output/Target/product.json",
+	"/Rest/Target/product.json",
 ];
 
 pub fn Fn(Path:&str) -> bool {
