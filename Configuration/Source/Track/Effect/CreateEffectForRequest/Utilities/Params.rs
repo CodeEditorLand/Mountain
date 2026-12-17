@@ -7,21 +7,21 @@
 use serde_json::{Value, json};
 
 /// str at.
-pub fn str_at(p:&Value, n:usize) -> &str { M!(Texted(p, n, "")) }
+pub fn str_at(p:&Value, n:usize) -> &str { M!(p |> Key(n) |> Texted |> Or("")) }
 
 /// string at.
-pub fn string_at(p:&Value, n:usize) -> String { M!(Owned(p, n, "")) }
+pub fn string_at(p:&Value, n:usize) -> String { M!(p |> Key(n) |> Texted |> Or("") |> Genic) }
 
 /// string at or.
 pub fn string_at_or(p:&Value, n:usize, default:&str) -> String {
-	M!(Owned(p, n, default))
+	M!(p |> Key(n) |> Texted |> Or(default) |> Genic)
 }
 
 /// val at.
-pub fn val_at(p:&Value, n:usize) -> Value { M!(Valued(p, n)) }
+pub fn val_at(p:&Value, n:usize) -> Value { M!(p |> Key(n) |> Clone |> Null) }
 
 /// u64 at.
-pub fn u64_at(p:&Value, n:usize) -> u64 { M!(Numbered(p, n, 0)) }
+pub fn u64_at(p:&Value, n:usize) -> u64 { M!(p |> Key(n) |> Numbered |> Or(0)) }
 
 /// bool at.
 pub fn bool_at(p:&Value, n:usize) -> bool {
@@ -43,14 +43,14 @@ pub fn i64_at_or(p:&Value, n:usize, default:i64) -> i64 {
 
 /// u64 at or.
 pub fn u64_at_or(p:&Value, n:usize, default:u64) -> u64 {
-	M!(Numbered(p, n, default))
+	M!(p |> Key(n) |> Numbered |> Or(default))
 }
 
 /// obj str.
-pub fn obj_str<'a>(p:&'a Value, key:&str) -> &'a str { M!(Texted(p, key, "")) }
+pub fn obj_str<'a>(p:&'a Value, key:&str) -> &'a str { M!(p |> Key(key) |> Texted |> Or("")) }
 
 /// obj val.
-pub fn obj_val(p:&Value, key:&str) -> Value { M!(Valued(p, key)) }
+pub fn obj_val(p:&Value, key:&str) -> Value { M!(p |> Key(key) |> Clone |> Null) }
 
 /// obj bool.
 pub fn obj_bool(p:&Value, key:&str) -> bool {
@@ -64,10 +64,10 @@ pub fn obj_f64(p:&Value, key:&str) -> Option<f64> { M!(Option_Float(p, key)) }
 pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 	match p.as_object() {
 		Some(obj) => {
-			M!(Texted(obj, key, ""))
+			M!(obj |> Key(key) |> Texted |> Or(""))
 		},
 
-		None => M!(Texted(p, n, "")),
+		None => M!(p |> Key(n) |> Texted |> Or("")),
 	}
 }
 
@@ -75,13 +75,13 @@ pub fn str_obj_or_pos<'a>(p:&'a Value, key:&str, n:usize) -> &'a str {
 /// Handles callers that always wrap in an array vs those that send the value
 /// directly.
 pub fn array_unwrap(p:&Value) -> Value {
-	if p.is_array() { M!(Valued(p, 0)) } else { p.clone() }
+	if p.is_array() { M!(p |> Key(0) |> Clone |> Null) } else { p.clone() }
 }
 
 /// Extract a URI parameter that may arrive as `[uri]`, `{uri:...}`, or bare.
 pub fn uri_from_params(p:&Value) -> Value {
 	if p.is_array() {
-		M!(Valued(p, 0))
+		M!(p |> Key(0) |> Clone |> Null)
 	} else {
 		M!(p |> Key("uri") |> Clone |> Or(p.clone()))
 	}
