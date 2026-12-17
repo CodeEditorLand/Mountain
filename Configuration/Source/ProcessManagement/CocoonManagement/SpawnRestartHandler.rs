@@ -27,7 +27,7 @@ pub(crate) async fn Fn(
 	// move is required. `RestartRx`, `AppHandle`, and
 	// `Arc<MountainEnvironment>` are all `Send`, so they cross the thread
 	// boundary without issue.
-	if let Err(Error) = std::thread::Builder::new()
+	match std::thread::Builder::new()
 		.name("cocoon-restart".into())
 		.spawn(move || {
 			let Ok(rt) = tokio::runtime::Builder::new_current_thread()
@@ -92,10 +92,14 @@ pub(crate) async fn Fn(
 				}
 			});
 		}) {
-		dev_log!(
-			"cocoon",
-			"error: [CocoonRestart] thread spawn failed: {}",
-			Error
-		);
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+				"error: [CocoonRestart] thread spawn failed: {}",
+				Error
+			);
+		},
+
+		Ok(_) => {},
 	}
 }
