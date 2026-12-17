@@ -64,7 +64,9 @@ struct Package {
 // also be safe when a caller feeds it a literal directly.
 // ===========================================================================
 
-fn EmitEditorModel(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+fn EmitEditorModel(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	Directives.Watch(&Knowledge.to_string_lossy());
@@ -143,9 +145,13 @@ fn VerifyProtocolAuthority(
 	}
 }
 
-fn EmitTrackModel(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
-	Directives.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
-	Directives.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest");
+fn EmitTrackModel(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	Directives
+		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
+	Directives
+		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest");
 
 	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;
 
@@ -192,7 +198,9 @@ fn EmitCommandRegistry(
 	Ok(())
 }
 
-fn EmitCfgFlags(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+fn EmitCfgFlags(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
 	// cfg comes from the rails in Knowledge.redb, read read-only (SingleWriter
 	// mode).
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
@@ -302,7 +310,9 @@ fn EmitRouteRegistration(
 	Ok(())
 }
 
-fn EmitTerminals(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+fn EmitTerminals(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
 	Directives.Watch(&Knowledge.to_string_lossy());
