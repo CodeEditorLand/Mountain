@@ -5,7 +5,7 @@
 //! Resolves the Tauri app-data prefix for this profile (`land.editor.*mountain`
 //! under `~/Library/Application Support`): strict suffix match against the
 //! binary signature built from `CARGO_PKG_NAME`, else the first `*.mountain`
-//! candidate; two-phase `RESOLVED`/`RETRY` so a miss retries later.
+//! candidate; two-phase `Resolved`/`Retry` so a miss retries later.
 //!
 //! ## What it refuses
 //!
@@ -14,16 +14,16 @@
 use std::sync::{Mutex, OnceLock};
 
 // Two-phase resolution:
-// • `RESOLVED` is set permanently once we find a real prefix.
+// • `Resolved` is set permanently once we find a real prefix.
 // • `FAILED_ONCE` records whether the first attempt returned None so
 //   subsequent writes can retry after Tauri has created the directory,
 //   rather than caching None forever and routing all logs to /tmp.
-static RESOLVED:OnceLock<String> = OnceLock::new();
+static Resolved:OnceLock<String> = OnceLock::new();
 
-static RETRY:Mutex<bool> = Mutex::new(true);
+static Retry:Mutex<bool> = Mutex::new(true);
 
 pub fn Fn() -> Option<&'static str> {
-	match RESOLVED.get() {
+	match Resolved.get() {
 		Some(S) => {
 			return Some(S.as_str());
 		},
@@ -32,7 +32,7 @@ pub fn Fn() -> Option<&'static str> {
 	}
 
 	// Fast-path: guard without taking the mutex if we already have a result.
-	let Ok(mut Guard) = RETRY.try_lock() else {
+	let Ok(mut Guard) = Retry.try_lock() else {
 		return None;
 	};
 
@@ -42,17 +42,17 @@ pub fn Fn() -> Option<&'static str> {
 
 	match DetectAppDataPrefix() {
 		Some(Prefix) => {
-			// RESOLVED may already be set by a concurrent caller - that's fine.
-			let _ = RESOLVED.set(Prefix);
+			// Resolved may already be set by a concurrent caller - that's fine.
+			let _ = Resolved.set(Prefix);
 
 			*Guard = false;
-			return RESOLVED.get().map(String::as_str);
+			return Resolved.get().map(String::as_str);
 		},
 
 		None => {},
 	}
 
-	// Not found yet - leave RETRY=true so the next write retries.
+	// Not found yet - leave Retry=true so the next write retries.
 	None
 }
 

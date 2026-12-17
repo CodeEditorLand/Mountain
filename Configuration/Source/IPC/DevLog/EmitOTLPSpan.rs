@@ -5,7 +5,7 @@
 //! Fire-and-forget OTLP span exporter: posts one `resourceSpans` JSON payload
 //! over plain HTTP to the collector (`Pipe`, default `/v1/traces`, 200 ms
 //! timeouts), debug builds only, honouring the `Capture` and `Otlp` toggles;
-//! flips `OTLP_AVAILABLE` to `false` after the first failure.
+//! flips `OTLPAvailable` to `false` after the first failure.
 //!
 //! ## What it refuses
 //!
@@ -23,12 +23,12 @@ use std::{
 
 use crate::{Binary::Build::PostHogPlugin::Constants, IPC::DevLog::NowNano};
 
-static OTLP_AVAILABLE:AtomicBool = AtomicBool::new(true);
+static OTLPAvailable:AtomicBool = AtomicBool::new(true);
 
-static OTLP_TRACE_ID:OnceLock<String> = OnceLock::new();
+static OTLPTraceID:OnceLock<String> = OnceLock::new();
 
 fn GetTraceID() -> &'static str {
-	OTLP_TRACE_ID.get_or_init(|| {
+	OTLPTraceID.get_or_init(|| {
 		let mut H = DefaultHasher::new();
 
 		std::process::id().hash(&mut H);
@@ -62,7 +62,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		return;
 	}
 
-	if !OTLP_AVAILABLE.load(Ordering::Relaxed) {
+	if !OTLPAvailable.load(Ordering::Relaxed) {
 		return;
 	}
 
@@ -119,7 +119,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		};
 
 		let Ok(SocketAddress) = HostAddress.parse() else {
-			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
+			OTLPAvailable.store(false, Ordering::Relaxed);
 
 			return;
 		};
@@ -128,7 +128,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 			&SocketAddress,
 			Duration::from_millis(200),
 		) else {
-			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
+			OTLPAvailable.store(false, Ordering::Relaxed);
 
 			return;
 		};
@@ -161,7 +161,7 @@ pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
 		if !(Buffer.starts_with(b"HTTP/1.1 2")
 			|| Buffer.starts_with(b"HTTP/1.0 2"))
 		{
-			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
+			OTLPAvailable.store(false, Ordering::Relaxed);
 		}
 	});
 }

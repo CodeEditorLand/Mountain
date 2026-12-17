@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Appends a formatted line to the session's `Mountain.dev.log`: lazy file sink
-//! (`LOG_FILE` once-lock), flushes per line for `tail -f`, writes a startup
+//! (`LogFile` once-lock), flushes per line for `tail -f`, writes a startup
 //! header; enabled by `Record=1|true|yes|on` or, in debug builds, any `Trace`
 //! env var; directory under `logs/{session stamp}`.
 //!
@@ -21,7 +21,7 @@ use std::{
 
 use crate::IPC::DevLog::{AppDataPrefix, IsEnabled, IsShort, SessionTimestamp};
 
-static LOG_FILE:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
+static LogFile:OnceLock<Mutex<Option<BufWriter<File>>>> = OnceLock::new();
 
 pub fn Fn(Line:&str) {
 	let Sink = InitFileSink();
@@ -48,7 +48,7 @@ pub fn Fn(Line:&str) {
 }
 
 pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
-	LOG_FILE.get_or_init(|| {
+	LogFile.get_or_init(|| {
 		if !FileSinkEnabled() {
 			return Mutex::new(None);
 		}
@@ -101,9 +101,9 @@ pub(super) fn InitFileSink() -> &'static Mutex<Option<BufWriter<File>>> {
 }
 
 fn FileSinkEnabled() -> bool {
-	static ENABLED:OnceLock<bool> = OnceLock::new();
+	static Enabled:OnceLock<bool> = OnceLock::new();
 
-	*ENABLED.get_or_init(|| {
+	*Enabled.get_or_init(|| {
 		match std::env::var("Record") {
 			Ok(Value) => matches!(Value.as_str(), "1" | "true" | "yes" | "on"),
 			Err(_) => cfg!(debug_assertions) && std::env::var("Trace").is_ok(),

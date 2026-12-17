@@ -88,10 +88,10 @@ pub fn CreateEffect<R:Runtime>(
 				// Round-trip: emit to the show-message-request channel
 				// (which INotificationService handles with real action
 				// buttons) and block until the user clicks or dismisses.
-				static UI_MSG_SEQ:AtomicU64 = AtomicU64::new(1);
+				static UIMessageSequence:AtomicU64 = AtomicU64::new(1);
 
 				let Nonce =
-					format!("msg-{}", UI_MSG_SEQ.fetch_add(1, AO::Relaxed));
+					format!("msg-{}", UIMessageSequence.fetch_add(1, AO::Relaxed));
 
 				let (tx, rx) = tokio::sync::oneshot::channel();
 
@@ -170,9 +170,9 @@ pub fn CreateEffect<R:Runtime>(
 
 				use std::sync::atomic::{AtomicU64, Ordering as AO};
 
-				static UI_SEQ:AtomicU64 = AtomicU64::new(1);
+				static UISequence:AtomicU64 = AtomicU64::new(1);
 
-				let Nonce = format!("ui-{}", UI_SEQ.fetch_add(1, AO::Relaxed));
+				let Nonce = format!("ui-{}", UISequence.fetch_add(1, AO::Relaxed));
 
 				// Register the reply channel before emitting so the
 				// frontend can never race-resolve before we are waiting.

@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Wire method `file:open`: opens argument 0 (URI or path) with `{create?,
-//! truncate?}` and returns an integer fd from the process-global `FD_TABLE`
-//! (`BBTreeMap<u32, File>`, `NEXT_FD` starting at 1).
+//! truncate?}` and returns an integer fd from the process-global `FDTable`
+//! (`BBTreeMap<u32, File>`, `NextFD` starting at 1).
 //!
 //! ## What it refuses
 //!
@@ -24,16 +24,16 @@ use crate::{
 	dev_log,
 };
 
-static NEXT_FD:AtomicU32 = AtomicU32::new(1);
+static NextFD:AtomicU32 = AtomicU32::new(1);
 
 pub struct FdTable {
 	pub Files:BBTreeMap<u32, File>,
 }
 
-static FD_TABLE:OnceLock<FdTable> = OnceLock::new();
+static FDTable:OnceLock<FdTable> = OnceLock::new();
 
 pub(crate) fn GetFdTable() -> &'static FdTable {
-	FD_TABLE.get_or_init(|| FdTable { Files:BBTreeMap::new() })
+	FDTable.get_or_init(|| FdTable { Files:BBTreeMap::new() })
 }
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
@@ -72,7 +72,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			.map_err(|E| format!("file:open '{}': {}", Path, E))?
 	};
 
-	let Fd = NEXT_FD.fetch_add(1, Ordering::Relaxed);
+	let Fd = NextFD.fetch_add(1, Ordering::Relaxed);
 
 	let _ = GetFdTable().Files.insert(Fd, F);
 

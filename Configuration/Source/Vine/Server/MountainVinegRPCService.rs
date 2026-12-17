@@ -34,13 +34,13 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, Track, dev_log};
 mod ServiceConfig {
 
 	/// Maximum number of concurrent operations
-	pub const MAX_CONCURRENT_OPERATIONS:usize = 50;
+	pub const MaxConcurrentOperations:usize = 50;
 
 	/// Default timeout for operation cancellation
-	pub const CANCELLATION_TIMEOUT_MS:u64 = 5000;
+	pub const CancellationTimeoutMilliseconds:u64 = 5000;
 
 	/// Maximum method name length
-	pub const MAX_METHOD_NAME_LENGTH:usize = 128;
+	pub const MaxMethodNameLength:usize = 128;
 }
 
 /// Implementation of the `MountainService` gRPC service.
@@ -189,10 +189,10 @@ impl MountainVinegRPCService {
 			));
 		}
 
-		if request.method.len() > ServiceConfig::MAX_METHOD_NAME_LENGTH {
+		if request.method.len() > ServiceConfig::MaxMethodNameLength {
 			return Err(Status::invalid_argument(format!(
 				"Method name exceeds maximum length of {} characters",
-				ServiceConfig::MAX_METHOD_NAME_LENGTH
+				ServiceConfig::MaxMethodNameLength
 			)));
 		}
 
@@ -647,7 +647,7 @@ impl MountainService for MountainVinegRPCService {
 	{
 		use futures_util::StreamExt;
 
-		let ChannelID = crate::RPC::CocoonService::NEXT_CHANNEL_ID
+		let ChannelID = crate::RPC::CocoonService::NextChannelID
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
 		let (OutTx, OutRx) =

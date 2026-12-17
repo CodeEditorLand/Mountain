@@ -4,7 +4,7 @@
 //!
 //! Wire method `nativeHost:getOSStatistics`: returns Electron-shaped
 //! `{totalmem, freemem, loadavg}` (Unix triple; `[0,0,0]` elsewhere), cached
-//! with a 10 s TTL; `OS_STATISTICS_CACHE`, `CACHE_TTL` and
+//! with a 10 s TTL; `OSStatisticsCache`, `CacheTTL` and
 //! `compute_os_statistics` live here because `Fn` alone reads them.
 //!
 //! ## What it refuses
@@ -18,19 +18,19 @@ use std::{
 
 use serde_json::{Value, json};
 
-static OS_STATISTICS_CACHE:OnceLock<Mutex<Option<(Instant, Value)>>> =
+static OSStatisticsCache:OnceLock<Mutex<Option<(Instant, Value)>>> =
 	OnceLock::new();
 
-const CACHE_TTL:Duration = Duration::from_secs(10);
+const CacheTTL:Duration = Duration::from_secs(10);
 
 pub async fn Fn() -> Result<Value, String> {
-	let Cache = OS_STATISTICS_CACHE.get_or_init(|| Mutex::new(None));
+	let Cache = OSStatisticsCache.get_or_init(|| Mutex::new(None));
 
 	match Cache.lock() {
 		Ok(Guard) => {
 			match Guard.as_ref() {
 				Some((ComputedAt, Cached)) => {
-					if ComputedAt.elapsed() < CACHE_TTL {
+					if ComputedAt.elapsed() < CacheTTL {
 						return Ok(Cached.clone());
 					}
 				},

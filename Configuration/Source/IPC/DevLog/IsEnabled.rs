@@ -5,7 +5,7 @@
 //! Tag-resolution helper: reads `Trace` once into a static list and matches
 //! four rules per call — explicit tag match wins, `all` opens everything,
 //! `short` opens everything except the firehose-mute list
-//! (`SHORT_MODE_MUTED_TAGS`), otherwise closed.
+//! (`ShortModeMutedTags`), otherwise closed.
 //!
 //! ## What it refuses
 //!
@@ -13,9 +13,9 @@
 
 use std::sync::OnceLock;
 
-static ENABLED_TAGS:OnceLock<Vec<String>> = OnceLock::new();
+static TagCache:OnceLock<Vec<String>> = OnceLock::new();
 
-const SHORT_MODE_MUTED_TAGS:&[&str] = &[
+const ShortModeMutedTags:&[&str] = &[
 	"grpc-verbose",
 	"vfs-verbose",
 	"fs-route",
@@ -41,7 +41,7 @@ const SHORT_MODE_MUTED_TAGS:&[&str] = &[
 ];
 
 pub(super) fn EnabledTags() -> &'static Vec<String> {
-	ENABLED_TAGS.get_or_init(|| {
+	TagCache.get_or_init(|| {
 		match std::env::var("Trace") {
 			Ok(Val) => {
 				Val.split(',').map(|S| S.trim().to_lowercase()).collect()
@@ -69,7 +69,7 @@ pub fn Fn(Tag:&str) -> bool {
 	}
 
 	if Tags.iter().any(|T| T == "short") {
-		return !SHORT_MODE_MUTED_TAGS
+		return !ShortModeMutedTags
 			.iter()
 			.any(|Muted| *Muted == Lower.as_str());
 	}

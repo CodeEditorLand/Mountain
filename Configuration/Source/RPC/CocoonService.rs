@@ -292,13 +292,13 @@ use crate::dev_log;
 /// Shared with
 /// `Vine::Server::MountainVinegRPCService::open_channel_from_cocoon` so channel
 /// ids stay unique across both stream directions.
-pub(crate) static NEXT_CHANNEL_ID:AtomicU64 = AtomicU64::new(1);
+pub(crate) static NextChannelID:AtomicU64 = AtomicU64::new(1);
 
 /// Monotonic counter for cancellable provider operations registered in
 /// `ActiveOperations`. The typed `Provide*` proto requests carry no request
 /// id, so Mountain assigns a local one per forward; `cancel_operation` can
 /// fire it once the caller learns the id (currently Mountain-local only).
-static NEXT_OPERATION_ID:AtomicU64 = AtomicU64::new(1);
+static NextOperationID:AtomicU64 = AtomicU64::new(1);
 
 lazy_static! {
 
@@ -380,7 +380,7 @@ impl CocoonServiceImpl {
 
 	/// Runs a provider forward under a freshly-registered cancellation token.
 	///
-	/// Allocates an operation id from `NEXT_OPERATION_ID`, registers it in
+	/// Allocates an operation id from `NextOperationID`, registers it in
 	/// `ActiveOperations` (the same map `cancel_operation` /
 	/// `Initialization::CancelOperation` fires tokens in), races `Forward`
 	/// against the token with `tokio::select!`, and unregisters the operation
@@ -401,7 +401,7 @@ impl CocoonServiceImpl {
 
 		Forward:impl std::future::Future<Output = T>,
 	) -> Option<T> {
-		let RequestID = NEXT_OPERATION_ID.fetch_add(1, Ordering::Relaxed);
+		let RequestID = NextOperationID.fetch_add(1, Ordering::Relaxed);
 
 		let Token = self.RegisterOperation(RequestID).await;
 
@@ -602,7 +602,7 @@ impl CocoonService for CocoonServiceImpl {
 	> {
 		use futures_util::StreamExt;
 
-		let ChannelID = NEXT_CHANNEL_ID.fetch_add(1, Ordering::Relaxed);
+		let ChannelID = NextChannelID.fetch_add(1, Ordering::Relaxed);
 
 		let (OutTx, OutRx) = mpsc::channel::<::Vine::Generated::Envelope>(1024);
 

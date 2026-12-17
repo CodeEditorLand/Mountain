@@ -32,9 +32,9 @@ pub(crate) fn Fn(
 ) -> Vec<String> {
 	use std::collections::HashSet;
 
-	const MAX_DEPTH:usize = 3;
+	const MaxDepth:usize = 3;
 
-	const MAX_ENTRIES_PER_ROOT:usize = 4096;
+	const MaxEntriesPerRoot:usize = 4096;
 
 	let mut Matched:HashSet<String> = HashSet::new();
 
@@ -43,14 +43,14 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		// Collect up to MAX_ENTRIES_PER_ROOT paths relative to the folder.
+		// Collect up to MaxEntriesPerRoot paths relative to the folder.
 		let mut Entries:Vec<String> = Vec::new();
 
 		let mut Stack:Vec<(std::path::PathBuf, usize)> =
 			vec![(Folder.clone(), 0)];
 
 		while let Some((Current, Depth)) = Stack.pop() {
-			if Entries.len() >= MAX_ENTRIES_PER_ROOT {
+			if Entries.len() >= MaxEntriesPerRoot {
 				break;
 			}
 
@@ -63,7 +63,7 @@ pub(crate) fn Fn(
 			};
 
 			for Entry in ReadDir.flatten() {
-				if Entries.len() >= MAX_ENTRIES_PER_ROOT {
+				if Entries.len() >= MaxEntriesPerRoot {
 					break;
 				}
 
@@ -80,7 +80,7 @@ pub(crate) fn Fn(
 
 				Entries.push(Relative.clone());
 
-				if IsDir && Depth + 1 < MAX_DEPTH {
+				if IsDir && Depth + 1 < MaxDepth {
 					Stack.push((Path, Depth + 1));
 				}
 			}

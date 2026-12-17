@@ -5,8 +5,8 @@
 //! Wire method `nativeHost:uninstallShellCommand`: removes the `land` symlink
 //! from `/usr/local/bin`, mirroring VS Code's "Uninstall 'code' command from
 //! PATH"; on macOS `PermissionDenied` retries via `osascript` with
-//! administrator privileges (path passed through env, shell-quoted). `CLI_NAME`
-//! and `SYMLINK_DIR` live here because `Fn` alone reads them.
+//! administrator privileges (path passed through env, shell-quoted). `CLIName`
+//! and `SymlinkDirectory` live here because `Fn` alone reads them.
 //!
 //! ## What it refuses
 //!
@@ -19,12 +19,12 @@ use serde_json::Value;
 
 use crate::dev_log;
 
-const CLI_NAME:&str = "land";
+const CLIName:&str = "land";
 
-const SYMLINK_DIR:&str = "/usr/local/bin";
+const SymlinkDirectory:&str = "/usr/local/bin";
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	let Target = PathBuf::from(SYMLINK_DIR).join(CLI_NAME);
+	let Target = PathBuf::from(SymlinkDirectory).join(CLIName);
 
 	dev_log!(
 		"shell-cmd",

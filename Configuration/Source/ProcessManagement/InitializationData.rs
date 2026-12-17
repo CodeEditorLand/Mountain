@@ -24,17 +24,17 @@ use std::{
 /// first access and reused by every call to `ConstructSandboxConfiguration`
 /// and `ConstructExtensionHostInitializationData` so extensions comparing
 /// `telemetryInfo.sessionID` across calls see the same value.
-static SESSION_ID:OnceLock<String> = OnceLock::new();
+static SessionCache:OnceLock<String> = OnceLock::new();
 
 pub(crate) fn SessionID() -> &'static str {
-	SESSION_ID.get_or_init(|| Uuid::new_v4().to_string())
+	SessionCache.get_or_init(|| Uuid::new_v4().to_string())
 }
 
 /// Process-lifetime cache for the persistent machine ID. Both
 /// `ConstructSandboxConfiguration` and
 /// `ConstructExtensionHostInitializationData` need the ID; without the
 /// cache the machine-id file is read from disk twice per boot.
-static MACHINE_ID:OnceLock<String> = OnceLock::new();
+static MachineCache:OnceLock<String> = OnceLock::new();
 
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
@@ -64,7 +64,7 @@ use crate::{
 async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
-	match MACHINE_ID.get() {
+	match MachineCache.get() {
 		Some(Cached) => {
 			return Cached.clone();
 		},
@@ -86,7 +86,7 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 					"[InitializationData] Loaded existing machine ID from disk"
 				);
 
-				return MACHINE_ID.get_or_init(|| trimmed.to_string()).clone();
+				return MachineCache.get_or_init(|| trimmed.to_string()).clone();
 			}
 		},
 
@@ -135,7 +135,7 @@ async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
 		},
 	}
 
-	MACHINE_ID.get_or_init(|| new_machine_id).clone()
+	MachineCache.get_or_init(|| new_machine_id).clone()
 }
 
 /// Constructs the `ISandboxConfiguration` payload needed by the `Sky` frontend.

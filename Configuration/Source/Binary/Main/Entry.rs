@@ -20,7 +20,7 @@ use std::sync::{
 /// Wall-clock milliseconds at the moment `Fn()` is entered. Set once at
 /// startup; read when the first `RunEvent::Ready` fires to derive elapsed
 /// boot time. `0` means "not yet set".
-static STARTUP_TIME_MS:AtomicU64 = AtomicU64::new(0);
+static StartupTimeMilliseconds:AtomicU64 = AtomicU64::new(0);
 
 use tauri::{App, Manager, RunEvent, Wry};
 use Echo::Scheduler::{
@@ -118,7 +118,7 @@ pub fn Fn() {
 			.map(|D| D.as_millis() as u64)
 			.unwrap_or(0);
 
-		STARTUP_TIME_MS.store(NowMs, Ordering::Relaxed);
+		StartupTimeMilliseconds.store(NowMs, Ordering::Relaxed);
 	}
 
 	// -------------------------------------------------------------------------
@@ -1130,10 +1130,10 @@ pub fn Fn() {
 				// boot path. Fires exactly once per process lifetime.
 				match &event {
 	RunEvent::Ready => {
-						static STARTUP_LOGGED:AtomicBool = AtomicBool::new(false);
+						static StartupLogged:AtomicBool = AtomicBool::new(false);
 
-						if !STARTUP_LOGGED.swap(true, Ordering::SeqCst) {
-							let StartMs = STARTUP_TIME_MS.load(Ordering::Relaxed);
+						if !StartupLogged.swap(true, Ordering::SeqCst) {
+							let StartMs = StartupTimeMilliseconds.load(Ordering::Relaxed);
 
 							if StartMs > 0 {
 								let NowMs = std::time::SystemTime::now()
@@ -1168,9 +1168,9 @@ pub fn Fn() {
 						// again - Cocoon has already been SIGKILLed and the
 						// second pass would log spurious "tcp connect error"
 						// warnings trying to notify a dead sidecar.
-						static SHUTTING_DOWN:AtomicBool = AtomicBool::new(false);
+						static ShuttingDown:AtomicBool = AtomicBool::new(false);
 
-						if SHUTTING_DOWN.swap(true, Ordering::SeqCst) {
+						if ShuttingDown.swap(true, Ordering::SeqCst) {
 							return;
 						}
 

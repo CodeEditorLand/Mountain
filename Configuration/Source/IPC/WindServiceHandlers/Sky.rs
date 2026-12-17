@@ -28,7 +28,7 @@ use crate::{
 /// Per-channel cap on replayed output content. Build logs accumulate
 /// megabytes; the workbench only needs the recent tail to repaint the
 /// Output panel.
-const OUTPUT_REPLAY_MAX_LINES:usize = 200;
+const OutputReplayMaxLines:usize = 200;
 
 #[LandRail::gated]
 pub async fn Fn(
@@ -353,8 +353,8 @@ pub async fn Fn(
 		let Tail = {
 			let Lines:Vec<&str> = Dto.Buffer.split_inclusive('\n').collect();
 
-			if Lines.len() > OUTPUT_REPLAY_MAX_LINES {
-				Lines[Lines.len() - OUTPUT_REPLAY_MAX_LINES..].concat()
+			if Lines.len() > OutputReplayMaxLines {
+				Lines[Lines.len() - OutputReplayMaxLines..].concat()
 			} else {
 				Dto.Buffer.clone()
 			}
@@ -597,7 +597,7 @@ mod Test {
 
 	/// A replay that holds a state guard across `emit` blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	type GroupsState = Arc<BBTreeMap<u32, HashMap<String, Group::Struct>>>;
 
@@ -643,7 +643,7 @@ mod Test {
 			let _ = Sender.send(Count);
 		});
 
-		let Count = tokio::time::timeout(BOUND, Receiver)
+		let Count = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("replay held SourceControlManagementGroups across emit")
 			.expect("replay thread panicked");
@@ -681,7 +681,7 @@ mod Test {
 			let _ = Sender.send(Count);
 		});
 
-		let Count = tokio::time::timeout(BOUND, Receiver)
+		let Count = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("replay held ActiveTerminals across emit")
 			.expect("replay thread panicked");
