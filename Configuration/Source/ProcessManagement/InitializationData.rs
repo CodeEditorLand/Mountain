@@ -61,7 +61,7 @@ use crate::{
 /// * `app_data_dir` - The application data directory path
 /// # Returns
 /// The machine ID as a String
-async fn get_or_generate_machine_id(app_data_dir:&PathBuf) -> String {
+async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
 	match MachineCache.get() {
@@ -226,7 +226,7 @@ pub async fn ConstructSandboxConfiguration(
 	});
 
 	// Load or generate persistent machine ID
-	let machine_id = get_or_generate_machine_id(&AppDataDir).await;
+	let machine_id = GetOrGenerateMachineID(&AppDataDir).await;
 
 	// Build the `profiles` section outside the main `json!` call to avoid
 	// exceeding the macro's recursion limit (default 64). Each nested json!
@@ -625,7 +625,7 @@ pub async fn ConstructExtensionHostInitializationData(
 
 			"sessionId": SessionID(),
 
-			"machineId": get_or_generate_machine_id(&AppData).await,
+			"machineId": GetOrGenerateMachineID(&AppData).await,
 
 			"firstSessionDate": "2024-01-01T00:00:00.000Z",
 

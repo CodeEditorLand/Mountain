@@ -7,12 +7,12 @@
 //! (`Wind`/`Cocoon`/`Mountain`/`Output`/`Sky`/`None`) and an ordered `Rules`
 //! table (status bar, SCM, search, terminal, output, file ops, notifications,
 //! dialogs, quick input, keybindings, themes, configuration, telemetry
-//! discard, gallery) with `decide`, `should_swallow`, `should_passthrough` and
-//! `redirect_target`.
+//! discard, gallery) with `decide`, `ShouldSwallow`, `ShouldPassthrough` and
+//! `GetRedirectTarget`.
 //!
 //! ## What it refuses
 //!
-//! - No rule match: `(Passthrough, None)`; `redirect_target` is `None` for
+//! - No rule match: `(Passthrough, None)`; `RedirectTarget` is `None` for
 //!   passthrough/discard actions.
 
 /// What to do with an intercepted method.
@@ -229,19 +229,19 @@ pub fn decide(method:&str) -> (SwallowAction, RedirectTarget) {
 }
 
 /// Quick check: should this method be swallowed (or discarded)?
-pub fn should_swallow(method:&str) -> bool {
+pub fn ShouldSwallow(method:&str) -> bool {
 	let (action, _) = decide(method);
 
 	matches!(action, SwallowAction::Swallow | SwallowAction::Discard)
 }
 
 /// Quick check: should this method pass through to VS Code?
-pub fn should_passthrough(method:&str) -> bool {
+pub fn ShouldPassthrough(method:&str) -> bool {
 	matches!(decide(method).0, SwallowAction::Passthrough)
 }
 
 /// Get the redirect target for a method.
-pub fn redirect_target(method:&str) -> RedirectTarget {
+pub fn GetRedirectTarget(method:&str) -> RedirectTarget {
 	let (action, target) = decide(method);
 
 	if matches!(action, SwallowAction::Swallow | SwallowAction::Mixed) {

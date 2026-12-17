@@ -43,7 +43,7 @@ pub fn CreateEffect<R:Runtime>(
 
 	_params:Value,
 ) -> Option<Result<MappedEffect, String>> {
-	if SwallowMap::should_swallow(method) {
+	if SwallowMap::ShouldSwallow(method) {
 		let effect = move |_run_time:std::sync::Arc<
 			crate::RunTime::ApplicationRunTime::ApplicationRunTime,
 		>|

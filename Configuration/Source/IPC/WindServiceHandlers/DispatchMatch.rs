@@ -490,10 +490,10 @@ pub async fn mountain_ipc_invoke(
 	// Shim interception pre-check (gated behind TierShim)
 	match crate::Shim::Gate::Enabled::Fn() {
 		true => {
-			match crate::Shim::SwallowMap::should_swallow(&command) {
+			match crate::Shim::SwallowMap::ShouldSwallow(&command) {
 				true => {
 					let target =
-						crate::Shim::SwallowMap::redirect_target(&command);
+						crate::Shim::SwallowMap::GetRedirectTarget(&command);
 
 					match target {
 						crate::Shim::SwallowMap::RedirectTarget::Mountain => {

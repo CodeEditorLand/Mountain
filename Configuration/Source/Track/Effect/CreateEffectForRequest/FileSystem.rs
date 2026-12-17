@@ -56,7 +56,7 @@ use crate::Track::Effect::{
 /// Consistent with VS Code's FileSystemProvider contract for empty-path probes.
 /// Validated before Environment.Require() in all four read/write handlers.
 #[inline]
-fn require_non_empty_path(method:&str, path:&str) -> Result<(), String> {
+fn RequireNonEmptyPath(method:&str, path:&str) -> Result<(), String> {
 	if path.is_empty() {
 		Err(format!("{}: empty path (resource not found)", method))
 	} else {
@@ -75,7 +75,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let path_str = StrAt(&Parameters, 0);
 
-				require_non_empty_path("FileSystem.ReadFile", path_str)?;
+				RequireNonEmptyPath("FileSystem.ReadFile", path_str)?;
 
 				// vscode://schemas-associations/ is a synthetic URI emitted by
 				// VS Code's JSON language server to request
@@ -107,7 +107,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let path_str = StrAt(&Parameters, 0);
 
-				require_non_empty_path("FileSystem.WriteFile", path_str)?;
+				RequireNonEmptyPath("FileSystem.WriteFile", path_str)?;
 
 				let path = std::path::PathBuf::from(StripFileURI(path_str));
 
@@ -152,7 +152,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let path_str = StrAt(&Parameters, 0);
 
-				require_non_empty_path("FileSystem.ReadDirectory", path_str)?;
+				RequireNonEmptyPath("FileSystem.ReadDirectory", path_str)?;
 
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();
@@ -173,7 +173,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				// Validate path before Environment.Require() - consistent with
 				// ReadFile, WriteFile, ReadDirectory ordering.
-				require_non_empty_path("FileSystem.Stat", path_str)?;
+				RequireNonEmptyPath("FileSystem.Stat", path_str)?;
 
 				let fs_reader:Arc<dyn Reader::Trait> =
 					run_time.Environment.Require();

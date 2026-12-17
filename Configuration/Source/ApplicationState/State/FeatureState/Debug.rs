@@ -97,7 +97,7 @@ pub struct BreakpointEntry {
 	pub column:Option<u64>,
 
 	/// Whether the breakpoint is currently enabled.
-	#[serde(default = "default_true")]
+	#[serde(default = "DefaultTrue")]
 	pub enabled:bool,
 
 	/// Raw JSON value of the full breakpoint payload, preserved so
@@ -106,7 +106,7 @@ pub struct BreakpointEntry {
 	pub raw:serde_json::Value,
 }
 
-fn default_true() -> bool { true }
+fn DefaultTrue() -> bool { true }
 
 /// Debug state containing debug provider registrations.
 #[derive(Clone)]

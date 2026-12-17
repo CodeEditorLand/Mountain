@@ -664,7 +664,7 @@ pub fn CollectDefaultConfigurations(
 								Some(properties) => {
 									// NESTED OBJECT HANDLING: Recursively
 									// process configuration properties
-									match self::process_configuration_properties(
+									match self::ProcessConfigurationProperties(
 										&mut MergedDefaults,
 										"",
 										properties,
@@ -706,7 +706,7 @@ pub fn CollectDefaultConfigurations(
 }
 
 /// RECURSIVE CONFIGURATION PROCESSING: Handle nested object structures
-fn process_configuration_properties(
+fn ProcessConfigurationProperties(
 	merged_defaults:&mut serde_json::Map<String, Value>,
 
 	current_path:&str,
@@ -742,7 +742,7 @@ fn process_configuration_properties(
 				match M!(prop_details |> Key("properties") |> Objected) {
 					Some(nested_properties) => {
 						// Recursively process nested properties
-						self::process_configuration_properties(
+						self::ProcessConfigurationProperties(
 							merged_defaults,
 							&full_path,
 							nested_properties,
