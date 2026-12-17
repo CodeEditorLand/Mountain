@@ -17,6 +17,9 @@ pub mod PrepareCallHierarchy;
 /// symbol.
 pub mod PrepareTypeHierarchy;
 
+/// Shared vscode JSON to proto mappers for the hierarchy handlers.
+pub mod JSONMap;
+
 /// ProvideCallHierarchyIncomingCalls handler: provides incoming call references
 /// for a call-hierarchy item.
 pub mod ProvideCallHierarchyIncomingCalls;
