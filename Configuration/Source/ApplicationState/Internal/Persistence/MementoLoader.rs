@@ -7,8 +7,8 @@
 //! up corrupted files, creates the parent directory on read errors) and
 //! result-typed (`LoadMementoWithRecovery`, surfaces FS/parse failures); the
 //! internal helpers `AttemptMementoRecovery` (`.backup` sibling) and
-//! `CreateCorruptedBackup` (timestamped `.json.corrupted.<ts>` sibling) preserve
-//! bad payloads. Zero callers as of 2026-05-02; pending wire-up from
+//! `CreateCorruptedBackup` (timestamped `.json.corrupted.<ts>` sibling)
+//! preserve bad payloads. Zero callers as of 2026-05-02; pending wire-up from
 //! `Environment::StorageProvider` boot path.
 //!
 //! ## What it refuses

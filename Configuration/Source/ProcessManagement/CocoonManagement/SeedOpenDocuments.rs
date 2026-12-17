@@ -17,7 +17,6 @@ use std::sync::Arc;
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-
 	// Seed Cocoon's `__textDocuments` with any files already open in the
 	// workbench. Extensions that read `workspace.textDocuments` synchronously
 	// in their `activate()` function (rust-analyzer, ESLint, TypeScript) must
@@ -27,9 +26,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	if !OpenDocs.is_empty() {
 		dev_log!(
 			"exthost",
-
 			"[CocoonManagement] Seeding {} open document(s) to Cocoon",
-
 			OpenDocs.len()
 		);
 
@@ -43,9 +40,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				SideCarID.to_string(),
-
 				"$acceptModelAdded".to_string(),
-
 				Payload,
 			)
 			.await;

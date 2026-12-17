@@ -36,7 +36,6 @@ pub const SURFACE:&str = "src/vs/workbench/api/common/extHost.api.impl.ts";
 /// One wire name, what it represents, and where that was read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The wire name Mountain implements.
 	pub Wire:String,
 
@@ -56,7 +55,6 @@ pub fn Fn(
 
 	Provider:&[Provider::Struct],
 ) -> Result<Vec<Struct>, Vec<String>> {
-
 	let Path = Editor.join(SURFACE);
 
 	let Text = match std::fs::read_to_string(&Path) {
@@ -85,9 +83,7 @@ pub fn Fn(
 			.iter()
 			.filter(|(_, Type, _)| {
 				Type.starts_with(Each.Provider.as_str())
-
 					|| Type.starts_with(Stem)
-
 					|| Type.starts_with(Documented.as_str())
 			})
 			.collect();
@@ -99,7 +95,6 @@ pub fn Fn(
 					Type.strip_suffix("Provider").unwrap_or(Type.as_str());
 
 				Name == Each.Provider.as_str()
-
 					|| Name == Stem
 					|| Name == Documented.as_str()
 			})
@@ -139,7 +134,6 @@ pub fn Parameter(
 
 	Method:&str,
 ) -> Result<Vec<String>, Vec<String>> {
-
 	let Path = Editor.join(SURFACE);
 
 	let Text = match std::fs::read_to_string(&Path) {
@@ -226,7 +220,6 @@ pub fn Parameter(
 /// The registration methods the surface declares: `(method, provider type,
 /// line)`.
 fn Surface(Text:&str) -> Vec<(String, String, usize)> {
-
 	let mut Out:Vec<(String, String, usize)> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {

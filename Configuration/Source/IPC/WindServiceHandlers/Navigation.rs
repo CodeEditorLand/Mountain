@@ -1,22 +1,20 @@
-//! # Navigation history + URI labels
+//! # Mountain::IPC::WindServiceHandlers::Navigation: history and URI labels
 //!
-//! Two related responsibilities sharing the same dispatcher
-//! family:
+//! ## What this is
 //!
-//! - `History*` - back/forward chain over editor URIs. Drives the workbench's
-//!   back/forward buttons + the Cmd+Alt+- jump list. Stack lives in
-//!   `ApplicationState.Feature.NavigationHistory`.
-//! - `Label*` - URI → human-readable label resolution. Used by tabs,
-//!   breadcrumbs, and quick-open labels.
+//! Two related responsibilities sharing the dispatcher family: `History*`
+//! (back/forward chain over editor URIs in
+//! `ApplicationState.Feature.NavigationHistory` driving the back/forward
+//! buttons and Cmd+Alt+- jump list) and `Label*` (URI → human-readable label
+//! for tabs, breadcrumbs and quick-open). It declares `HistoryCanGoBack`,
+//! `HistoryCanGoForward`, `HistoryClear`, `HistoryGetStack`, `HistoryGoBack`,
+//! `HistoryGoForward`, `HistoryPush`, `LabelGetBase`, `LabelGetURI` and
+//! `LabelGetWorkSpace`.
 //!
-//! Layout (one export per file, file name = identity):
-//! - `HistoryGoBack::HistoryGoBack`, `HistoryGoForward::HistoryGoForward`,
-//!   `HistoryCanGoBack::HistoryCanGoBack`,
-//!   `HistoryCanGoForward::HistoryCanGoForward`, `HistoryPush::HistoryPush`,
-//!   `HistoryClear::HistoryClear`, `HistoryGetStack::HistoryGetStack`.
-//! - `LabelGetURI::LabelGetURI`, `LabelGetWorkSpace::LabelGetWorkSpace`,
-//!   `LabelGetBase::LabelGetBase`.
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -21,7 +21,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let CommandID = M!(
 		Arguments
 			|> First
@@ -42,9 +41,7 @@ pub async fn Fn(
 
 	RunTime.Environment.ApplicationState.Feature.Keybindings.AddKeybinding(
 		CommandID,
-
 		KeyExpression,
-
 		When,
 	);
 

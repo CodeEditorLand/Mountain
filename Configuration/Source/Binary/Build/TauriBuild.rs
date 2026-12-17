@@ -1,6 +1,15 @@
-//! # Tauri Build Module
+//! # Mountain::Binary::Build::TauriBuild
 //!
-//! Configures and creates the Tauri Builder with platform-specific settings.
+//! ## What this is
+//!
+//! Creates and configures the `tauri::Builder<Wry>` with platform-specific
+//! settings: on macOS disables Tauri's default main menu so its Undo/Redo
+//! entries do not compete with Monaco's undo stack (`AppMenu` sets the menu
+//! explicitly without them); on Windows/Linux enables `any_thread()`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it returns the configured builder only.
 
 use tauri::Wry;
 

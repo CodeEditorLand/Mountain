@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! MIME-type detection from a file extension: JS/CSS/HTML/JSON/SVG/PNG/JPEG/GIF/
-//! WOFF/WOFF2/TTF/WASM/map/TXT-MD/XML mappings.
+//! MIME-type detection from a file extension:
+//! JS/CSS/HTML/JSON/SVG/PNG/JPEG/GIF/ WOFF/WOFF2/TTF/WASM/map/TXT-MD/XML
+//! mappings.
 //!
 //! ## What it refuses
 //!

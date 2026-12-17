@@ -19,7 +19,6 @@ use crate::IPC::WindServiceHandlers::{
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let OperationID = arg_string(&Arguments, 0);
 
 	let RepoPath = arg_string(&Arguments, 1);

@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Any restore: logs a warning and returns
-//!   `{ "success": false, "error": "RestoreTreeViewState method not implemented" }`.
+//! - Any restore: logs a warning and returns `{ "success": false, "error":
+//!   "RestoreTreeViewState method not implemented" }`.
 
 use std::sync::Arc;
 

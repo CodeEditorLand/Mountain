@@ -7,8 +7,8 @@
 //! `WindStorageService`, `WindConfigurationService`, `WindEnvironmentService`);
 //! the `WindServiceAdapter` factory holds the runtime handle and produces
 //! per-domain wrappers on demand. Siblings: `FileToDiff`,
-//! `FileToOpenOrCreate`, `FilesToWait`, `Logger`, `MountainSandboxConfiguration`,
-//! `OSInfo` and `Profiles`.
+//! `FileToOpenOrCreate`, `FilesToWait`, `Logger`,
+//! `MountainSandboxConfiguration`, `OSInfo` and `Profiles`.
 //!
 //! ## What it refuses
 //!

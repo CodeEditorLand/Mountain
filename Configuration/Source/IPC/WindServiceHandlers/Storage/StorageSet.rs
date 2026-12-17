@@ -1,6 +1,15 @@
-//! Write a single value to workspace-scoped storage. Atomic per
-//! key - concurrent set/get against the same key serialise
-//! through the StorageProvider's lock.
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageSet
+//!
+//! ## What this is
+//!
+//! Wire method `storage:set`: writes one value to workspace-scoped storage
+//! (`false`); atomic per key, since concurrent set/get on the same key
+//! serialise through the StorageProvider's lock.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string key or missing value: error strings; provider failures:
+//!   `"Failed to set storage item: …"`.
 
 use std::sync::Arc;
 

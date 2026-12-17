@@ -1,13 +1,16 @@
-//! User-scope install destination for VSIX unpacks. Matches the user-scope
-//! scan path in `Binary/Extension/ScanPathConfigure.rs` so VSIX-installed
-//! extensions are discovered on the next Mountain boot without a sync step.
+//! # Mountain::IPC::WindServiceHandlers::Extension::UserExtensionDirectory
 //!
-//! Resolution order (honours Atom V1 `Lodge`):
-//!   1. `$Lodge` - explicit per-operator override. Leading `~/` expands against
-//!      `$HOME`.
-//!   2. `$HOME/.fiddee/extensions` - VS Code-style user-scope default, resolved
-//!      through `Utilities::FiddeeRoot`.
-//!   3. `./extensions` - fallback when `$HOME` is unavailable.
+//! ## What this is
+//!
+//! User-scope install destination for VSIX unpacks, matching the user-scope
+//! scan path in `Binary/Extension/ScanPathConfigure.rs` so installed extensions
+//! are discovered on next boot without a sync step. Resolution honours Atom V1
+//! `Lodge`: `$Lodge` (with `~/` expanded against `$HOME`), then
+//! `$HOME/.fiddee/extensions` via `Utilities::FiddeeRoot`, then `./extensions`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it always yields a path.
 
 use std::path::PathBuf;
 

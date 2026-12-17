@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlayHints
+//!
+//! ## What this is
+//!
 //! Provides inlay hints for a document range by invoking the matching
-//! `InlayHint` provider in its owning sidecar.
+//! `InlayHint` provider in its owning sidecar with `[handle, tagged URI,
+//! range]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

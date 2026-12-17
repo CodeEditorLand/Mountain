@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Empty `repoPath`: `"git:revParse requires repoPath"`; non-zero exit:
-//!   `"git rev-parse failed: <stderr>"`.
+//! - Empty `repoPath`: `"git:revParse requires repoPath"`; non-zero exit: `"git
+//!   rev-parse failed: <stderr>"`.
 
 use serde_json::{Value, json};
 

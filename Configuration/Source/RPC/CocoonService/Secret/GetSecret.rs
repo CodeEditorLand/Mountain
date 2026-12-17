@@ -10,9 +10,7 @@
 //! - A missing key returns an empty string; provider failures are logged as
 //!   warnings and returned as `Status::internal` with `"get_secret: …"`.
 use tonic::{Response, Status};
-
 use CommonLibrary::{Secret, Secret::Provider::Trait as _};
-
 use ::Vine::Generated::{GetSecretRequest, GetSecretResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
@@ -22,7 +20,6 @@ pub async fn Fn(
 
 	Request:GetSecretRequest,
 ) -> Result<Response<GetSecretResponse>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] get_secret: key={}", Request.key);
 
 	match Service
@@ -39,11 +36,8 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] get_secret failed key={}: {}",
-
 				Request.key,
-
 				Error
 			);
 

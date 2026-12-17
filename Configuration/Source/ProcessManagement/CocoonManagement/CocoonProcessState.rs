@@ -1,6 +1,16 @@
-//! Mutable lifecycle state for the Cocoon child process. One instance lives
-//! behind the module-level `COCOON_STATE` mutex and is shared by the spawn,
-//! health-monitor, restart, and shutdown paths.
+//! # Mountain::ProcessManagement::CocoonManagement::CocoonProcessState
+//!
+//! ## What this is
+//!
+//! Mutable lifecycle state for the Cocoon child process: `ChildProcess`,
+//! `IsRunning`, `StartTime`, `RestartCount`, `LastRestartTime` and
+//! `RestartTx` (health monitor restart scheduler carrying backoff seconds). One
+//! instance lives behind the module-level `COCOON_STATE` mutex and is shared by
+//! the spawn, health-monitor, restart and shutdown paths.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is an in-memory state struct.
 
 use tokio::process::Child;
 

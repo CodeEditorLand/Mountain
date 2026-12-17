@@ -1,6 +1,17 @@
-//! Seed Cocoon's `__terminals` with every terminal already running so
-//! `vscode.window.terminals` is never empty for extensions that read it
-//! synchronously in `activate()`.
+//! # Mountain::ProcessManagement::CocoonManagement::SeedOpenTerminals
+//!
+//! ## What this is
+//!
+//! Seeds Cocoon's `__terminals` with every running terminal via
+//! `$acceptTerminalOpened` (the original event fires during
+//! `localPty:createProcess`, before Cocoon's gRPC channel is open) so
+//! `vscode.window.terminals` is never empty for extensions reading it in
+//! `activate()`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: with no terminals it sends nothing; per-terminal send
+//!   failures are ignored.
 
 use std::sync::Arc;
 

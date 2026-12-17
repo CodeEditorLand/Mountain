@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Any provider notification: logs a warning and returns
-//!   `{ "success": false, "error": "OnTreeNodeExpanded method not implemented" }`.
+//! - Any provider notification: logs a warning and returns `{ "success": false,
+//!   "error": "OnTreeNodeExpanded method not implemented" }`.
 
 use std::sync::Arc;
 

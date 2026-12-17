@@ -31,7 +31,6 @@ pub const SOURCE:&str = "../Common/Configuration/Source/IPC/Channel.rs";
 
 /// The wire names the channel table declares.
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(SOURCE);
 
 	let Text = match std::fs::read_to_string(&Path) {
@@ -90,7 +89,6 @@ pub const DISPATCH:&str =
 /// reads the arms and is the authority; this remains so the two can be
 /// compared.
 pub fn Scanned(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(DISPATCH);
 
 	let Text = match std::fs::read_to_string(&Path) {
@@ -111,11 +109,8 @@ pub fn Scanned(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 			let Value = &Rest[..End];
 
 			match Value.contains(':')
-
 				&& !Value.contains(' ')
-
 				&& !Value.contains('/')
-
 			{
 				true => Some(Value.to_string()),
 
@@ -135,7 +130,6 @@ pub fn Scanned(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 pub fn Missing(
 	Root:&Path,
 ) -> Result<(usize, Vec<String>, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Dispatch = crate::Protocol::Dispatch::Fn(Root)?;
@@ -153,7 +147,6 @@ pub fn Shared(
 
 	Operation:&[String],
 ) -> Result<(usize, Vec<String>), Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Shared:Vec<String> = Operation

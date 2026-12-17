@@ -1,9 +1,17 @@
-//! Model + textFile command router when `DocumentService` is compiled out.
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouterOff
 //!
-//! The handlers and their command names are behind
-//! `#[LandRail::when("Capability/DocumentService")]`; this module is the
-//! fallback: every document command is refused by name rather than disappearing
-//! into a silent `Ok(Value::Null)`.
+//! ## What this is
+//!
+//! Model + textFile command router when `DocumentService` is compiled out: the
+//! handlers live behind `#[LandRail::when("Capability/DocumentService")]`, so
+//! this fallback refuses each document command by name instead of letting it
+//! disappear into a silent `Ok(Value::Null)`.
+//!
+//! ## What it refuses
+//!
+//! - `textFile:read`, `textFile:write`, `model:open`, `model:close`, `model:get`,
+//!   `model:getAll`, `model:updateContent` and `text:open`: error naming the
+//!   missing capability.
 
 use std::sync::Arc;
 

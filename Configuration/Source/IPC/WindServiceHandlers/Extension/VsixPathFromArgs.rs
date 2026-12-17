@@ -1,8 +1,15 @@
-//! Extract a filesystem path from the first arg of `extensions:install`.
-//! Wind's install dialog hands us either a raw string ("file:///..." or
-//! absolute path) or a Tauri-serialised `URIComponents` object; both forms
-//! collapse to a single `PathBuf` here. `None` when the arg is missing,
-//! malformed, or carries a non-file scheme.
+//! # Mountain::IPC::WindServiceHandlers::Extension::VsixPathFromArgs
+//!
+//! ## What this is
+//!
+//! Extracts a filesystem path from the first arg of `extensions:install`:
+//! accepts a raw string (`file:///…` or absolute path) or a Tauri-serialised
+//! `URIComponents` object (`external` or `path`), collapsing both to one
+//! `PathBuf`; `file` URIs use `to_file_path`, other strings pass through.
+//!
+//! ## What it refuses
+//!
+//! - A missing or malformed arg: returns `None`.
 
 use std::path::PathBuf;
 

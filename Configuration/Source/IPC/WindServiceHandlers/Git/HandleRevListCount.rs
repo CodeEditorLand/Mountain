@@ -1,7 +1,16 @@
-//! `localGit:revListCount(repoPath, fromRef, toRef) -> u64`.
-//! Equivalent to `git rev-list --count from..to` - counts
-//! commits the GitLens / SCM viewlet "ahead/behind" badges
-//! display.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevListCount
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:revListCount(repoPath, fromRef, toRef) -> u64`:
+//! equivalent to `git rev-list --count from..to`, feeding the ahead/behind
+//! badges in the GitLens / SCM viewlet.
+//!
+//! ## What it refuses
+//!
+//! - Empty `repoPath`, `fromRef` or `toRef`: `"git:revListCount requires
+//!   repoPath, fromRef, toRef"`; non-zero exit: `"git rev-list failed:
+//!   <stderr>"`.
 
 use serde_json::{Value, json};
 

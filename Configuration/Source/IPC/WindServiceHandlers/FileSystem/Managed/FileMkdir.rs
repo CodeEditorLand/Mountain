@@ -1,5 +1,13 @@
-//! Legacy wire method `file:mkdir`. Recursive by default
-//! (`Arguments[1]` honoured when supplied as bool).
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileMkdir
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:mkdir` through the run time's `Writer` trait;
+//! recursive by default (`Arguments[1]` honoured when supplied as bool).
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or create failures: returned as error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

@@ -1,4 +1,15 @@
-//! Wire method: `configuration:get`.
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Get
+//!
+//! ## What this is
+//!
+//! Wire method `configuration:get`: returns the value for the key in argument 0
+//! via the configuration provider with default overrides.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string key: `"Missing configuration key"` / `"Configuration
+//!   key must be a string"`; provider failures: `"Failed to get configuration:
+//!   …"`.
 
 use std::sync::Arc;
 

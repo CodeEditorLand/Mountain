@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Provides document symbols (outline) by invoking the matching `DocumentSymbol`
-//! provider in its owning sidecar with `[handle, tagged URI]`.
+//! Provides document symbols (outline) by invoking the matching
+//! `DocumentSymbol` provider in its owning sidecar with `[handle, tagged URI]`.
 //!
 //! ## What it refuses
 //!

@@ -31,7 +31,6 @@ pub const SOURCE:&str = "Configuration/Source/Track/Effect/\
 
 /// The keys the handler reads.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
-
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
 	let mut Keys:Vec<String> = Vec::new();
@@ -47,12 +46,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 
 /// The keys a walk collects.
 struct Found<'a> {
-
 	Keys:&'a mut Vec<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
-
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		let Receiver = match &*Node.receiver {
 			syn::Expr::Path(Each) => Each.path.is_ident("Parameters"),

@@ -1,5 +1,13 @@
-//! Wind-shaped storage service: get / set against the
-//! injected `StorageProvider` trait.
+//! # Mountain::IPC::WindServiceAdapters::WindStorageService
+//!
+//! ## What this is
+//!
+//! Wind-shaped storage service: `get`/`set` against the injected
+//! `Storage::Provider::Trait` in workspace scope (`false`).
+//!
+//! ## What it refuses
+//!
+//! - A missing key: `"Storage key not found"`; provider errors: stringified.
 
 use std::sync::Arc;
 

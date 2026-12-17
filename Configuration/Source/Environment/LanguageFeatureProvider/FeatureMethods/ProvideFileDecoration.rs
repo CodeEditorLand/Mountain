@@ -1,7 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFileDecoration
+//!
+//! ## What this is
+//!
 //! Provides a file decoration (badge, tooltip, colour) for the given URI via
-//! `$provideFileDecoration`. Called by Mountain's `FileDecorationProvider`
-//! when the file explorer or source-control tree requests decoration state
-//! for a resource URI.
+//! `$provideFileDecoration`, called by Mountain's `FileDecorationProvider` when
+//! the explorer or SCM tree requests decoration state.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

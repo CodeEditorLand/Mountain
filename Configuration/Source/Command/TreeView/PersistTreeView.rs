@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Any persistence: logs a warning and returns
-//!   `{ "success": false, "error": "PersistTreeViewState method not implemented" }`.
+//! - Any persistence: logs a warning and returns `{ "success": false, "error":
+//!   "PersistTreeViewState method not implemented" }`.
 
 use std::sync::Arc;
 

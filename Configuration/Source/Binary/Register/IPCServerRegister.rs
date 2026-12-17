@@ -1,6 +1,15 @@
-//! # IPC Server Register Module
+//! # Mountain::Binary::Register::IPCServerRegister
 //!
-//! Initializes and manages the IPC server in Tauri state.
+//! ## What this is
+//!
+//! Creates and initialises the Tauri IPC server, storing it in Tauri state via
+//! `manage`; the server provides message routing between Wind and native code,
+//! status reporting, command invocation and configuration synchronisation.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always returns the managed server (`Result` kept for
+//!   callers).
 
 use tauri::Manager;
 

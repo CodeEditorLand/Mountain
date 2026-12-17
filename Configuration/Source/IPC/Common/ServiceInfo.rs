@@ -7,9 +7,10 @@
 //! registry for health-based routing. It declares `ServiceState` (Running /
 //! Degraded / Stopped / Error / Starting / ShuttingDown),
 //! `ServicePerformance` (request/error counters + rolling mean latency),
-//! `ServiceEndpoint` (protocol/host/port + UDS path), `ServiceInfo` (descriptor)
-//! and `ServiceRegistry` (map keyed by service name). Zero callers as of
-//! 2026-05-02; pending wire-up from the gRPC and Tauri IPC dispatch hot paths.
+//! `ServiceEndpoint` (protocol/host/port + UDS path), `ServiceInfo`
+//! (descriptor) and `ServiceRegistry` (map keyed by service name). Zero callers
+//! as of 2026-05-02; pending wire-up from the gRPC and Tauri IPC dispatch hot
+//! paths.
 //!
 //! ## What it refuses
 //!
