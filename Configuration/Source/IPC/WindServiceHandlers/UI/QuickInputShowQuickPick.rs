@@ -22,7 +22,7 @@ pub async fn Fn(
 		.map(|Arr| {
 			Arr.iter()
 				.filter_map(|Item| {
-					let Label = M!(Texted(Item, "label", "")).to_string();
+					let Label = M!(Item |> Key("label") |> Texted |> Or("") |> Genic);
 
 					let Description = M!(Item
 						|> Key("description")
@@ -34,7 +34,7 @@ pub async fn Fn(
 						|> Texted
 						|> Map(|S| S.to_string()));
 
-					let Picked = M!(Flagged(Item, "picked", false));
+					let Picked = M!(Item |> Key("picked") |> Flagged |> Or(false));
 
 					Some(QuickPickItem::Struct {
 						Label,
