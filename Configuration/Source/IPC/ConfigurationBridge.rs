@@ -423,8 +423,10 @@ impl ConfigurationBridge {
 						},
 
 						"theme" | "platform" | "arch" => {
-							if !value.is_string()
-								|| value.as_str().unwrap().trim().is_empty()
+							if value
+								.as_str()
+								.map(|Text| Text.trim().is_empty())
+								.unwrap_or(true)
 							{
 								return false;
 							}

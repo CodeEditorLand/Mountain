@@ -630,7 +630,10 @@ impl TauriIPCServer {
 				|> Default),
 		};
 
-		self.send(channel, serde_json::to_value(batch_message).unwrap()).await
+		let Batch = serde_json::to_value(batch_message)
+			.map_err(|Error| format!("Failed to serialize batch: {}", Error))?;
+
+		self.send(channel, Batch).await
 	}
 
 	/// Handle compressed batch Message
