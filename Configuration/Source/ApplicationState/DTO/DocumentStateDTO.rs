@@ -20,7 +20,7 @@ use serde_json::Value;
 use url::Url;
 
 use crate::{
-	ApplicationState::Internal::TextProcessing::AnalyzeTextLinesAndEOL::Fn as AnalyzeTextLinesAndEOL,
+	ApplicationState::Internal::TextProcessing::Fn as AnalyzeTextLinesAndEOL,
 	dev_log,
 };
 use super::{

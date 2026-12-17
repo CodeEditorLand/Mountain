@@ -206,7 +206,7 @@ use super::{
 		StorageSet::Fn as StorageSet,
 		StorageUpdateItems::Fn as StorageUpdateItems,
 	},
-	Themes::Router::route as ThemesRoute,
+	Themes::route as ThemesRoute,
 	*,
 };
 use crate::{
@@ -1827,7 +1827,7 @@ pub async fn mountain_ipc_invoke(
 
 			// Notification commands - routed through NotificationRouter
 			command if command.starts_with("notification:") => {
-				Notification::Router::route(
+				Notification::route(
 					ApplicationHandle.clone(),
 
 					&command,
