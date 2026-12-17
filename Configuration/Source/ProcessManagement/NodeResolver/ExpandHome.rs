@@ -1,5 +1,13 @@
-//! Expand a leading `~/` against `$HOME`. Returns the input unchanged if
-//! `HOME` is unset or the path doesn't start with `~/`.
+//! # Mountain::ProcessManagement::NodeResolver::ExpandHome
+//!
+//! ## What this is
+//!
+//! Expands a leading `~/` against `$HOME`; the input is returned unchanged
+//! when `HOME` is unset or the path does not start with `~/`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure path transformation.
 
 use std::path::PathBuf;
 

@@ -1,6 +1,13 @@
-//! Wire method: `nativeHost:toggleFullScreen`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleFullScreen
 //!
-//! Toggles fullscreen mode on the main Tauri webview window.
+//! ## What this is
+//!
+//! Wire method `nativeHost:toggleFullScreen`: toggles fullscreen mode on the
+//! main Tauri webview window.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or set failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

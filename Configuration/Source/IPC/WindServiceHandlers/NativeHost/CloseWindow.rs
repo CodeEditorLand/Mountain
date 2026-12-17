@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:closeWindow`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::CloseWindow
 //!
-//! Destroys the main window. Uses `destroy()` instead of `close()` so the
-//! `prevent_close` intercept registered in AppLifecycle is not re-entered.
+//! ## What this is
+//!
+//! Wire method `nativeHost:closeWindow`: destroys the main window, using
+//! `destroy()` instead of `close()` so the `prevent_close` intercept in
+//! `AppLifecycle` is not re-entered.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or destroy failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

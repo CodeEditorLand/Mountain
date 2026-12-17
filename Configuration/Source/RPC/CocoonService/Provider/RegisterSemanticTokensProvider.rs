@@ -1,5 +1,14 @@
-//! Register a Cocoon-side semantic-tokens provider. Uses the
-//! semantic-tokens-specific request shape (carries the legend).
+//! # Mountain::RPC::CocoonService::Provider::RegisterSemanticTokensProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side semantic-tokens provider using the
+//! semantic-tokens-specific request shape (which carries the legend) and
+//! `ProviderType::Enum::SemanticTokens`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterSemanticTokensProviderRequest};

@@ -1,6 +1,14 @@
-//! Pairs an extension identifier with the host that owns it. Used by
-//! `EchoActionServer` to scope priority/telemetry when more than one
-//! extension host is active.
+//! # Mountain::RPC::EchoAction::ExtensionRouter
+//!
+//! ## What this is
+//!
+//! Pairs an extension identifier with the host that owns it via
+//! `ExtensionHostRegistry::Resolve`; used by `EchoActionServer` to scope
+//! priority/telemetry when more than one extension host is active.
+//!
+//! ## What it refuses
+//!
+//! - Unknown extensions: `HostFor` returns `None`.
 use std::sync::Arc;
 
 use crate::RPC::EchoAction::ExtensionHostRegistry;

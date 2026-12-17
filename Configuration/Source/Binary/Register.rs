@@ -1,10 +1,17 @@
-//! # Binary::Register
+//! # Mountain::Binary::Register: startup registration steps
 //!
-//! Startup registration steps invoked from `Binary::Main::AppLifecycle`.
-//! Each sub-module owns one registration concern - command wiring,
-//! IPC server setup, status reporting, Wind sync, or advanced features -
-//! and exposes a single `Fn()` entry point.
+//! ## What this is
 //!
+//! Startup registration steps invoked from `Binary::Main::AppLifecycle`:
+//! `CommandRegister` (Tauri invoke handlers), `IPCServerRegister` (internal
+//! IPC socket), `StatusReporterRegister` (background reporter task),
+//! `AdvancedFeaturesRegister` (feature flags/handlers) and `WindSyncRegister`
+//! (desktop config sync), each exposing a single `Fn()` entry point.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   registration.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,6 +1,13 @@
-//! Wire method: `nativeHost:isPortFree`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsPortFree
 //!
-//! Checks whether a TCP port is free by attempting to bind on localhost.
+//! ## What this is
+//!
+//! Wire method `nativeHost:isPortFree`: checks whether a TCP port is free by
+//! attempting to bind on `127.0.0.1`.
+//!
+//! ## What it refuses
+//!
+//! - Port `0` or missing argument: returns `false` without binding.
 
 use serde_json::{Value, json};
 

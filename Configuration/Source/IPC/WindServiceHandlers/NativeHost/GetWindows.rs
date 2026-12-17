@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:getWindows`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetWindows
 //!
-//! Returns the single-window list with active-document metadata so the
-//! workbench/extension host sees the expected `IWindowsMainService` shape.
+//! ## What this is
+//!
+//! Wire method `nativeHost:getWindows`: returns the single-window list with
+//! active-document metadata so the workbench/extension host sees the expected
+//! `IWindowsMainService` shape; title from `ProductNameShort` (default `Land`).
+//!
+//! ## What it refuses
+//!
+//! - Multi-window lists: only the single main window is reported.
 
 use std::sync::Arc;
 

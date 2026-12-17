@@ -1,6 +1,13 @@
-//! Sliding-window IPC performance snapshot - throughput,
-//! latency, compression ratio, pool utilization, plus host
-//! resource samples.
+//! # Mountain::IPC::StatusReporter::PerformanceMetrics
+//!
+//! ## What this is
+//!
+//! Sliding-window IPC performance snapshot: throughput, latency,
+//! compression ratio, pool utilization and host memory/CPU samples.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

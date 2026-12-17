@@ -1,6 +1,14 @@
-//! Close a text model. Drops the entry from
-//! `ApplicationState.Feature.Documents`. Idempotent - closing
-//! an already-closed URI is a no-op.
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelClose
+//!
+//! ## What this is
+//!
+//! Wire method `model:close`: drops the entry from
+//! `ApplicationState.Feature.Documents`; idempotent for already-closed URIs.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: returns the error `"model:close requires
+//!   uri"`.
 
 use std::sync::Arc;
 
