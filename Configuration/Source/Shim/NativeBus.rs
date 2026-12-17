@@ -260,8 +260,7 @@ async fn handle_file_readdir(args:&[Value]) -> Result<Value, String> {
 		// Use synchronous metadata to get file type (faster, avoids
 		// another async call per entry; the OS already has the inode
 		// cached from readdir).
-		let file_type =
-			entry.path().metadata().ok().map(|m| m.file_type());
+		let file_type = entry.path().metadata().ok().map(|m| m.file_type());
 
 		let is_dir = file_type.as_ref().map(|t| t.is_dir()).unwrap_or(false);
 
