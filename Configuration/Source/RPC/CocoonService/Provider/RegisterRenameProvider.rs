@@ -1,4 +1,12 @@
-//! Register a Cocoon-side rename provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterRenameProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side rename provider (`ProviderType::Enum::Rename`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

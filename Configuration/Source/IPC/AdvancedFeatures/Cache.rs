@@ -1,6 +1,14 @@
-//! `mountain_get_cache_stats` Tauri command - returns the
-//! `MessageCache::Struct` snapshot (entries + hit / miss
-//! counters).
+//! # Mountain::IPC::AdvancedFeatures::Cache
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_get_cache_stats`: returns the `MessageCache::Struct`
+//! snapshot (entries + hit/miss counters) from the `Features` app state.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Features` state: returns the error `"AdvancedFeatures not found
+//!   in application state"`.
 
 use tauri::Manager;
 

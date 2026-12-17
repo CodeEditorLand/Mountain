@@ -1,5 +1,14 @@
-//! Register a Cocoon-side on-type-formatting provider. Uses the
-//! type-formatting-specific request shape (carries trigger characters).
+//! # Mountain::RPC::CocoonService::Provider::RegisterOnTypeFormattingProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side on-type-formatting provider using the
+//! type-formatting-specific request shape (carries trigger characters) and
+//! `ProviderType::Enum::OnTypeFormatting`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterOnTypeFormattingProviderRequest};

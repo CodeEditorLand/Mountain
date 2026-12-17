@@ -1,5 +1,14 @@
-//! Forward a Cocoon-side configuration change to Sky for workbench
-//! settings refresh.
+//! # Mountain::RPC::CocoonService::Workspace::UpdateConfiguration
+//!
+//! ## What this is
+//!
+//! Forwards a Cocoon-side configuration change to Sky on
+//! `sky://configuration/changed` with `{changedKeys}` for workbench settings
+//! refresh.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

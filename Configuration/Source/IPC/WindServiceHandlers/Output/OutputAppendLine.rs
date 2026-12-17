@@ -1,6 +1,13 @@
-//! Append a line (text + `\n`) to an output channel. Twin of
-//! `OutputAppend` with the newline pre-applied so the renderer
-//! doesn't need its own line-mode toggle.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputAppendLine
+//!
+//! ## What this is
+//!
+//! Appends a line (`text + "\n"`) to an output channel via
+//! `sky://output/append`; twin of `OutputAppend` with the newline pre-applied.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};

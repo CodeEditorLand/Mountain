@@ -1,5 +1,14 @@
-//! `mountain_get_ipc_status` Tauri command - one-shot status
-//! report (basic IPC slice only).
+//! # Mountain::IPC::StatusReporter::Command::Status
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_get_ipc_status`: one-shot status report (basic IPC
+//! slice only) from the `Reporter` app state, serialized to JSON.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Reporter` state: returns the error `"StatusReporter not found in
+//!   application state"`.
 
 use tauri::Manager;
 

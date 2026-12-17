@@ -1,7 +1,15 @@
-//! Read a text file from disk verbatim. Distinct from
-//! `ModelOpen` - this returns the bytes without registering a
-//! `DocumentStateDTO`. Used by tooling paths that want raw
-//! content (e.g. import resolvers, settings inspectors).
+//! # Mountain::IPC::WindServiceHandlers::Model::TextfileRead
+//!
+//! ## What this is
+//!
+//! Wire method `textFile:read`: reads a text file verbatim from disk without
+//! registering a `DocumentStateDTO` (for tooling paths such as import
+//! resolvers and settings inspectors).
+//!
+//! ## What it refuses
+//!
+//! - Missing path: `"textFile:read requires path as first argument"`; read
+//!   errors: `"textFile:read failed: …"`.
 
 use std::sync::Arc;
 

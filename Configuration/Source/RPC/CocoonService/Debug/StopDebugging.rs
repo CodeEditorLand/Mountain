@@ -1,6 +1,14 @@
-//! Stop an active debug session. Emits `sky://debug/sessionEnd` (NOT
-//! `/stop` - Sky listens on the former at `SkyBridge.ts:2234`;
-//! `DebugProvider.rs:351` emits the same channel from the lifecycle path).
+//! # Mountain::RPC::CocoonService::Debug::StopDebugging
+//!
+//! ## What this is
+//!
+//! Stops an active debug session: emits `sky://debug/sessionEnd` (not `/stop`
+//! — Sky listens on the former at `SkyBridge.ts:2234`, matching
+//! `DebugProvider.rs:351`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

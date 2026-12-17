@@ -1,4 +1,13 @@
-//! Configuration read/write service.
+//! # Mountain::RPC::Configuration::ConfigurationService
+//!
+//! ## What this is
+//!
+//! Configuration read/write service backed by a JSON key/value map with `new`,
+//! `get`, `set` and `Default`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: in-memory store only.
 use std::collections::HashMap;
 
 /// Configuration read/write service.

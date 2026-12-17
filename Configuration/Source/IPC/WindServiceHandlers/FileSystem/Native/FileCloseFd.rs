@@ -1,8 +1,14 @@
-//! `file:close` - close an fd returned by `file:open` and free the entry.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileCloseFd
 //!
-//! Arguments\[0\] = integer fd (as returned by FileOpenFd).
-//! Silently ignores unknown fds (VS Code may call close on an already-
-//! closed fd during workbench teardown).
+//! ## What this is
+//!
+//! Wire method `file:close`: closes the fd from `file:open` (argument 0) and
+//! removes its table entry.
+//!
+//! ## What it refuses
+//!
+//! - Unknown or zero fds: silently ignored (VS Code may close an
+//!   already-closed fd during teardown); always returns `null`.
 
 use serde_json::Value;
 

@@ -1,5 +1,13 @@
-//! Forward a task-termination request to Sky over
-//! `sky://task/terminate`.
+//! # Mountain::RPC::CocoonService::Task::TerminateTask
+//!
+//! ## What this is
+//!
+//! Forwards a task-termination request to Sky over `sky://task/terminate` with
+//! `{id}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

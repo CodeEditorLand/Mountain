@@ -1,6 +1,14 @@
-//! Single-service descriptor produced by service discovery.
-//! Carries identity, status, lifecycle timings, dependency
-//! list, performance counters, and the gRPC endpoint.
+//! # Mountain::IPC::StatusReporter::ServiceInfo
+//!
+//! ## What this is
+//!
+//! Single-service descriptor produced by service discovery: identity, status,
+//! heartbeat/uptime, dependency list, performance counters and optional gRPC
+//! endpoint/port.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

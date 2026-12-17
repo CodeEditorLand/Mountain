@@ -1,4 +1,14 @@
-//! Legacy wire method `file:exists`. Returns bool via `StatFile` probe.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileExists
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:exists`: boolean via a `StatFile` probe on the
+//! run time's `Reader` trait object.
+//!
+//! ## What it refuses
+//!
+//! - Missing or non-string path: returned as error strings; probe errors are
+//!   treated as `false`.
 
 use std::{path::PathBuf, sync::Arc};
 

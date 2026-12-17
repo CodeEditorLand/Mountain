@@ -1,7 +1,15 @@
-//! Spawn a new PTY through `Terminal::Provider::Trait::CreateTerminal`.
-//! `Options` carries shell path, args, cwd, env, name. Returns a
-//! provider-assigned terminal id (`u64`) which Wind uses for
-//! every subsequent send/show/dispose call.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalCreate
+//!
+//! ## What this is
+//!
+//! Wire method `terminal:create`: spawns a new PTY through
+//! `Terminal::Provider::Trait::CreateTerminal`; `Options` carries shell path,
+//! args, cwd, env and name, and the provider-assigned terminal id (`u64`) is
+//! returned for subsequent send/show/dispose calls.
+//!
+//! ## What it refuses
+//!
+//! - Spawn failures: returned as `"terminal:create failed: …"`.
 
 use std::sync::Arc;
 
