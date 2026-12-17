@@ -10,7 +10,7 @@ pub(crate) async fn Fn(
 
 	item_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {
-	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Default);
+	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Or(""));
 
 	let Some(document_uri) =
 		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok())
