@@ -30,8 +30,7 @@ pub(super) fn EmitCommandRegistry(
 	let Text = Store::Emit::Command_Registry(&Rows)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Store::Emit::Out("Commands.rs", &Text)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Out("Commands.rs", &Text)?;
 
 	Ok(())
 }
@@ -80,8 +79,7 @@ pub(super) fn EmitRouteRegistration(
 		Store::Emit::Route_Registration_For(&Rails, &Rows, &Capabilities)
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Store::Emit::Out("Routes.rs", &Text)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Out("Routes.rs", &Text)?;
 
 	Ok(())
 }
@@ -103,8 +101,7 @@ pub(super) fn EmitTerminals(
 	let Text = Store::Emit::Terminal_Registry(&Rows)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Store::Emit::Out("Terminals.rs", &Text)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Out("Terminals.rs", &Text)?;
 
 	Ok(())
 }

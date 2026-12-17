@@ -67,6 +67,11 @@ use Model::{
 use Registry::{EmitCommandRegistry, EmitRouteRegistration, EmitTerminals};
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
+fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
+	Store::Emit::Out(File, Text)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 

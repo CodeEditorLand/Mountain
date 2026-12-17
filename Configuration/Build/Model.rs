@@ -52,8 +52,7 @@ pub(super) fn EmitEditorModel(
 	let Model = Macro::Plan(&Plan.Text)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Store::Emit::Out("EditorModel.rs", &format!("{Model}\n"))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Out("EditorModel.rs", &format!("{Model}\n"))?;
 
 	Ok(())
 }
@@ -135,8 +134,7 @@ pub(super) fn EmitTrackModel(
 
 	// Rewrite only when the bytes change: touching the file forces every
 	// consumer to rebuild for a model that is identical.
-	Store::Emit::Out("TrackModel.rs", &format!("{}\n", Model.Text))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Out("TrackModel.rs", &format!("{}\n", Model.Text))?;
 
 	Ok(())
 }

@@ -19,16 +19,10 @@ pub(super) fn PrewarmEnvironment(
 	Environment:&std::collections::BTreeMap<String, String>,
 	Discovered:&BTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	for (Key, Value) in Backplane::Environment::Prewarm_Rows(Environment, Discovered)
-	{
-		Directives.Set(&Key, &Value);
-		Directives.Watch_Env(&Key);
-	}
+	let Text =
+		Backplane::Environment::Prewarm(Directives, Environment, Discovered);
 
-	let Text = Backplane::Environment::Prewarm_Text(Environment, Discovered);
-
-	Store::Emit::Out("Environment.rs", &Text)
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	Out("Environment.rs", &Text)?;
 
 	Ok(())
 }
