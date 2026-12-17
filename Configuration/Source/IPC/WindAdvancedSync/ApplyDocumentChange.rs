@@ -26,7 +26,7 @@ pub(crate) async fn Fn(
 	let change_start = std::time::Instant::now();
 
 	// Check for conflicts before applying changes
-	match Sync.check_for_conflicts(&change).await {
+	match Sync.CheckForConflicts(&change).await {
 		Err(conflict) => {
 			dev_log!("lifecycle", "Conflict detected: {}", conflict);
 

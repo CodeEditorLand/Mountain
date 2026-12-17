@@ -225,10 +225,10 @@ impl WindAdvancedSync {
 		dev_log!("ipc", "Initializing Wind Advanced Sync service");
 
 		// Start background synchronization task
-		self.start_sync_task().await;
+		self.StartSyncTask().await;
 
 		// Start performance monitoring
-		self.start_performance_monitoring().await;
+		self.StartPerformanceMonitoring().await;
 
 		dev_log!("ipc", "Wind Advanced Sync service initialized successfully");
 
@@ -236,22 +236,22 @@ impl WindAdvancedSync {
 	}
 
 	/// Start background synchronization task
-	async fn start_sync_task(&self) { StartSyncTask::Fn(self).await }
+	async fn StartSyncTask(&self) { StartSyncTask::Fn(self).await }
 
 	/// Start performance monitoring
-	async fn start_performance_monitoring(&self) {
+	async fn StartPerformanceMonitoring(&self) {
 		StartPerformanceMonitoring::Fn(self).await
 	}
 
 	/// Calculate synchronization status
-	fn calculate_sync_status(
+	fn CalculateSyncStatus(
 		documents:&HashMap<String, SynchronizedDocument>,
 	) -> SyncStatus {
 		CalculateSyncStatus::Fn(documents)
 	}
 
 	/// Register IPC commands
-	pub fn register_commands(
+	pub fn RegisterCommands(
 		_app:&mut tauri::App,
 	) -> Result<(), Box<dyn std::error::Error>> {
 		dev_log!("ipc", "Registering Wind Advanced Sync IPC commands");
@@ -262,7 +262,7 @@ impl WindAdvancedSync {
 
 impl WindAdvancedSync {
 	/// Start advanced synchronization
-	pub async fn start_synchronization(self: Arc<Self>) -> Result<(), String> {
+	pub async fn StartSynchronization(self: Arc<Self>) -> Result<(), String> {
 		// Polling loops are stub implementations with all actual logic
 		// commented out. Do not spawn them until real implementations
 		// land - they would only burn CPU and flood the dev log.
@@ -270,12 +270,12 @@ impl WindAdvancedSync {
 	}
 
 	/// Synchronize documents between Wind and Mountain
-	async fn synchronize_documents(&self) {
+	async fn SynchronizeDocuments(&self) {
 		SynchronizeDocuments::Fn(self).await
 	}
 
 	/// Synchronize UI state
-	async fn synchronize_ui_state(&self) {
+	async fn SynchronizeUIState(&self) {
 		let mut interval = interval(Duration::from_secs(1));
 
 		loop {
@@ -284,10 +284,10 @@ impl WindAdvancedSync {
 			dev_log!("ipc", "[WindAdvancedSync] Synchronizing UI state");
 
 			// Get UI state from Wind
-			let ui_state = self.get_ui_state().await;
+			let ui_state = self.GetUIState().await;
 
 			// Update Mountain's UI state
-			match self.update_ui_state(ui_state).await {
+			match self.UpdateUIState(ui_state).await {
 				Err(e) => {
 					dev_log!(
 						"ipc",
@@ -303,19 +303,19 @@ impl WindAdvancedSync {
 	}
 
 	/// Broadcast real-time updates
-	async fn broadcast_real_time_updates(&self) {
+	async fn BroadcastRealTimeUpdates(&self) {
 		BroadcastRealTimeUpdates::Fn(self).await
 	}
 
 	/// Get pending document changes
-	async fn get_pending_changes(&self) -> Vec<DocumentChange> {
+	async fn GetPendingChanges(&self) -> Vec<DocumentChange> {
 		let sync = M!(Locked(self.document_sync));
 
 		sync.pending_changes.values().flatten().cloned().collect()
 	}
 
 	/// Apply document change
-	async fn apply_document_change(
+	async fn ApplyDocumentChange(
 		&self,
 
 		change:DocumentChange,
@@ -324,7 +324,7 @@ impl WindAdvancedSync {
 	}
 
 	/// CONFLICT DETECTION: Microsoft-inspired conflict resolution
-	async fn check_for_conflicts(
+	async fn CheckForConflicts(
 		&self,
 
 		change:&DocumentChange,
@@ -333,17 +333,17 @@ impl WindAdvancedSync {
 	}
 
 	/// Update sync status
-	async fn update_sync_status(&self) { UpdateSyncStatus::Fn(self).await }
+	async fn UpdateSyncStatus(&self) { UpdateSyncStatus::Fn(self).await }
 
 	/// Get UI state
-	async fn get_ui_state(&self) -> UIStateSynchronization {
+	async fn GetUIState(&self) -> UIStateSynchronization {
 		let sync = M!(Locked(self.ui_state_sync));
 
 		sync.clone()
 	}
 
 	/// Update UI state
-	async fn update_ui_state(
+	async fn UpdateUIState(
 		&self,
 
 		ui_state:UIStateSynchronization,
@@ -353,7 +353,7 @@ impl WindAdvancedSync {
 		*sync = ui_state;
 
 		// Emit UI state update via Mountain IPC
-		// if let Err(e) = self.mountain_ipc.update_ui_state(&sync).await {
+		// if let Err(e) = self.mountain_ipc.UpdateUIState(&sync).await {
 		//     dev_log!("ipc", "error: [WindAdvancedSync] Failed to update UI
 		// state via Mountain IPC: {}", e); }
 
@@ -361,7 +361,7 @@ impl WindAdvancedSync {
 	}
 
 	/// Get pending updates
-	async fn get_pending_updates(&self) -> Vec<RealTimeUpdate> {
+	async fn GetPendingUpdates(&self) -> Vec<RealTimeUpdate> {
 		let mut updates = M!(Locked(self.real_time_updates));
 
 		let pending = updates.UpdateQueue.clone();
@@ -372,7 +372,7 @@ impl WindAdvancedSync {
 	}
 
 	/// Broadcast updates to subscribers
-	async fn broadcast_updates(
+	async fn BroadcastUpdates(
 		&self,
 
 		updates:Vec<RealTimeUpdate>,
@@ -381,7 +381,7 @@ impl WindAdvancedSync {
 	}
 
 	/// Add document for synchronization
-	pub async fn add_document(
+	pub async fn AddDocument(
 		&self,
 
 		document_id:String,
@@ -412,7 +412,7 @@ impl WindAdvancedSync {
 	}
 
 	/// Subscribe to real-time updates
-	pub async fn subscribe_to_updates(
+	pub async fn SubscribeToUpdates(
 		&self,
 
 		target:String,
@@ -435,7 +435,7 @@ impl WindAdvancedSync {
 	}
 
 	/// Queue real-time update
-	pub async fn queue_update(
+	pub async fn QueueUpdate(
 		&self,
 
 		update:RealTimeUpdate,
@@ -452,19 +452,19 @@ impl WindAdvancedSync {
 	}
 
 	/// Get sync status
-	pub async fn get_sync_status(&self) -> SyncStatus {
+	pub async fn GetSyncStatus(&self) -> SyncStatus {
 		let sync = M!(Locked(self.document_sync));
 
 		sync.sync_status.clone()
 	}
 
 	/// Get UI state
-	pub async fn get_current_ui_state(&self) -> UIStateSynchronization {
-		self.get_ui_state().await
+	pub async fn GetCurrentUIState(&self) -> UIStateSynchronization {
+		self.GetUIState().await
 	}
 
 	/// Clone sync for async tasks
-	fn clone_sync(&self) -> WindAdvancedSync {
+	fn CloneSync(&self) -> WindAdvancedSync {
 		WindAdvancedSync {
 			runtime:self.runtime.clone(),
 
@@ -492,7 +492,7 @@ pub async fn mountain_add_document_for_sync(
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
 	match app_handle.try_state::<WindAdvancedSync>() {
-		Some(sync) => sync.add_document(document_id, file_path).await,
+		Some(sync) => sync.AddDocument(document_id, file_path).await,
 
 		None => {
 			Err("WindAdvancedSync not found in application state".to_string())
@@ -528,7 +528,7 @@ pub async fn mountain_subscribe_to_updates(
 	dev_log!("lifecycle", "Tauri command: subscribe_to_updates");
 
 	match app_handle.try_state::<WindAdvancedSync>() {
-		Some(sync) => sync.subscribe_to_updates(target, subscriber).await,
+		Some(sync) => sync.SubscribeToUpdates(target, subscriber).await,
 
 		None => {
 			Err("WindAdvancedSync not found in application state".to_string())
@@ -537,7 +537,7 @@ pub async fn mountain_subscribe_to_updates(
 }
 
 /// Initialize Wind advanced synchronization
-pub fn initialize_wind_advanced_sync(
+pub fn InitializeWindAdvancedSync(
 	app_handle:&tauri::AppHandle,
 
 	runtime:Arc<ApplicationRunTime>,
@@ -553,7 +553,7 @@ pub fn initialize_wind_advanced_sync(
 	let sync_clone = sync.clone();
 
 	tokio::spawn(async move {
-		match sync_clone.start_synchronization().await {
+		match sync_clone.StartSynchronization().await {
 			Err(e) => {
 				dev_log!(
 					"ipc",

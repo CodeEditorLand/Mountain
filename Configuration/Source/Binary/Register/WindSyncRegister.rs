@@ -4,7 +4,7 @@
 //!
 //! Initialises Wind advanced sync (document sync, status tracking, update
 //! subscriptions, real-time change propagation) via
-//! `initialize_wind_advanced_sync`.
+//! `InitializeWindAdvancedSync`.
 //!
 //! ## What it refuses
 //!
@@ -14,7 +14,7 @@
 use std::sync::Arc;
 
 use crate::{
-	IPC::WindAdvancedSync::initialize_wind_advanced_sync,
+	IPC::WindAdvancedSync::InitializeWindAdvancedSync,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -46,7 +46,7 @@ pub fn WindSyncRegister(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-	match initialize_wind_advanced_sync(ApplicationHandle, RunTime) {
+	match InitializeWindAdvancedSync(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",

@@ -34,11 +34,11 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		let mut error_count = 0;
 
 		// Get document changes from Wind
-		let changes = Sync.get_pending_changes().await;
+		let changes = Sync.GetPendingChanges().await;
 
 		// Apply changes to Mountain
 		for change in changes {
-			match Sync.apply_document_change(change).await {
+			match Sync.ApplyDocumentChange(change).await {
 				Ok(_) => success_count += 1,
 
 				Err(e) => {
@@ -83,7 +83,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		}
 
 		// Update sync status
-		Sync.update_sync_status().await;
+		Sync.UpdateSyncStatus().await;
 
 		// PERFORMANCE MONITORING: Microsoft-inspired metrics collection
 		let sync_duration = sync_start.elapsed();

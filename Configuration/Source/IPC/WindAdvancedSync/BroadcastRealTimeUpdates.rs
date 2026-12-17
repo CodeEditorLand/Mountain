@@ -39,11 +39,11 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			}
 		}
 
-		let updates = Sync.get_pending_updates().await;
+		let updates = Sync.GetPendingUpdates().await;
 
 		if !updates.is_empty() {
 			// Broadcast updates to subscribers
-			match Sync.broadcast_updates(updates).await {
+			match Sync.BroadcastUpdates(updates).await {
 				Err(e) => {
 					dev_log!(
 						"ipc",

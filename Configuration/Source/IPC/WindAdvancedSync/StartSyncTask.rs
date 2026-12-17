@@ -103,7 +103,7 @@ where
 				.as_millis() as u64;
 
 			// Update sync status
-			Sync.sync_status = WindAdvancedSync::calculate_sync_status(
+			Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(
 				&Sync.synchronized_documents,
 			);
 
