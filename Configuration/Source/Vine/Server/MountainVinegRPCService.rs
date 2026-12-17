@@ -1,37 +1,17 @@
-//! # MountainVinegRPCService
+//! # Mountain::Vine::Server::MountainVinegRPCService
 //!
-//! Defines the gRPC service implementation for Mountain. Handles incoming RPC
-//! calls from the Cocoon sidecar, dispatches them to application logic via the
-//! `Track` module, and returns results.
+//! ## What this is
 //!
-//! ## Service Methods
+//! gRPC service for incoming Cocoon calls: `process_cocoon_request`
+//! (request-response, JSON params dispatched to `Track::DispatchLogic`),
+//! `send_cocoon_notification` (fire-and-forget) and `cancel_operation`;
+//! converts failures to JSON-RPC codes (-32700 parse, -32000 server, -32601
+//! method not found, -32602 invalid params) and enforces message size limits.
 //!
-//! - **process_cocoon_request**: Handles request-response calls from Cocoon
-//! - **send_cocoon_notification**: Handles fire-and-forget notifications from
-//!   Cocoon
-//! - **cancel_operation**: Cancels long-running operations requested by Cocoon
+//! ## What it refuses
 //!
-//! ## Request Processing
-//!
-//! 1. Deserialize JSON parameters from request
-//! 2. Validate method name and parameters
-//! 3. Dispatch request to Track::DispatchLogic
-//! 4. Serialize response or error
-//! 5. Return gRPC response with proper status codes
-//!
-//! ## Error Handling
-//!
-//! All errors are converted to JSON-RPC compliant Error objects:
-//! - Parse errors: code -32700
-//! - Server errors: code -32000
-//! - Method not found: code -32601
-//! - Invalid params: code -32602
-//!
-//! ## Security
-//!
-//! - Parameter validation before processing
-//! - Message size limits enforced
-//! - Safe error messages (no sensitive data)
+//! - Invalid method/params: JSON-RPC error payloads; safe error messages with
+//!   no sensitive data.
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;

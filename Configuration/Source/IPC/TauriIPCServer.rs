@@ -1,150 +1,18 @@
-//! # TauriIPCServer - Mountain-Wind IPC Bridge
+//! # Mountain::IPC::TauriIPCServer
 //!
-//! **File Responsibilities:**
-//! Serves as the core IPC (Inter-Process Communication) server for
-//! Mountain, establishing and managing the bidirectional communication bridge
-//! between Mountain's Rust backend and Wind's TypeScript frontend. It
-//! implements the Mountain counterpart to Wind's TauriIPCServer.ts, ensuring
-//! seamless integration across the language boundary.
+//! ## What this is
 //!
-//! **Architectural Role in Wind-Mountain Connection:**
-//! The TauriIPCServer acts as the central Message router and communication
-//! orchestrator:
+//! Central Mountain↔Wind IPC bridge: `TauriIPCServer` owns connection state,
+//! subscription/command maps, permission checks, message compression (gzip),
+//! secure channels and a message cache, and dispatches through
+//! `WindServiceHandlers::DispatchMatch`; exposes `mountain_ipc_invoke`,
+//! `mountain_ipc_receive_message`, `mountain_ipc_get_status` and subscription
+//! commands; declares child modules `ReceiveMessage`, `Types` and friends.
 //!
-//! 1. **Connection Management:**
-//!    - Establishes secure connections between Wind and Mountain
-//!    - Maintains connection health and auto-reconnects on failure
-//!    - Manages connection pooling for optimal resource usage
-//!    - Tracks connection state for monitoring and debugging
+//! ## What it refuses
 //!
-//! 2. **Message Routing:**
-//!    - Routes incoming messages from Wind to appropriate handlers
-//!    - Broadcasts messages from Mountain to Wind subscribers
-//!    - Implements Message filtering and prioritization
-//!    - Supports point-to-point and publish-subscribe patterns
-//!
-//! 3. **Security Layer:**
-//!    - Validates all incoming messages for security
-//!    - Implements permission-based access control (RBAC)
-//!    - Provides AES-256-GCM encryption for sensitive data
-//!    - Logs all security events for audit trails
-//!
-//! 4. **Reliability Features:**
-//!    - Message queuing for offline scenarios
-//!    - Automatic retry with exponential backoff
-//!    - Graceful degradation when services unavailable
-//!    - Circuit breaker pattern for cascading failure prevention
-//!
-//! **Communication Patterns:**
-//!
-//! **1. Request-Response Pattern:**
-//! ```text
-//! // Wind sends request
-//! let result = app_handle.invoke_handler("command", args).await?;
-//!
-//! // Mountain processes and responds
-//! let response = handle_request().await;
-//! ipc.emit(response_channel, response).await;
-//! ```
-//!
-//! **2. Event Emission Pattern:**
-//! ```text
-//! // Mountain emits events to Wind subscribers
-//! app.emit("configuration-updated", new_config).await;
-//! app.emit("file-changed", file_event).await;
-//! ```
-//!
-//! **3. Broadcast Pattern:**
-//! ```text
-//! // Broadcast to all subscribers on a channel
-//! for listener in listeners.get(channel) {
-//! 	listener(Message.clone()).await;
-//! }
-//! ```
-//!
-//! **Message Flow:**
-//! ```text
-//! Wind Frontend
-//! |
-//! | 4. Response
-//! v
-//! Tauri Bridge (JS Bridge)
-//! |
-//! | 1. IPC Invoke
-//! v
-//! TauriIPCServer (Rust)
-//! |
-//! | 2. Route & Validate
-//! v
-//! WindServiceHandlers
-//! |
-//! | 3. Execute
-//! v
-//! Mountain Services
-//! ```
-//!
-//! **Key Structures:**
-//!
-//! - **TauriIPCMessage:** Standard Message format for all IPC communication
-//! - **ConnectionStatus:** Tracks connection health and uptime
-//! - **ConnectionPool:** Manages concurrent IPC connections efficiently
-//! - **PermissionManager:** Implements role-based access control
-//! - **SecureMessageChannel:** Provides encryption for sensitive data
-//! - **MessageCompressor:** Gzip compression for large payloads
-//!
-//! **Defensive Coding Practices:**
-//!
-//! 1. **Input Validation:**
-//!    - All messages validated before processing
-//!    - Type checking for all serialized data
-//!    - Schema validation for complex payloads
-//!
-//! 2. **Error Handling:**
-//!    - Comprehensive error messages with context
-//!    - Error logging at appropriate levels
-//!    - Graceful handling of transient failures
-//!    - Automatic retry with backoff
-//!
-//! 3. **Timeout Management:**
-//!    - Configurable timeouts for all operations
-//!    - Timeout-based circuit breaking
-//!    - Graceful degradation on timeout
-//!
-//! 4. **Resource Management:**
-//!    - Connection pooling to prevent exhaustion
-//!    - Automatic cleanup of stale resources
-//!    - Memory-efficient Message queuing
-//!
-//! **Security Architecture:**
-//!
-//! - **Authentication:** User identity verification
-//! - **Authorization:** Permission-based access control (RBAC)
-//! - **Encryption:** AES-256-GCM for sensitive data
-//! - **Auditing:** Complete security event logging
-//! - **Threat Detection:** Anomaly monitoring and alerts
-//!
-//! **Performance Optimizations:**
-//!
-//! - **Message Compression:** Gzip for large payloads
-//! - **Connection Pooling:** Reuse connections efficiently
-//! - **Caching:** Cache frequently used data
-//! - **Batching:** Batch multiple messages for efficiency
-//! - **Async/Await:** Non-blocking I/O operations
-//!
-//! **Monitoring & Observability:**
-//!
-//! - **Connection Status:** Real-time health monitoring
-//! - **Performance Metrics:** Latency, throughput, error rates
-//! - **Audit Logs:** Complete Message and security event logging
-//! - **Health Checks:** Periodic health assessments
-//!
-//! **VSCode RPC Patterns (Study Reference):**
-//! This implementation draws inspiration from VSCode's RPC/IPC architecture:
-//! - Channel-based Message routing
-//! - Request-response correlation
-//! - Cancellation token support
-//! - Binary protocol Message serialization
-//! - Protocol versioning for compatibility
+//! - Unknown servers/methods and denied permissions: error responses;
+//!   oversized or invalid payloads are rejected before dispatch.
 
 use std::{
 	collections::HashSet,

@@ -1,23 +1,18 @@
-//! # WorkspaceProvider (Environment)
+//! # Mountain::Environment::WorkspaceProvider
 //!
-//! Implements `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait`
-//! for [`MountainEnvironment`], exposing workspace-level functionality to the
-//! frontend via gRPC through `AirService`.
+//! ## What this is
 //!
-//! ## Responsibilities
+//! `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait` for
+//! `MountainEnvironment`: multi-root folder enumeration and URI matching,
+//! workspace trust (`IsWorkSpaceTrusted`/`RequestWorkSpaceTrust`),
+//! `FindFilesInWorkSpace` with an LRU cache and single-flight dedup, and
+//! two-tier workspace edit application (Sky event for open documents, atomic
+//! on-disk splice for closed files).
 //!
-//! - Multi-root workspace folder enumeration and URI matching
-//! - Workspace trust management (`IsWorkSpaceTrusted` /
-//!   `RequestWorkSpaceTrust`)
-//! - File discovery (`FindFilesInWorkSpace`) with LRU cache + single-flight
-//!   dedup (see inline doc on that method)
-//! - Workspace edit application - two-tier: emit Sky event for open documents;
-//!   atomic on-disk splice for closed files
+//! ## What it refuses
 //!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/services/workspace/browser/workspaceService.ts`
-//! - `vs/platform/workspace/common/workspace.ts`
+//! - Untrusted workspaces gate trust-requiring operations; untitled/remote URIs
+//!   are skipped in edits; bad request URIs return errors.
 
 use std::{
 	path::PathBuf,

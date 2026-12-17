@@ -1,12 +1,17 @@
-//! # CocoonService
+//! # Mountain::RPC::CocoonService
 //!
-//! Thin-wrapper dispatcher for the `CocoonService` gRPC server. Domain
-//! submodules hold all typed RPC implementations. This file keeps:
+//! ## What this is
 //!
-//! - `CocoonServiceImpl` struct + helper methods
-//! - `process_mountain_request` (legacy generic router, ~600 lines)
-//! - `send_mountain_notification` (push dispatcher, ~400 lines)
-//! - One-line delegates for all 78 typed RPCs
+//! Thin-wrapper dispatcher for the `CocoonService` gRPC server: declares the
+//! domain submodules (Auth, GenericNotification, GenericRequest, Command,
+//! Debug, …), holds `CocoonServiceImpl` and its helpers, the legacy
+//! `process_mountain_request` generic router, the `send_mountain_notification`
+//! push dispatcher and one-line delegates for all 78 typed RPCs.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: child modules own each typed RPC; unknown generic
+//!   methods return gRPC errors.
 
 pub mod Auth;
 

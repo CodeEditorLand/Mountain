@@ -1,61 +1,16 @@
-//! # Entry (Binary/Main)
+//! # Mountain::Binary::Main::Entry
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! Main application entry point that orchestrates the complete application
-//! lifecycle. This function coordinates:
-//! - Tokio runtime creation and management
-//! - CLI argument parsing
-//! - Application state initialization
-//! - Tauri application builder setup
-//! - Service initialization (Vine, Cocoon, Configuration)
-//! - Graceful shutdown handling
+//! Main application entry point `Fn()`: builds the Tokio multi-threaded
+//! runtime, parses CLI args, initialises application state (`StateBuild`),
+//! builds the Tauri app (`TauriBuild`), orchestrates Vine/Cocoon/Configuration
+//! services, handles startup timing (`TraceStep!`) and graceful shutdown.
 //!
-//! ## ARCHITECTURAL ROLE
+//! ## What it refuses
 //!
-//! The Entry module is the **primary entry point** in Mountain's architecture:
-//!
-//! ```text
-//! main.rs ──► Binary::Main::Entry::Fn()
-//!                                    │
-//!                                    ▼
-//! AppLifecycle ──► Service Initialization ──► Tauri App Run
-//!                                           │
-//!                                           ▼
-//!                                   Graceful Shutdown
-//! ```
-//!
-//! ## KEY COMPONENTS
-//!
-//! - **Fn()**: Main entry point exported as `Binary::Main::Fn()`
-//! - Tokio runtime management
-//! - Application state initialization via StateBuild
-//! - Tauri builder configuration via TauriBuild
-//! - Service orchestration (Vine, Cocoon, Configuration)
-//! - Event-driven lifecycle management
-//!
-//! ## ERROR HANDLING
-//!
-//! - Panics on fatal errors (Tokio runtime failure, Tauri build failure)
-//! - Logs errors for service initialization failures
-//! - Graceful degradation for non-critical service failures
-//!
-//! ## LOGGING
-//!
-//! Uses the TraceStep! macro for checkpoint logging at TRACE level.
-//! Additional logging at DEBUG, INFO, WARN, and ERROR levels throughout.
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! - Tokio multi-threaded runtime for optimal performance
-//! - Asynchronous service initialization
-//! - Lazy initialization where possible
-//!
-//! ## Planned Work
-//!
-//! - Crash recovery mechanism
-//! - Proper error dialog for startup failures
-//! - Startup performance metrics
+//! - Fatal Tokio runtime or Tauri build failures panic; non-critical service
+//!   initialisation failures are logged and startup continues.
 
 use std::sync::{
 	Arc,

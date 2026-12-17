@@ -1,56 +1,16 @@
-//! # TLS Certificate Management Module
+//! # Mountain::Binary::Build::CertificateManager
 //!
-//! This module provides a comprehensive certificate management system for HTTPS
-//! services. It manages a root CA certificate and generates server certificates
-//! signed by the CA.
+//! ## What this is
 //!
-//! ## Certificate Hierarchy
+//! TLS certificate management for HTTPS services: an ECDSA P-256 root CA
+//! (private key in the OS keyring, certificate cached) signs per-hostname server
+//! certificates cached in `BBTreeMap`, with `initialize_ca`, `get_server_cert`,
+//! `get_ca_cert_pem`, expiry-based renewal and `rustls::ServerConfig` building.
 //!
-//! ```text
-//! Root CA (stored in keyring)
-//!   └── Server Certificates (cached, per hostname)
-//!        ├── code.editor.land
-//!        ├── api.editor.land
-//!        └── ...other services
-//! ```
+//! ## What it refuses
 //!
-//! ## Trust Model
-//!
-//! - The webview must trust the CA certificate to validate server certificates
-//! - CA certificate is stored in OS keyring for persistence
-//! - Server certificates are automatically generated and renewed
-//!
-//! ## Usage Example
-//!
-//! ```rust,no_run
-//! use Mountain::Binary::Build::CertificateManager::{
-//! 	CertificateInfo,
-//! 	CertificateManager,
-//! };
-//!
-//! async fn setup_tls() -> anyhow::Result<()> {
-//! 	let mut cert_manager = CertificateManager::new("myapp").await?;
-//!
-//! 	// Initialize or load CA certificate
-//! 	cert_manager.initialize_ca().await?;
-//!
-//! 	// Get server configuration for a service
-//! 	let server_config =
-//! 		cert_manager.get_server_cert("code.editor.land").await?;
-//!
-//! 	// Get CA certificate PEM for webview installation
-//! 	let ca_cert = cert_manager.get_ca_cert_pem().unwrap();
-//!
-//! 	Ok(())
-//! }
-//! ```
-//!
-//! ## Security Considerations
-//!
-//! - All certificates use ECDSA P-256 curve (matching DNSSEC algorithm)
-//! - CA private key is stored securely in OS keyring
-//! - Private keys are never logged or exposed
-//! - Certificates have automatic renewal before expiry
+//! - Keyring, key-generation or parsing failures: `anyhow::Error`; private keys
+//!   are never logged or exposed; `get_ca_cert_pem` is `None` before init.
 
 use std::{collections::HashMap, sync::Arc};
 

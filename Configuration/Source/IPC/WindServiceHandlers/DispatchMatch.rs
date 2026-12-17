@@ -1,13 +1,16 @@
-//! IPC dispatch match - the main command routing table for Wind IPC.
+//! # Mountain::IPC::WindServiceHandlers::DispatchMatch
 //!
-//! This file contains the `mountain_ipc_invoke` function and all its helper
-//! functions, macros, and the giant match block that routes every IPC command
-//! to its handler. It was extracted from `mod.rs` to keep that file as a pure
-//! module declaration registry.
+//! ## What this is
 //!
-//! Do NOT add new dispatch arms here - extract them into subsystem atoms
-//! under the appropriate `WindServiceHandlers/<Subsystem>/` directory and
-//! delegate from here with `SubsystemAtom::Fn(...).await`.
+//! Main Wind IPC routing table: `mountain_ipc_invoke` plus its helpers, macros
+//! and the match block routing every `method` string to the subsystem atom
+//! handlers (`WindServiceHandlers/<Subsystem>/`); new arms belong in subsystem
+//! atoms and are delegated from here.
+//!
+//! ## What it refuses
+//!
+//! - Unknown methods: JSON error result; malformed params: parameter errors
+//!   from the atom handler.
 
 // Re-export everything from the parent module so that all sibling module
 // imports (Cocoon::, Configuration::, etc.) resolve correctly.

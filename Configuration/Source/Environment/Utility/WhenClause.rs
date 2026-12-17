@@ -1,26 +1,18 @@
-//! VS Code context-key "when" clause parser and evaluator.
+//! # Mountain::Environment::Utility::WhenClause
 //!
-//! A when clause is a boolean expression over context keys that gates
-//! keybindings, menu items, and view visibility. The grammar implemented
-//! here matches `vs/platform/contextkey/common/contextkey.ts`:
+//! ## What this is
 //!
-//! - `||` (lowest precedence), `&&`, unary `!`, parentheses
-//! - Comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
-//! - Regex match: `key =~ /pattern/flags` (only the `i` flag is honoured)
-//! - List membership: `key in otherKey`, `key not in otherKey`
-//! - Literals: `true`, `false`, `'single-quoted'`, `"double-quoted"`, numbers,
-//!   and bare words
+//! VS Code context-key when-clause parser and evaluator: precedence `||` < `&&`
+//! < unary `!`, parentheses, comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`),
+//! regex `=~ /pattern/flags` (`i` only), `in`/`not in`, literals and bare words;
+//! evaluates against a JSON snapshot of context keys; also hosts key-expression
+//! normalisation (modifier aliasing, canonical ordering, chords) and
+//! when-clause specificity scoring for conflict precedence.
 //!
-//! Evaluation runs against a JSON object snapshot of context keys supplied
-//! by the caller (Sky owns the live context; Mountain receives snapshots
-//! over IPC). A missing key evaluates as `undefined`: falsy on its own,
-//! unequal to everything but `''`/`false` comparisons mirror VS Code's
-//! loose-string semantics.
+//! ## What it refuses
 //!
-//! Also hosts the keybinding helpers built on top of the evaluator:
-//! key-expression normalisation (modifier aliasing + canonical ordering,
-//! chord-aware) and when-clause specificity scoring used for conflict
-//! precedence (more specific clause wins at equal source weight).
+//! - Malformed clauses: parse errors; unknown keys evaluate as `undefined`
+//!   (falsy); unsupported regex flags are ignored.
 
 use serde_json::Value;
 
