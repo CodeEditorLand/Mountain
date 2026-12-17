@@ -18,7 +18,7 @@ use parking_lot::{Mutex, RwLock};
 use CommonLibrary::Error::Common;
 
 use super::{
-	ConfigurationState::ConfigurationState::State as ConfigurationState,
+	ConfigurationState::State as ConfigurationState,
 	ExtensionState::State::State as ExtensionState,
 	FeatureState::State::State as FeatureState,
 	UIState::State as UIState,
