@@ -36,7 +36,7 @@ use crate::{
 /// and return) cannot grow the table without bound. On overflow the table is
 /// cleared with a warning - in-flight requests lose their cancel binding but
 /// the IPC server keeps serving.
-const INFLIGHT_LIMIT:usize = 4096;
+const InflightLimit:usize = 4096;
 
 /// What a `Cancel` envelope can act on. The id is the *internal* id the
 /// family's own cancel verb already takes, not the correlation id.
@@ -207,12 +207,12 @@ pub fn Admit(
 		std::ops::ControlFlow::Continue(())
 	});
 
-	if InFlightCount >= INFLIGHT_LIMIT {
+	if InFlightCount >= InflightLimit {
 		dev_log!(
 			"ipc",
 			"warn: [Cancellation] in-flight registry reached {} entries - \
 			 clearing to stay bounded",
-			INFLIGHT_LIMIT
+			InflightLimit
 		);
 
 		let mut Keys:Vec<String> = Vec::new();

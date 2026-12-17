@@ -18,7 +18,7 @@ use crate::dev_log;
 
 /// Maximum configuration depth to prevent stack overflow from deeply nested
 /// paths
-const MAX_CONFIGURATION_DEPTH:usize = 50;
+const MaxConfigurationDepth:usize = 50;
 
 /// the final, effective configuration after merging settings from
 /// all sources (default, user, workspace, folder). This merged view is what
@@ -49,13 +49,13 @@ impl MergedConfigurationStateDTO {
 			Some(Path) => {
 				let Depth = Path.matches('.').count();
 
-				if Depth > MAX_CONFIGURATION_DEPTH {
+				if Depth > MaxConfigurationDepth {
 					dev_log!(
 						"config",
 						"warn: configuration path depth {} exceeds maximum of \
 						 {}",
 						Depth,
-						MAX_CONFIGURATION_DEPTH
+						MaxConfigurationDepth
 					);
 
 					return Value::Null;
@@ -87,10 +87,10 @@ impl MergedConfigurationStateDTO {
 	) -> Result<(), String> {
 		let Depth = Section.matches('.').count();
 
-		if Depth > MAX_CONFIGURATION_DEPTH {
+		if Depth > MaxConfigurationDepth {
 			return Err(format!(
 				"Configuration path depth {} exceeds maximum of {}",
-				Depth, MAX_CONFIGURATION_DEPTH
+				Depth, MaxConfigurationDepth
 			));
 		}
 

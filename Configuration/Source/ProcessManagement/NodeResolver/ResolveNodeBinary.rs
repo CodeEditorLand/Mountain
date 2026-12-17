@@ -25,11 +25,11 @@ use crate::{
 	dev_log,
 };
 
-static RESOLVED:OnceLock<ResolvedNode::Struct> = OnceLock::new();
+static Resolved:OnceLock<ResolvedNode::Struct> = OnceLock::new();
 
 /// Public entry point for this module.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
-	match RESOLVED.get() {
+	match Resolved.get() {
 		Some(Cached) => {
 			return Cached.clone();
 		},
@@ -66,7 +66,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 
 	// `OnceLock::set` is benign-racy: parallel callers resolve to the same
 	// value; the first store wins.
-	let _ = RESOLVED.set(Resolved.clone());
+	let _ = Resolved.set(Resolved.clone());
 
 	Resolved
 }

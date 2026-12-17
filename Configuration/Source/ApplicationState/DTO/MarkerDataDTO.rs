@@ -18,10 +18,10 @@ use serde_json::Value;
 use super::MarkerSeverity::MarkerSeverity;
 
 /// Maximum message length for a marker
-const MAX_MARKER_MESSAGE_LENGTH:usize = 10_000;
+const MaxMarkerMessageLength:usize = 10_000;
 
 /// Maximum source string length
-const MAX_SOURCE_LENGTH:usize = 256;
+const MaxSourceLength:usize = 256;
 
 /// a single diagnostic marker, such as a compiler error or a linter
 /// warning. This structure is compatible with VS Code's `IMarkerData`
@@ -101,10 +101,10 @@ impl MarkerDataDTO {
 		}
 
 		// Validate message length
-		if Message.len() > MAX_MARKER_MESSAGE_LENGTH {
+		if Message.len() > MaxMarkerMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
-				MAX_MARKER_MESSAGE_LENGTH
+				MaxMarkerMessageLength
 			));
 		}
 
@@ -164,10 +164,10 @@ impl MarkerDataDTO {
 	/// # Returns
 	/// Result indicating success or error if source too long
 	pub fn SetSource(&mut self, Source:String) -> Result<(), String> {
-		if Source.len() > MAX_SOURCE_LENGTH {
+		if Source.len() > MaxSourceLength {
 			return Err(format!(
 				"Source exceeds maximum length of {} bytes",
-				MAX_SOURCE_LENGTH
+				MaxSourceLength
 			));
 		}
 

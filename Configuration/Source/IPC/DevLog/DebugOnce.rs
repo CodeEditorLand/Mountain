@@ -23,10 +23,10 @@ use std::{
 
 use crate::IPC::DevLog::{IsEnabled, WriteToFile};
 
-static DEBUG_ONCE_KEYS:OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+static DebugOnceCache:OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
 
 fn DebugOnceKeys() -> &'static Mutex<HashSet<String>> {
-	DEBUG_ONCE_KEYS.get_or_init(|| Mutex::new(HashSet::new()))
+	DebugOnceCache.get_or_init(|| Mutex::new(HashSet::new()))
 }
 
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {

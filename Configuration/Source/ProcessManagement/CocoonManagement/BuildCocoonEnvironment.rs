@@ -5,7 +5,7 @@
 //! Builds the Cocoon subprocess environment map: VS Code pipe/verbose logging,
 //! `VSCODE_PARENT_PID`, `CocoonSessionId`, gRPC ports, optional WebSocket
 //! port/secret (only when `TierWebSocket` ≠ `Disabled`), `PATH`/`HOME`,
-//! `Product*`/`Tier*`/`Network*` prefixes, the `LAND_ENV_ALLOW_LIST` and
+//! `Product*`/`Tier*`/`Network*` prefixes, the `LandEnvironmentAllowList` and
 //! `NODE_ENV`/`TAURI_ENV_DEBUG`.
 //!
 //! ## What it refuses
@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 
 pub(crate) fn Fn() -> HashMap<String, String> {
-	const LAND_ENV_ALLOW_LIST:&[&str] = &[
+	const LandEnvironmentAllowList:&[&str] = &[
 		"Authorize",
 		"Beam",
 		"Report",
@@ -122,7 +122,7 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 		if Key.starts_with("Product")
 			|| Key.starts_with("Tier")
 			|| Key.starts_with("Network")
-			|| LAND_ENV_ALLOW_LIST.contains(&Key.as_str())
+			|| LandEnvironmentAllowList.contains(&Key.as_str())
 		{
 			Environment.insert(Key, Value);
 		}

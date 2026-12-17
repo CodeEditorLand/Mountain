@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Maximum sidecar identifier length
-const MAX_SIDECAR_IDENTIFIER_LENGTH:usize = 128;
+const MaxSidecarIdentifierLength:usize = 128;
 
 /// Stores the registration details for a single language feature provider
 /// contributed by an extension. This is stored in `ApplicationState` to track
@@ -68,10 +68,10 @@ impl ProviderRegistrationDTO {
 		ExtensionIdentifier:Value,
 	) -> Result<Self, String> {
 		// Validate sidecar identifier length
-		if SideCarIdentifier.len() > MAX_SIDECAR_IDENTIFIER_LENGTH {
+		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
-				MAX_SIDECAR_IDENTIFIER_LENGTH
+				MaxSidecarIdentifierLength
 			));
 		}
 

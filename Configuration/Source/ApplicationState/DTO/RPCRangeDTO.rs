@@ -14,10 +14,10 @@
 use serde::Deserialize;
 
 /// Maximum line number to prevent invalid ranges
-const MAX_LINE_NUMBER:usize = 1_000_000;
+const MaxLineNumber:usize = 1_000_000;
 
 /// Maximum column number to prevent invalid ranges
-const MAX_COLUMN_NUMBER:usize = 1_000_000;
+const MaxColumnNumber:usize = 1_000_000;
 
 /// a line and column-based range in a text document.
 /// Compatible with VS Code LSP position/range definitions.
@@ -56,19 +56,19 @@ impl RPCRangeDTO {
 		EndColumn:usize,
 	) -> Result<Self, String> {
 		// Validate line numbers
-		if StartLineNumber > MAX_LINE_NUMBER || EndLineNumber > MAX_LINE_NUMBER
+		if StartLineNumber > MaxLineNumber || EndLineNumber > MaxLineNumber
 		{
 			return Err(format!(
 				"Line numbers exceed maximum of {}",
-				MAX_LINE_NUMBER
+				MaxLineNumber
 			));
 		}
 
 		// Validate column numbers
-		if StartColumn > MAX_COLUMN_NUMBER || EndColumn > MAX_COLUMN_NUMBER {
+		if StartColumn > MaxColumnNumber || EndColumn > MaxColumnNumber {
 			return Err(format!(
 				"Column numbers exceed maximum of {}",
-				MAX_COLUMN_NUMBER
+				MaxColumnNumber
 			));
 		}
 

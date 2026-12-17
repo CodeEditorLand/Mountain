@@ -16,10 +16,10 @@ use url::Url;
 use CommonLibrary::Utility::URLSerializationHelper;
 
 /// Maximum folder name length
-const MAX_FOLDER_NAME_LENGTH:usize = 256;
+const MaxFolderNameLength:usize = 256;
 
 /// Maximum number of folders in a workspace
-const MAX_WORKSPACE_FOLDERS:usize = 100;
+const MaxWorkspaceFolders:usize = 100;
 
 /// a single folder that is part of the current workspace.
 /// Compatible with VS Code's WorkspaceFolder interface.
@@ -53,18 +53,18 @@ impl WorkSpaceFolderStateDTO {
 		}
 
 		// Validate name length
-		if Name.len() > MAX_FOLDER_NAME_LENGTH {
+		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-				MAX_FOLDER_NAME_LENGTH
+				MaxFolderNameLength
 			));
 		}
 
 		// Validate index range
-		if Index >= MAX_WORKSPACE_FOLDERS {
+		if Index >= MaxWorkspaceFolders {
 			return Err(format!(
 				"Folder index {} exceeds maximum workspace folders count of {}",
-				Index, MAX_WORKSPACE_FOLDERS
+				Index, MaxWorkspaceFolders
 			));
 		}
 
@@ -77,10 +77,10 @@ impl WorkSpaceFolderStateDTO {
 	/// # Returns
 	/// Result indicating success or error if name too long
 	pub fn UpdateName(&mut self, Name:String) -> Result<(), String> {
-		if Name.len() > MAX_FOLDER_NAME_LENGTH {
+		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-				MAX_FOLDER_NAME_LENGTH
+				MaxFolderNameLength
 			));
 		}
 

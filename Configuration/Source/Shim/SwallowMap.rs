@@ -4,7 +4,7 @@
 //!
 //! Pattern-matching decision engine for the Shim: `SwallowAction`
 //! (`Swallow`/`Passthrough`/`Mixed`/`Discard`), `RedirectTarget`
-//! (`Wind`/`Cocoon`/`Mountain`/`Output`/`Sky`/`None`) and an ordered `RULES`
+//! (`Wind`/`Cocoon`/`Mountain`/`Output`/`Sky`/`None`) and an ordered `Rules`
 //! table (status bar, SCM, search, terminal, output, file ops, notifications,
 //! dialogs, quick input, keybindings, themes, configuration, telemetry
 //! discard, gallery) with `decide`, `should_swallow`, `should_passthrough` and
@@ -53,7 +53,7 @@ struct Rule {
 
 /// Built-in rule table. Rules are checked in order; first match wins.
 /// No match defaults to `Passthrough → None`.
-static RULES:&[Rule] = &[
+static Rules:&[Rule] = &[
 	// ── 🔵 Status Bar ──
 	Rule {
 		pattern:"statusbar:",
@@ -219,7 +219,7 @@ static RULES:&[Rule] = &[
 
 /// Decide what to do with a given method name.
 pub fn decide(method:&str) -> (SwallowAction, RedirectTarget) {
-	for rule in RULES {
+	for rule in Rules {
 		if method.starts_with(rule.pattern) {
 			return (rule.action, rule.target);
 		}

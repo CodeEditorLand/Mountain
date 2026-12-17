@@ -24,9 +24,9 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// per-panel - one broken serializer doesn't block the others.
 	use CommonLibrary::{Storage, Storage::Provider::Trait as _};
 
-	const PANEL_STATE_KEY:&str = "__webview_panel_state__";
+	const PanelStateKey:&str = "__webview_panel_state__";
 
-	match Environment.GetStorageValue(true, PANEL_STATE_KEY).await {
+	match Environment.GetStorageValue(true, PanelStateKey).await {
 		Ok(Some(Stored)) => {
 			match Stored.as_array() {
 				Some(Entries) => {
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			// Clear the cache so panels aren't re-restored on the NEXT
 			// reload if the user didn't have them open this session.
 			let _ = Environment
-				.UpdateStorageValue(true, PANEL_STATE_KEY.to_string(), None)
+				.UpdateStorageValue(true, PanelStateKey.to_string(), None)
 				.await;
 		},
 

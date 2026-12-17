@@ -5,14 +5,14 @@
 //! Recognises known-optional probe paths (VS Code/Copilot/Claude/vim probes,
 //! extension storage, first-run config files, schema-association and
 //! external-editor detection paths) so their `stat ENOENT` lines downgrade to
-//! debug-once; `BENIGN_ENOENT_SUBSTRINGS` lives here because `Fn` alone reads
+//! debug-once; `BenignEnoentSubstrings` lives here because `Fn` alone reads
 //! it.
 //!
 //! ## What it refuses
 //!
 //! - Paths not containing any listed substring: `false` (normal error noise).
 
-const BENIGN_ENOENT_SUBSTRINGS:&[&str] = &[
+const BenignEnoentSubstrings:&[&str] = &[
 	"/.claude",
 	"/.vscode",
 	".claude/agents",
@@ -80,5 +80,5 @@ const BENIGN_ENOENT_SUBSTRINGS:&[&str] = &[
 ];
 
 pub fn Fn(Path:&str) -> bool {
-	BENIGN_ENOENT_SUBSTRINGS.iter().any(|Needle| Path.contains(Needle))
+	BenignEnoentSubstrings.iter().any(|Needle| Path.contains(Needle))
 }

@@ -32,7 +32,7 @@ use crate::dev_log;
 /// this cap guarantees the sets never grow without bound even when ids are
 /// never reused. On overflow the registry is cleared with a warning, so
 /// duplicate detection degrades instead of the IPC server.
-const REGISTRY_LIMIT:usize = 4096;
+const RegistryLimit:usize = 4096;
 
 /// D27: scope key for the cancel/settle registry. The message channel is the
 /// per-session discriminator present on every envelope; pairing it with the
@@ -54,17 +54,17 @@ fn RegistryKey(Message:&TauriIPCMessage, ID:&str) -> Option<(String, String)> {
 	Some((Message.channel.clone(), ID.to_string()))
 }
 
-/// D27: warn and clear a registry that reached `REGISTRY_LIMIT` so it stays
+/// D27: warn and clear a registry that reached `RegistryLimit` so it stays
 /// bounded. Late/duplicate-cancel detection degrades for a single window; the
 /// IPC server itself never panics.
 fn BoundRegistry(Name:&str, Guard:&mut HashSet<(String, String)>) {
-	if Guard.len() >= REGISTRY_LIMIT {
+	if Guard.len() >= RegistryLimit {
 		dev_log!(
 			"ipc",
 			"warn: [TauriIPCServer] {} registry reached {} entries - clearing \
 			 to stay bounded",
 			Name,
-			REGISTRY_LIMIT
+			RegistryLimit
 		);
 
 		Guard.clear();
