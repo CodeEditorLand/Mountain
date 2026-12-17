@@ -92,8 +92,7 @@ pub fn Plan(Text:&str) -> Result<String, String> {
 	let Parsed:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Each| format!("the projection is not valid JSON: {Each}"))?;
 
-	let Declared =
-		M!(Parsed.get("Schema").and_then(|Each| Each.as_str()) |> Default);
+	let Declared = M!(Parsed |> Key("Schema") |> Texted |> Default);
 
 	match Declared == SCHEMA {
 		true => Expand(Text),
