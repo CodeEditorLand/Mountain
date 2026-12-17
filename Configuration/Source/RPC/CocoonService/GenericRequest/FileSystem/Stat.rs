@@ -22,14 +22,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	match tokio::fs::metadata(Path).await {
 		Ok(Meta) => {
-			let Mtime = M!(
-				Meta.modified()
-					|> Ok
-					|> Map(|T| T.duration_since(UNIX_EPOCH))
-					|> Ok
-					|> Map(|D| D.as_millis() as u64)
-					|> Default
-			);
+			let Mtime = Meta
+				.modified()
+				.ok()
+				.and_then(|T| T.duration_since(UNIX_EPOCH).ok())
+				.map(|D| D.as_millis() as u64)
+				.unwrap_or_default();
 
 			super::Ok::Fn(
 				RequestID,
