@@ -34,11 +34,11 @@ pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
 		return Some(Uri { value:External.to_string() });
 	}
 
-	let Scheme = M!(V |> Key("scheme") |> Texted |> Default);
+	let Scheme = M!(V |> Key("scheme") |> Texted |> Or(""));
 
-	let Authority = M!(V |> Key("authority") |> Texted |> Default);
+	let Authority = M!(V |> Key("authority") |> Texted |> Or(""));
 
-	let Path = M!(V |> Key("path") |> Texted |> Default);
+	let Path = M!(V |> Key("path") |> Texted |> Or(""));
 
 	if Path.is_empty() {
 		return None;
@@ -50,17 +50,10 @@ pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
 /// Maps a serialized `vscode.Position` into the proto `Position`.
 pub fn Position(PositionValue:&Value) -> Position {
 	Position {
-		line:M!(PositionValue
-			|> Key("line")
-			|> Numbered
-			|> Or_Else(|| M!(PositionValue |> Key("Line") |> Numbered))
-			|> Default) as u32,
+		line:M!(Alias_Number(PositionValue, "line", "Line", 0)) as u32,
 
-		character:M!(PositionValue
-			|> Key("character")
-			|> Numbered
-			|> Or_Else(|| M!(PositionValue |> Key("Character") |> Numbered))
-			|> Default) as u32,
+		character:M!(Alias_Number(PositionValue, "character", "Character", 0))
+			as u32,
 	}
 }
 
@@ -106,7 +99,7 @@ pub struct Item {
 /// Reads the shared item fields from a serialized hierarchy item.
 pub fn Item(ItemValue:&Value) -> Item {
 	Item {
-		Name:M!(Texted(ItemValue, "name", "")).to_string(),
+		Name:M!(ItemValue |> Key("name") |> Texted |> Or("") |> Genic),
 
 		Kind:M!(ItemValue |> Key("kind") |> Numbered |> Default) as u32,
 
@@ -116,6 +109,6 @@ pub fn Item(ItemValue:&Value) -> Item {
 
 		SelectionRange:Range(M!(ItemValue |> Key("selectionRange"))),
 
-		Detail:M!(Texted(ItemValue, "detail", "")).to_string(),
+		Detail:M!(ItemValue |> Key("detail") |> Texted |> Or("") |> Genic),
 	}
 }
