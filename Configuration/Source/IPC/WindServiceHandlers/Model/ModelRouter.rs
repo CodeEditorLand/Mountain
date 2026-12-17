@@ -30,65 +30,67 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"textFile:read" => {
-			dev_log!("textfile", "{}", command);
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			"textFile:read" => {
+				dev_log!("textfile", "{}", command);
 
-			Some(TextfileRead(RunTime.clone(), Arguments).await)
+				Some(TextfileRead(RunTime.clone(), Arguments).await)
+			},
+
+			"textFile:write" => {
+				dev_log!("textfile", "{}", command);
+
+				Some(TextfileWrite(RunTime.clone(), Arguments).await)
+			},
+
+			"textFile:save" => Some(TextfileSave(RunTime.clone(), Arguments).await),
+
+			"model:open" => {
+				dev_log!("model", "model:open");
+
+				Some(ModelOpen(RunTime.clone(), Arguments).await)
+			},
+
+			"model:close" => {
+				dev_log!("model", "model:close");
+
+				Some(ModelClose(RunTime.clone(), Arguments).await)
+			},
+
+			"model:get" => {
+				dev_log!("model", "model:get");
+
+				Some(ModelGet(RunTime.clone(), Arguments).await)
+			},
+
+			"model:getAll" => {
+				dev_log!("model", "model:getAll");
+
+				Some(ModelGetAll(RunTime.clone()).await)
+			},
+
+			// relay open intent to Sky so Monaco loads the document
+			"text:open" | "workspace:openTextDocument" => {
+				let URIStr = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
+
+				if !URIStr.is_empty() {
+					let _ = ApplicationHandle.emit(
+						"sky://window/showTextDocument",
+						json!({ "uri": URIStr }),
+					);
+				}
+
+				Some(Ok(Value::Null))
+			},
+
+			"model:updateContent" => {
+				dev_log!("model", "model:updateContent");
+
+				Some(ModelUpdateContent(RunTime.clone(), Arguments).await)
+			},
 		},
-
-		"textFile:write" => {
-			dev_log!("textfile", "{}", command);
-
-			Some(TextfileWrite(RunTime.clone(), Arguments).await)
-		},
-
-		"textFile:save" => Some(TextfileSave(RunTime.clone(), Arguments).await),
-
-		"model:open" => {
-			dev_log!("model", "model:open");
-
-			Some(ModelOpen(RunTime.clone(), Arguments).await)
-		},
-
-		"model:close" => {
-			dev_log!("model", "model:close");
-
-			Some(ModelClose(RunTime.clone(), Arguments).await)
-		},
-
-		"model:get" => {
-			dev_log!("model", "model:get");
-
-			Some(ModelGet(RunTime.clone(), Arguments).await)
-		},
-
-		"model:getAll" => {
-			dev_log!("model", "model:getAll");
-
-			Some(ModelGetAll(RunTime.clone()).await)
-		},
-
-		// relay open intent to Sky so Monaco loads the document
-		"text:open" | "workspace:openTextDocument" => {
-			let URIStr = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
-
-			if !URIStr.is_empty() {
-				let _ = ApplicationHandle.emit(
-					"sky://window/showTextDocument",
-					json!({ "uri": URIStr }),
-				);
-			}
-
-			Some(Ok(Value::Null))
-		},
-
-		"model:updateContent" => {
-			dev_log!("model", "model:updateContent");
-
-			Some(ModelUpdateContent(RunTime.clone(), Arguments).await)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

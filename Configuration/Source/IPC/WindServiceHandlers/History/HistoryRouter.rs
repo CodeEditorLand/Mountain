@@ -27,49 +27,19 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"history:goBack" => {
-			dev_log!("history", "history:goBack");
-
-			Some(HistoryGoBack(RunTime.clone()).await)
+	Backplane::Routes! {
+		Match: command,
+		Log: dev_log,
+		Channel: "history",
+		Rows: {
+			"history:goBack" => Some(HistoryGoBack(RunTime.clone()).await),
+			"history:goForward" => Some(HistoryGoForward(RunTime.clone()).await),
+			"history:canGoBack" => Some(HistoryCanGoBack(RunTime.clone()).await),
+			"history:canGoForward" => Some(HistoryCanGoForward(RunTime.clone()).await),
+			"history:push" => Some(HistoryPush(RunTime.clone(), Arguments).await),
+			"history:clear" => Some(HistoryClear(RunTime.clone()).await),
+			"history:getStack" => Some(HistoryGetStack(RunTime.clone()).await),
 		},
-
-		"history:goForward" => {
-			dev_log!("history", "history:goForward");
-
-			Some(HistoryGoForward(RunTime.clone()).await)
-		},
-
-		"history:canGoBack" => {
-			dev_log!("history", "history:canGoBack");
-
-			Some(HistoryCanGoBack(RunTime.clone()).await)
-		},
-
-		"history:canGoForward" => {
-			dev_log!("history", "history:canGoForward");
-
-			Some(HistoryCanGoForward(RunTime.clone()).await)
-		},
-
-		"history:push" => {
-			dev_log!("history", "history:push");
-
-			Some(HistoryPush(RunTime.clone(), Arguments).await)
-		},
-
-		"history:clear" => {
-			dev_log!("history", "history:clear");
-
-			Some(HistoryClear(RunTime.clone()).await)
-		},
-
-		"history:getStack" => {
-			dev_log!("history", "history:getStack");
-
-			Some(HistoryGetStack(RunTime.clone()).await)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

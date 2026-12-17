@@ -25,47 +25,49 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"output:create" => {
-			Some(OutputCreate(ApplicationHandle.clone(), Arguments).await)
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			"output:create" => {
+				Some(OutputCreate(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			"output:append" => {
+				dev_log!("output", "{}", command);
+
+				Some(OutputAppend(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			"output:appendLine" => {
+				dev_log!("output", "{}", command);
+
+				Some(OutputAppendLine(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			"output:clear" => {
+				dev_log!("output", "{}", command);
+
+				Some(OutputClear(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			"output:show" => {
+				dev_log!("output", "{}", command);
+
+				Some(OutputShow(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			"output:replace" => {
+				dev_log!("output", "{}", command);
+
+				Some(OutputReplace(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			"output:dispose" => {
+				dev_log!("output", "{}", command);
+
+				Some(OutputDispose(ApplicationHandle.clone(), Arguments).await)
+			},
 		},
-
-		"output:append" => {
-			dev_log!("output", "{}", command);
-
-			Some(OutputAppend(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		"output:appendLine" => {
-			dev_log!("output", "{}", command);
-
-			Some(OutputAppendLine(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		"output:clear" => {
-			dev_log!("output", "{}", command);
-
-			Some(OutputClear(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		"output:show" => {
-			dev_log!("output", "{}", command);
-
-			Some(OutputShow(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		"output:replace" => {
-			dev_log!("output", "{}", command);
-
-			Some(OutputReplace(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		"output:dispose" => {
-			dev_log!("output", "{}", command);
-
-			Some(OutputDispose(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

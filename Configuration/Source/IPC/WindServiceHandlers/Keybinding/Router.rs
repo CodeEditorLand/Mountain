@@ -26,43 +26,18 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"keybinding:add" => {
-			dev_log!("keybinding", "{}", command);
-
-			Some(KeybindingAdd(RunTime.clone(), Arguments).await)
+	Backplane::Routes! {
+		Match: command,
+		Log: dev_log,
+		Channel: "keybinding",
+		Rows: {
+			"keybinding:add" => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
+			"keybinding:remove" => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
+			"keybinding:lookup" => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
+			"keybinding:getAll" => Some(KeybindingGetAll(RunTime.clone()).await),
+			"keybinding:resolve" => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
+			"keybinding:evaluateWhen" => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
 		},
-
-		"keybinding:remove" => {
-			dev_log!("keybinding", "{}", command);
-
-			Some(KeybindingRemove(RunTime.clone(), Arguments).await)
-		},
-
-		"keybinding:lookup" => {
-			dev_log!("keybinding", "{}", command);
-
-			Some(KeybindingLookup(RunTime.clone(), Arguments).await)
-		},
-
-		"keybinding:getAll" => {
-			dev_log!("keybinding", "{}", command);
-
-			Some(KeybindingGetAll(RunTime.clone()).await)
-		},
-
-		"keybinding:resolve" => {
-			dev_log!("keybinding", "{}", command);
-
-			Some(KeybindingResolve(RunTime.clone(), Arguments).await)
-		},
-
-		"keybinding:evaluateWhen" => {
-			dev_log!("keybinding", "{}", command);
-
-			Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

@@ -33,125 +33,127 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		// Extension host starter
-		"extensionHostStarter:createExtensionHost" => {
-			dev_log!("exthost", "extensionHostStarter:createExtensionHost");
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			// Extension host starter
+			"extensionHostStarter:createExtensionHost" => {
+				dev_log!("exthost", "extensionHostStarter:createExtensionHost");
 
-			Some(ExtensionHostStarterCreate(Arguments).await)
-		},
+				Some(ExtensionHostStarterCreate(Arguments).await)
+			},
 
-		"extensionHostStarter:start" => {
-			dev_log!("exthost", "extensionHostStarter:start");
+			"extensionHostStarter:start" => {
+				dev_log!("exthost", "extensionHostStarter:start");
 
-			Some(ExtensionHostStarterStart(Arguments).await)
-		},
+				Some(ExtensionHostStarterStart(Arguments).await)
+			},
 
-		"extensionHostStarter:kill" => {
-			dev_log!("exthost", "extensionHostStarter:kill");
+			"extensionHostStarter:kill" => {
+				dev_log!("exthost", "extensionHostStarter:kill");
 
-			Some(ExtensionHostStarterKill(Arguments).await)
-		},
+				Some(ExtensionHostStarterKill(Arguments).await)
+			},
 
-		"extensionHostStarter:getExitInfo" => {
-			dev_log!("exthost", "extensionHostStarter:getExitInfo");
+			"extensionHostStarter:getExitInfo" => {
+				dev_log!("exthost", "extensionHostStarter:getExitInfo");
 
-			Some(ExtensionHostStarterGetExitInfo(Arguments).await)
-		},
+				Some(ExtensionHostStarterGetExitInfo(Arguments).await)
+			},
 
-		"extensionHostStarter:waitForExit" => {
-			dev_log!("exthost", "extensionHostStarter:waitForExit");
+			"extensionHostStarter:waitForExit" => {
+				dev_log!("exthost", "extensionHostStarter:waitForExit");
 
-			Some(ExtensionHostStarterWaitForExit(Arguments).await)
-		},
+				Some(ExtensionHostStarterWaitForExit(Arguments).await)
+			},
 
-		// Extension host message relay
-		"cocoon:extensionHostMessage" => {
-			dev_log!("exthost", "cocoon:extensionHostMessage");
+			// Extension host message relay
+			"cocoon:extensionHostMessage" => {
+				dev_log!("exthost", "cocoon:extensionHostMessage");
 
-			Some(
-				CocoonExtensionHostMessage(
-					ApplicationHandle.clone(),
-					Arguments,
+				Some(
+					CocoonExtensionHostMessage(
+						ApplicationHandle.clone(),
+						Arguments,
+					)
+					.await,
 				)
-				.await,
-			)
-		},
+			},
 
-		// Extension host debug service
-		"extensionhostdebugservice:reload" => {
-			dev_log!("exthost", "extensionhostdebugservice:reload");
+			// Extension host debug service
+			"extensionhostdebugservice:reload" => {
+				dev_log!("exthost", "extensionhostdebugservice:reload");
 
-			Some(ExtensionHostDebugReload(ApplicationHandle.clone()).await)
-		},
+				Some(ExtensionHostDebugReload(ApplicationHandle.clone()).await)
+			},
 
-		"extensionhostdebugservice:close" => {
-			dev_log!("exthost", "extensionhostdebugservice:close");
+			"extensionhostdebugservice:close" => {
+				dev_log!("exthost", "extensionhostdebugservice:close");
 
-			Some(ExtensionHostDebugClose(ApplicationHandle.clone()).await)
-		},
+				Some(ExtensionHostDebugClose(ApplicationHandle.clone()).await)
+			},
 
-		"extensionhostdebugservice:attachSession" => {
-			let SessionID = arg_string(&Arguments, 0);
+			"extensionhostdebugservice:attachSession" => {
+				let SessionID = arg_string(&Arguments, 0);
 
-			let Port = arg_u64(&Arguments, 1);
+				let Port = arg_u64(&Arguments, 1);
 
-			let SubID = arg_string_or(&Arguments, 2, "cocoon-main");
+				let SubID = arg_string_or(&Arguments, 2, "cocoon-main");
 
-			dev_log!(
-				"exthost",
-				"extensionhostdebugservice:attachSession id={} port={} sub={}",
-				SessionID,
-				Port,
-				SubID
-			);
+				dev_log!(
+					"exthost",
+					"extensionhostdebugservice:attachSession id={} port={} sub={}",
+					SessionID,
+					Port,
+					SubID
+				);
 
-			if !SessionID.is_empty() {
-				let AlreadyRegistered = RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Debug
-					.GetDebugSession(&SessionID)
-					.is_some();
+				if !SessionID.is_empty() {
+					let AlreadyRegistered = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.GetDebugSession(&SessionID)
+						.is_some();
 
-				if !AlreadyRegistered {
-					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
-						crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
-							SessionID:SessionID.clone(),
-							DebugType:"unknown".to_string(),
-							SideCarIdentifier:SubID,
-							StdinSender:None,
-							ChildPID:None,
-						},
-					);
+					if !AlreadyRegistered {
+						let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
+							crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
+								SessionID:SessionID.clone(),
+								DebugType:"unknown".to_string(),
+								SideCarIdentifier:SubID,
+								StdinSender:None,
+								ChildPID:None,
+							},
+						);
+					}
 				}
-			}
 
-			Some(Ok(Value::Null))
+				Some(Ok(Value::Null))
+			},
+
+			"extensionhostdebugservice:terminateSession" => {
+				let SessionID = arg_string(&Arguments, 0);
+
+				dev_log!(
+					"exthost",
+					"extensionhostdebugservice:terminateSession id={}",
+					SessionID
+				);
+
+				if !SessionID.is_empty() {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Debug
+						.UnregisterDebugSession(&SessionID);
+				}
+
+				Some(Ok(Value::Null))
+			},
 		},
-
-		"extensionhostdebugservice:terminateSession" => {
-			let SessionID = arg_string(&Arguments, 0);
-
-			dev_log!(
-				"exthost",
-				"extensionhostdebugservice:terminateSession id={}",
-				SessionID
-			);
-
-			if !SessionID.is_empty() {
-				RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Debug
-					.UnregisterDebugSession(&SessionID);
-			}
-
-			Some(Ok(Value::Null))
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

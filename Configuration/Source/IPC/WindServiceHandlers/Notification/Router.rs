@@ -20,43 +20,28 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"notification:show" => {
-			dev_log!("notification", "{}", command);
-
-			Some(NotificationShow(ApplicationHandle.clone(), Arguments).await)
-		},
-
-		"notification:showProgress" => {
-			dev_log!("notification", "{}", command);
-
-			Some(
+	Backplane::Routes! {
+		Match: command,
+		Log: dev_log,
+		Channel: "notification",
+		Rows: {
+			"notification:show" => Some(NotificationShow(ApplicationHandle.clone(), Arguments).await),
+			"notification:showProgress" => Some(
 				NotificationShowProgress(ApplicationHandle.clone(), Arguments)
 					.await,
-			)
-		},
-
-		"notification:updateProgress" => {
-			dev_log!("notification", "{}", command);
-
-			Some(
+			),
+			"notification:updateProgress" => Some(
 				NotificationUpdateProgress(
 					ApplicationHandle.clone(),
 					Arguments,
 				)
 				.await,
-			)
-		},
-
-		"notification:endProgress" => {
-			dev_log!("notification", "{}", command);
-
-			Some(
+			),
+			"notification:endProgress" => Some(
 				NotificationEndProgress(ApplicationHandle.clone(), Arguments)
 					.await,
-			)
+			),
 		},
-
-		_ => None,
+		Fallback: None,
 	}
 }
