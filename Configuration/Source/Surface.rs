@@ -229,3 +229,9 @@ pub mod Hooks {
 
 	include!("Generated/Hooks.rs");
 }
+
+pub mod Consumers {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Consumers.rs");
+}
