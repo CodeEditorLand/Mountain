@@ -4,13 +4,13 @@
 //!
 //! TLS certificate management for HTTPS services: an ECDSA P-256 root CA
 //! (private key in the OS keyring, certificate cached) signs per-hostname server
-//! certificates cached in `BBTreeMap`, with `initialize_ca`, `get_server_cert`,
-//! `get_ca_cert_pem`, expiry-based renewal and `rustls::ServerConfig` building.
+//! certificates cached in `BBTreeMap`, with `InitializeCA`, `GetServerCert`,
+//! `GetCACertPEM`, expiry-based renewal and `rustls::ServerConfig` building.
 //!
 //! ## What it refuses
 //!
 //! - Keyring, key-generation or parsing failures: `anyhow::Error`; private keys
-//!   are never logged or exposed; `get_ca_cert_pem` is `None` before init.
+//!   are never logged or exposed; `GetCACertPEM` is `None` before init.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -137,12 +137,12 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
+	/// cert_manager.InitializeCA().await?;
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn initialize_ca(&mut self) -> Result<()> {
-		match self.load_ca_from_keyring()? {
+	pub async fn InitializeCA(&mut self) -> Result<()> {
+		match self.LoadCAFromKeyring()? {
 			Some((cert, key)) => {
 				dev_log!("security", "loading CA certificate from keyring");
 
@@ -159,10 +159,10 @@ impl CertificateManager {
 					"CA certificate not found in keyring, generating new CA"
 				);
 
-				let (cert, key) = self.generate_ca_cert()?;
+				let (cert, key) = self.GenerateCACert()?;
 
 				// Store in keyring
-				self.save_ca_to_keyring(&cert, &key)?;
+				self.SaveCAToKeyring(&cert, &key)?;
 
 				self.ca_cert = Some(cert.clone());
 
@@ -185,7 +185,7 @@ impl CertificateManager {
 	/// - Allows keyCertSign and CRLSign key usage
 	/// - Valid for 10 years
 	/// - Includes proper extensions for CA functionality
-	fn generate_ca_cert(&self) -> Result<(Vec<u8>, Vec<u8>)> {
+	fn GenerateCACert(&self) -> Result<(Vec<u8>, Vec<u8>)> {
 		dev_log!("security", "generating new CA certificate");
 
 		// NOTE: Using rcgen CertificateParams::default() which provides working
@@ -259,13 +259,13 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
+	/// cert_manager.InitializeCA().await?;
 	/// let server_config =
-	/// 	cert_manager.get_server_cert("code.editor.land").await?;
+	/// 	cert_manager.GetServerCert("code.editor.land").await?;
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn get_server_cert(
+	pub async fn GetServerCert(
 		&self,
 
 		hostname:&str,
@@ -279,7 +279,7 @@ impl CertificateManager {
 			match Cached {
 				Some((CertPem, ServerConfig)) => {
 					// Check if certificate is still valid
-					if !self.should_renew(&CertPem) {
+					if !self.ShouldRenew(&CertPem) {
 						dev_log!(
 							"security",
 							"using cached server certificate for {}",
@@ -297,7 +297,7 @@ impl CertificateManager {
 		// Generate or renew certificate
 		dev_log!("security", "generating server certificate for {}", hostname);
 
-		let cert_data = self.generate_server_cert(hostname)?;
+		let cert_data = self.GenerateServerCert(hostname)?;
 
 		// Cache the certificate
 		{
@@ -316,7 +316,7 @@ impl CertificateManager {
 	/// - Subject Alternative Names: DNS hostname, 127.0.0.1, ::1
 	/// - Valid for 1 year with automatic renewal
 	/// - Server authentication EKUs
-	fn generate_server_cert(&self, hostname:&str) -> Result<ServerCertData> {
+	fn GenerateServerCert(&self, hostname:&str) -> Result<ServerCertData> {
 		// Build server certificate
 		let mut params = rcgen::CertificateParams::default();
 
@@ -421,7 +421,7 @@ impl CertificateManager {
 
 		// Calculate certificate info - use cloned DER bytes
 		let info =
-			self.extract_cert_info(&cert_der_for_info, hostname, true)?;
+			self.ExtractCertInfo(&cert_der_for_info, hostname, true)?;
 
 		let valid_until =
 			Utc::now() + chrono::Duration::days(Self::ServerValidityDays);
@@ -445,7 +445,7 @@ impl CertificateManager {
 	/// Load CA certificate and key from keyring
 	///
 	/// Returns Some((cert_pem, key_pem)) if found, None otherwise.
-	fn load_ca_from_keyring(&self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
+	fn LoadCAFromKeyring(&self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
@@ -483,7 +483,7 @@ impl CertificateManager {
 	}
 
 	/// Save CA certificate and key to keyring
-	fn save_ca_to_keyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
+	fn SaveCAToKeyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
@@ -524,9 +524,9 @@ impl CertificateManager {
 	///
 	/// Returns true if the certificate is expiring within
 	/// RenewalThresholdDays.
-	pub fn should_renew(&self, cert_pem:&[u8]) -> bool {
-		match self.check_cert_validity(cert_pem) {
-			Ok(result) => result.should_renew,
+	pub fn ShouldRenew(&self, cert_pem:&[u8]) -> bool {
+		match self.CheckCertValidity(cert_pem) {
+			Ok(result) => result.ShouldRenew,
 
 			Err(_) => {
 				// If we can't parse validity, err on the side of renewal
@@ -553,19 +553,19 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
-	/// cert_manager.renew_certificate("code.editor.land").await?;
+	/// cert_manager.InitializeCA().await?;
+	/// cert_manager.RenewCertificate("code.editor.land").await?;
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn renew_certificate(&mut self, hostname:&str) -> Result<()> {
+	pub async fn RenewCertificate(&mut self, hostname:&str) -> Result<()> {
 		dev_log!("security", "forcing renewal of certificate for {}", hostname);
 
 		// Remove from cache
 		self.server_certs.remove(hostname);
 
 		// Generate new certificate
-		let cert_data = self.generate_server_cert(hostname)?;
+		let cert_data = self.GenerateServerCert(hostname)?;
 
 		// Cache the new certificate
 		let _ = self.server_certs.insert(hostname.to_string(), cert_data);
@@ -577,7 +577,7 @@ impl CertificateManager {
 
 	/// Build a ServerConfig for a specific hostname
 	///
-	/// This is a convenience wrapper around get_server_cert().
+	/// This is a convenience wrapper around GetServerCert().
 	///
 	/// # Arguments
 	///
@@ -589,18 +589,18 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
+	/// cert_manager.InitializeCA().await?;
 	/// let server_config =
-	/// 	cert_manager.build_server_config("code.editor.land").await?;
+	/// 	cert_manager.BuildServerConfig("code.editor.land").await?;
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn build_server_config(
+	pub async fn BuildServerConfig(
 		&self,
 
 		hostname:&str,
 	) -> Result<Arc<ServerConfig>> {
-		self.get_server_cert(hostname).await
+		self.GetServerCert(hostname).await
 	}
 
 	/// Get the CA certificate in PEM format
@@ -618,13 +618,13 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
-	/// let ca_cert = cert_manager.get_ca_cert_pem().unwrap();
+	/// cert_manager.InitializeCA().await?;
+	/// let ca_cert = cert_manager.GetCACertPEM().unwrap();
 	/// println!("CA Certificate:\n{}", String::from_utf8_lossy(&ca_cert));
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub fn get_ca_cert_pem(&self) -> Option<Vec<u8>> { self.ca_cert.clone() }
+	pub fn GetCACertPEM(&self) -> Option<Vec<u8>> { self.ca_cert.clone() }
 
 	/// Get information about a server certificate
 	///
@@ -642,14 +642,14 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
-	/// cert_manager.get_server_cert("code.editor.land").await?;
-	/// let info = cert_manager.get_server_cert_info("code.editor.land").unwrap();
+	/// cert_manager.InitializeCA().await?;
+	/// cert_manager.GetServerCert("code.editor.land").await?;
+	/// let info = cert_manager.GetServerCertInfo("code.editor.land").unwrap();
 	/// println!("Certificate valid until: {}", info.valid_until);
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub fn get_server_cert_info(
+	pub fn GetServerCertInfo(
 		&self,
 
 		hostname:&str,
@@ -669,17 +669,17 @@ impl CertificateManager {
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
-	/// cert_manager.initialize_ca().await?;
-	/// cert_manager.get_server_cert("code.editor.land").await?;
-	/// cert_manager.get_server_cert("api.editor.land").await?;
-	/// let all_certs = cert_manager.get_all_certs();
+	/// cert_manager.InitializeCA().await?;
+	/// cert_manager.GetServerCert("code.editor.land").await?;
+	/// cert_manager.GetServerCert("api.editor.land").await?;
+	/// let all_certs = cert_manager.GetAllCerts();
 	/// for (hostname, info) in all_certs {
 	/// 	println!("{}: valid until {}", hostname, info.valid_until);
 	/// }
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub fn get_all_certs(&self) -> HashMap<String, CertificateInfo> {
+	pub fn GetAllCerts(&self) -> HashMap<String, CertificateInfo> {
 		self.server_certs
 			.range_cloned::<String, _>(..)
 			.map(|(K, V)| (K, V.info))
@@ -687,7 +687,7 @@ impl CertificateManager {
 	}
 
 	/// Convert DER certificate to PEM format
-	fn cert_der_to_pem(der:&[u8]) -> Result<Vec<u8>> {
+	fn CertDERToPEM(der:&[u8]) -> Result<Vec<u8>> {
 		let pem = pem::Pem::new("CERTIFICATE".to_string(), der.to_vec());
 
 		let pem_str = pem::encode(&pem);
@@ -696,7 +696,7 @@ impl CertificateManager {
 	}
 
 	/// Convert DER private key to PEM format
-	fn private_key_der_to_pem(der:&[u8]) -> Result<Vec<u8>> {
+	fn PrivateKeyDERToPEM(der:&[u8]) -> Result<Vec<u8>> {
 		let pem = pem::Pem::new("PRIVATE KEY".to_string(), der.to_vec());
 
 		let pem_str = pem::encode(&pem);
@@ -705,7 +705,7 @@ impl CertificateManager {
 	}
 
 	/// Convert PEM to DER
-	fn pem_to_der(pem:&[u8], label:&str) -> Result<Vec<u8>> {
+	fn PEMToDER(pem:&[u8], label:&str) -> Result<Vec<u8>> {
 		let pem_str = String::from_utf8(pem.to_vec())
 			.map_err(|e| anyhow::anyhow!("Invalid PEM UTF-8: {}", e))?;
 
@@ -724,7 +724,7 @@ impl CertificateManager {
 	}
 
 	/// Extract certificate information from DER data
-	fn extract_cert_info(
+	fn ExtractCertInfo(
 		&self,
 
 		cert_der:&[u8],
@@ -787,19 +787,19 @@ impl CertificateManager {
 	}
 
 	/// Check certificate validity and renewal status
-	fn check_cert_validity(
+	fn CheckCertValidity(
 		&self,
 
 		cert_pem:&[u8],
 	) -> Result<CertValidityResult> {
-		let cert_der = Self::pem_to_der(cert_pem, "CERTIFICATE")?;
+		let cert_der = Self::PEMToDER(cert_pem, "CERTIFICATE")?;
 
 		let cert = x509_parser::parse_x509_certificate(&cert_der)
 			.map_err(|e| anyhow::anyhow!("Failed to parse certificate: {}", e))?
 			.1;
 
 		let not_after_chrono =
-			Self::parse_not_after(&cert.validity().not_after)?;
+			Self::ParseNotAfter(&cert.validity().not_after)?;
 
 		let now = chrono::Utc::now();
 
@@ -807,23 +807,23 @@ impl CertificateManager {
 
 		let days_until_expiry = (not_after_chrono - now).num_days();
 
-		let should_renew = days_until_expiry <= Self::RenewalThresholdDays;
+		let ShouldRenew = days_until_expiry <= Self::RenewalThresholdDays;
 
 		Ok(CertValidityResult {
 			is_valid,
 			days_until_expiry,
-			should_renew,
+			ShouldRenew,
 			not_after:not_after_chrono,
 		})
 	}
 
 	/// Parse X.509 not_after time to chrono DateTime
-	fn parse_not_after(
+	fn ParseNotAfter(
 		not_after:&x509_parser::time::ASN1Time,
 	) -> Result<DateTime<Utc>> {
 		// Convert from string representation using x509_parser ASN1Time
 		let timestamp =
-			Self::not_as_unix_timestamp(not_after).ok_or_else(|| {
+			Self::NotAsUnixTimestamp(not_after).ok_or_else(|| {
 				anyhow::anyhow!("Failed to convert not_after to timestamp")
 			})?;
 
@@ -833,7 +833,7 @@ impl CertificateManager {
 	}
 
 	/// Helper function to convert ASN1Time to Unix timestamp
-	fn not_as_unix_timestamp(
+	fn NotAsUnixTimestamp(
 		not_after:&x509_parser::time::ASN1Time,
 	) -> Option<i64> {
 		// Try to use the to_unix() method if available
@@ -872,7 +872,7 @@ struct CertValidityResult {
 	days_until_expiry:i64,
 
 	/// Whether renewal is recommended
-	should_renew:bool,
+	ShouldRenew:bool,
 
 	/// Certificate expiry time
 	not_after:DateTime<Utc>,
@@ -887,7 +887,7 @@ mod Test {
 	fn test_pem_encoding() {
 		let test_data = b"test certificate data";
 
-		let pem = CertificateManager::cert_der_to_pem(test_data).unwrap();
+		let pem = CertificateManager::CertDERToPEM(test_data).unwrap();
 
 		assert!(
 			String::from_utf8_lossy(&pem)
@@ -899,7 +899,7 @@ mod Test {
 		);
 
 		let recovered =
-			CertificateManager::pem_to_der(&pem, "CERTIFICATE").unwrap();
+			CertificateManager::PEMToDER(&pem, "CERTIFICATE").unwrap();
 
 		assert_eq!(recovered, test_data);
 	}
@@ -909,7 +909,7 @@ mod Test {
 		let test_data = b"test private key data";
 
 		let pem =
-			CertificateManager::private_key_der_to_pem(test_data).unwrap();
+			CertificateManager::PrivateKeyDERToPEM(test_data).unwrap();
 
 		assert!(
 			String::from_utf8_lossy(&pem)
@@ -921,7 +921,7 @@ mod Test {
 		);
 
 		let recovered =
-			CertificateManager::pem_to_der(&pem, "PRIVATE KEY").unwrap();
+			CertificateManager::PEMToDER(&pem, "PRIVATE KEY").unwrap();
 
 		assert_eq!(recovered, test_data);
 	}

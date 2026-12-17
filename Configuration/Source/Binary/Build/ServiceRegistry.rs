@@ -467,7 +467,7 @@ impl ServiceRegistry {
 			})
 			.ok()?;
 
-		manager.build_server_config(name).await.ok()
+		manager.BuildServerConfig(name).await.ok()
 	}
 
 	/// Check if a service uses TLS
