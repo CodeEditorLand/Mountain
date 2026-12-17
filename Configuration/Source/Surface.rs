@@ -235,3 +235,9 @@ pub mod Consumers {
 
 	include!("Generated/Consumers.rs");
 }
+
+pub mod Schemas {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Schemas.rs");
+}

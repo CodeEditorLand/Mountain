@@ -73,8 +73,8 @@ use Model::{
 };
 use Registry::{
 	EmitCommandRegistry, EmitConditionRegistry, EmitConsumerRegistry,
-	EmitEventRegistry, EmitMinedRegistry, EmitRouteRegistration, EmitTerminals,
-	SettleRegistries,
+	EmitEventRegistry, EmitMinedRegistry, EmitRouteRegistration, EmitSchemaRegistry,
+	EmitTerminals, SettleRegistries,
 };
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
@@ -118,6 +118,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitMinedRegistry(&mut Directives)?;
 
 	EmitConsumerRegistry(&mut Directives)?;
+
+	EmitSchemaRegistry(&mut Directives)?;
 
 	SettleRegistries(&mut Directives)?;
 
