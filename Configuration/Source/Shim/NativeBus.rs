@@ -292,13 +292,10 @@ async fn handle_terminal(
 ) -> Result<Value, String> {
 	match method {
 		"terminal:write" => {
-			let pty_id = params
-				.get("id")
-				.and_then(|v| v.as_u64())
+			let pty_id = M!(params |> Key("id") |> Numbered)
 				.ok_or("terminal:write missing id")?;
 
-			let data =
-				params.get("data").and_then(|v| v.as_str()).unwrap_or("");
+			let data = M!(Texted(params, "data", ""));
 
 			dev_log!(
 				"nativebus",
@@ -320,16 +317,12 @@ async fn handle_terminal(
 		},
 
 		"terminal:resize" => {
-			let pty_id = params
-				.get("id")
-				.and_then(|v| v.as_u64())
+			let pty_id = M!(params |> Key("id") |> Numbered)
 				.ok_or("terminal:resize missing id")?;
 
-			let cols = params.get("cols").and_then(|v| v.as_u64()).unwrap_or(80)
-				as u16;
+			let cols = M!(params |> Key("cols") |> Numbered |> Or(80)) as u16;
 
-			let rows = params.get("rows").and_then(|v| v.as_u64()).unwrap_or(24)
-				as u16;
+			let rows = M!(params |> Key("rows") |> Numbered |> Or(24)) as u16;
 
 			// Clamp to ≥ 1 - portable-pty crashes on 0x0
 			let cols = if cols == 0 { 1 } else { cols };
