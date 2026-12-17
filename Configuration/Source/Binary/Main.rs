@@ -1,13 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments
-)]
-
 //! # Mountain::Binary::Main: application orchestration
 //!
 //! ## What this is
@@ -25,6 +15,16 @@
 //!   surfaces.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments
+)]
 
 /// Main application entry point.
 ///
