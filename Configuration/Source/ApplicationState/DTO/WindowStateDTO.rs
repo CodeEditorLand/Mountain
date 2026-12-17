@@ -12,13 +12,13 @@
 use serde::{Deserialize, Serialize};
 
 /// Minimum allowed zoom level
-const MIN_ZOOM_LEVEL:f64 = -20.0;
+const MinZoomLevel:f64 = -20.0;
 
 /// Maximum allowed zoom level
-const MAX_ZOOM_LEVEL:f64 = 20.0;
+const MaxZoomLevel:f64 = 20.0;
 
 /// Default zoom level
-const DEFAULT_ZOOM_LEVEL:f64 = 0.0;
+const DefaultZoom:f64 = 0.0;
 
 /// Holds information about the state of the main application window, such as
 /// whether it is focused or fullscreen, and its current zoom level.
@@ -54,10 +54,10 @@ impl WindowStateDTO {
 		ZoomLevel:f64,
 	) -> Result<Self, String> {
 		// Validate zoom level range
-		if ZoomLevel < MIN_ZOOM_LEVEL || ZoomLevel > MAX_ZOOM_LEVEL {
+		if ZoomLevel < MinZoomLevel || ZoomLevel > MaxZoomLevel {
 			return Err(format!(
 				"Zoom level must be between {} and {}, got {}",
-				MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL, ZoomLevel
+				MinZoomLevel, MaxZoomLevel, ZoomLevel
 			));
 		}
 
@@ -70,10 +70,10 @@ impl WindowStateDTO {
 	/// # Returns
 	/// Result indicating success or error if out of range
 	pub fn SetZoomLevel(&mut self, ZoomLevel:f64) -> Result<(), String> {
-		if ZoomLevel < MIN_ZOOM_LEVEL || ZoomLevel > MAX_ZOOM_LEVEL {
+		if ZoomLevel < MinZoomLevel || ZoomLevel > MaxZoomLevel {
 			return Err(format!(
 				"Zoom level must be between {} and {}, got {}",
-				MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL, ZoomLevel
+				MinZoomLevel, MaxZoomLevel, ZoomLevel
 			));
 		}
 
@@ -105,11 +105,11 @@ impl WindowStateDTO {
 	}
 
 	/// Resets the zoom level to default.
-	pub fn ResetZoom(&mut self) { self.ZoomLevel = DEFAULT_ZOOM_LEVEL; }
+	pub fn ResetZoom(&mut self) { self.ZoomLevel = DefaultZoom; }
 
 	/// Gets the current zoom level as a percentage.
 	/// A zoom level of 0 corresponds to 100%.
 	pub fn GetZoomPercent(&self) -> f64 { 100.0 + (self.ZoomLevel * 10.0) }
 }
 
-fn DefaultZoomLevel() -> f64 { DEFAULT_ZOOM_LEVEL }
+fn DefaultZoomLevel() -> f64 { DefaultZoom }

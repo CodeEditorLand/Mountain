@@ -14,15 +14,15 @@
 use serde::{Deserialize, Serialize};
 
 /// Maximum channel name length
-const MAX_CHANNEL_NAME_LENGTH:usize = 128;
+const MaxChannelNameLength:usize = 128;
 
 /// Maximum language identifier length
-const MAX_LANGUAGE_ID_LENGTH:usize = 128;
+const MaxLanguageIDLength:usize = 128;
 
 /// Maximum buffer size per channel (prevents memory exhaustion)
 /// Set to 10MB to prevent unbounded memory growth from excessive output
 /// accumulation.
-const MAX_BUFFER_SIZE:usize = 10_000_000;
+const MaxBufferSize:usize = 10_000_000;
 
 /// the complete state of a single output channel, including its
 /// buffered content and visibility status.
@@ -58,21 +58,21 @@ impl OutputChannelStateDTO {
 		LanguageIdentifier:Option<String>,
 	) -> Result<Self, String> {
 		// Validate name length
-		if Name.len() > MAX_CHANNEL_NAME_LENGTH {
+		if Name.len() > MaxChannelNameLength {
 			return Err(format!(
 				"Channel name exceeds maximum length of {} bytes",
-				MAX_CHANNEL_NAME_LENGTH
+				MaxChannelNameLength
 			));
 		}
 
 		// Validate language identifier length
 		match &LanguageIdentifier {
 			Some(LangID) => {
-				if LangID.len() > MAX_LANGUAGE_ID_LENGTH {
+				if LangID.len() > MaxLanguageIDLength {
 					return Err(format!(
 						"Language identifier exceeds maximum length of {} \
 						 bytes",
-						MAX_LANGUAGE_ID_LENGTH
+						MaxLanguageIDLength
 					));
 				}
 			},
@@ -96,10 +96,10 @@ impl OutputChannelStateDTO {
 	pub fn Append(&mut self, Content:&str) -> Result<(), String> {
 		let NewSize = self.Buffer.len() + Content.len();
 
-		if NewSize > MAX_BUFFER_SIZE {
+		if NewSize > MaxBufferSize {
 			return Err(format!(
 				"Buffer would exceed maximum size of {} bytes",
-				MAX_BUFFER_SIZE
+				MaxBufferSize
 			));
 		}
 
@@ -129,7 +129,7 @@ impl OutputChannelStateDTO {
 
 /// Formats a byte count into a human-readable string.
 fn FormatBytes(Bytes:usize) -> String {
-	const UNITS:&[&str] = &["B", "KB", "MB", "GB"];
+	const Units:&[&str] = &["B", "KB", "MB", "GB"];
 
 	if Bytes == 0 {
 		return "0 B".to_string();
@@ -139,11 +139,11 @@ fn FormatBytes(Bytes:usize) -> String {
 
 	let mut MutIndex = 0usize;
 
-	while Size >= 1024.0 && MutIndex < UNITS.len() - 1 {
+	while Size >= 1024.0 && MutIndex < Units.len() - 1 {
 		Size /= 1024.0;
 
 		MutIndex += 1;
 	}
 
-	format!("{:.2} {}", Size, UNITS[MutIndex])
+	format!("{:.2} {}", Size, Units[MutIndex])
 }

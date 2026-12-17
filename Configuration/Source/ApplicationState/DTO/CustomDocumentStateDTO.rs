@@ -18,13 +18,13 @@ use url::Url;
 use CommonLibrary::Utility::URLSerializationHelper;
 
 /// Maximum length for ViewType string to prevent allocation attacks
-const MAX_VIEW_TYPE_LENGTH:usize = 256;
+const MaxViewTypeLength:usize = 256;
 
 /// Maximum length for SideCarIdentifier string
-const MAX_SIDECAR_IDENTIFIER_LENGTH:usize = 128;
+const MaxSidecarIdentifierLength:usize = 128;
 
 /// Maximum number of edits to track per document
-const MAX_EDITS_PER_DOCUMENT:usize = 1000;
+const MaxEditsPerDocument:usize = 1000;
 
 /// A struct that holds the state for a document being handled by a custom
 /// editor. This is stored in `ApplicationState` to track the lifecycle of
@@ -77,18 +77,18 @@ impl CustomDocumentStateDTO {
 		IsEditable:bool,
 	) -> Result<Self, String> {
 		// Validate ViewType length
-		if ViewType.len() > MAX_VIEW_TYPE_LENGTH {
+		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-				MAX_VIEW_TYPE_LENGTH
+				MaxViewTypeLength
 			));
 		}
 
 		// Validate SideCarIdentifier length
-		if SideCarIdentifier.len() > MAX_SIDECAR_IDENTIFIER_LENGTH {
+		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
-				MAX_SIDECAR_IDENTIFIER_LENGTH
+				MaxSidecarIdentifierLength
 			));
 		}
 
@@ -120,10 +120,10 @@ impl CustomDocumentStateDTO {
 
 		EditData:serde_json::Value,
 	) -> Result<(), String> {
-		if self.Edits.len() >= MAX_EDITS_PER_DOCUMENT {
+		if self.Edits.len() >= MaxEditsPerDocument {
 			return Err(format!(
 				"Maximum edit limit of {} reached for document",
-				MAX_EDITS_PER_DOCUMENT
+				MaxEditsPerDocument
 			));
 		}
 
