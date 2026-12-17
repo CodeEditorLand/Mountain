@@ -299,37 +299,37 @@ macro_rules! forward_to_cocoon {
 // dev override is needed without a rebuild, the `tier_runtime!` macro
 // below picks up the process env var first so a single shell export
 // (`export TierStorage=Node`) flips routing immediately.
-const TIER_TERMINAL:&str = env!("TierTerminal", "Mountain");
+const TierTerminal:&str = env!("TierTerminal", "Mountain");
 
-const TIER_SCM:&str = env!("TierSCM", "Mountain");
+const TierSCM:&str = env!("TierSCM", "Mountain");
 
-const TIER_DEBUG:&str = env!("TierDebug", "Mountain");
+const TierDebug:&str = env!("TierDebug", "Mountain");
 
-const TIER_LANGUAGE_FEATURES:&str = env!("TierLanguageFeatures", "Mountain");
+const TierLanguageFeatures:&str = env!("TierLanguageFeatures", "Mountain");
 
-const TIER_SEARCH:&str = env!("TierSearch", "Mountain");
+const TierSearch:&str = env!("TierSearch", "Mountain");
 
-const TIER_OUTPUT_CHANNEL:&str = env!("TierOutputChannel", "Mountain");
+const TierOutputChannel:&str = env!("TierOutputChannel", "Mountain");
 
-const TIER_NATIVE_HOST:&str = env!("TierNativeHost", "Mountain");
+const TierNativeHost:&str = env!("TierNativeHost", "Mountain");
 
-const TIER_TREE_VIEW:&str = env!("TierTreeView", "Mountain");
+const TierTreeView:&str = env!("TierTreeView", "Mountain");
 
-const TIER_STORAGE:&str = env!("TierStorage", "Mountain");
+const TierStorage:&str = env!("TierStorage", "Mountain");
 
-const TIER_MODEL:&str = env!("TierModel", "Mountain");
+const TierModel:&str = env!("TierModel", "Mountain");
 
 // Split from TierModel so `TierModel=Node` does not route raw file I/O
 // (open/read/write/delete/stat) to Cocoon, which has no disk provider.
-const TIER_FILE_SYSTEM:&str = env!("TierFileSystem", "Mountain");
+const TierFileSystem:&str = env!("TierFileSystem", "Mountain");
 
-const TIER_TASKS:&str = env!("TierTasks", "Node");
+const TierTasks:&str = env!("TierTasks", "Node");
 
-const TIER_AUTH:&str = env!("TierAuth", "Node");
+const TierAuth:&str = env!("TierAuth", "Node");
 
-const TIER_ENCRYPTION:&str = env!("TierEncryption", "Mountain");
+const TierEncryption:&str = env!("TierEncryption", "Mountain");
 
-const TIER_WEBSOCKET:&str = env!("TierWebSocket", "Disabled");
+const TierWebSocket:&str = env!("TierWebSocket", "Disabled");
 
 /// Resolved routing tier for a subsystem prefix (Routing-Schema.md
 /// "Tier resolution" table).
@@ -614,7 +614,7 @@ pub async fn mountain_ipc_invoke(
 			// family gate forwards them instead of swallowing the ack.
 			"storage:onDidChangeItems" | "storage:logStorage"
 			| "storage:isUsed" | "storage:close"
-				if !tier_routes_to_node(TIER_STORAGE, "TierStorage") => {
+				if !tier_routes_to_node(TierStorage, "TierStorage") => {
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge
 				// receives storage events for reactive consumers.
@@ -631,9 +631,9 @@ pub async fn mountain_ipc_invoke(
 
 				use std::sync::atomic::{AtomicU64, Ordering as AO};
 
-				static MENUBAR_CALLS_FAST:AtomicU64 = AtomicU64::new(0);
+				static MenubarCallsFast:AtomicU64 = AtomicU64::new(0);
 
-				let N = MENUBAR_CALLS_FAST.fetch_add(1, AO::Relaxed) + 1;
+				let N = MenubarCallsFast.fetch_add(1, AO::Relaxed) + 1;
 
 				match (N == 1) || (N % 100 == 0) {
 					true => dev_log!("menubar", "menubar:updateMenubar (fast-path call #{})", N),
@@ -805,7 +805,7 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("terminal:")
 				|| command.starts_with("localPty:"))
 
-				&& tier_routes_to_node(TIER_TERMINAL, "TierTerminal") =>
+				&& tier_routes_to_node(TierTerminal, "TierTerminal") =>
 			{
 				forward_to_cocoon!("terminal", command, Arguments)
 			},
@@ -813,7 +813,7 @@ pub async fn mountain_ipc_invoke(
 			_ if command.starts_with("output:")
 
 				&& tier_routes_to_node(
-					TIER_OUTPUT_CHANNEL,
+					TierOutputChannel,
 
 					"TierOutputChannel",
 				) =>
@@ -823,7 +823,7 @@ pub async fn mountain_ipc_invoke(
 
 			_ if command.starts_with("search:")
 
-				&& tier_routes_to_node(TIER_SEARCH, "TierSearch") =>
+				&& tier_routes_to_node(TierSearch, "TierSearch") =>
 			{
 				forward_to_cocoon!("search", command, Arguments)
 			},
@@ -831,7 +831,7 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("tree:")
 				|| command.starts_with("tree."))
 
-				&& tier_routes_to_node(TIER_TREE_VIEW, "TierTreeView") =>
+				&& tier_routes_to_node(TierTreeView, "TierTreeView") =>
 			{
 				forward_to_cocoon!("tree", command, Arguments)
 			},
@@ -841,7 +841,7 @@ pub async fn mountain_ipc_invoke(
 			// disk provider. Keep `model:` / `textFile:` under `TierModel`.
 			_ if command.starts_with("file:")
 
-				&& tier_routes_to_node(TIER_FILE_SYSTEM, "TierFileSystem") =>
+				&& tier_routes_to_node(TierFileSystem, "TierFileSystem") =>
 			{
 				forward_to_cocoon!("file", command, Arguments)
 			},
@@ -849,7 +849,7 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("model:")
 				|| command.starts_with("textFile:"))
 
-				&& tier_routes_to_node(TIER_MODEL, "TierModel") =>
+				&& tier_routes_to_node(TierModel, "TierModel") =>
 			{
 				forward_to_cocoon!("model", command, Arguments)
 			},
@@ -858,7 +858,7 @@ pub async fn mountain_ipc_invoke(
 				|| command.starts_with("languages:"))
 
 				&& tier_routes_to_node(
-					TIER_LANGUAGE_FEATURES,
+					TierLanguageFeatures,
 
 					"TierLanguageFeatures",
 				) =>
@@ -870,28 +870,28 @@ pub async fn mountain_ipc_invoke(
 				|| command.starts_with("extensionhostdebugservice:")
 				|| command.starts_with("extensionHostStarter:"))
 
-				&& tier_routes_to_node(TIER_DEBUG, "TierDebug") =>
+				&& tier_routes_to_node(TierDebug, "TierDebug") =>
 			{
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
 			_ if command.starts_with("tasks:")
 
-				&& tier_routes_to_node(TIER_TASKS, "TierTasks") =>
+				&& tier_routes_to_node(TierTasks, "TierTasks") =>
 			{
 				forward_to_cocoon!("tasks", command, Arguments)
 			},
 
 			_ if command.starts_with("auth:")
 
-				&& tier_routes_to_node(TIER_AUTH, "TierAuth") =>
+				&& tier_routes_to_node(TierAuth, "TierAuth") =>
 			{
 				forward_to_cocoon!("auth", command, Arguments)
 			},
 
 			_ if command.starts_with("encryption:")
 
-				&& tier_routes_to_node(TIER_ENCRYPTION, "TierEncryption") =>
+				&& tier_routes_to_node(TierEncryption, "TierEncryption") =>
 			{
 				forward_to_cocoon!("encryption", command, Arguments)
 			},
@@ -902,21 +902,21 @@ pub async fn mountain_ipc_invoke(
 			// for parity with the Wind-side table - default stays Mountain.
 			_ if command.starts_with("nativeHost:")
 
-				&& tier_routes_to_node(TIER_NATIVE_HOST, "TierNativeHost") =>
+				&& tier_routes_to_node(TierNativeHost, "TierNativeHost") =>
 			{
 				forward_to_cocoon!("nativeHost", command, Arguments)
 			},
 
 			_ if command.starts_with("storage:")
 
-				&& tier_routes_to_node(TIER_STORAGE, "TierStorage") =>
+				&& tier_routes_to_node(TierStorage, "TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
 			_ if command.starts_with("git:")
 
-				&& tier_routes_to_node(TIER_SCM, "TierSCM") =>
+				&& tier_routes_to_node(TierSCM, "TierSCM") =>
 			{
 				forward_to_cocoon!("scm", command, Arguments)
 			},
@@ -1206,7 +1206,7 @@ pub async fn mountain_ipc_invoke(
 			| "storage:keys"
 			| "storage:onDidChangeItems"
 			| "storage:logStorage"
-				if tier_routes_to_node(TIER_STORAGE, "TierStorage") =>
+				if tier_routes_to_node(TierStorage, "TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
@@ -3161,7 +3161,7 @@ pub async fn mountain_ipc_invoke(
 			// Cocoon so vscode.debug extension listeners see a live
 			// session.
 			"debug:startDebugging" => {
-				let _ = TIER_DEBUG;
+				let _ = TierDebug;
 
 				let FolderURIStr = arg_string_or(&Arguments, 0, "");
 
@@ -3216,7 +3216,7 @@ pub async fn mountain_ipc_invoke(
 			// sky://debug/breakpointsChanged for renderer decorations,
 			// then forward to Cocoon for onDidChangeBreakpoints.
 			"debug:addBreakpoints" => {
-				let _ = TIER_DEBUG;
+				let _ = TierDebug;
 
 				match Arguments.first() {
 					Some(serde_json::Value::Array(RawBreakpoints)) => {
@@ -3260,7 +3260,7 @@ pub async fn mountain_ipc_invoke(
 			// `debug:getBreakpoints`: served from Mountain's local store;
 			// no Cocoon round-trip needed.
 			"debug:getBreakpoints" => {
-				let _ = TIER_DEBUG;
+				let _ = TierDebug;
 
 				let Bps = RunTime
 					.Environment
@@ -3275,7 +3275,7 @@ pub async fn mountain_ipc_invoke(
 			// `debug:removeBreakpoints`: evict from local store and emit
 			// change event, then forward to Cocoon.
 			"debug:removeBreakpoints" => {
-				let _ = TIER_DEBUG;
+				let _ = TierDebug;
 
 				match Arguments.first() {
 					Some(serde_json::Value::Array(RawIDs)) => {
@@ -3315,7 +3315,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			"debug:stopDebugging" | "debug:getSessions" => {
-				let _ = TIER_DEBUG;
+				let _ = TierDebug;
 
 				forward_to_cocoon!("debug", command, Arguments)
 			},
@@ -3373,9 +3373,9 @@ pub async fn mountain_ipc_invoke(
 				// for debug overrides. Cache the result
 				// - this runs per unknown command and
 				// env lookup is a syscall.
-				static TIER_IPC_CACHE:OnceLock<String> = OnceLock::new();
+				static TierIPCCache:OnceLock<String> = OnceLock::new();
 
-				let TierIPC:&str = TIER_IPC_CACHE.get_or_init(|| {
+				let TierIPC:&str = TierIPCCache.get_or_init(|| {
 					std::env::var("TierIPC")
 						.unwrap_or_else(|_| "Mountain".into())
 				});
