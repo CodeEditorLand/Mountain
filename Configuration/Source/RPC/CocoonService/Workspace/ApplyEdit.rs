@@ -1,6 +1,14 @@
-//! Apply a sequence of text edits to a document via
-//! `sky://editor/applyEdits`. Each edit carries a `range` (start/end
-//! position) plus the replacement `newText`.
+//! # Mountain::RPC::CocoonService::Workspace::ApplyEdit
+//!
+//! ## What this is
+//!
+//! Applies a sequence of text edits to a document via
+//! `sky://editor/applyEdits`, each carrying `range` (start/end) and
+//! `newText`; returns `{success: true}`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failure: `Status::internal` with `"editor.applyEdits: …"`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

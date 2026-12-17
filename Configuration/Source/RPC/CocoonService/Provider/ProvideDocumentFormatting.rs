@@ -1,4 +1,16 @@
-//! Forward a document-formatting request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentFormatting
+//!
+//! ## What this is
+//!
+//! Forwards a document-formatting request to the registered provider via the
+//! cancellable `ProvideDocumentFormatting` run with fixed `{tabSize: 4,
+//! insertSpaces: true}` options.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Document formatting failed: …"`; cancellation
+//!   returns an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;

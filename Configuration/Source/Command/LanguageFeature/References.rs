@@ -1,6 +1,14 @@
-//! # LanguageFeature - References
+//! # Mountain::Command::LanguageFeature::References
 //!
-//! Finds all references to a symbol
+//! ## What this is
+//!
+//! References implementation for the command wrapper: validates the request,
+//! parses the URI and position and invokes `ProvideReferences` with the raw
+//! context value.
+//!
+//! ## What it refuses
+//!
+//! - Invalid requests, URI or position parse failures: error strings.
 
 use CommonLibrary::{
 	Error::Common,

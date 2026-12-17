@@ -1,9 +1,16 @@
-//! Wire method: `localPty:createProcess`.
-//! VS Code's `IPtyService.createProcess` is typed `Promise<number>`.
-//! The workbench does `new LocalPty(id, ...)` and keys `_ptys` by that integer;
-//! returning the full `{ id, name, pid }` object causes every subsequent
-//! `_ptys.get(<integer>)` lookup to return `undefined` and xterm to receive
-//! zero bytes. This handler strips down to the integer id.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYCreateProcess
+//!
+//! ## What this is
+//!
+//! Wire method `localPty:createProcess`: calls `TerminalCreate` and strips the
+//! reply down to the bare integer id VS Code's `Promise<number>` expects (the
+//! full `{id,name,pid}` object breaks `_ptys.get(<integer>)` lookups).
+//!
+//! ## What it refuses
+//!
+//! - A response without a positive id: logged and returned as
+//!   `"localPty:createProcess: CreateTerminal returned no terminal id …"`;
+//!   create errors propagate.
 
 use std::sync::Arc;
 

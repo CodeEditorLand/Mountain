@@ -1,6 +1,15 @@
-//! Register an authentication provider in `ApplicationState`. Cocoon-side
-//! providers (GitHub, Microsoft, etc.) call this on activation; later
-//! `GetAuthenticationSession` calls look up the registered handle.
+//! # Mountain::RPC::CocoonService::Auth::RegisterAuthenticationProvider
+//!
+//! ## What this is
+//!
+//! Registers an authentication provider in `ApplicationState` (hash of the
+//! provider id as handle, selector `{provider: id}`, label and
+//! `supportsMultipleAccounts` options) so later `GetAuthenticationSession` calls
+//! can resolve the handle.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;

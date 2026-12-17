@@ -1,6 +1,14 @@
-//! IPC response: correlation ID, payload, success flag, optional error
-//! string, and timestamp. Built through `Success` / `Error` constructors
-//! that stamp the timestamp from the chrono UTC clock.
+//! # Mountain::IPC::Common::MessageType::IPCResponse
+//!
+//! ## What this is
+//!
+//! IPC response envelope: `CorrelationID` (serialised as `CorrelationId`),
+//! `Data`, `Success`, optional `Error` and millisecond `Timestamp`; built via
+//! `Success`/`Error` constructors that stamp the chrono UTC clock.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

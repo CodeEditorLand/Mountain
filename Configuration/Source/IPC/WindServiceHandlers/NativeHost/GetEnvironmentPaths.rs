@@ -1,7 +1,16 @@
-//! Wire method: `nativeHost:getEnvironmentPaths`.
-//! Returns paths used by VS Code's `ResolveConfiguration` to locate user-data,
-//! logs, home, and temp directories. The session-timestamped logs subdirectory
-//! is created on first call so VS Code can write output files immediately.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetEnvironmentPaths
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:getEnvironmentPaths`: returns `userDataDir`,
+//! `logsPath` (session-timestamped via `DevLog::SessionTimestamp`),
+//! `homeDir`, `tmpDir` and `devLog` (`Trace` env or `null`); creates
+//! `logs/<session>/window1` on first call.
+//!
+//! ## What it refuses
+//!
+//! - App-data or home resolver failures: propagated rather than returning empty
+//!   paths (which crash VS Code's boot).
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};

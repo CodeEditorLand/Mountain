@@ -1,6 +1,15 @@
-//! # Command Register Module
+//! # Mountain::Binary::Register::CommandRegister
 //!
-//! Registers native commands with the Tauri application.
+//! ## What this is
+//!
+//! Registers native commands with the Tauri application by delegating to
+//! `Command::Bootstrap::RegisterNativeCommands` (TreeView, language features,
+//! SCM, keybinding and UI request dispatchers); UI-owned commands are
+//! registered only when the composition carries a relay.
+//!
+//! ## What it refuses
+//!
+//! - Registration failures: `"Failed to register native commands: …"`.
 
 use std::sync::Arc;
 

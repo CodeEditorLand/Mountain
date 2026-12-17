@@ -1,11 +1,14 @@
-//! Bring up the global PostHog client and emit
-//! `land:mountain:session:start`. Must be called once during boot;
-//! re-entrancy is safe because the underlying `OnceLock::set` returns
-//! `Err` on subsequent attempts.
+//! # Mountain::Binary::Build::PostHogPlugin::Initialize
 //!
-//! Note: posthog-rs 0.5 renamed `api_endpoint` → `host` on
-//! `ClientOptionsBuilder` to match the JS/Python SDK vocabulary; keep
-//! `host(...)` here.
+//! ## What this is
+//!
+//! Brings up the global PostHog client (`ClientOptionsBuilder` with baked API
+//! key and host) and emits `land:mountain:session:start` with pid/os/arch;
+//! re-entrancy is safe because `OnceLock::set` returns `Err` on later calls.
+//!
+//! ## What it refuses
+//!
+//! - Capture disallowed or invalid client options: logs a warning and returns.
 
 use crate::{
 	Binary::Build::PostHogPlugin::{

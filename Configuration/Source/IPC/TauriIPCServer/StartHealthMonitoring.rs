@@ -1,5 +1,15 @@
-//! Spawns the 30-second-interval health monitor task for a pooled
-//! connection. Body of `ConnectionPool::StartHealthMonitoring`.
+//! # Mountain::IPC::TauriIPCServer::StartHealthMonitoring
+//!
+//! ## What this is
+//!
+//! Body of `ConnectionPool::StartHealthMonitoring`: spawns a 30-second-interval
+//! monitor that checks the connection, updates its health score and logs when
+//! it turns unhealthy.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: the task exits when the connection is removed from
+//!   the pool.
 
 use std::time::Duration;
 

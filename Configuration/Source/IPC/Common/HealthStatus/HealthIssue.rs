@@ -1,7 +1,15 @@
-//! Tagged health issue. Each variant carries a free-form description
-//! string; `Severity` and `Description` accessors normalise the
-//! tag→severity mapping in one place so the recalculation logic in
-//! `HealthMonitor::Struct` stays a pure aggregation.
+//! # Mountain::IPC::Common::HealthStatus::HealthIssue
+//!
+//! ## What this is
+//!
+//! Tagged health issue enum (`HighLatency`, `MemoryPressure`, `ConnectionLoss`,
+//! `QueueOverflow`, `SecurityViolation`, `PerformanceDegradation`, `Custom`),
+//! each carrying a description; `Severity` maps tags to `SeverityLevel` in one
+//! place so `HealthMonitor` stays a pure aggregation.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable enum.
 
 use serde::{Deserialize, Serialize};
 

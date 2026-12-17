@@ -1,5 +1,15 @@
-//! Provides reference locations for a document position by invoking the
-//! matching `References` provider and deserialising to `Vec<LocationDTO>`.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideReferences
+//!
+//! ## What this is
+//!
+//! Provides reference locations for a document position by invoking the matching
+//! `References` provider with `[handle, tagged URI, position, context]` and
+//! deserialising the reply into `Vec<Location::Struct>`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: `Ok(None)`; deserialisation
+//!   failures: `Common::Enum::SerializationError`.
 
 use CommonLibrary::{
 	Error::Common,

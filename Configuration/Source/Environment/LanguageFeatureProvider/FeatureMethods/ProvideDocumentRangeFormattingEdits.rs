@@ -1,5 +1,15 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentRangeFormattingEdits
+//!
+//! ## What this is
+//!
 //! Provides range formatting edits by invoking the matching
-//! `DocumentRangeFormatting` provider and deserialising to `Vec<TextEditDTO>`.
+//! `DocumentRangeFormatting` provider with `[handle, tagged URI, range, options]`
+//! and deserialising the reply into `Vec<TextEdit::Struct>`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: `Ok(None)`; deserialisation
+//!   failures: `Common::Enum::SerializationError`.
 
 use CommonLibrary::{
 	Error::Common,

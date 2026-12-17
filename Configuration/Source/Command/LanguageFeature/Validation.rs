@@ -1,6 +1,14 @@
-//! # LanguageFeature - Validation
+//! # Mountain::Command::LanguageFeature::Validation
 //!
-//! Validation helper for language feature requests
+//! ## What this is
+//!
+//! Validates language-feature request parameters: non-empty URI and integer
+//! `line`/`character` fields on the position object.
+//!
+//! ## What it refuses
+//!
+//! - Empty URI, missing or non-integer line/character: error strings naming the
+//!   request type.
 
 use serde_json;
 

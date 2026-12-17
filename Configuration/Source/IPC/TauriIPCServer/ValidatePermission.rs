@@ -1,5 +1,14 @@
-//! RBAC permission check for an IPC operation against a security
-//! context. Body of `PermissionManager::validate_permission`.
+//! # Mountain::IPC::TauriIPCServer::ValidatePermission
+//!
+//! ## What this is
+//!
+//! Body of `PermissionManager::validate_permission`: RBAC check combining the
+//! context's direct permissions with those of its roles against the operation's
+//! required permissions, logging `AccessGranted` on success.
+//!
+//! ## What it refuses
+//!
+//! - A missing required permission: `"Missing permission: <name>"`.
 
 use super::{
 	PermissionManager,
