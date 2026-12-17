@@ -1,6 +1,14 @@
-//! Forward a webview→extension message to Sky on
-//! `sky://webview/post-message`. The protobuf `oneof` is normalised to
-//! a JSON value (string or bytes).
+//! # Mountain::RPC::CocoonService::Window::OnDidReceiveMessage
+//!
+//! ## What this is
+//!
+//! Forwards a webview→extension message to Sky on `sky://webview/post-message`
+//! with `{handle, message}`; the protobuf `oneof` is normalised to a JSON
+//! string, byte array or `null`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

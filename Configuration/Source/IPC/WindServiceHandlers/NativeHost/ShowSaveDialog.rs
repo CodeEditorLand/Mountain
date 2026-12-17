@@ -1,5 +1,14 @@
-//! Wire method: `nativeHost:showSaveDialog`.
-//! Returns `{ canceled: bool, filePath?: string }`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowSaveDialog
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:showSaveDialog`: opens a blocking native save dialog
+//! (title default `"Save"`, optional `defaultPath`) on a blocking thread and
+//! returns `{ canceled: false, filePath }` or `{ canceled: true }`.
+//!
+//! ## What it refuses
+//!
+//! - Join failures: `"showSaveDialog join error: …"`.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;

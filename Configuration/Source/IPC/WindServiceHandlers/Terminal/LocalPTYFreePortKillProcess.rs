@@ -1,7 +1,15 @@
-//! Wire method: `localPty:freePortKillProcess`.
-//! Kills whatever process is holding a TCP port so a new terminal can bind it.
-//! On Unix, uses `lsof -t -i :<port>` to list PIDs then `kill -9` each one.
-//! No-op on unknown port (0) or non-Unix platforms.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYFreePortKillProcess
+//!
+//! ## What this is
+//!
+//! Wire method `localPty:freePortKillProcess`: kills whatever process holds the
+//! TCP port in argument 0 so a new terminal can bind it; on Unix uses
+//! `lsof -t -i :<port>` then `kill -9` each PID.
+//!
+//! ## What it refuses
+//!
+//! - Port `0` or non-Unix platforms: no-op returning `null`; command failures
+//!   are ignored.
 
 use serde_json::{Value, json};
 

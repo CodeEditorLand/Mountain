@@ -1,33 +1,19 @@
-//! # LandFixTier
+//! # Mountain::LandFixTier: boot tier banner
 //!
-//! Emits a single ISO-timestamped boot banner listing the value of every tier
-//! variable the build discovered. The key set comes from the generated
-//! `Environment` module (`Build.rs::PrewarmEnvironment`), which is filled from
-//! every `.env.Land*` file at build time - there is no hardcoded tier list
-//! here. A key added to an overlay is logged and pre-warmed automatically.
+//! ## What this is
 //!
-//! ## Design Rationale
+//! Emits a single ISO-timestamped boot banner listing every tier variable the
+//! build discovered: the key set comes from the generated `Environment` module
+//! (`Build.rs::PrewarmEnvironment`, filled from every `.env.Land*` file at
+//! build time), so a key added to an overlay is logged automatically. The
+//! banner serves log readers, regression triage and cross-element agreement
+//! with Cocoon's and Sky's tier lines; `LogResolvedTiers()` is called from
+//! `Binary::Main::Entry::Fn` before the Tokio runtime spawns tasks.
 //!
-//! Three distinct audiences depend on this banner:
+//! ## What it refuses
 //!
-//! | Audience | Why it matters |
-//! |---|---|
-//! | Log readers (humans) | A pasted session log must show at-a-glance which tier was active when the problem occurred. |
-//! | Regression triage | Confirms the binary on disk was built from the same `.env.Land` that shipped. |
-//! | Cross-element agreement | Pairs with Cocoon's `[LandFix:Tier] Cocoon tier set resolved:` and Sky's `[LandFix:Tier] Sky tier set:`. A mismatch between any two signals configuration drift as the root cause. |
-//!
-//! ## Call Site
-//!
-//! `LogResolvedTiers()` is called unconditionally from
-//! `Binary::Main::Entry::Fn` before the Tokio runtime begins spawning tasks.
-//! `dev_log!` is synchronous, so the banner is guaranteed to land in the log
-//! before any extension code runs.
-//!
-//! ## References
-//!
-//! See `Documentation/GitHub/Workflow/TierGatedImplementationSelection.md` for
-//! the end-to-end tier-gating workflow and the matching call sites in Cocoon,
-//! Wind, and Sky.
+//! - Nothing at this level: the runtime environment wins over baked values, so
+//!   no tier is silently replaced.
 
 include!(concat!(env!("OUT_DIR"), "/Environment.rs"));
 

@@ -1,7 +1,15 @@
-//! Echo-scheduler-powered runtime that executes `Action::Struct` pipelines.
-//! Method-per-file impls live as siblings under `RunTime/Execute/` and
-//! `RunTime/Shutdown/`. The struct stays here so callers spell
-//! `RunTime::ApplicationRunTime::ApplicationRunTime`.
+//! # Mountain::RunTime::ApplicationRunTime
+//!
+//! ## What this is
+//!
+//! Echo-scheduler-powered runtime executing `Action::Struct` pipelines through
+//! the work-stealing scheduler; holds `Scheduler` and `Environment` handles and
+//! implements `Has::Trait` / `Environment::Trait`. Method-per-file impls live as
+//! siblings under `RunTime/Execute/` and `RunTime/Shutdown/`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: construction is infallible.
 
 use std::sync::Arc;
 

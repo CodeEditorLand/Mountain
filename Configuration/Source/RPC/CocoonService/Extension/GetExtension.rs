@@ -1,5 +1,14 @@
-//! Look up a single scanned extension by id and project the manifest into
-//! the gRPC `ExtensionInfo` shape.
+//! # Mountain::RPC::CocoonService::Extension::GetExtension
+//!
+//! ## What this is
+//!
+//! Looks up a single scanned extension by id and projects its manifest into the
+//! gRPC `ExtensionInfo` shape (`display_name`, `version`, `is_active: true`,
+//! `extension_path`).
+//!
+//! ## What it refuses
+//!
+//! - Unknown id or lookup failure: returns no `extension` (`.ok().flatten()`).
 use tonic::{Response, Status};
 use CommonLibrary::{
 	ExtensionManagement,

@@ -1,4 +1,15 @@
-//! Forward a semantic-tokens-full request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideSemanticTokensFull
+//!
+//! ## What this is
+//!
+//! Forwards a semantic-tokens-full request to the registered provider via the
+//! cancellable `ProvideSemanticTokensFull` run.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Semantic tokens failed: …"`; cancellation
+//!   returns an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

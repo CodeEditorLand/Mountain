@@ -1,4 +1,15 @@
-//! Forward a folding-ranges request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideFoldingRanges
+//!
+//! ## What this is
+//!
+//! Forwards a folding-ranges request to the registered provider via the
+//! cancellable `ProvideFoldingRanges` run.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Folding ranges failed: …"`; cancellation returns
+//!   an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

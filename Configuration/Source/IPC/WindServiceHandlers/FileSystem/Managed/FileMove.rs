@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing/non-string paths: error strings; rename failures:
-//!   `"Failed to move file: <src> -> <dst>"`.
+//! - Missing/non-string paths: error strings; rename failures: `"Failed to move
+//!   file: <src> -> <dst>"`.
 
 use std::{path::PathBuf, sync::Arc};
 

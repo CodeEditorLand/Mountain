@@ -1,6 +1,13 @@
-//! # Runtime Shutdown Module
+//! # Mountain::Binary::Shutdown::RuntimeShutdown
 //!
-//! Handles graceful shutdown of the ApplicationRunTime.
+//! ## What this is
+//!
+//! Handles graceful shutdown of `ApplicationRunTime`: stops running tasks and
+//! effects, cleans up internal resources and awaits `RunTime.Shutdown()`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing state would panic on `state()`; returns `Ok(())`.
 
 use std::sync::Arc;
 

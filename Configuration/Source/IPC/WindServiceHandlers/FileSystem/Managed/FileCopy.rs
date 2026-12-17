@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing/non-string paths: error strings; copy failures:
-//!   `"Failed to copy file: <src> -> <dst>"`.
+//! - Missing/non-string paths: error strings; copy failures: `"Failed to copy
+//!   file: <src> -> <dst>"`.
 
 use std::{path::PathBuf, sync::Arc};
 

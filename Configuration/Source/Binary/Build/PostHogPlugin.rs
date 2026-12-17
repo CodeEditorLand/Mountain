@@ -1,26 +1,19 @@
-//! # PostHog Plugin
+//! # Mountain::Binary::Build::PostHogPlugin: debug analytics
 //!
-//! Debug-only PostHog analytics integration. Captures lifecycle events,
-//! IPC commands, and errors during dev runs; compile-time gated to
-//! `cfg(debug_assertions)` so release builds drop the entire stack.
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `Initialize::Fn` - boot the global ingestion client.
-//! - `CaptureEvent::Fn` - generic event emitter with `$app` / `$component`
-//!   standard props.
-//! - `CaptureError::Fn` - emit under `land:mountain:error` with tag + message.
-//! - `CaptureIPC::Fn` - emit under `land:mountain:ipc:invoke` with method name.
-//! - `CaptureHandler::Fn` - emit under `land:mountain:handler:complete` with
-//!   `feature` + `duration_ms` + `ok`. Powers the Feature Parity dashboard's
-//!   Node-vs-Rust handler latency comparison.
+//! Debug-only PostHog analytics integration capturing lifecycle events, IPC
+//! commands and errors during dev runs, compile-time gated to
+//! `cfg(debug_assertions)` so release builds drop the entire stack. It declares
+//! `CaptureError`, `CaptureEvent`, `CaptureHandler`, `CaptureIPC`,
+//! `HydrateRuntimeEnvironment`, `Initialize` and the module-private
+//! `CaptureAllowed` (`debug_assertions` && `Report != off`), `Client`
+//! (singleton), `Constants` (baked from `.env.Land.PostHog`) and `DistinctID`.
 //!
-//! Module-private helpers:
-//! - `Constants` - `Authorize` / `Beam` / `Report` / `Brand` baked from
-//!   `.env.Land.PostHog`.
-//! - `Client::CLIENT` - `OnceLock<posthog_rs::Client>` singleton.
-//! - `DistinctID::Fn` - pinned-or-derived dev distinct id.
-//! - `CaptureAllowed::Fn` - `debug_assertions` && `Report != off`.
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   emitter.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

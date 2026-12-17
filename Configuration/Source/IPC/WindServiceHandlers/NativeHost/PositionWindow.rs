@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:positionWindow`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::PositionWindow
 //!
-//! Moves/resizes the main window to an explicit screen position, used
-//! by multi-window restore logic.
+//! ## What this is
+//!
+//! Wire method `nativeHost:positionWindow`: moves the main window to the
+//! physical rect `{x, y, width, height}` from argument 0 and resizes it when
+//! both dimensions are positive; used by multi-window restore logic.
+//!
+//! ## What it refuses
+//!
+//! - A missing rect or `main` window: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

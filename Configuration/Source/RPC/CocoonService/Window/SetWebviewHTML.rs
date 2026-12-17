@@ -1,5 +1,14 @@
-//! Update a webview panel's HTML through the trait so the content is
-//! captured in `WebviewStateDTO` and re-servable on reveal/restore.
+//! # Mountain::RPC::CocoonService::Window::SetWebviewHTML
+//!
+//! ## What this is
+//!
+//! Updates a webview panel's HTML through the trait so content is captured in
+//! `WebviewStateDTO` and re-servable on reveal/restore.
+//!
+//! ## What it refuses
+//!
+//! - Trait failures: logged as a warning and fall back to emitting
+//!   `sky://webview/set-html`; still returns `Empty`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

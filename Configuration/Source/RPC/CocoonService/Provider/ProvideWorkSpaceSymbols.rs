@@ -1,4 +1,14 @@
-//! Forward a workspace-symbols query to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideWorkSpaceSymbols
+//!
+//! ## What this is
+//!
+//! Forwards a workspace-symbols query to the registered provider via the
+//! cancellable `ProvideWorkSpaceSymbols` run.
+//!
+//! ## What it refuses
+//!
+//! - Provider errors: `Status::internal` with `"Workspace symbols failed: …"`;
+//!   cancellation returns an empty response.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{

@@ -1,6 +1,15 @@
-//! Push a message from the extension into the webview via
-//! `sky://webview/post-message`. Canonical kebab-case channel;
-//! `sky://webview/postMessage` has been retired.
+//! # Mountain::RPC::CocoonService::Window::PostWebviewMessage
+//!
+//! ## What this is
+//!
+//! Pushes a message from the extension into the webview via the canonical
+//! kebab-case channel `sky://webview/post-message` (the camelCase
+//! `sky://webview/postMessage` channel is retired); payload `oneof` becomes a
+//! JSON string, byte array or `null`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

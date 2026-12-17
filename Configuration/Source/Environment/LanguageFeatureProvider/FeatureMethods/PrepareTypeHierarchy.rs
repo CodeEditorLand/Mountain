@@ -1,5 +1,14 @@
-//! Prepares a type hierarchy - establishes the root `TypeHierarchyItem` at
-//! the given document position via `$prepareTypeHierarchyItems`.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareTypeHierarchy
+//!
+//! ## What this is
+//!
+//! Prepares a type hierarchy: establishes the root `TypeHierarchyItem` at the
+//! given document position via `$prepareTypeHierarchyItems` with `[handle,
+//! tagged URI, {Line, Character}]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

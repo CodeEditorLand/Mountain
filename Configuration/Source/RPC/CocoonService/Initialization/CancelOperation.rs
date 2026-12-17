@@ -1,5 +1,13 @@
-//! Cancel an in-flight Mountain-originated operation by request id. Looks
-//! up the cancellation token in `Service.ActiveOperations` and fires it.
+//! # Mountain::RPC::CocoonService::Initialization::CancelOperation
+//!
+//! ## What this is
+//!
+//! Cancels an in-flight Mountain-originated operation by request id: looks up
+//! the token in `Service.ActiveOperations` and fires it.
+//!
+//! ## What it refuses
+//!
+//! - An unknown request id: logged as a warning; still returns `Empty`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{CancelOperationRequest, Empty};
 

@@ -6,8 +6,8 @@
 //! (folders, trust, active document), `ConfigurationState` (settings and
 //! memento storage), `ExtensionState` (registry, providers, scanned
 //! extensions), `FeatureState` (diagnostics, documents, terminals, webviews),
-//! `UIState` (pending UI requests) and `ApplicationState` (container aggregating
-//! all sub-states).
+//! `UIState` (pending UI requests) and `ApplicationState` (container
+//! aggregating all sub-states).
 //!
 //! ## What it refuses
 //!
