@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:toggleWindowAlwaysOnTop`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleWindowAlwaysOnTop
 //!
-//! Toggles the always-on-top flag on the main window using a static
-//! atomic for state tracking when no Cocoon round-trip is available.
+//! ## What this is
+//!
+//! Wire method `nativeHost:toggleWindowAlwaysOnTop`: toggles the always-on-top
+//! flag on the main window, tracking state in a static `AtomicBool` when no
+//! Cocoon round-trip is available.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window: the flag still flips; returns `null`.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

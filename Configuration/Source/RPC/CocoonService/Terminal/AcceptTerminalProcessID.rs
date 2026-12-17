@@ -1,5 +1,13 @@
-//! Forward the resolved PID for a terminal to Sky on
-//! `sky://terminal/processID`.
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessID
+//!
+//! ## What this is
+//!
+//! Forwards the resolved PID for a terminal to Sky on
+//! `sky://terminal/processID` with `{id, pid}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

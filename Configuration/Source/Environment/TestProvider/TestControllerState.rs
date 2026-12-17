@@ -1,7 +1,14 @@
-//! Per-controller registration record. Carries the extension-provided
-//! identifier, label, owning sidecar, active flag, and supported test
-//! type tags. Stored in `TestProviderState::Struct` keyed by
-//! `ControllerIdentifier`.
+//! # Mountain::Environment::TestProvider::TestControllerState
+//!
+//! ## What this is
+//!
+//! Per-controller registration record stored in `TestProviderState::Struct`
+//! keyed by `ControllerIdentifier`: identifier, label, owning sidecar, active
+//! flag and supported test type tags.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

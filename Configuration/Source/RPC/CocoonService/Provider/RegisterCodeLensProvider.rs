@@ -1,4 +1,12 @@
-//! Register a Cocoon-side code-lens provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterCodeLensProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side code-lens provider (`ProviderType::Enum::CodeLens`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

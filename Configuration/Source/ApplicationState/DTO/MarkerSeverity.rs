@@ -1,14 +1,14 @@
-//! # MarkerSeverity
+//! # Mountain::ApplicationState::DTO::MarkerSeverity
 //!
-//! # RESPONSIBILITY
-//! - Defines severity levels for diagnostic markers
-//! - Compatible with VS Code's marker severity values
+//! ## What this is
 //!
-//! # FIELDS
-//! - Error: 8
-//! - Warning: 4
-//! - Information: 2
-//! - Hint: 1
+//! Severity levels for diagnostic markers, compatible with VS Code's values:
+//! `Error = 8`, `Warning = 4`, `Information = 2`, `Hint = 1`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain enum; the numeric values are the
+//!   wire contract.
 
 //! Marker severity levels (aligned with VS Code)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

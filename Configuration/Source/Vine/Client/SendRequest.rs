@@ -1,9 +1,16 @@
-//! Send a request and await a response. Validates method-name length
-//! and message size, prefers the streaming multiplexer when
-//! `LAND_VINE_STREAMING=1` is on (falls through to unary on any failure
-//! except the authoritative streaming-path timeout), enforces a per-call
-//! timeout via `tokio::time::timeout`, and updates per-connection
-//! activity / failure metadata on completion.
+//! # Mountain::Vine::Client::SendRequest
+//!
+//! ## What this is
+//!
+//! Sends a request and awaits a response via `Vine::Client::SendRequest`:
+//! validates method-name length and message size, prefers the streaming
+//! multiplexer under `LAND_VINE_STREAMING=1` (falling through to unary except
+//! on the authoritative streaming timeout), enforces a per-call timeout and
+//! updates per-connection activity/failure metadata.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
 use serde_json::Value;
 use ::Vine::Error::VineError;

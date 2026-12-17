@@ -1,7 +1,14 @@
-//! `nativeHost:exit` - exit with an explicit code.
-//! VS Code calls this from `NativeHostMainService.exit(code)` when an
-//! extension or the workbench requests a non-zero exit (crash reporter,
-//! restart-on-crash sentinel, etc.).
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Exit
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:exit`: exits with the explicit code from argument 0
+//! (default 0), reason `"IPCNativeHostExit"`; VS Code calls it from
+//! `NativeHostMainService.exit(code)`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: delegates to `Binary::Shutdown::Exit::Fn`.
 
 use serde_json::Value;
 use tauri::AppHandle;

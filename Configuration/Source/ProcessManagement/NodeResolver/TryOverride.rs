@@ -1,5 +1,14 @@
-//! `Pick` env-var override. Returns `Some` when the path exists, logs a
-//! warning when it doesn't, and returns `None` otherwise.
+//! # Mountain::ProcessManagement::NodeResolver::TryOverride
+//!
+//! ## What this is
+//!
+//! `Pick` env-var override: expands `~/` and returns `Some` with
+//! `NodeSource::Override` when the path exists; logs a warning when it does
+//! not.
+//!
+//! ## What it refuses
+//!
+//! - Unset `Pick` or non-existent path: returns `None`.
 
 use crate::{
 	ProcessManagement::NodeResolver::{ExpandHome, NodeSource, ResolvedNode},

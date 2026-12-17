@@ -1,4 +1,13 @@
-//! Register a Cocoon-side code-actions provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterCodeActionsProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side code-actions provider
+//! (`ProviderType::Enum::CodeAction`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

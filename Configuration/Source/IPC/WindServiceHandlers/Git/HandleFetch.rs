@@ -1,6 +1,14 @@
-//! `localGit:fetch(operationID, repoPath)`. Plain `git fetch`
-//! against the configured upstream - no remote argument, no
-//! `--all`, mirroring stock VS Code's `LocalGitService.fetch`.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleFetch
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:fetch(operationID, repoPath)`: plain `git fetch`
+//! against the configured upstream (no remote argument, no `--all`), mirroring
+//! stock VS Code's `LocalGitService.fetch`.
+//!
+//! ## What it refuses
+//!
+//! - Empty `repoPath` or non-zero exit: returned as error strings.
 
 use serde_json::Value;
 

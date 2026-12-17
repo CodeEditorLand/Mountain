@@ -1,11 +1,16 @@
-//! Capture a `land:mountain:handler:complete` event for one IPC handler
-//! invocation. `Feature` is the Mountain-side route key (e.g.
-//! `file:read`, `extensions:getInstalled`); `DurationMs` measures the
-//! handler body only (Tauri-frame overhead excluded); `Ok` reports
-//! whether the handler returned `Ok(_)`.
+//! # Mountain::Binary::Build::PostHogPlugin::CaptureHandler
 //!
-//! The Feature Parity dashboard pivots `Feature` to compare Mountain
-//! (Rust) vs Cocoon (Node) handler latency for migrated routes.
+//! ## What this is
+//!
+//! Captures a `land:mountain:handler:complete` event for one IPC handler
+//! invocation: `Feature` is the Mountain-side route key, `DurationMs` measures
+//! the handler body only, and `Successful` reports whether it returned `Ok(_)`;
+//! the Feature Parity dashboard pivots `Feature` to compare Mountain vs Cocoon
+//! handler latency.
+//!
+//! ## What it refuses
+//!
+//! - Any emission when capture is not allowed: returns early.
 
 use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, CaptureEvent};
 

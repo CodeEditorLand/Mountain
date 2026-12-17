@@ -1,7 +1,14 @@
-//! Hide a terminal panel without disposing the underlying PTY.
-//! The child process keeps running; subsequent `TerminalShow`
-//! reopens the same session. Mirrors
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalHide
+//!
+//! ## What this is
+//!
+//! Hides a terminal panel without disposing the underlying PTY (the child
+//! keeps running; `TerminalShow` reopens the same session), mirroring
 //! `vscode.Terminal.hide()`.
+//!
+//! ## What it refuses
+//!
+//! - Hide failures: returned as `"terminal:hide failed: …"`.
 
 use std::sync::Arc;
 

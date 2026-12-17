@@ -1,5 +1,13 @@
-//! `nativeHost:toggleDevTools` - open the inspector if closed, close it if
-//! open. Used by the Help → Toggle Developer Tools menu item.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleDevTools
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:toggleDevTools`: opens the inspector if closed,
+//! closes it if open (Help → Toggle Developer Tools).
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

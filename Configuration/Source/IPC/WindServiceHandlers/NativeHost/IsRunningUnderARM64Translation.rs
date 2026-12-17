@@ -1,6 +1,14 @@
-//! Wire method: `nativeHost:isRunningUnderARM64Translation`.
-//! On macOS checks `sysctl.proc_translated` (Rosetta 2). Cached via
-//! `OnceLock` - translation status is stable for the process lifetime.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsRunningUnderARM64Translation
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:isRunningUnderARM64Translation`: on macOS checks
+//! `sysctl.proc_translated` (Rosetta 2), cached in a `OnceLock` because
+//! translation status is stable for the process lifetime.
+//!
+//! ## What it refuses
+//!
+//! - Non-macOS hosts or sysctl failure: returns `false`.
 
 use serde_json::{Value, json};
 
