@@ -24,9 +24,9 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ItemID = M!(Texted(Params, "itemId", "")).to_string();
+	let ItemID = M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic);
 
-	let Text = M!(Texted(Params, "text", "")).to_string();
+	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
 
 	match Environment
 		.ApplicationHandle

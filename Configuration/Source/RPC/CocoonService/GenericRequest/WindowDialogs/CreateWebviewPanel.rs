@@ -25,9 +25,9 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ViewType = M!(Texted(Params, "viewType", "")).to_string();
+	let ViewType = M!(Params |> Key("viewType") |> Texted |> Or("") |> Genic);
 
-	let Title = M!(Texted(Params, "title", "")).to_string();
+	let Title = M!(Params |> Key("title") |> Texted |> Or("") |> Genic);
 
 	let Handle = M!(
 		std::time::SystemTime::now()
@@ -45,7 +45,7 @@ pub fn Fn(
 			"viewType": ViewType,
 			"title": Title,
 			"viewColumn": M!(Params |> Key("viewColumn")),
-			"preserveFocus": M!(Flagged(Params, "preserveFocus", false)),
+			"preserveFocus": M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)),
 		}),
 	) {
 		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "handle": Handle })),

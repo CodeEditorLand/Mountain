@@ -27,7 +27,7 @@ pub async fn Fn(
 
 	Severity:Severity::Enum,
 ) -> Response<GenericResponse> {
-	let Message = M!(Texted(Params, "message", "")).to_string();
+	let Message = M!(Params |> Key("message") |> Texted |> Or("") |> Genic);
 
 	let Items:Option<Value> = M!(
 		Params

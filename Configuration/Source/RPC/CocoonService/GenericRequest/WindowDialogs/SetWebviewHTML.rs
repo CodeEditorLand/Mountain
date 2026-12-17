@@ -24,9 +24,9 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Handle = M!(Numbered(Params, "handle", 0));
+	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
 
-	let HTMLString = M!(Texted(Params, "html", "")).to_string();
+	let HTMLString = M!(Params |> Key("html") |> Texted |> Or("") |> Genic);
 
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/set-html",
