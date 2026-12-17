@@ -15,7 +15,7 @@ pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
 			Array
 				.iter()
 				.filter_map(|Entry| {
-					let Name = M!(Texted(Entry, "name", "Files")).to_string();
+					let Name = M!(Entry |> Key("name") |> Texted |> Or("Files") |> Genic);
 
 					let Extensions:Vec<String> = M!(Entry
 						|> Key("extensions")
