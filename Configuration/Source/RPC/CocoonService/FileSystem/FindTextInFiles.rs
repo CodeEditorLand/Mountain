@@ -57,7 +57,7 @@ pub async fn Fn(
 	for FileMatch in
 		M!(Results |> Arrayed |> Map(|A| A.as_slice()) |> Default)
 	{
-		let Resource = M!(Texted(FileMatch, "resource", ""));
+		let Resource = M!(FileMatch |> Key("resource") |> Texted |> Or(""));
 
 		if Resource.is_empty() {
 			continue;
@@ -70,7 +70,7 @@ pub async fn Fn(
 			|> Default);
 
 		for Match in FileMatches {
-			let Preview = M!(Texted(Match, "preview", ""));
+			let Preview = M!(Match |> Key("preview") |> Texted |> Or(""));
 
 			// `lineNumber` is 1-based from the provider; proto positions
 			// are 0-based.
