@@ -13,15 +13,7 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 		Some(Value::String(Path)) => Path.clone(),
 
 		Some(Obj) => {
-			M!(Obj
-				|> Key("fsPath")
-				|> Texted
-				|> Map(str::to_owned)
-				|> Or_Else(|| M!(Obj
-					|> Key("path")
-					|> Texted
-					|> Map(str::to_owned)))
-				|> Default)
+			M!(Alias_Owned(Obj, "fsPath", "path", ""))
 		},
 
 		None => String::new(),
