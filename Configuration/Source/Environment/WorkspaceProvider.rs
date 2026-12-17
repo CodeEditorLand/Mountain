@@ -671,7 +671,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				}
 			})?
 			.into_inner()
-			.unwrap();
+			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 		dev_log!(
 			"workspaces",
