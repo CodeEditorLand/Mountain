@@ -124,7 +124,7 @@ pub async fn Fn(
 													.ok()?;
 
 											let Name =
-												M!(Texted(Entry, "name", ""))
+												M!(Entry |> Key("name") |> Texted |> Or(""))
 													.to_string();
 
 											WorkSpaceFolderStateDTO::New(
