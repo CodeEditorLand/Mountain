@@ -11,7 +11,7 @@ pub(crate) async fn Fn(
 	item_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {
 	// Type hierarchy uses the item's URI to find the provider
-	let uri_str = item_dto.get("uri").and_then(|u| u.as_str()).unwrap_or("");
+	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Default);
 
 	let Some(document_uri) =
 		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok())
