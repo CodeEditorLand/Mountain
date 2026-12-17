@@ -1021,10 +1021,14 @@ fn Value_(
 
 			let Name = Ident::new(&Snake(Name), Span::call_site());
 
-			// The unwrap is guarded by the source's own short-circuit: the
-			// projection only emits this after an `is_none()` test on the same
-			// value in the same `&&` chain.
-			Ok(quote!((#Value).as_ref().unwrap().#Name))
+			// The source's own short-circuit guards the projection: this is
+			// only emitted after an `is_none()` test on the same value in the
+			// same `&&` chain. Fall back to the field default if that
+			// invariant ever stops holding.
+			Ok(quote!(match (#Value).as_ref() {
+				Some(Value) => Value.#Name,
+				None => Default::default(),
+			}))
 		},
 
 		Expression::Compare { Operator, Left, Right } => {
