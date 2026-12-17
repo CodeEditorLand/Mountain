@@ -43,7 +43,7 @@ enum LayerMode {
 	Both,
 }
 
-fn parse_mode() -> LayerMode {
+fn ParseMode() -> LayerMode {
 	match std::env::var("DebugServer").ok().as_deref().map(str::trim) {
 		None | Some("") | Some("0") | Some("false") | Some("off")
 		| Some("no") => LayerMode::Off,
@@ -69,15 +69,15 @@ fn parse_mode() -> LayerMode {
 	}
 }
 
-fn mountain_enabled(m:LayerMode) -> bool {
+fn MountainEnabled(m:LayerMode) -> bool {
 	matches!(m, LayerMode::Mountain | LayerMode::Both)
 }
 
-fn cocoon_enabled(m:LayerMode) -> bool {
+fn CocoonEnabled(m:LayerMode) -> bool {
 	matches!(m, LayerMode::Cocoon | LayerMode::Both)
 }
 
-fn mountain_port() -> u16 {
+fn MountainPort() -> u16 {
 	std::env::var("DebugServerPortMountain")
 		.or_else(|_| std::env::var("DebugServerPort"))
 		.ok()
@@ -85,7 +85,7 @@ fn mountain_port() -> u16 {
 		.unwrap_or(9933)
 }
 
-fn cocoon_port() -> u16 {
+fn CocoonPort() -> u16 {
 	std::env::var("DebugServerPortCocoon")
 		.ok()
 		.and_then(|p| p.parse().ok())
@@ -107,24 +107,24 @@ pub fn install(window:&WebviewWindow<Wry>) {
 	*guard = Some(Arc::new(window.clone()));
 	drop(guard);
 
-	let mode = parse_mode();
+	let mode = ParseMode();
 
-	if mountain_enabled(mode) {
-		std::thread::spawn(|| start_server());
+	if MountainEnabled(mode) {
+		std::thread::spawn(|| StartServer());
 	}
 
-	if cocoon_enabled(mode) {
+	if CocoonEnabled(mode) {
 		eprintln!(
 			"[WebkitDebug] Cocoon layer requested (port {}). Cocoon must \
 			 start its own listener.",
-			cocoon_port()
+			CocoonPort()
 		);
 	}
 }
 
 /// Main server loop listening for TCP connections.
-fn start_server() {
-	let port = mountain_port();
+fn StartServer() {
+	let port = MountainPort();
 
 	let listener = match TcpListener::bind(("127.0.0.1", port)) {
 		Ok(l) => l,
@@ -143,7 +143,7 @@ fn start_server() {
 		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \
 		 (mode={:?})",
 		port,
-		parse_mode()
+		ParseMode()
 	);
 
 	for stream in listener.incoming() {
@@ -152,7 +152,7 @@ fn start_server() {
 				let window_opt = M!(Locked(Window)).clone();
 
 				std::thread::spawn(move || {
-					match handle_connection(&window_opt, &mut stream) {
+					match HandleConnection(&window_opt, &mut stream) {
 						Err(e) => {
 							eprintln!("[WebkitDebug] Connection error: {}", e);
 						},
@@ -168,14 +168,14 @@ fn start_server() {
 }
 
 /// Handles a single HTTP connection, dispatches based on method and path.
-fn handle_connection(
+fn HandleConnection(
 	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
 
 	stream:&mut std::net::TcpStream,
 ) -> io::Result<()> {
 	// Early check for window initialization
 	if window_opt.is_none() {
-		send_json(
+		SendJSON(
 			stream,
 			503,
 			&json!({"error": "debug server not initialized"}),
@@ -271,7 +271,7 @@ fn handle_connection(
 					"layer": "mountain",
 					"version": env!("CARGO_PKG_VERSION"),
 					"pid": std::process::id(),
-					"mode": format!("{:?}", parse_mode()),
+					"mode": format!("{:?}", ParseMode()),
 					"capabilities": [
 						"eval","execute","iframes","console","commands",
 						"command","vscode/diff","extensions(proxy)","layers"
@@ -284,16 +284,16 @@ fn handle_connection(
 			(
 				200,
 				json!({
-					"mountain": { "enabled": mountain_enabled(parse_mode()), "port": mountain_port() },
-					"cocoon":   { "enabled": cocoon_enabled(parse_mode()),   "port": cocoon_port()   },
-					"mode": format!("{:?}", parse_mode()),
+					"mountain": { "enabled": MountainEnabled(ParseMode()), "port": MountainPort() },
+					"cocoon":   { "enabled": CocoonEnabled(ParseMode()),   "port": CocoonPort()   },
+					"mode": format!("{:?}", ParseMode()),
 				}),
 			)
 		},
 
 		// ---------- Renderer-side primitives ---------------------------
 		("GET", "/console") => {
-			match eval_js(
+			match EvalJS(
 				window_opt,
 				r#"(function() {
                 const logs = window.__MOUNTAIN_DEBUG_CONSOLE || [];
@@ -320,7 +320,7 @@ fn handle_connection(
 					)
 				})?;
 
-			match eval_js(window_opt, &js) {
+			match EvalJS(window_opt, &js) {
 				Ok(value) => (200, json!({"result": value})),
 
 				Err(e) => (500, json!({"error": e})),
@@ -339,7 +339,7 @@ fn handle_connection(
 
 			match target {
 				"extension-host" | "eh" | "cocoon" => {
-					proxy_to_cocoon("POST", "/execute", &body)
+					ProxyToCocoon("POST", "/execute", &body)
 				},
 
 				"iframe" => {
@@ -358,7 +358,7 @@ fn handle_connection(
 						json!(js)
 					);
 
-					match eval_js(window_opt, &wrapped) {
+					match EvalJS(window_opt, &wrapped) {
 						Ok(v) => (200, json!({"result": v})),
 
 						Err(e) => (500, json!({"error": e})),
@@ -369,7 +369,7 @@ fn handle_connection(
 					if js.is_empty() {
 						(400, json!({"error": "empty js"}))
 					} else {
-						match eval_js(window_opt, js) {
+						match EvalJS(window_opt, js) {
 							Ok(val) => (200, json!({"result": val})),
 
 							Err(e) => (500, json!({"error": e})),
@@ -380,7 +380,7 @@ fn handle_connection(
 		},
 
 		("GET", "/iframes") => {
-			match eval_js(
+			match EvalJS(
 				window_opt,
 				r#"(function() {
                 const frames = document.querySelectorAll(iframe);
@@ -405,7 +405,7 @@ fn handle_connection(
 
 		// ---------- Workbench command surface ---------------------------
 		("GET", "/commands") => {
-			match eval_js(
+			match EvalJS(
 				window_opt,
 				r#"(async function(){
                 try {
@@ -460,7 +460,7 @@ fn handle_connection(
 				json!(id)
 			);
 
-			match eval_js(window_opt, &js) {
+			match EvalJS(window_opt, &js) {
 				Ok(v) => (200, v),
 
 				Err(e) => (500, json!({"error": e})),
@@ -499,7 +499,7 @@ fn handle_connection(
 					json!(title)
 				);
 
-				match eval_js(window_opt, &js) {
+				match EvalJS(window_opt, &js) {
 					Ok(v) => (200, v),
 
 					Err(e) => (500, json!({"error": e})),
@@ -508,19 +508,19 @@ fn handle_connection(
 		},
 
 		// ---------- Cocoon proxy ---------------------------------------
-		("GET", "/extensions") => proxy_to_cocoon("GET", "/extensions", ""),
+		("GET", "/extensions") => ProxyToCocoon("GET", "/extensions", ""),
 
 		_ => {
 			(404, json!({"error": "not found", "method": method, "path": path}))
 		},
 	};
 
-	send_json(stream, status, &response_json)
+	SendJSON(stream, status, &response_json)
 }
 
 /// Evaluates JavaScript in the webview and returns the result as a
 /// serde_json::Value.
-fn eval_js(
+fn EvalJS(
 	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
 
 	js:&str,
@@ -542,10 +542,10 @@ fn eval_js(
 
 /// Best-effort forward to the Cocoon DebugServer over loopback.
 /// Returns (status, json). If Cocoon is unreachable, returns 502.
-fn proxy_to_cocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
+fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 	use std::net::{SocketAddr, TcpStream};
 
-	let port = cocoon_port();
+	let port = CocoonPort();
 
 	let addr = SocketAddr::from(([127, 0, 0, 1], port));
 
@@ -596,7 +596,7 @@ fn proxy_to_cocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 }
 
 /// Sends a JSON response with the given status code.
-fn send_json(
+fn SendJSON(
 	stream:&mut std::net::TcpStream,
 
 	status:u16,

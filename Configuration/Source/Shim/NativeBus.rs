@@ -36,40 +36,40 @@ pub async fn handle(
 ) -> Result<Value, String> {
 	match method {
 		// ── File System - direct tokio::fs ──
-		m if m.starts_with("file:read") => handle_file_read(args).await,
+		m if m.starts_with("file:read") => HandleFileRead(args).await,
 
-		m if m.starts_with("file:write") => handle_file_write(args).await,
+		m if m.starts_with("file:write") => HandleFileWrite(args).await,
 
-		m if m.starts_with("file:stat") => handle_file_stat(args).await,
+		m if m.starts_with("file:stat") => HandleFileStat(args).await,
 
-		m if m.starts_with("file:delete") => handle_file_delete(args).await,
+		m if m.starts_with("file:delete") => HandleFileDelete(args).await,
 
-		m if m.starts_with("file:mkdir") => handle_file_mkdir(args).await,
+		m if m.starts_with("file:mkdir") => HandleFileMkdir(args).await,
 
-		m if m.starts_with("file:readdir") => handle_file_readdir(args).await,
+		m if m.starts_with("file:readdir") => HandleFileReaddir(args).await,
 
 		// ── Terminal - direct PTY ──
 		m if m.starts_with("terminal:") => {
 			let params = args.first().ok_or("terminal: missing params")?;
 
-			handle_terminal(_app_handle, method, params).await
+			HandleTerminal(_app_handle, method, params).await
 		},
 
 		// ── Search - direct ripgrep ──
 		m if m.starts_with("search:") => {
 			let params = args.first().ok_or("search: missing params")?;
 
-			handle_search(params).await
+			HandleSearch(params).await
 		},
 
 		// ── Dialog - Mountain native ──
-		m if m.starts_with("dialog:") => handle_dialog(args).await,
+		m if m.starts_with("dialog:") => HandleDialog(args).await,
 
 		// ── Status bar - emit to Sky directly ──
 		m if m.starts_with("statusbar:") => {
 			let params = args.first().ok_or("statusbar: missing params")?;
 
-			handle_statusbar(_app_handle, method, params)
+			HandleStatusBar(_app_handle, method, params)
 		},
 
 		// ── Telemetry - discard ──
@@ -87,7 +87,7 @@ pub async fn handle(
 
 // ── File System Handlers ────────────────────────────────────────
 
-async fn handle_file_read(args:&[Value]) -> Result<Value, String> {
+async fn HandleFileRead(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:read missing path")?)?;
 
 	dev_log!("nativebus", "file:read {}", path);
@@ -101,7 +101,7 @@ async fn handle_file_read(args:&[Value]) -> Result<Value, String> {
 	Ok(json!({ "buffer": byte_array }))
 }
 
-async fn handle_file_write(args:&[Value]) -> Result<Value, String> {
+async fn HandleFileWrite(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
 	let contents = args
@@ -118,7 +118,7 @@ async fn handle_file_write(args:&[Value]) -> Result<Value, String> {
 	Ok(json!(null))
 }
 
-async fn handle_file_stat(args:&[Value]) -> Result<Value, String> {
+async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:stat missing path")?)?;
 
 	dev_log!("nativebus", "file:stat {}", path);
@@ -193,7 +193,7 @@ async fn handle_file_stat(args:&[Value]) -> Result<Value, String> {
 	Ok(result)
 }
 
-async fn handle_file_delete(args:&[Value]) -> Result<Value, String> {
+async fn HandleFileDelete(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:delete missing path")?)?;
 
 	dev_log!("nativebus", "file:delete {}", path);
@@ -221,7 +221,7 @@ async fn handle_file_delete(args:&[Value]) -> Result<Value, String> {
 	Ok(json!(null))
 }
 
-async fn handle_file_mkdir(args:&[Value]) -> Result<Value, String> {
+async fn HandleFileMkdir(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:mkdir missing path")?)?;
 
 	dev_log!("nativebus", "file:mkdir {}", path);
@@ -233,7 +233,7 @@ async fn handle_file_mkdir(args:&[Value]) -> Result<Value, String> {
 	Ok(json!(null))
 }
 
-async fn handle_file_readdir(args:&[Value]) -> Result<Value, String> {
+async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:readdir missing path")?)?;
 
 	dev_log!("nativebus", "file:readdir {}", path);
@@ -275,7 +275,7 @@ async fn handle_file_readdir(args:&[Value]) -> Result<Value, String> {
 
 // ── Terminal Handler ────────────────────────────────────────────
 
-async fn handle_terminal(
+async fn HandleTerminal(
 	app_handle:&AppHandle,
 
 	method:&str,
@@ -355,7 +355,7 @@ async fn handle_terminal(
 
 // ── Search Handler ──────────────────────────────────────────────
 
-async fn handle_search(params:&Value) -> Result<Value, String> {
+async fn HandleSearch(params:&Value) -> Result<Value, String> {
 	// Search operations are forwarded to the native ripgrep backend.
 	// For now, return empty results - the native rg integration
 	// lives in the Search subsystem and will be wired in a follow-up.
@@ -371,7 +371,7 @@ async fn handle_search(params:&Value) -> Result<Value, String> {
 
 // ── Dialog Handler ──────────────────────────────────────────────
 
-async fn handle_dialog(_args:&[Value]) -> Result<Value, String> {
+async fn HandleDialog(_args:&[Value]) -> Result<Value, String> {
 	// Dialog operations (open, save, message) are forwarded to the
 	// Mountain native dialog subsystem.
 	dev_log!("nativebus", "dialog: ack");
@@ -381,7 +381,7 @@ async fn handle_dialog(_args:&[Value]) -> Result<Value, String> {
 
 // ── Status Bar Handler ──────────────────────────────────────────
 
-fn handle_statusbar(
+fn HandleStatusBar(
 	app_handle:&AppHandle,
 
 	method:&str,
