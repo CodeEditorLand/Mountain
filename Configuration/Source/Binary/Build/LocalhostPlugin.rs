@@ -80,8 +80,12 @@ fn MimeFromURL(URL:&str) -> Option<&'static str> {
 ///
 /// See `OTLP_HOST` for why this is currently unused.
 fn ProxyToOTLP(Body:&[u8]) -> bool {
+	let Ok(Addr) = OTLP_HOST.parse::<std::net::SocketAddr>() else {
+		return false;
+	};
+
 	let Ok(mut Stream) = TcpStream::connect_timeout(
-		&OTLP_HOST.parse().unwrap(),
+		&Addr,
 		Duration::from_millis(500),
 	) else {
 		return false;

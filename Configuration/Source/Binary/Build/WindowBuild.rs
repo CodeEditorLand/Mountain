@@ -36,7 +36,7 @@ pub fn WindowBuild(
 	Application:&mut App,
 
 	LocalhostURL:String,
-) -> tauri::WebviewWindow<Wry> {
+) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
 	// on the Welcome tab, the user clicks "Open Folder", and the
@@ -49,9 +49,7 @@ pub fn WindowBuild(
 	// that destructive round-trip.
 	let InitialURL = BuildInitialURL(&LocalhostURL);
 
-	let WindowURL = WebviewUrl::External(
-		InitialURL.parse().expect("FATAL: Failed to parse initial webview URL"),
-	);
+	let WindowURL = WebviewUrl::External(InitialURL.parse::<tauri::Url>()?);
 
 	// Configure window builder with base settings.
 	//
@@ -238,8 +236,7 @@ pub fn WindowBuild(
 	}
 
 	// Build the main window
-	let MainWindow =
-		WindowBuilder.build().expect("FATAL: Main window build failed");
+	let MainWindow = WindowBuilder.build()?;
 
 	// DevTools auto-open lives in `Binary/Main/AppLifecycle.rs:174`
 	// (gated on `cfg(debug_assertions)`, with a `[Window] Debug build:
@@ -248,7 +245,7 @@ pub fn WindowBuild(
 	// reported as "two DevTools" after the last rebuild. Single-source
 	// the call to AppLifecycle so the log line and the window match.
 
-	MainWindow
+	Ok(MainWindow)
 }
 
 /// Build the initial webview URL, optionally appending `?folder=<path>`

@@ -66,7 +66,14 @@ static SERVICE_REGISTRY:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 /// This must be called once during application setup before any land://
 /// requests.
 pub fn init_service_registry(registry:ServiceRegistry) {
-	let mut registry_lock = SERVICE_REGISTRY.write().unwrap();
+	let Ok(mut registry_lock) = SERVICE_REGISTRY.write() else {
+		dev_log!(
+			"lifecycle",
+			"error: [Scheme] service registry lock poisoned"
+		);
+
+		return;
+	};
 
 	*registry_lock = Some(registry);
 }
@@ -125,7 +132,9 @@ static CACHE:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
 
 /// Initialize the static asset cache
 fn init_cache() {
-	let mut cache = CACHE.write().unwrap();
+	let Ok(mut cache) = CACHE.write() else {
+		return;
+	};
 
 	if cache.is_none() {
 		*cache = Some(HashMap::new());
@@ -134,14 +143,16 @@ fn init_cache() {
 
 /// Get a cached response if available
 fn get_cached(path:&str) -> Option<CacheEntry> {
-	let cache = CACHE.read().unwrap();
+	let cache = CACHE.read().ok()?;
 
 	cache.as_ref()?.get(path).cloned()
 }
 
 /// Store a response in the cache
 fn set_cached(path:&str, entry:CacheEntry) {
-	let mut cache = CACHE.write().unwrap();
+	let Ok(mut cache) = CACHE.write() else {
+		return;
+	};
 
 	match cache.as_mut() {
 		Some(cache) => {
@@ -283,7 +294,12 @@ fn build_error_response(status:u16, message:&str) -> Response<Vec<u8>> {
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
 		.body(M!(serde_json::to_vec(&body) |> Default))
 		.unwrap_or_else(|_| {
-			Builder::new().status(500).body(Vec::new()).unwrap()
+			let mut Fallback = Response::new(Vec::new());
+
+			*Fallback.status_mut() =
+				tauri::http::StatusCode::INTERNAL_SERVER_ERROR;
+
+			Fallback
 		})
 }
 
@@ -302,7 +318,13 @@ fn build_cors_preflight_response() -> Response<Vec<u8>> {
 		)
 		.header("Access-Control-Max-Age", "86400")
 		.body(Vec::new())
-		.unwrap()
+		.unwrap_or_else(|_| {
+			let mut Fallback = Response::new(Vec::new());
+
+			*Fallback.status_mut() = tauri::http::StatusCode::NO_CONTENT;
+
+			Fallback
+		})
 }
 
 /// Build a response from cached data
@@ -343,9 +365,14 @@ fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
 pub fn register_land_service(name:&str, port:u16) {
-	let registry = get_service_registry().expect(
-		"Service registry not initialized. Call init_service_registry first.",
-	);
+	let Some(registry) = get_service_registry() else {
+		dev_log!(
+			"lifecycle",
+			"error: [Scheme] Service registry not initialized"
+		);
+
+		return;
+	};
 
 	registry.register(name.to_string(), port, Some("/health".to_string()));
 
