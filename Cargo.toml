@@ -3,6 +3,7 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
+Backplane = { workspace = true }
 FactoryMacro = { workspace = true }
 
 Macro = { workspace = true }
