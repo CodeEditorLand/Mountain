@@ -23,9 +23,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let Argv =
 				M!(Obj |> Key("Arguments") |> Map(AsStringArray) |> Default);
 
-			let Cwd = M!(Texted(Obj, "cwd", "")).to_string();
+			let Cwd = M!(Obj |> Key("cwd") |> Texted |> Or("") |> Genic);
 
-			let OperationID = M!(Texted(Obj, "operationId", "")).to_string();
+			let OperationID = M!(Obj |> Key("operationId") |> Texted |> Or("") |> Genic);
 
 			(Argv, Cwd, OperationID)
 		},
