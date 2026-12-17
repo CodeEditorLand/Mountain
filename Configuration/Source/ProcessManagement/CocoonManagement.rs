@@ -9,7 +9,7 @@
 //! pattern matching); holds the port constants (`NetworkCocoonPort` 50052,
 //! `NetworkMountainPort` 50051), WebSocket port/secret cells, backoff parameters
 //! (200 ms → 2 s, 30 s budget), handshake/health constants and the global
-//! `COCOON_STATE`/`COCOON_HEALTH`/`COCOON_PID`; `InitializeCocoon` skips on
+//! `CocoonState`/`CocoonHealth`/`CocoonPID`; `InitializeCocoon` skips on
 //! `Spawn=0|false` or a disabled feature and otherwise launches the sidecar;
 //! `HardKillCocoon` force-terminates it after shutdown.
 //!
@@ -95,7 +95,7 @@ pub mod SpawnStartupActivationTask;
 pub mod SweepStaleCocoon;
 
 /// Configuration constants for Cocoon process management
-const COCOON_SIDE_CAR_IDENTIFIER:&str = "cocoon-main";
+const CocoonSideCarIdentifier:&str = "cocoon-main";
 
 /// Parse a prewarmed `Network*Port` value at compile time, falling back to the
 /// default when the value is absent or not a `u16`.
@@ -138,21 +138,21 @@ const fn Port(Value:Option<&str>, Default:u16) -> u16 {
 /// The Cocoon gRPC port, overridden by `NetworkCocoonPort` from `.env.Land*`
 /// (prewarmed by `Build.rs` as `cargo:rustc-env`), so parallel sessions can
 /// pick distinct ports without editing code.
-const COCOON_GRPC_PORT:u16 = Port(option_env!("NetworkCocoonPort"), 50052);
+const CocoonGRPCPort:u16 = Port(option_env!("NetworkCocoonPort"), 50052);
 
 // ============================================================================
 // B7-S6: Per-spawn WebSocket configuration for Sky<->Cocoon direct transport.
 // ============================================================================
 
-static COCOON_WS_PORT_CELL:OnceLock<u16> = OnceLock::new();
+static CocoonWSPortCell:OnceLock<u16> = OnceLock::new();
 
-static COCOON_WS_SECRET_CELL:OnceLock<String> = OnceLock::new();
+static CocoonWSSecretCell:OnceLock<String> = OnceLock::new();
 
 fn InitializeWsConfig() {
-	COCOON_WS_PORT_CELL
+	CocoonWSPortCell
 		.get_or_init(|| portpicker::pick_unused_port().unwrap_or(0));
 
-	COCOON_WS_SECRET_CELL.get_or_init(|| {
+	CocoonWSSecretCell.get_or_init(|| {
 		// Generate 32 random bytes as hex string.
 		use std::fmt::Write;
 
@@ -167,18 +167,18 @@ fn InitializeWsConfig() {
 }
 
 /// Wss port.
-pub fn WSPort() -> u16 { *COCOON_WS_PORT_CELL.get().unwrap_or(&0) }
+pub fn WSPort() -> u16 { *CocoonWSPortCell.get().unwrap_or(&0) }
 
 /// Wss secret hex.
 pub fn WSSecretHex() -> String {
-	M!(COCOON_WS_SECRET_CELL.get().cloned() |> Default)
+	M!(CocoonWSSecretCell.get().cloned() |> Default)
 }
 
 /// The Mountain gRPC port, overridden by `NetworkMountainPort` from
 /// `.env.Land*` (prewarmed by `Build.rs` as `cargo:rustc-env`).
-const MOUNTAIN_GRPC_PORT:u16 = Port(option_env!("NetworkMountainPort"), 50051);
+const MountainGRPCPort:u16 = Port(option_env!("NetworkMountainPort"), 50051);
 
-const BOOTSTRAP_SCRIPT_PATH:&str = "scripts/cocoon/bootstrap-fork.js";
+const BootstrapScriptPath:&str = "scripts/cocoon/bootstrap-fork.js";
 
 /// Exponential-backoff retry parameters for the Mountain → Cocoon gRPC
 /// handshake. After the Bootstrap.ts stage-reorder fix, Cocoon's RPCServer
@@ -190,11 +190,11 @@ const BOOTSTRAP_SCRIPT_PATH:&str = "scripts/cocoon/bootstrap-fork.js";
 /// with a hard 30 s total-budget. Under healthy spawn timing (Cocoon
 /// binds 50052 within 2-3s) this converges on attempts 5-8 in <~3s total;
 /// under a genuinely dead Cocoon the loop abandons at the budget.
-const GRPC_CONNECT_INITIAL_MS:u64 = 200;
+const GRPCConnectInitialMilliseconds:u64 = 200;
 
-const GRPC_CONNECT_MAX_DELAY_MS:u64 = 2_000;
+const GRPCConnectMaxDelayMilliseconds:u64 = 2_000;
 
-const GRPC_CONNECT_BUDGET_MS:u64 = 30_000;
+const GRPCConnectBudgetMilliseconds:u64 = 30_000;
 
 /// Relative path from the resolved Cocoon package root to the bundled
 /// entry module. Used by the pre-flight guard below to fail fast with
@@ -202,37 +202,37 @@ const GRPC_CONNECT_BUDGET_MS:u64 = 30_000;
 /// partial rm -rf, freshly cloned checkout without `pnpm run
 /// prepublishOnly`, etc.) instead of spawning Node into a dying
 /// require() chain.
-const COCOON_BUNDLE_PROBE:&str =
+const CocoonBundleProbe:&str =
 	"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js";
 
-const HANDSHAKE_TIMEOUT_MS:u64 = 60000;
+const HandshakeTimeoutMilliseconds:u64 = 60000;
 
-const HEALTH_CHECK_INTERVAL_SECONDS:u64 = 5;
+const HealthCheckIntervalSeconds:u64 = 5;
 
-const MAX_RESTART_ATTEMPTS:u32 = 3;
+const MaxRestartAttempts:u32 = 3;
 
-const RESTART_WINDOW_SECONDS:u64 = 300;
+const RestartWindowSeconds:u64 = 300;
 
 // Global state for Cocoon process management
-static COCOON_STATE:Lazy<Arc<Mutex<CocoonProcessState::CocoonProcessState>>> =
+static CocoonState:Lazy<Arc<Mutex<CocoonProcessState::CocoonProcessState>>> =
 	Lazy::new(|| {
 		Arc::new(Mutex::new(CocoonProcessState::CocoonProcessState::default()))
 	});
 
-static COCOON_HEALTH:Lazy<Arc<Mutex<HealthMonitor>>> =
+static CocoonHealth:Lazy<Arc<Mutex<HealthMonitor>>> =
 	Lazy::new(|| Arc::new(Mutex::new(HealthMonitor::new())));
 
 /// Last-known PID of the Cocoon child process. Mirrored here so callers can
-/// read it without taking the async `COCOON_STATE` mutex (e.g. from IPC
+/// read it without taking the async `CocoonState` mutex (e.g. from IPC
 /// handlers such as `extensionHostStarter:start`). Set after spawn and
 /// cleared on shutdown. `0` means "not running".
-static COCOON_PID:std::sync::atomic::AtomicU32 =
+static CocoonPID:std::sync::atomic::AtomicU32 =
 	std::sync::atomic::AtomicU32::new(0);
 
 /// Return the Cocoon child process's OS PID, or `None` if Cocoon has not
 /// been spawned (or has exited).
 pub fn GetCocoonPID() -> Option<u32> {
-	match COCOON_PID.load(std::sync::atomic::Ordering::Relaxed) {
+	match CocoonPID.load(std::sync::atomic::Ordering::Relaxed) {
 		0 => None,
 
 		PID => Some(PID),
@@ -317,7 +317,7 @@ pub async fn InitializeCocoon(
 /// Atom I6: post-shutdown hard-kill. Called by RuntimeShutdown after the
 /// `$shutdown` gRPC notification has been sent (and either succeeded or
 /// timed out). Grabs the stored `Child` handle and force-terminates it if
-/// still alive, then resets COCOON_STATE. This plugs the "Mountain exits
+/// still alive, then resets CocoonState. This plugs the "Mountain exits
 /// cleanly but child stays running" leak that leads to zombie-Cocoon
 /// zombies holding the gRPC port.
 /// Call AFTER the graceful $shutdown attempt - we don't want to race the
