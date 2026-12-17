@@ -1,6 +1,14 @@
-//! # Extension Populate Module
+//! # Mountain::Binary::Extension::ExtensionPopulate
 //!
-//! Scans and populates extensions from configured scan paths.
+//! ## What this is
+//!
+//! Scans and populates extensions from configured scan paths via
+//! `ExtensionScanner::ScanAndPopulateExtensions`.
+//!
+//! ## What it refuses
+//!
+//! - Scan/populate failures: logged and returned as `"Failed to scan and
+//!   populate extensions: …"`.
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,

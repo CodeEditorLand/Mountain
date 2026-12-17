@@ -1,6 +1,15 @@
-//! Read a single value from persistent storage by key. The
-//! `false` first arg to `GetStorageValue` selects the
-//! workspace-scoped store; `true` would target global storage.
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGet
+//!
+//! ## What this is
+//!
+//! Wire method `storage:get`: reads one value from workspace-scoped storage
+//! (`false`); short-circuits to `null` when the workspace memento store is
+//! empty (boot perf) and returns `null` for missing keys.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string key: error strings; provider failures: `"Failed to get
+//!   storage item: …"`.
 
 use std::sync::Arc;
 

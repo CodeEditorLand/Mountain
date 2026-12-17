@@ -1,7 +1,15 @@
-//! Retry a recovery `Operation` up to `MaxAttempts` times with
-//! exponential backoff (100 ms, doubled per failure). The async
-//! sleep yields the runtime so other work can proceed during the
-//! retry window. Final failure surfaces the last error verbatim.
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::RecoverStateWithBackoff
+//!
+//! ## What this is
+//!
+//! Retries a recovery `Operation` up to `MaxAttempts` times with exponential
+//! backoff (100 ms doubled per failure), yielding the runtime during each
+//! sleep.
+//!
+//! ## What it refuses
+//!
+//! - Exhausted attempts: the last error verbatim; zero attempts: `Unknown`
+//!   naming the operation and count.
 
 use CommonLibrary::Error::Common;
 

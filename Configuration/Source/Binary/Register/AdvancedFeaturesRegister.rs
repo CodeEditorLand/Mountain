@@ -1,6 +1,14 @@
-//! # Advanced Features Register Module
+//! # Mountain::Binary::Register::AdvancedFeaturesRegister
 //!
-//! Initializes the IPC advanced features functionality.
+//! ## What this is
+//!
+//! Initialises IPC advanced features (performance stats, cache management,
+//! collaboration sessions) via `initialize_advanced_features`.
+//!
+//! ## What it refuses
+//!
+//! - Initialisation failures: logged and returned as `"Failed to initialize
+//!   advanced features: …"`.
 
 use std::sync::Arc;
 

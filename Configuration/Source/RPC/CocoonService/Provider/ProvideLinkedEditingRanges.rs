@@ -1,4 +1,15 @@
-//! Forward a linked-editing-ranges request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideLinkedEditingRanges
+//!
+//! ## What this is
+//!
+//! Forwards a linked-editing-ranges request to the registered provider via the
+//! cancellable `ProvideLinkedEditingRanges` run.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Linked editing ranges failed: …"`; cancellation
+//!   returns an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};

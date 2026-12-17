@@ -1,5 +1,15 @@
-//! Tauri command - fetch a single tree item's metadata (label, icon,
-//! description, command, contextValue) by its element handle.
+//! # Mountain::Command::TreeView::GetTreeViewItem
+//!
+//! ## What this is
+//!
+//! Tauri command `GetTreeViewItem`: fetches a single tree item's metadata
+//! (label, icon, description, command, contextValue) by view id and element
+//! handle via the `TreeView::Provider::Trait` registry.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged and returned as `"Failed to get tree item for
+//!   view '<id>': …"`.
 
 use std::sync::Arc;
 

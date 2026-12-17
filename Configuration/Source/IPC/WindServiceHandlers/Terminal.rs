@@ -1,30 +1,21 @@
-//! # Terminal handlers
+//! # Mountain::IPC::WindServiceHandlers::Terminal: terminal handlers
 //!
-//! Two related responsibilities:
+//! ## What this is
 //!
-//! - `Terminal*` - operate on PTYs that are already registered via the
-//!   `Terminal::Provider::Trait` trait. Every method takes a provider-assigned
-//!   `terminal_id` (`u64`).
-//! - `LocalPTY*` - read-only platform queries that don't touch any registered
-//!   PTY: discover available shells, default shell, and the current process
-//!   environment.
+//! Terminal handlers in two families: `Terminal*` operating on PTYs registered
+//! via `Terminal::Provider::Trait` (every method takes a provider-assigned
+//! `terminal_id`) and `LocalPTY*` read-only platform queries (profiles, default
+//! shell, environment, free-port kill, create, resize). It declares
+//! `AttachToProcess`, `DetachFromProcess`, `LocalPTYCreateProcess`,
+//! `LocalPTYFreePortKillProcess`, `LocalPTYResize`, `LocalPTYGetDefaultShell`,
+//! `LocalPTYGetEnvironment`, `LocalPTYGetProfiles`, `ReviveTerminalProcesses`,
+//! `SerializeTerminalState`, `TerminalCreate`, `TerminalDispose`, `TerminalHide`,
+//! `TerminalSendText`, `TerminalShow` and `TerminalRouter`.
 //!
-//! Layout (one export per file, file name = identity):
-//! - `TerminalCreate::TerminalCreate`, `TerminalSendText::TerminalSendText`,
-//!   `TerminalDispose::TerminalDispose`, `TerminalShow::TerminalShow`,
-//!   `TerminalHide::TerminalHide`.
-//! - `LocalPTYGetProfiles::LocalPTYGetProfiles`,
-//!   `LocalPTYGetDefaultShell::LocalPTYGetDefaultShell`,
-//!   `LocalPTYGetEnvironment::LocalPTYGetEnvironment`.
-//! - `SerializeTerminalState::SerializeTerminalState` - snapshot all active
-//!   terminals to `ISerializedTerminalState[]` for window-reload restoration.
-//! - `ReviveTerminalProcesses::ReviveTerminalProcesses` - respawn terminals
-//!   from a previously serialised snapshot.
-//! - `AttachToProcess::AttachToProcess` - reconnect the workbench to an
-//!   existing Mountain PTY after a window reload.
-//! - `DetachFromProcess::DetachFromProcess` - detach the workbench; PTY stays
-//!   alive with output buffering for the next attach.
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

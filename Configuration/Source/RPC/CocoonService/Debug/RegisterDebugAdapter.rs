@@ -1,5 +1,14 @@
-//! Register a Cocoon-contributed debug adapter in `ApplicationState` and
-//! notify Sky so the debug-launcher UI can light up.
+//! # Mountain::RPC::CocoonService::Debug::RegisterDebugAdapter
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-contributed debug adapter in `ApplicationState` (×31 hash
+//! of `debug_type`, selector `{debugType}`, type `DebugAdapter`) and emits
+//! `sky://debug/register` so the debug-launcher UI lights up.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

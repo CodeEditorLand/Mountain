@@ -1,7 +1,14 @@
-//! `resize_terminal` gRPC endpoint. Resizes the PTY backing a terminal so
-//! the shell receives SIGWINCH and readline/shells repaint correctly. Also
-//! emits `sky://terminal/resize` so the Sky xterm.js panel reflows its
-//! viewport to match.
+//! # Mountain::RPC::CocoonService::Terminal::ResizeTerminal
+//!
+//! ## What this is
+//!
+//! gRPC endpoint `resize_terminal`: resizes the backing PTY (cols/rows clamped
+//! to ≥1, sending SIGWINCH) and emits `sky://terminal/resize` so the Sky
+//! xterm.js panel reflows.
+//!
+//! ## What it refuses
+//!
+//! - PTY resize failures: logged as warnings; still returns `Empty`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

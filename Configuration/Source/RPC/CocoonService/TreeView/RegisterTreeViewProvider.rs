@@ -1,5 +1,14 @@
-//! Register a Cocoon-contributed tree-view provider in `ApplicationState`
-//! and notify Sky via the coalesced `EnqueueTreeViewEmit` batcher.
+//! # Mountain::RPC::CocoonService::TreeView::RegisterTreeViewProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-contributed tree-view provider in `ApplicationState`
+//! (×31 hash of `view_id`, selector `{viewId}`, type `TreeView`) and notifies
+//! Sky via the coalesced `EnqueueTreeViewEmit` batcher.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;

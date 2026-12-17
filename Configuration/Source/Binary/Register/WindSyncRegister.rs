@@ -1,6 +1,15 @@
-//! # Wind Sync Register Module
+//! # Mountain::Binary::Register::WindSyncRegister
 //!
-//! Initializes the Wind advanced sync functionality.
+//! ## What this is
+//!
+//! Initialises Wind advanced sync (document sync, status tracking, update
+//! subscriptions, real-time change propagation) via
+//! `initialize_wind_advanced_sync`.
+//!
+//! ## What it refuses
+//!
+//! - Initialisation failures: logged and returned as `"Failed to initialize
+//!   Wind advanced sync: …"`.
 
 use std::sync::Arc;
 

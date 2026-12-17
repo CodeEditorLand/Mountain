@@ -1,5 +1,13 @@
-//! Wind-shaped file service: read / write / stat over the
-//! injected `FileSystemReader` / `FileSystemWriter` traits.
+//! # Mountain::IPC::WindServiceAdapters::WindFileService
+//!
+//! ## What this is
+//!
+//! Wind-shaped file service: `read_file`, `write_file` (create + overwrite) and
+//! `stat_file` over the injected `FileSystemReader` / `FileSystemWriter` traits.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: provider errors are stringified.
 
 use std::{path::PathBuf, sync::Arc};
 

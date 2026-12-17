@@ -1,4 +1,16 @@
-//! Forward a signature-help request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideSignatureHelp
+//!
+//! ## What this is
+//!
+//! Forwards a signature-help request to the registered provider via the
+//! cancellable `ProvideSignatureHelp` run with a fixed `{triggerKind: 1,
+//! isRetrigger: false}` context.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Signature help failed: …"`; cancellation returns
+//!   an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;

@@ -1,6 +1,14 @@
-//! # Tree View Visibility Helpers
+//! # Mountain::Environment::TreeViewProvider::Visibility
 //!
-//! Internal helper functions for tree view visibility and refresh operations.
+//! ## What this is
+//!
+//! Tree-view visibility and refresh helpers: `reveal_tree_item` emits
+//! `TreeViewReveal` with `{viewId, itemHandle, options}` and `refresh_tree_view`
+//! emits `TreeViewRefresh` with `{viewId, itemsToRefresh}`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
 
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;

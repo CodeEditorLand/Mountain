@@ -1,6 +1,17 @@
-//! Wire method: `commands:execute`.
-//! Dispatches to Mountain's `Command::Executor::Trait` and emits
-//! `sky://commands/executed` for `vscode.commands.onDidExecuteCommand`.
+//! # Mountain::IPC::WindServiceHandlers::Commands::Execute
+//!
+//! ## What this is
+//!
+//! Wire method `commands:execute`: dispatches to Mountain's
+//! `Command::Executor::Trait`, then emits `sky://commands/executed` for the
+//! renderer and notifies Cocoon `$acceptCommandExecuted` so
+//! `vscode.commands.onDidExecuteCommand` fires in extensions.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string command id: `"commands:execute requires string
+//!   command_id as first argument"`; execution failures: `"commands:execute
+//!   failed: …"`; emission/notification failures are ignored.
 
 use std::sync::Arc;
 

@@ -1,6 +1,14 @@
-//! nvm lookup. `NVM_BIN` wins (set inside an nvm-sourced shell). Fallback
-//! walks `$NVM_DIR/versions/node` and picks the lexicographically largest
-//! version (rough proxy for "latest installed").
+//! # Mountain::ProcessManagement::NodeResolver::TryNvm
+//!
+//! ## What this is
+//!
+//! nvm lookup: `NVM_BIN` wins (inside an nvm-sourced shell), otherwise walks
+//! `$NVM_DIR/versions/node` and picks the lexicographically largest version
+//! (rough proxy for "latest installed"), returning `NodeSource::Nvm`.
+//!
+//! ## What it refuses
+//!
+//! - No `NVM_BIN`/`NVM_DIR` or no installed version: returns `None`.
 
 use std::path::PathBuf;
 

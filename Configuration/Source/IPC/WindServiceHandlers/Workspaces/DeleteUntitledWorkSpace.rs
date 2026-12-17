@@ -1,8 +1,15 @@
-//! `workspaces:deleteUntitledWorkspace` IPC handler - removes an
-//! untitled `.code-workspace` file. The target is canonicalised and must
-//! live inside the app-data `.untitled-workspaces` directory; anything
-//! else is rejected (silent Null) so the arm can never be used to delete
-//! arbitrary files.
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::DeleteUntitledWorkSpace
+//!
+//! ## What this is
+//!
+//! Wire method `workspaces:deleteUntitledWorkspace`: removes an untitled
+//! `.code-workspace` file after canonicalising it and confirming it lives inside
+//! the app-data `.untitled-workspaces` directory.
+//!
+//! ## What it refuses
+//!
+//! - A missing `configPath` or a path outside the untitled directory: silent
+//!   `null`; app-data or remove failures: formatted error strings.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

@@ -1,6 +1,15 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideOnTypeFormattingEdits
+//!
+//! ## What this is
+//!
 //! Provides on-type formatting edits (triggered by a typed character) by
-//! invoking the matching `OnTypeFormatting` provider and deserialising to
-//! `Vec<TextEditDTO>`.
+//! invoking the matching `OnTypeFormatting` provider with `[handle, tagged URI,
+//! position, character, options]` and deserialising into `Vec<TextEdit::Struct>`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: `Ok(None)`; deserialisation
+//!   failures: `Common::Enum::SerializationError`.
 
 use CommonLibrary::{
 	Error::Common,

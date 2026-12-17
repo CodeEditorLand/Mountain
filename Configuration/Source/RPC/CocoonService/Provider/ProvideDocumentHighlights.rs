@@ -1,4 +1,15 @@
-//! Forward a document-highlight request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentHighlights
+//!
+//! ## What this is
+//!
+//! Forwards a document-highlight request to the registered provider via the
+//! cancellable `ProvideDocumentHighlights` run.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Document highlights failed: …"`; cancellation
+//!   returns an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};

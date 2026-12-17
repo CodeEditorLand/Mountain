@@ -1,4 +1,15 @@
-//! Forward a rename-edits request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideRenameEdits
+//!
+//! ## What this is
+//!
+//! Forwards a rename-edits request to the registered provider via the
+//! cancellable `ProvideRenameEdits` run with position and new name.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Rename edits failed: …"`; cancellation returns an
+//!   empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};

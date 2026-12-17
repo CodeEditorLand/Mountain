@@ -1,5 +1,16 @@
-//! Wire method: `search:findFiles` / `search:fileSearch`.
-//! Delegates to `Workspace::Provider::Trait::FindFilesInWorkSpace`.
+//! # Mountain::IPC::WindServiceHandlers::Search::FindFiles
+//!
+//! ## What this is
+//!
+//! Wire method `search:findFiles` / `search:fileSearch`: delegates to
+//! `Workspace::Provider::Trait::FindFilesInWorkSpace` with include/exclude
+//! patterns, max results, ignore-files (default `true`) and follow-symlinks
+//! flags, returning URI strings.
+//!
+//! ## What it refuses
+//!
+//! - A missing include pattern: `"search:findFiles requires include pattern in
+//!   slot 0"`; provider errors: stringified.
 
 use std::sync::Arc;
 

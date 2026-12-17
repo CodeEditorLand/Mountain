@@ -1,9 +1,14 @@
-//! `encryption:encrypt(value: string) -> string`
+//! # Mountain::IPC::WindServiceHandlers::Encryption::Encrypt
 //!
-//! Encrypts a plaintext string with AES-256-GCM and returns a base64-encoded
-//! `<12-byte nonce><ciphertext+tag>` blob that `encryption:decrypt` can
-//! reverse. Called by VS Code's `EncryptionMainService` to store extension
-//! secrets and auth tokens safely at rest.
+//! ## What this is
+//!
+//! Wire method `encryption:encrypt(value) -> string`: encrypts a plaintext
+//! string with AES-256-GCM and returns base64 `<12-byte nonce><ciphertext+tag>`
+//! for `EncryptionMainService`; empty input returns `""`.
+//!
+//! ## What it refuses
+//!
+//! - Key derivation, RNG or seal failures: formatted error strings.
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::{

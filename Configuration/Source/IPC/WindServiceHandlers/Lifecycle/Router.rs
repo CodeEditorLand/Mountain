@@ -1,4 +1,13 @@
-//! Lifecycle command router.
+//! # Mountain::IPC::WindServiceHandlers::Lifecycle::Router
+//!
+//! ## What this is
+//!
+//! Lifecycle command router: dispatches `lifecycle:getPhase`, `:whenPhase`,
+//! `:requestShutdown` and `:advancePhase`/`:setPhase` via `Backplane::Lookup!`.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use std::sync::Arc;
 

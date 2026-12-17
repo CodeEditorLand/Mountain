@@ -1,7 +1,16 @@
-//! Save-intent hint from Wind. Actual disk write happens via `TextfileWrite`.
-//! Returns an `IStat`-shaped object (mtime/size) so the workbench's
-//! `TextFileEditorModel` can update its etag cache and clear the dirty dot
-//! without a spurious "file changed on disk" conflict on the next read.
+//! # Mountain::IPC::WindServiceHandlers::Model::TextfileSave
+//!
+//! ## What this is
+//!
+//! Wire method `textFile:save`: save-intent hint (the write happens in
+//! `TextfileWrite`) that notifies Cocoon `$acceptModelSaved` and returns an
+//! `IStat`-shaped object so `TextFileEditorModel` can clear its dirty dot
+//! without a spurious conflict on the next read.
+//!
+//! ## What it refuses
+//!
+//! - Missing/bad resource or empty path: error strings; post-stat failure
+//!   propagates (returning null would flip the document to conflict state).
 
 use std::sync::Arc;
 

@@ -1,40 +1,14 @@
-//! # IPCStatusHistoryCommand
+//! # Mountain::Binary::IPC::IPCStatusHistoryCommand
 //!
-//! Retrieves historical IPC status information.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainGetIPCStatusHistory`: retrieves historical IPC status
+//! data (changes over time, metrics timeline) by delegating to
+//! `StatusReporter::Command::History`.
 //!
-//! ### History Query
-//! - Get historical IPC status data
-//! - Return status changes over time
-//! - Provide metrics timeline
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Status history endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::StatusReporter: Status history
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Queries IPC history
-//! - DevTools: Monitoring trends
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - History is read-only, no security impact
-//! - Limit history size for privacy
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - History queries may be slower with large datasets
-//! - Consider pagination for long history
+//! - Nothing locally: history errors propagate as strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

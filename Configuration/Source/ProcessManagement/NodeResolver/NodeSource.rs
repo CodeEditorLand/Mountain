@@ -1,6 +1,14 @@
-//! Where the resolved Node binary came from. Ordered by preference (override
-//! first, PATH last). `AsLabel` returns the lowercase ident used in log
-//! lines.
+//! # Mountain::ProcessManagement::NodeResolver::NodeSource
+//!
+//! ## What this is
+//!
+//! Where the resolved Node binary came from, ordered by preference (`Override`,
+//! `Shipped`, `Fnm`, `Volta`, `Asdf`, `Nvm`, `Homebrew`, `Path`); `AsLabel`
+//! returns the lowercase ident used in log lines.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain enum.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 /// Enumeration for the enclosing variant set.

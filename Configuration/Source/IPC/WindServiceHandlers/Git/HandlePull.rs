@@ -1,9 +1,15 @@
-//! `localGit:pull(operationID, repoPath) -> bool`. Three-call
-//! sequence: read HEAD, `pull --ff-only`, read HEAD again.
-//! Returns `true` when the second HEAD differs from the first
-//! (i.e. the pull actually moved the branch). `--ff-only`
-//! avoids surprise merge commits - callers handle non-FF cases
-//! explicitly.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandlePull
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:pull(operationID, repoPath) -> bool`: reads HEAD, runs
+//! `pull --ff-only` (avoiding surprise merge commits), reads HEAD again and
+//! returns `true` when it moved.
+//!
+//! ## What it refuses
+//!
+//! - Empty `repoPath`: `"git:pull requires repoPath"`; HEAD read failures and
+//!   non-zero pull exit: error strings.
 
 use serde_json::{Value, json};
 

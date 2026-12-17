@@ -1,4 +1,14 @@
-//! Theme command router.
+//! # Mountain::IPC::WindServiceHandlers::Themes::Router
+//!
+//! ## What this is
+//!
+//! Theme command router: dispatches `themes:getActive`, `themes:list`,
+//! `themes:set` and `themes:getColorTheme` (alias of getActive) via
+//! `Backplane::Lookup!`.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use std::sync::Arc;
 

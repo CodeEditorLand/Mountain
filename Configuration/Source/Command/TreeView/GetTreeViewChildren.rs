@@ -1,6 +1,15 @@
-//! Tauri command - fetch children for a tree node. `ElementHandle =
-//! None` returns the root level. Dispatches through
-//! `MountainEnvironment::Require<dyn TreeView::Provider::Trait>`.
+//! # Mountain::Command::TreeView::GetTreeViewChildren
+//!
+//! ## What this is
+//!
+//! Tauri command `GetTreeViewChildren`: fetches children for a tree node
+//! (`ElementHandle = None` returns the root level) through the
+//! `TreeView::Provider::Trait` registry.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged and returned as `"Failed to get children for tree
+//!   view '<id>': …"`.
 
 use std::sync::Arc;
 

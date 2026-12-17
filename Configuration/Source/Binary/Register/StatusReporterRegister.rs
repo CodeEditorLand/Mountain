@@ -1,6 +1,14 @@
-//! # Status Reporter Register Module
+//! # Mountain::Binary::Register::StatusReporterRegister
 //!
-//! Initializes the IPC status reporting functionality.
+//! ## What this is
+//!
+//! Initialises IPC status reporting (connection status tracking, history,
+//! real-time updates, subscriptions) via `initialize_status_reporter`.
+//!
+//! ## What it refuses
+//!
+//! - Initialisation failures: logged and returned as `"Failed to initialize
+//!   status reporter: …"`.
 
 use std::sync::Arc;
 
