@@ -10,75 +10,24 @@
 	clippy::single_match
 )]
 
-//! # Mountain: Native Backend for Code Editor Land
+//! # Mountain::Library: native backend for Land
 //!
-//! Mountain replaces Electron with Rust and Tauri. It manages windows, file
-//! systems, processes, and extensions at native speed. Where Electron takes
-//! milliseconds, Mountain responds in microseconds.
+//! ## What this is
 //!
-//! ## What Mountain Does
+//! Mountain is the Rust/Tauri editor host: hosts the UI webview, runs the Cocoon
+//! extension host over gRPC, does native async file I/O, native PTY terminals
+//! and OS-keychain secrets; expresses logic as `Common` `Action::Struct`s run
+//! by `ApplicationRunTime` over one thread-safe `ApplicationState`; declares
+//! `Template`, `Assembly`, `ApplicationState`, `Environment`, `RunTime`, `IPC`,
+//! `Air`, `Vine`, `RPC`, `ProcessManagement`, `FileSystem`,
+//! `ExtensionManagement`, `Command`, `Track`, `Workspace`.
 //!
-//! - **Hosts the editor UI** via Tauri webview (no Chromium process overhead)
-//! - **Runs VS Code extensions** by managing the Cocoon sidecar over gRPC
-//! - **Handles file I/O** through native async Rust (tokio), not Node.js `fs`
-//! - **Manages terminals** via native PTY (`portable-pty`), not shell wrappers
-//! - **Stores secrets** in the OS keychain (`keyring` crate), not plaintext
+//! ## What it refuses
 //!
-//! ## Architecture
-//!
-//! Mountain uses a declarative effect system defined in `Common`. Business
-//! logic is expressed as `Action::Struct`s executed by the
-//! `ApplicationRunTime`. All state lives in a single thread-safe
-//! `ApplicationState` managed by Tauri.
-//!
-//! ```text
-//! Wind/Sky (UI) ──Tauri commands──> Mountain ──gRPC──> Cocoon (extensions)
-//!                                      │
-//!                                      ├── Environment providers (file, process, terminal)
-//!                                      ├── ApplicationRunTime (effect executor)
-//!                                      └── ApplicationState (shared state)
-//! ```
-//!
-//! ## Module Layout
-//!
-//! ### Core Infrastructure
-//! - [`ApplicationState`]: Centralized, thread-safe state for the entire app
-//! - [`Environment`]: Capability providers (file system, processes, extensions)
-//! - [`RunTime`]: Effect execution engine that runs `Action::Struct` pipelines
-//!
-//! ### Communication
-//! - [`IPC`]: Inter-process communication primitives
-//! - [`Air`]: Client for the background daemon (updates, crypto signing)
-//! - [`Vine`]: gRPC server/client for Cocoon extension host communication
-//! - [`RPC`]: Remote procedure call service implementations
-//!
-//! ### Services
-//! - [`ProcessManagement`]: Sidecar process lifecycle (launch, monitor,
-//!   restart)
-//! - [`FileSystem`]: Native TreeView provider for the File Explorer
-//! - [`ExtensionManagement`]: Extension discovery, scanning, and activation
-//!
-//! ### Commands
-//! - [`Command`]: Native command handlers (file, edit, view, terminal)
-//! - [`Track`]: Central command dispatcher routing UI requests to providers
-//! - [`Workspace`]: `.code-workspace` file parsing and multi-root support
-//!
-//! ## Related Crates
-//!
-//! | Crate | Role |
-//! |---|---|
-//! | `Common` | Abstract traits and DTOs that Mountain implements |
-//! | `Echo` | Work-stealing task scheduler used by Mountain's runtime |
-//! | `Air` | Background daemon that Mountain communicates with |
-//!
-//! ## Getting Started
-//!
-//! Mountain builds as part of the Land monorepo:
-//! ```bash
-//! cargo build -p Mountain
-//! ```
-//!
-//! Full setup: <https://github.com/CodeEditorLand/Land>
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   subsystem.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 // Core Infrastructure
 
