@@ -18,8 +18,8 @@ use serde_json::{Value, json};
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		arg_bool,
-		arg_bool_true,
+		ArgBool,
+		ArgBoolTrue,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -41,9 +41,9 @@ pub async fn Fn(
 	let MaxResults =
 		Arguments.get(2).and_then(|V| V.as_u64()).map(|N| N as usize);
 
-	let UseIgnoreFiles = arg_bool_true(&Arguments, 3);
+	let UseIgnoreFiles = ArgBoolTrue(&Arguments, 3);
 
-	let FollowSymlinks = arg_bool(&Arguments, 4);
+	let FollowSymlinks = ArgBool(&Arguments, 4);
 
 	dev_log!(
 		"search",

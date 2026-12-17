@@ -33,7 +33,7 @@ use crate::{
 			ExtensionsGetInstalled::Fn as ExtensionsGetInstalled,
 			ExtensionsIsActive::Fn as ExtensionsIsActive,
 		},
-		Utilities::JSONValueHelpers::arg_string,
+		Utilities::JSONValueHelpers::ArgString,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -67,7 +67,7 @@ pub(crate) async fn route(
 			// `extensions:activate(extensionID)` - send `$activateByEvent`
 			// to Cocoon so the extension host starts the extension.
 			"extensions:activate" => {
-				let ExtensionID = arg_string(&Arguments, 0);
+				let ExtensionID = ArgString(&Arguments, 0);
 
 				dev_log!("extensions", "extensions:activate id={}", ExtensionID);
 
@@ -271,7 +271,7 @@ pub(crate) async fn route(
 
 			// `extensions:reinstall` - no gallery, return minimal envelope.
 			"extensions:reinstall" => {
-				let ExtID = arg_string(&Arguments, 0);
+				let ExtID = ArgString(&Arguments, 0);
 
 				dev_log!(
 					"extensions",

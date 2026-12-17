@@ -855,7 +855,7 @@ async fn ApplyEditsToDisk(
 	use std::path::Path;
 
 	let RawPath = match URIString.strip_prefix("file://") {
-		Some(Stripped) => percent_decode(Stripped),
+		Some(Stripped) => PercentDecode(Stripped),
 
 		_ => {
 			if URIString.starts_with('/') {
@@ -1020,7 +1020,7 @@ fn LinePosToOffset(
 /// Minimal percent-decode for `file://` URI paths. Reuses the
 /// project's existing helpers when possible; this self-contained
 /// version avoids an extra crate import.
-fn percent_decode(Input:&str) -> String {
+fn PercentDecode(Input:&str) -> String {
 	let mut Out = String::with_capacity(Input.len());
 
 	let mut Bytes = Input.as_bytes().iter().peekable();

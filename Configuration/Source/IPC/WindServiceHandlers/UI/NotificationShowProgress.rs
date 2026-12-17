@@ -19,8 +19,8 @@ use tauri::{AppHandle, Emitter};
 use CommonLibrary::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-	arg_bool,
-	arg_string,
+	ArgBool,
+	ArgString,
 };
 
 fn NewID() -> String {
@@ -36,9 +36,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Title = arg_string(&Arguments, 0);
+	let Title = ArgString(&Arguments, 0);
 
-	let Cancellable = arg_bool(&Arguments, 1);
+	let Cancellable = ArgBool(&Arguments, 1);
 
 	let ID = NewID();
 

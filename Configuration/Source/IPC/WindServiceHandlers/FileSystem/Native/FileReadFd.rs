@@ -18,17 +18,17 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use crate::{
 	IPC::WindServiceHandlers::{
 		FileSystem::Native::FileOpenFd::GetFdTable,
-		Utilities::JSONValueHelpers::arg_u64,
+		Utilities::JSONValueHelpers::ArgU64,
 	},
 	dev_log,
 };
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Fd = arg_u64(&Arguments, 0) as u32;
+	let Fd = ArgU64(&Arguments, 0) as u32;
 
-	let Position = arg_u64(&Arguments, 1);
+	let Position = ArgU64(&Arguments, 1);
 
-	let Length = arg_u64(&Arguments, 2) as usize;
+	let Length = ArgU64(&Arguments, 2) as usize;
 
 	if Fd == 0 {
 		return Err("file:read: missing or zero fd".to_string());

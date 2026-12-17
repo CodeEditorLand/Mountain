@@ -4,7 +4,7 @@
 //!
 //! Side-effect-free text-editing helpers: `ComputeLineOffsets`,
 //! `LinePosToOffset` (character counted in UTF-16 code units to match VS Code,
-//! falling back to EOF past the end), `percent_decode` and `hex_digit`.
+//! falling back to EOF past the end), `PercentDecode` and `HexDigit`.
 //!
 //! ## What it refuses
 //!
@@ -69,7 +69,7 @@ pub(crate) fn LinePosToOffset(
 
 /// Minimal percent-decoder for `file://` URI paths. Self-contained to avoid
 /// an extra crate dependency; handles `%XX` sequences only.
-pub(crate) fn percent_decode(Input:&str) -> String {
+pub(crate) fn PercentDecode(Input:&str) -> String {
 	let mut Out = String::with_capacity(Input.len());
 
 	let mut Bytes = Input.as_bytes().iter().peekable();
@@ -82,7 +82,7 @@ pub(crate) fn percent_decode(Input:&str) -> String {
 
 			match (H, L) {
 				(Some(H), Some(L)) => {
-					match (hex_digit(H), hex_digit(L)) {
+					match (HexDigit(H), HexDigit(L)) {
 						(Some(Hi), Some(Lo)) => {
 							Out.push((Hi * 16 + Lo) as char);
 
@@ -113,7 +113,7 @@ pub(crate) fn percent_decode(Input:&str) -> String {
 	Out
 }
 
-fn hex_digit(Byte:u8) -> Option<u8> {
+fn HexDigit(Byte:u8) -> Option<u8> {
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),
 

@@ -16,7 +16,7 @@ use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgU64,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -25,7 +25,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let TerminalID = arg_u64(&Arguments, 0);
+	let TerminalID = ArgU64(&Arguments, 0);
 
 	RunTime
 		.Environment

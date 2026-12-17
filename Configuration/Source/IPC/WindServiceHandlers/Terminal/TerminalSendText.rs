@@ -17,7 +17,7 @@ use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -32,7 +32,7 @@ pub async fn Fn(
 				.to_string()
 		})?;
 
-	let Text = arg_string(&Arguments, 1);
+	let Text = ArgString(&Arguments, 1);
 
 	RunTime
 		.Environment

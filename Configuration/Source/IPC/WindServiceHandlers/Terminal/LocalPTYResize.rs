@@ -23,8 +23,8 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		arg_u64,
-		arg_u64_or,
+		ArgU64,
+		ArgU64Or,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
@@ -46,11 +46,11 @@ pub async fn Fn(
 
 			(ID, C, R)
 		} else {
-			let ID = arg_u64(&Arguments, 0);
+			let ID = ArgU64(&Arguments, 0);
 
-			let C = arg_u64_or(&Arguments, 1, 80) as u16;
+			let C = ArgU64Or(&Arguments, 1, 80) as u16;
 
-			let R = arg_u64_or(&Arguments, 2, 24) as u16;
+			let R = ArgU64Or(&Arguments, 2, 24) as u16;
 
 			(ID, C, R)
 		}

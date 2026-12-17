@@ -14,7 +14,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool_true,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgBoolTrue,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -30,7 +30,7 @@ pub async fn Fn(
 			|> Require("workingCopy:setDirty requires uri")
 	)?;
 
-	let Dirty = arg_bool_true(&Arguments, 1);
+	let Dirty = ArgBoolTrue(&Arguments, 1);
 
 	RunTime
 		.Environment

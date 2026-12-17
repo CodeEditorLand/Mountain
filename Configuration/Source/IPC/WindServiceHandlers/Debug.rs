@@ -20,8 +20,8 @@ use tauri::Emitter;
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		arg_string_or,
-		arg_val,
+		ArgStringOr,
+		ArgVal,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -149,9 +149,9 @@ pub(crate) async fn route(
 		// Cocoon so vscode.debug extension listeners see a live
 		// session.
 		"debug:startDebugging" => {
-			let FolderURIStr = arg_string_or(&Arguments, 0, "");
+			let FolderURIStr = ArgStringOr(&Arguments, 0, "");
 
-			let Config = arg_val(&Arguments, 1);
+			let Config = ArgVal(&Arguments, 1);
 
 			let DebugStartParams = json!([FolderURIStr, Config]);
 

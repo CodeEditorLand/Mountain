@@ -28,7 +28,7 @@ use crate::{
 			WorkSpacesRemoveFolder,
 		},
 		Utilities::{
-			JSONValueHelpers::{Fn as v_str, arg_string},
+			JSONValueHelpers::{Fn as v_str, ArgString},
 			RecentlyOpened::{
 				Mutate::Fn as MutateRecentlyOpened,
 				Read::Fn as ReadRecentlyOpened,
@@ -96,7 +96,7 @@ pub(crate) async fn route(
 			"workspaces:removeRecentlyOpened" => {
 				dev_log!("workspaces", "workspaces:removeRecentlyOpened");
 
-				let URI = arg_string(&Arguments, 0);
+				let URI = ArgString(&Arguments, 0);
 
 				if !URI.is_empty() {
 					MutateRecentlyOpened(|List| {

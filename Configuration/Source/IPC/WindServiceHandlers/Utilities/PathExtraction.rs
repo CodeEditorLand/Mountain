@@ -29,7 +29,7 @@ use crate::dev_log;
 pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match M!(Argument |> Str) {
 		Some(Path) => {
-			return Ok(normalize_uri_path(Path));
+			return Ok(NormalizeURIPath(Path));
 		},
 
 		None => {},
@@ -48,7 +48,7 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 	match M!(Argument |> Key("path") |> Texted) {
 		Some(Path) => {
 			if !Path.is_empty() {
-				return Ok(normalize_uri_path(Path));
+				return Ok(NormalizeURIPath(Path));
 			}
 		},
 
@@ -60,7 +60,7 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 			if External.starts_with("file://") {
 				let Stripped = External.trim_start_matches("file://");
 
-				return Ok(normalize_uri_path(Stripped));
+				return Ok(NormalizeURIPath(Stripped));
 			}
 		},
 
@@ -71,12 +71,12 @@ pub fn Fn(Argument:&Value) -> Result<String, String> {
 		.to_string())
 }
 
-fn normalize_uri_path(Path:&str) -> String {
-	let Decoded = percent_decode(Path);
+fn NormalizeURIPath(Path:&str) -> String {
+	let Decoded = PercentDecode(Path);
 
-	let Resolved = resolve_userdata_path(&Decoded);
+	let Resolved = ResolveUserdataPath(&Decoded);
 
-	let Resolved = resolve_static_application_path(&Resolved);
+	let Resolved = ResolveStaticApplicationPath(&Resolved);
 
 	#[cfg(target_os = "windows")]
 	{
@@ -98,7 +98,7 @@ fn normalize_uri_path(Path:&str) -> String {
 	}
 }
 
-fn resolve_userdata_path(Path:&str) -> String {
+fn ResolveUserdataPath(Path:&str) -> String {
 	if !Path.starts_with("/User/") && Path != "/User" {
 		return Path.to_string();
 	}
@@ -119,7 +119,7 @@ fn resolve_userdata_path(Path:&str) -> String {
 /// reaches `file:read`. Without this branch, `tokio::fs::read` would be
 /// called with a relative path and fail with ENOENT, breaking TextMate
 /// syntax highlighting.
-fn resolve_static_application_path(Path:&str) -> String {
+fn ResolveStaticApplicationPath(Path:&str) -> String {
 	let Normalized = if Path.starts_with("/Static/Application/")
 		|| Path == "/Static/Application"
 	{
@@ -156,7 +156,7 @@ fn resolve_static_application_path(Path:&str) -> String {
 /// directly to `char` (the old approach) corrupts non-ASCII paths: bytes
 /// >127 (accented names, CJK, etc.) became private-use codepoints instead
 /// of valid UTF-8 characters, causing silent ENOENTs on every file op.
-pub fn percent_decode(Input:&str) -> String {
+pub fn PercentDecode(Input:&str) -> String {
 	let mut DecodedBytes:Vec<u8> = Vec::with_capacity(Input.len());
 
 	let Bytes = Input.as_bytes();
@@ -165,9 +165,9 @@ pub fn percent_decode(Input:&str) -> String {
 
 	while I < Bytes.len() {
 		if Bytes[I] == b'%' && I + 2 < Bytes.len() {
-			let High = hex_digit(Bytes[I + 1]);
+			let High = HexDigit(Bytes[I + 1]);
 
-			let Low = hex_digit(Bytes[I + 2]);
+			let Low = HexDigit(Bytes[I + 2]);
 
 			match (High, Low) {
 				(Some(H), Some(L)) => {
@@ -191,7 +191,7 @@ pub fn percent_decode(Input:&str) -> String {
 		.unwrap_or_else(|E| String::from_utf8_lossy(E.as_bytes()).into_owned())
 }
 
-fn hex_digit(Byte:u8) -> Option<u8> {
+fn HexDigit(Byte:u8) -> Option<u8> {
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),
 

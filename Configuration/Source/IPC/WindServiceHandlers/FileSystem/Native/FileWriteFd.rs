@@ -18,7 +18,7 @@ use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 use crate::{
 	IPC::WindServiceHandlers::{
 		FileSystem::Native::FileOpenFd::GetFdTable,
-		Utilities::JSONValueHelpers::arg_u64,
+		Utilities::JSONValueHelpers::ArgU64,
 	},
 	dev_log,
 };
@@ -85,9 +85,9 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 }
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Fd = arg_u64(&Arguments, 0) as u32;
+	let Fd = ArgU64(&Arguments, 0) as u32;
 
-	let Position = arg_u64(&Arguments, 1);
+	let Position = ArgU64(&Arguments, 1);
 
 	let Bytes = M!(Arguments
 		|> Key(2)
@@ -97,9 +97,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		format!("file:write fd={}: data argument carries no bytes", Fd)
 	})?;
 
-	let Offset = arg_u64(&Arguments, 3) as usize;
+	let Offset = ArgU64(&Arguments, 3) as usize;
 
-	let Length = arg_u64(&Arguments, 4) as usize;
+	let Length = ArgU64(&Arguments, 4) as usize;
 
 	if Fd == 0 {
 		return Err("file:write: missing or zero fd".to_string());

@@ -21,7 +21,7 @@ use crate::{
 		DTO::WorkSpaceFolderStateDTO::WorkSpaceFolderStateDTO,
 		State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify,
 	},
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_string,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -40,7 +40,7 @@ pub async fn Fn(
 		)?
 		.to_string();
 
-	let Name = arg_string(&Arguments, 1);
+	let Name = ArgString(&Arguments, 1);
 
 	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
 

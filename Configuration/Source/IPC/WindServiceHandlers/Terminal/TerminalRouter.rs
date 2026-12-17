@@ -41,7 +41,7 @@ use crate::{
 			TerminalSendText::Fn as TerminalSendText,
 			TerminalShow::Fn as TerminalShow,
 		},
-		Utilities::JSONValueHelpers::{arg_u64, arg_val},
+		Utilities::JSONValueHelpers::{ArgU64, ArgVal},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -151,7 +151,7 @@ pub(crate) async fn route(
 				let Store:Arc<dyn Storage::Provider::Trait> =
 					RunTime.Environment.Require();
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = Store
 					.UpdateStorageValue(
@@ -363,9 +363,9 @@ pub(crate) async fn route(
 					Terminal::Provider::Trait as _,
 				};
 
-				let TerminalID = arg_u64(&Arguments, 0);
+				let TerminalID = ArgU64(&Arguments, 0);
 
-				let PropID = arg_u64(&Arguments, 1);
+				let PropID = ArgU64(&Arguments, 1);
 
 				if TerminalID == 0 {
 					Some(Ok(Value::Null))
@@ -415,9 +415,9 @@ pub(crate) async fn route(
 			"localPty:updateProperty" => {
 				use CommonLibrary::IPC::SkyEvent;
 
-				let TermID = arg_u64(&Arguments, 0);
+				let TermID = ArgU64(&Arguments, 0);
 
-				let PropID = arg_u64(&Arguments, 1);
+				let PropID = ArgU64(&Arguments, 1);
 
 				let PropValue =
 					M!(Arguments |> Key(2) |> Texted |> Default).to_string();
@@ -531,7 +531,7 @@ pub(crate) async fn route(
 			// consumed here on first lookup. Falls back to a fresh ID so a
 			// missing entry never hangs the workbench.
 			"localPty:getRevivedPtyNewId" => {
-				let OldID = arg_u64(&Arguments, 1);
+				let OldID = ArgU64(&Arguments, 1);
 
 				let MaybeNewID = if OldID != 0 {
 					RunTime
@@ -622,7 +622,7 @@ pub(crate) async fn route(
 			// `state.isInteractedWith` flip true. Payload from Sky:
 			// `[{ id, interactedWith }]`.
 			"localPty:setInteracted" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
@@ -694,7 +694,7 @@ pub(crate) async fn route(
 			"localPty:installAutoReply" => {
 				use crate::ApplicationState::State::FeatureState::Terminals::AutoReplyRule;
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let Answer =
 					M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
@@ -755,7 +755,7 @@ pub(crate) async fn route(
 			// at `Window/Namespace.ts` on the
 			// `window.didStartTerminalShellExecution` Emitter channel.
 			"localPty:shellExecutionStart" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
@@ -778,7 +778,7 @@ pub(crate) async fn route(
 			// detection pass (the shape is a subset of the end
 			// event - same data, different consumer audience).
 			"localPty:shellExecutionEnd" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),

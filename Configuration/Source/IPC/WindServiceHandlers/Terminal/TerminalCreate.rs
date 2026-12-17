@@ -17,7 +17,7 @@ use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgVal,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -26,7 +26,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Options = arg_val(&Arguments, 0);
+	let Options = ArgVal(&Arguments, 0);
 
 	RunTime
 		.Environment

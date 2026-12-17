@@ -13,10 +13,10 @@
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgU64;
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let Port = arg_u64(&Arguments, 0) as u16;
+	let Port = ArgU64(&Arguments, 0) as u16;
 
 	if Port > 0 {
 		#[cfg(unix)]

@@ -160,20 +160,20 @@ use Utilities::{
 	FiddeeRoot::Fn as FiddeeRoot,
 	JSONValueHelpers::{
 		Fn as v_str,
-		arg_bool,
-		arg_bool_true,
-		arg_f64,
-		arg_i64,
-		arg_str,
-		arg_string,
-		arg_string_or,
-		arg_u64,
-		arg_u64_or,
-		arg_val,
-		req_string,
+		ArgBool,
+		ArgBoolTrue,
+		ArgF64,
+		ArgI64,
+		ArgStr,
+		ArgString,
+		ArgStringOr,
+		ArgU64,
+		ArgU64Or,
+		ArgVal,
+		ReqString,
 	},
 	MetadataEncoding::Fn as metadata_to_istat,
-	PathExtraction::{Fn as extract_path_from_arg, percent_decode},
+	PathExtraction::{Fn as extract_path_from_arg, PercentDecode},
 	RecentlyOpened::{
 		Mutate::Fn as MutateRecentlyOpened,
 		Path::Fn as RecentlyOpenedPath,
@@ -988,7 +988,7 @@ pub async fn mountain_ipc_invoke(
 			"configuration:inspect" => {
 				dev_log!("config", "configuration:inspect");
 
-				let Key = arg_string(&Arguments, 0);
+				let Key = ArgString(&Arguments, 0);
 
 				let Inspector:Arc<
 					dyn CommonLibrary::Configuration::Inspector::Trait,
@@ -1342,7 +1342,7 @@ pub async fn mountain_ipc_invoke(
 			// `URI.revive()` destructures URIComponents: { scheme, authority,
 			// path, query, fragment }.
 			"env:asExternalUri" | "env:resolveExternalUri" => {
-				let URIStr = arg_string(&Arguments, 0);
+				let URIStr = ArgString(&Arguments, 0);
 
 				// Parse the URI into its components so VS Code can
 				// reconstruct the URI object without
@@ -1391,9 +1391,9 @@ pub async fn mountain_ipc_invoke(
 			// Atom H1c: added so workbench.js can surface diagnostic state
 			// into the same Mountain.dev.log that carries Rust-side events.
 			"diagnostic:log" => {
-				let Tag = arg_string_or(&Arguments, 0, "webview");
+				let Tag = ArgStringOr(&Arguments, 0, "webview");
 
-				let Message = arg_string(&Arguments, 1);
+				let Message = ArgString(&Arguments, 1);
 
 				let Extras = match Arguments.len() > 2 {
 					true => {
@@ -2011,7 +2011,7 @@ pub async fn mountain_ipc_invoke(
 			"window:setTitle" => {
 				dev_log!("window", "{}", command);
 
-				let Title = arg_string(&Arguments, 0);
+				let Title = ArgString(&Arguments, 0);
 
 				match Title.is_empty() {
 					false => {
@@ -2037,7 +2037,7 @@ pub async fn mountain_ipc_invoke(
 			"browserView:updateKeybindings" => {
 				use tauri::Emitter;
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = ApplicationHandle
 					.emit("sky://webview/keybindings-update", &Payload);
@@ -2048,7 +2048,7 @@ pub async fn mountain_ipc_invoke(
 			"browserView:updateTheme" => {
 				use tauri::Emitter;
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = ApplicationHandle
 					.emit("sky://webview/theme-update", &Payload);
@@ -2059,7 +2059,7 @@ pub async fn mountain_ipc_invoke(
 			"browserView:updateConfiguration" => {
 				use tauri::Emitter;
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = ApplicationHandle
 					.emit("sky://webview/configuration-update", &Payload);
@@ -2271,11 +2271,11 @@ pub async fn mountain_ipc_invoke(
 			"tree.reveal" | "tree:reveal" => {
 				use tauri::Emitter;
 
-				let ViewID = arg_string(&Arguments, 0);
+				let ViewID = ArgString(&Arguments, 0);
 
-				let Handle = arg_string(&Arguments, 1);
+				let Handle = ArgString(&Arguments, 1);
 
-				let Options = arg_val(&Arguments, 2);
+				let Options = ArgVal(&Arguments, 2);
 
 				dev_log!(
 					"ipc",
@@ -2308,7 +2308,7 @@ pub async fn mountain_ipc_invoke(
 			| "tree:collapseElement"
 			| "tree:expandElement"
 			| "tree:visibilityChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let Method = match command.as_str() {
 					"tree:selectionChanged" => "$treeView:selectionChanged",
@@ -2387,7 +2387,7 @@ pub async fn mountain_ipc_invoke(
 			"editor:revealRange" | "window:revealRange" => {
 				use tauri::Emitter;
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let _ = ApplicationHandle
 					.emit("sky://editor/revealRange", &Payload);
@@ -2465,7 +2465,7 @@ pub async fn mountain_ipc_invoke(
 			// This enables LSP-backed diagnostics, completions, hover to see
 			// up-to-date content without waiting for a file save.
 			"sky:model:contentChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let URI =
 					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
@@ -2545,7 +2545,7 @@ pub async fn mountain_ipc_invoke(
 			"sky:editor:activeChanged" => {
 				use tauri::Emitter;
 
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let URI =
 					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
@@ -2651,7 +2651,7 @@ pub async fn mountain_ipc_invoke(
 			// diagnostics on close (rust-analyzer, ESLint) leave stale
 			// markers when the user navigates between files.
 			"sky:editor:visibleChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2680,7 +2680,7 @@ pub async fn mountain_ipc_invoke(
 			// extensions (GitLens, Roo Code) and the `vscode.window.tabGroups`
 			// API.
 			"sky:editor:tabsChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2707,7 +2707,7 @@ pub async fn mountain_ipc_invoke(
 			// see scroll changes without the workbench-level event
 			// loop.
 			"sky:editor:visibleRangesChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2734,7 +2734,7 @@ pub async fn mountain_ipc_invoke(
 			// insert-spaces; the full Monaco change-set is included
 			// so future consumers can read whatever they need.
 			"sky:editor:optionsChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2760,7 +2760,7 @@ pub async fn mountain_ipc_invoke(
 			// so subscribers of
 			// `vscode.window.onDidChangeTextEditorDiffInformation` fire.
 			"sky:editor:diffInformationChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2787,7 +2787,7 @@ pub async fn mountain_ipc_invoke(
 			// `$acceptTextEditorViewColumnChanged` so subscribers of
 			// `vscode.window.onDidChangeTextEditorViewColumn` fire.
 			"sky:editor:viewColumnChanged" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
@@ -2818,7 +2818,7 @@ pub async fn mountain_ipc_invoke(
 			// pipeline as Mountain's own gRPC ProvideInlineCompletionItems
 			// handler.
 			"language:provideInlineCompletions" => {
-				let Payload = arg_val(&Arguments, 0);
+				let Payload = ArgVal(&Arguments, 0);
 
 				let URIStr =
 					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
@@ -3132,7 +3132,7 @@ pub async fn mountain_ipc_invoke(
 			"scm:setActiveProvider" => {
 				use std::sync::atomic::Ordering as AtomicOrdering;
 
-				let Handle = arg_u64(&Arguments, 0) as u32;
+				let Handle = ArgU64(&Arguments, 0) as u32;
 
 				RunTime
 					.Environment
@@ -3163,9 +3163,9 @@ pub async fn mountain_ipc_invoke(
 			"debug:startDebugging" => {
 				let _ = TierDebug;
 
-				let FolderURIStr = arg_string_or(&Arguments, 0, "");
+				let FolderURIStr = ArgStringOr(&Arguments, 0, "");
 
-				let Config = arg_val(&Arguments, 1);
+				let Config = ArgVal(&Arguments, 1);
 
 				let DebugStartParams = json!([FolderURIStr, Config]);
 
@@ -3332,7 +3332,7 @@ pub async fn mountain_ipc_invoke(
 			// or null if the ID is unknown (task already ended or never
 			// started via Mountain's gRPC path).
 			"tasks:getTaskExecution" => {
-				let ID = arg_u64(&Arguments, 0);
+				let ID = ArgU64(&Arguments, 0);
 
 				let Result =
 					RunTime.Environment.ApplicationState.Feature.Tasks.Get(ID);

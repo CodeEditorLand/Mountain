@@ -17,8 +17,8 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		arg_bool,
-		arg_u64,
+		ArgBool,
+		ArgU64,
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
@@ -28,9 +28,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let TerminalID = arg_u64(&Arguments, 0);
+	let TerminalID = ArgU64(&Arguments, 0);
 
-	let PreserveFocus = arg_bool(&Arguments, 1);
+	let PreserveFocus = ArgBool(&Arguments, 1);
 
 	RunTime
 		.Environment

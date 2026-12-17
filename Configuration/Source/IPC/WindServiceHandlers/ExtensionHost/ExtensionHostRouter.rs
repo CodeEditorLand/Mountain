@@ -27,7 +27,7 @@ use crate::{
 			StarterStart::Fn as ExtensionHostStarterStart,
 			StarterWaitForExit::Fn as ExtensionHostStarterWaitForExit,
 		},
-		Utilities::JSONValueHelpers::{arg_string, arg_string_or, arg_u64},
+		Utilities::JSONValueHelpers::{ArgString, ArgStringOr, ArgU64},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
@@ -107,11 +107,11 @@ pub(crate) async fn route(
 			},
 
 			"extensionhostdebugservice:attachSession" => {
-				let SessionID = arg_string(&Arguments, 0);
+				let SessionID = ArgString(&Arguments, 0);
 
-				let Port = arg_u64(&Arguments, 1);
+				let Port = ArgU64(&Arguments, 1);
 
-				let SubID = arg_string_or(&Arguments, 2, "cocoon-main");
+				let SubID = ArgStringOr(&Arguments, 2, "cocoon-main");
 
 				dev_log!(
 					"exthost",
@@ -151,7 +151,7 @@ pub(crate) async fn route(
 			},
 
 			"extensionhostdebugservice:terminateSession" => {
-				let SessionID = arg_string(&Arguments, 0);
+				let SessionID = ArgString(&Arguments, 0);
 
 				dev_log!(
 					"exthost",

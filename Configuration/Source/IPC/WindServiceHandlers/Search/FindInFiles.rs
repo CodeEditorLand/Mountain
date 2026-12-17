@@ -18,7 +18,7 @@ use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
 use serde_json::{Value, json};
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_bool,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgBool,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
@@ -68,11 +68,11 @@ pub async fn Fn(
 			match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned)
 			{
 				Some(Pattern) => {
-					let IsRegex = arg_bool(&Arguments, 1);
+					let IsRegex = ArgBool(&Arguments, 1);
 
-					let IsCase = arg_bool(&Arguments, 2);
+					let IsCase = ArgBool(&Arguments, 2);
 
-					let IsWord = arg_bool(&Arguments, 3);
+					let IsWord = ArgBool(&Arguments, 3);
 
 					// Positional wire shape (Wind's Effect SearchService):
 					// [pattern, isRegex, isCaseSensitive, isWordMatch, include,

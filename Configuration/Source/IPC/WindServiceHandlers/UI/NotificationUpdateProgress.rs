@@ -15,8 +15,8 @@ use tauri::{AppHandle, Emitter};
 use CommonLibrary::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-	arg_f64,
-	arg_string,
+	ArgF64,
+	ArgString,
 };
 
 pub async fn Fn(
@@ -24,11 +24,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ID = arg_string(&Arguments, 0);
+	let ID = ArgString(&Arguments, 0);
 
-	let Increment = arg_f64(&Arguments, 1);
+	let Increment = ArgF64(&Arguments, 1);
 
-	let Message = arg_string(&Arguments, 2);
+	let Message = ArgString(&Arguments, 2);
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationProgressUpdate.AsStr(),

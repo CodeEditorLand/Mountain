@@ -12,16 +12,16 @@
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_u64_or;
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgU64Or;
 
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-	let Width = arg_u64_or(Arguments, 0, 400) as u32;
+	let Width = ArgU64Or(Arguments, 0, 400) as u32;
 
-	let Height = arg_u64_or(Arguments, 1, 300) as u32;
+	let Height = ArgU64Or(Arguments, 1, 300) as u32;
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {

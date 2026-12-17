@@ -15,7 +15,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::arg_val,
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgVal,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
@@ -29,7 +29,7 @@ pub async fn Fn(
 		.and_then(|V| V.as_str())
 		.ok_or("decorations:set requires uri".to_string())?;
 
-	let Decoration = arg_val(&Arguments, 1);
+	let Decoration = ArgVal(&Arguments, 1);
 
 	RunTime
 		.Environment
