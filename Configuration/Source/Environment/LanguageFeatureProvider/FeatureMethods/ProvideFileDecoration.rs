@@ -19,7 +19,7 @@ pub(crate) async fn Fn(
 
 	resource_uri:Url,
 ) -> Result<Option<Value>, Common::Enum> {
-	let provider = super::super::ProviderLookup::get_matching_provider(
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
 		&resource_uri,
 		ProviderType::Enum::FileDecoration,

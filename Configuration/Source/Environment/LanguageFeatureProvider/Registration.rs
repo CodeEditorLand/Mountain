@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Provider registration and unregistration logic: `register_provider` mints a
+//! Provider registration and unregistration logic: `RegisterProvider` mints a
 //! handle via `GetNextProviderHandle` and inserts a `ProviderRegistrationDTO`
-//! into `LanguageProviders`; `unregister_provider` removes it by handle.
+//! into `LanguageProviders`; `UnregisterProvider` removes it by handle.
 //!
 //! ## What it refuses
 //!
@@ -18,7 +18,7 @@ use crate::{
 	dev_log,
 };
 
-pub(super) async fn register_provider(
+pub(super) async fn RegisterProvider(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	side_car_identifier:String,
@@ -57,7 +57,7 @@ pub(super) async fn register_provider(
 	Ok(handle)
 }
 
-pub(super) async fn unregister_provider(
+pub(super) async fn UnregisterProvider(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	handle:u32,

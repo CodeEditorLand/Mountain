@@ -86,7 +86,7 @@ struct TextSearchQuery {
 ///
 /// Returns a deserialization error if the value is present but is neither
 /// a string nor an array of strings.
-fn de_glob_list<'de, D>(
+fn DeGlobList<'de, D>(
 	Deserializer:D,
 ) -> Result<Option<Vec<String>>, D::Error>
 where
@@ -130,13 +130,13 @@ where
 struct TextSearchOptions {
 	/// Glob patterns to include (e.g. `"**/*.ts"` or `["**/*.ts"]`). If
 	/// absent, all files are searched. VS Code sends a single string or an
-	/// array; both forms are accepted via `de_glob_list`.
-	#[serde(default, deserialize_with = "de_glob_list")]
+	/// array; both forms are accepted via `DeGlobList`.
+	#[serde(default, deserialize_with = "DeGlobList")]
 	include:Option<Vec<String>>,
 
 	/// Glob patterns to exclude (e.g. `"**/node_modules/**"`). Applied on
 	/// top of `.gitignore`. Accepts both string and array.
-	#[serde(default, deserialize_with = "de_glob_list")]
+	#[serde(default, deserialize_with = "DeGlobList")]
 	exclude:Option<Vec<String>>,
 
 	/// Maximum number of file matches to return (VS Code default: 10 000).

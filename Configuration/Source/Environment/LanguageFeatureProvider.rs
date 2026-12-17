@@ -57,7 +57,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		OptionsDTO:Option<Value>,
 	) -> Result<u32, Common::Enum> {
-		Registration::register_provider(
+		Registration::RegisterProvider(
 			self,
 			SideCarIdentifier,
 			ProviderType,
@@ -69,7 +69,7 @@ impl Registry::Trait for MountainEnvironment {
 	}
 
 	async fn UnregisterProvider(&self, Handle:u32) -> Result<(), Common::Enum> {
-		Registration::unregister_provider(self, Handle).await
+		Registration::UnregisterProvider(self, Handle).await
 	}
 
 	async fn ProvideCodeActions(

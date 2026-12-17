@@ -21,7 +21,7 @@ pub(crate) async fn Fn(
 
 	range_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {
-	let provider = super::super::ProviderLookup::get_matching_provider(
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
 		&document_uri,
 		ProviderType::Enum::InlayHint,

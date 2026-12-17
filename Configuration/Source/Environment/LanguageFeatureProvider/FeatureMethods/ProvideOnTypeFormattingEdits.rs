@@ -30,7 +30,7 @@ pub(crate) async fn Fn(
 
 	options_dto:Value,
 ) -> Result<Option<Vec<TextEdit::Struct>>, Common::Enum> {
-	let provider = super::super::ProviderLookup::get_matching_provider(
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
 		&document_uri,
 		ProviderType::Enum::OnTypeFormatting,

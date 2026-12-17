@@ -452,7 +452,7 @@ impl CocoonServiceImpl {
 		// SideCarIdentifier = "cocoon-main" so FeatureMethods::invoke_provider
 		// can route back via
 		// Vine::Client::SendRequestToSideCar("cocoon-main", ...).
-		// Selector stored as array so ProviderLookup::get_matching_provider's
+		// Selector stored as array so ProviderLookup::GetMatchingProvider's
 		// `.as_array()` call finds the language entry: [{ "language":
 		// "typescript" }].
 		let dto = ProviderRegistrationDTO {

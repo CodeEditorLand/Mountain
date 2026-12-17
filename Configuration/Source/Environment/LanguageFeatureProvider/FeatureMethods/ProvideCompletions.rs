@@ -34,7 +34,7 @@ pub(crate) async fn Fn(
 
 	cancellation_token_value:Option<Value>,
 ) -> Result<Option<CompletionList::Struct>, Common::Enum> {
-	let provider = super::super::ProviderLookup::get_matching_provider(
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
 		&document_uri,
 		ProviderType::Enum::Completion,

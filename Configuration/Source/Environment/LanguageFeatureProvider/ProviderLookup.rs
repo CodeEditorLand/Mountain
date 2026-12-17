@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Provider lookup and matching: `get_matching_provider` scans
+//! Provider lookup and matching: `GetMatchingProvider` scans
 //! `LanguageProviders` for the feature type, derives the language id from
 //! `OpenDocuments` or the URI extension, and matches selector shapes
 //! (canonical array, `{language: [...]}`, `*`, plain string).
@@ -19,7 +19,7 @@ use crate::{
 	dev_log,
 };
 
-pub(super) async fn get_matching_provider(
+pub(super) async fn GetMatchingProvider(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	document_uri:&Url,

@@ -27,7 +27,7 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Vec<Location::Struct>>, Common::Enum> {
-	let provider = super::super::ProviderLookup::get_matching_provider(
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
 		&document_uri,
 		ProviderType::Enum::References,

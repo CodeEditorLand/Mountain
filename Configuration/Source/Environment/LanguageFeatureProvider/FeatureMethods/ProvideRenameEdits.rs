@@ -26,7 +26,7 @@ pub(crate) async fn Fn(
 
 	new_name:String,
 ) -> Result<Option<Value>, Common::Enum> {
-	let provider = super::super::ProviderLookup::get_matching_provider(
+	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
 		&document_uri,
 		ProviderType::Enum::Rename,
