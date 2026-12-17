@@ -137,11 +137,11 @@ pub async fn Fn(
 		"storeSecret" => {
 			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
-			let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
+			let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-			let Key = M!(Texted(Params, "key", "")).to_string();
+			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
-			let Value = M!(Texted(Params, "value", "")).to_string();
+			let Value = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
 			let _ =
 				Service.environment.StoreSecret(ExtensionID, Key, Value).await;
@@ -150,9 +150,9 @@ pub async fn Fn(
 		"deleteSecret" => {
 			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
-			let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
+			let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-			let Key = M!(Texted(Params, "key", "")).to_string();
+			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
 			let _ = Service.environment.DeleteSecret(ExtensionID, Key).await;
 		},
