@@ -1,5 +1,14 @@
-//! Allowed external domains the DNS server may forward queries
-//! to. Returned by `dns_get_forward_allowlist`.
+//! # Mountain::Binary::Build::DNSCommands::ForwardAllowList
+//!
+//! ## What this is
+//!
+//! The allowed external domains the DNS server may forward queries to,
+//! returned by `dns_get_forward_allowlist`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the DNS server
+//!   owns enforcement.
 
 use serde::{Deserialize, Serialize};
 
