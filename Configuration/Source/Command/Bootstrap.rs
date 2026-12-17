@@ -43,7 +43,7 @@ use crate::{
 		State::ApplicationState::ApplicationState,
 	},
 	Environment::CommandProvider::CommandHandler,
-	FileSystem::FileExplorerViewProvider::Struct as FileExplorerViewProvider,
+	FileSystem::Struct as FileExplorerViewProvider,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
