@@ -61,14 +61,14 @@ fn BoundRegistry(Name:&str, Guard:&mut HashSet<(String, String)>) {
 /// True when the incoming envelope carries the `Cancel` variant, either as
 /// the typed command `Kind` or as the Cocoon `Type: "cancel"` request type.
 fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
-	let Kind = Message.data.get("Kind").and_then(|Value| Value.as_str());
+	let Kind = M!(Message.data |> Key("Kind") |> Texted);
 
 	match Kind {
 		Some("Cancel") => true,
 
 		_ => {
 			matches!(
-				Message.data.get("Type").and_then(|Value| Value.as_str()),
+				M!(Message.data |> Key("Type") |> Texted),
 				Some("cancel")
 			)
 		},
@@ -79,11 +79,7 @@ fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
 fn CorrelationIDOf(Message:&TauriIPCMessage) -> Option<String> {
 	["CorrelationId", "correlationId", "correlation_id"].into_iter().find_map(
 		|Key| {
-			Message
-				.data
-				.get(Key)
-				.and_then(|Value| Value.as_str())
-				.map(str::to_string)
+			M!(Message.data |> Key(Key) |> Texted |> Map(str::to_string))
 		},
 	)
 }
