@@ -23,9 +23,9 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 fn NewID() -> String {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
-	static SEQ:AtomicU64 = AtomicU64::new(1);
+	static Sequence:AtomicU64 = AtomicU64::new(1);
 
-	format!("notification-{}", SEQ.fetch_add(1, Ordering::Relaxed))
+	format!("notification-{}", Sequence.fetch_add(1, Ordering::Relaxed))
 }
 
 pub async fn Fn(

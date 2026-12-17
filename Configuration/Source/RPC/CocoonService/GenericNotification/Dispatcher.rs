@@ -4,7 +4,7 @@
 //!
 //! Dispatcher for the legacy `send_mountain_notification` gRPC endpoint:
 //! `register_*` names route through `LanguageProviders::Dispatch`, 18
-//! fire-and-forget Sky emits resolve via the `SKY_EMIT_HANDLERS` table, and the
+//! fire-and-forget Sky emits resolve via the `SkyEmitHandlers` table, and the
 //! async arms handle `registerCommand`/`unregisterCommand`, `storeSecret`/
 //! `deleteSecret` and `writeFile`.
 //!
@@ -28,7 +28,7 @@ use crate::{
 
 type SkyEmitHandler = fn(Value, &MountainEnvironment);
 
-static SKY_EMIT_HANDLERS:Lazy<HashMap<&'static str, SkyEmitHandler>> =
+static SkyEmitHandlers:Lazy<HashMap<&'static str, SkyEmitHandler>> =
 	Lazy::new(|| {
 		HashMap::from([
 			(
@@ -117,7 +117,7 @@ pub async fn Fn(
 
 	// ---- Fire-and-forget Sky emits (webview, status bar, output, progress,
 	// openExternal, language configuration) ----
-	match SKY_EMIT_HANDLERS.get(Method) {
+	match SkyEmitHandlers.get(Method) {
 		Some(Handler) => {
 			Handler(Params, &Service.environment);
 

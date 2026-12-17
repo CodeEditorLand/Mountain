@@ -105,7 +105,7 @@ enum Route {
 	TypeHierarchy,
 }
 
-static ROUTES:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
+static Routes:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 	HashMap::from([
 		// ---- File System ---- (Cocoon FileSystemService uses these paths)
 		("fs.readFile", Route::FsReadFile),
@@ -192,7 +192,7 @@ pub async fn Fn(
 		},
 	};
 
-	let Route = match ROUTES.get(Request.method.as_str()) {
+	let Route = match Routes.get(Request.method.as_str()) {
 		Some(Route) => *Route,
 
 		None => {

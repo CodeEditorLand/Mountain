@@ -5,7 +5,7 @@
 //! Wire method `nativeHost:getOSProperties`: returns Electron-shaped
 //! `{type, release, arch, platform, cpus}` — `Darwin`/`Windows_NT`/`Linux`,
 //! release via `sw_vers`/`cmd /c ver`/`uname -r`, CPU brand+frequency — cached
-//! for the process lifetime in `OS_PROPERTIES_CACHE`.
+//! for the process lifetime in `OSPropertiesCache`.
 //!
 //! ## What it refuses
 //!
@@ -16,10 +16,10 @@ use std::sync::OnceLock;
 
 use serde_json::{Value, json};
 
-static OS_PROPERTIES_CACHE:OnceLock<Value> = OnceLock::new();
+static OSPropertiesCache:OnceLock<Value> = OnceLock::new();
 
 pub async fn Fn() -> Result<Value, String> {
-	match OS_PROPERTIES_CACHE.get() {
+	match OSPropertiesCache.get() {
 		Some(Cached) => {
 			return Ok(Cached.clone());
 		},
@@ -29,7 +29,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 	let Result = compute_os_properties();
 
-	let _ = OS_PROPERTIES_CACHE.set(Result.clone());
+	let _ = OSPropertiesCache.set(Result.clone());
 
 	Ok(Result)
 }

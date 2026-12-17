@@ -11,7 +11,7 @@
 //!   sessions started in the same millisecond still differ.
 //! - A silent start: the call logs the debug type before it emits.
 //!
-//! Implementation detail: `NEXT_DEBUG_SESSION_ID` is read by `Fn` alone, so it
+//! Implementation detail: `NextDebugSessionID` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -24,7 +24,7 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
 /// Monotonic counter for debug session identifiers. Process-unique even
 /// when multiple sessions start within the same millisecond.
-static NEXT_DEBUG_SESSION_ID:AtomicU64 = AtomicU64::new(1);
+static NextDebugSessionID:AtomicU64 = AtomicU64::new(1);
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
@@ -39,7 +39,7 @@ pub async fn Fn(
 
 	let SessionIdentifier = format!(
 		"debug-{}",
-		NEXT_DEBUG_SESSION_ID.fetch_add(1, Ordering::Relaxed)
+		NextDebugSessionID.fetch_add(1, Ordering::Relaxed)
 	);
 
 	match Service.environment.ApplicationHandle.emit(

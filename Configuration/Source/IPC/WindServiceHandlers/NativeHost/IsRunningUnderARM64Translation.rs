@@ -16,9 +16,9 @@ pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		// sysctl.proc_translated is stable for the process lifetime.
-		static ROSETTA:std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+		static Rosetta:std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
-		let IsTranslated = *ROSETTA.get_or_init(|| {
+		let IsTranslated = *Rosetta.get_or_init(|| {
 			std::process::Command::new("sysctl")
 				.args(["-n", "sysctl.proc_translated"])
 				.output()

@@ -22,10 +22,10 @@ struct TreeViewChannel {
 	Sender:UnboundedSender<(AppHandle, Value)>,
 }
 
-static TV_CH:OnceLock<TreeViewChannel> = OnceLock::new();
+static Channel:OnceLock<TreeViewChannel> = OnceLock::new();
 
 fn GetOrInitChannel(Handle:&AppHandle) -> &'static TreeViewChannel {
-	TV_CH.get_or_init(|| {
+	Channel.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<(AppHandle, Value)>();
 
 		let Channel = SkyEvent::Enum::TreeViewCreate.AsStr().to_string();

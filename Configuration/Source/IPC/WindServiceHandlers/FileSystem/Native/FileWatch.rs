@@ -5,7 +5,7 @@
 //! Wire method `file:watch`: registers a native watcher for argument 0 (URI or
 //! path) with `{recursive, excludes}` from argument 1 (excludes joined by `|`),
 //! returning the numeric token string that `file:unwatch` later passes back;
-//! `WATCH_HANDLE_SEQ` lives here because `Fn` alone reads it.
+//! `WatchHandleSequence` lives here because `Fn` alone reads it.
 //!
 //! ## What it refuses
 //!
@@ -28,7 +28,7 @@ use crate::{
 	dev_log,
 };
 
-static WATCH_HANDLE_SEQ:AtomicU64 = AtomicU64::new(1);
+static WatchHandleSequence:AtomicU64 = AtomicU64::new(1);
 
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -57,7 +57,7 @@ pub async fn Fn(
 		})
 		|> Default);
 
-	let Handle = WATCH_HANDLE_SEQ.fetch_add(1, Ordering::Relaxed).to_string();
+	let Handle = WatchHandleSequence.fetch_add(1, Ordering::Relaxed).to_string();
 
 	dev_log!(
 		"filewatcher",
