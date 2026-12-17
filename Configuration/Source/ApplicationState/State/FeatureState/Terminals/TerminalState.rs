@@ -1,35 +1,15 @@
-//! # TerminalState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::Terminals::TerminalState
 //!
-//! ## RESPONSIBILITIES
-//! Manages terminal instances state including terminal metadata, content, and
-//! unique identifier tracking.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! TerminalState is part of the **FeatureState** module, representing
-//! terminal instances state organized by terminal ID.
+//! Active terminals state: a `BBTreeMap` of `Arc<Mutex<TerminalStateDTO>>` keyed
+//! by id, an `AtomicU64` next-id counter (from 1), `RevivedIDMap` (old→new ids)
+//! and shared `AutoReplies` rules, with `GetNextTerminalIdentifier`, `GetAll`,
+//! `Get`, `GetArc`, `AddOrUpdate`, `Remove`, `Clear`, `Count` and `Contains`.
 //!
-//! ## KEY COMPONENTS
-//! - TerminalState: Main struct containing active terminals map and counter
-//! - Default: Initialization implementation
-//! - Helper methods: Terminal manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//! - Use double mutex for terminals (outer for map, inner for each terminal)
-//!
-//! ## TODO
-//! - [ ] Add terminal validation invariants
-//! - [ ] Implement terminal lifecycle events
-//! - [ ] Add terminal metrics collection
+//! - Nothing at this level: a missing id yields `None`.
 
 use std::{
 	collections::HashMap,

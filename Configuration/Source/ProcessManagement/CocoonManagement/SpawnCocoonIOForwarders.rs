@@ -1,10 +1,15 @@
-//! Spawn background tasks that forward Cocoon's stdout and stderr into
-//! Mountain's dev-log. Tagged lines (`[DEV:<TAG>] ...`) are re-emitted under
-//! the matching tag; plain lines stay under `cocoon`.
+//! # Mountain::ProcessManagement::CocoonManagement::SpawnCocoonIOForwarders
 //!
-//! Uses `tauri::async_runtime::spawn` (not bare `tokio::spawn`) so the tasks
-//! live on the same runtime handle that Tauri owns, ensuring they are polled
-//! even while the calling async task is awaiting elsewhere.
+//! ## What this is
+//!
+//! Spawns background tasks forwarding Cocoon's stdout and stderr into the dev
+//! log via `tauri::async_runtime::spawn`: tagged stdout lines re-emit under
+//! their tag (`bootstrap-stage`, `ext-activate`, `config-prime`, `breaker`),
+//! benign stderr heads and stack frames route to `cocoon-stderr-verbose`.
+//!
+//! ## What it refuses
+//!
+//! - A missing pipe: logged; EOF or read errors end the forwarder.
 
 use tokio::io::{AsyncBufReadExt, BufReader};
 

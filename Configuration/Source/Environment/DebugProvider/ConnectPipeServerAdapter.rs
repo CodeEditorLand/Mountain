@@ -1,7 +1,16 @@
-//! Connects to a `pipeServer` debug adapter descriptor over a Unix domain
-//! socket (macOS/Linux) or named pipe (Windows) and wires the stream: an
-//! mpsc-fed writer task plus a DAP-frame reader that re-emits each message
-//! on `sky://debug/dap-message`.
+//! # Mountain::Environment::DebugProvider::ConnectPipeServerAdapter
+//!
+//! ## What this is
+//!
+//! Connects to a `{type: "pipeServer", path}` debug adapter over a Unix domain
+//! socket or Windows named pipe and wires the stream: an mpsc-fed writer task
+//! plus a DAP-frame reader re-emitting each message on `sky://debug/dap-message`;
+//! returns the sender.
+//!
+//! ## What it refuses
+//!
+//! - Missing `path`: `InvalidArgument`; connect failure: `IPCError`; write/read
+//!   errors end the corresponding task.
 
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};

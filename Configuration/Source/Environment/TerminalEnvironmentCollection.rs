@@ -1,26 +1,16 @@
-//! Global registry of per-extension `EnvironmentVariableCollection`
-//! mutations.
+//! # Mountain::Environment::TerminalEnvironmentCollection
 //!
-//! Each extension that calls `context.environmentVariableCollection.replace(
-//! variable, value)` lands a `Mutator` in this registry keyed by
-//! `(ExtensionID, VariableName)`. Every PTY spawn consults the registry
-//! and applies the accumulated mutations to the child env BEFORE the
-//! shell process is launched, so terminals created after an extension's
-//! activation observe the env it requested.
+//! ## What this is
 //!
-//! Persistence: `persistent=true` mutations survive a window reload via
-//! Mountain's storage provider (key
-//! `__envCollection:<extensionID>`). Non-persistent mutations live only
-//! for the current session.
+//! Global registry of per-extension `EnvironmentVariableCollection` mutations:
+//! `MutatorType` (`Replace`=1, `Append`=2, `Prepend`=3), `ExtensionCollection`
+//! (`Persistent`, `Description`, `Mutators`), a `OnceLock` `BBTreeMap` keyed by
+//! extension id, mutation fns and `ApplyToEnvironment` for PTY spawns.
 //!
-//! Wire format matches VS Code's `EnvironmentVariableMutator`:
-//!   • Type::Replace (1) - set to `value`, ignore inherited
-//!   • Type::Append  (2) - `inherited + value`
-//!   • Type::Prepend (3) - `value + inherited`
+//! ## What it refuses
 //!
-//! `applyAtProcessCreation` (default true) is the only application
-//! point in the Tauri+PTY world; the upstream `applyAtShellIntegration`
-//! second-chance hook is irrelevant when we already control the spawn.
+//! - Deleting/clearing an unknown extension or variable: idempotent no-op;
+//!   missing payload fields parse as empty strings.
 
 use std::{collections::HashMap, sync::OnceLock};
 

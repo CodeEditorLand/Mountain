@@ -1,32 +1,18 @@
-//! Server-side ignore filter for file-watcher events.
+//! # Mountain::Environment::FileWatcherIgnore
 //!
-//! Events that match the ignore list never cross the
-//! Mountain→Cocoon gRPC notification boundary. Stops the cargo /
-//! pnpm / git-object churn from drowning the editor in dead
-//! `$fileWatcher:event` traffic.
+//! ## What this is
 //!
-//! Why server-side: the watcher root + glob pattern coming from
-//! extensions (`**/*.md`, `**/package.json`, `**/*.ts`) does not
-//! exclude build directories. Even with the per-event glob filter
-//! a single `cargo check` produces thousands of `.rcgu.o` create /
-//! delete events that all match `**/*.md`'s sibling traversal -
-//! every one of them triggers a notification, which Cocoon then
-//! tries to stat back through Mountain (returning a 404 because
-//! cargo has already deleted the file). One side-effect per call.
+//! Server-side ignore filter for file-watcher events: `Fn` drops paths
+//! containing a default build/metadata segment (`target`, `Target`,
+//! `node_modules`, `.git/objects`, `.git/lfs`, `.DS_Store`, `dist`, `.next`,
+//! `.turbo`, `.astro`, `.parcel-cache`, `.vite`, `.cache`, `coverage`,
+//! `__snapshots__`) or the colon-separated `WatchIgnore` override; composite
+//! needles need separator boundaries.
 //!
-//! The list is deliberately conservative: only paths whose
-//! contents are never meaningful to user-facing editor state are
-//! excluded. The git work tree (`.git/index`, `.git/HEAD`,
-//! `.git/refs/`) is NOT excluded because the Git extension relies
-//! on those events to refresh branch / staged-files state.
+//! ## What it refuses
 //!
-//! Override via `WatchIgnore` env var (colon-separated path
-//! segments). Empty value disables the filter entirely. Useful
-//! when debugging an extension that legitimately probes inside a
-//! `Target/` tree.
-//! Implementation detail: `DEFAULT_IGNORE_SEGMENTS`, `IgnoreSegments`,
-//! `Path_ContainsSegment` are read by `Fn` alone, so they live here rather than
-//! at their own address.
+//! - `WatchIgnore=""`: filtering disabled (`false`); `.git/index`/`HEAD` and
+//!   user sources are never matched.
 
 use std::sync::OnceLock;
 

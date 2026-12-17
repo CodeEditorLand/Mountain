@@ -1,21 +1,16 @@
-//! `file:write` (fd form) - positional write to a descriptor opened via
-//! `file:open` with `{ create: true }`.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteFd
 //!
-//! VS Code's `DiskFileSystemProviderClient.write(fd, pos, data, offset,
-//! length)` sends `channel.call('write', [fd, pos, VSBuffer, offset,
-//! length])` and expects the number of bytes written back. The VSBuffer
-//! arrives JSON-serialised: either `{ buffer: [u8...] }`, a bare array, or
-//! a `Uint8Array`-stringified index map (`{"0":104,"1":101,...}`); all
-//! three shapes are accepted.
+//! ## What this is
 //!
-//! Arguments\[0\] = integer fd (from FileOpenFd)
-//! Arguments\[1\] = position (byte offset from file start)
-//! Arguments\[2\] = data (VSBuffer-serialised)
-//! Arguments\[3\] = offset into data
-//! Arguments\[4\] = length of the slice to write
+//! Wire method `file:write` (fd form): positional write `[fd, pos, data, offset,
+//! length]` to a descriptor from `file:open`, accepting VSBuffer shapes (bare
+//! array, `{buffer}`/`{data}`, stringified index map); seeks, writes, flushes
+//! and returns bytes written, reinserting the file on error.
 //!
-//! Same take-out / reinsert discipline on the fd table as FileReadFd:
-//! the sync Mutex cannot be held across the await-bearing seek+write.
+//! ## What it refuses
+//!
+//! - Data with no bytes, fd `0`, unknown fd or seek/write/flush failures:
+//!   formatted error strings.
 
 use serde_json::{Value, json};
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};

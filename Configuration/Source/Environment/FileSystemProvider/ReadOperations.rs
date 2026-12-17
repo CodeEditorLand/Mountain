@@ -1,23 +1,18 @@
-//! # FileSystemProvider - Read Operations
+//! # Mountain::Environment::FileSystemProvider::ReadOperations
 //!
-//! Implements [`FileSystemReader`](CommonLibrary::FileSystem::FileSystemReader)
-//! for [`MountainEnvironment`]. All three functions call
-//! `Utility::PathSecurity::IsPathAllowedForAccess` first, which enforces
-//! workspace-trust rules and prevents path-traversal escapes.
+//! ## What this is
 //!
-//! ## Functions
+//! `FileSystemReader` helpers for `MountainEnvironment`: `read_file_impl`
+//! (regular file only), `stat_file_impl` (type bitmask incl. symlink via
+//! `symlink_metadata`, ms timestamps, size) and `read_directory_impl` (entries
+//! classified File/Directory/SymbolicLink/Unknown); all call
+//! `Utility::PathSecurity` first.
 //!
-//! - `read_file_impl` - validates the path is a regular file (not a directory),
-//!   then reads bytes via `tokio::fs::read`.
-//! - `stat_file_impl` - returns a `FileSystemStatDTO` with file type flags
-//!   (File / Directory / SymbolicLink bitmask), mtime, ctime, and size. Symlink
-//!   detection uses a second `symlink_metadata` call because `metadata` follows
-//!   links. `Permissions` is currently `None`; see the inline comment for the
-//!   Windows / Unix implementation plan. `CreationTime` falls back to `0` on
-//!   platforms that don't expose it (e.g. Linux).
-//! - `read_directory_impl` - validates the path is a directory, streams entries
-//!   via `tokio::fs::read_dir`, and classifies each entry as `File`,
-//!   `Directory`, `SymbolicLink`, or `Unknown`.
+//! ## What it refuses
+//!
+//! - Disallowed paths: path-security errors; a directory passed to read or a
+//!   non-directory passed to list: `InvalidArgument`; IO errors:
+//!   `FromStandardIOError`.
 
 use std::path::PathBuf;
 

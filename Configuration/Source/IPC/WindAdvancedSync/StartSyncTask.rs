@@ -1,13 +1,15 @@
-//! Spawn the background document-synchronization task: every 5 seconds,
-//! recompute sync status for modified documents and optionally emit
-//! `mountain_sync_status_update` (gated by `LAND_SYNC_STATUS_EMIT`).
+//! # Mountain::IPC::WindAdvancedSync::StartSyncTask
 //!
-//! The tick updates the state and clones its status while the `document_sync`
-//! guard is held, drops the guard, and only then emits: Tauri delivers an event
-//! to Rust listeners on the emitting thread, so a listener that re-enters
-//! `document_sync` would otherwise deadlock against the tick's own guard.
-//! Implementation detail: `SyncOnce` is read by `Fn` alone (the tests read it
-//! through `super`), so it lives here rather than at its own address.
+//! ## What this is
+//!
+//! Background document-sync task: every 5 s `SyncOnce` marks modified documents
+//! synchronized, updates `last_sync_time`/`sync_status` and emits
+//! `mountain_sync_status_update` only after dropping the guard, gated by
+//! `LAND_SYNC_STATUS_EMIT`; `SyncOnce` lives here because `Fn` alone reads it.
+//!
+//! ## What it refuses
+//!
+//! - A poisoned lock or no modified documents: tick skipped (returns 0).
 
 use std::{
 	sync::{Arc, Mutex},

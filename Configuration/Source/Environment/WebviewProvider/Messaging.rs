@@ -1,9 +1,17 @@
-//! # WebviewProvider - Messaging Operations
+//! # Mountain::Environment::WebviewProvider::Messaging
 //!
-//! Implementation of webview message passing for
-//! [`MountainEnvironment`]
+//! ## What this is
 //!
-//! Handles secure bidirectional communication between host and webview.
+//! Webview message passing for `MountainEnvironment`: `post_message_to_webview_impl`
+//! emits a `WebviewMessage` (`request`, source `host`) on `WebviewPostMessage`
+//! and returns `true`/`false`; `setup_webview_message_listener_impl` listens for
+//! `webview-message` and forwards `{handle, message}` to Cocoon as
+//! `webview.message`; `remove_webview_message_listener_impl` only logs.
+//!
+//! ## What it refuses
+//!
+//! - A missing window: `false` (post) or listener skipped; emit failures:
+//!   `IPCError`; notify failures: logged.
 
 use std::collections::HashMap;
 

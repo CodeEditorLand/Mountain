@@ -1,5 +1,16 @@
-//! Wire method: `native:openExternal`, `nativeHost:openExternal`.
-//! Opens an http/https URL in the platform default browser.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenExternal
+//!
+//! ## What this is
+//!
+//! Wire methods `native:openExternal`/`nativeHost:openExternal`: accepts a URI
+//! string or `{uri|url}`; a registered extension opener for the scheme forwards
+//! `url:openExternal` to Cocoon, else the URL opens via `open`/`cmd /c start`/
+//! Linux handlers (`xdg-open`, `gnome-open`, `kde-open`, `x-www-browser`).
+//!
+//! ## What it refuses
+//!
+//! - Empty/non-string args, `file://`, empty schemes or missing `:`: `false`;
+//!   handler failures: error strings.
 
 use std::sync::Arc;
 

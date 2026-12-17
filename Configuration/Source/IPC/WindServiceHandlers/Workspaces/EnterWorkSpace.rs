@@ -1,11 +1,16 @@
-//! `workspaces:enterWorkspace` IPC handler.
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::EnterWorkSpace
 //!
-//! VS Code passes `{ uri: { scheme, path, ... } }` or a bare string path
-//! as the first argument. Extract the file-system path, read the
-//! `.code-workspace` JSON, then replace the current workspace folders
-//! and emit a `sky://workspace/enter` event so the workbench reloads its
-//! sidebar and title. Relative folder paths resolve against the
-//! directory containing the `.code-workspace` file.
+//! ## What this is
+//!
+//! Wire method `workspaces:enterWorkspace`: extracts the path from `{path}` /
+//! `{_formatted}` / a string, reads the `.code-workspace` JSON, resolves
+//! relative folder paths against its directory, replaces the workspace folders
+//! and emits `sky://workspace/enter`.
+//!
+//! ## What it refuses
+//!
+//! - No path, read or parse failures: logged and `null` returned; unparseable
+//!   folder entries are skipped.
 
 use std::sync::Arc;
 

@@ -1,11 +1,17 @@
-//! Wire method: `nativeHost:pickFolderAndOpen`, `:pickFileAndOpen`,
-//! `:pickFileFolderAndOpen`, `:pickWorkspaceAndOpen`.
-//! Reads `canSelectFiles` / `canSelectFolders` from the options object
-//! and routes to the correct Tauri dialog picker type (file vs folder).
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::PickFolder
 //!
-//! Atom I1 (2026-04-21): before webview reload, mutate
-//! ApplicationState.Workspace and fire `$deltaWorkSpaceFolders` to Cocoon so
-//! extensions see the folder arrive synchronously.
+//! ## What this is
+//!
+//! Wire methods `nativeHost:pickFolderAndOpen`/`:pickFileAndOpen`/`:pickFileFolderAndOpen`/
+//! `:pickWorkspaceAndOpen`: reads `canSelectFiles`/`canSelectFolders`, opens the
+//! matching Tauri picker on a blocking thread, broadcasts the picked folder to
+//! Cocoon (`UpdateWorkSpaceFoldersAndBroadcast`) and navigates the main window
+//! to `/?folder=…`.
+//!
+//! ## What it refuses
+//!
+//! - Neither file nor folder allowed, or a cancelled picker: nothing happens;
+//!   DTO/URL failures: logged.
 
 use std::sync::Arc;
 

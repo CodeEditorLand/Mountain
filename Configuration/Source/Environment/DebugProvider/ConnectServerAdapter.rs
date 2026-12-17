@@ -1,6 +1,15 @@
-//! Connects to a `server` debug adapter descriptor over TCP and wires the
-//! stream: an mpsc-fed writer task plus a DAP-frame reader that re-emits
-//! each message on `sky://debug/dap-message`.
+//! # Mountain::Environment::DebugProvider::ConnectServerAdapter
+//!
+//! ## What this is
+//!
+//! Connects to a `{type: "server", port, host?}` debug adapter over TCP and
+//! wires the stream: an mpsc-fed writer task plus a DAP-frame reader that
+//! re-emits each message on `sky://debug/dap-message`; returns the sender.
+//!
+//! ## What it refuses
+//!
+//! - Missing `port`: `InvalidArgument`; connect failure: `IPCError`; write/read
+//!   errors end the corresponding task.
 
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};

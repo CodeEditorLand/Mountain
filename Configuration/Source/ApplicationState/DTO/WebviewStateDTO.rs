@@ -1,20 +1,16 @@
-//! # WebviewStateDTO
+//! # Mountain::ApplicationState::DTO::WebviewStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for Webview panel state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track Webview lifecycle
+//! ## What this is
 //!
-//! # FIELDS
-//! - Handle: Unique Webview UUID
-//! - ViewType: Extension-defined view type
-//! - Title: Current panel title
-//! - ContentOptions: Web content and security settings
-//! - PanelOptions: Panel behavior options
-//! - SideCarIdentifier: Host sidecar process ID
-//! - ExtensionIdentifier: Owner extension ID
-//! - IsActive: Focus state flag
-//! - IsVisible: Visibility state flag
+//! Webview panel state (camelCase: `Handle`, `ViewType`, `Title`,
+//! `ContentOptions`, `PanelOptions`, `SideCarIdentifier`,
+//! `ExtensionIdentifier`, `IsActive`, `IsVisible`) with `New` (handle/view
+//! type/sidecar/extension ≤128 bytes, title ≤256), `SetFocus`, `SetVisibility`,
+//! `UpdateTitle` and `IsDisplayed`.
+//!
+//! ## What it refuses
+//!
+//! - Overlong identifiers or title: error strings.
 use CommonLibrary::Webview::DTO::ContentOptions;
 use serde::{Deserialize, Serialize};
 // For PanelOptions, etc.

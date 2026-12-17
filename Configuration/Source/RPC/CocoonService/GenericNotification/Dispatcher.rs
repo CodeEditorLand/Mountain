@@ -1,13 +1,17 @@
-//! Dispatcher for the generic `send_mountain_notification` gRPC endpoint.
+//! # Mountain::RPC::CocoonService::GenericNotification::Dispatcher
 //!
-//! Legacy fire-and-forget rail used by Cocoon's
-//! `MountaingRPCClient.sendNotification(method, params)` for method names
-//! that predate the typed proto endpoints.
+//! ## What this is
 //!
-//! Dispatch shape: `register_*` provider names route through
-//! `LanguageProviders::Dispatch` after a single prefix check; the
-//! fire-and-forget Sky-emit handlers resolve through a `Lazy<HashMap>`
-//! lookup; only the handful of async arms remain in a `match`.
+//! Dispatcher for the legacy `send_mountain_notification` gRPC endpoint:
+//! `register_*` names route through `LanguageProviders::Dispatch`, 18
+//! fire-and-forget Sky emits resolve via the `SKY_EMIT_HANDLERS` table, and the
+//! async arms handle `registerCommand`/`unregisterCommand`, `storeSecret`/
+//! `deleteSecret` and `writeFile`.
+//!
+//! ## What it refuses
+//!
+//! - Unknown methods: logged; empty or unparseable params become `Value::Null`;
+//!   always returns `Empty`.
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;

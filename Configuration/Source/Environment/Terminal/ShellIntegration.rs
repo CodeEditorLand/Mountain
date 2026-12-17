@@ -1,28 +1,16 @@
-//! Shell integration injection for the integrated terminal.
+//! # Mountain::Environment::Terminal::ShellIntegration
 //!
-//! When `LAND_SHELL_INTEGRATION` is not explicitly set to `"0"`, this module
-//! finds the appropriate shell integration script (bash, zsh, or fish) in the
-//! app resource directory and injects it into the shell's startup sequence
-//! so the workbench receives OSC 633 command-tracking sequences.
+//! ## What this is
 //!
-//! ## OSC 633 sequence meanings
+//! Shell integration injection for the integrated terminal: finds the
+//! `scripts/shell-integration/{bash.sh,zsh.zsh,fish.fish}` resource and builds
+//! an `Injection` (`bash --init-file`, `zsh` temp `ZDOTDIR`, `fish
+//! --init-command source`), setting `VSCODE_SHELL_INTEGRATION=1`.
 //!
-//! | Code | Meaning              |
-//! |------|----------------------|
-//! | A    | Prompt start         |
-//! | B    | Prompt end           |
-//! | C    | Command start        |
-//! | D;N  | Command end (exit N) |
-//! | P;cwd=<path> | Current working directory |
+//! ## What it refuses
 //!
-//! ## Injection strategy per shell
-//!
-//! - **bash**: `--init-file <script>` - replaces `.bashrc`; script sources the
-//!   original before setting hooks.
-//! - **zsh**: set `ZDOTDIR` to a temp dir whose `.zshrc` sources the script
-//!   then `LAND_ORIG_ZDOTDIR/.zshrc`; avoids touching `--rcs`.
-//! - **fish**: `--init-command 'source <script>'`
-//! - All others: no injection; integration unavailable for that shell.
+//! - `LAND_SHELL_INTEGRATION=0`, a missing script, unsupported shells or temp-dir
+//!   write failure: `None` (no injection).
 
 use std::path::{Path, PathBuf};
 
