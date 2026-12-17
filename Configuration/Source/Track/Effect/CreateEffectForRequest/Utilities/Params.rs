@@ -48,9 +48,7 @@ pub fn BoolAtTrue(p:&Value, n:usize) -> bool {
 pub fn I64At(p:&Value, n:usize) -> i64 { M!(Int(p, n, 0)) }
 
 /// i64 at or.
-pub fn I64AtOr(p:&Value, n:usize, default:i64) -> i64 {
-	M!(Int(p, n, default))
-}
+pub fn I64AtOr(p:&Value, n:usize, default:i64) -> i64 { M!(Int(p, n, default)) }
 
 /// u64 at or.
 pub fn U64AtOr(p:&Value, n:usize, default:u64) -> u64 {

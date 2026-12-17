@@ -4,8 +4,8 @@
 //!
 //! Wire method `model:updateContent`: replaces an open model's content,
 //! increments `Version`, recomputes `Lines`, marks `IsDirty=true`, notifies
-//! Cocoon `$acceptModelChanged` with `ContentReplacedEventData` (dirty flag from
-//! the stored document) and returns `{uri, content, version, languageId}`.
+//! Cocoon `$acceptModelChanged` with `ContentReplacedEventData` (dirty flag
+//! from the stored document) and returns `{uri, content, version, languageId}`.
 //!
 //! ## What it refuses
 //!

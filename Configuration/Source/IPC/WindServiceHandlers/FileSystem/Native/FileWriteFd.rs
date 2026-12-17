@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Wire method `file:write` (fd form): positional write `[fd, pos, data, offset,
-//! length]` to a descriptor from `file:open`, accepting VSBuffer shapes (bare
-//! array, `{buffer}`/`{data}`, stringified index map); seeks, writes, flushes
-//! and returns bytes written, reinserting the file on error.
+//! Wire method `file:write` (fd form): positional write `[fd, pos, data,
+//! offset, length]` to a descriptor from `file:open`, accepting VSBuffer shapes
+//! (bare array, `{buffer}`/`{data}`, stringified index map); seeks, writes,
+//! flushes and returns bytes written, reinserting the file on error.
 //!
 //! ## What it refuses
 //!

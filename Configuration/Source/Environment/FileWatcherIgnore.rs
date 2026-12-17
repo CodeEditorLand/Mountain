@@ -64,10 +64,7 @@ fn IgnoreSegments() -> &'static Vec<String> {
 					.collect()
 			},
 			Err(_) => {
-				DefaultIgnoreSegments
-					.iter()
-					.map(|S| (*S).to_string())
-					.collect()
+				DefaultIgnoreSegments.iter().map(|S| (*S).to_string()).collect()
 			},
 		}
 	})

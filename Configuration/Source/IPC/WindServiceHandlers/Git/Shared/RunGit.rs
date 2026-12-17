@@ -80,8 +80,7 @@ pub async fn Fn(
 
 	let WaitFuture = Child.wait_with_output();
 
-	let Output = match tokio::time::timeout(GitExecTimeout, WaitFuture).await
-	{
+	let Output = match tokio::time::timeout(GitExecTimeout, WaitFuture).await {
 		Ok(WaitResult) => {
 			WaitResult.map_err(|Error| {
 				super::ClearPID::Fn(OperationID);

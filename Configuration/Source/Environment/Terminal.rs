@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - `LAND_SHELL_INTEGRATION=0`, a missing script, unsupported shells or temp-dir
-//!   write failure: `None` (no injection).
+//! - `LAND_SHELL_INTEGRATION=0`, a missing script, unsupported shells or
+//!   temp-dir write failure: `None` (no injection).
 
 use std::path::{Path, PathBuf};
 

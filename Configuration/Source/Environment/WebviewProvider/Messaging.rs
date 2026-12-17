@@ -2,11 +2,12 @@
 //!
 //! ## What this is
 //!
-//! Webview message passing for `MountainEnvironment`: `PostMessageToWebviewImpl`
-//! emits a `WebviewMessage` (`request`, source `host`) on `WebviewPostMessage`
-//! and returns `true`/`false`; `SetupWebviewMessageListenerImpl` listens for
-//! `webview-message` and forwards `{handle, message}` to Cocoon as
-//! `webview.message`; `RemoveWebviewMessageListenerImpl` only logs.
+//! Webview message passing for `MountainEnvironment`:
+//! `PostMessageToWebviewImpl` emits a `WebviewMessage` (`request`, source
+//! `host`) on `WebviewPostMessage` and returns `true`/`false`;
+//! `SetupWebviewMessageListenerImpl` listens for `webview-message` and forwards
+//! `{handle, message}` to Cocoon as `webview.message`;
+//! `RemoveWebviewMessageListenerImpl` only logs.
 //!
 //! ## What it refuses
 //!

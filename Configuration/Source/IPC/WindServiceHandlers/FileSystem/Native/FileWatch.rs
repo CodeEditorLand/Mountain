@@ -57,7 +57,8 @@ pub async fn Fn(
 		})
 		|> Default);
 
-	let Handle = WatchHandleSequence.fetch_add(1, Ordering::Relaxed).to_string();
+	let Handle =
+		WatchHandleSequence.fetch_add(1, Ordering::Relaxed).to_string();
 
 	dev_log!(
 		"filewatcher",

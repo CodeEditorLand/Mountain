@@ -43,12 +43,8 @@ impl TreeView::Provider::Trait
 
 		options:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Registration::RegisterTreeDataProvider(
-			self,
-			view_identifier,
-			options,
-		)
-		.await
+		Registration::RegisterTreeDataProvider(self, view_identifier, options)
+			.await
 	}
 
 	async fn UnregisterTreeDataProvider(
@@ -138,12 +134,8 @@ impl TreeView::Provider::Trait
 
 		selected_handles:Vec<String>,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Events::OnTreeSelectionChanged(
-			self,
-			view_identifier,
-			selected_handles,
-		)
-		.await
+		Events::OnTreeSelectionChanged(self, view_identifier, selected_handles)
+			.await
 	}
 
 	async fn PersistTreeViewState(
@@ -178,13 +170,8 @@ impl TreeView::Provider::Trait
 
 		options:serde_json::Value,
 	) -> Result<(), CommonLibrary::Error::Common::Enum> {
-		Visibility::RevealTreeItem(
-			self,
-			view_identifier,
-			item_handle,
-			options,
-		)
-		.await
+		Visibility::RevealTreeItem(self, view_identifier, item_handle, options)
+			.await
 	}
 
 	async fn RefreshTreeView(

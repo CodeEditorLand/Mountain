@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Strict-mode validation failure: `"Capability validation failed: …"`;
-//!   probe failures: logged, startup continues read-only.
+//! - Strict-mode validation failure: `"Capability validation failed: …"`; probe
+//!   failures: logged, startup continues read-only.
 
 use std::sync::Arc;
 

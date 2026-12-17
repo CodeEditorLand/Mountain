@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing `type`: `InvalidArgument`; adapter setup errors propagate;
-//!   unknown descriptor types register without a spawn (warned).
+//! - Missing `type`: `InvalidArgument`; adapter setup errors propagate; unknown
+//!   descriptor types register without a spawn (warned).
 
 use std::sync::Arc;
 

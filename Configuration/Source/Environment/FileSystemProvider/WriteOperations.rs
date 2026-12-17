@@ -12,8 +12,9 @@
 //! ## What it refuses
 //!
 //! - Disallowed paths: path-security errors; content >1 GB, file parent:
-//!   `InvalidArgument`; existing target without `overwrite`: `FileSystemFileExists`;
-//!   missing source: `FileSystemNotFound`; deleting a missing path: `Ok(())`.
+//!   `InvalidArgument`; existing target without `overwrite`:
+//!   `FileSystemFileExists`; missing source: `FileSystemNotFound`; deleting a
+//!   missing path: `Ok(())`.
 
 use std::path::PathBuf;
 

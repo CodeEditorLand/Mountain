@@ -16,10 +16,7 @@ use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		ArgBool,
-		ArgU64,
-	},
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{ArgBool, ArgU64},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 

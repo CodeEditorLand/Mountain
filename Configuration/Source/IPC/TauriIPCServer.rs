@@ -11,8 +11,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Unknown servers/methods and denied permissions: error responses;
-//!   oversized or invalid payloads are rejected before dispatch.
+//! - Unknown servers/methods and denied permissions: error responses; oversized
+//!   or invalid payloads are rejected before dispatch.
 
 use std::{
 	collections::HashSet,
@@ -318,11 +318,7 @@ impl TauriIPCServer {
 	}
 
 	/// Send connection status to Wind
-	async fn SendConnectionStatus(
-		&self,
-
-		connected:bool,
-	) -> Result<(), String> {
+	async fn SendConnectionStatus(&self, connected:bool) -> Result<(), String> {
 		let status = ConnectionStatus { connected };
 
 		self.app_handle
@@ -358,9 +354,7 @@ impl TauriIPCServer {
 	}
 
 	/// Process queued messages
-	async fn ProcessMessageQueue(&self) {
-		ProcessMessageQueue::Fn(self).await
-	}
+	async fn ProcessMessageQueue(&self) { ProcessMessageQueue::Fn(self).await }
 
 	/// Get connection status
 	pub fn GetConnectionStatus(&self) -> Result<bool, String> {
@@ -556,9 +550,7 @@ impl TauriIPCServer {
 	}
 
 	/// Get connection pool statistics
-	pub async fn GetConnectionStats(
-		&self,
-	) -> Result<ConnectionStats, String> {
+	pub async fn GetConnectionStats(&self) -> Result<ConnectionStats, String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
 
 		Ok(pool.GetStats().await)
@@ -977,10 +969,9 @@ pub async fn mountain_ipc_get_status(
 ) -> Result<ConnectionStatus, String> {
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
-			let connected =
-				ipc_server.GetConnectionStatus().map_err(|e| {
-					format!("Failed to get connection status: {}", e)
-				})?;
+			let connected = ipc_server.GetConnectionStatus().map_err(|e| {
+				format!("Failed to get connection status: {}", e)
+			})?;
 
 			Ok(ConnectionStatus { connected })
 		},

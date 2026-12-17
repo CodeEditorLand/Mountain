@@ -29,11 +29,7 @@ use crate::{
 	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			StrAt,
-			StringAt,
-			ValAt,
-		},
+		CreateEffectForRequest::Utilities::Params::{StrAt, StringAt, ValAt},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,

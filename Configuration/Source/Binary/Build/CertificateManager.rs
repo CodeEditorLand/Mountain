@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! TLS certificate management for HTTPS services: an ECDSA P-256 root CA
-//! (private key in the OS keyring, certificate cached) signs per-hostname server
-//! certificates cached in `BBTreeMap`, with `InitializeCA`, `GetServerCert`,
-//! `GetCACertPEM`, expiry-based renewal and `rustls::ServerConfig` building.
+//! (private key in the OS keyring, certificate cached) signs per-hostname
+//! server certificates cached in `BBTreeMap`, with `InitializeCA`,
+//! `GetServerCert`, `GetCACertPEM`, expiry-based renewal and
+//! `rustls::ServerConfig` building.
 //!
 //! ## What it refuses
 //!
@@ -212,8 +213,7 @@ impl CertificateManager {
 
 		params.not_before = not_before;
 
-		let expiry =
-			now + chrono::Duration::days(Self::CAValidityDays as i64);
+		let expiry = now + chrono::Duration::days(Self::CAValidityDays as i64);
 
 		let not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
@@ -260,8 +260,7 @@ impl CertificateManager {
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;
-	/// let server_config =
-	/// 	cert_manager.GetServerCert("code.editor.land").await?;
+	/// let server_config = cert_manager.GetServerCert("code.editor.land").await?;
 	/// # Ok(())
 	/// # }
 	/// ```
@@ -420,8 +419,7 @@ impl CertificateManager {
 			vec![b"h2".to_vec(), b"http/1.1".to_vec()];
 
 		// Calculate certificate info - use cloned DER bytes
-		let info =
-			self.ExtractCertInfo(&cert_der_for_info, hostname, true)?;
+		let info = self.ExtractCertInfo(&cert_der_for_info, hostname, true)?;
 
 		let valid_until =
 			Utc::now() + chrono::Duration::days(Self::ServerValidityDays);
@@ -649,11 +647,7 @@ impl CertificateManager {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub fn GetServerCertInfo(
-		&self,
-
-		hostname:&str,
-	) -> Option<CertificateInfo> {
+	pub fn GetServerCertInfo(&self, hostname:&str) -> Option<CertificateInfo> {
 		self.server_certs.read(hostname, |_, d| d.info.clone())
 	}
 
@@ -787,19 +781,14 @@ impl CertificateManager {
 	}
 
 	/// Check certificate validity and renewal status
-	fn CheckCertValidity(
-		&self,
-
-		cert_pem:&[u8],
-	) -> Result<CertValidityResult> {
+	fn CheckCertValidity(&self, cert_pem:&[u8]) -> Result<CertValidityResult> {
 		let cert_der = Self::PEMToDER(cert_pem, "CERTIFICATE")?;
 
 		let cert = x509_parser::parse_x509_certificate(&cert_der)
 			.map_err(|e| anyhow::anyhow!("Failed to parse certificate: {}", e))?
 			.1;
 
-		let not_after_chrono =
-			Self::ParseNotAfter(&cert.validity().not_after)?;
+		let not_after_chrono = Self::ParseNotAfter(&cert.validity().not_after)?;
 
 		let now = chrono::Utc::now();
 
@@ -908,8 +897,7 @@ mod Test {
 	fn test_private_key_pem_encoding() {
 		let test_data = b"test private key data";
 
-		let pem =
-			CertificateManager::PrivateKeyDERToPEM(test_data).unwrap();
+		let pem = CertificateManager::PrivateKeyDERToPEM(test_data).unwrap();
 
 		assert!(
 			String::from_utf8_lossy(&pem)

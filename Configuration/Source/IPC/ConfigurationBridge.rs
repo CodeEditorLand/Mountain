@@ -7,9 +7,9 @@
 //! `WindServiceAdapter::ConvertToWindConfiguration`, accepts Wind updates
 //! (last-write-wins with validation), generates machine/session ids and backs
 //! the `mountain_get_wind_desktop_configuration`,
-//! `mountain_update_configuration_from_wind`, `mountain_synchronize_configuration`
-//! and `mountain_get_configuration_status` commands plus
-//! `get_configuration_data`/`save_configuration_data`.
+//! `mountain_update_configuration_from_wind`,
+//! `mountain_synchronize_configuration` and `mountain_get_configuration_status`
+//! commands plus `get_configuration_data`/`save_configuration_data`.
 //!
 //! ## What it refuses
 //!
@@ -70,9 +70,8 @@ impl ConfigurationBridge {
 		// Convert to Wind format using the service adapter
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
-		let wind_config = service_adapter
-			.ConvertToWindConfiguration(mountain_config)
-			.await?;
+		let wind_config =
+			service_adapter.ConvertToWindConfiguration(mountain_config).await?;
 
 		dev_log!("config", "[ConfigurationBridge] Wind configuration ready");
 
@@ -306,9 +305,8 @@ impl ConfigurationBridge {
 		// Convert to Wind format
 		let service_adapter = WindServiceAdapter::new(self.runtime.clone());
 
-		let wind_config = service_adapter
-			.ConvertToWindConfiguration(mountain_config)
-			.await?;
+		let wind_config =
+			service_adapter.ConvertToWindConfiguration(mountain_config).await?;
 
 		// Send configuration to Wind via IPC
 		self.SendConfigurationToWind(wind_config).await?;

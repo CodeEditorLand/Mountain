@@ -3,10 +3,10 @@
 //! ## What this is
 //!
 //! Composite feature state: `Debug`, `Decorations`, `Diagnostics`, `Documents`,
-//! `Keybindings`, `Lifecycle`, `NavigationHistory`, `Markers`, `OutputChannels`,
-//! `Tasks`, `Terminals`, `TreeViews`, `Webviews`, `WorkingCopy` plus
-//! `SCMHandleCounter`, `ExternalURIOpeners`, `ActiveSearches`,
-//! `SearchCancellationFlags`, `SearchIDCounter` and
+//! `Keybindings`, `Lifecycle`, `NavigationHistory`, `Markers`,
+//! `OutputChannels`, `Tasks`, `Terminals`, `TreeViews`, `Webviews`,
+//! `WorkingCopy` plus `SCMHandleCounter`, `ExternalURIOpeners`,
+//! `ActiveSearches`, `SearchCancellationFlags`, `SearchIDCounter` and
 //! `LanguageProviderCancellations`, with handle allocators.
 //!
 //! ## What it refuses

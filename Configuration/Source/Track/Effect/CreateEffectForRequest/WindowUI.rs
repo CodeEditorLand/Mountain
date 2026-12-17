@@ -26,10 +26,7 @@ use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			ArrayUnwrap,
-			EnsureArray,
-		},
+		CreateEffectForRequest::Utilities::Params::{ArrayUnwrap, EnsureArray},
 		MappedEffectType::MappedEffect,
 	},
 	dev_log,
@@ -90,8 +87,10 @@ pub fn CreateEffect<R:Runtime>(
 				// buttons) and block until the user clicks or dismisses.
 				static UIMessageSequence:AtomicU64 = AtomicU64::new(1);
 
-				let Nonce =
-					format!("msg-{}", UIMessageSequence.fetch_add(1, AO::Relaxed));
+				let Nonce = format!(
+					"msg-{}",
+					UIMessageSequence.fetch_add(1, AO::Relaxed)
+				);
 
 				let (tx, rx) = tokio::sync::oneshot::channel();
 
@@ -172,7 +171,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				static UISequence:AtomicU64 = AtomicU64::new(1);
 
-				let Nonce = format!("ui-{}", UISequence.fetch_add(1, AO::Relaxed));
+				let Nonce =
+					format!("ui-{}", UISequence.fetch_add(1, AO::Relaxed));
 
 				// Register the reply channel before emitting so the
 				// frontend can never race-resolve before we are waiting.

@@ -2,11 +2,12 @@
 //!
 //! ## What this is
 //!
-//! Wire method `search:findInFiles`/`:textSearch`: accepts an object query or the
-//! positional `[pattern, isRegex, isCaseSensitive, isWordMatch, include, exclude,
-//! maxResults]` shape (glob string or array), mints a `search_id`, registers a
-//! cooperative cancellation flag and abort handle, spawns the search as an
-//! abortable task and returns its result (empty array when cancelled).
+//! Wire method `search:findInFiles`/`:textSearch`: accepts an object query or
+//! the positional `[pattern, isRegex, isCaseSensitive, isWordMatch, include,
+//! exclude, maxResults]` shape (glob string or array), mints a `search_id`,
+//! registers a cooperative cancellation flag and abort handle, spawns the
+//! search as an abortable task and returns its result (empty array when
+//! cancelled).
 //!
 //! ## What it refuses
 //!

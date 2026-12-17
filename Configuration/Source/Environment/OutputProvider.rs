@@ -34,8 +34,7 @@ impl Output::Manager::Trait
 
 		language_identifier:Option<String>,
 	) -> Result<String, CommonLibrary::Error::Common::Enum> {
-		ChannelLifecycle::RegisterChannel(self, name, language_identifier)
-			.await
+		ChannelLifecycle::RegisterChannel(self, name, language_identifier).await
 	}
 
 	async fn Append(

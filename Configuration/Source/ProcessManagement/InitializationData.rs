@@ -86,7 +86,9 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 					"[InitializationData] Loaded existing machine ID from disk"
 				);
 
-				return MachineCache.get_or_init(|| trimmed.to_string()).clone();
+				return MachineCache
+					.get_or_init(|| trimmed.to_string())
+					.clone();
 			}
 		},
 
@@ -404,9 +406,8 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
-	let ExtensionManagementProvider:Arc<
-		dyn ExtensionManagement::Trait,
-	> = Environment.Require();
+	let ExtensionManagementProvider:Arc<dyn ExtensionManagement::Trait> =
+		Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
 

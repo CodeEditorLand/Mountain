@@ -14,7 +14,7 @@
 
 use tauri::http::response::{Builder, Response};
 
-use super::{MIMEFromExtension, BuildErrorResponse};
+use super::{BuildErrorResponse, MIMEFromExtension};
 use crate::dev_log;
 
 pub(crate) fn Fn<R:tauri::Runtime>(

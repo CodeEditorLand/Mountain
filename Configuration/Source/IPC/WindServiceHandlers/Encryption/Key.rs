@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - No machine-bound seed: `"encryption unavailable: machine ID lookup failed"`
-//!   rather than a constant key.
+//! - No machine-bound seed: `"encryption unavailable: machine ID lookup
+//!   failed"` rather than a constant key.
 
 use std::sync::OnceLock;
 

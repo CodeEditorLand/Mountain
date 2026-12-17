@@ -34,8 +34,7 @@ pub async fn GetResolvedKeybinding(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Provider:Arc<dyn Keybinding::Trait> =
-		RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
 
 	Provider.GetResolvedKeybinding().await.map_err(|Error| Error.to_string())
 }

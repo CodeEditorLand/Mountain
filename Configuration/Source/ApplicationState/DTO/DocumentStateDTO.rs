@@ -2,19 +2,16 @@
 //!
 //! ## What this is
 //!
-//! In-memory state of one text document (camelCase: `URI`, `LanguageIdentifier`,
-//! `Version`, `Lines`, `EOL`, `IsDirty`, `Encoding`, `VersionIdentifier`) with
-//! `Create`, `GetText`, `ApplyChanges` and `ToDTO`; caps: 1,000,000 lines,
-//! 100,000 chars per line, 128-byte language id.
+//! In-memory state of one text document (camelCase: `URI`,
+//! `LanguageIdentifier`, `Version`, `Lines`, `EOL`, `IsDirty`, `Encoding`,
+//! `VersionIdentifier`) with `Create`, `GetText`, `ApplyChanges` and `ToDTO`;
+//! caps: 1,000,000 lines, 100,000 chars per line, 128-byte language id.
 //!
 //! ## What it refuses
 //!
 //! - Documents over the line/line-length/language-id caps: error strings.
 
-use CommonLibrary::{
-	Error::Common,
-	Utility::URLSerializationHelper,
-};
+use CommonLibrary::{Error::Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use url::Url;

@@ -16,12 +16,13 @@
 use std::sync::Mutex;
 
 pub mod Record {
+
 	//! # DevLog::DedupState::Record: one suppression slot
 	//!
 	//! ## What this is
 	//!
-	//! The last logged key and how many times it has repeated, so `dev_log!` can
-	//! emit a `(xN)` tail when the key finally changes.
+	//! The last logged key and how many times it has repeated, so `dev_log!`
+	//! can emit a `(xN)` tail when the key finally changes.
 	//!
 	//! ## What it refuses
 	//!

@@ -11,11 +11,7 @@
 //!
 //! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
 
-use CommonLibrary::{
-	Error::Common,
-	IPC::SkyEvent,
-	StatusBar::DTO::Struct,
-};
+use CommonLibrary::{Error::Common, IPC::SkyEvent, StatusBar::DTO::Struct};
 use serde_json::json;
 use tauri::Emitter;
 

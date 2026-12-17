@@ -67,8 +67,7 @@ pub async fn Fn(
 
 	let NormalizedInput = WhenClause::NormalizeKeyExpression(KeyExpression);
 
-	let Provider:Arc<dyn Keybinding::Trait> =
-		RunTime.Environment.Require();
+	let Provider:Arc<dyn Keybinding::Trait> = RunTime.Environment.Require();
 
 	let Rules = Provider
 		.GetResolvedKeybinding()

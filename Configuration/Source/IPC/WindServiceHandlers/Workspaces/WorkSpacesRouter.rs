@@ -5,9 +5,10 @@
 //! Workspaces command router: `workspaces:{getFolders,getWorkspaceFolders,
 //! getWorkspace,addFolder,addWorkSpaceFolders,removeFolder,
 //! removeWorkSpaceFolders,getName,getRecentlyOpened,removeRecentlyOpened,
-//! addRecentlyOpened,clearRecentlyOpened,enterWorkspace,createUntitledWorkspace,
-//! deleteUntitledWorkspace,getWorkspaceIdentifier,getWorkSpaceName,
-//! getDirtyWorkspaces}`; recent lists dedupe by URI and cap at 50.
+//! addRecentlyOpened,clearRecentlyOpened,enterWorkspace,
+//! createUntitledWorkspace, deleteUntitledWorkspace,getWorkspaceIdentifier,
+//! getWorkSpaceName, getDirtyWorkspaces}`; recent lists dedupe by URI and cap
+//! at 50.
 //!
 //! ## What it refuses
 //!
@@ -28,7 +29,7 @@ use crate::{
 			WorkSpacesRemoveFolder,
 		},
 		Utilities::{
-			JSONValueHelpers::{Fn as v_str, ArgString},
+			JSONValueHelpers::{ArgString, Fn as v_str},
 			RecentlyOpened::{
 				Mutate::Fn as MutateRecentlyOpened,
 				Read::Fn as ReadRecentlyOpened,

@@ -228,13 +228,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		NewName:String,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::ProvideRenameEdits(
-			self,
-			DocumentURI,
-			Position,
-			NewName,
-		)
-		.await
+		FeatureMethods::ProvideRenameEdits(self, DocumentURI, Position, NewName)
+			.await
 	}
 
 	async fn ProvideDocumentSymbols(
@@ -315,8 +310,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::PrepareCallHierarchy(self, DocumentURI, Position)
-			.await
+		FeatureMethods::PrepareCallHierarchy(self, DocumentURI, Position).await
 	}
 
 	async fn PrepareTypeHierarchy(
@@ -326,8 +320,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::PrepareTypeHierarchy(self, DocumentURI, Position)
-			.await
+		FeatureMethods::PrepareTypeHierarchy(self, DocumentURI, Position).await
 	}
 
 	async fn ProvideTypeHierarchySupertypes(
@@ -351,8 +344,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		ItemDTO:Value,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::ProvideCallHierarchyIncomingCalls(self, ItemDTO)
-			.await
+		FeatureMethods::ProvideCallHierarchyIncomingCalls(self, ItemDTO).await
 	}
 
 	async fn ProvideCallHierarchyOutgoingCalls(
@@ -360,8 +352,7 @@ impl Registry::Trait for MountainEnvironment {
 
 		ItemDTO:Value,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::ProvideCallHierarchyOutgoingCalls(self, ItemDTO)
-			.await
+		FeatureMethods::ProvideCallHierarchyOutgoingCalls(self, ItemDTO).await
 	}
 
 	async fn ProvideLinkedEditingRanges(
@@ -371,12 +362,8 @@ impl Registry::Trait for MountainEnvironment {
 
 		Position:Position::Struct,
 	) -> Result<Option<Value>, Common::Enum> {
-		FeatureMethods::ProvideLinkedEditingRanges(
-			self,
-			DocumentURI,
-			Position,
-		)
-		.await
+		FeatureMethods::ProvideLinkedEditingRanges(self, DocumentURI, Position)
+			.await
 	}
 
 	async fn ProvideFileDecoration(

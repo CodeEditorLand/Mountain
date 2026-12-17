@@ -2,16 +2,16 @@
 //!
 //! ## What this is
 //!
-//! `OpenDocument` for `MountainEnvironment`: an already-open URI focuses its tab
-//! (`sky://window/showTextDocument`); otherwise content comes from the caller,
-//! from disk for `file://`, or from Cocoon `$provideTextDocumentContent`
+//! `OpenDocument` for `MountainEnvironment`: an already-open URI focuses its
+//! tab (`sky://window/showTextDocument`); otherwise content comes from the
+//! caller, from disk for `file://`, or from Cocoon `$provideTextDocumentContent`
 //! (10 s) for custom schemes; the DTO is stored, `sky://documents/open` emitted
 //! and `$acceptModelAdded` sent.
 //!
 //! ## What it refuses
 //!
-//! - Invalid URI: parsing error; non-UTF-8 disk bytes: `FileSystemIO`; non-string
-//!   sidecar content: `IPCError`.
+//! - Invalid URI: parsing error; non-UTF-8 disk bytes: `FileSystemIO`;
+//!   non-string sidecar content: `IPCError`.
 
 use std::sync::Arc;
 

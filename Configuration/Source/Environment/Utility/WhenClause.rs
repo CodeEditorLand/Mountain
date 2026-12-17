@@ -4,10 +4,10 @@
 //!
 //! VS Code context-key when-clause parser and evaluator: precedence `||` < `&&`
 //! < unary `!`, parentheses, comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`),
-//! regex `=~ /pattern/flags` (`i` only), `in`/`not in`, literals and bare words;
-//! evaluates against a JSON snapshot of context keys; also hosts key-expression
-//! normalisation (modifier aliasing, canonical ordering, chords) and
-//! when-clause specificity scoring for conflict precedence.
+//! regex `=~ /pattern/flags` (`i` only), `in`/`not in`, literals and bare
+//! words; evaluates against a JSON snapshot of context keys; also hosts
+//! key-expression normalisation (modifier aliasing, canonical ordering, chords)
+//! and when-clause specificity scoring for conflict precedence.
 //!
 //! ## What it refuses
 //!

@@ -92,7 +92,9 @@ pub(super) async fn ReadAndParseConfigurationFile(
 			match SettingsFileCache()
 				.read(p, |_, Entry| {
 					(Entry.StoredAt.elapsed()
-						< Duration::from_millis(SettingsFileCacheTTLMilliseconds))
+						< Duration::from_millis(
+							SettingsFileCacheTTLMilliseconds,
+						))
 					.then(|| Entry.Parsed.clone())
 				})
 				.flatten()
@@ -165,14 +167,11 @@ pub async fn Fn(
 		.clone();
 
 	let user_config =
-		ReadAndParseConfigurationFile(environment, &user_settings_path)
-			.await?;
+		ReadAndParseConfigurationFile(environment, &user_settings_path).await?;
 
-	let workspace_config = ReadAndParseConfigurationFile(
-		environment,
-		&workspace_settings_path,
-	)
-	.await?;
+	let workspace_config =
+		ReadAndParseConfigurationFile(environment, &workspace_settings_path)
+			.await?;
 
 	// A true deep merge is required here. The merge order matches the cascade:
 	// Default (base) → User (overrides default) → Workspace (overrides user)

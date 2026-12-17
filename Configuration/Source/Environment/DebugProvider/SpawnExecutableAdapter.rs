@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing `command`: `InvalidArgument`; spawn failure or missing stdio pipes:
-//!   `IPCError`; write/read errors end the task.
+//! - Missing `command`: `InvalidArgument`; spawn failure or missing stdio
+//!   pipes: `IPCError`; write/read errors end the task.
 
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};

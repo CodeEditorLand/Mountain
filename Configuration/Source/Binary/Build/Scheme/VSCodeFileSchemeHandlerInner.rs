@@ -14,7 +14,7 @@
 
 use tauri::http::response::{Builder, Response};
 
-use super::{MIMEFromExtension, BuildErrorResponse};
+use super::{BuildErrorResponse, MIMEFromExtension};
 use crate::dev_log;
 
 pub(crate) fn Fn<R:tauri::Runtime>(
@@ -558,9 +558,7 @@ fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 		.header("Access-Control-Allow-Origin", "*")
 		.header("Cross-Origin-Resource-Policy", "cross-origin")
 		.body(Vec::new())
-		.unwrap_or_else(|_| {
-			BuildErrorResponse(500, "Failed to build response")
-		})
+		.unwrap_or_else(|_| BuildErrorResponse(500, "Failed to build response"))
 }
 
 /// Weak ETag for embedded (asset_resolver) bytes. Embedded assets have

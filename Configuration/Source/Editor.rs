@@ -26,6 +26,7 @@
 //! Schema index: `Editor` declares the realised editor primitives.
 
 pub mod Model {
+
 	//! # Editor::Model: the projection, expanded
 	//!
 	//! ## What this is
@@ -44,16 +45,16 @@ pub mod Model {
 	//!
 	//! ## What it refuses
 	//!
-	//! - A handwritten definition: anything added here would be a second source of
-	//!   truth for the same type.
-	//! - A runtime plan read: the invocation is a literal emitted at build time, so
-	//!   nothing is opened when the binary runs.
+	//! - A handwritten definition: anything added here would be a second source
+	//!   of truth for the same type.
+	//! - A runtime plan read: the invocation is a literal emitted at build
+	//!   time, so nothing is opened when the binary runs.
 
-	// The lowering parenthesises every operand it composes, because precedence is
-	// decided by the plan rather than by the shape of the emitted tokens. That is
-	// deliberate and it is correct; the redundant parens rustc would otherwise
-	// report are the cost of it, and they belong to generated code, not to a
-	// reviewer's diff.
+	// The lowering parenthesises every operand it composes, because precedence
+	// is decided by the plan rather than by the shape of the emitted tokens.
+	// That is deliberate and it is correct; the redundant parens rustc would
+	// otherwise report are the cost of it, and they belong to generated code,
+	// not to a reviewer's diff.
 	#![allow(unused_parens)]
 
 	include!(concat!(env!("OUT_DIR"), "/EditorModel.rs"));

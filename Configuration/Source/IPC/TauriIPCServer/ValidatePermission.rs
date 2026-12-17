@@ -25,8 +25,7 @@ pub(crate) async fn Fn(
 	context:&SecurityContext,
 ) -> Result<(), String> {
 	// Check if operation requires specific permissions
-	let required_permissions =
-		Manager.GetRequiredPermissions(operation).await;
+	let required_permissions = Manager.GetRequiredPermissions(operation).await;
 
 	if required_permissions.is_empty() {
 		return Ok(()); // No specific permissions required

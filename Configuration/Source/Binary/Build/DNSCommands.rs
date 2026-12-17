@@ -5,8 +5,8 @@
 //! Tauri commands surfacing the Mist-managed DNS server (Hickory) to the
 //! webview: DTOs (`DNSHealthStatus`, `DNSResolutionResult`, `DNSServerInfo`,
 //! `ForwardAllowList`, `StartupTime`, `ZoneInfo`, `ZoneRecord`) and commands
-//! (`Allowlist`, `Status`, `Server`, `Zone`, `Health`, `Resolve`, `Test`), named
-//! 1:1 with `invoke_handler!` registration, plus serialization tests.
+//! (`Allowlist`, `Status`, `Server`, `Zone`, `Health`, `Resolve`, `Test`),
+//! named 1:1 with `invoke_handler!` registration, plus serialization tests.
 //!
 //! ## What it refuses
 //!

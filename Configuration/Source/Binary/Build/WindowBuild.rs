@@ -6,8 +6,8 @@
 //! `?folder=` from `RecentlyOpened.json` when the directory exists), starts
 //! hidden (`visible(false)`) with an initial-state diagnostic script and a
 //! capture-phase Cmd+Z/Cmd+Y block so Monaco owns undo, macOS overlay titlebar,
-//! borderless Windows/Linux, `Inspect`/`DebugServer` devtools hooks; `BuildInitialURL`
-//! lives here because the entry alone reads it.
+//! borderless Windows/Linux, `Inspect`/`DebugServer` devtools hooks;
+//! `BuildInitialURL` lives here because the entry alone reads it.
 //!
 //! ## What it refuses
 //!

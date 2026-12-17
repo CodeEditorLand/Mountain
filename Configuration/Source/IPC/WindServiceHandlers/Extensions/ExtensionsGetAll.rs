@@ -13,10 +13,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
-	ExtensionManagement,
-	ExtensionManagement::Trait as _,
-};
+use CommonLibrary::{ExtensionManagement, ExtensionManagement::Trait as _};
 use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};

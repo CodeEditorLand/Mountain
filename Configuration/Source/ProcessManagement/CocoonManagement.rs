@@ -7,16 +7,16 @@
 //! hard kill, launch, health monitor, bootstrap script, panel restore, seeding,
 //! handshake, restart handler, startup activation, stale sweep, IO forwarders,
 //! pattern matching); holds the port constants (`NetworkCocoonPort` 50052,
-//! `NetworkMountainPort` 50051), WebSocket port/secret cells, backoff parameters
-//! (200 ms → 2 s, 30 s budget), handshake/health constants and the global
-//! `CocoonState`/`CocoonHealth`/`CocoonPID`; `InitializeCocoon` skips on
+//! `NetworkMountainPort` 50051), WebSocket port/secret cells, backoff
+//! parameters (200 ms → 2 s, 30 s budget), handshake/health constants and the
+//! global `CocoonState`/`CocoonHealth`/`CocoonPID`; `InitializeCocoon` skips on
 //! `Spawn=0|false` or a disabled feature and otherwise launches the sidecar;
 //! `HardKillCocoon` force-terminates it after shutdown.
 //!
 //! ## What it refuses
 //!
-//! - `Spawn=0|false` or feature-gated builds: logs and returns `Ok(())`;
-//!   launch failures propagate as `FileSystemNotFound`/`IPCError`.
+//! - `Spawn=0|false` or feature-gated builds: logs and returns `Ok(())`; launch
+//!   failures propagate as `FileSystemNotFound`/`IPCError`.
 
 use std::sync::{Arc, OnceLock};
 

@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Extension registry state: command map (`BBTreeMap<String, CommandHandler>`),
-//! `AtomicU32` provider-handle counter (from 1, warns near overflow), scan paths
-//! and enabled proposed APIs, with command register/unregister and scan-path /
-//! proposed-API getters and setters.
+//! `AtomicU32` provider-handle counter (from 1, warns near overflow), scan
+//! paths and enabled proposed APIs, with command register/unregister and
+//! scan-path / proposed-API getters and setters.
 //!
 //! ## What it refuses
 //!

@@ -4,8 +4,8 @@
 //!
 //! gRPC endpoint `watch_file`: registers a recursive watcher for the URI's path
 //! (handle `grpc-watch-<seq>`, no pattern filter — Cocoon applies its own glob
-//! matching) via `FileWatcherProvider::RegisterWatcher`; `WatchSequence` lives here
-//! because `Fn` alone reads it.
+//! matching) via `FileWatcherProvider::RegisterWatcher`; `WatchSequence` lives
+//! here because `Fn` alone reads it.
 //!
 //! ## What it refuses
 //!

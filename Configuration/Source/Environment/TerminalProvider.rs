@@ -2,17 +2,17 @@
 //!
 //! ## What this is
 //!
-//! `Terminal::Provider::Trait` for `MountainEnvironment`: opens native PTYs with
-//! `portable-pty`, spawns the shell (`powershell.exe` on Windows; `$SHELL` or
-//! `sh` elsewhere), runs input/output/exit tasks fanning output to Cocoon
+//! `Terminal::Provider::Trait` for `MountainEnvironment`: opens native PTYs
+//! with `portable-pty`, spawns the shell (`powershell.exe` on Windows; `$SHELL`
+//! or `sh` elsewhere), runs input/output/exit tasks fanning output to Cocoon
 //! `$acceptTerminalProcessData` and Sky `TerminalData`, stores state by `u64`
 //! id and keeps a 64 KB replay ring buffer; `CreateTerminal` defers its emit
 //! 120 ms.
 //!
 //! ## What it refuses
 //!
-//! - Missing terminal ids return errors/`None`; resize on a disposed terminal is
-//!   tolerated.
+//! - Missing terminal ids return errors/`None`; resize on a disposed terminal
+//!   is tolerated.
 
 use std::{
 	env,
@@ -63,8 +63,7 @@ use crate::{
 // see.
 const MaxBufferedBytes:usize = 64 * 1024;
 
-static OutputBuffer:OnceLock<BBTreeMap<u64, Vec<u8>>> =
-	OnceLock::new();
+static OutputBuffer:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();
 
 fn TerminalOutputBuffer() -> &'static BBTreeMap<u64, Vec<u8>> {
 	OutputBuffer.get_or_init(BBTreeMap::new)

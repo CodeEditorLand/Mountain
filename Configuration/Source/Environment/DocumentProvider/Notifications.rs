@@ -2,11 +2,12 @@
 //!
 //! ## What this is
 //!
-//! Fire-and-forget document lifecycle notifications to Cocoon: `NotifyModelAdded`
-//! (`$acceptModelAdded`), `NotifyModelChanged` (`$acceptModelChanged` with
-//! `versionId`/`changes`/`isDirty`/`isUndoing`/`isRedoing`),
-//! `NotifyModelSaved` (`$acceptModelSaved`) and `NotifyModelRemoved`
-//! (`$acceptModelRemoved`), all using `{external, $mid: 1}` URI components.
+//! Fire-and-forget document lifecycle notifications to Cocoon:
+//! `NotifyModelAdded` (`$acceptModelAdded`), `NotifyModelChanged`
+//! (`$acceptModelChanged` with `versionId`/`changes`/`isDirty`/`isUndoing`/
+//! `isRedoing`), `NotifyModelSaved` (`$acceptModelSaved`) and
+//! `NotifyModelRemoved` (`$acceptModelRemoved`), all using `{external, $mid:
+//! 1}` URI components.
 //!
 //! ## What it refuses
 //!

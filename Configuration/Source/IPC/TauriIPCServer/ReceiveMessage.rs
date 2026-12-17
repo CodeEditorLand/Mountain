@@ -12,8 +12,8 @@
 //! ## What it refuses
 //!
 //! - Missing server: `"IPC Server not found in application state"`; denied
-//!   permissions: logged as a security event and returned as
-//!   `"Permission denied: …"`; poisoned registries degrade to `Ok(())`.
+//!   permissions: logged as a security event and returned as `"Permission
+//!   denied: …"`; poisoned registries degrade to `Ok(())`.
 
 use std::collections::HashSet;
 

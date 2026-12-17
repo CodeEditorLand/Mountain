@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Shared state behind the `mountain_*` status commands: the optional IPC server
-//! handle, last-100 status-history ring, error counter, start time and the
-//! performance / health / service-registry snapshots; `Struct::Fn` builds it
-//! with a 100 health score and a 30 s discovery interval, and declares the
+//! Shared state behind the `mountain_*` status commands: the optional IPC
+//! server handle, last-100 status-history ring, error counter, start time and
+//! the performance / health / service-registry snapshots; `Struct::Fn` builds
+//! it with a 100 health score and a 30 s discovery interval, and declares the
 //! relation modules (`Alert`, `Attempt`, `Check`, `Clone`, `Discover`, `Emit`,
 //! `Generate`, `Read`, `Record`, `Set`, `Start`, `Update`).
 //!

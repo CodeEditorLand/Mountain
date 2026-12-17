@@ -159,7 +159,6 @@ use Utilities::{
 	ChannelPriority::Fn as ResolveChannelPriority,
 	FiddeeRoot::Fn as FiddeeRoot,
 	JSONValueHelpers::{
-		Fn as v_str,
 		ArgBool,
 		ArgBoolTrue,
 		ArgF64,
@@ -170,6 +169,7 @@ use Utilities::{
 		ArgU64,
 		ArgU64Or,
 		ArgVal,
+		Fn as v_str,
 		ReqString,
 	},
 	MetadataEncoding::Fn as metadata_to_istat,
@@ -352,11 +352,7 @@ enum RouteTier {
 /// shell export (`export TierStorage=Node`) flips routing without a
 /// rebuild. Unrecognised values resolve to Mountain - the safe default
 /// is the native Rust path.
-fn ResolveRouteTier(
-	BakedConst:&'static str,
-
-	EnvironmentKey:&str,
-) -> RouteTier {
+fn ResolveRouteTier(BakedConst:&'static str, EnvironmentKey:&str) -> RouteTier {
 	let Resolved = std::env::var(EnvironmentKey)
 		.unwrap_or_else(|_| BakedConst.to_string());
 

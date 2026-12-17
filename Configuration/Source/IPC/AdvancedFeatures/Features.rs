@@ -348,9 +348,7 @@ impl Struct {
 		Ok(cache.clone())
 	}
 
-	pub async fn GetCollaborationSessions(
-		&self,
-	) -> Vec<CollaborationSession> {
+	pub async fn GetCollaborationSessions(&self) -> Vec<CollaborationSession> {
 		self.collaboration_sessions
 			.range_cloned::<String, _>(..)
 			.map(|(_, Session)| Session)

@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Spawn failure, timeout or non-UTF-8 output: best-effort no-op; keys outside
-//!   `[A-Za-z_][A-Za-z0-9_]*`: dropped.
+//! - Spawn failure, timeout or non-UTF-8 output: best-effort no-op; keys
+//!   outside `[A-Za-z_][A-Za-z0-9_]*`: dropped.
 
 use std::time::Duration;
 

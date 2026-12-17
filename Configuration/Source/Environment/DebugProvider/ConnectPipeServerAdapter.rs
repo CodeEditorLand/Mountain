@@ -4,8 +4,8 @@
 //!
 //! Connects to a `{type: "pipeServer", path}` debug adapter over a Unix domain
 //! socket or Windows named pipe and wires the stream: an mpsc-fed writer task
-//! plus a DAP-frame reader re-emitting each message on `sky://debug/dap-message`;
-//! returns the sender.
+//! plus a DAP-frame reader re-emitting each message on
+//! `sky://debug/dap-message`; returns the sender.
 //!
 //! ## What it refuses
 //!

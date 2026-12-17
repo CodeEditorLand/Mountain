@@ -19,11 +19,11 @@ use tauri::http::{
 };
 
 use super::{
+	BuildCORSPreflightResponse,
+	BuildCachedResponse,
+	BuildErrorResponse,
 	CacheEntry,
 	ForwardHTTPRequest,
-	BuildCachedResponse,
-	BuildCORSPreflightResponse,
-	BuildErrorResponse,
 	GetCached,
 	GetServiceRegistry,
 	InitCache,
@@ -210,10 +210,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					)
 					.body(Vec::<u8>::new())
 					.unwrap_or_else(|_| {
-						BuildErrorResponse(
-							500,
-							"Failed to build 404 response",
-						)
+						BuildErrorResponse(500, "Failed to build 404 response")
 					});
 			}
 

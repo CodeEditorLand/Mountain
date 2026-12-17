@@ -231,10 +231,12 @@ fn Resource_Key(From:&str) -> String {
 	match From.strip_prefix("Element/Mountain/") {
 		Some(Rest) => Rest.to_string(),
 
-		None => match From.strip_prefix("Element/") {
-			Some(Rest) => format!("../{Rest}"),
+		None => {
+			match From.strip_prefix("Element/") {
+				Some(Rest) => format!("../{Rest}"),
 
-			None => From.to_string(),
+				None => From.to_string(),
+			}
 		},
 	}
 }
@@ -257,7 +259,9 @@ pub(super) fn Ensure_Extensions_Manifest() {
 
 	let Manifest = Entries
 		.iter()
-		.find(|Each| Each.Host == "Tauri" && Each.To == "extensions.manifest.json")
+		.find(|Each| {
+			Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
+		})
 		.map(|Each| std::path::PathBuf::from(Resource_Key(&Each.From)))
 		.unwrap_or_else(|| {
 			std::path::PathBuf::from(

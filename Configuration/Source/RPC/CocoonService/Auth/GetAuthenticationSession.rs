@@ -5,13 +5,14 @@
 //! Returns an authentication session for the requested provider: finds a
 //! registered `Authentication` provider whose selector encodes `provider_id`,
 //! forwards `[providerID, scopes, {createIfNone, clearSessionPreference,
-//! forceNewSession}]` to Cocoon `ExtHostAuthentication$getSession` (10 s timeout)
-//! and maps `{id, accessToken, account{label,id}, scopes}` back to proto.
+//! forceNewSession}]` to Cocoon `ExtHostAuthentication$getSession` (10 s
+//! timeout) and maps `{id, accessToken, account{label,id}, scopes}` back to
+//! proto.
 //!
 //! ## What it refuses
 //!
-//! - No registered provider, a `null` reply or a Cocoon error: the default empty
-//!   response ("no session available").
+//! - No registered provider, a `null` reply or a Cocoon error: the default
+//!   empty response ("no session available").
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};

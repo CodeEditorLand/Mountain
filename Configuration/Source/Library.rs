@@ -2,13 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Mountain is the Rust/Tauri editor host: hosts the UI webview, runs the Cocoon
-//! extension host over gRPC, does native async file I/O, native PTY terminals
-//! and OS-keychain secrets; expresses logic as `Common` `Action::Struct`s run
-//! by `ApplicationRunTime` over one thread-safe `ApplicationState`; declares
-//! `Template`, `Assembly`, `ApplicationState`, `Environment`, `RunTime`, `IPC`,
-//! `Air`, `Vine`, `RPC`, `ProcessManagement`, `FileSystem`,
-//! `ExtensionManagement`, `Command`, `Track`, `Workspace`.
+//! Mountain is the Rust/Tauri editor host: hosts the UI webview, runs the
+//! Cocoon extension host over gRPC, does native async file I/O, native PTY
+//! terminals and OS-keychain secrets; expresses logic as `Common`
+//! `Action::Struct`s run by `ApplicationRunTime` over one thread-safe
+//! `ApplicationState`; declares `Template`, `Assembly`, `ApplicationState`,
+//! `Environment`, `RunTime`, `IPC`, `Air`, `Vine`, `RPC`, `ProcessManagement`,
+//! `FileSystem`, `ExtensionManagement`, `Command`, `Track`, `Workspace`.
 //!
 //! ## What it refuses
 //!

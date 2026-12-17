@@ -21,10 +21,7 @@ use std::{
 	time::Duration,
 };
 
-use CommonLibrary::{
-	ExtensionManagement,
-	ExtensionManagement::Trait as _,
-};
+use CommonLibrary::{ExtensionManagement, ExtensionManagement::Trait as _};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 
@@ -173,11 +170,8 @@ pub async fn Fn(
 			let IsBuiltin =
 				M!(Manifest |> Key("isBuiltin") |> Flagged |> Or(true));
 
-			let ExtensionType = if IsBuiltin {
-				ExtensionTypeSystem
-			} else {
-				ExtensionTypeUser
-			};
+			let ExtensionType =
+				if IsBuiltin { ExtensionTypeSystem } else { ExtensionTypeUser };
 
 			match TypeFilter {
 				Some(Wanted) => {

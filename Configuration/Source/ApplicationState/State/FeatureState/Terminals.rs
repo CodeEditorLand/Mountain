@@ -2,10 +2,11 @@
 //!
 //! ## What this is
 //!
-//! Active terminals state: a `BBTreeMap` of `Arc<Mutex<TerminalStateDTO>>` keyed
-//! by id, an `AtomicU64` next-id counter (from 1), `RevivedIDMap` (old→new ids)
-//! and shared `AutoReplies` rules, with `GetNextTerminalIdentifier`, `GetAll`,
-//! `Get`, `GetArc`, `AddOrUpdate`, `Remove`, `Clear`, `Count` and `Contains`.
+//! Active terminals state: a `BBTreeMap` of `Arc<Mutex<TerminalStateDTO>>`
+//! keyed by id, an `AtomicU64` next-id counter (from 1), `RevivedIDMap`
+//! (old→new ids) and shared `AutoReplies` rules, with
+//! `GetNextTerminalIdentifier`, `GetAll`, `Get`, `GetArc`, `AddOrUpdate`,
+//! `Remove`, `Clear`, `Count` and `Contains`.
 //!
 //! ## What it refuses
 //!

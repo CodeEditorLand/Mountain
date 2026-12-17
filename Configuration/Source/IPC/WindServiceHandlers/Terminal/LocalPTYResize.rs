@@ -22,10 +22,7 @@ use CommonLibrary::{
 use serde_json::Value;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		ArgU64,
-		ArgU64Or,
-	},
+	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{ArgU64, ArgU64Or},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 

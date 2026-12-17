@@ -2,11 +2,12 @@
 //!
 //! ## What this is
 //!
-//! Wire methods `nativeHost:pickFolderAndOpen`/`:pickFileAndOpen`/`:pickFileFolderAndOpen`/
-//! `:pickWorkspaceAndOpen`: reads `canSelectFiles`/`canSelectFolders`, opens the
-//! matching Tauri picker on a blocking thread, broadcasts the picked folder to
-//! Cocoon (`UpdateWorkSpaceFoldersAndBroadcast`) and navigates the main window
-//! to `/?folder=…`.
+//! Wire methods
+//! `nativeHost:pickFolderAndOpen`/`:pickFileAndOpen`/`:pickFileFolderAndOpen`/
+//! `:pickWorkspaceAndOpen`: reads `canSelectFiles`/`canSelectFolders`, opens
+//! the matching Tauri picker on a blocking thread, broadcasts the picked folder
+//! to Cocoon (`UpdateWorkSpaceFoldersAndBroadcast`) and navigates the main
+//! window to `/?folder=…`.
 //!
 //! ## What it refuses
 //!

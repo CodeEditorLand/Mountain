@@ -3,10 +3,11 @@
 //! ## What this is
 //!
 //! In-memory tree-view registration state (not serializable: holds
-//! `Option<Arc<dyn Trait>>`): `ViewIdentifier`, `Provider`, `SideCarIdentifier`,
-//! selection/drag/drop flags, `Message`, `Title`, `Description`, `Badge`,
-//! `IsVisible`; `New` (ids ≤128 bytes), setters with caps (message 1024, title
-//! 256, description 512, badge 2048), `IsNative` and `IsProxy`.
+//! `Option<Arc<dyn Trait>>`): `ViewIdentifier`, `Provider`,
+//! `SideCarIdentifier`, selection/drag/drop flags, `Message`, `Title`,
+//! `Description`, `Badge`, `IsVisible`; `New` (ids ≤128 bytes), setters with
+//! caps (message 1024, title 256, description 512, badge 2048), `IsNative` and
+//! `IsProxy`.
 //!
 //! ## What it refuses
 //!

@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Dials Cocoon's gRPC server with exponential backoff (initial 50 ms doubling to
-//! a 2 s ceiling) under a hard total budget, polling `ChildProcess.try_wait()`
-//! before each sleep so a dead Node child abandons the loop immediately.
+//! Dials Cocoon's gRPC server with exponential backoff (initial 50 ms doubling
+//! to a 2 s ceiling) under a hard total budget, polling
+//! `ChildProcess.try_wait()` before each sleep so a dead Node child abandons
+//! the loop immediately.
 //!
 //! ## What it refuses
 //!
@@ -173,8 +174,8 @@ pub(crate) async fn Fn(
 				// Exponential ramp with a 2 s ceiling. Doubling keeps
 				// the common case fast (4 attempts cover the first
 				// 750 ms) and the cold-boot case bounded.
-				CurrentDelayMs =
-					(CurrentDelayMs * 2).min(super::GRPCConnectMaxDelayMilliseconds);
+				CurrentDelayMs = (CurrentDelayMs * 2)
+					.min(super::GRPCConnectMaxDelayMilliseconds);
 			},
 		}
 	}

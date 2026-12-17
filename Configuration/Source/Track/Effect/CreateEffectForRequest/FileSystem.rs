@@ -44,11 +44,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{
-		BoolAt,
-		StrAt,
-		StripFileURI,
-	},
+	CreateEffectForRequest::Utilities::Params::{BoolAt, StrAt, StripFileURI},
 	MappedEffectType::MappedEffect,
 };
 

@@ -15,6 +15,7 @@
 //!   propagate, because a check that cannot read the server is not a score.
 
 pub mod Now {
+
 	//! # Check::Health::Now: the millisecond clock
 	//!
 	//! ## What this is

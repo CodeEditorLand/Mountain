@@ -4,8 +4,8 @@
 //!
 //! Invokes a registered language provider over reverse-RPC using the
 //! `$provide{ProviderType}` convention: the forward runs detached (5 s timeout)
-//! guarded by a cancel-on-drop watch signal, and an optional renderer request id
-//! (argument 4) registers the sender in `LanguageProviderCancellations` so
+//! guarded by a cancel-on-drop watch signal, and an optional renderer request
+//! id (argument 4) registers the sender in `LanguageProviderCancellations` so
 //! `language:cancelRequest` can flip it.
 //!
 //! ## What it refuses

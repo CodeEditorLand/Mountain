@@ -56,8 +56,7 @@ impl RPCRangeDTO {
 		EndColumn:usize,
 	) -> Result<Self, String> {
 		// Validate line numbers
-		if StartLineNumber > MaxLineNumber || EndLineNumber > MaxLineNumber
-		{
+		if StartLineNumber > MaxLineNumber || EndLineNumber > MaxLineNumber {
 			return Err(format!(
 				"Line numbers exceed maximum of {}",
 				MaxLineNumber

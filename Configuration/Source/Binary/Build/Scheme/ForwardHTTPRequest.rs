@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Invalid URL, missing host, connect/write/read failures, thread panic: error
-//!   strings; oversized responses: truncated.
+//! - Invalid URL, missing host, connect/write/read failures, thread panic:
+//!   error strings; oversized responses: truncated.
 
 use std::collections::HashMap;
 

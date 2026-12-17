@@ -75,10 +75,7 @@ async fn ForwardToCocoon(
 /// records.
 pub(crate) fn BreakpointEntries(
 	RawBreakpoints:&[Value],
-) -> Vec<
-	crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry,
-
->{
+) -> Vec<crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry> {
 	RawBreakpoints
 		.iter()
 		.filter_map(|Raw| {
@@ -91,8 +88,8 @@ pub(crate) fn BreakpointEntries(
 					|> Texted
 					|> Map(str::to_string))))?;
 
-			let Kind = M!(Alias_Text(Raw, "type", "kind", "source"))
-			.to_string();
+			let Kind =
+				M!(Alias_Text(Raw, "type", "kind", "source")).to_string();
 
 			let URI = M!(Raw
 				|> Key("uri")

@@ -24,12 +24,10 @@ pub struct State {
 	pub Registry:ExtensionRegistry::Registry,
 
 	/// Language provider registration state.
-	pub ProviderRegistration:
-		ProviderRegistration::Registration,
+	pub ProviderRegistration:ProviderRegistration::Registration,
 
 	/// Scanned extensions containing discovered extensions.
-	pub ScannedExtensions:
-		ScannedExtensions::ScannedExtensionCollection,
+	pub ScannedExtensions:ScannedExtensions::ScannedExtensionCollection,
 
 	/// Fires once when the initial extension scan has written at least one
 	/// extension into `ScannedExtensions`. Callers that need extensions
@@ -50,7 +48,8 @@ impl Default for State {
 
 			ProviderRegistration:ProviderRegistration::Registration::default(),
 
-			ScannedExtensions:ScannedExtensions::ScannedExtensionCollection::default(),
+			ScannedExtensions:
+				ScannedExtensions::ScannedExtensionCollection::default(),
 
 			ScanReady:Arc::new(Notify::new()),
 		}

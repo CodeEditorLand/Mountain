@@ -86,9 +86,7 @@ struct TextSearchQuery {
 ///
 /// Returns a deserialization error if the value is present but is neither
 /// a string nor an array of strings.
-fn DeGlobList<'de, D>(
-	Deserializer:D,
-) -> Result<Option<Vec<String>>, D::Error>
+fn DeGlobList<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
 where
 	D: serde::Deserializer<'de>, {
 	use serde::de::Error as _;

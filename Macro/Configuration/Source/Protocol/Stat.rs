@@ -53,7 +53,7 @@ pub const SUBJECT:&[(&str, &str)] = &[
 	("NativeIPC", "Fn"),
 	("ManagedIPC", "Fn"),
 	("CocoonRPC", "Fn"),
-	("CommonReader", "stat_file_impl"),
+	("CommonReader", "StatFileImpl"),
 ];
 
 /// Derive the four realisations from one Mountain root.
@@ -157,6 +157,20 @@ fn Method(
 
 	Name:&str,
 ) -> Result<BTreeSet<String>, Vec<String>> {
+	// The subject may be a free function (`StatFileImpl` in the Common
+	// reader) or an impl method.
+	for Each in &Source.items {
+		let syn::Item::Fn(Function) = Each else {
+			continue;
+		};
+
+		match Function.sig.ident == Name {
+			true => return Ok(Names(&Function.block)),
+
+			false => {},
+		}
+	}
+
 	for Each in &Source.items {
 		let syn::Item::Impl(Value) = Each else {
 			continue;

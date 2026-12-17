@@ -112,8 +112,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		options_value:Value,
 	) -> Result<(), Common::Enum> {
-		Configuration::SetWebviewOptionsImpl(self, handle, options_value)
-			.await
+		Configuration::SetWebviewOptionsImpl(self, handle, options_value).await
 	}
 
 	/// Sets the HTML content of a Webview.

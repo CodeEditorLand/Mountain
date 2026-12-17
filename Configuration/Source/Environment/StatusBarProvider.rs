@@ -46,8 +46,7 @@ impl Trait for MountainEnvironment {
 
 		entry_identifier:String,
 	) -> Result<(), Common::Enum> {
-		EntryManagement::DisposeStatusBarEntryImpl(self, entry_identifier)
-			.await
+		EntryManagement::DisposeStatusBarEntryImpl(self, entry_identifier).await
 	}
 
 	/// Shows a temporary message in the status bar.
