@@ -29,7 +29,7 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 	};
 
 	while let Some(Message) = queue.pop() {
-		match Server.emit_message(&Message).await {
+		match Server.EmitMessage(&Message).await {
 			Err(e) => {
 				dev_log!(
 					"ipc",

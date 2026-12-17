@@ -27,7 +27,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
-	let Stats = M!(Server.get_connection_stats().await |> Default);
+	let Stats = M!(Server.GetConnectionStats().await |> Default);
 
 	let Rate = Rate(Reporter);
 

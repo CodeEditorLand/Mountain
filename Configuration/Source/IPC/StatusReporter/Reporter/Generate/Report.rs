@@ -29,7 +29,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Connection = ConnectionStatus {
-		is_connected:Server.get_connection_status()?,
+		is_connected:Server.GetConnectionStatus()?,
 
 		last_heartbeat:M!(Since(SystemTime::now())),
 
@@ -39,7 +39,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 			|> Default),
 	};
 
-	let Queue = Server.get_queue_size()?;
+	let Queue = Server.GetQueueSize()?;
 
 	let Listeners = vec![
 		"configuration".to_string(),

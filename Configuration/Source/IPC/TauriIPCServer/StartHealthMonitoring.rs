@@ -40,13 +40,13 @@ pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 				break;
 			};
 
-			let is_healthy = checker.check_connection_health(&mut Handle).await;
+			let is_healthy = checker.CheckConnectionHealth(&mut Handle).await;
 
 			let Updated =
 				active_connection.update(&connection_id, |_, Handle| {
-					Handle.update_health(is_healthy);
+					Handle.UpdateHealth(is_healthy);
 
-					if !Handle.is_healthy() {
+					if !Handle.IsHealthy() {
 						dev_log!(
 							"ipc",
 							"Connection {} marked as unhealthy (score: {:.1})",

@@ -64,7 +64,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	match &Reporter.ipc_server {
 		Some(Server) => {
-			match Server.get_connection_status()? {
+			match Server.GetConnectionStatus()? {
 				true => {},
 
 				false => {
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	match &Reporter.ipc_server {
 		Some(Server) => {
-			let Queue = Server.get_queue_size()?;
+			let Queue = Server.GetQueueSize()?;
 
 			if Queue > 100 {
 				Score -= 15.0;

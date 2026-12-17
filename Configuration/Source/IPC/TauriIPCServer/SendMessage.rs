@@ -63,5 +63,5 @@ pub(crate) async fn Fn(
 	}
 
 	// Send immediately
-	Server.emit_message(&Message).await
+	Server.EmitMessage(&Message).await
 }

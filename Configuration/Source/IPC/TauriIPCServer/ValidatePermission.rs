@@ -26,7 +26,7 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	// Check if operation requires specific permissions
 	let required_permissions =
-		Manager.get_required_permissions(operation).await;
+		Manager.GetRequiredPermissions(operation).await;
 
 	if required_permissions.is_empty() {
 		return Ok(()); // No specific permissions required
@@ -37,7 +37,7 @@ pub(crate) async fn Fn(
 		context.permissions.iter().cloned().collect();
 
 	for role in context.roles.iter() {
-		let role_perms = Manager.get_role_permissions(role).await;
+		let role_perms = Manager.GetRolePermissions(role).await;
 
 		user_permissions.extend(role_perms);
 	}
@@ -50,7 +50,7 @@ pub(crate) async fn Fn(
 
 	// Log successful access
 	Manager
-		.log_security_event(SecurityEvent {
+		.LogSecurityEvent(SecurityEvent {
 			event_type:SecurityEventType::AccessGranted,
 			user_id:context.user_id.clone(),
 			operation:operation.to_string(),

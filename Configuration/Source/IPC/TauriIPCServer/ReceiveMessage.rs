@@ -264,7 +264,7 @@ pub(crate) async fn Fn(
 						|> Default),
 				};
 
-				match ipc_server.emit_message(&Completion).await {
+				match ipc_server.EmitMessage(&Completion).await {
 					Err(e) => {
 						dev_log!(
 							"ipc",
@@ -282,7 +282,7 @@ pub(crate) async fn Fn(
 			}
 
 			// Advanced security: Validate permissions before processing
-			match ipc_server.validate_message_permissions(&Message).await {
+			match ipc_server.ValidateMessagePermissions(&Message).await {
 				Err(e) => {
 					dev_log!(
 						"ipc",
@@ -294,7 +294,7 @@ pub(crate) async fn Fn(
 
 					// Log security event
 					ipc_server
-						.log_security_event(SecurityEvent {
+						.LogSecurityEvent(SecurityEvent {
 							event_type:SecurityEventType::PermissionDenied,
 							user_id:Message
 								.sender
@@ -378,7 +378,7 @@ pub(crate) async fn Fn(
 
 			// Record performance metrics
 			ipc_server
-				.record_performance_metrics(
+				.RecordPerformanceMetrics(
 					Message.channel,
 					duration,
 					result.is_ok(),
