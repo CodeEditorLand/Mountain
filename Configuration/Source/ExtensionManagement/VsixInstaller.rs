@@ -620,12 +620,11 @@ fn BuildDescription(
 			InstallError::ManifestMissing(Error.to_string())
 		})?;
 
-	Description.ExtensionLocation = serde_json::to_value(
-		url::Url::from_directory_path(InstalledAt).unwrap_or_else(|_| {
-			url::Url::parse("file:///").expect("file:/// is a valid URL")
-		}),
-	)
-	.unwrap_or(Value::Null);
+	Description.ExtensionLocation =
+		url::Url::from_directory_path(InstalledAt)
+			.ok()
+			.and_then(|Url| serde_json::to_value(Url).ok())
+			.unwrap_or(Value::Null);
 
 	if Description.Identifier == Value::Null
 		|| Description.Identifier == Value::Object(Default::default())

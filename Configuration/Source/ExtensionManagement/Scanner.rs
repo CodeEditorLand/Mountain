@@ -429,12 +429,11 @@ pub async fn ScanDirectoryForExtensions(
 							// Augment the description with its location on
 							// disk.
 							Description.ExtensionLocation =
-								serde_json::to_value(
-									url::Url::from_directory_path(
-										&PotentialExtensionPath,
-									)
-									.unwrap(),
+								url::Url::from_directory_path(
+									&PotentialExtensionPath,
 								)
+								.ok()
+								.and_then(|Url| serde_json::to_value(Url).ok())
 								.unwrap_or(Value::Null);
 
 							// Construct identifier from publisher.name if not
