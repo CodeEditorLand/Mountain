@@ -295,7 +295,7 @@ async fn handle_terminal(
 			let pty_id = M!(params |> Key("id") |> Numbered)
 				.ok_or("terminal:write missing id")?;
 
-			let data = M!(Texted(params, "data", ""));
+			let data = M!(params |> Key("data") |> Texted |> Or(""));
 
 			dev_log!(
 				"nativebus",
