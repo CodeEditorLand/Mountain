@@ -24,9 +24,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
+	let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-	let Key = M!(Texted(Params, "key", "")).to_string();
+	let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
 	match Environment.GetSecret(ExtensionID, Key).await {
 		Ok(Some(V)) => {
