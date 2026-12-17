@@ -1,6 +1,14 @@
-//! Legacy wire method `file:readdir`. Returns raw entries from the
-//! RunTime's `FileSystemReader`. Not currently wired into dispatch; the
-//! native variant serves `file:readdir`.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileReaddir
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:readdir` returning raw entries from the run time's
+//! `FileSystemReader`; not currently wired (the native variant serves
+//! `file:readdir`).
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or read failures: returned as error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

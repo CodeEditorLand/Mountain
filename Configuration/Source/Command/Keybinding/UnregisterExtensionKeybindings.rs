@@ -1,6 +1,14 @@
-//! Tauri command - remove every dynamic keybinding registered by a given
-//! extension (the `Source` tag written by `RegisterExtensionKeybindings`).
-//! Returns the number of entries removed.
+//! # Mountain::Command::Keybinding::UnregisterExtensionKeybindings
+//!
+//! ## What this is
+//!
+//! Tauri command `UnregisterExtensionKeybindings`: removes every dynamic
+//! keybinding whose `Source` tag matches the extension (as written by
+//! `RegisterExtensionKeybindings`) and returns `{ success, removed }`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: an unknown extension removes zero entries.
 
 use std::sync::Arc;
 

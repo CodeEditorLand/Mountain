@@ -1,11 +1,16 @@
-//! Tauri command - notify the provider when a tree node is
-//! expanded / collapsed.
+//! # Mountain::Command::TreeView::OnTreeViewExpansionChanged
 //!
-//! ## Stub
+//! ## What this is
 //!
-//! Wire `OnTreeNodeExpanded` into `TreeView::Provider::Trait` and
-//! dispatch here so providers can lazily load child items or persist
-//! expansion state across sessions.
+//! Tauri command `OnTreeViewExpansionChanged`: stub for notifying the provider
+//! when a tree node is expanded or collapsed; intended to wire
+//! `OnTreeNodeExpanded` into `TreeView::Provider::Trait` so providers can
+//! lazily load children or persist expansion state.
+//!
+//! ## What it refuses
+//!
+//! - Any provider notification: logs a warning and returns
+//!   `{ "success": false, "error": "OnTreeNodeExpanded method not implemented" }`.
 
 use std::sync::Arc;
 

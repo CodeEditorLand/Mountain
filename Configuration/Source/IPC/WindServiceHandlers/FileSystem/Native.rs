@@ -1,6 +1,17 @@
-//! Native FS atoms - URI-aware, direct `tokio::fs`. Wind/Sky's `file:*`
-//! channels route here.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native: native FS atoms
 //!
+//! ## What this is
+//!
+//! URI-aware, direct `tokio::fs` atoms that Wind/Sky's `file:*` channels route
+//! to: `FileCloneNative`, `FileCloseFd`, `FileOpenFd`, `FileDeleteNative`,
+//! `FileExistsNative`, `FileMkdirNative`, `FileReaddirNative`, `FileReadFd`,
+//! `FileReadNative`, `FileRealpath`, `FileRenameNative`, `FileStatNative`,
+//! `FileUnwatch`, `FileWatch`, `FileWriteFd` and `FileWriteNative`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   operation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

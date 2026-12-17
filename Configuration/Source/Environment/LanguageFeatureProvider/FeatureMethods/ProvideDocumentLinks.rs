@@ -1,5 +1,13 @@
-//! Provides document links by invoking the matching `DocumentLink` provider
-//! in its owning sidecar.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentLinks
+//!
+//! ## What this is
+//!
+//! Provides document links by invoking the matching `DocumentLink` provider in
+//! its owning sidecar with `[handle, tagged URI]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

@@ -1,7 +1,15 @@
-//! `extensions:get(id)` - fetch a single extension's manifest
-//! by `<publisher>.<name>` identifier. Returns `null` when the
-//! id isn't in the scanner's registry; non-error outcome so
-//! callers can `?? defaults` cleanly without an `unwrap`.
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGet
+//!
+//! ## What this is
+//!
+//! Wire method `extensions:get(id)`: fetches one extension's manifest by
+//! `<publisher>.<name>`; returns `null` (non-error) when the id is not in the
+//! scanner's registry so callers can apply defaults cleanly.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string id: `"extensions:get requires string id as first
+//!   argument"`; lookup failures: `"extensions:get failed: …"`.
 
 use std::sync::Arc;
 

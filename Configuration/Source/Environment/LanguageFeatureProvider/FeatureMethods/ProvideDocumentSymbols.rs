@@ -1,5 +1,13 @@
-//! Provides document symbols (outline) by invoking the matching
-//! `DocumentSymbol` provider in its owning sidecar.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentSymbols
+//!
+//! ## What this is
+//!
+//! Provides document symbols (outline) by invoking the matching `DocumentSymbol`
+//! provider in its owning sidecar with `[handle, tagged URI]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

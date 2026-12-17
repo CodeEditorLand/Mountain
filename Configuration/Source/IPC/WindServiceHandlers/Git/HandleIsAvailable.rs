@@ -1,6 +1,15 @@
-//! `localGit:isAvailable -> bool`. Cheap `git --version` probe
-//! cached in a `OnceLock` for the process lifetime so the UI's
-//! periodic poll doesn't re-exec git every interval.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleIsAvailable
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:isAvailable -> bool`: cheap `git --version` probe
+//! cached in a `OnceLock`; only `true` is cached because the first probe may
+//! run before `EnhanceShellEnvironment` extends PATH, so a transient miss must
+//! not disable the SCM UI permanently.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: spawn failures map to `false`.
 
 use std::sync::OnceLock;
 

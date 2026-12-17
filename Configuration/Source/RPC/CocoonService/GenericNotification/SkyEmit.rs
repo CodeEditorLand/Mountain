@@ -1,5 +1,19 @@
-//! Sky-emit notification handlers.
+//! # Mountain::RPC::CocoonService::GenericNotification::SkyEmit: sky-emit notifications
 //!
+//! ## What this is
+//!
+//! Sky-emit notification handlers for `CocoonService`, each forwarding a
+//! Cocoon notification to its `sky://…` channel: `DisposeStatusBarItem`,
+//! `OnDidReceiveMessage`, `OpenExternal`, `OutputAppend`, `OutputAppendLine`,
+//! `OutputClear`, `OutputCreate`, `OutputDispose`, `OutputShow`,
+//! `ProgressComplete`, `ProgressStart`, `ProgressUpdate`,
+//! `SetLanguageConfiguration`, `SetStatusBarText`, `WebviewDispose` and
+//! `WebviewPostMessage`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   emit.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,6 +1,15 @@
-//! Capture a named event with optional properties. Stamps the standard
-//! Mountain identity (`$app`, `$app_version`, `$build_mode`,
-//! `$component`) on every event before merging caller props.
+//! # Mountain::Binary::Build::PostHogPlugin::CaptureEvent
+//!
+//! ## What this is
+//!
+//! Captures a named PostHog event with optional properties, stamping the
+//! standard Mountain identity (`$app`, `$app_version`, `$build_mode`,
+//! `$component`) before merging caller props.
+//!
+//! ## What it refuses
+//!
+//! - Any capture when capture is not allowed or the client is uninitialised:
+//!   returns early.
 
 use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, Client, DistinctID};
 

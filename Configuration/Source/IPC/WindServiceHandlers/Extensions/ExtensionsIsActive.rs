@@ -1,8 +1,15 @@
-//! `extensions:isActive(id) -> bool` - predicate over the
-//! scanner's registry. Currently a "scanned & present" check;
-//! a future revision should consult Cocoon's per-extension
-//! activation table so the answer reflects whether the
-//! extension's `activate()` function actually ran.
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsIsActive
+//!
+//! ## What this is
+//!
+//! Wire method `extensions:isActive(id) -> bool`: predicate over the scanner's
+//! registry (currently "scanned & present"); a future revision should consult
+//! Cocoon's activation table so the answer reflects whether `activate()` ran.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string id: `"extensions:isActive requires string id as
+//!   first argument"`; lookup failures: `"extensions:isActive failed: …"`.
 
 use std::sync::Arc;
 

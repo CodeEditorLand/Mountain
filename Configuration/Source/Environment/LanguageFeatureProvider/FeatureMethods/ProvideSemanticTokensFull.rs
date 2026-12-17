@@ -1,5 +1,13 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSemanticTokensFull
+//!
+//! ## What this is
+//!
 //! Provides full-document semantic tokens by invoking the matching
-//! `SemanticTokens` provider in its owning sidecar.
+//! `SemanticTokens` provider in its owning sidecar with `[handle, tagged URI]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

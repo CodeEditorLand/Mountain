@@ -1,5 +1,13 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFoldingRanges
+//!
+//! ## What this is
+//!
 //! Provides folding ranges for a document by invoking the matching
-//! `FoldingRange` provider in its owning sidecar.
+//! `FoldingRange` provider in its owning sidecar with `[handle, tagged URI]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

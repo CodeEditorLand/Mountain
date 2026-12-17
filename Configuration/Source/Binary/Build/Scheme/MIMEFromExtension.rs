@@ -1,4 +1,13 @@
-//! MIME type detection from a file extension.
+//! # Mountain::Binary::Build::Scheme::MIMEFromExtension
+//!
+//! ## What this is
+//!
+//! MIME-type detection from a file extension: JS/CSS/HTML/JSON/SVG/PNG/JPEG/GIF/
+//! WOFF/WOFF2/TTF/WASM/map/TXT-MD/XML mappings.
+//!
+//! ## What it refuses
+//!
+//! - Unrecognised extensions: `application/octet-stream`.
 
 /// MIME type detection from file extension
 pub(crate) fn Fn(Path:&str) -> &'static str {

@@ -1,8 +1,15 @@
-//! Snapshot a single open text model. Returns
-//! `{ uri, content, version, languageID }` or `null` when the
-//! URI isn't currently open. `content` is rejoined from
-//! `Lines` using the document's EOL so the wire shape matches
-//! VS Code's `TextDocument.getText()`.
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelGet
+//!
+//! ## What this is
+//!
+//! Wire method `model:get`: snapshots one open text model as
+//! `{ uri, content, version, languageId }` (or `null` when not open); `content`
+//! is rejoined from `Lines` using the document's EOL to match VS Code's
+//! `TextDocument.getText()`.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: `"model:get requires uri"`.
 
 use std::sync::Arc;
 
