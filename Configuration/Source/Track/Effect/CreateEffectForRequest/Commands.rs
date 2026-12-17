@@ -35,7 +35,7 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
 			Params::{StringAt, ValAt},
-			Proxy::proxy_cocoon,
+			Proxy::ProxyCocoon,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -98,7 +98,7 @@ pub fn CreateEffect<R:Runtime>(
 							FallbackID
 						);
 
-						proxy_cocoon(
+						ProxyCocoon(
 							&run_time,
 							Target::Enum::ExtHostCommands,
 							"ExecuteContributedCommand",
@@ -145,7 +145,7 @@ pub fn CreateEffect<R:Runtime>(
 							BroadcastID
 						);
 
-						proxy_cocoon(
+						ProxyCocoon(
 							&run_time,
 							Target::Enum::ExtHostCommands,
 							"ExecuteContributedCommand",

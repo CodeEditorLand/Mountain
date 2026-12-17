@@ -50,7 +50,7 @@ use uuid::Uuid;
 use super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::proxy_cocoon,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 	dev_log,
 };
 
@@ -239,7 +239,7 @@ impl MountainEnvironment {
 
 		let RPCParams = json!({ "RunIdentifier": RunIdentifier, "TestRunRequest": TestRunRequest });
 
-		match proxy_cocoon(
+		match ProxyCocoon(
 			&run_time,
 			Target::Enum::ExtHostTesting,
 			"runTests",

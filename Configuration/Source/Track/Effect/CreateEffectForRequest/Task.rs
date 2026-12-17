@@ -31,7 +31,7 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
 			Params::ValAt,
-			Proxy::proxy_cocoon,
+			Proxy::ProxyCocoon,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -49,7 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let filter = ValAt(&Parameters, 0);
 
-				proxy_cocoon(
+				ProxyCocoon(
 					&run_time,
 					Target::Enum::ExtHostTaskService,
 					"fetchTasks",
@@ -74,7 +74,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let task = ValAt(&Parameters, 0);
 
-				proxy_cocoon(
+				ProxyCocoon(
 					&run_time,
 					Target::Enum::ExtHostTaskService,
 					"executeTask",
@@ -105,7 +105,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let execution = ValAt(&Parameters, 0);
 
-				proxy_cocoon(
+				ProxyCocoon(
 					&run_time,
 					Target::Enum::ExtHostTaskService,
 					"terminateTask",

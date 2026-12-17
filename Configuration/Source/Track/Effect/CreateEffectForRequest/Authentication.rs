@@ -31,7 +31,7 @@ use crate::{
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::{
 			Params::StringAt,
-			Proxy::proxy_cocoon,
+			Proxy::ProxyCocoon,
 		},
 		MappedEffectType::MappedEffect,
 	},
@@ -53,7 +53,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let options = Parameters.get(2).cloned().unwrap_or(json!({}));
 
-				proxy_cocoon(
+				ProxyCocoon(
 					&run_time,
 					Target::Enum::ExtHostAuthentication,
 					"getSession",
@@ -78,7 +78,7 @@ pub fn CreateEffect<R:Runtime>(
 			effect!(run_time, {
 				let provider_id = StringAt(&Parameters, 0);
 
-				proxy_cocoon(
+				ProxyCocoon(
 					&run_time,
 					Target::Enum::ExtHostAuthentication,
 					"getAccounts",

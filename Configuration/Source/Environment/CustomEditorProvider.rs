@@ -32,7 +32,7 @@ use url::Url;
 use super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::proxy_cocoon,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 	dev_log,
 };
 
@@ -173,7 +173,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		let RPCParameters = json!([DocumentIdentifier, 0]);
 
-		match proxy_cocoon(
+		match ProxyCocoon(
 			&run_time,
 			Target::Enum::ExtHostCustomEditors,
 			"onSaveCustomDocument",

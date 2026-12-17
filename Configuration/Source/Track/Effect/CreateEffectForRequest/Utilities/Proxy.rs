@@ -4,7 +4,7 @@
 //!
 //! Cocoon-proxy helper for `CreateEffectForRequest` handlers: collapses the
 //! repeated `Require()` / `format!` / `SendRequestToSideCar` boilerplate for
-//! the 17 proxy handlers into `proxy_cocoon`, building `"<prefix>$<suffix>"`
+//! the 17 proxy handlers into `ProxyCocoon`, building `"<prefix>$<suffix>"`
 //! against `cocoon-main`.
 //!
 //! ## What it refuses
@@ -23,7 +23,7 @@ use serde_json::Value;
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 /// proxy cocoon.
-pub async fn proxy_cocoon(
+pub async fn ProxyCocoon(
 	run_time:&Arc<ApplicationRunTime>,
 
 	target:Target::Enum,

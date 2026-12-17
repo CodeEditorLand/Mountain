@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Dynamic tooltip resolution for `MountainEnvironment`: reverse-calls Cocoon
-//! `ExtHostStatusBar$ProvideStatusbarTooltip` via `proxy_cocoon` with a 5 s
+//! `ExtHostStatusBar$ProvideStatusbarTooltip` via `ProxyCocoon` with a 5 s
 //! timeout and parses the reply into `Option<Value>`.
 //!
 //! ## What it refuses
@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use super::super::MountainEnvironment::MountainEnvironment;
 use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
-	Track::Effect::CreateEffectForRequest::Utilities::Proxy::proxy_cocoon,
+	Track::Effect::CreateEffectForRequest::Utilities::Proxy::ProxyCocoon,
 	dev_log,
 };
 
@@ -43,7 +43,7 @@ pub(super) async fn ProvideTooltipImpl(
 		.clone();
 
 	// This is a "reverse" call, where the host needs data from the sidecar.
-	let rpc_response = proxy_cocoon(
+	let rpc_response = ProxyCocoon(
 		&run_time,
 		Target::Enum::ExtHostStatusBar,
 		"ProvideStatusbarTooltip",
