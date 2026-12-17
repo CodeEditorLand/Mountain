@@ -214,53 +214,30 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 
 	let Recent = ReadRecentlyOpened().ok()?;
 
-	let Workspaces = Recent.get("workspaces").and_then(|V| V.as_array())?;
+	let Workspaces = M!(Recent |> Key("workspaces") |> Listed)?;
 
 	// Same priority order as BuildInitialURL: own writer's `uri`,
 	// VS Code's `folderUri`/`folderUri.path`, then `workspace.configPath.path`.
 	let Probe = |Entry:&serde_json::Value| -> Option<String> {
-		match Entry.get("uri").and_then(|V| V.as_str()) {
-			Some(URI) => {
-				return Some(URI.to_string());
-			},
-
-			None => {},
-		}
-
-		match Entry.get("folderUri").and_then(|V| V.as_str()) {
-			Some(URI) => {
-				return Some(URI.to_string());
-			},
-
-			None => {},
-		}
-
-		match Entry
-			.get("folderUri")
-			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			Some(Path) => {
-				return Some(Path.to_string());
-			},
-
-			None => {},
-		}
-
-		match Entry
-			.get("workspace")
-			.and_then(|V| V.get("configPath"))
-			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			Some(Path) => {
-				return Some(Path.to_string());
-			},
-
-			None => {},
-		}
-
-		None
+		M!(Entry
+			|> Key("uri")
+			|> Texted
+			|> Map(str::to_string)
+			|> Or_Else(|| M!(Entry
+				|> Key("folderUri")
+				|> Texted
+				|> Map(str::to_string)))
+			|> Or_Else(|| M!(Entry
+				|> Key("folderUri")
+				|> Child("path")
+				|> Texted
+				|> Map(str::to_string)))
+			|> Or_Else(|| M!(Entry
+				|> Key("workspace")
+				|> Child("configPath")
+				|> Child("path")
+				|> Texted
+				|> Map(str::to_string))))
 	};
 
 	let Raw = Workspaces.iter().find_map(Probe)?;

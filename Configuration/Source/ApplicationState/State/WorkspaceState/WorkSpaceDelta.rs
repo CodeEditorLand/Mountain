@@ -228,16 +228,16 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 		|> Default);
 
 	let mut Workspaces = M!(Current
-		.get("workspaces")
-		.and_then(|V| V.as_array())
-		.cloned()
+		|> Key("workspaces")
+		|> Listed
+		|> Map(|A| A.clone())
 		|> Default);
 
 	for Folder in Added {
 		let URI = Folder.URI.to_string();
 
 		Workspaces.retain(|Entry| {
-			Entry.get("uri").and_then(|V| V.as_str()).unwrap_or("") != URI
+			M!(Texted(Entry, "uri", "")) != URI
 		});
 
 		Workspaces.insert(

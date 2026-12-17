@@ -265,15 +265,13 @@ pub async fn Fn(
 								for (Identifier, Description) in &Merged {
 									let Location = M!(Description
 										.ExtensionLocation
-										.as_str()
-										.map(str::to_string)
-										.or_else(|| {
-											Description
-												.ExtensionLocation
-												.get("path")
-												.and_then(Value::as_str)
-												.map(str::to_string)
-										})
+										|> Str
+										|> Map(str::to_string)
+										|> Or_Else(|| M!(Description
+											.ExtensionLocation
+											|> Key("path")
+											|> Texted
+											|> Map(str::to_string)))
 										|> Default);
 
 									match BackgroundHandle.emit(

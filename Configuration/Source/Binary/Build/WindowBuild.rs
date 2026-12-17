@@ -264,7 +264,7 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 		Err(_) => return Base,
 	};
 
-	let Workspaces = match Recent.get("workspaces").and_then(|V| V.as_array()) {
+	let Workspaces = match M!(Recent |> Key("workspaces") |> Listed) {
 		Some(Array) if !Array.is_empty() => Array,
 
 		_ => return Base,
@@ -281,48 +281,25 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 		// historical `folderUri` / `workspace.configPath` shapes are kept
 		// as fallbacks so imported profiles and third-party writers keep
 		// working.
-		match Entry.get("uri").and_then(|V| V.as_str()) {
-			Some(URI) => {
-				return Some(URI.to_string());
-			},
-
-			None => {},
-		}
-
-		match Entry.get("folderUri").and_then(|V| V.as_str()) {
-			Some(URI) => {
-				return Some(URI.to_string());
-			},
-
-			None => {},
-		}
-
-		match Entry
-			.get("folderUri")
-			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			Some(Path) => {
-				return Some(Path.to_string());
-			},
-
-			None => {},
-		}
-
-		match Entry
-			.get("workspace")
-			.and_then(|V| V.get("configPath"))
-			.and_then(|V| V.get("path"))
-			.and_then(|V| V.as_str())
-		{
-			Some(Path) => {
-				return Some(Path.to_string());
-			},
-
-			None => {},
-		}
-
-		None
+		M!(Entry
+			|> Key("uri")
+			|> Texted
+			|> Map(str::to_string)
+			|> Or_Else(|| M!(Entry
+				|> Key("folderUri")
+				|> Texted
+				|> Map(str::to_string)))
+			|> Or_Else(|| M!(Entry
+				|> Key("folderUri")
+				|> Child("path")
+				|> Texted
+				|> Map(str::to_string)))
+			|> Or_Else(|| M!(Entry
+				|> Key("workspace")
+				|> Child("configPath")
+				|> Child("path")
+				|> Texted
+				|> Map(str::to_string))))
 	};
 
 	let FolderPath = match Workspaces.iter().find_map(Probe) {

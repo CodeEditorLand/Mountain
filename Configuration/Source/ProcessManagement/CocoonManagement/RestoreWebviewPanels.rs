@@ -30,19 +30,13 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 					}
 
 					for Entry in Entries {
-						let ViewType = Entry
-							.get("viewType")
-							.and_then(|V| V.as_str())
-							.unwrap_or("");
+						let ViewType = M!(Texted(Entry, "viewType", ""));
 
 						if ViewType.is_empty() {
 							continue;
 						}
 
-						let State = Entry
-							.get("state")
-							.cloned()
-							.unwrap_or(serde_json::Value::Null);
+						let State = M!(Entry |> Key("state") |> Clone |> Null);
 
 						let DeserializeMethod =
 							"ExtHostWebviewPanels$deserializeWebviewPanel"

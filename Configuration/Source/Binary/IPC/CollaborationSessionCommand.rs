@@ -66,11 +66,11 @@ pub async fn MountainCreateCollaborationSession(
 	session_data:Value,
 ) -> Result<Value, String> {
 	// Extract session_id and permissions from the JSON object
-	let session_id = session_data
-		.get("session_id")
-		.and_then(|v| v.as_str())
-		.ok_or("Missing or invalid session_id in session_data")?
-		.to_string();
+	let session_id = M!(session_data
+		|> Key("session_id")
+		|> Texted
+		|> Require("Missing or invalid session_id in session_data"))?
+	.to_string();
 
 	// For now, use default permissions
 	let permissions =

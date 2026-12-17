@@ -146,11 +146,11 @@ impl TerminalStateDTO {
 			));
 		}
 
-		let ShellPath = OptionsValue
-			.get("shellPath")
-			.and_then(Value::as_str)
-			.unwrap_or(&DefaultShellPath)
-			.to_string();
+		let ShellPath = M!(OptionsValue
+			|> Key("shellPath")
+			|> Texted
+			|> Or(DefaultShellPath.as_str()))
+		.to_string();
 
 		// Validate shell path length
 		if ShellPath.len() > MAX_SHELL_PATH_LENGTH {
@@ -160,7 +160,7 @@ impl TerminalStateDTO {
 			));
 		}
 
-		let ShellArguments = match OptionsValue.get("shellArgs") {
+		let ShellArguments = match M!(OptionsValue |> Key("shellArgs")) {
 			Some(Value::Array(Array)) => {
 				let Args:Vec<String> = Array
 					.iter()
@@ -192,8 +192,10 @@ impl TerminalStateDTO {
 			_ => Vec::new(),
 		};
 
-		let CWD =
-			OptionsValue.get("cwd").and_then(Value::as_str).map(PathBuf::from);
+		let CWD = M!(OptionsValue
+			|> Key("cwd")
+			|> Texted
+			|> Map(PathBuf::from));
 
 		// A more complete implementation would parse the `env` object.
 		Ok(Self {

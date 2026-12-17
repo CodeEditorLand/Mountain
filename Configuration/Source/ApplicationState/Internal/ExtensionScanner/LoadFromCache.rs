@@ -197,24 +197,28 @@ pub async fn Fn(
 		// Helpers scoped to each manifest to eliminate repeated extraction
 		// chains.
 		let str = |k:&str| {
-			Manifest.get(k).and_then(Value::as_str).map(str::to_string)
+			M!(Manifest |> Key(k) |> Texted |> Map(str::to_string))
 		};
 
 		let str_or = |k:&str, d:&str| {
-			Manifest.get(k).and_then(Value::as_str).unwrap_or(d).to_string()
+			M!(Manifest |> Key(k) |> Texted |> Or(d)).to_string()
 		};
 
 		let arr = |k:&str| -> Option<Vec<String>> {
-			Manifest.get(k).and_then(|V| serde_json::from_value(V.clone()).ok())
+			M!(Manifest
+				|> Key(k)
+				|> Clone
+				|> Map(|V| serde_json::from_value(V).ok())
+				|> Default)
 		};
 
 		let ExtID = Entry.id.clone();
 
-		let Publisher = Manifest
-			.get("publisher")
-			.and_then(Value::as_str)
-			.unwrap_or_else(|| Entry.id.split('.').next().unwrap_or("unknown"))
-			.to_string();
+		let Publisher = M!(Manifest
+			|> Key("publisher")
+			|> Texted
+			|> Or(Entry.id.split('.').next().unwrap_or("unknown")))
+		.to_string();
 
 		// Built-in when the parent directory is named "extensions".
 		let IsBuiltin = PathBuf::from(Path)
@@ -233,10 +237,10 @@ pub async fn Fn(
 
 			Publisher,
 
-			Engines:Manifest
-				.get("engines")
-				.cloned()
-				.unwrap_or(serde_json::json!({})),
+			Engines:M!(Manifest
+				|> Key("engines")
+				|> Clone
+				|> Or(serde_json::json!({}))),
 
 			Main:str("main"),
 
@@ -264,9 +268,9 @@ pub async fn Fn(
 
 			Keywords:arr("keywords"),
 
-			Repository:Manifest.get("repository").cloned(),
+			Repository:M!(Manifest |> Key("repository") |> Clone),
 
-			Bugs:Manifest.get("bugs").cloned(),
+			Bugs:M!(Manifest |> Key("bugs") |> Clone),
 
 			Homepage:str("homepage"),
 
@@ -276,9 +280,9 @@ pub async fn Fn(
 
 			AiKey:str("aiKey"),
 
-			ExtensionKind:Manifest.get("extensionKind").cloned(),
+			ExtensionKind:M!(Manifest |> Key("extensionKind") |> Clone),
 
-			Capabilities:Manifest.get("capabilities").cloned(),
+			Capabilities:M!(Manifest |> Key("capabilities") |> Clone),
 
 			ExtensionDependencies:arr("extensionDependencies"),
 

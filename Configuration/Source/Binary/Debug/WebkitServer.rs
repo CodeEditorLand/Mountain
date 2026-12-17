@@ -458,8 +458,7 @@ fn handle_connection(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let args =
-				parsed_body.get("args").cloned().unwrap_or_else(|| json!([]));
+			let args = M!(parsed_body |> Key("args") |> Clone |> Or(json!([])));
 
 			let js = format!(
 				r#"(async function(){{

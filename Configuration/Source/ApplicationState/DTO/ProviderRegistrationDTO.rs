@@ -110,11 +110,13 @@ impl ProviderRegistrationDTO {
 		// A full implementation would traverse the selector value
 		match self.Selector.as_object() {
 			Some(SelectorObj) => {
-				match SelectorObj.get("language").and_then(Value::as_array) {
+				match M!(SelectorObj |> Key("language") |> Listed) {
 					Some(Languages) => {
 						return Languages.iter().any(|Lang| {
-							Lang.as_str()
-								.map_or(false, |L| L == LanguageIdentifier)
+							M!(Lang
+								|> Str
+								|> Map(|L| L == LanguageIdentifier)
+								|> Default)
 						});
 					},
 
