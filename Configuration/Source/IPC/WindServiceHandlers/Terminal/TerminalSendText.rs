@@ -1,6 +1,15 @@
-//! Pipe text into a terminal's PTY stdin. Used both for direct
-//! key forwarding (xterm.js → Mountain → PTY) and for
-//! programmatic input (`vscode.window.terminals[...].sendText`).
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalSendText
+//!
+//! ## What this is
+//!
+//! Wire method `terminal:sendText`: pipes text into a terminal's PTY stdin for
+//! direct key forwarding (xterm.js → Mountain → PTY) and programmatic input
+//! (`vscode.window.terminals[...].sendText`).
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-integer id: `"terminal:sendText requires terminal_id as
+//!   first argument"`; send failures: `"terminal:sendText failed: …"`.
 
 use std::sync::Arc;
 

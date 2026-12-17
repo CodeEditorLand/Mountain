@@ -1,6 +1,15 @@
-//! Wire method: `extensionhostdebugservice:reload`.
-//! Emits `sky://exthost/debug-reload` so Wind can tear down caches before
-//! a fresh Cocoon spawn, then notifies Cocoon so it can reinitialize.
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceReload
+//!
+//! ## What this is
+//!
+//! Wire method `extensionhostdebugservice:reload`: emits `sky://exthost/debug-
+//! reload` so Wind can tear down caches before a fresh Cocoon spawn, then
+//! notifies `cocoon-main` with `extensionHost.reload` so Cocoon reinitialises.
+//!
+//! ## What it refuses
+//!
+//! - Emission failures: logged as warnings; the notification result is
+//!   discarded and `null` returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

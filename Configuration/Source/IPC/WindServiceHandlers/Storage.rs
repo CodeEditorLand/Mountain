@@ -1,21 +1,18 @@
-//! # Persistent Storage handlers
+//! # Mountain::IPC::WindServiceHandlers::Storage: persistent storage handlers
 //!
-//! Wind invokes these via the WindServiceHandlers dispatcher; each
-//! delegates to `Environment::Require<dyn Storage::Provider::Trait>`. Two
-//! scopes: workspace (`false`) for `StorageGet`/`StorageSet`,
-//! global (`true`) for the rest - VS Code's storage service
-//! distinguishes the two; we follow.
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `StorageGet::StorageGet` - single key read (workspace).
-//! - `StorageSet::StorageSet` - single key write (workspace).
-//! - `StorageDelete::StorageDelete` - single key delete (global).
-//! - `StorageKeys::StorageKeys` - list every key (global).
-//! - `StorageGetItems::StorageGetItems` - bulk read as `[key,value]` tuples;
-//!   called by VS Code's `NativeWorkbenchStorageService` at boot.
-//! - `StorageUpdateItems::StorageUpdateItems` - bulk insert + delete; matches
-//!   `IndexedDBStorageDatabase`'s wire shape.
+//! Wind invokes these via the dispatcher; each delegates to
+//! `Environment::Require<dyn Storage::Provider::Trait>`. Two scopes mirror VS
+//! Code's storage service: workspace (`false`) for `StorageGet`/`StorageSet`,
+//! global (`true`) for `StorageDelete`/`StorageKeys`/`StorageGetItems`/
+//! `StorageUpdateItems` (bulk `[key,value]` tuples matching
+//! `IndexedDBStorageDatabase`'s wire shape).
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

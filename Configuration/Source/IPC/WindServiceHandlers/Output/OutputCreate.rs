@@ -1,7 +1,16 @@
-//! Create a named output channel. Returns `{ channelName }` as the handle
-//! and emits `sky://output/create` so Sky's `InstallEditorAndOutput.ts`
-//! can add the channel to its in-memory `OutputChannels` map and make
-//! it selectable in the Output panel drop-down.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputCreate
+//!
+//! ## What this is
+//!
+//! Wire method `output:create`: creates a named output channel (default
+//! `"Output"`), returns `{ channelName }` and emits `sky://output/create` so
+//! Sky's `InstallEditorAndOutput.ts` registers the channel in its
+//! `OutputChannels` map and the Output panel drop-down.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window: no event is emitted; the handle is still
+//!   returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};

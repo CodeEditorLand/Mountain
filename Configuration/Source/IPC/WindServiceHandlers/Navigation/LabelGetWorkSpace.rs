@@ -1,7 +1,14 @@
-//! Display label for the current workspace's root folder.
-//! Prefers the explicit `Name` if the user set one
-//! (`.code-workspace`'s `name` field); otherwise falls back to
-//! the trailing path segment of the URI.
+//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetWorkSpace
+//!
+//! ## What this is
+//!
+//! Display label for the current workspace's root folder: prefers the explicit
+//! `Name` (`.code-workspace`'s `name` field), otherwise the trailing path
+//! segment of the URI (or the full URI as last resort).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: no folder yields the default empty string.
 
 use std::sync::Arc;
 

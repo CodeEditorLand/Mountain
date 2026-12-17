@@ -1,4 +1,13 @@
-//! Wire method: `workbench:getConfigurationValue`.
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Workbench
+//!
+//! ## What this is
+//!
+//! Wire method `workbench:getConfigurationValue`: returns the merged workbench
+//! configuration with default overrides via the configuration provider.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: `"Failed to get workbench configuration: …"`.
 
 use std::sync::Arc;
 

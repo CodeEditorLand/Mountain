@@ -1,7 +1,15 @@
-//! `localGit:revParse(repoPath, ref) -> string`. Defaults
-//! `ref=HEAD` so the caller can pass two args or three. Output
-//! is trimmed - `git rev-parse` ships a trailing newline that
-//! breaks string equality on the JS side.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevParse
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:revParse(repoPath, ref) -> string`: `git rev-parse`
+//! with `ref` defaulting to `HEAD`; the output is trimmed because the trailing
+//! newline breaks JS-side string equality.
+//!
+//! ## What it refuses
+//!
+//! - Empty `repoPath`: `"git:revParse requires repoPath"`; non-zero exit:
+//!   `"git rev-parse failed: <stderr>"`.
 
 use serde_json::{Value, json};
 
