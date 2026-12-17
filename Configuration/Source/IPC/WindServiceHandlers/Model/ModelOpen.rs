@@ -26,7 +26,7 @@ pub async fn Fn(
 			|> First
 			|> Texted
 			|> Require("model:open requires uri")
-	)
+	)?
 	.to_owned();
 
 	let FilePath = match URI.strip_prefix("file://") {

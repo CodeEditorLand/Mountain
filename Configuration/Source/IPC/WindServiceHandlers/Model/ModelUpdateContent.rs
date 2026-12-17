@@ -43,7 +43,7 @@ pub async fn Fn(
 			|> First
 			|> Texted
 			|> Require("model:updateContent requires uri")
-	)
+	)?
 	.to_owned();
 
 	let NewContent = M!(
@@ -51,7 +51,7 @@ pub async fn Fn(
 			|> Key(1)
 			|> Texted
 			|> Require("model:updateContent requires content")
-	)
+	)?
 	.to_owned();
 
 	let (NewVersion, LanguageID, IsDirty) = match RunTime

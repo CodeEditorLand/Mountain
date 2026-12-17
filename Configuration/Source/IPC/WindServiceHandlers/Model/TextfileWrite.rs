@@ -19,7 +19,7 @@ pub async fn Fn(
 			|> First
 			|> Texted
 			|> Require("textFile:write requires path as first argument")
-	)
+	)?
 	.to_string();
 
 	let Content = M!(Texted(Arguments, 1, "")).to_string();
