@@ -67,10 +67,7 @@ static SERVICE_REGISTRY:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 /// requests.
 pub fn init_service_registry(registry:ServiceRegistry) {
 	let Ok(mut registry_lock) = SERVICE_REGISTRY.write() else {
-		dev_log!(
-			"lifecycle",
-			"error: [Scheme] service registry lock poisoned"
-		);
+		dev_log!("lifecycle", "error: [Scheme] service registry lock poisoned");
 
 		return;
 	};

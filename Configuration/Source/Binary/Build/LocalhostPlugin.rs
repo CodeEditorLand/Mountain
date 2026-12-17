@@ -84,10 +84,9 @@ fn ProxyToOTLP(Body:&[u8]) -> bool {
 		return false;
 	};
 
-	let Ok(mut Stream) = TcpStream::connect_timeout(
-		&Addr,
-		Duration::from_millis(500),
-	) else {
+	let Ok(mut Stream) =
+		TcpStream::connect_timeout(&Addr, Duration::from_millis(500))
+	else {
 		return false;
 	};
 
