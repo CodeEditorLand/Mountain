@@ -252,10 +252,55 @@ fn EmitCfgFlags(
 
 	let CfgText = Store::Query::Cfg::Fn(&Database, Input);
 
-	let CfgDirectives = Build::Parse(&CfgText)
+	// Parse each cfg directive form into its set, then merge the sets into
+	// the build record.
+	let mut Checks = Backplane::Cfg::Cfg::New();
+
+	let mut Values = Backplane::Cfg::Cfg::New();
+
+	for Line in CfgText.lines() {
+		let Line = Line.trim();
+
+		if Line.is_empty() {
+			continue;
+		}
+
+		if Line.starts_with("cargo:rustc-check-cfg=") {
+			let Parsed = Backplane::Cfg::Cfg::Parse_Check(Line).map_err(
+				|Each| -> Box<dyn std::error::Error> { Each.into() },
+			)?;
+
+			Checks.Merge(&Parsed);
+
+			continue;
+		}
+
+		if Line.starts_with("cargo:rustc-cfg=") {
+			let Parsed = Backplane::Cfg::Cfg::Parse(Line).map_err(
+				|Each| -> Box<dyn std::error::Error> { Each.into() },
+			)?;
+
+			Values.Merge(&Parsed);
+
+			continue;
+		}
+
+		return Err(format!("unknown cfg directive `{Line}`").into());
+	}
+
+	Checks
+		.Validate()
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	Directives.Merge(&CfgDirectives);
+	Values
+		.Validate()
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	for Name in Checks.Names() {
+		Directives.Check(Name);
+	}
+
+	Directives.From_Cfg(&Values);
 
 	Ok(())
 }
