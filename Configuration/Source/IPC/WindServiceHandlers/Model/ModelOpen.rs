@@ -44,22 +44,25 @@ pub async fn Fn(
 		std::path::Path::new(&FilePath)
 			|> Extension
 			|> Map(|Ext| {
-				match Ext {
-					"rs" => "rust",
-					"ts" | "tsx" => "typescript",
-					"js" | "jsx" | "mjs" | "cjs" => "javascript",
-					"json" | "jsonc" => "json",
-					"toml" => "toml",
-					"yaml" | "yml" => "yaml",
-					"md" => "markdown",
-					"html" | "htm" => "html",
-					"css" | "scss" | "less" => "css",
-					"sh" | "bash" | "zsh" => "shellscript",
-					"py" => "python",
-					"go" => "go",
-					"c" | "h" => "c",
-					"cpp" | "cc" | "cxx" | "hpp" => "cpp",
-					_ => "plaintext",
+				Backplane::Lookup! {
+					Match: Ext,
+					Rows: {
+						"rs" => "rust",
+						"ts" | "tsx" => "typescript",
+						"js" | "jsx" | "mjs" | "cjs" => "javascript",
+						"json" | "jsonc" => "json",
+						"toml" => "toml",
+						"yaml" | "yml" => "yaml",
+						"md" => "markdown",
+						"html" | "htm" => "html",
+						"css" | "scss" | "less" => "css",
+						"sh" | "bash" | "zsh" => "shellscript",
+						"py" => "python",
+						"go" => "go",
+						"c" | "h" => "c",
+						"cpp" | "cc" | "cxx" | "hpp" => "cpp",
+					},
+					Fallback: "plaintext",
 				}
 			})
 			|> Or("plaintext")
