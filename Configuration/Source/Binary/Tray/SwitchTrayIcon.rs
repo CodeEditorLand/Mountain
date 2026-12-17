@@ -1,7 +1,3 @@
-// =============================================================================
-// Binary / Tray / SwitchTrayIcon
-// =============================================================================
-//
 //! # Switch Tray Icon Command
 //!
 //! ## What this is
@@ -17,6 +13,11 @@
 //!   is logged as a warning or error and the command returns without panicking.
 //! - Unknown theme states: `IsDarkMode` is a `bool`; anything other than `true`
 //!   takes the light icon.
+
+// =============================================================================
+// Binary / Tray / SwitchTrayIcon
+// =============================================================================
+//
 
 use tauri::{AppHandle, image::Image};
 

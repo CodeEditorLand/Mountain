@@ -1,14 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::single_match
-)]
-
 //! # Main: the binary target's own root
 //!
 //! ## What this is
@@ -32,5 +21,16 @@
 //!
 //! - A second start-up path: everything here is one call, so there is no
 //!   behaviour that could drift from the library's.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 fn main() { Mountain::main(); }

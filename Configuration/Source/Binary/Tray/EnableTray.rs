@@ -1,7 +1,3 @@
-// =============================================================================
-// Binary / Tray / EnableTray
-// =============================================================================
-
 //! # Enable Tray Function
 //!
 //! ## What this is
@@ -14,6 +10,10 @@
 //!
 //! - A missing tray: not yet enforced - the function logs and returns `Ok(())`
 //!   unconditionally, so a platform without a tray is not refused here.
+
+// =============================================================================
+// Binary / Tray / EnableTray
+// =============================================================================
 
 use tauri::App;
 

@@ -1,14 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::single_match
-)]
-
 //! # Macro: one projection into Rust tokens
 //!
 //! ## What this is
@@ -45,6 +34,17 @@
 //! both sides share - depends on Tauri, Tokio and Prometheus, which no
 //! procedural macro should compile. A wire format's contract is its bytes;
 //! two independent readers is what that means.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 pub mod Protocol;
 

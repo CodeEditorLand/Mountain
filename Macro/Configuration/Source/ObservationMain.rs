@@ -1,14 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::single_match
-)]
-
 //! # ObservationMain: publish one Track observation
 //!
 //! ## What this is
@@ -30,6 +19,17 @@
 //! - A partial model: a derivation error is reported, and nothing is written.
 //!
 //! Usage: `cargo run -p Macro --bin ObservationMain -- <MountainRoot> <Out>`
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 use std::path::Path;
 
