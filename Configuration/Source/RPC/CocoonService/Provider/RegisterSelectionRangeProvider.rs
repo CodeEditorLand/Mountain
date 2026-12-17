@@ -1,4 +1,13 @@
-//! Register a Cocoon-side selection-range provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterSelectionRangeProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side selection-range provider
+//! (`ProviderType::Enum::SelectionRange`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

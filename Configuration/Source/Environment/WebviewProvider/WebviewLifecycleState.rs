@@ -1,6 +1,13 @@
-//! Lifecycle state of a webview panel. Roughly mirrors the VS Code
-//! webview state machine (Unloaded → Loading → Loaded → Visible /
-//! Hidden → Disposed).
+//! # Mountain::Environment::WebviewProvider::WebviewLifecycleState
+//!
+//! ## What this is
+//!
+//! Lifecycle state of a webview panel mirroring the VS Code state machine:
+//! `Unloaded` → `Loading` → `Loaded` → `Visible`/`Hidden` → `Disposed`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain serializable enum.
 
 use serde::{Deserialize, Serialize};
 

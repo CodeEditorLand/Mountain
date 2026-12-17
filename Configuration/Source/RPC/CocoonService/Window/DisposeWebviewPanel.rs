@@ -1,8 +1,14 @@
-//! Dispose a webview panel. The Sky listener at `SkyBridge.ts:2344`
-//! destructures `{ panelID }`; the older sibling emitter at
-//! `RPC/CocoonService/mod.rs:1235` already uses `panelID` - keep this
-//! site aligned so a `dispose` from either path lands in the same DOM
-//! `cel:webview:dispose` CustomEvent.
+//! # Mountain::RPC::CocoonService::Window::DisposeWebviewPanel
+//!
+//! ## What this is
+//!
+//! Disposes a webview panel: emits `sky://webview/dispose` with `{panelId}` so
+//! the Sky listener at `SkyBridge.ts:2344` (destructuring `{panelID}`) lands
+//! in the same DOM `cel:webview:dispose` CustomEvent as the sibling emitter.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

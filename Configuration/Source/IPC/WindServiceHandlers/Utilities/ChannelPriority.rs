@@ -1,7 +1,14 @@
-//! Maps a wire command string → Echo scheduler lane via the Common
-//! `Channel` registry's `Priority()` accessor. Unknown commands fall
-//! back to `Priority::Normal` so unclassified callers don't starve the
-//! high-priority queue.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::ChannelPriority
+//!
+//! ## What this is
+//!
+//! Maps a wire command string to an Echo scheduler lane via the Common
+//! `Channel` registry's `Priority()` accessor.
+//!
+//! ## What it refuses
+//!
+//! - Unknown commands: fall back to `Priority::Normal` so unclassified callers
+//!   do not starve the high-priority queue.
 
 use Echo::Task::Priority::Enum as EchoPriority;
 

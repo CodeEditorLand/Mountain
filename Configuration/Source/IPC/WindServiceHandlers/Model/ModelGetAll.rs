@@ -1,6 +1,14 @@
-//! Bulk snapshot of every open text model. Used by Wind on
-//! workbench restore to repopulate the Monaco model registry
-//! without per-tab `ModelOpen` round-trips.
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelGetAll
+//!
+//! ## What this is
+//!
+//! Bulk snapshot of every open text model (`uri`, `content`, `version`,
+//! `languageId`); used by Wind on workbench restore to repopulate the Monaco
+//! model registry without per-tab `ModelOpen` round-trips.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

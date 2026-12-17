@@ -1,4 +1,13 @@
-//! Register a Cocoon-side type-hierarchy provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterTypeHierarchyProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side type-hierarchy provider
+//! (`ProviderType::Enum::TypeHierarchy`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

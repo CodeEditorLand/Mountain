@@ -1,7 +1,15 @@
-//! Forward a terminal-opened notification to Sky on
-//! `sky://terminal/create` (NOT `/opened` - `SkyBridge.ts:1736` listens on
-//! `create` and destructures `{ id, name, pid }`; the `pid` is best-effort
-//! 0 here until the real one lands via `AcceptTerminalProcessID`).
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalOpened
+//!
+//! ## What this is
+//!
+//! Forwards a terminal-opened notification to Sky on `sky://terminal/create`
+//! (not `/opened` — `SkyBridge.ts:1736` listens on `create` and destructures
+//! `{id, name, pid}`; `pid` is best-effort 0 until `AcceptTerminalProcessID`
+//! delivers the real one).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

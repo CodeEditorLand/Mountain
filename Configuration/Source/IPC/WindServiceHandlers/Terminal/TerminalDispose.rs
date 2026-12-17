@@ -1,7 +1,15 @@
-//! Close a PTY, kill its child, and drop the entry from the
-//! provider's terminal registry. Idempotent - disposing an
-//! already-disposed id surfaces as a logged warning, not an
-//! error.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalDispose
+//!
+//! ## What this is
+//!
+//! Wire method `terminal:dispose`: closes a PTY, kills its child and drops the
+//! entry from the provider's terminal registry; idempotent (already-disposed
+//! ids surface as a logged warning, not an error).
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-integer id: `"terminal:dispose requires terminal_id as
+//!   first argument"`; dispose failures: `"terminal:dispose failed: …"`.
 
 use std::sync::Arc;
 

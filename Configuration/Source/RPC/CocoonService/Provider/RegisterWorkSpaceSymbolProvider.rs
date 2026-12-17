@@ -1,4 +1,13 @@
-//! Register a Cocoon-side workspace-symbol provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterWorkSpaceSymbolProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side workspace-symbol provider
+//! (`ProviderType::Enum::WorkspaceSymbol`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

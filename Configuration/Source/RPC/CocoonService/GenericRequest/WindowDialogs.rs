@@ -1,5 +1,17 @@
-//! Generic-request window and dialog handlers.
+//! # Mountain::RPC::CocoonService::GenericRequest::WindowDialogs
 //!
+//! ## What this is
+//!
+//! Generic-request window and dialog handlers; it declares `ApplyEdit`,
+//! `CreateStatusBarItem`, `CreateWebviewPanel`, `OpenDocument`, `OpenExternal`,
+//! `SaveAll`, `SetStatusBarText`, `SetWebviewHTML`, `ShowInputBox`,
+//! `ShowMessage`, `ShowOpenDialog`, `ShowSaveDialog` and `ShowTextDocument`
+//! and holds no definition of its own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   handlers.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

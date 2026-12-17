@@ -1,21 +1,16 @@
-//! # URIComponents - VS Code marshalling helpers
+//! # Mountain::IPC::URIComponents: VS Code marshalling helpers
 //!
-//! Centralised builders for VS Code `URIComponents` payloads. The
-//! renderer's reviver (`_transformIncomingURIs` in `uriIpc.ts`) walks
-//! every response object and only calls `URI.revive()` on nested
-//! objects tagged with `$mid === MarshalledID.URI (= 1)`. An untagged
-//! `URIComponents` reaches callers as a plain bag - `uri.with is not a
-//! function`, `uri.fsPath` undefined - and the sidebar / icon loader /
-//! `joinPath` chain silently breaks.
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `MID_URI::VALUE` - the magic marshalling constant.
-//! - `StampMidURI::Fn` - tag a `Value::Object` with `$mid: 1`.
-//! - `FromFilePath::Fn` - `file://`-scheme builder from an absolute path.
-//! - `FromURL::Fn` - generic-scheme builder from a URL string.
-//! - `Normalize::Fn` - accept string / object / missing and return a tagged URI
-//!   bag.
+//! Centralised builders for VS Code `URIComponents` payloads: the renderer's
+//! reviver (`_transformIncomingURIs` in `uriIpc.ts`) only calls `URI.revive()`
+//! on nested objects tagged with `$mid === 1`, so untagged bags break
+//! `uri.with`/`fsPath`. It declares `MID_URI`, `StampMidURI`, `FromFilePath`,
+//! `FromURL` and `Normalize`.
 //!
+//! ## What it refuses
+//!
+//! - Untagged URI payloads: every builder stamps `$mid: 1`.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

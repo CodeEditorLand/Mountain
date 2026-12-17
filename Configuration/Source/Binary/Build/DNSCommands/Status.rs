@@ -1,5 +1,14 @@
-//! `dns_get_health_status` Tauri command - aggregated server /
-//! zone / forward status snapshot.
+//! # Mountain::Binary::Build::DNSCommands::Status
+//!
+//! ## What this is
+//!
+//! `dns_get_health_status` Tauri command: aggregated server/zone/forward
+//! status snapshot.
+//!
+//! ## What it refuses
+//!
+//! - A stopped server (`dns_port == 0`): reports `stopped`/`inactive` with
+//!   `last_error: "DNS server is not running"`.
 
 use tauri::State;
 

@@ -1,4 +1,13 @@
-//! Register a Cocoon-side linked-editing-range provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterLinkedEditingRangeProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side linked-editing-range provider
+//! (`ProviderType::Enum::LinkedEditingRange`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

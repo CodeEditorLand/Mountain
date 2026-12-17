@@ -1,5 +1,14 @@
-//! Forward terminal stdout bytes to Sky on `sky://terminal/data` as
+//! # Mountain::RPC::CocoonService::Terminal::AcceptTerminalProcessData
+//!
+//! ## What this is
+//!
+//! Forwards terminal stdout bytes to Sky on `sky://terminal/data` as
 //! lossy-decoded UTF-8.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: invalid UTF-8 is replaced, emission errors ignored, and
+//!   `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
