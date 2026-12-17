@@ -1,19 +1,16 @@
-//! # StateBuild - Advanced Application State Initialization
+//! # Mountain::Binary::Initialize::StateBuild
 //!
-//! Builds the application state with dependency injection, telemetry
-//! and feature flag support for different build configurations.
+//! ## What this is
 //!
-//! ## Build Profiles
+//! Builds the application state: `Build`/`BuildWithConfig` optionally run
+//! `ValidateCapabilities` (app-data dir write probe, best-effort), create
+//! `ApplicationState::default()`, and are feature-gated (`Debug` flags,
+//! `Telemetry` spans); `BuildMinimal` returns default state for tests.
 //!
-//! - **Debug**: Enhanced validation, state inspection
-//! - **Development**: Reduced validation for faster iteration
-//! - **Telemetry**: Full metrics and tracing export
+//! ## What it refuses
 //!
-//! ## Defensive Coding
-//!
-//! - Type-safe dependency resolution
-//! - Validation of required capabilities
-//! - Graceful degradation for optional dependencies
+//! - Strict-mode validation failure: `"Capability validation failed: …"`;
+//!   probe failures: logged, startup continues read-only.
 
 use std::sync::Arc;
 

@@ -1,6 +1,19 @@
-//! Validates permissions, routes an incoming Wind IPC Message to the
-//! managed `TauriIPCServer` state, and records performance metrics.
-//! Body of the `mountain_ipc_receive_message` command.
+//! # Mountain::IPC::TauriIPCServer::ReceiveMessage
+//!
+//! ## What this is
+//!
+//! Body of `mountain_ipc_receive_message`: handles envelope-level cancellation
+//! (keyed by the existing correlation id, scoped by channel, with bounded
+//! cancel/settle tombstone registries of 4096 and duplicate/late-cancel
+//! suppression), validates permissions, dispatches through
+//! `TauriIPCServer::IncomingMessage`, records settled tombstones and
+//! performance metrics.
+//!
+//! ## What it refuses
+//!
+//! - Missing server: `"IPC Server not found in application state"`; denied
+//!   permissions: logged as a security event and returned as
+//!   `"Permission denied: …"`; poisoned registries degrade to `Ok(())`.
 
 use std::collections::HashSet;
 

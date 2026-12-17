@@ -1,8 +1,18 @@
-//! # Window Build Module
+//! # Mountain::Binary::Build::WindowBuild
 //!
-//! Creates and configures the main application window.
-//! Implementation detail: `BuildInitialURL` is read by the file's entry alone,
-//! so it lives here rather than at its own address.
+//! ## What this is
+//!
+//! Creates and configures the main window: builds the initial URL (appending
+//! `?folder=` from `RecentlyOpened.json` when the directory exists), starts
+//! hidden (`visible(false)`) with an initial-state diagnostic script and a
+//! capture-phase Cmd+Z/Cmd+Y block so Monaco owns undo, macOS overlay titlebar,
+//! borderless Windows/Linux, `Inspect`/`DebugServer` devtools hooks; `BuildInitialURL`
+//! lives here because the entry alone reads it.
+//!
+//! ## What it refuses
+//!
+//! - No resolvable recent folder: plain `/index.html`; window build errors
+//!   propagate.
 
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 

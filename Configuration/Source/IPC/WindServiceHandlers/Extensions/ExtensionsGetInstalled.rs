@@ -1,33 +1,17 @@
-//! `extensions:getInstalled(type?)` - return scanned extensions reshaped as
-//! VS Code's `ILocalExtension[]` so `ExtensionManagementChannelClient
-//! .getInstalled` can destructure `extension.identifier.id`,
-//! `extension.manifest.*`, and `extension.location` without blowing up.
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled
 //!
-//! ## Argument contract
+//! ## What this is
 //!
-//! `Arguments[0]` is the optional `ExtensionType` filter VS Code passes:
-//! - `0` (System) → only built-ins.
-//! - `1` (User) → only VSIX-installed.
-//! - `null` / missing → every known extension.
+//! Wire method `extensions:getInstalled(type?)`: returns scanned extensions as
+//! `ILocalExtension[]` (identifier, manifest with publisher/name/version
+//! defaults, `$mid: 1` location), filtering by type (0 System, 1 User, else
+//! all); caches per type against `SCAN_GENERATION` (invalidated by
+//! `BumpScanGeneration`) and awaits `ScanReady` (5 s cap) when empty.
 //!
-//! Without the filter the trusted-publishers boot migration iterates
-//! User-typed extensions over System manifests and crashes on
-//! `manifest.publisher.toLowerCase()`.
+//! ## What it refuses
 //!
-//! ## Boot-time race
-//!
-//! The workbench fires `getInstalled` ~13 times within the first second.
-//! `ExtensionPopulate` runs in parallel and writes to `ScannedExtensions`
-//! 250-500 ms in. We await `ExtensionState.ScanReady` (a `tokio::sync::Notify`
-//! fired once the scan commits its results) with a 5 s hard cap, then return
-//! whatever is available. No 50 ms polling loop - we wake exactly when data
-//! arrives.
-//!
-//! ## Manifest skeleton
-//!
-//! VS Code unconditionally calls `manifest.publisher.toLowerCase()`. A `null`
-//! or non-object manifest crashes the webview before its first paint. We
-//! coerce to `{}` and inject `publisher`/`name`/`version` defaults.
+//! - `GetExtensions` failures: `"extensions:getInstalled failed: …"`; an empty
+//!   response is never cached.
 
 use std::{
 	sync::{

@@ -1,68 +1,22 @@
-//! # Cocoon Management
+//! # Mountain::ProcessManagement::CocoonManagement: Cocoon sidecar lifecycle
 //!
-//! This module provides comprehensive lifecycle management for the Cocoon
-//! sidecar process, which serves as the VS Code extension host within the
-//! Mountain editor.
+//! ## What this is
 //!
-//! ## Overview
+//! Lifecycle management for the Cocoon extension-host sidecar: declares 21
+//! child modules (build environment, state, gRPC connect, activation events,
+//! hard kill, launch, health monitor, bootstrap script, panel restore, seeding,
+//! handshake, restart handler, startup activation, stale sweep, IO forwarders,
+//! pattern matching); holds the port constants (`NetworkCocoonPort` 50052,
+//! `NetworkMountainPort` 50051), WebSocket port/secret cells, backoff parameters
+//! (200 ms → 2 s, 30 s budget), handshake/health constants and the global
+//! `COCOON_STATE`/`COCOON_HEALTH`/`COCOON_PID`; `InitializeCocoon` skips on
+//! `Spawn=0|false` or a disabled feature and otherwise launches the sidecar;
+//! `HardKillCocoon` force-terminates it after shutdown.
 //!
-//! Cocoon is a Node.js-based process that provides compatibility with VS Code
-//! extensions. This module handles:
+//! ## What it refuses
 //!
-//! - **Process Spawning**: Launching Node.js with the Cocoon bootstrap script
-//! - **Environment Configuration**: Setting up environment variables for IPC
-//!   and logging
-//! - **Communication Setup**: Establishing gRPC/Vine connections on port 50052
-//! - **Health Monitoring**: Tracking process state and handling failures
-//! - **Lifecycle Management**: Graceful shutdown and restart capabilities
-//! - **IO Redirection**: Capturing stdout/stderr for logging and debugging
-//!
-//! ## Process Communication
-//!
-//! The Cocoon process communicates via:
-//! - gRPC on port 50052 (overridable at build time via `NetworkCocoonPort` /
-//!   `NetworkMountainPort`; prewarmed into `COCOON_GRPC_PORT` /
-//!   `MOUNTAIN_GRPC_PORT`)
-//! - Vine protocol for cross-process messaging
-//! - Standard streams for logging (VSCODE_PIPE_LOGGING)
-//!
-//! ## Dependencies
-//!
-//! - `scripts/cocoon/bootstrap-fork.js`: Bootstrap script for launching Cocoon
-//! - Node.js runtime: Required for executing Cocoon
-//! - Vine gRPC server: Must be running on port 50051 for handshake
-//!
-//! ## Error Handling
-//!
-//! The module provides graceful degradation:
-//! - If the bootstrap script is missing, returns `FileSystemNotFound` error
-//! - If Node.js cannot be spawned, returns `IPCError`
-//! - If gRPC connection fails, returns `IPCError` with context
-//!
-//! # Module Contents
-//!
-//! - [`InitializeCocoon`]: Main entry point for Cocoon initialization
-//! - `LaunchAndManageCocoonSideCar`: Process spawning and lifecycle
-//! management
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! use Mountain::ProcessManagement::CocoonManagement::InitializeCocoon;
-//!
-//! # async fn example(
-//! # 	app_handle: tauri::AppHandle,
-//! # 	environment: std::sync::Arc<
-//! # 		Mountain::Environment::MountainEnvironment::MountainEnvironment,
-//! # 	>,
-//! # ) {
-//! // Initialize Cocoon with application handle and environment
-//! match InitializeCocoon(&app_handle, &environment).await {
-//! 	Ok(()) => println!("Cocoon initialized successfully"),
-//! 	Err(e) => eprintln!("Cocoon initialization failed: {:?}", e),
-//! }
-//! # }
-//! ```
+//! - `Spawn=0|false` or feature-gated builds: logs and returns `Ok(())`;
+//!   launch failures propagate as `FileSystemNotFound`/`IPCError`.
 
 use std::sync::{Arc, OnceLock};
 

@@ -1,30 +1,19 @@
-//! Document save operations.
+//! # Mountain::Environment::DocumentProvider::SaveOperations
 //!
-//! Implements `SaveDocument`, `SaveDocumentAs`, and `SaveAllDocuments` for
-//! `MountainEnvironment`.
+//! ## What this is
 //!
-//! ## `save_document`
+//! `SaveDocument`, `SaveDocumentAs` and `SaveAllDocuments` for
+//! `MountainEnvironment`: save clears `IsDirty`, writes the text, emits
+//! `sky://documents/saved` and notifies Cocoon; save-as shows a native dialog
+//! when no target is given, writes, re-keys `OpenDocuments`, notifies
+//! removed/added and emits `sky://documents/renamed`; save-all iterates dirty
+//! (and untitled, if asked) documents.
 //!
-//! Looks up the document in `OpenDocuments`, clears `IsDirty`, writes the
-//! current text to disk via `ApplicationRunTime`, emits
-//! `sky://documents/saved` to the Sky workbench, and sends
-//! `$acceptModelSaved` to Cocoon. Returns `Err` if the URI is not
-//! in `OpenDocuments` or cannot be converted to a file path.
+//! ## What it refuses
 //!
-//! ## `save_document_as`
-//!
-//! If `new_target_uri` is `None`, shows a native save dialog via
-//! `ShowSaveDialog`. On confirmation, writes the original document's text
-//! to the new path, re-keys `OpenDocuments` from the old URI to the new one,
-//! sends `$acceptModelRemoved` + `$acceptModelAdded` to Cocoon, and emits
-//! `sky://documents/renamed`.
-//!
-//! ## `save_all_documents`
-//!
-//! Collects all dirty `file://` documents (plus untitled ones when
-//! `include_untitled` is `true`), calls `save_document` for each, and
-//! returns a `Vec<bool>` result per URI. Individual save failures are
-//! logged but do not abort the remaining saves.
+//! - URI not in `OpenDocuments` or not a file path: `FileSystemNotFound`/
+//!   `InvalidArgument`; per-document save-all failures are logged and reported
+//!   as `false`.
 
 use std::{path::PathBuf, sync::Arc};
 

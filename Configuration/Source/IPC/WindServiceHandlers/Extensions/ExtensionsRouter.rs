@@ -1,4 +1,19 @@
-//! Extension commands router - delegates all `extensions:*` IPC commands.
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsRouter
+//!
+//! ## What this is
+//!
+//! Extension command router: `extensions:{getAll,get,isActive,getInstalled,
+//! scanSystemExtensions,scanUserExtensions,activate,install,uninstall,
+//! getManifest,reinstall,updateMetadata,getUninstalled,query,getExtensions,
+//! getRecommendations,search,getCoreTranslation,download,
+//! getExtensionsControlManifest,resetPinnedStateForAllUserExtensions}` —
+//! scan variants rewrite `type` (0 System, 1 User); gallery is offline.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`; `extensions:download`:
+//!   `"Marketplace download unavailable in offline mode"`; empty activate id:
+//!   `null`.
 
 use std::sync::Arc;
 

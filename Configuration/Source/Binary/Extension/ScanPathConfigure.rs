@@ -1,6 +1,18 @@
-//! # Extension Scan Path Configure Module
+//! # Mountain::Binary::Extension::ScanPathConfigure
 //!
-//! Configures extension scan paths from the executable directory.
+//! ## What this is
+//!
+//! Populates extension scan paths: `Ship` override, executable-relative probes
+//! (canonical `Static/Application/extensions`, legacy resources, app layout,
+//! local `extensions`, monorepo Sky Target, VS Code dependency), user paths
+//! (`Lodge` or `~/.fiddee/extensions` plus legacy `~/.land/extensions`),
+//! `Extend` (platform-separated) and `Probe` dev paths; `Skip=1|true` omits
+//! built-ins and `~/` is expanded.
+//!
+//! ## What it refuses
+//!
+//! - A non-existent `Ship` path: warned and ignored; missing optional paths are
+//!   skipped.
 
 use std::path::PathBuf;
 

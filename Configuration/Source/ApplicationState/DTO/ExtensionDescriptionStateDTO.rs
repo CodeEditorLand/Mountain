@@ -1,24 +1,18 @@
-//! # ExtensionDescriptionStateDTO
+//! # Mountain::ApplicationState::DTO::ExtensionDescriptionStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for extension description/state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track extension metadata and capabilities
+//! ## What this is
 //!
-//! # FIELDS
-//! - Identifier: Unique extension identifier
-//! - Name: Extension display name
-//! - Version: Semantic version string
-//! - Publisher: Publisher name
-//! - Engines: Engine compatibility requirements
-//! - Main: Main entry point path (Node.js)
-//! - Browser: Browser entry point path
-//! - ModuleType: Module type (commonjs/esm)
-//! - IsBuiltin: Built-in extension flag
-//! - IsUnderDevelopment: Development flag
-//! - ExtensionLocation: Installation location URI
-//! - ActivationEvents: Activation event triggers
-//! - Contributes: Extension contributions configuration
+//! Deserialized `package.json` of an extension (camelCase, PascalCase Rust
+//! fields): `Identifier`, `Name`, `Version`, `Publisher`, `Engines`, entry
+//! points, `IsBuiltin`, `ExtensionLocation`, `ActivationEvents`, `Contributes`,
+//! discovery metadata (`Categories`, `DisplayName`, `Keywords`, `Repository`,
+//! `Icon`, `AiKey`, `ExtensionKind`, `Capabilities`, dependency lists) with
+//! `Validate` and `CreateMinimal`.
+//!
+//! ## What it refuses
+//!
+//! - Name >128 bytes, version/publisher >64 bytes or >100 activation events:
+//!   error strings.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

@@ -1,39 +1,17 @@
-//! Initializes and starts the Mountain gRPC server.
+//! # Mountain::Vine::Server::Initialize
 //!
-//! Provides the entry point for starting Vine's gRPC server:
-//! - **MountainServiceServer**: Listens for connections from Cocoon sidecar
-//! - **CocoonServiceServer**: Mountain's typed-rail implementation
-//!   (`CocoonServiceImpl`), mounted on the same port/router as
-//!   MountainServiceServer
+//! ## What this is
 //!
-//! ## Initialization Process
+//! Starts the Vine gRPC servers: validates both socket addresses (non-empty,
+//! ≤256 chars, port <1024 warned), pulls `ApplicationRunTime` from Tauri state,
+//! builds `MountainVinegRPCService` and `CocoonServiceImpl`, and serves both on
+//! the Mountain port (default 50051, 4 MB message limit) as a detached task;
+//! Cocoon's own 50052 is never bound here.
 //!
-//! 1. Validates socket addresses
-//! 2. Retrieves ApplicationRunTime from Tauri state
-//! 3. Creates service implementations with runtime dependencies
-//! 4. Spawns server tasks as background tokio tasks
-//! 5. Servers begin listening on specified ports
+//! ## What it refuses
 //!
-//! ## Server Configuration
-//!
-//! - **Mountain Service**: Typically on port 50051 (configurable); the typed
-//!   CocoonService is served on the same port
-//! - **Cocoon's own server**: Typically on port 50052, bound by the Cocoon
-//!   process itself (never by Mountain)
-//! - Both services enforce message size limits
-//!
-//! ## Error Handling
-//!
-//! Initialization failures are logged and returned to the caller.
-//! Once started, servers run independently and log their own errors.
-//!
-//! ## Lifecycle
-//!
-//! Servers run as detached tokio tasks. They:
-//! - Start immediately when spawned
-//! - Continue until process termination or tokio runtime shutdown
-//! - Log errors to the logging system
-//! - Do not automatically restart on failure
+//! - Empty/overlong/unparseable addresses: `VineError`; missing runtime:
+//!   `InternalLockError`.
 use std::{net::SocketAddr, sync::Arc};
 
 use tauri::{AppHandle, Manager};

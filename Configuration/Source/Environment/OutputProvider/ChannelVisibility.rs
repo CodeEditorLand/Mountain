@@ -1,14 +1,16 @@
-//! # Output Channel Visibility Helpers
+//! # Mountain::Environment::OutputProvider::ChannelVisibility
 //!
-//! Internal helper functions for output channel UI visibility operations.
-//! These are not public API - they are called by the main provider
-//! implementation.
+//! ## What this is
 //!
-//! Each helper flips `IsVisible` and builds its event payload while the
-//! `OutputChannels` guard is held, drops the guard, and only then emits: Tauri
-//! delivers an event to Rust listeners on the emitting thread, so a listener
-//! that re-enters `OutputChannels` would otherwise deadlock against the
-//! helper's own guard.
+//! Output channel visibility: `reveal_channel`/`close_channel` flip `IsVisible`
+//! and emit `OutputReveal` only after dropping the `OutputChannels` guard
+//! (close reuses the reveal event with `visible: false`); re-entrancy tests
+//! included.
+//!
+//! ## What it refuses
+//!
+//! - Unknown channel: logged and `Ok(())`; emit failures:
+//!   `UserInterfaceInteraction`.
 
 use std::sync::Arc;
 

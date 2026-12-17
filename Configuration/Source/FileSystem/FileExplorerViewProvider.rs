@@ -1,11 +1,17 @@
-//! Native TreeView provider for the workspace file explorer. Implements
-//! `CommonLibrary::TreeView::TreeViewProvider`.
+//! # Mountain::FileSystem::FileExplorerViewProvider
 //!
-//! Pull-only: `GetChildren` reads the workspace folders (when `ElementHandle`
-//! is `None`) or the directory the handle points to. `GetTreeItem` builds a
-//! single VS Code-shaped `TreeView::DTO::Item::Struct`. Push methods are no-ops
-//! because the provider is read-only and registered directly in
-//! `ApplicationState`.
+//! ## What this is
+//!
+//! Native read-only tree-view provider for the file explorer: `GetChildren`
+//! returns workspace-folder roots (handle `None`) or the directory a file-URI
+//! handle points to via `ReadDirectory`, and `GetTreeItem` builds one
+//! VS Code-shaped item (collapsible directory or `vscode.open` file command);
+//! push methods are no-ops.
+//!
+//! ## What it refuses
+//!
+//! - A handle that is not a valid URI or not a file path: `InvalidArgument`;
+//!   `PersistTreeViewState`: `{supported: false}`.
 
 use std::sync::Arc;
 

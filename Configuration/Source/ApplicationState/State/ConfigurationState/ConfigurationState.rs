@@ -1,44 +1,17 @@
-//! # ConfigurationState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::ConfigurationState::ConfigurationState
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! Manages configuration and storage state including global configuration,
-//! workspace configuration, and memento storage buffers.
+//! Configuration and storage state: `GlobalConfiguration` and
+//! `WorkspaceConfiguration` JSON values plus global and workspace memento
+//! `BBTreeMap`s, with getters/setters, dot-path `SetGlobalValue` (via
+//! `MergedConfigurationStateDTO::SetValue`), memento get/set/clear helpers and
+//! `ReplaceMemento`.
 //!
-//! ## ARCHITECTURAL ROLE
+//! ## What it refuses
 //!
-//! ConfigurationState is part of the **state organization layer**, representing
-//! all configuration and storage-related state in the application. This
-//! includes:
-//! - Global configuration (merged from all sources)
-//! - Workspace configuration
-//! - Global memento storage (for crash recovery)
-//! - Workspace memento storage
-//!
-//! ## KEY COMPONENTS
-//! - State: Main struct containing configuration and storage fields
-//! - Default: Initialization implementation
-//! - Helper methods: Configuration and storage manipulation utilities
-//!
-//! ## ERROR HANDLING
-//!
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//!
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add configuration validation invariants
-//! - [ ] Implement configuration change events
-//! - [ ] Add configuration diffing
+//! - Nothing at this level: a bad path in `SetGlobalValue` is logged and the
+//!   configuration left unchanged.
 
 use std::{collections::HashMap, sync::Arc};
 

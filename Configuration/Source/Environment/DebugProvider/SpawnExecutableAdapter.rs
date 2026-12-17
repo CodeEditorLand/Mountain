@@ -1,7 +1,16 @@
-//! Spawns an `executable` debug adapter descriptor as a child process and
-//! wires its stdio: an mpsc-fed stdin writer task, a stdout DAP-frame reader
-//! that re-emits each message on `sky://debug/dap-message`, and a stderr
-//! drain that surfaces adapter logs through `dev_log`.
+//! # Mountain::Environment::DebugProvider::SpawnExecutableAdapter
+//!
+//! ## What this is
+//!
+//! Spawns an `executable` debug adapter as a child process (command, args,
+//! optional cwd/env) and wires stdio: an mpsc-fed stdin writer, a stdout
+//! DAP-frame reader emitting `sky://debug/dap-message`, and a stderr drain into
+//! the dev log; returns `(sender, pid)`.
+//!
+//! ## What it refuses
+//!
+//! - Missing `command`: `InvalidArgument`; spawn failure or missing stdio pipes:
+//!   `IPCError`; write/read errors end the task.
 
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};

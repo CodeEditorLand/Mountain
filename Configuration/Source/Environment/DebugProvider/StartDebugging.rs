@@ -1,7 +1,17 @@
-//! Starts a debug session: resolves the configuration and adapter descriptor
-//! via reverse-RPC to Cocoon, spawns/connects the debug adapter for the
-//! descriptor type, registers the session in `ApplicationState`, and notifies
-//! Cocoon (`$onDidStartDebugSession`) plus Sky (`sky://debug/sessionStart`).
+//! # Mountain::Environment::DebugProvider::StartDebugging
+//!
+//! ## What this is
+//!
+//! Starts a debug session: mints a UUID session id, resolves configuration and
+//! the adapter descriptor via Cocoon reverse-RPC (5 s each), spawns/connects
+//! by descriptor type (`executable`, `server`, `pipeServer`, inline
+//! `implementation`), registers the session in `DebugState`, notifies Cocoon
+//! `$onDidStartDebugSession` and emits `sky://debug/sessionStart`.
+//!
+//! ## What it refuses
+//!
+//! - Missing `type`: `InvalidArgument`; adapter setup errors propagate;
+//!   unknown descriptor types register without a spawn (warned).
 
 use std::sync::Arc;
 

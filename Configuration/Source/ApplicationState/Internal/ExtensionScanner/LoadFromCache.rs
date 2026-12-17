@@ -1,36 +1,18 @@
-//! # Extension Manifest Cache Loader (B7.P08)
+//! # Mountain::ApplicationState::Internal::ExtensionScanner::LoadFromCache
 //!
-//! Loads the derived extension manifest from
-//! `Target/debug/extensions.manifest.json`. It is derived by
-//! `Rest::Extensions` inside `Rest server`, from the tree that verb just
-//! placed; Sky copies it into its target and Mountain bundles it as a resource.
-//! Nothing in this repository writes it at bundle time.
+//! ## What this is
 //!
-//! ## Why this exists
+//! Loads the pre-baked extension manifest cache (`extensions.manifest.json`,
+//! version 1) from beside the binary or `../Resources/`, hydrating
+//! `ExtensionDescriptionStateDTO`s in one read; bundled caches skip the
+//! staleness check (dev limit 24 h) and built-ins are detected by an
+//! `extensions` parent directory.
 //!
-//! Mountain's `ScanAndPopulateExtensions` currently reads 113+ `package.json`
-//! files sequentially from disk during boot, taking ~1200 ms on cold storage.
-//! After `Rest server` derives it, the manifests are merged into a single JSON
-//! blob. `LoadFromCache` reads that blob with a single `fs::read`
-//! and deserializes with `serde_json::from_slice`, reducing boot cost to <50
-//! ms.
+//! ## What it refuses
 //!
-//! ## Fallback
-//!
-//! If the cache file is missing, stale (older than 10 min), or corrupt, the
-//! caller falls back to the normal `ScanAndPopulateExtensions` path.
-//!
-//! ## Cache format (written by `Rest::Extensions`)
-//!
-//! ```json
-//! {
-//!   "version": 1,
-//!   "count": 113,
-//!   "extensions": [
-//!     { "id": "publisher.name", "path": "/abs/path/to/ext", "manifest": { ... } }
-//!   ]
-//! }
-//! ```
+//! - Missing, stale, unreadable, unparseable, wrong-version or empty caches:
+//!   `Ok(None)` so the caller falls back to the live scan; only a stat error
+//!   surfaces `Unknown`.
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 

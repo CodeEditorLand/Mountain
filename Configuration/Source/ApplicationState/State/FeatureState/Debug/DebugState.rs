@@ -1,27 +1,16 @@
-//! # DebugState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::Debug::DebugState
 //!
-//! ## RESPONSIBILITIES
-//! Manages debug provider state including debug configuration providers and
-//! adapter descriptor factories.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! DebugState is part of the **FeatureState** module, storing debug provider
-//! registrations keyed by debug type.
+//! Debug state: `BBTreeMap`s of configuration providers and adapter descriptor
+//! factories (keyed by debug type), active `DebugSessionEntry` records (session
+//! id → `StdinSender`/`ChildPID`) and `BreakpointEntry` records (id → raw
+//! payload) with register/get/unregister and add/remove/get breakpoints.
 //!
-//! ## KEY COMPONENTS
-//! - DebugState: Main struct containing debug provider registrations
-//! - Default: Initialization implementation
-//! - Helper methods: Debug registration management
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Use Arc for shared ownership across threads
+//! - Nothing at this level: a missing id yields `None`; removing absent
+//!   breakpoints is a no-op.
 
 use std::{collections::HashMap, sync::Arc};
 

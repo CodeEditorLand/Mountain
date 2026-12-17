@@ -1,7 +1,17 @@
-//! # Localhost Plugin Module
+//! # Mountain::Binary::Build::LocalhostPlugin
 //!
-//! Configures and creates the Tauri localhost plugin with CORS headers for
-//! Service Workers and an OTLP proxy for build-baked telemetry.
+//! ## What this is
+//!
+//! Builds the Tauri localhost plugin: registers extension roots (`~/.land`,
+//! `~/.vscode`, bundle `Static/Application/extensions`, legacy resources, repo
+//! layout) and a `static_root`, adds CORS headers and a MIME override
+//! (`MimeFromURL`) for JS/CSS/JSON/fonts; `OTLP_HOST`/`ProxyToOTLP` are kept but
+//! unused after the vendored plugin reset to upstream.
+//!
+//! ## What it refuses
+//!
+//! - Unknown extensions: `None` so the plugin's own MIME fallback applies; OTLP
+//!   proxy: returns `false` on any failure.
 
 use std::{
 	io::{Read, Write},

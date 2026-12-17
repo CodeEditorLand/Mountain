@@ -1,4 +1,18 @@
-//! Workspaces command router - all `workspaces:*` IPC commands.
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::WorkSpacesRouter
+//!
+//! ## What this is
+//!
+//! Workspaces command router: `workspaces:{getFolders,getWorkspaceFolders,
+//! getWorkspace,addFolder,addWorkSpaceFolders,removeFolder,
+//! removeWorkSpaceFolders,getName,getRecentlyOpened,removeRecentlyOpened,
+//! addRecentlyOpened,clearRecentlyOpened,enterWorkspace,createUntitledWorkspace,
+//! deleteUntitledWorkspace,getWorkspaceIdentifier,getWorkSpaceName,
+//! getDirtyWorkspaces}`; recent lists dedupe by URI and cap at 50.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`; no workspace folders: identifier
+//!   `null`; empty recent entries: no-op.
 
 use std::sync::Arc;
 

@@ -1,13 +1,16 @@
-//! # Output Channel Content Helpers
+//! # Mountain::Environment::OutputProvider::ChannelContent
 //!
-//! Internal helper functions for output channel content manipulation.
-//! These are not public API - they are called by the main provider
-//! implementation.
+//! ## What this is
 //!
-//! Each helper builds its event payload while the `OutputChannels` guard is
-//! held, drops the guard, and only then emits: Tauri delivers an event to Rust
-//! listeners on the emitting thread, so a listener that re-enters
-//! `OutputChannels` would otherwise deadlock against the helper's own guard.
+//! Output channel content: `append_to_channel` (1 MB per append cap, 10 MB
+//! buffer with head trim), `replace_channel_content` and `clear_channel` mutate
+//! `OutputChannels` and emit `OutputAppend`/`OutputReplace`/`OutputClear` only
+//! after dropping the guard; re-entrancy tests included.
+//!
+//! ## What it refuses
+//!
+//! - Append value over 1 MB: `InvalidArgument`; unknown channel: logged and
+//!   `Ok(())`; emit failures: `UserInterfaceInteraction`.
 
 use std::sync::Arc;
 

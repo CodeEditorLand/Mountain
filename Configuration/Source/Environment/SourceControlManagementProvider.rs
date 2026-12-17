@@ -1,52 +1,19 @@
-//! # SourceControlManagementProvider (Environment)
+//! # Mountain::Environment::SourceControlManagementProvider
 //!
-//! Implements the `SourceControlManagementProvider` trait for the
-//! `MountainEnvironment`.
+//! ## What this is
 //!
-//! ## SCM provider architecture
+//! `SourceControlManagement::Provider::Trait` for `MountainEnvironment`:
+//! `CreateSourceControl` honours a caller-supplied handle (else allocates one),
+//! stores the provider and an empty group map and emits `SCMProviderAdded`;
+//! `UpdateSourceControl` patches count/input box/template/command and emits
+//! `SCMProviderChanged`; `UpdateSourceControlGroup` upserts and emits
+//! `SCMGroupChanged`; `RegisterInputBox` attaches and emits;
+//! `DisposeSourceControl` removes and emits `SCMProviderRemoved`.
 //!
-//! Each SCM provider maintains:
-//! - **Handle** - unique `u32` identifier; callers may supply their own so the
-//!   same handle key used in `SCMNamespace.ts` maps correctly on both sides of
-//!   the IPC boundary.
-//! - **Label** - user-friendly name (e.g., "Git")
-//! - **Root URI** - URI of the repository root
-//! - **Groups** - resource groups organizing changed resources
-//! - **Input box** - user input widget (e.g., commit messages)
-//! - **Count** - badge count for changed items
+//! ## What it refuses
 //!
-//! ## Resource groups
-//!
-//! Groups organize resources by their state:
-//! - **Changes** - modified files ready to commit
-//! - **Untracked** - new files not yet tracked
-//! - **Staged** - files staged for commit
-//! - **Merge changes** - files with merge conflicts
-//! - **Conflict unresolved** - unresolved conflict markers
-//!
-//! ## SCM lifecycle
-//!
-//! 1. **CreateSourceControl** - register provider, emit `SCMProviderAdded`
-//! 2. **UpdateSourceControl** - update badge/input-box, emit
-//!    `SCMProviderChanged`
-//! 3. **UpdateSourceControlGroup** - upsert group entry, emit `SCMGroupChanged`
-//! 4. **RegisterInputBox** - attach input-box DTO to provider
-//! 5. **DisposeSourceControl** - remove provider + groups, emit
-//!    `SCMProviderRemoved`
-//!
-//! ## Git integration patterns
-//!
-//! Typical Git provider workflow:
-//! - Detect `.git` directory, run `git status` to populate groups
-//! - Run `git diff` for file diffs; use input box for commit messages
-//! - Show badge count for changed files
-//! - Provide commands: Stage, Unstage, Commit, Push, Pull, Discard
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/services/scm/common/scmService.ts`
-//! - `vs/platform/scm/common/scm.ts`
-//! - `vs/sourcecontrol/git/common/git.ts`
+//! - Unparseable DTOs propagate; unknown provider handles warn and no-op; emit
+//!   failures: `UserInterfaceInteraction`.
 
 use CommonLibrary::{
 	Error::Common,

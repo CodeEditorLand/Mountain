@@ -1,36 +1,17 @@
-//! # CLIParse
+//! # Mountain::Binary::Initialize::CLIParse
 //!
-//! Parses command-line arguments for workspace configuration.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! CLI workspace parsing: `Parse` finds a `*.code-workspace` argument,
+//! `HasWorkSpaceArgument` tests it, and `ParseWorkSpaceFolders` resolves
+//! folders by precedence — `--folder`/`-F` pairs, positional directories,
+//! `Open` env (platform-separated), top `RecentlyOpened.json` entry, CWD
+//! walk-up to a project marker (unless `Walk` is off; skipped at `/`), then
+//! HOME; results are canonicalised.
 //!
-//! ### Argument Parsing
-//! - Parse CLI arguments
-//! - Extract workspace file from arguments
-//! - Validate workspace file extension
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - Early initialization component in Binary subsystem
-//! - Provides workspace configuration from CLI
-//!
-//! ### Dependencies
-//! - std::env: Environment argument access
-//!
-//! ### Dependents
-//! - Fn() main entry point: Uses parsed CLI args
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate workspace paths to prevent directory traversal
-//! - Ensure only .code-workspace files are processed
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - CLI parsing is fast, minimal overhead
+//! - Non-directory candidates are dropped with a warning.
 
 use std::path::{Path, PathBuf};
 

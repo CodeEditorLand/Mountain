@@ -1,41 +1,17 @@
-//! # DiagnosticProvider (Environment)
+//! # Mountain::Environment::DiagnosticProvider
 //!
-//! Implements the `Diagnostic::Manager::Trait` trait, managing diagnostic
-//! information from multiple sources (language servers, extensions, built-in
-//! providers). It aggregates diagnostics by owner, file URI, and severity, and
-//! notifies the UI when changes occur.
+//! ## What this is
 //!
-//! Diagnostics are stored in `ApplicationState.Feature.Diagnostics` as a
-//! nested `HashMap<owner, HashMap<uri, Vec<MarkerDataDTO>>>`. Each owner (e.g.
-//! `"typescript"`, `"rust-analyzer"`) manages its collection independently.
+//! `Diagnostic::Manager::Trait` for `MountainEnvironment`: `SetDiagnostics`
+//! stores per-owner, per-URI markers (empty array clears) and emits
+//! `sky://diagnostics/changed` with both `Uris` and `changedURIs` payloads;
+//! `ClearDiagnostics` removes an owner and emits empty marker sets;
+//! `GetAllDiagnostics` aggregates all owners optionally filtered by URI.
 //!
-//! ## Data model
+//! ## What it refuses
 //!
-//! Each `MarkerDataDTO` carries:
-//! - `Severity` - Error(8), Warning(4), Information(2), Hint(1)
-//! - `Message` - human-readable description
-//! - `StartLineNumber` / `StartColumn` - 1-based (Cocoon's
-//!   `NormaliseDiagnostic` adds `+1`)
-//! - `EndLineNumber` / `EndColumn` - 1-based, same convention
-//! - `Source` - diagnostic source string (e.g. `"tslint"`)
-//! - `Code` - diagnostic code for quick-fix lookup
-//! - `ModelVersionID` - document version for change tracking
-//!
-//! ## Notification flow
-//!
-//! 1. Language server or extension calls `SetDiagnostics(owner, entries)`.
-//! 2. Provider validates and stores in `ApplicationState.Feature.Diagnostics`.
-//! 3. Provider identifies which URIs changed in this update.
-//! 4. Provider emits `sky://diagnostics/changed` with `owner`, `uris` (string
-//!    array for back-compat), and `changedURIs` (per-URI marker payload for the
-//!    SkyBridge marker bridge).
-//! 5. Sky receives the event and updates squiggles and the Problems panel.
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/services/diagnostic/common/diagnosticCollection.ts`
-//! - `vs/platform/diagnostics/common/diagnostics.ts`
-//! - `vs/workbench/services/diagnostic/common/diagnosticService.ts`
+//! - Unparseable entries: `InvalidArgument`; a bad URI is skipped with a
+//!   warning (rest of the batch kept); emit failures are logged.
 
 use CommonLibrary::{
 	Diagnostic,

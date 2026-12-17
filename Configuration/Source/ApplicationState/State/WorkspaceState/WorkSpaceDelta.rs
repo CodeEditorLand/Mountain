@@ -1,20 +1,17 @@
-//! # WorkSpaceDelta
+//! # Mountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta
 //!
-//! Dispatches `$deltaWorkSpaceFolders` notifications from Mountain to Cocoon
-//! whenever the open workspace folder set mutates. Called by every site that
-//! flips the folder list (boot-time seed, the `MountainWorkSpaceOpen*`
-//! commands, pick-folder navigation, Wind add/remove, and the Cocoon-driven
-//! `$updateWorkspaceFolders` request).
+//! ## What this is
 //!
-//! The delta is computed by
-//! `WorkspaceState::SetWorkSpaceFoldersReturnDelta` and shipped as a
-//! fire-and-forget Vine notification: Cocoon's `NotificationHandler` converts
-//! it into a `didChangeWorkSpaceFolders` event on
-//! `WorkSpaceEventEmitter`, which powers every extension's
-//! `vscode.workspace.onDidChangeWorkspaceFolders` subscription. The same
-//! payload primes the local workspace snapshot in `WorkSpaceNamespace` so
-//! `vscode.workspace.workspaceFolders` returns the fresh list on subsequent
-//! synchronous reads.
+//! Workspace folder delta dispatch: `DispatchDeltaWorkSpaceFolders` sends
+//! `$deltaWorkSpaceFolders` (`{added, removed}` wire folders) to Cocoon;
+//! `UpdateWorkSpaceFoldersAndNotify` and `UpdateWorkSpaceFoldersAndBroadcast`
+//! (also emits `sky://workspaces/changed` and appends to
+//! `RecentlyOpened.json`, deduped, capped at 50) mutate state first.
+//!
+//! ## What it refuses
+//!
+//! - An empty delta: returns without notifying; notification/emit/write
+//!   failures: logged; no runtime: delta dropped.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::json;

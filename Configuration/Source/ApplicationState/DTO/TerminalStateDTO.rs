@@ -1,23 +1,17 @@
-//! # TerminalStateDTO
+//! # Mountain::ApplicationState::DTO::TerminalStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for integrated terminal state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track terminal lifecycle and configuration
-//! - Contains runtime handles for PTY I/O
+//! ## What this is
 //!
-//! # FIELDS
-//! - Identifier: Unique terminal identifier
-//! - Name: Terminal display name
-//! - OSProcessIdentifier: OS process ID
-//! - ShellPath: Shell executable path
-//! - ShellArguments: Shell launch arguments
-//! - CurrentWorkingDirectory: Working directory path
-//! - EnvironmentVariables: Environment variable map
-//! - IsPTY: PTY mode flag
-//! - PTYInputTransmitter: PTY input channel sender
-//! - ReaderTaskHandle: Output reader task handle
-//! - ProcessWaitHandle: Process wait task handle
+//! Integrated terminal state (camelCase: `Identifier`, `Name`,
+//! `OSProcessIdentifier`, shell path/args, cwd, env, `IsPTY`, `Title`,
+//! `ShellType`) plus skipped runtime handles (`PTYInputTransmitter`,
+//! `ReaderTaskHandle`, `ProcessWaitHandle`, `PTYMaster`); `Create` with caps
+//! (name 128, path 1024, args 100×4096), `IsRunning`, `HasInputChannel`,
+//! `GetWorkingDirectory`, `ClearHandles`, manual `Debug`.
+//!
+//! ## What it refuses
+//!
+//! - Overlong name/path/argument or more than 100 arguments: error strings.
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;

@@ -1,28 +1,17 @@
-//! # CustomEditorProvider (Environment)
+//! # Mountain::Environment::CustomEditorProvider
 //!
-//! Implements
-//! [`CustomEditor::Provider::Trait`](CommonLibrary::CustomEditor::Provider::Trait)
-//! for `MountainEnvironment`, managing registration and lifecycle of custom
-//! non-text editors. Coordinates Webview-based editing experiences (SVG
-//! editors, diff viewers, etc.) and handles editor resolution, save
-//! operations, and provider unregistration.
+//! ## What this is
 //!
-//! Uses [`IPC::Provider::Trait`](CommonLibrary::IPC::Provider::Trait) for RPC communication
-//! with Cocoon and integrates with `ApplicationState` for provider registration
-//! persistence.
+//! `CustomEditor::Provider::Trait` for `MountainEnvironment`: a process-global
+//! `ViewType → SidecarID` registry (`LookupSidecarForViewType` falls back to
+//! `cocoon-main`); `OnSaveCustomDocument` proxies `$onSaveCustomDocument` to
+//! Cocoon (30 s) and emits `sky://customEditor/saved`; `ResolveCustomEditor`
+//! sends a fire-and-forget `$resolveCustomEditor` notification.
 //!
-//! ## Methods
+//! ## What it refuses
 //!
-//! - `RegisterCustomEditorProvider` - register extension provider by view type
-//! - `UnregisterCustomEditorProvider` - unregister provider
-//! - `OnSaveCustomDocument` - workbench → extension save reverse-RPC via
-//!   `$onSaveCustomDocument`; returns the sidecar's error verbatim on failure
-//! - `ResolveCustomEditor` - fire-and-forget RPC to populate the webview
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/contrib/customEditor/browser/customEditorService.ts`
-//! - `vs/workbench/contrib/customEditor/common/customEditor.ts`
+//! - Empty `ViewType`: `InvalidArgument`; save proxy failures: `IPCError` (the
+//!   sidecar error verbatim).
 
 use std::sync::{Arc, OnceLock};
 

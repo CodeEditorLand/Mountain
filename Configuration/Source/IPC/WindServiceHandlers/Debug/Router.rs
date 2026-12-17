@@ -1,4 +1,17 @@
-//! Debug command router - Mountain-native pre-processing + Cocoon forward.
+//! # Mountain::IPC::WindServiceHandlers::Debug::Router
+//!
+//! ## What this is
+//!
+//! Debug command router: `debug:startDebugging` runs the `Debug.Start` effect
+//! then forwards to Cocoon; `:addBreakpoints`/`:removeBreakpoints` update
+//! `DebugState` and emit `sky://debug/breakpointsChanged`; `:getBreakpoints` is
+//! served locally; `:stopDebugging`/`:getSessions` forward (10 s, `null` when
+//! disconnected).
+//!
+//! ## What it refuses
+//!
+//! - Any other command: `None`; effect failures: logged; non-array breakpoint
+//!   args: ignored.
 
 use std::sync::Arc;
 

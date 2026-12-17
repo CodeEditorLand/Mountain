@@ -1,59 +1,17 @@
-//! # SkyEmit
+//! # Mountain::IPC::SkyEmit
 //!
-//! Wrapper over `tauri::Emitter::emit(channel, payload)` that logs every
-//! Mountain -> Wind/Sky emit under the `sky-emit` DevLog tag. Drop-in
-//! replacement for `handle.emit(channel, payload)` at any call site that
-//! benefits from per-channel traffic instrumentation.
+//! ## What this is
 //!
-//! ## When to use
+//! Wrapper over `tauri::Emitter::emit(channel, payload)` logging every
+//! Mountain→Sky emit under the `sky-emit` tag: `LogSkyEmit` → `EmitMeasured`
+//! (ok/fail lines); `PayloadBytes` measures serialised size only when the
+//! `trace` feature, `debug_assertions` and the `sky-emit` tag all hold, else
+//! returns `0` without serialising; counting tests included.
 //!
-//! Prefer `LogSkyEmit` over bare `emit` for any `sky://...` channel the
-//! user might want to audit. The existing ~50+ emit sites remain
-//! compatible - convert them incrementally as you touch nearby code.
+//! ## What it refuses
 //!
-//! ## Output shape
-//!
-//! Each successful emit produces:
-//!
-//! ```text
-//! [DEV:SKY-EMIT] [SkyEmit] ok channel=sky://tree-view/create bytes=64
-//! ```
-//!
-//! Failures produce:
-//!
-//! ```text
-//! [DEV:SKY-EMIT] [SkyEmit] fail channel=sky://... bytes=64 error=<reason>
-//! ```
-//!
-//! ## When `bytes` is measured
-//!
-//! Measuring a payload serialises it a second time, so it is paid for only
-//! when a consumer of the number exists. Three conditions must all hold:
-//!
-//! 1. the `trace` feature is enabled at compile time;
-//! 2. the build has `debug_assertions`, because the line it feeds is compiled
-//!    out of release builds;
-//! 3. the `sky-emit` tag is selected in `Trace`.
-//!
-//! Where the first two do not hold, the measurement is not compiled at all and
-//! `PayloadBytes` is a constant `0` - the payload is serialised exactly once,
-//! by the transport. Where they hold but the tag is not selected, the
-//! measurement is compiled and returns `0` before serialising anything.
-//!
-//! `bytes=0` therefore means "not measured", never "an empty payload". A typed
-//! measurement that distinguishes an unavailable sample from a measured zero
-//! is a later change; this file keeps the display sentinel for compatibility.
-//!
-//! ## Tag filtering
-//!
-//! `Trace=sky-emit tail -f Mountain.dev.log` shows the stream on
-//! its own so you can audit exactly which channels are being emitted,
-//! in what order, and with what payload size - without re-running or
-//! adding ad-hoc prints.
-//! Implementation detail: `EmitMeasured` is read by `LogSkyEmit` alone, and
-//! `PayloadBytes` exists twice on purpose - a measuring body under
-//! `feature = "trace"` + `debug_assertions` and a no-op stub otherwise - so the
-//! pair is one subject in two build configurations, not two definitions.
+//! - Nothing locally: the underlying `tauri::Result` is returned unchanged;
+//!   `bytes=0` means "not measured".
 
 use serde::Serialize;
 use tauri::Emitter;

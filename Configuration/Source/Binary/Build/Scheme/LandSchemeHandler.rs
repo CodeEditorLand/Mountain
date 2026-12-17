@@ -1,6 +1,16 @@
-//! Routes a `land://` request to the registered local HTTP service,
-//! applying CORS headers, MIME-honesty on asset 404s, and the
-//! static-asset cache.
+//! # Mountain::Binary::Build::Scheme::LandSchemeHandler
+//!
+//! ## What this is
+//!
+//! Routes a `land://` request to the registered local HTTP service: parses
+//! domain/path, answers CORS preflight, serves cached static assets, forwards
+//! the rest to `127.0.0.1:{port}`, adds CORS + important headers, swaps HTML
+//! 404s on asset paths for an empty `text/plain` 404 and caches 200 assets.
+//!
+//! ## What it refuses
+//!
+//! - Bad URI: 400; uninitialised registry: 503; unregistered domain: 404;
+//!   forward failure: 503.
 
 use tauri::http::{
 	Method,

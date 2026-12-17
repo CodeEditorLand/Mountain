@@ -1,9 +1,17 @@
-//! # WebviewProvider - Lifecycle Operations
+//! # Mountain::Environment::WebviewProvider::Lifecycle
 //!
-//! Implementation of webview panel lifecycle methods for
-//! [`MountainEnvironment`]
+//! ## What this is
 //!
-//! Handles creation, disposal, and visibility management of webview panels.
+//! Webview panel lifecycle for `MountainEnvironment`: `create_webview_panel_impl`
+//! mints a UUID handle, stores the `WebviewStateDTO`, builds a Tauri window at
+//! the localhost `WebviewHost` URL with an initial-state script, installs the
+//! message listener and emits `WebviewCreated`; dispose closes/removes/emits;
+//! reveal shows, focuses, marks visible and emits.
+//!
+//! ## What it refuses
+//!
+//! - Unparseable content options: `InvalidArgument`; window/emit failures:
+//!   `UserInterfaceInteraction`/`IPCError`; missing window: skipped.
 
 use CommonLibrary::{Error::Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
