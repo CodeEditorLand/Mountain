@@ -1,4 +1,15 @@
-//! Forward a document-symbols request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideDocumentSymbols
+//!
+//! ## What this is
+//!
+//! Forwards a document-symbols request to the registered provider via the
+//! cancellable `ProvideDocumentSymbols` run.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Document symbols failed: …"`; cancellation
+//!   returns an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

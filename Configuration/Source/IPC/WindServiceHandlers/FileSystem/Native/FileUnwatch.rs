@@ -1,9 +1,15 @@
-//! `file:unwatch` - unregister a native filesystem watcher by its token.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileUnwatch
 //!
-//! VS Code's `DiskFileSystemProvider` calls this when an extension disposes
-//! its `FileSystemWatcher` or when the workspace is closed.
+//! ## What this is
 //!
-//! Arguments\[0\] = the numeric token string returned by `file:watch`.
+//! Wire method `file:unwatch`: unregisters a native filesystem watcher by its
+//! token (argument 0, numeric or string) when an extension disposes its
+//! `FileSystemWatcher` or the workspace closes.
+//!
+//! ## What it refuses
+//!
+//! - An empty/missing token: returns `null`; unregister failures:
+//!   `"file:unwatch: <error>"`.
 
 use std::sync::Arc;
 

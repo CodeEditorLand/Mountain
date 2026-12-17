@@ -1,4 +1,12 @@
-//! Remove a previously-registered Cocoon command from the executor.
+//! # Mountain::RPC::CocoonService::Command::UnregisterCommand
+//!
+//! ## What this is
+//!
+//! Removes a previously registered Cocoon command from the executor.
+//!
+//! ## What it refuses
+//!
+//! - Unregister failures: logged as warnings; the response is still `Empty`.
 use CommonLibrary::Command::{Executor, Executor::Trait as _};
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, UnregisterCommandRequest};

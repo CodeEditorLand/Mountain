@@ -1,5 +1,13 @@
-//! Derive a `SyncStatus` summary (totals per sync state) from the tracked
-//! document map.
+//! # Mountain::IPC::WindAdvancedSync::CalculateSyncStatus
+//!
+//! ## What this is
+//!
+//! Derives a `SyncStatus` summary (total/synced/conflicted/offline document
+//! counts) from the tracked document map; `last_sync_duration_ms` is left `0`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure count over the map.
 
 use std::collections::HashMap;
 

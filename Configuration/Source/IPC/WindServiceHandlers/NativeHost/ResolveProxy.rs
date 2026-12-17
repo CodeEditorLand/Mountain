@@ -1,8 +1,14 @@
-//! Wire method: `nativeHost:resolveProxy`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ResolveProxy
 //!
-//! Resolves proxy settings for a given URL. Returns `DIRECT` when no
-//! proxy env var is set, or the var's value in PAC format when one is
-//! configured. VS Code uses this before every authenticated HTTP request.
+//! ## What this is
+//!
+//! Wire method `nativeHost:resolveProxy`: resolves proxy settings for a URL
+//! from `HTTPS_PROXY`/`HTTP_PROXY`/`ALL_PROXY` (either case) and returns a PAC
+//! string (`PROXY host` or `SOCKS host`) or `DIRECT`.
+//!
+//! ## What it refuses
+//!
+//! - No proxy env var or an empty one: `DIRECT`.
 
 use serde_json::{Value, json};
 

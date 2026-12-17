@@ -1,4 +1,15 @@
-//! Wire method: `themes:getColorTheme`.
+//! # Mountain::IPC::WindServiceHandlers::UI::ThemesGetActive
+//!
+//! ## What this is
+//!
+//! Wire method `themes:getColorTheme`: reads `workbench.colorTheme` (default
+//! `"Default Dark Modern"`), classifies it as `dark` (2), `light` (1),
+//! `highContrast` (3) or `highContrastLight` (4) and returns
+//! `{id, label, kind, type, semanticHighlighting: false}`.
+//!
+//! ## What it refuses
+//!
+//! - Configuration lookup failures: `"themes:getActive failed: …"`.
 
 use std::sync::Arc;
 

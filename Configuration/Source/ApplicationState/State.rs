@@ -1,25 +1,18 @@
-//! # State — Domain-specific state groups
+//! # Mountain::ApplicationState::State: domain-specific state groups
 //!
-//! Each sub-module holds a slice of the overall application state, organized
-//! by concern:
+//! ## What this is
 //!
-//! - **WorkspaceState**: folders, trust, active document
-//! - **ConfigurationState**: settings and memento storage
-//! - **ExtensionState**: registry, providers, scanned extensions
-//! - **FeatureState**: diagnostics, documents, terminals, webviews, etc.
-//! - **UIState**: pending UI requests and state
+//! Each child holds a slice of the overall application state: `WorkspaceState`
+//! (folders, trust, active document), `ConfigurationState` (settings and
+//! memento storage), `ExtensionState` (registry, providers, scanned
+//! extensions), `FeatureState` (diagnostics, documents, terminals, webviews),
+//! `UIState` (pending UI requests) and `ApplicationState` (container aggregating
+//! all sub-states).
 //!
-//! ## Sub-modules
+//! ## What it refuses
 //!
-//! - [`WorkspaceState`]: Workspace folder and trust management
-//! - [`ConfigurationState`]: Configuration and storage state
-//! - [`ExtensionState`]: Extension registry, provider registration, scanned
-//!   extensions
-//! - [`FeatureState`]: Feature-specific state (documents, terminals, webviews,
-//!   etc.)
-//! - [`UIState`]: User interface request state
-//! - [`ApplicationState`]: Main state container aggregating all sub-states
-//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   state.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,6 +1,14 @@
-//! Bootstrap helper - construct `Features::Struct`, stash a
-//! clone in Tauri state, spawn the monitor tasks. Called from
-//! `Binary/Register/AdvancedFeaturesRegister.rs`.
+//! # Mountain::IPC::AdvancedFeatures::InitializeAdvancedFeatures
+//!
+//! ## What this is
+//!
+//! Bootstrap helper called from `Binary/Register/AdvancedFeaturesRegister.rs`:
+//! constructs `Features::Struct`, stashes a clone in Tauri state and spawns the
+//! monitor tasks.
+//!
+//! ## What it refuses
+//!
+//! - Monitoring start failures: logged as errors inside the spawned task.
 
 use std::sync::Arc;
 

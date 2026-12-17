@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSelectionRanges
+//!
+//! ## What this is
+//!
 //! Provides selection ranges for a set of positions by invoking the matching
-//! `SelectionRange` provider in its owning sidecar.
+//! `SelectionRange` provider in its owning sidecar with `[handle, tagged URI,
+//! positions]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

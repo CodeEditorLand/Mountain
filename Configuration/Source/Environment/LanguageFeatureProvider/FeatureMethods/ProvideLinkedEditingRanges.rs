@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideLinkedEditingRanges
+//!
+//! ## What this is
+//!
 //! Provides linked editing ranges for a document position by invoking the
-//! matching `LinkedEditingRange` provider in its owning sidecar.
+//! matching `LinkedEditingRange` provider in its owning sidecar with `[handle,
+//! tagged URI, position]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

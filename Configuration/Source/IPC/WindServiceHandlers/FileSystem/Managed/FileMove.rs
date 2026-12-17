@@ -1,4 +1,14 @@
-//! Legacy wire method `file:move`. Non-overwriting rename.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileMove
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:move` through the run time's `Writer` trait:
+//! non-overwriting rename (`Rename(source, destination, false)`).
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string paths: error strings; rename failures:
+//!   `"Failed to move file: <src> -> <dst>"`.
 
 use std::{path::PathBuf, sync::Arc};
 

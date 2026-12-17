@@ -1,4 +1,14 @@
-//! Legacy wire method `file:copy`. Non-overwriting.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileCopy
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:copy` through the run time's `Writer` trait:
+//! non-overwriting (`Copy(source, destination, false)`).
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string paths: error strings; copy failures:
+//!   `"Failed to copy file: <src> -> <dst>"`.
 
 use std::{path::PathBuf, sync::Arc};
 

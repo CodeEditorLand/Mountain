@@ -1,10 +1,16 @@
-//! Invokes a registered language provider over reverse-RPC with an explicit
-//! method name instead of the `$provide{ProviderType}` convention. Used for
-//! prepare steps (`$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`)
-//! where the method prefix differs from the provider type string.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProviderMethod
 //!
-//! Shares [`super::InvokeProvider::ForwardCancellable`], so a drop of the
-//! calling future delivers `CocoonService.CancelOperation` to the side-car.
+//! ## What this is
+//!
+//! Invokes a registered language provider over reverse-RPC with an explicit
+//! method name instead of the `$provide{ProviderType}` convention, used for
+//! prepare steps (`$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`)
+//! where the prefix differs; shares `InvokeProvider::ForwardCancellable` so a
+//! dropped caller future sends `CocoonService.CancelOperation`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: forward errors propagate as `Common::Enum`.
 
 use CommonLibrary::Error::Common;
 use serde_json::{Value, json};

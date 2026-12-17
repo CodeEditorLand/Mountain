@@ -1,12 +1,16 @@
-//! `localPty:detachFromProcess` - signal that the workbench is detaching
-//! from a live PTY (e.g. on window close while keeping the process alive).
+//! # Mountain::IPC::WindServiceHandlers::Terminal::DetachFromProcess
 //!
-//! Mountain keeps the PTY running. The PTY output buffer continues to
-//! accumulate so that `sky:replay-events` can replay missed data when the
-//! window reattaches. Returns `null` unconditionally - the workbench treats
-//! any truthy resolve as "detach acknowledged".
+//! ## What this is
 //!
-//! Wire shape: `Arguments[0]` = id (u64)
+//! Wire method `localPty:detachFromProcess`: signals that the workbench is
+//! detaching from a live PTY (id in argument 0, numeric or `{id}`); Mountain
+//! keeps the PTY running and accumulating output so `sky:replay-events` can
+//! replay missed data on reattach.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: always returns `null` (the workbench treats any
+//!   truthy resolve as acknowledged).
 
 use std::sync::Arc;
 

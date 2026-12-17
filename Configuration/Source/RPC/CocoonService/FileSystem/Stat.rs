@@ -1,4 +1,14 @@
-//! Inspect a path: type, size, mtime in ms-since-epoch.
+//! # Mountain::RPC::CocoonService::FileSystem::Stat
+//!
+//! ## What this is
+//!
+//! Inspects a path: `is_file`, `is_directory`, `size` and `mtime` in
+//! milliseconds since the Unix epoch.
+//!
+//! ## What it refuses
+//!
+//! - Missing/empty URI: `Status::invalid_argument`; metadata failure:
+//!   `Status::not_found` with `"stat: <path>: <error>"`.
 use std::time::UNIX_EPOCH;
 
 use tonic::{Response, Status};
