@@ -14,9 +14,9 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let From = M!(Texted(Params, "from", ""));
+	let From = M!(Params |> Key("from") |> Texted |> Or(""));
 
-	let To = M!(Texted(Params, "to", ""));
+	let To = M!(Params |> Key("to") |> Texted |> Or(""));
 
 	match tokio::fs::rename(From, To).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
