@@ -77,13 +77,7 @@ pub(crate) fn BreakpointEntries(
 					|> Texted
 					|> Map(str::to_string))))?;
 
-			let Kind = M!(Raw
-				|> Key("type")
-				|> Texted
-				|> Or_Else(|| M!(Raw
-					|> Key("kind")
-					|> Texted))
-				|> Or("source"))
+			let Kind = M!(Alias_Text(Raw, "type", "kind", "source"))
 			.to_string();
 
 			let URI = M!(Raw
@@ -106,7 +100,7 @@ pub(crate) fn BreakpointEntries(
 
 			let Column = M!(Raw |> Key("column") |> Numbered);
 
-			let Enabled = M!(Flagged(Raw, "enabled", true));
+			let Enabled = M!(Raw |> Key("enabled") |> Flagged |> Or(true));
 
 			Some(
 				crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
