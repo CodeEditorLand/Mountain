@@ -89,3 +89,36 @@ pub(super) fn EmitProxyRegistry(
 	::Build::Emit::Emit_Proxy_Registry(Directives, Knowledge, Some(&Dir))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
+
+pub(super) fn EmitExtensionPointRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_ExtensionPoint_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
+pub(super) fn EmitStateFamilyRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_StateFamily_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}
+
+pub(super) fn EmitMenuRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Menu_Registry(Directives, Knowledge, Some(&Dir))
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+}

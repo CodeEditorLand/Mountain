@@ -2,14 +2,16 @@
 //!
 //! ## What this is
 //!
-//! `Services`, `Boundaries`, `Channels` and `Proxies`: the generated tables of
-//! the `Store::Service` rows (825 services: id, symbol, module, side,
-//! dependents), the `Store::Boundary` rows (per service: schemas, channels,
-//! proxies, holes), the `Store::Channel` rows (78 IPC channels: id, service,
-//! module, side) and the `Store::Proxy` rows (170 proxies: id, interface,
-//! module, side), written by `Build.rs` into `Generated/Services.rs`,
-//! `Generated/Boundaries.rs`, `Generated/Channels.rs` and
-//! `Generated/Proxies.rs`.
+//! `Services`, `Boundaries`, `Channels`, `Proxies`, `ExtensionPoints`,
+//! `StateFamilies` and `Menus`: the generated tables of the `Store::Service`
+//! rows (825 services: id, symbol, module, side, dependents), the
+//! `Store::Boundary` rows (per service: schemas, channels, proxies, holes),
+//! the `Store::Channel` rows (78 IPC channels: id, service, module, side),
+//! the `Store::Proxy` rows (170 proxies: id, interface, module, side), the
+//! `Store::ExtensionPoint` rows (53 extension points: id, owner, module), the
+//! `Store::StateFamily` rows (350 state families: name, module, members) and
+//! the `Store::Menu` rows (593 menus: command, group, when, module), written
+//! by `Build.rs` into `Generated/<Name>.rs`.
 //!
 //! ## Why it exists
 //!
@@ -49,8 +51,25 @@ pub mod Channels {
 }
 
 pub mod Proxies {
-
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Proxies.rs");
+}
+
+pub mod ExtensionPoints {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/ExtensionPoints.rs");
+}
+
+pub mod StateFamilies {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/StateFamilies.rs");
+}
+
+pub mod Menus {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Menus.rs");
 }
