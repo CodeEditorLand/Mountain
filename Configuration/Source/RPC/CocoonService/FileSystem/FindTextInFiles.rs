@@ -1,7 +1,16 @@
-//! Workspace text search delegated to the environment `Search::Provider::Trait`
-//! (ripgrep-backed: parallel walk, gitignore-aware, literal patterns
-//! escaped before compilation). Maps the provider's `FileMatch` JSON
-//! into this RPC's `TextMatch` entries.
+//! # Mountain::RPC::CocoonService::FileSystem::FindTextInFiles
+//!
+//! ## What this is
+//!
+//! Workspace text search delegated to `Search::Provider::Trait::TextSearch`
+//! (ripgrep-backed, literal pattern, `maxResults` 1000) mapping each
+//! `FileMatch` into proto `TextMatch` entries; 1-based provider line numbers
+//! become 0-based, and empty `columns` highlights the whole preview line.
+//!
+//! ## What it refuses
+//!
+//! - An empty pattern: empty response; provider errors: `Status::internal`
+//!   `"find_text_in_files: …"`.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use CommonLibrary::{Search, Search::Provider::Trait as _};

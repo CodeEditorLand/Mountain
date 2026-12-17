@@ -1,8 +1,15 @@
-//! Pure text-editing utilities shared across workspace and document providers.
+//! # Mountain::Environment::Utility::TextEdit
 //!
-//! These are side-effect-free helper functions that compute line offsets and
-//! translate `(line, character)` positions to byte offsets, matching VS Code's
-//! UTF-16 code unit counting convention for `Range`/`Position` values.
+//! ## What this is
+//!
+//! Side-effect-free text-editing helpers: `ComputeLineOffsets`,
+//! `LinePosToOffset` (character counted in UTF-16 code units to match VS Code,
+//! falling back to EOF past the end), `percent_decode` and `hex_digit`.
+//!
+//! ## What it refuses
+//!
+//! - Out-of-range line/character: EOF / line end; malformed `%XX` sequences:
+//!   passed through verbatim.
 
 /// Pre-compute the byte offset of the start of every line in `Source`.
 /// The returned vec always has at least one entry (`[0]`).

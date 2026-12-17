@@ -1,8 +1,17 @@
-//! Positional and named scalar extractors for `Parameters: Value` arguments
-//! in `CreateEffectForRequest` domain handlers. `Parameters` is a single
-//! `serde_json::Value` that may be a JSON array (positional) or object
-//! (named). The `str_obj_or_pos` helper handles the 7 sites that accept both
-//! shapes.
+//! # Mountain::Track::Effect::CreateEffectForRequest::Utilities::Params
+//!
+//! ## What this is
+//!
+//! Positional and named scalar extractors for `Parameters: Value` arguments in
+//! `CreateEffectForRequest` handlers: `str_at`, `string_at[_or]`, `val_at`,
+//! `u64_at[_or]`, `i64_at[_or]`, `bool_at[_true]`, `obj_*`,
+//! `str_obj_or_pos` (accepts array or object shapes), `array_unwrap`,
+//! `uri_from_params`, `ensure_array` and `strip_file_uri`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: missing or mistyped values fall back to the
+//!   documented default.
 
 use serde_json::{Value, json};
 

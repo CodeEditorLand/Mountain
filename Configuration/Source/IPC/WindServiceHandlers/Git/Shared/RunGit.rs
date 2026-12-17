@@ -1,5 +1,15 @@
-//! Spawns `git`, registers the PID, awaits output, returns
-//! `(exit_code, stdout, stderr)`.
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunGit
+//!
+//! ## What this is
+//!
+//! Spawns `git`, registers the PID, binds the current cancellation target and
+//! awaits output under a 30 s timeout (`GIT_EXEC_TIMEOUT`), returning
+//! `(exit_code, stdout, stderr)`; `-1` when signalled.
+//!
+//! ## What it refuses
+//!
+//! - Spawn/wait failures: error strings; timeout: PID taken and
+//!   `"git exec timed out after 30s: git …"`.
 
 use std::time::Duration;
 

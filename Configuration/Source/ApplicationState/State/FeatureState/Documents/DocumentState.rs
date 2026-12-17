@@ -1,33 +1,14 @@
-//! # DocumentState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::Documents::DocumentState
 //!
-//! ## RESPONSIBILITIES
-//! Manages open documents state including document metadata, content, and
-//! version tracking.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! DocumentState is part of the **FeatureState** module, representing
-//! open documents state organized by document URI.
+//! Open documents state: a `BBTreeMap` of `DocumentStateDTO` keyed by URI with
+//! `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains` and
+//! `GetURIs`.
 //!
-//! ## KEY COMPONENTS
-//! - DocumentState: Main struct containing open documents map
-//! - Default: Initialization implementation
-//! - Helper methods: Document manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add document validation invariants
-//! - [ ] Implement document lifecycle events
-//! - [ ] Add document metrics collection
+//! - Nothing at this level: a missing URI yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

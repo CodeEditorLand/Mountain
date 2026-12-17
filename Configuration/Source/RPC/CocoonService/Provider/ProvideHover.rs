@@ -1,5 +1,16 @@
-//! Look up a hover from the registered provider. Joins multiple content
-//! pieces with a Markdown horizontal-rule separator.
+//! # Mountain::RPC::CocoonService::Provider::ProvideHover
+//!
+//! ## What this is
+//!
+//! Looks up a hover from the registered provider and joins multiple content
+//! pieces with a Markdown horizontal-rule separator (`\n---\n`), mapping the
+//! optional range to the gRPC shape.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Hover failed: …"`; cancellation and `None` yield
+//!   an empty markdown response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

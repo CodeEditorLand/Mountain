@@ -1,34 +1,15 @@
-//! # ProviderRegistration Module (ApplicationState)
+//! # Mountain::ApplicationState::State::ExtensionState::ProviderRegistration::ProviderRegistration
 //!
-//! ## RESPONSIBILITIES
-//! Manages language providers registration state including completion,
-//! hover, document symbol, and other language feature providers.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! ProviderRegistration is part of the **ExtensionState** module, representing
-//! language provider registration state.
+//! Language provider registration state: a `BBTreeMap` of
+//! `ProviderRegistrationDTO` keyed by handle with `GetProviders`, `GetProvider`,
+//! `RegisterProvider` (logs on `provider-register`), `UnregisterProvider` and
+//! `GetProvidersForLanguage` (selector match).
 //!
-//! ## KEY COMPONENTS
-//! - Registration: Main struct containing language providers map
-//! - Default: Initialization implementation
-//! - Helper methods: Provider manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add provider validation invariants
-//! - [ ] Implement provider lifecycle events
-//! - [ ] Add provider metrics collection
+//! - Nothing at this level: a missing handle yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

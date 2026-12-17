@@ -1,6 +1,16 @@
-//! Fire-and-forget startup extension activation: the `*` burst, webview
-//! panel restore, open document/terminal seeding, `workspaceContains:`
-//! scans, and the deferred `onStartupFinished` event.
+//! # Mountain::ProcessManagement::CocoonManagement::SpawnStartupActivationTask
+//!
+//! ## What this is
+//!
+//! Fire-and-forget startup extension activation: after 500 ms sends the `*`
+//! burst, then restores webview panels, seeds open documents/terminals, runs
+//! the `workspaceContains:` scan, waits 2 s and fires `onStartupFinished`, then
+//! fires root-config activation events.
+//!
+//! ## What it refuses
+//!
+//! - A failed `*` burst: logged and the task stops; later failures are logged
+//!   and swallowed.
 
 use std::{sync::Arc, time::Duration};
 

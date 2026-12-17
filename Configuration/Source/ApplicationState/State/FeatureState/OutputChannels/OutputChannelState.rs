@@ -1,34 +1,14 @@
-//! # OutputChannelState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::OutputChannels::OutputChannelState
 //!
-//! ## RESPONSIBILITIES
-//! Manages output channel state including output metadata, content, and
-//! presentation state.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! OutputChannelState is part of the **FeatureState** module, representing
-//! output channel state organized by channel ID.
+//! Output channel state: a `BBTreeMap` of `OutputChannelStateDTO` keyed by
+//! channel id with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`
+//! and `Contains`.
 //!
-//! ## KEY COMPONENTS
-//! - OutputChannelState: Main struct containing output channels map
-//! - Default: Initialization implementation
-//! - Helper methods: Output channel manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add output channel validation invariants
-//! - [ ] Implement output channel lifecycle events
-//! - [ ] Add output channel metrics collection
+//! - Nothing at this level: a missing id yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

@@ -1,6 +1,15 @@
-//! Stops a debug session: sends a graceful DAP `disconnect` to the adapter,
-//! unregisters the session (closing its stdin pipe), notifies Cocoon
-//! (`$onDidTerminateDebugSession`), and emits `sky://debug/sessionEnd`.
+//! # Mountain::Environment::DebugProvider::StopDebugging
+//!
+//! ## What this is
+//!
+//! Stops a debug session: sends a graceful DAP `disconnect` frame to the
+//! adapter, unregisters the session (closing its stdin pipe), notifies Cocoon
+//! `$onDidTerminateDebugSession` and emits `sky://debug/sessionEnd`.
+//!
+//! ## What it refuses
+//!
+//! - Unknown sessions, serialize/send/notify failures: logged and tolerated;
+//!   always returns `Ok(())`.
 
 use std::sync::Arc;
 

@@ -1,25 +1,17 @@
-//! # VineSubscribeCommand
+//! # Mountain::Binary::IPC::VineSubscribeCommand
 //!
-//! Tauri command surface that exposes the process-wide Vine
-//! notification broadcast (`Vine::Client::SubscribeNotifications`)
-//! to Sky / Wind via a Tauri `Channel<NotificationFramePayload>`.
+//! ## What this is
 //!
-//! Wind / Sky subscribers consume each frame as it arrives - same
-//! ordering, same drop-oldest semantics as the in-process Rust
-//! subscribers. The Effect-TS Layer in
-//! `Element/Wind/Source/Effect/Vine/NotificationStream.ts` wraps this
-//! into a `Stream<NotificationFrame>`.
+//! Tauri command surface exposing the process-wide Vine notification broadcast
+//! to Sky/Wind via `Channel<NotificationFramePayload>` (camelCase frame:
+//! `sideCarIdentifier`, `method`, `parameters`, `timestampNanos`):
+//! `vine_subscribe_notifications` returns the post-subscribe subscriber count
+//! and spawns a drain task; `vine_subscriber_count` is a diagnostic.
 //!
-//! Frame shape on the wire (serde_json):
+//! ## What it refuses
 //!
-//! ```json
-//! {
-//!   "sideCarIdentifier": "cocoon-main",
-//!   "method": "Diagnostic.Set",
-//!   "parameters": <payload>,
-//!   "timestampNanos": 17775062973342540
-//! }
-//! ```
+//! - Nothing locally: a closed channel ends the drain task; lagged receivers
+//!   are reported via `ReportNotificationLag` (drop-oldest).
 
 use serde::Serialize;
 use serde_json::Value;

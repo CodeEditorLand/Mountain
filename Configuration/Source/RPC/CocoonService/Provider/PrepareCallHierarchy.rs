@@ -1,10 +1,16 @@
-//! `PrepareCallHierarchy` gRPC RPC handler.
+//! # Mountain::RPC::CocoonService::Provider::PrepareCallHierarchy
 //!
-//! The entry-point call for VS Code's call hierarchy feature. Mountain calls
-//! this with `uri + position`; Cocoon's `$prepareCallHierarchyItems` dispatch
-//! asks the registered provider to return the root `CallHierarchyItem` at that
-//! location. Without this step the incoming/outgoing calls panels are always
-//! empty even when the provider is correctly registered.
+//! ## What this is
+//!
+//! `PrepareCallHierarchy` gRPC handler: resolves the root `CallHierarchyItem` at
+//! a position (array or single object) and wraps each in a `CallHierarchyCall`
+//! with empty `from_ranges`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"prepare call hierarchy failed: …"`; cancellation
+//!   and `None` yield the default empty response.
 use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;

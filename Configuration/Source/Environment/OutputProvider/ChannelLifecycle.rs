@@ -1,8 +1,15 @@
-//! # Output Channel Lifecycle Helpers
+//! # Mountain::Environment::OutputProvider::ChannelLifecycle
 //!
-//! Internal helper functions for output channel creation and disposal.
-//! These are not public API - they are called by the main provider
-//! implementation.
+//! ## What this is
+//!
+//! Output channel creation and disposal: `register_channel` validates the name
+//! (≤256 chars) and language id (≤64), inserts into `OutputChannels` and emits
+//! `OutputCreate`; `dispose_channel` removes it and emits `OutputDispose`.
+//!
+//! ## What it refuses
+//!
+//! - Empty/overlong names or overlong language ids: `InvalidArgument`; emit
+//!   failures: `UserInterfaceInteraction`.
 
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;

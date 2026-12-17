@@ -1,15 +1,15 @@
-//! # RPCRangeDTO
+//! # Mountain::ApplicationState::DTO::RPCRangeDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for line/column-based text ranges
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to represent document edit ranges
+//! ## What this is
 //!
-//! # FIELDS
-//! - StartLineNumber: Start line (0-based)
-//! - StartColumn: Start column (0-based)
-//! - EndLineNumber: End line (0-based)
-//! - EndColumn: End column (0-based)
+//! Line/column-based range DTO (camelCase: `StartLineNumber`, `StartColumn`,
+//! `EndLineNumber`, `EndColumn`) with `New` validation, `IsEmpty`, `Position`
+//! and `LineRange` constructors.
+//!
+//! ## What it refuses
+//!
+//! - Lines or columns over 1,000,000, start line after end line, or start
+//!   column after end column on one line: error strings.
 
 use serde::Deserialize;
 

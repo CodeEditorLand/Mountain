@@ -1,5 +1,14 @@
-//! Apply a single document change after conflict checking, mark it as
-//! applied in the pending-changes map, and log the operation duration.
+//! # Mountain::IPC::WindAdvancedSync::ApplyDocumentChange
+//!
+//! ## What this is
+//!
+//! Applies one document change after conflict checking (`check_for_conflicts`),
+//! marks it `applied` in the pending-changes map and logs the operation
+//! duration; `Update`/`Insert`/`Delete` arms are currently placeholders.
+//!
+//! ## What it refuses
+//!
+//! - A conflict: `"Conflict detected: …"`; unsupported change types: logged.
 
 use crate::{
 	IPC::WindAdvancedSync::{ChangeType, DocumentChange, WindAdvancedSync},

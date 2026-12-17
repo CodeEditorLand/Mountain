@@ -1,7 +1,16 @@
-//! Wire method: `nativeHost:getOSProperties` (cross-platform).
-//! Returns Electron-shaped `{ type, release, arch, platform, cpus }` tuple.
-//! Cached for the process lifetime - OS type, version, arch, and CPU topology
-//! are stable; spawning `sw_vers`/`uname` on every call wastes ~10 ms each.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSProperties
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:getOSProperties`: returns Electron-shaped
+//! `{type, release, arch, platform, cpus}` — `Darwin`/`Windows_NT`/`Linux`,
+//! release via `sw_vers`/`cmd /c ver`/`uname -r`, CPU brand+frequency — cached
+//! for the process lifetime in `OS_PROPERTIES_CACHE`.
+//!
+//! ## What it refuses
+//!
+//! - Command failures: documented fallbacks (`14.0`/`10.0.0`/`6.1.0`); missing
+//!   CPU info yields an empty `cpus` array.
 
 use std::sync::OnceLock;
 
