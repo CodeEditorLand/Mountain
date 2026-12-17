@@ -165,7 +165,8 @@ pub async fn Fn(
 									Err(Error) => {
 										dev_log!(
 											"folder",
-											"warn: could not parse navigation URL: {}",
+											"warn: could not parse navigation \
+											 URL: {}",
 											Error
 										);
 
