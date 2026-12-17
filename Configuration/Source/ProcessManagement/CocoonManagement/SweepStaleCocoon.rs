@@ -44,8 +44,7 @@ fn SweepBlocking(Port:u16) {
 
 	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
 	// immediately; a clean port is ECONNREFUSED and returns instantly.
-	let Probe =
-		TcpStream::connect_timeout(&Addr, Duration::from_millis(200));
+	let Probe = TcpStream::connect_timeout(&Addr, Duration::from_millis(200));
 
 	if Probe.is_err() {
 		dev_log!(

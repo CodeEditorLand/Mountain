@@ -91,8 +91,7 @@ pub(crate) async fn Fn(
 					}
 				}
 			});
-		})
-	{
+		}) {
 		dev_log!(
 			"cocoon",
 			"error: [CocoonRestart] thread spawn failed: {}",
