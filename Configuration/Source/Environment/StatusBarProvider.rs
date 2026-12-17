@@ -15,7 +15,7 @@
 
 use CommonLibrary::{
 	Error::Common,
-	StatusBar::{DTO::Entry::Struct, Provider::Trait},
+	StatusBar::{DTO::Struct, Provider::Trait},
 };
 use async_trait::async_trait;
 use serde_json::Value;

@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
-	StatusBar::{DTO::Entry::Struct, Provider::Trait},
+	StatusBar::{DTO::Struct, Provider::Trait},
 };
 use serde_json::{Value, json};
 use tauri::Runtime;
