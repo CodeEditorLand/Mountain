@@ -14,7 +14,28 @@
 //! - A silent connection error: `get_connection_status` and `get_queue_size`
 //!   propagate, because a check that cannot read the server is not a score.
 
-pub mod Now;
+pub mod Now {
+	//! # Check::Health::Now: the millisecond clock
+	//!
+	//! ## What this is
+	//!
+	//! Unix time in milliseconds, for `detected_at` stamps and the
+	//! last-health-check marker.
+	//!
+	//! ## What it refuses
+	//!
+	//! - A panic on a pre-epoch clock: an out-of-range duration reads as zero
+	//!   rather than aborting a health check.
+
+	use std::time::SystemTime;
+
+	pub(crate) fn Fn() -> u64 {
+		M!(SystemTime::now()
+			.duration_since(SystemTime::UNIX_EPOCH)
+			|> Map(|Each| Each.as_millis() as u64)
+			|> Default)
+	}
+}
 
 use tauri::Emitter;
 

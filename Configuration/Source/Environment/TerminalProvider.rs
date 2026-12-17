@@ -186,7 +186,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Apply shell integration injection (OSC 633 command tracking).
 		// Mutates args and env vars before the PTY is spawned; no-op when
 		// the shell is unsupported or LAND_SHELL_INTEGRATION=0 is set.
-		match super::Terminal::ShellIntegration::Compute(
+		match super::Terminal::Compute(
 			&self.ApplicationHandle,
 			&TerminalState.ShellPath,
 		) {

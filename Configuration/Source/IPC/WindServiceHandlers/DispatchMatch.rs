@@ -39,7 +39,7 @@ use CommonLibrary::{
 	Storage::Provider::Trait as _,
 };
 use Sky::ReplayEvents::Fn as SkyReplayEvents;
-use TreeView::GetChildren::Fn as TreeGetChildren;
+use TreeView::Fn as TreeGetChildren;
 use Update::{
 	ApplyUpdate::Fn as UpdateApplyUpdate,
 	CheckForUpdates::Fn as UpdateCheckForUpdates,
