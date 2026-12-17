@@ -25,7 +25,7 @@ pub fn Materials() -> Vec<Material> {
 		Material::New(
 			"ApplicationState",
 			Division::Continuity,
-			"Record",
+			"Replicate",
 			"state",
 			"snapshot",
 		),
@@ -61,7 +61,7 @@ pub fn Materials() -> Vec<Material> {
 		Material::New(
 			"ExtensionManagement",
 			Division::Formation,
-			"Compose",
+			"Bind",
 			"parts",
 			"extension",
 		),
