@@ -1,4 +1,13 @@
-//! Wire method: `workingCopy:getDirtyCount`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyGetDirtyCount
+//!
+//! ## What this is
+//!
+//! Wire method `workingCopy:getDirtyCount`: returns the number of dirty
+//! working copies from the run time's application state.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

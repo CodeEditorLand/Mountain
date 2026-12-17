@@ -1,12 +1,15 @@
-//! Awaits Cocoon's gRPC connection without polling. `GetConnectionNotify`
-//! returns a shared `tokio::sync::Notify` that `ConnectToSideCar` fires
-//! once the handshake succeeds; `WaitForClientConnection` simply awaits
-//! it under `tokio::time::timeout`. If the sidecar is already connected
-//! when entering (typical for the second-and-later callers) `notified()`
-//! returns immediately because `notify_waiters` has already fired.
+//! # Mountain::Vine::Client::WaitForClientConnection
 //!
-//! `BudgetMilliseconds` remains the hard cap so call sites keep their
-//! existing behaviour for the pathological "Cocoon never starts" case.
+//! ## What this is
+//!
+//! Awaits Cocoon's gRPC connection without polling via
+//! `Vine::Client::WaitForClientConnection`: `ConnectToSideCar` fires the
+//! shared `Notify` on handshake; callers already connected return immediately.
+//!
+//! ## What it refuses
+//!
+//! - Waiting past `BudgetMilliseconds`: the timeout is the hard cap for the
+//!   "Cocoon never starts" case.
 
 /// Public entry point for this module.
 pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {

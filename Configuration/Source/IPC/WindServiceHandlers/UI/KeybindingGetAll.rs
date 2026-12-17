@@ -1,4 +1,13 @@
-//! Wire method: `keybinding:getAll`.
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingGetAll
+//!
+//! ## What this is
+//!
+//! Wire method `keybinding:getAll`: returns all registered keybindings from
+//! the run time's application state.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

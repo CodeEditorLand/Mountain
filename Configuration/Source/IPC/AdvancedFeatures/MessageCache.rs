@@ -1,5 +1,13 @@
-//! Message cache state - id → `CachedMessage::Struct` table
-//! plus hit / miss counters and a derived size accessor.
+//! # Mountain::IPC::AdvancedFeatures::MessageCache
+//!
+//! ## What this is
+//!
+//! Message cache state: id → `CachedMessage::Struct` table plus hit/miss
+//! counters and a derived `cache_size`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use std::collections::HashMap;
 
