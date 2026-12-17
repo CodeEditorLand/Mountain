@@ -23,14 +23,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = Params
-		.get("extensionId")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
 
-	let Key =
-		Params.get("key").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Key = M!(Texted(Params, "key", "")).to_string();
 
 	match Environment.DeleteSecret(ExtensionID, Key).await {
 		Ok(()) => {

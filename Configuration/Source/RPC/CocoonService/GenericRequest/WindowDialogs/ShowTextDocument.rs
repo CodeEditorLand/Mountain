@@ -25,18 +25,12 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let URI = Params
-		.get("uri")
-		.and_then(|V| V.get("value").or(Some(V)))
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
 	let ViewColumn =
-		Params.get("viewColumn").and_then(|V| V.as_i64()).map(|N| N + 2);
+		M!(Params |> Key("viewColumn") |> Signed |> Map(|N| N + 2));
 
-	let PreserveFocus =
-		Params.get("preserveFocus").and_then(|V| V.as_bool()).unwrap_or(false);
+	let PreserveFocus = M!(Flagged(Params, "preserveFocus", false));
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",

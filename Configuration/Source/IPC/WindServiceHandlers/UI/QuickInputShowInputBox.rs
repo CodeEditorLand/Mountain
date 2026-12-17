@@ -13,35 +13,46 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use CommonLibrary::UserInterface::{DTO::InputBox, Provider::Trait as _};
 
-	let ResolvedOptions = Arguments.first();
-
 	let Options = InputBox::Struct {
-		Prompt:ResolvedOptions
-			.and_then(|V| V.get("prompt"))
-			.and_then(|P| P.as_str())
-			.map(|S| S.to_string()),
-
-		PlaceHolder:ResolvedOptions
-			.and_then(|V| V.get("placeholder"))
-			.and_then(|P| P.as_str())
-			.map(|S| S.to_string()),
-
-		IsPassword:Some(
-			ResolvedOptions
-				.and_then(|V| V.get("password"))
-				.and_then(|B| B.as_bool())
-				.unwrap_or(false),
+		Prompt:M!(
+			Arguments
+				|> First
+				|> Child("prompt")
+				|> Texted
+				|> Map(|S| S.to_string())
 		),
 
-		Value:ResolvedOptions
-			.and_then(|V| V.get("value"))
-			.and_then(|V| V.as_str())
-			.map(|S| S.to_string()),
+		PlaceHolder:M!(
+			Arguments
+				|> First
+				|> Child("placeholder")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
 
-		Title:ResolvedOptions
-			.and_then(|V| V.get("title"))
-			.and_then(|T| T.as_str())
-			.map(|S| S.to_string()),
+		IsPassword:Some(M!(
+			Arguments
+				|> First
+				|> Child("password")
+				|> Flagged
+				|> Default
+		)),
+
+		Value:M!(
+			Arguments
+				|> First
+				|> Child("value")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
+
+		Title:M!(
+			Arguments
+				|> First
+				|> Child("title")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
 
 		IgnoreFocusOut:None,
 	};

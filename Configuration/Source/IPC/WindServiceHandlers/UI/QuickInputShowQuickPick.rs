@@ -22,26 +22,19 @@ pub async fn Fn(
 		.map(|Arr| {
 			Arr.iter()
 				.filter_map(|Item| {
-					let Label = Item
-						.get("label")
-						.and_then(|L| L.as_str())
-						.unwrap_or("")
-						.to_string();
+					let Label = M!(Texted(Item, "label", "")).to_string();
 
-					let Description = Item
-						.get("description")
-						.and_then(|D| D.as_str())
-						.map(|S| S.to_string());
+					let Description = M!(Item
+						|> Key("description")
+						|> Texted
+						|> Map(|S| S.to_string()));
 
-					let Detail = Item
-						.get("detail")
-						.and_then(|D| D.as_str())
-						.map(|S| S.to_string());
+					let Detail = M!(Item
+						|> Key("detail")
+						|> Texted
+						|> Map(|S| S.to_string()));
 
-					let Picked = Item
-						.get("picked")
-						.and_then(|P| P.as_bool())
-						.unwrap_or(false);
+					let Picked = M!(Flagged(Item, "picked", false));
 
 					Some(QuickPickItem::Struct {
 						Label,
@@ -56,25 +49,29 @@ pub async fn Fn(
 		|> Default);
 
 	let Options = QuickPick::Struct {
-		PlaceHolder:Arguments
-			.get(1)
-			.and_then(|V| V.get("placeholder"))
-			.and_then(|P| P.as_str())
-			.map(|S| S.to_string()),
-
-		CanPickMany:Some(
+		PlaceHolder:M!(
 			Arguments
-				.get(1)
-				.and_then(|V| V.get("canPickMany"))
-				.and_then(|B| B.as_bool())
-				.unwrap_or(false),
+				|> Key(1)
+				|> Child("placeholder")
+				|> Texted
+				|> Map(|S| S.to_string())
 		),
 
-		Title:Arguments
-			.get(1)
-			.and_then(|V| V.get("title"))
-			.and_then(|T| T.as_str())
-			.map(|S| S.to_string()),
+		CanPickMany:Some(M!(
+			Arguments
+				|> Key(1)
+				|> Child("canPickMany")
+				|> Flagged
+				|> Default
+		)),
+
+		Title:M!(
+			Arguments
+				|> Key(1)
+				|> Child("title")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
 		..Default::default()
 	};
 

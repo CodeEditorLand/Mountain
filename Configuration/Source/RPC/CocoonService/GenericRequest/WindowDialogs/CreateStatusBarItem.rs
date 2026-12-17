@@ -25,17 +25,11 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ID =
-		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let ID = M!(Texted(Params, "id", "")).to_string();
 
-	let Text =
-		Params.get("text").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Text = M!(Texted(Params, "text", "")).to_string();
 
-	let Tooltip = Params
-		.get("tooltip")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let Tooltip = M!(Texted(Params, "tooltip", "")).to_string();
 
 	match Environment.ApplicationHandle.emit(
 		"sky://statusbar/set-entry",

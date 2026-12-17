@@ -22,9 +22,9 @@ pub async fn Fn(
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	match Arguments.first().and_then(|V| V.as_object()) {
+	match M!(Arguments |> First |> Objected) {
 		Some(Updates) => {
-			match Updates.get("insert") {
+			match M!(Updates |> Key("insert")) {
 				Some(Inserts) => {
 					match Inserts.as_array() {
 						Some(Arr) => {
@@ -32,9 +32,8 @@ pub async fn Fn(
 								match Item.as_array() {
 									Some(Pair) => {
 										match (
-											Pair.first()
-												.and_then(|V| V.as_str()),
-											Pair.get(1),
+											M!(Pair |> First |> Texted),
+											M!(Pair |> Key(1)),
 										) {
 											(Some(Key), Some(Val)) => {
 												let _ = provider
@@ -78,10 +77,10 @@ pub async fn Fn(
 				None => {},
 			}
 
-			match Updates.get("delete").and_then(|V| V.as_array()) {
+			match M!(Updates |> Key("delete") |> Listed) {
 				Some(Deletes) => {
 					for Key in Deletes {
-						match Key.as_str() {
+						match M!(Key |> Str) {
 							Some(K) => {
 								let _ = provider
 									.UpdateStorageValue(

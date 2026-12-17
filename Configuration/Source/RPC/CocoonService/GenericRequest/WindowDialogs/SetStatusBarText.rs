@@ -24,11 +24,9 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ItemID =
-		Params.get("itemId").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let ItemID = M!(Texted(Params, "itemId", "")).to_string();
 
-	let Text =
-		Params.get("text").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Text = M!(Texted(Params, "text", "")).to_string();
 
 	match Environment
 		.ApplicationHandle

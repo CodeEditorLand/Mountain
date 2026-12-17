@@ -27,16 +27,14 @@ pub async fn Fn(
 
 	Severity:Severity::Enum,
 ) -> Response<GenericResponse> {
-	let Message = Params
-		.get("message")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let Message = M!(Texted(Params, "message", "")).to_string();
 
-	let Items:Option<Value> = Params
-		.get("items")
-		.cloned()
-		.filter(|V| V.as_array().is_some_and(|Items| !Items.is_empty()));
+	let Items:Option<Value> = M!(
+		Params
+			|> Key("items")
+			|> Clone
+			|> Filtered(|V| V.as_array().is_some_and(|Items| !Items.is_empty()))
+	);
 
 	match Environment.ShowMessage(Severity, Message, Items).await {
 		Ok(Some(Selected)) => {

@@ -25,14 +25,9 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let URI = Params
-		.get("uri")
-		.and_then(|V| V.get("value").or(Some(V)))
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
-	let ViewColumn = Params.get("viewColumn").and_then(|V| V.as_i64());
+	let ViewColumn = M!(Signed(Params, "viewColumn"));
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",

@@ -27,30 +27,38 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	use CommonLibrary::UserInterface::DTO::InputBox;
 
-	let ResolvedOptions = Params.get(0);
-
 	let Options = InputBox::Struct {
-		Prompt:ResolvedOptions
-			.and_then(|V| V.get("prompt"))
-			.and_then(|P| P.as_str())
-			.map(|S| S.to_string()),
-
-		PlaceHolder:ResolvedOptions
-			.and_then(|V| V.get("placeHolder"))
-			.and_then(|P| P.as_str())
-			.map(|S| S.to_string()),
-
-		IsPassword:Some(
-			ResolvedOptions
-				.and_then(|V| V.get("password"))
-				.and_then(|B| B.as_bool())
-				.unwrap_or(false),
+		Prompt:M!(
+			Params
+				|> Key(0)
+				|> Child("prompt")
+				|> Texted
+				|> Map(|S| S.to_string())
 		),
 
-		Value:ResolvedOptions
-			.and_then(|V| V.get("value"))
-			.and_then(|V| V.as_str())
-			.map(|S| S.to_string()),
+		PlaceHolder:M!(
+			Params
+				|> Key(0)
+				|> Child("placeHolder")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
+
+		IsPassword:Some(M!(
+			Params
+				|> Key(0)
+				|> Child("password")
+				|> Flagged
+				|> Default
+		)),
+
+		Value:M!(
+			Params
+				|> Key(0)
+				|> Child("value")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
 
 		Title:None,
 

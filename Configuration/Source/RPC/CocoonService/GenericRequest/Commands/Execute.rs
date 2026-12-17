@@ -25,10 +25,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandID =
-		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let CommandID = M!(Texted(Params, "id", "")).to_string();
 
-	let Argument = Params.get("arg").cloned().unwrap_or(Value::Null);
+	let Argument = M!(Valued(Params, "arg"));
 
 	match Environment.ExecuteCommand(CommandID, Argument).await {
 		Ok(V) => super::super::FileSystem::Ok::Fn(RequestID, &V),

@@ -16,14 +16,18 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let Handle = Params.get("handle").and_then(|V| V.as_u64()).unwrap_or(0);
+	let Handle = M!(Numbered(Params, "handle", 0));
 
-	let Message = M!(Params
-		.get("stringMessage")
-		.and_then(|V| V.as_str())
-		.map(|S| S.to_string())
-		.or_else(|| Params.get("bytesMessage").map(|_| "[binary]".to_string()))
-		|> Default);
+	let Message = M!(
+		Params
+			|> Key("stringMessage")
+			|> Texted
+			|> Map(|S| S.to_string())
+			|> Or_Else(|| M!(Params
+				|> Key("bytesMessage")
+				|> Map(|_| String::from("[binary]"))))
+			|> Default
+	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

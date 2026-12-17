@@ -25,11 +25,7 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let URL = Params
-		.as_str()
-		.or_else(|| Params.get("url").and_then(|V| V.as_str()))
-		.unwrap_or("")
-		.to_string();
+	let URL = M!(Text_Value(Params, "url")).to_string();
 
 	match Environment
 		.ApplicationHandle

@@ -5,17 +5,9 @@ use CommonLibrary::Command::{Executor, Executor::Trait as _};
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ExtensionID = Params
-		.get("extensionId")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
 
-	let CommandID = Params
-		.get("commandId")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let CommandID = M!(Texted(Params, "commandId", "")).to_string();
 
 	let _ = Environment.UnregisterCommand(ExtensionID, CommandID).await;
 }

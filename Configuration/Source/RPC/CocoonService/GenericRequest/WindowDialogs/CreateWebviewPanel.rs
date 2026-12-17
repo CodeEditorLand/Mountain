@@ -25,19 +25,17 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ViewType = Params
-		.get("viewType")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let ViewType = M!(Texted(Params, "viewType", "")).to_string();
 
-	let Title =
-		Params.get("title").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Title = M!(Texted(Params, "title", "")).to_string();
 
-	let Handle = std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|D| D.as_millis() as u64)
-		.unwrap_or(0);
+	let Handle = M!(
+		std::time::SystemTime::now()
+			|> Since(std::time::UNIX_EPOCH)
+			|> Ok
+			|> Map(|D| D.as_millis() as u64)
+			|> Default
+	);
 
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/create",
@@ -46,8 +44,8 @@ pub fn Fn(
 			"handle": Handle,
 			"viewType": ViewType,
 			"title": Title,
-			"viewColumn": Params.get("viewColumn"),
-			"preserveFocus": Params.get("preserveFocus").and_then(|V| V.as_bool()).unwrap_or(false),
+			"viewColumn": M!(Params |> Key("viewColumn")),
+			"preserveFocus": M!(Flagged(Params, "preserveFocus", false)),
 		}),
 	) {
 		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "handle": Handle })),

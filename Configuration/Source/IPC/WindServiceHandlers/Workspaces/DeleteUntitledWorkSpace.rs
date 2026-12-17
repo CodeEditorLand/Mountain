@@ -14,13 +14,9 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
+	let Argument = M!(Arguments |> First |> Clone |> Default);
 
-	let ConfigPath = Argument
-		.as_str()
-		.or_else(|| Argument.get("configPath").and_then(Value::as_str))
-		.unwrap_or("")
-		.to_string();
+	let ConfigPath = M!(Text_Value(Argument, "configPath")).to_string();
 
 	if ConfigPath.is_empty() {
 		dev_log!("workspaces", "deleteUntitledWorkspace: no configPath");

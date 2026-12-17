@@ -25,18 +25,15 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandID = Params
-		.get("commandId")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let CommandID = M!(Texted(Params, "commandId", "")).to_string();
 
-	let Argument = Params
-		.get("arguments")
-		.and_then(|A| A.as_array())
-		.and_then(|A| A.first())
-		.cloned()
-		.unwrap_or(Value::Null);
+	let Argument = M!(
+		Params
+			|> Key("arguments")
+			|> Listed
+			|> Map(|A| A.first().cloned().unwrap_or(Value::Null))
+			|> Or(Value::Null)
+	);
 
 	match Environment.ExecuteCommand(CommandID, Argument).await {
 		Ok(V) => {

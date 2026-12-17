@@ -25,11 +25,13 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	use CommonLibrary::UserInterface::DTO::SaveDialog;
 
-	let Title = Params
-		.get(0)
-		.and_then(|V| V.get("title"))
-		.and_then(|T| T.as_str())
-		.map(|S| S.to_string());
+	let Title = M!(
+		Params
+			|> Key(0)
+			|> Child("title")
+			|> Texted
+			|> Map(|S| S.to_string())
+	);
 
 	let Options = SaveDialog::Struct {
 		Base:CommonLibrary::UserInterface::DTO::Dialog::Struct {

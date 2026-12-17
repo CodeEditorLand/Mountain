@@ -24,14 +24,14 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let URI = Params
-		.get("uri")
-		.and_then(|V| V.get("value").or(Some(V)))
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
-	let Edits = Params.get("edits").cloned().unwrap_or(json!([]));
+	let Edits = M!(
+		Params
+			|> Key("edits")
+			|> Clone
+			|> Or(json!([]))
+	);
 
 	match Environment
 		.ApplicationHandle
