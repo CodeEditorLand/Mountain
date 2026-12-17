@@ -1,4 +1,12 @@
-//! Dispose an output channel via `sky://output/dispose`.
+//! # Mountain::RPC::CocoonService::Output::DisposeOutput
+//!
+//! ## What this is
+//!
+//! Disposes an output channel via `sky://output/dispose` with `{channel}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

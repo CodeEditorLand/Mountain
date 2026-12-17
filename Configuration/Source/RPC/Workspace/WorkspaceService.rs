@@ -1,4 +1,13 @@
-//! File-and-workspace RPC service.
+//! # Mountain::RPC::Workspace::WorkspaceService: workspace RPC handle
+//!
+//! ## What this is
+//!
+//! File-and-workspace RPC service handle holding an optional
+//! `workspace_root`, with `new` (no root), `with_root` and `Default`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: handle only; file operations live elsewhere.
 use std::path::PathBuf;
 
 /// File-and-workspace RPC service handle.

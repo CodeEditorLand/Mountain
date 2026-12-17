@@ -1,4 +1,13 @@
-//! Append text to an output channel via `sky://output/append`.
+//! # Mountain::RPC::CocoonService::Output::AppendOutput
+//!
+//! ## What this is
+//!
+//! Appends text to an output channel via `sky://output/append` with
+//! `{channel, text}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

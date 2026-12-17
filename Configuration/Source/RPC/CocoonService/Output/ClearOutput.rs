@@ -1,4 +1,12 @@
-//! Clear an output channel via `sky://output/clear`.
+//! # Mountain::RPC::CocoonService::Output::ClearOutput
+//!
+//! ## What this is
+//!
+//! Clears an output channel via `sky://output/clear` with `{channel}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

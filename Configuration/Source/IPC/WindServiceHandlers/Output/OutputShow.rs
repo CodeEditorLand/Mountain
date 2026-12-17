@@ -1,5 +1,13 @@
-//! Show an output channel panel. Emits `sky://output/show`; Sky
-//! brings the panel to the front and focuses it.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputShow
+//!
+//! ## What this is
+//!
+//! Shows an output channel panel: emits `sky://output/show` so Sky brings the
+//! panel to the front and focuses it.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};

@@ -1,6 +1,13 @@
-//! `dns_test_resolution` Tauri command - thin wrapper over
-//! `dns_resolve` that flattens to a `bool` for automated
-//! health-check loops.
+//! # Mountain::Binary::Build::DNSCommands::Test
+//!
+//! ## What this is
+//!
+//! `dns_test_resolution` Tauri command: thin wrapper over `dns_resolve` that
+//! flattens the result to `result.succeeded` for automated health-check loops.
+//!
+//! ## What it refuses
+//!
+//! - Failed resolutions: reported as `false` rather than an error.
 
 use tauri::State;
 

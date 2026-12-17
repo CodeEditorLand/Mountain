@@ -1,7 +1,15 @@
-//! `nativeHost:relaunch` - restart the process with the same argv.
-//! VS Code calls this from `ILifecycleMainService.relaunch()` when an
-//! extension update is applied, the user picks "Restart to Apply", or
-//! the workbench triggers a self-restart after a crash.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Relaunch
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:relaunch`: restarts the process with the same argv
+//! via `AppHandle::restart()`; VS Code calls it from
+//! `ILifecycleMainService.relaunch()` (extension update, "Restart to Apply",
+//! post-crash self-restart).
+//!
+//! ## What it refuses
+//!
+//! - Returning normally: `restart()` exits the process internally.
 
 use serde_json::Value;
 use tauri::AppHandle;

@@ -1,4 +1,13 @@
-//! Wire method: `workspaces:getName`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetName
+//!
+//! ## What this is
+//!
+//! Wire method `workspaces:getName`: returns the display name of the first
+//! workspace folder.
+//!
+//! ## What it refuses
+//!
+//! - No folders: returns `null`.
 
 use std::sync::Arc;
 

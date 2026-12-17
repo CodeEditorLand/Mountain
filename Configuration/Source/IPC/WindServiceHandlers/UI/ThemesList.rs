@@ -1,4 +1,14 @@
-//! Wire method: `themes:list`.
+//! # Mountain::IPC::WindServiceHandlers::UI::ThemesList
+//!
+//! ## What this is
+//!
+//! Wire method `themes:list`: returns the built-in theme list (Default Dark
+//! Modern, Default Light Modern, Default Dark+, Default Light+, High Contrast,
+//! High Contrast Light).
+//!
+//! ## What it refuses
+//!
+//! - Installed extension themes: not included here.
 
 use std::sync::Arc;
 

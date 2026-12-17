@@ -1,4 +1,13 @@
-//! Register a language feature provider by handle, selector, extension.
+//! # Mountain::RPC::CocoonService::GenericNotification::LanguageProviders::Register
+//!
+//! ## What this is
+//!
+//! Registers a language feature provider by `handle`, `language_selector`
+//! (default `"*"`) and `extension_id` (default empty) with the Cocoon service.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing params fall back to defaults.
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 

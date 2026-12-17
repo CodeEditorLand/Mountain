@@ -1,4 +1,13 @@
-//! Wire method: `progress:end`.
+//! # Mountain::IPC::WindServiceHandlers::UI::ProgressEnd
+//!
+//! ## What this is
+//!
+//! Wire method `progress:end`: emits the Sky `ProgressEnd` event with the id
+//! from argument 0.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:findFreePort`.
-//! Scans 100 ports starting from `Arguments[0]` (default 9000) and returns the
-//! first free one. Returns 0 when nothing is free in-range so callers can
-//! distinguish "search exhausted" from a genuine port 0.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::FindFreePort
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:findFreePort`: scans 100 ports from `Arguments[0]`
+//! (default 9000) on `127.0.0.1` and returns the first bindable one.
+//!
+//! ## What it refuses
+//!
+//! - An exhausted range: returns `0` so callers distinguish it from a genuine
+//!   port 0.
 
 use serde_json::{Value, json};
 

@@ -1,6 +1,14 @@
-//! Very small glob-matcher scoped to VS Code `workspaceContains:` syntax.
-//! Supports literal paths, `*` (one path segment), and `**` (zero or more
-//! segments). Case-sensitive per the VS Code spec.
+//! # Mountain::ProcessManagement::CocoonManagement::PatternMatchesAnyEntry
+//!
+//! ## What this is
+//!
+//! Small glob matcher scoped to VS Code `workspaceContains:` syntax: literal
+//! paths, `*` (one segment) and `**` (zero or more segments), case-sensitive
+//! per the VS Code spec.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure predicate.
 
 pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
 	let HasWildcard = Pattern.contains('*') || Pattern.contains('?');

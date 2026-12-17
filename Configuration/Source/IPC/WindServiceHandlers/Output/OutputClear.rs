@@ -1,5 +1,13 @@
-//! Clear an output channel. Emits `sky://output/clear` with the
-//! channel name; Sky drops the channel's scroll buffer.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputClear
+//!
+//! ## What this is
+//!
+//! Clears an output channel: emits `sky://output/clear` with the channel name
+//! so Sky drops its scroll buffer.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};
