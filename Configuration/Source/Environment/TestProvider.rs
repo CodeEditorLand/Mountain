@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Testing::Controller::Trait` for `MountainEnvironment`: declares the DTO
+//! `Testing::Trait` for `MountainEnvironment`: declares the DTO
 //! children (`TestControllerState`, `TestProviderState`, `TestResult`,
 //! `TestRun`, `TestRunStatus`) and implements the controller registry and test
 //! run routing through proxied sidecars in this parent file; native Rust
@@ -40,7 +40,7 @@ use CommonLibrary::{
 	Error::Common,
 	IPC::{DTO::Target, SkyEvent},
 	Testing,
-	Testing::Controller::Trait as _,
+	Testing::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -55,7 +55,7 @@ use crate::{
 };
 
 #[async_trait]
-impl Testing::Controller::Trait for MountainEnvironment {
+impl Testing::Trait for MountainEnvironment {
 	async fn RegisterTestController(
 		&self,
 

@@ -100,7 +100,7 @@ pub mod TerminalProvider;
 /// Terminal sub-modules: shell integration injection and related utilities.
 pub mod Terminal;
 
-/// `TestProvider`: implements `Testing::Controller::Trait`.
+/// `TestProvider`: implements `Testing::Trait`.
 pub mod TestProvider;
 
 /// `TreeViewProvider`: implements `TreeView::Provider::Trait`.

@@ -682,7 +682,7 @@ impl_provider!(Synchronization::Trait);
 impl_provider!(Terminal::Provider::Trait);
 
 // Test and Tree View
-impl_provider!(Testing::Controller::Trait);
+impl_provider!(Testing::Trait);
 
 impl_provider!(TreeView::Provider::Trait);
 
