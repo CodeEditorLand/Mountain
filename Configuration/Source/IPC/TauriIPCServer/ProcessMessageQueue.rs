@@ -1,5 +1,14 @@
-//! Drains queued messages to Wind, re-queueing on emit failure. Body
-//! of `TauriIPCServer::process_message_queue`.
+//! # Mountain::IPC::TauriIPCServer::ProcessMessageQueue
+//!
+//! ## What this is
+//!
+//! Body of `TauriIPCServer::process_message_queue`: drains queued messages to
+//! Wind, re-queueing the current message at the front and breaking on emit
+//! failure so order is preserved.
+//!
+//! ## What it refuses
+//!
+//! - A poisoned queue mutex: logged and returns without draining.
 
 use super::TauriIPCServer;
 use crate::dev_log;

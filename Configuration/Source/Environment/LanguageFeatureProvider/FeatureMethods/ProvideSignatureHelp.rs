@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSignatureHelp
+//!
+//! ## What this is
+//!
 //! Provides signature help for a document position by invoking the matching
-//! `SignatureHelp` provider in its owning sidecar.
+//! `SignatureHelp` provider in its owning sidecar with `[handle, tagged URI,
+//! position, context]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

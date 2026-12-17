@@ -1,8 +1,16 @@
-//! `extensions:getManifest` IPC handler - reads the full manifest out of
-//! a VSIX archive on disk (no install side effects). Used by VS Code's
-//! "Install from VSIX" preview and by the extension-details page before
-//! an install is confirmed. Accepts a bare path string or a serialised
-//! URI object (`fsPath`/`path`).
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionGetManifest
+//!
+//! ## What this is
+//!
+//! Wire method `extensions:getManifest`: reads the full manifest out of a VSIX
+//! archive on disk with no install side effects, for the "Install from VSIX"
+//! preview and the extension-details page; accepts a bare path string or a
+//! serialised URI object (`fsPath`/`path`).
+//!
+//! ## What it refuses
+//!
+//! - A missing path: `"extensions:getManifest: missing VSIX path argument"`;
+//!   read failures: `"extensions:getManifest failed: …"`.
 
 use serde_json::Value;
 

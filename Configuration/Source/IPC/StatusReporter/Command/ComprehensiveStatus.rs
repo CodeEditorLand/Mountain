@@ -1,6 +1,15 @@
-//! `mountain_get_comprehensive_status` Tauri command -
-//! assembles a `ComprehensiveStatusReport::Struct` (basic
-//! status + performance metrics + health) in one call.
+//! # Mountain::IPC::StatusReporter::Command::ComprehensiveStatus
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_get_comprehensive_status`: assembles a
+//! `ComprehensiveStatusReport` (basic status + performance metrics + health +
+//! millisecond timestamp) in one call.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Reporter` state: `"StatusReporter not found in application
+//!   state"`; report read errors propagate as strings.
 
 use std::time::SystemTime;
 

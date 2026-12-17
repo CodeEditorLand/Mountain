@@ -1,7 +1,14 @@
-//! `workspaces:createUntitledWorkspace` IPC handler - writes an empty
-//! `.code-workspace` file into the app-data `.untitled-workspaces`
-//! directory and returns VS Code's `{ configPath, id }` workspace
-//! identifier shape.
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::CreateUntitledWorkSpace
+//!
+//! ## What this is
+//!
+//! Wire method `workspaces:createUntitledWorkspace`: writes an empty
+//! `.code-workspace` into the app-data `.untitled-workspaces` directory and
+//! returns VS Code's `{ configPath, id }` workspace identifier shape.
+//!
+//! ## What it refuses
+//!
+//! - App-data, mkdir or write failures: formatted error strings.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};

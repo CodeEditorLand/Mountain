@@ -1,9 +1,15 @@
-//! `extensions:getAll` - every scanned extension's raw
-//! manifest, no `ILocalExtension` reshape. Used by tooling /
-//! debug surfaces that want the full payload (extension
-//! activity log, marketplace UI, audit reports). Renderer
-//! consumers MUST go through `ExtensionsGetInstalled` for the
-//! workbench-shaped data.
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetAll
+//!
+//! ## What this is
+//!
+//! Wire method `extensions:getAll`: every scanned extension's raw manifest with
+//! no `ILocalExtension` reshape, for tooling/debug surfaces (activity log,
+//! marketplace UI, audit reports); renderer consumers must use
+//! `ExtensionsGetInstalled` for workbench-shaped data.
+//!
+//! ## What it refuses
+//!
+//! - Lookup failures: `"extensions:getAll failed: …"`.
 
 use std::sync::Arc;
 

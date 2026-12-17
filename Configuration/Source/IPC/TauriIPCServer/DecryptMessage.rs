@@ -1,5 +1,15 @@
-//! Verifies the HMAC and decrypts an AES-256-GCM encrypted IPC
-//! Message. Body of `SecureMessageChannel::decrypt_message`.
+//! # Mountain::IPC::TauriIPCServer::DecryptMessage
+//!
+//! ## What this is
+//!
+//! Body of `SecureMessageChannel::decrypt_message`: verifies the HMAC-SHA256
+//! tag, decrypts AES-256-GCM in place, strips the tag and deserialises the
+//! `TauriIPCMessage`.
+//!
+//! ## What it refuses
+//!
+//! - HMAC mismatch, non-12-byte nonce, AEAD failure or bad JSON: formatted
+//!   error strings.
 
 use ring::{
 	aead::{self, AES_256_GCM},

@@ -1,5 +1,14 @@
-//! Wire method `file:mkdir`. `create_dir_all` is recursive; matches the
-//! Electron default VS Code expects.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileMkdirNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:mkdir`: `create_dir_all` (recursive, matching the Electron
+//! default VS Code expects), then notifies Cocoon `$acceptDidCreateFiles` from
+//! a spawned task.
+//!
+//! ## What it refuses
+//!
+//! - Missing path or mkdir failures: `"Failed to mkdir: <path> (<error>)"`.
 
 use serde_json::{Value, json};
 

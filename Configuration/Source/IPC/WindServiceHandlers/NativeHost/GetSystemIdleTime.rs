@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:getSystemIdleTime`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleTime
 //!
-//! Queries CGEventSource for last keyboard/mouse event on macOS
-//! and returns the idle time in milliseconds.
+//! ## What this is
+//!
+//! Wire method `nativeHost:getSystemIdleTime`: on macOS queries CGEventSource
+//! for the last key-down and left-mouse-down, takes the minimum and returns
+//! idle time in milliseconds.
+//!
+//! ## What it refuses
+//!
+//! - Non-macOS hosts: returns `0`.
 
 use serde_json::{Value, json};
 

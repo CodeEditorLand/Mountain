@@ -1,5 +1,14 @@
-//! Registers a debug configuration provider (config resolver) for a debug
-//! type, recording its handle and owning sidecar in `ApplicationState`.
+//! # Mountain::Environment::DebugProvider::RegisterDebugConfigurationProvider
+//!
+//! ## What this is
+//!
+//! Registers a debug configuration provider (config resolver) for a debug type,
+//! recording its handle and owning sidecar in `ApplicationState`.
+//!
+//! ## What it refuses
+//!
+//! - Empty `DebugType`: `InvalidArgument`; duplicate/store failures:
+//!   `Common::Enum::Unknown`.
 
 use CommonLibrary::Error::Common;
 

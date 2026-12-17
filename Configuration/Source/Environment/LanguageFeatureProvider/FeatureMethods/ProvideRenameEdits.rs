@@ -1,5 +1,14 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideRenameEdits
+//!
+//! ## What this is
+//!
 //! Provides workspace edits for renaming a symbol by invoking the matching
-//! `Rename` provider in its owning sidecar.
+//! `Rename` provider in its owning sidecar with `[handle, tagged URI, position,
+//! new name]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

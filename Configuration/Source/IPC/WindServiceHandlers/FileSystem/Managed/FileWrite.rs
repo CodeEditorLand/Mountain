@@ -1,5 +1,13 @@
-//! Legacy wire method `file:write` (UTF-8 content). Routes via RunTime's
-//! `FileSystemWriter` trait. Not currently wired into dispatch.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileWrite
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:write` (UTF-8 content) through the run time's
+//! `FileSystemWriter` trait; not currently wired into dispatch.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or content, or write failures: error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

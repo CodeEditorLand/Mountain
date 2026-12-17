@@ -1,5 +1,14 @@
-//! Registers a debug adapter descriptor factory for a debug type, recording
-//! its handle and owning sidecar in `ApplicationState`.
+//! # Mountain::Environment::DebugProvider::RegisterDebugAdapterDescriptorFactory
+//!
+//! ## What this is
+//!
+//! Registers a debug adapter descriptor factory for a debug type, recording its
+//! handle and owning sidecar in `ApplicationState`.
+//!
+//! ## What it refuses
+//!
+//! - Empty `DebugType`: `InvalidArgument`; duplicate/store failures:
+//!   `Common::Enum::Unknown`.
 
 use CommonLibrary::Error::Common;
 

@@ -1,7 +1,15 @@
-//! Wire method: `cocoon:extensionHostMessage`.
-//! Relays binary extension-host protocol messages from Wind/Sky to Cocoon via
-//! gRPC GenericNotification. Fire-and-forget - the extension host protocol is
-//! fully async; Mountain does not await a reply.
+//! # Mountain::IPC::WindServiceHandlers::Cocoon::ExtensionHostMessage
+//!
+//! ## What this is
+//!
+//! Wire method `cocoon:extensionHostMessage`: relays binary extension-host
+//! protocol messages from Wind/Sky to Cocoon via gRPC `GenericNotification` as
+//! fire-and-forget (the protocol is fully async; no reply is awaited).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: forwarding runs on a spawned task and failures are
+//!   logged; always returns `null`.
 
 use serde_json::Value;
 use tauri::AppHandle;

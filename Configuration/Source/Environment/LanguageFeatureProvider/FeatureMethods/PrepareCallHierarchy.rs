@@ -1,7 +1,15 @@
-//! Prepares a call hierarchy - establishes the root `CallHierarchyItem` at
-//! the given document position via `$prepareCallHierarchyItems`. Extensions
-//! implement `prepareCallHierarchy(doc, pos, token)`. Without this step the
-//! incoming/outgoing calls views are always empty.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareCallHierarchy
+//!
+//! ## What this is
+//!
+//! Prepares a call hierarchy: establishes the root `CallHierarchyItem` at the
+//! given document position via `$prepareCallHierarchyItems` with `[handle,
+//! tagged URI, {Line, Character}]`; without this step the incoming/outgoing
+//! calls views stay empty.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{
 	Error::Common,

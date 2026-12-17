@@ -1,8 +1,14 @@
-//! `localGit:cancel(operationID)` - SIGTERM (Unix) or
-//! `taskkill /T /F` (Windows) the pid stashed for
-//! `OperationID`. Silent no-op when the id is unknown so
-//! late-arriving cancels for already-finished operations
-//! don't spam errors.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleCancel
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:cancel(operationID)`: sends SIGTERM (Unix) or
+//! `taskkill /T /F` (Windows) to the PID stashed for the operation.
+//!
+//! ## What it refuses
+//!
+//! - An unknown id: silent no-op so late cancels for finished operations do not
+//!   spam errors.
 
 use serde_json::Value;
 
