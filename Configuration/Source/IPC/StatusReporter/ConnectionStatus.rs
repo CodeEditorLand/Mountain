@@ -1,6 +1,13 @@
-//! Connectivity slice of `IPCStatusReport::Struct` - is the
-//! IPC server reachable, when did it last heartbeat, and how
-//! long has the current connection been alive.
+//! # Mountain::IPC::StatusReporter::ConnectionStatus
+//!
+//! ## What this is
+//!
+//! Connectivity slice of `IPCStatusReport::Struct`: whether the IPC server is
+//! reachable, last heartbeat and current connection duration.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

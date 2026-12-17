@@ -1,6 +1,14 @@
-//! Tauri command - generic shared-process service health probe.
-//! Hard-coded readiness map for the three currently-shipped services
-//! (storage / update / search); unknown services return `false`.
+//! # Mountain::Binary::IPC::HealthCommand::Process: shared-process probe
+//!
+//! ## What this is
+//!
+//! Tauri command `shared_process_service_health`: generic shared-process
+//! service health probe with a hard-coded readiness map for the three shipped
+//! services (`storage`/`update`/`search`).
+//!
+//! ## What it refuses
+//!
+//! - Unknown services: return `false`.
 
 #[tauri::command]
 pub async fn shared_process_service_health(

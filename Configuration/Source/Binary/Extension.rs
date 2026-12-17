@@ -1,9 +1,16 @@
-//! # Binary::Extension
+//! # Mountain::Binary::Extension: extension startup utilities
 //!
-//! Extension startup utilities called from `Binary::Main::AppLifecycle`.
-//! Configures extension scan paths and populates the initial extension
-//! registry before the workbench finishes loading.
+//! ## What this is
 //!
+//! Extension startup utilities called from `Binary::Main::AppLifecycle`:
+//! configuring scan paths and populating the initial extension registry before
+//! the workbench finishes loading; it declares `ScanPathConfigure` and
+//! `ExtensionPopulate` and holds no definition of its own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   scanning.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

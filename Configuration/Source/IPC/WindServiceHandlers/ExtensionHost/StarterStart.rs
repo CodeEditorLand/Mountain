@@ -1,6 +1,14 @@
-//! Wire method: `extensionHostStarter:start`.
-//! Returns Cocoon's real PID so debuggers attach to the correct Node.js
-//! process. Falls back to Mountain's PID only if Cocoon has not spawned yet.
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterStart
+//!
+//! ## What this is
+//!
+//! Wire method `extensionHostStarter:start`: returns Cocoon's real PID so
+//! debuggers attach to the correct Node.js process, falling back to Mountain's
+//! PID only if Cocoon has not spawned yet.
+//!
+//! ## What it refuses
+//!
+//! - Spawning: only reports the PID.
 
 use serde_json::{Value, json};
 
