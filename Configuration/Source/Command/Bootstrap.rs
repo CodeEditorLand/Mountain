@@ -504,7 +504,7 @@ fn CommandVSCodeOpen(
 		use tauri::Emitter;
 
 		let URIRaw = if Argument.is_array() {
-			M!(Valued(Argument, 0))
+			M!(Argument |> Key(0) |> Clone |> Null)
 		} else {
 			Argument.clone()
 		};
@@ -527,23 +527,14 @@ fn CommandVSCodeOpen(
 					None => {
 						match M!(Object |> Key("scheme") |> Texted) {
 							Some(Scheme) if !Scheme.is_empty() => {
-								let Authority = M!(Object
-									|> Key("authority")
-									|> Texted
-									|> Default);
+								let Authority = M!(Object |> Key("authority") |> Texted |> Or(""));
 
 								let Path =
-									M!(Object |> Key("path") |> Texted |> Default);
+									M!(Object |> Key("path") |> Texted |> Or(""));
 
-								let Query = M!(Object
-									|> Key("query")
-									|> Texted
-									|> Default);
+								let Query = M!(Object |> Key("query") |> Texted |> Or(""));
 
-								let Fragment = M!(Object
-									|> Key("fragment")
-									|> Texted
-									|> Default);
+								let Fragment = M!(Object |> Key("fragment") |> Texted |> Or(""));
 
 								let mut Out = format!(
 									"{}://{}{}",
