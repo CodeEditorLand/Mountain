@@ -62,8 +62,9 @@ pub(super) fn SettleRegistries(
 
 	let Dir = Generated();
 
-	let Passes = ::Build::Emit::Settle_Registries(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	let Passes =
+		::Build::Emit::Settle_Registries(Directives, Knowledge, Some(&Dir))
+			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	println!("Generated registries settled in {Passes} pass(es)");
 

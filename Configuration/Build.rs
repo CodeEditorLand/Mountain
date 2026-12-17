@@ -72,8 +72,13 @@ use Model::{
 	VerifyProtocolAuthority,
 };
 use Registry::{
-	EmitCommandRegistry, EmitConditionRegistry, EmitEventRegistry,
-	EmitMinedRegistry, EmitRouteRegistration, EmitTerminals, SettleRegistries,
+	EmitCommandRegistry,
+	EmitConditionRegistry,
+	EmitEventRegistry,
+	EmitMinedRegistry,
+	EmitRouteRegistration,
+	EmitTerminals,
+	SettleRegistries,
 };
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 

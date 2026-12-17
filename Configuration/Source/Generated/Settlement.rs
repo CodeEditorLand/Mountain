@@ -3,7 +3,7 @@
 Table! {
 	Table = Settlement,
 	Tuple = (&str, usize, &str),
-	Digest = "897c7e7c2a1558d303647a88c2f81a0e4b104c16f53bc5e914deabd944c8ecce",
+	Digest = "49706e27846b319a1dc6044efa3e27670ccab5334a41b884bf28b4874034bc74",
 	Lookup = None,
 	Rows = [
 		("Services.rs", 825usize, "68a4de6ef7dcefcbb6b5a9866607dbf04813cbe3ef879953c97acddcf80e4bdb"),
@@ -16,5 +16,8 @@ Table! {
 		("Hosts.rs", 4usize, "4ab9c2f6cf2f407c9d2abfd2d879f78bb70ff80d13b0e535a33360786b32a4ef"),
 		("HostEntries.rs", 42usize, "9437e3c9fdef6850585a85e96c38f612653fa5d67a3496b1d2cbf53b1f359433"),
 		("Capabilities.rs", 236usize, "23d76d974e29404c385273bfe193030bbecb1ea6c13faaa6b302f7c7c80ff6ab"),
+		("Extensions.rs", 96usize, "24dc1327f6a647c32d9d6380950f5d1de544c0e2114ae02d7470a3330033b9a3"),
+		("Keybindings.rs", 177usize, "88ddcaece7361268437b57c2388a7595449dcb5c3d648de23d1cc341f699cb50"),
+		("Requirements.rs", 40usize, "4e79eb8b61231c684575d18ff457783f8983bf13f3bac0754aab08d0bb7e8fe0"),
 	],
 }

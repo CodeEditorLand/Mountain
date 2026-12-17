@@ -30,8 +30,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A handwritten list: every row comes from the store; an absent store
-//!   emits an empty store.
+//! - A handwritten list: every row comes from the store; an absent store emits
+//!   an empty store.
 //! - A row whose `Digest` does not match the folded rows: the settlement loop
 //!   fails with the file and the mismatch.
 
@@ -41,11 +41,16 @@
 /// expands the rows into `TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the
 /// lookup selected by `Lookup` (`Known` / `Find` / `For` / `None`).
 macro_rules! Table {
+
 	(
 		Table = $Table:ident,
+
 		Tuple = $Tuple:ty,
+
 		Digest = $Digest:literal,
+
 		Lookup = $Lookup:ident,
+
 		Rows = [ $( ( $($Cell:expr),+ ) ),* $(,)? ] $(,)?
 	) => {
 		pub const TABLE:&str = stringify!($Table);
@@ -86,8 +91,14 @@ macro_rules! Table_Lookup {
 	(For) => {
 		pub fn For(
 			Command:&str,
-		) -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str, &'static str)>
-		{
+		) -> impl Iterator<
+			Item = &'static (
+				&'static str,
+				&'static str,
+				&'static str,
+				&'static str,
+			),
+		> {
 			ALL.iter().filter(move |Each| Each.0 == Command)
 		}
 	};
@@ -96,97 +107,125 @@ macro_rules! Table_Lookup {
 }
 
 pub mod Services {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Services.rs");
 }
 
 pub mod Boundaries {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Boundaries.rs");
 }
 
 pub mod Channels {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Channels.rs");
 }
 
 pub mod Proxies {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Proxies.rs");
 }
 
 pub mod ExtensionPoints {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/ExtensionPoints.rs");
 }
 
 pub mod StateFamilies {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/StateFamilies.rs");
 }
 
 pub mod Menus {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Menus.rs");
 }
 
 pub mod Settlement {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Settlement.rs");
 }
 
 pub mod Hosts {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Hosts.rs");
 }
 
 pub mod HostEntries {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/HostEntries.rs");
 }
 
 pub mod Capabilities {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Capabilities.rs");
 }
 
 pub mod Events {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Events.rs");
 }
 
 pub mod Conditions {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Conditions.rs");
 }
 
 pub mod Extensions {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Extensions.rs");
 }
 
 pub mod Keybindings {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Keybindings.rs");
 }
 
 pub mod Mined {
+
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Mined.rs");
+}
+
+pub mod Requirements {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Requirements.rs");
+}
+
+pub mod Hooks {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Hooks.rs");
 }
