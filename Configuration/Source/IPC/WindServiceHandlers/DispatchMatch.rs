@@ -222,7 +222,7 @@ fn cocoon_payload(args:Vec<Value>) -> Value {
 	match args.len() {
 		0 => Value::Null,
 
-		1 => args.into_iter().next().unwrap(),
+		1 => args.into_iter().next().unwrap_or(Value::Null),
 
 		_ => Value::Array(args),
 	}
