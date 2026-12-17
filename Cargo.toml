@@ -23,6 +23,7 @@ FactoryMacro = { workspace = true }
 
 Backplane = { workspace = true }
 Materia = { workspace = true }
+LandRail = { workspace = true }
 
 Store = { workspace = true }
 StoreNotice = { workspace = true }

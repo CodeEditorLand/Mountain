@@ -148,6 +148,7 @@ macro_rules! TraceStep {
 ///
 /// `Result<(), Box<dyn std::error::Error>>` - Ok on success, Err on critical
 /// failure
+#[LandRail::gated]
 pub fn AppLifecycleSetup(
 	app:&mut tauri::App,
 
@@ -204,16 +205,16 @@ pub fn AppLifecycleSetup(
 	);
 
 	// This binary carries Sky, so the workbench bridge is composed in.
-	// `land_cap_command_relay` decides whether the port exists at all: in a
+	// `Capability/CommandRelay` decides whether the port exists at all: in a
 	// headless build this argument is `()` and no relay code, trait or
 	// `sky://` string is compiled. See `Command::Composition`.
-	#[cfg(land_cap_command_relay)]
+	#[LandRail::when("Capability/CommandRelay")]
 	let Relay:crate::Command::Composition::Relay =
 		Some(Arc::new(crate::Command::Relay::SkyCommandRelay::New(
 			app_handle_for_setup.clone(),
 		)));
 
-	#[cfg(not(land_cap_command_relay))]
+	#[LandRail::unless("Capability/CommandRelay")]
 	let Relay:crate::Command::Composition::Relay = ();
 
 	match CommandRegister(&app_handle_for_setup, &app_state, Relay) {

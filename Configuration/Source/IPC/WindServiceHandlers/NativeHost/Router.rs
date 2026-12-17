@@ -15,6 +15,7 @@ use crate::{
 
 /// Routes nativeHost commands. Returns `Some(result)` for handled commands,
 /// `None` otherwise.
+#[LandRail::gated]
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -94,14 +95,14 @@ pub(crate) async fn route(
 			Some(Ok(json!(false)))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:isFullScreen" => {
 			dev_log!("window", "nativeHost:isFullScreen");
 
 			Some(NativeHost::IsFullscreen::Fn(ApplicationHandle).await)
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:isMaximized" => {
 			dev_log!("window", "nativeHost:isMaximized");
 
@@ -120,7 +121,7 @@ pub(crate) async fn route(
 			Some(Ok(json!({ "x": 0, "y": 0 })))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:getWindows" => Some(NativeHost::GetWindows::Fn(RunTime).await),
 
 		"nativeHost:getWindowCount" => Some(Ok(json!(1))),
@@ -139,32 +140,32 @@ pub(crate) async fn route(
 		},
 
 		// ── Window control (AppHandle-managed) ──────────────────────────
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:focusWindow" => {
 			Some(NativeHost::FocusWindow::Fn(&ApplicationHandle, command))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:maximizeWindow" => {
 			Some(NativeHost::MaximizeWindow::Fn(&ApplicationHandle, command))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:unmaximizeWindow" => {
 			Some(NativeHost::UnmaximizeWindow::Fn(&ApplicationHandle, command))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:minimizeWindow" => {
 			Some(NativeHost::MinimizeWindow::Fn(&ApplicationHandle, command))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:toggleFullScreen" => {
 			Some(NativeHost::ToggleFullScreen::Fn(&ApplicationHandle, command))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:onDidChangeMaximizeState" => {
 			Some(NativeHost::OnDidChangeMaximizeState::Fn(
 				&ApplicationHandle,
@@ -172,12 +173,12 @@ pub(crate) async fn route(
 			))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:closeWindow" => {
 			Some(NativeHost::CloseWindow::Fn(&ApplicationHandle, command))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:setWindowAlwaysOnTop" => {
 			Some(NativeHost::SetWindowAlwaysOnTop::Fn(
 				&ApplicationHandle,
@@ -186,7 +187,7 @@ pub(crate) async fn route(
 			))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:toggleWindowAlwaysOnTop" => {
 			Some(NativeHost::ToggleWindowAlwaysOnTop::Fn(
 				&ApplicationHandle,
@@ -194,7 +195,7 @@ pub(crate) async fn route(
 			))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:setRepresentedFilename" => {
 			Some(NativeHost::SetRepresentedFilename::Fn(
 				&ApplicationHandle,
@@ -203,7 +204,7 @@ pub(crate) async fn route(
 			))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:setTitle" => {
 			Some(NativeHost::SetTitle::Fn(
 				&ApplicationHandle,
@@ -212,7 +213,7 @@ pub(crate) async fn route(
 			))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:setDocumentEdited" => {
 			Some(NativeHost::SetDocumentEdited::Fn(
 				&ApplicationHandle,
@@ -220,12 +221,12 @@ pub(crate) async fn route(
 			))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:setMinimumSize" => {
 			Some(NativeHost::SetMinimumSize::Fn(&ApplicationHandle, &Arguments))
 		},
 
-		#[cfg(land_cap_window)]
+		#[LandRail::when("Capability/Window")]
 		"nativeHost:positionWindow" => {
 			Some(NativeHost::PositionWindow::Fn(&ApplicationHandle, &Arguments))
 		},
@@ -421,7 +422,7 @@ pub(crate) async fn route(
 		},
 
 		// ── Window capability compiled out ──────────────────────────────
-		#[cfg(not(land_cap_window))]
+		#[LandRail::unless("Capability/Window")]
 		"nativeHost:focusWindow"
 		| "nativeHost:closeWindow"
 		| "nativeHost:maximizeWindow"

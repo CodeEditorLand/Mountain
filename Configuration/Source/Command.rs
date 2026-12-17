@@ -16,7 +16,7 @@ pub mod Composition;
 ///
 /// Compiled only where the composition provides `CommandRelay`: in a headless
 /// build the module, its trait, its impl and its `sky://` strings do not exist.
-#[cfg(land_cap_command_relay)]
+#[LandRail::when("Capability/CommandRelay")]
 pub mod Relay;
 
 /// Keybinding module.

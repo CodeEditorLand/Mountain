@@ -591,6 +591,7 @@ pub fn Fn() {
 		let Some(ServerPort) = SelectPort() else {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] [Localhost] No free port available"
 			);
 
@@ -1148,7 +1149,9 @@ pub fn Fn() {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] [Tauri] Failed to build application: {}",
+
 					Error
 				);
 

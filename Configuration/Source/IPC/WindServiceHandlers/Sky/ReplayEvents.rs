@@ -30,6 +30,7 @@ use crate::{
 /// Output panel.
 const OUTPUT_REPLAY_MAX_LINES:usize = 200;
 
+#[LandRail::gated]
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -254,7 +255,7 @@ pub async fn Fn(
 				// knows them, so replaying them back as extension
 				// commands would duplicate the catalogue it just
 				// registered.
-				#[cfg(land_cap_command_relay)]
+				#[LandRail::when("Capability/CommandRelay")]
 				CommandHandler::Relay(_) => {
 					return std::ops::ControlFlow::Continue(());
 				},

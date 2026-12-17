@@ -3,8 +3,9 @@
 //! One `pub async fn Fn` per file. This mod.rs only declares sub-modules.
 //!
 //! The window family is compiled only when the `Window` capability is on
-//! (`land_cap_window`, emitted from the store's `Capability`/`Subscription`
-//! rows). The router answers a refusal for those commands when it is off.
+//! (`#[LandRail::when("Capability/Window")]`, emitted from the store's
+//! `Capability`/`Subscription` rows). The router answers a refusal for those
+//! commands when it is off.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -27,14 +28,14 @@ pub mod ClipboardWriteFindText;
 
 pub mod ClipboardWriteText;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod CloseWindow;
 
 pub mod Exit;
 
 pub mod FindFreePort;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod FocusWindow;
 
 pub mod GetColorScheme;
@@ -47,17 +48,17 @@ pub mod GetSystemIdleTime;
 
 pub mod GetWebSocketConfig;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod GetWindows;
 
 pub mod HasWSLFeatureInstalled;
 
 pub mod InstallShellCommand;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod IsFullscreen;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod IsMaximized;
 
 pub mod IsPortFree;
@@ -66,15 +67,15 @@ pub mod IsRunningUnderARM64Translation;
 
 pub mod KillProcess;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod MaximizeWindow;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod MinimizeWindow;
 
 pub mod MoveItemToTrash;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod OnDidChangeMaximizeState;
 
 pub mod OpenDevTools;
@@ -87,7 +88,7 @@ pub mod OSStatistics;
 
 pub mod PickFolder;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod PositionWindow;
 
 pub mod Quit;
@@ -100,19 +101,19 @@ pub mod ResolveProxy;
 
 pub mod Router;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod SetDocumentEdited;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod SetMinimumSize;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod SetRepresentedFilename;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod SetTitle;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod SetWindowAlwaysOnTop;
 
 pub mod ShowItemInFolder;
@@ -129,13 +130,13 @@ pub mod StartPowerSaveBlocker;
 
 pub mod ToggleDevTools;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod ToggleFullScreen;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod ToggleWindowAlwaysOnTop;
 
 pub mod UninstallShellCommand;
 
-#[cfg(land_cap_window)]
+#[LandRail::when("Capability/Window")]
 pub mod UnmaximizeWindow;

@@ -34,9 +34,9 @@ pub mod TextfileSave;
 
 pub mod TextfileWrite;
 
-#[cfg(land_cap_document_service)]
+#[LandRail::when("Capability/DocumentService")]
 pub mod ModelRouter;
 
-#[cfg(not(land_cap_document_service))]
+#[LandRail::unless("Capability/DocumentService")]
 #[path = "Model/ModelRouterOff.rs"]
 pub mod ModelRouter;

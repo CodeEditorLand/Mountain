@@ -1294,29 +1294,28 @@ pub async fn mountain_ipc_invoke(
 
 				// Parse the URI into its components so VS Code can
 				// reconstruct the URI object without
-				// undefined fields.
-				let Parsed = match URIStr.parse::<url::Url>() {
-					Ok(Parsed) => Parsed,
-
-					Err(_) => {
-						match url::Url::parse("file:///") {
-							Ok(Fallback) => Fallback,
-
-							Err(_) => {
-								return Err(format!("invalid URI: {}", URIStr));
-							},
-						}
+				// undefined fields. A malformed URI falls back to the
+				// empty file URI; only a literal that cannot parse at all
+				// is refused.
+				match URIStr
+					.parse::<url::Url>()
+					.or_else(|_| url::Url::parse("file:///"))
+				{
+					Ok(Parsed) => {
+						Ok(serde_json::json!({
+							"scheme": Parsed.scheme(),
+							"authority": Parsed.authority(),
+							"path": Parsed.path(),
+							"query": Parsed.query().unwrap_or(""),
+							"fragment": Parsed.fragment().unwrap_or(""),
+							"uri": URIStr,
+						}))
 					},
-				};
 
-				Ok(serde_json::json!({
-					"scheme": Parsed.scheme(),
-					"authority": Parsed.authority(),
-					"path": Parsed.path(),
-					"query": Parsed.query().unwrap_or(""),
-					"fragment": Parsed.fragment().unwrap_or(""),
-					"uri": URIStr,
-				}))
+					Err(Why) => {
+						Err(format!("invalid URI: {} ({})", URIStr, Why))
+					},
+				}
 			},
 
 			// Native host commands

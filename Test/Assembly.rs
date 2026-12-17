@@ -1,4 +1,5 @@
-//! Tests for `Mountain::Assembly` (the Mountain Element's `Materia::Assembly` declaration).
+//! Tests for `Mountain::Assembly` (the Mountain Element's `Materia::Assembly`
+//! declaration).
 //!
 //! `Assembly::Graph` must fold and validate, and the declaration must pass
 //! `Check` with every material carrying an address.
@@ -16,7 +17,8 @@ use Mountain::Assembly;
 
 #[test]
 fn Assembly_Graph_Validates() {
-	let Graph = Assembly::Graph().expect("the Mountain graph folds and validates");
+	let Graph =
+		Assembly::Graph().expect("the Mountain graph folds and validates");
 
 	assert!(!Graph.Nodes.is_empty());
 

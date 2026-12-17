@@ -1,9 +1,9 @@
 //! Model + textFile command router when `DocumentService` is compiled out.
 //!
 //! The handlers and their command names are behind
-//! `#[cfg(land_cap_document_service)]`; this module is the fallback: every
-//! document command is refused by name rather than disappearing into a silent
-//! `Ok(Value::Null)`.
+//! `#[LandRail::when("Capability/DocumentService")]`; this module is the
+//! fallback: every document command is refused by name rather than disappearing
+//! into a silent `Ok(Value::Null)`.
 
 use std::sync::Arc;
 

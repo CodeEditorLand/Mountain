@@ -8,7 +8,7 @@
 //!
 //! ## Why it exists
 //!
-//! `land_cap_command_relay` decides whether `Command::Relay` exists at all.
+//! `Capability/CommandRelay` decides whether `Command::Relay` exists at all.
 //! Registration still takes a relay argument in every composition; without the
 //! capability that argument is `()`, and nothing behind it - no trait, no
 //! impl, no `sky://` string - is compiled.
@@ -19,9 +19,9 @@
 //! the type says which without a runtime `Option`.
 
 /// The composition's UI-side command bridge, or `()` where none is composed.
-#[cfg(land_cap_command_relay)]
+#[LandRail::when("Capability/CommandRelay")]
 pub type Relay = Option<std::sync::Arc<dyn super::Relay::CommandRelay>>;
 
 /// The composition's UI-side command bridge, or `()` where none is composed.
-#[cfg(not(land_cap_command_relay))]
+#[LandRail::unless("Capability/CommandRelay")]
 pub type Relay = ();
