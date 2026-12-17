@@ -55,7 +55,7 @@ pub async fn Fn(
 	let mut Matches:Vec<TextMatch> = Vec::new();
 
 	for FileMatch in
-		M!(Results |> Listed |> Map(|A| A.as_slice()) |> Default)
+		M!(Results |> Arrayed |> Map(|A| A.as_slice()) |> Default)
 	{
 		let Resource = M!(Texted(FileMatch, "resource", ""));
 
