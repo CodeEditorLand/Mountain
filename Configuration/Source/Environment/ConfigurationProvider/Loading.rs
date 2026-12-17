@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Configuration loading, caching and merging: `read_and_parse_configuration_file`
+//! Configuration loading, caching and merging: `ReadAndParseConfigurationFile`
 //! (250 ms TTL parse cache), `initialize_and_merge_configurations` (Default →
-//! User → Workspace deep merge), `collect_default_configurations` (extension
+//! User → Workspace deep merge), `CollectDefaultConfigurations` (extension
 //! `contributes.configuration` defaults) and `ClearSettingsFileCache`
 //! (invalidated by `UpdateValue` after every write).
 //!
@@ -80,7 +80,7 @@ pub(crate) fn ClearSettingsFileCache() {
 }
 
 /// An internal helper to read and parse a single JSON configuration file.
-pub(super) async fn read_and_parse_configuration_file(
+pub(super) async fn ReadAndParseConfigurationFile(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	path:&Option<PathBuf>,
@@ -148,7 +148,7 @@ pub async fn Fn(
 	);
 
 	let default_config =
-		collect_default_configurations(&environment.ApplicationState)?;
+		CollectDefaultConfigurations(&environment.ApplicationState)?;
 
 	let user_settings_path = environment
 		.ApplicationHandle
@@ -165,10 +165,10 @@ pub async fn Fn(
 		.clone();
 
 	let user_config =
-		read_and_parse_configuration_file(environment, &user_settings_path)
+		ReadAndParseConfigurationFile(environment, &user_settings_path)
 			.await?;
 
-	let workspace_config = read_and_parse_configuration_file(
+	let workspace_config = ReadAndParseConfigurationFile(
 		environment,
 		&workspace_settings_path,
 	)
@@ -299,9 +299,9 @@ pub async fn Fn(
 /// array of objects (older multi-section schema), so we walk both
 /// shapes and recursively dive into `properties`. The dotted key
 /// (`git.enabled`) is split into a nested map shape so callers using
-/// `inspect_configuration_value`'s `path.split('.').try_fold(...)`
+/// `InspectConfigurationValue`'s `path.split('.').try_fold(...)`
 /// land on the right node.
-pub(super) fn collect_default_configurations(
+pub(super) fn CollectDefaultConfigurations(
 	application_state:&crate::ApplicationState::State::ApplicationState::ApplicationState,
 ) -> Result<Value, Common::Enum> {
 	let mut default_config = Map::new();
@@ -357,7 +357,7 @@ pub(super) fn collect_default_configurations(
 
 /// Insert a value into `target` at the dotted path `git.enabled`,
 /// creating intermediate object nodes as needed. Mirrors
-/// `inspect_configuration_value`'s `try_fold` traversal so a lookup
+/// `InspectConfigurationValue`'s `try_fold` traversal so a lookup
 /// for `git.enabled` finds `target["git"]["enabled"]`.
 fn InsertDottedDefault(
 	target:&mut Map<String, Value>,

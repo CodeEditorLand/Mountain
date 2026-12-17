@@ -2,11 +2,11 @@
 //!
 //! ## What this is
 //!
-//! Webview message passing for `MountainEnvironment`: `post_message_to_webview_impl`
+//! Webview message passing for `MountainEnvironment`: `PostMessageToWebviewImpl`
 //! emits a `WebviewMessage` (`request`, source `host`) on `WebviewPostMessage`
-//! and returns `true`/`false`; `setup_webview_message_listener_impl` listens for
+//! and returns `true`/`false`; `SetupWebviewMessageListenerImpl` listens for
 //! `webview-message` and forwards `{handle, message}` to Cocoon as
-//! `webview.message`; `remove_webview_message_listener_impl` only logs.
+//! `webview.message`; `RemoveWebviewMessageListenerImpl` only logs.
 //!
 //! ## What it refuses
 //!
@@ -46,7 +46,7 @@ struct WebviewMessageContext {
 }
 
 /// Messaging operations implementation for MountainEnvironment
-pub(super) async fn post_message_to_webview_impl(
+pub(super) async fn PostMessageToWebviewImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
@@ -113,7 +113,7 @@ pub(super) async fn post_message_to_webview_impl(
 /// on the webview window. We forward it to Cocoon via
 /// `SendNotificationToSideCar("cocoon-main", "webview.message", {handle,
 /// message})` so the extension host's `onDidReceiveMessage` subscriber fires.
-pub(super) async fn setup_webview_message_listener_impl(
+pub(super) async fn SetupWebviewMessageListenerImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
@@ -192,7 +192,7 @@ pub(super) async fn setup_webview_message_listener_impl(
 /// Tauri's `listen` returns an unlisten closure; for simplicity we rely
 /// on the webview window being destroyed (which drops all its listeners)
 /// rather than storing the handle. Future work: store in a global map.
-pub(super) async fn remove_webview_message_listener_impl(
+pub(super) async fn RemoveWebviewMessageListenerImpl(
 	_env:&MountainEnvironment,
 
 	handle:&str,

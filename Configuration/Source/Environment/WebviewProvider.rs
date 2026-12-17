@@ -71,7 +71,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		content_options_value:Value,
 	) -> Result<String, Common::Enum> {
-		Lifecycle::create_webview_panel_impl(
+		Lifecycle::CreateWebviewPanelImpl(
 			self,
 			extension_data_value,
 			view_type,
@@ -89,7 +89,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		handle:String,
 	) -> Result<(), Common::Enum> {
-		Lifecycle::dispose_webview_panel_impl(self, handle).await
+		Lifecycle::DisposeWebviewPanelImpl(self, handle).await
 	}
 
 	/// Reveals (shows and focuses) a Webview panel.
@@ -100,7 +100,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		_show_options_value:Value,
 	) -> Result<(), Common::Enum> {
-		Lifecycle::reveal_webview_panel_impl(self, handle, _show_options_value)
+		Lifecycle::RevealWebviewPanelImpl(self, handle, _show_options_value)
 			.await
 	}
 
@@ -112,7 +112,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		options_value:Value,
 	) -> Result<(), Common::Enum> {
-		Configuration::set_webview_options_impl(self, handle, options_value)
+		Configuration::SetWebviewOptionsImpl(self, handle, options_value)
 			.await
 	}
 
@@ -124,7 +124,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		html:String,
 	) -> Result<(), Common::Enum> {
-		Configuration::set_webview_html_impl(self, handle, html).await
+		Configuration::SetWebviewHTMLImpl(self, handle, html).await
 	}
 
 	/// Posts a message to a Webview with proper error handling.
@@ -135,6 +135,6 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		message:Value,
 	) -> Result<bool, Common::Enum> {
-		Messaging::post_message_to_webview_impl(self, handle, message).await
+		Messaging::PostMessageToWebviewImpl(self, handle, message).await
 	}
 }

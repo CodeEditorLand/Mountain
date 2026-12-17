@@ -37,7 +37,7 @@ use crate::{
 };
 
 /// Updates a configuration value in the appropriate `settings.json` file.
-pub(super) async fn update_configuration_value(
+pub(super) async fn UpdateConfigurationValue(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:String,

@@ -22,7 +22,7 @@ use tauri::Manager;
 use crate::{Environment::Utility, dev_log};
 
 /// Inspects a configuration key to get its value from all relevant scopes.
-pub(super) async fn inspect_configuration_value(
+pub(super) async fn InspectConfigurationValue(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	key:String,
@@ -46,17 +46,17 @@ pub(super) async fn inspect_configuration_value(
 		.clone();
 
 	// Read each configuration layer individually.
-	let default_config = super::Loading::collect_default_configurations(
+	let default_config = super::Loading::CollectDefaultConfigurations(
 		&environment.ApplicationState,
 	)?;
 
-	let user_config = super::Loading::read_and_parse_configuration_file(
+	let user_config = super::Loading::ReadAndParseConfigurationFile(
 		environment,
 		&user_settings_path,
 	)
 	.await?;
 
-	let workspace_config = super::Loading::read_and_parse_configuration_file(
+	let workspace_config = super::Loading::ReadAndParseConfigurationFile(
 		environment,
 		&workspace_settings_path,
 	)

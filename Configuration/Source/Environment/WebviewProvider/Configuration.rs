@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Webview configuration operations for `MountainEnvironment`:
-//! `set_webview_options_impl` applies the `title` option to the webview window
-//! and state then emits `WebviewOptionsChanged`; `set_webview_html_impl` emits
+//! `SetWebviewOptionsImpl` applies the `title` option to the webview window
+//! and state then emits `WebviewOptionsChanged`; `SetWebviewHTMLImpl` emits
 //! `WebviewSetHTML`.
 //!
 //! ## What it refuses
@@ -23,7 +23,7 @@ use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
 /// Configuration operations implementation for MountainEnvironment
-pub(super) async fn set_webview_options_impl(
+pub(super) async fn SetWebviewOptionsImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
@@ -106,7 +106,7 @@ pub(super) async fn set_webview_options_impl(
 }
 
 /// Sets the HTML content of a Webview.
-pub(super) async fn set_webview_html_impl(
+pub(super) async fn SetWebviewHTMLImpl(
 	env:&MountainEnvironment,
 
 	handle:String,

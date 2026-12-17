@@ -49,7 +49,7 @@ impl Configuration::Provider::Trait
 
 		Overrides:Overrides::Struct,
 	) -> Result<serde_json::Value, Common::Enum> {
-		GetValue::get_configuration_value(self, Section, Overrides).await
+		GetValue::GetConfigurationValue(self, Section, Overrides).await
 	}
 
 	async fn UpdateConfigurationValue(
@@ -65,7 +65,7 @@ impl Configuration::Provider::Trait
 
 		ScopeToLanguage:Option<bool>,
 	) -> Result<(), Common::Enum> {
-		UpdateValue::update_configuration_value(
+		UpdateValue::UpdateConfigurationValue(
 			self,
 			Key,
 			Value,
@@ -88,6 +88,6 @@ impl Configuration::Inspector::Trait
 
 		Overrides:Overrides::Struct,
 	) -> Result<Option<InspectResult::Struct>, Common::Enum> {
-		InspectValue::inspect_configuration_value(self, Key, Overrides).await
+		InspectValue::InspectConfigurationValue(self, Key, Overrides).await
 	}
 }

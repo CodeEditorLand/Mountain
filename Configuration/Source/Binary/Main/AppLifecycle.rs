@@ -728,7 +728,7 @@ pub fn AppLifecycleSetup(
 			async {
 				// [Config] [Re-merge] - now that ScannedExtensions is
 				// populated, run the merge a second time so
-				// `collect_default_configurations`
+				// `CollectDefaultConfigurations`
 				// can walk extension manifests and seed `git.enabled = true`,
 				// `git.path = null`, `git.autoRepositoryDetection = true`, plus
 				// every other `contributes.configuration.properties[*].default`

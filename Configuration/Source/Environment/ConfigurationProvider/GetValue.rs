@@ -24,7 +24,7 @@ use crate::dev_log;
 /// When `overrides.OverrideIdentifier` is set, language-scoped values
 /// from `[<language>]` blocks in settings.json take precedence over base
 /// values.
-pub(super) async fn get_configuration_value(
+pub(super) async fn GetConfigurationValue(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	section:Option<String>,

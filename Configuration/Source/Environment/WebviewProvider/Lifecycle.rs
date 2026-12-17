@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Webview panel lifecycle for `MountainEnvironment`: `create_webview_panel_impl`
+//! Webview panel lifecycle for `MountainEnvironment`: `CreateWebviewPanelImpl`
 //! mints a UUID handle, stores the `WebviewStateDTO`, builds a Tauri window at
 //! the localhost `WebviewHost` URL with an initial-state script, installs the
 //! message listener and emits `WebviewCreated`; dispose closes/removes/emits;
@@ -22,7 +22,7 @@ use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::{ApplicationState::DTO::WebviewStateDTO::WebviewStateDTO, dev_log};
 
 /// Lifecycle operations implementation for MountainEnvironment
-pub(super) async fn create_webview_panel_impl(
+pub(super) async fn CreateWebviewPanelImpl(
 	env:&MountainEnvironment,
 
 	extension_data_value:Value,
@@ -136,7 +136,7 @@ pub(super) async fn create_webview_panel_impl(
 	})?;
 
 	// Setup message listener for this Webview
-	crate::Environment::WebviewProvider::Messaging::setup_webview_message_listener_impl(env, handle.clone()).await?;
+	crate::Environment::WebviewProvider::Messaging::SetupWebviewMessageListenerImpl(env, handle.clone()).await?;
 
 	// Notify frontend about Webview creation
 	env.ApplicationHandle
@@ -153,7 +153,7 @@ pub(super) async fn create_webview_panel_impl(
 }
 
 /// Disposes a Webview panel and cleans up all associated resources.
-pub(super) async fn dispose_webview_panel_impl(
+pub(super) async fn DisposeWebviewPanelImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
@@ -165,7 +165,7 @@ pub(super) async fn dispose_webview_panel_impl(
 	);
 
 	// Remove message listener
-	let _ = crate::Environment::WebviewProvider::Messaging::remove_webview_message_listener_impl(env, &handle).await;
+	let _ = crate::Environment::WebviewProvider::Messaging::RemoveWebviewMessageListenerImpl(env, &handle).await;
 
 	// Close the window
 	match env.ApplicationHandle.get_webview_window(&handle) {
@@ -209,7 +209,7 @@ pub(super) async fn dispose_webview_panel_impl(
 }
 
 /// Reveals (shows and focuses) a Webview panel.
-pub(super) async fn reveal_webview_panel_impl(
+pub(super) async fn RevealWebviewPanelImpl(
 	env:&MountainEnvironment,
 
 	handle:String,
