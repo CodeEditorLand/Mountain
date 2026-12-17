@@ -160,3 +160,15 @@ pub mod Capabilities {
 
 	include!("Generated/Capabilities.rs");
 }
+
+pub mod Events {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Events.rs");
+}
+
+pub mod Conditions {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Conditions.rs");
+}

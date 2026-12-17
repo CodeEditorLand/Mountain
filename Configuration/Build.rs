@@ -72,7 +72,8 @@ use Model::{
 	VerifyProtocolAuthority,
 };
 use Registry::{
-	EmitCommandRegistry, EmitRouteRegistration, EmitTerminals, SettleRegistries,
+	EmitCommandRegistry, EmitConditionRegistry, EmitEventRegistry,
+	EmitRouteRegistration, EmitTerminals, SettleRegistries,
 };
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
@@ -108,6 +109,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	EmitRouteRegistration(&mut Directives)?;
 
 	EmitTerminals(&mut Directives)?;
+
+	EmitEventRegistry(&mut Directives)?;
+
+	EmitConditionRegistry(&mut Directives)?;
 
 	SettleRegistries(&mut Directives)?;
 
