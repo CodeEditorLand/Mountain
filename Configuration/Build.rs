@@ -69,6 +69,7 @@ use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
 fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 	Store::Emit::Out(File, Text)
+		.map(|_| ())
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
