@@ -365,13 +365,12 @@ pub async fn Fn(
 		Route::FindFiles => {
 			use CommonLibrary::{Workspace, Workspace::Provider::Trait as _};
 
-			let Include = M!(
-				Params
-					|> Key("pattern")
-					|> Clone
-					|> Or_Else(|| M!(Params |> Key("include") |> Clone))
-					|> Or(serde_json::Value::String("**".into()))
-			);
+			let Include = M!(Alias_Valued(
+				Params,
+				"pattern",
+				"include",
+				serde_json::Value::String("**".into())
+			));
 
 			let Exclude = M!(
 				Params
@@ -383,9 +382,9 @@ pub async fn Fn(
 			let MaxResults =
 				M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize));
 
-			let UseIgnoreFiles = M!(Flagged(Params, "useIgnoreFiles", true));
+			let UseIgnoreFiles = M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true));
 
-			let FollowSymlinks = M!(Flagged(Params, "followSymlinks", false));
+			let FollowSymlinks = M!(Params |> Key("followSymlinks") |> Flagged |> Or(false));
 
 			match Environment
 				.FindFilesInWorkSpace(
@@ -426,16 +425,16 @@ pub async fn Fn(
 				Some(V) if V.is_string() => {
 					json!({
 						"pattern": V.as_str().unwrap_or(""),
-						"isRegExp": M!(Flagged(Params, "isRegExp", false)),
-						"isCaseSensitive": M!(Flagged(Params, "isCaseSensitive", false)),
-						"isWordMatch": M!(Flagged(Params, "isWordMatch", false)),
+						"isRegExp": M!(Params |> Key("isRegExp") |> Flagged |> Or(false)),
+						"isCaseSensitive": M!(Params |> Key("isCaseSensitive") |> Flagged |> Or(false)),
+						"isWordMatch": M!(Params |> Key("isWordMatch") |> Flagged |> Or(false)),
 					})
 				},
 
 				_ => Params.clone(),
 			};
 
-			let OptionsValue = M!(Valued(Params, "options"));
+			let OptionsValue = M!(Params |> Key("options") |> Clone |> Null);
 
 			match Environment.TextSearch(QueryValue, OptionsValue).await {
 				Ok(Matches) => {
@@ -461,7 +460,7 @@ pub async fn Fn(
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
 		// Params shape: `{ uri, position: { line, character } }`.
 		Route::CallHierarchy => {
-			let URI_Raw = M!(Texted(Params, "uri", ""));
+			let URI_Raw = M!(Params |> Key("uri") |> Texted |> Or(""));
 
 			let Line = M!(
 				Params
@@ -513,7 +512,7 @@ pub async fn Fn(
 		},
 
 		Route::TypeHierarchy => {
-			let URI_Raw = M!(Texted(Params, "uri", ""));
+			let URI_Raw = M!(Params |> Key("uri") |> Texted |> Or(""));
 
 			let Line = M!(
 				Params
