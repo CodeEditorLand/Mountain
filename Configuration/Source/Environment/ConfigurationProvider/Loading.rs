@@ -316,12 +316,12 @@ pub(super) fn collect_default_configurations(
 			continue;
 		};
 
-		let Some(configuration) = contributes.get("configuration") else {
+		let Some(configuration) = M!(contributes |> Key("configuration")) else {
 			continue;
 		};
 
 		// Walk EITHER an array of {properties} blocks OR a single one.
-		let blocks:Vec<&Value> = match configuration.as_array() {
+		let blocks:Vec<&Value> = match M!(configuration |> Arrayed) {
 			Some(array) => array.iter().collect(),
 
 			None => {
@@ -331,13 +331,13 @@ pub(super) fn collect_default_configurations(
 
 		for block in blocks {
 			let Some(properties) =
-				block.get("properties").and_then(|p| p.as_object())
+				M!(block |> Key("properties") |> Objected)
 			else {
 				continue;
 			};
 
 			for (DottedKey, schema) in properties {
-				let Some(default) = schema.get("default") else {
+				let Some(default) = M!(schema |> Key("default")) else {
 					continue;
 				};
 
