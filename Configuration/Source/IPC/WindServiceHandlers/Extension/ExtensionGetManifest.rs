@@ -14,12 +14,13 @@ pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 
 		Some(Obj) => {
 			M!(Obj
-				.get("fsPath")
-				.and_then(|V| V.as_str())
-				.map(str::to_owned)
-				.or_else(|| {
-					Obj.get("path").and_then(|V| V.as_str()).map(str::to_owned)
-				})
+				|> Key("fsPath")
+				|> Texted
+				|> Map(str::to_owned)
+				|> Or_Else(|| M!(Obj
+					|> Key("path")
+					|> Texted
+					|> Map(str::to_owned)))
 				|> Default)
 		},
 

@@ -23,11 +23,16 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
-	let Identifier = match Args.first().and_then(|Value| {
-		Value.as_str().map(str::to_owned).or_else(|| {
-			Value.get("id").and_then(|Inner| Inner.as_str()).map(str::to_owned)
-		})
-	}) {
+	let Identifier = match M!(Args
+		|> First
+		|> Texted
+		|> Map(str::to_owned)
+		|> Or_Else(|| M!(Args
+			|> First
+			|> Child("id")
+			|> Texted
+			|> Map(str::to_owned))))
+	{
 		Some(Value) => Value,
 
 		None => {
@@ -52,7 +57,7 @@ pub async fn Fn(
 	let InstallDirectory = Descriptor
 		.as_ref()
 		.and_then(|Description| {
-			Description.ExtensionLocation.get("path").and_then(|V| V.as_str())
+			M!(Description.ExtensionLocation |> Key("path") |> Texted)
 		})
 		.map(PathBuf::from);
 

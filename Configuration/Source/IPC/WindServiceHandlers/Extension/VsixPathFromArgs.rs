@@ -11,36 +11,17 @@ use serde_json::Value;
 pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 	let Raw = Args.first()?;
 
-	let RawString = match Raw.as_str() {
-		Some(AsStr) => AsStr.to_string(),
-
-		_ => {
-			match Raw.as_object() {
-				Some(AsObject) => {
-					// Wind can pass a URIComponents object; pull the
-					// conventional fields.
-					match AsObject.get("external").and_then(|V| V.as_str()) {
-						Some(External) => External.to_string(),
-
-						_ => {
-							match AsObject.get("path").and_then(|V| V.as_str())
-							{
-								Some(Path) => Path.to_string(),
-
-								_ => {
-									return None;
-								},
-							}
-						},
-					}
-				},
-
-				_ => {
-					return None;
-				},
-			}
-		},
-	};
+	let RawString = M!(Raw
+		|> Str
+		|> Map(str::to_string)
+		|> Or_Else(|| M!(Raw
+			|> Key("external")
+			|> Texted
+			|> Map(str::to_string)))
+		|> Or_Else(|| M!(Raw
+			|> Key("path")
+			|> Texted
+			|> Map(str::to_string))))?;
 
 	match url::Url::parse(&RawString) {
 		Ok(Parsed) => {
