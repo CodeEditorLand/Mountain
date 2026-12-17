@@ -1,35 +1,15 @@
-//! # State Module (ExtensionState)
+//! # Mountain::ApplicationState::State::ExtensionState::State
 //!
-//! ## RESPONSIBILITIES
-//! Combines all extension-related state components into a single state struct.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! State is the main composite struct that combines all ExtensionState
-//! components:
-//! - ExtensionRegistry: Command registry and provider handle management
-//! - ProviderRegistration: Language providers registration
-//! - ScannedExtensions: Discovered extensions metadata
+//! Composite extension state struct combining `Registry`
+//! (`ExtensionRegistry`), `ProviderRegistration`, `ScannedExtensions` and
+//! `ScanReady` (a `Notify` fired once the initial scan writes at least one
+//! extension), plus `GetNextProviderHandle`.
 //!
-//! ## KEY COMPONENTS
-//! - State: Main struct combining all extension state
-//! - Default: Initialization implementation
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add extension state validation invariants
-//! - [ ] Implement extension lifecycle events
-//! - [ ] Add extension state metrics collection
+//! - Nothing at this level: it is an in-memory state struct.
 
 use std::sync::Arc;
 

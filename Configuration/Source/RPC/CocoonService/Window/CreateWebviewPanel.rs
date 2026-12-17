@@ -1,8 +1,16 @@
-//! Register a webview panel through the `WebviewProvider` trait so the
-//! panel is tracked in `ApplicationState::WebviewState`. Without trait
-//! registration `DisposeWebviewPanel` later fails with "unknown handle"
-//! and webviews leak DOM. Falls back to a millisecond pseudo-handle and
-//! a direct Sky emit on trait failure.
+//! # Mountain::RPC::CocoonService::Window::CreateWebviewPanel
+//!
+//! ## What this is
+//!
+//! Registers a webview panel through the `WebviewProvider` trait so it is
+//! tracked in `WebviewState` (otherwise `DisposeWebviewPanel` fails with
+//! "unknown handle" and DOM leaks), returning the handle as `u32` (parsed, or
+//! char-sum fallback).
+//!
+//! ## What it refuses
+//!
+//! - Trait failures: logged, falling back to a millisecond pseudo-handle plus a
+//!   direct `sky://webview/create` emit.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;

@@ -1,14 +1,17 @@
-//! Tauri command - register keybindings contributed by an extension at
-//! runtime (post-scan contributions, e.g. from `vscode.commands` setup
-//! code). Entries land in `ApplicationState::Feature::Keybindings` tagged
-//! with the extension identifier so `UnregisterExtensionKeybindings` can
-//! remove exactly this extension's entries, and so
-//! `Keybinding::Provider::Trait::GetResolvedKeybinding` reports them with a
-//! `dynamic:<extension>` source.
+//! # Mountain::Command::Keybinding::RegisterExtensionKeybindings
 //!
-//! Accepts either an array of `{key, command, when?}` objects or a single
-//! such object. Entries missing `key` or `command` are skipped and
-//! counted in the response.
+//! ## What this is
+//!
+//! Tauri command `RegisterExtensionKeybindings`: registers runtime-contributed
+//! keybindings (`{key, command, when?}` array or single object) tagged with the
+//! extension id for `dynamic:<extension>` source reporting, returning
+//! `{success, registered, skipped}`.
+//!
+//! ## What it refuses
+//!
+//! - A non-object/non-array payload: `"Keybindings must be an object or an
+//!   array of objects"`; entries missing `key` or `command` are skipped and
+//!   counted.
 
 use std::sync::Arc;
 

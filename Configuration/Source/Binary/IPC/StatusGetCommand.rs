@@ -1,41 +1,14 @@
-//! # StatusGetCommand
+//! # Mountain::Binary::IPC::StatusGetCommand
 //!
-//! Retrieves the current Mountain IPC status.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainIPCGetStatus`: returns the current IPC server status
+//! (connections, message statistics, operational state) as JSON via
+//! `TauriIPCServer::mountain_ipc_get_status`.
 //!
-//! ### Status Query
-//! - Get current IPC server status
-//! - Query active connections and message metrics
-//! - Return structured status information
-//! - Handle error conditions gracefully
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC command in Binary subsystem
-//! - Diagnostic endpoint for IPC health
-//!
-//! ### Dependencies
-//! - crate::IPC::TauriIPCServer: Status retrieval
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Queries status for diagnostics
-//! - Development tools: Monitor IPC health
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Status information is read-only, no modification
-//! - Avoid exposing sensitive connection details
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Status query is typically fast, in-memory operation
-//! - Consider rate limiting if called frequently
+//! - Status lookup or serialisation failures: logged and returned as strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

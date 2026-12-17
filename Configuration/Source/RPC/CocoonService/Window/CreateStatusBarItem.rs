@@ -1,9 +1,15 @@
-//! Register a status-bar entry through the `StatusBarProvider` trait so
-//! the entry lives in
-//! `ApplicationState::Feature::Markers::ActiveStatusBarItems`. Without this
-//! registration the workbench has no memory of the entry and
-//! the first `SetStatusBarText::Fn` call rebroadcasts a fresh entry
-//! (state leak). Falls back to a direct Sky emit on trait failure.
+//! # Mountain::RPC::CocoonService::Window::CreateStatusBarItem
+//!
+//! ## What this is
+//!
+//! Registers a status-bar entry through the `StatusBarProvider` trait so it
+//! lives in `ActiveStatusBarItems` (without it the first `SetStatusBarText`
+//! rebroadcasts a fresh entry), returning the item id.
+//!
+//! ## What it refuses
+//!
+//! - Trait failures: logged as a warning and fall back to emitting
+//!   `sky://statusbar/create`; still returns the response.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

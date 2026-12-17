@@ -1,10 +1,16 @@
-//! `nativeHost:installShellCommand` - create a `land` (or `code`) symlink in
-//! `/usr/local/bin` pointing at the running executable so the user can launch
-//! the editor from a terminal. Mirrors VS Code's "Install 'code' command in
-//! PATH" command. Uses `pkexec`/`osascript` to acquire elevated privileges
-//! when `/usr/local/bin` is not writable by the current user.
-//! Implementation detail: `CLI_NAME`, `SYMLINK_DIR` are read by `Fn` alone, so
-//! they live here rather than at their own address.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::InstallShellCommand
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:installShellCommand`: symlinks `/usr/local/bin/land`
+//! to the running executable (removing a stale link first), mirroring VS Code's
+//! "Install 'code' command in PATH"; on macOS `PermissionDenied` retries via
+//! `osascript` with administrator privileges (paths via env, shell-quoted).
+//! `CLI_NAME` and `SYMLINK_DIR` live here because `Fn` alone reads them.
+//!
+//! ## What it refuses
+//!
+//! - Exe-path, symlink or elevation failures: formatted error strings.
 
 use std::path::PathBuf;
 

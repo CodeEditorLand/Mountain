@@ -1,24 +1,21 @@
-//! # IPC Status Reporter
+//! # Mountain::IPC::StatusReporter: IPC status observability
 //!
 //! ## What this is
 //!
-//! Mountain-side observability for the Wind <-> Mountain bridge: per-channel
-//! message counters, latency, queue depth and host resource samples,
-//! aggregated into a health score and a service-discovery snapshot, emitted to
-//! Sky on a configurable interval.
+//! Mountain-side observability for the Wind ↔ Mountain bridge: per-channel
+//! message counters, latency, queue depth and host resource samples aggregated
+//! into a health score and discovery snapshot emitted to Sky on an interval.
+//! It declares the wire shapes (`IPCStatusReport`, `HealthMonitor`,
+//! `ServiceRegistry`, `ComprehensiveStatusReport`, `ConnectionStatus`,
+//! `HealthIssue`, `HealthIssueType`, `MessageStats`, `PerformanceMetrics`,
+//! `ServiceInfo`, `ServiceMetrics`, `ServiceStatus`, `SeverityLevel`), the
+//! shared `Reporter` state, `InitializeStatusReporter` and `Command` (one Tauri
+//! command per file, item names kept as `mountain_*` because Sky invokes them).
 //!
-//! ## Layout
+//! ## What it refuses
 //!
-//! - The wire shapes Sky deserialises: one `Struct` / `Enum` per file
-//!   (`IPCStatusReport.rs`, `HealthMonitor.rs`, `ServiceRegistry.rs`, ...).
-//! - `Reporter::Struct` and its relations under `Reporter/` - the shared state
-//!   and every operation on it.
-//! - `Command/` - one Tauri command entry per file. The file takes the domain
-//!   name; the item keeps its `mountain_*` spelling, because that identifier is
-//!   the name Sky invokes.
-//! - `InitializeStatusReporter.rs` - the bootstrap
-//!   `Binary/Register/StatusReporterRegister.rs` calls.
-//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   surface.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

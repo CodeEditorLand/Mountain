@@ -1,7 +1,14 @@
-//! Tauri command - list branches for the open repository. Drives the
-//! branch picker UI. Runs `git branch -a` with a tab-separated
-//! `--format` so local and remote branches come back with their
-//! current-branch marker and upstream tracking ref in one invocation.
+//! # Mountain::Command::SourceControlManagement::GetSCMBranches
+//!
+//! ## What this is
+//!
+//! Tauri command `GetSCMBranches`: lists branches for the open repository via
+//! `git branch -a` with a tab-separated format (name, current marker, upstream)
+//! and returns `{branches: [{name, isCurrent, isRemote, upstream}]}`.
+//!
+//! ## What it refuses
+//!
+//! - Non-zero exit: git's stderr verbatim (or an exit-code message).
 
 use std::sync::Arc;
 

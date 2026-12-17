@@ -1,7 +1,15 @@
-//! # StatusBarProvider - Entry Management
+//! # Mountain::Environment::StatusBarProvider::EntryManagement
 //!
-//! Implementation of status bar entry creation and disposal for
-//! [`MountainEnvironment`]
+//! ## What this is
+//!
+//! Status-bar entry creation and disposal for `MountainEnvironment`:
+//! `set_status_bar_entry_impl` inserts into `ActiveStatusBarItems` and emits
+//! `StatusBarSetEntry`, `dispose_status_bar_entry_impl` removes and emits
+//! `StatusBarDisposeEntry`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
 
 use CommonLibrary::{
 	Error::Common,

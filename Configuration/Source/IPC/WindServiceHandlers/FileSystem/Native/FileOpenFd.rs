@@ -1,15 +1,14 @@
-//! `file:open` - open a file and return an integer file descriptor.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileOpenFd
 //!
-//! VS Code's `DiskFileSystemProvider.open(resource, opts)` uses fd-based
-//! access for large binary files and write operations. The fd table is a
-//! process-global `HashMap<u32, File>` guarded by a `Mutex`. FDs start
-//! from 1 and increment with each successful open.
+//! ## What this is
 //!
-//! Arguments\[0\] = resource URI or path string
-//! Arguments\[1\] = options: `{ create?: boolean, unlock?: boolean }`
+//! Wire method `file:open`: opens argument 0 (URI or path) with `{create?,
+//! truncate?}` and returns an integer fd from the process-global `FD_TABLE`
+//! (`BBTreeMap<u32, File>`, `NEXT_FD` starting at 1).
 //!
-//! Returns: integer fd number, or 0 on error (VS Code ignores the error
-//! for read-only opens and falls back to the full-read path).
+//! ## What it refuses
+//!
+//! - Missing resource or open failures: formatted error strings.
 
 use std::sync::{
 	OnceLock,

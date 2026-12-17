@@ -1,16 +1,15 @@
-//! `file:watch` - register a native filesystem watcher for a URI.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWatch
 //!
-//! VS Code's `DiskFileSystemProvider.watch(resource, opts)` sends:
-//!   Arguments\[0\] = resource URI (object or path string)
-//!   Arguments\[1\] = `{ recursive: boolean, excludes: string[] }`
+//! ## What this is
 //!
-//! Returns a numeric token that the caller passes to `file:unwatch`.
-//! The token is stored as the string key in `WatcherProvider::RegisterWatcher`.
+//! Wire method `file:watch`: registers a native watcher for argument 0 (URI or
+//! path) with `{recursive, excludes}` from argument 1 (excludes joined by `|`),
+//! returning the numeric token string that `file:unwatch` later passes back;
+//! `WATCH_HANDLE_SEQ` lives here because `Fn` alone reads it.
 //!
-//! Events flow through `FileWatcherProvider` → `$fileWatcher:event` gRPC
-//! notification → Cocoon → `onDidChangeFile` extension API.
-//! Implementation detail: `WATCH_HANDLE_SEQ` is read by `Fn` alone, so it lives
-//! here rather than at its own address.
+//! ## What it refuses
+//!
+//! - Missing resource or registration failures: formatted error strings.
 
 use std::{
 	path::PathBuf,

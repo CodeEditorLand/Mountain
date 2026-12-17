@@ -1,20 +1,16 @@
-//! Wire method: `lifecycle:advancePhase` / `lifecycle:setPhase`.
+//! # Mountain::IPC::WindServiceHandlers::Lifecycle::LifecycleAdvancePhase
 //!
-//! Wind calls this at the end of every workbench init pass so the phase
-//! advances Starting → Ready → Restored → Eventually. Mountain emits
-//! `sky://lifecycle/phaseChanged` so any extension host or service waiting on
-//! a later phase wakes up.
+//! ## What this is
 //!
-//! Hidden-until-ready: the main window is built with `.visible(false)` to
-//! suppress the four-repaint flash (native chrome → inline bg → theme CSS →
-//! workbench DOM). Phase 3 = Restored means `.monaco-workbench` is attached
-//! and the first frame is painted; show the window now so the user's first
-//! glimpse is the finished editor rather than the paint cascade.
+//! Wire method `lifecycle:advancePhase` / `lifecycle:setPhase`: advances the
+//! lifecycle phase (Starting → Ready → Restored → Eventually) and broadcasts
+//! `sky://lifecycle/phaseChanged`; at phase ≥ 3 reveals the hidden-until-ready
+//! main window, logs the reveal and calls `set_focus()`.
 //!
-//! `set_focus()` follows `show()` so keyboard input routes to the editor
-//! immediately on reveal. Failures are logged but swallowed — if the window
-//! is already visible (phase 3 re-fired from another consumer) Tauri returns
-//! a benign error.
+//! ## What it refuses
+//!
+//! - Nothing locally: window show/focus failures are logged and swallowed;
+//!   returns the current phase.
 
 use std::sync::Arc;
 

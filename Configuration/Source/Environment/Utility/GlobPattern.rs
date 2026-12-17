@@ -1,13 +1,16 @@
-//! Glob pattern extraction helpers for
-//! `Workspace::Provider::Trait::FindFilesInWorkSpace` calls.
+//! # Mountain::Environment::Utility::GlobPattern
 //!
-//! VS Code passes glob patterns in several shapes depending on the caller:
-//! - Bare string: `"**/*.rs"`
-//! - `RelativePattern` object: `{ base, pattern }` or `{ baseUri, pattern }`
-//! - Legacy serialised form: `{ value: "**/*.rs" }`
+//! ## What this is
 //!
-//! These helpers normalise all shapes to a `String` and extract the optional
-//! `base` directory for bounded walks.
+//! Glob-pattern extraction helpers for
+//! `Workspace::Provider::Trait::FindFilesInWorkSpace`: `ExtractGlobPattern`
+//! accepts a bare string, `{pattern}`/`{value}`/`{Pattern}` objects and returns
+//! the glob string; `ExtractRelativeBase` pulls `base` or `baseUri`
+//! (`file://` stripped, or `path`/`fsPath`) from a `RelativePattern`.
+//!
+//! ## What it refuses
+//!
+//! - Unrecognised shapes: `None`.
 
 use serde_json::Value;
 

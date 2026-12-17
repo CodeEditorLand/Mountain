@@ -1,8 +1,14 @@
-//! Coalesce 30+ Mountain → Sky `tree-view/create` emits at boot into a
-//! single batched payload per frame. Uses the channel-drain pattern: a
-//! long-lived flusher wakes on first item, drains immediately, sleeps one
-//! frame (16 ms), drains stragglers, then emits one `{ views: [...] }` batch.
-//! Zero spawns per call; sub-millisecond wake latency.
+//! # Mountain::RPC::CocoonService::TreeView::EnqueueTreeViewEmit
+//!
+//! ## What this is
+//!
+//! Coalesces 30+ Mountain → Sky `tree-view/create` emits at boot into one
+//! `{views: [...]}` batch per frame via a long-lived flusher: drains, sleeps
+//! 16 ms, drains stragglers, emits; zero spawns per call.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emit failures are logged; a closed channel ends the task.
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};

@@ -1,6 +1,14 @@
-//! Display a quick-pick UI through the `UserInterfaceProvider`. The
-//! returned label strings are mapped back to indices via linear search
-//! so the proto response can carry stable `selected_indices`.
+//! # Mountain::RPC::CocoonService::Window::ShowQuickPick
+//!
+//! ## What this is
+//!
+//! Displays a quick-pick UI through the `UserInterfaceProvider`, mapping the
+//! returned labels back to indices by linear search so the response carries
+//! stable `selected_indices`.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged as warnings and an empty response returned.
 use tonic::{Response, Status};
 use CommonLibrary::UserInterface::{
 	DTO::{QuickPick, QuickPickItem},
