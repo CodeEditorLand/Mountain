@@ -21,19 +21,14 @@ pub(crate) async fn Fn(
 	// descriptor shape is `{ type: "server", port, host? }` where
 	// `host` defaults to 127.0.0.1. Python debugpy, Go dlv, and
 	// most language-server-driven adapters ship in this mode.
-	let Port =
-		Descriptor.get("port").and_then(Value::as_u64).ok_or_else(|| {
-			Common::Enum::InvalidArgument {
-				ArgumentName:"Descriptor.port".into(),
-				Reason:"server adapter descriptor missing 'port'".into(),
-			}
-		})? as u16;
+	let Port = M!(Descriptor |> Key("port") |> Numbered).ok_or_else(|| {
+		Common::Enum::InvalidArgument {
+			ArgumentName:"Descriptor.port".into(),
+			Reason:"server adapter descriptor missing 'port'".into(),
+		}
+	})? as u16;
 
-	let Host = Descriptor
-		.get("host")
-		.and_then(Value::as_str)
-		.unwrap_or("127.0.0.1")
-		.to_string();
+	let Host = M!(Texted(Descriptor, "host", "127.0.0.1")).to_string();
 
 	let Addr = format!("{}:{}", Host, Port);
 

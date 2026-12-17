@@ -49,10 +49,10 @@ pub(crate) async fn Fn(
 	// VS Code increments request_seq on the WORKBENCH side and we
 	// just forward verbatim - so we emit `0` here as a placeholder
 	// when the caller hasn't supplied one in `Arguments.seq`.
-	let RequestSeq = Arguments.get("seq").and_then(Value::as_u64).unwrap_or(0);
+	let RequestSeq = M!(Arguments |> Key("seq") |> Numbered |> Default);
 
 	let RequestArguments =
-		Arguments.get("arguments").cloned().unwrap_or(Arguments.clone());
+		M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone()));
 
 	let DapRequest = json!({
 		"seq": RequestSeq,

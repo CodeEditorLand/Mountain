@@ -21,9 +21,7 @@ pub(crate) async fn Fn(
 	// Connect to an already-running debug adapter over a Unix
 	// domain socket (macOS/Linux) or named pipe (Windows). The
 	// descriptor shape is `{ type: "pipeServer", path }`.
-	let PipePath = Descriptor
-		.get("path")
-		.and_then(Value::as_str)
+	let PipePath = M!(Descriptor |> Key("path") |> Texted)
 		.ok_or_else(|| {
 			Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.path".into(),

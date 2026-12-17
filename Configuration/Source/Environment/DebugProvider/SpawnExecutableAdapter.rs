@@ -21,9 +21,7 @@ pub(crate) async fn Fn(
 	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
 	Common::Enum,
 > {
-	let Command = Descriptor
-		.get("command")
-		.and_then(Value::as_str)
+	let Command = M!(Descriptor |> Key("command") |> Texted)
 		.ok_or_else(|| {
 			Common::Enum::InvalidArgument {
 				ArgumentName:"Descriptor.command".into(),
@@ -33,23 +31,21 @@ pub(crate) async fn Fn(
 		.to_string();
 
 	let Args:Vec<String> = M!(Descriptor
-		.get("args")
-		.and_then(Value::as_array)
-		.map(|A| {
+		|> Key("args")
+		|> Listed
+		|> Map(|A| {
 			A.iter().filter_map(|V| V.as_str().map(str::to_string)).collect()
 		})
 		|> Default);
 
-	let OptionsValue =
-		Descriptor.get("options").cloned().unwrap_or(Value::Null);
+	let OptionsValue = M!(Descriptor |> Key("options") |> Clone |> Null);
 
-	let Cwd =
-		OptionsValue.get("cwd").and_then(Value::as_str).map(str::to_string);
+	let Cwd = M!(OptionsValue |> Key("cwd") |> Texted |> Map(str::to_string));
 
 	let EnvironmentOverrides:Vec<(String, String)> = M!(OptionsValue
-		.get("env")
-		.and_then(Value::as_object)
-		.map(|O| {
+		|> Key("env")
+		|> Objected
+		|> Map(|O| {
 			O.iter()
 				.filter_map(|(K, V)| {
 					V.as_str().map(|S| (K.clone(), S.to_string()))

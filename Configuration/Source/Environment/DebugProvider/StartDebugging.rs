@@ -35,9 +35,7 @@ pub(crate) async fn Fn(
 
 	let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
-	let DebugType = Configuration
-		.get("type")
-		.and_then(Value::as_str)
+	let DebugType = M!(Configuration |> Key("type") |> Texted)
 		.ok_or_else(|| {
 			Common::Enum::InvalidArgument {
 				ArgumentName:"Configuration".into(),
@@ -121,11 +119,7 @@ pub(crate) async fn Fn(
 	// TODO: Wire server / pipeServer adapter connection (TCP / named-pipe).
 	// TODO: Wire reverse-RPC `$sendDAPRequest` Cocoon handler for inline-impl
 	// adapters.
-	let DescriptorType = Descriptor
-		.get("type")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let DescriptorType = M!(Texted(Descriptor, "type", "")).to_string();
 
 	let AdapterStdinSender:Option<tokio::sync::mpsc::UnboundedSender<Vec<u8>>>;
 
@@ -256,7 +250,7 @@ pub(crate) async fn Fn(
 	let StartedSession = json!({
 		"id": SessionID.clone(),
 		"type": DebugType.clone(),
-		"name": ResolvedConfig.get("name").and_then(Value::as_str).unwrap_or(&DebugType),
+		"name": M!(ResolvedConfig |> Key("name") |> Texted |> Or(DebugType.as_str())),
 		"configuration": ResolvedConfig.clone(),
 	});
 
