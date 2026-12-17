@@ -102,7 +102,7 @@ pub struct State {
 	/// Cooperative cancellation flags for in-flight text searches, keyed
 	/// by search_id. The task-level `AbortHandle` in `ActiveSearches`
 	/// only lands at an `.await` point, but the ripgrep walk inside
-	/// `Search::Provider::Trait::TextSearch` is synchronous - the walker polls
+	/// `Search::Trait::TextSearch` is synchronous - the walker polls
 	/// this flag per entry and quits early when `search:cancel` sets it.
 	pub SearchCancellationFlags:
 		Arc<BBTreeMap<u64, Arc<std::sync::atomic::AtomicBool>>>,

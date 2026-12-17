@@ -15,7 +15,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Keybinding,
-	Keybinding::Provider::Trait as _,
+	Keybinding::Trait as _,
 };
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Wry, command};
@@ -34,7 +34,7 @@ pub async fn GetResolvedKeybinding(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Provider:Arc<dyn Keybinding::Provider::Trait> =
+	let Provider:Arc<dyn Keybinding::Trait> =
 		RunTime.Environment.Require();
 
 	Provider.GetResolvedKeybinding().await.map_err(|Error| Error.to_string())

@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Workspace text search delegated to `Search::Provider::Trait::TextSearch`
+//! Workspace text search delegated to `Search::Trait::TextSearch`
 //! (ripgrep-backed, literal pattern, `maxResults` 1000) mapping each
 //! `FileMatch` into proto `TextMatch` entries; 1-based provider line numbers
 //! become 0-based, and empty `columns` highlights the whole preview line.
@@ -13,7 +13,7 @@
 //!   `"find_text_in_files: …"`.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
-use CommonLibrary::{Search, Search::Provider::Trait as _};
+use CommonLibrary::{Search, Search::Trait as _};
 use ::Vine::Generated::{
 	FindTextInFilesRequest,
 	FindTextInFilesResponse,

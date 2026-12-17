@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Search::Provider::Trait` for `MountainEnvironment` built on `grep-searcher`:
+//! `Search::Trait` for `MountainEnvironment` built on `grep-searcher`:
 //! compiles the pattern (plain text escaped; case/word/multiline flags), walks
 //! files in parallel via `WalkBuilder` respecting `.gitignore`/`.ignore`,
 //! searches each file with a sink and aggregates `FileMatch` results
@@ -19,7 +19,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use CommonLibrary::{Error::Common, Search, Search::Provider::Trait as _};
+use CommonLibrary::{Error::Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
@@ -380,7 +380,7 @@ impl Sink for PerFileSink {
 }
 
 #[async_trait]
-impl Search::Provider::Trait for MountainEnvironment {
+impl Search::Trait for MountainEnvironment {
 	async fn TextSearch(
 		&self,
 

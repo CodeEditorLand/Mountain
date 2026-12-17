@@ -19,7 +19,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Keybinding,
-	Keybinding::Provider::Trait as _,
+	Keybinding::Trait as _,
 };
 use serde_json::{Value, json};
 
@@ -67,7 +67,7 @@ pub async fn Fn(
 
 	let NormalizedInput = WhenClause::NormalizeKeyExpression(KeyExpression);
 
-	let Provider:Arc<dyn Keybinding::Provider::Trait> =
+	let Provider:Arc<dyn Keybinding::Trait> =
 		RunTime.Environment.Require();
 
 	let Rules = Provider

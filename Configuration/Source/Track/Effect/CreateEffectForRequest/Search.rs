@@ -27,7 +27,7 @@ use tauri::Runtime;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Search,
-	Search::Provider::Trait as _,
+	Search::Trait as _,
 	Workspace,
 	Workspace::Provider::Trait as _,
 };
@@ -51,7 +51,7 @@ pub fn CreateEffect<R:Runtime>(
 				let _workspace:Arc<dyn Workspace::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let provider:Arc<dyn Search::Provider::Trait> =
+				let provider:Arc<dyn Search::Trait> =
 					run_time.Environment.Require();
 
 				// Accept three call shapes:
@@ -129,7 +129,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Search.TextSearch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Search::Provider::Trait> =
+				let provider:Arc<dyn Search::Trait> =
 					run_time.Environment.Require();
 
 				let query = val_at(&Parameters, 0);

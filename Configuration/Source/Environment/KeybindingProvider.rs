@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Keybinding::Provider::Trait` for `MountainEnvironment`: `GetResolvedKeybinding`
+//! `Keybinding::Trait` for `MountainEnvironment`: `GetResolvedKeybinding`
 //! merges extension `contributes.keybindings`, dynamic entries
 //! (`dynamic[:id]`) and user `keybindings.json` (`user`, `-` commands unbind),
 //! tags each rule with `source`, keeps `when` as source text and sorts the
@@ -20,7 +20,7 @@ use CommonLibrary::{
 	Error::Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 	Keybinding,
-	Keybinding::Provider::Trait as _,
+	Keybinding::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -52,7 +52,7 @@ struct KeybindingRule {
 }
 
 #[async_trait]
-impl Keybinding::Provider::Trait for MountainEnvironment {
+impl Keybinding::Trait for MountainEnvironment {
 	async fn GetResolvedKeybinding(&self) -> Result<Value, Common::Enum> {
 		dev_log!(
 			"keybinding",

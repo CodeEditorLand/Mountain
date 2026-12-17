@@ -419,7 +419,7 @@ pub async fn Fn(
 		},
 
 		Route::FindTextInFiles => {
-			use CommonLibrary::{Search, Search::Provider::Trait as _};
+			use CommonLibrary::{Search, Search::Trait as _};
 
 			// VS Code's `workspace.findTextInFiles` takes a
 			// `TextSearchQuery` in field `pattern` (or passed flat

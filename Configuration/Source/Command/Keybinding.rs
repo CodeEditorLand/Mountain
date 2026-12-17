@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Bridges keyboard-shortcut UI requests from Sky into the
-//! `Keybinding::Provider::Trait` registry via five wire-bound commands:
+//! `Keybinding::Trait` registry via five wire-bound commands:
 //! `CheckKeybindingConflicts`, `GetResolvedKeybinding`, `GetUserKeybindings`,
 //! `RegisterExtensionKeybindings` and `UnregisterExtensionKeybindings`;
 //! when-clause parsing lives in `Environment::Utility::WhenClause` and errors

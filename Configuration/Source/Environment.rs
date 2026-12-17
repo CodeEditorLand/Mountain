@@ -58,7 +58,7 @@ pub mod FileWatcherIgnore;
 /// `IPCProvider`: implements `IPC::Provider::Trait`.
 pub mod IPCProvider;
 
-/// `Keybinding::Provider::Trait`: resolves keybinding contributions and chord
+/// `Keybinding::Trait`: resolves keybinding contributions and chord
 /// sequences.
 pub mod KeybindingProvider;
 
@@ -68,7 +68,7 @@ pub mod LanguageFeatureProvider;
 /// `OutputProvider`: implements `Output::Manager::Trait`.
 pub mod OutputProvider;
 
-/// `Search::Provider::Trait`: runs workspace-wide text and symbol searches.
+/// `Search::Trait`: runs workspace-wide text and symbol searches.
 pub mod SearchProvider;
 
 /// `SecretProvider`: implements `Secret::Provider::Trait`.

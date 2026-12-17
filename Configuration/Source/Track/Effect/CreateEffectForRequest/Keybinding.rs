@@ -25,7 +25,7 @@ use std::sync::Arc;
 use CommonLibrary::{
 	Environment::Requires::Trait as _,
 	Keybinding,
-	Keybinding::Provider::Trait as _,
+	Keybinding::Trait as _,
 };
 use serde_json::Value;
 use tauri::Runtime;
@@ -41,7 +41,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Keybinding.GetResolved" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Keybinding::Provider::Trait> =
+				let provider:Arc<dyn Keybinding::Trait> =
 					run_time.Environment.Require();
 
 				M!(provider

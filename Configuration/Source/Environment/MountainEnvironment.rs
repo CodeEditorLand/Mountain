@@ -38,12 +38,12 @@ use CommonLibrary::{
 	IPC,
 	IPC::Provider::Trait as _,
 	Keybinding,
-	Keybinding::Provider::Trait as _,
+	Keybinding::Trait as _,
 	LanguageFeature::Registry,
 	Output,
 	Output::Manager::Trait as _,
 	Search,
-	Search::Provider::Trait as _,
+	Search::Trait as _,
 	Secret,
 	Secret::Provider::Trait as _,
 	SourceControlManagement,
@@ -659,7 +659,7 @@ impl_provider!(Watcher::Trait);
 // IPC and Keybinding
 impl_provider!(IPC::Provider::Trait);
 
-impl_provider!(Keybinding::Provider::Trait);
+impl_provider!(Keybinding::Trait);
 
 // Language Features and Output
 impl_provider!(Registry::Trait);
@@ -699,4 +699,4 @@ impl_provider!(Workspace::EditApplier::Trait);
 // Extension Management and Search
 impl_provider!(ExtensionManagement::Trait);
 
-impl_provider!(Search::Provider::Trait);
+impl_provider!(Search::Trait);
