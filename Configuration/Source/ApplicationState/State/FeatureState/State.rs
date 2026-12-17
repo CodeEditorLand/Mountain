@@ -30,12 +30,12 @@ use super::{
 	LifecyclePhase::LifecyclePhaseState::LifecyclePhaseState,
 	Markers::MarkerState::MarkerState,
 	NavigationHistory::NavigationHistoryState::NavigationHistoryState,
-	OutputChannels::OutputChannelState::OutputChannelState,
-	Tasks::TaskExecutionState::TaskExecutionState,
+	OutputChannels::OutputChannelState,
+	Tasks::TaskExecutionState,
 	Terminals::TerminalState::TerminalState,
 	TreeViews::TreeViewState::TreeViewState,
-	Webviews::WebviewState::WebviewState,
-	WorkingCopy::WorkingCopyState::WorkingCopyState,
+	Webviews::WebviewState,
+	WorkingCopy::WorkingCopyState,
 };
 use crate::dev_log;
 
