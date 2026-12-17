@@ -52,7 +52,7 @@ macro_rules! Table {
 
 		pub const DIGEST:&str = $Digest;
 
-		pub const COUNT:usize = 0usize $( + { let _ = ( $($Cell),+ ); 1usize } )*;
+		pub const COUNT:usize = ALL.len();
 
 		pub const ALL:&[$Tuple] = &[ $( ( $($Cell),+ ) ),* ];
 
@@ -141,4 +141,22 @@ pub mod Settlement {
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Settlement.rs");
+}
+
+pub mod Hosts {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Hosts.rs");
+}
+
+pub mod HostEntries {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/HostEntries.rs");
+}
+
+pub mod Capabilities {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Capabilities.rs");
 }
