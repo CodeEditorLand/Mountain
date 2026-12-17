@@ -16,23 +16,20 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	// Capture the `external` field (full file:// URI) from the URI object
 	// for the $acceptModelSaved notification before we consume the path.
-	let ExternalURI = ResourceArg
-		.as_object()
-		.and_then(|O| O.get("external"))
-		.and_then(|V| V.as_str())
-		.map(|S| S.to_string());
+	let ExternalURI =
+		M!(ResourceArg |> Key("external") |> Texted |> Map(str::to_string));
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
 	let Content = Arguments.get(1).ok_or("Missing file content")?;
 
-	let Bytes = match Content.as_str() {
+	let Bytes = match M!(Content |> Str) {
 		Some(S) => S.as_bytes().to_vec(),
 
 		_ => {
 			match Content.as_object() {
 				Some(Obj) => {
-					match Obj.get("buffer") {
+					match M!(Obj |> Key("buffer")) {
 						Some(Buffer) => {
 							match Buffer.as_array() {
 								Some(Arr) => {

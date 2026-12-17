@@ -42,17 +42,17 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
-	let ResolvedOptions = Arguments.get(1).and_then(Value::as_object);
+	let Create = M!(Arguments
+		|> Key(1)
+		|> Child("create")
+		|> Flagged
+		|> Default);
 
-	let Create = ResolvedOptions
-		.and_then(|O| O.get("create"))
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
-
-	let Truncate = ResolvedOptions
-		.and_then(|O| O.get("truncate"))
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
+	let Truncate = M!(Arguments
+		|> Key(1)
+		|> Child("truncate")
+		|> Flagged
+		|> Default);
 
 	let F = if Create {
 		let mut OpenOpts = tokio::fs::OpenOptions::new();

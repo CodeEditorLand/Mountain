@@ -47,7 +47,7 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 
 	match Data.as_object() {
 		Some(Object) => {
-			match Object.get("buffer") {
+			match M!(Object |> Key("buffer")) {
 				Some(Inner) => {
 					return ExtractBytes(Inner);
 				},
@@ -55,7 +55,7 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 				None => {},
 			}
 
-			match Object.get("data") {
+			match M!(Object |> Key("data")) {
 				Some(Inner) => {
 					return ExtractBytes(Inner);
 				},
@@ -94,7 +94,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Position = arg_u64(&Arguments, 1);
 
-	let Bytes = Arguments.get(2).and_then(ExtractBytes).ok_or_else(|| {
+	let Bytes = M!(Arguments
+		|> Key(2)
+		|> Map(ExtractBytes)
+		|> Default)
+	.ok_or_else(|| {
 		format!("file:write fd={}: data argument carries no bytes", Fd)
 	})?;
 

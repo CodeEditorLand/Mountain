@@ -40,22 +40,23 @@ pub async fn Fn(
 
 	let Path = extract_path_from_arg(ResourceArg)?;
 
-	let ResolvedOptions = Arguments.get(1).and_then(Value::as_object);
+	let IsRecursive = M!(Arguments
+		|> Key(1)
+		|> Child("recursive")
+		|> Flagged
+		|> Default);
 
-	let IsRecursive = ResolvedOptions
-		.and_then(|O| O.get("recursive"))
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
-
-	let Pattern:Option<String> = ResolvedOptions
-		.and_then(|O| O.get("excludes"))
-		.and_then(Value::as_array)
-		.and_then(|Arr| {
+	let Pattern:Option<String> = M!(Arguments
+		|> Key(1)
+		|> Child("excludes")
+		|> Listed
+		|> Map(|Arr| {
 			let Globs:Vec<&str> =
 				Arr.iter().filter_map(Value::as_str).collect();
 
 			if Globs.is_empty() { None } else { Some(Globs.join("|")) }
-		});
+		})
+		|> Default);
 
 	let Handle = WATCH_HANDLE_SEQ.fetch_add(1, Ordering::Relaxed).to_string();
 
