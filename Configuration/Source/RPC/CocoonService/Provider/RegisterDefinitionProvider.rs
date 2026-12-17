@@ -1,4 +1,13 @@
-//! Register a Cocoon-side definition provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterDefinitionProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side definition provider
+//! (`ProviderType::Enum::Definition`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

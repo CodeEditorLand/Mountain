@@ -1,4 +1,13 @@
-//! Register a Cocoon-side document-range-formatting provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentRangeFormattingProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side document-range-formatting provider
+//! (`ProviderType::Enum::DocumentRangeFormatting`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

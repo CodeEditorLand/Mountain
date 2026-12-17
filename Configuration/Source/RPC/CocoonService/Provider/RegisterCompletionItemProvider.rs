@@ -1,4 +1,13 @@
-//! Register a Cocoon-side completion provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterCompletionItemProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side completion provider
+//! (`ProviderType::Enum::Completion`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

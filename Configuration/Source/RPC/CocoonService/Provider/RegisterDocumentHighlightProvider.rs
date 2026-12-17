@@ -1,4 +1,13 @@
-//! Register a Cocoon-side document-highlight provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentHighlightProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side document-highlight provider
+//! (`ProviderType::Enum::DocumentHighlight`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

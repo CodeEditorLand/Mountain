@@ -1,4 +1,13 @@
-//! Register a Cocoon-side document-symbol provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentSymbolProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side document-symbol provider
+//! (`ProviderType::Enum::DocumentSymbol`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

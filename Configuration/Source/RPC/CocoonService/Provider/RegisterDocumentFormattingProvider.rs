@@ -1,4 +1,13 @@
-//! Register a Cocoon-side document-formatting provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterDocumentFormattingProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side document-formatting provider
+//! (`ProviderType::Enum::DocumentFormatting`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};

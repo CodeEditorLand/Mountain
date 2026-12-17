@@ -1,4 +1,13 @@
-//! Register a Cocoon-side inlay-hints provider.
+//! # Mountain::RPC::CocoonService::Provider::RegisterInlayHintsProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side inlay-hints provider
+//! (`ProviderType::Enum::InlayHints`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};
