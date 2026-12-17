@@ -1,5 +1,13 @@
-//! Tauri command - code completion suggestions. Delegates to
-//! `LanguageFeature::Completions::provide_completions_impl`.
+//! # Mountain::Command::LanguageFeature::MountainProvideCompletions
+//!
+//! ## What this is
+//!
+//! Tauri command `MountainProvideCompletions`: code-completion suggestions,
+//! delegating to `LanguageFeature::Completions::provide_completions_impl`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the implementation propagate as strings.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

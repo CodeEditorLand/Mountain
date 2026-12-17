@@ -1,4 +1,13 @@
-//! Persist a value to the OS keychain.
+//! # Mountain::RPC::CocoonService::Secret::StoreSecret
+//!
+//! ## What this is
+//!
+//! Persists a value to the OS keychain via the environment's secret provider.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged as a warning and returned as `Status::internal`
+//!   with `"store_secret: …"`.
 use tonic::{Response, Status};
 use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::{Empty, StoreSecretRequest};

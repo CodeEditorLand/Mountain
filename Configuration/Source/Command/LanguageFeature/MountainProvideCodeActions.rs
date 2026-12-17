@@ -1,5 +1,14 @@
-//! Tauri command - quick fixes and refactorings for a code range.
-//! Delegates to `LanguageFeature::CodeActions::provide_code_actions_impl`.
+//! # Mountain::Command::LanguageFeature::MountainProvideCodeActions
+//!
+//! ## What this is
+//!
+//! Tauri command `MountainProvideCodeActions`: quick fixes and refactorings
+//! for a code range, delegating to
+//! `LanguageFeature::CodeActions::provide_code_actions_impl`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the implementation propagate as strings.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

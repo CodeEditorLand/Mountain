@@ -1,6 +1,13 @@
-//! Wire method: `nativeHost:setWindowAlwaysOnTop`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetWindowAlwaysOnTop
 //!
-//! Sets the always-on-top flag on the main window based on the first argument.
+//! ## What this is
+//!
+//! Wire method `nativeHost:setWindowAlwaysOnTop`: sets the always-on-top flag
+//! on the main window from argument 0 (default `false`).
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or set failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

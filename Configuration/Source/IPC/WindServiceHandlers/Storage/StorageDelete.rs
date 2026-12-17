@@ -1,7 +1,15 @@
-//! Delete a key from global storage. The `true` first arg to
-//! `UpdateStorageValue` targets the global (cross-workspace)
-//! store; pairs with `StorageKeys` / `StorageGetItems` which
-//! also read from global.
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageDelete
+//!
+//! ## What this is
+//!
+//! Wire method `storage:delete`: deletes a key from the global
+//! (cross-workspace) store via `UpdateStorageValue(true, key, None)`, pairing
+//! with `StorageKeys`/`StorageGetItems`.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string key: `"storage:delete requires key as first
+//!   argument"`; storage failures: `"storage:delete failed: …"`.
 
 use std::sync::Arc;
 

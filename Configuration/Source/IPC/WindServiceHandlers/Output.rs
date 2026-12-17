@@ -1,18 +1,18 @@
-//! # Output channel handlers
+//! # Mountain::IPC::WindServiceHandlers::Output: output channel handlers
 //!
-//! `vscode.window.createOutputChannel(...)` flows in from Cocoon
-//! via gRPC; the WindServiceHandlers dispatcher (`mod.rs:648-663`)
-//! invokes one of these five free functions which emit a
-//! `sky://output/*` Tauri event for the renderer to mount /
-//! mutate / focus the channel panel.
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `OutputCreate::OutputCreate`
-//! - `OutputAppend::OutputAppend`
-//! - `OutputAppendLine::OutputAppendLine`
-//! - `OutputClear::OutputClear`
-//! - `OutputShow::OutputShow`
+//! Output channel handlers: `vscode.window.createOutputChannel(...)` flows from
+//! Cocoon via gRPC and the dispatcher invokes one of these atoms, each emitting
+//! a `sky://output/*` Tauri event for the renderer to mount/mutate/focus the
+//! channel panel; it declares `OutputAppend`, `OutputAppendLine`,
+//! `OutputClear`, `OutputCreate`, `OutputDispose`, `OutputReplace`,
+//! `OutputShow` and `OutputRouter`.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own the
+//!   events.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

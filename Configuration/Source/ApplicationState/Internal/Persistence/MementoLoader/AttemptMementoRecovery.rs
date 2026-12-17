@@ -1,7 +1,14 @@
-//! Side-channel: write the corrupted memento payload to a `.backup`
-//! sibling so a human can inspect the original. Failure to write the
-//! backup is logged but doesn't propagate - the load path stays
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::AttemptMementoRecovery
+//!
+//! ## What this is
+//!
+//! Side-channel: writes the corrupted memento payload to a `.json.backup`
+//! sibling so a human can inspect the original; the load path stays
 //! best-effort.
+//!
+//! ## What it refuses
+//!
+//! - Backup write failures: logged as errors, never propagated.
 
 use std::{fs, path::Path};
 

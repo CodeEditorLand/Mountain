@@ -1,6 +1,15 @@
-//! `mountain_create_collaboration_session` Tauri command -
-//! create a fresh `CollaborationSession::Struct` with the
-//! requested permissions.
+//! # Mountain::IPC::AdvancedFeatures::Create
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_create_collaboration_session`: creates a fresh
+//! `CollaborationSession::Struct` with the requested permissions on the
+//! `Features` aggregator.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Features` state: `"AdvancedFeatures not found in application
+//!   state"`.
 
 use tauri::Manager;
 

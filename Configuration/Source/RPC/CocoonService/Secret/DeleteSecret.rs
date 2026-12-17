@@ -1,4 +1,13 @@
-//! Remove a value from the OS keychain.
+//! # Mountain::RPC::CocoonService::Secret::DeleteSecret
+//!
+//! ## What this is
+//!
+//! Removes a value from the OS keychain via the environment's secret provider.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged as a warning and returned as `Status::internal`
+//!   with `"delete_secret: …"`.
 use tonic::{Response, Status};
 use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::{DeleteSecretRequest, Empty};

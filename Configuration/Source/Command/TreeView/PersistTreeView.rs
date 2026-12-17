@@ -1,11 +1,16 @@
-//! Tauri command - serialise tree-view state (expansion, selection,
-//! scroll position) for cross-session restore.
+//! # Mountain::Command::TreeView::PersistTreeView
 //!
-//! ## Stub
+//! ## What this is
 //!
-//! Wire `PersistTreeViewState` into the `TreeView::Provider::Trait`
-//! trait; persist to workspace storage or `ApplicationState` so
-//! `RestoreTreeView` (sibling) can reapply.
+//! Tauri command `PersistTreeView`: stub for serialising tree-view state
+//! (expansion, selection, scroll position) for cross-session restore;
+//! intended to wire `PersistTreeViewState` into `TreeView::Provider::Trait`
+//! so `RestoreTreeView` can reapply.
+//!
+//! ## What it refuses
+//!
+//! - Any persistence: logs a warning and returns
+//!   `{ "success": false, "error": "PersistTreeViewState method not implemented" }`.
 
 use std::sync::Arc;
 

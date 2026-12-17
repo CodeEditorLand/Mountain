@@ -1,5 +1,13 @@
-//! Tauri command - find all references to a symbol. Delegates to
-//! `LanguageFeature::References::provide_references_impl`.
+//! # Mountain::Command::LanguageFeature::MountainProvideReferences
+//!
+//! ## What this is
+//!
+//! Tauri command `MountainProvideReferences`: finds all references to a symbol,
+//! delegating to `LanguageFeature::References::provide_references_impl`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the implementation propagate as strings.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

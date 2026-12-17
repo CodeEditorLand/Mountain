@@ -1,6 +1,14 @@
-//! Bring a terminal to the foreground in the panel. When
-//! `PreserveFocus` is `true`, the active editor keeps keyboard
-//! focus (mirrors `vscode.Terminal.show(preserveFocus)`).
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalShow
+//!
+//! ## What this is
+//!
+//! Wire method `terminal:show`: brings a terminal to the foreground in the
+//! panel; `PreserveFocus` keeps the active editor focused, mirroring
+//! `vscode.Terminal.show(preserveFocus)`.
+//!
+//! ## What it refuses
+//!
+//! - Show failures: returned as `"terminal:show failed: …"`.
 
 use std::sync::Arc;
 

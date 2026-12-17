@@ -1,6 +1,15 @@
-//! Open a document in the workbench. Maps to `sky://editor/openDocument`
-//! (same channel as `Workspace::OpenDocument::Fn`; this is the
-//! window-namespace alias).
+//! # Mountain::RPC::CocoonService::Window::ShowTextDocument
+//!
+//! ## What this is
+//!
+//! Opens a document in the workbench via `sky://editor/openDocument` (same
+//! channel as `Workspace::OpenDocument::Fn`; this is the window-namespace
+//! alias) with `{uri, viewColumn}`.
+//!
+//! ## What it refuses
+//!
+//! - Emission failure: returns `Status::internal` with `"editor.openDocument:
+//!   …"`.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

@@ -1,4 +1,13 @@
-//! Wire method: `progress:report`.
+//! # Mountain::IPC::WindServiceHandlers::UI::ProgressReport
+//!
+//! ## What this is
+//!
+//! Wire method `progress:report`: emits Sky `ProgressReport` with
+//! `{id, increment, message}` from arguments 0–2.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

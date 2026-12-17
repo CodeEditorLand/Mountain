@@ -1,15 +1,23 @@
-//! Map a gRPC wire method name to an Echo priority lane.
+//! # Mountain::RPC::EchoAction::ResolveMethodPriority
 //!
-//! | Wire method                             | Lane   | Reason                              |
-//! | --------------------------------------- | ------ | ----------------------------------- |
-//! | `FileSystem.ReadFile` / `WriteFile`     | High   | extension UI waits on it            |
-//! | `ShowInformationMessage` / `ShowError...` | High   | user-visible                        |
-//! | `ExecuteContributedCommand`             | High   | user action                         |
-//! | `RegisterCommand` + Register* providers | Normal | activation path                     |
-//! | `Configuration.Inspect`                 | Normal | common, not critical                |
-//! | `FindFiles` / `FindTextInFiles`         | Low    | long-running                        |
-//! | `GitExec`                               | Low    | spawns subprocess                   |
-//! | everything else                         | Normal | safe default                        |
+//! ## What this is
+//!
+//! Maps a gRPC wire method name to an Echo priority lane.
+//!
+//! | Wire method                               | Lane   | Reason              |
+//! | ----------------------------------------- | ------ | ------------------- |
+//! | `FileSystem.ReadFile` / `WriteFile`       | High   | extension UI waits  |
+//! | `ShowInformationMessage` / `ShowError...` | High   | user-visible        |
+//! | `ExecuteContributedCommand`               | High   | user action         |
+//! | `RegisterCommand` + Register* providers   | Normal | activation path     |
+//! | `Configuration.Inspect`                   | Normal | common, not critical|
+//! | `FindFiles` / `FindTextInFiles`           | Low    | long-running        |
+//! | `GitExec`                                 | Low    | spawns subprocess   |
+//! | everything else                           | Normal | safe default        |
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown methods fall back to `Normal`.
 use Echo::Task::Priority::Enum as EchoPriority;
 
 /// Map a gRPC wire method name to an Echo scheduler priority lane.
