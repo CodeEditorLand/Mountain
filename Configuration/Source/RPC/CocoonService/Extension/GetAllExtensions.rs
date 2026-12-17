@@ -1,5 +1,14 @@
-//! Return every scanned extension projected into the gRPC `ExtensionInfo`
-//! shape.
+//! # Mountain::RPC::CocoonService::Extension::GetAllExtensions
+//!
+//! ## What this is
+//!
+//! Returns every scanned extension projected into the gRPC `ExtensionInfo`
+//! shape (`id`, `display_name`, `version`, `is_active: true`,
+//! `extension_path`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing fields default to empty strings.
 use tonic::{Response, Status};
 use CommonLibrary::{
 	ExtensionManagement,

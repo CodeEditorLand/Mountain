@@ -1,35 +1,15 @@
-//! # Tray Commands (Binary/Main)
+//! # Mountain::Binary::Main::Tray: tray commands
 //!
-//! ## RESPONSIBILITIES
+//! ## What this is
 //!
-//! System tray commands are now in the atomic modules in Binary/Tray/.
+//! Organizational shim for system tray integration: all Tauri tray commands
+//! now live in the atomic modules under `Binary/Tray/` (notably
+//! `SwitchTrayIcon`, platform-agnostic icon switching); planned work is menu
+//! customization and notification handling.
 //!
-//! ## ARCHITECTURAL ROLE
+//! ## What it refuses
 //!
-//! The tray module provides system tray integration for the Mountain
-//! application.
-//!
-//! ## KEY COMPONENTS
-//!
-//! - **SwitchTrayIcon**: Platform-agnostic system tray icon switching
-//!   (Binary/Tray/SwitchTrayIcon)
-//!
-//! ## ERROR HANDLING
-//!
-//! All commands return appropriate Result types for consistency.
-//!
-//! ## LOGGING
-//!
-//! Debug-level logging for tray operations.
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//!
-//! Minimal resource overhead.
-//!
-//! ## Planned Work
-//!
-//! - Tray menu customization
-//! - Tray notification handling
+//! - Nothing at this level: it declares no children and holds no definitions.
 
 // Note: All Tauri tray commands are now in the atomic command modules
 // in Binary/Tray/*.rs. This module is kept for organizational purposes.

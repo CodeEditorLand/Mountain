@@ -1,10 +1,16 @@
-//! Tauri command - notify the provider when tree-item selection
-//! changes (multi-select supported via `SelectedHandles`).
+//! # Mountain::Command::TreeView::OnTreeViewSelectionChanged
 //!
-//! ## Stub
+//! ## What this is
 //!
-//! Wire `OnTreeSelectionChanged` into `TreeView::Provider::Trait` so
-//! providers can drive context-specific actions or detail-view updates.
+//! Tauri command `OnTreeViewSelectionChanged`: stub for notifying the provider
+//! when tree-item selection changes (multi-select via `SelectedHandles`);
+//! intended to wire `OnTreeSelectionChanged` into `TreeView::Provider::Trait`
+//! so providers can drive context-specific actions or detail-view updates.
+//!
+//! ## What it refuses
+//!
+//! - Any provider notification: logs a warning and returns
+//!   `{ "success": false, "error": "OnTreeSelectionChanged method not implemented" }`.
 
 use std::sync::Arc;
 

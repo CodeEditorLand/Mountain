@@ -1,6 +1,14 @@
-//! # LanguageFeature - Invoke Provider Helper
+//! # Mountain::Command::LanguageFeature::InvokeProvider
 //!
-//! Generic helper to reduce boilerplate in language feature command handlers.
+//! ## What this is
+//!
+//! Generic helper reducing boilerplate in language-feature command handlers:
+//! resolves the run time's `LanguageFeature::Registry` provider, runs the
+//! handler future, and serialises the result to JSON.
+//!
+//! ## What it refuses
+//!
+//! - Provider errors and JSON serialisation errors: converted to strings.
 
 use std::sync::Arc;
 

@@ -1,7 +1,15 @@
-//! Warn when the resolved Node's major version is below `Require`. Does NOT
-//! fail the spawn - Cocoon's bundled code mostly degrades gracefully on older
-//! engines and operators should be free to experiment on unreleased Node
-//! without a hard gate.
+//! # Mountain::ProcessManagement::NodeResolver::CheckMinMajor
+//!
+//! ## What this is
+//!
+//! Warns when the resolved Node's major version is below the `Require` env var
+//! (default 20); it never fails the spawn because Cocoon's bundled code mostly
+//! degrades gracefully on older engines and operators may experiment on
+//! unreleased Node without a hard gate.
+//!
+//! ## What it refuses
+//!
+//! - An unparseable version string: returns without logging.
 
 use crate::dev_log;
 

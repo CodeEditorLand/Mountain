@@ -1,10 +1,16 @@
-//! Tauri command - deserialise + apply tree-view state captured by
-//! `PersistTreeView` (sibling). Called when a tree view is recreated
-//! or the workspace is reloaded.
+//! # Mountain::Command::TreeView::RestoreTreeView
 //!
-//! ## Stub
+//! ## What this is
 //!
-//! Wire `RestoreTreeViewState` into the `TreeView::Provider::Trait` trait.
+//! Tauri command `RestoreTreeView`: stub for deserialising and applying
+//! tree-view state captured by `PersistTreeView` when a view is recreated or
+//! the workspace reloads; intended to wire `RestoreTreeViewState` into
+//! `TreeView::Provider::Trait`.
+//!
+//! ## What it refuses
+//!
+//! - Any restore: logs a warning and returns
+//!   `{ "success": false, "error": "RestoreTreeViewState method not implemented" }`.
 
 use std::sync::Arc;
 

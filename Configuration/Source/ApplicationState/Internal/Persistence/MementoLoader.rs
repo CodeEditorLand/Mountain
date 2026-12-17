@@ -1,25 +1,20 @@
-//! # MementoLoader - Persistence layer
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader: memento loading
 //!
-//! Loads `ApplicationState` memento JSON from disk during boot.
-//! Two flavours: best-effort (returns empty on failure) and
-//! result-typed (surfaces failures explicitly during recovery).
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `LoadInitialMementoFromDisk::Fn` - best-effort loader for
-//!   `ApplicationState::default()`. Backs up corrupted files, creates the
-//!   parent directory on read errors.
-//! - `LoadMementoWithRecovery::Fn` - result-typed loader used during recovery
-//!   flows; surfaces FS / parse failures.
-//! - `AttemptMementoRecovery::Fn` (internal) - write a `.backup` sibling for
-//!   the corrupted content.
-//! - `CreateCorruptedBackup::Fn` (internal) - write a timestamped
-//!   `.json.corrupted.<ts>` sibling.
-//!
-//! ## Status
-//!
-//! Zero callers as of 2026-05-02 - pending wire-up from
+//! Loads `ApplicationState` memento JSON from disk during boot in two flavours:
+//! best-effort (`LoadInitialMementoFromDisk`, returns empty on failure, backs
+//! up corrupted files, creates the parent directory on read errors) and
+//! result-typed (`LoadMementoWithRecovery`, surfaces FS/parse failures); the
+//! internal helpers `AttemptMementoRecovery` (`.backup` sibling) and
+//! `CreateCorruptedBackup` (timestamped `.json.corrupted.<ts>` sibling) preserve
+//! bad payloads. Zero callers as of 2026-05-02; pending wire-up from
 //! `Environment::StorageProvider` boot path.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   loader.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

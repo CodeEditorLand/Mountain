@@ -1,5 +1,14 @@
-//! Read a file from disk and return its bytes (always tagged `utf-8` -
-//! the encoding negotiation lives in Cocoon).
+//! # Mountain::RPC::CocoonService::FileSystem::ReadFile
+//!
+//! ## What this is
+//!
+//! Reads a file from disk and returns its bytes, always tagged `utf-8` (the
+//! encoding negotiation lives in Cocoon).
+//!
+//! ## What it refuses
+//!
+//! - Missing or empty URI: `Status::invalid_argument`; read failure:
+//!   `Status::not_found` with `"read_file: <path>: <error>"`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{ReadFileRequest, ReadFileResponse};
 

@@ -1,7 +1,13 @@
-//! Timestamped corruption backup: write the failed-to-parse content
-//! to a `.json.corrupted.YYYYMMDD_HHMMSS` sibling so several
-//! recovery attempts in a row don't clobber each other. Pure
-//! side-effect; never fails the caller.
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup
+//!
+//! ## What this is
+//!
+//! Writes failed-to-parse content to a `.json.corrupted.YYYYMMDD_HHMMSS`
+//! sibling so repeated recovery attempts do not clobber each other.
+//!
+//! ## What it refuses
+//!
+//! - Write failures: logged as errors, never propagated to the caller.
 
 use std::{fs, path::Path};
 

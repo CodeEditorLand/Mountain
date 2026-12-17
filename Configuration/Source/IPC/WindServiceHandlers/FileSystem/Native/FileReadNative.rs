@@ -1,10 +1,15 @@
-//! Wire method `file:read` / `file:readFile`.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileReadNative
 //!
-//! Returns `{ buffer: number[] }`. VS Code's `DiskFileSystemProviderClient`
-//! wraps the payload with `VSBuffer.wrap()`. The explicit byte array is
-//! required because `FileProtocolShim` used to return a struct with a
-//! `number[]` field and any change to that shape breaks the Blob worker
-//! round-trip - see `feedback_ipc_binary_fetch.md`.
+//! ## What this is
+//!
+//! Wire method `file:read` / `file:readFile` returning `{ buffer: number[] }`
+//! so VS Code's `DiskFileSystemProviderClient` can `VSBuffer.wrap()` it; the
+//! explicit byte array preserves the Blob worker round-trip shape.
+//!
+//! ## What it refuses
+//!
+//! - Missing path: `"Missing file path"`; not-found and other read failures
+//!   return distinct formatted errors.
 
 use serde_json::{Value, json};
 

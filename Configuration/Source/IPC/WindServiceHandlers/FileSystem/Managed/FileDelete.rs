@@ -1,4 +1,13 @@
-//! Legacy wire method `file:delete`. Non-recursive, non-trash.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileDelete
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:delete` through the run time's `Writer` trait:
+//! non-recursive, non-trash (`Delete(path, false, false)`).
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or delete failures: returned as error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

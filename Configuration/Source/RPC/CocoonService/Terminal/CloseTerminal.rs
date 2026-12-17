@@ -1,4 +1,14 @@
-//! Dispose a PTY via `Terminal::Provider::Trait::DisposeTerminal`.
+//! # Mountain::RPC::CocoonService::Terminal::CloseTerminal
+//!
+//! ## What this is
+//!
+//! Disposes a PTY via `Terminal::Provider::Trait::DisposeTerminal` for the
+//! requested `terminal_id`.
+//!
+//! ## What it refuses
+//!
+//! - Dispose failures: logged as a warning and returned as `Status::internal`
+//!   with `"close_terminal: …"`.
 use tonic::{Response, Status};
 use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
 use ::Vine::Generated::{CloseTerminalRequest, Empty};

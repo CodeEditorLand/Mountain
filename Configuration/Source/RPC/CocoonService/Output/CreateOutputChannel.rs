@@ -1,4 +1,15 @@
-//! Create a new output channel and notify Sky over `sky://output/create`.
+//! # Mountain::RPC::CocoonService::Output::CreateOutputChannel
+//!
+//! ## What this is
+//!
+//! Creates a new output channel and notifies Sky over `sky://output/create`
+//! with `{ id, name }` (Sky's `InstallEditorAndOutput.ts` destructures both);
+//! returns the channel id.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and the response is still
+//!   returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

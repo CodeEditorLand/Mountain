@@ -1,6 +1,14 @@
-//! Save Participants domain handlers for CocoonService.
+//! # Mountain::RPC::CocoonService::Save
 //!
-//! Typed gRPC RPCs: participate_in_save.
+//! ## What this is
+//!
+//! Save-participants handler for `CocoonService`: `participate_in_save` logs
+//! the URI and reason and returns no edits while extension activation is not
+//! yet complete.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: extension-computed edits are not applied yet.
 use tonic::{Response, Status};
 use ::Vine::Generated::{ParticipateInSaveRequest, ParticipateInSaveResponse};
 

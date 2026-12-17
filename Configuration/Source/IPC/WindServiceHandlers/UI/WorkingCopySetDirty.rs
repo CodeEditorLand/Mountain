@@ -1,4 +1,13 @@
-//! Wire method: `workingCopy:setDirty`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopySetDirty
+//!
+//! ## What this is
+//!
+//! Wire method `workingCopy:setDirty`: marks the URI in argument 0 dirty or
+//! clean per argument 1 (default `true`) on the working-copy feature state.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: `"workingCopy:setDirty requires uri"`.
 
 use std::sync::Arc;
 
