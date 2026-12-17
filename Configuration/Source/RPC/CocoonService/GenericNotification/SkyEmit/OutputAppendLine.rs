@@ -17,9 +17,9 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let Channel = M!(Texted(Params, "channel", "")).to_string();
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
-	let Line = M!(Texted(Params, "value", "")).to_string();
+	let Line = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
 	let Text = format!("{}\n", Line);
 

@@ -16,7 +16,7 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID = M!(Texted(Params, "id", "")).to_string();
+	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

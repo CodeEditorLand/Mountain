@@ -19,9 +19,9 @@ use crate::{
 };
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let Channel = M!(Texted(Params, "channel", "")).to_string();
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
-	let Text = M!(Texted(Params, "value", "")).to_string();
+	let Text = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
 	RecordAppend(Environment, &Channel, &Text);
 

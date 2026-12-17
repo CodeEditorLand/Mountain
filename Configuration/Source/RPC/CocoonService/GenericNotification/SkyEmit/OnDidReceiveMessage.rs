@@ -16,7 +16,7 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let Handle = M!(Numbered(Params, "handle", 0));
+	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
 
 	let Message = M!(
 		Params

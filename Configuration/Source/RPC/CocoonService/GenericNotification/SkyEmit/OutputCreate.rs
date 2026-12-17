@@ -19,9 +19,9 @@ use crate::{
 };
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID = M!(Texted(Params, "id", "")).to_string();
+	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
-	let Name = M!(Texted(Params, "name", "")).to_string();
+	let Name = M!(Params |> Key("name") |> Texted |> Or("") |> Genic);
 
 	if !ID.is_empty() {
 		let _ = Environment

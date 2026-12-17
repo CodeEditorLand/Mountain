@@ -17,7 +17,7 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let Channel = M!(Texted(Params, "channel", "")).to_string();
+	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
 		&Channel,

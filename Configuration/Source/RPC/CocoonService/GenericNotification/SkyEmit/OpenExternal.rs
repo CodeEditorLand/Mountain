@@ -17,7 +17,7 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let URLString = M!(Texted(Params, "url", "")).to_string();
+	let URLString = M!(Params |> Key("url") |> Texted |> Or("") |> Genic);
 
 	let _ = Environment
 		.ApplicationHandle

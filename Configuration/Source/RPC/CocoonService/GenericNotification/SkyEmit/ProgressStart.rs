@@ -16,14 +16,14 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID = M!(Texted(Params, "id", "")).to_string();
+	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	let Title =
 		M!(Params |> Key("title") |> Texted |> Map(|S| S.to_string()));
 
 	let Location = M!(Params |> Key("location") |> Clone);
 
-	let Cancellable = M!(Flagged(Params, "cancellable", false));
+	let Cancellable = M!(Params |> Key("cancellable") |> Flagged |> Or(false));
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",

@@ -16,7 +16,7 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let PanelID = M!(Texted(Params, "panelId", "")).to_string();
+	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
