@@ -43,6 +43,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			// Primary workspace folder lifecycle
 			"workspaces:getFolders"
@@ -88,10 +89,12 @@ pub(crate) async fn route(
 						match List
 							.get_mut("workspaces")
 							.and_then(|V| V.as_array_mut())
+
 						{
 							Some(Workspaces) => {
 								Workspaces.retain(|Entry| {
 									M!(Entry |> Key("uri") |> Texted |> Or(""))
+
 										!= URI
 								});
 							},
@@ -103,6 +106,7 @@ pub(crate) async fn route(
 							Some(Files) => {
 								Files.retain(|Entry| {
 									M!(Entry |> Key("uri") |> Texted |> Or(""))
+
 										!= URI
 								});
 							},
@@ -163,6 +167,7 @@ pub(crate) async fn route(
 								Some(FolderURI) => {
 									MergedWorkSpaces.retain(|E| {
 										M!(E |> Key("uri") |> Texted |> Or(""))
+
 											!= FolderURI
 									});
 
@@ -174,6 +179,7 @@ pub(crate) async fn route(
 										Some(Label) => {
 											Item.insert(
 												"label".into(),
+
 												json!(Label),
 											);
 										},
@@ -191,6 +197,7 @@ pub(crate) async fn route(
 								Some(FileURI) => {
 									MergedFiles.retain(|E| {
 										M!(E |> Key("uri") |> Texted |> Or(""))
+
 											!= FileURI
 									});
 
@@ -212,6 +219,7 @@ pub(crate) async fn route(
 
 						List.insert(
 							"workspaces".into(),
+
 							Value::Array(MergedWorkSpaces),
 						);
 
@@ -239,7 +247,9 @@ pub(crate) async fn route(
 				Some(
 					EnterWorkSpace::Fn(
 						ApplicationHandle.clone(),
+
 						RunTime.clone(),
+
 						Arguments,
 					)
 					.await,
@@ -254,6 +264,7 @@ pub(crate) async fn route(
 				Some(
 					DeleteUntitledWorkSpace::Fn(
 						ApplicationHandle.clone(),
+
 						Arguments,
 					)
 					.await,
@@ -306,6 +317,7 @@ pub(crate) async fn route(
 				Some(Ok(serde_json::json!(DirtyUris)))
 			},
 		},
+
 		Fallback: None,
 	}
 }

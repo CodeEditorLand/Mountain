@@ -1,6 +1,14 @@
-//! Wire method `file:readBinary`. Active in dispatch. Routes through the
-//! RunTime's `FileSystemReader` so VS Code's `VSBuffer.wrap()` receives
-//! bytes that Mountain's provider layer has already normalised.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileReadBinary
+//!
+//! ## What this is
+//!
+//! Wire method `file:readBinary` (active in dispatch): reads bytes through the
+//! run time's `FileSystemReader` so VS Code's `VSBuffer.wrap()` receives bytes
+//! Mountain's provider layer has already normalised.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or read failures: returned as error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

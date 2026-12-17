@@ -35,6 +35,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			// Extension host starter
 			"extensionHostStarter:createExtensionHost" => {
@@ -74,6 +75,7 @@ pub(crate) async fn route(
 				Some(
 					CocoonExtensionHostMessage(
 						ApplicationHandle.clone(),
+
 						Arguments,
 					)
 					.await,
@@ -102,9 +104,13 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"exthost",
+
 					"extensionhostdebugservice:attachSession id={} port={} sub={}",
+
 					SessionID,
+
 					Port,
+
 					SubID
 				);
 
@@ -138,7 +144,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"exthost",
+
 					"extensionhostdebugservice:terminateSession id={}",
+
 					SessionID
 				);
 
@@ -154,6 +162,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 		},
+
 		Fallback: None,
 	}
 }

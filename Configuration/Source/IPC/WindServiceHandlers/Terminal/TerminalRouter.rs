@@ -50,6 +50,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			// Terminal commands
 			"terminal:create" => {
@@ -119,7 +120,9 @@ pub(crate) async fn route(
 					Err(Error) => {
 						dev_log!(
 							"terminal",
+
 							"warn: [getTerminalLayoutInfo] storage read failed: {}",
+
 							Error
 						);
 
@@ -143,7 +146,9 @@ pub(crate) async fn route(
 				let _ = Store
 					.UpdateStorageValue(
 						true,
+
 						"terminal:layoutInfo".to_string(),
+
 						Some(Payload),
 					)
 					.await;

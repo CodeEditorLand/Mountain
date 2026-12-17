@@ -30,6 +30,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			"lifecycle:getPhase" => Some(LifecycleGetPhase(RunTime).await),
 
@@ -54,6 +55,7 @@ pub(crate) async fn route(
 				)
 			},
 		},
+
 		Fallback: None,
 	}
 }

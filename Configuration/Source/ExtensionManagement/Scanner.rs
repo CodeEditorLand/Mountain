@@ -760,8 +760,8 @@ pub fn CollectDefaultConfigurations(
 								configuration |> Key("properties") |> Objected
 							) {
 								Some(properties) => {
-									// NESTED OBJECT HANDLING: Recursively process
-									// configuration properties
+									// NESTED OBJECT HANDLING: Recursively
+									// process configuration properties
 									match self::process_configuration_properties(
 										&mut MergedDefaults,
 										"",

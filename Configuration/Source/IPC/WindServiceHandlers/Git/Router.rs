@@ -38,19 +38,31 @@ pub(crate) async fn route(
 
 	Backplane::Routes! {
 		Match: command,
+
 		Log: dev_log,
+
 		Channel: "git",
+
 		Rows: {
 			"git:exec" => Some(HandleExec(Arguments).await),
+
 			"git:clone" => Some(HandleClone(Arguments).await),
+
 			"git:pull" => Some(HandlePull(Arguments).await),
+
 			"git:checkout" => Some(HandleCheckout(Arguments).await),
+
 			"git:revParse" => Some(HandleRevParse(Arguments).await),
+
 			"git:fetch" => Some(HandleFetch(Arguments).await),
+
 			"git:revListCount" => Some(HandleRevListCount(Arguments).await),
+
 			"git:cancel" => Some(HandleCancel(Arguments).await),
+
 			"git:isAvailable" => Some(HandleIsAvailable(Arguments).await),
 		},
+
 		Fallback: None,
 	}
 }

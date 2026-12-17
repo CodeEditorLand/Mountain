@@ -28,16 +28,25 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Routes! {
 		Match: command,
+
 		Log: dev_log,
+
 		Channel: "keybinding",
+
 		Rows: {
 			"keybinding:add" => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
+
 			"keybinding:remove" => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
+
 			"keybinding:lookup" => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
+
 			"keybinding:getAll" => Some(KeybindingGetAll(RunTime.clone()).await),
+
 			"keybinding:resolve" => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
+
 			"keybinding:evaluateWhen" => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
 		},
+
 		Fallback: None,
 	}
 }

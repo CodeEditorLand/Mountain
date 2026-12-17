@@ -27,6 +27,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			// ── Dialogs ─────────────────────────────────────────────────────
 			"nativeHost:pickFolderAndOpen"
@@ -134,7 +135,9 @@ pub(crate) async fn route(
 			| "nativeHost:openAuxiliaryWindow" => {
 				dev_log!(
 					"window",
+
 					"{} (acknowledged, no-op - aux window unsupported)",
+
 					command
 				);
 
@@ -171,6 +174,7 @@ pub(crate) async fn route(
 			"nativeHost:onDidChangeMaximizeState" => {
 				Some(NativeHost::OnDidChangeMaximizeState::Fn(
 					&ApplicationHandle,
+
 					&Arguments,
 				))
 			},
@@ -184,7 +188,9 @@ pub(crate) async fn route(
 			"nativeHost:setWindowAlwaysOnTop" => {
 				Some(NativeHost::SetWindowAlwaysOnTop::Fn(
 					&ApplicationHandle,
+
 					command,
+
 					&Arguments,
 				))
 			},
@@ -193,6 +199,7 @@ pub(crate) async fn route(
 			"nativeHost:toggleWindowAlwaysOnTop" => {
 				Some(NativeHost::ToggleWindowAlwaysOnTop::Fn(
 					&ApplicationHandle,
+
 					command,
 				))
 			},
@@ -201,7 +208,9 @@ pub(crate) async fn route(
 			"nativeHost:setRepresentedFilename" => {
 				Some(NativeHost::SetRepresentedFilename::Fn(
 					&ApplicationHandle,
+
 					command,
+
 					&Arguments,
 				))
 			},
@@ -210,7 +219,9 @@ pub(crate) async fn route(
 			"nativeHost:setTitle" => {
 				Some(NativeHost::SetTitle::Fn(
 					&ApplicationHandle,
+
 					command,
+
 					&Arguments,
 				))
 			},
@@ -219,6 +230,7 @@ pub(crate) async fn route(
 			"nativeHost:setDocumentEdited" => {
 				Some(NativeHost::SetDocumentEdited::Fn(
 					&ApplicationHandle,
+
 					&Arguments,
 				))
 			},
@@ -447,6 +459,7 @@ pub(crate) async fn route(
 				)))
 			},
 		},
+
 			// ── Not a nativeHost command this router handles ────────────────
 		Fallback: None,
 	}

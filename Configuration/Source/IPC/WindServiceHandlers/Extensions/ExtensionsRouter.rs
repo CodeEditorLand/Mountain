@@ -37,6 +37,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			"extensions:getAll" => Some(ExtensionsGetAll(RunTime.clone()).await),
 
@@ -65,7 +66,9 @@ pub(crate) async fn route(
 
 					let _ = crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"$activateByEvent".to_string(),
+
 						Notification,
 					)
 					.await;
@@ -134,7 +137,9 @@ pub(crate) async fn route(
 			"extensions:scanUserExtensions" => {
 				dev_log!(
 					"extensions",
+
 					"{} (forwarded to getInstalled with type=User)",
+
 					command
 				);
 
@@ -161,7 +166,9 @@ pub(crate) async fn route(
 			| "extensions:getRecommendations" => {
 				dev_log!(
 					"extensions",
+
 					"{} (offline gallery - returning [])",
+
 					command
 				);
 
@@ -171,6 +178,7 @@ pub(crate) async fn route(
 			"extensions:search" => {
 				dev_log!(
 					"extensions",
+
 					"extensions:search (offline gallery - returning empty)"
 				);
 
@@ -188,7 +196,9 @@ pub(crate) async fn route(
 			"extensions:getExtensionsControlManifest" => {
 				dev_log!(
 					"extensions",
+
 					"{} (offline gallery - empty manifest)",
+
 					command
 				);
 
@@ -203,7 +213,9 @@ pub(crate) async fn route(
 			"extensions:resetPinnedStateForAllUserExtensions" => {
 				dev_log!(
 					"extensions",
+
 					"{} (no-op, pin state is UI-local)",
+
 					command
 				);
 
@@ -215,7 +227,9 @@ pub(crate) async fn route(
 				Some(
 					ExtensionInstall::Fn(
 						ApplicationHandle.clone(),
+
 						RunTime.clone(),
+
 						Arguments,
 					)
 					.await,
@@ -226,7 +240,9 @@ pub(crate) async fn route(
 				Some(
 					ExtensionUninstall::Fn(
 						ApplicationHandle.clone(),
+
 						RunTime.clone(),
+
 						Arguments,
 					)
 					.await,
@@ -244,7 +260,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:reinstall {} (no-op: no gallery)",
+
 					ExtID
 				);
 
@@ -260,6 +278,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 		},
+
 		Fallback: None,
 	}
 }

@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; `TaskExecutionState`
-//!   owns task tracking.
+//! - Nothing at this level: it is a declaration file; `TaskExecutionState` owns
+//!   task tracking.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

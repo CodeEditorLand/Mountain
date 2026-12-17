@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Unknown or zero fds: silently ignored (VS Code may close an
-//!   already-closed fd during teardown); always returns `null`.
+//! - Unknown or zero fds: silently ignored (VS Code may close an already-closed
+//!   fd during teardown); always returns `null`.
 
 use serde_json::Value;
 

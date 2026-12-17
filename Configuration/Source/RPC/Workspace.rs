@@ -7,8 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   routing.
+//! - Nothing at this level: it is a declaration file; the children own routing.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// Text document info DTO: models an open document's URI, version, and language

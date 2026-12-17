@@ -13,11 +13,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent failure: a missing tray, undecodable bytes or a failed
-//!   `set_icon` is logged as a warning or error and the command returns
-//!   without panicking.
-//! - Unknown theme states: `IsDarkMode` is a `bool`; anything other than
-//!   `true` takes the light icon.
+//! - A silent failure: a missing tray, undecodable bytes or a failed `set_icon`
+//!   is logged as a warning or error and the command returns without panicking.
+//! - Unknown theme states: `IsDarkMode` is a `bool`; anything other than `true`
+//!   takes the light icon.
 
 use tauri::{AppHandle, image::Image};
 

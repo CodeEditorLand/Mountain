@@ -6,8 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing file or invalid JSON: degrades to the empty envelope
-//!   `{ "workspaces": [], "files": [] }`.
+//! - Missing file or invalid JSON: degrades to the empty envelope `{
+//!   "workspaces": [], "files": [] }`.
 
 use serde_json::{Value, json};
 

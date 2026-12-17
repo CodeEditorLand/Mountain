@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Storage errors: returned as `"storage:keys failed: …"`; non-object
-//!   storage yields an empty array.
+//! - Storage errors: returned as `"storage:keys failed: …"`; non-object storage
+//!   yields an empty array.
 
 use std::sync::Arc;
 

@@ -29,17 +29,27 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Routes! {
 		Match: command,
+
 		Log: dev_log,
+
 		Channel: "history",
+
 		Rows: {
 			"history:goBack" => Some(HistoryGoBack(RunTime.clone()).await),
+
 			"history:goForward" => Some(HistoryGoForward(RunTime.clone()).await),
+
 			"history:canGoBack" => Some(HistoryCanGoBack(RunTime.clone()).await),
+
 			"history:canGoForward" => Some(HistoryCanGoForward(RunTime.clone()).await),
+
 			"history:push" => Some(HistoryPush(RunTime.clone(), Arguments).await),
+
 			"history:clear" => Some(HistoryClear(RunTime.clone()).await),
+
 			"history:getStack" => Some(HistoryGetStack(RunTime.clone()).await),
 		},
+
 		Fallback: None,
 	}
 }

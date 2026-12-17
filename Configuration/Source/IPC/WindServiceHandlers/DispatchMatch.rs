@@ -543,6 +543,7 @@ pub async fn mountain_ipc_invoke(
 	if IsHighFrequencyCommand {
 		Backplane::Trigger! {
 			Match: command.as_str(),
+
 			Rows: {
 
 			// Logger: forward error/warn/critical to dev_log; drop the rest.
@@ -641,6 +642,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			},
+
 			Fallback: {}, // fall through to Echo dispatch for real work
 		};
 	}
@@ -782,6 +784,7 @@ pub async fn mountain_ipc_invoke(
 
 		let MatchResult = Backplane::Trigger! {
 			Match: command.as_str(),
+
 			Rows: {
 			// =============================================================
 			// Tier gates - one prefix guard per subsystem family, evaluated
@@ -798,14 +801,17 @@ pub async fn mountain_ipc_invoke(
 			// =============================================================
 			_ if (command.starts_with("terminal:")
 				|| command.starts_with("localPty:"))
+
 				&& tier_routes_to_node(TIER_TERMINAL, "TierTerminal") =>
 			{
 				forward_to_cocoon!("terminal", command, Arguments)
 			},
 
 			_ if command.starts_with("output:")
+
 				&& tier_routes_to_node(
 					TIER_OUTPUT_CHANNEL,
+
 					"TierOutputChannel",
 				) =>
 			{
@@ -813,6 +819,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			_ if command.starts_with("search:")
+
 				&& tier_routes_to_node(TIER_SEARCH, "TierSearch") =>
 			{
 				forward_to_cocoon!("search", command, Arguments)
@@ -820,6 +827,7 @@ pub async fn mountain_ipc_invoke(
 
 			_ if (command.starts_with("tree:")
 				|| command.starts_with("tree."))
+
 				&& tier_routes_to_node(TIER_TREE_VIEW, "TierTreeView") =>
 			{
 				forward_to_cocoon!("tree", command, Arguments)
@@ -829,6 +837,7 @@ pub async fn mountain_ipc_invoke(
 			// I/O to Cocoon would break disk access since Cocoon has no
 			// disk provider. Keep `model:` / `textFile:` under `TierModel`.
 			_ if command.starts_with("file:")
+
 				&& tier_routes_to_node(TIER_FILE_SYSTEM, "TierFileSystem") =>
 			{
 				forward_to_cocoon!("file", command, Arguments)
@@ -836,6 +845,7 @@ pub async fn mountain_ipc_invoke(
 
 			_ if (command.starts_with("model:")
 				|| command.starts_with("textFile:"))
+
 				&& tier_routes_to_node(TIER_MODEL, "TierModel") =>
 			{
 				forward_to_cocoon!("model", command, Arguments)
@@ -843,8 +853,10 @@ pub async fn mountain_ipc_invoke(
 
 			_ if (command.starts_with("language:")
 				|| command.starts_with("languages:"))
+
 				&& tier_routes_to_node(
 					TIER_LANGUAGE_FEATURES,
+
 					"TierLanguageFeatures",
 				) =>
 			{
@@ -854,24 +866,28 @@ pub async fn mountain_ipc_invoke(
 			_ if (command.starts_with("debug:")
 				|| command.starts_with("extensionhostdebugservice:")
 				|| command.starts_with("extensionHostStarter:"))
+
 				&& tier_routes_to_node(TIER_DEBUG, "TierDebug") =>
 			{
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
 			_ if command.starts_with("tasks:")
+
 				&& tier_routes_to_node(TIER_TASKS, "TierTasks") =>
 			{
 				forward_to_cocoon!("tasks", command, Arguments)
 			},
 
 			_ if command.starts_with("auth:")
+
 				&& tier_routes_to_node(TIER_AUTH, "TierAuth") =>
 			{
 				forward_to_cocoon!("auth", command, Arguments)
 			},
 
 			_ if command.starts_with("encryption:")
+
 				&& tier_routes_to_node(TIER_ENCRYPTION, "TierEncryption") =>
 			{
 				forward_to_cocoon!("encryption", command, Arguments)
@@ -882,18 +898,21 @@ pub async fn mountain_ipc_invoke(
 			// window/clipboard/dialog calls will Null out. The gate exists
 			// for parity with the Wind-side table - default stays Mountain.
 			_ if command.starts_with("nativeHost:")
+
 				&& tier_routes_to_node(TIER_NATIVE_HOST, "TierNativeHost") =>
 			{
 				forward_to_cocoon!("nativeHost", command, Arguments)
 			},
 
 			_ if command.starts_with("storage:")
+
 				&& tier_routes_to_node(TIER_STORAGE, "TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
 			_ if command.starts_with("git:")
+
 				&& tier_routes_to_node(TIER_SCM, "TierSCM") =>
 			{
 				forward_to_cocoon!("scm", command, Arguments)
@@ -919,6 +938,7 @@ pub async fn mountain_ipc_invoke(
 					true => {
 						let _ = ApplicationHandle.emit(
 							"sky://configuration/changed",
+
 							serde_json::json!({}),
 						);
 					},
@@ -944,9 +964,13 @@ pub async fn mountain_ipc_invoke(
 			"configuration:lookup" => {
 				call!(
 					rt,
+
 					"config",
+
 					"configuration:lookup (→ get)",
+
 					ConfigurationGet,
+
 					Arguments
 				)
 			},
@@ -965,11 +989,13 @@ pub async fn mountain_ipc_invoke(
 
 				let Inspector:Arc<
 					dyn CommonLibrary::Configuration::Inspector::Trait,
+
 				> = RunTime.Environment.Require();
 
 				match Inspector
 					.InspectConfigurationValue(
 						Key.clone(),
+
 						Overrides::Struct::default(),
 					)
 					.await
@@ -1007,8 +1033,11 @@ pub async fn mountain_ipc_invoke(
 					Err(Error) => {
 						dev_log!(
 							"config",
+
 							"warn: configuration:inspect error for '{}': {}",
+
 							Key,
+
 							Error
 						);
 
@@ -1189,9 +1218,13 @@ pub async fn mountain_ipc_invoke(
 			"storage:getItems" => {
 				call!(
 					rt,
+
 					"storage-verbose",
+
 					"storage:getItems",
+
 					StorageGetItems,
+
 					Arguments
 				)
 			},
@@ -1199,9 +1232,13 @@ pub async fn mountain_ipc_invoke(
 			"storage:updateItems" => {
 				call!(
 					rt,
+
 					"storage-verbose",
+
 					"storage:updateItems",
+
 					StorageUpdateItems,
+
 					Arguments
 				)
 			},
@@ -1248,8 +1285,11 @@ pub async fn mountain_ipc_invoke(
 
 				crate::Environment::StorageProvider::FlushPendingWrites(
 					GlobalPath,
+
 					WorkSpacePath,
+
 					GlobalData,
+
 					WorkSpaceData,
 				)
 				.await;
@@ -1282,9 +1322,13 @@ pub async fn mountain_ipc_invoke(
 			"environment:get" => {
 				call!(
 					rt,
+
 					"config",
+
 					"environment:get",
+
 					EnvironmentGet,
+
 					Arguments
 				)
 			},
@@ -1305,6 +1349,7 @@ pub async fn mountain_ipc_invoke(
 				match URIStr
 					.parse::<url::Url>()
 					.or_else(|_| url::Url::parse("file:///"))
+
 				{
 					Ok(Parsed) => {
 						Ok(serde_json::json!({
@@ -1406,6 +1451,7 @@ pub async fn mountain_ipc_invoke(
 				// Return the shape so callers don't crash iterating null.
 				dev_log!(
 					"diagnostic",
+
 					"getBootMarks (stub - eval() is async, needs IPC \
 					 round-trip)"
 				);
@@ -1438,8 +1484,11 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("extensions:") => {
 				Extensions::ExtensionsRouter::route(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1449,12 +1498,16 @@ pub async fn mountain_ipc_invoke(
 			// Terminal commands - routed through TerminalRouter
 			command
 				if command.starts_with("terminal:")
+
 					|| command.starts_with("localPty:") =>
 			{
 				Terminal::TerminalRouter::route(
 					RunTime.clone(),
+
 					ApplicationHandle.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1465,7 +1518,9 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("output:") => {
 				Output::OutputRouter::route(
 					ApplicationHandle.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1475,14 +1530,20 @@ pub async fn mountain_ipc_invoke(
 			// Text model + textFile commands - routed through ModelRouter
 			command
 				if command.starts_with("textFile:")
+
 					|| command.starts_with("model:")
+
 					|| command.starts_with("text:")
+
 					|| command == "workspace:openTextDocument" =>
 			{
 				Model::ModelRouter::route(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1500,9 +1561,13 @@ pub async fn mountain_ipc_invoke(
 			"progress:begin" => {
 				call!(
 					app,
+
 					"progress",
+
 					"progress:begin",
+
 					ProgressBegin,
+
 					Arguments
 				)
 			},
@@ -1510,9 +1575,13 @@ pub async fn mountain_ipc_invoke(
 			"progress:report" => {
 				call!(
 					app,
+
 					"progress",
+
 					"progress:report",
+
 					ProgressReport,
+
 					Arguments
 				)
 			},
@@ -1525,9 +1594,13 @@ pub async fn mountain_ipc_invoke(
 			"quickInput:showQuickPick" => {
 				call!(
 					rt,
+
 					"quickinput",
+
 					"quickInput:showQuickPick",
+
 					QuickInputShowQuickPick,
+
 					Arguments
 				)
 			},
@@ -1535,9 +1608,13 @@ pub async fn mountain_ipc_invoke(
 			"quickInput:showInputBox" => {
 				call!(
 					rt,
+
 					"quickinput",
+
 					"quickInput:showInputBox",
+
 					QuickInputShowInputBox,
+
 					Arguments
 				)
 			},
@@ -1546,8 +1623,11 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("workspaces:") => {
 				Workspaces::WorkSpacesRouter::route(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1557,13 +1637,18 @@ pub async fn mountain_ipc_invoke(
 			// Extension host commands - routed through ExtensionHostRouter
 			command
 				if command.starts_with("extensionHostStarter:")
+
 					|| command.starts_with("extensionhostdebugservice:")
+
 					|| command == "cocoon:extensionHostMessage" =>
 			{
 				ExtensionHost::ExtensionHostRouter::route(
 					RunTime.clone(),
+
 					ApplicationHandle.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1574,8 +1659,11 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("themes:") => {
 				ThemesRoute(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1588,7 +1676,9 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("search:") => {
 				Search::SearchRouter::route(
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1599,9 +1689,13 @@ pub async fn mountain_ipc_invoke(
 			"decorations:get" => {
 				call!(
 					rt,
+
 					"decorations",
+
 					"decorations:get",
+
 					DecorationsGet,
+
 					Arguments
 				)
 			},
@@ -1609,9 +1703,13 @@ pub async fn mountain_ipc_invoke(
 			"decorations:getMany" => {
 				call!(
 					rt,
+
 					"decorations",
+
 					"decorations:getMany",
+
 					DecorationsGetMany,
+
 					Arguments
 				)
 			},
@@ -1619,9 +1717,13 @@ pub async fn mountain_ipc_invoke(
 			"decorations:set" => {
 				call!(
 					rt,
+
 					"decorations",
+
 					"decorations:set",
+
 					DecorationsSet,
+
 					Arguments
 				)
 			},
@@ -1629,9 +1731,13 @@ pub async fn mountain_ipc_invoke(
 			"decorations:clear" => {
 				call!(
 					rt,
+
 					"decorations",
+
 					"decorations:clear",
+
 					DecorationsClear,
+
 					Arguments
 				)
 			},
@@ -1640,9 +1746,13 @@ pub async fn mountain_ipc_invoke(
 			"workingCopy:isDirty" => {
 				call!(
 					rt,
+
 					"workingcopy",
+
 					"workingCopy:isDirty",
+
 					WorkingCopyIsDirty,
+
 					Arguments
 				)
 			},
@@ -1650,9 +1760,13 @@ pub async fn mountain_ipc_invoke(
 			"workingCopy:setDirty" => {
 				call!(
 					rt,
+
 					"workingcopy",
+
 					"workingCopy:setDirty",
+
 					WorkingCopySetDirty,
+
 					Arguments
 				)
 			},
@@ -1660,8 +1774,11 @@ pub async fn mountain_ipc_invoke(
 			"workingCopy:getAllDirty" => {
 				call!(
 					rt,
+
 					"workingcopy",
+
 					"workingCopy:getAllDirty",
+
 					WorkingCopyGetAllDirty
 				)
 			},
@@ -1669,8 +1786,11 @@ pub async fn mountain_ipc_invoke(
 			"workingCopy:getDirtyCount" => {
 				call!(
 					rt,
+
 					"workingcopy",
+
 					"workingCopy:getDirtyCount",
+
 					WorkingCopyGetDirtyCount
 				)
 			},
@@ -1693,7 +1813,9 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("history:") => {
 				History::HistoryRouter::route(
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1704,7 +1826,9 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("notification:") => {
 				Notification::Router::route(
 					ApplicationHandle.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1715,8 +1839,11 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("lifecycle:") => {
 				Lifecycle::Router::route(
 					RunTime.clone(),
+
 					ApplicationHandle.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1727,8 +1854,11 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("git:") => {
 				Git::Router::route(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1739,8 +1869,11 @@ pub async fn mountain_ipc_invoke(
 			command if command.starts_with("nativeHost:") => {
 				NativeHost::Router::route(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1751,13 +1884,17 @@ pub async fn mountain_ipc_invoke(
 			// Also handles environment:get and workbench:getConfiguration
 			command
 				if command.starts_with("configuration:")
+
 					|| command == "environment:get"
 					|| command == "workbench:getConfiguration" =>
 			{
 				Configuration::Router::route(
 					RunTime.clone(),
+
 					ApplicationHandle.clone(),
+
 					&command,
+
 					Arguments,
 				)
 				.await
@@ -1854,6 +1991,7 @@ pub async fn mountain_ipc_invoke(
 			"UserInterface.ShowSaveDialog" => {
 				UserInterfaceShowSaveDialog(
 					ApplicationHandle.clone(),
+
 					Arguments,
 				)
 				.await
@@ -1989,9 +2127,13 @@ pub async fn mountain_ipc_invoke(
 
 				dev_log!(
 					"url",
+
 					"url:registerExternalUriOpener: id={} ext={} schemes={:?}",
+
 					OpenerID,
+
 					ExtensionID,
+
 					Schemes
 				);
 
@@ -2006,6 +2148,7 @@ pub async fn mountain_ipc_invoke(
 							.ExternalURIOpeners
 							.insert(
 								Scheme.clone(),
+
 								ExternalURIOpenerRegistration {
 									Scheme,
 									ExtensionID:ExtensionID.clone(),
@@ -2074,6 +2217,7 @@ pub async fn mountain_ipc_invoke(
 
 						System.refresh_processes(
 							sysinfo::ProcessesToUpdate::Some(&[PID]),
+
 							true,
 						);
 
@@ -2110,7 +2254,9 @@ pub async fn mountain_ipc_invoke(
 			"tree:getChildren" => {
 				TreeGetChildren(
 					ApplicationHandle.clone(),
+
 					RunTime.clone(),
+
 					Arguments,
 				)
 				.await
@@ -2130,13 +2276,17 @@ pub async fn mountain_ipc_invoke(
 
 				dev_log!(
 					"ipc",
+
 					"tree.reveal viewId={} handle={}",
+
 					ViewID,
+
 					Handle
 				);
 
 				let _ = ApplicationHandle.emit(
 					"sky://tree-view/reveal",
+
 					json!({
 						"viewId": ViewID,
 						"handle": Handle,
@@ -2174,6 +2324,7 @@ pub async fn mountain_ipc_invoke(
 					"tree:visibilityChanged" => {
 						match (
 							M!(Payload |> Key("viewId") |> Texted),
+
 							M!(Payload |> Key("visible") |> Flagged),
 						) {
 							(Some(ViewID), Some(Visible)) => {
@@ -2195,7 +2346,9 @@ pub async fn mountain_ipc_invoke(
 				tokio::spawn(async move {
 					match crate::Vine::Client::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						Method.to_string(),
+
 						Payload,
 					)
 					.await
@@ -2204,8 +2357,11 @@ pub async fn mountain_ipc_invoke(
 						Err(E) => {
 							dev_log!(
 								"ipc",
+
 								"warn: [tree] Cocoon notify {} failed: {:?}",
+
 								Method,
+
 								E
 							)
 						},
@@ -2288,7 +2444,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"window.didChangeTextEditorSelection".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2327,6 +2485,7 @@ pub async fn mountain_ipc_invoke(
 							.Feature
 							.Documents
 							.Get(&URI)
+
 						{
 							Some(mut Document) => {
 								Document.Version = Version;
@@ -2365,7 +2524,9 @@ pub async fn mountain_ipc_invoke(
 						tokio::spawn(async move {
 							let _ = crate::Vine::Client::SendNotification::Fn(
 								"cocoon-main".to_string(),
+
 								"$acceptModelChanged".to_string(),
+
 								Payload2,
 							)
 							.await;
@@ -2410,7 +2571,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"window.didChangeActiveTextEditor".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2432,9 +2595,11 @@ pub async fn mountain_ipc_invoke(
 							.Documents
 							.Get(&URI)
 							.map(|Document| Document.LanguageIdentifier.clone())
+
 						{
 							Some(LanguageID) => {
 								match LanguageID.is_empty()
+
 									|| LanguageID == "plaintext"
 								{
 									true => {},
@@ -2442,9 +2607,11 @@ pub async fn mountain_ipc_invoke(
 									false => {
 										dev_log!(
 											"extensions",
+
 											"onLanguage:{} activation for \
 											 uri={}",
 											LanguageID,
+
 											URI
 										);
 
@@ -2487,7 +2654,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptVisibleEditorsChanged".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2514,7 +2683,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTabsChanged".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2539,7 +2710,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptVisibleRangesChanged".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2564,7 +2737,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTextEditorOptionsChanged".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2588,8 +2763,10 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTextEditorDiffInformationChanged"
 								.to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2613,7 +2790,9 @@ pub async fn mountain_ipc_invoke(
 					tokio::spawn(async move {
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTextEditorViewColumnChanged".to_string(),
+
 							Payload,
 						)
 						.await;
@@ -2650,6 +2829,7 @@ pub async fn mountain_ipc_invoke(
 							|> Child("line")
 							|> Numbered
 							|> Default)
+
 							as i64
 							+ 1;
 
@@ -2658,6 +2838,7 @@ pub async fn mountain_ipc_invoke(
 							|> Child("character")
 							|> Numbered
 							|> Default)
+
 							as i64
 							+ 1;
 
@@ -2685,6 +2866,7 @@ pub async fn mountain_ipc_invoke(
 										let Items = match M!(Result
 											|> Key("items")
 											|> Clone)
+
 										{
 											Some(Items) => Items,
 
@@ -2705,6 +2887,7 @@ pub async fn mountain_ipc_invoke(
 									Err(Error) => {
 										dev_log!(
 											"ipc",
+
 											"warn: language:\
 											 provideInlineCompletions error: \
 											 {}",
@@ -2743,13 +2926,16 @@ pub async fn mountain_ipc_invoke(
 							.Feature
 							.LanguageProviderCancellations
 							.remove(RequestID)
+
 						{
 							Some(Sender) => {
 								let _ = Sender.send(true);
 
 								dev_log!(
 									"language",
+
 									"[cancelRequest] cancelled requestId={}",
+
 									RequestID
 								);
 							},
@@ -2757,7 +2943,9 @@ pub async fn mountain_ipc_invoke(
 							None => {
 								dev_log!(
 									"language",
+
 									"[cancelRequest] requestId={} not found",
+
 									RequestID
 								);
 							},
@@ -2779,18 +2967,31 @@ pub async fn mountain_ipc_invoke(
 				// frozen 14-entry list.
 				let mut Languages:Vec<String> = [
 					"plaintext",
+
 					"typescript",
+
 					"javascript",
+
 					"rust",
+
 					"python",
+
 					"go",
+
 					"java",
+
 					"cpp",
+
 					"c",
+
 					"html",
+
 					"css",
+
 					"json",
+
 					"yaml",
+
 					"markdown",
 				]
 				.iter()
@@ -2811,6 +3012,7 @@ pub async fn mountain_ipc_invoke(
 						.Contributes
 						.as_ref()
 						.and_then(|C| M!(C |> Key("languages") |> Listed))
+
 					{
 						Some(Contributed) => {
 							for Entry in Contributed {
@@ -2858,8 +3060,11 @@ pub async fn mountain_ipc_invoke(
 				} else {
 					Ok(crate::Vine::Client::SendRequest::Fn(
 						"cocoon-main",
+
 						command.clone(),
+
 						Payload,
+
 						5_000,
 					)
 					.await
@@ -2977,6 +3182,7 @@ pub async fn mountain_ipc_invoke(
 									Err(e) => {
 										dev_log!(
 											"exthost",
+
 											"warn: debug:startDebugging \
 											 effect failed: {}",
 											e
@@ -2988,6 +3194,7 @@ pub async fn mountain_ipc_invoke(
 							Err(e) => {
 								dev_log!(
 									"exthost",
+
 									"warn: debug:startDebugging effect build \
 									 error: {}",
 									e
@@ -3028,6 +3235,7 @@ pub async fn mountain_ipc_invoke(
 
 								let _ = ApplicationHandle.emit(
 									"sky://debug/breakpointsChanged",
+
 									json!({
 										"added": RawBreakpoints,
 										"removed": [],
@@ -3084,6 +3292,7 @@ pub async fn mountain_ipc_invoke(
 
 								let _ = ApplicationHandle.emit(
 									"sky://debug/breakpointsChanged",
+
 									json!({
 										"added": [],
 										"removed": RawIDs,
@@ -3182,14 +3391,18 @@ pub async fn mountain_ipc_invoke(
 
 					let _ = crate::Vine::Client::WaitForClientConnection::Fn(
 						"cocoon-main",
+
 						3000,
 					)
 					.await;
 
 					match crate::Vine::Client::SendRequest::Fn(
 						"cocoon-main",
+
 						command.clone(),
+
 						Payload,
+
 						15_000,
 					)
 					.await
@@ -3199,9 +3412,11 @@ pub async fn mountain_ipc_invoke(
 						Err(CocoonError) => {
 							dev_log!(
 								"ipc",
+
 								"warn: [NodeDeferred] {} deferred but Cocoon \
 								 rejected: {:?}",
 								command,
+
 								CocoonError
 							);
 
@@ -3210,10 +3425,12 @@ pub async fn mountain_ipc_invoke(
 					}
 				} else {
 					match CommonLibrary::IPC::Channel::Enum::from_str(&command)
+
 					{
 						Ok(KnownChannel) => {
 							dev_log!(
 								"ipc",
+
 								"error: [WindServiceHandlers] Channel {:?} is \
 								 registered but has no dispatch arm",
 								KnownChannel
@@ -3221,6 +3438,7 @@ pub async fn mountain_ipc_invoke(
 
 							Err(format!(
 								"IPC channel registered but unimplemented: {}",
+
 								command
 							))
 						},
@@ -3228,6 +3446,7 @@ pub async fn mountain_ipc_invoke(
 						Err(_) => {
 							dev_log!(
 								"ipc",
+
 								"error: [WindServiceHandlers] Unknown IPC \
 								 command: {}",
 								command

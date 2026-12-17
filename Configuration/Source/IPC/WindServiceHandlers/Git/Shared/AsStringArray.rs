@@ -7,8 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - Non-array values: yields an empty vector; non-string elements are
-//!   dropped.
+//! - Non-array values: yields an empty vector; non-string elements are dropped.
 
 use serde_json::Value;
 

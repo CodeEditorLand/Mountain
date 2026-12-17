@@ -9,7 +9,7 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: must move in lockstep if VS Code renumbers the
-//!   enum (wire contract).
+//! - Nothing at this level: must move in lockstep if VS Code renumbers the enum
+//!   (wire contract).
 
 pub const VALUE:u64 = 1;

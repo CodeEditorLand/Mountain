@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Command-domain handlers for `CocoonService`: `ExecuteContributedCommand::Fn`,
-//! `RegisterCommand::Fn` and `UnregisterCommand::Fn`; it declares all three
-//! children and holds no definition of its own.
+//! Command-domain handlers for `CocoonService`:
+//! `ExecuteContributedCommand::Fn`, `RegisterCommand::Fn` and
+//! `UnregisterCommand::Fn`; it declares all three children and holds no
+//! definition of its own.
 //!
 //! ## What it refuses
 //!

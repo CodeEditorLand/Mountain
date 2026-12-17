@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Tauri command `MountainProvideDocumentHighlights`: delegates symbol
-//! occurrences to `LanguageFeature::Highlights::provide_document_highlights_impl`.
+//! occurrences to
+//! `LanguageFeature::Highlights::provide_document_highlights_impl`.
 //!
 //! ## What it refuses
 //!

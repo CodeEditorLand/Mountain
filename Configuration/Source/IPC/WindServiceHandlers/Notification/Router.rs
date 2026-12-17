@@ -22,26 +22,34 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Routes! {
 		Match: command,
+
 		Log: dev_log,
+
 		Channel: "notification",
+
 		Rows: {
 			"notification:show" => Some(NotificationShow(ApplicationHandle.clone(), Arguments).await),
+
 			"notification:showProgress" => Some(
 				NotificationShowProgress(ApplicationHandle.clone(), Arguments)
 					.await,
 			),
+
 			"notification:updateProgress" => Some(
 				NotificationUpdateProgress(
 					ApplicationHandle.clone(),
+
 					Arguments,
 				)
 				.await,
 			),
+
 			"notification:endProgress" => Some(
 				NotificationEndProgress(ApplicationHandle.clone(), Arguments)
 					.await,
 			),
 		},
+
 		Fallback: None,
 	}
 }

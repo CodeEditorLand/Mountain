@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Spawn failure (misconfigured PATH), non-zero exit or empty output:
-//!   returns `None`.
+//! - Spawn failure (misconfigured PATH), non-zero exit or empty output: returns
+//!   `None`.
 
 use std::path::Path;
 

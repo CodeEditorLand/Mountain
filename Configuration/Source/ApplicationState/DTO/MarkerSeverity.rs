@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a plain enum; the numeric values are the
-//!   wire contract.
+//! - Nothing at this level: it is a plain enum; the numeric values are the wire
+//!   contract.
 
 //! Marker severity levels (aligned with VS Code)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

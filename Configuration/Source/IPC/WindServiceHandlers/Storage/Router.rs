@@ -36,6 +36,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			"storage:get" => Some(StorageGet(RunTime, Arguments).await),
 
@@ -88,8 +89,11 @@ pub(crate) async fn route(
 
 				FlushPendingWrites(
 					GlobalPath,
+
 					WorkSpacePath,
+
 					GlobalData,
+
 					WorkSpaceData,
 				)
 				.await;
@@ -124,6 +128,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 		},
+
 		Fallback: None,
 	}
 }

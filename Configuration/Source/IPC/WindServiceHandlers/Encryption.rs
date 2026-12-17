@@ -11,8 +11,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Cross-machine decryption: ciphertext is stable across restarts on the
-//!   same machine but unreadable without the original key.
+//! - Cross-machine decryption: ciphertext is stable across restarts on the same
+//!   machine but unreadable without the original key.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

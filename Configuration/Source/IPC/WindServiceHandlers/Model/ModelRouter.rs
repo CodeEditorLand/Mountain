@@ -32,6 +32,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			"textFile:read" => {
 				dev_log!("textfile", "{}", command);
@@ -78,6 +79,7 @@ pub(crate) async fn route(
 				if !URIStr.is_empty() {
 					let _ = ApplicationHandle.emit(
 						"sky://window/showTextDocument",
+
 						json!({ "uri": URIStr }),
 					);
 				}
@@ -91,6 +93,7 @@ pub(crate) async fn route(
 				Some(ModelUpdateContent(RunTime.clone(), Arguments).await)
 			},
 		},
+
 		Fallback: None,
 	}
 }

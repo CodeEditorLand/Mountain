@@ -9,8 +9,7 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   startup.
+//! - Nothing at this level: it is a declaration file; the children own startup.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   dialog behaviour.
+//! - Nothing at this level: it is a declaration file; the children own dialog
+//!   behaviour.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

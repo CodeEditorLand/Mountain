@@ -35,15 +35,24 @@ pub enum Enum {
 // Returns the human-readable label for this source.
 Backplane::Names! {
 	Enum: Enum,
+
 	Get: AsLabel,
+
 	Rows: {
 		Override => "override",
+
 		Shipped => "shipped",
+
 		Fnm => "fnm",
+
 		Volta => "volta",
+
 		Asdf => "asdf",
+
 		Nvm => "nvm",
+
 		Homebrew => "homebrew",
+
 		Path => "path",
 	},
 }

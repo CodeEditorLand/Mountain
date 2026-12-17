@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   dispatch and registration.
+//! - Nothing at this level: it is a declaration file; the children own dispatch
+//!   and registration.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

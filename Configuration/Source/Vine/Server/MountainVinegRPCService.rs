@@ -543,25 +543,43 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		let ProvType = Backplane::Lookup! {
 			Match: TypeName,
+
 			Rows: {
 				"hover" => ProviderType::Enum::Hover,
+
 				"completion" | "completion_item" => ProviderType::Enum::Completion,
+
 				"signature_help" => ProviderType::Enum::SignatureHelp,
+
 				"definition" => ProviderType::Enum::Definition,
+
 				"reference" | "references" => ProviderType::Enum::References,
+
 				"document_symbol" | "document_symbols" => ProviderType::Enum::DocumentSymbol,
+
 				"workspace_symbol" | "workspace_symbols" => ProviderType::Enum::WorkspaceSymbol,
+
 				"code_action" | "code_actions" => ProviderType::Enum::CodeAction,
+
 				"code_lens" => ProviderType::Enum::CodeLens,
+
 				"document_highlight" => ProviderType::Enum::DocumentHighlight,
+
 				"document_formatting" => ProviderType::Enum::DocumentFormatting,
+
 				"document_range_formatting" => ProviderType::Enum::DocumentRangeFormatting,
+
 				"rename" => ProviderType::Enum::Rename,
+
 				"folding_range" => ProviderType::Enum::FoldingRange,
+
 				"selection_range" => ProviderType::Enum::SelectionRange,
+
 				"semantic_tokens" => ProviderType::Enum::SemanticTokens,
+
 				"inline_completion" | "inline_completions" => ProviderType::Enum::InlineCompletion,
 			},
+
 			Fallback: return false,
 		};
 
@@ -964,13 +982,18 @@ impl MountainService for MountainVinegRPCService {
 
 		Backplane::Lookup! {
 			Match: MethodName.as_str(),
+
 			Rows: {
 				"extensionHostMessage" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"cocoon:extensionHostReply",
+
 						&Parameter,
+
 						"",
+
 						"",
 					);
 				},
@@ -978,9 +1001,13 @@ impl MountainService for MountainVinegRPCService {
 				"ExtensionActivated" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"cocoon:extensionActivated",
+
 						&Parameter,
+
 						"",
+
 						"",
 					);
 				},
@@ -988,7 +1015,9 @@ impl MountainService for MountainVinegRPCService {
 				"ExtensionDeactivated" => {
 					dev_log!(
 						"grpc",
+
 						"[Extension] deactivated id={}",
+
 						M!(Parameter |> Key("extensionId") |> Texted |> Or("?"))
 					);
 				},
@@ -1002,8 +1031,11 @@ impl MountainService for MountainVinegRPCService {
 
 					dev_log!(
 						"grpc",
+
 						"[Webview] ready handle={} viewType={}",
+
 						Handle,
+
 						ViewType
 					);
 
@@ -1043,9 +1075,13 @@ impl MountainService for MountainVinegRPCService {
 				"languages.setDocumentLanguage" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://languages/setDocumentLanguage",
+
 						&Parameter,
+
 						"grpc",
+
 						"",
 					);
 				},
@@ -1053,9 +1089,13 @@ impl MountainService for MountainVinegRPCService {
 				"workspace.applyEdit" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://workspace/applyEdit",
+
 						&Parameter,
+
 						"",
+
 						"",
 					);
 				},
@@ -1063,9 +1103,13 @@ impl MountainService for MountainVinegRPCService {
 				"window.showTextDocument" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://window/showTextDocument",
+
 						&Parameter,
+
 						"",
+
 						"",
 					);
 				},
@@ -1078,7 +1122,9 @@ impl MountainService for MountainVinegRPCService {
 				| "webview.reveal" => {
 					::Vine::Server::Notification::WebviewLifecycle::Fn(
 						self,
+
 						&MethodName,
+
 						&Parameter,
 					)
 					.await;
@@ -1095,7 +1141,9 @@ impl MountainService for MountainVinegRPCService {
 				| "terminal.dispose" => {
 					::Vine::Server::Notification::TerminalLifecycle::Fn(
 						self,
+
 						&MethodName,
+
 						&Parameter,
 					)
 					.await;
@@ -1104,9 +1152,13 @@ impl MountainService for MountainVinegRPCService {
 				"tree.refresh" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://tree-view/refresh",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Tree] refresh",
 					);
 				},
@@ -1132,7 +1184,9 @@ impl MountainService for MountainVinegRPCService {
 				| "window.disposeTextEditorDecorationType" => {
 					::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
 						self,
+
 						&MethodName,
+
 						&Parameter,
 					)
 					.await;
@@ -1157,7 +1211,9 @@ impl MountainService for MountainVinegRPCService {
 				| "debug.consoleAppend" => {
 					::Vine::Server::Notification::DebugLifecycle::Fn(
 						self,
+
 						&MethodName,
+
 						&Parameter,
 					)
 					.await;
@@ -1166,7 +1222,9 @@ impl MountainService for MountainVinegRPCService {
 				"statusBar.update" | "statusBar.dispose" => {
 					::Vine::Server::Notification::StatusBarLifecycle::Fn(
 						self,
+
 						&MethodName,
+
 						&Parameter,
 					)
 					.await;
@@ -1203,7 +1261,9 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_authentication_provider" => {
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"authentication",
 					);
 				},
@@ -1211,7 +1271,9 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_debug_adapter" => {
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"debug_adapter",
 					);
 				},
@@ -1219,7 +1281,9 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_debug_configuration_provider" => {
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"debug_configuration",
 					);
 				},
@@ -1227,7 +1291,9 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_external_uri_opener" => {
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"external_uri_opener",
 					);
 				},
@@ -1235,7 +1301,9 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_remote_authority_resolver" => {
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"remote_authority_resolver",
 					);
 				},
@@ -1249,13 +1317,17 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_file_system_provider" => {
 					dev_log!(
 						"provider-register",
+
 						"[ProviderUnregister] file_system scheme={}",
+
 						M!(Parameter |> Key("scheme") |> Texted |> Or(""))
 					);
 
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"file_system",
 					);
 				},
@@ -1270,13 +1342,17 @@ impl MountainService for MountainVinegRPCService {
 				"unregister_uri_handler" => {
 					dev_log!(
 						"provider-register",
+
 						"[ProviderUnregister] uri_handler scheme={}",
+
 						M!(Parameter |> Key("scheme") |> Texted |> Or(""))
 					);
 
 					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
+
 						&Parameter,
+
 						"uri_handler",
 					);
 				},
@@ -1305,9 +1381,13 @@ impl MountainService for MountainVinegRPCService {
 				"progress.update" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://notification/progress-update",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Progress] update",
 					);
 				},
@@ -1315,9 +1395,13 @@ impl MountainService for MountainVinegRPCService {
 				"progress.complete" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://progress/complete",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Progress] complete",
 					);
 				},
@@ -1339,9 +1423,13 @@ impl MountainService for MountainVinegRPCService {
 				"tests.controller_created" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://tests/controller-created",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Tests] controller created",
 					);
 				},
@@ -1349,9 +1437,13 @@ impl MountainService for MountainVinegRPCService {
 				"tests.run_started" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://tests/run-started",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Tests] run started",
 					);
 				},
@@ -1359,9 +1451,13 @@ impl MountainService for MountainVinegRPCService {
 				"tests.run_ended" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://tests/run-ended",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Tests] run ended",
 					);
 				},
@@ -1369,9 +1465,13 @@ impl MountainService for MountainVinegRPCService {
 				"tests.result" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://tests/result",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Tests] result",
 					);
 				},
@@ -1379,9 +1479,13 @@ impl MountainService for MountainVinegRPCService {
 				"output.create" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/create",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Output] create",
 					);
 				},
@@ -1389,9 +1493,13 @@ impl MountainService for MountainVinegRPCService {
 				"output.append" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/append",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Output] append",
 					);
 				},
@@ -1406,9 +1514,13 @@ impl MountainService for MountainVinegRPCService {
 				"output.clear" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/clear",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Output] clear",
 					);
 				},
@@ -1416,9 +1528,13 @@ impl MountainService for MountainVinegRPCService {
 				"output.show" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/show",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Output] show",
 					);
 				},
@@ -1426,9 +1542,13 @@ impl MountainService for MountainVinegRPCService {
 				"output.dispose" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/dispose",
+
 						&Parameter,
+
 						"grpc",
+
 						"[Output] dispose",
 					);
 				},
@@ -1453,9 +1573,13 @@ impl MountainService for MountainVinegRPCService {
 				"outputChannel.create" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/create",
+
 						&Parameter,
+
 						"output-verbose",
+
 						"[OutputChannel] create",
 					);
 				},
@@ -1470,9 +1594,13 @@ impl MountainService for MountainVinegRPCService {
 				"outputChannel.clear" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/clear",
+
 						&Parameter,
+
 						"grpc",
+
 						"[OutputChannel] clear",
 					);
 				},
@@ -1480,9 +1608,13 @@ impl MountainService for MountainVinegRPCService {
 				"outputChannel.replace" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/replace",
+
 						&Parameter,
+
 						"grpc",
+
 						"[OutputChannel] replace",
 					);
 				},
@@ -1490,9 +1622,13 @@ impl MountainService for MountainVinegRPCService {
 				"outputChannel.show" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/show",
+
 						&Parameter,
+
 						"grpc",
+
 						"[OutputChannel] show",
 					);
 				},
@@ -1507,9 +1643,13 @@ impl MountainService for MountainVinegRPCService {
 				"outputChannel.dispose" => {
 					::Vine::Server::Notification::Support::RelayToSky::Fn(
 						self,
+
 						"sky://output/dispose",
+
 						&Parameter,
+
 						"grpc",
+
 						"[OutputChannel] dispose",
 					);
 				},
@@ -1564,15 +1704,19 @@ impl MountainService for MountainVinegRPCService {
 
 						dev_log!(
 							"provider-register",
+
 							"[FileSystemProvider] scheme={} → firing \
 							 $activateByEvent({})",
 							Scheme,
+
 							ActivationEvent
 						);
 
 						let _ = crate::Vine::Client::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$activateByEvent".to_string(),
+
 							serde_json::json!({ "activationEvent": ActivationEvent }),
 						)
 						.await;
@@ -1583,7 +1727,9 @@ impl MountainService for MountainVinegRPCService {
 					let Recognised =
 						::Vine::Server::Notification::RegisterLanguageProvider::Fn(
 							self,
+
 							&MethodName,
+
 							&Parameter,
 						)
 						.await;
@@ -1591,6 +1737,7 @@ impl MountainService for MountainVinegRPCService {
 					if !Recognised {
 						dev_log!(
 							"grpc",
+
 							"warn: [register] file_system provider registered but \
 							 not in language-feature map"
 						);
@@ -1648,7 +1795,9 @@ impl MountainService for MountainVinegRPCService {
 					let Recognised =
 						::Vine::Server::Notification::RegisterLanguageProvider::Fn(
 							self,
+
 							&MethodName,
+
 							&Parameter,
 						)
 						.await;
@@ -1656,6 +1805,7 @@ impl MountainService for MountainVinegRPCService {
 					if !Recognised {
 						dev_log!(
 							"grpc",
+
 							"warn: [register] unroutable provider type '{}' - \
 							 returning false",
 							MethodName
@@ -1695,7 +1845,9 @@ impl MountainService for MountainVinegRPCService {
 
 					dev_log!(
 						"extensions",
+
 						"[Vine] extension.activating: {}",
+
 						ExtID
 					);
 				},
@@ -1733,10 +1885,13 @@ impl MountainService for MountainVinegRPCService {
 						.emit("sky://debug/stopped", Parameter.clone());
 				},
 			},
+
 			Fallback: {
 				dev_log!(
 					"grpc",
+
 					"[MountainVinegRPCService] Cocoon notification: {}",
+
 					MethodName
 				);
 
@@ -1752,11 +1907,15 @@ impl MountainService for MountainVinegRPCService {
 
 				dev_log!(
 					"notif-drop",
+
 					"[NotifDrop] method={} payload_bytes={} preview={:?} \
 					 (falls through to cocoon:{} event)",
 					MethodName,
+
 					NotificationData.parameter.len(),
+
 					PayloadPreview,
+
 					MethodName
 				);
 
@@ -1783,9 +1942,11 @@ impl MountainService for MountainVinegRPCService {
 					Err(Error) => {
 						dev_log!(
 							"grpc",
+
 							"warn: [MountainVinegRPCService] Failed to emit \
 							 {}: {}",
 							EventName,
+
 							Error
 						);
 					},

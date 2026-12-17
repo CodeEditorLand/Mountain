@@ -27,6 +27,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			"output:create" => {
 				Some(OutputCreate(ApplicationHandle.clone(), Arguments).await)
@@ -68,6 +69,7 @@ pub(crate) async fn route(
 				Some(OutputDispose(ApplicationHandle.clone(), Arguments).await)
 			},
 		},
+
 		Fallback: None,
 	}
 }

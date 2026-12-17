@@ -27,6 +27,7 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	Backplane::Lookup! {
 		Match: command,
+
 		Rows: {
 			"themes:getActive" => {
 				dev_log!("themes", "{}", command);
@@ -52,6 +53,7 @@ pub(crate) async fn route(
 				Some(ThemesGetActive(RunTime.clone()).await)
 			},
 		},
+
 		Fallback: None,
 	}
 }

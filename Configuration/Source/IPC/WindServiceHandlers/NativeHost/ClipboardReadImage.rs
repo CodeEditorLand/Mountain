@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Clipboard or encoding errors: returns `[]`; the current stub returns
-//!   `[]` unconditionally.
+//! - Clipboard or encoding errors: returns `[]`; the current stub returns `[]`
+//!   unconditionally.
 
 use serde_json::{Value, json};
 
