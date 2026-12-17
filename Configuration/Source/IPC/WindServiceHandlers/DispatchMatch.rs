@@ -1298,12 +1298,14 @@ pub async fn mountain_ipc_invoke(
 				let Parsed = match URIStr.parse::<url::Url>() {
 					Ok(Parsed) => Parsed,
 
-					Err(_) => match url::Url::parse("file:///") {
-						Ok(Fallback) => Fallback,
+					Err(_) => {
+						match url::Url::parse("file:///") {
+							Ok(Fallback) => Fallback,
 
-						Err(_) => {
-							return Err(format!("invalid URI: {}", URIStr));
-						},
+							Err(_) => {
+								return Err(format!("invalid URI: {}", URIStr));
+							},
+						}
 					},
 				};
 
