@@ -51,6 +51,8 @@ Emit_Step!(EmitEventRegistry, Emit_Event_Registry);
 
 Emit_Step!(EmitConditionRegistry, Emit_Condition_Registry);
 
+Emit_Step!(EmitMinedRegistry, Emit_Mined_Registry);
+
 /// Fold, expand, fold the registry set until it settles, then write the final
 /// files (including `Settlement.rs`) into `Generated()`.
 pub(super) fn SettleRegistries(

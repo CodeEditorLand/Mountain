@@ -172,3 +172,21 @@ pub mod Conditions {
 
 	include!("Generated/Conditions.rs");
 }
+
+pub mod Extensions {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Extensions.rs");
+}
+
+pub mod Keybindings {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Keybindings.rs");
+}
+
+pub mod Mined {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Mined.rs");
+}
