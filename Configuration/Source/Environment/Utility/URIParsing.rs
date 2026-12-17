@@ -58,11 +58,11 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	match (Scheme, Path) {
 		(Some(Scheme), Some(Path)) => {
 			let Authority =
-				M!(URIDTO |> Key("authority") |> Texted |> Default);
+				M!(URIDTO |> Key("authority") |> Texted |> Or(""));
 
-			let Query = M!(URIDTO |> Key("query") |> Texted |> Default);
+			let Query = M!(URIDTO |> Key("query") |> Texted |> Or(""));
 
-			let Fragment = M!(URIDTO |> Key("fragment") |> Texted |> Default);
+			let Fragment = M!(URIDTO |> Key("fragment") |> Texted |> Or(""));
 
 			let mut Reconstructed =
 				format!("{}://{}{}", Scheme, Authority, Path);
