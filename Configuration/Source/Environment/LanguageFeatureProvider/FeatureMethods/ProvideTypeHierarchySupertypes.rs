@@ -13,8 +13,12 @@ pub(crate) async fn Fn(
 	// Type hierarchy uses the item's URI to find the provider
 	let uri_str = item_dto.get("uri").and_then(|u| u.as_str()).unwrap_or("");
 
-	let document_uri = Url::parse(uri_str)
-		.unwrap_or_else(|_| Url::parse("file:///unknown").unwrap());
+	let Some(document_uri) = Url::parse(uri_str)
+		.ok()
+		.or_else(|| Url::parse("file:///unknown").ok())
+	else {
+		return Ok(None);
+	};
 
 	let provider = super::super::ProviderLookup::get_matching_provider(
 		environment,
