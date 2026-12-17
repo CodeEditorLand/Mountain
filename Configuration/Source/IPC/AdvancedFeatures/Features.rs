@@ -1,11 +1,16 @@
-//! `AdvancedFeatures` aggregator - holds the runtime handle,
-//! cumulative `PerformanceStats::Struct`, the realtime
-//! collaboration-session map, and the
-//! `MessageCache::Struct`. Spawns three monitor tasks
-//! (`monitor_performance`, `cleanup_cache`,
-//! `monitor_collaboration_sessions`) on `start_monitoring`.
-//! The 12-method impl is kept in one file - tightly-coupled
-//! cluster.
+//! # Mountain::IPC::AdvancedFeatures::Features
+//!
+//! ## What this is
+//!
+//! `AdvancedFeatures` aggregator: holds the runtime handle, cumulative
+//! `PerformanceStats`, the realtime collaboration-session map and
+//! `MessageCache`; `start_monitoring` spawns three monitor tasks
+//! (`monitor_performance`, `cleanup_cache`, `monitor_collaboration_sessions`);
+//! the 12-method impl stays in this file.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown session ids return `None`.
 
 use std::{
 	collections::HashMap,

@@ -1,36 +1,21 @@
-//! # Scheme Handler Module
+//! # Mountain::Binary::Build::Scheme: custom URI scheme handlers
 //!
-//! Provides custom URI scheme handlers for Tauri webview isolation.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Custom URI scheme handlers for Tauri webview isolation: routes `land://`
+//! requests to local HTTP services via `ServiceRegistry` (forwarding GET/POST/
+//! PUT/DELETE/PATCH, CORS preflight, static-asset cache), plus the
+//! `vscode-file://` and `vscode-webview://` resolvers; declares children
+//! `ForwardHTTPRequest`, `LandSchemeHandler`, `MIMEFromExtension`,
+//! `ParseHTTPResponse`, `VSCodeFileSchemeHandlerInner` and
+//! `VSCodeWebviewSchemeHandlerInner`.
 //!
-//! - Handle `land://` custom protocol requests
-//! - Routing to local HTTP services via ServiceRegistry
-//! - Forward HTTP requests (GET, POST, PUT, DELETE, PATCH) to local services
-//! - Set appropriate CORS headers for webview isolation
-//! - Handle CORS preflight requests (OPTIONS method)
-//! - Implement basic caching for static assets
-//! - Handle health checks and error scenarios
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! The Scheme module provides protocol-level isolation and routing for
-//! webviews:
-//!
-//! ```text
-//! land://code.editor.land/path ──► ServiceRegistry ──► http://127.0.0.1:PORT/path
-//!                                       │                        │
-//!                                       ▼                        ▼
-//!                               CORS Headers Set          Local Service
-//!                                                            Response
-//! ```
-//!
-//! ## SECURITY
-//!
-//! - All responses include Access-Control-Allow-Origin: land://code.editor.land
-//! - Content-Type preserved from local service response
-//! - CORS headers set appropriately for cross-origin requests
-//! - Request validation and sanitization
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 use std::{
 	collections::HashMap,

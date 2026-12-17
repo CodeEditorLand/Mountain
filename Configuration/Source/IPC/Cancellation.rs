@@ -1,38 +1,18 @@
-//! Cooperative cancellation for IPC requests.
+//! # Mountain::IPC::Cancellation
 //!
-//! A request can outlive its caller: the renderer aborts, the user retypes a
-//! query, a timeout fires. The wire carries the request's `CorrelationID` as a
-//! sibling of `method`/`params` on `MountainIPCInvoke`, and a matching
-//! `Cancel` envelope - `{CorrelationID, Kind:"Cancel", Type:"cancel"}` - on
-//! `MountainIPCReceiveMessage`. This module is the seam between the two.
+//! ## What this is
 //!
-//! Four calls, in order:
+//! Cooperative cancellation seam between `MountainIPCInvoke`'s `CorrelationID`
+//! and a `Cancel` envelope: `Admit` (pre-dispatch gate + token), `BindCurrent`
+//! (handler registers its internal id — `searchID`, git `OperationID` — via a
+//! task-local set by `Scoped`), `Consume` (fires the family's existing cancel
+//! verb) and `Settle`; in-flight table capped at 4096.
 //!
-//! 1. [`Admit`] - the pre-dispatch gate. It refuses a request whose id the
-//!    envelope already tombstoned, otherwise registers the request and hands
-//!    back the token the dispatch task polls at its first boundary.
-//! 2. [`BindCurrent`] - called by a handler once it mints the internal id its
-//!    own stop machinery is keyed by (search's `searchID`, git's
-//!    `OperationID`). No handler signature changes: the correlation id and the
-//!    registry travel in a task-local set by [`Scoped`].
-//! 3. [`Consume`] - the envelope side. It takes the entry out and fires the
-//!    family's *existing* cancel verb (`search:cancel`, `git:cancel`), so the
-//!    stop path is the one the renderer already uses rather than a second
-//!    implementation of it.
-//! 4. [`Settle`] - removes the entry when the handler returns.
+//! ## What it refuses
 //!
-//! Why a task-local rather than a parameter: the nine long-running operations
-//! are reached through three routers and eight handler files. Threading a
-//! `Cancellation` argument through them would edit every signature and every
-//! call site for a value that only two of them consume. The task-local is set
-//! once around the whole dispatch future, so [`BindCurrent`] finds it from
-//! wherever the internal id is minted.
-//!
-//! Non-goal: this module does not abort a handler. Dropping the dispatch
-//! future would skip the handler's own cleanup (`ActiveSearches::remove`,
-//! `ClearPID`) and, for git, leave a stale pid that a later `git:cancel` could
-//! SIGTERM after the OS recycles it. Cancellation therefore lands at the next
-//! cooperative boundary and the handler runs its own release path.
+//! - Tombstoned correlation ids are refused at admission; a lost settle that
+//!   overflows the table clears it with a warning; this module never aborts a
+//!   handler — cancellation lands at the next cooperative boundary.
 
 use std::sync::{
 	Arc,

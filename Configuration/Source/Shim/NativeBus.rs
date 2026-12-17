@@ -1,25 +1,17 @@
-//! # Shim - NativeBus
+//! # Mountain::Shim::NativeBus
 //!
-//! Direct Rust handlers for IPC methods swallowed by SwallowMap.
-//! When SwallowMap redirects an IPC method to `Mountain`, NativeBus
-//! handles the operation natively - no Cocoon gRPC round-trip, no
-//! serialization overhead, just Rust calling the OS directly.
+//! ## What this is
 //!
-//! ## Handled Methods
+//! Direct Rust handlers for IPC methods swallowed by `SwallowMap` and
+//! redirected to `Mountain`: `handle` routes `file:{read,write,stat,delete,
+//! mkdir,readdir}` to `tokio::fs`, `terminal:*` to the native PTY,
+//! `search:*` to native search, `dialog:*` to Mountain dialogs, `statusbar:*`
+//! to Sky emits and discards `telemetry:*`.
 //!
-//! | Prefix | Handler | Backend |
-//! |--------|---------|---------|
-//! | `file:read` | `handle_file_read` | `tokio::fs` |
-//! | `file:write` | `handle_file_write` | `tokio::fs` |
-//! | `file:stat` | `handle_file_stat` | `tokio::fs` |
-//! | `file:delete` | `handle_file_delete` | `tokio::fs` |
-//! | `file:mkdir` | `handle_file_mkdir` | `tokio::fs` |
-//! | `file:readdir` | `handle_file_readdir` | `tokio::fs` |
-//! | `terminal:*` | `handle_terminal` | Native PTY |
-//! | `search:*` | `handle_search` | Native rg |
-//! | `dialog:*` | `handle_dialog` | Mountain dialog |
-//! | `statusbar:*` | `handle_statusbar` | Sky emit |
-//! | `telemetry:*` | (discard) | Drop |
+//! ## What it refuses
+//!
+//! - Any other method: returned as an error; handler failures propagate as
+//!   strings.
 
 use std::sync::Arc;
 

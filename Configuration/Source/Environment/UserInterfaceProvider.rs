@@ -1,36 +1,16 @@
-//! # UserInterfaceProvider (Environment)
+//! # Mountain::Environment::UserInterfaceProvider
 //!
-//! Implements the `UserInterfaceProvider` trait for `MountainEnvironment`,
-//! orchestrating all modal UI interactions (dialogs, messages, quick picks)
-//! by communicating with the `Sky` frontend.
+//! ## What this is
 //!
-//! ## Request-response pattern
+//! `UserInterfaceProvider` for `MountainEnvironment`: blocking UI operations
+//! (ShowMessage, ShowOpenDialog, ShowSaveDialog, ShowQuickPick, ShowInputBox)
+//! follow a request/response pattern — UUID id, oneshot sender stored in
+//! `PendingUserInterfaceRequest`, Sky event emitted, 300 s timeout — and the
+//! shared `SendUserInterfaceRequest` helper serves effect creators.
 //!
-//! Every blocking UI operation follows the same flow:
-//! 1. Generate a UUID request ID.
-//! 2. Insert a `tokio::sync::oneshot::Sender` in
-//!    `ApplicationState.UI.PendingUserInterfaceRequest`.
-//! 3. Emit a Tauri event to Sky with the ID and payload.
-//! 4. Await the oneshot (timeout: 300 s); `DispatchLogic::ResolveUIRequest`
-//!    resolves it when the user responds.
+//! ## What it refuses
 //!
-//! The shared helper `SendUserInterfaceRequest` (pub-crate) is also used by
-//! effect creators (`applyEdit`, `showTextDocument`, `Task.Execute`) that need
-//! the same request-ID / oneshot pattern instead of fire-and-forget emits.
-//!
-//! ## Operations
-//!
-//! - `ShowMessage` - modal message box (`Info` / `Warning` / `Error`)
-//! - `ShowOpenDialog` - native file/folder picker (via `tauri-plugin-dialog`;
-//!   supports multi-select, folder-only, and file-type filters)
-//! - `ShowSaveDialog` - native save-file picker
-//! - `ShowQuickPick` - Sky `sky://quickpick/show` (camelCase wire shape)
-//! - `ShowInputBox` - Sky `sky://input-box/show` (camelCase wire shape)
-//!
-//! ## VS Code reference
-//!
-//! - `vs/platform/dialogs/common/dialogs.ts`
-//! - `vs/platform/prompt/common/prompt.ts`
+//! - A timed-out or dropped response: error; dialog/driver failures propagate.
 
 use std::path::PathBuf;
 

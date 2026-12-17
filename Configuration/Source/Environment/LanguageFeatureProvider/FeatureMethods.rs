@@ -1,6 +1,23 @@
-//! All LSP feature method entry points. Each operation lives in its own
-//! module under `FeatureMethods/`; the functions here are thin delegators
-//! that keep the call sites in the trait impl (`mod.rs`) stable.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods
+//!
+//! ## What this is
+//!
+//! All LSP feature method entry points, one module per operation under
+//! `FeatureMethods/` (`InvokeProvider`, `InvokeProviderMethod`,
+//! `PrepareCallHierarchy`, `PrepareRename`, `PrepareTypeHierarchy`, and the
+//! `Provide*` family: calls, code actions/lenses, completions, definition,
+//! formatting, highlights, links, symbols, decorations, folding, hover, inlay
+//! hints, inline completions, linked editing, on-type formatting, references,
+//! rename, selection ranges, semantic tokens, signature help, hierarchy
+//! subtypes/supertypes, workspace symbols); thin delegators keep the trait
+//! impl call sites stable.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   method.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Invoke provider registration and dispatch.
 pub mod InvokeProvider;

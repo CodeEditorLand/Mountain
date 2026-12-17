@@ -1,13 +1,17 @@
-//! Dispatcher for the generic `process_mountain_request` gRPC endpoint.
+//! # Mountain::RPC::CocoonService::GenericRequest::Dispatcher
 //!
-//! Legacy JSON-over-gRPC rail used by Cocoon's
-//! `MountaingRPCClient.sendRequest(method, params)` for method names that
-//! predate the typed proto endpoints.
+//! ## What this is
 //!
-//! Dispatch shape: method names resolve to a `Route` discriminant through
-//! one `Lazy<HashMap>` lookup (covering every alias), then a single
-//! `match` on the copy-cheap enum invokes the atom handler - no
-//! sequential string comparisons on the hot rail.
+//! Dispatcher for the legacy `process_mountain_request` gRPC endpoint: method
+//! names (and aliases) resolve to a `Route` discriminant through one
+//! `Lazy<HashMap>` lookup, then a single `match` invokes the atom handler —
+//! file system, commands, dialogs, `openExternal`, `showTextDocument`, secrets
+//! and language-feature routes.
+//!
+//! ## What it refuses
+//!
+//! - Unknown methods: `Status::unimplemented`/error; unparseable params: JSON
+//!   `null` defaults.
 
 use std::collections::HashMap;
 

@@ -1,40 +1,17 @@
-//! # StorageProvider (Environment)
+//! # Mountain::Environment::StorageProvider
 //!
-//! Implements the `Storage::Provider::Trait` trait for `MountainEnvironment`.
-//! Contains the core logic for Memento storage: reading from and writing to
-//! JSON storage files on disk.
+//! ## What this is
 //!
-//! ## Storage scopes
+//! `Storage::Provider::Trait` for `MountainEnvironment`: global and workspace
+//! memento key-value stores (`GetStorageValue`, `UpdateStorageValue`,
+//! `GetAllStorage`, `SetAllStorage`) backed by JSON files at the memento paths;
+//! writes coalesce through a 100 ms debouncer and persist atomically via
+//! `<path>.tmp` + rename.
 //!
-//! - **Global** (`IsGlobalScope = true`) - application-level key-value store
-//!   shared across all workspaces; persisted to `GlobalMementoPath`. Used for
-//!   user preferences, extension state.
-//! - **Workspace** (`IsGlobalScope = false`) - workspace-specific state;
-//!   persisted to `WorkSpaceMementoPath` (reloaded on workspace change via
-//!   `UpdateWorkSpaceMementoPathAndReload`). Used for workspace configs.
+//! ## What it refuses
 //!
-//! ## Storage operations
-//!
-//! - `GetStorageValue(scope, key)` - reads from in-memory `HashMap`; returns
-//!   `None` for missing or empty keys; rejects keys > 1 024 chars.
-//! - `UpdateStorageValue(scope, key, value)` - inserts or removes key; rejects
-//!   values > 10 MB; spawns async `SaveStorageToDisk` after each mutation.
-//! - `GetAllStorage(scope)` - returns the full in-memory map as JSON.
-//! - `SetAllStorage(scope, state)` - overwrites the full map and persists.
-//!
-//! ## Async persistence
-//!
-//! All disk writes go through `SaveStorageToDisk`, which is spawned via
-//! `tokio::spawn` so the trait call returns immediately. The function creates
-//! parent directories as needed and logs errors without propagating them
-//! (fire-and-forget pattern). Writes are atomic: the JSON is written to a
-//! sibling `<path>.tmp` file and renamed over the target, so a crash
-//! mid-write leaves the previous file intact.
-//!
-//! ## VS Code reference
-//!
-//! - `vs/platform/storage/common/storageService.ts`
-//! - `vs/platform/storage/common/memento.ts`
+//! - Keys over 1024 chars or values over 10 MB are rejected; persistence errors
+//!   are logged and never propagated.
 
 use std::{
 	collections::HashMap,

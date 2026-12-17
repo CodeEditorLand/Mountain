@@ -1,40 +1,17 @@
-//! # SecretProvider (Environment)
+//! # Mountain::Environment::SecretProvider
 //!
-//! Implements the `Secret::Provider::Trait` trait for `MountainEnvironment`.
-//! Contains the core logic for secure secret storage using the system keyring,
-//! powered by the `keyring` crate.
+//! ## What this is
 //!
-//! ## Keyring integration
+//! `Secret::Provider::Trait` for `MountainEnvironment`: secret storage on the
+//! OS keyring (macOS Keychain, Windows Credential Manager, Linux Secret
+//! Service) with service name `<app>.<ExtensionIdentifier>`; `GetSecret`,
+//! `StoreSecret`, `DeleteSecret` always use the local keyring (Air exposes no
+//! secret RPCs) and the availability probe reports unavailable on failure.
 //!
-//! The `keyring` crate provides cross-platform secure storage:
-//! - **macOS**: Native Keychain (OSXKeychain)
-//! - **Windows**: Windows Credential Manager (WinCredential)
-//! - **Linux**: Secret Service API (dbus-secret-service) or GNOME Keyring
+//! ## What it refuses
 //!
-//! Each secret is identified by a service name
-//! (`<app>.<ExtensionIdentifier>`) and a key string.
-//!
-//! ## Security considerations
-//!
-//! 1. Secrets are never logged or included in error messages.
-//! 2. The keyring handles encryption at the OS level.
-//! 3. OS keychain manages access permissions and unlocking.
-//! 4. Failed operations do not expose secret values.
-//! 5. Extension and key identifiers are validated before use.
-//!
-//! ## Air integration
-//!
-//! The Air service definition does not expose secret RPCs (the Vine protocol
-//! does, but Mountain holds an Air client), so `GetSecret`, `StoreSecret` and
-//! `DeleteSecret` always use the local OS keyring. The availability probe logs
-//! a warning and reports unavailable rather than routing to the three
-//! Air helpers, each of which warns that the remote secret-fetch capability
-//! is missing and returns a typed `FeatureNotAvailable` error.
-//!
-//! ## VS Code reference
-//!
-//! - `vs/platform/secrets/common/secrets.ts`
-//! - `vs/platform/secrets/electron-simulator/electronSecretStorage.ts`
+//! - Secrets are never logged; invalid identifiers are rejected; keyring
+//!   failures surface as typed errors without exposing values.
 
 use CommonLibrary::{Error::Common, Secret, Secret::Provider::Trait as _};
 use async_trait::async_trait;

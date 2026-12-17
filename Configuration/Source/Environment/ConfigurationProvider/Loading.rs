@@ -1,19 +1,17 @@
-//! Configuration loading, caching, and merging.
+//! # Mountain::Environment::ConfigurationProvider::Loading
 //!
-//! Provides the three public entry points consumed by the rest of the
-//! `ConfigurationProvider` module:
+//! ## What this is
 //!
-//! - `read_and_parse_configuration_file` - reads a single `settings.json` from
-//!   disk via the async `ApplicationRunTime`, with a 250 ms TTL parse cache to
-//!   avoid redundant disk reads during burst `Inspect` calls.
-//! - `initialize_and_merge_configurations` - rebuilds the merged
-//!   `GlobalConfiguration` by layering Default → User → Workspace in precedence
-//!   order (deep-merge for nested objects, shallow for root keys).
-//! - `collect_default_configurations` - walks every scanned extension's
-//!   `contributes.configuration.properties` map and extracts `default` values,
-//!   inserting them into a nested map keyed by dotted path.
-//! - `ClearSettingsFileCache` - invalidates the parse cache; called by
-//!   `UpdateValue` after any write so the next read sees fresh content.
+//! Configuration loading, caching and merging: `read_and_parse_configuration_file`
+//! (250 ms TTL parse cache), `initialize_and_merge_configurations` (Default →
+//! User → Workspace deep merge), `collect_default_configurations` (extension
+//! `contributes.configuration` defaults) and `ClearSettingsFileCache`
+//! (invalidated by `UpdateValue` after every write).
+//!
+//! ## What it refuses
+//!
+//! - Unreadable or malformed settings files are treated as empty objects; cache
+//!   entries expire after 250 ms.
 
 use std::{
 	collections::HashMap,

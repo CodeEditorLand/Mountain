@@ -1,7 +1,16 @@
-//! Resolves a `vscode-file://` request against embedded assets, the
-//! mmap asset cache, absolute OS paths, and the dev-mode `Sky/Target`
-//! filesystem root. Called inside the panic guard in
-//! `Scheme::VSCodeFileSchemeHandler`.
+//! # Mountain::Binary::Build::Scheme::VSCodeFileSchemeHandlerInner
+//!
+//! ## What this is
+//!
+//! Resolves a `vscode-file://` request: strips the `vscode-app` or any
+//! extension authority, normalises the path, then serves from embedded assets,
+//! the mmap asset cache, absolute OS paths or the dev `Sky/Target` root with
+//! MIME and CORS/COEP headers; `.js.map` probes return 404 quietly.
+//!
+//! ## What it refuses
+//!
+//! - Unresolved or non-existent paths: 404 error response; traversal outside
+//!   allowed roots refused.
 
 use tauri::http::response::{Builder, Response};
 

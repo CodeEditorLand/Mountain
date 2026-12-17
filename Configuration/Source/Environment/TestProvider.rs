@@ -1,29 +1,16 @@
-//! # TestProvider (Environment)
+//! # Mountain::Environment::TestProvider
 //!
-//! `Testing::Controller::Trait` impl for `MountainEnvironment`. Hosts the
-//! controller registry and routes test runs through proxied sidecars
-//! (extension-provided test frameworks). Native Rust controllers are
-//! not yet supported - they short-circuit to `Skipped`.
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `TestControllerState::Struct` - per-controller registration.
-//! - `TestRunStatus::Enum` - Queued / Running / Passed / Failed / Skipped /
-//!   Errored.
-//! - `TestResult::Struct` - per-test outcome.
-//! - `TestRun::Struct` - active test run record.
-//! - `TestProviderState::Struct` - aggregate controller + active-runs map, held
-//!   inside `ApplicationState` behind a `RwLock`.
+//! `Testing::Controller::Trait` for `MountainEnvironment`: declares the DTO
+//! children (`TestControllerState`, `TestProviderState`, `TestResult`,
+//! `TestRun`, `TestRunStatus`) and implements the controller registry and test
+//! run routing through proxied sidecars in this parent file; native Rust
+//! controllers are not supported yet.
 //!
-//! The trait impl `Testing::Controller::Trait for MountainEnvironment` and its
-//! private helpers stay in this parent file; they are dispatched via
-//! the trait, not directly addressable, so they don't need atomic
-//! split for navigability.
+//! ## What it refuses
 //!
-//! VS Code reference:
-//! - `vs/workbench/contrib/testing/common/testService.ts`,
-//! - `vs/workbench/contrib/testing/common/testTypes.ts`.
-//!
-//! Schema index: `TestProvider` declares its child modules.
+//! - Native controller runs: short-circuit to `Skipped`.
 
 /// Test controller registration - stores identifier, label, owning sidecar,
 /// and active state in `ApplicationState`.

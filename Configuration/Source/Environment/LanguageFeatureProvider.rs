@@ -1,21 +1,16 @@
-//! # LanguageFeatureProvider (Environment)
+//! # Mountain::Environment::LanguageFeatureProvider
 //!
-//! Provides language feature intelligence through extension-hosted LSP
-//! providers. Manages provider registration, lookup, and invocation for hover,
-//! completion, definition, references, formatting, code actions, and more.
+//! ## What this is
 //!
-//! ## Implementation Strategy
+//! `LanguageFeature::Registry::Trait` for `MountainEnvironment`: the single
+//! impl block delegates provider registration, lookup and every LSP feature
+//! method (hover, completion, definition, references, formatting, code actions,
+//! symbols, semantic tokens, hierarchy, …) to private modules `Registration`,
+//! `ProviderLookup` and `FeatureMethods`.
 //!
-//! The trait implementation is split across multiple helper modules:
-//! - `Registration`: RegisterProvider, UnregisterProvider
-//! - `ProviderLookup`: GetMatchingProvider (private helper)
-//! - `FeatureMethods`: All LSP feature methods (Hover, Completion, etc.)
+//! ## What it refuses
 //!
-//! The single `impl LanguageFeatureProviderRegistry for MountainEnvironment`
-//! block in this file delegates to those helper functions. This satisfies
-//! Rust's orphan rules while keeping code organized and atomic.
-//!
-//! Schema index: `LanguageFeatureProvider` declares its child modules.
+//! - Nothing at this level: child errors propagate as `Common::Enum`.
 
 use CommonLibrary::{
 	Error::Common,

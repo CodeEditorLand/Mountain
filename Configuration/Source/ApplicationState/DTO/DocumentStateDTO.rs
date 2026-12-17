@@ -1,24 +1,15 @@
-//! # DocumentStateDTO
+//! # Mountain::ApplicationState::DTO::DocumentStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for text document state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track document lifecycle and sync with Air
+//! ## What this is
 //!
-//! # FIELDS
-//! - URI: Unique document resource identifier
-//! - LanguageIdentifier: Language ID for syntax highlighting
-//! - Version: Client-side version for change tracking
-//! - Lines: Document content split into lines
-//! - EOL: End-of-line sequence (\n or \r\n)
-//! - IsDirty: Indicates unsaved changes
-//! - Encoding: File encoding (e.g., utf8)
-//! - VersionIdentifier: Internal version for host tracking
+//! In-memory state of one text document (camelCase: `URI`, `LanguageIdentifier`,
+//! `Version`, `Lines`, `EOL`, `IsDirty`, `Encoding`, `VersionIdentifier`) with
+//! `Create`, `GetText`, `ApplyChanges` and `ToDTO`; caps: 1,000,000 lines,
+//! 100,000 chars per line, 128-byte language id.
 //!
-//! TODO (Mountain→Air Split): If Air implements a background document sync
-//! service, consider delegating delta change validation or conflict resolution
-//! to Air. For now, Mountain handles this synchronously to ensure UI
-//! responsiveness.
+//! ## What it refuses
+//!
+//! - Documents over the line/line-length/language-id caps: error strings.
 
 use CommonLibrary::{
 	Error::Common,

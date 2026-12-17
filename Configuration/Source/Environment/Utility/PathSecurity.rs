@@ -1,6 +1,16 @@
-//! # Path Security Utilities
+//! # Mountain::Environment::Utility::PathSecurity
 //!
-//! Functions for validating filesystem access and enforcing workspace trust.
+//! ## What this is
+//!
+//! Filesystem access validation with a two-tier model: trusted system paths
+//! Land owns (user extensions, plugins, app-support storage, bundled extension
+//! roots) bypass the workspace check; everything else must be a descendant of a
+//! registered, trusted workspace folder.
+//!
+//! ## What it refuses
+//!
+//! - An empty path (guards `Path::starts_with("")`), paths outside trusted
+//!   folders or escaping via traversal: `FileSystemPermissionDenied`.
 
 use std::path::{Path, PathBuf};
 

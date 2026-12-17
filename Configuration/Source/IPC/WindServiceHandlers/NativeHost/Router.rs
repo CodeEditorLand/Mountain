@@ -1,7 +1,18 @@
-//! NativeHost command router.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Router
 //!
-//! Routes all `nativeHost:*` commands to their handlers. Atomic handlers
-//! live in sibling module files; small stubs are inlined here.
+//! ## What this is
+//!
+//! NativeHost command router (`#[LandRail::gated]`): dispatches
+//! `nativeHost:*` and `native:*` commands via `Backplane::Lookup!` — dialogs
+//! (`pickFolderAndOpen`, `pickFileAndOpen`, `pickFileFolderAndOpen`,
+//! `pickWorkspaceAndOpen`, `showOpenDialog`, `showSaveDialog`,
+//! `showMessageBox`), plus the window, clipboard, shell, OS and devtools
+//! families backed by the sibling atomic handlers.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`; capability-gated window commands are
+//!   refused by the gate when `Capability/Window` is off.
 
 use std::sync::Arc;
 
