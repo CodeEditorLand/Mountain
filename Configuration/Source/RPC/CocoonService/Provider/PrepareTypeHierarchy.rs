@@ -1,8 +1,16 @@
-//! `PrepareTypeHierarchy` gRPC RPC handler.
+//! # Mountain::RPC::CocoonService::Provider::PrepareTypeHierarchy
 //!
-//! Entry point for VS Code's type hierarchy feature. Returns the root
-//! `TypeHierarchyItem` at the given position so the Subtypes/Supertypes
-//! panels have a starting item to display.
+//! ## What this is
+//!
+//! `PrepareTypeHierarchy` gRPC handler: resolves the root `TypeHierarchyItem` at
+//! a position (accepting an array or single object) and maps JSON fields into
+//! the gRPC `TypeHierarchyItem` shape.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"prepare type hierarchy failed: …"`; cancellation
+//!   and `None` yield the default empty response.
 use serde_json::Value;
 use tonic::{Response, Status};
 use url::Url;

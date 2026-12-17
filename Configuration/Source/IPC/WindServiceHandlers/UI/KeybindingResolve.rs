@@ -1,23 +1,17 @@
-//! Wire method: `keybinding:resolve`.
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingResolve
 //!
-//! Arguments: `[keyExpression, contextSnapshot]`. Resolves the single
-//! best keybinding rule for a pressed key against a context-key snapshot:
+//! ## What this is
 //!
-//! 1. Merge all rule sources via
-//!    `Keybinding::Provider::Trait::GetResolvedKeybinding` (extensions +
-//!    dynamic registry + user `keybindings.json`).
-//! 2. Keep rules whose normalised key expression matches the input (modifier
-//!    aliases and ordering are canonicalised, chords compared
-//!    stroke-for-stroke).
-//! 3. Drop rules whose `when` clause evaluates false in the snapshot.
-//! 4. Rank survivors by source weight (user > dynamic > extension), then
-//!    when-clause specificity, so `editorTextFocus && !inQuickOpen` beats a
-//!    bare `editorTextFocus` which beats an unguarded binding.
+//! Wire method `keybinding:resolve`: resolves the single best rule for a pressed
+//! key against a context snapshot — merges all rule sources, filters by
+//! normalised key expression and `when` evaluation, ranks by source weight
+//! (user 3 > dynamic 2 > extension 1) then when-clause specificity; `SourceWeight`
+//! and `WhenSpecificity` live here because `Fn` alone reads them.
 //!
-//! Returns the winning rule (`{key, command, when?, args?, source?}`) or
-//! `null` when nothing is bound for the key in this context.
-//! Implementation detail: `SourceWeight`, `WhenSpecificity` are read by `Fn`
-//! alone, so they live here rather than at their own address.
+//! ## What it refuses
+//!
+//! - Missing key expression: `"keybinding:resolve requires a key expression"`;
+//!   nothing bound: `null`; provider errors propagate.
 
 use std::sync::Arc;
 

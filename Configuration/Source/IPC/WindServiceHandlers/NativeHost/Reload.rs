@@ -1,19 +1,16 @@
-//! `nativeHost:reload` - reload the webview without restarting the process.
-//! VS Code calls this from `ILifecycleMainService.reload()` for "Reload
-//! Window" (Developer menu / Cmd+Shift+P → Reload Window).
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Reload
 //!
-//! Before triggering the renderer reload we ask Cocoon to serialize every
-//! webview panel that has a registered serializer via
-//! `vscode.window.registerWebviewPanelSerializer`. The returned
-//! `(viewType, state)` pairs land in the global memento under
-//! `__webview_panel_state__`, where Sky's webview bridge picks them up
-//! after the reload completes and asks Cocoon to deserialize each entry.
+//! ## What this is
 //!
-//! Errors / timeouts on the serialize path are intentionally swallowed:
-//! reload must remain instant for the operator; a missing panel state
-//! is a survivable degradation, a frozen reload button is not.
-//! Implementation detail: `PANEL_STATE_KEY` is read by `Fn` alone, so it lives
-//! here rather than at its own address.
+//! Wire method `nativeHost:reload`: snapshots webview panels via Cocoon
+//! `ExtHostWebviewPanels$serializeAllWebviewPanels` (1.5 s request, 1.7 s outer
+//! timeout) into `__webview_panel_state__`, then reloads the main webview with
+//! `location.reload()`; `PANEL_STATE_KEY` lives here because `Fn` alone reads it.
+//!
+//! ## What it refuses
+//!
+//! - Serialize failures/timeouts are swallowed so reload stays instant; eval
+//!   failure: `"reload eval failed: …"`.
 
 use std::{sync::Arc, time::Duration};
 

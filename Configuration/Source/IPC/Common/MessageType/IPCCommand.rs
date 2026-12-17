@@ -1,6 +1,15 @@
-//! IPC command request: command name + positional `Args` + named
-//! `Params` map + a priority. Built through `new` and the `WithArg` /
-//! `WithParam` / `WithPriority` builder shims.
+//! # Mountain::IPC::Common::MessageType::IPCCommand
+//!
+//! ## What this is
+//!
+//! IPC command request envelope: `Command`, positional `Args`, named `Params`,
+//! `Priority` and a `Kind` variant (`Request` default, skipped on the wire, or
+//! `Cancel {CorrelationID}` keyed by the in-flight request's existing id);
+//! builder shims `WithArg`/`WithParam`/`WithPriority`/`WithCancel`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use std::collections::HashMap;
 

@@ -1,28 +1,15 @@
-//! # OutputProvider (Environment)
+//! # Mountain::Environment::OutputProvider
 //!
-//! Implements the
-//! [`Output::Manager::Trait`](CommonLibrary::Output::Manager::Trait) trait
-//! for
-//! `MountainEnvironment`.
+//! ## What this is
 //!
-//! This provider manages multiple output channels (e.g., 'Extension Host',
-//! 'JavaScript', 'Git'), handling channel lifecycle, content management, and UI
-//! visibility. It maintains in-memory buffers with size limits and emits Tauri
-//! events to the Sky frontend for UI updates.
+//! `Output::Manager::Trait` for `MountainEnvironment`: the single impl block
+//! delegates `RegisterChannel`, `Append`, `Replace`, `Clear`, `Reveal`, `Close`
+//! and `Dispose` to private helper modules `ChannelLifecycle`,
+//! `ChannelContent` and `ChannelVisibility`.
 //!
-//! ## Implementation Strategy
+//! ## What it refuses
 //!
-//! The trait implementation is split across multiple helper modules for
-//! maintainability:
-//! - `ChannelLifecycle`: `RegisterChannel`, `Dispose`
-//! - `ChannelContent`: `Append`, `Replace`, `Clear`
-//! - `ChannelVisibility`: `Reveal`, `Close`
-//!
-//! The single `impl Output::Manager::Trait for MountainEnvironment` block in
-//! this file delegates to those helper functions. This satisfies Rust's orphan
-//! rules while keeping code organized.
-//!
-//! Schema index: `OutputProvider` declares its child modules.
+//! - Nothing at this level: helper errors propagate as `Common::Enum`.
 
 use CommonLibrary::{Output, Output::Manager::Trait as _};
 use async_trait::async_trait;

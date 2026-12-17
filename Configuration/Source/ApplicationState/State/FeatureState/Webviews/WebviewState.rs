@@ -1,34 +1,14 @@
-//! # WebviewState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::Webviews::WebviewState
 //!
-//! ## RESPONSIBILITIES
-//! Manages webview panels state including webview metadata, content, and
-//! presentation state.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! WebviewState is part of the **FeatureState** module, representing
-//! webview panels state organized by webview ID.
+//! Active webview panel state: a `BBTreeMap` of `WebviewStateDTO` keyed by id
+//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count` and
+//! `Contains`.
 //!
-//! ## KEY COMPONENTS
-//! - WebviewState: Main struct containing active webviews map
-//! - Default: Initialization implementation
-//! - Helper methods: Webview manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add webview validation invariants
-//! - [ ] Implement webview lifecycle events
-//! - [ ] Add webview metrics collection
+//! - Nothing at this level: a missing id yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

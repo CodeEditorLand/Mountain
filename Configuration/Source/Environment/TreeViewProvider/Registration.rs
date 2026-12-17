@@ -1,6 +1,16 @@
-//! # Tree View Registration Helpers
+//! # Mountain::Environment::TreeViewProvider::Registration
 //!
-//! Internal helper functions for tree view provider registration and lifecycle.
+//! ## What this is
+//!
+//! Tree-view provider registration and unregistration: `register_tree_data_provider`
+//! deserialises `Options`, inserts a `TreeViewStateDTO` into `ActiveTreeViews`
+//! and emits `TreeViewCreate`; `unregister_tree_data_provider` removes it and
+//! emits `TreeViewDispose`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid options: `InvalidArgument`; emit failures:
+//!   `UserInterfaceInteraction`.
 
 use CommonLibrary::{
 	Error::Common,

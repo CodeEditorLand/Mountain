@@ -1,14 +1,14 @@
-//! # WindowStateDTO
+//! # Mountain::ApplicationState::DTO::WindowStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for main window state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track window presentation state
+//! ## What this is
 //!
-//! # FIELDS
-//! - IsFocused: Window focus state
-//! - IsFullScreen: Fullscreen mode state
-//! - ZoomLevel: Window zoom level
+//! Serializable main-window state (`IsFocused`, `IsFullScreen`, `ZoomLevel`,
+//! camelCase on the wire) with zoom validation in −20.0…20.0, step helpers
+//! `ZoomIn`/`ZoomOut`, `ResetZoom` and `GetZoomPercent` (`100 + zoom × 10`).
+//!
+//! ## What it refuses
+//!
+//! - A zoom level outside −20.0…20.0: `"Zoom level must be between …"`.
 use serde::{Deserialize, Serialize};
 
 /// Minimum allowed zoom level

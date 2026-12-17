@@ -1,13 +1,16 @@
-//! Wire method: `tree:getChildren`.
-//! Renderer-side tree-view child lookup. Mirrors the Cocoon→Mountain
-//! `GetTreeChildren` gRPC path but is invoked directly by the Wind/Sky
-//! tree-view bridge so the UI can request children without waiting for
-//! Cocoon to ask first.
+//! # Mountain::IPC::WindServiceHandlers::TreeView::GetChildren
 //!
-//! Waits up to 5 s for the Cocoon gRPC connection (boot-race guard) then
-//! dispatches `$provideTreeChildren` with a 5 s timeout. On timeout or
-//! extension rejection the workbench receives `{ items: [] }` and schedules
-//! its own retry when the view scrolls back into view.
+//! ## What this is
+//!
+//! Wire method `tree:getChildren`: renderer-side child lookup — reads `viewId`
+//! and `treeItemHandle`, waits up to 5 s for the Cocoon gRPC connection
+//! (boot-race guard) then dispatches `$provideTreeChildren` with a 15 s timeout;
+//! non-conforming shapes and errors coerce to `{items: []}`.
+//!
+//! ## What it refuses
+//!
+//! - An empty `viewId`: `"tree:getChildren requires viewId"`; failures are
+//!   debug-once logged per view.
 
 use std::sync::Arc;
 

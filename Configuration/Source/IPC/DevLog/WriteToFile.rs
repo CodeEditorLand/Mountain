@@ -1,7 +1,16 @@
-//! Append a single formatted line to the session's
-//! `Mountain.dev.log`. The file sink is lazy: opens on first
-//! call, no-ops if `Record=0` or the directory cannot be
-//! created. Flushes per line so `tail -f` shows live output.
+//! # Mountain::IPC::DevLog::WriteToFile
+//!
+//! ## What this is
+//!
+//! Appends a formatted line to the session's `Mountain.dev.log`: lazy file sink
+//! (`LOG_FILE` once-lock), flushes per line for `tail -f`, writes a startup
+//! header; enabled by `Record=1|true|yes|on` or, in debug builds, any `Trace`
+//! env var; directory under `logs/{session stamp}`.
+//!
+//! ## What it refuses
+//!
+//! - `Record=0`, directory-create or file-open failures: sink becomes a no-op
+//!   (errors printed to stderr).
 
 use std::{
 	fs::{File, OpenOptions, create_dir_all},

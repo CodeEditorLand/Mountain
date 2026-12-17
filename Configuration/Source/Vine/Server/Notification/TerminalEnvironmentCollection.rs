@@ -1,10 +1,16 @@
-//! Cocoon → Mountain `terminal.envCollection.<op>` notifications.
-//! Each `op` (`replace` / `append` / `prepend` / `delete` / `clear` /
-//! `setPersistent` / `setDescription`) mutates the in-memory env
-//! collection registry keyed by extension id. Mutations are picked up
-//! by every PTY spawn that runs after the notification arrives - no
-//! retro-active mutation of running terminals (matches VS Code
-//! semantics).
+//! # Mountain::Vine::Server::Notification::TerminalEnvironmentCollection
+//!
+//! ## What this is
+//!
+//! Cocoon → Mountain `terminal.envCollection.<op>` notifications: each op
+//! (`replace`, `append`, `prepend`, `delete`, `clear`, `setPersistent`,
+//! `setDescription`) mutates the in-memory env collection registry keyed by
+//! extension id; later PTY spawns pick it up.
+//!
+//! ## What it refuses
+//!
+//! - Per-variable ops without an `extensionId`: logged and dropped; unknown ops:
+//!   warned.
 use serde_json::Value;
 
 use crate::{

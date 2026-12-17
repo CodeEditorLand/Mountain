@@ -1,6 +1,14 @@
-//! `dns_get_zone_info` Tauri command - returns the static
-//! `editor.land` zone snapshot (records + DNSSEC flag) used by
-//! the diagnostic panel.
+//! # Mountain::Binary::Build::DNSCommands::Zone
+//!
+//! ## What this is
+//!
+//! Tauri command `dns_get_zone_info`: returns the static `editor.land.` zone
+//! snapshot — SOA, NS, DNSKEY, A records (`ns1`, `code`, `api`, wildcard) and
+//! four RRSIG entries — with `has_dnssec: true`.
+//!
+//! ## What it refuses
+//!
+//! - DNS port `0` (server not running): `"DNS server is not running"`.
 
 use tauri::State;
 

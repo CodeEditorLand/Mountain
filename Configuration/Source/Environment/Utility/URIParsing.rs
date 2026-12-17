@@ -1,6 +1,14 @@
-//! # URI Parsing Utilities
+//! # Mountain::Environment::Utility::URIParsing
 //!
-//! Functions for parsing and converting URI/URL representations.
+//! ## What this is
+//!
+//! Parses a wire URI into a `Url`, accepting a plain string, a VS Code
+//! `URIComponents` object with `external`, or a legacy
+//! `{scheme, authority, path, query, fragment}` object.
+//!
+//! ## What it refuses
+//!
+//! - Unparseable URIs or unrecognised shapes: `Common::Enum::InvalidArgument`.
 
 use url::Url;
 use CommonLibrary::Error::Common;

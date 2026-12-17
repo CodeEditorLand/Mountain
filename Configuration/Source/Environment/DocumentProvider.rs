@@ -1,27 +1,15 @@
-//! # DocumentProvider (Environment)
+//! # Mountain::Environment::DocumentProvider
 //!
-//! Implements the `Document::Provider::Trait` trait, managing the complete
-//! lifecycle of document operations including opening, saving, editing, and
-//! closing. It maintains document state, coordinates between the frontend
-//! (Sky), extension host (Cocoon), and filesystem, and handles both native file
-//! URIs and custom scheme URIs.
+//! ## What this is
 //!
-//! ## Implementation Strategy
+//! `Document::Provider::Trait` for `MountainEnvironment`: the single impl block
+//! delegates `OpenDocument`, `SaveDocument`, `SaveDocumentAs`,
+//! `SaveAllDocuments` and `ApplyDocumentChanges` to private helper modules
+//! `OpenDocument`, `SaveOperations`, `ApplyChanges` and `Notifications`.
 //!
-//! The trait implementation is split across multiple helper modules for
-//! maintainability:
-//! - `OpenDocument`: Document opening and content resolution (file:// and
-//! custom schemes)
-//! - `SaveOperations`: SaveDocument, SaveDocumentAs, SaveAllDocuments
-//! - `ApplyChanges`: ApplyDocumentChanges (incremental text edits)
-//! - `Notifications`: NotifyModelAdded, NotifyModelChanged, NotifyModelSaved,
-//! NotifyModelRemoved
+//! ## What it refuses
 //!
-//! The single `impl Document::Provider::Trait for MountainEnvironment` block in
-//! this file delegates to those helper functions. This satisfies Rust's orphan
-//! rules while keeping code organized and atomic.
-//!
-//! Schema index: `DocumentProvider` declares its child modules.
+//! - Nothing at this level: helper errors propagate as `Common::Enum`.
 
 use CommonLibrary::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;

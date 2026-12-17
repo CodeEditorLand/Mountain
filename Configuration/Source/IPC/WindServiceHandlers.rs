@@ -1,5 +1,23 @@
-//! Wind Service Handlers - dispatcher and sub-module aggregator.
-//! Domain files handle the individual handler implementations.
+//! # Mountain::IPC::WindServiceHandlers: Wind IPC handler dispatcher
+//!
+//! ## What this is
+//!
+//! Dispatcher and sub-module aggregator for Wind service handlers: 29 domain
+//! modules (`Cocoon`, `Commands`, `Configuration`, `Debug`, `Encryption`,
+//! `Extension`, `ExtensionHost`, `Extensions`, `FileSystem`, `Git`, `History`,
+//! `Keybinding`, `Label`, `Lifecycle`, `Model`, `NativeDialog`, `NativeHost`,
+//! `Navigation`, `Notification`, `Output`, `Search`, `Sky`, `Storage`,
+//! `Terminal`, `Themes`, `UI`, `TreeView`, `Update`, `Workspaces`) plus
+//! `DispatchMatch` and `Utilities`, with thin forwarding wrappers
+//! `mountain_ipc_invoke`, `mountain_ipc_invoke_correlated` and
+//! `register_wind_ipc_handlers` all delegating to `DispatchMatch`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod Cocoon;
 

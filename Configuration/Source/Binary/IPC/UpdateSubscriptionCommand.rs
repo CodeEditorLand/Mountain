@@ -1,42 +1,15 @@
-//! # UpdateSubscriptionCommand
+//! # Mountain::Binary::IPC::UpdateSubscriptionCommand
 //!
-//! Manages update subscriptions for document synchronization.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri command `MountainSubscribeToUpdates`: reads `target` and `subscriber`
+//! from `subscription_data` and registers the subscription through
+//! `WindAdvancedSync::mountain_subscribe_to_updates`.
 //!
-//! ### Subscription Management
-//! - Subscribe to document updates
-//! - Manage subscription targets
-//! - Track subscriber information
-//! - Validate subscription parameters
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Update subscription endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::WindAdvancedSync: Subscription management
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//! - log: Logging framework
-//!
-//! ### Dependents
-//! - Wind frontend: Subscribes to updates
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate target and subscriber identifiers
-//! - Implement authorization for subscriptions
-//! - Prevent duplicate subscriptions
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Subscription operations should be fast
-//! - Consider batching for bulk subscriptions
+//! - Missing `target` or `subscriber`: `"Missing target"` / `"Missing
+//!   subscriber"`; sync failures: error strings.
 
 use serde_json::Value;
 use tauri::AppHandle;
