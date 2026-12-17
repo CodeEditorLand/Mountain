@@ -30,7 +30,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 					}
 
 					for Entry in Entries {
-						let ViewType = M!(Texted(Entry, "viewType", ""));
+						let ViewType = M!(Entry |> Key("viewType") |> Texted |> Or(""));
 
 						if ViewType.is_empty() {
 							continue;
