@@ -1,6 +1,13 @@
-//! # Language Detection Utilities
+//! # Mountain::Environment::Utility::LanguageDetection
 //!
-//! Functions for inferring language identifiers from file paths and content.
+//! ## What this is
+//!
+//! Infers a language identifier from a file path's extension (js/ts/jsx/tsx/
+//! rs/md/json/html/css).
+//!
+//! ## What it refuses
+//!
+//! - Unknown or missing extensions: falls back to `"plaintext"`.
 
 use std::{ffi::OsStr, path::Path};
 

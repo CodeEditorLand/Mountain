@@ -1,5 +1,14 @@
-//! Register a Cocoon-side signature-help provider. Uses the
-//! signature-help-specific request shape (carries trigger characters).
+//! # Mountain::RPC::CocoonService::Provider::RegisterSignatureHelpProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-side signature-help provider using the
+//! signature-help-specific request shape (carries trigger characters) and
+//! `ProviderType::Enum::SignatureHelp`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterSignatureHelpProviderRequest};

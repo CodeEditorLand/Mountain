@@ -1,6 +1,15 @@
-//! Return every key in global storage as a JSON array. Used by
-//! Wind's storage-debug surfaces and by extensions iterating
-//! the global storage namespace.
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageKeys
+//!
+//! ## What this is
+//!
+//! Wire method `storage:keys`: returns every key in global storage as a JSON
+//! array for Wind's storage-debug surfaces and extensions iterating the
+//! namespace.
+//!
+//! ## What it refuses
+//!
+//! - Storage errors: returned as `"storage:keys failed: …"`; non-object
+//!   storage yields an empty array.
 
 use std::sync::Arc;
 

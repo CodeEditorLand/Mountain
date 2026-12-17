@@ -1,6 +1,14 @@
-//! Push a URI onto the navigation history. Called by Wind every
-//! time the active editor changes, so the back/forward chain
-//! reflects the user's actual jump trail.
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryPush
+//!
+//! ## What this is
+//!
+//! Pushes a URI onto the navigation history; called by Wind on every active
+//! editor change so the back/forward chain reflects the jump trail.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: returns the error `"history:push requires
+//!   uri"`.
 
 use std::sync::Arc;
 

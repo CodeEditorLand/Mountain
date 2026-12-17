@@ -1,6 +1,13 @@
-//! Forward an `OpenExternal` request to Sky on
-//! `sky://native/openExternal` so the webview can launch the URI in the
-//! system browser/handler.
+//! # Mountain::RPC::CocoonService::Window::OpenExternal
+//!
+//! ## What this is
+//!
+//! Forwards an `OpenExternal` request to Sky on `sky://native/openExternal`
+//! with `{url}` so the webview launches the URI in the system browser/handler.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `Empty` returned.
 use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};

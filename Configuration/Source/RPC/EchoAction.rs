@@ -1,12 +1,17 @@
-//! Extension-host → Mountain submission gate. The `EchoActionServer` wraps
-//! every inbound `MountainService` gRPC call in an Echo work-stealing scheduler
-//! task tagged with a per-method priority lane (read/write file → High,
-//! search/git → Low, default → Normal).
+//! # Mountain::RPC::EchoAction: extension-host submission gate
 //!
-//! Without this gate a `$activateByEvent("*")` fan-out (28+ `ReadFile` +
-//! 28+ `Stat` + 28+ `Configuration.Inspect`) starves any interactive Wind
-//! IPC arriving during the burst.
+//! ## What this is
 //!
+//! Extension-host → Mountain submission gate: `EchoActionServer` wraps every
+//! inbound `MountainService` gRPC call in an Echo work-stealing task tagged
+//! with a per-method priority lane (read/write file → High, search/git → Low,
+//! default → Normal) so a `$activateByEvent("*")` fan-out cannot starve
+//! interactive Wind IPC. It declares `EchoActionServer`,
+//! `ExtensionHostRegistry`, `ExtensionRouter` and `ResolveMethodPriority`.
+//!
+//! ## What it refuses
+//!
+//! - Unprioritised submissions: every method maps to a lane.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// Echo action server: singleton submission gate that dispatches extension host

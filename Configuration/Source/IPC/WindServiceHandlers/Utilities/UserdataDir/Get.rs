@@ -1,4 +1,15 @@
-//! Returns the userdata base directory, falling back to platform defaults.
+//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Get
+//!
+//! ## What this is
+//!
+//! Returns the userdata base directory: the `OnceLock` value if set, else the
+//! platform default under `$HOME` (macOS `Library/Application Support/Land`,
+//! Linux `.local/share/Land`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: falls back to `/tmp/Land` when `HOME` is unset or
+//!   the OS has no default arm.
 
 pub fn Fn() -> String {
 	match super::Base::Const.get() {

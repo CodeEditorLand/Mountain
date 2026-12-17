@@ -1,16 +1,15 @@
-//! # ApplicationState
+//! # Mountain::ApplicationState: shared state machine
 //!
-//! Thread-safe state machine shared across all Mountain subsystems.
-//! Organized into three tiers: DTOs (serializable data transfer objects),
-//! Internal services (persistence, recovery, scanning), and State
-//! (extension, feature, UI, and workspace state).
+//! ## What this is
 //!
-//! ## Structure
+//! Thread-safe state machine shared across all Mountain subsystems in three
+//! tiers: `DTO` (serializable transfer objects), `Internal` (persistence,
+//! recovery, scanning) and `State` (extension, feature, UI and workspace
+//! state); wrapped in `Arc` and mutated via lock guards.
 //!
-//! The state is wrapped in Arc and mutated via poisoned-lock guard patterns.
-//! Every subsystem operates through the same ApplicationState instance,
-//! ensuring consistency.
+//! ## What it refuses
 //!
+//! - Nothing at this level: it is a declaration file; the children own state.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

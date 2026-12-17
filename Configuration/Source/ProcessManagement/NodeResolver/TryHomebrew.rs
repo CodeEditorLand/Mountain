@@ -1,4 +1,15 @@
-//! Homebrew lookup. Apple Silicon, Intel macOS, and Linuxbrew probe paths.
+//! # Mountain::ProcessManagement::NodeResolver::TryHomebrew
+//!
+//! ## What this is
+//!
+//! Homebrew lookup probing Apple Silicon, Intel macOS and Linuxbrew paths
+//! (`/opt/homebrew/bin/node`, `/usr/local/bin/node`,
+//! `/home/linuxbrew/.linuxbrew/bin/node`), returning the first existing one
+//! with `NodeSource::Homebrew`.
+//!
+//! ## What it refuses
+//!
+//! - No Homebrew Node: returns `None`.
 
 use std::path::PathBuf;
 

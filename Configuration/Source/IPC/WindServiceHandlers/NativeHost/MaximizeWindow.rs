@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:maximizeWindow`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::MaximizeWindow
 //!
-//! Maximizes the main window and emits `sky://window/maximize-changed`
-//! so Wind's listen() bridge receives window state events.
+//! ## What this is
+//!
+//! Wire method `nativeHost:maximizeWindow`: maximizes the main window and
+//! emits `sky://window/maximize-changed` (`true`) for Wind's listen() bridge.
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or maximize failure: ignored; the event still
+//!   fires and `null` is returned.
 
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager};

@@ -1,16 +1,19 @@
-//! Mountain-local Vine notification atoms.
+//! # Mountain::Vine::Server::Notification: Mountain-local atoms
 //!
-//! The dispatcher in `MountainVinegRPCService::send_cocoon_notification`
-//! calls canonical Vine atoms directly via `::Vine::Server::Notification::X::X`
-//! for every handler except the ones below that have Mountain-specific logic.
+//! ## What this is
 //!
-//! - `Support`: `UnregisterByHandle` helper called inline from the dispatcher
-//!   for the six pure provider-unregistration arms.
-//! - `TerminalEnvironmentCollection`: Mountain-local env-collection registry
-//!   (`OnceLock<Mutex<HashMap<...>>>`); no cross-crate trait exists for it.
-//! - `OutputChannelCoalesce`: Utility shim that constructs a
-//!   `TauriRendererEmitter` before calling Vine's coalescer.
+//! Mountain-local Vine notification atoms, called by the dispatcher in
+//! `MountainVinegRPCService::send_cocoon_notification` only where
+//! Mountain-specific logic exists: `Support` (`UnregisterByHandle` for the six
+//! provider-unregistration arms), `TerminalEnvironmentCollection`
+//! (`OnceLock<Mutex<HashMap<...>>>` registry) and `OutputChannelCoalesce`
+//! (`TauriRendererEmitter` shim); everything else calls canonical Vine atoms
+//! directly.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   logic.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

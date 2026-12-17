@@ -1,6 +1,14 @@
-//! Webview message envelope: identifier, type tag, payload, and an
-//! optional source identifier. Used for host ↔ webview message
-//! passing routed through the Tauri event bus.
+//! # Mountain::Environment::WebviewProvider::WebviewMessage
+//!
+//! ## What this is
+//!
+//! Webview message envelope for host ↔ webview IPC routed through the Tauri
+//! event bus: `MessageIdentifier`, `MessageType`, JSON `Payload` and optional
+//! `Source`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
