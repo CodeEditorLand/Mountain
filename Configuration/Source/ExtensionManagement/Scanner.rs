@@ -496,11 +496,10 @@ pub async fn ScanDirectoryForExtensions(
 								PotentialExtensionPath.display(),
 								IsUserPath,
 								Description.IsBuiltin,
-								Description
-									.Identifier
-									.get("value")
-									.and_then(|V| V.as_str())
-									.unwrap_or("<unknown>")
+								M!(Description.Identifier
+									|> Key("value")
+									|> Texted
+									|> Or("<unknown>"))
 							);
 
 							FoundExtensions.push(Description);
@@ -657,9 +656,10 @@ async fn LoadNLSBundle(
 			_ => {
 				match RawValue.as_object() {
 					Some(obj) => {
-						obj.get("message")
-							.and_then(|m| m.as_str())
-							.map(|s| s.to_string())
+						M!(obj
+							|> Key("message")
+							|> Texted
+							|> Map(|s| s.to_string()))
 					},
 
 					_ => None,
@@ -751,14 +751,13 @@ pub fn CollectDefaultConfigurations(
 		.ScannedExtensions
 		.scan::<String, ()>(.., |_, Extension| {
 			if let Some(contributes) =
-				Extension.Contributes.as_ref().and_then(|v| v.as_object())
+				M!(Extension.Contributes.as_ref() |> Objected)
 			{
 				if let Some(configuration) =
-					contributes.get("configuration").and_then(|v| v.as_object())
+					M!(contributes |> Key("configuration") |> Objected)
 				{
-					if let Some(properties) = configuration
-						.get("properties")
-						.and_then(|v| v.as_object())
+					if let Some(properties) =
+						M!(configuration |> Key("properties") |> Objected)
 					{
 						// NESTED OBJECT HANDLING: Recursively process
 						// configuration properties
@@ -821,8 +820,7 @@ fn process_configuration_properties(
 		match value.as_object() {
 			Some(prop_details) => {
 				// Check if this is a nested object structure
-				match prop_details.get("properties").and_then(|v| v.as_object())
-				{
+				match M!(prop_details |> Key("properties") |> Objected) {
 					Some(nested_properties) => {
 						// Recursively process nested properties
 						self::process_configuration_properties(
@@ -834,7 +832,7 @@ fn process_configuration_properties(
 					},
 
 					_ => {
-						match prop_details.get("default") {
+						match M!(prop_details |> Key("default")) {
 							Some(default_value) => {
 								// Handle regular property with default value
 								merged_defaults.insert(
