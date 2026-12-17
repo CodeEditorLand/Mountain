@@ -82,7 +82,7 @@ pub async fn Fn(
 				|> Key("items")
 				|> Listed
 				|> Map(|V| V.clone())
-				|> Or_Else(|| M!(Raw |> Listed |> Map(|V| V.clone())))
+				|> Or_Else(|| M!(Raw |> Arrayed |> Map(|V| V.clone())))
 				|> Default);
 
 			let Items:Vec<InlineCompletionItem> = ItemsArr

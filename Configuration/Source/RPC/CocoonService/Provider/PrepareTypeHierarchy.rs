@@ -8,89 +8,32 @@ use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{
-	Position,
 	ProvideTypeHierarchyRequest,
 	ProvideTypeHierarchyResponse,
-	Range,
 	TypeHierarchyItem,
-	Uri,
 };
 
-use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
-
-/// Maps a serialized `vscode.URI` (object with `external`/`scheme`/`path`
-/// fields, or a plain string) into the proto `URI`.
-fn JSONToURI(URIValue:Option<&Value>) -> Option<Uri> {
-	let V = URIValue?;
-
-	if let Some(S) = M!(V |> Str) {
-		return Some(Uri { value:S.to_string() });
-	}
-
-	if let Some(External) = M!(V |> Key("external") |> Texted) {
-		return Some(Uri { value:External.to_string() });
-	}
-
-	let Scheme = M!(V |> Key("scheme") |> Texted |> Default);
-
-	let Authority = M!(V |> Key("authority") |> Texted |> Default);
-
-	let Path = M!(V |> Key("path") |> Texted |> Default);
-
-	if Path.is_empty() {
-		return None;
-	}
-
-	Some(Uri { value:format!("{}://{}{}", Scheme, Authority, Path) })
-}
-
-fn JSONToPosition(PositionValue:&Value) -> Position {
-	Position {
-		line:M!(PositionValue
-			|> Key("line")
-			|> Numbered
-			|> Or_Else(|| M!(PositionValue |> Key("Line") |> Numbered))
-			|> Default) as u32,
-
-		character:M!(PositionValue
-			|> Key("character")
-			|> Numbered
-			|> Or_Else(|| M!(PositionValue |> Key("Character") |> Numbered))
-			|> Default) as u32,
-	}
-}
-
-/// Maps a serialized `vscode.Range` into the proto `Range`. extHostTypes
-/// `Range.toJSON()` emits a `[start, end]` pair; plain provider objects
-/// use `{ start, end }`.
-fn JSONToRange(RangeValue:Option<&Value>) -> Option<Range> {
-	let V = RangeValue?;
-
-	let (Start, End) = match V.as_array() {
-		Some(Pair) => (M!(Pair |> First)?, M!(Pair |> Key(1))?),
-
-		None => (M!(V |> Key("start"))?, M!(V |> Key("end"))?),
-	};
-
-	Some(Range {
-		start:Some(JSONToPosition(Start)),
-		end:Some(JSONToPosition(End)),
-	})
-}
+use crate::{
+	RPC::CocoonService::Provider::JSONMap,
+	RPC::CocoonService::CocoonServiceImpl,
+	dev_log,
+};
 
 fn JSONToItem(ItemValue:&Value) -> TypeHierarchyItem {
+	let Fields = JSONMap::Item(ItemValue);
+
 	TypeHierarchyItem {
-		name:M!(Texted(ItemValue, "name", "")).to_string(),
+		name:Fields.Name,
 
-		kind:M!(ItemValue |> Key("kind") |> Numbered |> Default) as u32,
+		kind:Fields.Kind,
 
-		uri:JSONToURI(M!(ItemValue |> Key("uri"))),
+		uri:Fields.URI,
 
-		range:JSONToRange(M!(ItemValue |> Key("range"))),
+		range:Fields.Range,
 
-		selection_range:JSONToRange(M!(ItemValue |> Key("selectionRange"))),
+		selection_range:Fields.SelectionRange,
 
-		detail:M!(Texted(ItemValue, "detail", "")).to_string(),
+		detail:Fields.Detail,
 	}
 }
 
@@ -141,7 +84,7 @@ pub async fn Fn(
 
 	match Outcome {
 		Ok(Some(Items)) => {
-			let Slice:&[Value] = M!(Items |> Listed |> Map(|A| A.as_slice()))
+			let Slice:&[Value] = M!(Items |> Arrayed |> Map(|A| A.as_slice()))
 				.unwrap_or_else(|| std::slice::from_ref(&Items));
 
 			let Mapped:Vec<TypeHierarchyItem> = Slice
