@@ -1,8 +1,15 @@
-//! Snapshot the Mountain process environment as a `HashMap`.
-//! Inherited by every PTY spawned through `TerminalCreate`. Includes
-//! the keys merged in by `EnhanceShellEnvironment` at boot, so a
-//! Finder-launched `.app` exposes the user's interactive shell PATH
-//! / NVM_DIR / HOMEBREW_PREFIX / ... to terminals it spawns.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetEnvironment
+//!
+//! ## What this is
+//!
+//! Snapshots the Mountain process environment as a map, inherited by every PTY
+//! spawned through `TerminalCreate`; includes keys merged by
+//! `EnhanceShellEnvironment` at boot so a Finder-launched `.app` exposes the
+//! user's shell PATH/NVM_DIR/HOMEBREW_PREFIX to terminals it spawns.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the full environment.
 
 use std::collections::HashMap;
 

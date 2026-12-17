@@ -32,25 +32,18 @@ pub enum Enum {
 	Path,
 }
 
-impl Enum {
-	/// Returns the human-readable label for this source.
-	pub fn AsLabel(self) -> &'static str {
-		match self {
-			Self::Override => "override",
-
-			Self::Shipped => "shipped",
-
-			Self::Fnm => "fnm",
-
-			Self::Volta => "volta",
-
-			Self::Asdf => "asdf",
-
-			Self::Nvm => "nvm",
-
-			Self::Homebrew => "homebrew",
-
-			Self::Path => "path",
-		}
-	}
+// Returns the human-readable label for this source.
+Backplane::Names! {
+	Enum: Enum,
+	Get: AsLabel,
+	Rows: {
+		Override => "override",
+		Shipped => "shipped",
+		Fnm => "fnm",
+		Volta => "volta",
+		Asdf => "asdf",
+		Nvm => "nvm",
+		Homebrew => "homebrew",
+		Path => "path",
+	},
 }

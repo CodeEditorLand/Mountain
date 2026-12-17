@@ -1,6 +1,16 @@
-//! Shared IPC abstractions used across `IPC/`. Each submodule owns one
-//! concept; callers spell the full path (`IPC::Common::HealthStatus::Foo`).
+//! # Mountain::IPC::Common: shared IPC abstractions
 //!
+//! ## What this is
+//!
+//! Shared IPC abstractions used across `IPC/`: `ConnectionStatus`,
+//! `HealthStatus`, `MessageType`, `PerformanceMetrics` and `ServiceInfo`; each
+//! submodule owns one concept and callers spell the full path
+//! (`IPC::Common::HealthStatus::Foo`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   concepts.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,4 +1,13 @@
-//! Wire method: `lifecycle:getPhase`.
+//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleGetPhase
+//!
+//! ## What this is
+//!
+//! Wire method `lifecycle:getPhase`: returns the current lifecycle phase from
+//! the run time's application state.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

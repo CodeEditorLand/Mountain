@@ -1,6 +1,14 @@
-//! Establish a gRPC connection to a Cocoon sidecar with exponential
-//! back-off retry. On success initialises the per-connection metadata
-//! tracked by `Shared::CONNECTION_METADATA`.
+//! # Mountain::Vine::Client::ConnectToSideCar
+//!
+//! ## What this is
+//!
+//! Establishes a gRPC connection to a Cocoon sidecar with exponential
+//! back-off retry via `Vine::Client::ConnectToSideCar`; on success initializes
+//! the per-connection metadata tracked by `Shared::CONNECTION_METADATA`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns `VineError` from the canonical Vine crate.
 
 use ::Vine::Error::VineError;
 

@@ -1,5 +1,13 @@
-//! Single DNS zone record (name / type / TTL / data) returned
+//! # Mountain::Binary::Build::DNSCommands::ZoneRecord
+//!
+//! ## What this is
+//!
+//! Single DNS zone record (`name` / `record_type` / `ttl` / `data`) returned
 //! inside `ZoneInfo::Struct`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,5 +1,13 @@
-//! Per-channel message counters used to compute throughput
-//! and average processing time inside `IPCStatusReport::Struct`.
+//! # Mountain::IPC::StatusReporter::MessageStats
+//!
+//! ## What this is
+//!
+//! Per-channel message counters used to compute throughput and average
+//! processing time inside `IPCStatusReport::Struct`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

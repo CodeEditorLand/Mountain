@@ -1,4 +1,13 @@
-//! Wire method: `workingCopy:getAllDirty`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyGetAllDirty
+//!
+//! ## What this is
+//!
+//! Wire method `workingCopy:getAllDirty`: returns all dirty working copies
+//! from the run time's application state.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

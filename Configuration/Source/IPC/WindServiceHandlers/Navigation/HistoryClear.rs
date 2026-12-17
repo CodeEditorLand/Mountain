@@ -1,6 +1,14 @@
-//! Wipe both the back- and forward-stacks. Issued on workspace
-//! close / reload so a stale URL list doesn't leak into the next
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryClear
+//!
+//! ## What this is
+//!
+//! Wipes both the back- and forward-stacks of navigation history; issued on
+//! workspace close/reload so a stale URL list does not leak into the next
 //! session.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure state clear.
 
 use std::sync::Arc;
 

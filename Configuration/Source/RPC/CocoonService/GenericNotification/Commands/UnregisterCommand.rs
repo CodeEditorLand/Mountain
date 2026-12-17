@@ -1,4 +1,13 @@
-//! Notification: `unregisterCommand`.
+//! # Mountain::RPC::CocoonService::GenericNotification::Commands::UnregisterCommand
+//!
+//! ## What this is
+//!
+//! Notification `unregisterCommand`: reads `extensionId` and `commandId` from
+//! params (defaulting empty) and unregisters the command from the environment.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: the unregister result is discarded.
 use serde_json::Value;
 use CommonLibrary::Command::{Executor, Executor::Trait as _};
 
