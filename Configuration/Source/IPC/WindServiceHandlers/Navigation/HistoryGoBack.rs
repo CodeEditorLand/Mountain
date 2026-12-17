@@ -1,6 +1,13 @@
-//! Pop the previous URI off the back-stack and return it.
-//! `None` when the stack is empty (caller should disable the
-//! back button).
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGoBack
+//!
+//! ## What this is
+//!
+//! Pops the previous URI off the back-stack and returns it; `null` when the
+//! stack is empty (caller should disable the back button).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: empty stack returns `null`.
 
 use std::sync::Arc;
 

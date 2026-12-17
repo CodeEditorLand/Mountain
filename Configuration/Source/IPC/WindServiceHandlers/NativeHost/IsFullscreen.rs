@@ -1,6 +1,14 @@
-//! Wire method: `nativeHost:isFullscreen`.
-//! Returns true if the `main` webview window is fullscreen. Missing window
-//! returns false - this is a read-only probe and should not error.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsFullscreen
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:isFullscreen`: returns whether the `main` webview
+//! window is fullscreen; a missing window returns `false` because this is a
+//! read-only probe and should not error.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: window lookup failures yield `false`.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};

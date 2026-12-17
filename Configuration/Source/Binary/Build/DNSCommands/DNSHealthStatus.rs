@@ -1,6 +1,13 @@
-//! Aggregated DNS health snapshot (server / zone / forward
-//! status + most recent error) returned by
-//! `dns_get_health_status`.
+//! # Mountain::Binary::Build::DNSCommands::DNSHealthStatus
+//!
+//! ## What this is
+//!
+//! Aggregated DNS health snapshot (server/zone/forward status and most recent
+//! error) returned by `dns_get_health_status`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

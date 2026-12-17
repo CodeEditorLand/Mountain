@@ -1,7 +1,15 @@
-//! Configuration RPC service. `ConfigurationService::Struct` owns the
-//! key/value store; `ConfigurationScope::Enum` and
+//! # Mountain::RPC::Configuration: configuration RPC service
+//!
+//! ## What this is
+//!
+//! Configuration RPC service: `ConfigurationService::Struct` owns the
+//! key/value store, while `ConfigurationScope::Enum` and
 //! `ConfigurationUpdate::Struct` are the wire DTOs.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   settings.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,6 +1,14 @@
-//! Last path segment (filename + extension) of a URI. Used by
-//! the editor tabs and breadcrumbs where only the file's name
-//! is wanted, not its full path.
+//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetBase
+//!
+//! ## What this is
+//!
+//! Last path segment (filename + extension) of a URI for editor tabs and
+//! breadcrumbs where only the file's name is wanted.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: returns the error `"label:getBase requires
+//!   uri"`.
 
 use serde_json::Value;
 

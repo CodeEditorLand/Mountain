@@ -1,7 +1,14 @@
-//! Wire method: `nativeHost:startPowerSaveBlocker`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::StartPowerSaveBlocker
 //!
-//! Allocates a monotonically incrementing blocker ID. The blocker is
-//! tracked entirely on the front-end; Mountain returns the ID.
+//! ## What this is
+//!
+//! Wire method `nativeHost:startPowerSaveBlocker`: allocates a monotonically
+//! incrementing blocker ID; the blocker is tracked entirely on the front-end
+//! and Mountain returns the ID.
+//!
+//! ## What it refuses
+//!
+//! - Actual power-save blocking: only allocates an ID.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 

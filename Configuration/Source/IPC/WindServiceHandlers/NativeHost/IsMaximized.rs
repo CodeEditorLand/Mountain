@@ -1,6 +1,14 @@
-//! Wire method: `nativeHost:isMaximized`.
-//! Returns true if the `main` webview window is maximized. Missing window
-//! returns false (matches VS Code's behaviour on orphaned calls).
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsMaximized
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:isMaximized`: returns whether the `main` webview
+//! window is maximized; a missing window returns `false`, matching VS Code's
+//! behaviour on orphaned calls.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: window lookup failures yield `false`.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
