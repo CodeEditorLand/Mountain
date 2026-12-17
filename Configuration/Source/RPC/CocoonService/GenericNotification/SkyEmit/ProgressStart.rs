@@ -18,8 +18,7 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
-	let Title =
-		M!(Params |> Key("title") |> Texted |> Map(|S| S.to_string()));
+	let Title = M!(Params |> Key("title") |> Texted |> Map(|S| S.to_string()));
 
 	let Location = M!(Params |> Key("location") |> Clone);
 

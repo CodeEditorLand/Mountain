@@ -17,18 +17,30 @@
 
 Backplane::Element_Assembly! {
 	Name: "Mountain",
+
 	Materials: [
 		("IPC", Exchange, "Route", "message", "channel"),
+
 		("ApplicationState", Continuity, "Replicate", "state", "snapshot"),
+
 		("Environment", Formation, "Resolve", "name", "value"),
+
 		("RunTime", Motion, "Invoke", "call", "result"),
+
 		("RPC", Exchange, "Deliver", "request", "response"),
+
 		("ProcessManagement", Motion, "Invoke", "command", "process"),
+
 		("FileSystem", Archive, "Index", "path", "entry"),
+
 		("ExtensionManagement", Formation, "Bind", "parts", "extension"),
+
 		("Editor", Notation, "Encode", "document", "text"),
+
 		("Workspace", Archive, "Index", "root", "workspace")
 	],
+
 	Requires: ["clock", "filesystem"],
+
 	Provides: ["editor-host"],
 }

@@ -430,7 +430,8 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 				},
 
 				Err(Error) => {
-					let Name = M!(extension |> Key("name") |> Texted |> Or("?"));
+					let Name =
+						M!(extension |> Key("name") |> Texted |> Or("?"));
 
 					dev_log!(
 						"lifecycle",

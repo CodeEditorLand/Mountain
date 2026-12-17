@@ -70,7 +70,8 @@ pub async fn Fn(
 	for State in &States {
 		let Config = M!(State |> Key("shellLaunchConfig") |> Clone |> Null);
 
-		let Executable = M!(Config |> Key("executable") |> Texted |> Or("") |> Genic);
+		let Executable =
+			M!(Config |> Key("executable") |> Texted |> Or("") |> Genic);
 
 		if Executable.is_empty() {
 			dev_log!(

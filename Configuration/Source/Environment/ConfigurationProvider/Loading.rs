@@ -316,7 +316,8 @@ pub(super) fn collect_default_configurations(
 			continue;
 		};
 
-		let Some(configuration) = M!(contributes |> Key("configuration")) else {
+		let Some(configuration) = M!(contributes |> Key("configuration"))
+		else {
 			continue;
 		};
 
@@ -330,8 +331,7 @@ pub(super) fn collect_default_configurations(
 		};
 
 		for block in blocks {
-			let Some(properties) =
-				M!(block |> Key("properties") |> Objected)
+			let Some(properties) = M!(block |> Key("properties") |> Objected)
 			else {
 				continue;
 			};

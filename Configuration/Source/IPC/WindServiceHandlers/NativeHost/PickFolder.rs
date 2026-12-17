@@ -43,9 +43,11 @@ pub async fn Fn(
 
 	// Honour `canSelectFiles` / `canSelectFolders` so VS Code extensions that
 	// declare e.g. only `canSelectFolders: true` get the correct picker type.
-	let CanSelectFiles = M!(Options |> Key("canSelectFiles") |> Flagged |> Or(true));
+	let CanSelectFiles =
+		M!(Options |> Key("canSelectFiles") |> Flagged |> Or(true));
 
-	let CanSelectFolders = M!(Options |> Key("canSelectFolders") |> Flagged |> Or(true));
+	let CanSelectFolders =
+		M!(Options |> Key("canSelectFolders") |> Flagged |> Or(true));
 
 	dev_log!(
 		"folder",

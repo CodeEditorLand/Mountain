@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing store: an absent `Knowledge.redb` emits no cfg flags rather
-//!   than failing the build.
+//! - A missing store: an absent `Knowledge.redb` emits no cfg flags rather than
+//!   failing the build.
 //! - A malformed directive: parsing fails before any directive is recorded.
 
 use super::*;

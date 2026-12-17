@@ -67,10 +67,7 @@ fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
 		Some("Cancel") => true,
 
 		_ => {
-			matches!(
-				M!(Message.data |> Key("Type") |> Texted),
-				Some("cancel")
-			)
+			matches!(M!(Message.data |> Key("Type") |> Texted), Some("cancel"))
 		},
 	}
 }
@@ -78,9 +75,7 @@ fn IsCancelMessage(Message:&TauriIPCMessage) -> bool {
 /// Reuse the request's existing correlation id; never mint a parallel one.
 fn CorrelationIDOf(Message:&TauriIPCMessage) -> Option<String> {
 	["CorrelationId", "correlationId", "correlation_id"].into_iter().find_map(
-		|Key| {
-			M!(Message.data |> Key(Key) |> Texted |> Map(str::to_string))
-		},
+		|Key| M!(Message.data |> Key(Key) |> Texted |> Map(str::to_string)),
 	)
 }
 

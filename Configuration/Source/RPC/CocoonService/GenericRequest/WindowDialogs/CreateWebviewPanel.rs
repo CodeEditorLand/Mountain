@@ -39,7 +39,6 @@ pub fn Fn(
 
 	match Environment.ApplicationHandle.emit(
 		"sky://webview/create",
-
 		json!({
 			"handle": Handle,
 			"viewType": ViewType,
@@ -48,14 +47,19 @@ pub fn Fn(
 			"preserveFocus": M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)),
 		}),
 	) {
-		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "handle": Handle })),
+		Ok(()) => {
+			super::super::FileSystem::Ok::Fn(
+				RequestID,
+				&json!({ "handle": Handle }),
+			)
+		},
 
-		Err(Error) => super::super::FileSystem::Err::Fn(
-			RequestID,
-
-			-32000,
-
-			format!("webview.createPanel: {}", Error),
-		),
+		Err(Error) => {
+			super::super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("webview.createPanel: {}", Error),
+			)
+		},
 	}
 }

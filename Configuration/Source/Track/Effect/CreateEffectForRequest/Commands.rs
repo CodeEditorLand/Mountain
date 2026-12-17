@@ -64,7 +64,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let (command_id, args) = match Parameters.as_object() {
 					Some(Object) => {
-						let ID = M!(Alias_Owned(Object, "command", "commandId", ""));
+						let ID =
+							M!(Alias_Owned(Object, "command", "commandId", ""));
 
 						let A = M!(Object
 							|> Key("args")

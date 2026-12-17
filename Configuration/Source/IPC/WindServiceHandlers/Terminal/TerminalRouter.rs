@@ -402,7 +402,8 @@ pub(crate) async fn route(
 
 			let PropID = arg_u64(&Arguments, 1);
 
-			let PropValue = M!(Arguments |> Key(2) |> Texted |> Default).to_string();
+			let PropValue =
+				M!(Arguments |> Key(2) |> Texted |> Default).to_string();
 
 			if TermID == 0 || PropValue.is_empty() {
 				Some(Ok(Value::Null))
@@ -585,8 +586,7 @@ pub(crate) async fn route(
 		// Notifies Cocoon so `terminal.shellIntegration !== undefined`
 		// and `onDidChangeTerminalShellIntegration` fires.
 		"localPty:setShellIntegrationActive" => {
-			let TermID =
-				M!(Arguments |> First |> Signed |> Default) as u64;
+			let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
@@ -622,8 +622,7 @@ pub(crate) async fn route(
 		// forwards to Cocoon so `vscode.window.activeTerminal.
 		// shellIntegration.cwd` reflects the shell's current directory.
 		"localPty:setCwd" => {
-			let TermID =
-				M!(Arguments |> First |> Signed |> Default) as u64;
+			let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
 			let Cwd = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
 
@@ -680,11 +679,14 @@ pub(crate) async fn route(
 
 			let Payload = arg_val(&Arguments, 0);
 
-			let Answer = M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
+			let Answer =
+				M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
 
-			let MatchStr = M!(Payload |> Key("match") |> Texted |> Or("") |> Genic);
+			let MatchStr =
+				M!(Payload |> Key("match") |> Texted |> Or("") |> Genic);
 
-			let UseCustom = M!(Payload |> Key("useCustomAnswer") |> Flagged |> Or(false));
+			let UseCustom =
+				M!(Payload |> Key("useCustomAnswer") |> Flagged |> Or(false));
 
 			if !Answer.is_empty() && !MatchStr.is_empty() {
 				RunTime

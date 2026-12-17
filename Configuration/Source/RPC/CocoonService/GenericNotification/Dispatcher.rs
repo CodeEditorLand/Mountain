@@ -137,7 +137,8 @@ pub async fn Fn(
 		"storeSecret" => {
 			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
-			let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
+			let ExtensionID =
+				M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
 			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
@@ -150,7 +151,8 @@ pub async fn Fn(
 		"deleteSecret" => {
 			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
-			let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
+			let ExtensionID =
+				M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
 			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 

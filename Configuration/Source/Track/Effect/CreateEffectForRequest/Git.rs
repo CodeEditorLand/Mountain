@@ -44,7 +44,8 @@ pub fn CreateEffect<R:Runtime>(
 							})
 							|> Default);
 
-						let RepoPath = M!(Alias_Owned(Object, "repository", "cwd", ""));
+						let RepoPath =
+							M!(Alias_Owned(Object, "repository", "cwd", ""));
 
 						(ArgsVec, RepoPath)
 					},

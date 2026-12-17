@@ -2301,12 +2301,12 @@ pub async fn mountain_ipc_invoke(
 			"sky:model:contentChanged" => {
 				let Payload = arg_val(&Arguments, 0);
 
-				let URI = M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
+				let URI =
+					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
 
 				match URI.is_empty() {
 					false => {
-						let Content =
-							M!(Payload |> Key("content") |> Texted |> Or("") |> Genic);
+						let Content = M!(Payload |> Key("content") |> Texted |> Or("") |> Genic);
 
 						let Version = M!(Payload
 							|> Key("version")
@@ -2378,7 +2378,8 @@ pub async fn mountain_ipc_invoke(
 
 				let Payload = arg_val(&Arguments, 0);
 
-				let URI = M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
+				let URI =
+					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
 
 				dev_log!("model", "[ActiveEditorChanged] uri={}", URI);
 
@@ -2632,7 +2633,8 @@ pub async fn mountain_ipc_invoke(
 			"language:provideInlineCompletions" => {
 				let Payload = arg_val(&Arguments, 0);
 
-				let URIStr = M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
+				let URIStr =
+					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
 
 				match URIStr.is_empty() {
 					true => Ok(json!({ "items": [] })),
@@ -2800,9 +2802,11 @@ pub async fn mountain_ipc_invoke(
 					.collect::<HashMap<_, _>>();
 
 				for Extension in Extensions.values() {
-					match Extension.Contributes.as_ref().and_then(|C| {
-						M!(C |> Key("languages") |> Listed)
-					}) {
+					match Extension
+						.Contributes
+						.as_ref()
+						.and_then(|C| M!(C |> Key("languages") |> Listed))
+					{
 						Some(Contributed) => {
 							for Entry in Contributed {
 								match M!(Entry |> Key("id") |> Texted) {
@@ -3003,6 +3007,7 @@ pub async fn mountain_ipc_invoke(
 					Some(serde_json::Value::Array(RawBreakpoints)) => {
 						let Entries:Vec<
 								crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry,
+
 							> = crate::IPC::WindServiceHandlers::Debug::Router::BreakpointEntries(
 								RawBreakpoints,
 							);

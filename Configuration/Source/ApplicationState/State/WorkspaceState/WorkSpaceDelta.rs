@@ -236,9 +236,8 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 	for Folder in Added {
 		let URI = Folder.URI.to_string();
 
-		Workspaces.retain(|Entry| {
-			M!(Entry |> Key("uri") |> Texted |> Or("")) != URI
-		});
+		Workspaces
+			.retain(|Entry| M!(Entry |> Key("uri") |> Texted |> Or("")) != URI);
 
 		Workspaces.insert(
 			0,

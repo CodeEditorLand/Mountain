@@ -529,8 +529,7 @@ fn CommandVSCodeOpen(
 							Some(Scheme) if !Scheme.is_empty() => {
 								let Authority = M!(Object |> Key("authority") |> Texted |> Or(""));
 
-								let Path =
-									M!(Object |> Key("path") |> Texted |> Or(""));
+								let Path = M!(Object |> Key("path") |> Texted |> Or(""));
 
 								let Query = M!(Object |> Key("query") |> Texted |> Or(""));
 

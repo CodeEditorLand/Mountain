@@ -92,7 +92,9 @@ pub fn CreateEffect<R:Runtime>(
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
 
 				let SecretValue = match Parameters.as_object() {
-					Some(Object) => M!(Object |> Key("value") |> Texted |> Or("") |> Genic),
+					Some(Object) => {
+						M!(Object |> Key("value") |> Texted |> Or("") |> Genic)
+					},
 
 					None => string_at(&Parameters, 1),
 				};

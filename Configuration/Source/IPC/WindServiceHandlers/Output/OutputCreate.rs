@@ -13,7 +13,8 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("Output") |> Genic);
+	let ChannelName =
+		M!(Arguments |> Key(0) |> Texted |> Or("Output") |> Genic);
 
 	dev_log!("output", "output:create channel='{}'", ChannelName);
 

@@ -16,7 +16,9 @@ use super::*;
 
 pub(super) fn PrewarmEnvironment(
 	Directives:&mut Build,
+
 	Environment:&std::collections::BTreeMap<String, String>,
+
 	Discovered:&BTreeSet<String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Text =

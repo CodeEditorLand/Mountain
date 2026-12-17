@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing store: an absent `Knowledge.redb` emits an empty registry
-//!   rather than failing the build.
+//! - A missing store: an absent `Knowledge.redb` emits an empty registry rather
+//!   than failing the build.
 
 use super::*;
 

@@ -69,8 +69,7 @@ pub fn CreateEffect<R:Runtime>(
 						.to_string());
 				}
 
-				let message =
-					M!(Parameters |> Key("message") |> Clone |> Null);
+				let message = M!(Parameters |> Key("message") |> Clone |> Null);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://debug/dap-message",

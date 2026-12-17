@@ -11,10 +11,10 @@
 //!
 //! - A missing or stale plan: the plan is read from `Knowledge.redb` and
 //!   validated through `Macro::Plan` before it is emitted.
-//! - A drifted protocol copy: `Proto/Vine.proto` must match its Vine owner
-//!   when the sibling checkout is present.
-//! - An unpublished Sky/Pages tree: the build fails naming the missing
-//!   artefact rather than silently continuing.
+//! - A drifted protocol copy: `Proto/Vine.proto` must match its Vine owner when
+//!   the sibling checkout is present.
+//! - An unpublished Sky/Pages tree: the build fails naming the missing artefact
+//!   rather than silently continuing.
 
 use super::*;
 
@@ -115,6 +115,7 @@ pub(super) fn EmitTrackModel(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Directives
 		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
+
 	Directives
 		.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest");
 

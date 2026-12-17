@@ -15,7 +15,8 @@ pub async fn Fn(
 
 	let Title = M!(Options |> Key("title") |> Texted |> Or("Save") |> Genic);
 
-	let DefaultPath = M!(Options |> Key("defaultPath") |> Texted |> Map(str::to_string));
+	let DefaultPath =
+		M!(Options |> Key("defaultPath") |> Texted |> Map(str::to_string));
 
 	let Handle = ApplicationHandle.clone();
 

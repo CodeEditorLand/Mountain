@@ -24,8 +24,9 @@ pub async fn Fn(
 				display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
 				version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
 				is_active:true,
-				extension_path:M!(Value |> Key("ExtensionLocation") |> Texted |> Or(""))
-					.to_string(),
+				extension_path:
+					M!(Value |> Key("ExtensionLocation") |> Texted |> Or(""))
+						.to_string(),
 			}
 		})
 		.collect();

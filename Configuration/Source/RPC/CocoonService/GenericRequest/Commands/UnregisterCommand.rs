@@ -25,7 +25,8 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
+	let ExtensionID =
+		M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
 	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 

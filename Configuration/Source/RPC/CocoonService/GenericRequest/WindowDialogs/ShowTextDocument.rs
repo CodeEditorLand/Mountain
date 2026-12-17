@@ -30,7 +30,8 @@ pub fn Fn(
 	let ViewColumn =
 		M!(Params |> Key("viewColumn") |> Signed |> Map(|N| N + 2));
 
-	let PreserveFocus = M!(Params |> Key("preserveFocus") |> Flagged |> Or(false));
+	let PreserveFocus =
+		M!(Params |> Key("preserveFocus") |> Flagged |> Or(false));
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",

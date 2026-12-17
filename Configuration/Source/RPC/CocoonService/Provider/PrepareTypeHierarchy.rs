@@ -14,8 +14,7 @@ use ::Vine::Generated::{
 };
 
 use crate::{
-	RPC::CocoonService::Provider::JSONMap,
-	RPC::CocoonService::CocoonServiceImpl,
+	RPC::CocoonService::{CocoonServiceImpl, Provider::JSONMap},
 	dev_log,
 };
 

@@ -32,7 +32,8 @@ pub(super) async fn notify_model_added(
 
 	document_state_dto:&serde_json::Value,
 ) {
-	let uri_string = M!(document_state_dto |> Key("URI") |> Texted |> Or("unknown"));
+	let uri_string =
+		M!(document_state_dto |> Key("URI") |> Texted |> Or("unknown"));
 
 	dev_log!(
 		"model",

@@ -20,17 +20,25 @@ pub fn Fn(Value:&Value) -> Option<String> {
 			|> Map(str::to_string))))
 }
 
-pub fn arg_str(args:&[Value], n:usize) -> &str { M!(args |> Key(n) |> Texted |> Or("")) }
+pub fn arg_str(args:&[Value], n:usize) -> &str {
+	M!(args |> Key(n) |> Texted |> Or(""))
+}
 
-pub fn arg_string(args:&[Value], n:usize) -> String { M!(args |> Key(n) |> Texted |> Or("") |> Genic) }
+pub fn arg_string(args:&[Value], n:usize) -> String {
+	M!(args |> Key(n) |> Texted |> Or("") |> Genic)
+}
 
 pub fn arg_string_or(args:&[Value], n:usize, default:&str) -> String {
 	M!(args |> Key(n) |> Texted |> Or(default) |> Genic)
 }
 
-pub fn arg_val(args:&[Value], n:usize) -> Value { M!(args |> Key(n) |> Clone |> Null) }
+pub fn arg_val(args:&[Value], n:usize) -> Value {
+	M!(args |> Key(n) |> Clone |> Null)
+}
 
-pub fn arg_u64(args:&[Value], n:usize) -> u64 { M!(args |> Key(n) |> Numbered |> Or(0)) }
+pub fn arg_u64(args:&[Value], n:usize) -> u64 {
+	M!(args |> Key(n) |> Numbered |> Or(0))
+}
 
 pub fn arg_u64_or(args:&[Value], n:usize, default:u64) -> u64 {
 	M!(args |> Key(n) |> Numbered |> Or(default))

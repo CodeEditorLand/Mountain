@@ -25,7 +25,8 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let IncludeUntitled = M!(Params |> Key("includeUntitled") |> Flagged |> Or(false));
+	let IncludeUntitled =
+		M!(Params |> Key("includeUntitled") |> Flagged |> Or(false));
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",

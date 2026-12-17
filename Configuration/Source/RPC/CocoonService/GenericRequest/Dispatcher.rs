@@ -379,12 +379,13 @@ pub async fn Fn(
 					|> Filtered(|V| !V.is_null())
 			);
 
-			let MaxResults =
-				M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize));
+			let MaxResults = M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize));
 
-			let UseIgnoreFiles = M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true));
+			let UseIgnoreFiles =
+				M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true));
 
-			let FollowSymlinks = M!(Params |> Key("followSymlinks") |> Flagged |> Or(false));
+			let FollowSymlinks =
+				M!(Params |> Key("followSymlinks") |> Flagged |> Or(false));
 
 			match Environment
 				.FindFilesInWorkSpace(

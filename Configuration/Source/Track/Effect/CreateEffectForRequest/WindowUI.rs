@@ -54,7 +54,8 @@ pub fn CreateEffect<R:Runtime>(
 
 				let Payload = array_unwrap(&Parameters);
 
-				let Message = M!(Payload |> Key("message") |> Texted |> Or("") |> Genic);
+				let Message =
+					M!(Payload |> Key("message") |> Texted |> Or("") |> Genic);
 
 				let Level = M!(Payload |> Key("level") |> Texted |> Or("info") |> Genic);
 

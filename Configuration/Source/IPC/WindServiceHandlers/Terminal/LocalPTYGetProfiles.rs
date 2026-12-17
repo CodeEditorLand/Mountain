@@ -64,9 +64,9 @@ pub async fn Fn() -> Result<Value, String> {
 					let Trimmed = Line.trim();
 
 					if Trimmed.starts_with('/') && !Trimmed.starts_with('#') {
-						let AlreadyAdded = Profiles
-							.iter()
-							.any(|P| M!(P |> Key("path") |> Texted) == Some(Trimmed));
+						let AlreadyAdded = Profiles.iter().any(|P| {
+							M!(P |> Key("path") |> Texted) == Some(Trimmed)
+						});
 
 						if !AlreadyAdded
 							&& std::path::Path::new(Trimmed).exists()

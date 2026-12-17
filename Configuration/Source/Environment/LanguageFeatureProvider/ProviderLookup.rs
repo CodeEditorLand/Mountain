@@ -86,6 +86,7 @@ pub(super) async fn get_matching_provider(
 								|> Map(|Arr| {
 									Arr.iter().any(|Item| {
 										Item.as_str() == Some(&LanguageID)
+
 											|| Item.as_str() == Some("*")
 									})
 								})
@@ -106,6 +107,7 @@ pub(super) async fn get_matching_provider(
 								|> Map(|Arr| {
 									Arr.iter().any(|Item| {
 										Item.as_str() == Some(&LanguageID)
+
 											|| Item.as_str() == Some("*")
 									})
 								})

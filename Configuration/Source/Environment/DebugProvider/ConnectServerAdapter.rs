@@ -28,7 +28,8 @@ pub(crate) async fn Fn(
 		}
 	})? as u16;
 
-	let Host = M!(Descriptor |> Key("host") |> Texted |> Or("127.0.0.1") |> Genic);
+	let Host =
+		M!(Descriptor |> Key("host") |> Texted |> Or("127.0.0.1") |> Genic);
 
 	let Addr = format!("{}:{}", Host, Port);
 

@@ -196,9 +196,8 @@ pub async fn Fn(
 
 		// Helpers scoped to each manifest to eliminate repeated extraction
 		// chains.
-		let str = |k:&str| {
-			M!(Manifest |> Key(k) |> Texted |> Map(str::to_string))
-		};
+		let str =
+			|k:&str| M!(Manifest |> Key(k) |> Texted |> Map(str::to_string));
 
 		let str_or = |k:&str, d:&str| {
 			M!(Manifest |> Key(k) |> Texted |> Or(d)).to_string()

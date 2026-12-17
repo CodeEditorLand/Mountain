@@ -88,14 +88,16 @@ pub async fn Fn(
 			let Items:Vec<InlineCompletionItem> = ItemsArr
 				.iter()
 				.filter_map(|Item| {
-					let InsertText = M!(Alias_Text(Item, "insertText", "text", ""));
+					let InsertText =
+						M!(Alias_Text(Item, "insertText", "text", ""));
 
 					match InsertText.is_empty() {
 						true => return None,
 						false => {},
 					}
 
-					let IsSnippet = M!(Item |> Key("isSnippet") |> Flagged |> Or(false));
+					let IsSnippet =
+						M!(Item |> Key("isSnippet") |> Flagged |> Or(false));
 
 					let Command = M!(Item
 						|> Key("command")

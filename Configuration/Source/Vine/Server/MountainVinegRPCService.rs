@@ -1014,9 +1014,11 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"WebviewReady" => {
-				let Handle = M!(Parameter |> Key("handle") |> Texted |> Or("?"));
+				let Handle =
+					M!(Parameter |> Key("handle") |> Texted |> Or("?"));
 
-				let ViewType = M!(Parameter |> Key("viewType") |> Texted |> Or("?"));
+				let ViewType =
+					M!(Parameter |> Key("viewType") |> Texted |> Or("?"));
 
 				dev_log!(
 					"grpc",
@@ -1708,7 +1710,8 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"extension.activating" => {
-				let ExtID = M!(Parameter |> Key("id") |> Texted |> Or("unknown"));
+				let ExtID =
+					M!(Parameter |> Key("id") |> Texted |> Or("unknown"));
 
 				dev_log!(
 					"extensions",
@@ -1734,8 +1737,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"debug.session.stopped" | "debug.stopped" => {
-				let SessionID =
-					M!(Parameter |> Key("sessionId") |> Texted |> Or("") |> Genic);
+				let SessionID = M!(Parameter |> Key("sessionId") |> Texted |> Or("") |> Genic);
 
 				if !SessionID.is_empty() {
 					self.RunTime

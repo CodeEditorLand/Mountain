@@ -10,7 +10,9 @@ use serde_json::{Value, json};
 pub fn str_at(p:&Value, n:usize) -> &str { M!(p |> Key(n) |> Texted |> Or("")) }
 
 /// string at.
-pub fn string_at(p:&Value, n:usize) -> String { M!(p |> Key(n) |> Texted |> Or("") |> Genic) }
+pub fn string_at(p:&Value, n:usize) -> String {
+	M!(p |> Key(n) |> Texted |> Or("") |> Genic)
+}
 
 /// string at or.
 pub fn string_at_or(p:&Value, n:usize, default:&str) -> String {
@@ -47,10 +49,14 @@ pub fn u64_at_or(p:&Value, n:usize, default:u64) -> u64 {
 }
 
 /// obj str.
-pub fn obj_str<'a>(p:&'a Value, key:&str) -> &'a str { M!(p |> Key(key) |> Texted |> Or("")) }
+pub fn obj_str<'a>(p:&'a Value, key:&str) -> &'a str {
+	M!(p |> Key(key) |> Texted |> Or(""))
+}
 
 /// obj val.
-pub fn obj_val(p:&Value, key:&str) -> Value { M!(p |> Key(key) |> Clone |> Null) }
+pub fn obj_val(p:&Value, key:&str) -> Value {
+	M!(p |> Key(key) |> Clone |> Null)
+}
 
 /// obj bool.
 pub fn obj_bool(p:&Value, key:&str) -> bool {

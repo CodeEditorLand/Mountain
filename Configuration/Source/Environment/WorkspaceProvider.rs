@@ -40,11 +40,13 @@ use tokio::sync::Notify;
 use url::Url;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
-use crate::Environment::Utility::GlobPattern::{
-	ExtractGlobPattern,
-	ExtractRelativeBase,
+use crate::{
+	Environment::Utility::GlobPattern::{
+		ExtractGlobPattern,
+		ExtractRelativeBase,
+	},
+	dev_log,
 };
-use crate::dev_log;
 
 /// Process-wide LRU cache for `FindFilesInWorkSpace`. Cache key folds
 /// every input that influences the walk; TTL is short so we never serve

@@ -69,10 +69,7 @@ pub fn Range(RangeValue:Option<&Value>) -> Option<Range> {
 		None => (M!(V |> Key("start"))?, M!(V |> Key("end"))?),
 	};
 
-	Some(Range {
-		start:Some(Position(Start)),
-		end:Some(Position(End)),
-	})
+	Some(Range { start:Some(Position(Start)), end:Some(Position(End)) })
 }
 
 /// The fields shared by every hierarchy item proto message.

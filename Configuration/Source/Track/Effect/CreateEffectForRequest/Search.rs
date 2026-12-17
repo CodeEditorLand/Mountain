@@ -104,7 +104,8 @@ pub fn CreateEffect<R:Runtime>(
 					|> Numbered
 					|> Map(|N| N as usize));
 
-				let UseIgnoreFiles = M!(Options |> Key("useIgnoreFiles") |> Flagged |> Or(true));
+				let UseIgnoreFiles =
+					M!(Options |> Key("useIgnoreFiles") |> Flagged |> Or(true));
 
 				let FollowSymlinks = M!(Options |> Key("followSymlinks") |> Flagged |> Or(false));
 

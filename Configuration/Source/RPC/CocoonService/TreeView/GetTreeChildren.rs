@@ -105,7 +105,8 @@ pub async fn Fn(
 
 		let Label = M!(Item |> Key("label") |> Texted |> Or("") |> Genic);
 
-		let IsCollapsed = M!(Item |> Key("isCollapsed") |> Flagged |> Or(false));
+		let IsCollapsed =
+			M!(Item |> Key("isCollapsed") |> Flagged |> Or(false));
 
 		let Icon = M!(Item |> Key("icon") |> Texted |> Or("") |> Genic);
 

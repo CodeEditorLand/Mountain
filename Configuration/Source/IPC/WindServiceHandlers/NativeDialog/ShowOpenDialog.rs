@@ -56,13 +56,11 @@ pub async fn Fn(
 
 	let IsMultiple = Properties.iter().any(|P| P == "multiSelections");
 
-	let Title = M!(
-		Texted(
-			Options,
-			"title",
-			if IsFolder { "Open Folder" } else { "Open File" }
-		)
-	)
+	let Title = M!(Texted(
+		Options,
+		"title",
+		if IsFolder { "Open Folder" } else { "Open File" }
+	))
 	.to_string();
 
 	let DefaultPath =

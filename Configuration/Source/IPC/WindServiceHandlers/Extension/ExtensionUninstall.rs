@@ -56,9 +56,9 @@ pub async fn Fn(
 
 	let InstallDirectory = Descriptor
 		.as_ref()
-		.and_then(|Description| {
-			M!(Description.ExtensionLocation |> Key("path") |> Texted)
-		})
+		.and_then(
+			|Description| M!(Description.ExtensionLocation |> Key("path") |> Texted),
+		)
 		.map(PathBuf::from);
 
 	match InstallDirectory.clone() {

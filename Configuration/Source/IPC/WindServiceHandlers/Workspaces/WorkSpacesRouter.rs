@@ -89,7 +89,8 @@ pub(crate) async fn route(
 					{
 						Some(Workspaces) => {
 							Workspaces.retain(|Entry| {
-								M!(Entry |> Key("uri") |> Texted |> Or("")) != URI
+								M!(Entry |> Key("uri") |> Texted |> Or(""))
+									!= URI
 							});
 						},
 
@@ -99,7 +100,8 @@ pub(crate) async fn route(
 					match List.get_mut("files").and_then(|V| V.as_array_mut()) {
 						Some(Files) => {
 							Files.retain(|Entry| {
-								M!(Entry |> Key("uri") |> Texted |> Or("")) != URI
+								M!(Entry |> Key("uri") |> Texted |> Or(""))
+									!= URI
 							});
 						},
 
@@ -158,7 +160,8 @@ pub(crate) async fn route(
 						match Folder.and_then(|V| v_str(&V)) {
 							Some(FolderURI) => {
 								MergedWorkSpaces.retain(|E| {
-									M!(E |> Key("uri") |> Texted |> Or("")) != FolderURI
+									M!(E |> Key("uri") |> Texted |> Or(""))
+										!= FolderURI
 								});
 
 								let mut Item = serde_json::Map::new();
@@ -185,7 +188,8 @@ pub(crate) async fn route(
 						match File.and_then(|V| v_str(&V)) {
 							Some(FileURI) => {
 								MergedFiles.retain(|E| {
-									M!(E |> Key("uri") |> Texted |> Or("")) != FileURI
+									M!(E |> Key("uri") |> Texted |> Or(""))
+										!= FileURI
 								});
 
 								let mut Item = serde_json::Map::new();

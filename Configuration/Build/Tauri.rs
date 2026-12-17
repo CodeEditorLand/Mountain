@@ -8,10 +8,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A dev run: the configuration is left untouched when `tauri_build::is_dev()`
-//!   holds.
-//! - An unreadable manifest: `Cargo.toml` and the Tauri config are watched
-//!   and read as build inputs.
+//! - A dev run: the configuration is left untouched when
+//!   `tauri_build::is_dev()` holds.
+//! - An unreadable manifest: `Cargo.toml` and the Tauri config are watched and
+//!   read as build inputs.
 
 use std::fs::read_to_string;
 
@@ -24,6 +24,7 @@ use super::*;
 /// package version, watching every input the configuration depends on.
 pub(super) fn Configure_Tauri(
 	Directives:&mut Build,
+
 	Environment:&std::collections::BTreeMap<String, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	if tauri_build::is_dev() {
@@ -33,6 +34,7 @@ pub(super) fn Configure_Tauri(
 	let Version = Backplane::Environment::Package_Boilerplate(Directives)?;
 
 	Directives.Watch("tauri.conf.json");
+
 	Directives.Watch("tauri.conf.json5");
 
 	let File = if std::path::Path::new("tauri.conf.json5").exists() {
@@ -216,7 +218,9 @@ pub(super) fn Configure_Tauri(
 				// served root is self-contained; map it from there.
 				Resources.insert(
 					"../Rest/Target/Microsoft/VSCode/node_modules.asar".into(),
-					Value::String("Static/Application/node_modules.asar".into()),
+					Value::String(
+						"Static/Application/node_modules.asar".into(),
+					),
 				);
 
 				// Rest places the served tree and its extensions directly,
@@ -255,7 +259,6 @@ pub(super) fn Configure_Tauri(
 	Tauri.serialize(&mut Serializer)?;
 
 	std::fs::write(File, String::from_utf8(Serializer.into_inner())?)?;
-
 
 	Ok(())
 }

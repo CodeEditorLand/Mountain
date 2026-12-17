@@ -57,8 +57,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 
 	match (Scheme, Path) {
 		(Some(Scheme), Some(Path)) => {
-			let Authority =
-				M!(URIDTO |> Key("authority") |> Texted |> Or(""));
+			let Authority = M!(URIDTO |> Key("authority") |> Texted |> Or(""));
 
 			let Query = M!(URIDTO |> Key("query") |> Texted |> Or(""));
 

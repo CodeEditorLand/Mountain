@@ -25,7 +25,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 			let Cwd = M!(Obj |> Key("cwd") |> Texted |> Or("") |> Genic);
 
-			let OperationID = M!(Obj |> Key("operationId") |> Texted |> Or("") |> Genic);
+			let OperationID =
+				M!(Obj |> Key("operationId") |> Texted |> Or("") |> Genic);
 
 			(Argv, Cwd, OperationID)
 		},

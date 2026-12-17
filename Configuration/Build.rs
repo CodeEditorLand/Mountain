@@ -24,8 +24,8 @@
 //! - A missing manifest at build time: the extension manifest is ensured to
 //!   exist before `tauri_build::build()` is reached.
 //! - An undeclared tier feature: emission is gated on the features this crate
-//!   declares in `Cargo.toml` (`Backplane::Environment::Emit_Tier_Features`), so
-//!   a feature name outside the declared set is not written into the
+//!   declares in `Cargo.toml` (`Backplane::Environment::Emit_Tier_Features`),
+//!   so a feature name outside the declared set is not written into the
 //!   environment.
 
 #![allow(
@@ -62,7 +62,10 @@ mod Tauri;
 use Cfg::EmitCfgFlags;
 use Environment::PrewarmEnvironment;
 use Model::{
-	EmitEditorModel, EmitTrackModel, VerifyNotice, VerifyProtocolAuthority,
+	EmitEditorModel,
+	EmitTrackModel,
+	VerifyNotice,
+	VerifyProtocolAuthority,
 };
 use Registry::{EmitCommandRegistry, EmitRouteRegistration, EmitTerminals};
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
