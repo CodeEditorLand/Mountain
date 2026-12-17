@@ -24,13 +24,13 @@ pub(crate) async fn Fn(
 ) {
 	let (RestartTx, mut RestartRx) = tokio::sync::mpsc::channel::<u64>(1);
 
-	super::COCOON_STATE.lock().await.RestartTx = Some(RestartTx);
+	super::CocoonState.lock().await.RestartTx = Some(RestartTx);
 
 	let RestartAppHandle = ApplicationHandle.clone();
 
 	let RestartEnvironment = Environment.clone();
 
-	let RestartState = Arc::clone(&super::COCOON_STATE);
+	let RestartState = Arc::clone(&super::CocoonState);
 
 	// `LaunchAndManageCocoonSideCar` is `!Send` (parking_lot guards held
 	// across .await). We give it a dedicated current-thread runtime

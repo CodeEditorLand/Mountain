@@ -53,20 +53,20 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Common::Enum> {
-	let SideCarIdentifier = super::COCOON_SIDE_CAR_IDENTIFIER.to_string();
+	let SideCarIdentifier = super::CocoonSideCarIdentifier.to_string();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
 	// Atom I6: zombie-Cocoon sweep. If a prior Mountain exited without
 	// killing its child (segfault, SIGKILL, debugger detach, ...), the stale
-	// node process keeps port COCOON_GRPC_PORT bound. The new Mountain's
+	// node process keeps port CocoonGRPCPort bound. The new Mountain's
 	// VineClient then "successfully connects" to the zombie while the
 	// freshly-spawned Cocoon fails to bind with EADDRINUSE, and the whole
 	// extension host enters degraded mode with zero extensions visible.
 	//
 	// Probe the port. If it answers, find the owning PID via `lsof -t -i
 	// :<port>` and SIGTERM → 500ms wait → SIGKILL. Then proceed as normal.
-	super::SweepStaleCocoon::Fn(super::COCOON_GRPC_PORT);
+	super::SweepStaleCocoon::Fn(super::CocoonGRPCPort);
 
 	// Atom N1: resolve Node binary via NodeResolver (shipped → version
 	// managers → homebrew → PATH). Logs the pick + source for forensics.
@@ -99,7 +99,7 @@ pub(crate) async fn Fn(
 
 	let ProcessID = ChildProcess.id().unwrap_or(0);
 
-	super::COCOON_PID.store(ProcessID, std::sync::atomic::Ordering::Relaxed);
+	super::CocoonPID.store(ProcessID, std::sync::atomic::Ordering::Relaxed);
 
 	dev_log!(
 		"cocoon",
@@ -121,7 +121,7 @@ pub(crate) async fn Fn(
 
 	// Store process handle for health monitoring and management
 	{
-		let mut state = super::COCOON_STATE.lock().await;
+		let mut state = super::CocoonState.lock().await;
 
 		state.ChildProcess = Some(ChildProcess);
 
@@ -134,7 +134,7 @@ pub(crate) async fn Fn(
 
 	// Reset health monitor on successful initialization
 	{
-		let mut health = super::COCOON_HEALTH.lock().await;
+		let mut health = super::CocoonHealth.lock().await;
 
 		health.ClearIssues();
 
@@ -150,7 +150,7 @@ pub(crate) async fn Fn(
 	super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
 
 	// Start background health monitoring
-	let state_clone = Arc::clone(&super::COCOON_STATE);
+	let state_clone = Arc::clone(&super::CocoonState);
 
 	tokio::spawn(super::MonitorCocoonHealthTask::Fn(state_clone));
 

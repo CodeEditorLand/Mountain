@@ -5,7 +5,7 @@
 //! Mutable lifecycle state for the Cocoon child process: `ChildProcess`,
 //! `IsRunning`, `StartTime`, `RestartCount`, `LastRestartTime` and
 //! `RestartTx` (health monitor restart scheduler carrying backoff seconds). One
-//! instance lives behind the module-level `COCOON_STATE` mutex and is shared by
+//! instance lives behind the module-level `CocoonState` mutex and is shared by
 //! the spawn, health-monitor, restart and shutdown paths.
 //!
 //! ## What it refuses

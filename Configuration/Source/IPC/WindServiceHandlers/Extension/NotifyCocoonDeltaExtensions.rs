@@ -17,8 +17,8 @@ use serde_json::{Value, json};
 use crate::{Vine, dev_log};
 
 /// Cocoon sidecar identifier; matches
-/// `CocoonManagement::COCOON_SIDE_CAR_IDENTIFIER`.
-const COCOON_SIDE_CAR_IDENTIFIER:&str = "cocoon-main";
+/// `CocoonManagement::CocoonSideCarIdentifier`.
+const CocoonSideCarIdentifier:&str = "cocoon-main";
 
 /// Timeout for fire-and-forget `$deltaExtensions` notifications; long
 /// enough to survive a busy Cocoon but short enough that install
@@ -33,7 +33,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 		});
 
 		match crate::Vine::Client::SendRequest::Fn(
-			&COCOON_SIDE_CAR_IDENTIFIER.to_string(),
+			&CocoonSideCarIdentifier.to_string(),
 			"$deltaExtensions".to_string(),
 			Parameters,
 			COCOON_DELTA_TIMEOUT_MS,
@@ -67,7 +67,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 			let ActivationParameters = json!({ "activationEvent": Event });
 
 			match crate::Vine::Client::SendRequest::Fn(
-				&COCOON_SIDE_CAR_IDENTIFIER.to_string(),
+				&CocoonSideCarIdentifier.to_string(),
 				"$activateByEvent".to_string(),
 				ActivationParameters,
 				COCOON_DELTA_TIMEOUT_MS,

@@ -58,7 +58,7 @@ pub(crate) async fn Fn(
 		SideCarIdentifier,
 		"InitializeExtensionHost".to_string(),
 		MainInitializationData,
-		super::HANDSHAKE_TIMEOUT_MS,
+		super::HandshakeTimeoutMilliseconds,
 	)
 	.await
 	.map_err(|Error| {

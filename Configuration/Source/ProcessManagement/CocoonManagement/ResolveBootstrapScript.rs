@@ -34,14 +34,14 @@ pub(crate) fn Fn(
 	// 2) Fallback: resolve relative to the executable (dev builds). Dev layout:
 	//    Target/debug/binary → ../../scripts/cocoon/bootstrap-fork.js
 	let ScriptPath = path_resolver
-		.resolve(super::BOOTSTRAP_SCRIPT_PATH, BaseDirectory::Resource)
+		.resolve(super::BootstrapScriptPath, BaseDirectory::Resource)
 		.ok()
 		.filter(|P| P.exists())
 		.or_else(|| {
 			std::env::current_exe().ok().and_then(|Exe| {
 				let MountainRoot = Exe.parent()?.parent()?.parent()?;
 
-				let Candidate = MountainRoot.join(super::BOOTSTRAP_SCRIPT_PATH);
+				let Candidate = MountainRoot.join(super::BootstrapScriptPath);
 
 				if Candidate.exists() { Some(Candidate) } else { None }
 			})
@@ -51,7 +51,7 @@ pub(crate) fn Fn(
 				format!(
 					"Cocoon bootstrap script '{}' not found in resources or \
 					 relative to executable",
-					super::BOOTSTRAP_SCRIPT_PATH
+					super::BootstrapScriptPath
 				)
 				.into(),
 			)
@@ -79,7 +79,7 @@ pub(crate) fn Fn(
 	// 2. Repository (dev binary): bootstrap is at
 	//    `Element/Mountain/scripts/cocoon/bootstrap-fork.js`, so walking
 	//    `../../..` from the bootstrap dir reaches `Element/` and
-	//    `COCOON_BUNDLE_PROBE` (`../Cocoon/Target/...`) descends into
+	//    `CocoonBundleProbe` (`../Cocoon/Target/...`) descends into
 	//    `Element/Cocoon/Target/...`.
 	let BundleProbe = path_resolver
 		.resolve(
@@ -96,7 +96,7 @@ pub(crate) fn Fn(
 			Some(BootstrapDirectory) => {
 				let RepoProbePath = BootstrapDirectory
 					.join("../..")
-					.join(super::COCOON_BUNDLE_PROBE);
+					.join(super::CocoonBundleProbe);
 
 				if !RepoProbePath.exists() {
 					return Err(Common::Enum::IPCError {

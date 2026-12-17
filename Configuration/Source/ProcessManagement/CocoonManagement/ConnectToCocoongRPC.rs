@@ -39,19 +39,19 @@ pub(crate) async fn Fn(
 	//     the error - no point retrying against a dead process, and the exit
 	//     code usually reveals the import failure (1 = unhandled exception, 13
 	//     = invalid module).
-	let gRPCAddress = format!("127.0.0.1:{}", super::COCOON_GRPC_PORT);
+	let gRPCAddress = format!("127.0.0.1:{}", super::CocoonGRPCPort);
 
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] Connecting to Cocoon gRPC at {} (exponential \
 		 backoff, budget={}ms)...",
 		gRPCAddress,
-		super::GRPC_CONNECT_BUDGET_MS
+		super::GRPCConnectBudgetMilliseconds
 	);
 
 	let ConnectStart = tokio::time::Instant::now();
 
-	let mut CurrentDelayMs:u64 = super::GRPC_CONNECT_INITIAL_MS;
+	let mut CurrentDelayMs:u64 = super::GRPCConnectInitialMilliseconds;
 
 	let mut ConnectAttempt = 0u32;
 
@@ -135,12 +135,12 @@ pub(crate) async fn Fn(
 
 				let Elapsed = ConnectStart.elapsed().as_millis() as u64;
 
-				if Elapsed >= super::GRPC_CONNECT_BUDGET_MS {
+				if Elapsed >= super::GRPCConnectBudgetMilliseconds {
 					dev_log!(
 						"grpc",
 						"attempt {} timed out (budget {}ms exhausted): {}",
 						ConnectAttempt,
-						super::GRPC_CONNECT_BUDGET_MS,
+						super::GRPCConnectBudgetMilliseconds,
 						Error
 					);
 
@@ -153,7 +153,7 @@ pub(crate) async fn Fn(
 							 bundle is stale)",
 							gRPCAddress,
 							ConnectAttempt,
-							super::GRPC_CONNECT_BUDGET_MS,
+							super::GRPCConnectBudgetMilliseconds,
 							Error
 						),
 					});
@@ -174,7 +174,7 @@ pub(crate) async fn Fn(
 				// the common case fast (4 attempts cover the first
 				// 750 ms) and the cold-boot case bounded.
 				CurrentDelayMs =
-					(CurrentDelayMs * 2).min(super::GRPC_CONNECT_MAX_DELAY_MS);
+					(CurrentDelayMs * 2).min(super::GRPCConnectMaxDelayMilliseconds);
 			},
 		}
 	}

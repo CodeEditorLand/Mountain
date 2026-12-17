@@ -79,11 +79,11 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 
 	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),
-		super::MOUNTAIN_GRPC_PORT.to_string(),
+		super::MountainGRPCPort.to_string(),
 	);
 
 	Environment
-		.insert("COCOON_GRPC_PORT".into(), super::COCOON_GRPC_PORT.to_string());
+		.insert("COCOON_GRPC_PORT".into(), super::CocoonGRPCPort.to_string());
 
 	// B7-S6: WebSocket transport config. Only pass port+secret to Cocoon
 	// when TierWebSocket is not Disabled - otherwise Cocoon starts the WS

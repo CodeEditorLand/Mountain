@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Background Cocoon health monitor: every `HEALTH_CHECK_INTERVAL_SECONDS`
+//! Background Cocoon health monitor: every `HealthCheckIntervalSeconds`
 //! polls `try_wait`; on exit it logs the crash, clears state and PID, records a
 //! `ProcessCrashed` health issue and schedules a restart with exponential
 //! backoff (1, 2, 4, 8, 16 s, max 5 attempts).
@@ -29,7 +29,7 @@ use crate::{
 pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 	loop {
 		tokio::time::sleep(Duration::from_secs(
-			super::HEALTH_CHECK_INTERVAL_SECONDS,
+			super::HealthCheckIntervalSeconds,
 		))
 		.await;
 
@@ -72,12 +72,12 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 					state_guard.ChildProcess = None;
 
-					super::COCOON_PID
+					super::CocoonPID
 						.store(0, std::sync::atomic::Ordering::Relaxed);
 
 					// Report health issue
 					{
-						let mut health = super::COCOON_HEALTH.lock().await;
+						let mut health = super::CocoonHealth.lock().await;
 
 						health.AddIssue(HealthIssue::Custom(format!(
 							"ProcessCrashed (Exit code: {})",
@@ -145,7 +145,7 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 					// Report health issue
 					{
-						let mut health = super::COCOON_HEALTH.lock().await;
+						let mut health = super::CocoonHealth.lock().await;
 
 						health.AddIssue(HealthIssue::Custom(format!(
 							"ProcessCheckError: {}",

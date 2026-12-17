@@ -14,7 +14,7 @@
 use crate::dev_log;
 
 pub(crate) async fn Fn() {
-	let mut State = super::COCOON_STATE.lock().await;
+	let mut State = super::CocoonState.lock().await;
 
 	match State.ChildProcess.take() {
 		Some(mut Child) => {
