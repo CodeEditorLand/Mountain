@@ -85,22 +85,22 @@ pub struct CertificateManager {
 
 impl CertificateManager {
 	/// Keyring service name for certificate storage
-	const KEYRING_SERVICE:&'static str = "CodeEditorLand-TLS";
+	const KeyringService:&'static str = "CodeEditorLand-TLS";
 
 	/// Keyring entry name for CA certificate
-	const KEYRING_CA_CERT:&'static str = "ca_certificate";
+	const KeyringCACertificate:&'static str = "ca_certificate";
 
 	/// Keyring entry name for CA private key
-	const KEYRING_CA_KEY:&'static str = "ca_private_key";
+	const KeyringCAKey:&'static str = "ca_private_key";
 
 	/// Certificate validity period for CA (10 years)
-	const CA_VALIDITY_DAYS:i64 = 365 * 10;
+	const CAValidityDays:i64 = 365 * 10;
 
 	/// Certificate validity period for server certs (1 year)
-	const SERVER_VALIDITY_DAYS:i64 = 365;
+	const ServerValidityDays:i64 = 365;
 
 	/// Renewal threshold (renew if expiring within 30 days)
-	pub const RENEWAL_THRESHOLD_DAYS:i64 = 30;
+	pub const RenewalThresholdDays:i64 = 30;
 
 	/// Create a new CertificateManager instance
 	///
@@ -213,7 +213,7 @@ impl CertificateManager {
 		params.not_before = not_before;
 
 		let expiry =
-			now + chrono::Duration::days(Self::CA_VALIDITY_DAYS as i64);
+			now + chrono::Duration::days(Self::CAValidityDays as i64);
 
 		let not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
@@ -424,7 +424,7 @@ impl CertificateManager {
 			self.extract_cert_info(&cert_der_for_info, hostname, true)?;
 
 		let valid_until =
-			Utc::now() + chrono::Duration::days(Self::SERVER_VALIDITY_DAYS);
+			Utc::now() + chrono::Duration::days(Self::ServerValidityDays);
 
 		dev_log!(
 			"security",
@@ -447,16 +447,16 @@ impl CertificateManager {
 	/// Returns Some((cert_pem, key_pem)) if found, None otherwise.
 	fn load_ca_from_keyring(&self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
 		let keyring_entry_cert = Entry::new(
-			Self::KEYRING_SERVICE,
-			&format!("{}:{}", self.app_id, Self::KEYRING_CA_CERT),
+			Self::KeyringService,
+			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
 			anyhow::anyhow!("Failed to create keyring entry: {}", e)
 		})?;
 
 		let keyring_entry_key = Entry::new(
-			Self::KEYRING_SERVICE,
-			&format!("{}:{}", self.app_id, Self::KEYRING_CA_KEY),
+			Self::KeyringService,
+			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
 			anyhow::anyhow!("Failed to create keyring entry: {}", e)
@@ -485,16 +485,16 @@ impl CertificateManager {
 	/// Save CA certificate and key to keyring
 	fn save_ca_to_keyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
 		let keyring_entry_cert = Entry::new(
-			Self::KEYRING_SERVICE,
-			&format!("{}:{}", self.app_id, Self::KEYRING_CA_CERT),
+			Self::KeyringService,
+			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
 			anyhow::anyhow!("Failed to create keyring entry: {}", e)
 		})?;
 
 		let keyring_entry_key = Entry::new(
-			Self::KEYRING_SERVICE,
-			&format!("{}:{}", self.app_id, Self::KEYRING_CA_KEY),
+			Self::KeyringService,
+			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
 			anyhow::anyhow!("Failed to create keyring entry: {}", e)
@@ -523,7 +523,7 @@ impl CertificateManager {
 	/// Check if a certificate should be renewed
 	///
 	/// Returns true if the certificate is expiring within
-	/// RENEWAL_THRESHOLD_DAYS.
+	/// RenewalThresholdDays.
 	pub fn should_renew(&self, cert_pem:&[u8]) -> bool {
 		match self.check_cert_validity(cert_pem) {
 			Ok(result) => result.should_renew,
@@ -807,7 +807,7 @@ impl CertificateManager {
 
 		let days_until_expiry = (not_after_chrono - now).num_days();
 
-		let should_renew = days_until_expiry <= Self::RENEWAL_THRESHOLD_DAYS;
+		let should_renew = days_until_expiry <= Self::RenewalThresholdDays;
 
 		Ok(CertValidityResult {
 			is_valid,

@@ -53,9 +53,9 @@ use crate::{
 /// breadcrumb / quick-pick refresh. Each walk traverses tens of
 /// thousands of files; a 0.5-3 ms HashMap lookup short-circuits all
 /// but the first walk in a typing burst.
-const FIND_FILES_CACHE_TTL:Duration = Duration::from_millis(2500);
+const FindFilesCacheTTL:Duration = Duration::from_millis(2500);
 
-const FIND_FILES_CACHE_CAPACITY:usize = 128;
+const FindFilesCacheCapacity:usize = 128;
 
 #[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
 struct FindFilesCacheKey {
@@ -82,10 +82,10 @@ struct FindFilesCacheEntry {
 
 fn FindFilesCache() -> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>
 {
-	static CACHE:OnceLock<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> =
+	static Cache:OnceLock<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> =
 		OnceLock::new();
 
-	CACHE.get_or_init(BBTreeMap::new)
+	Cache.get_or_init(BBTreeMap::new)
 }
 
 /// Insert into the cache with simple bounded-size eviction. When the
@@ -103,8 +103,8 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 		std::ops::ControlFlow::Continue(())
 	});
 
-	if Count >= FIND_FILES_CACHE_CAPACITY {
-		let Cutoff = Instant::now() - FIND_FILES_CACHE_TTL;
+	if Count >= FindFilesCacheCapacity {
+		let Cutoff = Instant::now() - FindFilesCacheTTL;
 
 		let mut Stale:Vec<FindFilesCacheKey> = Vec::new();
 
@@ -128,7 +128,7 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 			std::ops::ControlFlow::Continue(())
 		});
 
-		if Remaining >= FIND_FILES_CACHE_CAPACITY {
+		if Remaining >= FindFilesCacheCapacity {
 			let DropCount = Remaining / 2;
 
 			let mut DropKeys:Vec<FindFilesCacheKey> = Vec::new();
@@ -154,7 +154,7 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 	FindFilesCache()
 		.read(Key, |_, Entry| {
-			(Entry.StoredAt.elapsed() <= FIND_FILES_CACHE_TTL)
+			(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
 				.then(|| Entry.Result.clone())
 		})
 		.flatten()
@@ -163,7 +163,7 @@ fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 /// Drop every cached find-files result. Callers: workspace folder
 /// add/remove (`UpdateWorkSpaceFolders`), file system watcher events
 /// from Mountain's notifier, explicit refresh from the renderer.
-/// Cache holds for at most `FIND_FILES_CACHE_TTL` anyway, so missing
+/// Cache holds for at most `FindFilesCacheTTL` anyway, so missing
 /// an invalidation point here is bounded latency, not correctness.
 pub fn ClearFindFilesCache() {
 	let Cache = FindFilesCache();
@@ -194,10 +194,10 @@ pub fn ClearFindFilesCache() {
 /// single-flight guard the leader walks once, every concurrent
 /// follower awaits, then reads the freshly-populated cache.
 fn FindFilesInFlight() -> &'static BBTreeMap<FindFilesCacheKey, Arc<Notify>> {
-	static IN_FLIGHT:OnceLock<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> =
+	static InFlight:OnceLock<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> =
 		OnceLock::new();
 
-	IN_FLIGHT.get_or_init(BBTreeMap::new)
+	InFlight.get_or_init(BBTreeMap::new)
 }
 
 #[async_trait]

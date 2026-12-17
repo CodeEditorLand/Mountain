@@ -5,7 +5,7 @@
 //! Wire method `extensions:getInstalled(type?)`: returns scanned extensions as
 //! `ILocalExtension[]` (identifier, manifest with publisher/name/version
 //! defaults, `$mid: 1` location), filtering by type (0 System, 1 User, else
-//! all); caches per type against `SCAN_GENERATION` (invalidated by
+//! all); caches per type against `ScanGeneration` (invalidated by
 //! `BumpScanGeneration`) and awaits `ScanReady` (5 s cap) when empty.
 //!
 //! ## What it refuses
@@ -34,43 +34,43 @@ use crate::{
 	dev_log,
 };
 
-const EXTENSION_TYPE_SYSTEM:u8 = 0;
+const ExtensionTypeSystem:u8 = 0;
 
-const EXTENSION_TYPE_USER:u8 = 1;
+const ExtensionTypeUser:u8 = 1;
 
-const SCAN_WAIT_CAP_MS:u64 = 5000;
+const ScanWaitCapMilliseconds:u64 = 5000;
 
 // Per-type cached responses. Building the ILocalExtension[] once per type and
 // returning the cached Value on subsequent calls avoids re-serializing ~1.8 MB
 // on every getInstalled call. Keyed by TypeFilter: index 0=None(all),
 // 1=System(0), 2=User(1).
 //
-// Each slot stores the `SCAN_GENERATION` it was built against and is valid
+// Each slot stores the `ScanGeneration` it was built against and is valid
 // only while that generation is current. The scanner notifies `ScanReady` as
 // soon as the pre-baked (builtins-only) manifest cache lands and merges the
 // user-path scan results afterwards in the background; a builtins-only
 // response cached during that window must not survive the merge, so the
 // scanner bumps the generation and the next call rebuilds from the merged map.
-static INSTALLED_CACHE:[Mutex<Option<(u64, Value)>>; 3] =
+static InstalledCache:[Mutex<Option<(u64, Value)>>; 3] =
 	[Mutex::new(None), Mutex::new(None), Mutex::new(None)];
 
 // Monotonic generation counter for `ScannedExtensions` content. Bumped by the
 // extension scanner whenever the map changes after `ScanReady` has fired
 // (supplementary user-path merge, full-scan completion, rescans).
-static SCAN_GENERATION:AtomicU64 = AtomicU64::new(0);
+static ScanGeneration:AtomicU64 = AtomicU64::new(0);
 
 /// Invalidates every cached `extensions:getInstalled` response by advancing
 /// the scan generation. Called by the extension scanner after it merges new
 /// results into `ScannedExtensions`.
-pub fn BumpScanGeneration() { SCAN_GENERATION.fetch_add(1, Ordering::SeqCst); }
+pub fn BumpScanGeneration() { ScanGeneration.fetch_add(1, Ordering::SeqCst); }
 
 fn CacheIndex(TypeFilter:Option<u8>) -> usize {
 	match TypeFilter {
 		None => 0,
 
-		Some(EXTENSION_TYPE_SYSTEM) => 1,
+		Some(ExtensionTypeSystem) => 1,
 
-		Some(EXTENSION_TYPE_USER) => 2,
+		Some(ExtensionTypeUser) => 2,
 
 		Some(_) => 0,
 	}
@@ -91,10 +91,10 @@ pub async fn Fn(
 	// call rebuilds.
 	let CacheSlot = CacheIndex(TypeFilter);
 
-	let GenerationAtRead = SCAN_GENERATION.load(Ordering::SeqCst);
+	let GenerationAtRead = ScanGeneration.load(Ordering::SeqCst);
 
 	{
-		let Guard = INSTALLED_CACHE[CacheSlot].lock();
+		let Guard = InstalledCache[CacheSlot].lock();
 
 		match Guard.as_ref() {
 			Some((Generation, Cached)) => {
@@ -135,7 +135,7 @@ pub async fn Fn(
 
 	if Extensions.is_empty() {
 		let Notified = tokio::time::timeout(
-			Duration::from_millis(SCAN_WAIT_CAP_MS),
+			Duration::from_millis(ScanWaitCapMilliseconds),
 			NotifyFuture,
 		)
 		.await;
@@ -160,7 +160,7 @@ pub async fn Fn(
 					"extensions",
 					"warn: extensions:getInstalled: scan-ready timed out \
 					 after {}ms; {} entries available",
-					SCAN_WAIT_CAP_MS,
+					ScanWaitCapMilliseconds,
 					Extensions.len()
 				);
 			},
@@ -174,9 +174,9 @@ pub async fn Fn(
 				M!(Manifest |> Key("isBuiltin") |> Flagged |> Or(true));
 
 			let ExtensionType = if IsBuiltin {
-				EXTENSION_TYPE_SYSTEM
+				ExtensionTypeSystem
 			} else {
-				EXTENSION_TYPE_USER
+				ExtensionTypeUser
 			};
 
 			match TypeFilter {
@@ -274,7 +274,7 @@ pub async fn Fn(
 	// get real data. Stored against the generation captured before the
 	// state read so a concurrent scanner merge invalidates this entry.
 	if !Wrapped.is_empty() {
-		*INSTALLED_CACHE[CacheSlot].lock() =
+		*InstalledCache[CacheSlot].lock() =
 			Some((GenerationAtRead, Response.clone()));
 	}
 
