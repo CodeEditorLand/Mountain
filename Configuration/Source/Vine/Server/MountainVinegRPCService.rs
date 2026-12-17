@@ -541,50 +541,28 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
-		let ProvType = match TypeName {
-			"hover" => ProviderType::Enum::Hover,
-
-			"completion" | "completion_item" => ProviderType::Enum::Completion,
-
-			"signature_help" => ProviderType::Enum::SignatureHelp,
-
-			"definition" => ProviderType::Enum::Definition,
-
-			"reference" | "references" => ProviderType::Enum::References,
-
-			"document_symbol" | "document_symbols" => {
-				ProviderType::Enum::DocumentSymbol
+		let ProvType = Backplane::Lookup! {
+			Match: TypeName,
+			Rows: {
+				"hover" => ProviderType::Enum::Hover,
+				"completion" | "completion_item" => ProviderType::Enum::Completion,
+				"signature_help" => ProviderType::Enum::SignatureHelp,
+				"definition" => ProviderType::Enum::Definition,
+				"reference" | "references" => ProviderType::Enum::References,
+				"document_symbol" | "document_symbols" => ProviderType::Enum::DocumentSymbol,
+				"workspace_symbol" | "workspace_symbols" => ProviderType::Enum::WorkspaceSymbol,
+				"code_action" | "code_actions" => ProviderType::Enum::CodeAction,
+				"code_lens" => ProviderType::Enum::CodeLens,
+				"document_highlight" => ProviderType::Enum::DocumentHighlight,
+				"document_formatting" => ProviderType::Enum::DocumentFormatting,
+				"document_range_formatting" => ProviderType::Enum::DocumentRangeFormatting,
+				"rename" => ProviderType::Enum::Rename,
+				"folding_range" => ProviderType::Enum::FoldingRange,
+				"selection_range" => ProviderType::Enum::SelectionRange,
+				"semantic_tokens" => ProviderType::Enum::SemanticTokens,
+				"inline_completion" | "inline_completions" => ProviderType::Enum::InlineCompletion,
 			},
-
-			"workspace_symbol" | "workspace_symbols" => {
-				ProviderType::Enum::WorkspaceSymbol
-			},
-
-			"code_action" | "code_actions" => ProviderType::Enum::CodeAction,
-
-			"code_lens" => ProviderType::Enum::CodeLens,
-
-			"document_highlight" => ProviderType::Enum::DocumentHighlight,
-
-			"document_formatting" => ProviderType::Enum::DocumentFormatting,
-
-			"document_range_formatting" => {
-				ProviderType::Enum::DocumentRangeFormatting
-			},
-
-			"rename" => ProviderType::Enum::Rename,
-
-			"folding_range" => ProviderType::Enum::FoldingRange,
-
-			"selection_range" => ProviderType::Enum::SelectionRange,
-
-			"semantic_tokens" => ProviderType::Enum::SemanticTokens,
-
-			"inline_completion" | "inline_completions" => {
-				ProviderType::Enum::InlineCompletion
-			},
-
-			_ => return false,
+			Fallback: return false,
 		};
 
 		let Selector = M!(Alias_Valued(
