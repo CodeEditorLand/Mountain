@@ -258,7 +258,7 @@ pub async fn Fn(
 
 			ActivationEvents:arr("activationEvents"),
 
-			Contributes:Manifest.get("contributes").cloned(),
+			Contributes:M!(Manifest |> Key("contributes") |> Clone),
 
 			Categories:arr("categories"),
 
