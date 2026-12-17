@@ -25,9 +25,9 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
+	let ExtensionID = M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic);
 
-	let CommandID = M!(Texted(Params, "commandId", "")).to_string();
+	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 
 	match Environment.UnregisterCommand(ExtensionID, CommandID).await {
 		Ok(()) => {

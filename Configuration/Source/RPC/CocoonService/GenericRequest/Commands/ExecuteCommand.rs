@@ -25,7 +25,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let CommandID = M!(Texted(Params, "commandId", "")).to_string();
+	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 
 	let Argument = M!(
 		Params
