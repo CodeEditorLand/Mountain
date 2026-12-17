@@ -75,7 +75,7 @@ pub(crate) fn BreakpointEntries(
 				|> Or_Else(|| M!(Raw
 					|> Key("Id")
 					|> Texted
-					|> Map(str::to_string)))?;
+					|> Map(str::to_string))))?;
 
 			let Kind = M!(Raw
 				|> Key("type")
