@@ -74,21 +74,22 @@ pub(super) async fn get_matching_provider(
 		// "typescript" }]   Wildcard:  [{ "language": "*" }]
 		//   Legacy obj: { "language": ["typescript"] }
 		//   Plain str: "*"
-		let Matched = match Provider.Selector.as_array() {
+		let Matched = match M!(Provider.Selector |> Arrayed) {
 			Some(SelectorArray) => {
 				SelectorArray.iter().any(|S| {
-					match S.get("language") {
+					match M!(S |> Key("language")) {
 						Some(L) if L.as_str() == Some(&LanguageID) => true,
 						Some(L) if L.as_str() == Some("*") => true,
 						Some(L) => {
-							L.as_array()
-								.map(|Arr| {
+							M!(L
+								|> Arrayed
+								|> Map(|Arr| {
 									Arr.iter().any(|Item| {
 										Item.as_str() == Some(&LanguageID)
 											|| Item.as_str() == Some("*")
 									})
 								})
-								.unwrap_or(false)
+								|> Default)
 						},
 						None => false,
 					}
@@ -96,23 +97,23 @@ pub(super) async fn get_matching_provider(
 			},
 
 			_ => {
-				match Provider.Selector.get("language") {
+				match M!(Provider.Selector |> Key("language")) {
 					Some(LangValue) => {
 						LangValue.as_str() == Some(&LanguageID)
 							|| LangValue.as_str() == Some("*")
-							|| LangValue
-								.as_array()
-								.map(|Arr| {
+							|| M!(LangValue
+								|> Arrayed
+								|> Map(|Arr| {
 									Arr.iter().any(|Item| {
 										Item.as_str() == Some(&LanguageID)
 											|| Item.as_str() == Some("*")
 									})
 								})
-								.unwrap_or(false)
+								|> Default)
 					},
 
 					_ => {
-						match Provider.Selector.as_str() {
+						match M!(Provider.Selector |> Str) {
 							Some(LangStr) => {
 								LangStr == &LanguageID || LangStr == "*"
 							},
