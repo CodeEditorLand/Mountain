@@ -20,26 +20,11 @@ pub async fn Fn(
 		.iter()
 		.map(|Value| {
 			ExtensionInfo {
-				id:Value
-					.get("Identifier")
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
-					.to_string(),
-				display_name:Value
-					.get("Name")
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
-					.to_string(),
-				version:Value
-					.get("Version")
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
-					.to_string(),
+				id:M!(Texted(Value, "Identifier", "")).to_string(),
+				display_name:M!(Texted(Value, "Name", "")).to_string(),
+				version:M!(Texted(Value, "Version", "")).to_string(),
 				is_active:true,
-				extension_path:Value
-					.get("ExtensionLocation")
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
+				extension_path:M!(Texted(Value, "ExtensionLocation", ""))
 					.to_string(),
 			}
 		})

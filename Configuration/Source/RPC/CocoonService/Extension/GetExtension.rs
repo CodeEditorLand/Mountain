@@ -34,22 +34,10 @@ pub async fn Fn(
 	let Info = Found.map(|Value| {
 		ExtensionInfo {
 			id:Request.extension_id,
-			display_name:Value
-				.get("Name")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string(),
-			version:Value
-				.get("Version")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string(),
+			display_name:M!(Texted(Value, "Name", "")).to_string(),
+			version:M!(Texted(Value, "Version", "")).to_string(),
 			is_active:true,
-			extension_path:Value
-				.get("ExtensionLocation")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string(),
+			extension_path:M!(Texted(Value, "ExtensionLocation", "")).to_string(),
 		}
 	});
 
