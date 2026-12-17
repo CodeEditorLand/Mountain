@@ -1832,9 +1832,9 @@ pub async fn mountain_ipc_invoke(
 				{
 					Ok(Response) => {
 						let Paths = M!(Response
-							.get("filePaths")
-							.and_then(|V| V.as_array())
-							.cloned()
+							|> Key("filePaths")
+							|> Listed
+							|> Map(|V| V.clone())
 							|> Default);
 
 						Ok(Value::Array(Paths))
@@ -2168,8 +2168,8 @@ pub async fn mountain_ipc_invoke(
 				match command.as_str() {
 					"tree:visibilityChanged" => {
 						match (
-							Payload.get("viewId").and_then(|v| v.as_str()),
-							Payload.get("visible").and_then(|v| v.as_bool()),
+							M!(Payload |> Key("viewId") |> Texted),
+							M!(Payload |> Key("visible") |> Flagged),
 						) {
 							(Some(ViewID), Some(Visible)) => {
 								RunTime
@@ -2240,18 +2240,18 @@ pub async fn mountain_ipc_invoke(
 			// `activeTextEditor.selection` and `onDidChangeTextEditorSelection`
 			// stay live.
 			"sky:editor:selectionChanged" => {
-				let URI = Arguments
-					.first()
-					.and_then(|V| V.get("uri"))
-					.and_then(|V| V.as_str())
-					.unwrap_or("")
-					.to_string();
+				let URI = M!(Arguments
+					|> First
+					|> Child("uri")
+					|> Texted
+					|> Default)
+				.to_string();
 
-				let Selections = Arguments
-					.first()
-					.and_then(|V| V.get("selections"))
-					.cloned()
-					.unwrap_or(Value::Array(Vec::new()));
+				let Selections = M!(Arguments
+					|> First
+					|> Child("selections")
+					|> Clone
+					|> Or(Value::Array(Vec::new())));
 
 				dev_log!("model", "[SelectionChanged] uri={}", URI);
 
@@ -2268,11 +2268,11 @@ pub async fn mountain_ipc_invoke(
 					true => {},
 				}
 
-				let ViewColumn = Arguments
-					.first()
-					.and_then(|V| V.get("viewColumn"))
-					.and_then(|V| V.as_u64())
-					.unwrap_or(1);
+				let ViewColumn = M!(Arguments
+					|> First
+					|> Child("viewColumn")
+					|> Numbered
+					|> Or(1));
 
 				// Forward to Cocoon - include viewColumn so extensions
 				// calling `activeTextEditor.viewColumn` see the correct
@@ -2301,24 +2301,17 @@ pub async fn mountain_ipc_invoke(
 			"sky:model:contentChanged" => {
 				let Payload = arg_val(&Arguments, 0);
 
-				let URI = Payload
-					.get("uri")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let URI = M!(Texted(Payload, "uri", "")).to_string();
 
 				match URI.is_empty() {
 					false => {
-						let Content = Payload
-							.get("content")
-							.and_then(Value::as_str)
-							.unwrap_or("")
-							.to_string();
+						let Content =
+							M!(Texted(Payload, "content", "")).to_string();
 
-						let Version = Payload
-							.get("version")
-							.and_then(Value::as_i64)
-							.unwrap_or(1);
+						let Version = M!(Payload
+							|> Key("version")
+							|> Signed
+							|> Or(1));
 
 						// Update in-memory document state. The dirty flag
 						// Cocoon is told comes from that state, not a
@@ -2385,11 +2378,7 @@ pub async fn mountain_ipc_invoke(
 
 				let Payload = arg_val(&Arguments, 0);
 
-				let URI = Payload
-					.get("uri")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let URI = M!(Texted(Payload, "uri", "")).to_string();
 
 				dev_log!("model", "[ActiveEditorChanged] uri={}", URI);
 
@@ -2643,36 +2632,32 @@ pub async fn mountain_ipc_invoke(
 			"language:provideInlineCompletions" => {
 				let Payload = arg_val(&Arguments, 0);
 
-				let URIStr = Payload
-					.get("uri")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let URIStr = M!(Texted(Payload, "uri", "")).to_string();
 
 				match URIStr.is_empty() {
 					true => Ok(json!({ "items": [] })),
 
 					false => {
-						let Line = Payload
-							.get("position")
-							.and_then(|P| P.get("line"))
-							.and_then(Value::as_u64)
-							.unwrap_or(0)
+						let Line = M!(Payload
+							|> Key("position")
+							|> Child("line")
+							|> Numbered
+							|> Default)
 							as i64
 							+ 1;
 
-						let Character = Payload
-							.get("position")
-							.and_then(|P| P.get("character"))
-							.and_then(Value::as_u64)
-							.unwrap_or(0)
+						let Character = M!(Payload
+							|> Key("position")
+							|> Child("character")
+							|> Numbered
+							|> Default)
 							as i64
 							+ 1;
 
-						let Context = Payload
-							.get("context")
-							.cloned()
-							.unwrap_or_else(|| json!({ "triggerKind": 0 }));
+						let Context = M!(Payload
+							|> Key("context")
+							|> Clone
+							|> Or(json!({ "triggerKind": 0 })));
 
 						match url::Url::parse(&URIStr) {
 							Ok(URI) => {
@@ -2690,16 +2675,20 @@ pub async fn mountain_ipc_invoke(
 									.await
 								{
 									Ok(Some(Result)) => {
-										let Items = Result
-											.get("items")
-											.cloned()
-											.unwrap_or_else(|| {
-												if Result.is_array() {
-													Result
-												} else {
-													json!([])
+										let Items = match M!(Result
+											|> Key("items")
+											|> Clone)
+										{
+											Some(Items) => Items,
+
+											None => {
+												match Result.is_array() {
+													true => Result,
+
+													false => json!([]),
 												}
-											});
+											},
+										};
 
 										Ok(json!({ "items": Items }))
 									},
@@ -2731,11 +2720,11 @@ pub async fn mountain_ipc_invoke(
 			// matching watch sender to cancel the in-flight provider
 			// forward instead of computing a result nobody is waiting for.
 			"language:cancelRequest" => {
-				let RequestID = Arguments
-					.first()
-					.and_then(|v| v.get("requestId"))
-					.and_then(|v| v.as_str())
-					.unwrap_or("");
+				let RequestID = M!(Arguments
+					|> First
+					|> Child("requestId")
+					|> Texted
+					|> Default);
 
 				dev_log!("language", "[cancelRequest] requestId={}", RequestID);
 
@@ -2811,15 +2800,12 @@ pub async fn mountain_ipc_invoke(
 					.collect::<HashMap<_, _>>();
 
 				for Extension in Extensions.values() {
-					match Extension
-						.Contributes
-						.as_ref()
-						.and_then(|C| C.get("languages"))
-						.and_then(Value::as_array)
-					{
+					match Extension.Contributes.as_ref().and_then(|C| {
+						M!(C |> Key("languages") |> Listed)
+					}) {
 						Some(Contributed) => {
 							for Entry in Contributed {
-								match Entry.get("id").and_then(Value::as_str) {
+								match M!(Entry |> Key("id") |> Texted) {
 									Some(ID) => {
 										Languages.push(ID.to_string());
 									},
@@ -3017,54 +3003,9 @@ pub async fn mountain_ipc_invoke(
 					Some(serde_json::Value::Array(RawBreakpoints)) => {
 						let Entries:Vec<
 								crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry,
-
-							> = RawBreakpoints
-								.iter()
-								.filter_map(|Raw| {
-									let ID = Raw
-										.get("id")
-										.or_else(|| Raw.get("Id"))
-										.and_then(serde_json::Value::as_str)
-										.map(str::to_string)?;
-
-									let Kind = Raw
-										.get("type")
-										.or_else(|| Raw.get("kind"))
-										.and_then(serde_json::Value::as_str)
-										.unwrap_or("source")
-										.to_string();
-
-									let URI = Raw
-										.get("uri")
-										.or_else(|| Raw.get("source").and_then(|S| S.get("uri")))
-										.and_then(serde_json::Value::as_str)
-										.unwrap_or("")
-										.to_string();
-
-									let Line = Raw
-										.get("lineNumber")
-										.or_else(|| Raw.get("line"))
-										.and_then(serde_json::Value::as_u64)
-										.unwrap_or(0);
-
-									let Column = Raw.get("column").and_then(serde_json::Value::as_u64);
-
-									let Enabled =
-										Raw.get("enabled").and_then(serde_json::Value::as_bool).unwrap_or(true);
-
-									Some(
-											crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
-												id:ID,
-												kind:Kind,
-												uri:URI,
-												line:Line,
-												column:Column,
-												enabled:Enabled,
-												raw:Raw.clone(),
-											},
-										)
-								})
-								.collect();
+							> = crate::IPC::WindServiceHandlers::Debug::Router::BreakpointEntries(
+								RawBreakpoints,
+							);
 
 						match Entries.is_empty() {
 							false => {
