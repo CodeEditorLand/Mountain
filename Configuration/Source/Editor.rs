@@ -33,8 +33,9 @@ pub mod Model {
 	//!
 	//! Generated Rust: one struct per selected type, one function per realised
 	//! member, and an associated `UNSUPPORTED` list naming the members the
-	//! projection refused. `build.rs` writes the macro invocation into
-	//! `OUT_DIR`; this file includes it and declares nothing of its own.
+	//! projection refused. `build.rs` writes it into
+	//! `Generated/EditorModel.rs`; this file includes it and declares nothing
+	//! of its own.
 	//!
 	//! ## Why it exists
 	//!
@@ -57,5 +58,5 @@ pub mod Model {
 	// not to a reviewer's diff.
 	#![allow(unused_parens)]
 
-	include!(concat!(env!("OUT_DIR"), "/EditorModel.rs"));
+	include!("Generated/EditorModel.rs");
 }

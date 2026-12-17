@@ -2,7 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The generated `Commands.rs` (written by `Build.rs` into `OUT_DIR`):
+//! The generated `Commands.rs` (written by `Build.rs` into
+//! `Generated/Commands.rs`):
 //! `DIGEST`, `COUNT`, `ALL`, `Known(Id)` and `Id::*` constants derived from
 //! `Store::Command`.
 //!
@@ -16,6 +17,6 @@
 //!
 //! A literal VS Code command id in Mountain source: the build gate rejects it.
 #![allow(non_upper_case_globals)]
-include!(concat!(env!("OUT_DIR"), "/Commands.rs"));
+include!("../Generated/Commands.rs");
 
-include!(concat!(env!("OUT_DIR"), "/Routes.rs"));
+include!("../Generated/Routes.rs");

@@ -21,7 +21,7 @@ use super::*;
 // ===========================================================================
 // Editor model: the `Editor` plan is a record in `Knowledge.redb` (no JSON
 // file). This script validates it and emits the macro invocation into
-// `OUT_DIR`, so `Source/Editor/Model.rs` is ordinary generated Rust and the
+// `Generated/`, so `Source/Editor/Model.rs` is ordinary generated Rust and the
 // consumer never reads the plan by itself.
 //
 // The schema check happens here rather than in the macro so a stale plan
@@ -59,7 +59,7 @@ pub(super) fn EmitEditorModel(
 
 // ===========================================================================
 // Track model: `Macro::Track` reads the dispatcher and its domain modules and
-// emits the registration table and the derived evidence into `OUT_DIR`. The
+// emits the registration table and the derived evidence into `Generated/`. The
 // source stays the only authority - there is no frozen copy to go stale - and
 // the directory watch means a change to any domain module re-derives it.
 // ===========================================================================

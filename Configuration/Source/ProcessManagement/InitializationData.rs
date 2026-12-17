@@ -411,6 +411,28 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
 
+	// Disabled extensions stay in the scanned list (the workbench must list
+	// them so the user can enable them again) but are left out of the host's
+	// registry, so startup activation events cannot reach them.
+	let Disabled =
+		crate::ExtensionManagement::Enablement::Disabled(Environment);
+
+	let ExtensionsDTO:Vec<Value> = ExtensionsDTO
+		.into_iter()
+		.filter(|Each| {
+			let Id = Each
+				.get("identifier")
+				.and_then(|Each| Each.get("value"))
+				.and_then(|Each| Each.as_str())
+				.unwrap_or("")
+				.to_lowercase();
+
+			!Disabled.iter().any(|Each| Each == &Id)
+		})
+		.collect();
+
+	crate::ExtensionManagement::Enablement::Remember(Environment);
+
 	let WorkspaceProvider:Arc<dyn Workspace::Provider::Trait> =
 		Environment.Require();
 

@@ -52,8 +52,14 @@ pub async fn Fn(
 		Ok(ExecutablePath) => {
 			match ExecutablePath.parent() {
 				Some(BinaryDir) => {
-					match super::LoadFromCache::Fn(&BinaryDir.to_path_buf())
-						.await
+					let ScanPaths =
+						_State.Registry.GetExtensionScanPaths();
+
+					match super::LoadFromCache::Fn(
+						&BinaryDir.to_path_buf(),
+						&ScanPaths,
+					)
+					.await
 					{
 						Ok(Some(CachedMap)) => {
 							let CachedLen = CachedMap.len();

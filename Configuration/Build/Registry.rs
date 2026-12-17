@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! The generated registry tables Mountain's build script writes into
-//! `OUT_DIR` from the rows stored in `Knowledge.redb`: commands, routes and
-//! terminals.
+//! `Configuration/Source/Generated` from the rows stored in `Knowledge.redb`:
+//! commands, routes and terminals.
 //!
 //! ## What it refuses
 //!
@@ -18,7 +18,9 @@ pub(super) fn EmitCommandRegistry(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	::Build::Emit::Emit_Command_Registry(Directives, Knowledge)
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Command_Registry(Directives, Knowledge, Some(&Dir))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
@@ -27,7 +29,9 @@ pub(super) fn EmitRouteRegistration(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	::Build::Emit::Emit_Route_Registration(Directives, Knowledge)
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Route_Registration(Directives, Knowledge, Some(&Dir))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
@@ -36,6 +40,8 @@ pub(super) fn EmitTerminals(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	::Build::Emit::Emit_Terminals(Directives, Knowledge)
+	let Dir = Generated();
+
+	::Build::Emit::Emit_Terminals(Directives, Knowledge, Some(&Dir))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

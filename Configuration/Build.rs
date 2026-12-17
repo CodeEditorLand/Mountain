@@ -15,6 +15,9 @@
 //! `Build/Environment.rs` (env prewarm) and `Build/Tauri.rs` (Tauri config and
 //! extension manifest). This file is the ordered pipeline that calls them.
 //!
+//! The generated tables are written to `Configuration/Source/Generated/` (the
+//! source tree, beside the `include!` sites), not to Cargo's `OUT_DIR`.
+//!
 //! ## What it refuses
 //!
 //! - A stale rebuild: every input is declared with `rerun-if-changed` -
@@ -71,8 +74,15 @@ use Model::{
 use Registry::{EmitCommandRegistry, EmitRouteRegistration, EmitTerminals};
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
+/// The source-tree directory the generated tables are written to
+/// (`Configuration/Source/Generated`): the files are committed beside the
+/// sources that `include!` them, not hidden in Cargo's `OUT_DIR`.
+pub(crate) fn Generated() -> std::path::PathBuf {
+	std::path::Path::new("Configuration/Source/Generated").to_path_buf()
+}
+
 fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
-	Store::Emit::Out(File, Text)
+	Store::Emit::Out_At(&Generated(), File, Text)
 		.map(|_| ())
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

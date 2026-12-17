@@ -15,7 +15,7 @@
 //! - Nothing at this level: the runtime environment wins over baked values, so
 //!   no tier is silently replaced.
 
-include!(concat!(env!("OUT_DIR"), "/Environment.rs"));
+include!("Generated/Environment.rs");
 
 use crate::dev_log;
 

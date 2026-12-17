@@ -72,6 +72,17 @@ pub(crate) async fn route(
 
 				if ExtensionID.is_empty() {
 					Some(Ok(Value::Null))
+				} else if crate::ExtensionManagement::Enablement::IsDisabled(
+					&RunTime.Environment,
+					&ExtensionID,
+				) {
+					dev_log!(
+						"extensions",
+						"extensions:activate refused (disabled): {}",
+						ExtensionID
+					);
+
+					Some(Ok(Value::Null))
 				} else {
 					let Notification = json!({
 						"event": format!("onCustom:{}", ExtensionID),
@@ -200,6 +211,31 @@ pub(crate) async fn route(
 			},
 
 			"extensions:getCoreTranslation" => Some(Ok(Value::Null)),
+
+			// The workbench bridge forwards every write to VS Code's
+			// disabled-extension list here so Mountain can keep the extension
+			// host in step with the UI.
+			"extensions:setDisabled" => {
+				let Ids = crate::ExtensionManagement::Enablement::Parse(
+					Arguments.first().unwrap_or(&Value::Null),
+				);
+
+				dev_log!(
+					"extensions",
+					"extensions:setDisabled count={}",
+					Ids.len()
+				);
+
+				crate::ExtensionManagement::Enablement::SetDisabled(
+					&RunTime.Environment,
+					&Ids,
+				)
+				.await;
+
+				crate::ExtensionManagement::Enablement::Sync(&RunTime.Environment);
+
+				Some(Ok(Value::Null))
+			},
 
 			"extensions:download" => {
 				Some(Err(

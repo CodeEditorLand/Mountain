@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Emits the resolved `.env.Land*` rows as build directives and writes the
-//! generated `Environment.rs` into `OUT_DIR`.
+//! generated `Environment.rs` into `Generated/Environment.rs`.
 //!
 //! ## What it refuses
 //!

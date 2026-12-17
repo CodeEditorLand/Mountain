@@ -20,6 +20,6 @@
 //! - A runtime file read: the model is emitted at build time, so nothing is
 //!   opened when the binary runs.
 //!
-//! Generated: the body is `TrackModel.rs` from `OUT_DIR`.
+//! Generated: the body is `TrackModel.rs` from `Generated/TrackModel.rs`.
 
-include!(concat!(env!("OUT_DIR"), "/TrackModel.rs"));
+include!("../Generated/TrackModel.rs");

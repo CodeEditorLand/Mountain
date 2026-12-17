@@ -32,6 +32,11 @@ struct CachedEntry {
 
 	path:String,
 
+	/// True when the entry came from the placed built-in tree; its `path` is
+	/// then relative to the extensions root and resolved at load time.
+	#[serde(default)]
+	builtin:bool,
+
 	manifest:Value,
 }
 
@@ -61,6 +66,8 @@ const MaxCacheAge:Duration = Duration::from_secs(86_400);
 /// missing/stale/incompatible, and `Err(_)` only on unexpected I/O errors.
 pub async fn Fn(
 	BinaryDir:&PathBuf,
+
+	ScanPaths:&[PathBuf],
 ) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, Common::Enum>
 {
 	// Probe 1: alongside the binary (dev / repo run).
@@ -171,10 +178,45 @@ pub async fn Fn(
 	let mut Map:HashMap<String, ExtensionDescriptionStateDTO> =
 		HashMap::with_capacity(Blob.extensions.len());
 
+	// Built-in entries record `extensions/<dir>`. The real extension root is
+	// whatever `ScanPathConfigure` resolved for this run, so the directory name
+	// is looked up under those roots instead of a hardcoded bundle layout.
+	let Resolve = |Builtin:bool, Recorded:&str| -> String {
+		let RecordedPath = PathBuf::from(Recorded);
+
+		match Builtin || !RecordedPath.is_absolute() {
+			false => Recorded.to_string(),
+
+			true => {
+				let Name = match RecordedPath.file_name() {
+					Some(Each) => Each.to_os_string(),
+
+					None => return Recorded.to_string(),
+				};
+
+				for Root in ScanPaths {
+					let Resolved = Root.join(&Name);
+
+					if Resolved.exists() {
+						return Resolved
+							.canonicalize()
+							.unwrap_or(Resolved)
+							.to_string_lossy()
+							.to_string();
+					}
+				}
+
+				Recorded.to_string()
+			},
+		}
+	};
+
 	for Entry in Blob.extensions {
 		let Manifest = &Entry.manifest;
 
-		let Path = &Entry.path;
+		let Path = Resolve(Entry.builtin, &Entry.path);
+
+		let Path = &Path;
 
 		// Helpers scoped to each manifest to eliminate repeated extraction
 		// chains.
@@ -201,13 +243,15 @@ pub async fn Fn(
 			|> Or(Entry.id.split('.').next().unwrap_or("unknown")))
 		.to_string();
 
-		// Built-in when the parent directory is named "extensions".
-		let IsBuiltin = PathBuf::from(Path)
-			.parent()
-			.and_then(|P| P.file_name())
-			.and_then(|N| N.to_str())
-			.map(|N| N == "extensions")
-			.unwrap_or(false);
+		// Built-in when the manifest says so, or when the parent directory is
+		// named "extensions" (the live-scan shape).
+		let IsBuiltin = Entry.builtin
+			|| PathBuf::from(Path)
+				.parent()
+				.and_then(|P| P.file_name())
+				.and_then(|N| N.to_str())
+				.map(|N| N == "extensions")
+				.unwrap_or(false);
 
 		let Dto = ExtensionDescriptionStateDTO {
 			Identifier:serde_json::json!({ "value": ExtID }),

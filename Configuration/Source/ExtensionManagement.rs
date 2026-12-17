@@ -18,5 +18,8 @@
 /// extensions.
 pub mod Scanner;
 
+/// The disabled-extension list and the extension-host delta it implies.
+pub mod Enablement;
+
 /// VSIX extension archive installation and extraction.
 pub mod VsixInstaller;

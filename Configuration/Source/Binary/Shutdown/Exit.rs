@@ -17,7 +17,7 @@
 
 #![allow(non_snake_case)]
 
-include!(concat!(env!("OUT_DIR"), "/Terminals.rs"));
+include!("../../Generated/Terminals.rs");
 
 pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 	match Terminal(Id) {
