@@ -71,7 +71,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
 	let (Environment, Discovered) =
-		Backplane::Environment::Resolve(&mut Directives);
+		Backplane::Environment::Resolve(&mut Directives)?;
 
 	PrewarmEnvironment(&mut Directives, &Environment, &Discovered)?;
 
