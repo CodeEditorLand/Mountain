@@ -255,7 +255,7 @@ pub fn AppLifecycleSetup(
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[UI] [Window] Building main window...");
 
-	let MainWindow = WindowBuild(app, localhost_url.clone());
+	let MainWindow = WindowBuild(app, localhost_url.clone())?;
 
 	#[cfg(feature = "DebugREPL")]
 	{

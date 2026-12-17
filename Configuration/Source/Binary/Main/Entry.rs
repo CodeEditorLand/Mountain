@@ -423,10 +423,22 @@ pub fn Fn() {
 	// -------------------------------------------------------------------------
 	TraceStep!("[Boot] [Runtime] Building Tokio runtime...");
 
-	let Runtime = tokio::runtime::Builder::new_multi_thread()
+	let Runtime = match tokio::runtime::Builder::new_multi_thread()
 		.enable_all()
 		.build()
-		.expect("FATAL: Cannot build Tokio runtime.");
+	{
+		Ok(Runtime) => Runtime,
+
+		Err(Error) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
+				Error
+			);
+
+			return;
+		},
+	};
 
 	TraceStep!("[Boot] [Runtime] Tokio runtime built.");
 
@@ -576,7 +588,14 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		// [Boot] [Localhost] Port selection (using PortSelector module)
 		// ---------------------------------------------------------------------
-		let ServerPort = SelectPort();
+		let Some(ServerPort) = SelectPort() else {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] [Localhost] No free port available"
+			);
+
+			return;
+		};
 
 		let LocalhostURL = BuildPortURL(ServerPort);
 
@@ -590,7 +609,7 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		let Builder = TauriBuild();
 
-		Builder
+		let Built = Builder
 			.plugin(LoggingPlugin(log_level))
 			.plugin(LocalhostPlugin(ServerPort))
 			.manage(AppStateArcForClosure.clone())
@@ -1121,9 +1140,23 @@ pub fn Fn() {
 
 				crate::Binary::IPC::VineSubscribeCommand::vine_subscriber_count,
 			])
-			.build(tauri::generate_context!())
-			.expect("FATAL: Error while building Mountain Tauri application")
-			.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
+			.build(tauri::generate_context!());
+
+		let App = match Built {
+			Ok(App) => App,
+
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"error: [Boot] [Tauri] Failed to build application: {}",
+					Error
+				);
+
+				return;
+			},
+		};
+
+		App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
 				// Debug-only: log selected lifecycle events
 				if cfg!(debug_assertions) {
 					match &event {
