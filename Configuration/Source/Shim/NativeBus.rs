@@ -261,17 +261,13 @@ async fn handle_file_readdir(args:&[Value]) -> Result<Value, String> {
 		// another async call per entry; the OS already has the inode
 		// cached from readdir).
 		let file_type =
-			entry.path().metadata().map(|m| m.file_type()).unwrap_or_else(
-				|_| {
-					// Fallback: default to plain file
-					std::fs::metadata(".").map(|m| m.file_type()).unwrap()
-				},
-			);
+			entry.path().metadata().ok().map(|m| m.file_type());
 
-		let is_dir = file_type.is_dir();
+		let is_dir = file_type.as_ref().map(|t| t.is_dir()).unwrap_or(false);
 
 		#[cfg(unix)]
-		let is_symlink = file_type.is_symlink();
+		let is_symlink =
+			file_type.as_ref().map(|t| t.is_symlink()).unwrap_or(false);
 
 		#[cfg(not(unix))]
 		let is_symlink = false;
