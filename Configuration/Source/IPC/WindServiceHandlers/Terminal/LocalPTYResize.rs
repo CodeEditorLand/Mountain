@@ -30,16 +30,14 @@ pub async fn Fn(
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
 	let (TerminalID, Columns, Rows) = {
-		let First = Arguments.first().cloned().unwrap_or(Value::Null);
+		let First = M!(Arguments |> First |> Clone |> Default);
 
 		if First.is_object() {
-			let ID = First.get("id").and_then(|V| V.as_u64()).unwrap_or(0);
+			let ID = M!(First |> Key("id") |> Numbered |> Default);
 
-			let C =
-				First.get("cols").and_then(|V| V.as_u64()).unwrap_or(80) as u16;
+			let C = M!(First |> Key("cols") |> Numbered |> Or(80)) as u16;
 
-			let R =
-				First.get("rows").and_then(|V| V.as_u64()).unwrap_or(24) as u16;
+			let R = M!(First |> Key("rows") |> Numbered |> Or(24)) as u16;
 
 			(ID, C, R)
 		} else {

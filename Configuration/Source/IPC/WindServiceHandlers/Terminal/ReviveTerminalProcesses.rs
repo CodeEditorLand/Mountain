@@ -68,14 +68,9 @@ pub async fn Fn(
 	);
 
 	for State in &States {
-		let Config =
-			State.get("shellLaunchConfig").cloned().unwrap_or(Value::Null);
+		let Config = M!(State |> Key("shellLaunchConfig") |> Clone |> Null);
 
-		let Executable = Config
-			.get("executable")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Executable = M!(Texted(Config, "executable", "")).to_string();
 
 		if Executable.is_empty() {
 			dev_log!(
@@ -87,34 +82,32 @@ pub async fn Fn(
 			continue;
 		}
 
-		let Cwd = Config
-			.get("cwd")
-			.and_then(Value::as_str)
-			.or_else(|| {
-				State
-					.get("processDetails")
-					.and_then(|D| D.get("cwd"))
-					.and_then(Value::as_str)
-			})
-			.unwrap_or("")
-			.to_string();
+		let Cwd = M!(Config
+			|> Key("cwd")
+			|> Texted
+			|> Map(str::to_string)
+			|> Or_Else(|| M!(State
+				|> Key("processDetails")
+				|> Child("cwd")
+				|> Texted
+				|> Map(str::to_string)))
+			|> Default);
 
-		let Name = Config
-			.get("name")
-			.and_then(Value::as_str)
-			.or_else(|| {
-				State
-					.get("processDetails")
-					.and_then(|D| D.get("title"))
-					.and_then(Value::as_str)
-			})
-			.unwrap_or("terminal")
-			.to_string();
+		let Name = M!(Config
+			|> Key("name")
+			|> Texted
+			|> Map(str::to_string)
+			|> Or_Else(|| M!(State
+				|> Key("processDetails")
+				|> Child("title")
+				|> Texted
+				|> Map(str::to_string)))
+			|> Or(String::from("terminal")));
 
 		let ShellArgs:Vec<Value> = M!(Config
-			.get("args")
-			.and_then(Value::as_array)
-			.cloned()
+			|> Key("args")
+			|> Listed
+			|> Map(|A| A.clone())
 			|> Default);
 
 		let Options = json!({
@@ -124,12 +117,11 @@ pub async fn Fn(
 			"name":      Name,
 		});
 
-		let OldID = State.get("id").and_then(Value::as_u64).unwrap_or(0);
+		let OldID = M!(State |> Key("id") |> Numbered |> Default);
 
 		match RunTime.Environment.CreateTerminal(Options).await {
 			Ok(Response) => {
-				let NewID =
-					Response.get("id").and_then(Value::as_u64).unwrap_or(0);
+				let NewID = M!(Response |> Key("id") |> Numbered |> Default);
 
 				dev_log!(
 					"terminal",

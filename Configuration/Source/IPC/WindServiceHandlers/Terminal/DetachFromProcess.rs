@@ -23,7 +23,7 @@ pub async fn Fn(
 		Some(Value::Number(N)) => N.as_u64().unwrap_or(0),
 
 		Some(Value::Object(Obj)) => {
-			Obj.get("id").and_then(Value::as_u64).unwrap_or(0)
+			M!(Obj |> Key("id") |> Numbered |> Default)
 		},
 
 		_ => 0,

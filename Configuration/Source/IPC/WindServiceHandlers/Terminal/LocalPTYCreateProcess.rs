@@ -21,8 +21,7 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	match TerminalCreate(RunTime, Arguments).await {
 		Ok(Response) => {
-			let TerminalIDOption =
-				Response.get("id").and_then(serde_json::Value::as_u64);
+			let TerminalIDOption = M!(Response |> Key("id") |> Numbered);
 
 			match TerminalIDOption {
 				Some(TerminalID) if TerminalID > 0 => {
