@@ -186,7 +186,7 @@ pub async fn Fn(
 	let Wrapped:Vec<Value> = Extensions
 		.into_iter()
 		.filter_map(|Manifest| {
-			let IsBuiltin = M!(Flagged(Manifest, "isBuiltin", true));
+			let IsBuiltin = M!(Manifest |> Key("isBuiltin") |> Flagged |> Or(true));
 
 			let ExtensionType = if IsBuiltin {
 				EXTENSION_TYPE_SYSTEM
