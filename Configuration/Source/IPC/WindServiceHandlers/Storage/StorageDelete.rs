@@ -20,7 +20,7 @@ pub async fn Fn(
 			|> First
 			|> Texted
 			|> Require("storage:delete requires key as first argument")
-	)
+	)?
 	.to_string();
 
 	RunTime
