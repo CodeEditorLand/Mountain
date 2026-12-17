@@ -1,4 +1,14 @@
-//! Wire method: `decorations:clear`.
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsClear
+//!
+//! ## What this is
+//!
+//! Wire method `decorations:clear`: clears decorations for the URI in
+//! argument 0.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: returns the error `"decorations:clear
+//!   requires uri"`.
 
 use std::sync::Arc;
 

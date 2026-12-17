@@ -1,6 +1,17 @@
-//! Managed FS atoms - route via Application RunTime's
-//! `FileSystemReader`/`FileSystemWriter` trait objects.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed: managed FS atoms
 //!
+//! ## What this is
+//!
+//! Managed FS atoms routing via the Application RunTime's
+//! `FileSystemReader`/`FileSystemWriter` trait objects: `FileCopy`,
+//! `FileDelete`, `FileExists`, `FileMkdir`, `FileMove`, `FileRead`,
+//! `FileReadBinary`, `FileReaddir`, `FileStat`, `FileWrite` and
+//! `FileWriteBinary`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own file
+//!   operations.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

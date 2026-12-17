@@ -1,7 +1,13 @@
-//! Append text to an output channel. Emits the
-//! `sky://output/append` Tauri event with `{channel, text}`.
-//! Sky's output-channel panel mounts the text into its scroll
-//! buffer.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputAppend
+//!
+//! ## What this is
+//!
+//! Appends text to an output channel: emits `sky://output/append` with
+//! `{channel, text}` so Sky's panel mounts it into the scroll buffer.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};

@@ -1,4 +1,14 @@
-//! Wire method: `keybinding:lookup`.
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingLookup
+//!
+//! ## What this is
+//!
+//! Wire method `keybinding:lookup`: returns the binding for the command id in
+//! argument 0.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string command id: returns the error `"keybinding:lookup
+//!   requires commandId"`; no binding yields `null`.
 
 use std::sync::Arc;
 

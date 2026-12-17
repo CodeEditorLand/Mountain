@@ -1,4 +1,14 @@
-//! Create a directory (and any missing parents).
+//! # Mountain::RPC::CocoonService::FileSystem::CreateDirectory
+//!
+//! ## What this is
+//!
+//! Creates a directory and any missing parents via `tokio::fs::create_dir_all`
+//! from the request URI.
+//!
+//! ## What it refuses
+//!
+//! - A missing URI: `Status::invalid_argument`; filesystem failures:
+//!   `Status::internal` with the path and error.
 use tonic::{Response, Status};
 use ::Vine::Generated::{CreateDirectoryRequest, Empty};
 

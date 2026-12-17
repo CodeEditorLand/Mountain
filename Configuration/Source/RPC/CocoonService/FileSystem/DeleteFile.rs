@@ -1,4 +1,13 @@
-//! Remove a file or recursively remove a directory.
+//! # Mountain::RPC::CocoonService::FileSystem::DeleteFile
+//!
+//! ## What this is
+//!
+//! Removes a file or recursively removes a directory from the request URI.
+//!
+//! ## What it refuses
+//!
+//! - A missing URI: `Status::invalid_argument`; filesystem failures:
+//!   `Status::internal` with the path and error.
 use tonic::{Response, Status};
 use ::Vine::Generated::{DeleteFileRequest, Empty};
 

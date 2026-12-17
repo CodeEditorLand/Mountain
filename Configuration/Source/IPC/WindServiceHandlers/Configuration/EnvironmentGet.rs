@@ -1,4 +1,13 @@
-//! Wire method: `environment:get`.
+//! # Mountain::IPC::WindServiceHandlers::Configuration::EnvironmentGet
+//!
+//! ## What this is
+//!
+//! Wire method `environment:get`: reads one environment variable by name from
+//! argument 0.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string key or unset variable: returned as error strings.
 
 use std::sync::Arc;
 
