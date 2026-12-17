@@ -3221,7 +3221,7 @@ pub async fn mountain_ipc_invoke(
 				match Arguments.first() {
 					Some(serde_json::Value::Array(RawBreakpoints)) => {
 						let Entries:Vec<
-								crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry,
+								crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry,
 
 							> = crate::IPC::WindServiceHandlers::Debug::Router::BreakpointEntries(
 								RawBreakpoints,

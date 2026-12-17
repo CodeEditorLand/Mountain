@@ -692,7 +692,7 @@ pub(crate) async fn route(
 			// (e.g. password prompts, Y/N confirmations).
 			// Payload: `{ answer, match, useCustomAnswer }`.
 			"localPty:installAutoReply" => {
-				use crate::ApplicationState::State::FeatureState::Terminals::TerminalState::AutoReplyRule;
+				use crate::ApplicationState::State::FeatureState::Terminals::AutoReplyRule;
 
 				let Payload = arg_val(&Arguments, 0);
 

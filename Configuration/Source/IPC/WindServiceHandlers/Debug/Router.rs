@@ -76,7 +76,7 @@ async fn forward_to_cocoon(
 pub(crate) fn BreakpointEntries(
 	RawBreakpoints:&[Value],
 ) -> Vec<
-	crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry,
+	crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry,
 
 >{
 	RawBreakpoints
@@ -117,7 +117,7 @@ pub(crate) fn BreakpointEntries(
 			let Enabled = M!(Raw |> Key("enabled") |> Flagged |> Or(true));
 
 			Some(
-				crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
+				crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry {
 					id:ID,
 					kind:Kind,
 					uri:URI,

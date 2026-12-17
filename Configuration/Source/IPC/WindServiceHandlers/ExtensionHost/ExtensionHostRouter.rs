@@ -136,7 +136,7 @@ pub(crate) async fn route(
 
 					if !AlreadyRegistered {
 						let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
-							crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
+							crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
 								SessionID:SessionID.clone(),
 								DebugType:"unknown".to_string(),
 								SideCarIdentifier:SubID,

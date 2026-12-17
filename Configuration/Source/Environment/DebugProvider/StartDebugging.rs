@@ -212,7 +212,7 @@ pub(crate) async fn Fn(
 	// workbench would land on the "session not found" path even though
 	// the adapter is alive and listening.
 	let SessionEntry =
-		crate::ApplicationState::State::FeatureState::Debug::DebugState::DebugSessionEntry {
+		crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
 			SessionID:SessionID.clone(),
 
 			DebugType:DebugType.clone(),
