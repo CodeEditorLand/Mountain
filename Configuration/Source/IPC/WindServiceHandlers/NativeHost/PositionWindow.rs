@@ -13,15 +13,13 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	match Arguments.first() {
 		Some(Rect) => {
-			let X = Rect.get("x").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
+			let X = M!(Rect |> Key("x") |> Signed |> Default) as i32;
 
-			let Y = Rect.get("y").and_then(|V| V.as_i64()).unwrap_or(0) as i32;
+			let Y = M!(Rect |> Key("y") |> Signed |> Default) as i32;
 
-			let W =
-				Rect.get("width").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
+			let W = M!(Rect |> Key("width") |> Numbered |> Default) as u32;
 
-			let H =
-				Rect.get("height").and_then(|V| V.as_u64()).unwrap_or(0) as u32;
+			let H = M!(Rect |> Key("height") |> Numbered |> Default) as u32;
 
 			match ApplicationHandle.get_webview_window("main") {
 				Some(Window) => {

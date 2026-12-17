@@ -18,10 +18,11 @@ pub async fn Fn(
 		Some(Value::String(S)) => S.as_str(),
 
 		Some(Value::Object(Obj)) => {
-			Obj.get("uri")
-				.or_else(|| Obj.get("url"))
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
+			M!(Obj
+				|> Key("uri")
+				|> Texted
+				|> Or_Else(|| M!(Obj |> Key("url") |> Texted))
+				|> Default)
 		},
 
 		_ => return Ok(Value::Bool(false)),
