@@ -1,8 +1,14 @@
-//! Bulk-read every key/value pair as `[key, value]` tuples.
-//! VS Code's `NativeWorkbenchStorageService` calls this exactly
-//! once at boot to hydrate its in-memory cache. Stringifies
-//! non-string values for wire-shape compatibility with the
-//! upstream `StorageDatabase` contract.
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGetItems
+//!
+//! ## What this is
+//!
+//! Wire method `storage:getItems`: bulk-reads every global key/value pair as
+//! `[key, value]` tuples for VS Code's `NativeWorkbenchStorageService` boot
+//! hydration; non-string values are stringified for wire-shape compatibility.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures or non-object state: an empty array.
 
 use std::sync::Arc;
 

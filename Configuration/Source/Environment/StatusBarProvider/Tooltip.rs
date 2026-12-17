@@ -1,7 +1,15 @@
-//! # StatusBarProvider - Tooltip Resolution
+//! # Mountain::Environment::StatusBarProvider::Tooltip
 //!
-//! Implementation of dynamic tooltip resolution for
-//! [`MountainEnvironment`]
+//! ## What this is
+//!
+//! Dynamic tooltip resolution for `MountainEnvironment`: reverse-calls Cocoon
+//! `ExtHostStatusBar$ProvideStatusbarTooltip` via `proxy_cocoon` with a 5 s
+//! timeout and parses the reply into `Option<Value>`.
+//!
+//! ## What it refuses
+//!
+//! - Proxy failures: `Common::Enum::IPCError`; null or unparseable replies:
+//!   `None`.
 
 use std::sync::Arc;
 

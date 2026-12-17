@@ -1,6 +1,14 @@
-//! # Vine Start Module
+//! # Mountain::Binary::Service::VineStart
 //!
-//! Initializes and starts the Vine gRPC server.
+//! ## What this is
+//!
+//! Starts the Vine gRPC server at the primary and secondary addresses via
+//! `Vine::Server::Initialize::Initialize`.
+//!
+//! ## What it refuses
+//!
+//! - Bind or initialisation failures: logged and returned as `"Failed to start
+//!   Vine gRPC server: …"`.
 
 /// Starts the Vine gRPC server at the specified primary and secondary
 /// addresses.

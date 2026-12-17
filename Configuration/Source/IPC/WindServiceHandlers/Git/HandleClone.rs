@@ -1,6 +1,15 @@
-//! `localGit:clone(operationID, cloneUrl, targetPath, ref?)`.
-//! Optional `ref` becomes `--branch <ref>` so callers can
-//! shallow-clone a tag or branch.
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleClone
+//!
+//! ## What this is
+//!
+//! Wire method `localGit:clone(operationID, cloneUrl, targetPath, ref?)`:
+//! runs `git clone` with `--branch <ref>` when given, followed by `--` and the
+//! URL/path so arguments cannot be read as flags.
+//!
+//! ## What it refuses
+//!
+//! - Empty `cloneUrl` or `targetPath`: `"git:clone requires cloneUrl and
+//!   targetPath"`; non-zero exit: `"git clone failed: <stderr>"`.
 
 use serde_json::Value;
 

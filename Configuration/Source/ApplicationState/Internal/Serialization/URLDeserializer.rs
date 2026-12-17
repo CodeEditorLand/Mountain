@@ -1,29 +1,13 @@
-//! # URLDeserializer Module (Internal)
+//! # Mountain::ApplicationState::Internal::Serialization::URLDeserializer
 //!
-//! ## RESPONSIBILITIES
-//! Deserializes JSON strings to URL objects for data transfer and storage.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! URLDeserializer is part of the **Internal::Serialization** module,
-//! providing URL deserialization utilities.
+//! Serde helper that deserialises a JSON string into a `url::Url` for data
+//! transfer and storage.
 //!
-//! ## KEY COMPONENTS
-//! - DeserializeURL: Function to deserialize JSON to URL
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Returns Result with URL or String error on parse failure
-//!
-//! ## LOGGING
-//! Operations are logged at appropriate levels (debug).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Efficient deserialization
-//! - Proper error handling
-//!
-//! ## TODO
-//! - [ ] Add URL validation after deserialization
-//! - [ ] Implement custom error recovery
-//! - [ ] Add performance metrics
+//! - Unparseable URL strings: custom deserialisation errors.
 
 use serde::{Deserializer, de::Deserialize};
 use url::Url;

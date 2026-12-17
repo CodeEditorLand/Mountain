@@ -1,8 +1,16 @@
-//! Wire method: `cocoon:notify`.
-//! Fire-and-forget renderer→Cocoon notification bridge for one-way wire
-//! methods (`webview.message`, `webview.dispose`, `webview.viewState`, etc.)
-//! where the extension doesn't reply. Returns null immediately; the
-//! notification dispatches asynchronously avoiding the 30 s request timeout.
+//! # Mountain::IPC::WindServiceHandlers::Cocoon::Notify
+//!
+//! ## What this is
+//!
+//! Wire method `cocoon:notify`: fire-and-forget renderer→Cocoon notification
+//! bridge for one-way methods (`webview.message`, `webview.dispose`,
+//! `webview.viewState`) where the extension does not reply; returns `null`
+//! immediately.
+//!
+//! ## What it refuses
+//!
+//! - A missing method string: `"cocoon:notify requires method string in slot
+//!   0"`; send failures are logged only.
 
 use serde_json::Value;
 

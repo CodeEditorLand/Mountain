@@ -1,6 +1,14 @@
-//! Wire method `file:writeBinary`. Active in dispatch. Mirrors the read
-//! path: RunTime `FileSystemWriter` does the actual byte write with create
-//! + overwrite flags on.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileWriteBinary
+//!
+//! ## What this is
+//!
+//! Wire method `file:writeBinary` (active in dispatch): mirrors the read path,
+//! writing bytes through the run time's `FileSystemWriter` with create and
+//! overwrite flags on.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or content, or write failures: error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

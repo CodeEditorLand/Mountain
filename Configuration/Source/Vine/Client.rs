@@ -1,5 +1,18 @@
-//! Vine client - callers use `::Vine::Client::X::Fn(...)` directly.
+//! # Mountain::Vine::Client: Vine client atoms
 //!
+//! ## What this is
+//!
+//! Vine client atoms called directly as `::Vine::Client::X::Fn(...)`:
+//! `CheckSideCarHealth`, `ConnectToSideCar`, `DisconnectFromSideCar`,
+//! `IsClientConnected`, `IsShuttingDown`, `MarkShutdown`, `PublishNotification`,
+//! `PublishNotificationFromMux`, `SendNotification`, `SendRequest`, `Shared`
+//! (connection pool, broadcast, shutdown flag), `SubscribeNotifications`,
+//! `SubscriberCount`, `TryConnectSingle` and `WaitForClientConnection`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   client operation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

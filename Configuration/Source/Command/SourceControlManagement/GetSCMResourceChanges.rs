@@ -1,6 +1,15 @@
-//! Tauri command - list resources for a given SCM provider. The
-//! resources map is keyed by `(group_id, ...)`; we flatten across
-//! groups and filter by `ProviderHandle == ProviderIdentifier`.
+//! # Mountain::Command::SourceControlManagement::GetSCMResourceChanges
+//!
+//! ## What this is
+//!
+//! Tauri command `GetSCMResourceChanges`: lists resources for a given SCM
+//! provider by flattening the `SourceControlManagementResources` table across
+//! groups and filtering `ProviderHandle == ProviderIdentifier`.
+//!
+//! ## What it refuses
+//!
+//! - A non-numeric identifier: parses as handle `0`; no matches yields an empty
+//!   `resources` array.
 
 use std::sync::Arc;
 

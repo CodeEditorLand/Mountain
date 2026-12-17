@@ -1,5 +1,15 @@
-//! fnm shim lookup. `FNM_MULTISHELL_PATH` (active shell) wins; otherwise
-//! probe the per-OS multishell cache directories.
+//! # Mountain::ProcessManagement::NodeResolver::TryFnm
+//!
+//! ## What this is
+//!
+//! fnm shim lookup: `FNM_MULTISHELL_PATH` (active shell) wins, otherwise probes
+//! `~/.local/share/fnm/current/bin` and
+//! `~/Library/Caches/fnm_multishells/current/bin` for the node binary,
+//! returning `NodeSource::Fnm`.
+//!
+//! ## What it refuses
+//!
+//! - No multishell path or shim: returns `None`.
 
 use std::path::PathBuf;
 

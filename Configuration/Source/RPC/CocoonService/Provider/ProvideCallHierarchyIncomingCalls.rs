@@ -1,4 +1,14 @@
-//! Forward a call hierarchy incoming request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideCallHierarchyIncomingCalls
+//!
+//! ## What this is
+//!
+//! Forwards a call-hierarchy incoming request to the registered provider via
+//! the cancellable `ProvideCallHierarchyIncomingCalls` run with `{name, uri}`.
+//!
+//! ## What it refuses
+//!
+//! - Provider errors: `Status::internal` with `"call hierarchy incoming failed:
+//!   …"`; cancellation returns an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

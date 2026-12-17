@@ -1,6 +1,14 @@
-//! Look up a workspace configuration value for the requesting extension.
-//! Composes `section.key` when both are present, otherwise falls back to
-//! whichever side is non-empty.
+//! # Mountain::RPC::CocoonService::Extension::GetConfiguration
+//!
+//! ## What this is
+//!
+//! Looks up a workspace configuration value for the requesting extension:
+//! composes `section.key` when both are present, otherwise falls back to
+//! whichever side is non-empty, and returns the JSON-encoded value.
+//!
+//! ## What it refuses
+//!
+//! - Provider failures: logged as a warning and an empty response returned.
 
 use CommonLibrary::Configuration::{
 	DTO::{Overrides, Overrides::Struct},

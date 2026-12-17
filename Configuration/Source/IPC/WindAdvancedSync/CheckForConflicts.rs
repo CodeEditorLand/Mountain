@@ -1,6 +1,14 @@
-//! CONFLICT DETECTION: Microsoft-inspired conflict resolution. Rejects a
-//! change when the target document was modified within the last 10 seconds
-//! or is already in conflicted state.
+//! # Mountain::IPC::WindAdvancedSync::CheckForConflicts
+//!
+//! ## What this is
+//!
+//! Conflict detection: rejects a change when the target document was modified
+//! within the last 10 seconds or is already in `SyncState::Conflicted`.
+//!
+//! ## What it refuses
+//!
+//! - Recent modifications and conflicted documents: error strings naming the
+//!   document; unknown documents pass.
 
 use std::time::SystemTime;
 

@@ -1,6 +1,14 @@
-//! Wire method: `notification:show`.
-//! Implementation detail: `NewID` is read by `Fn` alone, so it lives here
-//! rather than at its own address.
+//! # Mountain::IPC::WindServiceHandlers::UI::NotificationShow
+//!
+//! ## What this is
+//!
+//! Wire method `notification:show`: mints a sequential `notification-N` id and
+//! emits Sky `NotificationShow` with `{id, message, severity (default "info"),
+//! actions}`; `NewID` lives here because `Fn` alone reads it.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored; the id is still returned.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};

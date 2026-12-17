@@ -1,4 +1,13 @@
-//! Write bytes to disk, creating any missing parent directories.
+//! # Mountain::RPC::CocoonService::FileSystem::WriteFile
+//!
+//! ## What this is
+//!
+//! Writes bytes to disk, creating any missing parent directories first.
+//!
+//! ## What it refuses
+//!
+//! - Missing/empty URI: `Status::invalid_argument`; directory or write
+//!   failures: `Status::internal` with `"write_file: …"`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, WriteFileRequest};
 

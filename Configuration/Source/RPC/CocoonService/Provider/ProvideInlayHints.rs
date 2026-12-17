@@ -1,4 +1,16 @@
-//! Forward an inlay-hints request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideInlayHints
+//!
+//! ## What this is
+//!
+//! Forwards an inlay-hints request to the registered provider via the
+//! cancellable `ProvideInlayHints` run, converting the protobuf range into the
+//! `{StartLineNumber, StartColumn, EndLineNumber, EndColumn}` JSON shape.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Inlay hints failed: …"`; cancellation returns an
+//!   empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;

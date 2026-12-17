@@ -1,6 +1,15 @@
-//! 100ms real-time broadcast loop. No-ops (without draining the queue)
-//! while no subscribers are registered so the shared Tauri IPC channel
-//! stays free for keystrokes during extension boot.
+//! # Mountain::IPC::WindAdvancedSync::BroadcastRealTimeUpdates
+//!
+//! ## What this is
+//!
+//! 100 ms real-time broadcast loop: no-ops without draining the queue while no
+//! subscribers are registered so the shared Tauri IPC channel stays free for
+//! keystrokes during extension boot; otherwise drains and broadcasts pending
+//! updates.
+//!
+//! ## What it refuses
+//!
+//! - Broadcast failures: logged as errors and the loop continues.
 
 use std::time::Duration;
 

@@ -1,6 +1,14 @@
-//! Network endpoint metadata: protocol, host, port, optional Unix-domain
-//! socket path. `NewUnix` is the convenience constructor for the
-//! UDS-only path; everything else uses the four-arg `new`.
+//! # Mountain::IPC::Common::ServiceInfo::ServiceEndpoint
+//!
+//! ## What this is
+//!
+//! Network endpoint metadata: `Protocol`, `Address`, `Port` and optional
+//! `Path`; `new` builds a TCP endpoint, `NewUnix` the UDS-only one
+//! (`protocol: "unix"`, `port: 0`).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

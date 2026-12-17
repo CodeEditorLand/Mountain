@@ -1,5 +1,14 @@
-//! Persist the global memento to disk before the runtime tears down. Creates
+//! # Mountain::RunTime::Shutdown::SaveApplicationState
+//!
+//! ## What this is
+//!
+//! Persists the global memento to disk before the runtime tears down, creating
 //! the parent directory if missing.
+//!
+//! ## What it refuses
+//!
+//! - Directory, serialisation or write failures: `FileSystemIO` /
+//!   `SerializationError` with the path and description.
 
 use CommonLibrary::Error::Common;
 

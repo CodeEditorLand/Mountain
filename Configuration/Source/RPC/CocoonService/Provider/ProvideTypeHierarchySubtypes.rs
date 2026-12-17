@@ -1,4 +1,14 @@
-//! Forward a type hierarchy subtypes request to the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideTypeHierarchySubtypes
+//!
+//! ## What this is
+//!
+//! Forwards a type-hierarchy subtypes request to the registered provider via
+//! the cancellable `ProvideTypeHierarchySubtypes` run with `{name, uri}`.
+//!
+//! ## What it refuses
+//!
+//! - Provider errors: `Status::internal` with `"type hierarchy subtypes failed:
+//!   …"`; cancellation returns an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

@@ -1,8 +1,15 @@
-//! Pick the system default shell. Unix: `$SHELL`, then probe
-//! `/bin/{zsh,bash,sh}`. Windows: PowerShell 7 if installed,
-//! else stock Windows PowerShell. Used by Wind's "Open Default
-//! Terminal" command and by extensions that spawn unparented
-//! shells.
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetDefaultShell
+//!
+//! ## What this is
+//!
+//! Picks the system default shell: Unix `$SHELL` then `/bin/{zsh,bash,sh}`;
+//! Windows PowerShell 7 if installed, else stock Windows PowerShell; used by
+//! Wind's "Open Default Terminal" command and unparented shell spawns.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: falls back to `/bin/sh` (Unix) or the stock
+//!   PowerShell path (Windows).
 
 use serde_json::{Value, json};
 

@@ -1,6 +1,14 @@
-//! # LanguageFeature - Hover
+//! # Mountain::Command::LanguageFeature::Hover
 //!
-//! Provides hover information at cursor position
+//! ## What this is
+//!
+//! Hover-information implementation for the command wrapper: validates the
+//! request, parses the URI and position and invokes the language-feature
+//! registry's `ProvideHover`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid requests, URI or position parse failures: error strings.
 
 use CommonLibrary::{
 	Error::Common,

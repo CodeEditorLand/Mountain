@@ -1,6 +1,14 @@
-//! # LanguageFeature - Definition
+//! # Mountain::Command::LanguageFeature::Definition
 //!
-//! Provides go-to-definition functionality
+//! ## What this is
+//!
+//! Go-to-definition implementation for the command wrapper: validates the
+//! request, parses the URI and position and invokes the language-feature
+//! registry's `ProvideDefinition`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid requests, URI or position parse failures: error strings.
 
 use CommonLibrary::{
 	Error::Common,

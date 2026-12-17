@@ -1,6 +1,13 @@
-//! # Scheduler Shutdown Module
+//! # Mountain::Binary::Shutdown::SchedulerShutdown
 //!
-//! Handles graceful shutdown of the Echo task scheduler.
+//! ## What this is
+//!
+//! Graceful shutdown of the Echo task scheduler: takes exclusive ownership,
+//! stops accepting new tasks, completes in-progress ones and cleans up.
+//!
+//! ## What it refuses
+//!
+//! - A scheduler still shared elsewhere: `"Scheduler not exclusively owned"`.
 
 use std::sync::Arc;
 

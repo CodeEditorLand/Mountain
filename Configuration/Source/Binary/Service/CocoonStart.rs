@@ -1,6 +1,14 @@
-//! # Cocoon Start Module
+//! # Mountain::Binary::Service::CocoonStart
 //!
-//! Initializes and starts the Cocoon sidecar process.
+//! ## What this is
+//!
+//! Initialises and starts the Cocoon sidecar via `InitializeCocoon`; failure is
+//! non-fatal so the workbench continues in degraded mode.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: initialisation errors are logged as warnings and `Ok(())`
+//!   is returned.
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,

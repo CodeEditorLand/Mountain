@@ -1,7 +1,15 @@
-//! Wire method: `cocoon:request`.
-//! Generic renderer→Cocoon RPC bridge for two-way wire methods that expect
-//! a reply (e.g. `webview.resolveView`). Waits up to 5 s for the gRPC
-//! handshake before dispatching; allows up to 30 s for the Cocoon reply.
+//! # Mountain::IPC::WindServiceHandlers::Cocoon::Request
+//!
+//! ## What this is
+//!
+//! Wire method `cocoon:request`: generic renderer→Cocoon RPC bridge for two-way
+//! methods (`webview.resolveView`); waits up to 5 s for the gRPC handshake to
+//! cover the boot race, then allows 30 s for the reply.
+//!
+//! ## What it refuses
+//!
+//! - A missing method string: `"cocoon:request requires method string in slot
+//!   0"`; request failures: `"cocoon:request <method> failed: …"`.
 
 use serde_json::Value;
 

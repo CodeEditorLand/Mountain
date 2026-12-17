@@ -1,6 +1,14 @@
-//! Provides workspace symbols for a query string. Workspace-symbol providers
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideWorkSpaceSymbols
+//!
+//! ## What this is
+//!
+//! Provides workspace symbols for a query string: workspace-symbol providers
 //! are registered globally (no document URI), so the first registered
-//! `WorkspaceSymbol` provider is invoked.
+//! `WorkspaceSymbol` provider is invoked with `[handle, query]`.
+//!
+//! ## What it refuses
+//!
+//! - No registered provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

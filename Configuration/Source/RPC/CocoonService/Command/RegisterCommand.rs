@@ -1,5 +1,13 @@
-//! Wire a Cocoon-contributed command into Mountain's `Command::Executor::Trait`
-//! as a Proxied handler that forwards back to the sidecar.
+//! # Mountain::RPC::CocoonService::Command::RegisterCommand
+//!
+//! ## What this is
+//!
+//! Wires a Cocoon-contributed command into Mountain's `Command::Executor::Trait`
+//! as a proxied handler forwarding back to the sidecar.
+//!
+//! ## What it refuses
+//!
+//! - Registration failures: logged as warnings; the response is still `Empty`.
 use CommonLibrary::Command::{Executor, Executor::Trait as _};
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, RegisterCommandRequest};

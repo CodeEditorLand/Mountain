@@ -1,4 +1,15 @@
-//! Wire method `file:move` / `file:rename`.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileRenameNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:move` / `file:rename`: `tokio::fs::rename`, then notifies
+//! Cocoon `$acceptDidRenameFiles` from a spawned task so `onDidRenameFiles`
+//! fires for extensions (GitLens, etc.).
+//!
+//! ## What it refuses
+//!
+//! - Missing paths: error strings; rename failures:
+//!   `"Failed to rename: <src> -> <dst> (<error>)"`.
 
 use serde_json::{Value, json};
 
