@@ -55,16 +55,14 @@ pub async fn RegisterExtensionKeybindings(
 	let mut Skipped = 0usize;
 
 	for Entry in &Entries {
-		let Key = Entry.get("key").and_then(Value::as_str);
+		let Key = M!(Entry |> Key("key") |> Texted);
 
-		let Command = Entry.get("command").and_then(Value::as_str);
+		let Command = M!(Entry |> Key("command") |> Texted);
 
 		match (Key, Command) {
 			(Some(Key), Some(Command)) => {
-				let When = Entry
-					.get("when")
-					.and_then(Value::as_str)
-					.map(str::to_owned);
+				let When =
+					M!(Entry |> Key("when") |> Texted |> Map(str::to_owned));
 
 				Registry.AddKeybindingFromSource(
 					Command.to_owned(),

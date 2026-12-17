@@ -587,17 +587,21 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 			_ => return false,
 		};
 
-		let Selector = Payload
-			.get("languageSelector")
-			.or_else(|| Payload.get("language_selector"))
-			.cloned()
-			.unwrap_or(serde_json::json!([{"language":"*"}]));
+		let Selector = M!(Payload
+			|> Key("languageSelector")
+			|> Clone
+			|> Or_Else(|| M!(Payload
+				|> Key("language_selector")
+				|> Clone))
+			|> Or(serde_json::json!([{"language":"*"}])));
 
-		let ExtID = Payload
-			.get("extensionId")
-			.or_else(|| Payload.get("extension_id"))
-			.cloned()
-			.unwrap_or(serde_json::Value::Null);
+		let ExtID = M!(Payload
+			|> Key("extensionId")
+			|> Clone
+			|> Or_Else(|| M!(Payload
+				|> Key("extension_id")
+				|> Clone))
+			|> Or(serde_json::Value::Null));
 
 		let Dto = ProviderRegistrationDTO {
 			Handle,
@@ -1007,23 +1011,14 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"grpc",
 					"[Extension] deactivated id={}",
-					Parameter
-						.get("extensionId")
-						.and_then(Value::as_str)
-						.unwrap_or("?")
+					M!(Texted(Parameter, "extensionId", "?"))
 				);
 			},
 
 			"WebviewReady" => {
-				let Handle = Parameter
-					.get("handle")
-					.and_then(Value::as_str)
-					.unwrap_or("?");
+				let Handle = M!(Texted(Parameter, "handle", "?"));
 
-				let ViewType = Parameter
-					.get("viewType")
-					.and_then(Value::as_str)
-					.unwrap_or("?");
+				let ViewType = M!(Texted(Parameter, "viewType", "?"));
 
 				dev_log!(
 					"grpc",
@@ -1275,10 +1270,7 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"provider-register",
 					"[ProviderUnregister] file_system scheme={}",
-					Parameter
-						.get("scheme")
-						.and_then(Value::as_str)
-						.unwrap_or("")
+					M!(Texted(Parameter, "scheme", ""))
 				);
 
 				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
@@ -1299,10 +1291,7 @@ impl MountainService for MountainVinegRPCService {
 				dev_log!(
 					"provider-register",
 					"[ProviderUnregister] uri_handler scheme={}",
-					Parameter
-						.get("scheme")
-						.and_then(Value::as_str)
-						.unwrap_or("")
+					M!(Texted(Parameter, "scheme", ""))
 				);
 
 				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
@@ -1588,10 +1577,7 @@ impl MountainService for MountainVinegRPCService {
 				// activated. The provider itself is registered
 				// through the same RegisterLanguageProvider path
 				// as all other providers, so handle/registry state is kept.
-				let Scheme = Parameter
-					.get("scheme")
-					.and_then(serde_json::Value::as_str)
-					.unwrap_or("");
+				let Scheme = M!(Texted(Parameter, "scheme", ""));
 
 				if !Scheme.is_empty() {
 					let ActivationEvent = format!("onFileSystem:{}", Scheme);
@@ -1698,16 +1684,12 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"markers.change" | "language.markers.change" => {
-				let Owner = Parameter
-					.get("owner")
-					.and_then(serde_json::Value::as_str)
-					.unwrap_or("unknown")
-					.to_string();
+				let Owner = M!(Texted(Parameter, "owner", "unknown")).to_string();
 
-				let Entries = Parameter
-					.get("entries")
-					.cloned()
-					.unwrap_or_else(|| serde_json::json!([]));
+				let Entries = M!(Parameter
+					|> Key("entries")
+					|> Clone
+					|> Or(serde_json::json!([])));
 
 				use CommonLibrary::{
 					Diagnostic,
@@ -1728,10 +1710,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"extension.activating" => {
-				let ExtID = Parameter
-					.get("id")
-					.and_then(serde_json::Value::as_str)
-					.unwrap_or("unknown");
+				let ExtID = M!(Texted(Parameter, "id", "unknown"));
 
 				dev_log!(
 					"extensions",
@@ -1741,10 +1720,7 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"task.completed" | "tasks.completed" => {
-				let TaskID = Parameter
-					.get("id")
-					.and_then(serde_json::Value::as_u64)
-					.unwrap_or(0);
+				let TaskID = M!(Numbered(Parameter, "id", 0));
 
 				// Remove from active executions; the run is finished.
 				self.RunTime
@@ -1760,11 +1736,8 @@ impl MountainService for MountainVinegRPCService {
 			},
 
 			"debug.session.stopped" | "debug.stopped" => {
-				let SessionID = Parameter
-					.get("sessionId")
-					.and_then(serde_json::Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let SessionID =
+					M!(Texted(Parameter, "sessionId", "")).to_string();
 
 				if !SessionID.is_empty() {
 					self.RunTime

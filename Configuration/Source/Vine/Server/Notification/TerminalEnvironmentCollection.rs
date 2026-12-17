@@ -77,10 +77,7 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		"clear" => TerminalEnvironmentCollection::Clear(&ExtensionID),
 
 		"setPersistent" => {
-			let Persistent = Parameter
-				.get("persistent")
-				.and_then(|V| V.as_bool())
-				.unwrap_or(false);
+			let Persistent = M!(Flagged(Parameter, "persistent", false));
 
 			TerminalEnvironmentCollection::SetPersistent(
 				&ExtensionID,
@@ -89,10 +86,10 @@ pub async fn TerminalEnvironmentCollectionDispatch(
 		},
 
 		"setDescription" => {
-			let Description = Parameter
-				.get("description")
-				.and_then(|V| V.as_str())
-				.map(|S| S.to_string());
+			let Description = M!(Parameter
+				|> Key("description")
+				|> Texted
+				|> Map(|S| S.to_string()));
 
 			TerminalEnvironmentCollection::SetDescription(
 				&ExtensionID,

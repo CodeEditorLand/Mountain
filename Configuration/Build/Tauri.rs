@@ -15,20 +15,10 @@
 
 use std::fs::read_to_string;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::Value;
 
 use super::*;
-
-#[derive(Deserialize)]
-struct Manifest {
-	package:Package,
-}
-
-#[derive(Deserialize)]
-struct Package {
-	version:String,
-}
 
 /// Mutate the Tauri configuration for the active tier scheme and set the
 /// package version, watching every input the configuration depends on.
@@ -40,13 +30,10 @@ pub(super) fn Configure_Tauri(
 		return Ok(());
 	}
 
-	Directives.Watch("Cargo.toml");
+	let Version = Backplane::Environment::Package_Boilerplate(Directives)?;
+
 	Directives.Watch("tauri.conf.json");
 	Directives.Watch("tauri.conf.json5");
-
-	let Version = toml::from_str::<Manifest>(&read_to_string("Cargo.toml")?)?
-		.package
-		.version;
 
 	let File = if std::path::Path::new("tauri.conf.json5").exists() {
 		"tauri.conf.json5"
@@ -269,7 +256,6 @@ pub(super) fn Configure_Tauri(
 
 	std::fs::write(File, String::from_utf8(Serializer.into_inner())?)?;
 
-	Directives.Set("CARGO_PKG_VERSION", &Version);
 
 	Ok(())
 }

@@ -17,7 +17,7 @@ pub(super) fn validate_language_feature_request(
 	}
 
 	// Validate position format
-	match position.get("line") {
+	match M!(position |> Key("line")) {
 		Some(line) => {
 			if !line.is_u64() {
 				return Err(format!(
@@ -35,7 +35,7 @@ pub(super) fn validate_language_feature_request(
 		},
 	}
 
-	match position.get("character") {
+	match M!(position |> Key("character")) {
 		Some(character) => {
 			if !character.is_u64() {
 				return Err(format!(

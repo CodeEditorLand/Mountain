@@ -53,21 +53,21 @@ pub fn UpdateSCMGroupMarkers(
 	match ResourceStates.as_array() {
 		Some(Array) => {
 			for Raw in Array {
-				let ResourceURI = Raw
-					.get("resourceUri")
-					.or_else(|| Raw.get("sourceUri"))
-					.or_else(|| Raw.get("uri"))
-					.cloned()
-					.unwrap_or(Value::Null);
+				let ResourceURI = M!(Raw
+					|> Key("resourceUri")
+					|> Clone
+					|> Or_Else(|| M!(Raw |> Key("sourceUri") |> Clone))
+					|> Or_Else(|| M!(Raw |> Key("uri") |> Clone))
+					|> Null);
 
 				if ResourceURI.is_null() {
 					continue;
 				}
 
-				let Decorations = Raw
-					.get("decorations")
-					.cloned()
-					.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
+				let Decorations = M!(Raw
+					|> Key("decorations")
+					|> Clone
+					|> Or(Value::Object(serde_json::Map::new())));
 
 				DTOList.push(Resource::Struct {
 					ProviderHandle:SCMHandle,

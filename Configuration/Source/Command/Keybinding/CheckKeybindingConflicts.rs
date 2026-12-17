@@ -48,21 +48,24 @@ pub async fn CheckKeybindingConflicts(
 	let Normalized = WhenClause::NormalizeKeyExpression(&Keybinding);
 
 	let Conflicts:Vec<Value> = M!(Rules
-		.as_array()
-		.map(|All| {
+		|> Listed
+		|> Map(|All| {
 			All.iter()
 				.filter(|Rule| {
-					Rule.get("key").and_then(Value::as_str).is_some_and(|Key| {
-						WhenClause::NormalizeKeyExpression(Key) == Normalized
-					})
+					M!(Rule
+						|> Key("key")
+						|> Texted
+						|> Map(|Key| WhenClause::NormalizeKeyExpression(Key)
+							== Normalized)
+						|> Default)
 				})
 				.map(|Rule| {
 					json!({
-						"key": Rule.get("key").cloned().unwrap_or(Value::Null),
-						"command": Rule.get("command").cloned().unwrap_or(Value::Null),
-						"when": Rule.get("when").cloned().unwrap_or(Value::Null),
-						"source": Rule.get("source").cloned().unwrap_or(Value::Null),
-						"guarded": Rule.get("when").and_then(Value::as_str).is_some(),
+						"key": M!(Rule |> Key("key") |> Clone |> Null),
+						"command": M!(Rule |> Key("command") |> Clone |> Null),
+						"when": M!(Rule |> Key("when") |> Clone |> Null),
+						"source": M!(Rule |> Key("source") |> Clone |> Null),
+						"guarded": M!(Rule |> Key("when") |> Texted).is_some(),
 					})
 				})
 				.collect()

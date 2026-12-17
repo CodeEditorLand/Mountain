@@ -23,27 +23,19 @@ use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 fn JSONToURI(URIValue:Option<&Value>) -> Option<Uri> {
 	let V = URIValue?;
 
-	match V.as_str() {
-		Some(S) => {
-			return Some(Uri { value:S.to_string() });
-		},
-
-		None => {},
+	if let Some(S) = M!(V |> Str) {
+		return Some(Uri { value:S.to_string() });
 	}
 
-	match V.get("external").and_then(|E| E.as_str()) {
-		Some(External) => {
-			return Some(Uri { value:External.to_string() });
-		},
-
-		None => {},
+	if let Some(External) = M!(V |> Key("external") |> Texted) {
+		return Some(Uri { value:External.to_string() });
 	}
 
-	let Scheme = V.get("scheme").and_then(|S| S.as_str()).unwrap_or("file");
+	let Scheme = M!(V |> Key("scheme") |> Texted |> Default);
 
-	let Authority = V.get("authority").and_then(|A| A.as_str()).unwrap_or("");
+	let Authority = M!(V |> Key("authority") |> Texted |> Default);
 
-	let Path = V.get("path").and_then(|P| P.as_str()).unwrap_or("");
+	let Path = M!(V |> Key("path") |> Texted |> Default);
 
 	if Path.is_empty() {
 		return None;
@@ -54,17 +46,17 @@ fn JSONToURI(URIValue:Option<&Value>) -> Option<Uri> {
 
 fn JSONToPosition(PositionValue:&Value) -> Position {
 	Position {
-		line:PositionValue
-			.get("line")
-			.or_else(|| PositionValue.get("Line"))
-			.and_then(|L| L.as_u64())
-			.unwrap_or(0) as u32,
+		line:M!(PositionValue
+			|> Key("line")
+			|> Numbered
+			|> Or_Else(|| M!(PositionValue |> Key("Line") |> Numbered))
+			|> Default) as u32,
 
-		character:PositionValue
-			.get("character")
-			.or_else(|| PositionValue.get("Character"))
-			.and_then(|C| C.as_u64())
-			.unwrap_or(0) as u32,
+		character:M!(PositionValue
+			|> Key("character")
+			|> Numbered
+			|> Or_Else(|| M!(PositionValue |> Key("Character") |> Numbered))
+			|> Default) as u32,
 	}
 }
 
@@ -75,9 +67,9 @@ fn JSONToRange(RangeValue:Option<&Value>) -> Option<Range> {
 	let V = RangeValue?;
 
 	let (Start, End) = match V.as_array() {
-		Some(Pair) => (Pair.first()?, Pair.get(1)?),
+		Some(Pair) => (M!(Pair |> First)?, M!(Pair |> Key(1))?),
 
-		None => (V.get("start")?, V.get("end")?),
+		None => (M!(V |> Key("start"))?, M!(V |> Key("end"))?),
 	};
 
 	Some(Range {
@@ -88,25 +80,17 @@ fn JSONToRange(RangeValue:Option<&Value>) -> Option<Range> {
 
 fn JSONToItem(ItemValue:&Value) -> TypeHierarchyItem {
 	TypeHierarchyItem {
-		name:ItemValue
-			.get("name")
-			.and_then(|N| N.as_str())
-			.unwrap_or("")
-			.to_string(),
+		name:M!(Texted(ItemValue, "name", "")).to_string(),
 
-		kind:ItemValue.get("kind").and_then(|K| K.as_u64()).unwrap_or(0) as u32,
+		kind:M!(ItemValue |> Key("kind") |> Numbered |> Default) as u32,
 
-		uri:JSONToURI(ItemValue.get("uri")),
+		uri:JSONToURI(M!(ItemValue |> Key("uri"))),
 
-		range:JSONToRange(ItemValue.get("range")),
+		range:JSONToRange(M!(ItemValue |> Key("range"))),
 
-		selection_range:JSONToRange(ItemValue.get("selectionRange")),
+		selection_range:JSONToRange(M!(ItemValue |> Key("selectionRange"))),
 
-		detail:ItemValue
-			.get("detail")
-			.and_then(|D| D.as_str())
-			.unwrap_or("")
-			.to_string(),
+		detail:M!(Texted(ItemValue, "detail", "")).to_string(),
 	}
 }
 
@@ -157,10 +141,10 @@ pub async fn Fn(
 
 	match Outcome {
 		Ok(Some(Items)) => {
-			let Mapped:Vec<TypeHierarchyItem> = Items
-				.as_array()
-				.map(|A| A.as_slice())
-				.unwrap_or_else(|| std::slice::from_ref(&Items))
+			let Slice:&[Value] = M!(Items |> Listed |> Map(|A| A.as_slice()))
+				.unwrap_or_else(|| std::slice::from_ref(&Items));
+
+			let Mapped:Vec<TypeHierarchyItem> = Slice
 				.iter()
 				.filter(|I| I.is_object())
 				.map(JSONToItem)

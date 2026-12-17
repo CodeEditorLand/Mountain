@@ -95,26 +95,19 @@ pub async fn Fn(
 	};
 
 	let Items = M!(Reply
-		.get("items")
-		.and_then(Value::as_array)
-		.cloned()
+		|> Key("items")
+		|> Listed
+		|> Map(|A| A.clone())
 		|> Default)
 	.into_iter()
 	.map(|Item| {
-		let Handle = Item
-			.get("handle")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Handle = M!(Texted(Item, "handle", "")).to_string();
 
-		let Label =
-			Item.get("label").and_then(Value::as_str).unwrap_or("").to_string();
+		let Label = M!(Texted(Item, "label", "")).to_string();
 
-		let IsCollapsed =
-			Item.get("isCollapsed").and_then(Value::as_bool).unwrap_or(false);
+		let IsCollapsed = M!(Flagged(Item, "isCollapsed", false));
 
-		let Icon =
-			Item.get("icon").and_then(Value::as_str).unwrap_or("").to_string();
+		let Icon = M!(Texted(Item, "icon", "")).to_string();
 
 		TreeItem {
 			handle:Handle,

@@ -321,14 +321,17 @@ fn CommandSaveDocument(
 		let ArgumentURI = match &Argument {
 			Value::String(S) if !S.is_empty() => Some(S.clone()),
 			Value::Array(Items) => {
-				Items.first().and_then(Value::as_str).map(str::to_owned)
+				M!(Items |> First |> Texted |> Map(str::to_owned))
 			},
 			Value::Object(Object) => {
-				Object
-					.get("external")
-					.or_else(|| Object.get("uri"))
-					.and_then(Value::as_str)
-					.map(str::to_owned)
+				M!(Object
+					|> Key("external")
+					|> Texted
+					|> Map(str::to_owned)
+					|> Or_Else(|| M!(Object
+						|> Key("uri")
+						|> Texted
+						|> Map(str::to_owned))))
 			},
 			_ => None,
 		};
@@ -518,31 +521,29 @@ fn CommandVSCodeOpen(
 		let URIString = match &URIRaw {
 			Value::String(S) => S.clone(),
 			Value::Object(Object) => {
-				match Object.get("external").and_then(Value::as_str) {
+				match M!(Object |> Key("external") |> Texted) {
 					Some(External) => External.to_string(),
 
 					None => {
-						match Object.get("scheme").and_then(Value::as_str) {
+						match M!(Object |> Key("scheme") |> Texted) {
 							Some(Scheme) if !Scheme.is_empty() => {
-								let Authority = Object
-									.get("authority")
-									.and_then(Value::as_str)
-									.unwrap_or("");
+								let Authority = M!(Object
+									|> Key("authority")
+									|> Texted
+									|> Default);
 
-								let Path = Object
-									.get("path")
-									.and_then(Value::as_str)
-									.unwrap_or("");
+								let Path =
+									M!(Object |> Key("path") |> Texted |> Default);
 
-								let Query = Object
-									.get("query")
-									.and_then(Value::as_str)
-									.unwrap_or("");
+								let Query = M!(Object
+									|> Key("query")
+									|> Texted
+									|> Default);
 
-								let Fragment = Object
-									.get("fragment")
-									.and_then(Value::as_str)
-									.unwrap_or("");
+								let Fragment = M!(Object
+									|> Key("fragment")
+									|> Texted
+									|> Default);
 
 								let mut Out = format!(
 									"{}://{}{}",
@@ -565,10 +566,7 @@ fn CommandVSCodeOpen(
 							},
 
 							_ => {
-								match Object
-									.get("fsPath")
-									.and_then(Value::as_str)
-								{
+								match M!(Object |> Key("fsPath") |> Texted) {
 									Some(FSPath) => {
 										match FSPath.starts_with('/') {
 											true => {
@@ -580,9 +578,9 @@ fn CommandVSCodeOpen(
 									},
 
 									None => {
-										match Object
-											.get("path")
-											.and_then(Value::as_str)
+										match M!(Object
+											|> Key("path")
+											|> Texted)
 										{
 											Some(Path) => Path.to_string(),
 

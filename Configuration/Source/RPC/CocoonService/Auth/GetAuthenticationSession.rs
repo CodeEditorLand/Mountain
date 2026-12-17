@@ -47,12 +47,12 @@ pub async fn Fn(
 			}
 
 			// Selector shape: [{"provider": "<id>"}]
-			dto.Selector
-				.as_array()
-				.and_then(|arr| arr.first())
-				.and_then(|entry| entry.get("provider"))
-				.and_then(|v| v.as_str())
-				.map_or(false, |id| id == Request.provider_id)
+			M!(dto.Selector
+				|> Key(0)
+				|> Child("provider")
+				|> Texted
+				|> Map(|id| id == Request.provider_id)
+				|> Default)
 		});
 
 	match ProviderFound {
@@ -95,36 +95,28 @@ pub async fn Fn(
 	.await
 	{
 		Ok(Session) if !Session.is_null() => {
-			let id = Session
-				.get("id")
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string();
+			let id = M!(Texted(Session, "id", "")).to_string();
 
-			let access_token = Session
-				.get("accessToken")
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string();
+			let access_token = M!(Texted(Session, "accessToken", "")).to_string();
 
-			let account_label = Session
-				.get("account")
-				.and_then(|a| a.get("label"))
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string();
+			let account_label = M!(Session
+				|> Key("account")
+				|> Child("label")
+				|> Texted
+				|> Default)
+			.to_string();
 
-			let account_id = Session
-				.get("account")
-				.and_then(|a| a.get("id"))
-				.and_then(|v| v.as_str())
-				.unwrap_or("")
-				.to_string();
+			let account_id = M!(Session
+				|> Key("account")
+				|> Child("id")
+				|> Texted
+				|> Default)
+			.to_string();
 
 			let scopes = M!(Session
-				.get("scopes")
-				.and_then(|v| v.as_array())
-				.map(|arr| {
+				|> Key("scopes")
+				|> Listed
+				|> Map(|arr| {
 					arr.iter()
 						.filter_map(|s| s.as_str())
 						.map(|s| s.to_string())

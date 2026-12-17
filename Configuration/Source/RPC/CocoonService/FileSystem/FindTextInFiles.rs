@@ -54,36 +54,33 @@ pub async fn Fn(
 
 	let mut Matches:Vec<TextMatch> = Vec::new();
 
-	for FileMatch in M!(Results.as_array().map(|A| A.as_slice()) |> Default) {
-		let Resource =
-			FileMatch.get("resource").and_then(|R| R.as_str()).unwrap_or("");
+	for FileMatch in
+		M!(Results |> Listed |> Map(|A| A.as_slice()) |> Default)
+	{
+		let Resource = M!(Texted(FileMatch, "resource", ""));
 
 		if Resource.is_empty() {
 			continue;
 		}
 
 		let FileMatches = M!(FileMatch
-			.get("matches")
-			.and_then(|M| M.as_array())
-			.map(|A| A.as_slice())
+			|> Key("matches")
+			|> Listed
+			|> Map(|A| A.as_slice())
 			|> Default);
 
 		for Match in FileMatches {
-			let Preview =
-				Match.get("preview").and_then(|P| P.as_str()).unwrap_or("");
+			let Preview = M!(Texted(Match, "preview", ""));
 
 			// `lineNumber` is 1-based from the provider; proto positions
 			// are 0-based.
-			let Line = Match
-				.get("lineNumber")
-				.and_then(|L| L.as_u64())
-				.unwrap_or(1)
+			let Line = M!(Match |> Key("lineNumber") |> Numbered |> Or(1))
 				.saturating_sub(1) as u32;
 
 			let Columns = M!(Match
-				.get("columns")
-				.and_then(|C| C.as_array())
-				.map(|A| A.as_slice())
+				|> Key("columns")
+				|> Listed
+				|> Map(|A| A.as_slice())
 				|> Default);
 
 			// Empty `columns` means match-position lookup failed in the
@@ -95,10 +92,8 @@ pub async fn Fn(
 					.iter()
 					.map(|C| {
 						(
-							C.get("start").and_then(|S| S.as_u64()).unwrap_or(0)
-								as u32,
-							C.get("end").and_then(|E| E.as_u64()).unwrap_or(0)
-								as u32,
+							M!(C |> Key("start") |> Numbered |> Default) as u32,
+							M!(C |> Key("end") |> Numbered |> Default) as u32,
 						)
 					})
 					.collect()

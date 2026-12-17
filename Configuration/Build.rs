@@ -23,8 +23,9 @@
 //!   of leaving old generated output in place.
 //! - A missing manifest at build time: the extension manifest is ensured to
 //!   exist before `tauri_build::build()` is reached.
-//! - An undeclared tier feature: emission is gated on `IsDeclaredTierFeature`,
-//!   so a feature name outside the declared set is not written into the
+//! - An undeclared tier feature: emission is gated on the features this crate
+//!   declares in `Cargo.toml` (`Backplane::Environment::Emit_Tier_Features`), so
+//!   a feature name outside the declared set is not written into the
 //!   environment.
 
 #![allow(

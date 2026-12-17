@@ -79,40 +79,35 @@ pub async fn Fn(
 			// Shape: { items: [{ insertText, range?, isSnippet?, command? }] }
 			// or an array directly.
 			let ItemsArr = M!(Raw
-				.get("items")
-				.and_then(|V| V.as_array())
-				.cloned()
-				.or_else(|| Raw.as_array().cloned())
+				|> Key("items")
+				|> Listed
+				|> Map(|V| V.clone())
+				|> Or_Else(|| M!(Raw |> Listed |> Map(|V| V.clone())))
 				|> Default);
 
 			let Items:Vec<InlineCompletionItem> = ItemsArr
 				.iter()
 				.filter_map(|Item| {
-					let InsertText = Item
-						.get("insertText")
-						.and_then(|V| V.as_str())
-						.or_else(|| Item.get("text").and_then(|V| V.as_str()))
-						.unwrap_or("");
+					let InsertText = M!(Item
+						|> Key("insertText")
+						|> Texted
+						|> Or_Else(|| M!(Item |> Key("text") |> Texted))
+						|> Default);
 
 					match InsertText.is_empty() {
 						true => return None,
 						false => {},
 					}
 
-					let IsSnippet = Item
-						.get("isSnippet")
-						.and_then(|V| V.as_bool())
-						.unwrap_or(false);
+					let IsSnippet = M!(Flagged(Item, "isSnippet", false));
 
-					let Command = Item
-						.get("command")
-						.and_then(|V| V.get("command"))
-						.and_then(|V| V.as_str())
-						.or_else(|| {
-							Item.get("command").and_then(|V| V.as_str())
-						})
-						.unwrap_or("")
-						.to_string();
+					let Command = M!(Item
+						|> Key("command")
+						|> Child("command")
+						|> Texted
+						|> Or_Else(|| M!(Item |> Key("command") |> Texted))
+						|> Default)
+					.to_string();
 
 					// prost generates snake_case field names from proto
 					// PascalCase.
