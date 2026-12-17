@@ -799,7 +799,7 @@ impl MountainService for MountainVinegRPCService {
 		// below drops the in-flight dispatch future.
 		let CancellationToken = self.RegisterOperation(RequestIdentifier).await;
 
-		let DispatchFuture = Track::SideCarRequest::DispatchSideCarRequest::DispatchSideCarRequest(
+		let DispatchFuture = Track::SideCarRequest::DispatchSideCarRequest(
 			self.ApplicationHandle.clone(),
 
 			self.RunTime.clone(),

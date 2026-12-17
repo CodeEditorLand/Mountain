@@ -998,9 +998,9 @@ pub fn Fn() {
 
 				Track::FrontendCommand::DispatchFrontendCommand,
 
-				Track::UIRequest::ResolveUIRequest::ResolveUIRequest,
+				Track::UIRequest::ResolveUIRequest,
 
-				Track::Webview::MountainWebviewPostMessageFromGuest::MountainWebviewPostMessageFromGuest,
+				Track::Webview::MountainWebviewPostMessageFromGuest,
 
 				crate::Binary::IPC::MessageReceiveCommand::MountainIPCReceiveMessage,
 
