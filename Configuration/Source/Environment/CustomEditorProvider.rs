@@ -92,11 +92,7 @@ impl CustomEditor::Provider::Trait for MountainEnvironment {
 		// Store ViewType → "cocoon-main" (the only extension host sidecar
 		// today). When Grove multi-extension-host lands, the sidecar id will
 		// come from the Options payload.
-		let SidecarID = _Options
-			.get("sidecarId")
-			.and_then(Value::as_str)
-			.unwrap_or("cocoon-main")
-			.to_string();
+		let SidecarID = M!(Texted(_Options, "sidecarId", "cocoon-main")).to_string();
 
 		let IsNew = !GetRegistry().contains_key(&ViewType);
 

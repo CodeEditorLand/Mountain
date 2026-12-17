@@ -40,6 +40,10 @@ use tokio::sync::Notify;
 use url::Url;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
+use crate::Environment::Utility::GlobPattern::{
+	ExtractGlobPattern,
+	ExtractRelativeBase,
+};
 use crate::dev_log;
 
 /// Process-wide LRU cache for `FindFilesInWorkSpace`. Cache key folds
@@ -783,14 +787,12 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 
 		for (DocumentURIValue, TextEdits) in Edits {
 			let URIString = M!(DocumentURIValue
-				.as_str()
-				.map(String::from)
-				.or_else(|| {
-					DocumentURIValue
-						.get("value")
-						.and_then(Value::as_str)
-						.map(String::from)
-				})
+				|> Str
+				|> Map(String::from)
+				|> Or_Else(|| M!(DocumentURIValue
+					|> Key("value")
+					|> Texted
+					|> Map(String::from)))
 				|> Default);
 
 			if URIString.is_empty() {
@@ -913,11 +915,7 @@ async fn ApplyEditsToDisk(
 			.and_then(Value::as_u64)
 			.unwrap_or(StartChar as u64) as usize;
 
-		let NewText = Edit
-			.get("newText")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let NewText = M!(Texted(Edit, "newText", "")).to_string();
 
 		let StartOffset =
 			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar);
@@ -1079,115 +1077,4 @@ fn HexDigit(Byte:u8) -> Option<u8> {
 
 		_ => None,
 	}
-}
-
-/// Extract a glob string from any of the shapes a caller can hand us:
-///   - Bare string: `"**/*.rs"` → returned as-is.
-///   - Object with `pattern`: `{ pattern: "..." }` (or `{ base, pattern }` for
-///     VS Code's `RelativePattern`).
-///   - Object whose `value` field is a string: legacy serialised form.
-fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
-	match Pattern.as_str() {
-		Some(S) => {
-			return Some(S.to_string());
-		},
-
-		None => {},
-	}
-
-	match Pattern.as_object() {
-		Some(Obj) => {
-			match Obj.get("pattern").and_then(Value::as_str) {
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-
-			match Obj.get("value").and_then(Value::as_str) {
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-
-			match Obj.get("Pattern").and_then(Value::as_str) {
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	None
-}
-
-/// Extract a `base` directory from a `RelativePattern`-shaped value.
-/// VS Code's `RelativePattern` carries `{ base, pattern }` (or
-/// `{ baseUri, pattern }`); when present, the walk must be restricted
-/// to `base`. Returns `None` for plain glob strings.
-fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
-	let Obj = Pattern.as_object()?;
-
-	match Obj.get("base").and_then(Value::as_str) {
-		Some(B) => {
-			return Some(B.to_string());
-		},
-
-		None => {},
-	}
-
-	match Obj.get("baseUri") {
-		Some(B) => {
-			match B.as_str() {
-				Some(S) => {
-					match S.strip_prefix("file://") {
-						Some(Stripped) => {
-							return Some(Stripped.to_string());
-						},
-
-						None => {},
-					}
-
-					return Some(S.to_string());
-				},
-
-				None => {},
-			}
-
-			match B
-				.as_object()
-				.and_then(|O| O.get("path"))
-				.and_then(Value::as_str)
-			{
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-
-			match B
-				.as_object()
-				.and_then(|O| O.get("fsPath"))
-				.and_then(Value::as_str)
-			{
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	None
 }

@@ -196,20 +196,11 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 /// strings / None; the dispatcher discards calls whose ExtensionID is
 /// empty.
 pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
-	let ExtensionID = Payload
-		.get("extensionId")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let ExtensionID = M!(Texted(Payload, "extensionId", "")).to_string();
 
-	let Variable = Payload
-		.get("variable")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let Variable = M!(Texted(Payload, "variable", "")).to_string();
 
-	let Value_ =
-		Payload.get("value").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Value_ = M!(Texted(Payload, "value", "")).to_string();
 
 	(ExtensionID, Variable, Value_)
 }

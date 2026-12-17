@@ -98,10 +98,10 @@ impl Keybinding::Provider::Trait for MountainEnvironment {
 			match Extension
 				.Contributes
 				.as_ref()
-				.and_then(|c| c.get("keybindings"))
+				.and_then(|c| M!(c |> Key("keybindings")))
 			{
 				Some(Contributes) => {
-					match Contributes.as_array() {
+					match M!(Contributes |> Arrayed) {
 						Some(KeybindingsArray) => {
 							for KeybindingValue in KeybindingsArray {
 								match serde_json::from_value::<KeybindingRule>(

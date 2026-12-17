@@ -154,11 +154,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			env::var("SHELL").unwrap_or_else(|_| "sh".to_string())
 		};
 
-		let Name = OptionsValue
-			.get("name")
-			.and_then(Value::as_str)
-			.unwrap_or("terminal")
-			.to_string();
+		let Name = M!(Texted(OptionsValue, "name", "terminal")).to_string();
 
 		dev_log!(
 			"terminal",

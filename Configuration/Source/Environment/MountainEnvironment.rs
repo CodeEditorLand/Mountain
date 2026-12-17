@@ -418,13 +418,11 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 			) {
 				Ok(Dto) => {
 					// Use identifier.value or fall back to name
-					let Key = Dto
-						.Identifier
-						.as_object()
-						.and_then(|O| O.get("value"))
-						.and_then(|V| V.as_str())
-						.unwrap_or(&Dto.Name)
-						.to_string();
+					let Key = M!(Dto.Identifier
+						|> Key("value")
+						|> Texted
+						|> Or(Dto.Name.as_str()))
+					.to_string();
 
 					if !Key.is_empty() {
 						let _ = Map.insert(Key, Dto);
@@ -432,10 +430,7 @@ impl ExtensionManagement::Service::Trait for MountainEnvironment {
 				},
 
 				Err(Error) => {
-					let Name = extension
-						.get("name")
-						.and_then(|V| V.as_str())
-						.unwrap_or("?");
+					let Name = M!(Texted(extension, "name", "?"));
 
 					dev_log!(
 						"lifecycle",
