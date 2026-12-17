@@ -16,10 +16,7 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = Params
-		.as_str()
-		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
-		.unwrap_or("");
+	let Path = M!(Path_Value(Params));
 
 	let Result = match std::path::Path::new(Path).is_dir() {
 		true => tokio::fs::remove_dir_all(Path).await,

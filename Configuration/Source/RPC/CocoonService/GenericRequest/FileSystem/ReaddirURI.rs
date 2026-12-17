@@ -17,12 +17,7 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = Params
-		.get("uri")
-		.and_then(|V| V.as_str())
-		.or_else(|| Params.as_str())
-		.unwrap_or("")
-		.replace("file://", "");
+	let URI = M!(Uri_Value(Params));
 
 	match tokio::fs::read_dir(&URI).await {
 		Ok(mut Entries) => {

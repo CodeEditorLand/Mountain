@@ -16,11 +16,7 @@ use tauri::Emitter;
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let Channel = Params
-		.get("channel")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.to_string();
+	let Channel = M!(Texted(Params, "channel", "")).to_string();
 
 	Environment.ApplicationState.Feature.OutputChannels.Remove(&Channel);
 

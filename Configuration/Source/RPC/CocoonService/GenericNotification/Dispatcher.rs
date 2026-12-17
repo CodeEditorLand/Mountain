@@ -137,23 +137,11 @@ pub async fn Fn(
 		"storeSecret" => {
 			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
-			let ExtensionID = Params
-				.get("extensionId")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
 
-			let Key = Params
-				.get("key")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let Key = M!(Texted(Params, "key", "")).to_string();
 
-			let Value = Params
-				.get("value")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let Value = M!(Texted(Params, "value", "")).to_string();
 
 			let _ =
 				Service.environment.StoreSecret(ExtensionID, Key, Value).await;
@@ -162,39 +150,28 @@ pub async fn Fn(
 		"deleteSecret" => {
 			use CommonLibrary::{Secret, Secret::Provider::Trait as _};
 
-			let ExtensionID = Params
-				.get("extensionId")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let ExtensionID = M!(Texted(Params, "extensionId", "")).to_string();
 
-			let Key = Params
-				.get("key")
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.to_string();
+			let Key = M!(Texted(Params, "key", "")).to_string();
 
 			let _ = Service.environment.DeleteSecret(ExtensionID, Key).await;
 		},
 
 		// ---- File system (fire-and-forget write) ----
 		"writeFile" => {
-			let URI = Params
-				.get("uri")
-				.and_then(|V| V.get("value").or(Some(V)))
-				.and_then(|V| V.as_str())
-				.unwrap_or("")
-				.replace("file://", "");
+			let URI = M!(
+				Params
+					|> Key("uri")
+					|> Map(|V| V
+						.get("value")
+						.and_then(|W| W.as_str())
+						.or_else(|| V.as_str())
+						.unwrap_or("")
+						.replace("file://", ""))
+					|> Default
+			);
 
-			let Content:Vec<u8> = M!(Params
-				.get("content")
-				.and_then(|V| V.as_array())
-				.map(|A| {
-					A.iter()
-						.filter_map(|B| B.as_u64().map(|N| N as u8))
-						.collect()
-				})
-				|> Default);
+			let Content:Vec<u8> = M!(Bytes(Params, "content"));
 
 			let _ = tokio::fs::write(&URI, &Content).await;
 		},

@@ -365,29 +365,27 @@ pub async fn Fn(
 		Route::FindFiles => {
 			use CommonLibrary::{Workspace, Workspace::Provider::Trait as _};
 
-			let Include = Params
-				.get("pattern")
-				.cloned()
-				.or_else(|| Params.get("include").cloned())
-				.unwrap_or(serde_json::Value::String("**".into()));
+			let Include = M!(
+				Params
+					|> Key("pattern")
+					|> Clone
+					|> Or_Else(|| M!(Params |> Key("include") |> Clone))
+					|> Or(serde_json::Value::String("**".into()))
+			);
 
-			let Exclude =
-				Params.get("exclude").cloned().filter(|V| !V.is_null());
+			let Exclude = M!(
+				Params
+					|> Key("exclude")
+					|> Clone
+					|> Filtered(|V| !V.is_null())
+			);
 
-			let MaxResults = Params
-				.get("maxResults")
-				.and_then(|V| V.as_u64())
-				.map(|N| N as usize);
+			let MaxResults =
+				M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize));
 
-			let UseIgnoreFiles = Params
-				.get("useIgnoreFiles")
-				.and_then(|V| V.as_bool())
-				.unwrap_or(true);
+			let UseIgnoreFiles = M!(Flagged(Params, "useIgnoreFiles", true));
 
-			let FollowSymlinks = Params
-				.get("followSymlinks")
-				.and_then(|V| V.as_bool())
-				.unwrap_or(false);
+			let FollowSymlinks = M!(Flagged(Params, "followSymlinks", false));
 
 			match Environment
 				.FindFilesInWorkSpace(
@@ -422,25 +420,22 @@ pub async fn Fn(
 			// VS Code's `workspace.findTextInFiles` takes a
 			// `TextSearchQuery` in field `pattern` (or passed flat
 			// at the top level). Accept both shapes.
-			let QueryValue = match Params.get("pattern") {
-				Some(V) if V.is_object() => V.clone(),
+			let QueryValue = match M!(Params |> Key("pattern") |> Clone) {
+				Some(V) if V.is_object() => V,
 
 				Some(V) if V.is_string() => {
 					json!({
 						"pattern": V.as_str().unwrap_or(""),
-						"isRegExp": Params.get("isRegExp").and_then(|V| V.as_bool()).unwrap_or(false),
-						"isCaseSensitive": Params.get("isCaseSensitive").and_then(|V| V.as_bool()).unwrap_or(false),
-						"isWordMatch": Params.get("isWordMatch").and_then(|V| V.as_bool()).unwrap_or(false),
+						"isRegExp": M!(Flagged(Params, "isRegExp", false)),
+						"isCaseSensitive": M!(Flagged(Params, "isCaseSensitive", false)),
+						"isWordMatch": M!(Flagged(Params, "isWordMatch", false)),
 					})
 				},
 
 				_ => Params.clone(),
 			};
 
-			let OptionsValue = Params
-				.get("options")
-				.cloned()
-				.unwrap_or(serde_json::Value::Null);
+			let OptionsValue = M!(Valued(Params, "options"));
 
 			match Environment.TextSearch(QueryValue, OptionsValue).await {
 				Ok(Matches) => {
@@ -466,20 +461,23 @@ pub async fn Fn(
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
 		// Params shape: `{ uri, position: { line, character } }`.
 		Route::CallHierarchy => {
-			let URI_Raw =
-				Params.get("uri").and_then(|V| V.as_str()).unwrap_or("");
+			let URI_Raw = M!(Texted(Params, "uri", ""));
 
-			let Line = Params
-				.get("position")
-				.and_then(|P| P.get("line"))
-				.and_then(|V| V.as_u64())
-				.unwrap_or(0);
+			let Line = M!(
+				Params
+					|> Key("position")
+					|> Child("line")
+					|> Numbered
+					|> Default
+			);
 
-			let Char = Params
-				.get("position")
-				.and_then(|P| P.get("character"))
-				.and_then(|V| V.as_u64())
-				.unwrap_or(0);
+			let Char = M!(
+				Params
+					|> Key("position")
+					|> Child("character")
+					|> Numbered
+					|> Default
+			);
 
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
@@ -515,20 +513,23 @@ pub async fn Fn(
 		},
 
 		Route::TypeHierarchy => {
-			let URI_Raw =
-				Params.get("uri").and_then(|V| V.as_str()).unwrap_or("");
+			let URI_Raw = M!(Texted(Params, "uri", ""));
 
-			let Line = Params
-				.get("position")
-				.and_then(|P| P.get("line"))
-				.and_then(|V| V.as_u64())
-				.unwrap_or(0);
+			let Line = M!(
+				Params
+					|> Key("position")
+					|> Child("line")
+					|> Numbered
+					|> Default
+			);
 
-			let Char = Params
-				.get("position")
-				.and_then(|P| P.get("character"))
-				.and_then(|V| V.as_u64())
-				.unwrap_or(0);
+			let Char = M!(
+				Params
+					|> Key("position")
+					|> Child("character")
+					|> Numbered
+					|> Default
+			);
 
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {

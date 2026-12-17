@@ -19,11 +19,9 @@ use crate::{
 };
 
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let ID =
-		Params.get("id").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let ID = M!(Texted(Params, "id", "")).to_string();
 
-	let Name =
-		Params.get("name").and_then(|V| V.as_str()).unwrap_or("").to_string();
+	let Name = M!(Texted(Params, "name", "")).to_string();
 
 	if !ID.is_empty() {
 		let _ = Environment

@@ -15,21 +15,18 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = Params
-		.get("uri")
-		.and_then(|V| V.as_str())
-		.or_else(|| Params.as_str())
-		.unwrap_or("")
-		.replace("file://", "");
+	let URI = M!(Uri_Value(Params));
 
 	match tokio::fs::metadata(&URI).await {
 		Ok(Meta) => {
-			let Mtime = Meta
-				.modified()
-				.ok()
-				.and_then(|T| T.duration_since(UNIX_EPOCH).ok())
-				.map(|D| D.as_millis() as u64)
-				.unwrap_or(0);
+			let Mtime = M!(
+				Meta.modified()
+					|> Ok
+					|> Map(|T| T.duration_since(UNIX_EPOCH))
+					|> Ok
+					|> Map(|D| D.as_millis() as u64)
+					|> Default
+			);
 
 			super::Ok::Fn(
 				RequestID,

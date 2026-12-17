@@ -18,19 +18,18 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let Path = Params
-		.as_str()
-		.or_else(|| Params.get("path").and_then(|V| V.as_str()))
-		.unwrap_or("");
+	let Path = M!(Path_Value(Params));
 
 	match tokio::fs::metadata(Path).await {
 		Ok(Meta) => {
-			let Mtime = Meta
-				.modified()
-				.ok()
-				.and_then(|T| T.duration_since(UNIX_EPOCH).ok())
-				.map(|D| D.as_millis() as u64)
-				.unwrap_or(0);
+			let Mtime = M!(
+				Meta.modified()
+					|> Ok
+					|> Map(|T| T.duration_since(UNIX_EPOCH))
+					|> Ok
+					|> Map(|D| D.as_millis() as u64)
+					|> Default
+			);
 
 			super::Ok::Fn(
 				RequestID,

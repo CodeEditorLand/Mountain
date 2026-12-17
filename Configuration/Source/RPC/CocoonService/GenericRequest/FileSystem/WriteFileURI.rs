@@ -13,17 +13,9 @@ use tonic::Response;
 use ::Vine::Generated::GenericResponse;
 
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-	let URI = Params
-		.get("uri")
-		.and_then(|V| V.as_str())
-		.unwrap_or("")
-		.replace("file://", "");
+	let URI = M!(Uri_Value(Params));
 
-	let Content:Vec<u8> = M!(Params
-		.get("content")
-		.and_then(|V| V.as_array())
-		.map(|A| A.iter().filter_map(|B| B.as_u64().map(|N| N as u8)).collect())
-		|> Default);
+	let Content:Vec<u8> = M!(Bytes(Params, "content"));
 
 	match tokio::fs::write(&URI, &Content).await {
 		Ok(()) => super::Ok::Fn(RequestID, &Value::Null),
