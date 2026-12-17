@@ -22,11 +22,15 @@ pub async fn Fn() {
 		return;
 	}
 
-	let Options = posthog_rs::ClientOptionsBuilder::default()
+	let Ok(Options) = posthog_rs::ClientOptionsBuilder::default()
 		.api_key(Constants::APIKey::Const.to_string())
 		.host(Constants::Host::Const.to_string())
 		.build()
-		.expect("PostHog client options");
+	else {
+		dev_log!("lifecycle", "warn: [PostHog] client options invalid");
+
+		return;
+	};
 
 	let PostHogClient = posthog_rs::client(Options).await;
 
