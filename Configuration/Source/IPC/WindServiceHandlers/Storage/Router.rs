@@ -34,94 +34,96 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		"storage:get" => Some(StorageGet(RunTime, Arguments).await),
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			"storage:get" => Some(StorageGet(RunTime, Arguments).await),
 
-		"storage:set" => Some(StorageSet(RunTime, Arguments).await),
+			"storage:set" => Some(StorageSet(RunTime, Arguments).await),
 
-		"storage:getItems" => Some(StorageGetItems(RunTime, Arguments).await),
+			"storage:getItems" => Some(StorageGetItems(RunTime, Arguments).await),
 
-		"storage:updateItems" => {
-			Some(StorageUpdateItems(RunTime, Arguments).await)
-		},
+			"storage:updateItems" => {
+				Some(StorageUpdateItems(RunTime, Arguments).await)
+			},
 
-		"storage:delete" => Some(StorageDelete(RunTime, Arguments).await),
+			"storage:delete" => Some(StorageDelete(RunTime, Arguments).await),
 
-		"storage:keys" => Some(StorageKeys(RunTime).await),
+			"storage:keys" => Some(StorageKeys(RunTime).await),
 
-		"storage:optimize" => {
-			// Flush pending debounced writes for both scopes immediately.
-			// VS Code calls this before workspace close and hot-reload to
-			// ensure state is fully persisted without waiting for the 100 ms
-			// debounce window.
-			dev_log!("storage", "storage:optimize → flush");
+			"storage:optimize" => {
+				// Flush pending debounced writes for both scopes immediately.
+				// VS Code calls this before workspace close and hot-reload to
+				// ensure state is fully persisted without waiting for the 100 ms
+				// debounce window.
+				dev_log!("storage", "storage:optimize → flush");
 
-			let GlobalPath = Some(
-				(*RunTime
+				let GlobalPath = Some(
+					(*RunTime
+						.Environment
+						.ApplicationState
+						.GlobalMementoPath
+						.lock())
+					.clone(),
+				);
+
+				let WorkSpacePath = (*RunTime
 					.Environment
 					.ApplicationState
-					.GlobalMementoPath
+					.WorkSpaceMementoPath
 					.lock())
-				.clone(),
-			);
+				.clone();
 
-			let WorkSpacePath = (*RunTime
-				.Environment
-				.ApplicationState
-				.WorkSpaceMementoPath
-				.lock())
-			.clone();
+				let GlobalData = RunTime
+					.Environment
+					.ApplicationState
+					.Configuration
+					.GetGlobalMemento();
 
-			let GlobalData = RunTime
-				.Environment
-				.ApplicationState
-				.Configuration
-				.GetGlobalMemento();
+				let WorkSpaceData = RunTime
+					.Environment
+					.ApplicationState
+					.Configuration
+					.GetWorkSpaceMemento();
 
-			let WorkSpaceData = RunTime
-				.Environment
-				.ApplicationState
-				.Configuration
-				.GetWorkSpaceMemento();
+				FlushPendingWrites(
+					GlobalPath,
+					WorkSpacePath,
+					GlobalData,
+					WorkSpaceData,
+				)
+				.await;
 
-			FlushPendingWrites(
-				GlobalPath,
-				WorkSpacePath,
-				GlobalData,
-				WorkSpaceData,
-			)
-			.await;
+				Some(Ok(Value::Null))
+			},
 
-			Some(Ok(Value::Null))
+			"storage:isUsed" => {
+				dev_log!("storage", "storage:isUsed");
+
+				Some(Ok(Value::Null))
+			},
+
+			"storage:close" => {
+				dev_log!("storage", "storage:close");
+
+				Some(Ok(Value::Null))
+			},
+
+			// Stock VS Code exposes `onDidChangeItems` as a channel
+			// event. Ack the listen-request; real change delivery is
+			// via Tauri event elsewhere.
+			"storage:onDidChangeItems" | "storage:logStorage" => {
+				dev_log!("storage-verbose", "{} (stub-ack)", command);
+
+				// Emit `sky://storage/changed` so Wind's listen() bridge
+				// receives storage events for reactive consumers.
+				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
+
+				Some(Ok(Value::Null))
+			},
 		},
-
-		"storage:isUsed" => {
-			dev_log!("storage", "storage:isUsed");
-
-			Some(Ok(Value::Null))
-		},
-
-		"storage:close" => {
-			dev_log!("storage", "storage:close");
-
-			Some(Ok(Value::Null))
-		},
-
-		// Stock VS Code exposes `onDidChangeItems` as a channel
-		// event. Ack the listen-request; real change delivery is
-		// via Tauri event elsewhere.
-		"storage:onDidChangeItems" | "storage:logStorage" => {
-			dev_log!("storage-verbose", "{} (stub-ack)", command);
-
-			// Emit `sky://storage/changed` so Wind's listen() bridge
-			// receives storage events for reactive consumers.
-			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
-
-			let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
-
-			Some(Ok(Value::Null))
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

@@ -36,61 +36,21 @@ pub(crate) async fn route(
 
 	let _ = RunTime;
 
-	match command {
-		"git:exec" => {
-			dev_log!("git", "git:exec");
-
-			Some(HandleExec(Arguments).await)
+	Backplane::Routes! {
+		Match: command,
+		Log: dev_log,
+		Channel: "git",
+		Rows: {
+			"git:exec" => Some(HandleExec(Arguments).await),
+			"git:clone" => Some(HandleClone(Arguments).await),
+			"git:pull" => Some(HandlePull(Arguments).await),
+			"git:checkout" => Some(HandleCheckout(Arguments).await),
+			"git:revParse" => Some(HandleRevParse(Arguments).await),
+			"git:fetch" => Some(HandleFetch(Arguments).await),
+			"git:revListCount" => Some(HandleRevListCount(Arguments).await),
+			"git:cancel" => Some(HandleCancel(Arguments).await),
+			"git:isAvailable" => Some(HandleIsAvailable(Arguments).await),
 		},
-
-		"git:clone" => {
-			dev_log!("git", "git:clone");
-
-			Some(HandleClone(Arguments).await)
-		},
-
-		"git:pull" => {
-			dev_log!("git", "git:pull");
-
-			Some(HandlePull(Arguments).await)
-		},
-
-		"git:checkout" => {
-			dev_log!("git", "git:checkout");
-
-			Some(HandleCheckout(Arguments).await)
-		},
-
-		"git:revParse" => {
-			dev_log!("git", "git:revParse");
-
-			Some(HandleRevParse(Arguments).await)
-		},
-
-		"git:fetch" => {
-			dev_log!("git", "git:fetch");
-
-			Some(HandleFetch(Arguments).await)
-		},
-
-		"git:revListCount" => {
-			dev_log!("git", "git:revListCount");
-
-			Some(HandleRevListCount(Arguments).await)
-		},
-
-		"git:cancel" => {
-			dev_log!("git", "git:cancel");
-
-			Some(HandleCancel(Arguments).await)
-		},
-
-		"git:isAvailable" => {
-			dev_log!("git", "git:isAvailable");
-
-			Some(HandleIsAvailable(Arguments).await)
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }
