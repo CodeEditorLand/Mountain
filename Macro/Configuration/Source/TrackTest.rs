@@ -849,10 +849,10 @@ fn resolves_the_upstream_identity_of_each_registration() {
 	};
 
 	// The method is read from the source, not assembled from the kind.
-	assert_eq!(Find("Hover").Api.as_deref(), Some("registerHoverProvider"));
+	assert_eq!(Find("Hover").API.as_deref(), Some("registerHoverProvider"));
 
 	assert_eq!(
-		Find("Completion").Api.as_deref(),
+		Find("Completion").API.as_deref(),
 		Some("registerCompletionItemProvider")
 	);
 
@@ -864,7 +864,7 @@ fn resolves_the_upstream_identity_of_each_registration() {
 			.contains("extHost.api.impl.ts")
 	);
 
-	let Resolved = Rows.iter().filter(|Each| Each.Api.is_some()).count();
+	let Resolved = Rows.iter().filter(|Each| Each.API.is_some()).count();
 
 	assert!(
 		Resolved >= 30,

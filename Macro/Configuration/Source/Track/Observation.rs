@@ -126,11 +126,11 @@ pub fn Fn(
 
 		match Resolved {
 			Some(Found) => {
-				Row["Semantic"] = json!(Found.Api);
+				Row["Semantic"] = json!(Found.API);
 
 				Row["Evidence"] = json!(Found.Evidence);
 
-				match (&Found.Api, Upstream) {
+				match (&Found.API, Upstream) {
 					(Some(Method), Some(Editor)) => {
 						match crate::Protocol::Capability::Parameter(
 							Editor, Method,
@@ -228,7 +228,7 @@ pub fn Fn(
 	match &Capability {
 		Some(Rows) => {
 			for Each in Rows {
-				match Each.Api.is_none() {
+				match Each.API.is_none() {
 					true => {
 						Demand.push(json!({
 							"Family": "Protocol.Capability",
@@ -323,7 +323,7 @@ pub fn Fn(
 	let Lookup:Vec<Value> = match &Capability {
 		Some(Rows) => {
 			Rows.iter()
-				.filter(|Each| Each.Api.is_none())
+				.filter(|Each| Each.API.is_none())
 				.map(|Each| {
 					let Stem = Each
 						.Kind

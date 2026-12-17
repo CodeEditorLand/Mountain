@@ -43,7 +43,7 @@ pub struct Struct {
 	pub Kind:String,
 
 	/// The upstream method, when exactly one candidate was found.
-	pub Api:Option<String>,
+	pub API:Option<String>,
 
 	/// `path:line`, when a candidate was found.
 	pub Evidence:Option<String>,
@@ -114,7 +114,7 @@ pub fn Fn(
 
 			Kind:Each.Provider.clone(),
 
-			Api:Selected.map(|(Method, ..)| Method.clone()),
+			API:Selected.map(|(Method, ..)| Method.clone()),
 
 			Evidence:Selected.map(|(_, _, Line)| format!("{SURFACE}:{Line}")),
 		});
