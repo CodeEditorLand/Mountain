@@ -754,9 +754,8 @@ pub fn CollectDefaultConfigurations(
 			if let Some(contributes) =
 				Extension.Contributes.as_ref().and_then(|v| v.as_object())
 			{
-				if let Some(configuration) = contributes
-					.get("configuration")
-					.and_then(|v| v.as_object())
+				if let Some(configuration) =
+					contributes.get("configuration").and_then(|v| v.as_object())
 				{
 					if let Some(properties) = configuration
 						.get("properties")
@@ -770,8 +769,7 @@ pub fn CollectDefaultConfigurations(
 								"",
 								properties,
 								&mut Vec::new(),
-							)
-						{
+							) {
 							ScanError = Some(Error);
 
 							return std::ops::ControlFlow::Break(());

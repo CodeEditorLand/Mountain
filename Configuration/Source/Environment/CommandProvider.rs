@@ -578,10 +578,14 @@ impl Executor::Trait for MountainEnvironment {
 			SideCarIdentifier
 		);
 
-		let _ = self.ApplicationState.Extension.Registry.CommandRegistry.insert(
-			CommandIdentifier.clone(),
-			CommandHandler::Proxied { SideCarIdentifier, CommandIdentifier },
-		);
+		let _ =
+			self.ApplicationState.Extension.Registry.CommandRegistry.insert(
+				CommandIdentifier.clone(),
+				CommandHandler::Proxied {
+					SideCarIdentifier,
+					CommandIdentifier,
+				},
+			);
 
 		Ok(())
 	}

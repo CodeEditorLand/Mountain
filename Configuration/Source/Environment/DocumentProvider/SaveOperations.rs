@@ -53,8 +53,7 @@ pub(super) async fn save_document(
 ) -> Result<bool, Common::Enum> {
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
-	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Common::Enum>> =
-		None;
+	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Common::Enum>> = None;
 
 	environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 		uri.as_str(),
@@ -63,8 +62,8 @@ pub(super) async fn save_document(
 			if uri.scheme() != "file" {
 				dev_log!(
 					"model",
-					"[DocumentProvider] Saving non-file URI '{}' to \
-					 temporary location",
+					"[DocumentProvider] Saving non-file URI '{}' to temporary \
+					 location",
 					uri
 				);
 			}
@@ -177,9 +176,7 @@ pub(super) async fn save_document_as(
 		.OpenDocuments
 		.read(original_uri.as_str(), |_, doc| doc.GetText())
 		.ok_or_else(|| {
-			Common::Enum::FileSystemNotFound(PathBuf::from(
-				original_uri.path(),
-			))
+			Common::Enum::FileSystemNotFound(PathBuf::from(original_uri.path()))
 		})?;
 
 	runtime
@@ -265,21 +262,21 @@ pub(super) async fn save_all_documents(
 			.Documents
 			.OpenDocuments
 			.scan::<String, ()>(.., |_, document| {
-				// Include documents that are dirty
-				if !document.IsDirty {
-					return std::ops::ControlFlow::Continue(());
-				}
+			// Include documents that are dirty
+			if !document.IsDirty {
+				return std::ops::ControlFlow::Continue(());
+			}
 
-				// Include only file-scheme documents unless IncludeUntitled is
-				// true
-				if !include_untitled && document.URI.scheme() != "file" {
-					return std::ops::ControlFlow::Continue(());
-				}
+			// Include only file-scheme documents unless IncludeUntitled is
+			// true
+			if !include_untitled && document.URI.scheme() != "file" {
+				return std::ops::ControlFlow::Continue(());
+			}
 
-				Uris.push(document.URI.clone());
+			Uris.push(document.URI.clone());
 
-				std::ops::ControlFlow::Continue(())
-			});
+			std::ops::ControlFlow::Continue(())
+		});
 
 		Uris
 	};

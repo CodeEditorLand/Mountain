@@ -137,7 +137,8 @@ pub struct State {
 	/// looks up the sender and flips it; the provider forward's
 	/// `ForwardCancellable` receives the signal via `FnCancellable`
 	/// and delivers `CancelOperation` on the wire.
-	pub LanguageProviderCancellations:Arc<BBTreeMap<String, watch::Sender<bool>>>,
+	pub LanguageProviderCancellations:
+		Arc<BBTreeMap<String, watch::Sender<bool>>>,
 }
 
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.

@@ -229,13 +229,12 @@ pub(super) async fn reveal_webview_panel_impl(
 			})?;
 
 			// Update visibility state
-			env.ApplicationState
-				.Feature
-				.Webviews
-				.ActiveWebviews
-				.update(&handle, |_, state| {
+			env.ApplicationState.Feature.Webviews.ActiveWebviews.update(
+				&handle,
+				|_, state| {
 					state.IsVisible = true;
-				});
+				},
+			);
 
 			// Emit visibility event
 			env.ApplicationHandle

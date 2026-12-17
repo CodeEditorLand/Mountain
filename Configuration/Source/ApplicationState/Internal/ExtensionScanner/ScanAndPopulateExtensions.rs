@@ -59,9 +59,7 @@ pub async fn Fn(
 							let CachedLen = CachedMap.len();
 
 							let PostWriteCount = {
-								_State
-									.ScannedExtensions
-									.SetAll(CachedMap);
+								_State.ScannedExtensions.SetAll(CachedMap);
 
 								_State.ScannedExtensions.Count()
 							};

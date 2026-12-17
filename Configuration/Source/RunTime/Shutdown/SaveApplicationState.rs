@@ -13,11 +13,8 @@ impl ApplicationRunTime {
 			"[ApplicationRunTime] Saving application state..."
 		);
 
-		let GlobalMemento = self
-			.Environment
-			.ApplicationState
-			.Configuration
-			.GetGlobalMemento();
+		let GlobalMemento =
+			self.Environment.ApplicationState.Configuration.GetGlobalMemento();
 
 		let GlobalMementoPath =
 			self.Environment.ApplicationState.GlobalMementoPath.lock().clone();

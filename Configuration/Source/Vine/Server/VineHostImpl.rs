@@ -87,7 +87,11 @@ pub fn UpdateSCMGroupMarkers(
 		.Feature
 		.Markers
 		.SourceControlManagementResources
-		.update_or_insert(SCMHandle, HashMap::new(), |_, GroupsForProvider, _| {
-			GroupsForProvider.insert(GroupID.to_string(), DTOList);
-		});
+		.update_or_insert(
+			SCMHandle,
+			HashMap::new(),
+			|_, GroupsForProvider, _| {
+				GroupsForProvider.insert(GroupID.to_string(), DTOList);
+			},
+		);
 }
