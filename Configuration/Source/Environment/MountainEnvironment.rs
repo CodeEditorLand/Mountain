@@ -642,7 +642,7 @@ impl_provider!(Configuration::Inspector::Trait);
 // Custom Editor and Debug
 impl_provider!(CustomEditor::Trait);
 
-impl_provider!(Debug::Service::Trait);
+impl_provider!(Debug::Trait);
 
 // Document and Diagnostic
 impl_provider!(Document::Provider::Trait);

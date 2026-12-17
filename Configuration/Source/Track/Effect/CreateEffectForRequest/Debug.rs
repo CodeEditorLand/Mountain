@@ -28,7 +28,7 @@ use std::sync::Arc;
 
 use CommonLibrary::{
 	Debug,
-	Debug::Service::Trait as _,
+	Debug::Trait as _,
 	Environment::Requires::Trait as _,
 };
 use serde_json::{Value, json};
@@ -86,7 +86,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Debug.Start" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Service::Trait> =
+				let provider:Arc<dyn Debug::Trait> =
 					run_time.Environment.Require();
 
 				let folder_uri_str = str_at(&Parameters, 0);
@@ -112,7 +112,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Debug.RegisterConfigurationProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Service::Trait> =
+				let provider:Arc<dyn Debug::Trait> =
 					run_time.Environment.Require();
 
 				let debug_type = string_at_or(&Parameters, 0, "node");
@@ -137,7 +137,7 @@ pub fn CreateEffect<R:Runtime>(
 
 		"Debug.Stop" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Debug::Service::Trait> =
+				let provider:Arc<dyn Debug::Trait> =
 					run_time.Environment.Require();
 
 				let SessionID = string_at(&Parameters, 0);

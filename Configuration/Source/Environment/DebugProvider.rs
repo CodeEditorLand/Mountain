@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Debug::Service::Trait` for `MountainEnvironment`: the single impl block
+//! `Debug::Trait` for `MountainEnvironment`: the single impl block
 //! delegates `RegisterDebugConfigurationProvider`,
 //! `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand` and
 //! `StopDebugging` to the child modules (`ConnectPipeServerAdapter`,
@@ -40,7 +40,7 @@ pub mod StartDebugging;
 /// Gracefully disconnects and tears down a running debug session.
 pub mod StopDebugging;
 
-use CommonLibrary::{Debug, Debug::Service::Trait as _, Error::Common};
+use CommonLibrary::{Debug, Debug::Trait as _, Error::Common};
 use async_trait::async_trait;
 use serde_json::Value;
 use url::Url;
@@ -48,7 +48,7 @@ use url::Url;
 use super::MountainEnvironment::MountainEnvironment;
 
 #[async_trait]
-impl Debug::Service::Trait for MountainEnvironment {
+impl Debug::Trait for MountainEnvironment {
 	async fn RegisterDebugConfigurationProvider(
 		&self,
 

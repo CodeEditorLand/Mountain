@@ -35,7 +35,7 @@ pub mod ConfigurationProvider;
 /// `CustomEditorProvider`: implements `CustomEditor::Trait`.
 pub mod CustomEditorProvider;
 
-/// `DebugProvider`: implements `Debug::Service::Trait`.
+/// `DebugProvider`: implements `Debug::Trait`.
 pub mod DebugProvider;
 
 /// `DiagnosticProvider`: implements `Diagnostic::Manager::Trait`.
