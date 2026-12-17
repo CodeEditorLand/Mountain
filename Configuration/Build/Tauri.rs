@@ -4,7 +4,11 @@
 //!
 //! Mutates the Tauri configuration for the active tier scheme, sets the
 //! package version, and ensures the extension manifest exists before
-//! `tauri_build::build()` validates resource paths.
+//! `tauri_build::build()` validates resource paths. The host adapter
+//! (`Tauri` for `FileSystem`, `Tauri-Embed` for `Embedded`) and every resource
+//! placement come from the `Store::Host` and `Store::Host_Entry` rows in
+//! `Knowledge.redb` (the compiled-in defaults when the store is absent), not
+//! from a hand-copied map here.
 //!
 //! ## What it refuses
 //!
@@ -84,15 +88,40 @@ pub(super) fn Configure_Tauri(
 		.cloned()
 		.unwrap_or_else(|| "Embedded".into());
 
-	// Patch build.frontendDist
+	// The host adapter selected by the tier scheme owns the frontendDist and
+	// the resource placements (`Store::Host` / `Store::Host_Entry` rows; the
+	// compiled-in defaults when the store is absent).
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Host_Id = match TierSchemeAssets == "FileSystem" {
+		true => "Tauri",
+
+		false => "Tauri-Embed",
+	};
+
+	let Hosts = match ::Store::Host::Read(Knowledge) {
+		Ok(Rows) if !Rows.is_empty() => Rows,
+
+		_ => ::Store::Host::Defaults(),
+	};
+
+	let Host_Row = Hosts.iter().find(|Each| Each.Id == Host_Id);
+
+	let Entries = match ::Store::HostEntry::Read(Knowledge) {
+		Ok(Rows) if !Rows.is_empty() => Rows,
+
+		_ => ::Store::HostEntry::Defaults(),
+	};
+
+	// Patch build.frontendDist from the host row (empty -> null).
+	let FrontendDist = match Host_Row.map(|Each| Each.FrontendDist.as_str()) {
+		Some(Dist) if !Dist.is_empty() => Value::String(Dist.to_string()),
+
+		_ => Value::Null,
+	};
+
 	match Tauri.get_mut("build") {
 		Some(Build) => {
-			let FrontendDist = if TierSchemeAssets == "FileSystem" {
-				Value::Null
-			} else {
-				Value::String("../Sky/Target".into())
-			};
-
 			match Build.as_object_mut() {
 				Some(B) => {
 					B.insert("frontendDist".into(), FrontendDist);
@@ -125,107 +154,39 @@ pub(super) fn Configure_Tauri(
 				_ => BinaryName.clone(),
 			};
 
-			// The resource surface is assembled from what this build
-			// decided to produce - never from a list trimmed afterwards.
-			// Each tier contributes its own entries, so a variant that does
-			// not emit a shell never names it, and a file nothing generates
-			// is never claimed.
-			let Disk = TierSchemeAssets == "FileSystem";
-
+			// The resource surface is assembled from the host's `Host_Entry`
+			// rows (Mode `Disk` only: the embedded tier bakes the rest into
+			// the binary). Each placement is one row; a variant that does not
+			// emit a shell never names it, and a file nothing generates is
+			// never claimed.
 			let Variant = M!(std::env::var("Variant") |> Default);
 
 			let mut Resources = serde_json::Map::new();
 
-			// Always: the sidecar, the manifest, the product identity and
-			// the protocol projection. The app cannot start without them.
-			Resources.insert(
-				"../Cocoon/Target/Bootstrap/Implementation/Cocoon".into(),
-				Value::String(
-					"Cocoon/Target/Bootstrap/Implementation/Cocoon".into(),
-				),
-			);
-
-			Resources.insert(
-				"../Rest/Target/Microsoft/VSCode/extensions.manifest.json"
-					.into(),
-				Value::String("extensions.manifest.json".into()),
-			);
-
-			Resources.insert(
-				"../Sky/Target/product.json".into(),
-				Value::String("product.json".into()),
-			);
-
-			Resources.insert(
-				"Proto/Vine.proto".into(),
-				Value::String(format!("{WorkbenchRoute}/Proto/Vine.proto")),
-			);
-
-			Resources.insert(
-				"scripts/cocoon/bootstrap-fork.js".into(),
-				Value::String("scripts/cocoon/bootstrap-fork.js".into()),
-			);
-
-			// Shells: the auxiliary pages the app actually fetches. The
-			// workbench itself is one page (`index.html`) whose layout the
-			// variant selects, so there are no per-shell directories to
-			// name.
-			for Name in ["Favicon", "Isolation", "Manifest.json"] {
-				if !Variant.is_empty() && Variant != Name {
+			for Entry in &Entries {
+				if Entry.Host != Host_Id || Entry.Mode != "Disk" {
 					continue;
 				}
 
-				Resources.insert(
-					format!("../Sky/Target/{Name}"),
-					Value::String(Name.into()),
-				);
-			}
+				// A named variant places only its own Sky/Target entry.
+				if !Variant.is_empty()
+					&& matches!(
+						Entry.To.as_str(),
+						"Favicon" | "Isolation" | "Manifest.json"
+					)
+					&& Entry.To != Variant
+				{
+					continue;
+				}
 
-			// Disk layout: the served tree and the shell assets beside it.
-			if Disk {
-				Resources.insert(
-					"../Sky/Target/_astro".into(),
-					Value::String("_astro".into()),
-				);
+				// The workbench route follows the manifest's binary name.
+				let To = match Entry.To.strip_prefix("MountainRoute/") {
+					Some(Rest) => format!("{WorkbenchRoute}/{Rest}"),
 
-				Resources.insert(
-					"../Sky/Target/index.html".into(),
-					Value::String("index.html".into()),
-				);
+					None => Entry.To.clone(),
+				};
 
-				Resources.insert(
-					"../Rest/Target/Microsoft/VSCode/out/vs".into(),
-					Value::String("Static/Application/vs".into()),
-				);
-
-				Resources.insert(
-					"../Rest/Target/Microsoft/VSCode/extensions".into(),
-					Value::String("Static/Application/extensions".into()),
-				);
-
-				Resources.insert(
-					"../Worker/Target/Worker.js".into(),
-					Value::String("Worker.js".into()),
-				);
-
-				// The desktop workbench loads xterm through
-				// `importAMDNodeModule('@xterm/xterm', 'lib/xterm.js')`,
-				// which resolves under `node_modules.asar/` - an Electron
-				// path this bundle never carried, so the terminal 404ed on
-				// `Static/Application/node_modules.asar/@xterm/xterm/lib/
-				// xterm.js`. Rest places the package in its own tree
-				// (what upstream's `installvscodemodules` did), so the
-				// served root is self-contained; map it from there.
-				Resources.insert(
-					"../Rest/Target/Microsoft/VSCode/node_modules.asar".into(),
-					Value::String(
-						"Static/Application/node_modules.asar".into(),
-					),
-				);
-
-				// Rest places the served tree and its extensions directly,
-				// so the three legacy Sky-projected paths are no longer
-				// expected; the resource map above names Rest's own paths.
+				Resources.insert(Resource_Key(&Entry.From), Value::String(To));
 			}
 
 			let Resources = Value::Object(Resources);
@@ -263,6 +224,21 @@ pub(super) fn Configure_Tauri(
 	Ok(())
 }
 
+/// The tauri resource key of a repo-relative source address: Tauri resolves
+/// resource keys relative to `Element/Mountain`, where `tauri.conf.json`
+/// lives.
+fn Resource_Key(From:&str) -> String {
+	match From.strip_prefix("Element/Mountain/") {
+		Some(Rest) => Rest.to_string(),
+
+		None => match From.strip_prefix("Element/") {
+			Some(Rest) => format!("../{Rest}"),
+
+			None => From.to_string(),
+		},
+	}
+}
+
 /// Ensure extensions.manifest.json exists before tauri_build::build()
 /// validates resource paths. Rest derives the manifest (`Rest server`
 /// writes it into its tree from the extensions it placed), and Sky no
@@ -271,9 +247,25 @@ pub(super) fn Configure_Tauri(
 /// `Rest server`. At runtime LoadFromCache.rs falls back to a live scan when
 /// the array is empty.
 pub(super) fn Ensure_Extensions_Manifest() {
-	let ExtensionsManifest = std::path::Path::new(
-		"../Rest/Target/Microsoft/VSCode/extensions.manifest.json",
-	);
+	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
+
+	let Entries = match ::Store::HostEntry::Read(Knowledge) {
+		Ok(Rows) if !Rows.is_empty() => Rows,
+
+		_ => ::Store::HostEntry::Defaults(),
+	};
+
+	let Manifest = Entries
+		.iter()
+		.find(|Each| Each.Host == "Tauri" && Each.To == "extensions.manifest.json")
+		.map(|Each| std::path::PathBuf::from(Resource_Key(&Each.From)))
+		.unwrap_or_else(|| {
+			std::path::PathBuf::from(
+				"../Rest/Target/Microsoft/VSCode/extensions.manifest.json",
+			)
+		});
+
+	let ExtensionsManifest = Manifest.as_path();
 
 	if ExtensionsManifest.exists() {
 		return;
