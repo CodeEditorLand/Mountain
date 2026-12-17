@@ -37,7 +37,7 @@ impl Trait for MountainEnvironment {
 
 		entry:Struct,
 	) -> Result<(), Common::Enum> {
-		EntryManagement::set_status_bar_entry_impl(self, entry).await
+		EntryManagement::SetStatusBarEntryImpl(self, entry).await
 	}
 
 	/// Removes a status bar item from the UI.
@@ -46,7 +46,7 @@ impl Trait for MountainEnvironment {
 
 		entry_identifier:String,
 	) -> Result<(), Common::Enum> {
-		EntryManagement::dispose_status_bar_entry_impl(self, entry_identifier)
+		EntryManagement::DisposeStatusBarEntryImpl(self, entry_identifier)
 			.await
 	}
 
@@ -77,6 +77,6 @@ impl Trait for MountainEnvironment {
 
 		entry_identifier:String,
 	) -> Result<Option<Value>, Common::Enum> {
-		Tooltip::provide_tooltip_impl(self, entry_identifier).await
+		Tooltip::ProvideTooltipImpl(self, entry_identifier).await
 	}
 }

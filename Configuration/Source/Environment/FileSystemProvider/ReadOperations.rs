@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! `FileSystemReader` helpers for `MountainEnvironment`: `read_file_impl`
-//! (regular file only), `stat_file_impl` (type bitmask incl. symlink via
-//! `symlink_metadata`, ms timestamps, size) and `read_directory_impl` (entries
+//! `FileSystemReader` helpers for `MountainEnvironment`: `ReadFileImpl`
+//! (regular file only), `StatFileImpl` (type bitmask incl. symlink via
+//! `symlink_metadata`, ms timestamps, size) and `ReadDirectoryImpl` (entries
 //! classified File/Directory/SymbolicLink/Unknown); all call
 //! `Utility::PathSecurity` first.
 //!
@@ -25,7 +25,7 @@ use tokio::fs;
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 
 /// Read operations implementation for MountainEnvironment
-pub(super) async fn read_file_impl(
+pub(super) async fn ReadFileImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
@@ -50,7 +50,7 @@ pub(super) async fn read_file_impl(
 }
 
 /// Stat operations implementation for MountainEnvironment
-pub(super) async fn stat_file_impl(
+pub(super) async fn StatFileImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
@@ -116,7 +116,7 @@ pub(super) async fn stat_file_impl(
 }
 
 /// ReadDirectory operations implementation for MountainEnvironment
-pub(super) async fn read_directory_impl(
+pub(super) async fn ReadDirectoryImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,

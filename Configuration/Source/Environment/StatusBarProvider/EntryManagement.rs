@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Status-bar entry creation and disposal for `MountainEnvironment`:
-//! `set_status_bar_entry_impl` inserts into `ActiveStatusBarItems` and emits
-//! `StatusBarSetEntry`, `dispose_status_bar_entry_impl` removes and emits
+//! `SetStatusBarEntryImpl` inserts into `ActiveStatusBarItems` and emits
+//! `StatusBarSetEntry`, `DisposeStatusBarEntryImpl` removes and emits
 //! `StatusBarDisposeEntry`.
 //!
 //! ## What it refuses
@@ -23,7 +23,7 @@ use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
 /// Entry management operations implementation for MountainEnvironment
-pub(super) async fn set_status_bar_entry_impl(
+pub(super) async fn SetStatusBarEntryImpl(
 	env:&MountainEnvironment,
 
 	entry:Struct,
@@ -64,7 +64,7 @@ pub(super) async fn set_status_bar_entry_impl(
 }
 
 /// Removes a status bar item from the UI.
-pub(super) async fn dispose_status_bar_entry_impl(
+pub(super) async fn DisposeStatusBarEntryImpl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,

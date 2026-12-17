@@ -25,7 +25,7 @@ use crate::{
 };
 
 /// Tooltip resolution operations implementation for MountainEnvironment
-pub(super) async fn provide_tooltip_impl(
+pub(super) async fn ProvideTooltipImpl(
 	env:&MountainEnvironment,
 
 	entry_identifier:String,

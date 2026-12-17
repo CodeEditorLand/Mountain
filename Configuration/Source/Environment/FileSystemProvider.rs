@@ -38,7 +38,7 @@ mod WriteOperations;
 impl Reader::Trait for MountainEnvironment {
 	/// Reads the full contents of a file at the given path.
 	async fn ReadFile(&self, path:&PathBuf) -> Result<Vec<u8>, Common::Enum> {
-		ReadOperations::read_file_impl(self, path).await
+		ReadOperations::ReadFileImpl(self, path).await
 	}
 
 	/// Returns metadata (size, modification time, type) for a file at the
@@ -48,7 +48,7 @@ impl Reader::Trait for MountainEnvironment {
 
 		path:&PathBuf,
 	) -> Result<Stat::Struct, Common::Enum> {
-		ReadOperations::stat_file_impl(self, path).await
+		ReadOperations::StatFileImpl(self, path).await
 	}
 
 	/// Lists the entries (file names and types) in a directory at the given
@@ -58,7 +58,7 @@ impl Reader::Trait for MountainEnvironment {
 
 		path:&PathBuf,
 	) -> Result<Vec<(String, Type::Enum)>, Common::Enum> {
-		ReadOperations::read_directory_impl(self, path).await
+		ReadOperations::ReadDirectoryImpl(self, path).await
 	}
 }
 
@@ -76,7 +76,7 @@ impl Writer::Trait for MountainEnvironment {
 
 		overwrite:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::write_file_impl(self, path, content, create, overwrite)
+		WriteOperations::WriteFileImpl(self, path, content, create, overwrite)
 			.await
 	}
 
@@ -89,7 +89,7 @@ impl Writer::Trait for MountainEnvironment {
 
 		recursive:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::create_directory_impl(self, path, recursive).await
+		WriteOperations::CreateDirectoryImpl(self, path, recursive).await
 	}
 
 	/// Deletes a file or directory, optionally recursive and using the
@@ -103,7 +103,7 @@ impl Writer::Trait for MountainEnvironment {
 
 		use_trash:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::delete_impl(self, path, recursive, use_trash).await
+		WriteOperations::DeleteImpl(self, path, recursive, use_trash).await
 	}
 
 	/// Renames (moves) a file or directory from source to target, optionally
@@ -117,7 +117,7 @@ impl Writer::Trait for MountainEnvironment {
 
 		overwrite:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::rename_impl(self, source, target, overwrite).await
+		WriteOperations::RenameImpl(self, source, target, overwrite).await
 	}
 
 	/// Copies a file from source to target, optionally overwriting the
@@ -131,11 +131,11 @@ impl Writer::Trait for MountainEnvironment {
 
 		overwrite:bool,
 	) -> Result<(), Common::Enum> {
-		WriteOperations::copy_impl(self, source, target, overwrite).await
+		WriteOperations::CopyImpl(self, source, target, overwrite).await
 	}
 
 	/// Creates an empty file at the given path.
 	async fn CreateFile(&self, path:&PathBuf) -> Result<(), Common::Enum> {
-		WriteOperations::create_file_impl(self, path).await
+		WriteOperations::CreateFileImpl(self, path).await
 	}
 }

@@ -420,7 +420,7 @@ pub async fn Fn(
 	// ── Status bar entries ────────────────────────────────────────────────
 	// `Feature.Markers.ActiveStatusBarItems` retains every entry pushed
 	// through `SetStatusBarEntry`. Replay mirrors the live payload shape
-	// of `set_status_bar_entry_impl` so SkyBridge's `SetOrUpdateEntry`
+	// of `SetStatusBarEntryImpl` so SkyBridge's `SetOrUpdateEntry`
 	// upserts into `IStatusbarService` identically.
 	let mut StatusBarCount:usize = 0;
 

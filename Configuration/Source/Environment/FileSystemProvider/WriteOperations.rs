@@ -2,11 +2,11 @@
 //!
 //! ## What this is
 //!
-//! `FileSystemWriter` helpers for `MountainEnvironment`: `write_file_impl`
+//! `FileSystemWriter` helpers for `MountainEnvironment`: `WriteFileImpl`
 //! (1 GB cap, `create`/`overwrite` semantics, parent dirs created),
-//! `create_directory_impl`, `delete_impl` (recursive or not; `use_trash`
-//! stubbed), `rename_impl`, `copy_impl` (iterative directory copy, self-copy
-//! refused) and `create_file_impl`; every function runs `Utility::PathSecurity`
+//! `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash`
+//! stubbed), `RenameImpl`, `CopyImpl` (iterative directory copy, self-copy
+//! refused) and `CreateFileImpl`; every function runs `Utility::PathSecurity`
 //! first.
 //!
 //! ## What it refuses
@@ -23,7 +23,7 @@ use tokio::fs;
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 
 /// Write operations implementation for MountainEnvironment
-pub(super) async fn write_file_impl(
+pub(super) async fn WriteFileImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
@@ -93,7 +93,7 @@ pub(super) async fn write_file_impl(
 }
 
 /// CreateDirectory operations implementation for MountainEnvironment
-pub(super) async fn create_directory_impl(
+pub(super) async fn CreateDirectoryImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
@@ -147,7 +147,7 @@ pub(super) async fn create_directory_impl(
 }
 
 /// Delete operations implementation for MountainEnvironment
-pub(super) async fn delete_impl(
+pub(super) async fn DeleteImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
@@ -190,7 +190,7 @@ pub(super) async fn delete_impl(
 }
 
 /// Rename operations implementation for MountainEnvironment
-pub(super) async fn rename_impl(
+pub(super) async fn RenameImpl(
 	env:&MountainEnvironment,
 
 	source:&PathBuf,
@@ -213,7 +213,7 @@ pub(super) async fn rename_impl(
 }
 
 /// Copy operations implementation for MountainEnvironment
-pub(super) async fn copy_impl(
+pub(super) async fn CopyImpl(
 	env:&MountainEnvironment,
 
 	source:&PathBuf,
@@ -231,9 +231,9 @@ pub(super) async fn copy_impl(
 		return Err(Common::Enum::FileSystemNotFound(source.clone()));
 	}
 
-	// Call stat_file_impl from the ReadOperations module
+	// Call StatFileImpl from the ReadOperations module
 	let source_metadata =
-		super::ReadOperations::stat_file_impl(env, source).await?;
+		super::ReadOperations::StatFileImpl(env, source).await?;
 
 	let SourceIsDir =
 		(source_metadata.FileType & Type::Enum::Directory as u8) != 0;
@@ -280,7 +280,7 @@ pub(super) async fn copy_impl(
 		// with VS Code's `IFileService.copy` - if you want preserve-
 		// symlinks semantics, use `clone_native` instead which does a
 		// COW reflink on supported filesystems.
-		return copy_directory_recursive(source, target, overwrite).await;
+		return CopyDirectoryRecursive(source, target, overwrite).await;
 	}
 
 	fs::copy(source, target).await.map(|_| ()).map_err(|error| {
@@ -293,7 +293,7 @@ pub(super) async fn copy_impl(
 /// can't blow the Tokio task stack on very deep trees. Files inside
 /// re-use `tokio::fs::copy` for fast path; directories are created
 /// with `create_dir`. Symlinks are dereferenced.
-async fn copy_directory_recursive(
+async fn CopyDirectoryRecursive(
 	source:&PathBuf,
 
 	target:&PathBuf,
@@ -377,12 +377,12 @@ async fn copy_directory_recursive(
 }
 
 /// CreateFile operations implementation for MountainEnvironment
-pub(super) async fn create_file_impl(
+pub(super) async fn CreateFileImpl(
 	env:&MountainEnvironment,
 
 	path:&PathBuf,
 ) -> Result<(), Common::Enum> {
 	// Use WriteFile with an empty Vec, ensuring creation without overwrite.
 	// This ensures proper parent directory creation and path validation.
-	write_file_impl(env, path, vec![], true, false).await
+	WriteFileImpl(env, path, vec![], true, false).await
 }
