@@ -23,17 +23,17 @@ use tokio::sync::watch;
 
 use super::{
 	Debug::DebugState::DebugState,
-	Decorations::DecorationsState::DecorationsState,
+	Decorations::DecorationsState,
 	Diagnostics::DiagnosticsState::DiagnosticsState,
-	Documents::DocumentState::DocumentState,
+	Documents::DocumentState,
 	Keybindings::KeybindingState::KeybindingState,
-	LifecyclePhase::LifecyclePhaseState::LifecyclePhaseState,
-	Markers::MarkerState::MarkerState,
+	LifecyclePhase::LifecyclePhaseState,
+	Markers::MarkerState,
 	NavigationHistory::NavigationHistoryState::NavigationHistoryState,
 	OutputChannels::OutputChannelState,
 	Tasks::TaskExecutionState,
 	Terminals::TerminalState::TerminalState,
-	TreeViews::TreeViewState::TreeViewState,
+	TreeViews::TreeViewState,
 	Webviews::WebviewState,
 	WorkingCopy::WorkingCopyState,
 };
