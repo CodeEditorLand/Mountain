@@ -1,7 +1,19 @@
-//! Window-domain handlers for `CocoonService`. Sixteen entry points cover
-//! show/hide messages, status-bar items, webview panels, and the prompt
-//! family (quick-pick / input-box / progress).
+//! # Mountain::RPC::CocoonService::Window: window handlers
 //!
+//! ## What this is
+//!
+//! Window-domain handlers for `CocoonService`: `CreateStatusBarItem`,
+//! `CreateWebviewPanel`, `DisposeWebviewPanel`, `OnDidReceiveMessage`,
+//! `OpenExternal`, `PostWebviewMessage`, `ReportProgress`, `SetStatusBarText`,
+//! `SetWebviewHTML`, `ShowErrorMessage`, `ShowInformationMessage`,
+//! `ShowInputBox`, `ShowProgress`, `ShowQuickPick`, `ShowTextDocument` and
+//! `ShowWarningMessage` covering messages, status-bar items, webview panels and
+//! the prompt family.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// CreateStatusBarItem handler: creates a status-bar item for an extension.

@@ -1,4 +1,13 @@
-//! Copy a file, creating any missing target parents first.
+//! # Mountain::RPC::CocoonService::FileSystem::CopyFile
+//!
+//! ## What this is
+//!
+//! Copies a file, creating any missing target parents first.
+//!
+//! ## What it refuses
+//!
+//! - Missing source/target URI: `Status::invalid_argument`; directory or copy
+//!   failures: `Status::internal` with `"copy_file: …"`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{CopyFileRequest, Empty};
 

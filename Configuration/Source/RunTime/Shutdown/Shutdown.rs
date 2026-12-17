@@ -1,7 +1,14 @@
-//! Top-level shutdown orchestrator. Emits the `sky://lifecycle/willShutdown`
-//! event so Wind/Sky can flush dirty editors, dispose sockets, and cancel
-//! async tasks before the runtime tears down. Then calls
+//! # Mountain::RunTime::Shutdown::Shutdown
+//!
+//! ## What this is
+//!
+//! Top-level shutdown orchestrator: emits `sky://lifecycle/willShutdown` so
+//! Wind/Sky can flush dirty editors and dispose sockets, then runs
 //! `ShutdownWithRecovery` and logs the outcome.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: emission and recovery failures are logged only.
 
 use tauri::Emitter;
 

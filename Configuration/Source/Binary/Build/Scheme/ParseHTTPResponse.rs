@@ -1,5 +1,15 @@
-//! Parses a raw HTTP response into `(status, body, headers)`.
-//! Operates on raw bytes so binary bodies are never corrupted.
+//! # Mountain::Binary::Build::Scheme::ParseHTTPResponse
+//!
+//! ## What this is
+//!
+//! Parses a raw HTTP response into `(status, body, headers)`; headers are
+//! decoded as UTF-8 (always ASCII) while the body stays raw bytes so binary
+//! payloads (PNG, JPEG, WASM) are never corrupted. Header names are lowercased.
+//!
+//! ## What it refuses
+//!
+//! - Missing `\r\n\r\n` separator, non-UTF-8 headers, missing status line or
+//!   non-numeric status code: error strings.
 
 use std::collections::HashMap;
 

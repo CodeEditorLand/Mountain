@@ -1,39 +1,18 @@
-//! # Keybinding (Tauri command surface)
+//! # Mountain::Command::Keybinding: Tauri keybinding commands
+//!
+//! ## What this is
 //!
 //! Bridges keyboard-shortcut UI requests from Sky into the
-//! `Keybinding::Provider::Trait` registry. Five wire-bound commands, each in
-//! its own file (file name = Tauri command identifier per the
-//! Naming-Convention exception):
+//! `Keybinding::Provider::Trait` registry via five wire-bound commands:
+//! `CheckKeybindingConflicts`, `GetResolvedKeybinding`, `GetUserKeybindings`,
+//! `RegisterExtensionKeybindings` and `UnregisterExtensionKeybindings`; when-clause
+//! parsing lives in `Environment::Utility::WhenClause` and errors propagate as
+//! `Result<Value, String>`.
 //!
-//! - `GetResolvedKeybinding::GetResolvedKeybinding` - final resolved bindings
-//!   after merging extension contributions + dynamic registry + user.
-//! - `GetUserKeybindings::GetUserKeybindings` - user `keybindings.json`
-//!   overrides (including `-command` unbind rules).
-//! - `RegisterExtensionKeybindings::RegisterExtensionKeybindings` - runtime
-//!   registration into `ApplicationState::Feature::Keybindings`, tagged by
-//!   extension identifier.
-//! - `UnregisterExtensionKeybindings::UnregisterExtensionKeybindings` - removes
-//!   everything tagged with the extension identifier.
-//! - `CheckKeybindingConflicts::CheckKeybindingConflicts` - normalised
-//!   key-expression overlap detection (chord-aware, modifier aliasing).
+//! ## What it refuses
 //!
-//! When-clause parsing/evaluation and key normalisation live in
-//! `Environment::Utility::WhenClause`; context-aware resolution is the
-//! `keybinding:resolve` wire method (the context-key snapshot comes from
-//! the renderer).
-//!
-//! Errors propagate as `Result<Value, String>` for direct frontend
-//! display.
-//!
-//! VS Code reference:
-//! `vs/workbench/services/keybinding/browser/keybindingService.ts`,
-//! `vs/platform/keybinding/common/keybindingResolver.ts`.
-//!
-//! ## Planned Work
-//!
-//! - Localization, custom schemes (vim/emacs/sublime)
-//! - Keybinding recording, per-profile keybindings, export/import
-//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   command.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

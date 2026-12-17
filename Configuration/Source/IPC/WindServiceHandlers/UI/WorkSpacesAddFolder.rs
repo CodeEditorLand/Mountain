@@ -1,4 +1,16 @@
-//! Wire method: `workspaces:addFolder`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesAddFolder
+//!
+//! ## What this is
+//!
+//! Wire method `workspaces:addFolder`: appends a folder built from argument 0
+//! (URI) and argument 1 (name) at the next index and notifies through
+//! `UpdateWorkSpaceFoldersAndNotify`.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: `"workspaces:addFolder requires uri as first
+//!   argument"`; invalid URI: `"workspaces:addFolder invalid URI: …"`; DTO
+//!   construction failure is ignored.
 
 use std::sync::Arc;
 

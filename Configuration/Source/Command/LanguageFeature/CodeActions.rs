@@ -1,6 +1,14 @@
-//! # LanguageFeature - Code Actions
+//! # Mountain::Command::LanguageFeature::CodeActions
 //!
-//! Provides code actions (quick fixes and refactorings) for a code range
+//! ## What this is
+//!
+//! Code-actions implementation for the command wrapper: validates the request,
+//! parses the URI and invokes `ProvideCodeActions` with the raw
+//! range-or-selection and context values.
+//!
+//! ## What it refuses
+//!
+//! - Invalid requests or URI parse failures: error strings.
 
 use CommonLibrary::{Error::Common, LanguageFeature::Registry::Trait as _};
 use serde_json::Value;

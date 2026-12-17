@@ -1,6 +1,13 @@
-//! # LanguageFeature - Document Highlights
+//! # Mountain::Command::LanguageFeature::Highlights
 //!
-//! Finds symbol occurrences (document highlights) in a document
+//! ## What this is
+//!
+//! Document-highlights implementation for the command wrapper: validates the
+//! request, parses the URI and position and invokes `ProvideDocumentHighlights`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid requests, URI or position parse failures: error strings.
 
 use CommonLibrary::{
 	Error::Common,

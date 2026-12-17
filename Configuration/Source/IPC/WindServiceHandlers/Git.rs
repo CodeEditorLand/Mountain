@@ -1,31 +1,19 @@
-//! # Local Git subprocess handlers
+//! # Mountain::IPC::WindServiceHandlers::Git: local Git handlers
 //!
-//! Mirrors stock VS Code's `ILocalGitService` API
-//! (`src/vs/platform/git/common/localGitService.ts`) plus two
-//! Land-specific extensions: `HandleExec` for arbitrary argv
-//! (used by the Git extension) and `HandleIsAvailable` for
-//! synchronous feature detection.
+//! ## What this is
 //!
-//! Cancellation discipline: every long-running entry point
-//! takes an `operationID`; the spawned PID is registered in
-//! `Shared::RunningProcesses` for the duration of the run.
-//! `HandleCancel(operationID)` looks the PID up and
-//! SIGTERMs / `taskkill`s it so the renderer can fire cancel
-//! from a different `tauri::invoke` than the one that started
-//! the operation.
+//! Local Git subprocess handlers mirroring stock VS Code's `ILocalGitService`
+//! plus `HandleExec` (arbitrary argv) and `HandleIsAvailable` (cached probe);
+//! long-running entry points take an `operationID`, register the spawned PID in
+//! `Shared::RunningProcesses` and `HandleCancel` SIGTERMs/`taskkill`s it. It
+//! declares `HandleCancel`, `HandleCheckout`, `HandleClone`, `HandleExec`,
+//! `HandleFetch`, `HandleIsAvailable`, `HandlePull`, `HandleRevListCount`,
+//! `HandleRevParse`, `Router` and private `Shared`.
 //!
-//! Layout (one export per file, file name = identity):
-//! - `HandleExec::HandleExec` - arbitrary argv (object or positional shape).
-//! - `HandleClone::HandleClone`, `HandlePull::HandlePull`,
-//!   `HandleCheckout::HandleCheckout`, `HandleRevParse::HandleRevParse`,
-//!   `HandleFetch::HandleFetch`, `HandleRevListCount::HandleRevListCount` -
-//!   curated `git` operations.
-//! - `HandleCancel::HandleCancel` - SIGTERM / taskkill by op id.
-//! - `HandleIsAvailable::HandleIsAvailable` - cached `git --version` probe.
+//! ## What it refuses
 //!
-//! `Shared` (private) - `RunGit`, the process registry,
-//! and small parsers.
-//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   operation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,9 +1,16 @@
-//! # Shim domain module for CreateEffectForRequest
+//! # Mountain::Track::Effect::CreateEffectForRequest::Shim
 //!
-//! Gets first crack at EVERY gRPC method before any other domain module.
-//! Gated behind `TierShim` (default: `None` — zero overhead).
-//! When the shim is active and SwallowMap matches, the method is
-//! swallowed here; otherwise falls through to the rest of the Try! chain.
+//! ## What this is
+//!
+//! Shim domain module getting first crack at every gRPC method before other
+//! domains, gated behind `TierShim` (default `None`); when active and
+//! `SwallowMap` matches it returns a null-ack effect, and it declares
+//! `DECLINING = true` so `None` means "not mine" rather than a missing handler.
+//!
+//! ## What it refuses
+//!
+//! - Methods not in the swallow map: returns `None` and falls through the
+//!   `Try!` chain.
 
 use serde_json::Value;
 use tauri::Runtime;

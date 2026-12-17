@@ -1,4 +1,13 @@
-//! Rename a file or directory, creating any missing target parents first.
+//! # Mountain::RPC::CocoonService::FileSystem::RenameFile
+//!
+//! ## What this is
+//!
+//! Renames a file or directory, creating any missing target parents first.
+//!
+//! ## What it refuses
+//!
+//! - Missing source/target URI: `Status::invalid_argument`; directory or rename
+//!   failures: `Status::internal` with `"rename_file: …"`.
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, RenameFileRequest};
 

@@ -1,5 +1,16 @@
-//! Forward a selection-ranges request (multiple positions per call) to
-//! the registered provider.
+//! # Mountain::RPC::CocoonService::Provider::ProvideSelectionRanges
+//!
+//! ## What this is
+//!
+//! Forwards a selection-ranges request (multiple positions per call) to the
+//! registered provider via the cancellable `ProvideSelectionRanges` run,
+//! mapping protobuf positions to `Position::Struct`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; provider errors:
+//!   `Status::internal` with `"Selection ranges failed: …"`; cancellation returns
+//!   an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};

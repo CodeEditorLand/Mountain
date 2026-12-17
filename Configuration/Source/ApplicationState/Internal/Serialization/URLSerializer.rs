@@ -1,29 +1,13 @@
-//! # URLSerializer Module (Internal)
+//! # Mountain::ApplicationState::Internal::Serialization::URLSerializer
 //!
-//! ## RESPONSIBILITIES
-//! Serializes URL objects to JSON strings for data transfer and storage.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! URLSerializer is part of the **Internal::Serialization** module,
-//! providing URL serialization utilities.
+//! Serde helper that serialises a `url::Url` to its JSON string representation
+//! for data transfer and storage.
 //!
-//! ## KEY COMPONENTS
-//! - SerializeURL: Function to serialize URL to JSON value
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Returns serde_json::Value for the URL string representation
-//!
-//! ## LOGGING
-//! Operations are logged at appropriate levels (debug).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Efficient serialization
-//! - Minimal overhead
-//!
-//! ## TODO
-//! - [ ] Add URL validation before serialization
-//! - [ ] Implement custom serialization formats
-//! - [ ] Add performance metrics
+//! - Nothing at this level: serialiser errors propagate unchanged.
 
 use serde::Serializer;
 use url::Url;

@@ -1,4 +1,14 @@
-//! Keybinding command router.
+//! # Mountain::IPC::WindServiceHandlers::Keybinding::Router
+//!
+//! ## What this is
+//!
+//! Keybinding command router: dispatches `keybinding:add`, `:remove`, `:lookup`,
+//! `:getAll`, `:resolve` and `:evaluateWhen` via `Backplane::Routes!` on the
+//! `"keybinding"` log channel.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use std::sync::Arc;
 

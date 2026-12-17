@@ -1,14 +1,14 @@
-//! # RPCModelContentChangeDTO
+//! # Mountain::ApplicationState::DTO::RPCModelContentChangeDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for text document changes
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to apply delta changes to documents
-//! - Compatible with VS Code's LSP RPC protocol
+//! ## What this is
 //!
-//! # FIELDS
-//! - Range: The range of text to replace
-//! - Text: The new text to insert
+//! Data transfer object for a single text-document change (`Range`, `Text`),
+//! camelCase-serialised for the LSP RPC protocol, with `New`, `IsDeletion`,
+//! `IsInsertion` and `IsReplacement` helpers.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::Deserialize;
 
