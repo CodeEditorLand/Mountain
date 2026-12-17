@@ -915,7 +915,7 @@ async fn ApplyEditsToDisk(
 			.and_then(Value::as_u64)
 			.unwrap_or(StartChar as u64) as usize;
 
-		let NewText = M!(Texted(Edit, "newText", "")).to_string();
+		let NewText = M!(Edit |> Key("newText") |> Texted |> Or("") |> Genic);
 
 		let StartOffset =
 			LinePosToOffset(&LineOffsets, &Original, StartLine, StartChar);

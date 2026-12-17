@@ -154,7 +154,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			env::var("SHELL").unwrap_or_else(|_| "sh".to_string())
 		};
 
-		let Name = M!(Texted(OptionsValue, "name", "terminal")).to_string();
+		let Name = M!(OptionsValue |> Key("name") |> Texted |> Or("terminal") |> Genic);
 
 		dev_log!(
 			"terminal",
