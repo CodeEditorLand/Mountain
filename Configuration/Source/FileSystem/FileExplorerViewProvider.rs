@@ -250,12 +250,12 @@ impl TreeView::Provider::Trait for Struct {
 
 		Ok(Entries
 			.into_iter()
-			.map(|(Name, FileType)| {
+			.filter_map(|(Name, FileType)| {
 				let FullPath = PathToRead.join(&Name);
 
-				let URI = Url::from_file_path(FullPath).unwrap();
+				let URI = Url::from_file_path(FullPath).ok()?;
 
-				self.CreateTreeItemDTO(&Name, &URI, FileType)
+				Some(self.CreateTreeItemDTO(&Name, &URI, FileType))
 			})
 			.collect())
 	}
