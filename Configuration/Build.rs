@@ -33,6 +33,7 @@
 
 use std::{collections::BTreeSet, fs::read_to_string};
 
+use Backplane::Build;
 use bbtree::unsync::BBTreeMap;
 
 #[macro_use]
@@ -63,10 +64,10 @@ struct Package {
 // also be safe when a caller feeds it a literal directly.
 // ===========================================================================
 
-fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
+fn EmitEditorModel(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+	Directives.Watch(&Knowledge.to_string_lossy());
 
 	let Plans = Store::Plan::Read(Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -104,7 +105,9 @@ fn EmitEditorModel() -> Result<(), Box<dyn std::error::Error>> {
 // break it.
 // ===========================================================================
 
-fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
+fn VerifyProtocolAuthority(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
 	let Local = std::path::Path::new("Proto/Vine.proto");
 
 	let Owner = std::path::Path::new("../Vine/Proto/Vine.proto");
@@ -113,9 +116,9 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 		true => {},
 
 		false => {
-			println!(
-				"cargo:warning=Vine is not checked out beside Mountain; \
-				 `Proto/Vine.proto` was not verified against its owner"
+			Directives.Warn(
+				"Vine is not checked out beside Mountain; `Proto/Vine.proto` \
+				 was not verified against its owner",
 			);
 
 			return Ok(());
@@ -126,7 +129,7 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 		true => {
 			// The authoritative schema is a rebuild input: a change to Vine's
 			// copy must re-run the comparison, not wait for another trigger.
-			println!("cargo:rerun-if-changed=../Vine/Proto/Vine.proto");
+			Directives.Watch("../Vine/Proto/Vine.proto");
 
 			Ok(())
 		},
@@ -140,16 +143,9 @@ fn VerifyProtocolAuthority() -> Result<(), Box<dyn std::error::Error>> {
 	}
 }
 
-fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
-	println!(
-		"cargo:rerun-if-changed=Configuration/Source/Track/Effect/\
-		 CreateEffectForRequest.rs"
-	);
-
-	println!(
-		"cargo:rerun-if-changed=Configuration/Source/Track/Effect/\
-		 CreateEffectForRequest"
-	);
+fn EmitTrackModel(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+	Directives.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest.rs");
+	Directives.Watch("Configuration/Source/Track/Effect/CreateEffectForRequest");
 
 	let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")?;
 
@@ -162,7 +158,7 @@ fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
 	// reads a file it does not declare is a stale model waiting for a rebuild
 	// that never comes.
 	for Each in &Model.Input {
-		Store::Emit::Rerun(Each);
+		Directives.Watch(Each);
 	}
 
 	// Rewrite only when the bytes change: touching the file forces every
@@ -173,10 +169,12 @@ fn EmitTrackModel() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
+fn EmitCommandRegistry(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+	Directives.Watch(&Knowledge.to_string_lossy());
 
 	let Rows = if Knowledge.is_file() {
 		Store::Command::Read(Knowledge)
@@ -194,12 +192,12 @@ fn EmitCommandRegistry() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
+fn EmitCfgFlags(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	// cfg comes from the rails in Knowledge.redb, read read-only (SingleWriter
 	// mode).
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+	Directives.Watch(&Knowledge.to_string_lossy());
 
 	if !Knowledge.is_file() {
 		return Ok(());
@@ -244,15 +242,22 @@ fn EmitCfgFlags() -> Result<(), Box<dyn std::error::Error>> {
 		Vec::new(),
 	);
 
-	print!("{}", Store::Query::Cfg::Fn(&Database, Input));
+	let CfgText = Store::Query::Cfg::Fn(&Database, Input);
+
+	let CfgDirectives = Build::Parse(&CfgText)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Directives.Merge(&CfgDirectives);
 
 	Ok(())
 }
 
-fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
+fn EmitRouteRegistration(
+	Directives:&mut Build,
+) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+	Directives.Watch(&Knowledge.to_string_lossy());
 
 	let mut Rows = Vec::new();
 
@@ -297,10 +302,10 @@ fn EmitRouteRegistration() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-fn EmitTerminals() -> Result<(), Box<dyn std::error::Error>> {
+fn EmitTerminals(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	Store::Emit::Rerun(&Knowledge.to_string_lossy());
+	Directives.Watch(&Knowledge.to_string_lossy());
 
 	let Rows = if Knowledge.is_file() {
 		Store::Terminal::Read(Knowledge)
@@ -348,32 +353,32 @@ fn VerifyNotice() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	let (Environment, Discovered) = ResolveEnvironment();
+	let mut Directives = Build::New();
 
-	PrewarmEnvironment(&Environment, &Discovered)?;
+	let (Environment, Discovered) = ResolveEnvironment(&mut Directives);
 
-	EmitEditorModel()?;
+	PrewarmEnvironment(&mut Directives, &Environment, &Discovered)?;
 
-	EmitTrackModel()?;
+	EmitEditorModel(&mut Directives)?;
 
-	EmitCfgFlags()?;
+	EmitTrackModel(&mut Directives)?;
 
-	EmitCommandRegistry()?;
+	EmitCfgFlags(&mut Directives)?;
 
-	EmitRouteRegistration()?;
+	EmitCommandRegistry(&mut Directives)?;
 
-	EmitTerminals()?;
+	EmitRouteRegistration(&mut Directives)?;
 
-	VerifyProtocolAuthority()?;
+	EmitTerminals(&mut Directives)?;
+
+	VerifyProtocolAuthority(&mut Directives)?;
 
 	VerifyNotice()?;
 
 	if !tauri_build::is_dev() {
-		println!("cargo:rerun-if-changed=Cargo.toml");
-
-		println!("cargo:rerun-if-changed=tauri.conf.json");
-
-		println!("cargo:rerun-if-changed=tauri.conf.json5");
+		Directives.Watch("Cargo.toml");
+		Directives.Watch("tauri.conf.json");
+		Directives.Watch("tauri.conf.json5");
 
 		let Version =
 			toml::from_str::<Manifest>(&read_to_string("Cargo.toml")?)?
@@ -604,16 +609,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		std::fs::write(File, String::from_utf8(Serializer.into_inner())?)?;
 
-		println!("cargo:rustc-env=CARGO_PKG_VERSION={}", Version);
+		Directives.Set("CARGO_PKG_VERSION", &Version);
 	}
 
-	println!("cargo:rerun-if-changed=Proto/Vine.proto");
+	Directives.Watch("Proto/Vine.proto");
 
-	PropagateTierGating(&Environment);
+	PropagateTierGating(&mut Directives, &Environment);
 
-	PropagateProfileSentinel(&Environment);
+	PropagateProfileSentinel(&mut Directives, &Environment);
 
-	PropagatePostHogSentinel(&Environment);
+	PropagatePostHogSentinel(&mut Directives, &Environment);
+
+	Directives.Validate()?;
+
+	for Line in Directives.Lines() {
+		println!("{Line}");
+	}
 
 	// Ensure extensions.manifest.json exists before tauri_build::build()
 	// validates resource paths. Rest derives the manifest (`Rest server`
@@ -671,7 +682,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // `Active profile=unknown` because it ran `std::env::var` at runtime.
 // ===========================================================================
 
-fn PropagateProfileSentinel(Environment:&BBTreeMap<String, String>) {
+fn PropagateProfileSentinel(
+	Directives:&mut Build,
+	Environment:&BBTreeMap<String, String>,
+) {
 	let Get = |Key:&str| M!(Environment.get(Key).cloned() |> Default);
 
 	let Browser = Get("Browser");
@@ -689,7 +703,7 @@ fn PropagateProfileSentinel(Environment:&BBTreeMap<String, String>) {
 	for Key in
 		["Browser", "Mountain", "Electron", "Bundle", "Compiler", "Profile"]
 	{
-		println!("cargo:rerun-if-env-changed={Key}");
+		Directives.Watch_Env(Key);
 	}
 
 	let Named = match Environment.get("Profile") {
@@ -725,13 +739,10 @@ fn PropagateProfileSentinel(Environment:&BBTreeMap<String, String>) {
 	let CompilerLabel =
 		if Compiler.is_empty() { "default" } else { Compiler.as_str() };
 
-	println!("cargo:rustc-env=Profile={Named}");
-
-	println!("cargo:rustc-env=Pack={Workbench}");
-
-	println!("cargo:rustc-env=Bundle={Bundle}");
-
-	println!("cargo:rustc-env=Compiler={CompilerLabel}");
+	Directives.Set("Profile", &Named);
+	Directives.Set("Pack", Workbench);
+	Directives.Set("Bundle", &Bundle);
+	Directives.Set("Compiler", CompilerLabel);
 }
 
 // ===========================================================================
@@ -742,7 +753,10 @@ fn PropagateProfileSentinel(Environment:&BBTreeMap<String, String>) {
 // source of truth across every build profile without a hardcoded const.
 // ===========================================================================
 
-fn PropagatePostHogSentinel(Environment:&BBTreeMap<String, String>) {
+fn PropagatePostHogSentinel(
+	Directives:&mut Build,
+	Environment:&BBTreeMap<String, String>,
+) {
 	let Get = |Key:&str, Default:&str| {
 		Environment.get(Key).cloned().unwrap_or_else(|| Default.to_string())
 	};
@@ -763,21 +777,14 @@ fn PropagatePostHogSentinel(Environment:&BBTreeMap<String, String>) {
 
 	let TraceFilter = Get("Trace", "all");
 
-	println!("cargo:rustc-env=Authorize={Key}");
-
-	println!("cargo:rustc-env=Beam={Host}");
-
-	println!("cargo:rustc-env=Report={Enabled}");
-
-	println!("cargo:rustc-env=Brand={DistinctID}");
-
-	println!("cargo:rustc-env=Pipe={Pipe}");
-
-	println!("cargo:rustc-env=Emit={Emit}");
-
-	println!("cargo:rustc-env=Capture={TelemetryCapture}");
-
-	println!("cargo:rustc-env=Trace={TraceFilter}");
+	Directives.Set("Authorize", &Key);
+	Directives.Set("Beam", &Host);
+	Directives.Set("Report", &Enabled);
+	Directives.Set("Brand", &DistinctID);
+	Directives.Set("Pipe", &Pipe);
+	Directives.Set("Emit", &Emit);
+	Directives.Set("Capture", &TelemetryCapture);
+	Directives.Set("Trace", &TraceFilter);
 }
 
 // ===========================================================================
@@ -794,23 +801,25 @@ fn PropagatePostHogSentinel(Environment:&BBTreeMap<String, String>) {
 // for the full build-time propagation workflow.
 // ===========================================================================
 
-fn PropagateTierGating(Environment:&BBTreeMap<String, String>) {
+fn PropagateTierGating(
+	Directives:&mut Build,
+	Environment:&BBTreeMap<String, String>,
+) {
 	// Emit compile-time defaults for every discovered Tier* key FIRST so
 	// `env!("Tier...")` always resolves, even when a key is absent from the
 	// active files. Values from the resolved environment are emitted after and
 	// override (Cargo honours the last `rustc-env` for a key).
-	EmitTierDefaults();
+	EmitTierDefaults(Directives);
 
-	EmitTierFeatures(Environment);
+	EmitTierFeatures(Directives, Environment);
 
 	for (Key, Value) in Environment {
 		if !Key.starts_with("Tier") {
 			continue;
 		}
 
-		println!("cargo:rustc-env={}={}", Key, Value);
-
-		println!("cargo:rerun-if-env-changed={}", Key);
+		Directives.Set(Key, Value);
+		Directives.Watch_Env(Key);
 	}
 
 	let TierExtensionHost = Environment
@@ -819,7 +828,7 @@ fn PropagateTierGating(Environment:&BBTreeMap<String, String>) {
 		.unwrap_or_else(|| String::from("Process"));
 
 	if TierExtensionHost == "WebWorker" {
-		println!("cargo:rustc-cfg=no_node_host");
+		Directives.Flag("no_node_host");
 	}
 }
 
@@ -920,7 +929,9 @@ fn Unquote(Value:&str) -> String {
 /// Keys are discovered from the files and the caller - adding a `Tier*`,
 /// `Product*` or sentinel key to an overlay is enough for this script to
 /// propagate it.
-fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
+fn ResolveEnvironment(
+	Directives:&mut Build,
+) -> (BBTreeMap<String, String>, BTreeSet<String>) {
 	let mut Resolved:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Discovered:BTreeSet<String> = BTreeSet::new();
@@ -939,7 +950,7 @@ fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
 		if At.is_file() {
 			ReadEnvFile(&At, &mut Resolved, &mut Discovered);
 
-			println!("cargo:rerun-if-changed={}", At.display());
+			Directives.Watch(&At.display().to_string());
 
 			break;
 		}
@@ -953,7 +964,7 @@ fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
 		if At.is_file() {
 			ReadEnvFile(&At, &mut Resolved, &mut Discovered);
 
-			println!("cargo:rerun-if-changed={}", At.display());
+			Directives.Watch(&At.display().to_string());
 		}
 	}
 
@@ -973,7 +984,7 @@ fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
 			if At.is_file() {
 				ReadEnvFile(&At, &mut Resolved, &mut Discovered);
 
-				println!("cargo:rerun-if-changed={}", At.display());
+				Directives.Watch(&At.display().to_string());
 
 				break;
 			}
@@ -985,7 +996,7 @@ fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
 			if At.is_file() {
 				ReadEnvFile(&At, &mut Resolved, &mut Discovered);
 
-				println!("cargo:rerun-if-changed={}", At.display());
+				Directives.Watch(&At.display().to_string());
 			}
 		}
 	}
@@ -1003,7 +1014,7 @@ fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
 
 			let At = Entry.path();
 
-			println!("cargo:rerun-if-changed={}", At.display());
+			Directives.Watch(&At.display().to_string());
 		}
 	}
 
@@ -1021,6 +1032,7 @@ fn ResolveEnvironment() -> (BBTreeMap<String, String>, BTreeSet<String>) {
 /// the generated `Environment::Get`/`Environment::Resolve` without a hardcoded
 /// key list.
 fn PrewarmEnvironment(
+	Directives:&mut Build,
 	Environment:&BBTreeMap<String, String>,
 
 	Discovered:&BTreeSet<String>,
@@ -1029,9 +1041,8 @@ fn PrewarmEnvironment(
 
 	for Key in Discovered {
 		if let Some(Value) = Environment.get(Key) {
-			println!("cargo:rustc-env={}={}", Key, Value);
-
-			println!("cargo:rerun-if-env-changed={}", Key);
+			Directives.Set(Key, Value);
+			Directives.Watch_Env(Key);
 
 			Rows.push((Key.clone(), Value.clone()));
 		}
@@ -1043,9 +1054,8 @@ fn PrewarmEnvironment(
 			|| Key.starts_with("Network");
 
 		if Named && !Discovered.contains(Key) {
-			println!("cargo:rustc-env={}={}", Key, Value);
-
-			println!("cargo:rerun-if-env-changed={}", Key);
+			Directives.Set(Key, Value);
+			Directives.Watch_Env(Key);
 
 			Rows.push((Key.clone(), Value.clone()));
 		}
@@ -1082,7 +1092,7 @@ fn PrewarmEnvironment(
 /// Emit compile-time defaults for every `Tier*` key declared in any
 /// `.env.Land*` file at the Land root. The keys are discovered from the
 /// files, so a new tier is carried without editing a list here.
-fn EmitTierDefaults() {
+fn EmitTierDefaults(Directives:&mut Build) {
 	let mut Defaults:BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Root) = LandRoot() {
@@ -1129,7 +1139,7 @@ fn EmitTierDefaults() {
 	}
 
 	for (Key, Value) in Defaults {
-		println!("cargo:rustc-env={}={}", Key, Value);
+		Directives.Set(&Key, &Value);
 	}
 }
 
@@ -1143,7 +1153,10 @@ fn EmitTierDefaults() {
 /// key without its `Tier` prefix (`TierTerminal` → `Terminal`), and a
 /// non-baseline value may name a whole-key feature
 /// (`TierSchemeAssetsFileSystem`).
-fn EmitTierFeatures(Environment:&BBTreeMap<String, String>) {
+fn EmitTierFeatures(
+	Directives:&mut Build,
+	Environment:&BBTreeMap<String, String>,
+) {
 	let Declared = DeclaredFeatures();
 
 	for (Key, Value) in Environment {
@@ -1178,11 +1191,11 @@ fn EmitTierFeatures(Environment:&BBTreeMap<String, String>) {
 		);
 
 		if Routed && Declared.contains(Base) {
-			println!("cargo:rustc-cfg=feature=\"{}\"", Base);
+			Directives.Value("feature", Base);
 		}
 
 		if Declared.contains(&Exact) {
-			println!("cargo:rustc-cfg=feature=\"{}\"", Exact);
+			Directives.Value("feature", &Exact);
 		}
 	}
 }
