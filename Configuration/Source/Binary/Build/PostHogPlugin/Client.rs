@@ -12,4 +12,4 @@
 
 use std::sync::OnceLock;
 
-pub(crate) static CLIENT:OnceLock<posthog_rs::Client> = OnceLock::new();
+pub(crate) static Instance:OnceLock<posthog_rs::Client> = OnceLock::new();

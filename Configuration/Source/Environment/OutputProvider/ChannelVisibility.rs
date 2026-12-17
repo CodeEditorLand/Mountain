@@ -182,7 +182,7 @@ mod Test {
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	fn ChannelState(Visible:bool) -> ChannelsState {
 		let Channels = std::sync::Arc::new(BBTreeMap::new());
@@ -224,7 +224,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(BOUND, Receiver)
+		let Emitted = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("reveal held OutputChannels across emit")
 			.expect("reveal thread panicked");
@@ -258,7 +258,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(BOUND, Receiver)
+		let Emitted = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("close held OutputChannels across emit")
 			.expect("close thread panicked");

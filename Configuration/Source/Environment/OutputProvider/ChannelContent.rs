@@ -130,9 +130,9 @@ where
 			// Enforce total buffer size limit of 10MB per channel to
 			// prevent unbounded memory growth from excessive output
 			// accumulation.
-			const MAX_BUFFER_SIZE:usize = 10 * 1_048_576;
+			const MaxBufferSize:usize = 10 * 1_048_576;
 
-			if ChannelState.Buffer.len() + Value.len() > MAX_BUFFER_SIZE {
+			if ChannelState.Buffer.len() + Value.len() > MaxBufferSize {
 				// Trim from beginning to make room for new content.
 				// Keep 1MB headroom to avoid frequent reallocation.
 				let TrimSize:usize = Value.len() + 1_048_576;
@@ -255,7 +255,7 @@ mod Test {
 
 	/// A helper that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	fn ChannelState(Buffer:&str) -> ChannelsState {
 		let Channels = std::sync::Arc::new(BBTreeMap::new());
@@ -300,7 +300,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(BOUND, Receiver)
+		let Emitted = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("append held OutputChannels across emit")
 			.expect("append thread panicked");
@@ -339,7 +339,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(BOUND, Receiver)
+		let Emitted = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("replace held OutputChannels across emit")
 			.expect("replace thread panicked");
@@ -374,7 +374,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(BOUND, Receiver)
+		let Emitted = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("clear held OutputChannels across emit")
 			.expect("clear thread panicked");

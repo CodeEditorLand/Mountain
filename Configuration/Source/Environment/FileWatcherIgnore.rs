@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 /// component list (case-sensitive) suppresses the event. Tuned
 /// against the segments most likely to host high-frequency build
 /// churn without containing user-edited source.
-const DEFAULT_IGNORE_SEGMENTS:&[&str] = &[
+const DefaultIgnoreSegments:&[&str] = &[
 	// Rust (Land's crates set `target-dir = "Target"`, so both
 	// casings host cargo churn; the matcher is case-sensitive)
 	"target",
@@ -52,9 +52,9 @@ const DEFAULT_IGNORE_SEGMENTS:&[&str] = &[
 /// Lazily-resolved active ignore list. `WatchIgnore` overrides
 /// the default; an empty string disables filtering entirely.
 fn IgnoreSegments() -> &'static Vec<String> {
-	static CACHE:OnceLock<Vec<String>> = OnceLock::new();
+	static Cache:OnceLock<Vec<String>> = OnceLock::new();
 
-	CACHE.get_or_init(|| {
+	Cache.get_or_init(|| {
 		match std::env::var("WatchIgnore") {
 			Ok(Raw) if Raw.is_empty() => Vec::new(),
 			Ok(Raw) => {
@@ -64,7 +64,7 @@ fn IgnoreSegments() -> &'static Vec<String> {
 					.collect()
 			},
 			Err(_) => {
-				DEFAULT_IGNORE_SEGMENTS
+				DefaultIgnoreSegments
 					.iter()
 					.map(|S| (*S).to_string())
 					.collect()

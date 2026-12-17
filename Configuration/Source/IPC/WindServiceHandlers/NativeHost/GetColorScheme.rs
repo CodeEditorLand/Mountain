@@ -5,8 +5,8 @@
 //! Wire method `nativeHost:getColorScheme`: returns `{dark, highContrast}` —
 //! dark via macOS `AppleInterfaceStyle`, Windows `AppsUseLightTheme`, or a
 //! Linux ladder (GTK color-scheme, GTK theme, `KDE_COLOR_SCHEME`, xfconf),
-//! cached in `DARK_MODE_CACHE`; high-contrast via Windows registry or GNOME a11y.
-//! `DARK_MODE_CACHE`/`detect_dark_mode` live here because `Fn` alone reads them.
+//! cached in `DarkModeCache`; high-contrast via Windows registry or GNOME a11y.
+//! `DarkModeCache`/`detect_dark_mode` live here because `Fn` alone reads them.
 //!
 //! ## What it refuses
 //!
@@ -22,10 +22,10 @@ use serde_json::{Value, json};
 // on window focus; caching turns the second+ call into a sub-microsecond read.
 // If the user switches dark/light mode while editing, they are expected to
 // restart the editor (same behaviour as stock VS Code on Electron).
-static DARK_MODE_CACHE:OnceLock<bool> = OnceLock::new();
+static DarkModeCache:OnceLock<bool> = OnceLock::new();
 
 pub async fn Fn() -> Result<Value, String> {
-	let Dark = *DARK_MODE_CACHE.get_or_init(detect_dark_mode);
+	let Dark = *DarkModeCache.get_or_init(detect_dark_mode);
 
 	let HighContrast = {
 		#[cfg(target_os = "windows")]

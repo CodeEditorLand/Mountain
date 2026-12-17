@@ -11,7 +11,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub(crate) static ROOT:std::sync::OnceLock<String> = std::sync::OnceLock::new();
+pub(crate) static Root:std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 pub mod Get;
 

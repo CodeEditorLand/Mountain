@@ -102,7 +102,7 @@ mod Test {
 
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	fn Stats() -> Arc<Mutex<PerformanceStats>> {
 		Arc::new(Mutex::new(PerformanceStats {
@@ -145,7 +145,7 @@ mod Test {
 			let _ = Sender.send(());
 		});
 
-		tokio::time::timeout(BOUND, Receiver)
+		tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("performance tick held performance_stats across emit")
 			.expect("performance tick thread panicked");

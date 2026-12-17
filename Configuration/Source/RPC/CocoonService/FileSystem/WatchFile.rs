@@ -4,7 +4,7 @@
 //!
 //! gRPC endpoint `watch_file`: registers a recursive watcher for the URI's path
 //! (handle `grpc-watch-<seq>`, no pattern filter — Cocoon applies its own glob
-//! matching) via `FileWatcherProvider::RegisterWatcher`; `WATCH_SEQ` lives here
+//! matching) via `FileWatcherProvider::RegisterWatcher`; `WatchSequence` lives here
 //! because `Fn` alone reads it.
 //!
 //! ## What it refuses
@@ -23,7 +23,7 @@ use ::Vine::Generated::{Empty, WatchFileRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
-static WATCH_SEQ:AtomicU64 = AtomicU64::new(1);
+static WatchSequence:AtomicU64 = AtomicU64::new(1);
 
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
@@ -42,7 +42,7 @@ pub async fn Fn(
 	}
 
 	let Handle =
-		format!("grpc-watch-{}", WATCH_SEQ.fetch_add(1, Ordering::Relaxed));
+		format!("grpc-watch-{}", WatchSequence.fetch_add(1, Ordering::Relaxed));
 
 	dev_log!(
 		"filewatcher",

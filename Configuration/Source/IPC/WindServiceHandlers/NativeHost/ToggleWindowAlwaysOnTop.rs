@@ -20,9 +20,9 @@ use crate::dev_log;
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	static ALWAYS_ON_TOP:AtomicBool = AtomicBool::new(false);
+	static AlwaysOnTop:AtomicBool = AtomicBool::new(false);
 
-	let Next = !ALWAYS_ON_TOP.fetch_xor(true, Ordering::Relaxed);
+	let Next = !AlwaysOnTop.fetch_xor(true, Ordering::Relaxed);
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {

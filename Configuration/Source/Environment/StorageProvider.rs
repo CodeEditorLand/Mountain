@@ -99,17 +99,17 @@ impl StorageWriteDebouncer {
 	}
 }
 
-static GLOBAL_DEBOUNCER:OnceLock<Arc<StorageWriteDebouncer>> = OnceLock::new();
+static GlobalDebouncer:OnceLock<Arc<StorageWriteDebouncer>> = OnceLock::new();
 
-static WORKSPACE_DEBOUNCER:OnceLock<Arc<StorageWriteDebouncer>> =
+static WorkspaceDebouncer:OnceLock<Arc<StorageWriteDebouncer>> =
 	OnceLock::new();
 
 fn GetGlobalDebouncer() -> Arc<StorageWriteDebouncer> {
-	GLOBAL_DEBOUNCER.get_or_init(StorageWriteDebouncer::new).clone()
+	GlobalDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
 fn GetWorkSpaceDebouncer() -> Arc<StorageWriteDebouncer> {
-	WORKSPACE_DEBOUNCER.get_or_init(StorageWriteDebouncer::new).clone()
+	WorkspaceDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
 /// Immediately flush any pending write for both global and workspace storage

@@ -23,7 +23,7 @@ const CocoonSideCarIdentifier:&str = "cocoon-main";
 /// Timeout for fire-and-forget `$deltaExtensions` notifications; long
 /// enough to survive a busy Cocoon but short enough that install
 /// feedback isn't blocked on a stalled extension host.
-const COCOON_DELTA_TIMEOUT_MS:u64 = 10_000;
+const CocoonDeltaTimeoutMilliseconds:u64 = 10_000;
 
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 	tokio::spawn(async move {
@@ -36,7 +36,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 			&CocoonSideCarIdentifier.to_string(),
 			"$deltaExtensions".to_string(),
 			Parameters,
-			COCOON_DELTA_TIMEOUT_MS,
+			CocoonDeltaTimeoutMilliseconds,
 		)
 		.await
 		{
@@ -70,7 +70,7 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 				&CocoonSideCarIdentifier.to_string(),
 				"$activateByEvent".to_string(),
 				ActivationParameters,
-				COCOON_DELTA_TIMEOUT_MS,
+				CocoonDeltaTimeoutMilliseconds,
 			)
 			.await
 			{

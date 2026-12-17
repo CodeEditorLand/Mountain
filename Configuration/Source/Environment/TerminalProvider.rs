@@ -56,18 +56,18 @@ use crate::{
 // `localPty:createProcess` while Sky's bundle is still parsing for ~1500 ms.
 // Without buffering, those bytes vanish and the user sees an empty pane
 // until they type something to coax fresh output. We buffer up to
-// `MAX_BUFFERED_BYTES` per terminal and replay on `sky:replay-events`.
+// `MaxBufferedBytes` per terminal and replay on `sky:replay-events`.
 // The buffer is bounded; on overflow we drop oldest bytes (keep the most
 // recent suffix). 64 KB is enough for ~600 lines of typical zsh/bash
 // startup; tail-cropping preserves the prompt the user actually needs to
 // see.
-const MAX_BUFFERED_BYTES:usize = 64 * 1024;
+const MaxBufferedBytes:usize = 64 * 1024;
 
-static TERMINAL_OUTPUT_BUFFER:OnceLock<BBTreeMap<u64, Vec<u8>>> =
+static OutputBuffer:OnceLock<BBTreeMap<u64, Vec<u8>>> =
 	OnceLock::new();
 
 fn TerminalOutputBuffer() -> &'static BBTreeMap<u64, Vec<u8>> {
-	TERMINAL_OUTPUT_BUFFER.get_or_init(BBTreeMap::new)
+	OutputBuffer.get_or_init(BBTreeMap::new)
 }
 
 pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
@@ -76,10 +76,10 @@ pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
 	let _ = Map.update_or_insert(TerminalID, Vec::new(), |_, Entry, _| {
 		Entry.extend_from_slice(Bytes);
 
-		// Drop oldest if over cap. Keep the trailing MAX_BUFFERED_BYTES so
+		// Drop oldest if over cap. Keep the trailing MaxBufferedBytes so
 		// the prompt + most-recent context survive.
-		if Entry.len() > MAX_BUFFERED_BYTES {
-			let DropCount = Entry.len() - MAX_BUFFERED_BYTES;
+		if Entry.len() > MaxBufferedBytes {
+			let DropCount = Entry.len() - MaxBufferedBytes;
 
 			Entry.drain(..DropCount);
 		}

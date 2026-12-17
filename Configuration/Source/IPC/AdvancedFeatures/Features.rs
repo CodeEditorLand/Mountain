@@ -371,7 +371,7 @@ impl Struct {
 }
 
 /// Idle age, in seconds, after which a collaboration session is pruned.
-const SESSION_IDLE_TIMEOUT_SECS:u64 = 300;
+const SessionIdleTimeoutSeconds:u64 = 300;
 
 /// Prunes idle sessions, then emits `collaboration-sessions-update` with the
 /// survivors.
@@ -399,7 +399,7 @@ where
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Sessions.scan::<String, ()>(.., |Key, Session| {
-		if !(CurrentTime - Session.last_activity < SESSION_IDLE_TIMEOUT_SECS) {
+		if !(CurrentTime - Session.last_activity < SessionIdleTimeoutSeconds) {
 			Stale.push(Key.clone());
 		}
 
@@ -437,7 +437,7 @@ mod Test {
 
 	/// An emit that holds the guard across the listener blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	fn Sessions() -> Arc<BBTreeMap<String, CollaborationSession>> {
 		let Sessions = Arc::new(BBTreeMap::new());
@@ -492,7 +492,7 @@ mod Test {
 			let _ = Sender.send(Result);
 		});
 
-		let Count = tokio::time::timeout(BOUND, Receiver)
+		let Count = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect(
 				"collaboration monitor held collaboration_sessions across emit",

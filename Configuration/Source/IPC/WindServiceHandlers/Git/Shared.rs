@@ -19,9 +19,9 @@ use std::sync::OnceLock;
 use bbtree::BBTreeMap;
 
 pub(crate) fn running_processes() -> &'static BBTreeMap<String, u32> {
-	static SLOT:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
+	static Slot:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
 
-	SLOT.get_or_init(BBTreeMap::new)
+	Slot.get_or_init(BBTreeMap::new)
 }
 
 pub mod AsStringArray;

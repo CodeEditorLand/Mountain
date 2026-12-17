@@ -40,11 +40,11 @@ use crate::{
 /// Populated by `RegisterCustomEditorProvider`, consumed by
 /// `ResolveCustomEditor` to route the save/resolve RPC to the
 /// correct extension host sidecar.
-static CUSTOM_EDITOR_REGISTRY:OnceLock<BBTreeMap<String, String>> =
+static CustomEditorRegistry:OnceLock<BBTreeMap<String, String>> =
 	OnceLock::new();
 
 fn GetRegistry() -> &'static BBTreeMap<String, String> {
-	CUSTOM_EDITOR_REGISTRY.get_or_init(BBTreeMap::new)
+	CustomEditorRegistry.get_or_init(BBTreeMap::new)
 }
 
 /// Return the sidecar identifier for a registered ViewType, or

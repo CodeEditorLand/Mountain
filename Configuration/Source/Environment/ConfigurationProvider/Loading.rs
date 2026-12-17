@@ -45,7 +45,7 @@ use crate::{
 /// burst of Inspects collapses to ~1 disk read per file. TTL is
 /// short enough (250ms) that user edits to settings.json show up
 /// within a quarter-second.
-const SETTINGS_FILE_CACHE_TTL_MS:u64 = 250;
+const SettingsFileCacheTTLMilliseconds:u64 = 250;
 
 struct CachedSettingsValue {
 	StoredAt:Instant,
@@ -54,10 +54,10 @@ struct CachedSettingsValue {
 }
 
 fn SettingsFileCache() -> &'static BBTreeMap<PathBuf, CachedSettingsValue> {
-	static CACHE:OnceLock<BBTreeMap<PathBuf, CachedSettingsValue>> =
+	static Cache:OnceLock<BBTreeMap<PathBuf, CachedSettingsValue>> =
 		OnceLock::new();
 
-	CACHE.get_or_init(BBTreeMap::new)
+	Cache.get_or_init(BBTreeMap::new)
 }
 
 /// Drop every cached settings.json parse. Caller: any code path
@@ -92,7 +92,7 @@ pub(super) async fn read_and_parse_configuration_file(
 			match SettingsFileCache()
 				.read(p, |_, Entry| {
 					(Entry.StoredAt.elapsed()
-						< Duration::from_millis(SETTINGS_FILE_CACHE_TTL_MS))
+						< Duration::from_millis(SettingsFileCacheTTLMilliseconds))
 					.then(|| Entry.Parsed.clone())
 				})
 				.flatten()

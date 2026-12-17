@@ -93,9 +93,9 @@ impl WatcherState {
 
 		// One WatcherState per process - the backing notify watchers are
 		// cheap and multiplex fine, and we want a single forwarder task.
-		static GLOBAL:OnceLock<Arc<WatcherState>> = OnceLock::new();
+		static Global:OnceLock<Arc<WatcherState>> = OnceLock::new();
 
-		GLOBAL
+		Global
 			.get_or_init(|| {
 				let (tx, mut rx) = TokioMPSC::unbounded_channel::<
 					CommonLibrary::FileSystem::Watcher::Event::Struct,

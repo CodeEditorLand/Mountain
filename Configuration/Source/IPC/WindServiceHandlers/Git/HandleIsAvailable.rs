@@ -23,9 +23,9 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	// available for the process lifetime.  A `false` result is NOT cached:
 	// the first probe may run before EnhanceShellEnvironment has extended
 	// PATH, so a transient miss must not permanently disable the SCM UI.
-	static CACHE:OnceLock<bool> = OnceLock::new();
+	static Cache:OnceLock<bool> = OnceLock::new();
 
-	if CACHE.get() == Some(&true) {
+	if Cache.get() == Some(&true) {
 		return Ok(json!(true));
 	}
 
@@ -37,7 +37,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		.unwrap_or(false);
 
 	if Available {
-		let _ = CACHE.set(true);
+		let _ = Cache.set(true);
 	}
 
 	dev_log!("git", "[Git] isAvailable={}", Available);

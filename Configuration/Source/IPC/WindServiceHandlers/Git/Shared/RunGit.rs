@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Spawns `git`, registers the PID, binds the current cancellation target and
-//! awaits output under a 30 s timeout (`GIT_EXEC_TIMEOUT`), returning
+//! awaits output under a 30 s timeout (`GitExecTimeout`), returning
 //! `(exit_code, stdout, stderr)`; `-1` when signalled.
 //!
 //! ## What it refuses
@@ -24,7 +24,7 @@ use crate::dev_log;
 /// a credential prompt with no TTY, a stuck index lock, or a network mount
 /// that has gone unresponsive - releases the Mountain effect slot before
 /// the extension host's own watchdog fires.
-const GIT_EXEC_TIMEOUT:Duration = Duration::from_secs(30);
+const GitExecTimeout:Duration = Duration::from_secs(30);
 
 pub async fn Fn(
 	OperationID:&str,
@@ -80,7 +80,7 @@ pub async fn Fn(
 
 	let WaitFuture = Child.wait_with_output();
 
-	let Output = match tokio::time::timeout(GIT_EXEC_TIMEOUT, WaitFuture).await
+	let Output = match tokio::time::timeout(GitExecTimeout, WaitFuture).await
 	{
 		Ok(WaitResult) => {
 			WaitResult.map_err(|Error| {
@@ -103,12 +103,12 @@ pub async fn Fn(
 				 subprocess killed",
 				OperationID,
 				Args.join(" "),
-				GIT_EXEC_TIMEOUT.as_secs()
+				GitExecTimeout.as_secs()
 			);
 
 			return Err(format!(
 				"git exec timed out after {}s: git {}",
-				GIT_EXEC_TIMEOUT.as_secs(),
+				GitExecTimeout.as_secs(),
 				Args.join(" ")
 			));
 		},

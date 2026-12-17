@@ -4,8 +4,8 @@
 //!
 //! Machine-stable 256-bit key derivation: `SHA-256("Land-Encryption-v1" ++
 //! machine_id)` from the macOS `IOPlatformUUID`, Linux `/etc/machine-id` (then
-//! dbus), or Windows `MachineGuid`, cached in `DERIVED_KEY`;
-//! `DERIVED_KEY`/`ComputeKey`/`ReadMachineID` live here because `Fn` alone reads
+//! dbus), or Windows `MachineGuid`, cached in `DerivedKey`;
+//! `DerivedKey`/`ComputeKey`/`ReadMachineID` live here because `Fn` alone reads
 //! them.
 //!
 //! ## What it refuses
@@ -17,7 +17,7 @@ use std::sync::OnceLock;
 
 use ring::digest::{SHA256, digest};
 
-static DERIVED_KEY:OnceLock<Option<[u8; 32]>> = OnceLock::new();
+static DerivedKey:OnceLock<Option<[u8; 32]>> = OnceLock::new();
 
 /// Returns the process-wide 256-bit encryption key.
 ///
@@ -25,7 +25,7 @@ static DERIVED_KEY:OnceLock<Option<[u8; 32]>> = OnceLock::new();
 /// that callers can propagate the failure instead of encrypting with a
 /// predictable constant.
 pub fn Fn() -> Result<[u8; 32], String> {
-	DERIVED_KEY.get_or_init(ComputeKey).ok_or_else(|| {
+	DerivedKey.get_or_init(ComputeKey).ok_or_else(|| {
 		"encryption unavailable: machine ID lookup failed".to_string()
 	})
 }

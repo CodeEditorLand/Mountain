@@ -44,7 +44,7 @@ pub mod VSCodeFileSchemeHandlerInner;
 pub mod VSCodeWebviewSchemeHandlerInner;
 
 // Global service registry (will be initialized in Tauri setup)
-static SERVICE_REGISTRY:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
+static Registry:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 
 /// Initialize the global service registry
 ///
@@ -110,7 +110,7 @@ struct CacheEntry {
 /// - TTL-based expiration
 /// - LRU eviction when cache is full
 /// - Size limits
-static CACHE:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
+static Cache:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
 
 /// Initialize the static asset cache
 fn init_cache() {

@@ -15,9 +15,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::{Value, json};
 
 pub fn Fn() -> Result<Value, String> {
-	static NEXT_BLOCKER_ID:AtomicU64 = AtomicU64::new(1);
+	static NextBlockerID:AtomicU64 = AtomicU64::new(1);
 
-	let ID = NEXT_BLOCKER_ID.fetch_add(1, Ordering::Relaxed);
+	let ID = NextBlockerID.fetch_add(1, Ordering::Relaxed);
 
 	Ok(json!(ID))
 }

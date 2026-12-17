@@ -27,7 +27,7 @@ use crate::{
 };
 
 /// Per-forward timeout, matching the prior `SendRequestToSideCar` budget.
-const FORWARD_TIMEOUT_MILLISECONDS:u64 = 5000;
+const ForwardTimeoutMilliseconds:u64 = 5000;
 
 pub(crate) async fn Fn(
 	environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
@@ -117,7 +117,7 @@ pub(crate) async fn ForwardCancellable(
 			&SideCarIdentifier,
 			Method,
 			Arguments,
-			FORWARD_TIMEOUT_MILLISECONDS,
+			ForwardTimeoutMilliseconds,
 			CancelReceiver,
 		)
 		.await

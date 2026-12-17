@@ -65,11 +65,11 @@ pub struct ExtensionCollection {
 	pub Mutators:HashMap<String, Mutator>,
 }
 
-static REGISTRY:OnceLock<BBTreeMap<String, ExtensionCollection>> =
+static Registry:OnceLock<BBTreeMap<String, ExtensionCollection>> =
 	OnceLock::new();
 
 fn Get() -> &'static BBTreeMap<String, ExtensionCollection> {
-	REGISTRY.get_or_init(BBTreeMap::new)
+	Registry.get_or_init(BBTreeMap::new)
 }
 
 /// Replaces the value of a variable for the given extension, discarding any

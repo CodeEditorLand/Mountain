@@ -8,4 +8,4 @@
 //!
 //! - A second write: the one-time slot ignores it.
 
-pub fn Fn(Path:String) { let _ = super::ROOT.set(Path); }
+pub fn Fn(Path:String) { let _ = super::Root.set(Path); }

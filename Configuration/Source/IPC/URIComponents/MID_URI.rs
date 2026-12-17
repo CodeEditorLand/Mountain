@@ -12,4 +12,4 @@
 //! - Nothing at this level: must move in lockstep if VS Code renumbers the enum
 //!   (wire contract).
 
-pub const VALUE:u64 = 1;
+pub const Value:u64 = 1;

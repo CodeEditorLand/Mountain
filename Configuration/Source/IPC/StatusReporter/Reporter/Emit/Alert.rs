@@ -59,7 +59,7 @@ mod Test {
 
 	/// An emit that holds the guard across the listener blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
-	const BOUND:Duration = Duration::from_secs(2);
+	const Bound:Duration = Duration::from_secs(2);
 
 	fn Monitor(Score:f64) -> Arc<Mutex<HealthMonitor>> {
 		Arc::new(Mutex::new(HealthMonitor {
@@ -99,7 +99,7 @@ mod Test {
 			let _ = Sender.send(Result.is_ok());
 		});
 
-		let Emitted = tokio::time::timeout(BOUND, Receiver)
+		let Emitted = tokio::time::timeout(Bound, Receiver)
 			.await
 			.expect("health alert held health_monitor across emit")
 			.expect("health alert thread panicked");

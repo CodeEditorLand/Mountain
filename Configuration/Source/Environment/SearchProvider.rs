@@ -244,9 +244,9 @@ impl Sink for PerFileSink {
 		// Cap preview length at 512 chars - super-long minified lines
 		// would otherwise force the renderer to layout massive rows
 		// AND make the byte→char map below grow proportionally.
-		const PREVIEW_BYTE_CAP:usize = 512;
+		const PreviewByteCap:usize = 512;
 
-		let CapBytes = LineBytes.len().min(PREVIEW_BYTE_CAP);
+		let CapBytes = LineBytes.len().min(PreviewByteCap);
 
 		// Round down to the nearest UTF-8 boundary so `from_utf8_lossy`
 		// doesn't replace half a multibyte char with U+FFFD.
@@ -294,10 +294,10 @@ impl Sink for PerFileSink {
 		// matcher hits. Multiple matches per line are common
 		// (e.g. searching for `test` in `test test`); each becomes its
 		// own ColumnRange so the renderer underlines them all. Cap at
-		// `MAX_COLUMNS_PER_LINE` to bound work on pathological lines
+		// `MaxColumnsPerLine` to bound work on pathological lines
 		// where a regex matches every character (e.g. `.` or `\w`
 		// against a long minified line).
-		const MAX_COLUMNS_PER_LINE:usize = 100;
+		const MaxColumnsPerLine:usize = 100;
 
 		let mut Columns:Vec<ColumnRange> = Vec::new();
 
@@ -308,7 +308,7 @@ impl Sink for PerFileSink {
 		let SearchBytes = &LineBytes[..SafeCap];
 
 		while StartByte <= SearchBytes.len()
-			&& Columns.len() < MAX_COLUMNS_PER_LINE
+			&& Columns.len() < MaxColumnsPerLine
 		{
 			match self.matcher.find_at(SearchBytes, StartByte) {
 				Ok(Some(M)) => {
