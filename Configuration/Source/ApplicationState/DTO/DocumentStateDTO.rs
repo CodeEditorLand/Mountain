@@ -29,13 +29,13 @@ use super::{
 };
 
 /// Maximum line count for a document to prevent memory exhaustion
-const MAX_DOCUMENT_LINES:usize = 1_000_000;
+const MaxDocumentLines:usize = 1_000_000;
 
 /// Maximum line length to prevent line-based denial of service
-const MAX_LINE_LENGTH:usize = 100_000;
+const MaxLineLength:usize = 100_000;
 
 /// Maximum language identifier string length
-const MAX_LANGUAGE_ID_LENGTH:usize = 128;
+const MaxLanguageIDLength:usize = 128;
 
 /// the complete in-memory state of a single text document.
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -119,12 +119,12 @@ impl DocumentStateDTO {
 			LanguageIdentifier.unwrap_or_else(|| "plaintext".to_string());
 
 		// Validate language identifier length
-		if LanguageID.len() > MAX_LANGUAGE_ID_LENGTH {
+		if LanguageID.len() > MaxLanguageIDLength {
 			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"LanguageIdentifier".into(),
 				Reason:format!(
 					"Language identifier exceeds maximum length of {} bytes",
-					MAX_LANGUAGE_ID_LENGTH
+					MaxLanguageIDLength
 				),
 			});
 		}
@@ -132,25 +132,25 @@ impl DocumentStateDTO {
 		let (Lines, EOL) = AnalyzeTextLinesAndEOL(&Content);
 
 		// Validate document line count
-		if Lines.len() > MAX_DOCUMENT_LINES {
+		if Lines.len() > MaxDocumentLines {
 			return Err(Common::Enum::InvalidArgument {
 				ArgumentName:"Content".into(),
 				Reason:format!(
 					"Document exceeds maximum line count of {}",
-					MAX_DOCUMENT_LINES
+					MaxDocumentLines
 				),
 			});
 		}
 
 		// Validate individual line lengths
 		for (Index, Line) in Lines.iter().enumerate() {
-			if Line.len() > MAX_LINE_LENGTH {
+			if Line.len() > MaxLineLength {
 				return Err(Common::Enum::InvalidArgument {
 					ArgumentName:"Content".into(),
 					Reason:format!(
 						"Line {} exceeds maximum length of {} bytes",
 						Index + 1,
-						MAX_LINE_LENGTH
+						MaxLineLength
 					),
 				});
 			}

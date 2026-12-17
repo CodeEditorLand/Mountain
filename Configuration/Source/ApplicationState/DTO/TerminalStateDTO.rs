@@ -29,19 +29,19 @@ use tokio::{
 pub type PtyMasterHandle = Arc<parking_lot::Mutex<Box<dyn MasterPty + Send>>>;
 
 /// Maximum terminal name length
-const MAX_TERMINAL_NAME_LENGTH:usize = 128;
+const MaxTerminalNameLength:usize = 128;
 
 /// Maximum shell path length
-const MAX_SHELL_PATH_LENGTH:usize = 1024;
+const MaxShellPathLength:usize = 1024;
 
 /// Maximum number of shell arguments
-const MAX_SHELL_ARGUMENTS:usize = 100;
+const MaxShellArguments:usize = 100;
 
 /// Maximum argument string length
-const MAX_ARGUMENT_LENGTH:usize = 4096;
+const MaxArgumentLength:usize = 4096;
 
 /// Maximum number of environment variables
-const MAX_ENV_VARS:usize = 1000;
+const MaxEnvironmentVariables:usize = 1000;
 
 /// Holds the complete state and runtime resources for a single pseudo-terminal
 /// (PTY) instance. This includes configuration, process identifiers, and
@@ -133,10 +133,10 @@ impl TerminalStateDTO {
 		DefaultShellPath:String,
 	) -> Result<Self, String> {
 		// Validate name length
-		if Name.len() > MAX_TERMINAL_NAME_LENGTH {
+		if Name.len() > MaxTerminalNameLength {
 			return Err(format!(
 				"Terminal name exceeds maximum length of {} bytes",
-				MAX_TERMINAL_NAME_LENGTH
+				MaxTerminalNameLength
 			));
 		}
 
@@ -147,10 +147,10 @@ impl TerminalStateDTO {
 		.to_string();
 
 		// Validate shell path length
-		if ShellPath.len() > MAX_SHELL_PATH_LENGTH {
+		if ShellPath.len() > MaxShellPathLength {
 			return Err(format!(
 				"Shell path exceeds maximum length of {} bytes",
-				MAX_SHELL_PATH_LENGTH
+				MaxShellPathLength
 			));
 		}
 
@@ -163,19 +163,19 @@ impl TerminalStateDTO {
 					.collect();
 
 				// Validate argument count
-				if Args.len() > MAX_SHELL_ARGUMENTS {
+				if Args.len() > MaxShellArguments {
 					return Err(format!(
 						"Shell arguments exceed maximum count of {}",
-						MAX_SHELL_ARGUMENTS
+						MaxShellArguments
 					));
 				}
 
 				// Validate individual argument lengths
 				for Argument in &Args {
-					if Argument.len() > MAX_ARGUMENT_LENGTH {
+					if Argument.len() > MaxArgumentLength {
 						return Err(format!(
 							"Shell argument exceeds maximum length of {} bytes",
-							MAX_ARGUMENT_LENGTH
+							MaxArgumentLength
 						));
 					}
 				}

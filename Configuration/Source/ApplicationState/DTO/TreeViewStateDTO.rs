@@ -17,22 +17,22 @@ use std::sync::Arc;
 use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
 
 /// Maximum view identifier length
-const MAX_VIEW_IDENTIFIER_LENGTH:usize = 128;
+const MaxViewIdentifierLength:usize = 128;
 
 /// Maximum sidecar identifier length
-const MAX_SIDECAR_IDENTIFIER_LENGTH:usize = 128;
+const MaxSidecarIdentifierLength:usize = 128;
 
 /// Maximum message length
-const MAX_MESSAGE_LENGTH:usize = 1024;
+const MaxMessageLength:usize = 1024;
 
 /// Maximum title length
-const MAX_TITLE_LENGTH:usize = 256;
+const MaxTitleLength:usize = 256;
 
 /// Maximum description length
-const MAX_DESCRIPTION_LENGTH:usize = 512;
+const MaxDescriptionLength:usize = 512;
 
 /// Maximum badge length (serialized JSON)
-const MAX_BADGE_LENGTH:usize = 2048;
+const MaxBadgeLength:usize = 2048;
 
 /// Holds the static options and provider for a tree view instance that has been
 /// registered by an extension or natively. This is stored in `ApplicationState`
@@ -105,20 +105,20 @@ impl TreeViewStateDTO {
 		HasHandleDrop:bool,
 	) -> Result<Self, String> {
 		// Validate view identifier length
-		if ViewIdentifier.len() > MAX_VIEW_IDENTIFIER_LENGTH {
+		if ViewIdentifier.len() > MaxViewIdentifierLength {
 			return Err(format!(
 				"View identifier exceeds maximum length of {} bytes",
-				MAX_VIEW_IDENTIFIER_LENGTH
+				MaxViewIdentifierLength
 			));
 		}
 
 		// Validate sidecar identifier length
 		match &SideCarIdentifier {
 			Some(SideCarID) => {
-				if SideCarID.len() > MAX_SIDECAR_IDENTIFIER_LENGTH {
+				if SideCarID.len() > MaxSidecarIdentifierLength {
 					return Err(format!(
 						"SideCar identifier exceeds maximum length of {} bytes",
-						MAX_SIDECAR_IDENTIFIER_LENGTH
+						MaxSidecarIdentifierLength
 					));
 				}
 			},
@@ -147,10 +147,10 @@ impl TreeViewStateDTO {
 	/// # Returns
 	/// Result indicating success or error if message too long
 	pub fn SetMessage(&mut self, Message:String) -> Result<(), String> {
-		if Message.len() > MAX_MESSAGE_LENGTH {
+		if Message.len() > MaxMessageLength {
 			return Err(format!(
 				"Message exceeds maximum length of {} bytes",
-				MAX_MESSAGE_LENGTH
+				MaxMessageLength
 			));
 		}
 
@@ -165,10 +165,10 @@ impl TreeViewStateDTO {
 	/// # Returns
 	/// Result indicating success or error if title too long
 	pub fn SetTitle(&mut self, Title:String) -> Result<(), String> {
-		if Title.len() > MAX_TITLE_LENGTH {
+		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-				MAX_TITLE_LENGTH
+				MaxTitleLength
 			));
 		}
 
@@ -183,10 +183,10 @@ impl TreeViewStateDTO {
 	/// # Returns
 	/// Result indicating success or error if description too long
 	pub fn SetDescription(&mut self, Description:String) -> Result<(), String> {
-		if Description.len() > MAX_DESCRIPTION_LENGTH {
+		if Description.len() > MaxDescriptionLength {
 			return Err(format!(
 				"Description exceeds maximum length of {} bytes",
-				MAX_DESCRIPTION_LENGTH
+				MaxDescriptionLength
 			));
 		}
 
@@ -201,10 +201,10 @@ impl TreeViewStateDTO {
 	/// # Returns
 	/// Result indicating success or error if badge too long
 	pub fn SetBadge(&mut self, Badge:String) -> Result<(), String> {
-		if Badge.len() > MAX_BADGE_LENGTH {
+		if Badge.len() > MaxBadgeLength {
 			return Err(format!(
 				"Badge exceeds maximum length of {} bytes",
-				MAX_BADGE_LENGTH
+				MaxBadgeLength
 			));
 		}
 

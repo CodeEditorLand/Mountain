@@ -18,16 +18,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Maximum length for extension name
-const MAX_EXTENSION_NAME_LENGTH:usize = 128;
+const MaxExtensionNameLength:usize = 128;
 
 /// Maximum length for version string
-const MAX_VERSION_LENGTH:usize = 64;
+const MaxVersionLength:usize = 64;
 
 /// Maximum length for publisher name
-const MAX_PUBLISHER_LENGTH:usize = 64;
+const MaxPublisherLength:usize = 64;
 
 /// Maximum number of activation events
-const MAX_ACTIVATION_EVENTS:usize = 100;
+const MaxActivationEvents:usize = 100;
 
 /// the deserialized content of an extension's `package.json` file,
 /// augmented with location information and other metadata.
@@ -213,36 +213,36 @@ impl ExtensionDescriptionStateDTO {
 	/// Result indicating success or validation error with reason
 	pub fn Validate(&self) -> Result<(), String> {
 		// Validate Name length
-		if self.Name.len() > MAX_EXTENSION_NAME_LENGTH {
+		if self.Name.len() > MaxExtensionNameLength {
 			return Err(format!(
 				"Extension name exceeds maximum length of {} bytes",
-				MAX_EXTENSION_NAME_LENGTH
+				MaxExtensionNameLength
 			));
 		}
 
 		// Validate Version length
-		if self.Version.len() > MAX_VERSION_LENGTH {
+		if self.Version.len() > MaxVersionLength {
 			return Err(format!(
 				"Version string exceeds maximum length of {} bytes",
-				MAX_VERSION_LENGTH
+				MaxVersionLength
 			));
 		}
 
 		// Validate Publisher length
-		if self.Publisher.len() > MAX_PUBLISHER_LENGTH {
+		if self.Publisher.len() > MaxPublisherLength {
 			return Err(format!(
 				"Publisher exceeds maximum length of {} bytes",
-				MAX_PUBLISHER_LENGTH
+				MaxPublisherLength
 			));
 		}
 
 		// Validate ActivationEvents count
 		match &self.ActivationEvents {
 			Some(Events) => {
-				if Events.len() > MAX_ACTIVATION_EVENTS {
+				if Events.len() > MaxActivationEvents {
 					return Err(format!(
 						"Activation events exceed maximum count of {}",
-						MAX_ACTIVATION_EVENTS
+						MaxActivationEvents
 					));
 				}
 			},

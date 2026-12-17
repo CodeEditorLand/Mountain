@@ -17,19 +17,19 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Maximum handle length (UUID string)
-const MAX_HANDLE_LENGTH:usize = 128;
+const MaxHandleLength:usize = 128;
 
 /// Maximum view type length
-const MAX_VIEW_TYPE_LENGTH:usize = 128;
+const MaxViewTypeLength:usize = 128;
 
 /// Maximum sidecar identifier length
-const MAX_SIDECAR_IDENTIFIER_LENGTH:usize = 128;
+const MaxSidecarIdentifierLength:usize = 128;
 
 /// Maximum extension identifier length
-const MAX_EXTENSION_IDENTIFIER_LENGTH:usize = 128;
+const MaxExtensionIdentifierLength:usize = 128;
 
 /// Maximum title length
-const MAX_TITLE_LENGTH:usize = 256;
+const MaxTitleLength:usize = 256;
 
 /// A struct that holds the complete state for a single Webview panel instance.
 /// stored in `ApplicationState` to track all active Webviews managed by
@@ -98,42 +98,42 @@ impl WebviewStateDTO {
 		ExtensionIdentifier:String,
 	) -> Result<Self, String> {
 		// Validate handle length
-		if Handle.len() > MAX_HANDLE_LENGTH {
+		if Handle.len() > MaxHandleLength {
 			return Err(format!(
 				"Handle exceeds maximum length of {} bytes",
-				MAX_HANDLE_LENGTH
+				MaxHandleLength
 			));
 		}
 
 		// Validate view type length
-		if ViewType.len() > MAX_VIEW_TYPE_LENGTH {
+		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-				MAX_VIEW_TYPE_LENGTH
+				MaxViewTypeLength
 			));
 		}
 
 		// Validate title length
-		if Title.len() > MAX_TITLE_LENGTH {
+		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-				MAX_TITLE_LENGTH
+				MaxTitleLength
 			));
 		}
 
 		// Validate sidecar identifier length
-		if SideCarIdentifier.len() > MAX_SIDECAR_IDENTIFIER_LENGTH {
+		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCar identifier exceeds maximum length of {} bytes",
-				MAX_SIDECAR_IDENTIFIER_LENGTH
+				MaxSidecarIdentifierLength
 			));
 		}
 
 		// Validate extension identifier length
-		if ExtensionIdentifier.len() > MAX_EXTENSION_IDENTIFIER_LENGTH {
+		if ExtensionIdentifier.len() > MaxExtensionIdentifierLength {
 			return Err(format!(
 				"Extension identifier exceeds maximum length of {} bytes",
-				MAX_EXTENSION_IDENTIFIER_LENGTH
+				MaxExtensionIdentifierLength
 			));
 		}
 
@@ -168,10 +168,10 @@ impl WebviewStateDTO {
 	/// # Returns
 	/// Result indicating success or error if title too long
 	pub fn UpdateTitle(&mut self, Title:String) -> Result<(), String> {
-		if Title.len() > MAX_TITLE_LENGTH {
+		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-				MAX_TITLE_LENGTH
+				MaxTitleLength
 			));
 		}
 
