@@ -20,19 +20,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				);
 			};
 
-			let Argv = M!(Obj.get("Arguments").map(AsStringArray) |> Default);
+			let Argv =
+				M!(Obj |> Key("Arguments") |> Map(AsStringArray) |> Default);
 
-			let Cwd = Obj
-				.get("cwd")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let Cwd = M!(Texted(Obj, "cwd", "")).to_string();
 
-			let OperationID = Obj
-				.get("operationId")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let OperationID = M!(Texted(Obj, "operationId", "")).to_string();
 
 			(Argv, Cwd, OperationID)
 		},
@@ -41,9 +34,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let Argv = AsStringArray(First);
 
 			let Cwd = M!(Arguments
-				.get(1)
-				.and_then(|V| V.as_str())
-				.map(str::to_string)
+				|> Key(1)
+				|> Texted
+				|> Map(str::to_string)
 				|> Default);
 
 			(Argv, Cwd, String::new())
