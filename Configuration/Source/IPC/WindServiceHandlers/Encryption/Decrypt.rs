@@ -54,7 +54,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Key = LessSafeKey::new(UnboundK);
 
-	let NonceBytes:[u8; 12] = Blob[..12].try_into().unwrap();
+	let NonceBytes:[u8; 12] = match Blob[..12].try_into() {
+		Ok(Bytes) => Bytes,
+
+		Err(_) => return Ok(json!("")),
+	};
 
 	let NonceVal = Nonce::assume_unique_for_key(NonceBytes);
 
