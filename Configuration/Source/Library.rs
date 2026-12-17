@@ -85,6 +85,8 @@
 #[macro_use]
 pub mod Template;
 
+pub mod Assembly;
+
 /// Centralized, thread-safe application state managed by Tauri.
 #[macro_use]
 pub mod IPC;

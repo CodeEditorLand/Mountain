@@ -21,6 +21,9 @@ tokio-test = { workspace = true }
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 Store = { workspace = true }
 StoreNotice = { workspace = true }
 
@@ -242,3 +245,7 @@ unexpected_cfgs = { level = "warn", check-cfg = [
 	"cfg(no_node_host)",
 	"cfg(mobile)"
 ] }
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
