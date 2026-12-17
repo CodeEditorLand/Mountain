@@ -101,13 +101,13 @@ pub async fn Fn(
 		|> Default)
 	.into_iter()
 	.map(|Item| {
-		let Handle = M!(Texted(Item, "handle", "")).to_string();
+		let Handle = M!(Item |> Key("handle") |> Texted |> Or("") |> Genic);
 
-		let Label = M!(Texted(Item, "label", "")).to_string();
+		let Label = M!(Item |> Key("label") |> Texted |> Or("") |> Genic);
 
-		let IsCollapsed = M!(Flagged(Item, "isCollapsed", false));
+		let IsCollapsed = M!(Item |> Key("isCollapsed") |> Flagged |> Or(false));
 
-		let Icon = M!(Texted(Item, "icon", "")).to_string();
+		let Icon = M!(Item |> Key("icon") |> Texted |> Or("") |> Genic);
 
 		TreeItem {
 			handle:Handle,
