@@ -1,6 +1,14 @@
-//! Health-issue severity ladder. Ordered Low → Medium → High →
-//! Critical so callers can compare with `<` / `>`. Drives the
-//! penalty applied to `HealthMonitor::Struct::HealthScore`.
+//! # Mountain::IPC::Common::HealthStatus::SeverityLevel
+//!
+//! ## What this is
+//!
+//! Health-issue severity ladder ordered `Low` → `Medium` → `High` → `Critical`
+//! (derives `Ord` so callers compare with `<`/`>`); drives the penalty applied
+//! to `HealthMonitor::Struct::HealthScore`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain serializable enum.
 
 use serde::{Deserialize, Serialize};
 

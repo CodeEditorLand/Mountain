@@ -1,6 +1,13 @@
-//! Authoritative-zone snapshot returned by `dns_get_zone_info`:
-//! origin, record list (one entry per `ZoneRecord::Struct`),
-//! and DNSSEC presence flag.
+//! # Mountain::Binary::Build::DNSCommands::ZoneInfo
+//!
+//! ## What this is
+//!
+//! Authoritative-zone snapshot returned by `dns_get_zone_info`: `origin`,
+//! record list (`ZoneRecord::Struct`), `record_count` and DNSSEC flag.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

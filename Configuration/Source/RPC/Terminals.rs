@@ -1,6 +1,13 @@
-//! Terminal-emulation RPC service. Placeholder for PTY +
-//! shell integration. Status: not yet wired; all exports are
-//! cfg-gated behind the `terminals` feature.
+//! # Mountain::RPC::Terminals: terminal-emulation placeholder
+//!
+//! ## What this is
+//!
+//! Placeholder for terminal-emulation RPC (PTY + shell integration); not yet
+//! wired and all exports are `cfg`-gated behind the `terminals` feature.
+//!
+//! ## What it refuses
+//!
+//! - Terminal operations without `terminals`: the type is absent.
 /// Terminal-emulation service handle.
 #[cfg(feature = "terminals")]
 pub struct Struct;

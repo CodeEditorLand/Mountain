@@ -1,6 +1,14 @@
-//! Aggregated health snapshot - 0-100 score plus the list of
-//! `HealthIssue::Struct` entries that drove the deductions, and
-//! a counter for automatic-recovery attempts.
+//! # Mountain::IPC::StatusReporter::HealthMonitor
+//!
+//! ## What this is
+//!
+//! Aggregated health snapshot: 0–100 score, the `HealthIssue::Struct` entries
+//! that drove deductions, last-check timestamp and automatic-recovery attempt
+//! counter.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

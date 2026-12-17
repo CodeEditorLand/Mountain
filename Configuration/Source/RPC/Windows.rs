@@ -1,6 +1,13 @@
-//! Window-management RPC service. Placeholder for window/document/webview
-//! lifecycle. Status: not yet wired; all exports are cfg-gated behind `grove`
-//! or `cocoon`.
+//! # Mountain::RPC::Windows: window-management placeholder
+//!
+//! ## What this is
+//!
+//! Placeholder for window-management RPC (window/document/webview lifecycle);
+//! not yet wired and all exports are `cfg`-gated behind `grove` or `cocoon`.
+//!
+//! ## What it refuses
+//!
+//! - Window operations without `grove`/`cocoon`: the type is absent.
 /// Window-management service handle.
 #[cfg(any(feature = "grove", feature = "cocoon"))]
 pub struct Struct;

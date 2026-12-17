@@ -1,7 +1,14 @@
-//! Extension-related state. Three sub-stores (`ExtensionRegistry`,
-//! `ProviderRegistration`, `ScannedExtensions`) plus the composite `State`
-//! struct. Callers spell the full sub-path.
+//! # Mountain::ApplicationState::State::ExtensionState
 //!
+//! ## What this is
+//!
+//! Extension-related state: three sub-stores (`ExtensionRegistry`,
+//! `ProviderRegistration`, `ScannedExtensions`) plus the composite `State`
+//! struct; callers spell the full sub-path.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own state.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

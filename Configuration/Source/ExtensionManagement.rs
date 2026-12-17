@@ -1,12 +1,16 @@
-//! Extension lifecycle: scan bundled and user-installed extension trees, parse
-//! their `package.json` manifests, install VSIX archives. Mountain owns the
-//! discovery surface; activation runs in Cocoon over gRPC.
+//! # Mountain::ExtensionManagement: extension lifecycle
 //!
-//! ## Sub-modules
+//! ## What this is
 //!
-//! - [`Scanner`]: Extension directory scanning and manifest parsing
-//! - [`VsixInstaller`]: VSIX extension archive installation
+//! Extension lifecycle: `Scanner` scans bundled and user-installed extension
+//! trees and parses `package.json` manifests, `VsixInstaller` installs VSIX
+//! archives; Mountain owns discovery while activation runs in Cocoon over
+//! gRPC.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   scanning and installation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
