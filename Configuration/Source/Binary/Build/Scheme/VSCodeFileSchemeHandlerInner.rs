@@ -14,7 +14,7 @@
 
 use tauri::http::response::{Builder, Response};
 
-use super::{MIMEFromExtension, build_error_response};
+use super::{MIMEFromExtension, BuildErrorResponse};
 use crate::dev_log;
 
 pub(crate) fn Fn<R:tauri::Runtime>(
@@ -78,7 +78,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			.header("Cross-Origin-Resource-Policy", "cross-origin")
 			.body(Vec::new())
 			.unwrap_or_else(|_| {
-				build_error_response(500, "Failed to build response")
+				BuildErrorResponse(500, "Failed to build response")
 			});
 	}
 
@@ -138,7 +138,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			.header("Cache-Control", "public, max-age=31536000, immutable")
 			.body(Body.into_bytes())
 			.unwrap_or_else(|_| {
-				build_error_response(500, "Failed to build response")
+				BuildErrorResponse(500, "Failed to build response")
 			});
 	}
 
@@ -257,7 +257,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				}
 
 				return B.body(Body).unwrap_or_else(|_| {
-					build_error_response(500, "Failed to build response")
+					BuildErrorResponse(500, "Failed to build response")
 				});
 			},
 
@@ -331,7 +331,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				.header("Cache-Control", CacheControl)
 				.body(Asset.bytes.to_vec())
 				.unwrap_or_else(|_| {
-					build_error_response(500, "Failed to build response")
+					BuildErrorResponse(500, "Failed to build response")
 				});
 		},
 
@@ -421,7 +421,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 					}
 
 					return B.body(Body).unwrap_or_else(|_| {
-						build_error_response(500, "Failed to build response")
+						BuildErrorResponse(500, "Failed to build response")
 					});
 				},
 
@@ -449,7 +449,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		CleanPath
 	);
 
-	build_error_response(404, &format!("Not Found: {}", CleanPath))
+	BuildErrorResponse(404, &format!("Not Found: {}", CleanPath))
 }
 
 /// Single-pass normalization of the post-authority resource path.
@@ -559,7 +559,7 @@ fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 		.header("Cross-Origin-Resource-Policy", "cross-origin")
 		.body(Vec::new())
 		.unwrap_or_else(|_| {
-			build_error_response(500, "Failed to build response")
+			BuildErrorResponse(500, "Failed to build response")
 		})
 }
 

@@ -31,7 +31,7 @@ use crate::dev_log;
 /// - `tls_port`: Optional TLS port for HTTPS (defaults to port + 1000 if not
 ///   specified)
 /// - `use_tls`: Whether the service uses HTTPS
-/// - `health_check_path`: Optional path for health check endpoint
+/// - `HealthCheckPath`: Optional path for health check endpoint
 #[derive(Debug, Clone)]
 pub struct LocalService {
 	pub name:String,
@@ -42,12 +42,12 @@ pub struct LocalService {
 
 	pub use_tls:bool,
 
-	pub health_check_path:Option<String>,
+	pub HealthCheckPath:Option<String>,
 }
 
 impl LocalService {
 	/// Get the appropriate port based on TLS configuration
-	pub fn get_port(&self) -> u16 {
+	pub fn GetPort(&self) -> u16 {
 		if self.use_tls {
 			self.tls_port.unwrap_or_else(|| self.port + 1000)
 		} else {
@@ -92,7 +92,7 @@ impl ServiceRegistry {
 	///
 	/// Returns a registry ready to accept both HTTP and HTTPS service
 	/// registrations.
-	pub fn with_tls(
+	pub fn WithTLS(
 		cert_manager:std::sync::Arc<
 			std::sync::Mutex<super::CertificateManager::CertificateManager>,
 		>,
@@ -115,7 +115,7 @@ impl ServiceRegistry {
 	///
 	/// - `name`: Domain name (e.g., "code.editor.land")
 	/// - `port`: Local port where the service is listening
-	/// - `health_check_path`: Optional path for health check endpoint (e.g.,
+	/// - `HealthCheckPath`: Optional path for health check endpoint (e.g.,
 	///   "/health")
 	///
 	/// # Example
@@ -136,9 +136,9 @@ impl ServiceRegistry {
 
 		port:u16,
 
-		health_check_path:Option<String>,
+		HealthCheckPath:Option<String>,
 	) {
-		self.register_with_options(name, port, None, false, health_check_path);
+		self.RegisterWithOptions(name, port, None, false, HealthCheckPath);
 	}
 
 	/// Register a local service with TLS options
@@ -149,7 +149,7 @@ impl ServiceRegistry {
 	/// - `port`: Local HTTP port
 	/// - `tls_port`: Optional TLS port (defaults to port + 1000)
 	/// - `use_tls`: Whether to enable HTTPS
-	/// - `health_check_path`: Optional path for health check endpoint
+	/// - `HealthCheckPath`: Optional path for health check endpoint
 	///
 	/// # Example
 	///
@@ -157,7 +157,7 @@ impl ServiceRegistry {
 	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// // Register with TLS enabled
-	/// registry.register_with_options(
+	/// registry.RegisterWithOptions(
 	/// 	"code.editor.land".to_string(),
 	/// 	8080,
 	/// 	None, // Use default TLS port (9080)
@@ -165,7 +165,7 @@ impl ServiceRegistry {
 	/// 	Some("/health".to_string()),
 	/// );
 	/// ```
-	pub fn register_with_options(
+	pub fn RegisterWithOptions(
 		&self,
 
 		name:String,
@@ -176,7 +176,7 @@ impl ServiceRegistry {
 
 		use_tls:bool,
 
-		health_check_path:Option<String>,
+		HealthCheckPath:Option<String>,
 	) {
 		dev_log!(
 			"lifecycle",
@@ -197,7 +197,7 @@ impl ServiceRegistry {
 
 			use_tls,
 
-			health_check_path,
+			HealthCheckPath,
 		};
 
 		// Pre-provision TLS certificate if needed
@@ -287,7 +287,7 @@ impl ServiceRegistry {
 	/// # Returns
 	///
 	/// A vector of all registered LocalService instances
-	pub fn all_services(&self) -> Vec<LocalService> {
+	pub fn AllServices(&self) -> Vec<LocalService> {
 		self.services
 			.range_cloned::<String, _>(..)
 			.map(|(_, Service)| Service)
@@ -305,7 +305,7 @@ impl ServiceRegistry {
 	/// - `Ok(true)` if service is healthy and responding
 	/// - `Ok(false)` if service is not healthy
 	/// - `Err` if service not found or health check fails
-	pub async fn health_check(
+	pub async fn HealthCheck(
 		&self,
 
 		name:&str,
@@ -315,7 +315,7 @@ impl ServiceRegistry {
 			.ok_or_else(|| format!("Service {} not found", name))?;
 
 		let health_path =
-			service.health_check_path.as_deref().unwrap_or("/health");
+			service.HealthCheckPath.as_deref().unwrap_or("/health");
 
 		let addr = format!("127.0.0.1:{}", service.port);
 
@@ -443,7 +443,7 @@ impl ServiceRegistry {
 	///   is available
 	/// - `None` if service doesn't use TLS or certificate manager is not
 	///   configured
-	pub async fn get_tls_config(
+	pub async fn GetTLSConfig(
 		&self,
 
 		name:&str,
@@ -479,7 +479,7 @@ impl ServiceRegistry {
 	/// # Returns
 	///
 	/// `true` if the service is configured to use TLS, `false` otherwise
-	pub fn uses_tls(&self, name:&str) -> bool {
+	pub fn UsesTLS(&self, name:&str) -> bool {
 		self.lookup(name).map(|s| s.use_tls).unwrap_or(false)
 	}
 }
@@ -509,7 +509,7 @@ mod Test {
 
 		assert_eq!(service.port, 8080);
 
-		assert_eq!(service.health_check_path, Some("/health".to_string()));
+		assert_eq!(service.HealthCheckPath, Some("/health".to_string()));
 	}
 
 	#[test]
@@ -529,7 +529,7 @@ mod Test {
 
 		registry.register("service2.land".to_string(), 8081, None);
 
-		let services = registry.all_services();
+		let services = registry.AllServices();
 
 		assert_eq!(services.len(), 2);
 	}
@@ -564,7 +564,7 @@ mod Test {
 	fn test_tls_service() {
 		let registry = ServiceRegistry::new();
 
-		registry.register_with_options(
+		registry.RegisterWithOptions(
 			"secure.service.land".to_string(),
 			8080,
 			Some(8443),
@@ -582,14 +582,14 @@ mod Test {
 
 		assert_eq!(service.use_tls, true);
 
-		assert_eq!(service.get_port(), 8443);
+		assert_eq!(service.GetPort(), 8443);
 	}
 
 	#[test]
 	fn test_default_tls_port() {
 		let registry = ServiceRegistry::new();
 
-		registry.register_with_options(
+		registry.RegisterWithOptions(
 			"secure.service.land".to_string(),
 			8080,
 			None, // Use default TLS port (8080 + 1000 = 9080)
@@ -601,6 +601,6 @@ mod Test {
 
 		assert_eq!(service.tls_port, None); // Explicitly None
 
-		assert_eq!(service.get_port(), 9080); // But get_port() returns default
+		assert_eq!(service.GetPort(), 9080); // But GetPort() returns default
 	}
 }

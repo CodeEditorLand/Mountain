@@ -21,15 +21,15 @@ use tauri::http::{
 use super::{
 	CacheEntry,
 	ForwardHTTPRequest,
-	build_cached_response,
-	build_cors_preflight_response,
-	build_error_response,
-	get_cached,
-	get_service_registry,
-	init_cache,
-	parse_land_uri,
-	set_cached,
-	should_cache,
+	BuildCachedResponse,
+	BuildCORSPreflightResponse,
+	BuildErrorResponse,
+	GetCached,
+	GetServiceRegistry,
+	InitCache,
+	ParseLandURI,
+	SetCached,
+	ShouldCache,
 };
 use crate::dev_log;
 
@@ -67,7 +67,7 @@ use crate::dev_log;
 /// - 503: Service unavailable / request failed
 pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	// Initialize cache on first request
-	init_cache();
+	InitCache();
 
 	// Get URI
 	let uri = request.uri().to_string();
@@ -75,13 +75,13 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	dev_log!("lifecycle", "[Scheme] Handling land:// request: {}", uri);
 
 	// Parse URI to extract domain and path
-	let (domain, path) = match parse_land_uri(&uri) {
+	let (domain, path) = match ParseLandURI(&uri) {
 		Ok(result) => result,
 
 		Err(e) => {
 			dev_log!("lifecycle", "error: [Scheme] Failed to parse URI: {}", e);
 
-			return build_error_response(400, &format!("Bad Request: {}", e));
+			return BuildErrorResponse(400, &format!("Bad Request: {}", e));
 		},
 	};
 
@@ -89,16 +89,16 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	if request.method() == Method::OPTIONS {
 		dev_log!("lifecycle", "[Scheme] Handling CORS preflight request");
 
-		return build_cors_preflight_response();
+		return BuildCORSPreflightResponse();
 	}
 
 	// Check cache for static assets
-	if should_cache(&path) {
-		match get_cached(&path) {
+	if ShouldCache(&path) {
+		match GetCached(&path) {
 			Some(cached) => {
 				dev_log!("lifecycle", "[Scheme] Cache hit for: {}", path);
 
-				return build_cached_response(cached);
+				return BuildCachedResponse(cached);
 			},
 
 			None => {},
@@ -106,7 +106,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	}
 
 	// Look up service in registry
-	let registry = match get_service_registry() {
+	let registry = match GetServiceRegistry() {
 		Some(r) => r,
 
 		None => {
@@ -115,7 +115,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				"error: [Scheme] Service registry not initialized"
 			);
 
-			return build_error_response(
+			return BuildErrorResponse(
 				503,
 				"Service Unavailable: Registry not initialized",
 			);
@@ -132,7 +132,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				domain
 			);
 
-			return build_error_response(
+			return BuildErrorResponse(
 				404,
 				&format!("Not Found: Service {} not registered", domain),
 			);
@@ -210,7 +210,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					)
 					.body(Vec::<u8>::new())
 					.unwrap_or_else(|_| {
-						build_error_response(
+						BuildErrorResponse(
 							500,
 							"Failed to build 404 response",
 						)
@@ -260,7 +260,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			let response = response_builder.body(body_bytes);
 
 			// Cache static assets
-			if status == 200 && should_cache(&path) {
+			if status == 200 && ShouldCache(&path) {
 				let content_type = headers
 					.get("content-type")
 					.unwrap_or(&"application/octet-stream".to_string())
@@ -287,13 +287,13 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 					last_modified,
 				};
 
-				set_cached(&path, entry);
+				SetCached(&path, entry);
 
 				dev_log!("lifecycle", "[Scheme] Cached response for: {}", path);
 			}
 
 			response.unwrap_or_else(|_| {
-				build_error_response(500, "Internal Server Error")
+				BuildErrorResponse(500, "Internal Server Error")
 			})
 		},
 
@@ -304,7 +304,7 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				e
 			);
 
-			build_error_response(503, &format!("Service Unavailable: {}", e))
+			BuildErrorResponse(503, &format!("Service Unavailable: {}", e))
 		},
 	}
 }

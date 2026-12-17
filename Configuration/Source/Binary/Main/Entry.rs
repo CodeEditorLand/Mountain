@@ -51,9 +51,9 @@ use crate::{
 	Binary::Build::Scheme::{
 		self,
 		DNSPort,
-		init_service_registry,
-		land_scheme_handler,
-		register_land_service,
+		InitServiceRegistry,
+		LandSchemeHandler,
+		RegisterLandService,
 	},
 	Binary::Build::ServiceRegistry::ServiceRegistry as ServiceRegistryFn,
 	Binary::Build::TauriBuild::TauriBuild,
@@ -591,7 +591,7 @@ pub fn Fn() {
 
 					let service_registry = ServiceRegistryFn::new();
 
-					init_service_registry(service_registry.clone());
+					InitServiceRegistry(service_registry.clone());
 
 					// ---------------------------------------------------------
 					// [Service Registry] Register local HTTP services
@@ -605,15 +605,15 @@ pub fn Fn() {
 						ServerPortForClosure
 					);
 
-					register_land_service("code.editor.land", ServerPortForClosure);
+					RegisterLandService("code.editor.land", ServerPortForClosure);
 
 					// Register API editor service (same port for now, can be
 					// separate later)
-					register_land_service("api.editor.land", ServerPortForClosure);
+					RegisterLandService("api.editor.land", ServerPortForClosure);
 
 					// Register assets editor service (same port for now, can be
 					// separate later)
-					register_land_service("assets.editor.land", ServerPortForClosure);
+					RegisterLandService("assets.editor.land", ServerPortForClosure);
 
 					// Make the registry available as managed state for Tauri
 					// commands
@@ -821,7 +821,7 @@ pub fn Fn() {
 			})
 			.register_asynchronous_uri_scheme_protocol("fcd", |_ctx, request, responder| {
 				// Implemented: delegate to synchronous scheme handler
-				let response = crate::Binary::Build::Scheme::land_scheme_handler(&request);
+				let response = crate::Binary::Build::Scheme::LandSchemeHandler(&request);
 
 				responder.respond(response);
 			})

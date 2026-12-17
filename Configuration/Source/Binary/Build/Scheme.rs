@@ -50,7 +50,7 @@ static Registry:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 ///
 /// This must be called once during application setup before any land://
 /// requests.
-pub fn init_service_registry(registry:ServiceRegistry) {
+pub fn InitServiceRegistry(registry:ServiceRegistry) {
 	let Ok(mut registry_lock) = Registry.write() else {
 		dev_log!("lifecycle", "error: [Scheme] service registry lock poisoned");
 
@@ -71,7 +71,7 @@ pub fn init_service_registry(registry:ServiceRegistry) {
 /// 2. We only write to it during initialization (before any land:// requests)
 /// 3. After initialization, we only read from it
 /// 4. The RwLock guarantees thread-safe access
-fn get_service_registry() -> Option<ServiceRegistry> {
+fn GetServiceRegistry() -> Option<ServiceRegistry> {
 	let guard = Registry.read().ok()?;
 
 	guard.clone()
@@ -113,7 +113,7 @@ struct CacheEntry {
 static Cache:RwLock<Option<HashMap<String, CacheEntry>>> = RwLock::new(None);
 
 /// Initialize the static asset cache
-fn init_cache() {
+fn InitCache() {
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
@@ -124,14 +124,14 @@ fn init_cache() {
 }
 
 /// Get a cached response if available
-fn get_cached(path:&str) -> Option<CacheEntry> {
+fn GetCached(path:&str) -> Option<CacheEntry> {
 	let cache = Cache.read().ok()?;
 
 	cache.as_ref()?.get(path).cloned()
 }
 
 /// Store a response in the cache
-fn set_cached(path:&str, entry:CacheEntry) {
+fn SetCached(path:&str, entry:CacheEntry) {
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
@@ -148,7 +148,7 @@ fn set_cached(path:&str, entry:CacheEntry) {
 /// Check if a path should be cached
 ///
 /// Returns true for CSS, JS, images, fonts, and other static assets.
-fn should_cache(path:&str) -> bool {
+fn ShouldCache(path:&str) -> bool {
 	let path_lower = path.to_lowercase();
 
 	path_lower.ends_with(".css")
@@ -180,13 +180,13 @@ fn should_cache(path:&str) -> bool {
 /// # Example
 ///
 /// ```rust
-/// # use Mountain::Binary::Build::Scheme::parse_land_uri;
+/// # use Mountain::Binary::Build::Scheme::ParseLandURI;
 /// let (domain, path) =
-/// 	parse_land_uri("land://code.editor.land/api/status").unwrap();
+/// 	ParseLandURI("land://code.editor.land/api/status").unwrap();
 /// assert_eq!(domain, "code.editor.land");
 /// assert_eq!(path, "/api/status");
 /// ```
-pub fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
+pub fn ParseLandURI(uri:&str) -> Result<(String, String), String> {
 	// Remove the land:// prefix
 	let without_scheme = uri
 		.strip_prefix("land://")
@@ -253,18 +253,18 @@ pub fn parse_land_uri(uri:&str) -> Result<(String, String), String> {
 /// # Example
 ///
 /// ```rust
-/// # use Mountain::Binary::Build::Scheme::land_scheme_handler;
+/// # use Mountain::Binary::Build::Scheme::LandSchemeHandler;
 /// tauri::Builder::default()
 /// 	.register_uri_scheme_protocol("fiddee", |_app, request| {
-/// 		land_scheme_handler(&request)
+/// 		LandSchemeHandler(&request)
 /// 	});
 /// ```
-pub fn land_scheme_handler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
+pub fn LandSchemeHandler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	LandSchemeHandler::Fn(request)
 }
 
 /// Build an error response with CORS headers
-fn build_error_response(status:u16, message:&str) -> Response<Vec<u8>> {
+fn BuildErrorResponse(status:u16, message:&str) -> Response<Vec<u8>> {
 	let body = serde_json::json!({
 		"error": message,
 		"status": status
@@ -286,7 +286,7 @@ fn build_error_response(status:u16, message:&str) -> Response<Vec<u8>> {
 }
 
 /// Build a CORS preflight response
-fn build_cors_preflight_response() -> Response<Vec<u8>> {
+fn BuildCORSPreflightResponse() -> Response<Vec<u8>> {
 	Builder::new()
 		.status(204)
 		.header("Access-Control-Allow-Origin", "land://code.editor.land")
@@ -310,7 +310,7 @@ fn build_cors_preflight_response() -> Response<Vec<u8>> {
 }
 
 /// Build a response from cached data
-fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
+fn BuildCachedResponse(entry:CacheEntry) -> Response<Vec<u8>> {
 	let mut builder = Builder::new()
 		.status(200)
 		.header("Content-Type", &entry.content_type)
@@ -335,7 +335,7 @@ fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
 
 	builder
 		.body(entry.body)
-		.unwrap_or_else(|_| build_error_response(500, "Internal Server Error"))
+		.unwrap_or_else(|_| BuildErrorResponse(500, "Internal Server Error"))
 }
 
 /// Register a service with the land:// scheme
@@ -346,8 +346,8 @@ fn build_cached_response(entry:CacheEntry) -> Response<Vec<u8>> {
 ///
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
-pub fn register_land_service(name:&str, port:u16) {
-	let Some(registry) = get_service_registry() else {
+pub fn RegisterLandService(name:&str, port:u16) {
+	let Some(registry) = GetServiceRegistry() else {
 		dev_log!(
 			"lifecycle",
 			"error: [Scheme] Service registry not initialized"
@@ -371,15 +371,15 @@ pub fn register_land_service(name:&str, port:u16) {
 ///
 /// - `Some(port)` if service is registered
 /// - `None` if service not found
-pub fn get_land_port(name:&str) -> Option<u16> {
-	let registry = get_service_registry()?;
+pub fn GetLandPort(name:&str) -> Option<u16> {
+	let registry = GetServiceRegistry()?;
 
 	registry.lookup(name).map(|s| s.port)
 }
 
 /// Handles `land://` custom protocol requests asynchronously
 ///
-/// This is the asynchronous version of `land_scheme_handler` that uses
+/// This is the asynchronous version of `LandSchemeHandler` that uses
 /// Tauri's `URISchemeResponder` to respond asynchronously, allowing the
 /// request processing to happen in a separate thread.
 ///
@@ -400,11 +400,11 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// # Example
 ///
 /// ```rust
-/// # use Mountain::Binary::Build::Scheme::land_scheme_handler_async;
+/// # use Mountain::Binary::Build::Scheme::LandSchemeHandlerAsync;
 /// tauri::Builder::default().register_asynchronous_uri_scheme_protocol(
 /// 	"fiddee",
 /// 	|_ctx, request, responder| {
-/// 		land_scheme_handler_async(_ctx, request, responder)
+/// 		LandSchemeHandlerAsync(_ctx, request, responder)
 /// 	},
 /// );
 /// ```
@@ -412,7 +412,7 @@ pub fn get_land_port(name:&str) -> Option<u16> {
 /// Note: This implementation uses thread spawning as a workaround since
 /// Tauri 2.x's async scheme handler API requires specific runtime setup.
 /// The thread-based approach works correctly and is production-ready.
-pub fn land_scheme_handler_async<R:tauri::Runtime>(
+pub fn LandSchemeHandlerAsync<R:tauri::Runtime>(
 	_ctx:tauri::UriSchemeContext<'_, R>,
 
 	request:tauri::http::request::Request<Vec<u8>>,
@@ -421,7 +421,7 @@ pub fn land_scheme_handler_async<R:tauri::Runtime>(
 ) {
 	// Spawn a new thread to handle the request asynchronously
 	std::thread::spawn(move || {
-		let response = land_scheme_handler(&request);
+		let response = LandSchemeHandler(&request);
 
 		responder.respond(response);
 	});
@@ -435,7 +435,7 @@ pub fn land_scheme_handler_async<R:tauri::Runtime>(
 /// - Windows: <http://land.localhost/>
 ///
 /// Returns a comma-separated list of origins to support all platforms.
-fn get_cors_origins() -> &'static str {
+fn GetCORSOrigins() -> &'static str {
 	// Support both macOS/Linux (land://localhost) and Windows (http://land.localhost)
 	"land://localhost, http://land.localhost, land://code.editor.land"
 }
@@ -516,7 +516,7 @@ pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 				Info
 			);
 
-			build_error_response(
+			BuildErrorResponse(
 				500,
 				&format!("Internal Server Error (caught panic: {})", Info),
 			)
@@ -608,7 +608,7 @@ pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 				Info
 			);
 
-			build_error_response(
+			BuildErrorResponse(
 				500,
 				&format!("Internal Server Error (caught panic: {})", Info),
 			)

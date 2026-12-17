@@ -14,7 +14,7 @@
 
 use tauri::http::response::{Builder, Response};
 
-use super::{MIMEFromExtension, build_error_response};
+use super::{MIMEFromExtension, BuildErrorResponse};
 use crate::dev_log;
 
 pub(crate) fn Fn<R:tauri::Runtime>(
@@ -34,7 +34,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		Some(Rest) => Rest,
 
 		None => {
-			return build_error_response(
+			return BuildErrorResponse(
 				400,
 				"vscode-webview scheme without prefix",
 			);
@@ -45,7 +45,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		Some(Index) => Index + 1,
 
 		None => {
-			return build_error_response(
+			return BuildErrorResponse(
 				400,
 				"vscode-webview URI missing path component",
 			);
@@ -64,7 +64,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// three-file directory; anything containing `..` or hitting
 	// outside `pre/` is hostile or a bug.
 	if CleanPath.is_empty() || CleanPath.contains("..") {
-		return build_error_response(
+		return BuildErrorResponse(
 			404,
 			"vscode-webview path empty or traversal",
 		);
@@ -107,7 +107,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				.header("Cache-Control", "no-cache")
 				.body(Asset.bytes.to_vec())
 				.unwrap_or_else(|_| {
-					build_error_response(500, "Failed to build response")
+					BuildErrorResponse(500, "Failed to build response")
 				});
 		},
 
@@ -155,7 +155,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 							.header("Cache-Control", "no-cache")
 							.body(Bytes)
 							.unwrap_or_else(|_| {
-								build_error_response(
+								BuildErrorResponse(
 									500,
 									"Failed to build response",
 								)
@@ -185,5 +185,5 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		ResolvedPath
 	);
 
-	build_error_response(404, &format!("Not Found: {}", ResolvedPath))
+	BuildErrorResponse(404, &format!("Not Found: {}", ResolvedPath))
 }
