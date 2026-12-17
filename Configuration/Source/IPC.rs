@@ -1,6 +1,18 @@
-//! Inter-process communication for Mountain: Tauri commands, Wind sync,
-//! Air daemon client, and Sky event emission.
+//! # Mountain::IPC: inter-process communication
 //!
+//! ## What this is
+//!
+//! Inter-process communication for Mountain: Tauri commands, Wind sync, Air
+//! daemon client and Sky event emission, declaring `Common`,
+//! `TauriIPCServer`, `AdvancedFeatures`, `Cancellation` (correlation-id
+//! cooperative cancellation), `ConfigurationBridge`, `StatusReporter`,
+//! `WindAdvancedSync`, `WindServiceAdapters`, `DevLog`, `SkyEmit`,
+//! `URIComponents` and `WindServiceHandlers`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   surfaces.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,5 +1,14 @@
-//! asdf shim lookup. The shim resolves the active `.tool-versions` entry on
-//! every call.
+//! # Mountain::ProcessManagement::NodeResolver::TryAsdf
+//!
+//! ## What this is
+//!
+//! asdf shim lookup: `ASDF_DATA_DIR` or `~/.asdf`, probing
+//! `<ASDF_DATA_DIR>/shims/<node>` (the shim resolves `.tool-versions` on every
+//! call) and returning it with `NodeSource::Asdf`.
+//!
+//! ## What it refuses
+//!
+//! - No asdf data dir or shim: returns `None`.
 
 use std::path::PathBuf;
 

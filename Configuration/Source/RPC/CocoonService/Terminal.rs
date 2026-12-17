@@ -1,7 +1,17 @@
-//! Terminal-domain handlers for `CocoonService`. Eight entry points cover
-//! lifecycle (open/close), I/O (input/data), notifications (opened/closed/
-//! processID), and resize.
+//! # Mountain::RPC::CocoonService::Terminal: terminal handlers
 //!
+//! ## What this is
+//!
+//! Terminal-domain handlers for `CocoonService`: `AcceptTerminalClosed`,
+//! `AcceptTerminalOpened`, `AcceptTerminalProcessData`,
+//! `AcceptTerminalProcessID`, `CloseTerminal`, `OpenTerminal`,
+//! `ResizeTerminal` and `TerminalInput` covering lifecycle, I/O, notifications
+//! and resize.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own
+//!   terminal operations.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// AcceptTerminalClosed handler: notifies the environment that a terminal

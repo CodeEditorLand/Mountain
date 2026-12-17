@@ -1,6 +1,14 @@
-//! Tauri command - fetch the final resolved keybindings (default +
-//! extension contributions + user overrides, weighted) for the keyboard
-//! shortcuts UI.
+//! # Mountain::Command::Keybinding::GetResolvedKeybinding
+//!
+//! ## What this is
+//!
+//! Tauri command `GetResolvedKeybinding`: fetches the final resolved
+//! keybindings (default + extension contributions + user overrides, weighted)
+//! for the keyboard shortcuts UI via the run time's keybinding provider.
+//!
+//! ## What it refuses
+//!
+//! - Provider errors: returned as error strings.
 
 use std::sync::Arc;
 

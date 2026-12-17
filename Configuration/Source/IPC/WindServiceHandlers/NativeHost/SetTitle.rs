@@ -1,6 +1,13 @@
-//! Wire method: `nativeHost:setTitle` / `window:setTitle`.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetTitle
 //!
-//! Sets the main window title from the first argument.
+//! ## What this is
+//!
+//! Wire method `nativeHost:setTitle` / `window:setTitle`: sets the main window
+//! title from the first argument (ignored when empty).
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window or set failure: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

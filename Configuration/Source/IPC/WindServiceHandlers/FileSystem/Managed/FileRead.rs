@@ -1,6 +1,14 @@
-//! Legacy wire method `file:read` (UTF-8 content). Routes via RunTime's
-//! `FileSystemReader` trait. Not currently wired into dispatch (native
-//! variant handles `file:read`); kept for future per-provider routing.
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileRead
+//!
+//! ## What this is
+//!
+//! Legacy wire method `file:read` (UTF-8 content) through the run time's
+//! `FileSystemReader` trait; not currently wired (the native variant handles
+//! `file:read`) but kept for future per-provider routing.
+//!
+//! ## What it refuses
+//!
+//! - Missing/non-string path or read failures: returned as error strings.
 
 use std::{path::PathBuf, sync::Arc};
 

@@ -1,9 +1,16 @@
-//! Cross-cutting utilities shared by every `Environment` provider: error
-//! mapping, language detection, workspace-trust path validation, URI
-//! parsing, and context-key when-clause evaluation. Callers spell the
-//! full path (`Environment::Utility::ErrorMapping::Fn`, etc.) - no
-//! `pub use` re-exports.
+//! # Mountain::Environment::Utility: cross-cutting provider utilities
 //!
+//! ## What this is
+//!
+//! Utilities shared by every `Environment` provider: `EnhanceShellEnvironment`
+//! (env for PTY spawns), `GlobPattern`, `TextEdit`, `ErrorMapping`,
+//! `LanguageDetection`, `PathSecurity` (workspace-trust validation),
+//! `URIParsing` and `WhenClause`; callers spell the full path, no `pub use`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   utilities.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

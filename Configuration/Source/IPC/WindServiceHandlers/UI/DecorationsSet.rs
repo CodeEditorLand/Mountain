@@ -1,4 +1,14 @@
-//! Wire method: `decorations:set`.
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsSet
+//!
+//! ## What this is
+//!
+//! Wire method `decorations:set`: sets the decoration for the URI in argument
+//! 0 from argument 1.
+//!
+//! ## What it refuses
+//!
+//! - A missing or non-string URI: returns the error `"decorations:set requires
+//!   uri"`.
 
 use std::sync::Arc;
 
