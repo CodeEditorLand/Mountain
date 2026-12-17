@@ -1,7 +1,15 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlineCompletionItems
+//!
+//! ## What this is
+//!
 //! Provides inline completion (ghost-text) items for a document position via
-//! `$provideInlineCompletionItems`. Called from
-//! `ProvideInlineCompletionItems.rs` when Monaco requests ghost-text
-//! completions (GitHub Copilot, Roo Code, Continue, etc.).
+//! `$provideInlineCompletionItems` (the extHostTypes method name used by
+//! Copilot, Roo Code, Continue, etc.) with `[handle, tagged URI, {line,
+//! character}, context]`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: returns `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};

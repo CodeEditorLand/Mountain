@@ -1,27 +1,16 @@
-//! # ProviderTraitImplMacro
+//! # Mountain::Environment::ProviderTraitImplMacro
 //!
-//! Declarative macro that generates `Requires<dyn T>` implementations for
-//! `MountainEnvironment`, eliminating the boilerplate of writing an identical
-//! `impl` block for each of the 25+ provider traits.
+//! ## What this is
 //!
-//! Each invocation of `impl_provider!(Context::Subject::Trait)` expands to:
+//! Declarative macro `impl_provider!` generating
+//! `Requires<dyn T>::Require` for `MountainEnvironment` by cloning self into an
+//! `Arc`, removing the boilerplate of 25+ identical provider impls with zero
+//! runtime overhead.
 //!
-//! ```rust,ignore
-//! impl Requires<dyn Context::Subject::Trait> for MountainEnvironment {
-//!     fn Require(&self) -> Arc<dyn Context::Subject::Trait> {
-//!         Arc::new(self.clone())
-//!     }
-//! }
-//! ```
+//! ## What it refuses
 //!
-//! This is correct because `MountainEnvironment` directly implements every
-//! provider trait, so cloning self and wrapping in `Arc` satisfies the
-//! `Requires<dyn T>` contract. The generated code is identical to a
-//! hand-written implementation - zero runtime overhead.
-//!
-//! Type safety and compilation errors for missing trait implementations are
-//! reported by the Rust compiler on the generated `impl` block, not on the
-//! macro call site.
+//! - A trait `MountainEnvironment` does not implement: the compiler reports the
+//!   error on the generated impl block.
 
 /// Macro that generates `Requires<dyn T>` trait implementations for
 /// `MountainEnvironment`.

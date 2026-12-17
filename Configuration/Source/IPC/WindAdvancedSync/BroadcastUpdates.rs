@@ -1,5 +1,14 @@
-//! Emit each queued real-time update to every subscriber registered for its
+//! # Mountain::IPC::WindAdvancedSync::BroadcastUpdates
+//!
+//! ## What this is
+//!
+//! Emits each queued real-time update to every subscriber registered for its
 //! target via the `real-time-update-{subscriber}` Tauri event channel.
+//!
+//! ## What it refuses
+//!
+//! - Emission failures: logged as errors; targets without subscribers are
+//!   skipped.
 
 use tauri::Emitter;
 

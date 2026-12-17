@@ -1,5 +1,15 @@
-//! Provides hover information for a document position by invoking the
-//! matching `Hover` provider and deserialising to `HoverResultDTO`.
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideHover
+//!
+//! ## What this is
+//!
+//! Provides hover information for a document position by invoking the matching
+//! `Hover` provider with `[handle, tagged URI, position]` and deserialising the
+//! reply into `HoverResult::Struct`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: `Ok(None)`; deserialisation
+//!   failures: `Common::Enum::SerializationError`.
 
 use CommonLibrary::{
 	Error::Common,

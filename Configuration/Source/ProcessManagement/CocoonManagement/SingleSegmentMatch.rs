@@ -1,6 +1,14 @@
-//! Star-glob match on a single path segment for `workspaceContains:`
-//! patterns. `?` is unsupported; unsupported glob chars fall through to
-//! literal equality.
+//! # Mountain::ProcessManagement::CocoonManagement::SingleSegmentMatch
+//!
+//! ## What this is
+//!
+//! Star-glob match on a single path segment for `workspaceContains:` patterns:
+//! `*` matches anything, patterns without glob chars compare literally, and
+//! multi-fragment patterns check fragments in order with an end anchor.
+//!
+//! ## What it refuses
+//!
+//! - `?` is unsupported and falls through to literal equality.
 
 pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
 	if Pattern == "*" {

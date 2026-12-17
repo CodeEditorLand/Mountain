@@ -1,6 +1,14 @@
-//! Tracks which extension host owns which extension id. Populated from
-//! `$deltaExtensions` + `InitExtensionHost` payloads; read by
-//! `ExtensionRouter` when a request needs to be routed to a specific host.
+//! # Mountain::RPC::EchoAction::ExtensionHostRegistry
+//!
+//! ## What this is
+//!
+//! Tracks which extension host owns which extension id (`Record`, `Forget`,
+//! `Resolve`, `Count`) in a `BBTreeMap`, populated from `$deltaExtensions` and
+//! `InitExtensionHost` payloads and read by `ExtensionRouter` for routing.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown ids resolve to `None`.
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;

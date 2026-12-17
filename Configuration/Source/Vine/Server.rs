@@ -1,41 +1,18 @@
-//! # Vine gRPC Server
+//! # Mountain::Vine::Server: gRPC server
 //!
-//! Implements the Mountain gRPC server for incoming connections from sidecars
-//! like Cocoon. Handles RPC request dispatching into Mountain application
-//! logic.
+//! ## What this is
 //!
-//! ## Architecture
+//! Mountain gRPC server for incoming connections from sidecars like Cocoon:
+//! `MountainVinegRPCService` handles sidecar-to-Mountain calls and
+//! `VineHostImpl` the host side, with `Initialize` spawning servers as
+//! background tasks and `Notification` holding one atom per Cocoon-to-Mountain
+//! notification; security relies on 4 MB request limits, method whitelisting and
+//! safe error messages.
 //!
-//! Two complementary gRPC services:
+//! ## What it refuses
 //!
-//! - **MountainService**: Handles sidecar-to-Mountain requests and
-//!   notifications (listening port)
-//! - **CocoonService**: Sends Mountain-to-sidecar requests and notifications
-//!   (outgoing port)
-//!
-//! ## Lifecycle
-//!
-//! 1. **Initialization**: Servers spawned as background tasks via `Initialize`
-//! 2. **Service Registration**: gRPC services registered with tonic's Server
-//!    builder
-//! 3. **Request Handling**: Each RPC call dispatched to appropriate handlers
-//! 4. **Graceful Shutdown**: Servers terminate when tokio runtime shuts down
-//!
-//! ## Security
-//!
-//! - Request size limits (4 MB default)
-//! - Method whitelisting
-//! - Parameter validation before processing
-//! - Safe error messages (no sensitive data leakage)
-//!
-//! ## Sub-modules
-//!
-//! - [`Initialize`]: Server initialization and startup
-//! - [`MountainVinegRPCService`]: MountainService impl (Cocoon → Mountain)
-//! - [`VineHostImpl`]: Vine host implementation
-//! - [`Notification`]: Cocoon-to-Mountain notification atoms (one handler per
-//!   file)
-//!
+//! - Nothing at this level: it is a declaration file; the children own the
+//!   server.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

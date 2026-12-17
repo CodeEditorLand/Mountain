@@ -1,4 +1,14 @@
-//! Navigation history command router.
+//! # Mountain::IPC::WindServiceHandlers::History::HistoryRouter
+//!
+//! ## What this is
+//!
+//! Navigation history command router: dispatches `history:goBack`, `:goForward`,
+//! `:canGoBack`, `:canGoForward`, `:push`, `:clear` and `:getStack` via
+//! `Backplane::Routes!` on the `"history"` log channel.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use std::sync::Arc;
 

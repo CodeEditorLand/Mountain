@@ -1,8 +1,15 @@
-//! Cocoon stdout-line inspector. Detects the `[DEV:<TAG>]` prefix written by
-//! `Cocoon/Source/Services/DevLog.ts::CocoonDevLog` and returns the lower-
-//! cased tag for dispatch into Mountain's per-tag `dev_log!` sinks. Returns
-//! `None` for bare stdout so the caller falls back to the catch-all `cocoon`
-//! tag.
+//! # Mountain::ProcessManagement::ExtractDevTag
+//!
+//! ## What this is
+//!
+//! Cocoon stdout-line inspector: detects the `[DEV:<TAG>]` prefix written by
+//! `CocoonDevLog` and returns the lowercased tag for dispatch into Mountain's
+//! per-tag `dev_log!` sinks.
+//!
+//! ## What it refuses
+//!
+//! - Bare stdout, empty or malformed tags (anything outside `A-Z`, `-`, `_`):
+//!   `None` so the caller falls back to the catch-all `cocoon` tag.
 
 /// Public entry point for this module.
 pub fn Fn(Line:&str) -> Option<String> {

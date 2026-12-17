@@ -1,6 +1,14 @@
-//! Register a Cocoon-contributed task provider in `ApplicationState`. The
-//! gRPC proto carries no handle, so we hash the task `type` string for
+//! # Mountain::RPC::CocoonService::Task::RegisterTaskProvider
+//!
+//! ## What this is
+//!
+//! Registers a Cocoon-contributed task provider in `ApplicationState`; the gRPC
+//! proto carries no handle, so the task `type` string is hashed (×31 fold) for
 //! the registration handle.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: always replies `Empty`.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::DTO::ProviderType;

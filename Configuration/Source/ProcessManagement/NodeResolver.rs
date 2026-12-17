@@ -1,11 +1,19 @@
-//! Resolve the Node.js binary used to spawn Cocoon.
+//! # Mountain::ProcessManagement::NodeResolver: Node binary resolution
 //!
-//! Ladder (first hit wins, cached in `OnceLock`):
-//!   `Pick` override → shipped (`Resources/Node/bin/node`) →
-//!   fnm → volta → asdf → nvm → homebrew → PATH `node`.
+//! ## What this is
 //!
-//! Each step logs its outcome so the resolved source is visible in the log.
+//! Resolves the Node.js binary used to spawn Cocoon; first hit wins and is
+//! cached in `OnceLock`: `Pick` override → shipped (`Resources/Node/bin/node`)
+//! → fnm → volta → asdf → nvm → homebrew → PATH `node`. It declares
+//! `CheckMinMajor`, `ExpandHome`, `NodeExecutableName`, `NodeSource`,
+//! `QueryNodeVersion`, `ResolveNodeBinary`, `ResolveUncached`, `ResolvedNode`,
+//! `TryAsdf`, `TryFnm`, `TryHomebrew`, `TryNvm`, `TryOverride`, `TryShipped` and
+//! `TryVolta`.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   probe.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

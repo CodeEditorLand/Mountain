@@ -1,5 +1,15 @@
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentFormattingEdits
+//!
+//! ## What this is
+//!
 //! Provides whole-document formatting edits by invoking the matching
-//! `DocumentFormatting` provider and deserialising to `Vec<TextEditDTO>`.
+//! `DocumentFormatting` provider with `[handle, tagged URI, options]` and
+//! deserialising the reply into `Vec<TextEdit::Struct>`.
+//!
+//! ## What it refuses
+//!
+//! - No matching provider or a null response: `Ok(None)`; deserialisation
+//!   failures: `Common::Enum::SerializationError`.
 
 use CommonLibrary::{
 	Error::Common,

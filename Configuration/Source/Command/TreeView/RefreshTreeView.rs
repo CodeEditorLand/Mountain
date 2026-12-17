@@ -1,5 +1,15 @@
-//! Tauri command - request a tree view refresh, optionally targeting
-//! specific item handles. `None` refreshes the entire tree.
+//! # Mountain::Command::TreeView::RefreshTreeView
+//!
+//! ## What this is
+//!
+//! Tauri command `RefreshTreeView`: requests a tree-view refresh, optionally
+//! targeting specific item handles (`None` refreshes the whole tree), and
+//! returns `{success: true}`.
+//!
+//! ## What it refuses
+//!
+//! - Refresh failures: logged and returned as `"Failed to refresh tree view
+//!   '<id>': …"`.
 
 use std::sync::Arc;
 

@@ -1,4 +1,14 @@
-//! Notification command router.
+//! # Mountain::IPC::WindServiceHandlers::Notification::Router
+//!
+//! ## What this is
+//!
+//! Notification command router: dispatches `notification:show`,
+//! `:showProgress`, `:updateProgress` and `:endProgress` via
+//! `Backplane::Routes!` on the `"notification"` log channel.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use serde_json::Value;
 

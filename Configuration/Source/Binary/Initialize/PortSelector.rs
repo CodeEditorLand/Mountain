@@ -1,36 +1,13 @@
-//! # PortSelector
+//! # Mountain::Binary::Initialize::PortSelector
 //!
-//! Selects an unused port for the localhost server.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Selects an unused localhost port via `portpicker::pick_unused_port` and
+//! builds the `http://localhost:<port>` URL for the localhost server.
 //!
-//! ### Port Selection
-//! - Find an unused port on localhost
-//! - Return port number for server binding
-//! - Handle port selection errors
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - Early initialization component in Binary subsystem
-//! - Provides port for localhost server
-//!
-//! ### Dependencies
-//! - portpicker: Port selection utility
-//!
-//! ### Dependents
-//! - Fn() main entry point: Uses selected port
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Ensure port is not previously bound by other services
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Port selection should be fast
-//! - Consider port caching for development
+//! - No free port available: `Select` returns `None`.
 
 /// Select an unused port for the localhost server.
 ///

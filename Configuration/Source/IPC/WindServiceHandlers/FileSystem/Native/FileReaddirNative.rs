@@ -1,7 +1,15 @@
-//! Wire method `file:readdir`. Returns `[[name, fileType]]` matching
-//! VS Code's `ReadDirResult` (`FileType`: File=1, Directory=2,
-//! SymbolicLink=64 - combined via bitflags upstream, but the readdir
-//! callers only care about the per-entry value).
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileReaddirNative
+//!
+//! ## What this is
+//!
+//! Wire method `file:readdir` returning `[[name, fileType]]` matching VS Code's
+//! `ReadDirResult` (`FileType`: File=1, Directory=2, SymbolicLink=64); logged at
+//! the default-visible `vfs` level because it is the primary Explorer probe.
+//!
+//! ## What it refuses
+//!
+//! - Missing path or read failures: formatted error strings (not-found
+//!   distinguished from other errors).
 
 use serde_json::{Value, json};
 
