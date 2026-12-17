@@ -17,45 +17,21 @@ use serde_json::Value;
 /// - Object with `value` field (legacy serialised form).
 /// - Object with `Pattern` field (PascalCase variant).
 pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
-	match Pattern.as_str() {
-		Some(S) => {
-			return Some(S.to_string());
-		},
-
-		None => {},
-	}
-
-	match Pattern.as_object() {
-		Some(Obj) => {
-			match Obj.get("pattern").and_then(Value::as_str) {
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-
-			match Obj.get("value").and_then(Value::as_str) {
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-
-			match Obj.get("Pattern").and_then(Value::as_str) {
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-
-	None
+	M!(Pattern
+		|> Str
+		|> Map(str::to_string)
+		|> Or_Else(|| M!(Pattern
+			|> Key("pattern")
+			|> Texted
+			|> Map(str::to_string)))
+		|> Or_Else(|| M!(Pattern
+			|> Key("value")
+			|> Texted
+			|> Map(str::to_string)))
+		|> Or_Else(|| M!(Pattern
+			|> Key("Pattern")
+			|> Texted
+			|> Map(str::to_string))))
 }
 
 /// Extract a `base` directory from a `RelativePattern`-shaped value.
@@ -65,58 +41,25 @@ pub(crate) fn ExtractGlobPattern(Pattern:&Value) -> Option<String> {
 pub(crate) fn ExtractRelativeBase(Pattern:&Value) -> Option<String> {
 	let Obj = Pattern.as_object()?;
 
-	match Obj.get("base").and_then(Value::as_str) {
-		Some(B) => {
-			return Some(B.to_string());
-		},
-
-		None => {},
+	if let Some(B) = M!(Obj |> Key("base") |> Texted) {
+		return Some(B.to_string());
 	}
 
-	match Obj.get("baseUri") {
-		Some(B) => {
-			match B.as_str() {
-				Some(S) => {
-					match S.strip_prefix("file://") {
-						Some(Stripped) => {
-							return Some(Stripped.to_string());
-						},
+	if let Some(B) = M!(Obj |> Key("baseUri")) {
+		if M!(B |> Str).is_some() {
+			return Some(M!(B
+				|> Str
+				|> Map(|S| S.strip_prefix("file://").unwrap_or(S).to_string())
+				|> Default));
+		}
 
-						None => {},
-					}
+		if let Some(P) = M!(B |> Key("path") |> Texted) {
+			return Some(P.to_string());
+		}
 
-					return Some(S.to_string());
-				},
-
-				None => {},
-			}
-
-			match B
-				.as_object()
-				.and_then(|O| O.get("path"))
-				.and_then(Value::as_str)
-			{
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-
-			match B
-				.as_object()
-				.and_then(|O| O.get("fsPath"))
-				.and_then(Value::as_str)
-			{
-				Some(P) => {
-					return Some(P.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
+		if let Some(P) = M!(B |> Key("fsPath") |> Texted) {
+			return Some(P.to_string());
+		}
 	}
 
 	None

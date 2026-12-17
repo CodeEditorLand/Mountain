@@ -25,60 +25,44 @@ use CommonLibrary::Error::Common;
 /// across all language extensions.
 pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	// 1. Plain string: parse directly.
-	match URIDTO.as_str() {
-		Some(URIString) => {
-			return Url::parse(URIString).map_err(|Error| {
-				Common::Enum::InvalidArgument {
-					ArgumentName:"URIDTO".to_string(),
-					Reason:format!(
-						"Failed to parse URI string '{}': {}",
-						URIString, Error
-					),
-				}
-			});
-		},
-
-		None => {},
+	if let Some(URIString) = M!(URIDTO |> Str) {
+		return Url::parse(URIString).map_err(|Error| {
+			Common::Enum::InvalidArgument {
+				ArgumentName:"URIDTO".to_string(),
+				Reason:format!(
+					"Failed to parse URI string '{}': {}",
+					URIString, Error
+				),
+			}
+		});
 	}
 
 	// 2. Object with `external` field (VS Code's URIComponents).
-	match URIDTO.get("external").and_then(serde_json::Value::as_str) {
-		Some(URIString) => {
-			return Url::parse(URIString).map_err(|Error| {
-				Common::Enum::InvalidArgument {
-					ArgumentName:"URIDTO.external".to_string(),
-					Reason:format!(
-						"Failed to parse URI string '{}': {}",
-						URIString, Error
-					),
-				}
-			});
-		},
-
-		None => {},
+	if let Some(URIString) = M!(URIDTO |> Key("external") |> Texted) {
+		return Url::parse(URIString).map_err(|Error| {
+			Common::Enum::InvalidArgument {
+				ArgumentName:"URIDTO.external".to_string(),
+				Reason:format!(
+					"Failed to parse URI string '{}': {}",
+					URIString, Error
+				),
+			}
+		});
 	}
 
 	// 3. Object with scheme/authority/path - reconstruct the URI string.
-	let Scheme = URIDTO.get("scheme").and_then(serde_json::Value::as_str);
+	let Scheme = M!(URIDTO |> Key("scheme") |> Texted);
 
-	let Path = URIDTO.get("path").and_then(serde_json::Value::as_str);
+	let Path = M!(URIDTO |> Key("path") |> Texted);
 
 	match (Scheme, Path) {
 		(Some(Scheme), Some(Path)) => {
-			let Authority = URIDTO
-				.get("authority")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
+			let Authority =
+				M!(URIDTO |> Key("authority") |> Texted |> Default);
 
-			let Query = URIDTO
-				.get("query")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
+			let Query = M!(URIDTO |> Key("query") |> Texted |> Default);
 
-			let Fragment = URIDTO
-				.get("fragment")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("");
+			let Fragment = M!(URIDTO |> Key("fragment") |> Texted |> Default);
 
 			let mut Reconstructed =
 				format!("{}://{}{}", Scheme, Authority, Path);
