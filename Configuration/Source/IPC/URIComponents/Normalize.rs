@@ -19,7 +19,7 @@ pub fn Fn(Raw:Option<&Value>) -> Value {
 		// was mistakenly wrapped in the Identifier shape. Unwrap and parse as
 		// URL.
 		Some(Value::Object(Map)) if Map.contains_key("value") => {
-			match Map.get("value") {
+			match M!(Map |> Key("value")) {
 				Some(Value::String(URL)) => FromURL::Fn(URL),
 
 				_ => FromFilePath::Fn("/extensions/unknown"),
