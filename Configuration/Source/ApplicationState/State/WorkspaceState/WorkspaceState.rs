@@ -1,40 +1,15 @@
-//! # WorkspaceState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::WorkspaceState::WorkspaceState
 //!
-//! ## RESPONSIBILITIES
-//! Manages workspace-related state including workspace folders, workspace
-//! trust status, workspace configuration path, window state, and the currently
-//! active document URI.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! WorkspaceState is part of the **state organization layer**, representing
-//! all workspace-specific state in the application. This includes:
-//! - Workspace folders currently open
-//! - Workspace configuration file path
-//! - Workspace trust/security status
-//! - Main window presentation state
-//! - Currently active document
+//! Workspace state: folders, configuration path, trust flag (`AtomicBool`),
+//! window state and active document URI, with getters/setters and
+//! `SetWorkSpaceFoldersReturnDelta` (URI-based added/removed delta for
+//! `$deltaWorkSpaceFolders`).
 //!
-//! ## KEY COMPONENTS
-//! - State: Main struct containing workspace-related fields
-//! - Default: Initialization implementation
-//! - Helper methods: Workspace manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//! - Use AtomicBool for simple lock-free reads
-//!
-//! ## TODO
-//! - [ ] Add workspace validation invariants
-//! - [ ] Implement workspace change events
-//! - [ ] Add workspace metrics collection
+//! - Nothing at this level: re-indexing does not produce spurious deltas.
 
 use std::sync::{
 	Arc,

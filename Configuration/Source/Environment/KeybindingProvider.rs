@@ -1,40 +1,17 @@
-//! # KeybindingProvider (Environment)
+//! # Mountain::Environment::KeybindingProvider
 //!
-//! Implements the `Keybinding::Provider::Trait` trait for
-//! `MountainEnvironment`, providing keybinding resolution, conflict detection,
-//! and command activation based on keyboard input.
+//! ## What this is
 //!
-//! Keybindings are collected from three sources in ascending priority:
-//! extension `contributes.keybindings`, dynamically registered entries
-//! (`keybinding:add` / `RegisterExtensionKeybindings`, held in
-//! `ApplicationState::Feature::Keybindings`), and user `keybindings.json`
-//! overrides. Negative commands (prefixed with `-`) act as unbind rules
-//! and remove the matching entry. Each emitted rule carries a `source`
-//! field (`"extension:<id>"`, `"dynamic"`/`"dynamic:<id>"`, `"user"`) so
-//! consumers can apply source-weighted precedence.
+//! `Keybinding::Provider::Trait` for `MountainEnvironment`: `GetResolvedKeybinding`
+//! merges extension `contributes.keybindings`, dynamic entries
+//! (`dynamic[:id]`) and user `keybindings.json` (`user`, `-` commands unbind),
+//! tags each rule with `source`, keeps `when` as source text and sorts the
+//! result for deterministic conflict reports.
 //!
-//! ## When clause evaluation
+//! ## What it refuses
 //!
-//! "When" clauses are boolean expressions over context keys that control
-//! whether a keybinding is active. Examples:
-//! - `"editorTextFocus && !inQuickOpen"` - only when editor has focus
-//! - `"debugState != 'inactive'"` - only when debugging
-//! - `"resourceLangId == python"` - only for Python files
-//!
-//! Parsing and evaluation live in `Environment::Utility::WhenClause`
-//! (full expression grammar: `&&`/`||`/`!`, comparisons, `=~`, `in`).
-//! Mountain has no live context-key store - Sky owns it - so resolution
-//! against a context happens via the `keybinding:resolve` /
-//! `keybinding:evaluateWhen` wire methods, which take a context snapshot
-//! from the caller. `GetResolvedKeybinding` returns the merged rule set
-//! with `when` preserved as source text for the renderer-side resolver.
-//!
-//! ## VS Code reference
-//!
-//! - `vs/platform/keybinding/common/keybinding.ts`
-//! - `vs/platform/keybinding/common/keybindingResolver.ts`
-//! - `vs/platform/keybinding/common/keybindingsRegistry.ts`
-//! - `vs/platform/contextkey/common/contextkey.ts`
+//! - A missing app config dir: `ConfigurationLoad`; malformed user keybindings:
+//!   logged and skipped; malformed extension rules: skipped.
 
 use std::{collections::HashMap, sync::Arc};
 

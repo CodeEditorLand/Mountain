@@ -1,20 +1,16 @@
-//! # TreeViewStateDTO
+//! # Mountain::ApplicationState::DTO::TreeViewStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for tree view state
-//! - In-memory state tracking (not serializable due to trait object)
-//! - Used by Mountain to track tree view provider instances
+//! ## What this is
 //!
-//! # FIELDS
-//! - ViewIdentifier: Unique tree view identifier
-//! - Provider: Native Rust provider reference
-//! - SideCarIdentifier: Extension sidecar host ID
-//! - CanSelectMany: Multi-selection support flag
-//! - HasHandleDrag: Drag-and-drop source support
-//! - HasHandleDrop: Drop target support
-//! - Message: Optional UI message
-//! - Title: Tree view title
-//! - Description: Optional description text
+//! In-memory tree-view registration state (not serializable: holds
+//! `Option<Arc<dyn Trait>>`): `ViewIdentifier`, `Provider`, `SideCarIdentifier`,
+//! selection/drag/drop flags, `Message`, `Title`, `Description`, `Badge`,
+//! `IsVisible`; `New` (ids ≤128 bytes), setters with caps (message 1024, title
+//! 256, description 512, badge 2048), `IsNative` and `IsProxy`.
+//!
+//! ## What it refuses
+//!
+//! - Overlong identifiers or fields: error strings.
 
 use std::sync::Arc;
 

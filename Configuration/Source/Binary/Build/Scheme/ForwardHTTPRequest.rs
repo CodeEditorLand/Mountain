@@ -1,5 +1,17 @@
-//! Forwards an HTTP request to a local service over a raw TCP
-//! connection and returns `(status, body, headers)`.
+//! # Mountain::Binary::Build::Scheme::ForwardHTTPRequest
+//!
+//! ## What this is
+//!
+//! Forwards an HTTP request to a local service over a raw TCP connection on a
+//! spawned thread (own runtime): parses host/port/path, drops hop-by-hop
+//! headers, writes request + body, reads the response (1 MB cap, stops at
+//! `Content-Length`) and returns `(status, body, headers)` via
+//! `ParseHTTPResponse`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URL, missing host, connect/write/read failures, thread panic: error
+//!   strings; oversized responses: truncated.
 
 use std::collections::HashMap;
 

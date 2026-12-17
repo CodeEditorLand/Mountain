@@ -1,25 +1,17 @@
-//! # Air Start Module
+//! # Mountain::Binary::Service::AirStart
 //!
-//! Spawns and connects to the Air daemon sidecar.
+//! ## What this is
 //!
-//! Mirror of `CocoonStart.rs`. Air is the long-lived background daemon
-//! responsible for updates, downloads, crypto signing, file indexing,
-//! system monitoring, and other off-the-hot-path work that should not
-//! tax the workbench. Mountain spawns Air at boot, connects via gRPC
-//! over `[::1]:50053`, and registers it as a sidecar in the same
-//! Vine pool as Cocoon.
+//! Spawns and connects to the Air daemon sidecar: resolves the binary (Tauri
+//! resources, `CARGO_TARGET_DIR`, sibling element target, CWD-relative), spawns
+//! it detached with `AIR_GRPC_ADDRESS`/`AIR_GRPC_BIND_ADDRESS` (`[::1]:50053`)
+//! and `AIR_LOG_DIR`, drains stdout/stderr, reaps the child and connects via
+//! Vine as `air-main`; gated on the `AirIntegration` feature and `Spawn`.
 //!
-//! Lifecycle parity with Cocoon:
+//! ## What it refuses
 //!
-//!   - Resolve binary path from the Tauri sidecar resolver. The Air binary
-//!     ships next to Mountain in the bundle (release builds); in dev mode the
-//!     Cargo target dir is searched.
-//!   - Spawn as a background tokio task with stdout/stderr captured.
-//!   - Wait for the gRPC server to become available, then create an `AirClient`
-//!     and store it in the environment for handlers to consume.
-//!   - On failure: log a degraded-mode warning and return Ok(()) - the
-//!     workbench works without Air, just without update / index /
-//!     system-monitor capability.
+//! - `Spawn=0|false`, disabled feature, missing binary, spawn failure or gRPC
+//!   connect failure: logs a degraded-mode warning and returns `Ok(())`.
 
 use std::sync::Arc;
 

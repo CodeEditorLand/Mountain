@@ -1,39 +1,17 @@
-//! # State Module (FeatureState)
+//! # Mountain::ApplicationState::State::FeatureState::State
 //!
-//! ## RESPONSIBILITIES
-//! Combines all feature-related state components into a single state struct.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! State is the main composite struct that combines all FeatureState
-//! components:
-//! - Diagnostics: Diagnostic errors state
-//! - Documents: Open documents state
-//! - Terminals: Terminal instances state
-//! - Webviews: Webview panels state
-//! - TreeViews: Tree view providers state
-//! - OutputChannels: Output channel state
-//! - Markers: Marker-related state
+//! Composite feature state: `Debug`, `Decorations`, `Diagnostics`, `Documents`,
+//! `Keybindings`, `Lifecycle`, `NavigationHistory`, `Markers`, `OutputChannels`,
+//! `Tasks`, `Terminals`, `TreeViews`, `Webviews`, `WorkingCopy` plus
+//! `SCMHandleCounter`, `ExternalURIOpeners`, `ActiveSearches`,
+//! `SearchCancellationFlags`, `SearchIDCounter` and
+//! `LanguageProviderCancellations`, with handle allocators.
 //!
-//! ## KEY COMPONENTS
-//! - State: Main struct combining all feature state
-//! - Default: Initialization implementation
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add feature state validation invariants
-//! - [ ] Implement feature lifecycle events
-//! - [ ] Add feature state metrics collection
+//! - Nothing at this level: it is an in-memory state container.
 
 use std::sync::{
 	Arc,

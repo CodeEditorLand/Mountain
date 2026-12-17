@@ -1,21 +1,17 @@
-//! Document opening and content resolution logic.
+//! # Mountain::Environment::DocumentProvider::OpenDocument
 //!
-//! Implements `OpenDocument` for `MountainEnvironment`. Resolution order:
+//! ## What this is
 //!
-//! 1. **Already open** - if the URI is already in `OpenDocuments`, the existing
-//!    tab is focused (`sky://window/showTextDocument`) and the call returns
-//!    immediately without a disk read. An already-open document is never
-//!    re-announced as opened.
-//! 2. **Caller-supplied content** - if the `content` argument is `Some`, it is
-//!    used verbatim (used by untitled / virtual documents).
-//! 3. **`file://` URI** - content is read from disk via `ApplicationRunTime`.
-//! 4. **Custom scheme** - content is fetched from the Cocoon sidecar via
-//!    `$provideTextDocumentContent` RPC (10 s timeout). This covers schemes
-//!    like `git:`, `output:`, `vscode-notebook-cell:`, etc.
+//! `OpenDocument` for `MountainEnvironment`: an already-open URI focuses its tab
+//! (`sky://window/showTextDocument`); otherwise content comes from the caller,
+//! from disk for `file://`, or from Cocoon `$provideTextDocumentContent`
+//! (10 s) for custom schemes; the DTO is stored, `sky://documents/open` emitted
+//! and `$acceptModelAdded` sent.
 //!
-//! On success, a new `DocumentStateDTO` is inserted into `OpenDocuments`,
-//! `sky://documents/open` is emitted to the Sky workbench, and
-//! `$acceptModelAdded` is sent to Cocoon.
+//! ## What it refuses
+//!
+//! - Invalid URI: parsing error; non-UTF-8 disk bytes: `FileSystemIO`; non-string
+//!   sidecar content: `IPCError`.
 
 use std::sync::Arc;
 

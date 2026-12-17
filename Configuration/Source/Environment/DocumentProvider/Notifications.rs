@@ -1,18 +1,16 @@
-//! Document lifecycle notification helpers.
+//! # Mountain::Environment::DocumentProvider::Notifications
 //!
-//! Sends LSP-style RPC notifications to the Cocoon extension-host sidecar
-//! so its `ExtHostDocuments` model stays in sync with Mountain's
-//! `OpenDocuments` state. All four helpers follow the same pattern:
-//! serialize a payload, call `IPCProvider::SendNotificationToSideCar`, and
-//! log any emit error without propagating it (notifications are
-//! fire-and-forget).
+//! ## What this is
 //!
-//! | Helper | Cocoon RPC method | Trigger |
-//! |---|---|---|
-//! | `notify_model_added` | `$acceptModelAdded` | document opened / created |
-//! | `notify_model_changed` | `$acceptModelChanged` | incremental text edit applied |
-//! | `notify_model_saved` | `$acceptModelSaved` | document written to disk |
-//! | `notify_model_removed` | `$acceptModelRemoved` | document closed or renamed |
+//! Fire-and-forget document lifecycle notifications to Cocoon: `notify_model_added`
+//! (`$acceptModelAdded`), `notify_model_changed` (`$acceptModelChanged` with
+//! `versionId`/`changes`/`isDirty`/`isUndoing`/`isRedoing`),
+//! `notify_model_saved` (`$acceptModelSaved`) and `notify_model_removed`
+//! (`$acceptModelRemoved`), all using `{external, $mid: 1}` URI components.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: send failures are logged and never propagated.
 
 use std::sync::Arc;
 

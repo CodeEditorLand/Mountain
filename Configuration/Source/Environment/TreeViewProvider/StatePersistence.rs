@@ -1,12 +1,16 @@
-//! # Tree View State Persistence Helpers
+//! # Mountain::Environment::TreeViewProvider::StatePersistence
 //!
-//! Internal helper functions for saving and restoring tree view state.
+//! ## What this is
 //!
-//! Restore mutates the view and builds its event payload while the
-//! `ActiveTreeViews` guard is held, drops the guard, and only then emits:
-//! Tauri delivers an event to Rust listeners on the emitting thread, so a
-//! listener that re-enters `ActiveTreeViews` would otherwise deadlock against
-//! the helper's own guard.
+//! Tree-view state persistence: `persist_tree_view_state` returns the view's
+//! `Title`/`Description`/flags/`Message` JSON; `restore_tree_view_state` applies
+//! persisted `Title`/`Description` under the map guard and emits
+//! `TreeViewRestoreState` only after dropping it (re-entrancy test included).
+//!
+//! ## What it refuses
+//!
+//! - Unknown view: `TreeViewProviderNotFound`; emit failures:
+//!   `UserInterfaceInteraction`.
 
 use std::sync::Arc;
 

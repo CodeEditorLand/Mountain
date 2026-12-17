@@ -1,30 +1,18 @@
-//! # TreeViewProvider (Environment)
+//! # Mountain::Environment::TreeViewProvider
 //!
-//! Implements the
-//! [`TreeViewProvider`](CommonLibrary::TreeView::TreeViewProvider) trait for
-//! `MountainEnvironment`.
+//! ## What this is
 //!
-//! This provider manages the lifecycle of custom tree views and orchestrates
-//! data flow between the extension host (Cocoon) and the UI (Sky). It handles
-//! registration, data dispatching, UI state updates, events, and state
-//! persistence.
+//! `TreeView::Provider::Trait` for `MountainEnvironment`: the single impl block
+//! delegates `RegisterTreeDataProvider`, `UnregisterTreeDataProvider`,
+//! `GetChildren`, `GetTreeItem`, `SetTreeViewMessage`, `SetTreeViewTitle`,
+//! `SetTreeViewBadge`, `OnTreeNodeExpanded`, `OnTreeSelectionChanged`,
+//! `PersistTreeViewState`, `RestoreTreeViewState`, `RevealTreeItem` and
+//! `RefreshTreeView` to private modules `Registration`, `DataAccess`,
+//! `UIState`, `Events`, `StatePersistence` and `Visibility`.
 //!
-//! ## Implementation Strategy
+//! ## What it refuses
 //!
-//! The trait implementation is split across multiple helper modules for
-//! maintainability:
-//! - `Registration`: `RegisterTreeDataProvider`, `UnregisterTreeDataProvider`
-//! - `DataAccess`: `GetChildren`, `GetTreeItem` (dispatcher logic)
-//! - `UIState`: `SetTreeViewMessage`, `SetTreeViewTitle`, `SetTreeViewBadge`
-//! - `Events`: `OnTreeNodeExpanded`, `OnTreeSelectionChanged`
-//! - `StatePersistence`: `PersistTreeViewState`, `RestoreTreeViewState`
-//! - `Visibility`: `RevealTreeItem`, `RefreshTreeView`
-//!
-//! The single `impl TreeView::Provider::Trait for MountainEnvironment` block in
-//! this file delegates to those helper functions. This satisfies Rust's orphan
-//! rules while keeping code organized.
-//!
-//! Schema index: `TreeViewProvider` declares its child modules.
+//! - Nothing at this level: child errors propagate as `Common::Enum`.
 
 use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
 use async_trait::async_trait;

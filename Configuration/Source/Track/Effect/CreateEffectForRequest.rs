@@ -1,14 +1,20 @@
-//! Domain-specific effect constructors, one file per domain. The `Fn` in
-//! this module delegates to domain modules in priority order.
+//! # Mountain::Track::Effect::CreateEffectForRequest
 //!
-//! ## Domain Sub-modules
+//! ## What this is
 //!
-//! - `Authentication`, `Clipboard`, `Commands`, `Configuration`, `Debug`,
-//!   `Diagnostics`, `Documents`, `FileSystem`, `FileWatcher`, `Git`,
-//!   `Keybinding`, `LanguageFeatures`, `Languages`, `NativeHost`, `SCM`,
-//!   `Search`, `Secrets`, `StatusBar`, `Storage`, `Task`, `Terminal`,
-//!   `TreeView`, `UserInterface`, `Utilities`, `Webview`, `WindowUI`,
-//!   `Workspace`
+//! Domain-specific effect constructors, one module per domain (27 modules incl.
+//! `Shim` and `Utilities`): `Fn` delegates in priority order — `Shim` first as
+//! the only declining domain (`TryDeclining!`), then `Try!` arms
+//! `FileSystem` → `Configuration` → `TreeView` → `Commands` → `Terminal` →
+//! `Diagnostics` → `Documents` → `FileWatcher` → `Keybinding` →
+//! `LanguageFeatures` → `Languages` → `Search` → `Storage` → `StatusBar` →
+//! `UserInterface` → `WindowUI` → `Webview` → `Debug` → `SCM` → `Workspace` →
+//! `Secrets` → `Clipboard` → `NativeHost` → `Git` → `Task` → `Authentication`.
+//!
+//! ## What it refuses
+//!
+//! - A claimed method with no handler: `"… matched method but did not return a
+//!   handler"`; unknown methods: `"Unknown method: …"`.
 
 /// Shared utilities (param parsing, proxy helpers).
 pub mod Utilities;

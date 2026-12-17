@@ -1,25 +1,16 @@
-//! # MarkerDataDTO
+//! # Mountain::ApplicationState::DTO::MarkerDataDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for diagnostic markers (errors, warnings, etc.)
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to display diagnostics in the UI
+//! ## What this is
 //!
-//! # FIELDS
-//! - Severity: Marker severity level (Error, Warning, Info, Hint)
-//! - Message: Diagnostic message text
-//! - StartLineNumber/StartColumn: Position start (1-based, matches workbench
-//!   `IMarkerData` - Cocoon's `LanguagesNamespace.ts` `NormaliseDiagnostic`
-//!   adds the `+ 1` from vscode.Position 0-based before sending to Mountain.
-//!   The MarkerService sanitiser at `markerService.ts:243` clamps `n > 0 ? n :
-//!   1`, so 0-based values collapse line-0 entries onto line 1 and shift every
-//!   other line up by one - rendering squiggles on the wrong row.)
-//! - EndLineNumber/EndColumn: Position end (1-based, same convention)
-//! - Source: Diagnostic source (e.g., compiler, linter)
-//! - Code: Diagnostic code for quick fix lookup
-//! - ModelVersionID: Document version for tracking
-//! - RelatedInformation: Related diagnostic information
-//! - Tags: Additional marker tags (deprecated, unnecessary)
+//! Diagnostic marker compatible with VS Code `IMarkerData` (camelCase:
+//! `Severity` 8/4/2/1, `Message`, 1-based start/end line/column, `Source`,
+//! `Code`, `ModelVersionID`, `RelatedInformation`, `Tags`) with `New` (message
+//! ≤10,000 bytes), `ValidatePosition`, `SetSource` (≤256), `GetSeverity`,
+//! `Error` and `Warning` constructors.
+//!
+//! ## What it refuses
+//!
+//! - Severity 0 or >8, overlong message/source, start after end: error strings.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

@@ -1,15 +1,19 @@
-//! # Shim — SwallowMap (Rust)
+//! # Mountain::Shim::SwallowMap
 //!
-//! Pattern-matching decision engine for the Shim at the Rust/IPC level.
-//! Given a method name (e.g., "statusbar:set"), decides whether to:
+//! ## What this is
 //!
-//! - **Swallow**: Land handles it, VS Code never sees it
-//! - **Passthrough**: VS Code handles it normally
-//! - **Mixed**: Both handle it; Land gatekeeps the response
-//! - **Discard**: Silently dropped (e.g., Microsoft telemetry)
+//! Pattern-matching decision engine for the Shim: `SwallowAction`
+//! (`Swallow`/`Passthrough`/`Mixed`/`Discard`), `RedirectTarget`
+//! (`Wind`/`Cocoon`/`Mountain`/`Output`/`Sky`/`None`) and an ordered `RULES`
+//! table (status bar, SCM, search, terminal, output, file ops, notifications,
+//! dialogs, quick input, keybindings, themes, configuration, telemetry
+//! discard, gallery) with `decide`, `should_swallow`, `should_passthrough` and
+//! `redirect_target`.
 //!
-//! This is the Rust counterpart to `Wind/Source/Shim/SwallowMap.ts`.
-//! Rules are checked in insertion order — first match wins.
+//! ## What it refuses
+//!
+//! - No rule match: `(Passthrough, None)`; `redirect_target` is `None` for
+//!   passthrough/discard actions.
 
 /// What to do with an intercepted method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

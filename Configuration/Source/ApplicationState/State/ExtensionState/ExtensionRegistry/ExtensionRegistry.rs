@@ -1,35 +1,15 @@
-//! # ExtensionRegistry Module (ApplicationState)
+//! # Mountain::ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionRegistry
 //!
-//! ## RESPONSIBILITIES
-//! Manages extension registry including command registry and provider handle
-//! management. Tracks extension scan paths and enabled proposed APIs.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! ExtensionRegistry is part of the **ExtensionState** module, representing
-//! the command registry and provider handle management.
+//! Extension registry state: command map (`BBTreeMap<String, CommandHandler>`),
+//! `AtomicU32` provider-handle counter (from 1, warns near overflow), scan paths
+//! and enabled proposed APIs, with command register/unregister and scan-path /
+//! proposed-API getters and setters.
 //!
-//! ## KEY COMPONENTS
-//! - Registry: Main struct containing command registry and provider state
-//! - Default: Initialization implementation
-//! - Helper methods: Registry manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//! - Use AtomicU32 for unique provider handles
-//!
-//! ## TODO
-//! - [ ] Add command validation invariants
-//! - [ ] Implement command discovery events
-//! - [ ] Add command metrics collection
+//! - Nothing at this level: unregistering an absent command is a no-op.
 
 use std::{
 	collections::HashMap,

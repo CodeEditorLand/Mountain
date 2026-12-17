@@ -1,10 +1,17 @@
-//! Wire method: `search:findInFiles` / `search:textSearch`.
-//! Delegates to `Search::Provider::Trait::TextSearch`.
+//! # Mountain::IPC::WindServiceHandlers::Search::FindInFiles
 //!
-//! Each call mints a `search_id`, spawns the search as an abortable
-//! `tokio` task, and stores the `AbortHandle` in
-//! `ApplicationState.Feature.ActiveSearches` so that `search:cancel`
-//! can abort the in-flight walk.
+//! ## What this is
+//!
+//! Wire method `search:findInFiles`/`:textSearch`: accepts an object query or the
+//! positional `[pattern, isRegex, isCaseSensitive, isWordMatch, include, exclude,
+//! maxResults]` shape (glob string or array), mints a `search_id`, registers a
+//! cooperative cancellation flag and abort handle, spawns the search as an
+//! abortable task and returns its result (empty array when cancelled).
+//!
+//! ## What it refuses
+//!
+//! - No pattern/query object: `"search:findInFiles requires pattern or
+//!   TextSearchQuery"`; provider/join errors: strings.
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
 

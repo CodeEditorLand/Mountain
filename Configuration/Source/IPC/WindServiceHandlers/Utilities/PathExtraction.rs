@@ -1,8 +1,16 @@
-//! Converts VS Code `URI`-shaped arguments to platform-native paths.
-//! Co-locates percent-decoding, userdata remapping, and `/Static/Application`
-//! rewriting because each is a private helper of `extract_path_from_arg`.
-//! Percent-decoding is also re-exported for callers outside the VFS path
-//! (configuration loaders, etc.).
+//! # Mountain::IPC::WindServiceHandlers::Utilities::PathExtraction
+//!
+//! ## What this is
+//!
+//! Converts VS Code `URI`-shaped arguments (plain string, `fsPath`, `path`,
+//! `file://` `external`) to platform-native paths: percent-decodes UTF-8,
+//! remaps `/User/` to the userdata base, rewrites `/Static/Application/` to the
+//! Sky target root and normalises Windows drive paths.
+//!
+//! ## What it refuses
+//!
+//! - Non-string/non-URI arguments: `"File path must be a string or URI object
+//!   with path/fsPath field"`.
 
 use serde_json::Value;
 
