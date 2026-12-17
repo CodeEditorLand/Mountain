@@ -119,7 +119,7 @@ pub(crate) async fn Fn(
 	// TODO: Wire server / pipeServer adapter connection (TCP / named-pipe).
 	// TODO: Wire reverse-RPC `$sendDAPRequest` Cocoon handler for inline-impl
 	// adapters.
-	let DescriptorType = M!(Texted(Descriptor, "type", "")).to_string();
+	let DescriptorType = M!(Descriptor |> Key("type") |> Texted |> Or("") |> Genic);
 
 	let AdapterStdinSender:Option<tokio::sync::mpsc::UnboundedSender<Vec<u8>>>;
 
