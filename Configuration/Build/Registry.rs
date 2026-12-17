@@ -43,6 +43,10 @@ macro_rules! Emit_Step {
 
 Emit_Step!(EmitRouteRegistration, Emit_Route_Registration);
 
+Emit_Step!(EmitCommandRegistry, Emit_Command_Registry);
+
+Emit_Step!(EmitTerminals, Emit_Terminals);
+
 /// Fold, expand, fold the registry set until it settles, then write the final
 /// files (including `Settlement.rs`) into `Generated()`.
 pub(super) fn SettleRegistries(

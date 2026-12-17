@@ -71,7 +71,9 @@ use Model::{
 	VerifyNotice,
 	VerifyProtocolAuthority,
 };
-use Registry::{EmitRouteRegistration, SettleRegistries};
+use Registry::{
+	EmitCommandRegistry, EmitRouteRegistration, EmitTerminals, SettleRegistries,
+};
 use Tauri::{Configure_Tauri, Ensure_Extensions_Manifest};
 
 /// The source-tree directory the generated tables are written to
@@ -101,7 +103,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	EmitCfgFlags(&mut Directives)?;
 
+	EmitCommandRegistry(&mut Directives)?;
+
 	EmitRouteRegistration(&mut Directives)?;
+
+	EmitTerminals(&mut Directives)?;
 
 	SettleRegistries(&mut Directives)?;
 

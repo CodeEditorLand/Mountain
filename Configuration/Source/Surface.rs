@@ -1,50 +1,113 @@
-//! # Surface: the derived service and boundary registries
+//! # Surface: the derived tables, each a store and a walker
 //!
 //! ## What this is
 //!
 //! `Services`, `Boundaries`, `Channels`, `Proxies`, `ExtensionPoints`,
-//! `StateFamilies` and `Menus`: the generated tables of the `Store::Service`
-//! rows (825 services: id, symbol, module, side, dependents), the
-//! `Store::Boundary` rows (per service: schemas, channels, proxies, holes),
-//! the `Store::Channel` rows (78 IPC channels: id, service, module, side),
-//! the `Store::Proxy` rows (170 proxies: id, interface, module, side), the
-//! `Store::ExtensionPoint` rows (53 extension points: id, owner, module), the
-//! `Store::StateFamily` rows (350 state families: name, module, members) and
-//! the `Store::Menu` rows (593 menus: command, group, when, module), written
-//! by `Build.rs` into `Generated/<Name>.rs`.
+//! `StateFamilies`, `Menus` and `Settlement`: the generated tables of the
+//! `Store::Service` rows (825 services: id, symbol, module, side,
+//! dependents), the `Store::Boundary` rows (per service: schemas, channels,
+//! proxies, holes), the `Store::Channel` rows (78 IPC channels: id, service,
+//! module, side), the `Store::Proxy` rows (170 proxies: id, interface,
+//! module, side), the `Store::ExtensionPoint` rows (53 extension points: id,
+//! owner, module), the `Store::StateFamily` rows (350 state families: name,
+//! module, members), the `Store::Menu` rows (593 menus: command, group, when,
+//! module) and the settlement receipt (per file: rows, digest).
+//!
+//! Each `Generated/<Name>.rs` is a **store and a walker**: an unexpanded
+//! `Table!` invocation holding the rows (the store) plus the walker that
+//! expands them into `TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the
+//! table's lookup. The fully expanded form is written by the build script into
+//! `Target` (`OUT_DIR/Expanded/<Name>.rs`), and the build script folds the
+//! expanded text back (`Store::Emit::Fold_Registry`) until the set settles.
 //!
 //! ## Why it exists
 //!
-//! The derived service surface lives in `Knowledge.redb`; the binary cannot
-//! read the store at runtime, so the build script emits the registries as
-//! constants beside the command and route tables. A name is then checkable
-//! against the binary without a store read.
+//! The derived surface lives in `Knowledge.redb`; the binary cannot read the
+//! store at runtime. The build script derives the rows from the store, writes
+//! them as templates beside the sources that include them, and the compiler's
+//! macro expansion walks each template into the final constants — so the
+//! `Generated` file is both the data and the code that turns it into items.
 //!
 //! ## What it refuses
 //!
-//! - A handwritten list: every row comes from the store; an absent store emits
-//!   an empty registry.
-//!
-//! ## Schema index
-//!
-//! `Service` and `Boundary` declare the registries.
+//! - A handwritten list: every row comes from the store; an absent store
+//!   emits an empty store.
+//! - A row whose `Digest` does not match the folded rows: the settlement loop
+//!   fails with the file and the mismatch.
+
+/// # Forward pass: the table walker
+///
+/// A `Generated/<Name>.rs` file is a store (`Rows`) plus this walker: `Table!`
+/// expands the rows into `TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the
+/// lookup selected by `Lookup` (`Known` / `Find` / `For` / `None`).
+macro_rules! Table {
+	(
+		Table = $Table:ident,
+		Tuple = $Tuple:ty,
+		Digest = $Digest:literal,
+		Lookup = $Lookup:ident,
+		Rows = [ $( ( $($Cell:expr),+ ) ),* $(,)? ] $(,)?
+	) => {
+		pub const TABLE:&str = stringify!($Table);
+
+		pub const DIGEST:&str = $Digest;
+
+		pub const COUNT:usize = 0usize $( + { let _ = ( $($Cell),+ ); 1usize } )*;
+
+		pub const ALL:&[$Tuple] = &[ $( ( $($Cell),+ ) ),* ];
+
+		/// Visit every row of the store.
+		pub fn Walk(Mut:&mut impl FnMut(&'static $Tuple)) {
+			for Each in ALL {
+				Mut(Each);
+			}
+		}
+
+		Table_Lookup!($Lookup);
+	};
+}
+
+/// The lookup a table's walker exposes, selected by the `Lookup` field.
+macro_rules! Table_Lookup {
+	(Known) => {
+		pub fn Known(Key:&str) -> bool {
+			ALL.iter().any(|(Each, ..)| *Each == Key)
+		}
+	};
+
+	(Find) => {
+		pub fn Find(
+			Service:&str,
+		) -> Option<&'static (&'static str, usize, usize, usize, usize)> {
+			ALL.iter().find(|Each| Each.0 == Service)
+		}
+	};
+
+	(For) => {
+		pub fn For(
+			Command:&str,
+		) -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str, &'static str)>
+		{
+			ALL.iter().filter(move |Each| Each.0 == Command)
+		}
+	};
+
+	(None) => {};
+}
 
 pub mod Services {
-
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Services.rs");
 }
 
 pub mod Boundaries {
-
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Boundaries.rs");
 }
 
 pub mod Channels {
-
 	#![allow(non_upper_case_globals)]
 
 	include!("Generated/Channels.rs");
