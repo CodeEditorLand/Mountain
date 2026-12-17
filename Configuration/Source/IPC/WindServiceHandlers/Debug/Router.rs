@@ -58,6 +58,71 @@ async fn forward_to_cocoon(
 	}
 }
 
+/// Parses a VS Code breakpoint list into Mountain's `BreakpointEntry`
+/// records.
+pub(crate) fn BreakpointEntries(
+	RawBreakpoints:&[Value],
+) -> Vec<
+	crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry,
+> {
+	RawBreakpoints
+		.iter()
+		.filter_map(|Raw| {
+			let ID = M!(Raw
+				|> Key("id")
+				|> Texted
+				|> Map(str::to_string)
+				|> Or_Else(|| M!(Raw
+					|> Key("Id")
+					|> Texted
+					|> Map(str::to_string)))?;
+
+			let Kind = M!(Raw
+				|> Key("type")
+				|> Texted
+				|> Or_Else(|| M!(Raw
+					|> Key("kind")
+					|> Texted))
+				|> Or("source"))
+			.to_string();
+
+			let URI = M!(Raw
+				|> Key("uri")
+				|> Texted
+				|> Or_Else(|| M!(Raw
+					|> Key("source")
+					|> Child("uri")
+					|> Texted))
+				|> Default)
+			.to_string();
+
+			let Line = M!(Raw
+				|> Key("lineNumber")
+				|> Numbered
+				|> Or_Else(|| M!(Raw
+					|> Key("line")
+					|> Numbered))
+				|> Default);
+
+			let Column = M!(Raw |> Key("column") |> Numbered);
+
+			let Enabled = M!(Flagged(Raw, "enabled", true));
+
+			Some(
+				crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
+					id:ID,
+					kind:Kind,
+					uri:URI,
+					line:Line,
+					column:Column,
+					enabled:Enabled,
+					raw:Raw.clone(),
+				},
+			)
+		})
+		.collect()
+}
+
 /// Routes debug commands. Returns Some(result) for handled commands,
 /// None otherwise.
 pub(crate) async fn route(
@@ -129,53 +194,7 @@ pub(crate) async fn route(
 		"debug:addBreakpoints" => {
 			match Arguments.first() {
 				Some(serde_json::Value::Array(RawBreakpoints)) => {
-					let Entries:Vec<crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry> =
-						RawBreakpoints
-							.iter()
-							.filter_map(|Raw| {
-								let ID = Raw
-									.get("id")
-									.or_else(|| Raw.get("Id"))
-									.and_then(serde_json::Value::as_str)
-									.map(str::to_string)?;
-
-								let Kind = Raw
-									.get("type")
-									.or_else(|| Raw.get("kind"))
-									.and_then(serde_json::Value::as_str)
-									.unwrap_or("source")
-									.to_string();
-
-								let URI = Raw
-									.get("uri")
-									.or_else(|| Raw.get("source").and_then(|S| S.get("uri")))
-									.and_then(serde_json::Value::as_str)
-									.unwrap_or("")
-									.to_string();
-
-								let Line = Raw
-									.get("lineNumber")
-									.or_else(|| Raw.get("line"))
-									.and_then(serde_json::Value::as_u64)
-									.unwrap_or(0);
-
-								let Column = Raw.get("column").and_then(serde_json::Value::as_u64);
-
-								let Enabled = Raw.get("enabled").and_then(serde_json::Value::as_bool).unwrap_or(true);
-
-								Some(
-									crate::ApplicationState::State::FeatureState::Debug::DebugState::BreakpointEntry {
-										id:ID,
-										kind:Kind,
-										uri:URI,
-										line:Line,
-										column:Column,
-										enabled:Enabled,
-										raw:Raw.clone(),
-									},
-								)
-							})
-							.collect();
+					let Entries = BreakpointEntries(RawBreakpoints);
 
 					if !Entries.is_empty() {
 						RunTime
