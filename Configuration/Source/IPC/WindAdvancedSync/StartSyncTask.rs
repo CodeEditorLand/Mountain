@@ -97,7 +97,7 @@ where
 			// Simulate synchronization process
 			Sync.last_sync_time = SystemTime::now()
 				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap()
+				.unwrap_or_default()
 				.as_millis() as u64;
 
 			// Update sync status
