@@ -1,16 +1,22 @@
-//! # DevLog - Tag-filtered development logging
+//! # Mountain::IPC::DevLog: tag-filtered dev logging
 //!
-//! Tag-gated logging used across Mountain. Controlled by the
-//! `Trace` env var: `Trace=vfs,ipc` for selective tags,
-//! `Trace=all` for everything, `Trace=short` for the
-//! everything-but-firehose preset (path aliasing + dedupe).
-//! Mirror to a session log file when `Record=1` (or when
-//! `Trace` is set in a debug build).
+//! ## What this is
 //!
-//! Layout: every public Fn/Struct lives in its own sibling
-//! file. The two macros (`dev_log!`, `otel_span!`) live here
-//! so `#[macro_export]` puts them at the crate root and the
-//! callsite spelling stays `dev_log!("ipc", "...")`.
+//! Tag-gated logging used across Mountain (`Trace=vfs,ipc` selective,
+//! `Trace=all` everything, `Trace=short` everything-but-firehose with path
+//! aliasing + dedupe; mirror to a session log when `Record=1` or `Trace` in a
+//! debug build): declares the sibling modules (`AliasPath`, `AppDataPrefix`,
+//! `DebugOnce`, `DedupState`, `EmitOTLPSpan`, `FlushDedup`, `InitEager`,
+//! `IsBenignEnoent`, `IsEnabled`, `IsShort`, `NowNano`, `SessionTimestamp`,
+//! `WriteToFile`) and exports the `dev_log!` (compiled out in release) and
+//! `otel_span!` macros.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   helper.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod AliasPath;
 

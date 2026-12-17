@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Provides reference locations for a document position by invoking the matching
-//! `References` provider with `[handle, tagged URI, position, context]` and
-//! deserialising the reply into `Vec<Location::Struct>`.
+//! Provides reference locations for a document position by invoking the
+//! matching `References` provider with `[handle, tagged URI, position,
+//! context]` and deserialising the reply into `Vec<Location::Struct>`.
 //!
 //! ## What it refuses
 //!

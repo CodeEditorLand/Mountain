@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing paths: error strings; rename failures:
-//!   `"Failed to rename: <src> -> <dst> (<error>)"`.
+//! - Missing paths: error strings; rename failures: `"Failed to rename: <src>
+//!   -> <dst> (<error>)"`.
 
 use serde_json::{Value, json};
 

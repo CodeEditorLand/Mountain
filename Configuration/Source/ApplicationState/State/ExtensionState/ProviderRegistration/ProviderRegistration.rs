@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Language provider registration state: a `BBTreeMap` of
-//! `ProviderRegistrationDTO` keyed by handle with `GetProviders`, `GetProvider`,
-//! `RegisterProvider` (logs on `provider-register`), `UnregisterProvider` and
-//! `GetProvidersForLanguage` (selector match).
+//! `ProviderRegistrationDTO` keyed by handle with `GetProviders`,
+//! `GetProvider`, `RegisterProvider` (logs on `provider-register`),
+//! `UnregisterProvider` and `GetProvidersForLanguage` (selector match).
 //!
 //! ## What it refuses
 //!

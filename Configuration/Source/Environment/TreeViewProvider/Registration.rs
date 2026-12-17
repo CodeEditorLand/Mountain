@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Tree-view provider registration and unregistration: `register_tree_data_provider`
-//! deserialises `Options`, inserts a `TreeViewStateDTO` into `ActiveTreeViews`
-//! and emits `TreeViewCreate`; `unregister_tree_data_provider` removes it and
-//! emits `TreeViewDispose`.
+//! Tree-view provider registration and unregistration:
+//! `register_tree_data_provider` deserialises `Options`, inserts a
+//! `TreeViewStateDTO` into `ActiveTreeViews` and emits `TreeViewCreate`;
+//! `unregister_tree_data_provider` removes it and emits `TreeViewDispose`.
 //!
 //! ## What it refuses
 //!

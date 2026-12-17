@@ -10,7 +10,8 @@
 //! ## What it refuses
 //!
 //! - Missing path: `"Missing file path"`; not-found and other stat failures:
-//!   distinct formatted errors ("resource not found" suffix for the classifier).
+//!   distinct formatted errors ("resource not found" suffix for the
+//!   classifier).
 
 use serde_json::Value;
 

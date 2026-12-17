@@ -1,5 +1,16 @@
-//! Walk every workspace root collecting paths that match `pattern`
-//! (globset). Falls back to cwd when no roots are open.
+//! # Mountain::RPC::CocoonService::FileSystem::FindFiles
+//!
+//! ## What this is
+//!
+//! Walks every workspace root (cwd when none are open) collecting `file://` URIs
+//! whose relative path matches the globset pattern, on a blocking thread with a
+//! parallel ignore-walker; hidden files are walked and no ignore rule is
+//! consulted.
+//!
+//! ## What it refuses
+//!
+//! - An invalid pattern: `Status::invalid_argument` `"find_files: invalid
+//!   pattern …"`; walker errors: skipped.
 use globset::Glob;
 use tonic::{Response, Status};
 use ::Vine::Generated::{FindFilesRequest, FindFilesResponse};

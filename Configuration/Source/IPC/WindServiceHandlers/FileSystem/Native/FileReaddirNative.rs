@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Wire method `file:readdir` returning `[[name, fileType]]` matching VS Code's
-//! `ReadDirResult` (`FileType`: File=1, Directory=2, SymbolicLink=64); logged at
-//! the default-visible `vfs` level because it is the primary Explorer probe.
+//! `ReadDirResult` (`FileType`: File=1, Directory=2, SymbolicLink=64); logged
+//! at the default-visible `vfs` level because it is the primary Explorer probe.
 //!
 //! ## What it refuses
 //!

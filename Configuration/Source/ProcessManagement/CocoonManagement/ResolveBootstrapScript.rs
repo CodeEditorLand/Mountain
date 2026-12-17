@@ -1,6 +1,16 @@
-//! Resolve the Cocoon bootstrap script path (bundled resources first, then
-//! dev layout relative to the executable) and pre-flight the Cocoon bundle
-//! so a missing build fails fast with an actionable error.
+//! # Mountain::ProcessManagement::CocoonManagement::ResolveBootstrapScript
+//!
+//! ## What this is
+//!
+//! Resolves the Cocoon bootstrap script path (Tauri resources first, then dev
+//! layout relative to the executable) and pre-flights the Cocoon bundle at
+//! `Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js` so a missing build
+//! fails fast with an actionable error.
+//!
+//! ## What it refuses
+//!
+//! - Script not found: `FileSystemNotFound`; bundle missing: `IPCError` naming
+//!   the probe path and the build command to run.
 
 use std::path::PathBuf;
 

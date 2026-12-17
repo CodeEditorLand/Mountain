@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Navigation history command router: dispatches `history:goBack`, `:goForward`,
-//! `:canGoBack`, `:canGoForward`, `:push`, `:clear` and `:getStack` via
-//! `Backplane::Routes!` on the `"history"` log channel.
+//! Navigation history command router: dispatches `history:goBack`,
+//! `:goForward`, `:canGoBack`, `:canGoForward`, `:push`, `:clear` and
+//! `:getStack` via `Backplane::Routes!` on the `"history"` log channel.
 //!
 //! ## What it refuses
 //!

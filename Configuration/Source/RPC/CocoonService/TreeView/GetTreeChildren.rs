@@ -1,6 +1,14 @@
-//! Round-trip a `getChildren` request to the Cocoon-side
-//! `TreeDataProvider` over Vine. Returns an empty list when no provider
-//! is registered or the sidecar call times out (5 s default).
+//! # Mountain::RPC::CocoonService::TreeView::GetTreeChildren
+//!
+//! ## What this is
+//!
+//! Round-trips a `getChildren` request to Cocoon's `$provideTreeChildren`
+//! (15 s timeout) after resolving the view handle, mapping `{items}` into proto
+//! `TreeItem`s (`handle`, `label`, `is_collapsed`, `icon`).
+//!
+//! ## What it refuses
+//!
+//! - No registered provider or a sidecar error/timeout: empty item list.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
 use ::Vine::{

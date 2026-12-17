@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Wind-shaped file service: `read_file`, `write_file` (create + overwrite) and
-//! `stat_file` over the injected `FileSystemReader` / `FileSystemWriter` traits.
+//! `stat_file` over the injected `FileSystemReader` / `FileSystemWriter`
+//! traits.
 //!
 //! ## What it refuses
 //!

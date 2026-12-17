@@ -4,8 +4,8 @@
 //!
 //! Registers an authentication provider in `ApplicationState` (hash of the
 //! provider id as handle, selector `{provider: id}`, label and
-//! `supportsMultipleAccounts` options) so later `GetAuthenticationSession` calls
-//! can resolve the handle.
+//! `supportsMultipleAccounts` options) so later `GetAuthenticationSession`
+//! calls can resolve the handle.
 //!
 //! ## What it refuses
 //!

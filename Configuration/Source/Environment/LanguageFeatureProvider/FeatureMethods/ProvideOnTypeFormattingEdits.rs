@@ -4,7 +4,8 @@
 //!
 //! Provides on-type formatting edits (triggered by a typed character) by
 //! invoking the matching `OnTypeFormatting` provider with `[handle, tagged URI,
-//! position, character, options]` and deserialising into `Vec<TextEdit::Struct>`.
+//! position, character, options]` and deserialising into
+//! `Vec<TextEdit::Struct>`.
 //!
 //! ## What it refuses
 //!

@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Disposes every active PTY through `Terminal::Provider::Trait::DisposeTerminal`,
-//! collecting per-terminal errors so the loop never aborts early.
+//! Disposes every active PTY through
+//! `Terminal::Provider::Trait::DisposeTerminal`, collecting per-terminal errors
+//! so the loop never aborts early.
 //!
 //! ## What it refuses
 //!

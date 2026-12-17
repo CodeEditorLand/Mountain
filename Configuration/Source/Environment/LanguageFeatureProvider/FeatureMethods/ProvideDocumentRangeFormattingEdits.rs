@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Provides range formatting edits by invoking the matching
-//! `DocumentRangeFormatting` provider with `[handle, tagged URI, range, options]`
-//! and deserialising the reply into `Vec<TextEdit::Struct>`.
+//! `DocumentRangeFormatting` provider with `[handle, tagged URI, range,
+//! options]` and deserialising the reply into `Vec<TextEdit::Struct>`.
 //!
 //! ## What it refuses
 //!

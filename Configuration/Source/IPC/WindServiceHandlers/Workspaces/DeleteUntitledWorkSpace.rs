@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Wire method `workspaces:deleteUntitledWorkspace`: removes an untitled
-//! `.code-workspace` file after canonicalising it and confirming it lives inside
-//! the app-data `.untitled-workspaces` directory.
+//! `.code-workspace` file after canonicalising it and confirming it lives
+//! inside the app-data `.untitled-workspaces` directory.
 //!
 //! ## What it refuses
 //!

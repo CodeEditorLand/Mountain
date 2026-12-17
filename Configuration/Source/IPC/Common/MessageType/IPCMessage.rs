@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Standard IPC message envelope: `Id`, `Command`, `Payload`, millisecond
-//! `Timestamp`, optional `CorrelationId` and `Priority`; built via `new` and the
-//! `WithPayload` / `WithCorrelationID` / `WithPriority` builder shims.
+//! `Timestamp`, optional `CorrelationId` and `Priority`; built via `new` and
+//! the `WithPayload` / `WithCorrelationID` / `WithPriority` builder shims.
 //!
 //! ## What it refuses
 //!

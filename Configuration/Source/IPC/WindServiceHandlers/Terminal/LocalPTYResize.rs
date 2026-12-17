@@ -2,15 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Wire method `localPty:resize`: forwards a resize (SIGWINCH) to the PTY master
-//! via `ResizeTerminal`; accepts `[id, cols, rows]` or `{id, cols, rows}`
-//! (defaults 80×24) and clamps cols/rows to ≥ 1 because portable-pty crashes on
-//! 0×0 during pane drag-storms.
+//! Wire method `localPty:resize`: forwards a resize (SIGWINCH) to the PTY
+//! master via `ResizeTerminal`; accepts `[id, cols, rows]` or `{id, cols,
+//! rows}` (defaults 80×24) and clamps cols/rows to ≥ 1 because portable-pty
+//! crashes on 0×0 during pane drag-storms.
 //!
 //! ## What it refuses
 //!
-//! - Id `0`: `null`; resize failures on disposed terminals: logged and `null` so
-//!   the workbench resize loop continues.
+//! - Id `0`: `null`; resize failures on disposed terminals: logged and `null`
+//!   so the workbench resize loop continues.
 
 use std::sync::Arc;
 

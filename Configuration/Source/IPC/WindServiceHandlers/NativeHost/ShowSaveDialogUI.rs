@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Wire method `UserInterface.ShowSaveDialog`: blocking native save dialog
-//! returning a bare path string or `null` so Wind's `typeof Result === "string"`
-//! guard finds a string value directly.
+//! returning a bare path string or `null` so Wind's `typeof Result ===
+//! "string"` guard finds a string value directly.
 //!
 //! ## What it refuses
 //!

@@ -5,7 +5,8 @@
 //! Wire method `nativeHost:reload`: snapshots webview panels via Cocoon
 //! `ExtHostWebviewPanels$serializeAllWebviewPanels` (1.5 s request, 1.7 s outer
 //! timeout) into `__webview_panel_state__`, then reloads the main webview with
-//! `location.reload()`; `PANEL_STATE_KEY` lives here because `Fn` alone reads it.
+//! `location.reload()`; `PANEL_STATE_KEY` lives here because `Fn` alone reads
+//! it.
 //!
 //! ## What it refuses
 //!

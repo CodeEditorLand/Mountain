@@ -2,14 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `ResolveUIRequest`: looks up a pending UI request by id, removes
-//! it from `PendingUserInterfaceRequest` and completes its oneshot with the
-//! result.
+//! Tauri command `ResolveUIRequest`: looks up a pending UI request by id,
+//! removes it from `PendingUserInterfaceRequest` and completes its oneshot with
+//! the result.
 //!
 //! ## What it refuses
 //!
-//! - A dropped receiver: `"Failed to send result for UI request '…': receiver was
-//!   dropped."`; unknown or timed-out ids are logged as warnings and accepted.
+//! - A dropped receiver: `"Failed to send result for UI request '…': receiver
+//!   was dropped."`; unknown or timed-out ids are logged as warnings and
+//!   accepted.
 
 use std::sync::Arc;
 

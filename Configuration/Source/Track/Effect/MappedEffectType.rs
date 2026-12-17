@@ -3,8 +3,9 @@
 //! ## What this is
 //!
 //! Type-erased unit of work for the dispatch layer: `MappedEffect` is a boxed
-//! `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn Future<Output = Result<Value,
-//! String>> + Send>>` and `effect!` wraps an async body into that boilerplate.
+//! `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn Future<Output =
+//! Result<Value, String>> + Send>>` and `effect!` wraps an async body into that
+//! boilerplate.
 //!
 //! ## What it refuses
 //!

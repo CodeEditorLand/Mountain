@@ -1,17 +1,16 @@
-//! # ProviderRegistrationDTO
+//! # Mountain::ApplicationState::DTO::ProviderRegistrationDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for language feature provider registration
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track active language feature providers
+//! ## What this is
 //!
-//! # FIELDS
-//! - Handle: Unique registration handle
-//! - ProviderType: Type of feature provider
-//! - Selector: Document selector value
-//! - SideCarIdentifier: Host sidecar process ID
-//! - ExtensionIdentifier: Contributor extension ID
-//! - Options: Provider-specific options
+//! Registration details for one language-feature provider (camelCase:
+//! `Handle`, `ProviderType`, `Selector`, `SideCarIdentifier`,
+//! `ExtensionIdentifier`, optional `Options`) with `New` (sidecar id ≤128
+//! bytes), `UpdateOptions` and simplified `MatchesSelector` (language list).
+//!
+//! ## What it refuses
+//!
+//! - Sidecar identifiers over 128 bytes: error string; non-matching or
+//!   non-object selectors: `false`.
 use CommonLibrary::LanguageFeature::DTO::ProviderType;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

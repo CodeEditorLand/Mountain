@@ -8,8 +8,8 @@
 //! ## What it refuses
 //!
 //! - Invalid URI: `Status::invalid_argument`; provider errors:
-//!   `Status::internal` with `"Rename edits failed: …"`; cancellation returns an
-//!   empty response.
+//!   `Status::internal` with `"Rename edits failed: …"`; cancellation returns
+//!   an empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};

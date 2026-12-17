@@ -6,8 +6,8 @@
 //! `MountainVinegRPCService` handles sidecar-to-Mountain calls and
 //! `VineHostImpl` the host side, with `Initialize` spawning servers as
 //! background tasks and `Notification` holding one atom per Cocoon-to-Mountain
-//! notification; security relies on 4 MB request limits, method whitelisting and
-//! safe error messages.
+//! notification; security relies on 4 MB request limits, method whitelisting
+//! and safe error messages.
 //!
 //! ## What it refuses
 //!

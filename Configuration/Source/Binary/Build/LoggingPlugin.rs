@@ -1,7 +1,16 @@
-//! # Logging Plugin Module
+//! # Mountain::Binary::Build::LoggingPlugin
 //!
-//! Configures and creates the Tauri logging plugin with appropriate targets and
-//! filters.
+//! ## What this is
+//!
+//! Tauri logging plugin builder: targets Stdout, `LogDir` (`Mountain.log`,
+//! keep-all rotation, local timezone) and Webview; caps noisy crates (`hyper`,
+//! `mio`, `tao`, `tracing`, `ignore`, `globset`, `keyring`, `tauri::manager`,
+//! `tauri::webview`, `wry`) and filters `polling`/`tokio_reactor`/`want`;
+//! `Trace=short` compresses targets and aliases paths.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: the builder always produces a plugin.
 
 use log::LevelFilter;
 use tauri::plugin::TauriPlugin;

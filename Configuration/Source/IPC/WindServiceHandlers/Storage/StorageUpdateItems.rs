@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Wire method `storage:updateItems`: bulk insert + delete in one round-trip from
-//! `{insert: [[key, value], ...] | {key: value}, delete: [keys...]}`; inserts go
-//! through `UpdateStorageValue(true, key, Some(value))`, deletes with `None`.
+//! Wire method `storage:updateItems`: bulk insert + delete in one round-trip
+//! from `{insert: [[key, value], ...] | {key: value}, delete: [keys...]}`;
+//! inserts go through `UpdateStorageValue(true, key, Some(value))`, deletes
+//! with `None`.
 //!
 //! ## What it refuses
 //!

@@ -1,11 +1,17 @@
-//! Detached read pump for the Mountain↔Cocoon bidirectional `Envelope`
-//! stream (`open_channel_from_mountain`). Routes each inbound frame:
-//! Notification → unary `GenericNotification::Dispatcher`; Request →
-//! unary `GenericRequest::Dispatcher` with the response pushed back via
-//! the outbound sender; Response → unexpected on this direction, logged
-//! and dropped; Cancel → deliberate no-op (the unary path has no cancel
-//! support). Removes the `CHANNEL_REGISTRY` entry when the stream closes
-//! so stale senders are not retained.
+//! # Mountain::RPC::CocoonService::SpawnChannelReadPump
+//!
+//! ## What this is
+//!
+//! Detached read pump for the Mountain↔Cocoon bidirectional `Envelope` stream:
+//! Notification → `GenericNotification::Dispatcher`; Request →
+//! `GenericRequest::Dispatcher` with the response pushed back through `OutTx`
+//! (errors become `RpcError` responses); removes the `CHANNEL_REGISTRY` entry
+//! when the stream closes.
+//!
+//! ## What it refuses
+//!
+//! - Unexpected Response frames: logged and dropped; Cancel: deliberate no-op;
+//!   stream error or closed peer: pump ends.
 use tokio::sync::mpsc;
 
 use crate::dev_log;

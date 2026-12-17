@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Tree-view visibility and refresh helpers: `reveal_tree_item` emits
-//! `TreeViewReveal` with `{viewId, itemHandle, options}` and `refresh_tree_view`
-//! emits `TreeViewRefresh` with `{viewId, itemsToRefresh}`.
+//! `TreeViewReveal` with `{viewId, itemHandle, options}` and
+//! `refresh_tree_view` emits `TreeViewRefresh` with `{viewId, itemsToRefresh}`.
 //!
 //! ## What it refuses
 //!

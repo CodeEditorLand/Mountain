@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `MountainGetWorkbenchConfiguration`: builds the initial sandbox
-//! configuration for Sky via `InitializationData::ConstructSandboxConfiguration`
-//! (workspace folders, settings, app state) and returns it as JSON.
+//! Tauri command `MountainGetWorkbenchConfiguration`: builds the initial
+//! sandbox configuration for Sky via
+//! `InitializationData::ConstructSandboxConfiguration` (workspace folders,
+//! settings, app state) and returns it as JSON.
 //!
 //! ## What it refuses
 //!

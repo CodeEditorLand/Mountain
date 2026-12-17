@@ -1,7 +1,15 @@
-//! # Tree View UI State Helpers
+//! # Mountain::Environment::TreeViewProvider::UIState
 //!
-//! Internal helper functions for updating tree view UI properties
-//! (message, title, badge).
+//! ## What this is
+//!
+//! Tree-view UI property updates: `set_tree_view_message`,
+//! `set_tree_view_title` (title + description) and `set_tree_view_badge` update
+//! `ActiveTreeViews` and emit `TreeViewSetMessage`/`TreeViewSetTitle`/
+//! `TreeViewSetBadge`.
+//!
+//! ## What it refuses
+//!
+//! - Emit failures: `UserInterfaceInteraction`; badge set errors: logged.
 
 use CommonLibrary::{Error::Common, IPC::SkyEvent};
 use serde_json::json;

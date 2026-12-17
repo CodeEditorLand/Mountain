@@ -1,48 +1,18 @@
-//! # DebugProvider (Environment)
+//! # Mountain::Environment::DebugProvider
 //!
-//! Implements [`Debug::Service::Trait`] for
-//! `MountainEnvironment`, managing the complete debugging session lifecycle
-//! from configuration to termination. Orchestrates between the extension host
-//! (Cocoon), the debug adapter, and the UI, including DAP (Debug Adapter
-//! Protocol) message mediation.
+//! ## What this is
 //!
-//! Uses two-stage registration: configuration providers and adapter descriptor
-//! factories. Each debug type (node, java, rust) can have its own configuration
-//! and adapter. Integrates with
-//! [`IPC::Provider::Trait`](CommonLibrary::IPC::Provider::Trait) for RPC to Cocoon.
+//! `Debug::Service::Trait` for `MountainEnvironment`: the single impl block
+//! delegates `RegisterDebugConfigurationProvider`,
+//! `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand` and
+//! `StopDebugging` to the child modules (`ConnectPipeServerAdapter`,
+//! `ConnectServerAdapter`, `RegisterDebugAdapterDescriptorFactory`,
+//! `RegisterDebugConfigurationProvider`, `SendCommand`,
+//! `SpawnExecutableAdapter`, `StartDebugging`, `StopDebugging`).
 //!
-//! ## Debug session flow
+//! ## What it refuses
 //!
-//! 1. UI calls `StartDebugging` with folder URI and configuration.
-//! 2. Mountain RPCs to Cocoon to resolve debug configuration (variable
-//!    substitution).
-//! 3. Mountain RPCs to Cocoon to create debug adapter descriptor.
-//! 4. Mountain spawns debug adapter process or connects to TCP server.
-//! 5. Mountain mediates DAP messages between UI and debug adapter.
-//! 6. UI sends DAP commands via `SendCommand` which forwards to adapter.
-//! 7. Debug adapter sends DAP events/notifications back through Mountain to UI.
-//! 8. Session ends on stop request or adapter process exit.
-//!
-//! ## Methods
-//!
-//! - `RegisterDebugConfigurationProvider` - register config resolver
-//! - `RegisterDebugAdapterDescriptorFactory` - register adapter factory
-//! - `StartDebugging` - start debug session
-//! - `SendCommand` - send DAP command to adapter
-//! - `StopDebugging` - graceful DAP disconnect then session unregister
-//!
-//! Each method body lives in its own module under `DebugProvider/`; the
-//! single trait `impl` here delegates per method (Rust trait impls cannot
-//! be split across blocks).
-//!
-//! ## VS Code reference
-//!
-//! - `vs/workbench/contrib/debug/browser/debugService.ts`
-//! - `vs/workbench/contrib/debug/common/debug.ts`
-//! - `vs/workbench/contrib/debug/browser/adapter/descriptorFactory.ts`
-//! - `vs/debugAdapter/common/debugProtocol.ts`
-//!
-//! Schema index: `DebugProvider` declares its child modules.
+//! - Nothing at this level: child errors propagate as `Common::Enum`.
 
 /// Connects to a debug adapter over a Unix pipe or Windows named pipe.
 pub mod ConnectPipeServerAdapter;

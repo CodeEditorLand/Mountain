@@ -2,11 +2,12 @@
 //!
 //! ## What this is
 //!
-//! Wire method `keybinding:resolve`: resolves the single best rule for a pressed
-//! key against a context snapshot — merges all rule sources, filters by
+//! Wire method `keybinding:resolve`: resolves the single best rule for a
+//! pressed key against a context snapshot — merges all rule sources, filters by
 //! normalised key expression and `when` evaluation, ranks by source weight
-//! (user 3 > dynamic 2 > extension 1) then when-clause specificity; `SourceWeight`
-//! and `WhenSpecificity` live here because `Fn` alone reads them.
+//! (user 3 > dynamic 2 > extension 1) then when-clause specificity;
+//! `SourceWeight` and `WhenSpecificity` live here because `Fn` alone reads
+//! them.
 //!
 //! ## What it refuses
 //!

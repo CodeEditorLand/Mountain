@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! Model and textFile command router: dispatches `textFile:read`,
-//! `:write`, `:save`, `model:open`, `:close`, `:get`, `:getAll`, `:updateContent`
-//! via `Backplane::Lookup!`; `text:open`/`workspace:openTextDocument` relay
-//! `sky://window/showTextDocument`.
+//! `:write`, `:save`, `model:open`, `:close`, `:get`, `:getAll`,
+//! `:updateContent` via `Backplane::Lookup!`;
+//! `text:open`/`workspace:openTextDocument` relay `sky://window/
+//! showTextDocument`.
 //!
 //! ## What it refuses
 //!

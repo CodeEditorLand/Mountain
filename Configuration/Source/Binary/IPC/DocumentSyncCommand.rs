@@ -1,43 +1,15 @@
-//! # DocumentSyncCommand
+//! # Mountain::Binary::IPC::DocumentSyncCommand
 //!
-//! Handles document synchronization for collaboration features.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri commands for document sync: `MountainAddDocumentForSync` reads
+//! `document_id` and `file_path` and registers the document;
+//! `MountainGetSyncStatus` returns the serialised sync status.
 //!
-//! ### Document Sync
-//! - Add documents for synchronization
-//! - Get sync status for documents
-//! - Validate document identifiers
-//! - Track sync progress
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Document sync endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::WindAdvancedSync: Document synchronization
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//! - log: Logging framework
-//!
-//! ### Dependents
-//! - Wind frontend: Syncs documents
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate file paths to prevent directory traversal
-//! - Sanitize document IDs
-//! - Check file access permissions
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Sync may involve network/disk I/O
-//! - Implement progress reporting for large files
-//! - Consider delta sync for large documents
+//! - Missing `document_id`/`file_path`: `"Missing document_id"` / `"Missing
+//!   file_path"`; sync failures: error strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

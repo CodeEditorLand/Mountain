@@ -1,32 +1,15 @@
-//! # MementoSaver Module (Internal)
+//! # Mountain::ApplicationState::Internal::Persistence::MementoSaver
 //!
-//! ## RESPONSIBILITIES
-//! Saves memento state to disk for crash recovery and state persistence.
-//! Asynchronously saves memento to JSON file with proper error handling.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! MementoSaver is part of the **Internal::Persistence** module, handling
-//! memento saving operations.
+//! Saves memento state to disk: creates the parent directory, pretty-prints the
+//! map to JSON, writes `*.json.tmp` and atomically renames it over the target.
 //!
-//! ## KEY COMPONENTS
-//! - SaveMementoToDisk: Main function for saving memento
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Returns Result with Error::Common::Enum on failure
-//! - Creates directory structure if needed
-//! - Proper error logging
-//!
-//! ## LOGGING
-//! All operations are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Asynchronous file I/O
-//! - Proper error handling and recovery
-//!
-//! ## TODO
-//! - [ ] Add checksum calculation
-//! - [ ] Implement atomic writes
-//! - [ ] Add compression support
+//! - Directory, serialisation, write or rename failures:
+//!   `FileSystemIO`/`SerializationError`; the temp file is removed on rename
+//!   failure.
 
 use std::{collections::HashMap, fs, path::Path};
 

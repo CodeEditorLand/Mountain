@@ -4,13 +4,13 @@
 //!
 //! Tauri command `GetSCMCommitHistory`: paginated commit log for the Timeline
 //! panel via `git log` with a tab-separated pretty format (hash, author, ISO
-//! date, parents, subject), capping the split at five pieces so tabs in subjects
-//! survive; returns `{commits, maxCount}` (default 50).
+//! date, parents, subject), capping the split at five pieces so tabs in
+//! subjects survive; returns `{commits, maxCount}` (default 50).
 //!
 //! ## What it refuses
 //!
-//! - An empty repository: empty list rather than an error; other non-zero exits:
-//!   git's stderr verbatim.
+//! - An empty repository: empty list rather than an error; other non-zero
+//!   exits: git's stderr verbatim.
 
 use std::sync::Arc;
 

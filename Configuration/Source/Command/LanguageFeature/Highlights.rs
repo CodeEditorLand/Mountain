@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Document-highlights implementation for the command wrapper: validates the
-//! request, parses the URI and position and invokes `ProvideDocumentHighlights`.
+//! request, parses the URI and position and invokes
+//! `ProvideDocumentHighlights`.
 //!
 //! ## What it refuses
 //!

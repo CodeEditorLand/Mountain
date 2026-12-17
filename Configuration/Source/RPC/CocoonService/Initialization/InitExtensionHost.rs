@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Mountain → Cocoon initialisation payload (workspace folders + configuration):
-//! parses the requested folders into `WorkSpaceFolderStateDTO`s and stores them
-//! in `ApplicationState.Workspace` so the rest of the boot path sees them.
+//! Mountain → Cocoon initialisation payload (workspace folders +
+//! configuration): parses the requested folders into `WorkSpaceFolderStateDTO`s
+//! and stores them in `ApplicationState.Workspace` so the rest of the boot path
+//! sees them.
 //!
 //! ## What it refuses
 //!

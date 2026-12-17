@@ -1,13 +1,17 @@
-//! `ProvideInlineCompletionItems` gRPC RPC handler.
+//! # Mountain::RPC::CocoonService::Provider::ProvideInlineCompletionItems
 //!
-//! Called by Mountain's `IInlineCompletionsProvider` (wired into Monaco via
-//! the language feature registry) when the cursor pauses or the user presses
-//! a completion trigger key. Forwards the request to Cocoon which dispatches
-//! `$provideInlineCompletionItems` to the registered extension provider
-//! (GitHub Copilot, Roo Code, Continue, etc.).
+//! ## What this is
 //!
-//! The response is a list of `InlineCompletionItem` messages that Mountain
-//! maps back into Monaco's `InlineCompletionList`.
+//! `ProvideInlineCompletionItems` gRPC handler: forwards the request (URI,
+//! position, `{triggerKind, selectedCompletionInfo}`) to Cocoon and maps the
+//! `{items}` or array reply into proto `InlineCompletionItem`s
+//! (`insert_text`/`text` alias, `command`, `is_snippet`); empty text is
+//! skipped.
+//!
+//! ## What it refuses
+//!
+//! - Invalid URI: `Status::invalid_argument`; cancellation and provider errors:
+//!   the default empty response.
 use tonic::{Response, Status};
 use url::Url;
 use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};

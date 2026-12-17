@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! `IPC::Provider::Trait` for `MountainEnvironment`: `SendNotificationToSideCar`
-//! (fire-and-forget) and `SendRequestToSideCar` (synchronous RPC with caller
-//! timeout), delegating transport to the Vine gRPC client over JSON-RPC 2.0.
+//! `IPC::Provider::Trait` for `MountainEnvironment`:
+//! `SendNotificationToSideCar` (fire-and-forget) and `SendRequestToSideCar`
+//! (synchronous RPC with caller timeout), delegating transport to the Vine gRPC
+//! client over JSON-RPC 2.0.
 //!
 //! ## What it refuses
 //!

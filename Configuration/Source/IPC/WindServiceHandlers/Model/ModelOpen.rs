@@ -1,11 +1,17 @@
-//! Open a text model: read content from disk, derive language
-//! ID from the extension, register the resulting
-//! `DocumentStateDTO` in `ApplicationState.Feature.Documents`,
-//! and return `{ uri, content, version, languageID }` to Wind.
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelOpen
 //!
-//! Version starts at 1 for fresh opens; an existing entry
-//! increments instead of resetting so concurrent re-opens
-//! don't desync VS Code's TextDocument observers.
+//! ## What this is
+//!
+//! Wire method `model:open`: reads the file from disk, derives the language id
+//! from the extension, increments or starts the version, registers a
+//! `DocumentStateDTO` in `OpenDocuments`, sets the active document URI and
+//! notifies Cocoon `window.didChangeActiveTextEditor`; returns
+//! `{uri, content, version, languageId}`.
+//!
+//! ## What it refuses
+//!
+//! - Missing URI: `"model:open requires uri"`; read failures: `"model:open read
+//!   failed for …"`; invalid URIs are not registered but still return content.
 
 use std::sync::Arc;
 

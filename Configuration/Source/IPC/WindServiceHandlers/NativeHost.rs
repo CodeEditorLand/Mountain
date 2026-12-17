@@ -1,12 +1,30 @@
-//! NativeHost atoms - native OS-layer handlers.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost: native OS handlers
 //!
-//! One `pub async fn Fn` per file. This mod.rs only declares sub-modules.
+//! ## What this is
 //!
-//! The window family is compiled only when the `Window` capability is on
-//! (`#[LandRail::when("Capability/Window")]`, emitted from the store's
-//! `Capability`/`Subscription` rows). The router answers a refusal for those
-//! commands when it is off.
+//! Native OS-layer handlers, one `pub async fn Fn` per child: clipboard
+//! (`ClipboardHas`, `ClipboardReadBuffer`, `ClipboardReadFindText`,
+//! `ClipboardReadImage`, `ClipboardReadText`, `ClipboardTriggerPaste`,
+//! `ClipboardWriteBuffer`, `ClipboardWriteFindText`, `ClipboardWriteText`),
+//! window family gated by `#[LandRail::when("Capability/Window")]` (`CloseWindow`,
+//! `FocusWindow`, `GetWindows`, `IsFullscreen`, `IsMaximized`, `MaximizeWindow`,
+//! `MinimizeWindow`, `OnDidChangeMaximizeState`, `PositionWindow`,
+//! `SetDocumentEdited`, `SetMinimumSize`, `SetRepresentedFilename`, `SetTitle`,
+//! `SetWindowAlwaysOnTop`, `ToggleFullScreen`, `ToggleWindowAlwaysOnTop`,
+//! `UnmaximizeWindow`) and the rest (`Exit`, `FindFreePort`, `GetColorScheme`,
+//! `GetEnvironmentPaths`, `GetSystemIdleState`, `GetSystemIdleTime`,
+//! `GetWebSocketConfig`, `HasWSLFeatureInstalled`, `InstallShellCommand`,
+//! `IsPortFree`, `IsRunningUnderARM64Translation`, `KillProcess`,
+//! `MoveItemToTrash`, `OpenDevTools`, `OpenExternal`, `OSProperties`,
+//! `OSStatistics`, `PickFolder`, `Quit`, `Relaunch`, `Reload`, `ResolveProxy`,
+//! `Router`, `ShowItemInFolder`, `ShowMessageBox`, `ShowOpenDialog`,
+//! `ShowSaveDialog`, `ShowSaveDialogUI`, `StartPowerSaveBlocker`,
+//! `ToggleDevTools`, `UninstallShellCommand`).
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   handler.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

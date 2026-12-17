@@ -4,15 +4,17 @@
 //!
 //! Serializable DTOs for state persistence and IPC transmission, one file per
 //! type with `pub struct Struct` matching the Cocoon wire format: it declares
-//! `CustomDocumentStateDTO`, `DocumentStateDTO`, `ExtensionDescriptionStateDTO`,
-//! `MarkerDataDTO`, `MarkerSeverity`, `MergedConfigurationStateDTO`,
-//! `OutputChannelStateDTO`, `ProviderRegistrationDTO`, `RPCRangeDTO`,
-//! `RPCModelContentChangeDTO`, `TerminalStateDTO`, `TreeViewStateDTO`,
-//! `WebviewStateDTO`, `WindowStateDTO` and `WorkSpaceFolderStateDTO`.
+//! `CustomDocumentStateDTO`, `DocumentStateDTO`,
+//! `ExtensionDescriptionStateDTO`, `MarkerDataDTO`, `MarkerSeverity`,
+//! `MergedConfigurationStateDTO`, `OutputChannelStateDTO`,
+//! `ProviderRegistrationDTO`, `RPCRangeDTO`, `RPCModelContentChangeDTO`,
+//! `TerminalStateDTO`, `TreeViewStateDTO`, `WebviewStateDTO`, `WindowStateDTO`
+//! and `WorkSpaceFolderStateDTO`.
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; the children own each DTO.
+//! - Nothing at this level: it is a declaration file; the children own each
+//!   DTO.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

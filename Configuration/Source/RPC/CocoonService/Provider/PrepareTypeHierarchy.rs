@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! `PrepareTypeHierarchy` gRPC handler: resolves the root `TypeHierarchyItem` at
-//! a position (accepting an array or single object) and maps JSON fields into
-//! the gRPC `TypeHierarchyItem` shape.
+//! `PrepareTypeHierarchy` gRPC handler: resolves the root `TypeHierarchyItem`
+//! at a position (accepting an array or single object) and maps JSON fields
+//! into the gRPC `TypeHierarchyItem` shape.
 //!
 //! ## What it refuses
 //!

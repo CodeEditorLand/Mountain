@@ -1,36 +1,15 @@
-//! # UIState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::UIState::UIState
 //!
-//! ## RESPONSIBILITIES
-//! Manages user interface request state including pending UI interactions
-//! such as dialogs, prompts, and other synchronous UI requests. Uses
-//! oneshot channels for request/response communication.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! UIState is part of the **state organization layer**, representing
-//! user interface request state organized by request ID.
+//! Pending UI request state: a `Mutex<HashMap<String, oneshot::Sender<…>>>` of
+//! dialogs/prompts keyed by request id with `GetPendingRequests`,
+//! `AddPendingRequest`, `RemovePendingRequest`, `ClearAll`, `Count` and
+//! `Contains`.
 //!
-//! ## KEY COMPONENTS
-//! - State: Main struct containing pending UI requests map
-//! - Default: Initialization implementation
-//! - Helper methods: UI request manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//! - Proper lock error handling with `MapLockError` helpers
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//! - Use oneshot channels for request/response
-//!
-//! ## TODO
-//! - [ ] Add UI request validation invariants
-//! - [ ] Implement UI request timeout handling
-//! - [ ] Add UI request metrics collection
+//! - Nothing at this level: removing an absent id yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

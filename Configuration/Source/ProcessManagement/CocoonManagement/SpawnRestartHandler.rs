@@ -2,10 +2,11 @@
 //!
 //! ## What this is
 //!
-//! Wires the automatic-restart channel: a dedicated `cocoon-restart` thread runs
-//! a current-thread runtime + `LocalSet` (because `LaunchAndManageCocoonSideCar`
-//! is `!Send`), sleeps the backoff duration sent by the health monitor, clears
-//! the state and respawns Cocoon, resetting `RestartCount` on success.
+//! Wires the automatic-restart channel: a dedicated `cocoon-restart` thread
+//! runs a current-thread runtime + `LocalSet` (because
+//! `LaunchAndManageCocoonSideCar` is `!Send`), sleeps the backoff duration sent
+//! by the health monitor, clears the state and respawns Cocoon, resetting
+//! `RestartCount` on success.
 //!
 //! ## What it refuses
 //!

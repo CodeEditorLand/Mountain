@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Collection failures propagate; serialisation failures:
-//!   `"Failed to serialize performance stats: …"`.
+//! - Collection failures propagate; serialisation failures: `"Failed to
+//!   serialize performance stats: …"`.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;

@@ -4,8 +4,8 @@
 //!
 //! Wire method `tree:getChildren`: renderer-side child lookup — reads `viewId`
 //! and `treeItemHandle`, waits up to 5 s for the Cocoon gRPC connection
-//! (boot-race guard) then dispatches `$provideTreeChildren` with a 15 s timeout;
-//! non-conforming shapes and errors coerce to `{items: []}`.
+//! (boot-race guard) then dispatches `$provideTreeChildren` with a 15 s
+//! timeout; non-conforming shapes and errors coerce to `{items: []}`.
 //!
 //! ## What it refuses
 //!

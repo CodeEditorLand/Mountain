@@ -4,10 +4,11 @@
 //!
 //! Vine client atoms called directly as `::Vine::Client::X::Fn(...)`:
 //! `CheckSideCarHealth`, `ConnectToSideCar`, `DisconnectFromSideCar`,
-//! `IsClientConnected`, `IsShuttingDown`, `MarkShutdown`, `PublishNotification`,
-//! `PublishNotificationFromMux`, `SendNotification`, `SendRequest`, `Shared`
-//! (connection pool, broadcast, shutdown flag), `SubscribeNotifications`,
-//! `SubscriberCount`, `TryConnectSingle` and `WaitForClientConnection`.
+//! `IsClientConnected`, `IsShuttingDown`, `MarkShutdown`,
+//! `PublishNotification`, `PublishNotificationFromMux`, `SendNotification`,
+//! `SendRequest`, `Shared` (connection pool, broadcast, shutdown flag),
+//! `SubscribeNotifications`, `SubscriberCount`, `TryConnectSingle` and
+//! `WaitForClientConnection`.
 //!
 //! ## What it refuses
 //!

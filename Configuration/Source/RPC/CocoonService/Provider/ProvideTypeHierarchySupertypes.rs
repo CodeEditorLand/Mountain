@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Provider errors: `Status::internal` with `"type hierarchy supertypes failed:
-//!   …"`; cancellation returns an empty response.
+//! - Provider errors: `Status::internal` with `"type hierarchy supertypes
+//!   failed: …"`; cancellation returns an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
 use CommonLibrary::LanguageFeature::Registry::Trait as _;

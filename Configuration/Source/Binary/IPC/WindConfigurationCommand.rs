@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Load failures propagate; serialisation failures:
-//!   `"Failed to serialize configuration: …"`.
+//! - Load failures propagate; serialisation failures: `"Failed to serialize
+//!   configuration: …"`.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;

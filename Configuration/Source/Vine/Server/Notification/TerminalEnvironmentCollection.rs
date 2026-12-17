@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Per-variable ops without an `extensionId`: logged and dropped; unknown ops:
-//!   warned.
+//! - Per-variable ops without an `extensionId`: logged and dropped; unknown
+//!   ops: warned.
 use serde_json::Value;
 
 use crate::{

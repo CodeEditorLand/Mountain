@@ -1,15 +1,15 @@
-//! # OutputChannelStateDTO
+//! # Mountain::ApplicationState::DTO::OutputChannelStateDTO
 //!
-//! # RESPONSIBILITY
-//! - Data transfer object for output channel state
-//! - Serializable format for gRPC/IPC transmission
-//! - Used by Mountain to track output channel lifecycle and content
+//! ## What this is
 //!
-//! # FIELDS
-//! - Name: Channel display name
-//! - LanguageIdentifier: Language for syntax highlighting
-//! - Buffer: Buffered output content
-//! - IsVisible: Channel visibility status
+//! Output channel state (camelCase: `Name`, `LanguageIdentifier`, `Buffer`,
+//! `IsVisible`) with `Create` (name and language id ≤128 bytes), `Append` under
+//! a 10 MB buffer cap, `Clear`, `GetBufferSize`, `GetFormattedBufferSize`,
+//! `SetVisibility` and `FormatBytes`.
+//!
+//! ## What it refuses
+//!
+//! - Overlong name/language id or an append past 10 MB: error strings.
 
 use serde::{Deserialize, Serialize};
 

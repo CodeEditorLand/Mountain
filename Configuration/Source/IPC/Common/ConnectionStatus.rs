@@ -1,7 +1,17 @@
-//! # Connection Status Tracking
+//! # Mountain::IPC::Common::ConnectionStatus
 //!
-//! Provides types for tracking IPC connection health and state.
-//! Used across all IPC components to monitor connection status.
+//! ## What this is
+//!
+//! IPC connection health tracking: `ConnectionState`
+//! (`Connected`/`Connecting`/`Disconnected`/`Failed`/`Closing`/`Closed`) and
+//! `ConnectionStatus` with `update_state` (accumulates uptime, counts attempts,
+//! stamps timestamps), `is_connected`, `is_healthy`,
+//! `current_state_duration`, `time_since_last_connection`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable state struct (`Instant` fields
+//!   skipped).
 
 use std::time::{Duration, Instant};
 

@@ -4,9 +4,9 @@
 //!
 //! Wire method `nativeHost:uninstallShellCommand`: removes the `land` symlink
 //! from `/usr/local/bin`, mirroring VS Code's "Uninstall 'code' command from
-//! PATH"; on macOS `PermissionDenied` retries via `osascript` with administrator
-//! privileges (path passed through env, shell-quoted). `CLI_NAME` and
-//! `SYMLINK_DIR` live here because `Fn` alone reads them.
+//! PATH"; on macOS `PermissionDenied` retries via `osascript` with
+//! administrator privileges (path passed through env, shell-quoted). `CLI_NAME`
+//! and `SYMLINK_DIR` live here because `Fn` alone reads them.
 //!
 //! ## What it refuses
 //!

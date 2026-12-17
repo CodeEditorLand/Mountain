@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Wires a Cocoon-contributed command into Mountain's `Command::Executor::Trait`
-//! as a proxied handler forwarding back to the sidecar.
+//! Wires a Cocoon-contributed command into Mountain's
+//! `Command::Executor::Trait` as a proxied handler forwarding back to the
+//! sidecar.
 //!
 //! ## What it refuses
 //!

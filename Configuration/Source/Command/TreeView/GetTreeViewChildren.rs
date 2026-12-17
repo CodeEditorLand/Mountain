@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Provider failures: logged and returned as `"Failed to get children for tree
-//!   view '<id>': …"`.
+//! - Provider failures: logged and returned as `"Failed to get children for
+//!   tree view '<id>': …"`.
 
 use std::sync::Arc;
 

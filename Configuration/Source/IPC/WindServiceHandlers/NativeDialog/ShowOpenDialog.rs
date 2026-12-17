@@ -1,17 +1,16 @@
-//! `nativeHost:showOpenDialog` handler. Wires VS Code's
-//! `nativeHostService.showOpenDialog(options)` contract to Tauri's
-//! dialog plugin.
+//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog
 //!
-//! Contract:
-//!   - `properties: ["openDirectory" | "openFile" | "multiSelections" |
-//!     "createDirectory" | "showHiddenFiles"]`
-//!   - `filters: [{ name, extensions: ["vsix", ...] }, ...]`
-//!   - `title`, `buttonLabel`, `defaultPath`
-//!   - returns `{ canceled: bool, filePaths: string[] }`.
+//! ## What this is
 //!
-//! The "Install from VSIX..." flow relies on `filters` to narrow the picker
-//! to `.vsix` and on `openFile + multiSelections` so the user can pick
-//! multiple archives at once.
+//! Wire method `nativeHost:showOpenDialog`: maps `properties`
+//! (`openDirectory`, `multiSelections`), `title`, `defaultPath` and `filters`
+//! onto the Tauri dialog plugin (filters applied for file pickers only) and
+//! returns `{canceled, filePaths}`.
+//!
+//! ## What it refuses
+//!
+//! - Join errors: `"showOpenDialog join error: …"`; a cancelled picker returns
+//!   `{canceled: true, filePaths: []}`.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;

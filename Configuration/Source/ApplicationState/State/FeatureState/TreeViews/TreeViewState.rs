@@ -1,33 +1,14 @@
-//! # TreeViewState Module (ApplicationState)
+//! # Mountain::ApplicationState::State::FeatureState::TreeViews::TreeViewState
 //!
-//! ## RESPONSIBILITIES
-//! Manages tree view providers state including tree view metadata, data,
-//! and presentation state.
+//! ## What this is
 //!
-//! ## ARCHITECTURAL ROLE
-//! TreeViewState is part of the **FeatureState** module, representing
-//! tree view providers state organized by tree view ID.
+//! Active tree-view state: a `BBTreeMap` of `TreeViewStateDTO` keyed by view id
+//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains`
+//! and `SetVisible`.
 //!
-//! ## KEY COMPONENTS
-//! - TreeViewState: Main struct containing active tree views map
-//! - Default: Initialization implementation
-//! - Helper methods: Tree view manipulation utilities
+//! ## What it refuses
 //!
-//! ## ERROR HANDLING
-//! - Thread-safe access via `Arc<Mutex<...>>`
-//!
-//! ## LOGGING
-//! State changes are logged at appropriate levels (debug, info, warn, error).
-//!
-//! ## PERFORMANCE CONSIDERATIONS
-//! - Lock mutexes briefly and release immediately
-//! - Avoid nested locks to prevent deadlocks
-//! - Use Arc for shared ownership across threads
-//!
-//! ## TODO
-//! - [ ] Add tree view validation invariants
-//! - [ ] Implement tree view lifecycle events
-//! - [ ] Add tree view metrics collection
+//! - Nothing at this level: a missing id yields `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

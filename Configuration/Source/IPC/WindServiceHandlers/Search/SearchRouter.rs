@@ -4,8 +4,9 @@
 //!
 //! Search command router: `search:findInFiles`/`:textSearch`/`:searchText` and
 //! `search:findFiles`/`:fileSearch`/`:searchFile` delegate to `FindInFiles` /
-//! `FindFiles`; `search:cancel` sets the cancellation flag and aborts the active
-//! task; `search:clearCache` and `search:onDidChangeResult` are stub-acks.
+//! `FindFiles`; `search:cancel` sets the cancellation flag and aborts the
+//! active task; `search:clearCache` and `search:onDidChangeResult` are
+//! stub-acks.
 //!
 //! ## What it refuses
 //!

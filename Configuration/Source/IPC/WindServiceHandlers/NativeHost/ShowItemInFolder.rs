@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Wire method `native:showItemInFolder` / `nativeHost:showItemInFolder`: reveals
-//! a path in the platform file manager — macOS `open -R`, Windows
+//! Wire method `native:showItemInFolder` / `nativeHost:showItemInFolder`:
+//! reveals a path in the platform file manager — macOS `open -R`, Windows
 //! `explorer /select,`, Linux tries nautilus/dolphin/thunar/pcmanfm/nemo;
 //! returns `true` on success.
 //!

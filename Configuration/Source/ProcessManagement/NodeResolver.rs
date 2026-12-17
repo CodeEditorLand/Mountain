@@ -7,8 +7,8 @@
 //! → fnm → volta → asdf → nvm → homebrew → PATH `node`. It declares
 //! `CheckMinMajor`, `ExpandHome`, `NodeExecutableName`, `NodeSource`,
 //! `QueryNodeVersion`, `ResolveNodeBinary`, `ResolveUncached`, `ResolvedNode`,
-//! `TryAsdf`, `TryFnm`, `TryHomebrew`, `TryNvm`, `TryOverride`, `TryShipped` and
-//! `TryVolta`.
+//! `TryAsdf`, `TryFnm`, `TryHomebrew`, `TryNvm`, `TryOverride`, `TryShipped`
+//! and `TryVolta`.
 //!
 //! ## What it refuses
 //!

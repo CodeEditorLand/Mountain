@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! `StatusBar::Provider::Trait` for `MountainEnvironment`: `SetStatusBarEntry`,
-//! `DisposeStatusBarEntry`, `SetStatusBarMessage`, `DisposeStatusBarMessage` and
-//! `ProvideTooltip`, delegating to the private `EntryManagement`,
+//! `DisposeStatusBarEntry`, `SetStatusBarMessage`, `DisposeStatusBarMessage`
+//! and `ProvideTooltip`, delegating to the private `EntryManagement`,
 //! `MessageManagement` and `Tooltip` submodules.
 //!
 //! ## What it refuses

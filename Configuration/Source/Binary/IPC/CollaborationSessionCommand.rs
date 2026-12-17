@@ -1,41 +1,15 @@
-//! # CollaborationSessionCommand
+//! # Mountain::Binary::IPC::CollaborationSessionCommand
 //!
-//! Manages collaboration sessions for multi-user editing.
+//! ## What this is
 //!
-//! ## RESPONSIBILITIES
+//! Tauri commands for collaboration sessions:
+//! `MountainCreateCollaborationSession` extracts `session_id`, applies default
+//! permissions (edit/view/comment/share) and returns `{sessionId}`;
+//! `MountainGetCollaborationSessions` serialises the session list.
 //!
-//! ### Session Management
-//! - Create new collaboration sessions
-//! - Get existing collaboration sessions
-//! - Validate session data
-//! - Handle session credentials
+//! ## What it refuses
 //!
-//! ## ARCHITECTURAL ROLE
-//!
-//! ### Position in Mountain
-//! - IPC wrapper command in Binary subsystem
-//! - Collaboration feature endpoint
-//!
-//! ### Dependencies
-//! - crate::IPC::AdvancedFeatures: Session management
-//! - tauri: IPC framework
-//! - serde_json: JSON serialization
-//!
-//! ### Dependents
-//! - Wind frontend: Creates/queries sessions
-//!
-//! ## SECURITY
-//!
-//! ### Considerations
-//! - Validate session data structure
-//! - Sanitize session identifiers
-//! - Implement access control
-//!
-//! ## PERFORMANCE
-//!
-//! ### Considerations
-//! - Session operations should be fast
-//! - Consider connection pooling for active sessions
+//! - Missing/invalid `session_id` or serialisation failures: error strings.
 
 use serde_json::Value;
 use tauri::AppHandle;

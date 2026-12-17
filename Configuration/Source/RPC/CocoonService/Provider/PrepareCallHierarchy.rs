@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! `PrepareCallHierarchy` gRPC handler: resolves the root `CallHierarchyItem` at
-//! a position (array or single object) and wraps each in a `CallHierarchyCall`
-//! with empty `from_ranges`.
+//! `PrepareCallHierarchy` gRPC handler: resolves the root `CallHierarchyItem`
+//! at a position (array or single object) and wraps each in a
+//! `CallHierarchyCall` with empty `from_ranges`.
 //!
 //! ## What it refuses
 //!

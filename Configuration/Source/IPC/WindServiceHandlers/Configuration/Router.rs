@@ -1,7 +1,15 @@
-//! Configuration command router.
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Router
 //!
-//! Routes all `configuration:*`, `environment:get`, and
-//! `workbench:getConfiguration` commands to their handlers.
+//! ## What this is
+//!
+//! Configuration command router: `configuration:get`/`:getValue`/`:lookup`,
+//! `:update`/`:updateValue` (broadcasts `sky://configuration/changed`),
+//! `:onDidChange` (ack null), `:inspect` (per-scope result, merged fallback),
+//! `environment:get` and `workbench:getConfiguration`.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: `None`; inspect errors: all-null scope object.
 
 use std::sync::Arc;
 

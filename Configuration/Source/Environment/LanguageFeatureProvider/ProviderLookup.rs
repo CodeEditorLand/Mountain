@@ -1,4 +1,15 @@
-//! Provider lookup and matching utilities.
+//! # Mountain::Environment::LanguageFeatureProvider::ProviderLookup
+//!
+//! ## What this is
+//!
+//! Provider lookup and matching: `get_matching_provider` scans
+//! `LanguageProviders` for the feature type, derives the language id from
+//! `OpenDocuments` or the URI extension, and matches selector shapes
+//! (canonical array, `{language: [...]}`, `*`, plain string).
+//!
+//! ## What it refuses
+//!
+//! - No matching provider: logged as a warning and `Ok(None)`.
 
 use CommonLibrary::{Error::Common, LanguageFeature::DTO::ProviderType};
 use url::Url;

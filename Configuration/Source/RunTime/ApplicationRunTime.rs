@@ -4,8 +4,8 @@
 //!
 //! Echo-scheduler-powered runtime executing `Action::Struct` pipelines through
 //! the work-stealing scheduler; holds `Scheduler` and `Environment` handles and
-//! implements `Has::Trait` / `Environment::Trait`. Method-per-file impls live as
-//! siblings under `RunTime/Execute/` and `RunTime/Shutdown/`.
+//! implements `Has::Trait` / `Environment::Trait`. Method-per-file impls live
+//! as siblings under `RunTime/Execute/` and `RunTime/Shutdown/`.
 //!
 //! ## What it refuses
 //!

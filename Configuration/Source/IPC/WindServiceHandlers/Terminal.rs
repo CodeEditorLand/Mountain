@@ -9,8 +9,8 @@
 //! `AttachToProcess`, `DetachFromProcess`, `LocalPTYCreateProcess`,
 //! `LocalPTYFreePortKillProcess`, `LocalPTYResize`, `LocalPTYGetDefaultShell`,
 //! `LocalPTYGetEnvironment`, `LocalPTYGetProfiles`, `ReviveTerminalProcesses`,
-//! `SerializeTerminalState`, `TerminalCreate`, `TerminalDispose`, `TerminalHide`,
-//! `TerminalSendText`, `TerminalShow` and `TerminalRouter`.
+//! `SerializeTerminalState`, `TerminalCreate`, `TerminalDispose`,
+//! `TerminalHide`, `TerminalSendText`, `TerminalShow` and `TerminalRouter`.
 //!
 //! ## What it refuses
 //!

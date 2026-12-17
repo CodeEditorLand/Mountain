@@ -6,12 +6,13 @@
 //! per child: `WorkbenchConfigurationCommand`, `MessageReceiveCommand`,
 //! `StatusGetCommand`, `InvokeCommand`, `WindConfigurationCommand`,
 //! `ConfigurationUpdateCommand`, `ConfigurationSyncCommand`,
-//! `ConfigurationStatusCommand`, `ConfigurationDataCommand`, `IPCStatusCommand`,
-//! `IPCStatusHistoryCommand`, `IPCStatusReportingStartCommand`,
-//! `PerformanceStatsCommand`, `CollaborationSessionCommand`,
-//! `DocumentSyncCommand`, `UpdateSubscriptionCommand`, `CacheStatsCommand`,
-//! `ProcessCommand`, `HealthCommand`, `WorkSpaceFolderCommand`,
-//! `RenderDevLogCommand` and `VineSubscribeCommand`.
+//! `ConfigurationStatusCommand`, `ConfigurationDataCommand`,
+//! `IPCStatusCommand`, `IPCStatusHistoryCommand`,
+//! `IPCStatusReportingStartCommand`, `PerformanceStatsCommand`,
+//! `CollaborationSessionCommand`, `DocumentSyncCommand`,
+//! `UpdateSubscriptionCommand`, `CacheStatsCommand`, `ProcessCommand`,
+//! `HealthCommand`, `WorkSpaceFolderCommand`, `RenderDevLogCommand` and
+//! `VineSubscribeCommand`.
 //!
 //! ## What it refuses
 //!

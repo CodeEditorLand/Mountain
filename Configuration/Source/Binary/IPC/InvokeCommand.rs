@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `MountainIPCInvoke`: accepts a method name, params and optional
-//! `correlation_id` from Wind and delegates to
+//! Tauri command `MountainIPCInvoke`: accepts a method name, params and
+//! optional `correlation_id` from Wind and delegates to
 //! `WindServiceHandlers::mountain_ipc_invoke_correlated`; params arrays pass
 //! through, other values wrap in a one-element array, and `correlationID` never
 //! reaches the positional array.

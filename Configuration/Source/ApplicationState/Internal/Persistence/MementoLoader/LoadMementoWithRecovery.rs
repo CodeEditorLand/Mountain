@@ -3,13 +3,15 @@
 //! ## What this is
 //!
 //! Result-typed memento loader: returns `Ok(empty)` for missing files,
-//! `Err(FileSystemIO)` for read failures and `Err(SerializationError)` for parse
-//! failures (with a timestamped corruption backup written as a side effect),
-//! used during recovery flows where the caller must know loading failed.
+//! `Err(FileSystemIO)` for read failures and `Err(SerializationError)` for
+//! parse failures (with a timestamped corruption backup written as a side
+//! effect), used during recovery flows where the caller must know loading
+//! failed.
 //!
 //! ## What it refuses
 //!
-//! - Read and parse failures: explicit errors carrying the path and description.
+//! - Read and parse failures: explicit errors carrying the path and
+//!   description.
 
 use std::{collections::HashMap, fs, path::Path};
 

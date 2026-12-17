@@ -4,8 +4,8 @@
 //!
 //! Phase 2 startup activation: collects every `workspaceContains:<pattern>`
 //! event from the scanned extension registry, matches the patterns against the
-//! workspace folders via `FindMatchingWorkSpaceContainsPatterns`, and fires each
-//! match to Cocoon as `$activateByEvent` (30 s timeout).
+//! workspace folders via `FindMatchingWorkSpaceContainsPatterns`, and fires
+//! each match to Cocoon as `$activateByEvent` (30 s timeout).
 //!
 //! ## What it refuses
 //!

@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Spawn/wait failures: error strings; timeout: PID taken and
-//!   `"git exec timed out after 30s: git …"`.
+//! - Spawn/wait failures: error strings; timeout: PID taken and `"git exec
+//!   timed out after 30s: git …"`.
 
 use std::time::Duration;
 

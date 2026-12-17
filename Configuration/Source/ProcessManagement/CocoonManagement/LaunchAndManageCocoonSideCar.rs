@@ -1,6 +1,17 @@
-//! Spawns the Cocoon process, manages its communication channels, and
-//! performs the complete initialization handshake sequence, then starts
-//! health monitoring and the automatic-restart handler.
+//! # Mountain::ProcessManagement::CocoonManagement::LaunchAndManageCocoonSideCar
+//!
+//! ## What this is
+//!
+//! Complete Cocoon lifecycle: resolve the bootstrap script, sweep stale Cocoon
+//! processes, resolve Node, spawn with the built environment and piped IO,
+//! forward IO, connect gRPC, send the init handshake, start startup activation,
+//! store state, reset the health monitor, wire the restart handler and spawn
+//! the health monitor task.
+//!
+//! ## What it refuses
+//!
+//! - Script, spawn, connect or handshake failures: `FileSystemNotFound` /
+//!   `IPCError` naming the resolved Node path and source.
 
 use std::{process::Stdio, sync::Arc};
 

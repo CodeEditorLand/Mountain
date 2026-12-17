@@ -3,12 +3,12 @@
 //! ## What this is
 //!
 //! Bridges tree-view UI requests from Sky (explorer, SCM, debug, extension
-//! views) into the `MountainEnvironment::Require<dyn TreeView::Provider::Trait>`
-//! registry via eight wire-bound commands: `GetTreeViewChildren`,
-//! `GetTreeViewItem`, `OnTreeViewExpansionChanged`, `OnTreeViewSelectionChanged`,
-//! `PersistTreeView`, `RefreshTreeView`, `RestoreTreeView` and
-//! `RevealTreeViewItem` (the four event/persist/restore ones are stubs); errors
-//! surface as `Result<Value, String>`.
+//! views) into the `MountainEnvironment::Require<dyn
+//! TreeView::Provider::Trait>` registry via eight wire-bound commands:
+//! `GetTreeViewChildren`, `GetTreeViewItem`, `OnTreeViewExpansionChanged`,
+//! `OnTreeViewSelectionChanged`, `PersistTreeView`, `RefreshTreeView`,
+//! `RestoreTreeView` and `RevealTreeViewItem` (the four event/persist/restore
+//! ones are stubs); errors surface as `Result<Value, String>`.
 //!
 //! ## What it refuses
 //!

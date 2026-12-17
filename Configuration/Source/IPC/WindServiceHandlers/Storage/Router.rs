@@ -1,8 +1,16 @@
-//! Storage command router.
+//! # Mountain::IPC::WindServiceHandlers::Storage::Router
 //!
-//! Routes the storage IPC commands to their handler functions.
-//! Returns `None` for unrecognised commands so the dispatcher can
-//! fall through to stub handlers or the generic prefix guard.
+//! ## What this is
+//!
+//! Storage command router: `storage:get`, `:set`, `:getItems`, `:updateItems`,
+//! `:delete`, `:keys` delegate to handlers; `:optimize` flushes pending
+//! debounced writes for both scopes; `:isUsed`/`:close` ack null;
+//! `:onDidChangeItems`/ `:logStorage` stub-ack and emit
+//! `sky://storage/changed`.
+//!
+//! ## What it refuses
+//!
+//! - Any other command: fallback `None`.
 
 use std::sync::Arc;
 

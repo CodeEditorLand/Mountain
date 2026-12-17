@@ -1,7 +1,16 @@
-//! Build the complete environment variable map for the Cocoon subprocess:
-//! VS Code pipe-logging vars, gRPC ports, PATH/HOME passthrough, the
-//! `Product*`/`Tier*`/`Network*` prefixes, the PascalCase Land allow-list,
-//! and NODE_ENV / TAURI_ENV_DEBUG.
+//! # Mountain::ProcessManagement::CocoonManagement::BuildCocoonEnvironment
+//!
+//! ## What this is
+//!
+//! Builds the Cocoon subprocess environment map: VS Code pipe/verbose logging,
+//! `VSCODE_PARENT_PID`, `CocoonSessionId`, gRPC ports, optional WebSocket
+//! port/secret (only when `TierWebSocket` ≠ `Disabled`), `PATH`/`HOME`,
+//! `Product*`/`Tier*`/`Network*` prefixes, the `LAND_ENV_ALLOW_LIST` and
+//! `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unset variables are simply omitted.
 
 use std::collections::HashMap;
 

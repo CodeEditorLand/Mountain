@@ -1,9 +1,17 @@
-//! # WebviewProvider - Configuration Operations
+//! # Mountain::Environment::WebviewProvider::Configuration
 //!
-//! Implementation of webview configuration methods for
-//! [`MountainEnvironment`]
+//! ## What this is
 //!
-//! Handles setting webview options and HTML content.
+//! Webview configuration operations for `MountainEnvironment`:
+//! `set_webview_options_impl` applies the `title` option to the webview window
+//! and state then emits `WebviewOptionsChanged`; `set_webview_html_impl` emits
+//! `WebviewSetHTML`.
+//!
+//! ## What it refuses
+//!
+//! - Unparseable options: `SerializationError`; window/emit failures:
+//!   `UserInterfaceInteraction`/`IPCError`; missing window: `WebviewNotFound`
+//!   (HTML) or skipped (options).
 
 use std::collections::HashMap;
 

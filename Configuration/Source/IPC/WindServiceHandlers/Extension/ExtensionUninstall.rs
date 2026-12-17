@@ -1,6 +1,16 @@
-//! `extensions:uninstall` IPC handler - removes the install directory,
-//! clears the registry entry, and notifies Cocoon + Wind. Symmetric with
-//! `ExtensionInstall`.
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionUninstall
+//!
+//! ## What this is
+//!
+//! Wire method `extensions:uninstall`: removes the install directory via
+//! `VsixInstaller::UninstallExtension`, removes the registry entry, bumps the
+//! `getInstalled` scan generation, notifies Cocoon `$deltaExtensions` and emits
+//! `sky://extensions/uninstalled`.
+//!
+//! ## What it refuses
+//!
+//! - Missing identifier: no-op returning `null`; uninstall/join failures: error
+//!   strings; emit failures: logged.
 
 use std::{path::PathBuf, sync::Arc};
 

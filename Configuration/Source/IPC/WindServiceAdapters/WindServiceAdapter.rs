@@ -1,9 +1,17 @@
-//! Bridge between Mountain's runtime and Wind's expected
-//! service interfaces. `convert_to_wind_configuration` turns
-//! Mountain's sandbox config into the
-//! `WindDesktopConfiguration::Struct` Sky deserialises;
-//! `get_*_service` factories produce the per-domain wrappers
-//! (env, file, storage, configuration) Wind needs.
+//! # Mountain::IPC::WindServiceAdapters::WindServiceAdapter
+//!
+//! ## What this is
+//!
+//! Bridge between Mountain's runtime and Wind's service interfaces:
+//! `convert_to_wind_configuration` turns the sandbox config into
+//! `WindDesktopConfiguration`; `get_environment_service`, `get_file_service`,
+//! `get_storage_service` and `get_configuration_service` produce the per-domain
+//! wrappers from `Requires` providers.
+//!
+//! ## What it refuses
+//!
+//! - Unparseable Mountain configuration: `"Failed to parse Mountain
+//!   configuration: …"`.
 
 use std::sync::Arc;
 

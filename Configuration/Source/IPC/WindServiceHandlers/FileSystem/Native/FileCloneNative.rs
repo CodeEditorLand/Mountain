@@ -8,7 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing paths: error strings; directory or copy failures: formatted errors.
+//! - Missing paths: error strings; directory or copy failures: formatted
+//!   errors.
 
 use serde_json::{Value, json};
 

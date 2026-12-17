@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing path: `"Missing file path"`; delete failures:
-//!   `"Failed to delete: <path> (<error>)"`.
+//! - Missing path: `"Missing file path"`; delete failures: `"Failed to delete:
+//!   <path> (<error>)"`.
 
 use serde_json::{Value, json};
 

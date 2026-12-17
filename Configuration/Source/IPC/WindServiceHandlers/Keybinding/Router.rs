@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Keybinding command router: dispatches `keybinding:add`, `:remove`, `:lookup`,
-//! `:getAll`, `:resolve` and `:evaluateWhen` via `Backplane::Routes!` on the
-//! `"keybinding"` log channel.
+//! Keybinding command router: dispatches `keybinding:add`, `:remove`,
+//! `:lookup`, `:getAll`, `:resolve` and `:evaluateWhen` via
+//! `Backplane::Routes!` on the `"keybinding"` log channel.
 //!
 //! ## What it refuses
 //!

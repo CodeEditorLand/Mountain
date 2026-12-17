@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `RevealTreeViewItem`: focuses / scrolls to a specific tree item
-//! with LSP-shaped `Options` (`select`, `focus`, `expand`, matching
+//! Tauri command `RevealTreeViewItem`: focuses / scrolls to a specific tree
+//! item with LSP-shaped `Options` (`select`, `focus`, `expand`, matching
 //! `vscode.TreeView.reveal`) and returns `{success: true}`.
 //!
 //! ## What it refuses

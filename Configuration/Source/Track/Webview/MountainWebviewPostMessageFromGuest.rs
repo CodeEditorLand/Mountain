@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `MountainWebviewPostMessageFromGuest`: forwards a guest webview
-//! message to Cocoon as `$onDidReceiveMessage` with `[handle, message]`.
+//! Tauri command `MountainWebviewPostMessageFromGuest`: forwards a guest
+//! webview message to Cocoon as `$onDidReceiveMessage` with `[handle,
+//! message]`.
 //!
 //! ## What it refuses
 //!

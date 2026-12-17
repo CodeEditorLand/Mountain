@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! Serialises all active terminals to the `ISerializedTerminalState[]` shape VS
-//! Code's `ILocalPtyService.serializeTerminalProcesses` requires before a window
-//! reload: `id`, `shellLaunchConfig`, `processDetails`, `orphanQuestionReply:
-//! false`, empty `replayEvent` and `timestamp`; runtime handles are skipped.
+//! Code's `ILocalPtyService.serializeTerminalProcesses` requires before a
+//! window reload: `id`, `shellLaunchConfig`, `processDetails`,
+//! `orphanQuestionReply: false`, empty `replayEvent` and `timestamp`; runtime
+//! handles are skipped.
 //!
 //! ## What it refuses
 //!

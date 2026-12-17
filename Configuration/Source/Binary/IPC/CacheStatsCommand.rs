@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Collection failures propagate; serialisation failures:
-//!   `"Failed to serialize cache stats: …"`.
+//! - Collection failures propagate; serialisation failures: `"Failed to
+//!   serialize cache stats: …"`.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;

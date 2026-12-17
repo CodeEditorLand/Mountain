@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Dispatcher for requests originating from Cocoon sidecars via gRPC: routes RPC
-//! calls to the effect creation system and executes them through
+//! Dispatcher for requests originating from Cocoon sidecars via gRPC: routes
+//! RPC calls to the effect creation system and executes them through
 //! `ApplicationRunTime`; the per-request line logs on `grpc-verbose` only.
 //!
 //! ## What it refuses

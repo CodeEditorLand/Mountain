@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `MountainIPCReceiveMessage`: receives a JSON message from Wind,
-//! parses it into the expected structure and delegates to
+//! Tauri command `MountainIPCReceiveMessage`: receives a JSON message from
+//! Wind, parses it into the expected structure and delegates to
 //! `TauriIPCServer::mountain_ipc_receive_message`, returning `null`.
 //!
 //! ## What it refuses

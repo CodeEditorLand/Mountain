@@ -1,10 +1,15 @@
-//! Resolve the Tauri app-data prefix for THIS profile so logs
-//! and aliasing pick the right `~/Library/Application Support/
-//! land.editor.*.mountain` directory. The detection walks the
-//! Application Support tree, prefers a strict suffix match
-//! against the binary signature, falls back to the first
-//! `*.mountain` candidate so a mismatch still produces a
-//! usable path.
+//! # Mountain::IPC::DevLog::AppDataPrefix
+//!
+//! ## What this is
+//!
+//! Resolves the Tauri app-data prefix for this profile (`land.editor.*mountain`
+//! under `~/Library/Application Support`): strict suffix match against the
+//! binary signature built from `CARGO_PKG_NAME`, else the first `*.mountain`
+//! candidate; two-phase `RESOLVED`/`RETRY` so a miss retries later.
+//!
+//! ## What it refuses
+//!
+//! - No matching directory or a locked retry guard: `None`.
 
 use std::sync::{Mutex, OnceLock};
 

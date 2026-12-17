@@ -1,13 +1,17 @@
-//! Machine-stable 256-bit key derivation for AES-256-GCM.
+//! # Mountain::IPC::WindServiceHandlers::Encryption::Key
 //!
-//! The key is derived once per process from the host's hardware UUID using
-//! SHA-256: `key = SHA-256("Land-Encryption-v1" ++ machine_id)`.
+//! ## What this is
 //!
-//! If the machine ID cannot be obtained on this system, `DeriveKey` returns
-//! `Err` so callers can surface a meaningful error rather than silently
-//! falling back to a constant key that is identical on every affected machine.
-//! Implementation detail: `DERIVED_KEY`, `ComputeKey`, `ReadMachineID` are read
-//! by `Fn` alone, so they live here rather than at their own address.
+//! Machine-stable 256-bit key derivation: `SHA-256("Land-Encryption-v1" ++
+//! machine_id)` from the macOS `IOPlatformUUID`, Linux `/etc/machine-id` (then
+//! dbus), or Windows `MachineGuid`, cached in `DERIVED_KEY`;
+//! `DERIVED_KEY`/`ComputeKey`/`ReadMachineID` live here because `Fn` alone reads
+//! them.
+//!
+//! ## What it refuses
+//!
+//! - No machine-bound seed: `"encryption unavailable: machine ID lookup failed"`
+//!   rather than a constant key.
 
 use std::sync::OnceLock;
 
