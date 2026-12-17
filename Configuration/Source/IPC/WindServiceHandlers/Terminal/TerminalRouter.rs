@@ -48,647 +48,676 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	match command {
-		// Terminal commands
-		"terminal:create" => {
-			dev_log!("terminal", "terminal:create");
+	Backplane::Lookup! {
+		Match: command,
+		Rows: {
+			// Terminal commands
+			"terminal:create" => {
+				dev_log!("terminal", "terminal:create");
 
-			Some(TerminalCreate(RunTime.clone(), Arguments).await)
-		},
+				Some(TerminalCreate(RunTime.clone(), Arguments).await)
+			},
 
-		"terminal:sendText" => {
-			dev_log!("terminal", "terminal:sendText");
+			"terminal:sendText" => {
+				dev_log!("terminal", "terminal:sendText");
 
-			Some(TerminalSendText(RunTime.clone(), Arguments).await)
-		},
+				Some(TerminalSendText(RunTime.clone(), Arguments).await)
+			},
 
-		"terminal:dispose" => {
-			dev_log!("terminal", "terminal:dispose");
+			"terminal:dispose" => {
+				dev_log!("terminal", "terminal:dispose");
 
-			Some(TerminalDispose(RunTime.clone(), Arguments).await)
-		},
+				Some(TerminalDispose(RunTime.clone(), Arguments).await)
+			},
 
-		"terminal:show" => {
-			dev_log!("terminal", "terminal:show");
+			"terminal:show" => {
+				dev_log!("terminal", "terminal:show");
 
-			Some(TerminalShow(RunTime.clone(), Arguments).await)
-		},
+				Some(TerminalShow(RunTime.clone(), Arguments).await)
+			},
 
-		"terminal:hide" => {
-			dev_log!("terminal", "terminal:hide");
+			"terminal:hide" => {
+				dev_log!("terminal", "terminal:hide");
 
-			Some(TerminalHide(RunTime.clone(), Arguments).await)
-		},
+				Some(TerminalHide(RunTime.clone(), Arguments).await)
+			},
 
-		// Local PTY (terminal) commands
-		"localPty:getProfiles" => {
-			dev_log!("terminal", "localPty:getProfiles");
+			// Local PTY (terminal) commands
+			"localPty:getProfiles" => {
+				dev_log!("terminal", "localPty:getProfiles");
 
-			Some(LocalPTYGetProfiles().await)
-		},
+				Some(LocalPTYGetProfiles().await)
+			},
 
-		"localPty:getDefaultSystemShell" => {
-			dev_log!("terminal", "localPty:getDefaultSystemShell");
+			"localPty:getDefaultSystemShell" => {
+				dev_log!("terminal", "localPty:getDefaultSystemShell");
 
-			Some(LocalPTYGetDefaultShell().await)
-		},
+				Some(LocalPTYGetDefaultShell().await)
+			},
 
-		// `ILocalPtyService.getTerminalLayoutInfo` - return the last
-		// layout snapshot so the workbench restores the terminal panel
-		// (active tab, dimensions) across window reloads.
-		// Key: "terminal:layoutInfo" in Mountain's `StorageProvider`.
-		// `ILocalPtyService.getTerminalLayoutInfo` - return the persisted
-		// layout snapshot so the workbench restores the terminal panel
-		// (active tab, split dimensions) across window reloads.
-		"localPty:getTerminalLayoutInfo" => {
-			dev_log!("terminal", "localPty:getTerminalLayoutInfo");
+			// `ILocalPtyService.getTerminalLayoutInfo` - return the last
+			// layout snapshot so the workbench restores the terminal panel
+			// (active tab, dimensions) across window reloads.
+			// Key: "terminal:layoutInfo" in Mountain's `StorageProvider`.
+			// `ILocalPtyService.getTerminalLayoutInfo` - return the persisted
+			// layout snapshot so the workbench restores the terminal panel
+			// (active tab, split dimensions) across window reloads.
+			"localPty:getTerminalLayoutInfo" => {
+				dev_log!("terminal", "localPty:getTerminalLayoutInfo");
 
-			let Store:Arc<dyn Storage::Provider::Trait> =
-				RunTime.Environment.Require();
-
-			let result = match Store
-				.GetStorageValue(true, "terminal:layoutInfo")
-				.await
-			{
-				Ok(Some(Stored)) => Ok(Stored),
-
-				Ok(None) => Ok(Value::Null),
-
-				Err(Error) => {
-					dev_log!(
-						"terminal",
-						"warn: [getTerminalLayoutInfo] storage read failed: {}",
-						Error
-					);
-
-					Ok(Value::Null)
-				},
-			};
-
-			Some(result)
-		},
-
-		// `ILocalPtyService.setTerminalLayoutInfo` - persist the layout
-		// snapshot so `getTerminalLayoutInfo` can replay it on next boot.
-		"localPty:setTerminalLayoutInfo" => {
-			dev_log!("terminal", "localPty:setTerminalLayoutInfo");
-
-			let Store:Arc<dyn Storage::Provider::Trait> =
-				RunTime.Environment.Require();
-
-			let Payload = arg_val(&Arguments, 0);
-
-			let _ = Store
-				.UpdateStorageValue(
-					true,
-					"terminal:layoutInfo".to_string(),
-					Some(Payload),
-				)
-				.await;
-
-			Some(Ok(Value::Null))
-		},
-
-		"localPty:getPerformanceMarks" => {
-			dev_log!("terminal", "localPty:getPerformanceMarks");
-
-			Some(Ok(json!([])))
-		},
-
-		"localPty:reduceConnectionGraceTime" => {
-			dev_log!("terminal", "localPty:reduceConnectionGraceTime");
-
-			Some(Ok(Value::Null))
-		},
-
-		"localPty:listProcesses" => {
-			dev_log!("terminal", "localPty:listProcesses");
-
-			// `IPtyService.listProcesses` returns `IProcessDetails[]`
-			// (`vs/platform/terminal/common/terminal.ts`). The
-			// workbench uses it for terminal-tab tooltips and the
-			// reconnect-on-reload flow. Build entries from the live
-			// PTY registry; `isOrphan:false` because Mountain spawns
-			// PTYs in-process (they die with us, so there is never a
-			// detached pty-host process to revive from).
-			let Terminals =
-				RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
-
-			let mut Entries:Vec<_> = Terminals.values().collect();
-
-			Entries.sort_by_key(|T| T.Identifier);
-
-			let Processes:Vec<Value> = Entries
-				.into_iter()
-				.map(|T| {
-					json!({
-						"id": T.Identifier,
-						"title": if T.Title.is_empty() { T.Name.clone() } else { T.Title.clone() },
-						"titleSource": 0,
-						"pid": T.OSProcessIdentifier.unwrap_or(0),
-						"cwd": T.GetWorkingDirectory(),
-						"workspaceId": "",
-						"workspaceName": "",
-						"isOrphan": false,
-						"icon": Value::Null,
-						"color": Value::Null,
-						"fixedDimensions": Value::Null,
-						"environmentVariableCollections": Value::Null,
-						"shellLaunchConfig": {
-							"executable": T.ShellPath,
-							"args": T.ShellArguments,
-						},
-						"hasChildProcesses": false,
-						"type": Value::Null,
-						"hideFromUser": false,
-						"isFeatureTerminal": false,
-					})
-				})
-				.collect();
-
-			Some(Ok(json!(Processes)))
-		},
-
-		"localPty:getEnvironment" => {
-			dev_log!("terminal", "localPty:getEnvironment");
-
-			Some(LocalPTYGetEnvironment().await)
-		},
-
-		// `IPtyService.getLatency` (per
-		// `vs/platform/terminal/common/terminal.ts:341`) returns
-		// `IPtyHostLatencyMeasurement[]`. The workbench polls this
-		// to drive its "renderer ↔ pty host" health UI. We have
-		// no separate pty host (Mountain spawns PTYs in-process),
-		// so latency is effectively zero - return an empty array
-		// matching the "no measurements available" branch the
-		// workbench already handles. Without this route the call
-		// surfaced as `Unknown IPC command: localPty:getLatency`
-		// every poll cycle, and the renderer logged a
-		// `TauriInvoke ok=false` line per attempt.
-		"localPty:getLatency" => {
-			dev_log!("terminal", "localPty:getLatency");
-
-			Some(Ok(json!([])))
-		},
-
-		// BATCH-19 Part B: VS Code's `LocalPtyService` talks to Mountain via
-		// the `localPty:*` channel. The internal implementations reuse the
-		// Tauri-side `terminal:*` handlers so PTY lifecycle stays identical
-		// regardless of whether the request came from Sky (Wind) or from an
-		// extension (Cocoon → Wind channel bridge).
-		//
-		// CONTRACT NOTE: `IPtyService.createProcess` is typed
-		// `Promise<number>` (see `vs/platform/terminal/common/terminal.ts:
-		// 316`). The workbench then does `new LocalPty(id, ...)` and
-		// `this._ptys.set(id, pty)`. If we return the full
-		// `{id,name,pid}` object the renderer keys `_ptys` by that
-		// object, every `_ptys.get(<integer>)` lookup from
-		// `onProcessData`/`onProcessReady` returns `undefined`, and
-		// xterm receives zero bytes - the terminal panel renders
-		// blank even though Mountain's PTY reader emits data
-		// continuously. Strip down to the integer id here.
-		// `localPty:spawn` is Cocoon's Sky bridge path; preserve
-		// the full `{id, name, pid}` shape. New `localPty:createProcess`
-		// follows VS Code's typed contract.
-		"localPty:spawn" => {
-			dev_log!("terminal", "localPty:spawn");
-
-			Some(TerminalCreate(RunTime.clone(), Arguments).await)
-		},
-
-		"localPty:createProcess" => {
-			dev_log!("terminal", "localPty:createProcess");
-
-			Some(LocalPTYCreateProcess(RunTime.clone(), Arguments).await)
-		},
-
-		"localPty:start" => {
-			// Eager-spawn pattern: `TerminalProvider::CreateTerminal`
-			// already started the shell and reader task during
-			// `localPty:createProcess`. `start` is a no-op that just
-			// completes the workbench's launch promise. Returning
-			// `Value::Null` matches `IPtyService.start`'s
-			// `Promise<ITerminalLaunchError | ITerminalLaunchResult |
-			// undefined>` (`undefined` branch). Routing this back
-			// through `TerminalCreate` would spawn a SECOND
-			// PTY for the same workbench terminal - the user-visible
-			// pane is bound to id=1 from `createProcess`, but a
-			// shadow PTY (id=2) starts and streams data nobody
-			// renders.
-			dev_log!("terminal", "{} no-op (eager-spawn)", command);
-
-			Some(Ok(Value::Null))
-		},
-
-		"localPty:input" | "localPty:write" => {
-			dev_log!("terminal", "{}", command);
-
-			Some(TerminalSendText(RunTime.clone(), Arguments).await)
-		},
-
-		"localPty:shutdown" | "localPty:dispose" => {
-			dev_log!("terminal", "{}", command);
-
-			Some(TerminalDispose(RunTime.clone(), Arguments).await)
-		},
-
-		"localPty:resize" => {
-			dev_log!("terminal", "localPty:resize");
-
-			Some(LocalPTYResize(RunTime.clone(), Arguments).await)
-		},
-
-		"localPty:acknowledgeDataEvent" => {
-			// xterm flow-control heartbeat; no-op on Mountain side.
-			Some(Ok(Value::Null))
-		},
-
-		// `ILocalPtyService.getBackendOS` - VS Code uses this to decide
-		// which profile list to show (Windows/Linux/macOS). Returns the
-		// `OperatingSystem` enum value from
-		// `vs/base/common/platform.ts`: 1 = Macintosh, 2 = Linux, 3 = Windows.
-		"localPty:getBackendOS" => {
-			#[cfg(target_os = "macos")]
-			{
-				Some(Ok(json!(1)))
-			}
-
-			#[cfg(target_os = "linux")]
-			{
-				Some(Ok(json!(2)))
-			}
-
-			#[cfg(target_os = "windows")]
-			{
-				Some(Ok(json!(3)))
-			}
-
-			#[cfg(not(any(
-				target_os = "macos",
-				target_os = "linux",
-				target_os = "windows"
-			)))]
-			{
-				Some(Ok(json!(2)))
-			}
-		},
-
-		// `ILocalPtyService.refreshProperty` - returns the current value
-		// of a PTY property. VS Code calls this for `ProcessID` (to show
-		// PID in the terminal tab tooltip) and `Cwd` (for smart basename).
-		// Property enum: 0=Cwd, 1=ProcessID, 2=Title, 3=OverrideName,
-		// 4=ResolvedShellLaunchConfig, 5=ShellType
-		"localPty:refreshProperty" => {
-			use CommonLibrary::{
-				Environment::Requires::Trait as _,
-				Terminal,
-				Terminal::Provider::Trait as _,
-			};
-
-			let TerminalID = arg_u64(&Arguments, 0);
-
-			let PropID = arg_u64(&Arguments, 1);
-
-			if TerminalID == 0 {
-				Some(Ok(Value::Null))
-			} else if PropID == 0 {
-				// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
-				let Cwd = RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Terminals
-					.ActiveTerminals
-					.read(&TerminalID, |_, S| {
-						let s_guard = S.lock();
-
-						s_guard.CurrentWorkingDirectory.clone()
-					})
-					.flatten()
-					.map(|P| P.to_string_lossy().into_owned());
-
-				Some(Ok(Cwd.map(|C| json!(C)).unwrap_or(Value::Null)))
-			} else if PropID == 1 {
-				// TerminalProperty::ProcessID
-				let Provider:Arc<dyn Terminal::Provider::Trait> =
+				let Store:Arc<dyn Storage::Provider::Trait> =
 					RunTime.Environment.Require();
 
-				let result =
-					match Provider.GetTerminalProcessID(TerminalID).await {
-						Ok(Some(PID)) => Ok(json!(PID)),
+				let result = match Store
+					.GetStorageValue(true, "terminal:layoutInfo")
+					.await
+				{
+					Ok(Some(Stored)) => Ok(Stored),
 
-						_ => Ok(Value::Null),
-					};
+					Ok(None) => Ok(Value::Null),
+
+					Err(Error) => {
+						dev_log!(
+							"terminal",
+							"warn: [getTerminalLayoutInfo] storage read failed: {}",
+							Error
+						);
+
+						Ok(Value::Null)
+					},
+				};
 
 				Some(result)
-			} else {
+			},
+
+			// `ILocalPtyService.setTerminalLayoutInfo` - persist the layout
+			// snapshot so `getTerminalLayoutInfo` can replay it on next boot.
+			"localPty:setTerminalLayoutInfo" => {
+				dev_log!("terminal", "localPty:setTerminalLayoutInfo");
+
+				let Store:Arc<dyn Storage::Provider::Trait> =
+					RunTime.Environment.Require();
+
+				let Payload = arg_val(&Arguments, 0);
+
+				let _ = Store
+					.UpdateStorageValue(
+						true,
+						"terminal:layoutInfo".to_string(),
+						Some(Payload),
+					)
+					.await;
+
 				Some(Ok(Value::Null))
-			}
-		},
+			},
 
-		// `ILocalPtyService.updateProperty` - workbench notifies Mountain
-		// of a property change on a running PTY. Property enum:
-		//   2 = Title (dynamic title from shell escape)
-		//   3 = OverrideName (user-renamed tab)
-		//   5 = ShellType (detected shell identifier)
-		// Title / OverrideName are persisted in TerminalStateDTO and
-		// forwarded to Sky so the xterm tab label updates live.
-		// ShellType is stored for later `refreshProperty` lookups.
-		"localPty:updateProperty" => {
-			use CommonLibrary::IPC::SkyEvent;
+			"localPty:getPerformanceMarks" => {
+				dev_log!("terminal", "localPty:getPerformanceMarks");
 
-			let TermID = arg_u64(&Arguments, 0);
+				Some(Ok(json!([])))
+			},
 
-			let PropID = arg_u64(&Arguments, 1);
+			"localPty:reduceConnectionGraceTime" => {
+				dev_log!("terminal", "localPty:reduceConnectionGraceTime");
 
-			let PropValue =
-				M!(Arguments |> Key(2) |> Texted |> Default).to_string();
-
-			if TermID == 0 || PropValue.is_empty() {
 				Some(Ok(Value::Null))
-			} else {
-				match PropID {
-					// Title (2) or OverrideName (3): persist + emit to Sky.
-					2 | 3 => {
-						let _ = RunTime
-							.Environment
-							.ApplicationState
-							.Feature
-							.Terminals
-							.ActiveTerminals
-							.update(&TermID, |_, Entry| {
-								Entry.lock().Title = PropValue.clone();
-							});
+			},
 
-						dev_log!(
-							"terminal",
-							"localPty:updateProperty id={} prop={} title='{}'",
-							TermID,
-							PropID,
-							PropValue
-						);
+			"localPty:listProcesses" => {
+				dev_log!("terminal", "localPty:listProcesses");
 
-						let _ = ApplicationHandle.emit(
-							SkyEvent::Enum::TerminalPropertyChanged.AsStr(),
-							json!({
-								"id": TermID,
-								"property": PropID,
-								"value": PropValue,
-							}),
-						);
-					},
+				// `IPtyService.listProcesses` returns `IProcessDetails[]`
+				// (`vs/platform/terminal/common/terminal.ts`). The
+				// workbench uses it for terminal-tab tooltips and the
+				// reconnect-on-reload flow. Build entries from the live
+				// PTY registry; `isOrphan:false` because Mountain spawns
+				// PTYs in-process (they die with us, so there is never a
+				// detached pty-host process to revive from).
+				let Terminals =
+					RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
 
-					// ShellType (5): store only; workbench derives its own
-					// icon.
-					5 => {
-						let _ = RunTime
-							.Environment
-							.ApplicationState
-							.Feature
-							.Terminals
-							.ActiveTerminals
-							.update(&TermID, |_, Entry| {
-								Entry.lock().ShellType =
-									Some(PropValue.clone());
-							});
+				let mut Entries:Vec<_> = Terminals.values().collect();
 
-						dev_log!(
-							"terminal",
-							"localPty:updateProperty id={} shell_type='{}'",
-							TermID,
-							PropValue
-						);
-					},
+				Entries.sort_by_key(|T| T.Identifier);
 
-					Other => {
-						dev_log!(
-							"terminal",
-							"localPty:updateProperty id={} unknown_prop={} \
-							 (no-op)",
-							TermID,
-							Other
-						);
-					},
+				let Processes:Vec<Value> = Entries
+					.into_iter()
+					.map(|T| {
+						json!({
+							"id": T.Identifier,
+							"title": if T.Title.is_empty() { T.Name.clone() } else { T.Title.clone() },
+							"titleSource": 0,
+							"pid": T.OSProcessIdentifier.unwrap_or(0),
+							"cwd": T.GetWorkingDirectory(),
+							"workspaceId": "",
+							"workspaceName": "",
+							"isOrphan": false,
+							"icon": Value::Null,
+							"color": Value::Null,
+							"fixedDimensions": Value::Null,
+							"environmentVariableCollections": Value::Null,
+							"shellLaunchConfig": {
+								"executable": T.ShellPath,
+								"args": T.ShellArguments,
+							},
+							"hasChildProcesses": false,
+							"type": Value::Null,
+							"hideFromUser": false,
+							"isFeatureTerminal": false,
+						})
+					})
+					.collect();
+
+				Some(Ok(json!(Processes)))
+			},
+
+			"localPty:getEnvironment" => {
+				dev_log!("terminal", "localPty:getEnvironment");
+
+				Some(LocalPTYGetEnvironment().await)
+			},
+
+			// `IPtyService.getLatency` (per
+			// `vs/platform/terminal/common/terminal.ts:341`) returns
+			// `IPtyHostLatencyMeasurement[]`. The workbench polls this
+			// to drive its "renderer ↔ pty host" health UI. We have
+			// no separate pty host (Mountain spawns PTYs in-process),
+			// so latency is effectively zero - return an empty array
+			// matching the "no measurements available" branch the
+			// workbench already handles. Without this route the call
+			// surfaced as `Unknown IPC command: localPty:getLatency`
+			// every poll cycle, and the renderer logged a
+			// `TauriInvoke ok=false` line per attempt.
+			"localPty:getLatency" => {
+				dev_log!("terminal", "localPty:getLatency");
+
+				Some(Ok(json!([])))
+			},
+
+			// BATCH-19 Part B: VS Code's `LocalPtyService` talks to Mountain via
+			// the `localPty:*` channel. The internal implementations reuse the
+			// Tauri-side `terminal:*` handlers so PTY lifecycle stays identical
+			// regardless of whether the request came from Sky (Wind) or from an
+			// extension (Cocoon → Wind channel bridge).
+			//
+			// CONTRACT NOTE: `IPtyService.createProcess` is typed
+			// `Promise<number>` (see `vs/platform/terminal/common/terminal.ts:
+			// 316`). The workbench then does `new LocalPty(id, ...)` and
+			// `this._ptys.set(id, pty)`. If we return the full
+			// `{id,name,pid}` object the renderer keys `_ptys` by that
+			// object, every `_ptys.get(<integer>)` lookup from
+			// `onProcessData`/`onProcessReady` returns `undefined`, and
+			// xterm receives zero bytes - the terminal panel renders
+			// blank even though Mountain's PTY reader emits data
+			// continuously. Strip down to the integer id here.
+			// `localPty:spawn` is Cocoon's Sky bridge path; preserve
+			// the full `{id, name, pid}` shape. New `localPty:createProcess`
+			// follows VS Code's typed contract.
+			"localPty:spawn" => {
+				dev_log!("terminal", "localPty:spawn");
+
+				Some(TerminalCreate(RunTime.clone(), Arguments).await)
+			},
+
+			"localPty:createProcess" => {
+				dev_log!("terminal", "localPty:createProcess");
+
+				Some(LocalPTYCreateProcess(RunTime.clone(), Arguments).await)
+			},
+
+			"localPty:start" => {
+				// Eager-spawn pattern: `TerminalProvider::CreateTerminal`
+				// already started the shell and reader task during
+				// `localPty:createProcess`. `start` is a no-op that just
+				// completes the workbench's launch promise. Returning
+				// `Value::Null` matches `IPtyService.start`'s
+				// `Promise<ITerminalLaunchError | ITerminalLaunchResult |
+				// undefined>` (`undefined` branch). Routing this back
+				// through `TerminalCreate` would spawn a SECOND
+				// PTY for the same workbench terminal - the user-visible
+				// pane is bound to id=1 from `createProcess`, but a
+				// shadow PTY (id=2) starts and streams data nobody
+				// renders.
+				dev_log!("terminal", "{} no-op (eager-spawn)", command);
+
+				Some(Ok(Value::Null))
+			},
+
+			"localPty:input" | "localPty:write" => {
+				dev_log!("terminal", "{}", command);
+
+				Some(TerminalSendText(RunTime.clone(), Arguments).await)
+			},
+
+			"localPty:shutdown" | "localPty:dispose" => {
+				dev_log!("terminal", "{}", command);
+
+				Some(TerminalDispose(RunTime.clone(), Arguments).await)
+			},
+
+			"localPty:resize" => {
+				dev_log!("terminal", "localPty:resize");
+
+				Some(LocalPTYResize(RunTime.clone(), Arguments).await)
+			},
+
+			"localPty:acknowledgeDataEvent" => {
+				// xterm flow-control heartbeat; no-op on Mountain side.
+				Some(Ok(Value::Null))
+			},
+
+			// `ILocalPtyService.getBackendOS` - VS Code uses this to decide
+			// which profile list to show (Windows/Linux/macOS). Returns the
+			// `OperatingSystem` enum value from
+			// `vs/base/common/platform.ts`: 1 = Macintosh, 2 = Linux, 3 = Windows.
+			"localPty:getBackendOS" => {
+				#[cfg(target_os = "macos")]
+				{
+					Some(Ok(json!(1)))
 				}
 
-				Some(Ok(Value::Null))
-			}
-		},
+				#[cfg(target_os = "linux")]
+				{
+					Some(Ok(json!(2)))
+				}
 
-		// `ILocalPtyService.freePortKillProcess` - kill whatever process
-		// is listening on a port so a new terminal can bind it.
-		"localPty:freePortKillProcess" => {
-			dev_log!("terminal", "localPty:freePortKillProcess");
+				#[cfg(target_os = "windows")]
+				{
+					Some(Ok(json!(3)))
+				}
 
-			Some(LocalPTYFreePortKillProcess(Arguments).await)
-		},
+				#[cfg(not(any(
+					target_os = "macos",
+					target_os = "linux",
+					target_os = "windows"
+				)))]
+				{
+					Some(Ok(json!(2)))
+				}
+			},
 
-		// `ILocalPtyService.serializeTerminalProcesses` - snapshot all
-		// active terminals so the workbench can persist them to storage
-		// and restore them across a window reload. Returns
-		// `ISerializedTerminalState[]`.
-		"localPty:serializeTerminalState" => {
-			dev_log!("terminal", "localPty:serializeTerminalState");
+			// `ILocalPtyService.refreshProperty` - returns the current value
+			// of a PTY property. VS Code calls this for `ProcessID` (to show
+			// PID in the terminal tab tooltip) and `Cwd` (for smart basename).
+			// Property enum: 0=Cwd, 1=ProcessID, 2=Title, 3=OverrideName,
+			// 4=ResolvedShellLaunchConfig, 5=ShellType
+			"localPty:refreshProperty" => {
+				use CommonLibrary::{
+					Environment::Requires::Trait as _,
+					Terminal,
+					Terminal::Provider::Trait as _,
+				};
 
-			Some(SerializeTerminalState(RunTime.clone()).await)
-		},
+				let TerminalID = arg_u64(&Arguments, 0);
 
-		// `ILocalPtyService.reviveTerminalProcesses` - respawn shells from
-		// a snapshot produced by `serializeTerminalState`. Accepts
-		// `(ISerializedTerminalState[], dateTimeFormatLocale)`.
-		"localPty:reviveTerminalProcesses" => {
-			dev_log!(
-				"terminal",
-				"localPty:reviveTerminalProcesses count={}",
-				M!(Arguments |> First |> Listed |> Map(|A| A.len()) |> Default)
-			);
+				let PropID = arg_u64(&Arguments, 1);
 
-			Some(ReviveTerminalProcesses(RunTime.clone(), Arguments).await)
-		},
+				if TerminalID == 0 {
+					Some(Ok(Value::Null))
+				} else if PropID == 0 {
+					// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
+					let Cwd = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ActiveTerminals
+						.read(&TerminalID, |_, S| {
+							let s_guard = S.lock();
 
-		// `ILocalPtyService.getRevivedPtyNewID` - return the new terminal
-		// ID assigned to an old (pre-reload) ID during
-		// `reviveTerminalProcesses`. Arguments: `[workspaceID, oldID]`.
-		// The mapping is populated by `ReviveTerminalProcesses` and
-		// consumed here on first lookup. Falls back to a fresh ID so a
-		// missing entry never hangs the workbench.
-		"localPty:getRevivedPtyNewId" => {
-			let OldID = arg_u64(&Arguments, 1);
+							s_guard.CurrentWorkingDirectory.clone()
+						})
+						.flatten()
+						.map(|P| P.to_string_lossy().into_owned());
 
-			let MaybeNewID = if OldID != 0 {
-				RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Terminals
-					.RevivedIDMap
-					.remove(&OldID)
-			} else {
-				None
-			};
+					Some(Ok(Cwd.map(|C| json!(C)).unwrap_or(Value::Null)))
+				} else if PropID == 1 {
+					// TerminalProperty::ProcessID
+					let Provider:Arc<dyn Terminal::Provider::Trait> =
+						RunTime.Environment.Require();
 
-			let NewID = MaybeNewID.unwrap_or_else(|| {
-				RunTime.Environment.ApplicationState.GetNextTerminalIdentifier()
-			});
+					let result =
+						match Provider.GetTerminalProcessID(TerminalID).await {
+							Ok(Some(PID)) => Ok(json!(PID)),
 
-			dev_log!(
-				"terminal",
-				"localPty:getRevivedPtyNewId old_id={} new_id={}",
-				OldID,
-				NewID
-			);
+							_ => Ok(Value::Null),
+						};
 
-			Some(Ok(json!(NewID)))
-		},
+					Some(result)
+				} else {
+					Some(Ok(Value::Null))
+				}
+			},
 
-		// Session reconnect: reattach the workbench to a live Mountain
-		// PTY after a window reload. The provider looks up the terminal
-		// by id and returns its PID. DetachFromProcess is the inverse -
-		// Mountain keeps the PTY running; output buffer accumulates for
-		// the next attach or sky:replay-events drain.
-		"localPty:attachToProcess" => {
-			dev_log!("terminal", "localPty:attachToProcess");
+			// `ILocalPtyService.updateProperty` - workbench notifies Mountain
+			// of a property change on a running PTY. Property enum:
+			//   2 = Title (dynamic title from shell escape)
+			//   3 = OverrideName (user-renamed tab)
+			//   5 = ShellType (detected shell identifier)
+			// Title / OverrideName are persisted in TerminalStateDTO and
+			// forwarded to Sky so the xterm tab label updates live.
+			// ShellType is stored for later `refreshProperty` lookups.
+			"localPty:updateProperty" => {
+				use CommonLibrary::IPC::SkyEvent;
 
-			Some(AttachToProcess(RunTime.clone(), Arguments).await)
-		},
+				let TermID = arg_u64(&Arguments, 0);
 
-		"localPty:detachFromProcess" => {
-			dev_log!("terminal", "localPty:detachFromProcess");
+				let PropID = arg_u64(&Arguments, 1);
 
-			Some(DetachFromProcess(RunTime.clone(), Arguments).await)
-		},
+				let PropValue =
+					M!(Arguments |> Key(2) |> Texted |> Default).to_string();
 
-		// `localPty:setActive` - fired by Sky Bridge when the user
-		// switches terminal tabs. Notifies Cocoon so that
-		// `vscode.window.activeTerminal` reflects the focused terminal.
-		"localPty:setActive" => {
-			let TermID = M!(Arguments |> First |> Signed);
+				if TermID == 0 || PropValue.is_empty() {
+					Some(Ok(Value::Null))
+				} else {
+					match PropID {
+						// Title (2) or OverrideName (3): persist + emit to Sky.
+						2 | 3 => {
+							let _ = RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Terminals
+								.ActiveTerminals
+								.update(&TermID, |_, Entry| {
+									Entry.lock().Title = PropValue.clone();
+								});
 
-			let Payload = match TermID {
-				Some(ID) => serde_json::json!({ "id": ID }),
+							dev_log!(
+								"terminal",
+								"localPty:updateProperty id={} prop={} title='{}'",
+								TermID,
+								PropID,
+								PropValue
+							);
 
-				None => serde_json::json!({ "id": null }),
-			};
+							let _ = ApplicationHandle.emit(
+								SkyEvent::Enum::TerminalPropertyChanged.AsStr(),
+								json!({
+									"id": TermID,
+									"property": PropID,
+									"value": PropValue,
+								}),
+							);
+						},
 
-			let _ = crate::Vine::Client::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptActiveTerminalChanged".to_string(),
-				Payload,
-			)
-			.await;
+						// ShellType (5): store only; workbench derives its own
+						// icon.
+						5 => {
+							let _ = RunTime
+								.Environment
+								.ApplicationState
+								.Feature
+								.Terminals
+								.ActiveTerminals
+								.update(&TermID, |_, Entry| {
+									Entry.lock().ShellType =
+										Some(PropValue.clone());
+								});
 
-			Some(Ok(Value::Null))
-		},
+							dev_log!(
+								"terminal",
+								"localPty:updateProperty id={} shell_type='{}'",
+								TermID,
+								PropValue
+							);
+						},
 
-		// `localPty:setShellIntegrationActive` - Sky fires once per
-		// terminal when OSC 633 ; A (prompt start) is first detected.
-		// Notifies Cocoon so `terminal.shellIntegration !== undefined`
-		// and `onDidChangeTerminalShellIntegration` fires.
-		"localPty:setShellIntegrationActive" => {
-			let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
+						Other => {
+							dev_log!(
+								"terminal",
+								"localPty:updateProperty id={} unknown_prop={} \
+								 (no-op)",
+								TermID,
+								Other
+							);
+						},
+					}
 
-			let _ = crate::Vine::Client::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptTerminalShellIntegrationActivated".to_string(),
-				serde_json::json!({ "id": TermID }),
-			)
-			.await;
+					Some(Ok(Value::Null))
+				}
+			},
 
-			Some(Ok(Value::Null))
-		},
+			// `ILocalPtyService.freePortKillProcess` - kill whatever process
+			// is listening on a port so a new terminal can bind it.
+			"localPty:freePortKillProcess" => {
+				dev_log!("terminal", "localPty:freePortKillProcess");
 
-		// `localPty:setInteracted` - Sky fires once per terminal when
-		// it detects OSC 633 ; B (command-input-begins). Forwards to
-		// Cocoon as `$acceptTerminalStateChanged` so subscribers of
-		// `vscode.window.onDidChangeTerminalState` see
-		// `state.isInteractedWith` flip true. Payload from Sky:
-		// `[{ id, interactedWith }]`.
-		"localPty:setInteracted" => {
-			let Payload = arg_val(&Arguments, 0);
+				Some(LocalPTYFreePortKillProcess(Arguments).await)
+			},
 
-			let _ = crate::Vine::Client::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptTerminalStateChanged".to_string(),
-				Payload,
-			)
-			.await;
+			// `ILocalPtyService.serializeTerminalProcesses` - snapshot all
+			// active terminals so the workbench can persist them to storage
+			// and restore them across a window reload. Returns
+			// `ISerializedTerminalState[]`.
+			"localPty:serializeTerminalState" => {
+				dev_log!("terminal", "localPty:serializeTerminalState");
 
-			Some(Ok(Value::Null))
-		},
+				Some(SerializeTerminalState(RunTime.clone()).await)
+			},
 
-		// `localPty:setCwd` - Sky Bridge fires this when it parses an
-		// OSC 633 P;cwd=<path> sequence from terminal output. Mountain
-		// forwards to Cocoon so `vscode.window.activeTerminal.
-		// shellIntegration.cwd` reflects the shell's current directory.
-		"localPty:setCwd" => {
-			let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
+			// `ILocalPtyService.reviveTerminalProcesses` - respawn shells from
+			// a snapshot produced by `serializeTerminalState`. Accepts
+			// `(ISerializedTerminalState[], dateTimeFormatLocale)`.
+			"localPty:reviveTerminalProcesses" => {
+				dev_log!(
+					"terminal",
+					"localPty:reviveTerminalProcesses count={}",
+					M!(Arguments |> First |> Listed |> Map(|A| A.len()) |> Default)
+				);
 
-			let Cwd = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
+				Some(ReviveTerminalProcesses(RunTime.clone(), Arguments).await)
+			},
 
-			if !Cwd.is_empty() {
-				// Persist CWD in ApplicationState. Lock, update, drop
-				// immediately.
-				let _CwdPersisted = RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Terminals
-					.ActiveTerminals
-					.update(&TermID, |_, E| {
-						E.lock().CurrentWorkingDirectory =
-							Some(std::path::PathBuf::from(&Cwd));
-					})
-					.is_some();
+			// `ILocalPtyService.getRevivedPtyNewID` - return the new terminal
+			// ID assigned to an old (pre-reload) ID during
+			// `reviveTerminalProcesses`. Arguments: `[workspaceID, oldID]`.
+			// The mapping is populated by `ReviveTerminalProcesses` and
+			// consumed here on first lookup. Falls back to a fresh ID so a
+			// missing entry never hangs the workbench.
+			"localPty:getRevivedPtyNewId" => {
+				let OldID = arg_u64(&Arguments, 1);
+
+				let MaybeNewID = if OldID != 0 {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.RevivedIDMap
+						.remove(&OldID)
+				} else {
+					None
+				};
+
+				let NewID = MaybeNewID.unwrap_or_else(|| {
+					RunTime.Environment.ApplicationState.GetNextTerminalIdentifier()
+				});
+
+				dev_log!(
+					"terminal",
+					"localPty:getRevivedPtyNewId old_id={} new_id={}",
+					OldID,
+					NewID
+				);
+
+				Some(Ok(json!(NewID)))
+			},
+
+			// Session reconnect: reattach the workbench to a live Mountain
+			// PTY after a window reload. The provider looks up the terminal
+			// by id and returns its PID. DetachFromProcess is the inverse -
+			// Mountain keeps the PTY running; output buffer accumulates for
+			// the next attach or sky:replay-events drain.
+			"localPty:attachToProcess" => {
+				dev_log!("terminal", "localPty:attachToProcess");
+
+				Some(AttachToProcess(RunTime.clone(), Arguments).await)
+			},
+
+			"localPty:detachFromProcess" => {
+				dev_log!("terminal", "localPty:detachFromProcess");
+
+				Some(DetachFromProcess(RunTime.clone(), Arguments).await)
+			},
+
+			// `localPty:setActive` - fired by Sky Bridge when the user
+			// switches terminal tabs. Notifies Cocoon so that
+			// `vscode.window.activeTerminal` reflects the focused terminal.
+			"localPty:setActive" => {
+				let TermID = M!(Arguments |> First |> Signed);
+
+				let Payload = match TermID {
+					Some(ID) => serde_json::json!({ "id": ID }),
+
+					None => serde_json::json!({ "id": null }),
+				};
 
 				let _ = crate::Vine::Client::SendNotification::Fn(
 					"cocoon-main".to_string(),
-					"$acceptTerminalCwdChange".to_string(),
-					serde_json::json!({ "id": TermID, "cwd": Cwd }),
+					"$acceptActiveTerminalChanged".to_string(),
+					Payload,
 				)
 				.await;
-			}
 
-			Some(Ok(Value::Null))
-		},
+				Some(Ok(Value::Null))
+			},
 
-		// `localPty:processBinary` - the workbench forwards raw binary
-		// input (paste of UTF-16, Ctrl+sequences from xterm.js) here
-		// instead of through `input`. Previously dropped to null, which
-		// meant pasting from system clipboard or sending Cmd+Shift
-		// keyboard escape sequences was silently swallowed. Route
-		// through the same TerminalSendText path the input channel
-		// uses so the bytes reach the PTY.
-		"localPty:processBinary" => {
-			dev_log!("terminal", "localPty:processBinary");
+			// `localPty:setShellIntegrationActive` - Sky fires once per
+			// terminal when OSC 633 ; A (prompt start) is first detected.
+			// Notifies Cocoon so `terminal.shellIntegration !== undefined`
+			// and `onDidChangeTerminalShellIntegration` fires.
+			"localPty:setShellIntegrationActive" => {
+				let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
-			Some(TerminalSendText(RunTime.clone(), Arguments).await)
-		},
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"$acceptTerminalShellIntegrationActivated".to_string(),
+					serde_json::json!({ "id": TermID }),
+				)
+				.await;
 
-		// Remaining `localPty:*` - no Mountain-side state needed.
-		"localPty:orphanQuestionReply"
-		| "localPty:updateTitle"
-		| "localPty:updateIcon" => Some(Ok(Value::Null)),
+				Some(Ok(Value::Null))
+			},
 
-		// `ILocalPtyService.installAutoReply` - store an auto-reply rule
-		// so the PTY reader can respond automatically to matching output
-		// (e.g. password prompts, Y/N confirmations).
-		// Payload: `{ answer, match, useCustomAnswer }`.
-		"localPty:installAutoReply" => {
-			use crate::ApplicationState::State::FeatureState::Terminals::TerminalState::AutoReplyRule;
+			// `localPty:setInteracted` - Sky fires once per terminal when
+			// it detects OSC 633 ; B (command-input-begins). Forwards to
+			// Cocoon as `$acceptTerminalStateChanged` so subscribers of
+			// `vscode.window.onDidChangeTerminalState` see
+			// `state.isInteractedWith` flip true. Payload from Sky:
+			// `[{ id, interactedWith }]`.
+			"localPty:setInteracted" => {
+				let Payload = arg_val(&Arguments, 0);
 
-			let Payload = arg_val(&Arguments, 0);
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"$acceptTerminalStateChanged".to_string(),
+					Payload,
+				)
+				.await;
 
-			let Answer =
-				M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
+				Some(Ok(Value::Null))
+			},
 
-			let MatchStr =
-				M!(Payload |> Key("match") |> Texted |> Or("") |> Genic);
+			// `localPty:setCwd` - Sky Bridge fires this when it parses an
+			// OSC 633 P;cwd=<path> sequence from terminal output. Mountain
+			// forwards to Cocoon so `vscode.window.activeTerminal.
+			// shellIntegration.cwd` reflects the shell's current directory.
+			"localPty:setCwd" => {
+				let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
-			let UseCustom =
-				M!(Payload |> Key("useCustomAnswer") |> Flagged |> Or(false));
+				let Cwd = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
 
-			if !Answer.is_empty() && !MatchStr.is_empty() {
+				if !Cwd.is_empty() {
+					// Persist CWD in ApplicationState. Lock, update, drop
+					// immediately.
+					let _CwdPersisted = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ActiveTerminals
+						.update(&TermID, |_, E| {
+							E.lock().CurrentWorkingDirectory =
+								Some(std::path::PathBuf::from(&Cwd));
+						})
+						.is_some();
+
+					let _ = crate::Vine::Client::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$acceptTerminalCwdChange".to_string(),
+						serde_json::json!({ "id": TermID, "cwd": Cwd }),
+					)
+					.await;
+				}
+
+				Some(Ok(Value::Null))
+			},
+
+			// `localPty:processBinary` - the workbench forwards raw binary
+			// input (paste of UTF-16, Ctrl+sequences from xterm.js) here
+			// instead of through `input`. Previously dropped to null, which
+			// meant pasting from system clipboard or sending Cmd+Shift
+			// keyboard escape sequences was silently swallowed. Route
+			// through the same TerminalSendText path the input channel
+			// uses so the bytes reach the PTY.
+			"localPty:processBinary" => {
+				dev_log!("terminal", "localPty:processBinary");
+
+				Some(TerminalSendText(RunTime.clone(), Arguments).await)
+			},
+
+			// Remaining `localPty:*` - no Mountain-side state needed.
+			"localPty:orphanQuestionReply"
+			| "localPty:updateTitle"
+			| "localPty:updateIcon" => Some(Ok(Value::Null)),
+
+			// `ILocalPtyService.installAutoReply` - store an auto-reply rule
+			// so the PTY reader can respond automatically to matching output
+			// (e.g. password prompts, Y/N confirmations).
+			// Payload: `{ answer, match, useCustomAnswer }`.
+			"localPty:installAutoReply" => {
+				use crate::ApplicationState::State::FeatureState::Terminals::TerminalState::AutoReplyRule;
+
+				let Payload = arg_val(&Arguments, 0);
+
+				let Answer =
+					M!(Payload |> Key("answer") |> Texted |> Or("") |> Genic);
+
+				let MatchStr =
+					M!(Payload |> Key("match") |> Texted |> Or("") |> Genic);
+
+				let UseCustom =
+					M!(Payload |> Key("useCustomAnswer") |> Flagged |> Or(false));
+
+				if !Answer.is_empty() && !MatchStr.is_empty() {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.AutoReplies
+						.lock()
+						.push(AutoReplyRule {
+							Match:MatchStr.clone(),
+							Answer:Answer.clone(),
+							UseCustomAnswer:UseCustom,
+						});
+
+					dev_log!(
+						"terminal",
+						"localPty:installAutoReply match='{}' answer='{}'",
+						MatchStr,
+						Answer
+					);
+				}
+
+				Some(Ok(Value::Null))
+			},
+
+			// `ILocalPtyService.uninstallAllAutoReplies` - clear every
+			// installed auto-reply rule for the current session.
+			"localPty:uninstallAllAutoReplies" => {
 				RunTime
 					.Environment
 					.ApplicationState
@@ -696,90 +725,63 @@ pub(crate) async fn route(
 					.Terminals
 					.AutoReplies
 					.lock()
-					.push(AutoReplyRule {
-						Match:MatchStr.clone(),
-						Answer:Answer.clone(),
-						UseCustomAnswer:UseCustom,
-					});
+					.clear();
 
-				dev_log!(
-					"terminal",
-					"localPty:installAutoReply match='{}' answer='{}'",
-					MatchStr,
-					Answer
-				);
-			}
+				dev_log!("terminal", "localPty:uninstallAllAutoReplies cleared");
 
-			Some(Ok(Value::Null))
+				Some(Ok(Value::Null))
+			},
+
+			// `localPty:shellExecutionStart` - Sky fires this when it
+			// detects OSC 633 ; C (command-output-begins) in terminal
+			// data. Payload: `{ id, commandLine, cwd }`. Forward to
+			// Cocoon so `vscode.window.onDidStartTerminalShellExecution`
+			// subscribers see the execution event. The subscriber lives
+			// at `Window/Namespace.ts` on the
+			// `window.didStartTerminalShellExecution` Emitter channel.
+			"localPty:shellExecutionStart" => {
+				let Payload = arg_val(&Arguments, 0);
+
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"$acceptTerminalShellExecutionStart".to_string(),
+					Payload,
+				)
+				.await;
+
+				Some(Ok(Value::Null))
+			},
+
+			// `localPty:shellExecutionEnd` - Sky fires this when it
+			// detects OSC 633 ; D (command-finished) in terminal data.
+			// Payload: `{ id, commandLine, cwd, exitCode }`. Fans to
+			// Cocoon as both `$acceptTerminalShellExecutionEnd` (for
+			// `onDidEndTerminalShellExecution`) AND a derived
+			// `$acceptExecutedTerminalCommand` so
+			// `vscode.window.onDidExecuteTerminalCommand` subscribers
+			// see the executed command without a separate Sky-side
+			// detection pass (the shape is a subset of the end
+			// event - same data, different consumer audience).
+			"localPty:shellExecutionEnd" => {
+				let Payload = arg_val(&Arguments, 0);
+
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"$acceptTerminalShellExecutionEnd".to_string(),
+					Payload.clone(),
+				)
+				.await;
+
+				let _ = crate::Vine::Client::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"$acceptExecutedTerminalCommand".to_string(),
+					Payload,
+				)
+				.await;
+
+				Some(Ok(Value::Null))
+			},
 		},
-
-		// `ILocalPtyService.uninstallAllAutoReplies` - clear every
-		// installed auto-reply rule for the current session.
-		"localPty:uninstallAllAutoReplies" => {
-			RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Terminals
-				.AutoReplies
-				.lock()
-				.clear();
-
-			dev_log!("terminal", "localPty:uninstallAllAutoReplies cleared");
-
-			Some(Ok(Value::Null))
-		},
-
-		// `localPty:shellExecutionStart` - Sky fires this when it
-		// detects OSC 633 ; C (command-output-begins) in terminal
-		// data. Payload: `{ id, commandLine, cwd }`. Forward to
-		// Cocoon so `vscode.window.onDidStartTerminalShellExecution`
-		// subscribers see the execution event. The subscriber lives
-		// at `Window/Namespace.ts` on the
-		// `window.didStartTerminalShellExecution` Emitter channel.
-		"localPty:shellExecutionStart" => {
-			let Payload = arg_val(&Arguments, 0);
-
-			let _ = crate::Vine::Client::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptTerminalShellExecutionStart".to_string(),
-				Payload,
-			)
-			.await;
-
-			Some(Ok(Value::Null))
-		},
-
-		// `localPty:shellExecutionEnd` - Sky fires this when it
-		// detects OSC 633 ; D (command-finished) in terminal data.
-		// Payload: `{ id, commandLine, cwd, exitCode }`. Fans to
-		// Cocoon as both `$acceptTerminalShellExecutionEnd` (for
-		// `onDidEndTerminalShellExecution`) AND a derived
-		// `$acceptExecutedTerminalCommand` so
-		// `vscode.window.onDidExecuteTerminalCommand` subscribers
-		// see the executed command without a separate Sky-side
-		// detection pass (the shape is a subset of the end
-		// event - same data, different consumer audience).
-		"localPty:shellExecutionEnd" => {
-			let Payload = arg_val(&Arguments, 0);
-
-			let _ = crate::Vine::Client::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptTerminalShellExecutionEnd".to_string(),
-				Payload.clone(),
-			)
-			.await;
-
-			let _ = crate::Vine::Client::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$acceptExecutedTerminalCommand".to_string(),
-				Payload,
-			)
-			.await;
-
-			Some(Ok(Value::Null))
-		},
-
-		_ => None,
+		Fallback: None,
 	}
 }

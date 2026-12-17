@@ -962,776 +962,778 @@ impl MountainService for MountainVinegRPCService {
 				.unwrap_or(Value::Null)
 		};
 
-		match MethodName.as_str() {
-			"extensionHostMessage" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"cocoon:extensionHostReply",
-					&Parameter,
-					"",
-					"",
-				);
-			},
+		Backplane::Lookup! {
+			Match: MethodName.as_str(),
+			Rows: {
+				"extensionHostMessage" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"cocoon:extensionHostReply",
+						&Parameter,
+						"",
+						"",
+					);
+				},
 
-			"ExtensionActivated" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"cocoon:extensionActivated",
-					&Parameter,
-					"",
-					"",
-				);
-			},
+				"ExtensionActivated" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"cocoon:extensionActivated",
+						&Parameter,
+						"",
+						"",
+					);
+				},
 
-			"ExtensionDeactivated" => {
-				dev_log!(
-					"grpc",
-					"[Extension] deactivated id={}",
-					M!(Parameter |> Key("extensionId") |> Texted |> Or("?"))
-				);
-			},
+				"ExtensionDeactivated" => {
+					dev_log!(
+						"grpc",
+						"[Extension] deactivated id={}",
+						M!(Parameter |> Key("extensionId") |> Texted |> Or("?"))
+					);
+				},
 
-			"WebviewReady" => {
-				let Handle =
-					M!(Parameter |> Key("handle") |> Texted |> Or("?"));
+				"WebviewReady" => {
+					let Handle =
+						M!(Parameter |> Key("handle") |> Texted |> Or("?"));
 
-				let ViewType =
-					M!(Parameter |> Key("viewType") |> Texted |> Or("?"));
+					let ViewType =
+						M!(Parameter |> Key("viewType") |> Texted |> Or("?"));
 
-				dev_log!(
-					"grpc",
-					"[Webview] ready handle={} viewType={}",
-					Handle,
-					ViewType
-				);
+					dev_log!(
+						"grpc",
+						"[Webview] ready handle={} viewType={}",
+						Handle,
+						ViewType
+					);
 
-				// Mark webview as ready in WebviewProvider state.
-				// TODO: WebviewStateDTO doesn't have a `ready` field yet;
-				// ready state tracking is deferred to future DTO work.
-				// self.RunTime.Environment.ApplicationState.Feature.Webviews.
-				// MarkReady(Handle);
+					// Mark webview as ready in WebviewProvider state.
+					// TODO: WebviewStateDTO doesn't have a `ready` field yet;
+					// ready state tracking is deferred to future DTO work.
+					// self.RunTime.Environment.ApplicationState.Feature.Webviews.
+					// MarkReady(Handle);
 
-				// Emit sky://webview/ready so the workbench can react.
-				let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });
+					// Emit sky://webview/ready so the workbench can react.
+					let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });
 
-				let _ = self
-					.ApplicationHandle
-					.emit("sky://webview/ready", &Payload);
-			},
+					let _ = self
+						.ApplicationHandle
+						.emit("sky://webview/ready", &Payload);
+				},
 
-			"progress.start" => {
-				::Vine::Server::Notification::ProgressStart::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"progress.report" => {
-				::Vine::Server::Notification::ProgressReport::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"progress.end" => {
-				::Vine::Server::Notification::ProgressEnd::Fn(self, &Parameter)
+				"progress.start" => {
+					::Vine::Server::Notification::ProgressStart::Fn(
+						self, &Parameter,
+					)
 					.await;
-			},
-
-			"languages.setDocumentLanguage" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://languages/setDocumentLanguage",
-					&Parameter,
-					"grpc",
-					"",
-				);
-			},
-
-			"workspace.applyEdit" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://workspace/applyEdit",
-					&Parameter,
-					"",
-					"",
-				);
-			},
-
-			"window.showTextDocument" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://window/showTextDocument",
-					&Parameter,
-					"",
-					"",
-				);
-			},
-
-			"webview.setTitle"
-			| "webview.setIconPath"
-			| "webview.setHtml"
-			| "webview.setOptions"
-			| "webview.updateView"
-			| "webview.reveal" => {
-				::Vine::Server::Notification::WebviewLifecycle::Fn(
-					self,
-					&MethodName,
-					&Parameter,
-				)
-				.await;
-			},
-
-			"window.createTerminal" => {
-				::Vine::Server::Notification::WindowCreateTerminal::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"terminal.sendText" | "terminal.show" | "terminal.hide"
-			| "terminal.dispose" => {
-				::Vine::Server::Notification::TerminalLifecycle::Fn(
-					self,
-					&MethodName,
-					&Parameter,
-				)
-				.await;
-			},
-
-			"tree.refresh" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://tree-view/refresh",
-					&Parameter,
-					"grpc",
-					"[Tree] refresh",
-				);
-			},
-
-			"terminal.envCollection.replace"
-			| "terminal.envCollection.append"
-			| "terminal.envCollection.prepend"
-			| "terminal.envCollection.delete"
-			| "terminal.envCollection.clear"
-			| "terminal.envCollection.setPersistent"
-			| "terminal.envCollection.setDescription" => {
-				super::Notification::TerminalEnvironmentCollection::TerminalEnvironmentCollectionDispatch(
-					self,
-
-					&MethodName,
-
-					&Parameter,
-				)
-				.await;
-			},
-
-			"window.createTextEditorDecorationType"
-			| "window.disposeTextEditorDecorationType" => {
-				::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
-					self,
-					&MethodName,
-					&Parameter,
-				)
-				.await;
-			},
-
-			"window.setTextEditorDecorations" => {
-				::Vine::Server::Notification::SetTextEditorDecorations::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"window.applyTextEdits" => {
-				::Vine::Server::Notification::ApplyTextEdits::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"debug.addBreakpoints"
-			| "debug.removeBreakpoints"
-			| "debug.consoleAppend" => {
-				::Vine::Server::Notification::DebugLifecycle::Fn(
-					self,
-					&MethodName,
-					&Parameter,
-				)
-				.await;
-			},
-
-			"statusBar.update" | "statusBar.dispose" => {
-				::Vine::Server::Notification::StatusBarLifecycle::Fn(
-					self,
-					&MethodName,
-					&Parameter,
-				)
-				.await;
-			},
-
-			"statusBar.message" => {
-				::Vine::Server::Notification::StatusBarMessage::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"window.showMessage" => {
-				::Vine::Server::Notification::WindowShowMessage::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"registerCommand" => {
-				::Vine::Server::Notification::RegisterCommand::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"unregisterCommand" => {
-				::Vine::Server::Notification::UnregisterCommand::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"unregister_authentication_provider" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"authentication",
-				);
-			},
-
-			"unregister_debug_adapter" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"debug_adapter",
-				);
-			},
-
-			"unregister_debug_configuration_provider" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"debug_configuration",
-				);
-			},
-
-			"unregister_external_uri_opener" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"external_uri_opener",
-				);
-			},
-
-			"unregister_remote_authority_resolver" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"remote_authority_resolver",
-				);
-			},
-
-			"unregister_task_provider" => {
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self, &Parameter, "task",
-				);
-			},
-
-			"unregister_file_system_provider" => {
-				dev_log!(
-					"provider-register",
-					"[ProviderUnregister] file_system scheme={}",
-					M!(Parameter |> Key("scheme") |> Texted |> Or(""))
-				);
-
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"file_system",
-				);
-			},
-
-			"unregister_scm_provider" => {
-				::Vine::Server::Notification::UnregisterSCMProvider::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"unregister_uri_handler" => {
-				dev_log!(
-					"provider-register",
-					"[ProviderUnregister] uri_handler scheme={}",
-					M!(Parameter |> Key("scheme") |> Texted |> Or(""))
-				);
-
-				::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
-					self,
-					&Parameter,
-					"uri_handler",
-				);
-			},
-
-			"update_scm_group" => {
-				::Vine::Server::Notification::UpdateSCMGroup::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"register_scm_provider" => {
-				::Vine::Server::Notification::RegisterSCMProvider::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"register_scm_resource_group" => {
-				::Vine::Server::Notification::RegisterSCMResourceGroup::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"progress.update" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://notification/progress-update",
-					&Parameter,
-					"grpc",
-					"[Progress] update",
-				);
-			},
-
-			"progress.complete" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://progress/complete",
-					&Parameter,
-					"grpc",
-					"[Progress] complete",
-				);
-			},
-
-			"setStatusBarText" => {
-				::Vine::Server::Notification::SetStatusBarText::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"disposeStatusBarItem" => {
-				::Vine::Server::Notification::DisposeStatusBarItem::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"tests.controller_created" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://tests/controller-created",
-					&Parameter,
-					"grpc",
-					"[Tests] controller created",
-				);
-			},
-
-			"tests.run_started" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://tests/run-started",
-					&Parameter,
-					"grpc",
-					"[Tests] run started",
-				);
-			},
-
-			"tests.run_ended" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://tests/run-ended",
-					&Parameter,
-					"grpc",
-					"[Tests] run ended",
-				);
-			},
-
-			"tests.result" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://tests/result",
-					&Parameter,
-					"grpc",
-					"[Tests] result",
-				);
-			},
-
-			"output.create" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/create",
-					&Parameter,
-					"grpc",
-					"[Output] create",
-				);
-			},
-
-			"output.append" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/append",
-					&Parameter,
-					"grpc",
-					"[Output] append",
-				);
-			},
-
-			"output.appendLine" => {
-				::Vine::Server::Notification::OutputAppendLine::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"output.clear" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/clear",
-					&Parameter,
-					"grpc",
-					"[Output] clear",
-				);
-			},
-
-			"output.show" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/show",
-					&Parameter,
-					"grpc",
-					"[Output] show",
-				);
-			},
-
-			"output.dispose" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/dispose",
-					&Parameter,
-					"grpc",
-					"[Output] dispose",
-				);
-			},
-
-			"output.replace" => {
-				::Vine::Server::Notification::OutputReplace::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"output.coalesce" => {
-				// Coalescence replaces the channel buffer with new content
-				// (similar to replace but may batch multiple replace
-				// operations)
-				::Vine::Server::Notification::OutputChannelReplace::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"outputChannel.create" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/create",
-					&Parameter,
-					"output-verbose",
-					"[OutputChannel] create",
-				);
-			},
-
-			"outputChannel.append" => {
-				::Vine::Server::Notification::OutputChannelAppend::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"outputChannel.clear" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/clear",
-					&Parameter,
-					"grpc",
-					"[OutputChannel] clear",
-				);
-			},
-
-			"outputChannel.replace" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/replace",
-					&Parameter,
-					"grpc",
-					"[OutputChannel] replace",
-				);
-			},
-
-			"outputChannel.show" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/show",
-					&Parameter,
-					"grpc",
-					"[OutputChannel] show",
-				);
-			},
-
-			"outputChannel.hide" => {
-				::Vine::Server::Notification::OutputChannelHide::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"outputChannel.dispose" => {
-				::Vine::Server::Notification::Support::RelayToSky::Fn(
-					self,
-					"sky://output/dispose",
-					&Parameter,
-					"grpc",
-					"[OutputChannel] dispose",
-				);
-			},
-
-			"webview.postMessage" => {
-				::Vine::Server::Notification::WebviewPostMessage::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"webview.dispose" => {
-				::Vine::Server::Notification::WebviewDispose::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"set_language_configuration" => {
-				::Vine::Server::Notification::SetLanguageConfiguration::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"openExternal" => {
-				::Vine::Server::Notification::OpenExternal::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"security.incident" => {
-				::Vine::Server::Notification::SecurityIncident::Fn(
-					self, &Parameter,
-				)
-				.await;
-			},
-
-			"register_file_system_provider" => {
-				// When an extension registers a file-system provider for a
-				// virtual scheme, fire `onFileSystem:{scheme}` activation so
-				// extensions that declare `"activationEvents":
-				// ["onFileSystem:xyz"]` in their manifest are
-				// activated. The provider itself is registered
-				// through the same RegisterLanguageProvider path
-				// as all other providers, so handle/registry state is kept.
-				let Scheme = M!(Parameter |> Key("scheme") |> Texted |> Or(""));
-
-				if !Scheme.is_empty() {
-					let ActivationEvent = format!("onFileSystem:{}", Scheme);
-
+				},
+
+				"progress.report" => {
+					::Vine::Server::Notification::ProgressReport::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"progress.end" => {
+					::Vine::Server::Notification::ProgressEnd::Fn(self, &Parameter)
+						.await;
+				},
+
+				"languages.setDocumentLanguage" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://languages/setDocumentLanguage",
+						&Parameter,
+						"grpc",
+						"",
+					);
+				},
+
+				"workspace.applyEdit" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://workspace/applyEdit",
+						&Parameter,
+						"",
+						"",
+					);
+				},
+
+				"window.showTextDocument" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://window/showTextDocument",
+						&Parameter,
+						"",
+						"",
+					);
+				},
+
+				"webview.setTitle"
+				| "webview.setIconPath"
+				| "webview.setHtml"
+				| "webview.setOptions"
+				| "webview.updateView"
+				| "webview.reveal" => {
+					::Vine::Server::Notification::WebviewLifecycle::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
+				},
+
+				"window.createTerminal" => {
+					::Vine::Server::Notification::WindowCreateTerminal::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"terminal.sendText" | "terminal.show" | "terminal.hide"
+				| "terminal.dispose" => {
+					::Vine::Server::Notification::TerminalLifecycle::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
+				},
+
+				"tree.refresh" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://tree-view/refresh",
+						&Parameter,
+						"grpc",
+						"[Tree] refresh",
+					);
+				},
+
+				"terminal.envCollection.replace"
+				| "terminal.envCollection.append"
+				| "terminal.envCollection.prepend"
+				| "terminal.envCollection.delete"
+				| "terminal.envCollection.clear"
+				| "terminal.envCollection.setPersistent"
+				| "terminal.envCollection.setDescription" => {
+					super::Notification::TerminalEnvironmentCollection::TerminalEnvironmentCollectionDispatch(
+						self,
+
+						&MethodName,
+
+						&Parameter,
+					)
+					.await;
+				},
+
+				"window.createTextEditorDecorationType"
+				| "window.disposeTextEditorDecorationType" => {
+					::Vine::Server::Notification::DecorationTypeLifecycle::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
+				},
+
+				"window.setTextEditorDecorations" => {
+					::Vine::Server::Notification::SetTextEditorDecorations::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"window.applyTextEdits" => {
+					::Vine::Server::Notification::ApplyTextEdits::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"debug.addBreakpoints"
+				| "debug.removeBreakpoints"
+				| "debug.consoleAppend" => {
+					::Vine::Server::Notification::DebugLifecycle::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
+				},
+
+				"statusBar.update" | "statusBar.dispose" => {
+					::Vine::Server::Notification::StatusBarLifecycle::Fn(
+						self,
+						&MethodName,
+						&Parameter,
+					)
+					.await;
+				},
+
+				"statusBar.message" => {
+					::Vine::Server::Notification::StatusBarMessage::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"window.showMessage" => {
+					::Vine::Server::Notification::WindowShowMessage::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"registerCommand" => {
+					::Vine::Server::Notification::RegisterCommand::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"unregisterCommand" => {
+					::Vine::Server::Notification::UnregisterCommand::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"unregister_authentication_provider" => {
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						self,
+						&Parameter,
+						"authentication",
+					);
+				},
+
+				"unregister_debug_adapter" => {
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						self,
+						&Parameter,
+						"debug_adapter",
+					);
+				},
+
+				"unregister_debug_configuration_provider" => {
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						self,
+						&Parameter,
+						"debug_configuration",
+					);
+				},
+
+				"unregister_external_uri_opener" => {
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						self,
+						&Parameter,
+						"external_uri_opener",
+					);
+				},
+
+				"unregister_remote_authority_resolver" => {
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						self,
+						&Parameter,
+						"remote_authority_resolver",
+					);
+				},
+
+				"unregister_task_provider" => {
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						self, &Parameter, "task",
+					);
+				},
+
+				"unregister_file_system_provider" => {
 					dev_log!(
 						"provider-register",
-						"[FileSystemProvider] scheme={} → firing \
-						 $activateByEvent({})",
-						Scheme,
-						ActivationEvent
+						"[ProviderUnregister] file_system scheme={}",
+						M!(Parameter |> Key("scheme") |> Texted |> Or(""))
 					);
 
-					let _ = crate::Vine::Client::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$activateByEvent".to_string(),
-						serde_json::json!({ "activationEvent": ActivationEvent }),
-					)
-					.await;
-				}
-
-				// Also register the provider via the standard language-feature
-				// registry so handle tracking works.
-				let Recognised =
-					::Vine::Server::Notification::RegisterLanguageProvider::Fn(
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
-						&MethodName,
 						&Parameter,
+						"file_system",
+					);
+				},
+
+				"unregister_scm_provider" => {
+					::Vine::Server::Notification::UnregisterSCMProvider::Fn(
+						self, &Parameter,
 					)
 					.await;
+				},
 
-				if !Recognised {
+				"unregister_uri_handler" => {
 					dev_log!(
-						"grpc",
-						"warn: [register] file_system provider registered but \
-						 not in language-feature map"
+						"provider-register",
+						"[ProviderUnregister] uri_handler scheme={}",
+						M!(Parameter |> Key("scheme") |> Texted |> Or(""))
 					);
-				}
-			},
 
-			"register_authentication_provider"
-			| "register_call_hierarchy_provider"
-			| "register_code_actions_provider"
-			| "register_code_lens_provider"
-			| "register_color_provider"
-			| "register_completion_item_provider"
-			| "register_debug_adapter"
-			| "register_debug_configuration_provider"
-			| "register_declaration_provider"
-			| "register_definition_provider"
-			| "register_document_drop_edit_provider"
-			| "register_document_formatting_provider"
-			| "register_document_highlight_provider"
-			| "register_document_link_provider"
-			| "register_document_paste_edit_provider"
-			| "register_document_range_formatting_provider"
-			| "register_document_symbol_provider"
-			| "register_evaluatable_expression_provider"
-			| "register_external_uri_opener"
-			| "register_file_decoration_provider"
-			| "register_folding_range_provider"
-			| "register_hover_provider"
-			| "register_implementation_provider"
-			| "register_inlay_hints_provider"
-			| "register_inline_completion_item_provider"
-			| "register_inline_edit_provider"
-			| "register_inline_values_provider"
-			| "register_linked_editing_range_provider"
-			| "register_mapped_edits_provider"
-			| "register_multi_document_highlight_provider"
-			| "register_notebook_content_provider"
-			| "register_notebook_serializer"
-			| "register_on_type_formatting_provider"
-			| "register_reference_provider"
-			| "register_remote_authority_resolver"
-			| "register_rename_provider"
-			| "register_resource_label_formatter"
-			| "register_selection_range_provider"
-			| "register_semantic_tokens_provider"
-			| "register_signature_help_provider"
-			| "register_task_provider"
-			| "register_terminal_link_provider"
-			| "register_terminal_profile_provider"
-			| "register_text_document_content_provider"
-			| "register_type_definition_provider"
-			| "register_type_hierarchy_provider"
-			| "register_uri_handler"
-			| "register_work_space_symbol_provider" => {
-				let Recognised =
-					::Vine::Server::Notification::RegisterLanguageProvider::Fn(
+					::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 						self,
-						&MethodName,
 						&Parameter,
+						"uri_handler",
+					);
+				},
+
+				"update_scm_group" => {
+					::Vine::Server::Notification::UpdateSCMGroup::Fn(
+						self, &Parameter,
 					)
 					.await;
+				},
 
-				if !Recognised {
-					dev_log!(
-						"grpc",
-						"warn: [register] unroutable provider type '{}' - \
-						 returning false",
-						MethodName
-					);
-				}
-			},
-
-			"markers.change" | "language.markers.change" => {
-				let Owner = M!(Parameter |> Key("owner") |> Texted |> Or("unknown") |> Genic);
-
-				let Entries = M!(Parameter
-					|> Key("entries")
-					|> Clone
-					|> Or(serde_json::json!([])));
-
-				use CommonLibrary::{
-					Diagnostic,
-					Diagnostic::Manager::Trait as _,
-				};
-
-				let _ = self
-					.RunTime
-					.Environment
-					.SetDiagnostics(Owner, Entries)
+				"register_scm_provider" => {
+					::Vine::Server::Notification::RegisterSCMProvider::Fn(
+						self, &Parameter,
+					)
 					.await;
-			},
+				},
 
-			"languageClient.status" | "languageServer.status" => {
-				let _ = self
-					.ApplicationHandle
-					.emit("sky://language/server-status", Parameter.clone());
-			},
+				"register_scm_resource_group" => {
+					::Vine::Server::Notification::RegisterSCMResourceGroup::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
 
-			"extension.activating" => {
-				let ExtID =
-					M!(Parameter |> Key("id") |> Texted |> Or("unknown"));
+				"progress.update" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://notification/progress-update",
+						&Parameter,
+						"grpc",
+						"[Progress] update",
+					);
+				},
 
-				dev_log!(
-					"extensions",
-					"[Vine] extension.activating: {}",
-					ExtID
-				);
-			},
+				"progress.complete" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://progress/complete",
+						&Parameter,
+						"grpc",
+						"[Progress] complete",
+					);
+				},
 
-			"task.completed" | "tasks.completed" => {
-				let TaskID = M!(Parameter |> Key("id") |> Numbered |> Or(0));
+				"setStatusBarText" => {
+					::Vine::Server::Notification::SetStatusBarText::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
 
-				// Remove from active executions; the run is finished.
-				self.RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Tasks
-					.Remove(TaskID);
+				"disposeStatusBarItem" => {
+					::Vine::Server::Notification::DisposeStatusBarItem::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
 
-				let _ = self
-					.ApplicationHandle
-					.emit("sky://task/completed", Parameter.clone());
-			},
+				"tests.controller_created" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://tests/controller-created",
+						&Parameter,
+						"grpc",
+						"[Tests] controller created",
+					);
+				},
 
-			"debug.session.stopped" | "debug.stopped" => {
-				let SessionID = M!(Parameter |> Key("sessionId") |> Texted |> Or("") |> Genic);
+				"tests.run_started" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://tests/run-started",
+						&Parameter,
+						"grpc",
+						"[Tests] run started",
+					);
+				},
 
-				if !SessionID.is_empty() {
+				"tests.run_ended" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://tests/run-ended",
+						&Parameter,
+						"grpc",
+						"[Tests] run ended",
+					);
+				},
+
+				"tests.result" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://tests/result",
+						&Parameter,
+						"grpc",
+						"[Tests] result",
+					);
+				},
+
+				"output.create" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/create",
+						&Parameter,
+						"grpc",
+						"[Output] create",
+					);
+				},
+
+				"output.append" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/append",
+						&Parameter,
+						"grpc",
+						"[Output] append",
+					);
+				},
+
+				"output.appendLine" => {
+					::Vine::Server::Notification::OutputAppendLine::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"output.clear" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/clear",
+						&Parameter,
+						"grpc",
+						"[Output] clear",
+					);
+				},
+
+				"output.show" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/show",
+						&Parameter,
+						"grpc",
+						"[Output] show",
+					);
+				},
+
+				"output.dispose" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/dispose",
+						&Parameter,
+						"grpc",
+						"[Output] dispose",
+					);
+				},
+
+				"output.replace" => {
+					::Vine::Server::Notification::OutputReplace::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"output.coalesce" => {
+					// Coalescence replaces the channel buffer with new content
+					// (similar to replace but may batch multiple replace
+					// operations)
+					::Vine::Server::Notification::OutputChannelReplace::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"outputChannel.create" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/create",
+						&Parameter,
+						"output-verbose",
+						"[OutputChannel] create",
+					);
+				},
+
+				"outputChannel.append" => {
+					::Vine::Server::Notification::OutputChannelAppend::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"outputChannel.clear" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/clear",
+						&Parameter,
+						"grpc",
+						"[OutputChannel] clear",
+					);
+				},
+
+				"outputChannel.replace" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/replace",
+						&Parameter,
+						"grpc",
+						"[OutputChannel] replace",
+					);
+				},
+
+				"outputChannel.show" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/show",
+						&Parameter,
+						"grpc",
+						"[OutputChannel] show",
+					);
+				},
+
+				"outputChannel.hide" => {
+					::Vine::Server::Notification::OutputChannelHide::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"outputChannel.dispose" => {
+					::Vine::Server::Notification::Support::RelayToSky::Fn(
+						self,
+						"sky://output/dispose",
+						&Parameter,
+						"grpc",
+						"[OutputChannel] dispose",
+					);
+				},
+
+				"webview.postMessage" => {
+					::Vine::Server::Notification::WebviewPostMessage::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"webview.dispose" => {
+					::Vine::Server::Notification::WebviewDispose::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"set_language_configuration" => {
+					::Vine::Server::Notification::SetLanguageConfiguration::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"openExternal" => {
+					::Vine::Server::Notification::OpenExternal::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"security.incident" => {
+					::Vine::Server::Notification::SecurityIncident::Fn(
+						self, &Parameter,
+					)
+					.await;
+				},
+
+				"register_file_system_provider" => {
+					// When an extension registers a file-system provider for a
+					// virtual scheme, fire `onFileSystem:{scheme}` activation so
+					// extensions that declare `"activationEvents":
+					// ["onFileSystem:xyz"]` in their manifest are
+					// activated. The provider itself is registered
+					// through the same RegisterLanguageProvider path
+					// as all other providers, so handle/registry state is kept.
+					let Scheme = M!(Parameter |> Key("scheme") |> Texted |> Or(""));
+
+					if !Scheme.is_empty() {
+						let ActivationEvent = format!("onFileSystem:{}", Scheme);
+
+						dev_log!(
+							"provider-register",
+							"[FileSystemProvider] scheme={} → firing \
+							 $activateByEvent({})",
+							Scheme,
+							ActivationEvent
+						);
+
+						let _ = crate::Vine::Client::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"$activateByEvent".to_string(),
+							serde_json::json!({ "activationEvent": ActivationEvent }),
+						)
+						.await;
+					}
+
+					// Also register the provider via the standard language-feature
+					// registry so handle tracking works.
+					let Recognised =
+						::Vine::Server::Notification::RegisterLanguageProvider::Fn(
+							self,
+							&MethodName,
+							&Parameter,
+						)
+						.await;
+
+					if !Recognised {
+						dev_log!(
+							"grpc",
+							"warn: [register] file_system provider registered but \
+							 not in language-feature map"
+						);
+					}
+				},
+
+				"register_authentication_provider"
+				| "register_call_hierarchy_provider"
+				| "register_code_actions_provider"
+				| "register_code_lens_provider"
+				| "register_color_provider"
+				| "register_completion_item_provider"
+				| "register_debug_adapter"
+				| "register_debug_configuration_provider"
+				| "register_declaration_provider"
+				| "register_definition_provider"
+				| "register_document_drop_edit_provider"
+				| "register_document_formatting_provider"
+				| "register_document_highlight_provider"
+				| "register_document_link_provider"
+				| "register_document_paste_edit_provider"
+				| "register_document_range_formatting_provider"
+				| "register_document_symbol_provider"
+				| "register_evaluatable_expression_provider"
+				| "register_external_uri_opener"
+				| "register_file_decoration_provider"
+				| "register_folding_range_provider"
+				| "register_hover_provider"
+				| "register_implementation_provider"
+				| "register_inlay_hints_provider"
+				| "register_inline_completion_item_provider"
+				| "register_inline_edit_provider"
+				| "register_inline_values_provider"
+				| "register_linked_editing_range_provider"
+				| "register_mapped_edits_provider"
+				| "register_multi_document_highlight_provider"
+				| "register_notebook_content_provider"
+				| "register_notebook_serializer"
+				| "register_on_type_formatting_provider"
+				| "register_reference_provider"
+				| "register_remote_authority_resolver"
+				| "register_rename_provider"
+				| "register_resource_label_formatter"
+				| "register_selection_range_provider"
+				| "register_semantic_tokens_provider"
+				| "register_signature_help_provider"
+				| "register_task_provider"
+				| "register_terminal_link_provider"
+				| "register_terminal_profile_provider"
+				| "register_text_document_content_provider"
+				| "register_type_definition_provider"
+				| "register_type_hierarchy_provider"
+				| "register_uri_handler"
+				| "register_work_space_symbol_provider" => {
+					let Recognised =
+						::Vine::Server::Notification::RegisterLanguageProvider::Fn(
+							self,
+							&MethodName,
+							&Parameter,
+						)
+						.await;
+
+					if !Recognised {
+						dev_log!(
+							"grpc",
+							"warn: [register] unroutable provider type '{}' - \
+							 returning false",
+							MethodName
+						);
+					}
+				},
+
+				"markers.change" | "language.markers.change" => {
+					let Owner = M!(Parameter |> Key("owner") |> Texted |> Or("unknown") |> Genic);
+
+					let Entries = M!(Parameter
+						|> Key("entries")
+						|> Clone
+						|> Or(serde_json::json!([])));
+
+					use CommonLibrary::{
+						Diagnostic,
+						Diagnostic::Manager::Trait as _,
+					};
+
+					let _ = self
+						.RunTime
+						.Environment
+						.SetDiagnostics(Owner, Entries)
+						.await;
+				},
+
+				"languageClient.status" | "languageServer.status" => {
+					let _ = self
+						.ApplicationHandle
+						.emit("sky://language/server-status", Parameter.clone());
+				},
+
+				"extension.activating" => {
+					let ExtID =
+						M!(Parameter |> Key("id") |> Texted |> Or("unknown"));
+
+					dev_log!(
+						"extensions",
+						"[Vine] extension.activating: {}",
+						ExtID
+					);
+				},
+
+				"task.completed" | "tasks.completed" => {
+					let TaskID = M!(Parameter |> Key("id") |> Numbered |> Or(0));
+
+					// Remove from active executions; the run is finished.
 					self.RunTime
 						.Environment
 						.ApplicationState
 						.Feature
-						.Debug
-						.UnregisterDebugSession(&SessionID);
-				}
+						.Tasks
+						.Remove(TaskID);
 
-				let _ = self
-					.ApplicationHandle
-					.emit("sky://debug/stopped", Parameter.clone());
+					let _ = self
+						.ApplicationHandle
+						.emit("sky://task/completed", Parameter.clone());
+				},
+
+				"debug.session.stopped" | "debug.stopped" => {
+					let SessionID = M!(Parameter |> Key("sessionId") |> Texted |> Or("") |> Genic);
+
+					if !SessionID.is_empty() {
+						self.RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Debug
+							.UnregisterDebugSession(&SessionID);
+					}
+
+					let _ = self
+						.ApplicationHandle
+						.emit("sky://debug/stopped", Parameter.clone());
+				},
 			},
-
-			_ => {
+			Fallback: {
 				dev_log!(
 					"grpc",
 					"[MountainVinegRPCService] Cocoon notification: {}",
