@@ -37,7 +37,7 @@ use std::{
 };
 
 /// How many watcher lines are kept.
-const CAPACITY:usize = 256;
+const Capacity:usize = 256;
 
 /// The watcher ring.
 fn Buffer() -> &'static Mutex<VecDeque<String>> {
@@ -57,7 +57,7 @@ fn Booted() -> &'static Instant {
 pub fn Watch(Line:impl Into<String>) {
 	let mut Guard = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
 
-	if Guard.len() >= CAPACITY {
+	if Guard.len() >= Capacity {
 		Guard.pop_front();
 	}
 

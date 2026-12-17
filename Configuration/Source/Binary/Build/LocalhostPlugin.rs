@@ -5,7 +5,7 @@
 //! Builds the Tauri localhost plugin: registers extension roots (`~/.land`,
 //! `~/.vscode`, bundle `Static/Application/extensions`, legacy resources, repo
 //! layout) and a `static_root`, adds CORS headers and a MIME override
-//! (`MimeFromURL`) for JS/CSS/JSON/fonts; `OTLP_HOST`/`ProxyToOTLP` are kept but
+//! (`MimeFromURL`) for JS/CSS/JSON/fonts; `OTLPHost`/`ProxyToOTLP` are kept but
 //! unused after the vendored plugin reset to upstream.
 //!
 //! ## What it refuses
@@ -29,7 +29,7 @@ use tauri::plugin::TauriPlugin;
 /// `tauri-plugin-localhost`. After resetting the vendored copy to upstream
 /// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost`),
 /// those methods are gone;
-const OTLP_HOST:&str = "127.0.0.1:4318";
+const OTLPHost:&str = "127.0.0.1:4318";
 
 /// Resolve the correct `Content-Type` for a request URL by its file extension.
 ///
@@ -88,9 +88,9 @@ fn MimeFromURL(URL:&str) -> Option<&'static str> {
 /// Forward a JSON body to the OTLP collector via raw HTTP/1.1 POST.
 /// Returns true if the collector accepted (2xx), false otherwise.
 ///
-/// See `OTLP_HOST` for why this is currently unused.
+/// See `OTLPHost` for why this is currently unused.
 fn ProxyToOTLP(Body:&[u8]) -> bool {
-	let Ok(Addr) = OTLP_HOST.parse::<std::net::SocketAddr>() else {
+	let Ok(Addr) = OTLPHost.parse::<std::net::SocketAddr>() else {
 		return false;
 	};
 
@@ -107,7 +107,7 @@ fn ProxyToOTLP(Body:&[u8]) -> bool {
 	let Request = format!(
 		"POST /v1/traces HTTP/1.1\r\nHost: {}\r\nContent-Type: \
 		 application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-		OTLP_HOST,
+		OTLPHost,
 		Body.len(),
 	);
 

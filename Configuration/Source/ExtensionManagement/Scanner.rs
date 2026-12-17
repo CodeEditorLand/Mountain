@@ -47,14 +47,14 @@ use crate::{
 /// .../out/package.json` on every boot; callers use `ExtensionScanDenyList` to
 /// skip them without losing the ability to scan *nested* `node_modules` inside
 /// a real extension (e.g. a language server's bundled deps).
-const EXTENSION_SCAN_DENY_LIST:&[&str] =
+const ExtensionScanDenyList:&[&str] =
 	&["types", "out", "node_modules", "test", ".vscode-test", ".git"];
 
 /// Test-only extensions that only serve the upstream VS Code test harness.
 /// Excluded unless `Test=1` is set, because they
 /// pollute the registry with events nobody listens for and drag down boot
 /// time on every user session.
-const TEST_ONLY_EXTENSIONS:&[&str] = &[
+const TestOnlyExtensions:&[&str] = &[
 	"vscode-api-tests",
 	"vscode-test-resolver",
 	"vscode-colorize-tests",
@@ -67,11 +67,11 @@ fn IncludeTestExtensions() -> bool {
 }
 
 fn IsDeniedDirectory(Name:&str) -> bool {
-	EXTENSION_SCAN_DENY_LIST.iter().any(|Denied| *Denied == Name)
+	ExtensionScanDenyList.iter().any(|Denied| *Denied == Name)
 }
 
 fn IsTestOnlyExtension(Name:&str) -> bool {
-	TEST_ONLY_EXTENSIONS.iter().any(|TestOnly| *TestOnly == Name)
+	TestOnlyExtensions.iter().any(|TestOnly| *TestOnly == Name)
 }
 
 /// Return `true` if the given scan path represents a user-writable extension

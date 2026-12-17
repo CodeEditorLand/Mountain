@@ -571,9 +571,9 @@ fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 
 	use bbtree::BBTreeMap;
 
-	static TAGS:OnceLock<BBTreeMap<String, String>> = OnceLock::new();
+	static Tags:OnceLock<BBTreeMap<String, String>> = OnceLock::new();
 
-	let Map = TAGS.get_or_init(|| BBTreeMap::new());
+	let Map = Tags.get_or_init(|| BBTreeMap::new());
 
 	match Map.read(CleanPath, |_, Tag| Tag.clone()) {
 		Some(Existing) => {

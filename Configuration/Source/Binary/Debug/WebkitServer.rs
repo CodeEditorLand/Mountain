@@ -28,7 +28,7 @@ use tauri::{WebviewWindow, Wry};
 use url::Url;
 
 /// Global storage for the webview window used by the debug server.
-static WINDOW:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
+static Window:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
 	Lazy::new(|| Mutex::new(None));
 
 /// Parsed Mountain-layer activation mode. See module docs for the matrix.
@@ -102,7 +102,7 @@ fn cocoon_port() -> u16 {
 pub fn install(window:&WebviewWindow<Wry>) {
 	// Always store the window: even in cocoon-only mode the eval pipeline
 	// stays useful for tests that imported this module directly.
-	let mut guard = M!(Locked(WINDOW));
+	let mut guard = M!(Locked(Window));
 
 	*guard = Some(Arc::new(window.clone()));
 	drop(guard);
@@ -149,7 +149,7 @@ fn start_server() {
 	for stream in listener.incoming() {
 		match stream {
 			Ok(mut stream) => {
-				let window_opt = M!(Locked(WINDOW)).clone();
+				let window_opt = M!(Locked(Window)).clone();
 
 				std::thread::spawn(move || {
 					match handle_connection(&window_opt, &mut stream) {

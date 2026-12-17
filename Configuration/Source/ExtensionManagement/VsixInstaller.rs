@@ -74,9 +74,9 @@ pub enum InstallError {
 	FilesystemIO(String),
 }
 
-const MANIFEST_ENTRY:&str = "extension/package.json";
+const ManifestEntry:&str = "extension/package.json";
 
-const PAYLOAD_PREFIX:&str = "extension/";
+const PayloadPrefix:&str = "extension/";
 
 /// Open `VsixPath` and install its payload under `InstallRoot`. On success the
 /// caller receives the new identifier, install directory, and a DTO ready
@@ -226,7 +226,7 @@ pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
 		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
 
 	let mut Entry = Archive
-		.by_name(MANIFEST_ENTRY)
+		.by_name(ManifestEntry)
 		.map_err(|Error| InstallError::ManifestMissing(Error.to_string()))?;
 
 	let mut Raw = String::new();
@@ -293,7 +293,7 @@ fn ExtractPayload(
 		// Only the `extension/...` subtree is the addon payload. Manifest-level
 		// files (`[Content_Types].xml`, `extension.vsixmanifest`, `assets/`,
 		// etc.) are VSIX packaging metadata and are not needed at runtime.
-		let Stripped = match EntryName.strip_prefix(PAYLOAD_PREFIX) {
+		let Stripped = match EntryName.strip_prefix(PayloadPrefix) {
 			Some(Path) if !Path.is_empty() => Path,
 
 			_ => continue,

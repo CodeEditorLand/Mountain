@@ -4,7 +4,7 @@
 //!
 //! Spawns and connects to the Air daemon sidecar: resolves the binary (Tauri
 //! resources, `CARGO_TARGET_DIR`, sibling element target, CWD-relative), spawns
-//! it detached with `AIR_GRPC_ADDRESS`/`AIR_GRPC_BIND_ADDRESS` (`[::1]:50053`)
+//! it detached with `AirGRPCAddress`/`AIR_GRPC_BIND_ADDRESS` (`[::1]:50053`)
 //! and `AIR_LOG_DIR`, drains stdout/stderr, reaps the child and connects via
 //! Vine as `air-main`; gated on the `AirIntegration` feature and `Spawn`.
 //!
@@ -21,7 +21,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 /// Default gRPC address used by Air. Mirror of
 /// `AirClient::DEFAULT_AIR_SERVER_ADDRESS` for the connect step.
-const AIR_GRPC_ADDRESS:&str = "[::1]:50053";
+const AirGRPCAddress:&str = "[::1]:50053";
 
 /// Spawn and connect to the Air daemon. Returns Ok(()) regardless of
 /// outcome - Air is non-essential for workbench operation; Mountain
@@ -136,11 +136,11 @@ async fn LaunchAndConnectAir(
 	// boot path. Mountain holds no Child handle - Air manages its own
 	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
 	let SpawnResult = tokio::process::Command::new(&BinaryPath)
-		.env("AIR_GRPC_ADDRESS", AIR_GRPC_ADDRESS)
+		.env("AIR_GRPC_ADDRESS", AirGRPCAddress)
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
-		// `AIR_` + `grpc.bind_address`); `AIR_GRPC_ADDRESS` above is kept
+		// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
 		// for the AirClient-side convention.
-		.env("AIR_GRPC_BIND_ADDRESS", AIR_GRPC_ADDRESS)
+		.env("AIR_GRPC_BIND_ADDRESS", AirGRPCAddress)
 		.env(
 			"AIR_LOG_DIR",
 			std::env::var("AIR_LOG_DIR")
@@ -221,7 +221,7 @@ async fn LaunchAndConnectAir(
 	// listenable; ConnectToSideCar handles the retry loop.
 	let SideCarIdentifier = "air-main".to_string();
 
-	let Address = format!("http://{}", AIR_GRPC_ADDRESS);
+	let Address = format!("http://{}", AirGRPCAddress);
 
 	match ::Vine::Client::ConnectToSideCar::Fn(
 		SideCarIdentifier.clone(),

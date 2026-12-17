@@ -48,7 +48,7 @@ struct CacheBlob {
 /// Maximum cache age for dev/repo runs (binary sits next to the cache file).
 /// 24 hours: extensions don't change between builds; the build always
 /// regenerates the cache, so 10 min was too tight for normal dev workflows.
-const MAX_CACHE_AGE:Duration = Duration::from_secs(86_400);
+const MaxCacheAge:Duration = Duration::from_secs(86_400);
 
 /// Try to load extension descriptors from the pre-baked manifest cache.
 /// Probes two locations in order:
@@ -101,13 +101,13 @@ pub async fn Fn(
 			.unwrap_or(Duration::MAX)
 	};
 
-	if !IsBundled && Age > MAX_CACHE_AGE {
+	if !IsBundled && Age > MaxCacheAge {
 		dev_log!(
 			"extensions",
 			"[ExtensionCache] Cache is stale ({:.0}s > {:.0}s), falling back \
 			 to live scan",
 			Age.as_secs_f32(),
-			MAX_CACHE_AGE.as_secs_f32()
+			MaxCacheAge.as_secs_f32()
 		);
 
 		return Ok(None);
