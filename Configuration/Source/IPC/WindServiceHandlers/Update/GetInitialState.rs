@@ -1,5 +1,13 @@
-//! Wire method: `update:_getInitialState`.
-//! Returns `{ type: "idle" }` so the workbench renders "up to date".
+//! # Mountain::IPC::WindServiceHandlers::Update::GetInitialState
+//!
+//! ## What this is
+//!
+//! Wire method `update:_getInitialState`: returns `{ type: "idle",
+//! updateType: 0 }` so the workbench renders "up to date".
+//!
+//! ## What it refuses
+//!
+//! - Any real update state: always the idle shape.
 
 use serde_json::{Value, json};
 

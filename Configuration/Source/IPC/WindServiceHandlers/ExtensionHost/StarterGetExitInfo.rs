@@ -1,5 +1,14 @@
-//! Wire method: `extensionHostStarter:getExitInfo`.
-//! Returns stub exit-info shape - Cocoon runs while Mountain is alive.
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterGetExitInfo
+//!
+//! ## What this is
+//!
+//! Wire method `extensionHostStarter:getExitInfo`: returns the stub exit-info
+//! shape `{ "code": null, "signal": null }` because Cocoon runs while
+//! Mountain is alive.
+//!
+//! ## What it refuses
+//!
+//! - Real exit details: always `null` code/signal.
 
 use serde_json::{Value, json};
 

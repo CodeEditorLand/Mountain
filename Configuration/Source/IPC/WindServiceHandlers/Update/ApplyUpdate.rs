@@ -1,5 +1,12 @@
-//! Wire method: `update:applyUpdate`.
-//! No-op - Land has no update server.
+//! # Mountain::IPC::WindServiceHandlers::Update::ApplyUpdate
+//!
+//! ## What this is
+//!
+//! Wire method `update:applyUpdate`: no-op because Land has no update server.
+//!
+//! ## What it refuses
+//!
+//! - Any update action: returns `null`.
 
 use serde_json::Value;
 

@@ -1,5 +1,13 @@
-//! Wire method: `update:quitAndInstall`.
-//! No-op - Land has no update server.
+//! # Mountain::IPC::WindServiceHandlers::Update::QuitAndInstall
+//!
+//! ## What this is
+//!
+//! Wire method `update:quitAndInstall`: no-op because Land has no update
+//! server.
+//!
+//! ## What it refuses
+//!
+//! - Quitting or installing: returns `null`.
 
 use serde_json::Value;
 

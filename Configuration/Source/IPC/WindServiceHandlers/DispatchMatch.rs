@@ -777,7 +777,9 @@ pub async fn mountain_ipc_invoke(
 			}};
 		}
 
-		let MatchResult = match command.as_str() {
+		let MatchResult = Backplane::Trigger! {
+			Match: command.as_str(),
+			Rows: {
 			// =============================================================
 			// Tier gates - one prefix guard per subsystem family, evaluated
 			// BEFORE any Mountain-native arm so `Tier<Family>=Node` cleanly
@@ -3144,7 +3146,9 @@ pub async fn mountain_ipc_invoke(
 			// This lets VS Code API surfaces that live in the extension
 			// host (language features, SCM, debug, tasks, etc.) resolve
 			// without requiring a Mountain dispatch arm.
-			_ => {
+			},
+
+			Fallback: {
 				use std::{str::FromStr, sync::OnceLock};
 
 				// Check if command should defer to Cocoon's Node.js
@@ -3231,6 +3235,7 @@ pub async fn mountain_ipc_invoke(
 					}
 				}
 			},
+		},
 		};
 
 		if ResultSender.send(MatchResult).is_err() {

@@ -1,5 +1,13 @@
-//! Wire method: `update:isLatestVersion`.
-//! Always returns `true` - Land has no update server.
+//! # Mountain::IPC::WindServiceHandlers::Update::IsLatestVersion
+//!
+//! ## What this is
+//!
+//! Wire method `update:isLatestVersion`: always returns `true` because Land
+//! has no update server.
+//!
+//! ## What it refuses
+//!
+//! - Any outdated-version result: always `true`.
 
 use serde_json::{Value, json};
 
