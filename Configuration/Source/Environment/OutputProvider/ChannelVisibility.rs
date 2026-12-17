@@ -248,12 +248,15 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerChannels = std::sync::Arc::clone(&Channels);
 
-			let Result =
-				CloseChannel_With(&Channels, "build", |_Event, _Payload:Value| {
+			let Result = CloseChannel_With(
+				&Channels,
+				"build",
+				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
-				});
+				},
+			);
 
 			let _ = Sender.send(Result.is_ok());
 		});

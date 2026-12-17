@@ -407,18 +407,16 @@ impl CertificateManager {
 
 		let key_pem:Vec<u8> = key_pair.serialize_pem().into_bytes();
 
-		let mut server_config = ServerConfig::builder_with_provider(
-			Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
-		)
+		let mut server_config = ServerConfig::builder_with_provider(Arc::new(
+			rustls::crypto::aws_lc_rs::default_provider(),
+		))
 		.with_safe_default_protocol_versions()
 		.map_err(|e| {
 			anyhow::anyhow!("Failed to select TLS protocol versions: {}", e)
 		})?
-			.with_no_client_auth()
-			.with_single_cert(cert_chain, private_key)
-			.map_err(|e| {
-				anyhow::anyhow!("Failed to create ServerConfig: {}", e)
-			})?;
+		.with_no_client_auth()
+		.with_single_cert(cert_chain, private_key)
+		.map_err(|e| anyhow::anyhow!("Failed to create ServerConfig: {}", e))?;
 
 		// Configure ALPN protocols for HTTP/2 and HTTP/1.1
 		server_config.alpn_protocols =

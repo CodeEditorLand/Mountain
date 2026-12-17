@@ -251,7 +251,10 @@ mod Test {
 	use serde_json::Value;
 
 	use super::{
-		AppendToChannel_With, ChannelsState, ClearChannel_With, ReplaceChannel,
+		AppendToChannel_With,
+		ChannelsState,
+		ClearChannel_With,
+		ReplaceChannel,
 	};
 	use crate::ApplicationState::DTO::OutputChannelStateDTO::OutputChannelStateDTO;
 
@@ -366,12 +369,15 @@ mod Test {
 		std::thread::spawn(move || {
 			let ListenerChannels = std::sync::Arc::clone(&Channels);
 
-			let Result =
-				ClearChannel_With(&Channels, "build", |_Event, _Payload:Value| {
+			let Result = ClearChannel_With(
+				&Channels,
+				"build",
+				|_Event, _Payload:Value| {
 					let _ = ListenerChannels.contains_key("build");
 
 					Ok(())
-				});
+				},
+			);
 
 			let _ = Sender.send(Result.is_ok());
 		});
