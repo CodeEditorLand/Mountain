@@ -33,7 +33,7 @@
 
 use std::{collections::BTreeSet, fs::read_to_string};
 
-use Backplane::Build;
+use Backplane::Build::Build;
 use bbtree::unsync::BBTreeMap;
 
 #[macro_use]
