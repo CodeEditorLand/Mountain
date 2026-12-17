@@ -677,7 +677,7 @@ impl_provider!(StatusBar::Provider::Trait);
 impl_provider!(Storage::Provider::Trait);
 
 // Synchronization and Terminal
-impl_provider!(Synchronization::Provider::Trait);
+impl_provider!(Synchronization::Trait);
 
 impl_provider!(Terminal::Provider::Trait);
 

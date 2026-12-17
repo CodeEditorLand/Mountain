@@ -84,7 +84,7 @@ pub mod StatusBarProvider;
 /// `StorageProvider`: implements `Storage::Provider::Trait`.
 pub mod StorageProvider;
 
-/// `SynchronizationProvider`: implements `Synchronization::Provider::Trait`.
+/// `SynchronizationProvider`: implements `Synchronization::Trait`.
 pub mod SynchronizationProvider;
 
 /// `TerminalEnvironmentCollection`: per-extension env-var mutations applied at

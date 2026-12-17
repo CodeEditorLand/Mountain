@@ -22,7 +22,7 @@ use std::{
 use bbtree::BBTreeMap;
 use CommonLibrary::{
 	SourceControlManagement::DTO::{Group, Provider, Resource},
-	StatusBar::DTO::Entry::Struct,
+	StatusBar::DTO::Struct,
 };
 
 use crate::{

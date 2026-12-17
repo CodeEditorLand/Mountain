@@ -11,7 +11,7 @@
 //! ## What it refuses
 //!
 //! - Overlong identifiers or title: error strings.
-use CommonLibrary::Webview::DTO::ContentOptions;
+use CommonLibrary::Webview::DTO;
 use serde::{Deserialize, Serialize};
 // For PanelOptions, etc.
 use serde_json::Value;
@@ -49,7 +49,7 @@ pub struct WebviewStateDTO {
 	pub Title:String,
 
 	/// The content and security options for the Webview's content.
-	pub ContentOptions:ContentOptions::Struct,
+	pub ContentOptions:DTO::Struct,
 
 	/// The options controlling the behavior of the Webview panel itself.
 	// DTO: WebviewPanelOptionsDTO
@@ -89,7 +89,7 @@ impl WebviewStateDTO {
 
 		Title:String,
 
-		ContentOptions:ContentOptions::Struct,
+		ContentOptions:DTO::Struct,
 
 		PanelOptions:Value,
 

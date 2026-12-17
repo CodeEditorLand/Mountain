@@ -14,7 +14,7 @@
 use CommonLibrary::{
 	Error::Common,
 	IPC::SkyEvent,
-	StatusBar::DTO::Entry::Struct,
+	StatusBar::DTO::Struct,
 };
 use serde_json::json;
 use tauri::Emitter;

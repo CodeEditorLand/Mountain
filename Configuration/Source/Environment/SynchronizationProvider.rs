@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Stub `Synchronization::Provider::Trait` for `MountainEnvironment`:
+//! Stub `Synchronization::Trait` for `MountainEnvironment`:
 //! `PushUserData` and `PullUserData` log a warning and return success/null
 //! without contacting any backend; production work will integrate a cloud sync
 //! service with conflict resolution (Latest Wins, Local Wins, Remote Wins,
@@ -15,7 +15,7 @@
 use CommonLibrary::{
 	Error::Common,
 	Synchronization,
-	Synchronization::Provider::Trait as _,
+	Synchronization::Trait as _,
 };
 use async_trait::async_trait;
 use serde_json::Value;
@@ -30,7 +30,7 @@ use crate::dev_log;
 // client-side encryption, device management, incremental delta sync, chunked
 // uploads for large files, rate-limit throttling, health checks + failover.
 #[async_trait]
-impl Synchronization::Provider::Trait for MountainEnvironment {
+impl Synchronization::Trait for MountainEnvironment {
 	async fn PushUserData(&self, _UserData:Value) -> Result<(), Common::Enum> {
 		dev_log!(
 			"workingcopy",

@@ -47,7 +47,7 @@ pub(super) async fn create_webview_panel_impl(
 	);
 
 	// Parse content options to ensure security settings
-	let content_options:Webview::DTO::ContentOptions::Struct =
+	let content_options:Webview::DTO::Struct =
 		serde_json::from_value(content_options_value.clone()).map_err(
 			|error| {
 				Common::Enum::InvalidArgument {
