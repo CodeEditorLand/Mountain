@@ -12,9 +12,8 @@ pub(crate) async fn Fn(
 ) -> Result<Option<Value>, Common::Enum> {
 	let uri_str = item_dto.get("uri").and_then(|u| u.as_str()).unwrap_or("");
 
-	let Some(document_uri) = Url::parse(uri_str)
-		.ok()
-		.or_else(|| Url::parse("file:///unknown").ok())
+	let Some(document_uri) =
+		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok())
 	else {
 		return Ok(None);
 	};
