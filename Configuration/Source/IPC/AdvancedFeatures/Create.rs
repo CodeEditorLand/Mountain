@@ -33,7 +33,7 @@ pub async fn mountain_create_collaboration_session(
 
 	match app_handle.try_state::<Features>() {
 		Some(features) => {
-			features.create_collaboration_session(session_id, permissions).await
+			features.CreateCollaborationSession(session_id, permissions).await
 		},
 
 		None => {

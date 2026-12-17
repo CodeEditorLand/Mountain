@@ -4,8 +4,8 @@
 //!
 //! `AdvancedFeatures` aggregator: holds the runtime handle, cumulative
 //! `PerformanceStats`, the realtime collaboration-session map and
-//! `MessageCache`; `start_monitoring` spawns three monitor tasks
-//! (`monitor_performance`, `cleanup_cache`, `monitor_collaboration_sessions`);
+//! `MessageCache`; `StartMonitoring` spawns three monitor tasks
+//! (`MonitorPerformance`, `CleanupCache`, `MonitorCollaborationSessions`);
 //! the 12-method impl stays in this file.
 //!
 //! ## What it refuses
@@ -74,37 +74,37 @@ impl Struct {
 		}
 	}
 
-	pub async fn start_monitoring(&self) -> Result<(), String> {
+	pub async fn StartMonitoring(&self) -> Result<(), String> {
 		dev_log!("lifecycle", "Starting advanced monitoring");
 
-		let features1 = self.clone_features();
+		let features1 = self.CloneFeatures();
 
-		let features2 = self.clone_features();
+		let features2 = self.CloneFeatures();
 
-		let features3 = self.clone_features();
+		let features3 = self.CloneFeatures();
 
 		tokio::spawn(async move {
-			features1.monitor_performance().await;
+			features1.MonitorPerformance().await;
 		});
 
 		tokio::spawn(async move {
-			features2.cleanup_cache().await;
+			features2.CleanupCache().await;
 		});
 
 		tokio::spawn(async move {
-			features3.monitor_collaboration_sessions().await;
+			features3.MonitorCollaborationSessions().await;
 		});
 
 		Ok(())
 	}
 
-	async fn monitor_performance(&self) {
+	async fn MonitorPerformance(&self) {
 		let mut interval = interval(Duration::from_secs(10));
 
 		loop {
 			interval.tick().await;
 
-			let stats = self.calculate_performance_stats().await;
+			let stats = self.CalculatePerformanceStats().await;
 
 			match self
 				.runtime
@@ -128,7 +128,7 @@ impl Struct {
 		}
 	}
 
-	async fn calculate_performance_stats(&self) -> PerformanceStats {
+	async fn CalculatePerformanceStats(&self) -> PerformanceStats {
 		let mut stats = M!(Locked(self.performance_stats));
 
 		stats.connection_uptime =
@@ -139,7 +139,7 @@ impl Struct {
 		stats.clone()
 	}
 
-	async fn cleanup_cache(&self) {
+	async fn CleanupCache(&self) {
 		let mut interval = interval(Duration::from_secs(60));
 
 		loop {
@@ -163,7 +163,7 @@ impl Struct {
 		}
 	}
 
-	async fn monitor_collaboration_sessions(&self) {
+	async fn MonitorCollaborationSessions(&self) {
 		let mut interval = interval(Duration::from_secs(30));
 
 		loop {
@@ -204,7 +204,7 @@ impl Struct {
 		}
 	}
 
-	pub async fn cache_message(
+	pub async fn CacheMessage(
 		&self,
 
 		message_id:String,
@@ -230,7 +230,7 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn get_cached_message(
+	pub async fn GetCachedMessage(
 		&self,
 
 		message_id:&str,
@@ -251,7 +251,7 @@ impl Struct {
 		result
 	}
 
-	pub async fn create_collaboration_session(
+	pub async fn CreateCollaborationSession(
 		&self,
 
 		session_id:String,
@@ -277,7 +277,7 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn add_participant(
+	pub async fn AddParticipant(
 		&self,
 
 		session_id:&str,
@@ -306,7 +306,7 @@ impl Struct {
 		Ok(())
 	}
 
-	pub async fn record_message_statistics(
+	pub async fn RecordMessageStatistics(
 		&self,
 
 		sent:bool,
@@ -330,25 +330,25 @@ impl Struct {
 			/ total_messages as f64;
 	}
 
-	pub async fn record_error(&self) {
+	pub async fn RecordError(&self) {
 		let mut stats = M!(Locked(self.performance_stats));
 
 		stats.error_count += 1;
 	}
 
-	pub async fn get_performance_stats(
+	pub async fn GetPerformanceStats(
 		&self,
 	) -> Result<PerformanceStats, String> {
-		Ok(self.calculate_performance_stats().await)
+		Ok(self.CalculatePerformanceStats().await)
 	}
 
-	pub async fn get_cache_stats(&self) -> Result<MessageCache, String> {
+	pub async fn GetCacheStats(&self) -> Result<MessageCache, String> {
 		let cache = M!(Locked(self.message_cache));
 
 		Ok(cache.clone())
 	}
 
-	pub async fn get_collaboration_sessions(
+	pub async fn GetCollaborationSessions(
 		&self,
 	) -> Vec<CollaborationSession> {
 		self.collaboration_sessions
@@ -357,7 +357,7 @@ impl Struct {
 			.collect()
 	}
 
-	pub(super) fn clone_features(&self) -> Self {
+	pub(super) fn CloneFeatures(&self) -> Self {
 		Self {
 			runtime:self.runtime.clone(),
 
@@ -377,7 +377,7 @@ const SessionIdleTimeoutSeconds:u64 = 300;
 /// survivors.
 ///
 /// `Emit` is the sink, `(event, payload) -> result`;
-/// `monitor_collaboration_sessions` passes the Tauri handle's `emit`, the tests
+/// `MonitorCollaborationSessions` passes the Tauri handle's `emit`, the tests
 /// pass a listener that re-enters the state.
 ///
 /// The active list and the count the caller logs afterwards are both taken

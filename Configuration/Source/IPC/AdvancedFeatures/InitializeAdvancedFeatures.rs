@@ -34,7 +34,7 @@ pub fn initialize_advanced_features(
 	let features_clone = features.clone();
 
 	tokio::spawn(async move {
-		match features_clone.start_monitoring().await {
+		match features_clone.StartMonitoring().await {
 			Err(e) => {
 				dev_log!(
 					"ipc",
