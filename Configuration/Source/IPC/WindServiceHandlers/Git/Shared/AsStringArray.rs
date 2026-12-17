@@ -1,4 +1,14 @@
-//! Converts a JSON array value to `Vec<String>`.
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared::AsStringArray
+//!
+//! ## What this is
+//!
+//! Converts a JSON array value to `Vec<String>`, keeping only string
+//! elements.
+//!
+//! ## What it refuses
+//!
+//! - Non-array values: yields an empty vector; non-string elements are
+//!   dropped.
 
 use serde_json::Value;
 

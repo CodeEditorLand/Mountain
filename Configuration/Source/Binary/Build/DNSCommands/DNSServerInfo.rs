@@ -1,5 +1,13 @@
+//! # Mountain::Binary::Build::DNSCommands::DNSServerInfo
+//!
+//! ## What this is
+//!
 //! Basic DNS server information returned to the webview by
-//! `dns_get_server_info`.
+//! `dns_get_server_info`: `port`, `is_running` and `startup_time`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct.
 
 use serde::{Deserialize, Serialize};
 

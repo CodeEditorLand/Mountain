@@ -1,10 +1,15 @@
-//! Tauri command - extension-host (Cocoon) health probe. Wire name
-//! kept snake_case to match Wind's `SharedProcessProxy` invoker.
+//! # Mountain::Binary::IPC::HealthCommand::ExtensionHost
 //!
-//! ## Stub
+//! ## What this is
 //!
-//! Wire to real Cocoon gRPC health check when Cocoon is spawned.
-//! Currently returns `false` unconditionally.
+//! Tauri command `cocoon_extension_host_health`: extension-host (Cocoon)
+//! health probe; wire name stays snake_case to match Wind's
+//! `SharedProcessProxy` invoker.
+//!
+//! ## What it refuses
+//!
+//! - Real Cocoon health: stub returns `false` unconditionally pending gRPC
+//!   wire-up.
 
 #[tauri::command]
 pub async fn cocoon_extension_host_health() -> Result<bool, String> {

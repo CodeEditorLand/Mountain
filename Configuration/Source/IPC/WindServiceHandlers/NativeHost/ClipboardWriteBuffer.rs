@@ -1,9 +1,16 @@
-//! Wire method: `nativeHost:writeClipboardBuffer`.
-//! Arguments: [format: string, buffer: number[]]
-//! arboard 3.x has no custom-format buffer clipboard API.
-//! For `"code/file-list"` decode the byte array back to a string and write as
-//! text. All other formats are silently dropped - `Ok(Null)` is the correct
-//! contract return.
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteBuffer
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:writeClipboardBuffer` with arguments
+//! `[format: string, buffer: number[]]`: arboard 3.x has no custom-format
+//! buffer API; for `"code/file-list"` the byte array is decoded to text and
+//! written as text.
+//!
+//! ## What it refuses
+//!
+//! - Other formats: silently dropped; `Ok(Null)` is the contract return (the
+//!   current stub returns `Null` unconditionally).
 
 use serde_json::Value;
 

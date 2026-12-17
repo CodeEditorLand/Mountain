@@ -1,4 +1,13 @@
-//! Command-input validation hook. Currently a placeholder.
+//! # Mountain::RPC::Commands::CommandValidation: validation placeholder
+//!
+//! ## What this is
+//!
+//! Command-input validation service handle; currently a placeholder `Struct`
+//! with `new`/`Default`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: no validation logic yet.
 /// Command validation service handle.
 pub struct Struct;
 

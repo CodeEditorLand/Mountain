@@ -1,4 +1,13 @@
-//! OTEL integration handle. Currently a placeholder.
+//! # Mountain::RPC::Telemetry::TelemetryService: OTEL placeholder
+//!
+//! ## What this is
+//!
+//! OTEL telemetry service handle; currently a placeholder `Struct` with
+//! `new`/`Default`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: no OTEL wiring yet.
 /// OTEL telemetry service handle.
 pub struct Struct;
 

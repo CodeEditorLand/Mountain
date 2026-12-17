@@ -1,9 +1,16 @@
-//! Terminal environment support for the integrated terminal.
+//! # Mountain::Environment::Terminal: terminal environment
 //!
-//! Covers shell integration: injecting per-shell startup hooks (bash, zsh,
-//! fish) so the workbench receives OSC 633 sequences for command tracking
-//! and current-working-directory reporting.
+//! ## What this is
 //!
+//! Terminal environment support: shell integration injecting per-shell
+//! startup hooks (bash, zsh, fish) so the workbench receives OSC 633
+//! sequences for command tracking and CWD reporting; it declares
+//! `ShellIntegration` and holds no definition of its own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; `ShellIntegration` owns
+//!   injection.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
