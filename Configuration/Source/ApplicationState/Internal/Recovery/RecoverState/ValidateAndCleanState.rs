@@ -1,6 +1,14 @@
-//! Filter a state map in-place by a validator predicate. Logs at warn
-//! level when entries are removed so corruption is visible without
-//! drowning the recovery path in chatter when nothing changes.
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::ValidateAndCleanState
+//!
+//! ## What this is
+//!
+//! Filters a state map in place by a validator predicate and logs a warning
+//! when entries are removed, so corruption is visible without chatter when
+//! nothing changes.
+//!
+//! ## What it refuses
+//!
+//! - Invalid entries: removed from the map; removal count is logged.
 
 use std::collections::HashMap;
 

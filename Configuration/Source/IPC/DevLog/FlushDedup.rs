@@ -1,5 +1,14 @@
-//! Flush the consecutive-duplicate buffer - emits a `(xN)` tail
-//! line if the pending count is greater than 1, then clears.
+//! # Mountain::IPC::DevLog::FlushDedup
+//!
+//! ## What this is
+//!
+//! Flushes the consecutive-duplicate buffer: emits a `(xN)` tail line when the
+//! pending count exceeds 1, then clears; uses `try_lock` so a contended flush
+//! skips the tail rather than parking the worker thread.
+//!
+//! ## What it refuses
+//!
+//! - Blocking on a held lock: skips the cosmetic dedup tail.
 
 use crate::IPC::DevLog::{DedupState, WriteToFile};
 

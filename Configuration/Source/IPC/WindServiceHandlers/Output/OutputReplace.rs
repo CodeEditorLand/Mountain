@@ -1,6 +1,14 @@
-//! Replace all content of an output channel. Emits `sky://output/replace`
-//! with `{channel, text}` so Sky's `InstallEditorAndOutput.ts` can
-//! clear the existing buffer and set the new content in one step.
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputReplace
+//!
+//! ## What this is
+//!
+//! Replaces all content of an output channel: emits `sky://output/replace` with
+//! `{channel, text}` so Sky's `InstallEditorAndOutput.ts` clears the buffer and
+//! sets new content in one step.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: emission errors are ignored and `null` returned.
 
 use CommonLibrary::IPC::SkyEvent;
 use serde_json::{Value, json};

@@ -1,4 +1,13 @@
-//! Notification: `registerCommand`.
+//! # Mountain::RPC::CocoonService::GenericNotification::Commands::RegisterCommand
+//!
+//! ## What this is
+//!
+//! Notification `registerCommand`: reads `commandId` and `extensionId` from
+//! params (defaulting empty) and registers the command with the environment.
+//!
+//! ## What it refuses
+//!
+//! - Registration failures: logged as a warning rather than propagated.
 use serde_json::Value;
 use CommonLibrary::Command::{Executor, Executor::Trait as _};
 

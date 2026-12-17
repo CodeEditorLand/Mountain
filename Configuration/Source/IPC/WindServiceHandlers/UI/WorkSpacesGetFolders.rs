@@ -1,4 +1,13 @@
-//! Wire method: `workspaces:getFolders`.
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetFolders
+//!
+//! ## What this is
+//!
+//! Wire method `workspaces:getFolders`: returns every workspace folder as
+//! `{uri, name, index}`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure read of shared state.
 
 use std::sync::Arc;
 

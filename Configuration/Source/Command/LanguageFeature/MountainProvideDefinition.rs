@@ -1,5 +1,14 @@
-//! Tauri command - go-to-definition. Delegates to
-//! `LanguageFeature::Definition::provide_definition_impl`.
+//! # Mountain::Command::LanguageFeature::MountainProvideDefinition
+//!
+//! ## What this is
+//!
+//! Tauri command `MountainProvideDefinition` (go-to-definition): delegates to
+//! `LanguageFeature::Definition::provide_definition_impl` with the URI and
+//! position.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the implementation propagate.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

@@ -1,21 +1,16 @@
-//! # Health Status Monitoring
+//! # Mountain::IPC::Common::HealthStatus: health monitoring
 //!
-//! Component-level health tracking for IPC subsystems. The score is
-//! a deterministic aggregation of currently-tracked issues weighted by
-//! severity.
+//! ## What this is
 //!
-//! Layout (one export per file, file name = identity):
-//! - `SeverityLevel::Enum` - Low / Medium / High / Critical (ordered).
-//! - `HealthIssue::Enum` - tagged issue with `Severity` and `Description`
-//!   accessors.
-//! - `HealthMonitor::Struct` - score + issue list + recovery counter.
+//! Component-level health tracking for IPC subsystems with a deterministic
+//! severity-weighted score; it declares `HealthIssue`, `HealthMonitor` and
+//! `SeverityLevel` (Low/Medium/High/Critical). Zero callers as of 2026-05-02;
+//! `IPC::StatusReporter` defines its own shapes and the two should converge.
 //!
-//! ## Status
+//! ## What it refuses
 //!
-//! Zero callers as of 2026-05-02. `IPC::StatusReporter` defines
-//! its own `HealthMonitor` / `HealthIssue` with different shapes; the
-//! two should converge in a future batch.
-//!
+//! - Nothing at this level: it is a declaration file; the children own health
+//!   scoring.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

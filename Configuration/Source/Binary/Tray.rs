@@ -1,20 +1,16 @@
-//! # Binary::Tray
+//! # Mountain::Binary::Tray: system tray integration
 //!
-//! System tray integration for the Mountain application.
-//! Manages tray icon lifecycle: initial creation (`EnableTray`),
-//! theme-aware icon switching (`SwitchTrayIcon`), menu construction
-//! (Open / Hide / Quit items), and window-visibility toggling on
-//! left-click. Degrades gracefully if the desktop environment has no
-//! tray support.
+//! ## What this is
 //!
-//! ## Planned Work
+//! System tray for the Mountain application: `EnableTray` creates the initial
+//! icon and menu (Open/Hide/Quit) and `SwitchTrayIcon` swaps light/dark icon
+//! variants, with window-visibility toggling on left-click; degrades
+//! gracefully where the desktop has no tray support.
 //!
-//! - Tray notification badge support
-//! - Tray icon animation for background activity indication
-//! - Context-menu state (enabled/disabled, checked/unchecked) per item
-//! - Optimal icon sizes for HiDPI settings across platforms
-//! - Platform-specific tray behavior investigation (macOS, Windows, Linux)
+//! ## What it refuses
 //!
+//! - Tray-dependent startup: absent tray support degrades without failing the
+//!   app.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

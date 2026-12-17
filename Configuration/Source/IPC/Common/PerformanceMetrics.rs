@@ -1,24 +1,18 @@
-//! # IPC Performance Metrics
+//! # Mountain::IPC::Common::PerformanceMetrics: performance observation
 //!
-//! Two complementary observation primitives:
+//! ## What this is
 //!
-//! - `PerformanceMetrics::Struct` - mixed snapshot of throughput, latency (avg
-//!   + peak), success rate, compression, pool, and host resource counters. The
-//!   natural shape for a single point-in-time readout
-//!   (`get_performance_metrics` Tauri command).
-//! - `ThroughputMetrics::Struct` - directional message/byte counters pinned to
-//!   a `StartTime`. The natural shape for rate calculations over a window.
+//! Two complementary observation primitives: `PerformanceMetrics::Struct`
+//! (point-in-time snapshot of throughput, latency, success rate, compression,
+//! pool and host resources) and `ThroughputMetrics::Struct` (directional
+//! counters pinned to a `StartTime` for rate calculations). Zero callers as of
+//! 2026-05-02; `IPC::StatusReporter` defines its own shape and the two should
+//! converge.
 //!
-//! Both files use `pub struct Struct` so callers spell the full
-//! reverse-hierarchical path:
-//! `IPC::Common::PerformanceMetrics::PerformanceMetrics::Struct`.
+//! ## What it refuses
 //!
-//! ## Status
-//!
-//! Zero callers as of 2026-05-02. `IPC::StatusReporter` defines
-//! its own `PerformanceMetrics` struct with a different shape; the two
-//! should converge in a future batch.
-//!
+//! - Nothing at this level: it is a declaration file; the children own the
+//!   structs.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

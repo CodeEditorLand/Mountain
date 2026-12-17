@@ -1,5 +1,13 @@
-//! Second handle over the same shared state, for the periodic loops that run
-//! on their own task. Body of `StatusReporter::Reporter::Clone`.
+//! # Mountain::IPC::StatusReporter::Reporter::Clone
+//!
+//! ## What this is
+//!
+//! Second handle over the same shared state for the periodic loops running on
+//! their own task: clones every reporter field.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: pure clone.
 
 use super::Struct;
 

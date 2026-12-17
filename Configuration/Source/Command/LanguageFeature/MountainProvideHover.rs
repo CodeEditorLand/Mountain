@@ -1,5 +1,13 @@
-//! Tauri command - show hover information at the cursor position.
-//! Delegates to `LanguageFeature::Hover::provide_hover_impl`.
+//! # Mountain::Command::LanguageFeature::MountainProvideHover
+//!
+//! ## What this is
+//!
+//! Tauri command `MountainProvideHover` (hover at cursor): delegates to
+//! `LanguageFeature::Hover::provide_hover_impl` with the URI and position.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: errors from the implementation propagate.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

@@ -1,6 +1,13 @@
-//! `nativeHost:openDevTools` - open the WebKit inspector for the main window.
-//! Requires the `devtools` Tauri feature (already enabled in the debug profile
-//! via `TAURI_DEV_TOOLS` env or cargo feature flag).
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenDevTools
+//!
+//! ## What this is
+//!
+//! Wire method `nativeHost:openDevTools`: opens the WebKit inspector for the
+//! main window (requires the `devtools` Tauri feature).
+//!
+//! ## What it refuses
+//!
+//! - A missing `main` window: ignored; returns `null`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};

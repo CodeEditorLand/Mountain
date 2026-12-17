@@ -1,5 +1,14 @@
-//! `mountain_get_performance_stats` Tauri command - returns
-//! the cumulative `PerformanceStats::Struct`.
+//! # Mountain::IPC::AdvancedFeatures::Performance
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_get_performance_stats`: returns the cumulative
+//! `PerformanceStats::Struct` from the `Features` app state.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Features` state: returns the error `"AdvancedFeatures not found
+//!   in application state"`.
 
 use tauri::Manager;
 

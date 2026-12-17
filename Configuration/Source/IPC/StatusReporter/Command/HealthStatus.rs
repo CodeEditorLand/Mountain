@@ -1,5 +1,15 @@
-//! `mountain_get_health_status` Tauri command - returns the
-//! current `HealthMonitor::Struct` (score + active issues).
+//! # Mountain::IPC::StatusReporter::Command::HealthStatus
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_get_health_status`: returns the current
+//! `HealthMonitor::Struct` (score + active issues) from the `Reporter` app
+//! state.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Reporter` state: returns the error `"StatusReporter not found in
+//!   application state"`.
 
 use tauri::Manager;
 

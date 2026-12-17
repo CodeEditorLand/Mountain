@@ -1,6 +1,14 @@
-//! Lifecycle state of a service. `IsOperational` covers the three
-//! states a caller can still send work to (Running / Degraded /
-//! Starting); the rest are terminal or transitional.
+//! # Mountain::IPC::Common::ServiceInfo::ServiceState
+//!
+//! ## What this is
+//!
+//! Lifecycle state of a service: `Running`, `Degraded`, `Stopped`, `Error`,
+//! `Starting`, `ShuttingDown`; `IsOperational` covers the three states a
+//! caller can still send work to (Running/Degraded/Starting).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain serializable enum.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,5 +1,14 @@
-//! `mountain_get_collaboration_sessions` Tauri command -
-//! returns every active `CollaborationSession::Struct`.
+//! # Mountain::IPC::AdvancedFeatures::Sessions
+//!
+//! ## What this is
+//!
+//! Tauri command `mountain_get_collaboration_sessions`: returns every active
+//! `CollaborationSession::Struct` from the `Features` app state.
+//!
+//! ## What it refuses
+//!
+//! - Missing `Features` state: returns the error `"AdvancedFeatures not found
+//!   in application state"`.
 
 use tauri::Manager;
 
