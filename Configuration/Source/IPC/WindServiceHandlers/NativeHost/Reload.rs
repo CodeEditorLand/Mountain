@@ -5,7 +5,7 @@
 //! Wire method `nativeHost:reload`: snapshots webview panels via Cocoon
 //! `ExtHostWebviewPanels$serializeAllWebviewPanels` (1.5 s request, 1.7 s outer
 //! timeout) into `__webview_panel_state__`, then reloads the main webview with
-//! `location.reload()`; `PANEL_STATE_KEY` lives here because `Fn` alone reads
+//! `location.reload()`; `PanelStateKey` lives here because `Fn` alone reads
 //! it.
 //!
 //! ## What it refuses
@@ -21,7 +21,7 @@ use tauri::{AppHandle, Manager};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-const PANEL_STATE_KEY:&str = "__webview_panel_state__";
+const PanelStateKey:&str = "__webview_panel_state__";
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -55,7 +55,7 @@ pub async fn Fn(
 							.Environment
 							.UpdateStorageValue(
 								true,
-								PANEL_STATE_KEY.to_string(),
+								PanelStateKey.to_string(),
 								Some(Snapshot),
 							)
 							.await
