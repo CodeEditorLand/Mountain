@@ -11,11 +11,11 @@ pub fn Fn(
 
 	ProvType:ProviderType::Enum,
 ) {
-	let Handle = M!(Numbered(Params, "handle", 0)) as u32;
+	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0)) as u32;
 
-	let Selector = M!(Texted(Params, "language_selector", "*"));
+	let Selector = M!(Params |> Key("language_selector") |> Texted |> Or("*"));
 
-	let ExtID = M!(Texted(Params, "extension_id", ""));
+	let ExtID = M!(Params |> Key("extension_id") |> Texted |> Or(""));
 
 	Service.RegisterProvider(Handle, ProvType, Selector, ExtID);
 }
