@@ -21,8 +21,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing store: an absent `Knowledge.redb` emits empty tables rather
-//!   than failing the build.
+//! - A missing store: an absent `Knowledge.redb` emits empty tables rather than
+//!   failing the build.
 //! - A registry set that does not settle in the fold/expand loop: the build
 //!   script fails with the file and the mismatch.
 

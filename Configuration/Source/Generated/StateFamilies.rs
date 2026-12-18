@@ -3,9 +3,15 @@
 Table! {
 	Table = StateFamilies,
 	Tuple = (&str, &str, usize),
-	Digest = "6ee0149ffbf4f48dea91912125c263b0ffbb55caf1f93be4ce9c2133f520d9f2",
+	Digest = "17cd6889345af75bdc2fc39b4c2fbc600b8f666fa8e960c5c304fd1888c64adc",
 	Lookup = Known,
 	Rows = [
+		("Configuration", "Machine::Defaults", 4),
+		("ExtensionHost", "Machine::Defaults", 5),
+		("Lifecycle", "Machine::Defaults", 6),
+		("Storage", "Machine::Defaults", 4),
+		("Window", "Machine::Defaults", 3),
+		("Workspace", "Machine::Defaults", 4),
 		("EventPhase", "vs/base/browser/performance.ts", 3),
 		("SashState", "vs/base/browser/ui/sash/sash.ts", 4),
 		("AsyncIterableSourceState", "vs/base/common/async.ts", 3),

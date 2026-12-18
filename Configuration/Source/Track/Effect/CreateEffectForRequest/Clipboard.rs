@@ -40,7 +40,7 @@ pub fn CreateEffect<R:Runtime>(
 	match MethodName {
 		"Clipboard.Read" => {
 			effect!(_run_time, {
-				let result = tokio::task::spawn_blocking(
+				let result = M!(tokio::task::spawn_blocking(
 					|| -> Result<String, String> {
 						let mut Clipboard =
 							M!(arboard::Clipboard::new() |> Text)?;
@@ -49,7 +49,7 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				)
 				.await
-				.map_err(|e| format!("Clipboard.Read join error: {}", e))?;
+				|> Context("Clipboard.Read join error"))?;
 
 				match result {
 					Ok(text) => Ok(json!(text)),
@@ -72,7 +72,7 @@ pub fn CreateEffect<R:Runtime>(
 
 				let text_len = text.len();
 
-				let result = tokio::task::spawn_blocking(
+				let result = M!(tokio::task::spawn_blocking(
 					move || -> Result<(), String> {
 						let mut Clipboard =
 							M!(arboard::Clipboard::new() |> Text)?;
@@ -81,7 +81,7 @@ pub fn CreateEffect<R:Runtime>(
 					},
 				)
 				.await
-				.map_err(|e| format!("Clipboard.Write join error: {}", e))?;
+				|> Context("Clipboard.Write join error"))?;
 
 				result.map(|()| {
 					dev_log!(

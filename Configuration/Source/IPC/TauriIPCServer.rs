@@ -525,10 +525,8 @@ impl TauriIPCServer {
 	) -> Result<(), String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
 
-		let Handle = pool
-			.GetConnection()
-			.await
-			.map_err(|e| format!("Failed to get connection: {}", e))?;
+		let Handle = M!(pool.GetConnection().await
+			|> Context("Failed to get connection"))?;
 
 		let result = self.send(channel, data).await;
 
@@ -552,8 +550,8 @@ impl TauriIPCServer {
 
 		data:serde_json::Value,
 	) -> Result<(), String> {
-		let secure_channel = SecureMessageChannel::new()
-			.map_err(|e| format!("Failed to create secure channel: {}", e))?;
+		let secure_channel = M!(SecureMessageChannel::new()
+			|> Context("Failed to create secure channel"))?;
 
 		let Message = TauriIPCMessage {
 			channel:channel.to_string(),
@@ -568,14 +566,11 @@ impl TauriIPCServer {
 				|> Default),
 		};
 
-		let encrypted_message = secure_channel
-			.EncryptMessage(&Message)
-			.map_err(|e| format!("Failed to encrypt Message: {}", e))?;
+		let encrypted_message = M!(secure_channel.EncryptMessage(&Message)
+			|> Context("Failed to encrypt Message"))?;
 
-		let encrypted_data =
-			serde_json::to_value(encrypted_message).map_err(|e| {
-				format!("Failed to serialize encrypted Message: {}", e)
-			})?;
+		let encrypted_data = M!(serde_json::to_value(encrypted_message)
+			|> Context("Failed to serialize encrypted Message"))?;
 
 		self.send("secure_message", encrypted_data).await
 	}
@@ -586,17 +581,14 @@ impl TauriIPCServer {
 
 		encrypted_data:serde_json::Value,
 	) -> Result<(), String> {
-		let encrypted_message:EncryptedMessage =
-			serde_json::from_value(encrypted_data).map_err(|e| {
-				format!("Failed to deserialize encrypted Message: {}", e)
-			})?;
+		let encrypted_message:EncryptedMessage = M!(serde_json::from_value(encrypted_data)
+				|> Context("Failed to deserialize encrypted Message"))?;
 
-		let secure_channel = SecureMessageChannel::new()
-			.map_err(|e| format!("Failed to create secure channel: {}", e))?;
+		let secure_channel = M!(SecureMessageChannel::new()
+			|> Context("Failed to create secure channel"))?;
 
-		let Message = secure_channel
-			.DecryptMessage(&encrypted_message)
-			.map_err(|e| format!("Failed to decrypt Message: {}", e))?;
+		let Message = M!(secure_channel.DecryptMessage(&encrypted_message)
+			|> Context("Failed to decrypt Message"))?;
 
 		self.IncomingMessage(Message).await
 	}
@@ -716,10 +708,10 @@ impl ConnectionPool {
 
 	/// Get a connection Handle from the pool with timeout
 	pub async fn GetConnection(&self) -> Result<ConnectionHandle, String> {
-		let _permit = timeout(self.ConnectionTimeout, self.Semaphore.acquire())
+		let _permit = M!(timeout(self.ConnectionTimeout, self.Semaphore.acquire())
 			.await
 			.map_err(|_| "Connection timeout")?
-			.map_err(|e| format!("Failed to acquire connection: {}", e))?;
+			|> Context("Failed to acquire connection"))?;
 
 		let Handle = ConnectionHandle::new();
 
@@ -848,19 +840,18 @@ impl SecureMessageChannel {
 		// Generate encryption key
 		let mut encryption_key_bytes = vec![0u8; 32];
 
-		rng.fill(&mut encryption_key_bytes)
-			.map_err(|e| format!("Failed to generate encryption key: {}", e))?;
+		M!(rng.fill(&mut encryption_key_bytes)
+			|> Context("Failed to generate encryption key"))?;
 
-		let unbound_key = UnboundKey::new(&AES_256_GCM, &encryption_key_bytes)
-			.map_err(|e| format!("Failed to create unbound key: {}", e))?;
+		let unbound_key = M!(UnboundKey::new(&AES_256_GCM, &encryption_key_bytes)
+			|> Context("Failed to create unbound key"))?;
 
 		let encryption_key = LessSafeKey::new(unbound_key);
 
 		// Generate HMAC key
 		let mut hmac_key = vec![0u8; 32];
 
-		rng.fill(&mut hmac_key)
-			.map_err(|e| format!("Failed to generate HMAC key: {}", e))?;
+		M!(rng.fill(&mut hmac_key) |> Context("Failed to generate HMAC key"))?;
 
 		Ok(Self { encryption_key, hmac_key })
 	}
@@ -871,26 +862,26 @@ impl SecureMessageChannel {
 
 		Message:&TauriIPCMessage,
 	) -> Result<EncryptedMessage, String> {
-		let serialized_message = serde_json::to_vec(Message)
-			.map_err(|e| format!("Failed to serialize Message: {}", e))?;
+		let serialized_message = M!(serde_json::to_vec(Message)
+			|> Context("Failed to serialize Message"))?;
 
 		// Generate nonce
 		let mut nonce = [0u8; 12];
 
-		SystemRandom::new()
-			.fill(&mut nonce)
-			.map_err(|e| format!("Failed to generate nonce: {}", e))?;
+		M!(SystemRandom::new().fill(&mut nonce)
+			|> Context("Failed to generate nonce"))?;
 
 		// Encrypt Message
 		let mut in_out = serialized_message.clone();
 
-		self.encryption_key
-			.seal_in_place_append_tag(
-				aead::Nonce::assume_unique_for_key(nonce),
-				aead::Aad::empty(),
-				&mut in_out,
-			)
-			.map_err(|e| format!("Encryption failed: {}", e))?;
+		M!(self.encryption_key.seal_in_place_append_tag(
+			aead::Nonce::assume_unique_for_key(nonce),
+
+			aead::Aad::empty(),
+
+			&mut in_out,
+		)
+		|> Context("Encryption failed"))?;
 
 		// Create HMAC
 		let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &self.hmac_key);
@@ -957,9 +948,8 @@ pub async fn mountain_ipc_get_status(
 ) -> Result<ConnectionStatus, String> {
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
-			let connected = ipc_server.GetConnectionStatus().map_err(|e| {
-				format!("Failed to get connection status: {}", e)
-			})?;
+			let connected = M!(ipc_server.GetConnectionStatus()
+				|> Context("Failed to get connection status"))?;
 
 			Ok(ConnectionStatus { connected })
 		},

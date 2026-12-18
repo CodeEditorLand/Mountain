@@ -35,20 +35,16 @@ pub(crate) async fn Fn(
 	};
 
 	let is_connected = {
-		let guard = Server
-			.is_connected
-			.lock()
-			.map_err(|e| format!("Failed to check connection status: {}", e))?;
+		let guard = M!(Server.is_connected.lock()
+			|> Context("Failed to check connection status"))?;
 
 		*guard
 	};
 
 	if !is_connected {
 		// Queue the Message for later delivery
-		let mut queue = Server
-			.message_queue
-			.lock()
-			.map_err(|e| format!("Failed to access Message queue: {}", e))?;
+		let mut queue = M!(Server.message_queue.lock()
+			|> Context("Failed to access Message queue"))?;
 
 		queue.push(Message);
 

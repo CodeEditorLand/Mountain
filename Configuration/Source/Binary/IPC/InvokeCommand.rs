@@ -49,8 +49,7 @@ pub async fn MountainIPCInvoke(
 	// Convert params to Vec<Value> - if params is an array use it, otherwise
 	// wrap in array
 	let args = if params.is_array() {
-		serde_json::from_value(params)
-			.map_err(|e| format!("Invalid params array: {}", e))?
+		M!(serde_json::from_value(params) |> Context("Invalid params array"))?
 	} else {
 		vec![params]
 	};

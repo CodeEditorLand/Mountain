@@ -3,7 +3,7 @@
 Table! {
 	Table = Boundaries,
 	Tuple = (&str, usize, usize, usize, usize),
-	Digest = "d5fe8242068681a8cc1dd66046d71da7c9cb52368f4dfe4d5da90b22a76b4d62",
+	Digest = "1c3f0954802bc57a2a68899f170d02cc35cf7ec5ae98fdcfda39e6fc182191d2",
 	Lookup = Find,
 	Rows = [
 		("A@vs/platform/instantiation/test/common/instantiationService.test.ts", 2, 0, 0, 0),
@@ -698,6 +698,7 @@ Table! {
 		("sessionsChatViewStateService@vs/workbench/contrib/sessions/browser/chat/chatViewStateService.ts", 2, 0, 0, 0),
 		("sessionsGitHubService@vs/workbench/contrib/sessions/browser/github/githubService.ts", 4, 0, 0, 2),
 		("sessionsHostLayoutService@vs/workbench/services/sessions/browser/sessionsHostLayoutService.ts", 1, 0, 0, 0),
+		("sessionsLayoutEdgeTabsService@vs/sessions/browser/layoutEdgeTabsService.ts", 2, 0, 0, 0),
 		("sessionsListModelService@vs/workbench/contrib/sessions/browser/sessionsListModelService.ts", 2, 0, 0, 5),
 		("sessionsListPresentation@vs/workbench/contrib/sessions/browser/sessionsListPresentation.ts", 1, 0, 0, 0),
 		("sessionsListUndoService@vs/workbench/contrib/sessions/browser/sessionsListUndoService.ts", 2, 0, 0, 0),

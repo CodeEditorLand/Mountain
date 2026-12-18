@@ -3,7 +3,7 @@
 Table! {
 	Table = Capabilities,
 	Tuple = (&str, bool, &str, &str, usize),
-	Digest = "23d76d974e29404c385273bfe193030bbecb1ea6c13faaa6b302f7c7c80ff6ab",
+	Digest = "02233e782c8ecd897249ad598500ffca772b51626c7b8dd579bd54d33ebb6000",
 	Lookup = Known,
 	Rows = [
 		("Accessibility", false, "accessibility", "accessibility", 14),
@@ -193,7 +193,7 @@ Table! {
 		("Splash", false, "splash", "splash", 2),
 		("State", false, "state", "state", 4),
 		("Statusbar", false, "statusbar", "statusbar", 4),
-		("Storage", false, "storage", "storage", 6),
+		("Storage", false, "storage", "storage", 7),
 		("Suggest", false, "suggest", "suggest", 0),
 		("Surveys", false, "surveys", "surveys", 6),
 		("Tags", false, "tags", "tags", 3),

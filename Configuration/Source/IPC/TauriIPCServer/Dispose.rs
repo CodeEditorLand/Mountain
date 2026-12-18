@@ -28,18 +28,15 @@ pub(crate) fn Fn(Server:&TauriIPCServer) -> Result<(), String> {
 	}
 
 	{
-		let mut queue = Server
-			.message_queue
-			.lock()
-			.map_err(|e| format!("Failed to access Message queue: {}", e))?;
+		let mut queue = M!(Server.message_queue.lock()
+			|> Context("Failed to access Message queue"))?;
 
 		queue.clear();
 	}
 
 	{
-		let mut is_connected = Server.is_connected.lock().map_err(|e| {
-			format!("Failed to access connection status: {}", e)
-		})?;
+		let mut is_connected = M!(Server.is_connected.lock()
+			|> Context("Failed to access connection status"))?;
 
 		*is_connected = false;
 	}

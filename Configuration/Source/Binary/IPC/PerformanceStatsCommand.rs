@@ -37,6 +37,5 @@ pub async fn MountainGetPerformanceStats(
 		crate::IPC::AdvancedFeatures::Performance::mountain_get_performance_stats(app_handle)
 			.await?;
 
-	to_value(&stats)
-		.map_err(|e| format!("Failed to serialize performance stats: {}", e))
+	M!(to_value(&stats) |> Context("Failed to serialize performance stats"))
 }

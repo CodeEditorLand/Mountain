@@ -39,9 +39,8 @@ pub(crate) fn Fn(
 	method:Method,
 ) -> Result<(u16, Vec<u8>, HashMap<String, String>), String> {
 	// Parse URL to get host and path
-	let parsed_url = url
-		.parse::<http::uri::Uri>()
-		.map_err(|e| format!("Invalid URL: {}", e))?;
+	let parsed_url = M!(url.parse::<http::uri::Uri>()
+		|> Context("Invalid URL"))?;
 
 	// Extract host, port, and path as owned strings to satisfy 'static lifetime
 	let host = parsed_url.host().ok_or("No host in URL")?.to_string();
@@ -90,8 +89,8 @@ pub(crate) fn Fn(
 
 	// Use tokio runtime to make the request
 	let result = std::thread::spawn(move || {
-		let rt = tokio::runtime::Runtime::new()
-			.map_err(|e| format!("Failed to create runtime: {}", e))?;
+		let rt = M!(tokio::runtime::Runtime::new()
+			|> Context("Failed to create runtime"))?;
 
 		rt.block_on(async {
 			use tokio::{
@@ -100,9 +99,8 @@ pub(crate) fn Fn(
 			};
 
 			// Connect to the service
-			let mut stream = TcpStream::connect(&addr)
-				.await
-				.map_err(|e| format!("Failed to connect: {}", e))?;
+			let mut stream = M!(TcpStream::connect(&addr).await
+				|> Context("Failed to connect"))?;
 
 			// Build HTTP request
 			let mut request_str = format!(
@@ -126,16 +124,12 @@ pub(crate) fn Fn(
 			request_str.push_str("\r\n");
 
 			// Send request
-			stream
-				.write_all(request_str.as_bytes())
-				.await
-				.map_err(|e| format!("Failed to write request: {}", e))?;
+			M!(stream.write_all(request_str.as_bytes()).await
+				|> Context("Failed to write request"))?;
 
 			if !body.is_empty() {
-				stream
-					.write_all(&body)
-					.await
-					.map_err(|e| format!("Failed to write body: {}", e))?;
+				M!(stream.write_all(&body).await
+					|> Context("Failed to write body"))?;
 			}
 
 			// Read response
@@ -144,10 +138,8 @@ pub(crate) fn Fn(
 			let mut temp_buf = [0u8; 8192];
 
 			loop {
-				let n = stream
-					.read(&mut temp_buf)
-					.await
-					.map_err(|e| format!("Failed to read response: {}", e))?;
+				let n = M!(stream.read(&mut temp_buf).await
+					|> Context("Failed to read response"))?;
 
 				if n == 0 {
 					break;

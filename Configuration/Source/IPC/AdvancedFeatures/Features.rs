@@ -213,10 +213,8 @@ impl Struct {
 
 		ttl:u64,
 	) -> Result<(), String> {
-		let mut cache = self
-			.message_cache
-			.lock()
-			.map_err(|e| format!("Failed to access message cache: {}", e))?;
+		let mut cache = M!(self.message_cache.lock()
+			|> Context("Failed to access message cache"))?;
 
 		let cached_message =
 			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl };

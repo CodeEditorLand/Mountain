@@ -218,14 +218,15 @@ pub async fn ConstructSandboxConfiguration(
 		ApplicationHandle,
 	);
 
-	let NodeVersion = crate::ProcessManagement::NodeResolver::QueryNodeVersion::Fn(
-		&Node.Path,
-	)
-	.map(|Each| Each.trim_start_matches('v').to_string())
-	.unwrap_or_else(|| "unknown".to_string());
+	let NodeVersion =
+		crate::ProcessManagement::NodeResolver::QueryNodeVersion::Fn(
+			&Node.Path,
+		)
+		.map(|Each| Each.trim_start_matches('v').to_string())
+		.unwrap_or_else(|| "unknown".to_string());
 
-	let WebviewVersion = tauri::webview_version()
-		.unwrap_or_else(|_| "unknown".to_string());
+	let WebviewVersion =
+		tauri::webview_version().unwrap_or_else(|_| "unknown".to_string());
 
 	let Versions = json!({
 		"mountain": ApplicationHandle.package_info().version.to_string(),
@@ -295,7 +296,8 @@ pub async fn ConstructSandboxConfiguration(
 	// Product identity comes from the frozen product descriptor
 	// (`Generated/Freezes.rs`, sealed by the build's Lock), falling back to the
 	// generated environment table when no freeze row exists. A frozen value
-	// wins over the process environment, so the identity cannot drift at launch.
+	// wins over the process environment, so the identity cannot drift at
+	// launch.
 	fn Unquote(Raw:&str) -> String {
 		match serde_json::from_str::<String>(Raw) {
 			Ok(Each) => Each,
@@ -309,7 +311,7 @@ pub async fn ConstructSandboxConfiguration(
 
 		let mut Fallback:Option<&'static str> = None;
 
-		for (_, Row_Variant, Kind, _, Row_Key, Raw, _, _) in
+		for (_, Row_Variant, Kind, _, Row_Key, Raw, ..) in
 			crate::Surface::Freezes::ALL
 		{
 			if *Kind != "Product" || *Row_Key != Field {
@@ -328,10 +330,12 @@ pub async fn ConstructSandboxConfiguration(
 		Fallback.map(Unquote)
 	};
 
-	let Product = |Field:&str, Env_Key:&str| match Frozen(Field) {
-		Some(Each) => Each,
+	let Product = |Field:&str, Env_Key:&str| {
+		match Frozen(Field) {
+			Some(Each) => Each,
 
-		None => crate::LandFixTier::Resolve(Env_Key).unwrap_or_default(),
+			None => crate::LandFixTier::Resolve(Env_Key).unwrap_or_default(),
+		}
 	};
 
 	let ProductConfig = json!({

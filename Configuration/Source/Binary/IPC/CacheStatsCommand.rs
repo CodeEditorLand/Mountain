@@ -37,6 +37,5 @@ pub async fn MountainGetCacheStats(
 	)
 	.await?;
 
-	to_value(&stats)
-		.map_err(|e| format!("Failed to serialize cache stats: {}", e))
+	M!(to_value(&stats) |> Context("Failed to serialize cache stats"))
 }

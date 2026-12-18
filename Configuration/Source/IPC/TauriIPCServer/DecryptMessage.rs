@@ -40,10 +40,12 @@ pub(crate) fn Fn(
 
 	let nonce = aead::Nonce::assume_unique_for_key(nonce_array);
 
-	Channel
-		.encryption_key
-		.open_in_place(nonce, aead::Aad::empty(), &mut in_out)
-		.map_err(|e| format!("Decryption failed: {}", e))?;
+	M!(Channel.encryption_key.open_in_place(
+		nonce,
+		aead::Aad::empty(),
+		&mut in_out
+	)
+	|> Context("Decryption failed"))?;
 
 	// Remove authentication tag
 	let plaintext_len = in_out.len() - AES_256_GCM.tag_len();
@@ -51,6 +53,5 @@ pub(crate) fn Fn(
 	in_out.truncate(plaintext_len);
 
 	// Deserialize Message
-	serde_json::from_slice(&in_out)
-		.map_err(|e| format!("Failed to deserialize Message: {}", e))
+	M!(serde_json::from_slice(&in_out) |> Context("Failed to deserialize Message"))
 }

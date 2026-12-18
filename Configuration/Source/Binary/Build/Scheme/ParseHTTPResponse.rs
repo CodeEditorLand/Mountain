@@ -25,8 +25,8 @@ pub(crate) fn Fn(
 		.position(|w| w == b"\r\n\r\n")
 		.ok_or("Invalid HTTP response: no headers/body separator")?;
 
-	let headers_str = std::str::from_utf8(&response[..headers_end])
-		.map_err(|e| format!("Invalid UTF-8 in HTTP headers: {}", e))?;
+	let headers_str = M!(std::str::from_utf8(&response[..headers_end])
+		|> Context("Invalid UTF-8 in HTTP headers"))?;
 
 	let body = response[headers_end + 4..].to_vec();
 
