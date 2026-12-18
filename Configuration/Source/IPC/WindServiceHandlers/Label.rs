@@ -41,7 +41,11 @@ pub(crate) async fn route(
 		},
 
 		Store::Vocabulary::IPC::Label_Get_Workspace => {
-			dev_log!("label", "{}", Store::Vocabulary::IPC::Label_Get_Workspace);
+			dev_log!(
+				"label",
+				"{}",
+				Store::Vocabulary::IPC::Label_Get_Workspace
+			);
 
 			Some(LabelGetWorkSpace(RunTime.clone()).await)
 		},

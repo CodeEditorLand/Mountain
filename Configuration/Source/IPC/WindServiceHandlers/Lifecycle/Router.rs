@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Lifecycle command router: dispatches `lifecycle:getPhase`, `:whenPhase`,
-//! `:requestShutdown` and `:advancePhase`/`:setPhase` via `Connective::Lookup!`.
+//! `:requestShutdown` and `:advancePhase`/`:setPhase` via
+//! `Connective::Lookup!`.
 //!
 //! ## What it refuses
 //!

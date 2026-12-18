@@ -19,10 +19,12 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("exthost", "extensionHostStarter:getExitInfo");
 
 	match Last_Exit() {
-		Some((Code, Signal)) => Ok(json!({
-			"code": Code,
-			"signal": Signal,
-		})),
+		Some((Code, Signal)) => {
+			Ok(json!({
+				"code": Code,
+				"signal": Signal,
+			}))
+		},
 
 		None => Ok(json!({ "code": null, "signal": null })),
 	}

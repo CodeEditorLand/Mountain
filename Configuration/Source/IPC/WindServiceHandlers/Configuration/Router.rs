@@ -86,7 +86,11 @@ pub(crate) async fn route(
 		// individually so the Settings UI can show which scope is
 		// overriding a given key.
 		Store::Vocabulary::IPC::Configuration_Inspect => {
-			dev_log!("config", "{}", Store::Vocabulary::IPC::Configuration_Inspect);
+			dev_log!(
+				"config",
+				"{}",
+				Store::Vocabulary::IPC::Configuration_Inspect
+			);
 
 			let Key = M!(Arguments |> Key(0) |> Texted |> Default);
 

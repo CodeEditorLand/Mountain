@@ -64,7 +64,8 @@ pub async fn GetSCMChangedFiles(
 
 			let Untracked = Bytes[0] == b'?' && Bytes[1] == b'?';
 
-			let Status = String::from_utf8_lossy(&Bytes[..2]).trim().to_string();
+			let Status =
+				String::from_utf8_lossy(&Bytes[..2]).trim().to_string();
 
 			// Renames/copies carry `old -> new`; the row names the new path.
 			let RawPath = Line[3..].trim();
@@ -78,13 +79,15 @@ pub async fn GetSCMChangedFiles(
 			match Path.is_empty() {
 				true => None,
 
-				false => Some(json!({
-					"path": Path,
-					"status": Status,
-					"staged": Staged,
-					"unstaged": Unstaged,
-					"untracked": Untracked,
-				})),
+				false => {
+					Some(json!({
+						"path": Path,
+						"status": Status,
+						"staged": Staged,
+						"unstaged": Unstaged,
+						"untracked": Untracked,
+					}))
+				},
 			}
 		})
 		.collect();

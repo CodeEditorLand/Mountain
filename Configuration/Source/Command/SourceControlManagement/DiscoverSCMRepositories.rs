@@ -12,11 +12,7 @@
 //! - No open workspace folder: `{ repositories: [] }`, never an error - a
 //!   window with no folder simply has no repositories.
 
-use std::{
-	collections::BTreeSet,
-	path::PathBuf,
-	sync::Arc,
-};
+use std::{collections::BTreeSet, path::PathBuf, sync::Arc};
 
 use serde_json::{Value, json};
 use tauri::{State, command};
@@ -67,11 +63,7 @@ pub async fn DiscoverSCMRepositories(
 		})
 		.collect();
 
-	dev_log!(
-		"commands",
-		"discovered {} repositories",
-		Repositories.len()
-	);
+	dev_log!("commands", "discovered {} repositories", Repositories.len());
 
 	Ok(json!({ "repositories": Repositories }))
 }

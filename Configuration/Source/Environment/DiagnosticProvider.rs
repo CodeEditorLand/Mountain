@@ -330,11 +330,13 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let Keep = |Markers:&Vec<MarkerDataDTO>| -> Vec<MarkerDataDTO> {
 			match SeverityCap {
-				Some(Cap) => Markers
-					.iter()
-					.filter(|Each| Each.Severity <= Cap)
-					.cloned()
-					.collect(),
+				Some(Cap) => {
+					Markers
+						.iter()
+						.filter(|Each| Each.Severity <= Cap)
+						.cloned()
+						.collect()
+				},
 
 				None => Markers.clone(),
 			}

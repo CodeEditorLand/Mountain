@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An unreachable feed: answers `false` with the failure logged, so a
-//!   failed check never reads as "you are on the latest version".
+//! - An unreachable feed: answers `false` with the failure logged, so a failed
+//!   check never reads as "you are on the latest version".
 
 use std::cmp::Ordering;
 
@@ -21,10 +21,7 @@ use crate::dev_log;
 pub async fn Fn() -> Result<Value, String> {
 	match Latest_Release().await {
 		Ok(Release) => {
-			let Tag = Release
-				.get("tag")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Tag = Release.get("tag").and_then(Value::as_str).unwrap_or("");
 
 			Ok(json!(matches!(
 				Compare_Version(Tag, &Current_Version()),

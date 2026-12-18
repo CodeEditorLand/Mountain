@@ -34,10 +34,12 @@ fn Bytes_From_Args(Arguments:&[Value]) -> Vec<u8> {
 	match Arguments.first() {
 		Some(Value::Array(Items)) => Collect(Items),
 
-		Some(Value::Object(Map)) => match Map.get("buffer") {
-			Some(Value::Array(Items)) => Collect(Items),
+		Some(Value::Object(Map)) => {
+			match Map.get("buffer") {
+				Some(Value::Array(Items)) => Collect(Items),
 
-			_ => Vec::new(),
+				_ => Vec::new(),
+			}
 		},
 
 		_ => Vec::new(),

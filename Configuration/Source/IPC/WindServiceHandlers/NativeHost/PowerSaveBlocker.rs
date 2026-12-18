@@ -20,9 +20,7 @@
 //!   `false`, and `stop` `false` - never a fake id.
 //! - A blocker id that is not running: `stop` answers `false`.
 
-use std::{
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::{Value, json};
 
@@ -40,9 +38,7 @@ fn Table() -> &'static Mutex<Vec<(u64, std::process::Child)>> {
 
 /// Drop children that have already exited.
 fn Prune(Guard:&mut Vec<(u64, std::process::Child)>) {
-	Guard.retain_mut(|(_, Child)| {
-		!matches!(Child.try_wait(), Ok(Some(_)))
-	});
+	Guard.retain_mut(|(_, Child)| !matches!(Child.try_wait(), Ok(Some(_))));
 }
 
 /// `nativeHost:startPowerSaveBlocker`: spawns `caffeinate` and answers its
@@ -54,7 +50,10 @@ pub fn Start() -> Result<Value, String> {
 			.args(["-dimsu"])
 			.spawn()
 			.map_err(|Error| {
-				format!("startPowerSaveBlocker: caffeinate failed to start: {Error}")
+				format!(
+					"startPowerSaveBlocker: caffeinate failed to start: \
+					 {Error}"
+				)
 			})?;
 
 		let ID = NextBlocker.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -81,10 +80,7 @@ pub fn Start() -> Result<Value, String> {
 /// `nativeHost:stopPowerSaveBlocker`: kills the blocker child named by
 /// argument 0 and answers whether one was running.
 pub fn Stop(Arguments:&[Value]) -> Result<Value, String> {
-	let ID = Arguments
-		.first()
-		.and_then(|Each| Each.as_u64())
-		.unwrap_or(0);
+	let ID = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(0);
 
 	let mut Guard = match Table().lock() {
 		Ok(Guard) => Guard,
@@ -128,9 +124,8 @@ pub fn Is_Started() -> Result<Value, String> {
 pub fn On_Battery() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = std::process::Command::new("pmset")
-			.args(["-g", "batt"])
-			.output();
+		let Output =
+			std::process::Command::new("pmset").args(["-g", "batt"]).output();
 
 		match Output {
 			Ok(Output) => {

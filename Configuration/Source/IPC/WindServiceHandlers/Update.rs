@@ -4,11 +4,11 @@
 //!
 //! Update service atoms (`update:*` channel): `CheckForUpdates` and
 //! `IsLatestVersion` read the newest release from the product's release feed
-//! and compare it with the running version; `GetInitialState`, `DownloadUpdate`,
-//! `ApplyUpdate` and `QuitAndInstall` keep the idle shape because installation
-//! is the platform installer's job; it declares `ApplyUpdate`,
-//! `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`, `IsLatestVersion`,
-//! `QuitAndInstall` and private `Shared`.
+//! and compare it with the running version; `GetInitialState`,
+//! `DownloadUpdate`, `ApplyUpdate` and `QuitAndInstall` keep the idle shape
+//! because installation is the platform installer's job; it declares
+//! `ApplyUpdate`, `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`,
+//! `IsLatestVersion`, `QuitAndInstall` and private `Shared`.
 //!
 //! ## What it refuses
 //!

@@ -20,8 +20,8 @@
 //!
 //! - An empty query or empty identifier: an empty result, never a request.
 //! - A registry error, malformed body, missing extension or failed write: an
-//!   error naming the step; `Download` fetches the whole VSIX before it
-//!   writes, so a failed download never leaves a partial file behind.
+//!   error naming the step; `Download` fetches the whole VSIX before it writes,
+//!   so a failed download never leaves a partial file behind.
 
 use std::{
 	path::PathBuf,
@@ -101,15 +101,11 @@ fn To_Extension(Entry:&Value) -> Option<Value> {
 		.and_then(Value::as_str)
 		.unwrap_or("");
 
-	let Display = Entry
-		.get("displayName")
-		.and_then(Value::as_str)
-		.unwrap_or(Name);
+	let Display =
+		Entry.get("displayName").and_then(Value::as_str).unwrap_or(Name);
 
-	let Description = Entry
-		.get("description")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Description =
+		Entry.get("description").and_then(Value::as_str).unwrap_or("");
 
 	let Target = Entry
 		.get("targetPlatform")
@@ -164,13 +160,7 @@ fn To_Extension(Entry:&Value) -> Option<Value> {
 ///
 /// An empty query answers an empty result rather than asking the registry
 /// for everything.
-pub async fn Search(
-	Query:&str,
-
-	Offset:u64,
-
-	Size:u64,
-) -> Result<Value, String> {
+pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 	if Query.trim().is_empty() {
 		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
 	}
@@ -188,10 +178,7 @@ pub async fn Search(
 		.map_err(|Error| format!("gallery: search request failed: {Error}"))?;
 
 	if !Response.status().is_success() {
-		return Err(format!(
-			"gallery: search answered {}",
-			Response.status()
-		));
+		return Err(format!("gallery: search answered {}", Response.status()));
 	}
 
 	let Body:Value = Response
@@ -268,17 +255,14 @@ pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
 ///
 /// Returns the `file://` URI component the workbench's `extensions:download`
 /// caller revives. A failed fetch writes nothing.
-pub async fn Download(
-	Identifier:&str,
-
-	Version:&str,
-) -> Result<Value, String> {
+pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 	let (Publisher, Name) = match Identifier.trim().split_once('.') {
 		Some(Pair) => Pair,
 
 		None => {
 			return Err(format!(
-				"gallery: download needs a `publisher.name` identifier (got `{Identifier}`)"
+				"gallery: download needs a `publisher.name` identifier (got \
+				 `{Identifier}`)"
 			));
 		},
 	};
@@ -289,11 +273,9 @@ pub async fn Download(
 		false => format!("{Service}/{Publisher}/{Name}/{}", Version.trim()),
 	};
 
-	let Response = Client()?
-		.get(&MetaUrl)
-		.send()
-		.await
-		.map_err(|Error| format!("gallery: metadata request failed: {Error}"))?;
+	let Response = Client()?.get(&MetaUrl).send().await.map_err(|Error| {
+		format!("gallery: metadata request failed: {Error}")
+	})?;
 
 	if !Response.status().is_success() {
 		return Err(format!(
@@ -329,11 +311,14 @@ pub async fn Download(
 		.map_err(|Error| format!("gallery: download request failed: {Error}"))?
 		.bytes()
 		.await
-		.map_err(|Error| format!("gallery: download body unreadable: {Error}"))?;
+		.map_err(|Error| {
+			format!("gallery: download body unreadable: {Error}")
+		})?;
 
-	let Directory = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-		.join("cache")
-		.join("extensions");
+	let Directory =
+		crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+			.join("cache")
+			.join("extensions");
 
 	tokio::fs::create_dir_all(&Directory)
 		.await
@@ -343,9 +328,9 @@ pub async fn Download(
 
 	let Target:PathBuf = Directory.join(&FileName);
 
-	tokio::fs::write(&Target, &Bytes)
-		.await
-		.map_err(|Error| format!("gallery: writing {} failed: {Error}", Target.display()))?;
+	tokio::fs::write(&Target, &Bytes).await.map_err(|Error| {
+		format!("gallery: writing {} failed: {Error}", Target.display())
+	})?;
 
 	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
 		Target.to_string_lossy().to_string(),

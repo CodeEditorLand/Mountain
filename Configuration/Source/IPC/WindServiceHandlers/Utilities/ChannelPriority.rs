@@ -26,9 +26,7 @@ pub fn Fn(Command:&str) -> EchoPriority {
 					EchoPriority::Normal
 				},
 
-				Common::IPC::Channel::Priority::Enum::Low => {
-					EchoPriority::Low
-				},
+				Common::IPC::Channel::Priority::Enum::Low => EchoPriority::Low,
 			}
 		},
 

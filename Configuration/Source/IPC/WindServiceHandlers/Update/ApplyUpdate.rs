@@ -8,10 +8,10 @@
 //!
 //! ## What it refuses
 //!
-//! - No downloaded installer in the cache: an error naming the cache
-//!   directory, never a claimed update.
-//! - A path outside the update cache: refused, so this never opens an
-//!   arbitrary file.
+//! - No downloaded installer in the cache: an error naming the cache directory,
+//!   never a claimed update.
+//! - A path outside the update cache: refused, so this never opens an arbitrary
+//!   file.
 
 use serde_json::Value;
 
@@ -33,10 +33,7 @@ pub async fn Fn() -> Result<Value, String> {
 	}
 
 	open::that_detached(&Installer).map_err(|Error| {
-		format!(
-			"update: opening {} failed: {Error}",
-			Installer.display()
-		)
+		format!("update: opening {} failed: {Error}", Installer.display())
 	})?;
 
 	Ok(Value::Null)

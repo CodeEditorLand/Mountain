@@ -16,8 +16,8 @@
 //! ## Why it exists
 //!
 //! One place names the store path and the `Generated` directory. The table
-//! lists live in `::Constructive::Emit` (`Table_Expanded!` / `Table!`), so adding a
-//! table there is one line and the build script does not change.
+//! lists live in `::Constructive::Emit` (`Table_Expanded!` / `Table!`), so
+//! adding a table there is one line and the build script does not change.
 //!
 //! ## What it refuses
 //!
@@ -56,8 +56,12 @@ pub(super) fn EmitRouteRegistration(
 
 	let Dir = Generated();
 
-	::Constructive::Emit::Emit_Route_Registration(Directives, Knowledge, Some(&Dir))
-		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
+	::Constructive::Emit::Emit_Route_Registration(
+		Directives,
+		Knowledge,
+		Some(&Dir),
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
 /// Fold, expand, fold the registry set until it settles, then write the final
@@ -69,9 +73,12 @@ pub(super) fn SettleRegistries(
 
 	let Dir = Generated();
 
-	let Passes =
-		::Constructive::Emit::Settle_Registries(Directives, Knowledge, Some(&Dir))
-			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+	let Passes = ::Constructive::Emit::Settle_Registries(
+		Directives,
+		Knowledge,
+		Some(&Dir),
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	println!("Generated registries settled in {Passes} pass(es)");
 

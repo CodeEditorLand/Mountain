@@ -27,25 +27,22 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 /// Monotonic label suffix so a closed window's label is never reused.
 static NEXT_AUX:AtomicU64 = AtomicU64::new(1);
 
-pub async fn Fn(ApplicationHandle:tauri::AppHandle<Wry>) -> Result<Value, String> {
-	let Main = ApplicationHandle.get_webview_window("main").ok_or_else(|| {
-		String::from("openAuxiliaryWindow: no main window")
-	})?;
+pub async fn Fn(
+	ApplicationHandle:tauri::AppHandle<Wry>,
+) -> Result<Value, String> {
+	let Main = ApplicationHandle
+		.get_webview_window("main")
+		.ok_or_else(|| String::from("openAuxiliaryWindow: no main window"))?;
 
 	let Url = Main.url().map_err(|Error| {
 		format!("openAuxiliaryWindow: main URL unavailable: {Error}")
 	})?;
 
-	let Label = format!(
-		"aux-{}",
-		NEXT_AUX.fetch_add(1, Ordering::Relaxed)
-	);
+	let Label = format!("aux-{}", NEXT_AUX.fetch_add(1, Ordering::Relaxed));
 
 	let _Window = WebviewWindowBuilder::new(
 		&ApplicationHandle,
-
 		&Label,
-
 		WebviewUrl::External(Url),
 	)
 	.title("Land")

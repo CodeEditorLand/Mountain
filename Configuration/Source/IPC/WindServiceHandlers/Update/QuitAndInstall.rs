@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - No downloaded installer in the cache: an error naming the cache
-//!   directory, never a silent quit.
+//! - No downloaded installer in the cache: an error naming the cache directory,
+//!   never a silent quit.
 
 use serde_json::Value;
 
@@ -31,10 +31,7 @@ pub async fn Fn() -> Result<Value, String> {
 	}
 
 	open::that_detached(&Installer).map_err(|Error| {
-		format!(
-			"update: opening {} failed: {Error}",
-			Installer.display()
-		)
+		format!("update: opening {} failed: {Error}", Installer.display())
 	})?;
 
 	Ok(Value::Null)

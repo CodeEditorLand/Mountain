@@ -22,11 +22,7 @@
 
 use std::path::PathBuf;
 
-use Common::{
-	Error::Common,
-	Synchronization,
-	Synchronization::Trait as _,
-};
+use Common::{Error::Common, Synchronization, Synchronization::Trait as _};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
@@ -53,57 +49,56 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		let Target = SnapshotPath();
 
-		let Directory = Target
-			.parent()
-			.map(PathBuf::from)
-			.ok_or_else(|| Common::Enum::IPCError {
-				Description:String::from(
-					"sync snapshot path has no parent directory",
-				),
+		let Directory =
+			Target.parent().map(PathBuf::from).ok_or_else(|| {
+				Common::Enum::IPCError {
+					Description:String::from(
+						"sync snapshot path has no parent directory",
+					),
+				}
 			})?;
 
-		tokio::fs::create_dir_all(&Directory)
-			.await
-			.map_err(|Error| Common::Enum::IPCError {
+		tokio::fs::create_dir_all(&Directory).await.map_err(|Error| {
+			Common::Enum::IPCError {
 				Description:format!(
 					"sync directory {} unavailable: {Error}",
 					Directory.display()
 				),
-			})?;
+			}
+		})?;
 
 		let Envelope = json!({
 			"updatedAt": crate::ExtensionManagement::Gallery::Now_Seconds(),
 			"data": UserData,
 		});
 
-		let Body =
-			serde_json::to_vec_pretty(&Envelope).map_err(|Error| {
-				Common::Enum::IPCError {
-					Description:format!(
-						"sync snapshot serialisation failed: {Error}"
-					),
-				}
-			})?;
+		let Body = serde_json::to_vec_pretty(&Envelope).map_err(|Error| {
+			Common::Enum::IPCError {
+				Description:format!(
+					"sync snapshot serialisation failed: {Error}"
+				),
+			}
+		})?;
 
 		let Staging = Target.with_extension("json.tmp");
 
-		tokio::fs::write(&Staging, &Body)
-			.await
-			.map_err(|Error| Common::Enum::IPCError {
+		tokio::fs::write(&Staging, &Body).await.map_err(|Error| {
+			Common::Enum::IPCError {
 				Description:format!(
 					"sync staging file {} unwritable: {Error}",
 					Staging.display()
 				),
-			})?;
+			}
+		})?;
 
-		tokio::fs::rename(&Staging, &Target)
-			.await
-			.map_err(|Error| Common::Enum::IPCError {
+		tokio::fs::rename(&Staging, &Target).await.map_err(|Error| {
+			Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} not replaced: {Error}",
 					Target.display()
 				),
-			})?;
+			}
+		})?;
 
 		dev_log!(
 			"workingcopy",

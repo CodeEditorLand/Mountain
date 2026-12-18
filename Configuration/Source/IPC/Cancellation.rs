@@ -450,9 +450,10 @@ pub fn Settle(Admission:&Admission) {
 
 	if Registry.remove(ID).is_some() {
 		if let Some(Count) = &Admission.Count {
-			let _ = Count.fetch_update(Ordering::AcqRel, Ordering::Acquire, |N| {
-				Some(N.saturating_sub(1))
-			});
+			let _ =
+				Count.fetch_update(Ordering::AcqRel, Ordering::Acquire, |N| {
+					Some(N.saturating_sub(1))
+				});
 		}
 	}
 }

@@ -18,8 +18,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing `main` window: `hideWindow`/`showWindow`/`getActiveWindowPosition`
-//!   answer `null`; a badge with no window is dropped.
+//! - A missing `main` window:
+//!   `hideWindow`/`showWindow`/`getActiveWindowPosition` answer `null`; a badge
+//!   with no window is dropped.
 //! - A path on no mounted disk: `0` bytes, never a panic.
 
 use serde_json::{Value, json};
@@ -67,7 +68,9 @@ pub fn Set_Application_Badge(
 		match Each {
 			Value::Null => None,
 
-			Value::Number(Number) => Number.as_i64().map(|Count| (Some(Count), None)),
+			Value::Number(Number) => {
+				Number.as_i64().map(|Count| (Some(Count), None))
+			},
 
 			Value::String(Text) => {
 				Some(match Text.parse::<i64>() {
@@ -183,15 +186,15 @@ pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
 
 /// `nativeHost:openWindow`: opens a new workbench window at the main window's
 /// URL (the same window `openAuxiliaryWindow` creates).
-pub async fn Open_Window(ApplicationHandle:tauri::AppHandle<Wry>) -> Result<Value, String> {
+pub async fn Open_Window(
+	ApplicationHandle:tauri::AppHandle<Wry>,
+) -> Result<Value, String> {
 	super::OpenAuxiliaryWindow::Fn(ApplicationHandle).await
 }
 
 /// `nativeHost:isGPUCompositingEnabled`: the webview always composites on the
 /// GPU here, so the answer is `true`.
-pub fn Is_GPU_Compositing_Enabled() -> Result<Value, String> {
-	Ok(json!(true))
-}
+pub fn Is_GPU_Compositing_Enabled() -> Result<Value, String> { Ok(json!(true)) }
 
 /// `nativeHost:requestScreenCaptureAccess`: no TCC prompt is issued from
 /// Mountain; the workbench proceeds to its own capture flow.
@@ -200,6 +203,4 @@ pub fn Request_Screen_Capture_Access() -> Result<Value, String> {
 }
 
 /// `nativeHost:getNativeWindowHandle`: no platform handle is exposed.
-pub fn Get_Native_Window_Handle() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Get_Native_Window_Handle() -> Result<Value, String> { Ok(Value::Null) }

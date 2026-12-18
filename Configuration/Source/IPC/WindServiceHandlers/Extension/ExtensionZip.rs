@@ -46,13 +46,15 @@ fn Add_Directory(
 	})?;
 
 	for Entry in Entries {
-		let Entry = Entry.map_err(|Error| format!("extensions:zip: entry failed: {Error}"))?;
+		let Entry = Entry.map_err(|Error| {
+			format!("extensions:zip: entry failed: {Error}")
+		})?;
 
 		let Path = Entry.path();
 
-		let Relative = Path
-			.strip_prefix(Prefix)
-			.map_err(|Error| format!("extensions:zip: strip prefix failed: {Error}"))?;
+		let Relative = Path.strip_prefix(Prefix).map_err(|Error| {
+			format!("extensions:zip: strip prefix failed: {Error}")
+		})?;
 
 		let Name = format!(
 			"{Name_Prefix}{}",
@@ -99,10 +101,12 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 			match Location {
 				Value::String(Path) => Some(Path.clone()),
 
-				Other => Other
-					.get("path")
-					.and_then(Value::as_str)
-					.map(str::to_string),
+				Other => {
+					Other
+						.get("path")
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				},
 			}
 		})
 		.ok_or_else(|| {
@@ -124,9 +128,10 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 		.unwrap_or("extension")
 		.to_string();
 
-	let Directory = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-		.join("cache")
-		.join("extensions");
+	let Directory =
+		crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+			.join("cache")
+			.join("extensions");
 
 	std::fs::create_dir_all(&Directory).map_err(|Error| {
 		format!(
@@ -138,19 +143,16 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 	let Target = Directory.join(format!("{Name}.zip"));
 
 	let File = std::fs::File::create(&Target).map_err(|Error| {
-		format!(
-			"extensions:zip: creating {} failed: {Error}",
-			Target.display()
-		)
+		format!("extensions:zip: creating {} failed: {Error}", Target.display())
 	})?;
 
 	let mut Writer = zip::ZipWriter::new(File);
 
 	Add_Directory(&mut Writer, &Source, &Source, "")?;
 
-	Writer
-		.finish()
-		.map_err(|Error| format!("extensions:zip: finishing archive failed: {Error}"))?;
+	Writer.finish().map_err(|Error| {
+		format!("extensions:zip: finishing archive failed: {Error}")
+	})?;
 
 	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
 		Target.to_string_lossy().to_string(),
@@ -182,13 +184,15 @@ pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
 		.unwrap_or("extension")
 		.to_string();
 
-	let Directory = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
-		.join("cache")
-		.join("extensions");
+	let Directory =
+		crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+			.join("cache")
+			.join("extensions");
 
 	std::fs::create_dir_all(&Directory).map_err(|Error| {
 		format!(
-			"extensions:installFromLocation: cache directory {} unavailable: {Error}",
+			"extensions:installFromLocation: cache directory {} unavailable: \
+			 {Error}",
 			Directory.display()
 		)
 	})?;
@@ -207,7 +211,9 @@ pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
 	Add_Directory(&mut Writer, Source, Source, "extension/")?;
 
 	Writer.finish().map_err(|Error| {
-		format!("extensions:installFromLocation: finishing archive failed: {Error}")
+		format!(
+			"extensions:installFromLocation: finishing archive failed: {Error}"
+		)
 	})?;
 
 	Ok(crate::IPC::URIComponents::FromFilePath::Fn(

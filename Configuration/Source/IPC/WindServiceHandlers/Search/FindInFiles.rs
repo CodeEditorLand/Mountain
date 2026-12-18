@@ -58,95 +58,94 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use Common::{Search, Search::Trait as _};
 
-	let (QueryValue, mut OptionsValue, ClientID, Offset) =
-		if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
-			let Query = Arguments.remove(0);
+	let (QueryValue, mut OptionsValue, ClientID, Offset) = if Arguments
+		.first()
+		.map(|V| V.is_object())
+		.unwrap_or(false)
+	{
+		let Query = Arguments.remove(0);
 
-			let Options = Arguments.first().cloned().unwrap_or(Value::Null);
+		let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let ClientID = Arguments
-				.get(1)
-				.and_then(Value::as_str)
-				.map(str::to_owned);
+		let ClientID =
+			Arguments.get(1).and_then(Value::as_str).map(str::to_owned);
 
-			let Offset = Arguments.get(2).and_then(Value::as_u64);
+		let Offset = Arguments.get(2).and_then(Value::as_u64);
 
-			(Query, Options, ClientID, Offset)
-		} else {
-			match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned)
-			{
-				Some(Pattern) => {
-					let ClientID = Arguments
-						.get(8)
-						.and_then(Value::as_str)
-						.map(str::to_owned);
+		(Query, Options, ClientID, Offset)
+	} else {
+		match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned) {
+			Some(Pattern) => {
+				let ClientID =
+					Arguments.get(8).and_then(Value::as_str).map(str::to_owned);
 
-					let Offset = Arguments.get(9).and_then(Value::as_u64);
-					let IsRegex = ArgBool(&Arguments, 1);
+				let Offset = Arguments.get(9).and_then(Value::as_u64);
 
-					let IsCase = ArgBool(&Arguments, 2);
+				let IsRegex = ArgBool(&Arguments, 1);
 
-					let IsWord = ArgBool(&Arguments, 3);
+				let IsCase = ArgBool(&Arguments, 2);
 
-					// Positional wire shape (Wind's Effect SearchService):
-					// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
-					// exclude, maxResults]. include/exclude accept both a
-					// single glob string and a string[].
-					let mut Options = serde_json::Map::new();
+				let IsWord = ArgBool(&Arguments, 3);
 
-					match NormalizeGlobArgument(Arguments.get(4)) {
-						Some(Include) => {
-							Options.insert(
-								"include".to_string(),
-								Value::Array(Include),
-							);
-						},
+				// Positional wire shape (Wind's Effect SearchService):
+				// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
+				// exclude, maxResults]. include/exclude accept both a
+				// single glob string and a string[].
+				let mut Options = serde_json::Map::new();
 
-						None => {},
-					}
+				match NormalizeGlobArgument(Arguments.get(4)) {
+					Some(Include) => {
+						Options.insert(
+							"include".to_string(),
+							Value::Array(Include),
+						);
+					},
 
-					match NormalizeGlobArgument(Arguments.get(5)) {
-						Some(Exclude) => {
-							Options.insert(
-								"exclude".to_string(),
-								Value::Array(Exclude),
-							);
-						},
+					None => {},
+				}
 
-						None => {},
-					}
+				match NormalizeGlobArgument(Arguments.get(5)) {
+					Some(Exclude) => {
+						Options.insert(
+							"exclude".to_string(),
+							Value::Array(Exclude),
+						);
+					},
 
-					match Arguments.get(6).and_then(|V| V.as_u64()) {
-						Some(MaxResults) => {
-							Options.insert(
-								"maxResults".to_string(),
-								json!(MaxResults),
-							);
-						},
+					None => {},
+				}
 
-						None => {},
-					}
+				match Arguments.get(6).and_then(|V| V.as_u64()) {
+					Some(MaxResults) => {
+						Options.insert(
+							"maxResults".to_string(),
+							json!(MaxResults),
+						);
+					},
 
-					(
-						json!({
-							"pattern": Pattern,
-							"isRegExp": IsRegex,
-							"isCaseSensitive": IsCase,
-							"isWordMatch": IsWord,
-						}),
-						Value::Object(Options),
-						ClientID,
-						Offset,
-					)
-				},
+					None => {},
+				}
 
-				_ => {
-					return Err("search:findInFiles requires pattern or \
-					            TextSearchQuery"
-						.to_string());
-				},
-			}
-		};
+				(
+					json!({
+						"pattern": Pattern,
+						"isRegExp": IsRegex,
+						"isCaseSensitive": IsCase,
+						"isWordMatch": IsWord,
+					}),
+					Value::Object(Options),
+					ClientID,
+					Offset,
+				)
+			},
+
+			_ => {
+				return Err("search:findInFiles requires pattern or \
+				            TextSearchQuery"
+					.to_string());
+			},
+		}
+	};
 
 	// Mint a stable search_id for this call so `search:cancel` can
 	// abort the in-flight task without a race against future searches.

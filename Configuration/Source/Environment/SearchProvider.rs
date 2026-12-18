@@ -25,7 +25,12 @@ use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
 use grep_searcher::{
-	Searcher, SearcherBuilder, Sink, SinkContext, SinkFinish, SinkMatch,
+	Searcher,
+	SearcherBuilder,
+	Sink,
+	SinkContext,
+	SinkFinish,
+	SinkMatch,
 };
 use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
@@ -628,7 +633,10 @@ impl Search::Trait for MountainEnvironment {
 					let mut Emitted = 0usize;
 
 					loop {
-						tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+						tokio::time::sleep(std::time::Duration::from_millis(
+							200,
+						))
+						.await;
 
 						let Batch:Vec<Value> = {
 							let Guard = match Matches.lock() {
@@ -651,7 +659,6 @@ impl Search::Trait for MountainEnvironment {
 						if !Batch.is_empty() {
 							let _ = Handle.emit(
 								"sky://search/progress",
-
 								json!({ "clientId": ClientID, "files": Batch }),
 							);
 						}
@@ -678,7 +685,6 @@ impl Search::Trait for MountainEnvironment {
 					if !Batch.is_empty() {
 						let _ = Handle.emit(
 							"sky://search/progress",
-
 							json!({ "clientId": ClientID, "files": Batch }),
 						);
 					}
@@ -757,9 +763,9 @@ impl Search::Trait for MountainEnvironment {
 								}
 
 								// Timed out - stop the walk the same way.
-								if Deadline
-									.is_some_and(|Limit| std::time::Instant::now() >= Limit)
-								{
+								if Deadline.is_some_and(|Limit| {
+									std::time::Instant::now() >= Limit
+								}) {
 									return ignore::WalkState::Quit;
 								}
 
@@ -816,9 +822,12 @@ impl Search::Trait for MountainEnvironment {
 												return ignore::WalkState::Continue;
 											}
 
-											// Skip files over the configured size cap.
+											// Skip files over the configured
+											// size cap.
 											if let Some(Cap) = MaxFileSize {
-												if let Ok(Meta) = Entry.metadata() {
+												if let Ok(Meta) =
+													Entry.metadata()
+												{
 													if Meta.len() > Cap {
 														return ignore::WalkState::Continue;
 													}
@@ -834,7 +843,7 @@ impl Search::Trait for MountainEnvironment {
 												after_cap:AfterContext,
 												after_remaining:0,
 												own:Vec::new(),
-												};
+											};
 
 											match Searcher.search_path(
 												&Matcher, EntryPath, Sink,
@@ -894,11 +903,8 @@ impl Search::Trait for MountainEnvironment {
 		// on which page: the parallel walk appends in completion order.
 		FinalMatches.sort_by(|Left, Right| Left.resource.cmp(&Right.resource));
 
-		let FinalMatches:Vec<FileMatch> = FinalMatches
-			.into_iter()
-			.skip(Offset)
-			.take(MaxResults)
-			.collect();
+		let FinalMatches:Vec<FileMatch> =
+			FinalMatches.into_iter().skip(Offset).take(MaxResults).collect();
 
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();

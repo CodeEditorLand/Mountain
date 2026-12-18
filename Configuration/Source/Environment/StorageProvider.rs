@@ -272,8 +272,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					// 10MB limit per value
 					return Err(Common::Enum::InvalidArgument {
 						ArgumentName:"ValueToSet".into(),
-						Reason:"Value size exceeds maximum allowed \
-						        size of 10MB"
+						Reason:"Value size exceeds maximum allowed size of \
+						        10MB"
 							.into(),
 					});
 				}
@@ -429,11 +429,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					GetWorkSpaceDebouncer()
 				};
 
-				Debouncer.Queue(
-					StoragePath,
-					StorageMap,
-					Debouncer.clone(),
-				);
+				Debouncer.Queue(StoragePath, StorageMap, Debouncer.clone());
 			},
 
 			None => {},

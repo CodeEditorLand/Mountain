@@ -43,11 +43,8 @@ pub async fn GetSCMStashes(
 
 	let Cwd = RepositoryCwd::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec![
-		"stash".into(),
-		"list".into(),
-		"--format=%gd%09%gs%09%ci".into(),
-	];
+	let Args:Vec<String> =
+		vec!["stash".into(), "list".into(), "--format=%gd%09%gs%09%ci".into()];
 
 	let (ExitCode, Stdout, Stderr) =
 		RunGit::Fn("scm:stashes", &Args, Some(&Cwd)).await?;

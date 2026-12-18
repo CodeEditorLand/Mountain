@@ -41,7 +41,9 @@ pub fn Is_Always_On_Top() -> Result<Value, String> {
 }
 
 /// Toggle the main window's always-on-top flag and return the new value.
-pub fn Toggle_Always_On_Top(ApplicationHandle:&AppHandle) -> Result<Value, String> {
+pub fn Toggle_Always_On_Top(
+	ApplicationHandle:&AppHandle,
+) -> Result<Value, String> {
 	let Next = !AlwaysOnTop.fetch_xor(true, Ordering::Relaxed);
 
 	match ApplicationHandle.get_webview_window("main") {
@@ -60,9 +62,8 @@ pub fn Toggle_Always_On_Top(ApplicationHandle:&AppHandle) -> Result<Value, Strin
 pub fn Thermal_State() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = std::process::Command::new("pmset")
-			.args(["-g", "therm"])
-			.output();
+		let Output =
+			std::process::Command::new("pmset").args(["-g", "therm"]).output();
 
 		match Output {
 			Ok(Output) => {
@@ -74,7 +75,9 @@ pub fn Thermal_State() -> Result<Value, String> {
 						Line.trim()
 							.strip_prefix("CPU_Speed_Limit")
 							.and_then(|Rest| Rest.split('=').nth(1))
-							.and_then(|Number| Number.trim().parse::<u32>().ok())
+							.and_then(|Number| {
+								Number.trim().parse::<u32>().ok()
+							})
 					})
 					.unwrap_or(100);
 

@@ -135,6 +135,15 @@ pub(crate) async fn route(
 
 				Some(Ok(Value::Null))
 			},
+
+			// Newer workbench: fallback application-scope items when the
+			// application storage is unavailable. Land always has its own
+			// storage, so there are none.
+			"storage:getFallbackApplicationStorageItems" => {
+				dev_log!("storage-verbose", "storage:getFallbackApplicationStorageItems");
+
+				Some(Ok(json!([])))
+			},
 		},
 
 		Fallback: None,

@@ -76,10 +76,12 @@ pub async fn Fn(
 						.and_then(|V| V.as_str())
 						.map(|Key| {
 							WhenClause::NormalizeKeyExpression(Key)
+
 								== NormalizedInput
 						})
 						.unwrap_or(false)
 				})
+
 				// Parse the `when` clause once per rule: the previous shape
 				// parsed it for the filter and again for the specificity key.
 				.filter_map(|Rule| {

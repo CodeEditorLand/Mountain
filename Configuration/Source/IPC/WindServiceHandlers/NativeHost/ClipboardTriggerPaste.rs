@@ -25,7 +25,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		let Output = tokio::process::Command::new("osascript")
 			.args([
 				"-e",
-				"tell application \"System Events\" to keystroke \"v\" using command down",
+				"tell application \"System Events\" to keystroke \"v\" using \
+				 command down",
 			])
 			.output()
 			.await;

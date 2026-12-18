@@ -37,6 +37,9 @@ pub mod FileRealpath;
 
 pub mod FileRenameNative;
 
+/// Overwrite-aware atomic rename (`file:renameFileAtomic`).
+pub mod FileRenameAtomic;
+
 pub mod FileStatNative;
 
 pub mod FileUnwatch;

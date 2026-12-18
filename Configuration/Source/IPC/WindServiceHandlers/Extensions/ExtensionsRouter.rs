@@ -13,7 +13,8 @@
 //! ## What it refuses
 //!
 //! - Any other command: fallback `None`; `extensions:download` for an empty
-//!   identifier: error naming the missing identifier; empty activate id: `null`.
+//!   identifier: error naming the missing identifier; empty activate id:
+//!   `null`.
 
 use std::sync::Arc;
 
@@ -79,16 +80,18 @@ fn Id_From_Value(Value:&Value) -> Option<String> {
 	match Value {
 		Value::String(Id) => Some(Id.clone()),
 
-		Other => Other
-			.get("id")
-			.and_then(Value::as_str)
-			.or_else(|| {
-				Other
-					.get("identifier")
-					.and_then(|Identifier| Identifier.get("id"))
-					.and_then(Value::as_str)
-			})
-			.map(str::to_string),
+		Other => {
+			Other
+				.get("id")
+				.and_then(Value::as_str)
+				.or_else(|| {
+					Other
+						.get("identifier")
+						.and_then(|Identifier| Identifier.get("id"))
+						.and_then(Value::as_str)
+				})
+				.map(str::to_string)
+		},
 	}
 }
 
@@ -98,12 +101,14 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 
-		_ => Arguments
-			.first()
-			.and_then(|Each| Each.get("version"))
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string(),
+		_ => {
+			Arguments
+				.first()
+				.and_then(|Each| Each.get("version"))
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		},
 	}
 }
 
@@ -140,24 +145,20 @@ async fn Install_From_Gallery(
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
 	let Identifier = Id_From_Value(Extension).ok_or_else(|| {
-		String::from("extensions:installFromGallery requires an extension identifier")
+		String::from(
+			"extensions:installFromGallery requires an extension identifier",
+		)
 	})?;
 
-	let Version = Extension
-		.get("version")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Version =
+		Extension.get("version").and_then(Value::as_str).unwrap_or("");
 
-	let Uri = crate::ExtensionManagement::Gallery::Download(&Identifier, Version).await?;
+	let Uri =
+		crate::ExtensionManagement::Gallery::Download(&Identifier, Version)
+			.await?;
 
-	ExtensionInstall::Fn(
-		ApplicationHandle.clone(),
-
-		RunTime.clone(),
-
-		vec![Uri],
-	)
-	.await
+	ExtensionInstall::Fn(ApplicationHandle.clone(), RunTime.clone(), vec![Uri])
+		.await
 }
 
 /// Routes extensions commands. Returns Some(result) for handled commands,
@@ -316,8 +317,11 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"{} querying {} identifier(s)",
+
 					command,
+
 					Ids.len()
 				);
 
@@ -333,7 +337,9 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Extensions_Get_Recommendations => {
 				dev_log!(
 					"extensions",
+
 					"{} (no registry recommendation feed - returning [])",
+
 					command
 				);
 
@@ -355,9 +361,13 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:search query='{}' size={} offset={}",
+
 					Query,
+
 					Size,
+
 					Offset
 				);
 
@@ -414,8 +424,11 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:download {} @ {}",
+
 					Identifier,
+
 					match Version.is_empty() {
 						true => "latest",
 
@@ -493,7 +506,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:reinstall {} via gallery",
+
 					ExtID
 				);
 
@@ -526,8 +541,11 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"{} refreshing {} metadata",
+
 					command,
+
 					Ids.len()
 				);
 
@@ -551,7 +569,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:installFromGallery {}",
+
 					Id_From_Value(&Extension).unwrap_or_default()
 				);
 
@@ -663,7 +683,9 @@ pub(crate) async fn route(
 
 				dev_log!(
 					"extensions",
+
 					"extensions:cleanUp removed {} cached file(s)",
+
 					Removed
 				);
 

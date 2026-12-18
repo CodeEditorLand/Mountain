@@ -44,11 +44,8 @@ pub async fn GetSCMSubmodules(
 
 	let Cwd = RepositoryCwd::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec![
-		"submodule".into(),
-		"status".into(),
-		"--recursive".into(),
-	];
+	let Args:Vec<String> =
+		vec!["submodule".into(), "status".into(), "--recursive".into()];
 
 	let (ExitCode, Stdout, Stderr) =
 		RunGit::Fn("scm:submodules", &Args, Some(&Cwd)).await?;
@@ -83,7 +80,9 @@ pub async fn GetSCMSubmodules(
 
 			let Ref = Line
 				.find('(')
-				.and_then(|Start| Line.find(')').map(|End| &Line[Start + 1..End]))
+				.and_then(|Start| {
+					Line.find(')').map(|End| &Line[Start + 1..End])
+				})
 				.map(str::to_string);
 
 			json!({

@@ -22,8 +22,8 @@
 //!
 //! - A toast with no title: no notification is shown, `{ supported: true,
 //!   clicked: false }` returned.
-//! - A zip entry whose source cannot be read: reported in `skippedFiles`
-//!   (or an error when `skipSource` is not set), never a silent empty entry.
+//! - A zip entry whose source cannot be read: reported in `skippedFiles` (or an
+//!   error when `skipSource` is not set), never a silent empty entry.
 
 use std::{
 	io::Write,
@@ -34,7 +34,10 @@ use std::{
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{ArgBool, ArgString};
+use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
+	ArgBool,
+	ArgString,
+};
 
 /// Live toast ids (for `clearToast` / `clearToasts`).
 fn Live_Toasts() -> &'static Mutex<Vec<String>> {
@@ -54,23 +57,14 @@ fn AppleScript_Escape(Text:&str) -> String {
 pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let ID = Options
-		.get("id")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let ID =
+		Options.get("id").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Title = Options
-		.get("title")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Title =
+		Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Body = Options
-		.get("body")
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let Body =
+		Options.get("body").and_then(Value::as_str).unwrap_or("").to_string();
 
 	#[cfg(target_os = "macos")]
 	{
@@ -79,16 +73,20 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 		}
 
 		let Script = match Body.is_empty() {
-			true => format!(
-				"display notification \"\" with title \"{}\"",
-				AppleScript_Escape(&Title)
-			),
+			true => {
+				format!(
+					"display notification \"\" with title \"{}\"",
+					AppleScript_Escape(&Title)
+				)
+			},
 
-			false => format!(
-				"display notification \"{}\" with title \"{}\"",
-				AppleScript_Escape(&Body),
-				AppleScript_Escape(&Title)
-			),
+			false => {
+				format!(
+					"display notification \"{}\" with title \"{}\"",
+					AppleScript_Escape(&Body),
+					AppleScript_Escape(&Title)
+				)
+			},
 		};
 
 		let _ = tokio::process::Command::new("osascript")
@@ -158,7 +156,10 @@ fn Path_From_Value(Value:&Value) -> Option<PathBuf> {
 
 	match url::Url::parse(&Raw) {
 		Ok(Parsed) if Parsed.scheme() == "file" => {
-			Parsed.to_file_path().ok().or_else(|| Some(PathBuf::from(Parsed.path())))
+			Parsed
+				.to_file_path()
+				.ok()
+				.or_else(|| Some(PathBuf::from(Parsed.path())))
 		},
 
 		_ => Some(PathBuf::from(Raw)),
@@ -175,21 +176,15 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 		.and_then(Path_From_Value)
 		.ok_or_else(|| String::from("createZipFile requires a zipPath"))?;
 
-	let Files:Vec<Value> = Arguments
-		.get(1)
-		.and_then(Value::as_array)
-		.cloned()
-		.unwrap_or_default();
+	let Files:Vec<Value> =
+		Arguments.get(1).and_then(Value::as_array).cloned().unwrap_or_default();
 
 	if let Some(Parent) = Target.parent() {
 		let _ = std::fs::create_dir_all(Parent);
 	}
 
 	let Handle = std::fs::File::create(&Target).map_err(|Error| {
-		format!(
-			"createZipFile: creating {} failed: {Error}",
-			Target.display()
-		)
+		format!("createZipFile: creating {} failed: {Error}", Target.display())
 	})?;
 
 	let mut Writer = zip::ZipWriter::new(Handle);
@@ -200,11 +195,8 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 	let mut Skipped:Vec<Value> = Vec::new();
 
 	for Entry in Files {
-		let Path = Entry
-			.get("path")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Path =
+			Entry.get("path").and_then(Value::as_str).unwrap_or("").to_string();
 
 		if Path.is_empty() {
 			continue;
@@ -214,11 +206,14 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 			Some(Value::String(Text)) => Text.as_bytes().to_vec(),
 
 			_ => {
-				let Source = match Entry.get("source").and_then(Path_From_Value) {
+				let Source = match Entry.get("source").and_then(Path_From_Value)
+				{
 					Some(Source) => Source,
 
 					None => {
-						Skipped.push(json!({ "path": Path, "error": "no source" }));
+						Skipped.push(
+							json!({ "path": Path, "error": "no source" }),
+						);
 
 						continue;
 					},
@@ -228,7 +223,9 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 					Ok(Bytes) => Bytes,
 
 					Err(Error) => {
-						Skipped.push(json!({ "path": Path, "error": Error.to_string() }));
+						Skipped.push(
+							json!({ "path": Path, "error": Error.to_string() }),
+						);
 
 						continue;
 					},
@@ -237,32 +234,35 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 		};
 
 		if Writer.start_file(Path, Options).is_err() {
-			Skipped.push(json!({ "path": Path, "error": "archive entry refused" }));
+			Skipped.push(
+				json!({ "path": Path, "error": "archive entry refused" }),
+			);
 
 			continue;
 		}
 
 		if Writer.write_all(&Bytes).is_err() {
-			Skipped.push(json!({ "path": Path, "error": "archive write failed" }));
+			Skipped
+				.push(json!({ "path": Path, "error": "archive write failed" }));
 		}
 	}
 
-	Writer
-		.finish()
-		.map_err(|Error| format!("createZipFile: finishing archive failed: {Error}"))?;
+	Writer.finish().map_err(|Error| {
+		format!("createZipFile: finishing archive failed: {Error}")
+	})?;
 
 	Ok(json!({ "skippedFiles": Skipped }))
 }
 
 /// `nativeHost:cancelZipFile(operationId)`: zips are written synchronously,
 /// so there is nothing in flight to cancel.
-pub fn Cancel_Zip_File() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Cancel_Zip_File() -> Result<Value, String> { Ok(Value::Null) }
 
 /// `nativeHost:handleTitleDoubleClick`: toggles the main window's maximise
 /// state, matching the platform title-bar double-click.
-pub fn Handle_Title_Double_Click(ApplicationHandle:&AppHandle) -> Result<Value, String> {
+pub fn Handle_Title_Double_Click(
+	ApplicationHandle:&AppHandle,
+) -> Result<Value, String> {
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		match Window.is_maximized() {
 			Ok(true) => {
@@ -318,19 +318,13 @@ pub fn Read_Proxy_Config_With_Package() -> Result<Value, String> {
 }
 
 /// `nativeHost:resolveProxyWithPackage`: no proxy list resolved.
-pub fn Resolve_Proxy_With_Package() -> Result<Value, String> {
-	Ok(json!([]))
-}
+pub fn Resolve_Proxy_With_Package() -> Result<Value, String> { Ok(json!([])) }
 
 /// `nativeHost:windowsGetStringRegKey`: not on Windows, no value.
-pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> { Ok(Value::Null) }
 
 /// `nativeHost:setWindowFolderLocation`: accepted, not persisted.
-pub fn Set_Window_Folder_Location() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Set_Window_Folder_Location() -> Result<Value, String> { Ok(Value::Null) }
 
 /// `nativeHost:setWindowAssignmentContext`: accepted, not persisted.
 pub fn Set_Window_Assignment_Context() -> Result<Value, String> {
@@ -338,11 +332,7 @@ pub fn Set_Window_Assignment_Context() -> Result<Value, String> {
 }
 
 /// `nativeHost:startTracing` / `stopTracing`: no trace session is recorded.
-pub fn Tracing() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Tracing() -> Result<Value, String> { Ok(Value::Null) }
 
 /// `nativeHost:profileRenderer`: no V8 CPU profile is captured.
-pub fn Profile_Renderer() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Profile_Renderer() -> Result<Value, String> { Ok(Value::Null) }

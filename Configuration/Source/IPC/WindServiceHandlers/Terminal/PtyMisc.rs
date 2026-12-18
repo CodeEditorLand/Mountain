@@ -152,7 +152,9 @@ pub fn Send_Signal(
 }
 
 /// `localPty:shutdownAll`: dispose every active terminal.
-pub async fn Shutdown_All(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+pub async fn Shutdown_All(
+	RunTime:Arc<ApplicationRunTime>,
+) -> Result<Value, String> {
 	use Common::Terminal::Provider::Trait as _;
 
 	let IDs:Vec<u64> = RunTime
@@ -175,6 +177,4 @@ pub async fn Shutdown_All(RunTime:Arc<ApplicationRunTime>) -> Result<Value, Stri
 /// `localPty:{setParentWindow,setNextCommandId,setUnicodeVersion,
 /// requestDetachInstance,acceptDetachInstanceReply,getWslPath}`: no detached
 /// pty host and no Windows WSL, so these acknowledge with `null`.
-pub fn Acknowledge() -> Result<Value, String> {
-	Ok(Value::Null)
-}
+pub fn Acknowledge() -> Result<Value, String> { Ok(Value::Null) }

@@ -35,7 +35,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	};
 
-	let Deadline = tokio::time::Instant::now() + Duration::from_secs(Cap_Seconds);
+	let Deadline =
+		tokio::time::Instant::now() + Duration::from_secs(Cap_Seconds);
 
 	while tokio::time::Instant::now() < Deadline {
 		match GetCocoonPID() {

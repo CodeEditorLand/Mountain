@@ -32,9 +32,7 @@ const Feed:&str =
 	"https://api.github.com/repos/CodeEditorLand/Land/releases/latest";
 
 /// The version of this build.
-pub fn Current_Version() -> String {
-	env!("CARGO_PKG_VERSION").to_string()
-}
+pub fn Current_Version() -> String { env!("CARGO_PKG_VERSION").to_string() }
 
 /// Compare two dotted version strings segment by segment; a leading `v` and a
 /// trailing pre-release suffix are ignored.
@@ -89,7 +87,9 @@ pub async fn Latest_Release() -> Result<Value, String> {
 		.get(Feed)
 		.send()
 		.await
-		.map_err(|Error| format!("update: release feed unreachable: {Error}"))?;
+		.map_err(|Error| {
+			format!("update: release feed unreachable: {Error}")
+		})?;
 
 	if !Response.status().is_success() {
 		return Err(format!(
@@ -108,15 +108,10 @@ pub async fn Latest_Release() -> Result<Value, String> {
 		.and_then(Value::as_str)
 		.ok_or_else(|| String::from("update: release body has no tag_name"))?;
 
-	let Url = Body
-		.get("html_url")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Url = Body.get("html_url").and_then(Value::as_str).unwrap_or("");
 
-	let Published = Body
-		.get("published_at")
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Published =
+		Body.get("published_at").and_then(Value::as_str).unwrap_or("");
 
 	let Assets:Vec<Value> = Body
 		.get("assets")
@@ -199,22 +194,16 @@ pub fn Cache_Directory() -> PathBuf {
 /// Fetch `Url` into the cache directory under `Name`, returning the file path.
 /// The bytes are fetched whole before anything is written.
 pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
-	let SafeName = Name
-		.rsplit('/')
-		.next()
-		.unwrap_or(Name)
-		.replace(' ', "-");
+	let SafeName = Name.rsplit('/').next().unwrap_or(Name).replace(' ', "-");
 
 	let Directory = Cache_Directory();
 
-	tokio::fs::create_dir_all(&Directory)
-		.await
-		.map_err(|Error| {
-			format!(
-				"update: cache directory {} unavailable: {Error}",
-				Directory.display()
-			)
-		})?;
+	tokio::fs::create_dir_all(&Directory).await.map_err(|Error| {
+		format!(
+			"update: cache directory {} unavailable: {Error}",
+			Directory.display()
+		)
+	})?;
 
 	let Bytes = reqwest::Client::builder()
 		.user_agent(format!("Land/{}", Current_Version()))
@@ -230,11 +219,9 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 
 	let Target = Directory.join(&SafeName);
 
-	tokio::fs::write(&Target, &Bytes)
-		.await
-		.map_err(|Error| {
-			format!("update: writing {} failed: {Error}", Target.display())
-		})?;
+	tokio::fs::write(&Target, &Bytes).await.map_err(|Error| {
+		format!("update: writing {} failed: {Error}", Target.display())
+	})?;
 
 	Ok(Target)
 }
@@ -260,6 +247,4 @@ pub fn Cached_Installer() -> Option<PathBuf> {
 
 /// Whether `Path` is inside the update cache (so `ApplyUpdate` never opens an
 /// arbitrary file).
-pub fn Is_Cached(Path:&Path) -> bool {
-	Path.starts_with(Cache_Directory())
-}
+pub fn Is_Cached(Path:&Path) -> bool { Path.starts_with(Cache_Directory()) }

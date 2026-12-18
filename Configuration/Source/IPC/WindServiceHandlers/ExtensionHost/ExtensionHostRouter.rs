@@ -172,6 +172,17 @@ pub(crate) async fn route(
 
 				Some(Ok(Value::Null))
 			},
+
+			// Extension-development host atoms: no second extension host or
+			// extension-development window exists in Land, so acknowledge.
+			"extensionhostdebugservice:attach"
+			| "extensionhostdebugservice:terminate"
+			| "extensionhostdebugservice:attachToCurrentWindowRenderer"
+			| "extensionhostdebugservice:openExtensionDevelopmentHostWindow" => {
+				dev_log!("exthost", "{} (acknowledged)", command);
+
+				Some(Ok(Value::Null))
+			},
 		},
 
 		Fallback: None,

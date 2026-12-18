@@ -4,13 +4,13 @@
 //!
 //! Bridges SCM-viewlet requests from Sky to the SCM provider registry via
 //! seventeen wire-bound commands: `CheckoutSCMBranch`,
-//! `DiscoverSCMRepositories`, `ExecuteSCMCommand`, `GetAllSourceControlManagementState`,
-//! `GetSCMBranches`, `GetSCMBlame`, `GetSCMChangedFiles`, `GetSCMCommitHistory`,
-//! `GetSCMConflicts`, `GetSCMLfsFiles`, `GetSCMRepositoryStatus`,
-//! `GetSCMResourceChanges`, `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`,
-//! `RepositoryCwd` and `StageSCMResource`; subprocess commands resolve their
-//! working directory through `RepositoryCwd` and surface git's stderr verbatim
-//! on non-zero exit.
+//! `DiscoverSCMRepositories`, `ExecuteSCMCommand`,
+//! `GetAllSourceControlManagementState`, `GetSCMBranches`, `GetSCMBlame`,
+//! `GetSCMChangedFiles`, `GetSCMCommitHistory`, `GetSCMConflicts`,
+//! `GetSCMLfsFiles`, `GetSCMRepositoryStatus`, `GetSCMResourceChanges`,
+//! `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`, `RepositoryCwd` and
+//! `StageSCMResource`; subprocess commands resolve their working directory
+//! through `RepositoryCwd` and surface git's stderr verbatim on non-zero exit.
 //!
 //! ## What it refuses
 //!

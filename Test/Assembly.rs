@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Tests for `Mountain::Assembly` (the Mountain Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph` must
-//! fold and validate, and the declaration must pass `Check` with every material
-//! carrying an address.
+//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
+//! must fold and validate, and the declaration must pass `Check` with every
+//! material carrying an address.
 //!
 //! ## What it refuses
 //!

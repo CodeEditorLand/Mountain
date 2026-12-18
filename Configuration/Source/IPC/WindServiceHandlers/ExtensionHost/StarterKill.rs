@@ -44,11 +44,18 @@ pub async fn Fn(
 
 	CocoonManagement::HardKillCocoon().await;
 
-	match CocoonManagement::InitializeCocoon(&ApplicationHandle, &RunTime.Environment).await {
+	match CocoonManagement::InitializeCocoon(
+		&ApplicationHandle,
+		&RunTime.Environment,
+	)
+	.await
+	{
 		Ok(_) => Ok(Value::Null),
 
-		Err(Error) => Err(format!(
-			"extensionHostStarter:kill: Cocoon did not relaunch: {Error:?}"
-		)),
+		Err(Error) => {
+			Err(format!(
+				"extensionHostStarter:kill: Cocoon did not relaunch: {Error:?}"
+			))
+		},
 	}
 }

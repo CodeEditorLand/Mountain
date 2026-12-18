@@ -395,9 +395,7 @@ impl TauriIPCServer {
 		let operation = Message.channel.replace("mountain_", "");
 
 		// Validate permission
-		self.permission_manager
-			.ValidatePermission(&operation, &context)
-			.await
+		self.permission_manager.ValidatePermission(&operation, &context).await
 	}
 
 	/// Advanced: Create security context from Message
@@ -1117,7 +1115,10 @@ impl PermissionManager {
 						.iter()
 						.map(|p| p.to_string())
 						.collect(),
-					description:format!("{} role with standard permissions", name),
+					description:format!(
+						"{} role with standard permissions",
+						name
+					),
 				},
 			);
 		}
@@ -1138,7 +1139,8 @@ impl PermissionManager {
 	async fn GetRequiredPermissions(&self, operation:&str) -> Vec<String> {
 		// Define operation-to-permission mapping
 		match operation {
-			Store::Vocabulary::IPC::File_Write | Store::Vocabulary::IPC::File_Delete => {
+			Store::Vocabulary::IPC::File_Write
+			| Store::Vocabulary::IPC::File_Delete => {
 				vec!["file.write".to_string()]
 			},
 

@@ -38,7 +38,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		}
 	}
 
-	let (PushExit, _, PushStderr) = RunGit(&OperationID, &Args, Some(&RepoPath)).await?;
+	let (PushExit, _, PushStderr) =
+		RunGit(&OperationID, &Args, Some(&RepoPath)).await?;
 
 	if PushExit != 0 {
 		return Err(format!("git push failed: {}", PushStderr));

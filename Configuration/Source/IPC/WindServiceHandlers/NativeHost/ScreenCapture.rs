@@ -27,10 +27,8 @@ use serde_json::{Value, json};
 async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Target = std::env::temp_dir().join(format!(
-			"land-screenshot-{}.png",
-			std::process::id()
-		));
+		let Target = std::env::temp_dir()
+			.join(format!("land-screenshot-{}.png", std::process::id()));
 
 		Args.push(Target.to_string_lossy().to_string());
 
@@ -81,12 +79,8 @@ pub async fn Get_Screenshot(Arguments:&[Value]) -> Result<Value, String> {
 			Rect.get(Key).and_then(Value::as_f64).unwrap_or(0.0)
 		};
 
-		let (X, Y, Width, Height) = (
-			Number("x"),
-			Number("y"),
-			Number("width"),
-			Number("height"),
-		);
+		let (X, Y, Width, Height) =
+			(Number("x"), Number("y"), Number("width"), Number("height"));
 
 		if Width > 0.0 && Height > 0.0 {
 			Args.push("-R".into());

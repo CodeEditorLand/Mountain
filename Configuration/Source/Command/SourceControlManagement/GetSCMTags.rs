@@ -36,11 +36,7 @@ pub async fn GetSCMTags(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
-	dev_log!(
-		"commands",
-		"reading tags for provider: {}",
-		ProviderIdentifier
-	);
+	dev_log!("commands", "reading tags for provider: {}", ProviderIdentifier);
 
 	let Cwd = RepositoryCwd::Fn(State.inner())?;
 
@@ -48,7 +44,8 @@ pub async fn GetSCMTags(
 		"tag".into(),
 		"--list".into(),
 		"--sort=-creatordate".into(),
-		"--format=%(refname:short)%09%(objectname:short)%09%(creatordate:iso-strict)"
+		"--format=%(refname:short)%09%(objectname:short)%09%(creatordate:\
+		 iso-strict)"
 			.into(),
 	];
 

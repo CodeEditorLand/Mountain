@@ -15,10 +15,12 @@ use serde_json::{Value, json};
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	match arboard::Clipboard::new() {
-		Ok(mut Clipboard) => match Clipboard.get_text() {
-			Ok(Text) => Ok(json!(Text.into_bytes())),
+		Ok(mut Clipboard) => {
+			match Clipboard.get_text() {
+				Ok(Text) => Ok(json!(Text.into_bytes())),
 
-			Err(_) => Ok(json!([])),
+				Err(_) => Ok(json!([])),
+			}
 		},
 
 		Err(_) => Ok(json!([])),

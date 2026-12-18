@@ -15,24 +15,24 @@ use serde_json::{Value, json};
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	match arboard::Clipboard::new() {
-		Ok(mut Clipboard) => match Clipboard.get_image() {
-			Ok(Image) => {
-				let Png = super::ClipboardPng::Fn(
-					Image.width,
+		Ok(mut Clipboard) => {
+			match Clipboard.get_image() {
+				Ok(Image) => {
+					let Png = super::ClipboardPng::Fn(
+						Image.width,
+						Image.height,
+						&Image.bytes,
+					);
 
-					Image.height,
+					match Png.is_empty() {
+						true => Ok(json!([])),
 
-					&Image.bytes,
-				);
+						false => Ok(json!(Png)),
+					}
+				},
 
-				match Png.is_empty() {
-					true => Ok(json!([])),
-
-					false => Ok(json!(Png)),
-				}
-			},
-
-			Err(_) => Ok(json!([])),
+				Err(_) => Ok(json!([])),
+			}
 		},
 
 		Err(_) => Ok(json!([])),

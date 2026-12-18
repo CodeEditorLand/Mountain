@@ -356,8 +356,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						AppendTerminalOutput(TermIDForOutput, &Chunk);
 
 						let DataString =
-							String::from_utf8_lossy(&Chunk)
-								.to_string();
+							String::from_utf8_lossy(&Chunk).to_string();
 
 						// Auto-reply: scan the output chunk for any registered
 						// match strings and write the answer back
@@ -469,10 +468,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			};
 
 			let (ExitCode, ExitSignal) = match &ExitStatus {
-				Ok(Code) => (
-					Code.exit_code() as i64,
-					Code.signal().map(|Each| Each.to_string()),
-				),
+				Ok(Code) => {
+					(
+						Code.exit_code() as i64,
+						Code.signal().map(|Each| Each.to_string()),
+					)
+				},
 
 				Err(_) => (-1, None),
 			};

@@ -20,10 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use Common::{
-	Environment::Requires::Trait as _,
-	SourceControlManagement,
-};
+use Common::{Environment::Requires::Trait as _, SourceControlManagement};
 use serde_json::{Value, json};
 use tauri::Runtime;
 

@@ -36,17 +36,29 @@ pub async fn handle(
 ) -> Result<Value, String> {
 	match method {
 		// ── File System - direct tokio::fs ──
-		m if m.starts_with(Store::Vocabulary::IPC::File_Read) => HandleFileRead(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Read) => {
+			HandleFileRead(args).await
+		},
 
-		m if m.starts_with(Store::Vocabulary::IPC::File_Write) => HandleFileWrite(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Write) => {
+			HandleFileWrite(args).await
+		},
 
-		m if m.starts_with(Store::Vocabulary::IPC::File_Stat) => HandleFileStat(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Stat) => {
+			HandleFileStat(args).await
+		},
 
-		m if m.starts_with(Store::Vocabulary::IPC::File_Delete) => HandleFileDelete(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Delete) => {
+			HandleFileDelete(args).await
+		},
 
-		m if m.starts_with(Store::Vocabulary::IPC::File_Mkdir) => HandleFileMkdir(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Mkdir) => {
+			HandleFileMkdir(args).await
+		},
 
-		m if m.starts_with(Store::Vocabulary::IPC::File_Readdir) => HandleFileReaddir(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Readdir) => {
+			HandleFileReaddir(args).await
+		},
 
 		// ── Terminal - direct PTY ──
 		m if m.starts_with("terminal:") => {

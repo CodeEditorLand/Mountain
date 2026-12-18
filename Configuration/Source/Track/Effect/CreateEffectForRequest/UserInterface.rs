@@ -83,9 +83,9 @@ pub fn CreateEffect<R:Runtime>(
 				.into_iter()
 				.filter_map(|v| {
 					serde_json::from_value::<
-							Common::UserInterface::DTO::QuickPickItem::Struct,
-						>(v)
-						.ok()
+						Common::UserInterface::DTO::QuickPickItem::Struct,
+					>(v)
+					.ok()
 				})
 				.collect::<Vec<_>>();
 
@@ -94,13 +94,11 @@ pub fn CreateEffect<R:Runtime>(
 						match serde_json::from_value::<
 							Common::UserInterface::DTO::QuickPick::Struct,
 						>(V.clone())
-
 						{
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 QuickPick::Struct: {}",
 									e
@@ -127,13 +125,13 @@ pub fn CreateEffect<R:Runtime>(
 				let provider:Arc<dyn Provider::Trait> =
 					run_time.Environment.Require();
 
-				let options =
-					match Parameters.get(0) {
-						Some(Value::Object(obj)) => match serde_json::from_value::<
+				let options = match Parameters.get(0) {
+					Some(Value::Object(obj)) => {
+						match serde_json::from_value::<
 							Common::UserInterface::DTO::InputBox::Struct,
-						>(
-							Value::Object(obj.clone()),
-						) {
+						>(Value::Object(
+							obj.clone(),
+						)) {
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
@@ -145,10 +143,11 @@ pub fn CreateEffect<R:Runtime>(
 
 								Some(Common::UserInterface::DTO::InputBox::Struct::default())
 							},
-						},
+						}
+					},
 
-						_ => None,
-					};
+					_ => None,
+				};
 
 				M!(provider
 					.ShowInputBox(options)
@@ -167,14 +166,13 @@ pub fn CreateEffect<R:Runtime>(
 					Some(Value::Object(obj)) => {
 						match serde_json::from_value::<
 							Common::UserInterface::DTO::OpenDialog::Struct,
-						>(Value::Object(obj.clone()))
-
-						{
+						>(Value::Object(
+							obj.clone(),
+						)) {
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 OpenDialog::Struct: {}",
 									e
@@ -205,14 +203,13 @@ pub fn CreateEffect<R:Runtime>(
 					Some(Value::Object(obj)) => {
 						match serde_json::from_value::<
 							Common::UserInterface::DTO::SaveDialog::Struct,
-						>(Value::Object(obj.clone()))
-
-						{
+						>(Value::Object(
+							obj.clone(),
+						)) {
 							Ok(dto) => Some(dto),
 							Err(e) => {
 								dev_log!(
 									"ipc",
-
 									"warn: Failed to deserialize \
 									 SaveDialog::Struct: {}",
 									e

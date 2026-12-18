@@ -123,8 +123,12 @@ fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 	let mut At = 8usize;
 
 	while At + 12 <= Png.len() {
-		let Length =
-			u32::from_be_bytes([Png[At], Png[At + 1], Png[At + 2], Png[At + 3]]) as usize;
+		let Length = u32::from_be_bytes([
+			Png[At],
+			Png[At + 1],
+			Png[At + 2],
+			Png[At + 3],
+		]) as usize;
 
 		let Kind = [Png[At + 4], Png[At + 5], Png[At + 6], Png[At + 7]];
 
@@ -136,11 +140,7 @@ fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 			return None;
 		}
 
-		Out.push(Chunk_View {
-			Kind,
-
-			Data:Png[Start..End].to_vec(),
-		});
+		Out.push(Chunk_View { Kind, Data:Png[Start..End].to_vec() });
 
 		At = End + 4;
 	}
@@ -259,7 +259,8 @@ pub fn Decode(Png:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 			let Up = Previous[X];
 
-			let Upper_Left = if X >= Channels { Previous[X - Channels] } else { 0 };
+			let Upper_Left =
+				if X >= Channels { Previous[X - Channels] } else { 0 };
 
 			Current[X] = match Filter {
 				0 => Source[X],
@@ -269,9 +270,8 @@ pub fn Decode(Png:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 				2 => Source[X].wrapping_add(Up),
 
 				3 => {
-					Source[X].wrapping_add(
-						(((Left as u16) + (Up as u16)) / 2) as u8,
-					)
+					Source[X]
+						.wrapping_add((((Left as u16) + (Up as u16)) / 2) as u8)
 				},
 
 				4 => Source[X].wrapping_add(Paeth(Left, Up, Upper_Left)),

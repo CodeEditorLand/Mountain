@@ -15,9 +15,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing source or destination, a non-http(s) source, a failed fetch or
-//!   a failed write: an error string naming the step, never a claimed
-//!   download.
+//! - A missing source or destination, a non-http(s) source, a failed fetch or a
+//!   failed write: an error string naming the step, never a claimed download.
 
 use serde_json::Value;
 
@@ -30,10 +29,12 @@ fn Target_Path(Value:&Value) -> Option<std::path::PathBuf> {
 	};
 
 	match url::Url::parse(&Raw) {
-		Ok(Parsed) if Parsed.scheme() == "file" => Parsed
-			.to_file_path()
-			.ok()
-			.or_else(|| Some(std::path::PathBuf::from(Parsed.path()))),
+		Ok(Parsed) if Parsed.scheme() == "file" => {
+			Parsed
+				.to_file_path()
+				.ok()
+				.or_else(|| Some(std::path::PathBuf::from(Parsed.path())))
+		},
 
 		_ => Some(std::path::PathBuf::from(Raw)),
 	}
@@ -54,7 +55,12 @@ pub(crate) async fn route(
 			match Each {
 				Value::String(Text) => Some(Text.clone()),
 
-				Other => Other.get("external").and_then(Value::as_str).map(str::to_string),
+				Other => {
+					Other
+						.get("external")
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				},
 			}
 		})
 		.unwrap_or_default();
@@ -96,33 +102,38 @@ pub(crate) async fn route(
 		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
 		.build()
 	{
-		Ok(Client) => match Client.get(&From).send().await {
-			Ok(Response) => {
-				match Response.status().is_success() {
-					true => match Response.bytes().await {
-						Ok(Bytes) => Bytes,
+		Ok(Client) => {
+			match Client.get(&From).send().await {
+				Ok(Response) => {
+					match Response.status().is_success() {
+						true => {
+							match Response.bytes().await {
+								Ok(Bytes) => Bytes,
 
-						Err(Error) => {
+								Err(Error) => {
+									return Some(Err(format!(
+										"download:download: body unreadable: \
+										 {Error}"
+									)));
+								},
+							}
+						},
+
+						false => {
 							return Some(Err(format!(
-								"download:download: body unreadable: {Error}"
+								"download:download: source answered {}",
+								Response.status()
 							)));
 						},
-					},
+					}
+				},
 
-					false => {
-						return Some(Err(format!(
-							"download:download: source answered {}",
-							Response.status()
-						)));
-					},
-				}
-			},
-
-			Err(Error) => {
-				return Some(Err(format!(
-					"download:download: request failed: {Error}"
-				)));
-			},
+				Err(Error) => {
+					return Some(Err(format!(
+						"download:download: request failed: {Error}"
+					)));
+				},
+			}
 		},
 
 		Err(Error) => {
@@ -135,9 +146,11 @@ pub(crate) async fn route(
 	match tokio::fs::write(&Target, &Bytes).await {
 		Ok(_) => Some(Ok(Value::Null)),
 
-		Err(Error) => Some(Err(format!(
-			"download:download: writing {} failed: {Error}",
-			Target.display()
-		))),
+		Err(Error) => {
+			Some(Err(format!(
+				"download:download: writing {} failed: {Error}",
+				Target.display()
+			)))
+		},
 	}
 }

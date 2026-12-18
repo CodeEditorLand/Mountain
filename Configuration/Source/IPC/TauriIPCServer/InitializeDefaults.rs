@@ -13,6 +13,4 @@
 
 use super::PermissionManager;
 
-pub(crate) async fn Fn(Manager:&PermissionManager) {
-	Manager.Seed_Defaults();
-}
+pub(crate) async fn Fn(Manager:&PermissionManager) { Manager.Seed_Defaults(); }

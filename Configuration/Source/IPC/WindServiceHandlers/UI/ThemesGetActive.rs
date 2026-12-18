@@ -19,10 +19,7 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	use Common::Configuration::{
-		DTO::Overrides::Struct,
-		Provider::Trait as _,
-	};
+	use Common::Configuration::{DTO::Overrides::Struct, Provider::Trait as _};
 
 	let ThemeID = M!(RunTime
 		.Environment

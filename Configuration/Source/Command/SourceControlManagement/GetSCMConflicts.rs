@@ -58,7 +58,8 @@ pub async fn GetSCMConflicts(
 		});
 	}
 
-	// One entry per (stage, path): `<mode> <sha> <stage>\t<path>`, NUL-separated.
+	// One entry per (stage, path): `<mode> <sha> <stage>\t<path>`,
+	// NUL-separated.
 	let mut Rows:Vec<(String, u8)> = Vec::new();
 
 	for Entry in Stdout.split('\0') {

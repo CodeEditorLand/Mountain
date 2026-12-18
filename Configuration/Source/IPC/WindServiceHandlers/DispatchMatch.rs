@@ -81,6 +81,7 @@ use FileSystem::{
 		FileReadNative::Fn as FileReadNative,
 		FileReaddirNative::Fn as FileReaddirNative,
 		FileRealpath::Fn as FileRealpath,
+		FileRenameAtomic::Fn as FileRenameAtomic,
 		FileRenameNative::Fn as FileRenameNative,
 		FileStatNative::Fn as FileStatNative,
 		FileUnwatch::Fn as FileUnwatch,
@@ -362,7 +363,10 @@ static RouteTiers:std::sync::LazyLock<
 /// shell export (`export TierStorage=Node`) flips routing without a
 /// rebuild. Unrecognised values resolve to Mountain - the safe default
 /// is the native Rust path.
-fn ResolveRouteTier(BakedConst:&'static str, EnvironmentKey:&'static str) -> RouteTier {
+fn ResolveRouteTier(
+	BakedConst:&'static str,
+	EnvironmentKey:&'static str,
+) -> RouteTier {
 	if let Some(Cached) = RouteTiers.read().get(EnvironmentKey) {
 		return *Cached;
 	}
@@ -384,7 +388,10 @@ fn ResolveRouteTier(BakedConst:&'static str, EnvironmentKey:&'static str) -> Rou
 }
 
 #[inline]
-fn TierRoutesToNode(BakedConst:&'static str, EnvironmentKey:&'static str) -> bool {
+fn TierRoutesToNode(
+	BakedConst:&'static str,
+	EnvironmentKey:&'static str,
+) -> bool {
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
@@ -1129,9 +1136,52 @@ pub async fn mountain_ipc_invoke(
 			| Store::Vocabulary::IPC::Logger_Deregister_Logger
 			| Store::Vocabulary::IPC::Logger_Set_Visibility => Ok(Value::Null),
 
-			// `logger:getLevel` - VS Code expects a numeric LogLevel enum.
-			// Mapping: Trace=0, Debug=1, Info=2, Warning=3, Error=4, Critical=5
-			Store::Vocabulary::IPC::Logger_Get_Level => Ok(json!(log::max_level() as u32)),
+			// `logger:getLevel` - VS Code expects its LogLevel enum:
+			// Off=0, Trace=1, Debug=2, Info=3, Warning=4, Error=5 (the
+			// `log` crate's LevelFilter numbering is different, so map).
+			Store::Vocabulary::IPC::Logger_Get_Level => {
+				let Level = match log::max_level() {
+					log::LevelFilter::Off => 0,
+
+					log::LevelFilter::Trace => 1,
+
+					log::LevelFilter::Debug => 2,
+
+					log::LevelFilter::Info => 3,
+
+					log::LevelFilter::Warn => 4,
+
+					log::LevelFilter::Error => 5,
+				};
+
+				Ok(json!(Level))
+			},
+
+			// `logger:setLogLevel(level)` - apply the workbench's LogLevel
+			// enum to the runtime log filter.
+			"logger:setLogLevel" => {
+				let Level = Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
+
+				let Filter = match Level {
+					0 => log::LevelFilter::Off,
+
+					1 => log::LevelFilter::Trace,
+
+					2 => log::LevelFilter::Debug,
+
+					3 => log::LevelFilter::Info,
+
+					4 => log::LevelFilter::Warn,
+
+					5 => log::LevelFilter::Error,
+
+					_ => log::LevelFilter::Info,
+				};
+
+				log::set_max_level(Filter);
+
+				Ok(Value::Null)
+			},
 
 			// Return an empty array so the VS Code Output view can
 			// iterate the result without crashing on null.
@@ -1177,6 +1227,10 @@ pub async fn mountain_ipc_invoke(
 			Store::Vocabulary::IPC::File_Copy => FileCloneNative(Arguments).await,
 
 			Store::Vocabulary::IPC::File_Move | Store::Vocabulary::IPC::File_Rename => FileRenameNative(Arguments).await,
+
+			// `file:renameFileAtomic` - overwrite-aware atomic rename used by
+			// the workbench's disk file-system provider client.
+			"file:renameFileAtomic" => FileRenameAtomic(Arguments).await,
 
 			Store::Vocabulary::IPC::File_Mkdir => FileMkdirNative(Arguments).await,
 
@@ -2100,6 +2154,10 @@ pub async fn mountain_ipc_invoke(
 			Store::Vocabulary::IPC::Update_Apply_Update => UpdateApplyUpdate().await,
 
 			Store::Vocabulary::IPC::Update_Quit_And_Install => UpdateQuitAndInstall().await,
+
+			"update:_applySpecificUpdate"
+			| "update:setEarlyStagingDefault"
+			| "update:setInternalOrg" => Ok(Value::Null),
 
 			// =====================================================================
 			// Menubar

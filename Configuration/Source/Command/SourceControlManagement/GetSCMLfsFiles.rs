@@ -56,11 +56,13 @@ pub async fn GetSCMLfsFiles(
 		return match Missing {
 			true => Ok(json!({ "available": false, "files": [] })),
 
-			false => Err(if Stderr.trim().is_empty() {
-				format!("git lfs ls-files exited with code {}", ExitCode)
-			} else {
-				Stderr.trim().to_string()
-			}),
+			false => {
+				Err(if Stderr.trim().is_empty() {
+					format!("git lfs ls-files exited with code {}", ExitCode)
+				} else {
+					Stderr.trim().to_string()
+				})
+			},
 		};
 	}
 
@@ -88,11 +90,13 @@ pub async fn GetSCMLfsFiles(
 			match Path.is_empty() {
 				true => None,
 
-				false => Some(json!({
-					"oid": Oid,
-					"path": Path,
-					"downloaded": Downloaded,
-				})),
+				false => {
+					Some(json!({
+						"oid": Oid,
+						"path": Path,
+						"downloaded": Downloaded,
+					}))
+				},
 			}
 		})
 		.collect();

@@ -26,11 +26,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use Common::{
-	Debug,
-	Debug::Trait as _,
-	Environment::Requires::Trait as _,
-};
+use Common::{Debug, Debug::Trait as _, Environment::Requires::Trait as _};
 use serde_json::{Value, json};
 use tauri::{Emitter, Runtime};
 use url::Url;

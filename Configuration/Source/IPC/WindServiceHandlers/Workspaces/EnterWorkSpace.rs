@@ -33,7 +33,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	dev_log!("workspaces", "{}", Store::Vocabulary::IPC::Workspaces_Enter_Workspace);
+	dev_log!(
+		"workspaces",
+		"{}",
+		Store::Vocabulary::IPC::Workspaces_Enter_Workspace
+	);
 
 	let RawArg = M!(Arguments |> First |> Clone |> Default);
 

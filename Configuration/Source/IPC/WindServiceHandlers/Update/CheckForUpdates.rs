@@ -31,29 +31,35 @@ pub async fn Fn() -> Result<Value, String> {
 				.to_string();
 
 			match Compare_Version(&Tag, &Current) {
-				Ordering::Greater => Ok(json!({
-					"type": "available for download",
-					"update": {
-						"version": Tag,
-						"productVersion": Tag.trim_start_matches('v'),
-						"url": Release.get("url").cloned().unwrap_or(Value::Null),
-						"timestamp": Release.get("publishedAt").cloned().unwrap_or(Value::Null),
-					},
-					"canInstall": true,
-				})),
+				Ordering::Greater => {
+					Ok(json!({
+						"type": "available for download",
+						"update": {
+							"version": Tag,
+							"productVersion": Tag.trim_start_matches('v'),
+							"url": Release.get("url").cloned().unwrap_or(Value::Null),
+							"timestamp": Release.get("publishedAt").cloned().unwrap_or(Value::Null),
+						},
+						"canInstall": true,
+					}))
+				},
 
-				_ => Ok(json!({
-					"type": "idle",
-					"updateType": 1,
-					"notAvailable": true,
-				})),
+				_ => {
+					Ok(json!({
+						"type": "idle",
+						"updateType": 1,
+						"notAvailable": true,
+					}))
+				},
 			}
 		},
 
-		Err(Why) => Ok(json!({
-			"type": "idle",
-			"updateType": 1,
-			"error": Why,
-		})),
+		Err(Why) => {
+			Ok(json!({
+				"type": "idle",
+				"updateType": 1,
+				"error": Why,
+			}))
+		},
 	}
 }

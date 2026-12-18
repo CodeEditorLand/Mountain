@@ -125,25 +125,24 @@ fn AppendToChannel_With<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Mutated =
-		Channels.update(ChannelIdentifier, |_, ChannelState| {
-			// Enforce total buffer size limit of 10MB per channel to
-			// prevent unbounded memory growth from excessive output
-			// accumulation.
-			const MaxBufferSize:usize = 10 * 1_048_576;
+	let Mutated = Channels.update(ChannelIdentifier, |_, ChannelState| {
+		// Enforce total buffer size limit of 10MB per channel to
+		// prevent unbounded memory growth from excessive output
+		// accumulation.
+		const MaxBufferSize:usize = 10 * 1_048_576;
 
-			if ChannelState.Buffer.len() + Value.len() > MaxBufferSize {
-				// Trim from beginning to make room for new content.
-				// Keep 1MB headroom to avoid frequent reallocation.
-				let TrimSize:usize = Value.len() + 1_048_576;
+		if ChannelState.Buffer.len() + Value.len() > MaxBufferSize {
+			// Trim from beginning to make room for new content.
+			// Keep 1MB headroom to avoid frequent reallocation.
+			let TrimSize:usize = Value.len() + 1_048_576;
 
-				if ChannelState.Buffer.len() > TrimSize {
-					let _ = ChannelState.Buffer.drain(..TrimSize);
-				}
+			if ChannelState.Buffer.len() > TrimSize {
+				let _ = ChannelState.Buffer.drain(..TrimSize);
 			}
+		}
 
-			ChannelState.Buffer.push_str(Value);
-		});
+		ChannelState.Buffer.push_str(Value);
+	});
 
 	match Mutated {
 		Some(()) => {

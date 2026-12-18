@@ -63,7 +63,8 @@ type DedupKey = (PathBuf, bool, Option<String>);
 pub struct WatcherState {
 	pub Entries:Arc<BBTreeMap<String, WatcherEntry>>,
 
-	pub EventSender:TokioMPSC::Sender<Common::FileSystem::Watcher::Event::Struct>,
+	pub EventSender:
+		TokioMPSC::Sender<Common::FileSystem::Watcher::Event::Struct>,
 
 	/// Maps `(root, recursive, pattern)` to the primary handle that owns
 	/// the live OS watcher. Subsequent registrations matching the same

@@ -61,8 +61,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:Option<String>,
-	) -> Result<Vec<serde_json::Value>, Common::Error::Common::Enum>
-	{
+	) -> Result<Vec<serde_json::Value>, Common::Error::Common::Enum> {
 		DataAccess::GetChildren(self, view_identifier, element_handle).await
 	}
 
