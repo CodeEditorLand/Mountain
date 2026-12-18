@@ -123,19 +123,17 @@ impl MessageCompressor {
 
 		Messages:Vec<TauriIPCMessage>,
 	) -> Result<Vec<u8>, String> {
-		let SerializedMessages = serde_json::to_vec(&Messages)
-			.map_err(|e| format!("Failed to serialize messages: {}", e))?;
+		let SerializedMessages = M!(serde_json::to_vec(&Messages)
+			|> Context("Failed to serialize messages"))?;
 
 		let mut encoder =
 			GzEncoder::new(Vec::new(), Compression::new(self.CompressionLevel));
 
-		encoder
+		M!(encoder
 			.write_all(&SerializedMessages)
-			.map_err(|e| format!("Failed to compress messages: {}", e))?;
+			|> Context("Failed to compress messages"))?;
 
-		encoder
-			.finish()
-			.map_err(|e| format!("Failed to finish compression: {}", e))
+		M!(encoder.finish() |> Context("Failed to finish compression"))
 	}
 
 	/// Decompress messages from compressed data
@@ -148,12 +146,12 @@ impl MessageCompressor {
 
 		let mut DecompressedData = Vec::new();
 
-		decoder
+		M!(decoder
 			.read_to_end(&mut DecompressedData)
-			.map_err(|e| format!("Failed to decompress data: {}", e))?;
+			|> Context("Failed to decompress data"))?;
 
-		serde_json::from_slice(&DecompressedData)
-			.map_err(|e| format!("Failed to deserialize messages: {}", e))
+		M!(serde_json::from_slice(&DecompressedData)
+			|> Context("Failed to deserialize messages"))
 	}
 
 	/// Check if messages should be batched for compression
@@ -190,17 +188,15 @@ impl TauriIPCServer {
 
 		// Set up connection status
 		{
-			let mut is_connected = self.is_connected.lock().map_err(|e| {
-				format!("Failed to lock connection status: {}", e)
-			})?;
+			let mut is_connected = M!(self.is_connected.lock()
+				|> Context("Failed to lock connection status"))?;
 
 			*is_connected = true;
 		}
 
 		// Notify Wind that Mountain is ready
-		self.SendConnectionStatus(true)
-			.await
-			.map_err(|e| format!("Failed to send connection status: {}", e))?;
+		M!(self.SendConnectionStatus(true).await
+			|> Context("Failed to send connection status"))?;
 
 		dev_log!("ipc", "[TauriIPCServer] IPC Server initialized successfully");
 
@@ -321,9 +317,8 @@ impl TauriIPCServer {
 	async fn SendConnectionStatus(&self, connected:bool) -> Result<(), String> {
 		let status = ConnectionStatus { connected };
 
-		self.app_handle
-			.emit("vscode-ipc-status", status)
-			.map_err(|e| format!("Failed to emit connection status: {}", e))?;
+		M!(self.app_handle.emit("vscode-ipc-status", status)
+			|> Context("Failed to emit connection status"))?;
 
 		dev_log!(
 			"ipc",
@@ -340,9 +335,8 @@ impl TauriIPCServer {
 
 		Message:&TauriIPCMessage,
 	) -> Result<(), String> {
-		self.app_handle
-			.emit("vscode-ipc-Message", Message)
-			.map_err(|e| format!("Failed to emit Message: {}", e))?;
+		M!(self.app_handle.emit("vscode-ipc-Message", Message)
+			|> Context("Failed to emit Message"))?;
 
 		dev_log!(
 			"ipc",
@@ -358,20 +352,16 @@ impl TauriIPCServer {
 
 	/// Get connection status
 	pub fn GetConnectionStatus(&self) -> Result<bool, String> {
-		let guard = self
-			.is_connected
-			.lock()
-			.map_err(|e| format!("Failed to get connection status: {}", e))?;
+		let guard = M!(self.is_connected.lock()
+			|> Context("Failed to get connection status"))?;
 
 		Ok(*guard)
 	}
 
 	/// Get queued Message count
 	pub fn GetQueueSize(&self) -> Result<usize, String> {
-		let guard = self
-			.message_queue
-			.lock()
-			.map_err(|e| format!("Failed to get queue size: {}", e))?;
+		let guard = M!(self.message_queue.lock()
+			|> Context("Failed to get queue size"))?;
 
 		Ok(guard.len())
 	}
