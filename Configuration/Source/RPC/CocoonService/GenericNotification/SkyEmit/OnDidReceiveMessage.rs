@@ -12,7 +12,7 @@
 
 use serde_json::{Value, json};
 use tauri::Emitter;
-use CommonLibrary::IPC::SkyEvent;
+use Common::IPC::SkyEvent;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 

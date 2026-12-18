@@ -11,7 +11,7 @@
 //!   …"`; cancellation returns an empty response.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::Registry::Trait as _;
+use Common::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{
 	ProvideCallHierarchyRequest,
 	ProvideCallHierarchyResponse,

@@ -12,7 +12,7 @@
 
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};
+use Common::UserInterface::{Provider, Provider::Trait as _};
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -24,7 +24,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::OpenDialog;
+	use Common::UserInterface::DTO::OpenDialog;
 
 	let Title = M!(
 		Params
@@ -35,7 +35,7 @@ pub async fn Fn(
 	);
 
 	let Options = OpenDialog::Struct {
-		Base:CommonLibrary::UserInterface::DTO::Dialog::Struct {
+		Base:Common::UserInterface::DTO::Dialog::Struct {
 			Title,
 			..Default::default()
 		},

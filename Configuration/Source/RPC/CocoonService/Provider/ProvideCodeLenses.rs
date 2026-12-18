@@ -12,7 +12,7 @@
 //!   empty response.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::Registry::Trait as _;
+use Common::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{ProvideCodeLensesRequest, ProvideCodeLensesResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

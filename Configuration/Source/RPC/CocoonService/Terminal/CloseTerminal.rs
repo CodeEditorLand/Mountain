@@ -10,7 +10,7 @@
 //! - Dispose failures: logged as a warning and returned as `Status::internal`
 //!   with `"close_terminal: …"`.
 use tonic::{Response, Status};
-use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
+use Common::{Terminal, Terminal::Provider::Trait as _};
 use ::Vine::Generated::{CloseTerminalRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

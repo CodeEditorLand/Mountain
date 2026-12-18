@@ -14,7 +14,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::Registry::Trait as _;
+use Common::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{
 	Location,
 	Position,
@@ -44,7 +44,7 @@ pub async fn Fn(
 
 	let Position_ = Request.position.as_ref();
 
-	let PositionDTO_ = CommonLibrary::LanguageFeature::DTO::Position::Struct {
+	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
 		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 
 		Column:Position_.map(|P| P.character).unwrap_or(0),

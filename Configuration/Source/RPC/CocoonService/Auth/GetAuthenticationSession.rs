@@ -13,7 +13,7 @@
 //!
 //! - No registered provider, a `null` reply or a Cocoon error: the default
 //!   empty response ("no session available").
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};
 use ::Vine::Generated::{

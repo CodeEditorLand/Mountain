@@ -13,7 +13,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 use tokio::time::sleep;
 
 use crate::{

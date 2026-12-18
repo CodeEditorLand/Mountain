@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
-use CommonLibrary::IPC::SkyEvent;
+use Common::IPC::SkyEvent;
 
 use crate::dev_log;
 

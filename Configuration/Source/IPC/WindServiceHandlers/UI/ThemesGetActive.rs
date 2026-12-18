@@ -13,13 +13,13 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Configuration::DTO::Overrides;
+use Common::Configuration::DTO::Overrides;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	use CommonLibrary::Configuration::{
+	use Common::Configuration::{
 		DTO::Overrides::Struct,
 		Provider::Trait as _,
 	};

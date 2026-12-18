@@ -18,7 +18,7 @@ use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::SourceControlManagement::DTO::Group;
+use Common::SourceControlManagement::DTO::Group;
 
 use crate::{
 	ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO,
@@ -589,7 +589,7 @@ mod Test {
 	use bbtree::BBTreeMap;
 	use parking_lot::Mutex;
 	use serde_json::json;
-	use CommonLibrary::SourceControlManagement::DTO::Group;
+	use Common::SourceControlManagement::DTO::Group;
 
 	use super::{ReplaySCMGroups, ReplayTerminals};
 	use crate::ApplicationState::DTO::TerminalStateDTO::TerminalStateDTO;

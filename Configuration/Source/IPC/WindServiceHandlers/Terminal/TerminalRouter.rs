@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	Storage,
 	Storage::Provider::Trait as _,
@@ -357,7 +357,7 @@ pub(crate) async fn route(
 			// Property enum: 0=Cwd, 1=ProcessID, 2=Title, 3=OverrideName,
 			// 4=ResolvedShellLaunchConfig, 5=ShellType
 			Store::Vocabulary::IPC::Local_Pty_Refresh_Property => {
-				use CommonLibrary::{
+				use Common::{
 					Environment::Requires::Trait as _,
 					Terminal,
 					Terminal::Provider::Trait as _,
@@ -413,7 +413,7 @@ pub(crate) async fn route(
 			// forwarded to Sky so the xterm tab label updates live.
 			// ShellType is stored for later `refreshProperty` lookups.
 			Store::Vocabulary::IPC::Local_Pty_Update_Property => {
-				use CommonLibrary::IPC::SkyEvent;
+				use Common::IPC::SkyEvent;
 
 				let TermID = ArgU64(&Arguments, 0);
 

@@ -9,7 +9,7 @@
 //! - Provider failures: logged as a warning and returned as `Status::internal`
 //!   with `"delete_secret: …"`.
 use tonic::{Response, Status};
-use CommonLibrary::{Secret, Secret::Provider::Trait as _};
+use Common::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::{DeleteSecretRequest, Empty};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

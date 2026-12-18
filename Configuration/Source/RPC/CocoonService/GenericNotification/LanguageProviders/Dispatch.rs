@@ -8,7 +8,7 @@
 //! ## What it refuses
 //!
 //! - An unrecognised method: returns `false` without registering.
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;

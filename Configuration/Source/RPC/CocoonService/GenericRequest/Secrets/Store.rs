@@ -11,7 +11,7 @@
 
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::{Secret, Secret::Provider::Trait as _};
+use Common::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -10,7 +10,7 @@
 //! - A missing key returns an empty string; provider failures are logged as
 //!   warnings and returned as `Status::internal` with `"get_secret: …"`.
 use tonic::{Response, Status};
-use CommonLibrary::{Secret, Secret::Provider::Trait as _};
+use Common::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::{GetSecretRequest, GetSecretResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

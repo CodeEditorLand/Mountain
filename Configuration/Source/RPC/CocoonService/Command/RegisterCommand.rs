@@ -9,7 +9,7 @@
 //! ## What it refuses
 //!
 //! - Registration failures: logged as warnings; the response is still `Empty`.
-use CommonLibrary::Command::{Executor, Executor::Trait as _};
+use Common::Command::{Executor, Executor::Trait as _};
 use tonic::{Response, Status};
 use ::Vine::Generated::{Empty, RegisterCommandRequest};
 

@@ -9,7 +9,7 @@
 //!
 //! - Nothing locally: emission errors are ignored and `null` returned.
 
-use CommonLibrary::IPC::SkyEvent;
+use Common::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 

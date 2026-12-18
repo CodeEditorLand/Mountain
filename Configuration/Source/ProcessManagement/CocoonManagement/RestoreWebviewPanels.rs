@@ -22,7 +22,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	// Now that extensions are activated and their serializers are
 	// re-registered, ask Cocoon to deserialize each entry. Failures are
 	// per-panel - one broken serializer doesn't block the others.
-	use CommonLibrary::{Storage, Storage::Provider::Trait as _};
+	use Common::{Storage, Storage::Provider::Trait as _};
 
 	const PanelStateKey:&str = "__webview_panel_state__";
 

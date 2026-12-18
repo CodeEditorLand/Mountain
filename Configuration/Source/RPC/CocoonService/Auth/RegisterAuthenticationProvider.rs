@@ -12,7 +12,7 @@
 //! - Nothing locally: always replies `Empty`.
 use serde_json::json;
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterAuthenticationProviderRequest};
 
 use crate::{

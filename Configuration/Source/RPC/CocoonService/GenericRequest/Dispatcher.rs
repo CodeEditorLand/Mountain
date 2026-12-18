@@ -19,7 +19,7 @@ use once_cell::sync::Lazy;
 use serde_json::json;
 use tonic::{Request, Response, Status};
 use url::Url;
-use CommonLibrary::{
+use Common::{
 	LanguageFeature::{DTO::Position, Registry::Trait as _},
 	UserInterface::DTO::Severity,
 };
@@ -367,7 +367,7 @@ pub async fn Fn(
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
 		// walks, and producing properly-constructed `Url` results.
 		Route::FindFiles => {
-			use CommonLibrary::{Workspace, Workspace::Provider::Trait as _};
+			use Common::{Workspace, Workspace::Provider::Trait as _};
 
 			let Include = M!(Alias_Valued(
 				Params,
@@ -419,7 +419,7 @@ pub async fn Fn(
 		},
 
 		Route::FindTextInFiles => {
-			use CommonLibrary::{Search, Search::Trait as _};
+			use Common::{Search, Search::Trait as _};
 
 			// VS Code's `workspace.findTextInFiles` takes a
 			// `TextSearchQuery` in field `pattern` (or passed flat

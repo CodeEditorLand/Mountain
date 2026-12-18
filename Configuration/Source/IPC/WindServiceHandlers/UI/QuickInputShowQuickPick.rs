@@ -23,7 +23,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::UserInterface::{
+	use Common::UserInterface::{
 		DTO::{QuickPick, QuickPickItem},
 		Provider::Trait as _,
 	};

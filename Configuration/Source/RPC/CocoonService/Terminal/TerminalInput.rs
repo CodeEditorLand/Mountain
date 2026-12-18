@@ -9,7 +9,7 @@
 //! - Send failures: logged as a warning and returned as `Status::not_found`
 //!   with `"terminal_input: …"`.
 use tonic::{Response, Status};
-use CommonLibrary::{Terminal, Terminal::Provider::Trait as _};
+use Common::{Terminal, Terminal::Provider::Trait as _};
 use ::Vine::Generated::{Empty, TerminalInputRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

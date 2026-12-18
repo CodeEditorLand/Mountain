@@ -9,7 +9,7 @@
 //! - Provider failures: logged as a warning and returned as `Status::internal`
 //!   with `"store_secret: …"`.
 use tonic::{Response, Status};
-use CommonLibrary::{Secret, Secret::Provider::Trait as _};
+use Common::{Secret, Secret::Provider::Trait as _};
 use ::Vine::Generated::{Empty, StoreSecretRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

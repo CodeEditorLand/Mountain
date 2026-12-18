@@ -13,7 +13,7 @@
 //!   an empty markdown response.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::Registry::Trait as _;
+use Common::LanguageFeature::Registry::Trait as _;
 use ::Vine::Generated::{
 	Position,
 	ProvideHoverRequest,
@@ -48,7 +48,7 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = CommonLibrary::LanguageFeature::DTO::Position::Struct {
+	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
 		LineNumber:Line,
 
 		Column:Character,

@@ -15,18 +15,18 @@ use Echo::Task::Priority::Enum as EchoPriority;
 pub fn Fn(Command:&str) -> EchoPriority {
 	use std::str::FromStr;
 
-	match CommonLibrary::IPC::Channel::Enum::from_str(Command) {
+	match Common::IPC::Channel::Enum::from_str(Command) {
 		Ok(Channel) => {
 			match Channel.Priority() {
-				CommonLibrary::IPC::Channel::Priority::Enum::High => {
+				Common::IPC::Channel::Priority::Enum::High => {
 					EchoPriority::High
 				},
 
-				CommonLibrary::IPC::Channel::Priority::Enum::Normal => {
+				Common::IPC::Channel::Priority::Enum::Normal => {
 					EchoPriority::Normal
 				},
 
-				CommonLibrary::IPC::Channel::Priority::Enum::Low => {
+				Common::IPC::Channel::Priority::Enum::Low => {
 					EchoPriority::Low
 				},
 			}

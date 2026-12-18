@@ -9,7 +9,7 @@
 //!
 //! - Nothing locally: always replies `Empty`.
 use tonic::{Response, Status};
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 use ::Vine::Generated::{Empty, RegisterProviderRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

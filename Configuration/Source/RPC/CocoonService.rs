@@ -61,7 +61,7 @@ use std::{
 
 use bbtree::BBTreeMap;
 use async_trait::async_trait;
-use CommonLibrary::{
+use Common::{
 	Command::{Executor, Executor::Trait as _},
 	LanguageFeature::{DTO::ProviderType, Registry},
 	Secret::Provider::Trait as _,

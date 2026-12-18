@@ -9,7 +9,7 @@
 //! ## What it refuses
 //!
 //! - Nothing at gRPC level: execution errors are encoded in the response.
-use CommonLibrary::Command::{Executor, Executor::Trait as _};
+use Common::Command::{Executor, Executor::Trait as _};
 use serde_json::json;
 use tonic::{Response, Status};
 use ::Vine::Generated::{

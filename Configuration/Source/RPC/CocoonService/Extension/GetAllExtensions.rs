@@ -10,7 +10,7 @@
 //!
 //! - Nothing locally: missing fields default to empty strings.
 use tonic::{Response, Status};
-use CommonLibrary::{ExtensionManagement, ExtensionManagement::Trait as _};
+use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
 use ::Vine::Generated::{Empty, ExtensionInfo, GetAllExtensionsResponse};
 
 use crate::RPC::CocoonService::CocoonServiceImpl;

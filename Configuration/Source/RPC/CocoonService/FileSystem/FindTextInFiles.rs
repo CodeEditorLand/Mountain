@@ -13,7 +13,7 @@
 //!   `"find_text_in_files: …"`.
 use serde_json::{Value, json};
 use tonic::{Response, Status};
-use CommonLibrary::{Search, Search::Trait as _};
+use Common::{Search, Search::Trait as _};
 use ::Vine::Generated::{
 	FindTextInFilesRequest,
 	FindTextInFilesResponse,

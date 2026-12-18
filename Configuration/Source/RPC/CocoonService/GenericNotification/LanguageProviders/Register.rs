@@ -8,7 +8,7 @@
 //! ## What it refuses
 //!
 //! - Nothing locally: missing params fall back to defaults.
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
 use crate::RPC::CocoonService::CocoonServiceImpl;

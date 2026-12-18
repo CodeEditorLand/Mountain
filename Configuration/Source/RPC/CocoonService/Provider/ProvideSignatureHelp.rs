@@ -14,7 +14,7 @@
 use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{DTO::Position, Registry::Trait as _};
+use Common::LanguageFeature::{DTO::Position, Registry::Trait as _};
 use ::Vine::Generated::{
 	ProvideSignatureHelpRequest,
 	ProvideSignatureHelpResponse,

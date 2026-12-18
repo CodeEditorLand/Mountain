@@ -9,7 +9,7 @@
 //!
 //! - Nothing locally: the unregister result is discarded.
 use serde_json::Value;
-use CommonLibrary::Command::{Executor, Executor::Trait as _};
+use Common::Command::{Executor, Executor::Trait as _};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 

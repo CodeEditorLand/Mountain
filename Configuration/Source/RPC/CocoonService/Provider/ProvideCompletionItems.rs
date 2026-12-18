@@ -13,7 +13,7 @@
 //!   yield an empty item list.
 use tonic::{Response, Status};
 use url::Url;
-use CommonLibrary::LanguageFeature::{
+use Common::LanguageFeature::{
 	DTO::{CompletionContext, Position},
 	Registry::Trait as _,
 };

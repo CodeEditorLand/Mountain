@@ -13,7 +13,7 @@
 
 use serde_json::{Value, json};
 use tonic::Response;
-use CommonLibrary::UserInterface::{Provider, Provider::Trait as _};
+use Common::UserInterface::{Provider, Provider::Trait as _};
 use ::Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -25,7 +25,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	use CommonLibrary::UserInterface::DTO::InputBox;
+	use Common::UserInterface::DTO::InputBox;
 
 	let Options = InputBox::Struct {
 		Prompt:M!(

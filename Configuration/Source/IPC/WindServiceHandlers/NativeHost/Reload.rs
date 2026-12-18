@@ -15,7 +15,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use CommonLibrary::{Storage, Storage::Provider::Trait as _};
+use Common::{Storage, Storage::Provider::Trait as _};
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 

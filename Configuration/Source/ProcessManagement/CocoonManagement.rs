@@ -21,7 +21,7 @@
 use std::sync::{Arc, OnceLock};
 
 use once_cell::sync::Lazy;
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 use tauri::AppHandle;
 use tokio::sync::Mutex;
 
@@ -262,7 +262,7 @@ pub fn GetCocoonPID() -> Option<u32> {
 /// # 	environment: std::sync::Arc<
 /// # 		Mountain::Environment::MountainEnvironment::MountainEnvironment,
 /// # 	>,
-/// # ) -> Result<(), CommonLibrary::Error::Common::Enum> {
+/// # ) -> Result<(), Common::Error::Common::Enum> {
 /// InitializeCocoon(&app_handle, &environment).await?;
 /// # Ok(())
 /// # }

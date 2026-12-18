@@ -10,7 +10,7 @@
 //!
 //! - Provider failures: logged as a warning and an empty response returned.
 
-use CommonLibrary::Configuration::{
+use Common::Configuration::{
 	DTO::{Overrides, Overrides::Struct},
 	Provider::Trait as _,
 };
