@@ -750,14 +750,14 @@ pub async fn mountain_ipc_invoke(
 				$Fn(RunTime.clone()).await
 			}};
 
-			(rt, $tag:literal, $msg:literal, $Fn:path, $Arguments:ident) => {{
-				dev_log!($tag, $msg);
+			(rt, $tag:literal, $msg:expr, $Fn:path, $Arguments:ident) => {{
+				dev_log!($tag, "{}", $msg);
 
 				$Fn(RunTime.clone(), $Arguments).await
 			}};
 
-			(rt, $tag:literal, $msg:literal, $Fn:path) => {{
-				dev_log!($tag, $msg);
+			(rt, $tag:literal, $msg:expr, $Fn:path) => {{
+				dev_log!($tag, "{}", $msg);
 
 				$Fn(RunTime.clone()).await
 			}};
@@ -768,14 +768,14 @@ pub async fn mountain_ipc_invoke(
 				$Fn(ApplicationHandle.clone(), $Arguments).await
 			}};
 
-			(app, $tag:literal, $msg:literal, $Fn:path, $Arguments:ident) => {{
-				dev_log!($tag, $msg);
+			(app, $tag:literal, $msg:expr, $Fn:path, $Arguments:ident) => {{
+				dev_log!($tag, "{}", $msg);
 
 				$Fn(ApplicationHandle.clone(), $Arguments).await
 			}};
 
-			(app, $tag:literal, $msg:literal, $Fn:path) => {{
-				dev_log!($tag, $msg);
+			(app, $tag:literal, $msg:expr, $Fn:path) => {{
+				dev_log!($tag, "{}", $msg);
 
 				$Fn(ApplicationHandle.clone()).await
 			}};
@@ -1220,7 +1220,7 @@ pub async fn mountain_ipc_invoke(
 
 					"storage-verbose",
 
-					"storage:getItems",
+					Store::Vocabulary::IPC::Storage_Get_Items,
 
 					StorageGetItems,
 
@@ -1234,7 +1234,7 @@ pub async fn mountain_ipc_invoke(
 
 					"storage-verbose",
 
-					"storage:updateItems",
+					Store::Vocabulary::IPC::Storage_Update_Items,
 
 					StorageUpdateItems,
 
@@ -1324,7 +1324,7 @@ pub async fn mountain_ipc_invoke(
 
 					"config",
 
-					"environment:get",
+					Store::Vocabulary::IPC::Environment_Get,
 
 					EnvironmentGet,
 
@@ -1563,7 +1563,7 @@ pub async fn mountain_ipc_invoke(
 
 					"progress",
 
-					"progress:begin",
+					Store::Vocabulary::IPC::Progress_Begin,
 
 					ProgressBegin,
 
@@ -1577,7 +1577,7 @@ pub async fn mountain_ipc_invoke(
 
 					"progress",
 
-					"progress:report",
+					Store::Vocabulary::IPC::Progress_Report,
 
 					ProgressReport,
 
@@ -1596,7 +1596,7 @@ pub async fn mountain_ipc_invoke(
 
 					"quickinput",
 
-					"quickInput:showQuickPick",
+					Store::Vocabulary::IPC::Quick_Input_Show_Quick_Pick,
 
 					QuickInputShowQuickPick,
 
@@ -1610,7 +1610,7 @@ pub async fn mountain_ipc_invoke(
 
 					"quickinput",
 
-					"quickInput:showInputBox",
+					Store::Vocabulary::IPC::Quick_Input_Show_Input_Box,
 
 					QuickInputShowInputBox,
 
@@ -1691,7 +1691,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					"decorations:get",
+					Store::Vocabulary::IPC::Decorations_Get,
 
 					DecorationsGet,
 
@@ -1705,7 +1705,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					"decorations:getMany",
+					Store::Vocabulary::IPC::Decorations_Get_Many,
 
 					DecorationsGetMany,
 
@@ -1719,7 +1719,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					"decorations:set",
+					Store::Vocabulary::IPC::Decorations_Set,
 
 					DecorationsSet,
 
@@ -1733,7 +1733,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					"decorations:clear",
+					Store::Vocabulary::IPC::Decorations_Clear,
 
 					DecorationsClear,
 
@@ -1748,7 +1748,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					"workingCopy:isDirty",
+					Store::Vocabulary::IPC::Working_Copy_Is_Dirty,
 
 					WorkingCopyIsDirty,
 
@@ -1762,7 +1762,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					"workingCopy:setDirty",
+					Store::Vocabulary::IPC::Working_Copy_Set_Dirty,
 
 					WorkingCopySetDirty,
 
@@ -1776,7 +1776,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					"workingCopy:getAllDirty",
+					Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty,
 
 					WorkingCopyGetAllDirty
 				)
@@ -1788,7 +1788,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					"workingCopy:getDirtyCount",
+					Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count,
 
 					WorkingCopyGetDirtyCount
 				)

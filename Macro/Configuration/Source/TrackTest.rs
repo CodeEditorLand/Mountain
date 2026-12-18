@@ -466,7 +466,12 @@ fn reads_a_table_in_source_order() {
 	)
 	.expect("the fixture must parse");
 
-	let Rows:Vec<Provider::Struct> =	M!(Take_Ok(Table::Fn(&File), Each, Each, panic!("the table must read: {Each}")));
+	let Rows:Vec<Provider::Struct> = M!(Take_Ok(
+		Table::Fn(&File),
+		Each,
+		Each,
+		panic!("the table must read: {Each}")
+	));
 
 	assert_eq!(Rows[0].Wire, "b");
 
@@ -924,7 +929,12 @@ fn publishes_the_semantic_identity_when_the_upstream_is_supplied() {
 
 #[test]
 fn states_the_codec_a_registration_accepts() {
-	let Keys =	M!(Take_Ok(crate::Protocol::Codec::Fn(&Root()), Each, Each, panic!("the codec must be readable:\n{}", Each.join("\n"))));
+	let Keys = M!(Take_Ok(
+		crate::Protocol::Codec::Fn(&Root()),
+		Each,
+		Each,
+		panic!("the codec must be readable:\n{}", Each.join("\n"))
+	));
 
 	// The handler's own reads, not a guess from the wire name.
 	for Each in ["handle", "language_selector", "extension_id", "options"] {
@@ -974,10 +984,7 @@ fn states_the_codec_a_registration_accepts() {
 fn reconciles_the_channel_table_with_the_dispatch() {
 	let (Declared, Dispatched, Undispatched) =
 		M!(Take_Ok(crate::Protocol::Channel::Missing(&Root()), Each, Each, {
-			panic!(
-				"the channel sets must be readable:\n{}",
-				Each.join("\n")
-			)
+			panic!("the channel sets must be readable:\n{}", Each.join("\n"))
 		}));
 
 	println!(
@@ -1006,9 +1013,10 @@ fn derives_the_file_type_contract() {
 		return;
 	}
 
-	let Rows =	M!(Take_Ok(crate::Protocol::FileType::Fn(&Editor), Each, Each, {
-		panic!("the declaration must be readable:\n{}", Each.join("\n"))
-	}));
+	let Rows =
+		M!(Take_Ok(crate::Protocol::FileType::Fn(&Editor), Each, Each, {
+			panic!("the declaration must be readable:\n{}", Each.join("\n"))
+		}));
 
 	let Find = |Name:&str| {
 		Rows.iter()
@@ -1066,10 +1074,12 @@ fn compares_the_wire_set_with_the_caller() {
 		return;
 	}
 
-	let (MountainOnly, CallerOnly) =
-		M!(Take_Ok(crate::Protocol::Contract::Fn(&Root(), &Model().Provider), Each, Each, {
-			panic!("the contract must be readable:\n{}", Each.join("\n"))
-		}));
+	let (MountainOnly, CallerOnly) = M!(Take_Ok(
+		crate::Protocol::Contract::Fn(&Root(), &Model().Provider),
+		Each,
+		Each,
+		{ panic!("the contract must be readable:\n{}", Each.join("\n")) }
+	));
 
 	// The two tables are compared as sets, so a name either side declares and
 	// the other does not is reported rather than assumed away.
@@ -1086,9 +1096,10 @@ fn compares_the_wire_set_with_the_caller() {
 
 #[test]
 fn reads_the_dispatch_arms_instead_of_scanning_text() {
-	let Arms =	M!(Take_Ok(crate::Protocol::Dispatch::Fn(&Root()), Each, Each, {
-		panic!("the dispatch must be readable:\n{}", Each.join("\n"))
-	}));
+	let Arms =
+		M!(Take_Ok(crate::Protocol::Dispatch::Fn(&Root()), Each, Each, {
+			panic!("the dispatch must be readable:\n{}", Each.join("\n"))
+		}));
 
 	let Lexical =
 		crate::Protocol::Channel::Scanned(&Root()).expect("the scan must run");
@@ -1104,9 +1115,12 @@ fn reads_the_dispatch_arms_instead_of_scanning_text() {
 
 #[test]
 fn finds_a_cfg_that_names_an_undeclared_feature() {
-	let Undeclared =	M!(Take_Ok(crate::Protocol::Feature::Undeclared(&Root()), Each, Each, {
-		panic!("the feature sets must be readable:\n{}", Each.join("\n"))
-	}));
+	let Undeclared = M!(Take_Ok(
+		crate::Protocol::Feature::Undeclared(&Root()),
+		Each,
+		Each,
+		{ panic!("the feature sets must be readable:\n{}", Each.join("\n")) }
+	));
 
 	println!("undeclared={Undeclared:?}");
 
@@ -1116,9 +1130,12 @@ fn finds_a_cfg_that_names_an_undeclared_feature() {
 
 #[test]
 fn locates_every_undeclared_feature() {
-	let Rows =	M!(Take_Ok(crate::Protocol::Feature::UndeclaredAt(&Root()), Each, Each, {
-		panic!("the feature sites must be readable:\n{}", Each.join("\n"))
-	}));
+	let Rows = M!(Take_Ok(
+		crate::Protocol::Feature::UndeclaredAt(&Root()),
+		Each,
+		Each,
+		{ panic!("the feature sites must be readable:\n{}", Each.join("\n")) }
+	));
 
 	// A name without a location is a rumour; the audit asks for the occurrence.
 	let Windows = Rows
@@ -1133,7 +1150,7 @@ fn locates_every_undeclared_feature() {
 
 #[test]
 fn inventories_the_runtime_policy_values() {
-	let Rows =	M!(Take_Ok(crate::Protocol::Policy::Fn(&Root()), Each, Each, {
+	let Rows = M!(Take_Ok(crate::Protocol::Policy::Fn(&Root()), Each, Each, {
 		panic!("the policy values must be readable:\n{}", Each.join("\n"))
 	}));
 
@@ -1187,9 +1204,10 @@ fn reconciles_emitted_events_with_the_registry() {
 
 #[test]
 fn reads_the_scheduler_lanes_from_their_table() {
-	let Rows =	M!(Take_Ok(crate::Protocol::Priority::Fn(&Root()), Each, Each, {
-		panic!("the lane table must be readable:\n{}", Each.join("\n"))
-	}));
+	let Rows =
+		M!(Take_Ok(crate::Protocol::Priority::Fn(&Root()), Each, Each, {
+			panic!("the lane table must be readable:\n{}", Each.join("\n"))
+		}));
 
 	let High = Rows.iter().filter(|Each| Each.Lane == "High").count();
 
