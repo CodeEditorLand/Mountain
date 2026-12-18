@@ -16,7 +16,7 @@
 //! ## Why it exists
 //!
 //! One place names the store path and the `Generated` directory. The table
-//! lists live in `::Build::Emit` (`Tables_Expanded!` / `Tables!`), so adding a
+//! lists live in `::Build::Emit` (`Table_Expanded!` / `Table!`), so adding a
 //! table there is one line and the build script does not change.
 //!
 //! ## What it refuses
