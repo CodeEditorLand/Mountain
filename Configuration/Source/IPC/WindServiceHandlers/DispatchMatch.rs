@@ -1220,7 +1220,7 @@ pub async fn mountain_ipc_invoke(
 
 					"storage-verbose",
 
-					Store::Vocabulary::IPC::Storage_Get_Items,
+					"storage:getItems",
 
 					StorageGetItems,
 
@@ -1234,7 +1234,7 @@ pub async fn mountain_ipc_invoke(
 
 					"storage-verbose",
 
-					Store::Vocabulary::IPC::Storage_Update_Items,
+					"storage:updateItems",
 
 					StorageUpdateItems,
 
@@ -1324,7 +1324,7 @@ pub async fn mountain_ipc_invoke(
 
 					"config",
 
-					Store::Vocabulary::IPC::Environment_Get,
+					"environment:get",
 
 					EnvironmentGet,
 
@@ -1563,7 +1563,7 @@ pub async fn mountain_ipc_invoke(
 
 					"progress",
 
-					Store::Vocabulary::IPC::Progress_Begin,
+					"progress:begin",
 
 					ProgressBegin,
 
@@ -1577,7 +1577,7 @@ pub async fn mountain_ipc_invoke(
 
 					"progress",
 
-					Store::Vocabulary::IPC::Progress_Report,
+					"progress:report",
 
 					ProgressReport,
 
@@ -1596,7 +1596,7 @@ pub async fn mountain_ipc_invoke(
 
 					"quickinput",
 
-					Store::Vocabulary::IPC::Quick_Input_Show_Quick_Pick,
+					"quickInput:showQuickPick",
 
 					QuickInputShowQuickPick,
 
@@ -1610,7 +1610,7 @@ pub async fn mountain_ipc_invoke(
 
 					"quickinput",
 
-					Store::Vocabulary::IPC::Quick_Input_Show_Input_Box,
+					"quickInput:showInputBox",
 
 					QuickInputShowInputBox,
 
@@ -1691,7 +1691,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					Store::Vocabulary::IPC::Decorations_Get,
+					"decorations:get",
 
 					DecorationsGet,
 
@@ -1705,7 +1705,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					Store::Vocabulary::IPC::Decorations_Get_Many,
+					"decorations:getMany",
 
 					DecorationsGetMany,
 
@@ -1719,7 +1719,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					Store::Vocabulary::IPC::Decorations_Set,
+					"decorations:set",
 
 					DecorationsSet,
 
@@ -1733,7 +1733,7 @@ pub async fn mountain_ipc_invoke(
 
 					"decorations",
 
-					Store::Vocabulary::IPC::Decorations_Clear,
+					"decorations:clear",
 
 					DecorationsClear,
 
@@ -1748,7 +1748,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					Store::Vocabulary::IPC::Working_Copy_Is_Dirty,
+					"workingCopy:isDirty",
 
 					WorkingCopyIsDirty,
 
@@ -1762,7 +1762,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					Store::Vocabulary::IPC::Working_Copy_Set_Dirty,
+					"workingCopy:setDirty",
 
 					WorkingCopySetDirty,
 
@@ -1776,7 +1776,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty,
+					"workingCopy:getAllDirty",
 
 					WorkingCopyGetAllDirty
 				)
@@ -1788,7 +1788,7 @@ pub async fn mountain_ipc_invoke(
 
 					"workingcopy",
 
-					Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count,
+					"workingCopy:getDirtyCount",
 
 					WorkingCopyGetDirtyCount
 				)

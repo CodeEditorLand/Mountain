@@ -499,7 +499,7 @@ pub fn Realization() -> &'static [(
 )] {
     &[
         ("NativeIPC", "InspectLink", "NoLocalCheckObserved", "IStat"),
-        ("ManagedIPC", "Delegated", "Delegated", "CommonDTO"),
+        ("ManagedIPC", "Unknown", "Unknown", "CommonDTO"),
         ("CocoonRPC", "FollowTarget", "NoLocalCheckObserved", "StatResponse"),
         ("CommonReader", "FollowAndIdentifyLink", "CheckObserved", "CommonDTO"),
     ]
