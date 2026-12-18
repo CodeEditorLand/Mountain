@@ -290,9 +290,9 @@ pub fn BindCurrent(Target:Target) {
 	// per-request lock is taken.
 	let Slot = Registry.read(&ID, |_, Entry| Entry.Bound.clone());
 
-	let Some(Slot) = Slot else {
+	let Slot = M!(Let_Some(Slot, Slot, {
 		return;
-	};
+	}));
 
 	match Slot.lock() {
 		Ok(mut Guard) => {
@@ -315,9 +315,13 @@ pub async fn Consume(
 
 	ID:&str,
 ) -> bool {
-	let Some(Server) = ApplicationHandle.try_state::<TauriIPCServer>() else {
-		return false;
-	};
+	let Server = M!(Let_Some(
+		ApplicationHandle.try_state::<TauriIPCServer>(),
+		Server,
+		{
+			return false;
+		}
+	));
 
 	let Entry = {
 		// A cancel scoped to another session must not stop this request.
@@ -339,9 +343,9 @@ pub async fn Consume(
 		Server.inflight_registry.remove(ID)
 	};
 
-	let Some(Entry) = Entry else {
+	let Entry = M!(Let_Some(Entry, Entry, {
 		return false;
-	};
+	}));
 
 	// Flip first: a handler that polls the token sees the cancel even when the
 	// family verb below is a no-op (unknown id, already exited).

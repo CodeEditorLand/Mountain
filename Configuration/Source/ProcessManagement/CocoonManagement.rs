@@ -100,11 +100,7 @@ const CocoonSideCarIdentifier:&str = "cocoon-main";
 /// Parse a prewarmed `Network*Port` value at compile time, falling back to the
 /// default when the value is absent or not a `u16`.
 const fn Port(Value:Option<&str>, Default:u16) -> u16 {
-	let Text = match Value {
-		Some(Text) => Text,
-
-		None => return Default,
-	};
+	let Text = M!(Take_Some_Or(Value, Text, return Default));
 
 	let Bytes = Text.as_bytes();
 

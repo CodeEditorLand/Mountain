@@ -68,11 +68,7 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
 					false => {},
 				}
 
-				let At = match Trimmed.find(" = ") {
-					Some(Each) => Each,
-
-					None => continue,
-				};
+				let At = M!(Take_Some_Or(Trimmed.find(" = "), Each, continue));
 
 				let Name = Trimmed[..At].trim();
 

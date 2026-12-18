@@ -21,11 +21,11 @@ use crate::IPC::WindServiceHandlers::Git::Shared::{
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let (Argv, Cwd, OperationID) = match Arguments.first() {
 		Some(First) if First.is_object() => {
-			let Some(Obj) = First.as_object() else {
+			let Obj = M!(Let_Some(First.as_object(), Obj, {
 				return Err(
 					"localGit:exec arguments must be an object".to_string()
 				);
-			};
+			}));
 
 			let Argv =
 				M!(Obj |> Key("Arguments") |> Map(AsStringArray) |> Default);

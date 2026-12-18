@@ -48,11 +48,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 		let Rest = &Line[At..];
 
-		let End = match Rest.find('"') {
-			Some(Each) => Each,
-
-			None => continue,
-		};
+		let End = M!(Take_Some_Or(Rest.find('"'), Each, continue));
 
 		let Value = &Rest[..End];
 

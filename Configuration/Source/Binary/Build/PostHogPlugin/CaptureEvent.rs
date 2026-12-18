@@ -18,9 +18,9 @@ pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 		return;
 	}
 
-	let Some(C) = Client::Instance.get() else {
+	let C = M!(Let_Some(Client::Instance.get(), C, {
 		return;
-	};
+	}));
 
 	let mut Event = posthog_rs::Event::new(EventName, &DistinctID::Fn());
 

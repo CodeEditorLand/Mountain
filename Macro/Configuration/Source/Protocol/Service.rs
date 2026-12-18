@@ -184,11 +184,7 @@ fn Shape(Body:&syn::Block) -> (String, String) {
 
 	let Expression = match Expression {
 		syn::Expr::Return(Return) => {
-			match Return.expr.as_deref() {
-				Some(Each) => Each,
-
-				None => return Special,
-			}
+			M!(Take_Some_Or(Return.expr.as_deref(), Each, return Special))
 		},
 
 		Other => Other,

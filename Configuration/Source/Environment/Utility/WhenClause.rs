@@ -713,9 +713,9 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 		},
 
 		WhenExpression::Matches(Key, Pattern, CaseInsensitive) => {
-			let Some(ContextValue) = Lookup(Key) else {
+			let ContextValue = M!(Let_Some(Lookup(Key), ContextValue, {
 				return false;
-			};
+			}));
 
 			let Subject = ValueToComparableString(ContextValue);
 
@@ -741,9 +741,9 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 				_ => None,
 			};
 
-			let Some(Left) = Number else {
+			let Left = M!(Let_Some(Number, Left, {
 				return false;
-			};
+			}));
 
 			match Operator {
 				CompareOperator::Less => Left < *Operand,

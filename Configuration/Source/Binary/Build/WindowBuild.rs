@@ -308,11 +308,8 @@ fn BuildInitialURL(LocalhostURL:&str) -> String {
 				|> Map(str::to_string))))
 	};
 
-	let FolderPath = match Workspaces.iter().find_map(Probe) {
-		Some(Path) => Path,
-
-		None => return Base,
-	};
+	let FolderPath =
+		M!(Take_Some_Or(Workspaces.iter().find_map(Probe), Path, return Base));
 
 	// Strip any `file://` scheme so the query param is a plain path
 	// the workbench will stringify into a `file:` URI itself; leaving

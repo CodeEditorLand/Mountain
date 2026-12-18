@@ -452,9 +452,9 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	use std::{io::Read, os::unix::fs::PermissionsExt};
 
 	fn IsBinSegment(Segment:&std::ffi::OsStr) -> bool {
-		let Some(Name) = Segment.to_str() else {
+		let Name = M!(Let_Some(Segment.to_str(), Name, {
 			return false;
-		};
+		}));
 
 		matches!(
 			Name,

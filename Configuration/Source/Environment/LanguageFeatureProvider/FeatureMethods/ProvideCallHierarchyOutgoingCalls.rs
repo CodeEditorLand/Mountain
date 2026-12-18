@@ -21,11 +21,13 @@ pub(crate) async fn Fn(
 ) -> Result<Option<Value>, Common::Enum> {
 	let uri_str = M!(item_dto |> Key("uri") |> Texted |> Or(""));
 
-	let Some(document_uri) =
-		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok())
-	else {
-		return Ok(None);
-	};
+	let document_uri = M!(Let_Some(
+		Url::parse(uri_str).ok().or_else(|| Url::parse("file:///unknown").ok()),
+		document_uri,
+		{
+			return Ok(None);
+		}
+	));
 
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,

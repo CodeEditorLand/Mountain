@@ -56,11 +56,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 			continue;
 		}
 
-		let At = match Trimmed.find('=') {
-			Some(Each) => Each,
-
-			None => continue,
-		};
+		let At = M!(Take_Some_Or(Trimmed.find('='), Each, continue));
 
 		let Name = Trimmed[..At].trim();
 
@@ -175,11 +171,7 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 		while let Some(At) = Rest.find(Marker) {
 			let Tail = &Rest[At + Marker.len()..];
 
-			let End = match Tail.find('"') {
-				Some(Each) => Each,
-
-				None => break,
-			};
+			let End = M!(Take_Some_Or(Tail.find('"'), Each, break));
 
 			let Name = Tail[..End].to_string();
 

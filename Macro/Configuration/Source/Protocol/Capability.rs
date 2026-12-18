@@ -147,11 +147,7 @@ pub fn Parameter(
 
 		let Rest = &Line[At..];
 
-		let End = match Rest.find(')') {
-			Some(Each) => Each,
-
-			None => Rest.len(),
-		};
+		let End = M!(Take_Some_Or(Rest.find(')'), Each, Rest.len()));
 
 		let mut Names:Vec<String> = Vec::new();
 
@@ -219,11 +215,7 @@ fn Surface(Text:&str) -> Vec<(String, String, usize)> {
 
 		let Marker = "provider: vscode.";
 
-		let At = match Line.find(Marker) {
-			Some(Each) => Each,
-
-			None => continue,
-		};
+		let At = M!(Take_Some_Or(Line.find(Marker), Each, continue));
 
 		let Head = match Line.find('(') {
 			Some(Each) => &Line[..Each],
@@ -239,11 +231,11 @@ fn Surface(Text:&str) -> Vec<(String, String, usize)> {
 
 		let Rest = &Line[At + Marker.len()..];
 
-		let End = match Rest.find(|Each:char| Each == ',' || Each == ')') {
-			Some(Each) => Each,
-
-			None => Rest.len(),
-		};
+		let End = M!(Take_Some_Or(
+			Rest.find(|Each:char| Each == ',' || Each == ')'),
+			Each,
+			Rest.len()
+		));
 
 		Out.push((Method, Rest[..End].to_string(), Index + 1));
 	}

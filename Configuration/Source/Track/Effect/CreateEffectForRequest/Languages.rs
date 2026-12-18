@@ -54,15 +54,15 @@ pub fn CreateEffect<R:Runtime>(
 					HashMap::new();
 
 				for Dto in Snapshot.values() {
-					let Contributes = match Dto.Contributes.as_ref() {
-						Some(c) => c,
-						None => continue,
-					};
+					let Contributes =
+						M!(Take_Some_Or(Dto.Contributes.as_ref(), c, continue));
 
 					let Languages =
 						M!(Contributes |> Key("languages") |> Listed);
 
-					let Some(Languages) = Languages else { continue };
+					let Languages = M!(Let_Some(Languages, Languages, {
+						continue;
+					}));
 
 					for Entry in Languages {
 						let ID = match M!(Entry |> Key("id") |> Texted) {
@@ -104,11 +104,13 @@ pub fn CreateEffect<R:Runtime>(
 							|target:&mut serde_json::Map<String, Value>,
 							 key:&str,
 							 incoming:&Value| {
-								let Some(incoming_arr) =
-									incoming.get(key).and_then(Value::as_array)
-								else {
-									return;
-								};
+								let incoming_arr = M!(Let_Some(
+									incoming.get(key).and_then(Value::as_array),
+									incoming_arr,
+									{
+										return;
+									}
+								));
 
 								let bucket = target
 									.entry(key.to_string())
