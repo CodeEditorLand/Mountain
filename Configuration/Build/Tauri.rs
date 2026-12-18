@@ -241,13 +241,14 @@ fn Resource_Key(From:&str) -> String {
 	}
 }
 
-/// Ensure extensions.manifest.json exists before tauri_build::build()
-/// validates resource paths. Rest derives the manifest (`Rest server`
-/// writes it into its tree from the extensions it placed), and Sky no
-/// longer copies it - no JavaScript copying at all. This stub covers the
-/// edge case of a direct `cargo build -p Mountain` run without a prior
-/// `Rest server`. At runtime LoadFromCache.rs falls back to a live scan when
-/// the array is empty.
+/// Refuse a missing `extensions.manifest.json` before `tauri_build::build()`
+/// validates resource paths.
+///
+/// The manifest is a `Rest server` artefact: Rest writes it into its tree from
+/// the extensions it placed. A consumer does not fabricate a stub into another
+/// Element's `Target` - that hides a missing producer run behind an empty list
+/// and makes the two owners disagree. The build stops by name instead, naming
+/// the producer to run.
 pub(super) fn Ensure_Extensions_Manifest() {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
@@ -257,36 +258,23 @@ pub(super) fn Ensure_Extensions_Manifest() {
 		_ => ::Store::HostEntry::Defaults(),
 	};
 
-	let Manifest = Entries
-		.iter()
-		.find(|Each| {
-			Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
-		})
-		.map(|Each| std::path::PathBuf::from(Resource_Key(&Each.From)))
-		.unwrap_or_else(|| {
-			std::path::PathBuf::from(
-				"../Rest/Target/Microsoft/VSCode/extensions.manifest.json",
-			)
-		});
+	let Some(Entry) = Entries.iter().find(|Each| {
+		Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
+	}) else {
+		panic!(
+			"no Tauri Host_Entry places extensions.manifest.json; run the host \
+			 adapter (Maintain Build) to materialise the Host rows"
+		);
+	};
 
-	let ExtensionsManifest = Manifest.as_path();
+	let Manifest = std::path::PathBuf::from(Resource_Key(&Entry.From));
 
-	if ExtensionsManifest.exists() {
-		return;
+	if !Manifest.exists() {
+		panic!(
+			"extensions.manifest.json is missing at {}: run `Rest server` \
+			 (or `Maintain Build`) before building Mountain; the build does \
+			 not fabricate a stub into another Element's Target",
+			Manifest.display()
+		);
 	}
-
-	match ExtensionsManifest.parent() {
-		Some(Parent) => {
-			let _ = std::fs::create_dir_all(Parent);
-		},
-
-		None => {},
-	}
-
-	// Write a valid empty CacheBlob - the parser expects
-	// { version, count, extensions } not a bare array.
-	let _ = std::fs::write(
-		ExtensionsManifest,
-		r#"{"version":1,"count":0,"extensions":[]}"#,
-	);
 }
