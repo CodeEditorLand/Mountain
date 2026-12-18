@@ -463,9 +463,8 @@ impl TauriIPCServer {
 		// small messages for efficiency)
 		let compressor = MessageCompressor::new(6, 10);
 
-		let compressed_data = compressor
-			.CompressMessages(messages)
-			.map_err(|e| format!("Failed to compress batch: {}", e))?;
+		let compressed_data = M!(compressor.CompressMessages(messages)
+			|> Context("Failed to compress batch"))?;
 
 		let batch_message = TauriIPCMessage {
 			channel:"compressed_batch".to_string(),
@@ -482,8 +481,8 @@ impl TauriIPCServer {
 				|> Default),
 		};
 
-		let Batch = serde_json::to_value(batch_message)
-			.map_err(|Error| format!("Failed to serialize batch: {}", Error))?;
+		let Batch = M!(serde_json::to_value(batch_message)
+			|> Context("Failed to serialize batch"))?;
 
 		self.send(channel, Batch).await
 	}
@@ -499,15 +498,14 @@ impl TauriIPCServer {
 			.as_str()
 			.ok_or("Compressed batch data must be a string")?;
 
-		let compressed_data = general_purpose::STANDARD
+		let compressed_data = M!(general_purpose::STANDARD
 			.decode(compressed_data_base64)
-			.map_err(|e| format!("Failed to decode base64: {}", e))?;
+			|> Context("Failed to decode base64"))?;
 
 		let compressor = MessageCompressor::new(6, 10);
 
-		let messages = compressor
-			.DecompressMessages(&compressed_data)
-			.map_err(|e| format!("Failed to decompress batch: {}", e))?;
+		let messages = M!(compressor.DecompressMessages(&compressed_data)
+			|> Context("Failed to decompress batch"))?;
 
 		// Process each Message in the batch
 		for Message in messages {
