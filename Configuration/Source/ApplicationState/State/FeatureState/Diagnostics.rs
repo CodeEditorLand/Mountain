@@ -65,10 +65,7 @@ impl DiagnosticsState {
 
 		resource:&str,
 	) -> Vec<MarkerDataDTO> {
-		self.DiagnosticsMap
-			.read(owner, |_, Resources| Resources.get(resource).cloned())
-			.flatten()
-			.unwrap_or_default()
+		M!(self.DiagnosticsMap.read(owner, |_, Resources| Resources.get(resource).cloned()).flatten() |> Default)
 	}
 
 	/// Sets all diagnostics for a specific owner.
