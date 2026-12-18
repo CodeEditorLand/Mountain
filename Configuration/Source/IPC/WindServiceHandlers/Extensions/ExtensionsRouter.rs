@@ -34,11 +34,53 @@ use crate::{
 			ExtensionsGetInstalled::Fn as ExtensionsGetInstalled,
 			ExtensionsIsActive::Fn as ExtensionsIsActive,
 		},
-		Utilities::JSONValueHelpers::ArgString,
+		Utilities::{JSONValueHelpers::ArgString, PathExtraction},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
+/// Recursively copies `From` into `To`, creating `To` when missing.
+fn Copy_Directory(
+	From:&std::path::Path,
+	To:&std::path::Path,
+) -> Result<(), String> {
+	std::fs::create_dir_all(To).map_err(|Error| {
+		format!("extensions:copyExtensions: create {}: {Error}", To.display())
+	})?;
+
+	let Entries = std::fs::read_dir(From).map_err(|Error| {
+		format!("extensions:copyExtensions: read {}: {Error}", From.display())
+	})?;
+
+	for Entry in Entries.flatten() {
+		let Source = Entry.path();
+
+		let Target = To.join(Entry.file_name());
+
+		match Entry.file_type() {
+			Ok(Kind) if Kind.is_dir() => Copy_Directory(&Source, &Target)?,
+
+			Ok(_) => {
+				std::fs::copy(&Source, &Target).map_err(|Error| {
+					format!(
+						"extensions:copyExtensions: copy {}: {Error}",
+						Source.display()
+					)
+				})?;
+			},
+
+			Err(Error) => {
+				return Err(format!(
+					"extensions:copyExtensions: stat {}: {Error}",
+					Source.display()
+				));
+			},
+		}
+	}
+
+	Ok(())
+}
 
 /// Every extension identifier an argument list names: bare strings, `id`
 /// fields or `identifier.id` envelopes (flat or inside one array).
@@ -659,9 +701,74 @@ pub(crate) async fn route(
 				Some(Ok(Arguments.first().cloned().unwrap_or(Value::Null)))
 			},
 
-			// No per-profile extension copies and no installed cache to clean
-			// beyond the download cache; both acknowledge with null.
-			"extensions:copyExtensions" => Some(Ok(Value::Null)),
+			// Copies extension directories from one profile location to another
+			// (the workbench's `copyExtensions(fromProfileLocation,
+			// toProfileLocation)`): every source extension directory not yet
+			// present in the target is copied recursively.
+			"extensions:copyExtensions" => {
+				let From = Arguments.first().and_then(|Each| PathExtraction::Fn(Each).ok());
+
+				let To = Arguments.get(1).and_then(|Each| PathExtraction::Fn(Each).ok());
+
+				match (From, To) {
+					(Some(From), Some(To))
+
+						if From != To && std::path::Path::new(&From).is_dir() =>
+					{
+						let TargetRoot = std::path::Path::new(&To);
+
+						let mut Copied = 0usize;
+
+						let mut Failure: Option<String> = None;
+
+						if let Ok(Entries) = std::fs::read_dir(&From) {
+							for Entry in Entries.flatten() {
+								let Source = Entry.path();
+
+								if !Source.is_dir() {
+									continue;
+								}
+
+								let Target = TargetRoot.join(Entry.file_name());
+
+								if Target.exists() {
+									continue;
+								}
+
+								match Copy_Directory(&Source, &Target) {
+									Ok(()) => Copied += 1,
+
+									Err(Why) => {
+										Failure = Some(Why);
+
+										break;
+									},
+								}
+							}
+						}
+
+						match Failure {
+							Some(Why) => Some(Err(Why)),
+
+							None => {
+								dev_log!(
+									"extensions",
+
+									"extensions:copyExtensions copied {} extension(s) into {}",
+
+									Copied,
+
+									To
+								);
+
+								Some(Ok(Value::Null))
+							},
+						}
+					},
+
+					_ => Some(Ok(Value::Null)),
+				}
+			},
 
 			"extensions:cleanUp" => {
 				let Directory =

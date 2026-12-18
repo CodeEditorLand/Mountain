@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Active webview panel state: a `BBTreeMap` of `WebviewStateDTO` keyed by id
-//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains`
-//! and `MarkReady`.
+//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains`,
+//! `MarkReady`, `SetHtml` and `GetHtml`.
 //!
 //! ## What it refuses
 //!
@@ -101,5 +101,20 @@ impl WebviewState {
 				Webview.MarkReady();
 			})
 			.is_some()
+	}
+
+	/// Stores the webview `id`'s last HTML content; answers whether the id
+	/// was present.
+	pub fn SetHtml(&self, id:&str, Html:String) -> bool {
+		self.ActiveWebviews
+			.update(id, |_, Webview| {
+				Webview.UpdateHtml(Html.clone());
+			})
+			.is_some()
+	}
+
+	/// The last HTML stored for the webview `id`, if any.
+	pub fn GetHtml(&self, id:&str) -> Option<String> {
+		self.ActiveWebviews.read(id, |_, Webview| Webview.Html.clone())
 	}
 }

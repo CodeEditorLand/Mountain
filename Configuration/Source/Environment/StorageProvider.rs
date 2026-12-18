@@ -6,7 +6,8 @@
 //! memento key-value stores (`GetStorageValue`, `UpdateStorageValue`,
 //! `GetAllStorage`, `SetAllStorage`) backed by JSON files at the memento paths;
 //! writes coalesce through a 100 ms debouncer and persist atomically via
-//! `<path>.tmp` + rename.
+//! `<path>.tmp` + rename; every mutation emits `sky://storage/changed`
+//! (`{ scope, key, deleted }`) after the in-memory update.
 //!
 //! ## What it refuses
 //!
@@ -25,9 +26,15 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-use Common::{Error::Common, Storage, Storage::Provider::Trait as _};
+use Common::{
+	Error::Common,
+	IPC::SkyEvent,
+	Storage,
+	Storage::Provider::Trait as _,
+};
 use async_trait::async_trait;
-use serde_json::Value;
+use serde_json::{Value, json};
+use tauri::Emitter;
 use tokio::fs;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
@@ -166,9 +173,40 @@ pub async fn FlushPendingWrites(
 }
 
 // TODO: storage quotas per extension, encryption for sensitive values,
-// compression for large datasets, migration/versioning, storage change
-// notifications/watchers, TTL / auto-expiry, binary data support,
-// transaction (batch + rollback), sync via Air.
+// compression for large datasets, migration/versioning, TTL / auto-expiry,
+// binary data support, transaction (batch + rollback), sync via Air.
+
+/// Emits `sky://storage/changed` so the shell and the workbench can observe
+/// storage mutations. Emission failures are logged and never fail the write.
+fn EmitStorageChanged(
+	env:&MountainEnvironment,
+
+	IsGlobalScope:bool,
+
+	Key:Option<&str>,
+
+	Deleted:bool,
+) {
+	let Scope = if IsGlobalScope { "global" } else { "workspace" };
+
+	let Payload = json!({ "scope": Scope, "key": Key, "deleted": Deleted });
+
+	match env
+		.ApplicationHandle
+		.emit::<Value>(SkyEvent::Enum::StorageChanged.AsStr(), Payload)
+	{
+		Ok(_) => {},
+
+		Err(Error) => {
+			dev_log!(
+				"storage",
+				"warn: [StorageProvider] failed to emit storage changed: {}",
+				Error
+			);
+		},
+	}
+}
+
 #[async_trait]
 impl Storage::Provider::Trait for MountainEnvironment {
 	/// Retrieves a value from either global or workspace storage.
@@ -300,6 +338,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			)
 		};
 
+		let Deleted = ValueToSet.is_none();
+
+		let ChangedKey = Key.clone();
+
 		// Perform the in-memory update. The debouncer takes the map handle and
 		// snapshots it when the timer fires: collecting the whole memento on
 		// every key update was O(total storage) per write.
@@ -328,6 +370,13 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 			None => {},
 		}
+
+		EmitStorageChanged(
+			self,
+			IsGlobalScope,
+			Some(ChangedKey.as_str()),
+			Deleted,
+		);
 
 		Ok(())
 	}
@@ -434,6 +483,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 			None => {},
 		}
+
+		EmitStorageChanged(self, IsGlobalScope, None, false);
 
 		Ok(())
 	}

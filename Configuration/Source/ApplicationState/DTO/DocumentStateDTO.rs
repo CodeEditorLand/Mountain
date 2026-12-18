@@ -238,10 +238,9 @@ impl DocumentStateDTO {
 			return Ok(ApplyOutcome::Stale);
 		}
 
-		// Attempt to deserialize as an array of delta changes first.
-		match serde_json::from_value::<Vec<RPCModelContentChangeDTO>>(
-			ChangesValue.clone(),
-		) {
+		// Attempt to deserialize as an array of delta changes first. Borrowing
+		// the value avoids cloning the whole change payload on every delta.
+		match Vec::<RPCModelContentChangeDTO>::deserialize(ChangesValue) {
 			Ok(RPCChange) => {
 				dev_log!(
 					"model",

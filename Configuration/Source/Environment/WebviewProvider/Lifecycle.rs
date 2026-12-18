@@ -81,6 +81,8 @@ pub(super) async fn CreateWebviewPanelImpl(
 		IsVisible:true,
 
 		Ready:false,
+
+		Html:String::new(),
 	};
 
 	// Store the initial state with lifecycle state
@@ -260,6 +262,19 @@ pub(super) async fn RevealWebviewPanelImpl(
 						),
 					}
 				})?;
+
+			// Re-serve the stored HTML so a restored panel paints its last
+			// content without waiting for the extension to set it again.
+			match env.ApplicationState.Feature.Webviews.GetHtml(&handle) {
+				Some(StoredHtml) if !StoredHtml.is_empty() => {
+					let _ = env.ApplicationHandle.emit::<Value>(
+						SkyEvent::Enum::WebviewSetHTML.AsStr(),
+						json!({ "handle": handle, "html": StoredHtml }),
+					);
+				},
+
+				_ => {},
+			}
 		},
 
 		None => {},

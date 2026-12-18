@@ -4,9 +4,10 @@
 //!
 //! Webview panel state (camelCase: `Handle`, `ViewType`, `Title`,
 //! `ContentOptions`, `PanelOptions`, `SideCarIdentifier`,
-//! `ExtensionIdentifier`, `IsActive`, `IsVisible`, `Ready`) with `New`
-//! (handle/view type/sidecar/extension ≤128 bytes, title ≤256), `SetFocus`,
-//! `SetVisibility`, `UpdateTitle`, `MarkReady` and `IsDisplayed`.
+//! `ExtensionIdentifier`, `IsActive`, `IsVisible`, `Ready`, `Html`) with
+//! `New` (handle/view type/sidecar/extension ≤128 bytes, title ≤256),
+//! `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHtml`, `MarkReady` and
+//! `IsDisplayed`.
 //!
 //! ## What it refuses
 //!
@@ -72,6 +73,11 @@ pub struct WebviewStateDTO {
 	/// A flag indicating the extension's content has reported `WebviewReady`.
 	#[serde(default)]
 	pub Ready:bool,
+
+	/// The last HTML set for this Webview panel; re-served on reveal so a
+	/// restored panel paints its content without waiting for the extension.
+	#[serde(default, skip_serializing_if = "String::is_empty")]
+	pub Html:String,
 }
 
 impl WebviewStateDTO {
@@ -152,6 +158,7 @@ impl WebviewStateDTO {
 			IsActive:false,
 			IsVisible:false,
 			Ready:false,
+			Html:String::new(),
 		})
 	}
 
@@ -191,4 +198,7 @@ impl WebviewStateDTO {
 	/// Marks the Webview as ready (the extension's content reported
 	/// `WebviewReady`).
 	pub fn MarkReady(&mut self) { self.Ready = true; }
+
+	/// Stores the panel's last HTML content (re-served on reveal).
+	pub fn UpdateHtml(&mut self, Html:String) { self.Html = Html; }
 }

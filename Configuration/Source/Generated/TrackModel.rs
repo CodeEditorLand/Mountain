@@ -1,4 +1,4 @@
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 /// The domains in dispatch order: the first whose predicate accepts a
 /// method wins.
 pub fn Order() -> &'static [&'static str] {

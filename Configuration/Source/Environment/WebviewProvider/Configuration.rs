@@ -4,8 +4,9 @@
 //!
 //! Webview configuration operations for `MountainEnvironment`:
 //! `SetWebviewOptionsImpl` applies the `title` option to the webview window
-//! and state then emits `WebviewOptionsChanged`; `SetWebviewHTMLImpl` emits
-//! `WebviewSetHTML`.
+//! and state then emits `WebviewOptionsChanged`; `SetWebviewHTMLImpl` stores
+//! the HTML on the webview state and emits `WebviewSetHTML` with
+//! `{ handle, html }` so the Sky listener can resolve the panel by handle.
 //!
 //! ## What it refuses
 //!
@@ -120,10 +121,16 @@ pub(super) async fn SetWebviewHTMLImpl(
 		html.len()
 	);
 
+	// Capture the HTML on the webview state so reveal can re-serve it.
+	env.ApplicationState.Feature.Webviews.SetHtml(&handle, html.clone());
+
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {
 			webview_window
-				.emit::<String>(SkyEvent::Enum::WebviewSetHTML.AsStr(), html)
+				.emit::<Value>(
+					SkyEvent::Enum::WebviewSetHTML.AsStr(),
+					json!({ "handle": handle, "html": html }),
+				)
 				.map_err(|error| {
 					Common::Enum::IPCError {
 						Description:format!(

@@ -399,6 +399,18 @@ pub fn Fn() {
 
 	Runtime.block_on(async {
 		// ---------------------------------------------------------------------
+		// [Boot] [Args] Terminal queries (using CLIQuery module): `--version`
+		// and `--help` print and exit before telemetry or window work.
+		// ---------------------------------------------------------------------
+		match crate::Binary::Initialize::CLIQuery::Handle() {
+			Some(ExitCode) => {
+				std::process::exit(ExitCode);
+			},
+
+			None => {},
+		}
+
+		// ---------------------------------------------------------------------
 		// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 		// Constants so spawned children (Cocoon Node, Sky webview)
 		// see the same telemetry config Mountain itself was built
@@ -1110,6 +1122,87 @@ pub fn Fn() {
 				crate::Binary::IPC::VineSubscribeCommand::vine_subscribe_notifications,
 
 				crate::Binary::IPC::VineSubscribeCommand::vine_subscriber_count,
+
+				// Tree-view commands (item, expansion/selection, persistence,
+				// refresh and reveal) that were defined but never registered.
+				crate::Command::TreeView::GetTreeViewItem::GetTreeViewItem,
+
+				crate::Command::TreeView::OnTreeViewExpansionChanged::OnTreeViewExpansionChanged,
+
+				crate::Command::TreeView::OnTreeViewSelectionChanged::OnTreeViewSelectionChanged,
+
+				crate::Command::TreeView::PersistTreeView::PersistTreeView,
+
+				crate::Command::TreeView::RefreshTreeView::RefreshTreeView,
+
+				crate::Command::TreeView::RestoreTreeView::RestoreTreeView,
+
+				crate::Command::TreeView::RevealTreeViewItem::RevealTreeViewItem,
+
+				// Language-feature commands: code actions and document
+				// highlights.
+				crate::Command::LanguageFeature::MountainProvideCodeActions::MountainProvideCodeActions,
+
+				crate::Command::LanguageFeature::MountainProvideDocumentHighlights::MountainProvideDocumentHighlights,
+
+				// Configuration bridge commands.
+				crate::IPC::ConfigurationBridge::get_configuration_data,
+
+				crate::IPC::ConfigurationBridge::save_configuration_data,
+
+				crate::IPC::ConfigurationBridge::mountain_get_configuration_status,
+
+				crate::IPC::ConfigurationBridge::mountain_get_wind_desktop_configuration,
+
+				crate::IPC::ConfigurationBridge::mountain_synchronize_configuration,
+
+				crate::IPC::ConfigurationBridge::mountain_update_configuration_from_wind,
+
+				// Wind advanced-sync commands.
+				crate::IPC::WindAdvancedSync::mountain_add_document_for_sync,
+
+				crate::IPC::WindAdvancedSync::mountain_get_sync_status,
+
+				crate::IPC::WindAdvancedSync::mountain_subscribe_to_updates,
+
+				// Tauri IPC server status commands.
+				crate::IPC::TauriIPCServer::mountain_ipc_get_status,
+
+				crate::IPC::TauriIPCServer::mountain_ipc_receive_message,
+
+				// Status-reporter commands.
+				crate::IPC::StatusReporter::Command::AttemptRecovery::mountain_attempt_recovery,
+
+				crate::IPC::StatusReporter::Command::ComprehensiveStatus::mountain_get_comprehensive_status,
+
+				crate::IPC::StatusReporter::Command::DiscoverServices::mountain_discover_services,
+
+				crate::IPC::StatusReporter::Command::HealthCheck::mountain_perform_health_check,
+
+				crate::IPC::StatusReporter::Command::HealthStatus::mountain_get_health_status,
+
+				crate::IPC::StatusReporter::Command::History::mountain_get_ipc_status_history,
+
+				crate::IPC::StatusReporter::Command::PerformanceMetrics::mountain_get_performance_metrics,
+
+				crate::IPC::StatusReporter::Command::ServiceInfo::mountain_get_service_info,
+
+				crate::IPC::StatusReporter::Command::ServiceRegistry::mountain_get_service_registry,
+
+				crate::IPC::StatusReporter::Command::Start::Discovery::mountain_start_service_discovery,
+
+				crate::IPC::StatusReporter::Command::Start::Report::mountain_start_ipc_status_reporting,
+
+				crate::IPC::StatusReporter::Command::Status::mountain_get_ipc_status,
+
+				// Advanced-feature commands.
+				crate::IPC::AdvancedFeatures::Create::mountain_create_collaboration_session,
+
+				crate::IPC::AdvancedFeatures::Cache::mountain_get_cache_stats,
+
+				crate::IPC::AdvancedFeatures::Sessions::mountain_get_collaboration_sessions,
+
+				crate::IPC::AdvancedFeatures::Performance::mountain_get_performance_stats,
 			])
 			.build(tauri::generate_context!());
 

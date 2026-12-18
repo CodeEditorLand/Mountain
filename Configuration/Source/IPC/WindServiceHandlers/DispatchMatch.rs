@@ -365,6 +365,7 @@ static RouteTiers:std::sync::LazyLock<
 /// is the native Rust path.
 fn ResolveRouteTier(
 	BakedConst:&'static str,
+
 	EnvironmentKey:&'static str,
 ) -> RouteTier {
 	if let Some(Cached) = RouteTiers.read().get(EnvironmentKey) {
@@ -390,6 +391,7 @@ fn ResolveRouteTier(
 #[inline]
 fn TierRoutesToNode(
 	BakedConst:&'static str,
+
 	EnvironmentKey:&'static str,
 ) -> bool {
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
@@ -2553,39 +2555,26 @@ pub async fn mountain_ipc_invoke(
 						// Update in-memory document state. The dirty flag
 						// Cocoon is told comes from that state, not a
 						// literal.
-						let IsDirty = match RunTime
+						let IsDirty = RunTime
 							.Environment
 							.ApplicationState
 							.Feature
 							.Documents
-							.Get(&URI)
-
-						{
-							Some(mut Document) => {
+							.OpenDocuments
+							.update(URI.as_str(), |_, Document| {
 								Document.Version = Version;
 
-								Document.Lines = Content
-									.lines()
-									.map(|L| L.to_owned())
-									.collect();
+								Document.Lines.clear();
+
+								Document.Lines.extend(
+									Content.lines().map(str::to_owned),
+								);
 
 								Document.IsDirty = true;
 
-								let IsDirty =
-									ContentChangedIsDirty(Some(&Document));
-
-								RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Documents
-									.AddOrUpdate(URI.clone(), Document);
-
-								IsDirty
-							},
-
-							None => ContentChangedIsDirty(None),
-						};
+								ContentChangedIsDirty(Some(&*Document))
+							})
+							.unwrap_or_else(|| ContentChangedIsDirty(None));
 
 						// Notify Cocoon so onDidChangeTextDocument fires in
 						// extensions.

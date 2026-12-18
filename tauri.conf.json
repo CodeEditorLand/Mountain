@@ -126,7 +126,6 @@
 		},
 		"publisher": "PlayForm",
 		"resources": {
-			"../Cocoon/Target/Bootstrap/Implementation/Cocoon": "Cocoon/Target/Bootstrap/Implementation/Cocoon",
 			"../Rest/Target/Microsoft/VSCode/extensions": "Static/Application/extensions",
 			"../Rest/Target/Microsoft/VSCode/extensions.manifest.json": "extensions.manifest.json",
 			"../Rest/Target/Microsoft/VSCode/node_modules.asar": "Static/Application/node_modules.asar",
@@ -138,8 +137,7 @@
 			"../Sky/Target/index.html": "index.html",
 			"../Sky/Target/product.json": "product.json",
 			"../Worker/Target/Worker.js": "Worker.js",
-			"Proto/Vine.proto": "MountainRoute/Proto/Vine.proto",
-			"scripts/cocoon/bootstrap-fork.js": "scripts/cocoon/bootstrap-fork.js"
+			"Proto/Vine.proto": "MountainRoute/Proto/Vine.proto"
 		},
 		"shortDescription": "",
 		"targets": [

@@ -389,10 +389,16 @@ impl TauriIPCServer {
 
 		Message:&TauriIPCMessage,
 	) -> Result<(), String> {
-		let context = self.CreateSecurityContext(Message);
-
 		// Extract operation from channel name
 		let operation = Message.channel.replace("mountain_", "");
+
+		// Most operations require no permission: skip the security-context
+		// allocation (three Strings, two Vecs) unless one does.
+		if PermissionManager::Required_Permissions(&operation).is_empty() {
+			return Ok(());
+		}
+
+		let context = self.CreateSecurityContext(Message);
 
 		// Validate permission
 		self.permission_manager.ValidatePermission(&operation, &context).await
@@ -1135,30 +1141,27 @@ impl PermissionManager {
 		ValidatePermission::Fn(self, operation, context).await
 	}
 
-	/// Get required permissions for an operation
-	async fn GetRequiredPermissions(&self, operation:&str) -> Vec<String> {
-		// Define operation-to-permission mapping
+	/// The permissions an operation requires, or an empty slice when none.
+	/// A static table: the check runs on every envelope and most operations
+	/// need no permission at all.
+	pub(crate) fn Required_Permissions(
+		operation:&str,
+	) -> &'static [&'static str] {
 		match operation {
 			Store::Vocabulary::IPC::File_Write
-			| Store::Vocabulary::IPC::File_Delete => {
-				vec!["file.write".to_string()]
-			},
+			| Store::Vocabulary::IPC::File_Delete => &["file.write"],
 
-			Store::Vocabulary::IPC::Configuration_Update => {
-				vec!["config.update".to_string()]
-			},
+			Store::Vocabulary::IPC::Configuration_Update => &["config.update"],
 
-			Store::Vocabulary::IPC::Storage_Set => {
-				vec!["storage.write".to_string()]
-			},
+			Store::Vocabulary::IPC::Storage_Set => &["storage.write"],
 
 			Store::Vocabulary::IPC::Native_Open_External => {
-				vec!["system.external".to_string()]
+				&["system.external"]
 			},
 
 			// Operations not in the mapping require no special permissions by
 			// default
-			_ => Vec::new(),
+			_ => &[],
 		}
 	}
 

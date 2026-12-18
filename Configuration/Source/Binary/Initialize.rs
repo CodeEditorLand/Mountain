@@ -16,6 +16,9 @@
 /// Parse and validate command-line arguments into a typed configuration struct.
 pub mod CLIParse;
 
+/// Answer terminal-level `--version` / `--help` queries before boot.
+pub mod CLIQuery;
+
 /// Assemble the initial `MountainState` from disk and defaults.
 pub mod StateBuild;
 

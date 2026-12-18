@@ -25,7 +25,8 @@ pub(crate) async fn Fn(
 	context:&SecurityContext,
 ) -> Result<(), String> {
 	// Check if operation requires specific permissions
-	let required_permissions = Manager.GetRequiredPermissions(operation).await;
+	let required_permissions =
+		PermissionManager::Required_Permissions(operation);
 
 	if required_permissions.is_empty() {
 		return Ok(()); // No specific permissions required
@@ -43,7 +44,7 @@ pub(crate) async fn Fn(
 
 	for required in required_permissions {
 		M!(Guard(
-			user_permissions.contains(&required),
+			user_permissions.iter().any(|p| p == required),
 			format!("Missing permission: {}", required)
 		));
 	}

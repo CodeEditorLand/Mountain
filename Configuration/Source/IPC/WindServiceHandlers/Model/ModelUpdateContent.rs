@@ -60,13 +60,30 @@ pub async fn Fn(
 	)?
 	.to_owned();
 
-	let (NewVersion, LanguageID, IsDirty) = match RunTime
+	let Updated = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Documents
-		.Get(&URI)
-	{
+		.OpenDocuments
+		.update(URI.as_str(), |_, Document| {
+			Document.Version += 1;
+
+			// Reuse the existing line vector's capacity.
+			Document.Lines.clear();
+
+			Document.Lines.extend(NewContent.lines().map(str::to_owned));
+
+			Document.IsDirty = true;
+
+			(
+				Document.Version,
+				Document.LanguageIdentifier.clone(),
+				Document.IsDirty,
+			)
+		});
+
+	let (NewVersion, LanguageID, IsDirty) = match Updated {
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",
@@ -74,30 +91,7 @@ pub async fn Fn(
 			));
 		},
 
-		Some(mut Document) => {
-			Document.Version += 1;
-
-			Document.Lines = NewContent.lines().map(|L| L.to_owned()).collect();
-
-			Document.IsDirty = true;
-
-			let Version = Document.Version;
-
-			let LangID = Document.LanguageIdentifier.clone();
-
-			// The store's record of "differs from disk" is what Cocoon is
-			// told; the event carries the document's flag, not a literal.
-			let IsDirty = Document.IsDirty;
-
-			RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Documents
-				.AddOrUpdate(URI.clone(), Document);
-
-			(Version, LangID, IsDirty)
-		},
+		Some(Triple) => Triple,
 	};
 
 	// Notify Cocoon so `onDidChangeTextDocument` fires with the new content.
