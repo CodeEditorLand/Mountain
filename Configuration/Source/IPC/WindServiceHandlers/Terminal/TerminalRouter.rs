@@ -24,6 +24,7 @@ use Common::{
 use super::*;
 use crate::{
 	IPC::WindServiceHandlers::{
+		Terminal,
 		Terminal::{
 			AttachToProcess::Fn as AttachToProcess,
 			DetachFromProcess::Fn as DetachFromProcess,

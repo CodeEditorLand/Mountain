@@ -11,7 +11,7 @@
 //!
 //! - Emit failures: `UserInterfaceInteraction`; badge set errors: logged.
 
-use Common::{Error::Common, IPC::SkyEvent};
+use ::Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 

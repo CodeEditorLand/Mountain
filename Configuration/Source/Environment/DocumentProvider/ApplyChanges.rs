@@ -12,7 +12,7 @@
 //! - Unknown URIs: logged as a warning and ignored; stale changes: logged and
 //!   not forwarded; model errors propagate.
 
-use Common::Error::Common;
+use ::Common::Error::Common;
 use serde_json::Value;
 use url::Url;
 

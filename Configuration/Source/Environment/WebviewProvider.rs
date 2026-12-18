@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 
-use Common::{Error::Common, Webview, Webview::Provider::Trait as _};
+use ::Common::{Error::Common, Webview, Webview::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 

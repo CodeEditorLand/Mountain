@@ -9,7 +9,7 @@
 //!
 //! - No matching provider or a null response: returns `Ok(None)`.
 
-use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use ::Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 

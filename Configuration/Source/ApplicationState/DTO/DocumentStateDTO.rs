@@ -11,7 +11,7 @@
 //!
 //! - Documents over the line/line-length/language-id caps: error strings.
 
-use Common::{Error::Common, Utility::URLSerializationHelper};
+use ::Common::{Error::Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use url::Url;

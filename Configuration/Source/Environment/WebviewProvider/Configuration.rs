@@ -16,7 +16,7 @@
 
 use std::collections::HashMap;
 
-use Common::{Error::Common, IPC::SkyEvent};
+use ::Common::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 

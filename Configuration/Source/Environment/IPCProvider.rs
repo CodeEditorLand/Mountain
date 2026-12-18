@@ -7,14 +7,16 @@
 //! connected the notification is parked in the bounded offline queue and
 //! flushed on connection) and `SendRequestToSideCar` (synchronous RPC with
 //! caller timeout), delegating transport to the Vine gRPC client over
-//! JSON-RPC 2.0.
+//! JSON-RPC 2.0. Both emit an OTLP span (`ipc.sidecar.notify` /
+//! `ipc.sidecar.request` with sidecar, method and outcome attributes) and
+//! requests slower than 250 ms log a `slow sidecar request` warning.
 //!
 //! ## What it refuses
 //!
 //! - Vine errors: `Common::Enum::IPCError` with the error text; a request to a
 //!   disconnected sidecar fails immediately (only notifications queue).
 
-use Common::{Error::Common, IPC, IPC::Provider::Trait as _};
+use ::Common::{Error::Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use ::Vine::Client;
@@ -27,7 +29,7 @@ mod Queue;
 
 // TODO: bidirectional request handling (sidecar → main), streaming support,
 // request cancellation, priority queue, batch operations, request
-// deduplication, Unix domain socket support, latency/success-rate telemetry.
+// deduplication, Unix domain socket support.
 #[async_trait]
 impl IPC::Provider::Trait for MountainEnvironment {
 	/// Sends a fire-and-forget notification to a specified sidecar.
@@ -40,34 +42,61 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		Parameters:Value,
 	) -> Result<(), Common::Enum> {
-		match Client::IsClientConnected::Fn(&SideCarIdentifier) {
-			true => {
-				Client::SendNotification::Fn(
-					SideCarIdentifier,
-					Method,
-					Parameters,
-				)
-				.await
-				.map_err(|Error| {
-					Common::Enum::IPCError { Description:Error.to_string() }
-				})
-			},
+		let Start = crate::IPC::DevLog::NowNano::Fn();
 
-			false => {
-				let Depth =
-					Queue::Enqueue(&SideCarIdentifier, Method, Parameters);
+		let (Outcome, Answer) =
+			match Client::IsClientConnected::Fn(&SideCarIdentifier) {
+				true => {
+					match Client::SendNotification::Fn(
+						SideCarIdentifier.clone(),
+						Method.clone(),
+						Parameters,
+					)
+					.await
+					{
+						Ok(()) => ("sent", Ok(())),
 
-				dev_log!(
-					"ipc",
-					"sidecar '{}' not connected; queued notification (depth \
-					 {})",
-					SideCarIdentifier,
-					Depth
-				);
+						Err(Error) => {
+							(
+								"error",
+								Err(Common::Enum::IPCError {
+									Description:Error.to_string(),
+								}),
+							)
+						},
+					}
+				},
 
-				Ok(())
-			},
-		}
+				false => {
+					let Depth = Queue::Enqueue(
+						&SideCarIdentifier,
+						Method.clone(),
+						Parameters,
+					);
+
+					dev_log!(
+						"ipc",
+						"sidecar '{}' not connected; queued notification \
+						 (depth {})",
+						SideCarIdentifier,
+						Depth
+					);
+
+					("queued", Ok(()))
+				},
+			};
+
+		crate::otel_span!(
+			"ipc.sidecar.notify",
+			Start,
+			&[
+				("sidecar", SideCarIdentifier.as_str()),
+				("method", Method.as_str()),
+				("outcome", Outcome),
+			]
+		);
+
+		Answer
 	}
 
 	/// Sends a request to a specified sidecar and awaits a response.
@@ -82,14 +111,46 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 		TimeoutMilliseconds:u64,
 	) -> Result<Value, Common::Enum> {
-		Client::SendRequest::Fn(
+		let Start = crate::IPC::DevLog::NowNano::Fn();
+
+		let Answer = Client::SendRequest::Fn(
 			&SideCarIdentifier,
-			Method,
+			Method.clone(),
 			Parameters,
 			TimeoutMilliseconds,
 		)
-		.await
-		.map_err(|Error| {
+		.await;
+
+		let ElapsedMilliseconds =
+			crate::IPC::DevLog::NowNano::Fn().saturating_sub(Start) / 1_000_000;
+
+		let Outcome = match &Answer {
+			Ok(_) => "ok",
+
+			Err(_) => "error",
+		};
+
+		crate::otel_span!(
+			"ipc.sidecar.request",
+			Start,
+			&[
+				("sidecar", SideCarIdentifier.as_str()),
+				("method", Method.as_str()),
+				("outcome", Outcome),
+			]
+		);
+
+		if ElapsedMilliseconds >= 250 {
+			dev_log!(
+				"ipc",
+				"slow sidecar request '{}' on '{}' took {} ms",
+				Method,
+				SideCarIdentifier,
+				ElapsedMilliseconds
+			);
+		}
+
+		Answer.map_err(|Error| {
 			Common::Enum::IPCError { Description:Error.to_string() }
 		})
 	}

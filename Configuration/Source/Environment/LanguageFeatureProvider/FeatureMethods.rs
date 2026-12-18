@@ -112,7 +112,7 @@ pub mod ProvideTypeHierarchySupertypes;
 /// Workspace symbols provider registration and dispatch.
 pub mod ProvideWorkSpaceSymbols;
 
-use Common::{
+use ::Common::{
 	Error::Common,
 	LanguageFeature::DTO::{
 		CompletionContext,

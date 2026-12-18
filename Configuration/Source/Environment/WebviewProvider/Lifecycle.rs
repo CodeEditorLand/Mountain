@@ -13,7 +13,7 @@
 //! - Unparseable content options: `InvalidArgument`; window/emit failures:
 //!   `UserInterfaceInteraction`/`IPCError`; missing window: skipped.
 
-use Common::{Error::Common, IPC::SkyEvent, Webview};
+use ::Common::{Error::Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 use uuid::Uuid;

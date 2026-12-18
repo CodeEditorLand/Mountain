@@ -11,7 +11,7 @@
 //!
 //! - No matching provider: logged as a warning and `Ok(None)`.
 
-use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
+use ::Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use url::Url;
 
 use crate::{

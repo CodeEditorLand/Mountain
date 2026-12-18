@@ -7,8 +7,8 @@
 //! TreeView::Provider::Trait>` registry via eight wire-bound commands:
 //! `GetTreeViewChildren`, `GetTreeViewItem`, `OnTreeViewExpansionChanged`,
 //! `OnTreeViewSelectionChanged`, `PersistTreeView`, `RefreshTreeView`,
-//! `RestoreTreeView` and `RevealTreeViewItem` (the four event/persist/restore
-//! ones are stubs); errors surface as `Result<Value, String>`.
+//! `RestoreTreeView` and `RevealTreeViewItem` (event/persist/restore delegate
+//! to `TreeView::Provider::Trait`); errors surface as `Result<Value, String>`.
 //!
 //! ## What it refuses
 //!

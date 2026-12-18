@@ -57,7 +57,9 @@ fn State() -> &'static Mutex<HashMap<String, Entry>> {
 /// waiting for the connection. Returns the queue depth after the push.
 pub fn Enqueue(
 	SideCarIdentifier:&str,
+
 	Method:String,
+
 	Parameters:Value,
 ) -> usize {
 	let (Depth, ShouldFlush) = match State().lock() {

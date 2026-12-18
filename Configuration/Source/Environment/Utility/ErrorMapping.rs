@@ -11,7 +11,7 @@
 //!
 //! - Nothing at this level: pure helpers.
 
-use Common::Error::Common;
+use ::Common::Error::Common;
 
 use crate::dev_log;
 
