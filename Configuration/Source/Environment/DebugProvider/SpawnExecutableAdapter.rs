@@ -12,7 +12,7 @@
 //! - Missing `command`: `InvalidArgument`; spawn failure or missing stdio
 //!   pipes: `IPCError`; write/read errors end the task.
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 

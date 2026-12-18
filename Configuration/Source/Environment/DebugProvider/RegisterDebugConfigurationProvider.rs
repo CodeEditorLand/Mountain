@@ -10,7 +10,7 @@
 //! - Empty `DebugType`: `InvalidArgument`; duplicate/store failures:
 //!   `Common::Enum::Unknown`.
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 

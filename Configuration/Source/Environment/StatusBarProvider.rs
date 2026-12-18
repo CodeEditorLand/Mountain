@@ -13,7 +13,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	StatusBar::{DTO::Struct, Provider::Trait},
 };

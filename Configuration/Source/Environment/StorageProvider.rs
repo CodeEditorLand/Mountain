@@ -24,7 +24,7 @@ use std::{
 	},
 };
 
-use CommonLibrary::{Error::Common, Storage, Storage::Provider::Trait as _};
+use Common::{Error::Common, Storage, Storage::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use tokio::fs;

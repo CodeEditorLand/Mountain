@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Effect::RunTime::Trait as _,
 	FileSystem::ReadFile::Fn as ReadFile,
 };

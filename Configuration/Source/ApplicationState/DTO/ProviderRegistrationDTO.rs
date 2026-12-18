@@ -11,7 +11,7 @@
 //!
 //! - Sidecar identifiers over 128 bytes: error string; non-matching or
 //!   non-object selectors: `false`.
-use CommonLibrary::LanguageFeature::DTO::ProviderType;
+use Common::LanguageFeature::DTO::ProviderType;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

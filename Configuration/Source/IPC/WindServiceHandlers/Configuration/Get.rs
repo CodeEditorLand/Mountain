@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::Configuration::DTO::Overrides;
+use Common::Configuration::DTO::Overrides;
 use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
@@ -23,7 +23,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	use CommonLibrary::{
+	use Common::{
 		Configuration,
 		Configuration::{DTO::Overrides::Struct, Provider::Trait as _},
 		Environment::Requires::Trait as _,

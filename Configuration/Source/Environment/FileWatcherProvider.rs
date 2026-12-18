@@ -20,7 +20,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common,
 	FileSystem::Watcher::Trait as _,
@@ -64,7 +64,7 @@ pub struct WatcherState {
 	pub Entries:Arc<BBTreeMap<String, WatcherEntry>>,
 
 	pub EventSender: TokioMPSC::UnboundedSender<
-		CommonLibrary::FileSystem::Watcher::Event::Struct,
+		Common::FileSystem::Watcher::Event::Struct,
 	>,
 
 	/// Maps `(root, recursive, pattern)` to the primary handle that owns
@@ -98,7 +98,7 @@ impl WatcherState {
 		Global
 			.get_or_init(|| {
 				let (tx, mut rx) = TokioMPSC::unbounded_channel::<
-					CommonLibrary::FileSystem::Watcher::Event::Struct,
+					Common::FileSystem::Watcher::Event::Struct,
 				>();
 
 				let state = Arc::new(WatcherState {
@@ -120,7 +120,7 @@ impl WatcherState {
 					use tauri::Emitter;
 
 					while let Some(
-						CommonLibrary::FileSystem::Watcher::Event::Struct {
+						Common::FileSystem::Watcher::Event::Struct {
 							Handle,
 							Kind,
 							Path,
@@ -213,18 +213,18 @@ impl WatcherState {
 
 fn MapEventKind(
 	raw:&EventKind,
-) -> Option<CommonLibrary::FileSystem::Watcher::EventKind::Enum> {
+) -> Option<Common::FileSystem::Watcher::EventKind::Enum> {
 	match raw {
 		EventKind::Create(_) => {
-			Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Create)
+			Some(Common::FileSystem::Watcher::EventKind::Enum::Create)
 		},
 
 		EventKind::Modify(_) => {
-			Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Change)
+			Some(Common::FileSystem::Watcher::EventKind::Enum::Change)
 		},
 
 		EventKind::Remove(_) => {
-			Some(CommonLibrary::FileSystem::Watcher::EventKind::Enum::Delete)
+			Some(Common::FileSystem::Watcher::EventKind::Enum::Delete)
 		},
 
 		// Access / Any / Other events are not exposed to extensions.
@@ -312,7 +312,7 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 }
 
 #[async_trait]
-impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
+impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 	async fn RegisterWatcher(
 		&self,
 
@@ -486,7 +486,7 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 
 				for path in final_paths {
 					let _ = sender.send(
-						CommonLibrary::FileSystem::Watcher::Event::Struct {
+						Common::FileSystem::Watcher::Event::Struct {
 							Handle:handle_for_callback.clone(),
 							Kind:kind,
 							Path:path,

@@ -21,7 +21,7 @@ use std::{
 	time::Duration,
 };
 
-use CommonLibrary::{ExtensionManagement, ExtensionManagement::Trait as _};
+use Common::{ExtensionManagement, ExtensionManagement::Trait as _};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
 

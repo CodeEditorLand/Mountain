@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 use tokio::sync::Notify;
-use CommonLibrary::IPC::SkyEvent;
+use Common::IPC::SkyEvent;
 
 use crate::{IPC::SkyEmit::LogSkyEmit, dev_log};
 

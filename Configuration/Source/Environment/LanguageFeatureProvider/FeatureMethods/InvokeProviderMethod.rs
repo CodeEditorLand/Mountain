@@ -12,7 +12,7 @@
 //!
 //! - Nothing locally: forward errors propagate as `Common::Enum`.
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;

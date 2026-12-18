@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Configuration,
 	Configuration::Provider::Trait as _,
 	Environment::Requires::Trait as _,

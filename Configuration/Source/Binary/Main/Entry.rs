@@ -423,7 +423,7 @@ pub fn Fn() {
 		tokio::spawn(async {
 			crate::Binary::Build::PostHogPlugin::Initialize::Fn().await;
 
-			CommonLibrary::Telemetry::Initialize::Fn(CommonLibrary::Telemetry::Tier::Enum::Mountain).await;
+			Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Mountain).await;
 		});
 
 		// ---------------------------------------------------------------------

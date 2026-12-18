@@ -11,7 +11,7 @@
 //! - Empty/overlong names or overlong language ids: `InvalidArgument`; emit
 //!   failures: `UserInterfaceInteraction`.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
 use tauri::Emitter;
 

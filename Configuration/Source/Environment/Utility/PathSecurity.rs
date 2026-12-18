@@ -14,7 +14,7 @@
 
 use std::path::{Path, PathBuf};
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,

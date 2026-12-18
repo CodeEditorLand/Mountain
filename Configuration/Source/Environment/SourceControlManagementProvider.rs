@@ -15,7 +15,7 @@
 //! - Unparseable DTOs propagate; unknown provider handles warn and no-op; emit
 //!   failures: `UserInterfaceInteraction`.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	IPC::SkyEvent,
 	SourceControlManagement,

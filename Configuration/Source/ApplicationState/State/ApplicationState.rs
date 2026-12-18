@@ -15,7 +15,7 @@
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 
 use super::{
 	ConfigurationState::State as ConfigurationState,

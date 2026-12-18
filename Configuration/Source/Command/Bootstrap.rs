@@ -23,7 +23,7 @@
 
 use std::{future::Future, pin::Pin, sync::Arc};
 
-use CommonLibrary::{
+use Common::{
 	DTO::Struct,
 	Document::Open,
 	Effect::RunTime::Trait as _,

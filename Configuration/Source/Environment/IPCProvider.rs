@@ -11,7 +11,7 @@
 //!
 //! - Vine errors: `Common::Enum::IPCError` with the error text.
 
-use CommonLibrary::{Error::Common, IPC, IPC::Provider::Trait as _};
+use Common::{Error::Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
 use ::Vine::Client;

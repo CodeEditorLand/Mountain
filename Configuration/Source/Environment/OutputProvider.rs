@@ -13,7 +13,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-use CommonLibrary::{Output, Output::Manager::Trait as _};
+use Common::{Output, Output::Manager::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -33,7 +33,7 @@ impl Output::Manager::Trait
 		name:String,
 
 		language_identifier:Option<String>,
-	) -> Result<String, CommonLibrary::Error::Common::Enum> {
+	) -> Result<String, Common::Error::Common::Enum> {
 		ChannelLifecycle::RegisterChannel(self, name, language_identifier).await
 	}
 
@@ -43,7 +43,7 @@ impl Output::Manager::Trait
 		channel_identifier:String,
 
 		value:String,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelContent::AppendToChannel(self, channel_identifier, value).await
 	}
 
@@ -53,7 +53,7 @@ impl Output::Manager::Trait
 		channel_identifier:String,
 
 		value:String,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelContent::ReplaceChannelContent(self, channel_identifier, value)
 			.await
 	}
@@ -62,7 +62,7 @@ impl Output::Manager::Trait
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelContent::ClearChannel(self, channel_identifier).await
 	}
 
@@ -72,7 +72,7 @@ impl Output::Manager::Trait
 		channel_identifier:String,
 
 		preserve_focus:bool,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelVisibility::RevealChannel(
 			self,
 			channel_identifier,
@@ -85,7 +85,7 @@ impl Output::Manager::Trait
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelVisibility::CloseChannel(self, channel_identifier).await
 	}
 
@@ -93,7 +93,7 @@ impl Output::Manager::Trait
 		&self,
 
 		channel_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ChannelLifecycle::DisposeChannel(self, channel_identifier).await
 	}
 }

@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Effect::RunTime::Trait as _,
 	Environment::Requires::Trait as _,
 	Error::Common,

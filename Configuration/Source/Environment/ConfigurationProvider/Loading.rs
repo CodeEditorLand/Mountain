@@ -21,7 +21,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-use CommonLibrary::{
+use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
 	FileSystem::ReadFile::Fn as ReadFile,

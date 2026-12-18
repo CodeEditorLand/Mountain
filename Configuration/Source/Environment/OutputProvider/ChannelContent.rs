@@ -15,7 +15,7 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-use CommonLibrary::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 

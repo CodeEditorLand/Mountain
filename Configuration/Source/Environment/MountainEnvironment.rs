@@ -20,7 +20,7 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
-use CommonLibrary::{
+use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Configuration,
 	Configuration::{Inspector::Trait as _, Provider::Trait as _},

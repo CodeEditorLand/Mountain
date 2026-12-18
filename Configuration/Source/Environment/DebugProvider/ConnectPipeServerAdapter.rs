@@ -12,7 +12,7 @@
 //! - Missing `path`: `InvalidArgument`; connect failure: `IPCError`; write/read
 //!   errors end the corresponding task.
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 use serde_json::{Value, json};
 use tauri::Emitter;
 

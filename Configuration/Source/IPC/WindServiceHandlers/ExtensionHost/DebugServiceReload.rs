@@ -13,7 +13,7 @@
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
-use CommonLibrary::IPC::SkyEvent;
+use Common::IPC::SkyEvent;
 
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	dev_log!("exthost", "extensionhostdebugservice:reload");

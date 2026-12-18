@@ -10,7 +10,7 @@
 //!
 //! - Invalid requests, URI, position or context parse failures: error strings.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	LanguageFeature::{
 		DTO::{CompletionContext, Position},

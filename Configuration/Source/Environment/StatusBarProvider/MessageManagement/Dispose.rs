@@ -9,7 +9,7 @@
 //!
 //! A silent clear: the disposal is logged before the event is emitted.
 
-use CommonLibrary::{Error::Common, IPC::SkyEvent};
+use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
 use tauri::Emitter;
 

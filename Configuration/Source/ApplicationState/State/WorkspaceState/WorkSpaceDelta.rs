@@ -13,7 +13,7 @@
 //! - An empty delta: returns without notifying; notification/emit/write
 //!   failures: logged; no runtime: delta dropped.
 
-use CommonLibrary::IPC::SkyEvent;
+use Common::IPC::SkyEvent;
 use serde_json::json;
 use ::Vine::Client;
 

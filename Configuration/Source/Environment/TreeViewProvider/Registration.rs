@@ -12,7 +12,7 @@
 //! - Invalid options: `InvalidArgument`; emit failures:
 //!   `UserInterfaceInteraction`.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	IPC::SkyEvent,
 	TreeView::DTO::Options::Struct,

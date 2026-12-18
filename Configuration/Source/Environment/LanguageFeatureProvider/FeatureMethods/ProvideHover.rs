@@ -11,7 +11,7 @@
 //! - No matching provider or a null response: `Ok(None)`; deserialisation
 //!   failures: `Common::Enum::SerializationError`.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	LanguageFeature::DTO::{HoverResult, Position, ProviderType},
 };

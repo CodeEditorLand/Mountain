@@ -11,7 +11,7 @@
 //! ## What it refuses
 //!
 //! - Overlong identifiers or title: error strings.
-use CommonLibrary::Webview::DTO;
+use Common::Webview::DTO;
 use serde::{Deserialize, Serialize};
 // For PanelOptions, etc.
 use serde_json::Value;

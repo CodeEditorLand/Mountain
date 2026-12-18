@@ -16,7 +16,7 @@
 
 use std::path::PathBuf;
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	FileSystem::DTO::{Stat, Type},
 };

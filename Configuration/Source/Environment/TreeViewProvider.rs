@@ -16,7 +16,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-use CommonLibrary::{TreeView, TreeView::Provider::Trait as _};
+use Common::{TreeView, TreeView::Provider::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -42,7 +42,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		options:serde_json::Value,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		Registration::RegisterTreeDataProvider(self, view_identifier, options)
 			.await
 	}
@@ -51,7 +51,7 @@ impl TreeView::Provider::Trait
 		&self,
 
 		view_identifier:String,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		Registration::UnregisterTreeDataProvider(self, view_identifier).await
 	}
 
@@ -61,7 +61,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:Option<String>,
-	) -> Result<Vec<serde_json::Value>, CommonLibrary::Error::Common::Enum>
+	) -> Result<Vec<serde_json::Value>, Common::Error::Common::Enum>
 	{
 		DataAccess::GetChildren(self, view_identifier, element_handle).await
 	}
@@ -72,7 +72,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		element_handle:String,
-	) -> Result<serde_json::Value, CommonLibrary::Error::Common::Enum> {
+	) -> Result<serde_json::Value, Common::Error::Common::Enum> {
 		DataAccess::GetTreeItem(self, view_identifier, element_handle).await
 	}
 
@@ -82,7 +82,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		message:Option<String>,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		UIState::SetTreeViewMessage(self, view_identifier, message).await
 	}
 
@@ -94,7 +94,7 @@ impl TreeView::Provider::Trait
 		title:Option<String>,
 
 		description:Option<String>,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		UIState::SetTreeViewTitle(self, view_identifier, title, description)
 			.await
 	}
@@ -105,7 +105,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		badge:Option<serde_json::Value>,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		UIState::SetTreeViewBadge(self, view_identifier, badge).await
 	}
 
@@ -117,7 +117,7 @@ impl TreeView::Provider::Trait
 		element_handle:String,
 
 		is_expanded:bool,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		Events::OnTreeNodeExpanded(
 			self,
 			view_identifier,
@@ -133,7 +133,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		selected_handles:Vec<String>,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		Events::OnTreeSelectionChanged(self, view_identifier, selected_handles)
 			.await
 	}
@@ -142,7 +142,7 @@ impl TreeView::Provider::Trait
 		&self,
 
 		view_identifier:String,
-	) -> Result<serde_json::Value, CommonLibrary::Error::Common::Enum> {
+	) -> Result<serde_json::Value, Common::Error::Common::Enum> {
 		StatePersistence::PersistTreeViewState(self, view_identifier).await
 	}
 
@@ -152,7 +152,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		state_value:serde_json::Value,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		StatePersistence::RestoreTreeViewState(
 			self,
 			view_identifier,
@@ -169,7 +169,7 @@ impl TreeView::Provider::Trait
 		item_handle:String,
 
 		options:serde_json::Value,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		Visibility::RevealTreeItem(self, view_identifier, item_handle, options)
 			.await
 	}
@@ -180,7 +180,7 @@ impl TreeView::Provider::Trait
 		view_identifier:String,
 
 		items_to_refresh:Option<serde_json::Value>,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		Visibility::RefreshTreeView(self, view_identifier, items_to_refresh)
 			.await
 	}

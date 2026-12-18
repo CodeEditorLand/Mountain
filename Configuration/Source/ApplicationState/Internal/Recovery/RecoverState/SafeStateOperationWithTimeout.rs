@@ -12,7 +12,7 @@
 //! - Operations exceeding `TimeoutMs`: logged and refused with
 //!   `Common::Enum::Unknown` naming the operation.
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 
 use crate::dev_log;
 

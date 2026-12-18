@@ -12,7 +12,7 @@
 //!
 //! - Any actual synchronisation: both operations are no-ops.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	Synchronization,
 	Synchronization::Trait as _,

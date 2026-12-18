@@ -25,7 +25,7 @@
 
 use std::sync::Mutex;
 
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	Storage,
 	Storage::Provider::Trait as _,

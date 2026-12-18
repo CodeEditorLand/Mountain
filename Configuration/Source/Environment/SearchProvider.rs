@@ -19,7 +19,7 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use CommonLibrary::{Error::Common, Search, Search::Trait as _};
+use Common::{Error::Common, Search, Search::Trait as _};
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;

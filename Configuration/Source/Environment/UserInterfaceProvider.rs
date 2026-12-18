@@ -14,7 +14,7 @@
 
 use std::path::PathBuf;
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	IPC::SkyEvent,
 	UserInterface::{

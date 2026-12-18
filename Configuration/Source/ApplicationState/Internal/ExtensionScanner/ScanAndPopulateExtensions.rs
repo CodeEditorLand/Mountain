@@ -21,7 +21,7 @@
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 

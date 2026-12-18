@@ -20,7 +20,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-use CommonLibrary::{
+use Common::{
 	SourceControlManagement::DTO::{Group, Provider, Resource},
 	StatusBar::DTO::Struct,
 };

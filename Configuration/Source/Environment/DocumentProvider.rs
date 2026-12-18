@@ -13,7 +13,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-use CommonLibrary::{Document, Document::Provider::Trait as _};
+use Common::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;
 
 // Private helper modules (not re-exported)
@@ -37,7 +37,7 @@ impl Document::Provider::Trait
 		LanguageIdentifier:Option<String>,
 
 		Content:Option<String>,
-	) -> Result<url::Url, CommonLibrary::Error::Common::Enum> {
+	) -> Result<url::Url, Common::Error::Common::Enum> {
 		OpenDocument::OpenDocument(
 			self,
 			URIComponentsDTO,
@@ -51,7 +51,7 @@ impl Document::Provider::Trait
 		&self,
 
 		URI:url::Url,
-	) -> Result<bool, CommonLibrary::Error::Common::Enum> {
+	) -> Result<bool, Common::Error::Common::Enum> {
 		SaveOperations::SaveDocument(self, URI).await
 	}
 
@@ -61,7 +61,7 @@ impl Document::Provider::Trait
 		OriginalURI:url::Url,
 
 		NewTargetURI:Option<url::Url>,
-	) -> Result<Option<url::Url>, CommonLibrary::Error::Common::Enum> {
+	) -> Result<Option<url::Url>, Common::Error::Common::Enum> {
 		SaveOperations::SaveDocumentAs(self, OriginalURI, NewTargetURI).await
 	}
 
@@ -69,7 +69,7 @@ impl Document::Provider::Trait
 		&self,
 
 		IncludeUntitled:bool,
-	) -> Result<Vec<bool>, CommonLibrary::Error::Common::Enum> {
+	) -> Result<Vec<bool>, Common::Error::Common::Enum> {
 		SaveOperations::SaveAllDocuments(self, IncludeUntitled).await
 	}
 
@@ -87,7 +87,7 @@ impl Document::Provider::Trait
 		_IsUndoing:bool,
 
 		_IsRedoing:bool,
-	) -> Result<(), CommonLibrary::Error::Common::Enum> {
+	) -> Result<(), Common::Error::Common::Enum> {
 		ApplyChanges::ApplyDocumentChanges(
 			self,
 			URI,

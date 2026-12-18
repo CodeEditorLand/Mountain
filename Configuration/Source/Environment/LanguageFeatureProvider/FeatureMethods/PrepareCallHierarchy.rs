@@ -11,7 +11,7 @@
 //!
 //! - No matching provider or a null response: returns `Ok(None)`.
 
-use CommonLibrary::{
+use Common::{
 	Error::Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };

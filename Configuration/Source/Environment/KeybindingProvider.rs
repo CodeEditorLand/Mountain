@@ -15,7 +15,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use CommonLibrary::{
+use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common,
 	FileSystem::ReadFile::Fn as ReadFile,

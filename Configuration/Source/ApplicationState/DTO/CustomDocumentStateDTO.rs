@@ -15,7 +15,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use url::Url;
-use CommonLibrary::Utility::URLSerializationHelper;
+use Common::Utility::URLSerializationHelper;
 
 /// Maximum length for ViewType string to prevent allocation attacks
 const MaxViewTypeLength:usize = 256;

@@ -11,7 +11,7 @@
 //! - Exhausted attempts: the last error verbatim; zero attempts: `Unknown`
 //!   naming the operation and count.
 
-use CommonLibrary::Error::Common;
+use Common::Error::Common;
 
 use crate::dev_log;
 
