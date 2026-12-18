@@ -3,12 +3,14 @@
 //! ## What this is
 //!
 //! Bridges SCM-viewlet requests from Sky to the SCM provider registry via
-//! eleven wire-bound commands: `CheckoutSCMBranch`, `DiscoverSCMRepositories`,
-//! `ExecuteSCMCommand`, `GetAllSourceControlManagementState`, `GetSCMBranches`,
-//! `GetSCMChangedFiles`, `GetSCMCommitHistory`, `GetSCMRepositoryStatus`,
-//! `GetSCMResourceChanges`, `RepositoryCwd` and `StageSCMResource`; subprocess
-//! commands resolve their working directory through `RepositoryCwd` and
-//! surface git's stderr verbatim on non-zero exit.
+//! seventeen wire-bound commands: `CheckoutSCMBranch`,
+//! `DiscoverSCMRepositories`, `ExecuteSCMCommand`, `GetAllSourceControlManagementState`,
+//! `GetSCMBranches`, `GetSCMBlame`, `GetSCMChangedFiles`, `GetSCMCommitHistory`,
+//! `GetSCMConflicts`, `GetSCMLfsFiles`, `GetSCMRepositoryStatus`,
+//! `GetSCMResourceChanges`, `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`,
+//! `RepositoryCwd` and `StageSCMResource`; subprocess commands resolve their
+//! working directory through `RepositoryCwd` and surface git's stderr verbatim
+//! on non-zero exit.
 //!
 //! ## What it refuses
 //!
@@ -32,17 +34,35 @@ pub mod GetAllSourceControlManagementState;
 /// Getscmbranches module.
 pub mod GetSCMBranches;
 
+/// Reads per-line blame for one file of the open repository.
+pub mod GetSCMBlame;
+
 /// Lists the changed files of the open repository.
 pub mod GetSCMChangedFiles;
 
 /// Getscmcommithistory module.
 pub mod GetSCMCommitHistory;
 
+/// Lists the conflicted paths of the open repository.
+pub mod GetSCMConflicts;
+
+/// Lists the LFS-tracked files of the open repository.
+pub mod GetSCMLfsFiles;
+
 /// Reads the SCM repository status.
 pub mod GetSCMRepositoryStatus;
 
 /// Getscmresourcechanges module.
 pub mod GetSCMResourceChanges;
+
+/// Lists the stash entries of the open repository.
+pub mod GetSCMStashes;
+
+/// Lists the submodules of the open repository.
+pub mod GetSCMSubmodules;
+
+/// Lists the tags of the open repository.
+pub mod GetSCMTags;
 
 /// Repositorycwd module.
 pub mod RepositoryCwd;

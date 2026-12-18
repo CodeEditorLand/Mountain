@@ -979,6 +979,18 @@ pub fn Fn() {
 
 				Command::SourceControlManagement::DiscoverSCMRepositories::DiscoverSCMRepositories,
 
+				Command::SourceControlManagement::GetSCMTags::GetSCMTags,
+
+				Command::SourceControlManagement::GetSCMStashes::GetSCMStashes,
+
+				Command::SourceControlManagement::GetSCMBlame::GetSCMBlame,
+
+				Command::SourceControlManagement::GetSCMSubmodules::GetSCMSubmodules,
+
+				Command::SourceControlManagement::GetSCMLfsFiles::GetSCMLfsFiles,
+
+				Command::SourceControlManagement::GetSCMConflicts::GetSCMConflicts,
+
 				Command::SourceControlManagement::ExecuteSCMCommand::ExecuteSCMCommand,
 
 				Command::SourceControlManagement::GetSCMBranches::GetSCMBranches,

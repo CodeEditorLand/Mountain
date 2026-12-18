@@ -1512,6 +1512,13 @@ pub async fn mountain_ipc_invoke(
 				.unwrap_or_else(|| Ok(Value::Null))
 			},
 
+			// Download channel - routed through Download
+			command if command.starts_with("download:") => {
+				Download::route(&command, Arguments)
+					.await
+					.unwrap_or_else(|| Ok(Value::Null))
+			},
+
 			// Terminal commands - routed through TerminalRouter
 			command
 				if command.starts_with("terminal:")

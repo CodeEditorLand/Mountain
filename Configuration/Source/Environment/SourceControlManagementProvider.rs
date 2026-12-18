@@ -33,9 +33,9 @@ use crate::dev_log;
 
 // The provider surface above is the full vscode.scm API; the git operations
 // live in the bundled git extension over `git:*` and the SCM Tauri commands
-// (status, changed files, branches, history, stage, commit/push/pull/fetch,
-// repository discovery). Still pending: merge-conflict UI, stash/pop, tag
-// management, history/blame views and Git LFS/submodule handling.
+// (status, changed files, branches, tags, stashes, blame, submodules, LFS
+// files, conflicts, history, stage, commit/push/pull/fetch/stash, repository
+// discovery). Still pending: merge-conflict resolution UI.
 #[async_trait]
 impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	async fn CreateSourceControl(

@@ -27,6 +27,9 @@ pub mod Configuration;
 
 pub mod Debug;
 
+/// `download:download` - fetch a URL to a local path.
+pub mod Download;
+
 pub mod Encryption;
 
 pub mod Extension;

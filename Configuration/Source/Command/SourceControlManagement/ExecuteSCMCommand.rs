@@ -59,6 +59,14 @@ pub async fn ExecuteSCMCommand(
 			vec!["fetch".into(), "--all".into(), "--prune".into()]
 		},
 
+		"git.stash" | "stash" => {
+			vec!["stash".into(), "push".into(), "--include-untracked".into()]
+		},
+
+		"git.stashPop" | "stashPop" | "stash.pop" => {
+			vec!["stash".into(), "pop".into()]
+		},
+
 		_ => return Err(format!("Unknown SCM command: {}", CommandName)),
 	};
 
