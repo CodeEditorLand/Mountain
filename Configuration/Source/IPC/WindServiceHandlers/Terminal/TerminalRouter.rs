@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Terminal command router: dispatches `terminal:*` and `localPty:*` commands
-//! via `Backplane::Lookup!` to the sibling handlers — create/dispose/send
+//! via `Connective::Lookup!` to the sibling handlers — create/dispose/send
 //! text/show/hide, `localPty` create/get default shell/get environment/get
 //! profiles/resize/revive/free-port-kill, serialize/attach/detach state.
 //!
@@ -58,7 +58,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {

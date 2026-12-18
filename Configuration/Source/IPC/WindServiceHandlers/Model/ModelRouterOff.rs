@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Model + textFile command router when `DocumentService` is compiled out: the
-//! handlers live behind `#[LandRail::when("Capability/DocumentService")]`, so
+//! handlers live behind `#[Rail::when("Capability/DocumentService")]`, so
 //! this fallback refuses each document command by name instead of letting it
 //! disappear into a silent `Ok(Value::Null)`.
 //!

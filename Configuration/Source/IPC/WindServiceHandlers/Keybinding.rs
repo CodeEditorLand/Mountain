@@ -4,7 +4,7 @@
 //!
 //! Keybinding command router: dispatches `keybinding:add`, `:remove`,
 //! `:lookup`, `:getAll`, `:resolve` and `:evaluateWhen` via
-//! `Backplane::Routes!` on the `"keybinding"` log channel.
+//! `Connective::Routes!` on the `"keybinding"` log channel.
 //!
 //! ## What it refuses
 //!
@@ -36,7 +36,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Routes! {
+	Connective::Routes! {
 		Match: command,
 
 		Log: dev_log,

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Lifecycle command router: dispatches `lifecycle:getPhase`, `:whenPhase`,
-//! `:requestShutdown` and `:advancePhase`/`:setPhase` via `Backplane::Lookup!`.
+//! `:requestShutdown` and `:advancePhase`/`:setPhase` via `Connective::Lookup!`.
 //!
 //! ## What it refuses
 //!
@@ -37,7 +37,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {

@@ -18,7 +18,7 @@ use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
 // Import Air client types when Air is available in the workspace
 #[cfg(feature = "AirIntegration")]
-use AirLibrary::Vine::Generated::air::air_service_client::AirServiceClient;
+use Air::Vine::Generated::air::air_service_client::AirServiceClient;
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::dev_log;

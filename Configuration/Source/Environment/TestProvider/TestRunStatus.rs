@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Lifecycle state of a test run or individual test result.
 ///
-/// Transitions: Queued → Running → one of the terminal states
+/// Transition: Queued → Running → one of the terminal states
 /// (Passed, Failed, Skipped, Errored).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {

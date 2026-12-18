@@ -5,7 +5,7 @@
 //! One module per derived table (`Services`, `Boundaries`, `Channels`,
 //! `Proxies`, `ExtensionPoints`, `StateFamilies`, `Menus`, `Settlement`,
 //! `Hosts`, `HostEntries`, `Capabilities`, `Events`, `Conditions`,
-//! `Extensions`, `Keybindings`, `Mined`, `Requirements`, `Hooks`,
+//! `Extensions`, `Keybindings`, `Mined`, `Requirement`, `Hooks`,
 //! `Consumers`, `Schemas`, `Compositions`, `Selections`, `Rails`,
 //! `Subscriptions`), each included from `Generated/<Name>.rs`.
 //!
@@ -146,7 +146,7 @@ Table_Module!(Keybindings);
 
 Table_Module!(Mined);
 
-Table_Module!(Requirements);
+Table_Module!(Requirement);
 
 Table_Module!(Hooks);
 

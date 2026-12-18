@@ -4,7 +4,7 @@
 //!
 //! Output channel command router: dispatches `output:create`, `:append`,
 //! `:appendLine`, `:clear`, `:show`, `:replace` and `:dispose` via
-//! `Backplane::Lookup!` on the `"output"` log channel.
+//! `Connective::Lookup!` on the `"output"` log channel.
 //!
 //! ## What it refuses
 //!
@@ -35,7 +35,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {

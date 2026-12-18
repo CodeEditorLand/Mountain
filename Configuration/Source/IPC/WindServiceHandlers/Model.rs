@@ -33,9 +33,9 @@ pub mod TextfileSave;
 
 pub mod TextfileWrite;
 
-#[LandRail::when("Capability/DocumentService")]
+#[Rail::when("Capability/DocumentService")]
 pub mod ModelRouter;
 
-#[LandRail::unless("Capability/DocumentService")]
+#[Rail::unless("Capability/DocumentService")]
 #[path = "Model/ModelRouterOff.rs"]
 pub mod ModelRouter;

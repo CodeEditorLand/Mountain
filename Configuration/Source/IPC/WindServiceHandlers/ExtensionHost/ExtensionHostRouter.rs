@@ -44,7 +44,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {

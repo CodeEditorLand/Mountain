@@ -48,7 +48,7 @@ pub async fn Fn(
 		Ok(_) => Ok(Response::new(ProvideWorkSpaceSymbolsResponse::default())),
 
 		Err(Error) => {
-			Backplane::Internal!(Status, "Workspace symbols failed: {}", Error)
+			Connective::Internal!(Status, "Workspace symbols failed: {}", Error)
 		},
 	}
 }

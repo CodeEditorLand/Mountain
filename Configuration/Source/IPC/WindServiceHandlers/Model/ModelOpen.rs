@@ -50,7 +50,7 @@ pub async fn Fn(
 		std::path::Path::new(&FilePath)
 			|> Extension
 			|> Map(|Ext| {
-				Backplane::Lookup! {
+				Connective::Lookup! {
 					Match: Ext,
 					Rows: {
 						"rs" => "rust",

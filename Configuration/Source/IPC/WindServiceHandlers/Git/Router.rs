@@ -4,7 +4,7 @@
 //!
 //! Git command router: dispatches `git:exec`, `:clone`, `:pull`, `:checkout`,
 //! `:revParse`, `:fetch`, `:revListCount`, `:cancel` and `:isAvailable` via
-//! `Backplane::Routes!` on the `"git"` log channel.
+//! `Connective::Routes!` on the `"git"` log channel.
 //!
 //! ## What it refuses
 //!
@@ -45,7 +45,7 @@ pub(crate) async fn route(
 
 	let _ = RunTime;
 
-	Backplane::Routes! {
+	Connective::Routes! {
 		Match: command,
 
 		Log: dev_log,

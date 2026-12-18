@@ -19,9 +19,9 @@
 //! the type says which without a runtime `Option`.
 
 /// The composition's UI-side command bridge, or `()` where none is composed.
-#[LandRail::when("Capability/CommandRelay")]
+#[Rail::when("Capability/CommandRelay")]
 pub type Relay = Option<std::sync::Arc<dyn super::Relay::CommandRelay>>;
 
 /// The composition's UI-side command bridge, or `()` where none is composed.
-#[LandRail::unless("Capability/CommandRelay")]
+#[Rail::unless("Capability/CommandRelay")]
 pub type Relay = ();

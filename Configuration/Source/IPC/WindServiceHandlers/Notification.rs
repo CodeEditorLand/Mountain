@@ -4,7 +4,7 @@
 //!
 //! Notification command router: dispatches `notification:show`,
 //! `:showProgress`, `:updateProgress` and `:endProgress` via
-//! `Backplane::Routes!` on the `"notification"` log channel.
+//! `Connective::Routes!` on the `"notification"` log channel.
 //!
 //! ## What it refuses
 //!
@@ -30,7 +30,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Routes! {
+	Connective::Routes! {
 		Match: command,
 
 		Log: dev_log,

@@ -41,7 +41,7 @@ pub enum Enum {
 }
 
 // Returns the human-readable label for this source.
-Backplane::Names! {
+Connective::Names! {
 	Enum: Enum,
 
 	Get: AsLabel,

@@ -3,9 +3,9 @@ name = "Mountain"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 Build = { workspace = true }
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
 Macro = { workspace = true }
 Store = { workspace = true, features = ["Query"] }
@@ -20,10 +20,10 @@ toml = { workspace = true }
 tokio-test = { workspace = true }
 
 [dependencies]
-FactoryMacro = { workspace = true }
-Backplane = { workspace = true }
-Materia = { workspace = true }
-LandRail = { workspace = true }
+Lexeme = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
+Rail = { workspace = true }
 Store = { workspace = true }
 
 # Two features used to sit in this list that tauri 2.13.0 does not define -

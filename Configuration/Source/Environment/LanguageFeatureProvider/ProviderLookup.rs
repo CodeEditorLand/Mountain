@@ -56,7 +56,7 @@ pub(super) async fn GetMatchingProvider(
 				.split('.')
 				.next_back()
 				.map(|Ext| {
-					Backplane::Lookup! {
+					Connective::Lookup! {
 						Match: Ext,
 						Rows: {
 							"rs" => "rust",

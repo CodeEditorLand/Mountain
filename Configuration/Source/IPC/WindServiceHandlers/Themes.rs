@@ -4,7 +4,7 @@
 //!
 //! Theme command router: dispatches `themes:getActive`, `themes:list`,
 //! `themes:set` and `themes:getColorTheme` (alias of getActive) via
-//! `Backplane::Lookup!`.
+//! `Connective::Lookup!`.
 //!
 //! ## What it refuses
 //!
@@ -35,7 +35,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {

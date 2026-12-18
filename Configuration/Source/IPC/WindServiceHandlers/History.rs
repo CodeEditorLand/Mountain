@@ -4,7 +4,7 @@
 //!
 //! Navigation history command router: dispatches `history:goBack`,
 //! `:goForward`, `:canGoBack`, `:canGoForward`, `:push`, `:clear` and
-//! `:getStack` via `Backplane::Routes!` on the `"history"` log channel.
+//! `:getStack` via `Connective::Routes!` on the `"history"` log channel.
 //!
 //! ## What it refuses
 //!
@@ -37,7 +37,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Routes! {
+	Connective::Routes! {
 		Match: command,
 
 		Log: dev_log,

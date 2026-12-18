@@ -27,7 +27,7 @@
 //! - A missing manifest at build time: the extension manifest is ensured to
 //!   exist before `tauri_build::build()` is reached.
 //! - An undeclared tier feature: emission is gated on the features this crate
-//!   declares in `Cargo.toml` (`Backplane::Environment::Emit_Tier_Features`),
+//!   declares in `Cargo.toml` (`Connective::Environment::Emit_Tier_Features`),
 //!   so a feature name outside the declared set is not written into the
 //!   environment.
 
@@ -42,7 +42,7 @@
 	clippy::single_match
 )]
 
-use Backplane::Build::Build;
+use Connective::Build::Build;
 
 #[macro_use]
 #[path = "Source/Template.rs"]
@@ -95,7 +95,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
 	let (Environment, Discovered) =
-		Backplane::Environment::Resolve(&mut Directives)?;
+		Connective::Environment::Resolve(&mut Directives)?;
 
 	PrewarmEnvironment(&mut Directives, &Environment, &Discovered)?;
 
@@ -119,17 +119,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Directives.Watch("Proto/Vine.proto");
 
-	Backplane::Environment::Emit_Tiers(
+	Connective::Environment::Emit_Tiers(
 		&mut Directives,
 		&Environment,
-		&Backplane::Environment::Declared_Features(std::path::Path::new(
+		&Connective::Environment::Declared_Features(std::path::Path::new(
 			"Cargo.toml",
 		)),
 	);
 
-	Backplane::Environment::Emit_Profile(&mut Directives, &Environment);
+	Connective::Environment::Emit_Profile(&mut Directives, &Environment);
 
-	Backplane::Environment::Emit_PostHog(&mut Directives, &Environment);
+	Connective::Environment::Emit_PostHog(&mut Directives, &Environment);
 
 	Directives.Emit()?;
 

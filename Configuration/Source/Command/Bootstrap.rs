@@ -566,7 +566,7 @@ fn ValidateCommandParameters(
 // --- Registration Function ---
 
 /// Registers all native commands and providers with the application state.
-#[LandRail::gated]
+#[Rail::gated]
 pub fn RegisterNativeCommands(
 	AppHandle:&AppHandle<Wry>,
 
@@ -609,7 +609,7 @@ pub fn RegisterNativeCommands(
 		let Capability_Present = match Capability {
 			"" => true,
 
-			#[LandRail::when("Capability/CommandRelay")]
+			#[Rail::when("Capability/CommandRelay")]
 			"CommandRelay" => Relay.is_some(),
 
 			Other => {
@@ -643,7 +643,7 @@ pub fn RegisterNativeCommands(
 
 			"VSCodeOpen" => CommandHandler::Native(CommandVSCodeOpen),
 
-			#[LandRail::when("Capability/CommandRelay")]
+			#[Rail::when("Capability/CommandRelay")]
 			"CloseDocument" => {
 				match Relay.as_ref() {
 					Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),

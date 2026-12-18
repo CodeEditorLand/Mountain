@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Wire method `sky:replay-events` (`#[LandRail::gated]`): after SkyBridge
+//! Wire method `sky:replay-events` (`#[Rail::gated]`): after SkyBridge
 //! installs its listeners, replays the Mountain state that was emitted before
 //! boot finished — tree views, SCM providers/groups/resources, extension
 //! commands, active terminals (with buffered stdout), output channels (last
@@ -30,7 +30,7 @@ use crate::{
 /// Output panel.
 const OutputReplayMaxLines:usize = 200;
 
-#[LandRail::gated]
+#[Rail::gated]
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -260,7 +260,7 @@ pub async fn Fn(
 				// knows them, so replaying them back as extension
 				// commands would duplicate the catalogue it just
 				// registered.
-				#[LandRail::when("Capability/CommandRelay")]
+				#[Rail::when("Capability/CommandRelay")]
 				CommandHandler::Relay(_) => {
 					return std::ops::ControlFlow::Continue(());
 				},

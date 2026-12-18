@@ -6,7 +6,7 @@
 //! (`ClipboardHas`, `ClipboardReadBuffer`, `ClipboardReadFindText`,
 //! `ClipboardReadImage`, `ClipboardReadText`, `ClipboardTriggerPaste`,
 //! `ClipboardWriteBuffer`, `ClipboardWriteFindText`, `ClipboardWriteText`),
-//! window family gated by `#[LandRail::when("Capability/Window")]`
+//! window family gated by `#[Rail::when("Capability/Window")]`
 //! (`CloseWindow`, `FocusWindow`, `GetWindows`, `IsFullscreen`, `IsMaximized`,
 //! `MaximizeWindow`, `MinimizeWindow`, `OnDidChangeMaximizeState`,
 //! `PositionWindow`, `SetDocumentEdited`, `SetMinimumSize`,
@@ -47,14 +47,14 @@ pub mod ClipboardWriteFindText;
 
 pub mod ClipboardWriteText;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod CloseWindow;
 
 pub mod Exit;
 
 pub mod FindFreePort;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod FocusWindow;
 
 pub mod GetColorScheme;
@@ -67,17 +67,17 @@ pub mod GetSystemIdleTime;
 
 pub mod GetWebSocketConfig;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod GetWindows;
 
 pub mod HasWSLFeatureInstalled;
 
 pub mod InstallShellCommand;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod IsFullscreen;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod IsMaximized;
 
 pub mod IsPortFree;
@@ -86,15 +86,15 @@ pub mod IsRunningUnderARM64Translation;
 
 pub mod KillProcess;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod MaximizeWindow;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod MinimizeWindow;
 
 pub mod MoveItemToTrash;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod OnDidChangeMaximizeState;
 
 pub mod OpenDevTools;
@@ -107,7 +107,7 @@ pub mod OSStatistics;
 
 pub mod PickFolder;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod PositionWindow;
 
 pub mod Quit;
@@ -120,19 +120,19 @@ pub mod ResolveProxy;
 
 pub mod Router;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod SetDocumentEdited;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod SetMinimumSize;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod SetRepresentedFilename;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod SetTitle;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod SetWindowAlwaysOnTop;
 
 pub mod ShowItemInFolder;
@@ -149,13 +149,13 @@ pub mod StartPowerSaveBlocker;
 
 pub mod ToggleDevTools;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod ToggleFullScreen;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod ToggleWindowAlwaysOnTop;
 
 pub mod UninstallShellCommand;
 
-#[LandRail::when("Capability/Window")]
+#[Rail::when("Capability/Window")]
 pub mod UnmaximizeWindow;

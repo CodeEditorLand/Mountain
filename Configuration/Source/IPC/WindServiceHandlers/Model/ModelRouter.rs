@@ -4,7 +4,7 @@
 //!
 //! Model and textFile command router: dispatches `textFile:read`,
 //! `:write`, `:save`, `model:open`, `:close`, `:get`, `:getAll`,
-//! `:updateContent` via `Backplane::Lookup!`;
+//! `:updateContent` via `Connective::Lookup!`;
 //! `text:open`/`workspace:openTextDocument` relay `sky://window/
 //! showTextDocument`.
 //!
@@ -42,7 +42,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {

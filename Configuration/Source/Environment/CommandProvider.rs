@@ -28,14 +28,14 @@ use ::Vine::Client;
 
 use super::MountainEnvironment::MountainEnvironment;
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
-#[LandRail::when("Capability/CommandRelay")]
+#[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay;
 
 /// Command dispatch strategy.
 ///
 /// Commands are either implemented as native Rust functions or
 /// delegated to extension sidecar processes via RPC.
-#[LandRail::gated]
+#[Rail::gated]
 pub enum CommandHandler<R:Runtime + 'static> {
 	/// A command handled by a native, asynchronous Rust function.
 	Native(
@@ -60,12 +60,12 @@ pub enum CommandHandler<R:Runtime + 'static> {
 	///
 	/// Absent, not merely skipped, where the composition composes no relay:
 	/// the variant does not exist, so a stray reference is a compile error.
-	#[LandRail::when("Capability/CommandRelay")]
+	#[Rail::when("Capability/CommandRelay")]
 	Relay(Arc<dyn CommandRelay>),
 }
 
 impl<R:Runtime> Clone for CommandHandler<R> {
-	#[LandRail::gated]
+	#[Rail::gated]
 	fn clone(&self) -> Self {
 		match self {
 			Self::Native(Function) => Self::Native(*Function),
@@ -78,7 +78,7 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 				}
 			},
 
-			#[LandRail::when("Capability/CommandRelay")]
+			#[Rail::when("Capability/CommandRelay")]
 			Self::Relay(Relay) => Self::Relay(Relay.clone()),
 		}
 	}
@@ -88,7 +88,7 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 impl Executor::Trait for MountainEnvironment {
 	/// Executes a registered command by dispatching it to the appropriate
 	/// handler.
-	#[LandRail::gated]
+	#[Rail::gated]
 	async fn ExecuteCommand(
 		&self,
 
@@ -108,7 +108,7 @@ impl Executor::Trait for MountainEnvironment {
 			// nothing to compute here - hand the id across the bridge. The
 			// relay is only in the registry where the composition has one,
 			// so this arm cannot fire in a composition without a UI side.
-			#[LandRail::when("Capability/CommandRelay")]
+			#[Rail::when("Capability/CommandRelay")]
 			Some(CommandHandler::Relay(Relay)) => {
 				Relay.Execute(&CommandIdentifier, Argument).map_err(
 					|Error| {
@@ -430,7 +430,7 @@ impl Executor::Trait for MountainEnvironment {
 					match PostActivationHandler {
 						Some(Handler) => {
 							match Handler {
-								#[LandRail::when("Capability/CommandRelay")]
+								#[Rail::when("Capability/CommandRelay")]
 								CommandHandler::Relay(Relay) => {
 									Relay
 										.Execute(&CommandIdentifier, Argument)

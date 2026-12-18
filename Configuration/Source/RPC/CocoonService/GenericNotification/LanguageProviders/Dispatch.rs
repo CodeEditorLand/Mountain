@@ -14,7 +14,7 @@ use serde_json::Value;
 use crate::RPC::CocoonService::CocoonServiceImpl;
 
 pub fn Fn(Method:&str, Params:Value, Service:&CocoonServiceImpl) -> bool {
-	let ProvType = Backplane::Lookup! {
+	let ProvType = Connective::Lookup! {
 		Match: Method,
 
 		Rows: {

@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! NativeHost command router (`#[LandRail::gated]`): dispatches
-//! `nativeHost:*` and `native:*` commands via `Backplane::Lookup!` — dialogs
+//! NativeHost command router (`#[Rail::gated]`): dispatches
+//! `nativeHost:*` and `native:*` commands via `Connective::Lookup!` — dialogs
 //! (`pickFolderAndOpen`, `pickFileAndOpen`, `pickFileFolderAndOpen`,
 //! `pickWorkspaceAndOpen`, `showOpenDialog`, `showSaveDialog`,
 //! `showMessageBox`), plus the window, clipboard, shell, OS and devtools
@@ -26,7 +26,7 @@ use crate::{
 
 /// Routes nativeHost commands. Returns `Some(result)` for handled commands,
 /// `None` otherwise.
-#[LandRail::gated]
+#[Rail::gated]
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -36,7 +36,7 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-	Backplane::Lookup! {
+	Connective::Lookup! {
 		Match: command,
 
 		Rows: {
@@ -112,14 +112,14 @@ pub(crate) async fn route(
 				Some(Ok(json!(false)))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Is_Full_Screen => {
 				dev_log!("window", "{}", Store::Vocabulary::IPC::Native_Host_Is_Full_Screen);
 
 				Some(NativeHost::IsFullscreen::Fn(ApplicationHandle).await)
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Is_Maximized => {
 				dev_log!("window", "{}", Store::Vocabulary::IPC::Native_Host_Is_Maximized);
 
@@ -138,7 +138,7 @@ pub(crate) async fn route(
 				Some(Ok(json!({ "x": 0, "y": 0 })))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Get_Windows => Some(NativeHost::GetWindows::Fn(RunTime).await),
 
 			Store::Vocabulary::IPC::Native_Host_Get_Window_Count => Some(Ok(json!(1))),
@@ -159,32 +159,32 @@ pub(crate) async fn route(
 			},
 
 			// ── Window control (AppHandle-managed) ──────────────────────────
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Focus_Window => {
 				Some(NativeHost::FocusWindow::Fn(&ApplicationHandle, command))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Maximize_Window => {
 				Some(NativeHost::MaximizeWindow::Fn(&ApplicationHandle, command))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Unmaximize_Window => {
 				Some(NativeHost::UnmaximizeWindow::Fn(&ApplicationHandle, command))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Minimize_Window => {
 				Some(NativeHost::MinimizeWindow::Fn(&ApplicationHandle, command))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Toggle_Full_Screen => {
 				Some(NativeHost::ToggleFullScreen::Fn(&ApplicationHandle, command))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_On_Did_Change_Maximize_State => {
 				Some(NativeHost::OnDidChangeMaximizeState::Fn(
 					&ApplicationHandle,
@@ -193,12 +193,12 @@ pub(crate) async fn route(
 				))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Close_Window => {
 				Some(NativeHost::CloseWindow::Fn(&ApplicationHandle, command))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Set_Window_Always_On_Top => {
 				Some(NativeHost::SetWindowAlwaysOnTop::Fn(
 					&ApplicationHandle,
@@ -209,7 +209,7 @@ pub(crate) async fn route(
 				))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Toggle_Window_Always_On_Top => {
 				Some(NativeHost::ToggleWindowAlwaysOnTop::Fn(
 					&ApplicationHandle,
@@ -218,7 +218,7 @@ pub(crate) async fn route(
 				))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Set_Represented_Filename => {
 				Some(NativeHost::SetRepresentedFilename::Fn(
 					&ApplicationHandle,
@@ -229,7 +229,7 @@ pub(crate) async fn route(
 				))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Set_Title => {
 				Some(NativeHost::SetTitle::Fn(
 					&ApplicationHandle,
@@ -240,7 +240,7 @@ pub(crate) async fn route(
 				))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Set_Document_Edited => {
 				Some(NativeHost::SetDocumentEdited::Fn(
 					&ApplicationHandle,
@@ -249,12 +249,12 @@ pub(crate) async fn route(
 				))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Set_Minimum_Size => {
 				Some(NativeHost::SetMinimumSize::Fn(&ApplicationHandle, &Arguments))
 			},
 
-			#[LandRail::when("Capability/Window")]
+			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Position_Window => {
 				Some(NativeHost::PositionWindow::Fn(&ApplicationHandle, &Arguments))
 			},
@@ -450,7 +450,7 @@ pub(crate) async fn route(
 			},
 
 			// ── Window capability compiled out ──────────────────────────────
-			#[LandRail::unless("Capability/Window")]
+			#[Rail::unless("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Focus_Window
 			| Store::Vocabulary::IPC::Native_Host_Close_Window
 			| Store::Vocabulary::IPC::Native_Host_Maximize_Window
