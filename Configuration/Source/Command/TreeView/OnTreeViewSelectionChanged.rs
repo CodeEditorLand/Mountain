@@ -2,40 +2,73 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `OnTreeViewSelectionChanged`: stub for notifying the provider
-//! when tree-item selection changes (multi-select via `SelectedHandles`);
-//! intended to wire `OnTreeSelectionChanged` into `TreeView::Provider::Trait`
-//! so providers can drive context-specific actions or detail-view updates.
+//! Tauri command `OnTreeViewSelectionChanged`: notifies the provider when
+//! tree-item selection changes (multi-select via `SelectedHandles`) through
+//! `TreeView::Provider::Trait::OnTreeSelectionChanged` and answers
+//! `{ "success": true }`.
 //!
 //! ## What it refuses
 //!
-//! - Any provider notification: logs a warning and returns `{ "success": false,
-//!   "error": "OnTreeSelectionChanged method not implemented" }`.
+//! - Provider failures: logged and returned as `"Failed to report tree view
+//!   selection for '<id>': ..."`.
 
 use std::sync::Arc;
 
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
 use serde_json::{Value, json};
-use tauri::{AppHandle, State, Wry, command};
+use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
 #[command]
-/// Ons tree view selection changed.
+/// Reports tree view selection changes.
 pub async fn OnTreeViewSelectionChanged(
-	_ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle:AppHandle<Wry>,
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewID:String,
+	ViewID:String,
 
-	_SelectedHandles:Vec<String>,
+	SelectedHandles:Vec<String>,
 ) -> Result<Value, String> {
-	dev_log!("commands", "warn: OnTreeViewSelectionChanged not implemented");
+	dev_log!(
+		"commands",
+		"TreeView '{}' selection changed ({} handle(s))",
+		ViewID,
+		SelectedHandles.len()
+	);
 
-	Ok(
-		json!({ "success": false, "error": "OnTreeSelectionChanged method not implemented" }),
-	)
+	let RunTime =
+		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+
+	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+
+	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
+
+	match TreeProvider
+		.OnTreeSelectionChanged(ViewID.clone(), SelectedHandles)
+		.await
+	{
+		Ok(()) => Ok(json!({ "success": true })),
+
+		Err(Error) => {
+			let ErrorMessage = format!(
+				"Failed to report tree view selection for '{}': {}",
+				ViewID, Error
+			);
+
+			dev_log!("commands", "error: {}", ErrorMessage);
+
+			Err(ErrorMessage)
+		},
+	}
 }

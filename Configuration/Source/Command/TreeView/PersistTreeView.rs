@@ -2,38 +2,61 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `PersistTreeView`: stub for serialising tree-view state
-//! (expansion, selection, scroll position) for cross-session restore;
-//! intended to wire `PersistTreeViewState` into `TreeView::Provider::Trait`
-//! so `RestoreTreeView` can reapply.
+//! Tauri command `PersistTreeView`: serialises tree-view state (expansion,
+//! selection, scroll position) for cross-session restore through
+//! `TreeView::Provider::Trait::PersistTreeViewState` and answers
+//! `{ "success": true, "state": <persisted state> }`.
 //!
 //! ## What it refuses
 //!
-//! - Any persistence: logs a warning and returns `{ "success": false, "error":
-//!   "PersistTreeViewState method not implemented" }`.
+//! - Provider failures: logged and returned as `"Failed to persist tree view
+//!   '<id>': ..."`.
 
 use std::sync::Arc;
 
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
 use serde_json::{Value, json};
-use tauri::{AppHandle, State, Wry, command};
+use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
 #[command]
-/// Persists tree view.
+/// Persists tree view state.
 pub async fn PersistTreeView(
-	_ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle:AppHandle<Wry>,
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewID:String,
+	ViewID:String,
 ) -> Result<Value, String> {
-	dev_log!("commands", "warn: PersistTreeView not implemented");
+	dev_log!("commands", "persisting TreeView state for '{}'", ViewID);
 
-	Ok(
-		json!({ "success": false, "error": "PersistTreeViewState method not implemented" }),
-	)
+	let RunTime =
+		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+
+	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+
+	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
+
+	match TreeProvider.PersistTreeViewState(ViewID.clone()).await {
+		Ok(StateValue) => Ok(json!({ "success": true, "state": StateValue })),
+
+		Err(Error) => {
+			let ErrorMessage =
+				format!("Failed to persist tree view '{}': {}", ViewID, Error);
+
+			dev_log!("commands", "error: {}", ErrorMessage);
+
+			Err(ErrorMessage)
+		},
+	}
 }

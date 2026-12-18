@@ -10,7 +10,7 @@
 //!
 //! - Invalid requests, URI or position parse failures: error strings.
 
-use Common::{
+use ::Common::{
 	Error::Common,
 	LanguageFeature::{DTO::Position, Registry},
 };

@@ -2,42 +2,76 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `OnTreeViewExpansionChanged`: stub for notifying the provider
-//! when a tree node is expanded or collapsed; intended to wire
-//! `OnTreeNodeExpanded` into `TreeView::Provider::Trait` so providers can
-//! lazily load children or persist expansion state.
+//! Tauri command `OnTreeViewExpansionChanged`: notifies the provider when a
+//! tree node is expanded or collapsed through
+//! `TreeView::Provider::Trait::OnTreeNodeExpanded` and answers
+//! `{ "success": true }`.
 //!
 //! ## What it refuses
 //!
-//! - Any provider notification: logs a warning and returns `{ "success": false,
-//!   "error": "OnTreeNodeExpanded method not implemented" }`.
+//! - Provider failures: logged and returned as `"Failed to report tree view
+//!   expansion for '<id>': ..."`.
 
 use std::sync::Arc;
 
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
 use serde_json::{Value, json};
-use tauri::{AppHandle, State, Wry, command};
+use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
 #[command]
-/// Ons tree view expansion changed.
+/// Reports tree node expansion changes.
 pub async fn OnTreeViewExpansionChanged(
-	_ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle:AppHandle<Wry>,
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewID:String,
+	ViewID:String,
 
-	_ElementHandle:String,
+	ElementHandle:String,
 
-	_IsExpanded:bool,
+	IsExpanded:bool,
 ) -> Result<Value, String> {
-	dev_log!("commands", "warn: OnTreeViewExpansionChanged not implemented");
+	dev_log!(
+		"commands",
+		"TreeView '{}' element '{}' expanded={}",
+		ViewID,
+		ElementHandle,
+		IsExpanded
+	);
 
-	Ok(
-		json!({ "success": false, "error": "OnTreeNodeExpanded method not implemented" }),
-	)
+	let RunTime =
+		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+
+	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+
+	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
+
+	match TreeProvider
+		.OnTreeNodeExpanded(ViewID.clone(), ElementHandle, IsExpanded)
+		.await
+	{
+		Ok(()) => Ok(json!({ "success": true })),
+
+		Err(Error) => {
+			let ErrorMessage = format!(
+				"Failed to report tree view expansion for '{}': {}",
+				ViewID, Error
+			);
+
+			dev_log!("commands", "error: {}", ErrorMessage);
+
+			Err(ErrorMessage)
+		},
+	}
 }

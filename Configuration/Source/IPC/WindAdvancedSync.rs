@@ -491,7 +491,7 @@ pub async fn mountain_add_document_for_sync(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
-	match app_handle.try_state::<WindAdvancedSync>() {
+	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
 		Some(sync) => sync.AddDocument(document_id, file_path).await,
 
 		None => {
@@ -507,7 +507,7 @@ pub async fn mountain_get_sync_status(
 ) -> Result<SyncStatus, String> {
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
-	match app_handle.try_state::<WindAdvancedSync>() {
+	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
 		Some(sync) => Ok(sync.GetSyncStatus().await),
 
 		None => {
@@ -527,7 +527,7 @@ pub async fn mountain_subscribe_to_updates(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Tauri command: subscribe_to_updates");
 
-	match app_handle.try_state::<WindAdvancedSync>() {
+	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
 		Some(sync) => sync.SubscribeToUpdates(target, subscriber).await,
 
 		None => {

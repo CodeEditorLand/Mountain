@@ -21,7 +21,7 @@
 use std::sync::{Arc, OnceLock};
 
 use once_cell::sync::Lazy;
-use Common::Error::Common;
+use ::Common::Error::Common;
 use tauri::AppHandle;
 use tokio::sync::Mutex;
 

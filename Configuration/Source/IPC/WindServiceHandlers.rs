@@ -27,6 +27,9 @@ pub mod Configuration;
 
 pub mod Debug;
 
+/// `diagnostic:getBootMarks` - webview performance-mark round-trip.
+pub mod Diagnostic;
+
 /// `download:download` - fetch a URL to a local path.
 pub mod Download;
 

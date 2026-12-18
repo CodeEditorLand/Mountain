@@ -780,14 +780,14 @@ pub(crate) fn Evaluate(Expression:&WhenExpression, Context:&Value) -> bool {
 fn CompiledRegex(Pattern:&str, CaseInsensitive:bool) -> Option<regex::Regex> {
 	use std::sync::{LazyLock, RwLock};
 
-	static Cache:LazyLock<
+	static Compiled:LazyLock<
 		RwLock<bbtree::unsync::BBTreeMap<(String, bool), regex::Regex>>,
 	> = LazyLock::new(|| RwLock::new(bbtree::unsync::BBTreeMap::new()));
 
 	let Key = (Pattern.to_string(), CaseInsensitive);
 
 	if let Some(Expression) =
-		Cache.read().ok().and_then(|Cache| Cache.get(&Key).cloned())
+		Compiled.read().ok().and_then(|Cache| Cache.get(&Key).cloned())
 	{
 		return Some(Expression);
 	}
@@ -800,7 +800,7 @@ fn CompiledRegex(Pattern:&str, CaseInsensitive:bool) -> Option<regex::Regex> {
 
 	let Expression = regex::Regex::new(&Source).ok()?;
 
-	if let Ok(mut Cache) = Cache.write() {
+	if let Ok(mut Cache) = Compiled.write() {
 		Cache.insert(Key, Expression.clone());
 	}
 

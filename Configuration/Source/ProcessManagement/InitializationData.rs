@@ -36,7 +36,7 @@ pub(crate) fn SessionID() -> &'static str {
 /// cache the machine-id file is read from disk twice per boot.
 static MachineCache:OnceLock<String> = OnceLock::new();
 
-use Common::{
+use ::Common::{
 	Environment::Requires::Trait as _,
 	Error::Common,
 	ExtensionManagement,

@@ -2,40 +2,63 @@
 //!
 //! ## What this is
 //!
-//! Tauri command `RestoreTreeView`: stub for deserialising and applying
-//! tree-view state captured by `PersistTreeView` when a view is recreated or
-//! the workspace reloads; intended to wire `RestoreTreeViewState` into
-//! `TreeView::Provider::Trait`.
+//! Tauri command `RestoreTreeView`: applies tree-view state captured by
+//! `PersistTreeView` when a view is recreated or the workspace reloads, through
+//! `TreeView::Provider::Trait::RestoreTreeViewState`, and answers
+//! `{ "success": true }`.
 //!
 //! ## What it refuses
 //!
-//! - Any restore: logs a warning and returns `{ "success": false, "error":
-//!   "RestoreTreeViewState method not implemented" }`.
+//! - Provider failures: logged and returned as `"Failed to restore tree view
+//!   '<id>': ..."`.
 
 use std::sync::Arc;
 
+use Common::{
+	Environment::Requires::Trait as _,
+	TreeView,
+	TreeView::Provider::Trait as _,
+};
 use serde_json::{Value, json};
-use tauri::{AppHandle, State, Wry, command};
+use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
+	Environment::MountainEnvironment::MountainEnvironment,
+	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
 
 #[command]
-/// Restores tree view.
+/// Restores tree view state.
 pub async fn RestoreTreeView(
-	_ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle:AppHandle<Wry>,
 
 	_State:State<'_, Arc<ApplicationState>>,
 
-	_ViewID:String,
+	ViewID:String,
 
-	_StateValue:Value,
+	StateValue:Value,
 ) -> Result<Value, String> {
-	dev_log!("commands", "warn: RestoreTreeView not implemented");
+	dev_log!("commands", "restoring TreeView state for '{}'", ViewID);
 
-	Ok(
-		json!({ "success": false, "error": "RestoreTreeViewState method not implemented" }),
-	)
+	let RunTime =
+		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
+
+	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+
+	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
+
+	match TreeProvider.RestoreTreeViewState(ViewID.clone(), StateValue).await {
+		Ok(()) => Ok(json!({ "success": true })),
+
+		Err(Error) => {
+			let ErrorMessage =
+				format!("Failed to restore tree view '{}': {}", ViewID, Error);
+
+			dev_log!("commands", "error: {}", ErrorMessage);
+
+			Err(ErrorMessage)
+		},
+	}
 }
