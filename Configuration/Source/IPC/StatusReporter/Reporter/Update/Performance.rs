@@ -153,9 +153,9 @@ fn Peak(Reporter:&Struct) -> f64 {
 		.fold(0.0, f64::max)
 }
 
-/// Compression ratio; the wire is not measured yet, so this is the placeholder
-/// the report has always carried.
-fn Ratio() -> f64 { 2.5 }
+/// Aggregate gzip ratio over every compressed IPC batch; `1.0` when nothing
+/// has been compressed yet.
+fn Ratio() -> f64 { crate::IPC::TauriIPCServer::CompressionRatio() }
 
 /// Share of the pool's connection slots in use.
 fn Utilization(Stats:&ConnectionStats) -> f64 {

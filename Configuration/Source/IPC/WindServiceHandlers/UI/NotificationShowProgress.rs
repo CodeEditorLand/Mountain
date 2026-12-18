@@ -10,26 +10,15 @@
 //!
 //! - A reused id: `NewID` draws from a monotonic counter, so two progress
 //!   reports never collide and the renderer can retire them independently.
-//!
-//! Implementation detail: `NewID` is read by `Fn` alone, so it lives here
-//! rather than at its own address.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use Common::IPC::SkyEvent;
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-	ArgBool,
-	ArgString,
+use crate::IPC::WindServiceHandlers::Utilities::{
+	JSONValueHelpers::{ArgBool, ArgString},
+	NewID,
 };
-
-fn NewID() -> String {
-	use std::sync::atomic::{AtomicU64, Ordering};
-
-	static Sequence:AtomicU64 = AtomicU64::new(1);
-
-	format!("progress-{}", Sequence.fetch_add(1, Ordering::Relaxed))
-}
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -40,7 +29,7 @@ pub async fn Fn(
 
 	let Cancellable = ArgBool(&Arguments, 1);
 
-	let ID = NewID();
+	let ID = NewID::Fn("progress");
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationProgressBegin.AsStr(),

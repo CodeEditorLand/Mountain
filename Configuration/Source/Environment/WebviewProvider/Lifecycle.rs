@@ -21,8 +21,52 @@ use uuid::Uuid;
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::{ApplicationState::DTO::WebviewStateDTO::WebviewStateDTO, dev_log};
 
-/// Lifecycle operations implementation for MountainEnvironment
+/// Lifecycle operations implementation for MountainEnvironment. Emits the
+/// `webview.create` OTLP span around the inner body.
 pub(super) async fn CreateWebviewPanelImpl(
+	env:&MountainEnvironment,
+
+	extension_data_value:Value,
+
+	view_type:String,
+
+	title:String,
+
+	show_options_value:Value,
+
+	panel_options_value:Value,
+
+	content_options_value:Value,
+) -> Result<String, Common::Enum> {
+	let Start = crate::IPC::DevLog::NowNano::Fn();
+
+	let Outcome = CreateWebviewPanelInner(
+		env,
+		extension_data_value,
+		view_type.clone(),
+		title,
+		show_options_value,
+		panel_options_value,
+		content_options_value,
+	)
+	.await;
+
+	let Kind = match &Outcome {
+		Ok(_) => "ok",
+
+		Err(_) => "error",
+	};
+
+	crate::otel_span!(
+		"webview.create",
+		Start,
+		&[("viewType", view_type.as_str()), ("outcome", Kind)]
+	);
+
+	Outcome
+}
+
+async fn CreateWebviewPanelInner(
 	env:&MountainEnvironment,
 
 	extension_data_value:Value,
@@ -156,8 +200,33 @@ pub(super) async fn CreateWebviewPanelImpl(
 	Ok(handle)
 }
 
-/// Disposes a Webview panel and cleans up all associated resources.
+/// Disposes a Webview panel and cleans up all associated resources. Emits the
+/// `webview.dispose` OTLP span.
 pub(super) async fn DisposeWebviewPanelImpl(
+	env:&MountainEnvironment,
+
+	handle:String,
+) -> Result<(), Common::Enum> {
+	let Start = crate::IPC::DevLog::NowNano::Fn();
+
+	let Outcome = DisposeWebviewPanelInner(env, handle.clone()).await;
+
+	let Kind = match &Outcome {
+		Ok(_) => "ok",
+
+		Err(_) => "error",
+	};
+
+	crate::otel_span!(
+		"webview.dispose",
+		Start,
+		&[("handle", handle.as_str()), ("outcome", Kind)]
+	);
+
+	Outcome
+}
+
+async fn DisposeWebviewPanelInner(
 	env:&MountainEnvironment,
 
 	handle:String,
@@ -212,8 +281,36 @@ pub(super) async fn DisposeWebviewPanelImpl(
 	Ok(())
 }
 
-/// Reveals (shows and focuses) a Webview panel.
+/// Reveals (shows and focuses) a Webview panel. Emits the `webview.reveal`
+/// OTLP span.
 pub(super) async fn RevealWebviewPanelImpl(
+	env:&MountainEnvironment,
+
+	handle:String,
+
+	show_options_value:Value,
+) -> Result<(), Common::Enum> {
+	let Start = crate::IPC::DevLog::NowNano::Fn();
+
+	let Outcome =
+		RevealWebviewPanelInner(env, handle.clone(), show_options_value).await;
+
+	let Kind = match &Outcome {
+		Ok(_) => "ok",
+
+		Err(_) => "error",
+	};
+
+	crate::otel_span!(
+		"webview.reveal",
+		Start,
+		&[("handle", handle.as_str()), ("outcome", Kind)]
+	);
+
+	Outcome
+}
+
+async fn RevealWebviewPanelInner(
 	env:&MountainEnvironment,
 
 	handle:String,

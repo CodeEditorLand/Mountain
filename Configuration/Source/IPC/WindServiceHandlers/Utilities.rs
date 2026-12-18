@@ -24,6 +24,12 @@ pub mod JSONValueHelpers;
 
 pub mod LocalhostURL;
 
+/// Builds the JSON-RPC payload forwarded to Cocoon from a wire argument list.
+pub mod CocoonPayload;
+
+/// Monotonic `<prefix>-<n>` identifier minting for UI notifications.
+pub mod NewID;
+
 pub mod MetadataEncoding;
 
 pub mod PathExtraction;

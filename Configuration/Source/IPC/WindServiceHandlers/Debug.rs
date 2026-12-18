@@ -19,25 +19,13 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::{
-	IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-		ArgStringOr,
-		ArgVal,
+	IPC::WindServiceHandlers::Utilities::{
+		CocoonPayload,
+		JSONValueHelpers::{ArgStringOr, ArgVal},
 	},
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
-
-/// Build a Cocoon-forward payload from arguments (mirrors the
-/// `CocoonPayload` helper in DispatchMatch.rs).
-fn CocoonPayload(args:Vec<Value>) -> Value {
-	match args.len() {
-		0 => Value::Null,
-
-		1 => args.into_iter().next().unwrap_or(Value::Null),
-
-		_ => Value::Array(args),
-	}
-}
 
 /// Forward a command result to Cocoon via gRPC.
 async fn ForwardToCocoon(
@@ -49,7 +37,7 @@ async fn ForwardToCocoon(
 ) -> Result<Value, String> {
 	dev_log!("ipc", "{}: {} (→ Cocoon)", tag, command);
 
-	let payload = CocoonPayload(arguments);
+	let payload = CocoonPayload::Fn(arguments);
 
 	if crate::Vine::Client::IsClientConnected::Fn("cocoon-main") {
 		Ok(crate::Vine::Client::SendRequest::Fn(

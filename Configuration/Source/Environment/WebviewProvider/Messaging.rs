@@ -46,8 +46,37 @@ struct WebviewMessageContext {
 	PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
 }
 
-/// Messaging operations implementation for MountainEnvironment
+/// Messaging operations implementation for MountainEnvironment. Emits the
+/// `webview.postMessage` OTLP span.
 pub(super) async fn PostMessageToWebviewImpl(
+	env:&MountainEnvironment,
+
+	handle:String,
+
+	message:Value,
+) -> Result<bool, Common::Enum> {
+	let Start = crate::IPC::DevLog::NowNano::Fn();
+
+	let Outcome = PostMessageToWebviewInner(env, handle.clone(), message).await;
+
+	let Kind = match &Outcome {
+		Ok(true) => "sent",
+
+		Ok(false) => "missing",
+
+		Err(_) => "error",
+	};
+
+	crate::otel_span!(
+		"webview.postMessage",
+		Start,
+		&[("handle", handle.as_str()), ("outcome", Kind)]
+	);
+
+	Outcome
+}
+
+async fn PostMessageToWebviewInner(
 	env:&MountainEnvironment,
 
 	handle:String,

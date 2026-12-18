@@ -374,6 +374,12 @@ pub fn Fn() {
 	}
 
 	// -------------------------------------------------------------------------
+	// [Boot] [Panic] Install the panic hook before the runtime exists so a
+	// panic during runtime build or boot lands in stderr and Mountain.dev.log.
+	// -------------------------------------------------------------------------
+	crate::Binary::Initialize::PanicHook::Install();
+
+	// -------------------------------------------------------------------------
 	// [Boot] [Runtime] Tokio runtime creation
 	// -------------------------------------------------------------------------
 	TraceStep!("[Boot] [Runtime] Building Tokio runtime...");

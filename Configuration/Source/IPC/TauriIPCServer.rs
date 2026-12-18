@@ -17,7 +17,10 @@
 use std::{
 	collections::HashSet,
 	io::{Read, Write},
-	sync::{Arc, Mutex},
+	sync::{
+		Arc, Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
 	time::Duration,
 };
 
@@ -114,6 +117,26 @@ pub struct TauriIPCServer {
 	pub(crate) permission_manager:Arc<PermissionManager>,
 }
 
+/// Bytes before and after gzip in `MessageCompressor`, read by the status
+/// reporter's `compression_ratio`.
+static COMPRESSED_BYTES:AtomicU64 = AtomicU64::new(0);
+
+static UNCOMPRESSED_BYTES:AtomicU64 = AtomicU64::new(0);
+
+/// Aggregate gzip ratio over every compressed batch: uncompressed bytes divided
+/// by compressed bytes; `1.0` when nothing has been compressed yet.
+pub fn CompressionRatio() -> f64 {
+	let Compressed = COMPRESSED_BYTES.load(Ordering::Relaxed);
+
+	let Uncompressed = UNCOMPRESSED_BYTES.load(Ordering::Relaxed);
+
+	match Compressed {
+		0 => 1.0,
+
+		_ => Uncompressed as f64 / Compressed as f64,
+	}
+}
+
 /// Message compression utility for optimizing IPC Message transfer
 pub struct MessageCompressor {
 	CompressionLevel:u32,
@@ -143,7 +166,13 @@ impl MessageCompressor {
 			.write_all(&SerializedMessages)
 			|> Context("Failed to compress messages"))?;
 
-		M!(encoder.finish() |> Context("Failed to finish compression"))
+		let Compressed = M!(encoder.finish() |> Context("Failed to finish compression"))?;
+
+		UNCOMPRESSED_BYTES.fetch_add(SerializedMessages.len() as u64, Ordering::Relaxed);
+
+		COMPRESSED_BYTES.fetch_add(Compressed.len() as u64, Ordering::Relaxed);
+
+		Ok(Compressed)
 	}
 
 	/// Decompress messages from compressed data

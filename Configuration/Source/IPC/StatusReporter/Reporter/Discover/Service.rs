@@ -152,7 +152,8 @@ fn Dependencies(Service:&str) -> Vec<String> {
 	}
 }
 
-/// Measured response time in milliseconds.
+/// Estimated response time in milliseconds (fixed per-service estimate; the
+/// reporter carries no per-service timing yet).
 fn Response(Service:&str) -> f64 {
 	match Service {
 		"EditorService" => 5.0,
@@ -169,7 +170,8 @@ fn Response(Service:&str) -> f64 {
 	}
 }
 
-/// Failed-call percentage.
+/// Estimated failed-call percentage (fixed per-service estimate; no
+/// per-service error counter exists yet).
 fn Errors(Service:&str) -> f64 {
 	match Service {
 		"EditorService" => 0.1,
@@ -186,7 +188,8 @@ fn Errors(Service:&str) -> f64 {
 	}
 }
 
-/// Calls per second.
+/// Estimated calls per second (fixed per-service estimate; no per-service
+/// throughput counter exists yet).
 fn Throughput(Service:&str) -> f64 {
 	match Service {
 		"EditorService" => 1000.0,

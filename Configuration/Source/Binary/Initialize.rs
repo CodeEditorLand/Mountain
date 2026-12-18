@@ -19,6 +19,9 @@ pub mod CLIParse;
 /// Answer terminal-level `--version` / `--help` queries before boot.
 pub mod CLIQuery;
 
+/// Install the process-wide panic hook (stderr + dev-log sink).
+pub mod PanicHook;
+
 /// Assemble the initial `MountainState` from disk and defaults.
 pub mod StateBuild;
 

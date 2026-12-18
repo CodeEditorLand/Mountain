@@ -40,8 +40,9 @@ mod Messaging;
 // TODO: content caching for faster reloads, theming (dark/light auto),
 // custom protocols, screenshot/thumbnail generation, performance monitoring
 // (CPU/memory), webview clustering, state snapshots for debugging,
-// accessibility audit, pause-when-hidden, resource preloading, telemetry,
-// offline mode (service workers), session migration, debugging tools.
+// accessibility audit, pause-when-hidden, resource preloading, offline mode
+// (service workers), session migration, debugging tools. Create, dispose,
+// reveal, set-options, set-html and post-message emit OTLP spans.
 
 /// Webview message handler context. Private - only the dispatch
 /// machinery in `Messaging.rs` consumes it.

@@ -222,16 +222,6 @@ use crate::{
 	dev_log,
 };
 
-fn CocoonPayload(args:Vec<Value>) -> Value {
-	match args.len() {
-		0 => Value::Null,
-
-		1 => args.into_iter().next().unwrap_or(Value::Null),
-
-		_ => Value::Array(args),
-	}
-}
-
 /// Dirty state to report to Cocoon for a Sky content push.
 ///
 /// The stored document is the only record Mountain keeps of "differs from
@@ -249,7 +239,7 @@ macro_rules! forward_to_cocoon {
 	($tag:literal, $command:ident, $Arguments:ident) => {{
 		dev_log!("ipc", "{}: {} (→ Cocoon)", $tag, $command);
 
-		let Payload = CocoonPayload($Arguments);
+		let Payload = Utilities::CocoonPayload::Fn($Arguments);
 
 		// Non-blocking check - `IsClientConnected` is a cheap read of the
 		// shared connection-pool map (no RPC). When Cocoon is gone we
@@ -3437,7 +3427,7 @@ pub async fn mountain_ipc_invoke(
 					// Cocoon's RequestRoutingHandler + extension namespaces
 					// cover language:*, scm:*, debug:*, tasks:*, auth:*,
 					// etc.
-					let Payload = CocoonPayload(Arguments);
+					let Payload = Utilities::CocoonPayload::Fn(Arguments);
 
 					dev_log!("ipc", "deferred → Cocoon: {}", command);
 
@@ -3556,6 +3546,22 @@ pub async fn mountain_ipc_invoke(
 		};
 
 		otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
+
+		// `land:mountain:ipc:invoke` at entry (paired with the
+		// `land:mountain:handler:complete` below) and
+		// `land:mountain:error` on a failed dispatch.
+		crate::Binary::Build::PostHogPlugin::CaptureIPC::Fn(&command);
+
+		match &Result {
+			Ok(_) => {},
+
+			Err(ErrorMessage) => {
+				crate::Binary::Build::PostHogPlugin::CaptureError::Fn(
+					&command,
+					ErrorMessage,
+				);
+			},
+		}
 
 		// Emit `land:mountain:handler:complete` to PostHog for every dispatched
 		// IPC. Pairs with `land:cocoon:handler:complete` to populate

@@ -24,19 +24,19 @@ use serde_json::Value;
 
 /// The byte array in the first argument: a bare array or `{ buffer: array }`.
 fn Bytes_From_Args(Arguments:&[Value]) -> Vec<u8> {
-	let Collect = |Items:&Vec<Value>| -> Vec<u8> {
-		Items
+	let Collect = |Item:&Vec<Value>| -> Vec<u8> {
+		Item
 			.iter()
 			.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))
 			.collect()
 	};
 
 	match Arguments.first() {
-		Some(Value::Array(Items)) => Collect(Items),
+		Some(Value::Array(Item)) => Collect(Item),
 
 		Some(Value::Object(Map)) => {
 			match Map.get("buffer") {
-				Some(Value::Array(Items)) => Collect(Items),
+				Some(Value::Array(Item)) => Collect(Item),
 
 				_ => Vec::new(),
 			}

@@ -23,8 +23,36 @@ use tauri::{Emitter, Manager};
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-/// Configuration operations implementation for MountainEnvironment
+/// Configuration operations implementation for MountainEnvironment. Emits the
+/// `webview.setOptions` OTLP span.
 pub(super) async fn SetWebviewOptionsImpl(
+	env:&MountainEnvironment,
+
+	handle:String,
+
+	options_value:Value,
+) -> Result<(), Common::Enum> {
+	let Start = crate::IPC::DevLog::NowNano::Fn();
+
+	let Outcome =
+		SetWebviewOptionsInner(env, handle.clone(), options_value).await;
+
+	let Kind = match &Outcome {
+		Ok(_) => "ok",
+
+		Err(_) => "error",
+	};
+
+	crate::otel_span!(
+		"webview.setOptions",
+		Start,
+		&[("handle", handle.as_str()), ("outcome", Kind)]
+	);
+
+	Outcome
+}
+
+async fn SetWebviewOptionsInner(
 	env:&MountainEnvironment,
 
 	handle:String,
@@ -106,8 +134,34 @@ pub(super) async fn SetWebviewOptionsImpl(
 	Ok(())
 }
 
-/// Sets the HTML content of a Webview.
+/// Sets the HTML content of a Webview. Emits the `webview.setHtml` OTLP span.
 pub(super) async fn SetWebviewHTMLImpl(
+	env:&MountainEnvironment,
+
+	handle:String,
+
+	html:String,
+) -> Result<(), Common::Enum> {
+	let Start = crate::IPC::DevLog::NowNano::Fn();
+
+	let Outcome = SetWebviewHTMLInner(env, handle.clone(), html).await;
+
+	let Kind = match &Outcome {
+		Ok(_) => "ok",
+
+		Err(_) => "error",
+	};
+
+	crate::otel_span!(
+		"webview.setHtml",
+		Start,
+		&[("handle", handle.as_str()), ("outcome", Kind)]
+	);
+
+	Outcome
+}
+
+async fn SetWebviewHTMLInner(
 	env:&MountainEnvironment,
 
 	handle:String,

@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Wire method `notification:show`: mints a sequential `notification-N` id and
-//! emits Sky `NotificationShow` with `{id, message, severity (default "info"),
-//! actions}`; `NewID` lives here because `Fn` alone reads it.
+//! Wire method `notification:show`: mints a sequential `notification-N` id
+//! (via `Utilities::NewID::Fn("notification")`) and emits Sky `NotificationShow`
+//! with `{id, message, severity (default "info"), actions}`.
 //!
 //! ## What it refuses
 //!
@@ -14,19 +14,10 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use Common::IPC::SkyEvent;
 
-use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
-	ArgString,
-	ArgStringOr,
-	ArgVal,
+use crate::IPC::WindServiceHandlers::Utilities::{
+	JSONValueHelpers::{ArgString, ArgStringOr, ArgVal},
+	NewID,
 };
-
-fn NewID() -> String {
-	use std::sync::atomic::{AtomicU64, Ordering};
-
-	static Sequence:AtomicU64 = AtomicU64::new(1);
-
-	format!("notification-{}", Sequence.fetch_add(1, Ordering::Relaxed))
-}
 
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -43,7 +34,7 @@ pub async fn Fn(
 		if V.is_null() { json!([]) } else { V }
 	};
 
-	let ID = NewID();
+	let ID = NewID::Fn("notification");
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationShow.AsStr(),
