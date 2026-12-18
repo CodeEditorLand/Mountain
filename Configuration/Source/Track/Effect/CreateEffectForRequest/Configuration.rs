@@ -27,7 +27,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Configuration,
 	Configuration::{DTO::Target, Inspector::Trait as _, Provider::Trait as _},
 	Environment::Requires::Trait as _,

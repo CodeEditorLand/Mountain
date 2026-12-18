@@ -9,7 +9,7 @@
 //!
 //! - Nothing locally: show errors are ignored and `success: true` returned.
 use tonic::{Response, Status};
-use CommonLibrary::UserInterface::{DTO::Severity, Provider::Trait as _};
+use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
 use ::Vine::Generated::{ShowMessageRequest, ShowMessageResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};

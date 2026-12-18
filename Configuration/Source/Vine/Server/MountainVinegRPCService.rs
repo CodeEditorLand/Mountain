@@ -402,7 +402,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Options:&'a serde_json::Value,
 	) -> futures::future::BoxFuture<'a, Option<serde_json::Value>> {
-		use CommonLibrary::{
+		use Common::{
 			Environment::Requires::Trait as _,
 			Terminal,
 			Terminal::Provider::Trait as _,
@@ -431,7 +431,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		_ExtID:&str,
 	) {
-		use CommonLibrary::SourceControlManagement::DTO::Provider;
+		use Common::SourceControlManagement::DTO::Provider;
 
 		let Dto = Provider::Struct {
 			Handle,
@@ -466,7 +466,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
-		use CommonLibrary::{
+		use Common::{
 			Environment::Requires::Trait as _,
 			SourceControlManagement,
 		};
@@ -488,7 +488,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<'a, ()> {
-		use CommonLibrary::{
+		use Common::{
 			Environment::Requires::Trait as _,
 			SourceControlManagement,
 		};
@@ -512,7 +512,7 @@ impl ::Vine::Host::VineHost for MountainVinegRPCService {
 
 		Payload:&serde_json::Value,
 	) -> bool {
-		use CommonLibrary::LanguageFeature::DTO::ProviderType;
+		use Common::LanguageFeature::DTO::ProviderType;
 
 		use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
@@ -1793,7 +1793,7 @@ impl MountainService for MountainVinegRPCService {
 						|> Clone
 						|> Or(serde_json::json!([])));
 
-					use CommonLibrary::{
+					use Common::{
 						Diagnostic,
 						Diagnostic::Manager::Trait as _,
 					};

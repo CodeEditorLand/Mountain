@@ -23,7 +23,7 @@ pub fn Matches(MethodName:&str) -> bool {
 	}
 }
 
-use CommonLibrary::IPC::DTO::Target;
+use Common::IPC::DTO::Target;
 use serde_json::{Value, json};
 use tauri::Runtime;
 

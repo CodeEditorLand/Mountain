@@ -20,7 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
 	Environment::Requires::Trait as _,

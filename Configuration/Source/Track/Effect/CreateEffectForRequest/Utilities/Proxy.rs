@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},

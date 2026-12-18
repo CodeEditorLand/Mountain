@@ -48,7 +48,7 @@ L! {
 			},
 
 			Err(Error) => {
-				return Err(CommonLibrary::Error::Common::Enum::SecretsAccess {
+				return Err(Common::Error::Common::Enum::SecretsAccess {
 					Key:(#Key).clone(),
 
 					Reason:Error.to_string(),

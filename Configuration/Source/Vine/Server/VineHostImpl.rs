@@ -14,7 +14,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use CommonLibrary::SourceControlManagement::DTO::Resource;
+use Common::SourceControlManagement::DTO::Resource;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 

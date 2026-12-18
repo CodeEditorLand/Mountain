@@ -4,7 +4,7 @@ path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 Connective = { workspace = true }
-Build = { workspace = true }
+Constructive = { workspace = true }
 Lexeme = { workspace = true }
 
 Lower = { workspace = true }

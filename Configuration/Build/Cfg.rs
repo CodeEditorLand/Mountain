@@ -19,6 +19,6 @@ pub(super) fn EmitCfgFlags(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	::Build::Emit::Emit_Cfg_Flags(Directives, Knowledge)
+	::Constructive::Emit::Emit_Cfg_Flags(Directives, Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

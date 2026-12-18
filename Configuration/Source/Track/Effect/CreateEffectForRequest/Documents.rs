@@ -23,7 +23,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Document,
 	Document::Provider::Trait as _,
 	Environment::Requires::Trait as _,

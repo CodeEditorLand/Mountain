@@ -10,7 +10,7 @@
 //!
 //! - Provider failures: logged as warnings and an empty response returned.
 use tonic::{Response, Status};
-use CommonLibrary::UserInterface::{
+use Common::UserInterface::{
 	DTO::{QuickPick, QuickPickItem},
 	Provider::Trait as _,
 };

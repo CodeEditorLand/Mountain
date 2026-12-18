@@ -17,7 +17,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	Terminal,
 	Terminal::Provider::Trait as _,

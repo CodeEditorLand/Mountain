@@ -16,7 +16,7 @@
 //! ## Why it exists
 //!
 //! One place names the store path and the `Generated` directory. The table
-//! lists live in `::Build::Emit` (`Table_Expanded!` / `Table!`), so adding a
+//! lists live in `::Constructive::Emit` (`Table_Expanded!` / `Table!`), so adding a
 //! table there is one line and the build script does not change.
 //!
 //! ## What it refuses
@@ -36,7 +36,7 @@ pub(super) fn SettleExpandedRegistries(
 
 	let Dir = Generated();
 
-	let Count = ::Build::Emit::Settle_Expanded_Registries(
+	let Count = ::Constructive::Emit::Settle_Expanded_Registries(
 		Directives,
 		Knowledge,
 		Some(&Dir),
@@ -56,7 +56,7 @@ pub(super) fn EmitRouteRegistration(
 
 	let Dir = Generated();
 
-	::Build::Emit::Emit_Route_Registration(Directives, Knowledge, Some(&Dir))
+	::Constructive::Emit::Emit_Route_Registration(Directives, Knowledge, Some(&Dir))
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
@@ -70,7 +70,7 @@ pub(super) fn SettleRegistries(
 	let Dir = Generated();
 
 	let Passes =
-		::Build::Emit::Settle_Registries(Directives, Knowledge, Some(&Dir))
+		::Constructive::Emit::Settle_Registries(Directives, Knowledge, Some(&Dir))
 			.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	println!("Generated registries settled in {Passes} pass(es)");

@@ -31,8 +31,6 @@
 
 // Core Infrastructure
 
-extern crate Common as CommonLibrary;
-
 /// Crate-specific lexemes for Mountain's parameter extraction.
 #[macro_use]
 pub mod Template;

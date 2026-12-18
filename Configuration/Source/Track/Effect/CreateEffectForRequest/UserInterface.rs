@@ -20,7 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	UserInterface::{DTO::Severity, Provider},
 };
@@ -83,7 +83,7 @@ pub fn CreateEffect<R:Runtime>(
 				.into_iter()
 				.filter_map(|v| {
 					serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::QuickPickItem::Struct,
+							Common::UserInterface::DTO::QuickPickItem::Struct,
 						>(v)
 						.ok()
 				})
@@ -92,7 +92,7 @@ pub fn CreateEffect<R:Runtime>(
 				let options = Parameters.get(1).and_then(|V| {
 					if V.is_object() {
 						match serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::QuickPick::Struct,
+							Common::UserInterface::DTO::QuickPick::Struct,
 						>(V.clone())
 
 						{
@@ -130,7 +130,7 @@ pub fn CreateEffect<R:Runtime>(
 				let options =
 					match Parameters.get(0) {
 						Some(Value::Object(obj)) => match serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::InputBox::Struct,
+							Common::UserInterface::DTO::InputBox::Struct,
 						>(
 							Value::Object(obj.clone()),
 						) {
@@ -143,7 +143,7 @@ pub fn CreateEffect<R:Runtime>(
 									e
 								);
 
-								Some(CommonLibrary::UserInterface::DTO::InputBox::Struct::default())
+								Some(Common::UserInterface::DTO::InputBox::Struct::default())
 							},
 						},
 
@@ -166,7 +166,7 @@ pub fn CreateEffect<R:Runtime>(
 				let options = match Parameters.get(0) {
 					Some(Value::Object(obj)) => {
 						match serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::OpenDialog::Struct,
+							Common::UserInterface::DTO::OpenDialog::Struct,
 						>(Value::Object(obj.clone()))
 
 						{
@@ -204,7 +204,7 @@ pub fn CreateEffect<R:Runtime>(
 				let options = match Parameters.get(0) {
 					Some(Value::Object(obj)) => {
 						match serde_json::from_value::<
-							CommonLibrary::UserInterface::DTO::SaveDialog::Struct,
+							Common::UserInterface::DTO::SaveDialog::Struct,
 						>(Value::Object(obj.clone()))
 
 						{

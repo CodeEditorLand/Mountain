@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use tauri::Runtime;
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	Search,
 	Search::Trait as _,

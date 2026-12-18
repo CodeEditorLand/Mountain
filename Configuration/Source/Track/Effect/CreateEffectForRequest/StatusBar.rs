@@ -20,7 +20,7 @@ pub fn Matches(MethodName:&str) -> bool {
 
 use std::sync::Arc;
 
-use CommonLibrary::{
+use Common::{
 	Environment::Requires::Trait as _,
 	StatusBar::{DTO::Struct, Provider::Trait},
 };
