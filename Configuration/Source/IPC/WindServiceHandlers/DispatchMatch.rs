@@ -3478,8 +3478,8 @@ pub async fn mountain_ipc_invoke(
 	let Result = M!(Take_Ok_Or(ResultReceiver.await, Dispatched, _, {
 		dev_log!(
 			"ipc",
-			"error: [WindServiceHandlers] IPC task cancelled before \
-			 producing a result"
+			"error: [WindServiceHandlers] IPC task cancelled before producing \
+			 a result"
 		);
 
 		Err("IPC task cancelled before result was produced".to_string())

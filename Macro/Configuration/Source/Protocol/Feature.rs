@@ -91,7 +91,8 @@ pub fn Referenced(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
 	for Each in Files {
-		let Text = M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
+		let Text =
+			M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
 		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
 
@@ -133,7 +134,8 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let mut Out:Vec<Struct> = Vec::new();
 
 	for Each in Files {
-		let Text = M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
+		let Text =
+			M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
 		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
 

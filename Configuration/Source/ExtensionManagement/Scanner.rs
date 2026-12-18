@@ -191,22 +191,12 @@ pub async fn ScanDirectoryForExtensions(
 		Ok(true) => {},
 	}
 
-	let TopLevelEntries =
-		match RunTime.Run(ReadDirectory(DirectoryPath.clone())).await {
-			Ok(entries) => entries,
-
-			Err(error) => {
-				dev_log!(
-					"extensions",
-					"warn: [ExtensionScanner] Could not read extension \
-					 directory '{}': {}. Skipping.",
-					DirectoryPath.display(),
-					error
-				);
-
-				return Ok(Vec::new());
-			},
-		};
+	let TopLevelEntries = M!(Take_Ok_Or(
+		RunTime.Run(ReadDirectory(DirectoryPath.clone())).await,
+		entries,
+		_,
+		return Ok(Vec::new())
+	));
 
 	dev_log!(
 		"extensions",
@@ -533,10 +523,8 @@ async fn LoadNLSBundle(
 		},
 	};
 
-	let Parsed:Value = match serde_json::from_slice(&Content) {
-		Ok(V) => V,
-
-		Err(Error) => {
+	let Parsed:Value =
+		M!(Take_Ok(serde_json::from_slice(&Content), V, Error, {
 			dev_log!(
 				"nls",
 				"warn: [LandFix:NLS] failed to parse {}: {}",
@@ -545,8 +533,7 @@ async fn LoadNLSBundle(
 			);
 
 			return None;
-		},
-	};
+		}));
 
 	let Object = Parsed.as_object()?;
 

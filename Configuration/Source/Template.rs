@@ -34,4 +34,26 @@ L! {
 	shape Option_Float(Value, At) = quote {
 		(#Value).get(#At).and_then(::serde_json::Value::as_f64)
 	};
+
+	shape Take_Keyring(Value, Name, Key, Message, Fallback) = quote {
+		match #Value {
+			Ok(#Name) => #Name,
+
+			Err(::keyring_core::Error::NoStorageAccess(_))
+
+			| Err(::keyring_core::Error::PlatformFailure(_)) => {
+				dev_log!("storage", #Message, #Key);
+
+				#Fallback
+			},
+
+			Err(Error) => {
+				return Err(CommonLibrary::Error::Common::Enum::SecretsAccess {
+					Key:(#Key).clone(),
+
+					Reason:Error.to_string(),
+				});
+			},
+		}
+	};
 }

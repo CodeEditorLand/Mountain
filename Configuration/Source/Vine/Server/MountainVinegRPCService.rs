@@ -2010,8 +2010,7 @@ fn SpawnCocoonChannelReadPump(
 			let Frame = M!(Take_Ok(FrameResult, F, Status, {
 				dev_log!(
 					"grpc",
-					"[MountainVinegRPCService] channel_id={} inbound \
-					 error: {}",
+					"[MountainVinegRPCService] channel_id={} inbound error: {}",
 					ChannelID,
 					Status
 				);

@@ -274,7 +274,8 @@ pub(crate) async fn route(
 			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
-		Store::Vocabulary::IPC::Debug_Stop_Debugging | Store::Vocabulary::IPC::Debug_Get_Sessions => {
+		Store::Vocabulary::IPC::Debug_Stop_Debugging
+		| Store::Vocabulary::IPC::Debug_Get_Sessions => {
 			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 

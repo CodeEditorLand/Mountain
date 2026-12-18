@@ -80,8 +80,11 @@ pub async fn Fn(
 				Box::new(move |Result| {
 					let Entry = M!(Take_Ok_Or(
 						Result,
+
 						Entry,
+
 						_,
+
 						return ignore::WalkState::Continue
 					));
 
@@ -93,8 +96,11 @@ pub async fn Fn(
 
 					let Relative = M!(Take_Ok_Or(
 						Entry.path().strip_prefix(&Root),
+
 						Each,
+
 						_,
+
 						return ignore::WalkState::Continue
 					));
 

@@ -50,14 +50,10 @@ use crate::{
 };
 
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-	let mut Monitor = M!(Take_Ok(
-		Reporter.health_monitor.lock(),
-		Guard,
-		Error,
-		{
+	let mut Monitor =
+		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
 			return Err(format!("Failed to access health monitor: {}", Error));
-		}
-	));
+		}));
 
 	let mut Score:f64 = 100.0;
 
@@ -108,17 +104,13 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		None => {},
 	}
 
-	let Metrics = M!(Take_Ok(
-		Reporter.performance_metrics.lock(),
-		Guard,
-		Error,
-		{
+	let Metrics =
+		M!(Take_Ok(Reporter.performance_metrics.lock(), Guard, Error, {
 			return Err(format!(
 				"Failed to access performance metrics: {}",
 				Error
 			));
-		}
-	));
+		}));
 
 	if Metrics.average_latency_ms > 100.0 {
 		Score -= 20.0;

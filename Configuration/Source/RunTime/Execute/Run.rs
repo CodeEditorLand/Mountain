@@ -57,8 +57,7 @@ impl Trait for ApplicationRunTime {
 		self.Scheduler.Submit(Task, Priority::Normal);
 
 		M!(Take_Ok_Or(ResultReceiver.await, Result, _, {
-			let Message = "Effect execution canceled; oneshot channel \
-			               closed."
+			let Message = "Effect execution canceled; oneshot channel closed."
 				.to_string();
 
 			dev_log!("lifecycle", "error: {}", Message);

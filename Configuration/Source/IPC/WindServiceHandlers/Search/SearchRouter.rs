@@ -37,13 +37,17 @@ pub(crate) async fn route(
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match _command {
-		Store::Vocabulary::IPC::Search_Find_In_Files | Store::Vocabulary::IPC::Search_Text_Search | Store::Vocabulary::IPC::Search_Search_Text => {
+		Store::Vocabulary::IPC::Search_Find_In_Files
+		| Store::Vocabulary::IPC::Search_Text_Search
+		| Store::Vocabulary::IPC::Search_Search_Text => {
 			dev_log!("search", "search:findInFiles");
 
 			Some(SearchFindInFiles(RunTime.clone(), Arguments).await)
 		},
 
-		Store::Vocabulary::IPC::Search_Find_Files | Store::Vocabulary::IPC::Search_File_Search | Store::Vocabulary::IPC::Search_Search_File => {
+		Store::Vocabulary::IPC::Search_Find_Files
+		| Store::Vocabulary::IPC::Search_File_Search
+		| Store::Vocabulary::IPC::Search_Search_File => {
 			dev_log!("search", "search:findFiles");
 
 			Some(SearchFindFiles(RunTime.clone(), Arguments).await)
@@ -105,7 +109,8 @@ pub(crate) async fn route(
 			Some(Ok(Value::Null))
 		},
 
-		Store::Vocabulary::IPC::Search_Clear_Cache | Store::Vocabulary::IPC::Search_On_Did_Change_Result => {
+		Store::Vocabulary::IPC::Search_Clear_Cache
+		| Store::Vocabulary::IPC::Search_On_Did_Change_Result => {
 			dev_log!("search", "{} (stub-ack)", _command);
 
 			Some(Ok(Value::Null))

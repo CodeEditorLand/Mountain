@@ -146,7 +146,10 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.status.success(),
-			format!("Failed to open URL: {}", String::from_utf8_lossy(&result.stderr))
+			format!(
+				"Failed to open URL: {}",
+				String::from_utf8_lossy(&result.stderr)
+			)
 		));
 	}
 
@@ -165,7 +168,10 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.status.success(),
-			format!("Failed to open URL: {}", String::from_utf8_lossy(&result.stderr))
+			format!(
+				"Failed to open URL: {}",
+				String::from_utf8_lossy(&result.stderr)
+			)
 		));
 	}
 

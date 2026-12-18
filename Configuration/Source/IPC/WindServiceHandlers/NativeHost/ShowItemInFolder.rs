@@ -33,10 +33,7 @@ pub async fn Fn(
 
 	let path = std::path::PathBuf::from(path_str);
 
-	M!(Guard(
-		path.exists(),
-		format!("Path does not exist: {}", path_str)
-	));
+	M!(Guard(path.exists(), format!("Path does not exist: {}", path_str)));
 
 	#[cfg(target_os = "macos")]
 	{

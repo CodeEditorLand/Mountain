@@ -124,8 +124,7 @@ pub async fn Fn(
 	let Bytes = M!(Take_Ok(tokio::fs::read(&CachePath).await, B, E, {
 		dev_log!(
 			"extensions",
-			"warn: [ExtensionCache] Read failed: {}; falling back to live \
-			 scan",
+			"warn: [ExtensionCache] Read failed: {}; falling back to live scan",
 			E
 		);
 
@@ -135,8 +134,7 @@ pub async fn Fn(
 	let Blob:CacheBlob = M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
 		dev_log!(
 			"extensions",
-			"warn: [ExtensionCache] Parse error: {}; falling back to live \
-			 scan",
+			"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
 			E
 		);
 

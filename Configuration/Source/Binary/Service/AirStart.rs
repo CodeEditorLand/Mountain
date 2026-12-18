@@ -150,8 +150,7 @@ async fn LaunchAndConnectAir(
 	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
 		dev_log!(
 			"grpc",
-			"warn: [AirStart] Failed to spawn Air ({}); running without \
-			 Air",
+			"warn: [AirStart] Failed to spawn Air ({}); running without Air",
 			Error
 		);
 

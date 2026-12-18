@@ -13,14 +13,10 @@
 use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
 
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-	let mut Monitor = M!(Take_Ok(
-		Reporter.health_monitor.lock(),
-		Guard,
-		Error,
-		{
+	let mut Monitor =
+		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
 			return Err(format!("Failed to access health monitor: {}", Error));
-		}
-	));
+		}));
 
 	Monitor.recovery_attempts += 1;
 

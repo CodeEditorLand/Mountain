@@ -119,28 +119,14 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		let ServiceName = GetKeyringServiceName(self, &ExtensionIdentifier);
 
-		let Entry = match Entry::new(&ServiceName, &Key) {
-			Ok(e) => e,
-
-			Err(KeyringError::NoStorageAccess(_))
-			| Err(KeyringError::PlatformFailure(_)) => {
-				dev_log!(
-					"storage",
-					"warn: [SecretProvider] Keyring unavailable for key '{}', \
-					 returning None",
-					Key
-				);
-
-				return Ok(None);
-			},
-
-			Err(Error) => {
-				return Err(Common::Enum::SecretsAccess {
-					Key:Key.clone(),
-					Reason:Error.to_string(),
-				});
-			},
-		};
+		let Entry = M!(Take_Keyring(
+			Entry::new(&ServiceName, &Key),
+			e,
+			Key,
+			"warn: [SecretProvider] Keyring unavailable for key '{}', \
+			 returning None",
+			return Ok(None)
+		));
 
 		match Entry.get_password() {
 			Ok(Password) => Ok(Some(Password)),
@@ -218,28 +204,14 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		let ServiceName = GetKeyringServiceName(self, &ExtensionIdentifier);
 
-		let Entry = match Entry::new(&ServiceName, &Key) {
-			Ok(e) => e,
-
-			Err(KeyringError::NoStorageAccess(_))
-			| Err(KeyringError::PlatformFailure(_)) => {
-				dev_log!(
-					"storage",
-					"warn: [SecretProvider] Keyring unavailable for key '{}', \
-					 cannot store",
-					Key
-				);
-
-				return Ok(());
-			},
-
-			Err(Error) => {
-				return Err(Common::Enum::SecretsAccess {
-					Key:Key.clone(),
-					Reason:Error.to_string(),
-				});
-			},
-		};
+		let Entry = M!(Take_Keyring(
+			Entry::new(&ServiceName, &Key),
+			e,
+			Key,
+			"warn: [SecretProvider] Keyring unavailable for key '{}', cannot \
+			 store",
+			return Ok(())
+		));
 
 		Entry.set_password(&Value).map_err(|Error| {
 			Common::Enum::SecretsAccess { Key, Reason:Error.to_string() }
@@ -306,28 +278,14 @@ impl Secret::Provider::Trait for MountainEnvironment {
 
 		let ServiceName = GetKeyringServiceName(self, &ExtensionIdentifier);
 
-		let Entry = match Entry::new(&ServiceName, &Key) {
-			Ok(e) => e,
-
-			Err(KeyringError::NoStorageAccess(_))
-			| Err(KeyringError::PlatformFailure(_)) => {
-				dev_log!(
-					"storage",
-					"warn: [SecretProvider] Keyring unavailable for key '{}', \
-					 cannot delete",
-					Key
-				);
-
-				return Ok(());
-			},
-
-			Err(Error) => {
-				return Err(Common::Enum::SecretsAccess {
-					Key:Key.clone(),
-					Reason:Error.to_string(),
-				});
-			},
-		};
+		let Entry = M!(Take_Keyring(
+			Entry::new(&ServiceName, &Key),
+			e,
+			Key,
+			"warn: [SecretProvider] Keyring unavailable for key '{}', cannot \
+			 delete",
+			return Ok(())
+		));
 
 		match Entry.delete_credential() {
 			Ok(_) | Err(KeyringError::NoEntry) => Ok(()),

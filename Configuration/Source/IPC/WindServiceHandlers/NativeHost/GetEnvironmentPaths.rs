@@ -37,6 +37,7 @@ pub async fn Fn(
 		.iter()
 		.find(|Each| {
 			Each.is_dir()
+
 				&& !crate::ExtensionManagement::Scanner::IsUserExtensionScanPath(
 					Each,
 				)

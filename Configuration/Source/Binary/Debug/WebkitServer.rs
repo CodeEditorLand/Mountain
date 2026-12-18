@@ -127,10 +127,7 @@ fn StartServer() {
 	let port = MountainPort();
 
 	let listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", port)), l, e, {
-		eprintln!(
-			"[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}",
-			port, e
-		);
+		eprintln!("[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}", port, e);
 
 		return;
 	}));

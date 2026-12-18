@@ -210,9 +210,8 @@ pub fn CreateEffect<R:Runtime>(
 					));
 				}
 
-				let resource_uri = match Url::parse(resource_uri_str) {
-					Ok(u) => u,
-					Err(parse_err) => {
+				let resource_uri =
+					M!(Take_Ok(Url::parse(resource_uri_str), u, parse_err, {
 						dev_log!(
 							"grpc",
 							"warn: [$resolveCustomEditor] invalid URI uri={} \
@@ -227,8 +226,7 @@ pub fn CreateEffect<R:Runtime>(
 							 {}",
 							resource_uri_str, parse_err
 						));
-					},
-				};
+					}));
 
 				let webview_handle = StringAt(&Parameters, 2);
 
