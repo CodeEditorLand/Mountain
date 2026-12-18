@@ -214,17 +214,30 @@ pub async fn ConstructSandboxConfiguration(
 		_ => "unknown",
 	};
 
+	let Node = crate::ProcessManagement::NodeResolver::ResolveNodeBinary::Fn(
+		ApplicationHandle,
+	);
+
+	let NodeVersion = crate::ProcessManagement::NodeResolver::QueryNodeVersion::Fn(
+		&Node.Path,
+	)
+	.map(|Each| Each.trim_start_matches('v').to_string())
+	.unwrap_or_else(|| "unknown".to_string());
+
+	let WebviewVersion = tauri::webview_version()
+		.unwrap_or_else(|_| "unknown".to_string());
+
 	let Versions = json!({
 		"mountain": ApplicationHandle.package_info().version.to_string(),
 
 		// Explicitly signal we are not in Electron
 		"electron": "0.0.0-tauri",
 
-		// Representative version
-		"chrome": "120.0.0.0",
+		// The actual system webview version
+		"chrome": WebviewVersion,
 
-		// Representative version
-		"node": "18.18.2"
+		// The resolved Node binary the extension host runs on
+		"node": NodeVersion
 	});
 
 	// Load or generate persistent machine ID
@@ -279,14 +292,19 @@ pub async fn ConstructSandboxConfiguration(
 		"availableLanguages": { "en": "English" }
 	});
 
+	// Product identity comes from the generated environment table
+	// (`Generated/Environment.rs`, baked from `.env.Land*` at build time and
+	// overridable by the process environment); there is no fallback literal.
+	let Product = |Key:&str| crate::LandFixTier::Resolve(Key).unwrap_or_default();
+
 	let ProductConfig = json!({
-		"nameShort": std::env::var("ProductNameShort").unwrap_or_else(|_| "FCD".into()),
-		"nameLong": std::env::var("ProductNameLong").unwrap_or_else(|_| "FCD".into()),
-		"applicationName": std::env::var("ProductApplicationName").unwrap_or_else(|_| "fcd".into()),
-		"embedderIdentifier": std::env::var("ProductEmbedderIdentifier").unwrap_or_else(|_| "fcdd".into()),
-		"dataFolderName": std::env::var("ProductDataFolderName").unwrap_or_else(|_| ".fcd".into()),
-		"sharedDataFolderName": std::env::var("ProductDataFolderName").unwrap_or_else(|_| ".fcd".into()),
-		"version": std::env::var("ProductVersion").unwrap_or_else(|_| "1.0.0".into()),
+		"nameShort": Product("ProductNameShort"),
+		"nameLong": Product("ProductNameLong"),
+		"applicationName": Product("ProductApplicationName"),
+		"embedderIdentifier": Product("ProductEmbedderIdentifier"),
+		"dataFolderName": Product("ProductDataFolderName"),
+		"sharedDataFolderName": Product("ProductDataFolderName"),
+		"version": Product("ProductVersion"),
 	});
 
 	let OSSection = json!({
@@ -588,13 +606,15 @@ pub async fn ConstructExtensionHostInitializationData(
 		// which still carries a placeholder "0.0.1" - we can't trust it for
 		// extension compat checks. `ProductVersion` from env is the canonical
 		// value shared with Wind and Cocoon.
-		"commit": std::env::var("ProductCommit").unwrap_or_else(|_| "dev".into()),
+		"commit": crate::LandFixTier::Resolve("ProductCommit")
+			.unwrap_or_else(|| String::from("dev")),
 
-		"version": std::env::var("ProductVersion").unwrap_or_else(|_| {
+		"version": crate::LandFixTier::Resolve("ProductVersion").unwrap_or_else(|| {
 			ApplicationHandle.package_info().version.to_string()
 		}),
 
-		"quality": std::env::var("ProductQuality").unwrap_or_else(|_| "development".into()),
+		"quality": crate::LandFixTier::Resolve("ProductQuality")
+			.unwrap_or_else(|| String::from("development")),
 
 		"parentPid": std::process::id(),
 

@@ -4,7 +4,8 @@
 //!
 //! Wire method `nativeHost:getWindows`: returns the single-window list with
 //! active-document metadata so the workbench/extension host sees the expected
-//! `IWindowsMainService` shape; title from `ProductNameShort` (default `Land`).
+//! `IWindowsMainService` shape; title from `ProductNameShort` in the generated
+//! environment table (`.env.Land*`), never a fallback literal.
 //!
 //! ## What it refuses
 //!
@@ -17,8 +18,7 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Title =
-		std::env::var("ProductNameShort").unwrap_or_else(|_| "Land".into());
+	let Title = crate::LandFixTier::Resolve("ProductNameShort").unwrap_or_default();
 
 	let ActiveDoc = M!(RunTime
 		.Environment
