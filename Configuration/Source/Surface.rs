@@ -161,3 +161,11 @@ Table_Module!(Selections);
 Table_Module!(Rails);
 
 Table_Module!(Subscriptions);
+
+Table_Module!(Connections);
+
+Table_Module!(Freezes);
+
+Table_Module!(Locks);
+
+Table_Module!(Views);

@@ -3,7 +3,7 @@
 Table! {
 	Table = Settlement,
 	Tuple = (&str, usize, &str),
-	Digest = "fb66a58d26e9efe6adb189236553b544c7a6147e6dd7f141e68b7d9c2e524c38",
+	Digest = "910ccf5af04a5222851cbe4d43935d4cd4fa5459b996838a58a53a08af613a6c",
 	Lookup = None,
 	Rows = [
 		("Services.rs", 825usize, "68a4de6ef7dcefcbb6b5a9866607dbf04813cbe3ef879953c97acddcf80e4bdb"),
@@ -24,5 +24,9 @@ Table! {
 		("Selections.rs", 1usize, "4a98a71712a6c56bc3cc1fa36b88842412b65bbec545cc0b9d05db5613524b64"),
 		("Rails.rs", 245usize, "3354c7fd9d2269921088f5f1073834cad20343bd489aaed3f9edeb3bf2e24d6f"),
 		("Subscriptions.rs", 4usize, "0177cdbf2306440066eed0e8861e1377afa5709c5d601dd55520c7e31ea61fe4"),
+		("Connections.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+		("Freezes.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+		("Locks.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+		("Views.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
 	],
 }
