@@ -1551,10 +1551,10 @@ pub async fn mountain_ipc_invoke(
 
 			// Storage commands (additional)
 			Store::Vocabulary::IPC::Storage_Delete => {
-				call!(rt, "storage", Store::Vocabulary::IPC::Storage_Delete, StorageDelete, Arguments)
+				call!(rt, "storage", "storage:delete", StorageDelete, Arguments)
 			},
 
-			Store::Vocabulary::IPC::Storage_Keys => call!(rt, "storage", Store::Vocabulary::IPC::Storage_Keys, StorageKeys),
+			Store::Vocabulary::IPC::Storage_Keys => call!(rt, "storage", "storage:keys", StorageKeys),
 
 			// Progress commands
 			Store::Vocabulary::IPC::Progress_Begin => {
@@ -1586,7 +1586,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			Store::Vocabulary::IPC::Progress_End => {
-				call!(app, "progress", Store::Vocabulary::IPC::Progress_End, ProgressEnd, Arguments)
+				call!(app, "progress", "progress:end", ProgressEnd, Arguments)
 			},
 
 			// QuickInput commands
