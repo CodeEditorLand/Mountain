@@ -108,20 +108,17 @@ fn ComputeOSProperties() -> Value {
 		None => {},
 	}
 
-	let Cpus:Vec<Value> = Sys
-		.as_ref()
-		.map(|Sys| {
-			Sys.cpus()
-				.iter()
-				.map(|CPU| {
-					json!({
-						"model": CPU.brand(),
-						"speed": CPU.frequency()
-					})
+	let Cpus:Vec<Value> = M!(Sys.as_ref().map(|Sys| {
+		Sys.cpus()
+			.iter()
+			.map(|CPU| {
+				json!({
+					"model": CPU.brand(),
+					"speed": CPU.frequency()
 				})
-				.collect()
-		})
-		.unwrap_or_default();
+			})
+			.collect()
+	}) |> Default);
 
 	json!({
 		"type": OSType,

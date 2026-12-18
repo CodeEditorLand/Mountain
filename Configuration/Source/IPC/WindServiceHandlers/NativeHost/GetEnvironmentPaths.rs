@@ -33,7 +33,7 @@ pub async fn Fn(
 		.Registry
 		.GetExtensionScanPaths();
 
-	let BuiltinExtensions = ScanPaths
+	let BuiltinExtensions = M!(ScanPaths
 		.iter()
 		.find(|Each| {
 			Each.is_dir()
@@ -42,7 +42,7 @@ pub async fn Fn(
 				)
 		})
 		.map(|Each| M!(Each |> Lossy))
-		.unwrap_or_default();
+		|> Default);
 
 	// Propagate path resolver failures rather than returning empty PathBuf.
 	// An empty AppDataDir produces paths like URI.joinPath("", "extensions")
