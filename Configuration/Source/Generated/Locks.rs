@@ -3,8 +3,9 @@
 Table! {
 	Table = Locks,
 	Tuple = (&str, &str, u32, &str, &str),
-	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	Digest = "885b7591080d7380fd53ee264e16707a419f4917f44cc722c65db932f92e0591",
 	Lookup = Known,
 	Rows = [
+		("IWTNMMMMMM/Current", "IWTNMMMMMM", 11, "a45f103105d4876ff33f472c2d22e3456c0bd3ba2708de46fa22999222d25f78", "Lock::Seal"),
 	],
 }

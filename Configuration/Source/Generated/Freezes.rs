@@ -3,8 +3,19 @@
 Table! {
 	Table = Freezes,
 	Tuple = (&str, &str, &str, &str, &str, &str, &str, &str),
-	Digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+	Digest = "b976caabed8d50fc25a476b6f27284235e40c0a2ea3286f3c4301451c4f0718a",
 	Lookup = Known,
 	Rows = [
+		("IWTNMMMMMM/Product/product/ProductApplicationName", "IWTNMMMMMM", "Product", "product", "ProductApplicationName", "\"fiddee\"", "619d2dae92836dda26dab1d2c96a248dfc24373cac3984f7dbbfc11d366c0572", "Env/ProductApplicationName"),
+		("IWTNMMMMMM/Product/product/ProductCommit", "IWTNMMMMMM", "Product", "product", "ProductCommit", "\"dev\"", "78d4d50de3ec80d64d39f5e9c576dc61788ecd5c19950bb8479cc41466b1d0bd", "Env/ProductCommit"),
+		("IWTNMMMMMM/Product/product/ProductDataFolderName", "IWTNMMMMMM", "Product", "product", "ProductDataFolderName", "\".fiddee\"", "8feddf6d3becf67eee10c9f10a122dd9fa38a8f6ce91bba0bc2c6b03d1ca4049", "Env/ProductDataFolderName"),
+		("IWTNMMMMMM/Product/product/ProductEmbedderIdentifier", "IWTNMMMMMM", "Product", "product", "ProductEmbedderIdentifier", "\"fiddee-desktop\"", "8a13fbac79f4eda4624e1f4364774364c21cfcff416b0f9d134ad67bdcde853f", "Env/ProductEmbedderIdentifier"),
+		("IWTNMMMMMM/Product/product/ProductFlavor", "IWTNMMMMMM", "Product", "product", "ProductFlavor", "\"IWTNMMMMMM\"", "f5e6242c84fded0e097a61502498031b48fca550a809eea45ffa3d69e6ad4a7e", "Env/ProductFlavor"),
+		("IWTNMMMMMM/Product/product/ProductNameLong", "IWTNMMMMMM", "Product", "product", "ProductNameLong", "\"FIDDEE\"", "d119e1b1ff6437a1119acc70d01b3c2d7e534b9059fc67d106791095bfdf7e74", "Env/ProductNameLong"),
+		("IWTNMMMMMM/Product/product/ProductNameShort", "IWTNMMMMMM", "Product", "product", "ProductNameShort", "\"FIDDEE\"", "6a72ca9e137eaccd899d7f9a30ed77e358ef10c11e7bd7cbb04486267fcb029b", "Env/ProductNameShort"),
+		("IWTNMMMMMM/Product/product/ProductQuality", "IWTNMMMMMM", "Product", "product", "ProductQuality", "\"development\"", "42756c90a6f339f769973216ad27a092d8840ccb607697d05acd3463394d1ec5", "Env/ProductQuality"),
+		("IWTNMMMMMM/Product/product/ProductServerApplicationName", "IWTNMMMMMM", "Product", "product", "ProductServerApplicationName", "\"fiddee-server\"", "eef6446c230fc904b17be2f620216b33b32ac553aa627924ced7b8cf69433b5c", "Env/ProductServerApplicationName"),
+		("IWTNMMMMMM/Product/product/ProductUrlProtocol", "IWTNMMMMMM", "Product", "product", "ProductUrlProtocol", "\"fiddee\"", "03c1be0403c7bff5f0a1af5eb80496208d7dd9325fa6557ae27a5a24322b3f6b", "Env/ProductUrlProtocol"),
+		("IWTNMMMMMM/Product/product/ProductVersion", "IWTNMMMMMM", "Product", "product", "ProductVersion", "\"1.118.0\"", "3e27b359ee98210a4c712ccfc059eede9f037c2e38e86258699e54c16f5ac161", "Env/ProductVersion"),
 	],
 }
