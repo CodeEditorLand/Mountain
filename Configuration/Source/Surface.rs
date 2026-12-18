@@ -173,3 +173,7 @@ Table_Module!(Views);
 Table_Module!(Concepts);
 
 Table_Module!(Columns);
+
+Table_Module!(Filters);
+
+Table_Module!(Listeners);
