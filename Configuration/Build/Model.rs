@@ -114,14 +114,14 @@ pub(super) fn EmitTrackModel(
 }
 
 // ===========================================================================
-// Notice: Mountain waits for Sky/Pages. The build polls the store and refuses
+// Claims: Mountain waits for Sky/Pages. The build polls the store and refuses
 // naming the missing artefact, so a Mountain build cannot silently run on a
 // tree Sky has not published yet.
 // ===========================================================================
 
-pub(super) fn VerifyNotice() -> Result<(), Box<dyn std::error::Error>> {
+pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	::Build::Emit::Verify_Notice(Knowledge)
+	::Build::Emit::Verify_Claims(Knowledge)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }

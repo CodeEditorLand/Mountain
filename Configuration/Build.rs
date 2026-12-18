@@ -68,7 +68,7 @@ use Environment::PrewarmEnvironment;
 use Model::{
 	EmitEditorModel,
 	EmitTrackModel,
-	VerifyNotice,
+	VerifyClaims,
 	VerifyProtocolAuthority,
 };
 use Registry::{
@@ -113,7 +113,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	VerifyProtocolAuthority(&mut Directives)?;
 
-	VerifyNotice()?;
+	VerifyClaims()?;
 
 	Configure_Tauri(&mut Directives, &Environment)?;
 
