@@ -237,21 +237,16 @@ fn CommandSaveDocument(
 			_ => None,
 		};
 
-		let URIString = match ArgumentURI {
-			Some(URI) => URI,
-			None => {
-				RunTime
-					.Environment
-					.ApplicationState
-					.Workspace
-					.ActiveDocumentURI
-					.lock()
-					.clone()
-					.ok_or(
-						"No active document URI found in state".to_string(),
-					)?
-			},
-		};
+		let URIString = M!(Take_Some_Or(ArgumentURI, URI, {
+			RunTime
+				.Environment
+				.ApplicationState
+				.Workspace
+				.ActiveDocumentURI
+				.lock()
+				.clone()
+				.ok_or("No active document URI found in state".to_string())?
+		}));
 
 		let URIVal = json!(URIString);
 

@@ -56,16 +56,16 @@ pub async fn Fn(
 
 	let Forward = Service.environment.ProvideHover(DocumentURI, PositionDTO_);
 
-	let Outcome = match Service.RunCancellable("ProvideHover", Forward).await {
-		Some(Outcome) => Outcome,
-
-		None => {
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideHover", Forward).await,
+		Outcome,
+		{
 			return Ok(Response::new(ProvideHoverResponse {
 				markdown:String::new(),
 				range:None,
 			}));
-		},
-	};
+		}
+	));
 
 	match Outcome {
 		Ok(Some(Hover)) => {

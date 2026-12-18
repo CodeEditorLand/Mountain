@@ -29,10 +29,10 @@ pub async fn Fn(
 				.to_string()
 		})?;
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.DisposeTerminal(TerminalID)
 		.await
 		.map(|()| Value::Null)
-		.map_err(|Error| format!("terminal:dispose failed: {}", Error))
+		|> Context("terminal:dispose failed"))
 }

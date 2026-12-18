@@ -259,14 +259,19 @@ pub(super) fn Ensure_Extensions_Manifest() {
 		_ => ::Store::HostEntry::Defaults(),
 	};
 
-	let Some(Entry) = Entries.iter().find(|Each| {
-		Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
-	}) else {
-		panic!(
-			"no Tauri Host_Entry places extensions.manifest.json; run the \
-			 host adapter (Maintain Build) to materialise the Host rows"
-		);
-	};
+	let Entry = M!(Let_Some(
+		Entries.iter().find(|Each| {
+			Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
+		}),
+		Entry,
+		{
+			panic!(
+				"no Tauri Host_Entry places extensions.manifest.json; run \
+				 the host adapter (Maintain Build) to materialise the Host \
+				 rows"
+			);
+		}
+	));
 
 	let Manifest = std::path::PathBuf::from(Resource_Key(&Entry.From));
 

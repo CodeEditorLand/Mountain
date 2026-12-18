@@ -35,10 +35,10 @@ pub async fn GetUserKeybindings(
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let UserKeybindingsPath = ApplicationHandle
+	let UserKeybindingsPath = M!(ApplicationHandle
 		.path()
 		.app_config_dir()
-		.map_err(|Error| format!("Cannot find app config dir: {}", Error))?
+		|> Context("Cannot find app config dir"))?
 		.join("keybindings.json");
 
 	let Keybindings = match RunTime.Run(ReadFile(UserKeybindingsPath)).await {

@@ -66,16 +66,15 @@ pub async fn Fn(
 		None,
 	);
 
-	let Outcome =
-		match Service.RunCancellable("ProvideCompletionItems", Forward).await {
-			Some(Outcome) => Outcome,
-
-			None => {
-				return Ok(Response::new(ProvideCompletionItemsResponse {
-					items:Vec::new(),
-				}));
-			},
-		};
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideCompletionItems", Forward).await,
+		Outcome,
+		{
+			return Ok(Response::new(ProvideCompletionItemsResponse {
+				items:Vec::new(),
+			}));
+		}
+	));
 
 	match Outcome {
 		Ok(Some(List)) => {

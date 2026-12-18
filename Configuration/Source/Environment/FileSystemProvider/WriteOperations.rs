@@ -52,9 +52,10 @@ pub(super) async fn WriteFileImpl(
 		return Err(Common::Enum::FileSystemFileExists(path.clone()));
 	}
 
-	if !path_exists && !create {
-		return Err(Common::Enum::FileSystemNotFound(path.clone()));
-	}
+	M!(Guard(
+		path_exists || create,
+		Common::Enum::FileSystemNotFound(path.clone())
+	));
 
 	// Create parent directories if they don't exist
 	match path.parent() {
@@ -204,9 +205,10 @@ pub(super) async fn RenameImpl(
 
 	Utility::PathSecurity::Fn(&env.ApplicationState, target)?;
 
-	if !overwrite && fs::try_exists(target).await.unwrap_or(false) {
-		return Err(Common::Enum::FileSystemFileExists(target.clone()));
-	}
+	M!(Guard(
+		overwrite || !fs::try_exists(target).await.unwrap_or(false),
+		Common::Enum::FileSystemFileExists(target.clone())
+	));
 
 	fs::rename(source, target).await.map_err(|error| {
 		Common::Enum::FromStandardIOError(error, source.clone(), "Rename")
@@ -251,9 +253,10 @@ pub(super) async fn CopyImpl(
 		});
 	}
 
-	if !overwrite && fs::try_exists(target).await.unwrap_or(false) {
-		return Err(Common::Enum::FileSystemFileExists(target.clone()));
-	}
+	M!(Guard(
+		overwrite || !fs::try_exists(target).await.unwrap_or(false),
+		Common::Enum::FileSystemFileExists(target.clone())
+	));
 
 	// Create target parent directory if needed (works for both file
 	// and directory copies; the directory copy below also creates

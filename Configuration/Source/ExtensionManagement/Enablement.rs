@@ -139,11 +139,11 @@ pub fn Sync(Environment:&MountainEnvironment) {
 		Err(_) => None,
 	};
 
-	let Some(Old) = Old else {
+	let Old = M!(Let_Some(Old, Old, {
 		Remember(Environment);
 
 		return;
-	};
+	}));
 
 	if Old == New {
 		return;

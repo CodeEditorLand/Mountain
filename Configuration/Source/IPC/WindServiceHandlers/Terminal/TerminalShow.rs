@@ -29,10 +29,10 @@ pub async fn Fn(
 
 	let PreserveFocus = ArgBool(&Arguments, 1);
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.ShowTerminal(TerminalID, PreserveFocus)
 		.await
 		.map(|()| Value::Null)
-		.map_err(|Error| format!("terminal:show failed: {}", Error))
+		|> Context("terminal:show failed"))
 }

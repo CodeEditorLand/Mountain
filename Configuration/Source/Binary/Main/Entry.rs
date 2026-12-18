@@ -540,7 +540,7 @@ pub fn Fn() {
 		// ---------------------------------------------------------------------
 		// [Boot] [Localhost] Port selection (using PortSelector module)
 		// ---------------------------------------------------------------------
-		let Some(ServerPort) = SelectPort() else {
+		let ServerPort = M!(Let_Some(SelectPort(), ServerPort, {
 			dev_log!(
 				"lifecycle",
 
@@ -548,7 +548,7 @@ pub fn Fn() {
 			);
 
 			return;
-		};
+		}));
 
 		let LocalhostURL = BuildPortURL(ServerPort);
 

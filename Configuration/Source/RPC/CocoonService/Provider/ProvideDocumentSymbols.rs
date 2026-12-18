@@ -34,16 +34,15 @@ pub async fn Fn(
 
 	let Forward = Service.environment.ProvideDocumentSymbols(DocumentURI);
 
-	let Outcome =
-		match Service.RunCancellable("ProvideDocumentSymbols", Forward).await {
-			Some(Outcome) => Outcome,
-
-			None => {
-				return Ok(Response::new(
-					ProvideDocumentSymbolsResponse::default(),
-				));
-			},
-		};
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideDocumentSymbols", Forward).await,
+		Outcome,
+		{
+			return Ok(Response::new(
+				ProvideDocumentSymbolsResponse::default(),
+			));
+		}
+	));
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideDocumentSymbolsResponse::default())),

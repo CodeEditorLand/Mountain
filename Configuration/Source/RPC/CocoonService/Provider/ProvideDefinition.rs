@@ -51,16 +51,15 @@ pub async fn Fn(
 	let Forward =
 		Service.environment.ProvideDefinition(DocumentURI, PositionDTO_);
 
-	let Outcome =
-		match Service.RunCancellable("ProvideDefinition", Forward).await {
-			Some(Outcome) => Outcome,
-
-			None => {
-				return Ok(Response::new(ProvideDefinitionResponse {
-					locations:Vec::new(),
-				}));
-			},
-		};
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideDefinition", Forward).await,
+		Outcome,
+		{
+			return Ok(Response::new(ProvideDefinitionResponse {
+				locations:Vec::new(),
+			}));
+		}
+	));
 
 	match Outcome {
 		Ok(Some(Locations)) => {

@@ -51,16 +51,15 @@ pub async fn Fn(
 	let Forward =
 		Service.environment.ProvideCodeActions(DocumentURI, Range, ContextDTO);
 
-	let Outcome =
-		match Service.RunCancellable("ProvideCodeActions", Forward).await {
-			Some(Outcome) => Outcome,
-
-			None => {
-				return Ok(Response::new(ProvideCodeActionsResponse {
-					actions:Vec::new(),
-				}));
-			},
-		};
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideCodeActions", Forward).await,
+		Outcome,
+		{
+			return Ok(Response::new(ProvideCodeActionsResponse {
+				actions:Vec::new(),
+			}));
+		}
+	));
 
 	match Outcome {
 		Ok(_) => {

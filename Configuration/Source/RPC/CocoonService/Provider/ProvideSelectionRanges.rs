@@ -42,16 +42,15 @@ pub async fn Fn(
 	let Forward =
 		Service.environment.ProvideSelectionRanges(DocumentURI, PositionDTOS);
 
-	let Outcome =
-		match Service.RunCancellable("ProvideSelectionRanges", Forward).await {
-			Some(Outcome) => Outcome,
-
-			None => {
-				return Ok(Response::new(
-					ProvideSelectionRangesResponse::default(),
-				));
-			},
-		};
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideSelectionRanges", Forward).await,
+		Outcome,
+		{
+			return Ok(Response::new(
+				ProvideSelectionRangesResponse::default(),
+			));
+		}
+	));
 
 	match Outcome {
 		Ok(_) => Ok(Response::new(ProvideSelectionRangesResponse::default())),

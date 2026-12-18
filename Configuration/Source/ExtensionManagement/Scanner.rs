@@ -500,10 +500,11 @@ async fn LoadNLSBundle(
 ) -> Option<Map<String, Value>> {
 	let NLSPath = ExtensionPath.join("package.nls.json");
 
-	let Content = match RunTime.Run(ReadFile(NLSPath.clone())).await {
-		Ok(Bytes) => Bytes,
-
-		Err(Error) => {
+	let Content = M!(Take_Ok(
+		RunTime.Run(ReadFile(NLSPath.clone())).await,
+		Bytes,
+		Error,
+		{
 			if PlaceholdersNeeded {
 				dev_log!(
 					"nls",
@@ -520,8 +521,8 @@ async fn LoadNLSBundle(
 			}
 
 			return None;
-		},
-	};
+		}
+	));
 
 	let Parsed:Value =
 		M!(Take_Ok(serde_json::from_slice(&Content), V, Error, {

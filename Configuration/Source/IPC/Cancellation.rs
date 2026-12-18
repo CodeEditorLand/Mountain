@@ -131,32 +131,40 @@ pub fn Admit(
 
 	Command:&str,
 ) -> Admission {
-	let Some(ID) = CorrelationID.filter(|ID| !ID.trim().is_empty()) else {
-		return Admission {
-			CorrelationID:None,
+	let ID = M!(Let_Some(
+		CorrelationID.filter(|ID| !ID.trim().is_empty()),
+		ID,
+		{
+			return Admission {
+				CorrelationID:None,
 
-			Token:None,
+				Token:None,
 
-			Scope:None,
+				Scope:None,
 
-			Refused:false,
-		};
-	};
+				Refused:false,
+			};
+		}
+	));
 
-	let Some(Server) = ApplicationHandle.try_state::<TauriIPCServer>() else {
-		// The server is registered before the first invoke in a live app; a
-		// miss here means the command ran outside that path. Degrade to
-		// uncorrelated rather than failing the call.
-		return Admission {
-			CorrelationID:Some(ID.to_string()),
+	let Server = M!(Let_Some(
+		ApplicationHandle.try_state::<TauriIPCServer>(),
+		Server,
+		{
+			// The server is registered before the first invoke in a live
+			// app; a miss here means the command ran outside that path.
+			// Degrade to uncorrelated rather than failing the call.
+			return Admission {
+				CorrelationID:Some(ID.to_string()),
 
-			Token:None,
+				Token:None,
 
-			Scope:None,
+				Scope:None,
 
-			Refused:false,
-		};
-	};
+				Refused:false,
+			};
+		}
+	));
 
 	let Channel = ChannelOf(ID);
 

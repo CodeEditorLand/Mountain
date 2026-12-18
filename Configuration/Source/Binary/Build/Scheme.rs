@@ -347,14 +347,11 @@ fn BuildCachedResponse(entry:CacheEntry) -> Response<Vec<u8>> {
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
 pub fn RegisterLandService(name:&str, port:u16) {
-	let Some(registry) = GetServiceRegistry() else {
-		dev_log!(
-			"lifecycle",
-			"error: [Scheme] Service registry not initialized"
-		);
+	let registry = M!(Let_Some(GetServiceRegistry(), registry, {
+		dev_log!("lifecycle", "error: [Scheme] Service registry not initialized");
 
 		return;
-	};
+	}));
 
 	registry.register(name.to_string(), port, Some("/health".to_string()));
 
@@ -493,35 +490,30 @@ pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 		VSCodeFileSchemeHandlerInner::Fn(AppHandle, Request)
 	}));
 
-	match Result {
-		Ok(Response) => Response,
+	M!(Take_Ok(Result, Response, Panic, {
+		let Info = match Panic.downcast_ref::<&str>() {
+			Some(Text) => Text.to_string(),
 
-		Err(Panic) => {
-			let Info = match Panic.downcast_ref::<&str>() {
-				Some(Text) => Text.to_string(),
+			_ => {
+				match Panic.downcast_ref::<String>() {
+					Some(Text) => Text.clone(),
 
-				_ => {
-					match Panic.downcast_ref::<String>() {
-						Some(Text) => Text.clone(),
+					_ => "unknown panic".to_string(),
+				}
+			},
+		};
 
-						_ => "unknown panic".to_string(),
-					}
-				},
-			};
+		dev_log!(
+			"lifecycle",
+			"error: [LandFix:VSCodeFile] caught panic in scheme handler: {}",
+			Info
+		);
 
-			dev_log!(
-				"lifecycle",
-				"error: [LandFix:VSCodeFile] caught panic in scheme handler: \
-				 {}",
-				Info
-			);
-
-			BuildErrorResponse(
-				500,
-				&format!("Internal Server Error (caught panic: {})", Info),
-			)
-		},
-	}
+		BuildErrorResponse(
+			500,
+			&format!("Internal Server Error (caught panic: {})", Info),
+		)
+	}))
 }
 
 /// Custom URI scheme handler for `vscode-webview://` requests.
@@ -585,33 +577,29 @@ pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 		VSCodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)
 	}));
 
-	match Result {
-		Ok(Response) => Response,
+	M!(Take_Ok(Result, Response, Panic, {
+		let Info = match Panic.downcast_ref::<&str>() {
+			Some(Text) => Text.to_string(),
 
-		Err(Panic) => {
-			let Info = match Panic.downcast_ref::<&str>() {
-				Some(Text) => Text.to_string(),
+			_ => {
+				match Panic.downcast_ref::<String>() {
+					Some(Text) => Text.clone(),
 
-				_ => {
-					match Panic.downcast_ref::<String>() {
-						Some(Text) => Text.clone(),
+					_ => "unknown panic".to_string(),
+				}
+			},
+		};
 
-						_ => "unknown panic".to_string(),
-					}
-				},
-			};
+		dev_log!(
+			"lifecycle",
+			"error: [LandFix:VSCodeWebview] caught panic in scheme handler: \
+			 {}",
+			Info
+		);
 
-			dev_log!(
-				"lifecycle",
-				"error: [LandFix:VSCodeWebview] caught panic in scheme \
-				 handler: {}",
-				Info
-			);
-
-			BuildErrorResponse(
-				500,
-				&format!("Internal Server Error (caught panic: {})", Info),
-			)
-		},
-	}
+		BuildErrorResponse(
+			500,
+			&format!("Internal Server Error (caught panic: {})", Info),
+		)
+	}))
 }

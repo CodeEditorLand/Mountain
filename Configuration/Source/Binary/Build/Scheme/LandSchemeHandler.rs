@@ -102,38 +102,23 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	}
 
 	// Look up service in registry
-	let registry = match GetServiceRegistry() {
-		Some(r) => r,
+	let registry = M!(Take_Some_Or(GetServiceRegistry(), r, {
+		dev_log!("lifecycle", "error: [Scheme] Service registry not initialized");
 
-		None => {
-			dev_log!(
-				"lifecycle",
-				"error: [Scheme] Service registry not initialized"
-			);
+		return BuildErrorResponse(
+			503,
+			"Service Unavailable: Registry not initialized",
+		);
+	}));
 
-			return BuildErrorResponse(
-				503,
-				"Service Unavailable: Registry not initialized",
-			);
-		},
-	};
+	let service = M!(Take_Some_Or(registry.lookup(&domain), s, {
+		dev_log!("lifecycle", "warn: [Scheme] Service not found: {}", domain);
 
-	let service = match registry.lookup(&domain) {
-		Some(s) => s,
-
-		None => {
-			dev_log!(
-				"lifecycle",
-				"warn: [Scheme] Service not found: {}",
-				domain
-			);
-
-			return BuildErrorResponse(
-				404,
-				&format!("Not Found: Service {} not registered", domain),
-			);
-		},
-	};
+		return BuildErrorResponse(
+			404,
+			&format!("Not Found: Service {} not registered", domain),
+		);
+	}));
 
 	// Build local service URL
 	let local_url = format!("http://127.0.0.1:{}{}", service.port, path);

@@ -98,8 +98,9 @@ pub(crate) fn Fn(
 					.join("../..")
 					.join(super::CocoonBundleProbe);
 
-				if !RepoProbePath.exists() {
-					return Err(Common::Enum::IPCError {
+				M!(Guard(
+					RepoProbePath.exists(),
+					Common::Enum::IPCError {
 						Description:format!(
 							"Cocoon bundle is missing at {}. Run `pnpm run \
 							 prepublishOnly --filter=@codeeditorland/cocoon` \
@@ -113,8 +114,8 @@ pub(crate) fn Fn(
 							 rebuild.",
 							RepoProbePath.display()
 						),
-					});
-				}
+					}
+				));
 
 				dev_log!(
 					"cocoon",

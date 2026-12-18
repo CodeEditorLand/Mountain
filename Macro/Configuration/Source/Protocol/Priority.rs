@@ -43,13 +43,11 @@ pub struct Struct {
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(SOURCE))?;
 
-	let Function = match crate::Track::Function::Fn(&Parsed, "Fn") {
-		Some(Each) => Each,
-
-		None => {
-			return Err(vec![format!("`{SOURCE}` has no `Fn`")]);
-		},
-	};
+	let Function = M!(Take_Some_Or(
+		crate::Track::Function::Fn(&Parsed, "Fn"),
+		Each,
+		{ return Err(vec![format!("`{SOURCE}` has no `Fn`")]); }
+	));
 
 	// The subject here is `Method`, not `MethodName`, so `Track::Find` - which
 	// matches the dispatcher's binding - cannot be used.
@@ -66,15 +64,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 			break;
 		}
 
-		match Found {
-			Some(Each) => Each,
-
-			None => {
-				return Err(vec![format!(
-					"`{SOURCE}` has no outer `match Method`"
-				)]);
-			},
-		}
+		M!(Take_Some_Or(Found, Each, {
+			return Err(vec![format!("`{SOURCE}` has no outer `match Method`")]);
+		}))
 	};
 
 	let mut Out:Vec<Struct> = Vec::new();

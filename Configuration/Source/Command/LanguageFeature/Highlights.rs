@@ -45,8 +45,7 @@ pub(super) async fn ProvideDocumentHighlightsImpl(
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
 	let position_dto:Position::Struct =
-		serde_json::from_value(position.clone())
-			.map_err(|error| format!("Failed to parse position: {}", error))?;
+		M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
 	InvokeProvider(application_handle, |provider| {
 		async move {
