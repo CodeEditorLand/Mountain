@@ -291,6 +291,8 @@ impl MountainEnvironment {
 				let package_json_path = entry_path.join("package.json");
 
 				if package_json_path.exists() {
+					let ExtensionLocation = M!(entry_path |> Lossy);
+
 					match fs::read_to_string(&package_json_path) {
 						Ok(content) => {
 							match serde_json::from_str::<Value>(&content) {
@@ -301,9 +303,7 @@ impl MountainEnvironment {
 											obj.insert(
 												"ExtensionLocation".to_string(),
 												Value::String(
-													entry_path
-														.to_string_lossy()
-														.to_string(),
+													ExtensionLocation,
 												),
 											);
 										},

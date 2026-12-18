@@ -84,8 +84,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 		let Relative = Each
 			.strip_prefix(Root)
-			.map(|One| One.to_string_lossy().to_string())
-			.unwrap_or_else(|_| Each.to_string_lossy().to_string());
+			.map(|One| M!(One |> Lossy))
+			.unwrap_or_else(|_| M!(Each |> Lossy));
 
 		let mut Found = Collector {
 			Source:&Relative,

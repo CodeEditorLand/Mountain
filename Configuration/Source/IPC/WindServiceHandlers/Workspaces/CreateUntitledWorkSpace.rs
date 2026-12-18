@@ -40,7 +40,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 			format!("workspaces:createUntitledWorkspace write: {}", E)
 		})?;
 
-	let FilePathStr = FilePath.to_string_lossy().to_string();
+	let FilePathStr = M!(FilePath |> Lossy);
 
 	dev_log!(
 		"workspaces",

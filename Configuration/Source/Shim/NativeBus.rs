@@ -247,7 +247,7 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 	while let Ok(Some(entry)) = entries.next_entry().await {
 		let file_name = entry.file_name();
 
-		let name = file_name.to_string_lossy().to_string();
+		let name = M!(file_name |> Lossy);
 
 		// Use synchronous metadata to get file type (faster, avoids
 		// another async call per entry; the OS already has the inode

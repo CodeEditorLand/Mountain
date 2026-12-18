@@ -151,7 +151,7 @@ impl WatcherState {
 							let payload = json!({
 								"handle": RecipientHandle,
 								"kind": Kind.AsString(),
-								"path": Path.to_string_lossy().to_string(),
+								"path": M!(Path |> Lossy),
 							});
 
 							match ipc_provider

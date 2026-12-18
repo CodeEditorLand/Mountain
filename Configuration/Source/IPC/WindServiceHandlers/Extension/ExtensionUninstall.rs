@@ -114,7 +114,7 @@ pub async fn Fn(
 
 	let Payload = json!({
 		"identifier": Identifier,
-		"location": InstallDirectory.as_ref().map(|Value| Value.to_string_lossy().to_string()),
+		"location": InstallDirectory.as_ref().map(|Value| M!(Value |> Lossy)),
 	});
 
 	match ApplicationHandle.emit("sky://extensions/uninstalled", Payload) {

@@ -353,7 +353,7 @@ pub fn AppLifecycleSetup(
 		// /User/... paths to the real Tauri app_data_dir (not hardcoded
 		// "FIDDEE").
 		crate::IPC::WindServiceHandlers::Utilities::UserdataDir::Set::Fn(
-			AppDataDir.to_string_lossy().to_string(),
+			M!(AppDataDir |> Lossy),
 		);
 
 		// Set the real filesystem root for /Static/Application/ path mapping.
@@ -400,7 +400,7 @@ pub fn AppLifecycleSetup(
 			});
 
 		crate::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Set::Fn(
-			SkyTargetDir.to_string_lossy().to_string(),
+			M!(SkyTargetDir |> Lossy),
 		);
 
 		dev_log!(

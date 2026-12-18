@@ -41,7 +41,7 @@ pub async fn Fn(
 					Each,
 				)
 		})
-		.map(|Each| Each.to_string_lossy().to_string())
+		.map(|Each| M!(Each |> Lossy))
 		.unwrap_or_default();
 
 	// Propagate path resolver failures rather than returning empty PathBuf.

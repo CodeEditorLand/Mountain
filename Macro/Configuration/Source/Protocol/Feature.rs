@@ -159,8 +159,8 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 		let Relative = Each
 			.strip_prefix(Root)
-			.map(|One| One.to_string_lossy().to_string())
-			.unwrap_or_else(|_| Each.to_string_lossy().to_string());
+			.map(|One| M!(One |> Lossy))
+			.unwrap_or_else(|_| M!(Each |> Lossy));
 
 		let mut Found =
 			Located { Declared:&Declared, Source:&Relative, Out:&mut Out };

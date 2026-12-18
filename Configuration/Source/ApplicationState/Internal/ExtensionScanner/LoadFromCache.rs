@@ -198,11 +198,7 @@ pub async fn Fn(
 					let Resolved = Root.join(&Name);
 
 					if Resolved.exists() {
-						return Resolved
-							.canonicalize()
-							.unwrap_or(Resolved)
-							.to_string_lossy()
-							.to_string();
+						return M!(Resolved.canonicalize().unwrap_or(Resolved) |> Lossy);
 					}
 				}
 

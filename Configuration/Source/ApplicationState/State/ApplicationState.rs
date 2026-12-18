@@ -114,7 +114,7 @@ impl ApplicationState {
 		// the first workspace folder URI. Falling back to a fixed sentinel
 		// keeps the result deterministic across restarts with no workspace.
 		let key = match self.Workspace.GetConfigurationPath() {
-			Some(Path) => Path.to_string_lossy().to_string(),
+			Some(Path) => M!(Path |> Lossy),
 
 			_ => {
 				match self.Workspace.GetWorkSpaceFolders().first() {

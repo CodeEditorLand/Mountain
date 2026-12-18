@@ -12,6 +12,7 @@
 
 use serde_json::{Value, json};
 use tauri::Emitter;
+use CommonLibrary::IPC::SkyEvent;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
@@ -31,7 +32,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
-		"sky://webview/postMessage",
+		SkyEvent::Enum::WebviewPostMessage.AsStr(),
 		json!({ "handle": Handle, "message": Message }),
 	);
 }

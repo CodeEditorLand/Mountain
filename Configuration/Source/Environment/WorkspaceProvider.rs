@@ -622,7 +622,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 					let Relative = match Path.strip_prefix(&RootForRel) {
 						Ok(R) => R.to_string_lossy().replace('\\', "/"),
-						Err(_) => Path.to_string_lossy().to_string(),
+						Err(_) => M!(Path |> Lossy),
 					};
 
 					match &ExcludeMatcher {

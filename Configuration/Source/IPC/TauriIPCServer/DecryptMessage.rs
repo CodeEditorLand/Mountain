@@ -42,7 +42,9 @@ pub(crate) fn Fn(
 
 	M!(Channel.encryption_key.open_in_place(
 		nonce,
+
 		aead::Aad::empty(),
+
 		&mut in_out
 	)
 	|> Context("Decryption failed"))?;

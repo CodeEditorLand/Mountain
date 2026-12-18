@@ -499,10 +499,8 @@ impl ConfigurationBridge {
 		}
 
 		// Fallback: Generate a unique ID based on hostname and timestamp
-		let hostname =
-			M!(hostname::get() |> Context("Failed to get hostname"))?
-				.to_string_lossy()
-				.to_string();
+		let hostname = M!(M!(hostname::get() |> Context("Failed to get hostname"))?
+				|> Lossy);
 
 		let timestamp = M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
