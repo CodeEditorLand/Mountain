@@ -116,12 +116,10 @@ impl ConfigurationBridge {
 		let config_provider:Arc<dyn Configuration::Provider::Trait> =
 			self.runtime.Environment.Require();
 
-		let config = config_provider
+		let config = M!(config_provider
 			.GetConfigurationValue(None, Overrides::Struct::default())
 			.await
-			.map_err(|e| {
-				format!("Failed to get Mountain configuration: {}", e)
-			})?;
+			|> Context("Failed to get Mountain configuration"))?;
 
 		Ok(config)
 	}
@@ -335,17 +333,11 @@ impl ConfigurationBridge {
 			.try_state::<crate::IPC::TauriIPCServer::TauriIPCServer>()
 		{
 			Some(ipc_server) => {
-				let config_json =
-					serde_json::to_value(config).map_err(|e| {
-						format!("Failed to serialize configuration: {}", e)
-					})?;
+				let config_json = M!(serde_json::to_value(config)
+					|> Context("Failed to serialize configuration"))?;
 
-				ipc_server
-					.send("configuration:update", config_json)
-					.await
-					.map_err(|e| {
-						format!("Failed to send configuration to Wind: {}", e)
-					})?;
+				M!(ipc_server.send("configuration:update", config_json).await
+					|> Context("Failed to send configuration to Wind"))?;
 			},
 
 			None => {
