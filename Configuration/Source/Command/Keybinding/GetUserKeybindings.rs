@@ -39,7 +39,7 @@ pub async fn GetUserKeybindings(
 		.path()
 		.app_config_dir()
 		|> Context("Cannot find app config dir"))?
-		.join("keybindings.json");
+	.join("keybindings.json");
 
 	let Keybindings = match RunTime.Run(ReadFile(UserKeybindingsPath)).await {
 		Ok(Content) => {

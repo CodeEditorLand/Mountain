@@ -24,14 +24,15 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		Provider::Trait as _,
 	};
 
-	let ThemeID = RunTime
+	let ThemeID = M!(RunTime
 		.Environment
 		.GetConfigurationValue(
 			Some("workbench.colorTheme".to_string()),
+
 			Overrides::Struct::default(),
 		)
 		.await
-		.map_err(|Error| format!("themes:getActive failed: {}", Error))?;
+		|> Context("themes:getActive failed"))?;
 
 	let ID = ThemeID.as_str().unwrap_or("Default Dark Modern").to_string();
 

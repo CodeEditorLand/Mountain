@@ -131,10 +131,8 @@ pub fn Admit(
 
 	Command:&str,
 ) -> Admission {
-	let ID = M!(Let_Some(
-		CorrelationID.filter(|ID| !ID.trim().is_empty()),
-		ID,
-		{
+	let ID =
+		M!(Let_Some(CorrelationID.filter(|ID| !ID.trim().is_empty()), ID, {
 			return Admission {
 				CorrelationID:None,
 
@@ -144,8 +142,7 @@ pub fn Admit(
 
 				Refused:false,
 			};
-		}
-	));
+		}));
 
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),

@@ -38,9 +38,9 @@ pub async fn Fn(
 		Service.RunCancellable("ProvideDocumentSymbols", Forward).await,
 		Outcome,
 		{
-			return Ok(Response::new(
-				ProvideDocumentSymbolsResponse::default(),
-			));
+			return Ok(
+				Response::new(ProvideDocumentSymbolsResponse::default()),
+			);
 		}
 	));
 

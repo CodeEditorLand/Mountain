@@ -348,7 +348,10 @@ fn BuildCachedResponse(entry:CacheEntry) -> Response<Vec<u8>> {
 /// - `port`: Local port where the service is listening
 pub fn RegisterLandService(name:&str, port:u16) {
 	let registry = M!(Let_Some(GetServiceRegistry(), registry, {
-		dev_log!("lifecycle", "error: [Scheme] Service registry not initialized");
+		dev_log!(
+			"lifecycle",
+			"error: [Scheme] Service registry not initialized"
+		);
 
 		return;
 	}));
@@ -592,8 +595,7 @@ pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
-			"error: [LandFix:VSCodeWebview] caught panic in scheme handler: \
-			 {}",
+			"error: [LandFix:VSCodeWebview] caught panic in scheme handler: {}",
 			Info
 		);
 

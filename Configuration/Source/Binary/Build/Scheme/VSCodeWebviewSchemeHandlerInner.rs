@@ -30,16 +30,13 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// `<path>` - authority is per-instance noise, querystring is the
 	// `id`/`parentID`/`extensionID`/etc that `index.html` reads via
 	// `URLSearchParams` (we don't touch it).
-	let After = M!(Take_Some_Or(
-		URI.strip_prefix("vscode-webview://"),
-		Rest,
-		{
+	let After =
+		M!(Take_Some_Or(URI.strip_prefix("vscode-webview://"), Rest, {
 			return BuildErrorResponse(
 				400,
 				"vscode-webview scheme without prefix",
 			);
-		}
-	));
+		}));
 
 	let PathStart = match After.find('/') {
 		Some(Index) => Index + 1,

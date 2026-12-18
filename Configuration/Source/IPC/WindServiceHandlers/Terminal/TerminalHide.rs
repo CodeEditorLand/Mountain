@@ -27,10 +27,10 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let TerminalID = ArgU64(&Arguments, 0);
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.HideTerminal(TerminalID)
 		.await
 		.map(|()| Value::Null)
-		.map_err(|Error| format!("terminal:hide failed: {}", Error))
+		|> Context("terminal:hide failed"))
 }

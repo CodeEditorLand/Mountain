@@ -38,13 +38,14 @@ pub async fn Fn(
 	let provider:Arc<dyn Configuration::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let value = provider
+	let value = M!(provider
 		.GetConfigurationValue(
 			Some(key.to_string()),
+
 			Overrides::Struct::default(),
 		)
 		.await
-		.map_err(|Error| format!("Failed to get configuration: {}", Error))?;
+		|> Context("Failed to get configuration"))?;
 
 	dev_log!("config", "get: {} = {:?}", key, value);
 

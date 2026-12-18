@@ -39,10 +39,10 @@ pub async fn Fn(
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	provider
+	M!(provider
 		.UpdateStorageValue(false, key.to_string(), Some(value))
 		.await
-		.map_err(|Error| format!("Failed to set storage item: {}", Error))?;
+		|> Context("Failed to set storage item"))?;
 
 	dev_log!("storage", "set: {}", key);
 

@@ -28,9 +28,9 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let Options = ArgVal(&Arguments, 0);
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.CreateTerminal(Options)
 		.await
-		.map_err(|Error| format!("terminal:create failed: {}", Error))
+		|> Context("terminal:create failed"))
 }

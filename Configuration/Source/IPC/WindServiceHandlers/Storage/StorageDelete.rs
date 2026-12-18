@@ -31,11 +31,11 @@ pub async fn Fn(
 	)?
 	.to_string();
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.UpdateStorageValue(true, Key, None)
 		.await
-		.map_err(|Error| format!("storage:delete failed: {}", Error))?;
+		|> Context("storage:delete failed"))?;
 
 	Ok(Value::Null)
 }

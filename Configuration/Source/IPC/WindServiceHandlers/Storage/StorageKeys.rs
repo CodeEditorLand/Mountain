@@ -19,11 +19,11 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Storage = RunTime
+	let Storage = M!(RunTime
 		.Environment
 		.GetAllStorage(true)
 		.await
-		.map_err(|Error| format!("storage:keys failed: {}", Error))?;
+		|> Context("storage:keys failed"))?;
 
 	let Keys:Vec<String> = M!(Storage
 		.as_object()

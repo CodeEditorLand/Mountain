@@ -34,10 +34,10 @@ pub async fn Fn(
 
 	let Text = ArgString(&Arguments, 1);
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.SendTextToTerminal(TerminalID, Text)
 		.await
 		.map(|()| Value::Null)
-		.map_err(|Error| format!("terminal:sendText failed: {}", Error))
+		|> Context("terminal:sendText failed"))
 }

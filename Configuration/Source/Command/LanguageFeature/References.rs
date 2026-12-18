@@ -46,8 +46,7 @@ pub(super) async fn ProvideReferencesImpl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::Struct =
-		M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
+	let position_dto:Position::Struct = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
 	// Context is passed as raw Value per trait signature
 	InvokeProvider(application_handle, |provider| {

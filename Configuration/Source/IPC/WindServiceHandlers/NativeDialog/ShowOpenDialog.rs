@@ -71,7 +71,7 @@ pub async fn Fn(
 
 	let FiltersForThread = Filters.clone();
 
-	let Selected = tokio::task::spawn_blocking(move || -> Vec<String> {
+	let Selected = M!(tokio::task::spawn_blocking(move || -> Vec<String> {
 		let mut Builder = Handle.dialog().file().set_title(&Title);
 
 		match DefaultPath.as_deref() {
@@ -122,7 +122,7 @@ pub async fn Fn(
 		}
 	})
 	.await
-	.map_err(|Error| format!("showOpenDialog join error: {}", Error))?;
+	|> Context("showOpenDialog join error"))?;
 
 	if Selected.is_empty() {
 		dev_log!("folder", "showOpenDialog cancelled by user");

@@ -54,10 +54,10 @@ pub async fn Fn(
 	let provider:Arc<dyn Storage::Provider::Trait> =
 		RunTime.Environment.Require();
 
-	let value = provider
+	let value = M!(provider
 		.GetStorageValue(false, key)
 		.await
-		.map_err(|Error| format!("Failed to get storage item: {}", Error))?;
+		|> Context("Failed to get storage item"))?;
 
 	dev_log!("storage", "get: {}", key);
 

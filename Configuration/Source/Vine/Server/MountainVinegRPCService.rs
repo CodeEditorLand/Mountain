@@ -232,8 +232,8 @@ impl MountainVinegRPCService {
 		let result_bytes = M!(Take_Ok(serde_json::to_vec(result), bytes, e, {
 			dev_log!(
 				"grpc",
-				"error: [MountainVinegRPCService] Failed to serialize \
-				 result: {}",
+				"error: [MountainVinegRPCService] Failed to serialize result: \
+				 {}",
 				e
 			);
 
@@ -760,26 +760,32 @@ impl MountainService for MountainVinegRPCService {
 			b"{}" => Value::Object(serde_json::Map::new()),
 
 			_ => {
-				M!(Take_Ok(serde_json::from_slice(&RequestData.parameter), v, e, {
-					let msg = format!(
-						"Failed to deserialize parameters for method '{}': {}",
-						MethodName, e
-					);
+				M!(Take_Ok(
+					serde_json::from_slice(&RequestData.parameter),
+					v,
+					e,
+					{
+						let msg = format!(
+							"Failed to deserialize parameters for method \
+							 '{}': {}",
+							MethodName, e
+						);
 
-					dev_log!("grpc", "error: {}", msg);
+						dev_log!("grpc", "error: {}", msg);
 
-					let ErrorData = serde_json::to_vec(
-						&json!({ "method": &MethodName, "detail": e.to_string() }),
-					)
-					.ok();
+						let ErrorData = serde_json::to_vec(
+							&json!({ "method": &MethodName, "detail": e.to_string() }),
+						)
+						.ok();
 
-					return Ok(Response::new(Self::CreateErrorResponse(
-						RequestIdentifier,
-						-32700,
-						msg,
-						ErrorData,
-					)));
-				}))
+						return Ok(Response::new(Self::CreateErrorResponse(
+							RequestIdentifier,
+							-32700,
+							msg,
+							ErrorData,
+						)));
+					}
+				))
 			},
 		};
 

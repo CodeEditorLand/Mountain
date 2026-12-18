@@ -41,11 +41,11 @@ pub async fn Fn(
 
 	dev_log!("ipc", "commands:execute id={}", CommandID);
 
-	let Result = RunTime
+	let Result = M!(RunTime
 		.Environment
 		.ExecuteCommand(CommandID.clone(), Argument)
 		.await
-		.map_err(|Error| format!("commands:execute failed: {}", Error));
+		|> Context("commands:execute failed"));
 
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		"sky://commands/executed",

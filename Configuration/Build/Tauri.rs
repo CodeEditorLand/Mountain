@@ -266,9 +266,8 @@ pub(super) fn Ensure_Extensions_Manifest() {
 		Entry,
 		{
 			panic!(
-				"no Tauri Host_Entry places extensions.manifest.json; run \
-				 the host adapter (Maintain Build) to materialise the Host \
-				 rows"
+				"no Tauri Host_Entry places extensions.manifest.json; run the \
+				 host adapter (Maintain Build) to materialise the Host rows"
 			);
 		}
 	));

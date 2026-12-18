@@ -49,11 +49,9 @@ pub(super) async fn ProvideCompletionsImpl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::Struct =
-		M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
+	let position_dto:Position::Struct = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
-	let context_dto:CompletionContext::Struct =
-		M!(serde_json::from_value(context.clone()) |> Context("Failed to parse context"))?;
+	let context_dto:CompletionContext::Struct = M!(serde_json::from_value(context.clone()) |> Context("Failed to parse context"))?;
 
 	InvokeProvider(application_handle, |provider| {
 		async move {

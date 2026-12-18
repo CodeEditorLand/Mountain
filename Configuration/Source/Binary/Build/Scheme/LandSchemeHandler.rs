@@ -103,7 +103,10 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 	// Look up service in registry
 	let registry = M!(Take_Some_Or(GetServiceRegistry(), r, {
-		dev_log!("lifecycle", "error: [Scheme] Service registry not initialized");
+		dev_log!(
+			"lifecycle",
+			"error: [Scheme] Service registry not initialized"
+		);
 
 		return BuildErrorResponse(
 			503,

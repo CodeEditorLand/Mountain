@@ -40,17 +40,21 @@ pub async fn Fn(
 		.ok_or("themes:set requires themeId as first argument".to_string())?
 		.to_string();
 
-	RunTime
+	M!(RunTime
 		.Environment
 		.UpdateConfigurationValue(
 			"workbench.colorTheme".to_string(),
+
 			json!(ThemeID),
+
 			Target::Enum::User,
+
 			Overrides::Struct::default(),
+
 			None,
 		)
 		.await
-		.map_err(|Error| format!("themes:set failed: {}", Error))?;
+		|> Context("themes:set failed"))?;
 
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::ThemeChange.AsStr(),

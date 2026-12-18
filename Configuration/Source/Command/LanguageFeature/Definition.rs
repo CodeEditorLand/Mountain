@@ -44,8 +44,7 @@ pub(super) async fn ProvideDefinitionImpl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::Struct =
-		M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
+	let position_dto:Position::Struct = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
 	InvokeProvider(application_handle, |provider| {
 		async move {

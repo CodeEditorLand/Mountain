@@ -46,9 +46,9 @@ pub async fn Fn(
 		Service.RunCancellable("ProvideSelectionRanges", Forward).await,
 		Outcome,
 		{
-			return Ok(Response::new(
-				ProvideSelectionRangesResponse::default(),
-			));
+			return Ok(
+				Response::new(ProvideSelectionRangesResponse::default()),
+			);
 		}
 	));
 
