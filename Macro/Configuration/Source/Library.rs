@@ -46,6 +46,9 @@
 	clippy::single_match
 )]
 
+#[macro_use]
+pub mod Template;
+
 pub mod Protocol;
 
 pub mod Track;
@@ -56,9 +59,6 @@ mod TrackTest;
 use std::collections::BTreeSet;
 
 use bbtree::unsync::BBTreeMap;
-
-#[macro_use]
-pub mod Template;
 use proc_macro2::{Ident, Literal, Span, TokenStream as Token};
 use quote::quote;
 use serde::Deserialize;
