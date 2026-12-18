@@ -3,10 +3,10 @@
 Table! {
 	Table = Locks,
 	Tuple = (&str, &str, u32, &str, &str),
-	Digest = "f9592af1fac48131ecdaa7c9c735987fb9d5c50945e7fc083831e0d82ff309ef",
+	Digest = "6568b6d5cccca525bb3f7bb6b4b524323af3848a1205698d10edfe69899860e9",
 	Lookup = Known,
 	Rows = [
 		("Build/Current", "Build", 1, "8f79b3717b7f0287de723dd608cae547c2d47092457accdc866a11d33a89d63d", "Lock::Seal"),
-		("IWTNMMMMMM/Current", "IWTNMMMMMM", 33, "188a8cc3cfe0809aab59c833e6336652c96dee05777a87cba9ad10ecae5c8057", "Lock::Seal"),
+		("IWTNMMMMMM/Current", "IWTNMMMMMM", 44, "611eba2370f169d91d68a752449a9482e075d5385dc0e2b6649ad3f3ed1cdd4d", "Lock::Seal"),
 	],
 }
