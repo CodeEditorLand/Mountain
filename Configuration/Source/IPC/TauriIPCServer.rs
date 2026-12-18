@@ -1054,13 +1054,21 @@ impl PermissionManager {
 	async fn GetRequiredPermissions(&self, operation:&str) -> Vec<String> {
 		// Define operation-to-permission mapping
 		match operation {
-			"file:write" | "file:delete" => vec!["file.write".to_string()],
+			Store::Vocabulary::IPC::File_Write | Store::Vocabulary::IPC::File_Delete => {
+				vec!["file.write".to_string()]
+			},
 
-			"configuration:update" => vec!["config.update".to_string()],
+			Store::Vocabulary::IPC::Configuration_Update => {
+				vec!["config.update".to_string()]
+			},
 
-			"storage:set" => vec!["storage.write".to_string()],
+			Store::Vocabulary::IPC::Storage_Set => {
+				vec!["storage.write".to_string()]
+			},
 
-			"native:openExternal" => vec!["system.external".to_string()],
+			Store::Vocabulary::IPC::Native_Open_External => {
+				vec!["system.external".to_string()]
+			},
 
 			// Operations not in the mapping require no special permissions by
 			// default

@@ -1216,7 +1216,7 @@ impl MountainService for MountainVinegRPCService {
 					.await;
 				},
 
-				"registerCommand" => {
+				Store::Vocabulary::Mechanism::Register_Command => {
 					::Vine::Server::Notification::RegisterCommand::Fn(
 						self, &Parameter,
 					)

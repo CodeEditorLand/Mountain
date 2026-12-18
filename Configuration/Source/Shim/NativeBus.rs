@@ -36,17 +36,17 @@ pub async fn handle(
 ) -> Result<Value, String> {
 	match method {
 		// ── File System - direct tokio::fs ──
-		m if m.starts_with("file:read") => HandleFileRead(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Read) => HandleFileRead(args).await,
 
-		m if m.starts_with("file:write") => HandleFileWrite(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Write) => HandleFileWrite(args).await,
 
-		m if m.starts_with("file:stat") => HandleFileStat(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Stat) => HandleFileStat(args).await,
 
-		m if m.starts_with("file:delete") => HandleFileDelete(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Delete) => HandleFileDelete(args).await,
 
-		m if m.starts_with("file:mkdir") => HandleFileMkdir(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Mkdir) => HandleFileMkdir(args).await,
 
-		m if m.starts_with("file:readdir") => HandleFileReaddir(args).await,
+		m if m.starts_with(Store::Vocabulary::IPC::File_Readdir) => HandleFileReaddir(args).await,
 
 		// ── Terminal - direct PTY ──
 		m if m.starts_with("terminal:") => {

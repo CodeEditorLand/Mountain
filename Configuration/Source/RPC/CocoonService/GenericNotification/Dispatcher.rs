@@ -129,7 +129,7 @@ pub async fn Fn(
 
 	match Method {
 		// ---- Commands ----
-		"registerCommand" => {
+		Store::Vocabulary::Mechanism::Register_Command => {
 			Commands::RegisterCommand::Fn(Params, &Service.environment).await;
 		},
 

@@ -373,7 +373,7 @@ pub async fn Consume(
 					let _ = crate::IPC::WindServiceHandlers::Search::SearchRouter::route(
 						RunTime,
 
-						"search:cancel",
+						Store::Vocabulary::IPC::Search_Cancel,
 
 						vec![serde_json::json!(SearchID)],
 					)
