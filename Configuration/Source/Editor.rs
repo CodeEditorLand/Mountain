@@ -4,7 +4,7 @@
 //!
 //! The consumer context. `Model` is the generated type and its operations,
 //! generated from the `Editor` plan in `Knowledge.redb` by `build.rs` through
-//! `Macro::Plan`.
+//! `Lower::Plan`.
 //!
 //! ## Why it exists
 //!

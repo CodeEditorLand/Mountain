@@ -6,7 +6,7 @@
 //! registrations, matched by prefix and suffix together - and the one table
 //! where a wire name and a provider kind meet.
 //!
-//! The table is the declaration. `Macro::Track` reads it at build time and
+//! The table is the declaration. `Lower::Track` reads it at build time and
 //! emits the lookup into `Track::Projection`, so the dispatch is generated from
 //! the declaration instead of restating it. Adding a provider is one row; there
 //! is no second place to keep in sync, and a row whose wire the predicate does

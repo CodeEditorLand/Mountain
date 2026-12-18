@@ -1,5 +1,5 @@
 [lib]
-name = "Macro"
+name = "Lower"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]
@@ -12,7 +12,7 @@ workspace = true
 [package]
 edition.workspace = true
 license-file.workspace = true
-name = "Macro"
+name = "Lower"
 publish.workspace = true
 # `[workspace.package]` declares no `version`, so this member states its own
 # rather than inheriting a key the root does not have.

@@ -1,8 +1,8 @@
-//! # Mountain::Macro::Template: Macro's local lexeme
+//! # Mountain::Lower::Template: Lower's local lexeme
 //!
 //! ## What this is
 //!
-//! Macro has no crate-specific shapes; its local `T!` inherits the shared
+//! Lower has no crate-specific shapes; its local `T!` inherits the shared
 //! Factory lexicon through `L! { local M }`.
 //!
 //! ## What it refuses

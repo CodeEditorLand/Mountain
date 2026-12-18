@@ -1,4 +1,4 @@
-//! # Macro: one projection into Rust tokens
+//! # Lower: one projection into Rust tokens
 //!
 //! ## What this is
 //!
@@ -112,7 +112,7 @@ pub fn Plan(Text:&str) -> Result<String, String> {
 
 /// Expand one projection into ordinary Rust source.
 ///
-/// This is a library function, not a proc macro. `Macro-Specialization` prefers
+/// This is a library function, not a proc macro. `Lower-Specialization` prefers
 /// a generated function to a macro when the call shape is fixed, and the model
 /// has exactly one call shape: the whole plan. A build script calls this once
 /// and writes the result into `OUT_DIR`, so the plan is parsed once per build

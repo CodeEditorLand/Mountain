@@ -18,7 +18,7 @@
 //!   export never lands somewhere unstated.
 //! - A partial model: a derivation error is reported, and nothing is written.
 //!
-//! Usage: `cargo run -p Macro --bin ObservationMain -- <MountainRoot> <Out>`
+//! Usage: `cargo run -p Lower --bin ObservationMain -- <MountainRoot> <Out>`
 
 #![allow(
 	non_snake_case,
@@ -52,9 +52,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Root = Path::new(Root);
 
 	let Model =
-		Macro::Track::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
+		Lower::Track::Derive::Fn(Root).map_err(|Each| Each.join("\n"))?;
 
-	let Text = Macro::Track::Observation::Fn(Root, &Model, Upstream)?;
+	let Text = Lower::Track::Observation::Fn(Root, &Model, Upstream)?;
 
 	std::fs::write(Out, format!("{Text}\n"))?;
 

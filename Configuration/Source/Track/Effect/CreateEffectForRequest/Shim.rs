@@ -28,7 +28,7 @@ use crate::{
 /// because a domain that claimed a method and then had no handler is a defect
 /// rather than a decision. The declaration lives here as well as in the
 /// dispatcher so a reader of this module knows which contract its `None`
-/// follows; `Macro::Track` refuses a tree where the two disagree.
+/// follows; `Lower::Track` refuses a tree where the two disagree.
 pub const DECLINING:bool = true;
 
 /// Always true when the shim gate is active - gives this module

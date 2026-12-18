@@ -7,7 +7,7 @@ Connective = { workspace = true }
 Build = { workspace = true }
 Lexeme = { workspace = true }
 
-Macro = { workspace = true }
+Lower = { workspace = true }
 Store = { workspace = true, features = ["Query"] }
 bbtree = { workspace = true }
 json5 = { workspace = true }

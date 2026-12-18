@@ -41,7 +41,7 @@ use crate::Track::{
 	Table,
 };
 
-/// Mountain's root, from the Macro crate's own location.
+/// Mountain's root, from the Lower crate's own location.
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("..") }
 
 /// The derived model for this tree.

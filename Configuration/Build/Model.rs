@@ -10,7 +10,7 @@
 //! ## What it refuses
 //!
 //! - A missing or stale plan: the plan is read from `Knowledge.redb` and
-//!   validated through `Macro::Plan` before it is emitted.
+//!   validated through `Lower::Plan` before it is emitted.
 //! - A drifted protocol copy: `Proto/Vine.proto` must match its Vine owner when
 //!   the sibling checkout is present.
 //! - An unpublished Sky/Pages tree: the build fails naming the missing artefact
@@ -49,7 +49,7 @@ pub(super) fn EmitEditorModel(
 	// decisions about the plan rather than about building. They live in the
 	// consumer library where a test exercises them; this script knows only
 	// where the plan is and where the output goes.
-	let Model = Macro::Plan(&Plan.Text)
+	let Model = Lower::Plan(&Plan.Text)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	Out("EditorModel.rs", &format!("{Model}\n"))?;
@@ -58,7 +58,7 @@ pub(super) fn EmitEditorModel(
 }
 
 // ===========================================================================
-// Track model: `Macro::Track` reads the dispatcher and its domain modules and
+// Track model: `Lower::Track` reads the dispatcher and its domain modules and
 // emits the registration table and the derived evidence into `Generated/`. The
 // source stays the only authority - there is no frozen copy to go stale - and
 // the directory watch means a change to any domain module re-derives it.
@@ -96,7 +96,7 @@ pub(super) fn EmitTrackModel(
 
 	let Root = std::path::Path::new(&RootDirectory);
 
-	let Model = Macro::Track::Emit::Fn(Root)
+	let Model = Lower::Track::Emit::Fn(Root)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	// Every file the derivation read is a rebuild input. A derivation that

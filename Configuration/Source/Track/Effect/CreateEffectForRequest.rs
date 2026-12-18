@@ -156,7 +156,7 @@ pub fn Fn<R:Runtime>(
 
 	// A declining domain's `None` means "not mine", so the chain continues.
 	// Only a module that declares `DECLINING` may be reached this way, and
-	// `Macro::Track` refuses a tree where the declaration and the macro
+	// `Lower::Track` refuses a tree where the declaration and the macro
 	// disagree. The parameters are cloned on this path because the owned value
 	// has to survive into the next domain; the clone happens only when a
 	// declining domain has already claimed the method, and the only such domain

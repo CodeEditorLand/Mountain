@@ -4,7 +4,7 @@
 //!
 //! The recursive form of one Track domain's claim: an exact method, a prefix, a
 //! suffix, a conjunction, a disjunction, a negation, or a condition this
-//! vocabulary does not classify. The values are emitted by `Macro::Track` from
+//! vocabulary does not classify. The values are emitted by `Lower::Track` from
 //! the dispatcher's own source.
 //!
 //! ## Why it exists
