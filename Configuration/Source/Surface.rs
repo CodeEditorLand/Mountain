@@ -241,3 +241,27 @@ pub mod Schemas {
 
 	include!("Generated/Schemas.rs");
 }
+
+pub mod Compositions {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Compositions.rs");
+}
+
+pub mod Selections {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Selections.rs");
+}
+
+pub mod Rails {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Rails.rs");
+}
+
+pub mod Subscriptions {
+	#![allow(non_upper_case_globals)]
+
+	include!("Generated/Subscriptions.rs");
+}
