@@ -71,7 +71,10 @@ pub(crate) async fn route(
 
 			// ── Environment / OS info ───────────────────────────────────────
 			"nativeHost:getEnvironmentPaths" => {
-				Some(NativeHost::GetEnvironmentPaths::Fn(ApplicationHandle).await)
+				Some(
+					NativeHost::GetEnvironmentPaths::Fn(ApplicationHandle, RunTime)
+						.await,
+				)
 			},
 
 			"nativeHost:getWebSocketConfig" => {

@@ -15,8 +15,34 @@
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
-pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
+pub async fn Fn(
+	ApplicationHandle:AppHandle,
+
+	RunTime:std::sync::Arc<
+		crate::RunTime::ApplicationRunTime::ApplicationRunTime,
+	>,
+) -> Result<Value, String> {
 	let PathResolver = ApplicationHandle.path();
+
+	// The built-in extensions root is whatever the scan-path configuration
+	// resolved for this run, never a layout guessed from the page origin.
+	let ScanPaths:Vec<std::path::PathBuf> = RunTime
+		.Environment
+		.ApplicationState
+		.Extension
+		.Registry
+		.GetExtensionScanPaths();
+
+	let BuiltinExtensions = ScanPaths
+		.iter()
+		.find(|Each| {
+			Each.is_dir()
+				&& !crate::ExtensionManagement::Scanner::IsUserExtensionScanPath(
+					Each,
+				)
+		})
+		.map(|Each| Each.to_string_lossy().to_string())
+		.unwrap_or_default();
 
 	// Propagate path resolver failures rather than returning empty PathBuf.
 	// An empty AppDataDir produces paths like URI.joinPath("", "extensions")
@@ -60,6 +86,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		"logsPath": SessionLogRoot.to_string_lossy(),
 		"homeDir": HomeDir.to_string_lossy(),
 		"tmpDir": TmpDir.to_string_lossy(),
+		"builtinExtensionsPath": BuiltinExtensions,
 		"devLog": if DevLogEnvironmentValue.is_empty() { Value::Null } else { json!(DevLogEnvironmentValue) },
 	}))
 }
