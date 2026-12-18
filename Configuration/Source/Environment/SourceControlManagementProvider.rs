@@ -31,11 +31,11 @@ use tauri::Emitter;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-// TODO: built-in Git provider (libgit2 or CLI), repository discovery +
-// change detection, staging/unstaging/committing, branch management UI,
-// remote ops (push/pull/fetch), merge-conflict UI, Git LFS + submodules,
-// credential management, SCM extensions API, history/blame views, stash/pop,
-// tag management, detached HEAD / bisect, rebase / cherry-pick, telemetry.
+// The provider surface above is the full vscode.scm API; the git operations
+// live in the bundled git extension over `git:*` and the SCM Tauri commands
+// (status, changed files, branches, history, stage, commit/push/pull/fetch,
+// repository discovery). Still pending: merge-conflict UI, stash/pop, tag
+// management, history/blame views and Git LFS/submodule handling.
 #[async_trait]
 impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	async fn CreateSourceControl(

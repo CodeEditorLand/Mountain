@@ -79,6 +79,8 @@ pub(super) async fn CreateWebviewPanelImpl(
 		IsActive:true,
 
 		IsVisible:true,
+
+		Ready:false,
 	};
 
 	// Store the initial state with lifecycle state

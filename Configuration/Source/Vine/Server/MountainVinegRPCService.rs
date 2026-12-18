@@ -1011,11 +1011,14 @@ impl MountainService for MountainVinegRPCService {
 						ViewType
 					);
 
-					// Mark webview as ready in WebviewProvider state.
-					// TODO: WebviewStateDTO doesn't have a `ready` field yet;
-					// ready state tracking is deferred to future DTO work.
-					// self.RunTime.Environment.ApplicationState.Feature.Webviews.
-					// MarkReady(Handle);
+					// Mark the webview ready in WebviewProvider state.
+					let _ = self
+						.RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Webviews
+						.MarkReady(&Handle);
 
 					// Emit sky://webview/ready so the workbench can react.
 					let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });

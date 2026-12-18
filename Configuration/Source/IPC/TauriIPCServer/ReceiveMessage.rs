@@ -40,8 +40,8 @@ const RegistryLimit:usize = 4096;
 /// no longer see each other's tombstones. A blank channel cannot be scoped:
 /// warn and return `None` so the caller degrades rather than poisoning a
 /// shared entry.
-fn RegistryKey(Message:&TauriIPCMessage, ID:&str) -> Option<(String, String)> {
-	if Message.channel.trim().is_empty() {
+fn RegistryKey(Channel:&str, ID:&str) -> Option<(String, String)> {
+	if Channel.trim().is_empty() {
 		dev_log!(
 			"ipc",
 			"warn: [TauriIPCServer] registry key has no channel - degrading \
@@ -51,7 +51,7 @@ fn RegistryKey(Message:&TauriIPCMessage, ID:&str) -> Option<(String, String)> {
 		return None;
 	}
 
-	Some((Message.channel.clone(), ID.to_string()))
+	Some((Channel.to_string(), ID.to_string()))
 }
 
 /// D27: warn and clear a registry that reached `RegistryLimit` so it stays
@@ -127,7 +127,7 @@ pub(crate) async fn Fn(
 				// D27: scope key = (channel, correlation id). A blank channel
 				// yields None: skip the registry checks but still emit the
 				// completion so the caller cannot hang (graceful degradation).
-				let Key = RegistryKey(&Message, &ID);
+				let Key = RegistryKey(&Message.channel, &ID);
 
 				// Already-settled request: a cancel can no longer affect work.
 				match Key {
@@ -315,15 +315,21 @@ pub(crate) async fn Fn(
 			// Advanced monitoring: Track Message processing time
 			let start_time = std::time::Instant::now();
 
-			let result = ipc_server.IncomingMessage(Message.clone()).await;
+			// Read the correlation id and channel before the message moves
+			// into the listeners: cloning the whole envelope cloned its
+			// `serde_json::Value` payload for no reason.
+			let CorrelationID = CorrelationIDOf(&Message);
+			let Channel = Message.channel.clone();
+
+			let result = ipc_server.IncomingMessage(Message).await;
 
 			// D27: mark this (channel, correlation id) as settled on the owning
 			// server, and clear any stale cancel tombstone for the same key so
 			// a caller reusing an id within the channel is not suppressed by a
 			// prior cancel.
-			match CorrelationIDOf(&Message) {
+			match CorrelationID {
 				Some(ID) => {
-					match RegistryKey(&Message, &ID) {
+					match RegistryKey(&Channel, &ID) {
 						Some(Key) => {
 							match ipc_server.cancel_registry.lock() {
 								Ok(mut Guard) => {
@@ -378,11 +384,7 @@ pub(crate) async fn Fn(
 
 			// Record performance metrics
 			ipc_server
-				.RecordPerformanceMetrics(
-					Message.channel,
-					duration,
-					result.is_ok(),
-				)
+				.RecordPerformanceMetrics(Channel, duration, result.is_ok())
 				.await;
 
 			result

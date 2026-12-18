@@ -97,6 +97,10 @@ pub struct Admission {
 	/// Scope for [`Scoped`]; `None` when nothing was registered.
 	pub Scope:Option<(String, Registry)>,
 
+	/// The server's in-flight counter, decremented by [`Settle`] when the
+	/// request leaves the table. `None` when nothing was registered.
+	pub Count:Option<Arc<std::sync::atomic::AtomicUsize>>,
+
 	/// True when the envelope tombstoned this id before the request arrived -
 	/// the caller must not dispatch.
 	pub Refused:bool,
@@ -140,6 +144,8 @@ pub fn Admit(
 
 				Scope:None,
 
+				Count:None,
+
 				Refused:false,
 			};
 		}));
@@ -157,6 +163,8 @@ pub fn Admit(
 				Token:None,
 
 				Scope:None,
+
+				Count:None,
 
 				Refused:false,
 			};
@@ -184,6 +192,8 @@ pub fn Admit(
 
 					Scope:None,
 
+					Count:None,
+
 					Refused:true,
 				};
 			}
@@ -204,13 +214,10 @@ pub fn Admit(
 
 	let Registry = Server.inflight_registry.clone();
 
-	let mut InFlightCount = 0usize;
-
-	let _ = Registry.scan::<String, ()>(.., |_, _| {
-		InFlightCount += 1;
-
-		std::ops::ControlFlow::Continue(())
-	});
+	// The in-flight count is tracked on the server: counting a tree by
+	// scanning it was O(in-flight) on every correlated request, and the
+	// sync `bbtree::BBTreeMap` has no `len()`.
+	let InFlightCount = Server.inflight_count.load(Ordering::Acquire);
 
 	if InFlightCount >= InflightLimit {
 		dev_log!(
@@ -231,6 +238,8 @@ pub fn Admit(
 		for Key in Keys {
 			Registry.remove(&Key);
 		}
+
+		Server.inflight_count.store(0, Ordering::Release);
 	}
 
 	let _ = Registry.insert(
@@ -243,12 +252,16 @@ pub fn Admit(
 		},
 	);
 
+	Server.inflight_count.fetch_add(1, Ordering::AcqRel);
+
 	Admission {
 		CorrelationID:Some(ID.to_string()),
 
 		Token:Some(Token),
 
 		Scope:Some((ID.to_string(), Registry)),
+
+		Count:Some(Server.inflight_count.clone()),
 
 		Refused:false,
 	}
@@ -257,7 +270,7 @@ pub fn Admit(
 /// True when the gate's token has been flipped - the dispatch task's first
 /// boundary check.
 pub fn IsCancelled(Token:&Option<Arc<AtomicBool>>) -> bool {
-	Token.as_ref().map(|Token| Token.load(Ordering::SeqCst)).unwrap_or(false)
+	Token.as_ref().map(|Token| Token.load(Ordering::Acquire)).unwrap_or(false)
 }
 
 /// Run the dispatch future with the admitted request published to the
@@ -352,9 +365,15 @@ pub async fn Consume(
 		return false;
 	}));
 
+	let _ = Server.inflight_count.fetch_update(
+		Ordering::AcqRel,
+		Ordering::Acquire,
+		|N| Some(N.saturating_sub(1)),
+	);
+
 	// Flip first: a handler that polls the token sees the cancel even when the
 	// family verb below is a no-op (unknown id, already exited).
-	Entry.Cancelled.store(true, Ordering::SeqCst);
+	Entry.Cancelled.store(true, Ordering::Release);
 
 	let Target = match Entry.Bound.lock() {
 		Ok(Guard) => Guard.clone(),
@@ -429,5 +448,11 @@ pub fn Settle(Admission:&Admission) {
 		return;
 	};
 
-	Registry.remove(ID);
+	if Registry.remove(ID).is_some() {
+		if let Some(Count) = &Admission.Count {
+			let _ = Count.fetch_update(Ordering::AcqRel, Ordering::Acquire, |N| {
+				Some(N.saturating_sub(1))
+			});
+		}
+	}
 }

@@ -109,7 +109,7 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Native_Host_Is_Window_Always_On_Top => {
 				dev_log!("window", "nativeHost:isWindowAlwaysOnTop");
 
-				Some(Ok(json!(false)))
+				Some(NativeHost::HostProbe::Is_Always_On_Top())
 			},
 
 			#[Rail::when("Capability/Window")]
@@ -141,15 +141,20 @@ pub(crate) async fn route(
 			#[Rail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Get_Windows => Some(NativeHost::GetWindows::Fn(RunTime).await),
 
-			Store::Vocabulary::IPC::Native_Host_Get_Window_Count => Some(Ok(json!(1))),
+			Store::Vocabulary::IPC::Native_Host_Get_Window_Count => {
+				Some(NativeHost::HostProbe::Window_Count(&ApplicationHandle))
+			},
 
 			// ── Auxiliary window ───────────────────────────────────────────
 			Store::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
 				Some(NativeHost::OpenAuxiliaryWindow::Fn(ApplicationHandle.clone()).await)
 			},
 
-			Store::Vocabulary::IPC::Native_Host_Open_Agents_Window
-			| Store::Vocabulary::IPC::Native_Host_Open_Dev_Tools_Window => {
+			Store::Vocabulary::IPC::Native_Host_Open_Dev_Tools_Window => {
+				Some(NativeHost::OpenDevTools::Fn(ApplicationHandle.clone(), Arguments).await)
+			},
+
+			Store::Vocabulary::IPC::Native_Host_Open_Agents_Window => {
 				dev_log!(
 					"window",
 
@@ -276,7 +281,9 @@ pub(crate) async fn route(
 			},
 
 			// ── OS operations ───────────────────────────────────────────────
-			Store::Vocabulary::IPC::Native_Host_Is_Admin => Some(Ok(json!(false))),
+			Store::Vocabulary::IPC::Native_Host_Is_Admin => {
+				Some(NativeHost::HostProbe::Is_Admin())
+			},
 
 			Store::Vocabulary::IPC::Native_Host_Is_Running_Under_ARM64_Translation => {
 				Some(NativeHost::IsRunningUnderARM64Translation::Fn().await)
@@ -423,7 +430,9 @@ pub(crate) async fn route(
 				Some(NativeHost::GetSystemIdleTime::Fn())
 			},
 
-			Store::Vocabulary::IPC::Native_Host_Get_Current_Thermal_State => Some(Ok(json!("nominal"))),
+			Store::Vocabulary::IPC::Native_Host_Get_Current_Thermal_State => {
+				Some(NativeHost::HostProbe::Thermal_State())
+			},
 
 			Store::Vocabulary::IPC::Native_Host_Is_On_Battery_Power => {
 				Some(NativeHost::PowerSaveBlocker::On_Battery())

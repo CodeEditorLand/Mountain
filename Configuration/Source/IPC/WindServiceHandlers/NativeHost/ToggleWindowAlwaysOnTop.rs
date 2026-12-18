@@ -3,34 +3,20 @@
 //! ## What this is
 //!
 //! Wire method `nativeHost:toggleWindowAlwaysOnTop`: toggles the always-on-top
-//! flag on the main window, tracking state in a static `AtomicBool` when no
-//! Cocoon round-trip is available.
+//! flag on the main window through `HostProbe::Toggle_Always_On_Top`, which
+//! owns the flag `nativeHost:isWindowAlwaysOnTop` reads.
 //!
 //! ## What it refuses
 //!
-//! - A missing `main` window: the flag still flips; returns `null`.
-
-use std::sync::atomic::{AtomicBool, Ordering};
+//! - A missing `main` window: the flag still flips; returns the new value.
 
 use serde_json::Value;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 use crate::dev_log;
 
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
-	static AlwaysOnTop:AtomicBool = AtomicBool::new(false);
-
-	let Next = !AlwaysOnTop.fetch_xor(true, Ordering::Relaxed);
-
-	match ApplicationHandle.get_webview_window("main") {
-		Some(Window) => {
-			let _ = Window.set_always_on_top(Next);
-		},
-
-		None => {},
-	}
-
-	Ok(Value::Null)
+	super::HostProbe::Toggle_Always_On_Top(ApplicationHandle)
 }

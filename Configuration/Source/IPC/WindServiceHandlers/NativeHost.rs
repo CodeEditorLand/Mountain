@@ -106,6 +106,9 @@ pub mod OpenAuxiliaryWindow;
 /// Power-save blockers (`caffeinate` children) and the battery probe.
 pub mod PowerSaveBlocker;
 
+/// Host probes: window count, thermal state, admin check, always-on-top flag.
+pub mod HostProbe;
+
 pub mod OpenDevTools;
 
 pub mod OpenExternal;

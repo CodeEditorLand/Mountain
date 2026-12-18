@@ -58,17 +58,30 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	use Common::{Search, Search::Trait as _};
 
-	let (QueryValue, mut OptionsValue) =
+	let (QueryValue, mut OptionsValue, ClientID, Offset) =
 		if Arguments.first().map(|V| V.is_object()).unwrap_or(false) {
 			let Query = Arguments.remove(0);
 
-			let Options = Arguments.into_iter().next().unwrap_or(Value::Null);
+			let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			(Query, Options)
+			let ClientID = Arguments
+				.get(1)
+				.and_then(Value::as_str)
+				.map(str::to_owned);
+
+			let Offset = Arguments.get(2).and_then(Value::as_u64);
+
+			(Query, Options, ClientID, Offset)
 		} else {
 			match Arguments.first().and_then(|V| V.as_str()).map(str::to_owned)
 			{
 				Some(Pattern) => {
+					let ClientID = Arguments
+						.get(8)
+						.and_then(Value::as_str)
+						.map(str::to_owned);
+
+					let Offset = Arguments.get(9).and_then(Value::as_u64);
 					let IsRegex = ArgBool(&Arguments, 1);
 
 					let IsCase = ArgBool(&Arguments, 2);
@@ -122,6 +135,8 @@ pub async fn Fn(
 							"isWordMatch": IsWord,
 						}),
 						Value::Object(Options),
+						ClientID,
+						Offset,
 					)
 				},
 
@@ -171,6 +186,22 @@ pub async fn Fn(
 	match OptionsValue.as_object_mut() {
 		Some(Object) => {
 			Object.insert("__searchId".to_string(), json!(SearchID));
+
+			match ClientID {
+				Some(Client) if !Client.is_empty() => {
+					Object.insert("clientId".to_string(), json!(Client));
+				},
+
+				_ => {},
+			}
+
+			match Offset {
+				Some(Start) if Start > 0 => {
+					Object.insert("offset".to_string(), json!(Start));
+				},
+
+				_ => {},
+			}
 		},
 
 		None => {},

@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Active webview panel state: a `BBTreeMap` of `WebviewStateDTO` keyed by id
-//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count` and
-//! `Contains`.
+//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains`
+//! and `MarkReady`.
 //!
 //! ## What it refuses
 //!
@@ -92,5 +92,14 @@ impl WebviewState {
 	/// Checks if a webview exists.
 	pub fn Contains(&self, id:&str) -> bool {
 		self.ActiveWebviews.contains_key(id)
+	}
+
+	/// Marks the webview `id` ready; answers whether the id was present.
+	pub fn MarkReady(&self, id:&str) -> bool {
+		self.ActiveWebviews
+			.update(id, |_, Webview| {
+				Webview.MarkReady();
+			})
+			.is_some()
 	}
 }

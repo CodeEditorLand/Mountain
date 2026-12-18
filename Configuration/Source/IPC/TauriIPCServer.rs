@@ -102,6 +102,16 @@ pub struct TauriIPCServer {
 	// the managed server share one table, exactly like the two registries
 	// above.
 	pub(crate) inflight_registry:crate::IPC::Cancellation::Registry,
+
+	// Number of entries in `inflight_registry`. The sync `bbtree::BBTreeMap`
+	// has no `len()`, and scanning the tree on every correlated request was
+	// O(in-flight).
+	pub(crate) inflight_count:Arc<std::sync::atomic::AtomicUsize>,
+
+	// One permission table for the server's lifetime. Constructing and
+	// seeding a fresh `PermissionManager` on every envelope allocated ~30
+	// strings per message.
+	pub(crate) permission_manager:Arc<PermissionManager>,
 }
 
 /// Message compression utility for optimizing IPC Message transfer
@@ -179,6 +189,10 @@ impl TauriIPCServer {
 			settled_registry:Arc::new(Mutex::new(HashSet::new())),
 
 			inflight_registry:Arc::new(bbtree::BBTreeMap::new()),
+
+			inflight_count:Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+
+			permission_manager:Arc::new(PermissionManager::with_defaults()),
 		}
 	}
 
@@ -375,17 +389,15 @@ impl TauriIPCServer {
 
 		Message:&TauriIPCMessage,
 	) -> Result<(), String> {
-		let permission_manager = PermissionManager::new();
-
-		permission_manager.InitializeDefaults().await;
-
 		let context = self.CreateSecurityContext(Message);
 
 		// Extract operation from channel name
 		let operation = Message.channel.replace("mountain_", "");
 
 		// Validate permission
-		permission_manager.ValidatePermission(&operation, &context).await
+		self.permission_manager
+			.ValidatePermission(&operation, &context)
+			.await
 	}
 
 	/// Advanced: Create security context from Message
@@ -413,9 +425,7 @@ impl TauriIPCServer {
 
 	/// Advanced: Log security event
 	pub async fn LogSecurityEvent(&self, event:SecurityEvent) {
-		let permission_manager = PermissionManager::new();
-
-		permission_manager.LogSecurityEvent(event).await;
+		self.permission_manager.LogSecurityEvent(event).await;
 	}
 
 	/// Advanced: Record performance metrics
@@ -445,9 +455,7 @@ impl TauriIPCServer {
 
 		limit:usize,
 	) -> Result<Vec<SecurityEvent>, String> {
-		let permission_manager = PermissionManager::new();
-
-		Ok(permission_manager.GetAuditLog(limit).await)
+		Ok(self.permission_manager.GetAuditLog(limit).await)
 	}
 
 	/// Send compressed Message batch
@@ -599,15 +607,15 @@ impl TauriIPCServer {
 
 		Message:TauriIPCMessage,
 	) -> Result<(), String> {
-		let permission_manager = PermissionManager::new();
-
 		let context = self.CreateSecurityContext(&Message);
 
 		// Extract operation from channel name
 		let operation = Message.channel.replace("mountain_", "");
 
 		// Validate permission
-		permission_manager.ValidatePermission(&operation, &context).await?;
+		self.permission_manager
+			.ValidatePermission(&operation, &context)
+			.await?;
 
 		// Process the Message
 		self.IncomingMessage(Message).await
@@ -978,7 +986,7 @@ pub struct PermissionManager {
 
 	permissions:Arc<BBTreeMap<String, Permission>>,
 
-	audit_log:Arc<RwLock<Vec<SecurityEvent>>>,
+	audit_log:Arc<RwLock<std::collections::VecDeque<SecurityEvent>>>,
 }
 
 /// Security event for auditing
@@ -1035,7 +1043,83 @@ impl PermissionManager {
 
 			permissions:Arc::new(BBTreeMap::new()),
 
-			audit_log:Arc::new(RwLock::new(Vec::new())),
+			audit_log:Arc::new(RwLock::new(std::collections::VecDeque::new())),
+		}
+	}
+
+	/// A manager with the standard permissions and roles already seeded.
+	/// The server keeps one of these for its lifetime instead of building
+	/// and seeding a fresh table on every IPC envelope.
+	pub fn with_defaults() -> Self {
+		let Manager = Self::new();
+
+		Manager.Seed_Defaults();
+
+		Manager
+	}
+
+	/// Seed the seven standard permissions and the `user`/`developer`/`admin`
+	/// roles. Idempotent: duplicate inserts are ignored.
+	pub fn Seed_Defaults(&self) {
+		let standard_permissions = [
+			("file.read", "Read file operations"),
+			("file.write", "Write file operations"),
+			("config.read", "Read configuration"),
+			("config.update", "Update configuration"),
+			("storage.read", "Read storage"),
+			("storage.write", "Write storage"),
+			("system.external", "Access external system resources"),
+		];
+
+		for (name, description) in standard_permissions {
+			let _ = self.permissions.insert(
+				name.to_string(),
+				Permission {
+					name:name.to_string(),
+					description:description.to_string(),
+					category:"standard".to_string(),
+				},
+			);
+		}
+
+		let standard_roles = [
+			("user", vec!["file.read", "config.read", "storage.read"]),
+			(
+				"developer",
+				vec![
+					"file.read",
+					"file.write",
+					"config.read",
+					"storage.read",
+					"storage.write",
+				],
+			),
+			(
+				"admin",
+				vec![
+					"file.read",
+					"file.write",
+					"config.read",
+					"config.update",
+					"storage.read",
+					"storage.write",
+					"system.external",
+				],
+			),
+		];
+
+		for (name, role_permissions) in standard_roles {
+			let _ = self.roles.insert(
+				name.to_string(),
+				Role {
+					name:name.to_string(),
+					permissions:role_permissions
+						.iter()
+						.map(|p| p.to_string())
+						.collect(),
+					description:format!("{} role with standard permissions", name),
+				},
+			);
 		}
 	}
 
@@ -1088,11 +1172,11 @@ impl PermissionManager {
 	pub async fn LogSecurityEvent(&self, event:SecurityEvent) {
 		let mut audit_log = self.audit_log.write().await;
 
-		audit_log.push(event);
+		audit_log.push_back(event);
 
 		// Keep only last 1000 events
 		if audit_log.len() > 1000 {
-			audit_log.remove(0);
+			audit_log.pop_front();
 		}
 	}
 

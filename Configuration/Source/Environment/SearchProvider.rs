@@ -28,14 +28,16 @@ use grep_searcher::{Searcher, SearcherBuilder, Sink, SinkContext, SinkMatch};
 use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use tauri::Emitter;
 
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-// Still pending: result pagination/streaming, progress reporting, regex
-// capture groups. Cancellation, include/exclude globs, hidden files,
-// symlinks, the max-results cap, context lines, the max file size limit and
-// the search timeout are implemented below.
+// Still pending: regex capture groups. Implemented below: cancellation,
+// include/exclude globs, hidden files, symlinks, the max-results cap, context
+// lines, the max file size limit, the search timeout, pagination (`offset`)
+// and progressive results (`sky://search/progress` batches keyed by the
+// caller's `clientId`).
 
 /// Mirrors VS Code's `ITextSearchQuery` shape (`vs/workbench/services/
 /// search/common/search.ts`). The workbench's Search view serialises
@@ -141,6 +143,11 @@ struct TextSearchOptions {
 	#[serde(default)]
 	max_results:Option<usize>,
 
+	/// Files to skip before returning `max_results` (pagination; the walk
+	/// stops at `offset + max_results` files).
+	#[serde(default)]
+	offset:Option<usize>,
+
 	/// Search hidden files/directories (`.`-prefixed). Default `false`.
 	#[serde(default)]
 	include_hidden:Option<bool>,
@@ -170,6 +177,11 @@ struct TextSearchOptions {
 	/// cancellation flag in `Feature::SearchCancellationFlags`.
 	#[serde(default, rename = "__searchId")]
 	search_id:Option<u64>,
+
+	/// Land-internal: caller-chosen correlation id echoed on the
+	/// `sky://search/progress` events this search emits.
+	#[serde(default, rename = "clientId")]
+	client_id:Option<String>,
 }
 
 /// Per-match column range within the preview line.
@@ -538,6 +550,12 @@ impl Search::Trait for MountainEnvironment {
 
 		let MaxResults = Options.max_results.unwrap_or(10_000);
 
+		let Offset = Options.offset.unwrap_or(0);
+
+		// The walk stops at the end of the requested page so a page never
+		// scans files the caller did not ask for.
+		let WalkCap = MaxResults.saturating_add(Offset);
+
 		let MaxFileSize = Options.max_file_size;
 
 		let TimeoutMs = Options.timeout_ms;
@@ -580,6 +598,85 @@ impl Search::Trait for MountainEnvironment {
 		let FollowSymlinks = Options.follow_symlinks.unwrap_or(true);
 
 		let WalkMatcher = Matcher.clone();
+
+		// Progressive results: when the caller supplied a `clientId`, a
+		// task snapshots the matches every 200 ms and emits only the
+		// files that appeared since the previous tick on
+		// `sky://search/progress`, so the search view fills in while the
+		// walk is still running.
+		let ProgressDone = Arc::new(std::sync::atomic::AtomicBool::new(false));
+
+		let ProgressTask = match Options.client_id.clone() {
+			Some(ClientID) if !ClientID.is_empty() => {
+				let Matches = AllMatches.clone();
+
+				let Done = ProgressDone.clone();
+
+				let Handle = self.ApplicationHandle.clone();
+
+				Some(tokio::spawn(async move {
+					let mut Emitted = 0usize;
+
+					loop {
+						tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+
+						let Batch:Vec<Value> = {
+							let Guard = match Matches.lock() {
+								Ok(Guard) => Guard,
+
+								Err(Poisoned) => Poisoned.into_inner(),
+							};
+
+							let New:Vec<Value> = Guard
+								.iter()
+								.skip(Emitted)
+								.map(|Each| json!(Each))
+								.collect();
+
+							Emitted = Guard.len();
+
+							New
+						};
+
+						if !Batch.is_empty() {
+							let _ = Handle.emit(
+								"sky://search/progress",
+
+								json!({ "clientId": ClientID, "files": Batch }),
+							);
+						}
+
+						if Done.load(std::sync::atomic::Ordering::Relaxed) {
+							break;
+						}
+					}
+
+					let Batch:Vec<Value> = {
+						let Guard = match Matches.lock() {
+							Ok(Guard) => Guard,
+
+							Err(Poisoned) => Poisoned.into_inner(),
+						};
+
+						Guard
+							.iter()
+							.skip(Emitted)
+							.map(|Each| json!(Each))
+							.collect()
+					};
+
+					if !Batch.is_empty() {
+						let _ = Handle.emit(
+							"sky://search/progress",
+
+							json!({ "clientId": ClientID, "files": Batch }),
+						);
+					}
+				}))
+			},
+
+			_ => None,
+		};
 
 		// The parallel walk is pure blocking CPU/IO work; running it on
 		// the async executor would pin a tokio worker thread for the
@@ -663,7 +760,7 @@ impl Search::Trait for MountainEnvironment {
 										.lock()
 										.unwrap_or_else(|e| e.into_inner());
 
-									if Guard.len() >= MaxResults {
+									if Guard.len() >= WalkCap {
 										return ignore::WalkState::Quit;
 									}
 								}
@@ -774,7 +871,23 @@ impl Search::Trait for MountainEnvironment {
 			Ok(_) => {},
 		}
 
-		let FinalMatches = M!(Locked(AllMatches)).clone();
+		ProgressDone.store(true, std::sync::atomic::Ordering::Relaxed);
+
+		if let Some(Task) = ProgressTask {
+			let _ = Task.await;
+		}
+
+		let mut FinalMatches = M!(Locked(AllMatches)).clone();
+
+		// Deterministic order so paginated calls agree on which files are
+		// on which page: the parallel walk appends in completion order.
+		FinalMatches.sort_by(|Left, Right| Left.resource.cmp(&Right.resource));
+
+		let FinalMatches:Vec<FileMatch> = FinalMatches
+			.into_iter()
+			.skip(Offset)
+			.take(MaxResults)
+			.collect();
 
 		let TotalLineMatches:usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();

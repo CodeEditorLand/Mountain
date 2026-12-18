@@ -348,25 +348,43 @@ enum RouteTier {
 	NodeDeferred,
 }
 
+/// Resolved tiers, cached per environment key for the process lifetime.
+/// The environment is read once per key on first use: the match guards
+/// below run on every request, and `std::env::var` allocates a string and
+/// takes the process environment lock.
+static RouteTiers:std::sync::LazyLock<
+	parking_lot::RwLock<bbtree::unsync::BBTreeMap<&'static str, RouteTier>>,
+> = std::sync::LazyLock::new(|| {
+	parking_lot::RwLock::new(bbtree::unsync::BBTreeMap::new())
+});
+
 /// Process env var wins over the compile-time baked value so a single
 /// shell export (`export TierStorage=Node`) flips routing without a
 /// rebuild. Unrecognised values resolve to Mountain - the safe default
 /// is the native Rust path.
-fn ResolveRouteTier(BakedConst:&'static str, EnvironmentKey:&str) -> RouteTier {
+fn ResolveRouteTier(BakedConst:&'static str, EnvironmentKey:&'static str) -> RouteTier {
+	if let Some(Cached) = RouteTiers.read().get(EnvironmentKey) {
+		return *Cached;
+	}
+
 	let Resolved = std::env::var(EnvironmentKey)
 		.unwrap_or_else(|_| BakedConst.to_string());
 
-	match Resolved.as_str() {
+	let Tier = match Resolved.as_str() {
 		"Node" => RouteTier::Node,
 
 		"NodeDeferred" => RouteTier::NodeDeferred,
 
 		_ => RouteTier::Mountain,
-	}
+	};
+
+	RouteTiers.write().insert(EnvironmentKey, Tier);
+
+	Tier
 }
 
 #[inline]
-fn TierRoutesToNode(BakedConst:&'static str, EnvironmentKey:&str) -> bool {
+fn TierRoutesToNode(BakedConst:&'static str, EnvironmentKey:&'static str) -> bool {
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 

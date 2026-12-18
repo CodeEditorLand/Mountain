@@ -24,6 +24,7 @@ use std::{
 	},
 };
 
+use bbtree::BBTreeMap;
 use Common::{Error::Common, Storage, Storage::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;
@@ -32,11 +33,26 @@ use tokio::fs;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
+/// Counts the bytes `serde_json` writes without allocating a string, for the
+/// per-value size check on storage writes.
+struct CountingWriter(usize);
+
+impl std::io::Write for CountingWriter {
+	fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
+		self.0 += Buffer.len();
+
+		Ok(Buffer.len())
+	}
+
+	fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+}
+
 /// Write-coalescing debouncer for storage scope.
-/// Accumulates the latest data snapshot and schedules a single
-/// disk write 100 ms after the first queued mutation in a burst.
+/// Accumulates the latest map handle and path and schedules a single
+/// disk write 100 ms after the first queued mutation in a burst. The
+/// snapshot is taken when the timer fires, not on every key update.
 struct StorageWriteDebouncer {
-	Pending:Mutex<Option<(PathBuf, HashMap<String, Value>)>>,
+	Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
 
 	FlushScheduled:AtomicBool,
 }
@@ -54,13 +70,13 @@ impl StorageWriteDebouncer {
 
 		Path:PathBuf,
 
-		Data:HashMap<String, Value>,
+		Map:Arc<BBTreeMap<String, Value>>,
 
 		Debouncer:Arc<Self>,
 	) {
 		match self.Pending.lock() {
 			Ok(mut Guard) => {
-				*Guard = Some((Path, Data));
+				*Guard = Some((Path, Map));
 			},
 
 			Err(_) => {},
@@ -88,7 +104,10 @@ impl StorageWriteDebouncer {
 				};
 
 				match Item {
-					Some((StoragePath, StorageData)) => {
+					Some((StoragePath, StorageMap)) => {
+						let StorageData:HashMap<String, Value> =
+							StorageMap.range_cloned::<String, _>(..).collect();
+
 						SaveStorageToDisk(StoragePath, StorageData).await;
 					},
 
@@ -240,23 +259,23 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
-		// If setting a value, validate it's not too large
+		// If setting a value, validate it's not too large. A counting writer
+		// measures the encoded size without allocating the JSON string the
+		// value will be serialized into again on flush.
 		match ValueToSet {
 			Some(ref value) => {
-				match serde_json::to_string(value) {
-					Ok(json_string) => {
-						if json_string.len() > 10 * 1024 * 1024 {
-							// 10MB limit per value
-							return Err(Common::Enum::InvalidArgument {
-								ArgumentName:"ValueToSet".into(),
-								Reason:"Value size exceeds maximum allowed \
-								        size of 10MB"
-									.into(),
-							});
-						}
-					},
+				let mut Counter = CountingWriter(0);
 
-					Err(_) => {},
+				if serde_json::to_writer(&mut Counter, value).is_ok()
+					&& Counter.0 > 10 * 1024 * 1024
+				{
+					// 10MB limit per value
+					return Err(Common::Enum::InvalidArgument {
+						ArgumentName:"ValueToSet".into(),
+						Reason:"Value size exceeds maximum allowed \
+						        size of 10MB"
+							.into(),
+					});
 				}
 			},
 
@@ -281,35 +300,30 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			)
 		};
 
-		// Perform the in-memory update.
-		let DataToSave = {
-			match ValueToSet {
-				Some(Value) => {
-					let _ = StorageMap.insert(Key, Value);
-				},
+		// Perform the in-memory update. The debouncer takes the map handle and
+		// snapshots it when the timer fires: collecting the whole memento on
+		// every key update was O(total storage) per write.
+		match ValueToSet {
+			Some(Value) => {
+				let _ = StorageMap.insert(Key, Value);
+			},
 
-				None => {
-					StorageMap.remove(&Key);
-				},
-			}
-
-			StorageMap
-				.range_cloned::<String, _>(..)
-				.collect::<HashMap<String, Value>>()
-		};
+			None => {
+				StorageMap.remove(&Key);
+			},
+		}
 
 		match StoragePathOption {
 			Some(StoragePath) => {
-				// Coalesce rapid writes: queue the latest snapshot and let the
-				// debouncer emit a single disk write 100 ms after the burst
-				// ends.
+				// Coalesce rapid writes: queue the map and let the debouncer
+				// emit a single disk write 100 ms after the burst ends.
 				let Debouncer = if IsGlobalScope {
 					GetGlobalDebouncer()
 				} else {
 					GetWorkSpaceDebouncer()
 				};
 
-				Debouncer.Queue(StoragePath, DataToSave, Debouncer.clone());
+				Debouncer.Queue(StoragePath, StorageMap, Debouncer.clone());
 			},
 
 			None => {},
@@ -411,7 +425,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 				Debouncer.Queue(
 					StoragePath,
-					DeserializedState,
+					StorageMap,
 					Debouncer.clone(),
 				);
 			},
