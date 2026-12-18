@@ -50,13 +50,14 @@ use crate::{
 };
 
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-	let mut Monitor = match Reporter.health_monitor.lock() {
-		Ok(Guard) => Guard,
-
-		Err(Error) => {
+	let mut Monitor = M!(Take_Ok(
+		Reporter.health_monitor.lock(),
+		Guard,
+		Error,
+		{
 			return Err(format!("Failed to access health monitor: {}", Error));
-		},
-	};
+		}
+	));
 
 	let mut Score:f64 = 100.0;
 

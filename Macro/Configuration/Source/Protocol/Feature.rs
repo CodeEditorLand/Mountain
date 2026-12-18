@@ -35,13 +35,9 @@ pub const SOURCE:&str = "Configuration/Source";
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Path = Root.join(MANIFEST);
 
-	let Text = match std::fs::read_to_string(&Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	let mut Inside = false;
 
@@ -95,17 +91,9 @@ pub fn Referenced(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
 	for Each in Files {
-		let Text = match std::fs::read_to_string(&Each) {
-			Ok(Each) => Each,
+		let Text = M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
-			Err(_) => continue,
-		};
-
-		let Parsed = match syn::parse_file(&Text) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
 
 		let mut Found = Collector { Names:&mut Names };
 
@@ -145,17 +133,9 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let mut Out:Vec<Struct> = Vec::new();
 
 	for Each in Files {
-		let Text = match std::fs::read_to_string(&Each) {
-			Ok(Each) => Each,
+		let Text = M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
-			Err(_) => continue,
-		};
-
-		let Parsed = match syn::parse_file(&Text) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
 
 		let Relative = Each
 			.strip_prefix(Root)
@@ -242,11 +222,7 @@ pub fn Files(Directory:&Path) -> Vec<std::path::PathBuf> {
 
 /// Collect the Rust files under one directory.
 fn Walk(Directory:&Path, Out:&mut Vec<std::path::PathBuf>) {
-	let Entries = match std::fs::read_dir(Directory) {
-		Ok(Each) => Each,
-
-		Err(_) => return,
-	};
+	let Entries = M!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
 
 	for Each in Entries.flatten() {
 		let Path = Each.path();

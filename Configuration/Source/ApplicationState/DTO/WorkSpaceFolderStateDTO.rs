@@ -123,9 +123,10 @@ impl WorkSpaceFolderStateDTO {
 			|| (URI.scheme() == "file"
 				&& URI.to_file_path().map_or(false, |p| p.is_dir()));
 
-		if !IsDirectory {
-			return Err("URI does not represent a directory".to_string());
-		}
+		M!(Guard(
+			IsDirectory,
+			"URI does not represent a directory".to_string()
+		));
 
 		let Name = Self::ExtractFolderName(&URI);
 

@@ -58,16 +58,15 @@ pub async fn Fn(
 		ContextDTO,
 	);
 
-	let Outcome =
-		match Service.RunCancellable("ProvideReferences", Forward).await {
-			Some(Outcome) => Outcome,
-
-			None => {
-				return Ok(Response::new(ProvideReferencesResponse {
-					locations:Vec::new(),
-				}));
-			},
-		};
+	let Outcome = M!(Take_Some_Or(
+		Service.RunCancellable("ProvideReferences", Forward).await,
+		Outcome,
+		{
+			return Ok(Response::new(ProvideReferencesResponse {
+				locations:Vec::new(),
+			}));
+		}
+	));
 
 	match Outcome {
 		Ok(Some(Locations)) => {

@@ -78,11 +78,12 @@ pub async fn Fn(
 				let Matches = std::sync::Arc::clone(&Matches);
 
 				Box::new(move |Result| {
-					let Entry = match Result {
-						Ok(Entry) => Entry,
-
-						Err(_) => return ignore::WalkState::Continue,
-					};
+					let Entry = M!(Take_Ok_Or(
+						Result,
+						Entry,
+						_,
+						return ignore::WalkState::Continue
+					));
 
 					match Entry.file_type().map(|Each| Each.is_file()) {
 						Some(true) => {},
@@ -90,11 +91,12 @@ pub async fn Fn(
 						_ => return ignore::WalkState::Continue,
 					}
 
-					let Relative = match Entry.path().strip_prefix(&Root) {
-						Ok(Each) => Each,
-
-						Err(_) => return ignore::WalkState::Continue,
-					};
+					let Relative = M!(Take_Ok_Or(
+						Entry.path().strip_prefix(&Root),
+						Each,
+						_,
+						return ignore::WalkState::Continue
+					));
 
 					if Matcher.is_match(Relative) {
 						match Matches.lock() {

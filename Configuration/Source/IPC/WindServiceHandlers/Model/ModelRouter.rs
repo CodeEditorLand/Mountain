@@ -46,46 +46,46 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			"textFile:read" => {
+			Store::Vocabulary::IPC::Text_File_Read => {
 				dev_log!("textfile", "{}", command);
 
 				Some(TextfileRead(RunTime.clone(), Arguments).await)
 			},
 
-			"textFile:write" => {
+			Store::Vocabulary::IPC::Text_File_Write => {
 				dev_log!("textfile", "{}", command);
 
 				Some(TextfileWrite(RunTime.clone(), Arguments).await)
 			},
 
-			"textFile:save" => Some(TextfileSave(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Text_File_Save => Some(TextfileSave(RunTime.clone(), Arguments).await),
 
-			"model:open" => {
+			Store::Vocabulary::IPC::Model_Open => {
 				dev_log!("model", "model:open");
 
 				Some(ModelOpen(RunTime.clone(), Arguments).await)
 			},
 
-			"model:close" => {
+			Store::Vocabulary::IPC::Model_Close => {
 				dev_log!("model", "model:close");
 
 				Some(ModelClose(RunTime.clone(), Arguments).await)
 			},
 
-			"model:get" => {
+			Store::Vocabulary::IPC::Model_Get => {
 				dev_log!("model", "model:get");
 
 				Some(ModelGet(RunTime.clone(), Arguments).await)
 			},
 
-			"model:getAll" => {
+			Store::Vocabulary::IPC::Model_Get_All => {
 				dev_log!("model", "model:getAll");
 
 				Some(ModelGetAll(RunTime.clone()).await)
 			},
 
 			// relay open intent to Sky so Monaco loads the document
-			"text:open" | "workspace:openTextDocument" => {
+			Store::Vocabulary::IPC::Text_Open | Store::Vocabulary::IPC::Workspace_Open_Text_Document => {
 				let URIStr = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 				if !URIStr.is_empty() {
@@ -99,7 +99,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 
-			"model:updateContent" => {
+			Store::Vocabulary::IPC::Model_Update_Content => {
 				dev_log!("model", "model:updateContent");
 
 				Some(ModelUpdateContent(RunTime.clone(), Arguments).await)

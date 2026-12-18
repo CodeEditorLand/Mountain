@@ -29,13 +29,9 @@ pub const REGISTRY:&str = "../Common/Configuration/Source/IPC/SkyEvent.rs";
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Path = Root.join(REGISTRY);
 
-	let Text = match std::fs::read_to_string(&Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
@@ -48,11 +44,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 
 		let Rest = &Line[At..];
 
-		let End = match Rest.find('"') {
-			Some(Each) => Each,
-
-			None => continue,
-		};
+		let End = M!(Take_Some_Or(Rest.find('"'), Each, continue));
 
 		Names.insert(Rest[..End].to_string());
 	}
@@ -72,17 +64,9 @@ pub fn Emitted(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
 	for Each in Files {
-		let Text = match std::fs::read_to_string(&Each) {
-			Ok(Each) => Each,
+		let Text = M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
-			Err(_) => continue,
-		};
-
-		let Parsed = match syn::parse_file(&Text) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
 
 		let mut Found = Collector { Names:&mut Names };
 

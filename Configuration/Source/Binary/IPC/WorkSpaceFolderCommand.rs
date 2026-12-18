@@ -76,9 +76,10 @@ pub async fn MountainWorkSpaceOpenFolder(
 		} else {
 			let Path = PathBuf::from(Raw);
 
-			if !Path.is_dir() {
-				return Err(format!("Not a directory: {}", Path.display()));
-			}
+			M!(Guard(
+				Path.is_dir(),
+				format!("Not a directory: {}", Path.display())
+			));
 
 			let Canonical = Path.canonicalize().unwrap_or(Path.clone());
 

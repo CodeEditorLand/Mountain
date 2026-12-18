@@ -299,11 +299,12 @@ pub async fn ConstructSandboxConfiguration(
 	// wins over the process environment, so the identity cannot drift at
 	// launch.
 	fn Unquote(Raw:&str) -> String {
-		match serde_json::from_str::<String>(Raw) {
-			Ok(Each) => Each,
-
-			Err(_) => Raw.to_string(),
-		}
+		M!(Take_Ok_Or(
+			serde_json::from_str::<String>(Raw),
+			Each,
+			_,
+			Raw.to_string()
+		))
 	}
 
 	let Frozen = |Field:&str| -> Option<String> {
@@ -331,11 +332,11 @@ pub async fn ConstructSandboxConfiguration(
 	};
 
 	let Product = |Field:&str, Env_Key:&str| {
-		match Frozen(Field) {
-			Some(Each) => Each,
-
-			None => M!(crate::LandFixTier::Resolve(Env_Key) |> Default),
-		}
+		M!(Take_Some_Or(
+			Frozen(Field),
+			Each,
+			M!(crate::LandFixTier::Resolve(Env_Key) |> Default)
+		))
 	};
 
 	let ProductConfig = json!({

@@ -38,14 +38,14 @@ pub(crate) async fn route(
 		Channel: "notification",
 
 		Rows: {
-			"notification:show" => Some(NotificationShow(ApplicationHandle.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Notification_Show => Some(NotificationShow(ApplicationHandle.clone(), Arguments).await),
 
-			"notification:showProgress" => Some(
+			Store::Vocabulary::IPC::Notification_Show_Progress => Some(
 				NotificationShowProgress(ApplicationHandle.clone(), Arguments)
 					.await,
 			),
 
-			"notification:updateProgress" => Some(
+			Store::Vocabulary::IPC::Notification_Update_Progress => Some(
 				NotificationUpdateProgress(
 					ApplicationHandle.clone(),
 
@@ -54,7 +54,7 @@ pub(crate) async fn route(
 				.await,
 			),
 
-			"notification:endProgress" => Some(
+			Store::Vocabulary::IPC::Notification_End_Progress => Some(
 				NotificationEndProgress(ApplicationHandle.clone(), Arguments)
 					.await,
 			),

@@ -41,13 +41,9 @@ pub struct Struct {
 pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let Path = Editor.join(SOURCE);
 
-	let Text = match std::fs::read_to_string(&Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	let mut Inside = false;
 
@@ -83,11 +79,8 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
 				let Value =
 					Trimmed[At + 3..].trim().trim_end_matches(',').trim();
 
-				let Value = match Value.parse::<u32>() {
-					Ok(Each) => Each,
-
-					Err(_) => continue,
-				};
+				let Value =
+					M!(Take_Ok_Or(Value.parse::<u32>(), Each, _, continue));
 
 				match Name.is_empty() || Name.contains(' ') {
 					true => {},

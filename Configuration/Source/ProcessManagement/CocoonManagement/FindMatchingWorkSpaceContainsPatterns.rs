@@ -56,11 +56,7 @@ pub(crate) fn Fn(
 
 			let ReadDirResult = std::fs::read_dir(&Current);
 
-			let ReadDir = match ReadDirResult {
-				Ok(R) => R,
-
-				Err(_) => continue,
-			};
+			let ReadDir = M!(Take_Ok_Or(ReadDirResult, R, _, continue));
 
 			for Entry in ReadDir.flatten() {
 				if Entries.len() >= MaxEntriesPerRoot {

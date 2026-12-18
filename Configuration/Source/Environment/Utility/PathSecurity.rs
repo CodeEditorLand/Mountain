@@ -116,10 +116,7 @@ pub fn Fn(
 			.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	let IsAllowed = FoldersGuard.iter().any(|Folder| {
-		let FolderPath = match Folder.URI.to_file_path() {
-			Ok(P) => P,
-			Err(_) => return false,
-		};
+		let FolderPath = M!(Take_Ok_Or(Folder.URI.to_file_path(), P, _, return false));
 
 		let CanonicalFolderPath =
 			::Cache::PathCanon::Canonicalize::Fn(&FolderPath)

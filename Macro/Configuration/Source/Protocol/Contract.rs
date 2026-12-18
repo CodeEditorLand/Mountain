@@ -32,13 +32,9 @@ pub const SOURCE:&str =
 pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Path = Root.join(SOURCE);
 
-	let Text = match std::fs::read_to_string(&Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	let Names:BTreeSet<String> = Text
 		.match_indices('"')

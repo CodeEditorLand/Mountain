@@ -49,38 +49,38 @@ pub(crate) async fn route(
 
 		Rows: {
 			// Extension host starter
-			"extensionHostStarter:createExtensionHost" => {
+			Store::Vocabulary::IPC::Extension_Host_Starter_Create_Extension_Host => {
 				dev_log!("exthost", "extensionHostStarter:createExtensionHost");
 
 				Some(ExtensionHostStarterCreate(Arguments).await)
 			},
 
-			"extensionHostStarter:start" => {
+			Store::Vocabulary::IPC::Extension_Host_Starter_Start => {
 				dev_log!("exthost", "extensionHostStarter:start");
 
 				Some(ExtensionHostStarterStart(Arguments).await)
 			},
 
-			"extensionHostStarter:kill" => {
+			Store::Vocabulary::IPC::Extension_Host_Starter_Kill => {
 				dev_log!("exthost", "extensionHostStarter:kill");
 
 				Some(ExtensionHostStarterKill(Arguments).await)
 			},
 
-			"extensionHostStarter:getExitInfo" => {
+			Store::Vocabulary::IPC::Extension_Host_Starter_Get_Exit_Info => {
 				dev_log!("exthost", "extensionHostStarter:getExitInfo");
 
 				Some(ExtensionHostStarterGetExitInfo(Arguments).await)
 			},
 
-			"extensionHostStarter:waitForExit" => {
+			Store::Vocabulary::IPC::Extension_Host_Starter_Wait_For_Exit => {
 				dev_log!("exthost", "extensionHostStarter:waitForExit");
 
 				Some(ExtensionHostStarterWaitForExit(Arguments).await)
 			},
 
 			// Extension host message relay
-			"cocoon:extensionHostMessage" => {
+			Store::Vocabulary::IPC::Cocoon_Extension_Host_Message => {
 				dev_log!("exthost", "cocoon:extensionHostMessage");
 
 				Some(
@@ -94,19 +94,19 @@ pub(crate) async fn route(
 			},
 
 			// Extension host debug service
-			"extensionhostdebugservice:reload" => {
+			Store::Vocabulary::IPC::Extensionhostdebugservice_Reload => {
 				dev_log!("exthost", "extensionhostdebugservice:reload");
 
 				Some(ExtensionHostDebugReload(ApplicationHandle.clone()).await)
 			},
 
-			"extensionhostdebugservice:close" => {
+			Store::Vocabulary::IPC::Extensionhostdebugservice_Close => {
 				dev_log!("exthost", "extensionhostdebugservice:close");
 
 				Some(ExtensionHostDebugClose(ApplicationHandle.clone()).await)
 			},
 
-			"extensionhostdebugservice:attachSession" => {
+			Store::Vocabulary::IPC::Extensionhostdebugservice_Attach_Session => {
 				let SessionID = ArgString(&Arguments, 0);
 
 				let Port = ArgU64(&Arguments, 1);
@@ -150,7 +150,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 
-			"extensionhostdebugservice:terminateSession" => {
+			Store::Vocabulary::IPC::Extensionhostdebugservice_Terminate_Session => {
 				let SessionID = ArgString(&Arguments, 0);
 
 				dev_log!(

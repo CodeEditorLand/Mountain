@@ -45,19 +45,19 @@ pub(crate) async fn route(
 		Channel: "history",
 
 		Rows: {
-			"history:goBack" => Some(HistoryGoBack(RunTime.clone()).await),
+			Store::Vocabulary::IPC::History_Go_Back => Some(HistoryGoBack(RunTime.clone()).await),
 
-			"history:goForward" => Some(HistoryGoForward(RunTime.clone()).await),
+			Store::Vocabulary::IPC::History_Go_Forward => Some(HistoryGoForward(RunTime.clone()).await),
 
-			"history:canGoBack" => Some(HistoryCanGoBack(RunTime.clone()).await),
+			Store::Vocabulary::IPC::History_Can_Go_Back => Some(HistoryCanGoBack(RunTime.clone()).await),
 
-			"history:canGoForward" => Some(HistoryCanGoForward(RunTime.clone()).await),
+			Store::Vocabulary::IPC::History_Can_Go_Forward => Some(HistoryCanGoForward(RunTime.clone()).await),
 
-			"history:push" => Some(HistoryPush(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::History_Push => Some(HistoryPush(RunTime.clone(), Arguments).await),
 
-			"history:clear" => Some(HistoryClear(RunTime.clone()).await),
+			Store::Vocabulary::IPC::History_Clear => Some(HistoryClear(RunTime.clone()).await),
 
-			"history:getStack" => Some(HistoryGetStack(RunTime.clone()).await),
+			Store::Vocabulary::IPC::History_Get_Stack => Some(HistoryGetStack(RunTime.clone()).await),
 		},
 
 		Fallback: None,

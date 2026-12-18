@@ -44,17 +44,17 @@ pub(crate) async fn route(
 		Channel: "keybinding",
 
 		Rows: {
-			"keybinding:add" => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Keybinding_Add => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
 
-			"keybinding:remove" => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Keybinding_Remove => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
 
-			"keybinding:lookup" => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Keybinding_Lookup => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
 
-			"keybinding:getAll" => Some(KeybindingGetAll(RunTime.clone()).await),
+			Store::Vocabulary::IPC::Keybinding_Get_All => Some(KeybindingGetAll(RunTime.clone()).await),
 
-			"keybinding:resolve" => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Keybinding_Resolve => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
 
-			"keybinding:evaluateWhen" => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
+			Store::Vocabulary::IPC::Keybinding_Evaluate_When => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
 		},
 
 		Fallback: None,

@@ -57,13 +57,9 @@ pub fn Fn(
 ) -> Result<Vec<Struct>, Vec<String>> {
 	let Path = Editor.join(SURFACE);
 
-	let Text = match std::fs::read_to_string(&Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	let Surface = Surface(&Text);
 
@@ -136,13 +132,9 @@ pub fn Parameter(
 ) -> Result<Vec<String>, Vec<String>> {
 	let Path = Editor.join(SURFACE);
 
-	let Text = match std::fs::read_to_string(&Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	let Marker = format!("{Method}(");
 

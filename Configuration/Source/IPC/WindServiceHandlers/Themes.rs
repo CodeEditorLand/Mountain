@@ -39,25 +39,25 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			"themes:getActive" => {
+			Store::Vocabulary::IPC::Themes_Get_Active => {
 				dev_log!("themes", "{}", command);
 
 				Some(ThemesGetActive(RunTime.clone()).await)
 			},
 
-			"themes:list" => {
+			Store::Vocabulary::IPC::Themes_List => {
 				dev_log!("themes", "{}", command);
 
 				Some(ThemesList(RunTime.clone()).await)
 			},
 
-			"themes:set" => {
+			Store::Vocabulary::IPC::Themes_Set => {
 				dev_log!("themes", "{}", command);
 
 				Some(ThemesSet(RunTime.clone(), Arguments).await)
 			},
 
-			"themes:getColorTheme" => {
+			Store::Vocabulary::IPC::Themes_Get_Color_Theme => {
 				dev_log!("themes", "themes:getColorTheme (→ getActive)");
 
 				Some(ThemesGetActive(RunTime.clone()).await)

@@ -21,13 +21,9 @@ use std::path::Path;
 
 /// Read and parse one Rust file.
 pub fn Fn(Path:&Path) -> Result<syn::File, Vec<String>> {
-	let Text = match std::fs::read_to_string(Path) {
-		Ok(Each) => Each,
-
-		Err(Each) => {
-			return Err(vec![format!("{}: {Each}", Path.display())]);
-		},
-	};
+	let Text = M!(Take_Ok(std::fs::read_to_string(Path), Each, Each, {
+		return Err(vec![format!("{}: {Each}", Path.display())]);
+	}));
 
 	match syn::parse_file(&Text) {
 		Ok(Each) => Ok(Each),

@@ -31,14 +31,14 @@ pub(crate) async fn route(
 	_Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		"textFile:read"
-		| "textFile:write"
-		| "model:open"
-		| "model:close"
-		| "model:get"
-		| "model:getAll"
-		| "model:updateContent"
-		| "text:open" => {
+		Store::Vocabulary::IPC::Text_File_Read
+		| Store::Vocabulary::IPC::Text_File_Write
+		| Store::Vocabulary::IPC::Model_Open
+		| Store::Vocabulary::IPC::Model_Close
+		| Store::Vocabulary::IPC::Model_Get
+		| Store::Vocabulary::IPC::Model_Get_All
+		| Store::Vocabulary::IPC::Model_Update_Content
+		| Store::Vocabulary::IPC::Text_Open => {
 			Some(Err(String::from(
 				"capability `DocumentService` is not compiled in this build",
 			)))

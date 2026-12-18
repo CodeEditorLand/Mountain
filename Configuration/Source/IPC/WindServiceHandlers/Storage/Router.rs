@@ -46,21 +46,21 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			"storage:get" => Some(StorageGet(RunTime, Arguments).await),
+			Store::Vocabulary::IPC::Storage_Get => Some(StorageGet(RunTime, Arguments).await),
 
-			"storage:set" => Some(StorageSet(RunTime, Arguments).await),
+			Store::Vocabulary::IPC::Storage_Set => Some(StorageSet(RunTime, Arguments).await),
 
-			"storage:getItems" => Some(StorageGetItems(RunTime, Arguments).await),
+			Store::Vocabulary::IPC::Storage_Get_Items => Some(StorageGetItems(RunTime, Arguments).await),
 
-			"storage:updateItems" => {
+			Store::Vocabulary::IPC::Storage_Update_Items => {
 				Some(StorageUpdateItems(RunTime, Arguments).await)
 			},
 
-			"storage:delete" => Some(StorageDelete(RunTime, Arguments).await),
+			Store::Vocabulary::IPC::Storage_Delete => Some(StorageDelete(RunTime, Arguments).await),
 
-			"storage:keys" => Some(StorageKeys(RunTime).await),
+			Store::Vocabulary::IPC::Storage_Keys => Some(StorageKeys(RunTime).await),
 
-			"storage:optimize" => {
+			Store::Vocabulary::IPC::Storage_Optimize => {
 				// Flush pending debounced writes for both scopes immediately.
 				// VS Code calls this before workspace close and hot-reload to
 				// ensure state is fully persisted without waiting for the 100 ms
@@ -109,13 +109,13 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 
-			"storage:isUsed" => {
+			Store::Vocabulary::IPC::Storage_Is_Used => {
 				dev_log!("storage", "storage:isUsed");
 
 				Some(Ok(Value::Null))
 			},
 
-			"storage:close" => {
+			Store::Vocabulary::IPC::Storage_Close => {
 				dev_log!("storage", "storage:close");
 
 				Some(Ok(Value::Null))
@@ -124,7 +124,7 @@ pub(crate) async fn route(
 			// Stock VS Code exposes `onDidChangeItems` as a channel
 			// event. Ack the listen-request; real change delivery is
 			// via Tauri event elsewhere.
-			"storage:onDidChangeItems" | "storage:logStorage" => {
+			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
 				dev_log!("storage-verbose", "{} (stub-ack)", command);
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge

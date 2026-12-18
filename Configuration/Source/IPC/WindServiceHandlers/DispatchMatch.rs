@@ -383,68 +383,68 @@ pub async fn mountain_ipc_invoke(
 	// dev-logs, span emission, and PostHog capture for noisy calls.
 	let IsHighFrequencyCommand = matches!(
 		command.as_str(),
-		"logger:log"
-			| "logger:info"
-			| "logger:debug"
-			| "logger:trace"
-			| "logger:warn"
-			| "logger:error"
-			| "logger:critical"
-			| "logger:flush"
-			| "logger:setLevel"
-			| "logger:getLevel"
-			| "logger:registerLogger"
-			| "logger:createLogger"
-			| "logger:deregisterLogger"
-			| "logger:getRegisteredLoggers"
-			| "logger:setVisibility"
-			| "log:registerLogger"
-			| "log:createLogger"
+		Store::Vocabulary::IPC::Logger_Log
+			| Store::Vocabulary::IPC::Logger_Info
+			| Store::Vocabulary::IPC::Logger_Debug
+			| Store::Vocabulary::IPC::Logger_Trace
+			| Store::Vocabulary::IPC::Logger_Warn
+			| Store::Vocabulary::IPC::Logger_Error
+			| Store::Vocabulary::IPC::Logger_Critical
+			| Store::Vocabulary::IPC::Logger_Flush
+			| Store::Vocabulary::IPC::Logger_Set_Level
+			| Store::Vocabulary::IPC::Logger_Get_Level
+			| Store::Vocabulary::IPC::Logger_Register_Logger
+			| Store::Vocabulary::IPC::Logger_Create_Logger
+			| Store::Vocabulary::IPC::Logger_Deregister_Logger
+			| Store::Vocabulary::IPC::Logger_Get_Registered_Loggers
+			| Store::Vocabulary::IPC::Logger_Set_Visibility
+			| Store::Vocabulary::IPC::Log_Register_Logger
+			| Store::Vocabulary::IPC::Log_Create_Logger
 			// File system - high-frequency VS Code workbench calls
-			| "file:stat"
-			| "file:readFile"
-			| "file:readdir"
-			| "file:writeFile"
-			| "file:delete"
-			| "file:rename"
-			| "file:realpath"
-			| "file:read"
-			| "file:write"
+			| Store::Vocabulary::IPC::File_Stat
+			| Store::Vocabulary::IPC::File_Read_File
+			| Store::Vocabulary::IPC::File_Readdir
+			| Store::Vocabulary::IPC::File_Write_File
+			| Store::Vocabulary::IPC::File_Delete
+			| Store::Vocabulary::IPC::File_Rename
+			| Store::Vocabulary::IPC::File_Realpath
+			| Store::Vocabulary::IPC::File_Read
+			| Store::Vocabulary::IPC::File_Write
 			// fd-table ops - called per-file during project open cascades
-			| "file:open"
-			| "file:close"
+			| Store::Vocabulary::IPC::File_Open
+			| Store::Vocabulary::IPC::File_Close
 			// Auto-save intent - fires once/second per dirty file
-			| "textFile:save"
+			| Store::Vocabulary::IPC::Text_File_Save
 			// Storage - polled constantly by VS Code services
-			| "storage:getItems"
-			| "storage:updateItems"
-			| "storage:keys"
+			| Store::Vocabulary::IPC::Storage_Get_Items
+			| Store::Vocabulary::IPC::Storage_Update_Items
+			| Store::Vocabulary::IPC::Storage_Keys
 			// Configuration - scoped-lookup hot path
-			| "configuration:lookup"
-			| "configuration:inspect"
+			| Store::Vocabulary::IPC::Configuration_Lookup
+			| Store::Vocabulary::IPC::Configuration_Inspect
 			// Themes - queried on every decoration/token change
-			| "themes:getColorTheme"
+			| Store::Vocabulary::IPC::Themes_Get_Color_Theme
 			// Output/Progress - emitted in tight loops
-			| "output:append"
-			| "progress:report"
+			| Store::Vocabulary::IPC::Output_Append
+			| Store::Vocabulary::IPC::Progress_Report
 			// Menubar - updated on every editor/selection change
-			| "menubar:updateMenubar"
+			| Store::Vocabulary::IPC::Menubar_Update_Menubar
 			// Ack-only event stubs - zero-cost dispatch
-			| "storage:onDidChangeItems"
-			| "storage:logStorage"
+			| Store::Vocabulary::IPC::Storage_On_Did_Change_Items
+			| Store::Vocabulary::IPC::Storage_Log_Storage
 			// Storage lifecycle Null-acks - listed in the short-circuit
 			// match below; without these gate entries those arms were
 			// unreachable and the calls paid full Echo dispatch
-			| "storage:isUsed"
-			| "storage:close"
-			| "configuration:onDidChange"
-			| "workspaces:onDidChangeWorkspaceFolders"
-			| "workspaces:onDidChangeWorkspaceName"
+			| Store::Vocabulary::IPC::Storage_Is_Used
+			| Store::Vocabulary::IPC::Storage_Close
+			| Store::Vocabulary::IPC::Configuration_On_Did_Change
+			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
+			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name
 			// Command registry stubs
-			| "commands:registerCommand"
-			| "commands:unregisterCommand"
-			| "commands:onDidRegisterCommand"
-			| "commands:onDidExecuteCommand"
+			| Store::Vocabulary::IPC::Commands_Register_Command
+			| Store::Vocabulary::IPC::Commands_Unregister_Command
+			| Store::Vocabulary::IPC::Commands_On_Did_Register_Command
+			| Store::Vocabulary::IPC::Commands_On_Did_Execute_Command
 			// Editor model + view events - per-keystroke/scroll frequency
 			| "sky:model:contentChanged"
 			| "sky:editor:selectionChanged"
@@ -549,7 +549,7 @@ pub async fn mountain_ipc_invoke(
 			// `logger:log` (info/debug/trace) fires thousands of times per boot
 			// from VS Code console.* calls - we gate those to `vscode-log`
 			// which is opt-in. Errors and warnings are always surfaced.
-			"logger:error" | "logger:critical" => {
+			Store::Vocabulary::IPC::Logger_Error | Store::Vocabulary::IPC::Logger_Critical => {
 
 				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
 					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
@@ -564,7 +564,7 @@ pub async fn mountain_ipc_invoke(
 				return Ok(Value::Null);
 				},
 
-				"logger:warn" => {
+				Store::Vocabulary::IPC::Logger_Warn => {
 
 				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
 					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
@@ -579,25 +579,25 @@ pub async fn mountain_ipc_invoke(
 				return Ok(Value::Null);
 			},
 
-			"logger:log" | "logger:info" | "logger:debug" | "logger:trace"
-			| "logger:flush" | "logger:setLevel"
-			| "logger:createLogger" | "logger:registerLogger"
-			| "logger:deregisterLogger" | "logger:getRegisteredLoggers"
-			| "logger:setVisibility"
+			Store::Vocabulary::IPC::Logger_Log | Store::Vocabulary::IPC::Logger_Info | Store::Vocabulary::IPC::Logger_Debug | Store::Vocabulary::IPC::Logger_Trace
+			| Store::Vocabulary::IPC::Logger_Flush | Store::Vocabulary::IPC::Logger_Set_Level
+			| Store::Vocabulary::IPC::Logger_Create_Logger | Store::Vocabulary::IPC::Logger_Register_Logger
+			| Store::Vocabulary::IPC::Logger_Deregister_Logger | Store::Vocabulary::IPC::Logger_Get_Registered_Loggers
+			| Store::Vocabulary::IPC::Logger_Set_Visibility
 			// Legacy log-service stubs: VS Code 1.87+ calls `log:registerLogger`
 			// / `log:createLogger` (short prefix) in addition to the `logger:*`
 			// family. Both are registered in Channel.rs so the "registered but no
 			// dispatch arm" error fired on every boot. Stub-ack here alongside the
 			// logger:* group.
-			| "log:registerLogger" | "log:createLogger"
+			| Store::Vocabulary::IPC::Log_Register_Logger | Store::Vocabulary::IPC::Log_Create_Logger
 			// Command registry stubs: side effects handled via gRPC
-			| "commands:registerCommand" | "commands:unregisterCommand"
-			| "commands:onDidRegisterCommand" | "commands:onDidExecuteCommand"
+			| Store::Vocabulary::IPC::Commands_Register_Command | Store::Vocabulary::IPC::Commands_Unregister_Command
+			| Store::Vocabulary::IPC::Commands_On_Did_Register_Command | Store::Vocabulary::IPC::Commands_On_Did_Execute_Command
 			// Configuration event stub
-			| "configuration:onDidChange"
+			| Store::Vocabulary::IPC::Configuration_On_Did_Change
 			// Workspace event stubs: change delivery via Tauri events
-			| "workspaces:onDidChangeWorkspaceFolders"
-			| "workspaces:onDidChangeWorkspaceName" => {
+			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
+			| Store::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
 
 				return Ok(Value::Null);
 			},
@@ -608,8 +608,8 @@ pub async fn mountain_ipc_invoke(
 			// Cocoon, and `close`/`isUsed` carry real lifecycle
 			// semantics there - fall through to the Echo path so the
 			// family gate forwards them instead of swallowing the ack.
-			"storage:onDidChangeItems" | "storage:logStorage"
-			| "storage:isUsed" | "storage:close"
+			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage
+			| Store::Vocabulary::IPC::Storage_Is_Used | Store::Vocabulary::IPC::Storage_Close
 				if !TierRoutesToNode(TierStorage, "TierStorage") => {
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge
@@ -623,7 +623,7 @@ pub async fn mountain_ipc_invoke(
 
 			// Menubar: acknowledged with atomic counter in the Echo path,
 			// but fast-path here to save scheduler overhead per call.
-			"menubar:updateMenubar" => {
+			Store::Vocabulary::IPC::Menubar_Update_Menubar => {
 
 				use std::sync::atomic::{AtomicU64, Ordering as AO};
 
@@ -922,11 +922,11 @@ pub async fn mountain_ipc_invoke(
 			// `updateValue`; Mountain's native Effect-TS layer calls
 			// `get` / `update`. Alias both to the same handler so
 			// traffic from either rail lands in the same place.
-			"configuration:get" | "configuration:getValue" => {
+			Store::Vocabulary::IPC::Configuration_Get | Store::Vocabulary::IPC::Configuration_Get_Value => {
 				call!(rt, "config", ConfigurationGet, Arguments)
 			},
 
-			"configuration:update" | "configuration:updateValue" => {
+			Store::Vocabulary::IPC::Configuration_Update | Store::Vocabulary::IPC::Configuration_Update_Value => {
 				let UpdateResult =
 					call!(rt, "config", ConfigurationUpdate, Arguments);
 
@@ -953,14 +953,14 @@ pub async fn mountain_ipc_invoke(
 			// config changes via a Tauri event directly; ack the
 			// channel-listen with Null so the ChannelClient doesn't
 			// leak a pending promise.
-			"configuration:onDidChange" => Ok(Value::Null),
+			Store::Vocabulary::IPC::Configuration_On_Did_Change => Ok(Value::Null),
 
 			// `configuration:lookup` is VS Code's
 			// `IConfigurationService.getValue(key)` called from the
 			// workbench's `ConfigurationService` singleton. Wire shape is
 			// identical to `configuration:get`; alias so both rails resolve
 			// the same underlying value.
-			"configuration:lookup" => {
+			Store::Vocabulary::IPC::Configuration_Lookup => {
 				call!(
 					rt,
 
@@ -981,7 +981,7 @@ pub async fn mountain_ipc_invoke(
 			// individually (default extensions, user settings.json,
 			// workspace settings.json) so the Settings UI can show which
 			// scope is overriding a given key.
-			"configuration:inspect" => {
+			Store::Vocabulary::IPC::Configuration_Inspect => {
 				dev_log!("config", "configuration:inspect");
 
 				let Key = ArgString(&Arguments, 0);
@@ -1056,8 +1056,8 @@ pub async fn mountain_ipc_invoke(
 			// the fast-path short-circuit above. These Echo arms are only
 			// reached if IS_HIGH_FREQUENCY detection changes; they provide the
 			// same dev_log output as the fast-path for safety.
-			"logger:log" | "logger:warn" | "logger:error" | "logger:info"
-			| "logger:debug" | "logger:trace" => {
+			Store::Vocabulary::IPC::Logger_Log | Store::Vocabulary::IPC::Logger_Warn | Store::Vocabulary::IPC::Logger_Error | Store::Vocabulary::IPC::Logger_Info
+			| Store::Vocabulary::IPC::Logger_Debug | Store::Vocabulary::IPC::Logger_Trace => {
 				let Level = command.trim_start_matches("logger:");
 
 				let Message = match Arguments.len() >= 2 {
@@ -1104,20 +1104,20 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			"logger:flush"
-			| "logger:setLevel"
-			| "logger:createLogger"
-			| "logger:registerLogger"
-			| "logger:deregisterLogger"
-			| "logger:setVisibility" => Ok(Value::Null),
+			Store::Vocabulary::IPC::Logger_Flush
+			| Store::Vocabulary::IPC::Logger_Set_Level
+			| Store::Vocabulary::IPC::Logger_Create_Logger
+			| Store::Vocabulary::IPC::Logger_Register_Logger
+			| Store::Vocabulary::IPC::Logger_Deregister_Logger
+			| Store::Vocabulary::IPC::Logger_Set_Visibility => Ok(Value::Null),
 
 			// `logger:getLevel` - VS Code expects a numeric LogLevel enum.
 			// Mapping: Trace=0, Debug=1, Info=2, Warning=3, Error=4, Critical=5
-			"logger:getLevel" => Ok(json!(log::max_level() as u32)),
+			Store::Vocabulary::IPC::Logger_Get_Level => Ok(json!(log::max_level() as u32)),
 
 			// Return an empty array so the VS Code Output view can
 			// iterate the result without crashing on null.
-			"logger:getRegisteredLoggers" => Ok(json!([])),
+			Store::Vocabulary::IPC::Logger_Get_Registered_Loggers => Ok(json!([])),
 
 			// File system commands - use native handlers with URI support.
 			//
@@ -1138,45 +1138,45 @@ pub async fn mountain_ipc_invoke(
 			// argument shape; routing fd calls into FileReadNative made
 			// PathExtraction reject the number and every editor open
 			// land in `workbench.editors.errorEditor`.
-			"file:read" if Arguments.first().is_some_and(Value::is_number) => {
+			Store::Vocabulary::IPC::File_Read if Arguments.first().is_some_and(Value::is_number) => {
 				FileReadFd(Arguments).await
 			},
 
-			"file:read" | "file:readFile" => FileReadNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Read | Store::Vocabulary::IPC::File_Read_File => FileReadNative(Arguments).await,
 
-			"file:write" if Arguments.first().is_some_and(Value::is_number) => {
+			Store::Vocabulary::IPC::File_Write if Arguments.first().is_some_and(Value::is_number) => {
 				FileWriteFd(Arguments).await
 			},
 
-			"file:write" | "file:writeFile" => FileWriteNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Write | Store::Vocabulary::IPC::File_Write_File => FileWriteNative(Arguments).await,
 
-			"file:stat" => FileStatNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Stat => FileStatNative(Arguments).await,
 
-			"file:exists" => FileExistsNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Exists => FileExistsNative(Arguments).await,
 
-			"file:delete" => FileDeleteNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Delete => FileDeleteNative(Arguments).await,
 
-			"file:copy" => FileCloneNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Copy => FileCloneNative(Arguments).await,
 
-			"file:move" | "file:rename" => FileRenameNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Move | Store::Vocabulary::IPC::File_Rename => FileRenameNative(Arguments).await,
 
-			"file:mkdir" => FileMkdirNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Mkdir => FileMkdirNative(Arguments).await,
 
-			"file:readdir" => FileReaddirNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Readdir => FileReaddirNative(Arguments).await,
 
-			"file:readBinary" => {
+			Store::Vocabulary::IPC::File_Read_Binary => {
 				FileReadBinary(RunTime.clone(), Arguments).await
 			},
 
-			"file:writeBinary" => {
+			Store::Vocabulary::IPC::File_Write_Binary => {
 				FileWriteBinary(RunTime.clone(), Arguments).await
 			},
 
 			// File watcher channel methods - `DiskFileSystemProvider`
 			// opens `watch` / `unwatch` channel calls to receive
-			"file:watch" => FileWatch(RunTime.clone(), Arguments).await,
+			Store::Vocabulary::IPC::File_Watch => FileWatch(RunTime.clone(), Arguments).await,
 
-			"file:unwatch" => FileUnwatch(RunTime.clone(), Arguments).await,
+			Store::Vocabulary::IPC::File_Unwatch => FileUnwatch(RunTime.clone(), Arguments).await,
 
 			// Storage commands. VS Code's
 			// `ApplicationStorageDatabaseClient` channel methods are
@@ -1191,36 +1191,36 @@ pub async fn mountain_ipc_invoke(
 			// is Mountain - ApplicationState in-memory map with the
 			// MementoLoader crash-safe boot hydration and the
 			// debounced disk writer.
-			"storage:get"
-			| "storage:set"
-			| "storage:getItems"
-			| "storage:updateItems"
-			| "storage:optimize"
-			| "storage:isUsed"
-			| "storage:close"
-			| "storage:delete"
-			| "storage:keys"
-			| "storage:onDidChangeItems"
-			| "storage:logStorage"
+			Store::Vocabulary::IPC::Storage_Get
+			| Store::Vocabulary::IPC::Storage_Set
+			| Store::Vocabulary::IPC::Storage_Get_Items
+			| Store::Vocabulary::IPC::Storage_Update_Items
+			| Store::Vocabulary::IPC::Storage_Optimize
+			| Store::Vocabulary::IPC::Storage_Is_Used
+			| Store::Vocabulary::IPC::Storage_Close
+			| Store::Vocabulary::IPC::Storage_Delete
+			| Store::Vocabulary::IPC::Storage_Keys
+			| Store::Vocabulary::IPC::Storage_On_Did_Change_Items
+			| Store::Vocabulary::IPC::Storage_Log_Storage
 				if TierRoutesToNode(TierStorage, "TierStorage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
-			"storage:get" => StorageGet(RunTime.clone(), Arguments).await,
+			Store::Vocabulary::IPC::Storage_Get => StorageGet(RunTime.clone(), Arguments).await,
 
-			"storage:set" => StorageSet(RunTime.clone(), Arguments).await,
+			Store::Vocabulary::IPC::Storage_Set => StorageSet(RunTime.clone(), Arguments).await,
 
 			// Workbench services poll this on every theme / scope
 			// change; suppress the bare banner and rely on the IPC
 			// `invoke:`/`done:` summary for volume + latency.
-			"storage:getItems" => {
+			Store::Vocabulary::IPC::Storage_Get_Items => {
 				call!(
 					rt,
 
 					"storage-verbose",
 
-					"storage:getItems",
+					Store::Vocabulary::IPC::Storage_Get_Items,
 
 					StorageGetItems,
 
@@ -1228,13 +1228,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"storage:updateItems" => {
+			Store::Vocabulary::IPC::Storage_Update_Items => {
 				call!(
 					rt,
 
 					"storage-verbose",
 
-					"storage:updateItems",
+					Store::Vocabulary::IPC::Storage_Update_Items,
 
 					StorageUpdateItems,
 
@@ -1242,7 +1242,7 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"storage:optimize" => {
+			Store::Vocabulary::IPC::Storage_Optimize => {
 				// Flush pending debounced writes for both scopes
 				// immediately. VS Code calls this
 				// before workspace close and hot-reload to
@@ -1296,13 +1296,13 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			"storage:isUsed" => {
+			Store::Vocabulary::IPC::Storage_Is_Used => {
 				dev_log!("storage", "storage:isUsed");
 
 				Ok(Value::Null)
 			},
 
-			"storage:close" => {
+			Store::Vocabulary::IPC::Storage_Close => {
 				dev_log!("storage", "storage:close");
 
 				Ok(Value::Null)
@@ -1311,20 +1311,20 @@ pub async fn mountain_ipc_invoke(
 			// Stock VS Code exposes `onDidChangeItems` as a channel
 			// event. Ack the listen-request; real change delivery is
 			// via Tauri event elsewhere.
-			"storage:onDidChangeItems" | "storage:logStorage" => {
+			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
 				dev_log!("storage-verbose", "{} (stub-ack)", command);
 
 				Ok(Value::Null)
 			},
 
 			// Environment commands
-			"environment:get" => {
+			Store::Vocabulary::IPC::Environment_Get => {
 				call!(
 					rt,
 
 					"config",
 
-					"environment:get",
+					Store::Vocabulary::IPC::Environment_Get,
 
 					EnvironmentGet,
 
@@ -1337,7 +1337,7 @@ pub async fn mountain_ipc_invoke(
 			// externally or embedding them in webviews. VS Code's
 			// `URI.revive()` destructures URIComponents: { scheme, authority,
 			// path, query, fragment }.
-			"env:asExternalUri" | "env:resolveExternalUri" => {
+			Store::Vocabulary::IPC::Env_As_External_Uri | Store::Vocabulary::IPC::Env_Resolve_External_Uri => {
 				let URIStr = ArgString(&Arguments, 0);
 
 				// Parse the URI into its components so VS Code can
@@ -1368,16 +1368,16 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// Native host commands
-			"native:showItemInFolder" => {
+			Store::Vocabulary::IPC::Native_Show_Item_In_Folder => {
 				ShowItemInFolder(RunTime.clone(), Arguments).await
 			},
 
-			"native:openExternal" => {
+			Store::Vocabulary::IPC::Native_Open_External => {
 				OpenExternal(RunTime.clone(), Arguments).await
 			},
 
 			// Workbench commands
-			"workbench:getConfiguration" => {
+			Store::Vocabulary::IPC::Workbench_Get_Configuration => {
 				WorkbenchConfiguration(RunTime.clone(), Arguments).await
 			},
 
@@ -1386,7 +1386,7 @@ pub async fn mountain_ipc_invoke(
 			// message, rest are optional structured fields we stringify.
 			// Atom H1c: added so workbench.js can surface diagnostic state
 			// into the same Mountain.dev.log that carries Rust-side events.
-			"diagnostic:log" => {
+			Store::Vocabulary::IPC::Diagnostic_Log => {
 				let Tag = ArgStringOr(&Arguments, 0, "webview");
 
 				let Message = ArgString(&Arguments, 1);
@@ -1439,7 +1439,7 @@ pub async fn mountain_ipc_invoke(
 			// entries from the webview so the diagnostic dashboard can
 			// surface boot-phase timings (land:*, TTFB, DOMContentLoaded,
 			// etc.) alongside the Rust-side Mountain.dev.log stream.
-			"diagnostic:getBootMarks" => {
+			Store::Vocabulary::IPC::Diagnostic_Get_Boot_Marks => {
 				// TODO: Tauri's `Window.eval()` is fire-and-forget (returns
 				// `()`), not a sync read of the JS
 				// runtime. To collect the actual
@@ -1462,11 +1462,11 @@ pub async fn mountain_ipc_invoke(
 			// `MainThreadCommands` / `CommandService` channel methods
 			// are `executeCommand` and `getCommands`; Mountain's
 			// Effect-TS rail uses `execute` / `getAll`. Alias both.
-			"commands:execute" | "commands:executeCommand" => {
+			Store::Vocabulary::IPC::Commands_Execute | Store::Vocabulary::IPC::Commands_Execute_Command => {
 				CommandsExecute(RunTime.clone(), Arguments).await
 			},
 
-			"commands:getAll" | "commands:getCommands" => {
+			Store::Vocabulary::IPC::Commands_Get_All | Store::Vocabulary::IPC::Commands_Get_Commands => {
 				call!(rt, "commands", CommandsGetAll)
 			},
 
@@ -1474,10 +1474,10 @@ pub async fn mountain_ipc_invoke(
 			// is a no-op: Cocoon sends `$registerCommand` via gRPC
 			// (handled elsewhere). Ack Null so the workbench side
 			// doesn't hang on a promise.
-			"commands:registerCommand"
-			| "commands:unregisterCommand"
-			| "commands:onDidRegisterCommand"
-			| "commands:onDidExecuteCommand" => Ok(Value::Null),
+			Store::Vocabulary::IPC::Commands_Register_Command
+			| Store::Vocabulary::IPC::Commands_Unregister_Command
+			| Store::Vocabulary::IPC::Commands_On_Did_Register_Command
+			| Store::Vocabulary::IPC::Commands_On_Did_Execute_Command => Ok(Value::Null),
 
 			// Extension host commands - routed through ExtensionsRouter
 			command if command.starts_with("extensions:") => {
@@ -1534,7 +1534,7 @@ pub async fn mountain_ipc_invoke(
 
 					|| command.starts_with("text:")
 
-					|| command == "workspace:openTextDocument" =>
+					|| command == Store::Vocabulary::IPC::Workspace_Open_Text_Document =>
 			{
 				Model::ModelRouter::route(
 					ApplicationHandle.clone(),
@@ -1550,20 +1550,20 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// Storage commands (additional)
-			"storage:delete" => {
-				call!(rt, "storage", "storage:delete", StorageDelete, Arguments)
+			Store::Vocabulary::IPC::Storage_Delete => {
+				call!(rt, "storage", Store::Vocabulary::IPC::Storage_Delete, StorageDelete, Arguments)
 			},
 
-			"storage:keys" => call!(rt, "storage", "storage:keys", StorageKeys),
+			Store::Vocabulary::IPC::Storage_Keys => call!(rt, "storage", Store::Vocabulary::IPC::Storage_Keys, StorageKeys),
 
 			// Progress commands
-			"progress:begin" => {
+			Store::Vocabulary::IPC::Progress_Begin => {
 				call!(
 					app,
 
 					"progress",
 
-					"progress:begin",
+					Store::Vocabulary::IPC::Progress_Begin,
 
 					ProgressBegin,
 
@@ -1571,13 +1571,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"progress:report" => {
+			Store::Vocabulary::IPC::Progress_Report => {
 				call!(
 					app,
 
 					"progress",
 
-					"progress:report",
+					Store::Vocabulary::IPC::Progress_Report,
 
 					ProgressReport,
 
@@ -1585,18 +1585,18 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"progress:end" => {
-				call!(app, "progress", "progress:end", ProgressEnd, Arguments)
+			Store::Vocabulary::IPC::Progress_End => {
+				call!(app, "progress", Store::Vocabulary::IPC::Progress_End, ProgressEnd, Arguments)
 			},
 
 			// QuickInput commands
-			"quickInput:showQuickPick" => {
+			Store::Vocabulary::IPC::Quick_Input_Show_Quick_Pick => {
 				call!(
 					rt,
 
 					"quickinput",
 
-					"quickInput:showQuickPick",
+					Store::Vocabulary::IPC::Quick_Input_Show_Quick_Pick,
 
 					QuickInputShowQuickPick,
 
@@ -1604,13 +1604,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"quickInput:showInputBox" => {
+			Store::Vocabulary::IPC::Quick_Input_Show_Input_Box => {
 				call!(
 					rt,
 
 					"quickinput",
 
-					"quickInput:showInputBox",
+					Store::Vocabulary::IPC::Quick_Input_Show_Input_Box,
 
 					QuickInputShowInputBox,
 
@@ -1639,7 +1639,7 @@ pub async fn mountain_ipc_invoke(
 
 					|| command.starts_with("extensionhostdebugservice:")
 
-					|| command == "cocoon:extensionHostMessage" =>
+					|| command == Store::Vocabulary::IPC::Cocoon_Extension_Host_Message =>
 			{
 				ExtensionHost::ExtensionHostRouter::route(
 					RunTime.clone(),
@@ -1685,13 +1685,13 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// Decorations commands
-			"decorations:get" => {
+			Store::Vocabulary::IPC::Decorations_Get => {
 				call!(
 					rt,
 
 					"decorations",
 
-					"decorations:get",
+					Store::Vocabulary::IPC::Decorations_Get,
 
 					DecorationsGet,
 
@@ -1699,13 +1699,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"decorations:getMany" => {
+			Store::Vocabulary::IPC::Decorations_Get_Many => {
 				call!(
 					rt,
 
 					"decorations",
 
-					"decorations:getMany",
+					Store::Vocabulary::IPC::Decorations_Get_Many,
 
 					DecorationsGetMany,
 
@@ -1713,13 +1713,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"decorations:set" => {
+			Store::Vocabulary::IPC::Decorations_Set => {
 				call!(
 					rt,
 
 					"decorations",
 
-					"decorations:set",
+					Store::Vocabulary::IPC::Decorations_Set,
 
 					DecorationsSet,
 
@@ -1727,13 +1727,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"decorations:clear" => {
+			Store::Vocabulary::IPC::Decorations_Clear => {
 				call!(
 					rt,
 
 					"decorations",
 
-					"decorations:clear",
+					Store::Vocabulary::IPC::Decorations_Clear,
 
 					DecorationsClear,
 
@@ -1742,13 +1742,13 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// WorkingCopy commands
-			"workingCopy:isDirty" => {
+			Store::Vocabulary::IPC::Working_Copy_Is_Dirty => {
 				call!(
 					rt,
 
 					"workingcopy",
 
-					"workingCopy:isDirty",
+					Store::Vocabulary::IPC::Working_Copy_Is_Dirty,
 
 					WorkingCopyIsDirty,
 
@@ -1756,13 +1756,13 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"workingCopy:setDirty" => {
+			Store::Vocabulary::IPC::Working_Copy_Set_Dirty => {
 				call!(
 					rt,
 
 					"workingcopy",
 
-					"workingCopy:setDirty",
+					Store::Vocabulary::IPC::Working_Copy_Set_Dirty,
 
 					WorkingCopySetDirty,
 
@@ -1770,25 +1770,25 @@ pub async fn mountain_ipc_invoke(
 				)
 			},
 
-			"workingCopy:getAllDirty" => {
+			Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty => {
 				call!(
 					rt,
 
 					"workingcopy",
 
-					"workingCopy:getAllDirty",
+					Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty,
 
 					WorkingCopyGetAllDirty
 				)
 			},
 
-			"workingCopy:getDirtyCount" => {
+			Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count => {
 				call!(
 					rt,
 
 					"workingcopy",
 
-					"workingCopy:getDirtyCount",
+					Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count,
 
 					WorkingCopyGetDirtyCount
 				)
@@ -1884,8 +1884,8 @@ pub async fn mountain_ipc_invoke(
 			command
 				if command.starts_with("configuration:")
 
-					|| command == "environment:get"
-					|| command == "workbench:getConfiguration" =>
+					|| command == Store::Vocabulary::IPC::Environment_Get
+					|| command == Store::Vocabulary::IPC::Workbench_Get_Configuration =>
 			{
 				Configuration::Router::route(
 					RunTime.clone(),
@@ -1952,13 +1952,13 @@ pub async fn mountain_ipc_invoke(
 			// readFile/writeFile/rename but Mountain's original handlers use
 			// read/write/move.
 			// =====================================================================
-			"file:realpath" => FileRealpath(Arguments).await,
+			Store::Vocabulary::IPC::File_Realpath => FileRealpath(Arguments).await,
 
-			"file:open" => FileOpenFd(Arguments).await,
+			Store::Vocabulary::IPC::File_Open => FileOpenFd(Arguments).await,
 
-			"file:close" => FileCloseFd(Arguments).await,
+			Store::Vocabulary::IPC::File_Close => FileCloseFd(Arguments).await,
 
-			"file:cloneFile" => FileCloneNative(Arguments).await,
+			Store::Vocabulary::IPC::File_Clone_File => FileCloneNative(Arguments).await,
 
 			// =====================================================================
 
@@ -2000,11 +2000,11 @@ pub async fn mountain_ipc_invoke(
 			// for the renderer side. Land runs a single window; returning
 			// 1 is accurate and avoids the "last window" guard in VS Code's
 			// lifecycle service from suppressing quit prompts.
-			"window:getActiveWindowCount" => Ok(json!(1)),
+			Store::Vocabulary::IPC::Window_Get_Active_Window_Count => Ok(json!(1)),
 
 			// `window:setTitle` - explicit title override from extensions
 			// or the workbench title service.
-			"window:setTitle" => {
+			Store::Vocabulary::IPC::Window_Set_Title => {
 				dev_log!("window", "{}", command);
 
 				let Title = ArgString(&Arguments, 0);
@@ -2030,7 +2030,7 @@ pub async fn mountain_ipc_invoke(
 			// updateKeybindings/updateTheme/updateConfiguration forward the
 			// payload to Sky so webview overlays receive live config updates.
 			// openDevTools/closeDevTools are no-ops (devtools are native).
-			"browserView:updateKeybindings" => {
+			Store::Vocabulary::IPC::Browser_View_Update_Keybindings => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2041,7 +2041,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			"browserView:updateTheme" => {
+			Store::Vocabulary::IPC::Browser_View_Update_Theme => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2052,7 +2052,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			"browserView:updateConfiguration" => {
+			Store::Vocabulary::IPC::Browser_View_Update_Configuration => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2063,26 +2063,26 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			"browserView:openDevTools" | "browserView:closeDevTools" => {
+			Store::Vocabulary::IPC::Browser_View_Open_Dev_Tools | Store::Vocabulary::IPC::Browser_View_Close_Dev_Tools => {
 				Ok(Value::Null)
 			},
 
-			"browserView:getBrowserViews" => Ok(serde_json::json!([])),
+			Store::Vocabulary::IPC::Browser_View_Get_Browser_Views => Ok(serde_json::json!([])),
 
 			// =====================================================================
 			// Update service - all stubs, no update server
 			// =====================================================================
 			"update:_getInitialState" => UpdateGetInitialState().await,
 
-			"update:isLatestVersion" => UpdateIsLatestVersion().await,
+			Store::Vocabulary::IPC::Update_Is_Latest_Version => UpdateIsLatestVersion().await,
 
-			"update:checkForUpdates" => UpdateCheckForUpdates().await,
+			Store::Vocabulary::IPC::Update_Check_For_Updates => UpdateCheckForUpdates().await,
 
-			"update:downloadUpdate" => UpdateDownloadUpdate().await,
+			Store::Vocabulary::IPC::Update_Download_Update => UpdateDownloadUpdate().await,
 
-			"update:applyUpdate" => UpdateApplyUpdate().await,
+			Store::Vocabulary::IPC::Update_Apply_Update => UpdateApplyUpdate().await,
 
-			"update:quitAndInstall" => UpdateQuitAndInstall().await,
+			Store::Vocabulary::IPC::Update_Quit_And_Install => UpdateQuitAndInstall().await,
 
 			// =====================================================================
 			// Menubar
@@ -2095,7 +2095,7 @@ pub async fn mountain_ipc_invoke(
 			// =====================================================================
 			// URL handler
 			// =====================================================================
-			"url:registerExternalUriOpener" => {
+			Store::Vocabulary::IPC::Url_Register_External_Uri_Opener => {
 				// Arguments shape (ExtHostURLs.registerExternalUriOpener):
 				//   [0] opener_id: String
 				//   [1] schemes: String | String[]
@@ -2163,9 +2163,9 @@ pub async fn mountain_ipc_invoke(
 			// =====================================================================
 			// Encryption
 			// =====================================================================
-			"encryption:encrypt" => Encrypt(Arguments).await,
+			Store::Vocabulary::IPC::Encryption_Encrypt => Encrypt(Arguments).await,
 
-			"encryption:decrypt" => Decrypt(Arguments).await,
+			Store::Vocabulary::IPC::Encryption_Decrypt => Decrypt(Arguments).await,
 
 			// =====================================================================
 			// Process introspection - Wind queries platform/arch/pid/memory
@@ -2174,7 +2174,7 @@ pub async fn mountain_ipc_invoke(
 			// for the "About" dialog. Most values are also in
 			// ISandboxConfiguration but Wind may request them independently
 			// after boot.
-			"process:getPlatform" => {
+			Store::Vocabulary::IPC::Process_Get_Platform => {
 				Ok(json!(match std::env::consts::OS {
 					"windows" => "win32",
 					"macos" => "darwin",
@@ -2182,7 +2182,7 @@ pub async fn mountain_ipc_invoke(
 				}))
 			},
 
-			"process:getArch" => {
+			Store::Vocabulary::IPC::Process_Get_Arch => {
 				Ok(json!(match std::env::consts::ARCH {
 					"x86_64" => "x64",
 					"aarch64" => "arm64",
@@ -2191,9 +2191,9 @@ pub async fn mountain_ipc_invoke(
 				}))
 			},
 
-			"process:getPid" => Ok(json!(std::process::id())),
+			Store::Vocabulary::IPC::Process_Get_Pid => Ok(json!(std::process::id())),
 
-			"process:getExecPath" => {
+			Store::Vocabulary::IPC::Process_Get_Exec_Path => {
 				Ok(json!(
 					M!(std::env::current_exe() |> Default)
 						.to_string_lossy()
@@ -2201,7 +2201,7 @@ pub async fn mountain_ipc_invoke(
 				))
 			},
 
-			"process:getMemoryInfo" => {
+			Store::Vocabulary::IPC::Process_Get_Memory_Info => {
 				// Electron's `process.getProcessMemoryInfo()` shape, in
 				// KILOBYTES (VS Code's About/diagnostics panel multiplies
 				// accordingly). Real resident-set numbers via sysinfo;
@@ -2234,7 +2234,7 @@ pub async fn mountain_ipc_invoke(
 				}))
 			},
 
-			"process:getCpuInfo" => {
+			Store::Vocabulary::IPC::Process_Get_Cpu_Info => {
 				// Return a single-entry array matching Node.js `os.cpus()`
 				// shape.
 				Ok(json!([{
@@ -2250,7 +2250,7 @@ pub async fn mountain_ipc_invoke(
 			// invoked by the Wind/Sky tree-view bridge so the UI can
 			// request children directly without waiting for Cocoon to
 			// ask first. Delegated to atomic handler.
-			"tree:getChildren" => {
+			Store::Vocabulary::IPC::Tree_Get_Children => {
 				TreeGetChildren(
 					ApplicationHandle.clone(),
 
@@ -2264,7 +2264,7 @@ pub async fn mountain_ipc_invoke(
 			// `treeView.reveal(element)` - focus/expand a specific item in the
 			// tree. Emits a Sky event that triggers
 			// `IViewsService.openView(viewID)`.
-			"tree.reveal" | "tree:reveal" => {
+			"tree.reveal" | Store::Vocabulary::IPC::Tree_Reveal => {
 				use tauri::Emitter;
 
 				let ViewID = ArgString(&Arguments, 0);
@@ -2300,18 +2300,18 @@ pub async fn mountain_ipc_invoke(
 			// Cocoon. Sky emits these when the VS Code workbench fires
 			// treeView.onDidChangeSelection, onDidCollapseElement,
 			// onDidExpandElement, onDidChangeVisibility.
-			"tree:selectionChanged"
-			| "tree:collapseElement"
-			| "tree:expandElement"
-			| "tree:visibilityChanged" => {
+			Store::Vocabulary::IPC::Tree_Selection_Changed
+			| Store::Vocabulary::IPC::Tree_Collapse_Element
+			| Store::Vocabulary::IPC::Tree_Expand_Element
+			| Store::Vocabulary::IPC::Tree_Visibility_Changed => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let Method = match command.as_str() {
-					"tree:selectionChanged" => "$treeView:selectionChanged",
+					Store::Vocabulary::IPC::Tree_Selection_Changed => "$treeView:selectionChanged",
 
-					"tree:collapseElement" => "$treeView:collapseElement",
+					Store::Vocabulary::IPC::Tree_Collapse_Element => "$treeView:collapseElement",
 
-					"tree:expandElement" => "$treeView:expandElement",
+					Store::Vocabulary::IPC::Tree_Expand_Element => "$treeView:expandElement",
 
 					_ => "$treeView:visibilityChanged",
 				};
@@ -2320,7 +2320,7 @@ pub async fn mountain_ipc_invoke(
 				// queries (sky:replay-events, treeView.visible getter) read
 				// the current value without a Cocoon round-trip.
 				match command.as_str() {
-					"tree:visibilityChanged" => {
+					Store::Vocabulary::IPC::Tree_Visibility_Changed => {
 						match (
 							M!(Payload |> Key("viewId") |> Texted),
 
@@ -2380,7 +2380,7 @@ pub async fn mountain_ipc_invoke(
 			// range. Extensions can also call this via `Context.SendToMountain`
 			// (gRPC Track Effect path). This IPC arm lets Wind call it directly
 			// without gRPC.
-			"editor:revealRange" | "window:revealRange" => {
+			Store::Vocabulary::IPC::Editor_Reveal_Range | Store::Vocabulary::IPC::Window_Reveal_Range => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2813,7 +2813,7 @@ pub async fn mountain_ipc_invoke(
 			// LanguageFeatureProviderRegistry trait to call the same
 			// pipeline as Mountain's own gRPC ProvideInlineCompletionItems
 			// handler.
-			"language:provideInlineCompletions" => {
+			Store::Vocabulary::IPC::Language_Provide_Inline_Completions => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let URIStr =
@@ -2908,7 +2908,7 @@ pub async fn mountain_ipc_invoke(
 			// the user types away or scrolls, so Mountain flips the
 			// matching watch sender to cancel the in-flight provider
 			// forward instead of computing a result nobody is waiting for.
-			"language:cancelRequest" => {
+			Store::Vocabulary::IPC::Language_Cancel_Request => {
 				let RequestID = M!(Arguments
 					|> First
 					|> Child("requestId")
@@ -2957,7 +2957,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			"language:getLanguages" | "languages:getLanguages" => {
+			Store::Vocabulary::IPC::Language_Get_Languages | Store::Vocabulary::IPC::Languages_Get_Languages => {
 				// Builtin baseline merged with every
 				// `contributes.languages` id from the
 				// scanned extensions, so the language picker /
@@ -3036,7 +3036,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(json!(Languages))
 			},
 
-			"languages:getAll" | "languages:getEncodedLanguageId" => {
+			Store::Vocabulary::IPC::Languages_Get_All | Store::Vocabulary::IPC::Languages_Get_Encoded_Language_Id => {
 				dev_log!("extensions", "languages: {} (→ Cocoon)", command);
 
 				let Payload =
@@ -3080,25 +3080,25 @@ pub async fn mountain_ipc_invoke(
 			// LanguageProviderRegistry routes each request to the correct
 			// extension. Mountain's gRPC handlers exist but are thin shims;
 			// the authoritative implementation lives in the extension host.
-			"language:prepareCallHierarchy"
-			| "language:provideCallHierarchyIncomingCalls"
-			| "language:provideCallHierarchyOutgoingCalls" => {
+			Store::Vocabulary::IPC::Language_Prepare_Call_Hierarchy
+			| Store::Vocabulary::IPC::Language_Provide_Call_Hierarchy_Incoming_Calls
+			| Store::Vocabulary::IPC::Language_Provide_Call_Hierarchy_Outgoing_Calls => {
 				forward_to_cocoon!("language", command, Arguments)
 			},
 
 			// =====================================================================
 			// Type hierarchy - forward to Cocoon's LanguageProviderRegistry
 			// =====================================================================
-			"language:prepareTypeHierarchy"
-			| "language:provideTypeHierarchySupertypes"
-			| "language:provideTypeHierarchySubtypes" => {
+			Store::Vocabulary::IPC::Language_Prepare_Type_Hierarchy
+			| Store::Vocabulary::IPC::Language_Provide_Type_Hierarchy_Supertypes
+			| Store::Vocabulary::IPC::Language_Provide_Type_Hierarchy_Subtypes => {
 				forward_to_cocoon!("language", command, Arguments)
 			},
 
 			// =====================================================================
 			// Linked editing ranges - forward to Cocoon
 			// =====================================================================
-			"language:provideLinkedEditingRanges" => {
+			Store::Vocabulary::IPC::Language_Provide_Linked_Editing_Ranges => {
 				forward_to_cocoon!("language", command, Arguments)
 			},
 
@@ -3108,7 +3108,7 @@ pub async fn mountain_ipc_invoke(
 
 			// Returns the serialized list of all registered SCM providers
 			// directly from ApplicationState, avoiding a Cocoon round-trip.
-			"scm:getSourceControls" => {
+			Store::Vocabulary::IPC::Scm_Get_Source_Controls => {
 				let Providers:Vec<_> = RunTime
 					.Environment
 					.ApplicationState
@@ -3125,7 +3125,7 @@ pub async fn mountain_ipc_invoke(
 			// Records the active provider handle in ApplicationState so
 			// sky:replay-events and future Mountain-native SCM queries can
 			// surface the current focus without a Cocoon round-trip.
-			"scm:setActiveProvider" => {
+			Store::Vocabulary::IPC::Scm_Set_Active_Provider => {
 				use std::sync::atomic::Ordering as AtomicOrdering;
 
 				let Handle = ArgU64(&Arguments, 0) as u32;
@@ -3143,7 +3143,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(json!(null))
 			},
 
-			"scm:createSourceControl" => {
+			Store::Vocabulary::IPC::Scm_Create_Source_Control => {
 				forward_to_cocoon!("scm", command, Arguments)
 			},
 
@@ -3156,7 +3156,7 @@ pub async fn mountain_ipc_invoke(
 			// optionally spawn the DAP adapter before forwarding to
 			// Cocoon so vscode.debug extension listeners see a live
 			// session.
-			"debug:startDebugging" => {
+			Store::Vocabulary::IPC::Debug_Start_Debugging => {
 				let _ = TierDebug;
 
 				let FolderURIStr = ArgStringOr(&Arguments, 0, "");
@@ -3211,7 +3211,7 @@ pub async fn mountain_ipc_invoke(
 			// `debug:addBreakpoints`: store in ApplicationState and emit
 			// sky://debug/breakpointsChanged for renderer decorations,
 			// then forward to Cocoon for onDidChangeBreakpoints.
-			"debug:addBreakpoints" => {
+			Store::Vocabulary::IPC::Debug_Add_Breakpoints => {
 				let _ = TierDebug;
 
 				match Arguments.first() {
@@ -3255,7 +3255,7 @@ pub async fn mountain_ipc_invoke(
 
 			// `debug:getBreakpoints`: served from Mountain's local store;
 			// no Cocoon round-trip needed.
-			"debug:getBreakpoints" => {
+			Store::Vocabulary::IPC::Debug_Get_Breakpoints => {
 				let _ = TierDebug;
 
 				let Bps = RunTime
@@ -3270,7 +3270,7 @@ pub async fn mountain_ipc_invoke(
 
 			// `debug:removeBreakpoints`: evict from local store and emit
 			// change event, then forward to Cocoon.
-			"debug:removeBreakpoints" => {
+			Store::Vocabulary::IPC::Debug_Remove_Breakpoints => {
 				let _ = TierDebug;
 
 				match Arguments.first() {
@@ -3310,7 +3310,7 @@ pub async fn mountain_ipc_invoke(
 				forward_to_cocoon!("debug", command, Arguments)
 			},
 
-			"debug:stopDebugging" | "debug:getSessions" => {
+			Store::Vocabulary::IPC::Debug_Stop_Debugging | Store::Vocabulary::IPC::Debug_Get_Sessions => {
 				let _ = TierDebug;
 
 				forward_to_cocoon!("debug", command, Arguments)
@@ -3319,7 +3319,7 @@ pub async fn mountain_ipc_invoke(
 			// =====================================================================
 			// Tasks - forward to Cocoon's vscode.tasks namespace
 			// =====================================================================
-			"tasks:executeTask" | "tasks:getTasks" => {
+			Store::Vocabulary::IPC::Tasks_Execute_Task | Store::Vocabulary::IPC::Tasks_Get_Tasks => {
 				forward_to_cocoon!("tasks", command, Arguments)
 			},
 
@@ -3327,7 +3327,7 @@ pub async fn mountain_ipc_invoke(
 			// in-process registry. Returns the stored definition JSON
 			// or null if the ID is unknown (task already ended or never
 			// started via Mountain's gRPC path).
-			"tasks:getTaskExecution" => {
+			Store::Vocabulary::IPC::Tasks_Get_Task_Execution => {
 				let ID = ArgU64(&Arguments, 0);
 
 				let Result =
@@ -3340,8 +3340,8 @@ pub async fn mountain_ipc_invoke(
 			// Authentication - forward to Cocoon's vscode.authentication
 			// namespace
 			// =====================================================================
-			"auth:getSessions" | "auth:createSession"
-			| "auth:removeSession" | "auth:validateToken" => {
+			Store::Vocabulary::IPC::Auth_Get_Sessions | Store::Vocabulary::IPC::Auth_Create_Session
+			| Store::Vocabulary::IPC::Auth_Remove_Session | Store::Vocabulary::IPC::Auth_Validate_Token => {
 				forward_to_cocoon!("auth", command, Arguments)
 			},
 

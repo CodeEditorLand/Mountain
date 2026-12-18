@@ -30,13 +30,10 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<String>, String> {
 		Err(_) => {},
 	}
 
-	let Function = match super::Function::Fn(Source, "CreateEffect") {
-		Some(Each) => Each,
-
-		None => {
+	let Function =
+		M!(Take_Some_Or(super::Function::Fn(Source, "CreateEffect"), Each, {
 			return Err("no `CreateEffect` function".to_string());
-		},
-	};
+		}));
 
 	match super::Find::Fn(&Function.block.stmts) {
 		Some(Value) => {

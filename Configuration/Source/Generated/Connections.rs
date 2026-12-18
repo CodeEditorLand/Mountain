@@ -3,7 +3,7 @@
 Table! {
 	Table = Connections,
 	Tuple = (&str, &str, &str, &str, u32),
-	Digest = "0669b2ebeaf901c65057e6f87f0b64188672497e2e848189e2c10f4edffa1189",
+	Digest = "c7e1a1d8ef5c38800e6812d0cd363dd8e9b6c5cedf54353e6baed47eadda1384",
 	Lookup = Known,
 	Rows = [
 		("Capability::Derive->Cascade::Run", "Capability::Derive", "Cascade::Run", "After", 0),
@@ -15,6 +15,7 @@ Table! {
 		("Capability::Derive->Rail::Reduce", "Capability::Derive", "Rail::Reduce", "After", 0),
 		("Capability::Derive->Selection::Derive", "Capability::Derive", "Selection::Derive", "After", 0),
 		("Capability::Derive->Subscription::Derive", "Capability::Derive", "Subscription::Derive", "After", 0),
+		("Column::Derive->Index::Derive", "Column::Derive", "Index::Derive", "After", 0),
 		("Concept::Fold->Concept::Seal", "Concept::Fold", "Concept::Seal", "After", 0),
 		("Concept::Seal->Lock::Write", "Concept::Seal", "Lock::Write", "After", 0),
 		("Feature::Derive->Check::Run", "Feature::Derive", "Check::Run", "After", 0),
@@ -32,6 +33,7 @@ Table! {
 		("Rail::Reduce->Cascade::Run", "Rail::Reduce", "Cascade::Run", "After", 0),
 		("Rail::Reduce->Check::Run", "Rail::Reduce", "Check::Run", "After", 0),
 		("Rail::Reduce->Manifest::Derive_From_Rails", "Rail::Reduce", "Manifest::Derive_From_Rails", "After", 0),
+		("Rest/Scan->Column::Derive", "Rest/Scan", "Column::Derive", "After", 0),
 		("Rest/Scan->Rest/Model", "Rest/Scan", "Rest/Model", "After", 0),
 		("Selection::Derive->Cascade::Run", "Selection::Derive", "Cascade::Run", "After", 0),
 		("Selection::Derive->Check::Run", "Selection::Derive", "Check::Run", "After", 0),

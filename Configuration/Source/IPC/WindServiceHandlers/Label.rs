@@ -34,19 +34,19 @@ pub(crate) async fn route(
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		"label:getUri" => {
+		Store::Vocabulary::IPC::Label_Get_Uri => {
 			dev_log!("label", "label:getUri");
 
 			Some(LabelGetURI(RunTime.clone(), Arguments).await)
 		},
 
-		"label:getWorkspace" => {
+		Store::Vocabulary::IPC::Label_Get_Workspace => {
 			dev_log!("label", "label:getWorkspace");
 
 			Some(LabelGetWorkSpace(RunTime.clone()).await)
 		},
 
-		"label:getBase" => {
+		Store::Vocabulary::IPC::Label_Get_Base => {
 			dev_log!("label", "label:getBase");
 
 			Some(LabelGetBase(Arguments).await)

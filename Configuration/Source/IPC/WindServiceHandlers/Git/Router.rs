@@ -53,23 +53,23 @@ pub(crate) async fn route(
 		Channel: "git",
 
 		Rows: {
-			"git:exec" => Some(HandleExec(Arguments).await),
+			Store::Vocabulary::IPC::Git_Exec => Some(HandleExec(Arguments).await),
 
-			"git:clone" => Some(HandleClone(Arguments).await),
+			Store::Vocabulary::IPC::Git_Clone => Some(HandleClone(Arguments).await),
 
-			"git:pull" => Some(HandlePull(Arguments).await),
+			Store::Vocabulary::IPC::Git_Pull => Some(HandlePull(Arguments).await),
 
-			"git:checkout" => Some(HandleCheckout(Arguments).await),
+			Store::Vocabulary::IPC::Git_Checkout => Some(HandleCheckout(Arguments).await),
 
-			"git:revParse" => Some(HandleRevParse(Arguments).await),
+			Store::Vocabulary::IPC::Git_Rev_Parse => Some(HandleRevParse(Arguments).await),
 
-			"git:fetch" => Some(HandleFetch(Arguments).await),
+			Store::Vocabulary::IPC::Git_Fetch => Some(HandleFetch(Arguments).await),
 
-			"git:revListCount" => Some(HandleRevListCount(Arguments).await),
+			Store::Vocabulary::IPC::Git_Rev_List_Count => Some(HandleRevListCount(Arguments).await),
 
-			"git:cancel" => Some(HandleCancel(Arguments).await),
+			Store::Vocabulary::IPC::Git_Cancel => Some(HandleCancel(Arguments).await),
 
-			"git:isAvailable" => Some(HandleIsAvailable(Arguments).await),
+			Store::Vocabulary::IPC::Git_Is_Available => Some(HandleIsAvailable(Arguments).await),
 		},
 
 		Fallback: None,

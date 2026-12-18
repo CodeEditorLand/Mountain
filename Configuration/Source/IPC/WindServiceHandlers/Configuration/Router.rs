@@ -48,12 +48,12 @@ pub(crate) async fn route(
 ) -> Option<Result<Value, String>> {
 	match command {
 		// --- configuration:get family ---
-		"configuration:get"
-		| "configuration:getValue"
-		| "configuration:lookup" => Some(ConfigurationGet(RunTime, Arguments).await),
+		Store::Vocabulary::IPC::Configuration_Get
+		| Store::Vocabulary::IPC::Configuration_Get_Value
+		| Store::Vocabulary::IPC::Configuration_Lookup => Some(ConfigurationGet(RunTime, Arguments).await),
 
 		// --- configuration:update family ---
-		"configuration:update" | "configuration:updateValue" => {
+		Store::Vocabulary::IPC::Configuration_Update | Store::Vocabulary::IPC::Configuration_Update_Value => {
 			let result = ConfigurationUpdate(RunTime, Arguments).await;
 
 			// On successful update, broadcast the change to Sky so
@@ -72,7 +72,7 @@ pub(crate) async fn route(
 		// config changes via a Tauri event directly; ack the
 		// channel-listen with Null so the ChannelClient doesn't
 		// leak a pending promise.
-		"configuration:onDidChange" => Some(Ok(Value::Null)),
+		Store::Vocabulary::IPC::Configuration_On_Did_Change => Some(Ok(Value::Null)),
 
 		// `configuration:inspect` is `IConfigurationService.inspect(key)`.
 		// VS Code destructures `{ value, defaultValue, userValue,
@@ -80,7 +80,7 @@ pub(crate) async fn route(
 		// the result. `InspectConfigurationValue` reads each scope
 		// individually so the Settings UI can show which scope is
 		// overriding a given key.
-		"configuration:inspect" => {
+		Store::Vocabulary::IPC::Configuration_Inspect => {
 			dev_log!("config", "configuration:inspect");
 
 			let Key = M!(Arguments |> Key(0) |> Texted |> Default);
@@ -147,10 +147,10 @@ pub(crate) async fn route(
 		},
 
 		// --- environment:get ---
-		"environment:get" => Some(EnvironmentGet(RunTime, Arguments).await),
+		Store::Vocabulary::IPC::Environment_Get => Some(EnvironmentGet(RunTime, Arguments).await),
 
 		// --- workbench:getConfiguration ---
-		"workbench:getConfiguration" => {
+		Store::Vocabulary::IPC::Workbench_Get_Configuration => {
 			Some(WorkbenchConfiguration(RunTime, Arguments).await)
 		},
 

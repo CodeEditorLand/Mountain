@@ -136,9 +136,10 @@ impl ConfigurationBridge {
 		);
 
 		// Validate configuration before updating
-		if !self.ValidateConfiguration(&config) {
-			return Err("Invalid configuration data".to_string());
-		}
+		M!(Guard(
+			self.ValidateConfiguration(&config),
+			"Invalid configuration data".to_string()
+		));
 
 		let config_provider:Arc<dyn Configuration::Provider::Trait> =
 			self.runtime.Environment.Require();

@@ -41,21 +41,24 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			"lifecycle:getPhase" => Some(LifecycleGetPhase(RunTime).await),
+			Store::Vocabulary::IPC::Lifecycle_Get_Phase => {
+				Some(LifecycleGetPhase(RunTime).await)
+			},
 
-			"lifecycle:whenPhase" => {
+			Store::Vocabulary::IPC::Lifecycle_When_Phase => {
 				dev_log!("lifecycle", "{}", command);
 
 				Some(LifecycleWhenPhase(RunTime, Arguments).await)
 			},
 
-			"lifecycle:requestShutdown" => {
+			Store::Vocabulary::IPC::Lifecycle_Request_Shutdown => {
 				dev_log!("lifecycle", "{}", command);
 
 				Some(LifecycleRequestShutdown(ApplicationHandle).await)
 			},
 
-			"lifecycle:advancePhase" | "lifecycle:setPhase" => {
+			Store::Vocabulary::IPC::Lifecycle_Advance_Phase
+			| Store::Vocabulary::IPC::Lifecycle_Set_Phase => {
 				dev_log!("lifecycle", "{}", command);
 
 				Some(

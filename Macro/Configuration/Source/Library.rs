@@ -224,15 +224,11 @@ fn One(
 			None => {},
 		}
 
-		let Body = match &Each.Body {
-			Some(Body) => Body,
+		let Body = M!(Take_Some_Or(&Each.Body, Body, {
+			Unsupported.push(Snake(&Each.Name));
 
-			None => {
-				Unsupported.push(Snake(&Each.Name));
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		match Each.Kind {
 			Kind::Static => {
@@ -468,16 +464,13 @@ fn Spell(
 
 			match Type.strip_prefix("Fn~") {
 				Some(Rest) => {
-					let (Argument, Return) = match Rest.rsplit_once('~') {
-						Some(Pair) => Pair,
-
-						None => {
+					let (Argument, Return) =
+						M!(Take_Some_Or(Rest.rsplit_once('~'), Pair, {
 							return Err(format!(
 								"`{Type}` is not a closure spelling: expected \
 								 `Fn~args~result`"
 							));
-						},
-					};
+						}));
 
 					let mut Spelled = Token::new();
 
@@ -1224,16 +1217,13 @@ fn Rust(Type:&str) -> Result<Token, String> {
 	// storing, returning and calling it later, which `impl Fn` would reject.
 	match Type.strip_prefix("Fn~") {
 		Some(Rest) => {
-			let (Argument, Return) = match Rest.rsplit_once('~') {
-				Some(Pair) => Pair,
-
-				None => {
+			let (Argument, Return) =
+				M!(Take_Some_Or(Rest.rsplit_once('~'), Pair, {
 					return Err(format!(
 						"`{Type}` is not a closure spelling: expected \
 						 `Fn~args~result`"
 					));
-				},
-			};
+				}));
 
 			let mut Spelled = Token::new();
 

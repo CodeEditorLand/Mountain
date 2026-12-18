@@ -39,41 +39,41 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			"output:create" => {
+			Store::Vocabulary::IPC::Output_Create => {
 				Some(OutputCreate(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			"output:append" => {
+			Store::Vocabulary::IPC::Output_Append => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputAppend(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			"output:appendLine" => {
+			Store::Vocabulary::IPC::Output_Append_Line => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputAppendLine(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			"output:clear" => {
+			Store::Vocabulary::IPC::Output_Clear => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputClear(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			"output:show" => {
+			Store::Vocabulary::IPC::Output_Show => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputShow(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			"output:replace" => {
+			Store::Vocabulary::IPC::Output_Replace => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputReplace(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			"output:dispose" => {
+			Store::Vocabulary::IPC::Output_Dispose => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputDispose(ApplicationHandle.clone(), Arguments).await)

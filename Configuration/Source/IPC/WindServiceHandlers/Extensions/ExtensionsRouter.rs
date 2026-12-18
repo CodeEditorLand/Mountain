@@ -53,19 +53,19 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			"extensions:getAll" => Some(ExtensionsGetAll(RunTime.clone()).await),
+			Store::Vocabulary::IPC::Extensions_Get_All => Some(ExtensionsGetAll(RunTime.clone()).await),
 
-			"extensions:get" => {
+			Store::Vocabulary::IPC::Extensions_Get => {
 				Some(ExtensionsGet(RunTime.clone(), Arguments).await)
 			},
 
-			"extensions:isActive" => {
+			Store::Vocabulary::IPC::Extensions_Is_Active => {
 				Some(ExtensionsIsActive(RunTime.clone(), Arguments).await)
 			},
 
 			// `extensions:activate(extensionID)` - send `$activateByEvent`
 			// to Cocoon so the extension host starts the extension.
-			"extensions:activate" => {
+			Store::Vocabulary::IPC::Extensions_Activate => {
 				let ExtensionID = ArgString(&Arguments, 0);
 
 				dev_log!("extensions", "extensions:activate id={}", ExtensionID);
@@ -108,7 +108,7 @@ pub(crate) async fn route(
 			// `extensions:getInstalled`. `ExtensionsGetInstalled` builds the
 			// `ILocalExtension[]` wrapper; `ExtensionsGetAll` returns raw
 			// manifests. Do NOT alias - payload shapes differ.
-			"extensions:getInstalled" | "extensions:scanSystemExtensions" => {
+			Store::Vocabulary::IPC::Extensions_Get_Installed | Store::Vocabulary::IPC::Extensions_Scan_System_Extensions => {
 				// Atom H1a: Arguments[0]=type, Arguments[1]=profileLocation URI,
 				// Arguments[2]=productVersion, Arguments[3]=??? (VS Code canonical
 				// is 3; shim appears to add a 4th). Dump to find out
@@ -144,7 +144,7 @@ pub(crate) async fn route(
 				// `scanSystemExtensions` →
 				// `getInstalled(type=ExtensionType.System)`.
 				let EffectiveArgs =
-					if *command == *"extensions:scanSystemExtensions" {
+					if *command == *Store::Vocabulary::IPC::Extensions_Scan_System_Extensions {
 						let mut Overridden = Arguments.clone();
 
 						if Overridden.is_empty() {
@@ -161,7 +161,7 @@ pub(crate) async fn route(
 				Some(ExtensionsGetInstalled(RunTime.clone(), EffectiveArgs).await)
 			},
 
-			"extensions:scanUserExtensions" => {
+			Store::Vocabulary::IPC::Extensions_Scan_User_Extensions => {
 				dev_log!(
 					"extensions",
 
@@ -181,16 +181,16 @@ pub(crate) async fn route(
 				Some(ExtensionsGetInstalled(RunTime.clone(), UserArgs).await)
 			},
 
-			"extensions:getUninstalled" => {
+			Store::Vocabulary::IPC::Extensions_Get_Uninstalled => {
 				dev_log!("extensions", "{} (returning [])", command);
 
 				Some(Ok(Value::Array(Vec::new())))
 			},
 
 			// Gallery is offline: Mountain has no marketplace backend.
-			"extensions:query"
-			| "extensions:getExtensions"
-			| "extensions:getRecommendations" => {
+			Store::Vocabulary::IPC::Extensions_Query
+			| Store::Vocabulary::IPC::Extensions_Get_Extensions
+			| Store::Vocabulary::IPC::Extensions_Get_Recommendations => {
 				dev_log!(
 					"extensions",
 
@@ -202,7 +202,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Array(Vec::new())))
 			},
 
-			"extensions:search" => {
+			Store::Vocabulary::IPC::Extensions_Search => {
 				dev_log!(
 					"extensions",
 
@@ -212,12 +212,12 @@ pub(crate) async fn route(
 				Some(Ok(json!({ "galleryExtensions": [], "total": 0 })))
 			},
 
-			"extensions:getCoreTranslation" => Some(Ok(Value::Null)),
+			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => Some(Ok(Value::Null)),
 
 			// The workbench bridge forwards every write to VS Code's
 			// disabled-extension list here so Mountain can keep the extension
 			// host in step with the UI.
-			"extensions:setDisabled" => {
+			Store::Vocabulary::IPC::Extensions_Set_Disabled => {
 				let Ids = crate::ExtensionManagement::Enablement::Parse(
 					Arguments.first().unwrap_or(&Value::Null),
 				);
@@ -242,13 +242,13 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 
-			"extensions:download" => {
+			Store::Vocabulary::IPC::Extensions_Download => {
 				Some(Err(
 					"Marketplace download unavailable in offline mode".to_string()
 				))
 			},
 
-			"extensions:getExtensionsControlManifest" => {
+			Store::Vocabulary::IPC::Extensions_Get_Extensions_Control_Manifest => {
 				dev_log!(
 					"extensions",
 
@@ -265,7 +265,7 @@ pub(crate) async fn route(
 				})))
 			},
 
-			"extensions:resetPinnedStateForAllUserExtensions" => {
+			Store::Vocabulary::IPC::Extensions_Reset_Pinned_State_For_All_User_Extensions => {
 				dev_log!(
 					"extensions",
 
@@ -278,7 +278,7 @@ pub(crate) async fn route(
 			},
 
 			// Local VSIX install.
-			"extensions:install" => {
+			Store::Vocabulary::IPC::Extensions_Install => {
 				Some(
 					ExtensionInstall::Fn(
 						ApplicationHandle.clone(),
@@ -291,7 +291,7 @@ pub(crate) async fn route(
 				)
 			},
 
-			"extensions:uninstall" => {
+			Store::Vocabulary::IPC::Extensions_Uninstall => {
 				Some(
 					ExtensionUninstall::Fn(
 						ApplicationHandle.clone(),
@@ -305,12 +305,12 @@ pub(crate) async fn route(
 			},
 
 			// Reads `extension/package.json` from a `.vsix` archive.
-			"extensions:getManifest" => {
+			Store::Vocabulary::IPC::Extensions_Get_Manifest => {
 				Some(ExtensionGetManifest::Fn(Arguments).await)
 			},
 
 			// `extensions:reinstall` - no gallery, return minimal envelope.
-			"extensions:reinstall" => {
+			Store::Vocabulary::IPC::Extensions_Reinstall => {
 				let ExtID = ArgString(&Arguments, 0);
 
 				dev_log!(
@@ -327,7 +327,7 @@ pub(crate) async fn route(
 			},
 
 			// Metadata update only matters for ratings/icons/readme.
-			"extensions:updateMetadata" => {
+			Store::Vocabulary::IPC::Extensions_Update_Metadata => {
 				dev_log!("extensions", "{} (no-op: no gallery backend)", command);
 
 				Some(Ok(Value::Null))

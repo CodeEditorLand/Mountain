@@ -42,9 +42,10 @@ pub(crate) async fn Fn(
 	}
 
 	for required in required_permissions {
-		if !user_permissions.contains(&required) {
-			return Err(format!("Missing permission: {}", required));
-		}
+		M!(Guard(
+			user_permissions.contains(&required),
+			format!("Missing permission: {}", required)
+		));
 	}
 
 	// Log successful access

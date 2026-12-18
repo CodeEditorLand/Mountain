@@ -112,11 +112,7 @@ impl Probe {
 			Err(_) => return,
 		};
 
-		let Text = match String::from_utf8(StdoutBytes) {
-			Ok(S) => S,
-
-			Err(_) => return,
-		};
+		let Text = M!(Take_Ok_Or(String::from_utf8(StdoutBytes), S, _, return));
 
 		for Line in Text.lines() {
 			let Some((Key, Value)) = Line.split_once('=') else {

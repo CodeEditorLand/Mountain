@@ -268,11 +268,7 @@ pub fn WindowBuild(
 fn BuildInitialURL(LocalhostURL:&str) -> String {
 	let Base = format!("{}/index.html", LocalhostURL);
 
-	let Recent = match ReadRecentlyOpened() {
-		Ok(Value) => Value,
-
-		Err(_) => return Base,
-	};
+	let Recent = M!(Take_Ok_Or(ReadRecentlyOpened(), Value, _, return Base));
 
 	let Workspaces = match M!(Recent |> Key("workspaces") |> Listed) {
 		Some(Array) if !Array.is_empty() => Array,

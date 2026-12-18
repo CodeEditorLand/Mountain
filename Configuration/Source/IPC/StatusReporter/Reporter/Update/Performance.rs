@@ -88,11 +88,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 /// Messages per second across the five newest reports.
 fn Rate(Reporter:&Struct) -> f64 {
-	let History = match Read::History::Fn(Reporter) {
-		Ok(History) => History,
-
-		Err(_) => return 0.0,
-	};
+	let History = M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
 	if History.len() < 2 {
 		return 0.0;
@@ -125,11 +121,7 @@ fn Rate(Reporter:&Struct) -> f64 {
 
 /// Mean processing time across the ten newest reports.
 fn Average(Reporter:&Struct) -> f64 {
-	let History = match Read::History::Fn(Reporter) {
-		Ok(History) => History,
-
-		Err(_) => return 0.0,
-	};
+	let History = M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
 	if History.is_empty() {
 		return 0.0;
@@ -152,11 +144,7 @@ fn Average(Reporter:&Struct) -> f64 {
 
 /// Slowest processing time in the whole ring.
 fn Peak(Reporter:&Struct) -> f64 {
-	let History = match Read::History::Fn(Reporter) {
-		Ok(History) => History,
-
-		Err(_) => return 0.0,
-	};
+	let History = M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
 	History
 		.iter()

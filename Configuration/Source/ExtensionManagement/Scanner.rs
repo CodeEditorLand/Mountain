@@ -89,11 +89,12 @@ fn IsTestOnlyExtension(Name:&str) -> bool {
 /// Sky's `Static/Application/extensions`, the VS Code submodule's
 /// `Dependency/.../extensions` - is treated as built-in.
 pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
-	let Normalised = match DirectoryPath.canonicalize() {
-		Ok(Canonical) => Canonical,
-
-		Err(_) => DirectoryPath.to_path_buf(),
-	};
+	let Normalised = M!(Take_Ok_Or(
+		DirectoryPath.canonicalize(),
+		Canonical,
+		_,
+		DirectoryPath.to_path_buf()
+	));
 
 	// `${Lodge}` explicit override takes priority.
 	match std::env::var("Lodge") {

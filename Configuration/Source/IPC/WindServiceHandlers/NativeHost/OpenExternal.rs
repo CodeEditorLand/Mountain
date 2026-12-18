@@ -69,7 +69,7 @@ pub async fn Fn(
 
 			match crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_owned(),
-				"url:openExternal".to_owned(),
+				Store::Vocabulary::IPC::Url_Open_External.to_owned(),
 				Payload,
 			)
 			.await

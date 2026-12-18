@@ -19,11 +19,7 @@ pub fn Fn(VersionString:&str) {
 
 	let MajorToken = Trimmed.split('.').next().unwrap_or("");
 
-	let Major:u32 = match MajorToken.parse() {
-		Ok(Value) => Value,
-
-		Err(_) => return,
-	};
+	let Major:u32 = M!(Take_Ok_Or(MajorToken.parse(), Value, _, return));
 
 	let Required:u32 = std::env::var("Require")
 		.ok()

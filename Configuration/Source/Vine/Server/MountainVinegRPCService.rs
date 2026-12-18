@@ -2022,10 +2022,7 @@ fn SpawnCocoonChannelReadPump(
 				},
 			};
 
-			let Payload = match Frame.payload {
-				Some(P) => P,
-				None => continue,
-			};
+			let Payload = M!(Take_Some_Or(Frame.payload, P, continue));
 
 			match Payload {
 				Payload::Notification(N) => {

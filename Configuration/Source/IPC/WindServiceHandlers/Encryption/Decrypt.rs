@@ -52,19 +52,21 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let KeyBytes = DeriveKey()
 		.map_err(|E| format!("encryption:decrypt unavailable - {E}"))?;
 
-	let UnboundK = match UnboundKey::new(&AES_256_GCM, &KeyBytes) {
-		Ok(K) => K,
-
-		Err(_) => return Ok(json!("")),
-	};
+	let UnboundK = M!(Take_Ok_Or(
+		UnboundKey::new(&AES_256_GCM, &KeyBytes),
+		K,
+		_,
+		return Ok(json!(""))
+	));
 
 	let Key = LessSafeKey::new(UnboundK);
 
-	let NonceBytes:[u8; 12] = match Blob[..12].try_into() {
-		Ok(Bytes) => Bytes,
-
-		Err(_) => return Ok(json!("")),
-	};
+	let NonceBytes:[u8; 12] = M!(Take_Ok_Or(
+		Blob[..12].try_into(),
+		Bytes,
+		_,
+		return Ok(json!(""))
+	));
 
 	let NonceVal = Nonce::assume_unique_for_key(NonceBytes);
 

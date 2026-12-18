@@ -86,9 +86,10 @@ pub fn InstallVsix(
 
 	InstallRoot:&Path,
 ) -> Result<InstallOutcome, InstallError> {
-	if !VsixPath.exists() {
-		return Err(InstallError::SourceMissing(VsixPath.to_path_buf()));
-	}
+	M!(Guard(
+		VsixPath.exists(),
+		InstallError::SourceMissing(VsixPath.to_path_buf())
+	));
 
 	let Facts = ReadManifestFacts(VsixPath)?;
 

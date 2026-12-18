@@ -70,17 +70,9 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 	let mut Out:Vec<Struct> = Vec::new();
 
 	for Each in Files {
-		let Text = match std::fs::read_to_string(&Each) {
-			Ok(Each) => Each,
+		let Text = M!(Take_Ok_Or(std::fs::read_to_string(&Each), Each, _, continue));
 
-			Err(_) => continue,
-		};
-
-		let Parsed = match syn::parse_file(&Text) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Parsed = M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue));
 
 		let Relative = Each
 			.strip_prefix(Root)

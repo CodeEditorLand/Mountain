@@ -145,7 +145,7 @@ pub(crate) async fn route(
 		// optionally spawn the DAP adapter before forwarding to
 		// Cocoon so vscode.debug extension listeners see a live
 		// session.
-		"debug:startDebugging" => {
+		Store::Vocabulary::IPC::Debug_Start_Debugging => {
 			let FolderURIStr = ArgStringOr(&Arguments, 0, "");
 
 			let Config = ArgVal(&Arguments, 1);
@@ -196,7 +196,7 @@ pub(crate) async fn route(
 		// `debug:addBreakpoints`: store in ApplicationState and emit
 		// sky://debug/breakpointsChanged for renderer decorations,
 		// then forward to Cocoon for onDidChangeBreakpoints.
-		"debug:addBreakpoints" => {
+		Store::Vocabulary::IPC::Debug_Add_Breakpoints => {
 			match Arguments.first() {
 				Some(serde_json::Value::Array(RawBreakpoints)) => {
 					let Entries = BreakpointEntries(RawBreakpoints);
@@ -228,7 +228,7 @@ pub(crate) async fn route(
 
 		// `debug:getBreakpoints`: served from Mountain's local store;
 		// no Cocoon round-trip needed.
-		"debug:getBreakpoints" => {
+		Store::Vocabulary::IPC::Debug_Get_Breakpoints => {
 			let Bps = RunTime
 				.Environment
 				.ApplicationState
@@ -241,7 +241,7 @@ pub(crate) async fn route(
 
 		// `debug:removeBreakpoints`: evict from local store and emit
 		// change event, then forward to Cocoon.
-		"debug:removeBreakpoints" => {
+		Store::Vocabulary::IPC::Debug_Remove_Breakpoints => {
 			match Arguments.first() {
 				Some(serde_json::Value::Array(RawIDs)) => {
 					let IDs:Vec<String> = RawIDs
@@ -274,7 +274,7 @@ pub(crate) async fn route(
 			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
-		"debug:stopDebugging" | "debug:getSessions" => {
+		Store::Vocabulary::IPC::Debug_Stop_Debugging | Store::Vocabulary::IPC::Debug_Get_Sessions => {
 			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 

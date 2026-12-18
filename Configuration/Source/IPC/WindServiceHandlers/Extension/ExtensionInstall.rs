@@ -41,21 +41,16 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
-	let VsixPath = match VsixPathFromArgs(&Args) {
-		Some(Path) => Path,
+	let VsixPath = M!(Take_Some_Or(VsixPathFromArgs(&Args), Path, {
+		dev_log!(
+			"extensions",
+			"extensions:install no-op: Arguments[0] missing or non-file URI"
+		);
 
-		None => {
-			dev_log!(
-				"extensions",
-				"extensions:install no-op: Arguments[0] missing or non-file \
-				 URI"
-			);
+		otel_span!("extensions:install:noop-missing-arg", OTELStart);
 
-			otel_span!("extensions:install:noop-missing-arg", OTELStart);
-
-			return Ok(Value::Null);
-		},
-	};
+		return Ok(Value::Null);
+	}));
 
 	if VsixPath.extension().and_then(|Value| Value.to_str()) != Some("vsix") {
 		dev_log!(

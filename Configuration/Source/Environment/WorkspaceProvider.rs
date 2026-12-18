@@ -608,10 +608,12 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						return ignore::WalkState::Quit;
 					}
 
-					let Entry = match EntryResult {
-						Ok(E) => E,
-						Err(_) => return ignore::WalkState::Continue,
-					};
+					let Entry = M!(Take_Ok_Or(
+						EntryResult,
+						E,
+						_,
+						return ignore::WalkState::Continue
+					));
 
 					if !Entry.file_type().map(|T| T.is_file()).unwrap_or(false)
 					{
@@ -641,10 +643,12 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 					match Url::from_file_path(Path) {
 						Ok(FileURL) => {
-							let mut Guard = match ResultsArc.lock() {
-								Ok(G) => G,
-								Err(_) => return ignore::WalkState::Quit,
-							};
+							let mut Guard = M!(Take_Ok_Or(
+								ResultsArc.lock(),
+								G,
+								_,
+								return ignore::WalkState::Quit
+							));
 
 							if Guard.len() < Cap {
 								Guard.push(FileURL);
