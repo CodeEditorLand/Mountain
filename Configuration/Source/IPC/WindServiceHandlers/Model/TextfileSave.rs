@@ -36,8 +36,7 @@ pub async fn Fn(
 
 	let URI = ResourceArg.to_string();
 
-	let Path = extract_path_from_arg(ResourceArg)
-		.map_err(|E| format!("textFile:save bad resource: {}", E))?;
+	let Path = M!(extract_path_from_arg(ResourceArg) |> Context("textFile:save bad resource"))?;
 
 	dev_log!("vfs", "textFile:save path={:?}", Path);
 

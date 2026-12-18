@@ -19,11 +19,11 @@ use serde_json::{Value, json};
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Extensions = RunTime
+	let Extensions = M!(RunTime
 		.Environment
 		.GetExtensions()
 		.await
-		.map_err(|Error| format!("extensions:getAll failed: {}", Error))?;
+		|> Context("extensions:getAll failed"))?;
 
 	dev_log!(
 		"extensions",

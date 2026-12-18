@@ -66,11 +66,11 @@ pub async fn Fn(
 
 	let InstallRoot = UserExtensionDirectory();
 
-	let Outcome = tokio::task::spawn_blocking(move || {
+	let Outcome = M!(tokio::task::spawn_blocking(move || {
 		VsixInstaller::InstallVsix(&VsixPath, &InstallRoot)
 	})
 	.await
-	.map_err(|Error| format!("extensions:install join error: {}", Error))?
+	|> Context("extensions:install join error"))?
 	.map_err(|Error| format!("extensions:install failed: {}", Error))?;
 
 	Runtime

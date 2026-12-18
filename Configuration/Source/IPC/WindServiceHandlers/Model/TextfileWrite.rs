@@ -32,9 +32,9 @@ pub async fn Fn(
 
 	let Content = M!(Arguments |> Key(1) |> Texted |> Or("") |> Genic);
 
-	tokio::fs::write(&Path, Content.as_bytes())
+	M!(tokio::fs::write(&Path, Content.as_bytes())
 		.await
-		.map_err(|Error| format!("textFile:write failed: {}", Error))?;
+		|> Context("textFile:write failed"))?;
 
 	dev_log!("vfs", "textFile:write ok path={} bytes={}", Path, Content.len());
 

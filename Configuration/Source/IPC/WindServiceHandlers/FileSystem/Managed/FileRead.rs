@@ -30,10 +30,10 @@ pub async fn Fn(
 
 	let provider:Arc<dyn Reader::Trait> = RunTime.Environment.Require();
 
-	let content = provider
+	let content = M!(provider
 		.ReadFile(&PathBuf::from(path))
 		.await
-		.map_err(|Error| format!("Failed to read file: {}", Error))?;
+		|> Context("Failed to read file"))?;
 
 	dev_log!("vfs-verbose", "read: {} ({} bytes)", path, content.len());
 

@@ -29,8 +29,8 @@ pub async fn Fn(
 			|> Require("textFile:read requires path as first argument")
 	)?;
 
-	tokio::fs::read_to_string(Path)
+	M!(tokio::fs::read_to_string(Path)
 		.await
 		.map(Value::String)
-		.map_err(|Error| format!("textFile:read failed: {}", Error))
+		|> Context("textFile:read failed"))
 }

@@ -31,11 +31,11 @@ pub async fn Fn(
 		})?
 		.to_string();
 
-	let Extension = RunTime
+	let Extension = M!(RunTime
 		.Environment
 		.GetExtension(ID)
 		.await
-		.map_err(|Error| format!("extensions:get failed: {}", Error))?;
+		|> Context("extensions:get failed"))?;
 
 	Ok(Extension.unwrap_or(Value::Null))
 }
