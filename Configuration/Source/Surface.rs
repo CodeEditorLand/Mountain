@@ -177,3 +177,5 @@ Table_Module!(Columns);
 Table_Module!(Filters);
 
 Table_Module!(Listeners);
+
+Table_Module!(Indexes);
