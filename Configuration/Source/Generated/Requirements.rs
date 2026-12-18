@@ -3,7 +3,7 @@
 Table! {
 	Table = Requirements,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "4e79eb8b61231c684575d18ff457783f8983bf13f3bac0754aab08d0bb7e8fe0",
+	Digest = "2917df830ff9a88ca89b52537d97064b6f06edfab13a97f1a07d9cd8d4b00234",
 	Lookup = Known,
 	Rows = [
 		("Bypass_Wedged_Cache", "Build", "review", "Declared"),
@@ -33,6 +33,7 @@ Table! {
 		("Proxies.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
 		("Schemas.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
 		("Services.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
+		("Workarounds.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
 		("Address_Repo_Relative", "Store", "publishing_an_address_outside_the_land_root_is_refused", "Declared"),
 		("Compiled_Absence", "Store", "cargo test -p Store", "Declared"),
 		("Machines_Declared", "Store", "cargo test -p Store", "Declared"),

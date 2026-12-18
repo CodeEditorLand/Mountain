@@ -3,7 +3,7 @@
 Table! {
 	Table = Keybindings,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "88ddcaece7361268437b57c2388a7595449dcb5c3d648de23d1cc341f699cb50",
+	Digest = "824f5796ac67a6d19afa0233bb057be0d99ee26a9d6dee59085bdd7e9e9e4954",
 	Lookup = For,
 	Rows = [
 		("breadcrumbs.focusNext", "KeyCode.RightArrow", "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)", ""),
@@ -80,6 +80,7 @@ Table! {
 		("list.toggleSelection", "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter", "WorkbenchListFocusContextKey", ""),
 		("moveActiveEditor", "0", "EditorContextKeys.editorTextFocus", ""),
 		("moveFileToTrash", "KeyCode.Delete", "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerResourceMoveableToTrash)", ""),
+		("noop", "KeyCode.F5", "CONTEXT_IN_DEBUG_MODE", ""),
 		("notification.acceptPrimaryAction", "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA", "ContextKeyExpr.and(CONTEXT_ACCESSIBILITY_MODE_ENABLED, ContextKeyExpr.or(NotificationFocusedContext, NotificationsToastsVisibleContext))", ""),
 		("notification.clear", "KeyCode.Delete", "NotificationFocusedContext", ""),
 		("notification.collapse", "KeyCode.LeftArrow", "NotificationFocusedContext", ""),
