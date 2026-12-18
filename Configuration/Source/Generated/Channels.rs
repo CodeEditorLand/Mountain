@@ -3,7 +3,7 @@
 Table! {
 	Table = Channels,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "388d5b94c08cbc0ef05e191952fb594ab1b54490e4dd9b7957a60de4e0a46477",
+	Digest = "f23c65eceb13f561702cb5fb2a4add2e910147050811516eb567cd7a4837afc4",
 	Lookup = Known,
 	Rows = [
 		("IUserDataSyncResourceProviderService", "IUserDataSyncResourceProviderService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
@@ -62,6 +62,7 @@ Table! {
 		("sharedWebContentExtractor", "ISharedWebContentExtractorService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
 		("sign", "ISignService", "vs/code/electron-main/app.ts", "unknown"),
 		("storage", "IStorageMainService", "vs/code/electron-main/app.ts", "unknown"),
+		("storage", "", "vs/platform/storage/test/electron-main/storageMainService.test.ts", "unknown"),
 		("subscriptions", "", "vs/base/parts/ipc/test/common/ipc.test.ts", "both"),
 		("telemetry", "IServerTelemetryService", "vs/server/node/serverServices.ts", "node"),
 		("telemetryAppender", "", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
