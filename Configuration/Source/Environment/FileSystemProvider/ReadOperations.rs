@@ -132,15 +132,16 @@ pub(super) async fn ReadDirectoryImpl(
 		)
 	})?;
 
-	if !metadata.is_dir() {
-		return Err(Common::Enum::InvalidArgument {
+	M!(Guard(
+		metadata.is_dir(),
+		Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!(
 				"Cannot read directory: path is not a directory: {}",
 				path.display()
 			),
-		});
-	}
+		}
+	));
 
 	let mut entries = Vec::new();
 

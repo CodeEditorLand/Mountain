@@ -27,12 +27,10 @@ pub(super) fn ValidateLanguageFeatureRequest(
 	// Validate position format
 	match M!(position |> Key("line")) {
 		Some(line) => {
-			if !line.is_u64() {
-				return Err(format!(
-					"Invalid line position for {} request",
-					request_type
-				));
-			}
+			M!(Guard(
+				line.is_u64(),
+				format!("Invalid line position for {} request", request_type)
+			));
 		},
 
 		None => {
@@ -45,12 +43,13 @@ pub(super) fn ValidateLanguageFeatureRequest(
 
 	match M!(position |> Key("character")) {
 		Some(character) => {
-			if !character.is_u64() {
-				return Err(format!(
+			M!(Guard(
+				character.is_u64(),
+				format!(
 					"Invalid character position for {} request",
 					request_type
-				));
-			}
+				)
+			));
 		},
 
 		None => {

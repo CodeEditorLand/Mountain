@@ -47,12 +47,13 @@ pub async fn Fn(
 				|Error| format!("Failed to execute open command: {}", Error),
 			)?;
 
-		if !result.status.success() {
-			return Err(format!(
+		M!(Guard(
+			result.status.success(),
+			format!(
 				"Failed to show item in folder: {}",
 				String::from_utf8_lossy(&result.stderr)
-			));
-		}
+			)
+		));
 	}
 
 	#[cfg(target_os = "windows")]
@@ -67,12 +68,13 @@ pub async fn Fn(
 				format!("Failed to execute explorer command: {}", Error)
 			})?;
 
-		if !result.status.success() {
-			return Err(format!(
+		M!(Guard(
+			result.status.success(),
+			format!(
 				"Failed to show item in folder: {}",
 				String::from_utf8_lossy(&result.stderr)
-			));
-		}
+			)
+		));
 	}
 
 	#[cfg(target_os = "linux")]
@@ -104,12 +106,13 @@ pub async fn Fn(
 			}
 		}
 
-		if !last_error.is_empty() {
-			return Err(format!(
+		M!(Guard(
+			last_error.is_empty(),
+			format!(
 				"Failed to show item in folder with any file manager: {}",
 				last_error
-			));
-		}
+			)
+		));
 	}
 
 	dev_log!("vfs", "showed in folder: {}", path_str);

@@ -144,12 +144,10 @@ pub async fn Fn(
 				format!("Failed to execute open command: {}", Error)
 			})?;
 
-		if !result.status.success() {
-			return Err(format!(
-				"Failed to open URL: {}",
-				String::from_utf8_lossy(&result.stderr)
-			));
-		}
+		M!(Guard(
+			result.status.success(),
+			format!("Failed to open URL: {}", String::from_utf8_lossy(&result.stderr))
+		));
 	}
 
 	#[cfg(target_os = "windows")]
@@ -165,12 +163,10 @@ pub async fn Fn(
 				format!("Failed to execute start command: {}", Error)
 			})?;
 
-		if !result.status.success() {
-			return Err(format!(
-				"Failed to open URL: {}",
-				String::from_utf8_lossy(&result.stderr)
-			));
-		}
+		M!(Guard(
+			result.status.success(),
+			format!("Failed to open URL: {}", String::from_utf8_lossy(&result.stderr))
+		));
 	}
 
 	#[cfg(target_os = "linux")]
@@ -201,12 +197,10 @@ pub async fn Fn(
 			}
 		}
 
-		if !last_error.is_empty() {
-			return Err(format!(
-				"Failed to open URL with any handler: {}",
-				last_error
-			));
-		}
+		M!(Guard(
+			last_error.is_empty(),
+			format!("Failed to open URL with any handler: {}", last_error)
+		));
 	}
 
 	dev_log!("lifecycle", "opened URL: {}", url_str);

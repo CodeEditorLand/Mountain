@@ -228,9 +228,10 @@ pub(super) async fn CopyImpl(
 	Utility::PathSecurity::Fn(&env.ApplicationState, target)?;
 
 	// Validate that source exists
-	if !fs::try_exists(source).await.unwrap_or(false) {
-		return Err(Common::Enum::FileSystemNotFound(source.clone()));
-	}
+	M!(Guard(
+		fs::try_exists(source).await.unwrap_or(false),
+		Common::Enum::FileSystemNotFound(source.clone())
+	));
 
 	// Call StatFileImpl from the ReadOperations module
 	let source_metadata =
