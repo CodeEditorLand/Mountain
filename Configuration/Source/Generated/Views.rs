@@ -3,7 +3,7 @@
 Table! {
 	Table = Views,
 	Tuple = (&str, &str, &str, usize),
-	Digest = "5fc4f6761fcdae147f272e3f7820b3c14683e81f7f32f3232129ec55ff823855",
+	Digest = "c1f2c86b1ca519019d0817976dfeafd99724590031ee9e0d3781181a71f4543f",
 	Lookup = Known,
 	Rows = [
 		("Store/Adapters", "Store", "Adapters.md", 1),
@@ -30,9 +30,11 @@ Table! {
 		("Store/Hooks", "Store", "Hooks.md", 1),
 		("Store/HostEntries", "Store", "HostEntries.md", 1),
 		("Store/Hosts", "Store", "Hosts.md", 1),
+		("Store/Indexes", "Store", "Indexes.md", 1),
 		("Store/Keybindings", "Store", "Keybindings.md", 1),
 		("Store/Listeners", "Store", "Listeners.md", 1),
 		("Store/Locks", "Store", "Locks.md", 1),
+		("Store/Mechanisms", "Store", "Mechanisms.md", 1),
 		("Store/Menus", "Store", "Menus.md", 1),
 		("Store/Mined", "Store", "Mined.md", 1),
 		("Store/Needs", "Store", "Needs.md", 1),
@@ -51,6 +53,7 @@ Table! {
 		("Store/StateFamilies", "Store", "StateFamilies.md", 1),
 		("Store/States", "Store", "States.md", 1),
 		("Store/Substitutions", "Store", "Substitutions.md", 1),
+		("Store/Surfaces", "Store", "Surfaces.md", 1),
 		("Store/Terminals", "Store", "Terminals.md", 1),
 		("Store/Tools", "Store", "Tools.md", 1),
 		("Store/Trees", "Store", "Trees.md", 1),
