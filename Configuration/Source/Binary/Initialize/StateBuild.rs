@@ -244,7 +244,6 @@ pub fn BuildMinimal<Handle>(
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	// `BuildMinimal` deliberately ignores its handle: the minimal state is

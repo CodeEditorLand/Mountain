@@ -23,7 +23,6 @@
 use std::path::PathBuf;
 
 pub mod Name {
-
 	//! # FiddeeRoot::Name: the dotfile directory name
 	//!
 	//! ## What this is

@@ -213,7 +213,6 @@ pub(super) async fn OpenDocument(
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	/// Opening a document that is already open must not announce it as

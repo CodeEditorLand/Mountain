@@ -32,7 +32,6 @@ pub fn LogResolvedTiers() {
 
 #[cfg(test)]
 mod Test {
-
 	use super::{Expand, Get, Resolve};
 
 	#[test]

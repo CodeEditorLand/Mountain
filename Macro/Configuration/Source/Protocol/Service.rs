@@ -264,7 +264,6 @@ fn Written<T:quote::ToTokens>(Value:&T) -> String {
 
 #[cfg(test)]
 mod Test {
-
 	use super::Shape;
 
 	/// One body, classified.

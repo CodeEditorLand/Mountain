@@ -45,7 +45,6 @@ pub mod Test;
 
 #[cfg(test)]
 mod Tests {
-
 	use super::{
 		DNSHealthStatus::Struct as DNSHealthStatus,
 		DNSResolutionResult::Struct as DNSResolutionResult,

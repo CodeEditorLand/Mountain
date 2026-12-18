@@ -33,7 +33,6 @@ pub fn Fn(Line:&str) -> Option<String> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::Fn;
 
 	#[test]

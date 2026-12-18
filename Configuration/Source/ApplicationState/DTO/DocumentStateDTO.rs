@@ -449,7 +449,6 @@ fn CMP_Range_Position(A:&RPCRangeDTO, B:&RPCRangeDTO) -> std::cmp::Ordering {
 
 #[cfg(test)]
 mod Test {
-
 	use serde_json::json;
 
 	use super::*;

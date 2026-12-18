@@ -33,7 +33,6 @@ use crate::{
 
 /// Server configuration constants
 mod ServerConfig {
-
 	use std::time::Duration;
 
 	/// Default port for MountainService server

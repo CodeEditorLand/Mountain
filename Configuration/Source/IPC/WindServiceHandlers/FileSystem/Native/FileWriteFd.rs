@@ -148,7 +148,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

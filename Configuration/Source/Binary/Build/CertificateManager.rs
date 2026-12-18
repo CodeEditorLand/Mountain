@@ -873,7 +873,6 @@ struct CertValidityResult {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

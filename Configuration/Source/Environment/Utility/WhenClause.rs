@@ -871,7 +871,6 @@ pub(crate) fn NormalizeKeyExpression(Expression:&str) -> String {
 
 #[cfg(test)]
 mod Tests {
-
 	use serde_json::json;
 
 	use super::*;

@@ -2,16 +2,12 @@
 //!
 //! ## What this is
 //!
-//! `Services`, `Boundaries`, `Channels`, `Proxies`, `ExtensionPoints`,
-//! `StateFamilies`, `Menus` and `Settlement`: the generated tables of the
-//! `Store::Service` rows (825 services: id, symbol, module, side,
-//! dependents), the `Store::Boundary` rows (per service: schemas, channels,
-//! proxies, holes), the `Store::Channel` rows (78 IPC channels: id, service,
-//! module, side), the `Store::Proxy` rows (170 proxies: id, interface,
-//! module, side), the `Store::ExtensionPoint` rows (53 extension points: id,
-//! owner, module), the `Store::StateFamily` rows (350 state families: name,
-//! module, members), the `Store::Menu` rows (593 menus: command, group, when,
-//! module) and the settlement receipt (per file: rows, digest).
+//! One module per derived table (`Services`, `Boundaries`, `Channels`,
+//! `Proxies`, `ExtensionPoints`, `StateFamilies`, `Menus`, `Settlement`,
+//! `Hosts`, `HostEntries`, `Capabilities`, `Events`, `Conditions`,
+//! `Extensions`, `Keybindings`, `Mined`, `Requirements`, `Hooks`,
+//! `Consumers`, `Schemas`, `Compositions`, `Selections`, `Rails`,
+//! `Subscriptions`), each included from `Generated/<Name>.rs`.
 //!
 //! Each `Generated/<Name>.rs` is a **store and a walker**: an unexpanded
 //! `Table!` invocation holding the rows (the store) plus the walker that
@@ -106,162 +102,62 @@ macro_rules! Table_Lookup {
 	(None) => {};
 }
 
-pub mod Services {
+/// Declare one table module: `Generated/<Name>.rs` included under a
+/// `#![allow(non_upper_case_globals)]` module of the same name.
+macro_rules! Table_Module {
+	($Name:ident) => {
+		pub mod $Name {
+			#![allow(non_upper_case_globals)]
 
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Services.rs");
+			include!(concat!("Generated/", stringify!($Name), ".rs"));
+		}
+	};
 }
 
-pub mod Boundaries {
+Table_Module!(Services);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Boundaries);
 
-	include!("Generated/Boundaries.rs");
-}
+Table_Module!(Channels);
 
-pub mod Channels {
+Table_Module!(Proxies);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(ExtensionPoints);
 
-	include!("Generated/Channels.rs");
-}
+Table_Module!(StateFamilies);
 
-pub mod Proxies {
+Table_Module!(Menus);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Settlement);
 
-	include!("Generated/Proxies.rs");
-}
+Table_Module!(Hosts);
 
-pub mod ExtensionPoints {
+Table_Module!(HostEntries);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Capabilities);
 
-	include!("Generated/ExtensionPoints.rs");
-}
+Table_Module!(Events);
 
-pub mod StateFamilies {
+Table_Module!(Conditions);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Extensions);
 
-	include!("Generated/StateFamilies.rs");
-}
+Table_Module!(Keybindings);
 
-pub mod Menus {
+Table_Module!(Mined);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Requirements);
 
-	include!("Generated/Menus.rs");
-}
+Table_Module!(Hooks);
 
-pub mod Settlement {
+Table_Module!(Consumers);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Schemas);
 
-	include!("Generated/Settlement.rs");
-}
+Table_Module!(Compositions);
 
-pub mod Hosts {
+Table_Module!(Selections);
 
-	#![allow(non_upper_case_globals)]
+Table_Module!(Rails);
 
-	include!("Generated/Hosts.rs");
-}
-
-pub mod HostEntries {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/HostEntries.rs");
-}
-
-pub mod Capabilities {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Capabilities.rs");
-}
-
-pub mod Events {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Events.rs");
-}
-
-pub mod Conditions {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Conditions.rs");
-}
-
-pub mod Extensions {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Extensions.rs");
-}
-
-pub mod Keybindings {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Keybindings.rs");
-}
-
-pub mod Mined {
-
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Mined.rs");
-}
-
-pub mod Requirements {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Requirements.rs");
-}
-
-pub mod Hooks {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Hooks.rs");
-}
-
-pub mod Consumers {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Consumers.rs");
-}
-
-pub mod Schemas {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Schemas.rs");
-}
-
-pub mod Compositions {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Compositions.rs");
-}
-
-pub mod Selections {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Selections.rs");
-}
-
-pub mod Rails {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Rails.rs");
-}
-
-pub mod Subscriptions {
-	#![allow(non_upper_case_globals)]
-
-	include!("Generated/Subscriptions.rs");
-}
+Table_Module!(Subscriptions);

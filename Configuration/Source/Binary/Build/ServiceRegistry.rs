@@ -490,7 +490,6 @@ impl Default for ServiceRegistry {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

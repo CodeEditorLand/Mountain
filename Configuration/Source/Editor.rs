@@ -26,7 +26,6 @@
 //! Schema index: `Editor` declares the realised editor primitives.
 
 pub mod Model {
-
 	//! # Editor::Model: the projection, expanded
 	//!
 	//! ## What this is

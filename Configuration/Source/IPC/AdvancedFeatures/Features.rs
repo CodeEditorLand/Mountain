@@ -422,7 +422,6 @@ where
 
 #[cfg(test)]
 mod Test {
-
 	use std::{sync::Arc, time::Duration};
 
 	use bbtree::BBTreeMap;

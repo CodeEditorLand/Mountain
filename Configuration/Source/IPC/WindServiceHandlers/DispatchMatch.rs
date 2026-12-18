@@ -3561,7 +3561,6 @@ pub fn register_wind_ipc_handlers(
 
 #[cfg(test)]
 mod Test {
-
 	use url::Url;
 
 	use super::*;

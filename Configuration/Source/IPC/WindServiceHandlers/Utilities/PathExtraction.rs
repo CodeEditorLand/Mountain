@@ -205,7 +205,6 @@ fn HexDigit(Byte:u8) -> Option<u8> {
 
 #[cfg(test)]
 mod Test {
-
 	use serde_json::json;
 
 	use super::*;

@@ -244,7 +244,6 @@ where
 
 #[cfg(test)]
 mod Test {
-
 	use std::time::Duration;
 
 	use bbtree::BBTreeMap;

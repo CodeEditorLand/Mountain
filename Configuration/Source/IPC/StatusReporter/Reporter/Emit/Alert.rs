@@ -49,7 +49,6 @@ where
 
 #[cfg(test)]
 mod Test {
-
 	use std::{
 		sync::{Arc, Mutex},
 		time::Duration,

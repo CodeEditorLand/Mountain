@@ -134,7 +134,6 @@ pub async fn Fn(
 
 #[cfg(test)]
 mod Test {
-
 	use url::Url;
 
 	use super::*;

@@ -218,7 +218,6 @@ pub(super) async fn NotifyModelRemoved(
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	/// The event body must carry the workbench's dirty/undo/redo state, not a

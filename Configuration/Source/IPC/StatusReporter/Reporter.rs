@@ -33,41 +33,34 @@ use crate::{
 };
 
 pub mod Alert {
-
 	pub mod Threshold;
 }
 
 pub mod Attempt {
-
 	pub mod Recovery;
 }
 
 pub mod Check {
-
 	pub mod Health;
 }
 
 pub mod Clone;
 
 pub mod Discover {
-
 	pub mod Service;
 }
 
 pub mod Emit {
-
 	pub mod Alert;
 
 	pub mod Report;
 }
 
 pub mod Generate {
-
 	pub mod Report;
 }
 
 pub mod Read {
-
 	pub mod Health;
 
 	pub mod History;
@@ -82,24 +75,20 @@ pub mod Read {
 }
 
 pub mod Record {
-
 	pub mod Error;
 }
 
 pub mod Set {
-
 	pub mod Server;
 }
 
 pub mod Start {
-
 	pub mod Discovery;
 
 	pub mod Report;
 }
 
 pub mod Update {
-
 	pub mod Performance;
 }
 

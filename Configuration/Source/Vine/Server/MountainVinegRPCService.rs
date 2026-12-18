@@ -32,7 +32,6 @@ use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, Track, dev_log};
 
 /// Configuration for MountainService
 mod ServiceConfig {
-
 	/// Maximum number of concurrent operations
 	pub const MaxConcurrentOperations:usize = 50;
 

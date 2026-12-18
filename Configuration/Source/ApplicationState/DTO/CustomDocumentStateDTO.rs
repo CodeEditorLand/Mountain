@@ -141,7 +141,6 @@ impl CustomDocumentStateDTO {
 
 #[cfg(test)]
 mod Test {
-
 	use super::*;
 
 	#[test]

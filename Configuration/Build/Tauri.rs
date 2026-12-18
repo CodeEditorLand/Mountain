@@ -262,8 +262,8 @@ pub(super) fn Ensure_Extensions_Manifest() {
 		Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
 	}) else {
 		panic!(
-			"no Tauri Host_Entry places extensions.manifest.json; run the host \
-			 adapter (Maintain Build) to materialise the Host rows"
+			"no Tauri Host_Entry places extensions.manifest.json; run the \
+			 host adapter (Maintain Build) to materialise the Host rows"
 		);
 	};
 
@@ -271,9 +271,9 @@ pub(super) fn Ensure_Extensions_Manifest() {
 
 	if !Manifest.exists() {
 		panic!(
-			"extensions.manifest.json is missing at {}: run `Rest server` \
-			 (or `Maintain Build`) before building Mountain; the build does \
-			 not fabricate a stub into another Element's Target",
+			"extensions.manifest.json is missing at {}: run `Rest server` (or \
+			 `Maintain Build`) before building Mountain; the build does not \
+			 fabricate a stub into another Element's Target",
 			Manifest.display()
 		);
 	}

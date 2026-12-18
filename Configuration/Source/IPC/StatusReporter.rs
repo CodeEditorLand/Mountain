@@ -20,7 +20,6 @@
 //! own.
 
 pub mod Command {
-
 	pub mod AttemptRecovery;
 
 	pub mod ComprehensiveStatus;

@@ -16,7 +16,6 @@
 use std::sync::Mutex;
 
 pub mod Record {
-
 	//! # DevLog::DedupState::Record: one suppression slot
 	//!
 	//! ## What this is
