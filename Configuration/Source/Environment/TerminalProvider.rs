@@ -334,7 +334,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		});
 
 		tokio::spawn(async move {
-			while let Some(Chunk) = ChunkReceiver.recv().await {
+			while let Some(First) = ChunkReceiver.recv().await {
+				// Coalesce chunks already queued: a burst (build output,
+				// `yes`) arrives as several reads, and one fan-out per burst
+				// beats one per read without adding latency when the queue
+				// is empty.
+				let mut Chunk = First;
+
+				while let Ok(Next) = ChunkReceiver.try_recv() {
+					Chunk.extend_from_slice(&Next);
+				}
+
 				{
 					{
 						// Buffer the bytes for replay-on-late-listener. The

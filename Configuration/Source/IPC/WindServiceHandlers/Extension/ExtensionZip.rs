@@ -26,13 +26,17 @@ use std::{
 
 use serde_json::Value;
 
-/// Recursively add `Directory` under `Prefix` in the archive.
+/// Recursively add `Directory` under `Prefix` in the archive; `Name_Prefix`
+/// is prepended to every entry name (empty for a plain zip, `extension/` for
+/// a `.vsix` payload).
 fn Add_Directory(
 	Writer:&mut zip::ZipWriter<std::fs::File>,
 
 	Directory:&Path,
 
 	Prefix:&Path,
+
+	Name_Prefix:&str,
 ) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Directory).map_err(|Error| {
 		format!(
@@ -50,11 +54,14 @@ fn Add_Directory(
 			.strip_prefix(Prefix)
 			.map_err(|Error| format!("extensions:zip: strip prefix failed: {Error}"))?;
 
-		let Name = Relative.to_string_lossy().replace('\\', "/");
+		let Name = format!(
+			"{Name_Prefix}{}",
+			Relative.to_string_lossy().replace('\\', "/")
+		);
 
 		match Entry.file_type() {
 			Ok(Kind) if Kind.is_dir() => {
-				Add_Directory(Writer, &Path, Prefix)?;
+				Add_Directory(Writer, &Path, Prefix, Name_Prefix)?;
 			},
 
 			Ok(Kind) if Kind.is_file() => {
@@ -139,11 +146,69 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 
 	let mut Writer = zip::ZipWriter::new(File);
 
-	Add_Directory(&mut Writer, &Source, &Source)?;
+	Add_Directory(&mut Writer, &Source, &Source, "")?;
 
 	Writer
 		.finish()
 		.map_err(|Error| format!("extensions:zip: finishing archive failed: {Error}"))?;
+
+	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
+		Target.to_string_lossy().to_string(),
+	))
+}
+
+/// Package an unpacked extension directory as a `.vsix` (entries under
+/// `extension/`) under `~/.fcd/cache/extensions/<name>.vsix` and answer its
+/// file URI; the result installs through the same `VsixInstaller` path as a
+/// downloaded VSIX.
+pub fn Directory_To_Vsix(Source:&Path) -> Result<Value, String> {
+	if !Source.is_dir() {
+		return Err(format!(
+			"extensions:installFromLocation: {} is not a directory",
+			Source.display()
+		));
+	}
+
+	if !Source.join("package.json").is_file() {
+		return Err(format!(
+			"extensions:installFromLocation: {} has no package.json",
+			Source.display()
+		));
+	}
+
+	let Name = Source
+		.file_name()
+		.and_then(|Each| Each.to_str())
+		.unwrap_or("extension")
+		.to_string();
+
+	let Directory = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+		.join("cache")
+		.join("extensions");
+
+	std::fs::create_dir_all(&Directory).map_err(|Error| {
+		format!(
+			"extensions:installFromLocation: cache directory {} unavailable: {Error}",
+			Directory.display()
+		)
+	})?;
+
+	let Target = Directory.join(format!("{Name}.vsix"));
+
+	let File = std::fs::File::create(&Target).map_err(|Error| {
+		format!(
+			"extensions:installFromLocation: creating {} failed: {Error}",
+			Target.display()
+		)
+	})?;
+
+	let mut Writer = zip::ZipWriter::new(File);
+
+	Add_Directory(&mut Writer, Source, Source, "extension/")?;
+
+	Writer.finish().map_err(|Error| {
+		format!("extensions:installFromLocation: finishing archive failed: {Error}")
+	})?;
 
 	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
 		Target.to_string_lossy().to_string(),

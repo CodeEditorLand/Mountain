@@ -145,6 +145,112 @@ pub(crate) async fn route(
 				Some(NativeHost::HostProbe::Window_Count(&ApplicationHandle))
 			},
 
+			// ── Window extras ──────────────────────────────────────────────
+			"nativeHost:hideWindow" => {
+				Some(NativeHost::WindowExtras::Hide_Window(&ApplicationHandle))
+			},
+
+			"nativeHost:showWindow" => {
+				Some(NativeHost::WindowExtras::Show_Window(&ApplicationHandle))
+			},
+
+			"nativeHost:setApplicationBadge" => {
+				Some(NativeHost::WindowExtras::Set_Application_Badge(&ApplicationHandle, &Arguments))
+			},
+
+			"nativeHost:getActiveWindowPosition" => {
+				Some(NativeHost::WindowExtras::Get_Active_Window_Position(&ApplicationHandle))
+			},
+
+			"nativeHost:getFreeDiskSpace" => {
+				Some(NativeHost::WindowExtras::Get_Free_Disk_Space(&Arguments))
+			},
+
+			"nativeHost:openWindow" => {
+				Some(NativeHost::WindowExtras::Open_Window(ApplicationHandle.clone()).await)
+			},
+
+			"nativeHost:isGPUCompositingEnabled" => {
+				Some(NativeHost::WindowExtras::Is_GPU_Compositing_Enabled())
+			},
+
+			"nativeHost:requestScreenCaptureAccess" => {
+				Some(NativeHost::WindowExtras::Request_Screen_Capture_Access())
+			},
+
+			"nativeHost:getNativeWindowHandle" => {
+				Some(NativeHost::WindowExtras::Get_Native_Window_Handle())
+			},
+
+			// ── Host misc: toasts, zips, title double-click, probes ────────
+			"nativeHost:showToast" => {
+				Some(NativeHost::HostMisc::Show_Toast(&Arguments).await)
+			},
+
+			"nativeHost:clearToast" => {
+				Some(NativeHost::HostMisc::Clear_Toast(&Arguments))
+			},
+
+			"nativeHost:clearToasts" => {
+				Some(NativeHost::HostMisc::Clear_Toasts())
+			},
+
+			"nativeHost:createZipFile" => {
+				Some(NativeHost::HostMisc::Create_Zip_File(&Arguments))
+			},
+
+			"nativeHost:cancelZipFile" => {
+				Some(NativeHost::HostMisc::Cancel_Zip_File())
+			},
+
+			"nativeHost:handleTitleDoubleClick" => {
+				Some(NativeHost::HostMisc::Handle_Title_Double_Click(&ApplicationHandle))
+			},
+
+			"nativeHost:setWindowIgnoreMouseEvents" => {
+				Some(NativeHost::HostMisc::Set_Window_Ignore_Mouse_Events(&ApplicationHandle, &Arguments))
+			},
+
+			"nativeHost:getMediaAccessStatus" => {
+				Some(NativeHost::HostMisc::Get_Media_Access_Status())
+			},
+
+			"nativeHost:getAppWindows" => {
+				Some(NativeHost::HostMisc::Get_App_Windows())
+			},
+
+			"nativeHost:syncSystemWideKeybindings" => {
+				Some(NativeHost::HostMisc::Sync_System_Wide_Keybindings())
+			},
+
+			"nativeHost:readProxyConfigWithPackage" => {
+				Some(NativeHost::HostMisc::Read_Proxy_Config_With_Package())
+			},
+
+			"nativeHost:resolveProxyWithPackage" => {
+				Some(NativeHost::HostMisc::Resolve_Proxy_With_Package())
+			},
+
+			"nativeHost:windowsGetStringRegKey" => {
+				Some(NativeHost::HostMisc::Windows_Get_String_Reg_Key())
+			},
+
+			"nativeHost:setWindowFolderLocation" => {
+				Some(NativeHost::HostMisc::Set_Window_Folder_Location())
+			},
+
+			"nativeHost:setWindowAssignmentContext" => {
+				Some(NativeHost::HostMisc::Set_Window_Assignment_Context())
+			},
+
+			"nativeHost:startTracing" | "nativeHost:stopTracing" => {
+				Some(NativeHost::HostMisc::Tracing())
+			},
+
+			"nativeHost:profileRenderer" => {
+				Some(NativeHost::HostMisc::Profile_Renderer())
+			},
+
 			// ── Auxiliary window ───────────────────────────────────────────
 			Store::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
 				Some(NativeHost::OpenAuxiliaryWindow::Fn(ApplicationHandle.clone()).await)

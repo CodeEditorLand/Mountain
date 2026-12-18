@@ -30,6 +30,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Length = ArgU64(&Arguments, 2) as usize;
 
+	if Length > 256 * 1024 * 1024 {
+		return Err(format!("file:read: length {} exceeds cap", Length));
+	}
+
 	if Fd == 0 {
 		return Err("file:read: missing or zero fd".to_string());
 	}

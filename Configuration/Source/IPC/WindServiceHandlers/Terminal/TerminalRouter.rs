@@ -796,6 +796,32 @@ pub(crate) async fn route(
 
 				Some(Ok(Value::Null))
 			},
+
+			// ── Remaining localPty atoms ───────────────────────────────────
+			"localPty:getCwd" => {
+				Some(Terminal::PtyMisc::Get_Cwd(RunTime.clone(), &Arguments))
+			},
+
+			"localPty:getInitialCwd" => {
+				Some(Terminal::PtyMisc::Get_Initial_Cwd(RunTime.clone(), &Arguments))
+			},
+
+			"localPty:clearBuffer" => Some(Terminal::PtyMisc::Clear_Buffer(&Arguments)),
+
+			"localPty:sendSignal" => {
+				Some(Terminal::PtyMisc::Send_Signal(RunTime.clone(), &Arguments))
+			},
+
+			"localPty:shutdownAll" => {
+				Some(Terminal::PtyMisc::Shutdown_All(RunTime.clone()).await)
+			},
+
+			"localPty:setParentWindow"
+			| "localPty:setNextCommandId"
+			| "localPty:setUnicodeVersion"
+			| "localPty:requestDetachInstance"
+			| "localPty:acceptDetachInstanceReply"
+			| "localPty:getWslPath" => Some(Terminal::PtyMisc::Acknowledge()),
 		},
 		Fallback: None,
 	}

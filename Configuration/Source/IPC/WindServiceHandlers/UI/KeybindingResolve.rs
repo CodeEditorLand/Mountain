@@ -110,7 +110,7 @@ pub async fn Fn(
 					}
 				})
 				.max_by_key(|(Rule, Specificity)| {
-					(SourceWeight(Rule), *Specificity)
+					(SourceWeight(*Rule), *Specificity)
 				})
 				.map(|(Rule, _)| Rule)
 				.cloned()

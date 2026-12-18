@@ -35,6 +35,9 @@ pub mod LocalPTYGetEnvironment;
 
 pub mod LocalPTYGetProfiles;
 
+/// Remaining `localPty` atoms: cwd, clear buffer, signal, shutdown.
+pub mod PtyMisc;
+
 pub mod ReviveTerminalProcesses;
 
 pub mod SerializeTerminalState;

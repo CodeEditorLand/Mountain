@@ -125,7 +125,7 @@ fn AppendToChannel_With<F>(
 ) -> Result<(), Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> =
+	let Mutated =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			// Enforce total buffer size limit of 10MB per channel to
 			// prevent unbounded memory growth from excessive output
@@ -143,12 +143,16 @@ where
 			}
 
 			ChannelState.Buffer.push_str(Value);
-
-			json!({ "channel": ChannelIdentifier, "text": Value })
 		});
 
-	match Payload {
-		Some(Payload) => {
+	match Mutated {
+		Some(()) => {
+			// Build the payload after the latch is released: copying the
+			// appended text into JSON inside the update closure held the
+			// channel latch for the copy.
+			let Payload =
+				json!({ "channel": ChannelIdentifier, "text": Value });
+
 			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload)
 				.map_err(|Error| {
 					Common::Enum::UserInterfaceInteraction { Reason:Error }

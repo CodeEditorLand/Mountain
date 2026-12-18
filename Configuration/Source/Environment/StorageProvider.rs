@@ -352,11 +352,17 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		Ok(serde_json::to_value(
-			StorageMap
-				.range_cloned::<String, _>(..)
-				.collect::<HashMap<String, Value>>(),
-		)?)
+		// Build the JSON object directly from the map instead of collecting
+		// a HashMap and converting it a second time.
+		let mut Object = serde_json::Map::new();
+
+		let _ = StorageMap.scan::<String, ()>(.., |Key, Value| {
+			Object.insert(Key.clone(), Value.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Ok(Value::Object(Object))
 	}
 
 	/// Overwrites the entire storage map for a given scope and persists it.

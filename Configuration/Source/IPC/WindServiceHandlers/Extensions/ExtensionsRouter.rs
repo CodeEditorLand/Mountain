@@ -675,6 +675,57 @@ pub(crate) async fn route(
 
 				Some(crate::IPC::WindServiceHandlers::Extension::ExtensionZip::Fn(&Extension))
 			},
+
+			// No tips feed, no per-profile extension copies.
+			"extensions:getConfigBasedTips"
+			| "extensions:getImportantExecutableBasedTips"
+			| "extensions:getOtherExecutableBasedTips"
+			| "extensions:installExtensionsFromProfile" => Some(Ok(json!([]))),
+
+			// Install an unpacked extension directory: package it as a `.vsix`
+			// (entries under `extension/`) and install it through the local
+			// VSIX path.
+			"extensions:installFromLocation" => {
+				let Location = Arguments.first().and_then(|Each| {
+					match Each {
+						Value::String(Path) => Some(Path.clone()),
+
+						Other => Other
+							.get("path")
+							.and_then(Value::as_str)
+							.map(str::to_string),
+					}
+				});
+
+				let Location = match Location {
+					Some(Location) => Location,
+
+					None => {
+						return Some(Err(String::from(
+							"extensions:installFromLocation requires a location",
+						)));
+					},
+				};
+
+				let Source = std::path::PathBuf::from(Location);
+
+				match crate::IPC::WindServiceHandlers::Extension::ExtensionZip::Directory_To_Vsix(&Source) {
+					Ok(Uri) => {
+						Some(
+							ExtensionInstall::Fn(
+								ApplicationHandle.clone(),
+
+								RunTime.clone(),
+
+								vec![Uri],
+							)
+							.await,
+						)
+					},
+
+					Err(Why) => Some(Err(Why)),
+				}
+			},
 		},
 
 		Fallback: None,

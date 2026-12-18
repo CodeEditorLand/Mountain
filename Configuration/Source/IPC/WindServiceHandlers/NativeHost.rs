@@ -112,6 +112,9 @@ pub mod HostProbe;
 /// Window-level nativeHost atoms: hide/show, badge, position, disk space, open.
 pub mod WindowExtras;
 
+/// Remaining nativeHost atoms: toasts, zip files, title double-click, probes.
+pub mod HostMisc;
+
 pub mod OpenDevTools;
 
 pub mod OpenExternal;

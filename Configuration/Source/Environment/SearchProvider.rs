@@ -24,7 +24,9 @@ use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-use grep_searcher::{Searcher, SearcherBuilder, Sink, SinkContext, SinkMatch};
+use grep_searcher::{
+	Searcher, SearcherBuilder, Sink, SinkContext, SinkFinish, SinkMatch,
+};
 use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -263,6 +265,11 @@ struct PerFileSink {
 
 	/// How many trailing context lines still belong to the last match.
 	after_remaining:usize,
+
+	/// Matches accumulated for this file only. Merged into the shared
+	/// results once in `finish`, so a search does not lock the results
+	/// mutex and linearly scan them per match.
+	own:Vec<TextMatch>,
 }
 
 impl Sink for PerFileSink {
@@ -383,16 +390,6 @@ impl Sink for PerFileSink {
 			}
 		}
 
-		// Since this sink is per-file, we know `self.path` is correct.
-		let FileURI = url::Url::from_file_path(&self.path)
-			.map_err(|_| {
-				io::Error::new(
-					io::ErrorKind::InvalidInput,
-					"Could not convert path to URL",
-				)
-			})?
-			.to_string();
-
 		let NewMatch = TextMatch {
 			preview:Preview,
 
@@ -407,26 +404,8 @@ impl Sink for PerFileSink {
 
 		self.after_remaining = self.after_cap;
 
-		// Mutex acquired AFTER the column-range scan so contention
-		// doesn't serialise the per-line regex work across the
-		// `WalkBuilder::build_parallel()` workers.
-		let mut ResultsGuard = self.results.lock().map_err(|Error| {
-			io::Error::new(io::ErrorKind::Other, Error.to_string())
-		})?;
-
-		// Find the entry for our file, or create it if it's the first match.
-		match ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI) {
-			Some(FileMatch) => {
-				FileMatch.matches.push(NewMatch);
-			},
-
-			None => {
-				ResultsGuard.push(FileMatch {
-					resource:FileURI,
-					matches:vec![NewMatch],
-				});
-			},
-		}
+		// Accumulate per file; `finish` merges once into the shared results.
+		self.own.push(NewMatch);
 
 		// Continue searching
 		Ok(true)
@@ -468,18 +447,8 @@ impl Sink for PerFileSink {
 				if self.after_remaining > 0 {
 					self.after_remaining -= 1;
 
-					if let Ok(FileURI) = url::Url::from_file_path(&self.path) {
-						let URI = FileURI.to_string();
-
-						if let Ok(mut Guard) = self.results.lock() {
-							if let Some(Entry) =
-								Guard.iter_mut().find(|Each| Each.resource == URI)
-							{
-								if let Some(Last) = Entry.matches.last_mut() {
-									Last.context_after.push(Line);
-								}
-							}
-						}
+					if let Some(Last) = self.own.last_mut() {
+						Last.context_after.push(Line);
 					}
 				}
 			},
@@ -488,6 +457,47 @@ impl Sink for PerFileSink {
 		}
 
 		Ok(true)
+	}
+
+	/// Merge this file's matches into the shared results once per file.
+	fn finish(
+		&mut self,
+
+		_Searcher:&Searcher,
+
+		_:&SinkFinish,
+	) -> Result<(), Self::Error> {
+		if self.own.is_empty() {
+			return Ok(());
+		}
+
+		let FileURI = url::Url::from_file_path(&self.path)
+			.map_err(|_| {
+				io::Error::new(
+					io::ErrorKind::InvalidInput,
+					"Could not convert path to URL",
+				)
+			})?
+			.to_string();
+
+		let mut ResultsGuard = self.results.lock().map_err(|Error| {
+			io::Error::new(io::ErrorKind::Other, Error.to_string())
+		})?;
+
+		match ResultsGuard.iter_mut().find(|fm| fm.resource == FileURI) {
+			Some(FileMatch) => {
+				FileMatch.matches.extend(std::mem::take(&mut self.own));
+			},
+
+			None => {
+				ResultsGuard.push(FileMatch {
+					resource:FileURI,
+					matches:std::mem::take(&mut self.own),
+				});
+			},
+		}
+
+		Ok(())
 	}
 }
 
@@ -823,7 +833,8 @@ impl Search::Trait for MountainEnvironment {
 												before_cap:BeforeContext,
 												after_cap:AfterContext,
 												after_remaining:0,
-											};
+												own:Vec::new(),
+												};
 
 											match Searcher.search_path(
 												&Matcher, EntryPath, Sink,
