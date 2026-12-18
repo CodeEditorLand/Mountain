@@ -4,8 +4,8 @@
 //!
 //! Extension lifecycle: `Scanner` scans bundled and user-installed extension
 //! trees and parses `package.json` manifests, `VsixInstaller` installs VSIX
-//! archives; Mountain owns discovery while activation runs in Cocoon over
-//! gRPC.
+//! archives, `Gallery` is the Open VSX client behind the extension views;
+//! Mountain owns discovery while activation runs in Cocoon over gRPC.
 //!
 //! ## What it refuses
 //!
@@ -23,3 +23,6 @@ pub mod Enablement;
 
 /// VSIX extension archive installation and extraction.
 pub mod VsixInstaller;
+
+/// Open VSX gallery client: search, query, download and control manifest.
+pub mod Gallery;

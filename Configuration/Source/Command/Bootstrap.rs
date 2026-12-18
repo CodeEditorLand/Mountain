@@ -325,31 +325,6 @@ fn CommandSetContext(
 	})
 }
 
-/// Native no-op for `workbench.action.openWalkthrough`. VS Code's
-/// walkthrough UI lives in `workbench/contrib/welcomeGettingStarted` and is
-/// not wired through Land yet. Extensions (notably `claude-code`) invoke this
-/// at activation - returning null avoids a user-visible "command not found"
-/// error while the walkthrough system remains unimplemented.
-fn CommandOpenWalkthrough(
-	_ApplicationHandle:AppHandle<Wry>,
-
-	_Window:WebviewWindow<Wry>,
-
-	_RunTime:Arc<ApplicationRunTime>,
-
-	Argument:Value,
-) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-	Box::pin(async move {
-		dev_log!(
-			"commands",
-			"[Native Command] openWalkthrough (no-op): {}",
-			Argument
-		);
-
-		Ok(Value::Null)
-	})
-}
-
 /// A native command for reloading the window.
 fn CommandReloadWindow(
 	_ApplicationHandle:AppHandle<Wry>,
@@ -637,20 +612,18 @@ pub fn RegisterNativeCommands(
 
 			"ReloadWindow" => CommandHandler::Native(CommandReloadWindow),
 
-			"OpenWalkthrough" => CommandHandler::Native(CommandOpenWalkthrough),
-
-			"SetContext" => CommandHandler::Native(CommandSetContext),
-
-			"VSCodeOpen" => CommandHandler::Native(CommandVSCodeOpen),
-
 			#[Rail::when("Capability/CommandRelay")]
-			"CloseDocument" => {
+			"CloseDocument" | "OpenWalkthrough" => {
 				match Relay.as_ref() {
 					Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
 
 					None => continue,
 				}
 			},
+
+			"SetContext" => CommandHandler::Native(CommandSetContext),
+
+			"VSCodeOpen" => CommandHandler::Native(CommandVSCodeOpen),
 
 			Other => {
 				dev_log!(

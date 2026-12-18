@@ -1,0 +1,373 @@
+//! # Mountain::ExtensionManagement::Gallery
+//!
+//! ## What this is
+//!
+//! The Open VSX gallery client behind the extension IPC surface: `Search`
+//! (free-text query to the registry's search endpoint), `Query` (one extension
+//! per identifier), `Download` (VSIX bytes fetched from the registry and
+//! written under the user extension cache) and `ControlManifest` (the
+//! blocked/deprecated manifest shape the workbench reads).
+//!
+//! ## Why it exists
+//!
+//! The extension router answered every gallery call with an empty list and
+//! refused `extensions:download` as offline, so the extension views showed no
+//! marketplace results even though the workbench's gallery manifest names the
+//! registry. One client owns the registry URL, the request and the gallery
+//! extension shape the workbench revives.
+//!
+//! ## What it refuses
+//!
+//! - An empty query or empty identifier: an empty result, never a request.
+//! - A registry error, malformed body, missing extension or failed write: an
+//!   error naming the step; `Download` fetches the whole VSIX before it
+//!   writes, so a failed download never leaves a partial file behind.
+
+use std::{
+	path::PathBuf,
+	sync::OnceLock,
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Value, json};
+
+/// The registry root the workbench's gallery manifest names.
+const Service:&str = "https://open-vsx.org/api";
+
+/// The one HTTP client: one connection pool across gallery calls.
+fn Client() -> Result<&'static reqwest::Client, String> {
+	static Shared:OnceLock<reqwest::Client> = OnceLock::new();
+
+	if let Some(Ready) = Shared.get() {
+		return Ok(Ready);
+	}
+
+	let Built = reqwest::Client::builder()
+		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
+		.build()
+		.map_err(|Error| format!("gallery: client build failed: {Error}"))?;
+
+	let _ = Shared.set(Built);
+
+	Shared
+		.get()
+		.ok_or_else(|| String::from("gallery: client unavailable after build"))
+}
+
+/// Milliseconds since the Unix epoch for a registry ISO-8601 timestamp, or
+/// `0` when the field is absent or unparseable.
+fn Timestamp_Ms(Value:&Value) -> u64 {
+	let Text = match Value.as_str() {
+		Some(Text) => Text,
+
+		None => {
+			return 0;
+		},
+	};
+
+	match chrono::DateTime::parse_from_rfc3339(Text) {
+		Ok(Parsed) => {
+			let Millis = Parsed.timestamp_millis();
+
+			match Millis < 0 {
+				true => 0,
+
+				false => Millis as u64,
+			}
+		},
+
+		Err(_) => 0,
+	}
+}
+
+/// One registry extension mapped to the gallery extension shape the workbench
+/// revives (`identifier`, `publisher`, `versions`, display metadata).
+fn To_Extension(Entry:&Value) -> Option<Value> {
+	let Namespace = Entry.get("namespace")?.as_str()?;
+
+	let Name = Entry.get("name")?.as_str()?;
+
+	let Version = Entry.get("version").and_then(Value::as_str).unwrap_or("");
+
+	let Download = Entry
+		.get("files")
+		.and_then(|Files| Files.get("download"))
+		.and_then(Value::as_str)
+		.unwrap_or("");
+
+	let Icon = Entry
+		.get("files")
+		.and_then(|Files| Files.get("icon"))
+		.and_then(Value::as_str)
+		.unwrap_or("");
+
+	let Display = Entry
+		.get("displayName")
+		.and_then(Value::as_str)
+		.unwrap_or(Name);
+
+	let Description = Entry
+		.get("description")
+		.and_then(Value::as_str)
+		.unwrap_or("");
+
+	let Target = Entry
+		.get("targetPlatform")
+		.and_then(Value::as_str)
+		.unwrap_or("universal");
+
+	let Categories = Entry
+		.get("categories")
+		.and_then(Value::as_array)
+		.cloned()
+		.unwrap_or_default();
+
+	let Tags = Entry
+		.get("tags")
+		.and_then(Value::as_array)
+		.cloned()
+		.unwrap_or_default();
+
+	let Updated = Timestamp_Ms(Entry.get("timestamp").unwrap_or(&Value::Null));
+
+	Some(json!({
+		"identifier": { "id": format!("{Namespace}.{Name}") },
+		"name": Name,
+		"publisher": {
+			"publisherName": Namespace,
+			"displayName": Namespace,
+		},
+		"versions": [{
+			"version": Version,
+			"targetPlatform": Target,
+			"assetUri": Download,
+			"fallbackAssetUri": Download,
+			"files": [{ "assetType": "Microsoft.VisualStudio.Services.VSIXPackage", "source": Download }],
+			"properties": [],
+		}],
+		"displayName": Display,
+		"description": Description,
+		"shortDescription": Description,
+		"installCount": Entry.get("downloadCount").and_then(Value::as_u64).unwrap_or(0),
+		"rating": Entry.get("averageRating").and_then(Value::as_f64).unwrap_or(0.0),
+		"iconUrl": Icon,
+		"lastUpdated": Updated,
+		"publishedDate": Updated,
+		"tags": Tags,
+		"categories": Categories,
+		"publisherDisplayName": Namespace,
+		"state": 0,
+	}))
+}
+
+/// Free-text gallery search: `{ galleryExtensions, total }`.
+///
+/// An empty query answers an empty result rather than asking the registry
+/// for everything.
+pub async fn Search(
+	Query:&str,
+
+	Offset:u64,
+
+	Size:u64,
+) -> Result<Value, String> {
+	if Query.trim().is_empty() {
+		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
+	}
+
+	let Response = Client()?
+		.get(format!("{Service}/-/search"))
+		.query(&[
+			("query", Query),
+			("offset", &Offset.to_string()),
+			("size", &Size.to_string()),
+			("includeAllVersions", "true"),
+		])
+		.send()
+		.await
+		.map_err(|Error| format!("gallery: search request failed: {Error}"))?;
+
+	if !Response.status().is_success() {
+		return Err(format!(
+			"gallery: search answered {}",
+			Response.status()
+		));
+	}
+
+	let Body:Value = Response
+		.json()
+		.await
+		.map_err(|Error| format!("gallery: search body unreadable: {Error}"))?;
+
+	let Entries = Body
+		.get("extensions")
+		.and_then(Value::as_array)
+		.cloned()
+		.unwrap_or_default();
+
+	let Gallery:Vec<Value> = Entries.iter().filter_map(To_Extension).collect();
+
+	let Total = Body
+		.get("totalSize")
+		.and_then(Value::as_u64)
+		.unwrap_or(Gallery.len() as u64);
+
+	Ok(json!({ "galleryExtensions": Gallery, "total": Total }))
+}
+
+/// One registry entry per `publisher.name` identifier; an identifier the
+/// registry does not know is skipped, never an error for the whole list.
+pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
+	let mut Out:Vec<Value> = Vec::new();
+
+	for Id in Ids {
+		let Trimmed = Id.trim();
+
+		if Trimmed.is_empty() {
+			continue;
+		}
+
+		let (Publisher, Name) = match Trimmed.split_once('.') {
+			Some(Pair) => Pair,
+
+			None => {
+				continue;
+			},
+		};
+
+		let Response = Client()?
+			.get(format!("{Service}/{Publisher}/{Name}"))
+			.send()
+			.await
+			.map_err(|Error| {
+				format!("gallery: query '{Trimmed}' failed: {Error}")
+			})?;
+
+		if !Response.status().is_success() {
+			continue;
+		}
+
+		let Body:Value = match Response.json().await {
+			Ok(Body) => Body,
+
+			Err(_) => {
+				continue;
+			},
+		};
+
+		if let Some(Extension) = To_Extension(&Body) {
+			Out.push(Extension);
+		}
+	}
+
+	Ok(Out)
+}
+
+/// The VSIX bytes for `Identifier` at `Version`, fetched whole and written
+/// under `~/.fcd/cache/extensions/<publisher>.<name>-<version>.vsix`.
+///
+/// Returns the `file://` URI component the workbench's `extensions:download`
+/// caller revives. A failed fetch writes nothing.
+pub async fn Download(
+	Identifier:&str,
+
+	Version:&str,
+) -> Result<Value, String> {
+	let (Publisher, Name) = match Identifier.trim().split_once('.') {
+		Some(Pair) => Pair,
+
+		None => {
+			return Err(format!(
+				"gallery: download needs a `publisher.name` identifier (got `{Identifier}`)"
+			));
+		},
+	};
+
+	let MetaUrl = match Version.trim().is_empty() {
+		true => format!("{Service}/{Publisher}/{Name}/latest"),
+
+		false => format!("{Service}/{Publisher}/{Name}/{}", Version.trim()),
+	};
+
+	let Response = Client()?
+		.get(&MetaUrl)
+		.send()
+		.await
+		.map_err(|Error| format!("gallery: metadata request failed: {Error}"))?;
+
+	if !Response.status().is_success() {
+		return Err(format!(
+			"gallery: metadata answered {} for `{Identifier}`",
+			Response.status()
+		));
+	}
+
+	let Meta:Value = Response
+		.json()
+		.await
+		.map_err(|Error| format!("gallery: metadata unreadable: {Error}"))?;
+
+	let Resolved = Meta
+		.get("version")
+		.and_then(Value::as_str)
+		.unwrap_or(Version)
+		.to_string();
+
+	let DownloadUrl = Meta
+		.get("files")
+		.and_then(|Files| Files.get("download"))
+		.and_then(Value::as_str)
+		.ok_or_else(|| {
+			format!("gallery: `{Identifier}` has no download asset")
+		})?
+		.to_string();
+
+	let Bytes = Client()?
+		.get(&DownloadUrl)
+		.send()
+		.await
+		.map_err(|Error| format!("gallery: download request failed: {Error}"))?
+		.bytes()
+		.await
+		.map_err(|Error| format!("gallery: download body unreadable: {Error}"))?;
+
+	let Directory = crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+		.join("cache")
+		.join("extensions");
+
+	tokio::fs::create_dir_all(&Directory)
+		.await
+		.map_err(|Error| format!("gallery: cache directory failed: {Error}"))?;
+
+	let FileName = format!("{Publisher}.{Name}-{Resolved}.vsix");
+
+	let Target:PathBuf = Directory.join(&FileName);
+
+	tokio::fs::write(&Target, &Bytes)
+		.await
+		.map_err(|Error| format!("gallery: writing {} failed: {Error}", Target.display()))?;
+
+	Ok(crate::IPC::URIComponents::FromFilePath::Fn(
+		Target.to_string_lossy().to_string(),
+	))
+}
+
+/// The extension control manifest: the registry publishes no blocked or
+/// deprecated list through this API, so the workbench reads the empty shape.
+pub fn ControlManifest() -> Value {
+	json!({
+		"malicious": [],
+		"deprecated": {},
+		"search": [],
+		"autoUpdate": {},
+	})
+}
+
+/// Seconds since the Unix epoch; kept for callers that need a clock reading
+/// without pulling `SystemTime` into their module.
+pub fn Now_Seconds() -> u64 {
+	SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map(|Each| Each.as_secs())
+		.unwrap_or(0)
+}

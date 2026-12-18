@@ -6,13 +6,14 @@
 //! scanSystemExtensions,scanUserExtensions,activate,install,uninstall,
 //! getManifest,reinstall,updateMetadata,getUninstalled,query,getExtensions,
 //! getRecommendations,search,getCoreTranslation,download,
-//! getExtensionsControlManifest,resetPinnedStateForAllUserExtensions}` —
-//! scan variants rewrite `type` (0 System, 1 User); gallery is offline.
+//! getExtensionsControlManifest,resetPinnedStateForAllUserExtensions}` -
+//! scan variants rewrite `type` (0 System, 1 User); gallery calls go through
+//! `ExtensionManagement::Gallery` (Open VSX).
 //!
 //! ## What it refuses
 //!
-//! - Any other command: fallback `None`; `extensions:download`: `"Marketplace
-//!   download unavailable in offline mode"`; empty activate id: `null`.
+//! - Any other command: fallback `None`; `extensions:download` for an empty
+//!   identifier: error naming the missing identifier; empty activate id: `null`.
 
 use std::sync::Arc;
 
@@ -37,6 +38,74 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 	dev_log,
 };
+
+/// Every extension identifier an argument list names: bare strings, `id`
+/// fields or `identifier.id` envelopes (flat or inside one array).
+fn Ids_From_Args(Arguments:&[Value]) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for Each in Arguments {
+		match Each {
+			Value::String(Id) => Out.push(Id.clone()),
+
+			Value::Array(Items) => {
+				for Item in Items {
+					match Item {
+						Value::String(Id) => Out.push(Id.clone()),
+
+						Other => {
+							if let Some(Id) = Id_From_Value(Other) {
+								Out.push(Id);
+							}
+						},
+					}
+				}
+			},
+
+			Other => {
+				if let Some(Id) = Id_From_Value(Other) {
+					Out.push(Id);
+				}
+			},
+		}
+	}
+
+	Out
+}
+
+/// The extension identifier one value names: a string, its `id` field or its
+/// `identifier.id` envelope.
+fn Id_From_Value(Value:&Value) -> Option<String> {
+	match Value {
+		Value::String(Id) => Some(Id.clone()),
+
+		Other => Other
+			.get("id")
+			.and_then(Value::as_str)
+			.or_else(|| {
+				Other
+					.get("identifier")
+					.and_then(|Identifier| Identifier.get("id"))
+					.and_then(Value::as_str)
+			})
+			.map(str::to_string),
+	}
+}
+
+/// The version one download argument names: a bare string in the second slot
+/// or the `version` field of an extension envelope.
+fn Version_From_Args(Arguments:&[Value]) -> String {
+	match Arguments.get(1) {
+		Some(Value::String(Version)) => Version.clone(),
+
+		_ => Arguments
+			.first()
+			.and_then(|Each| Each.get("version"))
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.to_string(),
+	}
+}
 
 /// Routes extensions commands. Returns Some(result) for handled commands,
 /// None otherwise (caller falls through to next dispatch arm).
@@ -187,15 +256,31 @@ pub(crate) async fn route(
 				Some(Ok(Value::Array(Vec::new())))
 			},
 
-			// Gallery is offline: Mountain has no marketplace backend.
+			// Gallery queries: one registry entry per named identifier.
 			Store::Vocabulary::IPC::Extensions_Query
-			| Store::Vocabulary::IPC::Extensions_Get_Extensions
-			| Store::Vocabulary::IPC::Extensions_Get_Recommendations => {
+			| Store::Vocabulary::IPC::Extensions_Get_Extensions => {
+				let Ids = Ids_From_Args(&Arguments);
+
 				dev_log!(
 					"extensions",
+					"{} querying {} identifier(s)",
+					command,
+					Ids.len()
+				);
 
-					"{} (offline gallery - returning [])",
+				match crate::ExtensionManagement::Gallery::Query(&Ids).await {
+					Ok(Entries) => Some(Ok(Value::Array(Entries))),
 
+					Err(Why) => Some(Err(Why)),
+				}
+			},
+
+			// The registry publishes no recommendation feed; the workbench
+			// derives recommendations from its own lists.
+			Store::Vocabulary::IPC::Extensions_Get_Recommendations => {
+				dev_log!(
+					"extensions",
+					"{} (no registry recommendation feed - returning [])",
 					command
 				);
 
@@ -203,13 +288,31 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensions_Search => {
+				let Query = ArgString(&Arguments, 0);
+
+				let Size = Arguments
+					.get(1)
+					.and_then(Value::as_u64)
+					.unwrap_or(20);
+
+				let Offset = Arguments
+					.get(2)
+					.and_then(Value::as_u64)
+					.unwrap_or(0);
+
 				dev_log!(
 					"extensions",
-
-					"extensions:search (offline gallery - returning empty)"
+					"extensions:search query='{}' size={} offset={}",
+					Query,
+					Size,
+					Offset
 				);
 
-				Some(Ok(json!({ "galleryExtensions": [], "total": 0 })))
+				match crate::ExtensionManagement::Gallery::Search(&Query, Offset, Size).await {
+					Ok(Result) => Some(Ok(Result)),
+
+					Err(Why) => Some(Err(Why)),
+				}
 			},
 
 			Store::Vocabulary::IPC::Extensions_Get_Core_Translation => Some(Ok(Value::Null)),
@@ -243,26 +346,43 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extensions_Download => {
-				Some(Err(
-					"Marketplace download unavailable in offline mode".to_string()
-				))
+				let Identifier = Arguments
+					.first()
+					.and_then(Id_From_Value)
+					.unwrap_or_default();
+
+				if Identifier.is_empty() {
+					return Some(Err(String::from(
+						"extensions:download requires an extension identifier",
+					)));
+				}
+
+				let Version = Version_From_Args(&Arguments);
+
+				dev_log!(
+					"extensions",
+					"extensions:download {} @ {}",
+					Identifier,
+					match Version.is_empty() {
+						true => "latest",
+
+						false => Version.as_str(),
+					}
+				);
+
+				match crate::ExtensionManagement::Gallery::Download(&Identifier, &Version).await {
+					Ok(Uri) => Some(Ok(Uri)),
+
+					Err(Why) => Some(Err(Why)),
+				}
 			},
 
 			Store::Vocabulary::IPC::Extensions_Get_Extensions_Control_Manifest => {
-				dev_log!(
-					"extensions",
+				dev_log!("extensions", "{} (control manifest)", command);
 
-					"{} (offline gallery - empty manifest)",
-
-					command
-				);
-
-				Some(Ok(json!({
-					"malicious": [],
-					"deprecated": {},
-					"search": [],
-					"autoUpdate": {},
-				})))
+				Some(Ok(
+					crate::ExtensionManagement::Gallery::ControlManifest(),
+				))
 			},
 
 			Store::Vocabulary::IPC::Extensions_Reset_Pinned_State_For_All_User_Extensions => {
