@@ -58,17 +58,13 @@ pub async fn Fn() -> Result<Value, String> {
 fn ComputeOSStatistics() -> Value {
 	use sysinfo::System;
 
-	let mut Sys = match System::new() {
-		Ok(Sys) => Sys,
-
-		Err(_) => {
-			return json!({
-				"totalmem": 0u64,
-				"freemem": 0u64,
-				"loadavg": [0.0, 0.0, 0.0]
-			});
-		},
-	};
+	let mut Sys = M!(Take_Ok_Or(System::new(), Sys, _, {
+		return json!({
+			"totalmem": 0u64,
+			"freemem": 0u64,
+			"loadavg": [0.0, 0.0, 0.0]
+		});
+	}));
 
 	Sys.refresh_memory();
 

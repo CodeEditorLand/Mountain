@@ -56,18 +56,14 @@ impl Trait for ApplicationRunTime {
 
 		self.Scheduler.Submit(Task, Priority::Normal);
 
-		match ResultReceiver.await {
-			Ok(Result) => Result,
+		M!(Take_Ok_Or(ResultReceiver.await, Result, _, {
+			let Message = "Effect execution canceled; oneshot channel \
+			               closed."
+				.to_string();
 
-			Err(_) => {
-				let Message = "Effect execution canceled; oneshot channel \
-				               closed."
-					.to_string();
+			dev_log!("lifecycle", "error: {}", Message);
 
-				dev_log!("lifecycle", "error: {}", Message);
-
-				Err(Common::Enum::IPCError { Description:Message }.into())
-			},
-		}
+			Err(Common::Enum::IPCError { Description:Message }.into())
+		}))
 	}
 }

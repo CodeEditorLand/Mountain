@@ -49,11 +49,12 @@ pub(super) fn Configure_Tauri(
 
 	let Content = read_to_string(File)?;
 
-	let mut Tauri:Value = match json5::from_str(&Content) {
-		Ok(Value) => Value,
-
-		Err(_) => serde_json::from_str(&Content)?,
-	};
+	let mut Tauri:Value = M!(Take_Ok_Or(
+		json5::from_str(&Content),
+		Value,
+		_,
+		serde_json::from_str(&Content)?
+	));
 
 	match Tauri.get_mut("version") {
 		Some(Entry) => {

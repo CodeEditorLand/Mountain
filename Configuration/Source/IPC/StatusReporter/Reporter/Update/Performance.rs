@@ -48,16 +48,17 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		|> Map(|Each| Each.as_millis() as u64)
 		|> Default);
 
-	let mut Metrics = match Reporter.performance_metrics.lock() {
-		Ok(Guard) => Guard,
-
-		Err(Error) => {
+	let mut Metrics = M!(Take_Ok(
+		Reporter.performance_metrics.lock(),
+		Guard,
+		Error,
+		{
 			return Err(format!(
 				"Failed to access performance metrics: {}",
 				Error
 			));
-		},
-	};
+		}
+	));
 
 	Metrics.messages_per_second = Rate;
 

@@ -14,19 +14,15 @@ use super::TauriIPCServer;
 use crate::dev_log;
 
 pub(crate) async fn Fn(Server:&TauriIPCServer) {
-	let mut queue = match Server.message_queue.lock() {
-		Ok(queue) => queue,
+	let mut queue = M!(Take_Ok(Server.message_queue.lock(), queue, e, {
+		dev_log!(
+			"ipc",
+			"error: [TauriIPCServer] Failed to access Message queue: {}",
+			e
+		);
 
-		Err(e) => {
-			dev_log!(
-				"ipc",
-				"error: [TauriIPCServer] Failed to access Message queue: {}",
-				e
-			);
-
-			return;
-		},
-	};
+		return;
+	}));
 
 	while let Some(Message) = queue.pop() {
 		match Server.EmitMessage(&Message).await {

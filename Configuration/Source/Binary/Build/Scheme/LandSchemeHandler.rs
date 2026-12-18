@@ -75,15 +75,11 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	dev_log!("lifecycle", "[Scheme] Handling land:// request: {}", uri);
 
 	// Parse URI to extract domain and path
-	let (domain, path) = match ParseLandURI(&uri) {
-		Ok(result) => result,
+	let (domain, path) = M!(Take_Ok(ParseLandURI(&uri), result, e, {
+		dev_log!("lifecycle", "error: [Scheme] Failed to parse URI: {}", e);
 
-		Err(e) => {
-			dev_log!("lifecycle", "error: [Scheme] Failed to parse URI: {}", e);
-
-			return BuildErrorResponse(400, &format!("Bad Request: {}", e));
-		},
-	};
+		return BuildErrorResponse(400, &format!("Bad Request: {}", e));
+	}));
 
 	// Handle CORS preflight requests
 	if request.method() == Method::OPTIONS {

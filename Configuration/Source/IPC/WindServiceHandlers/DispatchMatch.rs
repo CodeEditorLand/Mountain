@@ -3475,19 +3475,15 @@ pub async fn mountain_ipc_invoke(
 		CommandPriority,
 	);
 
-	let Result = match ResultReceiver.await {
-		Ok(Dispatched) => Dispatched,
+	let Result = M!(Take_Ok_Or(ResultReceiver.await, Dispatched, _, {
+		dev_log!(
+			"ipc",
+			"error: [WindServiceHandlers] IPC task cancelled before \
+			 producing a result"
+		);
 
-		Err(_) => {
-			dev_log!(
-				"ipc",
-				"error: [WindServiceHandlers] IPC task cancelled before \
-				 producing a result"
-			);
-
-			Err("IPC task cancelled before result was produced".to_string())
-		},
-	};
+		Err("IPC task cancelled before result was produced".to_string())
+	}));
 
 	// The handler returned (or the task was dropped): the request is no longer
 	// cancellable, so drop its in-flight entry. `Consume` may already have

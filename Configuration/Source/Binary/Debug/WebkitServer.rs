@@ -126,18 +126,14 @@ pub fn install(window:&WebviewWindow<Wry>) {
 fn StartServer() {
 	let port = MountainPort();
 
-	let listener = match TcpListener::bind(("127.0.0.1", port)) {
-		Ok(l) => l,
+	let listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", port)), l, e, {
+		eprintln!(
+			"[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}",
+			port, e
+		);
 
-		Err(e) => {
-			eprintln!(
-				"[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}",
-				port, e
-			);
-
-			return;
-		},
-	};
+		return;
+	}));
 
 	eprintln!(
 		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \

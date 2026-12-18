@@ -93,15 +93,11 @@ pub fn Install() {
 
 	let Port = Port();
 
-	let Listener = match TcpListener::bind(("127.0.0.1", Port)) {
-		Ok(It) => It,
+	let Listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", Port)), It, Cause, {
+		eprintln!("[DebugREPL] bind 127.0.0.1:{Port}: {Cause}");
 
-		Err(Cause) => {
-			eprintln!("[DebugREPL] bind 127.0.0.1:{Port}: {Cause}");
-
-			return;
-		},
-	};
+		return;
+	}));
 
 	Watch(format!("debugrepl listening on 127.0.0.1:{Port}"));
 

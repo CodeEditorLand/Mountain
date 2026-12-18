@@ -147,20 +147,16 @@ async fn LaunchAndConnectAir(
 		.stderr(std::process::Stdio::piped())
 		.spawn();
 
-	let mut Child = match SpawnResult {
-		Ok(C) => C,
+	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
+		dev_log!(
+			"grpc",
+			"warn: [AirStart] Failed to spawn Air ({}); running without \
+			 Air",
+			Error
+		);
 
-		Err(Error) => {
-			dev_log!(
-				"grpc",
-				"warn: [AirStart] Failed to spawn Air ({}); running without \
-				 Air",
-				Error
-			);
-
-			return Ok(());
-		},
-	};
+		return Ok(());
+	}));
 
 	let AirPID = Child.id();
 

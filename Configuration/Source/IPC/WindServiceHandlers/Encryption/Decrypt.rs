@@ -25,18 +25,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(json!(""));
 	}
 
-	let Blob = match B64.decode(&Ciphertext) {
-		Ok(B) => B,
+	let Blob = M!(Take_Ok(B64.decode(&Ciphertext), B, _, {
+		dev_log!(
+			"encryption",
+			"warn: encryption:decrypt invalid base64 - returning empty"
+		);
 
-		Err(_) => {
-			dev_log!(
-				"encryption",
-				"warn: encryption:decrypt invalid base64 - returning empty"
-			);
-
-			return Ok(json!(""));
-		},
-	};
+		return Ok(json!(""));
+	}));
 
 	// Minimum: 12 (nonce) + 16 (GCM tag) = 28 bytes
 	if Blob.len() < 28 {

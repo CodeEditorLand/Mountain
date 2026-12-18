@@ -464,20 +464,17 @@ pub fn Fn() {
 				let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 				for (Index, Path) in InitialFolderPaths.iter().enumerate() {
-					let URI = match url::Url::from_directory_path(Path) {
-						Ok(U) => U,
-						Err(()) => {
-							dev_log!(
-								"lifecycle",
+					let URI = M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
+						dev_log!(
+							"lifecycle",
 
-								"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
+							"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
 
-								Path.display()
-							);
+							Path.display()
+						);
 
-							continue;
-						},
-					};
+						continue;
+					}));
 
 					let Name = Path
 						.file_name()
@@ -1098,21 +1095,17 @@ pub fn Fn() {
 			])
 			.build(tauri::generate_context!());
 
-		let App = match Built {
-			Ok(App) => App,
+		let App = M!(Take_Ok(Built, App, Error, {
+			dev_log!(
+				"lifecycle",
 
-			Err(Error) => {
-				dev_log!(
-					"lifecycle",
+				"error: [Boot] [Tauri] Failed to build application: {}",
 
-					"error: [Boot] [Tauri] Failed to build application: {}",
+				Error
+			);
 
-					Error
-				);
-
-				return;
-			},
-		};
+			return;
+		}));
 
 		App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
 				// Debug-only: log selected lifecycle events

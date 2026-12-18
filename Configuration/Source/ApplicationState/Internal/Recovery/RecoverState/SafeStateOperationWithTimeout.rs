@@ -33,10 +33,11 @@ where
 		let _ = Sender.send(Operation());
 	});
 
-	match Receiver.recv_timeout(std::time::Duration::from_millis(TimeoutMs)) {
-		Ok(Result) => Result,
-
-		Err(_) => {
+	M!(Take_Ok_Or(
+		Receiver.recv_timeout(std::time::Duration::from_millis(TimeoutMs)),
+		Result,
+		_,
+		{
 			dev_log!(
 				"lifecycle",
 				"error: [RecoverState] Operation '{}' timed out after {}ms",
@@ -47,6 +48,6 @@ where
 			Err(Common::Enum::Unknown {
 				Description:format!("Operation '{}' timed out", OperationName),
 			})
-		},
-	}
+		}
+	))
 }

@@ -108,16 +108,17 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		None => {},
 	}
 
-	let Metrics = match Reporter.performance_metrics.lock() {
-		Ok(Guard) => Guard,
-
-		Err(Error) => {
+	let Metrics = M!(Take_Ok(
+		Reporter.performance_metrics.lock(),
+		Guard,
+		Error,
+		{
 			return Err(format!(
 				"Failed to access performance metrics: {}",
 				Error
 			));
-		},
-	};
+		}
+	));
 
 	if Metrics.average_latency_ms > 100.0 {
 		Score -= 20.0;

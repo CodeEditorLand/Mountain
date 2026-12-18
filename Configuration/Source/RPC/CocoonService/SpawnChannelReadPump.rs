@@ -35,19 +35,16 @@ pub(crate) fn Fn(
 
 	tauri::async_runtime::spawn(async move {
 		while let Some(FrameResult) = Inbound.next().await {
-			let Frame = match FrameResult {
-				Ok(F) => F,
-				Err(Status) => {
-					dev_log!(
-						"cocoon",
-						"[CocoonService] channel_id={} inbound error: {}",
-						ChannelID,
-						Status
-					);
+			let Frame = M!(Take_Ok(FrameResult, F, Status, {
+				dev_log!(
+					"cocoon",
+					"[CocoonService] channel_id={} inbound error: {}",
+					ChannelID,
+					Status
+				);
 
-					break;
-				},
-			};
+				break;
+			}));
 
 			let Payload = M!(Take_Some_Or(Frame.payload, P, continue));
 

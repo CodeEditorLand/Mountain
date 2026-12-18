@@ -121,35 +121,27 @@ pub async fn Fn(
 	}
 
 	// --- Read + parse ---
-	let Bytes = match tokio::fs::read(&CachePath).await {
-		Ok(B) => B,
+	let Bytes = M!(Take_Ok(tokio::fs::read(&CachePath).await, B, E, {
+		dev_log!(
+			"extensions",
+			"warn: [ExtensionCache] Read failed: {}; falling back to live \
+			 scan",
+			E
+		);
 
-		Err(E) => {
-			dev_log!(
-				"extensions",
-				"warn: [ExtensionCache] Read failed: {}; falling back to live \
-				 scan",
-				E
-			);
+		return Ok(None);
+	}));
 
-			return Ok(None);
-		},
-	};
+	let Blob:CacheBlob = M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
+		dev_log!(
+			"extensions",
+			"warn: [ExtensionCache] Parse error: {}; falling back to live \
+			 scan",
+			E
+		);
 
-	let Blob:CacheBlob = match serde_json::from_slice(&Bytes) {
-		Ok(B) => B,
-
-		Err(E) => {
-			dev_log!(
-				"extensions",
-				"warn: [ExtensionCache] Parse error: {}; falling back to live \
-				 scan",
-				E
-			);
-
-			return Ok(None);
-		},
-	};
+		return Ok(None);
+	}));
 
 	if Blob.version != 1 {
 		dev_log!(

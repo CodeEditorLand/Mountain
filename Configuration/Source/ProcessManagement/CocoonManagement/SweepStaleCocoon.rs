@@ -75,20 +75,16 @@ fn SweepBlocking(Port:u16) {
 		.args(["-nP", &format!("-iTCP:{}", Port), "-sTCP:LISTEN", "-t"])
 		.output();
 
-	let Output = match LsofOutput {
-		Ok(O) => O,
+	let Output = M!(Take_Ok(LsofOutput, O, Error, {
+		dev_log!(
+			"cocoon",
+			"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; \
+			 Cocoon spawn may fail with EADDRINUSE.",
+			Error
+		);
 
-		Err(Error) => {
-			dev_log!(
-				"cocoon",
-				"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; \
-				 Cocoon spawn may fail with EADDRINUSE.",
-				Error
-			);
-
-			return;
-		},
-	};
+		return;
+	}));
 
 	if !Output.status.success() {
 		dev_log!(
