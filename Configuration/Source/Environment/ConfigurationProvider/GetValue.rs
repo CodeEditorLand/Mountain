@@ -50,21 +50,17 @@ pub(super) async fn GetConfigurationValue(
 			let mut current = &*configuration_guard;
 
 			for key in section_path.split('.') {
-				current = match current.get(key) {
-					Some(value) => value,
+				current = M!(Take_Some_Or(current.get(key), value, {
+					dev_log!(
+						"config",
+						"warn: [ConfigurationProvider] Configuration section \
+						 '{}' not found in path: {:?}",
+						key,
+						section_path
+					);
 
-					None => {
-						dev_log!(
-							"config",
-							"warn: [ConfigurationProvider] Configuration \
-							 section '{}' not found in path: {:?}",
-							key,
-							section_path
-						);
-
-						return Ok(Value::Null);
-					},
-				};
+					return Ok(Value::Null);
+				}));
 			}
 
 			current.clone()

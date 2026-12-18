@@ -112,19 +112,15 @@ async fn LaunchAndConnectAir(
 			Candidate.exists().then_some(Candidate)
 		});
 
-	let BinaryPath = match BinaryPath {
-		Some(P) => P,
+	let BinaryPath = M!(Take_Some_Or(BinaryPath, P, {
+		dev_log!(
+			"grpc",
+			"warn: [AirStart] Air binary not found in resources or \
+			 target/debug; running without Air"
+		);
 
-		None => {
-			dev_log!(
-				"grpc",
-				"warn: [AirStart] Air binary not found in resources or \
-				 target/debug; running without Air"
-			);
-
-			return Ok(());
-		},
-	};
+		return Ok(());
+	}));
 
 	dev_log!(
 		"grpc",
