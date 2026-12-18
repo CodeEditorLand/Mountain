@@ -408,9 +408,9 @@ impl CommonLibrary::FileSystem::Watcher::Trait for MountainEnvironment {
 			move |event_result:notify::Result<notify::Event>| {
 				let Ok(event) = event_result else { return };
 
-				let Some(kind) = MapEventKind(&event.kind) else {
+				let kind = M!(Let_Some(MapEventKind(&event.kind), kind, {
 					return;
-				};
+				}));
 
 				let kind_tag = kind.AsString();
 

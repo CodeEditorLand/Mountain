@@ -313,14 +313,17 @@ pub(super) fn CollectDefaultConfigurations(
 		.collect();
 
 	for extension in Extensions.values() {
-		let Some(contributes) = &extension.Contributes else {
+		let contributes = M!(Let_Some(&extension.Contributes, contributes, {
 			continue;
-		};
+		}));
 
-		let Some(configuration) = M!(contributes |> Key("configuration"))
-		else {
-			continue;
-		};
+		let configuration = M!(Let_Some(
+			M!(contributes |> Key("configuration")),
+			configuration,
+			{
+				continue;
+			}
+		));
 
 		// Walk EITHER an array of {properties} blocks OR a single one.
 		let blocks:Vec<&Value> = match M!(configuration |> Arrayed) {
@@ -332,15 +335,19 @@ pub(super) fn CollectDefaultConfigurations(
 		};
 
 		for block in blocks {
-			let Some(properties) = M!(block |> Key("properties") |> Objected)
-			else {
-				continue;
-			};
+			let properties = M!(Let_Some(
+				M!(block |> Key("properties") |> Objected),
+				properties,
+				{
+					continue;
+				}
+			));
 
 			for (DottedKey, schema) in properties {
-				let Some(default) = M!(schema |> Key("default")) else {
-					continue;
-				};
+				let default =
+					M!(Let_Some(M!(schema |> Key("default")), default, {
+						continue;
+					}));
 
 				InsertDottedDefault(
 					&mut default_config,

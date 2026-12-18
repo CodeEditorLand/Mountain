@@ -147,9 +147,9 @@ pub(super) async fn SaveDocumentAs(
 		},
 	};
 
-	let Some(new_path) = new_file_path else {
+	let new_path = M!(Let_Some(new_file_path, new_path, {
 		return Ok(None);
-	};
+	}));
 
 	let new_uri = Url::from_file_path(&new_path).map_err(|_| {
 		Common::Enum::InvalidArgument {
