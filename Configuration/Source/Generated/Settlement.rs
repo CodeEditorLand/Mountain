@@ -3,7 +3,7 @@
 Table! {
 	Table = Settlement,
 	Tuple = (&str, usize, &str),
-	Digest = "463a9c9f2879c8de9e534972201871c11c80157f39542890026378bd7369f430",
+	Digest = "2dc74106c38f75e8fcb55aec648cfd0ab84ade4020edd9e4f5aa858bc2d9438c",
 	Lookup = None,
 	Rows = [
 		("Services.rs", 825usize, "68a4de6ef7dcefcbb6b5a9866607dbf04813cbe3ef879953c97acddcf80e4bdb"),
@@ -28,5 +28,6 @@ Table! {
 		("Freezes.rs", 11usize, "b976caabed8d50fc25a476b6f27284235e40c0a2ea3286f3c4301451c4f0718a"),
 		("Locks.rs", 1usize, "885b7591080d7380fd53ee264e16707a419f4917f44cc722c65db932f92e0591"),
 		("Views.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+		("Concepts.rs", 0usize, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
 	],
 }

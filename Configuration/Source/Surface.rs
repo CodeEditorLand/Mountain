@@ -169,3 +169,5 @@ Table_Module!(Freezes);
 Table_Module!(Locks);
 
 Table_Module!(Views);
+
+Table_Module!(Concepts);
