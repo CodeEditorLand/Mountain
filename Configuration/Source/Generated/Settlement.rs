@@ -3,7 +3,7 @@
 Table! {
 	Table = Settlement,
 	Tuple = (&str, usize, &str),
-	Digest = "5305f59428bd058999c76dce6ba4c1e0e53aabd238f1f5ae8473c22126b7fd87",
+	Digest = "463a9c9f2879c8de9e534972201871c11c80157f39542890026378bd7369f430",
 	Lookup = None,
 	Rows = [
 		("Services.rs", 825usize, "68a4de6ef7dcefcbb6b5a9866607dbf04813cbe3ef879953c97acddcf80e4bdb"),
@@ -11,7 +11,7 @@ Table! {
 		("Channels.rs", 78usize, "388d5b94c08cbc0ef05e191952fb594ab1b54490e4dd9b7957a60de4e0a46477"),
 		("Proxies.rs", 170usize, "b20a1066b43fb1f162e8c50e865eb6c3a80e56d3ca55d4f5b7886735263a8309"),
 		("ExtensionPoints.rs", 53usize, "39c6a43c04b67cee3ea6118fc522109c00b77c8c1be16d6718c923324dbf5a1b"),
-		("StateFamilies.rs", 350usize, "6ee0149ffbf4f48dea91912125c263b0ffbb55caf1f93be4ce9c2133f520d9f2"),
+		("StateFamilies.rs", 356usize, "17cd6889345af75bdc2fc39b4c2fbc600b8f666fa8e960c5c304fd1888c64adc"),
 		("Menus.rs", 593usize, "e1a36dbf74b46742347445faae6819c601f666956eaf41db86bf01ef79e5f2f1"),
 		("Hosts.rs", 4usize, "4ab9c2f6cf2f407c9d2abfd2d879f78bb70ff80d13b0e535a33360786b32a4ef"),
 		("HostEntries.rs", 42usize, "9437e3c9fdef6850585a85e96c38f612653fa5d67a3496b1d2cbf53b1f359433"),
