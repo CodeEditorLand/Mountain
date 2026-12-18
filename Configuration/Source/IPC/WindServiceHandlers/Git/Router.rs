@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Git command router: dispatches `git:exec`, `:clone`, `:pull`, `:checkout`,
-//! `:revParse`, `:fetch`, `:revListCount`, `:cancel` and `:isAvailable` via
-//! `Connective::Routes!` on the `"git"` log channel.
+//! Git command router: dispatches `git:exec`, `:clone`, `:pull`, `:push`,
+//! `:checkout`, `:revParse`, `:fetch`, `:revListCount`, `:cancel` and
+//! `:isAvailable` via `Connective::Routes!` on the `"git"` log channel.
 //!
 //! ## What it refuses
 //!
@@ -23,6 +23,7 @@ use crate::{
 		HandleFetch::Fn as HandleFetch,
 		HandleIsAvailable::Fn as HandleIsAvailable,
 		HandlePull::Fn as HandlePull,
+		HandlePush::Fn as HandlePush,
 		HandleRevListCount::Fn as HandleRevListCount,
 		HandleRevParse::Fn as HandleRevParse,
 	},
@@ -58,6 +59,8 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Git_Clone => Some(HandleClone(Arguments).await),
 
 			Store::Vocabulary::IPC::Git_Pull => Some(HandlePull(Arguments).await),
+
+			Store::Vocabulary::IPC::Git_Push => Some(HandlePush(Arguments).await),
 
 			Store::Vocabulary::IPC::Git_Checkout => Some(HandleCheckout(Arguments).await),
 

@@ -973,6 +973,12 @@ pub fn Fn() {
 
 				Command::SourceControlManagement::GetSCMResourceChanges::GetSCMResourceChanges,
 
+				Command::SourceControlManagement::GetSCMRepositoryStatus::GetSCMRepositoryStatus,
+
+				Command::SourceControlManagement::GetSCMChangedFiles::GetSCMChangedFiles,
+
+				Command::SourceControlManagement::DiscoverSCMRepositories::DiscoverSCMRepositories,
+
 				Command::SourceControlManagement::ExecuteSCMCommand::ExecuteSCMCommand,
 
 				Command::SourceControlManagement::GetSCMBranches::GetSCMBranches,

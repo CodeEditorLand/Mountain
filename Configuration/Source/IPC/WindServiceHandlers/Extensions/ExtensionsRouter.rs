@@ -429,28 +429,63 @@ pub(crate) async fn route(
 				Some(ExtensionGetManifest::Fn(Arguments).await)
 			},
 
-			// `extensions:reinstall` - no gallery, return minimal envelope.
+			// `extensions:reinstall`: fetch the latest VSIX from the gallery
+			// and install it through the same local-VSIX path.
 			Store::Vocabulary::IPC::Extensions_Reinstall => {
 				let ExtID = ArgString(&Arguments, 0);
 
+				if ExtID.is_empty() {
+					return Some(Ok(Value::Null));
+				}
+
 				dev_log!(
 					"extensions",
-
-					"extensions:reinstall {} (no-op: no gallery)",
-
+					"extensions:reinstall {} via gallery",
 					ExtID
 				);
 
-				Some(Ok(
-					serde_json::json!({ "identifier": { "id": ExtID }, "version": "0.0.0", "type": 0 }),
-				))
+				match crate::ExtensionManagement::Gallery::Download(&ExtID, "").await {
+					Ok(Uri) => {
+						Some(
+							ExtensionInstall::Fn(
+								ApplicationHandle.clone(),
+
+								RunTime.clone(),
+
+								vec![Uri],
+							)
+							.await,
+						)
+					},
+
+					Err(Why) => Some(Err(Why)),
+				}
 			},
 
-			// Metadata update only matters for ratings/icons/readme.
+			// `extensions:updateMetadata`: refresh one installed extension's
+			// gallery metadata from the registry.
 			Store::Vocabulary::IPC::Extensions_Update_Metadata => {
-				dev_log!("extensions", "{} (no-op: no gallery backend)", command);
+				let Ids = Ids_From_Args(&Arguments);
 
-				Some(Ok(Value::Null))
+				if Ids.is_empty() {
+					return Some(Ok(Value::Null));
+				}
+
+				dev_log!(
+					"extensions",
+					"{} refreshing {} metadata",
+					command,
+					Ids.len()
+				);
+
+				match crate::ExtensionManagement::Gallery::Query(&Ids).await {
+					Ok(Entries) => Some(Ok(Entries
+						.into_iter()
+						.next()
+						.unwrap_or(Value::Null))),
+
+					Err(Why) => Some(Err(Why)),
+				}
 			},
 		},
 

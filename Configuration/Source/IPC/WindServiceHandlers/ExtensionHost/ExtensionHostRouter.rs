@@ -64,7 +64,7 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Extension_Host_Starter_Kill => {
 				dev_log!("exthost", "{}", Store::Vocabulary::IPC::Extension_Host_Starter_Kill);
 
-				Some(ExtensionHostStarterKill(Arguments).await)
+				Some(ExtensionHostStarterKill(ApplicationHandle.clone(), RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Extension_Host_Starter_Get_Exit_Info => {

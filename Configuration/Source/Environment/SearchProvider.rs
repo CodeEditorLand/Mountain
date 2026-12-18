@@ -24,7 +24,7 @@ use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::Matcher;
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-use grep_searcher::{Searcher, SearcherBuilder, Sink, SinkMatch};
+use grep_searcher::{Searcher, SearcherBuilder, Sink, SinkContext, SinkMatch};
 use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -32,10 +32,10 @@ use serde_json::{Value, json};
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-// Still pending: result pagination/streaming, context lines (before/after),
-// progress reporting, regex capture groups, max file size limit, search
-// timeout. Cancellation, include/exclude globs, hidden files, symlinks, and
-// the max-results cap are implemented below.
+// Still pending: result pagination/streaming, progress reporting, regex
+// capture groups. Cancellation, include/exclude globs, hidden files,
+// symlinks, the max-results cap, context lines, the max file size limit and
+// the search timeout are implemented below.
 
 /// Mirrors VS Code's `ITextSearchQuery` shape (`vs/workbench/services/
 /// search/common/search.ts`). The workbench's Search view serialises
@@ -149,6 +149,22 @@ struct TextSearchOptions {
 	#[serde(default)]
 	follow_symlinks:Option<bool>,
 
+	/// Skip files larger than this many bytes; absent means no limit.
+	#[serde(default)]
+	max_file_size:Option<u64>,
+
+	/// Stop the walk after this many milliseconds; absent means no limit.
+	#[serde(default)]
+	timeout_ms:Option<u64>,
+
+	/// Context lines shown before a match (`beforeContext`).
+	#[serde(default)]
+	before_context:Option<usize>,
+
+	/// Context lines shown after a match (`afterContext`).
+	#[serde(default)]
+	after_context:Option<usize>,
+
 	/// Land-internal: search id injected by the `search:findInFiles`
 	/// wire handler so this provider can poll the matching cooperative
 	/// cancellation flag in `Feature::SearchCancellationFlags`.
@@ -189,6 +205,16 @@ struct TextMatch {
 	/// in that case the renderer falls back to highlighting the whole
 	/// line.
 	columns:Vec<ColumnRange>,
+
+	/// Context lines before the match, in file order; empty unless the
+	/// query asked for `beforeContext`.
+	#[serde(skip_serializing_if = "Vec::is_empty")]
+	context_before:Vec<String>,
+
+	/// Context lines after the match, in file order; empty unless the
+	/// query asked for `afterContext`.
+	#[serde(skip_serializing_if = "Vec::is_empty")]
+	context_after:Vec<String>,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -213,6 +239,18 @@ struct PerFileSink {
 	/// hit; calling `Matcher::find_at(...)` ourselves is the documented
 	/// pattern for recovering that information.
 	matcher:RegexMatcher,
+
+	/// Lines seen before the next match, capped at `before_cap`.
+	before:Vec<String>,
+
+	/// How many leading context lines one match may carry.
+	before_cap:usize,
+
+	/// How many trailing context lines one match may carry.
+	after_cap:usize,
+
+	/// How many trailing context lines still belong to the last match.
+	after_remaining:usize,
 }
 
 impl Sink for PerFileSink {
@@ -349,7 +387,13 @@ impl Sink for PerFileSink {
 			line_number:LineNumber,
 
 			columns:Columns,
+
+			context_before:std::mem::take(&mut self.before),
+
+			context_after:Vec::new(),
 		};
+
+		self.after_remaining = self.after_cap;
 
 		// Mutex acquired AFTER the column-range scan so contention
 		// doesn't serialise the per-line regex work across the
@@ -373,6 +417,64 @@ impl Sink for PerFileSink {
 		}
 
 		// Continue searching
+		Ok(true)
+	}
+
+	/// Context lines around a match: `After` lines attach to the last match
+	/// of this file, `Before` lines accumulate for the next match.
+	fn context(
+		&mut self,
+
+		_Searcher:&Searcher,
+
+		Context:&SinkContext<'_>,
+	) -> Result<bool, Self::Error> {
+		let RawLine = Context.bytes();
+
+		let TrimmedLen = if RawLine.ends_with(b"\r\n") {
+			RawLine.len().saturating_sub(2)
+		} else if RawLine.last() == Some(&b'\n') {
+			RawLine.len().saturating_sub(1)
+		} else {
+			RawLine.len()
+		};
+
+		let Line = String::from_utf8_lossy(&RawLine[..TrimmedLen]).to_string();
+
+		match Context.kind() {
+			grep_searcher::SinkContextKind::Before => {
+				if self.before_cap > 0 {
+					self.before.push(Line);
+
+					if self.before.len() > self.before_cap {
+						self.before.remove(0);
+					}
+				}
+			},
+
+			grep_searcher::SinkContextKind::After => {
+				if self.after_remaining > 0 {
+					self.after_remaining -= 1;
+
+					if let Ok(FileURI) = url::Url::from_file_path(&self.path) {
+						let URI = FileURI.to_string();
+
+						if let Ok(mut Guard) = self.results.lock() {
+							if let Some(Entry) =
+								Guard.iter_mut().find(|Each| Each.resource == URI)
+							{
+								if let Some(Last) = Entry.matches.last_mut() {
+									Last.context_after.push(Line);
+								}
+							}
+						}
+					}
+				}
+			},
+
+			grep_searcher::SinkContextKind::Other => {},
+		}
+
 		Ok(true)
 	}
 }
@@ -435,6 +537,14 @@ impl Search::Trait for MountainEnvironment {
 			.collect();
 
 		let MaxResults = Options.max_results.unwrap_or(10_000);
+
+		let MaxFileSize = Options.max_file_size;
+
+		let TimeoutMs = Options.timeout_ms;
+
+		let BeforeContext = Options.before_context.unwrap_or(0);
+
+		let AfterContext = Options.after_context.unwrap_or(0);
 
 		let AllMatches = Arc::new(Mutex::new(Vec::<FileMatch>::new()));
 
@@ -510,6 +620,7 @@ impl Search::Trait for MountainEnvironment {
 						Walker.run(move || {
 							let mut Searcher = SearcherBuilder::new()
 								.line_number(true)
+								.context_lines(BeforeContext, AfterContext)
 								.build();
 
 							let Matcher = Matcher.clone();
@@ -524,12 +635,24 @@ impl Search::Trait for MountainEnvironment {
 
 							let CancelFlag = CancelFlag.clone();
 
+							let Deadline = TimeoutMs.map(|Ms| {
+								std::time::Instant::now()
+									+ std::time::Duration::from_millis(Ms)
+							});
+
 							Box::new(move |EntryResult| {
 								// Cancelled via search:cancel - stop all walker
 								// threads.
 								if CancelFlag.as_ref().is_some_and(|F| {
 									F.load(std::sync::atomic::Ordering::Relaxed)
 								}) {
+									return ignore::WalkState::Quit;
+								}
+
+								// Timed out - stop the walk the same way.
+								if Deadline
+									.is_some_and(|Limit| std::time::Instant::now() >= Limit)
+								{
 									return ignore::WalkState::Quit;
 								}
 
@@ -586,10 +709,23 @@ impl Search::Trait for MountainEnvironment {
 												return ignore::WalkState::Continue;
 											}
 
+											// Skip files over the configured size cap.
+											if let Some(Cap) = MaxFileSize {
+												if let Ok(Meta) = Entry.metadata() {
+													if Meta.len() > Cap {
+														return ignore::WalkState::Continue;
+													}
+												}
+											}
+
 											let Sink = PerFileSink {
 												path:EntryPath.to_path_buf(),
 												results:AllMatches.clone(),
 												matcher:Matcher.clone(),
+												before:Vec::new(),
+												before_cap:BeforeContext,
+												after_cap:AfterContext,
+												after_remaining:0,
 											};
 
 											match Searcher.search_path(

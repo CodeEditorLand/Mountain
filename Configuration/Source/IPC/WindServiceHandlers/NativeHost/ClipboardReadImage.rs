@@ -8,11 +8,33 @@
 //!
 //! ## What it refuses
 //!
-//! - Clipboard or encoding errors: returns `[]`; the current stub returns `[]`
-//!   unconditionally.
+//! - No image on the clipboard, a clipboard error or an encoding failure:
+//!   returns `[]`.
 
 use serde_json::{Value, json};
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	Ok(json!([]))
+	match arboard::Clipboard::new() {
+		Ok(mut Clipboard) => match Clipboard.get_image() {
+			Ok(Image) => {
+				let Png = super::ClipboardPng::Fn(
+					Image.width,
+
+					Image.height,
+
+					&Image.bytes,
+				);
+
+				match Png.is_empty() {
+					true => Ok(json!([])),
+
+					false => Ok(json!(Png)),
+				}
+			},
+
+			Err(_) => Ok(json!([])),
+		},
+
+		Err(_) => Ok(json!([])),
+	}
 }

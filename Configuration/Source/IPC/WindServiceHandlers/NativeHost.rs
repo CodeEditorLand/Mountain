@@ -31,6 +31,9 @@
 
 pub mod ClipboardHas;
 
+/// Minimal PNG encoder for clipboard images (RGBA8 to PNG bytes).
+pub mod ClipboardPng;
+
 pub mod ClipboardReadBuffer;
 
 pub mod ClipboardReadFindText;

@@ -3,12 +3,13 @@
 //! ## What this is
 //!
 //! Local Git subprocess handlers mirroring stock VS Code's `ILocalGitService`
-//! plus `HandleExec` (arbitrary argv) and `HandleIsAvailable` (cached probe);
+//! plus `HandleExec` (arbitrary argv), `HandlePush` (the push the extension's
+//! own flow does not cover) and `HandleIsAvailable` (cached probe);
 //! long-running entry points take an `operationID`, register the spawned PID in
 //! `Shared::RunningProcesses` and `HandleCancel` SIGTERMs/`taskkill`s it. It
 //! declares `HandleCancel`, `HandleCheckout`, `HandleClone`, `HandleExec`,
-//! `HandleFetch`, `HandleIsAvailable`, `HandlePull`, `HandleRevListCount`,
-//! `HandleRevParse`, `Router` and private `Shared`.
+//! `HandleFetch`, `HandleIsAvailable`, `HandlePull`, `HandlePush`,
+//! `HandleRevListCount`, `HandleRevParse`, `Router` and private `Shared`.
 //!
 //! ## What it refuses
 //!
@@ -30,6 +31,8 @@ pub mod HandleFetch;
 pub mod HandleIsAvailable;
 
 pub mod HandlePull;
+
+pub mod HandlePush;
 
 pub mod HandleRevListCount;
 

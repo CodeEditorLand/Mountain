@@ -107,6 +107,7 @@ tonic-prost = { workspace = true }
 url = { workspace = true, features = ["serde"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 flate2 = { workspace = true }
+crc32fast = { workspace = true }
 ring = { workspace = true }
 hex = { workspace = true }
 posthog-rs = { workspace = true }

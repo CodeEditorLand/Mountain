@@ -121,14 +121,11 @@ pub(crate) async fn Fn(
 	//   implementation → { type: "implementation" }   (handled in-process by
 	// Cocoon)
 	//
-	// Phase 1 supports `executable` only - covers every JS/TS debug adapter
-	// (vscode-js-debug, node) and most language-server-driven adapters that
-	// ship as a CLI binary. Server/pipeServer connections are stubbed with a
-	// warn-log + a session-registry entry without a StdinSender, so SendCommand
-	// can surface "adapter type unsupported" instead of a silent no-op.
-	// TODO: Wire server / pipeServer adapter connection (TCP / named-pipe).
-	// TODO: Wire reverse-RPC `$sendDAPRequest` Cocoon handler for inline-impl
-	// adapters.
+	// Phase coverage: `executable` spawns the adapter binary, `server`
+	// connects over TCP, `pipeServer` connects over a Unix domain socket or
+	// Windows named pipe, and `implementation` keeps the adapter inside
+	// Cocoon - `SendCommand` routes its DAP frames through the
+	// `$sendDAPRequest` reverse-RPC.
 	let DescriptorType =
 		M!(Descriptor |> Key("type") |> Texted |> Or("") |> Genic);
 

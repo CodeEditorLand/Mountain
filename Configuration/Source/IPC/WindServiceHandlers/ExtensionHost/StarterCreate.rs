@@ -2,17 +2,24 @@
 //!
 //! ## What this is
 //!
-//! Wire method `extensionHostStarter:createExtensionHost`: allocates a stub
-//! extension-host ID (`"1"`) for VS Code's starter protocol.
+//! Wire method `extensionHostStarter:createExtensionHost`: allocates the next
+//! extension-host id for VS Code's starter protocol. Mountain owns one host
+//! process (Cocoon); the id is a monotonic handle the starter protocol uses
+//! to refer to a created host, so a restart cycle never reuses an old id.
 //!
 //! ## What it refuses
 //!
-//! - Real extension-host creation: returns the stub id without spawning.
+//! - Nothing at this level: allocates and answers an id; spawning happens in
+//!   `InitializeCocoon`, not here.
+
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
 
-pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	dev_log!("exthost", "extensionHostStarter:createExtensionHost");
+static NEXT_HOST_ID:AtomicU64 = AtomicU64::new(1);
 
-	Ok(json!({ "id": "1" }))
+pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+	let ID = NEXT_HOST_ID.fetch_add(1, Ordering::Relaxed);
+
+	Ok(json!({ "id": ID.to_string() }))
 }

@@ -2062,7 +2062,7 @@ pub async fn mountain_ipc_invoke(
 			Store::Vocabulary::IPC::Browser_View_Get_Browser_Views => Ok(serde_json::json!([])),
 
 			// =====================================================================
-			// Update service - all stubs, no update server
+			// Update service - release feed check; install stays the platform's job
 			// =====================================================================
 			"update:_getInitialState" => UpdateGetInitialState().await,
 

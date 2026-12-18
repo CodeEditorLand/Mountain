@@ -40,11 +40,12 @@ use uuid::Uuid;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-// TODO: custom dialog buttons/layouts, glob-pattern file-type filters,
-// dialog position + sizing, modal vs non-modal, accessibility (screen reader),
-// theming (dark/light auto), file-extension selection in save dialog,
-// multi-select in quick pick + file dialogs, async progress reporting,
-// custom input validation (regex).
+// Still pending: custom dialog buttons/layouts, dialog position + sizing,
+// modal vs non-modal, accessibility (screen reader), theming (dark/light
+// auto), async progress reporting, custom input validation (regex).
+// Implemented below: message dialogs, open/save dialogs with filter lists
+// and multi-select, quick pick and input box over the request/response
+// channel.
 
 #[derive(Serialize, Clone)]
 struct UserInterfaceRequest<TPayload:Serialize + Clone> {

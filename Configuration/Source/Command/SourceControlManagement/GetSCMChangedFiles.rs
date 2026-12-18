@@ -1,0 +1,93 @@
+//! # Mountain::Command::SourceControlManagement::GetSCMChangedFiles
+//!
+//! ## What this is
+//!
+//! Tauri command `GetSCMChangedFiles`: parses `git status --porcelain=v1`
+//! into one row per changed path - `{ path, status, staged, unstaged,
+//! untracked }` - for the open repository, using the two-column status
+//! (`XY`) to tell staged from unstaged changes.
+//!
+//! ## What it refuses
+//!
+//! - No open workspace folder: the `RepositoryCwd` error verbatim.
+//! - Non-zero git exit: git's stderr verbatim (or an exit-code message).
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+use tauri::{State, command};
+
+use crate::{
+	ApplicationState::State::ApplicationState::ApplicationState,
+	Command::SourceControlManagement::RepositoryCwd,
+	IPC::WindServiceHandlers::Git::Shared::RunGit,
+	dev_log,
+};
+
+#[command]
+/// Lists the changed files of the open repository.
+pub async fn GetSCMChangedFiles(
+	State:State<'_, Arc<ApplicationState>>,
+
+	ProviderIdentifier:String,
+) -> Result<Value, String> {
+	dev_log!(
+		"commands",
+		"reading changed files for provider: {}",
+		ProviderIdentifier
+	);
+
+	let Cwd = RepositoryCwd::Fn(State.inner())?;
+
+	let Args:Vec<String> = vec!["status".into(), "--porcelain=v1".into()];
+
+	let (ExitCode, Stdout, Stderr) =
+		RunGit::Fn("scm:changed", &Args, Some(&Cwd)).await?;
+
+	if ExitCode != 0 {
+		return Err(if Stderr.trim().is_empty() {
+			format!("git status exited with code {}", ExitCode)
+		} else {
+			Stderr.trim().to_string()
+		});
+	}
+
+	let Files:Vec<Value> = Stdout
+		.lines()
+		.filter(|Line| Line.len() >= 3)
+		.filter_map(|Line| {
+			let Bytes = Line.as_bytes();
+
+			let Staged = Bytes[0] != b' ' && Bytes[0] != b'?';
+
+			let Unstaged = Bytes[1] != b' ';
+
+			let Untracked = Bytes[0] == b'?' && Bytes[1] == b'?';
+
+			let Status = String::from_utf8_lossy(&Bytes[..2]).trim().to_string();
+
+			// Renames/copies carry `old -> new`; the row names the new path.
+			let RawPath = Line[3..].trim();
+
+			let Path = match RawPath.split_once(" -> ") {
+				Some((_, New)) => New.trim().to_string(),
+
+				None => RawPath.to_string(),
+			};
+
+			match Path.is_empty() {
+				true => None,
+
+				false => Some(json!({
+					"path": Path,
+					"status": Status,
+					"staged": Staged,
+					"unstaged": Unstaged,
+					"untracked": Untracked,
+				})),
+			}
+		})
+		.collect();
+
+	Ok(json!({ "repository": Cwd, "files": Files }))
+}

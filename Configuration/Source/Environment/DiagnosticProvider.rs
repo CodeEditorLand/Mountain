@@ -33,9 +33,11 @@ use crate::{
 	dev_log,
 };
 
-// TODO: severity filtering, code actions/quick-fix integration, diagnostic
-// inline messages, history/undo-redo, export, suppression comments,
-// telemetry, remote diagnostics, caching, workspace-wide filtering.
+// Still pending: code actions/quick-fix integration, diagnostic inline
+// messages, history/undo-redo, export, suppression comments, telemetry,
+// remote diagnostics, caching. Implemented below: per-owner storage, clear,
+// URI filtering and minimum-severity filtering (an object filter carrying
+// `severity`, or `minSeverity`, keeps markers at or below that level).
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
@@ -284,7 +286,28 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// Clone only the data needed for aggregation, then release the lock
 		// immediately so concurrent SetDiagnostics/ClearDiagnostics calls
 		// are not blocked during the (potentially large) serialize step.
-		let FilterURIKey = ResourceURIFilterOption
+		//
+		// The filter is either a URI (the historic form) or an object
+		// `{ uri?, severity?, minSeverity? }`: a severity threshold keeps
+		// only markers whose level is at or below it (8 Error, 4 Warning,
+		// 2 Info, 1 Hint).
+		let SeverityCap:Option<u32> = ResourceURIFilterOption
+			.as_ref()
+			.and_then(|V| V.as_object())
+			.and_then(|Map| {
+				Map.get("severity")
+					.or_else(|| Map.get("minSeverity"))
+					.and_then(Value::as_u64)
+					.map(|Level| Level.min(8) as u32)
+			});
+
+		let URIInput:Option<Value> = match ResourceURIFilterOption.as_ref() {
+			Some(Value::Object(Map)) => Map.get("uri").cloned(),
+
+			Other => Other.cloned(),
+		};
+
+		let FilterURIKey = URIInput
 			.as_ref()
 			.map(|V| Utility::URIParsing::Fn(V).map(|U| U.to_string()))
 			.transpose()?;
@@ -305,6 +328,18 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			Vec<MarkerDataDTO>,
 		> = std::collections::HashMap::new();
 
+		let Keep = |Markers:&Vec<MarkerDataDTO>| -> Vec<MarkerDataDTO> {
+			match SeverityCap {
+				Some(Cap) => Markers
+					.iter()
+					.filter(|Each| Each.Severity <= Cap)
+					.cloned()
+					.collect(),
+
+				None => Markers.clone(),
+			}
+		};
+
 		match FilterURIKey {
 			Some(FilterKey) => {
 				for OwnerMap in &Snapshot {
@@ -313,7 +348,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 							ResultMap
 								.entry(FilterKey.clone())
 								.or_default()
-								.extend(Markers.clone());
+								.extend(Keep(Markers));
 						},
 
 						None => {},
@@ -324,10 +359,16 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			None => {
 				for OwnerMap in &Snapshot {
 					for (URIKey, Markers) in OwnerMap.iter() {
+						let Kept = Keep(Markers);
+
+						if Kept.is_empty() {
+							continue;
+						}
+
 						ResultMap
 							.entry(URIKey.clone())
 							.or_default()
-							.extend(Markers.clone());
+							.extend(Kept);
 					}
 				}
 			},

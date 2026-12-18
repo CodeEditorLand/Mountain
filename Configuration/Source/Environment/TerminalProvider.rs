@@ -96,12 +96,13 @@ pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
 	TerminalOutputBuffer().remove(&TerminalID);
 }
 
-// TODO: terminal profiles + env var management, resize handling (PtySize),
-// colour schemes, bell / visual notifications, buffer scroll + history,
-// in-pane search, reconnect for crashed processes, tab + split-view,
-// decoration (cwd indicator), shell integration (fish/zsh/bash), ANSI escape
-// handling, clipboard ops, link detection + navigation, process tree, font
-// config, UTF-8 / Unicode, timeout + idle detection, multi-instance mgmt.
+// Still pending: terminal profiles + env var management beyond the
+// EnvironmentVariableCollection pass, colour schemes, bell / visual
+// notifications, in-pane search, reconnect for crashed processes, tab +
+// split-view, process tree, font config. Implemented below: PTY spawn with
+// shell integration (OSC 633), env inheritance + collection application,
+// input/output/exit tasks, replay ring buffer, resize (PtySize) and exit
+// notification.
 #[async_trait]
 impl Terminal::Provider::Trait for MountainEnvironment {
 	/// Creates a new terminal instance, spawns a PTY, and manages its I/O.
