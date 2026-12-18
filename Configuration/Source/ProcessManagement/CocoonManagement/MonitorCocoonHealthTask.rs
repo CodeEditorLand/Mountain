@@ -58,6 +58,8 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 
 					let exit_code_num = exit_code.code().unwrap_or(-1);
 
+					super::Record_Exit(exit_code.code(), None);
+
 					dev_log!(
 						"cocoon",
 						"warn: [CocoonHealth] Cocoon process crashed [PID: \

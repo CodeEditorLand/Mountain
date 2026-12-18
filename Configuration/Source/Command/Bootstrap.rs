@@ -221,8 +221,8 @@ fn CommandSaveDocument(
 
 		let ArgumentURI = match &Argument {
 			Value::String(S) if !S.is_empty() => Some(S.clone()),
-			Value::Array(Items) => {
-				M!(Items |> First |> Texted |> Map(str::to_owned))
+			Value::Array(Item) => {
+				M!(Item |> First |> Texted |> Map(str::to_owned))
 			},
 			Value::Object(Object) => {
 				M!(Object

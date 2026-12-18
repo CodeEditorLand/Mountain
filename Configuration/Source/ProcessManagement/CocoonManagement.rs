@@ -235,6 +235,33 @@ pub fn GetCocoonPID() -> Option<u32> {
 	}
 }
 
+/// The last observed exit of the Cocoon child: `(code, signal)`.
+static LastExit:std::sync::Mutex<Option<(Option<i32>, Option<String>)>> =
+	std::sync::Mutex::new(None);
+
+/// Record the child's exit so `extensionHostStarter:getExitInfo` can report
+/// the real code instead of the stub shape.
+pub fn Record_Exit(Code:Option<i32>, Signal:Option<String>) {
+	let mut Guard = match LastExit.lock() {
+		Ok(Guard) => Guard,
+
+		Err(Poisoned) => Poisoned.into_inner(),
+	};
+
+	*Guard = Some((Code, Signal));
+}
+
+/// The last recorded exit, when the child has exited at least once.
+pub fn Last_Exit() -> Option<(Option<i32>, Option<String>)> {
+	let Guard = match LastExit.lock() {
+		Ok(Guard) => Guard,
+
+		Err(Poisoned) => Poisoned.into_inner(),
+	};
+
+	Guard.clone()
+}
+
 /// The main entry point for initializing the Cocoon sidecar process manager.
 /// This orchestrates the complete initialization sequence including:
 /// - Validating feature flags and dependencies

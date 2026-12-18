@@ -78,7 +78,7 @@ pub async fn Fn(
 
 	match Outcome {
 		Ok(Some(List)) => {
-			let Items = List
+			let Item = List
 				.Suggestions
 				.iter()
 				.map(|S| {
@@ -101,7 +101,7 @@ pub async fn Fn(
 				})
 				.collect();
 
-			Ok(Response::new(ProvideCompletionItemsResponse { items:Items }))
+			Ok(Response::new(ProvideCompletionItemsResponse { items:Item }))
 		},
 
 		Ok(None) => {

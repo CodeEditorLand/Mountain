@@ -1180,7 +1180,7 @@ pub async fn mountain_ipc_invoke(
 
 			// Storage commands. VS Code's
 			// `ApplicationStorageDatabaseClient` channel methods are
-			// `getItems` / `updateItems` / `optimize` / `close` /
+			// `getItem` / `updateItem` / `optimize` / `close` /
 			// `isUsed`; the shorter `storage:get` / `storage:set` are
 			// Mountain-native conveniences. All route through the
 			// same ApplicationState storage backing.
@@ -1308,7 +1308,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			// Stock VS Code exposes `onDidChangeItems` as a channel
+			// Stock VS Code exposes `onDidChangeItem` as a channel
 			// event. Ack the listen-request; real change delivery is
 			// via Tauri event elsewhere.
 			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
@@ -2854,12 +2854,12 @@ pub async fn mountain_ipc_invoke(
 									.await
 								{
 									Ok(Some(Result)) => {
-										let Items = match M!(Result
+										let Item = match M!(Result
 											|> Key("items")
 											|> Clone)
 
 										{
-											Some(Items) => Items,
+											Some(Item) => Item,
 
 											None => {
 												match Result.is_array() {
@@ -2870,7 +2870,7 @@ pub async fn mountain_ipc_invoke(
 											},
 										};
 
-										Ok(json!({ "items": Items }))
+										Ok(json!({ "items": Item }))
 									},
 
 									Ok(None) => Ok(json!({ "items": [] })),

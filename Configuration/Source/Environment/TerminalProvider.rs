@@ -437,6 +437,15 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Err(Error) => format!("wait failed: {}", Error),
 			};
 
+			let (ExitCode, ExitSignal) = match &ExitStatus {
+				Ok(Code) => (
+					Code.exit_code() as i64,
+					Code.signal().map(|Each| Each.to_string()),
+				),
+
+				Err(_) => (-1, None),
+			};
+
 			dev_log!(
 				"terminal",
 				"[TerminalProvider] Process for terminal ID {} pid={:?} {}",
@@ -491,7 +500,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			match LogSkyEmit(
 				&EnvironmentClone.ApplicationHandle,
 				SkyEvent::Enum::TerminalExit.AsStr(),
-				json!({ "id": TermIDForExit }),
+				json!({
+					"id": TermIDForExit,
+					"code": ExitCode,
+					"signal": ExitSignal,
+				}),
 			) {
 				Err(Error) => {
 					dev_log!(

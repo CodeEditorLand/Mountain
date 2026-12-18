@@ -43,7 +43,7 @@ pub async fn RegisterExtensionKeybindings(
 	let Registry = &RunTime.Environment.ApplicationState.Feature.Keybindings;
 
 	let Entries:Vec<Value> = match Keybindings {
-		Value::Array(Items) => Items,
+		Value::Array(Item) => Item,
 
 		Single @ Value::Object(_) => vec![Single],
 

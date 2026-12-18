@@ -143,14 +143,17 @@ pub(crate) async fn route(
 
 			Store::Vocabulary::IPC::Native_Host_Get_Window_Count => Some(Ok(json!(1))),
 
-			// ── Auxiliary window stubs ──────────────────────────────────────
+			// ── Auxiliary window ───────────────────────────────────────────
+			Store::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
+				Some(NativeHost::OpenAuxiliaryWindow::Fn(ApplicationHandle.clone()).await)
+			},
+
 			Store::Vocabulary::IPC::Native_Host_Open_Agents_Window
-			| Store::Vocabulary::IPC::Native_Host_Open_Dev_Tools_Window
-			| Store::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
+			| Store::Vocabulary::IPC::Native_Host_Open_Dev_Tools_Window => {
 				dev_log!(
 					"window",
 
-					"{} (acknowledged, no-op - aux window unsupported)",
+					"{} (acknowledged, no-op - window unsupported)",
 
 					command
 				);
@@ -422,21 +425,32 @@ pub(crate) async fn route(
 
 			Store::Vocabulary::IPC::Native_Host_Get_Current_Thermal_State => Some(Ok(json!("nominal"))),
 
-			Store::Vocabulary::IPC::Native_Host_Is_On_Battery_Power => Some(Ok(json!(false))),
-
-			Store::Vocabulary::IPC::Native_Host_Start_Power_Save_Blocker => {
-				Some(NativeHost::StartPowerSaveBlocker::Fn())
+			Store::Vocabulary::IPC::Native_Host_Is_On_Battery_Power => {
+				Some(NativeHost::PowerSaveBlocker::On_Battery())
 			},
 
-			Store::Vocabulary::IPC::Native_Host_Stop_Power_Save_Blocker => Some(Ok(json!(false))),
+			Store::Vocabulary::IPC::Native_Host_Start_Power_Save_Blocker => {
+				Some(NativeHost::PowerSaveBlocker::Start())
+			},
 
-			Store::Vocabulary::IPC::Native_Host_Is_Power_Save_Blocker_Started => Some(Ok(json!(false))),
+			Store::Vocabulary::IPC::Native_Host_Stop_Power_Save_Blocker => {
+				Some(NativeHost::PowerSaveBlocker::Stop(&Arguments))
+			},
 
-			// ── macOS tab stubs ─────────────────────────────────────────────
+			Store::Vocabulary::IPC::Native_Host_Is_Power_Save_Blocker_Started => {
+				Some(NativeHost::PowerSaveBlocker::Is_Started())
+			},
+
+			// ── macOS tab commands ─────────────────────────────────────────
+			// Land has one window per tab: "new tab" and "move tab to new
+			// window" both open a workbench window.
 			Store::Vocabulary::IPC::Native_Host_New_Window_Tab
-			| Store::Vocabulary::IPC::Native_Host_Show_Previous_Window_Tab
+			| Store::Vocabulary::IPC::Native_Host_Move_Window_Tab_To_New_Window => {
+				Some(NativeHost::OpenAuxiliaryWindow::Fn(ApplicationHandle.clone()).await)
+			},
+
+			Store::Vocabulary::IPC::Native_Host_Show_Previous_Window_Tab
 			| Store::Vocabulary::IPC::Native_Host_Show_Next_Window_Tab
-			| Store::Vocabulary::IPC::Native_Host_Move_Window_Tab_To_New_Window
 			| Store::Vocabulary::IPC::Native_Host_Merge_All_Window_Tabs
 			| Store::Vocabulary::IPC::Native_Host_Toggle_Window_Tabs_Bar => Some(Ok(Value::Null)),
 

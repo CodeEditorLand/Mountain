@@ -256,18 +256,18 @@ impl Provider::Trait for MountainEnvironment {
 	async fn ShowQuickPick(
 		&self,
 
-		Items:Vec<QuickPickItem::Struct>,
+		Item:Vec<QuickPickItem::Struct>,
 
 		Options:Option<QuickPick::Struct>,
 	) -> Result<Option<Vec<String>>, Common::Enum> {
 		dev_log!(
 			"window",
 			"[UserInterfaceProvider] Showing quick pick with {} items.",
-			Items.len()
+			Item.len()
 		);
 
 		// camelCase wire shape per project-wide audit.
-		let Payload = json!({ "items": Items, "options": Options });
+		let Payload = json!({ "items": Item, "options": Options });
 
 		// Use the Sky-listener-aligned channel (`sky://quickpick/show`).
 		// The legacy `UIShowQuickPickRequest` channel

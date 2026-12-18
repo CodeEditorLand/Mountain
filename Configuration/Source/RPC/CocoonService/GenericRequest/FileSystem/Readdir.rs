@@ -20,7 +20,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	match tokio::fs::read_dir(Path).await {
 		Ok(mut Entries) => {
-			let mut Items:Vec<Value> = Vec::new();
+			let mut Item:Vec<Value> = Vec::new();
 
 			while let Ok(Some(Entry)) = Entries.next_entry().await {
 				match Entry.file_name().to_str() {
@@ -31,14 +31,14 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 							.map(|T| T.is_dir())
 							.unwrap_or(false);
 
-						Items.push(json!({ "name": Name, "type": match IsDir { true => 2u32, false => 1u32 } }));
+						Item.push(json!({ "name": Name, "type": match IsDir { true => 2u32, false => 1u32 } }));
 					},
 
 					None => {},
 				}
 			}
 
-			super::Ok::Fn(RequestID, &Items)
+			super::Ok::Fn(RequestID, &Item)
 		},
 
 		Err(Error) => {

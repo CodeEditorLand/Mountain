@@ -100,6 +100,12 @@ pub mod MoveItemToTrash;
 #[Rail::when("Capability/Window")]
 pub mod OnDidChangeMaximizeState;
 
+/// Opens a new workbench window at the main window's URL.
+pub mod OpenAuxiliaryWindow;
+
+/// Power-save blockers (`caffeinate` children) and the battery probe.
+pub mod PowerSaveBlocker;
+
 pub mod OpenDevTools;
 
 pub mod OpenExternal;

@@ -696,7 +696,7 @@ pub fn Fn() {
 					// ---------------------------------------------------------
 					// `TierWebSocket=Mist` activates a localhost JSON-RPC
 					// WebSocket on port 5051 that Sky's TauriMainProcessService
-					// can use for high-frequency IPC (`storage:updateItems`,
+					// can use for high-frequency IPC (`storage:updateItem`,
 					// decoration updates, model changes) instead of the
 					// Tauri-invoke + Mountain-gRPC double hop. `Disabled` (the
 					// default) skips the bind entirely so the surface stays
@@ -738,7 +738,7 @@ pub fn Fn() {
 
 									Box::pin(async move {
 										let Arguments:Vec<serde_json::Value> = match Params {
-											serde_json::Value::Array(Items) => Items,
+											serde_json::Value::Array(Item) => Item,
 
 											serde_json::Value::Null => vec![],
 

@@ -25,7 +25,7 @@ pub async fn Fn(
 		Request.message
 	);
 
-	let Items:Option<serde_json::Value> = match Request.items.is_empty() {
+	let Item:Option<serde_json::Value> = match Request.items.is_empty() {
 		true => None,
 
 		false => Some(serde_json::json!(Request.items)),
@@ -33,7 +33,7 @@ pub async fn Fn(
 
 	let _ = Service
 		.environment
-		.ShowMessage(Severity::Enum::Warning, Request.message, Items)
+		.ShowMessage(Severity::Enum::Warning, Request.message, Item)
 		.await;
 
 	Ok(Response::new(ShowMessageResponse { success:true }))

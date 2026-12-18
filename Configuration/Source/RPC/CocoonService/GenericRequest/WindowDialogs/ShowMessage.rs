@@ -29,14 +29,14 @@ pub async fn Fn(
 ) -> Response<GenericResponse> {
 	let Message = M!(Params |> Key("message") |> Texted |> Or("") |> Genic);
 
-	let Items:Option<Value> = M!(
+	let Item:Option<Value> = M!(
 		Params
 			|> Key("items")
 			|> Clone
-			|> Filtered(|V| V.as_array().is_some_and(|Items| !Items.is_empty()))
+			|> Filtered(|V| V.as_array().is_some_and(|Item| !Item.is_empty()))
 	);
 
-	match Environment.ShowMessage(Severity, Message, Items).await {
+	match Environment.ShowMessage(Severity, Message, Item).await {
 		Ok(Some(Selected)) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
