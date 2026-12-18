@@ -2,11 +2,11 @@
 //!
 //! ## What this is
 //!
-//! Builds the Tauri localhost plugin: registers extension roots (`~/.land`,
-//! `~/.vscode`, bundle `Static/Application/extensions`, legacy resources, repo
-//! layout) and a `static_root`, adds CORS headers and a MIME override
-//! (`MimeFromURL`) for JS/CSS/JSON/fonts; `OTLPHost`/`ProxyToOTLP` are kept but
-//! unused after the vendored plugin reset to upstream.
+//! Builds the Tauri localhost plugin: adds CORS headers and a MIME override
+//! (`MimeFromURL`) for JS/CSS/JSON/fonts. The upstream plugin exposes no
+//! extension-root or static-root setters, so those allowlists are gone;
+//! `OTLPHost`/`ProxyToOTLP` are kept but unused after the vendored plugin
+//! reset to upstream.
 //!
 //! ## What it refuses
 //!
@@ -241,55 +241,7 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 		None
 	});
 
-	let mut Builder = tauri_plugin_localhost::Builder::new(ServerPort);
-
-	match LandExtensionsRoot {
-		Some(Root) => {
-			Builder = Builder.extension_root(Root);
-		},
-
-		None => {},
-	}
-
-	match VSCodeExtensionsRoot {
-		Some(Root) => {
-			Builder = Builder.extension_root(Root);
-		},
-
-		None => {},
-	}
-
-	match BundleExtensionsRoot {
-		Some(Root) => {
-			Builder = Builder.extension_root(Root);
-		},
-
-		None => {},
-	}
-
-	match BundleExtensionsAppRoot {
-		Some(Root) => {
-			Builder = Builder.extension_root(Root);
-		},
-
-		None => {},
-	}
-
-	match RepoExtensionsRoot {
-		Some(Root) => {
-			Builder = Builder.extension_root(Root);
-		},
-
-		None => {},
-	}
-
-	match StaticRoot {
-		Some(Root) => {
-			Builder = Builder.static_root(Root);
-		},
-
-		None => {},
-	}
+	let Builder = tauri_plugin_localhost::Builder::new(ServerPort);
 
 	Builder
 		.on_request(|Request, Response| {

@@ -1554,7 +1554,11 @@ pub async fn mountain_ipc_invoke(
 				call!(rt, "storage", Store::Vocabulary::IPC::Storage_Delete, StorageDelete, Arguments)
 			},
 
-			Store::Vocabulary::IPC::Storage_Keys => call!(rt, "storage", Store::Vocabulary::IPC::Storage_Keys, StorageKeys),
+			Store::Vocabulary::IPC::Storage_Keys => {
+				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Keys);
+
+				StorageKeys(RunTime.clone()).await
+			},
 
 			// Progress commands
 			Store::Vocabulary::IPC::Progress_Begin => {
@@ -1771,27 +1775,15 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty => {
-				call!(
-					rt,
+				dev_log!("workingcopy", "{}", Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty);
 
-					"workingcopy",
-
-					Store::Vocabulary::IPC::Working_Copy_Get_All_Dirty,
-
-					WorkingCopyGetAllDirty
-				)
+				WorkingCopyGetAllDirty(RunTime.clone()).await
 			},
 
 			Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count => {
-				call!(
-					rt,
+				dev_log!("workingcopy", "{}", Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count);
 
-					"workingcopy",
-
-					Store::Vocabulary::IPC::Working_Copy_Get_Dirty_Count,
-
-					WorkingCopyGetDirtyCount
-				)
+				WorkingCopyGetDirtyCount(RunTime.clone()).await
 			},
 
 			// Keybinding commands - routed through KeybindingRouter
