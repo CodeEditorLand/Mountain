@@ -109,6 +109,9 @@ pub mod PowerSaveBlocker;
 /// Host probes: window count, thermal state, admin check, always-on-top flag.
 pub mod HostProbe;
 
+/// Window-level nativeHost atoms: hide/show, badge, position, disk space, open.
+pub mod WindowExtras;
+
 pub mod OpenDevTools;
 
 pub mod OpenExternal;

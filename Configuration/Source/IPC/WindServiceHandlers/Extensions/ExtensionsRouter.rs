@@ -107,6 +107,59 @@ fn Version_From_Args(Arguments:&[Value]) -> String {
 	}
 }
 
+/// The current platform in VS Code's `TargetPlatform` spelling
+/// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
+fn Platform_Target() -> String {
+	let Os = match std::env::consts::OS {
+		"macos" => "darwin",
+
+		"windows" => "win32",
+
+		Other => Other,
+	};
+
+	let Arch = match std::env::consts::ARCH {
+		"aarch64" => "arm64",
+
+		"x86_64" => "x64",
+
+		Other => Other,
+	};
+
+	format!("{Os}-{Arch}")
+}
+
+/// Download one gallery extension's VSIX and install it through the local
+/// VSIX path; answers the `ILocalExtension` envelope `ExtensionInstall`
+/// returns.
+async fn Install_From_Gallery(
+	Extension:&Value,
+
+	ApplicationHandle:&tauri::AppHandle,
+
+	RunTime:&Arc<ApplicationRunTime>,
+) -> Result<Value, String> {
+	let Identifier = Id_From_Value(Extension).ok_or_else(|| {
+		String::from("extensions:installFromGallery requires an extension identifier")
+	})?;
+
+	let Version = Extension
+		.get("version")
+		.and_then(Value::as_str)
+		.unwrap_or("");
+
+	let Uri = crate::ExtensionManagement::Gallery::Download(&Identifier, Version).await?;
+
+	ExtensionInstall::Fn(
+		ApplicationHandle.clone(),
+
+		RunTime.clone(),
+
+		vec![Uri],
+	)
+	.await
+}
+
 /// Routes extensions commands. Returns Some(result) for handled commands,
 /// None otherwise (caller falls through to next dispatch arm).
 pub(crate) async fn route(
@@ -486,6 +539,141 @@ pub(crate) async fn route(
 
 					Err(Why) => Some(Err(Why)),
 				}
+			},
+
+			// Extension-management channels the workbench's channel client
+			// calls that are not in the channel registry: platform, gallery
+			// installs, zip, scope toggle and cache cleanup.
+			"extensions:getTargetPlatform" => Some(Ok(json!(Platform_Target()))),
+
+			"extensions:installFromGallery" => {
+				let Extension = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				dev_log!(
+					"extensions",
+					"extensions:installFromGallery {}",
+					Id_From_Value(&Extension).unwrap_or_default()
+				);
+
+				match Install_From_Gallery(&Extension, &ApplicationHandle, &RunTime).await {
+					Ok(Local) => Some(Ok(Local)),
+
+					Err(Why) => Some(Err(Why)),
+				}
+			},
+
+			"extensions:installGalleryExtensions" => {
+				let Items:Vec<Value> = Arguments
+					.first()
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default();
+
+				let mut Results:Vec<Value> = Vec::new();
+
+				for Item in Items {
+					let Extension = Item
+						.get("extension")
+						.cloned()
+						.unwrap_or_else(|| Item.clone());
+
+					let Identifier = Id_From_Value(&Extension).unwrap_or_default();
+
+					match Install_From_Gallery(&Extension, &ApplicationHandle, &RunTime).await {
+						Ok(Local) => Results.push(json!({
+							"identifier": { "id": Identifier },
+							"source": "gallery",
+							"local": Local,
+						})),
+
+						Err(Why) => Results.push(json!({
+							"identifier": { "id": Identifier },
+							"source": "gallery",
+							"error": Why,
+						})),
+					}
+				}
+
+				Some(Ok(Value::Array(Results)))
+			},
+
+			"extensions:uninstallExtensions" => {
+				let Items:Vec<Value> = Arguments
+					.first()
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default();
+
+				let mut Failed:Option<String> = None;
+
+				for Item in Items {
+					let Extension = Item
+						.get("extension")
+						.cloned()
+						.unwrap_or_else(|| Item.clone());
+
+					if let Some(Identifier) = Id_From_Value(&Extension) {
+						if let Err(Why) = ExtensionUninstall::Fn(
+							ApplicationHandle.clone(),
+
+							RunTime.clone(),
+
+							vec![json!(Identifier)],
+						)
+						.await
+						{
+							Failed = Some(Why);
+						}
+					}
+				}
+
+				match Failed {
+					Some(Why) => Some(Err(Why)),
+
+					None => Some(Ok(Value::Null)),
+				}
+			},
+
+			// No profile scopes: the extension is returned unchanged.
+			"extensions:toggleApplicationScope" => {
+				Some(Ok(Arguments.first().cloned().unwrap_or(Value::Null)))
+			},
+
+			// No per-profile extension copies and no installed cache to clean
+			// beyond the download cache; both acknowledge with null.
+			"extensions:copyExtensions" => Some(Ok(Value::Null)),
+
+			"extensions:cleanUp" => {
+				let Directory =
+					crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
+						.join("cache")
+						.join("extensions");
+
+				let mut Removed = 0usize;
+
+				if let Ok(Entries) = std::fs::read_dir(&Directory) {
+					for Entry in Entries.flatten() {
+						let Path = Entry.path();
+
+						if Path.is_file() && std::fs::remove_file(&Path).is_ok() {
+							Removed += 1;
+						}
+					}
+				}
+
+				dev_log!(
+					"extensions",
+					"extensions:cleanUp removed {} cached file(s)",
+					Removed
+				);
+
+				Some(Ok(Value::Null))
+			},
+
+			"extensions:zip" => {
+				let Extension = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				Some(crate::IPC::WindServiceHandlers::Extension::ExtensionZip::Fn(&Extension))
 			},
 		},
 

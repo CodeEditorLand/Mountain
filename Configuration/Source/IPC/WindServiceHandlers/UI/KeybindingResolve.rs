@@ -40,13 +40,6 @@ fn SourceWeight(Rule:&Value) -> u32 {
 	}
 }
 
-fn WhenSpecificity(Rule:&Value) -> u32 {
-	M!(Rule |> Key("when") |> Texted)
-		.and_then(|Clause| WhenClause::Parse(Clause).ok())
-		.map(|Expression| WhenClause::SpecificityOf(&Expression))
-		.unwrap_or(0)
-}
-
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -79,21 +72,47 @@ pub async fn Fn(
 		|> Map(|All| {
 			All.iter()
 				.filter(|Rule| {
-					M!(Rule
-						|> Key("key")
-						|> Texted
-						|> Map(|Key| WhenClause::NormalizeKeyExpression(Key)
-							== NormalizedInput)
-						|> Default)
+					Rule.get("key")
+						.and_then(|V| V.as_str())
+						.map(|Key| {
+							WhenClause::NormalizeKeyExpression(Key)
+								== NormalizedInput
+						})
+						.unwrap_or(false)
 				})
-				.filter(|Rule| {
-					WhenClause::EvaluateClause(
-						M!(Rule |> Key("when") |> Texted),
+				// Parse the `when` clause once per rule: the previous shape
+				// parsed it for the filter and again for the specificity key.
+				.filter_map(|Rule| {
+					let Clause = Rule.get("when").and_then(|V| V.as_str());
 
-						&Context,
-					)
+					let Expression =
+						Clause.and_then(|Clause| WhenClause::Parse(Clause).ok());
+
+					let Pass = match &Expression {
+						Some(Expression) => {
+							WhenClause::Evaluate(Expression, &Context)
+						},
+
+						None => WhenClause::EvaluateClause(Clause, &Context),
+					};
+
+					match Pass {
+						true => {
+							let Specificity = Expression
+								.as_ref()
+								.map(WhenClause::SpecificityOf)
+								.unwrap_or(0);
+
+							Some((Rule, Specificity))
+						},
+
+						false => None,
+					}
 				})
-				.max_by_key(|Rule| (SourceWeight(Rule), WhenSpecificity(Rule)))
+				.max_by_key(|(Rule, Specificity)| {
+					(SourceWeight(Rule), *Specificity)
+				})
+				.map(|(Rule, _)| Rule)
 				.cloned()
 		})
 		|> Default);

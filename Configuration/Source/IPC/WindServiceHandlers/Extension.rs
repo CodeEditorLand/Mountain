@@ -4,9 +4,10 @@
 //!
 //! Extension-management IPC handler atoms (one `pub async fn` per file, file
 //! name mirrors function name): `ExtensionGetManifest`, `ExtensionInstall`,
-//! `ExtensionUninstall`, plus helpers `NotifyCocoonDeltaExtensions`,
-//! `UserExtensionDirectory` and `VsixPathFromArgs`; the dispatcher routes
-//! `extensions:install`/`extensions:uninstall` here.
+//! `ExtensionUninstall`, `ExtensionZip`, plus helpers
+//! `NotifyCocoonDeltaExtensions`, `UserExtensionDirectory` and
+//! `VsixPathFromArgs`; the dispatcher routes
+//! `extensions:install`/`extensions:uninstall`/`extensions:zip` here.
 //!
 //! ## What it refuses
 //!
@@ -20,6 +21,9 @@ pub mod ExtensionGetManifest;
 pub mod ExtensionInstall;
 
 pub mod ExtensionUninstall;
+
+/// Archives an installed extension directory into a zip under the cache.
+pub mod ExtensionZip;
 
 pub mod NotifyCocoonDeltaExtensions;
 

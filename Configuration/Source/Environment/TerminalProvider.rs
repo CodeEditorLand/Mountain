@@ -307,22 +307,46 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		let AutoRepliesForOutput =
 			Arc::clone(&self.ApplicationState.Feature.Terminals.AutoReplies);
 
-		tokio::spawn(async move {
+		// portable-pty's reader is a blocking `std::io::Read`. Reading it on a
+		// tokio task pinned one runtime worker per terminal; read on the
+		// blocking pool and forward chunks over a channel instead.
+		let (ChunkSender, mut ChunkReceiver) =
+			TokioMPSC::channel::<Vec<u8>>(64);
+
+		tokio::task::spawn_blocking(move || {
 			let mut Buffer = [0u8; 8192];
 
 			loop {
 				match PTYReader.read(&mut Buffer) {
 					Ok(count) if count > 0 => {
+						if ChunkSender
+							.blocking_send(Buffer[..count].to_vec())
+							.is_err()
+						{
+							break;
+						}
+					},
+
+					// Break on Ok(0) or Err
+					_ => break,
+				}
+			}
+		});
+
+		tokio::spawn(async move {
+			while let Some(Chunk) = ChunkReceiver.recv().await {
+				{
+					{
 						// Buffer the bytes for replay-on-late-listener. The
 						// SkyBridge install completes ~1500 ms after Cocoon
 						// activates, and the shell's first prompt fires
 						// immediately after `spawn_command`. Without a
 						// buffer the prompt is silently lost and the user
 						// sees an empty terminal pane until they type.
-						AppendTerminalOutput(TermIDForOutput, &Buffer[..count]);
+						AppendTerminalOutput(TermIDForOutput, &Chunk);
 
 						let DataString =
-							String::from_utf8_lossy(&Buffer[..count])
+							String::from_utf8_lossy(&Chunk)
 								.to_string();
 
 						// Auto-reply: scan the output chunk for any registered
@@ -403,10 +427,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 							Ok(_) => {},
 						}
-					},
-
-					// Break on Ok(0) or Err
-					_ => break,
+					}
 				}
 			}
 		});

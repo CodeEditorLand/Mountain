@@ -42,6 +42,13 @@ impl Trait for ApplicationRunTime {
 		let CapabilityProvider:Arc<TCapabilityProvider> =
 			self.Environment.Require();
 
+		// Already on an Echo worker: awaiting another submission to the same
+		// bounded pool can stall it when every worker is a parent waiting on
+		// a child, and it costs a second scheduler hop. Run the effect inline.
+		if Echo::Scheduler::InWorker() {
+			return Effect.Apply(CapabilityProvider).await;
+		}
+
 		let Task = async move {
 			let Result = Effect.Apply(CapabilityProvider).await;
 

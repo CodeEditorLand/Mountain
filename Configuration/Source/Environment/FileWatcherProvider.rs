@@ -63,9 +63,7 @@ type DedupKey = (PathBuf, bool, Option<String>);
 pub struct WatcherState {
 	pub Entries:Arc<BBTreeMap<String, WatcherEntry>>,
 
-	pub EventSender: TokioMPSC::UnboundedSender<
-		Common::FileSystem::Watcher::Event::Struct,
-	>,
+	pub EventSender:TokioMPSC::Sender<Common::FileSystem::Watcher::Event::Struct>,
 
 	/// Maps `(root, recursive, pattern)` to the primary handle that owns
 	/// the live OS watcher. Subsequent registrations matching the same
@@ -97,9 +95,11 @@ impl WatcherState {
 
 		Global
 			.get_or_init(|| {
-				let (tx, mut rx) = TokioMPSC::unbounded_channel::<
+				// Bounded: a burst (git checkout, build output) drops excess
+				// events instead of growing the queue without bound.
+				let (tx, mut rx) = TokioMPSC::channel::<
 					Common::FileSystem::Watcher::Event::Struct,
-				>();
+				>(4096);
 
 				let state = Arc::new(WatcherState {
 					Entries:Arc::new(BBTreeMap::new()),
@@ -485,7 +485,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				}
 
 				for path in final_paths {
-					let _ = sender.send(
+					let _ = sender.try_send(
 						Common::FileSystem::Watcher::Event::Struct {
 							Handle:handle_for_callback.clone(),
 							Kind:kind,
