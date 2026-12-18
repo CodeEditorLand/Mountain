@@ -27,7 +27,6 @@ Materia = { workspace = true }
 LandRail = { workspace = true }
 
 Store = { workspace = true }
-StoreNotice = { workspace = true }
 
 # Two features used to sit in this list that tauri 2.13.0 does not define -
 # `land-emit-buffer` and `land-simd-json` - and no Rust source references either
