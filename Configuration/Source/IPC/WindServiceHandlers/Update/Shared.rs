@@ -152,12 +152,12 @@ pub fn Platform_Asset(Assets:&[Value]) -> Option<(String, String)> {
 		_ => ["linux", "deb", "appimage", "rpm"],
 	};
 
-	let Arch = match std::env::consts::ARCH {
-		"aarch64" => ["aarch64", "arm64"],
+	let Arch:&[&str] = match std::env::consts::ARCH {
+		"aarch64" => &["aarch64", "arm64"],
 
-		"x86_64" => ["x86_64", "x64", "amd64"],
+		"x86_64" => &["x86_64", "x64", "amd64"],
 
-		Other => [Other, Other],
+		Other => &[Other, Other],
 	};
 
 	let Lower = |Text:&str| Text.to_ascii_lowercase();

@@ -44,7 +44,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.and_then(Value::as_bool)
 		.unwrap_or(true);
 
-	if Target.exists() {
+	if std::path::Path::new(&Target).exists() {
 		if !Overwrite {
 			return Err(format!(
 				"Failed to rename: {} -> {} (target exists and overwrite is \
@@ -53,7 +53,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			));
 		}
 
-		match Target.is_dir() {
+		match std::path::Path::new(&Target).is_dir() {
 			true => {
 				tokio::fs::remove_dir_all(&Target).await.map_err(|Error| {
 					format!("Failed to replace directory {}: {Error}", Target)

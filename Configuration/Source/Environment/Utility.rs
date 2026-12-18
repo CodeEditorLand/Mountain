@@ -5,7 +5,9 @@
 //! Utilities shared by every `Environment` provider: `EnhanceShellEnvironment`
 //! (env for PTY spawns), `GlobPattern`, `TextEdit`, `ErrorMapping`,
 //! `LanguageDetection`, `PathSecurity` (workspace-trust validation),
-//! `URIParsing` and `WhenClause`; callers spell the full path, no `pub use`.
+//! `PercentDecode` (single `%XX` URI-path decoder), `ProcessMetrics` (process
+//! memory/CPU sampling), `URIParsing` and `WhenClause`; callers spell the full
+//! path, no `pub use`.
 //!
 //! ## What it refuses
 //!
@@ -22,6 +24,12 @@ pub mod GlobPattern;
 
 /// Applies text edits (insert, replace, delete) to a string buffer.
 pub mod TextEdit;
+
+/// Decodes `%XX` percent-encoded sequences in URI paths (UTF-8 aware).
+pub mod PercentDecode;
+
+/// Samples the running process's memory and CPU share.
+pub mod ProcessMetrics;
 
 /// Converts Common/Internal errors to `Error::Common::Enum` for provider return
 /// types.

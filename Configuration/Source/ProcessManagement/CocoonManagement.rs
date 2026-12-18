@@ -174,8 +174,6 @@ pub fn WSSecretHex() -> String {
 /// `.env.Land*` (prewarmed by `Build.rs` as `cargo:rustc-env`).
 const MountainGRPCPort:u16 = Port(option_env!("NetworkMountainPort"), 50051);
 
-const BootstrapScriptPath:&str = "scripts/cocoon/bootstrap-fork.js";
-
 /// Exponential-backoff retry parameters for the Mountain → Cocoon gRPC
 /// handshake. After the Bootstrap.ts stage-reorder fix, Cocoon's RPCServer
 /// (port 50052) starts as Stage 3 (before MountainConnection), so the port

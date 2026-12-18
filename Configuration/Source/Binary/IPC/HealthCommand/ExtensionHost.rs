@@ -4,14 +4,16 @@
 //!
 //! Tauri command `cocoon_extension_host_health`: extension-host (Cocoon)
 //! health probe; wire name stays snake_case to match Wind's
-//! `SharedProcessProxy` invoker.
+//! `SharedProcessProxy` invoker. Ready when Vine's `cocoon-main` sidecar
+//! connection is live.
 //!
 //! ## What it refuses
 //!
-//! - Real Cocoon health: stub returns `false` unconditionally pending gRPC
-//!   wire-up.
+//! - No fabricated readiness: a disconnected Cocoon answers `false`.
+
+use ::Vine::Client;
 
 #[tauri::command]
 pub async fn cocoon_extension_host_health() -> Result<bool, String> {
-	Ok(false)
+	Ok(Client::IsClientConnected::Fn("cocoon-main"))
 }

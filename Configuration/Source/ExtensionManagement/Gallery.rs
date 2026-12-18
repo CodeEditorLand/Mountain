@@ -165,17 +165,20 @@ pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
 	}
 
-	let Response = Client()?
-		.get(format!("{Service}/-/search"))
-		.query(&[
-			("query", Query),
-			("offset", &Offset.to_string()),
-			("size", &Size.to_string()),
-			("includeAllVersions", "true"),
-		])
-		.send()
-		.await
-		.map_err(|Error| format!("gallery: search request failed: {Error}"))?;
+	let mut Endpoint = url::Url::parse(&format!("{Service}/-/search"))
+		.map_err(|Error| format!("gallery: invalid search URL: {Error}"))?;
+
+	Endpoint
+		.query_pairs_mut()
+		.append_pair("query", Query)
+		.append_pair("offset", &Offset.to_string())
+		.append_pair("size", &Size.to_string())
+		.append_pair("includeAllVersions", "true");
+
+	let Response =
+		Client()?.get(Endpoint).send().await.map_err(|Error| {
+			format!("gallery: search request failed: {Error}")
+		})?;
 
 	if !Response.status().is_success() {
 		return Err(format!("gallery: search answered {}", Response.status()));

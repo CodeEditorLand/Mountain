@@ -859,7 +859,9 @@ async fn ApplyEditsToDisk(
 	use std::path::Path;
 
 	let RawPath = match URIString.strip_prefix("file://") {
-		Some(Stripped) => PercentDecode(Stripped),
+		Some(Stripped) => {
+			crate::Environment::Utility::PercentDecode::Fn(Stripped)
+		},
 
 		_ => {
 			if URIString.starts_with('/') {
@@ -1019,63 +1021,4 @@ fn LinePosToOffset(
 	}
 
 	LineStart + LineText.len()
-}
-
-/// Minimal percent-decode for `file://` URI paths. Reuses the
-/// project's existing helpers when possible; this self-contained
-/// version avoids an extra crate import.
-fn PercentDecode(Input:&str) -> String {
-	let mut Out = String::with_capacity(Input.len());
-
-	let mut Bytes = Input.as_bytes().iter().peekable();
-
-	while let Some(&Byte) = Bytes.next() {
-		if Byte == b'%' {
-			let H = Bytes.next().copied();
-
-			let L = Bytes.next().copied();
-
-			match (H, L) {
-				(Some(H), Some(L)) => {
-					match (HexDigit(H), HexDigit(L)) {
-						(Some(Hi), Some(Lo)) => {
-							Out.push((Hi * 16 + Lo) as char);
-
-							continue;
-						},
-
-						_ => {},
-					}
-
-					Out.push('%');
-
-					Out.push(H as char);
-
-					Out.push(L as char);
-
-					continue;
-				},
-
-				_ => {},
-			}
-
-			Out.push('%');
-		} else {
-			Out.push(Byte as char);
-		}
-	}
-
-	Out
-}
-
-fn HexDigit(Byte:u8) -> Option<u8> {
-	match Byte {
-		b'0'..=b'9' => Some(Byte - b'0'),
-
-		b'a'..=b'f' => Some(Byte - b'a' + 10),
-
-		b'A'..=b'F' => Some(Byte - b'A' + 10),
-
-		_ => None,
-	}
 }

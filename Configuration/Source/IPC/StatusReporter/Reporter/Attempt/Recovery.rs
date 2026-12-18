@@ -13,12 +13,22 @@
 use crate::{IPC::StatusReporter::Reporter::Struct, dev_log};
 
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-	let mut Monitor =
-		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
-			return Err(format!("Failed to access health monitor: {}", Error));
-		}));
+	// The guard is released before the awaits below: a std MutexGuard is not
+	// Send, and holding it across `Server.initialize().await` made the
+	// enclosing Tauri command future non-Send.
+	let Attempt = {
+		let mut Monitor =
+			M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
+				return Err(format!(
+					"Failed to access health monitor: {}",
+					Error
+				));
+			}));
 
-	Monitor.recovery_attempts += 1;
+		Monitor.recovery_attempts += 1;
+
+		Monitor.recovery_attempts
+	};
 
 	match &Reporter.ipc_server {
 		Some(Server) => {
@@ -57,7 +67,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	dev_log!(
 		"lifecycle",
 		"[StatusReporter] Recovery attempt {} completed",
-		Monitor.recovery_attempts
+		Attempt
 	);
 
 	Ok(())

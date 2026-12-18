@@ -70,7 +70,7 @@ fn Add_Directory(
 				let Options = zip::write::SimpleFileOptions::default()
 					.compression_method(zip::CompressionMethod::Deflated);
 
-				Writer.start_file(Name, Options).map_err(|Error| {
+				Writer.start_file(&Name, Options).map_err(|Error| {
 					format!("extensions:zip: start_file failed: {Error}")
 				})?;
 

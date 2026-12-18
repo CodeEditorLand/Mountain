@@ -111,13 +111,16 @@ pub(crate) async fn Fn(
 
 	super::SpawnCocoonIOForwarders::Fn(&mut ChildProcess);
 
-	super::ConnectToCocoongRPC::Fn(&SideCarIdentifier, &mut ChildProcess)
-		.await?;
-
-	super::SendInitializationHandshake::Fn(&SideCarIdentifier, &Environment)
-		.await?;
-
-	super::SpawnStartupActivationTask::Fn(&SideCarIdentifier, &Environment);
+	// The sidecar now hosts the vanilla VS Code extension host and drives
+	// its own RPCProtocol handshake (Ready -> IExtensionHostInitData ->
+	// Initialized). The old gRPC connect/init/activation burst belonged to
+	// the retired custom protocol and is skipped.
+	dev_log!(
+		"cocoon",
+		"[CocoonManagement] vanilla extension host shim spawned for {}; \
+		 self-handshaking over RPCProtocol",
+		SideCarIdentifier
+	);
 
 	// Store process handle for health monitoring and management
 	{

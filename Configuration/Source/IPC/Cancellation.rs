@@ -365,7 +365,7 @@ pub async fn Consume(
 		return false;
 	}));
 
-	let _ = Server.inflight_count.fetch_update(
+	let _ = Server.inflight_count.try_update(
 		Ordering::AcqRel,
 		Ordering::Acquire,
 		|N| Some(N.saturating_sub(1)),
@@ -451,7 +451,7 @@ pub fn Settle(Admission:&Admission) {
 	if Registry.remove(ID).is_some() {
 		if let Some(Count) = &Admission.Count {
 			let _ =
-				Count.fetch_update(Ordering::AcqRel, Ordering::Acquire, |N| {
+				Count.try_update(Ordering::AcqRel, Ordering::Acquire, |N| {
 					Some(N.saturating_sub(1))
 				});
 		}

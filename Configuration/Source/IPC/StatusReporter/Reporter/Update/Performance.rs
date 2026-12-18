@@ -166,8 +166,12 @@ fn Utilization(Stats:&ConnectionStats) -> f64 {
 	Stats.total_connections as f64 / Stats.max_connections as f64
 }
 
-/// Resident memory; not sampled yet, so this is the placeholder.
-fn Memory() -> f64 { 50.0 }
+/// Resident memory of the Mountain process, in megabytes.
+fn Memory() -> f64 {
+	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes()
+}
 
-/// Processor share; not sampled yet, so this is the placeholder.
-fn Processor() -> f64 { 15.0 }
+/// CPU share of the Mountain process, as a percentage.
+fn Processor() -> f64 {
+	crate::Environment::Utility::ProcessMetrics::CpuPercent()
+}

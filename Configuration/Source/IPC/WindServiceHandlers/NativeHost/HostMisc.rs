@@ -233,7 +233,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 			},
 		};
 
-		if Writer.start_file(Path, Options).is_err() {
+		if Writer.start_file(&Path, Options).is_err() {
 			Skipped.push(
 				json!({ "path": Path, "error": "archive entry refused" }),
 			);

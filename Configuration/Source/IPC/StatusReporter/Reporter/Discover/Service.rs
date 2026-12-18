@@ -203,36 +203,13 @@ fn Throughput(Service:&str) -> f64 {
 	}
 }
 
-/// Resident memory in megabytes.
-fn Memory(Service:&str) -> f64 {
-	match Service {
-		"EditorService" => 256.0,
-
-		"ExtensionHostService" => 512.0,
-
-		"ConfigurationService" => 128.0,
-
-		"FileService" => 192.0,
-
-		"StorageService" => 64.0,
-
-		_ => 100.0,
-	}
+/// Resident memory in megabytes. All five core services are hosted in the
+/// Mountain process, so the measured process RSS is the truthful figure.
+fn Memory(_Service:&str) -> f64 {
+	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes()
 }
 
-/// Processor share as a percentage.
-fn Processor(Service:&str) -> f64 {
-	match Service {
-		"EditorService" => 15.0,
-
-		"ExtensionHostService" => 25.0,
-
-		"ConfigurationService" => 5.0,
-
-		"FileService" => 10.0,
-
-		"StorageService" => 8.0,
-
-		_ => 20.0,
-	}
+/// Processor share as a percentage. Same process-wide sample as `Memory`.
+fn Processor(_Service:&str) -> f64 {
+	crate::Environment::Utility::ProcessMetrics::CpuPercent()
 }

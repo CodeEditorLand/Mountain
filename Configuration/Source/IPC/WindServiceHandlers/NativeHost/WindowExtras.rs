@@ -161,7 +161,8 @@ pub fn Get_Active_Window_Position(
 pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
 	let Path = ArgString(Arguments, 0);
 
-	let Disks = sysinfo::Disks::new_with_refreshed_list();
+	let Disks = sysinfo::Disks::new_with_refreshed_list()
+		.map_err(|Error| format!("disks: {Error}"))?;
 
 	let mut Best:Option<(usize, u64)> = None;
 

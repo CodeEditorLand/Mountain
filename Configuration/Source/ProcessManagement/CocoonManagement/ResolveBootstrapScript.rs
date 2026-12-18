@@ -2,15 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Resolves the Cocoon bootstrap script path (Tauri resources first, then dev
-//! layout relative to the executable) and pre-flights the Cocoon bundle at
-//! `Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js` so a missing build
-//! fails fast with an actionable error.
+//! Resolves the compiled Cocoon sidecar entry
+//! (`Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`) directly: Tauri
+//! resources first, then the dev tree relative to the executable or cwd. The
+//! bundle is the one entry Mountain spawns; there is no separate loader script.
 //!
 //! ## What it refuses
 //!
-//! - Script not found: `FileSystemNotFound`; bundle missing: `IPCError` naming
-//!   the probe path and the build command to run.
+//! - Entry not found: `FileSystemNotFound` naming the probe paths and the build
+//!   command to run.
 
 use std::path::PathBuf;
 
@@ -29,29 +29,66 @@ pub(crate) fn Fn(
 ) -> Result<PathBuf, Common::Enum> {
 	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
 
-	// Resolve bootstrap script path.
-	// 1) Try Tauri bundled resources (production builds).
-	// 2) Fallback: resolve relative to the executable (dev builds). Dev layout:
-	//    Target/debug/binary → ../../scripts/cocoon/bootstrap-fork.js
-	let ScriptPath = path_resolver
-		.resolve(super::BootstrapScriptPath, BaseDirectory::Resource)
-		.ok()
-		.filter(|P| P.exists())
-		.or_else(|| {
-			std::env::current_exe().ok().and_then(|Exe| {
-				let MountainRoot = Exe.parent()?.parent()?.parent()?;
+	let mut Candidates:Vec<PathBuf> = Vec::new();
 
-				let Candidate = MountainRoot.join(super::BootstrapScriptPath);
+	// 1) Tauri bundled resource:
+	//    Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js
+	if let Ok(P) = path_resolver.resolve(
+		super::CocoonBundleProbe.trim_start_matches("../"),
+		BaseDirectory::Resource,
+	) {
+		Candidates.push(P);
+	}
 
-				if Candidate.exists() { Some(Candidate) } else { None }
-			})
-		})
-		.ok_or_else(|| {
+	drop(path_resolver);
+
+	// 2) Dev tree relative to the executable:
+	//    Element/Mountain/Target/<profile>/<bin> ->
+	//    Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js
+	if let Ok(Exe) = std::env::current_exe() {
+		if let Some(Dir) = Exe.parent() {
+			Candidates.push(Dir.join(
+				"../../../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.\
+				 js",
+			));
+
+			Candidates.push(Dir.join(
+				"../Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/\
+				 Main.js",
+			));
+		}
+	}
+
+	// 3) Cwd-relative (Land root or Mountain root).
+	if let Ok(Cwd) = std::env::current_dir() {
+		Candidates.push(Cwd.join(
+			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+		));
+
+		Candidates.push(
+			Cwd.join(
+				"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
+			),
+		);
+
+		Candidates.push(
+			Cwd.join("Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js"),
+		);
+	}
+
+	let ScriptPath =
+		Candidates.iter().find(|P| P.exists()).cloned().ok_or_else(|| {
 			Common::Enum::FileSystemNotFound(
 				format!(
-					"Cocoon bootstrap script '{}' not found in resources or \
-					 relative to executable",
-					super::BootstrapScriptPath
+					"Cocoon sidecar entry not found. Tried: {}. Run `pnpm run \
+					 prepublishOnly --filter=@codeeditorland/cocoon` (or \
+					 `Maintain Build --Profile debug-electron`) before \
+					 launching.",
+					Candidates
+						.iter()
+						.map(|P| P.display().to_string())
+						.collect::<Vec<_>>()
+						.join(", ")
 				)
 				.into(),
 			)
@@ -59,79 +96,9 @@ pub(crate) fn Fn(
 
 	dev_log!(
 		"cocoon",
-		"[CocoonManagement] Found bootstrap script at: {}",
+		"[CocoonManagement] Found sidecar entry at: {}",
 		ScriptPath.display()
 	);
-
-	dev_log!("cocoon", "bootstrap script: {}", ScriptPath.display());
-
-	// Pre-flight: Cocoon's bundle must exist or the spawned Node will
-	// die silently on the first `import()` and we'll sit through 20+
-	// seconds of `attempt N/M` retries with no diagnostic.
-	//
-	// Two layouts:
-	//
-	// 1. Bundle (.app): tauri.conf.json maps
-	//    `Element/Cocoon/Target/Bootstrap/Implementation/Cocoon` →
-	//    `Contents/Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon`.
-	//    The Tauri resource resolver finds it directly.
-	//
-	// 2. Repository (dev binary): bootstrap is at
-	//    `Element/Mountain/scripts/cocoon/bootstrap-fork.js`, so walking
-	//    `../../..` from the bootstrap dir reaches `Element/` and
-	//    `CocoonBundleProbe` (`../Cocoon/Target/...`) descends into
-	//    `Element/Cocoon/Target/...`.
-	let BundleProbe = path_resolver
-		.resolve(
-			"Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
-			BaseDirectory::Resource,
-		)
-		.ok()
-		.filter(|P| P.exists());
-
-	drop(path_resolver);
-
-	if BundleProbe.is_none() {
-		match ScriptPath.parent() {
-			Some(BootstrapDirectory) => {
-				let RepoProbePath = BootstrapDirectory
-					.join("../..")
-					.join(super::CocoonBundleProbe);
-
-				M!(Guard(
-					RepoProbePath.exists(),
-					Common::Enum::IPCError {
-						Description:format!(
-							"Cocoon bundle is missing at {}. Run `pnpm run \
-							 prepublishOnly --filter=@codeeditorland/cocoon` \
-							 (or the full `Maintain Build --Profile \
-							 debug-electron`) before launching - node will \
-							 fail to import without it and Mountain will fall \
-							 into degraded mode with zero extensions \
-							 available. Root cause is typically an esbuild \
-							 failure in an upstream Cocoon source file or a \
-							 stale `rm -rf Element/Cocoon/Target` without a \
-							 rebuild.",
-							RepoProbePath.display()
-						),
-					}
-				));
-
-				dev_log!(
-					"cocoon",
-					"[CocoonManagement] pre-flight OK: bundle at {} (repo)",
-					RepoProbePath.display()
-				);
-			},
-
-			None => {},
-		}
-	} else {
-		dev_log!(
-			"cocoon",
-			"[CocoonManagement] pre-flight OK: bundle in bundle resources"
-		);
-	}
 
 	Ok(ScriptPath)
 }

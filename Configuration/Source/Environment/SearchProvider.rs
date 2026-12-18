@@ -733,7 +733,8 @@ impl Search::Trait for MountainEnvironment {
 						Walker.run(move || {
 							let mut Searcher = SearcherBuilder::new()
 								.line_number(true)
-								.context_lines(BeforeContext, AfterContext)
+								.before_context(BeforeContext)
+								.after_context(AfterContext)
 								.build();
 
 							let Matcher = Matcher.clone();
