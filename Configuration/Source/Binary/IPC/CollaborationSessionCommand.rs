@@ -95,7 +95,6 @@ pub async fn MountainGetCollaborationSessions(
 		)
 		.await;
 
-	serde_json::to_value(&sessions).map_err(|e| {
-		format!("Failed to serialize collaboration sessions: {}", e)
-	})
+	M!(serde_json::to_value(&sessions)
+		|> Context("Failed to serialize collaboration sessions"))
 }

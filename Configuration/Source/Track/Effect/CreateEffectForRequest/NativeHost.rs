@@ -73,13 +73,11 @@ pub fn CreateEffect<R:Runtime>(
 
 				let uri_owned = uri.clone();
 
-				let result = tokio::task::spawn_blocking(move || {
+				let result = M!(tokio::task::spawn_blocking(move || {
 					open::that_detached(uri_owned)
 				})
 				.await
-				.map_err(|e| {
-					format!("NativeHost.OpenExternal join error: {}", e)
-				})?;
+				|> Context("NativeHost.OpenExternal join error"))?;
 
 				match result {
 					Ok(()) => {

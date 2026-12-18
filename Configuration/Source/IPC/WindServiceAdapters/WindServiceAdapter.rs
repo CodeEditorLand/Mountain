@@ -60,10 +60,8 @@ impl Struct {
 			"[WindServiceAdapters] Converting Mountain config to Wind config"
 		);
 
-		let config:MountainSandboxConfiguration =
-			serde_json::from_value(mountain_config).map_err(|e| {
-				format!("Failed to parse Mountain configuration: {}", e)
-			})?;
+		let config:MountainSandboxConfiguration = M!(serde_json::from_value(mountain_config)
+				|> Context("Failed to parse Mountain configuration"))?;
 
 		Ok(WindDesktopConfiguration {
 			window_id:config.window_id.parse().unwrap_or(1),

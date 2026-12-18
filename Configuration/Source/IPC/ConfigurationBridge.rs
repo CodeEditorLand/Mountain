@@ -360,10 +360,8 @@ impl ConfigurationBridge {
 		);
 
 		// Parse Wind configuration
-		let wind_config:WindDesktopConfiguration =
-			serde_json::from_value(new_config).map_err(|e| {
-				format!("Failed to parse Wind configuration: {}", e)
-			})?;
+		let wind_config:WindDesktopConfiguration = M!(serde_json::from_value(new_config)
+				|> Context("Failed to parse Wind configuration"))?;
 
 		// Update Mountain configuration
 		self.UpdateConfigurationFromWind(wind_config).await?;
@@ -415,13 +413,11 @@ impl ConfigurationBridge {
 			use std::process::Command;
 
 			// Get macOS serial number using system_profiler
-			let result = Command::new("system_profiler")
+			let result = M!(Command::new("system_profiler")
 				.arg("SPHardwareDataType")
 				.arg("-json")
 				.output()
-				.map_err(|e| {
-					format!("Failed to execute system_profiler: {}", e)
-				})?;
+				|> Context("Failed to execute system_profiler"))?;
 
 			if result.status.success() {
 				let output_str = String::from_utf8_lossy(&result.stdout);
@@ -449,12 +445,12 @@ impl ConfigurationBridge {
 			use std::process::Command;
 
 			// Get Windows machine ID using wmic
-			let result = Command::new("wmic")
+			let result = M!(Command::new("wmic")
 				.arg("csproduct")
 				.arg("get")
 				.arg("UUID")
 				.output()
-				.map_err(|e| format!("Failed to execute wmic: {}", e))?;
+				|> Context("Failed to execute wmic"))?;
 
 			if result.status.success() {
 				let output_str = String::from_utf8_lossy(&result.stdout);
@@ -503,10 +499,10 @@ impl ConfigurationBridge {
 		}
 
 		// Fallback: Generate a unique ID based on hostname and timestamp
-		let hostname = hostname::get()
-			.map_err(|e| format!("Failed to get hostname: {}", e))?
-			.to_string_lossy()
-			.to_string();
+		let hostname =
+			M!(hostname::get() |> Context("Failed to get hostname"))?
+				.to_string_lossy()
+				.to_string();
 
 		let timestamp = M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
