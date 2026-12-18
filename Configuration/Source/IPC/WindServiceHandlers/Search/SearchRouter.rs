@@ -40,7 +40,7 @@ pub(crate) async fn route(
 		Store::Vocabulary::IPC::Search_Find_In_Files
 		| Store::Vocabulary::IPC::Search_Text_Search
 		| Store::Vocabulary::IPC::Search_Search_Text => {
-			dev_log!("search", "search:findInFiles");
+			dev_log!("search", "{}", Store::Vocabulary::IPC::Search_Find_In_Files);
 
 			Some(SearchFindInFiles(RunTime.clone(), Arguments).await)
 		},
@@ -48,7 +48,7 @@ pub(crate) async fn route(
 		Store::Vocabulary::IPC::Search_Find_Files
 		| Store::Vocabulary::IPC::Search_File_Search
 		| Store::Vocabulary::IPC::Search_Search_File => {
-			dev_log!("search", "search:findFiles");
+			dev_log!("search", "{}", Store::Vocabulary::IPC::Search_Find_Files);
 
 			Some(SearchFindFiles(RunTime.clone(), Arguments).await)
 		},

@@ -12,7 +12,7 @@
 use serde_json::Value;
 
 pub async fn Fn() -> Result<Value, String> {
-	dev_log!("update", "update:quitAndInstall");
+	dev_log!("update", "{}", Store::Vocabulary::IPC::Update_Quit_And_Install);
 
 	Ok(Value::Null)
 }

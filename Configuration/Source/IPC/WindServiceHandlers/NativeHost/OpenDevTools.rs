@@ -19,7 +19,7 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	dev_log!("devtools", "nativeHost:openDevTools");
+	dev_log!("devtools", "{}", Store::Vocabulary::IPC::Native_Host_Open_Dev_Tools);
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {

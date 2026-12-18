@@ -88,13 +88,13 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Native_Host_Get_OS_Properties => {
-				dev_log!("nativehost", "nativeHost:getOSProperties");
+				dev_log!("nativehost", "{}", Store::Vocabulary::IPC::Native_Host_Get_OS_Properties);
 
 				Some(NativeHost::OSProperties::Fn().await)
 			},
 
 			Store::Vocabulary::IPC::Native_Host_Get_OS_Statistics => {
-				dev_log!("nativehost", "nativeHost:getOSStatistics");
+				dev_log!("nativehost", "{}", Store::Vocabulary::IPC::Native_Host_Get_OS_Statistics);
 
 				Some(NativeHost::OSStatistics::Fn().await)
 			},
@@ -114,14 +114,14 @@ pub(crate) async fn route(
 
 			#[LandRail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Is_Full_Screen => {
-				dev_log!("window", "nativeHost:isFullScreen");
+				dev_log!("window", "{}", Store::Vocabulary::IPC::Native_Host_Is_Full_Screen);
 
 				Some(NativeHost::IsFullscreen::Fn(ApplicationHandle).await)
 			},
 
 			#[LandRail::when("Capability/Window")]
 			Store::Vocabulary::IPC::Native_Host_Is_Maximized => {
-				dev_log!("window", "nativeHost:isMaximized");
+				dev_log!("window", "{}", Store::Vocabulary::IPC::Native_Host_Is_Maximized);
 
 				Some(NativeHost::IsMaximized::Fn(ApplicationHandle).await)
 			},

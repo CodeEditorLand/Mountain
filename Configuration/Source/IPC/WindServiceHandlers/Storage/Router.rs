@@ -110,13 +110,13 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Storage_Is_Used => {
-				dev_log!("storage", "storage:isUsed");
+				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Is_Used);
 
 				Some(Ok(Value::Null))
 			},
 
 			Store::Vocabulary::IPC::Storage_Close => {
-				dev_log!("storage", "storage:close");
+				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Close);
 
 				Some(Ok(Value::Null))
 			},

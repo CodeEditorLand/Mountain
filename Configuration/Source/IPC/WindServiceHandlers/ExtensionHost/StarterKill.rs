@@ -12,7 +12,7 @@
 use serde_json::Value;
 
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-	dev_log!("exthost", "extensionHostStarter:kill");
+	dev_log!("exthost", "{}", Store::Vocabulary::IPC::Extension_Host_Starter_Kill);
 
 	Ok(Value::Null)
 }

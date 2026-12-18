@@ -12,7 +12,7 @@
 use serde_json::{Value, json};
 
 pub async fn Fn() -> Result<Value, String> {
-	dev_log!("update", "update:isLatestVersion");
+	dev_log!("update", "{}", Store::Vocabulary::IPC::Update_Is_Latest_Version);
 
 	Ok(json!(true))
 }

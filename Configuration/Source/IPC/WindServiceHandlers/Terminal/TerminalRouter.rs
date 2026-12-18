@@ -64,38 +64,38 @@ pub(crate) async fn route(
 		Rows: {
 			// Terminal commands
 			Store::Vocabulary::IPC::Terminal_Create => {
-				dev_log!("terminal", "terminal:create");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Terminal_Create);
 
 				Some(TerminalCreate(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Terminal_Send_Text => {
-				dev_log!("terminal", "terminal:sendText");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Terminal_Send_Text);
 
 				Some(TerminalSendText(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Terminal_Dispose => {
-				dev_log!("terminal", "terminal:dispose");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Terminal_Dispose);
 
 				Some(TerminalDispose(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Terminal_Show => {
-				dev_log!("terminal", "terminal:show");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Terminal_Show);
 
 				Some(TerminalShow(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Terminal_Hide => {
-				dev_log!("terminal", "terminal:hide");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Terminal_Hide);
 
 				Some(TerminalHide(RunTime.clone(), Arguments).await)
 			},
 
 			// Local PTY (terminal) commands
 			Store::Vocabulary::IPC::Local_Pty_Get_Profiles => {
-				dev_log!("terminal", "localPty:getProfiles");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Get_Profiles);
 
 				Some(LocalPTYGetProfiles().await)
 			},
@@ -179,7 +179,7 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_List_Processes => {
-				dev_log!("terminal", "localPty:listProcesses");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_List_Processes);
 
 				// `IPtyService.listProcesses` returns `IProcessDetails[]`
 				// (`vs/platform/terminal/common/terminal.ts`). The
@@ -227,7 +227,7 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_Get_Environment => {
-				dev_log!("terminal", "localPty:getEnvironment");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Get_Environment);
 
 				Some(LocalPTYGetEnvironment().await)
 			},
@@ -244,7 +244,7 @@ pub(crate) async fn route(
 			// every poll cycle, and the renderer logged a
 			// `TauriInvoke ok=false` line per attempt.
 			Store::Vocabulary::IPC::Local_Pty_Get_Latency => {
-				dev_log!("terminal", "localPty:getLatency");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Get_Latency);
 
 				Some(Ok(json!([])))
 			},
@@ -269,13 +269,13 @@ pub(crate) async fn route(
 			// the full `{id, name, pid}` shape. New `localPty:createProcess`
 			// follows VS Code's typed contract.
 			Store::Vocabulary::IPC::Local_Pty_Spawn => {
-				dev_log!("terminal", "localPty:spawn");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Spawn);
 
 				Some(TerminalCreate(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_Create_Process => {
-				dev_log!("terminal", "localPty:createProcess");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Create_Process);
 
 				Some(LocalPTYCreateProcess(RunTime.clone(), Arguments).await)
 			},
@@ -311,7 +311,7 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_Resize => {
-				dev_log!("terminal", "localPty:resize");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Resize);
 
 				Some(LocalPTYResize(RunTime.clone(), Arguments).await)
 			},
@@ -565,13 +565,13 @@ pub(crate) async fn route(
 			// Mountain keeps the PTY running; output buffer accumulates for
 			// the next attach or sky:replay-events drain.
 			Store::Vocabulary::IPC::Local_Pty_Attach_To_Process => {
-				dev_log!("terminal", "localPty:attachToProcess");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Attach_To_Process);
 
 				Some(AttachToProcess(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Local_Pty_Detach_From_Process => {
-				dev_log!("terminal", "localPty:detachFromProcess");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Detach_From_Process);
 
 				Some(DetachFromProcess(RunTime.clone(), Arguments).await)
 			},
@@ -677,7 +677,7 @@ pub(crate) async fn route(
 			// through the same TerminalSendText path the input channel
 			// uses so the bytes reach the PTY.
 			Store::Vocabulary::IPC::Local_Pty_Process_Binary => {
-				dev_log!("terminal", "localPty:processBinary");
+				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Process_Binary);
 
 				Some(TerminalSendText(RunTime.clone(), Arguments).await)
 			},

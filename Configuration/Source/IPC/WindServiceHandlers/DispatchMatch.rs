@@ -982,7 +982,7 @@ pub async fn mountain_ipc_invoke(
 			// workspace settings.json) so the Settings UI can show which
 			// scope is overriding a given key.
 			Store::Vocabulary::IPC::Configuration_Inspect => {
-				dev_log!("config", "configuration:inspect");
+				dev_log!("config", "{}", Store::Vocabulary::IPC::Configuration_Inspect);
 
 				let Key = ArgString(&Arguments, 0);
 
@@ -1297,13 +1297,13 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			Store::Vocabulary::IPC::Storage_Is_Used => {
-				dev_log!("storage", "storage:isUsed");
+				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Is_Used);
 
 				Ok(Value::Null)
 			},
 
 			Store::Vocabulary::IPC::Storage_Close => {
-				dev_log!("storage", "storage:close");
+				dev_log!("storage", "{}", Store::Vocabulary::IPC::Storage_Close);
 
 				Ok(Value::Null)
 			},
@@ -1551,10 +1551,10 @@ pub async fn mountain_ipc_invoke(
 
 			// Storage commands (additional)
 			Store::Vocabulary::IPC::Storage_Delete => {
-				call!(rt, "storage", "storage:delete", StorageDelete, Arguments)
+				call!(rt, "storage", Store::Vocabulary::IPC::Storage_Delete, StorageDelete, Arguments)
 			},
 
-			Store::Vocabulary::IPC::Storage_Keys => call!(rt, "storage", "storage:keys", StorageKeys),
+			Store::Vocabulary::IPC::Storage_Keys => call!(rt, "storage", Store::Vocabulary::IPC::Storage_Keys, StorageKeys),
 
 			// Progress commands
 			Store::Vocabulary::IPC::Progress_Begin => {
@@ -1586,7 +1586,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			Store::Vocabulary::IPC::Progress_End => {
-				call!(app, "progress", "progress:end", ProgressEnd, Arguments)
+				call!(app, "progress", Store::Vocabulary::IPC::Progress_End, ProgressEnd, Arguments)
 			},
 
 			// QuickInput commands

@@ -61,25 +61,25 @@ pub(crate) async fn route(
 			Store::Vocabulary::IPC::Text_File_Save => Some(TextfileSave(RunTime.clone(), Arguments).await),
 
 			Store::Vocabulary::IPC::Model_Open => {
-				dev_log!("model", "model:open");
+				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Open);
 
 				Some(ModelOpen(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Model_Close => {
-				dev_log!("model", "model:close");
+				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Close);
 
 				Some(ModelClose(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Model_Get => {
-				dev_log!("model", "model:get");
+				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Get);
 
 				Some(ModelGet(RunTime.clone(), Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Model_Get_All => {
-				dev_log!("model", "model:getAll");
+				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Get_All);
 
 				Some(ModelGetAll(RunTime.clone()).await)
 			},
@@ -100,7 +100,7 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Model_Update_Content => {
-				dev_log!("model", "model:updateContent");
+				dev_log!("model", "{}", Store::Vocabulary::IPC::Model_Update_Content);
 
 				Some(ModelUpdateContent(RunTime.clone(), Arguments).await)
 			},

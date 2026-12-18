@@ -56,13 +56,13 @@ pub(crate) async fn route(
 			},
 
 			Store::Vocabulary::IPC::Extension_Host_Starter_Start => {
-				dev_log!("exthost", "extensionHostStarter:start");
+				dev_log!("exthost", "{}", Store::Vocabulary::IPC::Extension_Host_Starter_Start);
 
 				Some(ExtensionHostStarterStart(Arguments).await)
 			},
 
 			Store::Vocabulary::IPC::Extension_Host_Starter_Kill => {
-				dev_log!("exthost", "extensionHostStarter:kill");
+				dev_log!("exthost", "{}", Store::Vocabulary::IPC::Extension_Host_Starter_Kill);
 
 				Some(ExtensionHostStarterKill(Arguments).await)
 			},
