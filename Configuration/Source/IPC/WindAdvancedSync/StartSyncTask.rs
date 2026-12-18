@@ -97,10 +97,10 @@ where
 			);
 
 			// Simulate synchronization process
-			Sync.last_sync_time = SystemTime::now()
+			Sync.last_sync_time = M!(SystemTime::now()
 				.duration_since(SystemTime::UNIX_EPOCH)
-				.unwrap_or_default()
-				.as_millis() as u64;
+				|> Default)
+			.as_millis() as u64;
 
 			// Update sync status
 			Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(

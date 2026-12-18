@@ -79,7 +79,7 @@ fn ComputeOSStatistics() -> Value {
 	let LoadAvg = {
 		#[cfg(unix)]
 		{
-			let Load = System::load_average().unwrap_or_default();
+			let Load = M!(System::load_average() |> Default);
 
 			vec![Load.one, Load.five, Load.fifteen]
 		}

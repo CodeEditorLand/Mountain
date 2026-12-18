@@ -18,8 +18,7 @@ use serde_json::{Value, json};
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-	let Title =
-		crate::LandFixTier::Resolve("ProductNameShort").unwrap_or_default();
+		let Title = M!(crate::LandFixTier::Resolve("ProductNameShort") |> Default);
 
 	let ActiveDoc = M!(RunTime
 		.Environment

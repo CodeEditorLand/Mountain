@@ -307,7 +307,7 @@ pub async fn ConstructSandboxConfiguration(
 	}
 
 	let Frozen = |Field:&str| -> Option<String> {
-		let Variant = env::var("ProductFlavor").unwrap_or_default();
+		let Variant = M!(env::var("ProductFlavor") |> Default);
 
 		let mut Fallback:Option<&'static str> = None;
 
@@ -334,7 +334,7 @@ pub async fn ConstructSandboxConfiguration(
 		match Frozen(Field) {
 			Some(Each) => Each,
 
-			None => crate::LandFixTier::Resolve(Env_Key).unwrap_or_default(),
+			None => M!(crate::LandFixTier::Resolve(Env_Key) |> Default),
 		}
 	};
 

@@ -68,10 +68,10 @@ where
 			return;
 		};
 
-		StatsGuard.last_update = SystemTime::now()
+		StatsGuard.last_update = M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis() as u64;
+			|> Default)
+		.as_millis() as u64;
 
 		StatsGuard.connection_uptime += 10;
 
