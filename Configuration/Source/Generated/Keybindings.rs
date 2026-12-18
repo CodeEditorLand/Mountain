@@ -3,7 +3,7 @@
 Table! {
 	Table = Keybindings,
 	Tuple = (&str, &str, &str, &str),
-	Digest = "824f5796ac67a6d19afa0233bb057be0d99ee26a9d6dee59085bdd7e9e9e4954",
+	Digest = "c0aae50b3c3b9ed269e28e348f3e67e8c22e40f796548716e3887cb711be8352",
 	Lookup = For,
 	Rows = [
 		("breadcrumbs.focusNext", "KeyCode.RightArrow", "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)", ""),
@@ -147,7 +147,7 @@ Table! {
 		("workbench.action.debug.prevConsole", "KeyMod.CtrlCmd | KeyCode.PageUp", "CONTEXT_IN_DEBUG_REPL", ""),
 		("workbench.action.debug.restart", "KeyMod.Shift | KeyMod.CtrlCmd | KeyCode.F5", "CONTEXT_IN_DEBUG_MODE", ""),
 		("workbench.action.debug.start", "KeyCode.F5", "ContextKeyExpr.and(CONTEXT_DEBUGGERS_AVAILABLE, CONTEXT_DEBUG_STATE.isEqualTo('inactive'))", ""),
-		("workbench.action.debug.stepInto", "STEP_INTO_KEYBINDING", "CONTEXT_DEBUG_STATE.notEqualsTo('inactive')", ""),
+		("workbench.action.debug.stepInto", "STEP_INTO_KEYBINDING", "ContextKeyExpr.and(CONTEXT_DEBUG_STATE, CONTEXT_DEBUG_STATE.notEqualsTo('inactive'))", ""),
 		("workbench.action.debug.stepIntoTarget", "STEP_INTO_KEYBINDING | KeyMod.CtrlCmd", "ContextKeyExpr.and(CONTEXT_STEP_INTO_TARGETS_SUPPORTED, CONTEXT_IN_DEBUG_MODE, CONTEXT_DEBUG_STATE.isEqualTo('stopped'))", ""),
 		("workbench.action.debug.stepOut", "KeyMod.Shift | KeyCode.F11", "ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('stopped'), CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES)", ""),
 		("workbench.action.debug.stepOver", "KeyCode.F10", "CONTEXT_DEBUG_STATE.isEqualTo('stopped')", ""),
