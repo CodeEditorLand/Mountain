@@ -58,14 +58,14 @@ pub async fn GetSCMBranches(
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
 		.map(|Line| {
-			let mut Fields = Line.split('\t');
+			let mut Field = Line.split('\t');
 
-			let Name = Fields.next().unwrap_or("").trim().to_string();
+			let Name = Field.next().unwrap_or("").trim().to_string();
 
 			let IsCurrent =
-				Fields.next().map(|H| H.trim() == "*").unwrap_or(false);
+				Field.next().map(|H| H.trim() == "*").unwrap_or(false);
 
-			let Upstream = Fields
+			let Upstream = Field
 				.next()
 				.map(str::trim)
 				.filter(|U| !U.is_empty())

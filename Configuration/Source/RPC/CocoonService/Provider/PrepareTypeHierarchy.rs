@@ -27,20 +27,20 @@ use crate::{
 };
 
 fn JSONToItem(ItemValue:&Value) -> TypeHierarchyItem {
-	let Fields = JSONMap::Item(ItemValue);
+	let Field = JSONMap::Item(ItemValue);
 
 	TypeHierarchyItem {
-		name:Fields.Name,
+		name:Field.Name,
 
-		kind:Fields.Kind,
+		kind:Field.Kind,
 
-		uri:Fields.URI,
+		uri:Field.URI,
 
-		range:Fields.Range,
+		range:Field.Range,
 
-		selection_range:Fields.SelectionRange,
+		selection_range:Field.SelectionRange,
 
-		detail:Fields.Detail,
+		detail:Field.Detail,
 	}
 }
 
