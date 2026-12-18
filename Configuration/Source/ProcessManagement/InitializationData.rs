@@ -292,19 +292,56 @@ pub async fn ConstructSandboxConfiguration(
 		"availableLanguages": { "en": "English" }
 	});
 
-	// Product identity comes from the generated environment table
-	// (`Generated/Environment.rs`, baked from `.env.Land*` at build time and
-	// overridable by the process environment); there is no fallback literal.
-	let Product = |Key:&str| crate::LandFixTier::Resolve(Key).unwrap_or_default();
+	// Product identity comes from the frozen product descriptor
+	// (`Generated/Freezes.rs`, sealed by the build's Lock), falling back to the
+	// generated environment table when no freeze row exists. A frozen value
+	// wins over the process environment, so the identity cannot drift at launch.
+	fn Unquote(Raw:&str) -> String {
+		match serde_json::from_str::<String>(Raw) {
+			Ok(Each) => Each,
+
+			Err(_) => Raw.to_string(),
+		}
+	}
+
+	let Frozen = |Field:&str| -> Option<String> {
+		let Variant = env::var("ProductFlavor").unwrap_or_default();
+
+		let mut Fallback:Option<&'static str> = None;
+
+		for (_, Row_Variant, Kind, _, Row_Key, Raw, _, _) in
+			crate::Surface::Freezes::ALL
+		{
+			if *Kind != "Product" || *Row_Key != Field {
+				continue;
+			}
+
+			if !Variant.is_empty() && *Row_Variant == Variant {
+				return Some(Unquote(Raw));
+			}
+
+			if Fallback.is_none() {
+				Fallback = Some(*Raw);
+			}
+		}
+
+		Fallback.map(Unquote)
+	};
+
+	let Product = |Field:&str, Env_Key:&str| match Frozen(Field) {
+		Some(Each) => Each,
+
+		None => crate::LandFixTier::Resolve(Env_Key).unwrap_or_default(),
+	};
 
 	let ProductConfig = json!({
-		"nameShort": Product("ProductNameShort"),
-		"nameLong": Product("ProductNameLong"),
-		"applicationName": Product("ProductApplicationName"),
-		"embedderIdentifier": Product("ProductEmbedderIdentifier"),
-		"dataFolderName": Product("ProductDataFolderName"),
-		"sharedDataFolderName": Product("ProductDataFolderName"),
-		"version": Product("ProductVersion"),
+		"nameShort": Product("nameShort", "ProductNameShort"),
+		"nameLong": Product("nameLong", "ProductNameLong"),
+		"applicationName": Product("applicationName", "ProductApplicationName"),
+		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
+		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
+		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
+		"version": Product("version", "ProductVersion"),
 	});
 
 	let OSSection = json!({
