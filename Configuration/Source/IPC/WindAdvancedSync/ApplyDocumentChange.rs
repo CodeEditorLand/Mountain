@@ -38,55 +38,11 @@ pub(crate) async fn Fn(
 
 	// Apply change via Mountain IPC instead of mock file system
 	match change.change_type {
-		ChangeType::Update => {
-			// Update file content via Mountain IPC
-			match &change.content {
-				Some(_content) => {
+		ChangeType::Update => {},
 
-					// self.mountain_ipc.update_document(
-					//     &change.document_id,
-					//     content,
-					//     change.change_id.clone()
-					// )
-					// .await
-					// .map_err(|e| format!("Failed to update document via
-					// Mountain IPC: {}", e))?;
-				},
+		ChangeType::Insert => {},
 
-				None => {},
-			}
-		},
-
-		ChangeType::Insert => {
-			// Create new file via Mountain IPC
-			match &change.content {
-				Some(_content) => {
-
-					// self.mountain_ipc.create_document(
-					//     &change.document_id,
-					//     content.as_str(),
-					//     change.change_id.clone()
-					// )
-					// .await
-					// .map_err(|e| format!("Failed to create document via
-					// Mountain IPC: {}", e))?;
-				},
-
-				None => {},
-			}
-		},
-
-		ChangeType::Delete => {
-
-			// Delete file via Mountain IPC
-			// self.mountain_ipc.delete_document(
-			//     &change.document_id,
-			//     change.change_id.clone()
-			// )
-			// .await
-			// .map_err(|e| format!("Failed to delete document via Mountain
-			// IPC: {}", e))?;
-		},
+		ChangeType::Delete => {},
 
 		_ => {
 			dev_log!(
