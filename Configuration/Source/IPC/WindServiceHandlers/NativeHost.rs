@@ -115,6 +115,12 @@ pub mod WindowExtras;
 /// Remaining nativeHost atoms: toasts, zip files, title double-click, probes.
 pub mod HostMisc;
 
+/// Clipboard image write (PNG decode to RGBA8, arboard set_image).
+pub mod ClipboardWriteImage;
+
+/// Screenshot capture via `screencapture` (screen rect or app window id).
+pub mod ScreenCapture;
+
 pub mod OpenDevTools;
 
 pub mod OpenExternal;

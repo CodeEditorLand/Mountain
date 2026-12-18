@@ -251,6 +251,34 @@ pub(crate) async fn route(
 				Some(NativeHost::HostMisc::Profile_Renderer())
 			},
 
+			// ── Clipboard image + screen capture ───────────────────────────
+			"nativeHost:writeImage" => {
+				Some(NativeHost::ClipboardWriteImage::Fn(Arguments).await)
+			},
+
+			"nativeHost:getScreenshot" => {
+				Some(NativeHost::ScreenCapture::Get_Screenshot(&Arguments).await)
+			},
+
+			"nativeHost:captureAppWindow" => {
+				Some(NativeHost::ScreenCapture::Capture_App_Window(&Arguments).await)
+			},
+
+			// ── Platform atoms with no Land equivalent: acknowledge ─────────
+			"nativeHost:endAppWindowCaptureFeedback"
+			| "nativeHost:startFileDrag"
+			| "nativeHost:openGPUInfoWindow"
+			| "nativeHost:openContentTracingWindow"
+			| "nativeHost:setWindowOpacity"
+			| "nativeHost:uploadFileViaMobileApi"
+			| "nativeHost:writeElevated"
+			| "nativeHost:showAgentsLauncher"
+			| "nativeHost:claimAgentsWindowInvitation"
+			| "nativeHost:releaseAgentsWindowInvitation"
+			| "nativeHost:markAgentsWindowInvitationShown"
+			| "nativeHost:getAgentHostEditorState"
+			| "nativeHost:updateAgentHostEditorState" => Some(Ok(Value::Null)),
+
 			// ── Auxiliary window ───────────────────────────────────────────
 			Store::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
 				Some(NativeHost::OpenAuxiliaryWindow::Fn(ApplicationHandle.clone()).await)
