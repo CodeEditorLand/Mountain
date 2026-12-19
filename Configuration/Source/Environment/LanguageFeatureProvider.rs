@@ -78,6 +78,7 @@ impl Registry::Trait for MountainEnvironment {
 		Registration::UnregisterProvider(self, Handle).await
 	}
 
+	/// Computes code actions for a range or selection.
 	async fn ProvideCodeActions(
 		&self,
 
@@ -96,6 +97,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Computes code lenses for a document.
 	async fn ProvideCodeLenses(
 		&self,
 
@@ -104,6 +106,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideCodeLenses(self, DocumentURI).await
 	}
 
+	/// Computes completion items at a position.
 	async fn ProvideCompletions(
 		&self,
 
@@ -125,6 +128,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Resolves definition locations at a position.
 	async fn ProvideDefinition(
 		&self,
 
