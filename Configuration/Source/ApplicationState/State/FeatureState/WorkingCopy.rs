@@ -1,14 +1,21 @@
 //! # Mountain::ApplicationState::State::FeatureState::WorkingCopy: which documents are dirty
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the dirty flag for each document URI and reports which documents are
-//! dirty and how many.
+//! - `WorkingCopyState`: holds `DirtyUris`, the set of URIs with unsaved
+//!   changes behind `Arc<Mutex<HashSet<String>>>`.
+//! - `SetDirty(<URI>, <Dirty>) -> ()`: inserts `<URI>` when `<Dirty>` is
+//!   `true`, removes it otherwise.
+//! - `IsDirty(<URI>) -> bool`, `GetAllDirty() -> Vec<String>` and
+//!   `GetDirtyCount() -> usize`: read that same set.
+//! - `MUST` read and write one map: the getters observe exactly what `SetDirty`
+//!   wrote, so no URI can be reported dirty without having been marked.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A phantom dirty document: the getters read the same map that `SetDirty`
-//!   writes, so a count cannot include a document that was never marked.
+//! - Does not track content, revisions or per-window scoping; the flag is a
+//!   plain set membership.
+//! - `GetAllDirty` returns URIs in `HashSet` iteration order.
 
 use std::{collections::HashSet, sync::Arc};
 
@@ -20,6 +27,7 @@ use crate::dev_log;
 /// Drives the dirty dot in editor tabs and the explorer badge count.
 #[derive(Clone)]
 pub struct WorkingCopyState {
+	/// URIs currently marked dirty, behind a shared mutex.
 	DirtyUris:Arc<Mutex<HashSet<String>>>,
 }
 

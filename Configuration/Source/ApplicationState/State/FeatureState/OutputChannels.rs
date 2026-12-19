@@ -1,14 +1,24 @@
-//! # Mountain::ApplicationState::State::FeatureState::OutputChannels
+//! # Mountain::ApplicationState::State::FeatureState::OutputChannels: output channel table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output channel state: a `BBTreeMap` of `OutputChannelStateDTO` keyed by
-//! channel id with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`
-//! and `Contains`.
+//! - `OutputChannelState`: holds `OutputChannels`, a `BBTreeMap<String,
+//!   OutputChannelStateDTO>` keyed by channel id behind `Arc`.
+//! - `GetAll() -> HashMap<String, OutputChannelStateDTO>`: clones every stored
+//!   channel.
+//! - `Get(<Id>) -> Option<OutputChannelStateDTO>`: clones the channel under
+//!   `<Id>`, or `None` when absent.
+//! - `AddOrUpdate(<Id>, <Channel>) -> ()`: inserts or replaces the channel.
+//! - `Remove(<Id>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
+//!   `Contains(<Id>) -> bool`: mutate and report the table.
+//! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from the
+//!   stored channel.
+//! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing id yields `None`.
+//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//! - Does not validate `<Channel>` or cap the number of channels.
 
 use std::{collections::HashMap, sync::Arc};
 

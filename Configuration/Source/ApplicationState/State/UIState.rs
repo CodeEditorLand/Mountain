@@ -1,15 +1,27 @@
 //! # Mountain::ApplicationState::State::UIState: pending UI interactions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pending UI request state: a `Mutex<HashMap<String, oneshot::Sender<…>>>` of
-//! dialogs/prompts keyed by request id with `GetPendingRequests`,
-//! `AddPendingRequest`, `RemovePendingRequest`, `ClearAll`, `Count` and
-//! `Contains`.
+//! - `State`: holds `PendingUserInterfaceRequest`, a `Mutex<HashMap<String,
+//!   oneshot::Sender<Result<Value, Common::Enum>>>>` of dialogs and prompts
+//!   keyed by request id behind `Arc`.
+//! - `GetPendingRequests() -> Vec<String>`: the ids currently awaiting a
+//!   response.
+//! - `AddPendingRequest(<Id>, <Sender>) -> ()`: stores `<Sender>` under
+//!   `<Id>`, replacing any previous sender.
+//! - `RemovePendingRequest(<Id>) -> Option<Sender>`: takes the sender out so
+//!   the caller can answer the request.
+//! - `ClearAll() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`:
+//!   mutate and report the table.
+//! - Refuses an absent `<Id>`: `RemovePendingRequest` returns `None`
+//!   (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: removing an absent id yields `None`.
+//! - `GetPendingRequests` returns ids only: `oneshot::Sender` cannot be cloned,
+//!   so this type cannot inspect or answer a pending request.
+//! - No timeout: an entry stays until removed, cleared or replaced, and a
+//!   dropped sender surfaces only when the awaiting receiver polls.
 
 use std::{collections::HashMap, sync::Arc};
 

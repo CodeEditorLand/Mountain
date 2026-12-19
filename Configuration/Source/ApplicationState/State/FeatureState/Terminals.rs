@@ -1,16 +1,33 @@
-//! # Mountain::ApplicationState::State::FeatureState::Terminals
+//! # Mountain::ApplicationState::State::FeatureState::Terminals: active terminal state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Active terminals state: a `BBTreeMap` of `Arc<Mutex<TerminalStateDTO>>`
-//! keyed by id, an `AtomicU64` next-id counter (from 1), `RevivedIDMap`
-//! (old→new ids) and shared `AutoReplies` rules, with
-//! `GetNextTerminalIdentifier`, `GetAll`, `Get`, `GetArc`, `AddOrUpdate`,
-//! `Remove`, `Clear`, `Count` and `Contains`.
+//! - `TerminalState`: holds `ActiveTerminals` (id -> `Arc<Mutex<TerminalStateDTO>>`),
+//!   the `NextTerminalIdentifier` counter starting at 1, `RevivedIDMap`
+//!   (old -> new ids) and the session-wide `AutoReplies` rules behind `Arc`.
+//! - `GetNextTerminalIdentifier() -> u64`: returns the current counter value
+//!   and increments it.
+//! - `GetAll() -> HashMap<u64, TerminalStateDTO>` and
+//!   `Get(<Id>) -> Option<TerminalStateDTO>`: clones taken under each
+//!   terminal's mutex; `GetArc(<Id>) -> Option<Arc<Mutex<TerminalStateDTO>>>`
+//!   returns the shared handle itself.
+//! - `AddOrUpdate(<Id>, <Terminal>) -> ()`: wraps `<Terminal>` in a new
+//!   `Arc<Mutex<_>>`, replacing any previous handle for `<Id>`.
+//! - `Remove(<Id>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
+//!   `Contains(<Id>) -> bool`: mutate and report the table.
+//! - `MUST` keep `RevivedIDMap` untouched here: this type never reads or
+//!   removes its entries, so consumers own the pop-on-read discipline.
+//! - Refuses an unknown `<Id>`: `Get` and `GetArc` return `None` (mechanism:
+//!   `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing id yields `None`.
+//! - The id counter is `Relaxed`: ids are unique but carry no cross-thread
+//!   ordering guarantee.
+//! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert`
+//!   and the return of `remove`, so a failed mutation is not reported.
+//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//! - `AutoReplyRule::UseCustomAnswer` is carried but never consulted.
 
 use std::{
 	collections::HashMap,

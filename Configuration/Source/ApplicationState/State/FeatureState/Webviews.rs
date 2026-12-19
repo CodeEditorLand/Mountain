@@ -1,14 +1,29 @@
-//! # Mountain::ApplicationState::State::FeatureState::Webviews
+//! # Mountain::ApplicationState::State::FeatureState::Webviews: webview panel table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Active webview panel state: a `BBTreeMap` of `WebviewStateDTO` keyed by id
-//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains`,
-//! `MarkReady`, `SetHtml` and `GetHtml`.
+//! - `WebviewState`: holds `ActiveWebviews`, a `BBTreeMap<String,
+//!   WebviewStateDTO>` keyed by view id behind `Arc`.
+//! - `GetAll() -> HashMap<String, WebviewStateDTO>` and
+//!   `Get(<Id>) -> Option<WebviewStateDTO>`: clones of the stored panels.
+//! - `AddOrUpdate(<Id>, <Webview>) -> ()`, `Remove(<Id>) -> ()`,
+//!   `Clear() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate
+//!   and report the table.
+//! - `MarkReady(<Id>) -> bool` and `SetHtml(<Id>, <Html>) -> bool`: apply the
+//!   change to the entry under `<Id>` and report whether it was present.
+//! - `GetHtml(<Id>) -> Option<String>`: the stored HTML for `<Id>`.
+//! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
+//!   the stored panel.
+//! - Refuses an unknown `<Id>`: `Get` and `GetHtml` return `None`, `MarkReady`
+//!   and `SetHtml` return `false` (mechanism: `Option`, `bool`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing id yields `None`.
+//! - `MarkReady` and `SetHtml` do not create a missing entry; `BBTreeMap::update`
+//!   yields no entry for an unknown id.
+//! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
+//!   `Clear` ignore the removed value.
+//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
 
 use std::{collections::HashMap, sync::Arc};
 

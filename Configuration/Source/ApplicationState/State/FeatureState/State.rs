@@ -1,17 +1,23 @@
-//! # Mountain::ApplicationState::State::FeatureState::State
+//! # Mountain::ApplicationState::State::FeatureState::State: composite feature state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Composite feature state: `Debug`, `Decorations`, `Diagnostics`, `Documents`,
-//! `Keybindings`, `Lifecycle`, `NavigationHistory`, `Markers`,
-//! `OutputChannels`, `Tasks`, `Terminals`, `TreeViews`, `Webviews`,
-//! `WorkingCopy` plus `SCMHandleCounter`, `ExternalURIOpeners`,
-//! `ActiveSearches`, `SearchCancellationFlags`, `SearchIDCounter` and
-//! `LanguageProviderCancellations`, with handle allocators.
+//! - `State`: aggregates the feature-state components (`Debug`, `Decorations`,
+//!   `Diagnostics`, `Documents`, `Keybindings`, `Lifecycle`,
+//!   `NavigationHistory`, `Markers`, `OutputChannels`, `Tasks`, `Terminals`,
+//!   `TreeViews`, `Webviews`, `WorkingCopy`) plus `SCMHandleCounter`,
+//!   `ExternalURIOpeners`, `ActiveSearches`, `SearchCancellationFlags`,
+//!   `SearchIDCounter` and `LanguageProviderCancellations`.
+//! - `GetNextTerminalIdentifier() -> u64`: delegates to `Terminals`.
+//! - `GetNextSourceControlManagementProviderHandle() -> u32`: returns the
+//!   current `SCMHandleCounter` value and increments it by one.
+//! - `MUST` start `SCMHandleCounter` and `SearchIDCounter` at 1 in `Default`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is an in-memory state container.
+//! - The handle counters are `Relaxed`, so values are unique but carry no
+//!   cross-thread ordering guarantee.
+//! - Holds no persistence: everything here lives in memory only.
 
 use std::sync::{
 	Arc,

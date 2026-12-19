@@ -1,14 +1,25 @@
 //! # Mountain::ApplicationState::State::FeatureState::NavigationHistory: the back and forward history
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the visited locations and moves through them, answering whether a back
-//! or forward step is possible.
+//! - `CanGoBack() -> bool`: `true` when the stack is non-empty and `Index > 0`.
+//! - `CanGoForward() -> bool`: `true` when the stack is non-empty and
+//!   `Index + 1 < len`.
+//! - `GoBack() -> Option<String>` and `GoForward() -> Option<String>`: move the
+//!   cursor one entry and return the URI now active.
+//! - `Push(<URI>) -> ()`: truncates the forward tail at `Index + 1` and appends
+//!   `<URI>`, making it the active entry.
+//! - `Clear() -> ()` empties the stack; `GetStack() -> Vec<String>` returns the
+//!   URIs oldest first.
+//! - `MUST` keep `Index` pointing at the active entry, and at 0 when the stack
+//!   is empty.
+//! - Refuses a step past either end: `GoBack` at `Index == 0` and `GoForward`
+//!   at the last entry return `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A forward into nothing: `GoForward` returns `Option`, so at the end of the
-//!   history there is no destination rather than a stale one.
+//! - Does not deduplicate entries or cap the stack length.
+//! - `GoBack` and `GoForward` return the URI now active, not the one left.
 
 use std::sync::Arc;
 

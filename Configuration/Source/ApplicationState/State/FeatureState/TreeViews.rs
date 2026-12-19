@@ -1,14 +1,27 @@
-//! # Mountain::ApplicationState::State::FeatureState::TreeViews
+//! # Mountain::ApplicationState::State::FeatureState::TreeViews: tree view table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Active tree-view state: a `BBTreeMap` of `TreeViewStateDTO` keyed by view id
-//! with `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains`
-//! and `SetVisible`.
+//! - `TreeViewState`: holds `ActiveTreeViews`, a `BBTreeMap<String,
+//!   TreeViewStateDTO>` keyed by view id behind `Arc`.
+//! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and
+//!   `Get(<Id>) -> Option<TreeViewStateDTO>`: clones of the stored views.
+//! - `AddOrUpdate(<Id>, <TreeView>) -> ()`, `Remove(<Id>) -> ()`,
+//!   `Clear() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate
+//!   and report the table.
+//! - `SetVisible(<Id>, <Visible>) -> ()`: flips `IsVisible` on the entry under
+//!   `<Id>`; a no-op when the view is not registered.
+//! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
+//!   the stored view.
+//! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing id yields `None`.
+//! - `SetVisible` does not create a missing entry; `BBTreeMap::update` yields
+//!   no entry and the call ends silently.
+//! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
+//!   `Clear` ignore the removed value.
+//! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -98,7 +111,9 @@ impl TreeViewState {
 	}
 
 	/// Updates the visibility state for a tree view by ID.
-	/// Creates a minimal entry if the view is not yet registered.
+	///
+	/// Does nothing when `<id>` is not registered: `BBTreeMap::update` runs the
+	/// closure only on an existing entry.
 	pub fn SetVisible(&self, id:&str, visible:bool) {
 		self.ActiveTreeViews.update(id, |_, entry| {
 			entry.IsVisible = visible;

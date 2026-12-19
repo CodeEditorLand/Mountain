@@ -1,14 +1,15 @@
-//! # Mountain::ApplicationState::State::WorkspaceState
+//! # Mountain::ApplicationState::State::WorkspaceState: workspace state namespace
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace state covering folders, trust status, active document and deltas;
-//! it declares `WorkSpaceDelta` and `WorkspaceState` and holds no definition
-//! of its own.
+//! - `MUST` declare `WorkSpaceDelta` and `WorkspaceState`, the workspace state
+//!   delta and container modules.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own state.
+//! - Nothing at this level: declaration file; `WorkSpaceDelta` owns delta
+//!   tracking and `WorkspaceState` owns the container.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

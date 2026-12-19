@@ -1,17 +1,34 @@
-//! # Mountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta
+//! # Mountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta: workspace folder delta dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace folder delta dispatch: `DispatchDeltaWorkSpaceFolders` sends
-//! `$deltaWorkSpaceFolders` (`{added, removed}` wire folders) to Cocoon;
-//! `UpdateWorkSpaceFoldersAndNotify` and `UpdateWorkSpaceFoldersAndBroadcast`
-//! (also emits `sky://workspaces/changed` and appends to
-//! `RecentlyOpened.json`, deduped, capped at 50) mutate state first.
+//! - `DispatchDeltaWorkSpaceFolders(<Added>, <Removed>) -> ()` (async): sends
+//!   `$deltaWorkSpaceFolders` with `{added, removed}` wire folders to the
+//!   `cocoon-main` sidecar.
+//! - `UpdateWorkSpaceFoldersAndNotify(<State>, <Folders>) -> ()`: replaces the
+//!   folders through `SetWorkSpaceFoldersReturnDelta` and spawns the delta on
+//!   the current tokio runtime.
+//! - `UpdateWorkSpaceFoldersAndBroadcast(<ApplicationHandle>, <State>,
+//!   <Folders>) -> ()`: as `...AndNotify`, and also emits
+//!   `sky://workspaces/changed` with `{added, folders, removed}` and prepends
+//!   the added folders to `RecentlyOpened.json`.
+//! - `MUST` mutate the state before notifying: the delta comes from
+//!   `SetWorkSpaceFoldersReturnDelta`, so a failed notification never rolls the
+//!   mutation back.
+//! - Refuses an empty delta: no notification, emit or write happens
+//!   (mechanism: `match` on both lists empty).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty delta: returns without notifying; notification/emit/write
-//!   failures: logged; no runtime: delta dropped.
+//! - Notification, emit and file-write failures are logged and swallowed, not
+//!   propagated.
+//! - `RecentlyOpened.json` keeps at most 50 entries, deduped by URI.
+//! - The update functions drop the delta when no tokio runtime is current;
+//!   only `...AndNotify` logs that case.
+//!
+//! Cohesive mechanism: `UpdateWorkSpaceFoldersAndNotify` and
+//! `UpdateWorkSpaceFoldersAndBroadcast` both spawn `DispatchDeltaWorkSpaceFolders`,
+//! with `FolderToWire` and `PersistRecentlyOpened` as private helpers.
 
 use Common::IPC::SkyEvent;
 use serde_json::json;

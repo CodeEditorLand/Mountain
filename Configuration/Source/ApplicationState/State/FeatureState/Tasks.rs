@@ -1,15 +1,24 @@
-//! # Mountain::ApplicationState::State::FeatureState::Tasks
+//! # Mountain::ApplicationState::State::FeatureState::Tasks: active task execution registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Active task execution registry keyed by a u64 run-ID from a monotonic
-//! atomic counter: `NextID`, `Insert`, `Get` and `Remove`, storing the raw task
-//! definition JSON so `tasks:getTaskExecution` can return it without asking
-//! Cocoon again.
+//! - `TaskExecutionState`: holds `ActiveExecutions` (run-ID -> task definition
+//!   JSON) and the `NextExecutionID` counter behind `Arc`.
+//! - `NextID() -> u64`: returns the current counter value and increments it.
+//! - `Insert(<Id>, <Definition>) -> ()`: stores or replaces the definition for
+//!   `<Id>`.
+//! - `Get(<Id>) -> Option<Value>`: clone of the stored definition.
+//! - `Remove(<Id>) -> ()`: drops the entry for `<Id>`.
+//! - `MUST` start `NextExecutionID` at 1 in `Default`.
+//! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unknown ids return `None`.
+//! - The counter is `Relaxed`: ids are unique but carry no cross-thread
+//!   ordering guarantee.
+//! - `Insert` ignores the `Result` from `BBTreeMap::insert`, so a failed
+//!   insertion is not reported.
+//! - Does not inspect or validate the stored JSON.
 
 use std::sync::{
 	Arc,
