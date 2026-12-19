@@ -52,7 +52,8 @@ _"Where `Electron` takes 200 ms to open a dialog, `Mountain` takes 2."_
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Crates.io](https://img.shields.io/crates/v/Mountain.svg)](https://crates.io/crates/Mountain)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
-[![Rust Version](https://img.shields.io/badge/Rust-1.95+-orange.svg)](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.85+-orange.svg)](https://www.rust-lang.org/)
+[![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 [<img src="https://editor.land/Image/Tauri.svg" width="14" alt="Tauri" />](https://tauri.app/)
 [![Tauri Version](https://img.shields.io/badge/Tauri-v2-blue.svg)](https://tauri.app/)
 [![gRPC](https://img.shields.io/badge/gRPC-tonic-blueviolet.svg)](https://github.com/hyperium/tonic)
@@ -78,6 +79,14 @@ calls, a work-stealing scheduler (`Echo` 📣), and a `gRPC`-based sidecar
 protocol. The result: dialogs open in 2 ms instead of 200, and memory usage is a
 fraction of `Electron`'s.
 
+The whole crate now lives under `Configuration/`: `Configuration/Source/` is the
+crate root, `Configuration/Build.rs` and `Configuration/Build/` are the ordered
+build pipeline, `Configuration/Generated/` is the tile tree **Water** 💧 emits,
+and `Configuration/Override/` is Mountain's authored overlay that wins over it.
+`Configuration/Source/Path.rs` owns that three-tree mapping, and
+`Configuration/Source/Surface.rs` walks the derived tables the build script
+writes into `Configuration/Source/Generated/`.
+
 **Mountain is engineered to:**
 
 1. **Be the Native Core** - Act as the primary `Rust` application, leveraging
@@ -91,7 +100,10 @@ fraction of `Electron`'s.
    interface.
 4. **Power the User Interface** - Serve as the backend for the `Wind` 🍃 layer,
    responding to requests via `Tauri` commands and pushing state updates via
-   `Tauri` events.
+   `Tauri` events (`IPC/SkyEmit.rs`).
+5. **Compile the Derived Tree** - Compile the tables the build script derives
+   from `Knowledge.redb` and, behind `Water_Generated` / `Water_Override`, the
+   `FeatureSurface` rows **Water** 💧 emits and Mountain overrides.
 
 ---
 
@@ -105,8 +117,11 @@ runtime executes with retry and timeout semantics.
 
 **`gRPC`-Powered IPC** - Hosts a `tonic`-based `gRPC` server (`Vine` 🌿) on port
 50052 to provide a strongly-typed, high-performance communication channel for
-the `Cocoon` 🦋 extension host. All extension host ↔ native communication flows
-through this channel.
+the `Cocoon` 🦋 extension host. `Proto/Vine.proto` declares both sides:
+`MountainService` (`ProcessCocoonRequest`, `SendCocoonNotification`,
+`CancelOperation`, `OpenChannelFromCocoon`) and `CocoonService`
+(`ProcessMountainRequest`, provider registration, `OpenChannelFromMountain`,
+`InitialHandshake`, `InitExtensionHost`).
 
 **Centralized State Management** - Utilizes a thread-safe, `Tauri`-managed
 `ApplicationState` as the single source of truth for the entire application's
@@ -115,38 +130,98 @@ via `Memento` save/load with corruption recovery and validation.
 
 **Native PTY Management** - Implements a full-featured integrated terminal
 service by spawning and managing native pseudo-terminals (`PTY`) using the
-`portable-pty` crate, with shell integration, environment collection, and
-terminal state serialization for hot reload.
+`portable-pty` crate, with shell integration scripts under
+`scripts/shell-integration/` (`bash.sh`, `zsh.zsh`, `fish.fish`), environment
+collection, and terminal state serialization for hot reload.
 
 **Secure Storage Integration** - Leverages the native OS keychain via the
 `keyring` crate to securely store sensitive data like authentication tokens, API
 keys, and extension secrets.
 
-**Robust Command Dispatching** - A central `Track` dispatcher intelligently
-routes all incoming requests from `Wind` 🍃, `Cocoon` 🦋, and `Webview` panels
-to the appropriate native `Environment` provider or `ActionEffect`, with
-permission validation and audit logging.
+**Robust Command Dispatching** -
+`Command/{Bootstrap, Composition, Registry, Relay}` composes the command surface
+and a central `Track` dispatcher routes all incoming requests from `Wind` 🍃,
+`Cocoon` 🦋, and `Webview` panels to the appropriate native `Environment`
+provider or `ActionEffect`, with permission validation and audit logging.
 
-**Extension Management** - Discovery, manifest parsing, and VSIX installation
-for VS Code-compatible extensions. Includes NLS (National Language Support)
-resolution and default configuration merging.
+**Extension Management** -
+`ExtensionManagement/{Enablement, Gallery, Scanner, VsixInstaller}` covers
+discovery, manifest parsing, enablement and VSIX installation for VS
+Code-compatible extensions. Includes NLS (National Language Support) resolution
+and default configuration merging.
 
 **Over-the-Air Updates** - Integrated update system using the `Air` 🪁 daemon
 for checking, downloading, and applying application updates with progress
-reporting and automatic restart.
+reporting and automatic restart. `Air` is an optional dependency: it compiles in
+only behind the `AirIntegration` feature (`AirIntegration = ["dep:Air"]`).
+
+**Work-Stealing Execution** - `Echo` 📣 is the work-stealing scheduler the
+runtime and the request path share, so a blocking native call on one task does
+not stall the others.
+
+**Private Networking** - `Mist` 🌫️ gives Land its own private DNS so components
+find each other locally, with JSON-RPC over WebSocket for `Sky`↔`Cocoon` IPC and
+a forward-security policy. `MistNative` is on in the default feature set.
+
+**Derived FeatureSurface Tree** - `Water_Generated` compiles the tile tree
+**Water** 💧 emits (`Configuration/Generated/`: `Contract.rs`, `Matrix.rs`,
+`Module.rs`, `Surfaces.rs`, `VSCodeAPI/`), and `ProviderLookup` consults
+`Generated::Matrix::TILE` between the manual provider match and the wildcard
+`Passthrough` fallback. `Water_Override` adds the authored overlay
+(`Configuration/Override/`, indexed by its own `Module.rs` + `Matrix.rs`): an
+override file wins over the generated file for the same surface. Both are off by
+default so a missing or stale tree never breaks the build.
+
+**Path Scheme and Surface Walker** - `Configuration/Source/Path.rs` is the
+single owner of the mapping between a surface id and the three files that can
+carry it (`Configuration/Source/` manual, `Configuration/Override/` authored,
+`Configuration/Generated/` Water). `Configuration/Source/Surface.rs` is the
+forward pass over `Generated/<Name>.rs`: each file is a store (an unexpanded
+`Table!` invocation holding the rows) plus the walker that expands them into
+`TABLE`, `DIGEST`, `COUNT`, `ALL`, `Walk` and the table's lookup; the expanded
+form is written to `OUT_DIR/Expanded/<Name>.rs` and folded back until the set
+settles.
+
+**Build-Time Generation** - `Configuration/Build.rs` is one ordered pipeline:
+prewarm the environment from every `.env.Land*` overlay, emit tier defaults and
+tier features, ensure the extension manifest, emit the derived tables, then hand
+the Tauri configuration to `tauri_build::build()`. The emitters live beside it:
+`Build/Model.rs` (editor model, track model, protocol authority, notice),
+`Build/Registry.rs` (commands, routes, terminals), `Build/Cfg.rs` (cfg flags),
+`Build/Environment.rs` (env prewarm) and `Build/Tauri.rs`. Tables are written to
+`Configuration/Source/Generated/` - the source tree, beside the `include!`
+sites - never to Cargo's `OUT_DIR`.
+
+**Projected Editor Primitives** - `Configuration/Source/Editor.rs` consumes the
+generated `Model` type and its operations, produced from the `Editor` plan in
+`Knowledge.redb` by the build script through `Lower::Plan`. `Lower/` is a macro
+over one string literal holding a `Land.BehaviouralIR/0` projection: it refuses
+anything it has no lowering for and emits the struct, its realised operations,
+and an `UNSUPPORTED` list naming the members it refused. It never reads a file,
+never parses TypeScript and never names OXC, which keeps the build closure free
+of `Maintain`.
+
+**Tier Gating** - Tier values arrive as build-time sentinels and are baked into
+`Generated/Environment.rs`; `LandFixTier` prints one ISO-timestamped boot banner
+listing every tier key the build discovered, and the `Shim` layer (`Gate`,
+`NativeBus`, `SwallowMap`) is gated behind the `TierShim` environment variable
+(default `None`, zero overhead). Tier features are declared in `Cargo.toml` and
+mirrored in `Configuration/Build.rs::IsDeclaredTierFeature`.
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                       | Description                                                                                                                                   | Key Components                           |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                        | `Environment/*` providers                |
-| **Separation of Concerns**      | Isolate service logic into distinct `Environment` provider modules, each responsible for a specific domain (e.g., `FileSystem`, `Documents`). | `Environment/*`, `Command/*`             |
-| **Declarative Logic**           | Express complex operations as `ActionEffect`s, executed by `ApplicationRunTime` - composable, testable, and robust.                           | `RunTime/*`, `Track/*`, `Common`         |
-| **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.               | `ApplicationState/*`                     |
-| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                     | `Vine/*`                                 |
-| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                        | `Binary/*` (invoke handler), `Command/*` |
+| Principle                       | Description                                                                                                                                                                                | Key Components                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| **Implementation of Contracts** | Implement the abstract service `trait`s from `Common` 🧑🏻‍🏭, providing concrete logic for the application's architecture.                                                                     | `Environment/*` providers                            |
+| **Separation of Concerns**      | Isolate service logic into distinct `Environment` provider modules, each responsible for a specific domain (e.g., `FileSystemProvider`, `DocumentProvider`).                               | `Environment/*`, `Command/*`                         |
+| **Declarative Logic**           | Express complex operations as `ActionEffect`s, executed by `ApplicationRunTime` - composable, testable, and robust.                                                                        | `RunTime/*`, `Track/*`, `Common`                     |
+| **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.                                                            | `ApplicationState/*`                                 |
+| **Secure & Performant IPC**     | Use `gRPC` for all communication with the `Cocoon` 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                                                                  | `Vine/*`, `RPC/*`                                    |
+| **UI-Backend Decoupling**       | Interact with `Wind` 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                                                                     | `Binary/*`, `IPC/*`                                  |
+| **Source Over Generated**       | A surface resolves manual → override → generated: `Configuration/Source/<Surface>.rs` wins over `Configuration/Override/<Surface>.rs`, which wins over Water's `Configuration/Generated/`. | `Path.rs`, `Surface.rs`, `Generated/*`, `Override/*` |
+| **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in the source tree beside its `include!` site, and every input is declared with `rerun-if-changed`.                | `Build.rs`, `Build/*`                                |
 
 ---
 
@@ -160,6 +235,7 @@ graph LR
     classDef common   fill:#d4f5d4,stroke:#27ae60,stroke-width:1px,stroke-dasharray:5 5,color:#0a3a0a;
     classDef ipc      fill:#fff3c0,stroke:#f39c12,stroke-width:1px,stroke-dasharray:5 5,color:#5a3e00;
     classDef air      fill:#e0f4ff,stroke:#2471a3,stroke-width:1px,stroke-dasharray:5 5,color:#001a30;
+    classDef water    fill:#e8f8ff,stroke:#1f9ed1,stroke-width:1px,stroke-dasharray:5 5,color:#003544;
 
     subgraph MOUNTAIN["Mountain ⛰️ - Native Rust/Tauri Backend"]
         direction TB
@@ -176,13 +252,17 @@ graph LR
             EnvProviders["Environment/ Providers\n(FS · Terminal · SCM · UI · Storage...)"]:::mountain
         end
         subgraph IPC_LAYER["IPC/ - Tauri IPC Server"]
-            WindHandlers["WindServiceHandlers mod.rs"]:::ipc
+            WindHandlers["WindServiceHandlers 🔌"]:::ipc
+            SkyEmit["SkyEmit - sky:// emit"]:::ipc
         end
         subgraph VINE_LAYER["Vine/ - gRPC Layer"]
             VineServer["Vine gRPC Server (tonic) 🌿"]:::ipc
         end
         subgraph RPC_LAYER["RPC/ - gRPC Handlers"]
             CocoonRPC["CocoonService handlers"]:::mountain
+        end
+        subgraph BUILD["Configuration/Build.rs - Build Pipeline"]
+            Emitters["Build/ - Cfg · Environment · Model · Registry · Tauri"]:::water
         end
         CommonCrate["Common 🧑🏻‍🏭 - Traits & DTOs 📐"]:::common
 
@@ -202,50 +282,71 @@ graph LR
         CocoonHost["Cocoon - Node.js Extension Host 🦋"]:::cocoon
     end
 
+    subgraph EXTERNAL["External"]
+        Water["Water 💧 - Generated/Override tree"]:::water
+        Air["Air 🪁 - AirIntegration"]:::air
+        Mist["Mist 🌫️ - private DNS + WebSocket"]:::air
+    end
+
     TauriRuntime -- hosts --> SkyWind
     SkyWind -- tauri::invoke --> WindHandlers
-    WindHandlers -- sky:// events --> SkyWind
+    SkyEmit -- sky:// events --> SkyWind
     VineServer <-- gRPC :50052 --> CocoonHost
+    Water -- Configuration/Generated + Override --> MOUNTAIN
+    MOUNTAIN -- AirClient gRPC --> Air
+    MOUNTAIN -- JSON-RPC over WebSocket --> Mist
 ```
 
 **Connection paths:**
 
-| Path                                | Protocol                           | Use Case                                      |
-| ----------------------------------- | ---------------------------------- | --------------------------------------------- |
-| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️  | `tauri::invoke` (IPC)              | UI command dispatch and event push            |
-| `Cocoon` 🦋 → `Mountain` ⛰️         | `gRPC` over TCP on port 50052      | Extension host ↔ native service calls         |
-| `Mountain` ⛰️ → `Cocoon` 🦋         | `gRPC` notifications via `Vine` 🌿 | State updates, progress, output channels      |
-| `Mountain` ⛰️ → `Wind` 🍃           | `sky://` Tauri events              | Real-time UI state synchronization            |
-| `Mountain` ⛰️ → `Air` 🪁            | `AirClient` gRPC                   | OTA update checks and file downloads          |
-| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation             | Abstract service contracts fulfilled natively |
+| Path                                | Protocol                            | Use Case                                        |
+| ----------------------------------- | ----------------------------------- | ----------------------------------------------- |
+| `Wind` 🍃/`Sky` 🌌 → `Mountain` ⛰️  | `tauri::invoke` (IPC)               | UI command dispatch and event push              |
+| `Cocoon` 🦋 → `Mountain` ⛰️         | `gRPC` over TCP on port 50052       | Extension host ↔ native service calls           |
+| `Mountain` ⛰️ → `Cocoon` 🦋         | `gRPC` notifications via `Vine` 🌿  | State updates, progress, output channels        |
+| `Mountain` ⛰️ → `Wind` 🍃           | `sky://` Tauri events (`SkyEmit`)   | Real-time UI state synchronization              |
+| `Mountain` ⛰️ → `Air` 🪁            | `AirClient` gRPC (`AirIntegration`) | OTA update checks and file downloads            |
+| `Mountain` ⛰️ → `Mist` 🌫️           | JSON-RPC over WebSocket             | `Sky`↔`Cocoon` IPC and private DNS resolution   |
+| `Water` 💧 → `Mountain` ⛰️          | Build dependency + generated files  | `Configuration/Generated/` rows and the overlay |
+| Environment providers → `Common` 🧑🏻‍🏭 | `trait` implementation              | Abstract service contracts fulfilled natively   |
 
 ---
 
 ## Key Components 🧩
 
-| Component           | Path                          | Description                                                                                                                    |
-| ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Library Entry Point | `Source/Library.rs`           | Library entry point, Tauri setup.                                                                                              |
-| LandFixTier         | `Source/LandFixTier.rs`       | Compile-time tier variable boot banner.                                                                                        |
-| ApplicationState    | `Source/ApplicationState/`    | Thread-safe state machine with DTOs, persistence, recovery, and feature state.                                                 |
-| Binary              | `Source/Binary/`              | Application lifecycle, Tauri command registration, initialization, shutdown.                                                   |
-| Command             | `Source/Command/`             | Tauri command handlers grouped by domain (Keybinding, LanguageFeature, SCM, TreeView, Hover).                                  |
-| Environment         | `Source/Environment/`         | Concrete implementations of Common provider traits (filesystem, documents, terminal, webview, etc.).                           |
-| ExtensionManagement | `Source/ExtensionManagement/` | Extension discovery, manifest parsing, NLS resolution, and VSIX installation.                                                  |
-| FileSystem          | `Source/FileSystem/`          | Native file-explorer tree-view provider for the workspace sidebar.                                                             |
-| IPC                 | `Source/IPC/`                 | Inter-process communication: Tauri IPC server, Wind service handlers, dev logging, Sky event emission.                         |
-| ProcessManagement   | `Source/ProcessManagement/`   | Sidecar process lifecycle, Node.js binary resolution (nvm, fnm, asdf, volta, homebrew, shipped).                               |
-| RPC                 | `Source/RPC/`                 | gRPC service implementations (CocoonService, CommandService, TelemetryService, WorkspaceService).                              |
-| RunTime             | `Source/RunTime/`             | Effect execution engine (ApplicationRunTime, Execute with retry/timeout, graceful Shutdown).                                   |
-| Shim                | `Source/Shim/`                | Deep-hook interception layer for VS Code engine events, gated behind `TierShim` (default `None`, zero overhead when disabled). |
-| Telemetry           | `Source/Telemetry/`           | Feature flags, runtime gates, metrics recording, and distributed tracing (OpenTelemetry).                                      |
-| Track               | `Source/Track/`               | Central request dispatcher routing frontend, sidecar, and webview commands into ActionEffects.                                 |
-| Update              | `Source/Update/`              | Application update service: check, download, and apply updates via Air daemon.                                                 |
-| Vine                | `Source/Vine/`                | gRPC IPC layer: server implementation, client multiplexer, notification publishing.                                            |
-| Workspace           | `Source/Workspace/`           | Workspace file (.code-workspace) parsing and multi-root folder resolution.                                                     |
-| Cache               | `Source/Cache/`               | Asset memory mapping and path canonicalization cache.                                                                          |
-| Error               | `Source/Error/`               | Unified error types: ConfigurationError, CoreError, FileSystemError, IPCError, ProviderError.                                  |
-| Proto               | `Proto/Vine.proto`            | The gRPC contract definition file for the Vine protocol.                                                                       |
+| Component           | Path                                        | Description                                                                                                                                                                                         |
+| ------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry       | `Configuration/Source/Library.rs`           | Module index, `lib` + `staticlib` crate types, `pub fn main` for embedders.                                                                                                                         |
+| Binary Root         | `Configuration/Source/Main.rs`              | The `[[bin]]` target's own root: one call into the library, so the two targets never share a file.                                                                                                  |
+| Assembly            | `Configuration/Source/Assembly.rs`          | Element assembly wiring.                                                                                                                                                                            |
+| Template            | `Configuration/Source/Template.rs`          | Mountain's local `M!` lexeme shapes (numeric and float parameter extraction).                                                                                                                       |
+| Path                | `Configuration/Source/Path.rs`              | The single owner of the surface id → `Source` / `Override` / `Generated` mapping.                                                                                                                   |
+| Surface             | `Configuration/Source/Surface.rs`           | Derived-table store and walker over `Generated/<Name>.rs`.                                                                                                                                          |
+| Editor              | `Configuration/Source/Editor.rs`            | Native editor primitives realised from the `Editor` plan through `Lower::Plan`.                                                                                                                     |
+| LandFixTier         | `Configuration/Source/LandFixTier.rs`       | Boot tier banner listing every tier key the build discovered (`Generated/Environment.rs`).                                                                                                          |
+| Build Pipeline      | `Configuration/Build.rs`, `Build/`          | Ordered pipeline; emitters `Cfg.rs`, `Environment.rs`, `Model.rs`, `Registry.rs`, `Tauri.rs`.                                                                                                       |
+| Generated (Water)   | `Configuration/Generated/`                  | `Contract.rs`, `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/` - emitted by Water, never edited by hand.                                                                                      |
+| Override            | `Configuration/Override/`                   | Authored overlay: `Matrix.rs`, `Module.rs`, `Surfaces.rs`, `VSCodeAPI/languages/`; wins over Generated.                                                                                             |
+| Generated (Source)  | `Configuration/Source/Generated/`           | Build-derived tables (`Boundaries` ... `Views`, `Environment`, `Commands`, `Routes`, `Terminals`); store + walker per file.                                                                         |
+| ApplicationState    | `Configuration/Source/ApplicationState/`    | Thread-safe state machine with `DTO`, `Internal` and `State`, persistence and recovery.                                                                                                             |
+| Binary              | `Configuration/Source/Binary/`              | Application lifecycle: `Build`, `Debug`, `DebugREPL`, `Extension`, `Initialize`, `IPC`, `Main`, `Register`, `Service`, `Shutdown`, `Tray`.                                                          |
+| Command             | `Configuration/Source/Command/`             | `Bootstrap`, `Composition`, `Registry`, `Relay` plus `Keybinding`, `LanguageFeature`, `SourceControlManagement`, `TreeView`.                                                                        |
+| Environment         | `Configuration/Source/Environment/`         | Concrete provider traits: `FileSystemProvider`, `DocumentProvider`, `TerminalProvider`, `WebviewProvider`, `DebugProvider`, `TestProvider`, ... plus `MountainEnvironment` and `Utility`.           |
+| ExtensionManagement | `Configuration/Source/ExtensionManagement/` | `Enablement`, `Gallery`, `Scanner`, `VsixInstaller` - discovery, manifests, NLS, VSIX.                                                                                                              |
+| FileSystem          | `Configuration/Source/FileSystem.rs`        | Native file-explorer tree-view provider for the workspace sidebar.                                                                                                                                  |
+| IPC                 | `Configuration/Source/IPC/`                 | `TauriIPCServer`, `WindServiceHandlers` (308 handler files), `SkyEmit`, `ConfigurationBridge`, `AdvancedFeatures`, `Common`, `DevLog`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`. |
+| ProcessManagement   | `Configuration/Source/ProcessManagement/`   | `CocoonManagement`, `NodeResolver` (nvm, fnm, asdf, volta, homebrew, shipped), `InitializationData`, `ExtractDevTag`.                                                                               |
+| RPC                 | `Configuration/Source/RPC/`                 | gRPC service implementations: `CocoonService`, `Commands`, `Configuration`, `Debug`, `EchoAction`, `Telemetry`, `Terminals`, `Workspace`, `Vine`, `Windows`.                                        |
+| RunTime             | `Configuration/Source/RunTime/`             | Effect execution engine: `ApplicationRunTime`, `Execute` with retry/timeout, graceful `Shutdown`.                                                                                                   |
+| Shim                | `Configuration/Source/Shim/`                | Deep-hook interception layer, gated behind `TierShim` (default `None`, zero overhead): `Gate`, `NativeBus`, `SwallowMap`.                                                                           |
+| Track               | `Configuration/Source/Track/`               | Central request dispatcher: `Effect`, `Evaluate`, `FrontendCommand`, `Predicate`, `Projection`, `SideCarRequest`, `UIRequest`, `Webview`.                                                           |
+| Vine                | `Configuration/Source/Vine/`                | gRPC layer: `Server`, `Client`; `Proto/Vine.proto` is the contract.                                                                                                                                 |
+| Workspace           | `Configuration/Source/Workspace.rs`         | Workspace file (`.code-workspace`) parsing and multi-root folder resolution.                                                                                                                        |
+| Lower               | `Lower/`                                    | `Model!` projection → Rust tokens; refuses what it has no lowering for.                                                                                                                             |
+| Model               | `Model/`                                    | `Capabilities.md`, `Changes.md`, `Commands.md`, `Manifest.md`, `Rails.md`.                                                                                                                          |
+| Proto               | `Proto/Vine.proto`                          | `MountainService` and `CocoonService` gRPC contract.                                                                                                                                                |
+| Test                | `Test/Assembly.rs`                          | The `Assembly` test target.                                                                                                                                                                         |
+| Entitlements        | `Entitlements.plist`                        | macOS hardened-runtime entitlements referenced by `tauri.conf.json`.                                                                                                                                |
 
 ---
 
@@ -253,53 +354,62 @@ graph LR
 
 ```text
 Element/Mountain/
-├── Source/
-│   ├── Library.rs                 # Library root (lib + staticlib crate types)
-│   ├── LandFixTier.rs             # Compile-time tier variable boot banner
-│   ├── Air/                       # Air daemon client: download, index, search, update
-│   ├── ApplicationState/          # State machine: DTOs, persistence, recovery, features
-│   ├── Binary/                    # App lifecycle, CLI parsing, Tauri build, command registration
-│   │   ├── Main/                  # Entry point, IPC command wiring, app lifecycle, tray
-│   │   ├── Build/                 # Tauri build configuration, plugins, scheme handlers
-│   │   ├── Initialize/            # CLI argument parsing, log level, runtime/state build
-│   │   ├── Register/              # Command, IPC server, status reporter, Wind sync registration
-│   │   ├── Service/               # Air, Cocoon, Vine service startup
-│   │   ├── Shutdown/              # Graceful runtime and scheduler shutdown
-│   │   ├── Extension/             # Extension populate and scan path configuration
-│   │   ├── IPC/                   # Tauri IPC command implementations (health, config, process...)
-│   │   ├── Tray/                  # System tray enable and icon switching
-│   │   └── Debug/                 # Trace logging and WebKit server
-│   ├── Cache/                     # Asset memory mapping and path canonicalization
-│   ├── Command/                   # Tauri command handlers: keybinding, language features, SCM, tree view
-│   ├── Environment/               # Provider implementations: FS, terminal, debug, webview, output...
-│   ├── Error/                     # Unified error types
-│   ├── ExtensionManagement/       # Extension scanner, default configs, NLS, VSIX installer
-│   ├── FileSystem/                # File explorer tree-view provider
-│   ├── IPC/                       # IPC core: Tauri server, Wind handlers, encryption, permissions
-│   │   ├── WindServiceHandlers/   # 300+ handler implementations (FS, terminal, UI, Git, text documents...)
-│   │   ├── Enhanced/              # Connection pooling, message compression, secure channels
-│   │   ├── Common/                # Connection status, health, message types, performance metrics
-│   │   └── Security/              # Permission management, roles, security events
-│   ├── ProcessManagement/         # Cocoon sidecar lifecycle, Node.js binary resolution
-│   ├── RPC/                       # gRPC service implementations: Cocoon, Commands, Telemetry, Workspace
-│   ├── RunTime/                   # Effect engine: ApplicationRunTime, execute with retry/timeout
-│   ├── Shim/                      # Deep-hook interception layer, gated behind TierShim env var
-│   ├── Telemetry/                 # Feature flags, runtime gates, metrics, OpenTelemetry tracing
-│   ├── Track/                     # Central dispatcher: frontend commands, sidecar requests, webview
-│   ├── Update/                    # OTA update service via Air daemon
-│   ├── Vine/                      # gRPC layer: server, client, multiplexer, protobuf-derived code
-│   └── Workspace/                 # Workspace file parsing and multi-root resolution
+├── Configuration/
+│   ├── Source/                     # Crate root (lib + bin)
+│   │   ├── Library.rs              # Module index, lib + staticlib, pub fn main
+│   │   ├── Main.rs                 # Binary target root: one call into Library
+│   │   ├── Assembly.rs             # Element assembly wiring
+│   │   ├── Template.rs             # Mountain's local M! lexeme shapes
+│   │   ├── Path.rs                 # Surface -> Source/Override/Generated mapping
+│   │   ├── Surface.rs              # Derived-table walker over Generated/<Name>.rs
+│   │   ├── Editor.rs               # Projected editor primitives (Lower::Plan)
+│   │   ├── LandFixTier.rs          # Boot tier banner (Generated/Environment.rs)
+│   │   ├── ApplicationState/       # DTO, Internal, State
+│   │   ├── Binary/                 # Build, Debug, DebugREPL, Extension, Initialize,
+│   │   │                           #   IPC, Main, Register, Service, Shutdown, Tray
+│   │   ├── Command/                # Bootstrap, Composition, Registry, Relay,
+│   │   │                           #   Keybinding, LanguageFeature, SCM, TreeView
+│   │   ├── Environment/            # *Provider modules, Terminal, Utility,
+│   │   │                           #   MountainEnvironment, ProviderTraitImplMacro
+│   │   ├── ExtensionManagement/    # Enablement, Gallery, Scanner, VsixInstaller
+│   │   ├── FileSystem.rs
+│   │   ├── Generated/              # Build-derived tables (Boundaries ... Views)
+│   │   ├── IPC/                    # TauriIPCServer, WindServiceHandlers, SkyEmit,
+│   │   │                           #   ConfigurationBridge, AdvancedFeatures, Common
+│   │   ├── ProcessManagement/      # CocoonManagement, NodeResolver
+│   │   ├── RPC/                    # CocoonService, Commands, Telemetry, Workspace...
+│   │   ├── RunTime/                # ApplicationRunTime, Execute, Shutdown
+│   │   ├── Shim/                   # Gate (TierShim), NativeBus, SwallowMap
+│   │   ├── Track/                  # Effect, Evaluate, FrontendCommand, Webview...
+│   │   ├── Vine/                   # Server, Client
+│   │   └── Workspace.rs
+│   ├── Build.rs                    # Ordered build pipeline (tiers, env, tables, Tauri)
+│   ├── Build/                      # Cfg, Environment, Model, Registry, Tauri
+│   ├── Generated/                  # Water emit: Contract, Matrix, Module, Surfaces,
+│   │                               #   VSCodeAPI/
+│   └── Override/                   # Authored overlay: Matrix, Module, Surfaces,
+│                                   #   VSCodeAPI/languages/
+├── Lower/                          # Lower::Model! projection -> Rust tokens
+├── Model/                          # Capabilities, Changes, Commands, Manifest, Rails
 ├── Proto/
-│   └── Vine.proto                 # gRPC protocol definition
+│   └── Vine.proto                  # gRPC contract (MountainService, CocoonService)
+├── Binary/                         # Bundled Node sidecar binary (externalBin)
+├── capabilities/                   # Tauri capability declarations
+├── permissions/
+│   └── default.toml                # Tauri permission set
+├── gen/                            # Tauri project scaffolds: apple/, android/, schemas/
+├── icons/                          # Application icons
+├── scripts/
+│   └── shell-integration/          # bash.sh, zsh.zsh, fish.fish
 ├── Documentation/
-│   └── GitHub/
-│       └── DeepDive.md            # In-depth component architecture documentation
-├── capabilities/                  # Tauri capability declarations
-├── icons/                         # Application icons
-├── Test/                          # Integration tests
-├── build.rs                       # Build script: tier feature validation, proto compilation
-├── tauri.conf.json                # Tauri configuration
-└── Cargo.toml
+│   └── GitHub/                     # Architecture.md, DeepDive.md, NamingConventions.md
+├── Test/
+│   └── Assembly.rs                 # Element assembly tests
+├── Entitlements.plist              # macOS hardened-runtime entitlements
+├── Info.plist
+├── tauri.conf.json                 # Tauri v2 config: CSP, bundle, resources, tray
+├── Cargo.toml
+└── README.md
 ```
 
 ---
@@ -309,23 +419,78 @@ Element/Mountain/
 **Mountain** ⛰️ is the primary consumer of the `Common` 🧑🏻‍🏭 crate and a key
 component in the `Land` 🏞️ monorepo. It depends on:
 
-| Dependency    | Role                                                 |
-| ------------- | ---------------------------------------------------- |
-| **Common** 🧑🏻‍🏭 | Abstract traits, DTOs, and the `ActionEffect` system |
-| **Echo** 📣   | Work-stealing scheduler for task execution           |
-| **Mist** 🌫️   | Pub/sub message bus for event-driven workflows       |
-| **Air** 🪁    | Background daemon for OTA updates                    |
-| **Vine** 🌿   | gRPC protocol definitions and multiplexer            |
-| **Cache** 📦  | Memory-mapped asset and path caches                  |
+| Dependency                                                       | Role                                                                                   |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Common** 🧑🏻‍🏭                                                    | Abstract traits, DTOs, and the `ActionEffect` system                                   |
+| **Echo** 📣                                                      | Work-stealing scheduler for task execution                                             |
+| **Mist** 🌫️                                                      | Private DNS and JSON-RPC over WebSocket for `Sky`↔`Cocoon` IPC                         |
+| **Air** 🪁                                                       | Background daemon (OTA updates, indexing, search); optional behind `AirIntegration`    |
+| **Vine** 🌿                                                      | gRPC protocol definitions and multiplexer                                              |
+| **Cache** 📦                                                     | Memory-mapped asset and path caches                                                    |
+| **Lower**                                                        | `Model!` projection → Rust tokens, driven by `Lower::Plan` at build time               |
+| **WaterCore** 💧                                                 | Build-dependency: FeatureSurface map, name map and the generated tree                  |
+| **Lexeme**, **Connective**, **Composite**, **Console**, **Rail** | Workspace substrates: lexeme shapes, cfg/tier emission, composition, logging and rails |
+| **Store**                                                        | bbtree-backed store: `Knowledge.redb` plans and queries                                |
 
 **Mountain** ⛰️ connects to:
 
-| Component                | Protocol                           | Role                                                 |
-| ------------------------ | ---------------------------------- | ---------------------------------------------------- |
-| **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events  | UI WebView - command dispatch and state push         |
-| **Cocoon** 🦋            | `gRPC` via `Vine` 🌿 on port 50052 | Node.js extension host sidecar                       |
-| **Air** 🪁               | `AirClient` gRPC                   | Background daemon for file indexing, search, updates |
-| **Grove** 🌳             | `gRPC` via `Vine` 🌿               | Native Rust/WASM extension host (future)             |
+| Component                | Protocol                                      | Role                                                 |
+| ------------------------ | --------------------------------------------- | ---------------------------------------------------- |
+| **Wind** 🍃 / **Sky** 🌌 | `tauri::invoke` + `sky://` events             | UI WebView - command dispatch and state push         |
+| **Cocoon** 🦋            | `gRPC` via `Vine` 🌿 on port 50052            | Node.js extension host sidecar                       |
+| **Air** 🪁               | `AirClient` gRPC (`AirIntegration`)           | Background daemon for file indexing, search, updates |
+| **Grove** 🌳             | `gRPC` via `Vine` 🌿 (`grove`)                | Native Rust/WASM extension host (future)             |
+| **Water** 💧             | Build dependency + `Configuration/Generated/` | Generated tile tree and `Override` overlay           |
+| **Mist** 🌫️              | JSON-RPC over WebSocket                       | Private DNS and `Sky`↔`Cocoon` IPC                   |
+
+### Integration 🔗
+
+| Consumer      | How Mountain Is Used                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Water** 💧  | `WaterCore` is a build-dependency; `Water emit` writes `Configuration/Generated/` and the `Override/Water` overlay, compiled behind `Water_Generated` / `Water_Override`.    |
+| **Sky** 🌌    | Hosts the Sky WebView; `tauri.conf.json` bundles `../Sky/Target/*` into the app resources (`index.html`, `_astro`, `Favicon`, `Isolation`, `Manifest.json`, `product.json`). |
+| **Wind** 🍃   | Served through `tauri::invoke` commands and `sky://` events from `IPC/SkyEmit.rs`.                                                                                           |
+| **Cocoon** 🦋 | Launched as the extension host sidecar (`Binary/node` as `externalBin`), talking `gRPC` on port 50052.                                                                       |
+| **Rest** 🌊   | `../Rest/Target/Microsoft/VSCode/{extensions,out/vs,node_modules.asar}` are bundled into `Static/Application/`.                                                              |
+| **Air** 🪁    | `AirClient` gRPC for update checks and file operations, only when `AirIntegration` is enabled.                                                                               |
+| **Maintain**  | `tauri.conf.json`'s `beforeDevCommand` / `beforeBuildCommand` invoke the Sky build; `Maintain Place` applies the declared placement rows.                                    |
+| **Echo** 📣   | Shares the work-stealing scheduler the runtime and request path execute on.                                                                                                  |
+
+### Naming Authority 🧭
+
+`Path.rs` is the single owner of the surface id scheme. A surface id is the
+slash-separated relative path of a hand-authored file under
+`Configuration/Source/`, without the `.rs` suffix, e.g.
+`VSCodeAPI/languages/registerDefinitionProvider`.
+
+| Tree          | File (relative to the Mountain root)   | Owner                                      |
+| ------------- | -------------------------------------- | ------------------------------------------ |
+| Manual Source | `Configuration/Source/<Surface>.rs`    | hand-authored; wins over everything        |
+| Override      | `Configuration/Override/<Surface>.rs`  | authored; wins over Generated              |
+| Generated     | `Configuration/Generated/<Surface>.rs` | Water (`Water emit`); never edited by hand |
+
+- `tile` = `Mountain/<Surface>` - the key Water writes into
+  `Generated/Matrix.rs` and that lookup matches against a surface id.
+- Index files sit at the root of the generated and override trees:
+  `Configuration/Generated/Module.rs` (modules) and `Matrix.rs` (tile rows), and
+  the same two files in `Configuration/Override/`.
+- `Configuration/Generated/FeatureSurface.rs` is Water's `ProviderType` →
+  surface-id map: generated, not a tile.
+- `Configuration/Source/Generated/<Name>.rs` is a different thing: a
+  build-derived table that is both a store and a walker, included by
+  `Surface.rs`.
+
+### The Build Rule 📏
+
+`Configuration/Build.rs` is the only writer of derived tables. It declares every
+input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`,
+`tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`), prewarms the
+environment from every `.env.Land*` overlay, emits the tier defaults and tier
+features gated on the features the crate actually declares, ensures the
+extension manifest exists, and finishes by handing the configuration to
+`tauri_build::build()`. Generated tables go to `Configuration/Source/Generated/`
+beside the `include!` sites - not to Cargo's `OUT_DIR` - so a reader finds the
+data next to the code that walks it.
 
 ---
 
@@ -337,56 +502,81 @@ is built as part of the monorepo. For detailed build instructions, see
 
 ### Prerequisites 📦
 
-- **Rust** 1.95 or later (edition 2024)
+- **Rust** 1.85 or later (workspace `rust-version`, edition 2024)
 - **Tauri** v2 CLI (`cargo install tauri-cli`)
-- Protocol Buffer compiler (`protoc`) - required for `Vine.proto` codegen
+- Protocol Buffer compiler (`protoc`) - required for `Proto/Vine.proto` codegen
+- **Node.js** and **pnpm** - `tauri.conf.json` runs the `Sky` build before dev
+  and before bundle
 - macOS, Linux, or Windows build toolchain
 
 ### Build 📦
 
 ```bash
 cd Element/Mountain
-cargo build --release
+cargo build --release -p Mountain
 ```
 
 ### Build with Features 📦
 
 ```bash
-# Default features (all subsystems enabled)
+# Default: ExtensionHostCocoon, MistNative, AirIntegration, terminals,
+# debug-protocol, scm-support, child-processes, Development, ExtensionHost
 cargo build --release
+
+# Compile Water's generated tile tree; ProviderLookup consults
+# Generated::Matrix::TILE between the manual match and Passthrough
+cargo build --release --features Water_Generated
+
+# Mountain's authored override tree (implies Water_Generated; overrides win)
+cargo build --release --features Water_Override
 
 # Minimal build (no extension host, no terminals)
 cargo build --release --no-default-features --features "MistNative"
 
-# Debug build with development features
-cargo build --features "Development"
+# Research-preview in-process debugger (started only when DebugREPL=1)
+cargo build --features DebugREPL
+
+# sky-emit payload measurement (needs debug_assertions and the trace tag too)
+cargo build --features trace
+```
+
+### Test 🧪
+
+```bash
+# The Assembly test target (Test/Assembly.rs)
+cargo test -p Mountain
+
+# With the Test feature
+cargo test -p Mountain --features Test
 ```
 
 ### Run 🚀
 
 ```bash
-cargo run --release
+cargo run --release -p Mountain
 ```
 
-**Key Dependencies:**
+### Key Dependencies 🧩
 
-| Crate / Package        | Purpose                                           |
-| ---------------------- | ------------------------------------------------- |
-| `Common` 🧑🏻‍🏭            | Local path dependency - abstract traits & DTOs    |
-| `Echo` 📣              | Local path dependency - work-stealing scheduler   |
-| `Air` 🪁               | Local path dependency - OTA update daemon client  |
-| `Mist` 🌫️              | Local path dependency - pub/sub message bus       |
-| `Vine` 🌿              | Local path dependency - gRPC protocol definitions |
-| `Cache` 📦             | Local path dependency - memory-mapped caches      |
-| `keyring`              | Secure OS keychain access                         |
-| `log` & `env_logger`   | Structured logging                                |
-| `portable-pty`         | Cross-platform native PTY for integrated terminal |
-| `serde` & `serde_json` | Serialization / deserialization                   |
-| `tauri`                | `^2.x` - windowing, WebView, command dispatch     |
-| `tokio`                | Async runtime                                     |
-| `tonic`                | `gRPC` server implementation                      |
-| `opentelemetry`        | Distributed tracing                               |
-| `posthog-rs`           | Product analytics                                 |
+| Crate / Package        | Purpose                                                  |
+| ---------------------- | -------------------------------------------------------- |
+| `Common` 🧑🏻‍🏭            | Abstract traits, DTOs, and the `ActionEffect` system     |
+| `Echo` 📣              | Work-stealing scheduler                                  |
+| `Air` 🪁               | OTA update daemon client (optional, `AirIntegration`)    |
+| `Mist` 🌫️              | Private DNS and JSON-RPC over WebSocket                  |
+| `Vine` 🌿              | gRPC protocol definitions and multiplexer                |
+| `Cache` 📦             | Memory-mapped asset and path caches                      |
+| `WaterCore` 💧         | Build-dependency: FeatureSurface map and generated tree  |
+| `Lower`                | `Model!` projection → Rust tokens                        |
+| `Store`                | bbtree-backed store (`Knowledge.redb` plans and queries) |
+| `keyring`              | Secure OS keychain access                                |
+| `log` & `env_logger`   | Structured logging                                       |
+| `portable-pty`         | Cross-platform native PTY for the integrated terminal    |
+| `serde` & `serde_json` | Serialization / deserialization                          |
+| `tauri`                | `^2.x` - windowing, WebView, command dispatch            |
+| `tokio`                | Async runtime                                            |
+| `tonic`                | `gRPC` server implementation                             |
+| `posthog-rs`           | Product analytics                                        |
 
 ---
 
@@ -394,15 +584,18 @@ cargo run --release
 
 Mountain enforces security at multiple layers:
 
-| Layer                      | Mechanism                                                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Process isolation**      | `Cocoon` 🦋 runs as a separate OS process - a crash in an extension does not take down the editor   |
-| **gRPC boundary**          | All extension host ↔ native communication crosses the `Vine` 🌿 `gRPC` protocol with typed messages |
-| **Permission system**      | `IPC/Permission/` - role-based access control (Admin, Developer, User, Standard) with audit logging |
-| **Message encryption**     | `IPC/Encryption/SecureChannel` - encrypted message channels with configurable security policies     |
-| **Secure storage**         | Native OS keychain via `keyring` for secrets, tokens, and credentials                               |
-| **Certificate management** | `Binary/Build/CertificateManager` - TLS certificate generation, renewal, and health monitoring      |
-| **Path security**          | `Environment/Utility/PathSecurity` - validates file paths to prevent directory traversal attacks    |
+| Layer                      | Mechanism                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Process isolation**      | `Cocoon` 🦋 runs as a separate OS process - a crash in an extension does not take down the editor                   |
+| **gRPC boundary**          | All extension host ↔ native communication crosses the `Vine` 🌿 `gRPC` protocol with typed messages                 |
+| **Permission system**      | `IPC/TauriIPCServer/ValidatePermission.rs` and `IPC/AdvancedFeatures/CollaborationPermissions.rs` gate commands     |
+| **Message encryption**     | `IPC/WindServiceHandlers/Encryption/` - encrypted message channels with configurable security policies              |
+| **Secure storage**         | Native OS keychain via `keyring` for secrets, tokens, and credentials                                               |
+| **Certificate management** | `Binary/Build/CertificateManager.rs` - TLS certificate generation, renewal, and health monitoring                   |
+| **Path security**          | `Environment/Utility/PathSecurity.rs` - validates file paths to prevent directory traversal attacks                 |
+| **WebView policy**         | `tauri.conf.json` ships a per-directive CSP (`default-src 'self' land:`, `trusted-types`, no asset protocol)        |
+| **Hardened runtime**       | macOS bundle signs with `Entitlements.plist` and `hardenedRuntime: true`; `externalBin` is limited to `Binary/node` |
+| **Tier gating**            | The `Shim` interception layer is off unless `TierShim` is set at build time                                         |
 
 ---
 
@@ -410,17 +603,19 @@ Mountain enforces security at multiple layers:
 
 Mountain is designed to be compatible with:
 
-| Target        | Integration                                                         |
-| ------------- | ------------------------------------------------------------------- |
-| **Wind** 🍃   | Serves as the backend via `Tauri` commands and `sky://` events      |
-| **Cocoon** 🦋 | Communicates via `gRPC` on port 50052 for extension host operations |
-| **Sky** 🌌    | Hosts the `Sky` WebView as the primary UI surface                   |
-| **Air** 🪁    | Connects via `AirClient` gRPC for OTA updates and file operations   |
-| **Common** 🧑🏻‍🏭 | Implements all abstract service `trait`s from the `Common` crate    |
-| **Echo** 📣   | Integrates with the work-stealing scheduler for task execution      |
-| **Vine** 🌿   | Uses the `Vine.proto` gRPC protocol for all IPC                     |
-| **Mist** 🌫️   | Connects to the pub/sub message bus for event-driven workflows      |
-| **Grove** 🌳  | Supports native Rust/WASM extension hosting via `gRPC`              |
+| Target        | Integration                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| **Wind** 🍃   | Serves as the backend via `Tauri` commands and `sky://` events                                  |
+| **Cocoon** 🦋 | Communicates via `gRPC` on port 50052 for extension host operations                             |
+| **Sky** 🌌    | Hosts the `Sky` WebView as the primary UI surface; bundles its `Target/` output                 |
+| **Air** 🪁    | Connects via `AirClient` gRPC for OTA updates and file operations (when `AirIntegration` is on) |
+| **Common** 🧑🏻‍🏭 | Implements all abstract service `trait`s from the `Common` crate                                |
+| **Echo** 📣   | Integrates with the work-stealing scheduler for task execution                                  |
+| **Vine** 🌿   | Uses the `Vine.proto` gRPC protocol for all IPC                                                 |
+| **Mist** 🌫️   | Connects to the private DNS and JSON-RPC over WebSocket                                         |
+| **Water** 💧  | Compiles Water's generated tree and overlay behind `Water_Generated` / `Water_Override`         |
+| **Grove** 🌳  | Supports native Rust/WASM extension hosting via `gRPC` (`grove`)                                |
+| **Tauri v2**  | Built against `Tauri` v2 (`tauri.conf.json`, `capabilities/`, `permissions/default.toml`)       |
 
 ---
 
@@ -428,7 +623,10 @@ Mountain is designed to be compatible with:
 
 - [Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
   application lifecycle, provider registration and gRPC services
-
+- [Deep Dive](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/DeepDive.md) -
+  in-depth component architecture
+- [Naming Conventions](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/NamingConventions.md) -
+  the surface id scheme and file naming rules
 - **[Rust API Documentation](https://rust.documentation.mountain.editor.land/)** 📖
 
 ---
@@ -437,11 +635,12 @@ Mountain is designed to be compatible with:
 
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Internal
   module structure
-- [Deep Dive](Documentation/GitHub/DeepDive.md) - In-depth technical details
 - [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
   Complete documentation index
 - [Why `Rust`](https://Editor.Land/Doc/why-rust)
 - [Why `Tauri`](https://Editor.Land/Doc/why-tauri)
+- [`Water`](https://github.com/CodeEditorLand/Water) 💧 - generated tree and
+  FeatureSurface
 - [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) 🦋 - Extension host
   sidecar
 - [`Grove`](https://github.com/CodeEditorLand/Grove) 🌳 - Native Rust/WASM
@@ -449,7 +648,8 @@ Mountain is designed to be compatible with:
 - [`Vine`](https://github.com/CodeEditorLand/Vine) 🌿 - gRPC protocol
 - [`Echo`](https://github.com/CodeEditorLand/Echo) 📣 - Work-stealing scheduler
 - [`Air`](https://github.com/CodeEditorLand/Air) 🪁 - Background daemon
-- [`Mist`](https://github.com/CodeEditorLand/Mist) 🌫️ - Pub/sub message bus
+- [`Mist`](https://github.com/CodeEditorLand/Mist) 🌫️ - Private DNS and
+  WebSocket transport
 
 ---
 
