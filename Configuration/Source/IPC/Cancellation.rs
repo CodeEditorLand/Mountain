@@ -1,18 +1,38 @@
-//! # Mountain::IPC::Cancellation
+//! # Mountain::IPC::Cancellation: cooperative cancellation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cooperative cancellation seam between `MountainIPCInvoke`'s `CorrelationID`
-//! and a `Cancel` envelope: `Admit` (pre-dispatch gate + token), `BindCurrent`
-//! (handler registers its internal id — `searchID`, git `OperationID` — via a
-//! task-local set by `Scoped`), `Consume` (fires the family's existing cancel
-//! verb) and `Settle`; in-flight table capped at 4096.
+//! - `Admit(&AppHandle, Option<&str>, &str) -> Admission`: pre-dispatch gate;
+//!   registers a correlated request and returns its token, scope and count.
+//! - `IsCancelled(&Option<Arc<AtomicBool>>) -> bool`: reads the token's flag.
+//! - `Scoped(<Scope>, <Future>) -> <Output>`: runs the future with the admitted
+//!   request published to the `CurrentRequest` task-local.
+//! - `BindCurrent(Target)`: publishes the handler's internal id (`searchID`,
+//!   git `OperationID`) so `Consume` can fire the family's cancel verb.
+//! - `Consume(&AppHandle, &str, &str) -> bool`: removes the in-flight entry,
+//!   flips its token and fires the bound cancel verb; returns whether an entry
+//!   was in flight.
+//! - `Settle(&Admission)`: removes the entry and decrements the server's
+//!   in-flight count; safe after `Consume`.
+//! - `MUST NOT` abort a handler: cancellation lands at the next cooperative
+//!   boundary (`Consume` only flips the flag and calls the family verb).
+//! - Refuses a correlation id already tombstoned by an earlier `Cancel` with
+//!   `Admission { Refused: true }` (mechanism: `match` on the cancel registry).
+//! - `MUST` bound the in-flight table at `InflightLimit`; overflow clears the
+//!   table with a warning (mechanism: count check in `Admit`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Tombstoned correlation ids are refused at admission; a lost settle that
-//!   overflows the table clears it with a warning; this module never aborts a
-//!   handler — cancellation lands at the next cooperative boundary.
+//! - A poisoned cancel registry or an unmanaged `TauriIPCServer` degrades to
+//!   admitting without the cancel-before-start check.
+//! - A `Cancel` whose channel differs from the in-flight entry's channel is
+//!   ignored (`Consume` returns `false`); an empty channel on either side falls
+//!   back to id-only matching.
+//!
+//! Cohesive mechanism: `Target`, `InFlight`, `Admission`, `Registry`,
+//! `CurrentRequest` and the functions share one correlation-id table on
+//! `TauriIPCServer`; splitting them would break the gate/bind/consume/settle
+//! protocol.
 
 use std::sync::{
 	Arc,
@@ -46,8 +66,8 @@ pub enum Target {
 	/// polls per entry and aborts the spawned search task.
 	Search(u64),
 
-	/// `git:cancel(operationID)` - looks the pid up in the shared process
-	/// registry and SIGTERMs it (or `taskkill /T /F` on Windows).
+	/// `git:cancel(operationID)` - looks the pid up in the shared PID store and
+	/// SIGTERMs it (or `taskkill /T /F` on Windows).
 	Git(String),
 
 	/// Registered, but the handler has no cooperative stop: the cancel is
@@ -79,9 +99,9 @@ pub type Registry = Arc<BBTreeMap<String, InFlight>>;
 
 tokio::task_local! {
 
-	// The admitted request's correlation id and the registry it lives in.
-	// Set once by `Scoped` around the dispatch future; read by `BindCurrent`
-	// from inside a handler.
+	/// The admitted request's correlation id and the registry it lives in.
+	/// Set once by `Scoped` around the dispatch future; read by `BindCurrent`
+	/// from inside a handler.
 	pub static CurrentRequest: (String, Registry);
 }
 
@@ -325,7 +345,8 @@ pub fn BindCurrent(Target:Target) {
 ///
 /// Returns `true` when a request was in flight for this id (whether or not it
 /// had a cooperative stop), `false` when the cancel arrived for a request that
-/// already settled or never started.
+/// already settled or never started, when the server is not managed, or when
+/// the channel does not match.
 pub async fn Consume(
 	ApplicationHandle:&AppHandle,
 

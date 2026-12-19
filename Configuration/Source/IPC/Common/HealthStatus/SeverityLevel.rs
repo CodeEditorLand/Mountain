@@ -1,26 +1,31 @@
-//! # Mountain::IPC::Common::HealthStatus::SeverityLevel
+//! # Mountain::IPC::Common::HealthStatus::SeverityLevel: severity ladder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Health-issue severity ladder ordered `Low` → `Medium` → `High` → `Critical`
-//! (derives `Ord` so callers compare with `<`/`>`); drives the penalty applied
-//! to `HealthMonitor::Struct::HealthScore`.
+//! - `Enum`: severity ladder `Low` < `Medium` < `High` < `Critical` (derived
+//!   `Ord`), so callers compare severities with `<` / `>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain serializable enum.
+//! - Carries no numeric weight; `HealthMonitor::Recalculate` owns the penalty
+//!   table.
 
 use serde::{Deserialize, Serialize};
 
+/// Severity of a health issue, ordered from `Low` to `Critical`.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
 )]
 pub enum Enum {
+	/// Lowest severity.
 	Low,
 
+	/// Moderate severity.
 	Medium,
 
+	/// High severity.
 	High,
 
+	/// Highest severity.
 	Critical,
 }

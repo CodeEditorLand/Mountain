@@ -1,16 +1,17 @@
 //! # Mountain::IPC::Common::HealthStatus: health monitoring
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Component-level health tracking for IPC subsystems with a deterministic
-//! severity-weighted score; it declares `HealthIssue`, `HealthMonitor` and
-//! `SeverityLevel` (Low/Medium/High/Critical). Zero callers as of 2026-05-02;
-//! `IPC::StatusReporter` defines its own shapes and the two should converge.
+//! - Declares component-level health tracking with a deterministic
+//!   severity-weighted score: `HealthIssue`, `HealthMonitor` and
+//!   `SeverityLevel` (Low/Medium/High/Critical).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own health
-//!   scoring.
+//! - Nothing at this level: declaration file; the children own health scoring.
+//! - `IPC::StatusReporter` keeps its own report shape; this tree is the model
+//!   the cocoon health monitor aggregates.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

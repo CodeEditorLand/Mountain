@@ -72,6 +72,7 @@ pub fn GrantNext(State:&mut ExtensionState) {
 /// Drop an extension's entry once nothing holds or waits for it.
 pub fn DropState(
 	Entries:&mut HashMap<String, ExtensionState>,
+
 	ExtensionID:&str,
 ) {
 	let Empty = Entries

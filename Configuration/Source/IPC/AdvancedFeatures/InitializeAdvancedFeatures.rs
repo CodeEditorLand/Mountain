@@ -1,14 +1,18 @@
-//! # Mountain::IPC::AdvancedFeatures::InitializeAdvancedFeatures
+//! # Mountain::IPC::AdvancedFeatures::InitializeAdvancedFeatures: bootstrap
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bootstrap helper called from `Binary/Register/AdvancedFeaturesRegister.rs`:
-//! constructs `Features::Struct`, stashes a clone in Tauri state and spawns the
-//! monitor tasks.
+//! - `InitializeAdvancedFeatures(&AppHandle, Arc<ApplicationRunTime>) ->
+//!   Result<(), String>`: constructs `Features::Struct`, manages a clone in
+//!   Tauri state and spawns a task that calls `StartMonitoring`.
+//! - Always returns `Ok(())`; no `Err` is constructed (mechanism: the only
+//!   return statement is `Ok(())`).
+//! - A `StartMonitoring` error is logged inside the spawned task.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Monitoring start failures: logged as errors inside the spawned task.
+//! - The monitor start is fire-and-forget; the caller cannot observe whether
+//!   monitoring started.
 
 use std::sync::Arc;
 
@@ -20,6 +24,8 @@ use crate::{
 	dev_log,
 };
 
+/// Register the advanced-feature state and start its monitors in a spawned
+/// task.
 pub fn InitializeAdvancedFeatures(
 	app_handle:&tauri::AppHandle,
 

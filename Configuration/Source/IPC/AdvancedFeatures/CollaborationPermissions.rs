@@ -1,24 +1,28 @@
 //! # Mountain::IPC::AdvancedFeatures::CollaborationPermissions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-session capability flags for realtime collaboration: the four bits
-//! (`can_edit`, `can_view`, `can_comment`, `can_share`) gate actions on a
-//! `CollaborationSession::Struct`.
+//! - `Struct`: the four per-session capability flags (`can_edit`, `can_view`,
+//!   `can_comment`, `can_share`) carried by a `CollaborationSession::Struct`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Plain data: no flag is checked or enforced by this module.
 
 use serde::{Deserialize, Serialize};
 
+/// Per-session capability flags for realtime collaboration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Whether the session may edit documents.
 	pub can_edit:bool,
 
+	/// Whether the session may view documents.
 	pub can_view:bool,
 
+	/// Whether the session may comment on documents.
 	pub can_comment:bool,
 
+	/// Whether the session may share the collaboration session.
 	pub can_share:bool,
 }

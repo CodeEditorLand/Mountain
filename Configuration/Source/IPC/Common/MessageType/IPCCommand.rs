@@ -1,15 +1,23 @@
-//! # Mountain::IPC::Common::MessageType::IPCCommand
+//! # Mountain::IPC::Common::MessageType::IPCCommand: command request envelope
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! IPC command request envelope: `Command`, positional `Args`, named `Params`,
-//! `Priority` and a `Kind` variant (`Request` default, skipped on the wire, or
-//! `Cancel {CorrelationID}` keyed by the in-flight request's existing id);
-//! builder shims `WithArg`/`WithParam`/`WithPriority`/`WithCancel`.
+//! - `Enum`: command kind, `Request` (default, skipped on the wire) or `Cancel
+//!   { CorrelationID }` targeting the in-flight request by its existing id.
+//! - `Struct`: command request envelope with `Command`, positional `Args`,
+//!   named `Params`, `Priority` and `Kind`.
+//! - `new(<Command>) -> Self`: builds a `Request` with `Normal` priority and
+//!   empty `Args` / `Params`.
+//! - `WithArg`, `WithParam`, `WithPriority`, `WithCancel`: builder shims;
+//!   `WithCancel(<CorrelationID>)` sets `Kind` to `Cancel` without minting a
+//!   new id.
+//! - `IsRequest(&self) -> bool` and `IsCancel(&self) -> bool`: test `Kind`;
+//!   `CorrelationID(&self) -> Option<&str>` returns the id of a `Cancel`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Plain data: no transport, routing or execution; `Kind` is omitted from the
+//!   wire when it is `Request`.
 
 use std::collections::HashMap;
 
@@ -27,8 +35,10 @@ use crate::IPC::Common::MessageType::MessagePriority;
 /// `IPCMessage::Struct::CorrelationID`), not by a second identifier scheme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
+	/// A normal request; the default and omitted from the wire.
 	Request,
 
+	/// A cancellation of the in-flight request carrying `CorrelationID`.
 	Cancel { CorrelationID:String },
 }
 
@@ -51,14 +61,19 @@ impl Enum {
 	}
 }
 
+/// An IPC command request envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Wire command name.
 	pub Command:String,
 
+	/// Positional arguments.
 	pub Args:Vec<String>,
 
+	/// Named parameters.
 	pub Params:HashMap<String, serde_json::Value>,
 
+	/// Request priority.
 	pub Priority:MessagePriority::Enum,
 
 	/// Cancellation variant. Absent (default `Request`) on the wire for a
@@ -69,6 +84,7 @@ pub struct Struct {
 }
 
 impl Struct {
+	/// Build a `Request` command with `Normal` priority and empty arguments.
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {
 			Args:Vec::new(),
@@ -83,12 +99,14 @@ impl Struct {
 		}
 	}
 
+	/// Append one positional argument.
 	pub fn WithArg(mut self, Argument:impl Into<String>) -> Self {
 		self.Args.push(Argument.into());
 
 		self
 	}
 
+	/// Insert or replace one named parameter.
 	pub fn WithParam(
 		mut self,
 
@@ -101,6 +119,7 @@ impl Struct {
 		self
 	}
 
+	/// Set the command priority.
 	pub fn WithPriority(mut self, Priority:MessagePriority::Enum) -> Self {
 		self.Priority = Priority;
 

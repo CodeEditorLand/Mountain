@@ -1,17 +1,28 @@
-//! # Mountain::IPC::Common::ConnectionStatus
+//! # Mountain::IPC::Common::ConnectionStatus: connection health tracking
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! IPC connection health tracking: `ConnectionState`
-//! (`Connected`/`Connecting`/`Disconnected`/`Failed`/`Closing`/`Closed`) and
-//! `ConnectionStatus` with `UpdateState` (accumulates uptime, counts attempts,
-//! stamps timestamps), `IsConnected`, `IsHealthy`,
-//! `CurrentStateDuration`, `TimeSinceLastConnection`.
+//! - `ConnectionState`: `Connected`, `Connecting`, `Disconnected`, `Failed`,
+//!   `Closing`, `Closed`.
+//! - `ConnectionStatus`: connection state snapshot with `state`, attempt count,
+//!   uptime, last error and `Instant` timestamps skipped by serde.
+//! - `UpdateState(&mut Self, ConnectionState, Option<String>)`: on a state
+//!   change, accumulates uptime when leaving `Connected`, stamps the matching
+//!   timestamp, resets `state_since` and stores `last_error`.
+//! - `IsConnected() -> bool`: `state == Connected`; `IsHealthy() -> bool`:
+//!   `Connected` or `Connecting`.
+//! - `CurrentStateDuration() -> Duration` and `TimeSinceLastConnection() ->
+//!   Option<Duration>`: elapsed `Instant` reads.
+//! - Refuses a transition to the current state: `UpdateState` leaves the record
+//!   untouched (mechanism: equality guard).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable state struct (`Instant` fields
-//!   skipped).
+//! - `ConnectionStatus` implements `Serialize` only, and `state_since`,
+//!   `last_connected` and `last_disconnected` are omitted from the serialized
+//!   form.
+//! - `connection_attempts` counts transitions into `Connected`, not failed
+//!   attempts.
 
 use std::time::{Duration, Instant};
 
@@ -91,10 +102,15 @@ impl Default for ConnectionStatus {
 }
 
 impl ConnectionStatus {
-	/// Create a new connection status
+	/// Create a default status: `Disconnected`, zero attempts, zero uptime.
 	pub fn new() -> Self { Self::default() }
 
-	/// Update connection state
+	/// Apply a state transition; ignored when `new_state` equals the current
+	/// state. Leaving `Connected` adds the time since `last_connected` to
+	/// `total_uptime`; entering `Connected` sets `last_connected` and
+	/// increments `connection_attempts`; entering `Disconnected` or `Failed`
+	/// sets `last_disconnected`; `last_error` is replaced on every accepted
+	/// transition.
 	pub fn UpdateState(
 		&mut self,
 
@@ -142,7 +158,7 @@ impl ConnectionStatus {
 		self.state == ConnectionState::Connected
 	}
 
-	/// Check if connection is in a healthy state
+	/// Check whether the state is `Connected` or `Connecting`.
 	pub fn IsHealthy(&self) -> bool {
 		matches!(
 			self.state,
@@ -155,7 +171,7 @@ impl ConnectionStatus {
 		self.state_since.elapsed()
 	}
 
-	/// Get the duration since last successful connection
+	/// Duration since `last_connected`, or `None` if never connected.
 	pub fn TimeSinceLastConnection(&self) -> Option<Duration> {
 		self.last_connected.map(|t| t.elapsed())
 	}

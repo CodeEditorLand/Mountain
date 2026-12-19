@@ -1,18 +1,17 @@
 //! # Mountain::IPC::AdvancedFeatures: performance and collaboration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Advanced IPC features: performance counters, message cache, collaboration
-//! session tracking and the four `mountain_*` Tauri commands surfacing them;
-//! `Features::Struct` is the aggregator, with DTOs and commands as siblings
-//! (`CachedMessage`, `CollaborationPermissions`, `CollaborationSession`,
-//! `Features`, `InitializeAdvancedFeatures`, `MessageCache`,
-//! `PerformanceStats`, `Create`, `Cache`, `Sessions`, `Performance`).
+//! - Declares the advanced-feature surface: the `Features` aggregator, its DTOs
+//!   (`CachedMessage`, `CollaborationPermissions`, `CollaborationSession`,
+//!   `MessageCache`, `PerformanceStats`), the bootstrap
+//!   (`InitializeAdvancedFeatures`) and the four `mountain_*` Tauri commands
+//!   (`Create`, `Cache`, `Sessions`, `Performance`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   behaviour.
+//! - Nothing at this level: declaration file; the children own their behaviour.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

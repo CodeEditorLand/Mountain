@@ -1,14 +1,16 @@
-//! # Mountain::IPC::AdvancedFeatures::Performance
+//! # Mountain::IPC::AdvancedFeatures::Performance: performance stats command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `mountain_get_performance_stats`: returns the cumulative
-//! `PerformanceStats::Struct` from the `Features` app state.
+//! - `mountain_get_performance_stats(<AppHandle>) -> Result<PerformanceStats,
+//!   String>`: returns the cumulative `PerformanceStats` from the `Features`
+//!   app state after refreshing `connection_uptime` and `last_update`.
+//! - Refuses a missing `Features` state with the error `"AdvancedFeatures not
+//!   found in application state"` (mechanism: `match` on `try_state`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `Features` state: returns the error `"AdvancedFeatures not found
-//!   in application state"`.
+//! - The snapshot is a clone taken at call time.
 
 use tauri::Manager;
 
@@ -20,6 +22,7 @@ use crate::{
 	dev_log,
 };
 
+/// Return the current performance stats from the managed `Features` state.
 #[tauri::command]
 pub async fn mountain_get_performance_stats(
 	app_handle:tauri::AppHandle,

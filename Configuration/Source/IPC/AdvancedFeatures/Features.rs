@@ -1,16 +1,35 @@
-//! # Mountain::IPC::AdvancedFeatures::Features
+//! # Mountain::IPC::AdvancedFeatures::Features: advanced IPC state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `AdvancedFeatures` aggregator: holds the runtime handle, cumulative
-//! `PerformanceStats`, the realtime collaboration-session map and
-//! `MessageCache`; `StartMonitoring` spawns three monitor tasks
-//! (`MonitorPerformance`, `CleanupCache`, `MonitorCollaborationSessions`);
-//! the 12-method impl stays in this file.
+//! - `Struct`: shared advanced-feature state holding the runtime handle, the
+//!   cumulative `PerformanceStats`, the collaboration-session map and the
+//!   `MessageCache`.
+//! - `StartMonitoring() -> Result<(), String>`: spawns the three monitor tasks
+//!   (`MonitorPerformance`, `CleanupCache`, `MonitorCollaborationSessions`) and
+//!   returns `Ok(())`.
+//! - `CacheMessage`, `GetCachedMessage`, `CreateCollaborationSession`,
+//!   `AddParticipant`, `RecordMessageStatistics`, `RecordError`,
+//!   `GetPerformanceStats`, `GetCacheStats`, `GetCollaborationSessions`: the
+//!   aggregator surface over the cache, sessions and counters.
+//! - Refuses an unknown session id in `AddParticipant` with `Err("Session not
+//!   found: <SessionId>")` (mechanism: `Result` from the map `update`).
+//! - Refuses a poisoned cache mutex in `CacheMessage` with `Err("Failed to
+//!   access message cache")` (mechanism: `Result` from `lock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unknown session ids return `None`.
+//! - `peak_message_rate` is never updated here; it stays at its initial `0`.
+//! - `CalculatePerformanceStats` writes `connection_uptime` as the seconds
+//!   since the previous update, not a process lifetime.
+//! - `GetCachedMessage` does not check `ttl`; an expired entry is still
+//!   returned until `CleanupCache` removes it.
+//! - `StartMonitoring` spawns detached tasks; a panicking monitor is not
+//!   reported to the caller.
+//!
+//! Cohesive mechanism: `Struct`, `SessionIdleTimeoutSeconds` and
+//! `PublishActiveSessions` share the collaboration-session map; the const and
+//! the free helper exist only for `MonitorCollaborationSessions`.
 
 use std::{
 	collections::HashMap,
@@ -34,19 +53,26 @@ use crate::{
 	dev_log,
 };
 
+/// Shared advanced-feature state; clones share the same maps and counters.
 #[derive(Clone)]
 pub struct Struct {
+	/// Runtime handle used to emit Tauri events.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 
+	/// Cumulative performance counters behind a mutex.
 	pub(super) performance_stats:Arc<Mutex<PerformanceStats>>,
 
+	/// Collaboration sessions keyed by session id.
 	pub(super) collaboration_sessions:
 		Arc<BBTreeMap<String, CollaborationSession>>,
 
+	/// Message cache behind a mutex.
 	pub(super) message_cache:Arc<Mutex<MessageCache>>,
 }
 
 impl Struct {
+	/// Create the state with empty counters, an empty cache and an empty
+	/// session map.
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {
 		dev_log!("lifecycle", "Initializing advanced IPC features");
 
@@ -74,6 +100,8 @@ impl Struct {
 		}
 	}
 
+	/// Spawn the performance, cache-cleanup and session monitors; returns
+	/// `Ok(())` after spawning.
 	pub async fn StartMonitoring(&self) -> Result<(), String> {
 		dev_log!("lifecycle", "Starting advanced monitoring");
 
@@ -98,6 +126,8 @@ impl Struct {
 		Ok(())
 	}
 
+	/// Emit `ipc-performance-stats` every 10 seconds; an emit failure is
+	/// logged and the loop continues.
 	async fn MonitorPerformance(&self) {
 		let mut interval = interval(Duration::from_secs(10));
 
@@ -128,6 +158,8 @@ impl Struct {
 		}
 	}
 
+	/// Set `connection_uptime` to the seconds since `last_update`, stamp
+	/// `last_update` with now and return a clone of the stats.
 	async fn CalculatePerformanceStats(&self) -> PerformanceStats {
 		let mut stats = M!(Locked(self.performance_stats));
 
@@ -139,6 +171,8 @@ impl Struct {
 		stats.clone()
 	}
 
+	/// Every 60 seconds, drop entries whose `timestamp + ttl` has passed and
+	/// refresh `cache_size`.
 	async fn CleanupCache(&self) {
 		let mut interval = interval(Duration::from_secs(60));
 
@@ -163,6 +197,8 @@ impl Struct {
 		}
 	}
 
+	/// Every 30 seconds, prune idle sessions through `PublishActiveSessions`
+	/// and log the active count; an emit failure is logged.
 	async fn MonitorCollaborationSessions(&self) {
 		let mut interval = interval(Duration::from_secs(30));
 
@@ -204,6 +240,13 @@ impl Struct {
 		}
 	}
 
+	/// Insert or replace the cache entry under `message_id`, stamp it with now
+	/// and refresh `cache_size`.
+	///
+	/// # Errors
+	///
+	/// Returns `Err("Failed to access message cache")` when the cache mutex is
+	/// poisoned.
 	pub async fn CacheMessage(
 		&self,
 
@@ -228,6 +271,8 @@ impl Struct {
 		Ok(())
 	}
 
+	/// Return a clone of the payload cached under `message_id` and count a hit
+	/// or a miss; `ttl` is not checked here.
 	pub async fn GetCachedMessage(
 		&self,
 
@@ -249,6 +294,8 @@ impl Struct {
 		result
 	}
 
+	/// Insert a new session under `session_id` with empty participants and
+	/// documents, `last_activity` set to now and the given permissions.
 	pub async fn CreateCollaborationSession(
 		&self,
 
@@ -275,6 +322,13 @@ impl Struct {
 		Ok(())
 	}
 
+	/// Add `participant` to `session_id` once (duplicates are ignored) and
+	/// refresh `last_activity`.
+	///
+	/// # Errors
+	///
+	/// Returns `Err("Session not found: <SessionId>")` when the map has no
+	/// entry for `session_id`.
 	pub async fn AddParticipant(
 		&self,
 
@@ -304,6 +358,8 @@ impl Struct {
 		Ok(())
 	}
 
+	/// Count one sent or received message and update the running mean
+	/// processing time.
 	pub async fn RecordMessageStatistics(
 		&self,
 
@@ -328,24 +384,28 @@ impl Struct {
 			/ total_messages as f64;
 	}
 
+	/// Increment the cumulative error count.
 	pub async fn RecordError(&self) {
 		let mut stats = M!(Locked(self.performance_stats));
 
 		stats.error_count += 1;
 	}
 
+	/// Return a refreshed clone of the performance stats.
 	pub async fn GetPerformanceStats(
 		&self,
 	) -> Result<PerformanceStats, String> {
 		Ok(self.CalculatePerformanceStats().await)
 	}
 
+	/// Return a clone of the message cache.
 	pub async fn GetCacheStats(&self) -> Result<MessageCache, String> {
 		let cache = M!(Locked(self.message_cache));
 
 		Ok(cache.clone())
 	}
 
+	/// Return clones of every collaboration session in key order.
 	pub async fn GetCollaborationSessions(&self) -> Vec<CollaborationSession> {
 		self.collaboration_sessions
 			.range_cloned::<String, _>(..)
@@ -353,6 +413,7 @@ impl Struct {
 			.collect()
 	}
 
+	/// Clone the shared handles for a spawned monitor task.
 	pub(super) fn CloneFeatures(&self) -> Self {
 		Self {
 			collaboration_sessions:self.collaboration_sessions.clone(),
@@ -369,20 +430,19 @@ impl Struct {
 /// Idle age, in seconds, after which a collaboration session is pruned.
 const SessionIdleTimeoutSeconds:u64 = 300;
 
-/// Prunes idle sessions, then emits `collaboration-sessions-update` with the
-/// survivors.
+/// Prunes sessions idle for `SessionIdleTimeoutSeconds` or more, then emits
+/// `collaboration-sessions-update` with the survivors.
 ///
 /// `Emit` is the sink, `(event, payload) -> result`;
 /// `MonitorCollaborationSessions` passes the Tauri handle's `emit`, the tests
-/// pass a listener that re-enters the state.
+/// pass a listener that re-enters the map.
 ///
-/// The active list and the count the caller logs afterwards are both taken
-/// while the guard is held, and the guard is dropped before `Emit` runs: Tauri
-/// delivers an event to Rust listeners on the emitting thread, so a listener
-/// that re-enters `collaboration_sessions` would otherwise deadlock against
-/// this function's own guard.
+/// The map is a concurrent `BBTreeMap` and takes `&self` for mutation, so no
+/// lock is held across `Emit`: Tauri delivers an event to Rust listeners on
+/// the emitting thread, and a listener that reads `Sessions` there does not
+/// deadlock against this function.
 ///
-/// Returns the number of sessions still active.
+/// Returns the number of sessions still active, or the `Emit` error.
 fn PublishActiveSessions<F>(
 	Sessions:&BBTreeMap<String, CollaborationSession>,
 
@@ -418,6 +478,8 @@ where
 	Ok(Count)
 }
 
+/// Proves `PublishActiveSessions` completes when its emit listener re-enters
+/// the session map; the wait is bounded so a block fails instead of hanging.
 #[cfg(test)]
 mod Test {
 	use std::{sync::Arc, time::Duration};
@@ -430,10 +492,11 @@ mod Test {
 		CollaborationSession::Struct as CollaborationSession,
 	};
 
-	/// An emit that holds the guard across the listener blocks forever, so the
-	/// bound is what turns the hang into a failure instead of a stuck suite.
+	/// Bound on the monitor thread's reply; a listener that blocked the emit
+	/// would hit this instead of hanging the suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Build a one-session map with `last_activity` set to 100.
 	fn Sessions() -> Arc<BBTreeMap<String, CollaborationSession>> {
 		let Sessions = Arc::new(BBTreeMap::new());
 
@@ -456,10 +519,8 @@ mod Test {
 		Sessions
 	}
 
-	/// `collaboration-sessions-update` reaches the advanced-features surface,
-	/// which reads `collaboration_sessions` to answer. Tauri delivers the event
-	/// to listeners on the emitting thread, so the listener below runs inside
-	/// `emit`; if the monitor still holds that guard, both wait forever.
+	/// The emit listener reads the session map on the emitting thread; the
+	/// call still returns one active session within `Bound`.
 	#[tokio::test]
 	async fn collaboration_sessions_survive_a_listener_that_reenters_the_guard()
 	{

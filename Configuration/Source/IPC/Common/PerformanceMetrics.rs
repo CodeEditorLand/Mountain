@@ -1,18 +1,18 @@
 //! # Mountain::IPC::Common::PerformanceMetrics: performance observation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two complementary observation primitives: `PerformanceMetrics::Struct`
-//! (point-in-time snapshot of throughput, latency, success rate, compression,
-//! pool and host resources) and `ThroughputMetrics::Struct` (directional
-//! counters pinned to a `StartTime` for rate calculations). Zero callers as of
-//! 2026-05-02; `IPC::StatusReporter` defines its own shape and the two should
-//! converge.
+//! - Declares two observation primitives: `PerformanceMetrics::Struct`
+//!   (point-in-time snapshot of throughput, latency, success rate, compression,
+//!   pool and host resources) and `ThroughputMetrics::Struct` (directional
+//!   counters pinned to a `StartTime` for rate calculations).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own the
-//!   structs.
+//! - Nothing at this level: declaration file; the children own the structs.
+//! - No consumer outside `IPC::Common` today; `IPC::StatusReporter` reports its
+//!   own metrics shape.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,17 +1,18 @@
 //! # Mountain::IPC::Common::MessageType: IPC message types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Core message structures for IPC between Wind and Mountain: `IPCMessage`
-//! (generic envelope), `IPCCommand` (command request), `IPCResponse`
-//! (success/error keyed by correlation id) and `MessagePriority`
-//! (Low/Normal/High/Critical). Zero callers as of 2026-05-02; superseded by
-//! the gRPC channel and direct Tauri events but kept for a future router.
+//! - Declares the core message structures for IPC between Wind and Mountain:
+//!   `IPCMessage` (generic envelope), `IPCCommand` (command request),
+//!   `IPCResponse` (success/error keyed by correlation id) and
+//!   `MessagePriority` (Low/Normal/High/Critical).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own the
-//!   structs.
+//! - Nothing at this level: declaration file; the children own the structs.
+//! - No consumer outside `IPC::Common` today; the live paths use the gRPC
+//!   channel and direct Tauri events.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

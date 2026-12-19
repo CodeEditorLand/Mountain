@@ -1,15 +1,22 @@
-//! # Mountain::IPC::AdvancedFeatures::Create
+//! # Mountain::IPC::AdvancedFeatures::Create: collaboration session command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `mountain_create_collaboration_session`: creates a fresh
-//! `CollaborationSession::Struct` with the requested permissions on the
-//! `Features` aggregator.
+//! - `mountain_create_collaboration_session(<AppHandle>, <SessionId>,
+//!   <Permissions>) -> Result<(), String>`: creates a fresh
+//!   `CollaborationSession::Struct` with the requested permissions on the
+//!   `Features` aggregator.
+//! - Refuses a missing `Features` state with the error `"AdvancedFeatures not
+//!   found in application state"` (mechanism: `match` on `try_state`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `Features` state: `"AdvancedFeatures not found in application
-//!   state"`.
+//! - An existing session under the same id is replaced; an insert failure
+//!   (allocator out of pages) is discarded and the command still returns
+//!   `Ok(())`.
+//!
+//! External contract: the `#[tauri::command]` function name is the wire method
+//! name.
 
 use tauri::Manager;
 
@@ -21,6 +28,8 @@ use crate::{
 	dev_log,
 };
 
+/// Create a collaboration session under `session_id` with the given
+/// permissions.
 #[tauri::command]
 pub async fn mountain_create_collaboration_session(
 	app_handle:tauri::AppHandle,

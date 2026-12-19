@@ -1,29 +1,38 @@
 //! # Mountain::IPC::Common::ServiceInfo::ServiceEndpoint
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Network endpoint metadata: `Protocol`, `Address`, `Port` and optional
-//! `Path`; `new` builds a TCP endpoint, `NewUnix` the UDS-only one
-//! (`protocol: "unix"`, `port: 0`).
+//! - `Struct`: network endpoint metadata holding `Protocol`, `Address`, `Port`
+//!   and an optional `Path`.
+//! - `new(<Protocol>, <Address>, <Port>) -> Self`: builds an endpoint with
+//!   `Path: None`; `Protocol` is stored as given.
+//! - `NewUnix(<Path>) -> Self`: builds a UDS endpoint with `Protocol: "unix"`,
+//!   `Port: 0`, an empty `Address` and `Path: Some(<Path>)`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - `new` does not validate `Protocol`; any string is stored.
 
 use serde::{Deserialize, Serialize};
 
+/// One network endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Protocol name, for example `"tcp"` or `"unix"`.
 	pub Protocol:String,
 
+	/// Host address or socket address.
 	pub Address:String,
 
+	/// TCP or UDP port; `0` for a UDS endpoint.
 	pub Port:u16,
 
+	/// Optional Unix domain socket path.
 	pub Path:Option<String>,
 }
 
 impl Struct {
+	/// Build an endpoint with no `Path`.
 	pub fn new(
 		Protocol:impl Into<String>,
 
@@ -42,6 +51,7 @@ impl Struct {
 		}
 	}
 
+	/// Build a Unix domain socket endpoint (`Protocol: "unix"`, `Port: 0`).
 	pub fn NewUnix(Path:impl Into<String>) -> Self {
 		Self {
 			Address:String::new(),

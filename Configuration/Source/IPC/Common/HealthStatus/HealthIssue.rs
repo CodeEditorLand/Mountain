@@ -1,38 +1,52 @@
-//! # Mountain::IPC::Common::HealthStatus::HealthIssue
+//! # Mountain::IPC::Common::HealthStatus::HealthIssue: health issue tags
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tagged health issue enum (`HighLatency`, `MemoryPressure`, `ConnectionLoss`,
-//! `QueueOverflow`, `SecurityViolation`, `PerformanceDegradation`, `Custom`),
-//! each carrying a description; `Severity` maps tags to `SeverityLevel` in one
-//! place so `HealthMonitor` stays a pure aggregation.
+//! - `Enum`: tagged health issue (`HighLatency`, `MemoryPressure`,
+//!   `ConnectionLoss`, `QueueOverflow`, `SecurityViolation`,
+//!   `PerformanceDegradation`, `Custom`), each variant carrying a description.
+//! - `Severity(&self) -> SeverityLevel::Enum`: maps each tag to a fixed level
+//!   in one place (`HighLatency`, `MemoryPressure` and `PerformanceDegradation`
+//!   are `Medium`; `ConnectionLoss` and `QueueOverflow` are `High`;
+//!   `SecurityViolation` is `Critical`; `Custom` is `Low`).
+//! - `Description(&self) -> &str`: returns the variant's description.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable enum.
+//! - The description is an opaque string and the severity is fixed per variant;
+//!   a caller cannot pass a severity with a `Custom` issue.
 
 use serde::{Deserialize, Serialize};
 
 use crate::IPC::Common::HealthStatus::SeverityLevel;
 
+/// A tagged health issue with a human-readable description.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Enum {
+	/// High latency, carrying its description.
 	HighLatency(String),
 
+	/// Memory pressure, carrying its description.
 	MemoryPressure(String),
 
+	/// Connection loss, carrying its description.
 	ConnectionLoss(String),
 
+	/// Queue overflow, carrying its description.
 	QueueOverflow(String),
 
+	/// Security violation, carrying its description.
 	SecurityViolation(String),
 
+	/// Performance degradation, carrying its description.
 	PerformanceDegradation(String),
 
+	/// Caller-defined issue, carrying its description.
 	Custom(String),
 }
 
 impl Enum {
+	/// Return the fixed severity of this issue tag.
 	pub fn Severity(&self) -> SeverityLevel::Enum {
 		match self {
 			Enum::HighLatency(_) => SeverityLevel::Enum::Medium,
@@ -51,6 +65,7 @@ impl Enum {
 		}
 	}
 
+	/// Return the description carried by the variant.
 	pub fn Description(&self) -> &str {
 		match self {
 			Enum::HighLatency(D)

@@ -1,14 +1,20 @@
-//! # Mountain::IPC::AdvancedFeatures::Sessions
+//! # Mountain::IPC::AdvancedFeatures::Sessions: collaboration sessions command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `mountain_get_collaboration_sessions`: returns every active
-//! `CollaborationSession::Struct` from the `Features` app state.
+//! - `mountain_get_collaboration_sessions(<AppHandle>) -> Result<Vec<
+//!   CollaborationSession>, String>`: returns a clone of every collaboration
+//!   session held by the `Features` app state.
+//! - Refuses a missing `Features` state with the error `"AdvancedFeatures not
+//!   found in application state"` (mechanism: `match` on `try_state`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `Features` state: returns the error `"AdvancedFeatures not found
-//!   in application state"`.
+//! - Returns all sessions in the map, including ones past their idle timeout
+//!   until the monitor prunes them.
+//!
+//! External contract: the `#[tauri::command]` function name is the wire method
+//! name.
 
 use tauri::Manager;
 
@@ -20,6 +26,7 @@ use crate::{
 	dev_log,
 };
 
+/// Return every collaboration session from the managed `Features` state.
 #[tauri::command]
 pub async fn mountain_get_collaboration_sessions(
 	app_handle:tauri::AppHandle,

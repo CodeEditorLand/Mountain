@@ -1,16 +1,16 @@
 //! # Mountain::IPC::Common: shared IPC abstractions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shared IPC abstractions used across `IPC/`: `ConnectionStatus`,
-//! `HealthStatus`, `MessageType`, `PerformanceMetrics` and `ServiceInfo`; each
-//! submodule owns one concept and callers spell the full path
-//! (`IPC::Common::HealthStatus::Foo`).
+//! - Declares the shared IPC concepts: `ConnectionStatus`, `HealthStatus`,
+//!   `MessageType`, `PerformanceMetrics` and `ServiceInfo`.
+//! - `MUST NOT` re-export a child; callers spell the full path
+//!   (`IPC::Common::HealthStatus::Struct`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   concepts.
+//! - Nothing at this level: declaration file; the children own their concepts.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
