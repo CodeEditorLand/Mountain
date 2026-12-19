@@ -1,18 +1,20 @@
-//! # Mountain::Environment::LanguageFeatureProvider
+//! # Mountain::Environment::LanguageFeatureProvider: language feature provider facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `LanguageFeature::Registry::Trait` for `MountainEnvironment`: the single
-//! impl block delegates provider registration, lookup and every LSP feature
-//! method (hover, completion, definition, references, formatting, code actions,
-//! symbols, semantic tokens, hierarchy, …) to private modules `Registration`,
-//! `ProviderLookup` and `FeatureMethods`.
+//! - `LanguageFeature::Registry::Trait` for `MountainEnvironment`: the impl
+//!   delegates `RegisterProvider` and `UnregisterProvider` to `Registration`
+//!   and every LSP feature method to `FeatureMethods`.
+//! - `MUST` propagate child errors as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: child errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: `Registration` owns provider registration,
+//!   `ProviderLookup` owns provider matching and `FeatureMethods` owns each LSP
+//!   operation.
+//!
+//! Cohesive mechanism: the Registry::Trait impl delegates to the private child
+//! modules; splitting the impl would separate one provider surface.
 
 use Common::{
 	Error::Common,
@@ -35,15 +37,18 @@ use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
-// Private helper modules (not re-exported)
+/// Registers and unregisters language providers.
 mod Registration;
 
+/// Resolves the matching provider registration for a document.
 mod ProviderLookup;
 
+/// Dispatches each LSP feature method to its child module.
 mod FeatureMethods;
 
 #[async_trait]
 impl Registry::Trait for MountainEnvironment {
+	/// Registers a language provider and returns its handle.
 	async fn RegisterProvider(
 		&self,
 
@@ -68,6 +73,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Removes a language provider by handle.
 	async fn UnregisterProvider(&self, Handle:u32) -> Result<(), Common::Enum> {
 		Registration::UnregisterProvider(self, Handle).await
 	}

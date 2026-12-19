@@ -1,17 +1,23 @@
-//! # Mountain::Environment::KeybindingProvider
+//! # Mountain::Environment::KeybindingProvider: resolved keybinding assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Keybinding::Trait` for `MountainEnvironment`: `GetResolvedKeybinding`
-//! merges extension `contributes.keybindings`, dynamic entries
-//! (`dynamic[:id]`) and user `keybindings.json` (`user`, `-` commands unbind),
-//! tags each rule with `source`, keeps `when` as source text and sorts the
-//! result for deterministic conflict reports.
+//! - `GetResolvedKeybinding(&self) -> Result<Value, Common::Enum>`: merges
+//!   extension `contributes.keybindings`, dynamic registrations and user
+//!   `keybindings.json` into a JSON array of `KeybindingRule`, each tagged with
+//!   `source`, sorted by `(key, command)`.
+//! - `MUST` merge entries by `key + when` (with `when` kept as source text) and
+//!   let dynamic entries override extension contributions and user rules
+//!   override both; a user command starting with `-` unbinds the entry.
+//! - Refuses a missing app config dir with `ConfigurationLoad` (mechanism:
+//!   `Result` from `map_err` + `?`); a malformed user keybindings file is
+//!   logged and skipped, an unreadable one is ignored (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing app config dir: `ConfigurationLoad`; malformed user keybindings:
-//!   logged and skipped; malformed extension rules: skipped.
+//! - Malformed extension contributions and rules are skipped silently.
+//! - A malformed user keybindings file drops every user rule, not only the bad
+//!   one; dynamic entries carry no `args`.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -29,19 +35,21 @@ use tauri::Manager;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-// Still pending: localization, custom schemes (vim/emacs/sublime),
-// keybinding recording, per-profile keybindings, export/import,
-// search/discovery UI, telemetry.
+/// One keybinding rule as stored in the resolved map.
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct KeybindingRule {
+	/// Key combination string from the contribution or registration.
 	key:String,
 
+	/// Command identifier to invoke; a leading `-` marks an unbind rule.
 	command:String,
 
+	/// Optional `when` clause kept as source text.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	when:Option<String>,
 
+	/// Optional arguments passed to the command.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	args:Option<Value>,
 
@@ -53,6 +61,12 @@ struct KeybindingRule {
 
 #[async_trait]
 impl Keybinding::Trait for MountainEnvironment {
+	/// Resolves all keybindings into a sorted JSON array.
+	///
+	/// # Errors
+	///
+	/// Returns `ConfigurationLoad` when the app config directory is
+	/// unavailable.
 	async fn GetResolvedKeybinding(&self) -> Result<Value, Common::Enum> {
 		dev_log!(
 			"keybinding",
@@ -178,10 +192,8 @@ impl Keybinding::Trait for MountainEnvironment {
 							);
 
 							if UserKeybinding.command.starts_with('-') {
-								// Unbind rule
 								ResolvedKeybindings.remove(&UniqueKey);
 							} else {
-								// Override rule
 								UserKeybinding.source =
 									Some("user".to_string());
 
