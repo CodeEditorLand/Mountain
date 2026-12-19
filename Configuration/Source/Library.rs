@@ -104,12 +104,16 @@ pub mod Shim;
 
 pub mod Surface;
 
+/// The Source/Generated/Override path scheme: surface id, manual file,
+/// generated file, override file and tile id derived in one place.
+pub mod Path;
+
 /// Water-generated tile tree (`Configuration/Generated/`, written by
-/// `Water --emit <MountainRoot> <water-dir>`): one module per mapped surface
+/// `Water emit <MountainRoot> <water-dir>`): one module per mapped surface
 /// with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE` (the active
-/// `(tile, candidate, match)` table). Gated behind `water_generated`: Water
+/// `(tile, candidate, match)` table). Gated behind `Water_Generated`: Water
 /// owns the tree, and the default build compiles without it.
-#[cfg(feature = "water_generated")]
+#[cfg(feature = "Water_Generated")]
 pub mod Generated {
 	include!("../Generated/Module.rs");
 
@@ -117,6 +121,23 @@ pub mod Generated {
 	/// (`Configuration/Generated/Matrix.rs`).
 	pub mod Matrix {
 		include!("../Generated/Matrix.rs");
+	}
+}
+
+/// Authored override tree (`Configuration/Override/`): each `<Surface>.rs`
+/// replaces the Water-generated file for that surface without touching
+/// `Configuration/Generated/` or `Configuration/Source/`. `Module.rs` is the
+/// generated-style module index and `Matrix.rs` the override tile table
+/// `(tile, candidate, match)`. Gated behind `Water_Override` (which implies
+/// `Water_Generated`); with the feature off the tree is not compiled and
+/// lookup falls from manual Source straight to Generated.
+#[cfg(feature = "Water_Override")]
+pub mod Override {
+	include!("../Override/Module.rs");
+
+	/// Override tile table (`Configuration/Override/Matrix.rs`).
+	pub mod Matrix {
+		include!("../Override/Matrix.rs");
 	}
 }
 
