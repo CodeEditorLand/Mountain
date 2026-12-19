@@ -1,21 +1,21 @@
-//! # Mountain::IPC::WindServiceAdapters: Mountain → Wind bridge
+//! # Mountain::IPC::WindServiceAdapters: Mountain -> Wind service bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Takes Mountain's sandbox config and runtime providers and exposes them in
-//! Wind's expected shape (`WindDesktopConfiguration`, `WindFileService`,
-//! `WindStorageService`, `WindConfigurationService`, `WindEnvironmentService`);
-//! the `WindServiceAdapter` factory holds the runtime handle and produces
-//! per-domain wrappers on demand. Siblings: `FileToDiff`,
-//! `FileToOpenOrCreate`, `FilesToWait`, `Logger`,
-//! `MountainSandboxConfiguration`, `OSInfo` and `Profiles`.
+//! - `MUST` expose Mountain's sandbox configuration and runtime providers in
+//!   Wind's service shapes; each child owns one adapter or data DTO.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   adapter.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own each adapter.
+//! - `FileToDiff`, `FileToOpenOrCreate`, `FilesToWait`, `Logger`,
+//!   `MountainSandboxConfiguration`, `OSInfo`, `Profiles`,
+//!   `WindConfigurationService`, `WindDesktopConfiguration`,
+//!   `WindEnvironmentService`, `WindFileService`, `WindServiceAdapter` and
+//!   `WindStorageService` are the complete child set.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod FileToDiff;
 

@@ -1,18 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OnDidChangeMaximizeState
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OnDidChangeMaximizeState: maximize bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:onDidChangeMaximizeState`: bridge where Cocoon
-//! notifies Mountain of maximize-state changes; forwards the payload to Sky as
-//! `sky://window/maximize-changed`.
+//! - `Fn(ApplicationHandle: &AppHandle, Arguments: &[Value]) -> Result<Value,
+//!   String>`: emits `sky://window/maximize-changed` with argument 0 as the
+//!   payload (`null` when absent) and returns `null`.
+//! - `MUST` forward the payload unchanged (mechanism: cloned argument passed
+//!   directly to `emit`).
+//! - Refuses an emission failure when ... ignored, returning `null` (mechanism:
+//!   `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `null` returned.
+//! - Does not validate the payload shape.
+//! - Does not confirm any listener received the event; always `null` and never
+//!   `Err`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
+/// Forwards the maximize-state payload to `sky://window/maximize-changed`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

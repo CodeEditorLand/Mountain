@@ -1,20 +1,36 @@
-//! # Mountain::IPC::WindAdvancedSync::ApplyDocumentChange
+//! # Mountain::IPC::WindAdvancedSync::ApplyDocumentChange: apply one queued
+//! document change
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Applies one document change after conflict checking (`check_for_conflicts`),
-//! marks it `applied` in the pending-changes map and logs the operation
-//! duration; `Update`/`Insert`/`Delete` arms are currently placeholders.
+//! - `Fn(Sync:&WindAdvancedSync, change:DocumentChange) -> Result<(), String>`:
+//!   asks `CheckForConflicts` about `change`, marks the matching entry in
+//!   `pending_changes[change.document_id]` as `applied` when its `change_id` is
+//!   found, and logs the elapsed time.
+//! - `MUST` refuse a change that `CheckForConflicts` rejects (mechanism:
+//!   `Result`).
+//! - Refuses a conflict with `"Conflict detected: <cause>"` (mechanism:
+//!   `Result` via `match` on `CheckForConflicts`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A conflict: `"Conflict detected: …"`; unsupported change types: logged.
+//! - Does not modify document content: the `Update`, `Insert` and `Delete` arms
+//!   are empty and `Move`/`Other` are only logged as unsupported.
+//! - Returns `Ok(())` when `pending_changes` has no entry for the document or
+//!   the change id, so a change can be reported applied without being marked.
+//! - Recovers a poisoned `document_sync` lock by taking the inner guard
+//!   (`Locked`).
 
 use crate::{
 	IPC::WindAdvancedSync::{ChangeType, DocumentChange, WindAdvancedSync},
 	dev_log,
 };
 
+/// Checks `change` for conflicts, marks it applied and logs its duration.
+///
+/// # Errors
+/// Returns `"Conflict detected: <cause>"` when `CheckForConflicts` rejects the
+/// change.
 pub(crate) async fn Fn(
 	Sync:&WindAdvancedSync,
 
@@ -22,7 +38,6 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
-	// CONFLICT RESOLUTION: Microsoft-inspired conflict handling
 	let change_start = std::time::Instant::now();
 
 	// Check for conflicts before applying changes
@@ -36,7 +51,7 @@ pub(crate) async fn Fn(
 		Ok(_) => {},
 	}
 
-	// Apply change via Mountain IPC instead of mock file system
+	// No content is applied yet: these arms are placeholders.
 	match change.change_type {
 		ChangeType::Update => {},
 
@@ -70,7 +85,7 @@ pub(crate) async fn Fn(
 		None => {},
 	}
 
-	// PERFORMANCE TRACKING: Microsoft-inspired operation metrics
+	// Time the change for the log line below.
 	let change_duration = change_start.elapsed();
 
 	dev_log!(

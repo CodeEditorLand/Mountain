@@ -1,13 +1,20 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileWrite
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:write` (UTF-8 content) through the run time's
-//! `FileSystemWriter` trait; not currently wired into dispatch.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: writes the UTF-8 bytes
+//!   of `Arguments[1]` to `Arguments[0]` via `Writer::WriteFile(path, bytes,
+//!   true, true)` and returns `null`.
+//! - `MUST` create and overwrite: both flags are `true` (mechanism:
+//!   `Writer::WriteFile` arguments).
+//! - Refuses a missing or non-string path or content and write failures with
+//!   `"Failed to write file: <error>"` (mechanism: `ok_or`/`map_err` on
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string path or content, or write failures: error strings.
+//! - Not routed by `DispatchMatch` today.
+//! - Content must be a JSON string; no VSBuffer forms are accepted.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -20,6 +27,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Writes `Arguments[1]` to `Arguments[0]` through the run time's `Writer`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when a path or content argument is missing or not a
+/// JSON string, or when `Writer::WriteFile` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

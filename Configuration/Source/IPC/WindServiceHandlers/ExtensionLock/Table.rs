@@ -1,20 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Table
+//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Table: process-wide
+//! extension-lock table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Process-wide extension-lock table: one `ExtensionState` per extension id
-//! holding the granted request id (`Held`) and the FIFO queue of waiting
-//! requests (`Waiters`), each waiter carrying the oneshot sender that grants
-//! it. `Map` owns the table, `GrantNext` hands a freed lock to the first
-//! waiter whose receiver is still alive, and `DropState` removes an extension's
-//! entry once nothing holds or waits for it.
+//! - `Map() -> &'static Mutex<HashMap<String, ExtensionState>>`: returns the
+//!   process-wide table, creating it on first call.
+//! - `GrantNext(State:&mut ExtensionState)`: pops waiters until one receives
+//!   the wake-up, sets `Held` to that waiter's `RequestID` and returns; with no
+//!   live waiter it clears `Held`.
+//! - `DropState(Entries:&mut HashMap<String, ExtensionState>,
+//!   ExtensionID:&str)`: removes `ExtensionID`'s entry when `Held` is `None`
+//!   and `Waiters` is empty.
+//! - `MUST NOT` grant a waiter whose receiver was dropped (mechanism: `match`
+//!   on `Sender::send`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A duplicate grant: `GrantNext` runs only after the previous holder
-//!   released (or was cancelled), and sets `Held` to the one waiter it woke.
-//! - A dead waiter: a sender whose receiver was dropped is skipped, not
-//!   granted.
+//! - The table is in-process only: locks do not survive a restart and are not
+//!   visible to another process.
+//! - `GrantNext` does not check that the extension id exists and leaves `Held`
+//!   as `None` when every waiter was cancelled.
+//! - `DropState` only removes the entry it is called for; it never scans.
+//!
+//! Cohesive mechanism: `Waiter`, `ExtensionState`, `Map`, `GrantNext` and
+//! `DropState` share the process-wide `Table`; splitting would separate the
+//! lock state from its grant helper.
 
 use std::{
 	collections::{HashMap, VecDeque},
@@ -43,6 +53,7 @@ pub struct ExtensionState {
 	pub Waiters:VecDeque<Waiter>,
 }
 
+/// Backing storage for `Map`, initialised on first use.
 static Table:OnceLock<Mutex<HashMap<String, ExtensionState>>> = OnceLock::new();
 
 /// The process-wide lock table.

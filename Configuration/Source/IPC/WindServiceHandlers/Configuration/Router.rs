@@ -1,15 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Router
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Router: config dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration command router: `configuration:get`/`:getValue`/`:lookup`,
-//! `:update`/`:updateValue` (broadcasts `sky://configuration/changed`),
-//! `:onDidChange` (ack null), `:inspect` (per-scope result, merged fallback),
-//! `environment:get` and `workbench:getConfiguration`.
+//! - `route(RunTime:Arc<ApplicationRunTime>,
+//!   ApplicationHandle:tauri::AppHandle, command:&str, Arguments:Vec<Value>) ->
+//!   Option<Result<Value, String>>`: dispatches the
+//!   `configuration:get`/`:getValue`/`:lookup`, `:update`/`:updateValue`,
+//!   `:onDidChange`, `:inspect`, `environment:get` and
+//!   `workbench:getConfiguration` commands.
+//! - `MUST` emit `sky://configuration/changed` after a successful
+//!   `configuration:update`/`:updateValue` (mechanism: `if result.is_ok()` with
+//!   the emit error ignored).
+//! - `MUST` acknowledge `configuration:onDidChange` with `Value::Null`.
+//! - Refuses any other command with `None` (mechanism: `match` `_` arm).
+//! - Refuses `configuration:inspect` provider errors by returning an all-null
+//!   scope object (mechanism: `match` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: `None`; inspect errors: all-null scope object.
+//! - Does not report `sky://configuration/changed` emit failures.
+//! - On `inspect` with no per-scope result, falls back to the merged
+//!   `configuration:get` value and returns `Null` when that lookup fails.
+//! - Does not verify the shape of the arguments before delegating.
 
 use std::sync::Arc;
 
@@ -36,6 +48,7 @@ use crate::{
 };
 
 /// Routes configuration, environment, and workbench-configuration commands.
+///
 /// Returns `Some(result)` for handled commands, `None` otherwise.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
@@ -116,8 +129,9 @@ pub(crate) async fn route(
 				},
 
 				Ok(None) => {
-					// Key not found in any scope - fall back to merged value
-					// so the Settings UI gets `undefined` rather than crashing.
+					// Key not found in any scope - fall back to the merged
+					// value (or Null when that lookup fails) so the Settings
+					// UI still gets a scope object.
 					let Fallback =
 						ConfigurationGet(RunTime.clone(), Arguments.clone())
 							.await

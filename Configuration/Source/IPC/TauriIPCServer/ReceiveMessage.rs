@@ -1,19 +1,43 @@
-//! # Mountain::IPC::TauriIPCServer::ReceiveMessage
+//! # Mountain::IPC::TauriIPCServer::ReceiveMessage: envelope entry point for
+//! Wind IPC messages
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `mountain_ipc_receive_message`: handles envelope-level cancellation
-//! (keyed by the existing correlation id, scoped by channel, with bounded
-//! cancel/settle tombstone registries of 4096 and duplicate/late-cancel
-//! suppression), validates permissions, dispatches through
-//! `TauriIPCServer::IncomingMessage`, records settled tombstones and
-//! performance metrics.
+//! - `Fn(app_handle:tauri::AppHandle, Message:TauriIPCMessage) -> Result<(),
+//!   String>`: handles a `Cancel` envelope (`Kind: "Cancel"` or `Type:
+//!   "cancel"`) by keying the request's correlation id under `(channel,
+//!   correlation id)`, consuming the in-flight handler through
+//!   `IPC::Cancellation::Consume` and emitting a `Cancelled: true` completion;
+//!   every other envelope is permission-checked and dispatched through
+//!   `TauriIPCServer::IncomingMessage`.
+//! - `MUST` reuse the request's own correlation id (`CorrelationId`,
+//!   `correlationId` or `correlation_id`) instead of minting a parallel one
+//!   (mechanism: `CorrelationIDOf`).
+//! - `MUST NOT` emit a second completion for a duplicate cancel or any
+//!   completion for a cancel whose key was already settled (mechanism:
+//!   `cancel_registry` and `settled_registry` set lookups).
+//! - `MUST` keep each tombstone registry at or below `RegistryLimit` entries by
+//!   clearing it with a warning on overflow (mechanism: `BoundRegistry`).
+//! - `MUST` drop a stale cancel tombstone and record a settled tombstone for a
+//!   correlated envelope that was dispatched (mechanism: `Guard.remove` and
+//!   `Guard.insert`).
+//! - Refuses a missing `TauriIPCServer` in app state with `"IPC Server not
+//!   found in application state"`, and a denied permission with `"Permission
+//!   denied: <cause>"` after logging a `PermissionDenied` event (mechanism:
+//!   `match` on `try_state` and `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing server: `"IPC Server not found in application state"`; denied
-//!   permissions: logged as a security event and returned as `"Permission
-//!   denied: …"`; poisoned registries degrade to `Ok(())`.
+//! - Degrades to `Ok(())` instead of an error for a poisoned cancel or settled
+//!   registry, a cancel without a correlation id and a cancel on a blank
+//!   channel.
+//! - A registry cleared at `RegistryLimit` forgets earlier tombstones, so
+//!   duplicate and late cancels are not suppressed until new ones are stored.
+//! - A failed cancel-completion emit is logged, not returned.
+//!
+//! Implementation detail: `RegistryLimit`, `RegistryKey`, `BoundRegistry`,
+//! `IsCancelMessage` and `CorrelationIDOf` are private helpers used only by
+//! `Fn`.
 
 use std::collections::HashSet;
 
@@ -27,19 +51,19 @@ use super::{
 };
 use crate::dev_log;
 
-/// D27: hard ceiling on the per-server cancel/settle tombstones. The two
-/// removal sites (settle and cancel-consumption) keep the working set small;
-/// this cap guarantees the sets never grow without bound even when ids are
-/// never reused. On overflow the registry is cleared with a warning, so
-/// duplicate detection degrades instead of the IPC server.
+/// Hard ceiling on the per-server cancel/settle tombstones. The two removal
+/// sites (settle and cancel-consumption) keep the working set small; this cap
+/// guarantees the sets never grow without bound even when ids are never
+/// reused. On overflow the registry is cleared with a warning, so duplicate
+/// detection degrades instead of the IPC server.
 const RegistryLimit:usize = 4096;
 
-/// D27: scope key for the cancel/settle registry. The message channel is the
+/// Scope key for the cancel/settle registry. The message channel is the
 /// per-session discriminator present on every envelope; pairing it with the
-/// caller-supplied correlation id means two sessions that reuse the same id can
-/// no longer see each other's tombstones. A blank channel cannot be scoped:
-/// warn and return `None` so the caller degrades rather than poisoning a
-/// shared entry.
+/// caller-supplied correlation id means two sessions that reuse the same id
+/// can no longer see each other's tombstones. A blank channel cannot be
+/// scoped: warn and return `None` so the caller degrades rather than poisoning
+/// a shared entry.
 fn RegistryKey(Channel:&str, ID:&str) -> Option<(String, String)> {
 	if Channel.trim().is_empty() {
 		dev_log!(
@@ -54,9 +78,9 @@ fn RegistryKey(Channel:&str, ID:&str) -> Option<(String, String)> {
 	Some((Channel.to_string(), ID.to_string()))
 }
 
-/// D27: warn and clear a registry that reached `RegistryLimit` so it stays
-/// bounded. Late/duplicate-cancel detection degrades for a single window; the
-/// IPC server itself never panics.
+/// Warn and clear a registry that reached `RegistryLimit` so it stays bounded.
+/// Late/duplicate-cancel detection degrades for a single window; the IPC
+/// server itself never panics.
 fn BoundRegistry(Name:&str, Guard:&mut HashSet<(String, String)>) {
 	if Guard.len() >= RegistryLimit {
 		dev_log!(
@@ -92,6 +116,13 @@ fn CorrelationIDOf(Message:&TauriIPCMessage) -> Option<String> {
 	)
 }
 
+/// Handles one envelope from Wind: a cancel envelope is answered here, any
+/// other envelope is permission-checked and dispatched.
+///
+/// # Errors
+/// Returns `"IPC Server not found in application state"` when the server is
+/// absent, `"Permission denied: <cause>"` when permission validation fails, or
+/// the result of `TauriIPCServer::IncomingMessage`.
 pub(crate) async fn Fn(
 	app_handle:tauri::AppHandle,
 
@@ -124,7 +155,7 @@ pub(crate) async fn Fn(
 					},
 				};
 
-				// D27: scope key = (channel, correlation id). A blank channel
+				// Scope key = (channel, correlation id). A blank channel
 				// yields None: skip the registry checks but still emit the
 				// completion so the caller cannot hang (graceful degradation).
 				let Key = RegistryKey(&Message.channel, &ID);
@@ -281,7 +312,7 @@ pub(crate) async fn Fn(
 				return Ok(());
 			}
 
-			// Advanced security: Validate permissions before processing
+			// Validate permissions before dispatching.
 			match ipc_server.ValidateMessagePermissions(&Message).await {
 				Err(e) => {
 					dev_log!(
@@ -292,7 +323,6 @@ pub(crate) async fn Fn(
 						e
 					);
 
-					// Log security event
 					ipc_server
 						.LogSecurityEvent(SecurityEvent {
 							details:Some(format!("Permission denied: {}", e)),
@@ -312,7 +342,7 @@ pub(crate) async fn Fn(
 				Ok(_) => {},
 			}
 
-			// Advanced monitoring: Track Message processing time
+			// Time the dispatch for RecordPerformanceMetrics.
 			let start_time = std::time::Instant::now();
 
 			// Read the correlation id and channel before the message moves
@@ -324,7 +354,7 @@ pub(crate) async fn Fn(
 
 			let result = ipc_server.IncomingMessage(Message).await;
 
-			// D27: mark this (channel, correlation id) as settled on the owning
+			// Mark this (channel, correlation id) as settled on the owning
 			// server, and clear any stale cancel tombstone for the same key so
 			// a caller reusing an id within the channel is not suppressed by a
 			// prior cancel.
@@ -383,7 +413,6 @@ pub(crate) async fn Fn(
 
 			let duration = start_time.elapsed();
 
-			// Record performance metrics
 			ipc_server
 				.RecordPerformanceMetrics(Channel, duration, result.is_ok())
 				.await;

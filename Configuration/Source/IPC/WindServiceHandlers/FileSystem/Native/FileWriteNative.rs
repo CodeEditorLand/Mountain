@@ -1,16 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteNative
+//! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteNative: write a file and notify Cocoon
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:write`/`file:writeFile`: accepts a string body or a
-//! `{buffer: number[] | base64}` VSBuffer, creates the parent directory
-//! best-effort, writes the file, fires `$acceptModelSaved` to Cocoon and
-//! returns the encoded metadata (`mtime`/size) so the provider cache updates.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire methods
+//!   `file:write` / `file:writeFile`; accepts a string body or a `{buffer:
+//!   number[] | base64}` VSBuffer, creates the parent directory best-effort,
+//!   writes the file, spawns `$acceptModelSaved` to `cocoon-main`, and returns
+//!   the encoded metadata (`mtime`/size) from the post-write stat.
+//! - `MUST` return metadata for the written path so the provider cache updates
+//!   instead of reporting a stale etag.
+//! - Refuses a missing path or content, an unsupported buffer shape, a write
+//!   failure and a post-write stat failure with error strings (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path/content, unsupported buffer format, write failures and
-//!   post-write stat failures: error strings.
+//! - Parent-directory creation is best-effort: `create_dir_all` errors are
+//!   ignored and the subsequent write reports the failure.
+//! - The `$acceptModelSaved` notification is spawned; its failures are logged,
+//!   not returned.
+//! - The base64 branch falls back to raw UTF-8 bytes when decoding fails.
+//! - The numeric first-argument `file:write` form is dispatched to
+//!   `FileWriteFd` before this handler.
 
 use serde_json::{Value, json};
 
@@ -19,6 +30,13 @@ use crate::{
 	dev_log,
 };
 
+/// Writes the file described by `<Arguments>` and returns its encoded
+/// metadata.
+///
+/// # Errors
+///
+/// Returns an error string when the path or content is missing, the buffer
+/// format is unsupported, the write fails, or the post-write stat fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let ResourceArg = Arguments.get(0).ok_or("Missing file path")?;
 
@@ -113,9 +131,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		ElapsedMs
 	);
 
-	// T1.4 - notify Cocoon that the model on disk now matches the editor
-	// buffer so `onDidSaveTextDocument` fires for subscribed extensions.
-	// Build a file:// URI from `external` (preferred) or the path string.
+	// Notify Cocoon that the model on disk now matches the editor buffer so
+	// `onDidSaveTextDocument` fires for subscribed extensions. Build a file://
+	// URI from `external` (preferred) or the path string.
 	let FileURI = ExternalURI.unwrap_or_else(|| format!("file://{}", Path));
 
 	tokio::spawn(async move {

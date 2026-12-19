@@ -1,23 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption: secret encryption
+//! # Mountain::IPC::WindServiceHandlers::Encryption: secret encryption handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Encryption handlers for VS Code's `IEncryptionService` channel:
-//! `encryption:encrypt` and `encryption:decrypt` store and retrieve secrets
-//! (extension secrets, auth tokens, GitHub Copilot key) using AES-256-GCM via
-//! `ring`, with a 256-bit key derived once per process from the machine's
-//! hardware UUID (macOS `IOPlatformExpertDevice` / Linux `/etc/machine-id` /
-//! Windows `MachineGuid`); it declares `Decrypt`, `Encrypt` and `Key`.
+//! - `MUST` declare `Decrypt`, `Encrypt` and `Key` for the `encryption:encrypt`
+//!   and `encryption:decrypt` wire methods backed by AES-256-GCM via `ring`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Cross-machine decryption: ciphertext is stable across restarts on the same
-//!   machine but unreadable without the original key.
+//! - Nothing at this level: declaration file; `Decrypt`, `Encrypt` and `Key`
+//!   own the handlers and key derivation.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// `encryption:decrypt` - open an AES-256-GCM blob.
 pub mod Decrypt;
 
+/// `encryption:encrypt` - seal a string with AES-256-GCM.
 pub mod Encrypt;
 
+/// Machine-stable 256-bit key derivation and cache.
 pub mod Key;

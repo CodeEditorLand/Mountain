@@ -1,17 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouterOff
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouterOff: refuse document commands without the capability
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Model + textFile command router when `DocumentService` is compiled out: the
-//! handlers live behind `#[Rail::when("Capability/DocumentService")]`, so
-//! this fallback refuses each document command by name instead of letting it
-//! disappear into a silent `Ok(Value::Null)`.
+//! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
+//!   Option<Result<Value, String>>`: refuses `textFile:read`, `textFile:write`,
+//!   `model:open`, `model:close`, `model:get`, `model:getAll`,
+//!   `model:updateContent` and `text:open` with `"capability `DocumentService`
+//!   is not compiled in this build"`.
+//! - Refuses those commands with an `Err` instead of returning `Ok(null)`
+//!   (mechanism: `match` returning `Some(Err(...))`).
+//! - Refuses any other command with `None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `textFile:read`, `textFile:write`, `model:open`, `model:close`,
-//!   `model:get`, `model:getAll`, `model:updateContent` and `text:open`: error
-//!   naming the missing capability.
+//! - `textFile:save` and `workspace:openTextDocument` are not refused here and
+//!   fall through to `None`.
+//!
+//! Because: failing loudly keeps a missing capability visible instead of
+//! letting the command disappear into a silent `Ok(Value::Null)`.
 
 use std::sync::Arc;
 

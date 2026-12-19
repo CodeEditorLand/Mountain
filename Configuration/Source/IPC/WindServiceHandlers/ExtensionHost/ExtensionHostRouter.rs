@@ -1,15 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::ExtensionHostRouter
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::ExtensionHostRouter: extension-host command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension-host command router: `extensionHostStarter:{createExtensionHost,
-//! start,kill,getExitInfo,waitForExit}`, `cocoon:extensionHostMessage`,
-//! `extensionhostdebugservice:{reload,close,attachSession,terminateSession}`;
-//! attach registers a debug session if absent, terminate unregisters it.
+//! - `route(RunTime, ApplicationHandle, command, Arguments) ->
+//!   Option<Result<Value, String>>`: dispatches
+//!   `extensionHostStarter:{createExtensionHost,start,kill,getExitInfo,
+//!   waitForExit}`, `cocoon:extensionHostMessage` and
+//!   `extensionhostdebugservice:{reload,close,attachSession,terminateSession}`.
+//! - `attachSession` registers a debug session with the given id when absent;
+//!   `terminateSession` unregisters it; both ignore empty session ids.
+//! - `MUST` acknowledge the extension-development debug commands (`attach`,
+//!   `terminate`, `attachToCurrentWindowRenderer`,
+//!   `openExtensionDevelopmentHostWindow`) with `null`.
+//! - Refuses any other command with `None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`; empty session ids: ignored.
+//! - `attachSession` records debug type `"unknown"` and no PID or stdin.
+//! - Does not validate the port argument.
 
 use std::sync::Arc;
 
@@ -33,8 +41,8 @@ use crate::{
 	dev_log,
 };
 
-/// Routes extension host commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes extension host commands, returning `Some(result)` for handled
+/// commands and `None` otherwise.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 

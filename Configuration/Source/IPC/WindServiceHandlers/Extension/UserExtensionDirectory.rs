@@ -1,21 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::UserExtensionDirectory
+//! # Mountain::IPC::WindServiceHandlers::Extension::UserExtensionDirectory: user extension install directory
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! User-scope install destination for VSIX unpacks, matching the user-scope
-//! scan path in `Binary/Extension/ScanPathConfigure.rs` so installed extensions
-//! are discovered on next boot without a sync step. Resolution honours Atom V1
-//! `Lodge`: `$Lodge` (with `~/` expanded against `$HOME`), then
-//! `$HOME/.fiddee/extensions` via `Utilities::FiddeeRoot`, then `./extensions`.
+//! - `Fn() -> PathBuf`: resolves the user-scope extension install directory:
+//!   `$Lodge` (expanding a leading `~/` against `$HOME`) when set, otherwise
+//!   `Utilities::FiddeeRoot()/extensions` (`$HOME/.fcd/extensions`).
+//! - `MUST` always return a path, falling back to a relative `.fcd/extensions`
+//!   when no home directory is available.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it always yields a path.
+//! - Does not create the directory or check that it exists.
+//! - If `$Lodge` starts with `~/` and no home directory is found, the raw value
+//!   is returned unexpanded.
+//! - Does not validate `$Lodge`; an empty value returns an empty path.
 
 use std::path::PathBuf;
 
 use crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn as FiddeeRoot;
 
+/// Returns the user-scope extension install directory.
 pub fn Fn() -> PathBuf {
 	match std::env::var("Lodge") {
 		Ok(Override) => {

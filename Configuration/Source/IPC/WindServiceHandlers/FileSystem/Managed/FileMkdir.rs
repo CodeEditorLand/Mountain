@@ -1,13 +1,18 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileMkdir
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:mkdir` through the run time's `Writer` trait;
-//! recursive by default (`Arguments[1]` honoured when supplied as bool).
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: creates `Arguments[0]`
+//!   via `Writer::CreateDirectory(path, recursive)` and returns `null`.
+//! - `Recursive` defaults to `true` when `Arguments[1]` is absent or not a bool
+//!   (mechanism: `and_then(as_bool).unwrap_or(true)`).
+//! - Refuses a missing or non-string path and create failures with `"Failed to
+//!   create directory: <error>"` (mechanism: `ok_or`/`map_err` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string path or create failures: returned as error strings.
+//! - Not routed by `DispatchMatch` today.
+//! - A non-bool second argument silently falls back to recursive.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -20,6 +25,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Creates `Arguments[0]` through the run time's `Writer`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or not a JSON
+/// string, or when `Writer::CreateDirectory` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

@@ -1,14 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelClose
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelClose: close an open text model
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `model:close`: drops the entry from
-//! `ApplicationState.Feature.Documents`; idempotent for already-closed URIs.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `model:close`; removes the URI entry from
+//!   `ApplicationState.Feature.Documents` and returns `null`.
+//! - `MUST` be idempotent for a URI that is already closed (mechanism: document
+//!   map `Remove`).
+//! - Refuses a missing or non-string URI by returning `"model:close requires
+//!   uri"` (mechanism: `Option`/`ok_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: returns the error `"model:close requires
-//!   uri"`.
+//! - Does not check whether the URI was open before removing it and does not
+//!   notify Cocoon.
 
 use std::sync::Arc;
 
@@ -16,6 +21,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Closes one text model by removing its URI from the document registry.
+///
+/// # Errors
+///
+/// Returns `model:close requires uri` when the first argument is missing or
+/// not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

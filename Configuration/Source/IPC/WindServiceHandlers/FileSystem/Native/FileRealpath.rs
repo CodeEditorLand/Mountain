@@ -1,15 +1,16 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileRealpath
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:realpath`: canonicalizes the path and emits a VS Code
-//! `URIComponents` (`$mid: 1`) so the renderer reviver promotes it to a real
-//! `URI` with `.fsPath`/`.with`.
+//! - `Fn(Arguments) -> Result<Value, String>`: canonicalizes `Arguments[0]` and
+//!   returns a VS Code `URIComponents` (`$mid: 1`).
+//! - Refuses a missing path (`"Missing path"`) and canonicalization failures as
+//!   `Err(String)` (mechanism: `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Canonicalization failures and a missing path argument: returned as error
-//!   strings.
+//! - Requires the path to exist; canonicalization resolves symlinks.
+//! - The URI encoding belongs to `URIComponents::FromFilePath`.
 
 use serde_json::Value;
 
@@ -18,6 +19,12 @@ use crate::IPC::{
 	WindServiceHandlers::Utilities::PathExtraction::Fn as extract_path_from_arg,
 };
 
+/// Canonicalizes a path and returns it as a URI component object.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or
+/// canonicalization fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path = extract_path_from_arg(Arguments.get(0).ok_or("Missing path")?)?;
 

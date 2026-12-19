@@ -1,16 +1,36 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::InstallShellCommand
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::InstallShellCommand: CLI symlink install
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:installShellCommand`: symlinks `/usr/local/bin/land`
-//! to the running executable (removing a stale link first), mirroring VS Code's
-//! "Install 'code' command in PATH"; on macOS `PermissionDenied` retries via
-//! `osascript` with administrator privileges (paths via env, shell-quoted).
-//! `CLIName` and `SymlinkDirectory` live here because `Fn` alone reads them.
+//! - `Fn(_Arguments: Vec<Value>) -> Result<Value, String>`: symlinks
+//!   `/usr/local/bin/land` to the running executable (removing any existing
+//!   file at the target first) and returns `true`; on macOS a
+//!   `PermissionDenied` symlink error retries through `osascript` with
+//!   administrator privileges using `SH_SRC`/`SH_DST` environment variables and
+//!   `quoted form of`.
+//! - `MUST` pass paths to AppleScript through environment variables, never
+//!   interpolated into script source.
+//! - `MUST NOT` treat a failed elevation as success.
+//! - Refuses `current_exe` failure when ... returns `Err` with
+//!   `"installShellCommand: cannot get exe path: ..."` (mechanism:
+//!   `map_err(...)?`).
+//! - Refuses a non-permission symlink failure when ... returns
+//!   `Err("installShellCommand: <error>")` (mechanism: `match` arm).
+//! - Refuses `PermissionDenied` when ... returns `Err("installShellCommand:
+//!   permission denied and elevation failed")` after the macOS elevation
+//!   attempt (mechanism: `match` arm and `Status::success`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Exe-path, symlink or elevation failures: formatted error strings.
+//! - `_Arguments` is ignored.
+//! - Uses `std::os::unix::fs::symlink` and `/usr/local/bin`, so it is
+//!   Unix-only.
+//! - Removes whatever exists at `/usr/local/bin/land` (including a regular
+//!   file) before linking and does not verify the new link resolves.
+//! - Always returns `true` or `Err`, never `false`.
+//!
+//! Implementation detail: `CLIName` and `SymlinkDirectory` are constants used
+//! only by `Fn`.
 
 use std::path::PathBuf;
 
@@ -18,10 +38,18 @@ use serde_json::Value;
 
 use crate::dev_log;
 
+/// Installed command name (`land`).
 const CLIName:&str = "land";
 
+/// Directory the command symlink is written into (`/usr/local/bin`).
 const SymlinkDirectory:&str = "/usr/local/bin";
 
+/// Installs the `/usr/local/bin/land` symlink, elevating on macOS if needed.
+///
+/// # Errors
+///
+/// Returns `Err` when the executable path cannot be resolved, the symlink
+/// fails for a non-permission reason, or the macOS elevation attempt fails.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	let ExePath = std::env::current_exe().map_err(|E| {
 		format!("installShellCommand: cannot get exe path: {E}")

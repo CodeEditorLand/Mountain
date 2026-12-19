@@ -1,18 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsFullscreen
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsFullscreen: main-window fullscreen query
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:isFullscreen`: returns whether the `main` webview
-//! window is fullscreen; a missing window returns `false` because this is a
-//! read-only probe and should not error.
+//! - `Fn(ApplicationHandle: AppHandle) -> Result<Value, String>`: returns
+//!   whether the `main` webview window is fullscreen.
+//! - Refuses a missing `main` window or an `is_fullscreen` error when ...
+//!   returns `false` (mechanism: `match` arm and `unwrap_or(false)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: window lookup failures yield `false`.
+//! - Cannot distinguish a missing window from a non-fullscreen window.
+//! - Read-only probe; always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+/// Reports whether the main window is fullscreen, `false` when unavailable.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	let Window = ApplicationHandle.get_webview_window("main");
 

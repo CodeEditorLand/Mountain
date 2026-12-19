@@ -1,17 +1,20 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileStatNative
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:stat`: returns VS Code's `IStat` shape via
-//! `metadata_to_istat` using `symlink_metadata` (no symlink following, matching
-//! Electron); benign ENOENT probes are squelched via `IsBenignEnoent` +
-//! `DebugOnce`.
+//! - `Fn(Arguments) -> Result<Value, String>`: stats `Arguments[0]` with
+//!   `tokio::fs::symlink_metadata` and returns VS Code's `IStat` shape.
+//! - `MUST NOT` follow symlinks (mechanism: `symlink_metadata`).
+//! - Refuses a missing path (`"Missing file path"`), not-found as `"stat:
+//!   <error> resource not found (path: <path>)"`, and other stat failures as
+//!   `"Failed to stat file: <error> (path: <path>)"` (mechanism:
+//!   `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path: `"Missing file path"`; not-found and other stat failures:
-//!   distinct formatted errors ("resource not found" suffix for the
-//!   classifier).
+//! - Benign ENOENT logging is deduplicated per path (`DebugOnce`); the error is
+//!   still returned on every call.
+//! - Metadata shape belongs to `MetadataEncoding`.
 
 use serde_json::Value;
 
@@ -26,6 +29,11 @@ use crate::{
 	dev_log,
 };
 
+/// Stats a path without following symlinks and returns VS Code `IStat`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or the stat fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;

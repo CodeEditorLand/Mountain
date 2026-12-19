@@ -1,15 +1,17 @@
-//! # Mountain::IPC::URIComponents::MID_URI: URI marshalling constant
+//! # Mountain::IPC::URIComponents::MID_URI: `MarshalledID.URI` value
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `MarshalledID.URI` constant from VS Code's
-//! `src/vs/base/common/marshallingIDs.ts`; the renderer's URI reviver
-//! (`_transformIncomingURIs` in `uriIpc.ts`) keys off this exact value to
-//! decide whether to call `URI.revive()`.
+//! - `Value: u64 = 1`: the `MarshalledID.URI` constant from VS Code's
+//!   `src/vs/base/common/marshallingIDs.ts`, written as `$mid` by
+//!   `StampMidURI`.
+//! - `MUST` stay `1` while the renderer's reviver (`_transformIncomingURIs` in
+//!   `uriIpc.ts`) keys off this exact value (mechanism: wire contract).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: must move in lockstep if VS Code renumbers the enum
-//!   (wire contract).
+//! - Does not track VS Code's enum; a renumbering upstream requires editing
+//!   this constant.
 
+/// The `$mid` tag value the renderer revives as a URI.
 pub const Value:u64 = 1;

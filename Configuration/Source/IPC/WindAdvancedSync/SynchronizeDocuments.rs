@@ -1,14 +1,22 @@
-//! # Mountain::IPC::WindAdvancedSync::SynchronizeDocuments
+//! # Mountain::IPC::WindAdvancedSync::SynchronizeDocuments: document-sync loop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Document-sync loop with a circuit breaker: applies pending changes every
-//! 5 seconds, slows to 30 seconds after 3 consecutive failures and restores on
-//! success, updating sync status and logging per-cycle metrics.
+//! - `Fn(Sync:&WindAdvancedSync)`: loops on a 5 s interval, fetches pending
+//!   changes, applies each one, updates sync status, and logs per-cycle
+//!   success/error counts and duration.
+//! - `MUST` slow the interval to 30 s once three consecutive apply failures
+//!   accumulate and restore 5 s when a cycle applies at least one change.
+//! - Refuses per-change apply failures by logging them and counting them in
+//!   `error_count` (mechanism: `match` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: per-change failures are logged and counted.
+//! - Does not retry failed changes or terminate the loop.
+//! - Does not key the 30 s interval on failed cycles: the counter counts
+//!   consecutive failed changes, and any successful change resets it.
+//! - Does not persist or export the per-cycle metrics; they go to `dev_log!`
+//!   only.
 
 use std::time::Duration;
 
@@ -16,6 +24,11 @@ use tokio::time::interval;
 
 use crate::{IPC::WindAdvancedSync::WindAdvancedSync, dev_log};
 
+/// Runs the document-sync loop for `Sync` until the task is cancelled.
+///
+/// Each tick fetches pending changes, applies each change, and calls
+/// `UpdateSyncStatus`; three consecutive apply failures move the interval to
+/// 30 s, and any successful change restores 5 s.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let mut interval = interval(Duration::from_secs(5));
 
@@ -26,7 +39,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 
 		dev_log!("lifecycle", "Synchronizing documents");
 
-		// ERROR RECOVERY: Microsoft-inspired circuit breaker pattern
+		// Circuit breaker: slow the interval after repeated apply failures.
 		let sync_start = std::time::Instant::now();
 
 		let mut success_count = 0;
@@ -51,8 +64,8 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 						e
 					);
 
-					// ERROR HANDLING: Exponential backoff on consecutive
-					// failures
+					// Count consecutive failures; the breaker trips at
+					// three.
 					consecutive_failures += 1;
 
 					if consecutive_failures >= 3 {
@@ -85,7 +98,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		// Update sync status
 		Sync.UpdateSyncStatus().await;
 
-		// PERFORMANCE MONITORING: Microsoft-inspired metrics collection
+		// Per-cycle metrics for the dev log.
 		let sync_duration = sync_start.elapsed();
 
 		dev_log!(

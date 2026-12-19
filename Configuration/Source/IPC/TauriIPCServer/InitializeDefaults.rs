@@ -1,16 +1,22 @@
-//! # Mountain::IPC::TauriIPCServer::InitializeDefaults
+//! # Mountain::IPC::TauriIPCServer::InitializeDefaults: seed the default
+//! permission table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `PermissionManager::initialize_defaults`: seeds seven standard
-//! permissions (`file.read`, `file.write`, `config.read`, `config.update`,
-//! `storage.read`, `storage.write`, `system.external`) and the `user`,
-//! `developer` and `admin` roles.
+//! - `Fn(Manager:&PermissionManager)`: delegates to `Seed_Defaults`, inserting
+//!   the seven standard permissions (`file.read`, `file.write`, `config.read`,
+//!   `config.update`, `storage.read`, `storage.write`, `system.external`) and
+//!   the `user`, `developer` and `admin` roles.
+//! - `MUST NOT` overwrite an existing permission or role entry (mechanism:
+//!   `Seed_Defaults` discards the duplicate-insert result).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: duplicate inserts are ignored.
+//! - Returns nothing, so a failed insert cannot be reported.
+//! - Does not remove entries another caller added.
+//! - The wrapper is `async` but awaits nothing.
 
 use super::PermissionManager;
 
+/// Seeds the standard permissions and roles through `Seed_Defaults`.
 pub(crate) async fn Fn(Manager:&PermissionManager) { Manager.Seed_Defaults(); }

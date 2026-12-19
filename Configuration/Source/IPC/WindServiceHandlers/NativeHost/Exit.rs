@@ -1,20 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Exit
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Exit: nativeHost exit funnel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:exit`: exits with the explicit code from argument 0
-//! (default 0), reason `"IPCNativeHostExit"`; VS Code calls it from
-//! `NativeHostMainService.exit(code)`.
+//! - `Fn(ApplicationHandle: AppHandle, Arguments: Vec<Value>) -> Result<Value,
+//!   String>`: reads the exit code from argument 0 (`i64`, default `0`),
+//!   truncates it to `i32`, logs it and delegates to
+//!   `crate::Binary::Shutdown::Exit::Fn` with reason `"IPCNativeHostExit"`.
+//! - `MUST` delegate shutdown to `Binary::Shutdown::Exit::Fn` with the literal
+//!   reason `"IPCNativeHostExit"`.
+//! - Refuses a missing or non-integer argument 0 when ... defaults the code to
+//!   `0` (mechanism: `and_then(Value::as_i64).unwrap_or(0)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: delegates to `Binary::Shutdown::Exit::Fn`.
+//! - Does not validate the code range; the `i64` argument is truncated to
+//!   `i32`.
+//! - The delegate calls `App.exit` and `std::process::exit`, so the `Ok` return
+//!   is not reached in a live process.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::dev_log;
 
+/// Exits through the modelled shutdown funnel with the argument-0 exit code.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

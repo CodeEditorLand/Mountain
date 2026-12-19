@@ -1,21 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionGetManifest
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionGetManifest: `extensions:getManifest` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensions:getManifest`: reads the full manifest out of a VSIX
-//! archive on disk with no install side effects, for the "Install from VSIX"
-//! preview and the extension-details page; accepts a bare path string or a
-//! serialised URI object (`fsPath`/`path`).
+//! - `Fn(Args) -> Result<Value, String>`: reads the full manifest from the VSIX
+//!   at `Args[0]` (a path string or an object with `fsPath`/`path`) without
+//!   installing it.
+//! - Refuses a missing path with `"extensions:getManifest: missing VSIX path
+//!   argument"` and read failures with `"extensions:getManifest failed: ..."`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing path: `"extensions:getManifest: missing VSIX path argument"`;
-//!   read failures: `"extensions:getManifest failed: …"`.
+//! - Does not verify the archive or install anything.
 
 use serde_json::Value;
 
 use crate::dev_log;
 
+/// Reads the full manifest from the VSIX path named by `Args[0]`.
+///
+/// # Errors
+///
+/// Returns an error string when the path argument is missing or the manifest
+/// cannot be read.
 pub async fn Fn(Args:Vec<Value>) -> Result<Value, String> {
 	let VsixPath = match Args.first() {
 		Some(Value::String(Path)) => Path.clone(),

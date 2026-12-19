@@ -1,14 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Diagnostic
+//! # Mountain::IPC::WindServiceHandlers::Diagnostic: diagnostic wire handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Diagnostic wire handlers that need their own module: `BootMarks` (the
-//! webview performance-mark round-trip behind `diagnostic:getBootMarks`).
+//! - `MUST` declare `BootMarks`, the webview performance-mark round-trip behind
+//!   `diagnostic:getBootMarks`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `BootMarks` owns the
-//!   refusal rules.
+//! - Nothing at this level: declaration file; `BootMarks` owns the refusal
+//!   rules.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Webview performance-mark round-trip for `diagnostic:getBootMarks`.
 pub mod BootMarks;

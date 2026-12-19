@@ -1,14 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Lifecycle::Router
+//! # Mountain::IPC::WindServiceHandlers::Lifecycle::Router: dispatch lifecycle wire methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle command router: dispatches `lifecycle:getPhase`, `:whenPhase`,
-//! `:requestShutdown` and `:advancePhase`/`:setPhase` via
-//! `Connective::Lookup!`.
+//! - `route(RunTime, ApplicationHandle, command, Arguments) ->
+//!   Option<Result<Value, String>>`: dispatches `lifecycle:getPhase`,
+//!   `lifecycle:whenPhase`, `lifecycle:requestShutdown`,
+//!   `lifecycle:advancePhase` and `lifecycle:setPhase` via
+//!   `Connective::Lookup!`.
+//! - Refuses any other command by returning `None` so the caller's chain
+//!   continues (mechanism: macro `Fallback`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - `lifecycle:getPhase` is not logged; the other arms log the command.
+//! - Dispatch matches the exact wire string; there is no prefix or alias
+//!   matching.
 
 use std::sync::Arc;
 
@@ -27,8 +33,12 @@ use crate::{
 	dev_log,
 };
 
-/// Routes lifecycle commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes lifecycle commands, returning `Some(result)` for handled commands
+/// and `None` otherwise.
+///
+/// # Errors
+///
+/// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 

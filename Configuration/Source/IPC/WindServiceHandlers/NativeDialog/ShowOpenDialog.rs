@@ -1,16 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog
+//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog: open a native file or folder picker
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:showOpenDialog`: maps `properties`
-//! (`openDirectory`, `multiSelections`), `title`, `defaultPath` and `filters`
-//! onto the Tauri dialog plugin (filters applied for file pickers only) and
-//! returns `{canceled, filePaths}`.
+//! - `Fn(<ApplicationHandle>, <Args>) -> Result<Value, String>`: handles wire
+//!   method `nativeHost:showOpenDialog`; maps `properties` (`openDirectory`,
+//!   `multiSelections`), `title`, `defaultPath` and `filters` onto the Tauri
+//!   dialog plugin (filters applied only for file pickers) and returns `{
+//!   canceled, filePaths }`.
+//! - `MUST` treat an empty selection as `{ "canceled": true, "filePaths": [] }`
+//!   and a non-empty selection as `{ "canceled": false, "filePaths": [...] }`.
+//! - Refuses a join failure from the blocking dialog task by returning
+//!   `"showOpenDialog join error: ..."` (mechanism: `Result`/`Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Join errors: `"showOpenDialog join error: …"`; a cancelled picker returns
-//!   `{canceled: true, filePaths: []}`.
+//! - Honours only `openDirectory` and `multiSelections`; other VS Code dialog
+//!   properties are ignored.
+//! - Takes the last object argument as options and ignores any other arguments.
+//! - Does not validate `defaultPath`; an invalid directory is passed to the
+//!   dialog plugin.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;
@@ -20,6 +28,11 @@ use crate::{
 	dev_log,
 };
 
+/// Opens a native file or folder picker and returns the selection.
+///
+/// # Errors
+///
+/// Returns an error string when the blocking dialog task fails to join.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -30,9 +43,8 @@ pub async fn Fn(
 	dev_log!("folder", "showOpenDialog: {:?}", Args);
 
 	// Electron passes `(windowID, options)`; `options` is always the last
-	// element regardless of how the renderer was invoked. Searching by
-	// shape (`first object with a 'properties' or 'filters' field`) keeps
-	// us robust against VS Code versions that pass an extra prefix arg.
+	// element regardless of how the renderer was invoked. Taking the last
+	// object argument keeps this robust against an extra prefix arg.
 	let Options = Args
 		.iter()
 		.rev()

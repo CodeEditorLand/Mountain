@@ -1,14 +1,20 @@
-//! # Mountain::IPC::WindAdvancedSync::BroadcastUpdates
+//! # Mountain::IPC::WindAdvancedSync::BroadcastUpdates: emit updates to
+//! subscribers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits each queued real-time update to every subscriber registered for its
-//! target via the `real-time-update-{subscriber}` Tauri event channel.
+//! - `Fn(Sync:&WindAdvancedSync, updates:Vec<RealTimeUpdate>) -> Result<(),
+//!   String>`: for each update, emits it on `real-time-update-<subscriber>` for
+//!   every subscriber registered under `update.Target`.
+//! - `MUST NOT` emit for a target with no subscribers (mechanism: `match` on
+//!   the subscriber lookup).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failures: logged as errors; targets without subscribers are
-//!   skipped.
+//! - Never returns `Err`: an emit failure is logged per subscriber and the
+//!   function still returns `Ok(())`.
+//! - Does not retry a failed emit and does not await delivery.
+//! - Recovers a poisoned `real_time_updates` lock by taking the inner guard.
 
 use tauri::Emitter;
 
@@ -17,6 +23,11 @@ use crate::{
 	dev_log,
 };
 
+/// Emits each update to every subscriber of its target.
+///
+/// # Errors
+/// Never returns `Err`; emit failures are logged and the `Result` is retained
+/// for callers that propagate errors.
 pub(crate) async fn Fn(
 	Sync:&WindAdvancedSync,
 

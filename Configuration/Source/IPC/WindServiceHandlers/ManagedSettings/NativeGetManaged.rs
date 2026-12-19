@@ -1,19 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::NativeGetManaged
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::NativeGetManaged: return native managed settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeManagedSettings:getManagedSettings`: returns the
-//! OS-native managed settings for every watched policy definition
-//! (`State::Managed`), read from macOS `defaults` or the Windows policy
-//! registry.
+//! - `Fn() -> Result<Value, String>`: handles wire method
+//!   `nativeManagedSettings:getManagedSettings`; returns `State::Managed()`,
+//!   the bag of watched definitions read from the OS-native policy store.
+//! - `MUST` return `Ok`; the handler never produces `Err` (mechanism: `Result`
+//!   signature with a constant `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition with no native value: omitted from the bag (never guessed).
-//! - Non-native platforms: `{}`.
+//! - Definitions with no native value are omitted from the bag rather than
+//!   guessed.
+//! - Non-native platforms return `{}` because `State::NativeValue` has no store
+//!   to read.
 
 use serde_json::Value;
 
 use super::State;
 
+/// Returns the current OS-native managed settings bag.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn() -> Result<Value, String> { Ok(State::Managed()) }

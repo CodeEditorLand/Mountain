@@ -1,16 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteText
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteText: clipboard text write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:writeClipboardText`: writes the first argument as
-//! text to the clipboard via `arboard`.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: writes argument 0 as
+//!   clipboard text via `arboard`, using `""` when absent or not a string.
+//! - Refuses a clipboard open or `set_text` failure when ... returns `null`
+//!   without an error (mechanism: `match` arm and ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Clipboard failures: ignored; always returns `null`.
+//! - Does not report whether the write succeeded; always returns `null` and
+//!   never `Err`.
+//! - Ignores extra arguments.
 
 use serde_json::Value;
 
+/// Writes argument 0 as clipboard text, returning `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 

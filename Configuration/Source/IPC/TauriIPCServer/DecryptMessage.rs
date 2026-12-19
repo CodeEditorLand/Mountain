@@ -1,15 +1,26 @@
-//! # Mountain::IPC::TauriIPCServer::DecryptMessage
+//! # Mountain::IPC::TauriIPCServer::DecryptMessage: verify, open and decode
+//! one encrypted IPC envelope
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `SecureMessageChannel::decrypt_message`: verifies the HMAC-SHA256
-//! tag, decrypts AES-256-GCM in place, strips the tag and deserialises the
-//! `TauriIPCMessage`.
+//! - `Fn(Channel:&SecureMessageChannel, encrypted:&EncryptedMessage) ->
+//!   Result<TauriIPCMessage, String>`: verifies the HMAC-SHA256 tag over
+//!   `encrypted.ciphertext`, opens AES-256-GCM in place with the 12-byte
+//!   `encrypted.nonce`, truncates the authentication tag and deserialises the
+//!   JSON payload.
+//! - `MUST NOT` accept a ciphertext whose HMAC tag does not match (mechanism:
+//!   `hmac::verify`).
+//! - Refuses a tag mismatch (`"HMAC verification failed"`), a non-12-byte nonce
+//!   (`"Invalid nonce length"`), an AEAD failure (`"Decryption failed:
+//!   <cause>"`) or a non-JSON payload (`"Failed to deserialize Message:
+//!   <cause>"`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - HMAC mismatch, non-12-byte nonce, AEAD failure or bad JSON: formatted
-//!   error strings.
+//! - Passes `Aad::empty()` to `open_in_place`: no associated data is
+//!   authenticated.
+//! - Does not verify a key identity or rotate keys; the channel's keys are
+//!   whatever `SecureMessageChannel` holds.
 
 use ring::{
 	aead::{self, AES_256_GCM},
@@ -18,18 +29,21 @@ use ring::{
 
 use super::{EncryptedMessage, SecureMessageChannel, TauriIPCMessage};
 
+/// Verifies the HMAC, opens the ciphertext and deserialises the message.
+///
+/// # Errors
+/// Returns a string error on HMAC mismatch, a non-12-byte nonce, AEAD
+/// failure or invalid JSON.
 pub(crate) fn Fn(
 	Channel:&SecureMessageChannel,
 
 	encrypted:&EncryptedMessage,
 ) -> Result<TauriIPCMessage, String> {
-	// Verify HMAC
 	let hmac_key = hmac::Key::new(hmac::HMAC_SHA256, &Channel.hmac_key);
 
 	hmac::verify(&hmac_key, &encrypted.ciphertext, &encrypted.hmac_tag)
 		.map_err(|_| "HMAC verification failed".to_string())?;
 
-	// Decrypt Message
 	let mut in_out = encrypted.ciphertext.clone();
 
 	let nonce_slice:&[u8] = &encrypted.nonce;
@@ -49,11 +63,10 @@ pub(crate) fn Fn(
 	)
 	|> Context("Decryption failed"))?;
 
-	// Remove authentication tag
+	// The tag stays at the end of `in_out`; drop it before parsing.
 	let plaintext_len = in_out.len() - AES_256_GCM.tag_len();
 
 	in_out.truncate(plaintext_len);
 
-	// Deserialize Message
 	M!(serde_json::from_slice(&in_out) |> Context("Failed to deserialize Message"))
 }

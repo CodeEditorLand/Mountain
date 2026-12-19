@@ -1,15 +1,15 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog: dialog handlers
+//! # Mountain::IPC::WindServiceHandlers::NativeDialog: native dialog handler index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declaration file for the native open/save dialog handler atoms; it
-//! declares `DialogFilter`, `ParseDialogFilters` and `ShowOpenDialog` and
-//! holds no definition of its own.
+//! - `MUST` declare the dialog handler children `DialogFilter`,
+//!   `ParseDialogFilters` and `ShowOpenDialog`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own dialog
+//! - Nothing at this level: declaration file; the children own dialog
 //!   behaviour.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

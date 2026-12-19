@@ -1,16 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::HasWSLFeatureInstalled
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::HasWSLFeatureInstalled: WSL binary probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:hasWSLFeatureInstalled`: on Windows checks whether
-//! `C:\Windows\System32\wsl.exe` exists.
+//! - `Fn() -> Result<Value, String>`: on Windows returns whether
+//!   `C:\Windows\System32\wsl.exe` exists; other hosts return `false`.
+//! - Refuses non-Windows hosts when ... returns `false` (mechanism:
+//!   `#[cfg(not(target_os = "windows"))]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-Windows hosts: always returns `false`.
+//! - Checks only file existence; does not run `wsl` or verify the feature,
+//!   version or distribution state.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 
+/// Reports whether `wsl.exe` exists on Windows, `false` elsewhere.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "windows")]
 	{

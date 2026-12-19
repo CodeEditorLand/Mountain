@@ -1,14 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileMkdirNative
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:mkdir`: `create_dir_all` (recursive, matching the Electron
-//! default VS Code expects), then notifies Cocoon `$acceptDidCreateFiles` from
-//! a spawned task.
+//! - `Fn(Arguments) -> Result<Value, String>`: creates `Arguments[0]` with
+//!   `tokio::fs::create_dir_all`, spawns `$acceptDidCreateFiles` and returns
+//!   `null`.
+//! - `MUST` create recursively (mechanism: `create_dir_all`).
+//! - Refuses a missing path (`"Missing directory path"`) and mkdir failures
+//!   (`"Failed to mkdir: <path> (<error>)"`) as `Err(String)` (mechanism:
+//!   `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path or mkdir failures: `"Failed to mkdir: <path> (<error>)"`.
+//! - No `recursive` flag is read: every call is recursive.
+//! - Notification runs in a spawned task; its failure is logged, not returned.
 
 use serde_json::{Value, json};
 
@@ -17,6 +22,12 @@ use crate::{
 	dev_log,
 };
 
+/// Creates a directory tree and notifies Cocoon that it was created.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or
+/// `create_dir_all` fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,

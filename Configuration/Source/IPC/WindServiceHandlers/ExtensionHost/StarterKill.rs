@@ -1,16 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterKill
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterKill: `extensionHostStarter:kill` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionHostStarter:kill`: tears the Cocoon extension host
-//! down and launches it again so the workbench's "Restart Extension Host"
-//! reloads every extension from a fresh process. A kill with no running
-//! Cocoon just launches one.
+//! - `Fn(ApplicationHandle, RunTime, Arguments) -> Result<Value, String>`:
+//!   hard-kills Cocoon and relaunches it, answering `null` on success.
+//! - Refuses a failed relaunch with `"extensionHostStarter:kill: Cocoon did not
+//!   relaunch: ..."` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A launch failure after the kill: returned as an error string naming the
-//!   failure, never swallowed - the caller learns the host did not come back.
+//! - Does not report whether a Cocoon was running before the kill; a kill with
+//!   none simply launches one.
+//! - Does not use the host id argument beyond logging.
 
 use std::sync::Arc;
 
@@ -23,6 +24,11 @@ use crate::{
 	dev_log,
 };
 
+/// Hard-kills Cocoon and relaunches it, answering `null` on success.
+///
+/// # Errors
+///
+/// Returns an error string when Cocoon fails to relaunch after the kill.
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle,
 

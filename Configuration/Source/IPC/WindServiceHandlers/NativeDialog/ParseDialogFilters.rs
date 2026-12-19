@@ -1,20 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters
+//! # Mountain::IPC::WindServiceHandlers::NativeDialog::ParseDialogFilters: parse dialog filter options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses `options.filters` from a VS Code `showOpenDialog` call into the
-//! `DialogFilter` shape the Tauri dialog plugin accepts (name defaults to
-//! `"Files"`).
+//! - `Fn(<Options>) -> Vec<DialogFilter>`: parses `options.filters` from a VS
+//!   Code `showOpenDialog` call into `DialogFilter` entries; a missing or
+//!   non-string `name` defaults to `"Files"`.
+//! - Refuses malformed filter entries or entries with no string extensions by
+//!   skipping them (mechanism: `filter_map`/`if Extensions.is_empty()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Malformed or empty filter entries: skipped silently; the picker still
-//!   opens without the filter hint.
+//! - Does not validate extension syntax or de-duplicate filters; a missing or
+//!   non-list `filters` field yields an empty vector.
 
 use serde_json::Value;
 
 use crate::IPC::WindServiceHandlers::NativeDialog::DialogFilter::DialogFilter;
 
+/// Parses `options.filters` into dialog filter entries.
+///
+/// Malformed entries and entries with no string extensions are skipped.
 pub fn Fn(Options:&Value) -> Vec<DialogFilter> {
 	M!(Options
 		|> Key("filters")

@@ -1,20 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::KillProcess
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::KillProcess: force-kill a process
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:killProcess`: sends SIGKILL (Unix) or
-//! `taskkill /F /PID` (Windows) to a child process, used by VS Code to stop
-//! language servers and debug adapters that ignore graceful shutdown.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: sends `SIGKILL`
+//!   (`kill -9`) on Unix or `taskkill /F /PID` on Windows to the PID in
+//!   argument 0 (truncated to `u32`), returning `null`.
+//! - Refuses PID `0` or a missing/non-integer argument when ... returns `null`
+//!   without spawning anything (mechanism: early `if PID == 0` return).
+//! - Refuses a spawn or kill failure when ... ignored, still returning `null`
+//!   (mechanism: `let _` on `status()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or zero PID: returns `null` without spawning anything; spawn
-//!   failures are ignored.
+//! - Does not verify the PID exists, belongs to a child of this process, or was
+//!   killed.
+//! - Truncates argument 0 to `u32` and does not wait for termination.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::Value;
 
 use crate::dev_log;
 
+/// Force-kills the argument-0 PID and returns `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let PID =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)

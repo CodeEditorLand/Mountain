@@ -1,15 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileReaddirNative
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:readdir` returning `[[name, fileType]]` matching VS Code's
-//! `ReadDirResult` (`FileType`: File=1, Directory=2, SymbolicLink=64); logged
-//! at the default-visible `vfs` level because it is the primary Explorer probe.
+//! - `Fn(Arguments) -> Result<Value, String>`: reads `Arguments[0]` and returns
+//!   `[[name, fileType]]` pairs.
+//! - `MUST` encode `FileType` as `File=1`, `Directory=2`, `SymbolicLink=64`,
+//!   checking symlink before directory (mechanism: `is_symlink`/`is_dir`).
+//! - Refuses a missing path (`"Missing directory path"`) and read failures:
+//!   not-found as `"readdir: <path> resource not found (<error>)"`, others as
+//!   `"Failed to readdir: <path> (<error>)"` (mechanism: `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path or read failures: formatted error strings (not-found
-//!   distinguished from other errors).
+//! - Does not follow symlinks; a symlink to a directory is reported as `64`.
+//! - Per-entry errors propagate as plain `io::Error` strings.
 
 use serde_json::{Value, json};
 
@@ -18,6 +22,12 @@ use crate::{
 	dev_log,
 };
 
+/// Lists a directory as `[name, fileType]` pairs.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing, the directory
+/// cannot be opened, or an entry cannot be read.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,

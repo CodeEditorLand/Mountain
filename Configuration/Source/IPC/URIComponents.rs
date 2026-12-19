@@ -1,18 +1,19 @@
-//! # Mountain::IPC::URIComponents: VS Code marshalling helpers
+//! # Mountain::IPC::URIComponents: VS Code URI payload builders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Centralised builders for VS Code `URIComponents` payloads: the renderer's
-//! reviver (`_transformIncomingURIs` in `uriIpc.ts`) only calls `URI.revive()`
-//! on nested objects tagged with `$mid === 1`, so untagged bags break
-//! `uri.with`/`fsPath`. It declares `MID_URI`, `StampMidURI`, `FromFilePath`,
-//! `FromURL` and `Normalize`.
+//! - `MUST` declare `FromFilePath`, `FromURL`, `MID_URI`, `Normalize` and
+//!   `StampMidURI` for marshalling URI values to Wind.
+//! - `MUST` tag every URI payload with `$mid: 1` so the renderer's reviver
+//!   (`_transformIncomingURIs` in `uriIpc.ts`) calls `URI.revive()` on it
+//!   (mechanism: each builder ends in `StampMidURI`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Untagged URI payloads: every builder stamps `$mid: 1`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own the builders.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod FromFilePath;
 

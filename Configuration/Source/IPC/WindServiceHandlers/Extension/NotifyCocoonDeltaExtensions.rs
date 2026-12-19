@@ -1,16 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions
+//! # Mountain::IPC::WindServiceHandlers::Extension::NotifyCocoonDeltaExtensions: post-install Cocoon notification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Post-install/uninstall Cocoon notification: fire-and-forget
-//! `$deltaExtensions` (`{toAdd, toRemove}`, 10 s timeout) then a single
-//! `$activateByEvent("onStartupFinished")` burst so a new VSIX with that
-//! trigger activates without a reload.
+//! - `Fn(ToAdd, ToRemove)`: spawns a fire-and-forget task that sends
+//!   `$deltaExtensions` with `{toAdd, toRemove}` and, when that succeeds,
+//!   `$activateByEvent` for `onStartupFinished`, each with a 10 s timeout.
+//! - `MUST` return immediately without awaiting the RPCs.
+//! - Refuses missing Cocoon or RPC failures by logging and swallowing them; the
+//!   activation burst is skipped when `$deltaExtensions` fails (mechanism:
+//!   `match` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing Cocoon or RPC failures: logged and swallowed; the activation burst
-//!   is skipped when delta fails.
+//! - Does not retry or report failures to the caller.
+//! - Fires only `onStartupFinished`, not `*`.
 
 use serde_json::{Value, json};
 
@@ -25,6 +28,8 @@ const CocoonSideCarIdentifier:&str = "cocoon-main";
 /// feedback isn't blocked on a stalled extension host.
 const CocoonDeltaTimeoutMilliseconds:u64 = 10_000;
 
+/// Notifies Cocoon of added/removed extensions and activates
+/// `onStartupFinished` without blocking the caller.
 pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>) {
 	tokio::spawn(async move {
 		let Parameters = json!({

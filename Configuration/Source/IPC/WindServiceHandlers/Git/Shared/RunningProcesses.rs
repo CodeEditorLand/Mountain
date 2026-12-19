@@ -1,13 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunningProcesses
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunningProcesses: expose the PID registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the global PID registry used for cancel-by-`OperationID`.
+//! - `Fn() -> &'static BBTreeMap<String, u32>`: returns the global PID registry
+//!   used for cancel-by-`<OperationID>`, delegating to
+//!   `super::RunningProcesses`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it exposes the shared registry by reference.
+//! - Returns a shared reference, not a snapshot; callers can mutate the map and
+//!   see each other's changes.
 
 use bbtree::BBTreeMap;
 
+/// Returns the global operation-id-to-PID registry.
 pub fn Fn() -> &'static BBTreeMap<String, u32> { super::RunningProcesses() }

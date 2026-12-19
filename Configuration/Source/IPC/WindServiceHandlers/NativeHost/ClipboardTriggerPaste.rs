@@ -1,24 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardTriggerPaste
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardTriggerPaste: native paste trigger
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:triggerPaste`: on macOS sends the native paste
-//! shortcut (Cmd+V) to the frontmost application through `osascript` and
-//! answers whether the keystroke was delivered; elsewhere answers `false`.
+//! - `Fn(_Arguments: Vec<Value>) -> Result<Value, String>`: on macOS sends
+//!   Cmd+V to System Events through `osascript` and returns whether the command
+//!   exited successfully; on other hosts returns `false`.
+//! - `MUST` answer `false` when `osascript` cannot be spawned or exits non-zero
+//!   (mechanism: `match` on `Output` and `status.success()`).
+//! - `MUST NOT` claim a paste that was not delivered.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The command always answered `false`, so the workbench's "paste" menu item
-//! did nothing on macOS. Delivering the system shortcut is the whole of what
-//! a native paste trigger does.
-//!
-//! ## What it refuses
-//!
-//! - A failed `osascript` run (no Accessibility permission, missing binary):
-//!   answers `false`, never a claimed paste.
+//! - `_Arguments` is ignored; the shortcut is always Cmd+V.
+//! - Does not check Accessibility permission or wait for the target application
+//!   to process the keystroke.
+//! - A successful `osascript` exit is treated as delivery; the paste itself is
+//!   not observed.
 
 use serde_json::{Value, json};
 
+/// Sends the native paste shortcut and reports whether `osascript` succeeded.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{

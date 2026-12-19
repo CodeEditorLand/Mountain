@@ -1,15 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGet
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGet: one
+//! extension by id
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensions:get(id)`: fetches one extension's manifest by
-//! `<publisher>.<name>`; returns `null` (non-error) when the id is not in the
-//! scanner's registry so callers can apply defaults cleanly.
+//! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
+//!   Result<Value, String>`: reads a string id from `Arguments[0]`, asks
+//!   `Environment::GetExtension` for it and returns the manifest, or
+//!   `Value::Null` when the id is not in the scanner's registry.
+//! - Refuses a missing or non-string first argument with `"extensions:get
+//!   requires string id as first argument"` and a lookup failure with
+//!   `"extensions:get failed: <cause>"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string id: `"extensions:get requires string id as first
-//!   argument"`; lookup failures: `"extensions:get failed: …"`.
+//! - Does not validate the `<publisher>.<name>` shape of the id.
+//! - A missing extension is `Value::Null`, not an error.
 
 use std::sync::Arc;
 
@@ -18,6 +23,11 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the manifest for the id in `Arguments[0]`, or `Value::Null`.
+///
+/// # Errors
+/// Returns a parameter error when the first argument is not a string, or
+/// `"extensions:get failed: <cause>"` when the lookup fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

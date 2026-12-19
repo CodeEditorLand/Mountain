@@ -1,15 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileUnwatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:unwatch`: unregisters a native filesystem watcher by its
-//! token (argument 0, numeric or string) when an extension disposes its
-//! `FileSystemWatcher` or the workspace closes.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: unregisters the watcher
+//!   token `Arguments[0]` (string or number) via `UnregisterWatcher` and
+//!   returns `null`.
+//! - `MUST NOT` fail on an empty or missing token: returns `Ok(null)`
+//!   (mechanism: `if Token.is_empty()` early return).
+//! - Refuses unregister failures as `"file:unwatch: <error>"` (mechanism:
+//!   `map_err` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty/missing token: returns `null`; unregister failures:
-//!   `"file:unwatch: <error>"`.
+//! - Does not verify that the token belonged to a live watcher; the environment
+//!   owns that check.
 
 use std::sync::Arc;
 
@@ -18,6 +22,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Unregisters a filesystem watcher by token.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the environment refuses the unregister; an
+/// empty or missing token returns `null` instead.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

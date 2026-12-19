@@ -1,15 +1,18 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileReadNative
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:read` / `file:readFile` returning `{ buffer: number[] }`
-//! so VS Code's `DiskFileSystemProviderClient` can `VSBuffer.wrap()` it; the
-//! explicit byte array preserves the Blob worker round-trip shape.
+//! - `Fn(Arguments) -> Result<Value, String>`: reads `Arguments[0]` with
+//!   `tokio::fs::read` and returns `{ buffer: number[] }`.
+//! - Refuses a missing path (`"Missing file path"`), not-found as `"readFile:
+//!   <error> resource not found (path: <path>)"`, and other read failures as
+//!   `"Failed to read file: <error> (path: <path>)"` (mechanism:
+//!   `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path: `"Missing file path"`; not-found and other read failures
-//!   return distinct formatted errors.
+//! - Reads the whole file into memory; no streaming or size cap.
+//! - Returns a number array, not a string; decoding belongs to the caller.
 
 use serde_json::{Value, json};
 
@@ -18,6 +21,11 @@ use crate::{
 	dev_log,
 };
 
+/// Reads a whole file and returns its bytes as a JSON number array.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or the read fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;

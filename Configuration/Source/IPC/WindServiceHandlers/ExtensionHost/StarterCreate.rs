@@ -1,23 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterCreate
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterCreate: `extensionHostStarter:createExtensionHost` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionHostStarter:createExtensionHost`: allocates the next
-//! extension-host id for VS Code's starter protocol. Mountain owns one host
-//! process (Cocoon); the id is a monotonic handle the starter protocol uses
-//! to refer to a created host, so a restart cycle never reuses an old id.
+//! - `Fn(_Arguments) -> Result<Value, String>`: allocates the next
+//!   extension-host id from a process-wide counter and answers `{ "id": "<id>"
+//!   }` as a string.
+//! - `MUST` return a fresh monotonically increasing id on every call.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: allocates and answers an id; spawning happens in
-//!   `InitializeCocoon`, not here.
+//! - Does not spawn an extension host; spawning happens in `InitializeCocoon`.
+//! - Never returns `Err` and ignores `_Arguments`.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
 
+/// Monotonic next extension-host id.
 static NEXT_HOST_ID:AtomicU64 = AtomicU64::new(1);
 
+/// Allocates and returns the next extension-host id.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	let ID = NEXT_HOST_ID.fetch_add(1, Ordering::Relaxed);
 

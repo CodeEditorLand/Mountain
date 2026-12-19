@@ -1,17 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsRunningUnderARM64Translation
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsRunningUnderARM64Translation: Rosetta probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:isRunningUnderARM64Translation`: on macOS checks
-//! `sysctl.proc_translated` (Rosetta 2), cached in a `OnceLock` because
-//! translation status is stable for the process lifetime.
+//! - `Fn() -> Result<Value, String>`: on macOS returns whether `sysctl -n
+//!   sysctl.proc_translated` prints `1` (process running under Rosetta 2),
+//!   cached in a `OnceLock` for the process lifetime; other hosts return
+//!   `false`.
+//! - `MUST` cache the answer once per process; `MUST NOT` re-query it on later
+//!   calls (mechanism: `OnceLock::get_or_init`).
+//! - Refuses non-macOS hosts or a sysctl failure when ... returns `false`
+//!   (mechanism: `#[cfg]` and `unwrap_or(false)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-macOS hosts or sysctl failure: returns `false`.
+//! - Cannot distinguish a sysctl failure from a non-translated process.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 
+/// Reports whether the macOS process runs under Rosetta 2 translation.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{

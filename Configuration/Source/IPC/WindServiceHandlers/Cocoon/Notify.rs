@@ -1,19 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::Cocoon::Notify
+//! # Mountain::IPC::WindServiceHandlers::Cocoon::Notify: one-way bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `cocoon:notify`: fire-and-forget renderer→Cocoon notification
-//! bridge for one-way methods (`webview.message`, `webview.dispose`,
-//! `webview.viewState`) where the extension does not reply; returns `null`
-//! immediately.
+//! - `Fn(Arguments:Vec<Value>) -> Result<Value, String>`: reads the method
+//!   string from slot 0 and the payload from slot 1 (defaulting to `Null`),
+//!   awaits a fire-and-forget `cocoon-main` notification, and returns
+//!   `Value::Null`.
+//! - `MUST` return `Ok(Value::Null)` even when the send fails; the failure is
+//!   logged (mechanism: `match` on the send `Result`).
+//! - Refuses a missing or non-string method in slot 0 with `"cocoon:notify
+//!   requires method string in slot 0"` (mechanism: `match` on `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing method string: `"cocoon:notify requires method string in slot
-//!   0"`; send failures are logged only.
+//! - Does not await a reply or report send failures to the caller.
+//! - Does not validate the payload shape for a particular method.
 
 use serde_json::Value;
 
+/// Sends the method in slot 0 to `cocoon-main` with slot 1 as payload and
+/// returns `Value::Null`.
+///
+/// # Errors
+///
+/// Returns an error when slot 0 is missing or is not a string; send failures
+/// are logged only.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("ipc", "cocoon:notify method={:?}", Arguments.first());
 

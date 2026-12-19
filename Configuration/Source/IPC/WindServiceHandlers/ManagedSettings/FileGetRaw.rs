@@ -1,22 +1,32 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::FileGetRaw
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::FileGetRaw: read raw managed settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `fileManagedSettings:getRawManagedSettings`: reads the
-//! platform's well-known `managed-settings.json` (path from `Paths`), refuses
-//! anything larger than the 1 MB cap, and parses it as a JSON object.
+//! - `Fn() -> Result<Value, String>`: handles wire method
+//!   `fileManagedSettings:getRawManagedSettings`; reads the platform's
+//!   well-known `managed-settings.json` (path from `Paths`), caps it at
+//!   `Paths::MaxSize` (1 MB) and returns the parsed JSON object through
+//!   `Normalize::Raw`.
+//! - Refuses a missing file, non-file path, oversized file, read failure,
+//!   invalid JSON and valid non-object JSON by yielding `{}` instead of an
+//!   error (mechanism: `match` returning `Ok(json!({}))`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing, oversized, unreadable or non-JSON file: `{}` (never an error,
-//!   matching the workbench's `FileManagedSettingsService`, which treats every
-//!   read failure as "no managed settings").
+//! - Uses blocking `std::fs` calls on the async task and checks the size before
+//!   reading, without re-checking after.
+//! - Never returns `Err`; the `Result` is the wire-handler signature.
 
 use serde_json::{Value, json};
 
 use super::{Normalize, Paths};
 use crate::dev_log;
 
+/// Returns the raw managed-settings object, or `{}` when unavailable.
+///
+/// # Errors
+///
+/// Never returns `Err`; every read or parse failure yields `{}`.
 pub async fn Fn() -> Result<Value, String> {
 	let At = Paths::ManagedFile();
 

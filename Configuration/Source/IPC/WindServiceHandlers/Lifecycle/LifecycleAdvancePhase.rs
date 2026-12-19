@@ -1,16 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Lifecycle::LifecycleAdvancePhase
+//! # Mountain::IPC::WindServiceHandlers::Lifecycle::LifecycleAdvancePhase: advance and reveal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `lifecycle:advancePhase` / `lifecycle:setPhase`: advances the
-//! lifecycle phase (Starting → Ready → Restored → Eventually) and broadcasts
-//! `sky://lifecycle/phaseChanged`; at phase ≥ 3 reveals the hidden-until-ready
-//! main window, logs the reveal and calls `set_focus()`.
+//! - `Fn(RunTime, ApplicationHandle, Arguments) -> Result<Value, String>`:
+//!   handles wire methods `lifecycle:advancePhase` and `lifecycle:setPhase`;
+//!   reads the new phase from `Arguments[0]` (a `u64`, default `1`, truncated
+//!   to `u8`), calls `AdvanceAndBroadcast` (which emits
+//!   `sky://lifecycle/phaseChanged`), and returns the current phase as JSON.
+//! - `MUST` reveal the hidden-until-ready `main` window at phase `>= 3` when it
+//!   is not visible, log the reveal and call `set_focus`.
+//! - Refuses nothing: window lookup, visibility, show and focus failures are
+//!   logged and swallowed, and the current phase is still returned (mechanism:
+//!   `match` arms, never `Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: window show/focus failures are logged and swallowed;
-//!   returns the current phase.
+//! - A phase value above 255 is truncated by the `as u8` cast; a missing or
+//!   non-numeric argument defaults to `1`.
+//! - Only the window named `main` is handled; other windows are untouched.
+//! - Show and focus errors are logged but not propagated.
 
 use std::sync::Arc;
 
@@ -19,6 +27,12 @@ use tauri::Manager;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Advances the lifecycle phase, reveals `main` at phase `>= 3` and returns
+/// the current phase.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` is the wire-handler signature.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

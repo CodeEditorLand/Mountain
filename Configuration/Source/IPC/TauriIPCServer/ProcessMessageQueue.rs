@@ -1,18 +1,28 @@
-//! # Mountain::IPC::TauriIPCServer::ProcessMessageQueue
+//! # Mountain::IPC::TauriIPCServer::ProcessMessageQueue: drain queued
+//! messages to Wind
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `TauriIPCServer::process_message_queue`: drains queued messages to
-//! Wind, re-queueing the current message at the front and breaking on emit
-//! failure so order is preserved.
+//! - `Fn(Server:&TauriIPCServer)`: pops queued messages while the queue is
+//!   non-empty and emits each through `TauriIPCServer::EmitMessage`; on the
+//!   first emit failure it puts that message back at index 0 and stops.
+//! - `MUST` leave a message it failed to emit in the queue (mechanism:
+//!   `queue.insert(0, Message)` before `break`).
+//! - Refuses a poisoned queue lock by logging and returning without draining
+//!   (mechanism: `Take_Ok` on the lock `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A poisoned queue mutex: logged and returns without draining.
+//! - Drains in stack order: `Vec::pop` delivers the most recently queued
+//!   message first, so FIFO order is not preserved.
+//! - On failure the message is re-inserted at index 0, so the next drain emits
+//!   the remaining queued messages before it.
+//! - Does not retry an emit failure and reports it only through `dev_log!`.
 
 use super::TauriIPCServer;
 use crate::dev_log;
 
+/// Drains queued messages, stopping at the first emit failure.
 pub(crate) async fn Fn(Server:&TauriIPCServer) {
 	let mut queue = M!(Take_Ok(Server.message_queue.lock(), queue, e, {
 		dev_log!(

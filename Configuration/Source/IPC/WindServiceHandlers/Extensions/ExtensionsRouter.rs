@@ -1,20 +1,36 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsRouter
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsRouter: route extensions commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension command router: `extensions:{getAll,get,isActive,getInstalled,
-//! scanSystemExtensions,scanUserExtensions,activate,install,uninstall,
-//! getManifest,reinstall,updateMetadata,getUninstalled,query,getExtensions,
-//! getRecommendations,search,getCoreTranslation,download,
-//! getExtensionsControlManifest,resetPinnedStateForAllUserExtensions}` -
-//! scan variants rewrite `type` (0 System, 1 User); gallery calls go through
-//! `ExtensionManagement::Gallery` (Open VSX).
+//! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
+//!   Option<Result<Value, String>>`: routes extension commands, including
+//!   `extensions:getAll`, `:get`, `:isActive`, `:getInstalled`,
+//!   `:scanSystemExtensions`, `:scanUserExtensions`, `:activate`, `:install`,
+//!   `:uninstall`, `:getManifest`, `:reinstall`, `:updateMetadata`,
+//!   `:getUninstalled`, `:query`, `:getExtensions`, `:getRecommendations`,
+//!   `:search`, `:getCoreTranslation`, `:download`,
+//!   `:getExtensionsControlManifest`, `:resetPinnedStateForAllUserExtensions`,
+//!   `:setDisabled`, `:getTargetPlatform`, `:installFromGallery`,
+//!   `:installGalleryExtensions`, `:uninstallExtensions`,
+//!   `:toggleApplicationScope`, `:copyExtensions`, `:cleanUp`, `:zip`,
+//!   `:installFromLocation` and the tips/profile variants.
+//! - `MUST` rewrite `scanSystemExtensions`/`scanUserExtensions` to
+//!   `getInstalled` with type 0/1 and send gallery work through
+//!   `ExtensionManagement::Gallery`.
+//! - Refuses `extensions:download` and `extensions:installFromLocation` with a
+//!   missing identifier/location error (mechanism: `Result`).
+//! - Refuses unknown commands with `None` (mechanism: `Lookup!` fallback).
+//! - `extensions:activate` returns `null` for an empty or disabled id and
+//!   otherwise sends `$activateByEvent` to `cocoon-main`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`; `extensions:download` for an empty
-//!   identifier: error naming the missing identifier; empty activate id:
-//!   `null`.
+//! - `extensions:uninstallExtensions` returns the last uninstall error and does
+//!   not roll back earlier successful uninstalls.
+//! - `extensions:updateMetadata` returns the first gallery query entry; it does
+//!   not persist metadata.
+//! - Several workbench channels return empty results (`[]` or `null`) because
+//!   no backing feed or profile scope exists.
 
 use std::sync::Arc;
 
@@ -275,12 +291,8 @@ pub(crate) async fn route(
 			// `ILocalExtension[]` wrapper; `ExtensionsGetAll` returns raw
 			// manifests. Do NOT alias - payload shapes differ.
 			Store::Vocabulary::IPC::Extensions_Get_Installed | Store::Vocabulary::IPC::Extensions_Scan_System_Extensions => {
-				// Atom H1a: Arguments[0]=type, Arguments[1]=profileLocation URI,
-				// Arguments[2]=productVersion, Arguments[3]=??? (VS Code canonical
-				// is 3; shim appears to add a 4th). Dump to find out
-				// what it contains on post-nav page reloads where the
-				// sidebar renders 0 entries despite Mountain returning
-				// 94.
+				// Log a bounded preview of every argument; `Arguments[0]` is the
+				// type filter.
 				let ArgsSummary = Arguments
 					.iter()
 					.enumerate()
@@ -573,8 +585,8 @@ pub(crate) async fn route(
 				}
 			},
 
-			// `extensions:updateMetadata`: refresh one installed extension's
-			// gallery metadata from the registry.
+			// `extensions:updateMetadata`: query the registry for the named
+			// extensions and return the first entry.
 			Store::Vocabulary::IPC::Extensions_Update_Metadata => {
 				let Ids = Ids_From_Args(&Arguments);
 

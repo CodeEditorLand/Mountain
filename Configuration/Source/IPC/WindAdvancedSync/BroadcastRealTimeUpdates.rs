@@ -1,15 +1,21 @@
-//! # Mountain::IPC::WindAdvancedSync::BroadcastRealTimeUpdates
+//! # Mountain::IPC::WindAdvancedSync::BroadcastRealTimeUpdates: 100 ms update
+//! broadcast loop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! 100 ms real-time broadcast loop: no-ops without draining the queue while no
-//! subscribers are registered so the shared Tauri IPC channel stays free for
-//! keystrokes during extension boot; otherwise drains and broadcasts pending
-//! updates.
+//! - `Fn(Sync:&WindAdvancedSync)`: loops on a 100 ms interval; while
+//!   `Subscribers` is empty it ticks as a no-op, otherwise it drains
+//!   `UpdateQueue` through `GetPendingUpdates` and calls `BroadcastUpdates`
+//!   with the pending updates.
+//! - `MUST NOT` drain `UpdateQueue` while no subscriber is registered
+//!   (mechanism: `continue` after the `Subscribers.is_empty()` test).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Broadcast failures: logged as errors and the loop continues.
+//! - Runs until the task is cancelled; no stop condition exists.
+//! - Logs a broadcast failure and continues; the updates are already drained
+//!   and are not retried.
+//! - Recovers a poisoned `real_time_updates` lock by taking the inner guard.
 
 use std::time::Duration;
 
@@ -17,6 +23,7 @@ use tokio::time::interval;
 
 use crate::{IPC::WindAdvancedSync::WindAdvancedSync, dev_log};
 
+/// Runs the 100 ms real-time broadcast loop for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let mut interval = interval(Duration::from_millis(100));
 

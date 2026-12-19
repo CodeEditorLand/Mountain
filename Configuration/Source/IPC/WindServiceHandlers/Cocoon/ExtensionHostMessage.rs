@@ -1,19 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::Cocoon::ExtensionHostMessage
+//! # Mountain::IPC::WindServiceHandlers::Cocoon::ExtensionHostMessage: relay
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `cocoon:extensionHostMessage`: relays binary extension-host
-//! protocol messages from Wind/Sky to Cocoon via gRPC `GenericNotification` as
-//! fire-and-forget (the protocol is fully async; no reply is awaited).
+//! - `Fn(_ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value,
+//!   String>`: logs the byte length of `Arguments[0].data`, spawns a task that
+//!   sends the `extensionHostMessage` notification to `cocoon-main` with
+//!   `Arguments[0]` as payload, and returns `Value::Null`.
+//! - `MUST` return without awaiting the spawned notification (mechanism:
+//!   `tokio::spawn`).
+//! - `MUST` log notification failures and still return `Ok(Value::Null)`
+//!   (mechanism: `match` on the task's `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: forwarding runs on a spawned task and failures are
-//!   logged; always returns `null`.
+//! - Does not guarantee delivery, ordering or a reply; the protocol is
+//!   fire-and-forget.
+//! - Does not validate the payload; the logged byte count reads
+//!   `Arguments[0].data` and defaults to 0 when absent.
+//! - Never returns `Err`.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
+/// Relays one binary extension-host message to Cocoon as a fire-and-forget
+/// notification and returns `Value::Null` unconditionally.
 pub async fn Fn(
 	_ApplicationHandle:AppHandle,
 

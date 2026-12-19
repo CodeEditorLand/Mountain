@@ -1,17 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleState
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleState: system idle state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:getSystemIdleState`: on macOS queries CGEventSource
-//! for the last key/mouse event and returns `"idle"` when inactive over 60 s,
-//! `"active"` otherwise.
+//! - `Fn() -> Result<Value, String>`: on macOS returns `"idle"` when the most
+//!   recent key-down or left-mouse-down event is more than 60 seconds old,
+//!   `"active"` otherwise; other hosts return `"unknown"`.
+//! - `MUST` use the minimum of the key-down and left-mouse-down idle intervals
+//!   (mechanism: `Key.min(Mouse)`).
+//! - Refuses non-macOS hosts when ... returns `"unknown"` (mechanism:
+//!   `#[cfg(not(target_os = "macos"))]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-macOS hosts: `"unknown"`.
+//! - Queries only key-down and left-mouse-down; right mouse, scroll and other
+//!   input do not reset the interval.
+//! - Does not report the idle duration; exactly 60 seconds counts as
+//!   `"active"`.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 
+/// Returns `"idle"`, `"active"` or `"unknown"` from the platform idle timer.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{

@@ -1,20 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::Diagnostic::BootMarks
+//! # Mountain::IPC::WindServiceHandlers::Diagnostic::BootMarks: boot performance-mark round-trip
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `diagnostic:getBootMarks`: asks the webview for its `performance.mark`
-//! entries (boot-phase timings such as `land:*`, TTFB, DOMContentLoaded) and
-//! waits for the answer. `Get` emits `sky://diagnostic/get-boot-marks` with a
-//! fresh request id, parks a oneshot sender in the pending table and awaits it
-//! up to 1500 ms; `Respond` (the `diagnostic:bootMarksResponse` wire command)
-//! resolves the sender with the marks array.
+//! - `Get(ApplicationHandle) -> Result<Value, String>`: emits
+//!   `sky://diagnostic/get-boot-marks` with a fresh request id, parks a oneshot
+//!   sender and waits up to 1500 ms for the webview's marks array.
+//! - `Respond(Arguments) -> Result<Value, String>`: resolves the parked request
+//!   named by `Arguments[0]` with `Arguments[1]` (default empty array) and
+//!   answers `null`.
+//! - `MUST` drop the pending entry and answer an empty array when the wait
+//!   times out, the emit fails or the response channel closes.
+//! - Refuses a response with no matching request id by logging and resolving
+//!   nothing (mechanism: `Option` from `HashMap::remove`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No answer within 1500 ms: the pending entry is dropped and an empty array
-//!   is returned (never a hung promise).
-//! - A response with no matching request id: `Ok(Value::Null)`, nothing
-//!   resolved.
+//! - Never returns `Err`; failure paths answer an empty array or `null`.
+//! - One pending table per process; responses are matched by request id only.
+//!
+//! Cohesive mechanism: RequestChannel, Pending, Table, Get and Respond share
+//! the process-wide pending-request table.
 
 use std::{
 	collections::HashMap,
@@ -35,6 +40,8 @@ const RequestChannel:&str = "sky://diagnostic/get-boot-marks";
 /// Request id -> the oneshot that receives the webview's marks array.
 type Pending = Mutex<HashMap<String, oneshot::Sender<Value>>>;
 
+/// Returns the process-wide pending-request table, initialising it on first
+/// use.
 fn Table() -> &'static Pending {
 	static PendingTable:OnceLock<Pending> = OnceLock::new();
 
@@ -42,6 +49,9 @@ fn Table() -> &'static Pending {
 }
 
 /// Waits up to 1500 ms for the webview to answer with its performance marks.
+///
+/// Answers an empty array when the pending table is poisoned, the emit fails,
+/// the response channel closes or the timeout expires.
 pub async fn Get(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 	let RequestID = Uuid::new_v4().to_string();
 
@@ -107,7 +117,9 @@ pub async fn Get(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 	}
 }
 
-/// Resolves the parked request with `[requestId, marks]`.
+/// Resolves the parked request named by `Arguments[0]` with `Arguments[1]`.
+///
+/// Answers `Value::Null` when the request id is missing or unknown.
 pub async fn Respond(Arguments:Vec<Value>) -> Result<Value, String> {
 	let RequestID = match Arguments.first().and_then(Value::as_str) {
 		Some(ID) => ID.to_string(),

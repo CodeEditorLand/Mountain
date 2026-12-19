@@ -1,14 +1,20 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileReadBinary
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:readBinary` (active in dispatch): reads bytes through the
-//! run time's `FileSystemReader` so VS Code's `VSBuffer.wrap()` receives bytes
-//! Mountain's provider layer has already normalised.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads `Arguments[0]`
+//!   via `Reader::ReadFile` and returns the bytes as a JSON number array for
+//!   `VSBuffer.wrap()`.
+//! - `MUST NOT` decode or transform content: `Vec<u8>` is serialized directly
+//!   (mechanism: `json!(content)`).
+//! - Refuses a missing or non-string path and read failures with `"Failed to
+//!   read binary file: <error>"` (mechanism: `M!` `Context` + `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string path or read failures: returned as error strings.
+//! - Active in `DispatchMatch` for `file:readBinary`.
+//! - Content normalization belongs to the provider; this handler only returns
+//!   the bytes.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -17,6 +23,12 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reads `Arguments[0]` through the run time's `Reader` as a byte array.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or not a JSON
+/// string, or when `Reader::ReadFile` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

@@ -1,20 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceReload
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceReload: `extensionhostdebugservice:reload` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionhostdebugservice:reload`: emits `sky://exthost/debug-
-//! reload` so Wind can tear down caches before a fresh Cocoon spawn, then
-//! notifies `cocoon-main` with `extensionHost.reload` so Cocoon reinitialises.
+//! - `Fn(ApplicationHandle) -> Result<Value, String>`: emits the
+//!   `ExtHostDebugReload` Sky event, notifies `cocoon-main` with
+//!   `extensionHost.reload` and answers `null`.
+//! - Refuses nothing at the `Result` level: emit and notification failures are
+//!   logged or discarded (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failures: logged as warnings; the notification result is
-//!   discarded and `null` returned.
+//! - Does not await or verify Cocoon's reload.
+//! - Never returns `Err`.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 use Common::IPC::SkyEvent;
 
+/// Emits the debug-reload event and tells Cocoon to reload its extension
+/// host.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	dev_log!("exthost", "extensionhostdebugservice:reload");
 

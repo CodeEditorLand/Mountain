@@ -1,20 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::VsixPathFromArgs
+//! # Mountain::IPC::WindServiceHandlers::Extension::VsixPathFromArgs: VSIX path extraction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extracts a filesystem path from the first arg of `extensions:install`:
-//! accepts a raw string (`file:///…` or absolute path) or a Tauri-serialised
-//! `URIComponents` object (`external` or `path`), collapsing both to one
-//! `PathBuf`; `file` URIs use `to_file_path`, other strings pass through.
+//! - `Fn(Args) -> Option<PathBuf>`: extracts a filesystem path from `Args[0]`,
+//!   accepting a string or an object with `external` or `path`; a `file:` URI
+//!   is converted with `to_file_path`.
+//! - Refuses a missing or malformed argument with `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or malformed arg: returns `None`.
+//! - Does not verify that the path exists or has a `.vsix` extension.
+//! - Non-`file` URL schemes pass through unchanged as path text.
 
 use std::path::PathBuf;
 
 use serde_json::Value;
 
+/// Returns the VSIX path named by `Args[0]`, or `None` when absent.
 pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
 	let Raw = Args.first()?;
 

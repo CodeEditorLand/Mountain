@@ -1,16 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandlePush
+//! # Mountain::IPC::WindServiceHandlers::Git::HandlePush: push a repository
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `git:push(operationID, repoPath, extraArgs?) -> bool`: runs
-//! `git push` in the repository (extra string arguments appended verbatim,
-//! e.g. `--set-upstream origin HEAD`), registers the spawned PID for
-//! `git:cancel`, and answers `true` when the push exits zero.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:push(operationID, repoPath, extraArgs?) -> bool`; runs `git push` in
+//!   the repository (extra string arguments appended verbatim, e.g.
+//!   `--set-upstream origin HEAD`), registers the spawned PID for `git:cancel`,
+//!   and answers `true` when the push exits zero.
+//! - Refuses an empty `repoPath` with `"git:push requires repoPath"` and a
+//!   non-zero exit with `"git push failed: <stderr>"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `repoPath`: `"git:push requires repoPath"`; non-zero push exit:
-//!   `"git push failed: <stderr>"`.
+//! - Extra arguments are not validated; non-string array elements are dropped.
+//! - `<stderr>` is interpolated untrimmed.
 
 use serde_json::{Value, json};
 
@@ -19,6 +22,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::ArgString,
 };
 
+/// Pushes in `<repoPath>` with optional extra arguments and returns `true`.
+///
+/// # Errors
+///
+/// Returns an error string when `repoPath` is empty, when `git` cannot run,
+/// or when `git push` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 

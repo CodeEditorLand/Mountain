@@ -1,17 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleTime
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetSystemIdleTime: system idle time
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:getSystemIdleTime`: on macOS queries CGEventSource
-//! for the last key-down and left-mouse-down, takes the minimum and returns
-//! idle time in milliseconds.
+//! - `Fn() -> Result<Value, String>`: on macOS returns the idle time in
+//!   milliseconds - the minimum of the key-down and left-mouse-down intervals,
+//!   truncated to `u64`; other hosts return `0`.
+//! - `MUST` use the minimum of the key-down and left-mouse-down idle intervals
+//!   (mechanism: `Key.min(Mouse)`).
+//! - Refuses non-macOS hosts when ... returns `0` (mechanism:
+//!   `#[cfg(not(target_os = "macos"))]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-macOS hosts: returns `0`.
+//! - Queries only key-down and left-mouse-down; right mouse, scroll and other
+//!   input do not reset the interval.
+//! - Truncates fractional milliseconds.
+//! - On non-macOS, `0` is indistinguishable from immediate input.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 
+/// Returns the platform idle time in milliseconds, or `0` off macOS.
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{

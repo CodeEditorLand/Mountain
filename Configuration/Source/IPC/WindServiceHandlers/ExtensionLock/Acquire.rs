@@ -1,20 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Acquire
+//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Acquire: `extensionLock:acquire` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionLock:acquire(requestId, extensionId)`: grants the
-//! exclusive lock for the extension at once when it is free, otherwise queues
-//! the request behind the current holder and resolves once `Release` hands
-//! the lock over. A waiting future dropped before it resolves removes its
-//! waiter - and, when the lock was already handed to it but never observed,
-//! releases it to the next waiter - so a cancelled request cannot hold the
-//! lock forever.
+//! - `Fn(Arguments) -> Result<Value, String>`: grants the lock for
+//!   `Arguments[1]` to `Arguments[0]` immediately when free, otherwise queues
+//!   the request and resolves `null` once `Release` hands the lock over.
+//! - `MUST NOT` allow two concurrent holders for one extension id (mechanism:
+//!   `Table::Held` stores one request id).
+//! - `MUST` remove a dropped waiter and release a lock granted but never
+//!   observed to the next waiter (mechanism: `Guard` `Drop`).
+//! - Refuses a missing or non-string `requestId` or `extensionId` with a
+//!   parameter error (mechanism: `Result` via `ok_or_else`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string `requestId` / `extensionId`: parameter error.
-//! - A second concurrent holder for one extension id: `Table::Held` names one
-//!   request at a time.
+//! - Does not validate that the extension id exists.
+//! - Does not persist locks across process restarts.
+//!
+//! Implementation detail: Guard is a private drop guard used only by Fn.
+//! Test harness: the Test module proves exclusive grant and cancellation
+//! cleanup; test names stay identities.
 
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
@@ -24,10 +29,13 @@ use super::Table::{DropState, ExtensionState, GrantNext, Map, Waiter};
 /// Removes a queued waiter on drop and releases a lock that was granted but
 /// never observed.
 struct Guard {
+	/// Extension id whose table entry the guard cleans up.
 	ExtensionID:String,
 
+	/// Request id to remove from the queue or release.
 	RequestID:String,
 
+	/// Whether the guard still owns cleanup; cleared once the wait resolves.
 	Armed:bool,
 }
 
@@ -53,6 +61,12 @@ impl Drop for Guard {
 	}
 }
 
+/// Acquires the extension lock or waits until it is handed over.
+///
+/// # Errors
+///
+/// Returns a parameter error when `requestId` or `extensionId` is missing or
+/// not a string, or when the waiter's channel is closed.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let RequestID = Arguments
 		.first()
@@ -109,6 +123,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 #[cfg(test)]
 mod Test {
+	//! Proves a second acquire waits for release and a dropped waiter releases
+	//! its place; no concurrent holder is granted.
 	use serde_json::json;
 
 	use super::{super::Release, *};

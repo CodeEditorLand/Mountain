@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption::Encrypt
+//! # Mountain::IPC::WindServiceHandlers::Encryption::Encrypt: `encryption:encrypt` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `encryption:encrypt(value) -> string`: encrypts a plaintext
-//! string with AES-256-GCM and returns base64 `<12-byte nonce><ciphertext+tag>`
-//! for `EncryptionMainService`; empty input returns `""`.
+//! - `Fn(Arguments) -> Result<Value, String>`: encrypts the string at
+//!   `Arguments[0]` with AES-256-GCM and answers base64 `<12-byte
+//!   nonce><ciphertext+tag>`.
+//! - `MUST` answer `""` for empty input.
+//! - Refuses key derivation, key construction, RNG and seal failures with
+//!   formatted error strings (mechanism: `Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Key derivation, RNG or seal failures: formatted error strings.
+//! - A fresh random nonce is used per call; ciphertext is not deterministic.
+//! - Does not authenticate associated data (AAD is empty).
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::{
@@ -20,6 +24,13 @@ use serde_json::{Value, json};
 use crate::dev_log;
 use super::Key::Fn as DeriveKey;
 
+/// Encrypts the plaintext at `Arguments[0]` and answers a base64
+/// nonce-prefixed AES-256-GCM blob, or `""` for empty input.
+///
+/// # Errors
+///
+/// Returns an error string when the key cannot be derived, the key cannot be
+/// created, the RNG fails or sealing fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Plaintext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 

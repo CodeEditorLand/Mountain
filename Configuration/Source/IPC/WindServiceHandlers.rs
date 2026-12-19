@@ -1,24 +1,36 @@
 //! # Mountain::IPC::WindServiceHandlers: Wind IPC handler dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatcher and sub-module aggregator for Wind service handlers: 31 domain
-//! modules (`Cocoon`, `Commands`, `Configuration`, `Debug`, `Encryption`,
-//! `Extension`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `FileSystem`,
-//! `Git`, `History`, `Keybinding`, `Label`, `Lifecycle`, `ManagedSettings`,
-//! `Model`, `NativeDialog`, `NativeHost`, `Navigation`, `Notification`,
-//! `Output`, `Search`, `Sky`, `Storage`, `Terminal`, `Themes`, `UI`,
-//! `TreeView`, `Update`, `Workspaces`) plus `DispatchMatch` and `Utilities`,
-//! with thin forwarding wrappers `mountain_ipc_invoke`,
-//! `mountain_ipc_invoke_correlated` and `register_wind_ipc_handlers` all
-//! delegating to `DispatchMatch`.
+//! - `mountain_ipc_invoke(ApplicationHandle:tauri::AppHandle, command:String,
+//!   Arguments:Vec<serde_json::Value>) -> Result<serde_json::Value, String>`:
+//!   forwards to `DispatchMatch::mountain_ipc_invoke` with no correlation id.
+//! - `mountain_ipc_invoke_correlated(ApplicationHandle:tauri::AppHandle,
+//!   command:String, Arguments:Vec<serde_json::Value>,
+//!   CorrelationID:Option<String>) -> Result<serde_json::Value, String>`:
+//!   forwards to `DispatchMatch::mountain_ipc_invoke` with `CorrelationID`.
+//! - `register_wind_ipc_handlers(ApplicationHandle:&tauri::AppHandle) ->
+//!   Result<(), String>`: forwards to
+//!   `DispatchMatch::register_wind_ipc_handlers`.
+//! - `MUST NOT` implement dispatch logic here; each wrapper makes one call to
+//!   `DispatchMatch` (mechanism: body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
+//! - Nothing at this level for the handler modules: the children own each
 //!   handler.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - This file also owns the three forwarding wrappers above beside its 33
+//!   handler module declarations (`Cocoon`, `Commands`, `Configuration`,
+//!   `Debug`, `Diagnostic`, `Download`, `Encryption`, `Extension`,
+//!   `ExtensionHost`, `ExtensionLock`, `Extensions`, `FileSystem`, `Git`,
+//!   `History`, `Keybinding`, `Label`, `Lifecycle`, `ManagedSettings`, `Model`,
+//!   `NativeDialog`, `NativeHost`, `Navigation`, `Notification`, `Output`,
+//!   `Search`, `Sky`, `Storage`, `Terminal`, `Themes`, `UI`, `TreeView`,
+//!   `Update`, `Workspaces`) plus `DispatchMatch` and `Utilities`.
+//!
+//! Cohesive mechanism: the three forwarding wrappers are the public entry
+//! points that delegate to `DispatchMatch`; splitting them from the module
+//! list would separate the dispatcher from its public facade.
 
 pub mod Cocoon;
 
@@ -92,11 +104,13 @@ pub mod DispatchMatch;
 
 pub mod Utilities;
 
-// ============================================================================
-// Thin forwarding wrappers - all dispatch logic lives in DispatchMatch.rs.
-// ============================================================================
+// Thin forwarding wrappers: all dispatch logic lives in DispatchMatch.rs.
 
-/// Forward to the main IPC dispatch function in DispatchMatch.rs.
+/// Forwards a command to the main IPC dispatcher in `DispatchMatch`.
+///
+/// # Errors
+///
+/// Propagates the error returned by `DispatchMatch::mountain_ipc_invoke`.
 pub async fn mountain_ipc_invoke(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -113,9 +127,16 @@ pub async fn mountain_ipc_invoke(
 	.await
 }
 
-/// Correlated entry point: the `correlationID` that arrived as a sibling of
-/// `method`/`params` on the wire. Everything the request will need to be
-/// cancelled keys off this id - see `IPC::Cancellation`.
+/// Correlated entry point: forwards `command` and `CorrelationID` to
+/// `DispatchMatch::mountain_ipc_invoke`.
+///
+/// `CorrelationID` is the `correlationID` that arrived as a sibling of
+/// `method`/`params` on the wire; everything the request needs to be cancelled
+/// keys off this id (see `IPC::Cancellation`).
+///
+/// # Errors
+///
+/// Propagates the error returned by `DispatchMatch::mountain_ipc_invoke`.
 pub async fn mountain_ipc_invoke_correlated(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -134,7 +155,12 @@ pub async fn mountain_ipc_invoke_correlated(
 	.await
 }
 
-/// Forward to handler registration in DispatchMatch.rs.
+/// Forwards handler registration to `DispatchMatch`.
+///
+/// # Errors
+///
+/// Propagates the error returned by
+/// `DispatchMatch::register_wind_ipc_handlers`.
 pub fn register_wind_ipc_handlers(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {

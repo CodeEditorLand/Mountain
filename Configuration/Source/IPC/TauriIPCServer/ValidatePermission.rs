@@ -1,14 +1,24 @@
-//! # Mountain::IPC::TauriIPCServer::ValidatePermission
+//! # Mountain::IPC::TauriIPCServer::ValidatePermission: RBAC check for one
+//! operation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `PermissionManager::validate_permission`: RBAC check combining the
-//! context's direct permissions with those of its roles against the operation's
-//! required permissions, logging `AccessGranted` on success.
+//! - `Fn(Manager:&PermissionManager, operation:&str, context:&SecurityContext)
+//!   -> Result<(), String>`: unions `context.permissions` with the permissions
+//!   of every role in `context.roles`, checks each permission that
+//!   `PermissionManager::Required_Permissions(operation)` names and logs an
+//!   `AccessGranted` event on success.
+//! - `MUST` return `Ok(())` without logging when the operation requires no
+//!   permission (mechanism: early return on an empty required slice).
+//! - Refuses the first missing required permission with `"Missing permission:
+//!   <name>"` (mechanism: `Result` via `Guard`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing required permission: `"Missing permission: <name>"`.
+//! - Does not log a denial; only `AccessGranted` is recorded here.
+//! - Does not cache role lookups: every role in the context is read from the
+//!   manager on each call.
+//! - An unknown role contributes no permissions.
 
 use super::{
 	PermissionManager,
@@ -17,6 +27,11 @@ use super::{
 	SecurityEventType,
 };
 
+/// Validates `operation` against the context's direct and role permissions.
+///
+/// # Errors
+/// Returns `"Missing permission: <name>"` for the first required permission
+/// the context lacks.
 pub(crate) async fn Fn(
 	Manager:&PermissionManager,
 

@@ -1,14 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleCancel
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleCancel: cancel a running git operation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:cancel(operationID)`: sends SIGTERM (Unix) or
-//! `taskkill /T /F` (Windows) to the PID stashed for the operation.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:cancel(operationID)`; takes the PID registered for `<OperationID>`
+//!   and sends SIGTERM (Unix) or `taskkill /PID <pid> /T /F` (Windows), then
+//!   returns `null`.
+//! - Refuses an unknown or empty id by logging and returning `null` instead of
+//!   an error (mechanism: `match` on `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unknown id: silent no-op so late cancels for finished operations do not
-//!   spam errors.
+//! - Kill-command failures are ignored; the handler does not wait for or
+//!   confirm process exit.
+//! - A PID is consumed on cancel, so a second cancel for the same id is a
+//!   no-op.
 
 use serde_json::Value;
 
@@ -17,6 +23,11 @@ use crate::{
 	dev_log,
 };
 
+/// Cancels the git operation named by `<Arguments>[0]`.
+///
+/// # Errors
+///
+/// Never returns `Err`; an unknown operation id is a logged no-op.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = M!(Arguments
 		.get(0)

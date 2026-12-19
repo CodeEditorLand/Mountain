@@ -1,27 +1,34 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Normalize
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Normalize: flatten managed settings into a dot-key bag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Normalization of a parsed `managed-settings.json` object into the
-//! canonical dot-key bag the policy framework consumes, mirroring the pinned
-//! VS Code `normalizeManagedSettings`: scalar leaves flatten into
-//! dot-separated keys, the structured settings (`permissions.ask`/`allow`/
-//! `deny`, `vscode.allowedHarnesses`, the sandbox host/path lists,
-//! `enabledPlugins`, `strictKnownMarketplaces`, the MCP allow/deny lists,
-//! `extraKnownMarketplaces`, `telemetry.resourceAttributes`/`headers`,
-//! `autoTier`, `fusionTier`) are carried as JSON strings under their own key,
-//! and an object-shaped `telemetry`/`communication` block with no leaves keeps
-//! a `{}` anchor so it still outranks a weaker channel. `Raw` guards the shape
-//! (non-object input is `{}`); `Managed` runs the normalization.
+//! - `Raw(<Value>) -> Value`: returns the value unchanged when it is a JSON
+//!   object, otherwise `{}`.
+//! - `Managed(<Raw>) -> Value`: normalizes a managed-settings object into the
+//!   canonical dot-key bag; scalar leaves flatten into dot keys, structured
+//!   settings (`permissions.*`, `vscode.allowedHarnesses`, sandbox host/path
+//!   lists, `enabledPlugins`, `strictKnownMarketplaces`, MCP allow/deny lists,
+//!   `extraKnownMarketplaces`, `telemetry.resourceAttributes`/`headers`,
+//!   `autoTier`, `fusionTier`) are carried as JSON strings, and an
+//!   object-shaped `telemetry`/`communication` block with no leaves keeps a
+//!   `{}` anchor.
+//! - Refuses a non-object document by returning `{}` (mechanism: `match`/
+//!   `Option`).
+//! - Refuses a structured setting of the wrong shape by omitting it, except
+//!   pass-through keys which are carried whatever their shape (mechanism:
+//!   `match`/`Option`).
+//! - Refuses prototype-polluting keys (`__proto__`, `constructor`, `prototype`)
+//!   in encoded maps by skipping them (mechanism: `match`/ `continue`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-object document: `Raw` returns `{}`; `Managed` returns `{}` for a
-//!   non-object input.
-//! - A structured setting of the wrong shape: omitted (except the pass-through
-//!   keys, which are carried whatever their shape, matching the upstream
-//!   masking rule).
-//! - Prototype-polluting keys in the encoded maps: skipped.
+//! - Does not validate keys or values beyond the shape rules above; future
+//!   permission keys with no scalar leaves are carried as serialized JSON.
+//! - Does not merge channels or decide precedence; it only normalizes one
+//!   document.
+//!
+//! Because: the key set and encoders mirror the pinned VS Code
+//! `normalizeManagedSettings` so policy consumers see the same dot-key bag.
 
 use serde_json::{Map, Value, json};
 
@@ -351,6 +358,8 @@ fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
 }
 
 #[cfg(test)]
+/// Tests that prove scalar flattening, structured encoding, whole-block
+/// anchoring and non-object handling.
 mod Test {
 	use serde_json::json;
 

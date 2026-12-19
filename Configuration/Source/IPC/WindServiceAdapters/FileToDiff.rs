@@ -1,17 +1,21 @@
 //! # Mountain::IPC::WindServiceAdapters::FileToDiff: diff target URI
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single diff target URI used by Wind's `--diff` launch flag, mirroring
-//! `vscode.IDiffEditorInput::resource`.
+//! - `Struct`: single diff target URI used by Wind's `--diff` launch flag,
+//!   mirroring `vscode.IDiffEditorInput::resource`.
+//! - `MUST` keep `file_uri` as the serde wire key (mechanism: derived
+//!   `Serialize` / `Deserialize` with no rename).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not validate or resolve the URI.
 
 use serde::{Deserialize, Serialize};
 
+/// One diff target URI.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// URI of the file shown in the diff editor.
 	pub file_uri:String,
 }

@@ -1,18 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterWaitForExit
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterWaitForExit: `extensionHostStarter:waitForExit` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionHostStarter:waitForExit`: resolves when the Cocoon
-//! extension host process is gone (its PID disappears or changes), polling
-//! every 250 ms for up to 30 s; answers the exit-info shape
-//! `{code: null, signal: null}`. A host that never started resolves at once.
+//! - `Fn(_Arguments) -> Result<Value, String>`: waits until the Cocoon PID
+//!   disappears or changes, polling every 250 ms for up to 30 s, and answers `{
+//!   "code": null, "signal": null }`.
+//! - `MUST` answer immediately when no Cocoon PID exists and answer the same
+//!   shape at the 30 s cap.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Waiting past the cap: after 30 s the call answers the exit-info shape
-//!   rather than holding the starter's caller open forever.
-//! - Real exit codes: Cocoon's reaper is Mountain's own lifecycle, so the
-//!   code/signal stay null; only the exit event itself is observed.
+//! - Does not report the real exit code or signal; both stay `null`.
+//! - Never returns `Err` and ignores `_Arguments`.
 
 use std::time::Duration;
 
@@ -26,6 +25,8 @@ const Cap_Seconds:u64 = 30;
 /// Poll interval.
 const Poll_Millis:u64 = 250;
 
+/// Waits for the Cocoon PID to disappear or change, up to 30 s, and answers
+/// the null exit-info shape.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	let Started = match GetCocoonPID() {
 		Some(PID) => PID,

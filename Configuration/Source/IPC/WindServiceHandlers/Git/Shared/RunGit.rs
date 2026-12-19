@@ -1,15 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunGit
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RunGit: run one git subprocess
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns `git`, registers the PID, binds the current cancellation target and
-//! awaits output under a 30 s timeout (`GitExecTimeout`), returning
-//! `(exit_code, stdout, stderr)`; `-1` when signalled.
+//! - `Fn(OperationID: &str, Args: &[String], Cwd: Option<&str>) -> Result<(i32,
+//!   String, String), String>`: spawns `git` with `<Args>` in `<Cwd>` (or the
+//!   current directory), registers the PID, binds the current cancellation
+//!   target to `Target::Git`, awaits output under the 30 s `GitExecTimeout`,
+//!   clears the PID, and returns `(exit_code, stdout, stderr)`; the exit code
+//!   is `-1` when the child is signalled.
+//! - `MUST` kill the child on drop and clear its registry entry on completion,
+//!   wait error or timeout.
+//! - Refuses spawn and wait failures as error strings; on timeout takes the PID
+//!   and returns `"git exec timed out after 30s: git <args>"` (mechanism:
+//!   `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Spawn/wait failures: error strings; timeout: PID taken and `"git exec
-//!   timed out after 30s: git …"`.
+//! - `stdout` and `stderr` are decoded lossily (invalid UTF-8 is replaced) and
+//!   buffered in memory with no size cap.
+//! - The 30 s timeout is wall-clock for the whole invocation; `Args` is joined
+//!   with spaces only for logs.
+//! - On timeout the process is killed when the wait future is dropped; the
+//!   handler does not wait for the kill to complete.
 
 use std::time::Duration;
 
@@ -26,6 +38,13 @@ use crate::dev_log;
 /// the extension host's own watchdog fires.
 const GitExecTimeout:Duration = Duration::from_secs(30);
 
+/// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
+/// stderr)`.
+///
+/// # Errors
+///
+/// Returns an error string when spawning or waiting fails or when the 30 s
+/// timeout expires.
 pub async fn Fn(
 	OperationID:&str,
 
@@ -67,7 +86,7 @@ pub async fn Fn(
 
 			// Publish the operation id so a `Cancel` envelope naming this
 			// request's correlation id reaches `git:cancel`, which looks the
-			// pid up in the shared registry and SIGTERMs it. One bind here
+			// pid up in the shared registry and terminates it. One bind here
 			// covers exec / clone / pull / checkout / fetch / revListCount -
 			// every git operation goes through this function.
 			crate::IPC::Cancellation::BindCurrent(
@@ -90,10 +109,11 @@ pub async fn Fn(
 		},
 
 		Err(_) => {
-			// Timeout expired. SIGTERM the PID via the registry-aware helper
-			// so the running-process accounting stays consistent; the
-			// kill_on_drop(true) on the Command also covers the race where
-			// the subprocess hasn't been observed yet.
+			// Timeout expired. Remove the PID from the registry so the
+			// running-process accounting stays consistent; dropping the wait
+			// future drops the child, whose `kill_on_drop(true)` kills the
+			// subprocess and also covers the race where the subprocess has not
+			// been observed yet.
 			let _ = super::TakePID::Fn(OperationID);
 
 			dev_log!(

@@ -1,16 +1,28 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWriteFd
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:write` (fd form): positional write `[fd, pos, data,
-//! offset, length]` to a descriptor from `file:open`, accepting VSBuffer shapes
-//! (bare array, `{buffer}`/`{data}`, stringified index map); seeks, writes,
-//! flushes and returns bytes written, reinserting the file on error.
+//! - `Fn(Arguments) -> Result<Value, String>`: writes a byte range of
+//!   `Arguments[2]` at offset `Arguments[1]` to fd `Arguments[0]`, using
+//!   `Arguments[3]` as the data offset and `Arguments[4]` as the length, then
+//!   flushes and returns the bytes written.
+//! - `MUST` accept a bare number array, `{buffer}`/`{data}` wrappers
+//!   (recursively), or a stringified index map as the data argument (mechanism:
+//!   `ExtractBytes`).
+//! - `MUST` remove the file from `GetFdTable().Files` for the write and
+//!   reinsert it before returning, including on seek/write/flush error
+//!   (mechanism: `remove` + unconditional `insert`).
+//! - Refuses a data argument `ExtractBytes` cannot decode, fd `0`, unknown fds
+//!   and seek/write/flush failures with formatted `Err(String)` (mechanism:
+//!   `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Data with no bytes, fd `0`, unknown fd or seek/write/flush failures:
-//!   formatted error strings.
+//! - No length cap: the slice is bounded by the extracted byte vector.
+//! - Writes beyond the extracted data are clipped to its length.
+//!
+//! Implementation detail: `ExtractBytes` is used only by `Fn`.
+//! Test harness: `Test` holds the unit cases for `ExtractBytes`.
 
 use serde_json::{Value, json};
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};
@@ -23,8 +35,9 @@ use crate::{
 	dev_log,
 };
 
-/// Recover raw bytes from any of the JSON shapes a VSBuffer takes on the
-/// wire. Returns None when the value carries no byte payload.
+/// Recovers raw bytes from any of the JSON shapes a VSBuffer takes on the
+/// wire. Returns `None` when the value is not one of those shapes or an index
+/// map is malformed.
 fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 	match Data.as_array() {
 		Some(Array) => {
@@ -84,6 +97,12 @@ fn ExtractBytes(Data:&Value) -> Option<Vec<u8>> {
 	None
 }
 
+/// Writes a byte slice to an open descriptor at a position.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the data argument cannot be decoded, the fd is
+/// zero or unknown, or the seek, write or flush fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Fd = ArgU64(&Arguments, 0);
 
@@ -146,15 +165,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	Ok(json!(Written))
 }
 
+/// Proves `ExtractBytes` accepts bare arrays, `buffer` wrappers and index
+/// maps, and refuses empty or out-of-range maps.
 #[cfg(test)]
 mod Test {
 	use super::*;
 
+	/// A bare number array yields its bytes.
 	#[test]
 	fn test_bare_array() {
 		assert_eq!(ExtractBytes(&json!([104, 105])), Some(vec![104, 105]));
 	}
 
+	/// A `{buffer}` wrapper yields the wrapped bytes.
 	#[test]
 	fn test_buffer_wrapper() {
 		assert_eq!(
@@ -163,6 +186,7 @@ mod Test {
 		);
 	}
 
+	/// Nested `{buffer}` wrappers unwrap recursively.
 	#[test]
 	fn test_nested_buffer_wrapper() {
 		assert_eq!(
@@ -171,6 +195,7 @@ mod Test {
 		);
 	}
 
+	/// A stringified index map yields bytes in index order.
 	#[test]
 	fn test_index_map() {
 		assert_eq!(
@@ -179,11 +204,13 @@ mod Test {
 		);
 	}
 
+	/// An index map with an index past its length is refused.
 	#[test]
 	fn test_index_map_out_of_range_returns_none() {
 		assert_eq!(ExtractBytes(&json!({ "0": 104, "5": 105 })), None);
 	}
 
+	/// An empty object carries no payload and is refused.
 	#[test]
 	fn test_empty_object_returns_none() {
 		assert_eq!(ExtractBytes(&json!({})), None);

@@ -1,17 +1,27 @@
-//! # Mountain::IPC::WindServiceAdapters::WindServiceAdapter
+//! # Mountain::IPC::WindServiceAdapters::WindServiceAdapter: service factory
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bridge between Mountain's runtime and Wind's service interfaces:
-//! `ConvertToWindConfiguration` turns the sandbox config into
-//! `WindDesktopConfiguration`; `GetEnvironmentService`, `GetFileService`,
-//! `GetStorageService` and `GetConfigurationService` produce the per-domain
-//! wrappers from `Requires` providers.
+//! - `new(runtime:Arc<ApplicationRunTime>) -> Self`: stores the runtime used to
+//!   resolve providers.
+//! - `ConvertToWindConfiguration(mountain_config:serde_json::Value) ->
+//!   Result<WindDesktopConfiguration, String>`: parses Mountain's sandbox
+//!   config and maps it to Wind's desktop configuration.
+//! - `GetEnvironmentService()`, `GetFileService()`, `GetStorageService()`,
+//!   `GetConfigurationService()` -> `Result<..., String>`: build the per-domain
+//!   wrappers from runtime-required providers.
+//! - Refuses unparseable Mountain configuration as `Err(String)` prefixed
+//!   `Failed to parse Mountain configuration: ` (mechanism: `Result` /
+//!   `Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable Mountain configuration: `"Failed to parse Mountain
-//!   configuration: …"`.
+//! - Does not validate parsed configuration fields; `window_id` falls back to
+//!   `1` when it cannot parse as `u32`.
+//! - `ConvertToWindConfiguration` leaves launch-file, workspace, policies and
+//!   logger fields empty and sets `fullscreen`, `disable_layout_restore` and
+//!   `is_custom_zoom_level` to `Some(false)`.
+//! - The `Get*Service` methods never return `Err`.
 
 use std::sync::Arc;
 
@@ -39,17 +49,27 @@ use crate::{
 	dev_log,
 };
 
+/// Factory for Wind's service interfaces over Mountain's runtime.
 pub struct Struct {
+	/// Runtime whose environment resolves the required providers.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 }
 
 impl Struct {
+	/// Creates the factory over `runtime`.
 	pub fn new(runtime:Arc<ApplicationRunTime>) -> Self {
 		dev_log!("ipc", "[WindServiceAdapters] Creating Wind service adapter");
 
 		Self { runtime }
 	}
 
+	/// Parses Mountain's sandbox configuration and converts it to Wind's
+	/// desktop configuration.
+	///
+	/// # Errors
+	///
+	/// Returns `Failed to parse Mountain configuration: <error>` when
+	/// `mountain_config` does not deserialize into the sandbox DTO.
 	pub async fn ConvertToWindConfiguration(
 		&self,
 
@@ -93,6 +113,9 @@ impl Struct {
 		})
 	}
 
+	/// Builds the Wind environment service.
+	///
+	/// Returns `Ok` unconditionally.
 	pub async fn GetEnvironmentService(
 		&self,
 	) -> Result<WindEnvironmentService, String> {
@@ -104,6 +127,10 @@ impl Struct {
 		Ok(WindEnvironmentService::new())
 	}
 
+	/// Builds the Wind file service from the runtime's reader and writer
+	/// providers.
+	///
+	/// Returns `Ok` unconditionally.
 	pub async fn GetFileService(&self) -> Result<WindFileService, String> {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind file service");
 
@@ -116,6 +143,9 @@ impl Struct {
 		Ok(WindFileService::new(file_system_reader, file_system_writer))
 	}
 
+	/// Builds the Wind storage service from the runtime's storage provider.
+	///
+	/// Returns `Ok` unconditionally.
 	pub async fn GetStorageService(
 		&self,
 	) -> Result<WindStorageService, String> {
@@ -127,6 +157,10 @@ impl Struct {
 		Ok(WindStorageService::new(storage))
 	}
 
+	/// Builds the Wind configuration service from the runtime's configuration
+	/// provider.
+	///
+	/// Returns `Ok` unconditionally.
 	pub async fn GetConfigurationService(
 		&self,
 	) -> Result<WindConfigurationService, String> {

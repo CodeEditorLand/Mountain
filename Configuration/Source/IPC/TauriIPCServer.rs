@@ -1,18 +1,37 @@
-//! # Mountain::IPC::TauriIPCServer
+//! # Mountain::IPC::TauriIPCServer: Mountain<->Wind IPC bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Central Mountain↔Wind IPC bridge: `TauriIPCServer` owns connection state,
-//! subscription/command maps, permission checks, message compression (gzip),
-//! secure channels and a message cache, and dispatches through
-//! `WindServiceHandlers::DispatchMatch`; exposes `mountain_ipc_invoke`,
-//! `mountain_ipc_receive_message`, `mountain_ipc_get_status` and subscription
-//! commands; declares child modules `ReceiveMessage`, `Types` and friends.
+//! - Declares the bridge types (`TauriIPCMessage`, `ConnectionStatus`,
+//!   `TauriIPCServer`, `MessageCompressor`, `ConnectionPool`,
+//!   `ConnectionHandle`, `ConnectionStats`, `SecureMessageChannel`,
+//!   `EncryptedMessage`, `SecurityContext`, `PermissionManager`,
+//!   `SecurityEvent`, `SecurityEventType`, `Role`, `Permission`), the
+//!   `CompressionRatio() -> f64` aggregate and the child modules
+//!   `DecryptMessage`, `Dispose`, `InitializeDefaults`, `ProcessMessageQueue`,
+//!   `ReceiveMessage`, `SendMessage`, `StartHealthMonitoring` and
+//!   `ValidatePermission`.
+//! - `CompressionRatio() -> f64`: uncompressed bytes divided by compressed
+//!   bytes over every gzip batch; `1.0` while nothing has been compressed
+//!   (mechanism: `match` on the compressed counter).
+//! - `MUST` keep the `mountain_ipc_receive_message` and
+//!   `mountain_ipc_get_status` command names because Sky invokes them by that
+//!   wire name.
+//! - `MUST` emit `vscode-ipc-status` and `vscode-ipc-Message` for Wind
+//!   (mechanism: `AppHandle::emit` in `SendConnectionStatus`/`EmitMessage`).
+//! - Refuses a missing `TauriIPCServer` in app state with `Err("IPC Server not
+//!   found in application state")` (mechanism: `match` on `try_state`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown servers/methods and denied permissions: error responses; oversized
-//!   or invalid payloads are rejected before dispatch.
+//! - `GetConnectionStats` and `SendWithPool` construct a fresh `ConnectionPool`
+//!   per call, so pool state is not shared across calls.
+//! - `ConnectionPool::GetConnection` drops its semaphore permit when it
+//!   returns, so the pool does not bound concurrent connections.
+//! - `RecordPerformanceMetrics` only logs; no metrics are stored.
+//! - `IncomingMessage` logs listener errors and always returns `Ok(())`.
+//! - `SecureMessageChannel` keys are generated per instance and are not
+//!   persisted.
 
 use std::{
 	collections::HashSet,
@@ -58,70 +77,80 @@ pub mod StartHealthMonitoring;
 
 pub mod ValidatePermission;
 
-/// IPC Message structure matching Wind's ITauriIPCMessage interface
+/// IPC message matching Wind's `ITauriIPCMessage` interface.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TauriIPCMessage {
+	/// Logical channel the message belongs to.
 	pub channel:String,
 
+	/// JSON payload carried on the channel.
 	pub data:serde_json::Value,
 
+	/// Optional sender identifier (`"mountain"` for server-sent messages).
 	pub sender:Option<String>,
 
+	/// Unix epoch timestamp in milliseconds.
 	pub timestamp:u64,
 }
 
-/// Connection status Message
+/// Connection status payload emitted on `vscode-ipc-status` and returned by
+/// `mountain_ipc_get_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConnectionStatus {
+	/// Whether the IPC server currently reports a connection.
 	pub connected:bool,
 }
 
-/// Listener callback type
+/// Callback invoked with a message payload for one channel.
 type ListenerCallback =
 	Box<dyn Fn(serde_json::Value) -> Result<(), String> + Send + Sync>;
 
-/// Mountain's IPC Server counterpart to Wind's TauriIPCServer
+/// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]
 pub struct TauriIPCServer {
+	/// Tauri app handle used to emit events to Wind.
 	app_handle:AppHandle,
 
+	/// Channel name to registered listener callbacks.
 	listeners:Arc<BBTreeMap<String, Vec<ListenerCallback>>>,
 
+	/// Whether the server currently reports a connection to Wind.
 	is_connected:Arc<Mutex<bool>>,
 
+	/// Messages queued while the connection is down.
 	message_queue:Arc<Mutex<Vec<TauriIPCMessage>>>,
 
-	// D27: per-server cancel/settle registry, keyed by (channel, correlation
-	// id). Replaces the process-global statics formerly in ReceiveMessage.rs
-	// so a caller-supplied id collision in one channel cannot suppress a
-	// completion in another. Arc-backed so clones of the managed server share
-	// one registry.
+	/// Per-server cancel tombstones, keyed by (channel, correlation id), so a
+	/// caller-supplied id collision in one channel cannot suppress a
+	/// completion in another. Arc-backed so clones of the managed server share
+	/// one registry.
 	pub(crate) cancel_registry:Arc<Mutex<HashSet<(String, String)>>>,
 
+	/// Per-server settled tombstones, keyed by (channel, correlation id);
+	/// Arc-backed like `cancel_registry`.
 	pub(crate) settled_registry:Arc<Mutex<HashSet<(String, String)>>>,
 
-	// Correlation id -> admitted request, shared with `IPC::Cancellation`.
-	// `ReceiveMessage` writes it on a `Cancel` envelope, `mountain_ipc_invoke`
-	// writes it at admission and removes it on return. Arc-backed so clones of
-	// the managed server share one table, exactly like the two registries
-	// above.
+	/// Correlation id to admitted request, shared with `IPC::Cancellation`:
+	/// `mountain_ipc_invoke` inserts at admission and removes on return,
+	/// `Cancellation::Consume` removes when a cancel arrives. Arc-backed so
+	/// clones of the managed server share one table.
 	pub(crate) inflight_registry:crate::IPC::Cancellation::Registry,
 
-	// Number of entries in `inflight_registry`. The sync `bbtree::BBTreeMap`
-	// has no `len()`, and scanning the tree on every correlated request was
-	// O(in-flight).
+	/// Number of entries in `inflight_registry`. The sync `bbtree::BBTreeMap`
+	/// has no `len()`, and scanning the tree on every correlated request was
+	/// O(in-flight).
 	pub(crate) inflight_count:Arc<std::sync::atomic::AtomicUsize>,
 
-	// One permission table for the server's lifetime. Constructing and
-	// seeding a fresh `PermissionManager` on every envelope allocated ~30
-	// strings per message.
+	/// One permission table for the server's lifetime. Constructing and
+	/// seeding a fresh `PermissionManager` on every envelope allocated ~30
+	/// strings per message.
 	pub(crate) permission_manager:Arc<PermissionManager>,
 }
 
-/// Bytes before and after gzip in `MessageCompressor`, read by the status
-/// reporter's `compression_ratio`.
+/// Bytes after gzip in `MessageCompressor`, read by `CompressionRatio`.
 static COMPRESSED_BYTES:AtomicU64 = AtomicU64::new(0);
 
+/// Bytes before gzip in `MessageCompressor`, read by `CompressionRatio`.
 static UNCOMPRESSED_BYTES:AtomicU64 = AtomicU64::new(0);
 
 /// Aggregate gzip ratio over every compressed batch: uncompressed bytes divided
@@ -138,20 +167,26 @@ pub fn CompressionRatio() -> f64 {
 	}
 }
 
-/// Message compression utility for optimizing IPC Message transfer
+/// Gzip compressor for batches of IPC messages.
 pub struct MessageCompressor {
+	/// Gzip compression level passed to `Compression::new`.
 	CompressionLevel:u32,
 
+	/// Message count at or above which `ShouldBatch` reports true.
 	BatchSize:usize,
 }
 
 impl MessageCompressor {
-	/// Create a new Message compressor with specified parameters
+	/// Creates a compressor with the given gzip level and batch size.
 	pub fn new(CompressionLevel:u32, BatchSize:usize) -> Self {
 		Self { BatchSize, CompressionLevel }
 	}
 
-	/// Compress messages using Gzip for efficient transfer
+	/// Serialises `Messages` as JSON and gzips the result, adding both byte
+	/// counts to the `CompressionRatio` counters.
+	///
+	/// # Errors
+	/// Returns a string error when serialization or gzip encoding fails.
 	pub fn CompressMessages(
 		&self,
 
@@ -178,7 +213,11 @@ impl MessageCompressor {
 		Ok(Compressed)
 	}
 
-	/// Decompress messages from compressed data
+	/// Decompresses gzip data back into IPC messages.
+	///
+	/// # Errors
+	/// Returns a string error when gunzip decoding or JSON deserialization
+	/// fails.
 	pub fn DecompressMessages(
 		&self,
 
@@ -196,14 +235,14 @@ impl MessageCompressor {
 			|> Context("Failed to deserialize messages"))
 	}
 
-	/// Check if messages should be batched for compression
+	/// True when `MessagesCount` is at least the configured batch size.
 	pub fn ShouldBatch(&self, MessagesCount:usize) -> bool {
 		MessagesCount >= self.BatchSize
 	}
 }
 
 impl TauriIPCServer {
-	/// Create a new Tauri IPC Server instance
+	/// Creates a server with empty registries, queues and default permissions.
 	pub fn new(app_handle:AppHandle) -> Self {
 		dev_log!("ipc", "[TauriIPCServer] Initializing Mountain IPC Server");
 
@@ -228,7 +267,12 @@ impl TauriIPCServer {
 		}
 	}
 
-	/// Initialize the IPC server and set up event listeners
+	/// Marks the server connected, emits `vscode-ipc-status` and drains the
+	/// message queue.
+	///
+	/// # Errors
+	/// Returns a string error when the connection-status lock is poisoned or
+	/// the status emit fails.
 	pub async fn initialize(&self) -> Result<(), String> {
 		dev_log!("ipc", "[TauriIPCServer] Setting up IPC listeners");
 
@@ -252,7 +296,11 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Send a Message to the Wind frontend
+	/// Sends `data` on `channel`, queueing it while the connection is down.
+	///
+	/// # Errors
+	/// Returns a string error when the connection-status or queue lock is
+	/// poisoned or the emit fails.
 	pub async fn send(
 		&self,
 
@@ -263,7 +311,11 @@ impl TauriIPCServer {
 		SendMessage::Fn(self, channel, data).await
 	}
 
-	/// Register a listener for incoming messages from Wind
+	/// Appends `callback` to the listeners registered for `channel`.
+	///
+	/// # Errors
+	/// Never returns `Err`; the `Result` is retained for callers that propagate
+	/// errors.
 	pub fn on(
 		&self,
 
@@ -288,7 +340,12 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Remove a listener
+	/// Removes `callback` from the listeners registered for `channel` by
+	/// pointer identity, and drops the channel entry when it becomes empty.
+	///
+	/// # Errors
+	/// Never returns `Err`; the `Result` is retained for callers that propagate
+	/// errors.
 	pub fn off(
 		&self,
 
@@ -317,7 +374,12 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Handle incoming messages from Wind
+	/// Invokes every listener registered for the message's channel; listener
+	/// errors and a missing channel are logged.
+	///
+	/// # Errors
+	/// Never returns `Err`; the `Result` is retained for callers that propagate
+	/// errors.
 	pub async fn IncomingMessage(
 		&self,
 
@@ -359,7 +421,7 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Send connection status to Wind
+	/// Emits `vscode-ipc-status` with the connection flag.
 	async fn SendConnectionStatus(&self, connected:bool) -> Result<(), String> {
 		let status = ConnectionStatus { connected };
 
@@ -375,7 +437,7 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Emit a Message to Wind
+	/// Emits `vscode-ipc-Message` with `Message`.
 	async fn EmitMessage(
 		&self,
 
@@ -393,10 +455,13 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Process queued messages
+	/// Drains queued messages through `ProcessMessageQueue::Fn`.
 	async fn ProcessMessageQueue(&self) { ProcessMessageQueue::Fn(self).await }
 
-	/// Get connection status
+	/// Returns the current connection flag.
+	///
+	/// # Errors
+	/// Returns a string error when the connection-status lock is poisoned.
 	pub fn GetConnectionStatus(&self) -> Result<bool, String> {
 		let guard = M!(self.is_connected.lock()
 			|> Context("Failed to get connection status"))?;
@@ -404,7 +469,10 @@ impl TauriIPCServer {
 		Ok(*guard)
 	}
 
-	/// Get queued Message count
+	/// Returns the number of queued messages.
+	///
+	/// # Errors
+	/// Returns a string error when the message-queue lock is poisoned.
 	pub fn GetQueueSize(&self) -> Result<usize, String> {
 		let guard = M!(self.message_queue.lock()
 			|> Context("Failed to get queue size"))?;
@@ -412,10 +480,19 @@ impl TauriIPCServer {
 		Ok(guard.len())
 	}
 
-	/// Cleanup resources
+	/// Clears listeners and the queue and marks the connection disconnected.
+	///
+	/// # Errors
+	/// Returns a string error when the queue or connection-status lock is
+	/// poisoned.
 	pub fn dispose(&self) -> Result<(), String> { Dispose::Fn(self) }
 
-	/// Advanced: Validate Message permissions
+	/// Validates the channel's required permissions against a security context;
+	/// an operation with no required permission returns `Ok(())` without
+	/// building a context.
+	///
+	/// # Errors
+	/// Returns the permission error when a required permission is missing.
 	pub async fn ValidateMessagePermissions(
 		&self,
 
@@ -436,22 +513,22 @@ impl TauriIPCServer {
 		self.permission_manager.ValidatePermission(&operation, &context).await
 	}
 
-	/// Advanced: Create security context from Message
+	/// Builds the loopback security context used for permission checks: the
+	/// `user` role, no direct permissions and the sender or `"unknown"`.
 	fn CreateSecurityContext(
 		&self,
 
 		Message:&TauriIPCMessage,
 	) -> SecurityContext {
 		SecurityContext {
+			// IPC connections use the loopback address (localhost only).
 			ip_address:"127.0.0.1".to_string(),
 
-			// Default role assigned to authenticated IPC connections
 			permissions:vec![],
 
+			// Default role assigned to authenticated IPC connections.
 			roles:vec!["user".to_string()],
 
-			// IPC connections use loopback address for security (localhost
-			// only)
 			timestamp:std::time::SystemTime::UNIX_EPOCH
 				+ std::time::Duration::from_millis(Message.timestamp),
 
@@ -459,12 +536,12 @@ impl TauriIPCServer {
 		}
 	}
 
-	/// Advanced: Log security event
+	/// Appends `event` to the permission manager's audit log.
 	pub async fn LogSecurityEvent(&self, event:SecurityEvent) {
 		self.permission_manager.LogSecurityEvent(event).await;
 	}
 
-	/// Advanced: Record performance metrics
+	/// Logs one performance record; no metrics are stored.
 	pub async fn RecordPerformanceMetrics(
 		&self,
 
@@ -485,7 +562,11 @@ impl TauriIPCServer {
 		);
 	}
 
-	/// Advanced: Get security audit log
+	/// Returns up to `limit` audit events, newest first.
+	///
+	/// # Errors
+	/// Never returns `Err`; the `Result` is retained for callers that propagate
+	/// errors.
 	pub async fn GetSecurityAuditLog(
 		&self,
 
@@ -494,7 +575,12 @@ impl TauriIPCServer {
 		Ok(self.permission_manager.GetAuditLog(limit).await)
 	}
 
-	/// Send compressed Message batch
+	/// Gzips `messages` at level 6 and sends them as a base64
+	/// `compressed_batch` message on `channel`.
+	///
+	/// # Errors
+	/// Returns a string error when compression, serialization or the send
+	/// fails.
 	pub async fn SendCompressedBatch(
 		&self,
 
@@ -531,7 +617,12 @@ impl TauriIPCServer {
 		self.send(channel, Batch).await
 	}
 
-	/// Handle compressed batch Message
+	/// Decodes a base64 `compressed_batch` payload and dispatches each message
+	/// it contains.
+	///
+	/// # Errors
+	/// Returns a string error when the payload is not a string, base64 or
+	/// gunzip fails, or dispatch fails.
 	pub async fn CompressedBatch(
 		&self,
 
@@ -559,7 +650,11 @@ impl TauriIPCServer {
 		Ok(())
 	}
 
-	/// Send Message using connection pool
+	/// Acquires a handle from a fresh connection pool, sends the message and
+	/// releases the handle.
+	///
+	/// # Errors
+	/// Returns a string error when acquiring a connection or the send fails.
 	pub async fn SendWithPool(
 		&self,
 
@@ -579,14 +674,23 @@ impl TauriIPCServer {
 		result
 	}
 
-	/// Get connection pool statistics
+	/// Returns statistics from a freshly constructed `ConnectionPool`.
+	///
+	/// # Errors
+	/// Never returns `Err`; the `Result` is retained for callers that propagate
+	/// errors.
 	pub async fn GetConnectionStats(&self) -> Result<ConnectionStats, String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
 
 		Ok(pool.GetStats().await)
 	}
 
-	/// Send encrypted Message
+	/// Encrypts a message on a fresh `SecureMessageChannel` and sends it on
+	/// `secure_message`.
+	///
+	/// # Errors
+	/// Returns a string error when channel creation, encryption, serialization
+	/// or the send fails.
 	pub async fn SendSecure(
 		&self,
 
@@ -619,7 +723,12 @@ impl TauriIPCServer {
 		self.send("secure_message", encrypted_data).await
 	}
 
-	/// Handle encrypted Message
+	/// Deserialises an encrypted message, decrypts it on a fresh
+	/// `SecureMessageChannel` and dispatches it.
+	///
+	/// # Errors
+	/// Returns a string error when deserialization, channel creation,
+	/// decryption or dispatch fails.
 	pub async fn SecureMessage(
 		&self,
 
@@ -637,7 +746,10 @@ impl TauriIPCServer {
 		self.IncomingMessage(Message).await
 	}
 
-	/// Handle Message with permission validation
+	/// Validates permissions for the message's channel, then dispatches it.
+	///
+	/// # Errors
+	/// Returns a string error when a required permission is missing.
 	pub async fn MessageWithPermissions(
 		&self,
 
@@ -658,40 +770,46 @@ impl TauriIPCServer {
 	}
 }
 
-/// Connection pool for IPC operations - manages concurrent connections
-/// efficiently
-///
-/// **Purpose:** Prevents connection exhaustion by pooling connections and
-/// reusing them **Features:** Health monitoring, automatic cleanup,
-/// configurable timeouts
+/// Connection pool for IPC operations: tracks active handles and samples their
+/// health.
 pub struct ConnectionPool {
+	/// Semaphore capacity and the `max_connections` reported by `GetStats`.
 	MaxConnections:usize,
 
+	/// Timeout for acquiring a semaphore permit in `GetConnection`.
 	ConnectionTimeout:Duration,
 
+	/// Permit source; `GetConnection` acquires one per call.
 	Semaphore:Arc<Semaphore>,
 
+	/// Live connection handles keyed by handle id.
 	ActiveConnection:Arc<BBTreeMap<String, ConnectionHandle>>,
 
+	/// Health checker shared with the monitoring tasks.
 	HealthChecker:Arc<AsyncMutex<ConnectionHealthChecker>>,
 }
 
-/// Handle representing an active connection
+/// One tracked IPC connection handle.
 #[derive(Clone)]
 pub struct ConnectionHandle {
+	/// Unique handle id (UUID v4).
 	pub id:String,
 
+	/// Instant the handle was created.
 	pub created_at:std::time::Instant,
 
+	/// Instant of the last health update.
 	pub last_used:std::time::Instant,
 
+	/// Health score from 0.0 to 100.0.
 	pub health_score:f64,
 
+	/// Consecutive failures since the last success.
 	pub error_count:usize,
 }
 
 impl ConnectionHandle {
-	/// Create a new connection Handle with health monitoring
+	/// Creates a handle with score 100.0, zero errors and a new UUID.
 	pub fn new() -> Self {
 		Self {
 			created_at:std::time::Instant::now(),
@@ -706,7 +824,9 @@ impl ConnectionHandle {
 		}
 	}
 
-	/// Update health score based on operation success
+	/// Updates the score and error count from one operation outcome: +10 points
+	/// (capped at 100) and a cleared error count on success, -25 points
+	/// (floored at 0) and one more error on failure; stamps `last_used`.
 	pub fn UpdateHealth(&mut self, success:bool) {
 		if success {
 			self.health_score = (self.health_score + 10.0).min(100.0);
@@ -721,19 +841,19 @@ impl ConnectionHandle {
 		self.last_used = std::time::Instant::now();
 	}
 
-	/// Check if connection is healthy
+	/// True while `health_score` is above 50.0 and `error_count` is below 5.
 	pub fn IsHealthy(&self) -> bool {
 		self.health_score > 50.0 && self.error_count < 5
 	}
 
-	/// Check if connection is alive (non-degraded, not expired).
+	/// True while `health_score` is above 0.0 and `error_count` is below 10.
 	pub fn IsAlive(&self) -> bool {
 		self.health_score > 0.0 && self.error_count < 10
 	}
 }
 
 impl ConnectionPool {
-	/// Create a new connection pool with specified parameters
+	/// Creates a pool with the given connection cap and acquire timeout.
 	pub fn new(MaxConnections:usize, ConnectionTimeout:Duration) -> Self {
 		Self {
 			ActiveConnection:Arc::new(BBTreeMap::new()),
@@ -750,7 +870,12 @@ impl ConnectionPool {
 		}
 	}
 
-	/// Get a connection Handle from the pool with timeout
+	/// Acquires a permit within the timeout, records a new handle and starts
+	/// its health monitor.
+	///
+	/// # Errors
+	/// Returns a string error when the acquire times out or the semaphore is
+	/// closed.
 	pub async fn GetConnection(&self) -> Result<ConnectionHandle, String> {
 		let _permit = M!(timeout(self.ConnectionTimeout, self.Semaphore.acquire())
 			.await
@@ -767,14 +892,12 @@ impl ConnectionPool {
 		Ok(Handle)
 	}
 
-	/// Release a connection Handle back to the pool
+	/// Removes the handle from the active map.
 	pub async fn ReleaseConnection(&self, Handle:ConnectionHandle) {
 		self.ActiveConnection.remove(&Handle.id);
-
-		// The permit is released when dropped
 	}
 
-	/// Get connection statistics for monitoring
+	/// Counts active and healthy handles and reports the available permits.
 	pub async fn GetStats(&self) -> ConnectionStats {
 		let mut total_connections = 0usize;
 
@@ -803,7 +926,8 @@ impl ConnectionPool {
 		}
 	}
 
-	/// Clean up stale connections
+	/// Removes handles unused for more than 300 seconds or not healthy and
+	/// returns the number removed.
 	pub async fn CleanUpStaleConnections(&self) -> usize {
 		let now = std::time::Instant::now();
 
@@ -831,21 +955,21 @@ impl ConnectionPool {
 		stale_count
 	}
 
-	/// Start health monitoring for a connection
+	/// Starts the monitoring task for `connection_id`.
 	async fn StartHealthMonitoring(&self, connection_id:&str) {
 		StartHealthMonitoring::Fn(self, connection_id).await
 	}
 }
 
-/// Connection health checker
+/// Stateless health checker for connection handles.
 struct ConnectionHealthChecker {}
 
 impl ConnectionHealthChecker {
+	/// Creates an empty checker.
 	fn new() -> Self { Self {} }
 
-	/// Check connection health - returns true if the connection handle has a
-	/// live channel. No artificial sleep; this is called from an idle
-	/// background task so latency doesn't matter.
+	/// Returns `Handle.IsAlive()`; no network probe and no artificial sleep,
+	/// because the caller is an idle background task.
 	async fn CheckConnectionHealth(
 		&self,
 
@@ -855,29 +979,40 @@ impl ConnectionHealthChecker {
 	}
 }
 
-/// Connection statistics
+/// Snapshot of connection pool counters.
 #[derive(Debug, Clone, Default)]
 pub struct ConnectionStats {
+	/// Number of handles currently in the active map.
 	pub total_connections:usize,
 
+	/// Number of active handles reporting healthy.
 	pub healthy_connections:usize,
 
+	/// Configured pool capacity.
 	pub max_connections:usize,
 
+	/// Semaphore permits currently available.
 	pub available_permits:usize,
 
+	/// Configured acquire timeout.
 	pub connection_timeout:Duration,
 }
 
-/// Secure Message channel with encryption and authentication
+/// AES-256-GCM and HMAC-SHA256 channel for IPC messages.
 pub struct SecureMessageChannel {
+	/// AES-256-GCM key used to seal and open messages.
 	encryption_key:LessSafeKey,
 
+	/// 32-byte HMAC-SHA256 key used to authenticate ciphertext.
 	hmac_key:Vec<u8>,
 }
 
 impl SecureMessageChannel {
-	/// Create a new secure channel
+	/// Generates fresh random AES-256-GCM and HMAC-SHA256 keys.
+	///
+	/// # Errors
+	/// Returns a string error when the system RNG fails or the AES key is
+	/// rejected.
 	pub fn new() -> Result<Self, String> {
 		let rng = SystemRandom::new();
 
@@ -900,7 +1035,12 @@ impl SecureMessageChannel {
 		Ok(Self { encryption_key, hmac_key })
 	}
 
-	/// Encrypt and authenticate a Message
+	/// Serialises `Message`, seals it with a fresh 12-byte nonce and appends an
+	/// HMAC-SHA256 tag over the ciphertext.
+	///
+	/// # Errors
+	/// Returns a string error when serialization, nonce generation or sealing
+	/// fails.
 	pub fn EncryptMessage(
 		&self,
 
@@ -939,7 +1079,11 @@ impl SecureMessageChannel {
 		})
 	}
 
-	/// Decrypt and verify a Message
+	/// Verifies the HMAC, decrypts the ciphertext and deserialises the message.
+	///
+	/// # Errors
+	/// Returns a string error on HMAC mismatch, a non-12-byte nonce, AEAD
+	/// failure or bad JSON.
 	pub fn DecryptMessage(
 		&self,
 
@@ -948,24 +1092,35 @@ impl SecureMessageChannel {
 		DecryptMessage::Fn(self, encrypted)
 	}
 
-	/// Rotate encryption keys
+	/// Replaces both keys with a freshly generated pair.
+	///
+	/// # Errors
+	/// Returns a string error when key generation fails.
 	pub fn RotateKeys(&mut self) -> Result<(), String> {
 		*self = Self::new()?;
 		Ok(())
 	}
 }
 
-/// Encrypted Message structure
+/// Encrypted IPC message payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EncryptedMessage {
+	/// 12-byte AES-GCM nonce.
 	nonce:Vec<u8>,
 
+	/// Sealed message bytes including the authentication tag.
 	ciphertext:Vec<u8>,
 
+	/// HMAC-SHA256 tag over `ciphertext`.
 	hmac_tag:Vec<u8>,
 }
 
-/// Advanced permission-based IPC Message handler
+/// Tauri command that receives one IPC message from Wind and dispatches it;
+/// cancel envelopes are handled before permission validation.
+///
+/// # Errors
+/// Returns a string error when the IPC server is absent or permission
+/// validation fails.
 #[tauri::command]
 pub async fn mountain_ipc_receive_message(
 	app_handle:tauri::AppHandle,
@@ -986,6 +1141,10 @@ pub async fn mountain_ipc_receive_message(
 ///   "connected": true
 /// }
 /// ```
+///
+/// # Errors
+/// Returns a string error when the IPC server is absent from app state or its
+/// connection-status lock is poisoned.
 #[tauri::command]
 pub async fn mountain_ipc_get_status(
 	app_handle:tauri::AppHandle,

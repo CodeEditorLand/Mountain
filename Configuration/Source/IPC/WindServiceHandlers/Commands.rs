@@ -1,16 +1,17 @@
 //! # Mountain::IPC::WindServiceHandlers::Commands: command registry handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declaration file for the Wind command registry handlers; it declares
-//! `Execute` and `GetAll` and holds no definition of its own.
+//! - `MUST` expose the Wind command registry handlers through the two child
+//!   atoms: `Execute` and `GetAll`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   execution and listing.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own execution and
+//!   listing.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod Execute;
 

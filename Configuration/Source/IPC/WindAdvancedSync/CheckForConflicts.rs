@@ -1,14 +1,25 @@
-//! # Mountain::IPC::WindAdvancedSync::CheckForConflicts
+//! # Mountain::IPC::WindAdvancedSync::CheckForConflicts: reject conflicting
+//! changes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Conflict detection: rejects a change when the target document was modified
-//! within the last 10 seconds or is already in `SyncState::Conflicted`.
+//! - `Fn(Sync:&WindAdvancedSync, change:&DocumentChange) -> Result<(),
+//!   String>`: looks up `change.document_id` in `synchronized_documents` and
+//!   rejects the change when the document was modified less than 10 seconds ago
+//!   or its state is `Conflicted`.
+//! - Refuses a recent modification with `"Document <id> was modified recently
+//!   (<n>s ago)"` and a conflicted document with `"Document <id> is in
+//!   conflicted state"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Recent modifications and conflicted documents: error strings naming the
-//!   document; unknown documents pass.
+//! - Passes an unknown document id without a conflict check (mechanism: the
+//!   `None` arm of the map lookup).
+//! - Does not guard a `last_modified` later than the clock: the `u64`
+//!   subtraction can underflow (panic in debug, wrap in release).
+//! - Checks the recent-modification rule before the conflicted state, so a
+//!   recent conflicted document reports the recent-modification error.
+//! - Recovers a poisoned `document_sync` lock by taking the inner guard.
 
 use std::time::SystemTime;
 
@@ -18,6 +29,12 @@ use crate::IPC::WindAdvancedSync::{
 	WindAdvancedSync,
 };
 
+/// Rejects `change` when its document was modified within 10 seconds or is
+/// conflicted.
+///
+/// # Errors
+/// Returns the recent-modification or conflicted-state message naming the
+/// document.
 pub(crate) async fn Fn(
 	Sync:&WindAdvancedSync,
 

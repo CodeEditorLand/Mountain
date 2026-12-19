@@ -1,21 +1,31 @@
-//! # Mountain::IPC::TauriIPCServer::StartHealthMonitoring
+//! # Mountain::IPC::TauriIPCServer::StartHealthMonitoring: per-connection
+//! health tick
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `ConnectionPool::StartHealthMonitoring`: spawns a 30-second-interval
-//! monitor that checks the connection, updates its health score and logs when
-//! it turns unhealthy.
+//! - `Fn(Pool:&ConnectionPool, connection_id:&str)`: spawns a Tokio task that
+//!   every 30 seconds reads the handle for `connection_id`, asks
+//!   `ConnectionHealthChecker::CheckConnectionHealth`, records the outcome with
+//!   `ConnectionHandle::UpdateHealth` and logs when the handle is no longer
+//!   healthy.
+//! - `MUST` stop the task once the handle is removed from
+//!   `Pool.ActiveConnection` (mechanism: `let ... else` break on the read and
+//!   an `update` returning `None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: the task exits when the connection is removed from
-//!   the pool.
+//! - The checker is `ConnectionHandle::IsAlive()`: no network or file probe
+//!   runs, and the task cannot revive a handle on its own.
+//! - The task is detached: nothing can abort it early, and it runs until the
+//!   handle leaves the pool.
+//! - The first tick fires immediately rather than after 30 seconds.
 
 use std::time::Duration;
 
 use super::ConnectionPool;
 use crate::dev_log;
 
+/// Spawns the 30 s health monitor for `connection_id`.
 pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
 	let health_checker = Pool.HealthChecker.clone();
 

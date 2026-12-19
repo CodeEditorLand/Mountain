@@ -1,37 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost: native OS handlers
+//! # Mountain::IPC::WindServiceHandlers::NativeHost: native OS handler index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Native OS-layer handlers, one `pub async fn Fn` per child: clipboard
-//! (`ClipboardHas`, `ClipboardReadBuffer`, `ClipboardReadFindText`,
-//! `ClipboardReadImage`, `ClipboardReadText`, `ClipboardTriggerPaste`,
-//! `ClipboardWriteBuffer`, `ClipboardWriteFindText`, `ClipboardWriteText`),
-//! window family gated by `#[Rail::when("Capability/Window")]`
-//! (`CloseWindow`, `FocusWindow`, `GetWindows`, `IsFullscreen`, `IsMaximized`,
-//! `MaximizeWindow`, `MinimizeWindow`, `OnDidChangeMaximizeState`,
-//! `PositionWindow`, `SetDocumentEdited`, `SetMinimumSize`,
-//! `SetRepresentedFilename`, `SetTitle`, `SetWindowAlwaysOnTop`,
-//! `ToggleFullScreen`, `ToggleWindowAlwaysOnTop`, `UnmaximizeWindow`) and the
-//! rest (`Exit`, `FindFreePort`, `GetColorScheme`, `GetEnvironmentPaths`,
-//! `GetSystemIdleState`, `GetSystemIdleTime`, `GetWebSocketConfig`,
-//! `HasWSLFeatureInstalled`, `InstallShellCommand`, `IsPortFree`,
-//! `IsRunningUnderARM64Translation`, `KillProcess`, `MoveItemToTrash`,
-//! `OpenDevTools`, `OpenExternal`, `OSProperties`, `OSStatistics`,
-//! `PickFolder`, `Quit`, `Relaunch`, `Reload`, `ResolveProxy`,
-//! `Router`, `ShowItemInFolder`, `ShowMessageBox`, `ShowOpenDialog`,
-//! `ShowSaveDialog`, `ShowSaveDialogUI`, `StartPowerSaveBlocker`,
-//! `ToggleDevTools`, `UninstallShellCommand`).
+//! - `MUST` declare the native OS handler children: clipboard modules, the
+//!   window modules gated by `#[Rail::when("Capability/Window")]`, and the
+//!   remaining host, process and dialog utilities.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
+//! - Nothing at this level: declaration file; the children own each handler.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
 pub mod ClipboardHas;
 
-/// Minimal PNG encoder for clipboard images (RGBA8 to PNG bytes).
+/// PNG encode/decode helpers for clipboard images.
 pub mod ClipboardPng;
 
 pub mod ClipboardReadBuffer;

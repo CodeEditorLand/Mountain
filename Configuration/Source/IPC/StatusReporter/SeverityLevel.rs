@@ -1,24 +1,29 @@
 //! # Mountain::IPC::StatusReporter::SeverityLevel: issue severity enum
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Severity rating attached to a `HealthIssue::Struct`: `Low`, `Medium`,
-//! `High` or `Critical`; drives whether an alert is informational or pages
-//! on-call.
+//! - Declares `Enum`: severity rating attached to a `HealthIssue::Struct`:
+//!   `Low`, `Medium`, `High` or `Critical`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain serializable enum.
+//! - Nothing at this level: declaration-only enum; nothing reads the level to
+//!   change alerting behaviour.
 
 use serde::{Deserialize, Serialize};
 
+/// Severity rating attached to a health-check finding.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+	/// Lowest severity rating.
 	Low,
 
+	/// Moderate severity rating.
 	Medium,
 
+	/// High severity rating.
 	High,
 
+	/// Highest severity rating.
 	Critical,
 }

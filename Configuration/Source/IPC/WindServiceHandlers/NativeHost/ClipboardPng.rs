@@ -1,24 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardPng
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardPng: encode and decode PNG clipboard images
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A minimal PNG encoder for clipboard images: RGBA8 pixels in, a PNG byte
-//! stream out (signature, `IHDR` with bit depth 8 / colour type 6, one
-//! `IDAT` of zlib-compressed unfiltered scanlines, `IEND`). The CRC32 and
-//! zlib pieces are `crc32fast` and `flate2`.
+//! - `Fn(<Width>, <Height>, <Rgba>) -> Vec<u8>`: encodes RGBA8 pixels as a PNG
+//!   byte stream (signature, `IHDR` bit depth 8 / colour type 6, one `IDAT` of
+//!   zlib-compressed unfiltered scanlines, `IEND`); zero width or height
+//!   returns an empty vector.
+//! - `Decode(<Png>) -> Option<(usize, usize, Vec<u8>)>`: decodes an 8-bit
+//!   non-interlaced grey, RGB or RGBA PNG into `(width, height, rgba)`.
+//! - `MUST` pad rows missing from a short `Rgba` input with transparent black
+//!   rather than truncating the PNG.
+//! - Refuses an encoder write/finish failure by returning an empty vector and
+//!   an unsupported or corrupt PNG by returning `None` (mechanism: empty `Vec`
+//!   and `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `arboard` hands back raw RGBA8 and the workbench's `readImage` expects PNG
-//! bytes; the workspace has no PNG crate, and this encoder is the whole of
-//! what the one caller needs.
+//! - Does not verify PNG CRCs; `Decode` does not support palette, 16-bit or
+//!   interlaced images and ignores chunk order beyond finding `IHDR` and
+//!   concatenating `IDAT`.
 //!
-//! ## What it refuses
-//!
-//! - An image whose byte length does not cover `width * height * 4`: the
-//!   missing rows are written transparent black, never a truncated file.
-//! - An encoder failure: an empty buffer (a zero-length PNG is not valid, so
-//!   the caller sees no image).
+//! Because: `arboard` hands back raw RGBA8 and the workbench's `readImage`
+//! expects PNG bytes; the workspace has no PNG crate.
 
 use std::io::Write;
 
@@ -108,11 +111,15 @@ pub fn Fn(Width:usize, Height:usize, Rgba:&[u8]) -> Vec<u8> {
 
 /// One PNG chunk: `(type, data)`.
 struct Chunk_View {
+	/// Chunk type code, four ASCII bytes.
 	Kind:[u8; 4],
 
+	/// Chunk payload bytes.
 	Data:Vec<u8>,
 }
 
+/// Parses PNG chunks into `(type, data)` views, or `None` when the signature
+/// or a chunk boundary is invalid.
 fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 	if Png.len() < 8 || &Png[..8] != b"\x89PNG\r\n\x1a\n" {
 		return None;

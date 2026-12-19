@@ -1,14 +1,18 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileReaddir
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:readdir` returning raw entries from the run time's
-//! `FileSystemReader`; not currently wired (the native variant serves
-//! `file:readdir`).
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads `Arguments[0]`
+//!   via `Reader::ReadDirectory` and returns the entries as JSON.
+//! - Refuses a missing or non-string path and read failures with `"Failed to
+//!   read directory: <error>"` (mechanism: `M!` `Context` + `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string path or read failures: returned as error strings.
+//! - Not routed by `DispatchMatch` today; the native `file:readdir` handler
+//!   serves that wire name.
+//! - Returns raw `(name, type)` pairs from `Reader::ReadDirectory`, not VS Code
+//!   `FileType` numbers.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -17,6 +21,12 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Lists `Arguments[0]` through the run time's `Reader`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or not a JSON
+/// string, or when `Reader::ReadDirectory` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

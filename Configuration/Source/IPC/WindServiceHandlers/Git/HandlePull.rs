@@ -1,15 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandlePull
+//! # Mountain::IPC::WindServiceHandlers::Git::HandlePull: fast-forward pull
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:pull(operationID, repoPath) -> bool`: reads HEAD, runs
-//! `pull --ff-only` (avoiding surprise merge commits), reads HEAD again and
-//! returns `true` when it moved.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:pull(operationID, repoPath) -> bool`; reads HEAD, runs `pull
+//!   --ff-only` (avoiding surprise merge commits), reads HEAD again and returns
+//!   `true` when it moved.
+//! - Refuses an empty `repoPath` with `"git:pull requires repoPath"`, a HEAD
+//!   read failure before or after the pull, and a non-zero pull exit with error
+//!   strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `repoPath`: `"git:pull requires repoPath"`; HEAD read failures and
-//!   non-zero pull exit: error strings.
+//! - A non-fast-forward pull fails rather than creating a merge commit.
+//! - Only movement of HEAD is reported; the handler does not report which
+//!   commits arrived.
 
 use serde_json::{Value, json};
 
@@ -18,6 +23,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::ArgString,
 };
 
+/// Pulls `--ff-only` in `<repoPath>` and reports whether HEAD moved.
+///
+/// # Errors
+///
+/// Returns an error string when `repoPath` is empty, when HEAD cannot be
+/// read, when `git` cannot run, or when `git pull` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 

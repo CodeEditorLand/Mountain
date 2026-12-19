@@ -1,17 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionInstall
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionInstall: `extensions:install` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensions:install`: local VSIX only — resolves the path,
-//! unpacks into the user extension directory via `VsixInstaller::InstallVsix`,
-//! registers in `ScannedExtensions`, bumps the scan generation, notifies Cocoon
-//! `$deltaExtensions`, emits `sky://extensions/installed` and returns the
-//! `ILocalExtension` envelope (`$mid: 1` location).
+//! - `Fn(ApplicationHandle, Runtime, Args) -> Result<Value, String>`: installs
+//!   the local `.vsix` named by `Args[0]` into the user extension directory,
+//!   records it in `ScannedExtensions`, bumps the `getInstalled` scan
+//!   generation, notifies Cocoon of the delta, emits
+//!   `sky://extensions/installed` and answers the `ILocalExtension` envelope.
+//! - `MUST` return the envelope with a `$mid: 1` location built by
+//!   `URIFromFilePath`.
+//! - Refuses a missing/non-file argument or a non-`.vsix` path with a `null`
+//!   no-op, and join/install failures with error strings (mechanism: `Result`,
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-file arg or non-`.vsix` path: `null` no-op; join/install
-//!   failures: error strings.
+//! - Does not download a VSIX or install from the gallery.
+//! - Emit failures are logged and do not fail the install.
 
 use std::sync::Arc;
 
@@ -32,6 +37,12 @@ use crate::{
 	dev_log,
 };
 
+/// Installs a local VSIX and answers its `ILocalExtension` envelope.
+///
+/// # Errors
+///
+/// Returns an error string when the blocking install task fails to join or
+/// `VsixInstaller::InstallVsix` fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

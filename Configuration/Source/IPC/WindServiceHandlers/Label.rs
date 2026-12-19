@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Label
+//! # Mountain::IPC::WindServiceHandlers::Label: dispatch label wire methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Label command router: dispatches `label:getUri` → `LabelGetURI`,
-//! `label:getWorkspace` → `LabelGetWorkSpace` and `label:getBase` →
-//! `LabelGetBase`.
+//! - `route(RunTime, command, Arguments) -> Option<Result<Value, String>>`:
+//!   dispatches `label:getUri` to `LabelGetURI`, `label:getWorkspace` to
+//!   `LabelGetWorkSpace` and `label:getBase` to `LabelGetBase`.
+//! - Refuses any other command by returning `None` so the caller's chain
+//!   continues (mechanism: `match` with `_` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: returns `None` so the caller's chain continues.
+//! - `label:getWorkspace` receives the run time only; the other two also
+//!   receive `Arguments`.
+//! - Each handled command is logged before dispatch.
 
 use std::sync::Arc;
 
@@ -24,8 +28,12 @@ use crate::{
 	dev_log,
 };
 
-/// Routes label commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes label commands, returning `Some(result)` for handled commands and
+/// `None` otherwise.
+///
+/// # Errors
+///
+/// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 

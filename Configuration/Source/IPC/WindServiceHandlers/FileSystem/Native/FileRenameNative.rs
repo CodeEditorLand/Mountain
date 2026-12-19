@@ -1,15 +1,18 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileRenameNative
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:move` / `file:rename`: `tokio::fs::rename`, then notifies
-//! Cocoon `$acceptDidRenameFiles` from a spawned task so `onDidRenameFiles`
-//! fires for extensions (GitLens, etc.).
+//! - `Fn(Arguments) -> Result<Value, String>`: renames `Arguments[0]` to
+//!   `Arguments[1]` with `tokio::fs::rename`, spawns `$acceptDidRenameFiles`
+//!   and returns `null`.
+//! - Refuses missing paths and rename failures with `"Failed to rename:
+//!   <source> -> <target> (<error>)"` (mechanism: `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing paths: error strings; rename failures: `"Failed to rename: <src>
-//!   -> <dst> (<error>)"`.
+//! - Notification runs in a spawned task; its failure is logged, not returned.
+//! - Does not create missing parent directories; overwrite semantics belong to
+//!   `tokio::fs::rename`.
 
 use serde_json::{Value, json};
 
@@ -18,6 +21,11 @@ use crate::{
 	dev_log,
 };
 
+/// Renames a path and notifies Cocoon that it was renamed.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when a path argument is missing or the rename fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;

@@ -1,15 +1,24 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileWatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:watch`: registers a native watcher for argument 0 (URI or
-//! path) with `{recursive, excludes}` from argument 1 (excludes joined by `|`),
-//! returning the numeric token string that `file:unwatch` later passes back;
-//! `WatchHandleSequence` lives here because `Fn` alone reads it.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: registers a watcher for
+//!   `Arguments[0]` with `Arguments[1].recursive` (default `false`) and
+//!   `Arguments[1].excludes` (string globs joined by `|`), returning the
+//!   numeric handle as a JSON string.
+//! - `MUST` allocate handles monotonically from 1 (mechanism:
+//!   `WatchHandleSequence` `AtomicU64`).
+//! - Refuses a missing resource (`"file:watch: missing resource"`) and
+//!   registration failures as `"file:watch: <error>"` (mechanism:
+//!   `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing resource or registration failures: formatted error strings.
+//! - An empty or non-array `excludes` becomes `None`.
+//! - Handle uniqueness is per process only; the environment owns watcher
+//!   lifetime.
+//!
+//! Implementation detail: `WatchHandleSequence` is used only by `Fn`.
 
 use std::{
 	path::PathBuf,
@@ -28,8 +37,15 @@ use crate::{
 	dev_log,
 };
 
+/// Monotonic watcher handle counter; starts at 1.
 static WatchHandleSequence:AtomicU64 = AtomicU64::new(1);
 
+/// Registers a filesystem watcher and returns its handle.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the resource argument is missing or the
+/// environment refuses the registration.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

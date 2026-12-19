@@ -1,19 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::FocusWindow
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::FocusWindow: focus main window
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:focusWindow`: sets focus on the main Tauri webview
-//! window.
+//! - `Fn(ApplicationHandle: &AppHandle, command: &str) -> Result<Value,
+//!   String>`: logs `command` under the `window` topic and calls `set_focus` on
+//!   the `main` webview window.
+//! - Refuses a missing `main` window or a focus failure when ... returns `null`
+//!   without an error (mechanism: `match` arm and ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or focus failure: ignored; returns `null`.
+//! - Only affects the window named `main`.
+//! - Does not confirm focus changed; always returns `null` and never `Err`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Focuses the main window after logging the command name.
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 

@@ -1,21 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::ManagedSettings: managed-settings channels
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handlers for the two desktop workbench channels that deliver enterprise
-//! managed settings: `fileManagedSettings` (`getRawManagedSettings`,
-//! `getManagedSettings`) reads the well-known `managed-settings.json` file and
-//! normalizes it into the canonical dot-key bag, and `nativeManagedSettings`
-//! (`getManagedSettings`, `updatePolicyDefinitions`) reads the OS-native
-//! policy store (macOS `defaults`, Windows registry) for the policy
-//! definitions the workbench registered. It declares `FileGetManaged`,
-//! `FileGetRaw`, `NativeGetManaged`, `NativeUpdatePolicyDefinitions`,
-//! `Normalize`, `Paths`, `Router` and `State`.
+//! - `MUST` declare the children `FileGetManaged`, `FileGetRaw`,
+//!   `NativeGetManaged`, `NativeUpdatePolicyDefinitions`, `Normalize`, `Paths`,
+//!   `Router` and `State`.
+//! - `MUST NOT` hold a definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
+//! - Nothing at this level: declaration file; `Router` owns dispatch and the
+//!   `File*` / `Native*` children own the handlers.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod FileGetManaged;
 

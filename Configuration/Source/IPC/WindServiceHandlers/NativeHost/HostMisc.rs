@@ -1,29 +1,52 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::HostMisc
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::HostMisc: remaining nativeHost atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The remaining `nativeHost` atoms the workbench calls that had no handler:
-//! toasts (`showToast` via `osascript display notification`, `clearToast`,
-//! `clearToasts`), zip creation (`createZipFile` / `cancelZipFile`), title
-//! double-click (`handleTitleDoubleClick` toggles maximise),
-//! `setWindowIgnoreMouseEvents`, the media-access probe (`unknown` - the
-//! platform status is not queried), `getAppWindows` (`systemPicker`, the
-//! platform-owned window picker), `syncSystemWideKeybindings` (no system-wide
-//! bindings are registered), proxy config/resolve (empty), the Windows
-//! registry probe (`null`), tracing/profile hooks (`null`) and window folder /
-//! assignment context (accepted, not persisted).
+//! - `Show_Toast(Arguments) -> Result<Value, String>`: on macOS runs `osascript
+//!   display notification` from the `title`/`body` options and records a
+//!   non-empty `id` in `Live_Toasts`; answers `{ "supported": true, "clicked":
+//!   false }`. Other hosts answer `{ "supported": false, "clicked": false }`.
+//! - `Clear_Toast(Arguments)` / `Clear_Toasts()`: remove one / all recorded
+//!   toast ids.
+//! - `Create_Zip_File(Arguments)`: writes entries (inline `contents` or a
+//!   `source` URI) into argument 0 (`zipPath`) as a deflated zip and answers `{
+//!   "skippedFiles": [...] }`; `Cancel_Zip_File()` returns `null`.
+//! - `Handle_Title_Double_Click(ApplicationHandle)`: toggles the `main`
+//!   window's maximize state. `Set_Window_Ignore_Mouse_Events` forwards
+//!   `ArgBool(Arguments, 0)` to the main window's cursor-event toggle.
+//! - `Get_Media_Access_Status`, `Get_App_Windows`,
+//!   `Sync_System_Wide_Keybindings`, `Read_Proxy_Config_With_Package`,
+//!   `Resolve_Proxy_With_Package`, `Windows_Get_String_Reg_Key`,
+//!   `Set_Window_Folder_Location`, `Set_Window_Assignment_Context`, `Tracing`,
+//!   `Profile_Renderer`: fixed stub answers (`"unknown"`, `{ "kind":
+//!   "systemPicker" }`, `{ "failed": [] }`, `[]`, and `null` for the remaining
+//!   calls).
+//! - `MUST` return `{ "supported": true, "clicked": false }` without running
+//!   `osascript` when `title` is empty on macOS (mechanism: early return on
+//!   `Title.is_empty()`).
+//! - `MUST NOT` report a toast as clicked; every toast answer carries `clicked:
+//!   false`.
+//! - Refuses a missing `zipPath` when ... returns `Err("createZipFile requires
+//!   a zipPath")` (mechanism: `ok_or_else`); file create and archive finish
+//!   failures also return `Err`.
+//! - Refuses an entry with an empty `path` when ... silently skipped and not
+//!   listed in `skippedFiles` (mechanism: `continue`).
+//! - Refuses an entry with a missing/unreadable source or an archive entry that
+//!   cannot be written when ... listed in `skippedFiles` and the zip continues
+//!   (mechanism: `match`/`continue`); `skipSource` is not consulted.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Each call fell through as an unknown command; the workbench's notifications,
-//! profile export zip and title-bar double-click behaviour depend on them.
+//! - Notifications are fire-and-forget: `osascript` output is ignored and
+//!   `clicked` is always `false`.
+//! - Zip creation is synchronous, so `Cancel_Zip_File` is a no-op.
+//! - Non-macOS toast support is not implemented.
+//! - The stub atoms do not query the platform.
 //!
-//! ## What it refuses
-//!
-//! - A toast with no title: no notification is shown, `{ supported: true,
-//!   clicked: false }` returned.
-//! - A zip entry whose source cannot be read: reported in `skippedFiles` (or an
-//!   error when `skipSource` is not set), never a silent empty entry.
+//! Cohesive mechanism: HostMisc groups the remaining nativeHost atoms and
+//! their private toast state (`Live_Toasts`) and script/path helpers
+//! (`AppleScript_Escape`, `Path_From_Value`), which share the toast registry
+//! and zip/URI handling.
 
 use std::{
 	io::Write,
@@ -39,7 +62,8 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	ArgString,
 };
 
-/// Live toast ids (for `clearToast` / `clearToasts`).
+/// Live toast ids recorded by `Show_Toast` and cleared by `Clear_Toast` or
+/// `Clear_Toasts`.
 fn Live_Toasts() -> &'static Mutex<Vec<String>> {
 	static Live:OnceLock<Mutex<Vec<String>>> = OnceLock::new();
 
@@ -145,8 +169,9 @@ pub fn Clear_Toasts() -> Result<Value, String> {
 	Ok(Value::Null)
 }
 
-/// The filesystem path of a URI argument: a `file://` string, an absolute
-/// path, or an object with `path`.
+/// The filesystem path from a URI argument: a string (parsed as a `file://`
+/// URL when it has that scheme, otherwise taken as a path) or an object with
+/// a string `path`.
 fn Path_From_Value(Value:&Value) -> Option<PathBuf> {
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
@@ -168,8 +193,14 @@ fn Path_From_Value(Value:&Value) -> Option<PathBuf> {
 
 /// `nativeHost:createZipFile(zipPath, files, options?)`: writes each entry
 /// (inline `contents` or a `source` URI) into `zipPath` and answers
-/// `{ skippedFiles }` for entries whose source could not be read and were
-/// marked `skipSource`.
+/// `{ skippedFiles }` for entries with a missing/unreadable source or a
+/// refused/failed archive write; entries with an empty path are dropped
+/// silently.
+///
+/// # Errors
+///
+/// Returns `Err` when argument 0 is not a usable path, when the target file
+/// cannot be created, or when finishing the archive fails.
 pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 	let Target = Arguments
 		.first()
@@ -300,8 +331,8 @@ pub fn Get_Media_Access_Status() -> Result<Value, String> {
 	Ok(json!("unknown"))
 }
 
-/// `nativeHost:getAppWindows`: the platform-owned window picker is the
-/// supported shape on this host.
+/// `nativeHost:getAppWindows`: answers `{ "kind": "systemPicker" }`; the
+/// platform-owned window picker is the supported shape on this host.
 pub fn Get_App_Windows() -> Result<Value, String> {
 	Ok(json!({ "kind": "systemPicker" }))
 }
@@ -320,7 +351,8 @@ pub fn Read_Proxy_Config_With_Package() -> Result<Value, String> {
 /// `nativeHost:resolveProxyWithPackage`: no proxy list resolved.
 pub fn Resolve_Proxy_With_Package() -> Result<Value, String> { Ok(json!([])) }
 
-/// `nativeHost:windowsGetStringRegKey`: not on Windows, no value.
+/// `nativeHost:windowsGetStringRegKey`: no registry value is read; always
+/// `null`.
 pub fn Windows_Get_String_Reg_Key() -> Result<Value, String> { Ok(Value::Null) }
 
 /// `nativeHost:setWindowFolderLocation`: accepted, not persisted.

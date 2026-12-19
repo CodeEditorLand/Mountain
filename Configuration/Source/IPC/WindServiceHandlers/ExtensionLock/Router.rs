@@ -1,13 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Router
+//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Router: extension-lock
+//! command dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension-lock command router: dispatches `extensionLock:acquire` and
-//! `extensionLock:release` to the sibling atomic handlers.
+//! - `route(command:&str, Arguments:Vec<Value>) -> Option<Result<Value,
+//!   String>>`: dispatches `extensionLock:acquire` to `Acquire::Fn` and
+//!   `extensionLock:release` to `Release::Fn`, returning `Some` with the
+//!   handler result.
+//! - `MUST` return `None` for every other command (mechanism: `match` with `_
+//!   => None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: `None`.
+//! - Does not validate the argument list; the handlers own parameter checks.
+//! - Logs the command name through `dev_log!` before dispatch.
 
 use serde_json::Value;
 

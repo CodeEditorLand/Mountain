@@ -1,23 +1,37 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::HostProbe
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::HostProbe: host probes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Host probes that used to be constants: `Window_Count` (the number of Tauri
-//! webview windows), `Thermal_State` (`pmset -g therm` on macOS, `nominal`
-//! elsewhere), `Is_Admin` (`id -u` == 0 on Unix) and the always-on-top flag
-//! (`Toggle_Always_On_Top` / `Is_Always_On_Top`) shared between the toggle
-//! and the query atoms.
+//! - `Window_Count(ApplicationHandle) -> Result<Value, String>`: returns the
+//!   number of Tauri webview windows, floored at `1`.
+//! - `Is_Always_On_Top() -> Result<Value, String>`: returns the shared
+//!   `AlwaysOnTop` flag.
+//! - `Toggle_Always_On_Top(ApplicationHandle) -> Result<Value, String>`: flips
+//!   `AlwaysOnTop`, applies the new value to the `main` window with
+//!   `set_always_on_top`, and returns it.
+//! - `Thermal_State() -> Result<Value, String>`: on macOS parses `pmset -g
+//!   therm` `CPU_Speed_Limit` (`100` -> `"nominal"`, `90..=99` -> `"fair"`,
+//!   otherwise `"serious"`); other hosts return `"nominal"`.
+//! - `Is_Admin() -> Result<Value, String>`: on Unix returns whether `id -u`
+//!   prints `0`; other hosts return `false`.
+//! - `MUST` return the safe default (`1`, `"nominal"`, `false`) when a platform
+//!   command fails or is absent (mechanism: `unwrap_or` and `match` arms).
+//! - Refuses a missing `main` window when toggling when ... the flag still
+//!   flips and is returned; only the window call is skipped (mechanism: `match`
+//!   arm and ignored `Result`).
+//! - `MUST NOT` return `Err`: every function answers `Ok`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The router answered these atoms with literals (`1`, `"nominal"`, `false`),
-//! so the workbench's window list, thermal throttling hint, admin check and
-//! always-on-top query never reflected the machine.
+//! - `AlwaysOnTop` is process-local and not reconciled with the real window
+//!   state.
+//! - Thermal values outside `90..=100` map to `"serious"`.
+//! - `Is_Admin` checks only the Unix effective UID, not Windows elevation.
+//! - A failed platform command is indistinguishable from a negative answer.
 //!
-//! ## What it refuses
-//!
-//! - A platform command that fails or is absent: the safe default (`1`,
-//!   `"nominal"`, `false`), never a panic.
+//! Cohesive mechanism: `AlwaysOnTop` is shared by `Toggle_Always_On_Top` and
+//! `Is_Always_On_Top`; the remaining probes are independent nativeHost atoms
+//! grouped in this file.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

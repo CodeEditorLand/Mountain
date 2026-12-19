@@ -1,16 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Lifecycle: lifecycle handlers
+//! # Mountain::IPC::WindServiceHandlers::Lifecycle: lifecycle wire handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle command handlers for phase management and graceful shutdown; it
-//! declares `LifecycleAdvancePhase` and `Router` and holds no definition of its
-//! own.
+//! - `MUST` declare the lifecycle children `LifecycleAdvancePhase` and
+//!   `Router`.
+//! - `MUST NOT` hold a definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Router` owns dispatch.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `Router` owns dispatch and
+//!   `LifecycleAdvancePhase` owns phase advancement.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod LifecycleAdvancePhase;
 

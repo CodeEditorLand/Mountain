@@ -1,16 +1,21 @@
-//! # Mountain::IPC::WindServiceAdapters::Logger: logger resource URI
+//! # Mountain::IPC::WindServiceAdapters::Logger: logger resource entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single registered logger: resource URI inside Wind's log registry payload.
+//! - `Struct`: one registered logger entry carrying the `resource` JSON value
+//!   inside Wind's log registry payload.
+//! - `MUST` keep `resource` as the serde wire key (mechanism: derived
+//!   `Serialize` / `Deserialize` with no rename).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not interpret or validate `resource`; it stays opaque JSON.
 
 use serde::{Deserialize, Serialize};
 
+/// One registered logger entry.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Opaque logger resource payload.
 	pub resource:serde_json::Value,
 }

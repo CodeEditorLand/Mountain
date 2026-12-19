@@ -1,19 +1,23 @@
-//! # Mountain::IPC::URIComponents::StampMidURI
+//! # Mountain::IPC::URIComponents::StampMidURI: tag a URI payload for revival
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Inserts `$mid: 1` into a `URIComponents` object if not already tagged; non-
-//! object values pass through unchanged so call sites can pipe any
-//! `serde_json::Value` without branching.
+//! - `Fn(Input:Value) -> Value`: inserts `"$mid": MID_URI::Value` into a JSON
+//!   object and returns any other value unchanged.
+//! - `MUST NOT` overwrite an existing `$mid` (mechanism:
+//!   `Map::entry(...).or_insert(...)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Overwriting an existing `$mid`: `or_insert` preserves the original.
+//! - Does not validate the object's fields or tag nested values.
+//! - Non-object values pass through without a tag, so the renderer will not
+//!   revive them.
 
 use serde_json::{Value, json};
 
 use crate::IPC::URIComponents::MID_URI;
 
+/// Stamps `$mid: 1` on an object; other values pass through.
 pub fn Fn(Input:Value) -> Value {
 	match Input {
 		Value::Object(mut Map) => {

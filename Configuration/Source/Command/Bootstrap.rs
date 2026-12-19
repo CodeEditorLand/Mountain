@@ -422,33 +422,16 @@ fn CommandVSCodeOpen(
 
 								let Fragment = M!(Object |> Key("fragment") |> Texted |> Or(""));
 
-								let mut Out = format!(
-									"{}://{}{}",
-									Scheme, Authority, Path
-								);
-
-								if !Query.is_empty() {
-									Out.push('?');
-
-									Out.push_str(Query);
-								}
-
-								if !Fragment.is_empty() {
-									Out.push('#');
-
-									Out.push_str(Fragment);
-								}
-
-								Out
+								Hosted::URL::Build(
+									Scheme, Authority, Path, Query, Fragment,
+								)
 							},
 
 							_ => {
 								match M!(Object |> Key("fsPath") |> Texted) {
 									Some(FSPath) => {
 										match FSPath.starts_with('/') {
-											true => {
-												format!("file://{}", FSPath)
-											},
+											true => Hosted::URL::File(FSPath),
 
 											false => FSPath.to_string(),
 										}

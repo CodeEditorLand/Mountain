@@ -1,16 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelUpdateContent
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelUpdateContent: replace an open model's content
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `model:updateContent`: replaces an open model's content,
-//! increments `Version`, recomputes `Lines`, marks `IsDirty=true`, notifies
-//! Cocoon `$acceptModelChanged` with `ContentReplacedEventData` (dirty flag
-//! from the stored document) and returns `{uri, content, version, languageId}`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `model:updateContent`; replaces an open model's content, increments
+//!   `Version`, recomputes `Lines`, sets `IsDirty = true`, notifies Cocoon
+//!   `$acceptModelChanged` with `ContentReplacedEventData`, and returns `{ uri,
+//!   content, version, languageId }`.
+//! - `ContentReplacedEventData(<Content>, <Version>, <IsDirty>) -> Value`:
+//!   builds the `$acceptModelChanged` body carrying the supplied dirty flag.
+//! - Refuses a missing or non-string URI/content by returning
+//!   `"model:updateContent requires ..."` and a model that is not open by
+//!   returning `"model:updateContent - model not open: ..."` (mechanism:
+//!   `M!`/`Require` and `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing URI/content: `"model:updateContent requires …"`; a model not open:
-//!   `"model:updateContent - model not open: …"`.
+//! - Does not wait for the Cocoon notification and ignores its error.
+//! - Always marks the stored document dirty; the dirty flag passed to Cocoon is
+//!   the stored flag after that mutation.
 
 use std::sync::Arc;
 
@@ -39,6 +47,12 @@ pub(crate) fn ContentReplacedEventData(
 	})
 }
 
+/// Replaces an open model's content and returns its updated snapshot.
+///
+/// # Errors
+///
+/// Returns an error string when the URI or content argument is missing or not
+/// a string, or when the model is not open.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -127,17 +141,14 @@ pub async fn Fn(
 }
 
 #[cfg(test)]
+/// Tests that prove the content-replace event reports the supplied dirty flag.
 mod Test {
 	use url::Url;
 
 	use super::*;
 	use crate::ApplicationState::DTO::DocumentStateDTO::DocumentStateDTO;
 
-	/// A content replace must report the document's stored dirty state.
-	///
-	/// The `$acceptModelChanged` body used to hard-code `isDirty: true`, so
-	/// a clean document looked dirty to every extension reading
-	/// `document.isDirty` after the workbench pushed its content.
+	/// A content replace reports the supplied dirty flag rather than a literal.
 	#[test]
 	fn content_replaced_event_carries_the_document_dirty_state() {
 		let Uri = Url::parse("file:///tmp/content-replace.rs").expect("uri");

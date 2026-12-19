@@ -1,17 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Commands::Execute
+//! # Mountain::IPC::WindServiceHandlers::Commands::Execute: command execution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `commands:execute`: dispatches to Mountain's
-//! `Command::Executor::Trait`, then emits `sky://commands/executed` for the
-//! renderer and notifies Cocoon `$acceptCommandExecuted` so
-//! `vscode.commands.onDidExecuteCommand` fires in extensions.
+//! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
+//!   Result<Value, String>`: executes the command named in slot 0 with slot 1
+//!   as its argument, emits `sky://commands/executed` to the renderer, notifies
+//!   Cocoon `$acceptCommandExecuted`, and returns the command result.
+//! - `MUST` emit and notify after a successful execution with `{ "arguments":
+//!   <remaining args>, "command": <id> }` (mechanism: `?` early return on
+//!   execution error).
+//! - Refuses a missing or non-string command id with `"commands:execute
+//!   requires string command_id as first argument"` (mechanism: `Require`).
+//! - Refuses execution failures with `"commands:execute failed: <error>"`
+//!   (mechanism: `Result` / `Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string command id: `"commands:execute requires string
-//!   command_id as first argument"`; execution failures: `"commands:execute
-//!   failed: …"`; emission/notification failures are ignored.
+//! - Does not surface emit or Cocoon notification failures; both are ignored.
+//! - Does not pass more than the first argument to `ExecuteCommand`; all
+//!   remaining arguments are still forwarded in the event payload.
 
 use std::sync::Arc;
 
@@ -20,6 +27,13 @@ use tauri::Emitter;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Executes one command and broadcasts its completion to the renderer and
+/// Cocoon.
+///
+/// # Errors
+///
+/// Returns an error when slot 0 is missing or not a string, or when the
+/// command execution fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -57,7 +71,7 @@ pub async fn Fn(
 	// The Tauri-emit above only reaches the renderer (Sky); Cocoon cannot
 	// listen for `sky://*` events directly because there is no Tauri runtime
 	// in Node. Cocoon's `Services/Handler/Notification/Handler.ts` maps
-	// `$acceptCommandExecuted` → `Emitter.emit("commands.executed", payload)`
+	// `$acceptCommandExecuted` -> `Emitter.emit("commands.executed", payload)`
 	// which the `Commands/Namespace.ts` `onDidExecuteCommand` subscriber
 	// listens to. Fire-and-forget; failure is non-fatal (the Tauri-emit
 	// already reached the renderer-side observers).

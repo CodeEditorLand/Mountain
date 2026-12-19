@@ -1,15 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::TextfileWrite
+//! # Mountain::IPC::WindServiceHandlers::Model::TextfileWrite: write a text file to disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `textFile:write`: writes text to disk without touching the
-//! document registry, then fires `$acceptModelSaved` to Cocoon from a spawned
-//! task so extensions receive `onDidSaveTextDocument`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `textFile:write`; writes the supplied text to disk without touching the
+//!   document registry, spawns a `$acceptModelSaved` notification to Cocoon,
+//!   and returns `null`.
+//! - `MUST` treat a missing or non-string content argument as an empty string
+//!   (mechanism: `M!`/`Or("")`).
+//! - Refuses a missing or non-string path by returning `"textFile:write
+//!   requires path as first argument"` and a write failure by returning
+//!   `"textFile:write failed: ..."` (mechanism: `M!`/`Require` and `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path: `"textFile:write requires path as first argument"`; write
-//!   failures: `"textFile:write failed: …"`; notification failures are logged.
+//! - Does not wait for the Cocoon notification; notification failures are
+//!   logged and do not fail the write.
+//! - Builds the notification URI as `file://` plus the raw path argument.
 
 use std::sync::Arc;
 
@@ -17,6 +24,12 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Writes text to disk and notifies Cocoon that the model was saved.
+///
+/// # Errors
+///
+/// Returns an error string when the path argument is missing or not a string,
+/// or when the write fails.
 pub async fn Fn(
 	_runtime:Arc<ApplicationRunTime>,
 
@@ -38,8 +51,8 @@ pub async fn Fn(
 
 	dev_log!("vfs", "textFile:write ok path={} bytes={}", Path, Content.len());
 
-	// T1.4 - notify Cocoon that the model on disk now matches the editor
-	// buffer, firing `onDidSaveTextDocument` for all subscribed extensions
+	// Notify Cocoon that the model on disk now matches the editor buffer,
+	// firing `onDidSaveTextDocument` for all subscribed extensions
 	// (format-on-save, organize-imports, save listeners, etc.).
 	// Fire-and-forget: the write is already complete; a Vine failure here
 	// must not cause the save IPC call to fail from the workbench's

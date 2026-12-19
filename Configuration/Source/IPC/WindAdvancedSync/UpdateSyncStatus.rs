@@ -1,19 +1,26 @@
-//! # Mountain::IPC::WindAdvancedSync::UpdateSyncStatus
+//! # Mountain::IPC::WindAdvancedSync::UpdateSyncStatus: recompute sync counters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Recomputes the aggregate `sync_status` counters (total/synced/conflicted/
-//! offline documents) from the tracked document map and stamps
-//! `last_sync_time`.
+//! - `Fn(Sync:&WindAdvancedSync)`: locks `document_sync`, recomputes
+//!   `sync_status.total_documents`, `synced_documents`, `conflicted_documents`
+//!   and `offline_documents` from `synchronized_documents`, and stamps
+//!   `last_sync_time` with the current Unix time in seconds.
+//! - `MUST` recover a poisoned `document_sync` lock by taking the inner guard
+//!   (mechanism: `Locked` shape).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure recomputation over locked state.
+//! - Does not update `sync_status.last_sync_duration_ms` or touch
+//!   `pending_changes`.
+//! - Does not report lock or clock failures; a clock before the Unix epoch
+//!   stamps 0.
 
 use std::time::SystemTime;
 
 use crate::IPC::WindAdvancedSync::{SyncState, WindAdvancedSync};
 
+/// Recomputes the aggregate sync counters and stamps `last_sync_time`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let mut sync = M!(Locked(Sync.document_sync));
 

@@ -1,20 +1,28 @@
-//! # Mountain::IPC::URIComponents::FromURL
+//! # Mountain::IPC::URIComponents::FromURL: parse a URL string into
+//! `URIComponents`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds a tagged `URIComponents` from a URL string: `file://` with optional
-//! authority, or any `scheme:path` with optional `//authority`, split into
-//! `{scheme, authority, path, query: "", fragment: ""}` so `URI.revive()`
-//! reconstructs the same URL.
+//! - `Fn(URL:&str) -> Value`: splits `URL` into `{scheme, authority, path,
+//!   query: "", fragment: ""}` and stamps `$mid: 1`; a `file://` prefix takes
+//!   the rest as authority plus path, any other `scheme:path` splits at the
+//!   first `:` and strips leading `//` from the path part.
+//! - `MUST` return a tagged object for every input (mechanism: every arm ends
+//!   in `StampMidURI::Fn`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable strings: fall back to `{scheme: "file", path: <input>}`.
+//! - Does not percent-decode the path and always returns an empty `query` and
+//!   `fragment`; a query or fragment in `URL` stays in `path`.
+//! - `file://host` with no following `/` yields `path: ""` instead of `"host"`.
+//! - A string without `:` becomes `{scheme: "file", path: <URL>}`; it is not
+//!   rejected.
 
 use serde_json::{Value, json};
 
 use crate::IPC::URIComponents::StampMidURI;
 
+/// Splits `URL` into a tagged `URIComponents` object.
 pub fn Fn(URL:&str) -> Value {
 	match URL.strip_prefix("file://") {
 		Some(Rest) => {

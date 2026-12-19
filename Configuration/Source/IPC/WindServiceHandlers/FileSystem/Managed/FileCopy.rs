@@ -1,14 +1,20 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileCopy
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:copy` through the run time's `Writer` trait:
-//! non-overwriting (`Copy(source, destination, false)`).
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: copies `Arguments[0]`
+//!   to `Arguments[1]` via `Writer::Copy(..., false)` and returns `null`.
+//! - `MUST NOT` overwrite an existing destination: `Overwrite` is `false`
+//!   (mechanism: `Writer::Copy` argument).
+//! - Refuses missing or non-string source/destination paths and copy failures
+//!   with `"Failed to copy file: <source> -> <destination>"` (mechanism:
+//!   `ok_or`/`map_err` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string paths: error strings; copy failures: `"Failed to copy
-//!   file: <src> -> <dst>"`.
+//! - Not routed by `DispatchMatch` today.
+//! - Does not create parent directories or decide copy policy; `Writer::Copy`
+//!   owns both.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -21,6 +27,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Copies `Arguments[0]` to `Arguments[1]` through the run time's `Writer`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when a path argument is missing or not a JSON
+/// string, or when `Writer::Copy` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

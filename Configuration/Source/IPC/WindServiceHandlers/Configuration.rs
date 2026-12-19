@@ -1,16 +1,17 @@
 //! # Mountain::IPC::WindServiceHandlers::Configuration: config handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration, environment and workbench-configuration handlers; it
-//! declares `EnvironmentGet`, `Get`, `Router`, `Update` and `Workbench` and
-//! holds no definition of its own.
+//! - `MUST` expose configuration, environment and workbench-configuration
+//!   handlers through the five children: `EnvironmentGet`, `Get`, `Router`,
+//!   `Update` and `Workbench`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Router` owns dispatch.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `Router` owns dispatch.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod EnvironmentGet;
 

@@ -1,23 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared: shared git state and helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shared state and utilities for `Git/*` atomic handlers: the process-wide
-//! `RunningProcesses` registry (`OnceLock<BBTreeMap<String,u32>>`) plus
-//! children `AsStringArray`, `ClearPID`, `RegisterPID`, `ResolveCwd`,
-//! `RunGit`, `RunningProcesses` and `TakePID`.
+//! - `RunningProcesses() -> &'static BBTreeMap<String, u32>`: returns the
+//!   process-wide registry of spawned git PIDs keyed by operation id,
+//!   initialized on first use through `OnceLock`.
+//! - `MUST` expose one registry to every `Git` child so `RegisterPID`,
+//!   `TakePID` and `ClearPID` observe the same entries.
+//! - `MUST` declare the children `AsStringArray`, `ClearPID`, `RegisterPID`,
+//!   `ResolveCwd`, `RunGit`, `RunningProcesses` and `TakePID`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file plus the shared registry
-//!   accessor.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - The registry has no eviction or capacity bound; entries are removed only
+//!   by `TakePID` or `ClearPID`.
+//! - Nothing is killed when an entry is dropped from the map.
+//!
+//! Cohesive mechanism: `RunningProcesses` is the shared registry accessor
+//! used by the `ClearPID`, `RegisterPID`, `TakePID` and `RunningProcesses`
+//! children.
 
 use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
 
+/// Returns the process-wide map from operation id to spawned git PID.
 pub(crate) fn RunningProcesses() -> &'static BBTreeMap<String, u32> {
 	static Slot:OnceLock<BBTreeMap<String, u32>> = OnceLock::new();
 

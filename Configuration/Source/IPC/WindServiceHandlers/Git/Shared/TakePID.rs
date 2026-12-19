@@ -1,13 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::TakePID
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared::TakePID: consume a PID for cancel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Atomically removes and returns a PID for cancel operations.
+//! - `Fn(OperationID: &str) -> Option<u32>`: removes and returns the PID
+//!   registered for `<OperationID>`.
+//! - Refuses an empty `OperationID` by returning `None` without touching the
+//!   registry, and a missing id returns `None` (mechanism: early `if` return
+//!   and `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty `OperationID`: returns `None` without touching the registry.
+//! - The entry is consumed even if the caller fails to terminate the PID;
+//!   liveness is not checked and a second call returns `None`.
 
+/// Removes and returns the PID registered for `<OperationID>`.
 pub fn Fn(OperationID:&str) -> Option<u32> {
 	if OperationID.is_empty() {
 		return None;

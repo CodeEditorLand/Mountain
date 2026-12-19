@@ -1,15 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardHas
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardHas: report clipboard presence
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:hasClipboard`.
+//! - `Fn(<Arguments>) -> Result<Value, String>`: handles wire method
+//!   `nativeHost:hasClipboard`; returns `Ok(json!(false))`.
+//! - `MUST` return `Ok`; the handler never produces `Err` (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Real clipboard state: the handler currently always returns `false`.
+//! - Does not inspect the clipboard; it always reports `false`.
 
 use serde_json::{Value, json};
 
+/// Returns `false`; clipboard presence is not inspected.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	Ok(json!(false))
 }

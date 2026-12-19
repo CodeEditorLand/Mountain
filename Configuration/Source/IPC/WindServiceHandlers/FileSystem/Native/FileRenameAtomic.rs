@@ -1,25 +1,26 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileRenameAtomic
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:renameFileAtomic`: the workbench's atomic overwrite
-//! rename - `[resource, target, opts]` where `opts.overwrite` (default true)
-//! decides whether an existing target is replaced. Removes an existing target
-//! (file or empty/non-empty directory) when overwriting, then delegates to
-//! `FileRenameNative` (the `file:rename` handler) so the Cocoon
-//! `$acceptDidRenameFiles` notification fires the same way.
+//! - `Fn(Arguments) -> Result<Value, String>`: renames `Arguments[0]` to
+//!   `Arguments[1]`; `Arguments[2].overwrite` (default `true`) decides whether
+//!   an existing target is removed first.
+//! - `MUST NOT` silently replace an existing target when `overwrite` is
+//!   `false`: returns `"Failed to rename: <source> -> <target> (target exists
+//!   and overwrite is false)"` (mechanism: `if !Overwrite`/`Result`).
+//! - `MUST` delegate the rename to `FileRenameNative` so
+//!   `$acceptDidRenameFiles` fires the same way (mechanism: direct call).
+//! - Refuses missing source/target and remove/rename failures as `Err(String)`
+//!   (mechanism: `ok_or`/`map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The workbench's disk file-system provider client calls
-//! `file:renameFileAtomic` for editor saves that replace a file; without a
-//! handler the save-rename path fell through as an unknown command.
+//! - Not crash-atomic: an existing target is removed before the rename runs.
+//! - `overwrite` defaults to `true` when absent or not a bool.
 //!
-//! ## What it refuses
-//!
-//! - Missing source/target: the `FileRenameNative` error strings.
-//! - A target that exists and `overwrite` is false: an error naming the target,
-//!   never a silent replace.
+//! Because: the workbench's disk file-system provider client calls
+//! `file:renameFileAtomic` for editor saves that replace a file, and an
+//! absent handler would fall through as an unknown command.
 
 use serde_json::Value;
 
@@ -31,6 +32,13 @@ use crate::{
 	dev_log,
 };
 
+/// Renames a path, optionally removing an existing target first.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the source or target is missing, an existing
+/// target cannot be removed, `overwrite` is `false` with a target present, or
+/// the delegated rename fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;

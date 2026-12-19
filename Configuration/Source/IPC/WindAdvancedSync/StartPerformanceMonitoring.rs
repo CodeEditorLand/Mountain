@@ -1,15 +1,30 @@
-//! # Mountain::IPC::WindAdvancedSync::StartPerformanceMonitoring
+//! # Mountain::IPC::WindAdvancedSync::StartPerformanceMonitoring: 10 s
+//! performance tick
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Background performance-monitoring task: every 10 s `RefreshPerformance`
-//! advances uptime and `last_update`, clones the snapshot while the guard is
-//! held and emits `mountain_performance_update` only after releasing it (so a
-//! re-entrant listener cannot deadlock), gated by `LAND_PERF_EMIT`.
+//! - `Fn(Sync:&WindAdvancedSync)`: spawns a Tokio task that every 10 seconds
+//!   calls `RefreshPerformance` with an emit sink gated by `LAND_PERF_EMIT`.
+//! - `RefreshPerformance(Stats:&Arc<Mutex<PerformanceStats>>, Emit:F)`: locks
+//!   the stats, stamps `last_update` in milliseconds, adds 10 to
+//!   `connection_uptime`, serialises the snapshot and calls `Emit` with
+//!   `"mountain_performance_update"` after the guard is dropped.
+//! - `MUST` release the `performance_stats` guard before calling `Emit`
+//!   (mechanism: the snapshot is built inside the block and `Emit` runs after
+//!   it).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A poisoned stats lock or a disabled emit gate: tick skipped.
+//! - The sink emits only while `LAND_PERF_EMIT` is set; without it the tick
+//!   still advances the counters.
+//! - Does not retry a failed emit and runs until the task is cancelled.
+//! - A poisoned stats lock skips the tick (mechanism: `let Ok(..) = ... else
+//!   return`).
+//!
+//! Implementation detail: `RefreshPerformance` is private and called only by
+//! `Fn` and the `Test` module.
+//! Test harness: `Test` proves the tick returns while a listener re-locks
+//! `performance_stats`; test names stay identities.
 
 use std::{
 	sync::{Arc, Mutex},
@@ -25,6 +40,7 @@ use crate::IPC::{
 	WindAdvancedSync::WindAdvancedSync,
 };
 
+/// Spawns the 10 s performance-monitor task for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let performance_stats = Sync.performance_stats.clone();
 
@@ -87,6 +103,8 @@ where
 	}
 }
 
+/// Proves a performance tick completes while its `Emit` listener re-locks the
+/// stats mutex; it refuses a tick that holds the guard across `Emit`.
 #[cfg(test)]
 mod Test {
 	use std::{
@@ -103,6 +121,7 @@ mod Test {
 	/// is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Builds a zeroed `PerformanceStats` holder for the test.
 	fn Stats() -> Arc<Mutex<PerformanceStats>> {
 		Arc::new(Mutex::new(PerformanceStats {
 			average_processing_time_ms:0.0,

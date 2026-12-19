@@ -1,22 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteImage
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteImage: clipboard image write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:writeImage(data)`: decodes the PNG bytes in the
-//! payload (a JSON array of `u8` or an object carrying a `buffer` array) to
-//! RGBA8 via `ClipboardPng::Decode` and sets the clipboard image through
-//! `arboard`.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: extracts PNG bytes
+//!   from argument 0 (a bare `number[]` or an object with a `buffer` array),
+//!   decodes them to RGBA8 with `super::ClipboardPng::Decode`, and sets the
+//!   clipboard image via `arboard`; returns `null`.
+//! - `MUST` leave the clipboard untouched when argument 0 yields no bytes or
+//!   `Decode` returns `None` (mechanism: early `return Ok(Value::Null)` and `if
+//!   let Some(...)` guard).
+//! - Refuses an absent payload, a non-array/non-object argument 0, or a PNG
+//!   shape `Decode` does not support (bit depth other than 8, interlaced,
+//!   palette) when ... returns `null` without setting an image.
+//! - Refuses a clipboard open or `set_image` failure when ... returns `null`
+//!   without an error (mechanism: ignored `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The workbench's `ClipboardService.writeImage` (copy image in chat, copy
-//! rendered image) calls this atom; without it copying an image did nothing.
+//! - Each numeric entry is truncated to `u8` (`as u8`).
+//! - Does not report whether the image was written; always returns `null` and
+//!   never `Err`.
+//! - Only 8-bit non-interlaced grey, RGB and RGBA PNGs decode.
 //!
-//! ## What it refuses
-//!
-//! - An empty payload or a PNG shape `Decode` does not support (bit depth ≠ 8,
-//!   interlaced, palette): dropped and `null` returned, never a corrupt
-//!   clipboard image.
+//! Implementation detail: `Bytes_From_Args` is a private helper used only by
+//! `Fn`.
 
 use std::borrow::Cow;
 
@@ -45,6 +52,7 @@ fn Bytes_From_Args(Arguments:&[Value]) -> Vec<u8> {
 	}
 }
 
+/// Decodes the PNG payload and writes it to the clipboard as an image.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Bytes = Bytes_From_Args(&Arguments);
 

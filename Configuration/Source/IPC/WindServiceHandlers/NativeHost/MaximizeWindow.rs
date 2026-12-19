@@ -1,20 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::MaximizeWindow
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::MaximizeWindow: maximize main window
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:maximizeWindow`: maximizes the main window and
-//! emits `sky://window/maximize-changed` (`true`) for Wind's listen() bridge.
+//! - `Fn(ApplicationHandle: &AppHandle, command: &str) -> Result<Value,
+//!   String>`: logs `command` under the `window` topic, calls `maximize` on the
+//!   `main` webview window, and emits `sky://window/maximize-changed` with
+//!   payload `true`.
+//! - `MUST` emit `sky://window/maximize-changed` with `true` even when the
+//!   `main` window is missing or `maximize` fails (mechanism: `match` arm with
+//!   no early return, followed by an unconditional `emit`).
+//! - Refuses a missing window, maximize failure, or emit failure when ...
+//!   ignored; returns `null` (mechanism: `match` arm and `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or maximize failure: ignored; the event still
-//!   fires and `null` is returned.
+//! - Reports `true` optimistically; does not confirm the window was maximized.
+//! - Only affects the window named `main`.
+//! - Always returns `null` and never `Err`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::dev_log;
 
+/// Maximizes the main window and emits the maximize-changed event.
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 

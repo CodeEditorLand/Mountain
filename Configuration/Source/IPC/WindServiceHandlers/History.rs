@@ -1,14 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::History
+//! # Mountain::IPC::WindServiceHandlers::History: dispatch history wire methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Navigation history command router: dispatches `history:goBack`,
-//! `:goForward`, `:canGoBack`, `:canGoForward`, `:push`, `:clear` and
-//! `:getStack` via `Connective::Routes!` on the `"history"` log channel.
+//! - `route(RunTime, command, Arguments) -> Option<Result<Value, String>>`:
+//!   dispatches `history:goBack`, `history:goForward`, `history:canGoBack`,
+//!   `history:canGoForward`, `history:push`, `history:clear` and
+//!   `history:getStack` via `Connective::Routes!` on the `"history"` log
+//!   channel.
+//! - Refuses any other command by returning `None` so the caller's chain
+//!   continues (mechanism: macro `Fallback`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - Only `history:push` receives `Arguments`; the other handlers take the run
+//!   time only.
+//! - Dispatch matches the exact wire string; there is no prefix or alias
+//!   matching.
 
 use std::sync::Arc;
 
@@ -28,8 +35,12 @@ use crate::{
 	dev_log,
 };
 
-/// Routes history commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes history commands, returning `Some(result)` for handled commands
+/// and `None` otherwise.
+///
+/// # Errors
+///
+/// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 

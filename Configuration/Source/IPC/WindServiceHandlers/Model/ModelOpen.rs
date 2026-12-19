@@ -1,17 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelOpen
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelOpen: open a text model from disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `model:open`: reads the file from disk, derives the language id
-//! from the extension, increments or starts the version, registers a
-//! `DocumentStateDTO` in `OpenDocuments`, sets the active document URI and
-//! notifies Cocoon `window.didChangeActiveTextEditor`; returns
-//! `{uri, content, version, languageId}`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `model:open`; reads the file from disk, derives the language id from the
+//!   extension, increments or starts the version, registers a
+//!   `DocumentStateDTO` in `Documents`, sets the active document URI, notifies
+//!   Cocoon `window.didChangeActiveTextEditor`, and returns `{ uri, content,
+//!   version, languageId }`.
+//! - `MUST` strip a literal `file://` prefix for the disk read and use the
+//!   original URI as the document key.
+//! - Refuses a missing URI by returning `"model:open requires uri"` and a read
+//!   failure by returning `"model:open read failed for ..."` (mechanism:
+//!   `M!`/`Require` and `Result`).
+//! - Refuses to register a URI that `url::Url::parse` rejects, while still
+//!   setting the active URI, notifying Cocoon and returning the content
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing URI: `"model:open requires uri"`; read failures: `"model:open read
-//!   failed for …"`; invalid URIs are not registered but still return content.
+//! - Does not wait for the Cocoon notification and ignores its error.
+//! - Stored `Lines` come from `str::lines()` while the returned `content` is
+//!   the verbatim file read, so a trailing newline is not represented in
+//!   `Lines`.
+//! - The language id is a fixed extension table with `plaintext` fallback; it
+//!   does not consult installed language extensions.
 
 use std::sync::Arc;
 
@@ -22,6 +35,12 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Opens a text model from disk and returns its snapshot.
+///
+/// # Errors
+///
+/// Returns an error string when the URI argument is missing or not a string,
+/// or when the file cannot be read.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

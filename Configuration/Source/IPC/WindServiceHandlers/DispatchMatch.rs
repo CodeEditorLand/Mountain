@@ -1,24 +1,40 @@
-//! # Mountain::IPC::WindServiceHandlers::DispatchMatch
+//! # Mountain::IPC::WindServiceHandlers::DispatchMatch: Wind IPC routing table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Main Wind IPC routing table: `mountain_ipc_invoke` plus its helpers, macros
-//! and the match block routing every `method` string to the subsystem atom
-//! handlers (`WindServiceHandlers/<Subsystem>/`); new arms belong in subsystem
-//! atoms and are delegated from here.
+//! - `mountain_ipc_invoke(ApplicationHandle, command, Arguments, CorrelationID)
+//!   -> Result<Value, String>`: routes a Wind IPC `method` string to its
+//!   subsystem handler, with tier gates forwarding families to Cocoon and fast
+//!   paths for high-frequency stubs.
+//! - `register_wind_ipc_handlers(ApplicationHandle) -> Result<(), String>`:
+//!   logs registration and returns `Ok(())`; Tauri registers the command
+//!   through `invoke_handler!`.
+//! - `MUST` admit cancellable requests through `IPC::Cancellation` and submit
+//!   the dispatch future to the Echo scheduler.
+//! - Refuses a cancelled request with an error string, an unknown command with
+//!   `"Unknown IPC command: ..."`, and a registered channel without a dispatch
+//!   arm with `"IPC channel registered but unimplemented: ..."` (mechanism:
+//!   `Result`, `match`); with `TierIPC` set to `Node` or `NodeDeferred`,
+//!   unknown commands forward to Cocoon instead.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown methods: JSON error result; malformed params: parameter errors
-//!   from the atom handler.
+//! - High-frequency commands skip invoke logging, OTLP spans and PostHog
+//!   capture.
+//! - Tier baselines are fixed at compile time; only `ResolveRouteTier`'s
+//!   process environment overrides flip routing at runtime.
+//! - Cocoon failures during deferred forwarding answer `null` rather than an
+//!   error.
+//!
+//! Cohesive mechanism: the tier consts, RouteTier, RouteTiers,
+//! ResolveRouteTier, TierRoutesToNode, forward_to_cocoon!, call!,
+//! ContentChangedIsDirty, mountain_ipc_invoke and register_wind_ipc_handlers
+//! are one dispatch mechanism sharing the routing table and scheduler.
+//! Test harness: the Test module proves ContentChangedIsDirty reports stored
+//! dirty state; test names stay identities.
 
-// Re-export everything from the parent module so that all sibling module
-// imports (Cocoon::, Configuration::, etc.) resolve correctly.
-// Additional imports needed for the dispatch logic
-// this file's scope so the dispatch match arms below can call
-// `handle_foo(...)` unqualified. Local `use` is scoped to this file only;
-// external callers must spell the full path
-// (`WindServiceHandlers::Utilities::foo`).
+// Imports for the dispatch arms and helpers; local `use` bindings are scoped
+// to this file.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
@@ -235,6 +251,8 @@ fn ContentChangedIsDirty(
 	Document.map(|D| D.IsDirty).unwrap_or(false)
 }
 
+/// Forwards an IPC command and arguments to Cocoon's gRPC endpoint, answering
+/// `null` when Cocoon is disconnected or the request fails.
 macro_rules! forward_to_cocoon {
 	($tag:literal, $command:ident, $Arguments:ident) => {{
 		dev_log!("ipc", "{}: {} (→ Cocoon)", $tag, $command);
@@ -268,58 +286,56 @@ macro_rules! forward_to_cocoon {
 	}};
 }
 
-/// Internal dispatcher for the single front-end Tauri command
-/// `MountainIPCInvoke` (registered in `Binary/Main/Entry.rs::invoke_handler!`,
-/// implemented in `Binary/IPC/InvokeCommand.rs`). The outer Tauri command
-/// receives `(method: String, params: Value)`, unwraps `params` into a
-/// `Vec<Value>`, then delegates here.
-///
-/// Is **not** a Tauri command itself - removing the previously
-/// present `#[tauri::command]` attribute avoids the false impression that
-/// `mountain_ipc_invoke` is reachable from the webview under its snake-case
-/// name. All front-end callers (Wind, Sky, Output) must `invoke(
-/// "MountainIPCInvoke", { method, params })` through `InvokeCommand::
-/// MountainIPCInvoke`; this inner function is pure Rust-side plumbing.
-///
-/// The local parameter names (`command` / `Arguments`) are preserved for diff
-/// minimality; the frontend-facing contract (`method` / `params`) lives
-/// entirely in `InvokeCommand.rs`.
-// Compile-time tier baselines baked by build.rs::EmitTierDefaults. Each
-// dispatch arm reads the matching const and routes Mountain-native vs.
-// Cocoon Node.js per the `.env.Land` (or flavor overlay) value. When a
-// dev override is needed without a rebuild, the `tier_runtime!` macro
-// below picks up the process env var first so a single shell export
-// (`export TierStorage=Node`) flips routing immediately.
+// Compile-time tier baselines read via `env!` from `Tier*` variables,
+// defaulting to `Mountain` (tasks and auth default `Node`, websocket defaults
+// `Disabled`). `ResolveRouteTier` checks the process environment first so a
+// single shell export (`export TierStorage=Node`) flips routing without a
+// rebuild.
+/// Compile-time baseline tier for terminal commands.
 const TierTerminal:&str = env!("TierTerminal", "Mountain");
 
+/// Compile-time baseline tier for source-control commands.
 const TierSCM:&str = env!("TierSCM", "Mountain");
 
+/// Compile-time baseline tier for debug commands.
 const TierDebug:&str = env!("TierDebug", "Mountain");
 
+/// Compile-time baseline tier for language-feature commands.
 const TierLanguageFeatures:&str = env!("TierLanguageFeatures", "Mountain");
 
+/// Compile-time baseline tier for search commands.
 const TierSearch:&str = env!("TierSearch", "Mountain");
 
+/// Compile-time baseline tier for output-channel commands.
 const TierOutputChannel:&str = env!("TierOutputChannel", "Mountain");
 
+/// Compile-time baseline tier for native-host commands.
 const TierNativeHost:&str = env!("TierNativeHost", "Mountain");
 
+/// Compile-time baseline tier for tree-view commands.
 const TierTreeView:&str = env!("TierTreeView", "Mountain");
 
+/// Compile-time baseline tier for storage commands.
 const TierStorage:&str = env!("TierStorage", "Mountain");
 
+/// Compile-time baseline tier for model and textFile commands.
 const TierModel:&str = env!("TierModel", "Mountain");
 
 // Split from TierModel so `TierModel=Node` does not route raw file I/O
 // (open/read/write/delete/stat) to Cocoon, which has no disk provider.
+/// Compile-time baseline tier for raw file-system commands.
 const TierFileSystem:&str = env!("TierFileSystem", "Mountain");
 
+/// Compile-time baseline tier for tasks commands.
 const TierTasks:&str = env!("TierTasks", "Node");
 
+/// Compile-time baseline tier for auth commands.
 const TierAuth:&str = env!("TierAuth", "Node");
 
+/// Compile-time baseline tier for encryption commands.
 const TierEncryption:&str = env!("TierEncryption", "Mountain");
 
+/// Compile-time baseline tier for WebSocket commands.
 const TierWebSocket:&str = env!("TierWebSocket", "Disabled");
 
 /// Resolved routing tier for a subsystem prefix (Routing-Schema.md
@@ -378,6 +394,7 @@ fn ResolveRouteTier(
 	Tier
 }
 
+/// Returns whether the subsystem resolves to the `Node` tier.
 #[inline]
 fn TierRoutesToNode(
 	BakedConst:&'static str,
@@ -387,6 +404,18 @@ fn TierRoutesToNode(
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 
+/// Internal dispatcher for the Wind IPC path used by the Tauri command
+/// `MountainIPCInvoke` in `Binary/IPC/InvokeCommand.rs` and by the
+/// `mountain_ipc_invoke` / `mountain_ipc_invoke_correlated` wrappers.
+///
+/// `command` is the wire method string and `Arguments` are its positional
+/// parameters; `CorrelationID` is the optional cancellation id.
+///
+/// # Errors
+///
+/// Returns an error string when the request is cancelled before or during
+/// dispatch, or when the method is unknown or registered without a dispatch
+/// arm and `TierIPC` does not defer to Cocoon.
 pub async fn mountain_ipc_invoke(
 	ApplicationHandle:AppHandle,
 
@@ -663,25 +692,9 @@ pub async fn mountain_ipc_invoke(
 		};
 	}
 
-	// Tag the pending IPC with its priority lane and submit the entire
-	// Tags match the route prefix: vfs, config, storage, extensions,
-	// terminal, output, textfile, notification, progress, quickinput,
-	// workspaces, themes, search, decorations, workingcopy, keybinding,
-	// lifecycle, label, model, history, commands, nativehost, window,
-	// exthost, encryption, menubar, update, url, grpc.
-	// Activate: Trace=all   or   Trace=vfs,ipc,config
-	//
-	// Atom O1 + O3: every invoke flows through `SubmitToEcho` below so the
-	// Echo work-stealing scheduler picks a lane based on `Channel::Priority()`.
-	// The dispatch match still runs inline - Echo's real value is queuing
-	// decisions under load, not moving a single future across threads. This
-	// keeps the 4900-line match legible while guaranteeing every inbound
-	// IPC hits the scheduler's priority machinery on its way out.
-	// =========================================================================
-
-	// Tag the pending IPC with its priority lane and submit the entire
-	// dispatch future to Echo. Results flow back through a oneshot channel
-	// so the Tauri caller still awaits a plain `Result<Value, String>`.
+	// Tag the pending IPC with its priority lane and submit the dispatch
+	// future to Echo. Results flow back through a oneshot channel so the
+	// Tauri caller still awaits a plain `Result<Value, String>`.
 	// Cancellation admission. `CorrelationID` is the id the sender stamped on
 	// the invoke; the `Cancel` envelope names the same id. The gate refuses a
 	// request the envelope already tombstoned, and registers the rest so the
@@ -1071,8 +1084,8 @@ pub async fn mountain_ipc_invoke(
 
 			// Logger commands - all logger:* are high-frequency and handled in
 			// the fast-path short-circuit above. These Echo arms are only
-			// reached if IS_HIGH_FREQUENCY detection changes; they provide the
-			// same dev_log output as the fast-path for safety.
+			// reached if `IsHighFrequencyCommand` detection changes; they
+			// provide the same dev_log output as the fast-path for safety.
 			Store::Vocabulary::IPC::Logger_Log | Store::Vocabulary::IPC::Logger_Warn | Store::Vocabulary::IPC::Logger_Error | Store::Vocabulary::IPC::Logger_Info
 			| Store::Vocabulary::IPC::Logger_Debug | Store::Vocabulary::IPC::Logger_Trace => {
 				let Level = command.trim_start_matches("logger:");
@@ -1237,7 +1250,8 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// File watcher channel methods - `DiskFileSystemProvider`
-			// opens `watch` / `unwatch` channel calls to receive
+			// opens `watch` / `unwatch` channel calls to receive file
+			// events.
 			Store::Vocabulary::IPC::File_Watch => FileWatch(RunTime.clone(), Arguments).await,
 
 			Store::Vocabulary::IPC::File_Unwatch => FileUnwatch(RunTime.clone(), Arguments).await,
@@ -1445,11 +1459,11 @@ pub async fn mountain_ipc_invoke(
 				WorkbenchConfiguration(RunTime.clone(), Arguments).await
 			},
 
-			// Diagnostic: webview → Mountain dev-log bridge.
+			// Diagnostic: webview -> Mountain dev-log bridge.
 			// First arg is a tag ("boot", "extService", ...), second is the
 			// message, rest are optional structured fields we stringify.
-			// Atom H1c: added so workbench.js can surface diagnostic state
-			// into the same Mountain.dev.log that carries Rust-side events.
+			// Added so workbench.js can surface diagnostic state into the
+			// same Mountain.dev.log that carries Rust-side events.
 			Store::Vocabulary::IPC::Diagnostic_Log => {
 				let Tag = ArgStringOr(&Arguments, 0, "webview");
 
@@ -2322,7 +2336,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// Tree-view child lookup from the renderer side. Mirrors the
-			// Cocoon→Mountain `GetTreeChildren` gRPC path (see
+			// Cocoon->Mountain `GetTreeChildren` gRPC path (see
 			// `RPC/CocoonService/TreeView.rs::GetTreeChildren`) but is
 			// invoked by the Wind/Sky tree-view bridge so the UI can
 			// request children directly without waiting for Cocoon to
@@ -2373,7 +2387,7 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			// Tree view UI interaction events forwarded from Sky → Mountain →
+			// Tree view UI interaction events forwarded from Sky -> Mountain ->
 			// Cocoon. Sky emits these when the VS Code workbench fires
 			// treeView.onDidChangeSelection, onDidCollapseElement,
 			// onDidExpandElement, onDidChangeVisibility.
@@ -2469,7 +2483,7 @@ pub async fn mountain_ipc_invoke(
 			},
 
 			// =====================================================================
-			// Sky → Mountain editor state pushes
+			// Sky -> Mountain editor state pushes
 			// =====================================================================
 
 			// Sky pushes current selection whenever the user changes cursor
@@ -2532,7 +2546,6 @@ pub async fn mountain_ipc_invoke(
 				Ok(Value::Null)
 			},
 
-			// Sky pushes active editor info when user switches tabs.
 			// Sky sends model content changes (debounced) so Cocoon's
 			// DocumentContentCache stays in sync with what the user is typing.
 			// This enables LSP-backed diagnostics, completions, hover to see
@@ -2868,15 +2881,14 @@ pub async fn mountain_ipc_invoke(
 			// =====================================================================
 			// Language features (forward to Cocoon Node.js runtime)
 			// =====================================================================
-			// These are VS Code language-intelligence channels. Mountain has no
-			// native implementation - Cocoon's extension host processes them
-			// via the LanguageProviderRegistry. All go through cocoon:request
-			// bridge. Sky Bridge inline completion request: Sky's Monaco
-			// InlineCompletionsProvider calls this when the editor requests
-			// ghost text for a cursor position. Uses the public
-			// LanguageFeatureProviderRegistry trait to call the same
-			// pipeline as Mountain's own gRPC ProvideInlineCompletionItems
-			// handler.
+			// Language feature commands: inline completions and cancellation
+			// use Mountain's native provider registry, while hierarchy and
+			// linked-editing calls forward to Cocoon. Sky Bridge inline
+			// completion request: Sky's Monaco InlineCompletionsProvider
+			// calls this when the editor requests ghost text for a cursor
+			// position. Uses the public LanguageFeatureProviderRegistry trait
+			// to call the same pipeline as Mountain's own gRPC
+			// ProvideInlineCompletionItems handler.
 			Store::Vocabulary::IPC::Language_Provide_Inline_Completions => {
 				let Payload = ArgVal(&Arguments, 0);
 
@@ -3409,30 +3421,20 @@ pub async fn mountain_ipc_invoke(
 				forward_to_cocoon!("auth", command, Arguments)
 			},
 
-			// Atom L2 + NodeDeferred: unknown-command fallback.
-			// First consults the Channel registry (three states):
-			//   1. typo / never-registered → log + defer to Cocoon
-			//   2. registered but no dispatch arm → log + defer to Cocoon
-			//   3. Cocoon returns error → surface as IPC error
-			//
-			// When `TierIPC=NodeDeferred` or `TierIPC=Node` (set in
-			// .env.Land) unknown commands are forwarded to Cocoon's
-			// Node.js runtime via gRPC instead of returning an error.
-			// This lets VS Code API surfaces that live in the extension
-			// host (language features, SCM, debug, tasks, etc.) resolve
-			// without requiring a Mountain dispatch arm.
+			// Unknown-command fallback.
+			// When `TierIPC` is `NodeDeferred` or `Node`, forward unknown
+			// commands to Cocoon's Node.js runtime via gRPC and answer `null`
+			// if Cocoon rejects them. Otherwise report a registered channel
+			// without a dispatch arm as unimplemented, and an unregistered
+			// command as unknown.
 			},
 
 			Fallback: {
 				use std::{str::FromStr, sync::OnceLock};
 
-				// Check if command should defer to Cocoon's Node.js
-				// runtime. The env var is baked in at
-				// build time via rustc-env from
-				// build.rs; at runtime we also accept it via process env
-				// for debug overrides. Cache the result
-				// - this runs per unknown command and
-				// env lookup is a syscall.
+				// Deferral is read from the process `TierIPC` environment
+				// variable once and cached; absent means `Mountain`. This runs
+				// per unknown command and env lookup is a syscall.
 				static TierIPCCache:OnceLock<String> = OnceLock::new();
 
 				let TierIPC:&str = TierIPCCache.get_or_init(|| {
@@ -3568,9 +3570,9 @@ pub async fn mountain_ipc_invoke(
 
 		otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
 
-		// `land:mountain:ipc:invoke` at entry (paired with the
-		// `land:mountain:handler:complete` below) and
-		// `land:mountain:error` on a failed dispatch.
+		// Report the invocation to PostHog and the error on a failed
+		// dispatch; `CaptureHandler` pairs with the Cocoon handler event for
+		// the handler-latency dashboard.
 		crate::Binary::Build::PostHogPlugin::CaptureIPC::Fn(&command);
 
 		match &Result {
@@ -3600,14 +3602,10 @@ pub async fn mountain_ipc_invoke(
 		);
 	}
 
-	// Atom I13: paired entry/exit line per invoke. `invoke: <cmd>` on the way
-	// in (emitted at the top of this fn); `done: <cmd> ok=... t_ns=...` on the
-	// way out. A `grep "logger:log"` before showed only the entry half;
-	// having both halves makes latency diagnosis a single pipe:
-	//     grep "logger:log" Mountain.dev.log | awk '...'
-	// without hopping across Jaeger. High-frequency commands still skip the
-	// entry line but DO emit an exit - frequencies still aggregate, but each
-	// is individually accounted for.
+	// Paired entry/exit line per non-high-frequency invoke: `invoke: <cmd>` on
+	// the way in (emitted at the top of this fn) and
+	// `done: <cmd> ok=... t_ns=...` on the way out. High-frequency commands
+	// skip both lines along with OTLP spans and PostHog capture.
 	if !IsHighFrequencyCommand {
 		let ElapsedNanos =
 			crate::IPC::DevLog::NowNano::Fn().saturating_sub(OTLPStart);
@@ -3624,6 +3622,8 @@ pub async fn mountain_ipc_invoke(
 	Result
 }
 
+/// Logs handler registration and returns `Ok(())`; handlers are registered by
+/// the Tauri `invoke_handler!` macro in the main binary.
 pub fn register_wind_ipc_handlers(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {
@@ -3637,6 +3637,7 @@ pub fn register_wind_ipc_handlers(
 
 #[cfg(test)]
 mod Test {
+	//! Proves a Sky content push reports the stored document's dirty state.
 	use url::Url;
 
 	use super::*;

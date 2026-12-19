@@ -1,16 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionUninstall
+//! # Mountain::IPC::WindServiceHandlers::Extension::ExtensionUninstall: `extensions:uninstall` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensions:uninstall`: removes the install directory via
-//! `VsixInstaller::UninstallExtension`, removes the registry entry, bumps the
-//! `getInstalled` scan generation, notifies Cocoon `$deltaExtensions` and emits
-//! `sky://extensions/uninstalled`.
+//! - `Fn(ApplicationHandle, Runtime, Args) -> Result<Value, String>`: removes
+//!   the installed extension directory named by `Args[0]` (string or `{ id }`),
+//!   drops its registry entry, bumps the `getInstalled` scan generation,
+//!   notifies Cocoon of the removal, emits `sky://extensions/uninstalled` and
+//!   answers `true`.
+//! - Refuses a missing identifier with a `null` no-op, and uninstall/join
+//!   failures with error strings (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing identifier: no-op returning `null`; uninstall/join failures: error
-//!   strings; emit failures: logged.
+//! - A missing registry entry still removes the id and answers `true`; no
+//!   directory is deleted.
+//! - Emit failures are logged and do not fail the uninstall.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -24,6 +28,12 @@ use crate::{
 	dev_log,
 };
 
+/// Uninstalls the extension named by `Args[0]` and answers `true`.
+///
+/// # Errors
+///
+/// Returns an error string when the blocking uninstall task fails to join or
+/// `VsixInstaller::UninstallExtension` fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

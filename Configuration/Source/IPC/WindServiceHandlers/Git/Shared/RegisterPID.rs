@@ -1,13 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RegisterPID
+//! # Mountain::IPC::WindServiceHandlers::Git::Shared::RegisterPID: record a spawned PID
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a spawned PID under its `OperationID` in the global registry.
+//! - `Fn(OperationID: &str, PID: u32)`: inserts `<PID>` under `<OperationID>`
+//!   in the global registry.
+//! - Refuses an empty `OperationID` by returning without inserting (mechanism:
+//!   early `if` return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty `OperationID`: ignored rather than inserting an unkeyed entry.
+//! - An existing entry for the same id is overwritten without terminating the
+//!   previous PID; the insert result is ignored.
 
+/// Registers `<PID>` under `<OperationID>`.
 pub fn Fn(OperationID:&str, PID:u32) {
 	if OperationID.is_empty() {
 		return;

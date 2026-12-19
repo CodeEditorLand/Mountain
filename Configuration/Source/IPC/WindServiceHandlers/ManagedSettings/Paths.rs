@@ -1,18 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Paths
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Paths: managed-settings file location and size cap
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Well-known locations of `managed-settings.json`, mirroring the pinned
-//! VS Code desktop constants: macOS
-//! `/Library/Application Support/GitHubCopilot/managed-settings.json`, Linux
-//! `/etc/github-copilot/managed-settings.json`, Windows
-//! `%ProgramFiles%\GitHubCopilot\managed-settings.json`. `ManagedFile` returns
-//! the platform path; `MaxSize` is the 1 MB read cap the workbench applies.
+//! - `ManagedFile() -> PathBuf`: returns the platform's well-known
+//!   `managed-settings.json` path (macOS `/Library/Application
+//!   Support/GitHubCopilot/managed-settings.json`, Linux
+//!   `/etc/github-copilot/managed-settings.json`, Windows
+//!   `%ProgramFiles%\GitHubCopilot\managed-settings.json`).
+//! - `MaxSize: u64`: upper bound (1 MiB) on the size of the file read into the
+//!   process.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A file larger than `MaxSize`: the reader treats it as absent rather than
-//!   loading a hostile or malformed file into memory.
+//! - Does not read or check the file; `FileGetRaw` enforces `MaxSize` and
+//!   treats an oversized file as absent.
+//! - Platforms other than macOS, Linux and Windows fall back to the Linux path.
 
 use std::path::PathBuf;
 

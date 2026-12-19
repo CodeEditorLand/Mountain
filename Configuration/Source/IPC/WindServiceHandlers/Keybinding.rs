@@ -1,14 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Keybinding
+//! # Mountain::IPC::WindServiceHandlers::Keybinding: dispatch keybinding wire methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Keybinding command router: dispatches `keybinding:add`, `:remove`,
-//! `:lookup`, `:getAll`, `:resolve` and `:evaluateWhen` via
-//! `Connective::Routes!` on the `"keybinding"` log channel.
+//! - `route(RunTime, command, Arguments) -> Option<Result<Value, String>>`:
+//!   dispatches `keybinding:add`, `keybinding:remove`, `keybinding:lookup`,
+//!   `keybinding:getAll`, `keybinding:resolve` and `keybinding:evaluateWhen`
+//!   via `Connective::Routes!` on the `"keybinding"` log channel.
+//! - Refuses any other command by returning `None` so the caller's chain
+//!   continues (mechanism: macro `Fallback`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - `keybinding:getAll` receives the run time only; the other handlers also
+//!   receive `Arguments`.
+//! - Dispatch matches the exact wire string; there is no prefix or alias
+//!   matching.
 
 use std::sync::Arc;
 
@@ -27,8 +33,12 @@ use crate::{
 	dev_log,
 };
 
-/// Routes keybinding commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes keybinding commands, returning `Some(result)` for handled commands
+/// and `None` otherwise.
+///
+/// # Errors
+///
+/// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 

@@ -1,15 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Get
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Get: config read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `configuration:get`: returns the value for the key in argument 0
-//! via the configuration provider with default overrides.
+//! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
+//!   Result<Value, String>`: reads the configuration key named by the string in
+//!   slot 0 through the runtime's `Configuration::Provider::Trait` with
+//!   `Overrides::Struct::default()` and returns its JSON value.
+//! - Refuses a missing key with `"Missing configuration key"`, a non-string key
+//!   with `"Configuration key must be a string"`, and provider failures with
+//!   `"Failed to get configuration: <error>"` (mechanism: `Result` / `ok_or` /
+//!   `Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string key: `"Missing configuration key"` /
-//!   `"Configuration key must be a string"`; provider failures: `"Failed to get
-//!   configuration: …"`.
+//! - Does not inspect or merge per-scope overrides beyond the provider's
+//!   default overrides.
+//! - Does not cache values.
 
 use std::sync::Arc;
 
@@ -18,6 +24,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reads one configuration value and returns it as JSON.
+///
+/// # Errors
+///
+/// Returns an error when slot 0 is missing or not a string, or when the
+/// provider cannot read the key.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

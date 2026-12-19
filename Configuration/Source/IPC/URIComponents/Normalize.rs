@@ -1,20 +1,29 @@
-//! # Mountain::IPC::URIComponents::Normalize
+//! # Mountain::IPC::URIComponents::Normalize: coerce a raw field into a
+//! tagged URI
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Normalises an `extensionLocation`-style field arriving as a URL string, a
-//! pre-built `URIComponents` object (possibly already tagged), a legacy
-//! `{ "value": "url" }` wrapper, or missing/null, into a tagged object with
-//! the five URI fields.
+//! - `Fn(Raw:Option<&Value>) -> Value`: turns `Raw` into a tagged URI object:
+//!   an object with a `scheme` field is cloned and stamped; a string is parsed
+//!   by `FromURL`; an object with a `value` string is parsed by `FromURL`.
+//! - `MUST` return a `$mid: 1` object for every input (mechanism: every arm
+//!   ends in `StampMidURI::Fn`, `FromURL::Fn` or `FromFilePath::Fn`).
+//! - Refuses a missing value, a non-string `value` field and any other shape by
+//!   substituting `FromFilePath::Fn("/extensions/unknown")` (mechanism: `match`
+//!   fallback arms).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unrecognised shapes: fall back to `file:///extensions/unknown`.
+//! - A pre-built object is stamped but not repaired: missing URI fields are not
+//!   added and extra fields are kept.
+//! - The `value` wrapper is unwrapped one level only.
 
 use serde_json::Value;
 
 use crate::IPC::URIComponents::{FromFilePath, FromURL, StampMidURI};
 
+/// Normalises `Raw` into a tagged `URIComponents` object, falling back to
+/// `file:///extensions/unknown`.
 pub fn Fn(Raw:Option<&Value>) -> Value {
 	match Raw {
 		Some(Value::Object(Map)) if Map.contains_key("scheme") => {

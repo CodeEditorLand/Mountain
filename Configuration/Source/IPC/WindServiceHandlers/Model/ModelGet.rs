@@ -1,15 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelGet
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelGet: snapshot one open text model
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `model:get`: snapshots one open text model as
-//! `{ uri, content, version, languageId }` (or `null` when not open); `content`
-//! is rejoined from `Lines` using the document's EOL to match VS Code's
-//! `TextDocument.getText()`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `model:get`; returns `{ uri, content, version, languageId }` for one open
+//!   text model, or `null` when it is not open; `content` is `Lines` rejoined
+//!   with the document's `EOL`.
+//! - Refuses a missing or non-string URI by returning `"model:get requires
+//!   uri"` (mechanism: `M!`/`Require`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: `"model:get requires uri"`.
+//! - Reads only the in-memory document registry; it never touches disk.
 
 use std::sync::Arc;
 
@@ -17,6 +19,12 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns one open text model's snapshot, or `null` when it is not open.
+///
+/// # Errors
+///
+/// Returns `model:get requires uri` when the first argument is missing or not
+/// a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

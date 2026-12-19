@@ -1,32 +1,37 @@
-//! # Mountain::IPC::WindServiceHandlers::Extension: extension IPC atoms
+//! # Mountain::IPC::WindServiceHandlers::Extension: extension-management IPC atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension-management IPC handler atoms (one `pub async fn` per file, file
-//! name mirrors function name): `ExtensionGetManifest`, `ExtensionInstall`,
-//! `ExtensionUninstall`, `ExtensionZip`, plus helpers
-//! `NotifyCocoonDeltaExtensions`, `UserExtensionDirectory` and
-//! `VsixPathFromArgs`; the dispatcher routes
-//! `extensions:install`/`extensions:uninstall`/`extensions:zip` here.
+//! - `MUST` declare `ExtensionGetManifest`, `ExtensionInstall`,
+//!   `ExtensionUninstall`, `ExtensionZip`, `NotifyCocoonDeltaExtensions`,
+//!   `UserExtensionDirectory` and `VsixPathFromArgs`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   installation.
+//! - Nothing at this level: declaration file; the children own manifest
+//!   reading, installation and packaging.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// `extensions:getManifest` - read a VSIX manifest without installing.
 pub mod ExtensionGetManifest;
 
+/// `extensions:install` - install a local VSIX into the user extension
+/// directory.
 pub mod ExtensionInstall;
 
+/// `extensions:uninstall` - remove an installed extension and notify Cocoon.
 pub mod ExtensionUninstall;
 
-/// Archives an installed extension directory into a zip under the cache.
+/// `extensions:zip` and VSIX packaging helpers.
 pub mod ExtensionZip;
 
+/// Post-install/uninstall `$deltaExtensions` notification.
 pub mod NotifyCocoonDeltaExtensions;
 
+/// Resolves the user-scope extension install directory.
 pub mod UserExtensionDirectory;
 
+/// Extracts a VSIX path from the first install argument.
 pub mod VsixPathFromArgs;

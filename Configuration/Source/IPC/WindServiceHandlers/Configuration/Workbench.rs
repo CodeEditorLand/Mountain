@@ -1,13 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Workbench
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Workbench: workbench configuration handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workbench:getConfigurationValue`: returns the merged workbench
-//! configuration with default overrides via the configuration provider.
+//! - `Fn(RunTime, _Arguments) -> Result<Value, String>`: returns the merged
+//!   workbench configuration from the configuration provider with default
+//!   overrides.
+//! - `MUST` ignore `_Arguments`.
+//! - Refuses provider failures with `"Failed to get workbench configuration:
+//!   ..."` (mechanism: `Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: `"Failed to get workbench configuration: …"`.
+//! - Does not validate or use arguments and does not mutate configuration.
 
 use std::sync::Arc;
 
@@ -16,6 +20,11 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Returns the merged workbench configuration with default overrides.
+///
+/// # Errors
+///
+/// Returns an error string when the configuration provider fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

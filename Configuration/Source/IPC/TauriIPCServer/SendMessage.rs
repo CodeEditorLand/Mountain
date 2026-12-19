@@ -1,19 +1,31 @@
-//! # Mountain::IPC::TauriIPCServer::SendMessage
+//! # Mountain::IPC::TauriIPCServer::SendMessage: queue or emit one IPC
+//! message
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Body of `TauriIPCServer::send`: builds a `TauriIPCMessage` (sender
-//! `"mountain"`, millisecond timestamp) and either queues it when the
-//! connection is down or emits it immediately.
+//! - `Fn(Server:&TauriIPCServer, channel:&str, data:serde_json::Value) ->
+//!   Result<(), String>`: builds a `TauriIPCMessage` with sender `"mountain"`
+//!   and a millisecond Unix timestamp; pushes it onto the queue while the
+//!   server reports disconnected, otherwise emits it immediately.
+//! - `MUST` append to the queue with `Vec::push` so insertion order is kept
+//!   (mechanism: `queue.push(Message)`).
+//! - Refuses a poisoned connection-status or queue lock with a formatted `Err`,
+//!   and propagates an emit failure (mechanism: `Result` via `M!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Poisoned connection/queue mutexes: formatted error strings; emit failures
-//!   propagate.
+//! - Does not bound the queue: while disconnected every message accumulates.
+//! - Does not flush the queue on reconnect; `ProcessMessageQueue` owns that.
+//! - A clock before the Unix epoch stamps `timestamp` as `0`.
 
 use super::{TauriIPCMessage, TauriIPCServer};
 use crate::dev_log;
 
+/// Sends `data` on `channel`, queueing it while the connection is down.
+///
+/// # Errors
+/// Returns a string error when the connection-status or queue lock is
+/// poisoned or the emit fails.
 pub(crate) async fn Fn(
 	Server:&TauriIPCServer,
 

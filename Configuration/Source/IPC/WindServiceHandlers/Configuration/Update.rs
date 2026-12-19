@@ -1,16 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Configuration::Update
+//! # Mountain::IPC::WindServiceHandlers::Configuration::Update: config write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `configuration:update`: writes the value for a key to user
-//! settings via `UpdateConfigurationValue` and notifies Cocoon
-//! `configuration.change` with `{keys: [key]}` so
-//! `vscode.workspace.onDidChangeConfiguration` fires in extensions.
+//! - `Fn(RunTime:Arc<ApplicationRunTime>, Arguments:Vec<Value>) ->
+//!   Result<Value, String>`: writes the value in slot 1 for the key in slot 0
+//!   to `Target::Enum::User` through the runtime's configuration provider,
+//!   notifies Cocoon `configuration.change` with `{ "keys": [key] }`, and
+//!   returns `Value::Null`.
+//! - Refuses a missing key with `"Missing configuration key"`, a non-string key
+//!   with `"Configuration key must be a string"`, a missing value with
+//!   `"Missing configuration value"`, and provider failures with `"Failed to
+//!   update configuration: <error>"` (mechanism: `Result` / `ok_or` /
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string key or missing value: error strings; provider failures:
-//!   `"Failed to update configuration: …"`; notification failure ignored.
+//! - Does not surface Cocoon notification failures; the send is
+//!   fire-and-forget.
+//! - Does not apply non-default overrides or wait for extensions to react.
 
 use std::sync::Arc;
 
@@ -18,6 +25,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Writes one user configuration value and notifies Cocoon of the change.
+///
+/// # Errors
+///
+/// Returns an error when slot 0 is missing or not a string, slot 1 is
+/// missing, or the provider rejects the write.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

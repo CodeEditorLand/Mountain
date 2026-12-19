@@ -1,17 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsGetInstalled: return workbench-shaped installed extensions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensions:getInstalled(type?)`: returns scanned extensions as
-//! `ILocalExtension[]` (identifier, manifest with publisher/name/version
-//! defaults, `$mid: 1` location), filtering by type (0 System, 1 User, else
-//! all); caches per type against `ScanGeneration` (invalidated by
-//! `BumpScanGeneration`) and awaits `ScanReady` (5 s cap) when empty.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `extensions:getInstalled(type?)`; wraps scanned manifests as
+//!   `ILocalExtension[]` (identifier, manifest with publisher/name/version
+//!   defaults, normalized location) and filters by type (0 System, 1 User, any
+//!   other value all).
+//! - `BumpScanGeneration() -> ()`: advances the scan generation, invalidating
+//!   every cached response.
+//! - `MUST` cache only non-empty responses, keyed by type filter and tagged
+//!   with the generation captured before reading extension state.
+//! - `MUST` await `ScanReady` (5 s cap) when the registry is empty, subscribing
+//!   before `GetExtensions` so a notification cannot be lost.
+//! - Refuses a `GetExtensions` failure by returning `"extensions:getInstalled
+//!   failed: ..."` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `GetExtensions` failures: `"extensions:getInstalled failed: …"`; an empty
-//!   response is never cached.
+//! - The 5 s wait does not guarantee the background scan finishes; an empty
+//!   result after the cap is returned and not cached.
+//! - Does not supply real size, publisher id or validation data; wrapper fields
+//!   are fixed defaults.
 
 use std::{
 	sync::{
@@ -31,29 +41,35 @@ use crate::{
 	dev_log,
 };
 
+/// Type filter value for built-in (system) extensions.
 const ExtensionTypeSystem:u8 = 0;
 
+/// Type filter value for user-installed extensions.
 const ExtensionTypeUser:u8 = 1;
 
+/// Maximum time to wait for the scanner's `ScanReady` signal.
 const ScanWaitCapMilliseconds:u64 = 5000;
 
-// Per-type cached responses. Building the ILocalExtension[] once per type and
-// returning the cached Value on subsequent calls avoids re-serializing ~1.8 MB
-// on every getInstalled call. Keyed by TypeFilter: index 0=None(all),
-// 1=System(0), 2=User(1).
-//
-// Each slot stores the `ScanGeneration` it was built against and is valid
-// only while that generation is current. The scanner notifies `ScanReady` as
-// soon as the pre-baked (builtins-only) manifest cache lands and merges the
-// user-path scan results afterwards in the background; a builtins-only
-// response cached during that window must not survive the merge, so the
-// scanner bumps the generation and the next call rebuilds from the merged map.
+/// Per-type cached `ILocalExtension[]` responses.
+///
+/// Building the `ILocalExtension[]` once per type and returning the cached
+/// `Value` on subsequent calls avoids re-serializing ~1.8 MB on every
+/// `getInstalled` call. Keyed by type filter: index 0 = none (all), 1 = System
+/// (0), 2 = User (1).
+///
+/// Each slot stores the `ScanGeneration` it was built against and is valid only
+/// while that generation is current. The scanner notifies `ScanReady` as soon
+/// as the pre-baked (builtins-only) manifest cache lands and merges the
+/// user-path scan results afterwards in the background; a builtins-only
+/// response cached during that window must not survive the merge, so the
+/// scanner bumps the generation and the next call rebuilds from the merged map.
 static InstalledCache:[Mutex<Option<(u64, Value)>>; 3] =
 	[Mutex::new(None), Mutex::new(None), Mutex::new(None)];
 
-// Monotonic generation counter for `ScannedExtensions` content. Bumped by the
-// extension scanner whenever the map changes after `ScanReady` has fired
-// (supplementary user-path merge, full-scan completion, rescans).
+/// Monotonic generation counter for `ScannedExtensions` content.
+///
+/// Bumped by the extension scanner whenever the map changes after `ScanReady`
+/// has fired (supplementary user-path merge, full-scan completion, rescans).
 static ScanGeneration:AtomicU64 = AtomicU64::new(0);
 
 /// Invalidates every cached `extensions:getInstalled` response by advancing
@@ -61,6 +77,7 @@ static ScanGeneration:AtomicU64 = AtomicU64::new(0);
 /// results into `ScannedExtensions`.
 pub fn BumpScanGeneration() { ScanGeneration.fetch_add(1, Ordering::SeqCst); }
 
+/// Maps an optional type filter to its cache slot.
 fn CacheIndex(TypeFilter:Option<u8>) -> usize {
 	match TypeFilter {
 		None => 0,
@@ -73,6 +90,13 @@ fn CacheIndex(TypeFilter:Option<u8>) -> usize {
 	}
 }
 
+/// Returns scanned extensions as `ILocalExtension[]`, optionally filtered by
+/// type.
+///
+/// # Errors
+///
+/// Returns an error string prefixed `extensions:getInstalled failed` when the
+/// extension registry cannot be read.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

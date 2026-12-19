@@ -1,16 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsPortFree
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsPortFree: loopback port probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:isPortFree`: checks whether a TCP port is free by
-//! attempting to bind on `127.0.0.1`.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: returns whether
+//!   `127.0.0.1:<Port>` accepts a TCP bind, where `Port` is argument 0
+//!   truncated to `u16`.
+//! - `MUST` bind on `127.0.0.1` only (mechanism: `SocketAddr::from(([127, 0, 0,
+//!   1], Port))`).
+//! - Refuses port `0` or a missing/non-integer argument when ... returns
+//!   `false` without binding (mechanism: early `if Port == 0` return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Port `0` or missing argument: returns `false` without binding.
+//! - Truncates argument 0 to `u16`; values above 65535 wrap.
+//! - Does not test UDP, IPv6 or external reachability.
+//! - Drops the listener immediately, so `true` is not a reservation.
+//! - Always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 
+/// Reports whether a loopback TCP port can be bound.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Port =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)

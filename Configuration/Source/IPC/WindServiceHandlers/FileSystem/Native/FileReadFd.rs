@@ -1,16 +1,25 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileReadFd
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:read` (fd form): positional read from a descriptor opened
-//! via `file:open`, taking `[fd, pos, length]` and returning
-//! `{buffer: [u8...], bytesRead}`; the file is taken out of `FD_TABLE` for the
-//! seek+read and reinserted afterwards (also on error).
+//! - `Fn(Arguments) -> Result<Value, String>`: seeks to `Arguments[1]` and
+//!   reads up to `Arguments[2]` bytes from fd `Arguments[0]`, returning
+//!   `{buffer: [u8...], bytesRead}`.
+//! - `MUST` remove the file from `GetFdTable().Files` for the seek+read and
+//!   reinsert it before returning, including on seek/read error (mechanism:
+//!   `remove` + unconditional `insert`).
+//! - `MUST NOT` read more than 256 MiB: larger `Length` is refused with
+//!   `"file:read: length <n> exceeds cap"` (mechanism: `if`/`Result`).
+//! - Refuses fd `0` (`"file:read: missing or zero fd"`), unknown fds and
+//!   seek/read failures with formatted `Err(String)` (mechanism: `ok_or`/
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Fd `0`: `"file:read: missing or zero fd"`; unknown fd, seek/read failures:
-//!   formatted error strings.
+//! - Returns fewer bytes than requested at end of file (`bytesRead` is the
+//!   actual count).
+//! - The descriptor is unavailable to concurrent `file:read`/`file:write` calls
+//!   while the read runs.
 
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
@@ -23,6 +32,12 @@ use crate::{
 	dev_log,
 };
 
+/// Reads a byte range from an open descriptor as a JSON object.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the length exceeds 256 MiB, the fd is zero or
+/// unknown, or the seek or read fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Fd = ArgU64(&Arguments, 0);
 

@@ -1,15 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsIsActive
+//! # Mountain::IPC::WindServiceHandlers::Extensions::ExtensionsIsActive: report whether an extension is present
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensions:isActive(id) -> bool`: predicate over the scanner's
-//! registry (currently "scanned & present"); a future revision should consult
-//! Cocoon's activation table so the answer reflects whether `activate()` ran.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `extensions:isActive(id)`; returns `true` when `GetExtension(id)` finds a
+//!   scanned extension, `false` otherwise.
+//! - Refuses a missing or non-string first argument by returning
+//!   `"extensions:isActive requires string id as first argument"` (mechanism:
+//!   `Option`/`ok_or_else`).
+//! - Refuses a lookup failure by returning `"extensions:isActive failed: ..."`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string id: `"extensions:isActive requires string id as
-//!   first argument"`; lookup failures: `"extensions:isActive failed: …"`.
+//! - Reports presence in the scanner registry, not whether Cocoon has actually
+//!   run `activate()` for the extension.
 
 use std::sync::Arc;
 
@@ -18,6 +23,12 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns whether an extension id is present in the scanner registry.
+///
+/// # Errors
+///
+/// Returns an error string when the id argument is missing or not a string, or
+/// when the extension lookup fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

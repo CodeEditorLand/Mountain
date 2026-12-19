@@ -1,14 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleFetch
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleFetch: fetch the configured upstream
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:fetch(operationID, repoPath)`: plain `git fetch`
-//! against the configured upstream (no remote argument, no `--all`), mirroring
-//! stock VS Code's `LocalGitService.fetch`.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:fetch(operationID, repoPath)`; runs plain `git fetch` against the
+//!   configured upstream (no remote argument, no `--all`).
+//! - Refuses an empty `repoPath` with `"git:fetch requires repoPath"` and a
+//!   non-zero exit with `"git fetch failed: <stderr>"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `repoPath` or non-zero exit: returned as error strings.
+//! - The handler does not select a remote or refspec and does not prune.
+//! - `<stderr>` is interpolated untrimmed.
 
 use serde_json::Value;
 
@@ -17,6 +20,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::ArgString,
 };
 
+/// Fetches the configured upstream in `<repoPath>` and returns `null`.
+///
+/// # Errors
+///
+/// Returns an error string when `repoPath` is empty, when `git` cannot run,
+/// or when `git fetch` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 

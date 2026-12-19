@@ -1,22 +1,31 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::State
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::State: native managed-settings state and policy reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Process-wide native managed-settings state: the watched policy definitions
-//! (`key -> Kind`, seeded with the upstream
-//! `MANAGED_SETTINGS_CONTROL_DEFINITIONS` and replaced by
-//! `updatePolicyDefinitions`), plus `NativeValue`, which reads one definition
-//! from the OS-native policy store - macOS `defaults` for `com.github.copilot`
-//! (user domain, then `/Library/Managed Preferences/com.github.copilot.plist`),
-//! Windows `HKLM\SOFTWARE\Policies\GitHubCopilot` via `reg query`, and nothing
-//! on Linux where no native MDM store exists.
+//! - `Definitions() -> &'static Mutex<HashMap<String, Kind>>`: returns the
+//!   watched definition table, seeded with `Controls()`.
+//! - `Controls() -> &'static [(&'static str, Kind)]`: returns the
+//!   transport/control definitions that are always watched.
+//! - `Managed() -> Value`: reads every watched definition from the OS-native
+//!   policy store and returns the present values as a JSON object.
+//! - `NativeValue(<Key>, <Kind>) -> Option<Value>`: reads one definition from
+//!   macOS `defaults` (`com.github.copilot`, then `/Library/Managed
+//!   Preferences/com.github.copilot.plist`), Windows
+//!   `HKLM\SOFTWARE\Policies\GitHubCopilot` via `reg query`, or returns `None`
+//!   on other platforms.
+//! - `MUST` only read keys in `Definitions()` when building the bag (mechanism:
+//!   `Managed` iterates the watched snapshot).
+//! - Refuses a value whose text does not parse as the declared kind by omitting
+//!   it from the bag (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A value whose text does not parse as the declared kind: omitted from the
-//!   bag instead of coerced.
-//! - A key outside the watched table: never read; `updatePolicyDefinitions`
-//!   prunes values for keys it no longer watches.
+//! - `NativeValue` shells out to `defaults`/`reg`; a missing tool, failed
+//!   command or unparseable output yields `None`.
+//! - The table is process-wide and shared; `updatePolicyDefinitions` owns
+//!   pruning keys that are no longer watched.
+//! - Windows `REG_DWORD` values are returned as numbers regardless of the
+//!   declared kind; `REG_SZ` parsing honours `Kind`.
 
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -37,13 +46,17 @@ const WindowsRegistry:&str = "HKLM\\SOFTWARE\\Policies\\GitHubCopilot";
 /// `{ type: 'string' | 'number' | 'boolean' }` declaration.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
+	/// A string-valued policy setting.
 	String,
 
+	/// A numeric policy setting.
 	Number,
 
+	/// A boolean policy setting.
 	Boolean,
 }
 
+/// Process-wide watched definition table, initialized on first access.
 static Watched:OnceLock<Mutex<HashMap<String, Kind>>> = OnceLock::new();
 
 /// The watched definition table, seeded with the upstream control definitions.

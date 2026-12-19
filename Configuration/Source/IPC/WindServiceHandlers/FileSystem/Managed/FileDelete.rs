@@ -1,13 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileDelete
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:delete` through the run time's `Writer` trait:
-//! non-recursive, non-trash (`Delete(path, false, false)`).
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: deletes `Arguments[0]`
+//!   via `Writer::Delete(path, false, false)` and returns `null`.
+//! - `MUST NOT` recurse or move to trash: both flags are `false` (mechanism:
+//!   `Writer::Delete` arguments).
+//! - Refuses a missing or non-string path and delete failures with `"Failed to
+//!   delete file: <error>"` (mechanism: `ok_or`/`map_err` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string path or delete failures: returned as error strings.
+//! - Not routed by `DispatchMatch` today.
+//! - Does not decide delete semantics beyond the two flags; `Writer::Delete`
+//!   owns them.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -20,6 +26,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Deletes `Arguments[0]` through the run time's `Writer`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or not a JSON
+/// string, or when `Writer::Delete` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

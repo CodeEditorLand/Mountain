@@ -1,13 +1,25 @@
-//! # Reporter::Update::Performance: recompute the metrics
+//! # Mountain::IPC::StatusReporter::Reporter::Update::Performance: recompute the metrics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the server's connection stats and the report history, then overwrites
-//! every field of the cached `PerformanceMetrics::Struct`.
+//! - `Fn(&Struct) -> Result<(), String>`: reads the server's connection stats
+//!   and the report history, computes the seven performance figures and
+//!   overwrites every field of the cached `PerformanceMetrics::Struct`,
+//!   stamping `last_update`.
+//! - Refuses a reporter without an attached IPC server (mechanism: `ok_or`
+//!   returns `Err("IPC Server not set")`).
+//! - Refuses a poisoned `performance_metrics` lock (mechanism: `Take_Ok`
+//!   returns `Err("Failed to access performance metrics: ...")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Metrics without a server: no handle is an error, not a zeroed snapshot.
+//! - A failed `GetConnectionStats` call falls back to
+//!   `ConnectionStats::default()`, so `connection_pool_utilization` reads `0.0`
+//!   instead of erroring.
+//! - `Rate` subtracts the newest timestamp from the oldest of the five newest
+//!   reports, so the `u64` span underflows (debug panic, release wrap); the
+//!   rate is not reliable.
+//! - Memory and CPU are process-wide samples, not per-connection figures.
 //!
 //! Implementation detail: `Rate`, `Average`, `Peak`, `Ratio`, `Utilization`,
 //! `Memory` and `Processor` are read by `Fn` alone, so they stay here rather
@@ -23,6 +35,12 @@ use crate::{
 	dev_log,
 };
 
+/// Recomputes every cached performance metric from the server stats and report
+/// history.
+///
+/// # Errors
+/// Returns a string error when no IPC server is attached or the
+/// `performance_metrics` lock is poisoned.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;

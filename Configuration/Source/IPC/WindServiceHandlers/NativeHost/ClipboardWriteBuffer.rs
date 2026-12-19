@@ -1,20 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteBuffer
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardWriteBuffer: clipboard buffer write
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:writeClipboardBuffer` with arguments
-//! `[format: string, buffer: number[]]`: arboard 3.x has no custom-format
-//! buffer API, so a buffer that decodes as UTF-8 (VS Code's only caller is
-//! `"code/file-list"`, newline-delimited URIs) is written to the clipboard as
-//! text.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: decodes argument 1
+//!   (`number[]`) into bytes and, when they form UTF-8, writes them to the
+//!   clipboard as text via `arboard`; returns `null`.
+//! - `MUST NOT` use argument 0 (`format`); it is read into `_Format` and
+//!   discarded (mechanism: the binding is never read).
+//! - Refuses an absent, non-array, or empty argument 1 when ... returns `null`
+//!   before opening the clipboard (mechanism: early `return Ok(Value::Null)`).
+//! - Refuses non-UTF-8 bytes or a clipboard open/write failure when ... returns
+//!   `null` without an error (mechanism: `String::from_utf8` and ignored
+//!   `set_text` result).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty buffer or bytes that are not UTF-8: dropped, `null` returned;
-//!   clipboard failures: ignored.
+//! - Each numeric entry is truncated to `u8` (`as u8`); values above 255 lose
+//!   their high bits.
+//! - Does not preserve a custom clipboard format or report whether the write
+//!   succeeded.
+//! - Always returns `null` and never `Err`.
 
 use serde_json::Value;
 
+/// Writes a UTF-8 clipboard buffer as text, returning `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let _Format = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 

@@ -1,14 +1,21 @@
-//! # Reporter::Start::Report: spawn the emit loop
+//! # Mountain::IPC::StatusReporter::Reporter::Start::Report: spawn the emit loop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns the task that calls `Reporter::Emit::Report` every `Interval`
-//! seconds, on a second handle over the same shared state.
+//! - `Fn(&Struct, u64) -> Result<(), String>`: clones a handle over the shared
+//!   reporter state and spawns a task that calls `Reporter::Emit::Report` every
+//!   `<Interval>` seconds.
+//! - `MUST NOT` let one failed emit stop the loop: the error is logged and the
+//!   next tick runs (mechanism: `match` on `Emit::Report::Fn`, `Err` arm logs).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A loop that dies on one failed emit: the error is logged and the next tick
-//!   runs.
+//! - Always returns `Ok(())`; spawn and task failures are never reported to the
+//!   caller.
+//! - No shutdown handle; the task runs until the process exits.
+//! - The first tick of `tokio::time::interval` fires immediately.
+//! - `Interval` is in seconds (`Duration::from_secs`).
+//! - Panics when called outside a Tokio runtime (`tokio::spawn`).
 
 use std::time::Duration;
 
@@ -17,6 +24,10 @@ use crate::{
 	dev_log,
 };
 
+/// Spawns the periodic status-emit task and returns immediately.
+///
+/// # Errors
+/// Never returns `Err`; the `Result` matches the Tauri command call shape.
 pub(crate) async fn Fn(Reporter:&Struct, Interval:u64) -> Result<(), String> {
 	dev_log!(
 		"lifecycle",

@@ -1,14 +1,16 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelGetAll
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelGetAll: snapshot every open text model
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bulk snapshot of every open text model (`uri`, `content`, `version`,
-//! `languageId`); used by Wind on workbench restore to repopulate the Monaco
-//! model registry without per-tab `ModelOpen` round-trips.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: returns a JSON array with `{
+//!   uri, content, version, languageId }` for every open text model.
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure read of shared state.
+//! - Reads only the in-memory document registry; it does not read disk and does
+//!   not include closed documents.
 
 use std::sync::Arc;
 
@@ -16,6 +18,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns snapshots of every open text model.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let All = RunTime
 		.Environment

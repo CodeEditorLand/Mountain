@@ -1,14 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileMove
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:move` through the run time's `Writer` trait:
-//! non-overwriting rename (`Rename(source, destination, false)`).
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: renames `Arguments[0]`
+//!   to `Arguments[1]` via `Writer::Rename(..., false)` and returns `null`.
+//! - `MUST NOT` overwrite an existing destination: `Overwrite` is `false`
+//!   (mechanism: `Writer::Rename` argument).
+//! - Refuses missing or non-string paths and rename failures with `"Failed to
+//!   move file: <source> -> <destination>"` (mechanism: `ok_or`/`map_err` on
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string paths: error strings; rename failures: `"Failed to move
-//!   file: <src> -> <dst>"`.
+//! - Not routed by `DispatchMatch` today.
+//! - Does not create missing parent directories.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -21,6 +26,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Renames `Arguments[0]` to `Arguments[1]` through the run time's `Writer`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when a path argument is missing or not a JSON
+/// string, or when `Writer::Rename` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

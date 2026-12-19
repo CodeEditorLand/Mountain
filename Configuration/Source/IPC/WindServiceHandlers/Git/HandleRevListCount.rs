@@ -1,16 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevListCount
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevListCount: count commits in a range
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:revListCount(repoPath, fromRef, toRef) -> u64`:
-//! equivalent to `git rev-list --count from..to`, feeding the ahead/behind
-//! badges in the GitLens / SCM viewlet.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:revListCount(repoPath, fromRef, toRef) -> u64`; equivalent to `git
+//!   rev-list --count from..to`, feeding the ahead/behind badges in the GitLens
+//!   / SCM viewlet.
+//! - Refuses an empty `repoPath`, `fromRef` or `toRef` with `"git:revListCount
+//!   requires repoPath, fromRef, toRef"` and a non-zero exit with `"git
+//!   rev-list failed: <stderr>"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `repoPath`, `fromRef` or `toRef`: `"git:revListCount requires
-//!   repoPath, fromRef, toRef"`; non-zero exit: `"git rev-list failed:
-//!   <stderr>"`.
+//! - Unparseable stdout yields `0` (`unwrap_or(0)`).
+//! - The operation id is a fresh random UUID, so the caller cannot cancel this
+//!   invocation by id.
 
 use serde_json::{Value, json};
 
@@ -19,6 +23,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::ArgString,
 };
 
+/// Counts commits in `<fromRef>..<toRef>` in `<repoPath>`.
+///
+/// # Errors
+///
+/// Returns an error string when any argument is empty, when `git` cannot
+/// run, or when `git rev-list` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let RepoPath = ArgString(&Arguments, 0);
 

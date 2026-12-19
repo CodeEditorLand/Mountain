@@ -1,16 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::TextfileSave
+//! # Mountain::IPC::WindServiceHandlers::Model::TextfileSave: acknowledge a text-file save
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `textFile:save`: save-intent hint (the write happens in
-//! `TextfileWrite`) that notifies Cocoon `$acceptModelSaved` and returns an
-//! `IStat`-shaped object so `TextFileEditorModel` can clear its dirty dot
-//! without a spurious conflict on the next read.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `textFile:save`; resolves the resource path, stats the file, notifies
+//!   Cocoon `$acceptModelSaved`, and returns an `IStat`-shaped object.
+//! - Refuses a missing resource argument, an unextractable path, an empty path
+//!   and a failed post-stat by returning an error (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/bad resource or empty path: error strings; post-stat failure
-//!   propagates (returning null would flip the document to conflict state).
+//! - Does not write the file; `TextfileWrite` owns the write.
+//! - Ignores the notification result and passes the raw
+//!   `ResourceArg.to_string()` rendering as the `uri` field.
 
 use std::sync::Arc;
 
@@ -25,6 +27,12 @@ use crate::{
 	dev_log,
 };
 
+/// Stats a saved text file and returns its `IStat`-shaped metadata.
+///
+/// # Errors
+///
+/// Returns an error string when the resource argument is missing or its path
+/// cannot be extracted or is empty, or when the post-save stat fails.
 pub async fn Fn(
 	_runtime:Arc<ApplicationRunTime>,
 
@@ -46,8 +54,8 @@ pub async fn Fn(
 
 	match tokio::fs::metadata(&Path).await {
 		Ok(Meta) => {
-			// T1.4 - notify Cocoon that the model on disk matches the editor
-			// buffer, firing `onDidSaveTextDocument` for extensions.
+			// Notify Cocoon that the model on disk matches the editor buffer,
+			// firing `onDidSaveTextDocument` for extensions.
 			let _ = crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"$acceptModelSaved".to_string(),

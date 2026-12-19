@@ -1,22 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Release
+//! # Mountain::IPC::WindServiceHandlers::ExtensionLock::Release: `extensionLock:release` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionLock:release(requestId)`: gives up the lock when the
-//! request holds it (handing it to the next queued waiter) or takes the
-//! request out of its queue when it is still waiting. Entries with nothing
-//! held or queued are dropped from the table.
+//! - `Fn(Arguments) -> Result<Value, String>`: removes `Arguments[0]` from
+//!   every queue; when it holds a lock, clears the holder and hands the lock to
+//!   the next waiter; answers `null`.
+//! - `MUST` drop table entries with no holder and no waiters.
+//! - Refuses a missing or non-string `requestId` with a parameter error
+//!   (mechanism: `Result` via `ok_or_else`); a release for an unknown or
+//!   non-holding request is a no-op success.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string `requestId`: parameter error.
-//! - A release for a request that holds nothing: a no-op success (the window
-//!   may release a request whose acquire was cancelled).
+//! - Does not verify that the request ever acquired a lock.
+//! - Scans every extension entry on each release.
 
 use serde_json::{Value, json};
 
 use super::Table::{GrantNext, Map};
 
+/// Releases the lock or queue slot held by `Arguments[0]`.
+///
+/// # Errors
+///
+/// Returns a parameter error when `requestId` is missing or not a string.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let RequestID =
 		Arguments.first().and_then(Value::as_str).ok_or_else(|| {

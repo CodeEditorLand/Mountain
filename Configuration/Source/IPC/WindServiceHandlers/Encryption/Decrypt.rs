@@ -1,15 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption::Decrypt
+//! # Mountain::IPC::WindServiceHandlers::Encryption::Decrypt: `encryption:decrypt` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `encryption:decrypt(value) -> string`: reverses
-//! `encryption:encrypt` — base64-decodes, splits the 12-byte nonce, decrypts
-//! AES-256-GCM and returns the plaintext.
+//! - `Fn(Arguments) -> Result<Value, String>`: base64-decodes `Arguments[0]`,
+//!   splits the 12-byte nonce, opens the AES-256-GCM blob and answers the
+//!   plaintext string.
+//! - `MUST` answer `""` for empty input, bad base64, a blob under 28 bytes, an
+//!   invalid key or a failed open.
+//! - Refuses key-derivation failure with `"encryption:decrypt unavailable -
+//!   ..."` (mechanism: `Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty input, bad base64, blobs under 28 bytes, key/open failures: empty
-//!   string so the workbench treats a corrupt blob as "no stored secret".
+//! - Non-UTF-8 plaintext is decoded lossily rather than rejected.
+//! - Callers cannot distinguish a corrupt blob from an empty secret.
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
@@ -18,6 +22,12 @@ use serde_json::{Value, json};
 use crate::dev_log;
 use super::Key::Fn as DeriveKey;
 
+/// Decrypts the base64 AES-256-GCM value at `Arguments[0]` and answers the
+/// plaintext, or `""` when it cannot be opened.
+///
+/// # Errors
+///
+/// Returns an error string when the machine key cannot be derived.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Ciphertext = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 

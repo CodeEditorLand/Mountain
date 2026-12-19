@@ -1,16 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouter
+//! # Mountain::IPC::WindServiceHandlers::Model::ModelRouter: route model and textFile commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Model and textFile command router: dispatches `textFile:read`,
-//! `:write`, `:save`, `model:open`, `:close`, `:get`, `:getAll`,
-//! `:updateContent` via `Connective::Lookup!`;
-//! `text:open`/`workspace:openTextDocument` relay `sky://window/
-//! showTextDocument`.
+//! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) ->
+//!   Option<Result<Value, String>>`: dispatches `textFile:read`, `:write`,
+//!   `:save`, `model:open`, `:close`, `:get`, `:getAll`, `:updateContent` and
+//!   relays `text:open` / `workspace:openTextDocument` as
+//!   `sky://window/showTextDocument` events.
+//! - `MUST` forward model/textFile calls to the sibling handlers with the
+//!   shared runtime (mechanism: `Connective::Lookup!` rows).
+//! - Refuses any other command with `None` (mechanism: `Lookup!` fallback).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - The `text:open`/`workspace:openTextDocument` relay only emits a Tauri
+//!   event; it does not open a document itself.
+//! - `textFile:save` is forwarded without a debug log.
 
 use std::sync::Arc;
 

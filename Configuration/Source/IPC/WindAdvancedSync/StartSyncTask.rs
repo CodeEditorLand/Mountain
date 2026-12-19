@@ -1,15 +1,30 @@
-//! # Mountain::IPC::WindAdvancedSync::StartSyncTask
+//! # Mountain::IPC::WindAdvancedSync::StartSyncTask: periodic sync-status tick
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Background document-sync task: every 5 s `SyncOnce` marks modified documents
-//! synchronized, updates `last_sync_time`/`sync_status` and emits
-//! `mountain_sync_status_update` only after dropping the guard, gated by
-//! `LAND_SYNC_STATUS_EMIT`; `SyncOnce` lives here because `Fn` alone reads it.
+//! - `Fn(Sync:&WindAdvancedSync)`: spawns a 5 s Tokio interval that calls
+//!   `SyncOnce` on each tick with an emit sink gated by
+//!   `LAND_SYNC_STATUS_EMIT`.
+//! - `SyncOnce(DocumentSync:&Arc<Mutex<DocumentSynchronization>>, Emit:F) ->
+//!   usize`: counts documents in `SyncState::Modified`, stamps `last_sync_time`
+//!   in milliseconds, recomputes `sync_status`, and emits
+//!   `mountain_sync_status_update` with the serialized status after the guard
+//!   is dropped; returns the modified count when `Emit` accepts the event,
+//!   otherwise 0.
+//! - `MUST` release the `document_sync` guard before calling `Emit`.
+//! - Refuses a poisoned lock, an empty modified set, or a rejected emit by
+//!   returning 0 (mechanism: `match` / `let ... else` / boolean test).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A poisoned lock or no modified documents: tick skipped (returns 0).
+//! - Does not change any document's `sync_state`; it only counts modified
+//!   entries and updates aggregate status.
+//! - Does not retry or await delivery of the emitted event.
+//! - `Fn`'s sink emits only when `LAND_SYNC_STATUS_EMIT` is set in the
+//!   environment; otherwise the tick still updates state and returns 0.
+//!
+//! Because: `SyncOnce` is private to this module because only the tick loop
+//! and its tests call it.
 
 use std::{
 	sync::{Arc, Mutex},
@@ -29,6 +44,7 @@ use crate::{
 	dev_log,
 };
 
+/// Spawns the 5 s document-sync tick loop for `Sync`.
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let document_sync = Sync.document_sync.clone();
 
@@ -60,14 +76,16 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	});
 }
 
-/// One synchronization tick: mark every modified document synchronized and
-/// emit `mountain_sync_status_update`.
+/// One synchronization tick: count every modified document, stamp
+/// `last_sync_time`, recompute `sync_status`, and emit
+/// `mountain_sync_status_update` after releasing the lock.
 ///
 /// `Emit` is the sink, `(event, payload) -> accepted`; `Fn` passes the Tauri
 /// handle's `emit` behind the environment gate, the tests pass a listener that
 /// re-enters the state.
 ///
-/// Returns the number of documents the tick synchronized.
+/// Returns the number of modified documents when `Emit` accepts the event,
+/// otherwise 0; a poisoned lock or an empty modified set also returns 0.
 fn SyncOnce<F>(
 	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
 
@@ -145,6 +163,7 @@ mod Test {
 	/// is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Builds a state with one modified document (`a.rs`) for the tick test.
 	fn Documents() -> Arc<Mutex<DocumentSynchronization>> {
 		Arc::new(Mutex::new(DocumentSynchronization {
 			last_sync_time:0,
@@ -174,6 +193,9 @@ mod Test {
 	/// which reads `document_sync` to answer. Tauri delivers the event to
 	/// listeners on the emitting thread, so the listener below runs inside
 	/// `emit`; if the tick still holds that guard, both wait forever.
+	///
+	/// Asserts the tick returns 1 without deadlocking when the listener
+	/// re-locks `document_sync`, and that the payload reports one document.
 	#[tokio::test]
 	async fn sync_tick_survives_a_listener_that_reenters_the_guard() {
 		let Documents = Documents();

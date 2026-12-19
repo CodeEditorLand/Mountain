@@ -1,15 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleExec
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleExec: run arbitrary git argv
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:exec`: runs arbitrary `git` argv for commands outside
-//! the curated list; accepts `{Arguments, cwd?, operationId?}` or the legacy
-//! `(argv, cwd?)` shape and returns `{stdout, stderr, exitCode}`.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:exec`; runs arbitrary `git` argv for commands outside the curated
+//!   list; accepts `{Arguments, cwd?, operationId?}` or the legacy `(argv,
+//!   cwd?)` shape and returns `{stdout, stderr, exitCode}`.
+//! - `MUST` pass a non-empty argv; an empty or unrecognized first argument
+//!   returns `"git:exec requires non-empty Arguments"`.
+//! - Refuses an empty argv (mechanism: `Result`); a missing `operationId` gets
+//!   a fresh UUID.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty arguments: `"git:exec requires non-empty Arguments"`; non-object
-//!   modern shape: `"localGit:exec arguments must be an object"`.
+//! - Arbitrary argv is passed to `git` without an allowlist.
+//! - The `"localGit:exec arguments must be an object"` error arm is unreachable
+//!   because the enclosing guard already checks `is_object`.
+//! - Non-string elements in the legacy argv array are dropped by
+//!   `AsStringArray`.
 
 use serde_json::{Value, json};
 
@@ -18,6 +26,12 @@ use crate::IPC::WindServiceHandlers::Git::Shared::{
 	RunGit::Fn as RunGit,
 };
 
+/// Runs the requested `git` argv and returns `{stdout, stderr, exitCode}`.
+///
+/// # Errors
+///
+/// Returns an error string when the argv is empty or when `git` fails to
+/// spawn, wait or finish within the timeout.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let (Argv, Cwd, OperationID) = match Arguments.first() {
 		Some(First) if First.is_object() => {

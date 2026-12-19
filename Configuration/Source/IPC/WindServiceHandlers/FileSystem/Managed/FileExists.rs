@@ -1,14 +1,18 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileExists
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:exists`: boolean via a `StatFile` probe on the
-//! run time's `Reader` trait object.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: probes `Arguments[0]`
+//!   with `Reader::StatFile` and returns a JSON boolean.
+//! - `MUST NOT` distinguish missing from other probe failures: any `StatFile`
+//!   error yields `false` (mechanism: `.is_ok()`).
+//! - Refuses a missing or non-string path as `Err(String)` (mechanism:
+//!   `ok_or`/`Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing or non-string path: returned as error strings; probe errors are
-//!   treated as `false`.
+//! - Not routed by `DispatchMatch` today.
+//! - A permission or I/O error reads as `false`; metadata is discarded.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -17,6 +21,12 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reports whether `Arguments[0]` exists by probing the run time's `Reader`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or not a JSON
+/// string; a failed probe is reported as `false` instead of an error.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

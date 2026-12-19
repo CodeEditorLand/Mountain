@@ -1,17 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::Debug
+//! # Mountain::IPC::WindServiceHandlers::Debug: debug command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Debug command router: `debug:startDebugging` runs the `Debug.Start` effect
-//! then forwards to Cocoon; `:addBreakpoints`/`:removeBreakpoints` update
-//! `DebugState` and emit `sky://debug/breakpointsChanged`; `:getBreakpoints` is
-//! served locally; `:stopDebugging`/`:getSessions` forward (10 s, `null` when
-//! disconnected).
+//! - `route(ApplicationHandle, RunTime, command, Arguments) ->
+//!   Option<Result<Value, String>>`: handles `debug:startDebugging`,
+//!   `debug:addBreakpoints`, `debug:removeBreakpoints`, `debug:getBreakpoints`,
+//!   `debug:stopDebugging` and `debug:getSessions`.
+//! - `debug:startDebugging` runs the `Debug.Start` effect then forwards to
+//!   Cocoon; `debug:addBreakpoints` and `debug:removeBreakpoints` update the
+//!   debug state and emit `sky://debug/breakpointsChanged` before forwarding;
+//!   `debug:getBreakpoints` answers from the local store; the stop and session
+//!   commands forward to Cocoon.
+//! - `MUST` forward to Cocoon with a 10 s timeout and answer `null` when Cocoon
+//!   is disconnected or the RPC fails.
+//! - Refuses any other command with `None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: `None`; effect failures: logged; non-array breakpoint
-//!   args: ignored.
+//! - Effect build/run failures are logged, not returned.
+//! - Non-array breakpoint arguments are ignored locally but still forwarded.
+//!
+//! Cohesive mechanism: ForwardToCocoon, BreakpointEntries and route share the
+//! debug wire contract; splitting would separate breakpoint parsing from the
+//! arms that store its entries.
 
 use std::sync::Arc;
 
@@ -27,7 +38,8 @@ use crate::{
 	dev_log,
 };
 
-/// Forward a command result to Cocoon via gRPC.
+/// Forwards a command and arguments to `cocoon-main`, answering `null` when
+/// Cocoon is disconnected or the RPC fails.
 async fn ForwardToCocoon(
 	tag:&str,
 
@@ -116,8 +128,8 @@ pub(crate) fn BreakpointEntries(
 		.collect()
 }
 
-/// Routes debug commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes debug commands, returning `Some(result)` for handled commands and
+/// `None` otherwise.
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -181,9 +193,9 @@ pub(crate) async fn route(
 			Some(ForwardToCocoon("debug", command, Arguments).await)
 		},
 
-		// `debug:addBreakpoints`: store in ApplicationState and emit
-		// sky://debug/breakpointsChanged for renderer decorations,
-		// then forward to Cocoon for onDidChangeBreakpoints.
+		// `debug:addBreakpoints`: store parsed entries in ApplicationState
+		// when any parse, emit sky://debug/breakpointsChanged for renderer
+		// decorations, then forward to Cocoon for onDidChangeBreakpoints.
 		Store::Vocabulary::IPC::Debug_Add_Breakpoints => {
 			match Arguments.first() {
 				Some(serde_json::Value::Array(RawBreakpoints)) => {
@@ -227,8 +239,8 @@ pub(crate) async fn route(
 			Some(Ok(json!(Bps)))
 		},
 
-		// `debug:removeBreakpoints`: evict from local store and emit
-		// change event, then forward to Cocoon.
+		// `debug:removeBreakpoints`: evict non-empty string ids from the
+		// local store and emit the change event, then forward to Cocoon.
 		Store::Vocabulary::IPC::Debug_Remove_Breakpoints => {
 			match Arguments.first() {
 				Some(serde_json::Value::Array(RawIDs)) => {

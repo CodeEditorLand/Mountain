@@ -1,20 +1,39 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetEnvironmentPaths
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::GetEnvironmentPaths: boot path bundle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:getEnvironmentPaths`: returns `userDataDir`,
-//! `logsPath` (session-timestamped via `DevLog::SessionTimestamp`),
-//! `homeDir`, `tmpDir` and `devLog` (`Trace` env or `null`); creates
-//! `logs/<session>/window1` on first call.
+//! - `Fn(ApplicationHandle: AppHandle, RunTime: Arc<ApplicationRunTime>) ->
+//!   Result<Value, String>`: returns `userDataDir`, `logsPath`
+//!   (`<userDataDir>/logs/<SessionTimestamp>`), `homeDir`, `tmpDir`,
+//!   `builtinExtensionsPath` (first existing non-user extension scan path,
+//!   lossy string) and `devLog` (`Trace` env value or `null`); creates
+//!   `<logsPath>/window1` before returning.
+//! - `MUST` propagate `app_data_dir` and `home_dir` resolver failures as `Err`
+//!   rather than returning empty paths (mechanism: `Result` via
+//!   `map_err(...)?`).
+//! - `MUST` derive `logsPath` from `DevLog::SessionTimestamp` so
+//!   `Mountain.dev.log` and VS Code's log directory share one session path.
+//! - Refuses an unresolved or user-only extension scan path when ... returns
+//!   `""` for `builtinExtensionsPath` (mechanism: `Default` on
+//!   `Option<String>`).
+//! - Refuses a `create_dir_all` failure when ... ignored, paths still returned
+//!   (mechanism: `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - App-data or home resolver failures: propagated rather than returning empty
-//!   paths (which crash VS Code's boot).
+//! - Does not verify that `<logsPath>/window1` was created.
+//! - `builtinExtensionsPath` is not created or validated beyond `is_dir`.
+//! - `devLog` reads the `Trace` environment variable at call time.
+//! - Always `Ok` except the two path-resolver failures.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+/// Returns the resolved boot paths and creates the session log directory.
+///
+/// # Errors
+///
+/// Returns `Err` when `app_data_dir` or `home_dir` cannot be resolved.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -45,9 +64,9 @@ pub async fn Fn(
 		.map(|Each| M!(Each |> Lossy))
 		|> Default);
 
-	// Propagate path resolver failures rather than returning empty PathBuf.
-	// An empty AppDataDir produces paths like URI.joinPath("", "extensions")
-	// which crash VS Code's boot - same class as the dataFolderName bug.
+	// Propagate path resolver failures rather than returning empty PathBuf:
+	// an empty AppDataDir produces paths like URI.joinPath("", "extensions")
+	// that crash VS Code's boot.
 	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
 		format!("nativeHost:getEnvironmentPaths app_data_dir failed: {}", E)
 	})?;

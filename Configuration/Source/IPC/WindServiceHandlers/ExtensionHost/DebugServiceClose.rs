@@ -1,19 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceClose
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::DebugServiceClose: `extensionhostdebugservice:close` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionhostdebugservice:close`: emits `sky://exthost/debug-
-//! close` then notifies `cocoon-main` with `extensionHost.close` so Cocoon
-//! tears down its extension host state.
+//! - `Fn(ApplicationHandle) -> Result<Value, String>`: emits
+//!   `sky://exthost/debug-close`, notifies `cocoon-main` with
+//!   `extensionHost.close` and answers `null`.
+//! - Refuses nothing at the `Result` level: emit and notification failures are
+//!   logged or discarded (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failures: logged as warnings; the Cocoon notification result is
-//!   discarded and `null` returned.
+//! - Does not await or verify Cocoon's handling of the notification.
+//! - Never returns `Err`.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
+/// Emits the debug-close event and tells Cocoon to close its extension host.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	dev_log!("exthost", "extensionhostdebugservice:close");
 

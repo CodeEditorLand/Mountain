@@ -1,35 +1,46 @@
-//! # Mountain::IPC::WindServiceHandlers::Encryption::Key
+//! # Mountain::IPC::WindServiceHandlers::Encryption::Key: machine-stable encryption key derivation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Machine-stable 256-bit key derivation: `SHA-256("Land-Encryption-v1" ++
-//! machine_id)` from the macOS `IOPlatformUUID`, Linux `/etc/machine-id` (then
-//! dbus), or Windows `MachineGuid`, cached in `DerivedKey`;
-//! `DerivedKey`/`ComputeKey`/`ReadMachineID` live here because `Fn` alone reads
-//! them.
+//! - `Fn() -> Result<[u8; 32], String>`: returns the process-wide 256-bit key
+//!   derived as `SHA-256("Land-Encryption-v1" + machine_id)` from the macOS
+//!   `IOPlatformUUID`, Linux `/etc/machine-id` (then dbus) or Windows
+//!   `MachineGuid`.
+//! - `MUST` cache the result, including failure, for the process lifetime.
+//! - Refuses a missing machine-bound seed with `"encryption unavailable:
+//!   machine ID lookup failed"` (mechanism: `Result`, `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No machine-bound seed: `"encryption unavailable: machine ID lookup
-//!   failed"` rather than a constant key.
+//! - Uses a fixed domain prefix; the key is stable for the machine and is not
+//!   rotated.
+//! - A failed lookup is cached and never retried.
+//!
+//! Implementation detail: DerivedKey, ComputeKey and ReadMachineID are private
+//! and used only by Fn.
 
 use std::sync::OnceLock;
 
 use ring::digest::{SHA256, digest};
 
+/// Process-wide cache of the derived key, including a failed lookup.
 static DerivedKey:OnceLock<Option<[u8; 32]>> = OnceLock::new();
 
 /// Returns the process-wide 256-bit encryption key.
 ///
+/// # Errors
+///
 /// Returns `Err` when no machine-bound seed is available on this system so
-/// that callers can propagate the failure instead of encrypting with a
-/// predictable constant.
+/// callers can propagate the failure instead of encrypting with a predictable
+/// constant.
 pub fn Fn() -> Result<[u8; 32], String> {
 	DerivedKey.get_or_init(ComputeKey).ok_or_else(|| {
 		"encryption unavailable: machine ID lookup failed".to_string()
 	})
 }
 
+/// Computes `SHA-256("Land-Encryption-v1" + machine_id)`, or `None` when no
+/// machine id is available.
 fn ComputeKey() -> Option<[u8; 32]> {
 	let MachineID = ReadMachineID()?;
 
@@ -44,6 +55,7 @@ fn ComputeKey() -> Option<[u8; 32]> {
 	Some(Key)
 }
 
+/// Reads the platform machine identifier, returning `None` when unavailable.
 fn ReadMachineID() -> Option<String> {
 	#[cfg(target_os = "macos")]
 	{

@@ -1,20 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterGetExitInfo
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterGetExitInfo: `extensionHostStarter:getExitInfo` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionHostStarter:getExitInfo`: reports the last observed
-//! exit of the Cocoon extension host - `{ code, signal }` from
-//! `CocoonManagement::Last_Exit` - or `{ code: null, signal: null }` when the
-//! host has not exited.
+//! - `Fn(_Arguments) -> Result<Value, String>`: answers the last observed
+//!   Cocoon exit as `{ "code", "signal" }`, or both `null` when the host has
+//!   not exited.
+//! - `MUST NOT` invent exit details before any exit (mechanism: `Option`
+//!   match).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invented exit details: before any exit the fields stay `null`.
+//! - Reports only the last observed exit.
+//! - Never returns `Err` and ignores `_Arguments`.
 
 use serde_json::{Value, json};
 
 use crate::ProcessManagement::CocoonManagement::Last_Exit;
 
+/// Returns the last observed Cocoon exit code and signal, or nulls.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	dev_log!("exthost", "extensionHostStarter:getExitInfo");
 

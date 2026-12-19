@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindAdvancedSync::New
+//! # Mountain::IPC::WindAdvancedSync::New: construct an empty sync state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Constructs a `WindAdvancedSync` with empty document-sync, UI-state,
-//! real-time-update and performance-stats containers (default theme
-//! `"default"`, 1×1 grid, zoom 1.0).
+//! - `Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync`: returns a
+//!   `WindAdvancedSync` with empty document, pending-change, subscriber,
+//!   update-queue and cursor/selection maps, a zeroed `SyncStatus` and
+//!   performance snapshot, theme `"default"`, a 1x1 grid of 100x100 cells and
+//!   zoom `1.0` with sidebar, panel and status bar visible.
+//! - `MUST` keep the `runtime` handle shared with the caller (mechanism: `Arc`
+//!   clone).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: construction is infallible.
+//! - Does not seed subscribers, documents or editor groups.
 
 use std::{
 	collections::HashMap,
@@ -32,6 +36,7 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Builds a `WindAdvancedSync` with empty containers and default UI state.
 pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 	WindAdvancedSync {
 		document_sync:Arc::new(Mutex::new(DocumentSynchronization {
@@ -88,7 +93,5 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 				zoom_level:1.0,
 			},
 		})),
-		// mountain_ipc: Arc::new(MountainIPC::new(runtime)), // Module doesn't
-		// exist
 	}
 }

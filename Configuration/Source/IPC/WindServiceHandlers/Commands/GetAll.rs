@@ -1,13 +1,15 @@
-//! # Mountain::IPC::WindServiceHandlers::Commands::GetAll
+//! # Mountain::IPC::WindServiceHandlers::Commands::GetAll: command listing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `commands:getAll`: returns all registered command IDs from
-//! Mountain's `CommandRegistry`.
+//! - `Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String>`: returns
+//!   the identifiers of all registered commands as a JSON array.
+//! - Refuses registry failures with `"commands:getAll failed: <error>"`
+//!   (mechanism: `Result` / `Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Registry errors: returned as `"commands:getAll failed: …"`.
+//! - Does not filter or sort the returned identifiers.
 
 use std::sync::Arc;
 
@@ -15,6 +17,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns all registered command identifiers as JSON.
+///
+/// # Errors
+///
+/// Returns an error when the command registry cannot list its commands.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	use Common::Command::{Executor, Executor::Trait as _};
 

@@ -1,15 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Router
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::Router: route managed-settings commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Managed-settings command router: dispatches the two desktop workbench
-//! channels `fileManagedSettings:*` (`getRawManagedSettings`,
-//! `getManagedSettings`) and `nativeManagedSettings:*` (`getManagedSettings`,
-//! `updatePolicyDefinitions`) to the sibling atomic handlers.
+//! - `route(<Command>, <Arguments>) -> Option<Result<Value, String>>`: routes
+//!   `fileManagedSettings:getRawManagedSettings`,
+//!   `fileManagedSettings:getManagedSettings`,
+//!   `nativeManagedSettings:getManagedSettings` and
+//!   `nativeManagedSettings:updatePolicyDefinitions` to their sibling handlers.
+//! - Refuses any other command with `None` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: `None`.
+//! - Does not interpret arguments; each handler owns its own argument handling.
 
 use serde_json::Value;
 

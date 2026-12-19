@@ -1,14 +1,19 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Managed::FileRead
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Legacy wire method `file:read` (UTF-8 content) through the run time's
-//! `FileSystemReader` trait; not currently wired (the native variant handles
-//! `file:read`) but kept for future per-provider routing.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads `Arguments[0]`
+//!   via `Reader::ReadFile` and returns the raw bytes as a JSON number array.
+//! - `MUST NOT` decode as UTF-8: `Vec<u8>` is serialized directly (mechanism:
+//!   `json!(content)`).
+//! - Refuses a missing or non-string path and read failures with `"Failed to
+//!   read file: <error>"` (mechanism: `M!` `Context` + `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string path or read failures: returned as error strings.
+//! - Not routed by `DispatchMatch` today; the native `file:read` handler serves
+//!   that wire name.
+//! - Returns a number array, not a string.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -17,6 +22,12 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reads `Arguments[0]` through the run time's `Reader` as raw bytes.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or not a JSON
+/// string, or when `Reader::ReadFile` fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

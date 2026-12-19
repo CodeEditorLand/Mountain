@@ -1,18 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadBuffer
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ClipboardReadBuffer: read clipboard text as bytes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:readClipboardBuffer`: arboard 3.x has no
-//! cross-platform custom-format clipboard API; VS Code's only caller passes
-//! `"code/file-list"` (newline-delimited URIs as plain text), which reading
-//! as text and returning UTF-8 bytes satisfies.
+//! - `Fn(<Arguments>) -> Result<Value, String>`: handles wire method
+//!   `nativeHost:readClipboardBuffer`; returns the clipboard's text as a JSON
+//!   array of UTF-8 bytes, or `[]` when the clipboard cannot be opened or read.
+//! - `MUST` return `Ok`; failures yield an empty array, never `Err` (mechanism:
+//!   `match` returning `Ok(json!([]))`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty clipboard or a read failure: an empty array.
+//! - Does not implement a custom clipboard format; it ignores the requested
+//!   format and treats clipboard text as the `code/file-list` payload.
 
 use serde_json::{Value, json};
 
+/// Returns clipboard text as UTF-8 bytes, or `[]` on failure.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	match arboard::Clipboard::new() {
 		Ok(mut Clipboard) => {

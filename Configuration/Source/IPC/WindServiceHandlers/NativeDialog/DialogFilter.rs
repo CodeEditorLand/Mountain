@@ -1,20 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeDialog::DialogFilter
+//! # Mountain::IPC::WindServiceHandlers::NativeDialog::DialogFilter: dialog filter entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri-shaped filter entry for native open/save dialogs: a human-readable
-//! category name (`"VSIX Extensions"`) with its extension list
-//! (`["vsix"]`), consumed by `tauri_plugin_dialog`'s
-//! `add_filter(name, &[&str])` once flattened; kept as a bare data atom so
-//! both dialog variants import the same struct.
+//! - `DialogFilter { Name: String, Extensions: Vec<String> }`: a Tauri-shaped
+//!   filter entry pairing a human-readable category name with its extension
+//!   list, consumed by `tauri_plugin_dialog`'s `add_filter`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct.
+//! - Plain data struct; it does not validate names or extensions and owns no
+//!   behaviour.
 
+/// One native-dialog filter category.
 #[derive(Debug, Clone)]
 pub struct DialogFilter {
+	/// Human-readable category name shown in the dialog.
 	pub Name:String,
 
+	/// File-extension tokens accepted by the filter.
 	pub Extensions:Vec<String>,
 }

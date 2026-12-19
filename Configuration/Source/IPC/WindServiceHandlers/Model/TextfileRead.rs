@@ -1,15 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Model::TextfileRead
+//! # Mountain::IPC::WindServiceHandlers::Model::TextfileRead: read a text file from disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `textFile:read`: reads a text file verbatim from disk without
-//! registering a `DocumentStateDTO` (for tooling paths such as import
-//! resolvers and settings inspectors).
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `textFile:read`; reads a text file verbatim from disk and returns its
+//!   contents without registering a document.
+//! - Refuses a missing or non-string path by returning `"textFile:read requires
+//!   path as first argument"` and a read failure by returning `"textFile:read
+//!   failed: ..."` (mechanism: `M!`/`Require` and `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path: `"textFile:read requires path as first argument"`; read
-//!   errors: `"textFile:read failed: …"`.
+//! - Does not mutate `Documents`; reads only UTF-8 text, so invalid UTF-8 is
+//!   reported as a read failure.
 
 use std::sync::Arc;
 
@@ -17,6 +20,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Reads a UTF-8 text file from disk without touching the document registry.
+///
+/// # Errors
+///
+/// Returns an error string when the path argument is missing or not a string,
+/// or when the file cannot be read as UTF-8 text.
 pub async fn Fn(
 	_runtime:Arc<ApplicationRunTime>,
 

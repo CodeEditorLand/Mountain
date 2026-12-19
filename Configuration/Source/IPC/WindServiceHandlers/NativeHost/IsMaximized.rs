@@ -1,18 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsMaximized
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::IsMaximized: main-window maximize query
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:isMaximized`: returns whether the `main` webview
-//! window is maximized; a missing window returns `false`, matching VS Code's
-//! behaviour on orphaned calls.
+//! - `Fn(ApplicationHandle: AppHandle) -> Result<Value, String>`: returns
+//!   whether the `main` webview window is maximized.
+//! - Refuses a missing `main` window or an `is_maximized` error when ...
+//!   returns `false` (mechanism: `match` arm and `unwrap_or(false)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: window lookup failures yield `false`.
+//! - Cannot distinguish a missing window from a non-maximized window.
+//! - Read-only probe; always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
+/// Reports whether the main window is maximized, `false` when unavailable.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	let Window = ApplicationHandle.get_webview_window("main");
 

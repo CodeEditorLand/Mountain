@@ -1,18 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::MoveItemToTrash
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::MoveItemToTrash: move path to OS trash
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:moveItemToTrash`: routes deletions to the OS trash
-//! bin — macOS Finder via `osascript`, Linux `gio trash` then `trash`, Windows
-//! PowerShell `Shell.Application.MoveHere`; paths pass through env vars, never
-//! interpolated into script source.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: moves the path in
+//!   argument 0 (string, `""` when absent or non-string) to the OS trash -
+//!   macOS `osascript`/Finder `delete`, Linux `gio trash` then `trash`, Windows
+//!   PowerShell `Shell.Application.NameSpace(0xA).MoveHere` - and returns
+//!   whether the command succeeded; unsupported platforms return `false`.
+//! - `MUST` pass the path to macOS and Windows scripts through the
+//!   `MOVE_TARGET` environment variable, never interpolated into script source.
+//! - Refuses an empty path when ... returns `false` without spawning anything
+//!   (mechanism: early `if Path.is_empty()` return).
+//! - Refuses a missing binary, non-zero exit, or unsupported host when ...
+//!   returns `false` (mechanism: `.map(|S| S.success()).unwrap_or(false)` and
+//!   `#[cfg]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty path or any command failure: `false`.
+//! - Does not verify the item existed or reached the trash.
+//! - On Linux the path is passed as an argv element, not an environment
+//!   variable, and `trash` is tried only when `gio trash` fails.
+//! - Logs the path under the `nativehost` topic; always `Ok`, never `Err`.
 
 use serde_json::{Value, json};
 
+/// Moves argument 0 to the OS trash and reports whether the command succeeded.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 

@@ -1,14 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::Router
+//! # Mountain::IPC::WindServiceHandlers::Git::Router: dispatch git wire methods
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Git command router: dispatches `git:exec`, `:clone`, `:pull`, `:push`,
-//! `:checkout`, `:revParse`, `:fetch`, `:revListCount`, `:cancel` and
-//! `:isAvailable` via `Connective::Routes!` on the `"git"` log channel.
+//! - `route(ApplicationHandle, RunTime, command, Arguments) ->
+//!   Option<Result<Value, String>>`: dispatches `git:exec`, `git:clone`,
+//!   `git:pull`, `git:push`, `git:checkout`, `git:revParse`, `git:fetch`,
+//!   `git:revListCount`, `git:cancel` and `git:isAvailable` via
+//!   `Connective::Routes!` on the `"git"` log channel.
+//! - Refuses any other command by returning `None` so the caller falls through
+//!   (mechanism: macro `Fallback`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None` so the caller falls through.
+//! - `ApplicationHandle` and `RunTime` are accepted but ignored; handlers
+//!   receive only `Arguments`.
+//! - Dispatch matches the exact wire string; there is no prefix or alias
+//!   matching.
 
 use std::sync::Arc;
 
@@ -31,8 +38,12 @@ use crate::{
 	dev_log,
 };
 
-/// Routes git commands. Returns Some(result) for handled commands,
-/// None otherwise (caller falls through to next dispatch arm).
+/// Routes git commands, returning `Some(result)` for handled commands and
+/// `None` otherwise.
+///
+/// # Errors
+///
+/// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 

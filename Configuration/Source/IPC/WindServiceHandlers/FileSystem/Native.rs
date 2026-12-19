@@ -1,19 +1,22 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native: native FS atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! URI-aware, direct `tokio::fs` atoms that Wind/Sky's `file:*` channels route
-//! to: `FileCloneNative`, `FileCloseFd`, `FileOpenFd`, `FileDeleteNative`,
-//! `FileExistsNative`, `FileMkdirNative`, `FileReaddirNative`, `FileReadFd`,
-//! `FileReadNative`, `FileRealpath`, `FileRenameNative`, `FileStatNative`,
-//! `FileUnwatch`, `FileWatch`, `FileWriteFd` and `FileWriteNative`.
+//! - URI-aware, direct `tokio::fs` atoms behind Wind/Sky's `file:*` channels:
+//!   `FileCloneNative`, `FileCloseFd`, `FileOpenFd`, `FileDeleteNative`,
+//!   `FileExistsNative`, `FileMkdirNative`, `FileReaddirNative`, `FileReadFd`,
+//!   `FileReadNative`, `FileRealpath`, `FileRenameAtomic`, `FileRenameNative`,
+//!   `FileStatNative`, `FileUnwatch`, `FileWatch`, `FileWriteFd` and
+//!   `FileWriteNative`.
+//! - `MUST NOT` re-export children: call sites qualify `Native::<Atom>`
+//!   (mechanism: no `pub use`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   operation.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; each child owns its operation.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod FileCloneNative;
 
@@ -37,7 +40,7 @@ pub mod FileRealpath;
 
 pub mod FileRenameNative;
 
-/// Overwrite-aware atomic rename (`file:renameFileAtomic`).
+/// Overwrite-aware rename handler (`file:renameFileAtomic`).
 pub mod FileRenameAtomic;
 
 pub mod FileStatNative;

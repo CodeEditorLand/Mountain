@@ -1,17 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterStart
+//! # Mountain::IPC::WindServiceHandlers::ExtensionHost::StarterStart: `extensionHostStarter:start` handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `extensionHostStarter:start`: returns Cocoon's real PID so
-//! debuggers attach to the correct Node.js process, falling back to Mountain's
-//! PID only if Cocoon has not spawned yet.
+//! - `Fn(_Arguments) -> Result<Value, String>`: answers `{ "pid": <pid> }` with
+//!   Cocoon's PID, falling back to Mountain's own PID when Cocoon has not
+//!   spawned.
+//! - `MUST NOT` spawn a host.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Spawning: only reports the PID.
+//! - The fallback PID is Mountain's, not an extension host's.
+//! - Never returns `Err` and ignores `_Arguments`.
 
 use serde_json::{Value, json};
 
+/// Reports Cocoon's PID, or Mountain's PID when Cocoon has not spawned.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	let PID = crate::ProcessManagement::CocoonManagement::GetCocoonPID()
 		.unwrap_or_else(std::process::id);

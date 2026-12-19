@@ -1,15 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleClone
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleClone: clone a repository
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:clone(operationID, cloneUrl, targetPath, ref?)`:
-//! runs `git clone` with `--branch <ref>` when given, followed by `--` and the
-//! URL/path so arguments cannot be read as flags.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:clone(operationID, cloneUrl, targetPath, ref?)`; runs `git clone`
+//!   with `--branch <ref>` when given, followed by `--` and the URL/path so
+//!   arguments cannot be read as flags.
+//! - Refuses an empty `cloneUrl` or `targetPath` with `"git:clone requires
+//!   cloneUrl and targetPath"` and a non-zero exit with `"git clone failed:
+//!   <stderr>"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `cloneUrl` or `targetPath`: `"git:clone requires cloneUrl and
-//!   targetPath"`; non-zero exit: `"git clone failed: <stderr>"`.
+//! - A non-string `ref` argument is treated as absent.
+//! - The handler does not create the parent of `<targetPath>` or inspect
+//!   `<stderr>` beyond reporting it on failure.
 
 use serde_json::Value;
 
@@ -18,6 +23,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::ArgString,
 };
 
+/// Clones `<cloneUrl>` into `<targetPath>` and returns `null`.
+///
+/// # Errors
+///
+/// Returns an error string when `cloneUrl` or `targetPath` is empty, when
+/// `git` cannot run, or when `git clone` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 

@@ -1,15 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleIsAvailable
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleIsAvailable: probe whether git is usable
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:isAvailable -> bool`: cheap `git --version` probe
-//! cached in a `OnceLock`; only `true` is cached because the first probe may
-//! run before `EnhanceShellEnvironment` extends PATH, so a transient miss must
-//! not disable the SCM UI permanently.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:isAvailable -> bool`; runs `git --version` and caches only `true` in
+//!   a `OnceLock`.
+//! - Refuses a spawn or non-zero-status failure by returning `false` instead of
+//!   an error (mechanism: `map`/`unwrap_or(false)`), and does not cache that
+//!   `false`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: spawn failures map to `false`.
+//! - A transient miss re-runs the probe on the next call; the cache is
+//!   per-process and never expires once `true`.
+//! - `<Arguments>` is ignored.
 
 use std::sync::OnceLock;
 
@@ -18,6 +22,11 @@ use tokio::process::Command;
 
 use crate::dev_log;
 
+/// Probes `git --version` and returns whether it succeeded.
+///
+/// # Errors
+///
+/// Never returns `Err`; a failed probe yields `false`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	// Cache only a `true` result - once git is confirmed available it stays
 	// available for the process lifetime.  A `false` result is NOT cached:

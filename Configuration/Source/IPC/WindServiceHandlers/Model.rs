@@ -1,19 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Model: model registry and textFile handlers
+//! # Mountain::IPC::WindServiceHandlers::Model: model and textFile handler index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two related responsibilities sharing the dispatcher family: `Model*` (Monaco
-//! text-model registry backed by `ApplicationState.Feature.Documents` so state
-//! survives webview reloads) and `Textfile*` (disk-only paths bypassing the
-//! registry for tooling reads and the save round-trip). It declares
-//! `ModelClose`, `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelUpdateContent`,
-//! `TextfileRead`, `TextfileSave`, `TextfileWrite` and `ModelRouter` (selected
-//! by `Capability/DocumentService`).
+//! - `MUST` declare the model and textFile handler children `ModelClose`,
+//!   `ModelGet`, `ModelGetAll`, `ModelOpen`, `ModelUpdateContent`,
+//!   `TextfileRead`, `TextfileSave`, `TextfileWrite` and `ModelRouter`.
+//! - `ModelRouter` resolves to `Model/ModelRouter.rs` under
+//!   `Capability/DocumentService` and to `Model/ModelRouterOff.rs` otherwise
+//!   (mechanism: `#[Rail::when]`/`#[Rail::unless]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
+//! - Nothing at this level: declaration file; the children own each handler.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

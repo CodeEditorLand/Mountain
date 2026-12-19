@@ -1,16 +1,20 @@
 //! # Mountain::IPC::WindServiceHandlers::FileSystem::Native::FileDeleteNative
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `file:delete`: removes a file, empty directory or (with
-//! `{recursive: true}`) a directory tree, then notifies Cocoon
-//! `$acceptDidDeleteFiles` from a spawned task so `onDidDeleteFiles` fires;
-//! `useTrash` is accepted but not yet implemented.
+//! - `Fn(Arguments) -> Result<Value, String>`: deletes `Arguments[0]` (file,
+//!   empty directory, or directory tree when `Arguments[1].recursive` is
+//!   `true`), spawns `$acceptDidDeleteFiles` and returns `null`.
+//! - `Recursive` defaults to `false` when absent or not a bool (mechanism:
+//!   `Flagged` + `Default`).
+//! - Refuses a missing path (`"Missing file path"`) and delete failures
+//!   (`"Failed to delete: <path> (<error>)"`) as `Err(String)` (mechanism:
+//!   `ok_or`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing path: `"Missing file path"`; delete failures: `"Failed to delete:
-//!   <path> (<error>)"`.
+//! - `useTrash` is ignored: deletion is permanent.
+//! - Notification runs in a spawned task; its failure is logged, not returned.
 
 use serde_json::{Value, json};
 
@@ -19,6 +23,12 @@ use crate::{
 	dev_log,
 };
 
+/// Deletes a file or directory and notifies Cocoon that it was removed.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the path argument is missing or the delete
+/// fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;

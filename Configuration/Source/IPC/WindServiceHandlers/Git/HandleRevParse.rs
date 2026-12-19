@@ -1,15 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevParse
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleRevParse: resolve a ref to a hash
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:revParse(repoPath, ref) -> string`: `git rev-parse`
-//! with `ref` defaulting to `HEAD`; the output is trimmed because the trailing
-//! newline breaks JS-side string equality.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:revParse(repoPath, ref) -> string`; runs `git rev-parse` with `ref`
+//!   defaulting to `HEAD`; the output is trimmed because the trailing newline
+//!   breaks JS-side string equality.
+//! - Refuses an empty `repoPath` with `"git:revParse requires repoPath"` and a
+//!   non-zero exit with `"git rev-parse failed: <stderr>"` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `repoPath`: `"git:revParse requires repoPath"`; non-zero exit: `"git
-//!   rev-parse failed: <stderr>"`.
+//! - The operation id is a fresh random UUID, so the caller cannot cancel this
+//!   invocation by id.
+//! - Only surrounding whitespace is trimmed; the handler does not validate that
+//!   the output is a full object hash.
 
 use serde_json::{Value, json};
 
@@ -18,6 +24,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::{ArgString, ArgStringOr},
 };
 
+/// Resolves `<ref>` (default `HEAD`) in `<repoPath>` to trimmed stdout.
+///
+/// # Errors
+///
+/// Returns an error string when `repoPath` is empty, when `git` cannot run,
+/// or when `git rev-parse` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let RepoPath = ArgString(&Arguments, 0);
 

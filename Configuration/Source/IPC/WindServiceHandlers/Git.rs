@@ -1,22 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Git: local Git handlers
+//! # Mountain::IPC::WindServiceHandlers::Git: local Git wire handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Local Git subprocess handlers mirroring stock VS Code's `ILocalGitService`
-//! plus `HandleExec` (arbitrary argv), `HandlePush` (the push the extension's
-//! own flow does not cover) and `HandleIsAvailable` (cached probe);
-//! long-running entry points take an `operationID`, register the spawned PID in
-//! `Shared::RunningProcesses` and `HandleCancel` SIGTERMs/`taskkill`s it. It
-//! declares `HandleCancel`, `HandleCheckout`, `HandleClone`, `HandleExec`,
-//! `HandleFetch`, `HandleIsAvailable`, `HandlePull`, `HandlePush`,
-//! `HandleRevListCount`, `HandleRevParse`, `Router` and private `Shared`.
+//! - `MUST` declare the Git handler children (`HandleCancel`, `HandleCheckout`,
+//!   `HandleClone`, `HandleExec`, `HandleFetch`, `HandleIsAvailable`,
+//!   `HandlePull`, `HandlePush`, `HandleRevListCount`, `HandleRevParse`,
+//!   `Router`) and the crate-private `Shared` utilities.
+//! - `MUST NOT` hold a definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   operation.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `Router` owns dispatch and each
+//!   `Handle*` child owns one operation.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod HandleCancel;
 

@@ -1,21 +1,27 @@
 //! # Mountain::IPC::WindServiceAdapters::Profiles: profile-state slice
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wind profile-state slice: every known profile (`all`), the `home`
-//! directory and the active `profile` descriptor.
+//! - `Struct`: Wind profile-state slice carrying every known profile (`all`),
+//!   the `home` directory and the active `profile` descriptor.
+//! - `MUST` keep the serde field names as the wire keys (mechanism: derived
+//!   `Serialize` / `Deserialize` with no rename).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not validate profiles; `all` and `profile` stay opaque JSON.
 
 use serde::{Deserialize, Serialize};
 
+/// Wind profile-state slice.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// All known profiles as opaque JSON values.
 	pub all:Vec<serde_json::Value>,
 
+	/// Profile home directory.
 	pub home:String,
 
+	/// Active profile descriptor as opaque JSON.
 	pub profile:serde_json::Value,
 }

@@ -1,26 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Download
+//! # Mountain::IPC::WindServiceHandlers::Download: `download:download` wire handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `download:download(from, to)`: fetches `from` (an http/https
-//! URL) and writes the bytes to the filesystem path `to` names (a `file://`
-//! string, an absolute path, or a URI component object), creating parent
-//! directories as needed.
+//! - `route(command, Arguments) -> Option<Result<Value, String>>`: handles
+//!   `download:download(from, to)`, fetches `from` over HTTP(S) and writes the
+//!   bytes to the path named by `to`, creating parent directories.
+//! - `MUST` answer `null` on success.
+//! - Refuses a missing source or destination, a non-http(s) source, a failed
+//!   fetch and a failed write with an error string naming the step (mechanism:
+//!   `Result`); refuses any other command with `None` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The workbench's `IDownloadService` channel was a stub (`{"download":
-//! undefined}`), so any download through it did nothing; Mountain already
-//! fetches and writes bytes for the gallery and update flows.
-//!
-//! ## What it refuses
-//!
-//! - A missing source or destination, a non-http(s) source, a failed fetch or a
-//!   failed write: an error string naming the step, never a claimed download.
+//! - Does not verify a checksum or write the destination atomically.
+//! - Does not validate the destination URI beyond treating `file:` as a path.
 
 use serde_json::Value;
 
-/// The destination path named by the second argument.
+/// Returns the destination path from a string, `file:` URI or `{ path }`
+/// object.
 fn Target_Path(Value:&Value) -> Option<std::path::PathBuf> {
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
@@ -40,6 +38,12 @@ fn Target_Path(Value:&Value) -> Option<std::path::PathBuf> {
 	}
 }
 
+/// Handles `download:download`, returning `None` for any other command.
+///
+/// # Errors
+///
+/// Returns an error string when the source or destination is missing or
+/// invalid, the fetch fails or the file cannot be written.
 pub(crate) async fn route(
 	command:&str,
 

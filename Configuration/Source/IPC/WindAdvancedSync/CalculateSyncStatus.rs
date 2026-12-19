@@ -1,13 +1,19 @@
-//! # Mountain::IPC::WindAdvancedSync::CalculateSyncStatus
+//! # Mountain::IPC::WindAdvancedSync::CalculateSyncStatus: count documents
+//! per sync state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Derives a `SyncStatus` summary (total/synced/conflicted/offline document
-//! counts) from the tracked document map; `last_sync_duration_ms` is left `0`.
+//! - `Fn(documents:&HashMap<String, SynchronizedDocument>) -> SyncStatus`: sets
+//!   `total_documents` to the map length and counts the `Synced`, `Conflicted`
+//!   and `Offline` entries.
+//! - `MUST` leave `last_sync_duration_ms` at `0` (mechanism: the field is
+//!   written as a literal).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure count over the map.
+//! - Does not count `Modified` documents in a separate field, so `synced +
+//!   conflicted + offline` can be less than `total_documents`.
+//! - Does not measure a sync duration.
 
 use std::collections::HashMap;
 
@@ -17,6 +23,7 @@ use crate::IPC::WindAdvancedSync::{
 	SynchronizedDocument,
 };
 
+/// Derives a `SyncStatus` snapshot from `documents`.
 pub(crate) fn Fn(
 	documents:&HashMap<String, SynchronizedDocument>,
 ) -> SyncStatus {

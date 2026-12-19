@@ -1,18 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::NativeUpdatePolicyDefinitions
+//! # Mountain::IPC::WindServiceHandlers::ManagedSettings::NativeUpdatePolicyDefinitions: replace watched policy definitions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeManagedSettings:updatePolicyDefinitions`: replaces the
-//! watched native definition table with the `managedSettings` declarations
-//! aggregated from every policy definition in the argument (plus the always-
-//! watched control definitions), prunes keys no longer watched, and returns
-//! the current native managed settings.
+//! - `Fn(<Arguments>) -> Result<Value, String>`: handles wire method
+//!   `nativeManagedSettings:updatePolicyDefinitions`; replaces the watched
+//!   definition table with `managedSettings` declarations from every policy in
+//!   the first argument plus the always-watched control definitions, prunes
+//!   keys no longer watched, and returns the current native managed settings.
+//! - Refuses a non-object first argument by returning the current bag unchanged
+//!   (mechanism: `let ... else`).
+//! - Skips a policy definition with no `managedSettings` object and treats an
+//!   unknown setting `type` as `State::Kind::String` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-object argument: returns the current bag unchanged.
-//! - A policy definition without a `managedSettings` object: skipped.
-//! - An unknown `type`: treated as `String`.
+//! - Does not validate setting values against their declared kind.
+//! - Returns `Ok`; the `Result` is the wire-handler signature.
 
 use std::collections::HashMap;
 
@@ -20,6 +23,11 @@ use serde_json::Value;
 
 use super::State;
 
+/// Replaces the watched policy definition table and returns the current bag.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Some(Policies) = Arguments.first().and_then(Value::as_object) else {
 		return Ok(State::Managed());

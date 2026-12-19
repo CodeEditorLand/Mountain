@@ -1,15 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Git::HandleCheckout
+//! # Mountain::IPC::WindServiceHandlers::Git::HandleCheckout: check out a treeish
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localGit:checkout(operationID, repoPath, treeish, detached?)`:
-//! runs `git checkout` with `--detach` when requested so callers can land on a
-//! commit hash without creating a tracking branch.
+//! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
+//!   `git:checkout(operationID, repoPath, treeish, detached?)`; runs `git
+//!   checkout` with `--detach` when requested so callers can land on a commit
+//!   hash without creating a tracking branch.
+//! - Refuses an empty `repoPath` or `treeish` with `"git:checkout requires
+//!   repoPath and treeish"` and a non-zero exit with `"git checkout failed:
+//!   <stderr>"` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `repoPath` or `treeish`: `"git:checkout requires repoPath and
-//!   treeish"`; non-zero exit: `"git checkout failed: <stderr>"`.
+//! - `<treeish>` is passed without a `--` separator, so a value beginning with
+//!   `-` is parsed by git as an option.
+//! - `<stderr>` is interpolated untrimmed; the handler does not validate the
+//!   treeish beyond git's exit status.
 
 use serde_json::Value;
 
@@ -18,6 +24,12 @@ use crate::IPC::WindServiceHandlers::{
 	Utilities::JSONValueHelpers::{ArgBool, ArgString},
 };
 
+/// Checks out `<treeish>` in `<repoPath>` and returns `null`.
+///
+/// # Errors
+///
+/// Returns an error string when `repoPath` or `treeish` is empty, when
+/// `git` cannot run, or when `git checkout` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 
