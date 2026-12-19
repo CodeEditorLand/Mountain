@@ -1,16 +1,30 @@
-//! # Mountain::Environment::TerminalEnvironmentCollection
+//! # Mountain::Environment::TerminalEnvironmentCollection: global environment-variable mutation registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Global registry of per-extension `EnvironmentVariableCollection` mutations:
-//! `MutatorType` (`Replace`=1, `Append`=2, `Prepend`=3), `ExtensionCollection`
-//! (`Persistent`, `Description`, `Mutators`), a `OnceLock` `BBTreeMap` keyed by
-//! extension id, mutation fns and `ApplyToEnvironment` for PTY spawns.
+//! - `Replace` / `Append` / `Prepend(<ExtensionId>, <Variable>, <Value>)`:
+//!   upsert the extension's collection and record a `Mutator` of that kind for
+//!   `<Variable>`.
+//! - `Delete(<ExtensionId>, <Variable>)` / `Clear(<ExtensionId>)`: remove one
+//!   mutation or all mutations for the extension; unknown ids are a no-op.
+//! - `SetPersistent(<ExtensionId>, <Persistent>)` /
+//!   `SetDescription(<ExtensionId>, <Description>)`: set collection metadata.
+//! - `ApplyToEnvironment(<Map>)`: snapshots the registry and applies every
+//!   mutation to `<Map>` in snapshot iteration order (`Replace`, `Append` or
+//!   `Prepend` against the map's current value).
+//! - `ParsePayload(<Value>) -> (String, String, String)`: extracts
+//!   `extensionId`, `variable` and `value`; missing fields become empty
+//!   strings.
+//! - `MUST` keep the registry in process-global state (`OnceLock<BBTreeMap>`);
+//!   nothing is persisted to disk.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Deleting/clearing an unknown extension or variable: idempotent no-op;
-//!   missing payload fields parse as empty strings.
+//! - Cross-extension ordering for the same variable is not guaranteed; it
+//!   follows registry iteration order.
+//! - `Delete` and `Clear` leave an empty extension entry in the registry.
+//! - `ParsePayload` ignores `persistent` and `description` payload fields.
+//! - `ApplyToEnvironment` does not clear the registry or the map.
 
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -65,9 +79,11 @@ pub struct ExtensionCollection {
 	pub Mutators:HashMap<String, Mutator>,
 }
 
+/// Process-wide registry of per-extension mutation collections.
 static Registry:OnceLock<BBTreeMap<String, ExtensionCollection>> =
 	OnceLock::new();
 
+/// Returns the initialised process-wide registry.
 fn Get() -> &'static BBTreeMap<String, ExtensionCollection> {
 	Registry.get_or_init(BBTreeMap::new)
 }
@@ -181,10 +197,9 @@ pub fn ApplyToEnvironment(Environment:&mut HashMap<String, String>) {
 	}
 }
 
-/// Parse the wire payload `{ extensionID, variable, value, persistent,
-/// description }` into a uniform tuple. Missing fields surface as empty
-/// strings / None; the dispatcher discards calls whose ExtensionID is
-/// empty.
+/// Parses the wire payload `{ extensionId, variable, value }` into
+/// `(ExtensionID, Variable, Value)`. Missing fields surface as empty strings;
+/// the dispatcher discards calls whose ExtensionID is empty.
 pub fn ParsePayload(Payload:&Value) -> (String, String, String) {
 	let ExtensionID =
 		M!(Payload |> Key("extensionId") |> Texted |> Or("") |> Genic);

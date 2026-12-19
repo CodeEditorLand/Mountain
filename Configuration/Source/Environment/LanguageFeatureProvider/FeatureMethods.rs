@@ -1,115 +1,112 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods: feature method dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! All LSP feature method entry points, one module per operation under
-//! `FeatureMethods/` (`InvokeProvider`, `InvokeProviderMethod`,
-//! `PrepareCallHierarchy`, `PrepareRename`, `PrepareTypeHierarchy`, and the
-//! `Provide*` family: calls, code actions/lenses, completions, definition,
-//! formatting, highlights, links, symbols, decorations, folding, hover, inlay
-//! hints, inline completions, linked editing, on-type formatting, references,
-//! rename, selection ranges, semantic tokens, signature help, hierarchy
-//! subtypes/supertypes, workspace symbols); thin delegators keep the trait
-//! impl call sites stable.
+//! - `ProvideCodeActions(<Environment>, <URI>, <Range>, <Context>) ->
+//!   Result<Option<Value>, Common::Enum>` and its sibling `Provide*`/`Prepare*`
+//!   delegators: forward to the same-named child module's `Fn` and return its
+//!   result unchanged.
+//! - `MUST` propagate child errors as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   method.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - The child modules own each operation; the delegators add no validation,
+//!   fallback or error mapping.
+//!
+//! Cohesive mechanism: the delegators forward the Registry::Trait surface to
+//! one child module per operation.
 
-/// Invoke provider registration and dispatch.
+/// Invokes a registered language provider over reverse-RPC.
 pub mod InvokeProvider;
 
-/// Invoke provider method registration and dispatch.
+/// Invokes a registered language provider with an explicit method name.
 pub mod InvokeProviderMethod;
 
-/// Call hierarchy preparation registration and dispatch.
+/// Prepares a call hierarchy root at a document position.
 pub mod PrepareCallHierarchy;
 
-/// Rename preparation registration and dispatch.
+/// Prepares a rename at a document position.
 pub mod PrepareRename;
 
-/// Type hierarchy preparation registration and dispatch.
+/// Prepares a type hierarchy root at a document position.
 pub mod PrepareTypeHierarchy;
 
-/// Call hierarchy incoming calls provider registration and dispatch.
+/// Lists incoming calls for a call hierarchy item.
 pub mod ProvideCallHierarchyIncomingCalls;
 
-/// Call hierarchy outgoing calls provider registration and dispatch.
+/// Lists outgoing calls for a call hierarchy item.
 pub mod ProvideCallHierarchyOutgoingCalls;
 
-/// Code actions provider registration and dispatch.
+/// Computes code actions for a range or selection.
 pub mod ProvideCodeActions;
 
-/// Code lenses provider registration and dispatch.
+/// Computes code lenses for a document.
 pub mod ProvideCodeLenses;
 
-/// Completions provider registration and dispatch.
+/// Computes completion items at a position.
 pub mod ProvideCompletions;
 
-/// Go-to-definition provider registration and dispatch.
+/// Resolves definition locations at a position.
 pub mod ProvideDefinition;
 
-/// Document formatting edits provider registration and dispatch.
+/// Computes whole-document formatting edits.
 pub mod ProvideDocumentFormattingEdits;
 
-/// Document highlights provider registration and dispatch.
+/// Computes document highlights at a position.
 pub mod ProvideDocumentHighlights;
 
-/// Document links provider registration and dispatch.
+/// Computes document links for a document.
 pub mod ProvideDocumentLinks;
 
-/// Document range formatting edits provider registration and dispatch.
+/// Computes range formatting edits.
 pub mod ProvideDocumentRangeFormattingEdits;
 
-/// Document symbols provider registration and dispatch.
+/// Lists document symbols (outline).
 pub mod ProvideDocumentSymbols;
 
-/// File decoration provider registration and dispatch.
+/// Computes file decoration for a resource URI.
 pub mod ProvideFileDecoration;
 
-/// Folding ranges provider registration and dispatch.
+/// Computes folding ranges for a document.
 pub mod ProvideFoldingRanges;
 
-/// Hover provider registration and dispatch.
+/// Computes hover information at a position.
 pub mod ProvideHover;
 
-/// Inlay hints provider registration and dispatch.
+/// Computes inlay hints for a range.
 pub mod ProvideInlayHints;
 
-/// Inline completion items provider registration and dispatch.
+/// Computes inline completion items at a position.
 pub mod ProvideInlineCompletionItems;
 
-/// Linked editing ranges provider registration and dispatch.
+/// Computes linked editing ranges at a position.
 pub mod ProvideLinkedEditingRanges;
 
-/// On-type formatting edits provider registration and dispatch.
+/// Computes on-type formatting edits.
 pub mod ProvideOnTypeFormattingEdits;
 
-/// References provider registration and dispatch.
+/// Finds reference locations for a position.
 pub mod ProvideReferences;
 
-/// Rename edits provider registration and dispatch.
+/// Computes workspace edits for renaming a symbol.
 pub mod ProvideRenameEdits;
 
-/// Selection ranges provider registration and dispatch.
+/// Computes selection ranges for positions.
 pub mod ProvideSelectionRanges;
 
-/// Semantic tokens full provider registration and dispatch.
+/// Computes full-document semantic tokens.
 pub mod ProvideSemanticTokensFull;
 
-/// Signature help provider registration and dispatch.
+/// Computes signature help at a position.
 pub mod ProvideSignatureHelp;
 
-/// Type hierarchy subtypes provider registration and dispatch.
+/// Lists subtypes for a type hierarchy item.
 pub mod ProvideTypeHierarchySubtypes;
 
-/// Type hierarchy supertypes provider registration and dispatch.
+/// Lists supertypes for a type hierarchy item.
 pub mod ProvideTypeHierarchySupertypes;
 
-/// Workspace symbols provider registration and dispatch.
+/// Searches workspace symbols by query.
 pub mod ProvideWorkSpaceSymbols;
 
 use Common::{
@@ -126,6 +123,7 @@ use Common::{
 use serde_json::Value;
 use url::Url;
 
+/// Computes code actions for a range or selection.
 pub(super) async fn ProvideCodeActions(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -144,6 +142,7 @@ pub(super) async fn ProvideCodeActions(
 	.await
 }
 
+/// Computes code lenses for a document.
 pub(super) async fn ProvideCodeLenses(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -152,6 +151,7 @@ pub(super) async fn ProvideCodeLenses(
 	ProvideCodeLenses::Fn(Environment, document_uri).await
 }
 
+/// Computes completion items at a position.
 pub(super) async fn ProvideCompletions(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -173,6 +173,7 @@ pub(super) async fn ProvideCompletions(
 	.await
 }
 
+/// Resolves definition locations at a position.
 pub(super) async fn ProvideDefinition(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -183,6 +184,7 @@ pub(super) async fn ProvideDefinition(
 	ProvideDefinition::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Computes whole-document formatting edits.
 pub(super) async fn ProvideDocumentFormattingEdits(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -194,6 +196,7 @@ pub(super) async fn ProvideDocumentFormattingEdits(
 		.await
 }
 
+/// Computes document highlights at a position.
 pub(super) async fn ProvideDocumentHighlights(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -204,6 +207,7 @@ pub(super) async fn ProvideDocumentHighlights(
 	ProvideDocumentHighlights::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Computes document links for a document.
 pub(super) async fn ProvideDocumentLinks(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -212,6 +216,7 @@ pub(super) async fn ProvideDocumentLinks(
 	ProvideDocumentLinks::Fn(Environment, document_uri).await
 }
 
+/// Computes range formatting edits.
 pub(super) async fn ProvideDocumentRangeFormattingEdits(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -230,6 +235,7 @@ pub(super) async fn ProvideDocumentRangeFormattingEdits(
 	.await
 }
 
+/// Computes hover information at a position.
 pub(super) async fn ProvideHover(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -240,6 +246,7 @@ pub(super) async fn ProvideHover(
 	ProvideHover::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Finds reference locations for a position.
 pub(super) async fn ProvideReferences(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -253,6 +260,7 @@ pub(super) async fn ProvideReferences(
 		.await
 }
 
+/// Prepares a rename at a document position.
 pub(super) async fn PrepareRename(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -263,6 +271,7 @@ pub(super) async fn PrepareRename(
 	PrepareRename::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Computes workspace edits for renaming a symbol.
 pub(super) async fn ProvideRenameEdits(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -276,6 +285,7 @@ pub(super) async fn ProvideRenameEdits(
 		.await
 }
 
+/// Lists document symbols (outline).
 pub(super) async fn ProvideDocumentSymbols(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -284,6 +294,7 @@ pub(super) async fn ProvideDocumentSymbols(
 	ProvideDocumentSymbols::Fn(Environment, document_uri).await
 }
 
+/// Searches workspace symbols by query.
 pub(super) async fn ProvideWorkSpaceSymbols(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -292,6 +303,7 @@ pub(super) async fn ProvideWorkSpaceSymbols(
 	ProvideWorkSpaceSymbols::Fn(Environment, query).await
 }
 
+/// Computes signature help at a position.
 pub(super) async fn ProvideSignatureHelp(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -310,6 +322,7 @@ pub(super) async fn ProvideSignatureHelp(
 	.await
 }
 
+/// Computes folding ranges for a document.
 pub(super) async fn ProvideFoldingRanges(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -318,6 +331,7 @@ pub(super) async fn ProvideFoldingRanges(
 	ProvideFoldingRanges::Fn(Environment, document_uri).await
 }
 
+/// Computes selection ranges for positions.
 pub(super) async fn ProvideSelectionRanges(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -328,6 +342,7 @@ pub(super) async fn ProvideSelectionRanges(
 	ProvideSelectionRanges::Fn(Environment, document_uri, positions).await
 }
 
+/// Computes full-document semantic tokens.
 pub(super) async fn ProvideSemanticTokensFull(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -336,6 +351,7 @@ pub(super) async fn ProvideSemanticTokensFull(
 	ProvideSemanticTokensFull::Fn(Environment, document_uri).await
 }
 
+/// Computes inlay hints for a range.
 pub(super) async fn ProvideInlayHints(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -346,6 +362,7 @@ pub(super) async fn ProvideInlayHints(
 	ProvideInlayHints::Fn(Environment, document_uri, range_dto).await
 }
 
+/// Lists supertypes for a type hierarchy item.
 pub(super) async fn ProvideTypeHierarchySupertypes(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -354,6 +371,7 @@ pub(super) async fn ProvideTypeHierarchySupertypes(
 	ProvideTypeHierarchySupertypes::Fn(Environment, item_dto).await
 }
 
+/// Lists subtypes for a type hierarchy item.
 pub(super) async fn ProvideTypeHierarchySubtypes(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -362,6 +380,7 @@ pub(super) async fn ProvideTypeHierarchySubtypes(
 	ProvideTypeHierarchySubtypes::Fn(Environment, item_dto).await
 }
 
+/// Prepares a call hierarchy root at a document position.
 pub(super) async fn PrepareCallHierarchy(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -372,6 +391,7 @@ pub(super) async fn PrepareCallHierarchy(
 	PrepareCallHierarchy::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Prepares a type hierarchy root at a document position.
 pub(super) async fn PrepareTypeHierarchy(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -382,6 +402,7 @@ pub(super) async fn PrepareTypeHierarchy(
 	PrepareTypeHierarchy::Fn(Environment, document_uri, position_dto).await
 }
 
+/// Lists incoming calls for a call hierarchy item.
 pub(super) async fn ProvideCallHierarchyIncomingCalls(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -390,6 +411,7 @@ pub(super) async fn ProvideCallHierarchyIncomingCalls(
 	ProvideCallHierarchyIncomingCalls::Fn(Environment, item_dto).await
 }
 
+/// Lists outgoing calls for a call hierarchy item.
 pub(super) async fn ProvideCallHierarchyOutgoingCalls(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -398,6 +420,7 @@ pub(super) async fn ProvideCallHierarchyOutgoingCalls(
 	ProvideCallHierarchyOutgoingCalls::Fn(Environment, item_dto).await
 }
 
+/// Computes linked editing ranges at a position.
 pub(super) async fn ProvideLinkedEditingRanges(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -409,6 +432,7 @@ pub(super) async fn ProvideLinkedEditingRanges(
 		.await
 }
 
+/// Computes on-type formatting edits.
 pub(super) async fn ProvideOnTypeFormattingEdits(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -430,6 +454,7 @@ pub(super) async fn ProvideOnTypeFormattingEdits(
 	.await
 }
 
+/// Computes file decoration for a resource URI.
 pub(super) async fn ProvideFileDecoration(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -438,6 +463,7 @@ pub(super) async fn ProvideFileDecoration(
 	ProvideFileDecoration::Fn(Environment, resource_uri).await
 }
 
+/// Computes inline completion items at a position.
 pub(super) async fn ProvideInlineCompletionItems(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

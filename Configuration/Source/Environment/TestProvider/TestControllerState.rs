@@ -1,14 +1,15 @@
-//! # Mountain::Environment::TestProvider::TestControllerState
+//! # Mountain::Environment::TestProvider::TestControllerState: per-controller registration record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-controller registration record stored in `TestProviderState::Struct`
-//! keyed by `ControllerIdentifier`: identifier, label, owning sidecar, active
-//! flag and supported test type tags.
+//! - `Struct` records one test controller: `ControllerIdentifier`, `Label`,
+//!   `SideCarIdentifier`, `IsActive` and `SupportedTestTypes`, and is stored in
+//!   `TestProviderState::Struct::Controllers` keyed by `ControllerIdentifier`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Nothing at this level: plain serializable data; it validates no
+//!   identifiers and no test-type tags.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,14 +1,16 @@
-//! # Mountain::Environment::TestProvider::TestProviderState
+//! # Mountain::Environment::TestProvider::TestProviderState: aggregate test-provider state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Aggregate TestProvider state: registered controllers keyed by
-//! `ControllerIdentifier` and active runs keyed by `RunIdentifier`, held
-//! inside `ApplicationState` behind a `tokio::sync::RwLock`.
+//! - `Struct` holds `Controllers` keyed by `ControllerIdentifier` and
+//!   `ActiveRuns` keyed by `RunIdentifier`; it lives in `ApplicationState`
+//!   behind a `tokio::sync::RwLock`.
+//! - `new() -> Self` (and `Default`) returns a state with both maps empty.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is an in-memory state container.
+//! - Nothing at this level: in-memory container with no internal locking (the
+//!   caller holds the lock); completed runs are not pruned.
 
 use std::collections::HashMap;
 

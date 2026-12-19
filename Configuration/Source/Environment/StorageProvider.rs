@@ -1,18 +1,36 @@
-//! # Mountain::Environment::StorageProvider
+//! # Mountain::Environment::StorageProvider: `Storage::Provider::Trait` over JSON memento files
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Storage::Provider::Trait` for `MountainEnvironment`: global and workspace
-//! memento key-value stores (`GetStorageValue`, `UpdateStorageValue`,
-//! `GetAllStorage`, `SetAllStorage`) backed by JSON files at the memento paths;
-//! writes coalesce through a 100 ms debouncer and persist atomically via
-//! `<path>.tmp` + rename; every mutation emits `sky://storage/changed`
-//! (`{ scope, key, deleted }`) after the in-memory update.
+//! - `GetStorageValue(<IsGlobal>, <Key>) -> Result<Option<Value>, Common::Enum>`:
+//!   reads the in-memory memento map; an empty key returns `Ok(None)` and a key
+//!   over 1024 bytes returns `InvalidArgument`.
+//! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(), Common::Enum>`:
+//!   validates the key (non-empty, at most 1024 bytes) and the encoded value
+//!   (at most 10 MB), updates the map, queues a debounced write, and emits
+//!   `sky://storage/changed` with `{ scope, key, deleted }`.
+//! - `GetAllStorage(<IsGlobal>) -> Result<Value, Common::Enum>` /
+//!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Common::Enum>`: read or
+//!   replace the whole map; `SetAllStorage` queues a debounced write and emits
+//!   `sky://storage/changed` with `key: null, deleted: false`.
+//! - `FlushPendingWrites(<GlobalPath>, <WorkspacePath>, <GlobalData>, <WorkspaceData>)`:
+//!   writes each supplied non-empty map to disk immediately.
+//! - `MUST` persist atomically: write `<path>.tmp`, then rename it over the
+//!   target (mechanism: `SaveStorageToDisk`).
+//! - `MUST` coalesce rapid writes per scope through a 100 ms debouncer whose
+//!   timer snapshots the map when it fires (mechanism: `StorageWriteDebouncer`).
+//! - Refuses invalid keys/values with `InvalidArgument` (mechanism: `Result`);
+//!   persistence and emit failures are logged and never propagated.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Keys over 1024 chars or values over 10 MB are rejected; persistence errors
-//!   are logged and never propagated.
+//! - Persistence is best-effort: `SaveStorageToDisk` logs and returns on
+//!   serialisation, directory, write or rename failure; no retry is attempted.
+//! - `FlushPendingWrites` does not read or clear the debouncer's pending slot;
+//!   it only writes the maps passed to it.
+//! - Pending debounced writes are not flushed on shutdown by this module.
+//! - `SetAllStorage` validates neither keys nor values and imposes no total
+//!   size limit; a non-object `FullState` returns the serde error.
 
 use std::{
 	collections::HashMap,
@@ -59,12 +77,15 @@ impl std::io::Write for CountingWriter {
 /// disk write 100 ms after the first queued mutation in a burst. The
 /// snapshot is taken when the timer fires, not on every key update.
 struct StorageWriteDebouncer {
+	/// Latest map handle and path queued for the next flush.
 	Pending:Mutex<Option<(PathBuf, Arc<BBTreeMap<String, Value>>)>>,
 
+	/// Whether a flush task is already scheduled.
 	FlushScheduled:AtomicBool,
 }
 
 impl StorageWriteDebouncer {
+	/// Creates a debouncer with no pending write and no scheduled flush.
 	fn new() -> Arc<Self> {
 		Arc::new(Self {
 			FlushScheduled:AtomicBool::new(false),
@@ -72,6 +93,8 @@ impl StorageWriteDebouncer {
 		})
 	}
 
+	/// Stores the latest `Path`/`Map` pair and schedules one flush 100 ms
+	/// later if none is scheduled.
 	fn Queue(
 		&self,
 
@@ -125,23 +148,30 @@ impl StorageWriteDebouncer {
 	}
 }
 
+/// Process-wide debouncer for global-scope memento writes.
 static GlobalDebouncer:OnceLock<Arc<StorageWriteDebouncer>> = OnceLock::new();
 
+/// Process-wide debouncer for workspace-scope memento writes.
 static WorkspaceDebouncer:OnceLock<Arc<StorageWriteDebouncer>> =
 	OnceLock::new();
 
+/// Returns the initialised global-scope debouncer.
 fn GetGlobalDebouncer() -> Arc<StorageWriteDebouncer> {
 	GlobalDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
+/// Returns the initialised workspace-scope debouncer.
 fn GetWorkSpaceDebouncer() -> Arc<StorageWriteDebouncer> {
 	WorkspaceDebouncer.get_or_init(StorageWriteDebouncer::new).clone()
 }
 
-/// Immediately flush any pending write for both global and workspace storage
-/// to disk, bypassing the 100 ms debounce window. Called by `storage:optimize`
-/// so extensions and VS Code storage services can force a checkpoint before a
+/// Writes the supplied global and workspace storage maps to disk immediately,
+/// bypassing the 100 ms debounce window. Called by `storage:optimize` so
+/// extensions and VS Code storage services can force a checkpoint before a
 /// hot-reload or workspace close.
+///
+/// Does not read or clear the debouncer's pending snapshot; a path that is
+/// `None` or a map that is empty is skipped.
 pub async fn FlushPendingWrites(
 	GlobalPath:Option<std::path::PathBuf>,
 
@@ -210,7 +240,12 @@ fn EmitStorageChanged(
 #[async_trait]
 impl Storage::Provider::Trait for MountainEnvironment {
 	/// Retrieves a value from either global or workspace storage.
-	/// Includes defensive validation to prevent invalid keys and invalid JSON.
+	///
+	/// Returns `Ok(None)` for an empty key.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` when the key exceeds 1024 bytes.
 	async fn GetStorageValue(
 		&self,
 
@@ -251,8 +286,15 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Updates or deletes a value in either global or workspace storage.
-	/// Includes comprehensive validation for key length, value size, and JSON
-	/// validity.
+	///
+	/// A `None` value deletes the key. Validates the key length and the
+	/// encoded value size, then queues a debounced write and emits
+	/// `sky://storage/changed`.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` for an empty or overlong key, or a value whose
+	/// encoded JSON exceeds 10 MB.
 	async fn UpdateStorageValue(
 		&self,
 
@@ -415,6 +457,10 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Overwrites the entire storage map for a given scope and persists it.
+	///
+	/// # Errors
+	///
+	/// Returns a serde error when `FullState` is not a JSON object of values.
 	async fn SetAllStorage(
 		&self,
 
@@ -492,8 +538,8 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 // --- Internal Helper Functions ---
 
-/// An internal helper function to asynchronously write the storage map to a
-/// file.
+/// Writes `Data` as pretty JSON to `Path` via a sibling `.tmp` file and a
+/// rename; serialisation and filesystem failures are logged and return.
 async fn SaveStorageToDisk(Path:PathBuf, Data:HashMap<String, Value>) {
 	// Fires on every `storage:updateItems` that mutates the global map
 	// (~50 per session during workbench boot alone). The failure path

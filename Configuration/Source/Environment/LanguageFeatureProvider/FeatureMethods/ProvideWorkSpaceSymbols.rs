@@ -1,26 +1,37 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideWorkSpaceSymbols
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideWorkSpaceSymbols: provides workspace symbols for a query
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides workspace symbols for a query string: workspace-symbol providers
-//! are registered globally (no document URI), so the first registered
-//! `WorkspaceSymbol` provider is invoked with `[handle, query]`.
+//! - `Fn(<Environment>, <Query>) -> Result<Option<Value>, Common::Enum>`: scans
+//!   `LanguageProviders` for the first `WorkspaceSymbol` provider and invokes
+//!   `InvokeProvider::Fn` with `[handle, query]`.
+//! - Refuses a missing registered provider or a `null` reply by returning
+//!   `Ok(None)` (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No registered provider or a null response: returns `Ok(None)`.
+//! - Invokes only the first `WorkspaceSymbol` provider in scan order; does not
+//!   aggregate results from multiple providers.
+//! - Does not validate the query or the reply; the sidecar JSON value is
+//!   returned as-is.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 
+/// Provides workspace symbols for the query through the first registered
+/// `WorkspaceSymbol` provider.
+///
+/// # Errors
+///
+/// Propagates forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
 	query:String,
 ) -> Result<Option<Value>, Common::Enum> {
-	// Workspace symbols don't have a specific document URI - use a dummy
-	// lookup. The provider is registered globally, so we pick the first
-	// WorkspaceSymbol provider.
+	// Workspace symbols have no document URI; pick the first registered
+	// WorkspaceSymbol provider from the global registry.
 	let MatchingRegistration = {
 		let mut Found = None;
 

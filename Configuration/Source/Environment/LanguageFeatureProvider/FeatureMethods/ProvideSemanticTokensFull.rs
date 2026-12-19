@@ -1,18 +1,30 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSemanticTokensFull
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSemanticTokensFull: provides full-document semantic tokens
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides full-document semantic tokens by invoking the matching
-//! `SemanticTokens` provider in its owning sidecar with `[handle, tagged URI]`.
+//! - `Fn(<Environment>, <DocumentURI>) -> Result<Option<Value>, Common::Enum>`:
+//!   finds the matching `SemanticTokens` provider and invokes
+//!   `InvokeProvider::Fn` with `[handle, tagged URI]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the token array or reply; the sidecar JSON value is
+//!   returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides full-document semantic tokens through the matching
+/// `SemanticTokens` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

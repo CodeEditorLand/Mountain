@@ -1,18 +1,45 @@
-//! # Mountain::Environment::TerminalProvider
+//! # Mountain::Environment::TerminalProvider: `Terminal::Provider::Trait` over native PTYs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Terminal::Provider::Trait` for `MountainEnvironment`: opens native PTYs
-//! with `portable-pty`, spawns the shell (`powershell.exe` on Windows; `$SHELL`
-//! or `sh` elsewhere), runs input/output/exit tasks fanning output to Cocoon
-//! `$acceptTerminalProcessData` and Sky `TerminalData`, stores state by `u64`
-//! id and keeps a 64 KB replay ring buffer; `CreateTerminal` defers its emit
-//! 120 ms.
+//! - `CreateTerminal(<Options>) -> Result<Value, Common::Enum>`: allocates a
+//!   terminal id, resolves the shell (`powershell.exe` on Windows; `$SHELL` or
+//!   `sh` elsewhere), opens a PTY with `portable-pty`, spawns the shell with
+//!   the inherited environment minus `VSCODE_*`/`ELECTRON_*`, applies the
+//!   `TerminalEnvironmentCollection` mutations and shell integration, stores
+//!   the state in `ActiveTerminals`, and returns `{ id, name, pid }`.
+//! - `CreateTerminal` starts input, output (blocking read, coalesced chunks
+//!   fanned out to Cocoon `$acceptTerminalProcessData` and Sky
+//!   `sky://terminal/data`, kept in a 64 KB replay buffer) and exit tasks;
+//!   `sky://terminal/create` and `$acceptTerminalOpened` are emitted about 20
+//!   ms after spawn; exit removes the state, drops the replay buffer and emits
+//!   `sky://terminal/exit` plus Cocoon notifications.
+//! - `SendTextToTerminal(<Id>, <Text>)`, `DisposeTerminal(<Id>)`,
+//!   `ShowTerminal(<Id>, <PreserveFocus>)`, `HideTerminal(<Id>)`,
+//!   `GetTerminalProcessID(<Id>)` and `ResizeTerminal(<Id>, <Columns>, <Rows>)`
+//!   implement the trait surface.
+//! - `MUST` strip `VSCODE_*` and `ELECTRON_*` variables from the child
+//!   environment (mechanism: `filter` on `std::env::vars()`).
+//! - Refuses a missing terminal id, missing input channel or missing PTY master
+//!   with `IPCError`; `ResizeTerminal` refuses zero columns or rows with
+//!   `InvalidArgument`; setup failures return `IPCError`, `FileSystemIO` or
+//!   `ConfigurationLoad` (mechanism: `Result`).
+//! - `MUST` treat `DisposeTerminal` as idempotent: an unknown id returns
+//!   `Ok(())` (mechanism: `match` on the removed entry).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing terminal ids return errors/`None`; resize on a disposed terminal
-//!   is tolerated.
+//! - `ShowTerminal` and `HideTerminal` only emit events; they do not check that
+//!   the terminal exists.
+//! - `DisposeTerminal` removes state and drops the handle; it does not await
+//!   process exit.
+//! - Output fan-out and exit notifications log and continue on failure.
+//! - `ResizeTerminal` returns `IPCError` for a disposed or unknown terminal;
+//!   resize is not tolerated.
+//! - Auto-reply rules match by substring on each output chunk.
+//! - This file also holds the replay-buffer helpers (`AppendTerminalOutput`,
+//!   `Fn`, `RemoveTerminalOutputBuffer`) and their statics beside the trait
+//!   impl.
 
 use std::{
 	env,
@@ -61,14 +88,19 @@ use crate::{
 // recent suffix). 64 KB is enough for ~600 lines of typical zsh/bash
 // startup; tail-cropping preserves the prompt the user actually needs to
 // see.
+/// Maximum bytes kept per terminal in the replay buffer.
 const MaxBufferedBytes:usize = 64 * 1024;
 
+/// Process-wide replay buffers keyed by terminal id.
 static OutputBuffer:OnceLock<BBTreeMap<u64, Vec<u8>>> = OnceLock::new();
 
+/// Returns the initialised replay-buffer map.
 fn TerminalOutputBuffer() -> &'static BBTreeMap<u64, Vec<u8>> {
 	OutputBuffer.get_or_init(BBTreeMap::new)
 }
 
+/// Appends `Bytes` to the terminal's replay buffer, dropping the oldest bytes
+/// when the buffer exceeds `MaxBufferedBytes`.
 pub(crate) fn AppendTerminalOutput(TerminalID:u64, Bytes:&[u8]) {
 	let Map = TerminalOutputBuffer();
 
@@ -92,6 +124,7 @@ pub fn Fn() -> Vec<(u64, Vec<u8>)> {
 	TerminalOutputBuffer().range_cloned::<u64, _>(..).collect()
 }
 
+/// Drops the replay buffer for `TerminalID`.
 pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
 	TerminalOutputBuffer().remove(&TerminalID);
 }
@@ -101,7 +134,7 @@ pub(crate) fn RemoveTerminalOutputBuffer(TerminalID:u64) {
 // notifications, in-pane search, reconnect for crashed processes, tab +
 // split-view, process tree, font config. Implemented below: PTY spawn with
 // shell integration (OSC 633), env inheritance + collection application,
-// input/output/exit tasks, replay ring buffer, resize (PtySize) and exit
+// input/output/exit tasks, replay buffer, resize (PtySize) and exit
 // notification.
 #[async_trait]
 impl Terminal::Provider::Trait for MountainEnvironment {
@@ -363,8 +396,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						// synchronously. The check is
 						// intentionally cheap (snapshot + linear
 						// scan): auto-reply lists are tiny (<10 entries) and
-						// the hot path is the empty-list case (single  +
-						//  check = ~10 ns on an M-series core).
+						// the hot path is the empty-list case (one
+						// `is_empty()` check, ~10 ns on an M-series core).
 						{
 							let Rules = AutoRepliesForOutput.lock();
 
@@ -390,8 +423,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						//      panel.
 						// Without the Tauri emit the user sees a terminal
 						// panel open but no shell output because gRPC-only
-						// delivery bypasses the webview entirely (BATCH-19
-						// Part B).
+						// delivery bypasses the webview entirely.
 						let Payload =
 							json!([TermIDForOutput, DataString.clone()]);
 
@@ -443,14 +475,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let TermIDForExit = TerminalIdentifier;
 
-		// BATCH-19 Part B: capture the PID before `ChildProcess` is moved into
-		// the exit-watcher task so the exit log line can correlate with the
+		// Capture the PID before `ChildProcess` is moved into the
+		// exit-watcher task so the exit log line can correlate with the
 		// spawn log (`[TerminalProvider] localPty:spawn OK id=N pid=M`). Also
-		// surface the actual exit status code - previously discarded via
-		// `let _exit_status = ...`, which meant the log could only say "has
-		// exited" without distinguishing a clean `exit 0`, `echo hi; exit`
-		// flow from a crash. That distinction is what the BATCH-19 smoke test
-		// needs to confirm the shell really ran and returned.
+		// surface the actual exit status code - it was previously discarded,
+		// which meant the log could only say "has exited" without
+		// distinguishing a clean `exit 0`, `echo hi; exit` flow from a crash.
 		let PIDForExit = ChildProcess.process_id();
 
 		let EnvironmentClone = self.clone();
@@ -551,7 +581,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Ok(_) => {},
 			}
 
-			// B6: Notify Cocoon so vscode.window.terminals removes the entry.
+			// Notify Cocoon so vscode.window.terminals removes the entry.
 			// Cocoon's NotificationHandler maps `$acceptTerminalClosed` →
 			// filters `__terminals` by id.
 			let _ = crate::Vine::Client::SendNotification::Fn(
@@ -567,11 +597,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			Arc::new(Mutex::new(TerminalState.clone())),
 		);
 
-		// BATCH-19 Part B: let Sky render the new terminal panel without
-		// waiting for Cocoon to round-trip a notification. The `sky://` event
-		// channel is already how ShowTerminal / HideTerminal talk to the UI.
+		// Let Sky render the new terminal panel without waiting for Cocoon
+		// to round-trip a notification. The `sky://` event channel is already
+		// how ShowTerminal / HideTerminal talk to the UI.
 		//
-		// RACE FIX: emit on a deferred tokio task (~120 ms) instead of
+		// RACE FIX: emit on a deferred tokio task (~20 ms) instead of
 		// synchronously. The workbench's `LocalTerminalBackend.createProcess`
 		// flow is:
 		//   1. await this._proxy.createProcess(...)   // RPC IN-FLIGHT
@@ -588,8 +618,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// write(data)` call (which `terminalInstance._handleOnData`
 		// `await`s) hangs forever. The user sees the panel render but
 		// every keystroke is silently dropped because `LocalPty.input`
-		// is never reached. A 120 ms delay gives the RPC response
-		// roundtrip + `_ptys.set` plenty of headroom on real hardware.
+		// is never reached. A 20 ms delay gives the RPC response roundtrip
+		// + `_ptys.set` plenty of headroom on real hardware.
 		// Same race applies to `sky://terminal/data` for the shell's
 		// first prompt - the existing `AppendTerminalOutput` replay
 		// buffer covers data, but the create event needs explicit
@@ -640,7 +670,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Ok(_) => {},
 			}
 
-			// B6: Also notify Cocoon so vscode.window.terminals stays current
+			// Also notify Cocoon so vscode.window.terminals stays current
 			// when terminals are created from the UI rather than via the
 			// extension API (createTerminal()). Cocoon's NotificationHandler
 			// maps `$acceptTerminalOpened` → pushes a stub to `__terminals`.
@@ -680,6 +710,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		)
 	}
 
+	/// Sends `Text` to the terminal's input channel.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when the terminal is unknown or has no input channel,
+	/// or when the channel send fails.
 	async fn SendTextToTerminal(
 		&self,
 
@@ -724,6 +760,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 	}
 
+	/// Removes the terminal from state and drops its PTY handle.
+	///
+	/// Unknown ids return `Ok(())`.
 	async fn DisposeTerminal(
 		&self,
 
@@ -755,6 +794,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Emits `TerminalShow` for the terminal.
+	///
+	/// # Errors
+	///
+	/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 	async fn ShowTerminal(
 		&self,
 
@@ -780,6 +824,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			})
 	}
 
+	/// Emits `TerminalHide` for the terminal.
+	///
+	/// # Errors
+	///
+	/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 	async fn HideTerminal(&self, TerminalID:u64) -> Result<(), Common::Enum> {
 		dev_log!(
 			"terminal",
@@ -799,6 +848,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		})
 	}
 
+	/// Returns the OS process id of the terminal's shell, or `None` when the
+	/// terminal is unknown or has no recorded pid.
 	async fn GetTerminalProcessID(
 		&self,
 
@@ -819,6 +870,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		Ok(ProcessID)
 	}
 
+	/// Resizes the terminal's PTY to `Columns` x `Rows`.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` when `Columns` or `Rows` is zero, and
+	/// `IPCError` when the terminal or its PTY master is missing or the resize
+	/// fails.
 	async fn ResizeTerminal(
 		&self,
 

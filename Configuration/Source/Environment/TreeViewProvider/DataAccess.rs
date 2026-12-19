@@ -1,15 +1,22 @@
-//! # Mountain::Environment::TreeViewProvider::DataAccess
+//! # Mountain::Environment::TreeViewProvider::DataAccess: tree-view data fetchers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tree-view data fetchers: `GetChildren` and `GetTreeItem` dispatch to a
-//! native provider when `Provider` is set, else proxy to Cocoon via
-//! `$getChildren` (10 s) / `$getTreeItem` (5 s).
+//! - `GetChildren(<Env>, <ViewId>, <ElementHandle>) -> Result<Vec<Value>, Common::Enum>`:
+//!   uses the view's native `Provider` when present; otherwise reverse-calls
+//!   the sidecar `$getChildren` with a 10 s timeout and parses `Vec<Value>`.
+//! - `GetTreeItem(<Env>, <ViewId>, <ElementHandle>) -> Result<Value, Common::Enum>`:
+//!   uses the native provider when present; otherwise reverse-calls the
+//!   sidecar `$getTreeItem` with a 5 s timeout and returns the raw reply.
+//! - Refuses an unknown view, or a view with neither native provider nor
+//!   sidecar, with `TreeViewProviderNotFound`; RPC and native errors propagate
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown view or no native provider and no sidecar:
-//!   `TreeViewProviderNotFound`; RPC errors propagate.
+//! - The native provider's return value is passed through without parsing.
+//! - `GetTreeItem` does not parse the proxied reply; `GetChildren` parses the
+//!   proxied reply as `Vec<Value>` and returns a serde error otherwise.
 
 use std::sync::Arc;
 
@@ -24,7 +31,14 @@ use serde_json::Value;
 use crate::{Environment::Utility, dev_log};
 
 /// Gets the children for a given element.
-/// Acts as a dispatcher to native or extension providers.
+///
+/// Dispatches to the view's native provider when present, otherwise proxies
+/// `$getChildren` to the view's sidecar.
+///
+/// # Errors
+///
+/// Returns `TreeViewProviderNotFound` when the view is unknown or has no
+/// provider, and propagates native, RPC and reply-parse errors.
 pub(super) async fn GetChildren(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -103,7 +117,14 @@ pub(super) async fn GetChildren(
 }
 
 /// Gets the TreeItem for a given element.
-/// Acts as a dispatcher to native or extension providers.
+///
+/// Dispatches to the view's native provider when present, otherwise proxies
+/// `$getTreeItem` to the view's sidecar.
+///
+/// # Errors
+///
+/// Returns `TreeViewProviderNotFound` when the view is unknown or has no
+/// provider, and propagates native and RPC errors.
 pub(super) async fn GetTreeItem(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

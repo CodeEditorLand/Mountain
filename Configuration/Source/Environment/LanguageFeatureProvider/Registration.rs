@@ -1,14 +1,21 @@
-//! # Mountain::Environment::LanguageFeatureProvider::Registration
+//! # Mountain::Environment::LanguageFeatureProvider::Registration: provider registration and unregistration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provider registration and unregistration logic: `RegisterProvider` mints a
-//! handle via `GetNextProviderHandle` and inserts a `ProviderRegistrationDTO`
-//! into `LanguageProviders`; `UnregisterProvider` removes it by handle.
+//! - `RegisterProvider(<Environment>, <SideCar>, <ProviderType>, <Selector>, <Extension>, <Options>) -> Result<u32, Common::Enum>`:
+//!   mints a handle via `GetNextProviderHandle`, inserts the
+//!   `ProviderRegistrationDTO` under `u64::from(handle)` in
+//!   `LanguageProviders`, and returns the handle.
+//! - `UnregisterProvider(<Environment>, <Handle>) -> Result<(), Common::Enum>`:
+//!   removes the registration stored under `<Handle>`.
+//! - `MUST` treat an unknown handle as a no-op: logs a warning and returns
+//!   `Ok(())` (mechanism: `match` on `remove(...).is_none()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unregistering an unknown handle: logged as a warning; returns `Ok(())`.
+//! - Insertion collisions are not reported: the `insert` result is discarded,
+//!   so a colliding handle silently replaces the earlier registration.
+//! - No error path is implemented; both functions always return `Ok`.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::Value;
@@ -18,6 +25,7 @@ use crate::{
 	dev_log,
 };
 
+/// Registers a provider and returns its minted handle.
 pub(super) async fn RegisterProvider(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -57,6 +65,7 @@ pub(super) async fn RegisterProvider(
 	Ok(handle)
 }
 
+/// Removes the provider registered under `handle`, warning when none exists.
 pub(super) async fn UnregisterProvider(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

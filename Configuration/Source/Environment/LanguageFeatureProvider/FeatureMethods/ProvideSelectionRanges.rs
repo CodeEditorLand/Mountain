@@ -1,14 +1,20 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSelectionRanges
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideSelectionRanges: provides selection ranges for positions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides selection ranges for a set of positions by invoking the matching
-//! `SelectionRange` provider in its owning sidecar with `[handle, tagged URI,
-//! positions]`.
+//! - `Fn(<Environment>, <DocumentURI>, <Positions>) -> Result<Option<Value>,
+//!   Common::Enum>`: finds the matching `SelectionRange` provider and invokes
+//!   `InvokeProvider::Fn` with `[handle, tagged URI, positions]`, serialising
+//!   `<Positions>` as a JSON array.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the positions or reply; the sidecar JSON value is
+//!   returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
 	Error::Common,
@@ -17,6 +23,12 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides selection ranges for the given positions through the matching
+/// `SelectionRange` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

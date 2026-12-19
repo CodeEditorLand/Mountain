@@ -1,14 +1,18 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideLinkedEditingRanges
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideLinkedEditingRanges: provides linked editing ranges at a position
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides linked editing ranges for a document position by invoking the
-//! matching `LinkedEditingRange` provider in its owning sidecar with `[handle,
-//! tagged URI, position]`.
+//! - `Fn(<Environment>, <DocumentURI>, <Position>) -> Result<Option<Value>,
+//!   Common::Enum>`: finds the matching `LinkedEditingRange` provider and
+//!   invokes `InvokeProvider::Fn` with `[handle, tagged URI, position]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the reply; the sidecar JSON value is returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
 	Error::Common,
@@ -17,6 +21,12 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides linked editing ranges for the given position through the matching
+/// `LinkedEditingRange` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

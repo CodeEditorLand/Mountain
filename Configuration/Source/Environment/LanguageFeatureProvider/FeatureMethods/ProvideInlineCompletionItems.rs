@@ -1,20 +1,34 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlineCompletionItems
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideInlineCompletionItems: provides inline completion items at a position
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides inline completion (ghost-text) items for a document position via
-//! `$provideInlineCompletionItems` (the extHostTypes method name used by
-//! Copilot, Roo Code, Continue, etc.) with `[handle, tagged URI, {line,
-//! character}, context]`.
+//! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>) ->
+//!   Result<Option<Value>, Common::Enum>`: finds the matching `InlineCompletion`
+//!   provider and invokes `InvokeProviderMethod::Fn` with the fixed
+//!   `$provideInlineCompletionItems` method and `[handle, tagged URI, {"line":
+//!   line, "character": column}, context]`.
+//! - `MUST` send the position as `line`/`character` keys, not the `Position`
+//!   struct shape.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the context or reply; both are forwarded or returned
+//!   as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides inline completion items for the given position through the matching
+/// `InlineCompletion` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

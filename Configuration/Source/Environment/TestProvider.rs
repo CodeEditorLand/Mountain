@@ -1,18 +1,38 @@
-//! # Mountain::Environment::TestProvider
+//! # Mountain::Environment::TestProvider: `Testing::Trait` controller registry and run routing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Testing::Trait` for `MountainEnvironment`: declares the DTO
-//! children (`TestControllerState`, `TestProviderState`, `TestResult`,
-//! `TestRun`, `TestRunStatus`) and implements the controller registry and test
-//! run routing through proxied sidecars in this parent file; native Rust
-//! controllers are not supported yet.
+//! - Declares the DTO children `TestControllerState`, `TestProviderState`,
+//!   `TestResult`, `TestRun` and `TestRunStatus`, and implements
+//!   `Testing::Trait` for `MountainEnvironment`.
+//! - `RegisterTestController(<ControllerId>, <Label>) -> Result<(),
+//!   Common::Enum>`: stores a controller with sidecar `cocoon-main`, `IsActive:
+//!   true` and supported types `unit`/`integration`, then emits
+//!   `TestRegistered`.
+//! - `RunTests(<ControllerId>, <Request>) -> Result<(), Common::Enum>`: looks
+//!   up the controller, mints a UUID run id, records a `Queued` run, emits
+//!   `TestRunStarted`, and either runs it through `RunProxiedTests` or marks it
+//!   `Skipped` when no sidecar is attached.
+//! - `RunProxiedTests`: marks the run `Running`, reverse-calls Cocoon
+//!   `ExtHostTesting$runTests` with a 300 s timeout, stores the parsed
+//!   `Vec<TestResult>`, computes the final status and emits
+//!   `TestRunStatusChanged`.
+//! - `CalculateRunStatus`: empty results -> `Passed`; any `Errored` ->
+//!   `Errored`; else any `Failed` -> `Failed`; else `Passed`; unknown run ->
+//!   `Errored`.
+//! - Refuses an unknown controller with `TestControllerNotFound` and an unknown
+//!   run id with `TestRunNotFound`; emit failures return `IPCError` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Native controller runs: short-circuit to `Skipped`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Native (sidecar-less) controllers are not executed; their runs end as
+//!   `Skipped`.
+//! - Test run records are never removed from `ActiveRuns`, including completed
+//!   runs.
+//! - `RegisterTestController` always assigns `cocoon-main` as the sidecar.
+//! - Result-parse failures and status-update failures inside `RunProxiedTests`
+//!   are logged and swallowed; only the proxy failure returns `Err`.
 
 /// Test controller registration - stores identifier, label, owning sidecar,
 /// and active state in `ApplicationState`.
@@ -56,6 +76,12 @@ use crate::{
 
 #[async_trait]
 impl Testing::Trait for MountainEnvironment {
+	/// Registers a test controller owned by `cocoon-main` and emits
+	/// `TestRegistered`.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when the event cannot be emitted.
 	async fn RegisterTestController(
 		&self,
 
@@ -116,6 +142,15 @@ impl Testing::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Starts a test run for the named controller.
+	///
+	/// Proxied controllers run through Cocoon; controllers without a sidecar
+	/// are marked `Skipped`.
+	///
+	/// # Errors
+	///
+	/// Returns `TestControllerNotFound` for an unknown controller, `IPCError`
+	/// when `TestRunStarted` cannot be emitted or the proxy call fails.
 	async fn RunTests(
 		&self,
 
@@ -208,6 +243,12 @@ impl Testing::Trait for MountainEnvironment {
 }
 
 impl MountainEnvironment {
+	/// Runs a registered test run through the sidecar and stores its results.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when the Cocoon reverse-RPC fails; result-parse and
+	/// status-update failures are logged and swallowed.
 	async fn RunProxiedTests(
 		&self,
 
@@ -318,6 +359,12 @@ impl MountainEnvironment {
 		}
 	}
 
+	/// Sets the status of an active run and emits `TestRunStatusChanged`.
+	///
+	/// # Errors
+	///
+	/// Returns `TestRunNotFound` for an unknown run id and `IPCError` when the
+	/// event cannot be emitted.
 	async fn UpdateRunStatus(
 		&self,
 
@@ -358,6 +405,11 @@ impl MountainEnvironment {
 		}
 	}
 
+	/// Inserts per-test results into an active run, keyed by test identifier.
+	///
+	/// # Errors
+	///
+	/// Returns `TestRunNotFound` for an unknown run id.
 	async fn StoreTestResults(
 		&self,
 
@@ -386,6 +438,10 @@ impl MountainEnvironment {
 		}
 	}
 
+	/// Derives a run's final status from its stored per-test results.
+	///
+	/// Empty results are `Passed`; any `Errored` result wins over `Failed`;
+	/// an unknown run id returns `Errored`.
 	async fn CalculateRunStatus(
 		&self,
 

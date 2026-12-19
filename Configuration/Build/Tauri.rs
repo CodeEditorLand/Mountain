@@ -109,10 +109,10 @@ pub(super) fn Configure_Tauri(
 
 	let Host_Row = Hosts.iter().find(|Each| Each.Id == Host_Id);
 
-	let Entries = match Store::HostEntry::Read(Knowledge) {
+	let Entries = match Store::Host::Entry::Read(Knowledge) {
 		Ok(Rows) if !Rows.is_empty() => Rows,
 
-		_ => Store::HostEntry::Defaults(),
+		_ => Store::Host::Entry::Defaults(),
 	};
 
 	// Patch build.frontendDist from the host row (empty -> null).
@@ -259,10 +259,10 @@ fn Resource_Key(From:&str) -> String {
 pub(super) fn Ensure_Extensions_Manifest() {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	let Entries = match Store::HostEntry::Read(Knowledge) {
+	let Entries = match Store::Host::Entry::Read(Knowledge) {
 		Ok(Rows) if !Rows.is_empty() => Rows,
 
-		_ => Store::HostEntry::Defaults(),
+		_ => Store::Host::Entry::Defaults(),
 	};
 
 	let Entry = M!(Let_Some(

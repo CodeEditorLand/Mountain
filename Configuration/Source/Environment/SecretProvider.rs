@@ -1,22 +1,38 @@
-//! # Mountain::Environment::SecretProvider
+//! # Mountain::Environment::SecretProvider: `Secret::Provider::Trait` over the OS keyring
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Secret::Provider::Trait` for `MountainEnvironment`: secret storage on the
-//! OS keyring (macOS Keychain, Windows Credential Manager, Linux Secret
-//! Service) with service name `<app>.<ExtensionIdentifier>`; `GetSecret`,
-//! `StoreSecret`, `DeleteSecret` always use the local keyring (Air exposes no
-//! secret RPCs) and the availability probe reports unavailable on failure.
+//! - `GetSecret(<ExtensionId>, <Key>) -> Result<Option<String>, Common::Enum>`:
+//!   reads the keyring entry under service `<app>.<ExtensionId>` and key
+//!   `<Key>`; `NoEntry` returns `Ok(None)`.
+//! - `StoreSecret(<ExtensionId>, <Key>, <Value>) -> Result<(), Common::Enum>`:
+//!   writes the password to that entry.
+//! - `DeleteSecret(<ExtensionId>, <Key>) -> Result<(), Common::Enum>`: deletes
+//!   the credential; `NoEntry` is treated as success.
+//! - `MUST NOT` log secret values: only the extension identifier and key are
+//!   logged (mechanism: the `dev_log!` call sites).
+//! - Refuses keyring read/write failures with `SecretsAccess { Key, Reason }`
+//!   (mechanism: `Result`); a keyring entry that cannot be opened logs a
+//!   warning and returns `Ok(None)` for reads and `Ok(())` for writes/deletes.
+//! - `MUST` use the local keyring even with `AirIntegration`: the Air branch
+//!   is guarded by `IsAirAvailable`, which always returns `false` because Air
+//!   exposes no secret RPCs.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Secrets are never logged; invalid identifiers are rejected; keyring
-//!   failures surface as typed errors without exposing values.
+//! - `GetSecretFromAir`, `StoreSecretToAir` and `DeleteSecretFromAir` return
+//!   `FeatureNotAvailable` and are unreachable while `IsAirAvailable` is
+//!   `false`.
+//! - Does not validate `ExtensionIdentifier` or `Key` beyond what
+//!   `keyring_core::Entry::new` rejects; a rejected entry is treated as
+//!   unavailable, not as an error.
+//! - The service name uses the Tauri package name, so entries are scoped to
+//!   that package name.
 
 use Common::{Error::Common, Secret, Secret::Provider::Trait as _};
 use async_trait::async_trait;
 use keyring_core::{Entry, Error as KeyringError};
-// Import Air client types when Air is available in the workspace
+// Air client type, compiled only with the `AirIntegration` feature.
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::air_service_client::AirServiceClient;
 
@@ -36,14 +52,11 @@ fn GetKeyringServiceName(
 	)
 }
 
-/// Checks whether the Air service can actually serve secret operations.
+/// Checks whether the Air service can serve secret operations.
 ///
-/// The Air service definition does not expose `GetSecret`, `StoreSecret` or
-/// `DeleteSecret` RPCs (only the Vine protocol defines them, and Mountain
-/// holds an Air client). Reporting availability unconditionally made every
-/// secret operation fail with an unavailable error whenever an Air client was
-/// attached. Report unavailability with a clear warning instead so the
-/// callers fall back to the local OS keyring.
+/// Always returns `false`: the Air service definition exposes no `GetSecret`,
+/// `StoreSecret` or `DeleteSecret` RPCs, so callers fall back to the local OS
+/// keyring. Logs a warning on each call.
 #[cfg(feature = "AirIntegration")]
 async fn IsAirAvailable(
 	_AirClient:&AirServiceClient<tonic::transport::Channel>,
@@ -59,11 +72,16 @@ async fn IsAirAvailable(
 
 #[async_trait]
 impl Secret::Provider::Trait for MountainEnvironment {
-	/// Retrieves a secret by reading from the OS keychain.
+	/// Retrieves a secret from the OS keychain.
 	///
-	/// When `AirIntegration` is enabled, attempts to delegate to the Air
-	/// service first and falls back to the local keyring on failure.
-	/// Returns `Ok(None)` if the keychain entry does not exist.
+	/// Returns `Ok(None)` when the entry does not exist. With `AirIntegration`
+	/// the Air client is consulted through `IsAirAvailable`, which always
+	/// reports unavailable, so the local keyring is used.
+	///
+	/// # Errors
+	///
+	/// Returns `SecretsAccess` when the keyring reports an error other than
+	/// `NoEntry`.
 	#[cfg_attr(not(feature = "AirIntegration"), allow(unused_mut))]
 	async fn GetSecret(
 		&self,
@@ -142,10 +160,15 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		}
 	}
 
-	/// Stores a secret by writing to the OS keychain.
+	/// Stores a secret in the OS keychain.
 	///
-	/// When `AirIntegration` is enabled, attempts to delegate to the Air
-	/// service first and falls back to the local keyring on failure.
+	/// With `AirIntegration` the Air client is consulted through
+	/// `IsAirAvailable`, which always reports unavailable, so the local
+	/// keyring is used.
+	///
+	/// # Errors
+	///
+	/// Returns `SecretsAccess` when the keyring refuses the write.
 	#[cfg_attr(not(feature = "AirIntegration"), allow(unused_mut))]
 	async fn StoreSecret(
 		&self,
@@ -218,11 +241,16 @@ impl Secret::Provider::Trait for MountainEnvironment {
 		})
 	}
 
-	/// Deletes a secret by removing it from the OS keychain.
+	/// Deletes a secret from the OS keychain.
 	///
-	/// When `AirIntegration` is enabled, attempts to delegate to the Air
-	/// service first and falls back to the local keyring on failure.
-	/// Idempotent: removing a non-existent entry is treated as success.
+	/// Idempotent: removing a non-existent entry is treated as success. With
+	/// `AirIntegration` the Air client is consulted through `IsAirAvailable`,
+	/// which always reports unavailable, so the local keyring is used.
+	///
+	/// # Errors
+	///
+	/// Returns `SecretsAccess` when the keyring reports an error other than
+	/// `NoEntry`.
 	#[cfg_attr(not(feature = "AirIntegration"), allow(unused_mut))]
 	async fn DeleteSecret(
 		&self,
@@ -304,14 +332,16 @@ impl Secret::Provider::Trait for MountainEnvironment {
 // Air Integration Functions
 // ============================================================================
 
-/// Air stub: retrieves a secret from the remote Air service.
+/// Air stub: reports that the remote secret fetch is unavailable.
 ///
 /// The `AirService` contract exposes no secret-fetch RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`],
-/// which callers can distinguish from `Ok(None)` ("no secret"). A follow-up
-/// card should add `GetSecret` to `Element/Air/Proto/Air.proto` and wire this
-/// helper to it through a bounded, timeout-guarded client call.
+/// capability and returns [`Error::Common::Enum::FeatureNotAvailable`], which
+/// callers can distinguish from `Ok(None)` ("no secret").
+///
+/// # Errors
+///
+/// Always returns `FeatureNotAvailable` for `AirService.GetSecret`.
 #[cfg(feature = "AirIntegration")]
 async fn GetSecretFromAir(
 	_AirClient:&AirServiceClient<tonic::transport::Channel>,
@@ -338,14 +368,16 @@ async fn GetSecretFromAir(
 	})
 }
 
-/// Air stub: stores a secret in the remote Air service.
+/// Air stub: reports that the remote secret store is unavailable.
 ///
 /// The `AirService` contract exposes no secret-store RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`],
-/// which callers can distinguish from a successful local write. A follow-up
-/// card should add `StoreSecret` to `Element/Air/Proto/Air.proto` and wire this
-/// helper to it through a bounded, timeout-guarded client call.
+/// capability and returns [`Error::Common::Enum::FeatureNotAvailable`], which
+/// callers can distinguish from a successful local write.
+///
+/// # Errors
+///
+/// Always returns `FeatureNotAvailable` for `AirService.StoreSecret`.
 #[cfg(feature = "AirIntegration")]
 async fn StoreSecretToAir(
 	_AirClient:&AirServiceClient<tonic::transport::Channel>,
@@ -374,14 +406,16 @@ async fn StoreSecretToAir(
 	})
 }
 
-/// Air stub: deletes a secret from the remote Air service.
+/// Air stub: reports that the remote secret delete is unavailable.
 ///
 /// The `AirService` contract exposes no secret-delete RPC, so this helper
 /// cannot reach a remote store. It logs a warning naming the missing
-/// capability and returns a typed [`Error::Common::Enum::FeatureNotAvailable`],
-/// which callers can distinguish from a successful idempotent local delete. A
-/// follow-up card should add `DeleteSecret` to `Element/Air/Proto/Air.proto`
-/// and wire this helper to it through a bounded, timeout-guarded client call.
+/// capability and returns [`Error::Common::Enum::FeatureNotAvailable`], which
+/// callers can distinguish from a successful idempotent local delete.
+///
+/// # Errors
+///
+/// Always returns `FeatureNotAvailable` for `AirService.DeleteSecret`.
 #[cfg(feature = "AirIntegration")]
 async fn DeleteSecretFromAir(
 	_AirClient:&AirServiceClient<tonic::transport::Channel>,

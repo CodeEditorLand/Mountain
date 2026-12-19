@@ -1,17 +1,19 @@
-//! # Mountain::Environment::StatusBarProvider
+//! # Mountain::Environment::StatusBarProvider: `StatusBar::Provider::Trait` facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `StatusBar::Provider::Trait` for `MountainEnvironment`: `SetStatusBarEntry`,
-//! `DisposeStatusBarEntry`, `SetStatusBarMessage`, `DisposeStatusBarMessage`
-//! and `ProvideTooltip`, delegating to the private `EntryManagement`,
-//! `MessageManagement` and `Tooltip` submodules.
+//! - Implements `StatusBar::Provider::Trait` for `MountainEnvironment`:
+//!   `SetStatusBarEntry` and `DisposeStatusBarEntry` delegate to
+//!   `EntryManagement`, `SetStatusBarMessage` and `DisposeStatusBarMessage` to
+//!   `MessageManagement::Set::Fn` / `MessageManagement::Dispose::Fn`, and
+//!   `ProvideTooltip` to `Tooltip`.
+//! - Errors from the helpers propagate as `Common::Enum` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: submodule errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Holds no behaviour of its own; the per-operation invariants live in the
+//!   private child modules.
 
 use Common::{
 	Error::Common,

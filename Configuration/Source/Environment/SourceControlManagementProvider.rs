@@ -1,19 +1,31 @@
-//! # Mountain::Environment::SourceControlManagementProvider
+//! # Mountain::Environment::SourceControlManagementProvider: `SourceControlManagement::Provider::Trait`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `SourceControlManagement::Provider::Trait` for `MountainEnvironment`:
-//! `CreateSourceControl` honours a caller-supplied handle (else allocates one),
-//! stores the provider and an empty group map and emits `SCMProviderAdded`;
-//! `UpdateSourceControl` patches count/input box/template/command and emits
-//! `SCMProviderChanged`; `UpdateSourceControlGroup` upserts and emits
-//! `SCMGroupChanged`; `RegisterInputBox` attaches and emits;
-//! `DisposeSourceControl` removes and emits `SCMProviderRemoved`.
+//! - `CreateSourceControl(<Data>) -> Result<u32, Common::Enum>`: honours a
+//!   caller-supplied `Handle` (else allocates one), stores the provider and an
+//!   empty group map, emits `SCMProviderAdded`, and returns the handle.
+//! - `UpdateSourceControl(<Handle>, <Data>)`: patches count, input-box value
+//!   and placeholder (only when an input box exists), commit template and
+//!   accept-input command, then emits `SCMProviderChanged` if the provider
+//!   exists.
+//! - `UpdateSourceControlGroup(<Handle>, <Data>)`: upserts the group, emits
+//!   `SCMGroupChanged`, and warns for an unknown provider handle.
+//! - `RegisterInputBox(<Handle>, <Data>)`: attaches the input box and emits
+//!   `SCMProviderChanged` if the provider exists.
+//! - `DisposeSourceControl(<Handle>)`: removes the provider and its groups and
+//!   emits `SCMProviderRemoved`.
+//! - Refuses unparseable DTOs by propagating the serde error; emit failures
+//!   map to `UserInterfaceInteraction` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable DTOs propagate; unknown provider handles warn and no-op; emit
-//!   failures: `UserInterfaceInteraction`.
+//! - `UpdateSourceControl` and `RegisterInputBox` silently no-op for an
+//!   unknown handle; only `UpdateSourceControlGroup` logs a warning.
+//! - `UpdateSourceControl` ignores input-box value/placeholder updates when no
+//!   input box has been registered.
+//! - `DisposeSourceControl` emits `SCMProviderRemoved` even for an unknown
+//!   handle.
 
 use Common::{
 	Error::Common,
@@ -38,6 +50,12 @@ use crate::dev_log;
 // discovery). Still pending: merge-conflict resolution UI.
 #[async_trait]
 impl SourceControlManagement::Provider::Trait for MountainEnvironment {
+	/// Creates a source-control provider and returns its handle.
+	///
+	/// # Errors
+	///
+	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
+	/// when the `SCMProviderAdded` event cannot be emitted.
 	async fn CreateSourceControl(
 		&self,
 
@@ -112,6 +130,12 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		Ok(Handle)
 	}
 
+	/// Removes a source-control provider and its groups.
+	///
+	/// # Errors
+	///
+	/// Returns `UserInterfaceInteraction` when the `SCMProviderRemoved` event
+	/// cannot be emitted.
 	async fn DisposeSourceControl(
 		&self,
 
@@ -147,6 +171,13 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Patches a provider's count, input box, commit template and
+	/// accept-input command.
+	///
+	/// # Errors
+	///
+	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
+	/// when the `SCMProviderChanged` event cannot be emitted.
 	async fn UpdateSourceControl(
 		&self,
 
@@ -247,6 +278,12 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Upserts a resource group for a provider.
+	///
+	/// # Errors
+	///
+	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
+	/// when the `SCMGroupChanged` event cannot be emitted.
 	async fn UpdateSourceControlGroup(
 		&self,
 
@@ -313,6 +350,12 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Attaches an input box to a provider.
+	///
+	/// # Errors
+	///
+	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
+	/// when the `SCMProviderChanged` event cannot be emitted.
 	async fn RegisterInputBox(
 		&self,
 

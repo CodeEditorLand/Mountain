@@ -1,13 +1,15 @@
-//! # Mountain::Environment::TestProvider::TestRunStatus
+//! # Mountain::Environment::TestProvider::TestRunStatus: test lifecycle status enum
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle state of a test run or individual result: `Queued` → `Running` →
-//! terminal (`Passed`/`Failed`/`Skipped`/`Errored`).
+//! - `Enum` has the variants `Queued`, `Running`, `Passed`, `Failed`, `Skipped`
+//!   and `Errored`; a run moves from `Queued` to `Running` to one terminal
+//!   state.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain serializable enum.
+//! - Nothing at this level: plain serializable enum; no transition is enforced
+//!   by the type or by this file.
 
 use serde::{Deserialize, Serialize};
 

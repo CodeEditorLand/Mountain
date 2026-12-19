@@ -1,15 +1,18 @@
-//! # Mountain::Environment::StatusBarProvider::Tooltip
+//! # Mountain::Environment::StatusBarProvider::Tooltip: dynamic status-bar tooltip resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dynamic tooltip resolution for `MountainEnvironment`: reverse-calls Cocoon
-//! `ExtHostStatusBar$ProvideStatusbarTooltip` via `ProxyCocoon` with a 5 s
-//! timeout and parses the reply into `Option<Value>`.
+//! - `ProvideTooltipImpl(<Env>, <EntryId>) -> Result<Option<Value>, Common::Enum>`:
+//!   reverse-calls Cocoon target `ExtHostStatusBar`, method
+//!   `ProvideStatusbarTooltip`, with `[entry_identifier]` and a 5 s timeout,
+//!   then parses the reply as `Option<Value>`.
+//! - Refuses proxy failures with `Common::Enum::IPCError`; a null or
+//!   unparseable reply yields `Ok(None)` (mechanism: `unwrap_or(None)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Proxy failures: `Common::Enum::IPCError`; null or unparseable replies:
-//!   `None`.
+//! - Does not check that the entry exists.
+//! - Requires `Arc<ApplicationRunTime>` in Tauri state; its absence panics.
 
 use std::sync::Arc;
 
@@ -24,7 +27,16 @@ use crate::{
 	dev_log,
 };
 
-/// Tooltip resolution operations implementation for MountainEnvironment
+/// Resolves a dynamic tooltip for `entry_identifier` through Cocoon
+/// reverse-RPC.
+///
+/// # Errors
+///
+/// Returns `IPCError` when the proxy call fails.
+///
+/// # Panics
+///
+/// Panics if `Arc<ApplicationRunTime>` is not managed in Tauri state.
 pub(super) async fn ProvideTooltipImpl(
 	env:&MountainEnvironment,
 

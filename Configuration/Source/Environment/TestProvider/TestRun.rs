@@ -1,14 +1,15 @@
-//! # Mountain::Environment::TestProvider::TestRun
+//! # Mountain::Environment::TestProvider::TestRun: active test run record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Active test run record stored in `TestProviderState::Struct::ActiveRuns`:
-//! run identifier, owning controller, current status, start instant and
-//! per-test results keyed by test identifier.
+//! - `Struct` records one test run: `RunIdentifier`, `ControllerIdentifier`,
+//!   `Status`, `StartedAt` and `Results` keyed by test identifier; it is stored
+//!   in `TestProviderState::Struct::ActiveRuns`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct.
+//! - Nothing at this level: plain in-memory data; it holds no lock and records
+//!   no completion time.
 
 use std::collections::HashMap;
 

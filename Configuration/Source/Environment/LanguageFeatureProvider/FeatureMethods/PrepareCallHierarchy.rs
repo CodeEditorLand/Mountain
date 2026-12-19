@@ -1,15 +1,20 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareCallHierarchy
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareCallHierarchy: prepares a call hierarchy root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Prepares a call hierarchy: establishes the root `CallHierarchyItem` at the
-//! given document position via `$prepareCallHierarchyItems` with `[handle,
-//! tagged URI, {Line, Character}]`; without this step the incoming/outgoing
-//! calls views stay empty.
+//! - `Fn(<Environment>, <DocumentURI>, <Position>) -> Result<Option<Value>,
+//!   Common::Enum>`: finds the matching `CallHierarchy` provider and invokes
+//!   `$prepareCallHierarchyItems` via `InvokeProviderMethod::Fn` with `[handle,
+//!   tagged URI, {"Character": column, "Line": line}]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the returned item shape; the sidecar JSON value is
+//!   returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
 	Error::Common,
@@ -18,6 +23,12 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
+/// Prepares the call-hierarchy root item at the given position through
+/// `$prepareCallHierarchyItems`.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

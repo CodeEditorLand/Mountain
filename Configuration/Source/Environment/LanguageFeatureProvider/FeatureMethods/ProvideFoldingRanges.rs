@@ -1,18 +1,29 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFoldingRanges
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFoldingRanges: provides folding ranges for a document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides folding ranges for a document by invoking the matching
-//! `FoldingRange` provider in its owning sidecar with `[handle, tagged URI]`.
+//! - `Fn(<Environment>, <DocumentURI>) -> Result<Option<Value>, Common::Enum>`:
+//!   finds the matching `FoldingRange` provider and invokes
+//!   `InvokeProvider::Fn` with `[handle, tagged URI]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the reply; the sidecar JSON value is returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides folding ranges for the document through the matching
+/// `FoldingRange` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

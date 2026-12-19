@@ -1,12 +1,16 @@
-//! # StatusBarProvider::MessageManagement::Set: Sets a temporary status-bar message and emits the Sky event that shows it.
+//! # Mountain::Environment::StatusBarProvider::MessageManagement::Set: set a temporary status-bar message
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sets a temporary status-bar message and emits the Sky event that shows it.
+//! - `Fn(<Env>, <MessageId>, <Text>) -> Result<(), Common::Enum>`: logs and
+//!   emits `StatusBarSetMessage` with `{ id, text }`.
+//! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A silent set: the message is logged before the event is emitted.
+//! - Does not touch `ApplicationState`; the renderer owns the visible message.
+//! - Does not validate `message_identifier` or deduplicate repeated ids.
 
 use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
@@ -14,7 +18,11 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-/// Message management operations implementation for MountainEnvironment
+/// Emits `StatusBarSetMessage` with `message_identifier` and `text`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 

@@ -1,17 +1,24 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProvider
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProvider: provider invocation over reverse-RPC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Invokes a registered language provider over reverse-RPC using the
-//! `$provide{ProviderType}` convention: the forward runs detached (5 s timeout)
-//! guarded by a cancel-on-drop watch signal, and an optional renderer request
-//! id (argument 4) registers the sender in `LanguageProviderCancellations` so
-//! `language:cancelRequest` can flip it.
+//! - `Fn(<Environment>, <Registration>, <Arguments>) -> Result<Value, Common::Enum>`:
+//!   builds `$provide{ProviderType}` and forwards `Arguments` to the
+//!   registration's sidecar through `ForwardCancellable`; a non-empty string at
+//!   argument index 3 becomes the renderer request id.
+//! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>, <Cancellations>, <RequestIdentifier>) -> Result<Value, Common::Enum>`:
+//!   spawns the cancellable send with a 5 s timeout, registers the cancel
+//!   sender under the request id when present and removes it when the forward
+//!   finishes; dropping the future flips the watch signal through `CancelOnDrop`.
+//! - Refuses a cancelled request, a Vine error and a task join error with
+//!   `Common::Enum::IPCError` (mechanism: `match` on the task outcome).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Cancelled requests, Vine errors and join errors: `Common::Enum::IPCError`
-//!   with a descriptive message.
+//! - Does not validate the reply; the side-car JSON value is returned as-is.
+//! - Dropping the future before completion leaves the request-id entry in
+//!   `Cancellations`; `CancelOperation` delivery is not guaranteed before the
+//!   peer completes.
 
 use std::sync::Arc;
 
@@ -26,9 +33,14 @@ use crate::{
 	dev_log,
 };
 
-/// Per-forward timeout, matching the prior `SendRequestToSideCar` budget.
+/// Per-forward timeout in milliseconds.
 const ForwardTimeoutMilliseconds:u64 = 5000;
 
+/// Invokes the registration's provider with `$provide{ProviderType}`.
+///
+/// # Errors
+///
+/// Propagates the `ForwardCancellable` error as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -65,12 +77,15 @@ pub(crate) async fn Fn(
 /// Flips the watch signal on drop unless disarmed, so a dropped forward
 /// future still cancels the in-flight side-car request.
 struct CancelOnDrop {
+	/// Watch sender whose `true` value cancels the forward.
 	Sender:watch::Sender<bool>,
 
+	/// Whether drop should send the cancel signal.
 	Armed:bool,
 }
 
 impl Drop for CancelOnDrop {
+	/// Sends the cancel signal when the guard is still armed.
 	fn drop(&mut self) {
 		if self.Armed {
 			let _ = self.Sender.send(true);
@@ -85,6 +100,11 @@ impl Drop for CancelOnDrop {
 /// When `RequestIdentifier` is `Some`, the cancel sender is also stored in
 /// `Cancellations` so that `language:cancelRequest` can flip it externally
 /// before the future is dropped.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::IPCError` when the request is cancelled, Vine
+/// returns an error or the spawned task cannot be joined.
 pub(crate) async fn ForwardCancellable(
 	SideCarIdentifier:String,
 

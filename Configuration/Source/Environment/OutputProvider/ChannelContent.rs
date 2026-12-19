@@ -1,16 +1,28 @@
-//! # Mountain::Environment::OutputProvider::ChannelContent
+//! # Mountain::Environment::OutputProvider::ChannelContent: output channel content mutations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output channel content: `AppendToChannel` (1 MB per append cap, 10 MB
-//! buffer with head trim), `ReplaceChannelContent` and `ClearChannel` mutate
-//! `OutputChannels` and emit `OutputAppend`/`OutputReplace`/`OutputClear` only
-//! after dropping the guard; re-entrancy tests included.
+//! - `AppendToChannel(<Env>, <ChannelId>, <Value>) -> Result<(), Common::Enum>`:
+//!   rejects values over 1 MB, appends to the channel buffer, trims the head
+//!   when the buffer would exceed 10 MB, then emits `OutputAppend`.
+//! - `ReplaceChannelContent(<Env>, <ChannelId>, <Value>) -> Result<(), Common::Enum>`:
+//!   replaces the buffer and emits `OutputReplace`.
+//! - `ClearChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: clears the
+//!   buffer and emits `OutputClear`.
+//! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
+//!   the helper returns the payload out of `update` and emits after it; the
+//!   re-entrancy tests cover all three operations).
+//! - Refuses an append value over 1 MB with `InvalidArgument` (mechanism:
+//!   `Result`); an unknown channel logs and returns `Ok(())`; emit failures
+//!   map to `UserInterfaceInteraction`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Append value over 1 MB: `InvalidArgument`; unknown channel: logged and
-//!   `Ok(())`; emit failures: `UserInterfaceInteraction`.
+//! - The 10 MB cap is not hard: one trim drains `Value.len() + 1 MB` bytes from
+//!   the front, so a buffer already over the cap can stay over it.
+//! - Only `AppendToChannel` enforces the 1 MB per-append limit; the private
+//!   helpers accept any length.
+//! - `ReplaceChannelContent` and `ClearChannel` impose no value size cap.
 
 use std::sync::Arc;
 
@@ -264,6 +276,7 @@ mod Test {
 	/// is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Builds a one-entry channel map whose `"build"` channel holds `Buffer`.
 	fn ChannelState(Buffer:&str) -> ChannelsState {
 		let Channels = std::sync::Arc::new(BBTreeMap::new());
 

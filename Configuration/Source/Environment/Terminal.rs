@@ -1,16 +1,26 @@
-//! # Mountain::Environment::Terminal
+//! # Mountain::Environment::Terminal: shell integration injection for the integrated terminal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shell integration injection for the integrated terminal: finds the
-//! `scripts/shell-integration/{bash.sh,zsh.zsh,fish.fish}` resource and builds
-//! an `Injection` (`bash --init-file`, `zsh` temp `ZDOTDIR`, `fish
-//! --init-command source`), setting `VSCODE_SHELL_INTEGRATION=1`.
+//! - `Compute(<AppHandle>, <ShellPath>) -> Option<Injection>`: resolves the
+//!   resource-dir script `scripts/shell-integration/{bash.sh,zsh.zsh,fish.fish}`
+//!   and returns an `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
+//! - bash appends `--init-file <script>`; zsh writes a temp `ZDOTDIR` `.zshrc`
+//!   that sources the script and exports `LAND_ORIG_ZDOTDIR`; fish appends
+//!   `--init-command source "<script>"`.
+//! - Refuses `LAND_SHELL_INTEGRATION=0`, a missing script, an unsupported shell
+//!   or a temp-dir/`.zshrc` write failure with `None` (mechanism: `Option`).
+//! - `MUST NOT` return an `Injection` for a shell other than `bash`, `zsh` or
+//!   `fish` (mechanism: `match` default arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `LAND_SHELL_INTEGRATION=0`, a missing script, unsupported shells or
-//!   temp-dir write failure: `None` (no injection).
+//! - The zsh temp directory `land-zsh-integration-<pid>` is never removed by
+//!   this module.
+//! - `ScriptPath` reads the bundled resource dir only; a missing resource dir
+//!   or script yields `None`.
+//! - `ShellName` matches the exact file name, so `bash.exe` or versioned
+//!   names do not match.
 
 use std::path::{Path, PathBuf};
 
@@ -49,14 +59,16 @@ fn ScriptPath(AppHandle:&AppHandle, Name:&str) -> Option<PathBuf> {
 	}
 }
 
-/// Returns the shell binary name (lowercase) extracted from a full path.
+/// Returns the shell binary file name from a full path, or an empty string.
 fn ShellName(ShellPath:&str) -> &str {
 	Path::new(ShellPath).file_name().and_then(|N| N.to_str()).unwrap_or("")
 }
 
-/// Computes the `Injection` for `shell_path`, or `None` if the shell is
-/// unsupported or integration is explicitly disabled via
-/// `LAND_SHELL_INTEGRATION=0`.
+/// Computes the `Injection` for `shell_path`.
+///
+/// Returns `None` if integration is disabled via `LAND_SHELL_INTEGRATION=0`,
+/// the shell is unsupported, its script is missing, or the zsh temp directory
+/// or `.zshrc` cannot be written.
 pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 	if std::env::var("LAND_SHELL_INTEGRATION").as_deref() == Ok("0") {
 		dev_log!(

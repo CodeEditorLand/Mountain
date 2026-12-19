@@ -1,13 +1,16 @@
-//! # StatusBarProvider::MessageManagement::Dispose: Clears a temporary status-bar message and emits the Sky event that retires it.
+//! # Mountain::Environment::StatusBarProvider::MessageManagement::Dispose: dispose a temporary status-bar message
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Clears a temporary status-bar message and emits the Sky event that retires
-//! it.
+//! - `Fn(<Env>, <MessageId>) -> Result<(), Common::Enum>`: logs and emits
+//!   `StatusBarDisposeMessage` with `{ id }`.
+//! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A silent clear: the disposal is logged before the event is emitted.
+//! - Does not touch `ApplicationState`; the renderer retires the message.
+//! - Does not report whether a message with that id was shown.
 
 use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::{Value, json};
@@ -15,6 +18,11 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Emits `StatusBarDisposeMessage` for `message_identifier`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 

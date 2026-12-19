@@ -1,19 +1,31 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFileDecoration
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideFileDecoration: provides file decoration for a resource URI
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides a file decoration (badge, tooltip, colour) for the given URI via
-//! `$provideFileDecoration`, called by Mountain's `FileDecorationProvider` when
-//! the explorer or SCM tree requests decoration state.
+//! - `Fn(<Environment>, <ResourceURI>) -> Result<Option<Value>, Common::Enum>`:
+//!   finds the matching `FileDecoration` provider for the resource URI and
+//!   invokes `InvokeProviderMethod::Fn` with `$provideFileDecoration` and
+//!   `[handle, tagged URI]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the decoration fields (badge, tooltip, colour); the
+//!   sidecar JSON value is returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides file decoration for the resource URI through the matching
+/// `FileDecoration` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

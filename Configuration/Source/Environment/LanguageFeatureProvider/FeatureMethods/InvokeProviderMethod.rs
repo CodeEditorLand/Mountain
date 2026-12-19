@@ -1,22 +1,35 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProviderMethod
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::InvokeProviderMethod: invokes a provider under an explicit RPC method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Invokes a registered language provider over reverse-RPC with an explicit
-//! method name instead of the `$provide{ProviderType}` convention, used for
-//! prepare steps (`$prepareCallHierarchyItems`, `$prepareTypeHierarchyItems`)
-//! where the prefix differs; shares `InvokeProvider::ForwardCancellable` so a
-//! dropped caller future sends `CocoonService.CancelOperation`.
+//! - `Fn(<Environment>, <Registration>, <Method>, <Arguments>) -> Result<Value,
+//!   Common::Enum>`: forwards `json!(<Arguments>)` to `<Method>` on the
+//!   registration's sidecar through `InvokeProvider::ForwardCancellable`; a
+//!   non-empty string at argument index 3 becomes the renderer request id.
+//! - `MUST NOT` derive the RPC name from `ProviderType`; the caller supplies
+//!   the exact method (for example `$prepareCallHierarchyItems`).
+//! - Refuses a cancelled request, a Vine error or a task join error as
+//!   `Common::Enum::IPCError` (mechanism: `Result` returned by
+//!   `ForwardCancellable`, propagated with `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: forward errors propagate as `Common::Enum`.
+//! - Does not validate `<Method>` or the reply; the sidecar JSON value is
+//!   returned as-is.
+//! - Does not inspect `<Arguments>` beyond the request-id string at index 3.
 
 use Common::Error::Common;
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::ProviderRegistrationDTO::ProviderRegistrationDTO;
 
+/// Forwards `<Arguments>` to the registration's sidecar under the explicit
+/// `<Method>` name.
+///
+/// # Errors
+///
+/// Propagates `Common::Enum::IPCError` from
+/// `InvokeProvider::ForwardCancellable`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

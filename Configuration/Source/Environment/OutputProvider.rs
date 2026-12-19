@@ -1,17 +1,18 @@
-//! # Mountain::Environment::OutputProvider
+//! # Mountain::Environment::OutputProvider: `Output::Manager::Trait` facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Output::Manager::Trait` for `MountainEnvironment`: the single impl block
-//! delegates `RegisterChannel`, `Append`, `Replace`, `Clear`, `Reveal`, `Close`
-//! and `Dispose` to private helper modules `ChannelLifecycle`,
-//! `ChannelContent` and `ChannelVisibility`.
+//! - Implements `Output::Manager::Trait` for `MountainEnvironment`:
+//!   `RegisterChannel`, `Append`, `Replace`, `Clear`, `Reveal`, `Close` and
+//!   `Dispose` delegate to `ChannelLifecycle`, `ChannelContent` and
+//!   `ChannelVisibility`.
+//! - Errors from the helpers propagate as `Common::Enum` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: helper errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Holds no behaviour of its own; the per-operation invariants live in the
+//!   three private child modules.
 
 use Common::{Output, Output::Manager::Trait as _};
 use async_trait::async_trait;
@@ -27,6 +28,7 @@ mod ChannelVisibility;
 impl Output::Manager::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+	/// Registers a channel and returns its identifier.
 	async fn RegisterChannel(
 		&self,
 
@@ -37,6 +39,7 @@ impl Output::Manager::Trait
 		ChannelLifecycle::RegisterChannel(self, name, language_identifier).await
 	}
 
+	/// Appends text to a channel.
 	async fn Append(
 		&self,
 
@@ -47,6 +50,7 @@ impl Output::Manager::Trait
 		ChannelContent::AppendToChannel(self, channel_identifier, value).await
 	}
 
+	/// Replaces a channel's buffer.
 	async fn Replace(
 		&self,
 
@@ -58,6 +62,7 @@ impl Output::Manager::Trait
 			.await
 	}
 
+	/// Clears a channel's buffer.
 	async fn Clear(
 		&self,
 
@@ -66,6 +71,7 @@ impl Output::Manager::Trait
 		ChannelContent::ClearChannel(self, channel_identifier).await
 	}
 
+	/// Shows a channel in the UI.
 	async fn Reveal(
 		&self,
 
@@ -81,6 +87,7 @@ impl Output::Manager::Trait
 		.await
 	}
 
+	/// Hides a channel without removing it.
 	async fn Close(
 		&self,
 
@@ -89,6 +96,7 @@ impl Output::Manager::Trait
 		ChannelVisibility::CloseChannel(self, channel_identifier).await
 	}
 
+	/// Removes a channel permanently.
 	async fn Dispose(
 		&self,
 

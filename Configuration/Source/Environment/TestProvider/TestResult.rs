@@ -1,13 +1,14 @@
-//! # Mountain::Environment::TestProvider::TestResult
+//! # Mountain::Environment::TestProvider::TestResult: per-test outcome record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-test outcome: identifier, fully-qualified name, status, optional
-//! duration in ms and optional error/stack-trace pair populated on failures.
+//! - `Struct` records one test outcome: `TestIdentifier`, `FullName`, `Status`,
+//!   optional `DurationMs`, `ErrorMessage` and `StackTrace`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Nothing at this level: plain serializable data; it validates no field and
+//!   does not require error details for failed results.
 
 use serde::{Deserialize, Serialize};
 

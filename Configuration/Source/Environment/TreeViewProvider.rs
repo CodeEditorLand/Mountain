@@ -1,20 +1,21 @@
-//! # Mountain::Environment::TreeViewProvider
+//! # Mountain::Environment::TreeViewProvider: `TreeView::Provider::Trait` facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `TreeView::Provider::Trait` for `MountainEnvironment`: the single impl block
-//! delegates `RegisterTreeDataProvider`, `UnregisterTreeDataProvider`,
-//! `GetChildren`, `GetTreeItem`, `SetTreeViewMessage`, `SetTreeViewTitle`,
-//! `SetTreeViewBadge`, `OnTreeNodeExpanded`, `OnTreeSelectionChanged`,
-//! `PersistTreeViewState`, `RestoreTreeViewState`, `RevealTreeItem` and
-//! `RefreshTreeView` to private modules `Registration`, `DataAccess`,
-//! `UIState`, `Events`, `StatePersistence` and `Visibility`.
+//! - Implements `TreeView::Provider::Trait` for `MountainEnvironment`:
+//!   `RegisterTreeDataProvider` / `UnregisterTreeDataProvider` delegate to
+//!   `Registration`; `GetChildren` / `GetTreeItem` to `DataAccess`;
+//!   `SetTreeViewMessage` / `SetTreeViewTitle` / `SetTreeViewBadge` to
+//!   `UIState`; `OnTreeNodeExpanded` / `OnTreeSelectionChanged` to `Events`;
+//!   `PersistTreeViewState` / `RestoreTreeViewState` to `StatePersistence`;
+//!   `RevealTreeItem` / `RefreshTreeView` to `Visibility`.
+//! - Errors from the helpers propagate as `Common::Enum` (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: child errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Holds no behaviour of its own; the per-operation invariants live in the
+//!   six private child modules.
 
 use Common::{TreeView, TreeView::Provider::Trait as _};
 use async_trait::async_trait;
@@ -36,6 +37,7 @@ mod Visibility;
 impl TreeView::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+	/// Registers a tree data provider for a view.
 	async fn RegisterTreeDataProvider(
 		&self,
 
@@ -47,6 +49,7 @@ impl TreeView::Provider::Trait
 			.await
 	}
 
+	/// Removes the tree data provider for a view.
 	async fn UnregisterTreeDataProvider(
 		&self,
 
@@ -55,6 +58,7 @@ impl TreeView::Provider::Trait
 		Registration::UnregisterTreeDataProvider(self, view_identifier).await
 	}
 
+	/// Returns the child items for a view element.
 	async fn GetChildren(
 		&self,
 
@@ -65,6 +69,7 @@ impl TreeView::Provider::Trait
 		DataAccess::GetChildren(self, view_identifier, element_handle).await
 	}
 
+	/// Returns the tree item for a view element.
 	async fn GetTreeItem(
 		&self,
 
@@ -75,6 +80,7 @@ impl TreeView::Provider::Trait
 		DataAccess::GetTreeItem(self, view_identifier, element_handle).await
 	}
 
+	/// Sets or clears the message shown for a view.
 	async fn SetTreeViewMessage(
 		&self,
 
@@ -85,6 +91,7 @@ impl TreeView::Provider::Trait
 		UIState::SetTreeViewMessage(self, view_identifier, message).await
 	}
 
+	/// Sets a view's title and description.
 	async fn SetTreeViewTitle(
 		&self,
 
@@ -98,6 +105,7 @@ impl TreeView::Provider::Trait
 			.await
 	}
 
+	/// Sets or clears a view's badge.
 	async fn SetTreeViewBadge(
 		&self,
 
@@ -108,6 +116,7 @@ impl TreeView::Provider::Trait
 		UIState::SetTreeViewBadge(self, view_identifier, badge).await
 	}
 
+	/// Records that a tree node was expanded or collapsed.
 	async fn OnTreeNodeExpanded(
 		&self,
 
@@ -126,6 +135,7 @@ impl TreeView::Provider::Trait
 		.await
 	}
 
+	/// Records a change of selected tree nodes.
 	async fn OnTreeSelectionChanged(
 		&self,
 
@@ -137,6 +147,7 @@ impl TreeView::Provider::Trait
 			.await
 	}
 
+	/// Persists and returns the view's current state.
 	async fn PersistTreeViewState(
 		&self,
 
@@ -145,6 +156,7 @@ impl TreeView::Provider::Trait
 		StatePersistence::PersistTreeViewState(self, view_identifier).await
 	}
 
+	/// Restores a view's state from `state_value`.
 	async fn RestoreTreeViewState(
 		&self,
 
@@ -160,6 +172,7 @@ impl TreeView::Provider::Trait
 		.await
 	}
 
+	/// Reveals a tree item in the UI.
 	async fn RevealTreeItem(
 		&self,
 
@@ -173,6 +186,7 @@ impl TreeView::Provider::Trait
 			.await
 	}
 
+	/// Refreshes a view, optionally for specific items.
 	async fn RefreshTreeView(
 		&self,
 

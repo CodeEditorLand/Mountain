@@ -1,18 +1,29 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentLinks
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentLinks: provides document links for a document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides document links by invoking the matching `DocumentLink` provider in
-//! its owning sidecar with `[handle, tagged URI]`.
+//! - `Fn(<Environment>, <DocumentURI>) -> Result<Option<Value>, Common::Enum>`:
+//!   finds the matching `DocumentLink` provider and invokes `InvokeProvider::Fn`
+//!   with `[handle, tagged URI]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the reply; the sidecar JSON value is returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides document links for the document through the matching
+/// `DocumentLink` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

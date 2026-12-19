@@ -1,16 +1,22 @@
-//! # Mountain::Environment::OutputProvider::ChannelVisibility
+//! # Mountain::Environment::OutputProvider::ChannelVisibility: output channel visibility
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output channel visibility: `RevealChannel`/`CloseChannel` flip `IsVisible`
-//! and emit `OutputReveal` only after dropping the `OutputChannels` guard
-//! (close reuses the reveal event with `visible: false`); re-entrancy tests
-//! included.
+//! - `RevealChannel(<Env>, <ChannelId>, <PreserveFocus>) -> Result<(), Common::Enum>`:
+//!   sets `IsVisible = true` and emits `OutputReveal` with `preserveFocus`.
+//! - `CloseChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: sets
+//!   `IsVisible = false` and emits `OutputReveal` with `preserveFocus: true`
+//!   and `visible: false`.
+//! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
+//!   the payload is returned out of `update` and emitted after it; the
+//!   re-entrancy tests cover both paths).
+//! - Refuses an unknown channel by logging and returning `Ok(())`; emit
+//!   failures map to `UserInterfaceInteraction` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown channel: logged and `Ok(())`; emit failures:
-//!   `UserInterfaceInteraction`.
+//! - Close reuses `OutputReveal`; there is no dedicated hide event.
+//! - Close keeps the channel and its buffered lines in state.
 
 use std::sync::Arc;
 
@@ -138,10 +144,11 @@ where
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.IsVisible = false;
 
-			// Re-use OutputReveal with `PreserveFocus: false` to push
-			// the updated visibility state - SkyEvent doesn't yet have
-			// a dedicated Hide variant; the renderer's reveal handler
-			// is idempotent and reads the latest IsVisible from state.
+			// Re-use OutputReveal with `preserveFocus: true` and
+			// `visible: false` to push the updated visibility state -
+			// SkyEvent has no dedicated Hide variant; the renderer's
+			// reveal handler is idempotent and reads the latest IsVisible
+			// from state.
 			json!({
 				"channel": ChannelIdentifier,
 				"preserveFocus": true,
@@ -183,6 +190,8 @@ mod Test {
 	/// is what turns the hang into a failure instead of a stuck suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Builds a one-entry channel map whose `"build"` channel starts with
+	/// `Visible`.
 	fn ChannelState(Visible:bool) -> ChannelsState {
 		let Channels = std::sync::Arc::new(BBTreeMap::new());
 

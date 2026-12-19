@@ -1,17 +1,34 @@
-//! # Mountain::Environment::SearchProvider
+//! # Mountain::Environment::SearchProvider: `Search::Trait` over `grep-searcher`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Search::Trait` for `MountainEnvironment` built on `grep-searcher`:
-//! compiles the pattern (plain text escaped; case/word/multiline flags), walks
-//! files in parallel via `WalkBuilder` respecting `.gitignore`/`.ignore`,
-//! searches each file with a sink and aggregates `FileMatch` results
-//! (`resource`, 1-based `lineNumber`, `preview` capped at 512 bytes,
-//! `columns` char ranges).
+//! - `TextSearch(<Query>, <Options>) -> Result<Value, Common::Enum>`: compiles
+//!   the pattern (plain text escaped unless `isRegExp`; case/word/multiline
+//!   flags), walks workspace folders in parallel via `WalkBuilder`
+//!   (`.gitignore`/`.ignore` aware), searches each file with a sink, and
+//!   returns `FileMatch` objects (`resource`, 1-based `lineNumber`, `preview`
+//!   capped at 512 bytes, `columns` as 0-based character ranges).
+//! - `MUST` honour cancellation flags from `Feature::SearchCancellationFlags`,
+//!   include/exclude globs, hidden files, symlinks, context lines, max file
+//!   size, timeout, `max_results`, `offset` and progressive
+//!   `sky://search/progress` batches keyed by `clientId` (mechanism: walker
+//!   predicate and `PerFileSink`).
+//! - Refuses an invalid regex with `InvalidArgument` and propagates query
+//!   deserialisation errors (mechanism: `Result`); unreadable files are logged
+//!   and skipped; non-UTF-8 bytes are converted lossily.
+//! - `MUST` return `Ok(json!([]))` when no workspace folder is open.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid regex: error; unreadable files and non-UTF-8 content are skipped.
+//! - Regex capture groups are not extracted.
+//! - Options that fail to deserialise fall back to `TextSearchOptions::default`;
+//!   only the query is required.
+//! - Invalid include/exclude globs are silently dropped.
+//! - The walk stops once `max_results + offset` files matched in walk order,
+//!   before sorting by resource; a workspace with more matches may drop files
+//!   that would sort onto the requested page.
+//! - Progressive progress events are emitted only when `clientId` is present
+//!   and non-empty.
 
 use std::{
 	io,
@@ -47,54 +64,43 @@ use crate::dev_log;
 // caller's `clientId`).
 
 /// Mirrors VS Code's `ITextSearchQuery` shape (`vs/workbench/services/
-/// search/common/search.ts`). The workbench's Search view serialises
-/// the user's input into this struct and the ProxyChannel sends it as
-/// slot 0 of the `search:textSearch` call.
-///
-/// - `pattern`: the user's typed query
-/// - `isRegExp` (default `false`): when `false`, the pattern is
-///   `regex::escape`'d before compilation so a literal search for `obj.method(`
-///   doesn't blow up the regex parser.
-/// - `isCaseSensitive` (default `false`): controls the regex's case-insensitive
-///   flag.
-/// - `isWordMatch` (default `false`): wraps the pattern in `\b...\b` via
-///   `RegexMatcherBuilder::word(true)`.
-/// - `isMultiline` (default `false`): toggles `.` matching `\n`.
+/// search/common/search.ts`); sent as slot 0 of the `search:textSearch` call.
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 struct TextSearchQuery {
+	/// The user's typed query.
 	pattern:String,
 
+	/// `isCaseSensitive` (default `false`); sets the regex's case-insensitive
+	/// flag to its inverse.
 	#[serde(default)]
 	is_case_sensitive:Option<bool>,
 
+	/// `isWordMatch` (default `false`); wraps the pattern in word boundaries
+	/// via `RegexMatcherBuilder::word(true)`.
 	#[serde(default)]
 	is_word_match:Option<bool>,
 
+	/// `isRegExp` (default `false`); when `false`, the pattern is
+	/// `regex::escape`'d before compilation.
 	#[serde(default)]
 	is_reg_exp:Option<bool>,
 
+	/// `isMultiline` (default `false`); toggles `.` matching `\n`.
 	#[serde(default)]
 	is_multiline:Option<bool>,
 }
 
-/// Deserialize a JSON field that VS Code sends as either a single glob
-/// string (`"**/*.ts"`) or an array of strings (`["**/*.ts"]`). Returns
-/// `None` when the field is absent or null.
+/// Deserialises a JSON field sent as either a single glob string (`"**/*.ts"`)
+/// or an array of strings (`["**/*.ts"]`).
 ///
-/// ## Parameters
+/// Returns `None` when the field is absent, null, empty, or an empty array;
+/// non-string array entries are dropped.
 ///
-/// * `Deserializer` - A Serde deserializer providing the input data.
+/// # Errors
 ///
-/// ## Returns
-///
-/// * `Ok(Some(Vec<String>))` - One or more non-empty glob patterns.
-/// * `Ok(None)` - The field was absent, null, or an empty string/array.
-///
-/// ## Errors
-///
-/// Returns a deserialization error if the value is present but is neither
-/// a string nor an array of strings.
+/// Returns a deserialisation error when the value is present but is neither
+/// a string nor an array.
 fn DeGlobList<'de, D>(Deserializer:D) -> Result<Option<Vec<String>>, D::Error>
 where
 	D: serde::Deserializer<'de>, {
@@ -204,14 +210,19 @@ struct TextSearchOptions {
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct ColumnRange {
+	/// 0-based UTF-8 character offset where the match starts.
 	start:u64,
 
+	/// 0-based UTF-8 character offset where the match ends.
 	end:u64,
 }
 
+/// One matching line with its preview, line number, column ranges and
+/// optional context lines.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct TextMatch {
+	/// Matching line text, trimmed of its newline and capped at 512 bytes.
 	preview:String,
 
 	/// 1-based line number (grep-searcher emits 1-based when
@@ -236,20 +247,24 @@ struct TextMatch {
 	context_after:Vec<String>,
 }
 
+/// All matches for one file, keyed by its `file://` URI.
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct FileMatch {
-	// URI
+	/// URI of the matched file.
 	resource:String,
 
+	/// Matches found in the file.
 	matches:Vec<TextMatch>,
 }
 
-// This Sink is designed to be created for each file. It holds a reference to
-// the central results vector and the path of the file it's searching.
+/// Per-file `Sink` that accumulates matches in `own` and merges them into the
+/// shared results once in `finish`.
 struct PerFileSink {
+	/// Path of the file being searched.
 	path:PathBuf,
 
+	/// Shared result list all per-file sinks merge into.
 	results:Arc<Mutex<Vec<FileMatch>>>,
 
 	/// Cloned per-thread so the sink can re-run the matcher against the
@@ -280,6 +295,8 @@ struct PerFileSink {
 impl Sink for PerFileSink {
 	type Error = io::Error;
 
+	/// Records one matching line with its preview, line number and column
+	/// ranges, and resets the trailing-context budget.
 	fn matched(
 		&mut self,
 
@@ -301,7 +318,7 @@ impl Sink for PerFileSink {
 
 		let LineBytes = &RawLine[..TrimmedLen];
 
-		// Cap preview length at 512 chars - super-long minified lines
+		// Cap preview length at 512 bytes - super-long minified lines
 		// would otherwise force the renderer to layout massive rows
 		// AND make the byte→char map below grow proportionally.
 		const PreviewByteCap:usize = 512;
@@ -508,6 +525,13 @@ impl Sink for PerFileSink {
 
 #[async_trait]
 impl Search::Trait for MountainEnvironment {
+	/// Runs a text search over the open workspace folders and returns the
+	/// matching files as a JSON array of `FileMatch` objects.
+	///
+	/// # Errors
+	///
+	/// Returns `InvalidArgument` when the pattern fails to compile, and
+	/// propagates query deserialisation errors.
 	async fn TextSearch(
 		&self,
 

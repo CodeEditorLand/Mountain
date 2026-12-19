@@ -139,6 +139,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideDefinition(self, DocumentURI, Position).await
 	}
 
+	/// Computes whole-document formatting edits.
 	async fn ProvideDocumentFormattingEdits(
 		&self,
 
@@ -154,6 +155,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Computes document highlights at a position.
 	async fn ProvideDocumentHighlights(
 		&self,
 
@@ -165,6 +167,7 @@ impl Registry::Trait for MountainEnvironment {
 			.await
 	}
 
+	/// Computes document links for a document.
 	async fn ProvideDocumentLinks(
 		&self,
 
@@ -173,6 +176,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideDocumentLinks(self, DocumentURI).await
 	}
 
+	/// Computes range formatting edits.
 	async fn ProvideDocumentRangeFormattingEdits(
 		&self,
 
@@ -191,6 +195,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Computes hover information at a position.
 	async fn ProvideHover(
 		&self,
 
@@ -201,6 +206,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideHover(self, DocumentURI, Position).await
 	}
 
+	/// Finds reference locations for a position.
 	async fn ProvideReferences(
 		&self,
 
@@ -219,6 +225,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Checks whether a rename is valid at a position.
 	async fn PrepareRename(
 		&self,
 
@@ -229,6 +236,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::PrepareRename(self, DocumentURI, Position).await
 	}
 
+	/// Computes workspace edits for renaming a symbol.
 	async fn ProvideRenameEdits(
 		&self,
 
@@ -242,6 +250,7 @@ impl Registry::Trait for MountainEnvironment {
 			.await
 	}
 
+	/// Lists document symbols (outline).
 	async fn ProvideDocumentSymbols(
 		&self,
 
@@ -250,6 +259,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideDocumentSymbols(self, DocumentURI).await
 	}
 
+	/// Searches workspace symbols by query.
 	async fn ProvideWorkSpaceSymbols(
 		&self,
 
@@ -258,6 +268,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideWorkSpaceSymbols(self, Query).await
 	}
 
+	/// Computes signature help at a position.
 	async fn ProvideSignatureHelp(
 		&self,
 
@@ -276,6 +287,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Computes folding ranges for a document.
 	async fn ProvideFoldingRanges(
 		&self,
 
@@ -284,6 +296,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideFoldingRanges(self, DocumentURI).await
 	}
 
+	/// Computes selection ranges for positions.
 	async fn ProvideSelectionRanges(
 		&self,
 
@@ -295,6 +308,7 @@ impl Registry::Trait for MountainEnvironment {
 			.await
 	}
 
+	/// Computes full-document semantic tokens.
 	async fn ProvideSemanticTokensFull(
 		&self,
 
@@ -303,6 +317,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideSemanticTokensFull(self, DocumentURI).await
 	}
 
+	/// Computes inlay hints for a range.
 	async fn ProvideInlayHints(
 		&self,
 
@@ -313,6 +328,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideInlayHints(self, DocumentURI, Range).await
 	}
 
+	/// Establishes the call hierarchy root at a position.
 	async fn PrepareCallHierarchy(
 		&self,
 
@@ -323,6 +339,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::PrepareCallHierarchy(self, DocumentURI, Position).await
 	}
 
+	/// Establishes the type hierarchy root at a position.
 	async fn PrepareTypeHierarchy(
 		&self,
 
@@ -333,6 +350,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::PrepareTypeHierarchy(self, DocumentURI, Position).await
 	}
 
+	/// Lists supertypes for a type hierarchy item.
 	async fn ProvideTypeHierarchySupertypes(
 		&self,
 
@@ -341,6 +359,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideTypeHierarchySupertypes(self, ItemDTO).await
 	}
 
+	/// Lists subtypes for a type hierarchy item.
 	async fn ProvideTypeHierarchySubtypes(
 		&self,
 
@@ -349,6 +368,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideTypeHierarchySubtypes(self, ItemDTO).await
 	}
 
+	/// Lists incoming calls for a call hierarchy item.
 	async fn ProvideCallHierarchyIncomingCalls(
 		&self,
 
@@ -357,6 +377,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideCallHierarchyIncomingCalls(self, ItemDTO).await
 	}
 
+	/// Lists outgoing calls for a call hierarchy item.
 	async fn ProvideCallHierarchyOutgoingCalls(
 		&self,
 
@@ -365,6 +386,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideCallHierarchyOutgoingCalls(self, ItemDTO).await
 	}
 
+	/// Computes linked editing ranges at a position.
 	async fn ProvideLinkedEditingRanges(
 		&self,
 
@@ -376,6 +398,7 @@ impl Registry::Trait for MountainEnvironment {
 			.await
 	}
 
+	/// Computes file decoration for a resource URI.
 	async fn ProvideFileDecoration(
 		&self,
 
@@ -384,6 +407,7 @@ impl Registry::Trait for MountainEnvironment {
 		FeatureMethods::ProvideFileDecoration(self, ResourceURI).await
 	}
 
+	/// Computes inline completion items at a position.
 	async fn ProvideInlineCompletionItems(
 		&self,
 
@@ -402,6 +426,7 @@ impl Registry::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Computes on-type formatting edits.
 	async fn ProvideOnTypeFormattingEdits(
 		&self,
 

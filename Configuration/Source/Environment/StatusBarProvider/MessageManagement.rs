@@ -1,18 +1,26 @@
-//! # StatusBarProvider::MessageManagement: temporary status-bar messages
+//! # Mountain::Environment::StatusBarProvider::MessageManagement: temporary status-bar messages
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two operations behind the temporary-message surface: set one, dispose
-//! one. Each emits its own Sky event, so the renderer reacts to the same call
-//! that changed the state.
+//! - `Set::Fn(<Env>, <MessageId>, <Text>) -> Result<(), Common::Enum>` emits
+//!   `StatusBarSetMessage` with `{ id, text }`.
+//! - `Dispose::Fn(<Env>, <MessageId>) -> Result<(), Common::Enum>` emits
+//!   `StatusBarDisposeMessage` with `{ id }`.
+//! - `MUST` emit through the Tauri handle; emit failures map to
+//!   `UserInterfaceInteraction` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A state change without an event: both operations emit before returning.
+//! - Stateless: nothing is retained in `ApplicationState`; the renderer owns
+//!   the visible message.
+//! - Nothing at this level: declaration file; `Set` and `Dispose` own the two
+//!   operations.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// Retires a temporary status-bar message.
 pub mod Dispose;
 
+/// Shows a temporary status-bar message.
 pub mod Set;

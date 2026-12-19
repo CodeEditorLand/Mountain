@@ -1,15 +1,24 @@
-//! # Mountain::Environment::LanguageFeatureProvider::ProviderLookup
+//! # Mountain::Environment::LanguageFeatureProvider::ProviderLookup: provider lookup and selector matching
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provider lookup and matching: `GetMatchingProvider` scans
-//! `LanguageProviders` for the feature type, derives the language id from
-//! `OpenDocuments` or the URI extension, and matches selector shapes
-//! (canonical array, `{language: [...]}`, `*`, plain string).
+//! - `GetMatchingProvider(<Environment>, <DocumentURI>, <FeatureType>) -> Result<Option<ProviderRegistrationDTO>, Common::Enum>`:
+//!   clones the registered providers, derives the language id from
+//!   `OpenDocuments` (falling back to the URI extension, then `plaintext`),
+//!   and returns the first provider of `<FeatureType>` whose selector accepts
+//!   that language.
+//! - `MUST` accept the selector shapes canonical array, `{ "language": ... }`
+//!   object and plain string, treating `*` as a wildcard (mechanism: `match`
+//!   over the parsed JSON).
+//! - Refuses a missing provider without an error: logs a warning and returns
+//!   `Ok(None)` (mechanism: `Ok(None)` return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider: logged as a warning and `Ok(None)`.
+//! - No failure path exists in the body: the `Result` is always `Ok`.
+//! - Selector matching reads only the `language` key; other selector fields
+//!   are ignored.
+//! - Registration order wins; the most specific selector is not preferred.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use url::Url;
@@ -19,6 +28,13 @@ use crate::{
 	dev_log,
 };
 
+/// Returns the first registered provider of `feature_type` whose selector
+/// accepts the document's language.
+///
+/// The language id is read from `OpenDocuments` when the document is open,
+/// otherwise inferred from the URI extension, defaulting to `plaintext`.
+/// Returns `Ok(None)` when no provider matches; the function has no error
+/// path today.
 pub(super) async fn GetMatchingProvider(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

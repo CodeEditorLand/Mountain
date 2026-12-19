@@ -1,34 +1,35 @@
-//! # Mountain::Environment::ProviderTraitImplMacro
+//! # Mountain::Environment::ProviderTraitImplMacro: `impl_provider!` macro
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declarative macro `impl_provider!` generating
-//! `Requires<dyn T>Require` for `MountainEnvironment` by cloning self into an
-//! `Arc`, removing the boilerplate of 25+ identical provider impls with zero
-//! runtime overhead.
+//! - `impl_provider!(<TraitPath>)`: implements
+//!   `Requires::Trait<dyn <TraitPath>> for MountainEnvironment`, with
+//!   `Require(&self) -> Arc<dyn <TraitPath>>` returning `Arc::new(self.clone())`.
+//! - Refuses a trait `MountainEnvironment` does not implement: the generated
+//!   impl block fails to compile (mechanism: compiler error at the expansion).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A trait `MountainEnvironment` does not implement: the compiler reports the
-//!   error on the generated impl block.
+//! - Each `Require` call allocates a fresh `Arc` from a clone of the
+//!   environment; no handle is cached.
+//! - The expansion names `Requires::Trait`, `MountainEnvironment` and `Arc`
+//!   unqualified, so the call site must have them in scope.
 
-/// Macro that generates `Requires<dyn T>` trait implementations for
-/// `MountainEnvironment`.
+/// Implements `Requires::Trait<dyn $trait_name>` for `MountainEnvironment`.
 ///
-/// # Arguments
+/// `$trait_name` is the canonical leaf path of the trait, without `dyn`.
+/// The generated `Require` clones the environment into a new `Arc`.
 ///
-/// * `$trait_name` - The canonical leaf path of the trait (without `dyn`).
+/// # Examples
 ///
-/// # Example
-///
-/// ```rust,ignore
+/// ```text
 /// impl_provider!(Command::Executor::Trait);
 /// ```
 ///
-/// Expands to:
+/// expands to:
 ///
-/// ```rust,ignore
-/// impl Requires<dyn Command::Executor::Trait> for MountainEnvironment {
+/// ```text
+/// impl Requires::Trait<dyn Command::Executor::Trait> for MountainEnvironment {
 ///     fn Require(&self) -> Arc<dyn Command::Executor::Trait> {
 ///         Arc::new(self.clone())
 ///     }

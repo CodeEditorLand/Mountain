@@ -1,15 +1,24 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentFormattingEdits
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDocumentFormattingEdits: provides whole-document formatting edits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides whole-document formatting edits by invoking the matching
-//! `DocumentFormatting` provider with `[handle, tagged URI, options]` and
-//! deserialising the reply into `Vec<TextEdit::Struct>`.
+//! - `Fn(<Environment>, <DocumentURI>, <Options>) ->
+//!   Result<Option<Vec<TextEdit::Struct>>, Common::Enum>`: finds the matching
+//!   `DocumentFormatting` provider and invokes `InvokeProvider::Fn` with
+//!   `[handle, tagged URI, options]`, then deserialises a non-null reply into
+//!   `Vec<TextEdit::Struct>`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` and `Value::is_null`).
+//! - Refuses a reply that does not deserialise into `Vec<TextEdit::Struct>`
+//!   with `Common::Enum::SerializationError` (mechanism:
+//!   `serde_json::from_value` `Result` mapped with `map_err`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: `Ok(None)`; deserialisation
-//!   failures: `Common::Enum::SerializationError`.
+//! - Does not validate options or edits beyond deserialisation into
+//!   `Vec<TextEdit::Struct>`.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
 	Error::Common,
@@ -18,6 +27,14 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides whole-document formatting edits through the matching
+/// `DocumentFormatting` provider.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::SerializationError` when a non-null reply does not
+/// deserialise into `Vec<TextEdit::Struct>`; propagates provider-lookup and
+/// forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

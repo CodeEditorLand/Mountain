@@ -1,24 +1,30 @@
-//! # Mountain::Environment::SynchronizationProvider
+//! # Mountain::Environment::SynchronizationProvider: local user-data snapshot sync
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Local `Synchronization::Trait` for `MountainEnvironment`: `PushUserData`
-//! writes the user-data snapshot to `~/.fcd/sync/userdata.json` through a
-//! temp file and rename, wrapped in an envelope carrying the push time;
-//! `PullUserData` reads the last snapshot, answering `null` when nothing has
-//! been pushed yet.
+//! - `PushUserData(<UserData>) -> Result<(), Common::Enum>`: requires a JSON
+//!   object, writes `{ data, updatedAt }` to
+//!   `<FiddeeRoot>/sync/userdata.json`, and stages through `userdata.json.tmp`
+//!   before renaming over the target.
+//! - `PullUserData() -> Result<Value, Common::Enum>`: reads the envelope and
+//!   returns its `data` field; returns `Ok(Value::Null)` when the file does not
+//!   exist.
+//! - `MUST` write the snapshot atomically via a staging file and rename
+//!   (mechanism: `tokio::fs::rename`).
+//! - Refuses a non-object payload, an unreadable sync file, invalid JSON or a
+//!   missing `data` field with `Common::Enum::IPCError` naming the path
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Settings Sync used to warn and discard every push, so turning sync on
-//! reported success while nothing was kept and a pull always answered null.
-//! A local snapshot makes the contract honest: what was pushed is what a
-//! later pull returns, on this machine.
+//! - Local machine only; no remote sync.
+//! - `PushUserData` stores the payload with no size limit and no validation
+//!   beyond `is_object()`.
+//! - `PullUserData` does not inspect `updatedAt`.
+//! - A staging file left behind by a failed rename is not cleaned up.
 //!
-//! ## What it refuses
-//!
-//! - A snapshot that is not a JSON object or an unreadable sync file: an
-//!   `IPCError` naming the path, never a silently discarded push.
+//! Because: Settings Sync needs a durable local snapshot so a push is not
+//! discarded and a later pull returns what was pushed.
 
 use std::path::PathBuf;
 
@@ -38,6 +44,12 @@ fn SnapshotPath() -> PathBuf {
 
 #[async_trait]
 impl Synchronization::Trait for MountainEnvironment {
+	/// Writes the user-data snapshot to the local sync file.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when `UserData` is not an object, or when the sync
+	/// directory, staging write or rename fails.
 	async fn PushUserData(&self, UserData:Value) -> Result<(), Common::Enum> {
 		if !UserData.is_object() {
 			return Err(Common::Enum::IPCError {
@@ -110,6 +122,13 @@ impl Synchronization::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Reads the last pushed user-data snapshot, or `Value::Null` when none
+	/// exists.
+	///
+	/// # Errors
+	///
+	/// Returns `IPCError` when the sync file is unreadable, is not JSON, or has
+	/// no `data` field.
 	async fn PullUserData(&self) -> Result<Value, Common::Enum> {
 		let Target = SnapshotPath();
 

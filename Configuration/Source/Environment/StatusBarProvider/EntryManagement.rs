@@ -1,15 +1,21 @@
-//! # Mountain::Environment::StatusBarProvider::EntryManagement
+//! # Mountain::Environment::StatusBarProvider::EntryManagement: status-bar entry creation and disposal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Status-bar entry creation and disposal for `MountainEnvironment`:
-//! `SetStatusBarEntryImpl` inserts into `ActiveStatusBarItems` and emits
-//! `StatusBarSetEntry`, `DisposeStatusBarEntryImpl` removes and emits
-//! `StatusBarDisposeEntry`.
+//! - `SetStatusBarEntryImpl(<Env>, <Entry>) -> Result<(), Common::Enum>`:
+//!   inserts `Entry` into `ActiveStatusBarItems` keyed by `EntryIdentifier`
+//!   and emits `StatusBarSetEntry` with the wire payload.
+//! - `DisposeStatusBarEntryImpl(<Env>, <EntryId>) -> Result<(), Common::Enum>`:
+//!   removes the entry and emits `StatusBarDisposeEntry`.
+//! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
+//! - `SetStatusBarEntryImpl` emits even when it overwrites an existing entry;
+//!   create and update are not distinguished.
+//! - `DisposeStatusBarEntryImpl` ignores the removal result and emits even for
+//!   an unknown entry.
 
 use Common::{Error::Common, IPC::SkyEvent, StatusBar::DTO::Struct};
 use serde_json::json;
@@ -18,7 +24,11 @@ use tauri::Emitter;
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-/// Entry management operations implementation for MountainEnvironment
+/// Inserts or updates a status bar entry and emits `StatusBarSetEntry`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 pub(super) async fn SetStatusBarEntryImpl(
 	env:&MountainEnvironment,
 
@@ -59,7 +69,11 @@ pub(super) async fn SetStatusBarEntryImpl(
 		})
 }
 
-/// Removes a status bar item from the UI.
+/// Removes a status bar entry and emits `StatusBarDisposeEntry`.
+///
+/// # Errors
+///
+/// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 pub(super) async fn DisposeStatusBarEntryImpl(
 	env:&MountainEnvironment,
 

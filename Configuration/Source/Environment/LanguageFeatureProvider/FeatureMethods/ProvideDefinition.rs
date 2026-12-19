@@ -1,15 +1,24 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDefinition
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideDefinition: provides definition locations at a position
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides definition locations for a document position by invoking the
-//! matching `Definition` provider with `[handle, tagged URI, position]` and
-//! deserialising the reply into `Vec<Location::Struct>`.
+//! - `Fn(<Environment>, <DocumentURI>, <Position>) ->
+//!   Result<Option<Vec<Location::Struct>>, Common::Enum>`: finds the matching
+//!   `Definition` provider and invokes `InvokeProvider::Fn` with `[handle,
+//!   tagged URI, position]`, then deserialises a non-null reply into
+//!   `Vec<Location::Struct>`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` and `Value::is_null`).
+//! - Refuses a reply that does not deserialise into `Vec<Location::Struct>`
+//!   with `Common::Enum::SerializationError` (mechanism:
+//!   `serde_json::from_value` `Result` mapped with `map_err`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: `Ok(None)`; deserialisation
-//!   failures: `Common::Enum::SerializationError`.
+//! - Does not validate locations beyond deserialisation into
+//!   `Vec<Location::Struct>`.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
 	Error::Common,
@@ -18,6 +27,14 @@ use Common::{
 use serde_json::json;
 use url::Url;
 
+/// Resolves definition locations for the given position through the matching
+/// `Definition` provider.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::SerializationError` when a non-null reply does not
+/// deserialise into `Vec<Location::Struct>`; propagates provider-lookup and
+/// forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

@@ -1,19 +1,31 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeActions
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::ProvideCodeActions: provides code actions for a range or selection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides code actions for a document range by invoking the matching
-//! `CodeAction` provider in its owning sidecar with `[handle, tagged URI, range
-//! or selection, context]`.
+//! - `Fn(<Environment>, <DocumentURI>, <RangeOrSelection>, <Context>) ->
+//!   Result<Option<Value>, Common::Enum>`: finds the matching `CodeAction`
+//!   provider and invokes `InvokeProvider::Fn` with `[handle, tagged URI, range
+//!   or selection, context]`.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not validate the range, context or reply; values are forwarded and
+//!   returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};
 use serde_json::{Value, json};
 use url::Url;
 
+/// Provides code actions for the given range or selection through the matching
+/// `CodeAction` provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

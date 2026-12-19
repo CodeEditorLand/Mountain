@@ -1,14 +1,20 @@
-//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareRename
+//! # Mountain::Environment::LanguageFeatureProvider::FeatureMethods::PrepareRename: prepares a rename at a position
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Prepares a rename at a document position (range + placeholder check) by
-//! invoking the matching `Rename` provider in its owning sidecar with `[handle,
-//! tagged URI, position]`.
+//! - `Fn(<Environment>, <DocumentURI>, <Position>) -> Result<Option<Value>,
+//!   Common::Enum>`: finds the matching `Rename` provider and invokes it via
+//!   `InvokeProvider::Fn` with `[handle, tagged URI, position]` to obtain its
+//!   prepare-rename reply.
+//! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
+//!   (mechanism: `match` on `Option` and `Value::is_null`).
+//! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No matching provider or a null response: returns `Ok(None)`.
+//! - Does not check the placeholder range or renameability itself; the reply is
+//!   returned as-is.
+//! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{
 	Error::Common,
@@ -17,6 +23,12 @@ use Common::{
 use serde_json::{Value, json};
 use url::Url;
 
+/// Prepares a rename at the given position by invoking the matching `Rename`
+/// provider.
+///
+/// # Errors
+///
+/// Propagates provider-lookup and forward failures as `Common::Enum`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
