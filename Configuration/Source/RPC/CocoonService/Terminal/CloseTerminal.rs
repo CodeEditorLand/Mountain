@@ -28,7 +28,7 @@ pub async fn Fn(
 		TerminalIdentifier
 	);
 
-	match Service.environment.DisposeTerminal(TerminalIdentifier).await {
+	match Service.Environment.DisposeTerminal(TerminalIdentifier).await {
 		Ok(()) => Ok(Response::new(Empty {})),
 
 		Err(Error) => {

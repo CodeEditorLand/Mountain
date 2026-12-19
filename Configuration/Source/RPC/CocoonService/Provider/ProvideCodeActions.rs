@@ -46,7 +46,7 @@ pub async fn Fn(
 	let ContextDTO = json!({ "diagnostics": [], "only": null });
 
 	let Forward =
-		Service.environment.ProvideCodeActions(DocumentURI, Range, ContextDTO);
+		Service.Environment.ProvideCodeActions(DocumentURI, Range, ContextDTO);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideCodeActions", Forward).await,

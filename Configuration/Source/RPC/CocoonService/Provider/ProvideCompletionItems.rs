@@ -59,7 +59,7 @@ pub async fn Fn(
 		TriggerKind:CompletionContext::TriggerKind::Enum::Invoke,
 	};
 
-	let Forward = Service.environment.ProvideCompletions(
+	let Forward = Service.Environment.ProvideCompletions(
 		DocumentURI,
 		PositionDTO_,
 		ContextDTO,

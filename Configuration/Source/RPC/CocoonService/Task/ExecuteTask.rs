@@ -22,7 +22,7 @@ pub async fn Fn(
 	Request:ExecuteTaskRequest,
 ) -> Result<Response<ExecuteTaskResponse>, Status> {
 	// Allocate a stable run-ID from the execution registry.
-	let TaskID = Service.environment.ApplicationState.Feature.Tasks.NextID();
+	let TaskID = Service.Environment.ApplicationState.Feature.Tasks.NextID();
 
 	dev_log!(
 		"task",
@@ -61,7 +61,7 @@ pub async fn Fn(
 		.Insert(TaskID, Definition.clone());
 
 	// Notify Sky to start the task in the workbench.
-	match Service.environment.ApplicationHandle.emit(
+	match Service.Environment.ApplicationHandle.emit(
 		"sky://task/execute",
 		json!({
 			"definition": Definition,

@@ -40,7 +40,7 @@ pub async fn Fn(
 		"StartLineNumber": R.and_then(|R| R.start.as_ref()).map(|P| P.line).unwrap_or(0),
 	});
 
-	let Forward = Service.environment.ProvideInlayHints(DocumentURI, Range);
+	let Forward = Service.Environment.ProvideInlayHints(DocumentURI, Range);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideInlayHints", Forward)

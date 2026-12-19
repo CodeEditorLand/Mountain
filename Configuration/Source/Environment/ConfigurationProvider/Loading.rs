@@ -343,9 +343,9 @@ pub(super) fn CollectDefaultConfigurations(
 				}
 			));
 
-			for (DottedKey, schema) in properties {
+			for (DottedKey, Schema) in properties {
 				let default =
-					M!(Let_Some(M!(schema |> Key("default")), default, {
+					M!(Let_Some(M!(Schema |> Key("default")), default, {
 						continue;
 					}));
 

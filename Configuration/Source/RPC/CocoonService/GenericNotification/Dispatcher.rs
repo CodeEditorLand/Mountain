@@ -119,7 +119,7 @@ pub async fn Fn(
 	// openExternal, language configuration) ----
 	match SkyEmitHandlers.get(Method) {
 		Some(Handler) => {
-			Handler(Params, &Service.environment);
+			Handler(Params, &Service.Environment);
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -130,11 +130,11 @@ pub async fn Fn(
 	match Method {
 		// ---- Commands ----
 		Store::Vocabulary::Mechanism::Register_Command => {
-			Commands::RegisterCommand::Fn(Params, &Service.environment).await;
+			Commands::RegisterCommand::Fn(Params, &Service.Environment).await;
 		},
 
 		"unregisterCommand" => {
-			Commands::UnregisterCommand::Fn(Params, &Service.environment).await;
+			Commands::UnregisterCommand::Fn(Params, &Service.Environment).await;
 		},
 
 		// ---- Secrets (fire-and-forget variants) ----
@@ -149,7 +149,7 @@ pub async fn Fn(
 			let Value = M!(Params |> Key("value") |> Texted |> Or("") |> Genic);
 
 			let _ =
-				Service.environment.StoreSecret(ExtensionID, Key, Value).await;
+				Service.Environment.StoreSecret(ExtensionID, Key, Value).await;
 		},
 
 		"deleteSecret" => {
@@ -160,7 +160,7 @@ pub async fn Fn(
 
 			let Key = M!(Params |> Key("key") |> Texted |> Or("") |> Genic);
 
-			let _ = Service.environment.DeleteSecret(ExtensionID, Key).await;
+			let _ = Service.Environment.DeleteSecret(ExtensionID, Key).await;
 		},
 
 		// ---- File system (fire-and-forget write) ----

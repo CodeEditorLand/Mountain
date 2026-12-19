@@ -29,7 +29,7 @@ pub async fn Fn(
 		Request.query
 	);
 
-	let Forward = Service.environment.ProvideWorkSpaceSymbols(Request.query);
+	let Forward = Service.Environment.ProvideWorkSpaceSymbols(Request.query);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideWorkSpaceSymbols", Forward)

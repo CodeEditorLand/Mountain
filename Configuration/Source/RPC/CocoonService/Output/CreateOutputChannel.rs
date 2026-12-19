@@ -34,7 +34,7 @@ pub async fn Fn(
 	// Sky's InstallEditorAndOutput.ts destructures { id, name }.
 	// The old `{ channel }` key made both fields undefined, keying the
 	// output channel on the string "undefined" in Sky's map.
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://output/create",
 		json!({ "id": Request.name, "name": Request.name }),
 	);

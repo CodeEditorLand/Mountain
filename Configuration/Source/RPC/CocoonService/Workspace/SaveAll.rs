@@ -26,7 +26,7 @@ pub async fn Fn(
 		Request.include_untitled
 	);
 
-	match Service.environment.ApplicationHandle.emit(
+	match Service.Environment.ApplicationHandle.emit(
 		"sky://editor/saveAll",
 		json!({ "includeUntitled": Request.include_untitled }),
 	) {

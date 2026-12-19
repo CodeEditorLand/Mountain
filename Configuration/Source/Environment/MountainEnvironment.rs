@@ -597,14 +597,14 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 				match &extension_dto.ActivationEvents {
 					Some(activation_events) => {
-						let events:Vec<Value> = activation_events
+						let Events:Vec<Value> = activation_events
 							.iter()
 							.map(|e| Value::String(e.clone()))
 							.collect();
 
 						extension_value.insert(
 							"ActivationEvents".to_string(),
-							Value::Array(events),
+							Value::Array(Events),
 						);
 					},
 

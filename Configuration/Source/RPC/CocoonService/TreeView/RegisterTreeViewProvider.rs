@@ -59,7 +59,7 @@ pub async fn Fn(
 		.RegisterProvider(Handle, DTO);
 
 	EnqueueTreeViewEmit::Fn(
-		&Service.environment.ApplicationHandle,
+		&Service.Environment.ApplicationHandle,
 		json!({ "extensionId": Request.extension_id, "viewId": Request.view_id }),
 	);
 

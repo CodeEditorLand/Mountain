@@ -26,7 +26,7 @@ pub async fn Fn(
 		Request.handle
 	);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://progress/update",
 		json!({
 			"handle": Request.handle,

@@ -20,7 +20,7 @@ pub async fn Fn(
 
 	Request:AppendOutputRequest,
 ) -> Result<Response<Empty>, Status> {
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://output/append",
 		json!({ "channel": Request.channel_id, "text": Request.value }),
 	);

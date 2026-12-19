@@ -31,7 +31,7 @@ pub async fn Fn(
 		"uri": Request.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 	});
 
-	let Forward = Service.environment.ProvideTypeHierarchySupertypes(ItemDTO);
+	let Forward = Service.Environment.ProvideTypeHierarchySupertypes(ItemDTO);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideTypeHierarchySupertypes", Forward)

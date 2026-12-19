@@ -210,7 +210,7 @@ pub async fn Fn(
 		},
 	};
 
-	let Environment = &Service.environment;
+	let Environment = &Service.Environment;
 
 	let Reply = match Route {
 		Route::FsReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,

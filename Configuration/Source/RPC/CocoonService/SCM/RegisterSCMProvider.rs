@@ -71,7 +71,7 @@ pub async fn Fn(
 		"rootUri": null,
 	});
 
-	match Service.environment.CreateSourceControl(CreateData).await {
+	match Service.Environment.CreateSourceControl(CreateData).await {
 		Ok(_) => {},
 
 		Err(Error) => {
@@ -82,7 +82,7 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.environment.ApplicationHandle.emit(
+			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://scm/register",
 				json!({ "extensionId": Request.extension_id, "scmId": Request.scm_id }),
 			);

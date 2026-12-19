@@ -52,7 +52,7 @@ pub async fn Fn(
 
 	let ContextDTO = json!({ "includeDeclaration": true });
 
-	let Forward = Service.environment.ProvideReferences(
+	let Forward = Service.Environment.ProvideReferences(
 		DocumentURI,
 		PositionDTO_,
 		ContextDTO,

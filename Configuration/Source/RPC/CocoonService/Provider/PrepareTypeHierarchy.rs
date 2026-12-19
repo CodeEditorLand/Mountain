@@ -76,7 +76,7 @@ pub async fn Fn(
 	};
 
 	let Forward =
-		Service.environment.PrepareTypeHierarchy(DocumentURI, PositionDTO_);
+		Service.Environment.PrepareTypeHierarchy(DocumentURI, PositionDTO_);
 
 	let Outcome = match Service
 		.RunCancellable("PrepareTypeHierarchy", Forward)

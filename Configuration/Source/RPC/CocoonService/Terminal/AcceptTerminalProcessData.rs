@@ -30,7 +30,7 @@ pub async fn Fn(
 
 	let DataString = String::from_utf8_lossy(&Request.data).to_string();
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/data",
 		json!({ "data": DataString, "id": Request.terminal_id }),
 	);

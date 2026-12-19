@@ -317,8 +317,8 @@ lazy_static! {
 /// to the appropriate Mountain services.
 #[derive(Clone)]
 pub struct CocoonServiceImpl {
-	/// environment - Mountain environment providing access to all services.
-	environment:Arc<MountainEnvironment>,
+	/// Environment - Mountain environment providing access to all services.
+	Environment:Arc<MountainEnvironment>,
 
 	/// ActiveOperations - Registry of active operations keyed by request ID,
 	/// each with a cancellation token for operation cancellation.
@@ -329,14 +329,14 @@ impl CocoonServiceImpl {
 	/// Constructs a new `CocoonServiceImpl`.
 	///
 	/// ## Parameters
-	/// - `environment`: Mountain environment providing access to all services.
+	/// - `Environment`: Mountain environment providing access to all services.
 	///
 	/// ## Returns
 	/// A new `CocoonService` instance.
-	pub fn new(environment:Arc<MountainEnvironment>) -> Self {
+	pub fn new(Environment:Arc<MountainEnvironment>) -> Self {
 		dev_log!("cocoon", "[CocoonService] New instance created");
 
-		Self { ActiveOperations:Arc::new(BBTreeMap::new()), environment }
+		Self { ActiveOperations:Arc::new(BBTreeMap::new()), Environment }
 	}
 
 	/// Registers an operation for potential cancellation.
@@ -469,7 +469,7 @@ impl CocoonServiceImpl {
 			SideCarIdentifier:"cocoon-main".to_string(),
 		};
 
-		self.environment
+		self.Environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration

@@ -44,7 +44,7 @@ pub async fn Fn(
 
 	let ContextDTO = json!({ "isRetrigger": false, "triggerKind": 1 });
 
-	let Forward = Service.environment.ProvideSignatureHelp(
+	let Forward = Service.Environment.ProvideSignatureHelp(
 		DocumentURI,
 		PositionDTO_,
 		ContextDTO,

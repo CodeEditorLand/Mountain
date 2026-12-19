@@ -40,7 +40,7 @@ pub async fn Fn(
 		.collect();
 
 	let Forward =
-		Service.environment.ProvideSelectionRanges(DocumentURI, PositionDTOS);
+		Service.Environment.ProvideSelectionRanges(DocumentURI, PositionDTOS);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideSelectionRanges", Forward).await,

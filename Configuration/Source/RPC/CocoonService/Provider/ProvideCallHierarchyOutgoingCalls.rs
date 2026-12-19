@@ -32,7 +32,7 @@ pub async fn Fn(
 	});
 
 	let Forward =
-		Service.environment.ProvideCallHierarchyOutgoingCalls(ItemDTO);
+		Service.Environment.ProvideCallHierarchyOutgoingCalls(ItemDTO);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideCallHierarchyOutgoingCalls", Forward)

@@ -26,7 +26,7 @@ pub async fn Fn(
 
 	dev_log!("cocoon", "[CocoonService] show_text_document: {}", URI);
 
-	match Service.environment.ApplicationHandle.emit(
+	match Service.Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
 		json!({ "uri": URI, "viewColumn": Request.view_column }),
 	) {

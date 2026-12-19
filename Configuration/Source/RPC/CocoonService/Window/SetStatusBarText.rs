@@ -58,7 +58,7 @@ pub async fn Fn(
 		Tooltip:None,
 	};
 
-	match Service.environment.SetStatusBarEntry(Entry).await {
+	match Service.Environment.SetStatusBarEntry(Entry).await {
 		Ok(()) => {},
 
 		Err(Error) => {
@@ -68,7 +68,7 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.environment.ApplicationHandle.emit(
+			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://statusbar/update",
 				json!({ "id": Request.item_id, "text": Request.text }),
 			);

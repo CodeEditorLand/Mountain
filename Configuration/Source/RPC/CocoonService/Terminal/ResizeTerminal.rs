@@ -42,7 +42,7 @@ pub async fn Fn(
 
 	// Resize the actual PTY (sends SIGWINCH so readline/zsh repaint).
 	let Provider:std::sync::Arc<dyn Terminal::Provider::Trait> =
-		Service.environment.Require();
+		Service.Environment.Require();
 
 	match Provider.ResizeTerminal(TerminalID.into(), Cols, Rows).await {
 		Ok(_) => {},
@@ -58,7 +58,7 @@ pub async fn Fn(
 	}
 
 	// Notify Sky so xterm.js reflows its viewport.
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/resize",
 		json!({ "cols": Cols, "id": TerminalID, "rows": Rows }),
 	);

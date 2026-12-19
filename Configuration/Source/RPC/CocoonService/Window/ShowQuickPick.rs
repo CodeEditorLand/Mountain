@@ -59,7 +59,7 @@ pub async fn Fn(
 		},
 	});
 
-	match Service.environment.ShowQuickPick(Items, Options).await {
+	match Service.Environment.ShowQuickPick(Items, Options).await {
 		Ok(Some(Selected)) => {
 			let SelectedIndices:Vec<u32> = Selected
 				.iter()

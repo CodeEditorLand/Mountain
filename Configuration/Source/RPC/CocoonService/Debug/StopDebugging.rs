@@ -27,7 +27,7 @@ pub async fn Fn(
 		Request.session_id
 	);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://debug/sessionEnd",
 		json!({ "sessionId": Request.session_id }),
 	);

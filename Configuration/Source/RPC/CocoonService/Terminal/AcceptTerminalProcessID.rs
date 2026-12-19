@@ -27,7 +27,7 @@ pub async fn Fn(
 		Request.terminal_id
 	);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/processId",
 		json!({ "id": Request.terminal_id, "pid": Request.process_id }),
 	);

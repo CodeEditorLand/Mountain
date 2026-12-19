@@ -27,7 +27,7 @@ pub async fn Fn(
 		Request.changed_keys.len()
 	);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://configuration/changed",
 		json!({ "changedKeys": Request.changed_keys }),
 	);

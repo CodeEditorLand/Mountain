@@ -40,7 +40,7 @@ pub async fn Fn(
 	let SessionIdentifier =
 		format!("debug-{}", NextDebugSessionID.fetch_add(1, Ordering::Relaxed));
 
-	match Service.environment.ApplicationHandle.emit(
+	match Service.Environment.ApplicationHandle.emit(
 		"sky://debug/start",
 		json!({
 			"configuration": Request.configuration.as_ref().map(|C| json!({

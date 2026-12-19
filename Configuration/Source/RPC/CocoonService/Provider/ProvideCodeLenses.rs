@@ -29,7 +29,7 @@ pub async fn Fn(
 	)
 	.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let Forward = Service.environment.ProvideCodeLenses(DocumentURI);
+	let Forward = Service.Environment.ProvideCodeLenses(DocumentURI);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideCodeLenses", Forward)

@@ -29,7 +29,7 @@ pub async fn Fn(
 		Request.terminal_id
 	);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://terminal/create",
 		json!({ "id": Request.terminal_id, "name": Request.name, "pid": 0 }),
 	);

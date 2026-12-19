@@ -428,7 +428,7 @@ component in the `Land` 🏞️ monorepo. It depends on:
 | **Vine** 🌿                                                      | gRPC protocol definitions and multiplexer                                              |
 | **Cache** 📦                                                     | Memory-mapped asset and path caches                                                    |
 | **Lower**                                                        | `Model!` projection → Rust tokens, driven by `Lower::Plan` at build time               |
-| **WaterCore** 💧                                                 | Build-dependency: FeatureSurface map, name map and the generated tree                  |
+| **Core** 💧                                                      | Build-dependency: FeatureSurface map, name map and the generated tree                  |
 | **Lexeme**, **Connective**, **Composite**, **Console**, **Rail** | Workspace substrates: lexeme shapes, cfg/tier emission, composition, logging and rails |
 | **Store**                                                        | bbtree-backed store: `Knowledge.redb` plans and queries                                |
 
@@ -447,7 +447,7 @@ component in the `Land` 🏞️ monorepo. It depends on:
 
 | Consumer      | How Mountain Is Used                                                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Water** 💧  | `WaterCore` is a build-dependency; `Water emit` writes `Configuration/Generated/` and the `Override/Water` overlay, compiled behind `Water_Generated` / `Water_Override`.    |
+| **Water** 💧  | `Core` is a build-dependency; `Water emit` writes `Configuration/Generated/` and the `Override/Water` overlay, compiled behind `Water_Generated` / `Water_Override`.         |
 | **Sky** 🌌    | Hosts the Sky WebView; `tauri.conf.json` bundles `../Sky/Target/*` into the app resources (`index.html`, `_astro`, `Favicon`, `Isolation`, `Manifest.json`, `product.json`). |
 | **Wind** 🍃   | Served through `tauri::invoke` commands and `sky://` events from `IPC/SkyEmit.rs`.                                                                                           |
 | **Cocoon** 🦋 | Launched as the extension host sidecar (`Binary/node` as `externalBin`), talking `gRPC` on port 50052.                                                                       |
@@ -566,7 +566,7 @@ cargo run --release -p Mountain
 | `Mist` 🌫️              | Private DNS and JSON-RPC over WebSocket                  |
 | `Vine` 🌿              | gRPC protocol definitions and multiplexer                |
 | `Cache` 📦             | Memory-mapped asset and path caches                      |
-| `WaterCore` 💧         | Build-dependency: FeatureSurface map and generated tree  |
+| `Core` 💧              | Build-dependency: FeatureSurface map and generated tree  |
 | `Lower`                | `Model!` projection → Rust tokens                        |
 | `Store`                | bbtree-backed store (`Knowledge.redb` plans and queries) |
 | `keyring`              | Secure OS keychain access                                |

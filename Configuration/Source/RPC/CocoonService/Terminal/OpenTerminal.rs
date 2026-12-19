@@ -31,7 +31,7 @@ pub async fn Fn(
 		"shellPath": match Request.shell_path.is_empty() { true => serde_json::Value::Null, false => json!(Request.shell_path) },
 	});
 
-	match Service.environment.CreateTerminal(Options).await {
+	match Service.Environment.CreateTerminal(Options).await {
 		Ok(Info) => {
 			dev_log!("cocoon", "[CocoonService] Terminal created: {:?}", Info);
 

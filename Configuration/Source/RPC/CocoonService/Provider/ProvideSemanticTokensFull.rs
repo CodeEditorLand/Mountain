@@ -32,7 +32,7 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let Forward = Service.environment.ProvideSemanticTokensFull(DocumentURI);
+	let Forward = Service.Environment.ProvideSemanticTokensFull(DocumentURI);
 
 	let Outcome = match Service
 		.RunCancellable("ProvideSemanticTokensFull", Forward)

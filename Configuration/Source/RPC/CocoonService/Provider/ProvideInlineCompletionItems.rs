@@ -58,7 +58,7 @@ pub async fn Fn(
 		"triggerKind": Request.context.as_ref().map(|C| C.trigger_kind).unwrap_or(0),
 	});
 
-	let Forward = Service.environment.ProvideInlineCompletionItems(
+	let Forward = Service.Environment.ProvideInlineCompletionItems(
 		DocumentURI,
 		PositionDTO_,
 		Context,

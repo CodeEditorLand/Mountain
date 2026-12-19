@@ -92,7 +92,7 @@ pub async fn Fn(
 		}
 
 		UpdateWorkSpaceFoldersAndNotify(
-			&Service.environment.ApplicationState.Workspace,
+			&Service.Environment.ApplicationState.Workspace,
 			Folders,
 		);
 	}

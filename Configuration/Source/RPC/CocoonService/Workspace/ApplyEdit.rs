@@ -48,7 +48,7 @@ pub async fn Fn(
 		})
 		.collect();
 
-	match Service.environment.ApplicationHandle.emit(
+	match Service.Environment.ApplicationHandle.emit(
 		"sky://editor/applyEdits",
 		json!({ "edits": EditsJSON, "uri": URI }),
 	) {

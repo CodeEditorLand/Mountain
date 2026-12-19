@@ -9,7 +9,7 @@ Constructive = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
 Store = { workspace = true, features = ["Query"] }
-WaterCore = { workspace = true }
+Core = { workspace = true }
 
 bbtree = { workspace = true }
 json5 = { workspace = true }

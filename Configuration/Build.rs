@@ -102,21 +102,21 @@ fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		let Mountain = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-		let WaterDir = WaterCore::Home::Target();
+		let WaterDir = Core::Home::Target();
 		let Common = Common::Home::Root();
 
-		if let Err(Error) = WaterCore::Map::Fn(Mountain, &WaterDir) {
-			println!("cargo:warning=WaterCore Map: {}", Error);
+		if let Err(Error) = Core::Map::Fn(Mountain, &WaterDir) {
+			println!("cargo:warning=Core Map: {}", Error);
 		}
 
 		if let Err(Error) =
-			WaterCore::FeatureSurface::Fn(&Common, Mountain, &WaterDir)
+			Core::FeatureSurface::Fn(&Common, Mountain, &WaterDir)
 		{
-			println!("cargo:warning=WaterCore Surface: {}", Error);
+			println!("cargo:warning=Core Surface: {}", Error);
 		}
 
-		if let Err(Error) = WaterCore::Emit::Fn(Mountain, &WaterDir) {
-			println!("cargo:warning=WaterCore Emit: {}", Error);
+		if let Err(Error) = Core::Emit::Fn(Mountain, &WaterDir) {
+			println!("cargo:warning=Core Emit: {}", Error);
 		}
 
 		println!("cargo:rerun-if-changed={}", WaterDir.join("maps").display());

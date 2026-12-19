@@ -49,7 +49,7 @@ pub async fn Fn(
 	};
 
 	let Forward =
-		Service.environment.ProvideDefinition(DocumentURI, PositionDTO_);
+		Service.Environment.ProvideDefinition(DocumentURI, PositionDTO_);
 
 	let Outcome = M!(Take_Some_Or(
 		Service.RunCancellable("ProvideDefinition", Forward).await,

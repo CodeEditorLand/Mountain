@@ -41,7 +41,7 @@ pub async fn Fn(
 		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 	};
 
-	let Forward = Service.environment.ProvideRenameEdits(
+	let Forward = Service.Environment.ProvideRenameEdits(
 		DocumentURI,
 		PositionDTO_,
 		Request.new_name,

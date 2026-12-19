@@ -43,7 +43,7 @@ pub async fn Fn(
 				Error
 			);
 
-			let _ = Service.environment.ApplicationHandle.emit(
+			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://webview/set-html",
 				json!({ "handle": Request.handle, "html": Request.html }),
 			);

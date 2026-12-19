@@ -59,7 +59,7 @@ pub async fn Fn(
 		.ProviderRegistration
 		.RegisterProvider(Handle, DTO);
 
-	let _ = Service.environment.ApplicationHandle.emit(
+	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://debug/register",
 
 		json!({ "debugType": Request.debug_type, "extensionId": Request.extension_id }),

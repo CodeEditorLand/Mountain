@@ -60,7 +60,7 @@ pub async fn Fn(
 				.map(|D| D.as_millis() as u32)
 				.unwrap_or(0);
 
-			let _ = Service.environment.ApplicationHandle.emit(
+			let _ = Service.Environment.ApplicationHandle.emit(
 				"sky://webview/create",
 
 				json!({

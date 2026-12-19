@@ -20,7 +20,7 @@ pub async fn Fn(
 
 	_Request:Empty,
 ) -> Result<Response<GetAllExtensionsResponse>, Status> {
-	let Extensions = M!(Service.environment.GetExtensions().await |> Default);
+	let Extensions = M!(Service.Environment.GetExtensions().await |> Default);
 
 	let List = Extensions
 		.iter()
