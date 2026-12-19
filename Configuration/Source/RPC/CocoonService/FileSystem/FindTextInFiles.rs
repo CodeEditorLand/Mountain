@@ -41,15 +41,15 @@ pub async fn Fn(
 	);
 
 	let QueryValue = json!({
-		"pattern": Request.pattern,
-		"isRegExp": false,
 		"isCaseSensitive": false,
+		"isRegExp": false,
 		"isWordMatch": false,
+		"pattern": Request.pattern,
 	});
 
 	let OptionsValue = json!({
-		"include": if Request.include.is_empty() { Value::Null } else { json!(Request.include) },
 		"exclude": if Request.exclude.is_empty() { Value::Null } else { json!(Request.exclude) },
+		"include": if Request.include.is_empty() { Value::Null } else { json!(Request.include) },
 		"maxResults": 1000,
 	});
 
@@ -109,12 +109,12 @@ pub async fn Fn(
 
 			for (Start, End) in Ranges {
 				Matches.push(TextMatch {
-					uri:Some(Uri { value:Resource.to_string() }),
-					range:Some(Range {
-						start:Some(Position { line:Line, character:Start }),
-						end:Some(Position { line:Line, character:End }),
-					}),
 					preview:Preview.to_string(),
+					range:Some(Range {
+						end:Some(Position { character:End, line:Line }),
+						start:Some(Position { character:Start, line:Line }),
+					}),
+					uri:Some(Uri { value:Resource.to_string() }),
 				});
 			}
 		}

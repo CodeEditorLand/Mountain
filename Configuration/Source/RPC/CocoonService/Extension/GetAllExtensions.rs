@@ -26,13 +26,13 @@ pub async fn Fn(
 		.iter()
 		.map(|Value| {
 			ExtensionInfo {
-				id:M!(Value |> Key("Identifier") |> Texted |> Or("") |> Genic),
 				display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
-				version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
-				is_active:true,
 				extension_path:
 					M!(Value |> Key("ExtensionLocation") |> Texted |> Or(""))
 						.to_string(),
+				id:M!(Value |> Key("Identifier") |> Texted |> Or("") |> Genic),
+				is_active:true,
+				version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
 			}
 		})
 		.collect();

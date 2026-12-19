@@ -38,9 +38,9 @@ pub async fn Fn() -> Result<Value, String> {
 
 			if !matches!(Compare_Version(&Tag, &Current), Ordering::Greater) {
 				return Ok(json!({
+					"notAvailable": true,
 					"type": "idle",
 					"updateType": 1,
-					"notAvailable": true,
 				}));
 			}
 
@@ -55,8 +55,6 @@ pub async fn Fn() -> Result<Value, String> {
 
 				None => {
 					return Ok(json!({
-						"type": "idle",
-						"updateType": 1,
 						"error": format!(
 							"release {Tag} has no asset for {} {}",
 
@@ -64,6 +62,8 @@ pub async fn Fn() -> Result<Value, String> {
 
 							std::env::consts::ARCH
 						),
+						"type": "idle",
+						"updateType": 1,
 					}));
 				},
 			};
@@ -71,24 +71,24 @@ pub async fn Fn() -> Result<Value, String> {
 			match Download_Asset(&Name, &Url).await {
 				Ok(Path) => {
 					Ok(json!({
-						"type": "downloaded",
-						"update": {
-							"version": Tag,
-							"productVersion": Tag.trim_start_matches('v'),
-							"url": Release.get("url").cloned().unwrap_or(Value::Null),
-							"timestamp": Release.get("publishedAt").cloned().unwrap_or(Value::Null),
-							"path": Path.to_string_lossy(),
-						},
 						"explicit": true,
 						"overwrite": false,
+						"type": "downloaded",
+						"update": {
+							"path": Path.to_string_lossy(),
+							"productVersion": Tag.trim_start_matches('v'),
+							"timestamp": Release.get("publishedAt").cloned().unwrap_or(Value::Null),
+							"url": Release.get("url").cloned().unwrap_or(Value::Null),
+							"version": Tag,
+						},
 					}))
 				},
 
 				Err(Why) => {
 					Ok(json!({
+						"error": Why,
 						"type": "idle",
 						"updateType": 1,
-						"error": Why,
 					}))
 				},
 			}
@@ -96,9 +96,9 @@ pub async fn Fn() -> Result<Value, String> {
 
 		Err(Why) => {
 			Ok(json!({
+				"error": Why,
 				"type": "idle",
 				"updateType": 1,
-				"error": Why,
 			}))
 		},
 	}

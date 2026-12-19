@@ -19,10 +19,10 @@ pub fn Fn() -> Result<Value, String> {
 			match serde_json::from_str::<Value>(&Contents) {
 				Ok(Parsed) => Ok(Parsed),
 
-				Err(_) => Ok(json!({ "workspaces": [], "files": [] })),
+				Err(_) => Ok(json!({ "files": [], "workspaces": [] })),
 			}
 		},
 
-		Err(_) => Ok(json!({ "workspaces": [], "files": [] })),
+		Err(_) => Ok(json!({ "files": [], "workspaces": [] })),
 	}
 }

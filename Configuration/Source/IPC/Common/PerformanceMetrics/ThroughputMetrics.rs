@@ -28,13 +28,13 @@ pub struct Struct {
 impl Struct {
 	pub fn new() -> Self {
 		Self {
-			MessagesReceived:0,
-
-			MessagesSent:0,
-
 			BytesReceived:0,
 
 			BytesSent:0,
+
+			MessagesReceived:0,
+
+			MessagesSent:0,
 
 			StartTime:Instant::now(),
 		}

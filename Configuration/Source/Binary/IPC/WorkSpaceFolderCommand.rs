@@ -44,7 +44,7 @@ pub struct WorkSpaceFolderPayload {
 
 impl From<&WorkSpaceFolderStateDTO> for WorkSpaceFolderPayload {
 	fn from(Dto:&WorkSpaceFolderStateDTO) -> Self {
-		Self { URI:Dto.URI.to_string(), Name:Dto.Name.clone(), Index:Dto.Index }
+		Self { Index:Dto.Index, Name:Dto.Name.clone(), URI:Dto.URI.to_string() }
 	}
 }
 

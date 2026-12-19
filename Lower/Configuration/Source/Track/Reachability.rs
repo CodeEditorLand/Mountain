@@ -50,13 +50,13 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Struct> {
 			match Earlier(Domains, Index, Operation) {
 				Some((By, State)) => {
 					Out.push(Struct {
+						By,
+
 						Domain:Each.Name.clone(),
 
 						Operation:Operation.clone(),
 
 						State,
-
-						By,
 					});
 				},
 

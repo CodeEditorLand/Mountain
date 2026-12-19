@@ -23,8 +23,8 @@ pub(crate) fn Fn(
 	let Bytes = M!(serde_json::to_vec(Value) |> Default);
 
 	Response::new(GenericResponse {
+		error:None,
 		request_identifier:RequestID,
 		result:Bytes,
-		error:None,
 	})
 }

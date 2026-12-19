@@ -48,7 +48,7 @@ pub async fn PersistTreeView(
 	let TreeProvider:Arc<dyn TreeView::Provider::Trait> = Environment.Require();
 
 	match TreeProvider.PersistTreeViewState(ViewID.clone()).await {
-		Ok(StateValue) => Ok(json!({ "success": true, "state": StateValue })),
+		Ok(StateValue) => Ok(json!({ "state": StateValue, "success": true })),
 
 		Err(Error) => {
 			let ErrorMessage =

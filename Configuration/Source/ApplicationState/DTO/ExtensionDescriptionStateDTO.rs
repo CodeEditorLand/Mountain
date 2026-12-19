@@ -271,59 +271,59 @@ impl ExtensionDescriptionStateDTO {
 		Publisher:String,
 	) -> Result<Self, String> {
 		let Description = Self {
-			Identifier,
+			ActivationEvents:None,
 
-			Name:Name.clone(),
-
-			Version:Version.clone(),
-
-			Publisher:Publisher.clone(),
-
-			Engines:serde_json::json!({ "vscode": "*" }),
-
-			Main:None,
+			AiKey:None,
 
 			Browser:None,
 
-			ModuleType:None,
+			Bugs:None,
+
+			Capabilities:None,
+
+			Categories:None,
+
+			Contributes:None,
+
+			Description:None,
+
+			DisplayName:None,
+
+			Engines:serde_json::json!({ "vscode": "*" }),
+
+			ExtensionDependencies:None,
+
+			ExtensionKind:None,
+
+			ExtensionLocation:serde_json::json!(null),
+
+			ExtensionPack:None,
+
+			Homepage:None,
+
+			Icon:None,
+
+			Identifier,
 
 			IsBuiltin:false,
 
 			IsUnderDevelopment:false,
 
-			ExtensionLocation:serde_json::json!(null),
-
-			ActivationEvents:None,
-
-			Contributes:None,
-
-			Categories:None,
-
-			DisplayName:None,
-
-			Description:None,
-
 			Keywords:None,
-
-			Repository:None,
-
-			Bugs:None,
-
-			Homepage:None,
 
 			License:None,
 
-			Icon:None,
+			Main:None,
 
-			AiKey:None,
+			ModuleType:None,
 
-			ExtensionKind:None,
+			Name:Name.clone(),
 
-			Capabilities:None,
+			Publisher:Publisher.clone(),
 
-			ExtensionDependencies:None,
+			Repository:None,
 
-			ExtensionPack:None,
+			Version:Version.clone(),
 		};
 
 		Description.Validate()?;

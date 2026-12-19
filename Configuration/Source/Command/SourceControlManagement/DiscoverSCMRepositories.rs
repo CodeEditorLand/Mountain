@@ -57,8 +57,8 @@ pub async fn DiscoverSCMRepositories(
 				.to_string();
 
 			json!({
-				"root": Root.to_string_lossy(),
 				"name": Name,
+				"root": Root.to_string_lossy(),
 			})
 		})
 		.collect();

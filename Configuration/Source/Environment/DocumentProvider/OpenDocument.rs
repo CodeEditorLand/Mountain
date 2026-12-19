@@ -130,8 +130,8 @@ pub(super) async fn OpenDocument(
 
 				String::from_utf8(file_content_bytes).map_err(|error| {
 					Common::Enum::FileSystemIO {
-						Path:file_path,
 						Description:error.to_string(),
+						Path:file_path,
 					}
 				})?
 			} else {

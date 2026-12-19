@@ -92,9 +92,9 @@ pub async fn GetSCMLfsFiles(
 
 				false => {
 					Some(json!({
+						"downloaded": Downloaded,
 						"oid": Oid,
 						"path": Path,
-						"downloaded": Downloaded,
 					}))
 				},
 			}

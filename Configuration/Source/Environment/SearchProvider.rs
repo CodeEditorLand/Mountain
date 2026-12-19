@@ -377,8 +377,8 @@ impl Sink for PerFileSink {
 					}
 
 					Columns.push(ColumnRange {
-						start:ByteToChar(M.start()),
 						end:ByteToChar(M.end()),
+						start:ByteToChar(M.start()),
 					});
 
 					// `M.end() == M.start()` happens for zero-width
@@ -396,15 +396,15 @@ impl Sink for PerFileSink {
 		}
 
 		let NewMatch = TextMatch {
-			preview:Preview,
-
-			line_number:LineNumber,
-
 			columns:Columns,
+
+			context_after:Vec::new(),
 
 			context_before:std::mem::take(&mut self.before),
 
-			context_after:Vec::new(),
+			line_number:LineNumber,
+
+			preview:Preview,
 		};
 
 		self.after_remaining = self.after_cap;
@@ -496,8 +496,8 @@ impl Sink for PerFileSink {
 
 			None => {
 				ResultsGuard.push(FileMatch {
-					resource:FileURI,
 					matches:std::mem::take(&mut self.own),
+					resource:FileURI,
 				});
 			},
 		}
@@ -836,14 +836,14 @@ impl Search::Trait for MountainEnvironment {
 											}
 
 											let Sink = PerFileSink {
-												path:EntryPath.to_path_buf(),
-												results:AllMatches.clone(),
-												matcher:Matcher.clone(),
-												before:Vec::new(),
-												before_cap:BeforeContext,
 												after_cap:AfterContext,
 												after_remaining:0,
+												before:Vec::new(),
+												before_cap:BeforeContext,
+												matcher:Matcher.clone(),
 												own:Vec::new(),
+												path:EntryPath.to_path_buf(),
+												results:AllMatches.clone(),
 											};
 
 											match Searcher.search_path(

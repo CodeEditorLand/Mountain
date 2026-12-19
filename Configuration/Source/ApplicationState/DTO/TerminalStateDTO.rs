@@ -193,20 +193,20 @@ impl TerminalStateDTO {
 
 		// A more complete implementation would parse the `env` object.
 		Ok(Self {
-			Identifier,
-			Name,
-			ShellPath,
-			ShellArguments,
 			CurrentWorkingDirectory:CWD,
 			EnvironmentVariables:None,
-			OSProcessIdentifier:None,
+			Identifier,
 			IsPTY:true,
-			Title:String::new(),
-			ShellType:None,
+			Name,
+			OSProcessIdentifier:None,
 			PTYInputTransmitter:None,
-			ReaderTaskHandle:None,
-			ProcessWaitHandle:None,
 			PTYMaster:None,
+			ProcessWaitHandle:None,
+			ReaderTaskHandle:None,
+			ShellArguments,
+			ShellPath,
+			ShellType:None,
+			Title:String::new(),
 		})
 	}
 

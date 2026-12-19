@@ -83,11 +83,11 @@ pub async fn Fn(
 	let DevLogEnvironmentValue = M!(std::env::var("Trace") |> Default);
 
 	Ok(json!({
-		"userDataDir": AppDataDir.to_string_lossy(),
-		"logsPath": SessionLogRoot.to_string_lossy(),
-		"homeDir": HomeDir.to_string_lossy(),
-		"tmpDir": TmpDir.to_string_lossy(),
 		"builtinExtensionsPath": BuiltinExtensions,
 		"devLog": if DevLogEnvironmentValue.is_empty() { Value::Null } else { json!(DevLogEnvironmentValue) },
+		"homeDir": HomeDir.to_string_lossy(),
+		"logsPath": SessionLogRoot.to_string_lossy(),
+		"tmpDir": TmpDir.to_string_lossy(),
+		"userDataDir": AppDataDir.to_string_lossy(),
 	}))
 }

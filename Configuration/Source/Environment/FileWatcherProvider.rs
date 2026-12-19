@@ -103,10 +103,10 @@ impl WatcherState {
 				>(4096);
 
 				let state = Arc::new(WatcherState {
+					Aliases:Arc::new(BBTreeMap::new()),
+					DedupIndex:Arc::new(BBTreeMap::new()),
 					Entries:Arc::new(BBTreeMap::new()),
 					EventSender:tx,
-					DedupIndex:Arc::new(BBTreeMap::new()),
-					Aliases:Arc::new(BBTreeMap::new()),
 					HandleToPrimary:Arc::new(BBTreeMap::new()),
 				});
 
@@ -526,7 +526,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 			Ok(()) => {
 				let _ = state.Entries.insert(
 					Handle.clone(),
-					WatcherEntry { Watcher:watcher, LastSeen:HashMap::new() },
+					WatcherEntry { LastSeen:HashMap::new(), Watcher:watcher },
 				);
 
 				let _ = state.DedupIndex.update_or_insert(

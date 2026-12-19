@@ -261,14 +261,14 @@ fn HandleConnection(
 			(
 				200,
 				json!({
-					"layer": "mountain",
-					"version": env!("CARGO_PKG_VERSION"),
-					"pid": std::process::id(),
-					"mode": format!("{:?}", ParseMode()),
 					"capabilities": [
 						"eval","execute","iframes","console","commands",
 						"command","vscode/diff","extensions(proxy)","layers"
 					],
+					"layer": "mountain",
+					"mode": format!("{:?}", ParseMode()),
+					"pid": std::process::id(),
+					"version": env!("CARGO_PKG_VERSION"),
 				}),
 			)
 		},
@@ -277,9 +277,9 @@ fn HandleConnection(
 			(
 				200,
 				json!({
-					"mountain": { "enabled": MountainEnabled(ParseMode()), "port": MountainPort() },
 					"cocoon":   { "enabled": CocoonEnabled(ParseMode()),   "port": CocoonPort()   },
 					"mode": format!("{:?}", ParseMode()),
+					"mountain": { "enabled": MountainEnabled(ParseMode()), "port": MountainPort() },
 				}),
 			)
 		},
@@ -551,7 +551,7 @@ fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 		Err(e) => {
 			return (
 				502,
-				json!({"error":"cocoon layer unreachable","detail":e.to_string(),"port":port}),
+				json!({"detail":e.to_string(),"error":"cocoon layer unreachable","port":port}),
 			);
 		},
 	};

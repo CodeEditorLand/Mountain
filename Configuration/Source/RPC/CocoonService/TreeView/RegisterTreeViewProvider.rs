@@ -38,17 +38,17 @@ pub async fn Fn(
 		.fold(0u32, |Acc, B| Acc.wrapping_mul(31).wrapping_add(*B as u32));
 
 	let DTO = ProviderRegistrationDTO {
+		ExtensionIdentifier:json!(Request.extension_id),
+
 		Handle,
+
+		Options:Some(json!({ "viewId": Request.view_id })),
 
 		ProviderType:ProviderType::Enum::TreeView,
 
 		Selector:json!([{ "viewId": Request.view_id }]),
 
 		SideCarIdentifier:"cocoon-main".to_string(),
-
-		ExtensionIdentifier:json!(Request.extension_id),
-
-		Options:Some(json!({ "viewId": Request.view_id })),
 	};
 
 	Service
@@ -60,7 +60,7 @@ pub async fn Fn(
 
 	EnqueueTreeViewEmit::Fn(
 		&Service.environment.ApplicationHandle,
-		json!({ "viewId": Request.view_id, "extensionId": Request.extension_id }),
+		json!({ "extensionId": Request.extension_id, "viewId": Request.view_id }),
 	);
 
 	Ok(Response::new(Empty {}))

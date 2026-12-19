@@ -91,11 +91,11 @@ impl MountainVinegRPCService {
 		dev_log!("grpc", "[MountainVinegRPCService] New instance created");
 
 		let Service = Self {
+			ActiveOperations:Arc::new(BBTreeMap::new()),
+
 			ApplicationHandle,
 
 			RunTime,
-
-			ActiveOperations:Arc::new(BBTreeMap::new()),
 		};
 
 		// Inject the reverse-RPC request handler into the Vine multiplexer:
@@ -117,13 +117,13 @@ impl MountainVinegRPCService {
 						Ok(gRPCResponse) => gRPCResponse.into_inner(),
 						Err(Status) => {
 							GenericResponse {
-								request_identifier:RequestIdentifier,
-								result:Vec::new(),
 								error:Some(RPCError {
 									code:Status.code() as i32,
-									message:Status.message().to_string(),
 									data:Vec::new(),
+									message:Status.message().to_string(),
 								}),
+								request_identifier:RequestIdentifier,
+								result:Vec::new(),
 							}
 						},
 					}
@@ -215,11 +215,11 @@ impl MountainVinegRPCService {
 		data:Option<Vec<u8>>,
 	) -> GenericResponse {
 		GenericResponse {
+			error:Some(RPCError { code, data:M!(data |> Default), message }),
+
 			request_identifier:RequestIdentifier,
 
 			result:vec![],
-
-			error:Some(RPCError { code, message, data:M!(data |> Default) }),
 		}
 	}
 
@@ -246,11 +246,11 @@ impl MountainVinegRPCService {
 		}));
 
 		GenericResponse {
+			error:None,
+
 			request_identifier:RequestIdentifier,
 
 			result:result_bytes,
-
-			error:None,
 		}
 	}
 }
@@ -355,8 +355,8 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 			.RegisterCommand(
 				CommandID.to_string(),
 				CommandHandler::<Wry>::Proxied {
-					SideCarIdentifier:SideCarIdentifier.to_string(),
 					CommandIdentifier:CommandID.to_string(),
+					SideCarIdentifier:SideCarIdentifier.to_string(),
 				},
 			);
 	}
@@ -434,21 +434,21 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 		use Common::SourceControlManagement::DTO::Provider;
 
 		let Dto = Provider::Struct {
+			AcceptInputCommand:None,
+
+			CommitTemplate:None,
+
+			Count:None,
+
 			Handle,
 
 			Identifier:SCMID.to_string(),
 
+			InputBox:None,
+
 			Label:Label.to_string(),
 
 			RootURI:None,
-
-			Count:None,
-
-			CommitTemplate:None,
-
-			AcceptInputCommand:None,
-
-			InputBox:None,
 		};
 
 		let _ = self
@@ -573,17 +573,17 @@ impl Vine::Host::VineHost for MountainVinegRPCService {
 		));
 
 		let Dto = ProviderRegistrationDTO {
+			ExtensionIdentifier:ExtID,
+
 			Handle,
+
+			Options:None,
 
 			ProviderType:ProvType,
 
 			Selector,
 
 			SideCarIdentifier:"cocoon-main".to_string(),
-
-			ExtensionIdentifier:ExtID,
-
-			Options:None,
 		};
 
 		self.RunTime
@@ -734,7 +734,7 @@ impl MountainService for MountainVinegRPCService {
 				);
 
 				let ErrorData = serde_json::to_vec(
-					&json!({ "method": &MethodName, "detail": status.message() }),
+					&json!({ "detail": status.message(), "method": &MethodName }),
 				)
 				.ok();
 
@@ -904,7 +904,7 @@ impl MountainService for MountainVinegRPCService {
 				let ErrorCode = if LooksLike404 { -32004 } else { -32000 };
 
 				let ErrorData = serde_json::to_vec(
-					&json!({ "method": &MethodName, "detail": &ErrorString }),
+					&json!({ "detail": &ErrorString, "method": &MethodName }),
 				)
 				.ok();
 
@@ -2034,28 +2034,28 @@ fn SpawnCocoonChannelReadPump(
 					{
 						Ok(gRPCResponse) => {
 							Envelope {
+								channel_id:ChannelID,
 								payload:Some(Payload::Response(
 									gRPCResponse.into_inner(),
 								)),
-								channel_id:ChannelID,
 							}
 						},
 						Err(Status) => {
 							Envelope {
+								channel_id:ChannelID,
 								payload:Some(Payload::Response(
 									GenericResponse {
-										request_identifier:RequestIdentifier,
-										result:Vec::new(),
 										error:Some(RPCError {
 											code:Status.code() as i32,
+											data:Vec::new(),
 											message:Status
 												.message()
 												.to_string(),
-											data:Vec::new(),
 										}),
+										request_identifier:RequestIdentifier,
+										result:Vec::new(),
 									},
 								)),
-								channel_id:ChannelID,
 							}
 						},
 					};

@@ -33,8 +33,8 @@ pub async fn Fn(
 		.iter()
 		.map(|RS| {
 			json!({
-				"uri": RS.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 				"decorations": RS.decorations,
+				"uri": RS.uri.as_ref().map(|U| U.value.as_str()).unwrap_or(""),
 			})
 		})
 		.collect();
@@ -45,10 +45,10 @@ pub async fn Fn(
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://scm/updateGroup",
 		json!({
-			"scmId": Request.provider_id,
-			"providerId": Request.provider_id,
 			"groupId": Request.group_id,
+			"providerId": Request.provider_id,
 			"resourceStates": ResourceStates,
+			"scmId": Request.provider_id,
 		}),
 	);
 

@@ -125,8 +125,8 @@ pub async fn Latest_Release() -> Result<Value, String> {
 
 					Some(serde_json::json!({
 						"name": Name,
-						"url": Url,
 						"size": Each.get("size").and_then(Value::as_u64).unwrap_or(0),
+						"url": Url,
 					}))
 				})
 				.collect()
@@ -134,10 +134,10 @@ pub async fn Latest_Release() -> Result<Value, String> {
 		.unwrap_or_default();
 
 	Ok(serde_json::json!({
+		"assets": Assets,
+		"publishedAt": Published,
 		"tag": Tag,
 		"url": Url,
-		"publishedAt": Published,
-		"assets": Assets,
 	}))
 }
 

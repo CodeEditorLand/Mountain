@@ -38,13 +38,13 @@ impl Default for CocoonProcessState {
 
 			IsRunning:false,
 
-			StartTime:None,
+			LastRestartTime:None,
 
 			RestartCount:0,
 
-			LastRestartTime:None,
-
 			RestartTx:None,
+
+			StartTime:None,
 		}
 	}
 }

@@ -141,7 +141,7 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 			.unwrap_or_else(|_| M!(Each |> Lossy));
 
 		let mut Found =
-			Located { Declared:&Declared, Source:&Relative, Out:&mut Out };
+			Located { Declared:&Declared, Out:&mut Out, Source:&Relative };
 
 		syn::visit::Visit::visit_file(&mut Found, &Parsed);
 	}
@@ -180,11 +180,11 @@ impl<'ast> syn::visit::Visit<'ast> for Located<'_> {
 
 				false => {
 					self.Out.push(Struct {
+						Line:Node.span().start().line,
+
 						Name,
 
 						Source:self.Source.to_string(),
-
-						Line:Node.span().start().line,
 					});
 				},
 			}

@@ -27,11 +27,11 @@ pub fn Fn(URL:&str) -> Value {
 			};
 
 			return StampMidURI::Fn(json!({
-				"scheme": "file",
 				"authority": Authority,
+				"fragment": "",
 				"path": Path,
 				"query": "",
-				"fragment": "",
+				"scheme": "file",
 			}));
 		},
 
@@ -51,11 +51,11 @@ pub fn Fn(URL:&str) -> Value {
 			};
 
 			return StampMidURI::Fn(json!({
-				"scheme": Scheme,
 				"authority": Authority,
+				"fragment": "",
 				"path": Path,
 				"query": "",
-				"fragment": "",
+				"scheme": Scheme,
 			}));
 		},
 
@@ -63,10 +63,10 @@ pub fn Fn(URL:&str) -> Value {
 	}
 
 	StampMidURI::Fn(json!({
-		"scheme": "file",
 		"authority": "",
+		"fragment": "",
 		"path": URL,
 		"query": "",
-		"fragment": "",
+		"scheme": "file",
 	}))
 }

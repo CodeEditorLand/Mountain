@@ -45,9 +45,9 @@ pub async fn Fn(
 	let Position_ = Request.position.as_ref();
 
 	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-
 		Column:Position_.map(|P| P.character).unwrap_or(0),
+
+		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 	};
 
 	let ContextDTO = json!({ "includeDeclaration": true });
@@ -74,17 +74,17 @@ pub async fn Fn(
 				.iter()
 				.map(|Loc| {
 					Location {
-						uri:Some(Uri { value:Loc.URI.to_string() }),
 						range:Some(Range {
-							start:Some(Position {
-								line:Loc.Range.StartLineNumber,
-								character:Loc.Range.StartColumn,
-							}),
 							end:Some(Position {
-								line:Loc.Range.EndLineNumber,
 								character:Loc.Range.EndColumn,
+								line:Loc.Range.EndLineNumber,
+							}),
+							start:Some(Position {
+								character:Loc.Range.StartColumn,
+								line:Loc.Range.StartLineNumber,
 							}),
 						}),
+						uri:Some(Uri { value:Loc.URI.to_string() }),
 					}
 				})
 				.collect();

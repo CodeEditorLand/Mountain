@@ -96,10 +96,10 @@ pub async fn Fn(
 			|> Default);
 
 		let Options = json!({
-			"shellPath": Executable,
-			"shellArgs": ShellArgs,
 			"cwd":       Cwd,
 			"name":      Name,
+			"shellArgs": ShellArgs,
+			"shellPath": Executable,
 		});
 
 		let OldID = M!(State |> Key("id") |> Numbered |> Default);

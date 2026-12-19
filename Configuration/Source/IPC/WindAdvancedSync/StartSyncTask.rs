@@ -147,26 +147,26 @@ mod Test {
 
 	fn Documents() -> Arc<Mutex<DocumentSynchronization>> {
 		Arc::new(Mutex::new(DocumentSynchronization {
+			last_sync_time:0,
+			pending_changes:HashMap::new(),
+			sync_status:SyncStatus {
+				conflicted_documents:0,
+				last_sync_duration_ms:0,
+				offline_documents:0,
+				synced_documents:0,
+				total_documents:0,
+			},
 			synchronized_documents:HashMap::from([(
 				"a.rs".to_string(),
 				SynchronizedDocument {
+					content_hash:"0".to_string(),
 					document_id:"a.rs".to_string(),
 					file_path:"/tmp/a.rs".to_string(),
 					last_modified:0,
-					content_hash:"0".to_string(),
 					sync_state:SyncState::Modified,
 					version:1,
 				},
 			)]),
-			pending_changes:HashMap::new(),
-			last_sync_time:0,
-			sync_status:SyncStatus {
-				total_documents:0,
-				synced_documents:0,
-				conflicted_documents:0,
-				offline_documents:0,
-				last_sync_duration_ms:0,
-			},
 		}))
 	}
 

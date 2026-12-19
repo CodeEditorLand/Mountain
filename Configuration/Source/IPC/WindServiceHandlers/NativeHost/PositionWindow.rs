@@ -36,7 +36,7 @@ pub fn Fn(
 
 					if W > 0 && H > 0 {
 						let _ = Window.set_size(tauri::Size::Physical(
-							tauri::PhysicalSize { width:W, height:H },
+							tauri::PhysicalSize { height:H, width:W },
 						));
 					}
 				},

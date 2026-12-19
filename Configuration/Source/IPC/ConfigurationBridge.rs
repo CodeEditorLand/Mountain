@@ -276,19 +276,19 @@ impl ConfigurationBridge {
 		});
 
 		let mountain_config = serde_json::json!({
-			"window_id": wind_config.window_id.to_string(),
-			"machine_id": machine_id,
-			"session_id": session_id,
-			"log_level": wind_config.log_level,
 			"app_root": wind_config.app_root,
-			"user_data_dir": wind_config.user_data_path,
-			"tmp_dir": wind_config.temp_path,
-			"platform": wind_config.platform,
 			"arch": wind_config.arch,
-			"zoom_level": wind_config.zoom_level.unwrap_or(0.0),
 			"backup_path": M!(wind_config.backup_path |> Default),
 			"home_dir": wind_config.profiles.home,
 			"is_packaged": wind_config.is_packaged,
+			"log_level": wind_config.log_level,
+			"machine_id": machine_id,
+			"platform": wind_config.platform,
+			"session_id": session_id,
+			"tmp_dir": wind_config.temp_path,
+			"user_data_dir": wind_config.user_data_path,
+			"window_id": wind_config.window_id.to_string(),
+			"zoom_level": wind_config.zoom_level.unwrap_or(0.0),
 		});
 
 		Ok(mountain_config)
@@ -389,18 +389,18 @@ impl ConfigurationBridge {
 		let is_valid = !mountain_config.is_null();
 
 		let status = ConfigurationStatus {
+			configuration_keys:match mountain_config.as_object() {
+				Some(obj) => obj.keys().map(|k| k.clone()).collect(),
+
+				None => Vec::new(),
+			},
+
 			is_valid,
 
 			last_sync:M!(std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				|> Map(|Each| Each.as_millis() as u64)
 				|> Default),
-
-			configuration_keys:match mountain_config.as_object() {
-				Some(obj) => obj.keys().map(|k| k.clone()).collect(),
-
-				None => Vec::new(),
-			},
 		};
 
 		Ok(status)
@@ -605,8 +605,8 @@ pub async fn get_configuration_data(
 			// Convert to Wind format
 			let config_data = serde_json::json!({
 				"application": mountain_config.clone(),
-				"workspace": mountain_config.clone(),
-				"profile": mountain_config.clone()
+				"profile": mountain_config.clone(),
+				"workspace": mountain_config.clone()
 			});
 
 			dev_log!(

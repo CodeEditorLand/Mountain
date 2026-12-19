@@ -107,13 +107,13 @@ pub fn Fn(Root:&Path) -> Result<Vec<Realization::Struct>, Vec<String>> {
 		};
 
 		Out.push(Realization::Struct {
-			Name:Name.to_string(),
+			Authority:Authority.to_string(),
 
 			File:Relative.to_string(),
 
 			Link:Link.to_string(),
 
-			Authority:Authority.to_string(),
+			Name:Name.to_string(),
 
 			Representation:Representation.to_string(),
 		});

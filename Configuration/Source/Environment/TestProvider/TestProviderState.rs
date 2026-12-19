@@ -30,7 +30,7 @@ pub struct Struct {
 impl Struct {
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
-		Self { Controllers:HashMap::new(), ActiveRuns:HashMap::new() }
+		Self { ActiveRuns:HashMap::new(), Controllers:HashMap::new() }
 	}
 }
 

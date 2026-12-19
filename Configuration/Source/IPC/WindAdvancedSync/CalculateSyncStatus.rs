@@ -38,14 +38,14 @@ pub(crate) fn Fn(
 		.count() as u32;
 
 	SyncStatus {
-		total_documents:total,
-
-		synced_documents:synced,
-
 		conflicted_documents:conflicted,
+
+		last_sync_duration_ms:0,
 
 		offline_documents:offline,
 
-		last_sync_duration_ms:0,
+		synced_documents:synced,
+
+		total_documents:total,
 	}
 }

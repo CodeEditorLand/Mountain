@@ -42,5 +42,5 @@ pub async fn UnregisterExtensionKeybindings(
 		.Keybindings
 		.RemoveKeybindingsBySource(&ExtensionIdentifier);
 
-	Ok(json!({ "success": true, "removed": Removed }))
+	Ok(json!({ "removed": Removed, "success": true }))
 }

@@ -39,11 +39,11 @@ pub async fn Fn(
 
 	let Info = Found.map(|Value| {
 		ExtensionInfo {
-			id:Request.extension_id,
 			display_name:M!(Value |> Key("Name") |> Texted |> Or("") |> Genic),
-			version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
-			is_active:true,
 			extension_path:M!(Value |> Key("ExtensionLocation") |> Texted |> Or("") |> Genic),
+			id:Request.extension_id,
+			is_active:true,
+			version:M!(Value |> Key("Version") |> Texted |> Or("") |> Genic),
 		}
 	});
 

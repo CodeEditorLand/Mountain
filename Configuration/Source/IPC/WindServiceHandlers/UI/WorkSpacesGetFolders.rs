@@ -24,9 +24,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.enumerate()
 		.map(|(Index, Folder)| {
 			json!({
-				"uri": Folder.URI.to_string(),
-				"name": Folder.Name,
 				"index": Index,
+				"name": Folder.Name,
+				"uri": Folder.URI.to_string(),
 			})
 		})
 		.collect();

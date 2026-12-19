@@ -75,8 +75,8 @@ async fn UpdateConfigurationValueAndNotify(
 
 	if result.is_ok() {
 		let Payload = json!({
-			"keys": [KeyForEvents.clone()],
 			"affected": [KeyForEvents.clone()],
+			"keys": [KeyForEvents.clone()],
 		});
 
 		let AppHandle = run_time.Environment.ApplicationHandle.clone();

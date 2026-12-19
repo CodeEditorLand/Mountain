@@ -37,9 +37,9 @@ impl Struct {
 
 			Data,
 
-			Success:true,
-
 			Error:None,
+
+			Success:true,
 
 			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
 		}
@@ -55,9 +55,9 @@ impl Struct {
 
 			Data:serde_json::Value::Null,
 
-			Success:false,
-
 			Error:Some(Error.into()),
+
+			Success:false,
 
 			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
 		}

@@ -336,7 +336,7 @@ impl CocoonServiceImpl {
 	pub fn new(environment:Arc<MountainEnvironment>) -> Self {
 		dev_log!("cocoon", "[CocoonService] New instance created");
 
-		Self { environment, ActiveOperations:Arc::new(BBTreeMap::new()) }
+		Self { ActiveOperations:Arc::new(BBTreeMap::new()), environment }
 	}
 
 	/// Registers an operation for potential cancellation.
@@ -456,17 +456,17 @@ impl CocoonServiceImpl {
 		// `.as_array()` call finds the language entry: [{ "language":
 		// "typescript" }].
 		let dto = ProviderRegistrationDTO {
+			ExtensionIdentifier:json!(extension_id),
+
 			Handle:handle,
+
+			Options:None,
 
 			ProviderType:provider_type,
 
 			Selector:json!([{ "language": language_selector }]),
 
 			SideCarIdentifier:"cocoon-main".to_string(),
-
-			ExtensionIdentifier:json!(extension_id),
-
-			Options:None,
 		};
 
 		self.environment

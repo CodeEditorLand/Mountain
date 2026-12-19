@@ -76,12 +76,12 @@ impl ProviderRegistrationDTO {
 		}
 
 		Ok(Self {
+			ExtensionIdentifier,
 			Handle,
+			Options:None,
 			ProviderType,
 			Selector,
 			SideCarIdentifier,
-			ExtensionIdentifier,
-			Options:None,
 		})
 	}
 

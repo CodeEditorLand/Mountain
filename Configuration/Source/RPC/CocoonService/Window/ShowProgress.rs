@@ -37,10 +37,10 @@ pub async fn Fn(
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://progress/start",
 		json!({
-			"handle": Handle,
-			"title": Request.title,
 			"cancellable": Request.cancellable,
+			"handle": Handle,
 			"location": Request.location,
+			"title": Request.title,
 		}),
 	);
 

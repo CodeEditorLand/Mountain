@@ -49,7 +49,7 @@ pub async fn Fn(
 
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		"sky://commands/executed",
-		json!({ "command": CommandID, "arguments": CommandArgs }),
+		json!({ "arguments": CommandArgs, "command": CommandID }),
 	);
 
 	// Dual-emit to Cocoon via Vine so `vscode.commands.onDidExecuteCommand`
@@ -64,7 +64,7 @@ pub async fn Fn(
 	let _ = crate::Vine::Client::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"$acceptCommandExecuted".to_string(),
-		json!({ "command": CommandID, "arguments": CommandArgs }),
+		json!({ "arguments": CommandArgs, "command": CommandID }),
 	)
 	.await;
 

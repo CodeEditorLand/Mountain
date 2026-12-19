@@ -68,7 +68,7 @@ impl WorkSpaceFolderStateDTO {
 			));
 		}
 
-		Ok(Self { URI, Name, Index })
+		Ok(Self { Index, Name, URI })
 	}
 
 	/// Updates the name with validation.

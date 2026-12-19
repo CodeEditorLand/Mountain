@@ -69,19 +69,19 @@ impl Default for MarkerState {
 		Self {
 			ActiveCustomDocuments:Arc::new(BBTreeMap::new()),
 
+			ActiveSourceControlManagementProvider:Arc::new(AtomicU32::new(0)),
+
 			ActiveStatusBarItems:Arc::new(BBTreeMap::new()),
-
-			SourceControlManagementProviders:Arc::new(BBTreeMap::new()),
-
-			SourceControlManagementGroups:Arc::new(BBTreeMap::new()),
-
-			SourceControlManagementResources:Arc::new(BBTreeMap::new()),
 
 			NextSourceControlManagementProviderHandle:Arc::new(AtomicU32::new(
 				1,
 			)),
 
-			ActiveSourceControlManagementProvider:Arc::new(AtomicU32::new(0)),
+			SourceControlManagementGroups:Arc::new(BBTreeMap::new()),
+
+			SourceControlManagementProviders:Arc::new(BBTreeMap::new()),
+
+			SourceControlManagementResources:Arc::new(BBTreeMap::new()),
 		}
 	}
 }

@@ -185,13 +185,13 @@ async fn HandleFileStat(args:&[Value]) -> Result<Value, String> {
 		(metadata.permissions().readonly(), None::<u32>);
 
 	let mut result = json!({
-		"isFile": is_file,
-		"isDirectory": is_dir,
-		"isSymlink": is_symlink,
-		"size": size,
-		"mtime": modified,
 		"ctime": created,
+		"isDirectory": is_dir,
+		"isFile": is_file,
+		"isSymlink": is_symlink,
+		"mtime": modified,
 		"readonly": readonly,
+		"size": size,
 	});
 
 	match permissions {
@@ -276,9 +276,9 @@ async fn HandleFileReaddir(args:&[Value]) -> Result<Value, String> {
 		let is_symlink = false;
 
 		result.push(json!({
-			"name": name,
 			"isDirectory": is_dir,
 			"isSymlink": is_symlink,
+			"name": name,
 		}));
 	}
 
@@ -376,8 +376,8 @@ async fn HandleSearch(params:&Value) -> Result<Value, String> {
 	dev_log!("nativebus", "search: ack (empty results)");
 
 	Ok(json!({
-		"results": [],
 		"matches": 0,
+		"results": [],
 	}))
 }
 

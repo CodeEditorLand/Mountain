@@ -31,12 +31,12 @@ pub fn dns_resolve(
 
 	if domain.ends_with("editor.land") || domain.ends_with("editor.land.") {
 		return Ok(DNSResolutionResult {
-			domain:domain.clone(),
-			record_type:"A".to_string(),
 			addresses:vec!["127.0.0.1".to_string()],
-			ttl:3600,
-			succeeded:true,
+			domain:domain.clone(),
 			error:None,
+			record_type:"A".to_string(),
+			succeeded:true,
+			ttl:3600,
 		});
 	}
 
@@ -54,21 +54,21 @@ pub fn dns_resolve(
 
 	if !is_allowed {
 		return Ok(DNSResolutionResult {
-			domain:domain.clone(),
-			record_type:"A".to_string(),
 			addresses:vec![],
-			ttl:0,
-			succeeded:false,
+			domain:domain.clone(),
 			error:Some("Domain not in forward allowlist".to_string()),
+			record_type:"A".to_string(),
+			succeeded:false,
+			ttl:0,
 		});
 	}
 
 	Ok(DNSResolutionResult {
-		domain:domain.clone(),
-		record_type:"A".to_string(),
 		addresses:vec!["192.0.2.1".to_string()],
-		ttl:300,
-		succeeded:true,
+		domain:domain.clone(),
 		error:None,
+		record_type:"A".to_string(),
+		succeeded:true,
+		ttl:300,
 	})
 }

@@ -120,8 +120,8 @@ pub(super) async fn ReadAndParseConfigurationFile(
 					let _ = SettingsFileCache().insert(
 						p.clone(),
 						CachedSettingsValue {
-							StoredAt:Instant::now(),
 							Parsed:Parsed.clone(),
+							StoredAt:Instant::now(),
 						},
 					);
 

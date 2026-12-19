@@ -65,10 +65,10 @@ pub(crate) async fn Fn(
 		M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone()));
 
 	let DapRequest = json!({
+		"arguments": RequestArguments,
+		"command": Command,
 		"seq": RequestSeq,
 		"type": "request",
-		"command": Command,
-		"arguments": RequestArguments,
 	});
 
 	match SessionEntry.as_ref() {
@@ -113,9 +113,9 @@ pub(crate) async fn Fn(
 					// response is correlated by `request_seq` on the
 					// renderer side.
 					return Ok(json!({
-						"success": true,
-						"sessionId": SessionID,
 						"command": Command,
+						"sessionId": SessionID,
+						"success": true,
 						"transport": "stdio",
 					}));
 				},
@@ -151,7 +151,7 @@ pub(crate) async fn Fn(
 		.SendRequestToSideCar(
 			TargetSidecar,
 			SendDapMethod,
-			json!([{ "sessionId": SessionID, "request": DapRequest }]),
+			json!([{ "request": DapRequest, "sessionId": SessionID }]),
 			15000,
 		)
 		.await

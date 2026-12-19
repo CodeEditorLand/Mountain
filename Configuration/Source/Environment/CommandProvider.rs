@@ -72,9 +72,9 @@ impl<R:Runtime> Clone for CommandHandler<R> {
 
 			Self::Proxied { SideCarIdentifier, CommandIdentifier } => {
 				Self::Proxied {
-					SideCarIdentifier:SideCarIdentifier.clone(),
-
 					CommandIdentifier:CommandIdentifier.clone(),
+
+					SideCarIdentifier:SideCarIdentifier.clone(),
 				}
 			},
 
@@ -314,7 +314,7 @@ impl Executor::Trait for MountainEnvironment {
 					};
 
 					let Payload =
-						json!({ "id": CommandIdentifier, "args": Args });
+						json!({ "args": Args, "id": CommandIdentifier });
 
 					match self.ApplicationHandle.get_webview_window("main") {
 						Some(Window) => {
@@ -555,8 +555,8 @@ impl Executor::Trait for MountainEnvironment {
 			self.ApplicationState.Extension.Registry.CommandRegistry.insert(
 				CommandIdentifier.clone(),
 				CommandHandler::Proxied {
-					SideCarIdentifier,
 					CommandIdentifier,
+					SideCarIdentifier,
 				},
 			);
 

@@ -615,7 +615,7 @@ pub(crate) fn Parse(Source:&str) -> Result<WhenExpression, String> {
 
 	let Tokens = Tokenize(Trimmed)?;
 
-	let mut Machine = Parser { Tokens, Position:0 };
+	let mut Machine = Parser { Position:0, Tokens };
 
 	let Expression = Machine.ParseOr()?;
 
@@ -905,7 +905,7 @@ mod Tests {
 	#[test]
 	fn BareKeyTruthiness() {
 		let Context =
-			json!({ "editorTextFocus": true, "emptyText": "", "count": 0 });
+			json!({ "count": 0, "editorTextFocus": true, "emptyText": "" });
 
 		assert!(EvaluateClause(Some("editorTextFocus"), &Context));
 
@@ -934,7 +934,7 @@ mod Tests {
 
 	#[test]
 	fn EqualityComparisons() {
-		let Context = json!({ "resourceLangId": "python", "debugState": "inactive", "groupCount": 2 });
+		let Context = json!({ "debugState": "inactive", "groupCount": 2, "resourceLangId": "python" });
 
 		assert!(EvaluateClause(Some("resourceLangId == python"), &Context));
 

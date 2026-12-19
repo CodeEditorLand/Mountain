@@ -45,13 +45,13 @@ pub struct StateBuildConfig {
 impl Default for StateBuildConfig {
 	fn default() -> Self {
 		Self {
+			enable_snapshots:false,
+
 			#[cfg(feature = "Debug")]
 			strict_validation:true,
 
 			#[cfg(not(feature = "Debug"))]
 			strict_validation:false,
-
-			enable_snapshots:false,
 
 			#[cfg(feature = "Debug")]
 			verbose_logging:true,

@@ -86,8 +86,8 @@ pub async fn GetSCMSubmodules(
 				.map(str::to_string);
 
 			json!({
-				"path": Path,
 				"commit": Commit,
+				"path": Path,
 				"ref": Ref,
 				"state": State,
 			})

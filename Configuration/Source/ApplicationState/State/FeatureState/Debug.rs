@@ -138,13 +138,13 @@ impl Default for DebugState {
 		dev_log!("exthost", "[DebugState] Initializing default debug state...");
 
 		Self {
-			DebugConfigurationProviders:Arc::new(BBTreeMap::new()),
+			Breakpoints:Arc::new(BBTreeMap::new()),
 
 			DebugAdapterDescriptorFactories:Arc::new(BBTreeMap::new()),
 
-			DebugSessions:Arc::new(BBTreeMap::new()),
+			DebugConfigurationProviders:Arc::new(BBTreeMap::new()),
 
-			Breakpoints:Arc::new(BBTreeMap::new()),
+			DebugSessions:Arc::new(BBTreeMap::new()),
 		}
 	}
 }

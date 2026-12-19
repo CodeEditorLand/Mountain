@@ -391,13 +391,13 @@ impl WindAdvancedSync {
 		let mut sync = M!(Locked(self.document_sync));
 
 		let document = SynchronizedDocument {
+			content_hash:"".to_string(),
+
 			document_id:document_id.clone(),
 
 			file_path,
 
 			last_modified:M!(Since(SystemTime::now())),
-
-			content_hash:"".to_string(),
 
 			sync_state:SyncState::Synced,
 
@@ -466,15 +466,15 @@ impl WindAdvancedSync {
 	/// Clone sync for async tasks
 	fn CloneSync(&self) -> WindAdvancedSync {
 		WindAdvancedSync {
-			runtime:self.runtime.clone(),
-
 			document_sync:self.document_sync.clone(),
 
-			ui_state_sync:self.ui_state_sync.clone(),
+			performance_stats:self.performance_stats.clone(),
 
 			real_time_updates:self.real_time_updates.clone(),
 
-			performance_stats:self.performance_stats.clone(),
+			runtime:self.runtime.clone(),
+
+			ui_state_sync:self.ui_state_sync.clone(),
 			// mountain_ipc: self.mountain_ipc.clone(),
 		}
 	}

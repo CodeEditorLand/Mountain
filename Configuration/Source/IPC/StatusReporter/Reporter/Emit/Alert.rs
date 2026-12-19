@@ -63,8 +63,8 @@ mod Test {
 	fn Monitor(Score:f64) -> Arc<Mutex<HealthMonitor>> {
 		Arc::new(Mutex::new(HealthMonitor {
 			health_score:Score,
-			last_health_check:0,
 			issues_detected:Vec::new(),
+			last_health_check:0,
 			recovery_attempts:0,
 		}))
 	}

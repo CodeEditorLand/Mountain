@@ -31,17 +31,17 @@ fn JSONToItem(ItemValue:&Value) -> CallHierarchyItem {
 	let Field = JSONMap::Item(ItemValue);
 
 	CallHierarchyItem {
-		name:Field.Name,
+		detail:Field.Detail,
 
 		kind:Field.Kind,
 
-		uri:Field.URI,
+		name:Field.Name,
 
 		range:Field.Range,
 
 		selection_range:Field.SelectionRange,
 
-		detail:Field.Detail,
+		uri:Field.URI,
 	}
 }
 
@@ -71,9 +71,9 @@ pub async fn Fn(
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
-		LineNumber:Line,
-
 		Column:Character,
+
+		LineNumber:Line,
 	};
 
 	let Forward =

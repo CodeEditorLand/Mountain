@@ -41,10 +41,10 @@ pub fn Fn(
 		"sky://webview/create",
 		json!({
 			"handle": Handle,
-			"viewType": ViewType,
+			"preserveFocus": M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)),
 			"title": Title,
 			"viewColumn": M!(Params |> Key("viewColumn")),
-			"preserveFocus": M!(Params |> Key("preserveFocus") |> Flagged |> Or(false)),
+			"viewType": ViewType,
 		}),
 	) {
 		Ok(()) => {

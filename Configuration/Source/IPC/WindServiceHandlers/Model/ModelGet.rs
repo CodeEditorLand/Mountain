@@ -34,10 +34,10 @@ pub async fn Fn(
 
 		Some(Document) => {
 			Ok(json!({
-				"uri": URI,
 				"content": Document.Lines.join(&Document.EOL),
-				"version": Document.Version,
 				"languageId": Document.LanguageIdentifier,
+				"uri": URI,
+				"version": Document.Version,
 			}))
 		},
 	}

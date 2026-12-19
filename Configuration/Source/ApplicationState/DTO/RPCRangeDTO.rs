@@ -85,7 +85,7 @@ impl RPCRangeDTO {
 				.to_string());
 		}
 
-		Ok(Self { StartLineNumber, StartColumn, EndLineNumber, EndColumn })
+		Ok(Self { EndColumn, EndLineNumber, StartColumn, StartLineNumber })
 	}
 
 	/// Checks if this is an empty range (start equals end).

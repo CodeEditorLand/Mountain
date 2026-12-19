@@ -437,9 +437,9 @@ impl CertificateManager {
 
 		Ok(ServerCertData {
 			cert_pem,
+			info,
 			key_pem,
 			server_config:Arc::new(server_config),
-			info,
 			valid_until,
 		})
 	}
@@ -775,12 +775,12 @@ impl CertificateManager {
 		}
 
 		Ok(CertificateInfo {
-			subject,
+			is_self_signed:is_ca,
 			issuer,
+			sans,
+			subject,
 			valid_from,
 			valid_until,
-			is_self_signed:is_ca,
-			sans,
 		})
 	}
 
@@ -803,9 +803,9 @@ impl CertificateManager {
 		let ShouldRenew = days_until_expiry <= Self::RenewalThresholdDays;
 
 		Ok(CertValidityResult {
-			is_valid,
-			days_until_expiry,
 			ShouldRenew,
+			days_until_expiry,
+			is_valid,
 			not_after:not_after_chrono,
 		})
 	}

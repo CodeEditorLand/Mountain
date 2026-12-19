@@ -26,6 +26,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://progress/update",
-		json!({ "id": ID, "message": Message, "increment": Increment }),
+		json!({ "id": ID, "increment": Increment, "message": Message }),
 	);
 }

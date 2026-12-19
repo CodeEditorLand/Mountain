@@ -42,7 +42,7 @@ pub(super) async fn SetTreeViewMessage(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetMessage.AsStr(),
-			json!({ "viewId": view_identifier, "message": message }),
+			json!({ "message": message, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Common::Enum::UserInterfaceInteraction {
@@ -82,9 +82,9 @@ pub(super) async fn SetTreeViewTitle(
 		.emit(
 			SkyEvent::Enum::TreeViewSetTitle.AsStr(),
 			json!({
-				"viewId": view_identifier,
-				"title": title,
 				"description": description,
+				"title": title,
+				"viewId": view_identifier,
 			}),
 		)
 		.map_err(|Error| {
@@ -141,7 +141,7 @@ pub(super) async fn SetTreeViewBadge(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetBadge.AsStr(),
-			json!({ "viewId": view_identifier, "badge": badge }),
+			json!({ "badge": badge, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Common::Enum::UserInterfaceInteraction {

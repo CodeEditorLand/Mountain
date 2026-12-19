@@ -140,7 +140,7 @@ fn CommandFormatDocument(
 			.map_err(|_| "Invalid URI in window state".to_string())?;
 
 		// Example formatting options
-		let Options = json!({ "tabSize": 4, "insertSpaces": true });
+		let Options = json!({ "insertSpaces": true, "tabSize": 4 });
 
 		// 1. Get the formatting edits from the language feature provider.
 		let LanguageProvider:Arc<dyn Registry::Trait> =
@@ -257,7 +257,7 @@ fn CommandSaveDocument(
 			crate::Vine::Client::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"document.willSave".to_string(),
-				json!({ "uri": URIVal, "reason": 1 }),
+				json!({ "reason": 1, "uri": URIVal }),
 			),
 		)
 		.await;
@@ -687,28 +687,28 @@ pub fn RegisterNativeCommands(
 	let _ = ApplicationState.Feature.TreeViews.ActiveTreeViews.insert(
 		ExplorerViewID.clone(),
 		TreeViewStateDTO {
-			ViewIdentifier:ExplorerViewID,
-
-			Provider:Some(ExplorerProvider),
-
-			// This is a native provider
-			SideCarIdentifier:None,
-
-			IsVisible:false,
+			Badge:None,
 
 			CanSelectMany:true,
+
+			// This is a native provider
+			Description:None,
 
 			HasHandleDrag:false,
 
 			HasHandleDrop:false,
 
+			IsVisible:false,
+
 			Message:None,
+
+			Provider:Some(ExplorerProvider),
+
+			SideCarIdentifier:None,
 
 			Title:Some("Explorer".to_string()),
 
-			Description:None,
-
-			Badge:None,
+			ViewIdentifier:ExplorerViewID,
 		},
 	);
 

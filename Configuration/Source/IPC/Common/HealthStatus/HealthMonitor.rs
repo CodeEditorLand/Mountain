@@ -36,9 +36,9 @@ impl Default for Struct {
 
 			Issues:Vec::new(),
 
-			RecoveryAttempts:0,
-
 			LastCheck:Instant::now(),
+
+			RecoveryAttempts:0,
 		}
 	}
 }

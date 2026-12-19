@@ -128,10 +128,10 @@ pub async fn Fn(
 
 				(
 					json!({
-						"pattern": Pattern,
-						"isRegExp": IsRegex,
 						"isCaseSensitive": IsCase,
+						"isRegExp": IsRegex,
 						"isWordMatch": IsWord,
+						"pattern": Pattern,
 					}),
 					Value::Object(Options),
 					ClientID,

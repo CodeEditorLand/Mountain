@@ -81,7 +81,7 @@ pub fn Replace(ExtensionID:&str, Variable:String, Value:String) {
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
-				Mutator { Variable, Value, Kind:MutatorType::Replace },
+				Mutator { Kind:MutatorType::Replace, Value, Variable },
 			);
 		},
 	);
@@ -96,7 +96,7 @@ pub fn Append(ExtensionID:&str, Variable:String, Value:String) {
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
-				Mutator { Variable, Value, Kind:MutatorType::Append },
+				Mutator { Kind:MutatorType::Append, Value, Variable },
 			);
 		},
 	);
@@ -111,7 +111,7 @@ pub fn Prepend(ExtensionID:&str, Variable:String, Value:String) {
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
-				Mutator { Variable, Value, Kind:MutatorType::Prepend },
+				Mutator { Kind:MutatorType::Prepend, Value, Variable },
 			);
 		},
 	);

@@ -189,7 +189,7 @@ fn One(
 	let Name = Ident::new(&Type.Name, Span::call_site());
 
 	let Context =
-		Context { Owner:&Type.Name, Field:&Type.Field, Known, Collide };
+		Context { Collide, Field:&Type.Field, Known, Owner:&Type.Name };
 
 	let mut Field = Token::new();
 

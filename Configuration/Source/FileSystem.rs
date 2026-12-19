@@ -55,20 +55,20 @@ impl Struct {
 		FileType:Type::Enum,
 	) -> Value {
 		json!({
-			"handle": URI.to_string(),
-			"label": { "label": Name },
 			// 1 = collapsed, 0 = leaf.
 			"collapsibleState": if FileType == Type::Enum::Directory { 1 } else { 0 },
-			"resourceUri": json!({ "external": URI.to_string() }),
 			"command": if FileType == Type::Enum::File {
 				Some(json!({
+					"arguments": [json!({ "external": URI.to_string() })],
 					"id": "vscode.open",
-					"title": "Open File",
-					"arguments": [json!({ "external": URI.to_string() })]
+					"title": "Open File"
 				}))
 			} else {
 				None
-			}
+			},
+			"handle": URI.to_string(),
+			"label": { "label": Name },
+			"resourceUri": json!({ "external": URI.to_string() })
 		})
 	}
 }

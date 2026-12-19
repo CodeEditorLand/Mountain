@@ -49,11 +49,11 @@ pub async fn Fn(
 					);
 
 					Common::Enum::FileSystemIO {
-						Path:parent.to_path_buf(),
 						Description:format!(
 							"Failed to create directory: {}",
 							e
 						),
+						Path:parent.to_path_buf(),
 					}
 				})?;
 
@@ -95,8 +95,8 @@ pub async fn Fn(
 		);
 
 		Common::Enum::FileSystemIO {
-			Path:temp_path.clone(),
 			Description:format!("Failed to write memento: {}", e),
+			Path:temp_path.clone(),
 		}
 	})?;
 
@@ -113,8 +113,8 @@ pub async fn Fn(
 		let _ = fs::remove_file(&temp_path);
 
 		Common::Enum::FileSystemIO {
-			Path:StorageFilePath.to_path_buf(),
 			Description:format!("Failed to rename memento file: {}", e),
+			Path:StorageFilePath.to_path_buf(),
 		}
 	})?;
 

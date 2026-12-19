@@ -122,50 +122,50 @@ impl Struct {
 		dev_log!("lifecycle", "Creating IPC status reporter");
 
 		Self {
-			runtime,
-
-			ipc_server:None,
-
-			status_history:Arc::new(Mutex::new(Vec::new())),
-
-			start_time:SystemTime::now(),
+			discovered_services:Arc::new(RwLock::new(HashSet::new())),
 
 			error_count:Arc::new(Mutex::new(0)),
 
+			health_monitor:Arc::new(Mutex::new(HealthMonitor {
+				health_score:100.0,
+				issues_detected:Vec::new(),
+				last_health_check:M!(SystemTime::now()
+					.duration_since(SystemTime::UNIX_EPOCH)
+					|> Map(|Each| Each.as_millis() as u64)
+					|> Default),
+				recovery_attempts:0,
+			})),
+
+			ipc_server:None,
+
 			performance_metrics:Arc::new(Mutex::new(PerformanceMetrics {
-				messages_per_second:0.0,
 				average_latency_ms:0.0,
-				peak_latency_ms:0.0,
 				compression_ratio:1.0,
 				connection_pool_utilization:0.0,
-				memory_usage_mb:0.0,
 				cpu_usage_percent:0.0,
 				last_update:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)
 					|> Default),
+				memory_usage_mb:0.0,
+				messages_per_second:0.0,
+				peak_latency_ms:0.0,
 			})),
 
-			health_monitor:Arc::new(Mutex::new(HealthMonitor {
-				health_score:100.0,
-				last_health_check:M!(SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					|> Map(|Each| Each.as_millis() as u64)
-					|> Default),
-				issues_detected:Vec::new(),
-				recovery_attempts:0,
-			})),
+			runtime,
 
 			service_registry:Arc::new(RwLock::new(ServiceRegistry {
-				services:HashMap::new(),
+				discovery_interval:30000,
 				last_discovery:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)
 					|> Default),
-				discovery_interval:30000,
+				services:HashMap::new(),
 			})),
 
-			discovered_services:Arc::new(RwLock::new(HashSet::new())),
+			start_time:SystemTime::now(),
+
+			status_history:Arc::new(Mutex::new(Vec::new())),
 		}
 	}
 }

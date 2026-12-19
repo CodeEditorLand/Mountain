@@ -81,10 +81,10 @@ impl OutputChannelStateDTO {
 		}
 
 		Ok(Self {
-			Name:Name.to_string(),
-			LanguageIdentifier,
 			Buffer:String::new(),
 			IsVisible:false,
+			LanguageIdentifier,
+			Name:Name.to_string(),
 		})
 	}
 

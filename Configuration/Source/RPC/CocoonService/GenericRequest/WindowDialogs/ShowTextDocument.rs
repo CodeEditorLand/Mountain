@@ -36,7 +36,7 @@ pub fn Fn(
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/openDocument",
 
-		json!({ "uri": URI, "viewColumn": ViewColumn, "preserveFocus": PreserveFocus }),
+		json!({ "preserveFocus": PreserveFocus, "uri": URI, "viewColumn": ViewColumn }),
 	) {
 		Ok(()) => super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true })),
 

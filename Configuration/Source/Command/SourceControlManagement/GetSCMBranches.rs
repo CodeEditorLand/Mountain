@@ -77,9 +77,9 @@ pub async fn GetSCMBranches(
 			let IsRemote = Upstream.is_none() && Name.starts_with("origin/");
 
 			json!({
-				"name": Name,
 				"isCurrent": IsCurrent,
 				"isRemote": IsRemote,
+				"name": Name,
 				"upstream": Upstream,
 			})
 		})

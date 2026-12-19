@@ -25,6 +25,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/message",
-		json!({ "panelId": PanelID, "method": Method, "params": MsgParams }),
+		json!({ "method": Method, "panelId": PanelID, "params": MsgParams }),
 	);
 }

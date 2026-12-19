@@ -43,9 +43,9 @@ pub(super) async fn OnTreeNodeExpanded(
 		.emit(
 			SkyEvent::Enum::TreeViewNodeExpanded.AsStr(),
 			json!({
-				"viewId": view_identifier,
 				"elementHandle": element_handle,
-				"expanded": is_expanded
+				"expanded": is_expanded,
+				"viewId": view_identifier
 			}),
 		)
 		.map_err(|Error| {
@@ -78,8 +78,8 @@ pub(super) async fn OnTreeSelectionChanged(
 		.emit(
 			SkyEvent::Enum::TreeViewSelectionChanged.AsStr(),
 			json!({
-				"viewId": view_identifier,
-				"selectedHandles": selected_handles
+				"selectedHandles": selected_handles,
+				"viewId": view_identifier
 			}),
 		)
 		.map_err(|Error| {

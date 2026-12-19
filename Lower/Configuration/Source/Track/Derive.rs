@@ -114,55 +114,55 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 
 		for Each in &Unimplemented {
 			Finding.push(Finding::Struct {
-				Kind:"Unimplemented".to_string(),
-
-				Domain:Step.Name.clone(),
-
-				Subject:Each.clone(),
-
 				Detail:format!(
-					"`{0}Matches` claims `{1}` but `{0}CreateEffect` has \
-					 no arm for it, so the dispatcher returns its \
+					"`{0}Matches` claims `{1}` but `{0}CreateEffect` has no \
+					 arm for it, so the dispatcher returns its \
 					 matched-without-handler error",
 					Step.Name, Each
 				),
+
+				Domain:Step.Name.clone(),
+
+				Kind:"Unimplemented".to_string(),
+
+				Subject:Each.clone(),
 			});
 		}
 
 		for Each in &Unclaimed {
 			Finding.push(Finding::Struct {
-				Kind:"Unclaimed".to_string(),
-
-				Domain:Step.Name.clone(),
-
-				Subject:Each.clone(),
-
 				Detail:format!(
 					"`{0}CreateEffect` implements `{1}` but no form of \
 					 `{0}Matches` accepts it, so the arm is unreachable",
 					Step.Name, Each
 				),
+
+				Domain:Step.Name.clone(),
+
+				Kind:"Unclaimed".to_string(),
+
+				Subject:Each.clone(),
 			});
 		}
 
 		Domain.push(Domain::Struct {
-			Name:Step.Name.clone(),
-
-			Order:Index as u32,
-
 			Declining:Step.Declining,
-
-			Predicate:Form,
-
-			Operation,
-
-			Extraction,
 
 			Enumeration,
 
-			Unimplemented,
+			Extraction,
+
+			Name:Step.Name.clone(),
+
+			Operation,
+
+			Order:Index as u32,
+
+			Predicate:Form,
 
 			Unclaimed,
+
+			Unimplemented,
 		});
 	}
 
@@ -171,12 +171,6 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	// decline.
 	for Each in Reachability::Fn(&Domain) {
 		Finding.push(Finding::Struct {
-			Kind:Each.State.clone(),
-
-			Domain:Each.Domain.clone(),
-
-			Subject:Each.Operation.clone(),
-
 			Detail:match Each.State.as_str() {
 				"Shadowed" => {
 					format!(
@@ -195,6 +189,12 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 					)
 				},
 			},
+
+			Domain:Each.Domain.clone(),
+
+			Kind:Each.State.clone(),
+
+			Subject:Each.Operation.clone(),
 		});
 	}
 
@@ -226,18 +226,18 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 		match Each.Authority.as_str() {
 			"NoLocalCheckObserved" => {
 				Finding.push(Finding::Struct {
-					Kind:"NoLocalCheckObserved".to_string(),
-
-					Domain:"FileSystem.Stat".to_string(),
-
-					Subject:Each.Name.clone(),
-
 					Detail:format!(
 						"`{}` stats a path without consulting `PathSecurity`; \
 						 if a check applies, it is at transport admission and \
 						 not in this atom",
 						Each.Name
 					),
+
+					Domain:"FileSystem.Stat".to_string(),
+
+					Kind:"NoLocalCheckObserved".to_string(),
+
+					Subject:Each.Name.clone(),
 				});
 			},
 
@@ -256,11 +256,11 @@ pub fn Fn(Root:&Path) -> Result<Record::Struct, Vec<String>> {
 	Input.push(crate::Protocol::Service::SOURCE.to_string());
 
 	Ok(Record::Struct {
-		Domain,
-		Provider,
-		Finding,
-		Realization,
 		Delegate,
+		Domain,
+		Finding,
 		Input,
+		Provider,
+		Realization,
 	})
 }

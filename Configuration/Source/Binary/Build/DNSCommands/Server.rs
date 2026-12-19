@@ -26,5 +26,5 @@ pub fn dns_get_server_info(
 
 	let startup_time = StartupTime::Get::Fn();
 
-	Ok(DNSServerInfo { port, is_running, startup_time })
+	Ok(DNSServerInfo { is_running, port, startup_time })
 }

@@ -35,7 +35,7 @@ pub fn Fn(
 
 	match Environment
 		.ApplicationHandle
-		.emit("sky://editor/applyEdits", json!({ "uri": URI, "edits": Edits }))
+		.emit("sky://editor/applyEdits", json!({ "edits": Edits, "uri": URI }))
 	{
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(

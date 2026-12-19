@@ -35,9 +35,9 @@ pub async fn Fn(
 	let Position_ = Request.position.as_ref();
 
 	let PositionDTO_ = Position::Struct {
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-
 		Column:Position_.map(|P| P.character).unwrap_or(0),
+
+		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 	};
 
 	let Forward = Service

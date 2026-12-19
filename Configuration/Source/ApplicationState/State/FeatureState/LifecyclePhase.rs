@@ -111,9 +111,9 @@ impl LifecyclePhaseState {
 			ApplicationHandle,
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
 			serde_json::json!({
+				"label": Label,
 				"phase": NewPhase,
 				"previous": Previous,
-				"label": Label,
 			}),
 		) {
 			Ok(()) => {},

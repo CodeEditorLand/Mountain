@@ -38,18 +38,18 @@ pub(super) async fn SetStatusBarEntryImpl(
 		.insert(entry.EntryIdentifier.clone(), entry.clone());
 
 	let payload = json!({
+		"accessibilityInformation": entry.AccessibilityInformation,
+		"alignment": if entry.IsAlignedLeft { 0 } else { 1 },
+		"backgroundColor": entry.BackgroundColor,
+		"color": entry.Color,
+		"command": entry.Command,
+		"extensionId": entry.ExtensionIdentifier,
 		"id": entry.EntryIdentifier,
 		"itemId": entry.ItemIdentifier,
-		"extensionId": entry.ExtensionIdentifier,
 		"name": entry.Name,
+		"priority": entry.Priority,
 		"text": entry.Text,
 		"tooltip": entry.Tooltip,
-		"command": entry.Command,
-		"color": entry.Color,
-		"backgroundColor": entry.BackgroundColor,
-		"alignment": if entry.IsAlignedLeft { 0 } else { 1 },
-		"priority": entry.Priority,
-		"accessibilityInformation": entry.AccessibilityInformation,
 	});
 
 	env.ApplicationHandle

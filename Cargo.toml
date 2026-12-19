@@ -131,6 +131,13 @@ default = [
 
 ExtensionHostCocoon = []
 
+# Water's generated tile tree (`Configuration/Generated/`, written by
+# `Water --emit <MountainRoot> <water-dir>`): `Module.rs` plus `Matrix.rs`.
+# Off by default so a missing or stale tree never breaks the build; turn it on
+# to compile the tree and let ProviderLookup consult `Generated::Matrix::TILE`
+# between the manual provider match and the wildcard Passthrough fallback.
+water_generated = []
+
 # Research-preview only: the in-process debugger (`Binary/DebugREPL.rs`),
 # started only when `DebugREPL=1` is in the environment. Off by default; no
 # product build carries it.

@@ -56,162 +56,162 @@ struct Rule {
 static Rules:&[Rule] = &[
 	// ── 🔵 Status Bar ──
 	Rule {
-		pattern:"statusbar:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"statusbar:",
 
 		target:RedirectTarget::Wind,
 	},
 	Rule {
-		pattern:"$setStatusBarMessage",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"$setStatusBarMessage",
 
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 SCM ──
 	Rule {
-		pattern:"scm:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"scm:",
 
 		target:RedirectTarget::Cocoon,
 	},
 	Rule {
-		pattern:"$scm:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"$scm:",
 
 		target:RedirectTarget::Cocoon,
 	},
 	// ── 🔵 Search ──
 	Rule {
-		pattern:"search:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"search:",
 
 		target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Terminal ──
 	Rule {
-		pattern:"terminal:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"terminal:",
 
 		target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Output ──
 	Rule {
-		pattern:"output:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"output:",
 
 		target:RedirectTarget::Output,
 	},
 	// ── 🔵 File System ──
 	Rule {
+		action:SwallowAction::Swallow,
+
 		pattern:"file:read",
 
-		action:SwallowAction::Swallow,
-
 		target:RedirectTarget::Mountain,
 	},
 	Rule {
+		action:SwallowAction::Swallow,
+
 		pattern:"file:write",
 
-		action:SwallowAction::Swallow,
-
 		target:RedirectTarget::Mountain,
 	},
 	Rule {
+		action:SwallowAction::Swallow,
+
 		pattern:"file:stat",
 
-		action:SwallowAction::Swallow,
-
 		target:RedirectTarget::Mountain,
 	},
 	Rule {
+		action:SwallowAction::Swallow,
+
 		pattern:"file:delete",
 
-		action:SwallowAction::Swallow,
-
 		target:RedirectTarget::Mountain,
 	},
 	Rule {
+		action:SwallowAction::Swallow,
+
 		pattern:"file:mkdir",
 
-		action:SwallowAction::Swallow,
-
 		target:RedirectTarget::Mountain,
 	},
 	Rule {
-		pattern:"file:readdir",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"file:readdir",
 
 		target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Notifications ──
 	Rule {
-		pattern:"notification:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"notification:",
 
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Dialogs ──
 	Rule {
-		pattern:"dialog:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"dialog:",
 
 		target:RedirectTarget::Mountain,
 	},
 	// ── 🔵 Quick Input ──
 	Rule {
-		pattern:"quickInput:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"quickInput:",
 
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Keybindings ──
 	Rule {
-		pattern:"keybinding:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"keybinding:",
 
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Themes ──
 	Rule {
-		pattern:"theme:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"theme:",
 
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Configuration ──
 	Rule {
-		pattern:"configuration:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"configuration:",
 
 		target:RedirectTarget::Wind,
 	},
 	// ── 🔵 Telemetry — DISCARD ──
 	Rule {
-		pattern:"telemetry:",
-
 		action:SwallowAction::Discard,
+
+		pattern:"telemetry:",
 
 		target:RedirectTarget::None,
 	},
 	// ── 🔵 Extension Gallery ──
 	Rule {
-		pattern:"extensionsGallery:",
-
 		action:SwallowAction::Swallow,
+
+		pattern:"extensionsGallery:",
 
 		target:RedirectTarget::Wind,
 	},

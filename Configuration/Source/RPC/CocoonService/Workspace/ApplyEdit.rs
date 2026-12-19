@@ -35,22 +35,22 @@ pub async fn Fn(
 		.iter()
 		.map(|E| {
 			json!({
+				"newText": E.new_text,
 				"range": {
-					"start": E.range.as_ref().and_then(|R| R.start.as_ref()).map(|P| {
-						json!({ "line": P.line, "character": P.character })
-					}),
 					"end": E.range.as_ref().and_then(|R| R.end.as_ref()).map(|P| {
-						json!({ "line": P.line, "character": P.character })
+						json!({ "character": P.character, "line": P.line })
+					}),
+					"start": E.range.as_ref().and_then(|R| R.start.as_ref()).map(|P| {
+						json!({ "character": P.character, "line": P.line })
 					}),
 				},
-				"newText": E.new_text,
 			})
 		})
 		.collect();
 
 	match Service.environment.ApplicationHandle.emit(
 		"sky://editor/applyEdits",
-		json!({ "uri": URI, "edits": EditsJSON }),
+		json!({ "edits": EditsJSON, "uri": URI }),
 	) {
 		Ok(()) => Ok(Response::new(ApplyEditResponse { success:true })),
 

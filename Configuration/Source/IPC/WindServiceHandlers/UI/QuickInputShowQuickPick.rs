@@ -61,14 +61,6 @@ pub async fn Fn(
 		|> Default);
 
 	let Options = QuickPick::Struct {
-		PlaceHolder:M!(
-			Arguments
-				|> Key(1)
-				|> Child("placeholder")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
-
 		CanPickMany:Some(M!(
 			Arguments
 				|> Key(1)
@@ -76,6 +68,14 @@ pub async fn Fn(
 				|> Flagged
 				|> Default
 		)),
+
+		PlaceHolder:M!(
+			Arguments
+				|> Key(1)
+				|> Child("placeholder")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
 
 		Title:M!(
 			Arguments

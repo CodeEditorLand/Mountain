@@ -49,11 +49,11 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 	let Parsed = crate::Track::Read::Fn(&Root.join(Relative))?;
 
 	let mut Found = Collector {
-		Source:Relative.to_string(),
+		Out:Vec::new(),
 
 		Owner:Relative.to_string(),
 
-		Out:Vec::new(),
+		Source:Relative.to_string(),
 	};
 
 	syn::visit::Visit::visit_file(&mut Found, &Parsed);
@@ -113,13 +113,13 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 		};
 
 		self.Out.push(Struct {
-			Source:self.Source.clone(),
+			Kind:Kind.to_string(),
 
 			Line:Node.span().start().line,
 
 			Owner:self.Owner.clone(),
 
-			Kind:Kind.to_string(),
+			Source:self.Source.clone(),
 
 			Value,
 		});

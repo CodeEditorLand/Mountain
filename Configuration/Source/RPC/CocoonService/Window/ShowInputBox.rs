@@ -23,41 +23,41 @@ pub async fn Fn(
 	dev_log!("cocoon", "[CocoonService] show_input_box");
 
 	let Options = Some(InputBox::Struct {
-		Title:match Request.title.is_empty() {
-			true => None,
-			false => Some(Request.title),
+		IgnoreFocusOut:None,
+		IsPassword:match Request.password {
+			true => Some(true),
+			false => None,
 		},
 		PlaceHolder:match Request.placeholder.is_empty() {
 			true => None,
 			false => Some(Request.placeholder),
 		},
-		Value:match Request.value.is_empty() {
-			true => None,
-			false => Some(Request.value),
-		},
 		Prompt:match Request.prompt.is_empty() {
 			true => None,
 			false => Some(Request.prompt),
 		},
-		IsPassword:match Request.password {
-			true => Some(true),
-			false => None,
+		Title:match Request.title.is_empty() {
+			true => None,
+			false => Some(Request.title),
 		},
-		IgnoreFocusOut:None,
+		Value:match Request.value.is_empty() {
+			true => None,
+			false => Some(Request.value),
+		},
 	});
 
 	match Service.environment.ShowInputBox(Options).await {
 		Ok(Some(Value)) => {
 			Ok(Response::new(ShowInputBoxResponse {
-				value:Value,
 				cancelled:false,
+				value:Value,
 			}))
 		},
 
 		Ok(None) => {
 			Ok(Response::new(ShowInputBoxResponse {
-				value:String::new(),
 				cancelled:true,
+				value:String::new(),
 			}))
 		},
 
@@ -69,8 +69,8 @@ pub async fn Fn(
 			);
 
 			Ok(Response::new(ShowInputBoxResponse {
-				value:String::new(),
 				cancelled:true,
+				value:String::new(),
 			}))
 		},
 	}

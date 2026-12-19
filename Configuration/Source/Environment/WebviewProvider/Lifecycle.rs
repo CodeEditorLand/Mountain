@@ -102,17 +102,7 @@ async fn CreateWebviewPanelInner(
 	})?;
 
 	let state = WebviewStateDTO {
-		Handle:handle.clone(),
-
-		ViewType:view_type.clone(),
-
-		Title:title.clone(),
-
 		ContentOptions:content_options,
-
-		PanelOptions:panel_options_value.clone(),
-
-		SideCarIdentifier:"cocoon-main".to_string(),
 
 		ExtensionIdentifier:M!(extension_data_value
 			|> Key("id")
@@ -120,13 +110,23 @@ async fn CreateWebviewPanelInner(
 			|> Map(str::to_string)
 			|> Default),
 
+		Handle:handle.clone(),
+
+		Html:String::new(),
+
 		IsActive:true,
 
 		IsVisible:true,
 
+		PanelOptions:panel_options_value.clone(),
+
 		Ready:false,
 
-		Html:String::new(),
+		SideCarIdentifier:"cocoon-main".to_string(),
+
+		Title:title.clone(),
+
+		ViewType:view_type.clone(),
 	};
 
 	// Store the initial state with lifecycle state
@@ -191,7 +191,7 @@ async fn CreateWebviewPanelInner(
 		.emit::<Value>(
 			SkyEvent::Enum::WebviewCreated.AsStr(),
 
-			json!({ "Handle": handle.clone(), "ViewType": view_type.clone(), "Title": title_clone }),
+			json!({ "Handle": handle.clone(), "Title": title_clone, "ViewType": view_type.clone() }),
 		)
 		.map_err(|error| {
 			Common::Enum::IPCError { Description:format!("Failed to emit Webview creation event: {}", error) }

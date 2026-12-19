@@ -30,8 +30,8 @@ pub async fn Fn(
 		"sky://progress/update",
 		json!({
 			"handle": Request.handle,
-			"message": Request.message,
 			"increment": Request.increment,
+			"message": Request.message,
 		}),
 	);
 

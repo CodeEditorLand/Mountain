@@ -210,15 +210,15 @@ pub(crate) async fn Fn(
 	// the adapter is alive and listening.
 	let SessionEntry =
 		crate::ApplicationState::State::FeatureState::Debug::DebugSessionEntry {
-			SessionID:SessionID.clone(),
+			ChildPID:AdapterChildPID,
 
 			DebugType:DebugType.clone(),
+
+			SessionID:SessionID.clone(),
 
 			SideCarIdentifier:TargetSideCar.clone(),
 
 			StdinSender:AdapterStdinSender,
-
-			ChildPID:AdapterChildPID,
 		};
 
 	let Registered = Environment
@@ -256,10 +256,10 @@ pub(crate) async fn Fn(
 	);
 
 	let StartedSession = json!({
-		"id": SessionID.clone(),
-		"type": DebugType.clone(),
-		"name": M!(ResolvedConfig |> Key("name") |> Texted |> Or(DebugType.as_str())),
 		"configuration": ResolvedConfig.clone(),
+		"id": SessionID.clone(),
+		"name": M!(ResolvedConfig |> Key("name") |> Texted |> Or(DebugType.as_str())),
+		"type": DebugType.clone(),
 	});
 
 	match IPCProvider
@@ -291,9 +291,9 @@ pub(crate) async fn Fn(
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionStart",
 		json!({
+			"configuration": ResolvedConfig.clone(),
 			"sessionId": SessionID.clone(),
 			"type": DebugType.clone(),
-			"configuration": ResolvedConfig.clone(),
 		}),
 	);
 

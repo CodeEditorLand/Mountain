@@ -123,7 +123,7 @@ pub(crate) async fn ForwardCancellable(
 		.await
 	});
 
-	let mut Guard = CancelOnDrop { Sender:CancelSender, Armed:true };
+	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
 
 	let Outcome = ForwardTask.await;
 

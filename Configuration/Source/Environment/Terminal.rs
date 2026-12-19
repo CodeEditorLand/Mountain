@@ -87,15 +87,15 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			);
 
 			Some(Injection {
+				AppendArgs:vec![
+					"--init-file".into(),
+					Script.to_string_lossy().into_owned(),
+				],
 				EnvironmentVariables:vec![(
 					"VSCODE_SHELL_INTEGRATION".into(),
 					"1".into(),
 				)],
 				PrependArgs:Vec::new(),
-				AppendArgs:vec![
-					"--init-file".into(),
-					Script.to_string_lossy().into_owned(),
-				],
 			})
 		},
 
@@ -135,12 +135,12 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			}
 
 			Some(Injection {
+				AppendArgs:Vec::new(),
 				EnvironmentVariables:vec![
 					("ZDOTDIR".into(), TmpDir.to_string_lossy().into_owned()),
 					("VSCODE_SHELL_INTEGRATION".into(), "1".into()),
 				],
 				PrependArgs:Vec::new(),
-				AppendArgs:Vec::new(),
 			})
 		},
 
@@ -154,11 +154,6 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			);
 
 			Some(Injection {
-				EnvironmentVariables:vec![(
-					"VSCODE_SHELL_INTEGRATION".into(),
-					"1".into(),
-				)],
-				PrependArgs:Vec::new(),
 				AppendArgs:vec![
 					"--init-command".into(),
 					format!(
@@ -166,6 +161,11 @@ pub fn Compute(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
+				EnvironmentVariables:vec![(
+					"VSCODE_SHELL_INTEGRATION".into(),
+					"1".into(),
+				)],
+				PrependArgs:Vec::new(),
 			})
 		},
 

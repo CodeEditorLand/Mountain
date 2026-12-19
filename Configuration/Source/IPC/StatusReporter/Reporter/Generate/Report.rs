@@ -29,14 +29,14 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Connection = ConnectionStatus {
-		is_connected:Server.GetConnectionStatus()?,
-
-		last_heartbeat:M!(Since(SystemTime::now())),
-
 		connection_duration:M!(SystemTime::now()
 			.duration_since(Reporter.start_time)
 			|> Map(|Each| Each.as_secs())
 			|> Default),
+
+		is_connected:Server.GetConnectionStatus()?,
+
+		last_heartbeat:M!(Since(SystemTime::now())),
 	};
 
 	let Queue = Server.GetQueueSize()?;
@@ -82,20 +82,20 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		|> Default);
 
 	let Report = IPCStatusReport {
+		active_listeners:Listeners,
+
+		connection_status:Connection,
+
+		error_count:Errors,
+
+		message_queue_size:Queue,
+
+		recent_messages:Messages,
+
 		timestamp:M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default),
-
-		connection_status:Connection,
-
-		message_queue_size:Queue,
-
-		active_listeners:Listeners,
-
-		recent_messages:Messages,
-
-		error_count:Errors,
 
 		uptime_seconds:Uptime,
 	};

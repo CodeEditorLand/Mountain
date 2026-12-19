@@ -39,8 +39,8 @@ pub async fn mountain_get_comprehensive_status(
 
 			Ok(ComprehensiveStatusReport {
 				basic_status:BasicStatus,
-				performance_metrics:PerformanceMetrics,
 				health_status:HealthStatus,
+				performance_metrics:PerformanceMetrics,
 				timestamp:M!(SystemTime::now()
 					.duration_since(SystemTime::UNIX_EPOCH)
 					|> Map(|Each| Each.as_millis() as u64)

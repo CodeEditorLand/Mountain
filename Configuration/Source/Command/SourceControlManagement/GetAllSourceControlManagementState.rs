@@ -50,8 +50,8 @@ pub async fn GetAllSourceControlManagementState(
 		.collect::<std::collections::HashMap<_, _>>();
 
 	Ok(json!({
-		"providers": Providers,
 		"groups": Groups,
+		"providers": Providers,
 		"resources": Resources,
 	}))
 }

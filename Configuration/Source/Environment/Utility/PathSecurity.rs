@@ -111,9 +111,8 @@ pub fn Fn(
 	// case-insensitive HFS+, etc.). Without this, a workspace with deep
 	// submodule trees rejects every read that walks past the first level
 	// even though the path is a literal descendant of the open folder.
-	let CanonicalPathToCheck =
-		Cache::PathCanon::Canonicalize::Fn(PathToCheck)
-			.unwrap_or_else(|_| PathToCheck.to_path_buf());
+	let CanonicalPathToCheck = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
+		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
 	let IsAllowed = FoldersGuard.iter().any(|Folder| {
 		let FolderPath =

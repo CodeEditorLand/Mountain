@@ -39,8 +39,8 @@ pub fn Fn(
 
 	let Content = fs::read_to_string(StorageFilePath).map_err(|E| {
 		Common::Enum::FileSystemIO {
-			Path:StorageFilePath.to_path_buf(),
 			Description:format!("Failed to read memento file: {}", E),
+			Path:StorageFilePath.to_path_buf(),
 		}
 	})?;
 

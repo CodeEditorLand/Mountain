@@ -51,13 +51,13 @@ impl Default for State {
 				serde_json::Value::Object(serde_json::Map::new()),
 			)),
 
-			WorkspaceConfiguration:Arc::new(Mutex::new(
-				serde_json::Value::Object(serde_json::Map::new()),
-			)),
-
 			MementoGlobalStorage:Arc::new(BBTreeMap::new()),
 
 			MementoWorkSpaceStorage:Arc::new(BBTreeMap::new()),
+
+			WorkspaceConfiguration:Arc::new(Mutex::new(
+				serde_json::Value::Object(serde_json::Map::new()),
+			)),
 		}
 	}
 }

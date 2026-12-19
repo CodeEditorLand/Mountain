@@ -16,10 +16,10 @@ use crate::IPC::URIComponents::StampMidURI;
 
 pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
 	StampMidURI::Fn(json!({
-		"scheme": "file",
 		"authority": "",
+		"fragment": "",
 		"path": Path.as_ref(),
 		"query": "",
-		"fragment": "",
+		"scheme": "file",
 	}))
 }

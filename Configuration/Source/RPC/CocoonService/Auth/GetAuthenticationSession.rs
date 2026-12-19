@@ -88,8 +88,8 @@ pub async fn Fn(
 		Request.scopes,
 
 		{
-			"createIfNone": Request.create_if_none,
 			"clearSessionPreference": Request.clear_session_preference,
+			"createIfNone": Request.create_if_none,
 			"forceNewSession": false,
 		}
 	]);
@@ -142,10 +142,10 @@ pub async fn Fn(
 			);
 
 			Ok(Response::new(GetAuthenticationSessionResponse {
-				id,
 				access_token,
-				account_label,
 				account_id,
+				account_label,
+				id,
 				scopes,
 			}))
 		},

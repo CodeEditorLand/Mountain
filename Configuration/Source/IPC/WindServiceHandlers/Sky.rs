@@ -66,12 +66,12 @@ pub async fn Fn(
 			.ActiveTreeViews
 			.scan::<String, ()>(.., |ViewID, Dto| {
 				Payloads.push(serde_json::json!({
-					"viewId": ViewID,
 					"options": {
 						"canSelectMany": Dto.CanSelectMany,
 						"showCollapseAll": Dto.HasHandleDrag,
 						"title": M!(Dto.Title.clone() |> Default),
 					},
+					"viewId": ViewID,
 				}));
 
 				std::ops::ControlFlow::Continue(())
@@ -121,11 +121,11 @@ pub async fn Fn(
 				};
 
 				Payloads.push(serde_json::json!({
-					"scmId": SCMID,
-					"label": Dto.Label,
-					"rootUri": RootURIStr,
 					"extensionId": "",
 					"handle": *Handle,
+					"label": Dto.Label,
+					"rootUri": RootURIStr,
+					"scmId": SCMID,
 				}));
 
 				std::ops::ControlFlow::Continue(())
@@ -215,11 +215,11 @@ pub async fn Fn(
 					let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
 					Payloads.push(serde_json::json!({
-						"scmHandle": *ProviderHandle,
-						"providerId": SCMID,
 						"groupHandle": GroupHandle,
 						"groupId": GroupID,
+						"providerId": SCMID,
 						"resourceStates": ResourceList,
+						"scmHandle": *ProviderHandle,
 					}));
 				}
 
@@ -269,8 +269,8 @@ pub async fn Fn(
 			};
 
 			Batch.push(serde_json::json!({
-				"id": CommandID,
 				"commandId": CommandID,
+				"id": CommandID,
 				"kind": Kind,
 			}));
 
@@ -311,7 +311,7 @@ pub async fn Fn(
 
 		let _ = ApplicationHandle.emit(
 			"sky://terminal/data",
-			serde_json::json!({ "id": TerminalID, "data": DataString }),
+			serde_json::json!({ "data": DataString, "id": TerminalID }),
 		);
 	}
 
@@ -398,15 +398,15 @@ pub async fn Fn(
 		let ChangedEntries:Vec<serde_json::Value> = MarkersByURI
 			.iter()
 			.map(
-				|(URI, Markers)| serde_json::json!({ "uri": URI, "markers": Markers }),
+				|(URI, Markers)| serde_json::json!({ "markers": Markers, "uri": URI }),
 			)
 			.collect();
 
 		let Payload = serde_json::json!({
 			"Owner": Owner,
-			"owner": Owner,
 			"Uris": Uris,
 			"changedURIs": ChangedEntries,
+			"owner": Owner,
 		});
 
 		if ApplicationHandle.emit("sky://diagnostics/changed", Payload).is_ok()
@@ -433,18 +433,18 @@ pub async fn Fn(
 
 	for (EntryID, Entry) in StatusBarItems.iter() {
 		let Payload = serde_json::json!({
+			"accessibilityInformation": Entry.AccessibilityInformation,
+			"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
+			"backgroundColor": Entry.BackgroundColor,
+			"color": Entry.Color,
+			"command": Entry.Command,
+			"extensionId": Entry.ExtensionIdentifier,
 			"id": EntryID,
 			"itemId": Entry.ItemIdentifier,
-			"extensionId": Entry.ExtensionIdentifier,
 			"name": Entry.Name,
+			"priority": Entry.Priority,
 			"text": Entry.Text,
 			"tooltip": Entry.Tooltip,
-			"command": Entry.Command,
-			"color": Entry.Color,
-			"backgroundColor": Entry.BackgroundColor,
-			"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
-			"priority": Entry.Priority,
-			"accessibilityInformation": Entry.AccessibilityInformation,
 		});
 
 		if ApplicationHandle.emit("sky://statusbar/set-entry", Payload).is_ok()
@@ -474,18 +474,18 @@ pub async fn Fn(
 	);
 
 	Ok(serde_json::json!({
-		"treeViews": TreeViewCount,
-		"scmProviders": SCMCount,
-		"scmGroups": SCMGroupCount,
-		"scmResourceUpdates": SCMResourceUpdateCount,
 		"commands": CommandCount,
-		"terminals": TerminalCount,
-		"terminalDataBytes": TerminalDataBytes,
-		"outputChannels": OutputChannelCount,
-		"outputReplayBytes": OutputReplayBytes,
 		"diagnosticsOwners": DiagnosticsOwnerCount,
 		"diagnosticsUris": DiagnosticsURICount,
+		"outputChannels": OutputChannelCount,
+		"outputReplayBytes": OutputReplayBytes,
+		"scmGroups": SCMGroupCount,
+		"scmProviders": SCMCount,
+		"scmResourceUpdates": SCMResourceUpdateCount,
 		"statusBarItems": StatusBarCount,
+		"terminalDataBytes": TerminalDataBytes,
+		"terminals": TerminalCount,
+		"treeViews": TreeViewCount,
 	}))
 }
 
@@ -522,11 +522,11 @@ where
 			let GroupHandle = format!("{}/{}", ProviderHandle, GroupID);
 
 			Payloads.push(serde_json::json!({
-				"scmId": SCMID,
-				"scmHandle": *ProviderHandle,
 				"groupHandle": GroupHandle,
 				"groupId": GroupID,
 				"label": GroupDto.Label,
+				"scmHandle": *ProviderHandle,
+				"scmId": SCMID,
 			}));
 		}
 
@@ -615,9 +615,9 @@ mod Test {
 			HashMap::from([(
 				"changes".to_string(),
 				Group::Struct {
-					ProviderHandle:7,
 					Identifier:"changes".to_string(),
 					Label:"Changes".to_string(),
+					ProviderHandle:7,
 				},
 			)]),
 		);

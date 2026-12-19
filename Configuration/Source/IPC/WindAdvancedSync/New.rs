@@ -34,59 +34,59 @@ use crate::{
 
 pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 	WindAdvancedSync {
-		runtime:runtime.clone(),
-
 		document_sync:Arc::new(Mutex::new(DocumentSynchronization {
-			synchronized_documents:HashMap::new(),
-			pending_changes:HashMap::new(),
 			last_sync_time:0,
+			pending_changes:HashMap::new(),
 			sync_status:SyncStatus {
-				total_documents:0,
-				synced_documents:0,
 				conflicted_documents:0,
-				offline_documents:0,
 				last_sync_duration_ms:0,
+				offline_documents:0,
+				synced_documents:0,
+				total_documents:0,
 			},
+			synchronized_documents:HashMap::new(),
 		})),
+
+		performance_stats:Arc::new(Mutex::new(PerformanceStats {
+			average_processing_time_ms:0.0,
+			connection_uptime:0,
+			error_count:0,
+			last_update:0,
+			peak_message_rate:0,
+			total_messages_received:0,
+			total_messages_sent:0,
+		})),
+
+		real_time_updates:Arc::new(Mutex::new(RealTimeUpdateManager {
+			LastBroadcast:0,
+			Subscribers:HashMap::new(),
+			UpdateQueue:Vec::new(),
+			Updates:Vec::new(),
+		})),
+
+		runtime:runtime.clone(),
 
 		ui_state_sync:Arc::new(Mutex::new(UIStateSynchronization {
 			active_editor:None,
 			cursor_positions:HashMap::new(),
-			selection_ranges:HashMap::new(),
-			view_state:ViewState {
-				zoom_level:1.0,
-				sidebar_visible:true,
-				panel_visible:true,
-				status_bar_visible:true,
-			},
-			theme:"default".to_string(),
 			layout:LayoutState {
-				editor_groups:Vec::new(),
 				active_group:0,
+				editor_groups:Vec::new(),
 				grid_layout:GridLayout {
-					rows:1,
-					columns:1,
-					cell_width:100,
 					cell_height:100,
+					cell_width:100,
+					columns:1,
+					rows:1,
 				},
 			},
-		})),
-
-		real_time_updates:Arc::new(Mutex::new(RealTimeUpdateManager {
-			Updates:Vec::new(),
-			Subscribers:HashMap::new(),
-			UpdateQueue:Vec::new(),
-			LastBroadcast:0,
-		})),
-
-		performance_stats:Arc::new(Mutex::new(PerformanceStats {
-			total_messages_sent:0,
-			total_messages_received:0,
-			average_processing_time_ms:0.0,
-			peak_message_rate:0,
-			error_count:0,
-			last_update:0,
-			connection_uptime:0,
+			selection_ranges:HashMap::new(),
+			theme:"default".to_string(),
+			view_state:ViewState {
+				panel_visible:true,
+				sidebar_visible:true,
+				status_bar_visible:true,
+				zoom_level:1.0,
+			},
 		})),
 		// mountain_ipc: Arc::new(MountainIPC::new(runtime)), // Module doesn't
 		// exist

@@ -200,9 +200,9 @@ pub(crate) async fn Fn(
 			let _ = PipeReaderHandle.emit(
 				"sky://debug/dap-message",
 				json!({
+					"message": Parsed,
 					"sessionId": PipeReaderSessionID,
 					"sidecarId": PipeReaderSidecar,
-					"message": Parsed,
 				}),
 			);
 		}

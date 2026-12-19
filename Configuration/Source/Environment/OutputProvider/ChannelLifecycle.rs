@@ -84,7 +84,7 @@ pub(super) async fn RegisterChannel(
 		);
 	}
 
-	let event_payload = json!({ "id": channel_identifier, "name": name, "languageId": language_identifier });
+	let event_payload = json!({ "id": channel_identifier, "languageId": language_identifier, "name": name });
 
 	env.ApplicationHandle
 		.emit(SkyEvent::Enum::OutputCreate.AsStr(), event_payload)

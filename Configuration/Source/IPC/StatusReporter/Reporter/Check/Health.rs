@@ -68,11 +68,11 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 					Score -= 25.0;
 
 					Issues.push(HealthIssue {
-						issue_type:HealthIssueType::ConnectionLoss,
-						severity:SeverityLevel::Critical,
 						description:"IPC connection lost".to_string(),
 						detected_at:Now::Fn(),
+						issue_type:HealthIssueType::ConnectionLoss,
 						resolved_at:None,
+						severity:SeverityLevel::Critical,
 					});
 				},
 			}
@@ -89,14 +89,14 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 				Score -= 15.0;
 
 				Issues.push(HealthIssue {
-					issue_type:HealthIssueType::QueueOverflow,
-					severity:SeverityLevel::High,
 					description:format!(
 						"Message queue overflow: {} messages",
 						Queue
 					),
 					detected_at:Now::Fn(),
+					issue_type:HealthIssueType::QueueOverflow,
 					resolved_at:None,
+					severity:SeverityLevel::High,
 				});
 			}
 		},
@@ -116,14 +116,14 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		Score -= 20.0;
 
 		Issues.push(HealthIssue {
-			issue_type:HealthIssueType::HighLatency,
-			severity:SeverityLevel::High,
 			description:format!(
 				"High latency detected: {:.2}ms",
 				Metrics.average_latency_ms
 			),
 			detected_at:Now::Fn(),
+			issue_type:HealthIssueType::HighLatency,
 			resolved_at:None,
+			severity:SeverityLevel::High,
 		});
 	}
 

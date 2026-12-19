@@ -68,23 +68,23 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 		);
 
 		let ProviderState = Provider::Struct {
+			AcceptInputCommand:None,
+
+			CommitTemplate:None,
+
+			Count:None,
+
 			Handle,
 
 			Identifier:ProviderData.ID.clone(),
+
+			InputBox:None,
 
 			Label:ProviderData.Label,
 
 			RootURI:Some(
 				json!({ "external": ProviderData.RootURI.to_string() }),
 			),
-
-			CommitTemplate:None,
-
-			Count:None,
-
-			AcceptInputCommand:None,
-
-			InputBox:None,
 		};
 
 		let _ = self
@@ -275,9 +275,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 					.entry(GroupData.GroupID.clone())
 					.or_insert_with(|| {
 						Group::Struct {
-							ProviderHandle,
 							Identifier:GroupData.GroupID.clone(),
 							Label:GroupData.Label.clone(),
+							ProviderHandle,
 						}
 					});
 
@@ -291,7 +291,7 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 				self.ApplicationHandle
 					.emit(
 						SkyEvent::Enum::SCMGroupChanged.AsStr(),
-						json!({ "providerHandle": ProviderHandle, "group": GroupClone }),
+						json!({ "group": GroupClone, "providerHandle": ProviderHandle }),
 					)
 					.map_err(|Error| {
 						Common::Enum::UserInterfaceInteraction {

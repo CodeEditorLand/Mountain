@@ -703,23 +703,23 @@ fn Fixture(
 	Operation:&str,
 ) -> Domain::Struct {
 	Domain::Struct {
-		Name:Name.to_string(),
-
-		Order,
-
 		Declining,
-
-		Predicate:Predicate::Enum::Exact(Claim.to_string()),
-
-		Operation:vec![Operation.to_string()],
-
-		Extraction:true,
 
 		Enumeration:true,
 
-		Unimplemented:Vec::new(),
+		Extraction:true,
+
+		Name:Name.to_string(),
+
+		Operation:vec![Operation.to_string()],
+
+		Order,
+
+		Predicate:Predicate::Enum::Exact(Claim.to_string()),
 
 		Unclaimed:Vec::new(),
+
+		Unimplemented:Vec::new(),
 	}
 }
 

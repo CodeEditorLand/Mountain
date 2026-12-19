@@ -32,10 +32,10 @@ pub(crate) fn ContentReplacedEventData(
 	IsDirty:bool,
 ) -> Value {
 	json!({
-		"content": Content,
-		"versionId": Version,
-		"isDirty": IsDirty,
 		"changes": [],
+		"content": Content,
+		"isDirty": IsDirty,
+		"versionId": Version,
 	})
 }
 
@@ -110,7 +110,7 @@ pub async fn Fn(
 			"$acceptModelChanged".to_string(),
 
 			serde_json::json!([
-				{ "external": URIForCocoon, "$mid": 1 },
+				{ "$mid": 1, "external": URIForCocoon },
 
 				ContentReplacedEventData(&ContentForCocoon, VersionForCocoon, IsDirtyForCocoon)
 			]),
@@ -119,10 +119,10 @@ pub async fn Fn(
 	});
 
 	Ok(json!({
-		"uri": URI,
 		"content": NewContent,
-		"version": NewVersion,
 		"languageId": LanguageID,
+		"uri": URI,
+		"version": NewVersion,
 	}))
 }
 

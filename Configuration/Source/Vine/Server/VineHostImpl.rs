@@ -70,10 +70,10 @@ pub fn UpdateSCMGroupMarkers(
 					|> Or(Value::Object(serde_json::Map::new())));
 
 				DTOList.push(Resource::Struct {
-					ProviderHandle:SCMHandle,
-					GroupIdentifier:GroupID.to_string(),
-					ResourceURI,
 					Decorations,
+					GroupIdentifier:GroupID.to_string(),
+					ProviderHandle:SCMHandle,
+					ResourceURI,
 				});
 			}
 		},

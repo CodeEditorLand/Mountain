@@ -45,13 +45,13 @@ pub(super) async fn PersistTreeViewState(
 		&view_identifier,
 		|_, view| {
 			json!({
-				"ViewIdentifier": view_identifier,
-				"Title": view.Title,
-				"Description": view.Description,
 				"CanSelectMany": view.CanSelectMany,
-				"Message": view.Message,
+				"Description": view.Description,
 				"HasHandleDrag": view.HasHandleDrag,
 				"HasHandleDrop": view.HasHandleDrop,
+				"Message": view.Message,
+				"Title": view.Title,
+				"ViewIdentifier": view_identifier,
 			})
 		},
 	);
@@ -128,8 +128,8 @@ where
 			// - provider-specific state extensions
 
 			json!({
-				"viewId": ViewIdentifier,
 				"state": StateValue,
+				"viewId": ViewIdentifier,
 			})
 		});
 
@@ -198,7 +198,7 @@ mod Test {
 			let Result = RestoreTreeViewState_With(
 				&Views,
 				"explorer",
-				&json!({ "Title": "Explorer", "Description": "Files" }),
+				&json!({ "Description": "Files", "Title": "Explorer" }),
 				|_Event, _Payload:Value| {
 					let _ = ListenerViews.contains_key("explorer");
 

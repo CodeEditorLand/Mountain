@@ -25,10 +25,10 @@ pub async fn Fn(
 	dev_log!("cocoon", "[CocoonService] Opening terminal: {}", Request.name);
 
 	let Options = json!({
-		"name": Request.name,
-		"shellPath": match Request.shell_path.is_empty() { true => serde_json::Value::Null, false => json!(Request.shell_path) },
-		"shellArgs": Request.shell_args,
 		"cwd": match Request.cwd.is_empty() { true => serde_json::Value::Null, false => json!(Request.cwd) },
+		"name": Request.name,
+		"shellArgs": Request.shell_args,
+		"shellPath": match Request.shell_path.is_empty() { true => serde_json::Value::Null, false => json!(Request.shell_path) },
 	});
 
 	match Service.environment.CreateTerminal(Options).await {

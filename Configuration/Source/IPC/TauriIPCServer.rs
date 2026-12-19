@@ -148,7 +148,7 @@ pub struct MessageCompressor {
 impl MessageCompressor {
 	/// Create a new Message compressor with specified parameters
 	pub fn new(CompressionLevel:u32, BatchSize:usize) -> Self {
-		Self { CompressionLevel, BatchSize }
+		Self { BatchSize, CompressionLevel }
 	}
 
 	/// Compress messages using Gzip for efficient transfer
@@ -210,21 +210,21 @@ impl TauriIPCServer {
 		Self {
 			app_handle,
 
-			listeners:Arc::new(BBTreeMap::new()),
-
-			is_connected:Arc::new(Mutex::new(false)),
-
-			message_queue:Arc::new(Mutex::new(Vec::new())),
-
 			cancel_registry:Arc::new(Mutex::new(HashSet::new())),
-
-			settled_registry:Arc::new(Mutex::new(HashSet::new())),
-
-			inflight_registry:Arc::new(bbtree::BBTreeMap::new()),
 
 			inflight_count:Arc::new(std::sync::atomic::AtomicUsize::new(0)),
 
+			inflight_registry:Arc::new(bbtree::BBTreeMap::new()),
+
+			is_connected:Arc::new(Mutex::new(false)),
+
+			listeners:Arc::new(BBTreeMap::new()),
+
+			message_queue:Arc::new(Mutex::new(Vec::new())),
+
 			permission_manager:Arc::new(PermissionManager::with_defaults()),
+
+			settled_registry:Arc::new(Mutex::new(HashSet::new())),
 		}
 	}
 
@@ -443,19 +443,19 @@ impl TauriIPCServer {
 		Message:&TauriIPCMessage,
 	) -> SecurityContext {
 		SecurityContext {
-			user_id:Message.sender.clone().unwrap_or("unknown".to_string()),
+			ip_address:"127.0.0.1".to_string(),
 
 			// Default role assigned to authenticated IPC connections
-			roles:vec!["user".to_string()],
-
 			permissions:vec![],
+
+			roles:vec!["user".to_string()],
 
 			// IPC connections use loopback address for security (localhost
 			// only)
-			ip_address:"127.0.0.1".to_string(),
-
 			timestamp:std::time::SystemTime::UNIX_EPOCH
 				+ std::time::Duration::from_millis(Message.timestamp),
+
+			user_id:Message.sender.clone().unwrap_or("unknown".to_string()),
 		}
 	}
 
@@ -694,15 +694,15 @@ impl ConnectionHandle {
 	/// Create a new connection Handle with health monitoring
 	pub fn new() -> Self {
 		Self {
-			id:uuid::Uuid::new_v4().to_string(),
-
 			created_at:std::time::Instant::now(),
 
-			last_used:std::time::Instant::now(),
+			error_count:0,
 
 			health_score:100.0,
 
-			error_count:0,
+			id:uuid::Uuid::new_v4().to_string(),
+
+			last_used:std::time::Instant::now(),
 		}
 	}
 
@@ -736,17 +736,17 @@ impl ConnectionPool {
 	/// Create a new connection pool with specified parameters
 	pub fn new(MaxConnections:usize, ConnectionTimeout:Duration) -> Self {
 		Self {
-			MaxConnections,
+			ActiveConnection:Arc::new(BBTreeMap::new()),
 
 			ConnectionTimeout,
-
-			Semaphore:Arc::new(Semaphore::new(MaxConnections)),
-
-			ActiveConnection:Arc::new(BBTreeMap::new()),
 
 			HealthChecker:Arc::new(AsyncMutex::new(
 				ConnectionHealthChecker::new(),
 			)),
+
+			MaxConnections,
+
+			Semaphore:Arc::new(Semaphore::new(MaxConnections)),
 		}
 	}
 
@@ -791,15 +791,15 @@ impl ConnectionPool {
 		});
 
 		ConnectionStats {
-			total_connections,
+			available_permits:self.Semaphore.available_permits(),
+
+			connection_timeout:self.ConnectionTimeout,
 
 			healthy_connections,
 
 			max_connections:self.MaxConnections,
 
-			available_permits:self.Semaphore.available_permits(),
-
-			connection_timeout:self.ConnectionTimeout,
+			total_connections,
 		}
 	}
 
@@ -933,9 +933,9 @@ impl SecureMessageChannel {
 		let hmac_tag = hmac::sign(&hmac_key, &in_out);
 
 		Ok(EncryptedMessage {
-			nonce:nonce.to_vec(),
 			ciphertext:in_out,
 			hmac_tag:hmac_tag.as_ref().to_vec(),
+			nonce:nonce.to_vec(),
 		})
 	}
 
@@ -1075,11 +1075,11 @@ pub struct Permission {
 impl PermissionManager {
 	pub fn new() -> Self {
 		Self {
-			roles:Arc::new(BBTreeMap::new()),
+			audit_log:Arc::new(RwLock::new(std::collections::VecDeque::new())),
 
 			permissions:Arc::new(BBTreeMap::new()),
 
-			audit_log:Arc::new(RwLock::new(std::collections::VecDeque::new())),
+			roles:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -1111,9 +1111,9 @@ impl PermissionManager {
 			let _ = self.permissions.insert(
 				name.to_string(),
 				Permission {
-					name:name.to_string(),
-					description:description.to_string(),
 					category:"standard".to_string(),
+					description:description.to_string(),
+					name:name.to_string(),
 				},
 			);
 		}
@@ -1148,15 +1148,15 @@ impl PermissionManager {
 			let _ = self.roles.insert(
 				name.to_string(),
 				Role {
+					description:format!(
+						"{} role with standard permissions",
+						name
+					),
 					name:name.to_string(),
 					permissions:role_permissions
 						.iter()
 						.map(|p| p.to_string())
 						.collect(),
-					description:format!(
-						"{} role with standard permissions",
-						name
-					),
 				},
 			);
 		}

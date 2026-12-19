@@ -123,16 +123,16 @@ impl MarkerDataDTO {
 		}
 
 		Ok(Self {
-			Severity,
-			Message,
-			StartLineNumber,
-			StartColumn,
-			EndLineNumber,
-			EndColumn,
-			Source:None,
 			Code:None,
+			EndColumn,
+			EndLineNumber,
+			Message,
 			ModelVersionID:None,
 			RelatedInformation:None,
+			Severity,
+			Source:None,
+			StartColumn,
+			StartLineNumber,
 			Tags:None,
 		})
 	}
@@ -202,17 +202,17 @@ impl MarkerDataDTO {
 	/// New MarkerDataDTO configured as an error
 	pub fn Error(Message:String, LineNumber:u32, Column:u32) -> Self {
 		Self {
-			Severity:MarkerSeverity::Error as u32,
-
-			Message,
-
-			StartLineNumber:LineNumber,
-
-			StartColumn:Column,
+			EndColumn:Column,
 
 			EndLineNumber:LineNumber,
 
-			EndColumn:Column,
+			Message,
+
+			Severity:MarkerSeverity::Error as u32,
+
+			StartColumn:Column,
+
+			StartLineNumber:LineNumber,
 			..Default::default()
 		}
 	}
@@ -226,17 +226,17 @@ impl MarkerDataDTO {
 	/// New MarkerDataDTO configured as a warning
 	pub fn Warning(Message:String, LineNumber:u32, Column:u32) -> Self {
 		Self {
-			Severity:MarkerSeverity::Warning as u32,
-
-			Message,
-
-			StartLineNumber:LineNumber,
-
-			StartColumn:Column,
+			EndColumn:Column,
 
 			EndLineNumber:LineNumber,
 
-			EndColumn:Column,
+			Message,
+
+			Severity:MarkerSeverity::Warning as u32,
+
+			StartColumn:Column,
+
+			StartLineNumber:LineNumber,
 			..Default::default()
 		}
 	}

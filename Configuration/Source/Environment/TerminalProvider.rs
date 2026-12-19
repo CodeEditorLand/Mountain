@@ -239,9 +239,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let mut PTYWriter = PtyPair.master.take_writer().map_err(|Error| {
 			Common::Enum::FileSystemIO {
-				Path:"pty master".into(),
-
 				Description:format!("Failed to take PTY writer: {}", Error),
+
+				Path:"pty master".into(),
 			}
 		})?;
 
@@ -279,12 +279,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		let mut PTYReader =
 			PtyPair.master.try_clone_reader().map_err(|Error| {
 				Common::Enum::FileSystemIO {
-					Path:"pty master".into(),
-
 					Description:format!(
 						"Failed to clone PTY reader: {}",
 						Error
 					),
+
+					Path:"pty master".into(),
 				}
 			})?;
 
@@ -419,8 +419,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						match AppHandleForOutput.emit(
 							SkyEvent::Enum::TerminalData.AsStr(),
 							json!({
-								"id": TermIDForOutput,
 								"data": DataString,
+								"id": TermIDForOutput,
 							}),
 						) {
 							Err(Error) => {
@@ -533,8 +533,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				&EnvironmentClone.ApplicationHandle,
 				SkyEvent::Enum::TerminalExit.AsStr(),
 				json!({
-					"id": TermIDForExit,
 					"code": ExitCode,
+					"id": TermIDForExit,
 					"signal": ExitSignal,
 				}),
 			) {
@@ -864,7 +864,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		})?;
 
 		let Size =
-			PtySize { rows:Rows, cols:Columns, pixel_width:0, pixel_height:0 };
+			PtySize { cols:Columns, pixel_height:0, pixel_width:0, rows:Rows };
 
 		// Method resolution walks through MutexGuard → Box → dyn MasterPty,
 		// so `Guard.resize(...)` dispatches straight to the trait impl. Keep

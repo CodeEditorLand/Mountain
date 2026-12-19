@@ -43,13 +43,13 @@ pub async fn Fn(
 	match Service.environment.ApplicationHandle.emit(
 		"sky://debug/start",
 		json!({
-			"sessionId": SessionIdentifier,
-			"debugType": Request.debug_type,
 			"configuration": Request.configuration.as_ref().map(|C| json!({
 				"name": C.name,
-				"type": C.r#type,
 				"request": C.request,
+				"type": C.r#type,
 			})),
+			"debugType": Request.debug_type,
+			"sessionId": SessionIdentifier,
 		}),
 	) {
 		Ok(()) => Ok(Response::new(StartDebuggingResponse { success:true })),

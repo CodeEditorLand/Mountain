@@ -53,15 +53,15 @@ impl Default for State {
 		);
 
 		Self {
-			WorkSpaceFolders:Arc::new(Mutex::new(Vec::new())),
-
-			WorkSpaceConfigurationPath:Arc::new(Mutex::new(None)),
+			ActiveDocumentURI:Arc::new(Mutex::new(None)),
 
 			IsTrusted:Arc::new(AtomicBool::new(false)),
 
 			WindowState:Arc::new(Mutex::new(WindowStateDTO::default())),
 
-			ActiveDocumentURI:Arc::new(Mutex::new(None)),
+			WorkSpaceConfigurationPath:Arc::new(Mutex::new(None)),
+
+			WorkSpaceFolders:Arc::new(Mutex::new(Vec::new())),
 		}
 	}
 }

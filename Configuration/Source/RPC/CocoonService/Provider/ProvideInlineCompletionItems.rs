@@ -49,13 +49,13 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let PositionDTO_ = Position::Struct { LineNumber:Line, Column:Character };
+	let PositionDTO_ = Position::Struct { Column:Character, LineNumber:Line };
 
 	let Context = json!({
-		"triggerKind": Request.context.as_ref().map(|C| C.trigger_kind).unwrap_or(0),
 		"selectedCompletionInfo": Request.context.as_ref()
 			.map(|C| C.selected_completion_info.as_str())
 			.unwrap_or(""),
+		"triggerKind": Request.context.as_ref().map(|C| C.trigger_kind).unwrap_or(0),
 	});
 
 	let Forward = Service.environment.ProvideInlineCompletionItems(
@@ -114,11 +114,11 @@ pub async fn Fn(
 					// prost generates snake_case field names from proto
 					// PascalCase.
 					Some(InlineCompletionItem {
-						insert_text:InsertText.to_string(),
-						range:None, /* Range hydration deferred to Mountain's
-						             * provider impl */
 						command:Command,
+						insert_text:InsertText.to_string(), /* Range hydration deferred to Mountain's
+						                                     * provider impl */
 						is_snippet:IsSnippet,
+						range:None,
 					})
 				})
 				.collect();

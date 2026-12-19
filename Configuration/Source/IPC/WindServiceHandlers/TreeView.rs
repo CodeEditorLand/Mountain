@@ -54,8 +54,8 @@ pub async fn Fn(
 	}
 
 	let Parameters = json!({
-		"viewId": ViewID,
 		"treeItemHandle": ItemHandle,
+		"viewId": ViewID,
 	});
 
 	// Boot-race: the workbench's Explorer view fires `tree:getChildren` ~700

@@ -106,7 +106,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 		};
 
 		for Method in Patterns::Fn(&Arm.pat) {
-			Out.push(Struct { Method, Lane:Lane.clone() });
+			Out.push(Struct { Lane:Lane.clone(), Method });
 		}
 	}
 

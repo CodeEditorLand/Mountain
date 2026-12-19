@@ -49,13 +49,13 @@ pub async fn MountainCreateCollaborationSession(
 	// For now, use default permissions
 	let permissions =
 		crate::IPC::AdvancedFeatures::CollaborationPermissions::Struct {
-			can_edit:true,
-
-			can_view:true,
-
 			can_comment:true,
 
+			can_edit:true,
+
 			can_share:true,
+
+			can_view:true,
 		};
 
 	crate::IPC::AdvancedFeatures::Create::mountain_create_collaboration_session(

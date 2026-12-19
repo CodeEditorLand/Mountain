@@ -77,8 +77,8 @@ pub async fn Fn(
 				result:Some(execute_command_response::Result::Error(
 					RpcError {
 						code:-32000,
-						message:Error.to_string(),
 						data:Bytes,
+						message:Error.to_string(),
 					},
 				)),
 			}))

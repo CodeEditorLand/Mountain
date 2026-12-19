@@ -265,9 +265,9 @@ pub(crate) async fn Fn(
 			let _ = StdoutHandle.emit(
 				"sky://debug/dap-message",
 				json!({
+					"message": Parsed,
 					"sessionId": StdoutSessionID,
 					"sidecarId": StdoutSidecar,
-					"message": Parsed,
 				}),
 			);
 		}

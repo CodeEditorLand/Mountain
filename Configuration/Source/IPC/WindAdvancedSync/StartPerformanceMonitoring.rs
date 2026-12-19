@@ -105,13 +105,13 @@ mod Test {
 
 	fn Stats() -> Arc<Mutex<PerformanceStats>> {
 		Arc::new(Mutex::new(PerformanceStats {
-			total_messages_sent:0,
-			total_messages_received:0,
 			average_processing_time_ms:0.0,
-			peak_message_rate:0,
+			connection_uptime:0,
 			error_count:0,
 			last_update:0,
-			connection_uptime:0,
+			peak_message_rate:0,
+			total_messages_received:0,
+			total_messages_sent:0,
 		}))
 	}
 

@@ -44,14 +44,14 @@ impl Default for State {
 		);
 
 		Self {
+			ProviderRegistration:ProviderRegistration::Registration::default(),
+
 			Registry:ExtensionRegistry::Registry::default(),
 
-			ProviderRegistration:ProviderRegistration::Registration::default(),
+			ScanReady:Arc::new(Notify::new()),
 
 			ScannedExtensions:
 				ScannedExtensions::ScannedExtensionCollection::default(),
-
-			ScanReady:Arc::new(Notify::new()),
 		}
 	}
 }

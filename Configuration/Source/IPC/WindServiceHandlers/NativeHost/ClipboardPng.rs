@@ -140,7 +140,7 @@ fn Read_Chunks(Png:&[u8]) -> Option<Vec<Chunk_View>> {
 			return None;
 		}
 
-		Out.push(Chunk_View { Kind, Data:Png[Start..End].to_vec() });
+		Out.push(Chunk_View { Data:Png[Start..End].to_vec(), Kind });
 
 		At = End + 4;
 	}

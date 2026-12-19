@@ -41,23 +41,23 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 			Serialized.push(json!({
 				"id": TerminalID,
-				"shellLaunchConfig": {
-					"name":       State.Name,
-					"executable": State.ShellPath,
-					"args":       State.ShellArguments,
-					"cwd":        Cwd,
-				},
+				// False means the orphan-question dialog was NOT shown;
+				// revived terminals start fresh without a stale prompt.
+				"orphanQuestionReply": false,
 				"processDetails": {
 					"cwd":   Cwd,
 					"pid":   PID,
 					"title": State.Name,
 				},
-				// False means the orphan-question dialog was NOT shown;
-				// revived terminals start fresh without a stale prompt.
-				"orphanQuestionReply": false,
 				// Empty replay - the xterm buffer will be restored from the
 				// output replay buffer separately via `sky:replay-events`.
 				"replayEvent": { "events": [] },
+				"shellLaunchConfig": {
+					"args":       State.ShellArguments,
+					"cwd":        Cwd,
+					"executable": State.ShellPath,
+					"name":       State.Name,
+				},
 				"timestamp": NowMs,
 			}));
 

@@ -68,9 +68,9 @@ pub async fn Fn(
 	);
 
 	let Parameters = json!({
-		"viewId": Request.view_id,
-		"treeItemHandle": Request.tree_item_handle,
 		"handle": Handle,
+		"treeItemHandle": Request.tree_item_handle,
+		"viewId": Request.view_id,
 	});
 
 	// 15 s timeout: matches the Wind path. Cold tree-view scans on a
@@ -120,9 +120,9 @@ pub async fn Fn(
 
 		TreeItem {
 			handle:Handle,
-			label:Label,
-			is_collapsed:IsCollapsed,
 			icon:Icon,
+			is_collapsed:IsCollapsed,
+			label:Label,
 		}
 	})
 	.collect::<Vec<TreeItem>>();

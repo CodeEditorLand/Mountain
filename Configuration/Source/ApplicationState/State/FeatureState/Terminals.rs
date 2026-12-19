@@ -80,11 +80,11 @@ impl Default for TerminalState {
 		Self {
 			ActiveTerminals:Arc::new(BBTreeMap::new()),
 
+			AutoReplies:Arc::new(Mutex::new(Vec::new())),
+
 			NextTerminalIdentifier:Arc::new(AtomicU64::new(1)),
 
 			RevivedIDMap:Arc::new(BBTreeMap::new()),
-
-			AutoReplies:Arc::new(Mutex::new(Vec::new())),
 		}
 	}
 }

@@ -259,9 +259,9 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 				let entry = CacheEntry {
 					body,
 
-					content_type,
-
 					cache_control,
+
+					content_type,
 
 					etag,
 

@@ -140,6 +140,8 @@ impl Default for State {
 		);
 
 		Self {
+			ActiveSearches:Arc::new(BBTreeMap::new()),
+
 			Debug:Default::default(),
 
 			Decorations:Default::default(),
@@ -148,7 +150,11 @@ impl Default for State {
 
 			Documents:Default::default(),
 
+			ExternalURIOpeners:Arc::new(BBTreeMap::new()),
+
 			Keybindings:Default::default(),
+
+			LanguageProviderCancellations:Arc::new(BBTreeMap::new()),
 
 			Lifecycle:Default::default(),
 
@@ -157,6 +163,12 @@ impl Default for State {
 			NavigationHistory:Default::default(),
 
 			OutputChannels:Default::default(),
+
+			SCMHandleCounter:Arc::new(AtomicU32::new(1)),
+
+			SearchCancellationFlags:Arc::new(BBTreeMap::new()),
+
+			SearchIDCounter:Arc::new(AtomicU64::new(1)),
 
 			Tasks:Default::default(),
 
@@ -167,18 +179,6 @@ impl Default for State {
 			Webviews:Default::default(),
 
 			WorkingCopy:Default::default(),
-
-			SCMHandleCounter:Arc::new(AtomicU32::new(1)),
-
-			ExternalURIOpeners:Arc::new(BBTreeMap::new()),
-
-			ActiveSearches:Arc::new(BBTreeMap::new()),
-
-			SearchCancellationFlags:Arc::new(BBTreeMap::new()),
-
-			SearchIDCounter:Arc::new(AtomicU64::new(1)),
-
-			LanguageProviderCancellations:Arc::new(BBTreeMap::new()),
 		}
 	}
 }

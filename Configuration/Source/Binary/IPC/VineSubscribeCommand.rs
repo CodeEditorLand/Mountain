@@ -63,9 +63,9 @@ pub async fn vine_subscribe_notifications(
 			match Receiver.recv().await {
 				Ok(Frame) => {
 					let Payload = NotificationFramePayload {
-						side_car_identifier:Frame.SideCarIdentifier,
 						method:Frame.Method,
 						parameters:Frame.Parameters,
+						side_car_identifier:Frame.SideCarIdentifier,
 						timestamp_nanos:Frame.TimestampNanos,
 					};
 

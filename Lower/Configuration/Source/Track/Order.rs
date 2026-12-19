@@ -42,7 +42,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Step::Struct>, Vec<String>> {
 
 		match Value.mac.parse_body::<syn::Ident>() {
 			Ok(Ident) => {
-				Steps.push(Step::Struct { Name:Ident.to_string(), Declining });
+				Steps.push(Step::Struct { Declining, Name:Ident.to_string() });
 			},
 
 			Err(Each) => {

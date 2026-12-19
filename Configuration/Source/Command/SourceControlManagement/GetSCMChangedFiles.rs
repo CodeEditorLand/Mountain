@@ -82,8 +82,8 @@ pub async fn GetSCMChangedFiles(
 				false => {
 					Some(json!({
 						"path": Path,
-						"status": Status,
 						"staged": Staged,
+						"status": Status,
 						"unstaged": Unstaged,
 						"untracked": Untracked,
 					}))
@@ -92,5 +92,5 @@ pub async fn GetSCMChangedFiles(
 		})
 		.collect();
 
-	Ok(json!({ "repository": Cwd, "files": Files }))
+	Ok(json!({ "files": Files, "repository": Cwd }))
 }

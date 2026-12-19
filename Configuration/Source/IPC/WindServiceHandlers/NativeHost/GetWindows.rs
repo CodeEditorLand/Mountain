@@ -27,5 +27,5 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.GetActiveDocumentURI()
 		|> Default);
 
-	Ok(json!([{ "id": 1, "title": Title, "filename": ActiveDoc }]))
+	Ok(json!([{ "filename": ActiveDoc, "id": 1, "title": Title }]))
 }

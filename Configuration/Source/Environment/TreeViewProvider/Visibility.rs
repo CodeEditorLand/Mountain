@@ -37,7 +37,7 @@ pub(super) async fn RevealTreeItem(
 		.emit(
 			SkyEvent::Enum::TreeViewReveal.AsStr(),
 
-			json!({ "viewId": view_identifier, "itemHandle": item_handle, "options": options }),
+			json!({ "itemHandle": item_handle, "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() })
 }
@@ -59,7 +59,7 @@ pub(super) async fn RefreshTreeView(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewRefresh.AsStr(),
-			json!({ "viewId": view_identifier, "itemsToRefresh": items_to_refresh }),
+			json!({ "itemsToRefresh": items_to_refresh, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }

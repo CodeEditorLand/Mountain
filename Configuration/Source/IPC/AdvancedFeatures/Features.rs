@@ -51,26 +51,26 @@ impl Struct {
 		dev_log!("lifecycle", "Initializing advanced IPC features");
 
 		Self {
-			runtime,
-
-			performance_stats:Arc::new(Mutex::new(PerformanceStats {
-				total_messages_sent:0,
-				total_messages_received:0,
-				average_processing_time_ms:0.0,
-				peak_message_rate:0,
-				error_count:0,
-				last_update:M!(Since(SystemTime::now())),
-				connection_uptime:0,
-			})),
-
 			collaboration_sessions:Arc::new(BBTreeMap::new()),
 
 			message_cache:Arc::new(Mutex::new(MessageCache {
-				cached_messages:HashMap::new(),
 				cache_hits:0,
 				cache_misses:0,
 				cache_size:0,
+				cached_messages:HashMap::new(),
 			})),
+
+			performance_stats:Arc::new(Mutex::new(PerformanceStats {
+				average_processing_time_ms:0.0,
+				connection_uptime:0,
+				error_count:0,
+				last_update:M!(Since(SystemTime::now())),
+				peak_message_rate:0,
+				total_messages_received:0,
+				total_messages_sent:0,
+			})),
+
+			runtime,
 		}
 	}
 
@@ -257,15 +257,15 @@ impl Struct {
 		permissions:CollaborationPermissions,
 	) -> Result<(), String> {
 		let session = CollaborationSession {
-			session_id:session_id.clone(),
-
-			participants:Vec::new(),
-
 			active_documents:Vec::new(),
 
 			last_activity:M!(Since(SystemTime::now())),
 
+			participants:Vec::new(),
+
 			permissions,
+
+			session_id:session_id.clone(),
 		};
 
 		let _ = self.collaboration_sessions.insert(session_id, session);
@@ -355,13 +355,13 @@ impl Struct {
 
 	pub(super) fn CloneFeatures(&self) -> Self {
 		Self {
-			runtime:self.runtime.clone(),
-
-			performance_stats:self.performance_stats.clone(),
-
 			collaboration_sessions:self.collaboration_sessions.clone(),
 
 			message_cache:self.message_cache.clone(),
+
+			performance_stats:self.performance_stats.clone(),
+
+			runtime:self.runtime.clone(),
 		}
 	}
 }
@@ -440,16 +440,16 @@ mod Test {
 		let _ = Sessions.insert(
 			"session-1".to_string(),
 			CollaborationSession {
-				session_id:"session-1".to_string(),
-				participants:vec!["alice".to_string()],
 				active_documents:Vec::new(),
 				last_activity:100,
+				participants:vec!["alice".to_string()],
 				permissions:CollaborationPermissions {
-					can_edit:true,
-					can_view:true,
 					can_comment:false,
+					can_edit:true,
 					can_share:false,
+					can_view:true,
 				},
+				session_id:"session-1".to_string(),
 			},
 		);
 

@@ -34,29 +34,29 @@ pub async fn Fn(
 		.iter()
 		.map(|Item| {
 			QuickPickItem::Struct {
-				Label:Item.label.clone(),
+				AlwaysShow:None,
 				Description:match Item.description.is_empty() {
 					true => None,
 					false => Some(Item.description.clone()),
 				},
 				Detail:None,
+				Label:Item.label.clone(),
 				Picked:Some(Item.picked),
-				AlwaysShow:None,
 			}
 		})
 		.collect();
 
 	let Options = Some(QuickPick::Struct {
-		Title:match Request.title.is_empty() {
-			true => None,
-			false => Some(Request.title.clone()),
-		},
+		CanPickMany:Some(Request.can_pick_many),
+		IgnoreFocusOut:None,
 		PlaceHolder:match Request.placeholder.is_empty() {
 			true => None,
 			false => Some(Request.placeholder.clone()),
 		},
-		CanPickMany:Some(Request.can_pick_many),
-		IgnoreFocusOut:None,
+		Title:match Request.title.is_empty() {
+			true => None,
+			false => Some(Request.title.clone()),
+		},
 	});
 
 	match Service.environment.ShowQuickPick(Items, Options).await {

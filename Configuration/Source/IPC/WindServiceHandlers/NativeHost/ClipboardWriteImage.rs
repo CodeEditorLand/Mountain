@@ -55,11 +55,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if let Some((Width, Height, Rgba)) = super::ClipboardPng::Decode(&Bytes) {
 		if let Ok(mut Clipboard) = arboard::Clipboard::new() {
 			let _ = Clipboard.set_image(arboard::ImageData {
-				width:Width,
+				bytes:Cow::Owned(Rgba),
 
 				height:Height,
 
-				bytes:Cow::Owned(Rgba),
+				width:Width,
 			});
 		}
 	}

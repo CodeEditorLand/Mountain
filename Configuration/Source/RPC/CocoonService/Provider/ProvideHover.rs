@@ -49,9 +49,9 @@ pub async fn Fn(
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
 	let PositionDTO_ = Common::LanguageFeature::DTO::Position::Struct {
-		LineNumber:Line,
-
 		Column:Character,
+
+		LineNumber:Line,
 	};
 
 	let Forward = Service.environment.ProvideHover(DocumentURI, PositionDTO_);
@@ -78,13 +78,13 @@ pub async fn Fn(
 
 			let RangeOption = Hover.Range.map(|R| {
 				Range {
-					start:Some(Position {
-						line:R.StartLineNumber,
-						character:R.StartColumn,
-					}),
 					end:Some(Position {
-						line:R.EndLineNumber,
 						character:R.EndColumn,
+						line:R.EndLineNumber,
+					}),
+					start:Some(Position {
+						character:R.StartColumn,
+						line:R.StartLineNumber,
 					}),
 				}
 			});

@@ -73,26 +73,26 @@ pub(crate) fn Fn(
 							let Inner = gRPCResponse.into_inner();
 
 							Envelope {
-								payload:Some(Payload::Response(Inner)),
 								channel_id:ChannelID,
+								payload:Some(Payload::Response(Inner)),
 							}
 						},
 						Err(Status) => {
 							Envelope {
+								channel_id:ChannelID,
 								payload:Some(Payload::Response(
 									GenericResponse {
-										request_identifier:RequestID,
-										result:Vec::new(),
 										error:Some(RpcError {
 											code:Status.code() as i32,
+											data:Vec::new(),
 											message:Status
 												.message()
 												.to_string(),
-											data:Vec::new(),
 										}),
+										request_identifier:RequestID,
+										result:Vec::new(),
 									},
 								)),
-								channel_id:ChannelID,
 							}
 						},
 					};

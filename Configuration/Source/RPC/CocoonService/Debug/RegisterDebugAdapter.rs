@@ -39,17 +39,17 @@ pub async fn Fn(
 		.fold(0u32, |Acc, B| Acc.wrapping_mul(31).wrapping_add(*B as u32));
 
 	let DTO = ProviderRegistrationDTO {
+		ExtensionIdentifier:json!(Request.extension_id),
+
 		Handle,
+
+		Options:Some(json!({ "debugType": Request.debug_type })),
 
 		ProviderType:ProviderType::Enum::DebugAdapter,
 
 		Selector:json!([{ "debugType": Request.debug_type }]),
 
 		SideCarIdentifier:"cocoon-main".to_string(),
-
-		ExtensionIdentifier:json!(Request.extension_id),
-
-		Options:Some(json!({ "debugType": Request.debug_type })),
 	};
 
 	Service

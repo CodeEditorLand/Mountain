@@ -155,8 +155,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			};
 
 			ChangedEntries.push(json!({
-				"uri": URIKey,
 				"markers": MarkersForEvent,
+				"uri": URIKey,
 			}));
 		}
 
@@ -167,9 +167,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// the workbench's `IMarkerService`.
 		let EventPayload = json!({
 			"Owner": Owner,
-			"owner": Owner,
 			"Uris": ChangedURIKeys,
 			"changedURIs": ChangedEntries,
+			"owner": Owner,
 		});
 
 		// Route through `LogSkyEmit` so the channel + payload size lands
@@ -238,14 +238,14 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			// `IMarkerService.changeOne(owner, uri, [])`.
 			let ChangedEntries:Vec<serde_json::Value> = ChangedURIKeys
 				.iter()
-				.map(|URI| json!({ "uri": URI, "markers": [] }))
+				.map(|URI| json!({ "markers": [], "uri": URI }))
 				.collect();
 
 			let EventPayload = json!({
 				"Owner": Owner,
-				"owner": Owner,
 				"Uris": ChangedURIKeys,
 				"changedURIs": ChangedEntries,
+				"owner": Owner,
 			});
 
 			match LogSkyEmit(

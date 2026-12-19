@@ -69,7 +69,7 @@ impl CommandRelay for SkyCommandRelay {
 			)?;
 
 		Window
-			.emit("sky://command/execute", json!({ "id": Id, "args": Args }))
+			.emit("sky://command/execute", json!({ "args": Args, "id": Id }))
 			.map_err(|Error| format!("relay '{}' to Sky failed: {}", Id, Error))
 	}
 }

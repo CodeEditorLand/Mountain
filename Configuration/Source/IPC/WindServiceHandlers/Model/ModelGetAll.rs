@@ -26,10 +26,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		.into_iter()
 		.map(|(URI, Document)| {
 			json!({
-				"uri": URI,
 				"content": Document.Lines.join(&Document.EOL),
-				"version": Document.Version,
 				"languageId": Document.LanguageIdentifier,
+				"uri": URI,
+				"version": Document.Version,
 			})
 		})
 		.collect::<Vec<_>>();

@@ -40,7 +40,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		match crate::Vine::Client::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptDidRenameFiles".to_string(),
-			json!({ "files": [{ "oldUri": OldURI, "newUri": NewURI }] }),
+			json!({ "files": [{ "newUri": NewURI, "oldUri": OldURI }] }),
 		)
 		.await
 		{

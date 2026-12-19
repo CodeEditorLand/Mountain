@@ -76,10 +76,10 @@ pub async fn GetSCMBlame(
 			LineNumber += 1;
 
 			Lines.push(json!({
-				"line": LineNumber,
-				"commit": Commit,
 				"author": Author,
+				"commit": Commit,
 				"date": Date,
+				"line": LineNumber,
 				"summary": Summary,
 				"text": Rest,
 			}));
@@ -100,5 +100,5 @@ pub async fn GetSCMBlame(
 		}
 	}
 
-	Ok(json!({ "path": Path, "lines": Lines }))
+	Ok(json!({ "lines": Lines, "path": Path }))
 }

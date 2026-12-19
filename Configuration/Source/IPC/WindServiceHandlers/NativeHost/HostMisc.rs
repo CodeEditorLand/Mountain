@@ -69,7 +69,7 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		if Title.is_empty() {
-			return Ok(json!({ "supported": true, "clicked": false }));
+			return Ok(json!({ "clicked": false, "supported": true }));
 		}
 
 		let Script = match Body.is_empty() {
@@ -106,14 +106,14 @@ pub async fn Show_Toast(Arguments:&[Value]) -> Result<Value, String> {
 			}
 		}
 
-		Ok(json!({ "supported": true, "clicked": false }))
+		Ok(json!({ "clicked": false, "supported": true }))
 	}
 
 	#[cfg(not(target_os = "macos"))]
 	{
 		let _ = (ID, Title, Body);
 
-		Ok(json!({ "supported": false, "clicked": false }))
+		Ok(json!({ "clicked": false, "supported": false }))
 	}
 }
 
@@ -212,7 +212,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 					None => {
 						Skipped.push(
-							json!({ "path": Path, "error": "no source" }),
+							json!({ "error": "no source", "path": Path }),
 						);
 
 						continue;
@@ -224,7 +224,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 					Err(Error) => {
 						Skipped.push(
-							json!({ "path": Path, "error": Error.to_string() }),
+							json!({ "error": Error.to_string(), "path": Path }),
 						);
 
 						continue;
@@ -235,7 +235,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 		if Writer.start_file(&Path, Options).is_err() {
 			Skipped.push(
-				json!({ "path": Path, "error": "archive entry refused" }),
+				json!({ "error": "archive entry refused", "path": Path }),
 			);
 
 			continue;
@@ -243,7 +243,7 @@ pub fn Create_Zip_File(Arguments:&[Value]) -> Result<Value, String> {
 
 		if Writer.write_all(&Bytes).is_err() {
 			Skipped
-				.push(json!({ "path": Path, "error": "archive write failed" }));
+				.push(json!({ "error": "archive write failed", "path": Path }));
 		}
 	}
 

@@ -34,9 +34,9 @@ pub(crate) async fn Fn(
 	match provider {
 		Some(registration) => {
 			let uri_json =
-				json!({ "external": document_uri.to_string(), "$mid": 1 });
+				json!({ "$mid": 1, "external": document_uri.to_string() });
 
-			let pos_json = json!({ "Line": position_dto.LineNumber, "Character": position_dto.Column });
+			let pos_json = json!({ "Character": position_dto.Column, "Line": position_dto.LineNumber });
 
 			let response = super::InvokeProviderMethod::Fn(
 				environment,

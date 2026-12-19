@@ -110,11 +110,11 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 		}
 
 		Rows.push(Provider::Struct {
-			Wire,
-
 			Provider:Kind,
 
 			Realization:"CreateProviderEffect".to_string(),
+
+			Wire,
 		});
 	}
 

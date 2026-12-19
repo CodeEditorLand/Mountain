@@ -74,8 +74,8 @@ impl KeybindingState {
 		Guard.push(KeybindingEntry {
 			CommandID:CommandID.clone(),
 			Keybinding,
-			When,
 			Source:None,
+			When,
 		});
 
 		dev_log!(
@@ -111,8 +111,8 @@ impl KeybindingState {
 		Guard.push(KeybindingEntry {
 			CommandID:CommandID.clone(),
 			Keybinding,
-			When,
 			Source:Some(Source.clone()),
+			When,
 		});
 
 		dev_log!(

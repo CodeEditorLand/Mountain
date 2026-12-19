@@ -53,38 +53,38 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 		let Port = 50050 + Services.len() as u16;
 
 		let Info = ServiceInfo {
-			name:Name.to_string(),
+			dependencies:Dependencies(Name),
 
-			version:Version.to_string(),
-
-			status:Status.clone(),
+			endpoint:Some(format!("localhost:{}", Port)),
 
 			last_heartbeat:Now(),
+
+			metrics:ServiceMetrics {
+				cpu_usage:Processor(Name),
+
+				error_rate:Errors(Name),
+
+				last_updated:Now(),
+
+				memory_usage:Memory(Name),
+
+				response_time:Response(Name),
+
+				throughput:Throughput(Name),
+			},
+
+			name:Name.to_string(),
+
+			port:Some(Port),
+
+			status:Status.clone(),
 
 			uptime:M!(SystemTime::now()
 				.duration_since(Reporter.start_time)
 				|> Map(|Each| Each.as_secs())
 				|> Default),
 
-			dependencies:Dependencies(Name),
-
-			metrics:ServiceMetrics {
-				response_time:Response(Name),
-
-				error_rate:Errors(Name),
-
-				throughput:Throughput(Name),
-
-				memory_usage:Memory(Name),
-
-				cpu_usage:Processor(Name),
-
-				last_updated:Now(),
-			},
-
-			endpoint:Some(format!("localhost:{}", Port)),
-
-			port:Some(Port),
+			version:Version.to_string(),
 		};
 
 		Services.push(Info);

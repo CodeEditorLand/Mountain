@@ -56,9 +56,9 @@ mod Tests {
 	#[test]
 	fn DNSServerInfoSerialization() {
 		let info = DNSServerInfo {
-			port:5380,
-
 			is_running:true,
+
+			port:5380,
 
 			startup_time:"2024-01-01T00:00:00Z".to_string(),
 		};
@@ -77,13 +77,13 @@ mod Tests {
 	#[test]
 	fn ZoneRecordSerialization() {
 		let record = ZoneRecord {
+			data:"127.0.0.1".to_string(),
+
 			name:"code.editor.land.".to_string(),
 
 			record_type:"A".to_string(),
 
 			ttl:3600,
-
-			data:"127.0.0.1".to_string(),
 		};
 
 		let json = serde_json::to_string(&record).unwrap();
@@ -118,13 +118,13 @@ mod Tests {
 	#[test]
 	fn DNSHealthStatusSerialization() {
 		let health = DNSHealthStatus {
-			server_status:"running".to_string(),
-
-			zone_status:"active".to_string(),
-
 			forward_status:"active".to_string(),
 
 			last_error:None,
+
+			server_status:"running".to_string(),
+
+			zone_status:"active".to_string(),
 		};
 
 		let json = serde_json::to_string(&health).unwrap();
@@ -143,17 +143,17 @@ mod Tests {
 	#[test]
 	fn DNSResolutionResultSerialization() {
 		let result = DNSResolutionResult {
+			addresses:vec!["127.0.0.1".to_string()],
+
 			domain:"code.editor.land.".to_string(),
+
+			error:None,
 
 			record_type:"A".to_string(),
 
-			addresses:vec!["127.0.0.1".to_string()],
-
-			ttl:3600,
-
 			succeeded:true,
 
-			error:None,
+			ttl:3600,
 		};
 
 		let json = serde_json::to_string(&result).unwrap();

@@ -52,14 +52,14 @@ pub(crate) async fn Fn(
 	// Log successful access
 	Manager
 		.LogSecurityEvent(SecurityEvent {
-			event_type:SecurityEventType::AccessGranted,
-			user_id:context.user_id.clone(),
-			operation:operation.to_string(),
-			timestamp:std::time::SystemTime::now(),
 			details:Some(format!(
 				"Access granted for operation: {}",
 				operation
 			)),
+			event_type:SecurityEventType::AccessGranted,
+			operation:operation.to_string(),
+			timestamp:std::time::SystemTime::now(),
+			user_id:context.user_id.clone(),
 		})
 		.await;
 

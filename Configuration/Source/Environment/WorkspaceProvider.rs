@@ -450,19 +450,19 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// drops the per-keystroke latency from "walk the tree" to a
 		// HashMap lookup.
 		let CacheKey = FindFilesCacheKey {
-			Folders:WalkRoots.clone(),
-
-			Include:IncludePattern.clone(),
+			Cap,
 
 			Exclude:ExcludePattern.clone(),
 
-			Cap,
-
-			UseIgnoreFiles,
+			Folders:WalkRoots.clone(),
 
 			FollowSymlinks,
 
+			Include:IncludePattern.clone(),
+
 			RestrictBase:RestrictBase.clone(),
+
+			UseIgnoreFiles,
 		};
 
 		match FindFilesCacheGet(&CacheKey) {
@@ -552,11 +552,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		}
 
 		let mut Leader = LeaderGuard {
+			Completed:false,
+
 			Key:CacheKey.clone(),
 
 			Notify:LeaderNotify,
-
-			Completed:false,
 		};
 
 		let Results:Arc<Mutex<Vec<Url>>> =
@@ -809,8 +809,8 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			let _ = self.ApplicationHandle.emit(
 				"sky://editor/applyEdits",
 				serde_json::json!({
-					"uri": URIString,
 					"edits": TextEdits,
+					"uri": URIString,
 				}),
 			);
 

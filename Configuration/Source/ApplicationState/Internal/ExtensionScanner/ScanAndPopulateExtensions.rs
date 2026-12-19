@@ -283,8 +283,8 @@ pub async fn Fn(
 										"sky://extensions/installed",
 										json!({
 											"identifier": Identifier,
-											"version": Description.Version,
 											"location": Location,
+											"version": Description.Version,
 										}),
 									) {
 										Ok(()) => {},

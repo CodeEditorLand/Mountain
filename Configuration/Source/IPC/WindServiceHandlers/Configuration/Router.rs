@@ -106,12 +106,12 @@ pub(crate) async fn route(
 			{
 				Ok(Some(Result)) => {
 					Ok(json!({
-						"value": Result.EffectiveValue,
 						"defaultValue": Result.DefaultValue,
-						"userValue": Result.UserValue,
-						"workspaceValue": Result.WorkSpaceValue,
-						"workspaceFolderValue": Result.WorkSpaceFolderValue,
 						"memoryValue": Result.MemoryValue,
+						"userValue": Result.UserValue,
+						"value": Result.EffectiveValue,
+						"workspaceFolderValue": Result.WorkSpaceFolderValue,
+						"workspaceValue": Result.WorkSpaceValue,
 					}))
 				},
 
@@ -124,12 +124,12 @@ pub(crate) async fn route(
 							.unwrap_or(Value::Null);
 
 					Ok(json!({
-						"value": Fallback,
 						"defaultValue": Fallback,
-						"userValue": Value::Null,
-						"workspaceValue": Value::Null,
-						"workspaceFolderValue": Value::Null,
 						"memoryValue": Value::Null,
+						"userValue": Value::Null,
+						"value": Fallback,
+						"workspaceFolderValue": Value::Null,
+						"workspaceValue": Value::Null,
 					}))
 				},
 
@@ -142,12 +142,12 @@ pub(crate) async fn route(
 					);
 
 					Ok(json!({
-						"value": Value::Null,
 						"defaultValue": Value::Null,
-						"userValue": Value::Null,
-						"workspaceValue": Value::Null,
-						"workspaceFolderValue": Value::Null,
 						"memoryValue": Value::Null,
+						"userValue": Value::Null,
+						"value": Value::Null,
+						"workspaceFolderValue": Value::Null,
+						"workspaceValue": Value::Null,
 					}))
 				},
 			};

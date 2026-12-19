@@ -40,9 +40,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 	let Comprehensive = ComprehensiveStatusReport {
 		basic_status:Report.clone(),
 
-		performance_metrics:PerformanceMetrics.clone(),
-
 		health_status:HealthStatus.clone(),
+
+		performance_metrics:PerformanceMetrics.clone(),
 
 		timestamp:M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)

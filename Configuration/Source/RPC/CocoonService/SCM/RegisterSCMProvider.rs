@@ -43,17 +43,17 @@ pub async fn Fn(
 		.fold(0u32, |Acc, B| Acc.wrapping_mul(31).wrapping_add(*B as u32));
 
 	let DTO = ProviderRegistrationDTO {
+		ExtensionIdentifier:json!(Request.extension_id),
+
 		Handle,
+
+		Options:Some(json!({ "scmId": Request.scm_id })),
 
 		ProviderType:ProviderType::Enum::SourceControl,
 
 		Selector:json!([{ "scmId": Request.scm_id }]),
 
 		SideCarIdentifier:"cocoon-main".to_string(),
-
-		ExtensionIdentifier:json!(Request.extension_id),
-
-		Options:Some(json!({ "scmId": Request.scm_id })),
 	};
 
 	Service
@@ -64,11 +64,11 @@ pub async fn Fn(
 		.RegisterProvider(Handle, DTO);
 
 	let CreateData = json!({
+		"extensionId": Request.extension_id,
 		"handle": Handle,
 		"id": Request.scm_id,
 		"label": Request.scm_id,
 		"rootUri": null,
-		"extensionId": Request.extension_id,
 	});
 
 	match Service.environment.CreateSourceControl(CreateData).await {
@@ -84,7 +84,7 @@ pub async fn Fn(
 
 			let _ = Service.environment.ApplicationHandle.emit(
 				"sky://scm/register",
-				json!({ "scmId": Request.scm_id, "extensionId": Request.extension_id }),
+				json!({ "extensionId": Request.extension_id, "scmId": Request.scm_id }),
 			);
 		},
 	}

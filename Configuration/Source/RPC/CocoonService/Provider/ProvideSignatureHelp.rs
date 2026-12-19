@@ -37,12 +37,12 @@ pub async fn Fn(
 	let Position_ = Request.position.as_ref();
 
 	let PositionDTO_ = Position::Struct {
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-
 		Column:Position_.map(|P| P.character).unwrap_or(0),
+
+		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 	};
 
-	let ContextDTO = json!({ "triggerKind": 1, "isRetrigger": false });
+	let ContextDTO = json!({ "isRetrigger": false, "triggerKind": 1 });
 
 	let Forward = Service.environment.ProvideSignatureHelp(
 		DocumentURI,

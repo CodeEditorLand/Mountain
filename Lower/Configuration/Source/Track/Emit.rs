@@ -36,5 +36,5 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 
 	let Text = super::Generate::Fn(&Record)?;
 
-	Ok(Struct { Text, Input:Record.Input })
+	Ok(Struct { Input:Record.Input, Text })
 }

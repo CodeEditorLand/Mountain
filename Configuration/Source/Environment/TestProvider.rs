@@ -75,11 +75,11 @@ impl Testing::Trait for MountainEnvironment {
 		let ControllerState = TestControllerState::Struct {
 			ControllerIdentifier:ControllerID.clone(),
 
+			IsActive:true,
+
 			Label,
 
 			SideCarIdentifier,
-
-			IsActive:true,
 
 			SupportedTestTypes:vec![
 				"unit".to_string(),
@@ -147,15 +147,15 @@ impl Testing::Trait for MountainEnvironment {
 		let RunIdentifier = Uuid::new_v4().to_string();
 
 		let TestRunRecord = TestRun::Struct {
-			RunIdentifier:RunIdentifier.clone(),
-
 			ControllerIdentifier:ControllerIdentifier.clone(),
 
-			Status:TestRunStatus::Enum::Queued,
+			Results:std::collections::HashMap::new(),
+
+			RunIdentifier:RunIdentifier.clone(),
 
 			StartedAt:std::time::Instant::now(),
 
-			Results:std::collections::HashMap::new(),
+			Status:TestRunStatus::Enum::Queued,
 		};
 
 		{
@@ -169,7 +169,7 @@ impl Testing::Trait for MountainEnvironment {
 			.emit(
 				SkyEvent::Enum::TestRunStarted.AsStr(),
 
-				json!({ "RunIdentifier": RunIdentifier, "ControllerIdentifier": ControllerIdentifier }),
+				json!({ "ControllerIdentifier": ControllerIdentifier, "RunIdentifier": RunIdentifier }),
 			)
 			.map_err(|Error| {
 				Common::Enum::IPCError { Description:format!("Failed to emit test run started event: {}", Error) }

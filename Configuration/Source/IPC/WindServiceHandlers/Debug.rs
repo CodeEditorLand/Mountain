@@ -103,13 +103,13 @@ pub(crate) fn BreakpointEntries(
 
 			Some(
 				crate::ApplicationState::State::FeatureState::Debug::BreakpointEntry {
-					id:ID,
-					kind:Kind,
-					uri:URI,
-					line:Line,
 					column:Column,
 					enabled:Enabled,
+					id:ID,
+					kind:Kind,
+					line:Line,
 					raw:Raw.clone(),
+					uri:URI,
 				},
 			)
 		})
@@ -201,8 +201,8 @@ pub(crate) async fn route(
 							"sky://debug/breakpointsChanged",
 							json!({
 								"added": RawBreakpoints,
-								"removed": [],
 								"changed": [],
+								"removed": [],
 							}),
 						);
 					}
@@ -249,8 +249,8 @@ pub(crate) async fn route(
 							"sky://debug/breakpointsChanged",
 							json!({
 								"added": [],
-								"removed": RawIDs,
 								"changed": [],
+								"removed": RawIDs,
 							}),
 						);
 					}

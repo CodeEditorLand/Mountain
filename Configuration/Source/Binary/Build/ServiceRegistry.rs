@@ -81,7 +81,7 @@ impl ServiceRegistry {
 	pub fn new() -> Self {
 		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry");
 
-		Self { services:Arc::new(BBTreeMap::new()), cert_manager:None }
+		Self { cert_manager:None, services:Arc::new(BBTreeMap::new()) }
 	}
 
 	/// Create a new ServiceRegistry instance with TLS support
@@ -103,9 +103,9 @@ impl ServiceRegistry {
 		);
 
 		Self {
-			services:Arc::new(BBTreeMap::new()),
-
 			cert_manager:Some(cert_manager),
+
+			services:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -189,6 +189,8 @@ impl ServiceRegistry {
 		);
 
 		let service = LocalService {
+			HealthCheckPath,
+
 			name:name.clone(),
 
 			port,
@@ -196,8 +198,6 @@ impl ServiceRegistry {
 			tls_port,
 
 			use_tls,
-
-			HealthCheckPath,
 		};
 
 		// Pre-provision TLS certificate if needed

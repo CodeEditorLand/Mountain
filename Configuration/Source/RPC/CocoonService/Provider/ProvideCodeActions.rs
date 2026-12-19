@@ -14,10 +14,7 @@ use serde_json::json;
 use tonic::{Response, Status};
 use url::Url;
 use Common::LanguageFeature::Registry::Trait as _;
-use Vine::Generated::{
-	ProvideCodeActionsRequest,
-	ProvideCodeActionsResponse,
-};
+use Vine::Generated::{ProvideCodeActionsRequest, ProvideCodeActionsResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -40,10 +37,10 @@ pub async fn Fn(
 	let R = Request.range.as_ref();
 
 	let Range = json!({
-		"StartLineNumber": R.and_then(|R| R.start.as_ref()).map(|P| P.line).unwrap_or(0),
-		"StartColumn": R.and_then(|R| R.start.as_ref()).map(|P| P.character).unwrap_or(0),
-		"EndLineNumber": R.and_then(|R| R.end.as_ref()).map(|P| P.line).unwrap_or(0),
 		"EndColumn": R.and_then(|R| R.end.as_ref()).map(|P| P.character).unwrap_or(0),
+		"EndLineNumber": R.and_then(|R| R.end.as_ref()).map(|P| P.line).unwrap_or(0),
+		"StartColumn": R.and_then(|R| R.start.as_ref()).map(|P| P.character).unwrap_or(0),
+		"StartLineNumber": R.and_then(|R| R.start.as_ref()).map(|P| P.line).unwrap_or(0),
 	});
 
 	let ContextDTO = json!({ "diagnostics": [], "only": null });

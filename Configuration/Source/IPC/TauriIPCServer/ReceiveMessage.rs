@@ -245,15 +245,15 @@ pub(crate) async fn Fn(
 					channel:Message.channel.clone(),
 
 					data:serde_json::json!({
-						"CorrelationId": ID,
-						"Type": "response",
-						"Success": false,
-						"Error": "cancelled",
 						"Cancelled": true,
+						"CorrelationId": ID,
+						"Error": "cancelled",
+						"Success": false,
 						"Timestamp": M!(std::time::SystemTime::now()
 							.duration_since(std::time::UNIX_EPOCH)
 							|> Map(|Each| Each.as_millis() as u64)
 							|> Default),
+						"Type": "response",
 					}),
 
 					sender:Some("mountain".to_string()),
@@ -295,14 +295,14 @@ pub(crate) async fn Fn(
 					// Log security event
 					ipc_server
 						.LogSecurityEvent(SecurityEvent {
+							details:Some(format!("Permission denied: {}", e)),
 							event_type:SecurityEventType::PermissionDenied,
+							operation:Message.channel.clone(),
+							timestamp:std::time::SystemTime::now(),
 							user_id:Message
 								.sender
 								.clone()
 								.unwrap_or("unknown".to_string()),
-							operation:Message.channel.clone(),
-							timestamp:std::time::SystemTime::now(),
-							details:Some(format!("Permission denied: {}", e)),
 						})
 						.await;
 

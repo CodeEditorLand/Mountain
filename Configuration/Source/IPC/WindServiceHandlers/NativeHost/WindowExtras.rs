@@ -149,10 +149,10 @@ pub fn Get_Active_Window_Position(
 	};
 
 	Ok(json!({
+		"height": Size.height,
+		"width": Size.width,
 		"x": Position.x,
 		"y": Position.y,
-		"width": Size.width,
-		"height": Size.height,
 	}))
 }
 

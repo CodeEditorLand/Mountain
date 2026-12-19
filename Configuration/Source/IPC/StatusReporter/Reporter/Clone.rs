@@ -13,22 +13,22 @@ use super::Struct;
 
 pub(crate) fn Fn(Reporter:&Struct) -> Struct {
 	Struct {
-		runtime:Reporter.runtime.clone(),
-
-		ipc_server:Reporter.ipc_server.clone(),
-
-		status_history:Reporter.status_history.clone(),
-
-		start_time:Reporter.start_time,
+		discovered_services:Reporter.discovered_services.clone(),
 
 		error_count:Reporter.error_count.clone(),
 
+		health_monitor:Reporter.health_monitor.clone(),
+
+		ipc_server:Reporter.ipc_server.clone(),
+
 		performance_metrics:Reporter.performance_metrics.clone(),
 
-		health_monitor:Reporter.health_monitor.clone(),
+		runtime:Reporter.runtime.clone(),
 
 		service_registry:Reporter.service_registry.clone(),
 
-		discovered_services:Reporter.discovered_services.clone(),
+		start_time:Reporter.start_time,
+
+		status_history:Reporter.status_history.clone(),
 	}
 }

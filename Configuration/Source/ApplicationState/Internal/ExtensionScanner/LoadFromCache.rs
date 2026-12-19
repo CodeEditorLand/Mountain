@@ -240,64 +240,64 @@ pub async fn Fn(
 				.unwrap_or(false);
 
 		let Dto = ExtensionDescriptionStateDTO {
-			Identifier:serde_json::json!({ "value": ExtID }),
+			ActivationEvents:arr("activationEvents"),
 
-			Name:str_or("name", ""),
+			AiKey:str("aiKey"),
 
-			Version:str_or("version", "0.0.0"),
+			Browser:str("browser"),
 
-			Publisher,
+			Bugs:M!(Manifest |> Key("bugs") |> Clone),
+
+			Capabilities:M!(Manifest |> Key("capabilities") |> Clone),
+
+			Categories:arr("categories"),
+
+			Contributes:M!(Manifest |> Key("contributes") |> Clone),
+
+			Description:str("description"),
+
+			DisplayName:str("displayName"),
 
 			Engines:M!(Manifest
 				|> Key("engines")
 				|> Clone
 				|> Or(serde_json::json!({}))),
 
-			Main:str("main"),
+			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
+			// the {scheme, authority, path, ...} URIComponents shape.
+			ExtensionDependencies:arr("extensionDependencies"),
 
-			Browser:str("browser"),
+			ExtensionKind:M!(Manifest |> Key("extensionKind") |> Clone),
 
-			ModuleType:str("type"),
+			ExtensionLocation:Value::String(format!("file://{}", Path)),
+
+			ExtensionPack:arr("extensionPack"),
+
+			Homepage:str("homepage"),
+
+			Icon:str("icon"),
+
+			Identifier:serde_json::json!({ "value": ExtID }),
 
 			IsBuiltin,
 
 			IsUnderDevelopment:false,
 
-			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
-			// the {scheme, authority, path, ...} URIComponents shape.
-			ExtensionLocation:Value::String(format!("file://{}", Path)),
-
-			ActivationEvents:arr("activationEvents"),
-
-			Contributes:M!(Manifest |> Key("contributes") |> Clone),
-
-			Categories:arr("categories"),
-
-			DisplayName:str("displayName"),
-
-			Description:str("description"),
-
 			Keywords:arr("keywords"),
-
-			Repository:M!(Manifest |> Key("repository") |> Clone),
-
-			Bugs:M!(Manifest |> Key("bugs") |> Clone),
-
-			Homepage:str("homepage"),
 
 			License:str("license"),
 
-			Icon:str("icon"),
+			Main:str("main"),
 
-			AiKey:str("aiKey"),
+			ModuleType:str("type"),
 
-			ExtensionKind:M!(Manifest |> Key("extensionKind") |> Clone),
+			Name:str_or("name", ""),
 
-			Capabilities:M!(Manifest |> Key("capabilities") |> Clone),
+			Publisher,
 
-			ExtensionDependencies:arr("extensionDependencies"),
+			Repository:M!(Manifest |> Key("repository") |> Clone),
 
-			ExtensionPack:arr("extensionPack"),
+			Version:str_or("version", "0.0.0"),
 		};
 
 		Map.insert(ExtID, Dto);

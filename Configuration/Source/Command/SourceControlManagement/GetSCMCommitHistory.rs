@@ -69,16 +69,16 @@ pub async fn GetSCMCommitHistory(
 			let Field:Vec<&str> = Line.splitn(5, '\t').collect();
 
 			json!({
-				"hash": Field.first().copied().unwrap_or(""),
 				"author": Field.get(1).copied().unwrap_or(""),
 				"date": Field.get(2).copied().unwrap_or(""),
+				"hash": Field.first().copied().unwrap_or(""),
+				"message": Field.get(4).copied().unwrap_or(""),
 				"parents": Field
 					.get(3)
 					.copied()
 					.unwrap_or("")
 					.split_whitespace()
 					.collect::<Vec<_>>(),
-				"message": Field.get(4).copied().unwrap_or(""),
 			})
 		})
 		.collect();

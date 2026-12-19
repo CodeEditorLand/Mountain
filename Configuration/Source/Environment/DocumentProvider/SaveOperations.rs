@@ -213,7 +213,7 @@ pub(super) async fn SaveDocumentAs(
 
 	match environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsRenamed.AsStr(),
-		json!({ "oldUri": original_uri.to_string(), "newUri": new_uri.to_string() }),
+		json!({ "newUri": new_uri.to_string(), "oldUri": original_uri.to_string() }),
 	) {
 		Err(error) => {
 			dev_log!(

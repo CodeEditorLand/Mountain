@@ -93,19 +93,19 @@ pub async fn Fn(
 				if Content.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
 
 			let Document = DocumentStateDTO {
-				URI:ParsedURI,
-
-				LanguageIdentifier:LanguageID.clone(),
-
-				Version,
-
-				Lines,
-
 				EOL:Eol,
+
+				Encoding:"utf-8".to_owned(),
 
 				IsDirty:false,
 
-				Encoding:"utf-8".to_owned(),
+				LanguageIdentifier:LanguageID.clone(),
+
+				Lines,
+
+				URI:ParsedURI,
+
+				Version,
 
 				VersionIdentifier:Version,
 			};
@@ -144,15 +144,15 @@ pub async fn Fn(
 
 			"window.didChangeActiveTextEditor".to_string(),
 
-			serde_json::json!({ "uri": NotifyURI, "languageId": NotifyLang, "version": NotifyVer }),
+			serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": NotifyVer }),
 		)
 		.await;
 	});
 
 	Ok(json!({
-		"uri": URI,
 		"content": Content,
-		"version": Version,
 		"languageId": LanguageID,
+		"uri": URI,
+		"version": Version,
 	}))
 }

@@ -156,19 +156,19 @@ impl DocumentStateDTO {
 		let Encoding = "utf8".to_string();
 
 		Ok(Self {
-			URI,
-
-			LanguageIdentifier:LanguageID,
-
-			Version:1,
-
-			Lines,
-
 			EOL,
+
+			Encoding,
 
 			IsDirty:false,
 
-			Encoding,
+			LanguageIdentifier:LanguageID,
+
+			Lines,
+
+			URI,
+
+			Version:1,
 
 			VersionIdentifier:1,
 		})
@@ -194,19 +194,19 @@ impl DocumentStateDTO {
 		VersionIdentifier:i64,
 	) -> Self {
 		Self {
-			URI,
-
-			LanguageIdentifier,
-
-			Version,
-
-			Lines,
-
 			EOL,
+
+			Encoding,
 
 			IsDirty,
 
-			Encoding,
+			LanguageIdentifier,
+
+			Lines,
+
+			URI,
+
+			Version,
 
 			VersionIdentifier,
 		}

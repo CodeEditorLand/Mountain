@@ -34,17 +34,17 @@ pub(super) async fn RegisterProvider(
 	let handle = environment.ApplicationState.GetNextProviderHandle();
 
 	let new_registration = ProviderRegistrationDTO {
+		ExtensionIdentifier:extension_identifier_dto,
+
 		Handle:handle,
+
+		Options:options_dto,
 
 		ProviderType:provider_type,
 
 		Selector:selector_dto,
 
 		SideCarIdentifier:side_car_identifier,
-
-		ExtensionIdentifier:extension_identifier_dto,
-
-		Options:options_dto,
 	};
 
 	let _ = environment

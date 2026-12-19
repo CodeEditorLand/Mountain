@@ -41,25 +41,25 @@ pub struct Struct {
 impl Struct {
 	pub fn new() -> Self {
 		Self {
-			MessagesPerSecond:0.0,
-
 			AverageLatencyMs:0.0,
-
-			PeakLatencyMs:0.0,
-
-			CompressionRatio:1.0,
-
-			PoolUtilization:0.0,
-
-			MemoryUsageBytes:0,
 
 			CPUUsagePercent:0.0,
 
-			TotalMessages:0,
+			CompressionRatio:1.0,
 
 			FailedMessages:0,
 
 			LastUpdated:Instant::now(),
+
+			MemoryUsageBytes:0,
+
+			MessagesPerSecond:0.0,
+
+			PeakLatencyMs:0.0,
+
+			PoolUtilization:0.0,
+
+			TotalMessages:0,
 		}
 	}
 

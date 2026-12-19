@@ -34,7 +34,7 @@ pub async fn Fn(
 	let DocumentURI = Url::parse(URI)
 		.map_err(|E| Status::invalid_argument(format!("Invalid URI: {}", E)))?;
 
-	let OptionsDTO = json!({ "tabSize": 4, "insertSpaces": true });
+	let OptionsDTO = json!({ "insertSpaces": true, "tabSize": 4 });
 
 	let Forward = Service
 		.environment

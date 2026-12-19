@@ -69,21 +69,21 @@ impl Default for ApplicationState {
 		);
 
 		Self {
-			Workspace:Default::default(),
-
 			Configuration:Default::default(),
 
 			Extension:Default::default(),
 
 			Feature:Default::default(),
 
-			UI:Default::default(),
+			GlobalMementoPath:Arc::new(Mutex::new(Default::default())),
 
 			TestProviderState:Arc::new(RwLock::new(TestProviderState::new())),
 
-			GlobalMementoPath:Arc::new(Mutex::new(Default::default())),
+			UI:Default::default(),
 
 			WorkSpaceMementoPath:Arc::new(Mutex::new(None)),
+
+			Workspace:Default::default(),
 		}
 	}
 }

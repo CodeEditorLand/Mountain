@@ -59,7 +59,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Delegate::Struct>, Vec<String>> {
 
 		let (Kind, Call) = Shape(&Value.block);
 
-		Out.push(Delegate::Struct { Name, Request, Response, Kind, Call });
+		Out.push(Delegate::Struct { Call, Kind, Name, Request, Response });
 	}
 
 	match Out.is_empty() {

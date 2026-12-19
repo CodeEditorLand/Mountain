@@ -31,31 +31,31 @@ pub async fn Fn(
 	);
 
 	let Entry = Struct {
-		EntryIdentifier:Request.item_id.clone(),
+		AccessibilityInformation:None,
 
-		ItemIdentifier:Request.item_id.clone(),
+		BackgroundColor:None,
+
+		Color:None,
+
+		Command:None,
+
+		EntryIdentifier:Request.item_id.clone(),
 
 		ExtensionIdentifier:String::new(),
 
+		HasTooltipProvider:false,
+
+		IsAlignedLeft:true,
+
+		ItemIdentifier:Request.item_id.clone(),
+
 		Name:None,
+
+		Priority:None,
 
 		Text:Request.text.clone(),
 
 		Tooltip:None,
-
-		HasTooltipProvider:false,
-
-		Command:None,
-
-		Color:None,
-
-		BackgroundColor:None,
-
-		IsAlignedLeft:true,
-
-		Priority:None,
-
-		AccessibilityInformation:None,
 	};
 
 	match Service.environment.SetStatusBarEntry(Entry).await {

@@ -29,9 +29,9 @@ use crate::{
 /// renaming fields.
 fn FolderToWire(Folder:&WorkSpaceFolderStateDTO) -> serde_json::Value {
 	json!({
-		"uri": Folder.URI.to_string(),
-		"name": Folder.GetDisplayName(),
 		"index": Folder.Index,
+		"name": Folder.GetDisplayName(),
+		"uri": Folder.URI.to_string(),
 	})
 }
 
@@ -159,12 +159,12 @@ pub fn UpdateWorkSpaceFoldersAndBroadcast<R:tauri::Runtime>(
 
 	let BroadcastPayload = serde_json::json!({
 		"added": AddedWire.clone(),
-		"removed": RemovedWire.clone(),
 		"folders": State
 			.GetWorkSpaceFolders()
 			.iter()
 			.map(FolderToWire)
 			.collect::<Vec<_>>(),
+		"removed": RemovedWire.clone(),
 	});
 
 	match LogSkyEmit(
@@ -239,8 +239,8 @@ fn PersistRecentlyOpened(Added:&[WorkSpaceFolderStateDTO]) {
 		Workspaces.insert(
 			0,
 			serde_json::json!({
-				"uri": URI,
 				"label": Folder.GetDisplayName(),
+				"uri": URI,
 			}),
 		);
 	}

@@ -83,5 +83,5 @@ pub async fn RegisterExtensionKeybindings(
 		}
 	}
 
-	Ok(json!({ "success": true, "registered": Registered, "skipped": Skipped }))
+	Ok(json!({ "registered": Registered, "skipped": Skipped, "success": true }))
 }

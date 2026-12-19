@@ -32,7 +32,7 @@ pub async fn Fn(
 
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://terminal/data",
-		json!({ "id": Request.terminal_id, "data": DataString }),
+		json!({ "data": DataString, "id": Request.terminal_id }),
 	);
 
 	Ok(Response::new(Empty {}))

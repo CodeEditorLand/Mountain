@@ -45,10 +45,10 @@ pub(crate) async fn Fn(
 			match Entry.StdinSender.as_ref() {
 				Some(Sender) => {
 					let DisconnectRequest = json!({
+						"arguments": { "restart": false, "terminateDebuggee": true },
+						"command": "disconnect",
 						"seq": 0,
 						"type": "request",
-						"command": "disconnect",
-						"arguments": { "restart": false, "terminateDebuggee": true },
 					});
 
 					match serde_json::to_vec(&DisconnectRequest) {

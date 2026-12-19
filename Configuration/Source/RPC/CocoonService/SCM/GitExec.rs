@@ -94,7 +94,7 @@ pub async fn Fn(
 	}
 
 	Ok(Response::new(GitExecResponse {
-		output:OutputLines,
 		exit_code:ExitCode,
+		output:OutputLines,
 	}))
 }

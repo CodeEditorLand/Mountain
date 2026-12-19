@@ -60,7 +60,7 @@ pub async fn Fn(
 	// Notify Sky so xterm.js reflows its viewport.
 	let _ = Service.environment.ApplicationHandle.emit(
 		"sky://terminal/resize",
-		json!({ "id": TerminalID, "cols": Cols, "rows": Rows }),
+		json!({ "cols": Cols, "id": TerminalID, "rows": Rows }),
 	);
 
 	Ok(Response::new(Empty {}))

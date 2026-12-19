@@ -229,13 +229,13 @@ pub async fn ConstructSandboxConfiguration(
 		tauri::webview_version().unwrap_or_else(|_| "unknown".to_string());
 
 	let Versions = json!({
-		"mountain": ApplicationHandle.package_info().version.to_string(),
+		// The actual system webview version
+		"chrome": WebviewVersion,
 
 		// Explicitly signal we are not in Electron
 		"electron": "0.0.0-tauri",
 
-		// The actual system webview version
-		"chrome": WebviewVersion,
+		"mountain": ApplicationHandle.package_info().version.to_string(),
 
 		// The resolved Node binary the extension host runs on
 		"node": NodeVersion
@@ -253,44 +253,44 @@ pub async fn ConstructSandboxConfiguration(
 	// path.
 	let FileURI = |P:std::path::PathBuf| -> serde_json::Value {
 		json!({
-			"scheme": "file",
 			"authority": "",
+			"fragment": "",
 			"path": P.to_string_lossy(),
 			"query": "",
-			"fragment": ""
+			"scheme": "file"
 		})
 	};
 
 	let DefaultProfile = json!({
-		"id": "__default__profile__",
-		"name": "Default",
-		"location": FileURI(UserProfile.clone()),
-		"isDefault": true,
-		"globalStorageHome": FileURI(UserProfile.join("globalStorage")),
-		"settingsResource": FileURI(UserProfile.join("settings.json")),
-		"keybindingsResource": FileURI(UserProfile.join("keybindings.json")),
-		"tasksResource": FileURI(UserProfile.join("tasks.json")),
-		"snippetsHome": FileURI(UserProfile.join("snippets")),
-		"promptsHome": FileURI(UserProfile.join("prompts")),
-		"extensionsResource": FileURI(UserProfile.join("extensions.json")),
-		"mcpResource": FileURI(UserProfile.join("mcp.json")),
-		"languageModelsResource": FileURI(UserProfile.join("chatLanguageModels.json")),
 		"agentPluginsHome": FileURI(UserProfile.join("agent-plugins")),
-		"cacheHome": FileURI(UserProfile.join("profiles/.cache/__default__profile__"))
+		"cacheHome": FileURI(UserProfile.join("profiles/.cache/__default__profile__")),
+		"extensionsResource": FileURI(UserProfile.join("extensions.json")),
+		"globalStorageHome": FileURI(UserProfile.join("globalStorage")),
+		"id": "__default__profile__",
+		"isDefault": true,
+		"keybindingsResource": FileURI(UserProfile.join("keybindings.json")),
+		"languageModelsResource": FileURI(UserProfile.join("chatLanguageModels.json")),
+		"location": FileURI(UserProfile.clone()),
+		"mcpResource": FileURI(UserProfile.join("mcp.json")),
+		"name": "Default",
+		"promptsHome": FileURI(UserProfile.join("prompts")),
+		"settingsResource": FileURI(UserProfile.join("settings.json")),
+		"snippetsHome": FileURI(UserProfile.join("snippets")),
+		"tasksResource": FileURI(UserProfile.join("tasks.json"))
 	});
 
 	let ProfilesSection = json!({
-		"home": FileURI(UserProfile.join("profiles")),
 		"all": [DefaultProfile.clone()],
+		"home": FileURI(UserProfile.join("profiles")),
 		"profile": DefaultProfile
 	});
 
 	// Pre-build other nested sections that contribute heavily to the token
 	// count of the outer json! call and could push it past the limit.
 	let NLSSection = json!({
-		"messages": {},
+		"availableLanguages": { "en": "English" },
 		"language": "en",
-		"availableLanguages": { "en": "English" }
+		"messages": {}
 	});
 
 	// Product identity comes from the frozen product descriptor
@@ -340,19 +340,19 @@ pub async fn ConstructSandboxConfiguration(
 	};
 
 	let ProductConfig = json!({
-		"nameShort": Product("nameShort", "ProductNameShort"),
-		"nameLong": Product("nameLong", "ProductNameLong"),
 		"applicationName": Product("applicationName", "ProductApplicationName"),
-		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
 		"dataFolderName": Product("dataFolderName", "ProductDataFolderName"),
+		"embedderIdentifier": Product("embedderIdentifier", "ProductEmbedderIdentifier"),
+		"nameLong": Product("nameLong", "ProductNameLong"),
+		"nameShort": Product("nameShort", "ProductNameShort"),
 		"sharedDataFolderName": Product("sharedDataFolderName", "ProductDataFolderName"),
 		"version": Product("version", "ProductVersion"),
 	});
 
 	let OSSection = json!({
-		"release": "22.0.0",
-		"hostname": "land",
 		"arch": env::consts::ARCH,
+		"hostname": "land",
+		"release": "22.0.0",
 	});
 
 	Ok(json!({
@@ -523,9 +523,9 @@ pub async fn ConstructExtensionHostInitializationData(
 			.iter()
 			.map(|Folder| {
 				json!({
-					"uri": Folder.URI.to_string(),
-					"name": Folder.GetDisplayName(),
 					"index": Folder.Index,
+					"name": Folder.GetDisplayName(),
+					"uri": Folder.URI.to_string(),
 				})
 			})
 			.collect();
@@ -553,11 +553,11 @@ pub async fn ConstructExtensionHostInitializationData(
 			Value::Null
 		} else {
 			json!({
-				"id": ApplicationState.GetWorkSpaceIdentifier()?,
-				"name": WorkSpaceName,
-				"folders": FoldersWire, // moved in - zero extra allocation
 				"configuration": ApplicationState.Workspace.WorkSpaceConfigurationPath.lock().as_ref().map(|p| p.to_string_lossy()),
+				"folders": FoldersWire, // moved in - zero extra allocation
+				"id": ApplicationState.GetWorkSpaceIdentifier()?,
 				"isUntitled": ApplicationState.Workspace.WorkSpaceConfigurationPath.lock().is_none(),
+				"name": WorkSpaceName,
 				"transient": false
 			})
 		}
@@ -643,6 +643,8 @@ pub async fn ConstructExtensionHostInitializationData(
 
 	Ok(json!({
 
+		"autoStart": true,
+
 		// Atom I5: product version + commit + quality come from .env.Land via
 		// process env. `Tauri's package_info().version` reads tauri.conf.json
 		// which still carries a placeholder "0.0.1" - we can't trust it for
@@ -651,77 +653,75 @@ pub async fn ConstructExtensionHostInitializationData(
 		"commit": crate::LandFixTier::Resolve("ProductCommit")
 			.unwrap_or_else(|| String::from("dev")),
 
-		"version": crate::LandFixTier::Resolve("ProductVersion").unwrap_or_else(|| {
-			ApplicationHandle.package_info().version.to_string()
-		}),
-
-		"quality": crate::LandFixTier::Resolve("ProductQuality")
-			.unwrap_or_else(|| String::from("development")),
-
-		"parentPid": std::process::id(),
+		"consoleForward": { "includeStack": true, "logNative": true },
 
 		"environment": {
 
-			"isExtensionDevelopmentDebug": false,
-
-			"appName": "Mountain",
-
 			"appHost": "desktop",
-
-			"appUriScheme": "mountain",
 
 			"appLanguage": "en",
 
-			"isExtensionTelemetryLoggingOnly": true,
+			"appName": "Mountain",
 
 			"appRoot": AppRootURL,
 
-			"globalStorageHome": GlobalStorageURL,
-
-			"workspaceStorageHome": WorkSpaceStorageURL,
+			"appUriScheme": "mountain",
 
 			"extensionDevelopmentLocationURI": [],
 
-			"extensionTestsLocationURI": Value::Null,
-
 			"extensionLogLevel": [["info", "Default"]],
 
-		},
+			"extensionTestsLocationURI": Value::Null,
 
-		"workspace": WorkSpaceDTO,
+			"globalStorageHome": GlobalStorageURL,
 
-		"remote": {
+			"isExtensionDevelopmentDebug": false,
 
-			"isRemote": false,
+			"isExtensionTelemetryLoggingOnly": true,
 
-			"authority": Value::Null,
-
-			"connectionData": Value::Null,
+			"workspaceStorageHome": WorkSpaceStorageURL,
 
 		},
 
-		"consoleForward": { "includeStack": true, "logNative": true },
+		"extensions": ExtensionsDTO,
 
 		"logLevel": log::max_level() as i32,
 
 		"logsLocation": LogsLocationURL,
 
+		"parentPid": std::process::id(),
+
+		"quality": crate::LandFixTier::Resolve("ProductQuality")
+			.unwrap_or_else(|| String::from("development")),
+
+		"remote": {
+
+			"authority": Value::Null,
+
+			"connectionData": Value::Null,
+
+			"isRemote": false,
+
+		},
+
 		"telemetryInfo": {
-
-			"sessionId": SessionID(),
-
-			"machineId": GetOrGenerateMachineID(&AppData).await,
 
 			"firstSessionDate": "2024-01-01T00:00:00.000Z",
 
-			"msftInternal": false
+			"machineId": GetOrGenerateMachineID(&AppData).await,
+
+			"msftInternal": false,
+
+			"sessionId": SessionID()
 		},
 
-		"extensions": ExtensionsDTO,
+		"uiKind": 1,
 
-		"autoStart": true,
+		"version": crate::LandFixTier::Resolve("ProductVersion").unwrap_or_else(|| {
+			ApplicationHandle.package_info().version.to_string()
+		}),
 
 		// UIKind.Desktop
-		"uiKind": 1,
+		"workspace": WorkSpaceDTO,
 	}))
 }

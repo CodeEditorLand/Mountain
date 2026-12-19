@@ -49,9 +49,9 @@ pub fn Fn(
 				.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 			Ok(json!({
-				"Locator": Each,
 				"Bytes": Bytes.len(),
 				"Digest": Digest(&Bytes),
+				"Locator": Each,
 			}))
 		})
 		.collect::<Result<Vec<Value>, String>>()?;
@@ -61,14 +61,14 @@ pub fn Fn(
 		.iter()
 		.map(|Each| {
 			json!({
-				"Name": Each.Name,
-				"Order": Each.Order,
 				"Declining": Each.Declining,
-				"Extraction": Each.Extraction,
 				"Enumeration": Each.Enumeration,
+				"Extraction": Each.Extraction,
+				"Name": Each.Name,
 				"Operation": Each.Operation.len(),
-				"Unimplemented": Each.Unimplemented,
+				"Order": Each.Order,
 				"Unclaimed": Each.Unclaimed,
+				"Unimplemented": Each.Unimplemented,
 			})
 		})
 		.collect();
@@ -105,8 +105,8 @@ pub fn Fn(
 			.map_err(|Each| format!("{}: {Each}", Path.display()))?;
 
 		json!({
-			"Path": crate::Protocol::Codec::SOURCE,
 			"Digest": Digest(&Bytes),
+			"Path": crate::Protocol::Codec::SOURCE,
 		})
 	};
 
@@ -116,12 +116,12 @@ pub fn Fn(
 			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire));
 
 		let mut Row = json!({
-			"Namespace": "Track.Registration",
-			"Wire": Each.Wire,
-			"Operation": Each.Provider,
+			"Codec": &Codec,
 			"Handler": Each.Realization,
 			"HandlerSource": &HandlerSource,
-			"Codec": &Codec,
+			"Namespace": "Track.Registration",
+			"Operation": Each.Provider,
+			"Wire": Each.Wire,
 		});
 
 		match Resolved {
@@ -177,12 +177,12 @@ pub fn Fn(
 
 	for Each in &Model.Delegate {
 		Binding.push(json!({
+			"Handler": Each.Call,
 			"Namespace": "Vine.CocoonService",
-			"Wire": Each.Name,
 			"Request": Each.Request,
 			"Response": Each.Response,
 			"Shape": Each.Kind,
-			"Handler": Each.Call,
+			"Wire": Each.Name,
 		}));
 	}
 
@@ -191,10 +191,10 @@ pub fn Fn(
 		.iter()
 		.map(|Each| {
 			json!({
-				"Kind": Each.Kind,
-				"Domain": Each.Domain,
-				"Subject": Each.Subject,
 				"Detail": Each.Detail,
+				"Domain": Each.Domain,
+				"Kind": Each.Kind,
+				"Subject": Each.Subject,
 			})
 		})
 		.collect();
@@ -255,8 +255,8 @@ pub fn Fn(
 		Ok(Each) => {
 			json!({
 				"IStat": {
-					"Source": crate::Protocol::Encoding::SOURCE,
 					"Field": Each,
+					"Source": crate::Protocol::Encoding::SOURCE,
 				},
 			})
 		},
@@ -302,9 +302,9 @@ pub fn Fn(
 					}
 
 					json!({
-						"Source": crate::Protocol::Contract::SOURCE,
-						"MountainOnly": MountainOnly,
 						"CallerOnly": CallerOnly,
+						"MountainOnly": MountainOnly,
+						"Source": crate::Protocol::Contract::SOURCE,
 					})
 				},
 
@@ -341,9 +341,9 @@ pub fn Fn(
 					Query.dedup();
 
 					json!({
+						"Found": false,
 						"Path": crate::Protocol::Capability::SURFACE,
 						"Query": Query,
-						"Found": false,
 					})
 				})
 				.collect()
@@ -366,9 +366,9 @@ pub fn Fn(
 			match crate::Protocol::Channel::Shared(Root, &Operation) {
 				Ok((Declared, Shared)) => {
 					json!({
-						"Source": crate::Protocol::Channel::SOURCE,
 						"Declared": Declared,
 						"SharedWithTrack": Shared,
+						"Source": crate::Protocol::Channel::SOURCE,
 					})
 				},
 
@@ -420,7 +420,7 @@ pub fn Fn(
 			json!(
 				Each.iter()
 					.map(
-						|One| json!({ "Name": One.Name, "Source": One.Source, "Line": One.Line })
+						|One| json!({ "Line": One.Line, "Name": One.Name, "Source": One.Source })
 					)
 					.collect::<Vec<_>>()
 			)
@@ -435,10 +435,10 @@ pub fn Fn(
 				Each.iter()
 					.map(|One| {
 						json!({
-							"Source": One.Source,
+							"Call": One.Call,
 							"Line": One.Line,
 							"Owner": One.Owner,
-							"Call": One.Call,
+							"Source": One.Source,
 							"Value": One.Value,
 						})
 					})
@@ -452,9 +452,9 @@ pub fn Fn(
 	let Event = match crate::Protocol::Event::Missing(Root) {
 		Ok((Undeclared, Unemitted)) => {
 			json!({
-				"Registry": crate::Protocol::Event::REGISTRY,
 				"Declared": crate::Protocol::Event::Declared(Root).map(|Each| Each.len()).unwrap_or(0),
 				"Emitted": crate::Protocol::Event::Emitted(Root).map(|Each| Each.len()).unwrap_or(0),
+				"Registry": crate::Protocol::Event::REGISTRY,
 				"Undeclared": Undeclared,
 				"Unemitted": Unemitted,
 			})
@@ -468,7 +468,7 @@ pub fn Fn(
 			json!(
 				Each.iter()
 					.map(
-						|One| json!({ "Method": One.Method, "Lane": One.Lane })
+						|One| json!({ "Lane": One.Lane, "Method": One.Method })
 					)
 					.collect::<Vec<_>>()
 			)
@@ -534,24 +534,24 @@ pub fn Fn(
 	}
 
 	let Value = json!({
-		"Schema": SCHEMA,
-		"Producer": format!("Mountain+Lower/{}", env!("CARGO_PKG_VERSION")),
-		"Input": Input,
-		"Lookup": Lookup,
-		"Domain": Domain,
 		"Binding": Binding,
 		"Channel": Channel,
 		"Contract": Contract,
+		"Demand": Demand,
 		"Dispatch": Dispatch,
+		"Domain": Domain,
 		"Event": Event,
 		"Feature": Feature,
 		"FileType": FileType,
+		"Finding": Finding,
+		"Input": Input,
+		"Lifetime": Lifetime,
+		"Lookup": Lookup,
 		"Policy": Policy,
 		"Priority": Priority,
-		"Lifetime": Lifetime,
+		"Producer": format!("Mountain+Lower/{}", env!("CARGO_PKG_VERSION")),
 		"Representation": Representation,
-		"Finding": Finding,
-		"Demand": Demand,
+		"Schema": SCHEMA,
 	});
 
 	serde_json::to_string_pretty(&Value)

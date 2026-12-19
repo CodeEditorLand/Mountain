@@ -45,9 +45,9 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 	Ok(json!({
 		"id": ID,
-		"label": ID,
 		"kind": Kind,
-		"type": TypeNum,
+		"label": ID,
 		"semanticHighlighting": false,
+		"type": TypeNum,
 	}))
 }

@@ -44,19 +44,19 @@ pub async fn Fn(
 	let Position_ = Request.position.as_ref();
 
 	let PositionDTO_ = Position::Struct {
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-
 		Column:Position_.map(|P| P.character).unwrap_or(0),
+
+		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 	};
 
 	let ContextDTO = CompletionContext::Struct {
-		TriggerKind:CompletionContext::TriggerKind::Enum::Invoke,
-
 		TriggerCharacter:match Request.trigger_character.is_empty() {
 			true => None,
 
 			false => Some(Request.trigger_character.clone()),
 		},
+
+		TriggerKind:CompletionContext::TriggerKind::Enum::Invoke,
 	};
 
 	let Forward = Service.environment.ProvideCompletions(
@@ -83,12 +83,6 @@ pub async fn Fn(
 				.iter()
 				.map(|S| {
 					CompletionItem {
-						label:M!(S
-							.Label
-							.as_str()
-							.map(|L| L.to_string())
-							|> Default),
-						kind:format!("{}", S.Kind),
 						detail:M!(S.Detail.clone() |> Default),
 						documentation:Vec::new(),
 						insert_text:S
@@ -97,6 +91,12 @@ pub async fn Fn(
 							.and_then(|V| V.as_str())
 							.unwrap_or("")
 							.to_string(),
+						kind:format!("{}", S.Kind),
+						label:M!(S
+							.Label
+							.as_str()
+							.map(|L| L.to_string())
+							|> Default),
 					}
 				})
 				.collect();

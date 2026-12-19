@@ -29,6 +29,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 		"sky://progress/start",
 
-		json!({ "id": ID, "title": Title, "location": Location, "cancellable": Cancellable }),
+		json!({ "cancellable": Cancellable, "id": ID, "location": Location, "title": Title }),
 	);
 }

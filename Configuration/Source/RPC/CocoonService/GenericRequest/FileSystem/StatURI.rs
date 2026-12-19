@@ -27,11 +27,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			super::Ok::Fn(
 				RequestID,
 				&json!({
-					"type": match Meta.is_dir() { true => 2, false => 1 },
-					"is_file": Meta.is_file(),
 					"is_directory": Meta.is_dir(),
-					"size": Meta.len(),
+					"is_file": Meta.is_file(),
 					"mtime": Mtime,
+					"size": Meta.len(),
+					"type": match Meta.is_dir() { true => 2, false => 1 },
 				}),
 			)
 		},

@@ -49,12 +49,12 @@ pub async fn Fn() -> Result<Value, String> {
 					.unwrap_or("shell");
 
 				Profiles.push(json!({
-					"profileName": Name,
-					"path": Shell,
-					"isDefault": *Shell == DefaultShell.as_str(),
 					"args": [],
 					"env": {},
-					"icon": "terminal"
+					"icon": "terminal",
+					"isDefault": *Shell == DefaultShell.as_str(),
+					"path": Shell,
+					"profileName": Name
 				}));
 			}
 		}
@@ -78,12 +78,12 @@ pub async fn Fn() -> Result<Value, String> {
 								.unwrap_or("shell");
 
 							Profiles.push(json!({
-								"profileName": Name,
-								"path": Trimmed,
-								"isDefault": Trimmed == DefaultShell.as_str(),
 								"args": [],
 								"env": {},
-								"icon": "terminal"
+								"icon": "terminal",
+								"isDefault": Trimmed == DefaultShell.as_str(),
+								"path": Trimmed,
+								"profileName": Name
 							}));
 						}
 					}
@@ -152,12 +152,12 @@ pub async fn Fn() -> Result<Value, String> {
 		for (Name, Path, Args) in &WindowsShells {
 			if std::path::Path::new(Path).exists() {
 				Profiles.push(json!({
-					"profileName": Name,
-					"path": Path,
-					"isDefault": IsFirstFound,
 					"args": Args,
 					"env": {},
-					"icon": "terminal"
+					"icon": "terminal",
+					"isDefault": IsFirstFound,
+					"path": Path,
+					"profileName": Name
 				}));
 
 				IsFirstFound = false;

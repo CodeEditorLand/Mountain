@@ -48,9 +48,15 @@ pub struct Struct {
 impl Struct {
 	pub fn new(Name:impl Into<String>, Version:impl Into<String>) -> Self {
 		Self {
+			Dependencies:Vec::new(),
+
+			Endpoint:None,
+
+			LastHeartbeat:None,
+
 			Name:Name.into(),
 
-			Version:Version.into(),
+			Performance:ServicePerformance::Struct::new(),
 
 			State:ServiceState::Enum::Starting,
 
@@ -58,13 +64,7 @@ impl Struct {
 
 			Uptime:Duration::ZERO,
 
-			LastHeartbeat:None,
-
-			Dependencies:Vec::new(),
-
-			Performance:ServicePerformance::Struct::new(),
-
-			Endpoint:None,
+			Version:Version.into(),
 		}
 	}
 

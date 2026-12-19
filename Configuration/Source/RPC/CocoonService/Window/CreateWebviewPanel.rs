@@ -17,10 +17,7 @@ use serde_json::json;
 use tauri::Emitter;
 use tonic::{Response, Status};
 use Common::{Webview, Webview::Provider::Trait as _};
-use Vine::Generated::{
-	CreateWebviewPanelRequest,
-	CreateWebviewPanelResponse,
-};
+use Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
@@ -45,7 +42,7 @@ pub async fn Fn(
 
 			Request.title.clone(),
 
-			json!({ "viewColumn": Request.view_column, "preserveFocus": Request.preserve_focus }),
+			json!({ "preserveFocus": Request.preserve_focus, "viewColumn": Request.view_column }),
 
 			json!({}),
 
@@ -68,11 +65,11 @@ pub async fn Fn(
 
 				json!({
 					"handle": Fallback,
-					"viewType": Request.view_type,
+					"iconPath": Request.icon_path,
+					"preserveFocus": Request.preserve_focus,
 					"title": Request.title,
 					"viewColumn": Request.view_column,
-					"preserveFocus": Request.preserve_focus,
-					"iconPath": Request.icon_path,
+					"viewType": Request.view_type,
 				}),
 			);
 

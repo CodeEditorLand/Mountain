@@ -30,11 +30,11 @@ pub struct Struct {
 impl Struct {
 	pub fn new(DiscoveryInterval:Duration) -> Self {
 		Self {
-			Services:HashMap::new(),
+			DiscoveryInterval,
 
 			LastDiscovery:Instant::now(),
 
-			DiscoveryInterval,
+			Services:HashMap::new(),
 		}
 	}
 

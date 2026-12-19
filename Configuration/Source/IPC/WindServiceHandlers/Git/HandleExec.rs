@@ -69,8 +69,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		RunGit(&OperationIDRef, &Argv, CwdOpt).await?;
 
 	Ok(json!({
-		"stdout": Stdout,
-		"stderr": Stderr,
 		"exitCode": ExitCode,
+		"stderr": Stderr,
+		"stdout": Stdout,
 	}))
 }

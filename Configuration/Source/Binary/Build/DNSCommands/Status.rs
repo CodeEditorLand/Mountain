@@ -23,17 +23,17 @@ pub fn dns_get_health_status(
 ) -> Result<DNSHealthStatus, String> {
 	if dns_port.0 == 0 {
 		return Ok(DNSHealthStatus {
-			server_status:"stopped".to_string(),
-			zone_status:"inactive".to_string(),
 			forward_status:"inactive".to_string(),
 			last_error:Some("DNS server is not running".to_string()),
+			server_status:"stopped".to_string(),
+			zone_status:"inactive".to_string(),
 		});
 	}
 
 	Ok(DNSHealthStatus {
-		server_status:"running".to_string(),
-		zone_status:"active".to_string(),
 		forward_status:"active".to_string(),
 		last_error:None,
+		server_status:"running".to_string(),
+		zone_status:"active".to_string(),
 	})
 }

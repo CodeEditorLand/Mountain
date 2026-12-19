@@ -25,21 +25,7 @@ pub async fn Fn(
 	use Common::UserInterface::{DTO::InputBox, Provider::Trait as _};
 
 	let Options = InputBox::Struct {
-		Prompt:M!(
-			Arguments
-				|> First
-				|> Child("prompt")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
-
-		PlaceHolder:M!(
-			Arguments
-				|> First
-				|> Child("placeholder")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
+		IgnoreFocusOut:None,
 
 		IsPassword:Some(M!(
 			Arguments
@@ -49,10 +35,18 @@ pub async fn Fn(
 				|> Default
 		)),
 
-		Value:M!(
+		PlaceHolder:M!(
 			Arguments
 				|> First
-				|> Child("value")
+				|> Child("placeholder")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
+
+		Prompt:M!(
+			Arguments
+				|> First
+				|> Child("prompt")
 				|> Texted
 				|> Map(|S| S.to_string())
 		),
@@ -65,7 +59,13 @@ pub async fn Fn(
 				|> Map(|S| S.to_string())
 		),
 
-		IgnoreFocusOut:None,
+		Value:M!(
+			Arguments
+				|> First
+				|> Child("value")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
 	};
 
 	let Result =

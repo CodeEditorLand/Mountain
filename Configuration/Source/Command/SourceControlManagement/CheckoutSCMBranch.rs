@@ -44,7 +44,7 @@ pub async fn CheckoutSCMBranch(
 		RunGit::Fn("scm:checkout", &Args, Some(&Cwd)).await?;
 
 	if ExitCode == 0 {
-		Ok(json!({ "success": true, "branch": BranchName }))
+		Ok(json!({ "branch": BranchName, "success": true }))
 	} else {
 		Err(if Stderr.trim().is_empty() {
 			format!("git checkout {} exited with code {}", BranchName, ExitCode)

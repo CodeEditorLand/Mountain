@@ -106,13 +106,13 @@ pub fn Fn(
 		};
 
 		Out.push(Struct {
-			Wire:Each.Wire.clone(),
-
-			Kind:Each.Provider.clone(),
-
 			API:Selected.map(|(Method, ..)| Method.clone()),
 
 			Evidence:Selected.map(|(_, _, Line)| format!("{SURFACE}:{Line}")),
+
+			Kind:Each.Provider.clone(),
+
+			Wire:Each.Wire.clone(),
 		});
 	}
 

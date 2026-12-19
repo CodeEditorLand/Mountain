@@ -71,15 +71,15 @@ pub struct Struct {
 impl Struct {
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {
+			Args:Vec::new(),
+
 			Command:Command.into(),
 
-			Args:Vec::new(),
+			Kind:Enum::Request,
 
 			Params:HashMap::new(),
 
 			Priority:MessagePriority::Enum::Normal,
-
-			Kind:Enum::Request,
 		}
 	}
 

@@ -121,10 +121,10 @@ fn ComputeOSProperties() -> Value {
 	}) |> Default);
 
 	json!({
-		"type": OSType,
-		"release": Release,
 		"arch": std::env::consts::ARCH,
+		"cpus": Cpus,
 		"platform": std::env::consts::OS,
-		"cpus": Cpus
+		"release": Release,
+		"type": OSType
 	})
 }

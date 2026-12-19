@@ -128,17 +128,17 @@ impl TreeViewStateDTO {
 		}
 
 		Ok(Self {
-			ViewIdentifier,
-			Provider,
-			SideCarIdentifier,
+			Badge:None,
 			CanSelectMany,
+			Description:None,
 			HasHandleDrag,
 			HasHandleDrop,
-			Message:None,
-			Title:None,
-			Description:None,
-			Badge:None,
 			IsVisible:false,
+			Message:None,
+			Provider,
+			SideCarIdentifier,
+			Title:None,
+			ViewIdentifier,
 		})
 	}
 

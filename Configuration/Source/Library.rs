@@ -104,6 +104,22 @@ pub mod Shim;
 
 pub mod Surface;
 
+/// Water-generated tile tree (`Configuration/Generated/`, written by
+/// `Water --emit <MountainRoot> <water-dir>`): one module per mapped surface
+/// with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE` (the active
+/// `(tile, candidate, match)` table). Gated behind `water_generated`: Water
+/// owns the tree, and the default build compiles without it.
+#[cfg(feature = "water_generated")]
+pub mod Generated {
+	include!("../Generated/Module.rs");
+
+	/// Active tile table emitted by Water
+	/// (`Configuration/Generated/Matrix.rs`).
+	pub mod Matrix {
+		include!("../Generated/Matrix.rs");
+	}
+}
+
 /// Main entry point for both mobile and desktop builds.
 #[allow(unexpected_cfgs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

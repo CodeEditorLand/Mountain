@@ -128,10 +128,10 @@ pub fn InstallVsix(
 				);
 
 				return Ok(InstallOutcome {
-					Identifier,
-					Version:Facts.Version,
-					InstalledAt,
 					Description,
+					Identifier,
+					InstalledAt,
+					Version:Facts.Version,
 				});
 			},
 
@@ -165,10 +165,10 @@ pub fn InstallVsix(
 	);
 
 	Ok(InstallOutcome {
-		Identifier,
-		Version:Facts.Version,
-		InstalledAt,
 		Description,
+		Identifier,
+		InstalledAt,
+		Version:Facts.Version,
 	})
 }
 
@@ -207,7 +207,7 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 
 	let Version = ReadStringField(&Manifest, "version")?;
 
-	Ok(ManifestFacts { Publisher, Name, Version })
+	Ok(ManifestFacts { Name, Publisher, Version })
 }
 
 /// Read the full `extension/package.json` from a `.vsix` without extracting

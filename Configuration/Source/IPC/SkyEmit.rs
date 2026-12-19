@@ -163,7 +163,7 @@ mod Test {
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
 		let Payload =
-			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
+			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
 
 		EmitMeasured("sky://test/payload", Payload, MockEmit).unwrap();
 
@@ -188,7 +188,7 @@ mod Test {
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
 		let Payload =
-			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
+			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
 
 		assert_eq!(PayloadBytes(&Payload), 0);
 
@@ -213,7 +213,7 @@ mod Test {
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
 		let Payload =
-			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
+			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
 
 		assert_eq!(PayloadBytes(&Payload), 1);
 
@@ -227,7 +227,7 @@ mod Test {
 		let Serialisations = Arc::new(AtomicUsize::new(0));
 
 		let Payload =
-			CountedPayload { Value:7, Serialisations:Serialisations.clone() };
+			CountedPayload { Serialisations:Serialisations.clone(), Value:7 };
 
 		assert_eq!(PayloadBytes(&Payload), 0);
 

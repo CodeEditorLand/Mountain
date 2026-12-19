@@ -26,7 +26,7 @@ pub fn Fn(
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
 			let _ = Window.set_min_size(Some(tauri::Size::Physical(
-				tauri::PhysicalSize { width:Width, height:Height },
+				tauri::PhysicalSize { height:Height, width:Width },
 			)));
 		},
 

@@ -81,11 +81,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 			.unwrap_or_else(|_| M!(Each |> Lossy));
 
 		let mut Found = Collector {
-			Source:&Relative,
+			Out:&mut Out,
 
 			Owner:Relative.clone(),
 
-			Out:&mut Out,
+			Source:&Relative,
 		};
 
 		syn::visit::Visit::visit_file(&mut Found, &Parsed);
@@ -134,13 +134,13 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 								}) {
 									true => {
 										self.Out.push(Struct {
-											Source:self.Source.to_string(),
+											Call:Name,
 
 											Line:Node.span().start().line,
 
 											Owner:self.Owner.clone(),
 
-											Call:Name,
+											Source:self.Source.to_string(),
 
 											Value:Text,
 										});
@@ -190,13 +190,13 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 						{
 							true => {
 								self.Out.push(Struct {
-									Source:self.Source.to_string(),
+									Call:Name,
 
 									Line:Node.span().start().line,
 
 									Owner:self.Owner.clone(),
 
-									Call:Name,
+									Source:self.Source.to_string(),
 
 									Value:Text,
 								});

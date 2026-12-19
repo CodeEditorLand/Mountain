@@ -40,9 +40,9 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 		.unwrap_or(Mtime);
 
 	json!({
-		"type": FileType,
-		"size": Size,
+		"ctime": Ctime,
 		"mtime": Mtime,
-		"ctime": Ctime
+		"size": Size,
+		"type": FileType
 	})
 }

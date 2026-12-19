@@ -19,11 +19,11 @@ pub async fn process_get_memory_info() -> Result<Value, String> {
 		Some((Private, Shared, Resident)) => {
 			Ok(json!({
 				"private": Private,
-				"shared": Shared,
-				"residentSet": Resident
+				"residentSet": Resident,
+				"shared": Shared
 			}))
 		},
 
-		None => Ok(json!({ "private": 0, "shared": 0, "residentSet": 0 })),
+		None => Ok(json!({ "private": 0, "residentSet": 0, "shared": 0 })),
 	}
 }

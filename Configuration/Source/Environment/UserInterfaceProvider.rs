@@ -76,7 +76,7 @@ impl Provider::Trait for MountainEnvironment {
 		// camelCase wire shape per the project-wide audit. Sky's listener
 		// at `SkyBridge.ts:2444` already tolerates both casings via the
 		// `?? severity` fallbacks; emit camelCase as the canonical form.
-		let Payload = json!({ "severity": Severity, "message": Message, "options": Options });
+		let Payload = json!({ "message": Message, "options": Options, "severity": Severity });
 
 		let ResponseValue = SendUserInterfaceRequest(
 			self,
@@ -362,9 +362,9 @@ pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	}
 
 	let EventPayload = UserInterfaceRequest {
-		RequestIdentifier:RequestIdentifier.clone(),
-
 		Payload,
+
+		RequestIdentifier:RequestIdentifier.clone(),
 	};
 
 	Environment.ApplicationHandle.emit(EventName, EventPayload).map_err(

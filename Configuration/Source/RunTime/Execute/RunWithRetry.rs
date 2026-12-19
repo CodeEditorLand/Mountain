@@ -22,6 +22,7 @@ use Common::{
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
 impl ApplicationRunTime {
+
 	/// Runs with retry.
 	pub async fn RunWithRetry<TCapabilityProvider, TError, TOutput>(
 		&self,
@@ -34,9 +35,12 @@ impl ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-		<Self as Common::Environment::Has::Trait>EnvironmentType:
+
+		<Self as Common::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
+
 		TError: From<Common::Enum> + Send + Sync + 'static + std::fmt::Display,
+
 		TOutput: Send + Sync + 'static, {
 		let mut RetryCount = 0;
 
@@ -55,10 +59,13 @@ impl ApplicationRunTime {
 
 					dev_log!(
 						"lifecycle",
+
 						"warn: [ApplicationRunTime] Effect execution failed \
 						 (attempt {}): {}. Retrying in {:?}...",
 						RetryCount,
+
 						Error,
+
 						CurrentDelay
 					);
 
@@ -72,6 +79,7 @@ impl ApplicationRunTime {
 		Err(Common::Enum::Unknown {
 			Description:format!(
 				"Effect execution failed after {} retries",
+
 				MaximumRetries
 			),
 		}

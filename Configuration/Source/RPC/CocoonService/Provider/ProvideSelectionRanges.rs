@@ -36,7 +36,7 @@ pub async fn Fn(
 	let PositionDTOS:Vec<Position::Struct> = Request
 		.positions
 		.iter()
-		.map(|P| Position::Struct { LineNumber:P.line, Column:P.character })
+		.map(|P| Position::Struct { Column:P.character, LineNumber:P.line })
 		.collect();
 
 	let Forward =

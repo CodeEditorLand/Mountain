@@ -96,13 +96,13 @@ pub(super) async fn StatFileImpl(
 		};
 
 	Ok(Stat::Struct {
-		FileType:file_type,
-
 		CreationTime:get_milli_timestamp(metadata.created()),
+
+		FileType:file_type,
 
 		ModificationTime:get_milli_timestamp(metadata.modified()),
 
-		Size:metadata.len(),
+		Permissions:None,
 
 		// Capture file permissions by extracting Unix file mode (st_mode) and
 		// Windows file attributes. On Unix, extract permission bits (rwx for
@@ -111,7 +111,7 @@ pub(super) async fn StatFileImpl(
 		// enables preserving permissions during file operations and respecting
 		// the user's filesystem ACLs. Currently returns None, which defaults to
 		// inherited permissions.
-		Permissions:None,
+		Size:metadata.len(),
 	})
 }
 

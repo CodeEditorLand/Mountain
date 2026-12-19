@@ -73,19 +73,19 @@ pub struct ConnectionStatus {
 impl Default for ConnectionStatus {
 	fn default() -> Self {
 		Self {
-			state:ConnectionState::Disconnected,
-
-			state_since:Instant::now(),
-
 			connection_attempts:0,
 
 			last_connected:None,
 
 			last_disconnected:None,
 
-			total_uptime:Duration::ZERO,
-
 			last_error:None,
+
+			state:ConnectionState::Disconnected,
+
+			state_since:Instant::now(),
+
+			total_uptime:Duration::ZERO,
 		}
 	}
 }

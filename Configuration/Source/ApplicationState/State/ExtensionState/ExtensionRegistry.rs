@@ -52,11 +52,11 @@ impl Default for Registry {
 		Self {
 			CommandRegistry:Arc::new(BBTreeMap::new()),
 
-			NextProviderHandle:Arc::new(AtomicU32::new(1)),
+			EnabledProposedAPIs:Arc::new(BBTreeMap::new()),
 
 			ExtensionScanPaths:Arc::new(Mutex::new(Vec::new())),
 
-			EnabledProposedAPIs:Arc::new(BBTreeMap::new()),
+			NextProviderHandle:Arc::new(AtomicU32::new(1)),
 		}
 	}
 }

@@ -114,7 +114,7 @@ impl MountainEnvironment {
 
 		#[cfg(feature = "AirIntegration")]
 		{
-			Self { ApplicationHandle, ApplicationState, AirClient:None }
+			Self { AirClient:None, ApplicationHandle, ApplicationState }
 		}
 
 		#[cfg(not(feature = "AirIntegration"))]
@@ -142,7 +142,7 @@ impl MountainEnvironment {
 			AirClient.is_some()
 		);
 
-		Self { ApplicationHandle, ApplicationState, AirClient }
+		Self { AirClient, ApplicationHandle, ApplicationState }
 	}
 
 	/// Replaces the Air gRPC client at runtime.
@@ -265,22 +265,22 @@ impl MountainEnvironment {
 		// Read directory contents
 		let entries = fs::read_dir(path).map_err(|error| {
 			Common::Enum::FileSystemIO {
-				Path:path.clone(),
 				Description:format!(
 					"Failed to read extension directory: {}",
 					error
 				),
+				Path:path.clone(),
 			}
 		})?;
 
 		for entry in entries {
 			let entry = entry.map_err(|error| {
 				Common::Enum::FileSystemIO {
-					Path:path.clone(),
 					Description:format!(
 						"Failed to read directory entry: {}",
 						error
 					),
+					Path:path.clone(),
 				}
 			})?;
 

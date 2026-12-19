@@ -98,12 +98,12 @@ impl CustomDocumentStateDTO {
 		}
 
 		Ok(Self {
-			URI,
-			ViewType,
-			SideCarIdentifier,
-			IsEditable,
 			BackupIdentifier:None,
 			Edits:HashMap::new(),
+			IsEditable,
+			SideCarIdentifier,
+			URI,
+			ViewType,
 		})
 	}
 

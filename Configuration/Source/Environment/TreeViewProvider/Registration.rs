@@ -48,27 +48,27 @@ pub(super) async fn RegisterTreeDataProvider(
 	let side_car_identifier = "cocoon-main".to_string();
 
 	let new_state = TreeViewStateDTO {
-		ViewIdentifier:view_identifier.clone(),
-
-		Provider:None,
-
-		SideCarIdentifier:Some(side_car_identifier),
-
-		IsVisible:false,
+		Badge:None,
 
 		CanSelectMany:options_dto.CanSelectMany,
+
+		Description:None,
 
 		HasHandleDrag:options_dto.HasHandleDrag,
 
 		HasHandleDrop:options_dto.HasHandleDrop,
 
+		IsVisible:false,
+
 		Message:None,
+
+		Provider:None,
+
+		SideCarIdentifier:Some(side_car_identifier),
 
 		Title:None,
 
-		Description:None,
-
-		Badge:None,
+		ViewIdentifier:view_identifier.clone(),
 	};
 
 	let _ = env
@@ -81,7 +81,7 @@ pub(super) async fn RegisterTreeDataProvider(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewCreate.AsStr(),
-			json!({ "viewId": view_identifier, "options": options }),
+			json!({ "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Common::Enum::UserInterfaceInteraction { Reason:Error.to_string() }

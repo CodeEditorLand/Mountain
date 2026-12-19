@@ -46,9 +46,9 @@ pub async fn Fn(
 		.unwrap_or(0);
 
 	Ok(Response::new(StatResponse {
-		is_file:Metadata.is_file(),
 		is_directory:Metadata.is_dir(),
-		size:Metadata.len(),
+		is_file:Metadata.is_file(),
 		mtime:MTime,
+		size:Metadata.len(),
 	}))
 }

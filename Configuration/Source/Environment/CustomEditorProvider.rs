@@ -167,8 +167,8 @@ impl CustomEditor::Trait for MountainEnvironment {
 			.clone();
 
 		let DocumentIdentifier = json!({
-			"viewType": ViewType,
 			"resource": { "external": ResourceURI.to_string() },
+			"viewType": ViewType,
 		});
 
 		let RPCParameters = json!([DocumentIdentifier, 0]);
@@ -195,8 +195,8 @@ impl CustomEditor::Trait for MountainEnvironment {
 				let _ = self.ApplicationHandle.emit(
 					"sky://customEditor/saved",
 					json!({
-						"viewType": ViewType,
 						"resource": ResourceURI.to_string(),
+						"viewType": ViewType,
 					}),
 				);
 

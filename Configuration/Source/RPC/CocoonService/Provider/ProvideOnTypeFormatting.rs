@@ -37,12 +37,12 @@ pub async fn Fn(
 	let Position_ = Request.position.as_ref();
 
 	let PositionDTO_ = Position::Struct {
-		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
-
 		Column:Position_.map(|P| P.character).unwrap_or(0),
+
+		LineNumber:Position_.map(|P| P.line).unwrap_or(0),
 	};
 
-	let OptionsDTO = json!({ "tabSize": 4, "insertSpaces": true });
+	let OptionsDTO = json!({ "insertSpaces": true, "tabSize": 4 });
 
 	let Forward = Service.environment.ProvideOnTypeFormattingEdits(
 		DocumentURI,

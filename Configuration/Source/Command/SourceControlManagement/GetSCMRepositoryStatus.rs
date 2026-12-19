@@ -123,12 +123,12 @@ pub async fn GetSCMRepositoryStatus(
 		};
 
 	Ok(json!({
-		"repository": Cwd,
-		"branch": Branch,
-		"detached": Detached,
 		"ahead": Ahead,
 		"behind": Behind,
+		"branch": Branch,
 		"changed": Changed,
+		"detached": Detached,
 		"remote": Remote,
+		"repository": Cwd,
 	}))
 }

@@ -77,8 +77,8 @@ pub async fn ExecuteSCMCommand(
 
 	if ExitCode == 0 {
 		Ok(json!({
-			"success": true,
 			"message": if Stdout.trim().is_empty() { Stderr.trim() } else { Stdout.trim() },
+			"success": true,
 		}))
 	} else {
 		Err(if Stderr.trim().is_empty() {

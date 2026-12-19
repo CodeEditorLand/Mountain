@@ -51,10 +51,10 @@ pub async fn Fn(
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::ProgressBegin.AsStr(),
 		json!({
+			"cancellable": Cancellable,
 			"id": ID,
 			"location": Location,
 			"title": Title,
-			"cancellable": Cancellable,
 		}),
 	);
 

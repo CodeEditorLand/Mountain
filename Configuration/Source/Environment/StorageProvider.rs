@@ -67,8 +67,8 @@ struct StorageWriteDebouncer {
 impl StorageWriteDebouncer {
 	fn new() -> Arc<Self> {
 		Arc::new(Self {
-			Pending:Mutex::new(None),
 			FlushScheduled:AtomicBool::new(false),
+			Pending:Mutex::new(None),
 		})
 	}
 
@@ -189,7 +189,7 @@ fn EmitStorageChanged(
 ) {
 	let Scope = if IsGlobalScope { "global" } else { "workspace" };
 
-	let Payload = json!({ "scope": Scope, "key": Key, "deleted": Deleted });
+	let Payload = json!({ "deleted": Deleted, "key": Key, "scope": Scope });
 
 	match env
 		.ApplicationHandle

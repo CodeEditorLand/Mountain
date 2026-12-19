@@ -97,22 +97,22 @@ pub fn dns_get_zone_info(dns_port:State<DNSPort>) -> Result<ZoneInfo, String> {
 
 	for rtype in rrsig_types {
 		records.push(ZoneRecord {
-			name:"editor.land.".to_string(),
-			record_type:"RRSIG".to_string(),
-			ttl:432000,
 			data:format!(
 				"{} 13 2 432000 {} {} {} editor.land.",
 				rtype, 0, 0, 0
 			),
+			name:"editor.land.".to_string(),
+			record_type:"RRSIG".to_string(),
+			ttl:432000,
 		});
 	}
 
 	let record_count = records.len();
 
 	Ok(ZoneInfo {
+		has_dnssec:true,
 		origin:"editor.land.".to_string(),
 		record_count,
 		records,
-		has_dnssec:true,
 	})
 }

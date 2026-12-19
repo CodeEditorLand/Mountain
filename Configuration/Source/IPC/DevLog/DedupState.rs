@@ -36,4 +36,4 @@ pub mod Record {
 }
 
 pub static Const:Mutex<Record::Struct> =
-	Mutex::new(Record::Struct { LastKey:String::new(), Count:0 });
+	Mutex::new(Record::Struct { Count:0, LastKey:String::new() });

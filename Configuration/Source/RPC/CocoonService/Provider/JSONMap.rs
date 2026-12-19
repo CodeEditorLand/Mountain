@@ -58,10 +58,10 @@ pub fn URI(URIValue:Option<&Value>) -> Option<Uri> {
 /// Maps a serialized `vscode.Position` into the proto `Position`.
 pub fn Position(PositionValue:&Value) -> Position {
 	Position {
-		line:M!(Alias_Number(PositionValue, "line", "Line", 0)) as u32,
-
 		character:M!(Alias_Number(PositionValue, "character", "Character", 0))
 			as u32,
+
+		line:M!(Alias_Number(PositionValue, "line", "Line", 0)) as u32,
 	}
 }
 
@@ -77,7 +77,7 @@ pub fn Range(RangeValue:Option<&Value>) -> Option<Range> {
 		None => (M!(V |> Key("start"))?, M!(V |> Key("end"))?),
 	};
 
-	Some(Range { start:Some(Position(Start)), end:Some(Position(End)) })
+	Some(Range { end:Some(Position(End)), start:Some(Position(Start)) })
 }
 
 /// The fields shared by every hierarchy item proto message.
@@ -104,16 +104,16 @@ pub struct Item {
 /// Reads the shared item fields from a serialized hierarchy item.
 pub fn Item(ItemValue:&Value) -> Item {
 	Item {
-		Name:M!(ItemValue |> Key("name") |> Texted |> Or("") |> Genic),
+		Detail:M!(ItemValue |> Key("detail") |> Texted |> Or("") |> Genic),
 
 		Kind:M!(ItemValue |> Key("kind") |> Numbered |> Default) as u32,
 
-		URI:URI(M!(ItemValue |> Key("uri"))),
+		Name:M!(ItemValue |> Key("name") |> Texted |> Or("") |> Genic),
 
 		Range:Range(M!(ItemValue |> Key("range"))),
 
 		SelectionRange:Range(M!(ItemValue |> Key("selectionRange"))),
 
-		Detail:M!(ItemValue |> Key("detail") |> Texted |> Or("") |> Genic),
+		URI:URI(M!(ItemValue |> Key("uri"))),
 	}
 }

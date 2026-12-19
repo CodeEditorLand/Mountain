@@ -123,13 +123,11 @@ impl Keybinding::Trait for MountainEnvironment {
 			self.ApplicationState.Feature.Keybindings.GetAllKeybindings()
 		{
 			let Rule = KeybindingRule {
-				key:Entry.Keybinding,
+				args:None,
 
 				command:Entry.CommandID,
 
-				when:Entry.When,
-
-				args:None,
+				key:Entry.Keybinding,
 
 				source:Some(
 					Entry
@@ -137,6 +135,8 @@ impl Keybinding::Trait for MountainEnvironment {
 						.map(|Owner| format!("dynamic:{}", Owner))
 						.unwrap_or_else(|| "dynamic".to_string()),
 				),
+
+				when:Entry.When,
 			};
 
 			let UniqueKey =

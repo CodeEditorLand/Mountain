@@ -68,8 +68,8 @@ impl Synchronization::Trait for MountainEnvironment {
 		})?;
 
 		let Envelope = json!({
-			"updatedAt": crate::ExtensionManagement::Gallery::Now_Seconds(),
 			"data": UserData,
+			"updatedAt": crate::ExtensionManagement::Gallery::Now_Seconds(),
 		});
 
 		let Body = serde_json::to_vec_pretty(&Envelope).map_err(|Error| {

@@ -32,10 +32,10 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 		for Document in OpenDocs.values() {
 			let Payload = serde_json::json!({
-				"uri": Document.URI.to_string(),
 				"languageId": Document.LanguageIdentifier,
-				"version": Document.Version,
 				"lines": Document.Lines,
+				"uri": Document.URI.to_string(),
+				"version": Document.Version,
 			});
 
 			let _ = crate::Vine::Client::SendNotification::Fn(

@@ -38,9 +38,9 @@ impl Default for NavigationHistoryState {
 		);
 
 		Self {
-			Stack:Arc::new(Mutex::new(Vec::new())),
-
 			Index:Arc::new(Mutex::new(0)),
+
+			Stack:Arc::new(Mutex::new(Vec::new())),
 		}
 	}
 }

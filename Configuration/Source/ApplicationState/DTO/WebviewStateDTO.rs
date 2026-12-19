@@ -148,17 +148,17 @@ impl WebviewStateDTO {
 		}
 
 		Ok(Self {
-			Handle,
-			ViewType,
-			Title,
 			ContentOptions,
-			PanelOptions,
-			SideCarIdentifier,
 			ExtensionIdentifier,
+			Handle,
+			Html:String::new(),
 			IsActive:false,
 			IsVisible:false,
+			PanelOptions,
 			Ready:false,
-			Html:String::new(),
+			SideCarIdentifier,
+			Title,
+			ViewType,
 		})
 	}
 

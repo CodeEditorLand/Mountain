@@ -87,8 +87,8 @@ fn ComputeOSStatistics() -> Value {
 	};
 
 	json!({
-		"totalmem": TotalMem,
 		"freemem": FreeMem,
-		"loadavg": LoadAvg
+		"loadavg": LoadAvg,
+		"totalmem": TotalMem
 	})
 }

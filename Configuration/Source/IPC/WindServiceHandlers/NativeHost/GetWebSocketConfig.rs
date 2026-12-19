@@ -25,9 +25,9 @@ pub async fn Fn() -> Result<Value, String> {
 		M!(std::env::var("MountainWebSocketSecret").ok() |> Default);
 
 	Ok(json!({
-		"port": WSPort(),
-		"secret": WSSecretHex(),
 		"mountainPort": MountainPort,
 		"mountainSecret": MountainSecret,
+		"port": WSPort(),
+		"secret": WSSecretHex(),
 	}))
 }

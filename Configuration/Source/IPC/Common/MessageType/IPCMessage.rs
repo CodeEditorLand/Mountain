@@ -34,17 +34,17 @@ pub struct Struct {
 impl Struct {
 	pub fn new(Command:impl Into<String>) -> Self {
 		Self {
-			ID:uuid::Uuid::new_v4().to_string(),
-
 			Command:Command.into(),
-
-			Payload:serde_json::Value::Null,
-
-			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
 
 			CorrelationID:None,
 
+			ID:uuid::Uuid::new_v4().to_string(),
+
+			Payload:serde_json::Value::Null,
+
 			Priority:MessagePriority::Enum::Normal,
+
+			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
 		}
 	}
 

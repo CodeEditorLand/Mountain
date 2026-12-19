@@ -127,32 +127,32 @@ fn To_Extension(Entry:&Value) -> Option<Value> {
 	let Updated = Timestamp_Ms(Entry.get("timestamp").unwrap_or(&Value::Null));
 
 	Some(json!({
+		"categories": Categories,
+		"description": Description,
+		"displayName": Display,
+		"iconUrl": Icon,
 		"identifier": { "id": format!("{Namespace}.{Name}") },
+		"installCount": Entry.get("downloadCount").and_then(Value::as_u64).unwrap_or(0),
+		"lastUpdated": Updated,
 		"name": Name,
+		"publishedDate": Updated,
 		"publisher": {
-			"publisherName": Namespace,
 			"displayName": Namespace,
+			"publisherName": Namespace,
 		},
+		"publisherDisplayName": Namespace,
+		"rating": Entry.get("averageRating").and_then(Value::as_f64).unwrap_or(0.0),
+		"shortDescription": Description,
+		"state": 0,
+		"tags": Tags,
 		"versions": [{
-			"version": Version,
-			"targetPlatform": Target,
 			"assetUri": Download,
 			"fallbackAssetUri": Download,
 			"files": [{ "assetType": "Microsoft.VisualStudio.Services.VSIXPackage", "source": Download }],
 			"properties": [],
+			"targetPlatform": Target,
+			"version": Version,
 		}],
-		"displayName": Display,
-		"description": Description,
-		"shortDescription": Description,
-		"installCount": Entry.get("downloadCount").and_then(Value::as_u64).unwrap_or(0),
-		"rating": Entry.get("averageRating").and_then(Value::as_f64).unwrap_or(0.0),
-		"iconUrl": Icon,
-		"lastUpdated": Updated,
-		"publishedDate": Updated,
-		"tags": Tags,
-		"categories": Categories,
-		"publisherDisplayName": Namespace,
-		"state": 0,
 	}))
 }
 
@@ -344,10 +344,10 @@ pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 /// deprecated list through this API, so the workbench reads the empty shape.
 pub fn ControlManifest() -> Value {
 	json!({
-		"malicious": [],
-		"deprecated": {},
-		"search": [],
 		"autoUpdate": {},
+		"deprecated": {},
+		"malicious": [],
+		"search": [],
 	})
 }
 

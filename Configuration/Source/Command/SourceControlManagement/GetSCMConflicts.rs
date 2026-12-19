@@ -104,11 +104,11 @@ pub async fn GetSCMConflicts(
 		Stages.dedup();
 
 		Conflicts.push(json!({
-			"path": Path,
-			"stages": Stages,
 			"hasBase": Stages.contains(&1),
 			"hasOurs": Stages.contains(&2),
 			"hasTheirs": Stages.contains(&3),
+			"path": Path,
+			"stages": Stages,
 		}));
 	}
 

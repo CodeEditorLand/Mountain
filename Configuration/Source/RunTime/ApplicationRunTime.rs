@@ -38,7 +38,7 @@ impl ApplicationRunTime {
 	) -> Self {
 		dev_log!("lifecycle", "new Echo-based instance created");
 
-		Self { Scheduler, Environment }
+		Self { Environment, Scheduler }
 	}
 }
 

@@ -39,10 +39,10 @@ pub async fn Fn(
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationShow.AsStr(),
 		json!({
+			"actions": Actions,
 			"id": ID,
 			"message": Message,
 			"severity": Severity,
-			"actions": Actions,
 		}),
 	);
 

@@ -82,11 +82,11 @@ fn ModelChangedEventData(
 	IsRedoing:bool,
 ) -> Value {
 	json!({
-		"versionId": NewVersion,
 		"changes": Changes,
 		"isDirty": IsDirty,
-		"isUndoing": IsUndoing,
 		"isRedoing": IsRedoing,
+		"isUndoing": IsUndoing,
+		"versionId": NewVersion,
 	})
 }
 
@@ -108,7 +108,7 @@ pub(super) async fn NotifyModelChanged(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelChanged for: {}", uri);
 
-	let uri_components = json!({ "external": uri.to_string(), "$mid": 1 });
+	let uri_components = json!({ "$mid": 1, "external": uri.to_string() });
 
 	let event_data = ModelChangedEventData(
 		new_version,
@@ -152,7 +152,7 @@ pub(super) async fn NotifyModelSaved(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelSaved for: {}", uri);
 
-	let uri_components = json!({ "external": uri.to_string(), "$mid": 1 });
+	let uri_components = json!({ "$mid": 1, "external": uri.to_string() });
 
 	let payload = json!([uri_components]);
 
@@ -188,7 +188,7 @@ pub(super) async fn NotifyModelRemoved(
 ) {
 	dev_log!("model", "[DocumentProvider] Notifying ModelRemoved for: {}", uri);
 
-	let uri_components = json!({ "external": uri.to_string(), "$mid": 1 });
+	let uri_components = json!({ "$mid": 1, "external": uri.to_string() });
 
 	let payload = json!([uri_components]);
 

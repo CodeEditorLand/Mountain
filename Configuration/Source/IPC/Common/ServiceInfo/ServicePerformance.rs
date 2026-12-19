@@ -29,13 +29,13 @@ pub struct Struct {
 impl Struct {
 	pub fn new() -> Self {
 		Self {
-			RequestCount:0,
+			AverageResponseTimeMs:0.0,
 
 			ErrorCount:0,
 
-			AverageResponseTimeMs:0.0,
-
 			LastUpdated:Instant::now(),
+
+			RequestCount:0,
 		}
 	}
 

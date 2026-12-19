@@ -28,21 +28,7 @@ pub async fn Fn(
 	use Common::UserInterface::DTO::InputBox;
 
 	let Options = InputBox::Struct {
-		Prompt:M!(
-			Params
-				|> Key(0)
-				|> Child("prompt")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
-
-		PlaceHolder:M!(
-			Params
-				|> Key(0)
-				|> Child("placeHolder")
-				|> Texted
-				|> Map(|S| S.to_string())
-		),
+		IgnoreFocusOut:None,
 
 		IsPassword:Some(M!(
 			Params
@@ -52,6 +38,24 @@ pub async fn Fn(
 				|> Default
 		)),
 
+		PlaceHolder:M!(
+			Params
+				|> Key(0)
+				|> Child("placeHolder")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
+
+		Prompt:M!(
+			Params
+				|> Key(0)
+				|> Child("prompt")
+				|> Texted
+				|> Map(|S| S.to_string())
+		),
+
+		Title:None,
+
 		Value:M!(
 			Params
 				|> Key(0)
@@ -59,10 +63,6 @@ pub async fn Fn(
 				|> Texted
 				|> Map(|S| S.to_string())
 		),
-
-		Title:None,
-
-		IgnoreFocusOut:None,
 	};
 
 	match Environment.ShowInputBox(Some(Options)).await {

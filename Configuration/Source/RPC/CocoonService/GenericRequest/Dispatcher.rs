@@ -429,10 +429,10 @@ pub async fn Fn(
 
 				Some(V) if V.is_string() => {
 					json!({
-						"pattern": V.as_str().unwrap_or(""),
-						"isRegExp": M!(Params |> Key("isRegExp") |> Flagged |> Or(false)),
 						"isCaseSensitive": M!(Params |> Key("isCaseSensitive") |> Flagged |> Or(false)),
+						"isRegExp": M!(Params |> Key("isRegExp") |> Flagged |> Or(false)),
 						"isWordMatch": M!(Params |> Key("isWordMatch") |> Flagged |> Or(false)),
+						"pattern": V.as_str().unwrap_or(""),
 					})
 				},
 
@@ -486,9 +486,9 @@ pub async fn Fn(
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
 					let Position = Position::Struct {
-						LineNumber:Line as u32,
-
 						Column:Char as u32,
+
+						LineNumber:Line as u32,
 					};
 
 					match Environment
@@ -538,9 +538,9 @@ pub async fn Fn(
 			match Url::parse(URI_Raw) {
 				Ok(DocURI) => {
 					let Position = Position::Struct {
-						LineNumber:Line as u32,
-
 						Column:Char as u32,
+
+						LineNumber:Line as u32,
 					};
 
 					match Environment

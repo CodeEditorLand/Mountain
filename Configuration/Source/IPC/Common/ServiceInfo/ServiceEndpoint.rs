@@ -32,25 +32,25 @@ impl Struct {
 		Port:u16,
 	) -> Self {
 		Self {
-			Protocol:Protocol.into(),
-
 			Address:Address.into(),
+
+			Path:None,
 
 			Port,
 
-			Path:None,
+			Protocol:Protocol.into(),
 		}
 	}
 
 	pub fn NewUnix(Path:impl Into<String>) -> Self {
 		Self {
-			Protocol:"unix".to_string(),
-
 			Address:String::new(),
+
+			Path:Some(Path.into()),
 
 			Port:0,
 
-			Path:Some(Path.into()),
+			Protocol:"unix".to_string(),
 		}
 	}
 }
