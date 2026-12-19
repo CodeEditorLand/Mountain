@@ -1,16 +1,24 @@
-//! # Mountain::ApplicationState::State::FeatureState::Debug
+//! # Mountain::ApplicationState::State::FeatureState::Debug: debug session, provider and breakpoint state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Debug state: `BBTreeMap`s of configuration providers and adapter descriptor
-//! factories (keyed by debug type), active `DebugSessionEntry` records (session
-//! id → `StdinSender`/`ChildPID`) and `BreakpointEntry` records (id → raw
-//! payload) with register/get/unregister and add/remove/get breakpoints.
+//! - `DebugState`: holds provider and adapter-factory registrations keyed by
+//!   debug type, active sessions keyed by session id, and breakpoints keyed by
+//!   breakpoint id.
+//! - `RegisterDebugConfigurationProvider` and
+//!   `RegisterDebugAdapterDescriptorFactory`: insert a registration and return
+//!   `Ok(())`.
+//! - `RegisterDebugSession`: replaces any entry with the same `SessionID`.
+//! - `AddBreakpoints`/`RemoveBreakpoints`/`GetBreakpoints`: insert or replace
+//!   entries by id, remove by id, and return stored `raw` payloads.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing id yields `None`; removing absent
-//!   breakpoints is a no-op.
+//! - The `Result<(), String>` register methods never return `Err`.
+//! - A missing debug type, session id or breakpoint id yields `None`; removing
+//!   an absent breakpoint is a no-op.
+//! - `AddBreakpoints` stores `Entry.raw` as given; it does not populate `raw`
+//!   from the other fields.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -106,9 +114,10 @@ pub struct BreakpointEntry {
 	pub raw:serde_json::Value,
 }
 
+/// Serde default for `BreakpointEntry::enabled`.
 fn DefaultTrue() -> bool { true }
 
-/// Debug state containing debug provider registrations.
+/// Debug state: provider registrations, sessions and breakpoints.
 #[derive(Clone)]
 pub struct DebugState {
 	/// Debug configuration providers organized by debug type.
@@ -240,8 +249,7 @@ impl DebugState {
 		Ok(())
 	}
 
-	/// Resolves an active session by id. Returns a `Clone` so the caller
-	/// can drop the lock before doing IO with the entry's `StdinSender`.
+	/// Resolves an active session by id, returning a clone of the entry.
 	pub fn GetDebugSession(&self, SessionID:&str) -> Option<DebugSessionEntry> {
 		self.DebugSessions.read(SessionID, |_, Session| Session.clone())
 	}
@@ -265,8 +273,8 @@ impl DebugState {
 	}
 
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
-	/// Each entry's `raw` field is set to the original JSON value so
-	/// `GetBreakpoints` can round-trip the full payload shape VS Code expects.
+	/// The stored `raw` field is returned by `GetBreakpoints` for round-tripping
+	/// the payload shape VS Code expects.
 	pub fn AddBreakpoints(&self, Entries:Vec<BreakpointEntry>) {
 		for Entry in Entries {
 			let _ = self.Breakpoints.insert(Entry.id.clone(), Entry);

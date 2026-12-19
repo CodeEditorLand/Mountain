@@ -1,14 +1,18 @@
-//! # Mountain::ApplicationState::State::ExtensionState::ScannedExtensions
+//! # Mountain::ApplicationState::State::ExtensionState::ScannedExtensions: scanned extension metadata
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scanned extension metadata: a `BBTreeMap` of `ExtensionDescriptionStateDTO`
-//! keyed by identifier with `GetAll`, `Get`, `SetAll` (replace whole set),
-//! `AddOrUpdate`, `Remove`, `Clear`, `Count` and `Contains`.
+//! - `ScannedExtensionCollection`: holds scanned extension metadata keyed by
+//!   identifier.
+//! - `GetAll`/`Get`/`AddOrUpdate`/`Remove`/`Clear`/`Count`/`Contains`:
+//!   read, mutate and query the scanned extension map.
+//! - `SetAll(<extensions>) -> ()`: replaces every entry with `<extensions>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing identifier yields `None`.
+//! - A missing identifier yields `None`; removing an absent identifier is a
+//!   no-op.
+//! - `SetAll` and `Clear` remove keys one at a time through the shared map.
 
 use std::{collections::HashMap, sync::Arc};
 

@@ -1,19 +1,27 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::CreateCorruptedBackup: timestamped corrupted memento backup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes failed-to-parse content to a `.json.corrupted.YYYYMMDD_HHMMSS`
-//! sibling so repeated recovery attempts do not clobber each other.
+//! - `Fn(<FilePath>, <Content>) -> ()`: writes `<Content>` to `<FilePath>` with
+//!   its extension replaced by `json.corrupted.<YYYYMMDD_HHMMSS>` using UTC.
+//! - `MUST` log success and failure under the `storage` tag.
+//! - Refuses nothing: write failures are logged and discarded (mechanism: unit
+//!   return type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Write failures: logged as errors, never propagated to the caller.
+//! - Timestamp resolution is one second; two failures in the same second
+//!   overwrite the same backup file.
+//! - Does not create parent directories or return the backup path.
 
 use std::{fs, path::Path};
 
 use crate::dev_log;
 
-/// Public entry point for this module.
+/// Writes `<Content>` to a timestamped `json.corrupted.<YYYYMMDD_HHMMSS>`
+/// sibling of `<FilePath>`.
+///
+/// Logs the outcome under `storage`; a write failure is not returned.
 pub fn Fn(FilePath:&Path, Content:&str) {
 	let Timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
 

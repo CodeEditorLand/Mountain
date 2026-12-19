@@ -1,17 +1,15 @@
-//! # Mountain::ApplicationState::DTO::TreeViewStateDTO
+//! # Mountain::ApplicationState::DTO::TreeViewStateDTO: tree-view registration state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! In-memory tree-view registration state (not serializable: holds
-//! `Option<Arc<dyn Trait>>`): `ViewIdentifier`, `Provider`,
-//! `SideCarIdentifier`, selection/drag/drop flags, `Message`, `Title`,
-//! `Description`, `Badge`, `IsVisible`; `New` (ids ≤128 bytes), setters with
-//! caps (message 1024, title 256, description 512, badge 2048), `IsNative` and
-//! `IsProxy`.
+//! - `New(<ViewIdentifier>, <Provider>, <SideCarIdentifier>, <CanSelectMany>, <HasHandleDrag>, <HasHandleDrop>) -> Result<TreeViewStateDTO, String>`: creates hidden state with empty message, title, description and badge.
+//! - `SetMessage`, `SetTitle`, `SetDescription`, `SetBadge`: set optional text within 1,024, 256, 512 and 2,048 bytes.
+//! - `IsNative() -> bool` and `IsProxy() -> bool`: true when `Provider` or `SideCarIdentifier` is `Some`.
+//! - Refuses an identifier over 128 bytes or a text field over its cap (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Overlong identifiers or fields: error strings.
+//! - Not serialisable: `Provider` holds `Arc<dyn Trait>`; state is in-memory only.
 
 use std::sync::Arc;
 
@@ -35,14 +33,11 @@ const MaxDescriptionLength:usize = 512;
 /// Maximum badge length (serialized JSON)
 const MaxBadgeLength:usize = 2048;
 
-/// Holds the static options and provider for a tree view instance that has been
-/// registered by an extension or natively. This is stored in `ApplicationState`
-/// to track active tree views.
-/// holds references to either a native (Rust) provider or metadata
-/// for a proxied (extension) provider.
-/// NOTE: This struct does not derive Serialize/Deserialize because `Arc<dyn
-/// ...>` is not serializable. It is intended for in-memory state management
-/// only.
+/// Holds the static options and provider for a tree view instance registered
+/// by an extension or natively, tracked in `ApplicationState`.
+///
+/// Holds either a native (Rust) provider or metadata for a proxied (extension)
+/// provider. Not serialisable because `Provider` holds `Arc<dyn Trait>`.
 #[derive(Clone)]
 pub struct TreeViewStateDTO {
 	/// The unique identifier for this tree view.
@@ -82,16 +77,12 @@ pub struct TreeViewStateDTO {
 }
 
 impl TreeViewStateDTO {
-	/// Creates a new TreeViewStateDTO with validation.
-	/// # Arguments
-	/// * `ViewIdentifier` - Unique view identifier
-	/// * `Provider` - Optional native provider
-	/// * `SideCarIdentifier` - Optional sidecar identifier
-	/// * `CanSelectMany` - Multi-selection support
-	/// * `HasHandleDrag` - Drag support
-	/// * `HasHandleDrop` - Drop support
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `TreeViewStateDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ViewIdentifier` or `SideCarIdentifier` exceeds
+	/// 128 bytes.
 	pub fn New(
 		ViewIdentifier:String,
 
@@ -143,10 +134,10 @@ impl TreeViewStateDTO {
 	}
 
 	/// Sets the UI message with validation.
-	/// # Arguments
-	/// * `Message` - Message text
-	/// # Returns
-	/// Result indicating success or error if message too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Message` exceeds 1,024 bytes.
 	pub fn SetMessage(&mut self, Message:String) -> Result<(), String> {
 		if Message.len() > MaxMessageLength {
 			return Err(format!(
@@ -161,10 +152,10 @@ impl TreeViewStateDTO {
 	}
 
 	/// Sets the title with validation.
-	/// # Arguments
-	/// * `Title` - Title text
-	/// # Returns
-	/// Result indicating success or error if title too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Title` exceeds 256 bytes.
 	pub fn SetTitle(&mut self, Title:String) -> Result<(), String> {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
@@ -179,10 +170,10 @@ impl TreeViewStateDTO {
 	}
 
 	/// Sets the description with validation.
-	/// # Arguments
-	/// * `Description` - Description text
-	/// # Returns
-	/// Result indicating success or error if description too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Description` exceeds 512 bytes.
 	pub fn SetDescription(&mut self, Description:String) -> Result<(), String> {
 		if Description.len() > MaxDescriptionLength {
 			return Err(format!(
@@ -197,10 +188,10 @@ impl TreeViewStateDTO {
 	}
 
 	/// Sets the badge with validation.
-	/// # Arguments
-	/// * `Badge` - Badge value (typically a count or string)
-	/// # Returns
-	/// Result indicating success or error if badge too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Badge` exceeds 2,048 bytes.
 	pub fn SetBadge(&mut self, Badge:String) -> Result<(), String> {
 		if Badge.len() > MaxBadgeLength {
 			return Err(format!(

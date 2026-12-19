@@ -1,21 +1,17 @@
 //! # Build/Tauri: Tauri configuration handoff
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mutates the Tauri configuration for the active tier scheme, sets the
-//! package version, and ensures the extension manifest exists before
-//! `tauri_build::build()` validates resource paths. The host adapter
-//! (`Tauri` for `FileSystem`, `Tauri-Embed` for `Embedded`) and every resource
-//! placement come from the `Store::Host` and `Store::Host_Entry` rows in
-//! `Knowledge.redb` (the compiled-in defaults when the store is absent), not
-//! from a hand-copied map here.
+//! - `Configure_Tauri(<Directives>, <Environment>) -> Result<(), Box<dyn std::error::Error>>`: mutates the Tauri configuration for the active tier scheme, sets the package version, and writes the file back.
+//! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when that file is missing.
+//! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed` for `Embedded`) and resource placements from `Store::Host` / `Store::Host_Entry` rows, falling back to compiled-in defaults when the store is absent.
+//! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as build inputs.
+//! - Refuses a missing manifest before `tauri_build::build()` validates resource paths (mechanism: `panic!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dev run: the configuration is left untouched when
-//!   `tauri_build::is_dev()` holds.
-//! - An unreadable manifest: `Cargo.toml` and the Tauri config are watched and
-//!   read as build inputs.
+//! - Leaves the configuration untouched when `tauri_build::is_dev()` holds.
+//! - Does not verify that resource source files exist.
 
 use std::fs::read_to_string;
 
@@ -26,6 +22,11 @@ use super::*;
 
 /// Mutate the Tauri configuration for the active tier scheme and set the
 /// package version, watching every input the configuration depends on.
+///
+/// # Errors
+///
+/// Returns an error when the package version cannot be read, the config file
+/// cannot be read or parsed, or the rewritten file cannot be written.
 pub(super) fn Configure_Tauri(
 	Directives:&mut Build,
 
@@ -250,6 +251,11 @@ fn Resource_Key(From:&str) -> String {
 /// Element's `Target` - that hides a missing producer run behind an empty list
 /// and makes the two owners disagree. The build stops by name instead, naming
 /// the producer to run.
+///
+/// # Panics
+///
+/// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
+/// the manifest file does not exist at its resolved path.
 pub(super) fn Ensure_Extensions_Manifest() {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 

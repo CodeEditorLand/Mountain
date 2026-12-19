@@ -1,16 +1,20 @@
-//! # Mountain::ApplicationState::DTO::WorkSpaceFolderStateDTO
+//! # Mountain::ApplicationState::DTO::WorkSpaceFolderStateDTO: workspace folder state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One workspace folder (camelCase: `URI` via `URLSerializationHelper`, `Name`,
-//! `Index`) with `New` (non-empty URI, name ≤256 bytes, index <100),
-//! `UpdateName`, `GetDisplayName` (URI last segment or `"Untitled"`), `IsRoot`
-//! (index 0) and `FromPath`.
+//! - `New(<URI>, <Name>, <Index>) -> Result<WorkSpaceFolderStateDTO, String>`: validates URI, name and index.
+//! - `UpdateName(<Name>) -> Result<(), String>`: replaces the display name within 256 bytes.
+//! - `GetDisplayName() -> String`: returns `Name`, or the last URI path segment, or `"Untitled"`.
+//! - `IsRoot() -> bool`: true when `Index == 0`.
+//! - `FromPath(<FolderPath>, <Index>) -> Result<WorkSpaceFolderStateDTO, String>`: parses a folder URL, requires a directory-like URI, and derives the name from its last segment.
+//! - Refuses an empty URI, a name over 256 bytes, an index of 100 or more, an invalid URL, and a URI that does not denote a directory (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty URI, overlong name, index ≥100, invalid path or a non-directory URI:
-//!   error strings.
+//! - `GetDisplayName` returns `"Untitled"` when the URI has no last path segment and `Name` is empty.
+//!
+//! Implementation detail: `ExtractFolderName` is used only by `FromPath`.
+
 use serde::{Deserialize, Serialize};
 use url::Url;
 use Common::Utility::URLSerializationHelper;
@@ -21,8 +25,8 @@ const MaxFolderNameLength:usize = 256;
 /// Maximum number of folders in a workspace
 const MaxWorkspaceFolders:usize = 100;
 
-/// a single folder that is part of the current workspace.
-/// Compatible with VS Code's WorkspaceFolder interface.
+/// A single folder that is part of the current workspace, compatible with
+/// VS Code's WorkspaceFolder interface.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkSpaceFolderStateDTO {
@@ -39,13 +43,12 @@ pub struct WorkSpaceFolderStateDTO {
 }
 
 impl WorkSpaceFolderStateDTO {
-	/// Creates a new WorkSpaceFolderStateDTO with validation.
-	/// # Arguments
-	/// * `URI` - Folder URI
-	/// * `Name` - Display name
-	/// * `Index` - Zero-based index in workspace
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `WorkSpaceFolderStateDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the URI is empty, the name exceeds 256 bytes, or
+	/// the index is 100 or more.
 	pub fn New(URI:Url, Name:String, Index:usize) -> Result<Self, String> {
 		// Validate URI is not empty
 		if URI.as_str().is_empty() {
@@ -72,10 +75,10 @@ impl WorkSpaceFolderStateDTO {
 	}
 
 	/// Updates the name with validation.
-	/// # Arguments
-	/// * `Name` - New display name
-	/// # Returns
-	/// Result indicating success or error if name too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Name` exceeds 256 bytes.
 	pub fn UpdateName(&mut self, Name:String) -> Result<(), String> {
 		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
@@ -107,12 +110,12 @@ impl WorkSpaceFolderStateDTO {
 	/// Checks if this is the root folder (index 0).
 	pub fn IsRoot(&self) -> bool { self.Index == 0 }
 
-	/// Creates a new instance from a file path URI.
-	/// # Arguments
-	/// * `FolderPath` - Folder path as string
-	/// * `Index` - Folder index
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new instance from a folder URL string.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the URL cannot be parsed, does not denote a
+	/// directory, or fails `New` validation.
 	pub fn FromPath(FolderPath:&str, Index:usize) -> Result<Self, String> {
 		let URI = M!(Url::parse(FolderPath) |> Context("Invalid folder path"))?;
 
@@ -145,6 +148,7 @@ impl WorkSpaceFolderStateDTO {
 mod Test {
 	use super::*;
 
+	/// Creating a folder DTO with a valid URI, short name and index 0 succeeds.
 	#[test]
 	fn test_creation_success() {
 		let URI = Url::parse("file:///workspace/project").unwrap();
@@ -157,6 +161,7 @@ mod Test {
 		assert_eq!(dto.unwrap().Name, "project");
 	}
 
+	/// A folder name longer than 256 bytes is refused.
 	#[test]
 	fn test_invalid_name_length() {
 		let URI = Url::parse("file:///workspace/project").unwrap();
@@ -168,6 +173,7 @@ mod Test {
 		assert!(dto.is_err());
 	}
 
+	/// A folder index of 100 is refused.
 	#[test]
 	fn test_invalid_index() {
 		let URI = Url::parse("file:///workspace/project").unwrap();

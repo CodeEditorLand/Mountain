@@ -1,16 +1,18 @@
-//! # Mountain::ApplicationState::DTO::MarkerDataDTO
+//! # Mountain::ApplicationState::DTO::MarkerDataDTO: diagnostic marker
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Diagnostic marker compatible with VS Code `IMarkerData` (camelCase:
-//! `Severity` 8/4/2/1, `Message`, 1-based start/end line/column, `Source`,
-//! `Code`, `ModelVersionID`, `RelatedInformation`, `Tags`) with `New` (message
-//! ≤10,000 bytes), `ValidatePosition`, `SetSource` (≤256), `GetSeverity`,
-//! `Error` and `Warning` constructors.
+//! - `New(<Severity>, <Message>, <StartLineNumber>, <StartColumn>, <EndLineNumber>, <EndColumn>) -> Result<MarkerDataDTO, String>`: constructs a marker with 1-based start/end positions and no source, code, model version, related information or tags.
+//! - `ValidatePosition() -> Result<(), String>`: checks that start precedes end, and on one line start column precedes end column.
+//! - `SetSource(<Source>) -> Result<(), String>`: sets `Source` within 256 bytes.
+//! - `GetSeverity() -> Option<MarkerSeverity>`: maps 8/4/2/1 to `Error`/`Warning`/`Information`/`Hint`, otherwise `None`.
+//! - `Error(<Message>, <LineNumber>, <Column>)` and `Warning(...) -> MarkerDataDTO`: build single-position markers.
+//! - `MUST` keep `IMarkerData`-compatible camelCase fields with 1-based positions.
+//! - Refuses severity 0 or above 8, a message over 10,000 bytes, a source over 256 bytes, and an inverted position (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Severity 0 or >8, overlong message/source, start after end: error strings.
+//! - `New` accepts severities 3, 5, 6 and 7 even though its error text names only 1, 2, 4 and 8; `GetSeverity` returns `None` for them.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -23,9 +25,10 @@ const MaxMarkerMessageLength:usize = 10_000;
 /// Maximum source string length
 const MaxSourceLength:usize = 256;
 
-/// a single diagnostic marker, such as a compiler error or a linter
-/// warning. This structure is compatible with VS Code's `IMarkerData`
-/// interface and is used by the Diagnostic service.
+/// A single diagnostic marker, such as a compiler error or linter warning.
+///
+/// Compatible with VS Code's `IMarkerData` interface and used by the
+/// Diagnostic service.
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct MarkerDataDTO {
@@ -70,16 +73,13 @@ pub struct MarkerDataDTO {
 }
 
 impl MarkerDataDTO {
-	/// Creates a new MarkerDataDTO with validation.
-	/// # Arguments
-	/// * `Severity` - Marker severity level
-	/// * `Message` - Diagnostic message
-	/// * `StartLineNumber` - Start line (0-based)
-	/// * `StartColumn` - Start column (0-based)
-	/// * `EndLineNumber` - End line (0-based)
-	/// * `EndColumn` - End column (0-based)
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `MarkerDataDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the severity is 0 or above 8, the message exceeds
+	/// 10,000 bytes, the start line is after the end line, or the start column
+	/// is after the end column on the same line.
 	pub fn New(
 		Severity:u32,
 
@@ -138,8 +138,11 @@ impl MarkerDataDTO {
 	}
 
 	/// Validates the marker's position data.
-	/// # Returns
-	/// Result indicating valid position or error with reason
+	///
+	/// # Errors
+	///
+	/// Returns an error when the start line is after the end line, or the
+	/// start column is after the end column on the same line.
 	pub fn ValidatePosition(&self) -> Result<(), String> {
 		if self.StartLineNumber > self.EndLineNumber {
 			return Err("Start line number cannot be greater than end line \
@@ -159,10 +162,10 @@ impl MarkerDataDTO {
 	}
 
 	/// Sets the source with length validation.
-	/// # Arguments
-	/// * `Source` - Diagnostic source string
-	/// # Returns
-	/// Result indicating success or error if source too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Source` exceeds 256 bytes.
 	pub fn SetSource(&mut self, Source:String) -> Result<(), String> {
 		if Source.len() > MaxSourceLength {
 			return Err(format!(
@@ -176,9 +179,8 @@ impl MarkerDataDTO {
 		Ok(())
 	}
 
-	/// Gets the severity as a MarkerSeverity enum if valid.
-	/// # Returns
-	/// Option containing MarkerSeverity or None if invalid
+	/// Gets the severity as a `MarkerSeverity` enum if valid; returns `None`
+	/// for any other value.
 	pub fn GetSeverity(&self) -> Option<MarkerSeverity> {
 		match self.Severity {
 			8 => Some(MarkerSeverity::Error),
@@ -193,13 +195,7 @@ impl MarkerDataDTO {
 		}
 	}
 
-	/// Creates a simple error marker.
-	/// # Arguments
-	/// * `Message` - Error message
-	/// * `LineNumber` - Line number (0-based)
-	/// * `Column` - Column number (0-based)
-	/// # Returns
-	/// New MarkerDataDTO configured as an error
+	/// Creates a simple error marker at a single 1-based position.
 	pub fn Error(Message:String, LineNumber:u32, Column:u32) -> Self {
 		Self {
 			EndColumn:Column,
@@ -217,13 +213,7 @@ impl MarkerDataDTO {
 		}
 	}
 
-	/// Creates a simple warning marker.
-	/// # Arguments
-	/// * `Message` - Warning message
-	/// * `LineNumber` - Line number (0-based)
-	/// * `Column` - Column number (0-based)
-	/// # Returns
-	/// New MarkerDataDTO configured as a warning
+	/// Creates a simple warning marker at a single 1-based position.
 	pub fn Warning(Message:String, LineNumber:u32, Column:u32) -> Self {
 		Self {
 			EndColumn:Column,

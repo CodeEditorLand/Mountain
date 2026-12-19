@@ -1,15 +1,16 @@
-//! # Mountain::ApplicationState::State::ExtensionState::State
+//! # Mountain::ApplicationState::State::ExtensionState::State: composite extension state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Composite extension state struct combining `Registry`
-//! (`ExtensionRegistry`), `ProviderRegistration`, `ScannedExtensions` and
-//! `ScanReady` (a `Notify` fired once the initial scan writes at least one
-//! extension), plus `GetNextProviderHandle`.
+//! - `State`: combines `Registry`, `ProviderRegistration`, `ScannedExtensions`
+//!   and `ScanReady`.
+//! - `ScanReady` `MUST` fire once the initial scan writes at least one
+//!   extension so boot callers can await it instead of polling.
+//! - `GetNextProviderHandle() -> u32`: delegates to `Registry`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is an in-memory state struct.
+//! - In-memory only; does not persist or re-scan extensions.
 
 use std::sync::Arc;
 

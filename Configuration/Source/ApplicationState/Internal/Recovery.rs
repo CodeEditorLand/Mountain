@@ -1,16 +1,16 @@
 //! # Mountain::ApplicationState::Internal::Recovery: state recovery
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! State validation, error recovery with exponential backoff and
-//! timeout-protected state operations; it declares `RecoverState` and holds no
-//! definition of its own.
+//! - `MUST` declare `RecoverState`, the namespace for state recovery
+//!   primitives.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid state: validation rejects it before recovery runs.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `RecoverState` owns validation,
+//!   timeout and backoff recovery.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
-/// State recovery with validation, backoff, and timeout.
+/// State recovery primitives: validation, timeout and backoff.
 pub mod RecoverState;

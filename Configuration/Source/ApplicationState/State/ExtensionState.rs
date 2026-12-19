@@ -1,18 +1,19 @@
-//! # Mountain::ApplicationState::State::ExtensionState
+//! # Mountain::ApplicationState::State::ExtensionState: extension state sub-stores
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension-related state: three sub-stores (`ExtensionRegistry`,
-//! `ProviderRegistration`, `ScannedExtensions`) plus the composite `State`
-//! struct; callers spell the full sub-path.
+//! - `MUST` declare `ExtensionRegistry`, `ProviderRegistration`,
+//!   `ScannedExtensions` and `State`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own state.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own the sub-stores
+//!   and the composite container.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
-/// Extension command-handle registry.
+/// Extension registry state: commands, provider handles, scan paths and
+/// proposed APIs.
 pub mod ExtensionRegistry;
 
 /// Language-provider registration state.

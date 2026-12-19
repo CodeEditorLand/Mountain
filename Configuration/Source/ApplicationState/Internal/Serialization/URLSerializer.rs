@@ -1,28 +1,25 @@
-//! # Mountain::ApplicationState::Internal::Serialization::URLSerializer
+//! # Mountain::ApplicationState::Internal::Serialization::URLSerializer: URL to JSON string
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serde helper that serialises a `url::Url` to its JSON string representation
-//! for data transfer and storage.
+//! - `Fn(<URLInstance>, <SerializerInstance>) -> Result<S::Ok, S::Error>`:
+//!   serializes the URL's string form as a JSON string.
+//! - `MUST` propagate the serializer error unchanged (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: serialiser errors propagate unchanged.
+//! - Logs the URL under the `ipc` tag before serializing.
 
 use serde::Serializer;
 use url::Url;
 
 use crate::dev_log;
 
-/// Serializes a URL to a JSON string value.
-/// # Arguments
-/// * `URLInstance` - The URL to serialize
-/// * `SerializerInstance` - The serde serializer instance
-/// # Returns
-/// Result containing the serialized string or serialization error
-/// # Behavior
-/// - Converts URL to its string representation
-/// - Uses the serializer to create a JSON string value
+/// Serializes a `url::Url` as its string representation.
+///
+/// # Errors
+///
+/// Returns `S::Error` when the underlying serializer fails.
 pub fn Fn<S>(
 	URLInstance:&Url,
 

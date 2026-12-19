@@ -1,15 +1,18 @@
-//! # Mountain::ApplicationState::State::FeatureState::Diagnostics
+//! # Mountain::ApplicationState::State::FeatureState::Diagnostics: diagnostic markers by owner and resource
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Diagnostic markers keyed by owner then resource URI: a `BBTreeMap` of
-//! `HashMap<String, Vec<MarkerDataDTO>>` with `GetAll`, `GetByOwner`,
-//! `GetByOwnerAndResource`, `SetByOwner`, `SetByOwnerAndResource`,
-//! `ClearByOwner`, `ClearByOwnerAndResource` and `ClearAll`.
+//! - `DiagnosticsState`: maps owner to resource URI to `Vec<MarkerDataDTO>`.
+//! - `GetAll`/`GetByOwner`/`GetByOwnerAndResource`: return cloned maps or
+//!   vectors; a missing owner or resource yields an empty value.
+//! - `SetByOwner`/`SetByOwnerAndResource`: replace an owner's map or one
+//!   resource's markers.
+//! - `ClearByOwner`/`ClearByOwnerAndResource`/`ClearAll`: remove entries.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: missing owners/resources yield empty maps/vectors.
+//! - Missing owners and resources yield empty maps or vectors rather than
+//!   `None`.
 
 use std::{collections::HashMap, sync::Arc};
 

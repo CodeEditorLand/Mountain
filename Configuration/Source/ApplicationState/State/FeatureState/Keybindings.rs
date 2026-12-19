@@ -1,15 +1,22 @@
 //! # Mountain::ApplicationState::State::FeatureState::Keybindings: the registered keybindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds keybinding entries, adds them from a named source, and removes every
-//! entry belonging to a source.
+//! - `KeybindingState`: holds dynamic keybinding entries in insertion order.
+//! - `AddKeybinding(<CommandID>, <Keybinding>, <When>)`: removes every entry
+//!   for `<CommandID>` and appends one with `Source: None`.
+//! - `AddKeybindingFromSource(<CommandID>, <Keybinding>, <When>, <Source>)`:
+//!   replaces only the entry with the same command and source.
+//! - `RemoveKeybindingsBySource(<Source>) -> usize`: removes every entry from
+//!   `<Source>` and returns the count removed.
+//! - `RemoveKeybinding`/`LookupKeybinding`/`GetAllKeybindings`: remove by
+//!   command, return the first matching binding, or clone all entries.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An orphaned keybinding: `RemoveKeybindingsBySource` returns the number
-//!   removed, so an extension disposing its keybindings can report what
-//!   actually went rather than assume they are all gone.
+//! - Does not validate key expressions or when-clauses.
+//! - `LookupKeybinding` returns the first matching entry when several sources
+//!   bind the same command.
 
 use std::sync::Arc;
 
@@ -41,6 +48,7 @@ pub struct KeybindingEntry {
 /// Stores dynamically registered keyboard shortcuts.
 #[derive(Clone)]
 pub struct KeybindingState {
+	/// Registered keybinding entries in insertion order.
 	Entries:Arc<Mutex<Vec<KeybindingEntry>>>,
 }
 

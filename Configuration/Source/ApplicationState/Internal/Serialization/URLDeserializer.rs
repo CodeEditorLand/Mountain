@@ -1,28 +1,27 @@
-//! # Mountain::ApplicationState::Internal::Serialization::URLDeserializer
+//! # Mountain::ApplicationState::Internal::Serialization::URLDeserializer: JSON string to URL
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serde helper that deserialises a JSON string into a `url::Url` for data
-//! transfer and storage.
+//! - `Fn(<DeserializerInstance>) -> Result<Url, D::Error>`: deserializes a
+//!   JSON string and parses it as a `url::Url`.
+//! - Refuses an unparseable URL string with `serde::de::Error::custom`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable URL strings: custom deserialisation errors.
+//! - Logs every string under the `ipc` tag, including invalid URLs.
 
 use serde::{Deserializer, de::Deserialize};
 use url::Url;
 
 use crate::dev_log;
 
-/// Deserializes a JSON string value to a URL.
-/// # Arguments
-/// * `DeserializerInstance` - The serde deserializer instance
-/// # Returns
-/// Result containing the parsed URL or deserialization error
-/// # Behavior
-/// - Deserializes a string value
-/// - Parses the string as a URL
-/// - Returns parse error as custom deserialization error
+/// Deserializes a JSON string into a `url::Url`.
+///
+/// # Errors
+///
+/// Returns `D::Error` when the input is not a string or the string is not a
+/// valid URL.
 pub fn Fn<'de, D>(DeserializerInstance:D) -> Result<Url, D::Error>
 where
 	D: Deserializer<'de>, {

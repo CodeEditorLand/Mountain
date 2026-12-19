@@ -1,17 +1,20 @@
-//! # Mountain::ApplicationState::DTO::TerminalStateDTO
+//! # Mountain::ApplicationState::DTO::TerminalStateDTO: terminal state and handles
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Integrated terminal state (camelCase: `Identifier`, `Name`,
-//! `OSProcessIdentifier`, shell path/args, cwd, env, `IsPTY`, `Title`,
-//! `ShellType`) plus skipped runtime handles (`PTYInputTransmitter`,
-//! `ReaderTaskHandle`, `ProcessWaitHandle`, `PTYMaster`); `Create` with caps
-//! (name 128, path 1024, args 100×4096), `IsRunning`, `HasInputChannel`,
-//! `GetWorkingDirectory`, `ClearHandles`, manual `Debug`.
+//! - `Create(<Identifier>, <Name>, <OptionsValue>, <DefaultShellPath>) -> Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs` and `cwd` from the options JSON with validation.
+//! - `IsRunning() -> bool`, `HasInputChannel() -> bool`, `GetWorkingDirectory() -> String`, `ClearHandles()`: report and clear runtime state.
+//! - `PtyMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for resize and drop-to-kill semantics.
+//! - `MUST` skip runtime handles in serde and print them as opaque placeholders in the manual `Debug` impl.
+//! - Refuses a name over 128 bytes, a shell path over 1,024 bytes, more than 100 arguments, and an argument over 4,096 bytes (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Overlong name/path/argument or more than 100 arguments: error strings.
+//! - `Create` does not parse the `env` object; `EnvironmentVariables` starts as `None`.
+//! - `MaxEnvironmentVariables` is declared but not enforced.
+//!
+//! Cohesive mechanism: `PtyMasterHandle` aliases the master handle type stored by `TerminalStateDTO`.
+
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
@@ -116,13 +119,12 @@ pub struct TerminalStateDTO {
 impl TerminalStateDTO {
 	/// Creates a new `TerminalStateDTO` by parsing terminal options from a
 	/// `serde_json::Value` with validation.
-	/// # Arguments
-	/// * `Identifier` - Unique terminal identifier
-	/// * `Name` - Terminal display name
-	/// * `OptionsValue` - Terminal options JSON
-	/// * `DefaultShellPath` - Default shell if not specified
-	/// # Returns
-	/// Result containing the DTO or validation error
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Name` exceeds 128 bytes, the shell path exceeds
+	/// 1,024 bytes, more than 100 arguments are supplied, or an argument
+	/// exceeds 4,096 bytes.
 	pub fn Create(
 		Identifier:u64,
 
@@ -216,7 +218,7 @@ impl TerminalStateDTO {
 	/// Checks if the terminal has an active PTY input channel.
 	pub fn HasInputChannel(&self) -> bool { self.PTYInputTransmitter.is_some() }
 
-	/// Returns the working directory as a string, or default if not set.
+	/// Returns the working directory as a string, or an empty string if unset.
 	pub fn GetWorkingDirectory(&self) -> String {
 		self.CurrentWorkingDirectory
 			.as_ref()

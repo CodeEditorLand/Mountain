@@ -1,22 +1,30 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::SafeStateOperationWithTimeout
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::SafeStateOperationWithTimeout: off-thread operation with a hard timeout
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs a synchronous, blocking state operation off-thread with a hard timeout
-//! (`recv_timeout`); the thread may finish in the background after the timeout
-//! fires, only the receiver gives up. Used during recovery so a hung repair
-//! cannot stall the main runtime.
+//! - `Fn(<Operation>, <TimeoutMs>, <OperationName>) ->
+//!   Result<T, Common::Enum>`: runs `<Operation>` on a spawned thread and waits
+//!   at most `<TimeoutMs>`.
+//! - Refuses a timeout with `Common::Enum::Unknown` naming `<OperationName>`
+//!   (mechanism: `recv_timeout` mapped through `M!`/`Take_Ok_Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Operations exceeding `TimeoutMs`: logged and refused with
-//!   `Common::Enum::Unknown` naming the operation.
+//! - Does not stop the spawned thread; it may keep running after the timeout.
+//! - A panicked operation thread drops the sender and is reported as a
+//!   timeout.
 
 use Common::Error::Common;
 
 use crate::dev_log;
 
-/// Public entry point for this module.
+/// Runs `<Operation>` on a spawned thread and returns its result, or an error
+/// after `<TimeoutMs>`.
+///
+/// # Errors
+///
+/// Returns the operation's own error unchanged, or `Common::Enum::Unknown` when
+/// the timeout expires or the worker thread drops the sender.
 pub fn Fn<T, F>(
 	Operation:F,
 

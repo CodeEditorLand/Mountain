@@ -1,32 +1,20 @@
-//! # Mountain::ApplicationState::Internal::PathResolution
+//! # Mountain::ApplicationState::Internal::PathResolution: memento path resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves a memento storage file path by scope: global →
-//! `{AppData}/User/globalStorage.json`; workspace →
-//! `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json`, sanitising
-//! the workspace id to alphanumerics, hyphens and underscores.
+//! - `Fn(<ApplicationDataDirectory>, <IsGlobalScope>, <WorkSpaceIdentifier>) -> PathBuf`: returns `{AppData}/User/globalStorage.json` for global scope and `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json` for workspace scope.
+//! - `MUST` sanitise the workspace identifier to alphanumeric characters, hyphens and underscores, replacing other characters with `_`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: always yields a path.
+//! - Always returns a path; it does not check that the directory exists or create it.
 
 use std::path::Path;
 
 use crate::dev_log;
 
-/// Resolves the absolute path for a Memento storage file based on scope.
-/// # Arguments
-/// * `ApplicationDataDirectory` - Base application data directory
-/// * `IsGlobalScope` - True for global storage, false for workspace storage
-/// * `WorkSpaceIdentifier` - Workspace identifier (ignored for global scope)
-/// # Returns
-/// PathBuf pointing to the memento storage file
-/// # Behavior
-/// - Global scope: `{AppData}/User/globalStorage.json`
-/// - Workspace scope:
-///   `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json`
-/// - Sanitizes workspace identifier (alphanumeric, hyphens, underscores only)
+/// Resolves the memento storage file path for global or workspace scope,
+/// sanitising the workspace identifier.
 pub fn Fn(
 	ApplicationDataDirectory:&Path,
 

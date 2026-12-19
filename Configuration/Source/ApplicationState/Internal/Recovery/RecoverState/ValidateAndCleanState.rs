@@ -1,20 +1,23 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::ValidateAndCleanState
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::ValidateAndCleanState: filter invalid state entries
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Filters a state map in place by a validator predicate and logs a warning
-//! when entries are removed, so corruption is visible without chatter when
-//! nothing changes.
+//! - `Fn(<StateData>, <Validator>) -> ()`: retains only entries whose value
+//!   satisfies `<Validator>`, in place.
+//! - `MUST` log a warning with the removed and remaining counts when at least
+//!   one entry is removed.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid entries: removed from the map; removal count is logged.
+//! - Does not report which keys were removed or return the removal count.
+//! - Does not log when nothing is removed.
 
 use std::collections::HashMap;
 
 use crate::dev_log;
 
-/// Public entry point for this module.
+/// Retains only the entries of `<StateData>` whose value satisfies
+/// `<Validator>`.
 pub fn Fn<T>(StateData:&mut HashMap<String, T>, Validator:impl Fn(&T) -> bool) {
 	let OriginalLen = StateData.len();
 

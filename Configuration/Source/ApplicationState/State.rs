@@ -1,20 +1,16 @@
 //! # Mountain::ApplicationState::State: domain-specific state groups
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Each child holds a slice of the overall application state: `WorkspaceState`
-//! (folders, trust, active document), `ConfigurationState` (settings and
-//! memento storage), `ExtensionState` (registry, providers, scanned
-//! extensions), `FeatureState` (diagnostics, documents, terminals, webviews),
-//! `UIState` (pending UI requests) and `ApplicationState` (container
-//! aggregating all sub-states).
+//! - `MUST` declare `WorkspaceState`, `ConfigurationState`, `ExtensionState`,
+//!   `FeatureState`, `UIState` and `ApplicationState`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   state.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own each state
+//!   slice.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Workspace folder and trust management.
 pub mod WorkspaceState;

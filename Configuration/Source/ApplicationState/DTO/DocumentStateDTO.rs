@@ -1,15 +1,24 @@
-//! # Mountain::ApplicationState::DTO::DocumentStateDTO
+//! # Mountain::ApplicationState::DTO::DocumentStateDTO: in-memory text document state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! In-memory state of one text document (camelCase: `URI`,
-//! `LanguageIdentifier`, `Version`, `Lines`, `EOL`, `IsDirty`, `Encoding`,
-//! `VersionIdentifier`) with `Create`, `GetText`, `ApplyChanges` and `ToDTO`;
-//! caps: 1,000,000 lines, 100,000 chars per line, 128-byte language id.
+//! - `Create(<URI>, <LanguageIdentifier>, <Content>) -> Result<DocumentStateDTO, Common::Enum>`: splits content into lines, detects EOL, and starts at version 1.
+//! - `CreateUnsafe(...) -> DocumentStateDTO`: builds the DTO without validation from trusted fields.
+//! - `GetText() -> String`: joins `Lines` with `EOL`.
+//! - `ApplyChanges(<NewVersion>, <ChangesValue>, <IsDirtyAfterChange>) -> Result<ApplyOutcome, Common::Enum>`: applies delta changes or a full-text string when `NewVersion` is newer, updating version and dirty state.
+//! - `ToDTO() -> Result<Value, Common::Enum>`: serialises the DTO to JSON.
+//! - `ApplyOutcome::ShouldNotify() -> bool`: true only for `Applied`.
+//! - `MUST` ignore changes with `NewVersion <= Version` as `Stale` without modifying the document.
+//! - `MUST` cap documents at 1,000,000 lines, lines at 100,000 bytes and language identifiers at 128 bytes.
+//! - Refuses an empty URI, overlong language identifier, over-limit content and a `ChangesValue` that is neither a change array nor a string (mechanism: `Result` with `Common::Enum`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Documents over the line/line-length/language-id caps: error strings.
+//! - `ApplyDeltaChanges` skips out-of-range or inverted deltas after logging; it does not fail the change.
+//! - `CreateUnsafe` performs no validation.
+//!
+//! Cohesive mechanism: `ApplyOutcome` is the result type of `DocumentStateDTO::ApplyChanges`.
+//! Implementation detail: `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private helpers used only by `ApplyChanges`.
 
 use Common::{Error::Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};
@@ -34,7 +43,7 @@ const MaxLineLength:usize = 100_000;
 /// Maximum language identifier string length
 const MaxLanguageIDLength:usize = 128;
 
-/// the complete in-memory state of a single text document.
+/// The complete in-memory state of a single text document.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentStateDTO {
@@ -85,18 +94,12 @@ impl ApplyOutcome {
 impl DocumentStateDTO {
 	/// Creates a new `DocumentStateDTO` from its initial content with
 	/// validation.
-	/// # Arguments
-	/// * `URI` - The document resource URI
-	/// * `LanguageIdentifier` - Optional language ID for syntax highlighting
-	/// * `Content` - The initial document content
-	/// # Returns
-	/// Result containing the DTO or an error if validation fails
+	///
 	/// # Errors
-	/// Returns `Error::Common::Enum` if:
-	/// - Language identifier exceeds maximum length
-	/// - Document exceeds maximum line count
-	/// - Any line exceeds maximum length
-	/// - URI is empty
+	///
+	/// Returns `Error::Common::Enum` if the URI is empty, the language
+	/// identifier exceeds 128 bytes, the document exceeds 1,000,000 lines, or
+	/// any line exceeds 100,000 bytes.
 	pub fn Create(
 		URI:Url,
 
@@ -216,14 +219,23 @@ impl DocumentStateDTO {
 	pub fn GetText(&self) -> String { self.Lines.join(&self.EOL) }
 
 	/// Converts the struct to a `serde_json::Value`, useful for notifications.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::SerializationError` when serialisation fails.
 	pub fn ToDTO(&self) -> Result<Value, Common::Enum> {
 		serde_json::to_value(self).map_err(|Error| {
 			Common::Enum::SerializationError { Description:Error.to_string() }
 		})
 	}
 
-	/// Applies a set of changes to the document. This can be a full text
+	/// Applies a set of changes to the document, as either a full-text
 	/// replacement or a collection of delta changes.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::InvalidArgument` when `ChangesValue` is neither a
+	/// change array nor a string.
 	pub fn ApplyChanges(
 		&mut self,
 
@@ -296,18 +308,11 @@ impl DocumentStateDTO {
 }
 
 /// Applies delta changes to the document text and returns the updated lines.
-/// This function:
-/// 1. Sorts changes in reverse order (by start position) to prevent offset
-///    corruption
-/// 2. Converts line/column positions to byte offsets in the full text
-/// 3. Applies each change (delete range + insert new text)
-/// 4. Splits the result back into lines
-/// # Arguments
-/// * `Lines` - The current document lines
-/// * `EOL` - The end-of-line sequence to use
-/// * `RPCChange` - Array of changes to apply
-/// # Returns
-/// Updated lines vector after applying all changes
+///
+/// Sorts changes in reverse start order so earlier edits do not shift later
+/// offsets, converts line/column positions to byte offsets, applies each
+/// delete-and-insert, and splits the result back into lines. Invalid or
+/// out-of-range ranges are logged and skipped.
 fn ApplyDeltaChanges(
 	Lines:&[String],
 

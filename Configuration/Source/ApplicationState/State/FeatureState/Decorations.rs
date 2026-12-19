@@ -1,14 +1,20 @@
 //! # Mountain::ApplicationState::State::FeatureState::Decorations: the decoration data per document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the decoration set for each document URI, and gets, sets or clears it.
+//! - `DecorationsState`: stores one JSON decoration value per document URI and
+//!   tracks registered decoration type keys.
+//! - `GetDecoration(<URI>) -> Option<Value>`: returns the stored value or
+//!   `None` when the URI has no decoration.
+//! - `SetDecoration`/`ClearDecoration`/`GetAll`: store, remove or snapshot the
+//!   per-URI decorations.
+//! - `RegisterTypeKey(<Key>) -> bool`: returns `true` only when the key was not
+//!   already known.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A decoration for a document that has none: `GetDecoration` returns
-//!   `Option`, so an undecorated URI is absent rather than an empty decoration
-//!   object.
+//! - Does not validate the decoration JSON shape.
+//! - Does not remove a known type key.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -39,10 +45,11 @@ pub struct DecorationData {
 /// badges) and a registry of known decoration type keys.
 #[derive(Clone)]
 pub struct DecorationsState {
+	/// Decoration values keyed by document URI.
 	Entries:Arc<BBTreeMap<String, Value>>,
 
-	/// P4.6: Track which decoration type keys have been registered so
-	/// setTextEditorDecorations can auto-register unknown types instead
+	/// Tracks which decoration type keys have been registered so
+	/// `setTextEditorDecorations` can auto-register unknown types instead
 	/// of silently dropping their decorations.
 	KnownTypeKeys:Arc<Mutex<std::collections::HashSet<String>>>,
 }
@@ -97,12 +104,12 @@ impl DecorationsState {
 		self.Entries.range_cloned::<String, _>(..).collect()
 	}
 
-	/// P4.6: Check if a decoration type key is already registered.
+	/// Check if a decoration type key is already registered.
 	pub fn IsTypeKeyKnown(&self, Key:&str) -> bool {
 		self.KnownTypeKeys.lock().contains(Key)
 	}
 
-	/// P4.6: Mark a decoration type key as registered (lazy-register).
+	/// Mark a decoration type key as registered (lazy-register).
 	pub fn RegisterTypeKey(&self, Key:&str) -> bool {
 		let mut Guard = self.KnownTypeKeys.lock();
 

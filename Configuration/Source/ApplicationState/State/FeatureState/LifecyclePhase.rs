@@ -1,14 +1,19 @@
 //! # Mountain::ApplicationState::State::FeatureState::LifecyclePhase: where startup has reached
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the current lifecycle phase and advances it, broadcasting the new
-//! phase when it does.
+//! - `Phase`: `u8` phase number: 1 Starting, 2 Ready, 3 Restored, 4 Eventually.
+//! - `GetPhase() -> Phase`: returns the current phase.
+//! - `SetPhase(<NewPhase>) -> ()`: advances only when `<NewPhase>` is greater
+//!   than the current phase, then wakes all `PhaseNotify` waiters.
+//! - `MUST NOT` move backwards: `SetPhase` ignores any lower or equal phase.
+//! - `AdvanceAndBroadcast(<NewPhase>, <ApplicationHandle>) -> ()`: advances and
+//!   emits `sky://lifecycle/phaseChanged` with label, phase and previous.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent transition: `AdvanceAndBroadcast` announces the phase it moved
-//!   to, so a phase change is published rather than only recorded in memory.
+//! - Does not propagate an emit failure; it is logged as a warning.
+//! - An unknown phase number above 4 is labelled `"Unknown"`.
 
 use std::sync::Arc;
 
@@ -27,6 +32,7 @@ pub type Phase = u8;
 /// can await it instead of polling at 100 ms intervals.
 #[derive(Clone)]
 pub struct LifecyclePhaseState {
+	/// Current lifecycle phase, starting at 1.
 	CurrentPhase:Arc<Mutex<Phase>>,
 
 	/// Fired (notify_waiters) on every forward phase transition.
@@ -85,8 +91,7 @@ impl LifecyclePhaseState {
 
 		ApplicationHandle:&tauri::AppHandle<R>,
 	) {
-		// Local `use tauri::Emitter` removed - now routed through
-		// `LogSkyEmit` which carries the trait import internally.
+		// `LogSkyEmit` carries the `tauri::Emitter` trait import internally.
 		let Previous = self.GetPhase();
 
 		if NewPhase <= Previous {

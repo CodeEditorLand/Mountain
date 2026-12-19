@@ -1,20 +1,18 @@
 //! # Build/Model: editor, track and protocol-authority emitters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The model emitters Mountain's build script runs before the crate compiles:
-//! the `Editor` plan from `Knowledge.redb`, the derived track registration
-//! table, the Vine protocol-authority comparison, and the Sky/Pages notice
-//! check.
+//! - `EmitEditorModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: reads the `Editor` plan from `Knowledge.redb`, validates and lowers it through `Lower::Plan`, and writes `Generated/EditorModel.rs`.
+//! - `EmitTrackModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: derives the track registration table from the source tree and writes `Generated/TrackModel.rs`.
+//! - `VerifyProtocolAuthority(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: compares `Proto/Vine.proto` against the Vine owner copy when that checkout is present.
+//! - `VerifyClaims() -> Result<(), Box<dyn std::error::Error>>`: refuses when a `Mountain` claim in `Knowledge.redb` is not ready, naming the missing artefact.
+//! - `MUST` watch `Knowledge.redb`, `Proto/Vine.proto`, `Configuration/Source/Track/Effect/CreateEffectForRequest.rs` and its directory, and every file the track derivation reads.
+//! - Refuses a missing `Editor` plan, a plan that fails `Lower::Plan`, and a drifted protocol copy (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or stale plan: the plan is read from `Knowledge.redb` and
-//!   validated through `Lower::Plan` before it is emitted.
-//! - A drifted protocol copy: `Proto/Vine.proto` must match its Vine owner when
-//!   the sibling checkout is present.
-//! - An unpublished Sky/Pages tree: the build fails naming the missing artefact
-//!   rather than silently continuing.
+//! - `VerifyProtocolAuthority` warns and skips when the sibling Vine checkout is absent.
+//! - `VerifyClaims` returns `Ok(())` when `Knowledge.redb` is absent, so an unpublished Sky/Pages tree is not caught without a store.
 
 use super::*;
 
@@ -30,6 +28,13 @@ use super::*;
 // also be safe when a caller feeds it a literal directly.
 // ===========================================================================
 
+/// Reads the `Editor` plan from `Knowledge.redb`, lowers it and writes
+/// `Generated/EditorModel.rs`.
+///
+/// # Errors
+///
+/// Returns an error when the store cannot be read, the `Editor` plan is
+/// absent, `Lower::Plan` rejects the plan, or the output cannot be written.
 pub(super) fn EmitEditorModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -72,6 +77,12 @@ pub(super) fn EmitEditorModel(
 // break it.
 // ===========================================================================
 
+/// Compares `Proto/Vine.proto` against the Vine owner copy when that
+/// checkout is present.
+///
+/// # Errors
+///
+/// Returns an error when either file cannot be read or the copies differ.
 pub(super) fn VerifyProtocolAuthority(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -83,6 +94,13 @@ pub(super) fn VerifyProtocolAuthority(
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
+/// Derives the track registration table from the source tree and writes
+/// `Generated/TrackModel.rs`.
+///
+/// # Errors
+///
+/// Returns an error when `CARGO_MANIFEST_DIR` is unset, the derivation fails,
+/// or the output cannot be written.
 pub(super) fn EmitTrackModel(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -114,11 +132,17 @@ pub(super) fn EmitTrackModel(
 }
 
 // ===========================================================================
-// Claims: Mountain waits for Sky/Pages. The build polls the store and refuses
-// naming the missing artefact, so a Mountain build cannot silently run on a
-// tree Sky has not published yet.
+// Claims: Mountain waits for Sky/Pages. The build polls the store when it is
+// present and refuses naming the missing artefact, so a Mountain build cannot
+// silently run on a tree Sky has not published yet.
 // ===========================================================================
 
+/// Refuses when a `Mountain` claim in `Knowledge.redb` is not ready.
+///
+/// # Errors
+///
+/// Returns an error naming the waiting artefacts when a claim is not ready;
+/// an absent store skips the check.
 pub(super) fn VerifyClaims() -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 

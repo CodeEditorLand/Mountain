@@ -1,17 +1,24 @@
-//! # Mountain::ApplicationState::State::ConfigurationState
+//! # Mountain::ApplicationState::State::ConfigurationState: configuration and memento state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration and storage state: `GlobalConfiguration` and
-//! `WorkspaceConfiguration` JSON values plus global and workspace memento
-//! `BBTreeMap`s, with getters/setters, dot-path `SetGlobalValue` (via
-//! `MergedConfigurationStateDTO::SetValue`), memento get/set/clear helpers and
-//! `ReplaceMemento`.
+//! - `State`: holds merged global and workspace configuration JSON and global
+//!   and workspace memento maps behind `Arc`.
+//! - `SetGlobalValue(<path>, <value>) -> ()`: writes a dot-separated path via
+//!   `MergedConfigurationStateDTO::SetValue`, creating nested objects.
+//! - Refuses a path deeper than 50 dots in `SetGlobalValue`: logs a warning and
+//!   leaves the configuration unchanged (mechanism: `match` on `Result`).
+//! - `MUST` expose global and workspace configuration, memento get/set/clear
+//!   and whole-map replace helpers.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a bad path in `SetGlobalValue` is logged and the
-//!   configuration left unchanged.
+//! - `GetGlobalValue` looks up a literal top-level key, not a dot path.
+//! - `SetGlobalValue` does not reject an empty path; `SetValue` treats `""` as
+//!   one empty key and replaces the root value.
+//!
+//! Implementation detail: `ReplaceMemento` is a private helper used only by the
+//! `State` memento methods in this file.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -92,25 +99,20 @@ impl State {
 		);
 	}
 
-	/// Gets a value from global configuration at a specific path.
+	/// Gets a top-level value from the global configuration by key.
 	pub fn GetGlobalValue(&self, path:&str) -> Option<serde_json::Value> {
 		self.GetGlobalConfiguration().get(path).cloned()
 	}
 
-	/// Sets a value in global configuration at a specific path.
-	/// This implementation uses the MergedConfigurationStateDTO's SetValue
-	/// method which properly handles nested object creation and value
-	/// assignment.
+	/// Sets a value in the global configuration at a dot-separated path,
+	/// creating nested objects as needed.
 	pub fn SetGlobalValue(&self, path:&str, value:serde_json::Value) {
 		let mut config_guard = self.GlobalConfiguration.lock();
 
-		// Clone the current config for manipulation
 		let current_config = (*config_guard).clone();
 
-		// Create DTO to leverage its SetValue method
 		let mut dto = MergedConfigurationStateDTO { Data:current_config };
 
-		// Use the DTO's SetValue method which handles nested paths properly
 		match dto.SetValue(path, value) {
 			Ok(()) => {},
 
@@ -127,7 +129,6 @@ impl State {
 			},
 		}
 
-		// Write the updated data back
 		*config_guard = dto.Data;
 
 		dev_log!(

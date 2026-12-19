@@ -1,16 +1,16 @@
-//! # Mountain::ApplicationState::DTO::ProviderRegistrationDTO
+//! # Mountain::ApplicationState::DTO::ProviderRegistrationDTO: language feature provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registration details for one language-feature provider (camelCase:
-//! `Handle`, `ProviderType`, `Selector`, `SideCarIdentifier`,
-//! `ExtensionIdentifier`, optional `Options`) with `New` (sidecar id ≤128
-//! bytes), `UpdateOptions` and simplified `MatchesSelector` (language list).
+//! - `New(<Handle>, <ProviderType>, <Selector>, <SideCarIdentifier>, <ExtensionIdentifier>) -> Result<ProviderRegistrationDTO, String>`: registers a provider with no options.
+//! - `UpdateOptions(<Options>)`: replaces the optional options value.
+//! - `MatchesSelector(<DocumentURI>, <LanguageIdentifier>) -> bool`: true when the selector's `language` array contains `LanguageIdentifier`.
+//! - Refuses a sidecar identifier over 128 bytes (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Sidecar identifiers over 128 bytes: error string; non-matching or
-//!   non-object selectors: `false`.
+//! - `MatchesSelector` ignores `DocumentURI` and does not interpret selector patterns other than a `language` string list; a non-object selector or missing list returns `false`.
+
 use Common::LanguageFeature::DTO::ProviderType;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -47,15 +47,11 @@ pub struct ProviderRegistrationDTO {
 }
 
 impl ProviderRegistrationDTO {
-	/// Creates a new ProviderRegistrationDTO with validation.
-	/// # Arguments
-	/// * `Handle` - Unique registration handle
-	/// * `ProviderType` - Type of feature provider
-	/// * `Selector` - Document selector value
-	/// * `SideCarIdentifier` - Sidecar process identifier
-	/// * `ExtensionIdentifier` - Extension identifier value
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `ProviderRegistrationDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `SideCarIdentifier` exceeds 128 bytes.
 	pub fn New(
 		Handle:u32,
 
@@ -86,18 +82,14 @@ impl ProviderRegistrationDTO {
 	}
 
 	/// Updates the provider options.
-	/// # Arguments
-	/// * `Options` - New options value
 	pub fn UpdateOptions(&mut self, Options:Value) {
 		self.Options = Some(Options);
 	}
 
-	/// Checks if this provider matches a given document selector.
-	/// # Arguments
-	/// * `DocumentURI` - Document URI to check
-	/// * `LanguageIdentifier` - Document language identifier
-	/// # Returns
-	/// True if provider selector matches the document
+	/// Checks whether this provider's selector matches `LanguageIdentifier`.
+	///
+	/// Only the selector's `language` list is inspected; `_DocumentURI` is
+	/// ignored.
 	pub fn MatchesSelector(
 		&self,
 

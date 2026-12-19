@@ -1,22 +1,14 @@
 //! # Mountain::ApplicationState::DTO: state DTOs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serializable DTOs for state persistence and IPC transmission, one file per
-//! type with `pub struct Struct` matching the Cocoon wire format: it declares
-//! `CustomDocumentStateDTO`, `DocumentStateDTO`,
-//! `ExtensionDescriptionStateDTO`, `MarkerDataDTO`, `MarkerSeverity`,
-//! `MergedConfigurationStateDTO`, `OutputChannelStateDTO`,
-//! `ProviderRegistrationDTO`, `RPCRangeDTO`, `RPCModelContentChangeDTO`,
-//! `TerminalStateDTO`, `TreeViewStateDTO`, `WebviewStateDTO`, `WindowStateDTO`
-//! and `WorkSpaceFolderStateDTO`.
+//! - `MUST` declare one module per DTO, each matching the Cocoon wire format in camelCase JSON.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   DTO.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the child modules own each DTO.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Custom document state DTO.
 pub mod CustomDocumentStateDTO;

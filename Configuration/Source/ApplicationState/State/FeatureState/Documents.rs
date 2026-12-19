@@ -1,14 +1,14 @@
-//! # Mountain::ApplicationState::State::FeatureState::Documents
+//! # Mountain::ApplicationState::State::FeatureState::Documents: open document state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Open documents state: a `BBTreeMap` of `DocumentStateDTO` keyed by URI with
-//! `GetAll`, `Get`, `AddOrUpdate`, `Remove`, `Clear`, `Count`, `Contains` and
-//! `GetURIs`.
+//! - `DocumentState`: holds `DocumentStateDTO` values keyed by URI.
+//! - `GetAll`/`Get`/`AddOrUpdate`/`Remove`/`Clear`/`Count`/`Contains`/
+//!   `GetURIs`: read, mutate and query the open document map.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing URI yields `None`.
+//! - A missing URI yields `None`; removing an absent URI is a no-op.
 
 use std::{collections::HashMap, sync::Arc};
 

@@ -1,20 +1,18 @@
 //! # Mountain::ApplicationState::Internal::Serialization: URL helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! URL serialization helpers for JSON persistence: encoding and decoding URI
-//! strings across state boundaries; it declares `URLSerializer` and
-//! `URLDeserializer` and holds no definition of its own.
+//! - `MUST` declare `URLSerializer` and `URLDeserializer`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   encoding.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own URL encoding and
+//!   decoding.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
-/// URL encoder (struct fields to query-parameter format).
+/// Serde helper that serializes a `url::Url` to a JSON string.
 pub mod URLSerializer;
 
-/// URL decoder (query-parameter format back to struct fields).
+/// Serde helper that deserializes a JSON string into a `url::Url`.
 pub mod URLDeserializer;

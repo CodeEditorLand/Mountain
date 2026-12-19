@@ -1,23 +1,19 @@
 //! # ExtensionScanner::ScanAndPopulateExtensions: fill the extension state at boot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scans the extension directories and populates `ExtensionState`. It tries the
-//! derived manifest first - `Rest::Extensions` writes one JSON blob during
-//! `Rest server`, and the build bundles it beside the binary - and only falls
-//! back to the live per-directory scan when that blob is absent or unreadable.
+//! - `Fn(<ApplicationHandle>, <State>) -> Result<(), Common::Enum>`: tries the pre-baked extension manifest cache, supplements it with a background scan of user-writable paths, and otherwise scans all extension paths into `ScannedExtensions`.
+//! - `ScanExtensionsWithRecovery(<ApplicationHandle>, <State>) -> Result<(), Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
+//! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters after the map is installed.
+//! - `MUST` bump the getInstalled cache generation after the background supplement or live scan updates the extension map.
+//! - Refuses a cache as truth: a miss or unreadable manifest falls through to the live scan (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent boot failure: the function returns `Result`, so a scan that
-//!   cannot complete is an error rather than an empty extension list that looks
-//!   like "no extensions installed".
-//! - A cache treated as truth: a miss or an unreadable manifest falls through
-//!   to the live scan, so a missing cache is a slower boot rather than an empty
-//!   set.
-//! - An invisible cache hit: the cache path logs both the number of cached
-//!   entries and the number the state holds after the write, so a mismatch
-//!   between the two shows in the log instead of passing unnoticed.
+//! - `Fn` currently never returns `Err`: per-path scan failures are logged and counted, so `ScanExtensionsWithRecovery`'s retry is dormant.
+//! - The cache hit path returns early when there are no user-writable scan paths and does not wait for the background supplement.
+//!
+//! Cohesive mechanism: `ScanExtensionsWithRecovery` wraps `Fn` with one retry.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
@@ -36,7 +32,13 @@ use crate::{
 	dev_log,
 };
 
-/// Public entry point for this module.
+/// Scans the extension directories and populates `ScannedExtensions`, using
+/// the pre-baked manifest cache when available.
+///
+/// # Errors
+///
+/// The signature allows `Common::Enum`, but the current body logs and counts
+/// per-path failures and always returns `Ok(())`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -44,10 +46,10 @@ pub async fn Fn(
 ) -> Result<(), Common::Enum> {
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
-	// --- Fast path: pre-baked manifest cache (B7.P08) ---
+	// --- Fast path: pre-baked manifest cache ---
 	// `Rest::Extensions` writes a single JSON blob during `Rest server`, and
 	// the build bundles it to `Target/debug/extensions.manifest.json`.
-	// Loading it avoids the Nxdisk-read scan and cuts ~1200 ms from boot.
+	// Loading it avoids the disk scan and cuts ~1200 ms from boot.
 	match std::env::current_exe() {
 		Ok(ExecutablePath) => {
 			match ExecutablePath.parent() {
@@ -480,7 +482,12 @@ pub async fn Fn(
 	Ok(())
 }
 
-/// Robust extension scanning - clears state first, retries once on failure.
+/// Retries `Fn` once on failure.
+///
+/// # Errors
+///
+/// Returns the second `Fn` result; the current `Fn` never returns `Err`, so
+/// the retry is dormant.
 pub(crate) async fn ScanExtensionsWithRecovery(
 	ApplicationHandle:AppHandle,
 

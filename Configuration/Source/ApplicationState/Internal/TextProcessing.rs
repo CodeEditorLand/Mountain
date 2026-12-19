@@ -1,24 +1,21 @@
-//! # Mountain::ApplicationState::Internal::TextProcessing
+//! # Mountain::ApplicationState::Internal::TextProcessing: line splitting and EOL detection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Splits text into lines and detects its line ending: CRLF if `\r\n` is
-//! present, LF otherwise, returning `(lines, eol)`.
+//! - `Fn(<TextContent>) -> (Vec<String>, String)`: splits `<TextContent>` on
+//!   CRLF when any `\r\n` is present, otherwise on LF, and returns the lines
+//!   with the detected EOL string.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: empty text yields one empty line and LF.
+//! - Does not normalise mixed line endings: if any `\r\n` exists, bare `\n`
+//!   occurrences stay inside the returned lines.
+//! - Empty text yields one empty line and LF.
 
-/// Analyzes text content to determine its line endings and splits it into a
-/// vector of lines.
-/// # Arguments
-/// * `TextContent` - The text content to analyze
-/// # Returns
-/// Tuple containing (`Vec<String>` of lines, String of detected EOL)
-/// # Behavior
-/// - Detects CRLF ("\r\n") or LF ("\n") line endings
-/// - Splits text into lines vector using detected EOL
-/// - Returns LF as default if text doesn't contain CRLF
+/// Splits `<TextContent>` into lines and returns them with the detected EOL.
+///
+/// EOL is `"\r\n"` when `<TextContent>` contains a CRLF sequence, otherwise
+/// `"\n"`.
 pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 	let detected_eol = if TextContent.contains("\r\n") {
 		dev_log!(

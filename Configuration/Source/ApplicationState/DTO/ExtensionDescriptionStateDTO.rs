@@ -1,18 +1,16 @@
-//! # Mountain::ApplicationState::DTO::ExtensionDescriptionStateDTO
+//! # Mountain::ApplicationState::DTO::ExtensionDescriptionStateDTO: extension manifest state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Deserialized `package.json` of an extension (camelCase, PascalCase Rust
-//! fields): `Identifier`, `Name`, `Version`, `Publisher`, `Engines`, entry
-//! points, `IsBuiltin`, `ExtensionLocation`, `ActivationEvents`, `Contributes`,
-//! discovery metadata (`Categories`, `DisplayName`, `Keywords`, `Repository`,
-//! `Icon`, `AiKey`, `ExtensionKind`, `Capabilities`, dependency lists) with
-//! `Validate` and `CreateMinimal`.
+//! - `Validate() -> Result<(), String>`: checks name, version, publisher and activation-event limits.
+//! - `CreateMinimal(<Identifier>, <Name>, <Version>, <Publisher>) -> Result<ExtensionDescriptionStateDTO, String>`: builds a placeholder with `Engines` `{ "vscode": "*" }` and validates it.
+//! - `MUST` deserialise camelCase package.json fields into PascalCase Rust fields, defaulting missing `Identifier`, `ExtensionLocation` and `IsBuiltin` to zero values.
+//! - `MUST` serialise `Name`, `Version` and `Publisher` even when empty because the renderer reads them unconditionally.
+//! - Refuses a name over 128 bytes, version or publisher over 64 bytes, and more than 100 activation events (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Name >128 bytes, version/publisher >64 bytes or >100 activation events:
-//!   error strings.
+//! - `Validate` does not check identifier shape, URI syntax or contribution contents.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -29,14 +27,14 @@ const MaxPublisherLength:usize = 64;
 /// Maximum number of activation events
 const MaxActivationEvents:usize = 100;
 
-/// the deserialized content of an extension's `package.json` file,
-/// augmented with location information and other metadata.
-/// stored in `ApplicationState` to provide the extension host with the
-/// list of available extensions and their capabilities.
-/// VS Code extensions use camelCase in package.json. Serde renames from
-/// PascalCase Rust fields to camelCase JSON automatically. Fields that
-/// don't exist in package.json (Identifier, ExtensionLocation, IsBuiltin)
-/// default to their zero values on deserialization.
+/// The deserialised content of an extension's `package.json`, augmented with
+/// location information and discovery metadata.
+///
+/// Stored in `ApplicationState` to provide the extension host with the list of
+/// available extensions and their capabilities. VS Code extensions use camelCase
+/// in package.json; serde renames from PascalCase Rust fields to camelCase JSON
+/// automatically. Fields absent from package.json (`Identifier`,
+/// `ExtensionLocation`, `IsBuiltin`) default to their zero values.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct ExtensionDescriptionStateDTO {
@@ -119,7 +117,7 @@ pub struct ExtensionDescriptionStateDTO {
 	/// VS Code category tags ("Themes", "Programming Languages",
 	/// "Snippets", "Language Packs", "Debuggers", "Formatters",
 	/// "Keymaps", "SCM Providers", "Testing", "Education", "Other").
-	/// Atom TH1: Wind's Extensions sidebar filters `@builtin category:themes`
+	/// Wind's Extensions sidebar filters `@builtin category:themes`
 	/// against this array. Without the field the filter never matches -
 	/// user reported theme extensions absent on @builtin search despite
 	/// being on disk. Scanner-passthrough surfaces the raw package.json
@@ -130,9 +128,8 @@ pub struct ExtensionDescriptionStateDTO {
 
 	/// Human-readable display name, usually a VS Code NLS placeholder like
 	/// `%displayName%` that the scanner resolves against `package.nls.json`.
-	/// Atom TH1: sidebar row rendering falls back to `name` when this is
-	/// absent; having the real value populates tooltips and the
-	/// details editor.
+	/// The sidebar row rendering falls back to `name` when this is absent;
+	/// having the real value populates tooltips and the details editor.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub DisplayName:Option<String>,
 
@@ -209,8 +206,11 @@ pub struct ExtensionDescriptionStateDTO {
 
 impl ExtensionDescriptionStateDTO {
 	/// Validates the extension description data.
-	/// # Returns
-	/// Result indicating success or validation error with reason
+	///
+	/// # Errors
+	///
+	/// Returns an error when the name exceeds 128 bytes, the version or
+	/// publisher exceeds 64 bytes, or more than 100 activation events are set.
 	pub fn Validate(&self) -> Result<(), String> {
 		// Validate Name length
 		if self.Name.len() > MaxExtensionNameLength {
@@ -254,13 +254,11 @@ impl ExtensionDescriptionStateDTO {
 	}
 
 	/// Creates a minimal extension description for testing or placeholder use.
-	/// # Arguments
-	/// * `Identifier` - Extension identifier value
-	/// * `Name` - Extension name
-	/// * `Version` - Extension version
-	/// * `Publisher` - Publisher name
-	/// # Returns
-	/// A new ExtensionDescriptionStateDTO with minimal required fields
+	///
+	/// # Errors
+	///
+	/// Returns the validation error from `Validate` when the supplied fields
+	/// exceed their caps.
 	pub fn CreateMinimal(
 		Identifier:Value,
 

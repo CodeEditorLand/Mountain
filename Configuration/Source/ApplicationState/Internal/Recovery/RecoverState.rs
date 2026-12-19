@@ -1,25 +1,21 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState: recovery primitives
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Composable primitives the recovery flow uses to clean corrupted state
-//! without taking the runtime down: `ValidateAndCleanState::Fn` (predicate map
-//! filter with warn-on-removal), `SafeStateOperationWithTimeout::Fn` (off-
-//! thread blocking op with hard timeout) and `RecoverStateWithBackoff::Fn`
-//! (async retry, 100 ms doubled per failure). Zero callers as of 2026-05-02.
+//! - `MUST` declare `RecoverStateWithBackoff`, `SafeStateOperationWithTimeout`
+//!   and `ValidateAndCleanState`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   primitive.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own each primitive.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
-/// Recoverstatewithbackoff module.
+/// Async retry of a recovery operation with exponential backoff.
 pub mod RecoverStateWithBackoff;
 
-/// Safestateoperationwithtimeout module.
+/// Blocking state operation run off-thread with a hard timeout.
 pub mod SafeStateOperationWithTimeout;
 
-/// Validateandcleanstate module.
+/// Filters a state map in place by a validator predicate.
 pub mod ValidateAndCleanState;

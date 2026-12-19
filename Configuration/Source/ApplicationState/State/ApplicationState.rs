@@ -1,16 +1,22 @@
-//! # Mountain::ApplicationState::State::ApplicationState
+//! # Mountain::ApplicationState::State::ApplicationState: aggregated application state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Central aggregated state container (`Workspace`, `Configuration`,
-//! `Extension`, `Feature`, `UI`, `TestProviderState` and the global/workspace
-//! memento paths) with handle allocators and `GetWorkSpaceIdentifier` (hashes
-//! the configuration path or first folder URI, or `"NO_WORKSPACE"`).
+//! - `ApplicationState`: container holding workspace, configuration, extension,
+//!   feature and UI state, test provider state and global/workspace memento
+//!   paths.
+//! - `GetWorkSpaceIdentifier() -> Result<String, Common::Enum>`: hashes the
+//!   configuration path or first workspace folder URI to a 16-hex-digit id,
+//!   or returns `"NO_WORKSPACE"` when neither exists.
+//! - `GetNextProviderHandle`/`GetNextTerminalIdentifier`/
+//!   `GetNextSourceControlManagementProviderHandle`: delegate to the
+//!   extension or feature state.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a workspace-less instance yields the fixed sentinel
-//!   identifier.
+//! - Does not persist state; `MementoLoader` and `MementoSaver` own disk I/O.
+//! - `GetWorkSpaceIdentifier` uses `DefaultHasher`, so the digest is not
+//!   cryptographic and is not guaranteed across Rust versions.
 
 use std::sync::Arc;
 
@@ -55,9 +61,10 @@ pub struct ApplicationState {
 	/// Test provider state.
 	pub TestProviderState:Arc<RwLock<TestProviderState>>,
 
-	/// Memento storage paths.
+	/// Global memento storage path.
 	pub GlobalMementoPath:Arc<Mutex<std::path::PathBuf>>,
 
+	/// Optional workspace memento storage path.
 	pub WorkSpaceMementoPath:Arc<Mutex<Option<std::path::PathBuf>>>,
 }
 

@@ -1,15 +1,16 @@
-//! # Mountain::ApplicationState::DTO::RPCRangeDTO
+//! # Mountain::ApplicationState::DTO::RPCRangeDTO: line/column range
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Line/column-based range DTO (camelCase: `StartLineNumber`, `StartColumn`,
-//! `EndLineNumber`, `EndColumn`) with `New` validation, `IsEmpty`, `Position`
-//! and `LineRange` constructors.
+//! - `New(<StartLineNumber>, <StartColumn>, <EndLineNumber>, <EndColumn>) -> Result<RPCRangeDTO, String>`: validates and builds a 0-based range.
+//! - `IsEmpty() -> bool`: true when start equals end.
+//! - `Position(<LineNumber>, <Column>) -> Result<RPCRangeDTO, String>` and `LineRange(<LineNumber>, <StartColumn>, <EndColumn>) -> Result<RPCRangeDTO, String>`: build empty-point and single-line ranges through `New`.
+//! - `MUST` deserialise camelCase `startLineNumber`, `startColumn`, `endLineNumber` and `endColumn`.
+//! - Refuses line or column values over 1,000,000, a start line after the end line, and a start column after the end column on one line (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Lines or columns over 1,000,000, start line after end line, or start
-//!   column after end column on one line: error strings.
+//! - Deserialise-only: the type does not implement `Serialize`.
 
 use serde::Deserialize;
 
@@ -19,8 +20,8 @@ const MaxLineNumber:usize = 1_000_000;
 /// Maximum column number to prevent invalid ranges
 const MaxColumnNumber:usize = 1_000_000;
 
-/// a line and column-based range in a text document.
-/// Compatible with VS Code LSP position/range definitions.
+/// A line and column-based range in a text document, compatible with VS Code
+/// LSP position/range definitions.
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct RPCRangeDTO {
@@ -38,14 +39,13 @@ pub struct RPCRangeDTO {
 }
 
 impl RPCRangeDTO {
-	/// Creates a new RPCRangeDTO with validation.
-	/// # Arguments
-	/// * `StartLineNumber` - Start line (0-based)
-	/// * `StartColumn` - Start column (0-based)
-	/// * `EndLineNumber` - End line (0-based)
-	/// * `EndColumn` - End column (0-based)
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `RPCRangeDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when a line or column exceeds 1,000,000, the start
+	/// line is after the end line, or the start column is after the end column
+	/// on one line.
 	pub fn New(
 		StartLineNumber:usize,
 
@@ -94,23 +94,22 @@ impl RPCRangeDTO {
 			&& self.StartColumn == self.EndColumn
 	}
 
-	/// Creates a range for inserting/replacing text at a specific position.
-	/// # Arguments
-	/// * `LineNumber` - Line number (0-based)
-	/// * `Column` - Column number (0-based)
-	/// # Returns
-	/// New RPCRangeDTO for position-based operations
+	/// Creates an empty range at a specific position.
+	///
+	/// # Errors
+	///
+	/// Returns the validation error from `New` when the line or column exceeds
+	/// 1,000,000.
 	pub fn Position(LineNumber:usize, Column:usize) -> Result<Self, String> {
 		Self::New(LineNumber, Column, LineNumber, Column)
 	}
 
-	/// Creates a range for a single line.
-	/// # Arguments
-	/// * `LineNumber` - Line number (0-based)
-	/// * `StartColumn` - Start column
-	/// * `EndColumn` - End column
-	/// # Returns
-	/// New RPCRangeDTO for single-line range
+	/// Creates a range covering part of a single line.
+	///
+	/// # Errors
+	///
+	/// Returns the validation error from `New` when the line or a column
+	/// exceeds 1,000,000, or when the start column is after the end column.
 	pub fn LineRange(
 		LineNumber:usize,
 

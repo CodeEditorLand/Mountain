@@ -1,35 +1,20 @@
 //! # Build: Mountain's build script
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs before the crate compiles. It emits the editor model from the `Editor`
-//! plan in `Knowledge.redb`, generates the Vine proto bindings, propagates
-//! build-time sentinels - profile, PostHog, tier gating - into the environment,
-//! writes the tier defaults and tier features, ensures the extension manifest
-//! exists, and finishes by handing the Tauri configuration to
-//! `tauri_build::build()`.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: runs the ordered build pipeline and emits the generated tables into `Configuration/Source/Generated/`.
+//! - `Generated() -> PathBuf`: returns `Configuration/Source/Generated`, the source-tree directory the generated tables are written to.
+//! - `Out(<File>, <Text>) -> Result<(), Box<dyn std::error::Error>>`: writes one generated file into `Generated()` only when its bytes change.
+//! - `MUST` declare every build input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`) so a changed input re-runs the script.
+//! - `MUST` ensure `extensions.manifest.json` exists before `tauri_build::build()` validates resource paths.
+//! - Refuses an undeclared tier feature: `Connective::Environment::Emit_Tiers` receives the feature set declared in `Cargo.toml` (mechanism: `Declared_Features`).
 //!
-//! The emitters live in focused modules beside this file: `Build/Model.rs`
-//! (editor model, track model, protocol authority, notice), `Build/Registry.rs`
-//! (commands, routes, terminals), `Build/Cfg.rs` (cfg flags),
-//! `Build/Environment.rs` (env prewarm) and `Build/Tauri.rs` (Tauri config and
-//! extension manifest). This file is the ordered pipeline that calls them.
+//! ## Limits
 //!
-//! The generated tables are written to `Configuration/Source/Generated/` (the
-//! source tree, beside the `include!` sites), not to Cargo's `OUT_DIR`.
+//! - Does not write into Cargo's `OUT_DIR`; generated files live beside the `include!` sites.
+//! - Skips `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or `tauri_build::is_dev()` holds, so resource paths are not validated then.
 //!
-//! ## What it refuses
-//!
-//! - A stale rebuild: every input is declared with `rerun-if-changed` -
-//!   `Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5` and
-//!   `Proto/Vine.proto` - so a change to any of them re-runs the script instead
-//!   of leaving old generated output in place.
-//! - A missing manifest at build time: the extension manifest is ensured to
-//!   exist before `tauri_build::build()` is reached.
-//! - An undeclared tier feature: emission is gated on the features this crate
-//!   declares in `Cargo.toml` (`Connective::Environment::Emit_Tier_Features`),
-//!   so a feature name outside the declared set is not written into the
-//!   environment.
+//! Crate root: declares the `Template`, `Cfg`, `Environment`, `Model`, `Registry` and `Tauri` modules and owns `Generated`, `Out` and `main`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -93,12 +78,23 @@ pub(crate) fn Generated() -> std::path::PathBuf {
 	std::path::Path::new("Configuration/Source/Generated").to_path_buf()
 }
 
+/// Writes one generated file into `Generated()` when its bytes differ.
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be written.
 fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 	Store::Emit::Out_At(&Generated(), File, Text)
 		.map(|_| ())
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })
 }
 
+/// Runs the ordered build pipeline.
+///
+/// # Errors
+///
+/// Returns an error when any emitter, directive emission or manifest check
+/// fails.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
 		let Mountain = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

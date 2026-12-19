@@ -1,15 +1,19 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk: best-effort memento load
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Best-effort synchronous memento loader for `ApplicationState::default()`:
-//! missing file returns an empty map, parse failures write a `.backup` via
-//! `AttemptMementoRecovery`, read failures create the parent directory and
-//! initialisation always succeeds.
+//! - `Fn(<StorageFilePath>) -> HashMap<String, Value>`: reads and parses the
+//!   JSON file; returns an empty map when the file is missing, unreadable or
+//!   unparseable.
+//! - `MUST` write a `.json.backup` via `AttemptMementoRecovery::Fn` on a parse
+//!   failure and create the parent directory on a read failure.
+//! - Refuses nothing: every failure is logged and yields an empty map
+//!   (mechanism: infallible return type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: failures are logged and yield an empty map.
+//! - Does not retry the read after creating the missing parent directory.
+//! - Error details exist only in the `storage` log.
 
 use std::{collections::HashMap, fs, path::Path};
 
@@ -20,7 +24,8 @@ use crate::{
 	dev_log,
 };
 
-/// Public entry point for this module.
+/// Loads the memento JSON map from `<StorageFilePath>`, returning an empty map
+/// on any failure.
 pub fn Fn(StorageFilePath:&Path) -> HashMap<String, Value> {
 	if !StorageFilePath.exists() {
 		dev_log!(

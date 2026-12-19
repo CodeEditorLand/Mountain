@@ -1,17 +1,19 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadMementoWithRecovery
+//! # Mountain::ApplicationState::Internal::Persistence::MementoLoader::LoadMementoWithRecovery: fallible memento load
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Result-typed memento loader: returns `Ok(empty)` for missing files,
-//! `Err(FileSystemIO)` for read failures and `Err(SerializationError)` for
-//! parse failures (with a timestamped corruption backup written as a side
-//! effect), used during recovery flows where the caller must know loading
-//! failed.
+//! - `Fn(<StorageFilePath>) -> Result<HashMap<String, Value>, Common::Enum>`:
+//!   missing file yields `Ok` with an empty map.
+//! - Refuses a read failure as `FileSystemIO` and a parse failure as
+//!   `SerializationError`, each carrying the path and description (mechanism:
+//!   `Result`).
+//! - `MUST` write a timestamped corruption backup via
+//!   `CreateCorruptedBackup::Fn` before returning a parse error.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Read and parse failures: explicit errors carrying the path and
-//!   description.
+//! - Does not create missing parent directories or retry.
+//! - Writes a corruption backup only for parse failures, not read failures.
 
 use std::{collections::HashMap, fs, path::Path};
 
@@ -23,7 +25,8 @@ use crate::{
 	dev_log,
 };
 
-/// Public entry point for this module.
+/// Loads the memento JSON map from `<StorageFilePath>`, returning an error on
+/// read or parse failure.
 pub fn Fn(
 	StorageFilePath:&Path,
 ) -> Result<HashMap<String, Value>, Common::Enum> {

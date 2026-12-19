@@ -1,14 +1,19 @@
-//! # Mountain::ApplicationState::DTO::WindowStateDTO
+//! # Mountain::ApplicationState::DTO::WindowStateDTO: main-window state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serializable main-window state (`IsFocused`, `IsFullScreen`, `ZoomLevel`,
-//! camelCase on the wire) with zoom validation in −20.0…20.0, step helpers
-//! `ZoomIn`/`ZoomOut`, `ResetZoom` and `GetZoomPercent` (`100 + zoom × 10`).
+//! - `New(<IsFocused>, <IsFullScreen>, <ZoomLevel>) -> Result<WindowStateDTO, String>`: constructs window state with a validated zoom level.
+//! - `SetZoomLevel`, `ZoomIn`, `ZoomOut`, `ResetZoom`: change zoom, refusing values outside -20.0..20.0.
+//! - `GetZoomPercent() -> f64`: returns `100.0 + ZoomLevel * 10.0`.
+//! - `MUST` serialise camelCase fields and default a missing `ZoomLevel` to 0.0.
+//! - Refuses a zoom level below -20.0 or above 20.0 (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A zoom level outside −20.0…20.0: `"Zoom level must be between …"`.
+//! - `ZoomIn` and `ZoomOut` are plain addition/subtraction; a negative `Step` reverses the direction.
+//!
+//! Implementation detail: `DefaultZoomLevel` supplies the serde default for `ZoomLevel`.
+
 use serde::{Deserialize, Serialize};
 
 /// Minimum allowed zoom level
@@ -33,19 +38,17 @@ pub struct WindowStateDTO {
 	#[serde(default)]
 	pub IsFullScreen:bool,
 
-	/// Zoom level for content scaling (typically -10 to 10)
+	/// Zoom level for content scaling (validated range -20.0 to 20.0)
 	#[serde(default = "DefaultZoomLevel")]
 	pub ZoomLevel:f64,
 }
 
 impl WindowStateDTO {
-	/// Creates a new WindowStateDTO with validation.
-	/// # Arguments
-	/// * `IsFocused` - Focus state
-	/// * `IsFullScreen` - Fullscreen state
-	/// * `ZoomLevel` - Zoom level
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `WindowStateDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ZoomLevel` is outside -20.0 to 20.0.
 	pub fn New(
 		IsFocused:bool,
 
@@ -65,10 +68,10 @@ impl WindowStateDTO {
 	}
 
 	/// Sets the zoom level with validation.
-	/// # Arguments
-	/// * `ZoomLevel` - New zoom level
-	/// # Returns
-	/// Result indicating success or error if out of range
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ZoomLevel` is outside -20.0 to 20.0.
 	pub fn SetZoomLevel(&mut self, ZoomLevel:f64) -> Result<(), String> {
 		if ZoomLevel < MinZoomLevel || ZoomLevel > MaxZoomLevel {
 			return Err(format!(
@@ -83,10 +86,10 @@ impl WindowStateDTO {
 	}
 
 	/// Increases the zoom level by a step.
-	/// # Arguments
-	/// * `Step` - Zoom increment amount
-	/// # Returns
-	/// Result indicating success or error if would exceed range
+	///
+	/// # Errors
+	///
+	/// Returns an error when the resulting zoom level is outside -20.0 to 20.0.
 	pub fn ZoomIn(&mut self, Step:f64) -> Result<(), String> {
 		let NewZoom = self.ZoomLevel + Step;
 
@@ -94,10 +97,10 @@ impl WindowStateDTO {
 	}
 
 	/// Decreases the zoom level by a step.
-	/// # Arguments
-	/// * `Step` - Zoom decrement amount
-	/// # Returns
-	/// Result indicating success or error if would exceed range
+	///
+	/// # Errors
+	///
+	/// Returns an error when the resulting zoom level is outside -20.0 to 20.0.
 	pub fn ZoomOut(&mut self, Step:f64) -> Result<(), String> {
 		let NewZoom = self.ZoomLevel - Step;
 
@@ -112,4 +115,5 @@ impl WindowStateDTO {
 	pub fn GetZoomPercent(&self) -> f64 { 100.0 + (self.ZoomLevel * 10.0) }
 }
 
+/// Default zoom level used when `ZoomLevel` is absent from serialized input.
 fn DefaultZoomLevel() -> f64 { DefaultZoom }

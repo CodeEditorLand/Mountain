@@ -1,17 +1,14 @@
-//! # Mountain::ApplicationState::Internal::Persistence: memento storage
+//! # Mountain::ApplicationState::Internal::Persistence: memento storage modules
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Memento loading and saving for state persistence and crash recovery: JSON
-//! state files written and read with error handling; it declares
-//! `MementoLoader` and `MementoSaver` and holds no definition of its own.
+//! - `MUST` declare `MementoLoader` (loading with recovery) and `MementoSaver` (saving to disk).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own file
-//!   I/O.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the child modules own file I/O.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Memento loading with recovery and initial-load logic.
 pub mod MementoLoader;

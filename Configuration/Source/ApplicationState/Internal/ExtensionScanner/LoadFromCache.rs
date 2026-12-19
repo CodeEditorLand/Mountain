@@ -1,18 +1,18 @@
-//! # Mountain::ApplicationState::Internal::ExtensionScanner::LoadFromCache
+//! # Mountain::ApplicationState::Internal::ExtensionScanner::LoadFromCache: extension manifest cache loader
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Loads the pre-baked extension manifest cache (`extensions.manifest.json`,
-//! version 1) from beside the binary or `../Resources/`, hydrating
-//! `ExtensionDescriptionStateDTO`s in one read; bundled caches skip the
-//! staleness check (dev limit 24 h) and built-ins are detected by an
-//! `extensions` parent directory.
+//! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, Common::Enum>`: loads `extensions.manifest.json` from `BinaryDir` or `BinaryDir/../Resources` and hydrates the DTOs into a map keyed by extension id.
+//! - `MUST` skip the 24-hour staleness check for bundled caches and resolve built-in paths under `ScanPaths`.
+//! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty cache as `Ok(None)` so the caller falls back to the live scan (mechanism: `Result` / `match`).
+//! - Refuses a failed freshness stat with `Err(Common::Enum::Unknown)` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing, stale, unreadable, unparseable, wrong-version or empty caches:
-//!   `Ok(None)` so the caller falls back to the live scan; only a stat error
-//!   surfaces `Unknown`.
+//! - Only version 1 of the cache format is accepted.
+//! - Built-in detection also treats any path whose parent directory is named `extensions` as built-in.
+//!
+//! Implementation detail: `CachedEntry` and `CacheBlob` are private serde schemas used only by `Fn`.
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
@@ -28,8 +28,10 @@ use crate::{
 /// One entry in the pre-baked cache file.
 #[derive(Debug, Deserialize)]
 struct CachedEntry {
+	/// Extension identifier used as the map key.
 	id:String,
 
+	/// Recorded extension path; built-ins are resolved under `ScanPaths`.
 	path:String,
 
 	/// True when the entry came from the placed built-in tree; its `path` is
@@ -37,16 +39,20 @@ struct CachedEntry {
 	#[serde(default)]
 	builtin:bool,
 
+	/// Raw `package.json` manifest value.
 	manifest:Value,
 }
 
 /// Top-level cache blob.
 #[derive(Debug, Deserialize)]
 struct CacheBlob {
+	/// Cache format version; only `1` is accepted.
 	version:u32,
 
+	/// Number of entries recorded when the cache was written.
 	count:u32,
 
+	/// Cached extension entries.
 	extensions:Vec<CachedEntry>,
 }
 
@@ -55,15 +61,18 @@ struct CacheBlob {
 /// regenerates the cache, so 10 min was too tight for normal dev workflows.
 const MaxCacheAge:Duration = Duration::from_secs(86_400);
 
-/// Try to load extension descriptors from the pre-baked manifest cache.
-/// Probes two locations in order:
-///   1. `BinaryDir/extensions.manifest.json` - dev binary next to repo cache
-///   2. `BinaryDir/../Resources/extensions.manifest.json` - .app bundle path
-///      (tauri.conf.json copies Sky/Target/extensions.manifest.json there)
-/// Bundled caches skip the stale check: they were written at build time and
-/// are always consistent with the extensions packed into the same .app.
-/// Returns `Ok(Some(map))` on a cache hit, `Ok(None)` when the cache is
-/// missing/stale/incompatible, and `Err(_)` only on unexpected I/O errors.
+/// Tries to load extension descriptors from the pre-baked manifest cache.
+///
+/// Probes `BinaryDir/extensions.manifest.json` (dev binary next to the repo
+/// cache) and then `BinaryDir/../Resources/extensions.manifest.json` (the
+/// `.app` bundle path). Bundled caches skip the staleness check because they
+/// were written at build time with the packed extensions.
+///
+/// # Errors
+///
+/// Returns `Err(Common::Enum::Unknown)` when the freshness stat of a non-bundled
+/// cache fails. A missing, stale, unreadable, unparseable, wrong-version or
+/// empty cache returns `Ok(None)` instead.
 pub async fn Fn(
 	BinaryDir:&PathBuf,
 
@@ -152,9 +161,9 @@ pub async fn Fn(
 		return Ok(None);
 	}
 
-	// An empty extension list means the cache was written as a stub (e.g.
-	// by build.rs before a real BakeExtensionManifest run). Treat it as a
-	// cache miss so the live scan produces the actual extension list.
+	// An empty extension list means the cache was written as a stub before a
+	// real manifest bake. Treat it as a cache miss so the live scan produces
+	// the actual extension list.
 	if Blob.extensions.is_empty() {
 		dev_log!(
 			"extensions",
@@ -263,12 +272,12 @@ pub async fn Fn(
 				|> Clone
 				|> Or(serde_json::json!({}))),
 
-			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
-			// the {scheme, authority, path, ...} URIComponents shape.
 			ExtensionDependencies:arr("extensionDependencies"),
 
 			ExtensionKind:M!(Manifest |> Key("extensionKind") |> Clone),
 
+			// file:// URI string - Normalize.rs parses it via FromURL::Fn into
+			// the {scheme, authority, path, ...} URIComponents shape.
 			ExtensionLocation:Value::String(format!("file://{}", Path)),
 
 			ExtensionPack:arr("extensionPack"),

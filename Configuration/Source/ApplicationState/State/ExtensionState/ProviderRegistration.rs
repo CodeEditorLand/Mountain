@@ -1,15 +1,20 @@
-//! # Mountain::ApplicationState::State::ExtensionState::ProviderRegistration
+//! # Mountain::ApplicationState::State::ExtensionState::ProviderRegistration: language provider registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Language provider registration state: a `BBTreeMap` of
-//! `ProviderRegistrationDTO` keyed by handle with `GetProviders`,
-//! `GetProvider`, `RegisterProvider` (logs on `provider-register`),
-//! `UnregisterProvider` and `GetProvidersForLanguage` (selector match).
+//! - `Registration`: holds language providers in a `BBTreeMap<u64, ...>` keyed
+//!   by handle.
+//! - `GetProviders() -> HashMap<u32, ProviderRegistrationDTO>`: returns all
+//!   providers keyed by their `u32` handle.
+//! - `RegisterProvider(<handle>, <provider>)`: inserts or replaces the provider
+//!   and logs under the `provider-register` tag.
+//! - `GetProvidersForLanguage(<language>) -> Vec<ProviderRegistrationDTO>`:
+//!   returns providers whose selector language list contains `<language>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing handle yields `None`.
+//! - A missing handle yields `None`; unregistering an absent handle is a no-op.
+//! - `GetProvidersForLanguage` ignores the document URI selector argument.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -66,12 +71,8 @@ impl Registration {
 	) {
 		let _ = self.LanguageProviders.insert(u64::from(handle), provider);
 
-		// Duplicate of the `provider-register` log line emitted by
-		// `MountainVinegRPCService`'s OR match - both fire per
-		// provider registration. Route this one to
-		// `provider-register` too (now short-muted) so the
-		// `extensions` tag stays signal-only (scan start/end,
-		// classification changes, install events).
+		// Log under `provider-register` rather than `extensions` so the
+		// `extensions` tag stays signal-only.
 		dev_log!(
 			"provider-register",
 			"[ProviderRegistration] Provider registered with handle: {}",

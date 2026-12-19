@@ -1,15 +1,23 @@
-//! # Mountain::ApplicationState::State::FeatureState::Markers
+//! # Mountain::ApplicationState::State::FeatureState::Markers: custom document, status bar and SCM state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Marker-related state: `BBTreeMap`s for custom documents, status bar items,
-//! SCM providers, groups and resources, plus atomic `AtomicU32` counters for
-//! the next SCM provider handle (starts at 1) and the active provider (0 =
-//! none), with get/add/remove helpers.
+//! - `MarkerState`: holds custom documents and status bar items keyed by id,
+//!   SCM providers, groups and resources keyed by handle, and two `AtomicU32`
+//!   counters for the next SCM provider handle (starts at 1) and the active
+//!   provider (0 = none).
+//! - `GetNextSourceControlManagementProviderHandle() -> u32`: returns the
+//!   current counter and increments it.
+//! - `GetCustomDocuments`/`AddOrUpdateCustomDocument`/`RemoveCustomDocument`:
+//!   read, upsert and remove custom documents.
+//! - `GetStatusBarItems`/`AddOrUpdateStatusBarItem`/`RemoveStatusBarItem`:
+//!   read, upsert and remove status bar items.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a missing id yields `None`.
+//! - Does not expose helpers for the SCM maps in this file; callers access the
+//!   fields directly.
+//! - Removing an absent id is a no-op.
 
 use std::{
 	collections::HashMap,

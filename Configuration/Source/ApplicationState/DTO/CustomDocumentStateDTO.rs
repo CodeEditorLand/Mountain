@@ -1,15 +1,16 @@
-//! # Mountain::ApplicationState::DTO::CustomDocumentStateDTO
+//! # Mountain::ApplicationState::DTO::CustomDocumentStateDTO: custom editor document state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Custom editor document state (camelCase: `URI`, `ViewType`,
-//! `SideCarIdentifier`, `IsEditable`, optional `BackupIdentifier`, `Edits` map)
-//! with `New` (ViewType ≤256 bytes, sidecar id ≤128 bytes, non-empty URI),
-//! `AddEdit` (max 1000), `ClearEdits` and `GetEditCount`.
+//! - `New(<URI>, <ViewType>, <SideCarIdentifier>, <IsEditable>) -> Result<CustomDocumentStateDTO, String>`: constructs a DTO with `BackupIdentifier` unset and an empty `Edits` map.
+//! - `AddEdit(<EditID>, <EditData>) -> Result<(), String>`: inserts an edit while fewer than 1,000 entries are stored.
+//! - `ClearEdits()` and `GetEditCount() -> usize`: clear and report the edit map.
+//! - `MUST` serialise camelCase fields (`URI` as `uri`, `ViewType`, `SideCarIdentifier`, `IsEditable`, optional `BackupIdentifier`, `Edits`).
+//! - Refuses `ViewType` over 256 bytes, `SideCarIdentifier` over 128 bytes, an empty `URI`, and an edit when `Edits` already holds 1,000 entries (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Overlong identifiers, empty URI or edits past 1000: error strings.
+//! - `AddEdit` does not validate the edit payload or key; it only enforces the map entry count.
 
 use std::collections::HashMap;
 
@@ -26,9 +27,8 @@ const MaxSidecarIdentifierLength:usize = 128;
 /// Maximum number of edits to track per document
 const MaxEditsPerDocument:usize = 1000;
 
-/// A struct that holds the state for a document being handled by a custom
-/// editor. This is stored in `ApplicationState` to track the lifecycle of
-/// custom documents.
+/// Holds the state for a document handled by a custom editor, tracked in
+/// `ApplicationState`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct CustomDocumentStateDTO {
@@ -59,14 +59,12 @@ pub struct CustomDocumentStateDTO {
 }
 
 impl CustomDocumentStateDTO {
-	/// Creates a new CustomDocumentStateDTO with validation.
-	/// # Arguments
-	/// * `URI` - The document resource URI
-	/// * `ViewType` - The custom editor type identifier
-	/// * `SideCarIdentifier` - The sidecar process identifier
-	/// * `IsEditable` - Whether the document is user-editable
-	/// # Returns
-	/// Result containing the DTO or an error if validation fails
+	/// Creates a new `CustomDocumentStateDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ViewType` exceeds 256 bytes, `SideCarIdentifier`
+	/// exceeds 128 bytes, or `URI` is empty.
 	pub fn New(
 		URI:Url,
 
@@ -108,11 +106,10 @@ impl CustomDocumentStateDTO {
 	}
 
 	/// Adds an edit entry to the edits map with bounds checking.
-	/// # Arguments
-	/// * `EditID` - The edit identifier
-	/// * `EditData` - The edit data
-	/// # Returns
-	/// Result indicating success or failure if map is full
+	///
+	/// # Errors
+	///
+	/// Returns an error when the map already holds 1,000 entries.
 	pub fn AddEdit(
 		&mut self,
 
@@ -143,6 +140,7 @@ impl CustomDocumentStateDTO {
 mod Test {
 	use super::*;
 
+	/// Creating a DTO with a valid URI and short view type succeeds.
 	#[test]
 	fn test_creation_success() {
 		let URI = Url::parse("file:///test/document.md").unwrap();
@@ -159,6 +157,7 @@ mod Test {
 		assert_eq!(dto.unwrap().ViewType, "markdown.editor");
 	}
 
+	/// A view type longer than 256 bytes is refused.
 	#[test]
 	fn test_invalid_view_type_length() {
 		let URI = Url::parse("file:///test/document.md").unwrap();

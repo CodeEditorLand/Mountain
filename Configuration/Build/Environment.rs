@@ -1,19 +1,24 @@
 //! # Build/Environment: environment prewarm
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits the resolved `.env.Land*` rows as build directives and writes the
-//! generated `Environment.rs` into `Generated/Environment.rs`.
+//! - `PrewarmEnvironment(<Directives>, <Environment>, <Discovered>) -> Result<(), Box<dyn std::error::Error>>`: emits the resolved `.env.Land*` rows as build directives and writes `Generated/Environment.rs`.
+//! - `MUST` set and watch every prewarmed row so a resolved-environment change re-runs the build script.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent prewarm: every row is both set and watched, so a change to the
-//!   resolved environment re-runs the build script.
+//! - Does not resolve the environment; the caller supplies the resolved map and discovered keys.
 
 use std::collections::BTreeSet;
 
 use super::*;
 
+/// Emits the resolved environment rows as build directives and writes
+/// `Generated/Environment.rs`.
+///
+/// # Errors
+///
+/// Returns an error when the generated file cannot be written.
 pub(super) fn PrewarmEnvironment(
 	Directives:&mut Build,
 

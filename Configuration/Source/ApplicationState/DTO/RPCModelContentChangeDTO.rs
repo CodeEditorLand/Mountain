@@ -1,22 +1,24 @@
-//! # Mountain::ApplicationState::DTO::RPCModelContentChangeDTO
+//! # Mountain::ApplicationState::DTO::RPCModelContentChangeDTO: one text-document change
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Data transfer object for a single text-document change (`Range`, `Text`),
-//! camelCase-serialised for the LSP RPC protocol, with `New`, `IsDeletion`,
-//! `IsInsertion` and `IsReplacement` helpers.
+//! - `New(<Range>, <Text>) -> Result<RPCModelContentChangeDTO, String>`: constructs a change; `Text` may be empty for a deletion.
+//! - `IsDeletion() -> bool`: true when `Text` is empty.
+//! - `IsInsertion() -> bool`: true when `Range` is empty and `Text` is non-empty.
+//! - `IsReplacement() -> bool`: true when `Range` is non-empty and `Text` is non-empty.
+//! - `MUST` deserialise camelCase `range` and `text` fields.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Deserialise-only: the type does not implement `Serialize`.
+//! - `New` never returns `Err`; its `Result` return is retained for callers.
 
 use serde::Deserialize;
 
 use super::RPCRangeDTO::RPCRangeDTO;
 
-/// a single text change operation, including the range to be
-/// replaced and the new text to insert. This is part of a collection sent when
-/// a document is edited.
+/// A single text change operation, including the range to replace and the new
+/// text to insert; part of the collection sent when a document is edited.
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct RPCModelContentChangeDTO {
@@ -28,12 +30,12 @@ pub struct RPCModelContentChangeDTO {
 }
 
 impl RPCModelContentChangeDTO {
-	/// Creates a new RPCModelContentChangeDTO with validation.
-	/// # Arguments
-	/// * `Range` - The range to replace
-	/// * `Text` - The text to insert
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `RPCModelContentChangeDTO`; `Text` may be empty for a
+	/// deletion.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err`; the `Result` return is kept for callers.
 	pub fn New(Range:RPCRangeDTO, Text:String) -> Result<Self, String> {
 		// Text is allowed to be empty (for deletion operations)
 		Ok(Self { Range, Text })

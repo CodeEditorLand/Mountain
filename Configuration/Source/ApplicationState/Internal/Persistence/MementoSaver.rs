@@ -1,15 +1,19 @@
-//! # Mountain::ApplicationState::Internal::Persistence::MementoSaver
+//! # Mountain::ApplicationState::Internal::Persistence::MementoSaver: atomic memento save
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Saves memento state to disk: creates the parent directory, pretty-prints the
-//! map to JSON, writes `*.json.tmp` and atomically renames it over the target.
+//! - `Fn(<StorageFilePath>, <MementoData>) -> Result<(), Common::Enum>`:
+//!   creates the parent directory when missing, pretty-prints `<MementoData>`
+//!   as JSON, writes `<StorageFilePath>` with extension `json.tmp`, then
+//!   renames it over the target.
+//! - `MUST` remove the temporary file when the rename fails.
+//! - Refuses directory, serialization, write and rename failures as
+//!   `FileSystemIO` or `SerializationError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Directory, serialisation, write or rename failures:
-//!   `FileSystemIO`/`SerializationError`; the temp file is removed on rename
-//!   failure.
+//! - Does not fsync the temporary file or directory.
+//! - Error descriptions are for logs, not a stable machine-readable contract.
 
 use std::{collections::HashMap, fs, path::Path};
 
@@ -18,24 +22,19 @@ use Common::Error::Common;
 
 use crate::dev_log;
 
-/// Asynchronously saves Memento storage data to a JSON file.
-/// # Arguments
-/// * `StorageFilePath` - Path to the memento storage file
-/// * `MementoData` - The memento data to save
-/// # Returns
-/// Result indicating success or Error::Common::Enum on failure
+/// Saves `<MementoData>` to `<StorageFilePath>` as pretty JSON through a
+/// temporary file and rename.
+///
 /// # Errors
-/// Returns Error::Common::Enum for file I/O or serialization errors
-/// # Behavior
-/// - Creates parent directory if it doesn't exist
-/// - Serializes data to JSON
-/// - Writes to file atomically (creates temp file then renames)
+///
+/// Returns `Common::Enum::FileSystemIO` when the parent directory cannot be
+/// created, the temporary file cannot be written, or the rename fails; returns
+/// `Common::Enum::SerializationError` when the map cannot be serialized.
 pub async fn Fn(
 	StorageFilePath:&Path,
 
 	MementoData:&HashMap<String, Value>,
 ) -> Result<(), Common::Enum> {
-	// Ensure parent directory exists
 	match StorageFilePath.parent() {
 		Some(parent) => {
 			if !parent.exists() {
@@ -68,7 +67,6 @@ pub async fn Fn(
 		None => {},
 	}
 
-	// Serialize memento data to JSON
 	let json_content =
 		serde_json::to_string_pretty(MementoData).map_err(|e| {
 			dev_log!(
@@ -82,7 +80,6 @@ pub async fn Fn(
 			}
 		})?;
 
-	// Write to temporary file first, then rename for atomic write
 	let temp_path = StorageFilePath.with_extension("json.tmp");
 
 	fs::write(&temp_path, json_content).map_err(|e| {
@@ -100,7 +97,6 @@ pub async fn Fn(
 		}
 	})?;
 
-	// Atomic rename from temp to actual file
 	fs::rename(&temp_path, StorageFilePath).map_err(|e| {
 		dev_log!(
 			"storage",
@@ -109,7 +105,6 @@ pub async fn Fn(
 			e
 		);
 
-		// Clean up temp file if rename fails
 		let _ = fs::remove_file(&temp_path);
 
 		Common::Enum::FileSystemIO {

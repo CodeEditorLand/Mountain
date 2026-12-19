@@ -1,21 +1,33 @@
-//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::RecoverStateWithBackoff
+//! # Mountain::ApplicationState::Internal::Recovery::RecoverState::RecoverStateWithBackoff: retry with exponential backoff
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Retries a recovery `Operation` up to `MaxAttempts` times with exponential
-//! backoff (100 ms doubled per failure), yielding the runtime during each
-//! sleep.
+//! - `Fn(<Operation>, <MaxAttempts>, <OperationName>) ->
+//!   Result<T, Common::Enum>`: calls `<Operation>` up to `<MaxAttempts>` times,
+//!   sleeping 100 ms before
+//!   the second attempt and doubling the delay after each retry.
+//! - Refuses exhausted attempts with the last error verbatim (mechanism:
+//!   `Result`).
+//! - Refuses zero attempts with `Common::Enum::Unknown` naming the operation
+//!   and count (mechanism: loop exit `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Exhausted attempts: the last error verbatim; zero attempts: `Unknown`
-//!   naming the operation and count.
+//! - Does not cap the delay; it doubles until the last attempt.
+//! - `<Operation>` is synchronous and runs on the calling task; only the sleep
+//!   yields.
 
 use Common::Error::Common;
 
 use crate::dev_log;
 
-/// Public entry point for this module.
+/// Retries `<Operation>` up to `<MaxAttempts>` times with doubling 100 ms
+/// delays.
+///
+/// # Errors
+///
+/// Returns the last error from `<Operation>` when every attempt fails, or
+/// `Common::Enum::Unknown` when `<MaxAttempts>` is zero.
 pub async fn Fn<F, T>(
 	Operation:F,
 

@@ -1,15 +1,18 @@
-//! # Mountain::ApplicationState::DTO::OutputChannelStateDTO
+//! # Mountain::ApplicationState::DTO::OutputChannelStateDTO: output channel state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output channel state (camelCase: `Name`, `LanguageIdentifier`, `Buffer`,
-//! `IsVisible`) with `Create` (name and language id ≤128 bytes), `Append` under
-//! a 10 MB buffer cap, `Clear`, `GetBufferSize`, `GetFormattedBufferSize`,
-//! `SetVisibility` and `FormatBytes`.
+//! - `Create(<Name>, <LanguageIdentifier>) -> Result<OutputChannelStateDTO, String>`: creates an empty, hidden channel.
+//! - `Append(<Content>) -> Result<(), String>`: appends while the buffer stays at or below 10,000,000 bytes.
+//! - `Clear()`, `GetBufferSize() -> usize`, `GetFormattedBufferSize() -> String`, `SetVisibility(<IsVisible>)`: mutate and report channel state.
+//! - `MUST` serialise camelCase fields and omit empty or unset values.
+//! - Refuses a name or language identifier over 128 bytes and an append that would exceed 10,000,000 bytes (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Overlong name/language id or an append past 10 MB: error strings.
+//! - `FormatBytes` is a private helper; it reports powers of 1024 and has no `TB` unit.
+//!
+//! Implementation detail: `FormatBytes` is used only by `GetFormattedBufferSize`.
 
 use serde::{Deserialize, Serialize};
 
@@ -24,8 +27,8 @@ const MaxLanguageIDLength:usize = 128;
 /// accumulation.
 const MaxBufferSize:usize = 10_000_000;
 
-/// the complete state of a single output channel, including its
-/// buffered content and visibility status.
+/// The complete state of a single output channel, including its buffered
+/// content and visibility status.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct OutputChannelStateDTO {
@@ -47,11 +50,10 @@ pub struct OutputChannelStateDTO {
 
 impl OutputChannelStateDTO {
 	/// Creates a new `OutputChannelStateDTO` with validation.
-	/// # Arguments
-	/// * `Name` - Channel name
-	/// * `LanguageIdentifier` - Optional language identifier
-	/// # Returns
-	/// Result containing the DTO or validation error
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Name` or `LanguageIdentifier` exceeds 128 bytes.
 	pub fn Create(
 		Name:&str,
 
@@ -89,10 +91,10 @@ impl OutputChannelStateDTO {
 	}
 
 	/// Appends content to the buffer with size validation.
-	/// # Arguments
-	/// * `Content` - Content to append
-	/// # Returns
-	/// Result indicating success or error if buffer would exceed limit
+	///
+	/// # Errors
+	///
+	/// Returns an error when the append would exceed 10,000,000 bytes.
 	pub fn Append(&mut self, Content:&str) -> Result<(), String> {
 		let NewSize = self.Buffer.len() + Content.len();
 
@@ -120,8 +122,6 @@ impl OutputChannelStateDTO {
 	}
 
 	/// Sets the visibility status.
-	/// # Arguments
-	/// * `IsVisible` - New visibility status
 	pub fn SetVisibility(&mut self, IsVisible:bool) {
 		self.IsVisible = IsVisible;
 	}

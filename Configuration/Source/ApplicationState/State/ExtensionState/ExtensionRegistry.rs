@@ -1,15 +1,24 @@
-//! # Mountain::ApplicationState::State::ExtensionState::ExtensionRegistry
+//! # Mountain::ApplicationState::State::ExtensionState::ExtensionRegistry: command and provider-handle registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension registry state: command map (`BBTreeMap<String, CommandHandler>`),
-//! `AtomicU32` provider-handle counter (from 1, warns near overflow), scan
-//! paths and enabled proposed APIs, with command register/unregister and
-//! scan-path / proposed-API getters and setters.
+//! - `Registry`: holds the command map, the `AtomicU32` provider-handle
+//!   counter (starts at 1), extension scan paths and enabled proposed APIs.
+//! - `GetNextProviderHandle() -> u32`: returns the current counter and
+//!   increments it; logs a warning above `u32::MAX / 2`.
+//! - `RegisterCommand`/`UnregisterCommand`: insert or remove a command by name.
+//! - `GetExtensionScanPaths`/`SetExtensionScanPaths`/`AddExtensionScanPath`:
+//!   read, replace or append scan paths.
+//! - `EnableProposedAPI`: appends an API name to an extension's list, creating
+//!   the list when absent.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unregistering an absent command is a no-op.
+//! - Unregistering an absent command is a no-op; registration overwrites a
+//!   same-named command.
+//! - `SetEnabledProposedAPIs` replaces the whole map by removing every key
+//!   then inserting the new entries.
+//! - The handle counter is relaxed and wraps at `u32::MAX`.
 
 use std::{
 	collections::HashMap,
@@ -29,7 +38,7 @@ use crate::{Environment::CommandProvider::CommandHandler, dev_log};
 /// Extension registry containing command registry and provider handle state.
 #[derive(Clone)]
 pub struct Registry {
-	/// Registered CLI commands.
+	/// Registered commands keyed by name.
 	pub CommandRegistry:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
 	/// Counter for generating unique provider handles.
@@ -184,7 +193,7 @@ impl Registry {
 		);
 	}
 
-	/// Enables a proposed API for an extension.
+	/// Appends a proposed API name to an extension's enabled list.
 	pub fn EnableProposedAPI(&self, extension_id:String, api_name:String) {
 		let _ = self.EnabledProposedAPIs.update_or_insert(
 			extension_id,

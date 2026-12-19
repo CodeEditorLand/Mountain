@@ -1,20 +1,19 @@
-//! # Mountain::ApplicationState::DTO::WebviewStateDTO
+//! # Mountain::ApplicationState::DTO::WebviewStateDTO: webview panel state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Webview panel state (camelCase: `Handle`, `ViewType`, `Title`,
-//! `ContentOptions`, `PanelOptions`, `SideCarIdentifier`,
-//! `ExtensionIdentifier`, `IsActive`, `IsVisible`, `Ready`, `Html`) with
-//! `New` (handle/view type/sidecar/extension ≤128 bytes, title ≤256),
-//! `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHtml`, `MarkReady` and
-//! `IsDisplayed`.
+//! - `New(<Handle>, <ViewType>, <Title>, <ContentOptions>, <PanelOptions>, <SideCarIdentifier>, <ExtensionIdentifier>) -> Result<WebviewStateDTO, String>`: creates an inactive, hidden, not-ready panel with empty `Html`.
+//! - `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHtml`, `MarkReady`: mutate panel state; `UpdateTitle` enforces the title cap.
+//! - `IsDisplayed() -> bool`: true when the panel is visible or focused.
+//! - `MUST` serialise camelCase fields and keep `Html` for re-serving on reveal.
+//! - Refuses a handle, view type, sidecar or extension identifier over 128 bytes and a title over 256 bytes (mechanism: `Result` with `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Overlong identifiers or title: error strings.
+//! - `UpdateHtml` does not validate or bound the HTML string.
+
 use Common::Webview::DTO;
 use serde::{Deserialize, Serialize};
-// For PanelOptions, etc.
 use serde_json::Value;
 
 /// Maximum handle length (UUID string)
@@ -32,9 +31,8 @@ const MaxExtensionIdentifierLength:usize = 128;
 /// Maximum title length
 const MaxTitleLength:usize = 256;
 
-/// A struct that holds the complete state for a single Webview panel instance.
-/// stored in `ApplicationState` to track all active Webviews managed by
-/// the host.
+/// Holds the complete state for a single Webview panel instance, tracked in
+/// `ApplicationState`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct WebviewStateDTO {
@@ -81,17 +79,12 @@ pub struct WebviewStateDTO {
 }
 
 impl WebviewStateDTO {
-	/// Creates a new WebviewStateDTO with validation.
-	/// # Arguments
-	/// * `Handle` - Unique Webview handle
-	/// * `ViewType` - Extension-defined view type
-	/// * `Title` - Panel title
-	/// * `ContentOptions` - Web content options
-	/// * `PanelOptions` - Panel behavior options
-	/// * `SideCarIdentifier` - Sidecar process ID
-	/// * `ExtensionIdentifier` - Extension ID
-	/// # Returns
-	/// Result containing the DTO or validation error
+	/// Creates a new `WebviewStateDTO` with validation.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Handle`, `ViewType`, `SideCarIdentifier` or
+	/// `ExtensionIdentifier` exceeds 128 bytes, or `Title` exceeds 256 bytes.
 	pub fn New(
 		Handle:String,
 
@@ -163,22 +156,18 @@ impl WebviewStateDTO {
 	}
 
 	/// Updates the focus state of the Webview.
-	/// # Arguments
-	/// * `IsActive` - New focus state
 	pub fn SetFocus(&mut self, IsActive:bool) { self.IsActive = IsActive; }
 
 	/// Updates the visibility state of the Webview.
-	/// # Arguments
-	/// * `IsVisible` - New visibility state
 	pub fn SetVisibility(&mut self, IsVisible:bool) {
 		self.IsVisible = IsVisible;
 	}
 
 	/// Updates the Webview title with validation.
-	/// # Arguments
-	/// * `Title` - New title
-	/// # Returns
-	/// Result indicating success or error if title too long
+	///
+	/// # Errors
+	///
+	/// Returns an error when `Title` exceeds 256 bytes.
 	pub fn UpdateTitle(&mut self, Title:String) -> Result<(), String> {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
@@ -192,7 +181,7 @@ impl WebviewStateDTO {
 		Ok(())
 	}
 
-	/// Checks if the Webview is currently displayed (visible and focused).
+	/// Checks if the Webview is currently displayed (visible or focused).
 	pub fn IsDisplayed(&self) -> bool { self.IsVisible || self.IsActive }
 
 	/// Marks the Webview as ready (the extension's content reported

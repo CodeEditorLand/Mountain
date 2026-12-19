@@ -1,15 +1,17 @@
-//! # Mountain::ApplicationState::DTO::MergedConfigurationStateDTO
+//! # Mountain::ApplicationState::DTO::MergedConfigurationStateDTO: merged configuration view
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Final effective configuration (`Data: Value`, camelCase) with `Create`,
-//! `GetValue`/`SetValue` on dot-separated paths (creating nested objects) and
-//! typed getters `GetBool`, `GetNumber`, `GetString`.
+//! - `Create(<Data>) -> MergedConfigurationStateDTO`: wraps the merged JSON value.
+//! - `GetValue(<Section>) -> Value`: reads the dot-separated path, returning the whole value for `None` and `Value::Null` when absent or too deep.
+//! - `SetValue(<Section>, <Value>) -> Result<(), String>`: writes the dot-separated path, creating nested objects as needed.
+//! - `GetBool`/`GetNumber`/`GetString`: typed reads with a default fallback.
+//! - Refuses a path with more than 50 dots in `GetValue` (returns `Null`) and `SetValue` (returns `Err`) (mechanism: `match` / `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Paths deeper than 50 segments: `Value::Null` on read, error on write; an
-//!   empty section: `"Section path cannot be empty"`.
+//! - Depth is the number of dots, not segments: a 50-dot path (51 segments) is allowed.
+//! - `SetValue` does not reject an empty `Section`: splitting `""` yields one empty key and replaces the root value.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -20,9 +22,10 @@ use crate::dev_log;
 /// paths
 const MaxConfigurationDepth:usize = 50;
 
-/// the final, effective configuration after merging settings from
-/// all sources (default, user, workspace, folder). This merged view is what
-/// is queried by application features.
+/// The final effective configuration after merging settings from all sources
+/// (default, user, workspace, folder).
+///
+/// This merged view is what application features query.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct MergedConfigurationStateDTO {
@@ -32,18 +35,10 @@ pub struct MergedConfigurationStateDTO {
 
 impl MergedConfigurationStateDTO {
 	/// Creates a new `MergedConfigurationStateDTO` from a `serde_json::Value`.
-	/// # Arguments
-	/// * `Data` - The merged configuration JSON value
-	/// # Returns
-	/// New MergedConfigurationStateDTO instance
 	pub fn Create(Data:Value) -> Self { Self { Data } }
 
 	/// Gets a specific value from the configuration using a dot-separated path.
-	/// If the section is `None`, it returns the entire configuration object.
-	/// # Arguments
-	/// * `Section` - Optional dot-separated path (e.g., "editor.fontSize")
-	/// # Returns
-	/// The configuration value at the path, or Null if not found
+	/// If the section is `None`, returns the entire configuration object.
 	pub fn GetValue(&self, Section:Option<&str>) -> Value {
 		match Section {
 			Some(Path) => {
@@ -71,13 +66,12 @@ impl MergedConfigurationStateDTO {
 		}
 	}
 
-	/// Sets a value in the configuration using a dot-separated path.
-	/// Creates nested objects as needed.
-	/// # Arguments
-	/// * `Section` - Dot-separated path
-	/// * `Value` - Value to set
-	/// # Returns
-	/// Result indicating success or error if path too deep
+	/// Sets a value in the configuration using a dot-separated path, creating
+	/// nested objects as needed.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the path has more than 50 dots.
 	pub fn SetValue(
 		&mut self,
 
@@ -147,32 +141,17 @@ impl MergedConfigurationStateDTO {
 		}
 	}
 
-	/// Gets a boolean value from configuration with default fallback.
-	/// # Arguments
-	/// * `Section` - Dot-separated path
-	/// * `Default` - Default value if path doesn't exist or isn't a boolean
-	/// # Returns
-	/// Boolean value or default
+	/// Gets a boolean value from configuration with a default fallback.
 	pub fn GetBool(&self, Section:&str, Default:bool) -> bool {
 		self.GetValue(Some(Section)).as_bool().unwrap_or(Default)
 	}
 
-	/// Gets a numeric value from configuration with default fallback.
-	/// # Arguments
-	/// * `Section` - Dot-separated path
-	/// * `Default` - Default value if path doesn't exist or isn't a number
-	/// # Returns
-	/// f64 value or default
+	/// Gets a numeric value from configuration with a default fallback.
 	pub fn GetNumber(&self, Section:&str, Default:f64) -> f64 {
 		self.GetValue(Some(Section)).as_f64().unwrap_or(Default)
 	}
 
-	/// Gets a string value from configuration with default fallback.
-	/// # Arguments
-	/// * `Section` - Dot-separated path
-	/// * `Default` - Default value if path doesn't exist or isn't a string
-	/// # Returns
-	/// String value or default
+	/// Gets a string value from configuration with a default fallback.
 	pub fn GetString(&self, Section:&str, Default:&str) -> String {
 		self.GetValue(Some(Section)).as_str().unwrap_or(Default).to_string()
 	}

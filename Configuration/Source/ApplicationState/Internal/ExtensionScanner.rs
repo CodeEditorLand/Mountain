@@ -1,17 +1,14 @@
-//! # Mountain::ApplicationState::Internal::ExtensionScanner
+//! # Mountain::ApplicationState::Internal::ExtensionScanner: extension scanning modules
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scans registered extension directories and populates the extension registry
-//! state, handling partial failures gracefully; it declares `LoadFromCache`
-//! and `ScanAndPopulateExtensions` and holds no definition of its own.
+//! - `MUST` declare `LoadFromCache` (manifest cache loading) and `ScanAndPopulateExtensions` (directory scanning and registry population).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Partial failures: per-extension failures are tolerated rather than
-//!   aborting the scan.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `LoadFromCache` and `ScanAndPopulateExtensions` own the scan and its partial-failure handling.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 /// Extension cache loading from disk.
 pub mod LoadFromCache;
