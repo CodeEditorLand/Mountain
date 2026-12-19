@@ -1,41 +1,30 @@
-//! # Mountain::Binary::IPC::InvokeCommand
+//! # Mountain::Binary::IPC::InvokeCommand: correlated IPC invoke command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainIPCInvoke`: accepts a method name, params and
-//! optional `correlation_id` from Wind and delegates to
-//! `WindServiceHandlers::mountain_ipc_invoke_correlated`; params arrays pass
-//! through, other values wrap in a one-element array, and `correlationID` never
-//! reaches the positional array.
+//! - `MountainIPCInvoke(app_handle, method, params, correlation_id) -> Result<Value, String>`:
+//!   accepts a method name, params and an optional correlation id from Wind
+//!   and delegates to `WindServiceHandlers::mountain_ipc_invoke_correlated`;
+//!   array params pass through, other values wrap in a one-element array.
+//! - `MUST NOT` place the correlation id inside the positional `params` array
+//!   (mechanism: passed as a separate argument).
+//! - Refuses an invalid params array or handler failure with error strings
+//!   (mechanism: `Result`, `M!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid params array or handler failures: error strings.
+//! - Does not validate the method name before delegating.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Invoke IPC methods.
-///
-/// This command accepts method invocation requests from the Wind frontend
-/// and delegates them to the WindServiceHandlers for execution.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-/// * `method` - Name of the method to invoke
-/// * `params` - JSON object containing method parameters
-///
-/// # Returns
-///
-/// Returns the method execution result as JSON, or an error string.
+/// Invokes a method through the Wind service handlers and returns its JSON
+/// result.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Method does not exist
-/// - Method execution fails
-/// - Parameters are invalid
+/// Returns an error if `params` is not a valid array or the delegated handler
+/// fails.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn MountainIPCInvoke(
 	app_handle:AppHandle,
@@ -54,8 +43,9 @@ pub async fn MountainIPCInvoke(
 		vec![params]
 	};
 
-	// `correlationID` is a sibling of `method`/`params` on the wire, never an
-	// element of `params` - it must not reach the handler's positional array.
+	// The correlation id is a sibling of `method`/`params` on the wire, never
+	// an element of `params` - it must not reach the handler's positional
+	// array.
 	crate::IPC::WindServiceHandlers::mountain_ipc_invoke_correlated(
 		app_handle,
 		method,

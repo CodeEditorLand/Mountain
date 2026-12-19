@@ -1,15 +1,18 @@
-//! # Mountain::Binary::IPC::HealthCommand::Debug
+//! # Mountain::Binary::IPC::HealthCommand::Debug: debug service health probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `cocoon_debug_service_health`: debug-adapter-protocol
-//! service health probe. Ready when Cocoon's `cocoon-main` sidecar is
-//! connected or the debug state holds at least one active session.
+//! - `cocoon_debug_service_health(app_handle) -> Result<bool, String>`: true
+//!   when Vine's `cocoon-main` client is connected, or when the debug state
+//!   holds at least one session; false when disconnected and the runtime state
+//!   is absent.
+//! - Refuses fabricated readiness: a disconnected Cocoon with no sessions, or
+//!   a disconnected Cocoon with no runtime state, returns `false` (mechanism:
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No fabricated readiness: a disconnected Cocoon with no active session
-//!   answers `false`.
+//! - Does not probe individual sessions for responsiveness.
 
 use std::sync::Arc;
 
@@ -17,6 +20,12 @@ use tauri::Manager;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Reports debug-service readiness: connected Cocoon or at least one debug
+/// session.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn cocoon_debug_service_health(
 	app_handle:tauri::AppHandle,

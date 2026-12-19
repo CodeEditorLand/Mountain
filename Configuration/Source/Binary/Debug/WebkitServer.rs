@@ -1,18 +1,29 @@
-//! # Mountain::Binary::Debug::WebkitServer
+//! # Mountain::Binary::Debug::WebkitServer: debug HTTP server
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Debug-only Mountain half of the dual-layer DebugServer: an HTTP surface on
-//! `127.0.0.1` (default port 9933) gated by `DebugServer`
-//! (`1`/`true`/`mountain`/`both`, default off) exposing `/health`, `/layers`,
-//! `/eval`, `/execute`, `/iframes`, `/console`, `/commands`, `/command`,
-//! `/vscode/diff` and `/extensions`; renderer calls run via
-//! `eval_with_callback`, Cocoon-targeted requests are forwarded.
+//! - `install(<Window>)`: stores the renderer webview handle; when `DebugServer`
+//!   selects the Mountain layer (`1`, `true`, `on`, `yes`, `mountain`, `m`,
+//!   `native`, `rust`, `both`, `all`, `dual`), starts the HTTP listener on
+//!   `127.0.0.1:<DebugServerPortMountain|DebugServerPort|9933>`; when it
+//!   selects Cocoon (`cocoon`, `c`, `eh`, `extension-host`, `node`, `both`,
+//!   `all`, `dual`) logs that Cocoon owns its own listener.
+//! - `MUST` expose `/health`, `/layers`, `/console`, `/eval`, `/execute`,
+//!   `/iframes`, `/commands`, `/command`, `/vscode/diff` and `/extensions`;
+//!   renderer eval uses `eval_with_callback` with a 5-second timeout and
+//!   Cocoon-targeted requests proxy to `DebugServerPortCocoon` (default 9934).
+//! - Refuses release builds by not compiling (mechanism:
+//!   `#[cfg(debug_assertions)]` in `Debug.rs`), `DebugServer` off or unknown
+//!   values by not starting the listener (mechanism: `ParseMode`), and
+//!   malformed request lines/bodies or missing parameters with `io::Error` or
+//!   `400` JSON errors (mechanism: `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Release builds: not compiled; `DebugServer` off: server not started;
-//!   invalid requests: JSON errors.
+//! - No authentication or TLS; binds loopback only.
+//! - `/iframes` and other eval routes depend on the renderer window being
+//!   installed and answering within 5 seconds.
+//! - A missing Cocoon listener yields `502` with a JSON error.
 
 use std::{
 	collections::HashMap,
@@ -34,15 +45,21 @@ static Window:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
 /// Parsed Mountain-layer activation mode. See module docs for the matrix.
 #[derive(Copy, Clone, Debug)]
 enum LayerMode {
+	/// Server disabled.
 	Off,
 
+	/// Mountain layer only.
 	Mountain,
 
+	/// Cocoon layer only; Mountain only stores the window.
 	Cocoon,
 
+	/// Both layers enabled.
 	Both,
 }
 
+/// Parses the `DebugServer` environment variable into a `LayerMode`, defaulting
+/// to `Off`.
 fn ParseMode() -> LayerMode {
 	match std::env::var("DebugServer").ok().as_deref().map(str::trim) {
 		None | Some("") | Some("0") | Some("false") | Some("off")
@@ -69,14 +86,18 @@ fn ParseMode() -> LayerMode {
 	}
 }
 
+/// Returns `true` when the mode includes the Mountain layer.
 fn MountainEnabled(m:LayerMode) -> bool {
 	matches!(m, LayerMode::Mountain | LayerMode::Both)
 }
 
+/// Returns `true` when the mode includes the Cocoon layer.
 fn CocoonEnabled(m:LayerMode) -> bool {
 	matches!(m, LayerMode::Cocoon | LayerMode::Both)
 }
 
+/// Returns the Mountain listener port from `DebugServerPortMountain`, then
+/// `DebugServerPort`, defaulting to 9933.
 fn MountainPort() -> u16 {
 	std::env::var("DebugServerPortMountain")
 		.or_else(|_| std::env::var("DebugServerPort"))
@@ -85,6 +106,8 @@ fn MountainPort() -> u16 {
 		.unwrap_or(9933)
 }
 
+/// Returns the Cocoon proxy port from `DebugServerPortCocoon`, defaulting to
+/// 9934.
 fn CocoonPort() -> u16 {
 	std::env::var("DebugServerPortCocoon")
 		.ok()
@@ -122,7 +145,8 @@ pub fn install(window:&WebviewWindow<Wry>) {
 	}
 }
 
-/// Main server loop listening for TCP connections.
+/// Main server loop listening for TCP connections; logs and returns when the
+/// listener cannot bind.
 fn StartServer() {
 	let port = MountainPort();
 
@@ -512,7 +536,10 @@ fn HandleConnection(
 }
 
 /// Evaluates JavaScript in the webview and returns the result as a
-/// serde_json::Value.
+/// `serde_json::Value`.
+///
+/// Returns an error string when the window is missing, the eval callback
+/// fails, the 5-second timeout expires, or the result is not valid JSON.
 fn EvalJS(
 	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
 
@@ -534,7 +561,10 @@ fn EvalJS(
 }
 
 /// Best-effort forward to the Cocoon DebugServer over loopback.
-/// Returns (status, json). If Cocoon is unreachable, returns 502.
+///
+/// Returns `(status, json)`. Returns `502` when Cocoon is unreachable or the
+/// write/read fails; otherwise returns `200` with the parsed JSON body (or a
+/// `{"raw": ...}` wrapper when parsing fails).
 fn ProxyToCocoon(method:&str, path:&str, body:&str) -> (u16, Value) {
 	use std::net::{SocketAddr, TcpStream};
 

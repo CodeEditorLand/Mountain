@@ -1,18 +1,34 @@
-//! # Mountain::Binary::Extension::ScanPathConfigure
+//! # Mountain::Binary::Extension::ScanPathConfigure: populate extension scan paths
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Populates extension scan paths: `Ship` override, executable-relative probes
-//! (canonical `Static/Application/extensions`, legacy resources, app layout,
-//! local `extensions`, monorepo Sky Target, VS Code dependency), user paths
-//! (`Lodge` or `~/.fiddee/extensions` plus legacy `~/.land/extensions`),
-//! `Extend` (platform-separated) and `Probe` dev paths; `Skip=1|true` omits
-//! built-ins and `~/` is expanded.
+//! - `ScanPathConfigure(AppState) -> Result<Vec<PathBuf>, String>`: appends the
+//!   resolved scan paths to `AppState.Extension.Registry.ExtensionScanPaths`
+//!   and returns a snapshot of the resulting list.
+//! - Appends `Ship` (when it exists), executable-relative probes (canonical
+//!   `Static/Application/extensions`, legacy resources, app layout, local
+//!   `extensions`, monorepo Sky Target, VS Code dependency), the user path
+//!   (`Lodge` or the Fiddee root `extensions` plus legacy `~/.land/extensions`
+//!   when it is a directory), platform-separated `Extend` entries and the
+//!   `Probe` development path.
+//! - `MUST` expand a leading `~/` in `Ship`, `Lodge`, `Extend` and `Probe`
+//!   values; `Extend` splits on `;` on Windows and `:` elsewhere and skips
+//!   empty segments.
+//! - `Skip=1` or `Skip=true` `MUST NOT` add built-in paths; the user, `Extend`
+//!   and `Probe` paths still run.
+//! - Refuses a non-existent `Ship` path by warning and ignoring it
+//!   (mechanism: `Path::exists` `match`); missing optional executable-relative
+//!   paths are skipped by their `exists`/`is_dir` guards.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-existent `Ship` path: warned and ignored; missing optional paths are
-//!   skipped.
+//! - Does not create or validate the paths it pushes unconditionally: only
+//!   `Ship`, `Static/Application`, Sky Target, VS Code dependency and legacy
+//!   `~/.land/extensions` are existence-checked.
+//! - Does not return `Err` in any current path.
+//!
+//! Implementation detail: `ExpandUserPath` is a private helper used only by
+//! `ScanPathConfigure`.
 
 use std::path::PathBuf;
 
@@ -21,26 +37,12 @@ use crate::{
 	dev_log,
 };
 
-/// Configures extension scan paths by resolving paths from the executable
-/// directory.
-///
-/// # Arguments
-///
-/// * `AppState` - The application state containing ExtensionScanPaths
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
-///
-/// # Scan Path Configuration
-///
-/// This function adds the following default scan paths:
-/// - `../Resources/extensions` - Bundled extensions in app resources directory
-/// - `extensions` - Local extensions directory relative to executable
+/// Resolves the extension scan paths, appends them to the shared registry and
+/// returns a snapshot of the resulting list.
 ///
 /// # Errors
 ///
-/// Returns an error if ExtensionScanPaths mutex lock fails.
+/// Does not currently return `Err`.
 pub fn ScanPathConfigure(
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<Vec<PathBuf>, String> {
@@ -52,11 +54,8 @@ pub fn ScanPathConfigure(
 	let mut ScanPathsGuard =
 		AppState.Extension.Registry.ExtensionScanPaths.lock();
 
-	// Skip all built-in extensions when either the legacy
-	// `Skip` or the `.env.Land.Extensions` flag
-	// `Skip` is set. Both accepted so kernel /
-	// minimal profiles and the skill-file env stay in sync. User scan path
-	// still runs so VSIX-installed extensions remain visible.
+	// Skip all built-in extensions when `Skip` is `1` or `true`. User scan
+	// paths still run so VSIX-installed extensions remain visible.
 	let SkipBuiltins =
 		matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"))
 			|| matches!(std::env::var("Skip").as_deref(), Ok("1") | Ok("true"));
@@ -187,7 +186,8 @@ pub fn ScanPathConfigure(
 
 						ScanPathsGuard.push(ResourcesAppPath);
 
-						// Debug/dev path: Target/debug/extensions
+						// Local `extensions` directory beside the executable
+						// (Target/debug/extensions in a debug build).
 						let LocalPath = Parent.join("extensions");
 
 						dev_log!(
@@ -205,7 +205,7 @@ pub fn ScanPathConfigure(
 						// hit the `.exists()` guard and silently skip - no need
 						// for a `cfg(debug_assertions)` gate. Keeping these
 						// live in release lets a raw `Target/release/<name>`
-						// launch find the same 98 built-in extensions a debug
+						// launch find the same built-in extensions a debug
 						// build does.
 						//
 						// Sky Target path: where CopyVSCodeAssets copies
@@ -259,12 +259,10 @@ pub fn ScanPathConfigure(
 	// was launched from the repo, a `.app`, or a symlink on the Desktop.
 	// Mirrors VS Code's `~/.vscode-oss/extensions` convention.
 	//
-	// Atom U1: `Lodge` overrides the default
-	// `~/.fiddee/extensions`. Useful for per-workspace sandboxes, shared
-	// caches on CI, or running against a test extensions set without
-	// polluting the user's real profile. The default root is resolved
-	// through the `Utilities::FiddeeRoot` atom so the dotfile name lives
-	// in one place.
+	// `Lodge` overrides the default user extensions directory. Useful for
+	// per-workspace sandboxes, shared caches on CI, or running against a test
+	// extensions set without polluting the user's real profile. The default
+	// root comes from `Utilities::FiddeeRoot`.
 	match std::env::var("Lodge") {
 		Ok(UserOverride) => {
 			let OverridePath = ExpandUserPath(&UserOverride);
@@ -292,15 +290,11 @@ pub fn ScanPathConfigure(
 			ScanPathsGuard.push(UserExtensionPath);
 
 			// Legacy `.land` extensions directory. Pre-FIDDEE installs landed
-			// here, and many users still have extensions installed at
-			// `~/.land/extensions` (Roo Code, GitLens, rust-analyzer, etc.).
-			// Scan it too when it exists, so the renderer's
-			// `extensions:scanUserExtensions` IPC doesn't return 0 entries
-			// while assets at those paths get served by the asset cache. The
-			// additive scan matches the task-plan T3 recommendation in
-			// `NEXT-SESSION-2026-05-26.md`. When `~/.land` is empty or
-			// missing, the push is harmless - the scanner skips paths whose
-			// directory enumeration yields no manifests.
+			// here, and users may still have extensions installed at
+			// `~/.land/extensions`. Scan it too when it exists, so the
+			// renderer's `extensions:scanUserExtensions` IPC sees those
+			// entries while the asset cache serves their paths. When the
+			// directory is missing, nothing is pushed.
 			match dirs::home_dir() {
 				Some(Home) => {
 					let LandLegacy = Home.join(".land").join("extensions");
@@ -322,7 +316,7 @@ pub fn ScanPathConfigure(
 		},
 	}
 
-	// Atom U1: additional paths via `Extend`. Mirrors
+	// Additional paths via `Extend`. Mirrors
 	// VS Code's `--extensions-dir=<a>:<b>:<c>` CLI. Platform-separator:
 	// semicolon on Windows (matches PATHEXT), colon elsewhere.
 	match std::env::var("Extend") {
@@ -351,7 +345,7 @@ pub fn ScanPathConfigure(
 		Err(_) => {},
 	}
 
-	// Atom U1: development extensions path - the VS Code equivalent of
+	// Development extensions path - the VS Code equivalent of
 	// `--extensionDevelopmentPath=<dir>`. Extensions here always load
 	// regardless of enablement state; kept separate from user-scope so a
 	// broken dev extension doesn't persist into the user's profile.

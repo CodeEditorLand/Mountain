@@ -1,38 +1,28 @@
-//! # Mountain::Binary::IPC::StatusGetCommand
+//! # Mountain::Binary::IPC::StatusGetCommand: IPC server status command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainIPCGetStatus`: returns the current IPC server status
-//! (connections, message statistics, operational state) as JSON via
-//! `TauriIPCServer::mountain_ipc_get_status`.
+//! - `MountainIPCGetStatus(app_handle) -> Result<Value, String>`: returns the
+//!   current IPC server status (connections, message statistics, operational
+//!   state) as JSON via `TauriIPCServer::mountain_ipc_get_status`.
+//! - Refuses status lookup or serialisation failures with logged error strings
+//!   (mechanism: `map_err`, `Result`, `M!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Status lookup or serialisation failures: logged and returned as strings.
+//! - Does not filter or reshape the status payload.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::dev_log;
 
-/// Get Mountain IPC status.
-///
-/// This command retrieves the current status of the IPC server including
-/// connection information, message statistics, and operational state.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns a JSON object containing the IPC status on success,
-/// or an error string on failure.
+/// Returns the current IPC server status, including connection information,
+/// message statistics and operational state.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Status cannot be retrieved from IPC server
+/// Returns an error if the status cannot be retrieved or serialised.
 #[tauri::command]
 pub async fn MountainIPCGetStatus(
 	app_handle:AppHandle,

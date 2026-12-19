@@ -1,13 +1,20 @@
 //! # Mountain::Binary::IPC::ProcessCommand::Process: report PID
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `process_get_pid`: returns the running process ID via
-//! `std::process::id()`.
+//! - `process_get_pid() -> Result<u32, String>`: returns the running process
+//!   ID via `std::process::id()`.
+//! - `MUST` keep the snake_case wire name `process_get_pid`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: cannot fail on supported platforms.
+//! - Does not verify that the PID remains alive after the call.
+//! - Does not return `Err`.
 
+/// Returns the current process ID.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn process_get_pid() -> Result<u32, String> { Ok(std::process::id()) }

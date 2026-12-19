@@ -1,37 +1,26 @@
-//! # Mountain::Binary::IPC::ConfigurationSyncCommand
+//! # Mountain::Binary::IPC::ConfigurationSyncCommand: configuration sync command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainSynchronizeConfiguration`: triggers configuration
-//! synchronisation across sources through `ConfigurationBridge` and returns the
-//! sync status.
+//! - `MountainSynchronizeConfiguration(app_handle) -> Result<Value, String>`:
+//!   triggers configuration synchronisation across sources through
+//!   `ConfigurationBridge` and returns the sync status.
+//! - Refuses sync failures with bridge error strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: sync failures propagate as strings.
+//! - Does not resolve configuration conflicts locally; delegates to the bridge.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Synchronize configuration.
-///
-/// This command triggers a configuration synchronization between different
-/// configuration sources through the ConfigurationBridge.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns a JSON response indicating sync status, or an error string.
+/// Triggers configuration synchronisation across sources through the bridge
+/// and returns the sync status.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Sync process fails
-/// - Network connectivity issues
-/// - Configuration conflicts cannot be resolved
+/// Returns an error if the bridge cannot synchronise the configuration
+/// sources.
 #[tauri::command]
 pub async fn MountainSynchronizeConfiguration(
 	app_handle:AppHandle,

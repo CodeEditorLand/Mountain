@@ -1,32 +1,29 @@
-//! # DebugREPL: the in-process debugger, research-preview only
+//! # Mountain::Binary::DebugREPL: in-process debug REPL
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A local line-protocol server inside Mountain that answers a handful of
-//! read-only forms about the running process (`ping`, `state`, `where`,
-//! `log [n]`, `watch`) and keeps a ring of watcher lines recorded at each
-//! run turn.
+//! - `Watch(<Line>)`: appends one watcher line to the bounded in-memory ring
+//!   (capacity 256, oldest dropped).
+//! - `Install()`: when `DebugREPL` is `1`, `on`, `true` or `yes`, binds
+//!   `127.0.0.1:<DebugREPLPort|5051>`, primes the boot clock, records a
+//!   listening line and serves clients line-by-line.
+//! - `MUST` answer only the declared forms `ping`, `state`, `where`, `log [n]`,
+//!   `watch`, `source [model|app|both]` and `live <form>`; unknown forms return
+//!   `refused: unknown form` (mechanism: `match`).
+//! - Refuses a non-local bind (mechanism: `127.0.0.1` literal) and process
+//!   mutation from forms (mechanism: read-only `match` arms).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `DebugServer=mountain` (the WebKit debug server) can eval JS in the page,
-//! but it cannot say anything about the Mountain process itself: whether the
-//! lifecycle advanced, which phase it is in, or what the last error was.
-//! This is the smallest talkable surface for that, so a session can attach
-//! with `nc 127.0.0.1 5051` while the app runs.
+//! - Compiled only with the `DebugREPL` Cargo feature and started only when the
+//!   environment flag is on; no product build carries it.
+//! - No authentication, persistence or concurrency limit beyond one thread per
+//!   client; watcher lines are lost on process exit.
+//! - `source` only echoes the selected source name; it does not inspect source
+//!   files.
 //!
-//! ## Gating
-//!
-//! Compiled only with the `DebugREPL` Cargo feature (default off, research
-//! preview) and started only when `DebugREPL=1` (or `on`/`true`/`yes`) is in
-//! the environment. No product build carries it.
-//!
-//! ## What it refuses
-//!
-//! - Arbitrary eval: only declared forms answer; anything else is refused by
-//!   name.
-//! - A non-local bind: the listener is `127.0.0.1` only.
-//! - A write: every form reads; nothing mutates the process.
+//! Because: the WebKit debug server evaluates page JavaScript but cannot report
+//! Mountain's own lifecycle state.
 
 use std::{
 	collections::VecDeque,
@@ -53,7 +50,7 @@ fn Booted() -> &'static Instant {
 	Booted.get_or_init(Instant::now)
 }
 
-/// Record one watcher line (run turn, lifecycle phase, error).
+/// Records one watcher line in the bounded ring, dropping the oldest when full.
 pub fn Watch(Line:impl Into<String>) {
 	let mut Guard = Buffer().lock().unwrap_or_else(|Each| Each.into_inner());
 
@@ -80,7 +77,7 @@ fn Port() -> u16 {
 		.unwrap_or(5051)
 }
 
-/// Start the local debugger when the research-preview flag is on.
+/// Starts the local debug REPL when the research-preview flag is on.
 pub fn Install() {
 	if !Enabled() {
 		return;
@@ -109,7 +106,8 @@ pub fn Install() {
 	});
 }
 
-/// One client: one line in, one line out.
+/// Serves one client: reads lines until EOF and writes one reply per non-empty
+/// line.
 fn Serve(mut Stream:TcpStream) {
 	let Reader = match Stream.try_clone() {
 		Ok(It) => BufReader::new(It),
@@ -134,7 +132,7 @@ fn Serve(mut Stream:TcpStream) {
 	}
 }
 
-/// Answer one declared form.
+/// Answers one declared form, returning `refused: ...` for unknown forms.
 fn Answer(Line:&str) -> String {
 	let mut Words = Line.split_whitespace();
 

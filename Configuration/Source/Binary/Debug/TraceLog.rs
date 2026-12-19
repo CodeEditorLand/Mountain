@@ -1,26 +1,26 @@
-//! # Debug::TraceLog: the step-tracing macro
+//! # Mountain::Binary::Debug::TraceLog: the step-tracing macro
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provides `TraceStep!`, which logs a checkpoint at TRACE level so execution
-//! flow through startup and shutdown can be followed step by step.
+//! - `TraceStep!(<Format>, <Args...>)`: expands to one
+//!   `dev_log!("lifecycle", ...)` call, so checkpoints are emitted on the
+//!   `lifecycle` tag only when the build is debug and `Trace` enables that
+//!   tag.
+//! - Refuses release output: `dev_log!` gates on `cfg!(debug_assertions)` and
+//!   compiles out in release builds (mechanism: macro `cfg!` check).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A cost when tracing is off: the macro expands to one `dev_log!` call under
-//!   the `lifecycle` channel, so a disabled TRACE level costs nothing beyond
-//!   the call itself.
+//! - Does not use a tracing subscriber or a `TRACE` log level; output is
+//!   controlled by the runtime `Trace` tag filter.
+//! - Only a thin wrapper around `dev_log!`; it adds no prefix or timestamp.
 
-// TraceLog - debug tracing macro for fine-grained execution step tracking.
-
-/// Logs a checkpoint message at TRACE level (for "every step" tracing).
+/// Logs a checkpoint on the `lifecycle` dev-log tag.
 ///
-/// This macro provides a low-intrusion way to trace execution flow through
-/// the application startup and shutdown sequences. It expands to a single
-/// dev_log!("lifecycle", ) call which incurs zero overhead when TRACE logging
-/// is disabled.
+/// Expands to a single `dev_log!("lifecycle", ...)` call; in release builds
+/// the macro body is compiled out by `dev_log!`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```rust,ignore
 /// TraceStep!("[Boot] [Runtime] Building Tokio runtime...");

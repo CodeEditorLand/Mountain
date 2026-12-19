@@ -1,18 +1,25 @@
-//! # Mountain::Binary::IPC::HealthCommand::ExtensionHost
+//! # Mountain::Binary::IPC::HealthCommand::ExtensionHost: extension host health probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `cocoon_extension_host_health`: extension-host (Cocoon)
-//! health probe; wire name stays snake_case to match Wind's
-//! `SharedProcessProxy` invoker. Ready when Vine's `cocoon-main` sidecar
-//! connection is live.
+//! - `cocoon_extension_host_health() -> Result<bool, String>`: returns whether
+//!   Vine's `cocoon-main` sidecar connection is live.
+//! - Refuses fabricated readiness: a disconnected Cocoon returns `false`
+//!   (mechanism: `IsClientConnected` result).
+//! - `MUST` keep the snake_case wire name `cocoon_extension_host_health` to
+//!   match Wind's `SharedProcessProxy` invoker.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No fabricated readiness: a disconnected Cocoon answers `false`.
+//! - Does not probe the extension host beyond the sidecar connection state.
 
 use Vine::Client;
 
+/// Reports whether the `cocoon-main` extension-host sidecar is connected.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn cocoon_extension_host_health() -> Result<bool, String> {
 	Ok(Client::IsClientConnected::Fn("cocoon-main"))

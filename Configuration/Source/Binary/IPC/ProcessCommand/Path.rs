@@ -1,15 +1,23 @@
 //! # Mountain::Binary::IPC::ProcessCommand::Path: report executable path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `process_get_exec_path`: returns the absolute path of the
-//! running Mountain executable; wire identifier stays snake_case to match
-//! Wind's `ProcessPolyfill` invoker.
+//! - `process_get_exec_path() -> Result<String, String>`: returns the absolute
+//!   path of the running Mountain executable.
+//! - Refuses an unresolvable executable path with an error string (mechanism:
+//!   `Result`, `M!` `Context`).
+//! - `MUST` keep the snake_case wire name `process_get_exec_path` to match
+//!   Wind's `ProcessPolyfill` invoker.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unresolvable executable path: returned as an error string.
+//! - Converts the path lossily, replacing invalid UTF-8 sequences.
 
+/// Returns the running executable's path as a string.
+///
+/// # Errors
+///
+/// Returns an error if `std::env::current_exe` fails.
 #[tauri::command]
 pub async fn process_get_exec_path() -> Result<String, String> {
 	M!(std::env::current_exe()

@@ -1,25 +1,29 @@
-//! # Mountain::Binary::IPC::RenderDevLogCommand
+//! # Mountain::Binary::IPC::RenderDevLogCommand: renderer dev-log bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `RenderDevLog`: bridges TypeScript-side tagged logs into
-//! Mountain's `dev_log!` file sink with a `[RenderDevLog]` prefix so one
-//! `Mountain.dev.log` carries the complete tag-filterable picture of a session;
-//! accepts both `Tag`/`Message` and `tag`/`message` casings.
+//! - `RenderDevLog(Tag, Message, tag, message) -> Result<(), String>`: accepts
+//!   either `Tag`/`Message` or `tag`/`message` casing, coalesces each pair with
+//!   an empty default and writes `[RenderDevLog] <Message>` under the resolved
+//!   tag to Mountain's `dev_log!` sink.
+//! - `MUST NOT` write anything when the resolved tag is empty (mechanism:
+//!   early `return Ok(())`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty tag: silent no-op; tags disabled in `Trace` produce no output.
+//! - Does not filter tags itself; `dev_log!` applies the `Trace` filtering.
+//! - Does not return `Err` in any current path.
 
 use crate::dev_log;
 
-/// Accept BOTH casings for the tag/message parameter names so the JS
-/// caller doesn't have to guess Tauri's param-case transform. In Tauri
-/// v2 default convention, Rust snake_case params get mapped to/from JS
-/// camelCase; Rust PascalCase params are passed through case-sensitive.
-/// Callers that send `{ Tag, Message }` (PascalCase) and callers that
-/// send `{ tag, message }` (snake_case) both work - the command
-/// coalesces whichever is populated. Empty → silent no-op.
+/// Bridges a tagged renderer log entry into Mountain's `dev_log!` sink.
+///
+/// Accepts both `Tag`/`Message` and `tag`/`message` parameter casings; an
+/// empty resolved tag is a silent no-op.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn RenderDevLog(
 	Tag:Option<String>,

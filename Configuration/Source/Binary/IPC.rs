@@ -1,90 +1,79 @@
-//! # Mountain::Binary::IPC: frontend Tauri commands
+//! # Mountain::Binary::IPC: frontend Tauri command surface
 //!
-//! ## What this is
-//!
-//! All `#[tauri::command]` handlers exposed to the frontend invoke system, one
-//! per child: `WorkbenchConfigurationCommand`, `MessageReceiveCommand`,
-//! `StatusGetCommand`, `InvokeCommand`, `WindConfigurationCommand`,
-//! `ConfigurationUpdateCommand`, `ConfigurationSyncCommand`,
-//! `ConfigurationStatusCommand`, `ConfigurationDataCommand`,
-//! `IPCStatusCommand`, `IPCStatusHistoryCommand`,
-//! `IPCStatusReportingStartCommand`, `PerformanceStatsCommand`,
-//! `CollaborationSessionCommand`, `DocumentSyncCommand`,
-//! `UpdateSubscriptionCommand`, `CacheStatsCommand`, `ProcessCommand`,
-//! `HealthCommand`, `WorkSpaceFolderCommand`, `RenderDevLogCommand` and
-//! `VineSubscribeCommand`.
-//!
-//! ## What it refuses
-//!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   command.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+//!
+//! ## Contract
+//!
+//! - Declares the `#[tauri::command]` handler modules exposed to the frontend;
+//!   each child owns one command or command family.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; each child owns its command.
 
-/// Return the current workbench configuration as JSON.
+/// Build and return the initial Sky sandbox configuration as JSON.
 pub mod WorkbenchConfigurationCommand;
 
-/// Receive a pending IPC message from the backend queue.
+/// Receive and process a JSON IPC message from Wind.
 pub mod MessageReceiveCommand;
 
-/// Get the current application status snapshot.
+/// Return the current IPC server status.
 pub mod StatusGetCommand;
 
-/// Forward a generic invoke payload to the internal IPC router.
+/// Forward a correlated method invocation to the Wind service handlers.
 pub mod InvokeCommand;
 
-/// Read or write the Wind desktop configuration.
+/// Return the Wind desktop configuration for frontend initialisation.
 pub mod WindConfigurationCommand;
 
-/// Apply a configuration key-value update.
+/// Apply configuration updates from Wind.
 pub mod ConfigurationUpdateCommand;
 
-/// Trigger a configuration sync to disk.
+/// Trigger configuration synchronisation across sources.
 pub mod ConfigurationSyncCommand;
 
-/// Return the current configuration load/validation status.
+/// Return the current configuration status, validation and pending changes.
 pub mod ConfigurationStatusCommand;
 
-/// Return a full configuration data snapshot.
+/// Load and save Wind configuration data.
 pub mod ConfigurationDataCommand;
 
-/// Return the current IPC channel status.
+/// Return the current IPC server status and metrics.
 pub mod IPCStatusCommand;
 
-/// Return the IPC status history ring buffer.
+/// Return historical IPC status data.
 pub mod IPCStatusHistoryCommand;
 
-/// Start periodic IPC status reporting.
+/// Start periodic IPC status reporting at a 60-second interval.
 pub mod IPCStatusReportingStartCommand;
 
-/// Return a performance statistics snapshot.
+/// Return application performance statistics.
 pub mod PerformanceStatsCommand;
 
-/// Start or query a collaboration session.
+/// Create a collaboration session or list existing sessions.
 pub mod CollaborationSessionCommand;
 
-/// Sync a document state payload from the frontend.
+/// Register documents for sync and return sync status.
 pub mod DocumentSyncCommand;
 
-/// Subscribe to or unsubscribe from update notifications.
+/// Register an update subscription for a subscriber.
 pub mod UpdateSubscriptionCommand;
 
-/// Return asset and path-canon cache occupancy statistics.
+/// Return cache hit/miss and memory statistics.
 pub mod CacheStatsCommand;
 
-/// Spawn or signal a managed child process.
+/// Expose ProcessPolyfill probes for path, platform, architecture, PID, environment and memory.
 pub mod ProcessCommand;
 
-/// Return a liveness and readiness health check payload.
+/// Expose the SharedProcessProxy health probes.
 pub mod HealthCommand;
 
-/// Add, remove, or list workspace folder entries.
+/// Open, list or close all workspace folders.
 pub mod WorkSpaceFolderCommand;
 
-/// Forward a renderer dev-log entry to the native trace sink.
+/// Forward a renderer dev-log entry to Mountain's dev-log sink.
 pub mod RenderDevLogCommand;
 
-// LAND-PATCH B7-S6 P14.5: Vine notification broadcast subscription
-// surface for Sky/Wind.
-/// Subscribe to or unsubscribe from Vine notification broadcasts.
+/// Subscribe to Vine notification broadcasts and query the subscriber count.
 pub mod VineSubscribeCommand;

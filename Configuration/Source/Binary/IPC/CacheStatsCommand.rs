@@ -1,33 +1,24 @@
-//! # Mountain::Binary::IPC::CacheStatsCommand
+//! # Mountain::Binary::IPC::CacheStatsCommand: cache statistics command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainGetCacheStats`: returns cache performance statistics
-//! (hit/miss rates, memory usage) from `AdvancedFeatures::Cache`.
+//! - `MountainGetCacheStats(app_handle) -> Result<Value, String>`: returns
+//!   cache hit/miss and memory statistics from `AdvancedFeatures::Cache`.
+//! - Refuses collection and serialisation failures with error strings
+//!   (mechanism: `Result`, `M!` `Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Collection failures propagate; serialisation failures: `"Failed to
-//!   serialize cache stats: …"`.
+//! - Reports the cache's own statistics; it does not validate or reshape them…
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;
 
-/// Get cache stats.
-///
-/// Retrieves cache performance statistics for monitoring.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns cache stats JSON, or an error string.
+/// Returns cache hit/miss and memory statistics for monitoring.
 ///
 /// # Errors
 ///
-/// Returns an error if stats cannot be collected.
+/// Returns an error if the statistics cannot be collected or serialised.
 #[tauri::command]
 pub async fn MountainGetCacheStats(
 	app_handle:AppHandle,

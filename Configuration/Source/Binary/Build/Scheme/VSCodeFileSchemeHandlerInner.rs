@@ -81,7 +81,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	let CleanPath = NormalizePath(FilePath);
 
-	// P1.5 fix: DevTools fetches `*.js.map` for every bundled script it loads
+	// DevTools fetches `*.js.map` for every bundled script it loads
 	// to render pretty stack traces. Our `Static/Application/` tree ships the
 	// JS files without their `.map` siblings (esbuild's `sourcemap:false` path)
 	// so those requests always 404. Short-circuit here with a clean
@@ -198,7 +198,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			AbsolutePath
 		);
 
-		// LAND-PATCH B7.P01: route through the mmap cache. First
+		// Route through the mmap cache. First
 		// hit on a path mmaps the file; subsequent hits are
 		// wait-free DashMap reads. Brotli sibling (`<file>.br`)
 		// is auto-discovered and served when the request offers
@@ -363,7 +363,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		Some(Root) => {
 			let FilesystemPath = std::path::Path::new(&Root).join(&CleanPath);
 
-			// LAND-PATCH B7.P01: mmap-cache the StaticRoot fallback
+			// Mmap-cache the StaticRoot fallback
 			// path so dev-mode workbench reloads pay the syscall
 			// once per asset for the entire session. The open is the
 			// existence probe - `NotFound` falls through to the 404
@@ -471,27 +471,23 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 /// Single-pass normalization of the post-authority resource path.
 ///
-/// 1. Truncate at the first `?` or `#` so filesystem / asset-resolver lookups
+/// 1. Truncate at the first `?` or `#` so filesystem and asset-resolver lookups
 ///    operate on a clean path component. Roo's runtime sourcemap-probe (`vZt`
-///    in its bundle) fetches `<src>?source-map=true` which would otherwise hit
-///    the asset_resolver as a literal `index.js?source-map=true` filename and
-///    either 404 or fall through to the SPA-fallback `index.html` (5765 bytes
-///    served as `application/octet-stream`). With the strip,
-///    `index.js?source-map=true` → `index.js`, which exists on disk and serves
-///    correctly with the right MIME. Sourcemap-probe URLs that point to
-///    non-existent suffixes (`index.map.json`, `index.sourcemap`) still 404
-///    silently; that is the intended behavior of `vZt`'s preload list.
-/// 2. Strip the `/out/` prefix if present - our assets are at
-///    `/Static/Application/vs/` not `/Static/Application/out/vs/`.
-/// 3. Remap `Static/node_modules/` → `Static/Application/node_modules/`. VS
-///    Code's nodeModulesPath = 'vs/../../node_modules' resolves `../../` from
+///    in its bundle) fetches `<src>?source-map=true`, which would otherwise hit
+///    the asset resolver as a literal `index.js?source-map=true` filename and
+///    either 404 or fall through to the SPA-fallback `index.html`. With the
+///    strip, `index.js?source-map=true` becomes `index.js`.
+/// 2. Strip the `Static/Application/out/` or `Static/Application//out/` prefix
+///    when present - our assets live at `Static/Application/vs/`, not under
+///    `Static/Application/out/`.
+/// 3. Remap `Static/node_modules/` to `Static/Application/node_modules/`. VS
+///    Code's `nodeModulesPath = 'vs/../../node_modules'` resolves `../../` from
 ///    `Static/Application/vs/` up to `Static/`; the browser canonicalizes this
-///    to `Static/node_modules/` but our files live at
+///    to `Static/node_modules/`, but our files live at
 ///    `Static/Application/node_modules/`.
 ///
-/// Rules 2 and 3 are mutually exclusive on the prefix, so the single
-/// `if`/`else` chain applies exactly the rewrite the former sequential
-/// `replacen` passes did.
+/// The prefixes are mutually exclusive, so one nested `match` applies the
+/// rewrite.
 fn NormalizePath(FilePath:&str) -> String {
 	let WithoutQuery = match FilePath.find(['?', '#']) {
 		Some(Index) => &FilePath[..Index],
@@ -524,13 +520,10 @@ fn NormalizePath(FilePath:&str) -> String {
 	}
 }
 
-/// Cache-Control policy for a resolved path. Fingerprinted bundle
-/// assets (content-hashed `js` / `css` / `woff2` filenames under the
-/// `Static/` bundle tree) never change bytes under the same URL, so
-/// they are safe to mark `immutable`. HTML and everything else -
-/// including absolute-OS extension files, which can change on disk
-/// between sessions - stays on a short max-age and revalidates via
-/// `ETag` / `If-None-Match`.
+/// Cache-Control policy for a resolved path. `Static/` paths ending in `.js`,
+/// `.css` or `.woff2` are marked `immutable`; everything else - including
+/// absolute-OS extension files, which can change on disk between sessions -
+/// stays on a short max-age and revalidates via `ETag` / `If-None-Match`.
 fn CacheControlFor(CleanPath:&str) -> &'static str {
 	if CleanPath.starts_with("Static/")
 		&& (CleanPath.ends_with(".js")
@@ -564,9 +557,9 @@ fn IfNoneMatchSatisfied(
 		.unwrap_or(false)
 }
 
-/// `304 Not Modified` carrying the same `ETag` / `Cache-Control` /
-/// CORS surface as the corresponding `200` response, with an empty
-/// body.
+/// `304 Not Modified` carrying `ETag`, `Cache-Control`,
+/// `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy` with an
+/// empty body.
 fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 	Builder::new()
 		.status(304)
@@ -578,9 +571,10 @@ fn BuildNotModified(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
 		.unwrap_or_else(|_| BuildErrorResponse(500, "Failed to build response"))
 }
 
-/// Weak ETag for embedded (asset_resolver) bytes. Embedded assets have
-/// no mtime, so hash the content once per path and memoize the tag;
-/// the format matches the mmap-cache `W/"<a>-<b>"` shape.
+/// Weak ETag for embedded (asset_resolver) bytes. Embedded assets have no
+/// mtime, so hash the content once per path and memoize the tag; the format
+/// matches the mmap-cache `W/"<a>-<b>"` shape. Memoization is keyed only by
+/// path and does not invalidate when the bytes change.
 fn EmbeddedETag(CleanPath:&str, Bytes:&[u8]) -> String {
 	use std::{hash::Hasher, sync::OnceLock};
 

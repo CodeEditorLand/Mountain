@@ -33,31 +33,29 @@ use tokio::{
 
 use crate::dev_log;
 
-/// A local HTTP/HTTPS service registered with the land:// scheme
-///
-/// # Fields
-///
-/// - `name`: Domain name (e.g., "code.editor.land")
-/// - `port`: Local port where the service is listening
-/// - `tls_port`: Optional TLS port for HTTPS (defaults to port + 1000 if not
-///   specified)
-/// - `use_tls`: Whether the service uses HTTPS
-/// - `HealthCheckPath`: Optional path for health check endpoint
+/// A local HTTP/HTTPS service registered with the `land://` scheme.
 #[derive(Debug, Clone)]
 pub struct LocalService {
+	/// Domain name (for example `code.editor.land`).
 	pub name:String,
 
+	/// Local HTTP port where the service is listening.
 	pub port:u16,
 
+	/// Optional TLS port; `GetPort` falls back to `port + 1000`.
 	pub tls_port:Option<u16>,
 
+	/// Whether the service uses HTTPS.
 	pub use_tls:bool,
 
+	/// Optional health-check path (defaults to `/health` in `HealthCheck`).
 	pub HealthCheckPath:Option<String>,
 }
 
 impl LocalService {
-	/// Get the appropriate port based on TLS configuration
+	/// Returns the TLS port when `use_tls` is set, otherwise the HTTP port.
+	///
+	/// A missing TLS port falls back to `port + 1000`.
 	pub fn GetPort(&self) -> u16 {
 		if self.use_tls {
 			self.tls_port.unwrap_or_else(|| self.port + 1000)
@@ -67,11 +65,11 @@ impl LocalService {
 	}
 }
 
-/// Registry for tracking local HTTP/HTTPS services
+/// Registry for tracking local HTTP/HTTPS services.
 ///
-/// Provides thread-safe methods to register and lookup services by domain name.
-/// Supports both HTTP and HTTPS protocols with automatic TLS certificate
-/// provisioning.
+/// Provides thread-safe methods to register and lookup services by domain name
+/// through a concurrent `BBTreeMap`; an optional certificate manager supplies
+/// TLS configuration on demand.
 #[derive(Clone)]
 pub struct ServiceRegistry {
 	/// Inner storage using a concurrent `BBTreeMap`
@@ -86,9 +84,7 @@ pub struct ServiceRegistry {
 }
 
 impl ServiceRegistry {
-	/// Create a new ServiceRegistry instance
-	///
-	/// Returns an empty registry ready to accept service registrations.
+	/// Creates an empty HTTP-only registry.
 	pub fn new() -> Self {
 		dev_log!("lifecycle", "[ServiceRegistry] Creating new ServiceRegistry");
 
@@ -120,16 +116,9 @@ impl ServiceRegistry {
 		}
 	}
 
-	/// Register a local HTTP service
+	/// Registers a plain-HTTP service with an optional health-check path.
 	///
-	/// # Parameters
-	///
-	/// - `name`: Domain name (e.g., "code.editor.land")
-	/// - `port`: Local port where the service is listening
-	/// - `HealthCheckPath`: Optional path for health check endpoint (e.g.,
-	///   "/health")
-	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust
 	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
@@ -152,17 +141,11 @@ impl ServiceRegistry {
 		self.RegisterWithOptions(name, port, None, false, HealthCheckPath);
 	}
 
-	/// Register a local service with TLS options
+	/// Registers a service with optional TLS settings.
 	///
-	/// # Parameters
+	/// An existing registration with the same `name` is overwritten.
 	///
-	/// - `name`: Domain name (e.g., "code.editor.land")
-	/// - `port`: Local HTTP port
-	/// - `tls_port`: Optional TLS port (defaults to port + 1000)
-	/// - `use_tls`: Whether to enable HTTPS
-	/// - `HealthCheckPath`: Optional path for health check endpoint
-	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust
 	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
@@ -254,18 +237,9 @@ impl ServiceRegistry {
 		);
 	}
 
-	/// Look up a service by domain name
+	/// Looks up a service by domain name and returns a clone.
 	///
-	/// # Parameters
-	///
-	/// - `name`: Domain name to look up
-	///
-	/// # Returns
-	///
-	/// - `Some(LocalService)` if found
-	/// - `None` if not registered
-	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust
 	/// # use Mountain::Binary::Build::ServiceRegistry::ServiceRegistry;
@@ -305,17 +279,16 @@ impl ServiceRegistry {
 			.collect()
 	}
 
-	/// Perform a health check on a registered service
+	/// Performs an HTTP health check against a registered service.
 	///
-	/// # Parameters
+	/// Sends a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
+	/// `HealthCheckPath` (default `/health`) and returns `Ok(true)` only when the
+	/// response contains `HTTP/1.1 200` or `HTTP/1.0 200`.
 	///
-	/// - `name`: Domain name of the service to check
+	/// # Errors
 	///
-	/// # Returns
-	///
-	/// - `Ok(true)` if service is healthy and responding
-	/// - `Ok(false)` if service is not healthy
-	/// - `Err` if service not found or health check fails
+	/// Returns `Err` when `name` is not registered. Connection, write and read
+	/// failures return `Ok(false)`.
 	pub async fn HealthCheck(
 		&self,
 

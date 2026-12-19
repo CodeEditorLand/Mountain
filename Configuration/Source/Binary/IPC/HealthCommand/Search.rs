@@ -1,16 +1,18 @@
-//! # Mountain::Binary::IPC::HealthCommand::Search
+//! # Mountain::Binary::IPC::HealthCommand::Search: search service health probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `cocoon_search_service_health`: reports whether the search
-//! service is ready: the runtime state is present and either no workspace
-//! folder is open or at least one open folder resolves to an existing
-//! directory.
+//! - `cocoon_search_service_health(app_handle) -> Result<bool, String>`: true
+//!   when the runtime state is present and either no workspace folder is open
+//!   or at least one open folder resolves to an existing directory; false
+//!   when the runtime state is absent.
+//! - Refuses fabricated readiness: a missing runtime, or open folders none of
+//!   which resolves to a directory, returns `false` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No fabricated readiness: a missing runtime or only-missing folders answer
-//!   `false`.
+//! - Does not inspect the search index or query service health beyond folder
+//!   existence.
 
 use std::sync::Arc;
 
@@ -18,6 +20,12 @@ use tauri::Manager;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Reports search-service readiness from the runtime state and open workspace
+/// folders.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn cocoon_search_service_health(
 	app_handle:tauri::AppHandle,

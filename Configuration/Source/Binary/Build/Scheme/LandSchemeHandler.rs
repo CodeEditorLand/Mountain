@@ -120,16 +120,12 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			// Clone body before using it
 			let body_bytes = body.clone();
 
-			// LAND-FIX B1.P1: MIME-honesty on 404. The localhost
-			// server (or Astro/Vite dev page underneath) returns an
-			// HTML body with `Content-Type: text/html` for any
-			// missing path. The webview asks for `.js`/`.json`/`.css`
-			// files; when it parses the HTML body as JS it crashes
-			// with `SyntaxError: Unexpected token '<'` at column N -
-			// the exact symptom reported in the release-electron-
-			// bundled run. Rewrite the response to text/plain empty
-			// body when the request was for a known asset extension
-			// AND upstream returned non-2xx.
+			// MIME honesty on 404: a localhost dev server (Astro/Vite)
+			// returns an HTML body for missing paths. The webview asks for
+			// `.js`/`.json`/`.css` files; parsing HTML as JS crashes with
+			// `SyntaxError: Unexpected token '<'`. Rewrite the response to
+			// text/plain with an empty body when the request is for a known
+			// asset extension and upstream returned non-2xx.
 			let LowerPath = path.to_ascii_lowercase();
 
 			let IsAssetRequest = LowerPath.ends_with(".js")

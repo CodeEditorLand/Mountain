@@ -1,37 +1,27 @@
-//! # Mountain::Binary::IPC::ConfigurationUpdateCommand
+//! # Mountain::Binary::IPC::ConfigurationUpdateCommand: configuration update command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainUpdateConfigurationFromWind`: accepts configuration
-//! updates from Wind and applies them through `ConfigurationBridge`, returning
-//! `null` on success.
+//! - `MountainUpdateConfigurationFromWind(app_handle, config) -> Result<Value, String>`:
+//!   applies configuration updates from Wind through `ConfigurationBridge` and
+//!   returns `Value::Null` on success.
+//! - Refuses invalid structure and persistence failures with bridge error
+//!   strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid structure or persistence failures: error strings from the bridge.
+//! - Returns no updated configuration; only `null` on success.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Update configuration from Wind.
-///
-/// This command accepts configuration updates from the Wind frontend
-/// and processes them through the ConfigurationBridge.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-/// * `config` - JSON object containing configuration updates
-///
-/// # Returns
-///
-/// Returns a JSON response confirming the update, or an error string.
+/// Applies configuration updates from the Wind frontend through the bridge and
+/// returns `null`.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Configuration structure is invalid
-/// - Update cannot be persisted
+/// Returns an error if the structure is invalid or the update cannot be
+/// persisted.
 #[tauri::command]
 pub async fn MountainUpdateConfigurationFromWind(
 	app_handle:AppHandle,

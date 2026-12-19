@@ -55,7 +55,7 @@ pub mod VSCodeFileSchemeHandlerInner;
 
 pub mod VSCodeWebviewSchemeHandlerInner;
 
-// Global service registry (will be initialized in Tauri setup)
+// Global service registry (initialized in Tauri setup before requests).
 static Registry:RwLock<Option<ServiceRegistry>> = RwLock::new(None);
 
 /// Initialize the global service registry
@@ -180,7 +180,7 @@ fn ShouldCache(path:&str) -> bool {
 /// - domain: "code.editor.land"
 /// - path: "/path/to/resource"
 ///
-/// # Example
+/// # Examples
 ///
 /// ```rust
 /// # use Mountain::Binary::Build::Scheme::ParseLandURI;
@@ -189,6 +189,10 @@ fn ShouldCache(path:&str) -> bool {
 /// assert_eq!(domain, "code.editor.land");
 /// assert_eq!(path, "/api/status");
 /// ```
+///
+/// # Errors
+///
+/// Returns `Err` when the URI lacks the `land://` prefix.
 pub fn ParseLandURI(uri:&str) -> Result<(String, String), String> {
 	// Remove the land:// prefix
 	let without_scheme = uri
@@ -220,48 +224,11 @@ pub fn ParseLandURI(uri:&str) -> Result<(String, String), String> {
 	Ok((domain, path))
 }
 
-/// Handles `land://` custom protocol requests
+/// Handles `land://` custom protocol requests by delegating to
+/// `LandSchemeHandler::Fn`.
 ///
-/// This function is called by Tauri when a webview makes a request to the
-/// `land://` protocol. It routes the request to local HTTP services via the
-/// ServiceRegistry.
-///
-/// # Parameters
-///
-/// - `request`: The incoming webview request with URI path and headers
-///
-/// # Returns
-///
-/// A Tauri response with:
-/// - Status code from local service (or error status)
-/// - Headers from local service plus CORS headers
-/// - Response body from local service (or error body)
-///
-/// # Implementation Details
-///
-/// 1. Parse the land:// URI to extract domain and path
-/// 2. Look up the service in the ServiceRegistry
-/// 3. Handle CORS preflight (OPTIONS) requests
-/// 4. Check cache for static assets
-/// 5. Forward the request to the local service
-/// 6. Add CORS headers to the response
-/// 7. Cache static assets for future requests
-///
-/// # Error Handling
-///
-/// - 400: Invalid URI format
-/// - 404: Service not found in registry
-/// - 503: Service unavailable / request failed
-///
-/// # Example
-///
-/// ```rust
-/// # use Mountain::Binary::Build::Scheme::LandSchemeHandler;
-/// tauri::Builder::default()
-/// 	.register_uri_scheme_protocol("fiddee", |_app, request| {
-/// 		LandSchemeHandler(&request)
-/// 	});
-/// ```
+/// Returns the forwarded response with CORS headers, a cached response, a CORS
+/// preflight response, or an error response (400, 404, 500 or 503).
 pub fn LandSchemeHandler(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	LandSchemeHandler::Fn(request)
 }
@@ -380,27 +347,12 @@ pub fn GetLandPort(name:&str) -> Option<u16> {
 	registry.lookup(name).map(|s| s.port)
 }
 
-/// Handles `land://` custom protocol requests asynchronously
+/// Handles `land://` custom protocol requests asynchronously.
 ///
-/// This is the asynchronous version of `LandSchemeHandler` that uses
-/// Tauri's `URISchemeResponder` to respond asynchronously, allowing the
-/// request processing to happen in a separate thread.
+/// Spawns a thread that calls `LandSchemeHandler` and sends the response
+/// through `responder`.
 ///
-/// This is the recommended handler for production use as it provides better
-/// performance and doesn't block the main thread.
-///
-/// # Parameters
-///
-/// - `_ctx`: The URI scheme context (not used in current implementation)
-/// - `request`: The incoming webview request with URI path and headers
-/// - `responder`: The responder to send the response back asynchronously
-///
-/// # Platform Support
-///
-/// - **macOS, Linux**: Uses `land://localhost/` as Origin
-/// - **Windows**: Uses `http://land.localhost/` as Origin by default
-///
-/// # Example
+/// # Examples
 ///
 /// ```rust
 /// # use Mountain::Binary::Build::Scheme::LandSchemeHandlerAsync;
@@ -411,10 +363,6 @@ pub fn GetLandPort(name:&str) -> Option<u16> {
 /// 	},
 /// );
 /// ```
-///
-/// Note: This implementation uses thread spawning as a workaround since
-/// Tauri 2.x's async scheme handler API requires specific runtime setup.
-/// The thread-based approach works correctly and is production-ready.
 pub fn LandSchemeHandlerAsync<R:tauri::Runtime>(
 	_ctx:tauri::UriSchemeContext<'_, R>,
 
@@ -430,14 +378,8 @@ pub fn LandSchemeHandlerAsync<R:tauri::Runtime>(
 	});
 }
 
-/// Get the appropriate Access-Control-Allow-Origin header for the current
-/// platform
-///
-/// Tauri uses different origins for custom URI schemes on different platforms:
-/// - macOS, Linux: land://localhost/
-/// - Windows: <http://land.localhost/>
-///
-/// Returns a comma-separated list of origins to support all platforms.
+/// Returns the combined list of custom-scheme origins for macOS, Linux and
+/// Windows.
 fn GetCORSOrigins() -> &'static str {
 	// Support both macOS/Linux (land://localhost) and Windows (http://land.localhost)
 	"land://localhost, http://land.localhost, land://code.editor.land"
@@ -470,9 +412,9 @@ pub fn Scheme() {}
 ///                          This path maps to Sky/Target/Static/Application/vs/workbench/foo.js
 /// ```
 ///
-/// The `/out/` prefix that the workbench appends is stripped if present,
-/// since our assets live at `/Static/Application/vs/` not
-/// `/Static/Application/out/vs/`.
+/// The `Static/Application/out/` prefix that the workbench appends is stripped
+/// when present, since our assets live at `Static/Application/vs/`, not under
+/// `Static/Application/out/`.
 ///
 /// # Parameters
 ///
@@ -481,7 +423,9 @@ pub fn Scheme() {}
 ///
 /// # Returns
 ///
-/// Response with file contents and correct MIME type, or 404
+/// A response with file contents and correct MIME type, a `204` for `.map`
+/// probes, a `404` when unresolved, or a `500` when a panic is caught or the
+/// response cannot be built.
 pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
 
@@ -524,56 +468,18 @@ pub fn VSCodeFileSchemeHandler<R:tauri::Runtime>(
 
 /// Custom URI scheme handler for `vscode-webview://` requests.
 ///
-/// VS Code's `WebviewElement` (used by every extension webview - Roo
-/// Code, Claude, GitLens, custom-editor providers) wraps the inner
-/// extension HTML in an `<iframe>` whose `src` is
-/// `vscode-webview://<authority>/index.html?...`. The `<authority>` is
-/// a per-instance random base32 string. The authority is irrelevant to
-/// the bytes served - all that matters is the path component, which
-/// always resolves under
-/// `vs/workbench/contrib/webview/browser/pre/`.
-///
-/// In stock Electron VS Code, `app.protocol.registerStreamProtocol(
-/// 'vscode-webview', ...)` serves this directory. Under Tauri 2.x +
-/// WKWebView, `register_asynchronous_uri_scheme_protocol("vscode-webview",
-/// ...)` installs an equivalent `WKURLSchemeHandler`. Without this handler,
-/// every extension that uses `webviewView` / `WebviewPanel` /
-/// `CustomEditor` lands the inner iframe at a `vscode-webview://...`
-/// URL the WKWebView can't resolve, the iframe stays blank, and the
-/// extension surface is dead.
-///
-/// Three resources live under `pre/`:
-///   - `index.html`        - the webview shell that bridges `postMessage`
-///     between workbench host and inner extension HTML
-///   - `service-worker.js` - registered by `index.html` to intercept
-///     `vscode-webview-resource` requests for extension-shipped assets
-///   - `fake.html`         - sandbox stub used as a placeholder before
-///     extension HTML arrives via postMessage
-///
-/// Anything else (querystrings, extra path segments, GUID-like
-/// authorities) is silently dropped; the extension's actual content
-/// gets piped in via the `swMessage` channel after `index.html` boots,
-/// not through this scheme handler.
-///
-/// # Parameters
-///
-/// - `AppHandle`: Tauri AppHandle for resolving the embedded asset resolver and
-///   the dev-mode `Static/Application/` filesystem fallback (same chain as
-///   `VSCodeFileSchemeHandler`).
-/// - `Request`: The incoming request - typically a `GET` for one of the three
-///   pre-baked files.
+/// Delegates to `VSCodeWebviewSchemeHandlerInner::Fn`, catching panics and
+/// returning a 500 response. The inner handler strips the per-instance
+/// authority, query and fragment, rejects paths containing `..`, and serves
+/// files under `vs/workbench/contrib/webview/browser/pre/` from the embedded
+/// asset resolver or the dev filesystem root.
 ///
 /// # Returns
 ///
-/// A `Response<Vec<u8>>` carrying:
-///   - `200 OK` with the file bytes + correct MIME (`text/html` /
-///     `application/javascript`) when found, or
-///   - `404 Not Found` when the resolved path falls outside the `pre/`
-///     directory or the asset isn't shipped.
-///
-/// CORS headers are permissive (`*`) to match the workbench host's
-/// `vscode-webview-resource:` traffic, which round-trips through the
-/// service worker registered by `index.html`.
+/// A response with permissive CORS headers: `200` with file bytes and MIME
+/// when found, `400` for a missing prefix or path, `404` for an empty or
+/// traversal path or an unresolved asset, or `500` on a caught panic or
+/// response-build failure.
 pub fn VSCodeWebviewSchemeHandler<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
 

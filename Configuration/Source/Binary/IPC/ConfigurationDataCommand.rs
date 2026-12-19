@@ -1,57 +1,37 @@
-//! # Mountain::Binary::IPC::ConfigurationDataCommand
+//! # Mountain::Binary::IPC::ConfigurationDataCommand: configuration data commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri commands `GetConfigurationData` and `SaveConfigurationData`: retrieve
-//! and persist Wind configuration data through `ConfigurationBridge`.
+//! - `GetConfigurationData(app) -> Result<Value, String>`: loads the current
+//!   Wind configuration data through `ConfigurationBridge`.
+//! - `SaveConfigurationData(app, config_data) -> Result<(), String>`: persists
+//!   configuration data through `ConfigurationBridge`.
+//! - Refuses load, validation and persistence failures with bridge error
+//!   strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Load, validation or persistence failures: bridge error strings.
+//! - Delegates all validation and file access to `ConfigurationBridge`.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Get configuration data for Wind frontend.
-///
-/// Retrieves the current configuration data for display/editing in Wind.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns configuration data as JSON, or an error string.
+/// Returns the current configuration data as JSON for display and editing in
+/// Wind.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Configuration cannot be loaded
-/// - File system errors occur
+/// Returns an error if the bridge cannot load the configuration.
 #[tauri::command]
 pub async fn GetConfigurationData(app:AppHandle) -> Result<Value, String> {
 	crate::IPC::ConfigurationBridge::get_configuration_data(app).await
 }
 
-/// Save configuration data from Wind frontend.
-///
-/// Persists configuration data provided by the Wind frontend.
-///
-/// # Arguments
-///
-/// * `app` - Tauri application handle
-/// * `config_data` - JSON object containing configuration data to save
-///
-/// # Returns
-///
-/// Returns success or an error string.
+/// Persists configuration data supplied by the Wind frontend.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Configuration validation fails
-/// - File system errors occur when persisting
+/// Returns an error if validation or persistence fails in the bridge.
 #[tauri::command]
 pub async fn SaveConfigurationData(
 	app:AppHandle,

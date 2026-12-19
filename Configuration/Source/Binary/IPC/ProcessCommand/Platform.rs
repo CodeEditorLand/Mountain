@@ -1,15 +1,22 @@
 //! # Mountain::Binary::IPC::ProcessCommand::Platform: report platform id
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `process_get_platform`: returns the Wind/Node-style platform
-//! identifier (`darwin`/`win32`/`linux`, else the raw OS name), mirroring
-//! `process.platform`.
+//! - `process_get_platform() -> Result<String, String>`: returns the
+//!   Wind/Node-style platform identifier (`darwin`/`win32`/`linux`, else the
+//!   raw OS name), mirroring `process.platform`.
+//! - `MUST` keep the snake_case wire name `process_get_platform`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: cannot fail on supported platforms.
+//! - Reports the compile-time target OS, not runtime detection.
+//! - Does not return `Err`.
 
+/// Returns the Wind/Node-style platform identifier for the target OS.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn process_get_platform() -> Result<String, String> {
 	Ok(match std::env::consts::OS {

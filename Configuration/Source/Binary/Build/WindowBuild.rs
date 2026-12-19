@@ -247,20 +247,18 @@ pub fn WindowBuild(
 	// Build the main window
 	let MainWindow = WindowBuilder.build()?;
 
-	// DevTools auto-open lives in `Binary/Main/AppLifecycle.rs:174`
-	// (gated on `cfg(debug_assertions)`, with a `[Window] Debug build:
-	// opening DevTools.` log line). Calling `open_devtools()` here as
-	// well opened a SECOND DevTools window on every debug launch -
-	// reported as "two DevTools" after the last rebuild. Single-source
-	// the call to AppLifecycle so the log line and the window match.
+	// DevTools handling lives in `Binary/Main/AppLifecycle.rs` (opt-in via
+	// `Inspect`, gated on `cfg(debug_assertions)`). Do not call
+	// `open_devtools()` here as well: that opens a second DevTools window.
 
 	Ok(MainWindow)
 }
 
 /// Build the initial webview URL, optionally appending `?folder=<path>`
 /// when `~/.fiddee/workspaces/RecentlyOpened.json` has an entry for the
-/// previous session's workspace. Falls back to plain `index.html` if
-/// the file is missing, malformed, or has no resolvable path.
+/// previous session's workspace. Falls back to plain `index.html` if the file
+/// is missing, malformed, has no resolvable path, or the path is not a
+/// directory.
 ///
 /// The returned string is already URL-encoded and safe to feed to
 /// `WebviewUrl::External`.

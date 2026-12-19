@@ -1,29 +1,21 @@
-//! # Mountain::Binary::IPC::IPCStatusReportingStartCommand
+//! # Mountain::Binary::IPC::IPCStatusReportingStartCommand: start IPC status reporting
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainStartIPCStatusReporting`: starts periodic IPC status
-//! reporting with the default 60-second interval by delegating to
-//! `StatusReporter::Command::Start::Report`.
+//! - `MountainStartIPCStatusReporting(app_handle) -> Result<Value, String>`:
+//!   starts periodic IPC status reporting with a fixed 60-second interval by
+//!   delegating to `StatusReporter::Command::Start::Report`.
+//! - Refuses start failures with error strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: start failures propagate as strings.
+//! - The 60-second interval is hard-coded and not configurable through this
+//!   command.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Start IPC status reporting.
-///
-/// Enables periodic IPC status reporting for monitoring.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns confirmation JSON, or an error string.
+/// Starts periodic IPC status reporting at the fixed 60-second interval.
 ///
 /// # Errors
 ///

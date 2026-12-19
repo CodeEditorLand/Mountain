@@ -1,39 +1,31 @@
-//! # Mountain::Binary::IPC::UpdateSubscriptionCommand
+//! # Mountain::Binary::IPC::UpdateSubscriptionCommand: update subscription command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainSubscribeToUpdates`: reads `target` and `subscriber`
-//! from `subscription_data` and registers the subscription through
-//! `WindAdvancedSync::mountain_subscribe_to_updates`.
+//! - `MountainSubscribeToUpdates(app_handle, subscription_data) -> Result<Value, String>`:
+//!   reads string `target` and `subscriber` from `subscription_data`, registers
+//!   the subscription through `WindAdvancedSync` and returns `Value::Null`.
+//! - Refuses a missing or non-string `target` or `subscriber` with
+//!   `"Missing target"` or `"Missing subscriber"` (mechanism: `ok_or_else` on
+//!   `as_str`); sync failures return error strings (mechanism: `Result`,
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `target` or `subscriber`: `"Missing target"` / `"Missing
-//!   subscriber"`; sync failures: error strings.
+//! - Does not validate that `target` or `subscriber` refers to an existing
+//!   entity.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::dev_log;
 
-/// Subscribe to updates.
-///
-/// Subscribes a subscriber to receive updates for a target.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-/// * `subscription_data` - JSON object with target and subscriber fields
-///
-/// # Returns
-///
-/// Returns success JSON or an error string.
+/// Registers a subscriber for updates on a target and returns `null`.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Required fields missing
-/// - Subscription fails
+/// Returns an error if `target` or `subscriber` is missing or not a string, or
+/// if subscription registration fails.
 #[tauri::command]
 pub async fn MountainSubscribeToUpdates(
 	app_handle:AppHandle,

@@ -1,16 +1,19 @@
-//! # Mountain::Binary::IPC::HealthCommand::Process
+//! # Mountain::Binary::IPC::HealthCommand::Process: shared-process health probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `shared_process_service_health`: shared-process service
-//! health probe. `storage` is ready when the application state is present and
-//! the global memento directory exists; `update` is ready when the update
-//! cache directory (or its parent) exists; `search` delegates to
-//! `cocoon_search_service_health`.
+//! - `shared_process_service_health(app_handle, service) -> Result<bool, String>`:
+//!   dispatches `storage`, `update` and `search`; `storage` is ready when the
+//!   application state is present and the parent of `GlobalMementoPath` exists;
+//!   `update` is ready when the update cache directory or its parent exists;
+//!   `search` delegates to `cocoon_search_service_health`.
+//! - Refuses unknown service names by returning `false` (mechanism: `match`);
+//!   a missing application state returns `false` for `storage`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown services: return `false`.
+//! - Does not check that the memento file itself exists, only its parent
+//!   directory.
 
 use std::sync::Arc;
 
@@ -22,6 +25,12 @@ use crate::{
 	IPC::WindServiceHandlers::Update::Shared,
 };
 
+/// Reports readiness for a named shared-process service (`storage`, `update`
+/// or `search`).
+///
+/// # Errors
+///
+/// Does not currently return `Err`; an unknown service returns `false`.
 #[tauri::command]
 pub async fn shared_process_service_health(
 	app_handle:tauri::AppHandle,

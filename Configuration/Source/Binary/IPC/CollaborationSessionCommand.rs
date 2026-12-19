@@ -1,38 +1,32 @@
-//! # Mountain::Binary::IPC::CollaborationSessionCommand
+//! # Mountain::Binary::IPC::CollaborationSessionCommand: collaboration session commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri commands for collaboration sessions:
-//! `MountainCreateCollaborationSession` extracts `session_id`, applies default
-//! permissions (edit/view/comment/share) and returns `{sessionId}`;
-//! `MountainGetCollaborationSessions` serialises the session list.
+//! - `MountainCreateCollaborationSession(app_handle, session_data) -> Result<Value, String>`:
+//!   reads string `session_id` from `session_data`, creates a session with
+//!   edit/view/comment/share permissions and returns `{ "sessionId": <id> }`.
+//! - `MountainGetCollaborationSessions(app_handle) -> Result<Value, String>`:
+//!   serialises the existing session list.
+//! - Refuses a missing or non-string `session_id` with
+//!   `"Missing or invalid session_id in session_data"` (mechanism: `Require`);
+//!   creation and serialisation failures return error strings (mechanism:
+//!   `Result`, `M!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/invalid `session_id` or serialisation failures: error strings.
+//! - Always grants all four default permissions; custom permission sets are
+//!   not accepted from `session_data`.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Create collaboration session.
-///
-/// Creates a new collaboration session for multi-user editing.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-/// * `session_data` - JSON object containing session configuration
-///
-/// # Returns
-///
-/// Returns `{ "sessionId": <id> }` for the created session, or an error
-/// string.
+/// Creates a collaboration session with full default permissions and returns
+/// `{ "sessionId": <id> }`.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Session data is invalid
-/// - Session creation fails
+/// Returns an error if `session_id` is missing or not a string, or if session
+/// creation fails.
 #[tauri::command]
 pub async fn MountainCreateCollaborationSession(
 	app_handle:AppHandle,
@@ -70,21 +64,11 @@ pub async fn MountainCreateCollaborationSession(
 	Ok(serde_json::json!({ "sessionId": session_id }))
 }
 
-/// Get collaboration sessions.
-///
-/// Retrieves existing collaboration sessions.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns sessions JSON, or an error string.
+/// Returns the existing collaboration sessions serialised as JSON.
 ///
 /// # Errors
 ///
-/// Returns an error if sessions cannot be retrieved.
+/// Returns an error if serialisation fails.
 #[tauri::command]
 pub async fn MountainGetCollaborationSessions(
 	app_handle:AppHandle,

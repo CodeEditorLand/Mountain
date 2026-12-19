@@ -1,33 +1,24 @@
-//! # Mountain::Binary::IPC::IPCStatusHistoryCommand
+//! # Mountain::Binary::IPC::IPCStatusHistoryCommand: IPC status history command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainGetIPCStatusHistory`: retrieves historical IPC status
-//! data (changes over time, metrics timeline) by delegating to
-//! `StatusReporter::Command::History`.
+//! - `MountainGetIPCStatusHistory(app_handle) -> Result<Value, String>`:
+//!   retrieves historical IPC status data by delegating to
+//!   `StatusReporter::Command::History`.
+//! - Refuses history failures with error strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: history errors propagate as strings.
+//! - Does not paginate or filter the history locally.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Get IPC status history.
-///
-/// Retrieves historical IPC status data for analysis and monitoring.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns history JSON, or an error string.
+/// Returns historical IPC status data for analysis and monitoring.
 ///
 /// # Errors
 ///
-/// Returns an error if history cannot be retrieved.
+/// Returns an error if the history cannot be retrieved.
 #[tauri::command]
 pub async fn MountainGetIPCStatusHistory(
 	app_handle:AppHandle,

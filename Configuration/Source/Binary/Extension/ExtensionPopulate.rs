@@ -1,14 +1,20 @@
-//! # Mountain::Binary::Extension::ExtensionPopulate
+//! # Mountain::Binary::Extension::ExtensionPopulate: initial extension population
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scans and populates extensions from configured scan paths via
-//! `ExtensionScanner::ScanAndPopulateExtensions`.
+//! - `Fn(<ApplicationHandle>, <AppState>) -> Result<(), String>`: delegates to
+//!   `ExtensionScanner::ScanAndPopulateExtensions::Fn` with the app's extension
+//!   state, logging success or failure.
+//! - Refuses scan/populate failure by returning
+//!   `Err("Failed to scan and populate extensions: ...")` (mechanism: `Result`
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Scan/populate failures: logged and returned as `"Failed to scan and
-//!   populate extensions: …"`.
+//! - The underlying `ScanAndPopulateExtensions::Fn` currently logs and counts
+//!   per-path failures and always returns `Ok(())`, so the error branch is
+//!   defensive.
+//! - Does not scan paths or parse manifests itself.
 
 use crate::{
 	ApplicationState::State::ApplicationState::ApplicationState,
@@ -17,25 +23,10 @@ use crate::{
 
 /// Scans and populates extensions from the configured scan paths.
 ///
-/// # Parameters
-///
-/// - `ApplicationHandle` — The Tauri application handle
-/// - `AppState` — The application state containing extension information
-///
-/// # Returns
-///
-/// `Ok(())` on success, or `Err(String)` if population fails.
-///
-/// ## Behaviour
-///
-/// - Scanning all configured extension directories
-/// - Parsing extension metadata and manifests
-/// - Loading extension capabilities
-/// - Registering extensions with the application
-///
 /// # Errors
 ///
-/// Returns an error if extension scanning or population fails.
+/// Returns an error string when `ScanAndPopulateExtensions::Fn` returns an
+/// error, prefixed with `Failed to scan and populate extensions:`.
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle,
 

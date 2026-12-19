@@ -1,39 +1,32 @@
-//! # Mountain::Binary::IPC::DocumentSyncCommand
+//! # Mountain::Binary::IPC::DocumentSyncCommand: document sync commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri commands for document sync: `MountainAddDocumentForSync` reads
-//! `document_id` and `file_path` and registers the document;
-//! `MountainGetSyncStatus` returns the serialised sync status.
+//! - `MountainAddDocumentForSync(app_handle, document_data) -> Result<Value, String>`:
+//!   reads string `document_id` and `file_path` from `document_data`, registers
+//!   the document through `WindAdvancedSync` and returns `Value::Null`.
+//! - `MountainGetSyncStatus(app_handle) -> Result<Value, String>`: returns the
+//!   serialised sync status, or `Value::Null` when serialisation fails.
+//! - Refuses missing `document_id` or `file_path` with `"Missing document_id"`
+//!   or `"Missing file_path"` (mechanism: `ok_or_else` on `as_str`); sync
+//!   failures return error strings (mechanism: `Result`, `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `document_id`/`file_path`: `"Missing document_id"` / `"Missing
-//!   file_path"`; sync failures: error strings.
+//! - Does not check that `file_path` exists or is readable.
+//! - A status serialisation failure yields `null` rather than an error.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::dev_log;
 
-/// Add document for sync.
-///
-/// Registers a document for synchronization with remote collaborators.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-/// * `document_data` - JSON object with document_id and file_path fields
-///
-/// # Returns
-///
-/// Returns success JSON or an error string.
+/// Registers a document for synchronisation and returns `null`.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Required fields missing
-/// - Document registration fails
+/// Returns an error if `document_id` or `file_path` is missing or not a
+/// string, or if registration fails.
 #[tauri::command]
 pub async fn MountainAddDocumentForSync(
 	app_handle:AppHandle,
@@ -80,21 +73,11 @@ pub async fn MountainAddDocumentForSync(
 	.map(|_| Value::Null)
 }
 
-/// Get sync status.
-///
-/// Retrieves the current synchronization status for documents.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns sync status JSON, or an error string.
+/// Returns the current document synchronisation status as JSON.
 ///
 /// # Errors
 ///
-/// Returns an error if status cannot be retrieved.
+/// Returns an error if the status cannot be retrieved.
 #[tauri::command]
 pub async fn MountainGetSyncStatus(
 	app_handle:AppHandle,

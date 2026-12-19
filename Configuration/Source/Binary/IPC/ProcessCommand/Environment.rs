@@ -1,17 +1,25 @@
 //! # Mountain::Binary::IPC::ProcessCommand::Environment: shell environment
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `process_get_shell_env`: returns the full environment of the
-//! Mountain process (inherited from the user's shell), i.e. `process.env` for
-//! renderer code.
+//! - `process_get_shell_env() -> Result<HashMap<String, String>, String>`:
+//!   returns the full environment of the Mountain process (inherited from the
+//!   user's shell), i.e. `process.env` for renderer code.
+//! - `MUST` keep the snake_case wire name `process_get_shell_env`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: cannot fail on supported platforms.
+//! - Snapshots the process environment at call time and does not filter
+//!   secrets.
+//! - Does not return `Err`.
 
 use std::collections::HashMap;
 
+/// Returns the Mountain process environment as a key-value map.
+///
+/// # Errors
+///
+/// Does not currently return `Err`.
 #[tauri::command]
 pub async fn process_get_shell_env() -> Result<HashMap<String, String>, String>
 {

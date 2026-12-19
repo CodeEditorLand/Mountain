@@ -1,35 +1,25 @@
-//! # Mountain::Binary::IPC::ConfigurationStatusCommand
+//! # Mountain::Binary::IPC::ConfigurationStatusCommand: configuration status command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainGetConfigurationStatus`: returns the current
-//! configuration state (sources, validation results, pending changes) via
-//! `ConfigurationBridge`.
+//! - `MountainGetConfigurationStatus(app_handle) -> Result<Value, String>`:
+//!   returns the current configuration state (sources, validation results,
+//!   pending changes) through `ConfigurationBridge`.
+//! - Refuses status failures with bridge error strings (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: status errors propagate as strings.
+//! - Does not compute or cache status locally; delegates to the bridge.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
-/// Get configuration status.
-///
-/// This command retrieves the current status of the configuration
-/// including validation state and pending changes.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns a JSON object with configuration status, or an error string.
+/// Returns the current configuration status, including validation state and
+/// pending changes.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Status cannot be retrieved
+/// Returns an error if the bridge cannot retrieve the status.
 #[tauri::command]
 pub async fn MountainGetConfigurationStatus(
 	app_handle:AppHandle,

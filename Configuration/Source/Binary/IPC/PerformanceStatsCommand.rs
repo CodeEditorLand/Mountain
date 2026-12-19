@@ -1,34 +1,25 @@
-//! # Mountain::Binary::IPC::PerformanceStatsCommand
+//! # Mountain::Binary::IPC::PerformanceStatsCommand: performance statistics command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainGetPerformanceStats`: returns application performance
-//! metrics (CPU/memory, operational statistics) from
-//! `AdvancedFeatures::Performance`.
+//! - `MountainGetPerformanceStats(app_handle) -> Result<Value, String>`:
+//!   returns application performance metrics from
+//!   `AdvancedFeatures::Performance`.
+//! - Refuses collection and serialisation failures with error strings
+//!   (mechanism: `Result`, `M!` `Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Collection failures propagate; serialisation failures: `"Failed to
-//!   serialize performance stats: …"`.
+//! - Reports the provider's statistics without reshaping them…
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;
 
-/// Get performance stats.
-///
-/// Retrieves current performance statistics for monitoring.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns performance stats JSON, or an error string.
+/// Returns current performance statistics for monitoring.
 ///
 /// # Errors
 ///
-/// Returns an error if stats cannot be collected.
+/// Returns an error if the statistics cannot be collected or serialised.
 #[tauri::command]
 pub async fn MountainGetPerformanceStats(
 	app_handle:AppHandle,

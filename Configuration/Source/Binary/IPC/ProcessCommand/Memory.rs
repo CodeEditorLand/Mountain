@@ -1,18 +1,25 @@
-//! # Mountain::Binary::IPC::ProcessCommand::Memory
+//! # Mountain::Binary::IPC::ProcessCommand::Memory: process memory probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `process_get_memory_info`: returns process memory in
-//! `{private, shared, residentSet}` bytes from the shared
-//! `Environment::Utility::ProcessMetrics` probe (`ps` on macOS, `tasklist` on
-//! Windows, `/proc/self/statm` on Linux).
+//! - `process_get_memory_info() -> Result<Value, String>`: returns process
+//!   memory in `{private, shared, residentSet}` bytes from the shared
+//!   `Environment::Utility::ProcessMetrics` probe.
+//! - Refuses probe failures and unsupported platforms by returning a zeroed
+//!   triple (mechanism: `match` on `Option`).
+//! - `MUST` keep the snake_case wire name `process_get_memory_info`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Probe failures or unsupported platforms: zeroed triple.
+//! - Does not distinguish an unsupported platform from a probe failure.
 
 use serde_json::{Value, json};
 
+/// Returns process memory usage as `{private, shared, residentSet}` bytes.
+///
+/// # Errors
+///
+/// Does not currently return `Err`; a failed probe yields zeros.
 #[tauri::command]
 pub async fn process_get_memory_info() -> Result<Value, String> {
 	match crate::Environment::Utility::ProcessMetrics::Memory() {
