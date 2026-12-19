@@ -1,18 +1,23 @@
-//! # Mountain::RPC::CocoonService::GenericNotification::Commands::RegisterCommand
+//! # Mountain::RPC::CocoonService::GenericNotification::Commands::RegisterCommand: register
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Notification `registerCommand`: reads `commandId` and `extensionId` from
-//! params (defaulting empty) and registers the command with the environment.
+//! - `Fn(Params, Environment)`: reads `commandId` and `extensionId` from
+//!   `Params` (defaulting to the empty string) and registers the command via
+//!   `Environment.RegisterCommand`.
+//! - `MUST` default a missing or non-string `commandId` / `extensionId` to the
+//!   empty string (mechanism: `Texted` + `Or("")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Registration failures: logged as a warning rather than propagated.
+//! - Does not report registration failures: errors are logged at warn and the
+//!   function returns `()`.
 use serde_json::Value;
 use Common::Command::{Executor, Executor::Trait as _};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Registers a command from notification parameters, logging any failure.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
 
