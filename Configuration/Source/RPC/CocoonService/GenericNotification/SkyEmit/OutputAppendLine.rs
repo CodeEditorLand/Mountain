@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: appends `"\n"` to `value`, records it via
-//!   `OutputAppend::RecordAppend`, then offers it to the per-channel
-//!   coalescer.
+//!   `OutputAppend::RecordAppend`, then offers it to the per-channel coalescer.
 //! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
 //!   when the coalescer returns `false` (mechanism: early `return`).
 //!

@@ -5,15 +5,15 @@
 //! - `Fn(<Params>, <Environment>)`: inserts an `OutputChannelStateDTO` for a
 //!   non-empty `id`, sets its `Name` only when the stored name is empty, then
 //!   emits `sky://output/create` to `main` with `{ id, name }`.
-//! - `MUST NOT` overwrite an existing non-empty channel name (mechanism:
-//!   `if Entry.Name.is_empty()`).
+//! - `MUST NOT` overwrite an existing non-empty channel name (mechanism: `if
+//!   Entry.Name.is_empty()`).
 //! - A missing `id` or `name` defaults to `""` (mechanism: `Or`).
 //!
 //! ## Limits
 //!
 //! - An empty `id` skips registration but the event is still emitted.
-//! - Does not validate name length; `OutputChannelStateDTO::Create` is not
-//!   used here.
+//! - Does not validate name length; `OutputChannelStateDTO::Create` is not used
+//!   here.
 //! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};

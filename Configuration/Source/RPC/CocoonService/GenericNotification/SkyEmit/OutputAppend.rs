@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: records non-empty `channel`/`value` text
-//!   in `Feature.OutputChannels`, then offers it to the per-channel coalescer.
+//! - `Fn(<Params>, <Environment>)`: records non-empty `channel`/`value` text in
+//!   `Feature.OutputChannels`, then offers it to the per-channel coalescer.
 //! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
 //!   when the coalescer returns `false` (mechanism: `match`).
 //! - `MUST` record before coalescing so retained state exists even when the

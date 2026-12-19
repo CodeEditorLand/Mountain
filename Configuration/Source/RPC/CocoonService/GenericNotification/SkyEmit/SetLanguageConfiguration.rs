@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: emits `sky://language/configure` to
-//!   `main` with `Params` unchanged.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://language/configure` to `main`
+//!   with `Params` unchanged.
 //! - `MUST NOT` reshape or copy the payload (mechanism: `&Params` passed
 //!   directly to `emit_to`).
 //!

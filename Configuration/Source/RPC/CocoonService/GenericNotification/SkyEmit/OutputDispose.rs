@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: removes `channel` from
-//!   `Feature.OutputChannels`, then emits `sky://output/dispose` to `main`
-//!   with `{ channel }`.
+//!   `Feature.OutputChannels`, then emits `sky://output/dispose` to `main` with
+//!   `{ channel }`.
 //! - `MUST` remove retained state before emitting (mechanism: sequential
 //!   `Remove` then `emit_to`).
-//! - A missing `channel` defaults to `""` and the event still fires
-//!   (mechanism: `Or`).
+//! - A missing `channel` defaults to `""` and the event still fires (mechanism:
+//!   `Or`).
 //!
 //! ## Limits
 //!

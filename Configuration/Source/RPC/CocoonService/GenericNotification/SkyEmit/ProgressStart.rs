@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: emits `sky://progress/start` to `main`
-//!   with `{ cancellable, id, location, title }`.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://progress/start` to `main` with
+//!   `{ cancellable, id, location, title }`.
 //! - `MUST` default a missing `id` to `""` and `cancellable` to `false`
 //!   (mechanism: `Or`).
 //! - A missing `title` or `location` is sent as `null` (mechanism: `Option`).

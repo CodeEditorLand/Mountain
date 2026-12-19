@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Params>, <Environment>)`: emits `sky://progress/complete` to `main`
 //!   with `{ id }`.
-//! - A missing `id` defaults to `""` and the event still fires
-//!   (mechanism: `Or`).
+//! - A missing `id` defaults to `""` and the event still fires (mechanism:
+//!   `Or`).
 //!
 //! ## Limits
 //!

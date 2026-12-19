@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: emits `sky://native/openExternal` with
-//!   `{ url }`.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://native/openExternal` with `{
+//!   url }`.
 //! - A missing or non-string `url` becomes `""` (mechanism: `Or`).
 //!
 //! ## Limits

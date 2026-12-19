@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<Params>, <Environment>)`: marks the stored `channel` visible and
 //!   emits `sky://output/show` to `main` with `{ channel }`.
-//! - `MUST` set visibility before emitting (mechanism: sequential `update`
-//!   then `emit_to`).
-//! - A missing `channel` defaults to `""` and the event still fires
-//!   (mechanism: `Or`).
+//! - `MUST` set visibility before emitting (mechanism: sequential `update` then
+//!   `emit_to`).
+//! - A missing `channel` defaults to `""` and the event still fires (mechanism:
+//!   `Or`).
 //!
 //! ## Limits
 //!
