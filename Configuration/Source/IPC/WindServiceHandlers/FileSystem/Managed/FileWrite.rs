@@ -20,7 +20,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::Writer,
 };
 use serde_json::Value;
@@ -60,7 +60,9 @@ pub async fn Fn(
 			true,
 		)
 		.await
-		.map_err(|e:Common::Enum| format!("Failed to write file: {}", e))?;
+		.map_err(|e:Error_Common::Enum| {
+			format!("Failed to write file: {}", e)
+		})?;
 
 	dev_log!("vfs-verbose", "written: {} ({} bytes)", path, content.len());
 

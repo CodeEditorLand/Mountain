@@ -19,7 +19,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::Writer,
 };
 use serde_json::Value;
@@ -45,10 +45,9 @@ pub async fn Fn(
 
 	let provider:Arc<dyn Writer::Trait> = RunTime.Environment.Require();
 
-	provider
-		.Delete(&PathBuf::from(path), false, false)
-		.await
-		.map_err(|e:Common::Enum| format!("Failed to delete file: {}", e))?;
+	provider.Delete(&PathBuf::from(path), false, false).await.map_err(
+		|e:Error_Common::Enum| format!("Failed to delete file: {}", e),
+	)?;
 
 	dev_log!("vfs-verbose", "deleted: {}", path);
 

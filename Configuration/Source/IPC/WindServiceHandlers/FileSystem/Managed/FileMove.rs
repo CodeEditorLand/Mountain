@@ -19,7 +19,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use Common::{
 	Environment::Requires::Trait as _,
-	Error::Common,
+	Error::Common as Error_Common,
 	FileSystem::Writer,
 };
 use serde_json::Value;
@@ -54,7 +54,7 @@ pub async fn Fn(
 	provider
 		.Rename(&PathBuf::from(source), &PathBuf::from(destination), false)
 		.await
-		.map_err(|e:Common::Enum| {
+		.map_err(|e:Error_Common::Enum| {
 			format!("Failed to move file: {} -> {}", source, destination)
 		})?;
 
