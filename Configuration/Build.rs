@@ -109,7 +109,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			println!("cargo:warning=WaterCore Map: {}", Error);
 		}
 
-		if let Err(Error) = WaterCore::Surface::Fn(&Common, Mountain, &WaterDir)
+		if let Err(Error) =
+			WaterCore::FeatureSurface::Fn(&Common, Mountain, &WaterDir)
 		{
 			println!("cargo:warning=WaterCore Surface: {}", Error);
 		}
