@@ -20,6 +20,7 @@ version = "0.0.1"
 
 [dependencies]
 Lexeme = { workspace = true }
+Hosted = { workspace = true }
 
 bbtree = { workspace = true }
 hex = { workspace = true }

@@ -80,9 +80,7 @@ pub fn Declared(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 pub fn Referenced(Root:&Path) -> Result<BTreeSet<String>, Vec<String>> {
 	let Base = Root.join(SOURCE);
 
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
-
-	Walk(&Base, &mut Files);
+	let Files = Hosted::Walk::Files(&Base, Some("rs"));
 
 	let mut Names:BTreeSet<String> = BTreeSet::new();
 
@@ -123,9 +121,7 @@ pub fn UndeclaredAt(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 	let Base = Root.join(SOURCE);
 
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
-
-	Walk(&Base, &mut Files);
+	let Files = Hosted::Walk::Files(&Base, Some("rs"));
 
 	let mut Out:Vec<Struct> = Vec::new();
 
@@ -205,36 +201,9 @@ pub fn Undeclared(Root:&Path) -> Result<Vec<String>, Vec<String>> {
 	Ok(Referenced.difference(&Declared).cloned().collect())
 }
 
-/// Collect the Rust files under one directory.
+/// Collect the Rust files under one directory (shared `Hosted::Walk`).
 pub fn Files(Directory:&Path) -> Vec<std::path::PathBuf> {
-	let mut Out:Vec<std::path::PathBuf> = Vec::new();
-
-	Walk(Directory, &mut Out);
-
-	Out
-}
-
-/// Collect the Rust files under one directory.
-fn Walk(Directory:&Path, Out:&mut Vec<std::path::PathBuf>) {
-	let Entries = M!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
-
-	for Each in Entries.flatten() {
-		let Path = Each.path();
-
-		match Path.is_dir() {
-			true => Walk(&Path, Out),
-
-			false => {
-				match Path.extension().and_then(|Each| Each.to_str())
-					== Some("rs")
-				{
-					true => Out.push(Path),
-
-					false => {},
-				}
-			},
-		}
-	}
+	Hosted::Walk::Files(Directory, Some("rs"))
 }
 
 /// The feature names a walk collects.
