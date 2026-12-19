@@ -6,9 +6,10 @@ path = "Configuration/Source/Main.rs"
 Connective = { workspace = true }
 Constructive = { workspace = true }
 Lexeme = { workspace = true }
-
 Lower = { workspace = true }
 Store = { workspace = true, features = ["Query"] }
+WaterCore = { workspace = true }
+
 bbtree = { workspace = true }
 json5 = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
