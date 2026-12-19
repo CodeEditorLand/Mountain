@@ -1,16 +1,19 @@
-//! # Mountain::Command::Keybinding::GetUserKeybindings
+//! # Mountain::Command::Keybinding::GetUserKeybindings: user keybindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetUserKeybindings`: returns user overrides from
-//! `keybindings.json` in the app config directory as `{keybindings: [...]}`,
-//! including `-command` unbind rules, so the shortcuts UI can show and edit
-//! them.
+//! - `GetUserKeybindings(<ApplicationHandle>) -> Result<Value, String>`:
+//!   reads `keybindings.json` from the Tauri app config dir and returns
+//!   `{ "keybindings": [...] }`.
+//! - Refuses a missing, non-array or malformed file with an empty list;
+//!   refuses an unresolvable config directory with an `Err` carrying
+//!   `Cannot find app config dir` (mechanism: `match`/`Context`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing, non-array or malformed file: empty list (absent is the normal
-//!   first-run state); config-dir failure: formatted error.
+//! - Does not validate individual entries or expand `-command` unbinds; the
+//!   file's array is returned verbatim.
+//! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
 use std::sync::Arc;
 
@@ -27,7 +30,17 @@ use crate::{
 };
 
 #[command]
-/// Gets user keybindings.
+/// Returns the user keybindings from `keybindings.json`.
+///
+/// A missing, non-array or malformed file yields an empty list.
+///
+/// # Errors
+///
+/// Returns an error when the Tauri app config directory cannot be resolved.
+///
+/// # Panics
+///
+/// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn GetUserKeybindings(
 	ApplicationHandle:AppHandle<Wry>,
 ) -> Result<Value, String> {

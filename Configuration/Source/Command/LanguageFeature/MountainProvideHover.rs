@@ -1,13 +1,19 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideHover
+//! # Mountain::Command::LanguageFeature::MountainProvideHover: hover command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainProvideHover` (hover at cursor): delegates to
-//! `LanguageFeature::Hover::ProvideHoverImpl` with the URI and position.
+//! - `MountainProvideHover(application_handle, uri, position) -> Result<Value, String>`:
+//!   `#[tauri::command]` (hover at cursor) that logs the request and
+//!   delegates to `Hover::ProvideHoverImpl`.
+//! - `MUST` keep the `MountainProvideHover` name: Tauri registers the command
+//!   by its function name.
+//! - Refuses nothing locally: errors from `ProvideHoverImpl` propagate
+//!   unchanged as `Err(String)` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: errors from the implementation propagate.
+//! - Does not validate or parse arguments; `ProvideHoverImpl` owns validation
+//!   and URI parsing.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

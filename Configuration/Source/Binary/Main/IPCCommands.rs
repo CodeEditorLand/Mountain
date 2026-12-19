@@ -1,35 +1,12 @@
-//! # Mountain::Binary::Main::IPCCommands: IPC command index
+//! # Mountain::Binary::Main::IPCCommands: IPC command index shim
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Organizational shim for the IPC command layer: all Tauri IPC commands now
-//! live in the atomic modules under `Binary/IPC/` (workbench configuration,
-//! IPC messaging, Wind desktop, configuration sync/status/data, IPC status,
-//! performance/cache stats, collaboration, document sync, subscriptions), each
-//! returning `Result<serde_json::Value, String>`.
+//! - Declares no children and holds no definitions.
+//! - `MUST NOT` own command handlers: every IPC command lives in its own
+//!   module under `Binary/IPC/`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it declares no children and holds no definitions.
-
-// Note: All Tauri IPC commands are now in the atomic command modules
-// in Binary/IPC/*.rs. This module is kept for organizational purposes.
-//
-// Command modules:
-// - WorkbenchConfigurationCommand
-// - MessageReceiveCommand
-// - StatusGetCommand
-// - InvokeCommand
-// - WindConfigurationCommand
-// - ConfigurationUpdateCommand
-// - ConfigurationSyncCommand
-// - ConfigurationStatusCommand
-// - ConfigurationDataCommand
-// - IPCStatusCommand
-// - IPCStatusHistoryCommand
-// - IPCStatusReportingStartCommand
-// - PerformanceStatsCommand
-// - CollaborationSessionCommand
-// - DocumentSyncCommand
-// - UpdateSubscriptionCommand
-// - CacheStatsCommand
+//! - Nothing at this level: organizational shim; `Binary::IPC` owns the
+//!   command surface.

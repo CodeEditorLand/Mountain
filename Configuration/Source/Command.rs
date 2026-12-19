@@ -1,27 +1,32 @@
 //! # Mountain::Command: startup-registered commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Commands registered at startup and dispatched via Tauri invoke handlers:
-//! `Bootstrap`, `Registry` (generated from Knowledge.redb), `Composition` (the
-//! build seam), `Relay` (UI command bridge, compiled only where the composition
-//! provides `CommandRelay`), `Keybinding`, `LanguageFeature`,
-//! `SourceControlManagement` and `TreeView`.
+//! - Declares the command children: `Bootstrap` (native command registration),
+//!   `Registry` (generated command catalogue and routes from
+//!   `Knowledge.redb`), `Composition` (the build seam), `Relay` (UI command
+//!   bridge, compiled only where the composition provides `CommandRelay`),
+//!   `Keybinding`, `LanguageFeature`, `SourceControlManagement` and
+//!   `TreeView`.
+//! - `MUST NOT` re-export child items: callers use the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Relay` in headless builds: the module, trait, impl and `sky://` strings
-//!   do not exist.
+//! - Nothing at this level: declaration file; the children own each surface.
+//! - `Relay` does not exist in headless builds (module gated on
+//!   `Capability/CommandRelay`).
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Bootstrap module.
+/// Native command registration: local commands, generated routes and
+/// tree-view providers.
 pub mod Bootstrap;
 
-/// Generated command registry (from Knowledge.redb).
+/// Generated command catalogue and route table from `Knowledge.redb`.
 pub mod Registry;
 
-/// The composition seam: what this build carries.
+/// The composition seam: the `Relay` type for this build.
 pub mod Composition;
 
 /// UI-side command bridge, composed as a capability.
@@ -31,14 +36,17 @@ pub mod Composition;
 #[Rail::when("Capability/CommandRelay")]
 pub mod Relay;
 
-/// Keybinding module.
+/// Tauri keybinding commands bridging Sky requests to the keybinding
+/// registry.
 pub mod Keybinding;
 
-/// Languagefeature module.
+/// Tauri language-feature commands bridging Sky requests to the provider
+/// registry.
 pub mod LanguageFeature;
 
-/// Sourcecontrolmanagement module.
+/// Tauri SCM commands bridging Sky requests to the SCM provider registry.
 pub mod SourceControlManagement;
 
-/// Treeview module.
+/// Tauri tree-view commands bridging Sky requests to the tree-view provider
+/// registry.
 pub mod TreeView;

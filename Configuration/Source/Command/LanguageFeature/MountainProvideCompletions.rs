@@ -1,13 +1,19 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideCompletions
+//! # Mountain::Command::LanguageFeature::MountainProvideCompletions: completions command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainProvideCompletions`: code-completion suggestions,
-//! delegating to `LanguageFeature::Completions::ProvideCompletionsImpl`.
+//! - `MountainProvideCompletions(application_handle, uri, position, context) -> Result<Value, String>`:
+//!   `#[tauri::command]` that logs the request and delegates to
+//!   `Completions::ProvideCompletionsImpl`.
+//! - `MUST` keep the `MountainProvideCompletions` name: Tauri registers the
+//!   command by its function name.
+//! - Refuses nothing locally: errors from `ProvideCompletionsImpl` propagate
+//!   unchanged as `Err(String)` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: errors from the implementation propagate as strings.
+//! - Does not validate or parse arguments; `ProvideCompletionsImpl` owns
+//!   validation and parsing.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

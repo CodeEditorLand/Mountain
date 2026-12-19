@@ -1,14 +1,19 @@
-//! # Mountain::Command::LanguageFeature::InvokeProvider
+//! # Mountain::Command::LanguageFeature::InvokeProvider: provider invocation helper
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Generic helper reducing boilerplate in language-feature command handlers:
-//! resolves the run time's `LanguageFeature::Registry` provider, runs the
-//! handler future, and serialises the result to JSON.
+//! - `InvokeProvider(application_handle, handler) -> Result<Value, String>`:
+//!   resolves the `LanguageFeature::Registry` provider from the application
+//!   run time, awaits `handler(provider)`, and serialises its `Value` result
+//!   to JSON.
+//! - `MUST` return provider errors and serialisation errors as strings.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider errors and JSON serialisation errors: converted to strings.
+//! - Does not validate the request or retry; it invokes the single registered
+//!   provider once per call.
+//! - Does not guarantee that a provider is registered; `Require` supplies the
+//!   run time's provider.
 
 use std::sync::Arc;
 

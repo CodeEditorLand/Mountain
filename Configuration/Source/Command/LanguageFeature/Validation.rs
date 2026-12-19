@@ -1,14 +1,20 @@
-//! # Mountain::Command::LanguageFeature::Validation
+//! # Mountain::Command::LanguageFeature::Validation: request validation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Validates language-feature request parameters: non-empty URI and integer
-//! `line`/`character` fields on the position object.
+//! - `ValidateLanguageFeatureRequest(request_type, uri, position) -> Result<(), String>`:
+//!   requires a non-empty `uri` and a `position` JSON value whose `line` and
+//!   `character` fields are present and `u64` numbers.
+//! - Refuses an empty `uri`, a missing or non-`u64` `line`, and a missing or
+//!   non-`u64` `character` with an error string naming `request_type`
+//!   (mechanism: `Result` with `match` and `M!` guards).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty URI, missing or non-integer line/character: error strings naming the
-//!   request type.
+//! - Does not parse the URI or check that the position lies inside the
+//!   document.
+//! - Does not reject extra fields on `position`; a non-object value is
+//!   reported as a missing `line`.
 
 use serde_json;
 

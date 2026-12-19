@@ -1,14 +1,19 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideCodeActions
+//! # Mountain::Command::LanguageFeature::MountainProvideCodeActions: code-actions command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainProvideCodeActions`: quick fixes and refactorings
-//! for a code range, delegating to
-//! `LanguageFeature::CodeActions::ProvideCodeActionsImpl`.
+//! - `MountainProvideCodeActions(application_handle, uri, position, context) -> Result<Value, String>`:
+//!   `#[tauri::command]` that logs the request and delegates to
+//!   `CodeActions::ProvideCodeActionsImpl`.
+//! - `MUST` keep the `MountainProvideCodeActions` name: Tauri registers the
+//!   command by its function name.
+//! - Refuses nothing locally: errors from `ProvideCodeActionsImpl` propagate
+//!   unchanged as `Err(String)` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: errors from the implementation propagate as strings.
+//! - Does not validate or parse arguments; `ProvideCodeActionsImpl` owns
+//!   validation and URI parsing.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

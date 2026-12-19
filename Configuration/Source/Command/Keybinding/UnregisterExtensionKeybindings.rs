@@ -1,14 +1,19 @@
-//! # Mountain::Command::Keybinding::UnregisterExtensionKeybindings
+//! # Mountain::Command::Keybinding::UnregisterExtensionKeybindings: extension keybindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `UnregisterExtensionKeybindings`: removes every dynamic
-//! keybinding whose `Source` tag matches the extension (as written by
-//! `RegisterExtensionKeybindings`) and returns `{ success, removed }`.
+//! - `UnregisterExtensionKeybindings(<ApplicationHandle>,
+//!   <ExtensionIdentifier>) -> Result<Value, String>`: removes every dynamic
+//!   keybinding whose `Source` equals the extension id (as written by
+//!   `RegisterExtensionKeybindings`) and returns `{ success, removed }`.
+//! - Never returns `Err`: an unknown extension removes zero entries
+//!   (mechanism: `RemoveKeybindingsBySource` returns the removed count).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: an unknown extension removes zero entries.
+//! - Does not distinguish extension-registered entries from other sources
+//!   that happen to share the same source string.
+//! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
 use std::sync::Arc;
 
@@ -21,7 +26,11 @@ use crate::{
 };
 
 #[command]
-/// Unregisters extension keybindings.
+/// Removes the dynamic keybindings tagged with an extension id.
+///
+/// # Panics
+///
+/// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn UnregisterExtensionKeybindings(
 	ApplicationHandle:AppHandle<Wry>,
 

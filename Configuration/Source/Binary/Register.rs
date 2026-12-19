@@ -1,31 +1,32 @@
 //! # Mountain::Binary::Register: startup registration steps
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Startup registration steps invoked from `Binary::Main::AppLifecycle`:
-//! `CommandRegister` (Tauri invoke handlers), `IPCServerRegister` (internal
-//! IPC socket), `StatusReporterRegister` (background reporter task),
-//! `AdvancedFeaturesRegister` (feature flags/handlers) and `WindSyncRegister`
-//! (desktop config sync), each exposing a single `Fn()` entry point.
+//! - Declares the registration children called from
+//!   `Binary::Main::AppLifecycle`: `CommandRegister`, `IPCServerRegister`,
+//!   `StatusReporterRegister`, `AdvancedFeaturesRegister` and
+//!   `WindSyncRegister`.
+//! - Each child exposes one registration function named after its module.
+//! - `MUST NOT` re-export child items: callers use the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   registration.
+//! - Nothing at this level: declaration file; the children own registration.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Register all `#[tauri::command]` handlers with the Tauri invoke handler.
+/// Registers native commands with the Tauri application.
 pub mod CommandRegister;
 
-/// Bind and start the internal IPC server socket.
+/// Creates the Tauri IPC server and stores it in Tauri state.
 pub mod IPCServerRegister;
 
-/// Attach the background status-reporter task to the Tokio runtime.
+/// Initialises IPC status reporting.
 pub mod StatusReporterRegister;
 
-/// Register advanced feature flags and capability handlers.
+/// Initialises IPC advanced features.
 pub mod AdvancedFeaturesRegister;
 
-/// Register the Wind desktop configuration sync task.
+/// Initialises Wind advanced sync.
 pub mod WindSyncRegister;

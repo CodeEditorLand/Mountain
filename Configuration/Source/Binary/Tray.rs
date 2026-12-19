@@ -1,22 +1,24 @@
 //! # Mountain::Binary::Tray: system tray integration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! System tray for the Mountain application: `EnableTray` creates the initial
-//! icon and menu (Open/Hide/Quit) and `SwitchTrayIcon` swaps light/dark icon
-//! variants, with window-visibility toggling on left-click; degrades
-//! gracefully where the desktop has no tray support.
+//! - Declares the tray children: `EnableTray` (startup tray initialisation)
+//!   and `SwitchTrayIcon` (`#[tauri::command]` that sets the tray icon for a
+//!   theme).
+//! - `MUST NOT` re-export child items: callers use the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Tray-dependent startup: absent tray support degrades without failing the
-//!   app.
+//! - Nothing at this level: declaration file; the children own the tray
+//!   surface.
+//! - Tray icon and menu creation is not implemented; `EnableTray` only logs.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Create and register the initial system tray icon and menu.
+/// Startup tray initialisation; currently logs and returns `Ok(())`.
 pub mod EnableTray;
 
-/// `#[tauri::command]` that switches the tray icon between light and dark
-/// variants.
+/// `#[tauri::command]` that sets the tray icon from the embedded
+/// `icons/32x32.png` bytes.
 pub mod SwitchTrayIcon;

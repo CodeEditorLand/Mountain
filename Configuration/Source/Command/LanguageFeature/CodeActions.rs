@@ -1,14 +1,21 @@
-//! # Mountain::Command::LanguageFeature::CodeActions
+//! # Mountain::Command::LanguageFeature::CodeActions: code-actions command implementation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Code-actions implementation for the command wrapper: validates the request,
-//! parses the URI and invokes `ProvideCodeActions` with the raw
-//! range-or-selection and context values.
+//! - `ProvideCodeActionsImpl(application_handle, uri, position, context) -> Result<Value, String>`:
+//!   validates the request, parses `uri`, and invokes the provider's
+//!   `ProvideCodeActions` with the raw range-or-selection `position` and
+//!   `context` JSON values, returning the JSON-encoded result.
+//! - `MUST` return the provider result serialised as JSON.
+//! - Refuses invalid request parameters, an unparseable `uri`, provider errors
+//!   and JSON serialisation errors (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid requests or URI parse failures: error strings.
+//! - Does not parse or validate `position` or `context` beyond the `line` and
+//!   `character` checks in `ValidateLanguageFeatureRequest`; both are
+//!   forwarded as raw `Value`.
+//! - Does not create or forward a cancellation token.
 
 use Common::{Error::Common, LanguageFeature::Registry::Trait as _};
 use serde_json::Value;

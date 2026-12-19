@@ -1,17 +1,24 @@
-//! # Mountain::Binary::Service::AirStart
+//! # Mountain::Binary::Service::AirStart: Air daemon sidecar startup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns and connects to the Air daemon sidecar: resolves the binary (Tauri
-//! resources, `CARGO_TARGET_DIR`, sibling element target, CWD-relative), spawns
-//! it detached with `AirGRPCAddress`/`AIR_GRPC_BIND_ADDRESS` (`[::1]:50053`)
-//! and `AIR_LOG_DIR`, drains stdout/stderr, reaps the child and connects via
-//! Vine as `air-main`; gated on the `AirIntegration` feature and `Spawn`.
+//! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(), String>`: resolves
+//!   the Air binary (Tauri resources, `CARGO_TARGET_DIR`, sibling element
+//!   target, CWD-relative), spawns it detached with `AIR_GRPC_ADDRESS`,
+//!   `AIR_GRPC_BIND_ADDRESS` (`[::1]:50053`) and `AIR_LOG_DIR`, drains
+//!   stdout/stderr, reaps the child and connects via Vine as `air-main`.
+//! - `MUST` return `Ok(())` on every failure path: `Spawn=0|false`, a disabled
+//!   `AirIntegration` feature, a missing binary, a spawn failure or a gRPC
+//!   connect failure degrade to a logged warning (mechanism: `match`/`Result`
+//!   arms returning `Ok(())`).
+//! - `MUST NOT` hold the child handle: the reaper task owns it, so Air's
+//!   lifetime is independent of Mountain.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Spawn=0|false`, disabled feature, missing binary, spawn failure or gRPC
-//!   connect failure: logs a degraded-mode warning and returns `Ok(())`.
+//! - Does not restart an Air process that exits, and does not retry a failed
+//!   connect beyond `ConnectToSideCar`'s own loop.
+//! - Air is non-essential; the workbench runs without it.
 
 use std::sync::Arc;
 
@@ -19,25 +26,22 @@ use tauri::AppHandle;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
-/// Default gRPC address used by Air. Mirror of
-/// `AirClient::DEFAULT_AIR_SERVER_ADDRESS` for the connect step.
+/// Default gRPC address used for Air (`[::1]:50053`), mirroring Air's
+/// `DefaultBindAddress`.
 const AirGRPCAddress:&str = "[::1]:50053";
 
-/// Spawn and connect to the Air daemon. Returns Ok(()) regardless of
-/// outcome - Air is non-essential for workbench operation; Mountain
-/// gracefully degrades when Air is unavailable.
+/// Spawns and connects to the Air daemon sidecar.
 ///
-/// Spawn is gated on:
-///   - The `AirIntegration` Cargo feature (compile-time).
-///   - The `Spawn` env var (runtime; mirrors `CocoonStart` semantics).
+/// Spawn is gated on the `AirIntegration` Cargo feature and the `Spawn` env
+/// var (`0` or `false` disables it). Returns `Ok(())` regardless of outcome;
+/// Air is non-essential and Mountain degrades when it is unavailable.
 pub async fn Fn(
 	_ApplicationHandle:&AppHandle,
 
 	_Environment:&Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-	// Atom N1 mirror: respect the `Spawn=false` env that disables
-	// sidecar spawn for tests and the smallest-shippable-surface
-	// Mountain-only profile.
+	// `Spawn=0|false` disables sidecar spawn for tests and the
+	// smallest-shippable-surface Mountain-only profile.
 	if matches!(std::env::var("Spawn").as_deref(), Ok("0") | Ok("false")) {
 		dev_log!("grpc", "[AirStart] Skipping Air spawn (Spawn=false)");
 
@@ -62,6 +66,8 @@ pub async fn Fn(
 	}
 }
 
+/// Resolves the Air binary, spawns it detached, drains its output, reaps the
+/// child and connects via Vine as `air-main`.
 #[cfg(feature = "AirIntegration")]
 async fn LaunchAndConnectAir(
 	ApplicationHandle:AppHandle,

@@ -1,14 +1,17 @@
-//! # Mountain::Binary::Service::ConfigurationInitialize
+//! # Mountain::Binary::Service::ConfigurationInitialize: configuration load
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialises and merges application configurations via
-//! `ConfigurationProvider::Loading::Fn`.
+//! - `Fn(<Environment>) -> Result<(), String>`: initialises and merges the
+//!   application configurations via `ConfigurationProvider::Loading::Fn`.
+//! - Refuses a merge failure: logged and returned as
+//!   `Err("Failed to initialize and merge configurations: <Error>")`
+//!   (mechanism: `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Merge failures: logged and returned as `"Failed to initialize and merge
-//!   configurations: …"`.
+//! - Does not read or validate configuration itself;
+//!   `Environment::ConfigurationProvider::Loading` owns the merge.
 
 use crate::{
 	Environment::{
@@ -18,15 +21,12 @@ use crate::{
 	dev_log,
 };
 
-/// Initializes and merges all application configurations.
+/// Initialises and merges the application configurations.
 ///
-/// # Arguments
+/// # Errors
 ///
-/// * `Environment` - The Mountain environment instance
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
+/// Returns `Err("Failed to initialize and merge configurations: <Error>")`
+/// when the configuration provider fails; the error is also logged.
 pub async fn Fn(
 	Environment:&std::sync::Arc<MountainEnvironment>,
 ) -> Result<(), String> {

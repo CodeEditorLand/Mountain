@@ -1,48 +1,31 @@
-//! # Switch Tray Icon Command
+//! # Mountain::Binary::Tray::SwitchTrayIcon: tray icon theme switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command that switches the tray icon between the light and dark
-//! embedded `icons/32x32.png` images when the frontend reports a theme
-//! change. It looks up the tray by id `tray`, decodes the chosen bytes and
-//! sets the icon.
+//! - `SwitchTrayIcon(<App>, <IsDarkMode>)`: `#[tauri::command]` that looks up
+//!   the tray by id `tray` and sets its icon from the embedded
+//!   `icons/32x32.png` bytes.
+//! - `MUST NOT` panic: a missing tray, undecodable bytes or a failed
+//!   `set_icon` is logged as a warning or error and the command returns
+//!   (mechanism: `match` arms log and fall through).
+//! - `IsDarkMode` selects between the dark and light byte constants; both
+//!   currently embed the same `icons/32x32.png`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent failure: a missing tray, undecodable bytes or a failed `set_icon`
-//!   is logged as a warning or error and the command returns without panicking.
-//! - Unknown theme states: `IsDarkMode` is a `bool`; anything other than `true`
-//!   takes the light icon.
-
-// =============================================================================
-// Binary / Tray / SwitchTrayIcon
-// =============================================================================
-//
+//! - Does not report failure to the caller: the command returns `()` and only
+//!   logs.
+//! - Light and dark variants are currently identical bytes.
 
 use tauri::{AppHandle, image::Image};
 
 use crate::dev_log;
 
-/// Dynamically switches the tray icon based on the theme (Light/Dark).
-/// Can be invoked from the frontend when the theme changes.
+/// Switches the tray icon for the given theme.
 ///
-/// # Parameters
-///
-/// - `App`: Tauri application handle
-/// - `IsDarkMode`: Whether dark mode is active
-///
-/// # Behavior
-///
-/// - Loads the appropriate icon bytes from embedded resources
-/// - Updates the tray icon with the new image
-/// - Logs errors if icon loading or setting fails
-///
-/// # Errors
-///
-/// - Logs warnings/errors but doesn't panic:
-///   - If tray with ID 'tray' not found
-///   - If icon bytes fail to load
-///   - If setting the new icon fails
+/// Looks up the tray by id `tray` and sets the embedded `icons/32x32.png`
+/// bytes; a missing tray, undecodable bytes or a failed `set_icon` is logged
+/// and does not panic.
 #[tauri::command]
 pub fn SwitchTrayIcon(App:AppHandle, IsDarkMode:bool) {
 	dev_log!(

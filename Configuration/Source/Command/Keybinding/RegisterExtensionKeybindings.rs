@@ -1,17 +1,20 @@
-//! # Mountain::Command::Keybinding::RegisterExtensionKeybindings
+//! # Mountain::Command::Keybinding::RegisterExtensionKeybindings: extension keybindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `RegisterExtensionKeybindings`: registers runtime-contributed
-//! keybindings (`{key, command, when?}` array or single object) tagged with the
-//! extension id for `dynamic:<extension>` source reporting, returning
-//! `{success, registered, skipped}`.
+//! - `RegisterExtensionKeybindings(<ApplicationHandle>, <ExtensionIdentifier>,
+//!   <Keybindings>) -> Result<Value, String>`: registers runtime-contributed
+//!   keybindings (`{key, command, when?}` array or single object) tagged with
+//!   the extension id as source, returning `{success, registered, skipped}`.
+//! - Refuses a non-object/non-array payload:
+//!   `Err("Keybindings must be an object or an array of objects")` (mechanism:
+//!   `match`); entries missing `key` or `command` are skipped and counted.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-object/non-array payload: `"Keybindings must be an object or an
-//!   array of objects"`; entries missing `key` or `command` are skipped and
-//!   counted.
+//! - Does not validate key expressions or when-clauses; `KeybindingState`
+//!   stores them verbatim.
+//! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
 use std::sync::Arc;
 
@@ -24,7 +27,15 @@ use crate::{
 };
 
 #[command]
-/// Registers extension keybindings.
+/// Registers runtime-contributed keybindings for an extension.
+///
+/// # Errors
+///
+/// Returns an error when `Keybindings` is neither an object nor an array.
+///
+/// # Panics
+///
+/// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn RegisterExtensionKeybindings(
 	ApplicationHandle:AppHandle<Wry>,
 

@@ -1,45 +1,27 @@
-//! # Enable Tray Function
+//! # Mountain::Binary::Tray::EnableTray: tray initialisation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! System tray initialization called during Mountain startup. Today it logs
-//! the start and completion and returns `Ok(())`; the tray icon, menu and
-//! event handlers it is meant to own are described in the body's comments.
+//! - `enable_tray(<App>) -> Result<(), String>`: logs the start and completion
+//!   of tray initialisation and returns `Ok(())`.
+//! - Never returns `Err`: no tray icon, menu or event handler is created
+//!   (mechanism: the body has no `Err` path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing tray: not yet enforced - the function logs and returns `Ok(())`
-//!   unconditionally, so a platform without a tray is not refused here.
-
-// =============================================================================
-// Binary / Tray / EnableTray
-// =============================================================================
+//! - No system tray icon, menu or click handler is created, so a platform
+//!   without tray support is not detected or refused.
+//! - `_app` is unused.
 
 use tauri::App;
 
 use crate::dev_log;
 
-/// Enables and configures the system tray for the application.
+/// Logs tray initialisation start and completion.
 ///
-/// This function creates the system tray icon, menu, and event handlers.
-/// It is called during application startup.
-///
-/// # Arguments
-/// * `app` - The Tauri application instance
-///
-/// # Returns
-/// `Ok(())` if tray initialization succeeded, or `Err(String)` if it failed.
+/// No tray icon, menu or event handler is created; always returns `Ok(())`.
 pub fn enable_tray(_app:&App) -> Result<(), String> {
 	dev_log!("window", "[Tray] Initializing system tray...");
-
-	// Implement full system tray functionality using Tauri's SystemTray API.
-	// Create tray icon with platform-appropriate format (template for macOS,
-	// RGBA for Windows/Linux). Build tray menu with standard items: Show/Hide,
-	// Settings, About, Quit using SystemTrayMenu and SystemTrayMenuItem. Handle
-	// menu item click events via on_system_tray_event to implement window
-	// toggling, settings dialog, application quit, and update checking. Add
-	// tooltip and status icon states (normal, warning, error) for background
-	// operations like updates or sync status.
 
 	dev_log!("window", "[Tray] System tray enabled");
 

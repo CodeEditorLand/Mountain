@@ -1,13 +1,19 @@
-//! # Mountain::Binary::Shutdown::RuntimeShutdown
+//! # Mountain::Binary::Shutdown::RuntimeShutdown: runtime shutdown
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles graceful shutdown of `ApplicationRunTime`: stops running tasks and
-//! effects, cleans up internal resources and awaits `RunTime.Shutdown()`.
+//! - `RuntimeShutdown(<ApplicationHandle>) -> Result<(), String>`: resolves
+//!   the managed `Arc<ApplicationRunTime>` from Tauri state and awaits
+//!   `RunTime.Shutdown()`, which emits `sky://lifecycle/willShutdown` and runs
+//!   `ShutdownWithRecovery`.
+//! - `MUST` return `Ok(())` once `Shutdown` completes: sub-step errors are
+//!   logged by the runtime, not returned (mechanism: `Shutdown` returns `()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing state would panic on `state()`; returns `Ok(())`.
+//! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state
+//!   (`state::<Arc<ApplicationRunTime>>`).
+//! - Never returns `Err`; the `Result` return type is kept for callers.
 
 use std::sync::Arc;
 
@@ -15,25 +21,14 @@ use tauri::Manager;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
-/// Shuts down the ApplicationRunTime and its effect execution engine.
+/// Shuts down the `ApplicationRunTime` and its services.
 ///
-/// # Parameters
+/// Awaits `ApplicationRunTime::Shutdown`, which emits
+/// `sky://lifecycle/willShutdown` and runs `ShutdownWithRecovery`.
 ///
-/// - `ApplicationHandle` — The Tauri application handle
+/// # Panics
 ///
-/// # Returns
-///
-/// `Ok(())` on success, or `Err(String)` if shutdown fails.
-///
-/// ## Behaviour
-///
-/// - Stops all running tasks and effects
-/// - Cleans up internal resources
-/// - Ensures graceful termination of the runtime
-///
-/// # Errors
-///
-/// Returns an error if ApplicationRunTime is not found or shutdown fails.
+/// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn RuntimeShutdown(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {

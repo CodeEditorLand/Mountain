@@ -1,14 +1,19 @@
-//! # Mountain::Command::LanguageFeature::References
+//! # Mountain::Command::LanguageFeature::References: references command implementation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! References implementation for the command wrapper: validates the request,
-//! parses the URI and position and invokes `ProvideReferences` with the raw
-//! context value.
+//! - `ProvideReferencesImpl(application_handle, uri, position, context) -> Result<Value, String>`:
+//!   validates the request, parses `uri` and `position` as `Position::Struct`,
+//!   and invokes `ProvideReferences` with the raw `context` value, returning
+//!   the JSON-encoded result.
+//! - Refuses invalid request parameters, an unparseable `uri`, a `position`
+//!   that fails DTO deserialisation, provider errors and JSON serialisation
+//!   errors (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid requests, URI or position parse failures: error strings.
+//! - Does not parse or validate `context`; it is forwarded as raw `Value`.
+//! - Does not create or forward a cancellation token.
 
 use Common::{
 	Error::Common,

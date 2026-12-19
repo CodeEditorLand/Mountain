@@ -1,14 +1,20 @@
-//! # Mountain::Command::LanguageFeature::Highlights
+//! # Mountain::Command::LanguageFeature::Highlights: document-highlights command implementation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Document-highlights implementation for the command wrapper: validates the
-//! request, parses the URI and position and invokes
-//! `ProvideDocumentHighlights`.
+//! - `ProvideDocumentHighlightsImpl(application_handle, uri, position) -> Result<Value, String>`:
+//!   validates the request, parses `uri` and `position` as `Position::Struct`,
+//!   and invokes `ProvideDocumentHighlights`, returning the JSON-encoded
+//!   result.
+//! - Refuses invalid request parameters, an unparseable `uri`, a `position`
+//!   that fails DTO deserialisation, provider errors and JSON serialisation
+//!   errors (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid requests, URI or position parse failures: error strings.
+//! - Does not parse or validate `position` beyond the `line` and `character`
+//!   checks and the DTO deserialisation.
+//! - Does not create or forward a cancellation token.
 
 use Common::{
 	Error::Common,

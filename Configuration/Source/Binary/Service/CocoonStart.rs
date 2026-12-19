@@ -1,14 +1,18 @@
-//! # Mountain::Binary::Service::CocoonStart
+//! # Mountain::Binary::Service::CocoonStart: Cocoon sidecar startup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialises and starts the Cocoon sidecar via `InitializeCocoon`; failure is
-//! non-fatal so the workbench continues in degraded mode.
+//! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(), String>`:
+//!   initialises and starts the Cocoon sidecar via `InitializeCocoon`.
+//! - `MUST` return `Ok(())` when `InitializeCocoon` fails: the error is logged
+//!   as a warning and the workbench continues in degraded mode (mechanism:
+//!   `match` arm returns `Ok(())`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: initialisation errors are logged as warnings and `Ok(())`
-//!   is returned.
+//! - Does not retry a failed start; `ProcessManagement::CocoonManagement` owns
+//!   the launch sequence.
+//! - Never returns `Err`; the `Result` return type is kept for callers.
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
@@ -16,22 +20,10 @@ use crate::{
 	dev_log,
 };
 
-/// Starts the Cocoon sidecar process for build tool support.
+/// Starts the Cocoon extension-host sidecar.
 ///
-/// # Parameters
-///
-/// - `ApplicationHandle` — Tauri application handle for service registration.
-/// - `Environment` — Mountain environment instance providing configuration.
-///
-/// # Returns
-///
-/// `Ok(())` on success, or `Err(String)` if initialization fails. Cocoon
-/// failure is non-fatal — the workbench continues in degraded mode.
-///
-/// # Errors
-///
-/// Returns an error if Cocoon initialization fails (binary not found,
-/// gRPC connection timeout, etc.).
+/// Returns `Ok(())` on both success and failure; a failure is logged as a
+/// warning and the workbench continues in degraded mode.
 pub async fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 

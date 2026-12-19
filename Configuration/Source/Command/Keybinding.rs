@@ -1,32 +1,35 @@
 //! # Mountain::Command::Keybinding: Tauri keybinding commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bridges keyboard-shortcut UI requests from Sky into the
-//! `Keybinding::Trait` registry via five wire-bound commands:
-//! `CheckKeybindingConflicts`, `GetResolvedKeybinding`, `GetUserKeybindings`,
-//! `RegisterExtensionKeybindings` and `UnregisterExtensionKeybindings`;
-//! when-clause parsing lives in `Environment::Utility::WhenClause` and errors
-//! propagate as `Result<Value, String>`.
+//! - Declares the five wire-bound commands: `CheckKeybindingConflicts`,
+//!   `GetResolvedKeybinding`, `GetUserKeybindings`,
+//!   `RegisterExtensionKeybindings` and `UnregisterExtensionKeybindings`.
+//! - Each returns `Result<Value, String>` and reads the managed
+//!   `Arc<ApplicationRunTime>` from Tauri state.
+//! - `MUST NOT` re-export child items: callers use the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   command.
+//! - Nothing at this level: declaration file; the children own each command.
+//! - `WhenClause::NormalizeKeyExpression` (used by `CheckKeybindingConflicts`)
+//!   lives in `Environment::Utility::WhenClause`.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Checkkeybindingconflicts module.
+/// Reports resolved keybindings whose normalised key matches a candidate key.
 pub mod CheckKeybindingConflicts;
 
-/// Getresolvedkeybinding module.
+/// Returns the resolved keybindings (defaults, extension contributions and
+/// user overrides).
 pub mod GetResolvedKeybinding;
 
-/// Getuserkeybindings module.
+/// Returns user keybindings from `keybindings.json`.
 pub mod GetUserKeybindings;
 
-/// Registerextensionkeybindings module.
+/// Registers runtime-contributed keybindings for an extension.
 pub mod RegisterExtensionKeybindings;
 
-/// Unregisterextensionkeybindings module.
+/// Removes the dynamic keybindings tagged with an extension id.
 pub mod UnregisterExtensionKeybindings;

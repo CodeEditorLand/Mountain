@@ -1,41 +1,27 @@
-//! # Mountain::Binary::Register::IPCServerRegister
+//! # Mountain::Binary::Register::IPCServerRegister: IPC server registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Creates and initialises the Tauri IPC server, storing it in Tauri state via
-//! `manage`; the server provides message routing between Wind and native code,
-//! status reporting, command invocation and configuration synchronisation.
+//! - `IPCServerRegister(<ApplicationHandle>) ->
+//!   Result<TauriIPCServer, String>`: creates the Tauri IPC server, stores a
+//!   clone in Tauri state via `manage` and returns it.
+//! - `MUST` store the server in Tauri state before returning.
+//! - Never returns `Err`: the `Result` return type is kept for callers
+//!   (mechanism: the body has no `Err` path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always returns the managed server (`Result` kept for
-//!   callers).
+//! - The `manage` result is ignored; replacing an existing managed value is
+//!   not reported.
+//! - Routing, status and sync behaviour belongs to `IPC::TauriIPCServer`.
 
 use tauri::Manager;
 
 use crate::{IPC::TauriIPCServer::TauriIPCServer, dev_log};
 
-/// Creates and initializes the Tauri IPC server, storing it in Tauri state.
+/// Creates and initialises the Tauri IPC server and stores it in Tauri state.
 ///
-/// # Arguments
-///
-/// * `ApplicationHandle` - The Tauri application handle
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
-///
-/// # IPC Server Functionality
-///
-/// The Tauri IPC server provides:
-/// - Message routing between Wind and native code
-/// - Status reporting for IPC operations
-/// - Command invocation for frontend communication
-/// - Configuration synchronization
-///
-/// # Errors
-///
-/// Returns an error if IPC server initialization or state management fails.
+/// Always returns `Ok(<Server>)`; the `manage` result is not inspected.
 pub fn IPCServerRegister(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<TauriIPCServer, String> {

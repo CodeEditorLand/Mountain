@@ -1,33 +1,25 @@
-//! # Mountain::Binary::Service::VineStart
+//! # Mountain::Binary::Service::VineStart: Vine gRPC server startup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starts the Vine gRPC server at the primary and secondary addresses via
-//! `Vine::Server::Initialize::Initialize`.
+//! - `Fn(<ApplicationHandle>, <PrimaryAddress>, <SecondaryAddress>) ->
+//!   Result<(), String>`: starts the Vine gRPC server at the primary and
+//!   secondary addresses via `Vine::Server::Initialize::Initialize`.
+//! - Refuses a bind or initialisation failure: logged and returned as
+//!   `Err("Failed to start Vine gRPC server: <Error>")` (mechanism:
+//!   `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Bind or initialisation failures: logged and returned as `"Failed to start
-//!   Vine gRPC server: …"`.
+//! - Does not choose or validate the addresses; callers pass them
+//!   (`AppLifecycle` passes `127.0.0.1:50051` and `127.0.0.1:50052`).
 
-/// Starts the Vine gRPC server at the specified primary and secondary
-/// addresses.
-///
-/// # Parameters
-///
-/// - `ApplicationHandle` — Tauri application handle used for service
-///   registration.
-/// - `PrimaryAddress` — Primary server address, e.g. `[::1]:50051`.
-/// - `SecondaryAddress` — Secondary server address, e.g. `[::1]:50052`.
-///
-/// # Returns
-///
-/// `Ok(())` on success, or `Err(String)` if server initialization fails.
+/// Starts the Vine gRPC server at the given primary and secondary addresses.
 ///
 /// # Errors
 ///
-/// Returns an error if the Vine gRPC server fails to bind or initialize on
-/// either address.
+/// Returns `Err("Failed to start Vine gRPC server: <Error>")` when the server
+/// fails to bind or initialise on either address.
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle,
 

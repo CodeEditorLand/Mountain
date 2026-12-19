@@ -1,14 +1,19 @@
-//! # Mountain::Binary::Register::AdvancedFeaturesRegister
+//! # Mountain::Binary::Register::AdvancedFeaturesRegister: advanced features
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialises IPC advanced features (performance stats, cache management,
-//! collaboration sessions) via `InitializeAdvancedFeatures`.
+//! - `AdvancedFeaturesRegister(<ApplicationHandle>, <RunTime>) ->
+//!   Result<(), String>`: initialises IPC advanced features (performance
+//!   stats, cache management, collaboration sessions) via
+//!   `InitializeAdvancedFeatures`.
+//! - Refuses an initialisation failure: logged and returned as
+//!   `Err("Failed to initialize advanced features: <Error>")` (mechanism:
+//!   `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Initialisation failures: logged and returned as `"Failed to initialize
-//!   advanced features: …"`.
+//! - `InitializeAdvancedFeatures` currently returns `Ok(())` unconditionally,
+//!   so the error branch is latent.
 
 use std::sync::Arc;
 
@@ -18,28 +23,12 @@ use crate::{
 	dev_log,
 };
 
-/// Initializes the IPC advanced features with the ApplicationRunTime.
-///
-/// # Arguments
-///
-/// * `ApplicationHandle` - The Tauri application handle
-/// * `RunTime` - The ApplicationRunTime instance
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
-///
-/// # Advanced Features Functionality
-///
-/// The advanced features module provides:
-/// - Performance statistics collection
-/// - Cache management and monitoring
-/// - Collaboration session management
-/// - Advanced IPC capabilities
+/// Initialises the IPC advanced features with the `ApplicationRunTime`.
 ///
 /// # Errors
 ///
-/// Returns an error if advanced features initialization fails.
+/// Returns `Err("Failed to initialize advanced features: <Error>")` when
+/// `InitializeAdvancedFeatures` fails; the error is also logged.
 pub fn AdvancedFeaturesRegister(
 	ApplicationHandle:&tauri::AppHandle,
 

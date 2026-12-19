@@ -1,14 +1,20 @@
-//! # Mountain::Command::LanguageFeature::Completions
+//! # Mountain::Command::LanguageFeature::Completions: completions command implementation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Completions implementation for the command wrapper: validates the request,
-//! parses URI, position and context and invokes `ProvideCompletions` with a
-//! `None` cancellation token.
+//! - `ProvideCompletionsImpl(application_handle, uri, position, context) -> Result<Value, String>`:
+//!   validates the request, parses `uri`, `position` as `Position::Struct`
+//!   and `context` as `CompletionContext::Struct`, and invokes
+//!   `ProvideCompletions` with a `None` cancellation token, returning the
+//!   JSON-encoded result.
+//! - Refuses invalid request parameters, an unparseable `uri`, a `position` or
+//!   `context` that fails DTO deserialisation, provider errors and JSON
+//!   serialisation errors (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid requests, URI, position or context parse failures: error strings.
+//! - Does not supply a cancellation token (`None`); cancellation is not wired.
+//! - Does not inspect or filter the returned completion list.
 
 use Common::{
 	Error::Common,

@@ -1,15 +1,19 @@
-//! # Mountain::Binary::Register::WindSyncRegister
+//! # Mountain::Binary::Register::WindSyncRegister: Wind advanced sync
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialises Wind advanced sync (document sync, status tracking, update
-//! subscriptions, real-time change propagation) via
-//! `InitializeWindAdvancedSync`.
+//! - `WindSyncRegister(<ApplicationHandle>, <RunTime>) ->
+//!   Result<(), String>`: initialises Wind advanced sync (document sync,
+//!   status tracking, update subscriptions, real-time change propagation) via
+//!   `InitializeWindAdvancedSync`.
+//! - Refuses an initialisation failure: logged and returned as
+//!   `Err("Failed to initialize Wind advanced sync: <Error>")` (mechanism:
+//!   `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Initialisation failures: logged and returned as `"Failed to initialize
-//!   Wind advanced sync: …"`.
+//! - `InitializeWindAdvancedSync` currently returns `Ok(())` unconditionally,
+//!   so the error branch is latent.
 
 use std::sync::Arc;
 
@@ -19,28 +23,12 @@ use crate::{
 	dev_log,
 };
 
-/// Initializes the Wind advanced sync with the ApplicationRunTime.
-///
-/// # Arguments
-///
-/// * `ApplicationHandle` - The Tauri application handle
-/// * `RunTime` - The ApplicationRunTime instance
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
-///
-/// # Wind Advanced Sync Functionality
-///
-/// The Wind advanced sync module provides:
-/// - Document synchronization across instances
-/// - Sync status tracking and reporting
-/// - Update subscription management
-/// - Real-time document change propagation
+/// Initialises Wind advanced sync with the `ApplicationRunTime`.
 ///
 /// # Errors
 ///
-/// Returns an error if Wind advanced sync initialization fails.
+/// Returns `Err("Failed to initialize Wind advanced sync: <Error>")` when
+/// `InitializeWindAdvancedSync` fails; the error is also logged.
 pub fn WindSyncRegister(
 	ApplicationHandle:&tauri::AppHandle,
 

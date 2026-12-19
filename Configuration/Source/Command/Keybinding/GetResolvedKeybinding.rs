@@ -1,14 +1,18 @@
-//! # Mountain::Command::Keybinding::GetResolvedKeybinding
+//! # Mountain::Command::Keybinding::GetResolvedKeybinding: resolved keybindings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetResolvedKeybinding`: fetches the final resolved
-//! keybindings (default + extension contributions + user overrides, weighted)
-//! for the keyboard shortcuts UI via the run time's keybinding provider.
+//! - `GetResolvedKeybinding(<ApplicationHandle>) -> Result<Value, String>`:
+//!   returns the final resolved keybindings (defaults, extension
+//!   contributions and user overrides) from the run time's keybinding
+//!   provider.
+//! - Refuses a provider failure: returned as `Err(<message>)` (mechanism:
+//!   `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider errors: returned as error strings.
+//! - Does not weight or filter the rules itself; the provider owns resolution.
+//! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
 use std::sync::Arc;
 
@@ -26,7 +30,15 @@ use crate::{
 };
 
 #[command]
-/// Gets resolved keybinding.
+/// Returns the final resolved keybindings for the shortcuts UI.
+///
+/// # Errors
+///
+/// Returns the provider's error as a string.
+///
+/// # Panics
+///
+/// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn GetResolvedKeybinding(
 	ApplicationHandle:AppHandle<Wry>,
 ) -> Result<Value, String> {

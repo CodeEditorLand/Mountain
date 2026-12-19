@@ -1,15 +1,24 @@
-//! # Mountain::Binary::Register::CommandRegister
+//! # Mountain::Binary::Register::CommandRegister: native command registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers native commands with the Tauri application by delegating to
-//! `Command::Bootstrap::RegisterNativeCommands` (TreeView, language features,
-//! SCM, keybinding and UI request dispatchers); UI-owned commands are
-//! registered only when the composition carries a relay.
+//! - `CommandRegister(<ApplicationHandle>, <AppState>, <Relay>) ->
+//!   Result<(), String>`: delegates to
+//!   `Command::Bootstrap::RegisterNativeCommands`, which registers the local
+//!   `mountain.*` commands, the routes from `Command::Registry::Routes()` and
+//!   the explorer tree-view provider.
+//! - `MUST` pass the composition's `Relay` through unchanged: relay-owned
+//!   routes are registered only when it is `Some`.
+//! - Refuses a registration failure: returned as
+//!   `Err("Failed to register native commands: <Error>")` (mechanism:
+//!   `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Registration failures: `"Failed to register native commands: …"`.
+//! - `RegisterNativeCommands` currently returns `Ok(())` unconditionally, so
+//!   the error branch is latent.
+//! - Does not validate or dispatch commands itself; `Command::Bootstrap` owns
+//!   registration.
 
 use std::sync::Arc;
 
@@ -18,34 +27,15 @@ use crate::{
 	Command::{self, Composition},
 };
 
-/// Registers all native commands with the Tauri application.
+/// Registers the native commands with the Tauri application.
 ///
-/// # Arguments
-///
-/// * `ApplicationHandle` - The Tauri application handle
-/// * `AppState` - The application state structure
-/// * `Relay` - The composition's UI-side command bridge, or `None` where the
-///   composition carries no workbench. Commands owned by the UI side are
-///   registered only when a relay is present.
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
-///
-/// # Registered Commands
-///
-/// This function delegates to `Command::Bootstrap::RegisterNativeCommands`
-/// which registers all native commands for frontend communication:
-/// - TreeView commands (GetTreeViewChildren)
-/// - Language features (ProvideHover, ProvideCompletions, ProvideDefinition,
-///   ProvideReferences)
-/// - Source Control Management commands
-/// - Keybinding commands
-/// - UI request dispatchers (DispatchFrontendCommand, ResolveUIRequest)
+/// `Relay` is the composition's UI-side command bridge; commands owned by the
+/// UI side are registered only when it is `Some`.
 ///
 /// # Errors
 ///
-/// Returns an error if command registration fails.
+/// Returns `Err("Failed to register native commands: <Error>")` when
+/// `Command::Bootstrap::RegisterNativeCommands` fails.
 pub fn CommandRegister(
 	ApplicationHandle:&tauri::AppHandle,
 

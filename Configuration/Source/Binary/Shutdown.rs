@@ -1,24 +1,24 @@
 //! # Mountain::Binary::Shutdown: graceful shutdown sequences
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Graceful shutdown for the Mountain binary, called from Tauri's
-//! `on_window_event`/`CloseRequested` handler: `Exit` drains pending tasks
-//! and shuts down the Tokio runtime, `RuntimeShutdown` and
-//! `SchedulerShutdown` flush the scheduler queue and cancel outstanding
-//! timers.
+//! - Declares the shutdown children called from the `RunEvent::ExitRequested`
+//!   handler in `Binary::Main::Entry`: `Exit`, `RuntimeShutdown` and
+//!   `SchedulerShutdown`.
+//! - `MUST NOT` re-export child items: callers use the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   shutdown.
+//! - Nothing at this level: declaration file; the children own shutdown.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Drain pending tasks and shut down the Tokio runtime.
+/// Logs the terminal id and exits the process through the exit funnel.
 pub mod Exit;
 
+/// Stops the `ApplicationRunTime` and its services.
 pub mod RuntimeShutdown;
 
-/// Flush the task scheduler queue and cancel outstanding timers.
+/// Stops the Echo scheduler after taking exclusive ownership of it.
 pub mod SchedulerShutdown;

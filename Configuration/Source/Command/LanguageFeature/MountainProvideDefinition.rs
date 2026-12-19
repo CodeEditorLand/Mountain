@@ -1,14 +1,19 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideDefinition
+//! # Mountain::Command::LanguageFeature::MountainProvideDefinition: definition command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainProvideDefinition` (go-to-definition): delegates to
-//! `LanguageFeature::Definition::ProvideDefinitionImpl` with the URI and
-//! position.
+//! - `MountainProvideDefinition(application_handle, uri, position) -> Result<Value, String>`:
+//!   `#[tauri::command]` (go-to-definition) that logs the request and
+//!   delegates to `Definition::ProvideDefinitionImpl`.
+//! - `MUST` keep the `MountainProvideDefinition` name: Tauri registers the
+//!   command by its function name.
+//! - Refuses nothing locally: errors from `ProvideDefinitionImpl` propagate
+//!   unchanged as `Err(String)` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: errors from the implementation propagate.
+//! - Does not validate or parse arguments; `ProvideDefinitionImpl` owns
+//!   validation and URI parsing.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

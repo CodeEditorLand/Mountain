@@ -1,18 +1,25 @@
-//! # Mountain::Command::Bootstrap
+//! # Mountain::Command::Bootstrap: native command registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registration orchestrator run from `Binary::Main` before Tauri `.run()`:
-//! `RegisterAll` registers every Tauri command handler (`Command::*`,
-//! `Track::*`, `IPC::*`, `Binary::Main::*`), registers native tree-view
-//! providers (`fileExplorer` via `FileExplorerViewProvider`) and initialises
-//! early providers; UI-side commands register only when a `CommandRelay` is
-//! passed.
+//! - `RegisterNativeCommands(<AppHandle>, <ApplicationState>, <Relay>) ->
+//!   Result<(), Common::Enum>`: registers the local
+//!   `mountain.helloWorld`/`mountain.openFile` handlers, the routes from
+//!   `Registry::Routes()` (`Knowledge.redb`) and the explorer tree-view
+//!   provider under `workbench.view.explorer`.
+//! - `MUST` skip a route whose capability this composition lacks, whose handler
+//!   is unknown or whose store state is `Refused` (mechanism:
+//!   `match`/`continue`).
+//! - `MUST` register relay-owned routes (`CloseDocument`, `OpenWalkthrough`)
+//!   only when `Relay` is `Some` (mechanism: `match` on `Relay.as_ref()`).
+//! - Always returns `Ok(())`: the body has no `Err` path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Command registration errors are logged; tree-view provider errors are
-//!   warnings; registration continues past partial failures.
+//! - Does not validate registered commands: the validation step only logs, and
+//!   `ValidateCommandParameters` is not called.
+//! - Tree-view registration ignores the `insert` result; a duplicate view id
+//!   overwrites silently.
 
 // ## VSCode Reference:
 // - vs/workbench/services/actions/common/menuService.ts
@@ -50,7 +57,7 @@ use crate::{
 
 // --- Command Implementations ---
 
-/// A simple native command that logs a message.
+/// A simple native command that logs a message and returns a greeting string.
 fn CommandHelloWorld(
 	_ApplicationHandle:AppHandle<Wry>,
 
@@ -200,13 +207,14 @@ fn CommandFormatDocument(
 	})
 }
 
-/// A native command for saving the current document. Mirrors the
-/// `Workspace.Save` Track effect: fire `document.willSave` at Cocoon
-/// (bounded - extensions get their `onWillSaveTextDocument` hook),
-/// round-trip the actual save through Sky's `ITextFileService` (the
-/// editor owns the dirty model), then notify `$acceptModelSaved` so
-/// `onDidSaveTextDocument` fires for extension-triggered saves.
-/// An explicit URI in the argument wins over the active-document state.
+/// A native command for saving the current document.
+///
+/// Mirrors the `Workspace.Save` Track effect: fires `document.willSave` at
+/// Cocoon (bounded at 1500 ms), round-trips the save through Sky's
+/// `sky://workspace/save` request (the editor owns the dirty model), then
+/// notifies `$acceptModelSaved` so `onDidSaveTextDocument` fires. An explicit
+/// URI in the argument wins over the active-document state; a Sky error
+/// falls back to the input URI.
 fn CommandSaveDocument(
 	_ApplicationHandle:AppHandle<Wry>,
 
@@ -296,11 +304,13 @@ fn CommandSaveDocument(
 	})
 }
 
-/// Native no-op for VS Code's built-in `setContext` command. Extensions call
-/// `vscode.commands.executeCommand('setContext', key, value)` to set UI
-/// context-key state used for when-clauses. Wind/Sky owns the actual context
-/// key service; Mountain forwards the value so CommandProvider doesn't raise
-/// "not found". Returns null because the real VS Code command returns void.
+/// Native no-op for VS Code's built-in `setContext` command.
+///
+/// Extensions call `vscode.commands.executeCommand('setContext', key, value)`
+/// to set UI context-key state used for when-clauses. Wind/Sky owns the
+/// actual context-key service; Mountain logs the value at `commands-verbose`
+/// and returns null so CommandProvider does not raise "not found". Returns
+/// null because the real VS Code command returns void.
 fn CommandSetContext(
 	_ApplicationHandle:AppHandle<Wry>,
 
@@ -326,6 +336,9 @@ fn CommandSetContext(
 }
 
 /// A native command for reloading the window.
+///
+/// Evaluates `location.reload()` in the window; a failed eval is logged and
+/// `{ "success": true }` is returned either way.
 fn CommandReloadWindow(
 	_ApplicationHandle:AppHandle<Wry>,
 
@@ -359,9 +372,12 @@ fn CommandReloadWindow(
 }
 
 /// `vscode.open(uri, columnOrOptions?)` - the built-in command every
-/// extension uses to jump to a file or open an external URL. Routes to
-/// `window.showTextDocument` for `file://` URIs (via the sky-channel so Sky
-/// can open the editor) and to `NativeHost.OpenExternal` for anything else.
+/// extension uses to jump to a file or open an external URL.
+///
+/// A `file:` or absolute-path URI is emitted as
+/// `sky://window/showTextDocument` so Sky opens the editor; anything else is
+/// opened by the platform opener (`open`, `cmd.exe /c start`, `xdg-open`),
+/// mirroring `NativeHost.OpenExternal`.
 fn CommandVSCodeOpen(
 	ApplicationHandle:AppHandle<Wry>,
 
@@ -516,7 +532,10 @@ fn CommandVSCodeOpen(
 	})
 }
 
-/// Validates command parameters before execution.
+/// Parameter-validation stub: returns `Ok(())` for every command name.
+///
+/// Not called by `RegisterNativeCommands`; the match arms are placeholders
+/// for per-command checks.
 fn ValidateCommandParameters(
 	CommandName:&str,
 
@@ -540,7 +559,11 @@ fn ValidateCommandParameters(
 
 // --- Registration Function ---
 
-/// Registers all native commands and providers with the application state.
+/// Registers the native commands, generated routes and explorer tree-view
+/// provider with the application state.
+///
+/// Always returns `Ok(())`; unknown capabilities or handlers and `Refused`
+/// routes are skipped.
 #[Rail::gated]
 pub fn RegisterNativeCommands(
 	AppHandle:&AppHandle<Wry>,
@@ -665,13 +688,8 @@ pub fn RegisterNativeCommands(
 	// --- Command Validation ---
 	dev_log!("commands", "[Bootstrap] Validating registered commands...");
 
-	// Validate all registered commands at startup to catch configuration errors
-	// early. Verification includes command signature correctness, parameter
-	// type matching, required permissions and capabilities, and extension
-	// metadata validity. This prevents runtime errors from malformed
-	// registrations and provides immediate feedback to extension developers
-	// during development. Current implementation logs without performing
-	// actual validation checks.
+	// Validation is not implemented: the log below records the step without
+	// checking anything.
 
 	// --- Tree View Provider Registration ---
 	dev_log!(

@@ -1,15 +1,12 @@
-//! # Mountain::Binary::Main::Tray: tray commands
+//! # Mountain::Binary::Main::Tray: tray command index shim
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Organizational shim for system tray integration: all Tauri tray commands
-//! now live in the atomic modules under `Binary/Tray/` (notably
-//! `SwitchTrayIcon`, platform-agnostic icon switching); planned work is menu
-//! customization and notification handling.
+//! - Declares no children and holds no definitions.
+//! - `MUST NOT` own tray handlers: the tray surface lives under `Binary/Tray/`
+//!   (`EnableTray`, `SwitchTrayIcon`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it declares no children and holds no definitions.
-
-// Note: All Tauri tray commands are now in the atomic command modules
-// in Binary/Tray/*.rs. This module is kept for organizational purposes.
+//! - Nothing at this level: organizational shim; `Binary::Tray` owns the tray
+//!   surface.

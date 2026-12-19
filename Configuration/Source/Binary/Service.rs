@@ -1,28 +1,29 @@
 //! # Mountain::Binary::Service: external service startup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! External service startup functions called from
-//! `Binary::Main::AppLifecycle`: `VineStart` (notification broadcast),
-//! `CocoonStart` (sandboxed extension host), `ConfigurationInitialize` (load
-//! and validate config from disk) and `AirStart` (realtime collaboration),
-//! each exposing a single async `Fn()` entry point.
+//! - Declares the service startup children called from
+//!   `Binary::Main::AppLifecycle`: `VineStart`, `CocoonStart`,
+//!   `ConfigurationInitialize` and `AirStart`.
+//! - Each child exposes one async `Fn` entry point.
+//! - `MUST NOT` re-export child items: callers use the full path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own launch
+//! - Nothing at this level: declaration file; the children own launch
 //!   sequences.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Start the Vine notification broadcast service.
+/// Starts the Vine gRPC server at the primary and secondary addresses.
 pub mod VineStart;
 
-/// Start the Cocoon sandboxed-extension host service.
+/// Initialises and starts the Cocoon extension-host sidecar.
 pub mod CocoonStart;
 
-/// Load and validate the initial application configuration from disk.
+/// Initialises and merges the application configuration from disk.
 pub mod ConfigurationInitialize;
 
-/// Start the Air real-time collaboration service.
+/// Spawns and connects to the Air daemon sidecar.
 pub mod AirStart;

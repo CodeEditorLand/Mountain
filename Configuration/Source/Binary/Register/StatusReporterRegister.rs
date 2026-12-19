@@ -1,14 +1,19 @@
-//! # Mountain::Binary::Register::StatusReporterRegister
+//! # Mountain::Binary::Register::StatusReporterRegister: status reporter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialises IPC status reporting (connection status tracking, history,
-//! real-time updates, subscriptions) via `InitializeStatusReporter`.
+//! - `StatusReporterRegister(<ApplicationHandle>, <RunTime>) ->
+//!   Result<(), String>`: initialises IPC status reporting (connection status
+//!   tracking, history, real-time updates, subscriptions) via
+//!   `InitializeStatusReporter`.
+//! - Refuses an initialisation failure: logged and returned as
+//!   `Err("Failed to initialize status reporter: <Error>")` (mechanism:
+//!   `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Initialisation failures: logged and returned as `"Failed to initialize
-//!   status reporter: …"`.
+//! - `InitializeStatusReporter` currently returns `Ok(())` unconditionally,
+//!   so the error branch is latent.
 
 use std::sync::Arc;
 
@@ -18,28 +23,12 @@ use crate::{
 	dev_log,
 };
 
-/// Initializes the IPC status reporting with the ApplicationRunTime.
-///
-/// # Arguments
-///
-/// * `ApplicationHandle` - The Tauri application handle
-/// * `RunTime` - The ApplicationRunTime instance
-///
-/// # Returns
-///
-/// A `Result` indicating success or failure.
-///
-/// # Status Reporter Functionality
-///
-/// The status reporter provides:
-/// - IPC connection status tracking
-/// - Historical status data collection
-/// - Real-time status reporting to frontend
-/// - Subscription-based status updates
+/// Initialises the IPC status reporter with the `ApplicationRunTime`.
 ///
 /// # Errors
 ///
-/// Returns an error if status reporter initialization fails.
+/// Returns `Err("Failed to initialize status reporter: <Error>")` when
+/// `InitializeStatusReporter` fails; the error is also logged.
 pub fn StatusReporterRegister(
 	ApplicationHandle:&tauri::AppHandle,
 

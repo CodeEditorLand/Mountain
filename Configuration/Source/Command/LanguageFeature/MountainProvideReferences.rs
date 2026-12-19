@@ -1,13 +1,19 @@
-//! # Mountain::Command::LanguageFeature::MountainProvideReferences
+//! # Mountain::Command::LanguageFeature::MountainProvideReferences: references command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainProvideReferences`: finds all references to a symbol,
-//! delegating to `LanguageFeature::References::ProvideReferencesImpl`.
+//! - `MountainProvideReferences(application_handle, uri, position, context) -> Result<Value, String>`:
+//!   `#[tauri::command]` that logs the request and delegates to
+//!   `References::ProvideReferencesImpl`.
+//! - `MUST` keep the `MountainProvideReferences` name: Tauri registers the
+//!   command by its function name.
+//! - Refuses nothing locally: errors from `ProvideReferencesImpl` propagate
+//!   unchanged as `Err(String)` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: errors from the implementation propagate as strings.
+//! - Does not validate or parse arguments; `ProvideReferencesImpl` owns
+//!   validation and URI parsing.
 
 use serde_json::Value;
 use tauri::{AppHandle, Wry, command};

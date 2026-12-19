@@ -1,15 +1,21 @@
-//! # Mountain::Command::Keybinding::CheckKeybindingConflicts
+//! # Mountain::Command::Keybinding::CheckKeybindingConflicts: conflict check
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `CheckKeybindingConflicts`: reports every resolved keybinding
-//! whose normalised key expression collides with the candidate (modifier
-//! aliases collapsed, canonical order, chord stroke-for-stroke), with a
-//! `guarded` flag marking bindings that carry a `when` clause.
+//! - `CheckKeybindingConflicts(<ApplicationHandle>, <Keybinding>) ->
+//!   Result<Value, String>`: returns `{ "conflicts": [...] }` for every
+//!   resolved keybinding whose normalised key expression equals the normalised
+//!   candidate (modifier aliases collapsed, canonical order, chord
+//!   stroke-for-stroke), each entry carrying `key`, `command`, `when`,
+//!   `source` and `guarded`.
+//! - `guarded` is `true` when the rule carries a textual `when` clause.
+//! - Refuses a keybinding-provider failure: the error propagates as `Err`
+//!   (mechanism: `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: an empty rule list yields an empty `conflicts` array.
+//! - An empty rule list yields an empty `conflicts` array.
+//! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
 use std::sync::Arc;
 
@@ -28,7 +34,15 @@ use crate::{
 };
 
 #[command]
-/// Checks keybinding conflicts.
+/// Reports resolved keybindings that conflict with the candidate key.
+///
+/// # Errors
+///
+/// Returns the provider's error as a string.
+///
+/// # Panics
+///
+/// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn CheckKeybindingConflicts(
 	ApplicationHandle:AppHandle<Wry>,
 

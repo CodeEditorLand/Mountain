@@ -1,13 +1,20 @@
-//! # Mountain::Binary::Shutdown::SchedulerShutdown
+//! # Mountain::Binary::Shutdown::SchedulerShutdown: scheduler shutdown
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Graceful shutdown of the Echo task scheduler: takes exclusive ownership,
-//! stops accepting new tasks, completes in-progress ones and cleans up.
+//! - `SchedulerShutdown(<SchedulerForShutdown>) -> Result<(), String>`: takes
+//!   exclusive ownership of the `Arc<Echo::Scheduler::Struct>` and awaits
+//!   `Stop()`, which signals every worker to stop and waits at most
+//!   `StopTimeout` per worker.
+//! - Refuses a scheduler still shared elsewhere:
+//!   `Err("Scheduler not exclusively owned")` (mechanism:
+//!   `Arc::try_unwrap`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A scheduler still shared elsewhere: `"Scheduler not exclusively owned"`.
+//! - Straggler workers that exceed `StopTimeout` are abandoned with a warning
+//!   inside `Scheduler::Stop`, not reported to the caller.
+//! - Does not wait for tasks beyond the per-worker `StopTimeout`.
 
 use std::sync::Arc;
 
@@ -15,25 +22,12 @@ use Echo::Scheduler::Struct as Scheduler;
 
 use crate::dev_log;
 
-/// Stops the Echo task scheduler and cleans up its resources.
-///
-/// # Parameters
-///
-/// - `SchedulerForShutdown` - Arc-wrapped scheduler to shut down
-///
-/// # Returns
-///
-/// `Ok(())` on success, or `Err(String)` if shutdown fails.
-///
-/// ## Behaviour
-///
-/// - Stops accepting new tasks
-/// - Completes in-progress tasks
-/// - Cleans up scheduler resources
+/// Stops the Echo task scheduler after taking exclusive ownership of it.
 ///
 /// # Errors
 ///
-/// Returns an error if the scheduler is not exclusively owned or stop fails.
+/// Returns `Err("Scheduler not exclusively owned")` when another `Arc` clone
+/// still references the scheduler.
 pub async fn SchedulerShutdown(
 	SchedulerForShutdown:Arc<Scheduler>,
 ) -> Result<(), String> {

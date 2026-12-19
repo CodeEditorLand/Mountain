@@ -1,24 +1,28 @@
-//! # Exit: the one funnel every terminal state goes through
+//! # Mountain::Binary::Shutdown::Exit: the modelled exit funnel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The single function allowed to end the Mountain process. It looks the id up
-//! in the generated terminal registry (`Terminals.rs`, emitted from
-//! `Store::Terminal`), logs the row and its cleanup order, then exits.
+//! - `Fn(<App>, <Id>, <Code>)`: looks `<Id>` up in the generated terminal
+//!   registry (`Generated/Terminals.rs`, emitted from `Store::Terminal`), logs
+//!   the row and its cleanup order, then exits with `<Code>` via `App.exit`
+//!   and `std::process::exit`.
+//! - `MUST` log an unknown `<Id>` as a warning and still exit with `<Code>`
+//!   (mechanism: the `match` arms fall through to the exit calls).
+//! - `MUST` be the exit path for lifecycle shutdown and `nativeHost:exit`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Every_Exit_Is_Modelled` refuses an unmodelled exit call site and
-//! `Exit::Fn` is the only allowed caller of `App.exit` / `process::exit`.
-//!
-//! ## What it refuses
-//!
-//! - An unknown terminal id: logged as unmodelled, never silently exited.
+//! - CLI queries (`--version`, `--help`) exit directly in
+//!   `Binary::Main::Entry` without passing through this funnel.
+//! - Does not validate `<Code>` or wait for pending work before exiting.
 
 #![allow(non_snake_case)]
 
 include!("../../Generated/Terminals.rs");
 
+/// Logs the terminal row for `Id` and exits the process with `Code`.
+///
+/// An unknown `Id` is logged as a warning before the exit calls still run.
 pub fn Fn(App:&tauri::AppHandle, Id:&str, Code:i32) {
 	match Terminal(Id) {
 		Some(One) => {
