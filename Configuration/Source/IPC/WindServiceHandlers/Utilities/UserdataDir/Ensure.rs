@@ -7,8 +7,8 @@
 //!   `User/snippets`, `User/prompts`, `User/cacheHome`, `logs`,
 //!   `User/workspaceStorage`, `CachedConfigurations/defaults/
 //!   __default__profile__-configurationDefaultsOverrides`) and writes the
-//!   default files (`settings.json` `{}`, `keybindings.json` `[]`,
-//!   `tasks.json` `{}`, `extensions.json` `[]`, `mcp.json` `{}`).
+//!   default files (`settings.json` `{}`, `keybindings.json` `[]`, `tasks.json`
+//!   `{}`, `extensions.json` `[]`, `mcp.json` `{}`).
 //! - `MUST` run the scaffolding at most once per process (mechanism:
 //!   `AtomicBool::swap`).
 //! - `MUST NOT` overwrite an existing default file (mechanism: `Path::exists`
