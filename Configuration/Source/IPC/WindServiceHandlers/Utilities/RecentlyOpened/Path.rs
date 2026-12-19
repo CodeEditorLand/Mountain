@@ -1,13 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Path
+//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Path: file path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns `~/.fiddee/workspaces/RecentlyOpened.json` (via `FiddeeRoot`).
+//! - `Fn() -> std::path::PathBuf`: returns
+//!   `<FiddeeRoot>/workspaces/RecentlyOpened.json`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure path composition.
+//! - Pure path composition: does not check that the file or directory exists.
+//!
+//! Because: `FiddeeRoot` is the single owner of the `~/.fcd` leaf.
 
+/// Returns `<FiddeeRoot>/workspaces/RecentlyOpened.json`.
 pub fn Fn() -> std::path::PathBuf {
 	crate::IPC::WindServiceHandlers::Utilities::FiddeeRoot::Fn()
 		.join("workspaces")

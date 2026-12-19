@@ -1,18 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Mutate
+//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Mutate: rewrite
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads, mutates and writes back `RecentlyOpened.json`, ensuring the
-//! `workspaces` and `files` arrays exist and creating the parent directory
-//! before writing pretty-printed JSON.
+//! - `Fn<F: FnOnce(&mut Map<String, Value>)>(Apply: F)`: reads
+//!   `RecentlyOpened.json`, starts from an empty map when it is missing or not
+//!   a JSON object, ensures `workspaces` and `files` arrays exist, calls
+//!   `Apply`, then creates the parent directory and writes pretty-printed JSON.
+//! - `MUST` give `Apply` a map that already contains `workspaces` and `files`
+//!   (mechanism: `contains_key` + `insert`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: unreadable or malformed files start from an empty map and
-//!   write/serialisation failures are ignored.
+//! - Ignores read, parse, create-directory, serialise and write failures; it
+//!   returns nothing and reports nothing.
+//! - A concurrent writer can be overwritten; there is no locking.
 
 use serde_json::{Value, json};
 
+/// Reads, mutates and writes back `RecentlyOpened.json`.
 pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 	let Path = super::Path::Fn();
 

@@ -1,16 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read
+//! # Mountain::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read: parse
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads and parses `RecentlyOpened.json` from `super::Path`.
+//! - `Fn() -> Result<Value, String>`: reads and parses `RecentlyOpened.json`
+//!   from `super::Path` and returns the parsed JSON.
+//! - `MUST` degrade to `{ "workspaces": [], "files": [] }` when the file is
+//!   missing or invalid (mechanism: `match` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing file or invalid JSON: degrades to the empty envelope `{
-//!   "workspaces": [], "files": [] }`.
+//! - Always returns `Ok`; it never reports a read or parse error.
+//! - Does not check that the parsed JSON is an object or has the envelope keys.
 
 use serde_json::{Value, json};
 
+/// Returns the parsed `RecentlyOpened.json`, or the empty envelope.
 pub fn Fn() -> Result<Value, String> {
 	let Path = super::Path::Fn();
 
