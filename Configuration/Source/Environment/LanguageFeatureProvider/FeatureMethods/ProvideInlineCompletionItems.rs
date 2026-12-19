@@ -12,9 +12,7 @@
 //! - No matching provider or a null response: returns `Ok(None)`.
 
 use ::Common::{Error::Common, LanguageFeature::DTO::ProviderType};
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 pub(crate) async fn Fn(
@@ -26,12 +24,9 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Common::Enum> {
-
 	let provider = super::super::ProviderLookup::GetMatchingProvider(
 		environment,
-
 		&document_uri,
-
 		ProviderType::Enum::InlineCompletion,
 	)
 	.await?;
