@@ -16,6 +16,4 @@ use serde_json::Value;
 
 use super::State;
 
-pub async fn Fn() -> Result<Value, String> {
-	Ok(State::Managed())
-}
+pub async fn Fn() -> Result<Value, String> { Ok(State::Managed()) }

@@ -2,16 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `CommandRegister(<ApplicationHandle>, <AppState>, <Relay>) ->
-//!   Result<(), String>`: delegates to
-//!   `Command::Bootstrap::RegisterNativeCommands`, which registers the local
-//!   `mountain.*` commands, the routes from `Command::Registry::Routes()` and
-//!   the explorer tree-view provider.
+//! - `CommandRegister(<ApplicationHandle>, <AppState>, <Relay>) -> Result<(),
+//!   String>`: delegates to `Command::Bootstrap::RegisterNativeCommands`, which
+//!   registers the local `mountain.*` commands, the routes from
+//!   `Command::Registry::Routes()` and the explorer tree-view provider.
 //! - `MUST` pass the composition's `Relay` through unchanged: relay-owned
 //!   routes are registered only when it is `Some`.
-//! - Refuses a registration failure: returned as
-//!   `Err("Failed to register native commands: <Error>")` (mechanism:
-//!   `Result`/`map_err`).
+//! - Refuses a registration failure: returned as `Err("Failed to register
+//!   native commands: <Error>")` (mechanism: `Result`/`map_err`).
 //!
 //! ## Limits
 //!

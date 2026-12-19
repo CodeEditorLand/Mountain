@@ -1,18 +1,30 @@
-//! # Mountain::Environment::WorkspaceProvider
+//! # Mountain::Environment::WorkspaceProvider: workspace and edit provider traits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Workspace::Provider::Trait` and `Workspace::EditApplier::Trait` for
-//! `MountainEnvironment`: multi-root folder enumeration and URI matching,
-//! workspace trust (`IsWorkSpaceTrusted`/`RequestWorkSpaceTrust`),
-//! `FindFilesInWorkSpace` with an LRU cache and single-flight dedup, and
-//! two-tier workspace edit application (Sky event for open documents, atomic
-//! on-disk splice for closed files).
+//! - `Workspace::Provider::Trait for MountainEnvironment`: folder enumeration,
+//!   URI matching, workspace trust, `FindFilesInWorkSpace` (bounded cache with
+//!   2.5 s TTL and single-flight dedup) and `OpenFile`.
+//! - `Workspace::EditApplier::Trait for MountainEnvironment`: emits
+//!   `sky://editor/applyEdits` per URI and splices edits to disk for URIs not
+//!   in the document mirror.
+//! - `ClearFindFilesCache()`: drops every cached find-files result.
+//! - `MUST NOT` hold a `std::sync::MutexGuard` across an `.await` in
+//!   `FindFilesInWorkSpace` (single-flight role is resolved before awaiting).
+//! - Refuses an empty include pattern or no workspace folders with
+//!   `Ok(vec![])`, an invalid glob with `Common::Enum::InvalidArgument`
+//!   (mechanism: `GlobBuilder` `Result`/`map_err`), and an `OpenFile` emit
+//!   failure with `UserInterfaceInteraction`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Untrusted workspaces gate trust-requiring operations; untitled/remote URIs
-//!   are skipped in edits; bad request URIs return errors.
+//! - `RequestWorkSpaceTrust` is not implemented: it logs a warning and returns
+//!   `Ok(true)`.
+//! - `GetWorkSpaceFolderInfo` matches by URI string prefix, not path boundary.
+//! - `FindFilesInWorkSpace` does not deduplicate results across overlapping
+//!   walk roots.
+//! - `ApplyWorkSpaceEdit` reports per-URI disk failures through `Ok(false)`
+//!   rather than an `Err`.
 
 use std::{
 	path::PathBuf,
@@ -43,43 +55,55 @@ use crate::{
 	dev_log,
 };
 
-/// Process-wide LRU cache for `FindFilesInWorkSpace`. Cache key folds
+/// Process-wide bounded cache for `FindFilesInWorkSpace`. Cache key folds
 /// every input that influences the walk; TTL is short so we never serve
 /// a stale result after a file-system mutation. Entry budget is small
 /// to bound memory across many workspace folders + glob shapes.
 ///
-/// Why: the workbench's `ISearchService` fires `findFiles` per-keystroke
+/// Because: the workbench's `ISearchService` fires `findFiles` per-keystroke
 /// during Cmd+P fuzzy match (typically 5-10 calls in 200 ms) AND per
-/// breadcrumb / quick-pick refresh. Each walk traverses tens of
-/// thousands of files; a 0.5-3 ms HashMap lookup short-circuits all
-/// but the first walk in a typing burst.
+/// breadcrumb / quick-pick refresh; each walk traverses tens of thousands of
+/// files, so a cache lookup short-circuits all but the first walk in a burst.
 const FindFilesCacheTTL:Duration = Duration::from_millis(2500);
 
+/// Maximum number of cached find-files results before eviction.
 const FindFilesCacheCapacity:usize = 128;
 
+/// Cache key for one find-files walk.
 #[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]
 struct FindFilesCacheKey {
+	/// Resolved walk roots.
 	Folders:Vec<PathBuf>,
 
+	/// Include glob source.
 	Include:String,
 
+	/// Optional exclude glob source.
 	Exclude:Option<String>,
 
+	/// Result cap.
 	Cap:usize,
 
+	/// Whether ignore files were honoured.
 	UseIgnoreFiles:bool,
 
+	/// Whether symlinks were followed.
 	FollowSymlinks:bool,
 
+	/// Optional `base` restriction from a `RelativePattern`.
 	RestrictBase:Option<String>,
 }
 
+/// Cached find-files result with its store time.
 struct FindFilesCacheEntry {
+	/// Returned file URIs.
 	Result:Vec<Url>,
 
+	/// Instant the entry was inserted.
 	StoredAt:Instant,
 }
 
+/// Returns the process-wide find-files cache map.
 fn FindFilesCache() -> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>
 {
 	static Cache:OnceLock<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> =
@@ -89,9 +113,10 @@ fn FindFilesCache() -> &'static BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry
 }
 
 /// Insert into the cache with simple bounded-size eviction. When the
-/// table reaches capacity we drop the oldest half in one pass; this
-/// avoids tracking access order per entry while still keeping memory
-/// bounded under sustained workbench traffic.
+/// table reaches capacity it first drops expired entries, then if still at
+/// capacity drops half the remaining entries in scan order; this avoids
+/// tracking access order per entry while keeping memory bounded under
+/// sustained workbench traffic.
 fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 	let Cache = FindFilesCache();
 
@@ -151,6 +176,8 @@ fn FindFilesCachePut(Key:FindFilesCacheKey, Result:Vec<Url>) {
 		.insert(Key, FindFilesCacheEntry { Result, StoredAt:Instant::now() });
 }
 
+/// Returns a cached result when present and not older than
+/// `FindFilesCacheTTL`.
 fn FindFilesCacheGet(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
 	FindFilesCache()
 		.read(Key, |_, Entry| {
@@ -186,13 +213,10 @@ pub fn ClearFindFilesCache() {
 /// `(folders, include, exclude, cap, flags)` don't each kick off
 /// their own filesystem walk.
 ///
-/// Why: log audit (`20260501T053137`) showed 1023 `findFiles` calls
-/// during one extension-boot session, with the cache hit rate
-/// at ~67% (687 hits, 333 misses). The 333 misses fired BEFORE
-/// the first walker for any given key populated the cache, so
-/// each one independently re-walked the same tree. With the
-/// single-flight guard the leader walks once, every concurrent
-/// follower awaits, then reads the freshly-populated cache.
+/// Because: a prior session logged 1023 `findFiles` calls during one
+/// extension boot with a ~67% cache hit rate; the misses fired before the
+/// first walker for a given key populated the cache, so each re-walked the
+/// same tree. The leader walks once, followers await and read the cache.
 fn FindFilesInFlight() -> &'static BBTreeMap<FindFilesCacheKey, Arc<Notify>> {
 	static InFlight:OnceLock<BBTreeMap<FindFilesCacheKey, Arc<Notify>>> =
 		OnceLock::new();
@@ -203,6 +227,10 @@ fn FindFilesInFlight() -> &'static BBTreeMap<FindFilesCacheKey, Arc<Notify>> {
 #[async_trait]
 impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Retrieves information about all currently open workspace folders.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	async fn GetWorkSpaceFoldersInfo(
 		&self,
 	) -> Result<Vec<(Url, String, usize)>, Common::Enum> {
@@ -222,6 +250,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 	/// Retrieves information for the specific workspace folder that contains a
 	/// given URI.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	async fn GetWorkSpaceFolderInfo(
 		&self,
 
@@ -244,11 +276,19 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Gets the name of the current workspace.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	async fn GetWorkSpaceName(&self) -> Result<Option<String>, Common::Enum> {
 		self.ApplicationState.GetWorkSpaceIdentifier().map(Some)
 	}
 
 	/// Gets the path to the workspace configuration file (`.code-workspace`).
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	async fn GetWorkSpaceConfigurationPath(
 		&self,
 	) -> Result<Option<PathBuf>, Common::Enum> {
@@ -261,6 +301,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	}
 
 	/// Checks if the current workspace is trusted.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Common::Enum> {
 		Ok(self
 			.ApplicationState
@@ -269,7 +313,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.load(std::sync::atomic::Ordering::Relaxed))
 	}
 
-	/// Requests workspace trust from the user.
+	/// Not implemented: logs a warning and reports the workspace as trusted.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	async fn RequestWorkSpaceTrust(
 		&self,
 
@@ -289,11 +337,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// Uses `ignore::WalkBuilder::build_parallel()` to walk every
 	/// registered workspace folder on OS threads, respecting
 	/// `.gitignore` / `.ignore` / `.git/info/exclude` when
-	/// `use_ignore_files` is true. Matches each entry's relative
-	/// path against `IncludePatternDTO` (glob), filters out hidden
-	/// dirs by default, drops to native symlink behaviour when
-	/// `follow_symlinks` is false. Returns deduplicated `file://`
-	/// URIs capped at `MaxResults` (default 10_000).
+	/// `UseIgnoreFiles` is true. Matches each entry's relative path
+	/// against `IncludePatternDTO` (glob), filters hidden entries via
+	/// `.hidden(true)`, and follows symlinks only when `FollowSymlinks`
+	/// is true. Returns `file://` URIs capped at `MaxResults` (default
+	/// 10_000); results are not deduplicated across overlapping roots.
 	///
 	/// `IncludePatternDTO` accepts:
 	///   - String: bare glob (`"**/*.rs"`)
@@ -303,11 +351,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	///     `base` doesn't resolve to a known folder)
 	///
 	/// `ExcludePatternDTO` follows the same shapes; null/missing
-	/// disables the exclude phase. The `node_modules`, `target`,
-	/// `dist`, `.git` directories are auto-skipped via
-	/// `WalkBuilder::standard_filters` regardless of `use_ignore_files`
-	/// to keep walks bounded on monorepos that don't carry a
-	/// top-level `.gitignore`.
+	/// disables the exclude phase.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::InvalidArgument` for an invalid include or
+	/// exclude glob, and `Common::Enum::Unknown` if the result buffer has
+	/// outstanding references.
 	async fn FindFilesInWorkSpace(
 		&self,
 
@@ -718,6 +768,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	/// proper percent-encoding of unicode / special chars; falls
 	/// back to a manual prefix for relative paths (rare; Mountain
 	/// callers always pass absolute paths via the trait).
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 	async fn OpenFile(&self, path:PathBuf) -> Result<(), Common::Enum> {
 		use tauri::Emitter;
 
@@ -768,6 +822,11 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 	/// `TextEditDTO`: `{ range: { start: {line, character}, end:
 	/// {line, character} }, newText: string }`. Line/character are
 	/// zero-based.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`; per-URI disk failures are reported
+	/// through `Ok(false)`.
 	async fn ApplyWorkSpaceEdit(
 		&self,
 
@@ -850,7 +909,7 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 /// `URIString`. Edits are applied in **descending** start offset so
 /// each subsequent edit's offsets stay valid. Errors propagate as
 /// `Error::Common::Enum::FromStandardIOError` for read/write failures and
-/// `Error::Common::Enum::InvalidArgument` for malformed edits.
+/// `Error::Common::Enum::InvalidArgument` for an unsupported URI scheme.
 async fn ApplyEditsToDisk(
 	URIString:&str,
 

@@ -4,10 +4,11 @@
 //!
 //! - `GetTreeViewItem(ApplicationHandle, _State, ViewID, ElementHandle) ->
 //!   Result<Value, String>`: calls
-//!   `TreeView::Provider::Trait::GetTreeItem(ViewID, ElementHandle)` and returns
-//!   the item as JSON.
+//!   `TreeView::Provider::Trait::GetTreeItem(ViewID, ElementHandle)` and
+//!   returns the item as JSON.
 //! - `MUST` resolve the provider through
-//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn
+//!   TreeView::Provider::Trait>>()`.
 //! - Refuses a provider failure with `"Failed to get tree item for view
 //!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
 //!   provider `Result`).

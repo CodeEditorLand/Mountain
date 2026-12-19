@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `ProvideReferencesImpl(application_handle, uri, position, context) ->
-//!   Result<Value, String>`: validates the request, parses `uri` and
-//!   `position` as `Position::Struct`, and invokes `ProvideReferences` with
-//!   the raw `context` value, returning the JSON-encoded result.
+//!   Result<Value, String>`: validates the request, parses `uri` and `position`
+//!   as `Position::Struct`, and invokes `ProvideReferences` with the raw
+//!   `context` value, returning the JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position`
 //!   that fails DTO deserialisation, provider errors and JSON serialisation
 //!   errors (mechanism: `Result`).

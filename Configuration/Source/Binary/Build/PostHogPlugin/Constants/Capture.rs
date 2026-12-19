@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Const`: the compile-time `Capture` value.
-//! - A value of `false`, `0` or `off` stops both PostHog (`CaptureAllowed`)
-//!   and OTLP (`EmitOTLPSpan`) regardless of the per-pipe switches.
+//! - A value of `false`, `0` or `off` stops both PostHog (`CaptureAllowed`) and
+//!   OTLP (`EmitOTLPSpan`) regardless of the per-pipe switches.
 //! - Refuses a runtime override (mechanism: `env!`).
 //!
 //! ## Limits
@@ -14,5 +14,6 @@
 //! - Distinct from `.env.Land.Diagnostics`'s `Disable`, which controls
 //!   polyfills and shims.
 
-/// Master telemetry kill switch from the compile-time `Capture` environment variable.
+/// Master telemetry kill switch from the compile-time `Capture` environment
+/// variable.
 pub const Const:&str = env!("Capture");

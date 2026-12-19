@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Instance`: `OnceLock` holding the global PostHog client; the first
-//!   `set` wins and `get` returns `None` until then.
-//! - Refuses a second initialization (mechanism: `OnceLock::set` returns
-//!   `Err`, which `Initialize::Fn` ignores).
+//! - `Instance`: `OnceLock` holding the global PostHog client; the first `set`
+//!   wins and `get` returns `None` until then.
+//! - Refuses a second initialization (mechanism: `OnceLock::set` returns `Err`,
+//!   which `Initialize::Fn` ignores).
 //!
 //! ## Limits
 //!

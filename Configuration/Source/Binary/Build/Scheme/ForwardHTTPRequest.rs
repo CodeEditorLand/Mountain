@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Url>, <Request>, <Method>) -> Result<(u16, Vec<u8>, HashMap<String, String>), String>`:
-//!   parses host, port and path, drops hop-by-hop headers, connects over raw
-//!   TCP on a spawned thread with its own Tokio runtime, writes the request
-//!   and body, reads the response, and parses it through `ParseHTTPResponse`.
+//! - `Fn(<Url>, <Request>, <Method>) -> Result<(u16, Vec<u8>, HashMap<String,
+//!   String>), String>`: parses host, port and path, drops hop-by-hop headers,
+//!   connects over raw TCP on a spawned thread with its own Tokio runtime,
+//!   writes the request and body, reads the response, and parses it through
+//!   `ParseHTTPResponse`.
 //! - `MUST` cap the buffered response at roughly 1 MB and stop early when a
 //!   `Content-Length` is satisfied.
 //! - Refuses an invalid URL, missing host, runtime/connect/write/read failure
@@ -14,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Uses raw TCP with the default port 80; does not implement TLS or
-//!   forward the URL scheme.
+//! - Uses raw TCP with the default port 80; does not implement TLS or forward
+//!   the URL scheme.
 //! - Header values that are not valid text are dropped.
 //! - Chunked responses are read until connection close or the size cap.
 

@@ -9,7 +9,8 @@
 //! - Nothing at this level: declaration file; the children own URL encoding and
 //!   decoding.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Serde helper that serializes a `url::Url` to a JSON string.
 pub mod URLSerializer;

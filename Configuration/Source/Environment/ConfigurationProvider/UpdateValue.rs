@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `UpdateConfigurationValue(<Environment>, <Key>, <Value>, <Target>, <Overrides>, <ScopeToLanguage>) -> Result<(), Common::Enum>`:
-//!   resolves the target file, read-modify-writes it (supporting `[<lang>]`
-//!   blocks; `null` removes a key), clears the parse cache, re-merges, emits
+//! - `UpdateConfigurationValue(<Environment>, <Key>, <Value>, <Target>,
+//!   <Overrides>, <ScopeToLanguage>) -> Result<(), Common::Enum>`: resolves the
+//!   target file, read-modify-writes it (supporting `[<lang>]` blocks; `null`
+//!   removes a key), clears the parse cache, re-merges, emits
 //!   `sky://configuration/changed` and notifies Cocoon `configuration.change`.
 //! - `MUST` map `User`/`UserLocal` to the app-config `settings.json`,
 //!   `Workspace` to the workspace settings path, `WorkspaceFolder` to the first

@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `dns_get_health_status(<DNSPort>) -> Result<DNSHealthStatus, String>`:
-//!   when `dns_port.0 == 0` returns `server_status: "stopped"`,
-//!   `zone_status: "inactive"`, `forward_status: "inactive"` and
-//!   `last_error: Some("DNS server is not running")`; otherwise returns
-//!   `"running"`, `"active"`, `"active"` and `None`.
+//!   when `dns_port.0 == 0` returns `server_status: "stopped"`, `zone_status:
+//!   "inactive"`, `forward_status: "inactive"` and `last_error: Some("DNS
+//!   server is not running")`; otherwise returns `"running"`, `"active"`,
+//!   `"active"` and `None`.
 //!
 //! ## Limits
 //!
 //! - Always returns `Ok`; the `Result` is the Tauri command signature.
-//! - Static snapshot keyed only on `dns_port`; it does not probe the DNS
-//!   server or zone.
+//! - Static snapshot keyed only on `dns_port`; it does not probe the DNS server
+//!   or zone.
 
 use tauri::State;
 

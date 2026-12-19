@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) -> Result<(UnboundedSender<Vec<u8>>, Option<u32>), Common::Enum>`:
-//!   spawns an `executable` adapter (command, args, optional cwd/env), wires
-//!   stdin through an mpsc writer, reads DAP frames from stdout emitting
+//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) ->
+//!   Result<(UnboundedSender<Vec<u8>>, Option<u32>), Common::Enum>`: spawns an
+//!   `executable` adapter (command, args, optional cwd/env), wires stdin
+//!   through an mpsc writer, reads DAP frames from stdout emitting
 //!   `sky://debug/dap-message`, drains stderr into the dev log, and returns
 //!   `(sender, pid)`.
 //! - Refuses a missing `command` (mechanism: `Result` returning

@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - Does not include `Trace` in the hydrated set.
-//! - Does not synchronize environment access; caller MUST invoke it on the
-//!   boot path before concurrent tasks read or write the environment.
+//! - Does not synchronize environment access; caller MUST invoke it on the boot
+//!   path before concurrent tasks read or write the environment.
 //! - Only logs whether `Authorize` is set; it does not validate values.
 
 use crate::{Binary::Build::PostHogPlugin::Constants, dev_log};

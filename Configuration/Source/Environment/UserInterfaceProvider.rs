@@ -1,16 +1,34 @@
-//! # Mountain::Environment::UserInterfaceProvider
+//! # Mountain::Environment::UserInterfaceProvider: blocking UI operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `UserInterfaceProvider` for `MountainEnvironment`: blocking UI operations
-//! (ShowMessage, ShowOpenDialog, ShowSaveDialog, ShowQuickPick, ShowInputBox)
-//! follow a request/response pattern — UUID id, oneshot sender stored in
-//! `PendingUserInterfaceRequest`, Sky event emitted, 300 s timeout — and the
-//! shared `SendUserInterfaceRequest` helper serves effect creators.
+//! - `Provider::Trait for MountainEnvironment`: implements `ShowMessage`,
+//!   `ShowOpenDialog`, `ShowSaveDialog`, `ShowQuickPick` and `ShowInputBox`.
+//! - `ShowMessage`, `ShowQuickPick` and `ShowInputBox` use the request/response
+//!   channel: UUID request id, oneshot sender stored in
+//!   `PendingUserInterfaceRequest`, Sky event emitted, 300 s timeout.
+//! - `ShowOpenDialog` and `ShowSaveDialog` drive `tauri-plugin-dialog` in
+//!   `tokio::task::spawn_blocking`; `MUST NOT` block the UI thread.
+//! - `SendUserInterfaceRequest(<Environment>, <EventName>, <Payload>) ->
+//!   Result<Value, Common::Enum>`: the shared request/response primitive for
+//!   effect creators.
+//! - Refuses emit failure, a closed response channel and timeout with
+//!   `Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`/`match` on
+//!   `timeout`), a dialog task failure with `UserInterfaceInteraction`, and
+//!   malformed quick-pick/input-box JSON with
+//!   `Common::Enum::SerializationError` (mechanism: `serde_json::from_value`
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A timed-out or dropped response: error; dialog/driver failures propagate.
+//! - Does not implement custom dialog buttons/layouts, dialog sizing or
+//!   position, modal behaviour, accessibility, theming, progress reporting or
+//!   input validation.
+//! - Non-path `FilePath` dialog results are dropped by `into_path().ok()`.
+//! - `ShowMessage` returns only a string response; options are passed through
+//!   unvalidated.
+//! - A successful response does not remove its `PendingUserInterfaceRequest`
+//!   entry; only the timeout path removes it.
 
 use std::path::PathBuf;
 
@@ -40,17 +58,13 @@ use uuid::Uuid;
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::dev_log;
 
-// Still pending: custom dialog buttons/layouts, dialog position + sizing,
-// modal vs non-modal, accessibility (screen reader), theming (dark/light
-// auto), async progress reporting, custom input validation (regex).
-// Implemented below: message dialogs, open/save dialogs with filter lists
-// and multi-select, quick pick and input box over the request/response
-// channel.
-
 #[derive(Serialize, Clone)]
+/// Wire envelope pairing a UI request id with its payload.
 struct UserInterfaceRequest<TPayload:Serialize + Clone> {
+	/// UUID of this request.
 	pub RequestIdentifier:String,
 
+	/// Event payload sent with the request.
 	pub Payload:TPayload,
 }
 
@@ -58,6 +72,11 @@ struct UserInterfaceRequest<TPayload:Serialize + Clone> {
 impl Provider::Trait for MountainEnvironment {
 	/// Shows a message to the user with a given severity and optional action
 	/// buttons.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::UserInterfaceInteraction` when the request fails
+	/// or times out.
 	async fn ShowMessage(
 		&self,
 
@@ -73,9 +92,8 @@ impl Provider::Trait for MountainEnvironment {
 			Message
 		);
 
-		// camelCase wire shape per the project-wide audit. Sky's listener
-		// at `SkyBridge.ts:2444` already tolerates both casings via the
-		// `?? severity` fallbacks; emit camelCase as the canonical form.
+		// camelCase wire shape; Sky's listener tolerates both casings and
+		// emits camelCase as the canonical form.
 		let Payload = json!({ "message": Message, "options": Options, "severity": Severity });
 
 		let ResponseValue = SendUserInterfaceRequest(
@@ -90,6 +108,11 @@ impl Provider::Trait for MountainEnvironment {
 
 	/// Shows a dialog for opening files or folders using the
 	/// tauri-plugin-dialog.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::UserInterfaceInteraction` when the dialog task
+	/// fails.
 	async fn ShowOpenDialog(
 		&self,
 
@@ -176,6 +199,11 @@ impl Provider::Trait for MountainEnvironment {
 	}
 
 	/// Shows a dialog for saving a file using the tauri-plugin-dialog.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::UserInterfaceInteraction` when the dialog task
+	/// fails.
 	async fn ShowSaveDialog(
 		&self,
 
@@ -253,6 +281,12 @@ impl Provider::Trait for MountainEnvironment {
 	}
 
 	/// Shows a quick pick list to the user.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::UserInterfaceInteraction` when the request fails
+	/// or times out, and `Common::Enum::SerializationError` when the response
+	/// is not a JSON string list.
 	async fn ShowQuickPick(
 		&self,
 
@@ -266,7 +300,7 @@ impl Provider::Trait for MountainEnvironment {
 			Item.len()
 		);
 
-		// camelCase wire shape per project-wide audit.
+		// camelCase wire shape.
 		let Payload = json!({ "items": Item, "options": Options });
 
 		// Use the Sky-listener-aligned channel (`sky://quickpick/show`).
@@ -291,6 +325,12 @@ impl Provider::Trait for MountainEnvironment {
 	}
 
 	/// Shows an input box to solicit a string input from the user.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::UserInterfaceInteraction` when the request fails
+	/// or times out, and `Common::Enum::SerializationError` when the response
+	/// is not a JSON string.
 	async fn ShowInputBox(
 		&self,
 
@@ -323,26 +363,21 @@ impl Provider::Trait for MountainEnvironment {
 
 /// Sends a UI request to the Sky (Tauri) frontend and waits for a response.
 ///
-/// This is the core request–response primitive used by both the
-/// `UserInterfaceProvider` trait methods (`ShowMessage`, `ShowQuickPick`,
-/// `ShowInputBox`) and external effect creators (`applyEdit`,
+/// Used by the `UserInterfaceProvider` trait methods (`ShowMessage`,
+/// `ShowQuickPick`, `ShowInputBox`) and by effect creators (`applyEdit`,
 /// `showTextDocument`, `Task.Execute`, etc.) that need a blocking UI
 /// interaction rather than a fire-and-forget emit.
 ///
-/// # Flow
+/// Generates a UUID request identifier, stores a `tokio::sync::oneshot::Sender`
+/// in `ApplicationState.UI.PendingUserInterfaceRequest`, emits the event with
+/// `{RequestIdentifier, Payload}`, and awaits the response with a 300-second
+/// timeout. The frontend resolves it via `DispatchLogic::ResolveUIRequest`.
 ///
-/// 1. Generates a UUID-based request identifier.
-/// 2. Inserts a `tokio::sync::oneshot::Sender` into
-///    `ApplicationState.UI.PendingUserInterfaceRequest`.
-/// 3. Emits a Tauri event with the identifier and payload.
-/// 4. Await the oneshot with a 300‑second timeout; the frontend resolves it via
-///    `DispatchLogic::ResolveUIRequest`.
+/// # Errors
 ///
-/// # Returns
-///
-/// - `Ok(Value)` — the JSON value returned by the Sky UI.
-/// - `Err(Error::Common::Enum::UserInterfaceInteraction)` — if the channel was
-///   dropped, the event emission failed, or the request timed out.
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails, the
+/// response channel closes, or the timeout elapses (which also removes the
+/// pending entry). An error delivered on the channel is returned unchanged.
 pub(crate) async fn SendUserInterfaceRequest<TPayload:Serialize + Clone>(
 	Environment:&MountainEnvironment,
 

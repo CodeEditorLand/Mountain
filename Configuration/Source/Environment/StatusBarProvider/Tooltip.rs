@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ProvideTooltipImpl(<Env>, <EntryId>) -> Result<Option<Value>, Common::Enum>`:
-//!   reverse-calls Cocoon target `ExtHostStatusBar`, method
+//! - `ProvideTooltipImpl(<Env>, <EntryId>) -> Result<Option<Value>,
+//!   Common::Enum>`: reverse-calls Cocoon target `ExtHostStatusBar`, method
 //!   `ProvideStatusbarTooltip`, with `[entry_identifier]` and a 5 s timeout,
 //!   then parses the reply as `Option<Value>`.
 //! - Refuses proxy failures with `Common::Enum::IPCError`; a null or

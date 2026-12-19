@@ -9,8 +9,7 @@
 //!   `UIState`; `OnTreeNodeExpanded` / `OnTreeSelectionChanged` to `Events`;
 //!   `PersistTreeViewState` / `RestoreTreeViewState` to `StatePersistence`;
 //!   `RevealTreeItem` / `RefreshTreeView` to `Visibility`.
-//! - Errors from the helpers propagate as `Common::Enum` (mechanism:
-//!   `Result`).
+//! - Errors from the helpers propagate as `Common::Enum` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

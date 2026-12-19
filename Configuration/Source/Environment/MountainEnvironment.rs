@@ -19,8 +19,8 @@
 //! - `GetExtensions() -> Result<Vec<Value>, Common::Enum>` /
 //!   `GetExtension(<Id>) -> Result<Option<Value>, Common::Enum>`: read the
 //!   scanned map; `GetExtension` rebuilds the JSON object field by field.
-//! - `MUST` treat unreadable or unparseable `package.json` files as skips:
-//!   they are logged and do not abort the scan (mechanism: `match` arms).
+//! - `MUST` treat unreadable or unparseable `package.json` files as skips: they
+//!   are logged and do not abort the scan (mechanism: `match` arms).
 //! - Refuses a missing scan directory by returning an empty list; a directory
 //!   read failure returns `Common::Enum::FileSystemIO` (mechanism: `Result`).
 //!

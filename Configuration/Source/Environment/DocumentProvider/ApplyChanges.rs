@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `ApplyDocumentChanges(<Environment>, <URI>, <NewVersionIdentifier>, <ChangesDTOCollection>, <IsDirtyAfterChange>, <IsUndoing>, <IsRedoing>) -> Result<(), Common::Enum>`:
-//!   applies an LSP-style change payload to the in-memory `DocumentStateDTO` in
-//!   `OpenDocuments`, then forwards it to Cocoon via `NotifyModelChanged`
-//!   unless the change is stale (`ShouldNotify`).
+//! - `ApplyDocumentChanges(<Environment>, <URI>, <NewVersionIdentifier>,
+//!   <ChangesDTOCollection>, <IsDirtyAfterChange>, <IsUndoing>, <IsRedoing>) ->
+//!   Result<(), Common::Enum>`: applies an LSP-style change payload to the
+//!   in-memory `DocumentStateDTO` in `OpenDocuments`, then forwards it to
+//!   Cocoon via `NotifyModelChanged` unless the change is stale
+//!   (`ShouldNotify`).
 //! - Refuses model errors (mechanism: `Result`); unknown URIs and stale changes
 //!   are logged and ignored with `Ok(())` (mechanism: `match`).
 //!

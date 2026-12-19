@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<EventName>, <Properties>)`: captures a named event with the
-//!   standard properties `$app = "fcd"`, `$app_version = "0.0.1"`,
-//!   `$build_mode = "debug"` and `$component = "mountain"`, then inserts each
-//!   caller property.
+//! - `Fn(<EventName>, <Properties>)`: captures a named event with the standard
+//!   properties `$app = "fcd"`, `$app_version = "0.0.1"`, `$build_mode =
+//!   "debug"` and `$component = "mountain"`, then inserts each caller property.
 //! - Refuses capture when `CaptureAllowed::Fn()` is false (mechanism: early
 //!   `if` return) or when `Client::Instance` is unset (mechanism: `M!`
 //!   `Let_Some` early return).

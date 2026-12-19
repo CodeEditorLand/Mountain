@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the tray children: `EnableTray` (startup tray initialisation)
-//!   and `SwitchTrayIcon` (`#[tauri::command]` that sets the tray icon for a
+//! - Declares the tray children: `EnableTray` (startup tray initialisation) and
+//!   `SwitchTrayIcon` (`#[tauri::command]` that sets the tray icon for a
 //!   theme).
 //! - `MUST NOT` re-export child items: callers use the full path.
 //!

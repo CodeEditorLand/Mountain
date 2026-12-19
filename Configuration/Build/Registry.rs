@@ -2,17 +2,29 @@
 //!
 //! ## Contract
 //!
-//! - `SettleExpandedRegistries(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: writes every expanded-only table (commands, terminals, events, conditions, mined, consumers, schemas) into `Generated()`.
-//! - `EmitRouteRegistration(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: writes the route registration table into `Generated()`.
-//! - `SettleRegistries(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: folds, expands and folds the registry set until it settles, then writes the final files (including `Settlement.rs`) into `Generated()`.
-//! - `MUST` name the store path and the `Generated` directory here; the table lists live in `Constructive::Emit` (`Table_Expanded!` / `Table!`).
-//! - Refuses a registry set that does not settle (mechanism: `Result` from `Constructive::Emit`).
+//! - `SettleExpandedRegistries(<Directives>) -> Result<(), Box<dyn
+//!   std::error::Error>>`: writes every expanded-only table (commands,
+//!   terminals, events, conditions, mined, consumers, schemas) into
+//!   `Generated()`.
+//! - `EmitRouteRegistration(<Directives>) -> Result<(), Box<dyn
+//!   std::error::Error>>`: writes the route registration table into
+//!   `Generated()`.
+//! - `SettleRegistries(<Directives>) -> Result<(), Box<dyn
+//!   std::error::Error>>`: folds, expands and folds the registry set until it
+//!   settles, then writes the final files (including `Settlement.rs`) into
+//!   `Generated()`.
+//! - `MUST` name the store path and the `Generated` directory here; the table
+//!   lists live in `Constructive::Emit` (`Table_Expanded!` / `Table!`).
+//! - Refuses a registry set that does not settle (mechanism: `Result` from
+//!   `Constructive::Emit`).
 //!
 //! ## Limits
 //!
-//! - An absent `Knowledge.redb` emits empty tables rather than failing the build.
+//! - An absent `Knowledge.redb` emits empty tables rather than failing the
+//!   build.
 //!
-//! Because: one place names the store path and `Generated`, so adding a table in `Constructive::Emit` is one line and this script does not change.
+//! Because: one place names the store path and `Generated`, so adding a table
+//! in `Constructive::Emit` is one line and this script does not change.
 
 use super::*;
 

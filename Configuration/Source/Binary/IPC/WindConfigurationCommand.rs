@@ -6,12 +6,13 @@
 //!   returns the Wind desktop configuration from
 //!   `ConfigurationBridge::mountain_get_wind_desktop_configuration` as JSON.
 //! - Refuses load or serialisation failures with `Err(String)` (mechanism:
-//!   `Result` via `?` and `M!` with context `Failed to serialize configuration`).
+//!   `Result` via `?` and `M!` with context `Failed to serialize
+//!   configuration`).
 //!
 //! ## Limits
 //!
-//! - Does not validate the configuration shape; it forwards whatever the
-//!   bridge returns.
+//! - Does not validate the configuration shape; it forwards whatever the bridge
+//!   returns.
 //! - `External contract:` the `#[tauri::command]` name is the wire name.
 
 use serde_json::{Value, to_value};

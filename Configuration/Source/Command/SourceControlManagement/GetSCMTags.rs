@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `GetSCMTags(State, ProviderIdentifier) -> Result<Value, String>`: runs
-//!   `git tag --list --sort=-creatordate` with the tab-separated format
-//!   `name`, short commit, iso-strict creation date, and returns
-//!   `{ tags: [{ name, commit, date }] }` newest first.
+//!   `git tag --list --sort=-creatordate` with the tab-separated format `name`,
+//!   short commit, iso-strict creation date, and returns `{ tags: [{ name,
+//!   commit, date }] }` newest first.
 //! - Refuses a missing workspace folder or a non-file folder URI with the
 //!   `RepositoryCwd::Fn` error verbatim (mechanism: `?` on `Result`).
-//! - Refuses a non-zero git exit with git's trimmed stderr, or
-//!   `git tag exited with code <ExitCode>` when stderr is empty (mechanism:
-//!   `match` on `ExitCode`).
+//! - Refuses a non-zero git exit with git's trimmed stderr, or `git tag exited
+//!   with code <ExitCode>` when stderr is empty (mechanism: `match` on
+//!   `ExitCode`).
 //!
 //! ## Limits
 //!

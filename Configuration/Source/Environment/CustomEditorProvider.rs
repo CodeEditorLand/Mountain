@@ -2,20 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `CustomEditor::Trait` for `MountainEnvironment`: maintains a process-global
-//!   `ViewType -> SidecarID` registry; `RegisterCustomEditorProvider` validates
-//!   a non-empty `ViewType` and reads `sidecarId` from options (default
-//!   `cocoon-main`); `UnregisterCustomEditorProvider` removes the entry.
-//! - `OnSaveCustomDocument(<ViewType>, <ResourceURI>) -> Result<(), Common::Enum>`:
-//!   proxies `$onSaveCustomDocument` to Cocoon (30 s) and emits
+//! - `CustomEditor::Trait` for `MountainEnvironment`: maintains a
+//!   process-global `ViewType -> SidecarID` registry;
+//!   `RegisterCustomEditorProvider` validates a non-empty `ViewType` and reads
+//!   `sidecarId` from options (default `cocoon-main`);
+//!   `UnregisterCustomEditorProvider` removes the entry.
+//! - `OnSaveCustomDocument(<ViewType>, <ResourceURI>) -> Result<(),
+//!   Common::Enum>`: proxies `$onSaveCustomDocument` to Cocoon (30 s) and emits
 //!   `sky://customEditor/saved` on success.
-//! - `ResolveCustomEditor(<ViewType>, <ResourceURI>, <WebviewPanelHandle>) -> Result<(), Common::Enum>`:
-//!   sends a fire-and-forget `$resolveCustomEditor` notification to
-//!   `cocoon-main`.
+//! - `ResolveCustomEditor(<ViewType>, <ResourceURI>, <WebviewPanelHandle>) ->
+//!   Result<(), Common::Enum>`: sends a fire-and-forget `$resolveCustomEditor`
+//!   notification to `cocoon-main`.
 //! - `LookupSidecarForViewType(<ViewType>) -> String`: returns the registered
 //!   sidecar or `cocoon-main`.
-//! - Refuses empty `ViewType` (mechanism: `Result` returning `InvalidArgument`);
-//!   save proxy failures become `IPCError` with the sidecar error text.
+//! - Refuses empty `ViewType` (mechanism: `Result` returning
+//!   `InvalidArgument`); save proxy failures become `IPCError` with the sidecar
+//!   error text.
 //!
 //! ## Limits
 //!
@@ -255,9 +257,8 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		// 1. Address `cocoon-main` directly (no per-ViewType routing here).
 		// 2. Send `$resolveCustomEditor` as a notification.
-		// 3. The sidecar calls back to the host with `setHtml`,
-		//    `postMessage`, etc. to populate the webview for
-		//    `WebviewPanelHandle`.
+		// 3. The sidecar calls back to the host with `setHtml`, `postMessage`,
+		//    etc. to populate the webview for `WebviewPanelHandle`.
 
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = self.Require();
 

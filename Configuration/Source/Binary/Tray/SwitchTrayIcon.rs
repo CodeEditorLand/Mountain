@@ -5,9 +5,9 @@
 //! - `SwitchTrayIcon(<App>, <IsDarkMode>)`: `#[tauri::command]` that looks up
 //!   the tray by id `tray` and sets its icon from the embedded
 //!   `icons/32x32.png` bytes.
-//! - `MUST NOT` panic: a missing tray, undecodable bytes or a failed
-//!   `set_icon` is logged as a warning or error and the command returns
-//!   (mechanism: `match` arms log and fall through).
+//! - `MUST NOT` panic: a missing tray, undecodable bytes or a failed `set_icon`
+//!   is logged as a warning or error and the command returns (mechanism:
+//!   `match` arms log and fall through).
 //! - `IsDarkMode` selects between the dark and light byte constants; both
 //!   currently embed the same `icons/32x32.png`.
 //!

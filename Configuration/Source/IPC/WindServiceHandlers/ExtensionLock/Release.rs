@@ -18,10 +18,8 @@ use serde_json::{Value, json};
 use super::Table::{GrantNext, Map};
 
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let RequestID = Arguments
-		.first()
-		.and_then(Value::as_str)
-		.ok_or_else(|| {
+	let RequestID =
+		Arguments.first().and_then(Value::as_str).ok_or_else(|| {
 			"extensionLock:release requires a requestId string".to_string()
 		})?;
 

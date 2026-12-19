@@ -5,11 +5,11 @@
 //! - `Parse() -> Option<PathBuf>`: returns the first CLI argument ending in
 //!   `.code-workspace`.
 //! - `HasWorkSpaceArgument() -> bool`: returns `Parse().is_some()`.
-//! - `ParseWorkSpaceFolders() -> Vec<PathBuf>`: resolves folders in
-//!   precedence order: `--folder`/`-F` pairs, positional directories, `Open`
-//!   env (platform-separated), top `RecentlyOpened.json` entry, CWD walk-up
-//!   to a project marker (unless `Walk` is off; skipped at `/`), then HOME;
-//!   existing paths are canonicalised.
+//! - `ParseWorkSpaceFolders() -> Vec<PathBuf>`: resolves folders in precedence
+//!   order: `--folder`/`-F` pairs, positional directories, `Open` env
+//!   (platform-separated), top `RecentlyOpened.json` entry, CWD walk-up to a
+//!   project marker (unless `Walk` is off; skipped at `/`), then HOME; existing
+//!   paths are canonicalised.
 //! - `MUST` return only directories: non-directory candidates are dropped with
 //!   a warning (mechanism: `filter_map` + `is_dir`).
 //!

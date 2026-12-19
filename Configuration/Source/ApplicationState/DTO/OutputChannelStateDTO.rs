@@ -2,17 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Create(<Name>, <LanguageIdentifier>) -> Result<OutputChannelStateDTO, String>`: creates an empty, hidden channel.
-//! - `Append(<Content>) -> Result<(), String>`: appends while the buffer stays at or below 10,000,000 bytes.
-//! - `Clear()`, `GetBufferSize() -> usize`, `GetFormattedBufferSize() -> String`, `SetVisibility(<IsVisible>)`: mutate and report channel state.
+//! - `Create(<Name>, <LanguageIdentifier>) -> Result<OutputChannelStateDTO,
+//!   String>`: creates an empty, hidden channel.
+//! - `Append(<Content>) -> Result<(), String>`: appends while the buffer stays
+//!   at or below 10,000,000 bytes.
+//! - `Clear()`, `GetBufferSize() -> usize`, `GetFormattedBufferSize() ->
+//!   String`, `SetVisibility(<IsVisible>)`: mutate and report channel state.
 //! - `MUST` serialise camelCase fields and omit empty or unset values.
-//! - Refuses a name or language identifier over 128 bytes and an append that would exceed 10,000,000 bytes (mechanism: `Result` with `String`).
+//! - Refuses a name or language identifier over 128 bytes and an append that
+//!   would exceed 10,000,000 bytes (mechanism: `Result` with `String`).
 //!
 //! ## Limits
 //!
-//! - `FormatBytes` is a private helper; it reports powers of 1024 and has no `TB` unit.
+//! - `FormatBytes` is a private helper; it reports powers of 1024 and has no
+//!   `TB` unit.
 //!
-//! Implementation detail: `FormatBytes` is used only by `GetFormattedBufferSize`.
+//! Implementation detail: `FormatBytes` is used only by
+//! `GetFormattedBufferSize`.
 
 use serde::{Deserialize, Serialize};
 

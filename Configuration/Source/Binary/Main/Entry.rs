@@ -8,8 +8,8 @@
 //!   `AppLifecycleSetup`, then the event loop with startup timing and graceful
 //!   shutdown.
 //! - `MUST` install the panic hook before building the Tokio runtime.
-//! - Refuses fatal boot failures by logging and returning from `Fn`
-//!   (mechanism: `match` on runtime build and `M!` on Tauri build).
+//! - Refuses fatal boot failures by logging and returning from `Fn` (mechanism:
+//!   `match` on runtime build and `M!` on Tauri build).
 //!
 //! ## Limits
 //!

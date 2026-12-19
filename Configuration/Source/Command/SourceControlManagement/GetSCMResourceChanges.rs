@@ -7,13 +7,13 @@
 //!   returns `{ resources: [...] }` with every resource whose `ProviderHandle`
 //!   equals the parsed identifier.
 //! - `MUST` parse `ProviderIdentifier` as `u32`, defaulting to `0` on failure.
-//! - Never returns `Err` (mechanism: the scan result is discarded with
-//!   `let _`).
+//! - Never returns `Err` (mechanism: the scan result is discarded with `let
+//!   _`).
 //!
 //! ## Limits
 //!
-//! - A non-numeric identifier is treated as handle `0`; a provider whose
-//!   handle is `0` may then match.
+//! - A non-numeric identifier is treated as handle `0`; a provider whose handle
+//!   is `0` may then match.
 //! - No matches yields an empty `resources` array.
 //! - Does not read provider or group tables; only the resources table.
 

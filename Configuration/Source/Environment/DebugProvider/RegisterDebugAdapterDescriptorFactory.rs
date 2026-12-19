@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <DebugType>, <FactoryHandle>, <SideCarIdentifier>) -> Result<(), Common::Enum>`:
-//!   records the debug adapter descriptor factory handle and owning sidecar
-//!   for `DebugType` in `ApplicationState`.
-//! - Refuses empty `DebugType` (mechanism: `Result` returning `InvalidArgument`)
-//!   and store failures (mechanism: `map_err` returning `Unknown`).
+//! - `Fn(<Environment>, <DebugType>, <FactoryHandle>, <SideCarIdentifier>) ->
+//!   Result<(), Common::Enum>`: records the debug adapter descriptor factory
+//!   handle and owning sidecar for `DebugType` in `ApplicationState`.
+//! - Refuses empty `DebugType` (mechanism: `Result` returning
+//!   `InvalidArgument`) and store failures (mechanism: `map_err` returning
+//!   `Unknown`).
 //!
 //! ## Limits
 //!

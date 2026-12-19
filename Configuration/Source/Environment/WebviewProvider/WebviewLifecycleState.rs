@@ -1,13 +1,14 @@
-//! # Mountain::Environment::WebviewProvider::WebviewLifecycleState
+//! # Mountain::Environment::WebviewProvider::WebviewLifecycleState: webview lifecycle state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle state of a webview panel mirroring the VS Code state machine:
-//! `Unloaded` → `Loading` → `Loaded` → `Visible`/`Hidden` → `Disposed`.
+//! - `Enum`: serializable webview lifecycle state with variants `Unloaded`,
+//!   `Loading`, `Loaded`, `Visible`, `Hidden` and `Disposed`.
+//! - `MUST` serialize variant names as written (derive, no rename).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain serializable enum.
+//! - Declaration only: does not enforce transitions or store state.
 
 use serde::{Deserialize, Serialize};
 

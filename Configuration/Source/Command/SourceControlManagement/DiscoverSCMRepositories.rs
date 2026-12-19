@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `DiscoverSCMRepositories(State) -> Result<Value, String>`: walks each
-//!   workspace folder URI and its ancestors, collects every path with a
-//!   `.git` entry into a `BTreeSet`, and returns `{ repositories: [{ name,
-//!   root }] }` sorted by root and de-duplicated.
+//!   workspace folder URI and its ancestors, collects every path with a `.git`
+//!   entry into a `BTreeSet`, and returns `{ repositories: [{ name, root }] }`
+//!   sorted by root and de-duplicated.
 //! - `MUST` skip workspace folder URIs that are not file paths (mechanism:
 //!   `to_file_path` failure in `let ... else`).
 //! - `MUST` return `{ repositories: [] }` when no workspace folder is open;

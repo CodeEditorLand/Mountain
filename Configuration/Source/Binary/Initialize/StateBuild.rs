@@ -4,9 +4,10 @@
 //!
 //! - `Build(<Environment>) -> Result<ApplicationState, String>`: builds state
 //!   with `StateBuildConfig::default()`.
-//! - `BuildWithConfig(<Environment>, <Config>) -> Result<ApplicationState, String>`:
-//!   optionally validates capabilities, creates `ApplicationState::default()`
-//!   and emits `Telemetry` spans when that feature is enabled.
+//! - `BuildWithConfig(<Environment>, <Config>) -> Result<ApplicationState,
+//!   String>`: optionally validates capabilities, creates
+//!   `ApplicationState::default()` and emits `Telemetry` spans when that
+//!   feature is enabled.
 //! - `BuildMinimal(<Handle>) -> Result<ApplicationState, String>` (test or
 //!   `Test` feature only): returns default state and ignores the handle.
 //!

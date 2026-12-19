@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `impl_provider!(<TraitPath>)`: implements
-//!   `Requires::Trait<dyn <TraitPath>> for MountainEnvironment`, with
-//!   `Require(&self) -> Arc<dyn <TraitPath>>` returning `Arc::new(self.clone())`.
+//! - `impl_provider!(<TraitPath>)`: implements `Requires::Trait<dyn
+//!   <TraitPath>> for MountainEnvironment`, with `Require(&self) -> Arc<dyn
+//!   <TraitPath>>` returning `Arc::new(self.clone())`.
 //! - Refuses a trait `MountainEnvironment` does not implement: the generated
 //!   impl block fails to compile (mechanism: compiler error at the expansion).
 //!

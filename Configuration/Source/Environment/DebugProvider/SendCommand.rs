@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value, Common::Enum>`:
-//!   builds a DAP request `{seq, type: "request", command, arguments}`; when
-//!   the session has a live stdin sender, frames it with `Content-Length` and
-//!   returns a stdio ack; otherwise sends `$sendDAPRequest` reverse-RPC to the
-//!   owning sidecar (default `cocoon-main`, 15 s timeout).
+//! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value,
+//!   Common::Enum>`: builds a DAP request `{seq, type: "request", command,
+//!   arguments}`; when the session has a live stdin sender, frames it with
+//!   `Content-Length` and returns a stdio ack; otherwise sends
+//!   `$sendDAPRequest` reverse-RPC to the owning sidecar (default
+//!   `cocoon-main`, 15 s timeout).
 //! - Refuses serialization failures and closed stdin channels (mechanism:
-//!   `Result` returning `IPCError`); reverse-RPC errors are logged and returned.
+//!   `Result` returning `IPCError`); reverse-RPC errors are logged and
+//!   returned.
 //!
 //! ## Limits
 //!

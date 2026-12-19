@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `ReadAndParseConfigurationFile(<Environment>, <Path>) -> Result<Value, Common::Enum>`:
-//!   reads and parses one settings file, caching the parsed value for 250 ms;
-//!   missing, unreadable or malformed files yield an empty object.
+//! - `ReadAndParseConfigurationFile(<Environment>, <Path>) -> Result<Value,
+//!   Common::Enum>`: reads and parses one settings file, caching the parsed
+//!   value for 250 ms; missing, unreadable or malformed files yield an empty
+//!   object.
 //! - `Fn(<Environment>) -> Result<(), Common::Enum>`: re-reads Default -> User
 //!   -> Workspace and stores the merged object in `GlobalConfiguration`,
 //!   merging one level of nested objects per top-level key.
-//! - `CollectDefaultConfigurations(<ApplicationState>) -> Result<Value, Common::Enum>`:
-//!   collects extension `contributes.configuration` defaults in both object
-//!   and array shapes.
+//! - `CollectDefaultConfigurations(<ApplicationState>) -> Result<Value,
+//!   Common::Enum>`: collects extension `contributes.configuration` defaults in
+//!   both object and array shapes.
 //! - `ClearSettingsFileCache()`: drops every cached parse.
 //! - `MUST` never propagate read or parse failures from
 //!   `ReadAndParseConfigurationFile`; those return an empty object.

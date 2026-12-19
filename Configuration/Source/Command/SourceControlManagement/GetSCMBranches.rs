@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `GetSCMBranches(State, ProviderIdentifier) -> Result<Value, String>`:
-//!   runs `git branch -a --format=%(refname:short)%09%(HEAD)%09%(upstream:short)`
+//! - `GetSCMBranches(State, ProviderIdentifier) -> Result<Value, String>`: runs
+//!   `git branch -a --format=%(refname:short)%09%(HEAD)%09%(upstream:short)`
 //!   via `RunGit` and returns `{ branches: [{ isCurrent, isRemote, name,
 //!   upstream }] }`.
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and a non-zero git exit with git's stderr (or `git branch
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and a non-zero git exit with git's stderr (or `git branch exited with code
+//!   <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

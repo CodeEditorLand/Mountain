@@ -4,8 +4,8 @@
 //!
 //! - `cocoon_search_service_health(app_handle) -> Result<bool, String>`: true
 //!   when the runtime state is present and either no workspace folder is open
-//!   or at least one open folder resolves to an existing directory; false
-//!   when the runtime state is absent.
+//!   or at least one open folder resolves to an existing directory; false when
+//!   the runtime state is absent.
 //! - Refuses fabricated readiness: a missing runtime, or open folders none of
 //!   which resolves to a directory, returns `false` (mechanism: `match`).
 //!

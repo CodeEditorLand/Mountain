@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>, <Position>, <Context>) ->
-//!   Result<Option<Value>, Common::Enum>`: finds the matching `InlineCompletion`
-//!   provider and invokes `InvokeProviderMethod::Fn` with the fixed
-//!   `$provideInlineCompletionItems` method and `[handle, tagged URI, {"line":
-//!   line, "character": column}, context]`.
+//!   Result<Option<Value>, Common::Enum>`: finds the matching
+//!   `InlineCompletion` provider and invokes `InvokeProviderMethod::Fn` with
+//!   the fixed `$provideInlineCompletionItems` method and `[handle, tagged URI,
+//!   {"line": line, "character": column}, context]`.
 //! - `MUST` send the position as `line`/`character` keys, not the `Position`
 //!   struct shape.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`

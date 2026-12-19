@@ -6,8 +6,8 @@
 //!   Result<Value, String>`: returns `{ "conflicts": [...] }` for every
 //!   resolved keybinding whose normalised key expression equals the normalised
 //!   candidate (modifier aliases collapsed, canonical order, chord
-//!   stroke-for-stroke), each entry carrying `key`, `command`, `when`,
-//!   `source` and `guarded`.
+//!   stroke-for-stroke), each entry carrying `key`, `command`, `when`, `source`
+//!   and `guarded`.
 //! - `guarded` is `true` when the rule carries a textual `when` clause.
 //! - Refuses a keybinding-provider failure: the error propagates as `Err`
 //!   (mechanism: `Result`/`?`).

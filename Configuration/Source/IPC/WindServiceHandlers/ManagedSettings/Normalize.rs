@@ -18,9 +18,9 @@
 //!
 //! - A non-object document: `Raw` returns `{}`; `Managed` returns `{}` for a
 //!   non-object input.
-//! - A structured setting of the wrong shape: omitted (except the
-//!   pass-through keys, which are carried whatever their shape, matching the
-//!   upstream masking rule).
+//! - A structured setting of the wrong shape: omitted (except the pass-through
+//!   keys, which are carried whatever their shape, matching the upstream
+//!   masking rule).
 //! - Prototype-polluting keys in the encoded maps: skipped.
 
 use serde_json::{Map, Value, json};
@@ -132,7 +132,9 @@ pub fn Managed(Raw:&Value) -> Value {
 
 	// Preserve future permission keys even when their values contain no scalar
 	// leaves.
-	if let Some(Permissions) = RawMap.get("permissions").and_then(Value::as_object) {
+	if let Some(Permissions) =
+		RawMap.get("permissions").and_then(Value::as_object)
+	{
 		for (Key, Value) in Permissions {
 			let Flat = format!("permissions.{Key}");
 
@@ -219,57 +221,66 @@ fn EncodeValue(Value:&Value, Kind:Encode) -> Option<Value> {
 	match Kind {
 		Encode::Pass => Some(Value.clone()),
 
-		Encode::Array => match Value.is_array() {
-			true => Some(Value.clone()),
+		Encode::Array => {
+			match Value.is_array() {
+				true => Some(Value.clone()),
 
-			false => None,
+				false => None,
+			}
 		},
 
-		Encode::Object => match Value.is_object() {
-			true => Some(Value.clone()),
+		Encode::Object => {
+			match Value.is_object() {
+				true => Some(Value.clone()),
 
-			false => None,
+				false => None,
+			}
 		},
 
-		Encode::StringMap => match Value.as_object() {
-			Some(Map) => {
-				let mut Out = Map::new();
+		Encode::StringMap => {
+			match Value.as_object() {
+				Some(Map) => {
+					let mut Out = Map::new();
 
-				for (Key, Child) in Map {
-					if matches!(Key.as_str(), "__proto__" | "constructor" | "prototype")
-					{
-						continue;
+					for (Key, Child) in Map {
+						if matches!(
+							Key.as_str(),
+							"__proto__" | "constructor" | "prototype"
+						) {
+							continue;
+						}
+
+						match Child {
+							Value::String(Text) => {
+								Out.insert(
+									Key.clone(),
+									Value::String(Text.clone()),
+								);
+							},
+
+							Value::Number(Number) => {
+								Out.insert(
+									Key.clone(),
+									Value::String(Number.to_string()),
+								);
+							},
+
+							Value::Bool(Flag) => {
+								Out.insert(
+									Key.clone(),
+									Value::String(Flag.to_string()),
+								);
+							},
+
+							_ => {},
+						}
 					}
 
-					match Child {
-						Value::String(Text) => {
-							Out.insert(Key.clone(), Value::String(Text.clone()));
-						},
+					Some(Value::Object(Out))
+				},
 
-						Value::Number(Number) => {
-							Out.insert(
-								Key.clone(),
-
-								Value::String(Number.to_string()),
-							);
-						},
-
-						Value::Bool(Flag) => {
-							Out.insert(
-								Key.clone(),
-
-								Value::String(Flag.to_string()),
-							);
-						},
-
-						_ => {},
-					}
-				}
-
-				Some(Value::Object(Out))
-			},
-
-			None => None,
+				None => None,
+			}
 		},
 
 		Encode::ExtraMarketplaces => EncodeMarketplaces(Value),
@@ -292,7 +303,8 @@ fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
 			continue;
 		};
 
-		let Some(Source) = Entry.get("source").and_then(Value::as_object) else {
+		let Some(Source) = Entry.get("source").and_then(Value::as_object)
+		else {
 			continue;
 		};
 
@@ -315,12 +327,14 @@ fn EncodeMarketplaces(Value:&Value) -> Option<Value> {
 		};
 
 		let Encoded = match Entry.get("autoUpdate").and_then(Value::as_bool) {
-			Some(Flag) => match serde_json::to_string(
-				&json!({ "source": Location, "autoUpdate": Flag }),
-			) {
-				Ok(Text) => Text,
+			Some(Flag) => {
+				match serde_json::to_string(
+					&json!({ "autoUpdate": Flag, "source": Location }),
+				) {
+					Ok(Text) => Text,
 
-				Err(_) => Location,
+					Err(_) => Location,
+				}
 			},
 
 			None => Location,
@@ -342,11 +356,12 @@ mod Test {
 
 	use super::*;
 
-	/// Scalar leaves flatten into dot keys; structured keys become JSON strings.
+	/// Scalar leaves flatten into dot keys; structured keys become JSON
+	/// strings.
 	#[test]
 	fn scalar_leaves_flatten_and_structured_keys_encode() {
 		let Raw = json!({
-			"permissions": { "defaultMode": "assisted", "allow": ["Bash(ls)"] },
+			"permissions": { "allow": ["Bash(ls)"], "defaultMode": "assisted" },
 			"telemetry": { "enabled": true },
 			"vscode.allowedHarnesses": ["local"],
 		});
@@ -354,8 +369,11 @@ mod Test {
 		let Bag = Managed(&Raw);
 
 		assert_eq!(Bag["permissions.defaultMode"], "assisted");
+
 		assert_eq!(Bag["permissions.allow"], "[\"Bash(ls)\"]");
+
 		assert_eq!(Bag["telemetry.enabled"], true);
+
 		assert_eq!(Bag["vscode.allowedHarnesses"], "[\"local\"]");
 	}
 
@@ -373,6 +391,7 @@ mod Test {
 	#[test]
 	fn non_object_document_is_empty() {
 		assert_eq!(Managed(&json!([1, 2, 3])), json!({}));
+
 		assert_eq!(Raw(&json!("text")), json!({}));
 	}
 }

@@ -1,16 +1,15 @@
 //! # Mountain::ExtensionManagement: extension lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension lifecycle: `Scanner` scans bundled and user-installed extension
-//! trees and parses `package.json` manifests, `VsixInstaller` installs VSIX
-//! archives, `Gallery` is the Open VSX client behind the extension views;
-//! Mountain owns discovery while activation runs in Cocoon over gRPC.
+//! - Schema index: declares `Scanner`, `Enablement`, `VsixInstaller` and
+//!   `Gallery`; holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own scanning
-//!   and installation.
+//! - Nothing at this level: declaration file; the children own discovery,
+//!   enablement, installation and gallery access.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

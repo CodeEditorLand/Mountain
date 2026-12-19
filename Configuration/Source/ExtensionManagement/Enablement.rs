@@ -1,27 +1,36 @@
 //! # Mountain::ExtensionManagement::Enablement: which extensions are turned off
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads and writes the user's disabled-extension list under VS Code's own
-//! storage key (`extensionsIdentifiers/disabled`), and keeps the extension
-//! host in step: a newly disabled extension is removed from Cocoon with
-//! `$deltaExtensions`, a newly enabled one is added back.
+//! - `Disabled(<Environment>) -> Vec<String>`: reads the global and workspace
+//!   memento at `extensionsIdentifiers/disabled` and returns lowercased,
+//!   sorted, deduplicated ids.
+//! - `IsDisabled(<Environment>, <Id>) -> bool`: case-insensitive membership in
+//!   `Disabled`.
+//! - `Parse(<Value>) -> Vec<String>`: parses a JSON string, array of `{id}` or
+//!   array of strings into lowercased, sorted, deduplicated ids.
+//! - `SetDisabled(<Environment>, <Ids>)`: writes `[{id}]` JSON under the
+//!   storage key to the global memento and the storage provider.
+//! - `Remember(<Environment>)`: records the current disabled set as the host's
+//!   last-applied state.
+//! - `Sync(<Environment>)`: diffs the current set against the recorded set and
+//!   sends `$deltaExtensions` for newly disabled and re-enabled scanned
+//!   extensions.
+//! - Refuses a malformed stored list by treating it as empty (mechanism:
+//!   `collect` ignores parse errors), and skips an id not in
+//!   `ScannedExtensions` instead of sending an empty object (mechanism: `match`
+//!   on `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The workbench keeps its enablement state in its own storage. Mountain
-//! serves the extension list to both the workbench and Cocoon, so unless it
-//! honours the same list, a Disable click only hides the extension in the
-//! view while Cocoon keeps activating it. The workbench bridge forwards every
-//! change to `extensions:setDisabled`; the boot path reads the same key, so a
-//! disabled extension stays off across restarts.
+//! - `SetDisabled` ignores storage-provider errors and does not call `Sync`.
+//! - `Sync` records the current set and returns without sending when no prior
+//!   `Remember` has run.
+//! - `Applied` is a process-wide static and tracks only one environment state.
 //!
-//! ## What it refuses
-//!
-//! - A malformed stored list: treated as empty, never as a parse failure that
-//!   stops boot.
-//! - A delta for an extension that is not scanned: skipped rather than sent as
-//!   an empty object.
+//! Because: Mountain serves the extension list to both the workbench and
+//! Cocoon, so it must honour the same disabled list or Cocoon keeps activating
+//! disabled extensions.
 
 use std::sync::Mutex;
 
@@ -88,8 +97,8 @@ pub fn Parse(Value:&Value) -> Vec<String> {
 	Out
 }
 
-/// Persist the disabled list under the storage key and update the in-memory
-/// map.
+/// Persist the disabled list under the storage key and update the global
+/// memento and storage provider.
 pub async fn SetDisabled(Environment:&MountainEnvironment, Ids:&[String]) {
 	let Serialized =
 		json!(Ids.iter().map(|Id| json!({ "id": Id })).collect::<Vec<_>>());

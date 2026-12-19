@@ -63,7 +63,8 @@ pub mod UpdateSubscriptionCommand;
 /// Return cache hit/miss and memory statistics.
 pub mod CacheStatsCommand;
 
-/// Expose ProcessPolyfill probes for path, platform, architecture, PID, environment and memory.
+/// Expose ProcessPolyfill probes for path, platform, architecture, PID,
+/// environment and memory.
 pub mod ProcessCommand;
 
 /// Expose the SharedProcessProxy health probes.

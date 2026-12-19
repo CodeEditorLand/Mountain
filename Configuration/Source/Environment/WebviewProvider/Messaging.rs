@@ -1,18 +1,28 @@
-//! # Mountain::Environment::WebviewProvider::Messaging
+//! # Mountain::Environment::WebviewProvider::Messaging: webview message passing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Webview message passing for `MountainEnvironment`:
-//! `PostMessageToWebviewImpl` emits a `WebviewMessage` (`request`, source
-//! `host`) on `WebviewPostMessage` and returns `true`/`false`;
-//! `SetupWebviewMessageListenerImpl` listens for `webview-message` and forwards
-//! `{handle, message}` to Cocoon as `webview.message`;
-//! `RemoveWebviewMessageListenerImpl` only logs.
+//! - `PostMessageToWebviewImpl(<Environment>, <Handle>, <Message>) ->
+//!   Result<bool, Common::Enum>`: emits a `WebviewMessage` (`MessageType =
+//!   "request"`, `Source = Some("host")`) on `WebviewPostMessage`; returns
+//!   `true` when sent and `false` when the window is missing.
+//! - `SetupWebviewMessageListenerImpl(<Environment>, <Handle>) -> Result<(),
+//!   Common::Enum>`: listens for `webview-message` on the window and forwards
+//!   `{handle, message}` to Cocoon as `webview.message`; non-JSON payloads are
+//!   wrapped as a JSON string.
+//! - `RemoveWebviewMessageListenerImpl(<Environment>, <Handle>)`: logs only.
+//! - Refuses a missing window with `Ok(false)` (post) or a skipped listener; an
+//!   emit failure with `Common::Enum::IPCError` (mechanism: `map_err`); a
+//!   notify failure is logged (mechanism: `match` on the `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing window: `false` (post) or listener skipped; emit failures:
-//!   `IPCError`; notify failures: logged.
+//! - Does not store or actually unlisten; `RemoveWebviewMessageListenerImpl`
+//!   relies on window destruction to drop listeners.
+//! - Does not await notification delivery; each event spawns a task.
+//! - The `WebviewMessage` envelope here duplicates `WebviewMessage::Struct`,
+//!   and `WebviewMessageContext` duplicates the private struct in
+//!   `WebviewProvider.rs`.
 
 use std::collections::HashMap;
 
@@ -28,21 +38,28 @@ use crate::dev_log;
 /// Webview message envelope with identifier, type tag, payload, and source.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebviewMessage {
+	/// Unique identifier for this message.
 	pub MessageIdentifier:String,
 
+	/// Type tag for message routing and dispatch.
 	pub MessageType:String,
 
+	/// JSON payload content.
 	pub Payload:Value,
 
+	/// Optional source identifier (e.g. `host`).
 	pub Source:Option<String>,
 }
 
 /// Webview message handler context
 struct WebviewMessageContext {
+	/// Webview window handle.
 	Handle:String,
 
+	/// Sidecar that owns the extension host.
 	SideCarIdentifier:Option<String>,
 
+	/// Pending response senders keyed by message identifier.
 	PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
 }
 
@@ -76,6 +93,7 @@ pub(super) async fn PostMessageToWebviewImpl(
 	Outcome
 }
 
+/// Emits the message on the window, or reports `false` when absent.
 async fn PostMessageToWebviewInner(
 	env:&MountainEnvironment,
 

@@ -2,17 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<HashMap<String, ExtensionDescriptionStateDTO>>, Common::Enum>`: loads `extensions.manifest.json` from `BinaryDir` or `BinaryDir/../Resources` and hydrates the DTOs into a map keyed by extension id.
-//! - `MUST` skip the 24-hour staleness check for bundled caches and resolve built-in paths under `ScanPaths`.
-//! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty cache as `Ok(None)` so the caller falls back to the live scan (mechanism: `Result` / `match`).
-//! - Refuses a failed freshness stat with `Err(Common::Enum::Unknown)` (mechanism: `Result`).
+//! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<HashMap<String,
+//!   ExtensionDescriptionStateDTO>>, Common::Enum>`: loads
+//!   `extensions.manifest.json` from `BinaryDir` or `BinaryDir/../Resources`
+//!   and hydrates the DTOs into a map keyed by extension id.
+//! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
+//!   built-in paths under `ScanPaths`.
+//! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty
+//!   cache as `Ok(None)` so the caller falls back to the live scan (mechanism:
+//!   `Result` / `match`).
+//! - Refuses a failed freshness stat with `Err(Common::Enum::Unknown)`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Only version 1 of the cache format is accepted.
-//! - Built-in detection also treats any path whose parent directory is named `extensions` as built-in.
+//! - Built-in detection also treats any path whose parent directory is named
+//!   `extensions` as built-in.
 //!
-//! Implementation detail: `CachedEntry` and `CacheBlob` are private serde schemas used only by `Fn`.
+//! Implementation detail: `CachedEntry` and `CacheBlob` are private serde
+//! schemas used only by `Fn`.
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
@@ -70,9 +79,9 @@ const MaxCacheAge:Duration = Duration::from_secs(86_400);
 ///
 /// # Errors
 ///
-/// Returns `Err(Common::Enum::Unknown)` when the freshness stat of a non-bundled
-/// cache fails. A missing, stale, unreadable, unparseable, wrong-version or
-/// empty cache returns `Ok(None)` instead.
+/// Returns `Err(Common::Enum::Unknown)` when the freshness stat of a
+/// non-bundled cache fails. A missing, stale, unreadable, unparseable,
+/// wrong-version or empty cache returns `Ok(None)` instead.
 pub async fn Fn(
 	BinaryDir:&PathBuf,
 

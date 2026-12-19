@@ -4,8 +4,8 @@
 //!
 //! - `Const`: the compile-time `Brand` value.
 //! - When non-empty, `DistinctID::Fn` returns it verbatim; when empty,
-//!   `DistinctID::Fn` falls back to `land-dev-<USER>` (`USER`, then
-//!   `USERNAME`, then `unknown`).
+//!   `DistinctID::Fn` falls back to `land-dev-<USER>` (`USER`, then `USERNAME`,
+//!   then `unknown`).
 //! - Refuses a runtime override (mechanism: `env!`).
 //!
 //! ## Limits

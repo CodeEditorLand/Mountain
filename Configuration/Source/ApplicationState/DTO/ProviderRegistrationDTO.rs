@@ -2,14 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `New(<Handle>, <ProviderType>, <Selector>, <SideCarIdentifier>, <ExtensionIdentifier>) -> Result<ProviderRegistrationDTO, String>`: registers a provider with no options.
+//! - `New(<Handle>, <ProviderType>, <Selector>, <SideCarIdentifier>,
+//!   <ExtensionIdentifier>) -> Result<ProviderRegistrationDTO, String>`:
+//!   registers a provider with no options.
 //! - `UpdateOptions(<Options>)`: replaces the optional options value.
-//! - `MatchesSelector(<DocumentURI>, <LanguageIdentifier>) -> bool`: true when the selector's `language` array contains `LanguageIdentifier`.
-//! - Refuses a sidecar identifier over 128 bytes (mechanism: `Result` with `String`).
+//! - `MatchesSelector(<DocumentURI>, <LanguageIdentifier>) -> bool`: true when
+//!   the selector's `language` array contains `LanguageIdentifier`.
+//! - Refuses a sidecar identifier over 128 bytes (mechanism: `Result` with
+//!   `String`).
 //!
 //! ## Limits
 //!
-//! - `MatchesSelector` ignores `DocumentURI` and does not interpret selector patterns other than a `language` string list; a non-object selector or missing list returns `false`.
+//! - `MatchesSelector` ignores `DocumentURI` and does not interpret selector
+//!   patterns other than a `language` string list; a non-object selector or
+//!   missing list returns `false`.
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde::{Deserialize, Serialize};

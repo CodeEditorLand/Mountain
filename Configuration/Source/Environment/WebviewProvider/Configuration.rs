@@ -1,18 +1,29 @@
-//! # Mountain::Environment::WebviewProvider::Configuration
+//! # Mountain::Environment::WebviewProvider::Configuration: webview options and HTML
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Webview configuration operations for `MountainEnvironment`:
-//! `SetWebviewOptionsImpl` applies the `title` option to the webview window
-//! and state then emits `WebviewOptionsChanged`; `SetWebviewHTMLImpl` stores
-//! the HTML on the webview state and emits `WebviewSetHTML` with
-//! `{ handle, html }` so the Sky listener can resolve the panel by handle.
+//! - `SetWebviewOptionsImpl(<Environment>, <Handle>, <Options>) -> Result<(),
+//!   Common::Enum>`: applies the `title` option to the webview window and
+//!   `ActiveWebviews` state, emits `WebviewOptionsChanged` with `{Handle,
+//!   Options}` and records a `webview.setOptions` span.
+//! - `SetWebviewHTMLImpl(<Environment>, <Handle>, <Html>) -> Result<(),
+//!   Common::Enum>`: stores `Html` via `Webviews.SetHtml`, emits
+//!   `WebviewSetHTML` with `{handle, html}` on the window and records a
+//!   `webview.setHtml` span.
+//! - `MUST` emit `WebviewOptionsChanged` even when the window is missing.
+//! - Refuses unparseable options with `Common::Enum::SerializationError`
+//!   (mechanism: `serde_json::from_value` `Result`), a title set failure with
+//!   `UserInterfaceInteraction`, a missing window for HTML with
+//!   `WebviewNotFound`, and an emit failure with `IPCError` (mechanism:
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable options: `SerializationError`; window/emit failures:
-//!   `UserInterfaceInteraction`/`IPCError`; missing window: `WebviewNotFound`
-//!   (HTML) or skipped (options).
+//! - Applies only the `title` option; icon and other options are passed to the
+//!   event but not stored or applied.
+//! - `SetWebviewHTMLImpl` stores the HTML before checking the window, so a
+//!   missing window still updates the stored HTML before returning
+//!   `WebviewNotFound`.
 
 use std::collections::HashMap;
 
@@ -52,6 +63,7 @@ pub(super) async fn SetWebviewOptionsImpl(
 	Outcome
 }
 
+/// Applies the parsed `title` option and emits `WebviewOptionsChanged`.
 async fn SetWebviewOptionsInner(
 	env:&MountainEnvironment,
 
@@ -104,13 +116,8 @@ async fn SetWebviewOptionsInner(
 				None => {},
 			}
 
-			// Set the webview panel's icon by storing the icon path in the
-			// webview state in ApplicationState.Feature.Webviews. Validate the
-			// path exists, convert to appropriate format (URL or string),
-			// update the UI to display the icon in the tab bar or title
-			// area, and emit an event to refresh the frontend
-			// representation. The icon path can be a theme-aware icon path or a
-			// custom image file URI.
+			// Other options (e.g. icon) are passed to the event but not
+			// applied or stored.
 		},
 
 		None => {},
@@ -161,6 +168,7 @@ pub(super) async fn SetWebviewHTMLImpl(
 	Outcome
 }
 
+/// Stores the HTML and emits it on the target webview window.
 async fn SetWebviewHTMLInner(
 	env:&MountainEnvironment,
 

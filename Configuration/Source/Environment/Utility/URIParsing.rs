@@ -1,14 +1,20 @@
-//! # Mountain::Environment::Utility::URIParsing
+//! # Mountain::Environment::Utility::URIParsing: wire URI parsing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses a wire URI into a `Url`, accepting a plain string, a VS Code
-//! `URIComponents` object with `external`, or a legacy
-//! `{scheme, authority, path, query, fragment}` object.
+//! - `Fn(<URIDTO>) -> Result<Url, Common::Enum>`: parses a URI from a plain
+//!   string, an object with `external`, or an object with `scheme` + `path`
+//!   (plus optional `authority`, `query`, `fragment`), in that order.
+//! - Refuses an unparseable URI or unrecognised shape with
+//!   `Common::Enum::InvalidArgument` (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable URIs or unrecognised shapes: `Common::Enum::InvalidArgument`.
+//! - Does not check that a `file:` path exists; any `url::Url`-parseable scheme
+//!   is accepted.
+//! - Reconstruction always inserts `://` between scheme and authority+path,
+//!   which can misparse schemes without an authority.
+//! - The first matching wire shape wins.
 
 use url::Url;
 use Common::Error::Common;
@@ -27,10 +33,12 @@ use Common::Error::Common;
 ///     `URI.toJSON()`.
 ///   - Some legacy paths send `{scheme, path}` with no `external`.
 ///
-/// All three are valid; Mountain accepts whichever arrives. Without this the
-/// Diagnostic.Set call from `vscode.languages.createDiagnosticCollection().set`
-/// trips the breaker after 5 publishes and silences every linter / compiler
-/// across all language extensions.
+/// All three are valid; Mountain accepts whichever arrives.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::InvalidArgument` when no shape matches or the URI
+/// fails to parse.
 pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Common::Enum> {
 	// 1. Plain string: parse directly.
 	match M!(URIDTO |> Str) {

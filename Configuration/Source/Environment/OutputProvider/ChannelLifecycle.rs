@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `RegisterChannel(<Env>, <Name>, <LanguageId>) -> Result<String, Common::Enum>`:
-//!   validates the name (non-empty, at most 256 bytes) and language id (at
-//!   most 64 bytes), inserts an `OutputChannelStateDTO` under the channel name
-//!   when absent, emits `OutputCreate`, and returns the name as the channel
-//!   identifier.
+//! - `RegisterChannel(<Env>, <Name>, <LanguageId>) -> Result<String,
+//!   Common::Enum>`: validates the name (non-empty, at most 256 bytes) and
+//!   language id (at most 64 bytes), inserts an `OutputChannelStateDTO` under
+//!   the channel name when absent, emits `OutputCreate`, and returns the name
+//!   as the channel identifier.
 //! - `DisposeChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: removes
 //!   the channel and emits `OutputDispose`.
 //! - Refuses an empty or overlong name or an overlong language id with
@@ -19,8 +19,8 @@
 //!   the messages say "characters".
 //! - `RegisterChannel` emits `OutputCreate` even when the channel already
 //!   exists, and leaves the existing state untouched.
-//! - `DisposeChannel` ignores the removal result and emits `OutputDispose`
-//!   even for an unknown channel.
+//! - `DisposeChannel` ignores the removal result and emits `OutputDispose` even
+//!   for an unknown channel.
 
 use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;

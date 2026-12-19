@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Method>)`: when capture is allowed, emits
-//!   `land:mountain:ipc:invoke` with the wire `method` property.
-//! - Refuses emission when capture is disallowed (mechanism: early `if`
-//!   return) or when no PostHog client is installed (mechanism:
-//!   `CaptureEvent::Fn` early return).
+//! - `Fn(<Method>)`: when capture is allowed, emits `land:mountain:ipc:invoke`
+//!   with the wire `method` property.
+//! - Refuses emission when capture is disallowed (mechanism: early `if` return)
+//!   or when no PostHog client is installed (mechanism: `CaptureEvent::Fn`
+//!   early return).
 //!
 //! ## Limits
 //!
@@ -16,7 +16,8 @@
 
 use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, CaptureEvent};
 
-/// Emits `land:mountain:ipc:invoke` with the wire method name when capture is allowed.
+/// Emits `land:mountain:ipc:invoke` with the wire method name when capture is
+/// allowed.
 pub fn Fn(Method:&str) {
 	if !CaptureAllowed::Fn() {
 		return;

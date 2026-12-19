@@ -1,13 +1,19 @@
-//! # Mountain::Environment::Utility::LanguageDetection
+//! # Mountain::Environment::Utility::LanguageDetection: extension to language identifier
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Infers a language identifier from a file path's extension (js/ts/jsx/tsx/
-//! rs/md/json/html/css).
+//! - `Fn(<Path>) -> String`: maps the file extension case-sensitively:
+//!   `js`/`mjs`/`cjs` to `javascript`, `ts`/`mts`/`cts` to `typescript`, `jsx`
+//!   to `javascriptreact`, `tsx` to `typescriptreact`, `rs` to `rust`, `md` to
+//!   `markdown`, `json` to `json`, `html` to `html`, `css` to `css`.
+//! - Refuses an unknown or missing extension with `"plaintext"` (mechanism:
+//!   `Connective::Lookup!` fallback).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown or missing extensions: falls back to `"plaintext"`.
+//! - Does not inspect file contents or shebang lines.
+//! - Matching is lowercase-only; uppercase extensions fall back to
+//!   `"plaintext"`.
 
 use std::{ffi::OsStr, path::Path};
 

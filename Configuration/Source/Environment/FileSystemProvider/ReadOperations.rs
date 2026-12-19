@@ -4,11 +4,12 @@
 //!
 //! - `ReadFileImpl(<Environment>, <Path>) -> Result<Vec<u8>, Common::Enum>`:
 //!   reads a regular file after path security.
-//! - `StatFileImpl(<Environment>, <Path>) -> Result<Stat::Struct, Common::Enum>`:
-//!   returns the type bitmask (including symlink via `symlink_metadata`), ms
-//!   timestamps and size.
-//! - `ReadDirectoryImpl(<Environment>, <Path>) -> Result<Vec<(String, Type::Enum)>, Common::Enum>`:
-//!   lists entries classified `File`/`Directory`/`SymbolicLink`/`Unknown`.
+//! - `StatFileImpl(<Environment>, <Path>) -> Result<Stat::Struct,
+//!   Common::Enum>`: returns the type bitmask (including symlink via
+//!   `symlink_metadata`), ms timestamps and size.
+//! - `ReadDirectoryImpl(<Environment>, <Path>) -> Result<Vec<(String,
+//!   Type::Enum)>, Common::Enum>`: lists entries classified
+//!   `File`/`Directory`/`SymbolicLink`/`Unknown`.
 //! - `MUST` run `Utility::PathSecurity::Fn` before any disk access.
 //! - Refuses disallowed paths (mechanism: `Result` from path security), reading
 //!   a directory or listing a non-directory (mechanism: `Result` returning

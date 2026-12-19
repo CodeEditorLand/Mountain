@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the utility child modules: `ExtensionScanner`, `PathResolution`, `Persistence`, `Recovery`, `Serialization` and `TextProcessing`.
+//! - `MUST` declare the utility child modules: `ExtensionScanner`,
+//!   `PathResolution`, `Persistence`, `Recovery`, `Serialization` and
+//!   `TextProcessing`.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the child modules own each utility.
+//! - Nothing at this level: declaration file; the child modules own each
+//!   utility.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Extension directory scanning and cache management.
 pub mod ExtensionScanner;

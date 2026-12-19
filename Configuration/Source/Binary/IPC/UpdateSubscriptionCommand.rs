@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `MountainSubscribeToUpdates(app_handle, subscription_data) -> Result<Value, String>`:
-//!   reads string `target` and `subscriber` from `subscription_data`, registers
-//!   the subscription through `WindAdvancedSync` and returns `Value::Null`.
-//! - Refuses a missing or non-string `target` or `subscriber` with
-//!   `"Missing target"` or `"Missing subscriber"` (mechanism: `ok_or_else` on
-//!   `as_str`); sync failures return error strings (mechanism: `Result`,
-//!   `map_err`).
+//! - `MountainSubscribeToUpdates(app_handle, subscription_data) ->
+//!   Result<Value, String>`: reads string `target` and `subscriber` from
+//!   `subscription_data`, registers the subscription through `WindAdvancedSync`
+//!   and returns `Value::Null`.
+//! - Refuses a missing or non-string `target` or `subscriber` with `"Missing
+//!   target"` or `"Missing subscriber"` (mechanism: `ok_or_else` on `as_str`);
+//!   sync failures return error strings (mechanism: `Result`, `map_err`).
 //!
 //! ## Limits
 //!

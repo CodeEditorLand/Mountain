@@ -7,8 +7,7 @@
 //!   `EntryManagement`, `SetStatusBarMessage` and `DisposeStatusBarMessage` to
 //!   `MessageManagement::Set::Fn` / `MessageManagement::Dispose::Fn`, and
 //!   `ProvideTooltip` to `Tooltip`.
-//! - Errors from the helpers propagate as `Common::Enum` (mechanism:
-//!   `Result`).
+//! - Errors from the helpers propagate as `Common::Enum` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

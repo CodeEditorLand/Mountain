@@ -1,16 +1,20 @@
-//! # Mountain::Environment::Utility::GlobPattern
+//! # Mountain::Environment::Utility::GlobPattern: glob pattern extraction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Glob-pattern extraction helpers for
-//! `Workspace::Provider::Trait::FindFilesInWorkSpace`: `ExtractGlobPattern`
-//! accepts a bare string, `{pattern}`/`{value}`/`{Pattern}` objects and returns
-//! the glob string; `ExtractRelativeBase` pulls `base` or `baseUri`
-//! (`file://` stripped, or `path`/`fsPath`) from a `RelativePattern`.
+//! - `ExtractGlobPattern(<Pattern>) -> Option<String>`: returns the glob string
+//!   from a bare string, a `{pattern}` object, a `{value}` object or a
+//!   `{Pattern}` object, in that order.
+//! - `ExtractRelativeBase(<Pattern>) -> Option<String>`: returns `base`, or
+//!   `baseUri` (string with `file://` stripped, or its `path`/`fsPath`), for a
+//!   `RelativePattern`-shaped object.
+//! - Refuses unrecognised shapes with `None` (mechanism: `Option` chain).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unrecognised shapes: `None`.
+//! - Does not validate or compile the glob.
+//! - Does not percent-decode `baseUri`; only strips a literal `file://` prefix.
+//! - Returns `None` for plain glob strings from `ExtractRelativeBase`.
 
 use serde_json::Value;
 

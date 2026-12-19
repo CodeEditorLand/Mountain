@@ -2,13 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `AdvancedFeaturesRegister(<ApplicationHandle>, <RunTime>) ->
-//!   Result<(), String>`: initialises IPC advanced features (performance
-//!   stats, cache management, collaboration sessions) via
-//!   `InitializeAdvancedFeatures`.
-//! - Refuses an initialisation failure: logged and returned as
-//!   `Err("Failed to initialize advanced features: <Error>")` (mechanism:
-//!   `Result`/`match`).
+//! - `AdvancedFeaturesRegister(<ApplicationHandle>, <RunTime>) -> Result<(),
+//!   String>`: initialises IPC advanced features (performance stats, cache
+//!   management, collaboration sessions) via `InitializeAdvancedFeatures`.
+//! - Refuses an initialisation failure: logged and returned as `Err("Failed to
+//!   initialize advanced features: <Error>")` (mechanism: `Result`/`match`).
 //!
 //! ## Limits
 //!

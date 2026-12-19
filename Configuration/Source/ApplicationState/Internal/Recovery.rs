@@ -10,7 +10,8 @@
 //! - Nothing at this level: declaration file; `RecoverState` owns validation,
 //!   timeout and backoff recovery.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// State recovery primitives: validation, timeout and backoff.
 pub mod RecoverState;

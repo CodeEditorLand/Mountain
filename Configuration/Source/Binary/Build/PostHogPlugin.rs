@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the public emitter modules (`CaptureError`,
-//!   `CaptureEvent`, `CaptureHandler`, `CaptureIPC`,
-//!   `HydrateRuntimeEnvironment`, `Initialize`) and crate-visible support
-//!   modules (`CaptureAllowed`, `Client`, `Constants`, `DistinctID`).
+//! - `MUST` declare the public emitter modules (`CaptureError`, `CaptureEvent`,
+//!   `CaptureHandler`, `CaptureIPC`, `HydrateRuntimeEnvironment`, `Initialize`)
+//!   and crate-visible support modules (`CaptureAllowed`, `Client`,
+//!   `Constants`, `DistinctID`).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the children own each emitter
-//!   and support type.
+//! - Nothing at this level: declaration file; the children own each emitter and
+//!   support type.
 //! - Modules are declared unconditionally; release builds still compile them
-//!   and rely on `CaptureAllowed::Fn` returning `false` when
-//!   `debug_assertions` is off.
+//!   and rely on `CaptureAllowed::Fn` returning `false` when `debug_assertions`
+//!   is off.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

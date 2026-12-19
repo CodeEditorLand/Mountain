@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `PrewarmEnvironment(<Directives>, <Environment>, <Discovered>) -> Result<(), Box<dyn std::error::Error>>`: emits the resolved `.env.Land*` rows as build directives and writes `Generated/Environment.rs`.
-//! - `MUST` set and watch every prewarmed row so a resolved-environment change re-runs the build script.
+//! - `PrewarmEnvironment(<Directives>, <Environment>, <Discovered>) ->
+//!   Result<(), Box<dyn std::error::Error>>`: emits the resolved `.env.Land*`
+//!   rows as build directives and writes `Generated/Environment.rs`.
+//! - `MUST` set and watch every prewarmed row so a resolved-environment change
+//!   re-runs the build script.
 //!
 //! ## Limits
 //!
-//! - Does not resolve the environment; the caller supplies the resolved map and discovered keys.
+//! - Does not resolve the environment; the caller supplies the resolved map and
+//!   discovered keys.
 
 use std::collections::BTreeSet;
 

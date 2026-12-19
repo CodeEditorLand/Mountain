@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the new name or the returned workspace edit; the
-//!   sidecar JSON value is returned as-is.
+//! - Does not validate the new name or the returned workspace edit; the sidecar
+//!   JSON value is returned as-is.
 //! - Does not distinguish an absent provider from a `null` reply.
 
 use Common::{

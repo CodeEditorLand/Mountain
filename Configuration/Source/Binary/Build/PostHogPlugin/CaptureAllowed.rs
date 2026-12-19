@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> bool`: returns `true` only when `debug_assertions` is enabled
-//!   and neither `Constants::Capture::Const` nor `Constants::Enabled::Const`
-//!   is `"false"`, `"0"` or `"off"`.
+//! - `Fn() -> bool`: returns `true` only when `debug_assertions` is enabled and
+//!   neither `Constants::Capture::Const` nor `Constants::Enabled::Const` is
+//!   `"false"`, `"0"` or `"off"`.
 //! - Refuses capture in release builds or when either kill switch is
 //!   `false`/`0`/`off` (mechanism: early `if` return and `matches!`).
 //!

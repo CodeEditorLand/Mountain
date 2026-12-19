@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `GetSCMBlame(State, Path) -> Result<Value, String>`: runs
-//!   `git blame --line-porcelain -- <Path>` via `RunGit` in the
-//!   `RepositoryCwd` directory and returns `{ lines, path }` where each line
-//!   row has `line` (1-based), `commit`, `author`, `date`, `summary` and
-//!   `text`.
+//! - `GetSCMBlame(State, Path) -> Result<Value, String>`: runs `git blame
+//!   --line-porcelain -- <Path>` via `RunGit` in the `RepositoryCwd` directory
+//!   and returns `{ lines, path }` where each line row has `line` (1-based),
+//!   `commit`, `author`, `date`, `summary` and `text`.
 //! - `MUST` treat each tab-prefixed content line as the end of the current
 //!   porcelain header block.
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and a non-zero git exit with git's stderr (or `git blame
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and a non-zero git exit with git's stderr (or `git blame exited with code
+//!   <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

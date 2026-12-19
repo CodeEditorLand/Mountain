@@ -4,8 +4,8 @@
 //!
 //! - `Fn(State) -> Result<String, String>`: resolves the working directory with
 //!   no `RootUri`, so the first workspace folder is chosen.
-//! - `Resolve(State, RootUri) -> Result<String, String>`: returns the local path
-//!   of the first workspace folder whose file path and `RootUri` file path
+//! - `Resolve(State, RootUri) -> Result<String, String>`: returns the local
+//!   path of the first workspace folder whose file path and `RootUri` file path
 //!   contain one another (either direction), else the first workspace folder.
 //! - Refuses a missing workspace folder list or a chosen folder whose URI is
 //!   not a file URI with `"No workspace folder open - SCM commands require a
@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - `Fn` never supplies a `RootUri`; a provider's own root is not consulted, so
-//!   a multi-root workspace always runs git in the first folder.
+//! - `Fn` never supplies a `RootUri`; a provider's own root is not consulted,
+//!   so a multi-root workspace always runs git in the first folder.
 //! - Path containment is a plain `starts_with` on file paths, not a canonical
 //!   or symlink-resolved comparison.
 //! - A `RootUri` that is not a file URI matches no folder and falls back to the

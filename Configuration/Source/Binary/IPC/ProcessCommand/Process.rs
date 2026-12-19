@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `process_get_pid() -> Result<u32, String>`: returns the running process
-//!   ID via `std::process::id()`.
+//! - `process_get_pid() -> Result<u32, String>`: returns the running process ID
+//!   via `std::process::id()`.
 //! - `MUST` keep the snake_case wire name `process_get_pid`.
 //!
 //! ## Limits

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MountainUpdateConfigurationFromWind(app_handle, config) -> Result<Value, String>`:
-//!   applies configuration updates from Wind through `ConfigurationBridge` and
-//!   returns `Value::Null` on success.
+//! - `MountainUpdateConfigurationFromWind(app_handle, config) -> Result<Value,
+//!   String>`: applies configuration updates from Wind through
+//!   `ConfigurationBridge` and returns `Value::Null` on success.
 //! - Refuses invalid structure and persistence failures with bridge error
 //!   strings (mechanism: `Result`).
 //!

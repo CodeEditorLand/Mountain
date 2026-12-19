@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `TerminalState`: holds `ActiveTerminals` (id -> `Arc<Mutex<TerminalStateDTO>>`),
-//!   the `NextTerminalIdentifier` counter starting at 1, `RevivedIDMap`
-//!   (old -> new ids) and the session-wide `AutoReplies` rules behind `Arc`.
+//! - `TerminalState`: holds `ActiveTerminals` (id ->
+//!   `Arc<Mutex<TerminalStateDTO>>`), the `NextTerminalIdentifier` counter
+//!   starting at 1, `RevivedIDMap` (old -> new ids) and the session-wide
+//!   `AutoReplies` rules behind `Arc`.
 //! - `GetNextTerminalIdentifier() -> u64`: returns the current counter value
 //!   and increments it.
-//! - `GetAll() -> HashMap<u64, TerminalStateDTO>` and
-//!   `Get(<Id>) -> Option<TerminalStateDTO>`: clones taken under each
-//!   terminal's mutex; `GetArc(<Id>) -> Option<Arc<Mutex<TerminalStateDTO>>>`
-//!   returns the shared handle itself.
+//! - `GetAll() -> HashMap<u64, TerminalStateDTO>` and `Get(<Id>) ->
+//!   Option<TerminalStateDTO>`: clones taken under each terminal's mutex;
+//!   `GetArc(<Id>) -> Option<Arc<Mutex<TerminalStateDTO>>>` returns the shared
+//!   handle itself.
 //! - `AddOrUpdate(<Id>, <Terminal>) -> ()`: wraps `<Terminal>` in a new
 //!   `Arc<Mutex<_>>`, replacing any previous handle for `<Id>`.
 //! - `Remove(<Id>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
@@ -24,8 +25,8 @@
 //!
 //! - The id counter is `Relaxed`: ids are unique but carry no cross-thread
 //!   ordering guarantee.
-//! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert`
-//!   and the return of `remove`, so a failed mutation is not reported.
+//! - `AddOrUpdate` and `Clear` ignore the `Result` from `BBTreeMap::insert` and
+//!   the return of `remove`, so a failed mutation is not reported.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
 //! - `AutoReplyRule::UseCustomAnswer` is carried but never consulted.
 

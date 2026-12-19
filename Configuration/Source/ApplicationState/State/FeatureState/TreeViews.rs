@@ -4,11 +4,11 @@
 //!
 //! - `TreeViewState`: holds `ActiveTreeViews`, a `BBTreeMap<String,
 //!   TreeViewStateDTO>` keyed by view id behind `Arc`.
-//! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and
-//!   `Get(<Id>) -> Option<TreeViewStateDTO>`: clones of the stored views.
-//! - `AddOrUpdate(<Id>, <TreeView>) -> ()`, `Remove(<Id>) -> ()`,
-//!   `Clear() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate
-//!   and report the table.
+//! - `GetAll() -> HashMap<String, TreeViewStateDTO>` and `Get(<Id>) ->
+//!   Option<TreeViewStateDTO>`: clones of the stored views.
+//! - `AddOrUpdate(<Id>, <TreeView>) -> ()`, `Remove(<Id>) -> ()`, `Clear() ->
+//!   ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate and report
+//!   the table.
 //! - `SetVisible(<Id>, <Visible>) -> ()`: flips `IsVisible` on the entry under
 //!   `<Id>`; a no-op when the view is not registered.
 //! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from

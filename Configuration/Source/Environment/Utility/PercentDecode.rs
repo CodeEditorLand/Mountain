@@ -1,22 +1,21 @@
-//! # Mountain::Environment::Utility::PercentDecode
+//! # Mountain::Environment::Utility::PercentDecode: `%XX` URI-path decoding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single owner of `%XX` decoding for `file://` URI paths: `Fn` accumulates
-//! raw decoded bytes and validates them as UTF-8, falling back to lossy
-//! conversion for malformed sequences; private `HexDigit` maps one hex byte
-//! to its nibble.
+//! - `Fn(<Input>) -> String`: decodes valid `%XX` sequences (hex
+//!   case-insensitive) into raw bytes and returns UTF-8, falling back to lossy
+//!   conversion for invalid UTF-8.
+//! - `MUST NOT` drop bytes or corrupt multi-byte UTF-8 sequences.
+//! - Refuses malformed `%XX` sequences by passing them through verbatim
+//!   (mechanism: `match` on the `HexDigit` `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Three copies of this decoder existed (`WorkspaceProvider`, `TextEdit`,
-//! `PathExtraction`); the two `Byte as char` copies corrupted non-ASCII paths
-//! (accented names, CJK) into private-use codepoints and caused silent ENOENTs
-//! on every file op. One byte-accurate owner serves all callers.
+//! - Lossy fallback replaces invalid UTF-8 bytes with U+FFFD.
+//! - A trailing `%` or `%X` with fewer than two following bytes is passed
+//!   through verbatim.
 //!
-//! ## What it refuses
-//!
-//! - Malformed `%XX` sequences: passed through verbatim, never dropped.
+//! Because: byte-accurate decoding avoids corrupting non-ASCII paths.
 
 /// Decode percent-encoded characters in URI paths, handling multi-byte UTF-8
 /// sequences correctly. Accumulates raw decoded bytes then validates as UTF-8,
@@ -57,6 +56,7 @@ pub fn Fn(Input:&str) -> String {
 	})
 }
 
+/// Maps one ASCII hex digit to its nibble, or `None` for a non-hex byte.
 fn HexDigit(Byte:u8) -> Option<u8> {
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),

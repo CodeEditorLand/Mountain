@@ -6,11 +6,11 @@
 //!   feature and UI state, test provider state and global/workspace memento
 //!   paths.
 //! - `GetWorkSpaceIdentifier() -> Result<String, Common::Enum>`: hashes the
-//!   configuration path or first workspace folder URI to a 16-hex-digit id,
-//!   or returns `"NO_WORKSPACE"` when neither exists.
+//!   configuration path or first workspace folder URI to a 16-hex-digit id, or
+//!   returns `"NO_WORKSPACE"` when neither exists.
 //! - `GetNextProviderHandle`/`GetNextTerminalIdentifier`/
-//!   `GetNextSourceControlManagementProviderHandle`: delegate to the
-//!   extension or feature state.
+//!   `GetNextSourceControlManagementProviderHandle`: delegate to the extension
+//!   or feature state.
 //!
 //! ## Limits
 //!

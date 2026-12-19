@@ -1,18 +1,32 @@
-//! # Mountain::ExtensionManagement::Scanner
+//! # Mountain::ExtensionManagement::Scanner: extension discovery
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension discovery and default-configuration collection: walks the scan
-//! paths, reads each subdirectory's `package.json` into an
-//! `ExtensionDescriptionStateDTO`, stamps `ExtensionLocation` and stores it in
-//! `ScannedExtensions`; `CollectDefaultConfigurations` merges every extension's
-//! `contributes.configuration.properties` defaults into one nested map with
-//! dot-notation handling and circular-reference guards.
+//! - `ScanDirectoryForExtensions(<ApplicationHandle>, <DirectoryPath>) ->
+//!   Result<Vec<ExtensionDescriptionStateDTO>, Common::Enum>`: scans
+//!   subdirectories for `package.json`, resolves NLS placeholders from
+//!   `package.nls.json`, stamps `ExtensionLocation` and `Identifier`, sets
+//!   `IsBuiltin = !IsUserExtensionScanPath`, heals user-path executable bits on
+//!   Unix, and skips denied/test-only directories.
+//! - `IsUserExtensionScanPath(<DirectoryPath>) -> bool`: true only for a
+//!   `Lodge` override, `<FiddeeRoot>/extensions` or legacy
+//!   `~/.land/extensions`.
+//! - `CollectDefaultConfigurations(<State>) -> Result<Value, Common::Enum>`:
+//!   merges every scanned extension's `contributes.configuration.properties`
+//!   defaults into one map, flattening nested `properties` to dotted paths.
+//! - Refuses a missing directory, stat/read failure or invalid manifest by
+//!   skipping with a warning (mechanism: `Result`/`match`), and a circular
+//!   configuration reference with `Common::Enum::Unknown` (mechanism: `Result`
+//!   from `ProcessConfigurationProperties`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unreadable directories and invalid `package.json`: warned and skipped;
-//!   scanning continues past partial failures.
+//! - Never returns `Err` for a missing directory, stat failure or read failure;
+//!   it returns `Ok(Vec::new())`.
+//! - NLS resolution is best-effort; unresolved placeholders stay literal.
+//! - Later extensions overwrite earlier defaults for the same dotted key.
+//! - Denies top-level `types`, `out`, `node_modules`, `test`, `.vscode-test`
+//!   and `.git`, and test-only extensions unless `Test=1` or `Test=true`.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -62,14 +76,18 @@ const TestOnlyExtensions:&[&str] = &[
 	"vscode-notebook-tests",
 ];
 
+/// Returns true when the `Test` environment variable enables test-only
+/// extensions (`1` or `true`).
 fn IncludeTestExtensions() -> bool {
 	matches!(std::env::var("Test").as_deref(), Ok("1") | Ok("true"))
 }
 
+/// Returns true when a top-level directory name is in the scan deny list.
 fn IsDeniedDirectory(Name:&str) -> bool {
 	ExtensionScanDenyList.iter().any(|Denied| *Denied == Name)
 }
 
+/// Returns true when an extension directory name is a test-only extension.
 fn IsTestOnlyExtension(Name:&str) -> bool {
 	TestOnlyExtensions.iter().any(|TestOnly| *TestOnly == Name)
 }
@@ -82,7 +100,7 @@ fn IsTestOnlyExtension(Name:&str) -> bool {
 /// (accessible via `@installed`). Previously this classifier was
 /// hardcoded to `true` for every scan path, so user-installed VSIXes
 /// showed up under Built-in and `@installed` was empty.
-/// The canonical user extension root on macOS/Linux is `~/.fiddee/extensions`
+/// The canonical user extension root on macOS/Linux is `~/.fcd/extensions`
 /// (VS Code's equivalent is `~/.vscode/extensions`). We also honour a
 /// `Lodge` override in case callers remap it.
 /// Everything else - the Mountain build's own `Resources/extensions`,
@@ -109,7 +127,7 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 		Err(_) => {},
 	}
 
-	// `${HOME}/.fiddee/extensions` is the default user-scope root - used by
+	// `${HOME}/.fcd/extensions` is the default user-scope root - used by
 	// `VsixInstaller::InstallVsix` for local VSIX drops and by the scan
 	// path list in `ScanPathConfigure`. Resolved through the
 	// `Utilities::FiddeeRoot` atom so the dotfile name lives in one place.
@@ -121,8 +139,8 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 	}
 
 	// Legacy `${HOME}/.land/extensions`. Pre-FIDDEE installs landed here
-	// (Roo Code, GitLens, rust-analyzer, etc.). ScanPathConfigure.rs T3
-	// added this directory to the scan-path registry, but without the
+	// (Roo Code, GitLens, rust-analyzer, etc.). `ScanPathConfigure` adds
+	// this directory to the scan-path registry, but without the
 	// matching classifier entry every extension found there got tagged
 	// `IsBuiltin=true` and hid under "Built-in" in the sidebar - and the
 	// `extensions:scanUserExtensions` IPC returned 0 entries. Treat it as
@@ -143,9 +161,16 @@ pub(crate) fn IsUserExtensionScanPath(DirectoryPath:&std::path::Path) -> bool {
 }
 
 /// Scans a single directory for valid extensions.
-/// This function iterates through a given directory, looking for subdirectories
-/// that contain a `package.json` file. It then attempts to parse this file
-/// into an `ExtensionDescriptionStateDTO`.
+/// Iterates through the directory looking for subdirectories that contain a
+/// `package.json`, resolves NLS placeholders when a bundle exists, classifies
+/// the extension as built-in or user-scope, and parses it into an
+/// `ExtensionDescriptionStateDTO`.
+///
+/// # Errors
+///
+/// Currently always returns `Ok`; unreadable directories and invalid manifests
+/// are skipped with a warning. `ReadDirectory` failures are swallowed into an
+/// empty result.
 pub async fn ScanDirectoryForExtensions(
 	ApplicationHandle:tauri::AppHandle,
 
@@ -153,7 +178,7 @@ pub async fn ScanDirectoryForExtensions(
 ) -> Result<Vec<ExtensionDescriptionStateDTO>, Common::Enum> {
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
-	// bundle; the `~/.fiddee/extensions` root is user-space.
+	// bundle; the `~/.fcd/extensions` root is user-space.
 	let IsUserPath = IsUserExtensionScanPath(&DirectoryPath);
 
 	let RunTime =
@@ -217,8 +242,8 @@ pub async fn ScanDirectoryForExtensions(
 
 	for (EntryName, FileType) in TopLevelEntries {
 		if FileType == Type::Enum::Directory {
-			// BATCH-18: skip scanner traversal into directories that are
-			// build output / shared deps, not extensions.
+			// Skip scanner traversal into directories that are build
+			// output / shared deps, not extensions.
 			if IsDeniedDirectory(&EntryName) {
 				denied_directory_count += 1;
 
@@ -273,7 +298,7 @@ pub async fn ScanDirectoryForExtensions(
 							},
 						};
 
-					// BATCH-18: only report "no bundle" when the manifest
+					// Only report "no bundle" when the manifest
 					// actually contains `%placeholder%` strings that need
 					// substitution. Many shipped extensions
 					// (js-debug-companion,
@@ -353,7 +378,7 @@ pub async fn ScanDirectoryForExtensions(
 							// Built-in extensions ship in the Mountain/Sky/VS
 							// Code bundle; user
 							// extensions live under
-							// `~/.fiddee/extensions` (written by
+							// `~/.fcd/extensions` (written by
 							// `VsixInstaller::InstallVsix`). Hardcoding `true`
 							// here (the previous behaviour) made every VSIX
 							// install appear under **Built-in** in the
@@ -364,7 +389,7 @@ pub async fn ScanDirectoryForExtensions(
 
 							// Boot-time exec-bit heal for user-scope
 							// extensions. Runs only
-							// against `~/.fiddee/extensions/<id>/` (built-in
+							// against `~/.fcd/extensions/<id>/` (built-in
 							// trees ship with correct modes from the bundle).
 							// Walks
 							// `bin/`, `server/`, `tools/`, etc., promotes 0o644
@@ -489,8 +514,7 @@ fn ManifestContainsNLSPlaceholders(Value:&Value) -> bool {
 /// objects - we only keep `message`.
 /// The `PlaceholdersNeeded` flag downgrades the "no bundle" warning when the
 /// caller already proved the manifest has no `%placeholder%` entries to
-/// resolve - in that case the bundle is optional and its absence is benign
-/// (BATCH-18).
+/// resolve - in that case the bundle is optional and its absence is benign.
 async fn LoadNLSBundle(
 	RunTime:&Arc<ApplicationRunTime>,
 
@@ -629,6 +653,11 @@ fn ResolveNLSPlaceholdersInner(
 
 /// A helper function to extract default configuration values from all
 /// scanned extensions.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::Unknown` when a circular configuration reference is
+/// detected.
 pub fn CollectDefaultConfigurations(
 	State:&ApplicationState,
 ) -> Result<Value, Common::Enum> {

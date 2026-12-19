@@ -15,13 +15,13 @@
 //!   `SCMProviderChanged` if the provider exists.
 //! - `DisposeSourceControl(<Handle>)`: removes the provider and its groups and
 //!   emits `SCMProviderRemoved`.
-//! - Refuses unparseable DTOs by propagating the serde error; emit failures
-//!   map to `UserInterfaceInteraction` (mechanism: `Result`).
+//! - Refuses unparseable DTOs by propagating the serde error; emit failures map
+//!   to `UserInterfaceInteraction` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - `UpdateSourceControl` and `RegisterInputBox` silently no-op for an
-//!   unknown handle; only `UpdateSourceControlGroup` logs a warning.
+//! - `UpdateSourceControl` and `RegisterInputBox` silently no-op for an unknown
+//!   handle; only `UpdateSourceControlGroup` logs a warning.
 //! - `UpdateSourceControl` ignores input-box value/placeholder updates when no
 //!   input box has been registered.
 //! - `DisposeSourceControl` emits `SCMProviderRemoved` even for an unknown
@@ -54,8 +54,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
-	/// when the `SCMProviderAdded` event cannot be emitted.
+	/// Propagates DTO deserialisation errors and returns
+	/// `UserInterfaceInteraction` when the `SCMProviderAdded` event cannot be
+	/// emitted.
 	async fn CreateSourceControl(
 		&self,
 
@@ -176,8 +177,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
-	/// when the `SCMProviderChanged` event cannot be emitted.
+	/// Propagates DTO deserialisation errors and returns
+	/// `UserInterfaceInteraction` when the `SCMProviderChanged` event cannot be
+	/// emitted.
 	async fn UpdateSourceControl(
 		&self,
 
@@ -282,8 +284,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
-	/// when the `SCMGroupChanged` event cannot be emitted.
+	/// Propagates DTO deserialisation errors and returns
+	/// `UserInterfaceInteraction` when the `SCMGroupChanged` event cannot be
+	/// emitted.
 	async fn UpdateSourceControlGroup(
 		&self,
 
@@ -354,8 +357,9 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 	///
 	/// # Errors
 	///
-	/// Propagates DTO deserialisation errors and returns `UserInterfaceInteraction`
-	/// when the `SCMProviderChanged` event cannot be emitted.
+	/// Propagates DTO deserialisation errors and returns
+	/// `UserInterfaceInteraction` when the `SCMProviderChanged` event cannot be
+	/// emitted.
 	async fn RegisterInputBox(
 		&self,
 

@@ -5,9 +5,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the health-probe modules invoked by Wind's
-//!   `SharedProcessProxy`; each maps a renderer service identifier onto
-//!   Mountain readiness.
+//! - Declares the health-probe modules invoked by Wind's `SharedProcessProxy`;
+//!   each maps a renderer service identifier onto Mountain readiness.
 //!
 //! ## Limits
 //!

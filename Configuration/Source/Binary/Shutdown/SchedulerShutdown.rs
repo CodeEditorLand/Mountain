@@ -6,9 +6,8 @@
 //!   exclusive ownership of the `Arc<Echo::Scheduler::Struct>` and awaits
 //!   `Stop()`, which signals every worker to stop and waits at most
 //!   `StopTimeout` per worker.
-//! - Refuses a scheduler still shared elsewhere:
-//!   `Err("Scheduler not exclusively owned")` (mechanism:
-//!   `Arc::try_unwrap`/`match`).
+//! - Refuses a scheduler still shared elsewhere: `Err("Scheduler not
+//!   exclusively owned")` (mechanism: `Arc::try_unwrap`/`match`).
 //!
 //! ## Limits
 //!

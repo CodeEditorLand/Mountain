@@ -2,18 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `StatusReporterRegister(<ApplicationHandle>, <RunTime>) ->
-//!   Result<(), String>`: initialises IPC status reporting (connection status
-//!   tracking, history, real-time updates, subscriptions) via
-//!   `InitializeStatusReporter`.
-//! - Refuses an initialisation failure: logged and returned as
-//!   `Err("Failed to initialize status reporter: <Error>")` (mechanism:
-//!   `Result`/`match`).
+//! - `StatusReporterRegister(<ApplicationHandle>, <RunTime>) -> Result<(),
+//!   String>`: initialises IPC status reporting (connection status tracking,
+//!   history, real-time updates, subscriptions) via `InitializeStatusReporter`.
+//! - Refuses an initialisation failure: logged and returned as `Err("Failed to
+//!   initialize status reporter: <Error>")` (mechanism: `Result`/`match`).
 //!
 //! ## Limits
 //!
-//! - `InitializeStatusReporter` currently returns `Ok(())` unconditionally,
-//!   so the error branch is latent.
+//! - `InitializeStatusReporter` currently returns `Ok(())` unconditionally, so
+//!   the error branch is latent.
 
 use std::sync::Arc;
 

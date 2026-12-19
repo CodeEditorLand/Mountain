@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `MountainAddDocumentForSync(app_handle, document_data) -> Result<Value, String>`:
-//!   reads string `document_id` and `file_path` from `document_data`, registers
-//!   the document through `WindAdvancedSync` and returns `Value::Null`.
+//! - `MountainAddDocumentForSync(app_handle, document_data) -> Result<Value,
+//!   String>`: reads string `document_id` and `file_path` from `document_data`,
+//!   registers the document through `WindAdvancedSync` and returns
+//!   `Value::Null`.
 //! - `MountainGetSyncStatus(app_handle) -> Result<Value, String>`: returns the
 //!   serialised sync status, or `Value::Null` when serialisation fails.
 //! - Refuses missing `document_id` or `file_path` with `"Missing document_id"`

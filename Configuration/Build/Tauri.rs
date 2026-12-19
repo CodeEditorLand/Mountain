@@ -2,11 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Configure_Tauri(<Directives>, <Environment>) -> Result<(), Box<dyn std::error::Error>>`: mutates the Tauri configuration for the active tier scheme, sets the package version, and writes the file back.
-//! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when that file is missing.
-//! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed` for `Embedded`) and resource placements from `Store::Host` / `Store::Host_Entry` rows, falling back to compiled-in defaults when the store is absent.
-//! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as build inputs.
-//! - Refuses a missing manifest before `tauri_build::build()` validates resource paths (mechanism: `panic!`).
+//! - `Configure_Tauri(<Directives>, <Environment>) -> Result<(), Box<dyn
+//!   std::error::Error>>`: mutates the Tauri configuration for the active tier
+//!   scheme, sets the package version, and writes the file back.
+//! - `Ensure_Extensions_Manifest()`: panics when no Tauri `Host_Entry` places
+//!   `extensions.manifest.json` or when that file is missing.
+//! - `MUST` derive the host adapter (`Tauri` for `FileSystem`, `Tauri-Embed`
+//!   for `Embedded`) and resource placements from `Store::Host` /
+//!   `Store::Host_Entry` rows, falling back to compiled-in defaults when the
+//!   store is absent.
+//! - `MUST` watch `Cargo.toml`, `tauri.conf.json` and `tauri.conf.json5` as
+//!   build inputs.
+//! - Refuses a missing manifest before `tauri_build::build()` validates
+//!   resource paths (mechanism: `panic!`).
 //!
 //! ## Limits
 //!

@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) -> Result<UnboundedSender<Vec<u8>>, Common::Enum>`:
-//!   connects to `{ type: "server", port, host? }` (host defaults to
-//!   `127.0.0.1`) over TCP, spawns an mpsc-fed writer task and a DAP-frame
-//!   reader that emits `sky://debug/dap-message` per message, and returns the
-//!   sender.
-//! - `MUST` reject a missing `port` with `InvalidArgument` (mechanism: `Result`)
-//!   and map connect failures to `IPCError`.
+//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) ->
+//!   Result<UnboundedSender<Vec<u8>>, Common::Enum>`: connects to `{ type:
+//!   "server", port, host? }` (host defaults to `127.0.0.1`) over TCP, spawns
+//!   an mpsc-fed writer task and a DAP-frame reader that emits
+//!   `sky://debug/dap-message` per message, and returns the sender.
+//! - `MUST` reject a missing `port` with `InvalidArgument` (mechanism:
+//!   `Result`) and map connect failures to `IPCError`.
 //!
 //! ## Limits
 //!

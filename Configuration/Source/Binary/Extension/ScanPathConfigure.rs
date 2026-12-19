@@ -16,9 +16,9 @@
 //!   empty segments.
 //! - `Skip=1` or `Skip=true` `MUST NOT` add built-in paths; the user, `Extend`
 //!   and `Probe` paths still run.
-//! - Refuses a non-existent `Ship` path by warning and ignoring it
-//!   (mechanism: `Path::exists` `match`); missing optional executable-relative
-//!   paths are skipped by their `exists`/`is_dir` guards.
+//! - Refuses a non-existent `Ship` path by warning and ignoring it (mechanism:
+//!   `Path::exists` `match`); missing optional executable-relative paths are
+//!   skipped by their `exists`/`is_dir` guards.
 //!
 //! ## Limits
 //!

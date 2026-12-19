@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Error = 8`, `Warning = 4`, `Information = 2`, `Hint = 1`: numeric values match VS Code's marker severity wire values.
+//! - `Error = 8`, `Warning = 4`, `Information = 2`, `Hint = 1`: numeric values
+//!   match VS Code's marker severity wire values.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: a plain `#[repr(u32)]` enum; the numeric values are the wire contract.
+//! - Nothing at this level: a plain `#[repr(u32)]` enum; the numeric values are
+//!   the wire contract.
 
 /// Marker severity levels aligned with VS Code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

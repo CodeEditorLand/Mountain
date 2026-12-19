@@ -33,11 +33,8 @@ pub async fn Fn() -> Result<Value, String> {
 	if Metadata.len() > Paths::MaxSize {
 		dev_log!(
 			"managedSettings",
-
 			"warn: [FileManagedSettings] {} exceeds {} bytes - ignored",
-
 			At.display(),
-
 			Paths::MaxSize
 		);
 
@@ -50,11 +47,8 @@ pub async fn Fn() -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"managedSettings",
-
 				"warn: [FileManagedSettings] read {} failed: {}",
-
 				At.display(),
-
 				Error
 			);
 
@@ -68,11 +62,8 @@ pub async fn Fn() -> Result<Value, String> {
 		Err(Error) => {
 			dev_log!(
 				"managedSettings",
-
 				"warn: [FileManagedSettings] {} is not JSON: {}",
-
 				At.display(),
-
 				Error
 			);
 

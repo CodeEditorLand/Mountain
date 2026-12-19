@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `install(<Window>)`: stores the renderer webview handle; when `DebugServer`
-//!   selects the Mountain layer (`1`, `true`, `on`, `yes`, `mountain`, `m`,
-//!   `native`, `rust`, `both`, `all`, `dual`), starts the HTTP listener on
-//!   `127.0.0.1:<DebugServerPortMountain|DebugServerPort|9933>`; when it
-//!   selects Cocoon (`cocoon`, `c`, `eh`, `extension-host`, `node`, `both`,
-//!   `all`, `dual`) logs that Cocoon owns its own listener.
+//! - `install(<Window>)`: stores the renderer webview handle; when
+//!   `DebugServer` selects the Mountain layer (`1`, `true`, `on`, `yes`,
+//!   `mountain`, `m`, `native`, `rust`, `both`, `all`, `dual`), starts the HTTP
+//!   listener on `127.0.0.1:<DebugServerPortMountain|DebugServerPort|9933>`;
+//!   when it selects Cocoon (`cocoon`, `c`, `eh`, `extension-host`, `node`,
+//!   `both`, `all`, `dual`) logs that Cocoon owns its own listener.
 //! - `MUST` expose `/health`, `/layers`, `/console`, `/eval`, `/execute`,
 //!   `/iframes`, `/commands`, `/command`, `/vscode/diff` and `/extensions`;
 //!   renderer eval uses `eval_with_callback` with a 5-second timeout and

@@ -3,19 +3,17 @@
 //! ## Contract
 //!
 //! - `StageSCMResource(State, ResourceURI, Staged) -> Result<Value, String>`:
-//!   runs `git add -- <Path>` when `Staged` is true and
-//!   `git restore --staged -- <Path>` when false, and answers
-//!   `{ "success": true }` on exit code 0.
+//!   runs `git add -- <Path>` when `Staged` is true and `git restore --staged
+//!   -- <Path>` when false, and answers `{ "success": true }` on exit code 0.
 //! - `MUST` pass `--` before `<Path>` so a flag-like path is not parsed as an
 //!   option.
-//! - `<Path>` is the local path of a `file://` URI, or `ResourceURI` verbatim
-//!   when it is not a `file://` URI.
-//! - Refuses an empty or whitespace-only `ResourceURI` with
-//!   `"stage requires a resource path"` (mechanism: `if` guard returning
-//!   `Err`).
+//! - `<Path>` is the local path of a `file://` URI, or `ResourceURI` verbatim when
+//!   it is not a `file://` URI.
+//! - Refuses an empty or whitespace-only `ResourceURI` with `"stage requires a
+//!   resource path"` (mechanism: `if` guard returning `Err`).
 //! - Refuses a missing workspace folder with the `RepositoryCwd::Fn` error
-//!   verbatim, and a non-zero git exit with git's trimmed stderr or
-//!   `git <Args> exited with code <ExitCode>` (mechanism: `Result`).
+//!   verbatim, and a non-zero git exit with git's trimmed stderr or `git <Args>
+//!   exited with code <ExitCode>` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

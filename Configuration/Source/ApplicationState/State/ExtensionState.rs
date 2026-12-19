@@ -10,7 +10,8 @@
 //! - Nothing at this level: declaration file; the children own the sub-stores
 //!   and the composite container.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Extension registry state: commands, provider handles, scan paths and
 /// proposed APIs.

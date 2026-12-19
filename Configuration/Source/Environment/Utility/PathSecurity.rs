@@ -1,16 +1,23 @@
-//! # Mountain::Environment::Utility::PathSecurity
+//! # Mountain::Environment::Utility::PathSecurity: workspace path access validation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Filesystem access validation with a two-tier model: trusted system paths
-//! Land owns (user extensions, plugins, app-support storage, bundled extension
-//! roots) bypass the workspace check; everything else must be a descendant of a
-//! registered, trusted workspace folder.
+//! - `Fn(<ApplicationState>, <PathToCheck>) -> Result<(), Common::Enum>`:
+//!   allows trusted system paths, refuses an untrusted workspace, allows any
+//!   path when no workspace folder is registered, and otherwise requires the
+//!   path to be a descendant of a registered folder (raw or canonical
+//!   comparison).
+//! - Refuses an empty path, an untrusted workspace, or a path outside the
+//!   registered folders with `Common::Enum::FileSystemPermissionDenied`
+//!   (mechanism: `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty path (guards `Path::starts_with("")`), paths outside trusted
-//!   folders or escaping via traversal: `FileSystemPermissionDenied`.
+//! - Canonicalisation is best-effort; on failure the raw path is compared.
+//! - Allows every path when the workspace is trusted but no folder is
+//!   registered.
+//! - The trusted-system allow-list is environment and path-segment based; it
+//!   does not resolve symlinks beyond best-effort canonicalisation.
 
 use std::path::{Path, PathBuf};
 
@@ -38,10 +45,15 @@ use crate::{
 ///    workspace folder. That's the sandbox boundary that keeps extensions from
 ///    rifling through `$HOME` via `vscode.workspace.fs`.
 ///
-/// Without tier 1, the scanner's read of `~/.fiddee/extensions` is
+/// Without tier 1, the scanner's read of `~/.fcd/extensions` is
 /// rejected as "Path is outside of the registered workspace folders", so
 /// user-installed VSIXes never reach the Extensions sidebar even though
 /// they are present on disk.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::FileSystemPermissionDenied` for an empty path, an
+/// untrusted workspace, or a path outside the registered workspace folders.
 pub fn Fn(
 	ApplicationState:&ApplicationState,
 
@@ -168,10 +180,10 @@ pub fn Fn(
 /// Covered roots:
 ///
 /// - `${Lodge}` (explicit override, if set).
-/// - `$HOME/.fiddee/**` - the canonical namespace for user-installed
-///   extensions, agent plugins, global storage, and any other FIDDEE-owned
-///   state that lives outside the VS Code-style profile tree. Resolved through
-///   the `Utilities::FiddeeRoot` atom.
+/// - `$HOME/.fcd/**` - the canonical namespace for user-installed extensions,
+///   agent plugins, global storage, and any other FIDDEE-owned state that lives
+///   outside the VS Code-style profile tree. Resolved through the
+///   `Utilities::FiddeeRoot` atom.
 /// - `$HOME/.land/**` - legacy alias kept for forward-compat reads of
 ///   pre-rename install trees so existing user data stays reachable until the
 ///   next install migrates it.
@@ -179,9 +191,9 @@ pub fn Fn(
 ///   `../Resources/app/extensions/`, and
 ///   `../Resources/Static/Application/extensions/` neighbours - built-in
 ///   extension roots that ship inside the `.app` bundle.
-/// - `$APPDATA`-equivalents: Tauri's resolved app-data / app-config / app-local
-///   directories (via `$XDG_DATA_HOME`, `$XDG_CONFIG_HOME` if set; on macOS the
-///   `Library/Application Support/land.editor.*` tree).
+/// - Application-support trees (`$HOME/Library/Application Support`,
+///   `$XDG_CONFIG_HOME` or `~/.config`, `$XDG_DATA_HOME` or `~/.local/share`)
+///   only when the path contains a `land.editor.*` segment.
 /// - `${TMPDIR}` + `/tmp`, `/private/tmp`, `/var/tmp` - scratch dirs language
 ///   servers write their port-handoff / socket / lock files to. `TMPDIR` on
 ///   macOS points at `/var/folders/.../T/` but extensions hardcode
@@ -189,6 +201,10 @@ pub fn Fn(
 /// - Third-party tool state under `$HOME/{.gitkraken,.gk,.copilot,
 ///   .config/git}` - probed by GitLens, copilot-chat, etc. Application state,
 ///   not user content.
+/// - Bundled build-output segment matches (`Sky/Target`, `Rest/Target`,
+///   `Dependency/Microsoft/Dependency/Editor/{extensions,out,product.json}`)
+///   and the fixed list of read-only POSIX OS-info files (`/etc/os-release`,
+///   `/proc/version`, etc.).
 ///
 /// Anything outside this list still flows through the workspace-folder
 /// check. The set is intentionally narrow: it unblocks Land's *own*
@@ -233,7 +249,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 			// Legacy alias - pre-rename installs still hold extensions and
 			// recently-opened state under `~/.land`. Reads stay allow-listed
 			// so existing data remains visible until the user reinstalls or
-			// migrates to `~/.fiddee`.
+			// migrates to `~/.fcd`.
 			let LandRoot = PathBuf::from(&Home).join(".land");
 
 			if Candidate.starts_with(&LandRoot)
@@ -291,7 +307,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 						ExeParent.join("../Resources/app/extensions"),
 						// Canonical bundle layout: tauri.conf.json maps Sky's
 						// Static/Application/extensions into
-						// Contents/Resources/Static/ Application/extensions.
+						// Contents/Resources/Static/Application/extensions.
 						// This is the path ScanPathConfigure adds first and it
 						// must bypass the workspace-folder gate.
 						ExeParent
@@ -451,7 +467,7 @@ fn IsTrustedSystemPath(PathToCheck:&Path) -> bool {
 	false
 }
 
-/// True when `path` contains a directory segment whose name starts with
+/// True when `path` contains a path component whose name starts with
 /// `land.editor.`. Used to tighten the Application-Support / XDG checks so
 /// we only trust directories that Land itself provisioned, not every file
 /// under `$HOME/Library/Application Support`.

@@ -1,23 +1,27 @@
-//! # Mountain::Environment::Utility::ProcessMetrics
+//! # Mountain::Environment::Utility::ProcessMetrics: process memory and CPU sampling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Real process-level sampling for the health and status reporters:
-//! `Memory` returns `(private, shared, resident)` bytes for the running
-//! Mountain process (`ps` on macOS, `tasklist` on Windows, `/proc/self/statm`
-//! on Linux); `ResidentMegabytes` and `CpuPercent` are the scalar forms the
-//! status reporter's performance and service-discovery metrics carry.
+//! - `Memory() -> Option<(u64, u64, u64)>`: returns `(private, shared,
+//!   resident)` bytes for the current process from `ps` (macOS), `tasklist`
+//!   (Windows) or `/proc/self/statm` (Linux); `None` when the probe fails.
+//! - `ResidentMegabytes() -> f64`: resident bytes in MiB, `0.0` on failure.
+//! - `CpuPercent() -> f64`: average CPU percentage since process start (`ps -o
+//!   %cpu=` on macOS, `/proc/self/stat` over `/proc/uptime` on Linux), `0.0` on
+//!   failure or unsupported platforms.
+//! - Refuses a failed probe or unsupported platform with `None` or `0.0`
+//!   (mechanism: `Option`/`match`), never a fabricated figure.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `process_get_memory_info` owned its own platform probe while the status
-//! reporter carried placeholder constants (`Memory() -> 50.0`,
-//! `Processor() -> 15.0`); one probe now feeds both with measured values.
+//! - On macOS and Windows `private` is reported as `resident` and `shared` as
+//!   `0`.
+//! - CPU is an average since process start, not an instantaneous sample; Linux
+//!   assumes 100 clock ticks per second and 4096-byte pages.
+//! - `CpuPercent` returns `0.0` on Windows.
+//! - Shells out to `ps`/`tasklist` on macOS and Windows.
 //!
-//! ## What it refuses
-//!
-//! - A failed probe or an unsupported platform: `Memory` returns `None`, the
-//!   scalars return `0.0` - never a fabricated figure.
+//! Because: one probe feeds both process memory queries and status metrics.
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 use std::process::Command;

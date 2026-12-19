@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `MountainIPCInvoke(app_handle, method, params, correlation_id) -> Result<Value, String>`:
-//!   accepts a method name, params and an optional correlation id from Wind
-//!   and delegates to `WindServiceHandlers::mountain_ipc_invoke_correlated`;
-//!   array params pass through, other values wrap in a one-element array.
+//! - `MountainIPCInvoke(app_handle, method, params, correlation_id) ->
+//!   Result<Value, String>`: accepts a method name, params and an optional
+//!   correlation id from Wind and delegates to
+//!   `WindServiceHandlers::mountain_ipc_invoke_correlated`; array params pass
+//!   through, other values wrap in a one-element array.
 //! - `MUST NOT` place the correlation id inside the positional `params` array
 //!   (mechanism: passed as a separate argument).
 //! - Refuses an invalid params array or handler failure with error strings

@@ -1,17 +1,20 @@
-//! # Mountain::Environment::WebviewProvider
+//! # Mountain::Environment::WebviewProvider: webview provider trait implementation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Webview::Provider::Trait` for `MountainEnvironment`: the impl block
-//! delegates `CreateWebviewPanel`, `DisposeWebviewPanel`, `RevealWebviewPanel`,
-//! `SetWebviewOptions`, `SetWebviewHTML` and `PostMessageToWebview` to the
-//! private `Configuration`, `Lifecycle` and `Messaging` submodules; public DTOs
-//! `WebviewLifecycleState` and `WebviewMessage`; `WebviewMessageContext` is
-//! private to messaging.
+//! - `Webview::Provider::Trait for MountainEnvironment`: delegates
+//!   `CreateWebviewPanel`, `DisposeWebviewPanel`, `RevealWebviewPanel`,
+//!   `SetWebviewOptions`, `SetWebviewHTML` and `PostMessageToWebview` to the
+//!   private `Configuration`, `Lifecycle` and `Messaging` submodules.
+//! - `MUST NOT` implement webview behaviour in this file; child errors
+//!   propagate as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: child errors propagate as `Common::Enum`.
+//! - Nothing at this level beyond delegation: the children own validation,
+//!   state and events.
+//! - The private `WebviewMessageContext` declared here is not used by the trait
+//!   impl; `Messaging.rs` declares its own.
 
 use std::collections::HashMap;
 
@@ -22,11 +25,12 @@ use serde_json::Value;
 use super::MountainEnvironment::MountainEnvironment;
 
 // Atomic public DTOs (one export per file).
-/// Webview lifecycle state enum - Created, Revealed, Hidden, Disposed.
+/// Webview lifecycle state enum - `Unloaded`, `Loading`, `Loaded`, `Visible`,
+/// `Hidden`, `Disposed`.
 pub mod WebviewLifecycleState;
 
-/// Webview message DTO - carries the webview origin, target, and payload
-/// for `postMessage` IPC.
+/// Webview message DTO - carries the message identifier, type tag, payload
+/// and optional source for `postMessage` IPC.
 pub mod WebviewMessage;
 
 // Private submodules - implementation only, accessed through the
@@ -44,13 +48,16 @@ mod Messaging;
 // (service workers), session migration, debugging tools. Create, dispose,
 // reveal, set-options, set-html and post-message emit OTLP spans.
 
-/// Webview message handler context. Private - only the dispatch
-/// machinery in `Messaging.rs` consumes it.
+/// Webview message handler context; unused here (`Messaging.rs` declares its
+/// own).
 struct WebviewMessageContext {
+	/// Webview window handle.
 	Handle:String,
 
+	/// Sidecar that owns the extension host.
 	SideCarIdentifier:Option<String>,
 
+	/// Pending response senders keyed by message identifier.
 	PendingResponses:HashMap<String, tokio::sync::oneshot::Sender<Value>>,
 }
 

@@ -2,17 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Operation>, <TimeoutMs>, <OperationName>) ->
-//!   Result<T, Common::Enum>`: runs `<Operation>` on a spawned thread and waits
-//!   at most `<TimeoutMs>`.
+//! - `Fn(<Operation>, <TimeoutMs>, <OperationName>) -> Result<T,
+//!   Common::Enum>`: runs `<Operation>` on a spawned thread and waits at most
+//!   `<TimeoutMs>`.
 //! - Refuses a timeout with `Common::Enum::Unknown` naming `<OperationName>`
 //!   (mechanism: `recv_timeout` mapped through `M!`/`Take_Ok_Or`).
 //!
 //! ## Limits
 //!
 //! - Does not stop the spawned thread; it may keep running after the timeout.
-//! - A panicked operation thread drops the sender and is reported as a
-//!   timeout.
+//! - A panicked operation thread drops the sender and is reported as a timeout.
 
 use Common::Error::Common;
 

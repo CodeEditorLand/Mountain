@@ -7,7 +7,8 @@
 //!   `TreeView::Provider::Trait::OnTreeNodeExpanded(ViewID, ElementHandle,
 //!   IsExpanded)` and answers `{ "success": true }` on `Ok(())`.
 //! - `MUST` resolve the provider through
-//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn
+//!   TreeView::Provider::Trait>>()`.
 //! - Refuses a provider failure with `"Failed to report tree view expansion for
 //!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
 //!   provider `Result`).

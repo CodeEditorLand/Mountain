@@ -2,19 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `AppendToChannel(<Env>, <ChannelId>, <Value>) -> Result<(), Common::Enum>`:
-//!   rejects values over 1 MB, appends to the channel buffer, trims the head
-//!   when the buffer would exceed 10 MB, then emits `OutputAppend`.
-//! - `ReplaceChannelContent(<Env>, <ChannelId>, <Value>) -> Result<(), Common::Enum>`:
-//!   replaces the buffer and emits `OutputReplace`.
+//! - `AppendToChannel(<Env>, <ChannelId>, <Value>) -> Result<(),
+//!   Common::Enum>`: rejects values over 1 MB, appends to the channel buffer,
+//!   trims the head when the buffer would exceed 10 MB, then emits
+//!   `OutputAppend`.
+//! - `ReplaceChannelContent(<Env>, <ChannelId>, <Value>) -> Result<(),
+//!   Common::Enum>`: replaces the buffer and emits `OutputReplace`.
 //! - `ClearChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: clears the
 //!   buffer and emits `OutputClear`.
 //! - `MUST` emit only after the `OutputChannels` guard is released (mechanism:
 //!   the helper returns the payload out of `update` and emits after it; the
 //!   re-entrancy tests cover all three operations).
 //! - Refuses an append value over 1 MB with `InvalidArgument` (mechanism:
-//!   `Result`); an unknown channel logs and returns `Ok(())`; emit failures
-//!   map to `UserInterfaceInteraction`.
+//!   `Result`); an unknown channel logs and returns `Ok(())`; emit failures map
+//!   to `UserInterfaceInteraction`.
 //!
 //! ## Limits
 //!

@@ -2,11 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `New(<StartLineNumber>, <StartColumn>, <EndLineNumber>, <EndColumn>) -> Result<RPCRangeDTO, String>`: validates and builds a 0-based range.
+//! - `New(<StartLineNumber>, <StartColumn>, <EndLineNumber>, <EndColumn>) ->
+//!   Result<RPCRangeDTO, String>`: validates and builds a 0-based range.
 //! - `IsEmpty() -> bool`: true when start equals end.
-//! - `Position(<LineNumber>, <Column>) -> Result<RPCRangeDTO, String>` and `LineRange(<LineNumber>, <StartColumn>, <EndColumn>) -> Result<RPCRangeDTO, String>`: build empty-point and single-line ranges through `New`.
-//! - `MUST` deserialise camelCase `startLineNumber`, `startColumn`, `endLineNumber` and `endColumn`.
-//! - Refuses line or column values over 1,000,000, a start line after the end line, and a start column after the end column on one line (mechanism: `Result` with `String`).
+//! - `Position(<LineNumber>, <Column>) -> Result<RPCRangeDTO, String>` and
+//!   `LineRange(<LineNumber>, <StartColumn>, <EndColumn>) ->
+//!   Result<RPCRangeDTO, String>`: build empty-point and single-line ranges
+//!   through `New`.
+//! - `MUST` deserialise camelCase `startLineNumber`, `startColumn`,
+//!   `endLineNumber` and `endColumn`.
+//! - Refuses line or column values over 1,000,000, a start line after the end
+//!   line, and a start column after the end column on one line (mechanism:
+//!   `Result` with `String`).
 //!
 //! ## Limits
 //!

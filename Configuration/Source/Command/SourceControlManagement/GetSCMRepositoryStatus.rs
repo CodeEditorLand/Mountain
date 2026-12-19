@@ -9,12 +9,11 @@
 //! - `MUST` set `detached` when the branch name is `HEAD`.
 //! - Reads ahead/behind with `git rev-list --left-right --count
 //!   @{upstream}...HEAD`, the changed count with `git status --porcelain=v1`,
-//!   and the `origin` URL with `git remote get-url origin`; each probe
-//!   degrades to `0`/`0`/`0`/`null` when it fails.
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and a non-zero `rev-parse` exit with git's stderr (or `git
-//!   rev-parse exited with code <N>` when stderr is empty) (mechanism:
-//!   `Result`).
+//!   and the `origin` URL with `git remote get-url origin`; each probe degrades
+//!   to `0`/`0`/`0`/`null` when it fails.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and a non-zero `rev-parse` exit with git's stderr (or `git rev-parse
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

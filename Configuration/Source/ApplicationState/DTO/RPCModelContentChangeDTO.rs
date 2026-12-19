@@ -2,10 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `New(<Range>, <Text>) -> Result<RPCModelContentChangeDTO, String>`: constructs a change; `Text` may be empty for a deletion.
+//! - `New(<Range>, <Text>) -> Result<RPCModelContentChangeDTO, String>`:
+//!   constructs a change; `Text` may be empty for a deletion.
 //! - `IsDeletion() -> bool`: true when `Text` is empty.
-//! - `IsInsertion() -> bool`: true when `Range` is empty and `Text` is non-empty.
-//! - `IsReplacement() -> bool`: true when `Range` is non-empty and `Text` is non-empty.
+//! - `IsInsertion() -> bool`: true when `Range` is empty and `Text` is
+//!   non-empty.
+//! - `IsReplacement() -> bool`: true when `Range` is non-empty and `Text` is
+//!   non-empty.
 //! - `MUST` deserialise camelCase `range` and `text` fields.
 //!
 //! ## Limits

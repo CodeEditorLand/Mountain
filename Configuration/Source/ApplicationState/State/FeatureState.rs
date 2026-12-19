@@ -12,7 +12,8 @@
 //! - Nothing at this level: declaration file; the children own each feature
 //!   slice.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Debug session state.
 pub mod Debug;

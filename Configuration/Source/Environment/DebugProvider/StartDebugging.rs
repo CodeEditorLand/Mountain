@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <FolderURI>, <Configuration>) -> Result<String, Common::Enum>`:
-//!   mints a UUID session id, resolves configuration and adapter descriptor via
-//!   Cocoon reverse-RPC (`$resolveDebugConfiguration`,
+//! - `Fn(<Environment>, <FolderURI>, <Configuration>) -> Result<String,
+//!   Common::Enum>`: mints a UUID session id, resolves configuration and
+//!   adapter descriptor via Cocoon reverse-RPC (`$resolveDebugConfiguration`,
 //!   `$createDebugAdapterDescriptor`, 5 s each), spawns or connects by
 //!   descriptor type (`executable`, `server`, `pipeServer`, `implementation`),
 //!   registers the session in `DebugState`, notifies Cocoon

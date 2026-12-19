@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `ProvideCompletionsImpl(application_handle, uri, position, context) ->
-//!   Result<Value, String>`: validates the request, parses `uri`, `position`
-//!   as `Position::Struct` and `context` as `CompletionContext::Struct`, and
+//!   Result<Value, String>`: validates the request, parses `uri`, `position` as
+//!   `Position::Struct` and `context` as `CompletionContext::Struct`, and
 //!   invokes `ProvideCompletions` with a `None` cancellation token, returning
 //!   the JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position` or

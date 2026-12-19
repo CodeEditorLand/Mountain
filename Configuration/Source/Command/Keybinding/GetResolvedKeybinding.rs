@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `GetResolvedKeybinding(<ApplicationHandle>) -> Result<Value, String>`:
-//!   returns the final resolved keybindings (defaults, extension
-//!   contributions and user overrides) from the run time's keybinding
-//!   provider.
+//!   returns the final resolved keybindings (defaults, extension contributions
+//!   and user overrides) from the run time's keybinding provider.
 //! - Refuses a provider failure: returned as `Err(<message>)` (mechanism:
 //!   `Result`/`map_err`).
 //!

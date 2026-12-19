@@ -7,8 +7,8 @@
 //!   keyed by request id behind `Arc`.
 //! - `GetPendingRequests() -> Vec<String>`: the ids currently awaiting a
 //!   response.
-//! - `AddPendingRequest(<Id>, <Sender>) -> ()`: stores `<Sender>` under
-//!   `<Id>`, replacing any previous sender.
+//! - `AddPendingRequest(<Id>, <Sender>) -> ()`: stores `<Sender>` under `<Id>`,
+//!   replacing any previous sender.
 //! - `RemovePendingRequest(<Id>) -> Option<Sender>`: takes the sender out so
 //!   the caller can answer the request.
 //! - `ClearAll() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`:

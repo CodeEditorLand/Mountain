@@ -1,14 +1,14 @@
-//! # Mountain::Environment::WebviewProvider::WebviewMessage
+//! # Mountain::Environment::WebviewProvider::WebviewMessage: webview message envelope
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Webview message envelope for host ↔ webview IPC routed through the Tauri
-//! event bus: `MessageIdentifier`, `MessageType`, JSON `Payload` and optional
-//! `Source`.
+//! - `Struct`: serializable message envelope with `MessageIdentifier`,
+//!   `MessageType`, JSON `Payload` and optional `Source`.
+//! - `MUST` serialize field names as written (derive, no rename).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Declaration only: does not validate or dispatch messages.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

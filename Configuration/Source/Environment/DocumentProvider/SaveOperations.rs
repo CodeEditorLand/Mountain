@@ -5,13 +5,13 @@
 //! - `SaveDocument(<Environment>, <URI>) -> Result<bool, Common::Enum>`: clears
 //!   `IsDirty`, writes the text, emits `sky://documents/saved` and notifies
 //!   Cocoon.
-//! - `SaveDocumentAs(<Environment>, <OriginalURI>, <NewTargetURI>) -> Result<Option<Url>, Common::Enum>`:
-//!   shows a native save dialog when no target is given, writes, re-keys
-//!   `OpenDocuments`, notifies removed/added and emits
-//!   `sky://documents/renamed`.
-//! - `SaveAllDocuments(<Environment>, <IncludeUntitled>) -> Result<Vec<bool>, Common::Enum>`:
-//!   saves each dirty document (including non-file URIs only when
-//!   `IncludeUntitled`), returning one `bool` per attempt.
+//! - `SaveDocumentAs(<Environment>, <OriginalURI>, <NewTargetURI>) ->
+//!   Result<Option<Url>, Common::Enum>`: shows a native save dialog when no
+//!   target is given, writes, re-keys `OpenDocuments`, notifies removed/added
+//!   and emits `sky://documents/renamed`.
+//! - `SaveAllDocuments(<Environment>, <IncludeUntitled>) -> Result<Vec<bool>,
+//!   Common::Enum>`: saves each dirty document (including non-file URIs only
+//!   when `IncludeUntitled`), returning one `bool` per attempt.
 //! - Refuses a URI not in `OpenDocuments` or not a file path (mechanism:
 //!   `Result` returning `FileSystemNotFound`/`InvalidArgument`); per-document
 //!   save-all failures are logged and reported as `false`.

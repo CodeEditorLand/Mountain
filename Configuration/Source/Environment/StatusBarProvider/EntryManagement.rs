@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SetStatusBarEntryImpl(<Env>, <Entry>) -> Result<(), Common::Enum>`:
-//!   inserts `Entry` into `ActiveStatusBarItems` keyed by `EntryIdentifier`
-//!   and emits `StatusBarSetEntry` with the wire payload.
+//!   inserts `Entry` into `ActiveStatusBarItems` keyed by `EntryIdentifier` and
+//!   emits `StatusBarSetEntry` with the wire payload.
 //! - `DisposeStatusBarEntryImpl(<Env>, <EntryId>) -> Result<(), Common::Enum>`:
 //!   removes the entry and emits `StatusBarDisposeEntry`.
 //! - Refuses emit failures with `Common::Enum::UserInterfaceInteraction`

@@ -14,8 +14,9 @@
 //! - Nothing at this level: each operation child enforces path security and
 //!   performs the IO.
 //!
-//! Cohesive mechanism: the Reader::Trait and Writer::Trait impls delegate to the
-//! operation modules; splitting the impls would separate one provider surface.
+//! Cohesive mechanism: the Reader::Trait and Writer::Trait impls delegate to
+//! the operation modules; splitting the impls would separate one provider
+//! surface.
 
 use std::path::PathBuf;
 

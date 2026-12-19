@@ -1,15 +1,28 @@
-//! # Mountain::Environment::Utility::EnhanceShellEnvironment
+//! # Mountain::Environment::Utility::EnhanceShellEnvironment: GUI-launch environment repair
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! macOS/Linux GUI-launch environment repair: spawns `$SHELL -ilc env` with an
-//! 800 ms deadline (skipped on a TTY) and merges novel portable-named keys into
-//! `std::env`; `PATH` is always replaced, other existing vars are preserved.
+//! - `Begin() -> Option<Probe>`: spawns `$SHELL -ilc env` (default `/bin/zsh`)
+//!   with an 800 ms deadline anchored at spawn; returns `None` on a TTY launch
+//!   or spawn failure.
+//! - `Probe::Finish(self)`: waits for the shell to exit; on deadline expiry it
+//!   kills the child and returns without merging, otherwise it parses
+//!   `Key=Value` lines and writes novel keys into `std::env`.
+//! - `Fn()`: runs `Begin` then `Finish`.
+//! - `MUST` replace `PATH` unconditionally and preserve every other existing
+//!   environment variable.
+//! - `MUST NOT` accept keys outside `[A-Za-z_][A-Za-z0-9_]*`.
+//! - `MUST NOT` be called after the Tokio runtime exists (`std::env::set_var`
+//!   is unsound with live threads).
+//! - Refuses spawn failure, timeout, non-UTF-8 output or child-wait failure
+//!   with a no-op (mechanism: `Option`/early `return`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Spawn failure, timeout or non-UTF-8 output: best-effort no-op; keys
-//!   outside `[A-Za-z_][A-Za-z0-9_]*`: dropped.
+//! - Does not merge partial output when the deadline expires; it kills the
+//!   child and returns.
+//! - Splits each line on the first `=` and does not unquote values.
+//! - Only probes `$SHELL`, falling back to `/bin/zsh` when unset.
 
 use std::time::Duration;
 
@@ -18,15 +31,16 @@ use std::time::Duration;
 /// init, log-sink open, `.env.Land` probing); [`Probe::Finish`] joins it
 /// with a bounded deadline and merges the result into `std::env`.
 pub struct Probe {
+	/// Spawned interactive shell process.
 	Child:std::process::Child,
 
+	/// Instant after which the probe stops waiting for the shell.
 	Deadline:std::time::Instant,
 }
 
-/// Run `$SHELL -ilc env` and merge novel keys into `std::env`. Existing
-/// values win - never clobber an env var the parent process explicitly
-/// set (especially `PATH` if the user passed one). Caller is expected
-/// to invoke this exactly once during boot, before any child process
+/// Run `$SHELL -ilc env` and merge novel keys into `std::env`. `PATH` is
+/// always replaced; every other existing variable is preserved. Caller is
+/// expected to invoke this exactly once during boot, before any child process
 /// is spawned.
 pub fn Fn() {
 	match Begin() {
@@ -144,6 +158,8 @@ impl Probe {
 	}
 }
 
+/// Returns true when stdin is a terminal, meaning the parent shell already
+/// exported its environment.
 fn IsTty() -> bool {
 	// `IsTerminal` (stable since Rust 1.70) wraps platform isatty
 	// without pulling in libc. Stdin is the right fd to probe -

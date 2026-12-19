@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `RegisterProvider(<Environment>, <SideCar>, <ProviderType>, <Selector>, <Extension>, <Options>) -> Result<u32, Common::Enum>`:
-//!   mints a handle via `GetNextProviderHandle`, inserts the
-//!   `ProviderRegistrationDTO` under `u64::from(handle)` in
-//!   `LanguageProviders`, and returns the handle.
+//! - `RegisterProvider(<Environment>, <SideCar>, <ProviderType>, <Selector>,
+//!   <Extension>, <Options>) -> Result<u32, Common::Enum>`: mints a handle via
+//!   `GetNextProviderHandle`, inserts the `ProviderRegistrationDTO` under
+//!   `u64::from(handle)` in `LanguageProviders`, and returns the handle.
 //! - `UnregisterProvider(<Environment>, <Handle>) -> Result<(), Common::Enum>`:
 //!   removes the registration stored under `<Handle>`.
 //! - `MUST` treat an unknown handle as a no-op: logs a warning and returns

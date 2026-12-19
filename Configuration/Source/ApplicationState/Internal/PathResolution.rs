@@ -2,12 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationDataDirectory>, <IsGlobalScope>, <WorkSpaceIdentifier>) -> PathBuf`: returns `{AppData}/User/globalStorage.json` for global scope and `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json` for workspace scope.
-//! - `MUST` sanitise the workspace identifier to alphanumeric characters, hyphens and underscores, replacing other characters with `_`.
+//! - `Fn(<ApplicationDataDirectory>, <IsGlobalScope>, <WorkSpaceIdentifier>) ->
+//!   PathBuf`: returns `{AppData}/User/globalStorage.json` for global scope and
+//!   `{AppData}/User/workspaceStorage/{sanitized-id}/storage.json` for
+//!   workspace scope.
+//! - `MUST` sanitise the workspace identifier to alphanumeric characters,
+//!   hyphens and underscores, replacing other characters with `_`.
 //!
 //! ## Limits
 //!
-//! - Always returns a path; it does not check that the directory exists or create it.
+//! - Always returns a path; it does not check that the directory exists or
+//!   create it.
 
 use std::path::Path;
 

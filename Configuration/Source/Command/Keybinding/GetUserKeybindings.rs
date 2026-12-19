@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `GetUserKeybindings(<ApplicationHandle>) -> Result<Value, String>`:
-//!   reads `keybindings.json` from the Tauri app config dir and returns
-//!   `{ "keybindings": [...] }`.
-//! - Refuses a missing, non-array or malformed file with an empty list;
-//!   refuses an unresolvable config directory with an `Err` carrying
-//!   `Cannot find app config dir` (mechanism: `match`/`Context`).
+//! - `GetUserKeybindings(<ApplicationHandle>) -> Result<Value, String>`: reads
+//!   `keybindings.json` from the Tauri app config dir and returns `{
+//!   "keybindings": [...] }`.
+//! - Refuses a missing, non-array or malformed file with an empty list; refuses
+//!   an unresolvable config directory with an `Err` carrying `Cannot find app
+//!   config dir` (mechanism: `match`/`Context`).
 //!
 //! ## Limits
 //!

@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `IPCServerRegister(<ApplicationHandle>) ->
-//!   Result<TauriIPCServer, String>`: creates the Tauri IPC server, stores a
-//!   clone in Tauri state via `manage` and returns it.
+//! - `IPCServerRegister(<ApplicationHandle>) -> Result<TauriIPCServer,
+//!   String>`: creates the Tauri IPC server, stores a clone in Tauri state via
+//!   `manage` and returns it.
 //! - `MUST` store the server in Tauri state before returning.
 //! - Never returns `Err`: the `Result` return type is kept for callers
 //!   (mechanism: the body has no `Err` path).
 //!
 //! ## Limits
 //!
-//! - The `manage` result is ignored; replacing an existing managed value is
-//!   not reported.
+//! - The `manage` result is ignored; replacing an existing managed value is not
+//!   reported.
 //! - Routing, status and sync behaviour belongs to `IPC::TauriIPCServer`.
 
 use tauri::Manager;

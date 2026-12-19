@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `RevealChannel(<Env>, <ChannelId>, <PreserveFocus>) -> Result<(), Common::Enum>`:
-//!   sets `IsVisible = true` and emits `OutputReveal` with `preserveFocus`.
+//! - `RevealChannel(<Env>, <ChannelId>, <PreserveFocus>) -> Result<(),
+//!   Common::Enum>`: sets `IsVisible = true` and emits `OutputReveal` with
+//!   `preserveFocus`.
 //! - `CloseChannel(<Env>, <ChannelId>) -> Result<(), Common::Enum>`: sets
 //!   `IsVisible = false` and emits `OutputReveal` with `preserveFocus: true`
 //!   and `visible: false`.

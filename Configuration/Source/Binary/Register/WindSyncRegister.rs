@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `WindSyncRegister(<ApplicationHandle>, <RunTime>) ->
-//!   Result<(), String>`: initialises Wind advanced sync (document sync,
-//!   status tracking, update subscriptions, real-time change propagation) via
+//! - `WindSyncRegister(<ApplicationHandle>, <RunTime>) -> Result<(), String>`:
+//!   initialises Wind advanced sync (document sync, status tracking, update
+//!   subscriptions, real-time change propagation) via
 //!   `InitializeWindAdvancedSync`.
-//! - Refuses an initialisation failure: logged and returned as
-//!   `Err("Failed to initialize Wind advanced sync: <Error>")` (mechanism:
-//!   `Result`/`match`).
+//! - Refuses an initialisation failure: logged and returned as `Err("Failed to
+//!   initialize Wind advanced sync: <Error>")` (mechanism: `Result`/`match`).
 //!
 //! ## Limits
 //!

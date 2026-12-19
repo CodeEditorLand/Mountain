@@ -2,15 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `New(<URI>, <ViewType>, <SideCarIdentifier>, <IsEditable>) -> Result<CustomDocumentStateDTO, String>`: constructs a DTO with `BackupIdentifier` unset and an empty `Edits` map.
-//! - `AddEdit(<EditID>, <EditData>) -> Result<(), String>`: inserts an edit while fewer than 1,000 entries are stored.
-//! - `ClearEdits()` and `GetEditCount() -> usize`: clear and report the edit map.
-//! - `MUST` serialise camelCase fields (`URI` as `uri`, `ViewType`, `SideCarIdentifier`, `IsEditable`, optional `BackupIdentifier`, `Edits`).
-//! - Refuses `ViewType` over 256 bytes, `SideCarIdentifier` over 128 bytes, an empty `URI`, and an edit when `Edits` already holds 1,000 entries (mechanism: `Result` with `String`).
+//! - `New(<URI>, <ViewType>, <SideCarIdentifier>, <IsEditable>) ->
+//!   Result<CustomDocumentStateDTO, String>`: constructs a DTO with
+//!   `BackupIdentifier` unset and an empty `Edits` map.
+//! - `AddEdit(<EditID>, <EditData>) -> Result<(), String>`: inserts an edit
+//!   while fewer than 1,000 entries are stored.
+//! - `ClearEdits()` and `GetEditCount() -> usize`: clear and report the edit
+//!   map.
+//! - `MUST` serialise camelCase fields (`URI` as `uri`, `ViewType`,
+//!   `SideCarIdentifier`, `IsEditable`, optional `BackupIdentifier`, `Edits`).
+//! - Refuses `ViewType` over 256 bytes, `SideCarIdentifier` over 128 bytes, an
+//!   empty `URI`, and an edit when `Edits` already holds 1,000 entries
+//!   (mechanism: `Result` with `String`).
 //!
 //! ## Limits
 //!
-//! - `AddEdit` does not validate the edit payload or key; it only enforces the map entry count.
+//! - `AddEdit` does not validate the edit payload or key; it only enforces the
+//!   map entry count.
 
 use std::collections::HashMap;
 

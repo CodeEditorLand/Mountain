@@ -1,16 +1,29 @@
-//! # Mountain::Environment::TreeViewProvider::StatePersistence
+//! # Mountain::Environment::TreeViewProvider::StatePersistence: tree-view state persistence
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tree-view state persistence: `PersistTreeViewState` returns the view's
-//! `Title`/`Description`/flags/`Message` JSON; `RestoreTreeViewState` applies
-//! persisted `Title`/`Description` under the map guard and emits
-//! `TreeViewRestoreState` only after dropping it (re-entrancy test included).
+//! - `PersistTreeViewState(<Environment>, <ViewIdentifier>) -> Result<Value,
+//!   Common::Enum>`: reads `ActiveTreeViews` and returns `{CanSelectMany,
+//!   Description, HasHandleDrag, HasHandleDrop, Message, Title,
+//!   ViewIdentifier}` JSON.
+//! - `RestoreTreeViewState(<Environment>, <ViewIdentifier>, <StateValue>) ->
+//!   Result<(), Common::Enum>`: applies persisted `Title` and `Description`
+//!   under the map update guard, then emits `TreeViewRestoreState` with
+//!   `{state, viewId}` after dropping the guard.
+//! - `MUST NOT` hold the `ActiveTreeViews` guard across the emit; a listener
+//!   may re-read the map (covered by the re-entrancy test).
+//! - Refuses an unknown view with `Common::Enum::TreeViewProviderNotFound`
+//!   (mechanism: `Option`/`match` on the `read`/`update` result), and an emit
+//!   failure with `Common::Enum::UserInterfaceInteraction` (mechanism:
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown view: `TreeViewProviderNotFound`; emit failures:
-//!   `UserInterfaceInteraction`.
+//! - Restores only `Title` and `Description`; expansion, selection, scroll
+//!   position, column widths, sorting and provider-specific state are neither
+//!   saved nor applied.
+//! - Does not persist `CanSelectMany`, the drag/drop flags or `Message` back on
+//!   restore.
 
 use std::sync::Arc;
 
@@ -25,11 +38,14 @@ use crate::{
 	dev_log,
 };
 
-/// The shared tree-view map owned by `TreeViewState`.
+/// The shared `ActiveTreeViews` map.
 type TreeViewsState = Arc<BBTreeMap<String, TreeViewStateDTO>>;
 
-/// Persists the current state of a tree view.
-/// Saves the expansion, selection, and other state for later restoration.
+/// Persists the current state of a tree view as JSON.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::TreeViewProviderNotFound` when the view is absent.
 pub(super) async fn PersistTreeViewState(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -61,8 +77,13 @@ pub(super) async fn PersistTreeViewState(
 	})
 }
 
-/// Restores a previously persisted tree view state.
-/// Restores expansion, selection, and other state from a JSON representation.
+/// Restores `Title` and `Description` from a persisted state value and emits
+/// `TreeViewRestoreState`.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::TreeViewProviderNotFound` when the view is absent,
+/// and `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn RestoreTreeViewState(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -119,14 +140,7 @@ where
 				None => {},
 			}
 
-			// Restore additional UI state properties from the persisted
-			// StateValue:
-			// - expansion state (which nodes are open)
-			// - scroll position (viewport position)
-			// - column widths (for detail views)
-			// - sorting order
-			// - provider-specific state extensions
-
+			// Only Title and Description are restored; other UI state is not.
 			json!({
 				"state": StateValue,
 				"viewId": ViewIdentifier,
@@ -148,6 +162,8 @@ where
 	}
 }
 
+/// Tests that restoring a view state does not hold the `ActiveTreeViews`
+/// guard across the restore-state emit.
 #[cfg(test)]
 mod Test {
 	use std::{sync::Arc, time::Duration};
@@ -158,10 +174,11 @@ mod Test {
 	use super::{RestoreTreeViewState_With, TreeViewsState};
 	use crate::ApplicationState::DTO::TreeViewStateDTO::TreeViewStateDTO;
 
-	/// A helper that holds the guard across `emit` blocks forever, so the bound
-	/// is what turns the hang into a failure instead of a stuck suite.
+	/// Upper bound on the restore call; a guard held across `emit` would hang
+	/// instead of failing the suite.
 	const Bound:Duration = Duration::from_secs(2);
 
+	/// Builds a tree-view map containing one `explorer` view.
 	fn TreeViews() -> TreeViewsState {
 		let View = TreeViewStateDTO::New(
 			"explorer".to_string(),
@@ -180,10 +197,8 @@ mod Test {
 		Views
 	}
 
-	/// `TreeViewRestoreState` reaches the tree-view provider, which re-reads
-	/// `ActiveTreeViews` to answer. Tauri delivers the event to listeners on
-	/// the emitting thread, so the listener below runs inside `emit`; if the
-	/// helper still holds that guard, both wait forever.
+	/// Asserts `RestoreTreeViewState_With` completes when its emit callback
+	/// re-reads the tree-view map and that the restored fields are stored.
 	#[tokio::test]
 	async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 		let Views = TreeViews();

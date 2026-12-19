@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` serializes and deserializes as a resolution result with
-//!   `domain`, `record_type`, `addresses`, `ttl`, `succeeded` and `error`.
+//! - `Struct` serializes and deserializes as a resolution result with `domain`,
+//!   `record_type`, `addresses`, `ttl`, `succeeded` and `error`.
 //! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
 //!   field names).
 //!

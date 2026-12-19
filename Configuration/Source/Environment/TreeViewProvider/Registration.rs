@@ -1,16 +1,27 @@
-//! # Mountain::Environment::TreeViewProvider::Registration
+//! # Mountain::Environment::TreeViewProvider::Registration: tree-view provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tree-view provider registration and unregistration:
-//! `RegisterTreeDataProvider` deserialises `Options`, inserts a
-//! `TreeViewStateDTO` into `ActiveTreeViews` and emits `TreeViewCreate`;
-//! `UnregisterTreeDataProvider` removes it and emits `TreeViewDispose`.
+//! - `RegisterTreeDataProvider(<Environment>, <ViewIdentifier>, <Options>) ->
+//!   Result<(), Common::Enum>`: deserialises `Options` into
+//!   `Common::TreeView::DTO::Options::Struct`, inserts a `TreeViewStateDTO`
+//!   into `ActiveTreeViews` under `<ViewIdentifier>` with `SideCarIdentifier =
+//!   "cocoon-main"`, and emits `TreeViewCreate` with `{options, viewId}`.
+//! - `UnregisterTreeDataProvider(<Environment>, <ViewIdentifier>) -> Result<(),
+//!   Common::Enum>`: removes the view from `ActiveTreeViews` and emits
+//!   `TreeViewDispose` with `{viewId}`.
+//! - `MUST` overwrite any existing `ActiveTreeViews` entry for the same view.
+//! - Refuses invalid options with `Common::Enum::InvalidArgument {
+//!   ArgumentName: "Options" }` (mechanism: `serde_json::from_value` `Result`),
+//!   and an emit failure with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid options: `InvalidArgument`; emit failures:
-//!   `UserInterfaceInteraction`.
+//! - Does not validate options beyond deserialising `Options::Struct`.
+//! - Hard-codes the sidecar identifier to `cocoon-main`.
+//! - Does not verify that a view exists on unregistration; the removal result
+//!   is ignored and `TreeViewDispose` is emitted regardless.
 
 use Common::{Error::Common, IPC::SkyEvent, TreeView::DTO::Options::Struct};
 use serde_json::json;
@@ -23,6 +34,11 @@ use crate::{
 };
 
 /// Registers a new tree data provider.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::InvalidArgument` for unparseable options and
+/// `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn RegisterTreeDataProvider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -91,6 +107,10 @@ pub(super) async fn RegisterTreeDataProvider(
 }
 
 /// Unregisters a tree data provider.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn UnregisterTreeDataProvider(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

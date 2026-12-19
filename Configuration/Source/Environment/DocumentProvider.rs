@@ -12,8 +12,8 @@
 //!
 //! - Nothing at this level: each child owns its document operation.
 //!
-//! Cohesive mechanism: the Document::Provider::Trait impl delegates to the child
-//! modules; splitting the impl would separate one provider surface.
+//! Cohesive mechanism: the Document::Provider::Trait impl delegates to the
+//! child modules; splitting the impl would separate one provider surface.
 
 use Common::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;

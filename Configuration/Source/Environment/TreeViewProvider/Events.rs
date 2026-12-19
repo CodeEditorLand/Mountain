@@ -1,15 +1,20 @@
-//! # Mountain::Environment::TreeViewProvider::Events
+//! # Mountain::Environment::TreeViewProvider::Events: tree-view interaction events
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tree-view interaction event helpers: `OnTreeNodeExpanded` emits
-//! `TreeViewNodeExpanded` with `{viewId, elementHandle, expanded}` and
-//! `OnTreeSelectionChanged` emits `TreeViewSelectionChanged` with
-//! `{viewId, selectedHandles}`.
+//! - `OnTreeNodeExpanded(<Environment>, <ViewIdentifier>, <ElementHandle>,
+//!   <Expanded>) -> Result<(), Common::Enum>`: logs and emits
+//!   `TreeViewNodeExpanded` with `{elementHandle, expanded, viewId}`.
+//! - `OnTreeSelectionChanged(<Environment>, <ViewIdentifier>,
+//!   <SelectedHandles>) -> Result<(), Common::Enum>`: logs and emits
+//!   `TreeViewSelectionChanged` with `{selectedHandles, viewId}`.
+//! - Refuses an emit failure with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `map_err` on the `emit` `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
+//! - Does not persist expansion or selection state in `TreeViewStateDTO`.
+//! - Does not verify that the view exists before emitting.
 
 use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
@@ -17,8 +22,12 @@ use tauri::Emitter;
 
 use crate::dev_log;
 
-/// Handles tree node expansion/collapse events.
-/// Called when a user expands or collapses a node in the tree view.
+/// Handles tree node expansion/collapse events and emits
+/// `TreeViewNodeExpanded`.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn OnTreeNodeExpanded(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -35,8 +44,6 @@ pub(super) async fn OnTreeNodeExpanded(
 		view_identifier,
 		is_expanded
 	);
-
-	// Persist expansion state in TreeViewStateDTO for state restoration
 
 	// Propagate to frontend
 	env.ApplicationHandle
@@ -55,8 +62,11 @@ pub(super) async fn OnTreeNodeExpanded(
 		})
 }
 
-/// Handles tree selection changes.
-/// Called when the user selects or deselects items in the tree view.
+/// Handles tree selection changes and emits `TreeViewSelectionChanged`.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn OnTreeSelectionChanged(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -70,8 +80,6 @@ pub(super) async fn OnTreeSelectionChanged(
 		view_identifier,
 		selected_handles.len()
 	);
-
-	// Persist selection state in TreeViewStateDTO for state restoration
 
 	// Propagate to frontend
 	env.ApplicationHandle

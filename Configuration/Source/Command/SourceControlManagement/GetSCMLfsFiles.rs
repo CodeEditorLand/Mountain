@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `GetSCMLfsFiles(State, ProviderIdentifier) -> Result<Value, String>`:
-//!   runs `git lfs ls-files -l` via `RunGit` and returns `{ available: true,
-//!   files: [{ downloaded, oid, path }] }`.
+//! - `GetSCMLfsFiles(State, ProviderIdentifier) -> Result<Value, String>`: runs
+//!   `git lfs ls-files -l` via `RunGit` and returns `{ available: true, files:
+//!   [{ downloaded, oid, path }] }`.
 //! - Returns `{ available: false, files: [] }` when stderr reports a missing
 //!   git-lfs (`is not a git command` or contains `git-lfs`).
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and any other non-zero git exit with git's stderr (or `git lfs
-//!   ls-files exited with code <N>` when stderr is empty) (mechanism: `Result`
-//!   and `match`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and any other non-zero git exit with git's stderr (or `git lfs ls-files
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result` and
+//!   `match`).
 //!
 //! ## Limits
 //!

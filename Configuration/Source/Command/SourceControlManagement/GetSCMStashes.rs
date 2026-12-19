@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `GetSCMStashes(State, ProviderIdentifier) -> Result<Value, String>`:
-//!   runs `git stash list --format=%gd%09%gs%09%ci` via `RunGit` and returns
-//!   `{ stashes: [{ date, message, ref }] }`.
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and a non-zero git exit with git's stderr (or `git stash list
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
+//! - `GetSCMStashes(State, ProviderIdentifier) -> Result<Value, String>`: runs
+//!   `git stash list --format=%gd%09%gs%09%ci` via `RunGit` and returns `{
+//!   stashes: [{ date, message, ref }] }`.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and a non-zero git exit with git's stderr (or `git stash list exited with
+//!   code <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

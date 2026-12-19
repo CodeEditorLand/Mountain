@@ -2,13 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare the loader modules: `LoadInitialMementoFromDisk` (best-effort boot load), `LoadMementoWithRecovery` (result-typed load), `AttemptMementoRecovery` (`.json.backup` sibling) and `CreateCorruptedBackup` (timestamped `.json.corrupted.YYYYMMDD_HHMMSS` sibling).
+//! - `MUST` declare the loader modules: `LoadInitialMementoFromDisk`
+//!   (best-effort boot load), `LoadMementoWithRecovery` (result-typed load),
+//!   `AttemptMementoRecovery` (`.json.backup` sibling) and
+//!   `CreateCorruptedBackup` (timestamped `.json.corrupted.YYYYMMDD_HHMMSS`
+//!   sibling).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the child modules own each loader and backup step.
+//! - Nothing at this level: declaration file; the child modules own each loader
+//!   and backup step.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Writes the corrupted payload to a `.json.backup` sibling, logging write
 /// failures.

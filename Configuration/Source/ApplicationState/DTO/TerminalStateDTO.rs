@@ -2,18 +2,27 @@
 //!
 //! ## Contract
 //!
-//! - `Create(<Identifier>, <Name>, <OptionsValue>, <DefaultShellPath>) -> Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs` and `cwd` from the options JSON with validation.
-//! - `IsRunning() -> bool`, `HasInputChannel() -> bool`, `GetWorkingDirectory() -> String`, `ClearHandles()`: report and clear runtime state.
-//! - `PtyMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for resize and drop-to-kill semantics.
-//! - `MUST` skip runtime handles in serde and print them as opaque placeholders in the manual `Debug` impl.
-//! - Refuses a name over 128 bytes, a shell path over 1,024 bytes, more than 100 arguments, and an argument over 4,096 bytes (mechanism: `Result` with `String`).
+//! - `Create(<Identifier>, <Name>, <OptionsValue>, <DefaultShellPath>) ->
+//!   Result<TerminalStateDTO, String>`: parses `shellPath`, `shellArgs` and
+//!   `cwd` from the options JSON with validation.
+//! - `IsRunning() -> bool`, `HasInputChannel() -> bool`, `GetWorkingDirectory()
+//!   -> String`, `ClearHandles()`: report and clear runtime state.
+//! - `PtyMasterHandle`: `Arc<Mutex<Box<dyn MasterPty + Send>>>` kept alive for
+//!   resize and drop-to-kill semantics.
+//! - `MUST` skip runtime handles in serde and print them as opaque placeholders
+//!   in the manual `Debug` impl.
+//! - Refuses a name over 128 bytes, a shell path over 1,024 bytes, more than
+//!   100 arguments, and an argument over 4,096 bytes (mechanism: `Result` with
+//!   `String`).
 //!
 //! ## Limits
 //!
-//! - `Create` does not parse the `env` object; `EnvironmentVariables` starts as `None`.
+//! - `Create` does not parse the `env` object; `EnvironmentVariables` starts as
+//!   `None`.
 //! - `MaxEnvironmentVariables` is declared but not enforced.
 //!
-//! Cohesive mechanism: `PtyMasterHandle` aliases the master handle type stored by `TerminalStateDTO`.
+//! Cohesive mechanism: `PtyMasterHandle` aliases the master handle type stored
+//! by `TerminalStateDTO`.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 

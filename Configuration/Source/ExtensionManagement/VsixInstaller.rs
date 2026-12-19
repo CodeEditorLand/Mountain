@@ -1,18 +1,32 @@
-//! # Mountain::ExtensionManagement::VsixInstaller
+//! # Mountain::ExtensionManagement::VsixInstaller: VSIX archive installation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Unpacks a `.vsix` (ZIP with `extension/` prefix) into the user extension
-//! directory and returns an `InstallOutcome`/`ExtensionDescriptionStateDTO`:
-//! two-pass read (`extension/package.json` first to compute
-//! `<publisher>.<name>-<version>/`), idempotent reinstall, streaming extract
-//! with the prefix stripped, `IsBuiltin=false`; `UninstallExtension`
-//! recursively deletes the directory.
+//! - `InstallVsix(<VsixPath>, <InstallRoot>) -> Result<InstallOutcome,
+//!   InstallError>`: reads `extension/package.json` facts, installs the
+//!   `extension/` payload under `<InstallRoot>/<publisher>.<name>-<version>`,
+//!   reuses a valid existing install (healing executable bits) or wipes an
+//!   unreadable one and re-extracts, sets `IsBuiltin = false`, and returns the
+//!   outcome.
+//! - `UninstallExtension(<InstallDir>) -> Result<(), InstallError>`:
+//!   recursively deletes the install directory; `Ok` when already absent.
+//! - `ReadFullManifest(<VsixPath>) -> Result<Value, InstallError>`: reads and
+//!   parses `extension/package.json` without extracting or resolving NLS.
+//! - `HealExecutableBits(<InstalledAt>)` (Unix): promotes executable bits on
+//!   files matching the bin-segment or executable-magic heuristic, skipping
+//!   `node_modules`; errors are swallowed.
+//! - Refuses a missing source with `InstallError::SourceMissing`, archive,
+//!   manifest or field failures with `ArchiveRead`/`ManifestMissing`/
+//!   `ManifestFieldMissing`, IO failures with `FilesystemIO` (mechanism:
+//!   `Result`/`map_err`), and zip-slip entries with `ArchiveRead`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/invalid manifest, non-ZIP input or IO failures: error strings; an
-//!   existing install is returned as-is without re-extracting.
+//! - Does not verify a VSIX signature or checksum, and does not resolve NLS
+//!   placeholders in the manifest.
+//! - An existing install whose manifest parses is returned as-is without
+//!   comparing VSIX contents.
+//! - `HealExecutableBits` is Unix-only and best-effort.
 
 use std::{
 	fs::{self, File},
@@ -46,10 +60,13 @@ pub struct InstallOutcome {
 
 /// Manifest facts we need before we start writing files.
 struct ManifestFacts {
+	/// Publisher name from the manifest.
 	Publisher:String,
 
+	/// Extension name from the manifest.
 	Name:String,
 
+	/// Version string from the manifest.
 	Version:String,
 }
 
@@ -58,29 +75,41 @@ struct ManifestFacts {
 /// boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum InstallError {
+	/// The VSIX path does not exist.
 	#[error("VSIX path '{0}' does not exist")]
 	SourceMissing(PathBuf),
 
+	/// The archive could not be opened or read.
 	#[error("VSIX archive read failure: {0}")]
 	ArchiveRead(String),
 
+	/// `extension/package.json` is missing or unreadable.
 	#[error("VSIX manifest missing or unreadable: {0}")]
 	ManifestMissing(String),
 
+	/// A required manifest field is missing or empty.
 	#[error("VSIX manifest missing required field '{0}'")]
 	ManifestFieldMissing(&'static str),
 
+	/// Filesystem operation failed during install.
 	#[error("Filesystem error during install: {0}")]
 	FilesystemIO(String),
 }
 
+/// Archive path of the extension manifest.
 const ManifestEntry:&str = "extension/package.json";
 
+/// Archive prefix stripped from extracted payload entries.
 const PayloadPrefix:&str = "extension/";
 
 /// Open `VsixPath` and install its payload under `InstallRoot`. On success the
 /// caller receives the new identifier, install directory, and a DTO ready
 /// for `ScannedExtensionCollection::AddOrUpdate`.
+///
+/// # Errors
+///
+/// Returns `InstallError` for a missing source, archive/manifest failure, a
+/// missing manifest field, a rejected zip-slip entry or a filesystem failure.
 pub fn InstallVsix(
 	VsixPath:&Path,
 
@@ -173,6 +202,10 @@ pub fn InstallVsix(
 }
 
 /// Delete the install directory. Returns `Ok` if the path was already absent.
+///
+/// # Errors
+///
+/// Returns `InstallError::FilesystemIO` when removal fails.
 pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 	if !InstallDir.exists() {
 		dev_log!(
@@ -198,6 +231,7 @@ pub fn UninstallExtension(InstallDir:&Path) -> Result<(), InstallError> {
 
 // --- Internals ----------------------------------------------------------
 
+/// Reads publisher, name and version from the archive manifest.
 fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 	let Manifest = ReadFullManifest(VsixPath)?;
 
@@ -219,6 +253,12 @@ fn ReadManifestFacts(VsixPath:&Path) -> Result<ManifestFacts, InstallError> {
 /// resolution is performed here (the renderer only needs publisher/name/
 /// version/displayName for the preview UI, and NLS keys would require
 /// unpacking `package.nls.json` from the archive too).
+///
+/// # Errors
+///
+/// Returns `InstallError::ArchiveRead` when the archive cannot be opened and
+/// `InstallError::ManifestMissing` when the manifest is absent, unreadable or
+/// not valid JSON.
 pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
 	let Archive = File::open(VsixPath)
 		.map_err(|Error| InstallError::ArchiveRead(Error.to_string()))?;
@@ -240,6 +280,7 @@ pub fn ReadFullManifest(VsixPath:&Path) -> Result<Value, InstallError> {
 		.map_err(|Error| InstallError::ManifestMissing(Error.to_string()))
 }
 
+/// Returns a non-empty string field from a manifest value.
 fn ReadStringField(
 	Manifest:&Value,
 
@@ -253,6 +294,7 @@ fn ReadStringField(
 		.ok_or(InstallError::ManifestFieldMissing(Field))
 }
 
+/// Creates the parent directory of the install path when present.
 fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
 	match InstalledAt.parent() {
 		Some(Parent) => {
@@ -267,6 +309,8 @@ fn CreateParent(InstalledAt:&Path) -> Result<(), InstallError> {
 	Ok(())
 }
 
+/// Extracts the `extension/` subtree of the archive into `InstalledAt`,
+/// rejecting zip-slip entries and promoting executable bits on Unix.
 fn ExtractPayload(
 	VsixPath:&Path,
 
@@ -573,6 +617,8 @@ pub fn HealExecutableBits(InstalledAt:&Path) {
 	}
 }
 
+/// Parses the installed `package.json` into a description DTO, stamping
+/// `ExtensionLocation`, `Identifier` and `IsBuiltin = false`.
 fn BuildDescription(
 	InstalledAt:&Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError> {
@@ -608,8 +654,8 @@ fn BuildDescription(
 
 	Description.IsBuiltin = false;
 
-	// Touch the mutable manifest so later tooling that re-serialises it sees
-	// the same canonical form we parsed from.
+	// The `let _ = &mut ManifestValue` binding is a no-op; it does not
+	// re-serialise anything.
 	let _ = &mut ManifestValue;
 
 	Ok(Description)

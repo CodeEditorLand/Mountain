@@ -2,23 +2,35 @@
 //!
 //! ## Contract
 //!
-//! - `Create(<URI>, <LanguageIdentifier>, <Content>) -> Result<DocumentStateDTO, Common::Enum>`: splits content into lines, detects EOL, and starts at version 1.
-//! - `CreateUnsafe(...) -> DocumentStateDTO`: builds the DTO without validation from trusted fields.
+//! - `Create(<URI>, <LanguageIdentifier>, <Content>) ->
+//!   Result<DocumentStateDTO, Common::Enum>`: splits content into lines,
+//!   detects EOL, and starts at version 1.
+//! - `CreateUnsafe(...) -> DocumentStateDTO`: builds the DTO without validation
+//!   from trusted fields.
 //! - `GetText() -> String`: joins `Lines` with `EOL`.
-//! - `ApplyChanges(<NewVersion>, <ChangesValue>, <IsDirtyAfterChange>) -> Result<ApplyOutcome, Common::Enum>`: applies delta changes or a full-text string when `NewVersion` is newer, updating version and dirty state.
+//! - `ApplyChanges(<NewVersion>, <ChangesValue>, <IsDirtyAfterChange>) ->
+//!   Result<ApplyOutcome, Common::Enum>`: applies delta changes or a full-text
+//!   string when `NewVersion` is newer, updating version and dirty state.
 //! - `ToDTO() -> Result<Value, Common::Enum>`: serialises the DTO to JSON.
 //! - `ApplyOutcome::ShouldNotify() -> bool`: true only for `Applied`.
-//! - `MUST` ignore changes with `NewVersion <= Version` as `Stale` without modifying the document.
-//! - `MUST` cap documents at 1,000,000 lines, lines at 100,000 bytes and language identifiers at 128 bytes.
-//! - Refuses an empty URI, overlong language identifier, over-limit content and a `ChangesValue` that is neither a change array nor a string (mechanism: `Result` with `Common::Enum`).
+//! - `MUST` ignore changes with `NewVersion <= Version` as `Stale` without
+//!   modifying the document.
+//! - `MUST` cap documents at 1,000,000 lines, lines at 100,000 bytes and
+//!   language identifiers at 128 bytes.
+//! - Refuses an empty URI, overlong language identifier, over-limit content and
+//!   a `ChangesValue` that is neither a change array nor a string (mechanism:
+//!   `Result` with `Common::Enum`).
 //!
 //! ## Limits
 //!
-//! - `ApplyDeltaChanges` skips out-of-range or inverted deltas after logging; it does not fail the change.
+//! - `ApplyDeltaChanges` skips out-of-range or inverted deltas after logging;
+//!   it does not fail the change.
 //! - `CreateUnsafe` performs no validation.
 //!
-//! Cohesive mechanism: `ApplyOutcome` is the result type of `DocumentStateDTO::ApplyChanges`.
-//! Implementation detail: `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private helpers used only by `ApplyChanges`.
+//! Cohesive mechanism: `ApplyOutcome` is the result type of
+//! `DocumentStateDTO::ApplyChanges`. Implementation detail:
+//! `ApplyDeltaChanges`, `PositionToOffset` and `CMP_Range_Position` are private
+//! helpers used only by `ApplyChanges`.
 
 use Common::{Error::Common, Utility::URLSerializationHelper};
 use serde::{Deserialize, Serialize};

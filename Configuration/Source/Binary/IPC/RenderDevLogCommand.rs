@@ -6,8 +6,8 @@
 //!   either `Tag`/`Message` or `tag`/`message` casing, coalesces each pair with
 //!   an empty default and writes `[RenderDevLog] <Message>` under the resolved
 //!   tag to Mountain's `dev_log!` sink.
-//! - `MUST NOT` write anything when the resolved tag is empty (mechanism:
-//!   early `return Ok(())`).
+//! - `MUST NOT` write anything when the resolved tag is empty (mechanism: early
+//!   `return Ok(())`).
 //!
 //! ## Limits
 //!

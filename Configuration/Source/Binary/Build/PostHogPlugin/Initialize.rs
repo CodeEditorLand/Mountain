@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: when capture is allowed, builds the PostHog client from the
-//!   baked `APIKey` and `Host`, stores it in `Client::Instance`, logs, and
-//!   emits `land:mountain:session:start` with `pid`, `os` and `arch`.
+//! - `Fn()`: when capture is allowed, builds the PostHog client from the baked
+//!   `APIKey` and `Host`, stores it in `Client::Instance`, logs, and emits
+//!   `land:mountain:session:start` with `pid`, `os` and `arch`.
 //! - Refuses capture when `CaptureAllowed::Fn()` is false (mechanism: early
 //!   `if` return) and invalid client options (mechanism: `let Ok(...) else`
 //!   logs a warning and returns).

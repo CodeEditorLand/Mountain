@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `GetMatchingProvider(<Environment>, <DocumentURI>, <FeatureType>) -> Result<Option<ProviderRegistrationDTO>, Common::Enum>`:
-//!   clones the registered providers, derives the language id from
-//!   `OpenDocuments` (falling back to the URI extension, then `plaintext`),
-//!   and returns the first provider of `<FeatureType>` whose selector accepts
-//!   that language.
+//! - `GetMatchingProvider(<Environment>, <DocumentURI>, <FeatureType>) ->
+//!   Result<Option<ProviderRegistrationDTO>, Common::Enum>`: clones the
+//!   registered providers, derives the language id from `OpenDocuments`
+//!   (falling back to the URI extension, then `plaintext`), and returns the
+//!   first provider of `<FeatureType>` whose selector accepts that language.
 //! - `MUST` accept the selector shapes canonical array, `{ "language": ... }`
 //!   object and plain string, treating `*` as a wildcard (mechanism: `match`
 //!   over the parsed JSON).
@@ -16,8 +16,8 @@
 //! ## Limits
 //!
 //! - No failure path exists in the body: the `Result` is always `Ok`.
-//! - Selector matching reads only the `language` key; other selector fields
-//!   are ignored.
+//! - Selector matching reads only the `language` key; other selector fields are
+//!   ignored.
 //! - Registration order wins; the most specific selector is not preferred.
 
 use Common::{Error::Common, LanguageFeature::DTO::ProviderType};

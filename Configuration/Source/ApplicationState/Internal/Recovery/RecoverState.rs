@@ -9,7 +9,8 @@
 //!
 //! - Nothing at this level: declaration file; the children own each primitive.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Async retry of a recovery operation with exponential backoff.
 pub mod RecoverStateWithBackoff;

@@ -3,13 +3,13 @@
 //! ## What this is
 //!
 //! Process-wide native managed-settings state: the watched policy definitions
-//! (`key -> Kind`, seeded with the upstream `MANAGED_SETTINGS_CONTROL_DEFINITIONS`
-//! and replaced by `updatePolicyDefinitions`), plus `NativeValue`, which reads
-//! one definition from the OS-native policy store - macOS `defaults` for
-//! `com.github.copilot` (user domain, then
-//! `/Library/Managed Preferences/com.github.copilot.plist`), Windows
-//! `HKLM\SOFTWARE\Policies\GitHubCopilot` via `reg query`, and nothing on
-//! Linux where no native MDM store exists.
+//! (`key -> Kind`, seeded with the upstream
+//! `MANAGED_SETTINGS_CONTROL_DEFINITIONS` and replaced by
+//! `updatePolicyDefinitions`), plus `NativeValue`, which reads one definition
+//! from the OS-native policy store - macOS `defaults` for `com.github.copilot`
+//! (user domain, then `/Library/Managed Preferences/com.github.copilot.plist`),
+//! Windows `HKLM\SOFTWARE\Policies\GitHubCopilot` via `reg query`, and nothing
+//! on Linux where no native MDM store exists.
 //!
 //! ## What it refuses
 //!
@@ -18,8 +18,7 @@
 //! - A key outside the watched table: never read; `updatePolicyDefinitions`
 //!   prunes values for keys it no longer watches.
 
-use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 use parking_lot::Mutex;
 use serde_json::{Map, Value};
@@ -156,27 +155,37 @@ fn ParseDefaults(Text:&str, Kind:Kind) -> Option<Value> {
 	}
 
 	match Kind {
-		Kind::Boolean => match Trimmed.trim_matches('"') {
-			"1" | "true" | "TRUE" | "YES" | "yes" => Some(Value::Bool(true)),
+		Kind::Boolean => {
+			match Trimmed.trim_matches('"') {
+				"1" | "true" | "TRUE" | "YES" | "yes" => {
+					Some(Value::Bool(true))
+				},
 
-			"0" | "false" | "FALSE" | "NO" | "no" => Some(Value::Bool(false)),
+				"0" | "false" | "FALSE" | "NO" | "no" => {
+					Some(Value::Bool(false))
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
-		Kind::Number => match Trimmed.parse::<i64>() {
-			Ok(Number) => Some(json!(Number)),
-
-			Err(_) => match Trimmed.parse::<f64>() {
+		Kind::Number => {
+			match Trimmed.parse::<i64>() {
 				Ok(Number) => Some(json!(Number)),
 
-				Err(_) => None,
-			},
+				Err(_) => {
+					match Trimmed.parse::<f64>() {
+						Ok(Number) => Some(json!(Number)),
+
+						Err(_) => None,
+					}
+				},
+			}
 		},
 
-		Kind::String => Some(Value::String(
-			Trimmed.trim_matches('"').to_string(),
-		)),
+		Kind::String => {
+			Some(Value::String(Trimmed.trim_matches('"').to_string()))
+		},
 	}
 }
 
@@ -205,7 +214,8 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 
 		let Parts:Vec<&str> = Line.split_whitespace().collect();
 
-		let Some(Position) = Parts.iter().position(|Part| Part.starts_with("REG_"))
+		let Some(Position) =
+			Parts.iter().position(|Part| Part.starts_with("REG_"))
 		else {
 			continue;
 		};
@@ -216,19 +226,20 @@ pub fn NativeValue(Key:&str, Kind:Kind) -> Option<Value> {
 			("REG_DWORD", _) => {
 				if let Ok(Number) = u64::from_str_radix(
 					Data.trim().trim_start_matches("0x"),
-
 					16,
 				) {
 					return Some(json!(Number));
 				}
 			},
 
-			("REG_SZ", Kind::Boolean) => match Data.trim() {
-				"1" | "true" | "TRUE" => return Some(json!(true)),
+			("REG_SZ", Kind::Boolean) => {
+				match Data.trim() {
+					"1" | "true" | "TRUE" => return Some(json!(true)),
 
-				"0" | "false" | "FALSE" => return Some(json!(false)),
+					"0" | "false" | "FALSE" => return Some(json!(false)),
 
-				_ => {},
+					_ => {},
+				}
 			},
 
 			("REG_SZ", Kind::Number) => {

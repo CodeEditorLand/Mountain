@@ -5,8 +5,8 @@
 //! - `Enqueue(<SideCarIdentifier>, <Method>, <Parameters>) -> usize`: parks the
 //!   `(Method, Parameters)` pair for a sidecar, dropping the oldest entry past
 //!   64 per sidecar, and starts one flusher task per sidecar.
-//! - `MUST` await `Vine::Client::WaitForClientConnection` with a 10 s budget and
-//!   then send every queued notification in order via
+//! - `MUST` await `Vine::Client::WaitForClientConnection` with a 10 s budget
+//!   and then send every queued notification in order via
 //!   `Vine::Client::SendNotification`.
 //! - Refuses queues over 64 entries per sidecar (mechanism: `if` + `pop_front`,
 //!   drop logged) and a sidecar that does not connect within 10 s (mechanism:

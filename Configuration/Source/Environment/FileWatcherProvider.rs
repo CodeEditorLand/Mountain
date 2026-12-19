@@ -4,14 +4,14 @@
 //!
 //! - `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
 //!   watchers feed a single forwarder task that sends `$fileWatcher:event`
-//!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events are
-//!   debounced per `(handle, path, kind)` for 100 ms.
+//!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events
+//!   are debounced per `(handle, path, kind)` for 100 ms.
 //! - `MUST` deduplicate watchers with the same `(root, recursive, pattern)`
 //!   triple, aliasing later handles to the primary watcher.
-//! - `MUST` treat a watch on an absent path as deferred: log and return `Ok(())`
-//!   without a live OS watcher.
-//! - Refuses watcher creation and non-absent watch failures (mechanism: `Result`
-//!   returning `Unknown`); unwatch of an unknown handle is a no-op.
+//! - `MUST` treat a watch on an absent path as deferred: log and return
+//!   `Ok(())` without a live OS watcher.
+//! - Refuses watcher creation and non-absent watch failures (mechanism:
+//!   `Result` returning `Unknown`); unwatch of an unknown handle is a no-op.
 //!
 //! ## Limits
 //!

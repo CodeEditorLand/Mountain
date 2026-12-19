@@ -273,8 +273,8 @@ impl DebugState {
 	}
 
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
-	/// The stored `raw` field is returned by `GetBreakpoints` for round-tripping
-	/// the payload shape VS Code expects.
+	/// The stored `raw` field is returned by `GetBreakpoints` for
+	/// round-tripping the payload shape VS Code expects.
 	pub fn AddBreakpoints(&self, Entries:Vec<BreakpointEntry>) {
 		for Entry in Entries {
 			let _ = self.Breakpoints.insert(Entry.id.clone(), Entry);

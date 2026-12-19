@@ -15,20 +15,21 @@
 //! - `MUST` mutate the state before notifying: the delta comes from
 //!   `SetWorkSpaceFoldersReturnDelta`, so a failed notification never rolls the
 //!   mutation back.
-//! - Refuses an empty delta: no notification, emit or write happens
-//!   (mechanism: `match` on both lists empty).
+//! - Refuses an empty delta: no notification, emit or write happens (mechanism:
+//!   `match` on both lists empty).
 //!
 //! ## Limits
 //!
 //! - Notification, emit and file-write failures are logged and swallowed, not
 //!   propagated.
 //! - `RecentlyOpened.json` keeps at most 50 entries, deduped by URI.
-//! - The update functions drop the delta when no tokio runtime is current;
-//!   only `...AndNotify` logs that case.
+//! - The update functions drop the delta when no tokio runtime is current; only
+//!   `...AndNotify` logs that case.
 //!
 //! Cohesive mechanism: `UpdateWorkSpaceFoldersAndNotify` and
-//! `UpdateWorkSpaceFoldersAndBroadcast` both spawn `DispatchDeltaWorkSpaceFolders`,
-//! with `FolderToWire` and `PersistRecentlyOpened` as private helpers.
+//! `UpdateWorkSpaceFoldersAndBroadcast` both spawn
+//! `DispatchDeltaWorkSpaceFolders`, with `FolderToWire` and
+//! `PersistRecentlyOpened` as private helpers.
 
 use Common::IPC::SkyEvent;
 use serde_json::json;

@@ -2,17 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `New(<IsFocused>, <IsFullScreen>, <ZoomLevel>) -> Result<WindowStateDTO, String>`: constructs window state with a validated zoom level.
-//! - `SetZoomLevel`, `ZoomIn`, `ZoomOut`, `ResetZoom`: change zoom, refusing values outside -20.0..20.0.
+//! - `New(<IsFocused>, <IsFullScreen>, <ZoomLevel>) -> Result<WindowStateDTO,
+//!   String>`: constructs window state with a validated zoom level.
+//! - `SetZoomLevel`, `ZoomIn`, `ZoomOut`, `ResetZoom`: change zoom, refusing
+//!   values outside -20.0..20.0.
 //! - `GetZoomPercent() -> f64`: returns `100.0 + ZoomLevel * 10.0`.
-//! - `MUST` serialise camelCase fields and default a missing `ZoomLevel` to 0.0.
-//! - Refuses a zoom level below -20.0 or above 20.0 (mechanism: `Result` with `String`).
+//! - `MUST` serialise camelCase fields and default a missing `ZoomLevel` to
+//!   0.0.
+//! - Refuses a zoom level below -20.0 or above 20.0 (mechanism: `Result` with
+//!   `String`).
 //!
 //! ## Limits
 //!
-//! - `ZoomIn` and `ZoomOut` are plain addition/subtraction; a negative `Step` reverses the direction.
+//! - `ZoomIn` and `ZoomOut` are plain addition/subtraction; a negative `Step`
+//!   reverses the direction.
 //!
-//! Implementation detail: `DefaultZoomLevel` supplies the serde default for `ZoomLevel`.
+//! Implementation detail: `DefaultZoomLevel` supplies the serde default for
+//! `ZoomLevel`.
 
 use serde::{Deserialize, Serialize};
 

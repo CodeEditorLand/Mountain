@@ -21,8 +21,8 @@
 //! ## Limits
 //!
 //! - Regex capture groups are not extracted.
-//! - Options that fail to deserialise fall back to `TextSearchOptions::default`;
-//!   only the query is required.
+//! - Options that fail to deserialise fall back to
+//!   `TextSearchOptions::default`; only the query is required.
 //! - Invalid include/exclude globs are silently dropped.
 //! - The walk stops once `max_results + offset` files matched in walk order,
 //!   before sorting by resource; a workspace with more matches may drop files

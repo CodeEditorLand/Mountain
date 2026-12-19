@@ -4,11 +4,11 @@
 //!
 //! - `WebviewState`: holds `ActiveWebviews`, a `BBTreeMap<String,
 //!   WebviewStateDTO>` keyed by view id behind `Arc`.
-//! - `GetAll() -> HashMap<String, WebviewStateDTO>` and
-//!   `Get(<Id>) -> Option<WebviewStateDTO>`: clones of the stored panels.
-//! - `AddOrUpdate(<Id>, <Webview>) -> ()`, `Remove(<Id>) -> ()`,
-//!   `Clear() -> ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate
-//!   and report the table.
+//! - `GetAll() -> HashMap<String, WebviewStateDTO>` and `Get(<Id>) ->
+//!   Option<WebviewStateDTO>`: clones of the stored panels.
+//! - `AddOrUpdate(<Id>, <Webview>) -> ()`, `Remove(<Id>) -> ()`, `Clear() ->
+//!   ()`, `Count() -> usize` and `Contains(<Id>) -> bool`: mutate and report
+//!   the table.
 //! - `MarkReady(<Id>) -> bool` and `SetHtml(<Id>, <Html>) -> bool`: apply the
 //!   change to the entry under `<Id>` and report whether it was present.
 //! - `GetHtml(<Id>) -> Option<String>`: the stored HTML for `<Id>`.
@@ -19,8 +19,8 @@
 //!
 //! ## Limits
 //!
-//! - `MarkReady` and `SetHtml` do not create a missing entry; `BBTreeMap::update`
-//!   yields no entry for an unknown id.
+//! - `MarkReady` and `SetHtml` do not create a missing entry;
+//!   `BBTreeMap::update` yields no entry for an unknown id.
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.

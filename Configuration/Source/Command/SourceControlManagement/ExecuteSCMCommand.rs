@@ -7,17 +7,17 @@
 //!   `push`/`git.push`, `pull`/`git.pull`, `fetch`/`git.fetch`,
 //!   `stash`/`git.stash`, `stashPop`/`git.stashPop`/`stash.pop`) and runs it
 //!   via `RunGit` in the `RepositoryCwd` directory.
-//! - `commit` requires a non-empty message from `Arguments` as a JSON string
-//!   or its `message` field and passes it with `-m`; `fetch` passes
-//!   `--all --prune`; `stash` passes `push --include-untracked`; `stashPop`
-//!   passes `stash pop`.
-//! - Returns `{ message, success: true }` on exit code 0, with `message`
-//!   from trimmed stdout or trimmed stderr when stdout is empty.
+//! - `commit` requires a non-empty message from `Arguments` as a JSON string or
+//!   its `message` field and passes it with `-m`; `fetch` passes `--all
+//!   --prune`; `stash` passes `push --include-untracked`; `stashPop` passes
+//!   `stash pop`.
+//! - Returns `{ message, success: true }` on exit code 0, with `message` from
+//!   trimmed stdout or trimmed stderr when stdout is empty.
 //! - Refuses an unknown `CommandName` with an error naming it, a missing or
-//!   empty commit message (`"commit requires a non-empty message"`), a
-//!   missing workspace folder via `RepositoryCwd`, `RunGit` failures, and a
-//!   non-zero exit with git's stderr (or an exit-code message) (mechanism:
-//!   `Result` and `match`).
+//!   empty commit message (`"commit requires a non-empty message"`), a missing
+//!   workspace folder via `RepositoryCwd`, `RunGit` failures, and a non-zero
+//!   exit with git's stderr (or an exit-code message) (mechanism: `Result` and
+//!   `match`).
 //!
 //! ## Limits
 //!

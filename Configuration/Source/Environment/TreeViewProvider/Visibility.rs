@@ -1,14 +1,19 @@
-//! # Mountain::Environment::TreeViewProvider::Visibility
+//! # Mountain::Environment::TreeViewProvider::Visibility: tree-view reveal and refresh
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tree-view visibility and refresh helpers: `RevealTreeItem` emits
-//! `TreeViewReveal` with `{viewId, itemHandle, options}` and
-//! `RefreshTreeView` emits `TreeViewRefresh` with `{viewId, itemsToRefresh}`.
+//! - `RevealTreeItem(<Environment>, <ViewIdentifier>, <ItemHandle>, <Options>)
+//!   -> Result<(), Common::Enum>`: emits `TreeViewReveal` with `{itemHandle,
+//!   options, viewId}`.
+//! - `RefreshTreeView(<Environment>, <ViewIdentifier>, <ItemsToRefresh>) ->
+//!   Result<(), Common::Enum>`: emits `TreeViewRefresh` with `{itemsToRefresh,
+//!   viewId}`.
+//! - Refuses an emit failure with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emission failures: `Common::Enum::UserInterfaceInteraction`.
+//! - Does not mutate `ActiveTreeViews` or verify that the view exists.
 
 use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
@@ -17,6 +22,10 @@ use tauri::Emitter;
 use crate::dev_log;
 
 /// Reveals a specific item in the tree view by notifying the UI.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn RevealTreeItem(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -43,6 +52,10 @@ pub(super) async fn RevealTreeItem(
 }
 
 /// Refreshes the tree view by notifying the UI.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn RefreshTreeView(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

@@ -5,8 +5,7 @@
 //! - `Handle() -> Option<i32>`: prints `Mountain <CARGO_PKG_VERSION>` for
 //!   `-V`/`--version`, prints the usage summary for `-h`/`--help`, and returns
 //!   `Some(0)`; returns `None` when neither flag appears.
-//! - `MUST` not exit the process: the caller decides whether to exit on
-//!   `Some`.
+//! - `MUST` not exit the process: the caller decides whether to exit on `Some`.
 //!
 //! ## Limits
 //!

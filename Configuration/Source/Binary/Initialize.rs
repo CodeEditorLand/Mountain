@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the pre-Tauri startup children: `CLIParse` (workspace folder
-//!   resolution), `CLIQuery` (`--version`/`--help`), `PanicHook`,
-//!   `StateBuild` (`ApplicationState` construction), `PortSelector` (localhost
-//!   TCP port) and `LogLevel` (`RUST_LOG` and build default).
+//!   resolution), `CLIQuery` (`--version`/`--help`), `PanicHook`, `StateBuild`
+//!   (`ApplicationState` construction), `PortSelector` (localhost TCP port) and
+//!   `LogLevel` (`RUST_LOG` and build default).
 //! - `MUST NOT` hold any executable definition in this file.
 //!
 //! ## Limits

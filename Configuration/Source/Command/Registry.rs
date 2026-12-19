@@ -8,8 +8,8 @@
 //! - Includes `Generated/Routes.rs`: `ROUTE_DIGEST`, `ROUTES_BASE`,
 //!   `ROUTES_CommandRelay` and `Routes()` derived from `Store::Route` in
 //!   `Knowledge.redb`.
-//! - `MUST NOT` edit either included file by hand: `Build.rs` regenerates
-//!   them from `Knowledge.redb`.
+//! - `MUST NOT` edit either included file by hand: `Build.rs` regenerates them
+//!   from `Knowledge.redb`.
 //!
 //! ## Limits
 //!

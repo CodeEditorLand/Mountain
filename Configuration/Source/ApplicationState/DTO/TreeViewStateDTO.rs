@@ -2,14 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `New(<ViewIdentifier>, <Provider>, <SideCarIdentifier>, <CanSelectMany>, <HasHandleDrag>, <HasHandleDrop>) -> Result<TreeViewStateDTO, String>`: creates hidden state with empty message, title, description and badge.
-//! - `SetMessage`, `SetTitle`, `SetDescription`, `SetBadge`: set optional text within 1,024, 256, 512 and 2,048 bytes.
-//! - `IsNative() -> bool` and `IsProxy() -> bool`: true when `Provider` or `SideCarIdentifier` is `Some`.
-//! - Refuses an identifier over 128 bytes or a text field over its cap (mechanism: `Result` with `String`).
+//! - `New(<ViewIdentifier>, <Provider>, <SideCarIdentifier>, <CanSelectMany>,
+//!   <HasHandleDrag>, <HasHandleDrop>) -> Result<TreeViewStateDTO, String>`:
+//!   creates hidden state with empty message, title, description and badge.
+//! - `SetMessage`, `SetTitle`, `SetDescription`, `SetBadge`: set optional text
+//!   within 1,024, 256, 512 and 2,048 bytes.
+//! - `IsNative() -> bool` and `IsProxy() -> bool`: true when `Provider` or
+//!   `SideCarIdentifier` is `Some`.
+//! - Refuses an identifier over 128 bytes or a text field over its cap
+//!   (mechanism: `Result` with `String`).
 //!
 //! ## Limits
 //!
-//! - Not serialisable: `Provider` holds `Arc<dyn Trait>`; state is in-memory only.
+//! - Not serialisable: `Provider` holds `Arc<dyn Trait>`; state is in-memory
+//!   only.
 
 use std::sync::Arc;
 

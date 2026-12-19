@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `WindowBuild(<Application>, <LocalhostURL>) -> Result<WebviewWindow<Wry>, Box<dyn Error>>`:
-//!   builds the hidden `main` webview window at the initial URL, installs the
-//!   diagnostic and Cmd+Z/Cmd+Y initialization scripts, applies the macOS
-//!   overlay titlebar or Windows/Linux borderless decoration, and enables
-//!   devtools hooks when `Inspect` or `DebugServer` is set in debug builds.
-//! - `BuildInitialURL(<LocalhostURL>) -> String`: appends `?folder=<path>`
-//!   from `RecentlyOpened.json` when the path resolves to a directory, else
-//!   returns `<LocalhostURL>/index.html`.
+//! - `WindowBuild(<Application>, <LocalhostURL>) -> Result<WebviewWindow<Wry>,
+//!   Box<dyn Error>>`: builds the hidden `main` webview window at the initial
+//!   URL, installs the diagnostic and Cmd+Z/Cmd+Y initialization scripts,
+//!   applies the macOS overlay titlebar or Windows/Linux borderless decoration,
+//!   and enables devtools hooks when `Inspect` or `DebugServer` is set in debug
+//!   builds.
+//! - `BuildInitialURL(<LocalhostURL>) -> String`: appends `?folder=<path>` from
+//!   `RecentlyOpened.json` when the path resolves to a directory, else returns
+//!   `<LocalhostURL>/index.html`.
 //! - Refuses a missing or malformed recent-folder record by falling back to
-//!   plain `index.html` (mechanism: `match`/early return); propagates URL
-//!   parse and window build errors (mechanism: `Result`).
+//!   plain `index.html` (mechanism: `match`/early return); propagates URL parse
+//!   and window build errors (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -32,8 +33,7 @@ use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as Read
 ///
 /// - macOS: overlay title bar with hidden title, decorations enabled, content
 ///   protected around the traffic lights.
-/// - Windows/Linux: `decorations(false)` so the workbench draws its own
-///   chrome.
+/// - Windows/Linux: `decorations(false)` so the workbench draws its own chrome.
 /// - Debug builds: `Inspect` (non-empty, not `0`) enables `devtools(true)`;
 ///   `DebugServer` installs an on-page-load console capture script.
 ///

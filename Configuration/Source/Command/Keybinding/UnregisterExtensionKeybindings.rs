@@ -6,13 +6,13 @@
 //!   <ExtensionIdentifier>) -> Result<Value, String>`: removes every dynamic
 //!   keybinding whose `Source` equals the extension id (as written by
 //!   `RegisterExtensionKeybindings`) and returns `{ success, removed }`.
-//! - Never returns `Err`: an unknown extension removes zero entries
-//!   (mechanism: `RemoveKeybindingsBySource` returns the removed count).
+//! - Never returns `Err`: an unknown extension removes zero entries (mechanism:
+//!   `RemoveKeybindingsBySource` returns the removed count).
 //!
 //! ## Limits
 //!
-//! - Does not distinguish extension-registered entries from other sources
-//!   that happen to share the same source string.
+//! - Does not distinguish extension-registered entries from other sources that
+//!   happen to share the same source string.
 //! - Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 
 use std::sync::Arc;

@@ -19,8 +19,7 @@
 //!   non-200 response or connection/IO failure as unhealthy.
 //! - `RegisterWithOptions` overwrites an existing name without error and only
 //!   logs when TLS is requested without a certificate manager.
-//! - `GetTLSConfig` returns `None` on lock poison or certificate build
-//!   failure.
+//! - `GetTLSConfig` returns `None` on lock poison or certificate build failure.
 
 use std::sync::Arc;
 
@@ -282,8 +281,8 @@ impl ServiceRegistry {
 	/// Performs an HTTP health check against a registered service.
 	///
 	/// Sends a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
-	/// `HealthCheckPath` (default `/health`) and returns `Ok(true)` only when the
-	/// response contains `HTTP/1.1 200` or `HTTP/1.0 200`.
+	/// `HealthCheckPath` (default `/health`) and returns `Ok(true)` only when
+	/// the response contains `HTTP/1.1 200` or `HTTP/1.0 200`.
 	///
 	/// # Errors
 	///

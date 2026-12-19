@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) -> Result<Option<InspectResult::Struct>, Common::Enum>`:
-//!   re-reads extension defaults, user `settings.json` and workspace
-//!   `settings.json` individually, walks dot-notation keys and resolves
-//!   `EffectiveValue` as Workspace -> User -> Default.
+//! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) ->
+//!   Result<Option<InspectResult::Struct>, Common::Enum>`: re-reads extension
+//!   defaults, user `settings.json` and workspace `settings.json` individually,
+//!   walks dot-notation keys and resolves `EffectiveValue` as Workspace -> User
+//!   -> Default.
 //! - `MUST` return `None` when the key is absent from every scope.
 //! - Layer load errors propagate as `Common::Enum` (mechanism: `?`).
 //!

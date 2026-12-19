@@ -5,9 +5,8 @@
 //! - `Fn(<ApplicationHandle>, <AppState>) -> Result<(), String>`: delegates to
 //!   `ExtensionScanner::ScanAndPopulateExtensions::Fn` with the app's extension
 //!   state, logging success or failure.
-//! - Refuses scan/populate failure by returning
-//!   `Err("Failed to scan and populate extensions: ...")` (mechanism: `Result`
-//!   `match`).
+//! - Refuses scan/populate failure by returning `Err("Failed to scan and
+//!   populate extensions: ...")` (mechanism: `Result` `match`).
 //!
 //! ## Limits
 //!

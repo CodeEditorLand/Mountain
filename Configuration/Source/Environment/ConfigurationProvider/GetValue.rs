@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `GetConfigurationValue(<Environment>, <Section>, <Overrides>) -> Result<Value, Common::Enum>`:
-//!   reads the pre-merged `GlobalConfiguration` cache with no disk I/O; `None`
-//!   returns the whole object, `Some("a.b.c")` walks nested keys.
+//! - `GetConfigurationValue(<Environment>, <Section>, <Overrides>) ->
+//!   Result<Value, Common::Enum>`: reads the pre-merged `GlobalConfiguration`
+//!   cache with no disk I/O; `None` returns the whole object, `Some("a.b.c")`
+//!   walks nested keys.
 //! - `MUST` overlay matching `[<language>]` block values when
 //!   `OverrideIdentifier` is set.
 //! - Missing intermediate or leaf keys yield `Value::Null` and log a warning

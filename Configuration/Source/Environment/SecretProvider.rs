@@ -14,8 +14,8 @@
 //! - Refuses keyring read/write failures with `SecretsAccess { Key, Reason }`
 //!   (mechanism: `Result`); a keyring entry that cannot be opened logs a
 //!   warning and returns `Ok(None)` for reads and `Ok(())` for writes/deletes.
-//! - `MUST` use the local keyring even with `AirIntegration`: the Air branch
-//!   is guarded by `IsAirAvailable`, which always returns `false` because Air
+//! - `MUST` use the local keyring even with `AirIntegration`: the Air branch is
+//!   guarded by `IsAirAvailable`, which always returns `false` because Air
 //!   exposes no secret RPCs.
 //!
 //! ## Limits

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RuntimeShutdown(<ApplicationHandle>) -> Result<(), String>`: resolves
-//!   the managed `Arc<ApplicationRunTime>` from Tauri state and awaits
+//! - `RuntimeShutdown(<ApplicationHandle>) -> Result<(), String>`: resolves the
+//!   managed `Arc<ApplicationRunTime>` from Tauri state and awaits
 //!   `RunTime.Shutdown()`, which emits `sky://lifecycle/willShutdown` and runs
 //!   `ShutdownWithRecovery`.
 //! - `MUST` return `Ok(())` once `Shutdown` completes: sub-step errors are

@@ -2,16 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <State>) -> Result<(), Common::Enum>`: tries the pre-baked extension manifest cache, supplements it with a background scan of user-writable paths, and otherwise scans all extension paths into `ScannedExtensions`.
-//! - `ScanExtensionsWithRecovery(<ApplicationHandle>, <State>) -> Result<(), Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
-//! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters after the map is installed.
-//! - `MUST` bump the getInstalled cache generation after the background supplement or live scan updates the extension map.
-//! - Refuses a cache as truth: a miss or unreadable manifest falls through to the live scan (mechanism: `match`).
+//! - `Fn(<ApplicationHandle>, <State>) -> Result<(), Common::Enum>`: tries the
+//!   pre-baked extension manifest cache, supplements it with a background scan
+//!   of user-writable paths, and otherwise scans all extension paths into
+//!   `ScannedExtensions`.
+//! - `ScanExtensionsWithRecovery(<ApplicationHandle>, <State>) -> Result<(),
+//!   Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
+//! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters
+//!   after the map is installed.
+//! - `MUST` bump the getInstalled cache generation after the background
+//!   supplement or live scan updates the extension map.
+//! - Refuses a cache as truth: a miss or unreadable manifest falls through to
+//!   the live scan (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - `Fn` currently never returns `Err`: per-path scan failures are logged and counted, so `ScanExtensionsWithRecovery`'s retry is dormant.
-//! - The cache hit path returns early when there are no user-writable scan paths and does not wait for the background supplement.
+//! - `Fn` currently never returns `Err`: per-path scan failures are logged and
+//!   counted, so `ScanExtensionsWithRecovery`'s retry is dormant.
+//! - The cache hit path returns early when there are no user-writable scan
+//!   paths and does not wait for the background supplement.
 //!
 //! Cohesive mechanism: `ScanExtensionsWithRecovery` wraps `Fn` with one retry.
 

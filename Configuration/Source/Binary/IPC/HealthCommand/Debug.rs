@@ -6,8 +6,8 @@
 //!   when Vine's `cocoon-main` client is connected, or when the debug state
 //!   holds at least one session; false when disconnected and the runtime state
 //!   is absent.
-//! - Refuses fabricated readiness: a disconnected Cocoon with no sessions, or
-//!   a disconnected Cocoon with no runtime state, returns `false` (mechanism:
+//! - Refuses fabricated readiness: a disconnected Cocoon with no sessions, or a
+//!   disconnected Cocoon with no runtime state, returns `false` (mechanism:
 //!   `match`).
 //!
 //! ## Limits

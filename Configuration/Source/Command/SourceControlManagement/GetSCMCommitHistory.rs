@@ -2,22 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `GetSCMCommitHistory(State, MaxCount) -> Result<Value, String>`: runs
-//!   `git log -n<MaxCount> --pretty=format:%H%x09%an%x09%aI%x09%P%x09%s` via
+//! - `GetSCMCommitHistory(State, MaxCount) -> Result<Value, String>`: runs `git
+//!   log -n<MaxCount> --pretty=format:%H%x09%an%x09%aI%x09%P%x09%s` via
 //!   `RunGit` (default `MaxCount` 50) and returns `{ commits, maxCount }` with
 //!   rows `{ author, date, hash, message, parents }`.
-//! - `MUST` split each log line into at most five tab-separated fields so
-//!   tabs inside the subject stay in `message`.
+//! - `MUST` split each log line into at most five tab-separated fields so tabs
+//!   inside the subject stay in `message`.
 //! - Returns an empty `commits` list when git reports `does not have any
 //!   commits yet`.
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and other non-zero git exits with git's stderr (or `git log
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and other non-zero git exits with git's stderr (or `git log exited with
+//!   code <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Detects the empty repository by matching git's `does not have any
-//!   commits yet` stderr text.
+//! - Detects the empty repository by matching git's `does not have any commits
+//!   yet` stderr text.
 //! - Does not paginate beyond `MaxCount` or validate that `MaxCount` is
 //!   non-zero.
 //! - `parents` is split on whitespace; an empty parent field yields an empty

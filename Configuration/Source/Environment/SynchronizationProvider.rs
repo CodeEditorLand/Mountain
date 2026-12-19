@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `PushUserData(<UserData>) -> Result<(), Common::Enum>`: requires a JSON
-//!   object, writes `{ data, updatedAt }` to
-//!   `<FiddeeRoot>/sync/userdata.json`, and stages through `userdata.json.tmp`
-//!   before renaming over the target.
+//!   object, writes `{ data, updatedAt }` to `<FiddeeRoot>/sync/userdata.json`,
+//!   and stages through `userdata.json.tmp` before renaming over the target.
 //! - `PullUserData() -> Result<Value, Common::Enum>`: reads the envelope and
 //!   returns its `data` field; returns `Ok(Value::Null)` when the file does not
 //!   exist.

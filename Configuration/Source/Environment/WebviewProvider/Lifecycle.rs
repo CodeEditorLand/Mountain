@@ -1,17 +1,33 @@
-//! # Mountain::Environment::WebviewProvider::Lifecycle
+//! # Mountain::Environment::WebviewProvider::Lifecycle: webview panel lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Webview panel lifecycle for `MountainEnvironment`: `CreateWebviewPanelImpl`
-//! mints a UUID handle, stores the `WebviewStateDTO`, builds a Tauri window at
-//! the localhost `WebviewHost` URL with an initial-state script, installs the
-//! message listener and emits `WebviewCreated`; dispose closes/removes/emits;
-//! reveal shows, focuses, marks visible and emits.
+//! - `CreateWebviewPanelImpl(<Environment>, <ExtensionData>, <ViewType>,
+//!   <Title>, <ShowOptions>, <PanelOptions>, <ContentOptions>) ->
+//!   Result<String, Common::Enum>`: mints a UUID handle, validates content
+//!   options, stores a `WebviewStateDTO` (`SideCarIdentifier = "cocoon-main"`),
+//!   builds a Tauri window at the localhost `WebviewHost` URL with an
+//!   initial-state script, installs the message listener, emits
+//!   `WebviewCreated` and returns the handle.
+//! - `DisposeWebviewPanelImpl(<Environment>, <Handle>) -> Result<(),
+//!   Common::Enum>`: removes the message listener, closes the window (warning
+//!   on failure), removes `ActiveWebviews` state and emits `WebviewDisposed`.
+//! - `RevealWebviewPanelImpl(<Environment>, <Handle>, <ShowOptions>) ->
+//!   Result<(), Common::Enum>`: shows and focuses the window, sets `IsVisible`,
+//!   emits `WebviewRevealed` and re-emits stored HTML when non-empty.
+//! - Refuses unparseable content options with `Common::Enum::InvalidArgument`
+//!   (mechanism: `serde_json::from_value` `Result`), window create/show/focus
+//!   failure with `UserInterfaceInteraction`, and an emit failure with
+//!   `IPCError` (mechanism: `map_err`); a missing window on dispose or reveal
+//!   is skipped (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable content options: `InvalidArgument`; window/emit failures:
-//!   `UserInterfaceInteraction`/`IPCError`; missing window: skipped.
+//! - Accepts and ignores `ShowOptions` in create and reveal.
+//! - Falls back to `http://localhost:15536/Mountain/WebviewHost`, then to
+//!   `WebviewUrl::App("WebviewHost.html")` if the URL does not parse.
+//! - Dispose does not fail when closing the window fails; it only logs.
+//! - The localhost port fallback is hard-coded.
 
 use Common::{Error::Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
@@ -66,6 +82,8 @@ pub(super) async fn CreateWebviewPanelImpl(
 	Outcome
 }
 
+/// Creates the webview window, stores its state, installs the listener and
+/// emits `WebviewCreated`.
 async fn CreateWebviewPanelInner(
 	env:&MountainEnvironment,
 
@@ -129,7 +147,7 @@ async fn CreateWebviewPanelInner(
 		ViewType:view_type.clone(),
 	};
 
-	// Store the initial state with lifecycle state
+	// Store the initial webview state.
 	{
 		let _ = env
 			.ApplicationState
@@ -226,6 +244,7 @@ pub(super) async fn DisposeWebviewPanelImpl(
 	Outcome
 }
 
+/// Closes the window, drops state and emits `WebviewDisposed`.
 async fn DisposeWebviewPanelInner(
 	env:&MountainEnvironment,
 
@@ -310,6 +329,7 @@ pub(super) async fn RevealWebviewPanelImpl(
 	Outcome
 }
 
+/// Shows and focuses the window, marks it visible and re-serves stored HTML.
 async fn RevealWebviewPanelInner(
 	env:&MountainEnvironment,
 

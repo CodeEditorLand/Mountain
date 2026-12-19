@@ -9,9 +9,9 @@
 //! - `MUST` derive `staged` from a non-space, non-`?` first status column,
 //!   `unstaged` from a non-space second column, and `untracked` from `??`.
 //! - `MUST` name the new path for rename/copy rows (`old -> new`).
-//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
-//!   failures, and a non-zero git exit with git's stderr (or `git status
-//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit` failures,
+//!   and a non-zero git exit with git's stderr (or `git status exited with code
+//!   <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

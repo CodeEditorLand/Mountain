@@ -11,19 +11,19 @@
 //!   window per call and emits `sky://command/execute` with `{ args, id }`.
 //! - `MUST NOT` report success when no relay is composed: `Bootstrap` omits
 //!   relay-dependent routes when `Relay` is `None`, so absence stays absence.
-//! - Refuses a missing `main` webview and an emit failure (mechanism:
-//!   `Result` from `ok_or_else` and `Emitter::emit`).
+//! - Refuses a missing `main` webview and an emit failure (mechanism: `Result`
+//!   from `ok_or_else` and `Emitter::emit`).
 //!
 //! ## Limits
 //!
-//! - Does not hold or cache the main window: it is resolved from the handle
-//!   on each `Execute`.
+//! - Does not hold or cache the main window: it is resolved from the handle on
+//!   each `Execute`.
 //! - Does not guarantee the renderer has installed the `sky://command/execute`
 //!   listener.
 //! - Does not implement any command itself; it only emits to Sky.
 //! - Composition is outside this module: `Binary::Main::AppLifecycle` passes
-//!   `Some(SkyCommandRelay)` under `Capability/CommandRelay`, and a
-//!   composition without a workbench passes `None`.
+//!   `Some(SkyCommandRelay)` under `Capability/CommandRelay`, and a composition
+//!   without a workbench passes `None`.
 //!
 //! Cohesive mechanism: `CommandRelay` and its `SkyCommandRelay` implementation
 //! are one capability and transport pair.

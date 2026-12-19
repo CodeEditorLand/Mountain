@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` declare one module per DTO, each matching the Cocoon wire format in camelCase JSON.
+//! - `MUST` declare one module per DTO, each matching the Cocoon wire format in
+//!   camelCase JSON.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the child modules own each DTO.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Custom document state DTO.
 pub mod CustomDocumentStateDTO;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Registry`: holds the command map, the `AtomicU32` provider-handle
-//!   counter (starts at 1), extension scan paths and enabled proposed APIs.
+//! - `Registry`: holds the command map, the `AtomicU32` provider-handle counter
+//!   (starts at 1), extension scan paths and enabled proposed APIs.
 //! - `GetNextProviderHandle() -> u32`: returns the current counter and
 //!   increments it; logs a warning above `u32::MAX / 2`.
 //! - `RegisterCommand`/`UnregisterCommand`: insert or remove a command by name.
@@ -16,8 +16,8 @@
 //!
 //! - Unregistering an absent command is a no-op; registration overwrites a
 //!   same-named command.
-//! - `SetEnabledProposedAPIs` replaces the whole map by removing every key
-//!   then inserting the new entries.
+//! - `SetEnabledProposedAPIs` replaces the whole map by removing every key then
+//!   inserting the new entries.
 //! - The handle counter is relaxed and wraps at `u32::MAX`.
 
 use std::{

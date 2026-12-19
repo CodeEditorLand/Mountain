@@ -6,8 +6,7 @@
 //!   `RegisterChannel`, `Append`, `Replace`, `Clear`, `Reveal`, `Close` and
 //!   `Dispose` delegate to `ChannelLifecycle`, `ChannelContent` and
 //!   `ChannelVisibility`.
-//! - Errors from the helpers propagate as `Common::Enum` (mechanism:
-//!   `Result`).
+//! - Errors from the helpers propagate as `Common::Enum` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

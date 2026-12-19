@@ -2,15 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Validate() -> Result<(), String>`: checks name, version, publisher and activation-event limits.
-//! - `CreateMinimal(<Identifier>, <Name>, <Version>, <Publisher>) -> Result<ExtensionDescriptionStateDTO, String>`: builds a placeholder with `Engines` `{ "vscode": "*" }` and validates it.
-//! - `MUST` deserialise camelCase package.json fields into PascalCase Rust fields, defaulting missing `Identifier`, `ExtensionLocation` and `IsBuiltin` to zero values.
-//! - `MUST` serialise `Name`, `Version` and `Publisher` even when empty because the renderer reads them unconditionally.
-//! - Refuses a name over 128 bytes, version or publisher over 64 bytes, and more than 100 activation events (mechanism: `Result` with `String`).
+//! - `Validate() -> Result<(), String>`: checks name, version, publisher and
+//!   activation-event limits.
+//! - `CreateMinimal(<Identifier>, <Name>, <Version>, <Publisher>) ->
+//!   Result<ExtensionDescriptionStateDTO, String>`: builds a placeholder with
+//!   `Engines` `{ "vscode": "*" }` and validates it.
+//! - `MUST` deserialise camelCase package.json fields into PascalCase Rust
+//!   fields, defaulting missing `Identifier`, `ExtensionLocation` and
+//!   `IsBuiltin` to zero values.
+//! - `MUST` serialise `Name`, `Version` and `Publisher` even when empty because
+//!   the renderer reads them unconditionally.
+//! - Refuses a name over 128 bytes, version or publisher over 64 bytes, and
+//!   more than 100 activation events (mechanism: `Result` with `String`).
 //!
 //! ## Limits
 //!
-//! - `Validate` does not check identifier shape, URI syntax or contribution contents.
+//! - `Validate` does not check identifier shape, URI syntax or contribution
+//!   contents.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -31,9 +39,9 @@ const MaxActivationEvents:usize = 100;
 /// location information and discovery metadata.
 ///
 /// Stored in `ApplicationState` to provide the extension host with the list of
-/// available extensions and their capabilities. VS Code extensions use camelCase
-/// in package.json; serde renames from PascalCase Rust fields to camelCase JSON
-/// automatically. Fields absent from package.json (`Identifier`,
+/// available extensions and their capabilities. VS Code extensions use
+/// camelCase in package.json; serde renames from PascalCase Rust fields to
+/// camelCase JSON automatically. Fields absent from package.json (`Identifier`,
 /// `ExtensionLocation`, `IsBuiltin`) default to their zero values.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]

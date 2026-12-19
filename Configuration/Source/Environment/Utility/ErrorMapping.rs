@@ -1,15 +1,19 @@
-//! # Mountain::Environment::Utility::ErrorMapping: error utilities
+//! # Mountain::Environment::Utility::ErrorMapping: parking-lot mutex lock helper
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Helpers for converting error types into `Error::Common::Enum`, plus
-//! `WithParkingLotMutex` which locks a `parking_lot::Mutex` and runs a closure
-//! (no poison handling: parking_lot panics on poison instead of returning a
-//! `Result`).
+//! - `WithParkingLotMutex(<Mutex>, <Fn>) -> R`: locks a `parking_lot::Mutex<T>`
+//!   and runs the closure with the guard.
+//! - `MUST NOT` require poison handling: `parking_lot::Mutex::lock` panics on
+//!   poison instead of returning a `Result`.
+//! - Refuses a poisoned mutex with a panic (mechanism:
+//!   `parking_lot::Mutex::lock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure helpers.
+//! - Does not recover from a poisoned mutex and does not convert errors into
+//!   `Error::Common::Enum`; the module name does not describe a mapping
+//!   function present in this file.
 
 use Common::Error::Common;
 
@@ -17,6 +21,10 @@ use crate::dev_log;
 
 /// Helper for `parking_lot::Mutex` which doesn't return a Result from lock()
 /// (it panics on poison instead). Executes a closure with the locked mutex.
+///
+/// # Panics
+///
+/// Panics when the mutex is poisoned.
 pub(crate) fn WithParkingLotMutex<T, F, R>(
 	mutex:&parking_lot::Mutex<T>,
 

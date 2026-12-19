@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `InvokeProvider(application_handle, handler) -> Result<Value, String>`:
-//!   resolves the `LanguageFeature::Registry` provider from the application
-//!   run time, awaits `handler(provider)`, and serialises its `Value` result
-//!   to JSON.
+//!   resolves the `LanguageFeature::Registry` provider from the application run
+//!   time, awaits `handler(provider)`, and serialises its `Value` result to
+//!   JSON.
 //! - `MUST` return provider errors and serialisation errors as strings.
 //!
 //! ## Limits

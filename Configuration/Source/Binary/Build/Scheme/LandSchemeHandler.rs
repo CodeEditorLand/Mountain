@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Request>) -> Response`: parses the `land://` domain/path, answers
-//!   `OPTIONS` with CORS preflight, serves cached static assets, forwards
-//!   other requests to `127.0.0.1:<Port>`, copies important upstream headers,
-//!   adds CORS headers, rewrites non-2xx HTML responses on known asset paths
-//!   to an empty `text/plain` 404, and caches `200` static assets.
+//!   `OPTIONS` with CORS preflight, serves cached static assets, forwards other
+//!   requests to `127.0.0.1:<Port>`, copies important upstream headers, adds
+//!   CORS headers, rewrites non-2xx HTML responses on known asset paths to an
+//!   empty `text/plain` 404, and caches `200` static assets.
 //! - Refuses a malformed URI with `400`, an uninitialised registry or forward
 //!   failure with `503`, an unregistered domain with `404`, and response-build
 //!   failure with `500` (mechanism: `BuildErrorResponse` status responses).

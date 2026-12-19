@@ -12,9 +12,9 @@
 //!   no `(...)` pair.
 //! - Refuses a missing workspace folder or a non-file folder URI with the
 //!   `RepositoryCwd::Fn` error verbatim (mechanism: `?` on `Result`).
-//! - Refuses a non-zero git exit with git's trimmed stderr, or
-//!   `git submodule status exited with code <ExitCode>` when stderr is empty
-//!   (mechanism: `match` on `ExitCode`).
+//! - Refuses a non-zero git exit with git's trimmed stderr, or `git submodule
+//!   status exited with code <ExitCode>` when stderr is empty (mechanism:
+//!   `match` on `ExitCode`).
 //!
 //! ## Limits
 //!

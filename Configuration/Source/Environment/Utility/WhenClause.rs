@@ -1,35 +1,55 @@
-//! # Mountain::Environment::Utility::WhenClause
+//! # Mountain::Environment::Utility::WhenClause: when-clause parsing and evaluation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! VS Code context-key when-clause parser and evaluator: precedence `||` < `&&`
-//! < unary `!`, parentheses, comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`),
-//! regex `=~ /pattern/flags` (`i` only), `in`/`not in`, literals and bare
-//! words; evaluates against a JSON snapshot of context keys; also hosts
-//! key-expression normalisation (modifier aliasing, canonical ordering, chords)
-//! and when-clause specificity scoring for conflict precedence.
+//! - `Parse(<Source>) -> Result<WhenExpression, String>`: parses a when clause
+//!   with precedence `||` < `&&` < unary `!`, parentheses, comparisons (`==`,
+//!   `!=`, `<`, `<=`, `>`, `>=`), regex `=~ /pattern/flags` (`i` only) and
+//!   `in`/`not in`; an empty clause parses as `True`.
+//! - `Evaluate(<Expression>, <Context>) -> bool`: evaluates against a JSON
+//!   context snapshot; missing keys behave as `undefined`.
+//! - `EvaluateClause(<Clause>, <Context>) -> bool`: an absent clause is `true`;
+//!   an unparseable clause is `false`.
+//! - `SpecificityOf(<Expression>) -> u32`: counts leaf terms for conflict
+//!   precedence.
+//! - `NormalizeKeyExpression(<Expression>) -> String`: lowercases, aliases
+//!   modifiers to `ctrl`/`shift`/`alt`/`cmd`, orders them `ctrl shift alt cmd`
+//!   and joins chord strokes with single spaces.
+//! - Refuses a malformed clause with `Err(String)` from `Parse` (mechanism:
+//!   `Result`); unsupported regex flags are ignored (mechanism: tokenizer only
+//!   checks `i`); an invalid regex evaluates to `false` (mechanism: `Option`
+//!   from `regex::Regex::new`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Malformed clauses: parse errors; unknown keys evaluate as `undefined`
-//!   (falsy); unsupported regex flags are ignored.
+//! - Does not support regex flags other than `i`, non-literal operands or
+//!   literal array/object values.
+//! - `==`/`!=` compare string-coerced values; a missing key equals `undefined`,
+//!   `false` or the empty string.
+//! - The compiled-regex cache is unbounded and process-wide; compile failures
+//!   are not cached.
 
 use serde_json::Value;
 
 /// Parsed form of a when clause.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum WhenExpression {
+	/// Constant true.
 	True,
 
+	/// Constant false.
 	False,
 
 	/// Bare context key: truthy test.
 	Defined(String),
 
+	/// Logical negation.
 	Not(Box<WhenExpression>),
 
+	/// Conjunction of sub-expressions.
 	And(Vec<WhenExpression>),
 
+	/// Disjunction of sub-expressions.
 	Or(Vec<WhenExpression>),
 
 	/// `key == literal` (string-coerced comparison).
@@ -48,53 +68,77 @@ pub(crate) enum WhenExpression {
 	In(String, String, bool),
 }
 
+/// Relational comparison operator in a when-clause expression.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum CompareOperator {
+	/// `<`.
 	Less,
 
+	/// `<=`.
 	LessOrEqual,
 
+	/// `>`.
 	Greater,
 
+	/// `>=`.
 	GreaterOrEqual,
 }
 
+/// Lexical token produced by `Tokenize`.
 #[derive(Clone, Debug, PartialEq)]
 enum Token {
+	/// Bare word or context key.
 	Identifier(String),
 
+	/// Quoted string literal.
 	StringLiteral(String),
 
+	/// Regex literal with its case-insensitive flag.
 	Regex(String, bool),
 
+	/// Numeric literal.
 	Number(f64),
 
+	/// `!`.
 	Bang,
 
+	/// `&&`.
 	AndAnd,
 
+	/// `||`.
 	OrOr,
 
+	/// `==`.
 	EqualsEquals,
 
+	/// `!=`.
 	NotEquals,
 
+	/// `=~`.
 	MatchesOperator,
 
+	/// `<`.
 	Less,
 
+	/// `<=`.
 	LessOrEqual,
 
+	/// `>`.
 	Greater,
 
+	/// `>=`.
 	GreaterOrEqual,
 
+	/// `in`.
 	In,
 
+	/// `not`.
 	NotKeyword,
 
+	/// `(`.
 	OpenParen,
 
+	/// `)`.
 	CloseParen,
 }
 
@@ -351,15 +395,20 @@ fn Tokenize(Source:&str) -> Result<Vec<Token>, String> {
 	Ok(Tokens)
 }
 
+/// Recursive-descent parser over a tokenized when clause.
 struct Parser {
+	/// Token stream.
 	Tokens:Vec<Token>,
 
+	/// Index of the next token to consume.
 	Position:usize,
 }
 
 impl Parser {
+	/// Returns the next token without consuming it.
 	fn Peek(&self) -> Option<&Token> { self.Tokens.get(self.Position) }
 
+	/// Consumes and returns the next token, if any.
 	fn Advance(&mut self) -> Option<Token> {
 		let Token = self.Tokens.get(self.Position).cloned();
 
@@ -584,6 +633,7 @@ impl Parser {
 		}
 	}
 
+	/// Parses a numeric comparison operand.
 	fn ParseNumber(&mut self) -> Result<f64, String> {
 		match self.Advance() {
 			Some(Token::Number(Number)) => Ok(Number),
@@ -896,12 +946,15 @@ pub(crate) fn NormalizeKeyExpression(Expression:&str) -> String {
 		.join(" ")
 }
 
+/// Tests the when-clause parser, evaluator, specificity score and key
+/// normalisation.
 #[cfg(test)]
 mod Tests {
 	use serde_json::json;
 
 	use super::*;
 
+	/// Asserts bare keys use JavaScript truthiness and missing keys are false.
 	#[test]
 	fn BareKeyTruthiness() {
 		let Context =
@@ -916,6 +969,7 @@ mod Tests {
 		assert!(!EvaluateClause(Some("missingKey"), &Context));
 	}
 
+	/// Asserts `&&` binds tighter than `||` and `!` negates.
 	#[test]
 	fn BooleanOperatorsAndPrecedence() {
 		let Context = json!({ "a": true, "b": false, "c": true });
@@ -932,6 +986,7 @@ mod Tests {
 		assert!(EvaluateClause(Some("!b"), &Context));
 	}
 
+	/// Asserts string-coerced equality and inequality comparisons.
 	#[test]
 	fn EqualityComparisons() {
 		let Context = json!({ "debugState": "inactive", "groupCount": 2, "resourceLangId": "python" });
@@ -947,6 +1002,8 @@ mod Tests {
 		assert!(!EvaluateClause(Some("resourceLangId == rust"), &Context));
 	}
 
+	/// Asserts numeric `<`, `<=`, `>` and `>=` comparisons, including a
+	/// missing key.
 	#[test]
 	fn NumericComparisons() {
 		let Context = json!({ "groupCount": 3 });
@@ -960,6 +1017,7 @@ mod Tests {
 		assert!(!EvaluateClause(Some("missing > 0"), &Context));
 	}
 
+	/// Asserts `=~` regex matching honours the `i` flag.
 	#[test]
 	fn RegexMatching() {
 		let Context = json!({ "resourceFilename": "Main.RS" });
@@ -975,6 +1033,7 @@ mod Tests {
 		));
 	}
 
+	/// Asserts `in` and `not in` over arrays, maps and strings.
 	#[test]
 	fn ListMembership() {
 		let Context = json!({ "resourceExtname": ".rs", "supportedExtensions": [".rs", ".toml"], "viewMap": { "a": 1 } });
@@ -992,6 +1051,8 @@ mod Tests {
 		assert!(EvaluateClause(Some("a in viewMap"), &Context));
 	}
 
+	/// Asserts absent and blank clauses activate while malformed clauses
+	/// deactivate.
 	#[test]
 	fn InvalidAndEmptyClauses() {
 		let Context = json!({});
@@ -1005,6 +1066,7 @@ mod Tests {
 		assert!(!EvaluateClause(Some("a & b"), &Context));
 	}
 
+	/// Asserts specificity counts leaf terms and is zero for an empty clause.
 	#[test]
 	fn SpecificityScoring() {
 		assert_eq!(
@@ -1017,6 +1079,7 @@ mod Tests {
 		assert_eq!(SpecificityOf(&Parse("").unwrap()), 0);
 	}
 
+	/// Asserts modifier aliases, canonical ordering and chord spacing.
 	#[test]
 	fn KeyNormalisation() {
 		assert_eq!(NormalizeKeyExpression("CMD+Shift+p"), "shift+cmd+p");

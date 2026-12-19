@@ -1,35 +1,35 @@
-//! # Generated::TrackModel: the derived dispatch model
-//!
-//! ## Contract
-//!
-//! - `Order() -> &'static [&'static str]`: domains in dispatch order; the
-//!   first domain whose predicate accepts a method wins.
-//! - `Declining(<Name>) -> Option<bool>`: `Some(true)` only for `Shim`,
-//!   `Some(false)` for the other named domains, `None` for an unknown name
-//!   (mechanism: `match`).
-//! - `Predicate(<Name>) -> Option<crate::Track::Predicate::Enum>`: the
-//!   predicate one domain's `Matches` states; `None` for an unknown name
-//!   (mechanism: `match`).
-//! - `Provider(<MethodName>) -> Option<ProviderType::Enum>`: the provider
-//!   kind one wire registration name selects; `None` for an unknown name
-//!   (mechanism: `match`).
-//! - `Finding`, `Realization`, `Delegate`: the proved disagreements,
-//!   `FileSystem.Stat` realisations and Cocoon delegation surface.
-//! - `MUST NOT` be edited by hand: `Build.rs` regenerates the file from
-//!   `Knowledge.redb` (mechanism: generated output).
-//!
-//! ## Limits
-//!
-//! - A build-time snapshot; it does not prove the current tree still matches
-//!   the model.
-//! - Only as current as the last `Build.rs` run.
-//! - Lookups are `match` arms or linear scans over fixed tables; no ordering
-//!   beyond the listed rows is guaranteed.
-//! - `Delegate` call expressions are recorded text, not invoked or type
-//!   checked by this module.
-//!
-//! Cohesive mechanism: the model functions and tables are one derived
-//! dispatch model; splitting would break the shared derivation.
+// # Generated::TrackModel: the derived dispatch model
+//
+// ## Contract
+//
+// - `Order() -> &'static [&'static str]`: domains in dispatch order; the
+//   first domain whose predicate accepts a method wins.
+// - `Declining(<Name>) -> Option<bool>`: `Some(true)` only for `Shim`,
+//   `Some(false)` for the other named domains, `None` for an unknown name
+//   (mechanism: `match`).
+// - `Predicate(<Name>) -> Option<crate::Track::Predicate::Enum>`: the
+//   predicate one domain's `Matches` states; `None` for an unknown name
+//   (mechanism: `match`).
+// - `Provider(<MethodName>) -> Option<ProviderType::Enum>`: the provider
+//   kind one wire registration name selects; `None` for an unknown name
+//   (mechanism: `match`).
+// - `Finding`, `Realization`, `Delegate`: the proved disagreements,
+//   `FileSystem.Stat` realisations and Cocoon delegation surface.
+// - `MUST NOT` be edited by hand: `Build.rs` regenerates the file from
+//   `Knowledge.redb` (mechanism: generated output).
+//
+// ## Limits
+//
+// - A build-time snapshot; it does not prove the current tree still matches
+//   the model.
+// - Only as current as the last `Build.rs` run.
+// - Lookups are `match` arms or linear scans over fixed tables; no ordering
+//   beyond the listed rows is guaranteed.
+// - `Delegate` call expressions are recorded text, not invoked or type
+//   checked by this module.
+//
+// Cohesive mechanism: the model functions and tables are one derived
+// dispatch model; splitting would break the shared derivation.
 use Common::LanguageFeature::DTO::ProviderType;
 /// The domains in dispatch order: the first whose predicate accepts a
 /// method wins.

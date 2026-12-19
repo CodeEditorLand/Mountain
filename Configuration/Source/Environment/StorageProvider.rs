@@ -2,23 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `GetStorageValue(<IsGlobal>, <Key>) -> Result<Option<Value>, Common::Enum>`:
-//!   reads the in-memory memento map; an empty key returns `Ok(None)` and a key
-//!   over 1024 bytes returns `InvalidArgument`.
-//! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(), Common::Enum>`:
-//!   validates the key (non-empty, at most 1024 bytes) and the encoded value
-//!   (at most 10 MB), updates the map, queues a debounced write, and emits
-//!   `sky://storage/changed` with `{ scope, key, deleted }`.
+//! - `GetStorageValue(<IsGlobal>, <Key>) -> Result<Option<Value>,
+//!   Common::Enum>`: reads the in-memory memento map; an empty key returns
+//!   `Ok(None)` and a key over 1024 bytes returns `InvalidArgument`.
+//! - `UpdateStorageValue(<IsGlobal>, <Key>, <Value>) -> Result<(),
+//!   Common::Enum>`: validates the key (non-empty, at most 1024 bytes) and the
+//!   encoded value (at most 10 MB), updates the map, queues a debounced write,
+//!   and emits `sky://storage/changed` with `{ scope, key, deleted }`.
 //! - `GetAllStorage(<IsGlobal>) -> Result<Value, Common::Enum>` /
 //!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Common::Enum>`: read or
 //!   replace the whole map; `SetAllStorage` queues a debounced write and emits
 //!   `sky://storage/changed` with `key: null, deleted: false`.
-//! - `FlushPendingWrites(<GlobalPath>, <WorkspacePath>, <GlobalData>, <WorkspaceData>)`:
-//!   writes each supplied non-empty map to disk immediately.
+//! - `FlushPendingWrites(<GlobalPath>, <WorkspacePath>, <GlobalData>,
+//!   <WorkspaceData>)`: writes each supplied non-empty map to disk immediately.
 //! - `MUST` persist atomically: write `<path>.tmp`, then rename it over the
 //!   target (mechanism: `SaveStorageToDisk`).
 //! - `MUST` coalesce rapid writes per scope through a 100 ms debouncer whose
-//!   timer snapshots the map when it fires (mechanism: `StorageWriteDebouncer`).
+//!   timer snapshots the map when it fires (mechanism:
+//!   `StorageWriteDebouncer`).
 //! - Refuses invalid keys/values with `InvalidArgument` (mechanism: `Result`);
 //!   persistence and emit failures are logged and never propagated.
 //!

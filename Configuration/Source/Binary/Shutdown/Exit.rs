@@ -4,16 +4,16 @@
 //!
 //! - `Fn(<App>, <Id>, <Code>)`: looks `<Id>` up in the generated terminal
 //!   registry (`Generated/Terminals.rs`, emitted from `Store::Terminal`), logs
-//!   the row and its cleanup order, then exits with `<Code>` via `App.exit`
-//!   and `std::process::exit`.
+//!   the row and its cleanup order, then exits with `<Code>` via `App.exit` and
+//!   `std::process::exit`.
 //! - `MUST` log an unknown `<Id>` as a warning and still exit with `<Code>`
 //!   (mechanism: the `match` arms fall through to the exit calls).
 //! - `MUST` be the exit path for lifecycle shutdown and `nativeHost:exit`.
 //!
 //! ## Limits
 //!
-//! - CLI queries (`--version`, `--help`) exit directly in
-//!   `Binary::Main::Entry` without passing through this funnel.
+//! - CLI queries (`--version`, `--help`) exit directly in `Binary::Main::Entry`
+//!   without passing through this funnel.
 //! - Does not validate `<Code>` or wait for pending work before exiting.
 
 #![allow(non_snake_case)]

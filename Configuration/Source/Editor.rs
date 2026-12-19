@@ -24,9 +24,9 @@ pub mod Model {
 	//!
 	//! ## Contract
 	//!
-	//! - Generated Rust: one struct per selected type, one function per realised
-	//!   member, and an associated `UNSUPPORTED` list naming the members the
-	//!   projection refused.
+	//! - Generated Rust: one struct per selected type, one function per
+	//!   realised member, and an associated `UNSUPPORTED` list naming the
+	//!   members the projection refused.
 	//! - `MUST NOT` hold a handwritten definition: `build.rs` writes
 	//!   `Generated/EditorModel.rs` and this module only `include!`s it.
 	//!

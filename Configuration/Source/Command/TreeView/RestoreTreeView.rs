@@ -7,7 +7,8 @@
 //!   `TreeView::Provider::Trait::RestoreTreeViewState(ViewID, StateValue)` and
 //!   answers `{ "success": true }` on `Ok(())`.
 //! - `MUST` resolve the provider through
-//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn
+//!   TreeView::Provider::Trait>>()`.
 //! - Refuses a provider failure with `"Failed to restore tree view '<ViewID>':
 //!   <Error>"`, logged and returned (mechanism: `match` on the provider
 //!   `Result`).

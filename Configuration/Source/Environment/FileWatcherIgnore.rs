@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Path>) -> bool`: returns `true` when `Path` contains a default
-//!   build/metadata segment (`target`, `Target`, `node_modules`, `.git/objects`,
-//!   `.git/lfs`, `.DS_Store`, `dist`, `.next`, `.turbo`, `.astro`,
-//!   `.parcel-cache`, `.vite`, `.cache`, `coverage`, `__snapshots__`) or a
-//!   colon-separated `WatchIgnore` override segment.
+//!   build/metadata segment (`target`, `Target`, `node_modules`,
+//!   `.git/objects`, `.git/lfs`, `.DS_Store`, `dist`, `.next`, `.turbo`,
+//!   `.astro`, `.parcel-cache`, `.vite`, `.cache`, `coverage`, `__snapshots__`)
+//!   or a colon-separated `WatchIgnore` override segment.
 //! - `MUST` match single segments only at separator boundaries and composite
 //!   needles with separator gating.
-//! - `WatchIgnore=""` disables filtering and returns `false` (mechanism: `match`
-//!   on the env var producing an empty list).
+//! - `WatchIgnore=""` disables filtering and returns `false` (mechanism:
+//!   `match` on the env var producing an empty list).
 //! - `MUST NOT` match `.git/index`, `.git/HEAD` or ordinary user source paths
 //!   under the default segments.
 //!

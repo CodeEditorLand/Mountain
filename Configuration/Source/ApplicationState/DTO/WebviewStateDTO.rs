@@ -2,11 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `New(<Handle>, <ViewType>, <Title>, <ContentOptions>, <PanelOptions>, <SideCarIdentifier>, <ExtensionIdentifier>) -> Result<WebviewStateDTO, String>`: creates an inactive, hidden, not-ready panel with empty `Html`.
-//! - `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHtml`, `MarkReady`: mutate panel state; `UpdateTitle` enforces the title cap.
+//! - `New(<Handle>, <ViewType>, <Title>, <ContentOptions>, <PanelOptions>,
+//!   <SideCarIdentifier>, <ExtensionIdentifier>) -> Result<WebviewStateDTO,
+//!   String>`: creates an inactive, hidden, not-ready panel with empty `Html`.
+//! - `SetFocus`, `SetVisibility`, `UpdateTitle`, `UpdateHtml`, `MarkReady`:
+//!   mutate panel state; `UpdateTitle` enforces the title cap.
 //! - `IsDisplayed() -> bool`: true when the panel is visible or focused.
-//! - `MUST` serialise camelCase fields and keep `Html` for re-serving on reveal.
-//! - Refuses a handle, view type, sidecar or extension identifier over 128 bytes and a title over 256 bytes (mechanism: `Result` with `String`).
+//! - `MUST` serialise camelCase fields and keep `Html` for re-serving on
+//!   reveal.
+//! - Refuses a handle, view type, sidecar or extension identifier over 128
+//!   bytes and a title over 256 bytes (mechanism: `Result` with `String`).
 //!
 //! ## Limits
 //!

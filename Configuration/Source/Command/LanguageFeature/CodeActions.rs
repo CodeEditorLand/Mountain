@@ -13,8 +13,8 @@
 //! ## Limits
 //!
 //! - Does not parse or validate `position` or `context` beyond the `line` and
-//!   `character` checks in `ValidateLanguageFeatureRequest`; both are
-//!   forwarded as raw `Value`.
+//!   `character` checks in `ValidateLanguageFeatureRequest`; both are forwarded
+//!   as raw `Value`.
 //! - Does not create or forward a cancellation token.
 
 use Common::{Error::Common, LanguageFeature::Registry::Trait as _};

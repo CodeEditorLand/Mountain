@@ -3,11 +3,10 @@
 //! ## Contract
 //!
 //! - Declares the command children: `Bootstrap` (native command registration),
-//!   `Registry` (generated command catalogue and routes from
-//!   `Knowledge.redb`), `Composition` (the build seam), `Relay` (UI command
-//!   bridge, compiled only where the composition provides `CommandRelay`),
-//!   `Keybinding`, `LanguageFeature`, `SourceControlManagement` and
-//!   `TreeView`.
+//!   `Registry` (generated command catalogue and routes from `Knowledge.redb`),
+//!   `Composition` (the build seam), `Relay` (UI command bridge, compiled only
+//!   where the composition provides `CommandRelay`), `Keybinding`,
+//!   `LanguageFeature`, `SourceControlManagement` and `TreeView`.
 //! - `MUST NOT` re-export child items: callers use the full path.
 //!
 //! ## Limits

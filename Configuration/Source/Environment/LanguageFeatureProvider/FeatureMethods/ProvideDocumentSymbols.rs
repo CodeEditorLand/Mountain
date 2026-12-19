@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <DocumentURI>) -> Result<Option<Value>, Common::Enum>`:
-//!   finds the matching `DocumentSymbol` provider and invokes `InvokeProvider::Fn`
-//!   with `[handle, tagged URI]`.
+//!   finds the matching `DocumentSymbol` provider and invokes
+//!   `InvokeProvider::Fn` with `[handle, tagged URI]`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` on `Option` and `Value::is_null`).
 //! - Refuses a lookup or forward error as `Err(Common::Enum)` (mechanism: `?`).

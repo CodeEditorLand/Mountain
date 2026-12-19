@@ -1,15 +1,27 @@
-//! # Mountain::Environment::TreeViewProvider::UIState
+//! # Mountain::Environment::TreeViewProvider::UIState: tree-view UI property updates
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tree-view UI property updates: `SetTreeViewMessage`,
-//! `SetTreeViewTitle` (title + description) and `SetTreeViewBadge` update
-//! `ActiveTreeViews` and emit `TreeViewSetMessage`/`TreeViewSetTitle`/
-//! `TreeViewSetBadge`.
+//! - `SetTreeViewMessage(<Environment>, <ViewIdentifier>, <Message>) ->
+//!   Result<(), Common::Enum>`: updates `ActiveTreeViews` `Message` and emits
+//!   `TreeViewSetMessage` with `{message, viewId}`.
+//! - `SetTreeViewTitle(<Environment>, <ViewIdentifier>, <Title>, <Description>)
+//!   -> Result<(), Common::Enum>`: updates `Title` and `Description` and emits
+//!   `TreeViewSetTitle` with `{description, title, viewId}`.
+//! - `SetTreeViewBadge(<Environment>, <ViewIdentifier>, <Badge>) -> Result<(),
+//!   Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when `Some` and
+//!   emits `TreeViewSetBadge` with `{badge, viewId}`.
+//! - Refuses an emit failure with `Common::Enum::UserInterfaceInteraction`
+//!   (mechanism: `map_err`); a `SetBadge` failure is logged and does not fail
+//!   the call (mechanism: `match` on the `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Emit failures: `UserInterfaceInteraction`; badge set errors: logged.
+//! - Does not create a view or report a missing view: `update` on an absent key
+//!   is a no-op and the event still emits.
+//! - Does not clear a stored badge when `Badge` is `None`; only the event is
+//!   emitted.
+//! - Does not return a badge-set failure to the caller.
 
 use Common::{Error::Common, IPC::SkyEvent};
 use serde_json::json;
@@ -18,6 +30,10 @@ use tauri::Emitter;
 use crate::{Environment::Utility, dev_log};
 
 /// Updates the tree view message displayed in the UI.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn SetTreeViewMessage(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -52,6 +68,10 @@ pub(super) async fn SetTreeViewMessage(
 }
 
 /// Updates the tree view's title and description.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(super) async fn SetTreeViewTitle(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -95,6 +115,11 @@ pub(super) async fn SetTreeViewTitle(
 }
 
 /// Sets a badge on the tree view.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::UserInterfaceInteraction` when the emit fails; a
+/// `SetBadge` failure is only logged.
 pub(super) async fn SetTreeViewBadge(
 	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -109,11 +134,11 @@ pub(super) async fn SetTreeViewBadge(
 		badge
 	);
 
-	// Update state (badge field may need to be added to TreeViewStateDTO)
+	// Update the stored badge; a failure is logged, not returned.
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
 		|_, view_state| {
-			// Store badge in ViewState
+			// Store the badge as its JSON string form.
 			match &badge {
 				Some(badge_value) => {
 					let badge_str = badge_value.to_string();

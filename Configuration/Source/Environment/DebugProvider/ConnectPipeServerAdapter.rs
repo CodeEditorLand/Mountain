@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) -> Result<UnboundedSender<Vec<u8>>, Common::Enum>`:
-//!   connects to `{ type: "pipeServer", path }` over a Unix domain socket or
-//!   Windows named pipe, spawns an mpsc-fed writer task and a DAP-frame reader
-//!   that emits `sky://debug/dap-message` per message, and returns the sender.
-//! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism: `Result`)
-//!   and map connect failures to `IPCError`.
+//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) ->
+//!   Result<UnboundedSender<Vec<u8>>, Common::Enum>`: connects to `{ type:
+//!   "pipeServer", path }` over a Unix domain socket or Windows named pipe,
+//!   spawns an mpsc-fed writer task and a DAP-frame reader that emits
+//!   `sky://debug/dap-message` per message, and returns the sender.
+//! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism:
+//!   `Result`) and map connect failures to `IPCError`.
 //!
 //! ## Limits
 //!

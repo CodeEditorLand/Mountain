@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Operation>, <MaxAttempts>, <OperationName>) ->
-//!   Result<T, Common::Enum>`: calls `<Operation>` up to `<MaxAttempts>` times,
-//!   sleeping 100 ms before
-//!   the second attempt and doubling the delay after each retry.
+//! - `Fn(<Operation>, <MaxAttempts>, <OperationName>) -> Result<T,
+//!   Common::Enum>`: calls `<Operation>` up to `<MaxAttempts>` times, sleeping
+//!   100 ms before the second attempt and doubling the delay after each retry.
 //! - Refuses exhausted attempts with the last error verbatim (mechanism:
 //!   `Result`).
 //! - Refuses zero attempts with `Common::Enum::Unknown` naming the operation

@@ -16,8 +16,10 @@
 //! - A dead waiter: a sender whose receiver was dropped is skipped, not
 //!   granted.
 
-use std::collections::{HashMap, VecDeque};
-use std::sync::OnceLock;
+use std::{
+	collections::{HashMap, VecDeque},
+	sync::OnceLock,
+};
 
 use parking_lot::Mutex;
 use tokio::sync::oneshot;
@@ -68,10 +70,13 @@ pub fn GrantNext(State:&mut ExtensionState) {
 }
 
 /// Drop an extension's entry once nothing holds or waits for it.
-pub fn DropState(Entries:&mut HashMap<String, ExtensionState>, ExtensionID:&str) {
-	let Empty = Entries.get(ExtensionID).is_some_and(|State| {
-		State.Held.is_none() && State.Waiters.is_empty()
-	});
+pub fn DropState(
+	Entries:&mut HashMap<String, ExtensionState>,
+	ExtensionID:&str,
+) {
+	let Empty = Entries
+		.get(ExtensionID)
+		.is_some_and(|State| State.Held.is_none() && State.Waiters.is_empty());
 
 	if Empty {
 		Entries.remove(ExtensionID);

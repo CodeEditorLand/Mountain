@@ -1,27 +1,31 @@
-//! # Mountain::ExtensionManagement::Gallery
+//! # Mountain::ExtensionManagement::Gallery: Open VSX gallery client
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Open VSX gallery client behind the extension IPC surface: `Search`
-//! (free-text query to the registry's search endpoint), `Query` (one extension
-//! per identifier), `Download` (VSIX bytes fetched from the registry and
-//! written under the user extension cache) and `ControlManifest` (the
-//! blocked/deprecated manifest shape the workbench reads).
+//! - `Search(<Query>, <Offset>, <Size>) -> Result<Value, String>`: queries the
+//!   Open VSX search endpoint and returns `{galleryExtensions, total}`; a blank
+//!   query returns an empty result without a request.
+//! - `Query(<Ids>) -> Result<Vec<Value>, String>`: fetches one registry entry
+//!   per `publisher.name` identifier, skipping unknown or malformed ids.
+//! - `Download(<Identifier>, <Version>) -> Result<Value, String>`: fetches
+//!   metadata and whole VSIX bytes, writes them under
+//!   `<FiddeeRoot>/cache/extensions/` and returns a `file://` URI component.
+//! - `ControlManifest() -> Value`: returns the empty control-manifest shape.
+//! - `Now_Seconds() -> u64`: seconds since the Unix epoch, `0` on error.
+//! - Refuses an empty query or id with an empty result (mechanism: trim/empty
+//!   checks), and registry, parse, missing-asset or write failures with
+//!   `Err(String)` naming the step (mechanism: `Result`/`map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The extension router answered every gallery call with an empty list and
-//! refused `extensions:download` as offline, so the extension views showed no
-//! marketplace results even though the workbench's gallery manifest names the
-//! registry. One client owns the registry URL, the request and the gallery
-//! extension shape the workbench revives.
+//! - `Query` skips per-id non-success responses or unreadable bodies rather
+//!   than returning an error.
+//! - `Search` drops entries missing `namespace` or `name`.
+//! - `Download` does not verify VSIX contents or checksum, and writes nothing
+//!   only because the whole body is fetched before the write.
 //!
-//! ## What it refuses
-//!
-//! - An empty query or empty identifier: an empty result, never a request.
-//! - A registry error, malformed body, missing extension or failed write: an
-//!   error naming the step; `Download` fetches the whole VSIX before it writes,
-//!   so a failed download never leaves a partial file behind.
+//! Because: the workbench gallery manifest names Open VSX and one client owns
+//! the registry URL and extension shape.
 
 use std::{
 	path::PathBuf,
@@ -160,6 +164,11 @@ fn To_Extension(Entry:&Value) -> Option<Value> {
 ///
 /// An empty query answers an empty result rather than asking the registry
 /// for everything.
+///
+/// # Errors
+///
+/// Returns an error string when the client cannot be built, the request fails,
+/// the status is not successful, or the body is unreadable.
 pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 	if Query.trim().is_empty() {
 		return Ok(json!({ "galleryExtensions": [], "total": 0 }));
@@ -207,6 +216,11 @@ pub async fn Search(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
 
 /// One registry entry per `publisher.name` identifier; an identifier the
 /// registry does not know is skipped, never an error for the whole list.
+///
+/// # Errors
+///
+/// Returns an error string when the client cannot be built or a request fails
+/// to send; per-id non-success responses and unreadable bodies are skipped.
 pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
 	let mut Out:Vec<Value> = Vec::new();
 
@@ -254,10 +268,16 @@ pub async fn Query(Ids:&[String]) -> Result<Vec<Value>, String> {
 }
 
 /// The VSIX bytes for `Identifier` at `Version`, fetched whole and written
-/// under `~/.fcd/cache/extensions/<publisher>.<name>-<version>.vsix`.
+/// under `~/.fcd/cache/extensions/<publisher>.<name>-<resolved version>.vsix`.
 ///
 /// Returns the `file://` URI component the workbench's `extensions:download`
 /// caller revives. A failed fetch writes nothing.
+///
+/// # Errors
+///
+/// Returns an error string for a non-`publisher.name` identifier, client build
+/// or request failure, non-success metadata status, unreadable metadata, a
+/// missing download asset, or a cache directory/write failure.
 pub async fn Download(Identifier:&str, Version:&str) -> Result<Value, String> {
 	let (Publisher, Name) = match Identifier.trim().split_once('.') {
 		Some(Pair) => Pair,

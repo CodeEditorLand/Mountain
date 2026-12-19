@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Registration>, <Arguments>) -> Result<Value, Common::Enum>`:
-//!   builds `$provide{ProviderType}` and forwards `Arguments` to the
-//!   registration's sidecar through `ForwardCancellable`; a non-empty string at
-//!   argument index 3 becomes the renderer request id.
-//! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>, <Cancellations>, <RequestIdentifier>) -> Result<Value, Common::Enum>`:
+//! - `Fn(<Environment>, <Registration>, <Arguments>) -> Result<Value,
+//!   Common::Enum>`: builds `$provide{ProviderType}` and forwards `Arguments`
+//!   to the registration's sidecar through `ForwardCancellable`; a non-empty
+//!   string at argument index 3 becomes the renderer request id.
+//! - `ForwardCancellable(<SideCarIdentifier>, <Method>, <Arguments>,
+//!   <Cancellations>, <RequestIdentifier>) -> Result<Value, Common::Enum>`:
 //!   spawns the cancellable send with a 5 s timeout, registers the cancel
 //!   sender under the request id when present and removes it when the forward
-//!   finishes; dropping the future flips the watch signal through `CancelOnDrop`.
+//!   finishes; dropping the future flips the watch signal through
+//!   `CancelOnDrop`.
 //! - Refuses a cancelled request, a Vine error and a task join error with
 //!   `Common::Enum::IPCError` (mechanism: `match` on the task outcome).
 //!

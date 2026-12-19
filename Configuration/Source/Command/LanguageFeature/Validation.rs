@@ -13,8 +13,8 @@
 //!
 //! - Does not parse the URI or check that the position lies inside the
 //!   document.
-//! - Does not reject extra fields on `position`; a non-object value is
-//!   reported as a missing `line`.
+//! - Does not reject extra fields on `position`; a non-object value is reported
+//!   as a missing `line`.
 
 use serde_json;
 

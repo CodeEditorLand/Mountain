@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the PostHog project token read from the compile-time
-//!   `Authorize` variable.
+//! - `Const`: the PostHog project token read from the compile-time `Authorize`
+//!   variable.
 //! - Refuses a runtime override: the value is fixed by `env!` at compile time
 //!   (mechanism: `env!`).
 //!
@@ -12,5 +12,6 @@
 //! - Does not validate the token or check that it is non-empty.
 //! - No runtime fallback; the build environment must define `Authorize`.
 
-/// PostHog project token from the compile-time `Authorize` environment variable.
+/// PostHog project token from the compile-time `Authorize` environment
+/// variable.
 pub const Const:&str = env!("Authorize");

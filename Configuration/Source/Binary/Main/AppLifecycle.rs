@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `AppLifecycleSetup(<App>, <AppHandle>, <LocalhostUrl>, <Scheduler>, <State>) -> Result<(), Box<dyn Error>>`:
-//!   runs the setup sequence: localhost URL registration, tray, command
-//!   registration, IPC server, main window, menu, debug DevTools/DebugServer,
-//!   CloseRequested intercept, userdata directories, memento hydration,
-//!   environment/runtime creation, status reporter, advanced features, Wind
-//!   sync and async post-setup services.
+//! - `AppLifecycleSetup(<App>, <AppHandle>, <LocalhostUrl>, <Scheduler>,
+//!   <State>) -> Result<(), Box<dyn Error>>`: runs the setup sequence:
+//!   localhost URL registration, tray, command registration, IPC server, main
+//!   window, menu, debug DevTools/DebugServer, CloseRequested intercept,
+//!   userdata directories, memento hydration, environment/runtime creation,
+//!   status reporter, advanced features, Wind sync and async post-setup
+//!   services.
 //! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
 //! - `Disable=true` (env `Disable`, case-insensitive) skips the CloseRequested
 //!   intercept and the Cocoon/Air sidecar spawns; non-critical setup failures

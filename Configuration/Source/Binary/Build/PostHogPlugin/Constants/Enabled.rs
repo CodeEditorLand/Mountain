@@ -13,5 +13,6 @@
 //!   off.
 //! - Independent of `OTLP` (`Emit`).
 
-/// Per-tier PostHog enable flag from the compile-time `Report` environment variable.
+/// Per-tier PostHog enable flag from the compile-time `Report` environment
+/// variable.
 pub const Const:&str = env!("Report");

@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `TraceStep!(<Format>, <Args...>)`: expands to one
-//!   `dev_log!("lifecycle", ...)` call, so checkpoints are emitted on the
-//!   `lifecycle` tag only when the build is debug and `Trace` enables that
-//!   tag.
+//! - `TraceStep!(<Format>, <Args...>)`: expands to one `dev_log!("lifecycle",
+//!   ...)` call, so checkpoints are emitted on the `lifecycle` tag only when
+//!   the build is debug and `Trace` enables that tag.
 //! - Refuses release output: `dev_log!` gates on `cfg!(debug_assertions)` and
 //!   compiles out in release builds (mechanism: macro `cfg!` check).
 //!

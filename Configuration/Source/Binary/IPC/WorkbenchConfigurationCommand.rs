@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `MountainGetWorkbenchConfiguration(AppHandle, State<Arc<ApplicationState>>) -> Result<Value, String>`:
-//!   builds the initial sandbox configuration for Sky via
-//!   `InitializationData::ConstructSandboxConfiguration` and returns it as JSON.
+//! - `MountainGetWorkbenchConfiguration(AppHandle,
+//!   State<Arc<ApplicationState>>) -> Result<Value, String>`: builds the
+//!   initial sandbox configuration for Sky via
+//!   `InitializationData::ConstructSandboxConfiguration` and returns it as
+//!   JSON.
 //! - Refuses construction failures with `Err(String)` after logging the error
 //!   (mechanism: `Result` via `map_err`).
 //!

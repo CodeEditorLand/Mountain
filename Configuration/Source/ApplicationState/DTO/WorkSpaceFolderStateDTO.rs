@@ -2,16 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `New(<URI>, <Name>, <Index>) -> Result<WorkSpaceFolderStateDTO, String>`: validates URI, name and index.
-//! - `UpdateName(<Name>) -> Result<(), String>`: replaces the display name within 256 bytes.
-//! - `GetDisplayName() -> String`: returns `Name`, or the last URI path segment, or `"Untitled"`.
+//! - `New(<URI>, <Name>, <Index>) -> Result<WorkSpaceFolderStateDTO, String>`:
+//!   validates URI, name and index.
+//! - `UpdateName(<Name>) -> Result<(), String>`: replaces the display name
+//!   within 256 bytes.
+//! - `GetDisplayName() -> String`: returns `Name`, or the last URI path
+//!   segment, or `"Untitled"`.
 //! - `IsRoot() -> bool`: true when `Index == 0`.
-//! - `FromPath(<FolderPath>, <Index>) -> Result<WorkSpaceFolderStateDTO, String>`: parses a folder URL, requires a directory-like URI, and derives the name from its last segment.
-//! - Refuses an empty URI, a name over 256 bytes, an index of 100 or more, an invalid URL, and a URI that does not denote a directory (mechanism: `Result` with `String`).
+//! - `FromPath(<FolderPath>, <Index>) -> Result<WorkSpaceFolderStateDTO,
+//!   String>`: parses a folder URL, requires a directory-like URI, and derives
+//!   the name from its last segment.
+//! - Refuses an empty URI, a name over 256 bytes, an index of 100 or more, an
+//!   invalid URL, and a URI that does not denote a directory (mechanism:
+//!   `Result` with `String`).
 //!
 //! ## Limits
 //!
-//! - `GetDisplayName` returns `"Untitled"` when the URI has no last path segment and `Name` is empty.
+//! - `GetDisplayName` returns `"Untitled"` when the URI has no last path
+//!   segment and `Name` is empty.
 //!
 //! Implementation detail: `ExtractFolderName` is used only by `FromPath`.
 

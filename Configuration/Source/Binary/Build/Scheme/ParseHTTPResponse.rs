@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Response>) -> Result<(u16, Vec<u8>, HashMap<String, String>), String>`:
-//!   splits raw HTTP bytes at `\r\n\r\n`, parses the status code, decodes
-//!   headers as UTF-8 with lowercased names and trimmed values, and keeps the
-//!   body as raw bytes.
-//! - Refuses a missing separator, non-UTF-8 headers, a missing status line or
-//!   a non-numeric status code (mechanism: `Result` error strings).
+//! - `Fn(<Response>) -> Result<(u16, Vec<u8>, HashMap<String, String>),
+//!   String>`: splits raw HTTP bytes at `\r\n\r\n`, parses the status code,
+//!   decodes headers as UTF-8 with lowercased names and trimmed values, and
+//!   keeps the body as raw bytes.
+//! - Refuses a missing separator, non-UTF-8 headers, a missing status line or a
+//!   non-numeric status code (mechanism: `Result` error strings).
 //!
 //! ## Limits
 //!

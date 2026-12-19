@@ -2,16 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Create(<Data>) -> MergedConfigurationStateDTO`: wraps the merged JSON value.
-//! - `GetValue(<Section>) -> Value`: reads the dot-separated path, returning the whole value for `None` and `Value::Null` when absent or too deep.
-//! - `SetValue(<Section>, <Value>) -> Result<(), String>`: writes the dot-separated path, creating nested objects as needed.
+//! - `Create(<Data>) -> MergedConfigurationStateDTO`: wraps the merged JSON
+//!   value.
+//! - `GetValue(<Section>) -> Value`: reads the dot-separated path, returning
+//!   the whole value for `None` and `Value::Null` when absent or too deep.
+//! - `SetValue(<Section>, <Value>) -> Result<(), String>`: writes the
+//!   dot-separated path, creating nested objects as needed.
 //! - `GetBool`/`GetNumber`/`GetString`: typed reads with a default fallback.
-//! - Refuses a path with more than 50 dots in `GetValue` (returns `Null`) and `SetValue` (returns `Err`) (mechanism: `match` / `Result`).
+//! - Refuses a path with more than 50 dots in `GetValue` (returns `Null`) and
+//!   `SetValue` (returns `Err`) (mechanism: `match` / `Result`).
 //!
 //! ## Limits
 //!
-//! - Depth is the number of dots, not segments: a 50-dot path (51 segments) is allowed.
-//! - `SetValue` does not reject an empty `Section`: splitting `""` yields one empty key and replaces the root value.
+//! - Depth is the number of dots, not segments: a 50-dot path (51 segments) is
+//!   allowed.
+//! - `SetValue` does not reject an empty `Section`: splitting `""` yields one
+//!   empty key and replaces the root value.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

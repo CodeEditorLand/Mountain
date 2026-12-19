@@ -1,17 +1,32 @@
 //! # Mountain::FileSystem: workspace file explorer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Native read-only tree-view provider for the file explorer: `GetChildren`
-//! returns workspace-folder roots (handle `None`) or the directory a file-URI
-//! handle points to via `ReadDirectory`, and `GetTreeItem` builds one
-//! VS Code-shaped item (collapsible directory or `vscode.open` file command);
-//! push methods are no-ops.
+//! - `Struct` (native read-only tree-view provider) implements
+//!   `Environment::Trait` and `TreeView::Provider::Trait`.
+//! - `GetChildren(<ViewIdentifier>, <ElementHandle>) -> Result<Vec<Value>,
+//!   Common::Enum>`: with `None` returns workspace-folder roots as directory
+//!   items; with `Some(handle)` parses a file URI and reads that directory via
+//!   `ReadDirectory`.
+//! - `GetTreeItem(<ViewIdentifier>, <ElementHandle>) -> Result<Value,
+//!   Common::Enum>`: builds one VS Code-shaped item; a directory is
+//!   collapsible, a file carries a `vscode.open` command.
+//! - Push methods (`RegisterTreeDataProvider`, `UnregisterTreeDataProvider`,
+//!   `RevealTreeItem`, `RefreshTreeView`, `SetTreeViewMessage`,
+//!   `SetTreeViewTitle`, `SetTreeViewBadge`, `OnTreeNodeExpanded`,
+//!   `OnTreeSelectionChanged`, `RestoreTreeViewState`) are no-ops returning
+//!   `Ok(())`; `PersistTreeViewState` returns `{"supported": false}`.
+//! - Refuses a handle that is not a valid URI or not a file path with
+//!   `Common::Enum::InvalidArgument` (mechanism: `map_err` on
+//!   `Url::parse`/`to_file_path`); `ReadDirectory` errors propagate.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A handle that is not a valid URI or not a file path: `InvalidArgument`;
-//!   `PersistTreeViewState`: `{supported: false}`.
+//! - Read-only: push methods have no side effects.
+//! - `GetTreeItem` decides directory status from a trailing `/` or filesystem
+//!   `is_dir()`, not from a stored DTO.
+//! - Items are built directly from `ReadDirectory` entries; no state is
+//!   persisted.
 
 use std::sync::Arc;
 
@@ -34,17 +49,19 @@ use crate::{
 };
 
 #[derive(Clone)]
-/// DTO for the enclosing request/response.
+/// Native read-only tree-view provider for the workspace file explorer.
 pub struct Struct {
+	/// Tauri app handle used to reach the application runtime.
 	AppicationHandle:AppHandle,
 }
 
 impl Environment::Trait for Struct {}
 
 impl Struct {
-	/// new.
+	/// Creates the provider around the Tauri app handle.
 	pub fn New(AppicationHandle:AppHandle) -> Self { Self { AppicationHandle } }
 
+	/// Builds one VS Code-shaped tree item for a file or directory.
 	fn CreateTreeItemDTO(
 		&self,
 
@@ -77,6 +94,7 @@ impl Struct {
 impl TreeView::Provider::Trait for Struct {
 	// Push methods - no-ops for native providers.
 
+	/// No-op: native providers have no registration step.
 	async fn RegisterTreeDataProvider(
 		&self,
 
@@ -87,6 +105,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// No-op: native providers have no unregistration step.
 	async fn UnregisterTreeDataProvider(
 		&self,
 
@@ -95,6 +114,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// No-op: reveal is driven by the workbench, not the native provider.
 	async fn RevealTreeItem(
 		&self,
 
@@ -107,6 +127,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// No-op: refresh is driven by the workbench, not the native provider.
 	async fn RefreshTreeView(
 		&self,
 
@@ -117,6 +138,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// No-op: message display is driven by the workbench.
 	async fn SetTreeViewMessage(
 		&self,
 
@@ -127,6 +149,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// No-op: title/description display is driven by the workbench.
 	async fn SetTreeViewTitle(
 		&self,
 
@@ -139,6 +162,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// No-op: badges are driven by the workbench.
 	async fn SetTreeViewBadge(
 		&self,
 
@@ -149,6 +173,8 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// Logs the event and returns `Ok(())`; the native provider keeps no
+	/// expansion state.
 	async fn OnTreeNodeExpanded(
 		&self,
 
@@ -166,6 +192,8 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// Logs the event and returns `Ok(())`; the native provider keeps no
+	/// selection state.
 	async fn OnTreeSelectionChanged(
 		&self,
 
@@ -181,6 +209,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(())
 	}
 
+	/// Returns `{"supported": false}`; the native provider persists no state.
 	async fn PersistTreeViewState(
 		&self,
 
@@ -189,6 +218,7 @@ impl TreeView::Provider::Trait for Struct {
 		Ok(json!({ "supported": false }))
 	}
 
+	/// No-op: the native provider restores no state.
 	async fn RestoreTreeViewState(
 		&self,
 
@@ -201,6 +231,13 @@ impl TreeView::Provider::Trait for Struct {
 
 	// Pull methods.
 
+	/// Returns workspace-folder roots when `ElementHandle` is `None`, or the
+	/// directory entries for a file-URI handle.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::InvalidArgument` when the handle is not a valid
+	/// URI or not a file path; `ReadDirectory` errors propagate.
 	async fn GetChildren(
 		&self,
 
@@ -266,6 +303,12 @@ impl TreeView::Provider::Trait for Struct {
 			.collect())
 	}
 
+	/// Builds one tree item for the URI in `ElementHandle`.
+	///
+	/// # Errors
+	///
+	/// Returns `Common::Enum::InvalidArgument` when `ElementHandle` is not a
+	/// valid URI.
 	async fn GetTreeItem(
 		&self,
 

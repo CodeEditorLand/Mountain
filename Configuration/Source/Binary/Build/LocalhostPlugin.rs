@@ -7,8 +7,8 @@
 //!   headers and a `Content-Type` override for known asset extensions.
 //! - `MUST` add `Access-Control-Allow-Origin: *`,
 //!   `Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD` and
-//!   `Access-Control-Allow-Headers: Content-Type, Authorization, Origin, Accept`
-//!   to every request.
+//!   `Access-Control-Allow-Headers: Content-Type, Authorization, Origin,
+//!   Accept` to every request.
 //! - Refuses unknown extensions by returning `None` from `MimeFromURL`, so the
 //!   plugin's own MIME fallback applies (mechanism: `match`).
 //!
@@ -240,9 +240,9 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 			// `Request` exposes only `url()`, no `body()`. The OTLP proxy
 			// and status override therefore stay disabled; to restore them,
 			// patch the vendored plugin
-			// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost/src/lib.rs`)
-			// with `Response::set_handled(bool)`, `Response::set_status(u16)`
-			// and `Request::body() -> &[u8]`.
+			// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost/
+			// src/lib.rs`) with `Response::set_handled(bool)`,
+			// `Response::set_status(u16)` and `Request::body() -> &[u8]`.
 
 			// Pre-set the correct `Content-Type` for known asset extensions.
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`

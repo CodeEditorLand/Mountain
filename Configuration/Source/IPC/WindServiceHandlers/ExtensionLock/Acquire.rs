@@ -85,16 +85,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		let (Sender, Receiver) = oneshot::channel();
 
-		State.Waiters.push_back(Waiter { RequestID: RequestID.clone(), Sender });
+		State.Waiters.push_back(Waiter { RequestID:RequestID.clone(), Sender });
 
 		Receiver
 	};
 
-	let mut Pending = Guard {
-		ExtensionID,
-		RequestID,
-		Armed:true,
-	};
+	let mut Pending = Guard { ExtensionID, RequestID, Armed:true };
 
 	match Receiver.await {
 		Ok(()) => {
@@ -115,8 +111,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 mod Test {
 	use serde_json::json;
 
-	use super::super::Release;
-	use super::*;
+	use super::{super::Release, *};
 
 	/// A second acquire for the same extension waits until the holder releases.
 	#[tokio::test]
@@ -145,7 +140,8 @@ mod Test {
 		let _ = Release::Fn(vec![json!("req-b")]).await;
 	}
 
-	/// A dropped waiter never holds the lock and does not block a later request.
+	/// A dropped waiter never holds the lock and does not block a later
+	/// request.
 	#[tokio::test]
 	async fn cancelled_waiter_releases_its_place() {
 		use std::future::Future;

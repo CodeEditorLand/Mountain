@@ -1,28 +1,28 @@
-//! # Editor::Model: the generated editor position projection
-//!
-//! ## Contract
-//!
-//! - `Position`: a line/column pair (`line_number`, `column`), both `u32`.
-//! - `with(<Line>, <Column>) -> Position`: returns the receiver unchanged
-//!   when both values match, otherwise a new `Position` with the given
-//!   values.
-//! - `delta(<LineDelta>, <ColumnDelta>) -> Position`: adds the deltas with
-//!   saturating addition and clamps each coordinate to at least 1.
-//! - `equals`, `is_before`, `is_before_or_equal`, `compare`: compare
-//!   positions by line and column (equality and ordering).
-//! - `MUST NOT` be edited by hand: `build.rs` writes this file from the
-//!   editor plan (mechanism: generated output).
-//!
-//! ## Limits
-//!
-//! - `to_json` returns a `Position`, not serialized JSON.
-//! - `compare` casts `u32` coordinates to `i32`, so coordinates above
-//!   `i32::MAX` wrap.
-//! - Coordinates are not validated as nonzero; `with` accepts any `u32`.
-//! - `UNSUPPORTED` names only the refused member (`is_iposition`).
-//!
-//! Cohesive mechanism: `Position` and its free helper functions are one
-//! generated projection of the editor position type.
+// # Editor::Model: the generated editor position projection
+//
+// ## Contract
+//
+// - `Position`: a line/column pair (`line_number`, `column`), both `u32`.
+// - `with(<Line>, <Column>) -> Position`: returns the receiver unchanged
+//   when both values match, otherwise a new `Position` with the given
+//   values.
+// - `delta(<LineDelta>, <ColumnDelta>) -> Position`: adds the deltas with
+//   saturating addition and clamps each coordinate to at least 1.
+// - `equals`, `is_before`, `is_before_or_equal`, `compare`: compare
+//   positions by line and column (equality and ordering).
+// - `MUST NOT` be edited by hand: `build.rs` writes this file from the
+//   editor plan (mechanism: generated output).
+//
+// ## Limits
+//
+// - `to_json` returns a `Position`, not serialized JSON.
+// - `compare` casts `u32` coordinates to `i32`, so coordinates above
+//   `i32::MAX` wrap.
+// - Coordinates are not validated as nonzero; `with` accepts any `u32`.
+// - `UNSUPPORTED` names only the refused member (`is_iposition`).
+//
+// Cohesive mechanism: `Position` and its free helper functions are one
+// generated projection of the editor position type.
 
 /// A line and column in an editor document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

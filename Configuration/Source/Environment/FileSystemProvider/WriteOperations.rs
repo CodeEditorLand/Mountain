@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `WriteFileImpl(<Environment>, <Path>, <Content>, <Create>, <Overwrite>) -> Result<(), Common::Enum>`:
-//!   validates size (1 GB cap), enforces create/overwrite semantics, creates
-//!   missing parent directories and writes bytes directly.
+//! - `WriteFileImpl(<Environment>, <Path>, <Content>, <Create>, <Overwrite>) ->
+//!   Result<(), Common::Enum>`: validates size (1 GB cap), enforces
+//!   create/overwrite semantics, creates missing parent directories and writes
+//!   bytes directly.
 //! - `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash`
 //!   ignored), `RenameImpl`, `CopyImpl` (iterative directory copy, self-copy
 //!   refused) and `CreateFileImpl` perform their named operations.
@@ -12,9 +13,9 @@
 //! - Refuses disallowed paths (mechanism: `Result` from path security), content
 //!   over 1 GB and a file parent for a directory (mechanism: `Result` returning
 //!   `InvalidArgument`), an existing target without `overwrite` (mechanism:
-//!   `Result` returning `FileSystemFileExists`) and a missing source (mechanism:
-//!   `Result` returning `FileSystemNotFound`); deleting a missing path returns
-//!   `Ok(())`.
+//!   `Result` returning `FileSystemFileExists`) and a missing source
+//!   (mechanism: `Result` returning `FileSystemNotFound`); deleting a missing
+//!   path returns `Ok(())`.
 //!
 //! ## Limits
 //!

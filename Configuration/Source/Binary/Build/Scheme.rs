@@ -6,9 +6,9 @@
 //!   `land://` URI into domain and path.
 //! - `LandSchemeHandler(<Request>) -> Response`: routes `land://` requests to
 //!   the registered local service through `LandSchemeHandler::Fn`.
-//! - `VSCodeFileSchemeHandler(<AppHandle>, <Request>) -> Response`: resolves
-//!   `vscode-file://` requests via `VSCodeFileSchemeHandlerInner::Fn`,
-//!   catching panics as 500 responses.
+//! - `VSCodeFileSchemeHandler(<AppHandle>, <Request>) -> Response`: resolves `vscode-file://`
+//!   requests via `VSCodeFileSchemeHandlerInner::Fn`, catching panics as 500
+//!   responses.
 //! - `VSCodeWebviewSchemeHandler(<AppHandle>, <Request>) -> Response`: resolves
 //!   `vscode-webview://` requests via `VSCodeWebviewSchemeHandlerInner::Fn`,
 //!   catching panics as 500 responses.

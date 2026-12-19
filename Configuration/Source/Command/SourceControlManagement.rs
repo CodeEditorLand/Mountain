@@ -7,10 +7,10 @@
 //!   `GetAllSourceControlManagementState`, `GetSCMBranches`, `GetSCMBlame`,
 //!   `GetSCMChangedFiles`, `GetSCMCommitHistory`, `GetSCMConflicts`,
 //!   `GetSCMLfsFiles`, `GetSCMRepositoryStatus`, `GetSCMResourceChanges`,
-//!   `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`, `StageSCMResource`)
-//!   and the `RepositoryCwd` helper.
-//! - `MUST` resolve subprocess working directories through `RepositoryCwd`
-//!   and surface git's stderr verbatim on non-zero exit (falling back to an
+//!   `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`, `StageSCMResource`) and
+//!   the `RepositoryCwd` helper.
+//! - `MUST` resolve subprocess working directories through `RepositoryCwd` and
+//!   surface git's stderr verbatim on non-zero exit (falling back to an
 //!   exit-code message when stderr is empty).
 //! - Errors propagate as `Result<Value, String>`.
 //!

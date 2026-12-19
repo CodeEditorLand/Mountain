@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the compile-time `Beam` value; the repository
-//!   `.env.Land.PostHog` sets it to EU Cloud (`https://eu.i.posthog.com`).
+//! - `Const`: the compile-time `Beam` value; the repository `.env.Land.PostHog`
+//!   sets it to EU Cloud (`https://eu.i.posthog.com`).
 //! - `Initialize::Fn` passes it to the PostHog client options and
 //!   `HydrateRuntimeEnvironment::Fn` copies it to the runtime `Beam` variable.
 //! - Refuses a runtime override (mechanism: `env!`).

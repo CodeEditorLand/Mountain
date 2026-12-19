@@ -4,9 +4,9 @@
 //!
 //! - `NotifyModelAdded(<Environment>, <DocumentStateDTO>)`: sends
 //!   `$acceptModelAdded` to `cocoon-main`.
-//! - `NotifyModelChanged(<Environment>, <URI>, <NewVersion>, <Changes>, <IsDirty>, <IsUndoing>, <IsRedoing>)`:
-//!   sends `$acceptModelChanged` with `versionId`, `changes`, `isDirty`,
-//!   `isUndoing` and `isRedoing`.
+//! - `NotifyModelChanged(<Environment>, <URI>, <NewVersion>, <Changes>,
+//!   <IsDirty>, <IsUndoing>, <IsRedoing>)`: sends `$acceptModelChanged` with
+//!   `versionId`, `changes`, `isDirty`, `isUndoing` and `isRedoing`.
 //! - `NotifyModelSaved(<Environment>, <URI>)`: sends `$acceptModelSaved`.
 //! - `NotifyModelRemoved(<Environment>, <URI>)`: sends `$acceptModelRemoved`.
 //! - `MUST` use `{external, $mid: 1}` URI components for changed, saved and

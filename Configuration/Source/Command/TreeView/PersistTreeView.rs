@@ -6,7 +6,8 @@
 //!   String>`: calls `TreeView::Provider::Trait::PersistTreeViewState(ViewID)`
 //!   and answers `{ "state": <persisted state>, "success": true }`.
 //! - `MUST` resolve the provider through
-//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn
+//!   TreeView::Provider::Trait>>()`.
 //! - Refuses a provider failure with `"Failed to persist tree view '<ViewID>':
 //!   <Error>"`, logged and returned (mechanism: `match` on the provider
 //!   `Result`).

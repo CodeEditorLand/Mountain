@@ -2,19 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - `main() -> Result<(), Box<dyn std::error::Error>>`: runs the ordered build pipeline and emits the generated tables into `Configuration/Source/Generated/`.
-//! - `Generated() -> PathBuf`: returns `Configuration/Source/Generated`, the source-tree directory the generated tables are written to.
-//! - `Out(<File>, <Text>) -> Result<(), Box<dyn std::error::Error>>`: writes one generated file into `Generated()` only when its bytes change.
-//! - `MUST` declare every build input with `rerun-if-changed` (`Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`, `Proto/Vine.proto`) so a changed input re-runs the script.
-//! - `MUST` ensure `extensions.manifest.json` exists before `tauri_build::build()` validates resource paths.
-//! - Refuses an undeclared tier feature: `Connective::Environment::Emit_Tiers` receives the feature set declared in `Cargo.toml` (mechanism: `Declared_Features`).
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: runs the ordered build
+//!   pipeline and emits the generated tables into
+//!   `Configuration/Source/Generated/`.
+//! - `Generated() -> PathBuf`: returns `Configuration/Source/Generated`, the
+//!   source-tree directory the generated tables are written to.
+//! - `Out(<File>, <Text>) -> Result<(), Box<dyn std::error::Error>>`: writes
+//!   one generated file into `Generated()` only when its bytes change.
+//! - `MUST` declare every build input with `rerun-if-changed`
+//!   (`Knowledge.redb`, `Cargo.toml`, `tauri.conf.json`, `tauri.conf.json5`,
+//!   `Proto/Vine.proto`) so a changed input re-runs the script.
+//! - `MUST` ensure `extensions.manifest.json` exists before
+//!   `tauri_build::build()` validates resource paths.
+//! - Refuses an undeclared tier feature: `Connective::Environment::Emit_Tiers`
+//!   receives the feature set declared in `Cargo.toml` (mechanism:
+//!   `Declared_Features`).
 //!
 //! ## Limits
 //!
-//! - Does not write into Cargo's `OUT_DIR`; generated files live beside the `include!` sites.
-//! - Skips `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or `tauri_build::is_dev()` holds, so resource paths are not validated then.
+//! - Does not write into Cargo's `OUT_DIR`; generated files live beside the
+//!   `include!` sites.
+//! - Skips `tauri_build::build()` when `CARGO_BUILDING_DOCS` is set or
+//!   `tauri_build::is_dev()` holds, so resource paths are not validated then.
 //!
-//! Crate root: declares the `Template`, `Cfg`, `Environment`, `Model`, `Registry` and `Tauri` modules and owns `Generated`, `Out` and `main`.
+//! Crate root: declares the `Template`, `Cfg`, `Environment`, `Model`,
+//! `Registry` and `Tauri` modules and owns `Generated`, `Out` and `main`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -101,7 +113,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		let WaterDir = Core::Home::Target();
 		let Common = Common::Home::Root();
 
-		if let Err(Error) = Core::Map::Fn(Mountain, &WaterDir) {
+		if let Err(Error) = Core::Map::Fn(&WaterDir) {
 			println!("cargo:warning=Core Map: {}", Error);
 		}
 

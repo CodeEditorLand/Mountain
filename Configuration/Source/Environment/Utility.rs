@@ -1,28 +1,26 @@
 //! # Mountain::Environment::Utility: cross-cutting provider utilities
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Utilities shared by every `Environment` provider: `EnhanceShellEnvironment`
-//! (env for PTY spawns), `GlobPattern`, `TextEdit`, `ErrorMapping`,
-//! `LanguageDetection`, `PathSecurity` (workspace-trust validation),
-//! `PercentDecode` (single `%XX` URI-path decoder), `ProcessMetrics` (process
-//! memory/CPU sampling), `URIParsing` and `WhenClause`; callers spell the full
-//! path, no `pub use`.
+//! - Schema index: declares the child utility modules; holds no definition of
+//!   its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   utilities.
+//! - Nothing at this level: declaration file; each child owns its utility.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Appends environment variables for extension contributions before PTY spawns.
+/// Repairs the process environment from the user's shell before child
+/// processes spawn.
 pub mod EnhanceShellEnvironment;
 
 /// Matches file paths against glob patterns with brace expansion support.
 pub mod GlobPattern;
 
-/// Applies text edits (insert, replace, delete) to a string buffer.
+/// Computes line-start byte offsets and resolves UTF-16 positions to byte
+/// offsets.
 pub mod TextEdit;
 
 /// Decodes `%XX` percent-encoded sequences in URI paths (UTF-8 aware).
@@ -31,11 +29,10 @@ pub mod PercentDecode;
 /// Samples the running process's memory and CPU share.
 pub mod ProcessMetrics;
 
-/// Converts Common/Internal errors to `Error::Common::Enum` for provider return
-/// types.
+/// Locks a `parking_lot::Mutex` and runs a closure with the guard.
 pub mod ErrorMapping;
 
-/// Detects language identifiers from file extensions and shebang lines.
+/// Detects language identifiers from file extensions.
 pub mod LanguageDetection;
 
 /// Validates file paths against workspace-trust security policies.

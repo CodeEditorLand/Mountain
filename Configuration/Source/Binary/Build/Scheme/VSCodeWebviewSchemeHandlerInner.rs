@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<AppHandle>, <Request>) -> Response`: strips the
-//!   `vscode-webview://` authority, query and fragment, rejects an empty path
-//!   or one containing `..`, then serves
+//! - `Fn(<AppHandle>, <Request>) -> Response`: strips the `vscode-webview://`
+//!   authority, query and fragment, rejects an empty path or one containing
+//!   `..`, then serves
 //!   `Static/Application/vs/workbench/contrib/webview/browser/pre/<Path>` from
 //!   the embedded asset resolver or the `ApplicationRoot` filesystem fallback
 //!   with MIME and CORS/COEP/CORP headers.
-//! - Refuses a missing scheme prefix or path component with `400`, an empty
-//!   or traversal path with `404`, and an unresolved asset with a `404` error
+//! - Refuses a missing scheme prefix or path component with `400`, an empty or
+//!   traversal path with `404`, and an unresolved asset with a `404` error
 //!   response (mechanism: `BuildErrorResponse`).
 //!
 //! ## Limits

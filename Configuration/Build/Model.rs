@@ -2,17 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `EmitEditorModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: reads the `Editor` plan from `Knowledge.redb`, validates and lowers it through `Lower::Plan`, and writes `Generated/EditorModel.rs`.
-//! - `EmitTrackModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: derives the track registration table from the source tree and writes `Generated/TrackModel.rs`.
-//! - `VerifyProtocolAuthority(<Directives>) -> Result<(), Box<dyn std::error::Error>>`: compares `Proto/Vine.proto` against the Vine owner copy when that checkout is present.
-//! - `VerifyClaims() -> Result<(), Box<dyn std::error::Error>>`: refuses when a `Mountain` claim in `Knowledge.redb` is not ready, naming the missing artefact.
-//! - `MUST` watch `Knowledge.redb`, `Proto/Vine.proto`, `Configuration/Source/Track/Effect/CreateEffectForRequest.rs` and its directory, and every file the track derivation reads.
-//! - Refuses a missing `Editor` plan, a plan that fails `Lower::Plan`, and a drifted protocol copy (mechanism: `Result`).
+//! - `EmitEditorModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`:
+//!   reads the `Editor` plan from `Knowledge.redb`, validates and lowers it
+//!   through `Lower::Plan`, and writes `Generated/EditorModel.rs`.
+//! - `EmitTrackModel(<Directives>) -> Result<(), Box<dyn std::error::Error>>`:
+//!   derives the track registration table from the source tree and writes
+//!   `Generated/TrackModel.rs`.
+//! - `VerifyProtocolAuthority(<Directives>) -> Result<(), Box<dyn
+//!   std::error::Error>>`: compares `Proto/Vine.proto` against the Vine owner
+//!   copy when that checkout is present.
+//! - `VerifyClaims() -> Result<(), Box<dyn std::error::Error>>`: refuses when a
+//!   `Mountain` claim in `Knowledge.redb` is not ready, naming the missing
+//!   artefact.
+//! - `MUST` watch `Knowledge.redb`, `Proto/Vine.proto`,
+//!   `Configuration/Source/Track/Effect/CreateEffectForRequest.rs` and its
+//!   directory, and every file the track derivation reads.
+//! - Refuses a missing `Editor` plan, a plan that fails `Lower::Plan`, and a
+//!   drifted protocol copy (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - `VerifyProtocolAuthority` warns and skips when the sibling Vine checkout is absent.
-//! - `VerifyClaims` returns `Ok(())` when `Knowledge.redb` is absent, so an unpublished Sky/Pages tree is not caught without a store.
+//! - `VerifyProtocolAuthority` warns and skips when the sibling Vine checkout
+//!   is absent.
+//! - `VerifyClaims` returns `Ok(())` when `Knowledge.redb` is absent, so an
+//!   unpublished Sky/Pages tree is not caught without a store.
 
 use super::*;
 

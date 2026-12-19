@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `shared_process_service_health(app_handle, service) -> Result<bool, String>`:
-//!   dispatches `storage`, `update` and `search`; `storage` is ready when the
-//!   application state is present and the parent of `GlobalMementoPath` exists;
-//!   `update` is ready when the update cache directory or its parent exists;
-//!   `search` delegates to `cocoon_search_service_health`.
-//! - Refuses unknown service names by returning `false` (mechanism: `match`);
-//!   a missing application state returns `false` for `storage`.
+//! - `shared_process_service_health(app_handle, service) -> Result<bool,
+//!   String>`: dispatches `storage`, `update` and `search`; `storage` is ready
+//!   when the application state is present and the parent of
+//!   `GlobalMementoPath` exists; `update` is ready when the update cache
+//!   directory or its parent exists; `search` delegates to
+//!   `cocoon_search_service_health`.
+//! - Refuses unknown service names by returning `false` (mechanism: `match`); a
+//!   missing application state returns `false` for `storage`.
 //!
 //! ## Limits
 //!

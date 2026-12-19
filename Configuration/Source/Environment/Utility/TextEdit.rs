@@ -1,15 +1,22 @@
-//! # Mountain::Environment::Utility::TextEdit
+//! # Mountain::Environment::Utility::TextEdit: line-offset text position helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Side-effect-free text-editing helpers: `ComputeLineOffsets`,
-//! `LinePosToOffset` (character counted in UTF-16 code units to match VS Code,
-//! falling back to EOF past the end).
+//! - `ComputeLineOffsets(<Source>) -> Vec<usize>`: byte offset of each line
+//!   start; the result always has at least one entry (`[0]`).
+//! - `LinePosToOffset(<LineOffsets>, <Source>, <Line>, <Character>) -> usize`:
+//!   resolves a zero-based line and UTF-16 `Character` to an absolute byte
+//!   offset; an out-of-range line returns `Source.len()`, and a character past
+//!   the line end returns the line end.
+//! - Refuses out-of-range line/character with EOF or line end (mechanism: early
+//!   `return`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Out-of-range line/character: EOF / line end; malformed `%XX` sequences:
-//!   passed through verbatim.
+//! - Does not strip a `\r` from CRLF line text; the line end excludes only
+//!   `\n`.
+//! - Counts `Character` in UTF-16 code units, so a surrogate pair counts as
+//!   two.
 
 /// Pre-compute the byte offset of the start of every line in `Source`.
 /// The returned vec always has at least one entry (`[0]`).

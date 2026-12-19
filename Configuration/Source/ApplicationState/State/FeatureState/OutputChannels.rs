@@ -11,8 +11,8 @@
 //! - `AddOrUpdate(<Id>, <Channel>) -> ()`: inserts or replaces the channel.
 //! - `Remove(<Id>) -> ()`, `Clear() -> ()`, `Count() -> usize` and
 //!   `Contains(<Id>) -> bool`: mutate and report the table.
-//! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from the
-//!   stored channel.
+//! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
+//!   the stored channel.
 //! - Refuses an unknown `<Id>`: `Get` returns `None` (mechanism: `Option`).
 //!
 //! ## Limits

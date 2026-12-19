@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `CanGoBack() -> bool`: `true` when the stack is non-empty and `Index > 0`.
-//! - `CanGoForward() -> bool`: `true` when the stack is non-empty and
-//!   `Index + 1 < len`.
+//! - `CanGoForward() -> bool`: `true` when the stack is non-empty and `Index +
+//!   1 < len`.
 //! - `GoBack() -> Option<String>` and `GoForward() -> Option<String>`: move the
 //!   cursor one entry and return the URI now active.
 //! - `Push(<URI>) -> ()`: truncates the forward tail at `Index + 1` and appends

@@ -23,7 +23,9 @@ pub const MaxSize:u64 = 1024 * 1024;
 pub fn ManagedFile() -> PathBuf {
 	#[cfg(target_os = "macos")]
 	{
-		PathBuf::from("/Library/Application Support/GitHubCopilot/managed-settings.json")
+		PathBuf::from(
+			"/Library/Application Support/GitHubCopilot/managed-settings.json",
+		)
 	}
 
 	#[cfg(target_os = "linux")]
@@ -40,7 +42,11 @@ pub fn ManagedFile() -> PathBuf {
 		Base.join("GitHubCopilot").join("managed-settings.json")
 	}
 
-	#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+	#[cfg(not(any(
+		target_os = "macos",
+		target_os = "linux",
+		target_os = "windows"
+	)))]
 	{
 		PathBuf::from("/etc/github-copilot/managed-settings.json")
 	}

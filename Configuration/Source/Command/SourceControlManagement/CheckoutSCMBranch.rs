@@ -6,11 +6,10 @@
 //!   an empty trimmed branch name, resolves the repository directory via
 //!   `RepositoryCwd::Fn`, runs `git checkout <BranchName>` through `RunGit`,
 //!   and returns `{ branch, success: true }` on exit code 0.
-//! - Refuses an empty or whitespace-only `BranchName` with
-//!   `"checkout requires a branch name"`, a missing workspace folder via
-//!   `RepositoryCwd`, `RunGit` spawn/wait/timeout failures, and a non-zero
-//!   exit with git's stderr (or an exit-code message when stderr is empty)
-//!   (mechanism: `Result`).
+//! - Refuses an empty or whitespace-only `BranchName` with `"checkout requires
+//!   a branch name"`, a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   spawn/wait/timeout failures, and a non-zero exit with git's stderr (or an
+//!   exit-code message when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

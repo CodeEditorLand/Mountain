@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `dns_get_forward_allowlist(<DNSPort>) -> Result<ForwardAllowList, String>`:
-//!   returns the fixed allowlist `["update.editor.land."]` when the DNS port is
-//!   nonzero.
+//! - `dns_get_forward_allowlist(<DNSPort>) -> Result<ForwardAllowList,
+//!   String>`: returns the fixed allowlist `["update.editor.land."]` when the
+//!   DNS port is nonzero.
 //! - Refuses a stopped server when `dns_port.0 == 0` with `Err("DNS server is
 //!   not running")` (mechanism: early `if` return over `Result`).
 //!

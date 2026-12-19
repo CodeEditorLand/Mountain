@@ -1944,6 +1944,7 @@ pub async fn mountain_ipc_invoke(
 			// store through these.
 			command
 				if command.starts_with("nativeManagedSettings:")
+
 					|| command.starts_with("fileManagedSettings:") =>
 			{
 				ManagedSettings::Router::route(&command, Arguments)

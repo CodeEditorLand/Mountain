@@ -6,9 +6,9 @@
 //!   <Keybindings>) -> Result<Value, String>`: registers runtime-contributed
 //!   keybindings (`{key, command, when?}` array or single object) tagged with
 //!   the extension id as source, returning `{success, registered, skipped}`.
-//! - Refuses a non-object/non-array payload:
-//!   `Err("Keybindings must be an object or an array of objects")` (mechanism:
-//!   `match`); entries missing `key` or `command` are skipped and counted.
+//! - Refuses a non-object/non-array payload: `Err("Keybindings must be an
+//!   object or an array of objects")` (mechanism: `match`); entries missing
+//!   `key` or `command` are skipped and counted.
 //!
 //! ## Limits
 //!

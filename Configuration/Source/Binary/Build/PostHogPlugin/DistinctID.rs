@@ -5,8 +5,8 @@
 //! - `Fn() -> String`: returns `Constants::Seed::Const` when non-empty;
 //!   otherwise returns `land-dev-<USER>` using `USER`, then `USERNAME`, then
 //!   `unknown`.
-//! - Refuses random per-process IDs: every call derives the same value from
-//!   the compile-time seed or the OS user name.
+//! - Refuses random per-process IDs: every call derives the same value from the
+//!   compile-time seed or the OS user name.
 //!
 //! ## Limits
 //!

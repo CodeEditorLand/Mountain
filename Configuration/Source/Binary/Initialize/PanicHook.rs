@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Install()`: replaces the panic hook with one that writes the panic
-//!   message, source location and thread name to stderr and to the Mountain
-//!   dev log (`IPC::DevLog::WriteToFile`), appends a captured backtrace when
+//!   message, source location and thread name to stderr and to the Mountain dev
+//!   log (`IPC::DevLog::WriteToFile`), appends a captured backtrace when
 //!   `RUST_BACKTRACE` is set and non-`0`, then delegates to the previous hook.
 //! - `MUST` preserve default abort/unwind behaviour: the previous hook is
 //!   always called last.
@@ -13,8 +13,8 @@
 //!
 //! - Does not prevent recursion if the previous hook panics; it contains no
 //!   explicit panic path of its own.
-//! - Calling `Install` more than once chains another wrapper around the
-//!   current hook.
+//! - Calling `Install` more than once chains another wrapper around the current
+//!   hook.
 //!
 //! Because: a GUI build launched from Finder has no visible stderr and
 //! `dev_log!` is compiled out in release builds, so the hook puts panics on the

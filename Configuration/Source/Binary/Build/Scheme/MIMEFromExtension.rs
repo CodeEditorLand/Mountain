@@ -5,10 +5,10 @@
 //! - `Fn(<Path>) -> &'static str`: maps `.js`/`.mjs` to
 //!   `application/javascript`, `.css` to `text/css`, `.html`/`.htm` to
 //!   `text/html`, `.json`/`.map` to `application/json`, `.svg`, `.png`,
-//!   `.jpg`/`.jpeg`, `.gif`, `.woff`, `.woff2`, `.ttf`, `.wasm`,
-//!   `.txt`/`.md` and `.xml` to their MIME types.
-//! - Refuses an unrecognised extension by returning
-//!   `application/octet-stream` (mechanism: final `else`).
+//!   `.jpg`/`.jpeg`, `.gif`, `.woff`, `.woff2`, `.ttf`, `.wasm`, `.txt`/`.md`
+//!   and `.xml` to their MIME types.
+//! - Refuses an unrecognised extension by returning `application/octet-stream`
+//!   (mechanism: final `else`).
 //!
 //! ## Limits
 //!

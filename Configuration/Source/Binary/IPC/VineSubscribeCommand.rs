@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `vine_subscribe_notifications(Channel<NotificationFramePayload>) -> Result<usize, String>`:
-//!   returns a fresh broadcast subscription, spawns a drain task onto the
-//!   Tauri channel and returns the post-subscribe subscriber count.
+//! - `vine_subscribe_notifications(Channel<NotificationFramePayload>) ->
+//!   Result<usize, String>`: returns a fresh broadcast subscription, spawns a
+//!   drain task onto the Tauri channel and returns the post-subscribe
+//!   subscriber count.
 //! - `vine_subscriber_count() -> Result<usize, String>`: returns the active
 //!   broadcast subscriber count.
 //! - `MUST NOT` block the Vine producer: a slow subscriber drops the oldest

@@ -5,8 +5,8 @@
 //! - `MUST` declare the eight telemetry constant modules (`APIKey`, `Capture`,
 //!   `Enabled`, `Endpoint`, `Host`, `OTLP`, `Seed`, `Trace`); each child
 //!   exposes `Const` through `env!` at compile time.
-//! - Refuses a runtime lookup: every child value is fixed by `env!`
-//!   (mechanism: compile-time macro).
+//! - Refuses a runtime lookup: every child value is fixed by `env!` (mechanism:
+//!   compile-time macro).
 //!
 //! ## Limits
 //!

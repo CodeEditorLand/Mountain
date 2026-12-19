@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Compute(<AppHandle>, <ShellPath>) -> Option<Injection>`: resolves the
-//!   resource-dir script `scripts/shell-integration/{bash.sh,zsh.zsh,fish.fish}`
-//!   and returns an `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
+//!   resource-dir script
+//!   `scripts/shell-integration/{bash.sh,zsh.zsh,fish.fish}` and returns an
+//!   `Injection` setting `VSCODE_SHELL_INTEGRATION=1`.
 //! - bash appends `--init-file <script>`; zsh writes a temp `ZDOTDIR` `.zshrc`
 //!   that sources the script and exports `LAND_ORIG_ZDOTDIR`; fish appends
 //!   `--init-command source "<script>"`.
@@ -19,8 +20,8 @@
 //!   this module.
 //! - `ScriptPath` reads the bundled resource dir only; a missing resource dir
 //!   or script yields `None`.
-//! - `ShellName` matches the exact file name, so `bash.exe` or versioned
-//!   names do not match.
+//! - `ShellName` matches the exact file name, so `bash.exe` or versioned names
+//!   do not match.
 
 use std::path::{Path, PathBuf};
 
