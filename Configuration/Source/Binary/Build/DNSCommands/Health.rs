@@ -1,14 +1,18 @@
-//! # Mountain::Binary::Build::DNSCommands::Health
+//! # Mountain::Binary::Build::DNSCommands::Health: boolean DNS health command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `dns_health_check` Tauri command: thin wrapper over `dns_get_health_status`
-//! flattening to a `bool` (server running, zone and forward active, no last
-//! error) for automated monitoring.
+//! - `dns_health_check(<DNSPort>) -> Result<bool, String>`: calls
+//!   `dns_get_health_status` and returns `true` only when the server is
+//!   `running`, zone and forward statuses are `active`, and `last_error` is
+//!   `None`; propagates the inner `Err`.
+//! - Refuses any unhealthy component or recorded error by returning `false`
+//!   (mechanism: boolean conjunction).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any unhealthy component or recorded last error: returns `false`.
+//! - Reports the snapshot's string fields only; it does not probe DNS
+//!   resolution.
 
 use tauri::State;
 
@@ -17,6 +21,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Returns whether every DNS health component is healthy.
+///
+/// # Errors
+///
+/// Propagates any error from `dns_get_health_status`.
 #[tauri::command]
 pub fn dns_health_check(dns_port:State<DNSPort>) -> Result<bool, String> {
 	let health = dns_get_health_status(dns_port)?;

@@ -1,21 +1,33 @@
 //! # Mountain::Binary::Build::Scheme: custom URI scheme handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Custom URI scheme handlers for Tauri webview isolation: routes `land://`
-//! requests to local HTTP services via `ServiceRegistry` (forwarding GET/POST/
-//! PUT/DELETE/PATCH, CORS preflight, static-asset cache), plus the
-//! `vscode-file://` and `vscode-webview://` resolvers; declares children
-//! `ForwardHTTPRequest`, `LandSchemeHandler`, `MIMEFromExtension`,
-//! `ParseHTTPResponse`, `VSCodeFileSchemeHandlerInner` and
-//! `VSCodeWebviewSchemeHandlerInner`.
+//! - `ParseLandURI(<Uri>) -> Result<(String, String), String>`: splits a
+//!   `land://` URI into domain and path.
+//! - `LandSchemeHandler(<Request>) -> Response`: routes `land://` requests to
+//!   the registered local service through `LandSchemeHandler::Fn`.
+//! - `VSCodeFileSchemeHandler(<AppHandle>, <Request>) -> Response`: resolves
+//!   `vscode-file://` requests via `VSCodeFileSchemeHandlerInner::Fn`,
+//!   catching panics as 500 responses.
+//! - `VSCodeWebviewSchemeHandler(<AppHandle>, <Request>) -> Response`: resolves
+//!   `vscode-webview://` requests via `VSCodeWebviewSchemeHandlerInner::Fn`,
+//!   catching panics as 500 responses.
+//! - `MUST` declare the six handler children (`ForwardHTTPRequest`,
+//!   `LandSchemeHandler`, `MIMEFromExtension`, `ParseHTTPResponse`,
+//!   `VSCodeFileSchemeHandlerInner`, `VSCodeWebviewSchemeHandlerInner`).
+//! - Refuses a `land://` URI without the scheme prefix in `ParseLandURI`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - `InitServiceRegistry` and `RegisterLandService` do not report failure;
+//!   they log and return when the registry lock is poisoned or unset.
+//! - The static-asset cache has no TTL, eviction or size limit.
+//! - `Scheme()` is a no-op placeholder.
+//!
+//! Cohesive mechanism: the global service `Registry`, static-asset `Cache`,
+//! URI parser, response builders and scheme entry points share process-wide
+//! state and are called by the handler children.
 
 use std::{
 	collections::HashMap,
@@ -60,17 +72,8 @@ pub fn InitServiceRegistry(registry:ServiceRegistry) {
 	*registry_lock = Some(registry);
 }
 
-/// Get a reference to the global service registry
-///
-/// Returns None if not initialized (should not happen in normal operation).
-///
-/// # Safety
-/// This function uses an unsafe block to get a static reference to the
-/// service registry. This is safe because:
-/// 1. The Registry is a static RwLock that lives for the entire program
-/// 2. We only write to it during initialization (before any land:// requests)
-/// 3. After initialization, we only read from it
-/// 4. The RwLock guarantees thread-safe access
+/// Returns a clone of the global service registry, or `None` when it is unset
+/// or the lock is poisoned.
 fn GetServiceRegistry() -> Option<ServiceRegistry> {
 	let guard = Registry.read().ok()?;
 

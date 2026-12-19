@@ -1,22 +1,30 @@
-//! # Mountain::Binary::Build::Scheme::VSCodeWebviewSchemeHandlerInner
+//! # Mountain::Binary::Build::Scheme::VSCodeWebviewSchemeHandlerInner: vscode-webview:// resolver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves a `vscode-webview://` request to the webview shell files under
-//! `vs/workbench/contrib/webview/browser/pre/`: strips authority/query, rejects
-//! traversal, tries the embedded asset resolver first, then the dev-mode
-//! filesystem root, serving with MIME + COEP/CORP/CORS headers.
+//! - `Fn(<AppHandle>, <Request>) -> Response`: strips the
+//!   `vscode-webview://` authority, query and fragment, rejects an empty path
+//!   or one containing `..`, then serves
+//!   `Static/Application/vs/workbench/contrib/webview/browser/pre/<Path>` from
+//!   the embedded asset resolver or the `ApplicationRoot` filesystem fallback
+//!   with MIME and CORS/COEP/CORP headers.
+//! - Refuses a missing scheme prefix or path component with `400`, an empty
+//!   or traversal path with `404`, and an unresolved asset with a `404` error
+//!   response (mechanism: `BuildErrorResponse`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing prefix/path: 400; empty or `..` path: 404; unresolved: 404 error
-//!   response.
+//! - Does not distinguish the three known `pre/` files from other paths under
+//!   `pre/`; any non-empty path without `..` is looked up.
+//! - Response-build failure returns a plain `500` response without COEP/CORP
+//!   headers.
 
 use tauri::http::response::{Builder, Response};
 
 use super::{BuildErrorResponse, MIMEFromExtension};
 use crate::dev_log;
 
+/// Resolves one `vscode-webview://` request to a `pre/` shell asset response.
 pub(crate) fn Fn<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
 

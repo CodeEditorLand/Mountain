@@ -1,21 +1,29 @@
-//! # Mountain::Binary::Build::DNSCommands::DNSServerInfo
+//! # Mountain::Binary::Build::DNSCommands::DNSServerInfo: server information DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Basic DNS server information returned to the webview by
-//! `dns_get_server_info`: `port`, `is_running` and `startup_time`.
+//! - `Struct` serializes and deserializes as basic server information with
+//!   `port`, `is_running` and `startup_time`.
+//! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
+//!   field names).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not check that `port` and `is_running` agree; the command owns the
+//!   values.
 
 use serde::{Deserialize, Serialize};
 
+/// Basic DNS server information returned to the webview by
+/// `dns_get_server_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// DNS server UDP port; `0` means not running.
 	pub port:u16,
 
+	/// Whether the DNS server is running (`port > 0`).
 	pub is_running:bool,
 
+	/// Recorded server bind instant, or `unknown`.
 	pub startup_time:String,
 }

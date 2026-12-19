@@ -1,16 +1,22 @@
-//! # Mountain::Binary::Build::Scheme::MIMEFromExtension
+//! # Mountain::Binary::Build::Scheme::MIMEFromExtension: extension MIME lookup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! MIME-type detection from a file extension:
-//! JS/CSS/HTML/JSON/SVG/PNG/JPEG/GIF/ WOFF/WOFF2/TTF/WASM/map/TXT-MD/XML
-//! mappings.
+//! - `Fn(<Path>) -> &'static str`: maps `.js`/`.mjs` to
+//!   `application/javascript`, `.css` to `text/css`, `.html`/`.htm` to
+//!   `text/html`, `.json`/`.map` to `application/json`, `.svg`, `.png`,
+//!   `.jpg`/`.jpeg`, `.gif`, `.woff`, `.woff2`, `.ttf`, `.wasm`,
+//!   `.txt`/`.md` and `.xml` to their MIME types.
+//! - Refuses an unrecognised extension by returning
+//!   `application/octet-stream` (mechanism: final `else`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unrecognised extensions: `application/octet-stream`.
+//! - Matching is case-sensitive suffix matching; uppercase extensions fall
+//!   through to `application/octet-stream`.
+//! - Does not inspect file contents or strip query strings.
 
-/// MIME type detection from file extension
+/// Returns the MIME type for a file path by suffix.
 pub(crate) fn Fn(Path:&str) -> &'static str {
 	if Path.ends_with(".js") || Path.ends_with(".mjs") {
 		"application/javascript"

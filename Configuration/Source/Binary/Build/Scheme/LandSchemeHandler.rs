@@ -1,16 +1,20 @@
-//! # Mountain::Binary::Build::Scheme::LandSchemeHandler
+//! # Mountain::Binary::Build::Scheme::LandSchemeHandler: land:// request router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Routes a `land://` request to the registered local HTTP service: parses
-//! domain/path, answers CORS preflight, serves cached static assets, forwards
-//! the rest to `127.0.0.1:{port}`, adds CORS + important headers, swaps HTML
-//! 404s on asset paths for an empty `text/plain` 404 and caches 200 assets.
+//! - `Fn(<Request>) -> Response`: parses the `land://` domain/path, answers
+//!   `OPTIONS` with CORS preflight, serves cached static assets, forwards
+//!   other requests to `127.0.0.1:<Port>`, copies important upstream headers,
+//!   adds CORS headers, rewrites non-2xx HTML responses on known asset paths
+//!   to an empty `text/plain` 404, and caches `200` static assets.
+//! - Refuses a malformed URI with `400`, an uninitialised registry or forward
+//!   failure with `503`, an unregistered domain with `404`, and response-build
+//!   failure with `500` (mechanism: `BuildErrorResponse` status responses).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Bad URI: 400; uninitialised registry: 503; unregistered domain: 404;
-//!   forward failure: 503.
+//! - The cache is keyed only by path and has no TTL, eviction or size limit.
+//! - Only the listed important response headers are copied from upstream.
 
 use tauri::http::{
 	Method,
@@ -33,38 +37,11 @@ use super::{
 };
 use crate::dev_log;
 
-/// Handles `land://` custom protocol requests
+/// Routes one `land://` request to its registered local service.
 ///
-/// This function is called by Tauri when a webview makes a request to the
-/// `land://` protocol. It routes the request to local HTTP services via the
-/// ServiceRegistry.
-///
-/// # Parameters
-///
-/// - `request`: The incoming webview request with URI path and headers
-///
-/// # Returns
-///
-/// A Tauri response with:
-/// - Status code from local service (or error status)
-/// - Headers from local service plus CORS headers
-/// - Response body from local service (or error body)
-///
-/// # Implementation Details
-///
-/// 1. Parse the land:// URI to extract domain and path
-/// 2. Look up the service in the ServiceRegistry
-/// 3. Handle CORS preflight (OPTIONS) requests
-/// 4. Check cache for static assets
-/// 5. Forward the request to the local service
-/// 6. Add CORS headers to the response
-/// 7. Cache static assets for future requests
-///
-/// # Error Handling
-///
-/// - 400: Invalid URI format
-/// - 404: Service not found in registry
-/// - 503: Service unavailable / request failed
+/// Handles CORS preflight, cached static assets, asset-404 rewriting and
+/// response headers; returns an error status response for malformed URIs,
+/// missing registry/service entries and forwarding failures.
 pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 	// Initialize cache on first request
 	InitCache();

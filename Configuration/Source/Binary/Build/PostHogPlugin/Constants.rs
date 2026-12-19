@@ -1,15 +1,19 @@
-//! # PostHogPlugin::Constants: build-time telemetry credentials
+//! # Mountain::Binary::Build::PostHogPlugin::Constants: build-time telemetry credentials
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The values baked from `.env.Land.PostHog` through `cargo:rustc-env`. `env!`
-//! always resolves at compile time, so even a clean checkout builds without a
-//! populated `.env`.
+//! - `MUST` declare the eight telemetry constant modules (`APIKey`, `Capture`,
+//!   `Enabled`, `Endpoint`, `Host`, `OTLP`, `Seed`, `Trace`); each child
+//!   exposes `Const` through `env!` at compile time.
+//! - Refuses a runtime lookup: every child value is fixed by `env!`
+//!   (mechanism: compile-time macro).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A runtime lookup: every value is `env!`, so what the binary carries is
-//!   what its build was given.
+//! - Nothing at this level: declaration file; the child modules own the
+//!   constants.
+//! - Values come from the build environment populated from `.env.Land.PostHog`;
+//!   a missing compile-time variable is a compile error.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

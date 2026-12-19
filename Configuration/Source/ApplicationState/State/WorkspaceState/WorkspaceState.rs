@@ -1,15 +1,31 @@
-//! # Mountain::ApplicationState::State::WorkspaceState::WorkspaceState
+//! # Mountain::ApplicationState::State::WorkspaceState::WorkspaceState: workspace state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspace state: folders, configuration path, trust flag (`AtomicBool`),
-//! window state and active document URI, with getters/setters and
-//! `SetWorkSpaceFoldersReturnDelta` (URI-based added/removed delta for
-//! `$deltaWorkSpaceFolders`).
+//! - `GetTrustStatus() -> bool` / `SetTrustStatus(<Trusted>)`: read and write
+//!   the workspace trust flag.
+//! - `GetConfigurationPath() -> Option<PathBuf>` /
+//!   `SetConfigurationPath(<Path>)`: read and write the workspace configuration
+//!   path.
+//! - `GetActiveDocumentURI() -> Option<String>` /
+//!   `SetActiveDocumentURI(<URI>)`: read and write the active document URI.
+//! - `GetWorkSpaceFolders() -> Vec<WorkSpaceFolderStateDTO>` /
+//!   `SetWorkSpaceFolders(<Folders>)`: read and replace the folder list.
+//! - `SetWorkSpaceFoldersReturnDelta(<Folders>) -> (<Added>, <Removed>)`:
+//!   atomically replace the folder list and return the URI-based added and
+//!   removed delta.
+//! - `GetWindowState() -> WindowStateDTO` / `SetWindowState(<State>)`: read and
+//!   write the window presentation state.
+//! - `MUST` compare folders by `URI` when computing the delta, so re-indexing
+//!   does not emit spurious add/remove pairs.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: re-indexing does not produce spurious deltas.
+//! - In-memory only: nothing is persisted and no change event is emitted here;
+//!   callers own downstream events such as `$deltaWorkSpaceFolders` and
+//!   `onDidChangeWorkspaceFolders`.
+//! - The trust flag uses `Relaxed` atomic ordering and provides no ordering
+//!   with other memory.
 
 use std::sync::{
 	Arc,
@@ -46,6 +62,8 @@ pub struct State {
 }
 
 impl Default for State {
+	/// Creates empty workspace state: no folders, no configuration path,
+	/// untrusted, default window state and no active document.
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",

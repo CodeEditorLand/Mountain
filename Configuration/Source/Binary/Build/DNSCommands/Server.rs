@@ -1,13 +1,16 @@
-//! # Mountain::Binary::Build::DNSCommands::Server
+//! # Mountain::Binary::Build::DNSCommands::Server: server info command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `dns_get_server_info` Tauri command: returns `port`, `is_running`
-//! (`port > 0`) and `startup_time`.
+//! - `dns_get_server_info(<DNSPort>) -> Result<DNSServerInfo, String>`: returns
+//!   `port`, `is_running = port > 0` and `startup_time` from
+//!   `StartupTime::Get::Fn`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: read-only status.
+//! - Always returns `Ok`; the `Result` is the Tauri command signature.
+//! - Reports `port == 0` as not running instead of an error and does not probe
+//!   the socket.
 
 use tauri::State;
 
@@ -16,6 +19,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Returns the DNS server port, running flag and recorded startup time.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` is the Tauri command signature.
 #[tauri::command]
 pub fn dns_get_server_info(
 	dns_port:State<DNSPort>,

@@ -1,13 +1,18 @@
-//! # PostHogPlugin::Constants::Capture: the master telemetry kill switch
+//! # Mountain::Binary::Build::PostHogPlugin::Constants::Capture: the master telemetry kill switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Master telemetry kill switch (`Capture`). `false` short-circuits both
-//! PostHog and OTLP regardless of their per-pipe toggles, and is distinct from
-//! `.env.Land.Diagnostics`'s `Disable`, which kills polyfills and shims.
+//! - `Const`: the compile-time `Capture` value.
+//! - A value of `false`, `0` or `off` stops both PostHog (`CaptureAllowed`)
+//!   and OTLP (`EmitOTLPSpan`) regardless of the per-pipe switches.
+//! - Refuses a runtime override (mechanism: `env!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A partial kill: this switch stops every pipe at once.
+//! - Only the exact lowercase strings `false`, `0` and `off` are treated as
+//!   off.
+//! - Distinct from `.env.Land.Diagnostics`'s `Disable`, which controls
+//!   polyfills and shims.
 
+/// Master telemetry kill switch from the compile-time `Capture` environment variable.
 pub const Const:&str = env!("Capture");

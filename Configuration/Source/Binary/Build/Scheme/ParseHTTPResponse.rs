@@ -1,22 +1,32 @@
-//! # Mountain::Binary::Build::Scheme::ParseHTTPResponse
+//! # Mountain::Binary::Build::Scheme::ParseHTTPResponse: raw HTTP response parser
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses a raw HTTP response into `(status, body, headers)`; headers are
-//! decoded as UTF-8 (always ASCII) while the body stays raw bytes so binary
-//! payloads (PNG, JPEG, WASM) are never corrupted. Header names are lowercased.
+//! - `Fn(<Response>) -> Result<(u16, Vec<u8>, HashMap<String, String>), String>`:
+//!   splits raw HTTP bytes at `\r\n\r\n`, parses the status code, decodes
+//!   headers as UTF-8 with lowercased names and trimmed values, and keeps the
+//!   body as raw bytes.
+//! - Refuses a missing separator, non-UTF-8 headers, a missing status line or
+//!   a non-numeric status code (mechanism: `Result` error strings).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `\r\n\r\n` separator, non-UTF-8 headers, missing status line or
-//!   non-numeric status code: error strings.
+//! - Header lines without `:` are ignored.
+//! - Does not decode chunked transfer encoding or validate header syntax.
 
 use std::collections::HashMap;
 
-/// Parse a raw HTTP response into (status, body, headers).
+/// Parses a raw HTTP response into `(status, body, headers)`.
+///
 /// Operates on raw bytes so binary bodies (PNG, JPEG, WASM, etc.) are never
-/// corrupted by UTF-8 lossy conversion. Only the headers portion (which is
-/// always ASCII) is decoded as UTF-8.
+/// corrupted by UTF-8 lossy conversion; only the headers portion is decoded
+/// as UTF-8.
+///
+/// # Errors
+///
+/// Returns an error string when the `\r\n\r\n` separator is missing, the
+/// headers are not valid UTF-8, the status line is missing, or the status
+/// code is not numeric.
 pub(crate) fn Fn(
 	response:&[u8],
 ) -> Result<(u16, Vec<u8>, HashMap<String, String>), String> {

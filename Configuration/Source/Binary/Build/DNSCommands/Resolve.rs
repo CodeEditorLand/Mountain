@@ -1,16 +1,25 @@
-//! # Mountain::Binary::Build::DNSCommands::Resolve
+//! # Mountain::Binary::Build::DNSCommands::Resolve: diagnostic resolve command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `dns_resolve`: manual resolution helper for the diagnostic
-//! panel; `editor.land` zone names resolve to `127.0.0.1` (TTL 3600),
-//! allowlisted external domains (e.g. `update.editor.land.`) to the TEST-NET-1
-//! placeholder `192.0.2.1` (TTL 300).
+//! - `dns_resolve(<Domain>, <DNSPort>) -> Result<DNSResolutionResult, String>`:
+//!   returns `127.0.0.1` (TTL 3600) for domains ending in `editor.land` or
+//!   `editor.land.`, `192.0.2.1` (TTL 300) for domains matching
+//!   `update.editor.land.` (exact or suffix), and an unresolved result
+//!   otherwise.
+//! - Refuses a stopped server when `dns_port.0 == 0` with `Err("DNS server is
+//!   not running")` (mechanism: early `if` return over `Result`).
+//! - Refuses an unlisted domain by returning `Ok` with `succeeded: false`,
+//!   empty `addresses`, `ttl: 0` and error `"Domain not in forward allowlist"`
+//!   (mechanism: `if !is_allowed` branch).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stopped server (`dns_port == 0`): `"DNS server is not running"`; other
-//!   domains: `succeeded: false` with `"Domain not in forward allowlist"`.
+//! - Static diagnostic answers only; it performs no DNS lookup.
+//! - Zone matching is a literal string suffix check (`ends_with("editor.land")`
+//!   or `ends_with("editor.land.")`), not a label-boundary check.
+//! - Allowlist matching normalizes a missing trailing dot and accepts any
+//!   domain ending with `update.editor.land.`.
 
 use tauri::State;
 
@@ -19,6 +28,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Resolves a domain against the diagnostic answer table.
+///
+/// # Errors
+///
+/// Returns `"DNS server is not running"` when `dns_port.0 == 0`.
 #[tauri::command]
 pub fn dns_resolve(
 	domain:String,

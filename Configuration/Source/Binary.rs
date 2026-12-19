@@ -1,18 +1,16 @@
 //! # Mountain::Binary: application startup layer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Main entry point and initialisation layer for the Mountain desktop app,
-//! declaring `Main` (entry + orchestration), `Build` (Tauri builder config),
-//! `Register` (commands/services), `Service` (Vine, Cocoon, Configuration),
-//! `Initialize`, `IPC`, `Tray`, `Extension`, `Shutdown`, `Debug` and
-//! `DebugREPL` (feature-gated); callers spell the full reverse-hierarchical
-//! path, no `pub use`.
+//! - `MUST` declare the startup child modules: `Main`, `Build`, `Register`,
+//!   `Service`, `Initialize`, `IPC`, `Tray`, `Extension`, `Shutdown`, `Debug`
+//!   and feature-gated `DebugREPL`.
+//! - Callers spell the full reverse-hierarchical path; there is no `pub use`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   surface.
+//! - Nothing at this level: declaration file; the children own each surface.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
@@ -46,5 +44,6 @@ pub mod Shutdown;
 /// Debug and trace logging utilities.
 pub mod Debug;
 
+/// Feature-gated debug REPL interface.
 #[cfg(feature = "DebugREPL")]
 pub mod DebugREPL;

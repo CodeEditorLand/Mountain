@@ -1,17 +1,35 @@
-//! # Mountain::Binary::Build::CertificateManager
+//! # Mountain::Binary::Build::CertificateManager: TLS certificate manager
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! TLS certificate management for HTTPS services: an ECDSA P-256 root CA
-//! (private key in the OS keyring, certificate cached) signs per-hostname
-//! server certificates cached in `BBTreeMap`, with `InitializeCA`,
-//! `GetServerCert`, `GetCACertPEM`, expiry-based renewal and
-//! `rustls::ServerConfig` building.
+//! - `InitializeCA()`: loads the CA certificate and key from the OS keyring, or
+//!   generates and stores a self-signed ECDSA P-256 CA when absent.
+//! - `GetServerCert(<Hostname>) -> Arc<ServerConfig>` and
+//!   `BuildServerConfig(<Hostname>) -> Arc<ServerConfig>`: return a cached
+//!   server config or generate one; renew when the cached certificate is within
+//!   the renewal threshold.
+//! - `RenewCertificate(<Hostname>)`: evicts the cached certificate and
+//!   generates a new one.
+//! - `ShouldRenew(<CertPem>) -> bool`: reports whether the certificate expires
+//!   within `RenewalThresholdDays` or cannot be parsed.
+//! - `GetCACertPEM() -> Option<Vec<u8>>`: returns the cached CA certificate in
+//!   PEM format, or `None` before `InitializeCA`.
+//! - `GetServerCertInfo(<Hostname>) -> Option<CertificateInfo>` and
+//!   `GetAllCerts() -> HashMap<String, CertificateInfo>`: expose cached
+//!   certificate metadata.
+//! - `MUST NOT` log or expose private keys.
+//! - Refuses keyring, key-generation and parsing failures as `anyhow::Error`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Keyring, key-generation or parsing failures: `anyhow::Error`; private keys
-//!   are never logged or exposed; `GetCACertPEM` is `None` before init.
+//! - Server certificates are self-signed (`params.self_signed`), not signed by
+//!   the stored CA; the CA is generated and persisted but not used to sign.
+//! - The server certificate cache is in memory only; it does not persist across
+//!   restarts.
+//! - Generated server certificates carry DNS SANs for the hostname and
+//!   `localhost` plus `127.0.0.1`; they do not add `::1`.
+//! - `GetCACertPEM` returns `None` until `InitializeCA` has run.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -25,19 +43,19 @@ use x509_parser::extensions::ParsedExtension;
 
 use crate::dev_log;
 
-/// Certificate information for display and validation
+/// Certificate information for display and validation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CertificateInfo {
-	/// Subject Common Name (e.g., "CN=localhost")
+	/// Certificate subject as rendered from the X.509 certificate
 	pub subject:String,
 
-	/// Issuer Common Name (for self-signed, same as subject)
+	/// Certificate issuer as rendered from the X.509 certificate
 	pub issuer:String,
 
-	/// Validity start time (ISO 8601)
+	/// Validity start time as rendered from the X.509 certificate
 	pub valid_from:String,
 
-	/// Validity end time (ISO 8601)
+	/// Validity end time as rendered from the X.509 certificate
 	pub valid_until:String,
 
 	/// Whether this is a self-signed certificate
@@ -109,7 +127,12 @@ impl CertificateManager {
 	///
 	/// * `app_id` - Application identifier for keyring storage
 	///
-	/// # Example
+	/// # Errors
+	///
+	/// Never returns `Err`; the `Result` matches the async constructor
+	/// signature.
+	///
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -132,7 +155,12 @@ impl CertificateManager {
 	/// Attempts to load the CA certificate from the keyring.
 	/// If not found, it generates a new self-signed CA and stores it.
 	///
-	/// # Example
+	/// # Errors
+	///
+	/// Returns an error when keyring access, CA generation or keyring storage
+	/// fails.
+	///
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -181,16 +209,12 @@ impl CertificateManager {
 	/// Returns (certificate PEM, private key PEM) tuple.
 	///
 	/// The CA certificate:
-	/// - Uses ECDSA P-256 curve for consistency with DNSSEC
+	/// - Uses the rcgen default key algorithm (ECDSA P-256)
 	/// - Has CA:TRUE basic constraint
-	/// - Allows keyCertSign and CRLSign key usage
-	/// - Valid for 10 years
-	/// - Includes proper extensions for CA functionality
+	/// - Allows DigitalSignature, keyCertSign and CRLSign key usage
+	/// - Is valid for 10 years
 	fn GenerateCACert(&self) -> Result<(Vec<u8>, Vec<u8>)> {
 		dev_log!("security", "generating new CA certificate");
-
-		// NOTE: Using rcgen CertificateParams::default() which provides working
-		// API
 
 		// Generate a basic key pair
 		let key_pair = rcgen::KeyPair::generate()?;
@@ -253,7 +277,11 @@ impl CertificateManager {
 	///
 	/// A rustls ServerConfig ready for HTTPS serving
 	///
-	/// # Example
+	/// # Errors
+	///
+	/// Returns an error when server certificate generation or parsing fails.
+	///
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -308,13 +336,13 @@ impl CertificateManager {
 		Ok(cert_data.server_config)
 	}
 
-	/// Generate a server certificate signed by the CA
+	/// Generate a self-signed server certificate for `hostname`
 	///
-	/// The certificate includes:
+	/// The CA is not used to sign this certificate. The certificate includes:
 	/// - Specified hostname as Common Name
-	/// - Subject Alternative Names: DNS hostname, 127.0.0.1, ::1
+	/// - Subject Alternative Names: DNS hostname, `localhost`, `127.0.0.1`
 	/// - Valid for 1 year with automatic renewal
-	/// - Server authentication EKUs
+	/// - Server and client authentication EKUs
 	fn GenerateServerCert(&self, hostname:&str) -> Result<ServerCertData> {
 		// Build server certificate
 		let mut params = rcgen::CertificateParams::default();
@@ -375,13 +403,14 @@ impl CertificateManager {
 		// Generate self-signed certificate using the params and key pair
 		let cert = params.self_signed(&key_pair)?;
 
-		// Get DER bytes for rustls
-		// Using serialized_der() for rcgen 0.14.7 API
+		// Get DER bytes for rustls using the rcgen `der()` and
+		// `serialized_der()` methods.
 		let server_cert_der = cert.der();
 
 		let server_key_der = key_pair.serialized_der();
 
-		// Store DER bytes directly (PEM not needed for rustls)
+		// Store DER bytes for rustls; PEM is built separately for storage
+		// and display.
 		let cert_der:Vec<u8> = server_cert_der.to_vec();
 
 		let key_der:Vec<u8> = server_key_der.to_vec();
@@ -525,7 +554,7 @@ impl CertificateManager {
 	/// Check if a certificate should be renewed
 	///
 	/// Returns true if the certificate is expiring within
-	/// RenewalThresholdDays.
+	/// `RenewalThresholdDays`, or if its validity cannot be parsed.
 	pub fn ShouldRenew(&self, cert_pem:&[u8]) -> bool {
 		match self.CheckCertValidity(cert_pem) {
 			Ok(result) => result.ShouldRenew,
@@ -549,7 +578,11 @@ impl CertificateManager {
 	///
 	/// * `hostname` - The hostname whose certificate should be renewed
 	///
-	/// # Example
+	/// # Errors
+	///
+	/// Returns an error when server certificate generation fails.
+	///
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -585,7 +618,11 @@ impl CertificateManager {
 	///
 	/// * `hostname` - The hostname (e.g., "code.editor.land")
 	///
-	/// # Example
+	/// # Errors
+	///
+	/// Propagates errors from `GetServerCert`.
+	///
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -614,7 +651,7 @@ impl CertificateManager {
 	///
 	/// CA certificate PEM, or None if CA is not initialized
 	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -638,7 +675,7 @@ impl CertificateManager {
 	///
 	/// CertificateInfo if the certificate exists
 	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -661,7 +698,7 @@ impl CertificateManager {
 	///
 	/// A HashMap mapping hostnames to certificate info
 	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```rust,no_run
 	/// # use Mountain::Binary::Build::CertificateManager::CertificateManager;
@@ -721,7 +758,8 @@ impl CertificateManager {
 		Ok(pem.contents().to_vec())
 	}
 
-	/// Extract certificate information from DER data
+	/// Extract certificate information from DER data; `is_ca` is stored as
+	/// `CertificateInfo::is_self_signed`.
 	fn ExtractCertInfo(
 		&self,
 
@@ -871,10 +909,14 @@ struct CertValidityResult {
 	not_after:DateTime<Utc>,
 }
 
+/// Proves PEM encoding and decoding round-trip certificate and private-key
+/// bytes.
 #[cfg(test)]
 mod Test {
 	use super::*;
 
+	/// Proves `CertDERToPEM` wraps DER in a CERTIFICATE PEM block and
+	/// `PEMToDER` recovers the original bytes.
 	#[test]
 	fn test_pem_encoding() {
 		let test_data = b"test certificate data";
@@ -896,6 +938,8 @@ mod Test {
 		assert_eq!(recovered, test_data);
 	}
 
+	/// Proves `PrivateKeyDERToPEM` wraps DER in a PRIVATE KEY PEM block and
+	/// `PEMToDER` recovers the original bytes.
 	#[test]
 	fn test_private_key_pem_encoding() {
 		let test_data = b"test private key data";
@@ -918,7 +962,8 @@ mod Test {
 	}
 }
 
-/// The text form of every subject alternative name a certificate carries.
+/// The text form of the DNS and IP subject alternative names a certificate
+/// carries; other SAN variants are dropped.
 ///
 /// The certificate's SAN extension is optional and its entries are a closed
 /// union of address families; both facts are decided here rather than in the
@@ -942,7 +987,8 @@ fn SanNames(Names:&[x509_parser::extensions::GeneralName<'_>]) -> Vec<String> {
 		.collect()
 }
 
-/// Render one address SAN as text: a dotted quad, or the compressed form.
+/// Render one address SAN as text: a dotted quad for 4 octets, colon-separated
+/// leading octets for 16, or `?` otherwise.
 fn AddressText(Octets:&[u8]) -> String {
 	match Octets.len() {
 		4 => format!("{}.{}.{}.{}", Octets[0], Octets[1], Octets[2], Octets[3]),

@@ -1,14 +1,20 @@
-//! # Mountain::Binary::Build::PostHogPlugin::Initialize
+//! # Mountain::Binary::Build::PostHogPlugin::Initialize: PostHog client startup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Brings up the global PostHog client (`ClientOptionsBuilder` with baked API
-//! key and host) and emits `land:mountain:session:start` with pid/os/arch;
-//! re-entrancy is safe because `OnceLock::set` returns `Err` on later calls.
+//! - `Fn()`: when capture is allowed, builds the PostHog client from the
+//!   baked `APIKey` and `Host`, stores it in `Client::Instance`, logs, and
+//!   emits `land:mountain:session:start` with `pid`, `os` and `arch`.
+//! - Refuses capture when `CaptureAllowed::Fn()` is false (mechanism: early
+//!   `if` return) and invalid client options (mechanism: `let Ok(...) else`
+//!   logs a warning and returns).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Capture disallowed or invalid client options: logs a warning and returns.
+//! - Ignores the result of `Client::Instance.set`; a later call rebuilds a
+//!   client, discards it, and still emits `session:start` again.
+//! - Leaks the formatted pid string with `Box::leak` on every call.
+//! - Does not wait for event delivery.
 
 use crate::{
 	Binary::Build::PostHogPlugin::{
@@ -20,6 +26,7 @@ use crate::{
 	dev_log,
 };
 
+/// Initializes the global PostHog client and emits the session-start event.
 pub async fn Fn() {
 	if !CaptureAllowed::Fn() {
 		return;

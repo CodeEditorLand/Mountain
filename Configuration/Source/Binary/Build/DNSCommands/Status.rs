@@ -1,14 +1,18 @@
-//! # Mountain::Binary::Build::DNSCommands::Status
+//! # Mountain::Binary::Build::DNSCommands::Status: health status command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `dns_get_health_status` Tauri command: aggregated server/zone/forward
-//! status snapshot.
+//! - `dns_get_health_status(<DNSPort>) -> Result<DNSHealthStatus, String>`:
+//!   when `dns_port.0 == 0` returns `server_status: "stopped"`,
+//!   `zone_status: "inactive"`, `forward_status: "inactive"` and
+//!   `last_error: Some("DNS server is not running")`; otherwise returns
+//!   `"running"`, `"active"`, `"active"` and `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stopped server (`dns_port == 0`): reports `stopped`/`inactive` with
-//!   `last_error: "DNS server is not running"`.
+//! - Always returns `Ok`; the `Result` is the Tauri command signature.
+//! - Static snapshot keyed only on `dns_port`; it does not probe the DNS
+//!   server or zone.
 
 use tauri::State;
 
@@ -17,6 +21,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Returns the aggregated DNS health snapshot for the current port.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` is the Tauri command signature.
 #[tauri::command]
 pub fn dns_get_health_status(
 	dns_port:State<DNSPort>,

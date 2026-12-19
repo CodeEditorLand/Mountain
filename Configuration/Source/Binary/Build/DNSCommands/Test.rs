@@ -1,13 +1,16 @@
-//! # Mountain::Binary::Build::DNSCommands::Test
+//! # Mountain::Binary::Build::DNSCommands::Test: resolution test command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `dns_test_resolution` Tauri command: thin wrapper over `dns_resolve` that
-//! flattens the result to `result.succeeded` for automated health-check loops.
+//! - `dns_test_resolution(<Domain>, <DNSPort>) -> Result<bool, String>`: calls
+//!   `dns_resolve` and returns `result.succeeded`; propagates its error.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Failed resolutions: reported as `false` rather than an error.
+//! - Reports an unresolved or non-allowlisted domain as `false`; it does not
+//!   return the resolution error detail.
+//! - Does not distinguish server failure from resolution failure beyond the
+//!   propagated `Err`.
 
 use tauri::State;
 
@@ -16,6 +19,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Returns whether `domain` resolves through the diagnostic resolver.
+///
+/// # Errors
+///
+/// Propagates the error from `dns_resolve`.
 #[tauri::command]
 pub fn dns_test_resolution(
 	domain:String,

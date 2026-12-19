@@ -1,19 +1,17 @@
 //! # Mountain::Binary::Build: Tauri builder and plugin configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builder and plugin configuration functions, each sub-module owning one
-//! plugin, scheme handler or command group with a single `Fn()`/`Plugin()`
-//! entry point consumed by `Binary::Main::AppLifecycle`: `TauriBuild`,
-//! `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme` (`vscode-file://`,
-//! `tauri://`, `land://`), `ServiceRegistry`, `DNSCommands`,
-//! `CertificateManager`, `PostHogPlugin` and `AppMenu` (removes Undo/Redo so
-//! Cmd+Z reaches Monaco).
+//! - `MUST` declare the builder configuration modules: `TauriBuild`,
+//!   `WindowBuild`, `LoggingPlugin`, `LocalhostPlugin`, `Scheme`,
+//!   `ServiceRegistry`, `DNSCommands`, `CertificateManager`, `PostHogPlugin`
+//!   and `AppMenu`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   configuration.
+//! - Nothing at this level: declaration file; the children own each builder,
+//!   plugin, scheme handler and command group.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
@@ -23,13 +21,15 @@ pub mod TauriBuild;
 /// Configure and create the primary application window.
 pub mod WindowBuild;
 
-/// Tauri plugin that routes all log events to the native trace sink.
+/// Tauri logging plugin builder with Stdout, log-file and Webview targets.
 pub mod LoggingPlugin;
 
-/// Tauri plugin that proxies `localhost:` scheme requests to the IPC server.
+/// Tauri plugin serving workbench assets over localhost with CORS and MIME
+/// overrides.
 pub mod LocalhostPlugin;
 
-/// Custom URI scheme handlers for `vscode-file://`, `tauri://`, `land://`.
+/// Custom URI scheme handlers for `land://`, `vscode-file://` and
+/// `vscode-webview://`.
 pub mod Scheme;
 
 /// Service registry: maps service identifiers to their factory functions.
@@ -38,10 +38,11 @@ pub mod ServiceRegistry;
 /// Tauri commands and resolver for DNS lookups.
 pub mod DNSCommands;
 
-/// TLS certificate lifecycle management (generation, renewal, trust store).
+/// TLS certificate manager: CA generation and keyring storage, server
+/// certificate cache and renewal.
 pub mod CertificateManager;
 
-/// PostHog analytics plugin (opt-in telemetry event forwarding).
+/// Debug-only PostHog analytics event emitters and support types.
 pub mod PostHogPlugin;
 
 /// macOS app menu override - removes Undo/Redo so Cmd+Z reaches Monaco.

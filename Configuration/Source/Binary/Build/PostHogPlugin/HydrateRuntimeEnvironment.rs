@@ -1,19 +1,25 @@
-//! # Mountain::Binary::Build::PostHogPlugin::HydrateRuntimeEnvironment
+//! # Mountain::Binary::Build::PostHogPlugin::HydrateRuntimeEnvironment: runtime env hydration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Hydrates the process environment from the compile-baked `Constants`
-//! (`Authorize`, `Beam`, `Report`, `Brand`, `Pipe`, `Emit`, `Capture`) so child
-//! processes see the same telemetry config Mountain was built with; idempotent
-//! because already-set vars win.
+//! - `Fn()`: in debug builds, copies the non-empty baked constants
+//!   (`Authorize`, `Beam`, `Report`, `Brand`, `Pipe`, `Emit`, `Capture`) into
+//!   the process environment when the variable is not already set.
+//! - Refuses release builds (mechanism: early `if !cfg!(debug_assertions)`
+//!   return), empty constants and already-set variables (mechanism: `if`
+//!   `continue` checks).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Release builds (`cfg!(debug_assertions)` false): short-circuits so no
-//!   telemetry env leaks into a packaged binary; empty constants skipped.
+//! - Does not include `Trace` in the hydrated set.
+//! - Does not synchronize environment access; caller MUST invoke it on the
+//!   boot path before concurrent tasks read or write the environment.
+//! - Only logs whether `Authorize` is set; it does not validate values.
 
 use crate::{Binary::Build::PostHogPlugin::Constants, dev_log};
 
+/// Hydrates unset telemetry environment variables from baked constants in
+/// debug builds.
 pub fn Fn() {
 	if !cfg!(debug_assertions) {
 		return;
@@ -38,10 +44,10 @@ pub fn Fn() {
 			continue;
 		}
 
-		// SAFETY: set_var on a single-threaded boot path before any
-		// other thread spawns. Mountain calls this from the early boot
-		// section of Binary::Main::Entry::Fn before tokio / scheduler
-		// init.
+		// SAFETY: called synchronously during boot inside `Runtime.block_on`
+		// before any task is spawned or reads the environment; the runtime
+		// exists, so this relies on boot ordering rather than a single-thread
+		// guarantee.
 		unsafe { std::env::set_var(Key, Value) };
 	}
 

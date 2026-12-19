@@ -1,18 +1,20 @@
-//! # Mountain::Binary::Build::DNSCommands::ForwardAllowList
+//! # Mountain::Binary::Build::DNSCommands::ForwardAllowList: allowlist DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The allowed external domains the DNS server may forward queries to,
-//! returned by `dns_get_forward_allowlist`.
+//! - `Struct` serializes and deserializes the allowed external domains under
+//!   the `domains` JSON key (mechanism: `serde` field name).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the DNS server
-//!   owns enforcement.
+//! - Carries data only; the DNS server owns enforcement.
 
 use serde::{Deserialize, Serialize};
 
+/// The allowed external domains the DNS server may forward queries to,
+/// returned by `dns_get_forward_allowlist`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Allowed external domains, with trailing dot.
 	pub domains:Vec<String>,
 }

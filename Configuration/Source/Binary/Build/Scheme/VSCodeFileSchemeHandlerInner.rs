@@ -1,22 +1,39 @@
-//! # Mountain::Binary::Build::Scheme::VSCodeFileSchemeHandlerInner
+//! # Mountain::Binary::Build::Scheme::VSCodeFileSchemeHandlerInner: vscode-file:// resolver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves a `vscode-file://` request: strips the `vscode-app` or any
-//! extension authority, normalises the path, then serves from embedded assets,
-//! the mmap asset cache, absolute OS paths or the dev `Sky/Target` root with
-//! MIME and CORS/COEP headers; `.js.map` probes return 404 quietly.
+//! - `Fn(<AppHandle>, <Request>) -> Response`: strips the `vscode-file://`
+//!   authority, normalizes the path, and serves the asset from the mmap cache
+//!   for absolute OS paths, the embedded asset resolver, or the
+//!   `ApplicationRoot` filesystem fallback, with MIME and CORS/COEP/CORP
+//!   headers.
+//! - `MUST` answer `.map` requests with `204 No Content`, serve a JavaScript
+//!   CSS shim for `.css` paths under `Static/Application/`, and support
+//!   conditional `304` responses from `If-None-Match`.
+//! - Refuses an unresolved path with a `404` error response (mechanism: final
+//!   `BuildErrorResponse`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unresolved or non-existent paths: 404 error response; traversal outside
-//!   allowed roots refused.
+//! - Does not reject `..` segments or enforce a containment boundary for
+//!   resolved paths.
+//! - Embedded-asset ETags are memoized by path and ignore later byte changes.
+//! - Brotli is served only when the cached entry exposes a `.br` sibling.
+//!
+//! Implementation detail: `NormalizePath`, `CacheControlFor`,
+//! `IfNoneMatchSatisfied`, `BuildNotModified` and `EmbeddedETag` are private
+//! helpers used only by `Fn`.
 
 use tauri::http::response::{Builder, Response};
 
 use super::{BuildErrorResponse, MIMEFromExtension};
 use crate::dev_log;
 
+/// Resolves a `vscode-file://` request to an asset response.
+///
+/// Returns the asset bytes with MIME and cache headers, a `204` for `.map`
+/// probes, a JavaScript CSS shim for workbench CSS, or a `404` error response
+/// when no source resolves the path.
 pub(crate) fn Fn<R:tauri::Runtime>(
 	AppHandle:&tauri::AppHandle<R>,
 

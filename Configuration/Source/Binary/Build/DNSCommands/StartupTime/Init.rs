@@ -1,19 +1,23 @@
-//! # StartupTime::Init: record the bind instant
+//! # Mountain::Binary::Build::DNSCommands::StartupTime::Init: record the bind instant
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Captures the wall-clock moment the Hickory server bound its UDP socket and
-//! stores it as `T{HH}:{MM}:{SS}Z`.
+//! - `Fn()`: captures `SystemTime::now` since `UNIX_EPOCH`, formats the UTC
+//!   time as `T{HH}:{MM}:{SS}Z` and stores it in `Const`; a clock before the
+//!   epoch stores `"unknown"`.
+//! - `MUST NOT` overwrite an existing value: the `OnceCell::set` result is
+//!   discarded, so the first bind wins (mechanism: `OnceCell`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second write: the cell swallows later calls, so the first bind is the
-//!   one the webview sees.
+//! - Second precision only, and no date component.
+//! - In-memory only; the value is not persisted.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::Const;
 
+/// Records the current UTC wall clock as the DNS bind instant once.
 pub fn Fn() {
 	let now_iso = SystemTime::now()
 		.duration_since(UNIX_EPOCH)

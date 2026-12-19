@@ -1,14 +1,19 @@
-//! # PostHogPlugin::Constants::Endpoint: the OTLP collector endpoint
+//! # Mountain::Binary::Build::PostHogPlugin::Constants::Endpoint: the OTLP collector endpoint
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! OTLP collector endpoint (`Pipe`). Default points at the local Jaeger
-//! all-in-one HTTP receiver from `Land/Container/Compose.yaml`, and
-//! `IPC::DevLog::EmitOTLPSpan` reads it instead of a hard-coded address.
+//! - `Const`: the compile-time `Pipe` value, defaulting in the repository
+//!   `.env.Land.PostHog` to the local Jaeger HTTP receiver from
+//!   `Land/Container/Compose.yaml`.
+//! - `HydrateRuntimeEnvironment::Fn` copies it to the runtime `Pipe`
+//!   environment variable when that variable is unset.
+//! - Refuses a runtime override (mechanism: `env!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A hard-coded collector: the address comes from the build, so a deployment
-//! cannot silently ship the local default.
+//! - Mountain's `EmitOTLPSpan::Fn` does not read this constant directly; it
+//!   delegates to `Console::Telemetry::Span_Gated`.
+//! - No validation of the URL scheme or reachability.
 
+/// OTLP collector endpoint from the compile-time `Pipe` environment variable.
 pub const Const:&str = env!("Pipe");

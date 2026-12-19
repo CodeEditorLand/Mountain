@@ -1,16 +1,19 @@
-//! # StartupTime::Get: read the bind instant
+//! # Mountain::Binary::Build::DNSCommands::StartupTime::Get: read the bind instant
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The stored startup time, for `dns_get_server_info`.
+//! - `Fn() -> String`: returns the stored bind instant, or `"unknown"` when the
+//!   cell is unset.
+//! - `MUST NOT` panic when the cell is unset (mechanism: `Option` fallback).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A panic on absence: an unset cell reads `unknown`, so a query before the
-//!   bind answers rather than aborting.
+//! - Does not distinguish an unset cell from a stored literal `"unknown"`.
+//! - No error channel; the caller receives only the string.
 
 use super::Const;
 
+/// Returns the stored bind instant or `"unknown"` before initialization.
 pub(crate) fn Fn() -> String {
 	Const.get().cloned().unwrap_or_else(|| "unknown".to_string())
 }

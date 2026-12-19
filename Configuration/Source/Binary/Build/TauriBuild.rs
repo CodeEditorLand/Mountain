@@ -1,30 +1,29 @@
-//! # Mountain::Binary::Build::TauriBuild
+//! # Mountain::Binary::Build::TauriBuild: Tauri builder configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Creates and configures the `tauri::Builder<Wry>` with platform-specific
-//! settings: on macOS disables Tauri's default main menu so its Undo/Redo
-//! entries do not compete with Monaco's undo stack (`AppMenu` sets the menu
-//! explicitly without them); on Windows/Linux enables `any_thread()`.
+//! - `TauriBuild() -> tauri::Builder<Wry>`: returns a builder with Tauri's
+//!   default macOS menu disabled on macOS and `any_thread()` enabled on
+//!   Windows/Linux.
+//! - `MUST` leave the menu to `AppMenu::SetAppMenu` on macOS so the default
+//!   Edit > Undo/Redo entries do not intercept `Cmd+Z` before Monaco sees it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it returns the configured builder only.
+//! - Does not register plugins, windows or invoke handlers; the caller owns
+//!   those steps.
+//! - Does not install the application menu itself.
 
 use tauri::Wry;
 
-/// Creates and configures the Tauri Builder with platform-specific
-/// configurations.
-///
-/// # Returns
-///
-/// A configured `tauri::Builder<Wry>` ready for plugin and window
-/// configuration.
+/// Creates and configures the Tauri builder with platform-specific settings.
 ///
 /// # Platform-Specific Behavior
 ///
-/// - Windows/Linux: Enables any_thread configuration
-/// - macOS: Uses default threading (no special configuration)
+/// - Windows/Linux: enables `any_thread()`.
+/// - macOS: disables Tauri's default main menu so Undo/Redo does not compete
+///   with Monaco's undo stack; the app menu is installed by
+///   `AppMenu::SetAppMenu`.
 pub fn TauriBuild() -> tauri::Builder<Wry> {
 	// Initialize the builder with default configuration
 	let Builder = tauri::Builder::default();

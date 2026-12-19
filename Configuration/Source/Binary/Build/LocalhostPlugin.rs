@@ -1,17 +1,24 @@
-//! # Mountain::Binary::Build::LocalhostPlugin
+//! # Mountain::Binary::Build::LocalhostPlugin: localhost asset plugin
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the Tauri localhost plugin: adds CORS headers and a MIME override
-//! (`MimeFromURL`) for JS/CSS/JSON/fonts. The upstream plugin exposes no
-//! extension-root or static-root setters, so those allowlists are gone;
-//! `OTLPHost`/`ProxyToOTLP` are kept but unused after the vendored plugin
-//! reset to upstream.
+//! - `LocalhostPlugin(<ServerPort>) -> TauriPlugin<R>`: builds the localhost
+//!   plugin on `ServerPort` and registers an `on_request` hook that adds CORS
+//!   headers and a `Content-Type` override for known asset extensions.
+//! - `MUST` add `Access-Control-Allow-Origin: *`,
+//!   `Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD` and
+//!   `Access-Control-Allow-Headers: Content-Type, Authorization, Origin, Accept`
+//!   to every request.
+//! - Refuses unknown extensions by returning `None` from `MimeFromURL`, so the
+//!   plugin's own MIME fallback applies (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown extensions: `None` so the plugin's own MIME fallback applies; OTLP
-//!   proxy: returns `false` on any failure.
+//! - Does not proxy OTLP: `ProxyToOTLP` and `OTLPHost` are unused, and
+//!   `/v1/traces` is not forwarded.
+//! - Does not install extension-root or static-root allowlists: the upstream
+//!   plugin exposes no setters, so the computed root paths are unused.
+//! - Does not authenticate requests; CORS allows all origins.
 
 use std::{
 	io::{Read, Write},
@@ -21,24 +28,24 @@ use std::{
 
 use tauri::plugin::TauriPlugin;
 
-/// OTLP collector host:port. OTELBridge.ts sends to `/v1/traces` (same-origin),
-/// this proxy forwards to the real collector via raw TCP. Zero CORS issues.
+/// OTLP collector host:port that `ProxyToOTLP` would target.
 ///
-/// Currently unused - the OTLP proxy path requires `Response::set_handled` /
-/// `set_status` / `Request::body()` from a patched fork of
+/// Currently unused: the OTLP proxy path requires `Response::set_handled`,
+/// `Response::set_status` and `Request::body()` from a patched fork of
 /// `tauri-plugin-localhost`. After resetting the vendored copy to upstream
-/// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost`),
-/// those methods are gone;
+/// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost`), those
+/// methods are gone.
 const OTLPHost:&str = "127.0.0.1:4318";
 
 /// Resolve the correct `Content-Type` for a request URL by its file extension.
 ///
-/// The vendored `tauri-plugin-localhost` asset resolver sometimes reports
-/// `text/html` for disk-served `.js` / `.css` assets, which breaks module
-/// loading in the webview (the browser refuses JS with `'text/html' is not a
-/// valid JavaScript MIME type'`). By pre-setting `Content-Type` in
-/// `on_request`, we guarantee the right MIME for the extensions the workbench
-/// actually loads; the patched plugin keeps our value instead of overwriting.
+/// The localhost plugin's asset resolver sometimes reports `text/html` for
+/// disk-served `.js` / `.css` assets, which breaks module loading in the
+/// webview (the browser refuses JS with `'text/html' is not a valid JavaScript
+/// MIME type'`). By pre-setting `Content-Type` in `on_request`, this guarantees
+/// the right MIME for the extensions the workbench loads; the upstream
+/// plugin's header map lets this later `add_header` override its
+/// `asset.mime_type` fallback.
 ///
 /// Fonts are listed explicitly. WKWebView is strict about font MIME types -
 /// when the asset resolver falls back to `application/octet-stream` for a
@@ -128,34 +135,18 @@ fn ProxyToOTLP(Body:&[u8]) -> bool {
 		|| ResponseBuffer.starts_with(b"HTTP/1.0 2")
 }
 
-/// Creates and configures the localhost plugin with CORS headers preconfigured.
+/// Creates and configures the localhost plugin with CORS headers and a
+/// `Content-Type` override on every request.
 ///
 /// # CORS Configuration
 ///
 /// - Access-Control-Allow-Origin: * (allows all origins)
 /// - Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD
 /// - Access-Control-Allow-Headers: Content-Type, Authorization, Origin, Accept
-///
-/// # OTLP Proxy
-///
-/// Requests to `/v1/traces` are forwarded to the local OTLP collector
-/// (Jaeger, OTEL Collector, etc.) so OTELBridge.ts can send telemetry
-/// without cross-origin issues. Uses raw TCP - no extra HTTP client dependency.
 pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
-	// Resolve the user's home directory once at startup. Used to seed
-	// the vendored localhost plugin's `extension_root` allowlist for
-	// the `/Extension/<abs-fs-path>` URL prefix, which serves
-	// extension-contributed assets (icon fonts, webview resources,
-	// images) directly from the user's extension installation dirs.
-	//
-	// Without this, every workbench `@font-face` rule emitted by
-	// `iconsStyleSheet.js` for a sideloaded extension (GitLens,
-	// dart-code, ...) lands as a missing-glyph blank box - the
-	// upstream URL is `vscode-file://vscode-app/<absolute-fs-path>`
-	// which WKWebView cannot resolve under Tauri. Land's Output
-	// transform `RewriteIconsStyleSheetURLs` rewrites those to
-	// `<origin>/Extension/<absolute-fs-path>`; this allowlist is
-	// the receiving end.
+	// Resolve the user's home directory once at startup for the extension
+	// roots below. These paths are currently unused: the upstream
+	// `tauri-plugin-localhost` exposes no extension-root allowlist setter.
 	let HomeDirectory = std::env::var_os("HOME")
 		.or_else(|| std::env::var_os("USERPROFILE"))
 		.map(std::path::PathBuf::from);
@@ -166,25 +157,16 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 	let VSCodeExtensionsRoot =
 		HomeDirectory.as_ref().map(|Home| Home.join(".vscode/extensions"));
 
-	// Bundle-resident built-ins. When the app is shipped as a `.app`,
-	// the 93 built-in extensions live under
-	// `Contents/Resources/extensions/`. Without this entry their
-	// icon-stylesheet URLs (rewritten to `/Extension/<abs-path>`) are
-	// rejected by the localhost plugin's allowlist and render as blank
-	// boxes. Two probe paths cover both bundle conventions: the Tauri
-	// default (`Contents/Resources/extensions`) and the VS Code-style
-	// nested `Contents/Resources/app/extensions` some tooling produces.
-	// The repo-layout fallback covers raw `Target/release/<bin>`
-	// launches that resolve from inside the monorepo.
+	// Bundle-resident built-in extension roots, probed under the bundle's
+	// `Contents/Resources` and `Contents/Resources/app` layouts. Computed
+	// but unused while the upstream plugin has no allowlist setter.
 	let ExeParent = std::env::current_exe()
 		.ok()
 		.and_then(|Exe| Exe.parent().map(|P| P.to_path_buf()));
 
-	// Extensions now live under Static/Application/extensions/ in both
-	// the bundle (Contents/Resources/Static/Application/extensions/) and
-	// the monorepo (Sky/Target/Static/Application/extensions/). Keep the
-	// legacy flat paths as fallbacks so existing dev runs still work
-	// while the tauri.conf.json resources remap takes effect.
+	// Extensions live under Static/Application/extensions/ in both the
+	// bundle and the monorepo; the legacy flat path remains as a fallback.
+	// Computed but unused while the upstream plugin has no allowlist setter.
 	let BundleExtensionsRoot = ExeParent.as_ref().and_then(|Parent| {
 		// New canonical location under Static/Application/
 		let Candidate =
@@ -213,16 +195,9 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 		Candidate.canonicalize().ok().or(Some(Candidate))
 	});
 
-	// Resolve the static_root used as a disk fallback when asset_resolver
-	// returns None (TierSchemeAssets=FileSystem / frontendDist: null).
-	// Production: Contents/Resources/   Dev: Element/Sky/Target/
-	//
-	// Computed unconditionally. The plugin consults `static_root` only when
-	// `asset_resolver` yields nothing, so an embedded build ignores it - and
-	// gating it on `TierSchemeAssetsFileSystem` meant that when the cfg was
-	// not compiled in, a FileSystem build silently served *no* assets at all:
-	// every `_astro/*.js` and `Worker.js` returned 404 and the workbench never
-	// booted.
+	// Static root candidate for the production bundle (`../Resources`) and
+	// the monorepo (`../../../Sky/Target`). Computed but unused: the
+	// upstream builder exposes no `static_root` setter.
 	let StaticRoot = ExeParent.as_ref().and_then(|Parent| {
 		// Production bundle: MacOS/<bin> → ../Resources/
 		let Bundle = Parent.join("../Resources");
@@ -260,22 +235,14 @@ pub fn LocalhostPlugin<R:tauri::Runtime>(ServerPort:u16) -> TauriPlugin<R> {
 
 			let URL = Request.url();
 
-			// LAND-PATCH B1.X: the upstream tauri-plugin-localhost `Response`
-			// only exposes `add_header` - no `set_handled` / `set_status`,
-			// and `Request` exposes only `url()` (no `body()`). Mountain's
-			// previous OTLP proxy + status override depended on a patched
-			// fork. After resetting the vendored copy to upstream those
-			// methods are gone. The OTLP proxy is moved to the dev OTEL
-			// collector (run separately from Tauri); the status override
-			// is no longer needed because the upstream plugin always emits
-			// 200 OK on a successful asset hit and the asset resolver's
-			// 404 path is sufficient for the un-mocked case.
-			//
-			// To restore the OTLP-proxy / status-override path, patch the
-			// vendored `tauri-plugin-localhost` (`Dependency/Tauri/
-			// Dependency/PluginsWorkSpace/plugins/localhost/src/lib.rs`)
-			// to add `Response::set_handled(bool)`, `Response::set_status(
-			// u16)`, and `Request::body() -> &[u8]`.
+			// The upstream tauri-plugin-localhost `Response` only exposes
+			// `add_header` - no `set_handled` or `set_status` - and
+			// `Request` exposes only `url()`, no `body()`. The OTLP proxy
+			// and status override therefore stay disabled; to restore them,
+			// patch the vendored plugin
+			// (`Dependency/Tauri/Dependency/PluginsWorkSpace/plugins/localhost/src/lib.rs`)
+			// with `Response::set_handled(bool)`, `Response::set_status(u16)`
+			// and `Request::body() -> &[u8]`.
 
 			// Pre-set the correct `Content-Type` for known asset extensions.
 			// The upstream plugin sets `Content-Type` from `asset.mime_type`

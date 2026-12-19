@@ -1,48 +1,67 @@
 //! # Mountain::Binary::Build::DNSCommands: Mist DNS commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri commands surfacing the Mist-managed DNS server (Hickory) to the
-//! webview: DTOs (`DNSHealthStatus`, `DNSResolutionResult`, `DNSServerInfo`,
-//! `ForwardAllowList`, `StartupTime`, `ZoneInfo`, `ZoneRecord`) and commands
-//! (`Allowlist`, `Status`, `Server`, `Zone`, `Health`, `Resolve`, `Test`),
-//! named 1:1 with `invoke_handler!` registration, plus serialization tests.
+//! - `MUST` declare the DNS DTO modules (`DNSHealthStatus`,
+//!   `DNSResolutionResult`, `DNSServerInfo`, `ForwardAllowList`, `StartupTime`,
+//!   `ZoneInfo`, `ZoneRecord`) and command modules (`Allowlist`, `Status`,
+//!   `Server`, `Zone`, `Health`, `Resolve`, `Test`).
+//! - Commands keep their `#[tauri::command]` names for `invoke_handler!`
+//!   registration.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   command and DTO.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the children own each command and
+//!   DTO.
+//! - `Tests` proves JSON round-trips for the DTO structs only.
+//!
+//! Schema index: this file declares its children and holds no production
+//! definition of its own.
 
+/// DNS health snapshot DTO returned by `dns_get_health_status`.
 pub mod DNSHealthStatus;
 
+/// DNS resolution result DTO returned by `dns_resolve`.
 pub mod DNSResolutionResult;
 
+/// Basic DNS server information DTO returned by `dns_get_server_info`.
 pub mod DNSServerInfo;
 
+/// Forward allowlist DTO returned by `dns_get_forward_allowlist`.
 pub mod ForwardAllowList;
 
+/// Recorded DNS server bind instant.
 pub mod StartupTime;
 
+/// Authoritative-zone snapshot DTO returned by `dns_get_zone_info`.
 pub mod ZoneInfo;
 
+/// Single DNS zone record DTO.
 pub mod ZoneRecord;
 
+/// Tauri command returning the DNS forward allowlist.
 pub mod Allowlist;
 
+/// Tauri command returning the aggregated DNS health snapshot.
 pub mod Status;
 
+/// Tauri command returning basic DNS server information.
 pub mod Server;
 
+/// Tauri command returning the static zone snapshot.
 pub mod Zone;
 
+/// Tauri command returning a boolean DNS health check.
 pub mod Health;
 
+/// Tauri command resolving one domain against the diagnostic resolver.
 pub mod Resolve;
 
+/// Tauri command returning whether one domain resolves.
 pub mod Test;
 
+/// Proves the DNS DTO structs round-trip through JSON with their field values
+/// preserved.
 #[cfg(test)]
 mod Tests {
 	use super::{
@@ -53,6 +72,8 @@ mod Tests {
 		ZoneRecord::Struct as ZoneRecord,
 	};
 
+	/// Proves `DNSServerInfo` JSON round-trip preserves port, running flag and
+	/// startup time.
 	#[test]
 	fn DNSServerInfoSerialization() {
 		let info = DNSServerInfo {
@@ -74,6 +95,7 @@ mod Tests {
 		assert_eq!(deserialized.startup_time, "2024-01-01T00:00:00Z");
 	}
 
+	/// Proves `ZoneRecord` JSON round-trip preserves name, type, TTL and data.
 	#[test]
 	fn ZoneRecordSerialization() {
 		let record = ZoneRecord {
@@ -99,6 +121,7 @@ mod Tests {
 		assert_eq!(deserialized.data, "127.0.0.1");
 	}
 
+	/// Proves `ForwardAllowList` JSON round-trip preserves its domain list.
 	#[test]
 	fn ForwardAllowListSerialization() {
 		let allowlist = ForwardAllowList {
@@ -115,6 +138,8 @@ mod Tests {
 		assert_eq!(deserialized.domains[0], "update.editor.land.");
 	}
 
+	/// Proves `DNSHealthStatus` JSON round-trip preserves status strings and
+	/// `None` last error.
 	#[test]
 	fn DNSHealthStatusSerialization() {
 		let health = DNSHealthStatus {
@@ -140,6 +165,8 @@ mod Tests {
 		assert!(deserialized.last_error.is_none());
 	}
 
+	/// Proves `DNSResolutionResult` JSON round-trip preserves domain, record
+	/// type, addresses, TTL, success flag and `None` error.
 	#[test]
 	fn DNSResolutionResultSerialization() {
 		let result = DNSResolutionResult {

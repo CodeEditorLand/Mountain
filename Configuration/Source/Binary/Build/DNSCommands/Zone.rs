@@ -1,14 +1,18 @@
-//! # Mountain::Binary::Build::DNSCommands::Zone
+//! # Mountain::Binary::Build::DNSCommands::Zone: static zone snapshot command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `dns_get_zone_info`: returns the static `editor.land.` zone
-//! snapshot — SOA, NS, DNSKEY, A records (`ns1`, `code`, `api`, wildcard) and
-//! four RRSIG entries — with `has_dnssec: true`.
+//! - `dns_get_zone_info(<DNSPort>) -> Result<ZoneInfo, String>`: returns the
+//!   static `editor.land.` snapshot with SOA, NS, DNSKEY, `ns1`/`code`/`api`
+//!   and wildcard A records plus four RRSIG records, `has_dnssec: true` and
+//!   `record_count` equal to the record list length.
+//! - Refuses a stopped server when `dns_port.0 == 0` with `Err("DNS server is
+//!   not running")` (mechanism: early `if` return over `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - DNS port `0` (server not running): `"DNS server is not running"`.
+//! - Static fixture data; it does not read the zone from Mist or Hickory.
+//! - RRSIG payloads are placeholder strings with zeroed fields.
 
 use tauri::State;
 
@@ -20,6 +24,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Returns the static `editor.land.` zone snapshot.
+///
+/// # Errors
+///
+/// Returns `"DNS server is not running"` when `dns_port.0 == 0`.
 #[tauri::command]
 pub fn dns_get_zone_info(dns_port:State<DNSPort>) -> Result<ZoneInfo, String> {
 	if dns_port.0 == 0 {

@@ -1,15 +1,26 @@
-//! # Mountain::Binary::Build::ServiceRegistry
+//! # Mountain::Binary::Build::ServiceRegistry: local service registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Thread-safe map from `land://` domain names to local HTTP service ports
-//! (`Arc<RwLock<…>>`-style access over `BBTreeMap`), with `register`, `lookup`
-//! and health-check helpers backing the `land://` scheme handler.
+//! - `LocalService`: registered service record with name, HTTP port, optional
+//!   TLS port, TLS flag and optional health-check path; `GetPort()` returns the
+//!   TLS port or `port + 1000` when TLS is enabled.
+//! - `ServiceRegistry`: thread-safe `Arc<BBTreeMap<...>>` map with optional
+//!   certificate manager; `register`, `RegisterWithOptions`, `lookup`,
+//!   `AllServices`, `HealthCheck`, `unregister`, `GetTLSConfig` and `UsesTLS`
+//!   expose registration, lookup, health and TLS queries.
+//! - Refuses an unknown domain with `None` from `lookup`/`UsesTLS` and `Err`
+//!   from `HealthCheck`; reports connection, read and write health failures as
+//!   `Ok(false)` (mechanism: `Option`/`Result` and `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unknown domain: `None` from lookup; health checks report failure rather
-//!   than panicking.
+//! - `HealthCheck` probes plain HTTP `127.0.0.1:<port>` only and treats any
+//!   non-200 response or connection/IO failure as unhealthy.
+//! - `RegisterWithOptions` overwrites an existing name without error and only
+//!   logs when TLS is requested without a certificate manager.
+//! - `GetTLSConfig` returns `None` on lock poison or certificate build
+//!   failure.
 
 use std::sync::Arc;
 

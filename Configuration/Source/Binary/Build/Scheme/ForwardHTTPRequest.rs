@@ -1,17 +1,23 @@
-//! # Mountain::Binary::Build::Scheme::ForwardHTTPRequest
+//! # Mountain::Binary::Build::Scheme::ForwardHTTPRequest: local HTTP forwarding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Forwards an HTTP request to a local service over a raw TCP connection on a
-//! spawned thread (own runtime): parses host/port/path, drops hop-by-hop
-//! headers, writes request + body, reads the response (1 MB cap, stops at
-//! `Content-Length`) and returns `(status, body, headers)` via
-//! `ParseHTTPResponse`.
+//! - `Fn(<Url>, <Request>, <Method>) -> Result<(u16, Vec<u8>, HashMap<String, String>), String>`:
+//!   parses host, port and path, drops hop-by-hop headers, connects over raw
+//!   TCP on a spawned thread with its own Tokio runtime, writes the request
+//!   and body, reads the response, and parses it through `ParseHTTPResponse`.
+//! - `MUST` cap the buffered response at roughly 1 MB and stop early when a
+//!   `Content-Length` is satisfied.
+//! - Refuses an invalid URL, missing host, runtime/connect/write/read failure
+//!   or thread panic (mechanism: `Result` error strings); refuses oversized
+//!   responses only by truncating (mechanism: buffer length `break`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URL, missing host, connect/write/read failures, thread panic:
-//!   error strings; oversized responses: truncated.
+//! - Uses raw TCP with the default port 80; does not implement TLS or
+//!   forward the URL scheme.
+//! - Header values that are not valid text are dropped.
+//! - Chunked responses are read until connection close or the size cap.
 
 use std::collections::HashMap;
 
@@ -20,17 +26,14 @@ use tauri::http::{Method, request::Request};
 use super::ParseHTTPResponse;
 use crate::dev_log;
 
-/// Forward an HTTP request to a local service
+/// Forwards an HTTP request to a local service over raw TCP on a spawned
+/// thread.
 ///
-/// # Parameters
+/// # Errors
 ///
-/// - `url`: The full URL to forward to (e.g., "http://127.0.0.1:8080/path")
-/// - `request`: The original Tauri request
-/// - `method`: The HTTP method to use
-///
-/// # Returns
-///
-/// A Tauri response with status, headers, and body from the forwarded request
+/// Returns an error string when the URL is invalid, has no host, the Tokio
+/// runtime or TCP connection fails, request writing fails, response reading
+/// fails, or the worker thread panics.
 pub(crate) fn Fn(
 	url:&str,
 

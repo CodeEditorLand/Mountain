@@ -1,23 +1,31 @@
-//! # Mountain::Binary::Build::DNSCommands::ZoneRecord
+//! # Mountain::Binary::Build::DNSCommands::ZoneRecord: single zone record DTO
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single DNS zone record (`name` / `record_type` / `ttl` / `data`) returned
-//! inside `ZoneInfo::Struct`.
+//! - `Struct` serializes and deserializes one DNS zone record with `name`,
+//!   `record_type`, `ttl` and `data`.
+//! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
+//!   field names).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct.
+//! - Does not validate the record type or payload format; callers supply the
+//!   values.
 
 use serde::{Deserialize, Serialize};
 
+/// Single DNS zone record returned inside `ZoneInfo::Struct`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Record owner name, e.g. `editor.land.`.
 	pub name:String,
 
+	/// DNS record type, e.g. `A` or `SOA`.
 	pub record_type:String,
 
+	/// Record time-to-live in seconds.
 	pub ttl:u32,
 
+	/// Record payload text.
 	pub data:String,
 }

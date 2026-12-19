@@ -1,14 +1,17 @@
-//! # Mountain::Binary::Build::DNSCommands::Allowlist
+//! # Mountain::Binary::Build::DNSCommands::Allowlist: forward allowlist command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `dns_get_forward_allowlist` Tauri command: returns the external domains the
-//! forwarder is allowed to query (`update.editor.land.`).
+//! - `dns_get_forward_allowlist(<DNSPort>) -> Result<ForwardAllowList, String>`:
+//!   returns the fixed allowlist `["update.editor.land."]` when the DNS port is
+//!   nonzero.
+//! - Refuses a stopped server when `dns_port.0 == 0` with `Err("DNS server is
+//!   not running")` (mechanism: early `if` return over `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stopped DNS server (`dns_port == 0`): returns the error `"DNS server is
-//!   not running"`.
+//! - Returns a hard-coded list; it does not query Mist or the running server.
+//! - `dns_port` is checked only for zero.
 
 use tauri::State;
 
@@ -17,6 +20,11 @@ use crate::Binary::Build::{
 	Scheme::DNSPort,
 };
 
+/// Returns the external domains the DNS forwarder may query.
+///
+/// # Errors
+///
+/// Returns `"DNS server is not running"` when `dns_port.0 == 0`.
 #[tauri::command]
 pub fn dns_get_forward_allowlist(
 	dns_port:State<DNSPort>,

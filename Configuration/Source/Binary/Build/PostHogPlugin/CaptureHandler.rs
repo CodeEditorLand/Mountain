@@ -1,19 +1,23 @@
-//! # Mountain::Binary::Build::PostHogPlugin::CaptureHandler
+//! # Mountain::Binary::Build::PostHogPlugin::CaptureHandler: handler completion
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Captures a `land:mountain:handler:complete` event for one IPC handler
-//! invocation: `Feature` is the Mountain-side route key, `DurationMs` measures
-//! the handler body only, and `Successful` reports whether it returned `Ok(_)`;
-//! the Feature Parity dashboard pivots `Feature` to compare Mountain vs Cocoon
-//! handler latency.
+//! - `Fn(<Feature>, <DurationMs>, <Successful>)`: when capture is allowed,
+//!   emits `land:mountain:handler:complete` with `feature`, `duration_ms` as a
+//!   decimal string and `ok` as `"true"` or `"false"`.
+//! - Refuses emission when `CaptureAllowed::Fn()` is false (mechanism: early
+//!   `if` return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any emission when capture is not allowed: returns early.
+//! - Records only what the caller passes; it does not measure the duration or
+//!   decide success.
+//! - Does not wait for or report delivery.
 
 use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, CaptureEvent};
 
+/// Emits a handler completion event with the feature key, duration and success
+/// flag.
 pub fn Fn(Feature:&str, DurationMs:u64, Successful:bool) {
 	if !CaptureAllowed::Fn() {
 		return;

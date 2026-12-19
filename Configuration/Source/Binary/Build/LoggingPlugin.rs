@@ -1,16 +1,22 @@
-//! # Mountain::Binary::Build::LoggingPlugin
+//! # Mountain::Binary::Build::LoggingPlugin: logging plugin builder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri logging plugin builder: targets Stdout, `LogDir` (`Mountain.log`,
-//! keep-all rotation, local timezone) and Webview; caps noisy crates (`hyper`,
-//! `mio`, `tao`, `tracing`, `ignore`, `globset`, `keyring`, `tauri::manager`,
-//! `tauri::webview`, `wry`) and filters `polling`/`tokio_reactor`/`want`;
-//! `Trace=short` compresses targets and aliases paths.
+//! - `LoggingPlugin(<LogLevel>) -> TauriPlugin<R>`: builds the logging plugin
+//!   with Stdout, `Mountain.log` in the log directory (keep-all rotation,
+//!   local timezone) and Webview targets, base level `LogLevel`.
+//! - `MUST` cap `hyper`, `mio`, `tao`, `tracing`, `tauri::webview` and `wry`
+//!   at `Info`, and `ignore`, `ignore::walk`, `ignore::gitignore`, `globset`,
+//!   `keyring`, `tauri::manager` and `tauri::manager::asset` at `Warn`.
+//! - Refuses logs whose target starts with `polling`, `tokio_reactor` or
+//!   `want` (mechanism: `filter` closure).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: the builder always produces a plugin.
+//! - Level caps and filters are static; the caller supplies the base level.
+//! - In short mode (`DevLog::IsShort::Fn`) it compresses targets to the final
+//!   `::` segment and aliases app-data paths; it does not change level
+//!   filtering.
 
 use log::LevelFilter;
 use tauri::plugin::TauriPlugin;
@@ -36,44 +42,31 @@ fn CompressTarget(Target:&str) -> &str {
 ///
 /// # Arguments
 ///
-/// * `LogLevel` - The desired log level (Trace, Debug, Info, Warn, Error)
+/// * `LogLevel` - The desired base log level (Trace, Debug, Info, Warn, Error)
 ///
 /// # Returns
 ///
 /// A configured `tauri_plugin_log::TauriPlugin` instance.
 ///
-/// # Logging Strategy
-///
-/// - Release default: Info (low noise) unless RUST_LOG overrides
-/// - Debug default: Debug (high fidelity) unless RUST_LOG overrides
-/// - Very noisy dependencies are capped using level_for(...) and filter(...)
-///
-/// # Short Mode
-///
-/// When `Trace=short`:
-/// - Module targets compressed to last segment
-/// - Long app-data paths aliased to `$APP`
-/// - Storage key-by-key logs suppressed (batch count only)
-///
 /// # Targets
 ///
 /// - Stdout: Console output for development/terminal viewing
-/// - LogDir: Persistent log file (Mountain.log) in the app's log directory
+/// - LogDir: Persistent log file (`Mountain.log`) in the app's log directory
 /// - Webview: Logs sent to the webview console for frontend debugging
 ///
 /// # Noise Filtering
 ///
-/// The following noisy dependencies are capped at Info level regardless of
-/// RUST_LOG:
-/// - hyper: HTTP library verbose logs
-/// - mio: Async I/O polling logs
-/// - tao: Windowing system logs
-/// - tracing: Structured logging internal logs
+/// Noisy dependencies are capped at Info (`hyper`, `mio`, `tao`, `tracing`,
+/// `tauri::webview`, `wry`) or Warn (`ignore`, `ignore::walk`,
+/// `ignore::gitignore`, `globset`, `keyring`, `tauri::manager`,
+/// `tauri::manager::asset`). Targets starting with `polling`, `tokio_reactor`
+/// or `want` are filtered out.
 ///
-/// Additionally, the following targets are filtered out entirely:
-/// - polling: File watcher events (very noisy)
-/// - tokio_reactor: Async reactor events
-/// - want: Connection readiness logs
+/// # Short Mode
+///
+/// When `Trace=short`:
+/// - Module targets are compressed to their final segment
+/// - Long app-data paths are aliased to `$APP`
 pub fn LoggingPlugin<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 	tauri_plugin_log::Builder::new()
 		// Configure output targets
@@ -94,35 +87,25 @@ pub fn LoggingPlugin<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 		.level_for("mio", LevelFilter::Info)
 		.level_for("tao", LevelFilter::Info)
 		.level_for("tracing", LevelFilter::Info)
-		// `ignore` and `globset` (used by Mountain's extension scanner +
-		// `WorkspaceProvider::FindFiles` walk) emit a DEBUG line per
-		// `.gitignore` opened, per glob compiled, and per file
-		// whitelisted/ignored. A single `debug-electron-bundled` boot
-		// produces tens of thousands of these lines, drowning out every
-		// extension activation / SCM register / GIT-MARK / IPC trace
-		// the rest of Mountain emits at the same level. Cap to Warn so
-		// the extension-activation signal is readable.
+		// `ignore` and `globset` (used by Mountain's extension scanner and
+		// file walking) emit a DEBUG line per `.gitignore` opened, per glob
+		// compiled and per file whitelisted/ignored, drowning out extension
+		// activation, SCM and IPC traces. Cap to Warn so those signals stay
+		// readable.
 		.level_for("ignore", LevelFilter::Warn)
 		.level_for("ignore::walk", LevelFilter::Warn)
 		.level_for("ignore::gitignore", LevelFilter::Warn)
 		.level_for("globset", LevelFilter::Warn)
-		// `keyring` (used by Mountain's secret-storage path on the
-		// `dev1phpTools.license.data` lookup chain) emits a 3-line
-		// DEBUG block per `get_password` call - "creating entry",
-		// "created entry", "get password from entry" - per refresh
-		// tick. After the workbench paints these fire indefinitely.
-		// Cap to Warn alongside the other dependency mutes.
+		// `keyring` (used by Mountain's secret-storage path) emits a 3-line
+		// DEBUG block per `get_password` call - "creating entry", "created
+		// entry", "get password from entry" - per refresh tick. Cap to Warn
+		// alongside the other dependency mutes.
 		.level_for("keyring", LevelFilter::Warn)
 		// Tauri's asset manager logs every fallback probe (`asset.html`,
-		// `asset/index.html`, etc.) at DEBUG and then a single ERROR
-		// when the asset is not in the bundled resources. Land serves
-		// every workbench asset from the Astro dev server at
-		// `localhost:21100`; the requests reaching `tauri::manager`
-		// are sourcemap (`.js.map`, `.wasm.map`) and module URLs that
-		// WebKit auto-fetches with the wrong base because the worker /
-		// importmap is rooted at `tauri://localhost`. The 404 is
-		// expected and harmless. Cap the chatter to Warn so the
-		// extension-activation signal stays readable.
+		// `asset/index.html`, etc.) at DEBUG and then a single ERROR when the
+		// asset is not in the bundled resources. Missing sourcemap and module
+		// URLs in dev are expected and harmless. Cap the chatter to Warn so
+		// the extension-activation signal stays readable.
 		.level_for("tauri::manager", LevelFilter::Warn)
 		.level_for("tauri::manager::asset", LevelFilter::Warn)
 		.level_for("tauri::webview", LevelFilter::Info)

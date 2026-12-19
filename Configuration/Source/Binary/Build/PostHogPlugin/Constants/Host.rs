@@ -1,12 +1,16 @@
-//! # PostHogPlugin::Constants::Host: the PostHog ingestion host
+//! # Mountain::Binary::Build::PostHogPlugin::Constants::Host: the PostHog ingestion host
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! PostHog ingestion host (`Beam`). Defaults to EU Cloud; operators override
-//! per environment.
+//! - `Const`: the compile-time `Beam` value; the repository
+//!   `.env.Land.PostHog` sets it to EU Cloud (`https://eu.i.posthog.com`).
+//! - `Initialize::Fn` passes it to the PostHog client options and
+//!   `HydrateRuntimeEnvironment::Fn` copies it to the runtime `Beam` variable.
+//! - Refuses a runtime override (mechanism: `env!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A guessed region: the host is whatever the build was given.
+//! - Does not validate or normalize the host URL.
 
+/// PostHog ingestion host from the compile-time `Beam` environment variable.
 pub const Const:&str = env!("Beam");

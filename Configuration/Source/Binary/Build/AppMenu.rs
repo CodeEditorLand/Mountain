@@ -1,15 +1,20 @@
-//! # Mountain::Binary::Build::AppMenu
+//! # Mountain::Binary::Build::AppMenu: macOS Edit menu override
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! macOS application menu: installs an Edit submenu (Cut/Copy/Paste/Select All)
-//! without Undo/Redo so Cmd+Z reaches the WKWebView JS layer where Monaco
-//! handles it instead of the native responder chain; a failure logs a warning
-//! and retains the default menu.
+//! - `SetAppMenu(<App>)`: on macOS installs an Edit submenu with Cut, Copy,
+//!   Paste, Separator and Select All and sets it as the application menu; on
+//!   other platforms it is a no-op.
+//! - `MUST NOT` include Undo or Redo in the Edit submenu so Cmd+Z and
+//!   Cmd+Shift+Z reach the WKWebView JS layer where Monaco handles them.
+//! - Refuses menu-install failure as fatal: any `Err` is matched, logged and
+//!   the default menu retained (mechanism: `match` over `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-macOS platforms: no-op.
+//! - When menu construction or installation fails the default menu remains, so
+//!   Cmd+Z may trigger native undo instead of Monaco undo.
+//! - Non-macOS builds expose a no-op `SetAppMenu`.
 
 use crate::dev_log;
 

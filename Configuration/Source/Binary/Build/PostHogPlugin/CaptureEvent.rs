@@ -1,18 +1,26 @@
-//! # Mountain::Binary::Build::PostHogPlugin::CaptureEvent
+//! # Mountain::Binary::Build::PostHogPlugin::CaptureEvent: event emitter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Captures a named PostHog event with optional properties, stamping the
-//! standard Mountain identity (`$app`, `$app_version`, `$build_mode`,
-//! `$component`) before merging caller props.
+//! - `Fn(<EventName>, <Properties>)`: captures a named event with the
+//!   standard properties `$app = "fcd"`, `$app_version = "0.0.1"`,
+//!   `$build_mode = "debug"` and `$component = "mountain"`, then inserts each
+//!   caller property.
+//! - Refuses capture when `CaptureAllowed::Fn()` is false (mechanism: early
+//!   `if` return) or when `Client::Instance` is unset (mechanism: `M!`
+//!   `Let_Some` early return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any capture when capture is not allowed or the client is uninitialised:
-//!   returns early.
+//! - Ignores the result of `Client::capture`.
+//! - Property keys supplied by callers may overlap the standard properties;
+//!   insertion order is the posthog-rs behaviour.
+//! - The standard identity values are hard-coded.
 
 use crate::Binary::Build::PostHogPlugin::{CaptureAllowed, Client, DistinctID};
 
+/// Captures one PostHog event with optional string properties when capture is
+/// allowed.
 pub fn Fn(EventName:&str, Properties:Option<Vec<(&str, &str)>>) {
 	if !CaptureAllowed::Fn() {
 		return;

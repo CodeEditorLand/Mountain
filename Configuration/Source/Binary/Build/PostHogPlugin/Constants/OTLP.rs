@@ -1,13 +1,17 @@
-//! # PostHogPlugin::Constants::OTLP: the per-tier OTLP switch
+//! # Mountain::Binary::Build::PostHogPlugin::Constants::OTLP: the per-tier OTLP switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-tier OTLP enable flag (`Emit`), mirroring `Enabled` for the OTLP pipe
-//! and independent of `Disable`, so each pipe can be flipped separately during
-//! diagnosis.
+//! - `Const`: the compile-time `Emit` value.
+//! - `EmitOTLPSpan::Fn` drops spans when this value is `false`, `0` or `off`;
+//!   it is independent of `Enabled` (`Report`) and `Disable`.
+//! - Refuses a runtime override (mechanism: `env!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A shared switch: this one governs only OTLP.
+//! - Only the exact lowercase strings `false`, `0` and `off` are treated as
+//!   off.
+//! - Governs only the OTLP pipe, not PostHog.
 
+/// Per-tier OTLP enable flag from the compile-time `Emit` environment variable.
 pub const Const:&str = env!("Emit");

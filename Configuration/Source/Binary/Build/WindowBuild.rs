@@ -1,47 +1,46 @@
-//! # Mountain::Binary::Build::WindowBuild
+//! # Mountain::Binary::Build::WindowBuild: main window construction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Creates and configures the main window: builds the initial URL (appending
-//! `?folder=` from `RecentlyOpened.json` when the directory exists), starts
-//! hidden (`visible(false)`) with an initial-state diagnostic script and a
-//! capture-phase Cmd+Z/Cmd+Y block so Monaco owns undo, macOS overlay titlebar,
-//! borderless Windows/Linux, `Inspect`/`DebugServer` devtools hooks;
-//! `BuildInitialURL` lives here because the entry alone reads it.
+//! - `WindowBuild(<Application>, <LocalhostURL>) -> Result<WebviewWindow<Wry>, Box<dyn Error>>`:
+//!   builds the hidden `main` webview window at the initial URL, installs the
+//!   diagnostic and Cmd+Z/Cmd+Y initialization scripts, applies the macOS
+//!   overlay titlebar or Windows/Linux borderless decoration, and enables
+//!   devtools hooks when `Inspect` or `DebugServer` is set in debug builds.
+//! - `BuildInitialURL(<LocalhostURL>) -> String`: appends `?folder=<path>`
+//!   from `RecentlyOpened.json` when the path resolves to a directory, else
+//!   returns `<LocalhostURL>/index.html`.
+//! - Refuses a missing or malformed recent-folder record by falling back to
+//!   plain `index.html` (mechanism: `match`/early return); propagates URL
+//!   parse and window build errors (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No resolvable recent folder: plain `/index.html`; window build errors
-//!   propagate.
+//! - Does not show the window, open DevTools automatically, or wait for the
+//!   frontend ready signal; `AppLifecycle` owns those steps.
+//! - `BuildInitialURL` reads only the first resolvable workspace entry.
+//!
+//! Implementation detail: `BuildInitialURL` is used only by `WindowBuild`.
 
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 
 use crate::IPC::WindServiceHandlers::Utilities::RecentlyOpened::Read::Fn as ReadRecentlyOpened;
 
-/// Creates and configures the main application window.
-///
-/// # Arguments
-///
-/// * `Application` - The Tauri application instance
-/// * `LocalhostURL` - The localhost URL for the webview content
-///
-/// # Returns
-///
-/// A configured `WebviewWindow<Wry>` instance.
+/// Creates and configures the hidden main application window.
 ///
 /// # Platform-Specific Behavior
 ///
-/// - **macOS**: `TitleBarStyle::Overlay` + `hidden_title(true)` keeps the
-///   traffic-light buttons at the top-left but hides the native title bar
-///   strip, so VS Code's custom titlebar (which has `-webkit-app-region: drag`
-///   baked into its CSS) lights up the entire top row as a drag region. The
-///   previous `maximized(true)` was the direct cause of "can't drag the editor
-///   around" - maximized macOS windows are pinned to the screen and refuse all
-///   drag events, regardless of `app-region` CSS.
-/// - **Windows / Linux**: `decorations(false)` keeps the window chrome-less so
-///   the workbench draws its own. We still start `resizable(true)` so the
-///   window can be moved by the drag region.
-/// - **Debug builds**: DevTools auto-open.
+/// - macOS: overlay title bar with hidden title, decorations enabled, content
+///   protected around the traffic lights.
+/// - Windows/Linux: `decorations(false)` so the workbench draws its own
+///   chrome.
+/// - Debug builds: `Inspect` (non-empty, not `0`) enables `devtools(true)`;
+///   `DebugServer` installs an on-page-load console capture script.
+///
+/// # Errors
+///
+/// Returns an error when the initial URL cannot be parsed or the Tauri window
+/// builder fails.
 pub fn WindowBuild(
 	Application:&mut App,
 

@@ -1,14 +1,16 @@
-//! # PostHogPlugin::Constants::Trace: the span filter
+//! # Mountain::Binary::Build::PostHogPlugin::Constants::Trace: the span filter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Span and element filter (`Trace`), a RUST_LOG-shaped string consumed by
-//! `IPC::DevLog::IsEnabled::Fn`; `all` enables every tag. Reserved for the
-//! eventual `tracing-subscriber` EnvFilter and currently duplicated with
-//! `IsEnabled`, which reads `Trace` at runtime.
+//! - `Const`: the compile-time `Trace` value.
+//! - Refuses a runtime override (mechanism: `env!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! A live filter: nothing reads this constant yet.
+//! - No code in Mountain reads this constant; `IPC::DevLog::IsEnabled::Fn`
+//!   reads the runtime `Trace` environment variable instead.
+//! - `HydrateRuntimeEnvironment::Fn` does not copy it into the process
+//!   environment; the eventual `tracing-subscriber` filter is not wired.
 
+/// Span filter value from the compile-time `Trace` environment variable.
 pub const Const:&str = env!("Trace");

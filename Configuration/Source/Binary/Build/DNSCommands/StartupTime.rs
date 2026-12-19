@@ -1,21 +1,26 @@
-//! # DNSCommands::StartupTime: when the DNS server bound
+//! # Mountain::Binary::Build::DNSCommands::StartupTime: when the DNS server bound
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The wall-clock instant the Hickory server bound its UDP socket, captured
-//! once and returned to the webview through `dns_get_server_info`.
+//! - `Const` is the single `OnceCell<String>` holding the bind instant;
+//!   `Init::Fn` writes it once and `Get::Fn` reads it.
+//! - `MUST` set the cell at most once: `OnceCell::set` ignores later writes.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second capture: the cell is set once by `Init::Fn`.
-//! - A panic when nothing was recorded: `Get::Fn` reads `unknown`.
+//! - In-memory only; the value is not persisted across restarts.
+//! - `Get::Fn` returns `unknown` before `Init::Fn` runs.
 //!
-//! Schema index: this file declares its children and holds the one cell.
+//! Cohesive mechanism: `Const` is the one cell shared by `Get` and `Init`.
 
 use once_cell::sync::OnceCell;
 
+/// Wall-clock instant (`T{HH}:{MM}:{SS}Z`) when the Hickory server bound its
+/// UDP socket; set once by `Init::Fn`.
 pub(crate) static Const:OnceCell<String> = OnceCell::new();
 
+/// Reads the recorded bind instant.
 pub mod Get;
 
+/// Records the bind instant once.
 pub mod Init;
