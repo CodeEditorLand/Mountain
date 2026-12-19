@@ -1,25 +1,25 @@
-//! # Mountain::Binary::Initialize::LogLevel
+//! # Mountain::Binary::Initialize::LogLevel: application log level resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the application log level: `RUST_LOG` if parseable, otherwise
-//! `Debug` in debug builds and `Info` in release; `GetDefault` exposes the
-//! build-type default.
+//! - `Resolve() -> LevelFilter`: returns `RUST_LOG` when it parses as a
+//!   `LevelFilter`, otherwise the build-type default.
+//! - `GetDefault() -> LevelFilter`: returns `Debug` in debug builds and `Info`
+//!   in release builds.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unparseable `RUST_LOG`: ignored in favour of the default.
+//! - An unparseable `RUST_LOG` is ignored in favour of the default.
+//! - `Cohesive mechanism:` `Resolve` and `GetDefault` share the build-type
+//!   default; splitting them would duplicate the `cfg!(debug_assertions)`
+//!   choice.
 
 use log::LevelFilter;
 
 /// Resolve the application log level.
 ///
-/// Resolves the log level from the RUST_LOG environment variable,
-/// falling back to platform-appropriate defaults.
-///
-/// # Returns
-///
-/// Returns the resolved log level.
+/// Resolves the log level from the `RUST_LOG` environment variable, falling
+/// back to the build-type default (`Debug` in debug, `Info` in release).
 pub fn Resolve() -> LevelFilter {
 	let EnvironmentLogLevel = std::env::var("RUST_LOG")
 		.ok()
@@ -36,12 +36,7 @@ pub fn Resolve() -> LevelFilter {
 
 /// Get the default log level for the current build type.
 ///
-/// Returns the default log level based on whether this is a debug
-/// or release build.
-///
-/// # Returns
-///
-/// Returns the default log level.
+/// Returns `Debug` in debug builds and `Info` in release builds.
 pub fn GetDefault() -> LevelFilter {
 	if cfg!(debug_assertions) { LevelFilter::Debug } else { LevelFilter::Info }
 }

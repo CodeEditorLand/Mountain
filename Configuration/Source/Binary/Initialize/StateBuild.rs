@@ -1,16 +1,24 @@
-//! # Mountain::Binary::Initialize::StateBuild
+//! # Mountain::Binary::Initialize::StateBuild: application state construction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the application state: `Build`/`BuildWithConfig` optionally run
-//! `ValidateCapabilities` (app-data dir write probe, best-effort), create
-//! `ApplicationState::default()`, and are feature-gated (`Debug` flags,
-//! `Telemetry` spans); `BuildMinimal` returns default state for tests.
+//! - `Build(<Environment>) -> Result<ApplicationState, String>`: builds state
+//!   with `StateBuildConfig::default()`.
+//! - `BuildWithConfig(<Environment>, <Config>) -> Result<ApplicationState, String>`:
+//!   optionally validates capabilities, creates `ApplicationState::default()`
+//!   and emits `Telemetry` spans when that feature is enabled.
+//! - `BuildMinimal(<Handle>) -> Result<ApplicationState, String>` (test or
+//!   `Test` feature only): returns default state and ignores the handle.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Strict-mode validation failure: `"Capability validation failed: …"`; probe
-//!   failures: logged, startup continues read-only.
+//! - Strict-mode validation never fails: `ValidateCapabilities` logs probe
+//!   failures and returns `Ok(())` on every path, so the `Err` arm in
+//!   `BuildWithConfig` is unreachable.
+//! - `StateBuildConfig::enable_snapshots` is not read by `BuildWithConfig`.
+//! - `Cohesive mechanism:` `Build`, `BuildWithConfig`, `BuildMinimal`,
+//!   `StateBuildConfig` and `ValidateCapabilities` share the state-build
+//!   contract.
 
 use std::sync::Arc;
 
@@ -29,16 +37,17 @@ use crate::{
 	dev_log,
 };
 
-/// State build configuration
+/// Configuration controlling how `BuildWithConfig` constructs application
+/// state.
 #[derive(Debug)]
 pub struct StateBuildConfig {
-	/// Enable comprehensive validation
+	/// Run `ValidateCapabilities` before building state.
 	pub strict_validation:bool,
 
-	/// Enable state snapshotting
+	/// Unused by `BuildWithConfig`; reserved on the config surface.
 	pub enable_snapshots:bool,
 
-	/// Log state initialization
+	/// Log the build configuration through `dev_log!`.
 	pub verbose_logging:bool,
 }
 
@@ -62,38 +71,28 @@ impl Default for StateBuildConfig {
 	}
 }
 
-/// Build application state from environment
-///
-/// Creates the application state with all required capabilities
-/// injected from the MountainEnvironment.
-///
-/// # Parameters
-///
-/// - `environment`: Mountain environment containing all capabilities
-///
-/// # Returns
-///
-/// Initialized application state ready for use
+/// Build application state from the environment using
+/// `StateBuildConfig::default()`.
 ///
 /// # Errors
 ///
-/// Returns error if required capabilities are not available
+/// Returns `Err` if strict capability validation fails (currently unreachable;
+/// see `ValidateCapabilities`).
 pub fn Build(
 	Environment:MountainEnvironment,
 ) -> Result<ApplicationState, String> {
 	BuildWithConfig(Environment, StateBuildConfig::default())
 }
 
-/// Build application state with custom configuration
+/// Build application state with an explicit configuration.
 ///
-/// # Parameters
+/// Optionally validates capabilities, creates `ApplicationState::default()` and
+/// emits a `Telemetry` span when the `Telemetry` feature is enabled.
 ///
-/// - `environment`: Mountain environment
-/// - `config`: State build configuration
+/// # Errors
 ///
-/// # Returns
-///
-/// Configured application state
+/// Returns `Err("Capability validation failed: ...")` when strict validation
+/// returns an error (currently unreachable).
 pub fn BuildWithConfig(
 	Environment:MountainEnvironment,
 
@@ -157,8 +156,8 @@ pub fn BuildWithConfig(
 /// Validate required capabilities are available.
 ///
 /// Checks are best-effort: failures emit warnings but never propagate an
-/// error to the caller, so a restricted sandbox or a permissions issue
-/// does not prevent the application from starting.
+/// error to the caller, so a restricted sandbox or a permissions issue does
+/// not prevent the application from starting. Always returns `Ok(())`.
 fn ValidateCapabilities(
 	Environment:&MountainEnvironment,
 ) -> Result<(), String> {
@@ -228,7 +227,10 @@ fn ValidateCapabilities(
 	Ok(())
 }
 
-/// Create minimal state for testing (reduced requirements)
+/// Create minimal state for testing (reduced requirements).
+///
+/// Ignores `_app_handle` and returns `ApplicationState::default()`; available
+/// only under `cfg(test)` or the `Test` feature.
 #[cfg(any(test, feature = "Test"))]
 pub fn BuildMinimal<Handle>(
 	_app_handle:Handle,
@@ -242,6 +244,7 @@ pub fn BuildMinimal<Handle>(
 	Ok(app_state)
 }
 
+/// Tests for `BuildMinimal` default-state behaviour.
 #[cfg(test)]
 mod Test {
 	use super::*;
@@ -249,6 +252,8 @@ mod Test {
 	// `BuildMinimal` deliberately ignores its handle: the minimal state is
 	// the default state and needs no Tauri runtime. Passing a unit value here
 	// exercises that contract without an integration-test AppHandle.
+	/// Proves `BuildMinimal(())` yields the default workspace identifier and no
+	/// workspace memento path.
 	#[test]
 	fn test_state_build() {
 		let state = BuildMinimal(()).expect("minimal state should build");
@@ -263,6 +268,8 @@ mod Test {
 		assert!(state.WorkSpaceMementoPath.lock().is_none());
 	}
 
+	/// Proves `BuildMinimal(0_u8)` yields an empty global memento path and the
+	/// default workspace identifier.
 	#[test]
 	fn test_state_build_minimal() {
 		let state = BuildMinimal(0_u8).expect("minimal state should build");

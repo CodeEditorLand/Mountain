@@ -1,17 +1,19 @@
-//! # Mountain::Binary::Initialize::CLIQuery
+//! # Mountain::Binary::Initialize::CLIQuery: pre-boot CLI queries
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Terminal-level CLI queries answered before Tauri starts: `--version` / `-V`
-//! prints `Mountain <CARGO_PKG_VERSION>` and `--help` / `-h` prints the flag
-//! summary. `Handle` returns the exit code to use, or `None` when no query
-//! flag was given and boot should continue.
+//! - `Handle() -> Option<i32>`: prints `Mountain <CARGO_PKG_VERSION>` for
+//!   `-V`/`--version`, prints the usage summary for `-h`/`--help`, and returns
+//!   `Some(0)`; returns `None` when neither flag appears.
+//! - `MUST` not exit the process: the caller decides whether to exit on
+//!   `Some`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other argument: `None` (never exits the process for ordinary boot
-//!   flags such as `--folder` or a workspace path).
+//! - Scans arguments in order and answers the first query flag only.
+//! - `Implementation detail:` `USAGE` is read only by `Handle`.
 
+/// Usage text printed for `-h`/`--help`.
 const USAGE:&str = "\
 Mountain - the Code Editor Land editor host
 
@@ -32,7 +34,8 @@ ENVIRONMENT:
 ";
 
 /// Answer `--version`/`-V` and `--help`/`-h` before the Tauri event loop
-/// starts. Returns the process exit code when a query flag was matched.
+/// starts. Returns the process exit code when a query flag was matched, or
+/// `None` when boot should continue. Never exits the process itself.
 pub fn Handle() -> Option<i32> {
 	for Argument in std::env::args().skip(1) {
 		match Argument.as_str() {

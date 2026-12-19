@@ -1,18 +1,18 @@
 //! # Mountain::Binary::Main: application orchestration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Application orchestration layer for the Mountain desktop app, declaring
-//! `Entry` (Tokio runtime creation + Tauri builder), `IPCCommands` (all
-//! `#[tauri::command]` handlers), `AppLifecycle` (setup hook: tray, command
-//! registration, IPC server, window, service startup) and `Tray`
-//! (`SwitchTrayIcon`); `Entry::Fn` panics on fatal errors and callers use full
-//! paths, no `pub use`.
+//! - Declares `Entry` (Tokio runtime, Tauri builder, event loop),
+//!   `IPCCommands` (empty shim; commands live under `Binary/IPC`),
+//!   `AppLifecycle` (setup hook) and `Tray` (empty shim; tray commands live
+//!   under `Binary/Tray`).
+//! - `Entry::Fn` logs and returns on fatal runtime or Tauri build failures; it
+//!   does not panic for them.
+//! - `MUST NOT` re-export child items: callers use full paths, no `pub use`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   surfaces.
+//! - Nothing at this level: declaration file; the children own their surfaces.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
@@ -28,16 +28,14 @@
 
 /// Main application entry point.
 ///
-/// Exports `Fn()` which creates the Tokio runtime, initializes application
-/// state, constructs the Tauri builder, and runs the event loop.
+/// Exports `Fn()` which creates the Tokio runtime, initialises state and
+/// workspace folders, builds the Tauri app and runs the event loop.
 pub mod Entry;
 
-/// IPC command handlers.
+/// Organizational shim for IPC commands.
 ///
-/// All `#[tauri::command]` functions providing the frontend-to-backend
-/// invoke bridge: workbench configuration, IPC messaging, Wind desktop
-/// integration, configuration management, status reporting, performance
-/// monitoring, collaboration, and document synchronization.
+/// Declares no children; the `#[tauri::command]` handlers live in the atomic
+/// modules under `Binary/IPC/`.
 pub mod IPCCommands;
 
 /// Application lifecycle management.
@@ -47,8 +45,8 @@ pub mod IPCCommands;
 /// creation, environment configuration, and async service startup.
 pub mod AppLifecycle;
 
-/// System tray commands.
+/// Organizational shim for tray commands.
 ///
-/// Exports the `SwitchTrayIcon()` Tauri command for switching the system
-/// tray icon based on the active theme (light or dark mode).
+/// Declares no children; tray commands live in the atomic modules under
+/// `Binary/Tray/`.
 pub mod Tray;

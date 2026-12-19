@@ -1,35 +1,28 @@
-//! # Mountain::Binary::IPC::WindConfigurationCommand
+//! # Mountain::Binary::IPC::WindConfigurationCommand: Wind desktop config IPC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainGetWindDesktopConfiguration`: returns the Wind
-//! desktop configuration for frontend initialisation via `ConfigurationBridge`.
+//! - `MountainGetWindDesktopConfiguration(AppHandle) -> Result<Value, String>`:
+//!   returns the Wind desktop configuration from
+//!   `ConfigurationBridge::mountain_get_wind_desktop_configuration` as JSON.
+//! - Refuses load or serialisation failures with `Err(String)` (mechanism:
+//!   `Result` via `?` and `M!` with context `Failed to serialize configuration`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Load failures propagate; serialisation failures: `"Failed to serialize
-//!   configuration: …"`.
+//! - Does not validate the configuration shape; it forwards whatever the
+//!   bridge returns.
+//! - `External contract:` the `#[tauri::command]` name is the wire name.
 
 use serde_json::{Value, to_value};
 use tauri::AppHandle;
 
-/// Get Wind desktop configuration.
-///
-/// Retrieves the Wind desktop configuration for frontend initialization.
-///
-/// # Arguments
-///
-/// * `app_handle` - Tauri application handle
-///
-/// # Returns
-///
-/// Returns Wind configuration JSON, or an error string.
+/// Get Wind desktop configuration for frontend initialisation.
 ///
 /// # Errors
 ///
-/// Returns an error if:
-/// - Configuration cannot be loaded
-/// - Serialization fails
+/// Returns an error string if the configuration cannot be loaded or serialised
+/// to JSON.
 #[tauri::command]
 pub async fn MountainGetWindDesktopConfiguration(
 	app_handle:AppHandle,

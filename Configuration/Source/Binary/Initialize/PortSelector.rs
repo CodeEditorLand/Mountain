@@ -1,32 +1,23 @@
-//! # Mountain::Binary::Initialize::PortSelector
+//! # Mountain::Binary::Initialize::PortSelector: localhost port selection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Selects an unused localhost port via `portpicker::pick_unused_port` and
-//! builds the `http://localhost:<port>` URL for the localhost server.
+//! - `Select() -> Option<u16>`: returns an unused localhost port via
+//!   `portpicker::pick_unused_port`, or `None` when none is available.
+//! - `BuildURL(u16) -> String`: formats `http://localhost:<Port>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No free port available: `Select` returns `None`.
+//! - Does not reserve the port: another process can bind it before the caller
+//!   does.
+//! - `Cohesive mechanism:` `Select` and `BuildURL` form the localhost endpoint
+//!   pair.
 
 /// Select an unused port for the localhost server.
 ///
-/// Finds an available port on localhost and returns it.
-///
-/// # Returns
-///
-/// Returns the selected port number, or `None` when no free port exists.
+/// Finds an available port on localhost and returns it, or `None` when no free
+/// port exists.
 pub fn Select() -> Option<u16> { portpicker::pick_unused_port() }
 
-/// Build localhost URL from port number.
-///
-/// Creates a localhost URL from the provided port number.
-///
-/// # Arguments
-///
-/// * `Port` - Port number
-///
-/// # Returns
-///
-/// Returns the localhost URL string.
+/// Build the localhost URL for `Port`.
 pub fn BuildURL(Port:u16) -> String { format!("http://localhost:{}", Port) }

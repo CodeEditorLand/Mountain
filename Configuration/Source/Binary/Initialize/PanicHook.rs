@@ -1,31 +1,30 @@
-//! # Mountain::Binary::Initialize::PanicHook
+//! # Mountain::Binary::Initialize::PanicHook: process-wide panic hook
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Process-wide panic hook installed before the Tokio runtime and the Tauri
-//! event loop start: `Install` writes the panic message, source location and
-//! thread name to stderr and to the Mountain dev log
-//! (`IPC::DevLog::WriteToFile`), appends a captured backtrace when
-//! `RUST_BACKTRACE` is set, then delegates to the previous hook so default
-//! abort/unwind behaviour is preserved.
+//! - `Install()`: replaces the panic hook with one that writes the panic
+//!   message, source location and thread name to stderr and to the Mountain
+//!   dev log (`IPC::DevLog::WriteToFile`), appends a captured backtrace when
+//!   `RUST_BACKTRACE` is set and non-`0`, then delegates to the previous hook.
+//! - `MUST` preserve default abort/unwind behaviour: the previous hook is
+//!   always called last.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A GUI build launched from Finder has no visible stderr, and `dev_log!` is
-//! compiled out in release builds, so a panic previously vanished without a
-//! trace in `Mountain.dev.log`. The hook puts panics on the same file stream
-//! every other diagnostic uses, in both debug and release builds.
+//! - Does not prevent recursion if the previous hook panics; it contains no
+//!   explicit panic path of its own.
+//! - Calling `Install` more than once chains another wrapper around the
+//!   current hook.
 //!
-//! ## What it refuses
-//!
-//! - A panic inside the hook itself: every step is fallible-tolerant (ignored
-//!   results, no unwrap), so the hook never recurses or masks the original
-//!   panic.
+//! Because: a GUI build launched from Finder has no visible stderr and
+//! `dev_log!` is compiled out in release builds, so the hook puts panics on the
+//! same file stream every other diagnostic uses.
 
 use std::{backtrace::Backtrace, env, panic, thread};
 
-/// Installs the panic hook once. Calling it again replaces the hook with a new
-/// one chained to the current hook, so it is meant to be called once at boot.
+/// Installs the process-wide panic hook, chaining to the previously installed
+/// hook. Calling it again wraps the current hook, so it is meant to be called
+/// once at boot.
 pub fn Install() {
 	let Previous = panic::take_hook();
 

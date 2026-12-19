@@ -1,19 +1,21 @@
 //! # Mountain::Binary::Initialize: pre-Tauri startup utilities
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pre-Tauri startup utilities invoked before the event loop begins:
-//! `CLIParse` (typed configuration), `StateBuild` (`MountainState` from disk
-//! and defaults), `PortSelector` (available TCP port for IPC) and `LogLevel`
-//! (from flags and env).
+//! - Declares the pre-Tauri startup children: `CLIParse` (workspace folder
+//!   resolution), `CLIQuery` (`--version`/`--help`), `PanicHook`,
+//!   `StateBuild` (`ApplicationState` construction), `PortSelector` (localhost
+//!   TCP port) and `LogLevel` (`RUST_LOG` and build default).
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own startup.
+//! - Nothing at this level: declaration file; each child owns its own startup
+//!   surface.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Parse and validate command-line arguments into a typed configuration struct.
+/// Parse CLI arguments and resolve workspace folders.
 pub mod CLIParse;
 
 /// Answer terminal-level `--version` / `--help` queries before boot.
@@ -22,11 +24,11 @@ pub mod CLIQuery;
 /// Install the process-wide panic hook (stderr + dev-log sink).
 pub mod PanicHook;
 
-/// Assemble the initial `MountainState` from disk and defaults.
+/// Build the initial `ApplicationState` from the environment and defaults.
 pub mod StateBuild;
 
-/// Select an available TCP port for the IPC server at startup.
+/// Select an available localhost TCP port for the IPC server at startup.
 pub mod PortSelector;
 
-/// Resolve the active log level from CLI flags and environment variables.
+/// Resolve the active log level from `RUST_LOG` and the build default.
 pub mod LogLevel;

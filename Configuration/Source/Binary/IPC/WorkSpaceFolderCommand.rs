@@ -1,17 +1,24 @@
-//! # Mountain::Binary::IPC::WorkSpaceFolderCommand
+//! # Mountain::Binary::IPC::WorkSpaceFolderCommand: workspace folder IPC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri commands for runtime workspace folders:
-//! `MountainWorkSpaceOpenFolder` validates each path (canonicalises, builds a
-//! directory URL), replaces the folder set and broadcasts;
-//! `MountainWorkSpaceListFolders` returns the current set;
-//! `MountainWorkSpaceCloseAllFolders` clears it.
+//! - `MountainWorkSpaceOpenFolder(AppHandle, State<Arc<ApplicationState>>, Vec<String>) -> Result<Vec<WorkSpaceFolderPayload>, String>`:
+//!   validates each path, replaces the folder set, broadcasts the change and
+//!   returns the new list.
+//! - `MountainWorkSpaceListFolders(State<Arc<ApplicationState>>) -> Result<Vec<WorkSpaceFolderPayload>, String>`:
+//!   returns the current folder set without mutating state.
+//! - `MountainWorkSpaceCloseAllFolders(AppHandle, State<Arc<ApplicationState>>) -> Result<Value, String>`:
+//!   clears the set, broadcasts the removal and returns `Value::Null`.
+//! - Refuses an empty path list, a malformed `file:` URL, a non-directory path
+//!   and a URL build failure with `Err(String)` before mutating the set
+//!   (mechanism: `Result` via `?`, `M!` guard and `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty path list: `"No paths provided"`; bad file URL, non-directory or URL
-//!   build failure: error strings, existing set untouched.
+//! - A path that cannot be canonicalised falls back to the raw path rather
+//!   than failing.
+//! - Does not verify the caller is a trusted webview beyond Tauri IPC.
+//! - `External contract:` the `#[tauri::command]` names are the wire names.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -35,10 +42,13 @@ use crate::{
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkSpaceFolderPayload {
+	/// Directory URL (`file://...`) for the folder.
 	pub URI:String,
 
+	/// Display name (last path component, or the raw input as fallback).
 	pub Name:String,
 
+	/// Zero-based position of the folder in the open set.
 	pub Index:usize,
 }
 
@@ -51,8 +61,14 @@ impl From<&WorkSpaceFolderStateDTO> for WorkSpaceFolderPayload {
 /// Open one or more workspace folders, replacing any currently-open set.
 ///
 /// Returns the new folder list so Sky can update its sidebar without a
-/// round-trip. The caller should pass absolute filesystem paths; URLs
-/// are accepted and parsed, but Tauri dialog results are typically paths.
+/// round-trip. The caller should pass absolute filesystem paths; URLs are
+/// accepted and parsed, but Tauri dialog results are typically paths.
+///
+/// # Errors
+///
+/// Returns an error string when `paths` is empty, a `file:` URL is malformed,
+/// a path is not a directory, a directory URL cannot be built, or a folder DTO
+/// cannot be constructed. The existing folder set is left untouched.
 #[tauri::command]
 pub async fn MountainWorkSpaceOpenFolder(
 	app_handle:AppHandle,
@@ -117,6 +133,8 @@ pub async fn MountainWorkSpaceOpenFolder(
 }
 
 /// Return the current workspace folder set without mutating anything.
+///
+/// Never returns `Err`; the `Result` matches the Tauri command convention.
 #[tauri::command]
 pub async fn MountainWorkSpaceListFolders(
 	state:State<'_, Arc<ApplicationState>>,
@@ -132,7 +150,7 @@ pub async fn MountainWorkSpaceListFolders(
 /// Close every workspace folder - equivalent to VS Code's
 /// `workbench.action.closeFolder`. Extensions that subscribe to
 /// `onDidChangeWorkspaceFolders` receive an event whose `removed` array
-/// contains every previously-open folder.
+/// contains every previously-open folder. Never returns `Err`.
 #[tauri::command]
 pub async fn MountainWorkSpaceCloseAllFolders(
 	app_handle:AppHandle,

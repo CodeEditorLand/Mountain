@@ -1,17 +1,21 @@
-//! # Mountain::Binary::IPC::VineSubscribeCommand
+//! # Mountain::Binary::IPC::VineSubscribeCommand: Vine notification IPC commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command surface exposing the process-wide Vine notification broadcast
-//! to Sky/Wind via `Channel<NotificationFramePayload>` (camelCase frame:
-//! `sideCarIdentifier`, `method`, `parameters`, `timestampNanos`):
-//! `vine_subscribe_notifications` returns the post-subscribe subscriber count
-//! and spawns a drain task; `vine_subscriber_count` is a diagnostic.
+//! - `vine_subscribe_notifications(Channel<NotificationFramePayload>) -> Result<usize, String>`:
+//!   returns a fresh broadcast subscription, spawns a drain task onto the
+//!   Tauri channel and returns the post-subscribe subscriber count.
+//! - `vine_subscriber_count() -> Result<usize, String>`: returns the active
+//!   broadcast subscriber count.
+//! - `MUST NOT` block the Vine producer: a slow subscriber drops the oldest
+//!   frames (capacity 4096) and reports the gap via `ReportNotificationLag`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: a closed channel ends the drain task; lagged receivers
-//!   are reported via `ReportNotificationLag` (drop-oldest).
+//! - Never returns `Err`: both commands always return `Ok`.
+//! - A closed channel ends the drain task; frames published before subscribe
+//!   are not replayed.
+//! - `External contract:` the `#[tauri::command]` names are the wire names.
 
 use serde::Serialize;
 use serde_json::Value;
@@ -20,30 +24,33 @@ use Vine::Client::SubscribeNotifications::Fn as SubscribeNotifications;
 
 use crate::dev_log;
 
-/// Webview-facing notification frame. Mirror of the Rust
-/// `Vine::Client::NotificationFrame` with camelCase field names per
-/// Land's wire convention. Field renames keep Sky's TS bindings
-/// stable even if the Rust struct evolves.
+/// Webview-facing subset of `Vine::Client::NotificationFrame` with camelCase
+/// field names per Land's wire convention.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationFramePayload {
+	/// Originating sidecar identifier (e.g. `cocoon-main`).
 	pub side_car_identifier:String,
 
+	/// gRPC method name for this notification.
 	pub method:String,
 
+	/// JSON payload deserialised from the wire.
 	pub parameters:Value,
 
+	/// Process-relative nanosecond timestamp at fan-out time.
 	pub timestamp_nanos:u64,
 }
 
-/// Subscribe to the Vine notification broadcast. Each call returns a
-/// fresh subscription (own broadcast::Receiver) and spawns a tokio
-/// task that drains the receiver onto the supplied Tauri Channel
-/// until the webview drops it. Drop-oldest at capacity 4096; slow
-/// subscribers may see gaps but never block the producer.
+/// Subscribe to the Vine notification broadcast.
 ///
-/// Returns the current subscriber count (post-subscribe) so the
-/// frontend can verify the channel is registered.
+/// Each call returns a fresh subscription (own broadcast::Receiver) and spawns
+/// a tokio task that drains the receiver onto the supplied Tauri Channel until
+/// the webview drops it. Drop-oldest at capacity 4096; slow subscribers may
+/// see gaps but never block the producer.
+///
+/// Returns the current subscriber count (post-subscribe) so the frontend can
+/// verify the channel is registered. Never returns `Err`.
 #[tauri::command]
 pub async fn vine_subscribe_notifications(
 	channel:Channel<NotificationFramePayload>,
@@ -106,8 +113,9 @@ pub async fn vine_subscribe_notifications(
 }
 
 /// Diagnostic: how many active subscribers exist on the broadcast.
-/// Useful from the frontend for verifying that prior subscriptions
-/// haven't leaked across reloads.
+///
+/// Useful from the frontend for verifying that prior subscriptions have not
+/// leaked across reloads. Never returns `Err`.
 #[tauri::command]
 pub async fn vine_subscriber_count() -> Result<usize, String> {
 	Ok(Vine::Client::SubscriberCount::Fn())

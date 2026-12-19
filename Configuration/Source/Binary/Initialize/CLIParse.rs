@@ -1,28 +1,33 @@
-//! # Mountain::Binary::Initialize::CLIParse
+//! # Mountain::Binary::Initialize::CLIParse: CLI workspace folder resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! CLI workspace parsing: `Parse` finds a `*.code-workspace` argument,
-//! `HasWorkSpaceArgument` tests it, and `ParseWorkSpaceFolders` resolves
-//! folders by precedence — `--folder`/`-F` pairs, positional directories,
-//! `Open` env (platform-separated), top `RecentlyOpened.json` entry, CWD
-//! walk-up to a project marker (unless `Walk` is off; skipped at `/`), then
-//! HOME; results are canonicalised.
+//! - `Parse() -> Option<PathBuf>`: returns the first CLI argument ending in
+//!   `.code-workspace`.
+//! - `HasWorkSpaceArgument() -> bool`: returns `Parse().is_some()`.
+//! - `ParseWorkSpaceFolders() -> Vec<PathBuf>`: resolves folders in
+//!   precedence order: `--folder`/`-F` pairs, positional directories, `Open`
+//!   env (platform-separated), top `RecentlyOpened.json` entry, CWD walk-up
+//!   to a project marker (unless `Walk` is off; skipped at `/`), then HOME;
+//!   existing paths are canonicalised.
+//! - `MUST` return only directories: non-directory candidates are dropped with
+//!   a warning (mechanism: `filter_map` + `is_dir`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-directory candidates are dropped with a warning.
+//! - Canonicalisation is best-effort: a path that cannot be canonicalised is
+//!   returned unchanged.
+//! - Does not deduplicate resolved folders or verify a `.code-workspace` file
+//!   exists.
+//! - `Implementation detail:` `ResolveRecentlyOpenedTopFolder` and
+//!   `WalkUpToProjectRoot` serve `ParseWorkSpaceFolders` only.
 
 use std::path::{Path, PathBuf};
 
-/// Parse CLI arguments and extract workspace path.
+/// Parse CLI arguments and extract a workspace file path.
 ///
-/// Looks for a .code-workspace file argument in the command-line
-/// arguments and returns it if found.
-///
-/// # Returns
-///
-/// Returns the workspace file path if found, or None.
+/// Looks for a `.code-workspace` file argument in the command-line arguments
+/// and returns the first match, or `None` when no argument has that suffix.
 pub fn Parse() -> Option<PathBuf> {
 	let CLIArgs:Vec<String> = std::env::args().collect();
 
@@ -34,21 +39,27 @@ pub fn Parse() -> Option<PathBuf> {
 
 /// Check if a workspace argument was provided.
 ///
-/// Returns true if a workspace file path was found in CLI arguments.
+/// Returns `true` when a `.code-workspace` argument is present in CLI args.
 pub fn HasWorkSpaceArgument() -> bool { Parse().is_some() }
 
 /// Parse workspace folder paths from CLI / env with the following precedence:
 ///
-/// 1. Every `--folder <path>` pair on the command line (repeatable).
+/// 1. Every `--folder <path>` / `-F <path>` pair on the command line
+///    (repeatable).
 /// 2. Any non-flag positional argument that resolves to an existing directory
 ///    (convention used when the user drags a folder onto the app).
 /// 3. `Open` env var (colon-separated on POSIX, `;`-separated on Windows to
 ///    match the platform's PATH delimiter).
-/// 4. The current working directory, if no other source is available AND `Walk`
-///    isn't set to `false`.
+/// 4. The top resolvable workspace entry of
+///    `~/.land/workspaces/RecentlyOpened.json` (same probe as
+///    `Binary/Build/WindowBuild.rs::BuildInitialURL`).
+/// 5. The current working directory, walked up to the nearest project marker,
+///    if no other source is available AND `Walk` is enabled (`1`/`true`/
+///    `yes`/`on`; default on); skipped when the CWD is the filesystem root.
+/// 6. The user's HOME directory.
 ///
-/// Returned paths are canonicalised; non-existent / non-directory entries
-/// are dropped with a warning.
+/// Non-existent / non-directory entries are dropped with a warning;
+/// canonicalisation is best-effort and falls back to the raw path.
 pub fn ParseWorkSpaceFolders() -> Vec<PathBuf> {
 	let mut Collected:Vec<PathBuf> = Vec::new();
 
@@ -102,19 +113,10 @@ pub fn ParseWorkSpaceFolders() -> Vec<PathBuf> {
 		}
 	}
 
-	// Recently-opened fallback. The webview's initial URL is built from
-	// `~/.land/workspaces/RecentlyOpened.json`'s top entry (see
-	// `Binary/Build/WindowBuild.rs::BuildInitialURL`), so when the user
-	// picks a folder from the recent-list / "Open Folder" UI, the URL
-	// loads with `?folder=<their-pick>` but Mountain's boot-time seeder
-	// previously fell straight through to CWD walk-up. Result: webview
-	// title says "Mountain" but Cocoon's init payload ships "FIDDEE",
-	// vscode.git scans the wrong root, SCM panel reports zeros while
-	// `git status` in the actual folder shows uncommitted changes.
-	//
-	// Probe the same source of truth as `BuildInitialURL` so the seeded
-	// workspace and the loaded URL agree. Slot this between env/CLI
-	// (explicit user intent) and CWD walk-up (last resort).
+	// Recently-opened fallback. Probe the same source of truth as
+	// `BuildInitialURL` so the boot-seeded workspace agrees with the URL the
+	// webview loads. Slot this between explicit CLI/env input and the CWD
+	// walk-up.
 	if Collected.is_empty() {
 		match ResolveRecentlyOpenedTopFolder() {
 			Some(Path) => {
@@ -236,16 +238,13 @@ fn ResolveRecentlyOpenedTopFolder() -> Option<PathBuf> {
 }
 
 /// Walk up from `Start` looking for a project-root marker (`Cargo.toml`,
-/// `package.json`, `.git`, `pyproject.toml`, `go.mod`, `pnpm-workspace.yaml`).
-/// Returns the first ancestor that owns one. Falls back to `Start` itself
-/// when nothing matches before the filesystem root.
+/// `package.json`, `.git`, `pyproject.toml`, `go.mod`, `pnpm-workspace.yaml`,
+/// `deno.json`, `deno.jsonc`). Returns the first ancestor that owns one, or
+/// `Start` itself when nothing matches before the filesystem root.
 ///
 /// Why: when a developer launches the binary from a `Target/debug/` build
-/// directory, `current_dir()` is the build folder, which has no source
-/// files. `vscode.workspace.findFiles('**/*')` walks it and returns
-/// nothing; the SCM panel can't find a repo; tree-views render empty.
-/// Walking up to the nearest project root mirrors what every
-/// `git`/`cargo`/`npm` CLI does and gives extensions a workspace folder
+/// directory, `current_dir()` is the build folder, which has no source files.
+/// Walking up to the nearest project root gives extensions a workspace folder
 /// they can actually scan.
 fn WalkUpToProjectRoot(Start:&Path) -> PathBuf {
 	const Markers:&[&str] = &[

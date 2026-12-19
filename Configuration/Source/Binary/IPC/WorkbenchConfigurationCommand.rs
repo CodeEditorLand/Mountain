@@ -1,16 +1,17 @@
-//! # Mountain::Binary::IPC::WorkbenchConfigurationCommand
+//! # Mountain::Binary::IPC::WorkbenchConfigurationCommand: workbench config IPC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `MountainGetWorkbenchConfiguration`: builds the initial
-//! sandbox configuration for Sky via
-//! `InitializationData::ConstructSandboxConfiguration` (workspace folders,
-//! settings, app state) and returns it as JSON.
+//! - `MountainGetWorkbenchConfiguration(AppHandle, State<Arc<ApplicationState>>) -> Result<Value, String>`:
+//!   builds the initial sandbox configuration for Sky via
+//!   `InitializationData::ConstructSandboxConfiguration` and returns it as JSON.
+//! - Refuses construction failures with `Err(String)` after logging the error
+//!   (mechanism: `Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Construction failures (file system, JSON parsing, state locking): logged
-//!   and returned as strings.
+//! - Does not retry or fall back to a partial configuration on failure.
+//! - `External contract:` the `#[tauri::command]` name is the wire name.
 
 use std::sync::Arc;
 
@@ -25,26 +26,14 @@ use crate::{
 
 /// Provides the initial workbench configuration to the Sky frontend.
 ///
-/// This command is called by the frontend during initialization to receive
-/// the sandbox configuration including workspace folders, settings, and
-/// other application state needed to bootstrap the UI.
-///
-/// # Arguments
-///
-/// * `ApplicationHandle` - Tauri application handle for accessing system
-///   resources
-/// * `State` - Global application state containing workspace information
-///
-/// # Returns
-///
-/// Returns a JSON object containing the workbench configuration on success,
-/// or a string error message on failure.
+/// Called by the frontend during initialisation to receive the sandbox
+/// configuration including workspace folders, settings, and other application
+/// state needed to bootstrap the UI.
 ///
 /// # Errors
 ///
-/// Returns an error string if:
-/// - Configuration construction fails (file system errors, JSON parsing)
-/// - State locking fails (concurrent access issues)
+/// Returns an error string if configuration construction fails (file system
+/// errors, JSON parsing, state locking).
 #[tauri::command]
 pub async fn MountainGetWorkbenchConfiguration(
 	ApplicationHandle:AppHandle,

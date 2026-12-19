@@ -1,17 +1,26 @@
-//! # Mountain::Binary::Main::AppLifecycle
+//! # Mountain::Binary::Main::AppLifecycle: Tauri setup hook orchestration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri setup hook orchestration: tray initialisation (Dark/Light),
-//! command registration, IPC server setup, main window build,
-//! `MountainEnvironment`/`ApplicationRunTime` creation, status reporter,
-//! advanced features, Wind sync and post-setup async service initialisation;
-//! also hosts the `Disable=true` master gate and dev-only DebugServer launch.
-//!
-//! ## What it refuses
-//!
-//! - Setup errors return `Result<(), Box<dyn Error>>`; non-critical failures
+//! - `AppLifecycleSetup(<App>, <AppHandle>, <LocalhostUrl>, <Scheduler>, <State>) -> Result<(), Box<dyn Error>>`:
+//!   runs the setup sequence: localhost URL registration, tray, command
+//!   registration, IPC server, main window, menu, debug DevTools/DebugServer,
+//!   CloseRequested intercept, userdata directories, memento hydration,
+//!   environment/runtime creation, status reporter, advanced features, Wind
+//!   sync and async post-setup services.
+//! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
+//! - `Disable=true` (env `Disable`, case-insensitive) skips the CloseRequested
+//!   intercept and the Cocoon/Air sidecar spawns; non-critical setup failures
 //!   are logged and startup continues.
+//!
+//! ## Limits
+//!
+//! - Non-critical registration failures (tray, commands, IPC server, status
+//!   reporter, advanced features, Wind sync) are logged only.
+//! - Post-setup services run in a detached async task; `AppLifecycleSetup`
+//!   returns before they finish.
+//! - `Implementation detail:` `IsLandDisabled` and `TraceStep!` serve
+//!   `AppLifecycleSetup` only.
 
 use std::sync::Arc;
 
@@ -23,13 +32,10 @@ use crate::dev_log;
 use crate::Binary::Debug::WebkitServer;
 
 /// Master "disable Land customisations" gate. Returns `true` when the
-/// `Disable=true` env var is set (PascalCase, single-word, matching
-/// the rest of Land's env surface in `.env.Land.Diagnostics`). When
-/// enabled, Mountain skips:
+/// `Disable` env var equals `true` (case-insensitive; matches the single-word
+/// env surface in `.env.Land.Diagnostics`). When enabled, Mountain skips:
 ///   - `WindowEvent::CloseRequested` intercept (Cmd+W routes natively)
 ///   - Cocoon + Air sidecar spawn
-///   - The Wind / SkyBridge advanced-features registration
-///   - The smoke-test gating that would otherwise activate via Sky
 ///
 /// Code paths are NOT removed - just skipped at runtime so a clean
 /// `Disable=` env var (or `Disable=false`) restores stock behaviour.
@@ -61,7 +67,7 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
-/// Logs a checkpoint message at TRACE level.
+/// Logs a lifecycle checkpoint through `dev_log!`.
 macro_rules! TraceStep {
 
 	($($arg:tt)*) => {{
@@ -72,30 +78,15 @@ macro_rules! TraceStep {
 
 /// Sets up the application lifecycle during Tauri initialization.
 ///
-/// This function coordinates all setup operations:
-/// 1. System tray initialization
-/// 2. Native command registration
-/// 3. IPC server initialization
-/// 4. Main window creation
-/// 5. Mountain environment setup
-/// 6. Application runtime setup
-/// 7. Status reporter initialization
-/// 8. Advanced features initialization
-/// 9. Wind advanced sync initialization
-/// 10. Async post-setup initialization
+/// Coordinates tray initialisation, command registration, IPC server setup,
+/// main window build, userdata directory preparation, environment and runtime
+/// creation, status reporter, advanced features, Wind sync and the async
+/// post-setup service sequence (configuration, extension scan, Vine, Cocoon,
+/// Air, lifecycle phase fallbacks).
 ///
-/// # Parameters
+/// # Errors
 ///
-/// * `app` - Mutable reference to Tauri App instance
-/// * `app_handle` - Cloned Tauri AppHandle for async operations
-/// * `localhost_url` - URL for the development server
-/// * `scheduler` - Arc-wrapped Echo Scheduler
-/// * `app_state` - Application state clone
-///
-/// # Returns
-///
-/// `Result<(), Box<dyn std::error::Error>>` - Ok on success, Err on critical
-/// failure
+/// Returns an error when the main window cannot be built (`WindowBuild`).
 #[Rail::gated]
 pub fn AppLifecycleSetup(
 	app:&mut tauri::App,
@@ -512,7 +503,7 @@ pub fn AppLifecycleSetup(
 				}
 			}
 
-			// Atom I7: ensure `security.workspace.trust.enabled: false` lives
+			// Ensure `security.workspace.trust.enabled: false` lives
 			// in User/settings.json. Without it, opening the Land repo as a
 			// workspace triggers VS Code's workspace-trust gate: built-in
 			// extensions whose `location` is inside the picked folder are
@@ -732,7 +723,7 @@ pub fn AppLifecycleSetup(
 				// can walk extension manifests and seed `git.enabled = true`,
 				// `git.path = null`, `git.autoRepositoryDetection = true`, plus
 				// every other `contributes.configuration.properties[*].default`
-				// the 113 scanned extensions declare. The first-pass merge
+				// the scanned extensions declare. The first-pass merge
 				// logged "0 top-level keys"; this pass should
 				// log a much larger count. User / workspace
 				// overrides applied during the first pass are
@@ -829,9 +820,9 @@ pub fn AppLifecycleSetup(
 		// `lifecycle:advancePhase` over Tauri IPC when the workbench is
 		// truly interactive (`Restored`) and when late-binding extensions
 		// should stop blocking (`Eventually`). `AdvanceAndBroadcast`
-		// rejects backwards/same-phase advances (LifecyclePhaseState.rs:53),
-		// so the timers below are pure fallbacks: if Sky has already driven
-		// the phase, these become no-ops and log nothing visible.
+		// rejects backwards/same-phase advances, so the timers below are pure
+		// fallbacks: if Sky has already driven the phase, these become no-ops
+		// and log nothing visible.
 		//
 		// The windows are deliberately generous - a debug-electron cold
 		// boot with 98 extensions has been observed to finish its
