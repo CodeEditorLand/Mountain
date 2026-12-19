@@ -25,6 +25,7 @@ tokio-test = { workspace = true }
 Lexeme = { workspace = true }
 Connective = { workspace = true }
 Composite = { workspace = true }
+Console = { workspace = true }
 Rail = { workspace = true }
 Store = { workspace = true }
 

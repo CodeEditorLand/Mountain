@@ -15,30 +15,9 @@ use std::sync::OnceLock;
 
 static TagCache:OnceLock<Vec<String>> = OnceLock::new();
 
-const ShortModeMutedTags:&[&str] = &[
-	"grpc-verbose",
-	"vfs-verbose",
-	"fs-route",
-	"tauri-invoke",
-	"rpc-latency",
-	"tree-latency",
-	"nls",
-	"fs-read",
-	"preflight",
-	"wsns",
-	"storage-verbose",
-	"config-prime",
-	"cel-dispatch",
-	"output-verbose",
-	"command-register",
-	"provider-register",
-	"ext-scan-verbose",
-	"channel-stub",
-	"commands-verbose",
-	"scheme-assets",
-	"cocoon-stderr-verbose",
-	"vscode-api-gap",
-];
+/// The short-mode mute list lives in `Console::DevLog` so every embedder
+/// hides the same firehose tags.
+const ShortModeMutedTags:&[&str] = Console::DevLog::ShortModeMutedTags;
 
 pub(super) fn EnabledTags() -> &'static Vec<String> {
 	TagCache.get_or_init(|| {
