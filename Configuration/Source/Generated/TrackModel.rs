@@ -516,10 +516,10 @@ pub fn Delegate() -> &'static [(
     &[
         (
             "open_channel_from_mountain",
-            "tonic::Streaming <::Vine::Generated::Envelope >",
+            "tonic::Streaming < Vine::Generated::Envelope >",
             "Self::OpenChannelFromMountainStream",
             "Special",
-            "{ use futures_util::StreamExt ; let ChannelID = NextChannelID.fetch_add(1, Ordering::Relaxed) ; let(OutTx, OutRx) = mpsc::channel::<::Vine::Generated::Envelope >(1024) ; let mut StaleChannelIDs : Vec < u64 > = Vec::new() ; let _ = CHANNEL_REGISTRY.scan::< u64,() >(.., | Key, _ | { StaleChannelIDs.push(* Key) ; std::ops::ControlFlow::Continue(()) }) ; for StaleChannelID in StaleChannelIDs { if CHANNEL_REGISTRY.remove(& StaleChannelID).is_some() { dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={} \\\n\t\t\t\t\t drains stale channel_id={}\", ChannelID, StaleChannelID) ; } } let _ = CHANNEL_REGISTRY.insert(ChannelID, OutTx.clone()) ; dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={}\", ChannelID) ; SpawnChannelReadPump::Fn(self.clone(), ChannelID, request.into_inner(), OutTx ,) ; let OutboundStream = ReceiverStream::new(OutRx).map(| E | Ok(E)) ; Ok(tonic::Response::new(Box::pin(OutboundStream))) }",
+            "{ use futures_util::StreamExt ; let ChannelID = NextChannelID.fetch_add(1, Ordering::Relaxed) ; let(OutTx, OutRx) = mpsc::channel::< Vine::Generated::Envelope >(1024) ; let mut StaleChannelIDs : Vec < u64 > = Vec::new() ; let _ = CHANNEL_REGISTRY.scan::< u64,() >(.., | Key, _ | { StaleChannelIDs.push(* Key) ; std::ops::ControlFlow::Continue(()) }) ; for StaleChannelID in StaleChannelIDs { if CHANNEL_REGISTRY.remove(& StaleChannelID).is_some() { dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={} \\\n\t\t\t\t\t drains stale channel_id={}\", ChannelID, StaleChannelID) ; } } let _ = CHANNEL_REGISTRY.insert(ChannelID, OutTx.clone()) ; dev_log !(\"cocoon\", \"[CocoonService] open_channel_from_mountain channel_id={}\", ChannelID) ; SpawnChannelReadPump::Fn(self.clone(), ChannelID, request.into_inner(), OutTx ,) ; let OutboundStream = ReceiverStream::new(OutRx).map(| E | Ok(E)) ; Ok(tonic::Response::new(Box::pin(OutboundStream))) }",
         ),
         (
             "process_mountain_request",
