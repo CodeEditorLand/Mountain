@@ -136,13 +136,13 @@ ExtensionHostCocoon = []
 # Off by default so a missing or stale tree never breaks the build; turn it on
 # to compile the tree and let ProviderLookup consult `Generated::Matrix::TILE`
 # between the manual provider match and the wildcard Passthrough fallback.
-water_generated = []
+Water_Generated = []
 
 # Mountain's authored override tree (`Configuration/Override/`, indexed by
 # `Override/Module.rs` + `Override/Matrix.rs`): an override file wins over the
-# Water-generated file for the same surface. Implies `water_generated` because
+# Water-generated file for the same surface. Implies `Water_Generated` because
 # the generated FeatureSurface map and tile tree are its fallback.
-water_override = ["water_generated"]
+Water_Override = ["Water_Generated"]
 
 # Research-preview only: the in-process debugger (`Binary/DebugREPL.rs`),
 # started only when `DebugREPL=1` is in the environment. Off by default; no
