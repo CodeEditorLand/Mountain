@@ -100,6 +100,26 @@ fn Out(File:&str, Text:&str) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
+		let Mountain = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+		let WaterDir = Mountain.join("../Water/Target");
+		let Common = Mountain.join("../Common");
+
+		if let Err(Error) = WaterCore::Map::Fn(Mountain, &WaterDir) {
+			println!("cargo:warning=WaterCore Map: {}", Error);
+		}
+
+		if let Err(Error) = WaterCore::Surface::Fn(&Common, Mountain, &WaterDir) {
+			println!("cargo:warning=WaterCore Surface: {}", Error);
+		}
+
+		if let Err(Error) = WaterCore::Emit::Fn(Mountain, &WaterDir) {
+			println!("cargo:warning=WaterCore Emit: {}", Error);
+		}
+
+		println!("cargo:rerun-if-changed={}", WaterDir.join("maps").display());
+	}
+
 	let mut Directives = Build::New();
 
 	let (Environment, Discovered) =
