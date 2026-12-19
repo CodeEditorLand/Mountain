@@ -52,28 +52,6 @@ panic = "abort"
 opt-level = 0
 incremental = false
 
-[profile.release]
-opt-level = 3
-codegen-units = 1
-debug = false
-# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
-# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
-lto = true
-panic = "abort"
-strip = true
-
-# Grove: WASMtime linker stack size for WASM builds.
-[target.wasm32-wasi]
-rustflags = ["-C", "link-arg=-zstack-size=1048576"]
-
-# Apple: share monomorphised generics across crates (from every Element
-# configuration) plus Grove's dynamic_lookup link arguments.
-[target.x86_64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
-[target.aarch64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
 # ---------------------------------------------------------------------------
 # Mountain hot dev crates: built at -O3 in dev; every other dependency stays at
 # the template's `[profile.dev.package."*"] opt-level = 0`.
@@ -81,22 +59,37 @@ rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=
 [profile.dev.package.tauri]
 opt-level = 3
 
-[profile.dev.package.tauri-plugin-dialog]
-opt-level = 3
-
-[profile.dev.package.tauri-plugin-fs]
-opt-level = 3
-
-[profile.dev.package.tauri-plugin-localhost]
-opt-level = 3
-
-[profile.dev.package.tauri-plugin-log]
-opt-level = 3
-
 [profile.dev.package.wry]
 opt-level = 3
 
+[profile.dev.package.serde]
+opt-level = 3
+
+[profile.dev.package.serde_json]
+opt-level = 3
+
 [profile.dev.package.tokio]
+opt-level = 3
+
+[profile.dev.package.url]
+opt-level = 3
+
+[profile.dev.package.parking_lot]
+opt-level = 3
+
+[profile.dev.package.tonic]
+opt-level = 3
+
+[profile.dev.package.tonic-prost]
+opt-level = 3
+
+[profile.dev.package.prost]
+opt-level = 3
+
+[profile.dev.package.futures]
+opt-level = 3
+
+[profile.dev.package.futures-util]
 opt-level = 3
 
 [profile.dev.package.tokio-util]
@@ -108,28 +101,22 @@ opt-level = 3
 [profile.dev.package.tokio-tungstenite]
 opt-level = 3
 
+[profile.dev.package.http]
+opt-level = 3
+
 [profile.dev.package.reqwest]
+opt-level = 3
+
+[profile.dev.package.hyper]
+opt-level = 3
+
+[profile.dev.package.h2]
 opt-level = 3
 
 [profile.dev.package.rustls]
 opt-level = 3
 
-[profile.dev.package.rustls-pki-types]
-opt-level = 3
-
 [profile.dev.package.ring]
-opt-level = 3
-
-[profile.dev.package.serde]
-opt-level = 3
-
-[profile.dev.package.serde_json]
-opt-level = 3
-
-[profile.dev.package.regex]
-opt-level = 3
-
-[profile.dev.package.notify]
 opt-level = 3
 
 [profile.dev.package.ignore]
@@ -147,98 +134,96 @@ opt-level = 3
 [profile.dev.package.globset]
 opt-level = 3
 
-[profile.dev.package.memmap2]
+[profile.dev.package.regex]
 opt-level = 3
 
-[profile.dev.package.moka]
-opt-level = 3
-
-[profile.dev.package.dashmap]
-opt-level = 3
-
-[profile.dev.package.parking_lot]
-opt-level = 3
-
-[profile.dev.package.portable-pty]
-opt-level = 3
-
-[profile.dev.package.prost]
-opt-level = 3
-
-[profile.dev.package.tonic]
-opt-level = 3
-
-[profile.dev.package.tonic-prost]
-opt-level = 3
-
-[profile.dev.package.flate2]
-opt-level = 3
-
-[profile.dev.package.zip]
-opt-level = 3
-
-[profile.dev.package.crc32fast]
+[profile.dev.package.notify]
 opt-level = 3
 
 [profile.dev.package.sysinfo]
 opt-level = 3
 
-[profile.dev.package.keyring]
+[profile.dev.package.sha2]
 opt-level = 3
 
-[profile.dev.package.arboard]
+[profile.dev.package.hex]
 opt-level = 3
 
 [profile.dev.package.base64]
 opt-level = 3
 
-[profile.dev.package.sha2]
-opt-level = 3
-
 [profile.dev.package.uuid]
 opt-level = 3
 
-[profile.dev.package.chrono]
-opt-level = 3
-
-[profile.dev.package.url]
-opt-level = 3
-
-[profile.dev.package.http]
-opt-level = 3
-
-[profile.dev.package.futures-util]
-opt-level = 3
-
-[profile.dev.package.once_cell]
-opt-level = 3
-
-[profile.dev.package.dunce]
-opt-level = 3
-
-[profile.dev.package.x509-parser]
-opt-level = 3
-
-[profile.dev.package.rcgen]
-opt-level = 3
-
-[profile.dev.package.pem]
-opt-level = 3
-
-[profile.dev.package.posthog-rs]
+[profile.dev.package.rand]
 opt-level = 3
 
 [profile.dev.package.hostname]
 opt-level = 3
 
-[profile.dev.package.lazy_static]
+[profile.dev.package.arboard]
 opt-level = 3
 
-[profile.dev.package.num_cpus]
+[profile.dev.package.crc32fast]
 opt-level = 3
 
-[profile.dev.package.open]
+[profile.dev.package.portable-pty]
 opt-level = 3
 
-[profile.dev.package.portpicker]
+[profile.dev.package.flate2]
 opt-level = 3
+
+[profile.dev.package.moka]
+opt-level = 3
+
+[profile.dev.package.memmap2]
+opt-level = 3
+
+[profile.dev.package.once_cell]
+opt-level = 3
+
+[profile.dev.package.hickory-server]
+opt-level = 3
+
+[profile.dev.package.hickory-proto]
+opt-level = 3
+
+[profile.dev.package.crossbeam-deque]
+opt-level = 3
+
+[profile.dev.package.chrono]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = false
+# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
+# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
+lto = true
+panic = "abort"
+strip = true
+
+# Grove: WASMtime linker stack size for WASM builds.
+[target.wasm32-wasi]
+rustflags = ["-C", "link-arg=-zstack-size=1048576"]
+
+# Apple: share monomorphised generics across crates (from every Element
+# configuration) plus Grove's dynamic_lookup link arguments.
+[target.x86_64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
+
+[target.aarch64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
