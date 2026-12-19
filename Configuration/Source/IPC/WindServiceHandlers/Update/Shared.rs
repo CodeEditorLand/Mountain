@@ -1,24 +1,38 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::Shared
+//! # Mountain::IPC::WindServiceHandlers::Update::Shared: feed and cache
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The update feed behind `update:*`: `Current_Version` (the crate version),
-//! `Latest_Release` (the newest published release from the product's release
-//! feed, with its assets), `Compare_Version` (numeric segment comparison of
-//! two version strings), `Platform_Asset` (the asset matching this machine's
-//! OS and architecture), `Cache_Directory` and `Download_Asset` (fetch one
-//! asset into `~/.fcd/cache/updates/`). `CheckForUpdates`, `IsLatestVersion`,
-//! `DownloadUpdate` and `ApplyUpdate` all read through these so they never
-//! disagree about what "latest" means or where a download lands.
+//! - `Current_Version() -> String`: the crate version from
+//!   `CARGO_PKG_VERSION`.
+//! - `Latest_Release() -> Result<Value, String>`: fetches the product's
+//!   latest release feed and returns `{ tag, url, publishedAt, assets }` with
+//!   each asset `{ name, url, size }`.
+//! - `Compare_Version(&str, &str) -> Ordering`: compares dotted version
+//!   segments numerically, ignoring a leading `v` and a `-` pre-release
+//!   suffix; a segment with no leading digits compares as `0`.
+//! - `Platform_Asset(&[Value]) -> Option<(String, String)>`: returns the
+//!   lowercased name and URL of the first asset whose name contains a token
+//!   for this OS and architecture.
+//! - `Cache_Directory() -> PathBuf`: `~/.fcd/cache/updates`.
+//! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
+//!   whole and writes it into the cache, returning the file path.
+//! - `Cached_Installer() -> Option<PathBuf>`: the most recently modified file
+//!   in the cache.
+//! - `Is_Cached(&Path) -> bool`: whether the path starts with the cache
+//!   directory.
+//! - `MUST` route every update handler through these helpers so they agree on
+//!   what "latest" means and where a download lands.
+//! - Refuses a feed that is unreachable, non-success or without `tag_name`
+//!   with `Err(String)` naming the step (mechanism: `map_err`/`ok_or_else`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A feed that is unreachable or answers a non-release body: an error naming
-//!   the step, never a fabricated "up to date".
-//! - A release with no asset for this platform: an error naming the OS and
-//!   architecture, never the wrong installer.
-//! - A version string with no numeric leading segment: compared as zero, so a
-//!   malformed tag never sorts above a real release.
+//! - `Download_Asset` does not check the HTTP status: whatever body a failed
+//!   response carries is written to the cache.
+//! - `Platform_Asset` matches by substring and takes the first hit; it does
+//!   not verify that the asset is a runnable installer.
+//! - `Cached_Installer` orders by file modification time, not release
+//!   version, and ignores unreadable entries.
 
 use std::{
 	cmp::Ordering,
@@ -34,8 +48,10 @@ const Feed:&str =
 /// The version of this build.
 pub fn Current_Version() -> String { env!("CARGO_PKG_VERSION").to_string() }
 
-/// Compare two dotted version strings segment by segment; a leading `v` and a
-/// trailing pre-release suffix are ignored.
+/// Compares two dotted version strings segment by segment, numerically.
+///
+/// A leading `v` and a `-` pre-release suffix are ignored; a segment with no
+/// leading ASCII digits compares as `0`, and missing segments compare as `0`.
 pub fn Compare_Version(Left:&str, Right:&str) -> Ordering {
 	let Parse = |Text:&str| -> Vec<u64> {
 		Text.trim()
@@ -79,6 +95,12 @@ pub fn Compare_Version(Left:&str, Right:&str) -> Ordering {
 
 /// The newest published release: `{ tag, url, publishedAt, assets }`, where
 /// each asset is `{ name, url, size }`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the HTTP client cannot be built, the feed is
+/// unreachable, answers a non-success status, or returns a body without
+/// `tag_name`.
 pub async fn Latest_Release() -> Result<Value, String> {
 	let Response = reqwest::Client::builder()
 		.user_agent(format!("Land/{}", Current_Version()))
@@ -141,8 +163,11 @@ pub async fn Latest_Release() -> Result<Value, String> {
 	}))
 }
 
-/// The asset whose name matches this machine's OS and architecture:
-/// `{ name, url }`, or `None` when the release ships nothing for it.
+/// The first asset whose lowercased name contains a token for this machine's
+/// OS and architecture: `(name, url)`, or `None` when the release ships
+/// nothing for it.
+///
+/// The returned name is lowercased; matching is a substring test.
 pub fn Platform_Asset(Assets:&[Value]) -> Option<(String, String)> {
 	let Os = match std::env::consts::OS {
 		"macos" => ["macos", "darwin", "osx", "apple"],
@@ -192,7 +217,15 @@ pub fn Cache_Directory() -> PathBuf {
 }
 
 /// Fetch `Url` into the cache directory under `Name`, returning the file path.
-/// The bytes are fetched whole before anything is written.
+///
+/// The bytes are fetched whole before anything is written; the file name is
+/// the last `/` segment of `Name` with spaces replaced by `-`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the cache directory cannot be created, the HTTP
+/// client cannot be built, the download fails or its body is unreadable, or
+/// the write fails.
 pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 	let SafeName = Name.rsplit('/').next().unwrap_or(Name).replace(' ', "-");
 
@@ -227,6 +260,9 @@ pub async fn Download_Asset(Name:&str, Url:&str) -> Result<PathBuf, String> {
 }
 
 /// The newest file in the update cache, if any.
+///
+/// Returns `None` when the cache directory is unreadable or empty; ordering is
+/// by file modification time.
 pub fn Cached_Installer() -> Option<PathBuf> {
 	let Directory = Cache_Directory();
 
@@ -245,6 +281,6 @@ pub fn Cached_Installer() -> Option<PathBuf> {
 	Newest.map(|(_, Path)| Path)
 }
 
-/// Whether `Path` is inside the update cache (so `ApplyUpdate` never opens an
-/// arbitrary file).
+/// Whether `Path` is inside the update cache, so `ApplyUpdate` and
+/// `QuitAndInstall` never open an arbitrary file.
 pub fn Is_Cached(Path:&Path) -> bool { Path.starts_with(Cache_Directory()) }

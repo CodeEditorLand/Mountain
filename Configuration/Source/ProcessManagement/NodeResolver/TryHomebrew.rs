@@ -1,21 +1,21 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryHomebrew
+//! # Mountain::ProcessManagement::NodeResolver::TryHomebrew: Homebrew Node probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Homebrew lookup probing Apple Silicon, Intel macOS and Linuxbrew paths
-//! (`/opt/homebrew/bin/node`, `/usr/local/bin/node`,
-//! `/home/linuxbrew/.linuxbrew/bin/node`), returning the first existing one
-//! with `NodeSource::Homebrew`.
+//! - `Fn() -> Option<ResolvedNode::Struct>`: checks `/opt/homebrew/bin/node`,
+//!   `/usr/local/bin/node` and `/home/linuxbrew/.linuxbrew/bin/node` in order
+//!   and returns the first existing one with `NodeSource::Homebrew`.
+//! - Refuses when none exists by returning `None` (mechanism: `exists()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No Homebrew Node: returns `None`.
+//! - Does not query `brew` or consider custom Homebrew prefixes.
 
 use std::path::PathBuf;
 
 use crate::ProcessManagement::NodeResolver::{NodeSource, ResolvedNode};
 
-/// Public entry point for this module.
+/// Returns the first existing Homebrew Node binary.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	for Candidate in [
 		"/opt/homebrew/bin/node",

@@ -1,13 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputAppendLine
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputAppendLine: append an output line
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Appends a line (`text + "\n"`) to an output channel via
-//! `sky://output/append`; twin of `OutputAppend` with the newline pre-applied.
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel`
+//!   from slot 0 and `text` from slot 1, appends a newline, emits
+//!   `sky://output/append` with `{ channel, text }` and returns `null`.
+//! - `MUST NOT` reject a missing or non-string argument; `ArgString` yields
+//!   `""`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `null` returned.
+//! - Ignores the `emit` result; delivery is not guaranteed and failures are
+//!   not reported.
+//! - Does not check that the channel exists.
 
 use Common::IPC::SkyEvent;
 use serde_json::{Value, json};
@@ -15,6 +20,10 @@ use tauri::{AppHandle, Emitter};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
 
+/// Emits `sky://output/append` with `{ channel, text + "\n" }` and returns
+/// JSON `null`.
+///
+/// Always returns `Ok`; emit failures are ignored.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

@@ -1,17 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Search::SearchRouter
+//! # Mountain::IPC::WindServiceHandlers::Search::SearchRouter: search command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Search command router: `search:findInFiles`/`:textSearch`/`:searchText` and
-//! `search:findFiles`/`:fileSearch`/`:searchFile` delegate to `FindInFiles` /
-//! `FindFiles`; `search:cancel` sets the cancellation flag and aborts the
-//! active task; `search:clearCache` and `search:onDidChangeResult` are
-//! stub-acks.
+//! - `route(Arc<ApplicationRunTime>, &str, Vec<Value>) ->
+//!   Option<Result<Value, String>>`: dispatches `search:findInFiles`,
+//!   `:textSearch`, `:searchText` to `FindInFiles`; `search:findFiles`,
+//!   `:fileSearch`, `:searchFile` to `FindFiles`; `search:cancel` sets the
+//!   cancellation flag and aborts the active task; `search:clearCache` and
+//!   `search:onDidChangeResult` are stub-acks returning `null`.
+//! - Refuses any other command by returning `None` (mechanism: `match` `_ =>
+//!   None`); `search:cancel` without an id is logged and ignored.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: `None`; `search:cancel` without an id is logged and
-//!   ignored.
+//! - `search:cancel` returns `null` even when the id is unknown or already
+//!   finished; it does not report cancellation outcome.
+//! - Stub-acks perform no cache or result work.
 
 use std::sync::Arc;
 
@@ -27,8 +31,8 @@ use crate::{
 	dev_log,
 };
 
-/// Routes search commands. Returns Some(result) for handled commands, None
-/// otherwise.
+/// Routes a search command and returns `Some` with the handler result, or
+/// `None` when the command is not handled.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 

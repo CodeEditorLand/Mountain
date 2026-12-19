@@ -1,16 +1,20 @@
-//! # Mountain::ProcessManagement::CocoonManagement::ResolveBootstrapScript
+//! # Mountain::ProcessManagement::CocoonManagement::ResolveBootstrapScript: locate the Cocoon entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the compiled Cocoon sidecar entry
-//! (`Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`) directly: Tauri
-//! resources first, then the dev tree relative to the executable or cwd. The
-//! bundle is the one entry Mountain spawns; there is no separate loader script.
+//! - `Fn(ApplicationHandle: &AppHandle) -> Result<PathBuf, Common::Enum>`:
+//!   returns the first existing candidate among the Tauri resource path,
+//!   executable-relative dev paths and cwd-relative paths for
+//!   `Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js`.
+//! - Refuses a missing entry with `FileSystemNotFound` naming the tried paths
+//!   and the build command (mechanism: `ok_or_else`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Entry not found: `FileSystemNotFound` naming the probe paths and the build
-//!   command to run.
+//! - Does not verify the found file is readable or a valid Node script.
+//! - Candidate order is resource, executable-relative, then cwd-relative; the
+//!   first hit wins.
+//! - Does not resolve symlinks or canonicalize paths.
 
 use std::path::PathBuf;
 
@@ -24,6 +28,11 @@ use tauri::{
 
 use crate::dev_log;
 
+/// Resolves the compiled Cocoon sidecar entry script path.
+///
+/// # Errors
+///
+/// Returns `FileSystemNotFound` when none of the candidate paths exist.
 pub(crate) fn Fn(
 	ApplicationHandle:&AppHandle,
 ) -> Result<PathBuf, Common::Enum> {

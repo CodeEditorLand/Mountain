@@ -1,17 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ThemesSet
+//! # Mountain::IPC::WindServiceHandlers::UI::ThemesSet: set the active color theme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `themes:set`: writes `workbench.colorTheme` (user target), emits
-//! Sky `ThemeChange` with `{themeId}` and notifies Cocoon
-//! `$acceptActiveColorTheme` with `{id, kind}` (1=Light, 2=Dark,
-//! 3=HighContrast, 4=HighContrastLight) so Node extensions' theme listeners
-//! fire.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `themes:set`; writes `workbench.colorTheme` for the user target, emits Sky
+//!   `ThemeChange` (`sky://theme/change`) with `{ themeId }`, notifies Cocoon
+//!   `$acceptActiveColorTheme` with `{ id, kind }` and returns `null`.
+//! - `MUST` map the theme id to kind `1` Light, `2` Dark, `3` HighContrast or
+//!   `4` HighContrastLight (mechanism: substring checks on the lowercased id,
+//!   defaulting to 2).
+//! - Refuses a missing or non-string theme id by returning `"themes:set
+//!   requires themeId as first argument"` (mechanism: `Option`/`ok_or`).
+//! - Refuses an update failure by returning `"themes:set failed: <error>"`
+//!   (mechanism: `M!`/`Context` and `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing theme id: `"themes:set requires themeId as first argument"`;
-//!   update failures: `"themes:set failed: …"`; emit/notify failures ignored.
+//! - Emit and Cocoon notification failures are ignored; the handler still
+//!   returns `null`.
+//! - The kind is inferred from the id's substrings, not from theme metadata; an
+//!   id containing neither `light` nor `high` is reported as Dark (2).
+//! - Does not verify that the Cocoon host consumes `$acceptActiveColorTheme`.
 
 use std::sync::Arc;
 
@@ -19,6 +28,13 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Persists the theme id, emits the theme-change event and notifies Cocoon.
+///
+/// # Errors
+///
+/// Returns `themes:set requires themeId as first argument` when argument 0 is
+/// missing or not a string, and `themes:set failed: <error>` when the
+/// configuration update fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -62,17 +78,9 @@ pub async fn Fn(
 	);
 
 	// Dual-emit to Cocoon so `vscode.window.onDidChangeActiveColorTheme`
-	// subscribers fire inside the Node extension host. Without this, the
-	// `sky://theme/change` Tauri emit above only reaches the renderer;
-	// Node-resident extensions (GitLens, Roo, rust-analyzer) that adapt
-	// their UI based on theme.kind never see the change. Cocoon's
-	// `Services/Handler/Notification/Handler.ts` maps
-	// `$acceptActiveColorTheme` →
-	// `Emitter.emit("window.didChangeActiveColorTheme", ...)` which
-	// `Window/Namespace.ts:1041` subscribers attach to via
-	// `MakeEventSubscriber`. Payload includes the workbench's theme kind
-	// (1=Light, 2=Dark, 3=HighContrast, 4=HighContrastLight) when
-	// discoverable from the theme id, otherwise just the id.
+	// subscribers fire inside the Node extension host: the Tauri emit above
+	// reaches only the renderer. The payload carries the inferred theme kind
+	// (1=Light, 2=Dark, 3=HighContrast, 4=HighContrastLight).
 	let ThemeKind = if ThemeID.to_ascii_lowercase().contains("light") {
 		if ThemeID.to_ascii_lowercase().contains("high") { 4i32 } else { 1i32 }
 	} else if ThemeID.to_ascii_lowercase().contains("high") {

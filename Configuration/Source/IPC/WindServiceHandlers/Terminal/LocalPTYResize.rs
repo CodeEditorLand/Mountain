@@ -1,16 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYResize
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYResize: resize a PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localPty:resize`: forwards a resize (SIGWINCH) to the PTY
-//! master via `ResizeTerminal`; accepts `[id, cols, rows]` or `{id, cols,
-//! rows}` (defaults 80×24) and clamps cols/rows to ≥ 1 because portable-pty
-//! crashes on 0×0 during pane drag-storms.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads
+//!   `[id, cols, rows]` or `{id, cols, rows}` (defaults `80`x`24`) and calls
+//!   `ResizeTerminal`.
+//! - `MUST` clamp `cols` and `rows` to at least `1`.
+//! - `MUST` return `null` without calling the provider when the id is `0`.
+//! - Refuses provider resize errors by logging a warning and returning `null`
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Id `0`: `null`; resize failures on disposed terminals: logged and `null`
-//!   so the workbench resize loop continues.
+//! - Casts `cols` and `rows` to `u16`, so larger values wrap.
+//! - Does not retry a failed resize.
+//! - Never returns `Err`.
 
 use std::sync::Arc;
 
@@ -26,6 +30,7 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Resizes the PTY identified by the first argument and returns `null`.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

@@ -1,15 +1,20 @@
 //! # GenericRequest::Commands::UnregisterCommand: drop a command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Removes the command registered by an extension, by extension id and command
-//! id.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   unregisters `commandId` for `extensionId` and returns
+//!   `{"success": true}` on success.
+//! - Refuses a provider error: returns `FileSystem::Err::Fn` with code
+//!   `-32000` and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unregistered command still reachable: the result is checked, so a
-//!   failed unregistration is an error rather than a success that leaves the
-//!   command callable.
+//! - Does not verify that the command existed:
+//!   `Environment::UnregisterCommand` removes the id and reports success even
+//!   when absent.
+//! - The provider currently ignores `extensionId`.
+//! - Missing ids default to `""` (mechanism: `Or`).
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -18,6 +23,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Unregister an extension command and report success or an error frame.
 pub async fn Fn(
 	RequestID:u64,
 

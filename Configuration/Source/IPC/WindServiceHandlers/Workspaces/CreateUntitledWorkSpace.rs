@@ -1,20 +1,33 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::CreateUntitledWorkSpace
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::CreateUntitledWorkSpace: untitled workspace creation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workspaces:createUntitledWorkspace`: writes an empty
-//! `.code-workspace` into the app-data `.untitled-workspaces` directory and
-//! returns VS Code's `{ configPath, id }` workspace identifier shape.
+//! - `Fn(ApplicationHandle: AppHandle) -> Result<Value, String>`: creates the
+//!   app-data `.untitled-workspaces` directory, writes an empty
+//!   `Untitled-<Uuid>.code-workspace` file (`{"folders":[],"settings":{}}`) and
+//!   returns `{"configPath": <Path>, "id": <Uuid>}`.
+//! - `MUST` use a fresh v4 UUID for the file name and returned id.
+//! - Refuses app-data, directory-creation or write failures with `Err(String)`
+//!   naming the step (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - App-data, mkdir or write failures: formatted error strings.
+//! - Does not clean up the directory or file if a later step fails.
+//! - Does not guarantee the file is visible to another process immediately.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Creates a new empty untitled `.code-workspace` file and returns its
+/// `configPath` and `id`.
+///
+/// # Errors
+///
+/// Returns a formatted error string when the app-data directory cannot be
+/// resolved, the `.untitled-workspaces` directory cannot be created, or the
+/// workspace file cannot be written.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	let PathResolver = ApplicationHandle.path();
 

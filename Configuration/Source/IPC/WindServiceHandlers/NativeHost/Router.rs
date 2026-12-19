@@ -1,18 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Router
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Router: routes nativeHost commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! NativeHost command router (`#[Rail::gated]`): dispatches
-//! `nativeHost:*` and `native:*` commands via `Connective::Lookup!` — dialogs
-//! (`pickFolderAndOpen`, `pickFileAndOpen`, `pickFileFolderAndOpen`,
-//! `pickWorkspaceAndOpen`, `showOpenDialog`, `showSaveDialog`,
-//! `showMessageBox`), plus the window, clipboard, shell, OS and devtools
-//! families backed by the sibling atomic handlers.
+//! - `route(ApplicationHandle, RunTime, command, Arguments) ->
+//!   Option<Result<Value, String>>` (`#[Rail::gated]`): dispatches `command`
+//!   through `Connective::Lookup!` to the sibling `NativeHost` handlers
+//!   (dialogs, window state, clipboard, shell, OS, power, lifecycle and
+//!   devtools families), returning `Some` for a handled command and `None` for
+//!   anything else.
+//! - `MUST` answer `Some(Err(...))` with the text `capability Window is not
+//!   compiled in this build` for window-gated commands under
+//!   `#[Rail::unless("Capability/Window")]` (mechanism: `match` arm and
+//!   `#[Rail::unless]` attribute).
+//! - `MUST` answer `Some(Ok(Value::Null))` or a constant for acknowledged no-op
+//!   and stub commands (mechanism: explicit `match` arms).
+//! - Refuses an unknown command with `None` (mechanism: `Fallback: None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`; capability-gated window commands are
-//!   refused by the gate when `Capability/Window` is off.
+//! - Does not log every command; only arms with an explicit `dev_log!` do.
+//! - Rows gated by `#[Rail::when("Capability/Window")]` are compiled only when
+//!   that capability is on.
 
 use std::sync::Arc;
 

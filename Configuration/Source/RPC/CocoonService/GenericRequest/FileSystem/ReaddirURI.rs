@@ -1,21 +1,27 @@
 //! # GenericRequest::FileSystem::ReaddirURI: list a directory by URI
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lists the directory named by `uri` as bare entry names, with the `file://` scheme stripped.
+//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: lists `uri`
+//!   (or a bare string) as bare entry names.
+//! - `MUST` remove every `file://` substring before reading (mechanism:
+//!   `Uri_Value`).
+//! - Refuses a directory that cannot be opened: returns `FileSystem::Err::Fn`
+//!   with code `-32000` and `"readdir: <Error>"` (mechanism: `match`).
+//! - `MUST` skip entries whose name is not valid UTF-8 (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A substituted name: an entry whose name is not valid UTF-8 is skipped
-//!   rather than replaced with a placeholder, so no listing ever names a file
-//!   that does not exist.
-//! - Note the shape differs from `Readdir`: this returns names only, without
-//!   the type record.
+//! - Returns names only, without the type record `Readdir` provides.
+//! - An error after `read_dir` opens ends the listing silently at the last
+//!   good entry (mechanism: `while let Ok(Some(_))`).
+//! - A missing `uri` defaults to `""` (mechanism: `Uri_Value`).
 
 use serde_json::Value;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+/// List a directory by URI as bare entry names.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let URI = M!(Uri_Value(Params));
 

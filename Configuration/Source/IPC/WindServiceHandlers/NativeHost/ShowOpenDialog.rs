@@ -1,20 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowOpenDialog
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowOpenDialog: delegates to NativeDialog
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:showOpenDialog`: delegates to
-//! `NativeDialog::ShowOpenDialog::ShowOpenDialog`, preserving the stable
-//! handler name while the file/folder picker lives under the NativeDialog
-//! domain (replacing the old `canceled:true` stub that broke "Install from
-//! VSIX...").
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: delegates
+//!   unchanged to `IPC::WindServiceHandlers::NativeDialog::ShowOpenDialog::Fn`
+//!   and returns its result.
+//! - `MUST NOT` add local argument handling; `Arguments` are passed through
+//!   untouched (mechanism: direct call).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: errors from the dialog handler propagate.
+//! - Owns no dialog logic; behaviour and errors are entirely the delegate's.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
+/// Delegates to `NativeDialog::ShowOpenDialog::Fn`.
+///
+/// # Errors
+///
+/// Propagates any `Err` from the delegate.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

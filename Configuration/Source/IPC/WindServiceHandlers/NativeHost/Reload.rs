@@ -1,17 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Reload
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Reload: snapshots panels and reloads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:reload`: snapshots webview panels via Cocoon
-//! `ExtHostWebviewPanels$serializeAllWebviewPanels` (1.5 s request, 1.7 s outer
-//! timeout) into `__webview_panel_state__`, then reloads the main webview with
-//! `location.reload()`; `PanelStateKey` lives here because `Fn` alone reads
-//! it.
+//! - `Fn(ApplicationHandle, _Arguments) -> Result<Value, String>`: when
+//!   `cocoon-main` is connected, requests
+//!   `ExtHostWebviewPanels$serializeAllWebviewPanels` (1500 ms request, 1700 ms
+//!   outer timeout), stores a non-null result under `PanelStateKey`
+//!   (`__webview_panel_state__`), then evaluates `location.reload()` in the
+//!   `main` window and returns `null`.
+//! - `MUST` treat the snapshot as best-effort: RPC errors, timeouts, a null
+//!   snapshot and storage failures are logged and the reload still runs
+//!   (mechanism: `match` arms with `dev_log!` and ignored results).
+//! - Refuses a failed `eval` when `Err` carries `"reload eval failed: ..."`
+//!   (mechanism: `Result` and `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Serialize failures/timeouts are swallowed so reload stays instant; eval
-//!   failure: `"reload eval failed: …"`.
+//! - Does not wait for the renderer to finish reloading.
+//! - A missing `main` window skips the reload and still returns `null`.
+//! - The stored snapshot is not restored by this module.
+//!
+//! Implementation detail: `PanelStateKey` is read only by `Fn`.
 
 use std::{sync::Arc, time::Duration};
 
@@ -21,8 +30,14 @@ use tauri::{AppHandle, Manager};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Storage key under which the webview panel snapshot is saved.
 const PanelStateKey:&str = "__webview_panel_state__";
 
+/// Snapshots webview panels, then reloads the `main` window.
+///
+/// # Errors
+///
+/// Returns `Err` when the `location.reload()` eval fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

@@ -1,45 +1,33 @@
 //! # Mountain::Path: the Source/Generated/Override path scheme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The single owner of the mapping between a **surface id** and the three
-//! files that can carry it. A surface id is the slash-separated relative path
-//! of a hand-authored file under `Configuration/Source/`, without the `.rs`
-//! suffix; its file stem follows the house naming (singular, acronyms
-//! uppercase, PascalCase, one concept per file), e.g.
-//! `VSCodeAPI/languages/registerDefinitionProvider`.
+//! - `SourceFile(<Surface>)`, `GeneratedFile(<Surface>)`,
+//!   `OverrideFile(<Surface>)`, `TileID(<Surface>)` and `Module(<Surface>)`:
+//!   build the three tree paths, `Mountain/<Surface>` tile id and `_`-joined
+//!   module identifier from the tree constants.
+//! - `FromSource(<File>)`, `FromGenerated(<File>)`, `FromOverride(<File>)`,
+//!   `FromFile(<File>)` and `FromTile(<Tile>) -> Option<&str>`: extract a
+//!   surface id from a path or tile id.
+//! - `MUST` keep one spelling of the tree roots, index file names and
+//!   `Mountain/` tile prefix.
+//! - Refuses paths outside the tree, paths without a `.rs` suffix, empty
+//!   surfaces, and `Module`/`Matrix`/`FeatureSurface` index files in the
+//!   Generated and Override trees with `None` (mechanism: `strip_*`/`match`);
+//!   `FromTile` refuses ids without the `Mountain/` prefix or with an empty
+//!   surface (mechanism: `strip_prefix`/`then_some`).
 //!
-//! | Tree | File (relative to the Mountain root) | Owner |
-//! | --- | --- | --- |
-//! | Manual Source | `Configuration/Source/<Surface>.rs` | hand-authored; wins over everything |
-//! | Override | `Configuration/Override/<Surface>.rs` | authored; wins over Generated |
-//! | Generated | `Configuration/Generated/<Surface>.rs` | Water (`Water emit`); never edited by hand |
+//! ## Limits
 //!
-//! The tile id is `Mountain/<Surface>`: the key Water writes into
-//! `Generated/Matrix.rs` and that lookup matches against a surface id.
+//! - Does not check filesystem existence or validate surface characters.
+//! - `FromSource` does not refuse index-like names; only the Generated and
+//!   Override trees have index files.
+//! - `FromFile` tries Source, then Generated, then Override; callers needing
+//!   Override-first lookup precedence must not rely on it.
 //!
-//! Index files sit at the root of the generated and override trees:
-//! `Configuration/Generated/Module.rs` (modules) and
-//! `Configuration/Generated/Matrix.rs` (tile rows), and the same two files in
-//! `Configuration/Override/`. `Configuration/Generated/FeatureSurface.rs` is
-//! Water's `ProviderType` -> surface-id map; it is generated, not a tile.
-//!
-//! Precedence for one surface: manual Source -> Override -> Generated ->
-//! wildcard `*` Passthrough.
-//!
-//! `Configuration/Source/Generated/` is a different, build-derived `Table!`
-//! tree; it is not Water's `Configuration/Generated/` tile tree.
-//!
-//! ## Why it exists
-//!
-//! Water, the build script and ProviderLookup must spell the same paths and
-//! tile id. Deriving them here keeps one spelling instead of a literal in each
-//! consumer.
-//!
-//! ## What it refuses
-//!
-//! - A path or tile id outside the scheme: `None`, never a guessed surface id.
-//! - Index files (`Module.rs`, `Matrix.rs`, `FeatureSurface.rs`) as surfaces.
+//! Because: Water, the build script and ProviderLookup must spell the same
+//! paths and tile id, so deriving them here keeps one spelling instead of a
+//! literal in each consumer.
 
 /// Root of the Configuration trees, relative to the Mountain root.
 pub const Root:&str = "Configuration";
@@ -123,6 +111,8 @@ pub fn FromTile(Tile:&str) -> Option<&str> {
 	(!Surface.is_empty()).then_some(Surface)
 }
 
+/// Extracts the surface id under `Prefix`, requiring a `/` separator and `.rs`
+/// suffix, and optionally refusing index names.
 fn FromTree<'a>(
 	Prefix:&str,
 

@@ -1,15 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageKeys
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageKeys: storage:keys
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `storage:keys`: returns every key in global storage as a JSON
-//! array for Wind's storage-debug surfaces and extensions iterating the
-//! namespace.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: returns every global storage
+//!   key (`true`) as a JSON array of strings.
+//! - Refuses provider failures when `GetAllStorage` returns `Err` (mechanism:
+//!   `Result` via `Context("storage:keys failed")`).
+//! - Refuses non-object storage by returning an empty array (mechanism:
+//!   `map` followed by `Default`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Storage errors: returned as `"storage:keys failed: …"`; non-object storage
-//!   yields an empty array.
+//! - Does not return values, only keys.
+//! - Does not guarantee key order.
+//! - Does not distinguish empty storage from non-object storage.
 
 use std::sync::Arc;
 
@@ -18,6 +22,12 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns all global storage keys as a JSON array; non-object storage yields
+/// an empty array.
+///
+/// # Errors
+///
+/// Returns `Err` when the provider fails to read global storage.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Storage = M!(RunTime
 		.Environment

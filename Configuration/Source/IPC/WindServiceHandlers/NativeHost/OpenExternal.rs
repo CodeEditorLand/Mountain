@@ -1,16 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenExternal
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenExternal: opens a URI via opener or OS
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire methods `native:openExternal`/`nativeHost:openExternal`: accepts a URI
-//! string or `{uri|url}`; a registered extension opener for the scheme forwards
-//! `url:openExternal` to Cocoon, else the URL opens via `open`/`cmd /c start`/
-//! Linux handlers (`xdg-open`, `gnome-open`, `kde-open`, `x-www-browser`).
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: accepts a URI string or
+//!   `{uri|url}` object; forwards a scheme registered in `ExternalURIOpeners`
+//!   to Cocoon as `url:openExternal`, otherwise hands the URI to the platform
+//!   opener (`open` / `cmd /c start` / Linux `xdg-open`, `gnome-open`,
+//!   `kde-open`, `x-www-browser`) and returns `true`.
+//! - `MUST` answer `false` for a missing, empty or non-string argument, an
+//!   empty scheme, a URI without `:` or the `file` scheme (mechanism: early
+//!   `Ok(Value::Bool(false))` returns guarded by `match`).
+//! - Refuses a platform opener failure when `Err` carries the command or stderr
+//!   text (mechanism: `Result` and `M!(Guard(...))`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty/non-string args, `file://`, empty schemes or missing `:`: `false`;
-//!   handler failures: error strings.
+//! - `AllowedSchemes` only classifies known schemes for the log; an unknown
+//!   scheme is still forwarded to the OS opener.
+//! - On Linux, a handler that spawns but exits non-zero does not record an
+//!   error; only spawn failures fail the guard.
+//! - A failed Cocoon notification is logged and still answers `true`.
 
 use std::sync::Arc;
 
@@ -18,6 +27,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Opens `uri` through a registered extension opener or the platform handler.
+///
+/// # Errors
+///
+/// Returns `Err` when the platform opener cannot be spawned or exits
+/// unsuccessfully (Linux records only spawn errors).
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -91,9 +106,9 @@ pub async fn Fn(
 		None => {},
 	}
 
-	// Allowlist of safe protocols. Block `file://` (arbitrary filesystem
-	// access) and bare shell commands. Everything else that parses as a
-	// valid URI scheme is forwarded to the OS default handler.
+	// Block `file://` (arbitrary filesystem access) and URIs with no scheme.
+	// `AllowedSchemes` only classifies known schemes for the log; an unknown
+	// scheme is still forwarded to the OS default handler.
 	let Scheme = url_str.splitn(2, ':').next().unwrap_or("").to_lowercase();
 
 	let AllowedSchemes = [

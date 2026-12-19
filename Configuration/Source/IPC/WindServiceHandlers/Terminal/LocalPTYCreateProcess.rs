@@ -1,16 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYCreateProcess
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYCreateProcess: id-only reply
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localPty:createProcess`: calls `TerminalCreate` and strips the
-//! reply down to the bare integer id VS Code's `Promise<number>` expects (the
-//! full `{id,name,pid}` object breaks `_ptys.get(<integer>)` lookups).
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: calls
+//!   `TerminalCreate` and returns its `id` as a bare JSON number.
+//! - Refuses a response without a positive id when `id` is absent or not a
+//!   positive integer (mechanism: `Result` via `Err(format!(...))`).
+//! - Refuses create failures by propagating the `TerminalCreate` error
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A response without a positive id: logged and returned as
-//!   `"localPty:createProcess: CreateTerminal returned no terminal id …"`;
-//!   create errors propagate.
+//! - Does not spawn a terminal itself; it delegates to `TerminalCreate`.
+//! - Does not repair or retry a missing id; it surfaces an error instead.
 
 use std::sync::Arc;
 
@@ -21,6 +23,12 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Creates a terminal and returns only its positive integer id.
+///
+/// # Errors
+///
+/// Returns `Err` when `TerminalCreate` fails or its response has no positive
+/// id.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

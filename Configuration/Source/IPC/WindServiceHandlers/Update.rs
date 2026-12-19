@@ -1,19 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Update: update channel
+//! # Mountain::IPC::WindServiceHandlers::Update: update channel handler index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Update service atoms (`update:*` channel): `CheckForUpdates` and
-//! `IsLatestVersion` read the newest release from the product's release feed
-//! and compare it with the running version; `GetInitialState`,
-//! `DownloadUpdate`, `ApplyUpdate` and `QuitAndInstall` keep the idle shape
-//! because installation is the platform installer's job; it declares
-//! `ApplyUpdate`, `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`,
-//! `IsLatestVersion`, `QuitAndInstall` and private `Shared`.
+//! - `MUST` declare the update handler children `ApplyUpdate`,
+//!   `CheckForUpdates`, `DownloadUpdate`, `GetInitialState`, `IsLatestVersion`,
+//!   `QuitAndInstall` and private `Shared`.
+//! - Each public child owns one `update:*` wire method; `Shared` holds the
+//!   release-feed and update-cache helpers they call.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A feed that cannot be read: reported in the state's `error` field (and
-//!   `isLatestVersion` answers false), never reported as up to date.
+//! - Nothing at this level: declaration file; the children own the update
+//!   behaviour and its wire methods.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

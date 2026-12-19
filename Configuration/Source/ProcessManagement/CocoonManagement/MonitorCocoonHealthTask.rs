@@ -1,16 +1,23 @@
-//! # Mountain::ProcessManagement::CocoonManagement::MonitorCocoonHealthTask
+//! # Mountain::ProcessManagement::CocoonManagement::MonitorCocoonHealthTask: Cocoon health monitor
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Background Cocoon health monitor: every `HealthCheckIntervalSeconds`
-//! polls `try_wait`; on exit it logs the crash, clears state and PID, records a
-//! `ProcessCrashed` health issue and schedules a restart with exponential
-//! backoff (1, 2, 4, 8, 16 s, max 5 attempts).
+//! - `Fn(state: Arc<Mutex<CocoonProcessState>>)`: loops every
+//!   `HealthCheckIntervalSeconds` and checks `try_wait`; on exit it records the
+//!   last exit, clears the child/running/PID state, adds a `ProcessCrashed`
+//!   health issue and schedules a restart with backoff `1, 2, 4, 8, 16` s up to
+//!   5 attempts.
+//! - Refuses a missing child by logging once and returning (mechanism: `else` /
+//!   `return`); check errors are logged and recorded as `ProcessCheckError`
+//!   (mechanism: `match`); no restart is scheduled after 5 attempts (mechanism:
+//!   `RestartCount < 5` guard).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No child process: logs once and exits the loop; check errors: logged and
-//!   recorded as `ProcessCheckError`; max restarts reached: no restart.
+//! - Does not restart the process itself; it only sends a backoff duration on
+//!   `RestartTx` when present.
+//! - Does not clear `StartTime` or `LastRestartTime` on crash.
+//! - Does not verify health beyond `try_wait` (no RPC ping).
 
 use std::{sync::Arc, time::Duration};
 
@@ -22,10 +29,8 @@ use crate::{
 	dev_log,
 };
 
-/// Once the child process has exited (or never existed), the monitor no
-/// longer has anything useful to say - it exits quietly instead of
-/// flooding the log with "No Cocoon process to monitor" every 5s, which
-/// was rendering the dev log unreadable after any Cocoon crash.
+/// Monitors the Cocoon child until it exits or the handle is absent, recording
+/// crashes and scheduling restarts.
 pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 	loop {
 		tokio::time::sleep(Duration::from_secs(
@@ -157,11 +162,8 @@ pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
 				},
 			}
 		} else {
-			// No child process exists - log exactly once, then exit the
-			// monitor loop. Prior behaviour: flood the log with
-			// "No Cocoon process to monitor" every 5s forever after a
-			// crash, making the dev log unreadable. A future respawn will
-			// spawn a fresh monitor via `StartCocoon`.
+			// No child process exists - log once and exit the monitor loop; a
+			// respawn starts a fresh monitor.
 			dev_log!(
 				"cocoon",
 				"[CocoonHealth] No Cocoon process to monitor - exiting \

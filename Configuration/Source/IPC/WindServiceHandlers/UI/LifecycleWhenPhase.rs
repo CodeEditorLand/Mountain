@@ -1,15 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleWhenPhase
+//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleWhenPhase: wait for a lifecycle phase
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `lifecycle:whenPhase`: awaits `LifecyclePhaseState::PhaseNotify`
-//! until the requested phase (argument 0, default 1) is reached instead of
-//! polling; each forward transition calls `notify_waiters()`. Hard cap at 30 s.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `lifecycle:whenPhase`; awaits `PhaseNotify` until the phase reaches
+//!   argument 0 (unsigned integer, default 1) and returns `null`.
+//! - `MUST` return `null` immediately when the current phase is already at or
+//!   above the requested phase (mechanism: `if` on `GetPhase() >=
+//!   RequestedPhase`).
+//! - `MUST` stop waiting after 30 seconds and still return `null` (mechanism:
+//!   `tokio::time::timeout`, result discarded).
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A phase already reached: returns immediately; the 30 s timeout yields
-//!   `null` without error.
+//! - A transition that lands between the phase check and `notified().await` is
+//!   not replayed (`notify_waiters` stores no permit), so the call waits out
+//!   the 30 s timeout and returns `null`.
+//! - The requested phase is truncated to `u8` (`as u8`), so values above 255
+//!   wrap.
 
 use std::sync::Arc;
 
@@ -20,6 +30,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Waits for the requested lifecycle phase, bounded at 30 seconds.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

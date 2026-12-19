@@ -1,15 +1,16 @@
 //! # Mountain::RPC::CocoonService::Auth: authentication handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Authentication domain handlers for `CocoonService`:
-//! `GetAuthenticationSession::Fn` and `RegisterAuthenticationProvider::Fn`;
-//! it declares both children and holds no definition of its own.
+//! - Declares the authentication domain children:
+//!   `GetAuthenticationSession` (session lookup) and
+//!   `RegisterAuthenticationProvider` (provider registration).
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own
-//!   sessions.
+//! - Nothing at this level: declaration file; the children own sessions and
+//!   providers.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// GetAuthenticationSession handler: retrieves an authentication session for

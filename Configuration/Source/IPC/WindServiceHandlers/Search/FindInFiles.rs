@@ -1,18 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::Search::FindInFiles
+//! # Mountain::IPC::WindServiceHandlers::Search::FindInFiles: find text in files
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `search:findInFiles`/`:textSearch`: accepts an object query or
-//! the positional `[pattern, isRegex, isCaseSensitive, isWordMatch, include,
-//! exclude, maxResults]` shape (glob string or array), mints a `search_id`,
-//! registers a cooperative cancellation flag and abort handle, spawns the
-//! search as an abortable task and returns its result (empty array when
-//! cancelled).
+//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
+//!   accepts an object query (query, options, clientId, offset) or the
+//!   positional `[pattern, isRegex, isCaseSensitive, isWordMatch, include,
+//!   exclude, maxResults]` shape plus optional clientId (slot 8) and offset
+//!   (slot 9); include/exclude accept a glob string or array.
+//! - `MUST` mint a fresh `search_id`, register a cooperative cancellation flag
+//!   and abort handle, bind the cancellation target, spawn the search as an
+//!   abortable task and clean up both registrations on completion.
+//! - `MUST` return an empty JSON array when the task is aborted by
+//!   `search:cancel`.
+//! - Refuses `Fn` ... `Arguments` ... when no pattern or query object is
+//!   supplied: `Err("search:findInFiles requires pattern or
+//!   TextSearchQuery")` (mechanism: `match` returning `Err`); provider and
+//!   join errors are stringified (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No pattern/query object: `"search:findInFiles requires pattern or
-//!   TextSearchQuery"`; provider/join errors: strings.
+//! - Does not deduplicate results or guarantee ordering.
+//! - The object form treats slot 1 as options, slot 2 as clientId and slot 3
+//!   as offset; malformed optional fields are ignored.
 
 use std::sync::{Arc, atomic::Ordering as AtomicOrdering};
 
@@ -51,6 +60,13 @@ fn NormalizeGlobArgument(Argument:Option<&Value>) -> Option<Vec<Value>> {
 	}
 }
 
+/// Runs a text search described by an object query or positional arguments
+/// and returns the provider's JSON result, or `[]` when cancelled.
+///
+/// # Errors
+///
+/// Returns `Err` when no pattern or query object is supplied, when the
+/// provider fails, or when the spawned task joins with a non-cancel error.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -89,8 +105,9 @@ pub async fn Fn(
 
 				// Positional wire shape (Wind's Effect SearchService):
 				// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
-				// exclude, maxResults]. include/exclude accept both a
-				// single glob string and a string[].
+				// exclude, maxResults]; slots 8 and 9 carry optional clientId
+				// and offset. include/exclude accept both a single glob
+				// string and a string[].
 				let mut Options = serde_json::Map::new();
 
 				match NormalizeGlobArgument(Arguments.get(4)) {
@@ -157,7 +174,7 @@ pub async fn Fn(
 		.fetch_add(1, AtomicOrdering::Relaxed);
 
 	// Register the cooperative cancellation flag and thread the id into
-	// the options payload (`__searchID`). The provider's synchronous
+	// the options payload (`__searchId`). The provider's synchronous
 	// ripgrep walk polls the flag per entry - the task-level abort below
 	// only lands at an await point, which the walk never reaches.
 	let CancelFlag = Arc::new(std::sync::atomic::AtomicBool::new(false));

@@ -1,18 +1,24 @@
-//! # Mountain::RPC::CocoonService::Command::UnregisterCommand
+//! # Mountain::RPC::CocoonService::Command::UnregisterCommand: command removal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Removes a previously registered Cocoon command from the executor.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: unregisters
+//!   `Request.command_id` from the Mountain command executor with an empty
+//!   extension id and replies `Empty`.
+//! - Refuses an unregister failure by logging a warning and still returning
+//!   `Empty` (mechanism: `match` on the `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unregister failures: logged as warnings; the response is still `Empty`.
+//! - Does not report failure to the caller; gRPC always sees `Ok(Empty)`.
+//! - Does not supply an extension id, so removal does not check ownership.
 use Common::Command::{Executor, Executor::Trait as _};
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, UnregisterCommandRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Unregisters a Cocoon-contributed command and replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

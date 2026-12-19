@@ -1,23 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenAuxiliaryWindow
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenAuxiliaryWindow: opens an auxiliary window
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:openAuxiliaryWindow`: opens a new workbench window
-//! at the main window's URL under a fresh `aux-<n>` label and answers the
-//! label. The workbench's own state decides whether that window shows a
-//! detached editor group or an auxiliary view.
+//! - `Fn(ApplicationHandle) -> Result<Value, String>`: builds a Tauri window
+//!   over the `main` window's URL under a fresh `aux-<n>` label and returns the
+//!   label as a JSON string.
+//! - `MUST` allocate each label from the monotonic `NEXT_AUX` counter so a
+//!   closed window's label is never reused (mechanism: `AtomicU64::fetch_add`).
+//! - Refuses a missing `main` window, an unreadable main URL or a window build
+//!   failure when `Err` carries the step-prefixed message (mechanism: `Result`,
+//!   `ok_or_else` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The auxiliary-window command was acknowledged as a no-op, so the window
-//! never appeared; a second Tauri window over the same workbench URL is the
-//! whole of what the caller needs.
+//! - Does not decide whether the window shows a detached editor group or an
+//!   auxiliary view; the new window's URL is the main window's URL unchanged.
+//! - Does not keep a handle to the new window or retry a failed build.
 //!
-//! ## What it refuses
-//!
-//! - No main window or an unreadable main URL: an error naming the step, never
-//!   a claimed window.
-//! - A window build failure: the Tauri error verbatim.
+//! Implementation detail: `NEXT_AUX` is read only by `Fn`.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -27,6 +27,12 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 /// Monotonic label suffix so a closed window's label is never reused.
 static NEXT_AUX:AtomicU64 = AtomicU64::new(1);
 
+/// Opens an auxiliary window over the main window's URL and returns its label.
+///
+/// # Errors
+///
+/// Returns `Err` when no `main` window exists, its URL cannot be read, or the
+/// Tauri window build fails.
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {

@@ -1,14 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetWorkSpace
+//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetWorkSpace: workspace root label
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Display label for the current workspace's root folder: prefers the explicit
-//! `Name` (`.code-workspace`'s `name` field), otherwise the trailing path
-//! segment of the URI (or the full URI as last resort).
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: returns the
+//!   display label for the first workspace folder; a non-empty `Name` wins,
+//!   otherwise the URI's last path segment, otherwise the full URI.
+//! - Refuses no folder by returning the empty string (mechanism: `M!`
+//!   `|> Default`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: no folder yields the default empty string.
+//! - Considers only the first workspace folder; never returns `Err`; does
+//!   not decode percent escapes.
 
 use std::sync::Arc;
 
@@ -16,6 +19,10 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the display label for the first workspace folder, or an empty
+/// string when no folder exists.
+///
+/// Always returns `Ok`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Label = M!(RunTime
 		.Environment

@@ -1,15 +1,19 @@
-//! # Mountain::ProcessManagement::NodeResolver::ResolveNodeBinary
+//! # Mountain::ProcessManagement::NodeResolver::ResolveNodeBinary: cached Node resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the Node binary used to spawn Cocoon and caches it in a `OnceLock`
-//! for the process lifetime; logs the resolved path/source/version and runs
-//! `CheckMinMajor`.
+//! - `Fn(<ApplicationHandle>) -> ResolvedNode::Struct`: returns the cached
+//!   resolution, otherwise runs `ResolveUncached::Fn`, queries the version,
+//!   logs path/source/version, runs `CheckMinMajor`, and caches the result.
+//! - `MUST` store the first resolution in `Resolved` for the process lifetime.
+//! - Refuses nothing locally: an unresolved chain falls back to bare `node`
+//!   with `NodeSource::Path` from `ResolveUncached::Fn`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: an unresolved chain falls back to bare `node` for a PATH
-//!   lookup at spawn time.
+//! - Does not revalidate a cached path if the binary later disappears.
+//! - Does not fail when the binary is missing or its version is unknown; it
+//!   logs `version=unknown`.
 
 use std::sync::OnceLock;
 
@@ -25,9 +29,10 @@ use crate::{
 	dev_log,
 };
 
+/// Process-lifetime cache of the resolved Node binary.
 static Resolved:OnceLock<ResolvedNode::Struct> = OnceLock::new();
 
-/// Public entry point for this module.
+/// Returns the cached Node resolution, resolving and caching it on first call.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 	match Resolved.get() {
 		Some(Cached) => {

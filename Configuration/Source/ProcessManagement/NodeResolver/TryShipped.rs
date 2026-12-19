@@ -1,21 +1,23 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryShipped
+//! # Mountain::ProcessManagement::NodeResolver::TryShipped: bundled Node probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bundled Node lookup: resolves `Resources/Node/bin/node` (or
-//! `Resources/Node/node.exe` on Windows) via `BaseDirectory::Resource`, then a
-//! sibling next to the executable, then the Tauri externalBin sidecar layout
-//! (`node` beside the main executable), returning `NodeSource::Shipped`.
+//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::Struct>`: tries the
+//!   Tauri resource `Node/bin/node` (`Node/node.exe` on Windows), then the
+//!   same relative path beside the executable, then a sibling `node`/`node.exe`
+//!   sidecar, returning the first existing layout with `NodeSource::Shipped`.
+//! - Refuses when all three layouts are missing by returning `None`
+//!   (mechanism: `exists()` checks).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - None of the three layouts present: returns `None`.
+//! - Does not check the binary's version or executability.
 
 use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 
 use crate::ProcessManagement::NodeResolver::{NodeSource, ResolvedNode};
 
-/// Public entry point for this module.
+/// Returns the first existing bundled or sidecar Node binary.
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
 ) -> Option<ResolvedNode::Struct> {

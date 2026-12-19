@@ -1,51 +1,39 @@
-//! # Utilities::FiddeeRoot: the user-scope dotfile root
+//! # Mountain::IPC::WindServiceHandlers::Utilities::FiddeeRoot: dotfile root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `$HOME/.fcd` - the user-scope dotfile root. Holds VS Code-style extensions
-//! (`~/.fcd/extensions`), recently-opened workspaces
-//! (`~/.fcd/workspaces/RecentlyOpened.json`), per-extension storage
-//! (`~/.fcd/extensionStorage`, `~/.fcd/globalStorage`), and the
-//! background-daemon log and data trees (`~/.fcd/logs`, `~/.fcd/data`).
+//! - `Fn() -> PathBuf`: returns `$HOME/.fcd`, falling back to
+//!   `$USERPROFILE/.fcd` and then to the relative path `.fcd`.
+//! - `Name::Const: &str` is the single spelling of the leaf `.fcd`; every
+//!   user-scope path joins it rather than hard-coding the name.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Renamed from `~/.land` when the product shipped as FIDDEE, then shortened to
-//! `.fcd`; centralised here so a future rename touches a single file. All
-//! callers resolve their sub-paths from this atom rather than hard-coding the
-//! leaf string.
-//!
-//! ## What it refuses
-//!
-//! - A missing home: `dirs::home_dir`, then `HOME`, then `USERPROFILE`, then a
-//!   relative leaf, so a caller always gets a usable `PathBuf`.
+//! - Does not verify the directory exists; it is pure path composition.
+//! - Resolution order is `dirs::home_dir()`, then `HOME`, then `USERPROFILE`;
+//!   the relative fallback depends on the process working directory.
 
 use std::path::PathBuf;
 
 pub mod Name {
 	//! # FiddeeRoot::Name: the dotfile directory name
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The leaf directory name every user-scope path hangs off: `.fcd`.
+	//! - `Const: &str` is the leaf directory name `.fcd` that every user-scope
+	//!   path hangs off.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! Centralised so a future rename touches one line. Public so
-	//! TypeScript-side callers that mirror the value can import it through a
-	//! generated header if that wiring lands.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second spelling: every sub-path resolves from this constant rather
-	//!   than hard-coding the leaf string.
+	//! - Nothing at this level: one constant; `Fn` joins it to the home
+	//!   directory.
 
+	/// The leaf directory name `.fcd`.
 	pub const Const:&str = ".fcd";
 }
 
-/// Returns `$HOME/.fcd` (or `$USERPROFILE\.fcd` on Windows). Falls back to a
-/// relative `.fcd` so callers always get a valid `PathBuf` - matches the
-/// previous `$HOME/.land` resolution semantics.
+/// Returns `$HOME/.fcd` (or `$USERPROFILE/.fcd`), falling back to a relative
+/// `.fcd` when no home variable resolves.
 pub fn Fn() -> PathBuf {
 	match dirs::home_dir() {
 		Some(Home) => {

@@ -1,33 +1,30 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SweepStaleCocoon
+//! # Mountain::ProcessManagement::CocoonManagement::SweepStaleCocoon: pre-boot port sweep
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pre-boot sweep: TCP-probes the Cocoon gRPC port, resolves any listener PID
-//! via `lsof -nP -iTCP:<port> -sTCP:LISTEN -t`, sends SIGTERM, waits 500 ms and
-//! escalates to SIGKILL; runs under `block_in_place` on multi-thread runtimes.
-//! `SweepBlocking` lives here because `Fn` alone reads it.
+//! - `Fn(<Port>)`: TCP-probes `127.0.0.1:<Port>`; when a listener answers,
+//!   resolves its PID via `lsof -nP -iTCP:<Port> -sTCP:LISTEN -t`, sends
+//!   SIGTERM, waits 500 ms, and sends SIGKILL if the PID is still alive.
+//! - `MUST` skip any resolved PID equal to Mountain's own process id.
+//! - `MUST` run the blocking probe/kill sequence under `block_in_place` on a
+//!   multi-thread Tokio runtime, and inline otherwise.
+//! - Refuses a clean port, missing `lsof`, non-zero `lsof` exit, or no PID by
+//!   logging and returning without killing (mechanism: `Result`/`match` early
+//!   returns).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A clean port, missing `lsof`, non-zero exit, no PID or its own PID: logged
-//!   and the sweep stops (best-effort; boot continues).
+//! - Best-effort only: a failure does not abort Mountain boot; an EADDRINUSE
+//!   may still surface later from Cocoon's bootstrap.
+//! - Does not guarantee the listener dies; the `kill` status is ignored.
+//! - Does not verify a resolved PID belongs to Cocoon beyond excluding
+//!   Mountain's own PID.
+//!
+//! Implementation detail: `SweepBlocking` is a private helper used only by `Fn`.
 
 use crate::dev_log;
 
-/// Behaviour:
-/// - If the port answers a TCP connect, assume an owner is listening.
-/// - Use `lsof -nP -iTCP:<port> -sTCP:LISTEN -t` (macOS/Linux) to resolve the
-///   PID. `lsof` is ubiquitous on macOS/Linux and doesn't require root for
-///   local user-owned processes.
-/// - SIGTERM first, 500ms grace window, then SIGKILL if still alive.
-/// - Logs every step via `dev_log!("cocoon", ...)` so the sweep is visible in
-///   Mountain.dev.log without parsing stderr.
-/// - Best-effort: failures don't abort Mountain boot. A real EADDRINUSE later
-///   will surface via Cocoon's own bootstrap error.
-/// The TCP probe, `lsof`/`kill` subprocesses, and grace-window sleeps all
-/// block the calling thread. Boot calls this from a Tokio worker, so the
-/// body runs under `block_in_place` to hand the worker back to the
-/// scheduler; outside a multi-thread runtime it runs inline.
+/// Sweeps a stale listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port:u16) {
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle)
@@ -41,6 +38,7 @@ pub(crate) fn Fn(Port:u16) {
 	}
 }
 
+/// TCP-probes `Port`, resolves any listener PID via `lsof`, and kills it.
 fn SweepBlocking(Port:u16) {
 	use std::{
 		net::{SocketAddr, TcpStream},

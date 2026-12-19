@@ -1,18 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetDefaultShell
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetDefaultShell: default shell path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Picks the system default shell: Unix `$SHELL` then `/bin/{zsh,bash,sh}`;
-//! Windows PowerShell 7 if installed, else stock Windows PowerShell; used by
-//! Wind's "Open Default Terminal" command and unparented shell spawns.
+//! - `Fn() -> Result<Value, String>`: returns the default shell path as a JSON
+//!   string.
+//! - `MUST` prefer `$SHELL` on Unix, then `/bin/zsh`, `/bin/bash`, `/bin/sh`,
+//!   then `/bin/sh`.
+//! - `MUST` prefer installed PowerShell 7 on Windows, then stock Windows
+//!   PowerShell.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: falls back to `/bin/sh` (Unix) or the stock
-//!   PowerShell path (Windows).
+//! - Does not verify that `$SHELL` exists or is executable.
+//! - On Windows only checks PowerShell 7's presence; stock PowerShell is
+//!   returned without a file check.
+//! - Never returns `Err`.
 
 use serde_json::{Value, json};
 
+/// Returns the default shell path for the current platform.
 pub async fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{

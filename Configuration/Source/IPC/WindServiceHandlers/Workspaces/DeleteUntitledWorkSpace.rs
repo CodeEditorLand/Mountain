@@ -1,21 +1,34 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::DeleteUntitledWorkSpace
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::DeleteUntitledWorkSpace: untitled workspace deletion
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workspaces:deleteUntitledWorkspace`: removes an untitled
-//! `.code-workspace` file after canonicalising it and confirming it lives
-//! inside the app-data `.untitled-workspaces` directory.
+//! - `Fn(ApplicationHandle: AppHandle, Arguments: Vec<Value>) -> Result<Value,
+//!   String>`: canonicalises the first argument's `configPath` and removes it
+//!   only when it lies inside app-data `.untitled-workspaces`; returns `null`.
+//! - Refuses a missing or empty `configPath`, or a path whose canonical form is
+//!   outside the untitled directory, with `Ok(Value::Null)` after logging
+//!   (mechanism: empty check / `match`).
+//! - Refuses app-data or removal failures with `Err(String)` naming the step
+//!   (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `configPath` or a path outside the untitled directory: silent
-//!   `null`; app-data or remove failures: formatted error strings.
+//! - A path that fails to canonicalise (missing file, unreadable parent) is
+//!   treated like an outside path and returns `null`.
+//! - Does not verify the target is a regular file before removal.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Removes an untitled `.code-workspace` file when it lies inside the
+/// app-data `.untitled-workspaces` directory; returns `null` otherwise.
+///
+/// # Errors
+///
+/// Returns a formatted error string when the app-data directory cannot be
+/// resolved or the file cannot be removed.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

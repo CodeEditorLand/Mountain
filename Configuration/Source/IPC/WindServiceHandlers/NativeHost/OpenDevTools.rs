@@ -1,19 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenDevTools
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OpenDevTools: opens the main window inspector
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:openDevTools`: opens the WebKit inspector for the
-//! main window (requires the `devtools` Tauri feature).
+//! - `Fn(ApplicationHandle, _Arguments) -> Result<Value, String>`: logs the
+//!   call and opens the WebKit inspector for the `main` window, returning
+//!   `null`.
+//! - `MUST` ignore a missing `main` window and still return `Ok(Value::Null)`
+//!   (mechanism: `match` with an empty `None` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window: ignored; returns `null`.
+//! - Requires the Tauri `devtools` feature to have an effect.
+//! - Does not report whether the inspector opened; `_Arguments` is ignored.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Opens the WebKit inspector for the `main` window.
+///
+/// Always returns `Ok(Value::Null)`; a missing `main` window is ignored.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

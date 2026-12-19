@@ -1,14 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::NotificationUpdateProgress
+//! # Mountain::IPC::WindServiceHandlers::UI::NotificationUpdateProgress: update a notification progress item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `notification:updateProgress`: emits Sky
-//! `NotificationProgressUpdate` with `{id, increment, message}` from arguments
-//! 0–2.
+//! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
+//!   wire method `notification:updateProgress`; emits Sky
+//!   `NotificationProgressUpdate` (`sky://notification/progress-update`) with
+//!   `{ id, increment, message }` from arguments 0-2 and returns `null`.
+//! - `MUST` return `null` even when the emit fails (mechanism: emit result
+//!   discarded with `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `null` returned.
+//! - Missing or mistyped arguments default to `""` (id, message) and `0.0`
+//!   (increment) (mechanism: `ArgString`/`ArgF64`).
+//! - Does not verify that the id belongs to an active progress item.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
@@ -19,6 +24,11 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	ArgString,
 };
 
+/// Emits a progress-update event for the id in argument 0.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

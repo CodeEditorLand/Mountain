@@ -1,19 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowSaveDialogUI
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowSaveDialogUI: bare path save dialog
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `UserInterface.ShowSaveDialog`: blocking native save dialog
-//! returning a bare path string or `null` so Wind's `typeof Result ===
-//! "string"` guard finds a string value directly.
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: opens a
+//!   blocking Tauri save dialog on a worker thread with title from argument 0's
+//!   `title` (default `"Save"`) and `defaultPath` applied via `set_directory`,
+//!   returning the chosen path as a JSON string or `null` when cancelled.
+//! - Refuses a worker join failure when `Err` carries
+//!   `"UserInterface.ShowSaveDialog join error: ..."` (mechanism: `Result` and
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Join failures: `"UserInterface.ShowSaveDialog join error: …"`.
+//! - Does not return an object with `canceled`/`filePath`; a cancelled dialog
+//!   is `null`.
+//! - `defaultPath` is used as a directory, not a suggested file path.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
 
+/// Opens a native save dialog and returns the chosen path string or `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the dialog worker thread join fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

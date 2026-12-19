@@ -1,14 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ThemesList
+//! # Mountain::IPC::WindServiceHandlers::UI::ThemesList: list the built-in color themes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `themes:list`: returns the built-in theme list (Default Dark
-//! Modern, Default Light Modern, Default Dark+, Default Light+, High Contrast,
-//! High Contrast Light).
+//! - `Fn(<RunTime>) -> Result<Value, String>`: handles wire method
+//!   `themes:list`; returns six hard-coded `{ id, label, kind }` entries
+//!   (Default Dark Modern, Default Light Modern, Default Dark+, Default Light+,
+//!   High Contrast, High Contrast Light).
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Installed extension themes: not included here.
+//! - Does not include themes contributed by installed extensions.
+//! - Ignores the run time (`_runtime`); no configuration or disk access.
+//! - Entries carry no `type` or `semanticHighlighting` fields.
 
 use std::sync::Arc;
 
@@ -16,6 +21,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the built-in theme entries.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(_runtime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Themes = vec![
 		json!({ "id": "Default Dark Modern", "label": "Default Dark Modern", "kind": "dark" }),

@@ -1,16 +1,23 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SpawnStartupActivationTask
+//! # Mountain::ProcessManagement::CocoonManagement::SpawnStartupActivationTask: startup activation cascade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fire-and-forget startup extension activation: after 500 ms sends the `*`
-//! burst, then restores webview panels, seeds open documents/terminals, runs
-//! the `workspaceContains:` scan, waits 2 s and fires `onStartupFinished`, then
-//! fires root-config activation events.
+//! - `Fn(<SideCarIdentifier>, <Environment>)`: spawns the startup activation
+//!   cascade: after 500 ms sends `*`, restores webview panels, seeds open
+//!   documents and terminals, runs the `workspaceContains:` scan, waits 2 s,
+//!   sends `onStartupFinished`, then fires root-config activation events.
+//! - `MUST` stop the cascade when the initial `$activateByEvent("*")` request
+//!   fails.
+//! - Refuses a failed `*` burst by logging and returning (mechanism: `match`
+//!   on the `SendRequest::Fn` `Result`).
+//! - Refuses an `onStartupFinished` failure by logging and continuing
+//!   (mechanism: `match` on the `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A failed `*` burst: logged and the task stops; later failures are logged
-//!   and swallowed.
+//! - Does not guarantee any activation event is delivered; the cascade is
+//!   fire-and-forget from the caller's perspective.
+//! - Does not retry a failed activation request.
 
 use std::{sync::Arc, time::Duration};
 
@@ -18,6 +25,7 @@ use tokio::time::sleep;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Spawns the fire-and-forget startup extension activation cascade.
 pub(crate) fn Fn(
 	SideCarIdentifier:&str,
 
@@ -34,11 +42,6 @@ pub(crate) fn Fn(
 	//      until after the first frame renders
 	//   3. `workspaceContains:<pattern>` for each pattern any extension
 	//      contributes, fired per matching workspace folder
-	//
-	// Previously only `*` fired, which meant a large class of extensions
-	// that gate on `workspaceContains:package.json`, `onStartupFinished`,
-	// or similar events never activated without user interaction. The
-	// added bursts below bring startup coverage in line with stock.
 	let SideCarID = SideCarIdentifier.to_string();
 
 	let EnvironmentForActivation = Environment.clone();

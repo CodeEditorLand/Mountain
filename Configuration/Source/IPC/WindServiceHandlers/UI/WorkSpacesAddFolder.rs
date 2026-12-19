@@ -1,16 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesAddFolder
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesAddFolder: append a workspace folder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workspaces:addFolder`: appends a folder built from argument 0
-//! (URI) and argument 1 (name) at the next index and notifies through
-//! `UpdateWorkSpaceFoldersAndNotify`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `workspaces:addFolder`; parses argument 0 as a URI, takes the name from
+//!   argument 1 (default `""`), builds a folder at index `len(folders)`,
+//!   appends it and notifies through `UpdateWorkSpaceFoldersAndNotify`; returns
+//!   `null`.
+//! - `MUST` ignore a folder DTO construction failure and return `null` without
+//!   adding (mechanism: `match` on `Result`).
+//! - Refuses a missing or non-string URI by returning `"workspaces:addFolder
+//!   requires uri as first argument"` (mechanism: `Option`/`ok_or`).
+//! - Refuses an invalid URI by returning `"workspaces:addFolder invalid URI:
+//!   <error>"` (mechanism: `M!`/`Context` and `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: `"workspaces:addFolder requires uri as first
-//!   argument"`; invalid URI: `"workspaces:addFolder invalid URI: …"`; DTO
-//!   construction failure is ignored.
+//! - A name longer than the DTO limit or a folder count at the DTO cap is
+//!   dropped silently (mechanism: `WorkSpaceFolderStateDTO::New` returns `Err`,
+//!   which is ignored).
+//! - The notification is spawned on the current tokio runtime and dropped when
+//!   none is available.
+//! - Does not check for duplicate URIs.
 
 use std::sync::Arc;
 
@@ -25,6 +36,13 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Appends a workspace folder built from arguments 0 and 1 and notifies.
+///
+/// # Errors
+///
+/// Returns `workspaces:addFolder requires uri as first argument` when argument
+/// 0 is missing or not a string, and `workspaces:addFolder invalid URI:
+/// <error>` when the URI cannot be parsed.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

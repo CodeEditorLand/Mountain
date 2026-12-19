@@ -1,20 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Ensure
+//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Ensure: scaffold
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! First-access scaffolding: idempotently (atomic `Initialized` flag) creates
-//! the userdata directories (`User`, `globalStorage`, profiles, snippets,
-//! prompts, cacheHome, logs, workspaceStorage, cached defaults) and default
-//! files (`settings.json` `{}`, `keybindings.json` `[]`, `tasks.json`,
-//! `extensions.json`, `mcp.json`).
+//! - `Fn()`: on the first call creates the userdata directories (`User`,
+//!   `User/globalStorage`, `User/profiles/__default__profile__`,
+//!   `User/snippets`, `User/prompts`, `User/cacheHome`, `logs`,
+//!   `User/workspaceStorage`, `CachedConfigurations/defaults/
+//!   __default__profile__-configurationDefaultsOverrides`) and writes the
+//!   default files (`settings.json` `{}`, `keybindings.json` `[]`,
+//!   `tasks.json` `{}`, `extensions.json` `[]`, `mcp.json` `{}`).
+//! - `MUST` run the scaffolding at most once per process (mechanism:
+//!   `AtomicBool::swap`).
+//! - `MUST NOT` overwrite an existing default file (mechanism: `Path::exists`
+//!   guard).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: per-directory/file failures are logged; existing files
-//!   are left untouched.
+//! - Logs per-directory and per-file failures and continues; it returns no
+//!   error and does not retry.
+//! - The flag is set before the work, so a partial failure is not retried.
 
 use crate::dev_log;
 
+/// Creates the userdata directories and default files on first call.
 pub fn Fn() {
 	if super::Initialized::Const
 		.swap(true, std::sync::atomic::Ordering::Relaxed)

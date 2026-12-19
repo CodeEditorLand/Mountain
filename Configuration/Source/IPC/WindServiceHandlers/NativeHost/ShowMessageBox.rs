@@ -1,20 +1,31 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowMessageBox
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowMessageBox: shows a modal dialog
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:showMessageBox`: surfaces a blocking modal message
-//! dialog via `tauri_plugin_dialog` (`warning`/`warn`, `error`, else info;
-//! detail appended to the message body) and returns `{response: 0}` for OK or
-//! `{response: 1}` when dismissed.
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: reads
+//!   `message`, optional `title`, optional `detail` and `type` from argument 0,
+//!   shows a blocking `tauri_plugin_dialog` message dialog on a worker thread
+//!   (`warning`/`warn` -> warning, `error` -> error, else info; a `detail` is
+//!   appended to the message body) and returns `{response: 0}` for OK or
+//!   `{response: 1}` when dismissed.
+//! - Refuses a worker join failure when `Err` carries `"showMessageBox join
+//!   error: ..."` (mechanism: `Result` and `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Join failures: `"showMessageBox join error: …"`.
+//! - Always answers `Ok` for a user dismissal; only a thread join failure is an
+//!   `Err`.
+//! - Missing or non-string options fall back to empty strings and info kind.
 
 use serde_json::{Value, json};
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
+/// Shows a modal message dialog and returns its response code.
+///
+/// # Errors
+///
+/// Returns `Err` when the dialog worker thread join fails.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

@@ -1,23 +1,39 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSProperties
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSProperties: returns host properties
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:getOSProperties`: returns Electron-shaped
-//! `{type, release, arch, platform, cpus}` — `Darwin`/`Windows_NT`/`Linux`,
-//! release via `sw_vers`/`cmd /c ver`/`uname -r`, CPU brand+frequency — cached
-//! for the process lifetime in `OSPropertiesCache`.
+//! - `Fn() -> Result<Value, String>`: returns Electron-shaped `{arch, cpus,
+//!   platform, release, type}` with `Darwin`/`Windows_NT`/`Linux` for `type`,
+//!   the release from `sw_vers -productVersion` / `cmd /c ver` / `uname -r`,
+//!   and each CPU's `model` and `speed`; caches the result for the process
+//!   lifetime in `OSPropertiesCache`.
+//! - `MUST` return the fallback release (`14.0`, `10.0.0`, `6.1.0`, `0.0.0` off
+//!   the three hosts) when the command fails or cannot be parsed (mechanism:
+//!   `unwrap_or_else` and `unwrap_or`).
+//! - `MUST` answer `Ok` always; a failed `System::new()` yields an empty `cpus`
+//!   array (mechanism: `M!(... |> Default)`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Command failures: documented fallbacks (`14.0`/`10.0.0`/`6.1.0`); missing
-//!   CPU info yields an empty `cpus` array.
+//! - The cache is never invalidated; later calls return the first computed
+//!   value.
+//! - Does not guarantee the platform command is present or its output is
+//!   well-formed.
+//!
+//! Implementation detail: `OSPropertiesCache` is read only by `Fn`;
+//! `ComputeOSProperties` is its private helper.
 
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
 
+/// Cached OS properties for the process lifetime.
 static OSPropertiesCache:OnceLock<Value> = OnceLock::new();
 
+/// Returns the cached Electron-shaped OS properties, computing them on first
+/// use.
+///
+/// Always returns `Ok`.
 pub async fn Fn() -> Result<Value, String> {
 	match OSPropertiesCache.get() {
 		Some(Cached) => {
@@ -34,6 +50,8 @@ pub async fn Fn() -> Result<Value, String> {
 	Ok(Result)
 }
 
+/// Computes the Electron-shaped OS properties from platform commands and
+/// sysinfo.
 fn ComputeOSProperties() -> Value {
 	use sysinfo::System;
 

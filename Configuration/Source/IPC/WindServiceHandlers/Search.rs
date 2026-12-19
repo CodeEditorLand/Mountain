@@ -1,14 +1,14 @@
 //! # Mountain::IPC::WindServiceHandlers::Search: search handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declaration file for the Wind search handlers; it declares `FindFiles`,
-//! `FindInFiles` and `SearchRouter` and holds no definition of its own.
+//! - Declares the search handlers `FindFiles`, `FindInFiles` and the
+//!   `SearchRouter` dispatcher.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `SearchRouter` owns
-//!   dispatch.
+//! - Nothing at this level: declaration file; `SearchRouter` owns dispatch.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

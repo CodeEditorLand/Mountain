@@ -1,13 +1,15 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryCanGoBack
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryCanGoBack: back-stack predicate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Predicate: is the back-stack non-empty? Drives the enabled state of the
-//! workbench's back-arrow button.
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: returns
+//!   `Value::Bool(NavigationHistory.CanGoBack())`, true when the stack is
+//!   non-empty and `Index > 0`.
+//! - `MUST NOT` mutate the navigation history.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure read of shared state.
+//! - Never returns `Err`; the `Result` is the handler signature only.
 
 use std::sync::Arc;
 
@@ -15,6 +17,9 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns whether a previous history entry exists as a JSON boolean.
+///
+/// Always returns `Ok`; the history is only read.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Ok(Value::Bool(
 		RunTime

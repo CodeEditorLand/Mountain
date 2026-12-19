@@ -1,17 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::DownloadUpdate
+//! # Mountain::IPC::WindServiceHandlers::Update::DownloadUpdate: fetch installer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `update:downloadUpdate`: reads the newest release, picks the
-//! asset for this machine's OS and architecture and downloads it into
-//! `~/.fcd/cache/updates/`, answering the workbench's `downloaded` state with
-//! the release; an up-to-date build answers `idle` without downloading.
+//! - `Fn() -> Result<Value, String>`: handles wire method
+//!   `update:downloadUpdate`; reads `Latest_Release`, selects the asset for
+//!   this machine with `Platform_Asset` and downloads it with `Download_Asset`
+//!   into `~/.fcd/cache/updates/`.
+//! - `MUST NOT` download when the release tag does not sort `Greater` than
+//!   `Current_Version`; answers `{ notAvailable: true, type: "idle",
+//!   updateType: 1 }` (mechanism: `Compare_Version` + `matches!`).
+//! - On success answers `{ explicit: true, overwrite: false,
+//!   type: "downloaded", update: { path, productVersion, timestamp, url,
+//!   version } }`.
+//! - Refuses a release with no matching asset or a failed download:
+//!   `{ error: <why>, type: "idle", updateType: 1 }` (mechanism: `match` on
+//!   `Option`/`Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A newer release with no asset for this platform: the `idle` state carrying
-//!   the error text, never a download of the wrong installer.
-//! - A failed download: the error text in the state, never a claimed download.
+//! - Always returns `Ok`; feed, asset and download failures are carried in the
+//!   payload's `error` field.
+//! - The asset match is a case-insensitive substring test on the asset name
+//!   (`Platform_Asset`), not a manifest lookup; the first match wins.
 
 use std::cmp::Ordering;
 
@@ -25,6 +35,10 @@ use super::Shared::{
 	Platform_Asset,
 };
 
+/// Returns the `downloaded` state with the cached installer path, or an
+/// `idle` state carrying the error.
+///
+/// Never returns `Err`; failures are reported in the `error` field.
 pub async fn Fn() -> Result<Value, String> {
 	let Current = Current_Version();
 

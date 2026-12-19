@@ -1,14 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::AttachToProcess
+//! # Mountain::IPC::WindServiceHandlers::Terminal::AttachToProcess: reattach to a PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localPty:attachToProcess`: reconnects the workbench to an
-//! existing Mountain-owned PTY after a window reload (id in argument 0, numeric
-//! or `{id}`), returning `{id, pid}` from `GetTerminalProcessID`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads a terminal
+//!   id from `Arguments[0]` (number or `{id}`) and returns `{id, pid}` from
+//!   `GetTerminalProcessID` when the terminal exists.
+//! - `MUST` treat id `0` as absent and return `null`.
+//! - Refuses an unknown terminal id when `GetTerminalProcessID` returns
+//!   `Ok(None)` by logging and returning `null` (mechanism: `match`).
+//! - Refuses provider errors when `GetTerminalProcessID` returns `Err` by
+//!   logging and returning `null` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Id `0`, unknown ids or provider errors: logged and `null`.
+//! - Does not reattach the PTY itself; it only reports the existing pid.
+//! - Never returns `Err`; all failures are logged and mapped to `null`.
 
 use std::sync::Arc;
 
@@ -21,6 +27,10 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reattaches the workbench to an existing Mountain-owned terminal.
+///
+/// Returns `{ "id": <id>, "pid": <pid> }` when the terminal exists, otherwise
+/// `null`.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

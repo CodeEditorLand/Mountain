@@ -1,22 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::CocoonPayload
+//! # Mountain::IPC::WindServiceHandlers::Utilities::CocoonPayload: relay payload
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the JSON-RPC payload forwarded to Cocoon from a wire argument list:
-//! zero arguments → `null`, one → that value, several → the array.
+//! - `Fn(Arguments: Vec<Value>) -> Value`: returns `Value::Null` for zero
+//!   arguments, the single argument for one, and `Value::Array(Arguments)`
+//!   for several.
+//! - `MUST` keep the relayed payload shape identical for every forwarded
+//!   command.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `DispatchMatch` and `Debug` each carried an identical private
-//! `CocoonPayload`; one owner keeps the forward payload shape identical for
-//! every relayed command.
+//! - Never returns an error; an empty argument list is `null`.
 //!
-//! ## What it refuses
-//!
-//! - Nothing: an empty argument list is `null`, never an error.
+//! Because: `DispatchMatch` and `Debug` shared an identical private copy, so
+//! one owner keeps the relayed payload shape identical.
 
 use serde_json::Value;
 
+/// Builds the JSON-RPC payload forwarded to Cocoon from a wire argument list.
 pub fn Fn(Arguments:Vec<Value>) -> Value {
 	match Arguments.len() {
 		0 => Value::Null,

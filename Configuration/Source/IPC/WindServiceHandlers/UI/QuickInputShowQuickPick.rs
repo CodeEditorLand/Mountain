@@ -1,16 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowQuickPick
+//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowQuickPick: show a quick pick list
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `quickInput:showQuickPick`: maps `[{label, description, detail,
-//! picked}]` plus `{placeholder, canPickMany, title}` to the provider's
-//! `QuickPick` DTO; returns the label array when `canPickMany`, else the first
-//! label or `null`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `quickInput:showQuickPick`; maps the item array in argument 0 (`label`,
+//!   `description`, `detail`, `picked`) and the options object in argument 1
+//!   (`placeholder`, `canPickMany`, `title`) to the provider DTOs, calls
+//!   `ShowQuickPick` and returns the selected labels as an array when
+//!   `canPickMany` is true, otherwise the first label or `null`.
+//! - `MUST` return `null` when the provider returns `None` (mechanism: `match`
+//!   on the provider result).
+//! - Refuses a provider failure by returning `"quickInput:showQuickPick failed:
+//!   <error>"` (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: `"quickInput:showQuickPick failed: …"`; no selection:
-//!   `null`.
+//! - A missing or non-array item argument becomes an empty item list; a missing
+//!   or non-string `label` becomes `""`, and `picked` defaults to `false`.
+//! - Each item sets `AlwaysShow` to `Some(false)`; other item fields follow the
+//!   DTO defaults.
+//! - `canPickMany` is read from argument 1 and defaults to `false`.
 
 use std::sync::Arc;
 
@@ -18,6 +27,12 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Shows a quick pick list built from arguments 0 and 1 and returns the
+/// selection.
+///
+/// # Errors
+///
+/// Returns `quickInput:showQuickPick failed: <error>` when the provider fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -87,7 +102,7 @@ pub async fn Fn(
 		..Default::default()
 	};
 
-	// Extract before move into ShowQuickPick.
+	// Capture canPickMany before Options moves into ShowQuickPick.
 	let CanPickMany = Options.CanPickMany == Some(true);
 
 	let Result =
@@ -96,9 +111,8 @@ pub async fn Fn(
 		)?;
 
 	match Result {
-		// When canPickMany is true, VS Code expects an array; otherwise a
-		// single string. .next() was always returning only the first item
-		// even for multi-select, silently discarding all other selections.
+		// VS Code expects an array of labels when canPickMany is true, and a
+		// single label string otherwise.
 		Some(Labels) => {
 			if CanPickMany {
 				Ok(json!(Labels))

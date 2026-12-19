@@ -1,34 +1,52 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::WindowExtras
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::WindowExtras: window-level nativeHost handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The window-level `nativeHost` atoms that were previously unhandled:
-//! `hideWindow` / `showWindow` (main window visibility), `setApplicationBadge`
-//! (dock badge count or label), `getActiveWindowPosition` (outer rectangle),
-//! `getFreeDiskSpace` (available bytes of the disk holding a path),
-//! `openWindow` (new workbench window), plus the constant probes
-//! `isGPUCompositingEnabled`, `requestScreenCaptureAccess` and
-//! `getNativeWindowHandle`.
+//! - `Hide_Window(&AppHandle) -> Result<Value, String>`: hides the `main`
+//!   window and returns `null`.
+//! - `Show_Window(&AppHandle) -> Result<Value, String>`: shows and focuses the
+//!   `main` window and returns `null`.
+//! - `Set_Application_Badge(&AppHandle, &[Value]) -> Result<Value, String>`:
+//!   sets the dock badge count or label from slot 0 and returns `null`.
+//! - `Get_Active_Window_Position(&AppHandle) -> Result<Value, String>`:
+//!   returns the `main` window outer rectangle as
+//!   `{ x, y, width, height }`.
+//! - `Get_Free_Disk_Space(&[Value]) -> Result<Value, String>`: returns the
+//!   available bytes of the longest matching mount point for slot 0.
+//! - `Open_Window(AppHandle<Wry>) -> Result<Value, String>`: delegates to
+//!   `OpenAuxiliaryWindow::Fn`.
+//! - `Is_GPU_Compositing_Enabled() -> Result<Value, String>`,
+//!   `Request_Screen_Capture_Access() -> Result<Value, String>` and
+//!   `Get_Native_Window_Handle() -> Result<Value, String>`: constant probes
+//!   returning `true`, `true` and `null`.
+//! - Refuses `Hide_Window`, `Show_Window`, `Set_Application_Badge` and
+//!   `Get_Active_Window_Position` when no `main` window exists: `null` is
+//!   returned and no window call is made (mechanism: `match` on
+//!   `get_webview_window("main")`).
+//! - Refuses `Get_Active_Window_Position` when the platform cannot report
+//!   the outer position or size: `null` (mechanism: `match` on `Result`).
+//! - Refuses `Get_Free_Disk_Space` when `sysinfo` cannot list disks:
+//!   `Err("disks: ...")` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The workbench calls these on the `nativeHost` channel; without a handler
-//! they fell through as unknown commands, so hiding/showing the window, the
-//! dock badge and the disk-space check never worked.
-//!
-//! ## What it refuses
-//!
-//! - A missing `main` window:
-//!   `hideWindow`/`showWindow`/`getActiveWindowPosition` answer `null`; a badge
-//!   with no window is dropped.
-//! - A path on no mounted disk: `0` bytes, never a panic.
+//! - Window show/hide/focus and badge errors are ignored (`let _ =`);
+//!   `Hide_Window`, `Show_Window`, `Set_Application_Badge` and
+//!   `Get_Active_Window_Position` always return `Ok`.
+//! - `Set_Application_Badge` ignores `options` and reads only slot 0.
+//! - `Get_Free_Disk_Space` matches mount points by string prefix, returns `0`
+//!   when none matches, and treats an empty path as matching every disk.
+//! - `Open_Window` creates no window itself; `OpenAuxiliaryWindow::Fn` owns
+//!   the window and its errors.
+//! - The three constant probes query no platform state.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
 
-/// `nativeHost:hideWindow`: hides the main window.
+/// `nativeHost:hideWindow`: hides the main window and returns `null`; no-op
+/// when no `main` window exists.
 pub fn Hide_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		let _ = Window.hide();
@@ -37,7 +55,8 @@ pub fn Hide_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 	Ok(Value::Null)
 }
 
-/// `nativeHost:showWindow`: shows and focuses the main window.
+/// `nativeHost:showWindow`: shows and focuses the main window and returns
+/// `null`; no-op when no `main` window exists.
 pub fn Show_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		let _ = Window.show();
@@ -49,8 +68,11 @@ pub fn Show_Window(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 }
 
 /// `nativeHost:setApplicationBadge(badge?, options?)`: sets the dock badge
-/// count for a numeric badge, the label for a string badge, and clears both
-/// when the badge is absent.
+/// count for a numeric badge or numeric string, the label for a non-numeric
+/// string, and clears both when the badge is absent, `null`, or unusable.
+///
+/// Returns `null` without touching the badge when there is no `main` window;
+/// the `options` argument is ignored.
 pub fn Set_Application_Badge(
 	ApplicationHandle:&AppHandle,
 
@@ -120,7 +142,8 @@ pub fn Set_Application_Badge(
 }
 
 /// `nativeHost:getActiveWindowPosition`: the main window's outer rectangle
-/// `{ x, y, width, height }`, or `null` when there is no window.
+/// `{ x, y, width, height }`, or `null` when there is no window or the
+/// platform cannot report its position or size.
 pub fn Get_Active_Window_Position(
 	ApplicationHandle:&AppHandle,
 ) -> Result<Value, String> {
@@ -158,6 +181,11 @@ pub fn Get_Active_Window_Position(
 
 /// `nativeHost:getFreeDiskSpace(path)`: available bytes on the disk holding
 /// `path` (the longest matching mount point), or `0` when none matches.
+/// An empty path matches every disk.
+///
+/// # Errors
+///
+/// Returns `Err` when `sysinfo` cannot list disks.
 pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
 	let Path = ArgString(Arguments, 0);
 
@@ -185,23 +213,29 @@ pub fn Get_Free_Disk_Space(Arguments:&[Value]) -> Result<Value, String> {
 	Ok(json!(Best.map(|(_, Space)| Space).unwrap_or(0)))
 }
 
-/// `nativeHost:openWindow`: opens a new workbench window at the main window's
-/// URL (the same window `openAuxiliaryWindow` creates).
+/// `nativeHost:openWindow`: delegates to `OpenAuxiliaryWindow::Fn` to open a
+/// new workbench window at the main window's URL.
+///
+/// # Errors
+///
+/// Propagates `OpenAuxiliaryWindow::Fn`'s error when the main window is
+/// missing, its URL is unreadable, or the window build fails.
 pub async fn Open_Window(
 	ApplicationHandle:tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {
 	super::OpenAuxiliaryWindow::Fn(ApplicationHandle).await
 }
 
-/// `nativeHost:isGPUCompositingEnabled`: the webview always composites on the
-/// GPU here, so the answer is `true`.
+/// `nativeHost:isGPUCompositingEnabled`: always answers `true`; no platform
+/// query is made.
 pub fn Is_GPU_Compositing_Enabled() -> Result<Value, String> { Ok(json!(true)) }
 
-/// `nativeHost:requestScreenCaptureAccess`: no TCC prompt is issued from
-/// Mountain; the workbench proceeds to its own capture flow.
+/// `nativeHost:requestScreenCaptureAccess`: always answers `true` without
+/// issuing a TCC prompt.
 pub fn Request_Screen_Capture_Access() -> Result<Value, String> {
 	Ok(json!(true))
 }
 
-/// `nativeHost:getNativeWindowHandle`: no platform handle is exposed.
+/// `nativeHost:getNativeWindowHandle`: always returns `null`; no platform
+/// handle is exposed.
 pub fn Get_Native_Window_Handle() -> Result<Value, String> { Ok(Value::Null) }

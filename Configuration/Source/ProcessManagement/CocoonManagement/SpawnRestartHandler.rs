@@ -1,22 +1,29 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SpawnRestartHandler
+//! # Mountain::ProcessManagement::CocoonManagement::SpawnRestartHandler: Cocoon restart worker
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wires the automatic-restart channel: a dedicated `cocoon-restart` thread
-//! runs a current-thread runtime + `LocalSet` (because
-//! `LaunchAndManageCocoonSideCar` is `!Send`), sleeps the backoff duration sent
-//! by the health monitor, clears the state and respawns Cocoon, resetting
-//! `RestartCount` on success.
+//! - `Fn(<ApplicationHandle>, <Environment>)`: installs a restart channel in
+//!   `CocoonState.RestartTx` and spawns the `cocoon-restart` thread that
+//!   respawns Cocoon after each received backoff delay.
+//! - `MUST` run `LaunchAndManageCocoonSideCar::Fn` inside a current-thread
+//!   runtime with a `LocalSet` because it is `!Send`.
+//! - `MUST` reset `RestartCount` to 0 after a successful restart and leave it
+//!   unchanged when the restart fails.
+//! - Refuses runtime-build and thread-spawn failures by logging and returning
+//!   (mechanism: `Result` matched, `dev_log!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Runtime build or thread spawn failures: logged; restart failures: logged
-//!   with the counter kept.
+//! - Does not retry on its own; it restarts only when a backoff delay arrives
+//!   on the channel.
+//! - Does not guarantee a restart succeeds; failure is logged and the channel
+//!   remains open for later requests.
 
 use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Installs the restart sender in `CocoonState` and starts the restart thread.
 pub(crate) async fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 

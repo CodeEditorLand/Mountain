@@ -1,22 +1,27 @@
-//! # Mountain::ProcessManagement::NodeResolver::ResolvedNode
+//! # Mountain::ProcessManagement::NodeResolver::ResolvedNode: resolved Node result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Result of a Node binary resolution attempt carrying both the `Path` and the
-//! `Source` so log lines can distinguish shipped Node from system Node.
+//! - `Struct`: pairs the resolved Node executable `Path` with the `Source`
+//!   probe that produced it.
+//! - `MUST` carry the `NodeSource::Enum` matching the probe that returned the
+//!   path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct.
+//! - Does not verify the binary runs or report a version; `QueryNodeVersion`
+//!   does that separately.
 
 use std::path::PathBuf;
 
 use crate::ProcessManagement::NodeResolver::NodeSource;
 
 #[derive(Debug, Clone)]
-/// DTO for the enclosing request/response.
+/// Resolved Node binary and the probe that produced it.
 pub struct Struct {
+	/// Filesystem path to the Node executable, or bare `node` for PATH lookup.
 	pub Path:PathBuf,
 
+	/// Probe that produced `Path`.
 	pub Source:NodeSource::Enum,
 }

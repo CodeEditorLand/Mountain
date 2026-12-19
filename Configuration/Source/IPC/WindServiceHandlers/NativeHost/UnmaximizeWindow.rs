@@ -1,20 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::UnmaximizeWindow
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::UnmaximizeWindow: unmaximizes and emits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:unmaximizeWindow`: unmaximizes the main window and
-//! emits `sky://window/maximize-changed` (`false`) for Wind's listen() bridge.
+//! - `Fn(ApplicationHandle, command) -> Result<Value, String>`: logs `command`,
+//!   calls `unmaximize` on the `main` window, emits
+//!   `sky://window/maximize-changed` with `false` and returns `null`.
+//! - `MUST` emit the event and answer `Ok(Value::Null)` even when the `main`
+//!   window is missing or `unmaximize` fails (mechanism: `match` arm, ignored
+//!   `Result`s and unconditional `emit`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or unmaximize failure: ignored; the event still
-//!   fires and `null` is returned.
+//! - Does not verify the window was actually maximized before unmaximizing.
+//! - An `emit` failure is ignored.
 
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::dev_log;
 
+/// Unmaximizes the `main` window and emits `sky://window/maximize-changed`.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 

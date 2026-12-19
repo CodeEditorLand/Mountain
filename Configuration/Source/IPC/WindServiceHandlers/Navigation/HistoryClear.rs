@@ -1,14 +1,14 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryClear
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryClear: clear navigation history
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wipes both the back- and forward-stacks of navigation history; issued on
-//! workspace close/reload so a stale URL list does not leak into the next
-//! session.
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: clears the
+//!   navigation-history stack, resets the cursor to 0 and returns `null`.
+//! - `MUST NOT` return the cleared entries.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure state clear.
+//! - Never returns `Err`; does not restore or report previous entries.
 
 use std::sync::Arc;
 
@@ -16,6 +16,9 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Clears the navigation-history stack and returns JSON `null`.
+///
+/// Always returns `Ok`; the cursor is reset to 0.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	RunTime.Environment.ApplicationState.Feature.NavigationHistory.Clear();
 

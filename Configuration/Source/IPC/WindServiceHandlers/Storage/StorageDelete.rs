@@ -1,15 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageDelete
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageDelete: delete a global storage key
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `storage:delete`: deletes a key from the global
-//! (cross-workspace) store via `UpdateStorageValue(true, key, None)`, pairing
-//! with `StorageKeys`/`StorageGetItems`.
+//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
+//!   deletes the global-scope key from slot 0 via
+//!   `UpdateStorageValue(true, key, None)` and returns `null`.
+//! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
+//!   `Err("storage:delete requires key as first argument")` (mechanism:
+//!   `M!` `Require` on `Result`); storage failures return
+//!   `Err("storage:delete failed: ...")` (mechanism: `Context` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string key: `"storage:delete requires key as first
-//!   argument"`; storage failures: `"storage:delete failed: …"`.
+//! - Does not check that the key existed; deletes only from global storage.
 
 use std::sync::Arc;
 
@@ -18,6 +21,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Deletes the global-storage key from slot 0 and returns JSON `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string, or when
+/// the storage provider update fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

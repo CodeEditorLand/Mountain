@@ -1,21 +1,22 @@
 //! # SkyEmit::SetStatusBarText: update a status-bar item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://statusbar/update` with the item id and its new text, so the
-//! renderer shows the change the extension made.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://statusbar/update` to `main`
+//!   with `{ id, text }`.
+//! - `MUST` default missing `itemId` or `text` to `""` (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped update: a missing `itemId` or `text` defaults to an empty string
-//!   and the event still fires, so the renderer sees the state the extension
-//!   intended rather than a stale one.
+//! - Does not validate the item id or retain status-bar state.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Update a status-bar item's text through `sky://statusbar/update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ItemID = M!(Params |> Key("itemId") |> Texted |> Or("") |> Genic);
 

@@ -1,17 +1,24 @@
-//! # Mountain::ProcessManagement::CocoonManagement::LaunchAndManageCocoonSideCar
+//! # Mountain::ProcessManagement::CocoonManagement::LaunchAndManageCocoonSideCar: launch and wire Cocoon
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Complete Cocoon lifecycle: resolve the bootstrap script, sweep stale Cocoon
-//! processes, resolve Node, spawn with the built environment and piped IO,
-//! forward IO, connect gRPC, send the init handshake, start startup activation,
-//! store state, reset the health monitor, wire the restart handler and spawn
-//! the health monitor task.
+//! - `Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
+//!   -> Result<(), Common::Enum>`: resolves the bundle, sweeps stale Cocoon
+//!   processes, resolves Node, spawns the sidecar with the built environment
+//!   and piped IO, forwards IO, stores process state, resets the health
+//!   monitor, wires the restart handler and spawns the health monitor task.
+//! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
+//!   a successful spawn.
+//! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
+//!   `IPCError` naming the resolved Node path and source (mechanism:
+//!   `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Script, spawn, connect or handshake failures: `FileSystemNotFound` /
-//!   `IPCError` naming the resolved Node path and source.
+//! - Does not connect gRPC or send the legacy init handshake; the sidecar
+//!   self-handshakes over RPCProtocol.
+//! - Does not await the health monitor task or guarantee restarts on failure;
+//!   the restart handler owns respawn.
 
 use std::{process::Stdio, sync::Arc};
 
@@ -25,29 +32,13 @@ use crate::{
 	dev_log,
 };
 
-/// This function implements the complete Cocoon lifecycle:
-/// 1. Validates bootstrap script availability
-/// 2. Constructs environment variables for IPC and logging
-/// 3. Spawns Node.js process with proper IO redirection
-/// 4. Captures stdout/stderr for logging
-/// 5. Waits for gRPC server to be ready
-/// 6. Establishes Vine connection
-/// 7. Sends initialization payload and validates response
-/// # Arguments
-/// * `ApplicationHandle` - Tauri application handle for resolving resource
-///   paths
-/// * `Environment` - Mountain environment containing application state
-/// # Returns
-/// * `Ok(())` - Cocoon process spawned, connected, and initialized successfully
-/// * `Err(Error::Common::Enum)` - Any failure during the initialization
-///   sequence
+/// Launches the Cocoon sidecar, forwards its IO and starts health monitoring
+/// and restart wiring.
+///
 /// # Errors
-/// - `FileSystemNotFound`: Bootstrap script not found in resources
-/// - `IPCError`: Failed to spawn process, connect gRPC, or complete handshake
-/// # Lifecycle
-/// The process runs as a background task with IO redirection for logging.
-/// Process failures are logged but not automatically restarted (callers should
-/// implement restart strategies based on their requirements).
+///
+/// Returns `FileSystemNotFound` when the bootstrap bundle is missing and
+/// `IPCError` when the Node process cannot be spawned.
 pub(crate) async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -57,20 +48,13 @@ pub(crate) async fn Fn(
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
-	// Atom I6: zombie-Cocoon sweep. If a prior Mountain exited without
-	// killing its child (segfault, SIGKILL, debugger detach, ...), the stale
-	// node process keeps port CocoonGRPCPort bound. The new Mountain's
-	// VineClient then "successfully connects" to the zombie while the
-	// freshly-spawned Cocoon fails to bind with EADDRINUSE, and the whole
-	// extension host enters degraded mode with zero extensions visible.
-	//
-	// Probe the port. If it answers, find the owning PID via `lsof -t -i
-	// :<port>` and SIGTERM → 500ms wait → SIGKILL. Then proceed as normal.
+	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
+	// its child, leaving the stale node process holding the gRPC port. Probe
+	// the port and terminate any listener before spawning a fresh Cocoon.
 	super::SweepStaleCocoon::Fn(super::CocoonGRPCPort);
 
-	// Atom N1: resolve Node binary via NodeResolver (shipped → version
-	// managers → homebrew → PATH). Logs the pick + source for forensics.
-	// Overridable via `Pick=/absolute/path/to/node`.
+	// Resolve the Node binary via NodeResolver (shipped -> version managers
+	// -> homebrew -> PATH). Overridable via `Pick=/absolute/path/to/node`.
 	let ResolvedNodeBinary =
 		NodeResolver::ResolveNodeBinary::Fn(&ApplicationHandle);
 
@@ -84,7 +68,6 @@ pub(crate) async fn Fn(
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped());
 
-	// Spawn the process with error handling
 	let mut ChildProcess = NodeCommand.spawn().map_err(|Error| {
 		Common::Enum::IPCError {
 			Description:format!(
@@ -111,10 +94,9 @@ pub(crate) async fn Fn(
 
 	super::SpawnCocoonIOForwarders::Fn(&mut ChildProcess);
 
-	// The sidecar now hosts the vanilla VS Code extension host and drives
-	// its own RPCProtocol handshake (Ready -> IExtensionHostInitData ->
-	// Initialized). The old gRPC connect/init/activation burst belonged to
-	// the retired custom protocol and is skipped.
+	// The sidecar hosts the vanilla VS Code extension host and drives its own
+	// RPCProtocol handshake (Ready -> IExtensionHostInitData -> Initialized);
+	// no gRPC connect/init/activation burst runs here.
 	dev_log!(
 		"cocoon",
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
@@ -135,7 +117,7 @@ pub(crate) async fn Fn(
 		dev_log!("cocoon", "[CocoonManagement] Process state updated: Running");
 	}
 
-	// Reset health monitor on successful initialization
+	// Reset health monitor after a successful spawn
 	{
 		let mut health = super::CocoonHealth.lock().await;
 

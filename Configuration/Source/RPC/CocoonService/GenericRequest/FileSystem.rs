@@ -1,14 +1,15 @@
 //! # GenericRequest::FileSystem: the file-system handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One module per file-system method, each answering a `GenericResponse`
-//! through the shared `Ok` and `Err` builders.
+//! - Declares one module per file-system method; each handler builds its
+//!   `GenericResponse` through `Ok::Fn` or `Err::Fn`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A per-handler response shape: every handler builds its frame through
-//!   `Ok::Fn` or `Err::Fn`, so the wire shape cannot drift between methods.
+//! - Nothing at this level: declaration file; `CreateDir`, `Delete`, `Err`,
+//!   `Ok`, `ReadFile`, `ReadFileURI`, `Readdir`, `ReaddirURI`, `Rename`,
+//!   `Stat`, `StatURI`, `WriteFile` and `WriteFileURI` own the handlers.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

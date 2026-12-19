@@ -1,13 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::NotificationEndProgress
+//! # Mountain::IPC::WindServiceHandlers::UI::NotificationEndProgress: end a notification progress item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `notification:endProgress`: emits the Sky
-//! `NotificationProgressEnd` event with the id from argument 0.
+//! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
+//!   wire method `notification:endProgress`; emits Sky `NotificationProgressEnd`
+//!   (`sky://notification/progress-end`) with `{ id }` from argument 0 and
+//!   returns `null`.
+//! - `MUST` return `null` even when the emit fails (mechanism: emit result
+//!   discarded with `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `null` returned.
+//! - A missing or non-string id becomes the empty string (mechanism:
+//!   `ArgString`).
+//! - Does not verify that the id belongs to an active progress item.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
@@ -15,6 +21,11 @@ use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgString;
 
+/// Emits the progress-end event for the id in argument 0.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

@@ -1,15 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingEvaluateWhen
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingEvaluateWhen: evaluate a when clause
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `keybinding:evaluateWhen` with `[whenClause, contextSnapshot]`:
-//! evaluates a when-clause against the caller-supplied context object (Sky owns
-//! the live store; Mountain only sees snapshots).
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `keybinding:evaluateWhen`; evaluates argument 0 (when clause) against
+//!   argument 1 (context object) via `WhenClause::EvaluateClause` and returns
+//!   the boolean as JSON.
+//! - `MUST` answer `true` for an absent or empty clause and `false` for an
+//!   unparseable clause (mechanism: `WhenClause::EvaluateClause`).
+//! - `MUST` treat a missing or non-object context as `{}` (mechanism:
+//!   `filter(|V| V.is_object()).unwrap_or(&EmptyContext)`).
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unparseable clause: `false` (VS Code semantics); missing/empty clause:
-//!   `true`.
+//! - Evaluates only against the caller-supplied snapshot; it does not read
+//!   Sky's live context store.
+//! - A non-string clause argument is treated as absent and answers `true`.
 
 use std::sync::Arc;
 
@@ -20,6 +28,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Evaluates the clause in argument 0 against the context object in argument 1.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(
 	_RunTime:Arc<ApplicationRunTime>,
 

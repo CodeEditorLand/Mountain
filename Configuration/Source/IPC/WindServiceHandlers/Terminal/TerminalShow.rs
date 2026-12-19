@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalShow
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalShow: show a terminal
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `terminal:show`: brings a terminal to the foreground in the
-//! panel; `PreserveFocus` keeps the active editor focused, mirroring
-//! `vscode.Terminal.show(preserveFocus)`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: shows terminal id
+//!   `Arguments[0]` with the `preserveFocus` flag `Arguments[1]` and returns
+//!   `null`.
+//! - Refuses show failures when `ShowTerminal` returns `Err` (mechanism:
+//!   `Result` via `Context("terminal:show failed")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Show failures: returned as `"terminal:show failed: …"`.
+//! - Treats missing or non-integer arguments as id `0` and `preserveFocus`
+//!   `false`.
+//! - Does not verify that the terminal exists.
 
 use std::sync::Arc;
 
@@ -20,6 +24,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Shows the terminal named by the first argument and returns `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the provider fails to show the terminal.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

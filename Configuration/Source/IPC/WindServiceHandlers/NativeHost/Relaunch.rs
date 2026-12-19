@@ -1,21 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Relaunch
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Relaunch: restarts the process
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:relaunch`: restarts the process with the same argv
-//! via `AppHandle::restart()`; VS Code calls it from
-//! `ILifecycleMainService.relaunch()` (extension update, "Restart to Apply",
-//! post-crash self-restart).
+//! - `Fn(ApplicationHandle, _Arguments) -> Result<Value, String>`: logs the
+//!   call and invokes `AppHandle::restart()`, which exits the process and
+//!   restarts it with the same argv.
+//! - `MUST NOT` return normally: `restart()` returns `!`, coerced to the
+//!   `Result` return type (mechanism: `!` type coercion).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Returning normally: `restart()` exits the process internally.
+//! - `_Arguments` is ignored; argv preservation is Tauri's, not this handler's.
+//! - Does not report restart failures.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::dev_log;
 
+/// Restarts the process through `AppHandle::restart`; never returns.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

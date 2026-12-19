@@ -1,14 +1,20 @@
 //! # SkyEmit::OutputCreate: register an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers an output channel by id and name, then tells the renderer it
-//! exists.
+//! - `Fn(<Params>, <Environment>)`: inserts an `OutputChannelStateDTO` for a
+//!   non-empty `id`, sets its `Name` only when the stored name is empty, then
+//!   emits `sky://output/create` to `main` with `{ id, name }`.
+//! - `MUST NOT` overwrite an existing non-empty channel name (mechanism:
+//!   `if Entry.Name.is_empty()`).
+//! - A missing `id` or `name` defaults to `""` (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unaddressable channel: an empty `id` returns without registering, so no
-//!   channel is created that nothing could later write to or dispose.
+//! - An empty `id` skips registration but the event is still emitted.
+//! - Does not validate name length; `OutputChannelStateDTO::Create` is not
+//!   used here.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +24,7 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 
+/// Register an output channel and tell the renderer it exists.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 

@@ -1,29 +1,25 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SeedOpenTerminals
+//! # Mountain::ProcessManagement::CocoonManagement::SeedOpenTerminals: seed open terminals
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Seeds Cocoon's `__terminals` with every running terminal via
-//! `$acceptTerminalOpened` (the original event fires during
-//! `localPty:createProcess`, before Cocoon's gRPC channel is open) so
-//! `vscode.window.terminals` is never empty for extensions reading it in
-//! `activate()`.
+//! - `Fn(SideCarID: &str, Environment: &Arc<MountainEnvironment>)`: sends an
+//!   `$acceptTerminalOpened` notification for each active terminal with `id`,
+//!   `name` and `pid`.
+//! - Refuses no active terminals by sending nothing (mechanism: empty guard);
+//!   ignores per-terminal send failures (mechanism: `let _ =`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: with no terminals it sends nothing; per-terminal send
-//!   failures are ignored.
+//! - Does not report send failures or confirm receipt.
+//! - Does not include terminal fields beyond `id`, `name` and `pid`.
 
 use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Seeds Cocoon's terminal state with terminals already running in the
+/// workbench.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-	// Seed Cocoon's `__terminals` with any terminals already running.
-	// `$acceptTerminalOpened` fires during `localPty:createProcess` but
-	// Cocoon's gRPC channel is not yet open at that point (the workbench
-	// restores terminals before Cocoon connects). Resend each open
-	// terminal here so `vscode.window.terminals` is never empty for
-	// extensions that read it synchronously in `activate()`.
 	let ActiveTerminals =
 		Environment.ApplicationState.Feature.Terminals.GetAll();
 

@@ -1,21 +1,24 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryOverride
+//! # Mountain::ProcessManagement::NodeResolver::TryOverride: Pick override probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Pick` env-var override: expands `~/` and returns `Some` with
-//! `NodeSource::Override` when the path exists; logs a warning when it does
-//! not.
+//! - `Fn() -> Option<ResolvedNode::Struct>`: reads `Pick`, expands `~/` via
+//!   `ExpandHome::Fn`, and returns `Some` with `NodeSource::Override` when the
+//!   path exists.
+//! - Refuses an unset `Pick` by returning `None` (mechanism: `Option`/`?`).
+//! - Refuses a non-existent `Pick` path by logging a warning and returning
+//!   `None` (mechanism: `exists()` branch).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unset `Pick` or non-existent path: returns `None`.
+//! - Does not check that the path is executable or is a Node binary.
 
 use crate::{
 	ProcessManagement::NodeResolver::{ExpandHome, NodeSource, ResolvedNode},
 	dev_log,
 };
 
-/// Public entry point for this module.
+/// Returns the `Pick` override path when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	let Raw = std::env::var("Pick").ok()?;
 

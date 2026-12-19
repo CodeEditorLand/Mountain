@@ -1,20 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetEnvironment
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetEnvironment: process environment map
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Snapshots the Mountain process environment as a map, inherited by every PTY
-//! spawned through `TerminalCreate`; includes keys merged by
-//! `EnhanceShellEnvironment` at boot so a Finder-launched `.app` exposes the
-//! user's shell PATH/NVM_DIR/HOMEBREW_PREFIX to terminals it spawns.
+//! - `Fn() -> Result<Value, String>`: snapshots `std::env::vars()` as a JSON
+//!   object mapping variable names to values.
+//! - `MUST` include variables merged into `std::env` by
+//!   `EnhanceShellEnvironment` during boot.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the full environment.
+//! - Reflects only this process's environment at call time.
+//! - Does not add shell initialization variables itself.
+//! - Never returns `Err`.
 
 use std::collections::HashMap;
 
 use serde_json::{Value, json};
 
+/// Returns the Mountain process environment as a JSON object.
 pub async fn Fn() -> Result<Value, String> {
 	let Environment:HashMap<String, String> = std::env::vars().collect();
 

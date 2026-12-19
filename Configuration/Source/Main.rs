@@ -1,26 +1,21 @@
-//! # Main: the binary target's own root
+//! # Mountain::Main: the binary target's own root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The entry point of the `Mountain` binary. It exists so the binary and the
-//! library do not share one file.
+//! - `main()`: calls `Mountain::main()` and nothing else.
+//! - `MUST NOT` define a second start-up path: the binary delegates to the
+//!   library entry point.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Source/Library.rs` is the library root, and it also defines `pub fn main`
-//! so an embedder can start the application without a `main` of its own. Cargo
-//! reported that file as "present in multiple build targets" while `[[bin]]`
-//! pointed at it, which is a real ambiguity rather than a style preference:
-//! the same source compiled twice, once as a library and once as a binary.
+//! - Does not own behaviour beyond forwarding to the library; startup logic
+//!   belongs to `Library::main` / `Binary::Main::Entry::Fn`.
 //!
-//! This file is the binary's root and does nothing but call the library. The
-//! library keeps its `pub fn main`, the binary gets a root of its own, and the
-//! two targets stop sharing a path.
+//! Because: `Source/Library.rs` is also a `pub fn main` for embedders, and
+//! Cargo rejects one source file shared by the library and binary targets
+//! ("present in multiple build targets").
 //!
-//! ## What it refuses
-//!
-//! - A second start-up path: everything here is one call, so there is no
-//!   behaviour that could drift from the library's.
+//! Crate root: this file is the binary root and owns only `main`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

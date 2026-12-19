@@ -1,17 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::ChannelPriority
+//! # Mountain::IPC::WindServiceHandlers::Utilities::ChannelPriority: command lane
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maps a wire command string to an Echo scheduler lane via the Common
-//! `Channel` registry's `Priority()` accessor.
+//! - `Fn(Command: &str) -> EchoPriority`: parses `Command` with
+//!   `Common::IPC::Channel::Enum::from_str` and maps the channel's
+//!   `Priority()` (`High`/`Normal`/`Low`) to the matching Echo priority.
+//! - Refuses an unknown command by returning `EchoPriority::Normal`
+//!   (mechanism: `match` on `Result::Err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown commands: fall back to `Priority::Normal` so unclassified callers
-//!   do not starve the high-priority queue.
+//! - An unknown command is indistinguishable from a command whose channel
+//!   priority is `Normal`.
 
 use Echo::Task::Priority::Enum as EchoPriority;
 
+/// Maps a wire command to its Echo scheduler priority.
 pub fn Fn(Command:&str) -> EchoPriority {
 	use std::str::FromStr;
 

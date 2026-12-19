@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputRouter
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputRouter: output command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Output channel command router: dispatches `output:create`, `:append`,
-//! `:appendLine`, `:clear`, `:show`, `:replace` and `:dispose` via
-//! `Connective::Lookup!` on the `"output"` log channel.
+//! - `route(AppHandle, &str, Vec<Value>) -> Option<Result<Value, String>>`:
+//!   dispatches `output:create`, `:append`, `:appendLine`, `:clear`, `:show`,
+//!   `:replace` and `:dispose` via `Connective::Lookup!`, logging to the
+//!   `"output"` channel.
+//! - Refuses any other command by returning `None` (mechanism: `Fallback:
+//!   None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - Does not implement the handlers itself; it delegates to the child atoms
+//!   and returns their `Result`.
 
 use std::sync::Arc;
 
@@ -27,7 +31,8 @@ use crate::{
 	dev_log,
 };
 
-/// Routes output channel commands.
+/// Routes an output channel command and returns `Some` with the handler
+/// result, or `None` when the command is not one of the seven output methods.
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 

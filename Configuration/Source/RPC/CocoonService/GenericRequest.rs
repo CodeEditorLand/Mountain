@@ -1,15 +1,15 @@
 //! # Mountain::RPC::CocoonService::GenericRequest: request atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Generic-request atom modules for `process_mountain_request`; it declares
-//! `Commands`, `Dispatcher`, `FileSystem`, `Secrets` and `WindowDialogs` and
-//! holds no definition of its own.
+//! - Declares `Commands`, `Dispatcher`, `FileSystem`, `Secrets` and
+//!   `WindowDialogs`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own request
-//!   handling.
+//! - Nothing at this level: declaration file; `Commands`, `Dispatcher`,
+//!   `FileSystem`, `Secrets` and `WindowDialogs` own request handling.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 pub mod Commands;

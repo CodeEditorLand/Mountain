@@ -1,18 +1,34 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingResolve
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingResolve: resolve the best keybinding rule
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `keybinding:resolve`: resolves the single best rule for a
-//! pressed key against a context snapshot — merges all rule sources, filters by
-//! normalised key expression and `when` evaluation, ranks by source weight
-//! (user 3 > dynamic 2 > extension 1) then when-clause specificity;
-//! `SourceWeight` and `WhenSpecificity` live here because `Fn` alone reads
-//! them.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `keybinding:resolve`; fetches the provider's resolved rules, keeps rules
+//!   whose normalised `key` equals argument 0 and whose `when` clause passes
+//!   for argument 1 (context object, default `{}`), ranks them by source
+//!   weight then when-clause specificity, and returns the winning rule or
+//!   `null`.
+//! - `MUST` rank sources user (3) > dynamic (2) > extension (1) > other (0)
+//!   (mechanism: `SourceWeight` `match`).
+//! - `MUST` drop a rule whose when clause fails to parse (mechanism:
+//!   `WhenClause::EvaluateClause` answers `false`).
+//! - Refuses a missing or non-string key expression by returning
+//!   `"keybinding:resolve requires a key expression"` (mechanism:
+//!   `M!`/`Require`).
+//! - Refuses a provider failure by returning the provider error string
+//!   (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing key expression: `"keybinding:resolve requires a key expression"`;
-//!   nothing bound: `null`; provider errors propagate.
+//! - A rule with no `when` clause passes with specificity 0.
+//! - Rules tied on source weight and specificity resolve to the last one in
+//!   the provider's order (mechanism: `Iterator::max_by_key`).
+//! - Compares only `key` and `when`; `args` and other rule fields do not
+//!   affect the match.
+//! - Nothing bound yields `null`.
+//!
+//! Implementation detail: `SourceWeight` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
 use std::sync::Arc;
 
@@ -28,6 +44,8 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Ranks a resolved rule by its `source` tag: user 3, dynamic 2, extension 1,
+/// other 0.
 fn SourceWeight(Rule:&Value) -> u32 {
 	match M!(Rule |> Key("source") |> Texted) {
 		Some("user") => 3,
@@ -40,6 +58,14 @@ fn SourceWeight(Rule:&Value) -> u32 {
 	}
 }
 
+/// Resolves the highest-ranked keybinding rule for a key expression and
+/// context snapshot, or `null` when none matches.
+///
+/// # Errors
+///
+/// Returns `keybinding:resolve requires a key expression` when argument 0 is
+/// missing or not a string, and the provider error string when the resolved
+/// rules cannot be fetched.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -82,8 +108,8 @@ pub async fn Fn(
 						.unwrap_or(false)
 				})
 
-				// Parse the `when` clause once per rule: the previous shape
-				// parsed it for the filter and again for the specificity key.
+				// Parse the `when` clause once per rule; the parsed
+				// expression feeds both evaluation and specificity.
 				.filter_map(|Rule| {
 					let Clause = Rule.get("when").and_then(|V| V.as_str());
 

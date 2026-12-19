@@ -1,20 +1,29 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SpawnCocoonIOForwarders
+//! # Mountain::ProcessManagement::CocoonManagement::SpawnCocoonIOForwarders: Cocoon IO forwarders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns background tasks forwarding Cocoon's stdout and stderr into the dev
-//! log via `tauri::async_runtime::spawn`: tagged stdout lines re-emit under
-//! their tag (`bootstrap-stage`, `ext-activate`, `config-prime`, `breaker`),
-//! benign stderr heads and stack frames route to `cocoon-stderr-verbose`.
+//! - `Fn(Process: &mut tokio::process::Child)`: takes the stdout and stderr
+//!   pipes and spawns async tasks forwarding lines to `dev_log!`; tagged stdout
+//!   lines use their tag (`bootstrap-stage`, `ext-activate`, `config-prime`,
+//!   `breaker`), benign stderr lines and stack frames use
+//!   `cocoon-stderr-verbose`, and other stderr lines log a warning.
+//! - `MUST` consume the pipes with `take()` so the forwarders own the child's
+//!   IO.
+//! - Refuses missing pipes by logging a warning (mechanism: `match`); EOF or
+//!   read errors end the task after logging (mechanism: `break`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing pipe: logged; EOF or read errors end the forwarder.
+//! - Does not persist lines or re-emit them elsewhere.
+//! - Tagging applies to stdout only; stderr classification is substring-based.
+//! - Does not guarantee ordering between stdout and stderr tasks.
 
 use tokio::io::{AsyncBufReadExt, BufReader};
 
 use crate::{ProcessManagement::ExtractDevTag::Fn as ExtractDevTag, dev_log};
 
+/// Spawns background tasks that forward Cocoon stdout and stderr to the dev
+/// log.
 pub(crate) fn Fn(Process:&mut tokio::process::Child) {
 	dev_log!(
 		"cocoon",

@@ -1,15 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalSendText
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalSendText: write to a PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `terminal:sendText`: pipes text into a terminal's PTY stdin for
-//! direct key forwarding (xterm.js → Mountain → PTY) and programmatic input
-//! (`vscode.window.terminals[...].sendText`).
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: writes the string
+//!   in `Arguments[1]` to the stdin of terminal id `Arguments[0]` and returns
+//!   `null`.
+//! - Refuses a missing or non-integer id when `Arguments[0]` is absent or not
+//!   a `u64` (mechanism: `Result` via `ok_or_else`).
+//! - Refuses send failures when `SendTextToTerminal` returns `Err` (mechanism:
+//!   `Result` via `Context("terminal:sendText failed")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-integer id: `"terminal:sendText requires terminal_id as
-//!   first argument"`; send failures: `"terminal:sendText failed: …"`.
+//! - Treats a missing or non-string text argument as an empty string.
+//! - Does not check that the terminal id exists before sending.
 
 use std::sync::Arc;
 
@@ -21,6 +25,12 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Writes text to the stdin of the terminal named by the first argument.
+///
+/// # Errors
+///
+/// Returns `Err` when the id is missing or not a `u64`, or when the provider
+/// fails to send the text.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

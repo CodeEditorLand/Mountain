@@ -1,16 +1,15 @@
 //! # Mountain::RPC::CocoonService::Command: command handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Command-domain handlers for `CocoonService`:
-//! `ExecuteContributedCommand::Fn`, `RegisterCommand::Fn` and
-//! `UnregisterCommand::Fn`; it declares all three children and holds no
-//! definition of its own.
+//! - Declares the command domain children: `ExecuteContributedCommand`,
+//!   `RegisterCommand` and `UnregisterCommand`.
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own command
-//!   registration.
+//! - Nothing at this level: declaration file; the children own command
+//!   registration and execution.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 /// ExecuteContributedCommand handler: dispatches a command contributed by an

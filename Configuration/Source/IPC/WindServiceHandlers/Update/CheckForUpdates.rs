@@ -1,17 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::CheckForUpdates
+//! # Mountain::IPC::WindServiceHandlers::Update::CheckForUpdates: update state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `update:checkForUpdates`: reads the newest release from the
-//! product's release feed and answers the workbench update state - the
-//! `available for download` state with the release when its tag sorts above
-//! the running version, else `idle` with `notAvailable` (or `error` when the
-//! feed could not be read).
+//! - `Fn() -> Result<Value, String>`: handles wire method
+//!   `update:checkForUpdates`; reads `Latest_Release` and compares its `tag`
+//!   with `Current_Version`.
+//! - `MUST` answer `{ canInstall: true, type: "available for download",
+//!   update: { productVersion, timestamp, url, version } }` only when the tag
+//!   sorts `Greater` than the running version (mechanism: `Compare_Version`
+//!   + `match`).
+//! - Otherwise answers `{ notAvailable: true, type: "idle", updateType: 1 }`.
+//! - Refuses a failed feed read without claiming up-to-date: returns
+//!   `{ error: <why>, type: "idle", updateType: 1 }` (mechanism: `match` on
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unreachable feed: an `idle` state carrying the error text, never a
-//!   claim that the build is up to date.
+//! - Always returns `Ok`; a feed failure is carried in the payload's `error`
+//!   field, not as `Err`.
+//! - `productVersion` strips leading `v` characters from the tag; a release
+//!   body without `tag` compares as the empty tag.
 
 use std::cmp::Ordering;
 
@@ -19,6 +27,9 @@ use serde_json::{Value, json};
 
 use super::Shared::{Compare_Version, Current_Version, Latest_Release};
 
+/// Returns the workbench update state for the running version.
+///
+/// Never returns `Err`; a feed failure is reported in the `error` field.
 pub async fn Fn() -> Result<Value, String> {
 	let Current = Current_Version();
 

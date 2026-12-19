@@ -1,15 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalRouter
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalRouter: terminal command dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Terminal command router: dispatches `terminal:*` and `localPty:*` commands
-//! via `Connective::Lookup!` to the sibling handlers — create/dispose/send
-//! text/show/hide, `localPty` create/get default shell/get environment/get
-//! profiles/resize/revive/free-port-kill, serialize/attach/detach state.
+//! - `route(<RunTime>, <ApplicationHandle>, <Command>, <Arguments>) -> Option<Result<Value, String>>`:
+//!   dispatches `terminal:*` and `localPty:*` commands to sibling handlers or
+//!   inline handlers and returns `Some(result)` for a handled command.
+//! - `MUST` return `None` for an unhandled command (mechanism: `Fallback: None`
+//!   in `Connective::Lookup!`).
+//! - `MUST` keep `localPty:createProcess` as a bare integer id and
+//!   `localPty:spawn` as the full `{id, name, pid}` shape.
+//! - Refuses unreadable layout storage by logging and returning `null`
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - Does not validate payload shapes beyond the coercers it calls.
+//! - Does not implement terminal host features Mountain lacks (detached
+//!   pty-host, WSL path translation); those commands acknowledge with `null`
+//!   or an empty array.
+//! - `route` returns `Option`, so an unknown command is not an error here.
 
 use std::sync::Arc;
 
@@ -107,10 +116,6 @@ pub(crate) async fn route(
 				Some(LocalPTYGetDefaultShell().await)
 			},
 
-			// `ILocalPtyService.getTerminalLayoutInfo` - return the last
-			// layout snapshot so the workbench restores the terminal panel
-			// (active tab, dimensions) across window reloads.
-			// Key: "terminal:layoutInfo" in Mountain's `StorageProvider`.
 			// `ILocalPtyService.getTerminalLayoutInfo` - return the persisted
 			// layout snapshot so the workbench restores the terminal panel
 			// (active tab, split dimensions) across window reloads.
@@ -236,7 +241,7 @@ pub(crate) async fn route(
 			// `IPtyService.getLatency` (per
 			// `vs/platform/terminal/common/terminal.ts:341`) returns
 			// `IPtyHostLatencyMeasurement[]`. The workbench polls this
-			// to drive its "renderer ↔ pty host" health UI. We have
+			// to drive its "renderer-pty host" health UI. We have
 			// no separate pty host (Mountain spawns PTYs in-process),
 			// so latency is effectively zero - return an empty array
 			// matching the "no measurements available" branch the
@@ -250,11 +255,11 @@ pub(crate) async fn route(
 				Some(Ok(json!([])))
 			},
 
-			// BATCH-19 Part B: VS Code's `LocalPtyService` talks to Mountain via
-			// the `localPty:*` channel. The internal implementations reuse the
+			// VS Code's `LocalPtyService` talks to Mountain via the
+			// `localPty:*` channel. The internal implementations reuse the
 			// Tauri-side `terminal:*` handlers so PTY lifecycle stays identical
 			// regardless of whether the request came from Sky (Wind) or from an
-			// extension (Cocoon → Wind channel bridge).
+			// extension (Cocoon -> Wind channel bridge).
 			//
 			// CONTRACT NOTE: `IPtyService.createProcess` is typed
 			// `Promise<number>` (see `vs/platform/terminal/common/terminal.ts:
@@ -410,9 +415,9 @@ pub(crate) async fn route(
 			//   2 = Title (dynamic title from shell escape)
 			//   3 = OverrideName (user-renamed tab)
 			//   5 = ShellType (detected shell identifier)
-			// Title / OverrideName are persisted in TerminalStateDTO and
-			// forwarded to Sky so the xterm tab label updates live.
-			// ShellType is stored for later `refreshProperty` lookups.
+			// Title / OverrideName are stored on the active terminal entry and
+			// emitted to Sky so the xterm tab label updates live.
+			// ShellType is stored on the active terminal entry.
 			Store::Vocabulary::IPC::Local_Pty_Update_Property => {
 				use Common::IPC::SkyEvent;
 
@@ -672,11 +677,9 @@ pub(crate) async fn route(
 
 			// `localPty:processBinary` - the workbench forwards raw binary
 			// input (paste of UTF-16, Ctrl+sequences from xterm.js) here
-			// instead of through `input`. Previously dropped to null, which
-			// meant pasting from system clipboard or sending Cmd+Shift
-			// keyboard escape sequences was silently swallowed. Route
-			// through the same TerminalSendText path the input channel
-			// uses so the bytes reach the PTY.
+			// instead of through `input`. Route through the same
+			// TerminalSendText path the input channel uses so the bytes reach
+			// the PTY.
 			Store::Vocabulary::IPC::Local_Pty_Process_Binary => {
 				dev_log!("terminal", "{}", Store::Vocabulary::IPC::Local_Pty_Process_Binary);
 
@@ -798,7 +801,7 @@ pub(crate) async fn route(
 				Some(Ok(Value::Null))
 			},
 
-			// ── Remaining localPty atoms ───────────────────────────────────
+			// Remaining localPty atoms.
 			"localPty:getCwd" => {
 				Some(Terminal::PtyMisc::Get_Cwd(RunTime.clone(), &Arguments))
 			},

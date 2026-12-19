@@ -1,15 +1,19 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryFnm
+//! # Mountain::ProcessManagement::NodeResolver::TryFnm: fnm Node probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! fnm shim lookup: `FNM_MULTISHELL_PATH` (active shell) wins, otherwise probes
-//! `~/.local/share/fnm/current/bin` and
-//! `~/Library/Caches/fnm_multishells/current/bin` for the node binary,
-//! returning `NodeSource::Fnm`.
+//! - `Fn() -> Option<ResolvedNode::Struct>`: tries
+//!   `FNM_MULTISHELL_PATH/bin/<node>`, then
+//!   `$HOME/.local/share/fnm/current/bin/<node>` and
+//!   `$HOME/Library/Caches/fnm_multishells/current/bin/<node>`; returns the
+//!   first existing candidate with `NodeSource::Fnm`.
+//! - Refuses a missing multishell path, missing `HOME`, or missing candidates
+//!   by returning `None` (mechanism: `Option`/`?` and `exists()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No multishell path or shim: returns `None`.
+//! - Does not invoke fnm or read its version configuration; it checks
+//!   existence only.
 
 use std::path::PathBuf;
 
@@ -19,7 +23,7 @@ use crate::ProcessManagement::NodeResolver::{
 	ResolvedNode,
 };
 
-/// Public entry point for this module.
+/// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	match std::env::var("FNM_MULTISHELL_PATH") {
 		Ok(Multishell) => {

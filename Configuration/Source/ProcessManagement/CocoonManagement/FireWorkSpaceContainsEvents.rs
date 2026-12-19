@@ -1,30 +1,34 @@
-//! # Mountain::ProcessManagement::CocoonManagement::FireWorkSpaceContainsEvents
+//! # Mountain::ProcessManagement::CocoonManagement::FireWorkSpaceContainsEvents: workspace activation events
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Phase 2 startup activation: collects every `workspaceContains:<pattern>`
-//! event from the scanned extension registry, matches the patterns against the
-//! workspace folders via `FindMatchingWorkSpaceContainsPatterns`, and fires
-//! each match to Cocoon as `$activateByEvent` (30 s timeout).
+//! - `Fn(SideCarID: &str, Environment: &Arc<MountainEnvironment>)`: collects
+//!   unique `workspaceContains:<pattern>` events from `ScannedExtensions`,
+//!   matches them against workspace folders via
+//!   `FindMatchingWorkSpaceContainsPatterns` and sends `$activateByEvent`
+//!   requests with a 30 s timeout.
+//! - Refuses no folders or no patterns by doing nothing (mechanism: empty
+//!   guard); per-event send failures are logged as warnings (mechanism:
+//!   `match`/`dev_log`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: no folders or patterns does nothing; per-event failures
-//!   are logged as warnings.
+//! - Does not scan extension manifests itself; it relies on the already-scanned
+//!   registry.
+//! - Matching is bounded to depth 3 and 4096 entries per folder.
+//! - Does not report activation success beyond logging send failures.
 
 use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Fires `workspaceContains:` activation events matched by the workspace
+/// folders to the Cocoon sidecar.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-	// Phase 2: workspaceContains: events. Iterate the scanned
-	// extension registry, collect every pattern contributed via the
-	// `workspaceContains:<pattern>` activation event, and fire the
-	// event if at least one workspace folder contains a path
-	// matching the pattern. Patterns are treated as filename globs
-	// relative to any workspace folder root; matching is done with
-	// a lightweight walk bounded by depth 3 and 2048 total visited
-	// entries per folder to cap worst-case cost on huge repos.
+	// Collect every `workspaceContains:<pattern>` activation event from the
+	// scanned extension registry, match each against the workspace folders
+	// with a walk bounded by depth 3 and 4096 entries per folder, and fire
+	// matches via `$activateByEvent`.
 	let WorkSpacePatterns = {
 		let AppState = &Environment.ApplicationState;
 

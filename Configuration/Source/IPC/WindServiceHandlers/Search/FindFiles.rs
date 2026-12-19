@@ -1,16 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::Search::FindFiles
+//! # Mountain::IPC::WindServiceHandlers::Search::FindFiles: find workspace files
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `search:findFiles` / `search:fileSearch`: delegates to
-//! `Workspace::Provider::Trait::FindFilesInWorkSpace` with include/exclude
-//! patterns, max results, ignore-files (default `true`) and follow-symlinks
-//! flags, returning URI strings.
+//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
+//!   delegates to `Workspace::Provider::Trait::FindFilesInWorkSpace` with
+//!   include/exclude patterns, max results, ignore-files (default `true`) and
+//!   follow-symlinks flags, returning URI strings as a JSON array.
+//! - `MUST` default ignore-files to `true` and follow-symlinks to `false`.
+//! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing:
+//!   `Err("search:findFiles requires include pattern in slot 0")`
+//!   (mechanism: `Option::ok_or_else` on `Result`); provider errors are
+//!   stringified (mechanism: `Result::map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing include pattern: `"search:findFiles requires include pattern in
-//!   slot 0"`; provider errors: stringified.
+//! - Does not validate the include/exclude pattern types; values are
+//!   forwarded as JSON.
+//! - Does not check that the provider returns sorted or deduplicated URIs.
 
 use std::sync::Arc;
 
@@ -25,6 +31,13 @@ use crate::{
 	dev_log,
 };
 
+/// Finds workspace files for the include/exclude patterns in the argument
+/// slots and returns matching URIs as a JSON array of strings.
+///
+/// # Errors
+///
+/// Returns `Err` when slot 0 (the include pattern) is missing or when the
+/// workspace provider returns an error.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

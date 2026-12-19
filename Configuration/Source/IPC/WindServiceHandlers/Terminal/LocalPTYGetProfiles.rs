@@ -1,20 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetProfiles
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYGetProfiles: discover terminal profiles
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Discovers terminal profiles: probes known shell paths plus `/etc/shells`
-//! (Unix, `$SHELL` default) or Windows install paths (first existing flagged
-//! default), returning VS Code's `ITerminalProfile` shape
-//! (`profileName`, `path`, `args`, `env`, `icon`, `isDefault`).
+//! - `Fn() -> Result<Value, String>`: returns VS Code `ITerminalProfile`
+//!   objects (`profileName`, `path`, `args`, `env`, `icon`, `isDefault`) for
+//!   installed shells.
+//! - `MUST` skip non-existent shells and deduplicate paths already added.
+//! - `MUST` ignore a missing or unreadable `/etc/shells`.
+//! - On Unix `MUST` mark a profile default when its path equals `$SHELL`
+//!   (fallback `/bin/sh`); on Windows `MUST` mark only the first existing
+//!   shell default.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-existent shells are skipped; a missing `/etc/shells` is ignored.
+//! - Does not include user-defined profiles, args or env beyond the fixed
+//!   lists.
+//! - Does not guarantee at least one profile when no known shell exists.
+//! - Never returns `Err`.
 
 use serde_json::{Value, json};
 
 use crate::dev_log;
 
+/// Discovers installed terminal profiles for the current platform.
 pub async fn Fn() -> Result<Value, String> {
 	let mut Profiles = Vec::new();
 

@@ -1,15 +1,18 @@
-//! # Mountain::ProcessManagement::CocoonManagement::PatternMatchesAnyEntry
+//! # Mountain::ProcessManagement::CocoonManagement::PatternMatchesAnyEntry: workspace glob predicate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Small glob matcher scoped to VS Code `workspaceContains:` syntax: literal
-//! paths, `*` (one segment) and `**` (zero or more segments), case-sensitive
-//! per the VS Code spec.
+//! - `Fn(Pattern: &str, Entries: &[String]) -> bool`: true when any entry
+//!   matches the pattern exactly (no wildcard) or segment-wise with `*`/`**`.
+//! - `MUST` match case-sensitively.
+//! - Refuses unmatched entries with `false` (mechanism: `any`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure predicate.
+//! - Does not implement `?` as a single-character wildcard.
+//! - Does not normalize path separators; callers provide `/`-separated entries.
 
+/// Returns true when any entry matches the `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
 	let HasWildcard = Pattern.contains('*') || Pattern.contains('?');
 

@@ -1,14 +1,18 @@
 //! # SkyEmit::OnDidReceiveMessage: relay a message a webview sent back
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://webview/postMessage` carrying the panel handle and the message
-//! text, so the renderer sees what the page posted.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://webview/post-message` to
+//!   `main` with `{ handle, message }`.
+//! - `MUST` relay a `bytesMessage` as the literal `[binary]` when
+//!   `stringMessage` is absent (mechanism: `Or_Else`/`Map`).
+//! - A missing `stringMessage` and `bytesMessage` yields an empty message
+//!   (mechanism: `Default`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent binary: a `bytesMessage` is relayed as the literal `[binary]`, so
-//!   the renderer learns a message arrived even though the payload is not text.
+//! - Does not deliver the binary payload; only the `[binary]` placeholder.
+//! - Ignores the result of `emit_to`; a failed emit is not reported.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -16,6 +20,7 @@ use Common::IPC::SkyEvent;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Relay a webview message as a `sky://webview/post-message` event.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
 

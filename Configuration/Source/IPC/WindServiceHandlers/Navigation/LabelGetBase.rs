@@ -1,17 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetBase
+//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetBase: last URI segment
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Last path segment (filename + extension) of a URI for editor tabs and
-//! breadcrumbs where only the file's name is wanted.
+//! - `Fn(Vec<Value>) -> Result<Value, String>`: returns the last
+//!   `/`-separated segment of the URI in slot 0 as a JSON string.
+//! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
+//!   `Err("label:getBase requires uri")` (mechanism: `Option::ok_or` on
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: returns the error `"label:getBase requires
-//!   uri"`.
+//! - Does not strip `file://` or decode percent escapes; a trailing `/`
+//!   yields an empty string.
 
 use serde_json::Value;
 
+/// Returns the last `/`-separated segment of the URI in slot 0.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let URI = Arguments
 		.first()

@@ -1,29 +1,26 @@
 //! # Mountain::ProcessManagement: sidecar process lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle management for external sidecar processes: spawning with env/IPC
-//! endpoints, health monitoring, automatic restarts, graceful shutdown and
-//! gRPC/Vine handshakes, plus initialisation payload construction; it declares
-//! `CocoonManagement` (extension host), `ExtractDevTag`, `InitializationData`
-//! and `NodeResolver` and reserves ports 50051 (Mountain Vine) and 50052
-//! (Cocoon Vine).
+//! - Schema index: declares `CocoonManagement`, `ExtractDevTag`,
+//!   `InitializationData` and `NodeResolver`; holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own the
-//!   lifecycle.
+//! - Nothing at this level: declaration file; the children own spawning, health
+//!   monitoring, shutdown, handshakes, initialisation data and Node resolution.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Cocoonmanagement module.
+/// Cocoon sidecar lifecycle: launch, health, handshake and restart.
 pub mod CocoonManagement;
 
-/// Extractdevtag module.
+/// Cocoon stdout-line tag extraction for dev-log dispatch.
 pub mod ExtractDevTag;
 
-/// Initializationdata module.
+/// Bootstrap payload construction for Sky and Cocoon.
 pub mod InitializationData;
 
-/// Noderesolver module.
+/// Node.js binary resolution for spawning Cocoon.
 pub mod NodeResolver;

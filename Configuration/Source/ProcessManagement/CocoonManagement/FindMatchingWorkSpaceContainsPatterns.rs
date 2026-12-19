@@ -1,30 +1,27 @@
-//! # Mountain::ProcessManagement::CocoonManagement::FindMatchingWorkSpaceContainsPatterns
+//! # Mountain::ProcessManagement::CocoonManagement::FindMatchingWorkSpaceContainsPatterns: workspace pattern matching
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bounded workspace walk returning the subset of `workspaceContains:` patterns
-//! matched by at least one folder: bare filenames, direct descendant paths and
-//! globs (`*`/`**`), capped at depth 3 and 4096 entries per root to stay under
-//! 100 ms on large monorepos.
+//! - `Fn(Folders: &[PathBuf], Patterns: &[String]) -> Vec<String>`: returns the
+//!   subset of patterns matched by at least one folder entry, deduplicated.
+//! - `MUST` bound the walk to depth 3 and 4096 entries per root.
+//! - Refuses non-directory folders and unreadable directories by skipping them
+//!   (mechanism: `is_dir` check / `match` on `read_dir`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-directory folders and unreadable directories: skipped.
+//! - Does not preserve pattern order; results come from a `HashSet`.
+//! - Does not match entries below depth 3 or beyond 4096 entries per root.
+//! - Does not report errors.
 
-/// Return the subset of `Patterns` for which at least one workspace folder
-/// contains a matching file or directory. Patterns are interpreted the same
-/// way VS Code does for `workspaceContains:<pattern>` activation events:
-/// - A bare filename (no slash, no wildcards) matches an entry with that name
-///   at the workspace root (e.g. `package.json`).
-/// - A path with slashes but no wildcards matches a direct descendant relative
-///   to the root (e.g. `.vscode/launch.json`).
-/// - A glob with `**/` prefix matches any descendant up to a bounded depth.
-/// - Any other wildcard form is matched via a simple segment-by-segment walk
-///   honouring `*` (single segment) and `**` (any number of segments).
-/// Matching is bounded to depth 3 and 4096 total directory entries per
-/// workspace root to keep the cost sub-100 ms on large monorepos. Anything
-/// deeper is rare for activation-event triggers; the trade-off is
-/// documented in VS Code's own `ExtensionService.scanExtensions`.
+/// Returns the subset of `Patterns` for which at least one workspace folder
+/// contains a matching file or directory.
+///
+/// Patterns follow VS Code's `workspaceContains:<pattern>` activation-event
+/// interpretation: a bare filename matches a root entry, a slash-separated
+/// path matches that relative path, and `*`/`**` globs are matched
+/// segment-by-segment. Matching is bounded to depth 3 and 4096 entries per
+/// workspace root; `?` is not treated as a single-character wildcard.
 pub(crate) fn Fn(
 	Folders:&[std::path::PathBuf],
 

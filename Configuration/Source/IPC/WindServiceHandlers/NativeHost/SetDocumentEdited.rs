@@ -1,18 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetDocumentEdited
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetDocumentEdited: marks the title edited
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:setDocumentEdited`: Tauri 2.x does not expose
-//! `NSWindow.setDocumentEdited`, so this prefixes/removes a `• ` on the window
-//! title as a visual proxy for the macOS dirty dot.
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: reads the
+//!   edited flag from argument 0 (default `false`), prefixes the `main` window
+//!   title with `• ` when edited and strips leading `•` plus surrounding
+//!   whitespace when not, then returns `null`.
+//! - `MUST` leave a title that already starts with `•` unchanged when edited
+//!   (mechanism: `if Current.starts_with('•')`).
+//! - `MUST` ignore a missing `main` window, a title read failure and a
+//!   `set_title` failure, still returning `Ok(Value::Null)` (mechanism: `match`
+//!   arms and ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or title/set failure: ignored; returns `null`.
+//! - Only approximates macOS `NSWindow.setDocumentEdited` with a title prefix;
+//!   it does not set the native dirty dot.
+//! - Cannot distinguish a user-supplied leading `•` from its own marker.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
+/// Prefixes or strips the `• ` dirty marker on the main window title.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

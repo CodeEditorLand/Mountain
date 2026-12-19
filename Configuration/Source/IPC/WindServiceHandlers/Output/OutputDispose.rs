@@ -1,18 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputDispose
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputDispose: dispose an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Disposes an output channel: emits `sky://output/dispose` with `{channel}`
-//! so Sky removes it from its drop-down and frees the buffer.
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel`
+//!   from slot 0 (default `""`), emits `sky://output/dispose` with
+//!   `{ channel }` and returns `null`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `null` returned.
+//! - Ignores the `emit` result; delivery is not guaranteed.
+//! - Does not check that the channel exists.
 
 use Common::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
+/// Emits `sky://output/dispose` with `{ channel }` from slot 0 and returns
+/// JSON `null`.
+///
+/// Always returns `Ok`; emit failures are ignored.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

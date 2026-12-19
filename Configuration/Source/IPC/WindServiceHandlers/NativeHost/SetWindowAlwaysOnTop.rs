@@ -1,19 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetWindowAlwaysOnTop
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetWindowAlwaysOnTop: sets the flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:setWindowAlwaysOnTop`: sets the always-on-top flag
-//! on the main window from argument 0 (default `false`).
+//! - `Fn(ApplicationHandle, command, Arguments) -> Result<Value, String>`: logs
+//!   `command`, reads the flag from argument 0 (default `false`) and applies it
+//!   with `set_always_on_top` on the `main` window; returns `null`.
+//! - `MUST` ignore a missing `main` window and a `set_always_on_top` failure,
+//!   still returning `Ok(Value::Null)` (mechanism: `match` arm and ignored
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or set failure: ignored; returns `null`.
+//! - Does not update `HostProbe`'s shared `AlwaysOnTop` flag, so
+//!   `nativeHost:isWindowAlwaysOnTop` can disagree with the real window.
+//! - A non-boolean argument is treated as `false`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Applies argument 0's always-on-top flag to the main window.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

@@ -1,19 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleFullScreen
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleFullScreen: toggles fullscreen
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:toggleFullScreen`: toggles fullscreen mode on the
-//! main Tauri webview window.
+//! - `Fn(ApplicationHandle, command) -> Result<Value, String>`: logs `command`,
+//!   reads `is_fullscreen` (default `false` on error) and sets the opposite
+//!   state on the `main` window; returns `null`.
+//! - `MUST` ignore a missing `main` window and a `set_fullscreen` failure,
+//!   still returning `Ok(Value::Null)` (mechanism: `match` arm and ignored
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or set failure: ignored; returns `null`.
+//! - A failed `is_fullscreen` query is treated as not fullscreen, so the toggle
+//!   sets fullscreen on.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Toggles fullscreen on the `main` window.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 

@@ -1,25 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ScreenCapture
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ScreenCapture: captures the screen or a window
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire methods `nativeHost:getScreenshot(rect?, options?)` and
-//! `nativeHost:captureAppWindow(window, options?)`: on macOS runs
-//! `screencapture -x -t png` (with `-R x,y,w,h` for a rectangle or `-l <id>`
-//! for a window) into a temporary file and answers the PNG bytes as a JSON
-//! array of `u8`.
+//! - `Get_Screenshot(Arguments) -> Result<Value, String>`: on macOS runs
+//!   `screencapture -x -t png` with `-R x,y,w,h` when argument 0 carries a
+//!   positive `width`/`height`, and returns the PNG as a JSON array of `u8`.
+//! - `Capture_App_Window(Arguments) -> Result<Value, String>`: on macOS runs
+//!   `screencapture -x -l <id> -t png` for argument 0's `id` and returns the
+//!   PNG as a JSON array of `u8`.
+//! - `MUST` answer `null` for a non-macOS host, a missing window id, a failed
+//!   capture or an unreadable target file (mechanism: `#[cfg]` arm, `match`
+//!   arms and `Ok(Value::Null)`).
+//! - `MUST` ignore a rectangle with zero width or height and capture the full
+//!   screen (mechanism: `if Width > 0.0 && Height > 0.0`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both calls fell through as unknown commands, so screenshot capture in the
-//! workbench always came back empty. `screencapture` is the system tool that
-//! already implements both shapes.
+//! - Does not report capture errors; failures are indistinguishable from a
+//!   missing window id.
+//! - Uses a single temp path keyed only by process id, so concurrent captures
+//!   in one process share it.
+//! - `options` in either argument is ignored.
 //!
-//! ## What it refuses
-//!
-//! - A non-macOS host, a missing window id, a failed capture or an unreadable
-//!   file: `null` (the caller treats it as "cannot capture"), never a partial
-//!   image.
-//! - A rectangle with zero width or height: ignored, full-screen capture runs.
+//! Cohesive mechanism: both public handlers share the private `Capture`
+//! helper that builds the temp path and runs `screencapture`.
 
 use serde_json::{Value, json};
 
@@ -70,7 +74,9 @@ async fn Capture(mut Args:Vec<String>) -> Result<Value, String> {
 	}
 }
 
-/// `nativeHost:getScreenshot(rect?, options?)`.
+/// Captures the full screen or argument-0 rectangle and returns PNG bytes.
+///
+/// Always returns `Ok`; failures and non-macOS hosts answer `null`.
 pub async fn Get_Screenshot(Arguments:&[Value]) -> Result<Value, String> {
 	let mut Args:Vec<String> = vec!["-x".into(), "-t".into(), "png".into()];
 
@@ -95,7 +101,9 @@ pub async fn Get_Screenshot(Arguments:&[Value]) -> Result<Value, String> {
 	Capture(Args).await
 }
 
-/// `nativeHost:captureAppWindow(window, options?)`.
+/// Captures the app window named by argument-0 `id` and returns PNG bytes.
+///
+/// Always returns `Ok`; a missing id, failure or non-macOS host answers `null`.
 pub async fn Capture_App_Window(Arguments:&[Value]) -> Result<Value, String> {
 	let ID = Arguments
 		.first()

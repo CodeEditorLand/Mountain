@@ -1,20 +1,23 @@
 //! # SkyEmit::ProgressComplete: close a progress report
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://progress/complete` carrying the report id, so the renderer
-//! retires the progress entry the extension opened.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://progress/complete` to `main`
+//!   with `{ id }`.
+//! - A missing `id` defaults to `""` and the event still fires
+//!   (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped call: a missing `id` defaults to an empty string and the event
-//!   still fires, so a completion is never silently lost.
+//! - Does not track or validate the report id.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Close a progress report by emitting `sky://progress/complete`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 

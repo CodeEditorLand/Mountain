@@ -1,15 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGet
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGet: read one decoration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `decorations:get`: reads a URI decoration from cache, then falls
-//! back to a registered `FileDecoration` provider via Cocoon gRPC and caches
-//! the result.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: returns the cached
+//!   decoration for the URI string in `Arguments[0]`, or asks the registered
+//!   `FileDecoration` provider through Cocoon, caches a found result, and
+//!   returns it.
+//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not
+//!   a string (mechanism: `Result` via `Require("decorations:get requires uri")`).
+//! - Refuses an unparsable URI by returning `null` without querying the
+//!   provider (mechanism: `match` on `Url::parse`).
+//! - Refuses provider errors by logging a warning and returning `null`
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string URI: `"decorations:get requires uri"`; provider and
-//!   parse errors are logged and yield `null`.
+//! - Does not cache `None` results.
+//! - Does not log URI parse failures.
 
 use std::sync::Arc;
 
@@ -18,6 +25,12 @@ use Common::LanguageFeature::Registry::Trait as _;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the decoration for the URI in the first argument, caching provider
+/// results.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

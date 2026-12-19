@@ -1,18 +1,24 @@
-//! # Mountain::RPC::CocoonService::Auth::GetAuthenticationSession
+//! # Mountain::RPC::CocoonService::Auth::GetAuthenticationSession: session lookup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns an authentication session for the requested provider: finds a
-//! registered `Authentication` provider whose selector encodes `provider_id`,
-//! forwards `[providerID, scopes, {createIfNone, clearSessionPreference,
-//! forceNewSession}]` to Cocoon `ExtHostAuthentication$getSession` (10 s
-//! timeout) and maps `{id, accessToken, account{label,id}, scopes}` back to
-//! proto.
+//! - `Fn(<Service>, <Request>) -> Result<Response<GetAuthenticationSessionResponse>, Status>`:
+//!   looks up a registered `Authentication` provider whose selector encodes
+//!   `Request.provider_id`, forwards `[provider_id, scopes,
+//!   {clearSessionPreference, createIfNone, forceNewSession:false}]` to
+//!   `ExtHostAuthentication$getSession` with a 10 s timeout, and maps
+//!   `{id, accessToken, account{label,id}, scopes}` into the response.
+//! - Refuses a missing provider, a `null` reply, or a Cocoon request error by
+//!   returning the default empty response (mechanism: `match` on
+//!   `bool`/`Result`, never `Err`).
+//! - `MUST NOT` return a gRPC `Status` error on provider or Cocoon failure.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No registered provider, a `null` reply or a Cocoon error: the default
-//!   empty response ("no session available").
+//! - Does not create or persist a session in Mountain; session state lives in
+//!   Cocoon.
+//! - Does not retry the Cocoon request.
+//! - Does not support `forceNewSession: true`; it always sends false.
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tonic::{Response, Status};
@@ -27,6 +33,10 @@ use crate::{
 	dev_log,
 };
 
+/// Fetches an authentication session from Cocoon for `Request.provider_id`.
+///
+/// Returns `Ok` on every path; a missing provider, a `null` reply, or a Cocoon
+/// error yields the default empty response.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

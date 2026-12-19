@@ -1,27 +1,30 @@
-//! # Mountain::ProcessManagement::CocoonManagement::FireRootConfigActivationEvents
+//! # Mountain::ProcessManagement::CocoonManagement::FireRootConfigActivationEvents: root-config activation events
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Supplementary startup activation: probes the first workspace folder for
-//! well-known root config files (`Cargo.toml`, `package.json`, `tsconfig.json`,
-//! `go.mod`, `pyproject.toml`, `CMakeLists.txt`, `build.gradle`, `pom.xml`,
-//! `Dockerfile`, `composer.json`, `Gemfile`, or any `*.sln`) and fires the
-//! matching `workspaceContains:` events to Cocoon via `$activateByEvent`.
+//! - `Fn(Environment: &Arc<MountainEnvironment>)`: for the first workspace
+//!   folder, sends `$activateByEvent` notifications for each existing known
+//!   root config file and for `workspaceContains:**/*.sln` when any `.sln`
+//!   entry exists at the root.
+//! - `MUST` inspect only the first workspace folder and only root entries.
+//! - Refuses missing or non-file-URI folders by doing nothing (mechanism:
+//!   `filter_map` + `match`); ignores send failures (mechanism: `let _ =`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: no folders or send failures are ignored.
+//! - Does not inspect nested solutions or nested config files.
+//! - Does not report notification failures.
+//! - Does not wait for extension activation.
 
 use std::sync::Arc;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Fires supplementary `workspaceContains:` activation events for well-known
+/// root config files in the first workspace folder.
 pub(crate) async fn Fn(Environment:&Arc<MountainEnvironment>) {
-	// Supplementary workspaceContains check for common root-level config
-	// files. Phase 2 fires pattern-based events from extension manifests;
-	// this block fires well-known events that extensions may declare via
-	// exact filenames rather than glob patterns, ensuring activations aren't
-	// missed when the manifest scan completes before the workspace is open.
+	// Supplementary root-file check: fire well-known `workspaceContains:`
+	// events that extensions may declare by exact filename rather than glob.
 	let WorkSpaceFolders:Vec<std::path::PathBuf> = Environment
 		.ApplicationState
 		.Workspace

@@ -1,15 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGetMany
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsGetMany: bulk read decorations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `decorations:getMany`: bulk-reads decorations for the array of
-//! URIs in argument 0 from the in-memory cache, returning a map of URI →
-//! decoration for the ones present.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads decorations
+//!   for the URI strings in the `Arguments[0]` array from the in-memory cache
+//!   and returns an object mapping present URIs to decorations.
+//! - `MUST` omit URIs with no cached decoration.
+//! - Refuses a missing or non-array argument by returning an empty object
+//!   (mechanism: `Default` on the parsed list).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-array argument: yields an empty map; unknown URIs are
-//!   omitted.
+//! - Does not query providers; only cached decorations are returned.
+//! - Ignores non-string elements in the URI array.
+//! - Never returns `Err`.
 
 use std::sync::Arc;
 
@@ -17,6 +21,7 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Reads cached decorations for the URI array in the first argument.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

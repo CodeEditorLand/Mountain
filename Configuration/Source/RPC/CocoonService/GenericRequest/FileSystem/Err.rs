@@ -1,18 +1,21 @@
-//! # FileSystem::Err: a failed generic response
+//! # GenericRequest::FileSystem::Err: a failed generic response
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds a `GenericResponse` carrying an `RpcError` with the caller's code and
-//! message.
+//! - `Fn(<RequestID>, <Code>, <Message>) -> Response<GenericResponse>`: builds
+//!   a response with `request_identifier` set to `RequestID`, `error` set to
+//!   `Some(RpcError { code, data: [], message })`, and an empty `result`.
+//! - `MUST` populate `error` (mechanism: `Some` constructed unconditionally).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent failure: the error is always populated, so a handler that failed
-//!   cannot return an empty success.
+//! - `data` is always empty; no structured error payload is carried.
+//! - Crate-internal builder; callers share the wire shape by calling it.
 
 use tonic::Response;
 use Vine::Generated::{GenericResponse, RpcError};
 
+/// Build an error `GenericResponse` with the caller's code and message.
 pub(crate) fn Fn(
 	RequestID:u64,
 

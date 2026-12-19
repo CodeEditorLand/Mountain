@@ -1,19 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::StartPowerSaveBlocker
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::StartPowerSaveBlocker: allocates an id
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:startPowerSaveBlocker`: allocates a monotonically
-//! incrementing blocker ID; the blocker is tracked entirely on the front-end
-//! and Mountain returns the ID.
+//! - `Fn() -> Result<Value, String>`: increments the function-local
+//!   `NextBlockerID` counter and returns the new id as a JSON number.
+//! - `MUST` answer `Ok` always (mechanism: no fallible branch).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Actual power-save blocking: only allocates an ID.
+//! - Does not start any power-save blocker or spawn a child process; the id is
+//!   not registered with `PowerSaveBlocker`.
+//! - The counter is process-local and resets on restart.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
 
+/// Returns a fresh blocker id without starting a blocker.
+///
+/// Always returns `Ok`.
 pub fn Fn() -> Result<Value, String> {
 	static NextBlockerID:AtomicU64 = AtomicU64::new(1);
 

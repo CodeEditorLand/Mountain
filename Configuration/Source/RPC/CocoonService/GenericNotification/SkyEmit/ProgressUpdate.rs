@@ -1,20 +1,23 @@
 //! # SkyEmit::ProgressUpdate: advance a progress report
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://progress/update` carrying the new message and increment for an
-//! open report.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://progress/update` to `main`
+//!   with `{ id, increment, message }`.
+//! - `MUST` default a missing `id` to `""` and send missing `increment` or
+//!   `message` as `null` (mechanism: `Or`/`Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped update: a missing field defaults and the event still fires, so
-//!   the renderer never shows a stale percentage.
+//! - Does not validate or retain report state; `increment` is not clamped.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Advance a progress report by emitting `sky://progress/update`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 

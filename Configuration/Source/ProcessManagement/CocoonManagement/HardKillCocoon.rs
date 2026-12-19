@@ -1,18 +1,22 @@
-//! # Mountain::ProcessManagement::CocoonManagement::HardKillCocoon
+//! # Mountain::ProcessManagement::CocoonManagement::HardKillCocoon: force-terminate Cocoon
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Force-terminates the stored Cocoon child after the graceful `$shutdown`
-//! attempt: clears the handle, sends `start_kill` (SIGKILL) if still alive with
-//! a 2 s best-effort wait, and sets `IsRunning = false`.
+//! - `Fn()`: takes the stored child handle; if still alive sends SIGKILL
+//!   (`start_kill`) and waits up to 2 s, then sets `IsRunning = false`.
+//! - Refuses no stored child as a no-op (mechanism: `match` on `take()`);
+//!   kill/wait failures are logged (mechanism: `dev_log!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: no stored child is a no-op; kill/wait failures are
-//!   logged.
+//! - Does not clear `StartTime`, `RestartCount`, `LastRestartTime` or
+//!   `RestartTx`.
+//! - Does not guarantee the OS has reaped the child if the 2 s wait expires.
+//! - Does not clear the mirrored `CocoonPID`.
 
 use crate::dev_log;
 
+/// Force-terminates the stored Cocoon child and marks it not running.
 pub(crate) async fn Fn() {
 	let mut State = super::CocoonState.lock().await;
 

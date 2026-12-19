@@ -1,17 +1,20 @@
-//! # Mountain::ProcessManagement::ExtractDevTag
+//! # Mountain::ProcessManagement::ExtractDevTag: Cocoon dev-log tag parser
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cocoon stdout-line inspector: detects the `[DEV:<TAG>]` prefix written by
-//! `CocoonDevLog` and returns the lowercased tag for dispatch into Mountain's
-//! per-tag `dev_log!` sinks.
+//! - `Fn(<Line>) -> Option<String>`: returns the lowercased tag when `Line`
+//!   starts with `[DEV:<TAG>]` and `<TAG>` is non-empty and consists only of
+//!   `A-Z`, `-`, `_`.
+//! - Refuses bare stdout, an empty tag, or a tag with any other character by
+//!   returning `None` (mechanism: `Option`/`?` and the character check).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Bare stdout, empty or malformed tags (anything outside `A-Z`, `-`, `_`):
-//!   `None` so the caller falls back to the catch-all `cocoon` tag.
+//! - Does not validate that the tag names a known sink; the caller falls back
+//!   to the catch-all `cocoon` tag on `None`.
+//! - Ignores any text after the closing `]`.
 
-/// Public entry point for this module.
+/// Extracts and lowercases the `[DEV:<TAG>]` tag from a Cocoon stdout line.
 pub fn Fn(Line:&str) -> Option<String> {
 	let Stripped = Line.strip_prefix("[DEV:")?;
 
@@ -31,10 +34,13 @@ pub fn Fn(Line:&str) -> Option<String> {
 	Some(TagUpper.to_ascii_lowercase())
 }
 
+/// Proves `Fn` strips known uppercase tags, rejects plain text, and rejects
+/// malformed or empty tags.
 #[cfg(test)]
 mod Tests {
 	use super::Fn;
 
+	/// Asserts a `[DEV:BOOTSTRAP-STAGE]` prefix yields `Some("bootstrap-stage")`.
 	#[test]
 	fn StripsKnownTag() {
 		assert_eq!(
@@ -44,11 +50,13 @@ mod Tests {
 		);
 	}
 
+	/// Asserts a line without the `[DEV:` prefix yields `None`.
 	#[test]
 	fn RejectsPlainText() {
 		assert_eq!(Fn("plain stdout line"), None);
 	}
 
+	/// Asserts malformed, empty, or unterminated tags yield `None`.
 	#[test]
 	fn RejectsMalformed() {
 		assert_eq!(Fn("[DEV: BOOT] x"), None);

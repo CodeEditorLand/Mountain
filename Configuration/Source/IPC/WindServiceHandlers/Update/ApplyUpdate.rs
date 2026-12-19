@@ -1,22 +1,37 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::ApplyUpdate
+//! # Mountain::IPC::WindServiceHandlers::Update::ApplyUpdate: open the installer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `update:applyUpdate`: opens the newest downloaded installer
-//! from `~/.fcd/cache/updates/` with the platform opener so the user
-//! completes the install, and answers `null`.
+//! - `Fn() -> Result<Value, String>`: handles wire method `update:applyUpdate`;
+//!   opens the newest file in `~/.fcd/cache/updates/` with the platform opener
+//!   and returns `Value::Null`.
+//! - `MUST NOT` open a path outside the update cache: returns
+//!   `"update: <path> is outside the update cache"` (mechanism: `Is_Cached`
+//!   + `if`/`Result`).
+//! - Refuses an empty cache with an `Err` naming `Cache_Directory()`
+//!   (mechanism: `Option::ok_or_else`) and an opener failure with the
+//!   formatted `open::that_detached` error (mechanism: `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No downloaded installer in the cache: an error naming the cache directory,
-//!   never a claimed update.
-//! - A path outside the update cache: refused, so this never opens an arbitrary
-//!   file.
+//! - Does not wait for the install or verify the installer; the platform
+//!   installer closes the running app.
+//! - `Cached_Installer` picks the most recently modified cache file, not the
+//!   newest release by version.
+//!
+//! Because: the opener is detached so the handler can answer `null` before the
+//! app is replaced.
 
 use serde_json::Value;
 
 use super::Shared::{Cache_Directory, Cached_Installer, Is_Cached};
 
+/// Opens the newest cached installer and returns `null`.
+///
+/// # Errors
+///
+/// Returns `Err(String)` when the cache holds no installer, the chosen path is
+/// outside the cache, or the platform opener rejects it.
 pub async fn Fn() -> Result<Value, String> {
 	let Installer = Cached_Installer().ok_or_else(|| {
 		format!(

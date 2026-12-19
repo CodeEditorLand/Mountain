@@ -1,14 +1,17 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryAsdf
+//! # Mountain::ProcessManagement::NodeResolver::TryAsdf: asdf Node probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! asdf shim lookup: `ASDF_DATA_DIR` or `~/.asdf`, probing
-//! `<ASDF_DATA_DIR>/shims/<node>` (the shim resolves `.tool-versions` on every
-//! call) and returning it with `NodeSource::Asdf`.
+//! - `Fn() -> Option<ResolvedNode::Struct>`: resolves `ASDF_DATA_DIR` or
+//!   `$HOME/.asdf` and returns `<data>/shims/<node>` with `NodeSource::Asdf`
+//!   when the shim exists.
+//! - Refuses a missing data directory, missing `HOME`, or missing shim by
+//!   returning `None` (mechanism: `Option`/`?` and `exists()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No asdf data dir or shim: returns `None`.
+//! - Does not run the shim or resolve `.tool-versions`; it checks existence
+//!   only.
 
 use std::path::PathBuf;
 
@@ -18,7 +21,7 @@ use crate::ProcessManagement::NodeResolver::{
 	ResolvedNode,
 };
 
-/// Public entry point for this module.
+/// Returns the asdf Node shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	let AsdfDataDir = std::env::var("ASDF_DATA_DIR").ok().or_else(|| {
 		std::env::var("HOME").ok().map(|H| {

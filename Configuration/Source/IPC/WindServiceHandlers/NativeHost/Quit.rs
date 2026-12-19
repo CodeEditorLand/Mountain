@@ -1,20 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::Quit
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::Quit: exits through the shutdown funnel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:quit`: saves state and exits gracefully (reason
-//! `"IPCQuit"`, code 0); VS Code calls it from
-//! `ILifecycleMainService.quit()` on Cmd+Q, File → Quit and the tray item.
+//! - `Fn(ApplicationHandle, _Arguments) -> Result<Value, String>`: logs
+//!   `nativeHost:quit` and delegates to `Binary::Shutdown::Exit::Fn` with
+//!   terminal id `"IPCQuit"` and code `0`, then returns `null`.
+//! - `MUST` exit through `Binary::Shutdown::Exit::Fn` (mechanism: direct call).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: delegates to `Binary::Shutdown::Exit::Fn`.
+//! - Does not save state itself; `Binary::Shutdown::Exit::Fn` logs the terminal
+//!   row and exits, so the `Ok(Value::Null)` return is never observed.
+//! - `_Arguments` is ignored.
 
 use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::dev_log;
 
+/// Logs and exits the process through the `"IPCQuit"` terminal row.
+///
+/// Always exits with code `0`; the return value is never observed.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

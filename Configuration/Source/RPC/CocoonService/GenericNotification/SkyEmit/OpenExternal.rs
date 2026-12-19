@@ -1,21 +1,25 @@
 //! # SkyEmit::OpenExternal: open a URL in the system browser
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://native/openExternal` carrying the URL, so the renderer hands it
-//! to the platform rather than the extension shelling out.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://native/openExternal` with
+//!   `{ url }`.
+//! - A missing or non-string `url` becomes `""` (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped request: a missing `url` defaults to an empty string and the
-//!   event still fires, so the renderer decides what to do instead of the call
-//!   vanishing.
+//! - Does not open the URL itself; the renderer hands it to the platform.
+//! - Ignores the result of `emit`; a failed emit is not reported.
+//!
+//! Because: the renderer owns the platform hand-off rather than the extension
+//! shelling out.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Ask the renderer to open `url` in the system browser.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let URLString = M!(Params |> Key("url") |> Texted |> Or("") |> Genic);
 

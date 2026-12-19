@@ -1,22 +1,36 @@
 //! # Mountain::ProcessManagement::CocoonManagement: Cocoon sidecar lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Lifecycle management for the Cocoon extension-host sidecar: declares 21
-//! child modules (build environment, state, gRPC connect, activation events,
-//! hard kill, launch, health monitor, bootstrap script, panel restore, seeding,
-//! handshake, restart handler, startup activation, stale sweep, IO forwarders,
-//! pattern matching); holds the port constants (`NetworkCocoonPort` 50052,
-//! `NetworkMountainPort` 50051), WebSocket port/secret cells, backoff
-//! parameters (200 ms → 2 s, 30 s budget), handshake/health constants and the
-//! global `CocoonState`/`CocoonHealth`/`CocoonPID`; `InitializeCocoon` skips on
-//! `Spawn=0|false` or a disabled feature and otherwise launches the sidecar;
-//! `HardKillCocoon` force-terminates it after shutdown.
+//! - Declares the 21 child modules for build environment, state, gRPC connect,
+//!   activation events, hard kill, launch, health monitoring, bootstrap
+//!   resolution, panel restore, seeding, handshake, restart handler, startup
+//!   activation, stale sweep, IO forwarders and pattern matching.
+//! - Owns the port constants (`CocoonGRPCPort` default 50052,
+//!   `MountainGRPCPort` default 50051), WebSocket port/secret cells, backoff
+//!   parameters (200 ms initial, 2 s ceiling, 30 s budget), handshake and
+//!   health constants, and the global `CocoonState`/`CocoonHealth`/`CocoonPID`.
+//! - `InitializeCocoon(<ApplicationHandle>, <Environment>) -> Result<(),
+//!   Common::Enum>`: skips spawning on `Spawn=0|false` or a gated-off build,
+//!   otherwise launches the sidecar.
+//! - `HardKillCocoon()`: force-terminates the stored child after shutdown.
+//! - `GetCocoonPID() -> Option<u32>`, `Record_Exit(<Code>, <Signal>)` and
+//!   `Last_Exit() -> Option<(Option<i32>, Option<String>)>`: read the mirrored
+//!   PID and record or read the last child exit.
+//! - `WSPort() -> u16` and `WSSecretHex() -> String`: read the one-time
+//!   WebSocket port and secret, returning `0`/empty before initialization.
+//! - Refuses `Spawn=0|false` or feature-gated builds by logging and returning
+//!   `Ok(())` (mechanism: `match`/`cfg`); launch failures propagate as
+//!   `FileSystemNotFound` or `IPCError`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Spawn=0|false` or feature-gated builds: logs and returns `Ok(())`; launch
-//!   failures propagate as `FileSystemNotFound`/`IPCError`.
+//! - Does not guarantee the child is healthy after launch; the health monitor
+//!   owns crash detection.
+//! - `MaxRestartAttempts` and `RestartWindowSeconds` are declared but not read
+//!   by the health monitor.
+//! - `GetCocoonPID` does not prove the process is alive; it only reads the last
+//!   stored PID.
 
 use std::sync::{Arc, OnceLock};
 
@@ -31,74 +45,78 @@ use crate::{
 	dev_log,
 };
 
-/// Buildcocoonenvironment module.
+/// Builds the Cocoon subprocess environment map.
 pub mod BuildCocoonEnvironment;
 
-/// Cocoonprocessstate module.
+/// Mutable lifecycle state for the Cocoon child process.
 pub mod CocoonProcessState;
 
-/// ConnectToCocoongRPC module.
+/// Dials Cocoon's gRPC server with exponential backoff and child-exit
+/// detection.
 pub mod ConnectToCocoongRPC;
 
-/// Findmatchingworkspacecontainspatterns module.
+/// Finds `workspaceContains:` patterns matched by at least one workspace
+/// folder.
 pub mod FindMatchingWorkSpaceContainsPatterns;
 
-/// Firerootconfigactivationevents module.
+/// Fires supplementary root-config `workspaceContains:` activation events.
 pub mod FireRootConfigActivationEvents;
 
-/// Fireworkspacecontainsevents module.
+/// Fires `workspaceContains:` activation events from scanned extension
+/// manifests.
 pub mod FireWorkSpaceContainsEvents;
 
-/// Hardkillcocoon module.
+/// Force-terminates the stored Cocoon child after graceful shutdown.
 pub mod HardKillCocoon;
 
-/// Launchandmanagecocoonsidecar module.
+/// Launches and wires the Cocoon sidecar process.
 pub mod LaunchAndManageCocoonSideCar;
 
-/// Monitorcocoonhealthtask module.
+/// Monitors Cocoon health and schedules restarts with backoff.
 pub mod MonitorCocoonHealthTask;
 
-/// Patternmatchesanyentry module.
+/// Matches a `workspaceContains:` pattern against relative entries.
 pub mod PatternMatchesAnyEntry;
 
-/// Resolvebootstrapscript module.
+/// Resolves the compiled Cocoon entry script path.
 pub mod ResolveBootstrapScript;
 
-/// Restorewebviewpanels module.
+/// Restores persisted webview panels after reload.
 pub mod RestoreWebviewPanels;
 
-/// Seedopendocuments module.
+/// Seeds Cocoon with already-open documents.
 pub mod SeedOpenDocuments;
 
-/// Seedopenterminals module.
+/// Seeds Cocoon with already-open terminals.
 pub mod SeedOpenTerminals;
 
-/// Segmentmatch module.
+/// Matches path segments against a `workspaceContains:` pattern.
 pub mod SegmentMatch;
 
-/// Sendinitializationhandshake module.
+/// Sends `InitializeExtensionHost` and validates the handshake.
 pub mod SendInitializationHandshake;
 
-/// Singlesegmentmatch module.
+/// Matches one path segment against a glob fragment.
 pub mod SingleSegmentMatch;
 
-/// Spawncocoonioforwarders module.
+/// Spawns stdout/stderr forwarding tasks for Cocoon.
 pub mod SpawnCocoonIOForwarders;
 
-/// Spawnrestarthandler module.
+/// Wires the health-monitor restart channel to respawn Cocoon.
 pub mod SpawnRestartHandler;
 
-/// Spawnstartupactivationtask module.
+/// Starts post-connect workspace activation tasks.
 pub mod SpawnStartupActivationTask;
 
-/// Sweepstalecocoon module.
+/// Sweeps stale Cocoon processes holding the gRPC port.
 pub mod SweepStaleCocoon;
 
-/// Configuration constants for Cocoon process management
+/// Sidecar identifier used for Vine RPC calls to the Cocoon extension host.
 const CocoonSideCarIdentifier:&str = "cocoon-main";
 
-/// Parse a prewarmed `Network*Port` value at compile time, falling back to the
-/// default when the value is absent or not a `u16`.
+/// Parses a prewarmed `Network*Port` string into a `u16` at compile time,
+/// falling back to `Default` when absent, empty, non-numeric or above
+/// `u16::MAX`.
 const fn Port(Value:Option<&str>, Default:u16) -> u16 {
 	let Text = M!(Take_Some_Or(Value, Text, return Default));
 
@@ -131,19 +149,19 @@ const fn Port(Value:Option<&str>, Default:u16) -> u16 {
 	Total as u16
 }
 
-/// The Cocoon gRPC port, overridden by `NetworkCocoonPort` from `.env.Land*`
-/// (prewarmed by `Build.rs` as `cargo:rustc-env`), so parallel sessions can
-/// pick distinct ports without editing code.
+/// The Cocoon gRPC port; `NetworkCocoonPort` overrides the 50052 default at
+/// compile time so parallel sessions can pick distinct ports without editing
+/// code.
 const CocoonGRPCPort:u16 = Port(option_env!("NetworkCocoonPort"), 50052);
 
-// ============================================================================
-// B7-S6: Per-spawn WebSocket configuration for Sky<->Cocoon direct transport.
-// ============================================================================
-
+/// Per-spawn WebSocket port cell, filled once by `InitializeWsConfig`.
 static CocoonWSPortCell:OnceLock<u16> = OnceLock::new();
 
+/// Per-spawn WebSocket shared-secret cell, filled once by `InitializeWsConfig`.
 static CocoonWSSecretCell:OnceLock<String> = OnceLock::new();
 
+/// Picks an unused WebSocket port and generates a 32-byte hex secret once for
+/// this process; later calls leave both cells unchanged.
 fn InitializeWsConfig() {
 	CocoonWSPortCell
 		.get_or_init(|| portpicker::pick_unused_port().unwrap_or(0));
@@ -162,64 +180,64 @@ fn InitializeWsConfig() {
 	});
 }
 
-/// Wss port.
+/// Returns the selected Cocoon WebSocket port, or `0` before
+/// `InitializeWsConfig` runs.
 pub fn WSPort() -> u16 { *CocoonWSPortCell.get().unwrap_or(&0) }
 
-/// Wss secret hex.
+/// Returns the Cocoon WebSocket shared secret as a lowercase hex string, or
+/// empty before `InitializeWsConfig` runs.
 pub fn WSSecretHex() -> String {
 	M!(CocoonWSSecretCell.get().cloned() |> Default)
 }
 
-/// The Mountain gRPC port, overridden by `NetworkMountainPort` from
-/// `.env.Land*` (prewarmed by `Build.rs` as `cargo:rustc-env`).
+/// The Mountain gRPC port; `NetworkMountainPort` overrides the 50051 default
+/// at compile time.
 const MountainGRPCPort:u16 = Port(option_env!("NetworkMountainPort"), 50051);
 
-/// Exponential-backoff retry parameters for the Mountain → Cocoon gRPC
-/// handshake. After the Bootstrap.ts stage-reorder fix, Cocoon's RPCServer
-/// (port 50052) starts as Stage 3 (before MountainConnection), so the port
-/// is available within 2-5 seconds of spawn. Budget raised to 30 s as a
-/// defensive buffer for slow hardware or contended startup.
-/// Policy: start at 200 ms (matching real Cocoon bind times of
-/// 150-600 ms), double each attempt up to a 2 s ceiling,
-/// with a hard 30 s total-budget. Under healthy spawn timing (Cocoon
-/// binds 50052 within 2-3s) this converges on attempts 5-8 in <~3s total;
-/// under a genuinely dead Cocoon the loop abandons at the budget.
+/// Initial delay in milliseconds for the Mountain -> Cocoon gRPC handshake
+/// retry loop.
 const GRPCConnectInitialMilliseconds:u64 = 200;
 
+/// Maximum delay in milliseconds between gRPC handshake retry attempts.
 const GRPCConnectMaxDelayMilliseconds:u64 = 2_000;
 
+/// Total budget in milliseconds for the Mountain -> Cocoon gRPC handshake
+/// retry loop.
 const GRPCConnectBudgetMilliseconds:u64 = 30_000;
 
-/// Relative path from the resolved Cocoon package root to the bundled
-/// entry module. Used by the pre-flight guard below to fail fast with
-/// an actionable error when the bundle is missing (esbuild failure,
-/// partial rm -rf, freshly cloned checkout without `pnpm run
-/// prepublishOnly`, etc.) instead of spawning Node into a dying
-/// require() chain.
+/// Relative path from the resolved Cocoon package root to the bundled entry
+/// module; `ResolveBootstrapScript` uses it as a resource probe.
 const CocoonBundleProbe:&str =
 	"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js";
 
+/// Timeout in milliseconds for the `InitializeExtensionHost` handshake
+/// request.
 const HandshakeTimeoutMilliseconds:u64 = 60000;
 
+/// Interval in seconds between Cocoon health checks.
 const HealthCheckIntervalSeconds:u64 = 5;
 
+/// Declared restart-attempt ceiling; currently not read by the health monitor.
 const MaxRestartAttempts:u32 = 3;
 
+/// Declared restart window in seconds; currently not read by the health
+/// monitor.
 const RestartWindowSeconds:u64 = 300;
 
-// Global state for Cocoon process management
+/// Shared Cocoon process lifecycle state behind a Tokio mutex.
 static CocoonState:Lazy<Arc<Mutex<CocoonProcessState::CocoonProcessState>>> =
 	Lazy::new(|| {
 		Arc::new(Mutex::new(CocoonProcessState::CocoonProcessState::default()))
 	});
 
+/// Shared Cocoon health monitor state behind a Tokio mutex.
 static CocoonHealth:Lazy<Arc<Mutex<HealthMonitor>>> =
 	Lazy::new(|| Arc::new(Mutex::new(HealthMonitor::new())));
 
 /// Last-known PID of the Cocoon child process. Mirrored here so callers can
 /// read it without taking the async `CocoonState` mutex (e.g. from IPC
-/// handlers such as `extensionHostStarter:start`). Set after spawn and
-/// cleared on shutdown. `0` means "not running".
+/// handlers such as `extensionHostStarter:start`). Set after spawn and cleared
+/// by the health monitor when the child exits. `0` means "not running".
 static CocoonPID:std::sync::atomic::AtomicU32 =
 	std::sync::atomic::AtomicU32::new(0);
 
@@ -260,38 +278,16 @@ pub fn Last_Exit() -> Option<(Option<i32>, Option<String>)> {
 	Guard.clone()
 }
 
-/// The main entry point for initializing the Cocoon sidecar process manager.
-/// This orchestrates the complete initialization sequence including:
-/// - Validating feature flags and dependencies
-/// - Launching the Cocoon process with proper configuration
-/// - Establishing gRPC communication
-/// - Performing the initialization handshake
-/// - Setting up process health monitoring
-/// # Arguments
-/// * `ApplicationHandle` - Tauri application handle for path resolution
-/// * `Environment` - Mountain environment containing application state and
-///   services
-/// # Returns
-/// * `Ok(())` - Cocoon initialized successfully and ready to accept extension
-///   requests
-/// * `Err(Error::Common::Enum)` - Initialization failed with detailed error
-///   context
+/// Initializes the Cocoon sidecar manager unless spawning is disabled.
+///
+/// Skips with `Ok(())` when `Spawn` is `0` or `false`, and when the
+/// `ExtensionHostCocoon` feature is off or `no_node_host` is set; otherwise
+/// delegates to `LaunchAndManageCocoonSideCar::Fn`.
+///
 /// # Errors
-/// - `FileSystemNotFound`: Bootstrap script not found
-/// - `IPCError`: Failed to spawn process or establish gRPC connection
-/// # Example
-/// ```rust,no_run
-/// # use Mountain::ProcessManagement::CocoonManagement::InitializeCocoon;
-/// # async fn example(
-/// # 	app_handle: tauri::AppHandle,
-/// # 	environment: std::sync::Arc<
-/// # 		Mountain::Environment::MountainEnvironment::MountainEnvironment,
-/// # 	>,
-/// # ) -> Result<(), Common::Error::Common::Enum> {
-/// InitializeCocoon(&app_handle, &environment).await?;
-/// # Ok(())
-/// # }
-/// ```
+///
+/// Propagates `FileSystemNotFound` when the Cocoon bundle is missing and
+/// `IPCError` when spawning or handshaking fails.
 pub async fn InitializeCocoon(
 	ApplicationHandle:&AppHandle,
 
@@ -302,11 +298,9 @@ pub async fn InitializeCocoon(
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."
 	);
 
-	// Atom N1: `debug-mountain-only` / `release-mountain-only` profiles set
-	// Spawn=false so Mountain boots without the extension host.
-	// Extension-related IPC returns the empty-state envelope; the workbench
-	// loads but no extension activates. Useful for integration tests that
-	// exercise Mountain in isolation and for the smallest shippable surface.
+	// Skipping spawn (`Spawn=false` profiles) leaves extension-related IPC
+	// returning the empty-state envelope; the workbench loads with no
+	// extension activation.
 	if matches!(std::env::var("Spawn").as_deref(), Ok("0") | Ok("false")) {
 		dev_log!("cocoon", "[CocoonManagement] Skipping spawn (Spawn=false)");
 
@@ -335,12 +329,8 @@ pub async fn InitializeCocoon(
 	}
 }
 
-/// Atom I6: post-shutdown hard-kill. Called by RuntimeShutdown after the
-/// `$shutdown` gRPC notification has been sent (and either succeeded or
-/// timed out). Grabs the stored `Child` handle and force-terminates it if
-/// still alive, then resets CocoonState. This plugs the "Mountain exits
-/// cleanly but child stays running" leak that leads to zombie-Cocoon
-/// zombies holding the gRPC port.
-/// Call AFTER the graceful $shutdown attempt - we don't want to race the
-/// child's own cleanup. Safe to call with no stored child (no-op).
+/// Post-shutdown hard-kill: called after the `$shutdown` gRPC notification has
+/// been sent (and either succeeded or timed out). Grabs the stored `Child`
+/// handle and force-terminates it if still alive, then clears the handle and
+/// sets `IsRunning = false`. Safe to call with no stored child (no-op).
 pub async fn HardKillCocoon() { self::HardKillCocoon::Fn().await }

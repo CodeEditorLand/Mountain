@@ -1,18 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::PickFolder
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::PickFolder: picks a folder and navigates
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire methods
-//! `nativeHost:pickFolderAndOpen`/`:pickFileAndOpen`/`:pickFileFolderAndOpen`/
-//! `:pickWorkspaceAndOpen`: reads `canSelectFiles`/`canSelectFolders`, opens
-//! the matching Tauri picker on a blocking thread, broadcasts the picked folder
-//! to Cocoon (`UpdateWorkSpaceFoldersAndBroadcast`) and navigates the main
-//! window to `/?folder=…`.
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: reads the
+//!   last object argument's `canSelectFiles`/`canSelectFolders` (both default
+//!   `true`), runs the matching blocking Tauri picker on a worker thread,
+//!   broadcasts the chosen folder to Cocoon through
+//!   `UpdateWorkSpaceFoldersAndBroadcast`, navigates the `main` window to
+//!   `<origin>/?folder=<encoded path>` and returns `null`.
+//! - `MUST` prefer the folder picker when `canSelectFolders` is true even if
+//!   `canSelectFiles` is also true (mechanism: the `if CanSelectFolders` branch
+//!   order).
+//! - Refuses to pick when neither flag is true or the picker is cancelled
+//!   (mechanism: `else { return; }` and the `None` match arm); DTO, URL and
+//!   navigation-parse failures are logged and skipped (mechanism: `match` arms
+//!   with `dev_log!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Neither file nor folder allowed, or a cancelled picker: nothing happens;
-//!   DTO/URL failures: logged.
+//! - Returns `null` immediately; the picker runs in `spawn_blocking` and the
+//!   work happens after the response.
+//! - Does not surface broadcast or navigation failures to the caller.
+//! - The `pickFileAndOpen`, `pickFileFolderAndOpen` and `pickWorkspaceAndOpen`
+//!   wire names share this folder-picker path.
 
 use std::sync::Arc;
 
@@ -30,6 +40,10 @@ use crate::{
 	dev_log,
 };
 
+/// Opens a Tauri picker and navigates the main window to the chosen folder.
+///
+/// Always returns `Ok(Value::Null)`; selection work happens on a worker thread
+/// and errors there are only logged.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -39,8 +53,8 @@ pub async fn Fn(
 
 	use tauri_plugin_dialog::DialogExt;
 
-	// Electron passes `(windowID, options)`; `options` is always the last
-	// element so we find the first object with known picker fields.
+	// Electron passes `(windowID, options)`; `options` is the last element,
+	// so take the last object argument.
 	let Options = Arguments
 		.iter()
 		.rev()

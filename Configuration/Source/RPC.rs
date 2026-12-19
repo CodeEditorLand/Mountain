@@ -1,17 +1,17 @@
 //! # Mountain::RPC: gRPC services
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mountain RPC services: `CocoonService` (the tonic gRPC server the extension
-//! host connects to), plus `Commands`, `Configuration`, `Debug`
-//! (`debug-protocol`), `EchoAction`, `Processes` (`child-processes`), `SCM`
-//! (`scm-support`), `Telemetry`, `Terminals` (`terminals`), `Types`, `Vine`,
-//! `Windows` (`grove`/`cocoon`) and `Workspace`.
+//! - Declares the gRPC service modules: `CocoonService` (the tonic gRPC server
+//!   the extension host connects to), `Commands`, `Configuration`, `Debug`
+//!   (`debug-protocol`), `EchoAction`, `Processes` (`child-processes`), `SCM`
+//!   (`scm-support`), `Telemetry`, `Terminals` (`terminals`), `Types`, `Vine`,
+//!   `Windows` (`grove`/`cocoon`) and `Workspace`.
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   services.
+//! - Nothing at this level: declaration file; each child owns its own service.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

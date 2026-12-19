@@ -1,14 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingAdd
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingAdd: register a dynamic keybinding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `keybinding:add`: registers a dynamic keybinding (command id,
-//! key expression, optional when clause) on the keybindings feature state.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `keybinding:add`; reads argument 0 (command id), argument 1 (key
+//!   expression) and optional argument 2 (when clause), registers them on the
+//!   keybindings feature state and returns `null`.
+//! - `MUST` replace any existing dynamic entry for the same command id
+//!   (mechanism: `KeybindingState::AddKeybinding` retain-then-push).
+//! - Refuses a missing or non-string command id by returning `"keybinding:add
+//!   requires commandId"` (mechanism: `M!`/`Require`).
+//! - Refuses a missing or non-string key expression by returning
+//!   `"keybinding:add requires keybinding"` (mechanism: `M!`/`Require`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing command id or key expression: `"keybinding:add requires
-//!   commandId"` / `"keybinding:add requires keybinding"`.
+//! - Does not validate the key expression or the when clause.
+//! - A missing or non-string third argument is stored as no when clause
+//!   (`None`).
 
 use std::sync::Arc;
 
@@ -16,6 +25,13 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Registers one dynamic keybinding from the argument list.
+///
+/// # Errors
+///
+/// Returns `keybinding:add requires commandId` when argument 0 is missing or
+/// not a string, and `keybinding:add requires keybinding` when argument 1 is
+/// missing or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

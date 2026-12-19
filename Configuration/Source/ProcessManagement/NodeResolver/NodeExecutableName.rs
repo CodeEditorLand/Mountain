@@ -1,15 +1,16 @@
-//! # Mountain::ProcessManagement::NodeResolver::NodeExecutableName
+//! # Mountain::ProcessManagement::NodeResolver::NodeExecutableName: Node binary filename
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Platform-specific filename for the Node executable: `node.exe` on Windows,
-//! `node` elsewhere.
+//! - `Fn() -> &'static str`: returns `node.exe` on Windows and `node`
+//!   elsewhere.
+//! - `MUST` select the name at compile time via `cfg!(target_os = "windows")`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: resolved at compile time via `cfg!`.
+//! - Does not check that the binary exists or choose a directory.
 
-/// Public entry point for this module.
+/// Returns the platform-specific Node executable filename.
 pub fn Fn() -> &'static str {
 	if cfg!(target_os = "windows") { "node.exe" } else { "node" }
 }

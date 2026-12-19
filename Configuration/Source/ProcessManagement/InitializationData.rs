@@ -1,17 +1,35 @@
-//! # Mountain::ProcessManagement::InitializationData
+//! # Mountain::ProcessManagement::InitializationData: bootstrap payload builders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Constructs the bootstrap payloads sent to Sky (`ISandboxConfiguration` via
-//! `ConstructSandboxConfiguration`) and Cocoon (`IExtensionHostInitData` via
-//! `ConstructExtensionHostInitializationData`): host paths, platform/arch
-//! mapping (`darwin`/`win32`/`linux`, `x64`/`arm64`/`ia32`), machine/session
-//! ids, user env, storage paths, extensions and workspace info.
+//! - `ConstructSandboxConfiguration(<ApplicationHandle>, <ApplicationState>) ->
+//!   Result<Value, Common::Enum>`: builds the `ISandboxConfiguration` payload
+//!   for Sky (host paths, platform/arch mapping, versions, machine/session
+//!   ids, user env, storage paths, profiles and product configuration).
+//! - `ConstructExtensionHostInitializationData(<Environment>) ->
+//!   Result<Value, Common::Enum>`: builds the `IExtensionHostInitData` payload
+//!   for Cocoon (environment URLs, enabled extensions, workspace folders,
+//!   telemetry ids and version/quality/commit).
+//! - `SessionID() -> &'static str`: returns the process-wide session UUID,
+//!   generated once on first access.
+//! - `MUST` reuse one session ID and one cached machine ID across both
+//!   payloads.
+//! - Refuses unresolvable host directories, paths or URLs by returning
+//!   `Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
+//! - Refuses a workspace-identifier error from `ApplicationState` by
+//!   propagating it (mechanism: `Result` and `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Path resolution failures: `ConfigurationLoad`; workspace identifier errors
-//!   propagate.
+//! - Does not guarantee the generated machine ID was persisted; write and
+//!   directory failures are logged and the ID is still returned.
+//! - Does not guarantee `logsPath` exists; directory creation is best-effort.
+//! - Does not filter disabled extensions itself; it asks
+//!   `ExtensionManagement::Enablement::Disabled`.
+//!
+//! Cohesive mechanism: `ConstructSandboxConfiguration` and
+//! `ConstructExtensionHostInitializationData` share the session/machine caches
+//! and the `GetOrGenerateMachineID` helper.
 
 use std::{
 	collections::HashMap,
@@ -26,6 +44,7 @@ use std::{
 /// `telemetryInfo.sessionID` across calls see the same value.
 static SessionCache:OnceLock<String> = OnceLock::new();
 
+/// Returns the process-wide session ID, generating it on first access.
 pub(crate) fn SessionID() -> &'static str {
 	SessionCache.get_or_init(|| Uuid::new_v4().to_string())
 }
@@ -54,13 +73,11 @@ use crate::{
 	dev_log,
 };
 
-/// Loads or generates a persistent machine ID.
-/// The machine ID is stored in the app data directory as a simple text file.
-/// If the file doesn't exist, a new UUID is generated and saved.
-/// # Arguments
-/// * `app_data_dir` - The application data directory path
-/// # Returns
-/// The machine ID as a String
+/// Loads the persistent machine ID from `machine-id.txt` in `app_data_dir`,
+/// generating and saving a new UUID when the file is missing or empty.
+///
+/// Read, directory-creation and write failures are logged; the generated ID is
+/// returned and cached even when it could not be persisted.
 async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
@@ -141,6 +158,11 @@ async fn GetOrGenerateMachineID(app_data_dir:&PathBuf) -> String {
 }
 
 /// Constructs the `ISandboxConfiguration` payload needed by the `Sky` frontend.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::ConfigurationLoad` when a host directory cannot be
+/// resolved or the workspace identifier fails.
 pub async fn ConstructSandboxConfiguration(
 	ApplicationHandle:&AppHandle<Wry>,
 
@@ -363,10 +385,8 @@ pub async fn ConstructSandboxConfiguration(
 			.map(|Window| Window.label().to_string())
 			.unwrap_or_else(|| "main".to_string()),
 
-		// Persist the machineID to ApplicationState or persistent storage and load
-		// it on subsequent runs. A stable machine identifier is crucial for licensing
-		// validation, telemetry deduplication, and cross-session state consistency.
-		// Now implemented with persistent storage in app data directory.
+		// Persistent machine ID loaded from or written to `machine-id.txt` in
+		// the app data directory.
 		"machineId": machine_id,
 
 		"sessionId": SessionID(),
@@ -431,8 +451,8 @@ pub async fn ConstructSandboxConfiguration(
 
 		"nls": NLSSection,
 
-		// Atom I5: read from process env. Pre-built above to reduce the
-		// token count inside this json! call.
+		// Pre-built above to keep this json! call under the macro recursion
+		// limit.
 		"productConfiguration": ProductConfig,
 
 		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
@@ -454,6 +474,12 @@ pub async fn ConstructSandboxConfiguration(
 }
 
 /// Constructs the `IExtensionHostInitData` payload sent to `Cocoon`.
+///
+/// # Errors
+///
+/// Returns `Common::Enum::ConfigurationLoad` when AppRoot, app data, log
+/// directory or a directory URL cannot be resolved, and propagates extension
+/// or workspace provider errors.
 pub async fn ConstructExtensionHostInitializationData(
 	Environment:&MountainEnvironment,
 ) -> Result<Value, Common::Enum> {
@@ -645,11 +671,12 @@ pub async fn ConstructExtensionHostInitializationData(
 
 		"autoStart": true,
 
-		// Atom I5: product version + commit + quality come from .env.Land via
-		// process env. `Tauri's package_info().version` reads tauri.conf.json
-		// which still carries a placeholder "0.0.1" - we can't trust it for
-		// extension compat checks. `ProductVersion` from env is the canonical
-		// value shared with Wind and Cocoon.
+		// Product version, commit and quality resolve through
+		// `LandFixTier::Resolve`, which prefers the runtime environment over
+		// the baked `.env.Land` table. `Tauri's package_info().version` reads
+		// tauri.conf.json, which still carries a placeholder "0.0.1" - not
+		// trusted for extension compat checks. `ProductVersion` is the
+		// canonical value shared with Wind and Cocoon.
 		"commit": crate::LandFixTier::Resolve("ProductCommit")
 			.unwrap_or_else(|| String::from("dev")),
 
@@ -715,13 +742,13 @@ pub async fn ConstructExtensionHostInitializationData(
 			"sessionId": SessionID()
 		},
 
+		// UIKind.Desktop
 		"uiKind": 1,
 
 		"version": crate::LandFixTier::Resolve("ProductVersion").unwrap_or_else(|| {
 			ApplicationHandle.package_info().version.to_string()
 		}),
 
-		// UIKind.Desktop
 		"workspace": WorkSpaceDTO,
 	}))
 }

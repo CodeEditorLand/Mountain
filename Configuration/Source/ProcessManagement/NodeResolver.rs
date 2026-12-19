@@ -1,63 +1,62 @@
 //! # Mountain::ProcessManagement::NodeResolver: Node binary resolution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the Node.js binary used to spawn Cocoon; first hit wins and is
-//! cached in `OnceLock`: `Pick` override → shipped (`Resources/Node/bin/node`)
-//! → fnm → volta → asdf → nvm → homebrew → PATH `node`. It declares
-//! `CheckMinMajor`, `ExpandHome`, `NodeExecutableName`, `NodeSource`,
-//! `QueryNodeVersion`, `ResolveNodeBinary`, `ResolveUncached`, `ResolvedNode`,
-//! `TryAsdf`, `TryFnm`, `TryHomebrew`, `TryNvm`, `TryOverride`, `TryShipped`
-//! and `TryVolta`.
+//! - Declares the Node binary resolution children: `CheckMinMajor`,
+//!   `ExpandHome`, `NodeExecutableName`, `NodeSource`, `QueryNodeVersion`,
+//!   `ResolveNodeBinary`, `ResolveUncached`, `ResolvedNode`, `TryAsdf`,
+//!   `TryFnm`, `TryHomebrew`, `TryNvm`, `TryOverride`, `TryShipped` and
+//!   `TryVolta`.
+//! - `MUST NOT` hold any executable definition in this file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   probe.
+//! - Nothing at this level: declaration file; each child owns its own probe or
+//!   type.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Checkminmajor module.
+/// Warn when the resolved Node major version is below `Require`.
 pub mod CheckMinMajor;
 
-/// Expandhome module.
+/// Expand a leading `~/` against `$HOME`.
 pub mod ExpandHome;
 
-/// Nodeexecutablename module.
+/// Return the platform-specific Node executable filename.
 pub mod NodeExecutableName;
 
-/// Nodesource module.
+/// Name the probe that produced a resolved Node binary.
 pub mod NodeSource;
 
-/// Querynodeversion module.
+/// Query a Node binary's reported version.
 pub mod QueryNodeVersion;
 
-/// Resolvenodebinary module.
+/// Resolve and cache the Node binary for the process lifetime.
 pub mod ResolveNodeBinary;
 
-/// Resolveuncached module.
+/// Run the first-hit-wins Node probe ladder.
 pub mod ResolveUncached;
 
-/// Resolvednode module.
+/// Pair a resolved Node path with its source.
 pub mod ResolvedNode;
 
-/// Tryasdf module.
+/// Probe asdf's shim for Node.
 pub mod TryAsdf;
 
-/// Tryfnm module.
+/// Probe fnm's multishell and current directories for Node.
 pub mod TryFnm;
 
-/// Tryhomebrew module.
+/// Probe Homebrew prefixes for Node.
 pub mod TryHomebrew;
 
-/// Trynvm module.
+/// Probe nvm's active bin and installed versions for Node.
 pub mod TryNvm;
 
-/// Tryoverride module.
+/// Resolve the `Pick` override path for Node.
 pub mod TryOverride;
 
-/// Tryshipped module.
+/// Probe the bundled/sidecar Node layouts.
 pub mod TryShipped;
 
-/// Tryvolta module.
+/// Probe Volta's shim for Node.
 pub mod TryVolta;

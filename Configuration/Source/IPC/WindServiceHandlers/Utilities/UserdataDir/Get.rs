@@ -1,16 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Get
+//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Get: read base
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the userdata base directory: the `OnceLock` value if set, else the
-//! platform default under `$HOME` (macOS `Library/Application Support/Land`,
-//! Linux `.local/share/Land`).
+//! - `Fn() -> String`: returns the `Base::Const` value when set; otherwise
+//!   `$HOME/Library/Application Support/Land` on macOS,
+//!   `$HOME/.local/share/Land` on Linux, and `/tmp/Land` when `HOME` is unset
+//!   or the target OS has no arm.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: falls back to `/tmp/Land` when `HOME` is unset or
-//!   the OS has no default arm.
+//! - Does not cache the fallback in `Base::Const`; each call recomputes it.
+//! - On a target other than macOS or Linux with `HOME` set, it still returns
+//!   `/tmp/Land`.
 
+/// Returns the userdata base directory, cached or platform-default.
 pub fn Fn() -> String {
 	match super::Base::Const.get() {
 		Some(Directory) => {

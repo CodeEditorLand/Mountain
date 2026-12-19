@@ -1,14 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGetItems
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGetItems: bulk read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `storage:getItems`: bulk-reads every global key/value pair as
-//! `[key, value]` tuples for VS Code's `NativeWorkbenchStorageService` boot
-//! hydration; non-string values are stringified for wire-shape compatibility.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads all global
+//!   storage entries (`true`) and returns `[key, value]` tuples with
+//!   non-string values stringified.
+//! - Refuses a non-object storage state by returning an empty array
+//!   (mechanism: `match` on `as_object`).
+//! - Refuses provider failures by returning an empty array (mechanism:
+//!   `match` on `GetAllStorage`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures or non-object state: an empty array.
+//! - Never returns `Err`; a failed read is indistinguishable from an empty
+//!   store.
+//! - Does not preserve non-string value types; they are serialized to strings.
+//! - Ignores its arguments.
 
 use std::sync::Arc;
 
@@ -21,6 +28,8 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Bulk-reads all global storage entries as `[key, value]` tuples; failures
+/// yield an empty array.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

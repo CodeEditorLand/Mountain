@@ -1,15 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Update::IsLatestVersion
+//! # Mountain::IPC::WindServiceHandlers::Update::IsLatestVersion: version check
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `update:isLatestVersion`: compares the running version with
-//! the newest release from the product's release feed and answers `true`
-//! when no newer release exists.
+//! - `Fn() -> Result<Value, String>`: handles wire method
+//!   `update:isLatestVersion`; compares the newest release `tag` with
+//!   `Current_Version` and returns `true` when the tag sorts `Less` or
+//!   `Equal`.
+//! - Refuses an unreachable feed as `false`: logs the failure with `dev_log!`
+//!   and returns `false`, never `true` (mechanism: `match` on `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unreachable feed: answers `false` with the failure logged, so a failed
-//!   check never reads as "you are on the latest version".
+//! - Always returns `Ok`; the failure is only logged.
+//! - A release body without `tag` compares as the empty tag.
 
 use std::cmp::Ordering;
 
@@ -18,6 +21,7 @@ use serde_json::{Value, json};
 use super::Shared::{Compare_Version, Current_Version, Latest_Release};
 use crate::dev_log;
 
+/// Returns whether the running version is at least the newest release tag.
 pub async fn Fn() -> Result<Value, String> {
 	match Latest_Release().await {
 		Ok(Release) => {

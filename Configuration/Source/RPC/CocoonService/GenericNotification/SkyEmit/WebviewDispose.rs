@@ -1,20 +1,22 @@
 //! # SkyEmit::WebviewDispose: tear down a webview panel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://webview/dispose` carrying the panel id, so the renderer removes
-//! the panel the extension closed.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://webview/dispose` to `main`
+//!   with `{ panelId }`.
+//! - `MUST` default a missing `panelId` to `""` (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped call: a missing `panelId` defaults to an empty string and the
-//!   event still fires, so a panel teardown is never silently lost.
+//! - Does not dispose the webview itself; the renderer owns the panel.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Tear down a webview panel by emitting `sky://webview/dispose`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 

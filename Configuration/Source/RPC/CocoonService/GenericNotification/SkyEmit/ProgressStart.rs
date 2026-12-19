@@ -1,20 +1,24 @@
 //! # SkyEmit::ProgressStart: open a progress report
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://progress/start` with the report id, title and whether it can be
-//! cancelled, so the renderer shows the progress entry.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://progress/start` to `main`
+//!   with `{ cancellable, id, location, title }`.
+//! - `MUST` default a missing `id` to `""` and `cancellable` to `false`
+//!   (mechanism: `Or`).
+//! - A missing `title` or `location` is sent as `null` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped start: the fields default rather than the call being abandoned,
-//!   so the renderer always learns that a report began.
+//! - Does not validate the report id or retain report state.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Open a progress report by emitting `sky://progress/start`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 

@@ -1,16 +1,16 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::DetachFromProcess
+//! # Mountain::IPC::WindServiceHandlers::Terminal::DetachFromProcess: acknowledge PTY detach
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localPty:detachFromProcess`: signals that the workbench is
-//! detaching from a live PTY (id in argument 0, numeric or `{id}`); Mountain
-//! keeps the PTY running and accumulating output so `sky:replay-events` can
-//! replay missed data on reattach.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: logs the terminal
+//!   id from `Arguments[0]` and returns `null`.
+//! - `MUST NOT` stop, dispose or otherwise alter the PTY; Mountain keeps it
+//!   running so output can be replayed on the next attach.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: always returns `null` (the workbench treats any
-//!   truthy resolve as acknowledged).
+//! - Does not notify the terminal provider or change any state.
+//! - Never returns `Err`; a missing or malformed id is logged as `0`.
 
 use std::sync::Arc;
 
@@ -18,6 +18,7 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Acknowledges a workbench detach from a live PTY without altering it.
 pub async fn Fn(
 	_RunTime:Arc<ApplicationRunTime>,
 

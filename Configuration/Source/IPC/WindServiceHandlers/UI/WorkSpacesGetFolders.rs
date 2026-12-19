@@ -1,13 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetFolders
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetFolders: list workspace folders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workspaces:getFolders`: returns every workspace folder as
-//! `{uri, name, index}`.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: handles wire method
+//!   `workspaces:getFolders`; returns a JSON array of `{ index, name, uri }`
+//!   for every workspace folder.
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure read of shared state.
+//! - `index` is the array enumeration position, not the stored `Folder.Index`.
+//! - `name` is the stored folder name; the URI is stringified with
+//!   `Url::to_string`.
 
 use std::sync::Arc;
 
@@ -15,6 +20,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns every workspace folder as `{ index, name, uri }`.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Folders =
 		(&RunTime.Environment.ApplicationState.Workspace).GetWorkSpaceFolders();

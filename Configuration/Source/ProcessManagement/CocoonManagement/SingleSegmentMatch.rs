@@ -1,15 +1,19 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SingleSegmentMatch
+//! # Mountain::ProcessManagement::CocoonManagement::SingleSegmentMatch: single-segment glob
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Star-glob match on a single path segment for `workspaceContains:` patterns:
-//! `*` matches anything, patterns without glob chars compare literally, and
-//! multi-fragment patterns check fragments in order with an end anchor.
+//! - `Fn(Pattern: &str, Segment: &str) -> bool`: `*` matches any segment;
+//!   patterns without glob characters compare literally; otherwise checks
+//!   `*`-separated fragments in order with start and end anchors.
+//! - Refuses `?` as a wildcard and treats it as a literal character (mechanism:
+//!   fragment matching).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `?` is unsupported and falls through to literal equality.
+//! - Does not treat `?` as a single-character wildcard.
+//! - Does not support escaping `*`.
 
+/// Matches one path segment against a glob fragment.
 pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
 	if Pattern == "*" {
 		return true;
@@ -20,9 +24,7 @@ pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
 	}
 
 	// Minimal star-glob on a single segment: split by '*' and check each
-	// fragment appears in order. Doesn't support `?` (rare in
-	// workspaceContains patterns); unsupported glob chars fall through to
-	// literal equality.
+	// fragment appears in order. `?` is treated literally, not as a wildcard.
 	let Fragments:Vec<&str> = Pattern.split('*').collect();
 
 	let mut Cursor = 0usize;

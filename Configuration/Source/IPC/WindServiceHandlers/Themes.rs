@@ -1,14 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Themes
+//! # Mountain::IPC::WindServiceHandlers::Themes: theme command dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Theme command router: dispatches `themes:getActive`, `themes:list`,
-//! `themes:set` and `themes:getColorTheme` (alias of getActive) via
-//! `Connective::Lookup!`.
+//! - `route(<ApplicationHandle>, <RunTime>, <Command>, <Arguments>) -> Option<Result<Value, String>>`:
+//!   dispatches `themes:getActive`, `themes:list`, `themes:set` and
+//!   `themes:getColorTheme` (alias of `getActive`) to the `UI` theme handlers.
+//! - `MUST` return `None` for an unhandled command (mechanism: `Fallback: None`
+//!   in `Connective::Lookup!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - Does not validate payloads; `ThemesSet` owns argument handling.
+//! - `route` returns `Option`, so an unknown command is not an error here.
 
 use std::sync::Arc;
 

@@ -1,15 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageSet
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageSet: storage:set
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `storage:set`: writes one value to workspace-scoped storage
-//! (`false`); atomic per key, since concurrent set/get on the same key
-//! serialise through the StorageProvider's lock.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: writes
+//!   `Arguments[1]` under string key `Arguments[0]` in workspace storage
+//!   (`false`) and returns `null`.
+//! - Refuses a missing or non-string key when `Arguments[0]` is absent or not
+//!   a string (mechanism: `Result` via `ok_or`).
+//! - Refuses a missing value when `Arguments[1]` is absent (mechanism:
+//!   `Result` via `ok_or`).
+//! - Refuses provider failures when `UpdateStorageValue` returns `Err`
+//!   (mechanism: `Result` via `Context("Failed to set storage item")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string key or missing value: error strings; provider failures:
-//!   `"Failed to set storage item: …"`.
+//! - Does not validate the value shape; any JSON value is accepted.
+//! - Does not guarantee durability beyond the provider's debounced write.
+//! - Per-key serialization is the provider's responsibility, not this
+//!   handler's.
 
 use std::sync::Arc;
 
@@ -22,6 +30,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Writes one workspace-scoped storage value and returns `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the key or value is missing, the key is not a string,
+/// or the provider fails to write.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

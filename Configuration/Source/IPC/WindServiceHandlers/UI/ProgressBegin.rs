@@ -1,16 +1,25 @@
-//! # UI::ProgressBegin: the `progress:begin` wire method
+//! # Mountain::IPC::WindServiceHandlers::UI::ProgressBegin: begin a progress report
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Opens a progress report: derives an id, and emits
-//! `SkyEvent::ProgressBegin` with the location, the title and whether the
-//! caller can cancel it.
+//! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
+//!   wire method `progress:begin`; derives an id from the current millisecond,
+//!   emits Sky `ProgressBegin` (`sky://progress/begin`) with
+//!   `{ id, location, title, cancellable }` and returns the id as a JSON
+//!   string.
+//! - `MUST` read location from argument 0 (default `"notification"`), title
+//!   from argument 1 and `cancellable` from argument 2 (default `false`)
+//!   (mechanism: `ArgStringOr`/`ArgString`/`ArgBool`).
+//! - `MUST` return the derived id even when the emit fails (mechanism: emit
+//!   result discarded with `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A reused id: `NewProgressID` stamps the current millisecond, so two
-//!   reports opened in the same millisecond still differ from one opened a
-//!   millisecond later, and the renderer can retire them independently.
+//! - Two calls in the same millisecond mint the same id (`NewProgressID`
+//!   stamps the wall clock); ids are not checked for uniqueness.
+//! - A missing or non-string title becomes the empty string.
+//! - Does not verify that an earlier progress item with the same id has
+//!   ended.
 //!
 //! Implementation detail: `NewProgressID` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
@@ -25,6 +34,8 @@ use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::{
 	ArgStringOr,
 };
 
+/// Returns `progress-<milliseconds since the UNIX epoch>`, using `0` when the
+/// clock is before the epoch.
 fn NewProgressID() -> String {
 	format!(
 		"progress-{}",
@@ -35,6 +46,11 @@ fn NewProgressID() -> String {
 	)
 }
 
+/// Emits a progress-begin event and returns the derived id.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

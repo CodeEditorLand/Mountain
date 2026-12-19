@@ -1,28 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::UI: UI-layer IPC handlers
+//! # Mountain::IPC::WindServiceHandlers::UI: schema index for UI IPC handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! UI-layer IPC handlers, one `pub async fn Fn` per child: decorations
-//! (`DecorationsClear`, `DecorationsGet`, `DecorationsGetMany`,
-//! `DecorationsSet`), keybindings (`KeybindingAdd`, `KeybindingEvaluateWhen`,
-//! `KeybindingGetAll`, `KeybindingLookup`, `KeybindingRemove`,
-//! `KeybindingResolve`), lifecycle (`LifecycleGetPhase`,
-//! `LifecycleRequestShutdown`, `LifecycleWhenPhase`), notifications and
-//! progress (`NotificationEndProgress`, `NotificationShow`,
-//! `NotificationShowProgress`, `NotificationUpdateProgress`, `ProgressBegin`,
-//! `ProgressEnd`, `ProgressReport`), quick input (`QuickInputShowInputBox`,
-//! `QuickInputShowQuickPick`), themes (`ThemesGetActive`, `ThemesList`,
-//! `ThemesSet`), working copy (`WorkingCopyGetAllDirty`,
-//! `WorkingCopyGetDirtyCount`, `WorkingCopyIsDirty`, `WorkingCopySetDirty`) and
-//! workspaces (`WorkSpacesAddFolder`, `WorkSpacesGetFolders`,
-//! `WorkSpacesGetName`, `WorkSpacesRemoveFolder`).
+//! - Schema index: declares the UI-layer handler modules (decorations,
+//!   keybindings, lifecycle, notifications, progress, quick input, themes,
+//!   working copy and workspaces); holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; each child owns its handler.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod DecorationsClear;
 

@@ -1,54 +1,90 @@
-//! # Mountain::RPC::CocoonService
+//! # Mountain::RPC::CocoonService: tonic extension-host service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Thin-wrapper dispatcher for the `CocoonService` gRPC server: declares the
-//! domain submodules (Auth, GenericNotification, GenericRequest, Command,
-//! Debug, …), holds `CocoonServiceImpl` and its helpers, the legacy
-//! `process_mountain_request` generic router, the `send_mountain_notification`
-//! push dispatcher and one-line delegates for all 78 typed RPCs.
+//! - `CocoonServiceImpl::new(<Environment>) -> Self`: creates the service with
+//!   an empty operation registry.
+//! - `RegisterOperation(<request_id>) -> CancellationToken` and
+//!   `UnregisterOperation(<request_id>)`: track and release cancellable
+//!   operations by id.
+//! - `RunCancellable(<OperationName>, <Forward>) -> Option<T>`: races `Forward`
+//!   against a fresh cancellation token and returns `None` when cancelled.
+//! - `MUST` delegate each typed RPC trait method to its domain child module.
+//! - `MUST` supersede every existing `CHANNEL_REGISTRY` entry when a new
+//!   `open_channel_from_mountain` stream opens.
+//! - Refuses virtual (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
+//!   unknown URI schemes in `URIToPath` by returning `None` (mechanism:
+//!   `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: child modules own each typed RPC; unknown generic
-//!   methods return gRPC errors.
+//! - Does not implement typed RPC behavior itself; each trait method is a
+//!   one-line delegate to a domain child module.
+//! - Does not guarantee end-to-end cancellation for typed `Provide*` requests;
+//!   those proto requests carry no request id, so registered operation ids are
+//!   Mountain-local.
+//! - Does not keep stale channel senders across a Cocoon reconnect; a new
+//!   stream drops them, so in-flight responses to the old stream are lost.
+//!
+//! Cohesive mechanism: `CocoonServiceImpl`, its helpers, the channel registry
+//! and the `CocoonService` trait implementation share one operation/channel
+//! state and call each other.
 
+/// Authentication session and provider handlers.
 pub mod Auth;
 
+/// Generic notification dispatcher from Mountain to Cocoon.
 pub mod GenericNotification;
 
+/// Generic request dispatcher from Cocoon to Mountain.
 pub mod GenericRequest;
 
+/// Command registration, execution and unregistration handlers.
 pub mod Command;
 
+/// Debug adapter registration and debugging handlers.
 pub mod Debug;
 
+/// Extension listing, lookup and configuration handlers.
 pub mod Extension;
 
+/// File system operation handlers.
 pub mod FileSystem;
 
+/// Extension-host handshake, initialization and cancellation handlers.
 pub mod Initialization;
 
+/// Output channel handlers.
 pub mod Output;
 
+/// Language feature provider registration and request handlers.
 pub mod Provider;
 
+/// Save participant handler.
 pub mod Save;
 
+/// Source control provider and git execution handlers.
 pub mod SCM;
 
+/// Secret storage handlers.
 pub mod Secret;
 
+/// Detached inbound channel read pump.
 pub mod SpawnChannelReadPump;
 
+/// Task provider and execution handlers.
 pub mod Task;
 
+/// Terminal lifecycle and input handlers.
 pub mod Terminal;
 
+/// Tree view provider and children handlers.
 pub mod TreeView;
 
+/// Window, webview, message and progress handlers.
 pub mod Window;
 
+/// Workspace, document, save and configuration handlers.
 pub mod Workspace;
 
 use std::{
@@ -326,26 +362,14 @@ pub struct CocoonServiceImpl {
 }
 
 impl CocoonServiceImpl {
-	/// Constructs a new `CocoonServiceImpl`.
-	///
-	/// ## Parameters
-	/// - `Environment`: Mountain environment providing access to all services.
-	///
-	/// ## Returns
-	/// A new `CocoonService` instance.
+	/// Creates a `CocoonServiceImpl` with an empty operation registry.
 	pub fn new(Environment:Arc<MountainEnvironment>) -> Self {
 		dev_log!("cocoon", "[CocoonService] New instance created");
 
 		Self { ActiveOperations:Arc::new(BBTreeMap::new()), Environment }
 	}
 
-	/// Registers an operation for potential cancellation.
-	///
-	/// ## Parameters
-	/// - `request_id`: The request identifier for the operation.
-	///
-	/// ## Returns
-	/// A cancellation token that can be used to cancel the operation.
+	/// Registers `request_id` and returns its cancellation token.
 	pub async fn RegisterOperation(
 		&self,
 
@@ -364,10 +388,7 @@ impl CocoonServiceImpl {
 		token
 	}
 
-	/// Unregisters an operation after completion.
-	///
-	/// ## Parameters
-	/// - `request_id`: The request identifier to unregister.
+	/// Removes `request_id` from the active operation registry.
 	pub async fn UnregisterOperation(&self, request_id:u64) {
 		self.ActiveOperations.remove(&request_id);
 
@@ -378,22 +399,16 @@ impl CocoonServiceImpl {
 		);
 	}
 
-	/// Runs a provider forward under a freshly-registered cancellation token.
+	/// Runs `Forward` under a fresh cancellation token and returns `None` when
+	/// cancelled before completion.
 	///
-	/// Allocates an operation id from `NextOperationID`, registers it in
-	/// `ActiveOperations` (the same map `cancel_operation` /
-	/// `Initialization::CancelOperation` fires tokens in), races `Forward`
-	/// against the token with `tokio::select!`, and unregisters the operation
-	/// on both the completed and cancelled exit paths.
+	/// The operation id comes from `NextOperationID` and is registered in
+	/// `ActiveOperations`, the same map `Initialization::CancelOperation` fires
+	/// tokens in. The operation is unregistered on both exit paths.
 	///
-	/// Returns `None` when the operation was cancelled before the forward
-	/// completed; callers respond with their empty/default response so the
-	/// gRPC caller unblocks immediately instead of waiting out the forward.
-	///
-	/// NOTE: the typed `Provide*` proto requests carry no request id field,
-	/// so the registered id is Mountain-local. End-to-end renderer-driven
-	/// cancellation additionally needs the id threaded from the caller
-	/// (a `request_id` field on the `Provide*Request` messages in Vine.proto).
+	/// The typed `Provide*` proto requests carry no request id, so the
+	/// registered id is Mountain-local; end-to-end renderer-driven cancellation
+	/// would need the id threaded from the caller.
 	pub async fn RunCancellable<T>(
 		&self,
 
@@ -428,16 +443,11 @@ impl CocoonServiceImpl {
 		Outcome
 	}
 
-	/// Registers a language feature provider in ApplicationState.
+	/// Registers a language feature provider in
+	/// `ApplicationState.Extension.ProviderRegistration`.
 	///
-	/// Converts the gRPC request fields into a `ProviderRegistrationDTO` and
-	/// stores it in `ApplicationState.Extension.ProviderRegistration`.
-	///
-	/// ## Parameters
-	/// - `handle`: Unique provider handle.
-	/// - `provider_type`: The type of language feature.
-	/// - `language_selector`: Language scope (e.g. `"typescript"`).
-	/// - `extension_id`: Extension that registered this provider.
+	/// Converts the request fields into a `ProviderRegistrationDTO` and stores
+	/// it under `handle`.
 	fn RegisterProvider(
 		&self,
 
@@ -484,12 +494,10 @@ impl CocoonServiceImpl {
 		);
 	}
 
-	/// Extracts a filesystem path from a URI proto message.
+	/// Converts a `file://` URI or bare absolute path to a filesystem path.
 	///
-	/// Handles `file://` URIs and bare paths. Virtual schemes (`untitled:`,
-	/// `output:`, `vscode-*:`, `extension*:`) have no filesystem backing and
-	/// return `None`, as do unknown schemes. Returns `None` if the URI is
-	/// absent or the path cannot be extracted.
+	/// Virtual schemes (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
+	/// unknown schemes return `None`, as do an absent URI and an empty value.
 	fn URIToPath(uri_opt:Option<&Uri>) -> Option<std::path::PathBuf> {
 		let value = uri_opt?.value.as_str();
 
@@ -575,14 +583,7 @@ impl CocoonServiceImpl {
 #[async_trait]
 
 impl CocoonService for CocoonServiceImpl {
-	// Bidirectional streaming channel. Cocoon opens this stream and sends
-	// Envelope frames; Mountain reads each frame and routes:
-	//   Notification  → GenericNotification::Dispatcher (same path as the unary
-	// endpoint)   Request       → GenericRequest::Dispatcher; response sent
-	// back via out_tx   Response      → log and ignore (not expected on
-	// this direction)   Cancel        → no-op
-	// Outbound frames are delivered via the mpsc channel whose sender is
-	// stored in CHANNEL_REGISTRY keyed by a per-call channel_id.
+	/// Outbound stream of `Envelope` frames for `open_channel_from_mountain`.
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
@@ -592,6 +593,8 @@ impl CocoonService for CocoonServiceImpl {
 		>,
 	>;
 
+	/// Opens the bidirectional channel and returns the outbound `Envelope`
+	/// stream.
 	async fn open_channel_from_mountain(
 		&self,
 
@@ -676,6 +679,7 @@ impl CocoonService for CocoonServiceImpl {
 		return GenericNotification::Dispatcher::Fn(self, request).await;
 	}
 
+	/// Cancels the operation identified by the request.
 	async fn cancel_operation(
 		&self,
 
@@ -684,6 +688,7 @@ impl CocoonService for CocoonServiceImpl {
 		Initialization::CancelOperation::Fn(self, request.into_inner()).await
 	}
 
+	/// Runs the initial extension-host handshake.
 	async fn initial_handshake(
 		&self,
 
@@ -692,6 +697,7 @@ impl CocoonService for CocoonServiceImpl {
 		Initialization::InitialHandshake::Fn(self, request.into_inner()).await
 	}
 
+	/// Initializes the extension host with the provided configuration.
 	async fn init_extension_host(
 		&self,
 
@@ -700,6 +706,7 @@ impl CocoonService for CocoonServiceImpl {
 		Initialization::InitExtensionHost::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a Cocoon-contributed command.
 	async fn register_command(
 		&self,
 
@@ -708,6 +715,7 @@ impl CocoonService for CocoonServiceImpl {
 		Command::RegisterCommand::Fn(self, request.into_inner()).await
 	}
 
+	/// Executes a Cocoon-contributed command.
 	async fn execute_contributed_command(
 		&self,
 
@@ -716,6 +724,7 @@ impl CocoonService for CocoonServiceImpl {
 		Command::ExecuteContributedCommand::Fn(self, request.into_inner()).await
 	}
 
+	/// Unregisters a Cocoon-contributed command.
 	async fn unregister_command(
 		&self,
 
@@ -724,6 +733,7 @@ impl CocoonService for CocoonServiceImpl {
 		Command::UnregisterCommand::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a hover provider.
 	async fn register_hover_provider(
 		&self,
 
@@ -732,6 +742,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::RegisterHoverProvider::Fn(self, request.into_inner()).await
 	}
 
+	/// Requests hover information from the extension host.
 	async fn provide_hover(
 		&self,
 
@@ -740,6 +751,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideHover::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a completion item provider.
 	async fn register_completion_item_provider(
 		&self,
 
@@ -749,6 +761,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests completion items from the extension host.
 	async fn provide_completion_items(
 		&self,
 
@@ -757,6 +770,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideCompletionItems::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a definition provider.
 	async fn register_definition_provider(
 		&self,
 
@@ -766,6 +780,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests definitions from the extension host.
 	async fn provide_definition(
 		&self,
 
@@ -774,6 +789,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideDefinition::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a reference provider.
 	async fn register_reference_provider(
 		&self,
 
@@ -783,6 +799,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests references from the extension host.
 	async fn provide_references(
 		&self,
 
@@ -791,6 +808,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideReferences::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a code actions provider.
 	async fn register_code_actions_provider(
 		&self,
 
@@ -800,6 +818,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Requests code actions from the extension host.
 	async fn provide_code_actions(
 		&self,
 
@@ -808,6 +827,7 @@ impl CocoonService for CocoonServiceImpl {
 		Provider::ProvideCodeActions::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows a text document in the editor.
 	async fn show_text_document(
 		&self,
 
@@ -816,6 +836,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowTextDocument::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows an information message.
 	async fn show_information_message(
 		&self,
 
@@ -824,6 +845,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowInformationMessage::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows a warning message.
 	async fn show_warning_message(
 		&self,
 
@@ -832,6 +854,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowWarningMessage::Fn(self, request.into_inner()).await
 	}
 
+	/// Shows an error message.
 	async fn show_error_message(
 		&self,
 
@@ -840,6 +863,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::ShowErrorMessage::Fn(self, request.into_inner()).await
 	}
 
+	/// Creates a status bar item.
 	async fn create_status_bar_item(
 		&self,
 
@@ -848,6 +872,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::CreateStatusBarItem::Fn(self, request.into_inner()).await
 	}
 
+	/// Updates a status bar item's text.
 	async fn set_status_bar_text(
 		&self,
 
@@ -856,6 +881,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::SetStatusBarText::Fn(self, request.into_inner()).await
 	}
 
+	/// Creates a webview panel.
 	async fn create_webview_panel(
 		&self,
 
@@ -864,6 +890,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::CreateWebviewPanel::Fn(self, request.into_inner()).await
 	}
 
+	/// Sets a webview panel's HTML.
 	async fn set_webview_html(
 		&self,
 
@@ -872,6 +899,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::SetWebviewHTML::Fn(self, request.into_inner()).await
 	}
 
+	/// Delivers a message received from a webview.
 	async fn on_did_receive_message(
 		&self,
 
@@ -880,6 +908,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::OnDidReceiveMessage::Fn(self, request.into_inner()).await
 	}
 
+	/// Posts a message to a webview.
 	async fn post_webview_message(
 		&self,
 
@@ -888,6 +917,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::PostWebviewMessage::Fn(self, request.into_inner()).await
 	}
 
+	/// Disposes a webview panel.
 	async fn dispose_webview_panel(
 		&self,
 
@@ -896,6 +926,7 @@ impl CocoonService for CocoonServiceImpl {
 		Window::DisposeWebviewPanel::Fn(self, request.into_inner()).await
 	}
 
+	/// Reads a file.
 	async fn read_file(
 		&self,
 
@@ -904,6 +935,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::ReadFile::Fn(self, request.into_inner()).await
 	}
 
+	/// Writes a file.
 	async fn write_file(
 		&self,
 
@@ -912,6 +944,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::WriteFile::Fn(self, request.into_inner()).await
 	}
 
+	/// Returns file metadata.
 	async fn stat(
 		&self,
 
@@ -920,6 +953,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::Stat::Fn(self, request.into_inner()).await
 	}
 
+	/// Lists a directory.
 	async fn readdir(
 		&self,
 
@@ -928,6 +962,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::Readdir::Fn(self, request.into_inner()).await
 	}
 
+	/// Watches a file for changes.
 	async fn watch_file(
 		&self,
 
@@ -936,6 +971,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::WatchFile::Fn(self, request.into_inner()).await
 	}
 
+	/// Finds files matching a pattern.
 	async fn find_files(
 		&self,
 
@@ -944,6 +980,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::FindFiles::Fn(self, request.into_inner()).await
 	}
 
+	/// Finds text matches in files.
 	async fn find_text_in_files(
 		&self,
 
@@ -952,6 +989,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::FindTextInFiles::Fn(self, request.into_inner()).await
 	}
 
+	/// Deletes a file.
 	async fn delete_file(
 		&self,
 
@@ -960,6 +998,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::DeleteFile::Fn(self, request.into_inner()).await
 	}
 
+	/// Renames a file.
 	async fn rename_file(
 		&self,
 
@@ -968,6 +1007,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::RenameFile::Fn(self, request.into_inner()).await
 	}
 
+	/// Copies a file.
 	async fn copy_file(
 		&self,
 
@@ -976,6 +1016,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::CopyFile::Fn(self, request.into_inner()).await
 	}
 
+	/// Creates a directory.
 	async fn create_directory(
 		&self,
 
@@ -984,6 +1025,7 @@ impl CocoonService for CocoonServiceImpl {
 		FileSystem::CreateDirectory::Fn(self, request.into_inner()).await
 	}
 
+	/// Opens a document.
 	async fn open_document(
 		&self,
 
@@ -992,6 +1034,7 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::OpenDocument::Fn(self, request.into_inner()).await
 	}
 
+	/// Saves all dirty documents.
 	async fn save_all(
 		&self,
 
@@ -1000,6 +1043,7 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::SaveAll::Fn(self, request.into_inner()).await
 	}
 
+	/// Applies an edit to a document.
 	async fn apply_edit(
 		&self,
 
@@ -1008,6 +1052,7 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::ApplyEdit::Fn(self, request.into_inner()).await
 	}
 
+	/// Updates a configuration value.
 	async fn update_configuration(
 		&self,
 
@@ -1016,6 +1061,7 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::UpdateConfiguration::Fn(self, request.into_inner()).await
 	}
 
+	/// Updates the workspace folder list.
 	async fn update_work_space_folders(
 		&self,
 
@@ -1024,6 +1070,7 @@ impl CocoonService for CocoonServiceImpl {
 		Workspace::UpdateWorkSpaceFolders::Fn(self, request.into_inner()).await
 	}
 
+	/// Opens a terminal.
 	async fn open_terminal(
 		&self,
 
@@ -1032,6 +1079,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::OpenTerminal::Fn(self, request.into_inner()).await
 	}
 
+	/// Sends input to a terminal.
 	async fn terminal_input(
 		&self,
 
@@ -1040,6 +1088,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::TerminalInput::Fn(self, request.into_inner()).await
 	}
 
+	/// Closes a terminal.
 	async fn close_terminal(
 		&self,
 
@@ -1048,6 +1097,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::CloseTerminal::Fn(self, request.into_inner()).await
 	}
 
+	/// Records that a terminal opened.
 	async fn accept_terminal_opened(
 		&self,
 
@@ -1056,6 +1106,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::AcceptTerminalOpened::Fn(self, request.into_inner()).await
 	}
 
+	/// Records that a terminal closed.
 	async fn accept_terminal_closed(
 		&self,
 
@@ -1064,6 +1115,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::AcceptTerminalClosed::Fn(self, request.into_inner()).await
 	}
 
+	/// Records a terminal's process id.
 	async fn accept_terminal_process_id(
 		&self,
 
@@ -1072,6 +1124,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::AcceptTerminalProcessID::Fn(self, request.into_inner()).await
 	}
 
+	/// Records terminal output data.
 	async fn accept_terminal_process_data(
 		&self,
 
@@ -1081,6 +1134,7 @@ impl CocoonService for CocoonServiceImpl {
 			.await
 	}
 
+	/// Resizes a terminal.
 	async fn resize_terminal(
 		&self,
 
@@ -1089,6 +1143,7 @@ impl CocoonService for CocoonServiceImpl {
 		Terminal::ResizeTerminal::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a tree view provider.
 	async fn register_tree_view_provider(
 		&self,
 
@@ -1097,6 +1152,7 @@ impl CocoonService for CocoonServiceImpl {
 		TreeView::RegisterTreeViewProvider::Fn(self, request.into_inner()).await
 	}
 
+	/// Returns the children of a tree view item.
 	async fn get_tree_children(
 		&self,
 
@@ -1105,6 +1161,7 @@ impl CocoonService for CocoonServiceImpl {
 		TreeView::GetTreeChildren::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a source control provider.
 	async fn register_scm_provider(
 		&self,
 
@@ -1113,6 +1170,7 @@ impl CocoonService for CocoonServiceImpl {
 		SCM::RegisterSCMProvider::Fn(self, request.into_inner()).await
 	}
 
+	/// Updates a source control group.
 	async fn update_scm_group(
 		&self,
 
@@ -1121,6 +1179,7 @@ impl CocoonService for CocoonServiceImpl {
 		SCM::UpdateSCMGroup::Fn(self, request.into_inner()).await
 	}
 
+	/// Executes a git command.
 	async fn git_exec(
 		&self,
 
@@ -1129,6 +1188,7 @@ impl CocoonService for CocoonServiceImpl {
 		SCM::GitExec::Fn(self, request.into_inner()).await
 	}
 
+	/// Registers a debug adapter.
 	async fn register_debug_adapter(
 		&self,
 
@@ -1137,6 +1197,7 @@ impl CocoonService for CocoonServiceImpl {
 		Debug::RegisterDebugAdapter::Fn(self, request.into_inner()).await
 	}
 
+	/// Starts a debugging session.
 	async fn start_debugging(
 		&self,
 
@@ -1145,6 +1206,7 @@ impl CocoonService for CocoonServiceImpl {
 		Debug::StartDebugging::Fn(self, request.into_inner()).await
 	}
 
+	/// Stops a debugging session.
 	async fn stop_debugging(
 		&self,
 
@@ -1153,6 +1215,7 @@ impl CocoonService for CocoonServiceImpl {
 		Debug::StopDebugging::Fn(self, request.into_inner()).await
 	}
 
+	/// Runs save participants for a document.
 	async fn participate_in_save(
 		&self,
 
@@ -1161,6 +1224,7 @@ impl CocoonService for CocoonServiceImpl {
 		Save::Fn(self, request.into_inner()).await
 	}
 
+	/// Reads a secret.
 	async fn get_secret(
 		&self,
 
@@ -1169,6 +1233,7 @@ impl CocoonService for CocoonServiceImpl {
 		Secret::GetSecret::Fn(self, request.into_inner()).await
 	}
 
+	/// Stores a secret.
 	async fn store_secret(
 		&self,
 
@@ -1177,6 +1242,7 @@ impl CocoonService for CocoonServiceImpl {
 		Secret::StoreSecret::Fn(self, request.into_inner()).await
 	}
 
+	/// Deletes a secret.
 	async fn delete_secret(
 		&self,
 

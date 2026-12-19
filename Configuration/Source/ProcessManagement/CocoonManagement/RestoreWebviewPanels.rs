@@ -1,27 +1,32 @@
-//! # Mountain::ProcessManagement::CocoonManagement::RestoreWebviewPanels
+//! # Mountain::ProcessManagement::CocoonManagement::RestoreWebviewPanels: restore persisted panels
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Restores webview panels persisted before the previous reload: reads the
-//! `__webview_panel_state__` array from global storage, asks Cocoon
-//! `ExtHostWebviewPanels$deserializeWebviewPanel` for each entry (5 s timeout,
-//! per-panel failures logged) and clears the cache afterwards.
+//! - `Fn(SideCarID: &str, Environment: &Arc<MountainEnvironment>)`: reads the
+//!   `__webview_panel_state__` array from global storage, sends
+//!   `ExtHostWebviewPanels$deserializeWebviewPanel` for each entry with a
+//!   non-empty `viewType` (5 s timeout), then clears the key.
+//! - Refuses entries without `viewType` by skipping them (mechanism: empty
+//!   check / `continue`); per-panel failures are logged (mechanism: `match`);
+//!   read failures and missing/non-array storage do nothing (mechanism:
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: entries without a `viewType` are skipped; read/clear
-//!   failures are ignored.
+//! - Does not restore panels when the storage read fails or the value is not an
+//!   array.
+//! - Clears the cache after any array read, even if some panels failed.
+//! - Does not await or report per-panel success.
 
 use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Restores webview panels persisted before the previous reload and clears the
+/// cache.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-	// Webview panel restore: any panels persisted before the previous
-	// reload landed in global storage under `__webview_panel_state__`.
-	// Now that extensions are activated and their serializers are
-	// re-registered, ask Cocoon to deserialize each entry. Failures are
-	// per-panel - one broken serializer doesn't block the others.
+	// Webview panel restore: ask Cocoon to deserialize each persisted entry.
+	// Failures are per-panel so one broken serializer does not block others.
 	use Common::{Storage, Storage::Provider::Trait as _};
 
 	const PanelStateKey:&str = "__webview_panel_state__";

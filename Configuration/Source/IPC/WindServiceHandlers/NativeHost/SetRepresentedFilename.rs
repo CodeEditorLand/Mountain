@@ -1,21 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetRepresentedFilename
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetRepresentedFilename: title proxy icon
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:setRepresentedFilename`: sets the proxy icon in the
-//! macOS title bar; Tauri does not expose `NSWindow.representedFilename`, so it
-//! sets the window title to the filename component as a best-effort proxy.
+//! - `Fn(ApplicationHandle, command, Arguments) -> Result<Value, String>`: logs
+//!   `command`, reads a path from argument 0, and when it is non-empty sets the
+//!   `main` window title to its file-name component; returns `null`.
+//! - `MUST` leave the title untouched for an empty or missing path (mechanism:
+//!   `if !Path.is_empty()`).
+//! - `MUST` ignore a missing `main` window and a `set_title` failure
+//!   (mechanism: `match` arm and ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty path: leaves the title untouched; a missing `main` window or set
-//!   failure is ignored.
+//! - Tauri does not expose `NSWindow.representedFilename`; this only
+//!   approximates the macOS proxy icon by replacing the title.
+//! - A path with no file-name component sets the whole path as the title.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Sets the main window title to the file-name component of argument 0.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

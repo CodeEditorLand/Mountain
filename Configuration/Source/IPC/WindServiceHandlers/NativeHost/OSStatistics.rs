@@ -1,15 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSStatistics
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::OSStatistics: returns memory and load averages
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:getOSStatistics`: returns Electron-shaped
-//! `{totalmem, freemem, loadavg}` (Unix triple; `[0,0,0]` elsewhere), cached
-//! with a 10 s TTL; `OSStatisticsCache`, `CacheTTL` and
-//! `ComputeOSStatistics` live here because `Fn` alone reads them.
+//! - `Fn() -> Result<Value, String>`: returns Electron-shaped `{freemem,
+//!   loadavg, totalmem}` from `sysinfo::System`, cached for `CacheTTL` (10 s)
+//!   in `OSStatisticsCache`; `loadavg` is the Unix triple and `[0, 0, 0]`
+//!   elsewhere.
+//! - `MUST` answer zeroed figures with a well-formed `loadavg` array when
+//!   `System::new()` fails (mechanism: early `return json!(...)` in
+//!   `ComputeOSStatistics`).
+//! - `MUST` answer `Ok` always; a poisoned cache mutex is ignored (mechanism:
+//!   empty `Err(_)` match arms).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A `System::new()` failure: zeroed figures with a well-formed array.
+//! - Does not refresh a cached snapshot within `CacheTTL`.
+//! - A lock failure skips the cache read/write and recomputes uncached.
+//!
+//! Implementation detail: `OSStatisticsCache`, `CacheTTL` and
+//! `ComputeOSStatistics` are read only by `Fn`.
 
 use std::{
 	sync::{Mutex, OnceLock},
@@ -18,11 +27,16 @@ use std::{
 
 use serde_json::{Value, json};
 
+/// Cached `(computed at, value)` pair guarded by a mutex.
 static OSStatisticsCache:OnceLock<Mutex<Option<(Instant, Value)>>> =
 	OnceLock::new();
 
+/// How long a cached statistics snapshot stays valid.
 const CacheTTL:Duration = Duration::from_secs(10);
 
+/// Returns cached OS statistics, recomputing after `CacheTTL` elapses.
+///
+/// Always returns `Ok`; a poisoned mutex is ignored.
 pub async fn Fn() -> Result<Value, String> {
 	let Cache = OSStatisticsCache.get_or_init(|| Mutex::new(None));
 
@@ -55,6 +69,7 @@ pub async fn Fn() -> Result<Value, String> {
 	Ok(Result)
 }
 
+/// Computes total/free memory and load averages from `sysinfo`.
 fn ComputeOSStatistics() -> Value {
 	use sysinfo::System;
 

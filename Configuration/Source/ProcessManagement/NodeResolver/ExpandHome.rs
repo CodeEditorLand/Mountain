@@ -1,17 +1,20 @@
-//! # Mountain::ProcessManagement::NodeResolver::ExpandHome
+//! # Mountain::ProcessManagement::NodeResolver::ExpandHome: home-directory expansion
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Expands a leading `~/` against `$HOME`; the input is returned unchanged
-//! when `HOME` is unset or the path does not start with `~/`.
+//! - `Fn(<Raw>) -> PathBuf`: replaces a leading `~/` with `$HOME` and joins
+//!   the remainder; returns `PathBuf::from(Raw)` unchanged otherwise.
+//! - Refuses expansion when `Raw` lacks the `~/` prefix or `HOME` is unset
+//!   (mechanism: `match` on `strip_prefix` and `env::var`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure path transformation.
+//! - Does not expand `~` alone or `~user` prefixes.
+//! - Does not normalize the result or verify that the path exists.
 
 use std::path::PathBuf;
 
-/// Public entry point for this module.
+/// Expands a leading `~/` against `$HOME`, returning `Raw` unchanged otherwise.
 pub fn Fn(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {

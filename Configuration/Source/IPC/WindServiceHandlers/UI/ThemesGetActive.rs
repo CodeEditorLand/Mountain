@@ -1,15 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::ThemesGetActive
+//! # Mountain::IPC::WindServiceHandlers::UI::ThemesGetActive: report the active color theme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `themes:getColorTheme`: reads `workbench.colorTheme` (default
-//! `"Default Dark Modern"`), classifies it as `dark` (2), `light` (1),
-//! `highContrast` (3) or `highContrastLight` (4) and returns
-//! `{id, label, kind, type, semanticHighlighting: false}`.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: handles wire method
+//!   `themes:getColorTheme`; reads `workbench.colorTheme`, classifies the id
+//!   and returns `{ id, label, kind, type, semanticHighlighting: false }` with
+//!   `label` equal to `id`.
+//! - `MUST` fall back to `"Default Dark Modern"` when the configured value is
+//!   not a string (mechanism: `as_str().unwrap_or(...)`).
+//! - `MUST` classify the id case-insensitively: `high contrast light` ->
+//!   `highContrastLight` (4), `high contrast` -> `highContrast` (3), `light` ->
+//!   `light` (1), otherwise `dark` (2) (mechanism: ordered `if` chain on
+//!   `to_lowercase()`).
+//! - Refuses a configuration lookup failure by returning `"themes:getActive
+//!   failed: <error>"` (mechanism: `M!`/`Context` and `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Configuration lookup failures: `"themes:getActive failed: …"`.
+//! - Classification is a substring heuristic over the id; it does not read
+//!   theme metadata from installed extensions.
+//! - `semanticHighlighting` is always `false`.
 
 use std::sync::Arc;
 
@@ -18,6 +28,12 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the active color theme's id, kind and numeric type.
+///
+/// # Errors
+///
+/// Returns `themes:getActive failed: <error>` when the configuration lookup
+/// fails.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	use Common::Configuration::{DTO::Overrides::Struct, Provider::Trait as _};
 

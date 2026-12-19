@@ -1,14 +1,16 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsClear
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsClear: clear decorations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `decorations:clear`: clears decorations for the URI in
-//! argument 0.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: clears the
+//!   decoration for the URI string in `Arguments[0]` and returns `null`.
+//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not
+//!   a string (mechanism: `Result` via `ok_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: returns the error `"decorations:clear
-//!   requires uri"`.
+//! - Does not report whether a decoration existed.
+//! - Does not notify a provider; it only updates the in-memory map.
 
 use std::sync::Arc;
 
@@ -16,6 +18,11 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Clears the decoration for the URI in the first argument.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

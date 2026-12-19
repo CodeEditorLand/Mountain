@@ -1,16 +1,32 @@
-//! # Mountain::IPC::WindServiceHandlers::Sky
+//! # Mountain::IPC::WindServiceHandlers::Sky: boot-time event replay
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `sky:replay-events` (`#[Rail::gated]`): after SkyBridge
-//! installs its listeners, replays the Mountain state that was emitted before
-//! boot finished — tree views, SCM providers/groups/resources, extension
-//! commands, active terminals (with buffered stdout), output channels (last
-//! 200 lines each), diagnostics per owner and status bar entries.
+//! - `Fn(AppHandle, Arc<ApplicationRunTime>) -> Result<Value, String>`:
+//!   replays retained state as `sky://*` Tauri events and returns per-category
+//!   counts as JSON.
+//! - `MUST` replay tree views, SCM providers/groups/resource updates,
+//!   extension commands, active terminals and buffered stdout, output
+//!   channels (last 200 lines each), diagnostics per owner and status bar
+//!   entries.
+//! - `MUST NOT` emit while holding a state map guard; payloads are collected
+//!   under the guard and emitted after it is released.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: empty collections are skipped; emit failures are ignored.
+//! - Ignores emit failures; most counts include only accepted emits, but
+//!   `terminalDataBytes` and `outputReplayBytes` count payload bytes
+//!   regardless of emit success.
+//! - Skips empty collections, empty output buffers and Native/Relay commands.
+//! - `Fn` is `#[Rail::gated]`; gating is enforced by the attribute, not this
+//!   file's body.
+//! - `OutputReplayMaxLines` caps replayed output at 200 lines per channel.
+//!
+//! Implementation detail: `ReplaySCMGroups`, `ReplayTerminals` and
+//! `OutputReplayMaxLines` are private to `Fn`; the helpers emit after releasing
+//! the map guard.
+//! Test harness: `mod Test` verifies both helpers do not hold a map guard
+//! across `emit`.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -30,6 +46,10 @@ use crate::{
 /// Output panel.
 const OutputReplayMaxLines:usize = 200;
 
+/// Replays retained Mountain state to the renderer and returns per-category
+/// counts as JSON.
+///
+/// Always returns `Ok`; emit failures are ignored and not reported as `Err`.
 #[Rail::gated]
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -88,9 +108,7 @@ pub async fn Fn(
 
 	// ── SCM providers ─────────────────────────────────────────────────────
 	// Pre-DTO-Identifier-field DTOs default `Identifier` to "" (serde
-	// default); fall back to "git" - the only SCM provider in production
-	// today is `vscode.git` and a stale state file with empty id is the
-	// realistic upgrade-path mismatch.
+	// default); fall back to "git" for that upgrade-path mismatch.
 	let SCMProviderPayloads:Vec<Value> = {
 		let mut Payloads:Vec<Value> = Vec::new();
 
@@ -584,6 +602,9 @@ where
 
 #[cfg(test)]
 mod Test {
+	//! Verifies that `ReplaySCMGroups` and `ReplayTerminals` release their
+	//! state-map guard before emitting; the suite refuses a replay that holds
+	//! the guard across `emit`.
 	use std::{collections::HashMap, sync::Arc, time::Duration};
 
 	use bbtree::BBTreeMap;

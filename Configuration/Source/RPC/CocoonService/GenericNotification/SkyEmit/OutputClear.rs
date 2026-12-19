@@ -1,21 +1,25 @@
 //! # SkyEmit::OutputClear: empty an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://output/clear` for the channel the extension named, so the
-//! renderer discards what it had shown.
+//! - `Fn(<Params>, <Environment>)`: clears the stored buffer for `channel`
+//!   (if present) and emits `sky://output/clear` to `main` with `{ channel }`.
+//! - `MUST` clear retained state before emitting (mechanism: sequential
+//!   `update` then `emit_to`).
+//! - A missing `channel` defaults to `""` and the event still fires
+//!   (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped clear: a missing channel id defaults to an empty string and the
-//!   event still fires, so the renderer is told the channel was cleared rather
-//!   than left showing stale text.
+//! - Does not create a channel entry when `channel` is absent.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Clear a stored output channel and tell the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 

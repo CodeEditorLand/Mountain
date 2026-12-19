@@ -1,45 +1,46 @@
-//! # Mountain::ProcessManagement::CocoonManagement::ConnectToCocoongRPC
+//! # Mountain::ProcessManagement::CocoonManagement::ConnectToCocoongRPC: Cocoon gRPC connect loop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dials Cocoon's gRPC server with exponential backoff (initial 50 ms doubling
-//! to a 2 s ceiling) under a hard total budget, polling
-//! `ChildProcess.try_wait()` before each sleep so a dead Node child abandons
-//! the loop immediately.
+//! - `Fn(SideCarIdentifier: &str, ChildProcess: &mut Child) -> Result<(),
+//!   Common::Enum>`: dials `127.0.0.1:<CocoonGRPCPort>` via
+//!   `Vine::Client::ConnectToSideCar` with exponential backoff from
+//!   `GRPCConnectInitialMilliseconds` (200 ms) to
+//!   `GRPCConnectMaxDelayMilliseconds` (2 s) within
+//!   `GRPCConnectBudgetMilliseconds` (30 s).
+//! - `MUST` abort retrying when `ChildProcess.try_wait()` reports exit.
+//! - Refuses a child that exited with `IPCError` naming the exit code
+//!   (mechanism: `try_wait` match + `Result`); refuses budget exhaustion with
+//!   `IPCError` naming address, attempts and elapsed ms (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Child exit: `IPCError` naming the exit code and likely causes; budget
-//!   exhausted: `IPCError` naming address, attempts and elapsed ms.
+//! - Does not kill a hung child that stays alive but never listens.
+//! - `try_wait` errors are logged and retrying continues.
+//! - Does not enforce a per-attempt timeout beyond the outer connect call and
+//!   the budget check after each failure.
 
 use std::time::Duration;
 
 use Common::Error::Common;
 use tokio::{process::Child, time::sleep};
 
+/// Connects to the Cocoon gRPC server with exponential backoff, aborting early
+/// when the child process exits.
+///
+/// # Errors
+///
+/// Returns `IPCError` when the child exits before connecting or when the retry
+/// budget is exhausted.
 pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 
 	ChildProcess:&mut Child,
 ) -> Result<(), Common::Enum> {
-	// Establish Vine connection to Cocoon with exponential-backoff
-	// retry + child-exit detection.
-	//
-	// Prior policy was 20 × 1000 ms fixed poll. Under healthy timing
-	// (Cocoon binds at 150-600 ms) that wasted ~400 ms of idle time
-	// every boot; under a genuinely dead Cocoon (import error, killed
-	// process, stale bundle) it burned 20 full seconds before giving
-	// up with a generic "is Cocoon running?" hint.
-	//
-	// New policy:
-	//   - Initial 50 ms sleep, doubled per attempt up to a 2 s ceiling.
-	//   - Hard 20 s total-budget (unchanged) so the overall failure ceiling
-	//     doesn't regress for pathological slow-boot hardware.
-	//   - Before each sleep, poll `ChildProcess.try_wait()`: if Node has
-	//     exited, abandon the loop immediately with the exit status embedded in
-	//     the error - no point retrying against a dead process, and the exit
-	//     code usually reveals the import failure (1 = unhandled exception, 13
-	//     = invalid module).
+	// Establish the Vine connection to Cocoon with exponential backoff and
+	// child-exit detection. Initial delay, ceiling and total budget come from
+	// the `CocoonManagement` constants; `try_wait` aborts early when Node
+	// exits so the real failure is reported instead of a generic refusal.
 	let gRPCAddress = format!("127.0.0.1:{}", super::CocoonGRPCPort);
 
 	dev_log!(
@@ -171,9 +172,8 @@ pub(crate) async fn Fn(
 
 				sleep(Duration::from_millis(CurrentDelayMs)).await;
 
-				// Exponential ramp with a 2 s ceiling. Doubling keeps
-				// the common case fast (4 attempts cover the first
-				// 750 ms) and the cold-boot case bounded.
+				// Exponential ramp up to the configured ceiling; doubling
+				// bounds the wait on cold boot.
 				CurrentDelayMs = (CurrentDelayMs * 2)
 					.min(super::GRPCConnectMaxDelayMilliseconds);
 			},

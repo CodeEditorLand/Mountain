@@ -1,16 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::EnterWorkSpace
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::EnterWorkSpace: enter a workspace file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workspaces:enterWorkspace`: extracts the path from `{path}` /
-//! `{_formatted}` / a string, reads the `.code-workspace` JSON, resolves
-//! relative folder paths against its directory, replaces the workspace folders
-//! and emits `sky://workspace/enter`.
+//! - `Fn(ApplicationHandle: AppHandle, RunTime: Arc<ApplicationRunTime>,
+//!   Arguments: Vec<Value>) -> Result<Value, String>`: extracts the workspace
+//!   path from `{path}`, `{_formatted}` or a string, reads the
+//!   `.code-workspace` JSON, resolves each `folders[].path` relative to the
+//!   file's directory, replaces the workspace folders, emits
+//!   `sky://workspace/enter` and returns `null`.
+//! - `MUST` resolve relative folder paths against the workspace file's parent
+//!   directory.
+//! - Refuses a missing path, read failure or JSON parse failure by logging and
+//!   returning `Ok(Value::Null)` (mechanism: `match`); skips folder entries
+//!   without a text `path` or whose resolved path is not a valid `file://`
+//!   URL (mechanism: `filter_map`/`ok()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No path, read or parse failures: logged and `null` returned; unparseable
-//!   folder entries are skipped.
+//! - Does not surface read or parse failures to the caller; it returns `null`
+//!   in every case.
+//! - Does not validate that resolved folder paths exist.
+//! - An emit failure is logged and not returned.
 
 use std::sync::Arc;
 
@@ -26,6 +36,13 @@ use crate::{
 	dev_log,
 };
 
+/// Loads a `.code-workspace` file, replaces the workspace folders and emits
+/// `sky://workspace/enter`; returns `null`.
+///
+/// # Errors
+///
+/// This function always returns `Ok`; path, read and parse failures are logged
+/// and reported as `null`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

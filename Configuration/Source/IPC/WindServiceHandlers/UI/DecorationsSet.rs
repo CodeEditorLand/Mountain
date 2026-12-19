@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsSet
+//! # Mountain::IPC::WindServiceHandlers::UI::DecorationsSet: store one decoration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `decorations:set`: sets the decoration for the URI in argument
-//! 0 from argument 1.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: stores the value
+//!   in `Arguments[1]` as the decoration for the URI string in `Arguments[0]`
+//!   and returns `null`.
+//! - Refuses a missing or non-string URI when `Arguments[0]` is absent or not
+//!   a string (mechanism: `Result` via `ok_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: returns the error `"decorations:set requires
-//!   uri"`.
+//! - Does not validate the decoration value; a missing `Arguments[1]` stores
+//!   JSON `null`.
+//! - Does not notify the renderer or a provider.
 
 use std::sync::Arc;
 
@@ -19,6 +23,11 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Stores the decoration for the URI in the first argument.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

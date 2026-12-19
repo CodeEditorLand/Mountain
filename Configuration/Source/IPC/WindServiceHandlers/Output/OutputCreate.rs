@@ -1,22 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputCreate
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputCreate: create an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `output:create`: creates a named output channel (default
-//! `"Output"`), returns `{ channelName }` and emits `sky://output/create` so
-//! Sky's `InstallEditorAndOutput.ts` registers the channel in its
-//! `OutputChannels` map and the Output panel drop-down.
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads the channel
+//!   name from slot 0 (default `"Output"`), emits `sky://output/create` with
+//!   `{ id, name }` when the `main` window exists, and returns
+//!   `{ channelName }`.
+//! - Refuses `Fn` ... `ApplicationHandle` ... when no `main` window exists:
+//!   no event is emitted and `{ channelName }` is still returned (mechanism:
+//!   `match` on `get_webview_window("main")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window: no event is emitted; the handle is still
-//!   returned.
+//! - Ignores the window `emit` result; delivery is not guaranteed.
+//! - Does not validate or deduplicate the channel name.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::dev_log;
 
+/// Creates an output channel from slot 0 (default `"Output"`), emits
+/// `sky://output/create` when the `main` window exists, and returns
+/// `{ channelName }`.
+///
+/// Always returns `Ok`; emit failures are ignored.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

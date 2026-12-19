@@ -1,14 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingLookup
+//! # Mountain::IPC::WindServiceHandlers::UI::KeybindingLookup: look up one dynamic keybinding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `keybinding:lookup`: returns the binding for the command id in
-//! argument 0.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `keybinding:lookup`; returns the stored key expression string for the
+//!   command id in argument 0, or `null` when none is registered.
+//! - Refuses a missing or non-string command id by returning
+//!   `"keybinding:lookup requires commandId"` (mechanism: `Option`/`ok_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string command id: returns the error `"keybinding:lookup
-//!   requires commandId"`; no binding yields `null`.
+//! - Reads only dynamic entries; extension and user keybindings are not
+//!   consulted.
+//! - When several entries share a command id, returns the first matching
+//!   entry's key expression (mechanism: `KeybindingState::LookupKeybinding`).
+//! - Always returns `Ok` for a valid command id, even when nothing is bound
+//!   (`null`).
 
 use std::sync::Arc;
 
@@ -16,6 +23,12 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the key expression stored for a command id, or `null`.
+///
+/// # Errors
+///
+/// Returns `keybinding:lookup requires commandId` when argument 0 is missing
+/// or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

@@ -1,20 +1,25 @@
 //! # SkyEmit::OutputShow: reveal an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://output/show`, asking the renderer to bring the named channel to
-//! the front.
+//! - `Fn(<Params>, <Environment>)`: marks the stored `channel` visible and
+//!   emits `sky://output/show` to `main` with `{ channel }`.
+//! - `MUST` set visibility before emitting (mechanism: sequential `update`
+//!   then `emit_to`).
+//! - A missing `channel` defaults to `""` and the event still fires
+//!   (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped reveal: a missing id defaults to an empty string and the event
-//!   still fires, so the request reaches the renderer and it decides.
+//! - Does not create a channel entry when `channel` is absent.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Mark an output channel visible and ask the renderer to show it.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 

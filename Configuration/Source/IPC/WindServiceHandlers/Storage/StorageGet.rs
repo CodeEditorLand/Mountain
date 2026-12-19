@@ -1,15 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGet
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageGet: storage:get
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `storage:get`: reads one value from workspace-scoped storage
-//! (`false`); short-circuits to `null` when the workspace memento store is
-//! empty (boot perf) and returns `null` for missing keys.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads the string
+//!   key `Arguments[0]` from workspace storage (`false`) and returns the
+//!   stored value, or `null` when the key is missing.
+//! - `MUST` return `null` without querying the provider while
+//!   `MementoWorkSpaceStorage` is empty.
+//! - Refuses a missing or non-string key when `Arguments[0]` is absent or not
+//!   a string (mechanism: `Result` via `ok_or`).
+//! - Refuses provider failures when `GetStorageValue` returns `Err`
+//!   (mechanism: `Result` via `Context("Failed to get storage item")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing/non-string key: error strings; provider failures: `"Failed to get
-//!   storage item: …"`.
+//! - Does not distinguish a missing key from a stored JSON `null`.
+//! - Does not check scopes other than workspace.
 
 use std::sync::Arc;
 
@@ -22,6 +28,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reads the workspace-scoped value for `Arguments[0]`.
+///
+/// # Errors
+///
+/// Returns `Err` when the key is missing or not a string, or when the
+/// provider fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -33,12 +45,12 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("Storage key must be a string".to_string())?;
 
-	// PERF-16: Boot short-circuit. On first boot VS Code queries storage
-	// multiple times synchronously before any data has been written.
-	// When the store is empty, every `GetStorageValue` call goes through
-	// the full trait dispatch even though the key cannot exist yet.
-	// Check the in-memory cache directly; if no entries are present for
-	// the workspace scope, return Null immediately.
+	// Boot short-circuit. On first boot VS Code queries storage multiple
+	// times synchronously before any data has been written. When the store is
+	// empty, every `GetStorageValue` call goes through the full trait dispatch
+	// even though the key cannot exist yet. Check the in-memory cache directly;
+	// if no entries are present for the workspace scope, return Null
+	// immediately.
 	if RunTime
 		.Environment
 		.ApplicationState

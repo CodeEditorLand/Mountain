@@ -1,11 +1,13 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get
+//! # Mountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Get: read root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the cached static application root path.
+//! - `Fn() -> Option<String>`: returns a clone of the cached static
+//!   application root, or `None` until `Set::Fn` has run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: returns `None` until `Set` has been called.
+//! - Does not compute a default path; an unset slot stays `None`.
 
+/// Returns the cached static application root, or `None` when unset.
 pub fn Fn() -> Option<String> { super::Root.get().cloned() }

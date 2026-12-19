@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Notification
+//! # Mountain::IPC::WindServiceHandlers::Notification: notification command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Notification command router: dispatches `notification:show`,
-//! `:showProgress`, `:updateProgress` and `:endProgress` via
-//! `Connective::Routes!` on the `"notification"` log channel.
+//! - `route(AppHandle, &str, Vec<Value>) -> Option<Result<Value, String>>`:
+//!   dispatches `notification:show`, `:showProgress`, `:updateProgress` and
+//!   `:endProgress` via `Connective::Routes!` on the `"notification"` log
+//!   channel.
+//! - Refuses any other command by returning `None` (mechanism: `Fallback:
+//!   None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - Does not implement notification handlers itself; it delegates to the UI
+//!   atoms and returns their `Result`.
 
 use serde_json::Value;
 
@@ -22,7 +26,8 @@ use crate::{
 	dev_log,
 };
 
-/// Routes notification commands.
+/// Routes a notification command and returns `Some` with the handler result,
+/// or `None` when the command is not one of the four notification methods.
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 

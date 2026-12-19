@@ -1,14 +1,21 @@
-//! # Mountain::RPC::CocoonService::Command::ExecuteContributedCommand
+//! # Mountain::RPC::CocoonService::Command::ExecuteContributedCommand: command execution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Looks up a contributed command and executes it: marshals the first protobuf
-//! `argument` oneof (string/int/bool/JSON bytes) into `serde_json::Value`,
-//! returns the result as bytes, or an `RpcError` with code `-32000` on failure.
+//! - `Fn(<Service>, <Request>) -> Result<Response<ExecuteCommandResponse>, Status>`:
+//!   converts the first protobuf argument (string, int, bool or JSON bytes) to
+//!   `serde_json::Value`, executes `Request.command_id` via
+//!   `Environment.ExecuteCommand`, and returns the JSON-encoded result or an
+//!   `RpcError { code: -32000 }`.
+//! - `MUST` encode execution errors in the response rather than returning a
+//!   gRPC `Status`.
+//! - `MUST NOT` pass more than the first argument to the executor.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at gRPC level: execution errors are encoded in the response.
+//! - Ignores arguments after the first.
+//! - Does not validate that the command exists; `Environment.ExecuteCommand`
+//!   owns resolution and its error becomes the `RpcError` message.
 use Common::Command::{Executor, Executor::Trait as _};
 use serde_json::json;
 use tonic::{Response, Status};
@@ -22,6 +29,9 @@ use Vine::Generated::{
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Executes a contributed command with its first argument decoded to JSON.
+///
+/// Returns `Ok` on every path; failures are encoded in the response.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,20 +1,26 @@
 //! # SkyEmit::OutputDispose: retire an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://output/dispose` for the channel being closed, so the renderer
-//! removes it from the panel list.
+//! - `Fn(<Params>, <Environment>)`: removes `channel` from
+//!   `Feature.OutputChannels`, then emits `sky://output/dispose` to `main`
+//!   with `{ channel }`.
+//! - `MUST` remove retained state before emitting (mechanism: sequential
+//!   `Remove` then `emit_to`).
+//! - A missing `channel` defaults to `""` and the event still fires
+//!   (mechanism: `Or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped disposal: a missing id defaults to an empty string and the event
-//!   still fires, so a closed channel never lingers in the renderer.
+//! - Does not remove anything when the channel is absent.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Remove an output channel and tell the renderer it was disposed.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 

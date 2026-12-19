@@ -1,20 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation: history and URI labels
+//! # Mountain::IPC::WindServiceHandlers::Navigation: history and URI label handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two related responsibilities sharing the dispatcher family: `History*`
-//! (back/forward chain over editor URIs in
-//! `ApplicationState.Feature.NavigationHistory` driving the back/forward
-//! buttons and Cmd+Alt+- jump list) and `Label*` (URI → human-readable label
-//! for tabs, breadcrumbs and quick-open). It declares `HistoryCanGoBack`,
-//! `HistoryCanGoForward`, `HistoryClear`, `HistoryGetStack`, `HistoryGoBack`,
-//! `HistoryGoForward`, `HistoryPush`, `LabelGetBase`, `LabelGetURI` and
-//! `LabelGetWorkSpace`.
+//! - Declares the navigation-history handlers `HistoryCanGoBack`,
+//!   `HistoryCanGoForward`, `HistoryClear`, `HistoryGetStack`,
+//!   `HistoryGoBack`, `HistoryGoForward` and `HistoryPush`.
+//! - Declares the URI-label handlers `LabelGetBase`, `LabelGetURI` and
+//!   `LabelGetWorkSpace`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
+//! - Nothing at this level: declaration file; each child owns its handler.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

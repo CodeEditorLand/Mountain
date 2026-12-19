@@ -1,13 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGoForward
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGoForward: move forward in history
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pops the next URI off the forward-stack and returns it; mirrors
-//! `HistoryGoBack`.
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: moves the
+//!   history cursor forward one entry and returns the URI now active as a
+//!   JSON string.
+//! - Refuses a step at the end or on an empty stack: returns `null`
+//!   (mechanism: `Option` mapped to `Value::Null`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: empty stack returns `null`.
+//! - Never returns `Err`; does not pop entries and does not return the URI
+//!   that was left.
 
 use std::sync::Arc;
 
@@ -15,6 +19,10 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Moves the history cursor forward one entry and returns the URI now active,
+/// or JSON `null` at the end or on an empty stack.
+///
+/// Always returns `Ok`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let URI = RunTime
 		.Environment

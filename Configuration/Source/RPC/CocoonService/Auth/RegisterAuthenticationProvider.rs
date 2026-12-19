@@ -1,15 +1,20 @@
-//! # Mountain::RPC::CocoonService::Auth::RegisterAuthenticationProvider
+//! # Mountain::RPC::CocoonService::Auth::RegisterAuthenticationProvider: provider registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers an authentication provider in `ApplicationState` (hash of the
-//! provider id as handle, selector `{provider: id}`, label and
-//! `supportsMultipleAccounts` options) so later `GetAuthenticationSession`
-//! calls can resolve the handle.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: computes a
+//!   handle from `Request.id`, registers an `Authentication` provider with
+//!   selector `[{"provider": id}]` and options `{label,
+//!   supportsMultipleAccounts}`, and replies `Empty`.
+//! - `MUST` store `SideCarIdentifier` as `"cocoon-main"` so session lookups
+//!   route to the Cocoon sidecar.
+//! - Refuses nothing: always returns `Ok(Empty)` (mechanism: no error path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: always replies `Empty`.
+//! - Does not validate `Request.id`; an empty id hashes to handle 0 and is
+//!   still registered.
+//! - Does not deduplicate providers.
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::LanguageFeature::DTO::ProviderType;
@@ -21,6 +26,8 @@ use crate::{
 	dev_log,
 };
 
+/// Registers an authentication provider in `ApplicationState` and replies
+/// `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

@@ -1,15 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalCreate
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalCreate: spawn a PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `terminal:create`: spawns a new PTY through
-//! `Terminal::Provider::Trait::CreateTerminal`; `Options` carries shell path,
-//! args, cwd, env and name, and the provider-assigned terminal id (`u64`) is
-//! returned for subsequent send/show/dispose calls.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: spawns a terminal
+//!   through `RunTime.Environment.CreateTerminal` with the options in
+//!   `Arguments[0]` and returns the provider response.
+//! - Refuses spawn failures when `CreateTerminal` returns `Err` (mechanism:
+//!   `Result` via `Context("terminal:create failed")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Spawn failures: returned as `"terminal:create failed: …"`.
+//! - Does not validate the option object.
+//! - Does not strip the response to a bare id; `LocalPTYCreateProcess` does.
 
 use std::sync::Arc;
 
@@ -21,6 +23,12 @@ use crate::{
 	RunTime::ApplicationRunTime::ApplicationRunTime,
 };
 
+/// Spawns a new terminal from the first argument and returns the provider
+/// response.
+///
+/// # Errors
+///
+/// Returns `Err` when the provider fails to create the terminal.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

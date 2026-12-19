@@ -1,14 +1,19 @@
 //! # SkyEmit::OutputAppend: add text to an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Records the text against its channel, then emits it through the per-channel
-//! coalescer so a burst of appends becomes one renderer event.
+//! - `Fn(<Params>, <Environment>)`: records non-empty `channel`/`value` text
+//!   in `Feature.OutputChannels`, then offers it to the per-channel coalescer.
+//! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
+//!   when the coalescer returns `false` (mechanism: `match`).
+//! - `MUST` record before coalescing so retained state exists even when the
+//!   renderer is behind.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unrecorded append: `RecordAppend` runs before the coalescing, so the
-//!   channel keeps its full text even when the renderer is behind.
+//! - Retained text is capped by `OutputChannelStateDTO::Append` (10,000,000
+//!   bytes); an append error is ignored.
+//! - Empty `channel` or `value` is not recorded; the event is still emitted.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
@@ -18,6 +23,7 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 };
 
+/// Append text to an output channel, coalescing renderer events per channel.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
@@ -25,10 +31,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	RecordAppend(Environment, &Channel, &Text);
 
-	// Coalesce per-channel: the Vine-side buffer flushes one
-	// `sky://output/append` carrying the joined text (`{channel, value}`,
-	// which Sky's handler reads alongside `text`) instead of one
-	// WKWebView IPC event per appended line.
+	// Coalesce per channel: `true` means the Vine-side buffer will flush one
+	// `sky://output/append` carrying `{channel, value}`; `false` emits
+	// `{channel, text}` inline below.
 	match crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 		&Environment.ApplicationHandle,
 		Channel.clone(),

@@ -1,15 +1,19 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SendInitializationHandshake
+//! # Mountain::ProcessManagement::CocoonManagement::SendInitializationHandshake: extension host handshake
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends the `InitializeExtensionHost` payload to a freshly connected Cocoon
-//! after a 200 ms settle delay (gRPC handler registration race) and validates
-//! the `"initialized"` handshake response.
+//! - `Fn(SideCarIdentifier: &str, Environment: &Arc<MountainEnvironment>) ->
+//!   Result<(), Common::Enum>`: waits 200 ms, constructs the
+//!   `IExtensionHostInitData` payload, sends `InitializeExtensionHost` with
+//!   `HandshakeTimeoutMilliseconds` (60 s) and validates that the response is
+//!   `"initialized"`.
+//! - Refuses payload construction, send, unexpected response or no response
+//!   with `IPCError` naming the failure (mechanism: `Result`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Construction/send failures, an unexpected response string or no response:
-//!   `Common::Enum::IPCError` with a descriptive message.
+//! - Does not retry a failed handshake.
+//! - Does not verify extension-host health after the response.
 
 use std::{sync::Arc, time::Duration};
 
@@ -22,6 +26,13 @@ use crate::{
 	dev_log,
 };
 
+/// Sends the extension-host initialization payload and validates the
+/// handshake response.
+///
+/// # Errors
+///
+/// Returns `IPCError` when the payload cannot be constructed, the request
+/// fails, or the response is missing or not `"initialized"`.
 pub(crate) async fn Fn(
 	SideCarIdentifier:&str,
 

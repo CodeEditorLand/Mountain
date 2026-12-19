@@ -1,11 +1,14 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Set
+//! # Mountain::IPC::WindServiceHandlers::Utilities::ApplicationRoot::Set: write root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sets the static application root path once, at startup.
+//! - `Fn(Path: String)`: stores `Path` in `super::Root` once.
+//! - `MUST` keep the first write: a later call is ignored (mechanism:
+//!   `OnceLock::set`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second write: the one-time slot ignores it.
+//! - Returns nothing; the caller cannot tell whether the write won.
 
+/// Stores the static application root once; a later call is ignored.
 pub fn Fn(Path:String) { let _ = super::Root.set(Path); }

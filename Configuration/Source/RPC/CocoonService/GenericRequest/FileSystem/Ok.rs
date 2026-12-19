@@ -1,20 +1,24 @@
-//! # FileSystem::Ok: a successful generic response
+//! # GenericRequest::FileSystem::Ok: a successful generic response
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serialises a value into a `GenericResponse` with no error, for any handler
-//! that succeeded.
+//! - `Fn(<RequestID>, <Value>) -> Response<GenericResponse>`: serialises
+//!   `Value` to JSON bytes and returns a response with `error: None` and
+//!   `request_identifier` set to `RequestID`.
+//! - `MUST` return `error: None` and the caller's `request_identifier`
+//!   (mechanism: struct literal).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A failed serialisation surfacing as an error frame: an unserialisable
-//!   value yields an empty body, so the caller sees a success with no payload
-//!   rather than a spurious RPC error.
+//! - A value that cannot be serialised yields an empty `result` with no error
+//!   (mechanism: `Default` on `serde_json::to_vec`).
+//! - Crate-internal builder; callers share the wire shape by calling it.
 
 use serde_json::Value;
 use tonic::Response;
 use Vine::Generated::GenericResponse;
 
+/// Build a success `GenericResponse` from a serialisable value.
 pub(crate) fn Fn(
 	RequestID:u64,
 

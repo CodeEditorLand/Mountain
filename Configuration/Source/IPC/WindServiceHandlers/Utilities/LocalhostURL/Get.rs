@@ -1,11 +1,13 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::LocalhostURL::Get
+//! # Mountain::IPC::WindServiceHandlers::Utilities::LocalhostURL::Get: read URL
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the cached localhost plugin base URL.
+//! - `Fn() -> Option<String>`: returns a clone of the cached localhost plugin
+//!   base URL, or `None` until `Set::Fn` has run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: returns `None` until `Set` has been called.
+//! - Does not compute a default URL; an unset slot stays `None`.
 
+/// Returns the cached localhost plugin base URL, or `None` when unset.
 pub fn Fn() -> Option<String> { super::URL.get().cloned() }

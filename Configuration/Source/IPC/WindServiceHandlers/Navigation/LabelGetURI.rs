@@ -1,14 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetURI
+//! # Mountain::IPC::WindServiceHandlers::Navigation::LabelGetURI: URI display label
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `label:getUri`: resolves a display label for a URI by stripping
-//! `file://`; with `Relative = true` it also trims the first workspace-folder
-//! prefix so the user sees `Source/main.rs`.
+//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
+//!   returns the URI from slot 0 with `file://` stripped; when slot 1 is
+//!   `true`, also trims the first workspace-folder prefix and leading `/`.
+//! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
+//!   `Err("label:getUri requires uri")` (mechanism: `Option::ok_or` on
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: `"label:getUri requires uri"`.
+//! - Trims by string prefix, not path component; considers only the first
+//!   workspace folder; a non-boolean slot 1 is treated as `false`.
 
 use std::sync::Arc;
 
@@ -16,6 +20,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the display label for the URI in slot 0, optionally trimmed to the
+/// first workspace folder.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

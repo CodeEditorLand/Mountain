@@ -1,16 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::TreeView
+//! # Mountain::IPC::WindServiceHandlers::TreeView: tree child lookup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `tree:getChildren`: renderer-side child lookup — reads `viewId`
-//! and `treeItemHandle`, waits up to 5 s for the Cocoon gRPC connection
-//! (boot-race guard) then dispatches `$provideTreeChildren` with a 15 s
-//! timeout; non-conforming shapes and errors coerce to `{items: []}`.
+//! - `Fn(<ApplicationHandle>, <RunTime>, <Arguments>) -> Result<Value, String>`:
+//!   reads `viewId` and `treeItemHandle`, waits up to 5 s for the `cocoon-main`
+//!   connection, sends `$provideTreeChildren` with a 15 s timeout, and returns
+//!   the response.
+//! - `MUST` coerce non-object/non-array responses and send errors to
+//!   `{ "items": [] }`.
+//! - Refuses an empty `viewId` when no view id is present (mechanism:
+//!   `Result` via `Err`).
+//! - Refuses send errors by logging once per view and returning an empty item
+//!   list (mechanism: `match` + `DebugOnce`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty `viewId`: `"tree:getChildren requires viewId"`; failures are
-//!   debug-once logged per view.
+//! - Does not retry after the connection wait or request timeout.
+//! - Does not surface provider errors to the caller.
+//! - Does not use `ApplicationHandle` or `RunTime`.
 
 use std::sync::Arc;
 
@@ -19,6 +26,11 @@ use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Provides tree children for the requested view and item handle.
+///
+/// # Errors
+///
+/// Returns `Err` when the `viewId` argument is empty.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

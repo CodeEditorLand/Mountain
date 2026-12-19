@@ -1,19 +1,25 @@
-//! # Mountain::IPC::WindServiceHandlers::Workspaces::WorkSpacesRouter
+//! # Mountain::IPC::WindServiceHandlers::Workspaces::WorkSpacesRouter: workspaces command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Workspaces command router: `workspaces:{getFolders,getWorkspaceFolders,
-//! getWorkspace,addFolder,addWorkSpaceFolders,removeFolder,
-//! removeWorkSpaceFolders,getName,getRecentlyOpened,removeRecentlyOpened,
-//! addRecentlyOpened,clearRecentlyOpened,enterWorkspace,
-//! createUntitledWorkspace, deleteUntitledWorkspace,getWorkspaceIdentifier,
-//! getWorkSpaceName, getDirtyWorkspaces}`; recent lists dedupe by URI and cap
-//! at 50.
+//! - `route(ApplicationHandle: AppHandle, RunTime: Arc<ApplicationRunTime>,
+//!   command: &str, Arguments: Vec<Value>) -> Option<Result<Value, String>>`:
+//!   routes `workspaces:*` commands for folder lifecycle, recently-opened
+//!   bookkeeping, enter/create/delete, identifier, display name and dirty
+//!   workspaces; returns `Some` with the handler result.
+//! - `MUST` dedupe recent workspace and file entries by URI and cap each list
+//!   at 50.
+//! - Refuses any other command with `None` (mechanism: `Connective::Lookup!`
+//!   fallback); returns a `null` identifier when there is no first workspace
+//!   folder (mechanism: `match`); ignores empty recent URIs or entries
+//!   (mechanism: empty checks).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`; no workspace folders: identifier
-//!   `null`; empty recent entries: no-op.
+//! - Does not validate workspace folder paths.
+//! - `getWorkspaceIdentifier` derives the id from a `DefaultHasher` of the
+//!   first folder URI and always returns `configPath: null`.
+//! - Does not persist recent lists itself; `RecentlyOpened` owns storage.
 
 use std::sync::Arc;
 
@@ -45,8 +51,8 @@ use crate::{
 	dev_log,
 };
 
-/// Routes workspaces commands. Returns Some(result) for handled commands,
-/// None otherwise.
+/// Routes a `workspaces:*` command to its handler and returns `Some` with the
+/// handler result, or `None` when the command is not a workspace command.
 pub(crate) async fn route(
 	ApplicationHandle:tauri::AppHandle,
 

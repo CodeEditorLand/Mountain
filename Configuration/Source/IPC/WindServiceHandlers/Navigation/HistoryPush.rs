@@ -1,14 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryPush
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryPush: push a history URI
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pushes a URI onto the navigation history; called by Wind on every active
-//! editor change so the back/forward chain reflects the jump trail.
+//! - `Fn(Arc<ApplicationRunTime>, Vec<Value>) -> Result<Value, String>`:
+//!   reads slot 0 as a string, truncates the forward tail at `Index + 1`,
+//!   appends the URI as the active entry and returns `null`.
+//! - Refuses `Fn` ... `Arguments` ... when slot 0 is missing or not a string:
+//!   `Err("history:push requires uri")` (mechanism: `Option::ok_or` on
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-string URI: returns the error `"history:push requires
-//!   uri"`.
+//! - Does not deduplicate entries or cap the stack length.
 
 use std::sync::Arc;
 
@@ -16,6 +19,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Pushes the URI in slot 0 onto the navigation history and returns JSON
+/// `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

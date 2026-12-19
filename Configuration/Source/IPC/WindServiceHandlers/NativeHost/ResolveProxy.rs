@@ -1,17 +1,28 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ResolveProxy
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ResolveProxy: resolves a proxy PAC string
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:resolveProxy`: resolves proxy settings for a URL
-//! from `HTTPS_PROXY`/`HTTP_PROXY`/`ALL_PROXY` (either case) and returns a PAC
-//! string (`PROXY host` or `SOCKS host`) or `DIRECT`.
+//! - `Fn(Arguments) -> Result<Value, String>`: reads the URL from argument 0,
+//!   selects `HTTPS_PROXY`/`https_proxy` when it starts with `https` else
+//!   `HTTP_PROXY`/`http_proxy`, falls back to `ALL_PROXY`/`all_proxy`, and
+//!   returns `"PROXY <host>"`, `"SOCKS <host>"` or `"DIRECT"`.
+//! - `MUST` return `"DIRECT"` when no proxy variable is set or the value is
+//!   empty (mechanism: `match` arm `_ => Ok(json!("DIRECT"))`).
+//! - `MUST` strip the `socks5://`/`socks4://`/`socks://` or `http://`/`https://`
+//!   prefix before answering.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No proxy env var or an empty one: `DIRECT`.
+//! - Does not parse `no_proxy` or test connectivity.
+//! - Only checks whether the URL starts with `https`; other schemes use the
+//!   HTTP variables.
+//! - A missing or non-string argument yields `"DIRECT"`.
 
 use serde_json::{Value, json};
 
+/// Resolves the proxy for argument 0 from the process environment.
+///
+/// Always returns `Ok` with a PAC string or `"DIRECT"`.
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 

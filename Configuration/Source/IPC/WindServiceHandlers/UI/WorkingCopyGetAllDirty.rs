@@ -1,13 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyGetAllDirty
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkingCopyGetAllDirty: list dirty URIs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workingCopy:getAllDirty`: returns all dirty working copies
-//! from the run time's application state.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: handles wire method
+//!   `workingCopy:getAllDirty`; returns every dirty URI from the working-copy
+//!   feature state as a JSON array.
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure read of shared state.
+//! - Reads in-memory state only; order is unspecified (mechanism: `GetAllDirty`
+//!   iterates a set).
+//! - Does not inspect editors or files on disk.
 
 use std::sync::Arc;
 
@@ -15,6 +20,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns all URIs currently marked dirty.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Dirty =
 		RunTime.Environment.ApplicationState.Feature.WorkingCopy.GetAllDirty();

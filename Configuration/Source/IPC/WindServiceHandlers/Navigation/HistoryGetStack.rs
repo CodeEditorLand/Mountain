@@ -1,14 +1,15 @@
-//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGetStack
+//! # Mountain::IPC::WindServiceHandlers::Navigation::HistoryGetStack: history snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Snapshot of the entire navigation history as `Vec<String>`; used by the
-//! navigate-history quick-pick (Cmd+Alt+-) listing every recently-visited
-//! file inline.
+//! - `Fn(Arc<ApplicationRunTime>) -> Result<Value, String>`: returns every
+//!   URI in the navigation-history stack as a JSON array of strings, oldest
+//!   first.
+//! - `MUST NOT` mutate the navigation history.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure read of shared state.
+//! - Never returns `Err`; does not report the active cursor index.
 
 use std::sync::Arc;
 
@@ -16,6 +17,9 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns every history URI oldest first as a JSON array of strings.
+///
+/// Always returns `Ok`; the history is only read.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Stack = RunTime
 		.Environment

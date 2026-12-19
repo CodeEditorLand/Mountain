@@ -1,18 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::PositionWindow
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::PositionWindow: moves and resizes main window
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:positionWindow`: moves the main window to the
-//! physical rect `{x, y, width, height}` from argument 0 and resizes it when
-//! both dimensions are positive; used by multi-window restore logic.
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: reads `{x, y,
+//!   width, height}` from argument 0 (missing numbers default to `0`), moves
+//!   the `main` window to that physical position and resizes it only when both
+//!   `width` and `height` are positive; returns `null`.
+//! - `MUST` ignore a missing rect, a missing `main` window and
+//!   `set_position`/`set_size` failures, still returning `Ok(Value::Null)`
+//!   (mechanism: `match` arms and ignored `Result`s).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing rect or `main` window: ignored; returns `null`.
+//! - Does not validate that the rect fits any display.
+//! - Zero or negative dimensions leave the size unchanged.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
+/// Moves the main window to the argument-0 rect and resizes it when both
+/// dimensions are positive.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

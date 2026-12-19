@@ -1,20 +1,27 @@
-//! # Mountain::ProcessManagement::CocoonManagement::BuildCocoonEnvironment
+//! # Mountain::ProcessManagement::CocoonManagement::BuildCocoonEnvironment: Cocoon subprocess environment map
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the Cocoon subprocess environment map: VS Code pipe/verbose logging,
-//! `VSCODE_PARENT_PID`, `CocoonSessionId`, gRPC ports, optional WebSocket
-//! port/secret (only when `TierWebSocket` ≠ `Disabled`), `PATH`/`HOME`,
-//! `Product*`/`Tier*`/`Network*` prefixes, the `LandEnvironmentAllowList` and
-//! `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//! - `Fn() -> HashMap<String, String>`: builds the Cocoon child environment:
+//!   pipe/verbose logging, `VSCODE_PARENT_PID`, `CocoonSessionId`, gRPC ports,
+//!   optional `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
+//!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
+//!   variables, plus `NODE_ENV`/`TAURI_ENV_DEBUG`.
+//! - `MUST NOT` pass `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket`
+//!   is `Disabled` or the picked port is `0`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unset variables are simply omitted.
+//! - Unset environment variables are omitted rather than replaced with empty
+//!   values.
+//! - Does not guarantee `COCOON_WS_PORT` is non-zero when port picking fails.
 
 use std::collections::HashMap;
 
+/// Builds and returns the environment map passed to the Cocoon child process.
 pub(crate) fn Fn() -> HashMap<String, String> {
+	// Exact-name environment variables forwarded to Cocoon besides prefix
+	// matches.
 	const LandEnvironmentAllowList:&[&str] = &[
 		"Authorize",
 		"Beam",
@@ -85,14 +92,11 @@ pub(crate) fn Fn() -> HashMap<String, String> {
 	Environment
 		.insert("COCOON_GRPC_PORT".into(), super::CocoonGRPCPort.to_string());
 
-	// B7-S6: WebSocket transport config. Only pass port+secret to Cocoon
-	// when TierWebSocket is not Disabled - otherwise Cocoon starts the WS
-	// server unconditionally and Sky tries to connect, causing CSP errors.
-	// Runtime env wins for dev overrides; the compile-time value baked
-	// from `.env.Land` by build.rs is the fallback (same pattern as
-	// TierCommandEventBroadcast in mod.rs) - reading only the process env
-	// silently disabled WS for every launch that did not re-export
-	// TierWebSocket in the shell.
+	// WebSocket transport config. Only pass port and secret to Cocoon when
+	// TierWebSocket is not Disabled; otherwise Cocoon starts the WS server
+	// and Sky tries to connect, causing CSP errors. Runtime env wins for dev
+	// overrides; the compile-time value baked from `.env.Land` is the
+	// fallback.
 	let TierWS = std::env::var("TierWebSocket")
 		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
 

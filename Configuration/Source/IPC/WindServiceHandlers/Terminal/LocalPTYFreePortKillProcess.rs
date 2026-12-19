@@ -1,20 +1,27 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYFreePortKillProcess
+//! # Mountain::IPC::WindServiceHandlers::Terminal::LocalPTYFreePortKillProcess: kill port holder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localPty:freePortKillProcess`: kills whatever process holds the
-//! TCP port in argument 0 so a new terminal can bind it; on Unix uses
-//! `lsof -t -i :<port>` then `kill -9` each PID.
+//! - `Fn(<Arguments>) -> Result<Value, String>`: reads the port from
+//!   `Arguments[0]`, and on Unix kills every PID `lsof -t -i :<Port>` reports
+//!   with `kill -9`, returning `null`.
+//! - `MUST` treat port `0` as a no-op and return `null`.
+//! - Refuses a non-Unix target by compiling the kill block out (mechanism:
+//!   `#[cfg(unix)]`), returning `null`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Port `0` or non-Unix platforms: no-op returning `null`; command failures
-//!   are ignored.
+//! - Casts the argument to `u16`, so ports above 65535 wrap.
+//! - Ignores `lsof` and `kill` failures; never reports whether anything was
+//!   killed.
+//! - Never returns `Err`.
 
 use serde_json::{Value, json};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgU64;
 
+/// Kills processes holding the TCP port in `Arguments[0]` on Unix; returns
+/// `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Port = ArgU64(&Arguments, 0) as u16;
 

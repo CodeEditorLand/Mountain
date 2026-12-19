@@ -1,18 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Output::OutputClear
+//! # Mountain::IPC::WindServiceHandlers::Output::OutputClear: clear an output channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Clears an output channel: emits `sky://output/clear` with the channel name
-//! so Sky drops its scroll buffer.
+//! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel`
+//!   from slot 0 (default `""`), emits `sky://output/clear` with
+//!   `{ channel }` and returns `null`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: emission errors are ignored and `null` returned.
+//! - Ignores the `emit` result; delivery is not guaranteed.
+//! - Does not check that the channel exists.
 
 use Common::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
 
+/// Emits `sky://output/clear` with `{ channel }` from slot 0 and returns JSON
+/// `null`.
+///
+/// Always returns `Ok`; emit failures are ignored.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

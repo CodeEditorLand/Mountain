@@ -1,20 +1,23 @@
 //! # SkyEmit::WebviewPostMessage: post into a webview panel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits `sky://webview/message` carrying the panel id and the payload, so the
-//! renderer delivers it to the panel's page.
+//! - `Fn(<Params>, <Environment>)`: emits `sky://webview/message` to `main`
+//!   with `{ method, panelId, params }`.
+//! - `MUST` default missing `panelId` or `method` to `""` and missing `params`
+//!   to `null` (mechanism: `Or`/`Null`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A dropped message: the fields default and the event still fires, so the
-//!   renderer is told a message arrived even when the payload is empty.
+//! - Does not deliver the message to the panel itself.
+//! - Ignores the result of `emit_to`.
 
 use serde_json::{Value, json};
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Post a method call into a webview panel via `sky://webview/message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 

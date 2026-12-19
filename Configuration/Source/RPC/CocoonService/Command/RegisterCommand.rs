@@ -1,20 +1,24 @@
-//! # Mountain::RPC::CocoonService::Command::RegisterCommand
+//! # Mountain::RPC::CocoonService::Command::RegisterCommand: command registration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wires a Cocoon-contributed command into Mountain's
-//! `Command::Executor::Trait` as a proxied handler forwarding back to the
-//! sidecar.
+//! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: registers
+//!   `Request.command_id` for `Request.extension_id` with the Mountain command
+//!   executor and replies `Empty`.
+//! - Refuses a registration failure by logging a warning and still returning
+//!   `Empty` (mechanism: `match` on the `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Registration failures: logged as warnings; the response is still `Empty`.
+//! - Does not report failure to the caller; gRPC always sees `Ok(Empty)`.
+//! - Does not validate the command id or title.
 use Common::Command::{Executor, Executor::Trait as _};
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, RegisterCommandRequest};
 
 use crate::{RPC::CocoonService::CocoonServiceImpl, dev_log};
 
+/// Registers a Cocoon-contributed command and replies `Empty`.
 pub async fn Fn(
 	Service:&CocoonServiceImpl,
 

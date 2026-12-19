@@ -1,14 +1,19 @@
-//! # Mountain::ProcessManagement::NodeResolver::TryNvm
+//! # Mountain::ProcessManagement::NodeResolver::TryNvm: nvm Node probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! nvm lookup: `NVM_BIN` wins (inside an nvm-sourced shell), otherwise walks
-//! `$NVM_DIR/versions/node` and picks the lexicographically largest version
-//! (rough proxy for "latest installed"), returning `NodeSource::Nvm`.
+//! - `Fn() -> Option<ResolvedNode::Struct>`: tries `NVM_BIN/<node>`, then walks
+//!   `$NVM_DIR` (or `$HOME/.nvm`) `versions/node` and picks the
+//!   lexicographically largest `<version>/bin/<node>`, returning
+//!   `NodeSource::Nvm`.
+//! - Refuses missing `NVM_BIN`/`NVM_DIR`/`HOME` or no installed version by
+//!   returning `None` (mechanism: `Option`/`?` and `read_dir`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No `NVM_BIN`/`NVM_DIR` or no installed version: returns `None`.
+//! - Lexicographic path comparison is only a rough proxy for the latest
+//!   version, not semantic version ordering.
+//! - Does not read nvm's `default` alias.
 
 use std::path::PathBuf;
 
@@ -18,7 +23,7 @@ use crate::ProcessManagement::NodeResolver::{
 	ResolvedNode,
 };
 
-/// Public entry point for this module.
+/// Returns nvm's active Node binary or the lexicographically largest installed one.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
 	match std::env::var("NVM_BIN") {
 		Ok(NvmBin) => {

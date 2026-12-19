@@ -1,13 +1,17 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleGetPhase
+//! # Mountain::IPC::WindServiceHandlers::UI::LifecycleGetPhase: report the current lifecycle phase
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `lifecycle:getPhase`: returns the current lifecycle phase from
-//! the run time's application state.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: handles wire method
+//!   `lifecycle:getPhase`; returns the lifecycle feature state's current phase
+//!   as a JSON number (1 Starting, 2 Ready, 3 Restored, 4 Eventually).
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure read of shared state.
+//! - Reads in-memory state only; the phase starts at 1 on every process
+//!   start.
 
 use std::sync::Arc;
 
@@ -15,6 +19,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the current lifecycle phase number.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Phase =
 		RunTime.Environment.ApplicationState.Feature.Lifecycle.GetPhase();

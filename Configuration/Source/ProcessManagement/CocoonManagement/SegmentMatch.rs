@@ -1,14 +1,18 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SegmentMatch
+//! # Mountain::ProcessManagement::CocoonManagement::SegmentMatch: path segment matcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Segment-by-segment glob walk for `workspaceContains:` patterns, honouring
-//! `*` (one segment) and `**` (zero or more segments).
+//! - `Fn(Pattern: &[&str], Entry: &[&str]) -> bool`: recursively matches path
+//!   segments; `**` consumes zero or more segments, other segments delegate to
+//!   `SingleSegmentMatch`, and an empty pattern matches only an empty entry.
+//! - Refuses non-matching segments with `false` (mechanism: recursive `bool`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: pure recursive predicate.
+//! - Does not bound recursion; patterns and entries are expected to be short.
+//! - Does not implement wildcards beyond `*` within a single segment.
 
+/// Matches path segments against a `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&[&str], Entry:&[&str]) -> bool {
 	if Pattern.is_empty() {
 		return Entry.is_empty();

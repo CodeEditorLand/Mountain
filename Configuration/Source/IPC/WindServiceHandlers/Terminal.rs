@@ -1,23 +1,18 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal: terminal handlers
+//! # Mountain::IPC::WindServiceHandlers::Terminal: schema index for terminal handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Terminal handlers in two families: `Terminal*` operating on PTYs registered
-//! via `Terminal::Provider::Trait` (every method takes a provider-assigned
-//! `terminal_id`) and `LocalPTY*` read-only platform queries (profiles, default
-//! shell, environment, free-port kill, create, resize). It declares
-//! `AttachToProcess`, `DetachFromProcess`, `LocalPTYCreateProcess`,
-//! `LocalPTYFreePortKillProcess`, `LocalPTYResize`, `LocalPTYGetDefaultShell`,
-//! `LocalPTYGetEnvironment`, `LocalPTYGetProfiles`, `ReviveTerminalProcesses`,
-//! `SerializeTerminalState`, `TerminalCreate`, `TerminalDispose`,
-//! `TerminalHide`, `TerminalSendText`, `TerminalShow` and `TerminalRouter`.
+//! - Schema index: declares the `terminal:*` and `localPty:*` handler modules
+//!   listed below; holds no definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   handler.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; each child owns its handler.
+//! - `TerminalRouter` owns command dispatch; `PtyMisc` groups the remaining
+//!   `localPty` atoms.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod AttachToProcess;
 
@@ -35,7 +30,8 @@ pub mod LocalPTYGetEnvironment;
 
 pub mod LocalPTYGetProfiles;
 
-/// Remaining `localPty` atoms: cwd, clear buffer, signal, shutdown.
+/// Remaining `localPty` atoms: cwd, clear buffer, signal, shutdown and
+/// acknowledge.
 pub mod PtyMisc;
 
 pub mod ReviveTerminalProcesses;

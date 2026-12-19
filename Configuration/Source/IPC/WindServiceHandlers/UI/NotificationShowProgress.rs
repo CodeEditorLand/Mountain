@@ -1,15 +1,26 @@
-//! # UI::NotificationShowProgress: the `notification:showProgress` wire method
+//! # Mountain::IPC::WindServiceHandlers::UI::NotificationShowProgress: begin a notification progress item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Answers one renderer call by emitting a `sky://notification/progress-update`
-//! carrying a fresh progress id, the title and whether the caller can cancel
-//! it.
+//! - `Fn(<ApplicationHandle>, <Arguments>) -> Result<Value, String>`: handles
+//!   wire method `notification:showProgress`; mints a `progress-N` id with
+//!   `NewID`, emits Sky `NotificationProgressBegin`
+//!   (`sky://notification/progress-begin`) with `{ id, title, cancellable }`
+//!   and returns the id as a JSON string.
+//! - `MUST` take the title from argument 0 and `cancellable` from argument 1
+//!   (default `false`) (mechanism: `ArgString`/`ArgBool`).
+//! - `MUST` mint an id that does not repeat within the process (mechanism:
+//!   `NewID` shared `AtomicU64` sequence).
+//! - `MUST` return the minted id even when the emit fails (mechanism: emit
+//!   result discarded with `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A reused id: `NewID` draws from a monotonic counter, so two progress
-//!   reports never collide and the renderer can retire them independently.
+//! - Does not emit a location field; the progress item is identified only by
+//!   id and title.
+//! - A missing or non-string title becomes the empty string.
+//! - The numeric suffix is shared with every other `NewID` caller, so it is
+//!   unique but not contiguous per prefix.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
@@ -20,6 +31,11 @@ use crate::IPC::WindServiceHandlers::Utilities::{
 	NewID,
 };
 
+/// Emits a progress-begin notification event and returns the minted id.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

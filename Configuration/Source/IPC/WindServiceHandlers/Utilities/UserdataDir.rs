@@ -1,26 +1,31 @@
-//! # Utilities::UserdataDir: the userdata base directory
+//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir: userdata base
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The canonical userdata base directory (Tauri `app_data_dir`) and the
-//! first-access scaffolding around it. The state lives here; `Get`, `Set` and
-//! `Ensure` are the operations over it.
+//! - `Base` holds the `OnceLock<String>` userdata base; `Get` reads it with a
+//!   platform fallback, `Set` writes it once, and `Initialized` holds the
+//!   `AtomicBool` flag that `Ensure` swaps to run the first-access scaffolding
+//!   once.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A re-resolved path per call: the base is cached once.
-//! - A second scaffold: the initialised flag is checked before anything is
-//!   created.
+//! - Nothing at this level: declaration file; the children own the state and
+//!   its operations.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// The cached userdata base directory slot.
 pub mod Base;
 
+/// Creates the userdata directories and default files once.
 pub mod Ensure;
 
+/// Returns the userdata base directory.
 pub mod Get;
 
+/// The first-access scaffolding flag.
 pub mod Initialized;
 
+/// Sets the userdata base directory once.
 pub mod Set;

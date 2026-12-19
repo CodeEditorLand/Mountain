@@ -1,19 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleDevTools
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ToggleDevTools: toggles main devtools
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:toggleDevTools`: opens the inspector if closed,
-//! closes it if open (Help → Toggle Developer Tools).
+//! - `Fn(ApplicationHandle, _Arguments) -> Result<Value, String>`: logs the
+//!   call, closes the `main` window devtools when open and opens them
+//!   otherwise, returning `null`.
+//! - `MUST` ignore a missing `main` window and still return `Ok(Value::Null)`
+//!   (mechanism: `match` with an empty `None` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window: ignored; returns `null`.
+//! - Requires the Tauri `devtools` feature to have an effect.
+//! - Does not report whether the inspector was open or the toggle succeeded.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Toggles the devtools for the `main` window.
+///
+/// Always returns `Ok(Value::Null)`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 

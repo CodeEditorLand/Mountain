@@ -1,16 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::SerializeTerminalState
+//! # Mountain::IPC::WindServiceHandlers::Terminal::SerializeTerminalState: snapshot active terminals
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Serialises all active terminals to the `ISerializedTerminalState[]` shape VS
-//! Code's `ILocalPtyService.serializeTerminalProcesses` requires before a
-//! window reload: `id`, `shellLaunchConfig`, `processDetails`,
-//! `orphanQuestionReply: false`, empty `replayEvent` and `timestamp`; runtime
-//! handles are skipped.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: returns one
+//!   `ISerializedTerminalState` object per active terminal with `id`,
+//!   `shellLaunchConfig`, `processDetails`, `orphanQuestionReply: false`,
+//!   empty `replayEvent` and a shared `timestamp`.
+//! - `MUST` return an empty array when no terminals are active.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: no active terminals yields an empty array.
+//! - Does not include terminal buffer contents; replay is handled separately.
+//! - Ignores the result of the active-terminal scan.
+//! - Uses one timestamp for every entry in the snapshot.
+//! - Never returns `Err`.
 
 use std::sync::Arc;
 
@@ -18,6 +21,7 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Serializes all active terminals into `ISerializedTerminalState` objects.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let NowMs = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)

@@ -1,16 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::Router
+//! # Mountain::IPC::WindServiceHandlers::Storage::Router: storage command router
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Storage command router: `storage:get`, `:set`, `:getItems`, `:updateItems`,
-//! `:delete`, `:keys` delegate to handlers; `:optimize` flushes pending
-//! debounced writes for both scopes; `:isUsed`/`:close` ack null;
-//! `:onDidChangeItems`/ `:logStorage` stub-ack and emit
-//! `sky://storage/changed`.
+//! - `route(Arc<ApplicationRunTime>, AppHandle, &str, Vec<Value>) ->
+//!   Option<Result<Value, String>>`: dispatches `storage:get`, `:set`,
+//!   `:getItems`, `:updateItems`, `:delete` and `:keys` to their handlers;
+//!   `:optimize` flushes pending debounced writes for both scopes; `:isUsed`
+//!   and `:close` ack `null`; `:onDidChangeItems` and `:logStorage` ack
+//!   `null` and emit `sky://storage/changed`;
+//!   `storage:getFallbackApplicationStorageItems` returns `[]`.
+//! - Refuses any other command by returning `None` (mechanism: `Fallback:
+//!   None`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any other command: fallback `None`.
+//! - Does not implement storage reads or writes itself; it delegates to child
+//!   handlers.
+//! - Ignores the `sky://storage/changed` emit result; `:optimize` logs and
+//!   awaits `FlushPendingWrites` without returning a failure.
 
 use std::sync::Arc;
 
@@ -31,8 +38,8 @@ use super::{
 	StorageUpdateItems::Fn as StorageUpdateItems,
 };
 
-/// Routes storage commands.  Returns `Some(result)` for handled
-/// commands, `None` otherwise.
+/// Routes a storage command and returns `Some` with the handler result, or
+/// `None` when the command is not handled.
 pub(crate) async fn route(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -122,8 +129,8 @@ pub(crate) async fn route(
 			},
 
 			// Stock VS Code exposes `onDidChangeItems` as a channel
-			// event. Ack the listen-request; real change delivery is
-			// via Tauri event elsewhere.
+			// event; ack it and mirror the payload on
+			// `sky://storage/changed` below.
 			Store::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Vocabulary::IPC::Storage_Log_Storage => {
 				dev_log!("storage-verbose", "{} (stub-ack)", command);
 

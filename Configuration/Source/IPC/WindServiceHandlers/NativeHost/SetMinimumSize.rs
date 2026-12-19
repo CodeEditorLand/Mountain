@@ -1,19 +1,26 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetMinimumSize
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetMinimumSize: sets minimum window size
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:setMinimumSize`: enforces a minimum window size
-//! (arguments default 400×300) so the workbench never collapses to 1×1.
+//! - `Fn(ApplicationHandle, Arguments) -> Result<Value, String>`: reads width
+//!   and height from arguments 0 and 1 (defaults `400` and `300`) and applies
+//!   them as the `main` window's physical minimum size, returning `null`.
+//! - `MUST` ignore a missing `main` window and a `set_min_size` failure, still
+//!   returning `Ok(Value::Null)` (mechanism: `match` arm and ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or set failure: ignored; returns `null`.
+//! - Does not validate the size against the current window size or display.
+//! - Casts the `u64` arguments to `u32`, truncating values above `u32::MAX`.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Utilities::JSONValueHelpers::ArgU64Or;
 
+/// Sets the main window's minimum size from arguments 0 and 1.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

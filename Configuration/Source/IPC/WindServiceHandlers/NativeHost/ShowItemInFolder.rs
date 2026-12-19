@@ -1,16 +1,23 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowItemInFolder
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::ShowItemInFolder: reveals a path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `native:showItemInFolder` / `nativeHost:showItemInFolder`:
-//! reveals a path in the platform file manager — macOS `open -R`, Windows
-//! `explorer /select,`, Linux tries nautilus/dolphin/thunar/pcmanfm/nemo;
-//! returns `true` on success.
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: reads a path from
+//!   argument 0, verifies it exists, and reveals it with `open -R` (macOS),
+//!   `explorer /select,` (Windows) or the first successful of `nautilus`,
+//!   `dolphin`, `thunar`, `pcmanfm`, `nemo` (Linux); returns `true`.
+//! - Refuses a missing argument, a non-string path or a nonexistent path when
+//!   `Err` carries the message (mechanism: `ok_or` and `M!(Guard(...))`).
+//! - Refuses a platform command failure when `Err` carries the command or
+//!   stderr text (mechanism: `Result` and `M!(Guard(...))`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing/non-string path, a nonexistent path, or any command failure:
-//!   error strings.
+//! - `RunTime` is not used.
+//! - On Linux, a file manager that spawns but exits non-zero does not record an
+//!   error; only spawn failures fail the guard, so all non-zero exits can still
+//!   answer `true`.
+//! - Does not fall back between platforms.
 
 use std::sync::Arc;
 
@@ -18,6 +25,12 @@ use serde_json::Value;
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Reveals argument 0's path in the platform file manager.
+///
+/// # Errors
+///
+/// Returns `Err` for a missing, non-string or nonexistent path, or when the
+/// platform command fails to spawn or exits unsuccessfully.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

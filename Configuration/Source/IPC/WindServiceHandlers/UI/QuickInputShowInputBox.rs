@@ -1,15 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowInputBox
+//! # Mountain::IPC::WindServiceHandlers::UI::QuickInputShowInputBox: show an input box
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `quickInput:showInputBox`: builds an `InputBox::Struct` from
-//! `{prompt, placeholder, password, value, title}` and shows it via
-//! `UserInterface::Provider::Trait::ShowInputBox`, returning the string or
-//! `null`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
+//!   `quickInput:showInputBox`; builds `InputBox::Struct` from the object in
+//!   argument 0 (`prompt`, `placeholder`, `password`, `value`, `title`), calls
+//!   `ShowInputBox` and returns the entered string, or `null` when cancelled.
+//! - `MUST` treat a missing or non-string option as `None`, with `password`
+//!   defaulting to `false` (mechanism: `M!`/`Texted`/`Flagged`/`Default`).
+//! - Refuses a provider failure by returning `"quickInput:showInputBox failed:
+//!   <error>"` (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: `"quickInput:showInputBox failed: …"`.
+//! - `IgnoreFocusOut` is always `None`; the handler never reads it from the
+//!   caller.
+//! - Does not validate the option values or anything beyond the provider call.
 
 use std::sync::Arc;
 
@@ -17,6 +23,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Shows an input box built from argument 0 and returns the entered text.
+///
+/// # Errors
+///
+/// Returns `quickInput:showInputBox failed: <error>` when the provider fails.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

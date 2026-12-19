@@ -1,13 +1,19 @@
-//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetName
+//! # Mountain::IPC::WindServiceHandlers::UI::WorkSpacesGetName: return the first folder name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `workspaces:getName`: returns the display name of the first
-//! workspace folder.
+//! - `Fn(<RunTime>) -> Result<Value, String>`: handles wire method
+//!   `workspaces:getName`; returns the display name of the first workspace
+//!   folder, or `null` when there are no folders.
+//! - `MUST` use the stored name when non-empty, otherwise the last URI path
+//!   segment, otherwise `"Untitled"` (mechanism:
+//!   `WorkSpaceFolderStateDTO::GetDisplayName`).
+//! - `MUST` return `Ok`; the handler has no error path (mechanism: constant
+//!   `Ok` body).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No folders: returns `null`.
+//! - Reads only the first folder; later folders and their names are ignored.
 
 use std::sync::Arc;
 
@@ -15,6 +21,11 @@ use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Returns the first workspace folder's display name, or `null`.
+///
+/// # Errors
+///
+/// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Name = RunTime
 		.Environment

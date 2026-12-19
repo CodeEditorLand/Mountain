@@ -1,24 +1,30 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::PowerSaveBlocker
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::PowerSaveBlocker: power-save blocker atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The power-save blocker atoms behind `nativeHost:{startPowerSaveBlocker,
-//! stopPowerSaveBlocker, isPowerSaveBlockerStarted, isOnBatteryPower}`: on
-//! macOS a running blocker holds one `caffeinate -dimsu` child keyed by its
-//! blocker id, and the battery probe reads `pmset -g batt`.
+//! - `Start() -> Result<Value, String>`: on macOS spawns `caffeinate -dimsu`,
+//!   stores the child under a fresh blocker id in `Blockers` and returns the
+//!   id; elsewhere returns `null`.
+//! - `Stop(Arguments) -> Result<Value, String>`: kills and reaps the blocker
+//!   named by argument 0, returning `true` when found and `false` otherwise.
+//! - `Is_Started() -> Result<Value, String>`: prunes exited children and
+//!   returns whether any blocker is still running.
+//! - `On_Battery() -> Result<Value, String>`: on macOS returns whether `pmset
+//!   -g batt` output contains `Battery Power`; elsewhere `false`.
+//! - `MUST` answer `Ok` always; a poisoned `Blockers` mutex is recovered
+//!   (mechanism: `Err(Poisoned) => Poisoned.into_inner()`).
+//! - Refuses `Start` when `caffeinate` cannot spawn; `Err` carries the error
+//!   text (mechanism: `Result` and `map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The four atoms were constants (`false`, `false`, `false`, an id) so a long
-//! task never actually kept the machine awake and the battery check always
-//! answered "on mains". One module owns the child table so start/stop/query
-//! agree.
+//! - `Start` answers `null` and never creates a blocker off macOS.
+//! - `On_Battery` treats a failed `pmset` command as not on battery.
+//! - Does not kill children when the process exits.
 //!
-//! ## What it refuses
-//!
-//! - A platform without `caffeinate`: `start` answers `null`, `isStarted`
-//!   `false`, and `stop` `false` - never a fake id.
-//! - A blocker id that is not running: `stop` answers `false`.
+//! Cohesive mechanism: `Start`, `Stop` and `Is_Started` share the `Blockers`
+//! child table and `NextBlocker` counter; splitting them would break their
+//! common id space.
 
 use std::sync::{Mutex, OnceLock};
 
@@ -32,6 +38,7 @@ static Blockers:OnceLock<Mutex<Vec<(u64, std::process::Child)>>> =
 static NextBlocker:std::sync::atomic::AtomicU64 =
 	std::sync::atomic::AtomicU64::new(1);
 
+/// Returns the shared blocker table, initialising it on first use.
 fn Table() -> &'static Mutex<Vec<(u64, std::process::Child)>> {
 	Blockers.get_or_init(|| Mutex::new(Vec::new()))
 }
@@ -43,6 +50,10 @@ fn Prune(Guard:&mut Vec<(u64, std::process::Child)>) {
 
 /// `nativeHost:startPowerSaveBlocker`: spawns `caffeinate` and answers its
 /// blocker id (or `null` where the platform has no `caffeinate`).
+///
+/// # Errors
+///
+/// Returns `Err` when `caffeinate` cannot be spawned on macOS.
 pub fn Start() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{

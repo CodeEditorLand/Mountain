@@ -1,15 +1,20 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalDispose
+//! # Mountain::IPC::WindServiceHandlers::Terminal::TerminalDispose: close a PTY
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `terminal:dispose`: closes a PTY, kills its child and drops the
-//! entry from the provider's terminal registry; idempotent (already-disposed
-//! ids surface as a logged warning, not an error).
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: disposes the
+//!   terminal id in `Arguments[0]` and returns `null`.
+//! - `MUST` be idempotent: unknown ids succeed without error.
+//! - Refuses a missing or non-integer id when `Arguments[0]` is absent or not
+//!   a `u64` (mechanism: `Result` via `ok_or_else`).
+//! - Refuses dispose failures when `DisposeTerminal` returns `Err` (mechanism:
+//!   `Result` via `Context("terminal:dispose failed")`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or non-integer id: `"terminal:dispose requires terminal_id as
-//!   first argument"`; dispose failures: `"terminal:dispose failed: …"`.
+//! - Does not wait for or verify child-process exit beyond dropping the PTY
+//!   handle.
+//! - Does not distinguish an already-disposed id from a never-seen id.
 
 use std::sync::Arc;
 
@@ -18,6 +23,12 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Disposes the terminal named by the first argument and returns `null`.
+///
+/// # Errors
+///
+/// Returns `Err` when the id is missing or not a `u64`, or when the provider
+/// fails to dispose the terminal.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

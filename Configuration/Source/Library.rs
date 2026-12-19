@@ -1,21 +1,25 @@
 //! # Mountain::Library: native backend for Land
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mountain is the Rust/Tauri editor host: hosts the UI webview, runs the
-//! Cocoon extension host over gRPC, does native async file I/O, native PTY
-//! terminals and OS-keychain secrets; expresses logic as `Common`
-//! `Action::Struct`s run by `ApplicationRunTime` over one thread-safe
-//! `ApplicationState`; declares `Template`, `Assembly`, `ApplicationState`,
-//! `Environment`, `RunTime`, `IPC`, `Air`, `Vine`, `RPC`, `ProcessManagement`,
-//! `FileSystem`, `ExtensionManagement`, `Command`, `Track`, `Workspace`.
+//! - Crate root: declares `Template`, `Assembly`, `IPC`, `Track`,
+//!   `ApplicationState`, `Environment`, `RunTime`, `Vine`, `RPC`,
+//!   `ProcessManagement`, `FileSystem`, `ExtensionManagement`, `Command`,
+//!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`
+//!   and the feature-gated `Generated`/`Override` trees; owns `main`.
+//! - `main()`: calls `Binary::Main::Entry::Fn` and starts the application.
+//! - `MUST` keep the crate-wide `allow` list so PascalCase and `match` control
+//!   flow compile without per-file attributes.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   subsystem.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level beyond `main`: declaration file; the children own
+//!   each subsystem.
+//!
+//! Because: `main` is retained here so an embedder can start Mountain without
+//! defining a binary entry point; `Source/Main.rs` is the separate binary root.
+//!
+//! Crate root: this file declares modules and owns the `main` entry.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -42,15 +46,19 @@
 #[macro_use]
 pub mod Template;
 
+/// The Mountain Element's Composite assembly: materials, divisions and
+/// provided capabilities.
 pub mod Assembly;
 
 /// Centralized, thread-safe application state managed by Tauri.
 #[macro_use]
 pub mod IPC;
 
+/// Central request dispatcher routing commands into typed `Action::Struct`s.
 #[macro_use]
 pub mod Track;
 
+/// Shared thread-safe application state machine: DTOs, state and internals.
 pub mod ApplicationState;
 
 /// Capability providers: file system, process, terminal, and extension host.
@@ -61,12 +69,10 @@ pub mod RunTime;
 
 // Communication
 
-/// Inter-process communication primitives.
-
 /// gRPC server and client for Cocoon extension host communication.
 pub mod Vine;
 
-/// Remote procedure call service implementations.
+/// gRPC services exposed to the Cocoon extension host and other peers.
 pub mod RPC;
 
 // Services
@@ -85,9 +91,8 @@ pub mod ExtensionManagement;
 /// Native command handlers for file, edit, view, and terminal operations.
 pub mod Command;
 
+/// Native editor primitives realised from the Editor projection.
 pub mod Editor;
-
-/// Central command dispatcher routing UI requests to the correct provider.
 
 /// `.code-workspace` file parsing and multi-root workspace support.
 pub mod Workspace;
@@ -102,6 +107,7 @@ pub mod Binary;
 /// Engine-level interception layer (gated behind TierShim env var).
 pub mod Shim;
 
+/// Derived tables, each a store and a walker.
 pub mod Surface;
 
 /// The Source/Generated/Override path scheme: surface id, manual file,

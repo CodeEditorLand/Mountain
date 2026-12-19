@@ -1,19 +1,21 @@
-//! # Mountain::ProcessManagement::NodeResolver::CheckMinMajor
+//! # Mountain::ProcessManagement::NodeResolver::CheckMinMajor: Node version warning
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Warns when the resolved Node's major version is below the `Require` env var
-//! (default 20); it never fails the spawn because Cocoon's bundled code mostly
-//! degrades gracefully on older engines and operators may experiment on
-//! unreleased Node without a hard gate.
+//! - `Fn(<VersionString>)`: parses the major version after trimming a leading
+//!   `v` and logs a warning when it is below `Require` (default 20).
+//! - `MUST NOT` fail or block the Cocoon spawn; the check only logs.
+//! - Refuses an unparseable version string by returning silently without
+//!   logging (mechanism: `M!(Take_Ok_Or(..., return))`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unparseable version string: returns without logging.
+//! - Does not enforce the minimum version or change the resolved binary.
+//! - Does not warn when `Require` itself is unparseable; it falls back to 20.
 
 use crate::dev_log;
 
-/// Public entry point for this module.
+/// Warns when `VersionString` has a major version below `Require`.
 pub fn Fn(VersionString:&str) {
 	let Trimmed = VersionString.trim_start_matches('v');
 

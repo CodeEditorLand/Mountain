@@ -1,15 +1,19 @@
 //! # GenericRequest::Commands::ExecuteCommand: run a command and return its value
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs the command named by `commandId` with its first argument and returns `{
-//! "result": <value> }`.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   runs the command named by `commandId` with the first element of
+//!   `arguments` (default `null`) and returns `{"result": <value>}`.
+//! - `MUST` wrap the command's return value as `{ "result": <value> }`
+//!   (mechanism: `json!`).
+//! - Refuses a command failure: returns `FileSystem::Err::Fn` with code
+//!   `-32000` and the error text (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A swallowed return value: the command's own result is wrapped and
-//!   returned, so the extension receives what the command produced rather than
-//!   a bare acknowledgement.
+//! - Only the first element of `arguments` is passed; the rest are ignored.
+//! - A missing `commandId` defaults to `""` (mechanism: `Or`).
 
 use serde_json::{Value, json};
 use tonic::Response;
@@ -18,6 +22,7 @@ use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
 
+/// Execute a registered command by `commandId` and wrap its value in `result`.
 pub async fn Fn(
 	RequestID:u64,
 

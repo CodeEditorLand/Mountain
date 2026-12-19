@@ -1,14 +1,17 @@
-//! # UserdataDir::Initialized: the first-access flag
+//! # Mountain::IPC::WindServiceHandlers::Utilities::UserdataDir::Initialized: flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the userdata directory has been scaffolded yet.
+//! - `Const` is the `AtomicBool` first-access flag; `Ensure::Fn` swaps it to
+//!   `true` and returns early when it was already `true`.
+//! - `MUST` allow at most one scaffolding run per process (mechanism:
+//!   `AtomicBool::swap`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second scaffold: `Ensure` checks this flag before it creates anything,
-//!   so the first access is the only one that writes.
+//! - Nothing at this level: one flag; `Ensure` owns the work it gates.
 
 use std::sync::atomic::AtomicBool;
 
+/// Whether the userdata directory has been scaffolded.
 pub(crate) static Const:AtomicBool = AtomicBool::new(false);

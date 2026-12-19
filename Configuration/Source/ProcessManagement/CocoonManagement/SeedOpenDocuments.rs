@@ -1,26 +1,25 @@
-//! # Mountain::ProcessManagement::CocoonManagement::SeedOpenDocuments
+//! # Mountain::ProcessManagement::CocoonManagement::SeedOpenDocuments: seed open documents
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Seeds Cocoon's `__textDocuments` with every file already open in the
-//! workbench via `$acceptModelAdded` notifications so extensions reading
-//! `workspace.textDocuments` synchronously in `activate()` (rust-analyzer,
-//! ESLint, TypeScript) see real editor state.
+//! - `Fn(SideCarID: &str, Environment: &Arc<MountainEnvironment>)`: sends an
+//!   `$acceptModelAdded` notification for each open document with `languageId`,
+//!   `lines`, `uri` and `version`.
+//! - Refuses no open documents by sending nothing (mechanism: empty guard);
+//!   ignores per-document send failures (mechanism: `let _ =`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: with no open documents it sends nothing; per-document
-//!   send failures are ignored.
+//! - Does not report send failures or confirm Cocoon accepted the documents.
+//! - Does not seed documents absent from `Documents.GetAll()`.
 
 use std::sync::Arc;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Seeds Cocoon's open-document state with documents already open in the
+/// workbench.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-	// Seed Cocoon's `__textDocuments` with any files already open in the
-	// workbench. Extensions that read `workspace.textDocuments` synchronously
-	// in their `activate()` function (rust-analyzer, ESLint, TypeScript) must
-	// see already-open editors rather than an empty array.
 	let OpenDocs = Environment.ApplicationState.Feature.Documents.GetAll();
 
 	if !OpenDocs.is_empty() {

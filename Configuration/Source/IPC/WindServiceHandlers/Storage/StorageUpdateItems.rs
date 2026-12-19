@@ -1,16 +1,21 @@
-//! # Mountain::IPC::WindServiceHandlers::Storage::StorageUpdateItems
+//! # Mountain::IPC::WindServiceHandlers::Storage::StorageUpdateItems: bulk edit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `storage:updateItems`: bulk insert + delete in one round-trip
-//! from `{insert: [[key, value], ...] | {key: value}, delete: [keys...]}`;
-//! inserts go through `UpdateStorageValue(true, key, Some(value))`, deletes
-//! with `None`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: applies `insert`
+//!   (array of `[key, value]` pairs or object map) and `delete` (array of
+//!   string keys) from `Arguments[0]` to global storage (`true`), then returns
+//!   `null`.
+//! - Inserts call `UpdateStorageValue(true, <Key>, Some(<Value>))`; deletes
+//!   call it with `None`.
+//! - `MUST NOT` fail on malformed entries or storage errors; malformed entries
+//!   are skipped and provider errors ignored.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: malformed entries are skipped and storage errors ignored;
-//!   always returns `null`.
+//! - Always returns `Ok(null)`; never reports partial or total failure.
+//! - Does not guarantee atomicity or ordering across entries.
+//! - Does not validate the shape of inserted values.
 
 use std::sync::Arc;
 
@@ -23,6 +28,8 @@ use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::ApplicationRunTime;
 
+/// Applies bulk inserts and deletes to global storage and returns `null`.
+/// Malformed entries and provider errors are ignored.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 

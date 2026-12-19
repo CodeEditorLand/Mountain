@@ -1,19 +1,23 @@
 //! # Mountain::LandFixTier: boot tier banner
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits a single ISO-timestamped boot banner listing every tier variable the
-//! build discovered: the key set comes from the generated `Environment` module
-//! (`Build.rs::PrewarmEnvironment`, filled from every `.env.Land*` file at
-//! build time), so a key added to an overlay is logged automatically. The
-//! banner serves log readers, regression triage and cross-element agreement
-//! with Cocoon's and Sky's tier lines; `LogResolvedTiers()` is called from
-//! `Binary::Main::Entry::Fn` before the Tokio runtime spawns tasks.
+//! - `LogResolvedTiers()`: logs one ISO-timestamped `[LandFix:Tier]
+//!   <Key>=<Value>` line per key in the generated `Environment` table,
+//!   preferring the runtime environment over the baked value.
+//! - `MUST` iterate the generated `Tiers()` table so a new overlay key is
+//!   logged without code changes.
+//! - Refuses a missing runtime override by falling back to the baked value
+//!   (mechanism: `unwrap_or_else`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: the runtime environment wins over baked values, so
-//!   no tier is silently replaced.
+//! - Logs only; does not validate tier values or fail when a key is missing.
+//! - `Expand` leaves unknown `$Key` and `${Key}` references unexpanded.
+//!
+//! Because: `Binary::Main::Entry::Fn` calls `LogResolvedTiers` before the Tokio
+//! runtime spawns tasks, and the banner must agree with Cocoon's and Sky's
+//! tier lines.
 
 include!("Generated/Environment.rs");
 
@@ -30,10 +34,13 @@ pub fn LogResolvedTiers() {
 	}
 }
 
+/// Proves the generated tier table resolves keys and expands references;
+/// leaves unknown references untouched.
 #[cfg(test)]
 mod Test {
 	use super::{Expand, Get, Resolve};
 
+	/// `Resolve` for `TierAuth` returns the generated table value.
 	#[test]
 	fn a_tier_key_resolves_from_the_generated_table() {
 		let Value =
@@ -42,6 +49,8 @@ mod Test {
 		assert_eq!(Resolve("TierAuth").as_deref(), Some(Value));
 	}
 
+	/// `Expand` substitutes `$TierAuth` and `${TierAuth}` with the resolved
+	/// value.
 	#[test]
 	fn resolve_expands_references_recursively() {
 		let A = Resolve("TierAuth").expect("TierAuth resolves");
@@ -51,6 +60,7 @@ mod Test {
 		assert_eq!(Expand("$TierAuth/$TierAuth", 0), format!("{A}/{A}"));
 	}
 
+	/// `Expand` leaves unknown `$Key` and `${Key}` references unchanged.
 	#[test]
 	fn an_unknown_reference_stays_unexpanded() {
 		assert_eq!(Expand("$NoSuchKey!", 0), "$NoSuchKey!");

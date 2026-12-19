@@ -1,23 +1,34 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::PtyMisc
+//! # Mountain::IPC::WindServiceHandlers::Terminal::PtyMisc: remaining localPty atoms
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The remaining `localPty` atoms the workbench calls: `getCwd` (the process's
-//! live working directory from `lsof`, falling back to the recorded one),
-//! `getInitialCwd` (the directory the terminal was created in), `clearBuffer`
-//! (drop the replay buffer for one id), `sendSignal` (`kill -s <Signal>` on
-//! the terminal's process) and `shutdownAll` (dispose every active terminal).
+//! - `Get_Cwd(<RunTime>, <Arguments>) -> Result<Value, String>`: returns the
+//!   process's live working directory via `lsof`, falling back to the recorded
+//!   one, or `null` for an unknown id.
+//! - `Get_Initial_Cwd(<RunTime>, <Arguments>) -> Result<Value, String>`:
+//!   returns the terminal state's recorded working directory, or `null` for an
+//!   unknown id.
+//! - `Clear_Buffer(<Arguments>) -> Result<Value, String>`: drops the replay
+//!   buffer for a positive id and returns `null`.
+//! - `Send_Signal(<RunTime>, <Arguments>) -> Result<Value, String>`: sends
+//!   `kill -s <Signal>` to the terminal's pid on Unix, or does nothing when
+//!   the id or signal is missing.
+//! - `Shutdown_All(<RunTime>) -> Result<Value, String>`: disposes every active
+//!   terminal and returns `null`.
+//! - `Acknowledge() -> Result<Value, String>`: returns `null` for detached-pty
+//!   and WSL-only methods Mountain does not implement.
+//! - `MUST NOT` guess a process for an unknown terminal id.
+//! - Refuses an empty or missing signal by sending nothing (mechanism:
+//!   `match`/early return).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! These calls fell through as unknown commands, so the terminal's cwd
-//! indicator stayed empty, "send signal" did nothing and shutdown left
-//! terminals running.
-//!
-//! ## What it refuses
-//!
-//! - An unknown terminal id: `null`, never a guessed process.
-//! - An empty or missing signal: nothing is sent.
+//! - `Get_Initial_Cwd` reads `CurrentWorkingDirectory`, which `setCwd` can
+//!   update; it is not guaranteed to remain the creation directory.
+//! - `Get_Cwd` and `Send_Signal` are no-ops off Unix for the `lsof`/`kill`
+//!   steps.
+//! - `Shutdown_All` ignores per-terminal dispose errors.
+//! - Never returns `Err`.
 
 use std::sync::Arc;
 
@@ -80,7 +91,8 @@ pub fn Get_Cwd(
 	}
 }
 
-/// `localPty:getInitialCwd(id)`: the directory the terminal was created in.
+/// `localPty:getInitialCwd(id)`: the terminal state's recorded working
+/// directory, which `setCwd` can update.
 pub fn Get_Initial_Cwd(
 	RunTime:Arc<ApplicationRunTime>,
 

@@ -1,16 +1,24 @@
-//! # Mountain::IPC::WindServiceHandlers::Terminal::ReviveTerminalProcesses
+//! # Mountain::IPC::WindServiceHandlers::Terminal::ReviveTerminalProcesses: respawn saved terminals
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `localPty:reviveTerminalProcesses`: respawns each serialised
-//! terminal (arguments 0 array of `{id, shellLaunchConfig, processDetails}`)
-//! through `CreateTerminal` and records the old→new id mapping in
-//! `RevivedIDMap` for `getRevivedPtyNewID`.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: respawns each
+//!   `{id, shellLaunchConfig, processDetails}` entry in the `Arguments[0]`
+//!   array through `CreateTerminal` and records old-to-new id mappings in
+//!   `RevivedIDMap` when both ids are non-zero.
+//! - `MUST` skip entries with an empty `shellLaunchConfig.executable`.
+//! - Refuses non-array, missing or empty arguments by returning `null`
+//!   (mechanism: `match`/early return).
+//! - Refuses per-terminal create failures by logging and continuing
+//!   (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-array/empty arguments: `null`; entries with an empty `executable`:
-//!   skipped; per-terminal failures: logged.
+//! - Never returns `Err`; failures are logged and the overall call returns
+//!   `null`.
+//! - Does not verify that a respawned shell started successfully.
+//! - Does not remove stale `RevivedIDMap` entries; the lookup path consumes
+//!   them.
 
 use std::sync::Arc;
 
@@ -19,6 +27,7 @@ use serde_json::{Value, json};
 
 use crate::{RunTime::ApplicationRunTime::ApplicationRunTime, dev_log};
 
+/// Respawns serialized terminals and records old-to-new id mappings.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
@@ -116,7 +125,7 @@ pub async fn Fn(
 					NewID
 				);
 
-				// Store the old→new mapping so `getRevivedPtyNewID` can
+				// Store the old-to-new mapping so `getRevivedPtyNewID` can
 				// return it when the workbench remaps its internal `_ptys`
 				// table. The entry is consumed (popped) on first lookup to
 				// keep the map small across multiple reloads.

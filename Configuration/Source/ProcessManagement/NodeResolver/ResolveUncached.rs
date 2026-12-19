@@ -1,14 +1,18 @@
-//! # Mountain::ProcessManagement::NodeResolver::ResolveUncached
+//! # Mountain::ProcessManagement::NodeResolver::ResolveUncached: Node probe ladder
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! First-hit-wins Node lookup ladder: `TryOverride` → `TryShipped` → `TryFnm` →
-//! `TryVolta` → `TryAsdf` → `TryNvm` → `TryHomebrew`.
+//! - `Fn(<ApplicationHandle>) -> ResolvedNode::Struct`: probes in order
+//!   `TryOverride`, `TryShipped`, `TryFnm`, `TryVolta`, `TryAsdf`, `TryNvm`,
+//!   `TryHomebrew` and returns the first `Some`.
+//! - Refuses an unresolved chain by returning bare `node` with
+//!   `NodeSource::Enum::Path` and logging the fallback (mechanism: fallthrough
+//!   after the `match` arms).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Every manager missing: falls back to `node` on PATH
-//!   (`NodeSource::Enum::Path`).
+//! - Does not cache; `ResolveNodeBinary::Fn` owns the process-lifetime cache.
+//! - Does not verify the chosen binary runs; each probe checks only existence.
 
 use std::path::PathBuf;
 
@@ -29,7 +33,7 @@ use crate::{
 	dev_log,
 };
 
-/// Public entry point for this module.
+/// Runs the Node probe ladder and returns the first hit or the PATH fallback.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 	match TryOverride::Fn() {
 		Some(Found) => {

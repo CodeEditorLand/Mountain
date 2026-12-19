@@ -1,11 +1,14 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::LocalhostURL::Set
+//! # Mountain::IPC::WindServiceHandlers::Utilities::LocalhostURL::Set: write URL
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sets the localhost plugin base URL once, at startup.
+//! - `Fn(URL: String)`: stores `URL` in `super::URL` once.
+//! - `MUST` keep the first write: a later call is ignored (mechanism:
+//!   `OnceLock::set`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second write: the one-time slot ignores it.
+//! - Returns nothing; the caller cannot tell whether the write won.
 
+/// Stores the localhost plugin base URL once; a later call is ignored.
 pub fn Fn(URL:String) { let _ = super::URL.set(URL); }

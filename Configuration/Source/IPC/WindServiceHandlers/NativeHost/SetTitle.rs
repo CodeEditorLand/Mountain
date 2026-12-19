@@ -1,19 +1,29 @@
-//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetTitle
+//! # Mountain::IPC::WindServiceHandlers::NativeHost::SetTitle: sets the main window title
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Wire method `nativeHost:setTitle` / `window:setTitle`: sets the main window
-//! title from the first argument (ignored when empty).
+//! - `Fn(ApplicationHandle, command, Arguments) -> Result<Value, String>`: logs
+//!   `command`, reads the title from argument 0 and, when non-empty, sets it on
+//!   the `main` window; returns `null`.
+//! - `MUST` leave the title untouched for an empty or missing argument
+//!   (mechanism: `if !Title.is_empty()`).
+//! - `MUST` ignore a missing `main` window and a `set_title` failure
+//!   (mechanism: `match` arm and ignored `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `main` window or set failure: ignored; returns `null`.
+//! - Handles only `nativeHost:setTitle`; `window:setTitle` is handled
+//!   separately in `DispatchMatch`.
+//! - Does not return the previous title.
 
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
 
+/// Sets the main window title to argument 0 when non-empty.
+///
+/// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 

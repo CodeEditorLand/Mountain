@@ -1,19 +1,22 @@
-//! # Mountain::IPC::WindServiceHandlers::Utilities::MetadataEncoding
+//! # Mountain::IPC::WindServiceHandlers::Utilities::MetadataEncoding: stat shape
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Converts `std::fs::Metadata` to VS Code's `IStat` wire shape
-//! `{type,size,mtime,ctime}`; the `FileType` bits are VS Code's enum
-//! (File=1, Directory=2, SymbolicLink=64), matching what the readdir atoms
-//! emit.
+//! - `Fn(&std::fs::Metadata) -> Value`: returns VS Code's `IStat` shape
+//!   `{ type, size, mtime, ctime }` with `type` `1` (file), `2` (directory) or
+//!   `64` (symlink), tested symlink-first.
+//! - `MUST` emit `type` from the symlink/directory/file test so it matches
+//!   what the readdir atoms emit.
+//! - `MUST` fall back to `mtime` when `created()` is unavailable.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unavailable timestamps default to `0` (ctime falls
-//!   back to mtime).
+//! - Timestamps are milliseconds since the Unix epoch, `0` when unavailable.
+//! - A timestamp before the epoch also reads as `0`.
 
 use serde_json::{Value, json};
 
+/// Encodes filesystem metadata as VS Code's `IStat` JSON shape.
 pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 	let FileType = if Metadata.is_symlink() {
 		64

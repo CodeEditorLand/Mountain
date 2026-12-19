@@ -1,19 +1,21 @@
-//! # Mountain::ProcessManagement::NodeResolver::QueryNodeVersion
+//! # Mountain::ProcessManagement::NodeResolver::QueryNodeVersion: Node version probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs `node --version` on the resolved binary and returns its reported
-//! version string (e.g. `v24.8.0`); no timeout because `--version` never
-//! blocks.
+//! - `Fn(<NodePath>) -> Option<String>`: runs `<NodePath> --version` and
+//!   returns the trimmed stdout when the command succeeds and output is
+//!   non-empty UTF-8.
+//! - Refuses spawn failure, non-zero exit, non-UTF-8 stdout or empty output by
+//!   returning `None` (mechanism: `Option`/`?` and `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Spawn failure (misconfigured PATH), non-zero exit or empty output: returns
-//!   `None`.
+//! - Does not impose a timeout; it assumes `--version` returns promptly.
+//! - Does not validate the reported version format.
 
 use std::path::Path;
 
-/// Public entry point for this module.
+/// Returns the version reported by `NodePath --version`, or `None` on failure.
 pub fn Fn(NodePath:&Path) -> Option<String> {
 	let Output =
 		std::process::Command::new(NodePath).arg("--version").output().ok()?;
