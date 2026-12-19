@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<String>`: returns a clone of the cached static
-//!   application root, or `None` until `Set::Fn` has run.
+//! - `Fn() -> Option<String>`: returns a clone of the cached static application
+//!   root, or `None` until `Set::Fn` has run.
 //!
 //! ## Limits
 //!
