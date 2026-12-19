@@ -1,28 +1,49 @@
-//! # Mountain::Command::SourceControlManagement::RepositoryCwd
+//! # Mountain::Command::SourceControlManagement::RepositoryCwd: resolves the working directory for SCM git subprocesses
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the working directory for SCM `git` subprocess commands: the
-//! workspace folder whose URI matches a provider `rootUri` when one is given,
-//! else the first workspace folder.
+//! - `Fn(State) -> Result<String, String>`: resolves the working directory with
+//!   no `RootUri`, so the first workspace folder is chosen.
+//! - `Resolve(State, RootUri) -> Result<String, String>`: returns the local path
+//!   of the first workspace folder whose file path and `RootUri` file path
+//!   contain one another (either direction), else the first workspace folder.
+//! - Refuses a missing workspace folder list or a chosen folder whose URI is
+//!   not a file URI with `"No workspace folder open - SCM commands require a
+//!   repository root"` (mechanism: `Result` from `ok_or_else` over
+//!   `to_file_path`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No open workspace folder or a non-file URI: returns the error `"No
-//!   workspace folder open - SCM commands require a repository root"`.
+//! - `Fn` never supplies a `RootUri`; a provider's own root is not consulted, so
+//!   a multi-root workspace always runs git in the first folder.
+//! - Path containment is a plain `starts_with` on file paths, not a canonical
+//!   or symlink-resolved comparison.
+//! - A `RootUri` that is not a file URI matches no folder and falls back to the
+//!   first folder instead of refusing.
 
 use std::sync::Arc;
 
 use crate::ApplicationState::State::ApplicationState::ApplicationState;
 
-/// Public entry point for this module.
+/// Returns the working directory for SCM git subprocesses, using the first
+/// workspace folder.
+///
+/// # Errors
+///
+/// Returns `"No workspace folder open - SCM commands require a repository
+/// root"` when no workspace folder resolves to a local path.
 pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
 	Resolve(State, None)
 }
 
-/// Resolve the working directory, preferring the workspace folder that
-/// contains `RootUri` when one is supplied (multi-root repositories), and
-/// falling back to the first workspace folder.
+/// Returns the working directory for SCM git subprocesses, preferring the
+/// first workspace folder whose file path and `RootUri` file path contain one
+/// another.
+///
+/// # Errors
+///
+/// Returns `"No workspace folder open - SCM commands require a repository
+/// root"` when the chosen folder is absent or its URI is not a file URI.
 pub fn Resolve(
 	State:&Arc<ApplicationState>,
 

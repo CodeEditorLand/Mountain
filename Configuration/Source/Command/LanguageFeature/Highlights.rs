@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ProvideDocumentHighlightsImpl(application_handle, uri, position) -> Result<Value, String>`:
-//!   validates the request, parses `uri` and `position` as `Position::Struct`,
-//!   and invokes `ProvideDocumentHighlights`, returning the JSON-encoded
-//!   result.
+//! - `ProvideDocumentHighlightsImpl(application_handle, uri, position) ->
+//!   Result<Value, String>`: validates the request, parses `uri` and
+//!   `position` as `Position::Struct`, and invokes
+//!   `ProvideDocumentHighlights`, returning the JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position`
 //!   that fails DTO deserialisation, provider errors and JSON serialisation
 //!   errors (mechanism: `Result`).
@@ -30,8 +30,14 @@ use super::{
 };
 use crate::dev_log;
 
-/// Implementation of document highlights command - called by the command
-/// wrapper in the parent module.
+/// Validates the request, parses `uri` and `position`, and delegates to the
+/// provider's `ProvideDocumentHighlights`.
+///
+/// # Errors
+///
+/// Returns an error string when validation fails, `uri` is not a valid URL,
+/// `position` cannot be deserialised, the provider returns an error, or the
+/// result cannot be serialised.
 pub(super) async fn ProvideDocumentHighlightsImpl(
 	application_handle:AppHandle<Wry>,
 

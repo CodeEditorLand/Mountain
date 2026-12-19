@@ -1,21 +1,25 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMLfsFiles
+//! # Mountain::Command::SourceControlManagement::GetSCMLfsFiles: LFS files command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMLfsFiles`: runs `git lfs ls-files -l` and returns
-//! `{ available, files: [{ oid, path, downloaded }] }`; when git-lfs is not
-//! installed the command answers `{ available: false, files: [] }` instead
-//! of an error.
+//! - `GetSCMLfsFiles(State, ProviderIdentifier) -> Result<Value, String>`:
+//!   runs `git lfs ls-files -l` via `RunGit` and returns `{ available: true,
+//!   files: [{ downloaded, oid, path }] }`.
+//! - Returns `{ available: false, files: [] }` when stderr reports a missing
+//!   git-lfs (`is not a git command` or contains `git-lfs`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and any other non-zero git exit with git's stderr (or `git lfs
+//!   ls-files exited with code <N>` when stderr is empty) (mechanism: `Result`
+//!   and `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The SCM surface lists LFS-tracked files and whether their content is
-//! present; a repository without git-lfs must still open cleanly.
-//!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Any git failure other than a missing `lfs` subcommand: git's stderr.
+//! - Detects a missing git-lfs by stderr text, so another error mentioning
+//!   `git-lfs` is reported as unavailable.
+//! - `ProviderIdentifier` is only logged; the command reads the workspace
+//!   repository resolved by `RepositoryCwd`.
+//! - Does not verify OID content beyond git-lfs's status marker (`*` means
+//!   downloaded).
 
 use std::sync::Arc;
 
@@ -30,7 +34,12 @@ use crate::{
 };
 
 #[command]
-/// Lists the LFS-tracked files of the open repository.
+/// Lists LFS-tracked files and their download state for the open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero for a reason other than missing git-lfs.
 pub async fn GetSCMLfsFiles(
 	State:State<'_, Arc<ApplicationState>>,
 

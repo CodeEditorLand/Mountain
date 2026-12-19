@@ -1,19 +1,27 @@
-//! # Mountain::Environment::DebugProvider::RegisterDebugAdapterDescriptorFactory
+//! # Mountain::Environment::DebugProvider::RegisterDebugAdapterDescriptorFactory: register
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a debug adapter descriptor factory for a debug type, recording its
-//! handle and owning sidecar in `ApplicationState`.
+//! - `Fn(<Environment>, <DebugType>, <FactoryHandle>, <SideCarIdentifier>) -> Result<(), Common::Enum>`:
+//!   records the debug adapter descriptor factory handle and owning sidecar
+//!   for `DebugType` in `ApplicationState`.
+//! - Refuses empty `DebugType` (mechanism: `Result` returning `InvalidArgument`)
+//!   and store failures (mechanism: `map_err` returning `Unknown`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `DebugType`: `InvalidArgument`; duplicate/store failures:
-//!   `Common::Enum::Unknown`.
+//! - Does not validate that the sidecar exists or is connected.
 
 use Common::Error::Common;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Records a debug adapter descriptor factory for `DebugType`.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when `DebugType` is empty, or `Unknown` when
+/// storing the registration fails.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

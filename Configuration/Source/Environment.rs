@@ -1,23 +1,25 @@
 //! # Mountain::Environment: provider container
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dependency injection container exposing all Mountain providers through
-//! trait-based `Requires<T>` lookups: `MountainEnvironment` implements every
-//! provider trait (command, configuration, document, file system, watcher, IPC,
-//! keybinding, language features, output, search, secret, SCM, status bar,
-//! storage, synchronization, terminal, testing, tree view, UI, webview,
-//! workspace, extension management) with `ProviderTraitImplMacro` generating
-//! the boilerplate.
+//! - `MountainEnvironment` implements every provider trait (command,
+//!   configuration, document, file system, watcher, IPC, keybinding, language
+//!   features, output, search, secret, SCM, status bar, storage,
+//!   synchronization, terminal, testing, tree view, UI, webview, workspace and
+//!   extension management) with `ProviderTraitImplMacro` generating the
+//!   `Requires<dyn T>` boilerplate.
+//! - `MUST` expose each provider module through its declared path; the module
+//!   tree is the provider registry.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   provider.
+//! - Nothing at this level: declaration file; each child owns its provider.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Main dependency injection container struct implementing all provider traits.
+/// `MountainEnvironment`: dependency injection container implementing all
+/// provider traits.
 pub mod MountainEnvironment;
 
 /// Declarative macro that generates `Requires<dyn T>` impl blocks
@@ -72,7 +74,6 @@ pub mod OutputProvider;
 pub mod SearchProvider;
 
 /// `SecretProvider`: implements `Secret::Provider::Trait`.
-/// store.
 pub mod SecretProvider;
 
 /// `SourceControlManagementProvider`: exposes SCM repository state and actions.

@@ -1,18 +1,27 @@
-//! # Mountain::Environment::FileSystemProvider::ReadOperations
+//! # Mountain::Environment::FileSystemProvider::ReadOperations: read ops
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `FileSystemReader` helpers for `MountainEnvironment`: `ReadFileImpl`
-//! (regular file only), `StatFileImpl` (type bitmask incl. symlink via
-//! `symlink_metadata`, ms timestamps, size) and `ReadDirectoryImpl` (entries
-//! classified File/Directory/SymbolicLink/Unknown); all call
-//! `Utility::PathSecurity` first.
+//! - `ReadFileImpl(<Environment>, <Path>) -> Result<Vec<u8>, Common::Enum>`:
+//!   reads a regular file after path security.
+//! - `StatFileImpl(<Environment>, <Path>) -> Result<Stat::Struct, Common::Enum>`:
+//!   returns the type bitmask (including symlink via `symlink_metadata`), ms
+//!   timestamps and size.
+//! - `ReadDirectoryImpl(<Environment>, <Path>) -> Result<Vec<(String, Type::Enum)>, Common::Enum>`:
+//!   lists entries classified `File`/`Directory`/`SymbolicLink`/`Unknown`.
+//! - `MUST` run `Utility::PathSecurity::Fn` before any disk access.
+//! - Refuses disallowed paths (mechanism: `Result` from path security), reading
+//!   a directory or listing a non-directory (mechanism: `Result` returning
+//!   `InvalidArgument`), and IO errors (mechanism: `FromStandardIOError`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Disallowed paths: path-security errors; a directory passed to read or a
-//!   non-directory passed to list: `InvalidArgument`; IO errors:
-//!   `FromStandardIOError`.
+//! - `StatFileImpl` sets `Permissions` to `None` and reports timestamp `0` when
+//!   the platform cannot supply it.
+//! - Directory entries whose type cannot be read are classified `Unknown`.
+//!
+//! Cohesive mechanism: ReadFileImpl, StatFileImpl and ReadDirectoryImpl share
+//! path security and the read-operation surface.
 
 use std::path::PathBuf;
 
@@ -24,7 +33,12 @@ use tokio::fs;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 
-/// Read operations implementation for MountainEnvironment
+/// Reads a regular file at `path`.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path`, the path is a directory,
+/// or IO fails.
 pub(super) async fn ReadFileImpl(
 	env:&MountainEnvironment,
 
@@ -49,7 +63,11 @@ pub(super) async fn ReadFileImpl(
 	})
 }
 
-/// Stat operations implementation for MountainEnvironment
+/// Returns metadata for `path` with symlink detection and ms timestamps.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path` or IO fails.
 pub(super) async fn StatFileImpl(
 	env:&MountainEnvironment,
 
@@ -102,20 +120,21 @@ pub(super) async fn StatFileImpl(
 
 		ModificationTime:get_milli_timestamp(metadata.modified()),
 
+		// Permissions are not captured yet: Unix mode bits and Windows
+		// attributes are not extracted, so this defaults to inherited
+		// permissions.
 		Permissions:None,
 
-		// Capture file permissions by extracting Unix file mode (st_mode) and
-		// Windows file attributes. On Unix, extract permission bits (rwx for
-		// owner/group/others) and store in FileSystemPermissionsDTO. On
-		// Windows, capture attributes (readonly, hidden, system, archive). This
-		// enables preserving permissions during file operations and respecting
-		// the user's filesystem ACLs. Currently returns None, which defaults to
-		// inherited permissions.
 		Size:metadata.len(),
 	})
 }
 
-/// ReadDirectory operations implementation for MountainEnvironment
+/// Lists entries in directory `path`.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path`, the path is not a
+/// directory, or IO fails.
 pub(super) async fn ReadDirectoryImpl(
 	env:&MountainEnvironment,
 

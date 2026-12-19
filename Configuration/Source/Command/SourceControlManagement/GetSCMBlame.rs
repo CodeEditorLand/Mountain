@@ -1,21 +1,23 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMBlame
+//! # Mountain::Command::SourceControlManagement::GetSCMBlame: per-line blame command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMBlame`: runs `git blame --line-porcelain -- <path>`
-//! for one file of the open repository and returns
-//! `{ path, lines: [{ line, commit, author, date, summary }] }` - one row per
-//! source line, numbered from 1.
+//! - `GetSCMBlame(State, Path) -> Result<Value, String>`: runs
+//!   `git blame --line-porcelain -- <Path>` via `RunGit` in the
+//!   `RepositoryCwd` directory and returns `{ lines, path }` where each line
+//!   row has `line` (1-based), `commit`, `author`, `date`, `summary` and
+//!   `text`.
+//! - `MUST` treat each tab-prefixed content line as the end of the current
+//!   porcelain header block.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and a non-zero git exit with git's stderr (or `git blame
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The SCM surface's blame/inline-annotation view asks per file; without this
-//! command blame was unavailable.
-//!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Non-zero git exit (untracked file, unknown path): git's stderr verbatim.
+//! - `date` is git's raw `author-time` value (epoch seconds as text), not a
+//!   formatted date.
+//! - Does not validate that `Path` exists or is tracked; git's exit decides.
 
 use std::sync::Arc;
 
@@ -31,6 +33,11 @@ use crate::{
 
 #[command]
 /// Reads per-line blame for one file of the open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero.
 pub async fn GetSCMBlame(
 	State:State<'_, Arc<ApplicationState>>,
 

@@ -1,15 +1,22 @@
-//! # Mountain::Command::SourceControlManagement::CheckoutSCMBranch
+//! # Mountain::Command::SourceControlManagement::CheckoutSCMBranch: branch checkout command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `CheckoutSCMBranch`: switches the working tree via
-//! `git checkout`, relying on git's own guard for uncommitted changes; success
-//! returns `{success: true, branch}`.
+//! - `CheckoutSCMBranch(State, BranchName) -> Result<Value, String>`: refuses
+//!   an empty trimmed branch name, resolves the repository directory via
+//!   `RepositoryCwd::Fn`, runs `git checkout <BranchName>` through `RunGit`,
+//!   and returns `{ branch, success: true }` on exit code 0.
+//! - Refuses an empty or whitespace-only `BranchName` with
+//!   `"checkout requires a branch name"`, a missing workspace folder via
+//!   `RepositoryCwd`, `RunGit` spawn/wait/timeout failures, and a non-zero
+//!   exit with git's stderr (or an exit-code message when stderr is empty)
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty branch name: `"checkout requires a branch name"`; non-zero exit:
-//!   git's stderr verbatim (or an exit-code message when stderr is empty).
+//! - Does not guard uncommitted changes itself; git's own checkout guard
+//!   decides.
+//! - Does not prefix `--` or reject a branch name starting with `-`.
 
 use std::sync::Arc;
 
@@ -24,7 +31,12 @@ use crate::{
 };
 
 #[command]
-/// Checkouts s c m branch.
+/// Switches the working tree to `BranchName` with `git checkout`.
+///
+/// # Errors
+///
+/// Returns an error string when `BranchName` is empty or whitespace, no
+/// workspace folder resolves, `RunGit` fails, or git exits non-zero.
 pub async fn CheckoutSCMBranch(
 	State:State<'_, Arc<ApplicationState>>,
 

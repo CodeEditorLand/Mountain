@@ -1,16 +1,24 @@
-//! # Mountain::Command::TreeView::PersistTreeView
+//! # Mountain::Command::TreeView::PersistTreeView: persists tree-view state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `PersistTreeView`: serialises tree-view state (expansion,
-//! selection, scroll position) for cross-session restore through
-//! `TreeView::Provider::Trait::PersistTreeViewState` and answers
-//! `{ "success": true, "state": <persisted state> }`.
+//! - `PersistTreeView(ApplicationHandle, _State, ViewID) -> Result<Value,
+//!   String>`: calls `TreeView::Provider::Trait::PersistTreeViewState(ViewID)`
+//!   and answers `{ "state": <persisted state>, "success": true }`.
+//! - `MUST` resolve the provider through
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//! - Refuses a provider failure with `"Failed to persist tree view '<ViewID>':
+//!   <Error>"`, logged and returned (mechanism: `match` on the provider
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged and returned as `"Failed to persist tree view
-//!   '<id>': ..."`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - The contents of the persisted state are the provider's shape; this command
+//!   neither defines nor inspects it.
+//! - Persistence across process restarts is the provider's responsibility, not
+//!   guaranteed here.
 
 use std::sync::Arc;
 
@@ -30,7 +38,12 @@ use crate::{
 };
 
 #[command]
-/// Persists tree view state.
+/// Persists the state of one tree view and returns it as `state`.
+///
+/// # Errors
+///
+/// Returns `"Failed to persist tree view '<ViewID>': <Error>"` when the
+/// tree-view provider refuses the call.
 pub async fn PersistTreeView(
 	ApplicationHandle:AppHandle<Wry>,
 

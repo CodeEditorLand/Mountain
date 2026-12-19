@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MountainProvideDocumentHighlights(application_handle, uri, position) -> Result<Value, String>`:
-//!   `#[tauri::command]` that logs the request and delegates to
-//!   `Highlights::ProvideDocumentHighlightsImpl`.
+//! - `MountainProvideDocumentHighlights(application_handle, uri, position) ->
+//!   Result<Value, String>`: `#[tauri::command]` that logs the request and
+//!   delegates to `Highlights::ProvideDocumentHighlightsImpl`.
 //! - `MUST` keep the `MountainProvideDocumentHighlights` name: Tauri
 //!   registers the command by its function name.
 //! - Refuses nothing locally: errors from `ProvideDocumentHighlightsImpl`
@@ -21,7 +21,11 @@ use tauri::{AppHandle, Wry, command};
 use crate::{Command::LanguageFeature::Highlights, dev_log};
 
 #[command]
-/// Mountains provide document highlights.
+/// Tauri command returning document highlights for a URI and position.
+///
+/// # Errors
+///
+/// Propagates the error string from `ProvideDocumentHighlightsImpl`.
 pub async fn MountainProvideDocumentHighlights(
 	application_handle:AppHandle<Wry>,
 

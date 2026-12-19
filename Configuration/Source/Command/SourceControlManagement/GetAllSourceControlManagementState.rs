@@ -1,15 +1,19 @@
-//! # Mountain::Command::SourceControlManagement::GetAllSourceControlManagementState
+//! # Mountain::Command::SourceControlManagement::GetAllSourceControlManagementState: SCM snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetAllSourceControlManagementState`: full snapshot of every
-//! registered SCM provider, its resource groups and resources (from the
-//! `Markers` tables) as `{providers, groups, resources}`, driving the SCM
-//! viewlet's first paint.
+//! - `GetAllSourceControlManagementState(State) -> Result<Value, String>`:
+//!   reads the `SourceControlManagementProviders`,
+//!   `SourceControlManagementGroups` and `SourceControlManagementResources`
+//!   marker tables into maps and returns `{ groups, providers, resources }`.
+//! - `MUST` return all three keys as JSON objects keyed by marker key.
+//! - Never returns `Err` (mechanism: infallible `range_cloned` collection).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: empty tables yield empty maps.
+//! - Does not filter by provider or workspace; returns every row in the three
+//!   tables.
+//! - Empty tables yield empty maps.
 
 use std::sync::Arc;
 
@@ -22,7 +26,8 @@ use crate::{
 };
 
 #[command]
-/// Gets all source control management state.
+/// Returns every SCM provider, group and resource row from the marker tables;
+/// never returns `Err`.
 pub async fn GetAllSourceControlManagementState(
 	State:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {

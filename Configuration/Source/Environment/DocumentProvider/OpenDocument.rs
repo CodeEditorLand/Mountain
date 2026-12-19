@@ -1,17 +1,22 @@
-//! # Mountain::Environment::DocumentProvider::OpenDocument
+//! # Mountain::Environment::DocumentProvider::OpenDocument: open document
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `OpenDocument` for `MountainEnvironment`: an already-open URI focuses its
-//! tab (`sky://window/showTextDocument`); otherwise content comes from the
-//! caller, from disk for `file://`, or from Cocoon `$provideTextDocumentContent`
-//! (10 s) for custom schemes; the DTO is stored, `sky://documents/open` emitted
-//! and `$acceptModelAdded` sent.
+//! - `OpenDocument(<Environment>, <URIComponentsDTO>, <LanguageIdentifier>, <Content>) -> Result<Url, Common::Enum>`:
+//!   focuses an already-open URI via `sky://window/showTextDocument`;
+//!   otherwise resolves content from the caller, from disk for `file://`, or
+//!   from Cocoon `$provideTextDocumentContent` (10 s) for custom schemes, then
+//!   stores the DTO, emits `sky://documents/open` and sends `$acceptModelAdded`.
+//! - Refuses invalid URIs (mechanism: `Result` from `URIParsing`), non-UTF-8
+//!   disk bytes (mechanism: `Result` returning `FileSystemIO`), and non-string
+//!   sidecar content (mechanism: `Result` returning `IPCError`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid URI: parsing error; non-UTF-8 disk bytes: `FileSystemIO`;
-//!   non-string sidecar content: `IPCError`.
+//! - Emit failures for open/focus events are logged and not propagated.
+//! - Custom-scheme content always asks `cocoon-main`; no multi-host routing.
+//!
+//! Implementation detail: AlreadyOpenEvent is used only by OpenDocument.
 
 use std::sync::Arc;
 
@@ -24,10 +29,6 @@ use Common::{
 	IPC::{Provider::Trait as _, SkyEvent},
 };
 use serde_json::{Value, json};
-// `Emitter` was previously imported here for the now-replaced
-// direct `.emit(...)` calls; emit is now done via `LogSkyEmit`
-// which carries the trait import internally. `Manager` remains
-// because `.state::<...>()` below depends on it.
 use tauri::Manager;
 use url::Url;
 
@@ -55,6 +56,11 @@ fn AlreadyOpenEvent(uri:&Url) -> (&'static str, Value) {
 /// Opens a document. If the URI scheme is not native (`file`), it attempts to
 /// resolve the content from a registered sidecar provider
 /// (`TextDocumentContentProvider`).
+///
+/// # Errors
+///
+/// Returns `Err` for an invalid URI, unreadable or non-UTF-8 disk content, or
+/// invalid custom-scheme content.
 pub(super) async fn OpenDocument(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -211,16 +217,13 @@ pub(super) async fn OpenDocument(
 	Ok(uri)
 }
 
+/// Proves an already-open document focuses its tab instead of reopening.
 #[cfg(test)]
 mod Test {
 	use super::*;
 
-	/// Opening a document that is already open must not announce it as
-	/// newly opened.
-	///
-	/// The already-open branch re-emitted `sky://documents/open`, so every
-	/// repeat open looked like a fresh document to the workbench instead of
-	/// focusing the tab that already holds it.
+	/// Opening a document that is already open must focus its tab instead of
+	/// announcing it as newly opened.
 	#[test]
 	fn already_open_document_focuses_instead_of_reopening() {
 		let URI = Url::parse("file:///tmp/already-open.rs").expect("uri");

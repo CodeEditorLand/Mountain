@@ -1,20 +1,19 @@
-//! # Mountain::Environment::DebugProvider
+//! # Mountain::Environment::DebugProvider: debug provider facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Debug::Trait` for `MountainEnvironment`: the single impl block
-//! delegates `RegisterDebugConfigurationProvider`,
-//! `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand` and
-//! `StopDebugging` to the child modules (`ConnectPipeServerAdapter`,
-//! `ConnectServerAdapter`, `RegisterDebugAdapterDescriptorFactory`,
-//! `RegisterDebugConfigurationProvider`, `SendCommand`,
-//! `SpawnExecutableAdapter`, `StartDebugging`, `StopDebugging`).
+//! - `Debug::Trait` for `MountainEnvironment`: the impl delegates
+//!   `RegisterDebugConfigurationProvider`,
+//!   `RegisterDebugAdapterDescriptorFactory`, `StartDebugging`, `SendCommand`
+//!   and `StopDebugging` to the child modules.
+//! - `MUST` propagate child errors as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: child errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: each child owns its debug operation.
+//!
+//! Cohesive mechanism: the Debug::Trait impl delegates to the child modules;
+//! splitting the impl would separate one provider surface.
 
 /// Connects to a debug adapter over a Unix pipe or Windows named pipe.
 pub mod ConnectPipeServerAdapter;
@@ -49,6 +48,7 @@ use super::MountainEnvironment::MountainEnvironment;
 
 #[async_trait]
 impl Debug::Trait for MountainEnvironment {
+	/// Registers a debug configuration provider for `DebugType`.
 	async fn RegisterDebugConfigurationProvider(
 		&self,
 
@@ -67,6 +67,7 @@ impl Debug::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Registers a debug adapter descriptor factory for `DebugType`.
 	async fn RegisterDebugAdapterDescriptorFactory(
 		&self,
 
@@ -85,6 +86,7 @@ impl Debug::Trait for MountainEnvironment {
 		.await
 	}
 
+	/// Starts a debug session for the given configuration.
 	async fn StartDebugging(
 		&self,
 
@@ -95,6 +97,7 @@ impl Debug::Trait for MountainEnvironment {
 		StartDebugging::Fn(self, FolderURI, Configuration).await
 	}
 
+	/// Forwards a DAP command to the active session.
 	async fn SendCommand(
 		&self,
 
@@ -107,6 +110,7 @@ impl Debug::Trait for MountainEnvironment {
 		SendCommand::Fn(self, SessionID, Command, Arguments).await
 	}
 
+	/// Stops a debug session and notifies the extension host.
 	async fn StopDebugging(
 		&self,
 

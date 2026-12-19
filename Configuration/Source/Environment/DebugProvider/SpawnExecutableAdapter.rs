@@ -1,16 +1,21 @@
-//! # Mountain::Environment::DebugProvider::SpawnExecutableAdapter
+//! # Mountain::Environment::DebugProvider::SpawnExecutableAdapter: spawn
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns an `executable` debug adapter as a child process (command, args,
-//! optional cwd/env) and wires stdio: an mpsc-fed stdin writer, a stdout
-//! DAP-frame reader emitting `sky://debug/dap-message`, and a stderr drain into
-//! the dev log; returns `(sender, pid)`.
+//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) -> Result<(UnboundedSender<Vec<u8>>, Option<u32>), Common::Enum>`:
+//!   spawns an `executable` adapter (command, args, optional cwd/env), wires
+//!   stdin through an mpsc writer, reads DAP frames from stdout emitting
+//!   `sky://debug/dap-message`, drains stderr into the dev log, and returns
+//!   `(sender, pid)`.
+//! - Refuses a missing `command` (mechanism: `Result` returning
+//!   `InvalidArgument`), spawn failures and missing stdio pipes (mechanism:
+//!   `Result` returning `IPCError`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `command`: `InvalidArgument`; spawn failure or missing stdio
-//!   pipes: `IPCError`; write/read errors end the task.
+//! - Write, flush and read errors only log and end the corresponding task.
+//! - Malformed JSON bodies are emitted as `null`.
+//! - Does not wait on or reap the child process.
 
 use Common::Error::Common;
 use serde_json::{Value, json};
@@ -18,6 +23,12 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Spawns an executable debug adapter and returns its stdin sender and pid.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when `Descriptor` has no string `command`, and
+/// `IPCError` when the spawn fails or stdio pipes are missing.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
@@ -176,8 +187,7 @@ pub(crate) async fn Fn(
 	// (`Content-Length: <n>\r\n\r\n<json>`) and re-emits each
 	// JSON message on `sky://debug/dap-message` so the
 	// renderer / Cocoon-side reverse-RPC can route it to the
-	// originating session listener. Errors break the read
-	// loop and trigger session cleanup.
+	// originating session listener. Errors log and end the reader task.
 	let StdoutSessionID = SessionID.to_string();
 
 	let StdoutHandle = Environment.ApplicationHandle.clone();

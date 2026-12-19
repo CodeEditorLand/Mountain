@@ -1,16 +1,26 @@
-//! # Mountain::Command::TreeView::OnTreeViewSelectionChanged
+//! # Mountain::Command::TreeView::OnTreeViewSelectionChanged: reports a tree selection change
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `OnTreeViewSelectionChanged`: notifies the provider when
-//! tree-item selection changes (multi-select via `SelectedHandles`) through
-//! `TreeView::Provider::Trait::OnTreeSelectionChanged` and answers
-//! `{ "success": true }`.
+//! - `OnTreeViewSelectionChanged(ApplicationHandle, _State, ViewID,
+//!   SelectedHandles) -> Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::OnTreeSelectionChanged(ViewID,
+//!   SelectedHandles)` and answers `{ "success": true }` on `Ok(())`.
+//! - `MUST` forward every handle in `SelectedHandles`, which may hold more than
+//!   one entry for a multi-select.
+//! - `MUST` resolve the provider through
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//! - Refuses a provider failure with `"Failed to report tree view selection for
+//!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
+//!   provider `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged and returned as `"Failed to report tree view
-//!   selection for '<id>': ..."`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - An empty `SelectedHandles` is forwarded as an empty selection; it is not
+//!   rejected here.
+//! - Whether an unknown `ViewID` is tolerated is the provider's decision.
 
 use std::sync::Arc;
 
@@ -30,7 +40,13 @@ use crate::{
 };
 
 #[command]
-/// Reports tree view selection changes.
+/// Reports a tree selection change, including a multi-select, to the
+/// tree-view provider.
+///
+/// # Errors
+///
+/// Returns `"Failed to report tree view selection for '<ViewID>': <Error>"`
+/// when the tree-view provider refuses the call.
 pub async fn OnTreeViewSelectionChanged(
 	ApplicationHandle:AppHandle<Wry>,
 

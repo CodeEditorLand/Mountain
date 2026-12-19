@@ -1,17 +1,23 @@
-//! # Mountain::Environment::DocumentProvider::Notifications
+//! # Mountain::Environment::DocumentProvider::Notifications: model events
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fire-and-forget document lifecycle notifications to Cocoon:
-//! `NotifyModelAdded` (`$acceptModelAdded`), `NotifyModelChanged`
-//! (`$acceptModelChanged` with `versionId`/`changes`/`isDirty`/`isUndoing`/
-//! `isRedoing`), `NotifyModelSaved` (`$acceptModelSaved`) and
-//! `NotifyModelRemoved` (`$acceptModelRemoved`), all using `{external, $mid:
-//! 1}` URI components.
+//! - `NotifyModelAdded(<Environment>, <DocumentStateDTO>)`: sends
+//!   `$acceptModelAdded` to `cocoon-main`.
+//! - `NotifyModelChanged(<Environment>, <URI>, <NewVersion>, <Changes>, <IsDirty>, <IsUndoing>, <IsRedoing>)`:
+//!   sends `$acceptModelChanged` with `versionId`, `changes`, `isDirty`,
+//!   `isUndoing` and `isRedoing`.
+//! - `NotifyModelSaved(<Environment>, <URI>)`: sends `$acceptModelSaved`.
+//! - `NotifyModelRemoved(<Environment>, <URI>)`: sends `$acceptModelRemoved`.
+//! - `MUST` use `{external, $mid: 1}` URI components for changed, saved and
+//!   removed.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: send failures are logged and never propagated.
+//! - Fire-and-forget: send failures are logged and never propagated.
+//!
+//! Cohesive mechanism: NotifyModelAdded, NotifyModelChanged, NotifyModelSaved
+//! and NotifyModelRemoved share the Cocoon document-model notification shape.
 
 use std::sync::Arc;
 
@@ -216,6 +222,8 @@ pub(super) async fn NotifyModelRemoved(
 	}
 }
 
+/// Proves the model-changed payload carries the workbench's dirty/undo/redo
+/// state.
 #[cfg(test)]
 mod Test {
 	use super::*;

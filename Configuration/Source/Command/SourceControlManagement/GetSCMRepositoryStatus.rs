@@ -1,23 +1,31 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMRepositoryStatus
+//! # Mountain::Command::SourceControlManagement::GetSCMRepositoryStatus: repository status
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMRepositoryStatus`: one call answering the SCM
-//! viewlet's header for the open repository - branch, detached-HEAD flag,
-//! upstream ahead/behind counts, `origin` remote URL and the number of
-//! changed paths from `git status --porcelain=v1`.
+//! - `GetSCMRepositoryStatus(State, ProviderIdentifier) -> Result<Value,
+//!   String>`: resolves the repository via `RepositoryCwd`, reads the current
+//!   branch with `git rev-parse --abbrev-ref HEAD`, and returns `{ ahead,
+//!   behind, branch, changed, detached, remote, repository }`.
+//! - `MUST` set `detached` when the branch name is `HEAD`.
+//! - Reads ahead/behind with `git rev-list --left-right --count
+//!   @{upstream}...HEAD`, the changed count with `git status --porcelain=v1`,
+//!   and the `origin` URL with `git remote get-url origin`; each probe
+//!   degrades to `0`/`0`/`0`/`null` when it fails.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and a non-zero `rev-parse` exit with git's stderr (or `git
+//!   rev-parse exited with code <N>` when stderr is empty) (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The viewlet asked several commands for what one `git status`-scale probe
-//! answers; a repository with no upstream or no `origin` still has a branch
-//! and a change count, so those fields degrade to zero/empty instead of
-//! failing the whole call.
+//! - `ProviderIdentifier` is only logged; the command reads the workspace
+//!   repository resolved by `RepositoryCwd`.
+//! - The ahead/behind, changed-count and remote probes never fail the call;
+//!   failures degrade to zero or `null`.
+//! - Does not report per-remote status or submodule state.
 //!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - A repository whose `HEAD` cannot be read: the error naming the step.
+//! Because: the SCM viewlet header needs branch, counts and remote from one
+//! call, and a missing upstream or origin degrades instead of failing it.
 
 use std::sync::Arc;
 
@@ -32,7 +40,13 @@ use crate::{
 };
 
 #[command]
-/// Reads the SCM repository status.
+/// Reads branch, ahead/behind counts, changed count and `origin` URL for the
+/// open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or `git rev-parse` exits non-zero.
 pub async fn GetSCMRepositoryStatus(
 	State:State<'_, Arc<ApplicationState>>,
 

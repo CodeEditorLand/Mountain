@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ProvideCodeActionsImpl(application_handle, uri, position, context) -> Result<Value, String>`:
-//!   validates the request, parses `uri`, and invokes the provider's
-//!   `ProvideCodeActions` with the raw range-or-selection `position` and
-//!   `context` JSON values, returning the JSON-encoded result.
+//! - `ProvideCodeActionsImpl(application_handle, uri, position, context) ->
+//!   Result<Value, String>`: validates the request, parses `uri`, and invokes
+//!   the provider's `ProvideCodeActions` with the raw range-or-selection
+//!   `position` and `context` JSON values, returning the JSON-encoded result.
 //! - `MUST` return the provider result serialised as JSON.
 //! - Refuses invalid request parameters, an unparseable `uri`, provider errors
 //!   and JSON serialisation errors (mechanism: `Result`).
@@ -28,8 +28,14 @@ use super::{
 };
 use crate::dev_log;
 
-/// Implementation of code actions command - called by the command wrapper in
-/// the parent module.
+/// Validates the request, parses `uri`, and delegates to the provider's
+/// `ProvideCodeActions` with the raw range-or-selection `position` and
+/// `context` values.
+///
+/// # Errors
+///
+/// Returns an error string when validation fails, `uri` is not a valid URL,
+/// the provider returns an error, or the result cannot be serialised.
 pub(super) async fn ProvideCodeActionsImpl(
 	application_handle:AppHandle<Wry>,
 

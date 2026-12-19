@@ -1,16 +1,19 @@
-//! # Mountain::Environment::DebugProvider::ConnectPipeServerAdapter
+//! # Mountain::Environment::DebugProvider::ConnectPipeServerAdapter: pipe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Connects to a `{type: "pipeServer", path}` debug adapter over a Unix domain
-//! socket or Windows named pipe and wires the stream: an mpsc-fed writer task
-//! plus a DAP-frame reader re-emitting each message on
-//! `sky://debug/dap-message`; returns the sender.
+//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) -> Result<UnboundedSender<Vec<u8>>, Common::Enum>`:
+//!   connects to `{ type: "pipeServer", path }` over a Unix domain socket or
+//!   Windows named pipe, spawns an mpsc-fed writer task and a DAP-frame reader
+//!   that emits `sky://debug/dap-message` per message, and returns the sender.
+//! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism: `Result`)
+//!   and map connect failures to `IPCError`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `path`: `InvalidArgument`; connect failure: `IPCError`; write/read
-//!   errors end the corresponding task.
+//! - Write and read errors only log and end the corresponding task; the
+//!   returned sender does not report them.
+//! - Malformed JSON bodies are emitted as `null`.
 
 use Common::Error::Common;
 use serde_json::{Value, json};
@@ -18,6 +21,12 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Connects to a pipe debug adapter and returns the stdin frame sender.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when `Descriptor` has no string `path`, and
+/// `IPCError` when connecting to the pipe fails.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

@@ -1,21 +1,24 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMTags
+//! # Mountain::Command::SourceControlManagement::GetSCMTags: lists the open repository's tags
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMTags`: lists tags for the open repository newest
-//! first via `git tag --list --sort=-creatordate` with a tab-separated format
-//! (name, short commit, creation date) and returns
-//! `{ tags: [{ name, commit, date }] }`.
+//! - `GetSCMTags(State, ProviderIdentifier) -> Result<Value, String>`: runs
+//!   `git tag --list --sort=-creatordate` with the tab-separated format
+//!   `name`, short commit, iso-strict creation date, and returns
+//!   `{ tags: [{ name, commit, date }] }` newest first.
+//! - Refuses a missing workspace folder or a non-file folder URI with the
+//!   `RepositoryCwd::Fn` error verbatim (mechanism: `?` on `Result`).
+//! - Refuses a non-zero git exit with git's trimmed stderr, or
+//!   `git tag exited with code <ExitCode>` when stderr is empty (mechanism:
+//!   `match` on `ExitCode`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The SCM viewlet's branch/tag picker asks for tags alongside branches;
-//! without this command the tag list stayed empty.
-//!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Non-zero git exit: git's stderr verbatim (or an exit-code message).
+//! - `ProviderIdentifier` is logged only; the working directory is the first
+//!   workspace folder, resolved through `RepositoryCwd::Fn`.
+//! - A line with fewer than three tab-separated fields yields empty strings for
+//!   the missing fields rather than an error.
+//! - Ordering is git's `-creatordate` ordering, not a re-sort here.
 
 use std::sync::Arc;
 
@@ -30,7 +33,13 @@ use crate::{
 };
 
 #[command]
-/// Lists the tags of the open repository.
+/// Lists the tags of the open repository newest first as `{ tags: [...] }`.
+///
+/// # Errors
+///
+/// Returns the `RepositoryCwd::Fn` message when no workspace folder resolves
+/// to a local path, and git's trimmed stderr (or an exit-code message) when
+/// `git tag --list` exits non-zero.
 pub async fn GetSCMTags(
 	State:State<'_, Arc<ApplicationState>>,
 

@@ -1,16 +1,20 @@
-//! # Mountain::Environment::ConfigurationProvider::InspectValue
+//! # Mountain::Environment::ConfigurationProvider::InspectValue: inspection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `InspectConfigurationValue` for `MountainEnvironment`: re-reads each
-//! configuration layer individually (extension defaults, user
-//! `settings.json`, workspace `settings.json`) so callers see which scope
-//! supplies a value; dot-notation keys walk the nested JSON tree and
-//! `EffectiveValue` resolves Workspace → User → Default.
+//! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) -> Result<Option<InspectResult::Struct>, Common::Enum>`:
+//!   re-reads extension defaults, user `settings.json` and workspace
+//!   `settings.json` individually, walks dot-notation keys and resolves
+//!   `EffectiveValue` as Workspace -> User -> Default.
+//! - `MUST` return `None` when the key is absent from every scope.
+//! - Layer load errors propagate as `Common::Enum` (mechanism: `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A key absent from every scope: `None`; layer load failures propagate.
+//! - Ignores the `Overrides` argument; language-scoped overrides are not
+//!   consulted.
+//! - The underlying layer loaders currently always return `Ok`, so inspection
+//!   itself never returns `Err`.
 
 use Common::{
 	Configuration::DTO::{InspectResult, Overrides},
@@ -22,6 +26,10 @@ use tauri::Manager;
 use crate::{Environment::Utility, dev_log};
 
 /// Inspects a configuration key to get its value from all relevant scopes.
+///
+/// # Errors
+///
+/// Returns `Err` when a configuration layer fails to load.
 pub(super) async fn InspectConfigurationValue(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

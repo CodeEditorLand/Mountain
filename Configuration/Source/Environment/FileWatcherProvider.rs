@@ -1,16 +1,28 @@
-//! # Mountain::Environment::FileWatcherProvider
+//! # Mountain::Environment::FileWatcherProvider: file watcher provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
-//! watchers (inotify/FSEvents/ReadDirectoryChangesW) feed a single forwarder
-//! task that sends `$fileWatcher:event` notifications to Cocoon; events are
-//! debounced per `(handle, path, kind)` for 100 ms.
+//! - `FileSystem::Watcher::Trait` for `MountainEnvironment`: `notify`-based
+//!   watchers feed a single forwarder task that sends `$fileWatcher:event`
+//!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events are
+//!   debounced per `(handle, path, kind)` for 100 ms.
+//! - `MUST` deduplicate watchers with the same `(root, recursive, pattern)`
+//!   triple, aliasing later handles to the primary watcher.
+//! - `MUST` treat a watch on an absent path as deferred: log and return `Ok(())`
+//!   without a live OS watcher.
+//! - Refuses watcher creation and non-absent watch failures (mechanism: `Result`
+//!   returning `Unknown`); unwatch of an unknown handle is a no-op.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `notify::Error::MaxFilesWatch` (Linux watch cap) is propagated verbatim;
-//!   unwatch of an unknown handle is a no-op.
+//! - The event queue is bounded (4096); excess events are dropped by
+//!   `try_send`.
+//! - Deferred watchers are not recorded and do not start firing when the path
+//!   later appears.
+//! - A primary unregister leaves existing aliases dangling.
+//!
+//! Cohesive mechanism: WatcherEntry, WatcherState, the forwarder task and the
+//! FileSystem::Watcher::Trait impl share process-wide watcher state.
 
 use std::{
 	collections::HashMap,
@@ -43,8 +55,10 @@ const DebounceWindow:Duration = Duration::from_millis(100);
 /// be kept alive for the lifetime of the registration; dropping it releases
 /// the OS resources.
 pub struct WatcherEntry {
+	/// Live notify watcher; dropping it releases OS resources.
 	Watcher:RecommendedWatcher,
 
+	/// Last event time per `(path, kind)` for debouncing.
 	LastSeen:HashMap<(PathBuf, &'static str), Instant>,
 }
 
@@ -61,8 +75,10 @@ type DedupKey = (PathBuf, bool, Option<String>);
 /// event-forwarder task are singletons keyed on the MountainEnvironment
 /// handle. Access through `WatcherState::Get`.
 pub struct WatcherState {
+	/// Registered watcher entries keyed by handle.
 	pub Entries:Arc<BBTreeMap<String, WatcherEntry>>,
 
+	/// Bounded channel feeding the single event-forwarder task.
 	pub EventSender:
 		TokioMPSC::Sender<Common::FileSystem::Watcher::Event::Struct>,
 
@@ -110,9 +126,8 @@ impl WatcherState {
 					HandleToPrimary:Arc::new(BBTreeMap::new()),
 				});
 
-				// The forwarder task holds a weak ref to the environment so
-				// it unwinds cleanly if the env is ever torn down. State is
-				// captured by Arc clone for the alias fan-out lookup.
+				// The forwarder task holds a clone of the environment; state
+				// is captured by Arc clone for the alias fan-out lookup.
 				let env_clone = env.clone();
 
 				let state_clone = state.clone();
@@ -212,6 +227,7 @@ impl WatcherState {
 	}
 }
 
+/// Maps a `notify` event kind to the exposed watcher event kind.
 fn MapEventKind(
 	raw:&EventKind,
 ) -> Option<Common::FileSystem::Watcher::EventKind::Enum> {
@@ -314,6 +330,12 @@ fn CompileGlobToRegex(Pattern:&str) -> Option<regex::Regex> {
 
 #[async_trait]
 impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
+	/// Registers a watcher for `Root`, deduplicating matching registrations.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when the watcher cannot be created or a non-absent watch
+	/// fails.
 	async fn RegisterWatcher(
 		&self,
 
@@ -514,10 +536,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		// later. `notify` returns `Error::PathNotFound` / "No path was
 		// found"; failing the gRPC call counts against Cocoon's circuit
 		// breaker - 5 such probes at boot trip the breaker open and
-		// cascade into 60s of rejected reads. Record a "deferred" entry
-		// without a live OS watcher so Unregister still works; future
-		// events for that path won't fire, but the extension can re-
-		// register once the directory appears, just like in stock VS Code.
+		// cascade into 60s of rejected reads. Drop the watcher and return
+		// Ok without recording a handle entry; future events for that path
+		// won't fire, but the extension can re-register once the directory
+		// appears, just like in stock VS Code.
 		let WatchResult = watcher.watch(&Root, mode);
 
 		let _ = CompiledPattern;
@@ -568,9 +590,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 						error
 					);
 
-					// Drop watcher (no live subscription); record handle so
-					// Unregister still finds something to remove. We do NOT
-					// reuse the closure's notify::Watcher here.
+					// Drop the watcher; no live subscription or handle entry
+					// is recorded. Unregister remains a no-op for this handle.
 					drop(watcher);
 				} else {
 					return Err(Common::Enum::Unknown {
@@ -597,6 +618,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		Ok(())
 	}
 
+	/// Unregisters a watcher handle, removing an alias or the primary entry.
 	async fn UnregisterWatcher(
 		&self,
 

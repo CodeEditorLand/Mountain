@@ -1,34 +1,40 @@
-//! # Mountain::Environment::DocumentProvider
+//! # Mountain::Environment::DocumentProvider: document provider facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Document::Provider::Trait` for `MountainEnvironment`: the single impl block
-//! delegates `OpenDocument`, `SaveDocument`, `SaveDocumentAs`,
-//! `SaveAllDocuments` and `ApplyDocumentChanges` to private helper modules
-//! `OpenDocument`, `SaveOperations`, `ApplyChanges` and `Notifications`.
+//! - `Document::Provider::Trait` for `MountainEnvironment`: the impl delegates
+//!   `OpenDocument`, `SaveDocument`, `SaveDocumentAs`, `SaveAllDocuments` and
+//!   `ApplyDocumentChanges` to private `OpenDocument`, `SaveOperations` and
+//!   `ApplyChanges`; `Notifications` sends the Cocoon lifecycle notifications.
+//! - `MUST` propagate helper errors as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: helper errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: each child owns its document operation.
+//!
+//! Cohesive mechanism: the Document::Provider::Trait impl delegates to the child
+//! modules; splitting the impl would separate one provider surface.
 
 use Common::{Document, Document::Provider::Trait as _};
 use async_trait::async_trait;
 
-// Private helper modules (not re-exported)
+/// Opens documents and resolves content.
 mod OpenDocument;
 
+/// Saves single and all documents.
 mod SaveOperations;
 
+/// Applies document content changes.
 mod ApplyChanges;
 
+/// Sends document model lifecycle notifications to Cocoon.
 mod Notifications;
 
 #[async_trait]
 impl Document::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+	/// Opens a document and returns its URI.
 	async fn OpenDocument(
 		&self,
 
@@ -47,6 +53,7 @@ impl Document::Provider::Trait
 		.await
 	}
 
+	/// Saves the document at `URI`.
 	async fn SaveDocument(
 		&self,
 
@@ -55,6 +62,7 @@ impl Document::Provider::Trait
 		SaveOperations::SaveDocument(self, URI).await
 	}
 
+	/// Saves the document at `OriginalURI` to a new location.
 	async fn SaveDocumentAs(
 		&self,
 
@@ -65,6 +73,7 @@ impl Document::Provider::Trait
 		SaveOperations::SaveDocumentAs(self, OriginalURI, NewTargetURI).await
 	}
 
+	/// Saves every dirty document, optionally including non-file documents.
 	async fn SaveAllDocuments(
 		&self,
 
@@ -73,6 +82,7 @@ impl Document::Provider::Trait
 		SaveOperations::SaveAllDocuments(self, IncludeUntitled).await
 	}
 
+	/// Applies content changes to the document at `URI`.
 	async fn ApplyDocumentChanges(
 		&self,
 

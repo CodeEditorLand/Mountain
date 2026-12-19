@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ProvideReferencesImpl(application_handle, uri, position, context) -> Result<Value, String>`:
-//!   validates the request, parses `uri` and `position` as `Position::Struct`,
-//!   and invokes `ProvideReferences` with the raw `context` value, returning
-//!   the JSON-encoded result.
+//! - `ProvideReferencesImpl(application_handle, uri, position, context) ->
+//!   Result<Value, String>`: validates the request, parses `uri` and
+//!   `position` as `Position::Struct`, and invokes `ProvideReferences` with
+//!   the raw `context` value, returning the JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position`
 //!   that fails DTO deserialisation, provider errors and JSON serialisation
 //!   errors (mechanism: `Result`).
@@ -29,8 +29,14 @@ use super::{
 };
 use crate::dev_log;
 
-/// Implementation of references command - called by the command wrapper in the
-/// parent module.
+/// Validates the request, parses `uri` and `position`, and delegates to the
+/// provider's `ProvideReferences` with the raw `context` value.
+///
+/// # Errors
+///
+/// Returns an error string when validation fails, `uri` is not a valid URL,
+/// `position` cannot be deserialised, the provider returns an error, or the
+/// result cannot be serialised.
 pub(super) async fn ProvideReferencesImpl(
 	application_handle:AppHandle<Wry>,
 

@@ -1,15 +1,18 @@
-//! # Mountain::Environment::DebugProvider::StopDebugging
+//! # Mountain::Environment::DebugProvider::StopDebugging: session stop
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Stops a debug session: sends a graceful DAP `disconnect` frame to the
-//! adapter, unregisters the session (closing its stdin pipe), notifies Cocoon
-//! `$onDidTerminateDebugSession` and emits `sky://debug/sessionEnd`.
+//! - `Fn(<Environment>, <SessionID>) -> Result<(), Common::Enum>`: sends a
+//!   graceful DAP `disconnect` frame when the session has a live stdin sender,
+//!   unregisters the session (closing its stdin pipe), notifies Cocoon
+//!   `$onDidTerminateDebugSession` and emits `sky://debug/sessionEnd`.
+//! - `MUST` tolerate unknown sessions and serialize/send/notify failures and
+//!   always return `Ok(())`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown sessions, serialize/send/notify failures: logged and tolerated;
-//!   always returns `Ok(())`.
+//! - Always returns `Ok(())`: failures are logged, not reported to the caller.
+//! - Notifies `cocoon-main` directly rather than the session's owning sidecar.
 
 use std::sync::Arc;
 
@@ -24,6 +27,9 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Stops a debug session and emits termination notifications.
+///
+/// Always returns `Ok(())`; failures are logged and tolerated.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

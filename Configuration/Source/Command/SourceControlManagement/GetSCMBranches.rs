@@ -1,14 +1,23 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMBranches
+//! # Mountain::Command::SourceControlManagement::GetSCMBranches: branch list command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMBranches`: lists branches for the open repository via
-//! `git branch -a` with a tab-separated format (name, current marker, upstream)
-//! and returns `{branches: [{name, isCurrent, isRemote, upstream}]}`.
+//! - `GetSCMBranches(State, ProviderIdentifier) -> Result<Value, String>`:
+//!   runs `git branch -a --format=%(refname:short)%09%(HEAD)%09%(upstream:short)`
+//!   via `RunGit` and returns `{ branches: [{ isCurrent, isRemote, name,
+//!   upstream }] }`.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and a non-zero git exit with git's stderr (or `git branch
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-zero exit: git's stderr verbatim (or an exit-code message).
+//! - `ProviderIdentifier` is only logged; the command reads the workspace
+//!   repository resolved by `RepositoryCwd`.
+//! - `isRemote` is a heuristic: a name starting with `origin/` with no
+//!   upstream; a local branch named `origin/...` without an upstream is
+//!   reported as remote.
+//! - Does not resolve upstream ahead/behind counts.
 
 use std::sync::Arc;
 
@@ -23,7 +32,12 @@ use crate::{
 };
 
 #[command]
-/// Gets s c m branches.
+/// Lists local and remote branches of the open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero.
 pub async fn GetSCMBranches(
 	State:State<'_, Arc<ApplicationState>>,
 
@@ -71,9 +85,10 @@ pub async fn GetSCMBranches(
 				.filter(|U| !U.is_empty())
 				.map(str::to_owned);
 
-			// `--format=%(refname:short)` over `branch -a` yields remote
-			// refs as `origin/<name>`; locals never contain `/` unless the
-			// user named them so, which the upstream column disambiguates.
+			// `branch -a` reports remote refs as `origin/<name>`. `isRemote`
+			// treats an `origin/` prefix with no upstream as remote, so a
+			// local branch named `origin/...` without an upstream is
+			// misclassified.
 			let IsRemote = Upstream.is_none() && Name.starts_with("origin/");
 
 			json!({

@@ -1,19 +1,27 @@
-//! # Mountain::Environment::DebugProvider::RegisterDebugConfigurationProvider
+//! # Mountain::Environment::DebugProvider::RegisterDebugConfigurationProvider: register
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers a debug configuration provider (config resolver) for a debug type,
-//! recording its handle and owning sidecar in `ApplicationState`.
+//! - `Fn(<Environment>, <DebugType>, <ProviderHandle>, <SideCarIdentifier>) -> Result<(), Common::Enum>`:
+//!   records the debug configuration provider handle and owning sidecar for
+//!   `DebugType` in `ApplicationState`.
+//! - Refuses empty `DebugType` (mechanism: `Result` returning `InvalidArgument`)
+//!   and store failures (mechanism: `map_err` returning `Unknown`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty `DebugType`: `InvalidArgument`; duplicate/store failures:
-//!   `Common::Enum::Unknown`.
+//! - Does not validate that the sidecar exists or is connected.
 
 use Common::Error::Common;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Records a debug configuration provider for `DebugType`.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when `DebugType` is empty, or `Unknown` when
+/// storing the registration fails.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

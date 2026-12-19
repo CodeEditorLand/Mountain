@@ -1,16 +1,23 @@
-//! # Mountain::Command::SourceControlManagement::DiscoverSCMRepositories
+//! # Mountain::Command::SourceControlManagement::DiscoverSCMRepositories: repository discovery
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `DiscoverSCMRepositories`: finds the Git repositories under
-//! the open workspace folders - each folder and every ancestor carrying a
-//! `.git` entry (directory or worktree file) - and answers
-//! `{ repositories: [{ root, name }] }`, de-duplicated by root.
+//! - `DiscoverSCMRepositories(State) -> Result<Value, String>`: walks each
+//!   workspace folder URI and its ancestors, collects every path with a
+//!   `.git` entry into a `BTreeSet`, and returns `{ repositories: [{ name,
+//!   root }] }` sorted by root and de-duplicated.
+//! - `MUST` skip workspace folder URIs that are not file paths (mechanism:
+//!   `to_file_path` failure in `let ... else`).
+//! - `MUST` return `{ repositories: [] }` when no workspace folder is open;
+//!   never returns `Err`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No open workspace folder: `{ repositories: [] }`, never an error - a
-//!   window with no folder simply has no repositories.
+//! - Does not search descendants of workspace folders for repositories, only
+//!   each folder and its ancestors.
+//! - Does not validate that `.git` is a directory or readable file, only that
+//!   the path exists.
+//! - `name` is empty when the root has no file name.
 
 use std::{collections::BTreeSet, path::PathBuf, sync::Arc};
 
@@ -23,7 +30,8 @@ use crate::{
 };
 
 #[command]
-/// Discovers Git repositories under the open workspace folders.
+/// Discovers Git repository roots for the open workspace folders; never
+/// returns `Err`.
 pub async fn DiscoverSCMRepositories(
 	State:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {

@@ -1,15 +1,24 @@
-//! # Mountain::Command::TreeView::GetTreeViewItem
+//! # Mountain::Command::TreeView::GetTreeViewItem: fetches one tree item's metadata
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetTreeViewItem`: fetches a single tree item's metadata
-//! (label, icon, description, command, contextValue) by view id and element
-//! handle via the `TreeView::Provider::Trait` registry.
+//! - `GetTreeViewItem(ApplicationHandle, _State, ViewID, ElementHandle) ->
+//!   Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::GetTreeItem(ViewID, ElementHandle)` and returns
+//!   the item as JSON.
+//! - `MUST` resolve the provider through
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//! - Refuses a provider failure with `"Failed to get tree item for view
+//!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
+//!   provider `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged and returned as `"Failed to get tree item for
-//!   view '<id>': …"`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - The item's field set is the provider's serialisation, not fixed here.
+//! - An unknown `ViewID` or `ElementHandle` is not rejected here; the provider
+//!   decides.
 
 use std::sync::Arc;
 
@@ -29,7 +38,12 @@ use crate::{
 };
 
 #[command]
-/// Gets tree view item.
+/// Fetches the metadata of one tree item as JSON.
+///
+/// # Errors
+///
+/// Returns `"Failed to get tree item for view '<ViewID>': <Error>"` when the
+/// tree-view provider refuses the request.
 pub async fn GetTreeViewItem(
 	ApplicationHandle:AppHandle<Wry>,
 

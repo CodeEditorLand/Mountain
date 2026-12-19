@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MountainProvideHover(application_handle, uri, position) -> Result<Value, String>`:
-//!   `#[tauri::command]` (hover at cursor) that logs the request and
+//! - `MountainProvideHover(application_handle, uri, position) -> Result<Value,
+//!   String>`: `#[tauri::command]` (hover at cursor) that logs the request and
 //!   delegates to `Hover::ProvideHoverImpl`.
 //! - `MUST` keep the `MountainProvideHover` name: Tauri registers the command
 //!   by its function name.
@@ -21,7 +21,11 @@ use tauri::{AppHandle, Wry, command};
 use crate::{Command::LanguageFeature::Hover, dev_log};
 
 #[command]
-/// Mountains provide hover.
+/// Tauri command returning hover information for a URI and position.
+///
+/// # Errors
+///
+/// Propagates the error string from `ProvideHoverImpl`.
 pub async fn MountainProvideHover(
 	application_handle:AppHandle<Wry>,
 

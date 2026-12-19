@@ -1,27 +1,27 @@
-//! # Mountain::Environment::IPCProvider::Queue
+//! # Mountain::Environment::IPCProvider::Queue: offline notification queue
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bounded offline notification queue for `IPCProvider`: when a sidecar is not
-//! connected, `Enqueue` parks the `(method, parameters)` pair (oldest dropped
-//! past 64 entries per sidecar) and spawns one flusher task per sidecar that
-//! awaits `Vine::Client::WaitForClientConnection` (10 s budget) and then sends
-//! every queued notification in order through `Vine::Client::SendNotification`.
+//! - `Enqueue(<SideCarIdentifier>, <Method>, <Parameters>) -> usize`: parks the
+//!   `(Method, Parameters)` pair for a sidecar, dropping the oldest entry past
+//!   64 per sidecar, and starts one flusher task per sidecar.
+//! - `MUST` await `Vine::Client::WaitForClientConnection` with a 10 s budget and
+//!   then send every queued notification in order via
+//!   `Vine::Client::SendNotification`.
+//! - Refuses queues over 64 entries per sidecar (mechanism: `if` + `pop_front`,
+//!   drop logged) and a sidecar that does not connect within 10 s (mechanism:
+//!   `DropQueue`, drop count logged).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `SendNotificationToSideCar` used to fail outright whenever Cocoon had not
-//! finished its gRPC handshake; workbench notifications emitted during startup
-//! were lost. The queue keeps the fire-and-forget contract: the call returns
-//! `Ok` once the item is parked, and delivery happens when the connection
-//! lands.
+//! - `Enqueue` returns `0` when the queue mutex is poisoned.
+//! - A failed flush send is logged and the item is not retried.
 //!
-//! ## What it refuses
+//! Because: startup notifications would otherwise be lost before Cocoon's
+//! handshake completes.
 //!
-//! - More than 64 queued notifications per sidecar: the oldest is dropped and
-//!   the drop is logged.
-//! - A sidecar that never connects within 10 s: the queue is dropped and the
-//!   drop count is logged, never held forever.
+//! Cohesive mechanism: Enqueue, PopFront, DropQueue and Flush share the
+//! process-wide queue map and its single-flusher invariant.
 
 use std::{
 	collections::{HashMap, VecDeque},
@@ -42,11 +42,14 @@ const WaitBudgetMilliseconds:u64 = 10_000;
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
 struct Entry {
+	/// Pending `(method, parameters)` notifications in FIFO order.
 	Queue:VecDeque<(String, Value)>,
 
+	/// Whether a flusher task is already running for this sidecar.
 	Flushing:bool,
 }
 
+/// Returns the process-wide per-sidecar queue map.
 fn State() -> &'static Mutex<HashMap<String, Entry>> {
 	static Queues:OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
 
@@ -145,6 +148,7 @@ fn DropQueue(SideCarIdentifier:&str) -> usize {
 	}
 }
 
+/// Waits for the sidecar connection, then drains the queue in order.
 async fn Flush(SideCarIdentifier:String) {
 	let Connected = Client::WaitForClientConnection::Fn(
 		&SideCarIdentifier,

@@ -1,18 +1,33 @@
-//! # Mountain::Environment::CommandProvider
+//! # Mountain::Environment::CommandProvider: command execution provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Command::Executor::Trait` for `MountainEnvironment`: looks a command id up
-//! in the registry and runs a native Rust handler or proxies to the owning
-//! sidecar via Vine; unknown commands declared with `onCommand:<id>` trigger
-//! `$activateByEvent`, a 50 ms yield and a retry.
+//! - `Command::Executor::Trait` for `MountainEnvironment`: looks a command id up
+//!   in the registry and dispatches to a native Rust handler, a sidecar proxy
+//!   via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
+//!   `Capability/CommandRelay` is composed.
+//! - `ExecuteCommand(<Id>, <Argument>) -> Result<Value, Common::Enum>`:
+//!   returns the handler result, a `{"success": true}` ack for relay commands,
+//!   or `Value::Null` for recognized no-op commands.
+//! - `MUST` treat view-action auto-commands, workbench-internal no-ops and
+//!   activation-race commands as silent no-ops.
+//! - `MUST` retry once after lazy activation: send `$activateByEvent`
+//!   `onCommand:<Id>` to `cocoon-main`, yield 20 ms, then re-read the registry.
+//! - Refuses unknown command ids when no no-op fallback or contributing
+//!   extension applies (mechanism: `Result` returning `CommandNotFound`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown ids return `Value::Null` for view-action auto-commands,
-//!   workbench-internal no-ops and bootstrap-race commands; otherwise an error.
-//!   `LookupCommandContributingExtension` lives here because the entry alone
+//! - Does not guarantee delivery to a disconnected sidecar: Vine errors become
+//!   `IPCError`.
+//! - Lazy activation scans the cached `ScannedExtensions` registry; no IPC is
+//!   performed to discover the contributing extension.
+//! - The relay arm exists only when `Capability/CommandRelay` is composed.
+//! - `LookupCommandContributingExtension` lives here because only this entry
 //!   reads it.
+//!
+//! Cohesive mechanism: CommandHandler, its Clone impl, the Executor::Trait
+//! impl and LookupCommandContributingExtension share one dispatch path.
 
 use std::{future::Future, pin::Pin, sync::Arc};
 
@@ -39,6 +54,7 @@ use crate::Command::Relay::CommandRelay;
 pub enum CommandHandler<R:Runtime + 'static> {
 	/// A command handled by a native, asynchronous Rust function.
 	Native(
+		/// The native handler function.
 		fn(
 			AppHandle<R>,
 
@@ -52,7 +68,13 @@ pub enum CommandHandler<R:Runtime + 'static> {
 	),
 
 	/// A command implemented in an extension and proxied to a sidecar.
-	Proxied { SideCarIdentifier:String, CommandIdentifier:String },
+	Proxied {
+		/// Sidecar that owns the extension host.
+		SideCarIdentifier:String,
+
+		/// Command identifier inside the extension host.
+		CommandIdentifier:String,
+	},
 
 	/// A command owned by the UI side, reached through the composition's
 	/// relay. Registered only where a relay exists - see `Command::Relay`.

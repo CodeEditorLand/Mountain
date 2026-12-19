@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MountainProvideCodeActions(application_handle, uri, position, context) -> Result<Value, String>`:
-//!   `#[tauri::command]` that logs the request and delegates to
-//!   `CodeActions::ProvideCodeActionsImpl`.
+//! - `MountainProvideCodeActions(application_handle, uri, position, context) ->
+//!   Result<Value, String>`: `#[tauri::command]` that logs the request and
+//!   delegates to `CodeActions::ProvideCodeActionsImpl`.
 //! - `MUST` keep the `MountainProvideCodeActions` name: Tauri registers the
 //!   command by its function name.
 //! - Refuses nothing locally: errors from `ProvideCodeActionsImpl` propagate
@@ -21,7 +21,11 @@ use tauri::{AppHandle, Wry, command};
 use crate::{Command::LanguageFeature::CodeActions, dev_log};
 
 #[command]
-/// Mountains provide code actions.
+/// Tauri command returning code actions for a URI and range or selection.
+///
+/// # Errors
+///
+/// Propagates the error string from `ProvideCodeActionsImpl`.
 pub async fn MountainProvideCodeActions(
 	application_handle:AppHandle<Wry>,
 

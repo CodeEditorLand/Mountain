@@ -1,16 +1,21 @@
-//! # Mountain::Environment::DebugProvider::SendCommand
+//! # Mountain::Environment::DebugProvider::SendCommand: DAP command forwarding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends a DAP command to a debug session's adapter: frames
-//! `Content-Length: <n>\r\n\r\n{seq, type, command, arguments}` onto the
-//! adapter's stdin pipe when live, returning a stdio ack; otherwise routes via
-//! reverse-RPC `$sendDAPRequest` into the owning sidecar (15 s timeout).
+//! - `Fn(<Environment>, <SessionID>, <Command>, <Arguments>) -> Result<Value, Common::Enum>`:
+//!   builds a DAP request `{seq, type: "request", command, arguments}`; when
+//!   the session has a live stdin sender, frames it with `Content-Length` and
+//!   returns a stdio ack; otherwise sends `$sendDAPRequest` reverse-RPC to the
+//!   owning sidecar (default `cocoon-main`, 15 s timeout).
+//! - Refuses serialization failures and closed stdin channels (mechanism:
+//!   `Result` returning `IPCError`); reverse-RPC errors are logged and returned.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Serialisation or closed-channel failures: `IPCError`; reverse-RPC errors:
-//!   logged and returned.
+//! - Does not allocate or track DAP sequence numbers; `seq` comes from
+//!   `Arguments.seq` or defaults to `0`.
+//! - Does not wait for the adapter response on the stdio path; responses arrive
+//!   asynchronously on `sky://debug/dap-message`.
 
 use std::sync::Arc;
 
@@ -24,6 +29,12 @@ use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Forwards a DAP command to a debug session's adapter.
+///
+/// # Errors
+///
+/// Returns `IPCError` when serialization fails, the session's stdin channel is
+/// closed, or the reverse-RPC request fails.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
@@ -50,15 +61,11 @@ pub(crate) async fn Fn(
 		Environment.ApplicationState.Feature.Debug.GetDebugSession(&SessionID);
 
 	// DAP framing: producer must wrap the JSON message in a
-	// `Content-Length: <n>\r\n\r\n<body>` header. Sequence numbers
-	// are caller-allocated (the workbench's `RawDebugSession` keeps
-	// its own `_currentReqID`); we don't reorder. Wire the request
-	// shape that VS Code's `mainThreadDebugService.ts` produces:
-	// `{ seq, type: "request", command, arguments }`. Mountain
-	// doesn't currently track per-session seq numbers - upstream
-	// VS Code increments request_seq on the WORKBENCH side and we
-	// just forward verbatim - so we emit `0` here as a placeholder
-	// when the caller hasn't supplied one in `Arguments.seq`.
+	// `Content-Length: <n>\r\n\r\n<body>` header. The request shape
+	// matches VS Code's `mainThreadDebugService.ts`:
+	// `{ seq, type: "request", command, arguments }`. Mountain does not
+	// track per-session sequence numbers, so `seq` comes from
+	// `Arguments.seq` and defaults to `0`.
 	let RequestSeq = M!(Arguments |> Key("seq") |> Numbered |> Default);
 
 	let RequestArguments =

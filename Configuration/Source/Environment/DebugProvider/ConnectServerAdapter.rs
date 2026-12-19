@@ -1,15 +1,19 @@
-//! # Mountain::Environment::DebugProvider::ConnectServerAdapter
+//! # Mountain::Environment::DebugProvider::ConnectServerAdapter: TCP adapter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Connects to a `{type: "server", port, host?}` debug adapter over TCP and
-//! wires the stream: an mpsc-fed writer task plus a DAP-frame reader that
-//! re-emits each message on `sky://debug/dap-message`; returns the sender.
+//! - `Fn(<Environment>, <Descriptor>, <SessionID>, <TargetSideCar>) -> Result<UnboundedSender<Vec<u8>>, Common::Enum>`:
+//!   connects to `{ type: "server", port, host? }` (host defaults to
+//!   `127.0.0.1`) over TCP, spawns an mpsc-fed writer task and a DAP-frame
+//!   reader that emits `sky://debug/dap-message` per message, and returns the
+//!   sender.
+//! - `MUST` reject a missing `port` with `InvalidArgument` (mechanism: `Result`)
+//!   and map connect failures to `IPCError`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `port`: `InvalidArgument`; connect failure: `IPCError`; write/read
-//!   errors end the corresponding task.
+//! - Write and read errors only log and end the corresponding task.
+//! - Malformed JSON bodies are emitted as `null`.
 
 use Common::Error::Common;
 use serde_json::{Value, json};
@@ -17,6 +21,12 @@ use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Connects to a TCP debug adapter and returns the stdin frame sender.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when `Descriptor` has no numeric `port`, and
+/// `IPCError` when connecting fails.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

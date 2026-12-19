@@ -1,17 +1,23 @@
-//! # Mountain::Environment::DiagnosticProvider
+//! # Mountain::Environment::DiagnosticProvider: diagnostics provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Diagnostic::Manager::Trait` for `MountainEnvironment`: `SetDiagnostics`
-//! stores per-owner, per-URI markers (empty array clears) and emits
-//! `sky://diagnostics/changed` with both `Uris` and `changedURIs` payloads;
-//! `ClearDiagnostics` removes an owner and emits empty marker sets;
-//! `GetAllDiagnostics` aggregates all owners optionally filtered by URI.
+//! - `Diagnostic::Manager::Trait` for `MountainEnvironment`: `SetDiagnostics`
+//!   stores per-owner, per-URI markers (empty array or `None` clears) and emits
+//!   `sky://diagnostics/changed` with both `Uris` and `changedURIs`;
+//!   `ClearDiagnostics` removes an owner and emits empty marker sets;
+//!   `GetAllDiagnostics` aggregates all owners, optionally filtered by URI and
+//!   severity (`severity`/`minSeverity` caps the level).
+//! - Refuses an unparseable entries payload (mechanism: `Result` returning
+//!   `InvalidArgument`); a bad URI entry is skipped with a warning while the
+//!   rest of the batch is kept (mechanism: `match` `continue`); emit failures
+//!   are logged.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparseable entries: `InvalidArgument`; a bad URI is skipped with a
-//!   warning (rest of the batch kept); emit failures are logged.
+//! - Does not implement code actions/quick fixes, inline messages, history,
+//!   export, suppression comments, telemetry, remote diagnostics or caching.
+//! - Emit failures are logged and not propagated.
 
 use Common::{
 	Diagnostic,
@@ -22,10 +28,6 @@ use Common::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-// `tauri::Emitter` is no longer used directly here - all emits
-// route through `LogSkyEmit` which carries the trait import. The
-// import was previously here for the direct `.emit()` calls now
-// replaced. Removed to keep the file warning-clean.
 use super::{MountainEnvironment::MountainEnvironment, Utility};
 use crate::{
 	ApplicationState::DTO::MarkerDataDTO::MarkerDataDTO,
@@ -41,8 +43,7 @@ use crate::{
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
 	/// Sets or updates diagnostics for multiple resources from a specific
-	/// owner. Empty marker arrays are treated as clearing diagnostics for that
-	/// URI.
+	/// owner. Empty marker arrays or `None` clear diagnostics for that URI.
 	async fn SetDiagnostics(
 		&self,
 
@@ -271,7 +272,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 	/// Retrieves all diagnostics, optionally filtered by a resource URI.
 	/// Returns diagnostics aggregated from all owners for the specified
-	/// resource(s).
+	/// resource(s). An object filter may also carry `severity` or
+	/// `minSeverity`.
 	async fn GetAllDiagnostics(
 		&self,
 

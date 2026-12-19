@@ -1,16 +1,25 @@
-//! # Mountain::Command::TreeView::RestoreTreeView
+//! # Mountain::Command::TreeView::RestoreTreeView: restores tree-view state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `RestoreTreeView`: applies tree-view state captured by
-//! `PersistTreeView` when a view is recreated or the workspace reloads, through
-//! `TreeView::Provider::Trait::RestoreTreeViewState`, and answers
-//! `{ "success": true }`.
+//! - `RestoreTreeView(ApplicationHandle, _State, ViewID, StateValue) ->
+//!   Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::RestoreTreeViewState(ViewID, StateValue)` and
+//!   answers `{ "success": true }` on `Ok(())`.
+//! - `MUST` resolve the provider through
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//! - Refuses a provider failure with `"Failed to restore tree view '<ViewID>':
+//!   <Error>"`, logged and returned (mechanism: `match` on the provider
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged and returned as `"Failed to restore tree view
-//!   '<id>': ..."`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - `StateValue` is forwarded unvalidated; a shape the provider does not
+//!   recognise is the provider's refusal, not this command's.
+//! - When a view is recreated or a workspace reloads is the caller's trigger;
+//!   this command only applies the state it is given.
 
 use std::sync::Arc;
 
@@ -30,7 +39,12 @@ use crate::{
 };
 
 #[command]
-/// Restores tree view state.
+/// Applies previously persisted state to one tree view.
+///
+/// # Errors
+///
+/// Returns `"Failed to restore tree view '<ViewID>': <Error>"` when the
+/// tree-view provider refuses the call.
 pub async fn RestoreTreeView(
 	ApplicationHandle:AppHandle<Wry>,
 

@@ -1,18 +1,28 @@
-//! # Mountain::Environment::ConfigurationProvider::UpdateValue
+//! # Mountain::Environment::ConfigurationProvider::UpdateValue: config writes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `UpdateConfigurationValue` for `MountainEnvironment`: resolves the target
-//! (`User`/`UserLocal` → app-config `settings.json`, `Workspace`, first folder
-//! `.vscode/settings.json`, `Memory` in-memory only), read-modify-writes the
-//! file (supporting `[<lang>]` blocks; `null` removes a key), clears the parse
-//! cache, re-merges, emits `sky://configuration/changed` and notifies Cocoon
-//! `configuration.change`.
+//! - `UpdateConfigurationValue(<Environment>, <Key>, <Value>, <Target>, <Overrides>, <ScopeToLanguage>) -> Result<(), Common::Enum>`:
+//!   resolves the target file, read-modify-writes it (supporting `[<lang>]`
+//!   blocks; `null` removes a key), clears the parse cache, re-merges, emits
+//!   `sky://configuration/changed` and notifies Cocoon `configuration.change`.
+//! - `MUST` map `User`/`UserLocal` to the app-config `settings.json`,
+//!   `Workspace` to the workspace settings path, `WorkspaceFolder` to the first
+//!   folder's `.vscode/settings.json`, and `Memory` to the in-memory merged
+//!   config only.
+//! - Refuses `Default`/`Policy` targets (mechanism: `Result` returning
+//!   `InvalidArgument`), missing config paths or folders (mechanism: `Result`
+//!   returning `ConfigurationLoad`), and write/serialization errors (mechanism:
+//!   `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Default`/`Policy` targets: `InvalidArgument` (read-only); missing config
-//!   path or folders: `ConfigurationLoad`; IO errors propagate.
+//! - Ignores `ScopeToLanguage`.
+//! - `WorkspaceFolder` uses the first open workspace folder; per-folder
+//!   overrides are not plumbed through.
+//! - `Memory` writes live only for the session.
+//! - A missing or malformed settings file is treated as an empty object; read
+//!   failures are defaulted rather than propagated.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -37,6 +47,13 @@ use crate::{
 };
 
 /// Updates a configuration value in the appropriate `settings.json` file.
+///
+/// `ScopeToLanguage` is currently ignored.
+///
+/// # Errors
+///
+/// Returns `Err` for read-only targets, missing config paths, JSON
+/// serialization failures or file write failures.
 pub(super) async fn UpdateConfigurationValue(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

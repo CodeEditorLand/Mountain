@@ -1,16 +1,20 @@
-//! # Mountain::Environment::DocumentProvider::ApplyChanges
+//! # Mountain::Environment::DocumentProvider::ApplyChanges: apply changes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `ApplyDocumentChanges` for `MountainEnvironment`: applies an LSP-style
-//! change payload to the in-memory `DocumentStateDTO` in `OpenDocuments`, then
-//! forwards it to Cocoon via `NotifyModelChanged` unless the change is stale
-//! (`ShouldNotify`).
+//! - `ApplyDocumentChanges(<Environment>, <URI>, <NewVersionIdentifier>, <ChangesDTOCollection>, <IsDirtyAfterChange>, <IsUndoing>, <IsRedoing>) -> Result<(), Common::Enum>`:
+//!   applies an LSP-style change payload to the in-memory `DocumentStateDTO` in
+//!   `OpenDocuments`, then forwards it to Cocoon via `NotifyModelChanged`
+//!   unless the change is stale (`ShouldNotify`).
+//! - Refuses model errors (mechanism: `Result`); unknown URIs and stale changes
+//!   are logged and ignored with `Ok(())` (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown URIs: logged as a warning and ignored; stale changes: logged and
-//!   not forwarded; model errors propagate.
+//! - Does not create a document for an unknown URI; it only logs and returns
+//!   `Ok(())`.
+//! - Notification send failures are handled by `Notifications` (logged, not
+//!   propagated).
 
 use Common::Error::Common;
 use serde_json::Value;
@@ -19,6 +23,10 @@ use url::Url;
 use crate::{Environment::Utility, dev_log};
 
 /// Applies a collection of content changes to a document.
+///
+/// # Errors
+///
+/// Returns `Err` when the document model rejects the change.
 pub(super) async fn ApplyDocumentChanges(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

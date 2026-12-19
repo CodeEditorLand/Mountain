@@ -1,20 +1,20 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMStashes
+//! # Mountain::Command::SourceControlManagement::GetSCMStashes: stash list command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMStashes`: lists stash entries newest first via
-//! `git stash list --format=%gd%09%gs%09%ci` and returns
-//! `{ stashes: [{ ref, message, date }] }`.
+//! - `GetSCMStashes(State, ProviderIdentifier) -> Result<Value, String>`:
+//!   runs `git stash list --format=%gd%09%gs%09%ci` via `RunGit` and returns
+//!   `{ stashes: [{ date, message, ref }] }`.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and a non-zero git exit with git's stderr (or `git stash list
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Paired with `ExecuteSCMCommand`'s `stash`/`stashPop` verbs so the SCM
-//! surface can show and restore the stash stack.
-//!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Non-zero git exit: git's stderr verbatim (or an exit-code message).
+//! - `ProviderIdentifier` is only logged; the command reads the workspace
+//!   repository resolved by `RepositoryCwd`.
+//! - Does not inspect stash contents or restore entries; `ExecuteSCMCommand`
+//!   owns the `stash` and `stashPop` verbs.
 
 use std::sync::Arc;
 
@@ -30,6 +30,11 @@ use crate::{
 
 #[command]
 /// Lists the stash entries of the open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero.
 pub async fn GetSCMStashes(
 	State:State<'_, Arc<ApplicationState>>,
 

@@ -1,17 +1,31 @@
-//! # Mountain::Environment::ConfigurationProvider::Loading
+//! # Mountain::Environment::ConfigurationProvider::Loading: load and merge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration loading, caching and merging: `ReadAndParseConfigurationFile`
-//! (250 ms TTL parse cache), `initialize_and_merge_configurations` (Default →
-//! User → Workspace deep merge), `CollectDefaultConfigurations` (extension
-//! `contributes.configuration` defaults) and `ClearSettingsFileCache`
-//! (invalidated by `UpdateValue` after every write).
+//! - `ReadAndParseConfigurationFile(<Environment>, <Path>) -> Result<Value, Common::Enum>`:
+//!   reads and parses one settings file, caching the parsed value for 250 ms;
+//!   missing, unreadable or malformed files yield an empty object.
+//! - `Fn(<Environment>) -> Result<(), Common::Enum>`: re-reads Default -> User
+//!   -> Workspace and stores the merged object in `GlobalConfiguration`,
+//!   merging one level of nested objects per top-level key.
+//! - `CollectDefaultConfigurations(<ApplicationState>) -> Result<Value, Common::Enum>`:
+//!   collects extension `contributes.configuration` defaults in both object
+//!   and array shapes.
+//! - `ClearSettingsFileCache()`: drops every cached parse.
+//! - `MUST` never propagate read or parse failures from
+//!   `ReadAndParseConfigurationFile`; those return an empty object.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unreadable or malformed settings files are treated as empty objects; cache
-//!   entries expire after 250 ms.
+//! - The merge is not recursive: only one nested object level is merged per
+//!   top-level key; deeper objects are replaced.
+//! - `ReadAndParseConfigurationFile` and `CollectDefaultConfigurations` never
+//!   return `Err`; their `Result` is always `Ok`.
+//! - Cache entries are per path and expire after 250 ms.
+//!
+//! Cohesive mechanism: ClearSettingsFileCache, ReadAndParseConfigurationFile,
+//! Fn, CollectDefaultConfigurations and InsertDottedDefault share the parse
+//! cache and merge state.
 
 use std::{
 	collections::HashMap,
@@ -36,23 +50,21 @@ use crate::{
 	dev_log,
 };
 
-/// Short TTL cache for parsed `settings.json` reads. The
-/// `InspectConfigurationValue` handler reads BOTH the user
-/// settings.json and the workspace settings.json on every call;
-/// log audit `20260501T053137` shows ~57 Inspect calls per session
-/// = 114 disk reads of the same one or two files. With this cache,
-/// repeated reads within `TTL_MS` reuse the parsed `Value` and a
-/// burst of Inspects collapses to ~1 disk read per file. TTL is
-/// short enough (250ms) that user edits to settings.json show up
-/// within a quarter-second.
+/// Short TTL cache for parsed `settings.json` reads: repeated reads within
+/// `SettingsFileCacheTTLMilliseconds` reuse the parsed `Value`; 250 ms keeps
+/// user edits visible within a quarter-second.
 const SettingsFileCacheTTLMilliseconds:u64 = 250;
 
+/// One cached parse and the instant it was stored.
 struct CachedSettingsValue {
+	/// When `Parsed` was read.
 	StoredAt:Instant,
 
+	/// Parsed JSON content of the settings file.
 	Parsed:Value,
 }
 
+/// Returns the process-wide settings parse cache.
 fn SettingsFileCache() -> &'static BBTreeMap<PathBuf, CachedSettingsValue> {
 	static Cache:OnceLock<BBTreeMap<PathBuf, CachedSettingsValue>> =
 		OnceLock::new();
@@ -60,9 +72,8 @@ fn SettingsFileCache() -> &'static BBTreeMap<PathBuf, CachedSettingsValue> {
 	Cache.get_or_init(BBTreeMap::new)
 }
 
-/// Drop every cached settings.json parse. Caller: any code path
-/// that mutates settings (`UpdateConfigurationValue`,
-/// `initialize_and_merge_configurations`).
+/// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
+/// writing settings.
 pub(crate) fn ClearSettingsFileCache() {
 	let Cache = SettingsFileCache();
 
@@ -79,7 +90,9 @@ pub(crate) fn ClearSettingsFileCache() {
 	}
 }
 
-/// An internal helper to read and parse a single JSON configuration file.
+/// Reads and parses a single JSON configuration file, returning an empty
+/// object when the path is absent, unreadable or malformed; successful parses
+/// are cached for 250 ms.
 pub(super) async fn ReadAndParseConfigurationFile(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -138,8 +151,12 @@ pub(super) async fn ReadAndParseConfigurationFile(
 	Ok(Value::Object(Map::new()))
 }
 
-/// Logic to load and merge all configuration files into the effective
-/// configuration stored in `ApplicationState`.
+/// Loads and merges all configuration files into the effective configuration
+/// stored in `ApplicationState`.
+///
+/// # Errors
+///
+/// Returns `Err` when configuration loading fails.
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<(), Common::Enum> {
@@ -173,14 +190,14 @@ pub async fn Fn(
 		ReadAndParseConfigurationFile(Environment, &workspace_settings_path)
 			.await?;
 
-	// A true deep merge is required here. The merge order matches the cascade:
-	// Default (base) → User (overrides default) → Workspace (overrides user)
+	// Merge order matches the cascade:
+	// Default (base) -> User (overrides default) -> Workspace (overrides user)
 	let mut merged = M!(default_config.as_object().cloned() |> Default);
 
 	match user_config.as_object() {
 		Some(user_map) => {
 			for (key, value) in user_map {
-				// Deep merge nested objects, shallow merge at root level
+				// Merge one level of nested objects; otherwise insert/replace.
 				if value.is_object()
 					&& merged.get(key.as_str()).is_some_and(|v| v.is_object())
 				{
@@ -268,10 +285,10 @@ pub async fn Fn(
 
 /// Collects default configurations from all installed extensions.
 ///
-/// Reads each extension's `contributes.configuration` entry and pulls
-/// the `default` value out of every property declaration. Stock VS Code
-/// extensions (vscode.git, vscode.npm, gitlens, etc.) declare their
-/// settings via the `properties` map shape:
+/// Reads each extension's `contributes.configuration` entry and pulls the
+/// `default` value out of every property declaration. Stock VS Code extensions
+/// (vscode.git, vscode.npm, gitlens, etc.) declare their settings via the
+/// `properties` map shape:
 ///
 /// ```jsonc
 /// "contributes": {
@@ -286,20 +303,11 @@ pub async fn Fn(
 /// }
 /// ```
 ///
-/// The previous implementation searched for a `[ {key, value} ]` array
-/// shape that doesn't exist in any real VS Code manifest, so EVERY
-/// `vscode.workspace.getConfiguration(...).get('foo')` lookup fell
-/// through to undefined. Extensions that use the lookup's first arg
-/// alone (no explicit default) saw undefined and silently bailed -
-/// which is the failure mode behind vscode.git activating but never
-/// reaching `vscode.scm.createSourceControl(...)`.
-///
-/// `contributes.configuration` accepts BOTH a single object AND an
-/// array of objects (older multi-section schema), so we walk both
-/// shapes and recursively dive into `properties`. The dotted key
-/// (`git.enabled`) is split into a nested map shape so callers using
-/// `InspectConfigurationValue`'s `path.split('.').try_fold(...)`
-/// land on the right node.
+/// `contributes.configuration` accepts both a single object and an array of
+/// objects (older multi-section schema), so both shapes are walked and
+/// `properties` is read from each block. Dotted keys (`git.enabled`) are split
+/// into a nested map shape so callers using `InspectConfigurationValue`'s
+/// `path.split('.').try_fold(...)` land on the right node.
 pub(super) fn CollectDefaultConfigurations(
 	application_state:&crate::ApplicationState::State::ApplicationState::ApplicationState,
 ) -> Result<Value, Common::Enum> {
@@ -394,7 +402,7 @@ fn InsertDottedDefault(
 		// Conflicting prior insert (e.g. another extension declared
 		// `git` as a non-object). Replace with a fresh map so we don't
 		// silently drop the deeper key. Last-writer-wins matches the
-		// merge precedence in `initialize_and_merge_configurations`.
+		// merge precedence in `Loading::Fn`.
 		*entry = Value::Object(Map::new());
 	}
 

@@ -1,19 +1,21 @@
-//! # Mountain::Environment::FileSystemProvider
+//! # Mountain::Environment::FileSystemProvider: file system provider facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `FileSystem::Reader::Trait` and `Writer::Trait` for `MountainEnvironment`:
-//! the impl blocks delegate `ReadFile`, `StatFile`, `ReadDirectory`,
-//! `WriteFile`, `CreateDirectory`, `Delete`, `Rename`, `Copy` and `CreateFile`
-//! to the private `ReadOperations`/`WriteOperations` submodules, which enforce
-//! `Utility::PathSecurity::IsPathAllowedForAccess` before touching the disk.
+//! - `FileSystem::Reader::Trait` and `Writer::Trait` for `MountainEnvironment`:
+//!   the impls delegate `ReadFile`, `StatFile`, `ReadDirectory`, `WriteFile`,
+//!   `CreateDirectory`, `Delete`, `Rename`, `Copy` and `CreateFile` to
+//!   `ReadOperations`/`WriteOperations`, which enforce
+//!   `Utility::PathSecurity::Fn` before disk access.
+//! - `MUST` propagate path security and IO errors as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: path security and IO errors propagate as
-//!   `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: each operation child enforces path security and
+//!   performs the IO.
+//!
+//! Cohesive mechanism: the Reader::Trait and Writer::Trait impls delegate to the
+//! operation modules; splitting the impls would separate one provider surface.
 
 use std::path::PathBuf;
 
@@ -29,9 +31,10 @@ use async_trait::async_trait;
 
 use super::MountainEnvironment::MountainEnvironment;
 
-// Private submodules containing the actual implementation
+/// File read, stat and directory listing operations.
 mod ReadOperations;
 
+/// File write, create, delete, rename and copy operations.
 mod WriteOperations;
 
 #[async_trait]

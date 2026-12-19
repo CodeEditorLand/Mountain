@@ -1,16 +1,24 @@
-//! # Mountain::Command::TreeView::OnTreeViewExpansionChanged
+//! # Mountain::Command::TreeView::OnTreeViewExpansionChanged: reports a tree node expansion change
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `OnTreeViewExpansionChanged`: notifies the provider when a
-//! tree node is expanded or collapsed through
-//! `TreeView::Provider::Trait::OnTreeNodeExpanded` and answers
-//! `{ "success": true }`.
+//! - `OnTreeViewExpansionChanged(ApplicationHandle, _State, ViewID,
+//!   ElementHandle, IsExpanded) -> Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::OnTreeNodeExpanded(ViewID, ElementHandle,
+//!   IsExpanded)` and answers `{ "success": true }` on `Ok(())`.
+//! - `MUST` resolve the provider through
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//! - Refuses a provider failure with `"Failed to report tree view expansion for
+//!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
+//!   provider `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged and returned as `"Failed to report tree view
-//!   expansion for '<id>': ..."`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - Whether an unknown `ViewID` or `ElementHandle` is tolerated is the
+//!   provider's decision; this command does not check.
+//! - Nothing about the node's children is refreshed here.
 
 use std::sync::Arc;
 
@@ -30,7 +38,12 @@ use crate::{
 };
 
 #[command]
-/// Reports tree node expansion changes.
+/// Reports a tree node expansion or collapse to the tree-view provider.
+///
+/// # Errors
+///
+/// Returns `"Failed to report tree view expansion for '<ViewID>': <Error>"`
+/// when the tree-view provider refuses the call.
 pub async fn OnTreeViewExpansionChanged(
 	ApplicationHandle:AppHandle<Wry>,
 

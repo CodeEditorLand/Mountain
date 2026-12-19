@@ -1,15 +1,24 @@
-//! # Mountain::Command::TreeView::GetTreeViewChildren
+//! # Mountain::Command::TreeView::GetTreeViewChildren: fetches a tree node's children
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetTreeViewChildren`: fetches children for a tree node
-//! (`ElementHandle = None` returns the root level) through the
-//! `TreeView::Provider::Trait` registry.
+//! - `GetTreeViewChildren(ApplicationHandle, _State, ViewID, ElementHandle) ->
+//!   Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::GetChildren(ViewID, ElementHandle)` and returns
+//!   the result as JSON; `ElementHandle = None` asks for the root level.
+//! - `MUST` resolve the provider through
+//!   `ApplicationRunTime::Environment.Require::<Arc<dyn TreeView::Provider::Trait>>()`.
+//! - Refuses a provider failure with `"Failed to get children for tree view
+//!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
+//!   provider `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Provider failures: logged and returned as `"Failed to get children for
-//!   tree view '<id>': …"`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - The JSON shape is whatever the provider serialises; this command does not
+//!   reshape or validate it.
+//! - An unknown `ViewID` is not rejected here; the provider decides.
 
 use std::sync::Arc;
 
@@ -29,7 +38,13 @@ use crate::{
 };
 
 #[command]
-/// Gets tree view children.
+/// Fetches the children of one tree node, or of the root when `ElementHandle`
+/// is `None`.
+///
+/// # Errors
+///
+/// Returns `"Failed to get children for tree view '<ViewID>': <Error>"` when
+/// the tree-view provider refuses the request.
 pub async fn GetTreeViewChildren(
 	ApplicationHandle:AppHandle<Wry>,
 

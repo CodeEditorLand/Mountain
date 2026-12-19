@@ -1,16 +1,20 @@
-//! # Mountain::Environment::ConfigurationProvider::GetValue
+//! # Mountain::Environment::ConfigurationProvider::GetValue: cache read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `GetConfigurationValue` for `MountainEnvironment`: reads the pre-merged
-//! `GlobalConfiguration` cache with no disk I/O; `None` returns the whole
-//! object, `Some("a.b.c")` walks nested keys; a matching `[<language>]` block
-//! overlays language-scoped values when `OverrideIdentifier` is set.
+//! - `GetConfigurationValue(<Environment>, <Section>, <Overrides>) -> Result<Value, Common::Enum>`:
+//!   reads the pre-merged `GlobalConfiguration` cache with no disk I/O; `None`
+//!   returns the whole object, `Some("a.b.c")` walks nested keys.
+//! - `MUST` overlay matching `[<language>]` block values when
+//!   `OverrideIdentifier` is set.
+//! - Missing intermediate or leaf keys yield `Value::Null` and log a warning
+//!   (mechanism: `match` returning `Ok(Value::Null)`), not an error.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing intermediate/leaf keys: `Value::Null` (not an error), matching VS
-//!   Code's `undefined`.
+//! - Does not read or refresh settings files; freshness depends on `Loading`.
+//! - A language block only overrides the exact top-level key of the requested
+//!   section; a missing nested remainder falls back to the base value.
 
 use Common::{
 	Configuration::DTO::{Overrides, Overrides::Struct},
@@ -23,7 +27,7 @@ use crate::dev_log;
 /// Retrieves a configuration value from the cached, merged configuration.
 /// When `overrides.OverrideIdentifier` is set, language-scoped values
 /// from `[<language>]` blocks in settings.json take precedence over base
-/// values.
+/// values. Missing keys yield `Value::Null` and log a warning.
 pub(super) async fn GetConfigurationValue(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

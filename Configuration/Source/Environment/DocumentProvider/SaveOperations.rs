@@ -1,19 +1,28 @@
-//! # Mountain::Environment::DocumentProvider::SaveOperations
+//! # Mountain::Environment::DocumentProvider::SaveOperations: save operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `SaveDocument`, `SaveDocumentAs` and `SaveAllDocuments` for
-//! `MountainEnvironment`: save clears `IsDirty`, writes the text, emits
-//! `sky://documents/saved` and notifies Cocoon; save-as shows a native dialog
-//! when no target is given, writes, re-keys `OpenDocuments`, notifies
-//! removed/added and emits `sky://documents/renamed`; save-all iterates dirty
-//! (and untitled, if asked) documents.
+//! - `SaveDocument(<Environment>, <URI>) -> Result<bool, Common::Enum>`: clears
+//!   `IsDirty`, writes the text, emits `sky://documents/saved` and notifies
+//!   Cocoon.
+//! - `SaveDocumentAs(<Environment>, <OriginalURI>, <NewTargetURI>) -> Result<Option<Url>, Common::Enum>`:
+//!   shows a native save dialog when no target is given, writes, re-keys
+//!   `OpenDocuments`, notifies removed/added and emits
+//!   `sky://documents/renamed`.
+//! - `SaveAllDocuments(<Environment>, <IncludeUntitled>) -> Result<Vec<bool>, Common::Enum>`:
+//!   saves each dirty document (including non-file URIs only when
+//!   `IncludeUntitled`), returning one `bool` per attempt.
+//! - Refuses a URI not in `OpenDocuments` or not a file path (mechanism:
+//!   `Result` returning `FileSystemNotFound`/`InvalidArgument`); per-document
+//!   save-all failures are logged and reported as `false`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - URI not in `OpenDocuments` or not a file path: `FileSystemNotFound`/
-//!   `InvalidArgument`; per-document save-all failures are logged and reported
-//!   as `false`.
+//! - `SaveDocument` marks `IsDirty = false` before the write succeeds.
+//! - `SaveDocumentAs` returns `Ok(None)` when the dialog is cancelled.
+//!
+//! Cohesive mechanism: SaveDocument, SaveDocumentAs and SaveAllDocuments share
+//! the document save and notification flow.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -35,6 +44,11 @@ use crate::{
 };
 
 /// Saves the document at the given URI.
+///
+/// # Errors
+///
+/// Returns `Err` when the URI is unknown, is not a file path, or the write
+/// fails.
 pub(super) async fn SaveDocument(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -47,7 +61,7 @@ pub(super) async fn SaveDocument(
 	Environment.ApplicationState.Feature.Documents.OpenDocuments.update(
 		uri.as_str(),
 		|_, document| {
-			// For non-file URIs, use temporary file location
+			// Non-file URIs are logged; `to_file_path` below rejects them.
 			if uri.scheme() != "file" {
 				dev_log!(
 					"model",
@@ -118,6 +132,11 @@ pub(super) async fn SaveDocument(
 }
 
 /// Saves a document to a new location.
+///
+/// # Errors
+///
+/// Returns `Err` when the dialog or path conversion fails, the original
+/// document is unknown, or the write fails.
 pub(super) async fn SaveDocumentAs(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -230,7 +249,11 @@ pub(super) async fn SaveDocumentAs(
 	Ok(Some(new_uri))
 }
 
-/// Saves all currently dirty documents.
+/// Saves all currently dirty documents, including non-file documents when
+/// `include_untitled` is true.
+///
+/// Always returns `Ok`; per-document failures are logged and appear as
+/// `false`.
 pub(super) async fn SaveAllDocuments(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

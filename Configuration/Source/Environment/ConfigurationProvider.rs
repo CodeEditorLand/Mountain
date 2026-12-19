@@ -1,18 +1,24 @@
-//! # Mountain::Environment::ConfigurationProvider
+//! # Mountain::Environment::ConfigurationProvider: configuration provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Configuration::Provider::Trait` and `Configuration::Inspector::Trait` for
-//! `MountainEnvironment`: the single impl block delegates to private helper
-//! modules `GetValue` (merged-cache read), `UpdateValue` (persist + re-merge),
-//! `InspectValue` (per-scope introspection) and public `Loading`
-//! (parse/cache/merge).
+//! - `Configuration::Provider::Trait` and `Configuration::Inspector::Trait` for
+//!   `MountainEnvironment`: the two impl blocks delegate to `GetValue`
+//!   (merged-cache read), `UpdateValue` (persist + re-merge), `InspectValue`
+//!   (per-scope introspection) and the public `Loading` module
+//!   (parse/cache/merge).
+//! - `MUST` expose `Loading` publicly for external callers such as
+//!   `ConfigurationInitialize`; the other helpers stay private.
+//! - `MUST` propagate helper errors as `Common::Enum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: helper errors propagate as `Common::Enum`.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: each helper owns its read, write, inspect or load
+//!   mechanism.
+//!
+//! Cohesive mechanism: the two trait impls delegate to GetValue, UpdateValue,
+//! InspectValue and Loading; splitting them would separate one provider
+//! surface.
 
 use Common::{
 	Configuration,
@@ -25,23 +31,24 @@ use Common::{
 };
 use async_trait::async_trait;
 
-// Private helper modules (not re-exported)
+/// Merged-cache reads for `GetConfigurationValue`.
 mod GetValue;
 
+/// File writes and re-merge for `UpdateConfigurationValue`.
 mod UpdateValue;
 
+/// Per-scope introspection for `InspectConfigurationValue`.
 mod InspectValue;
 
-/// Configuration loading — parses, caches, and merges configuration files from
-/// disk.
-///
-/// Exposed publicly for external callers like `ConfigurationInitialize`.
-pub mod Loading; // Make public for external callers like ConfigurationInitialize
+/// Configuration loading: parses, caches, and merges configuration files from
+/// disk for external callers such as `ConfigurationInitialize`.
+pub mod Loading;
 
 #[async_trait]
 impl Configuration::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+	/// Reads a configuration value for `Section` with `Overrides`.
 	async fn GetConfigurationValue(
 		&self,
 
@@ -52,6 +59,7 @@ impl Configuration::Provider::Trait
 		GetValue::GetConfigurationValue(self, Section, Overrides).await
 	}
 
+	/// Updates a configuration value for `Target` with `Overrides`.
 	async fn UpdateConfigurationValue(
 		&self,
 
@@ -81,6 +89,7 @@ impl Configuration::Provider::Trait
 impl Configuration::Inspector::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
+	/// Inspects a configuration value for `Key` with `Overrides`.
 	async fn InspectConfigurationValue(
 		&self,
 

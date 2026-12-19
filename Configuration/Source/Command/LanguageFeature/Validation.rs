@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ValidateLanguageFeatureRequest(request_type, uri, position) -> Result<(), String>`:
-//!   requires a non-empty `uri` and a `position` JSON value whose `line` and
-//!   `character` fields are present and `u64` numbers.
+//! - `ValidateLanguageFeatureRequest(request_type, uri, position) -> Result<(),
+//!   String>`: requires a non-empty `uri` and a `position` JSON value whose
+//!   `line` and `character` fields are present and `u64` numbers.
 //! - Refuses an empty `uri`, a missing or non-`u64` `line`, and a missing or
 //!   non-`u64` `character` with an error string naming `request_type`
 //!   (mechanism: `Result` with `match` and `M!` guards).
@@ -18,7 +18,13 @@
 
 use serde_json;
 
-/// Validates language feature request parameters.
+/// Validates a language-feature request: a non-empty `uri` and a `position`
+/// whose `line` and `character` fields are `u64` numbers.
+///
+/// # Errors
+///
+/// Returns an error string naming `request_type` when `uri` is empty, or
+/// `line` or `character` is missing or not a `u64`.
 pub(super) fn ValidateLanguageFeatureRequest(
 	request_type:&str,
 
@@ -30,7 +36,6 @@ pub(super) fn ValidateLanguageFeatureRequest(
 		return Err(format!("Empty URI for {} request", request_type));
 	}
 
-	// Validate position format
 	match M!(position |> Key("line")) {
 		Some(line) => {
 			M!(Guard(

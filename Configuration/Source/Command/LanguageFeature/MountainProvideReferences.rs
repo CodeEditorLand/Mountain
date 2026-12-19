@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MountainProvideReferences(application_handle, uri, position, context) -> Result<Value, String>`:
-//!   `#[tauri::command]` that logs the request and delegates to
-//!   `References::ProvideReferencesImpl`.
+//! - `MountainProvideReferences(application_handle, uri, position, context) ->
+//!   Result<Value, String>`: `#[tauri::command]` that logs the request and
+//!   delegates to `References::ProvideReferencesImpl`.
 //! - `MUST` keep the `MountainProvideReferences` name: Tauri registers the
 //!   command by its function name.
 //! - Refuses nothing locally: errors from `ProvideReferencesImpl` propagate
@@ -21,7 +21,11 @@ use tauri::{AppHandle, Wry, command};
 use crate::{Command::LanguageFeature::References, dev_log};
 
 #[command]
-/// Mountains provide references.
+/// Tauri command returning reference locations for a URI and position.
+///
+/// # Errors
+///
+/// Propagates the error string from `ProvideReferencesImpl`.
 pub async fn MountainProvideReferences(
 	application_handle:AppHandle<Wry>,
 

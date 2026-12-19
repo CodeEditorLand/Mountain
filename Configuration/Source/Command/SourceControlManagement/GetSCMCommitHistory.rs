@@ -1,16 +1,27 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMCommitHistory
+//! # Mountain::Command::SourceControlManagement::GetSCMCommitHistory: commit log command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMCommitHistory`: paginated commit log for the Timeline
-//! panel via `git log` with a tab-separated pretty format (hash, author, ISO
-//! date, parents, subject), capping the split at five pieces so tabs in
-//! subjects survive; returns `{commits, maxCount}` (default 50).
+//! - `GetSCMCommitHistory(State, MaxCount) -> Result<Value, String>`: runs
+//!   `git log -n<MaxCount> --pretty=format:%H%x09%an%x09%aI%x09%P%x09%s` via
+//!   `RunGit` (default `MaxCount` 50) and returns `{ commits, maxCount }` with
+//!   rows `{ author, date, hash, message, parents }`.
+//! - `MUST` split each log line into at most five tab-separated fields so
+//!   tabs inside the subject stay in `message`.
+//! - Returns an empty `commits` list when git reports `does not have any
+//!   commits yet`.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and other non-zero git exits with git's stderr (or `git log
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty repository: empty list rather than an error; other non-zero
-//!   exits: git's stderr verbatim.
+//! - Detects the empty repository by matching git's `does not have any
+//!   commits yet` stderr text.
+//! - Does not paginate beyond `MaxCount` or validate that `MaxCount` is
+//!   non-zero.
+//! - `parents` is split on whitespace; an empty parent field yields an empty
+//!   array.
 
 use std::sync::Arc;
 
@@ -25,7 +36,12 @@ use crate::{
 };
 
 #[command]
-/// Gets s c m commit history.
+/// Returns a bounded commit log for the open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero for a reason other than an empty repository.
 pub async fn GetSCMCommitHistory(
 	State:State<'_, Arc<ApplicationState>>,
 

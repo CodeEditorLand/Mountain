@@ -1,18 +1,27 @@
-//! # Mountain::Environment::FileWatcherIgnore
+//! # Mountain::Environment::FileWatcherIgnore: file watcher ignore filter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Server-side ignore filter for file-watcher events: `Fn` drops paths
-//! containing a default build/metadata segment (`target`, `Target`,
-//! `node_modules`, `.git/objects`, `.git/lfs`, `.DS_Store`, `dist`, `.next`,
-//! `.turbo`, `.astro`, `.parcel-cache`, `.vite`, `.cache`, `coverage`,
-//! `__snapshots__`) or the colon-separated `WatchIgnore` override; composite
-//! needles need separator boundaries.
+//! - `Fn(<Path>) -> bool`: returns `true` when `Path` contains a default
+//!   build/metadata segment (`target`, `Target`, `node_modules`, `.git/objects`,
+//!   `.git/lfs`, `.DS_Store`, `dist`, `.next`, `.turbo`, `.astro`,
+//!   `.parcel-cache`, `.vite`, `.cache`, `coverage`, `__snapshots__`) or a
+//!   colon-separated `WatchIgnore` override segment.
+//! - `MUST` match single segments only at separator boundaries and composite
+//!   needles with separator gating.
+//! - `WatchIgnore=""` disables filtering and returns `false` (mechanism: `match`
+//!   on the env var producing an empty list).
+//! - `MUST NOT` match `.git/index`, `.git/HEAD` or ordinary user source paths
+//!   under the default segments.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `WatchIgnore=""`: filtering disabled (`false`); `.git/index`/`HEAD` and
-//!   user sources are never matched.
+//! - The override is resolved once per process and cached; later environment
+//!   changes are not observed.
+//! - Matching is case-sensitive.
+//!
+//! Cohesive mechanism: DefaultIgnoreSegments, IgnoreSegments, Fn and
+//! Path_ContainsSegment form one ignore matcher.
 
 use std::sync::OnceLock;
 
@@ -133,43 +142,47 @@ fn Path_ContainsSegment(Path:&str, Needle:&str) -> bool {
 	Path.split(|C| C == '/' || C == '\\').any(|Segment| Segment == Needle)
 }
 
+/// Proves the default ignore segments match build churn and leave Git
+/// metadata and user sources alone.
 #[cfg(test)]
 mod Test {
 	use super::*;
 
+	/// `Target` segments are ignored in cargo build paths.
 	#[test]
 	fn TargetSegmentMatchesCargoBuildPath() {
 		assert!(Fn("/Volumes/CORSAIR/Land/Target/debug/build/foo-abc/\
 		            build_script.rcgu.o"));
 	}
 
+	/// A directory named `target-info` is not an exact segment match for
+	/// `target`/`Target`.
 	#[test]
 	fn TargetSegmentDoesNotMatchUnrelatedSubstring() {
-		// `Target` only excluded at top level (case-sensitive on
-		// the default list); a directory called `target-info`
-		// should not be swept up.
 		assert!(!Fn("/Volumes/CORSAIR/Land/target-info/source.ts"));
 	}
 
+	/// `node_modules` segments are ignored.
 	#[test]
 	fn NodeModulesMatches() {
 		assert!(Fn("/repo/node_modules/.bin/eslint"));
 	}
 
+	/// `.git/objects` is ignored as a composite segment.
 	#[test]
 	fn GitObjectsCompositeMatches() {
 		assert!(Fn("/repo/.git/objects/ab/cdef1234"));
 	}
 
+	/// `.git/index` and `.git/HEAD` are not ignored.
 	#[test]
 	fn GitIndexNotIgnored() {
-		// The Git extension needs index / HEAD events; the ignore
-		// list must not swallow those.
 		assert!(!Fn("/repo/.git/index"));
 
 		assert!(!Fn("/repo/.git/HEAD"));
 	}
 
+	/// Ordinary source files are not ignored.
 	#[test]
 	fn UserSourceFileNotIgnored() {
 		assert!(!Fn("/repo/Source/Application/Foo.ts"));

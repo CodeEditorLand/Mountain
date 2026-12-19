@@ -14,6 +14,7 @@
 //!   provider once per call.
 //! - Does not guarantee that a provider is registered; `Require` supplies the
 //!   run time's provider.
+//! - Panics when no `Arc<ApplicationRunTime>` is managed in Tauri state.
 
 use std::sync::Arc;
 
@@ -27,7 +28,18 @@ use tauri::{AppHandle, Manager, Wry};
 
 use super::Validation::ValidateLanguageFeatureRequest;
 
-/// A generic helper to reduce boilerplate in language feature command handlers.
+/// Resolves the registered language-feature provider from the application
+/// state, awaits `handler(provider)`, and serialises the handler's `Value`
+/// result to JSON.
+///
+/// # Errors
+///
+/// Returns an error string when the handler's provider call fails or the
+/// result cannot be serialised.
+///
+/// # Panics
+///
+/// Panics when no `Arc<ApplicationRunTime>` is managed in Tauri state.
 pub(super) async fn InvokeProvider<F, T>(
 	application_handle:AppHandle<Wry>,
 

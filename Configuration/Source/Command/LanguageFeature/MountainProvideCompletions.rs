@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MountainProvideCompletions(application_handle, uri, position, context) -> Result<Value, String>`:
-//!   `#[tauri::command]` that logs the request and delegates to
-//!   `Completions::ProvideCompletionsImpl`.
+//! - `MountainProvideCompletions(application_handle, uri, position, context) ->
+//!   Result<Value, String>`: `#[tauri::command]` that logs the request and
+//!   delegates to `Completions::ProvideCompletionsImpl`.
 //! - `MUST` keep the `MountainProvideCompletions` name: Tauri registers the
 //!   command by its function name.
 //! - Refuses nothing locally: errors from `ProvideCompletionsImpl` propagate
@@ -21,7 +21,11 @@ use tauri::{AppHandle, Wry, command};
 use crate::{Command::LanguageFeature::Completions, dev_log};
 
 #[command]
-/// Mountains provide completions.
+/// Tauri command returning completion suggestions at a URI and position.
+///
+/// # Errors
+///
+/// Propagates the error string from `ProvideCompletionsImpl`.
 pub async fn MountainProvideCompletions(
 	application_handle:AppHandle<Wry>,
 

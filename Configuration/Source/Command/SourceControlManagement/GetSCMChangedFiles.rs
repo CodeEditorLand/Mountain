@@ -1,16 +1,24 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMChangedFiles
+//! # Mountain::Command::SourceControlManagement::GetSCMChangedFiles: changed files command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMChangedFiles`: parses `git status --porcelain=v1`
-//! into one row per changed path - `{ path, status, staged, unstaged,
-//! untracked }` - for the open repository, using the two-column status
-//! (`XY`) to tell staged from unstaged changes.
+//! - `GetSCMChangedFiles(State, ProviderIdentifier) -> Result<Value, String>`:
+//!   runs `git status --porcelain=v1` via `RunGit` and returns `{ files,
+//!   repository }` with one row per changed path: `path`, `status`, `staged`,
+//!   `unstaged`, `untracked`.
+//! - `MUST` derive `staged` from a non-space, non-`?` first status column,
+//!   `unstaged` from a non-space second column, and `untracked` from `??`.
+//! - `MUST` name the new path for rename/copy rows (`old -> new`).
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and a non-zero git exit with git's stderr (or `git status
+//!   exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Non-zero git exit: git's stderr verbatim (or an exit-code message).
+//! - `ProviderIdentifier` is only logged; the command reads the workspace
+//!   repository resolved by `RepositoryCwd`.
+//! - Skips lines shorter than three bytes and rows whose path is empty.
+//! - Does not unquote C-style quoted paths emitted by git.
 
 use std::sync::Arc;
 
@@ -25,7 +33,13 @@ use crate::{
 };
 
 #[command]
-/// Lists the changed files of the open repository.
+/// Lists changed paths of the open repository from `git status
+/// --porcelain=v1`.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero.
 pub async fn GetSCMChangedFiles(
 	State:State<'_, Arc<ApplicationState>>,
 

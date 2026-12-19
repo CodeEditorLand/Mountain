@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ProvideHoverImpl(application_handle, uri, position) -> Result<Value, String>`:
-//!   validates the request, parses `uri` and `position` as `Position::Struct`,
-//!   and invokes the language-feature registry's `ProvideHover`, returning
-//!   the JSON-encoded result.
+//! - `ProvideHoverImpl(application_handle, uri, position) -> Result<Value,
+//!   String>`: validates the request, parses `uri` and `position` as
+//!   `Position::Struct`, and invokes the language-feature registry's
+//!   `ProvideHover`, returning the JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position`
 //!   that fails DTO deserialisation, provider errors and JSON serialisation
 //!   errors (mechanism: `Result`).
@@ -30,8 +30,14 @@ use super::{
 };
 use crate::dev_log;
 
-/// Implementation of hover command - called by the command wrapper in the
-/// parent module.
+/// Validates the request, parses `uri` and `position`, and delegates to the
+/// provider's `ProvideHover`.
+///
+/// # Errors
+///
+/// Returns an error string when validation fails, `uri` is not a valid URL,
+/// `position` cannot be deserialised, the provider returns an error, or the
+/// result cannot be serialised.
 pub(super) async fn ProvideHoverImpl(
 	application_handle:AppHandle<Wry>,
 

@@ -1,15 +1,21 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMResourceChanges
+//! # Mountain::Command::SourceControlManagement::GetSCMResourceChanges: provider resources
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMResourceChanges`: lists resources for a given SCM
-//! provider by flattening the `SourceControlManagementResources` table across
-//! groups and filtering `ProviderHandle == ProviderIdentifier`.
+//! - `GetSCMResourceChanges(State, ProviderIdentifier) -> Result<Value,
+//!   String>`: scans `SourceControlManagementResources` across groups and
+//!   returns `{ resources: [...] }` with every resource whose `ProviderHandle`
+//!   equals the parsed identifier.
+//! - `MUST` parse `ProviderIdentifier` as `u32`, defaulting to `0` on failure.
+//! - Never returns `Err` (mechanism: the scan result is discarded with
+//!   `let _`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-numeric identifier: parses as handle `0`; no matches yields an empty
-//!   `resources` array.
+//! - A non-numeric identifier is treated as handle `0`; a provider whose
+//!   handle is `0` may then match.
+//! - No matches yields an empty `resources` array.
+//! - Does not read provider or group tables; only the resources table.
 
 use std::sync::Arc;
 
@@ -22,7 +28,8 @@ use crate::{
 };
 
 #[command]
-/// Gets s c m resource changes.
+/// Returns every resource whose `ProviderHandle` matches
+/// `ProviderIdentifier`; never returns `Err`.
 pub async fn GetSCMResourceChanges(
 	State:State<'_, Arc<ApplicationState>>,
 

@@ -1,15 +1,25 @@
-//! # Mountain::Command::TreeView::RefreshTreeView
+//! # Mountain::Command::TreeView::RefreshTreeView: requests a tree-view refresh
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `RefreshTreeView`: requests a tree-view refresh, optionally
-//! targeting specific item handles (`None` refreshes the whole tree), and
-//! returns `{success: true}`.
+//! - `RefreshTreeView(ApplicationHandle, _State, ViewID, ItemsToRefresh) ->
+//!   Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::RefreshTreeView(ViewID, <items>)` and answers
+//!   `{ "success": true }` on `Ok(_)`.
+//! - `ItemsToRefresh` is forwarded as a JSON array of handles when `Some`, and
+//!   as `None` when absent.
+//! - Refuses a provider failure with `"Failed to refresh tree view '<ViewID>':
+//!   <Error>"`, logged and returned (mechanism: `match` on the provider
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Refresh failures: logged and returned as `"Failed to refresh tree view
-//!   '<id>': …"`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - What `None` means (whole-tree refresh or no-op) is the provider's
+//!   decision; this command only forwards the absence.
+//! - A serialisation failure of `ItemsToRefresh` is silently downgraded to
+//!   `None` rather than refused (mechanism: `serde_json::to_value(..).ok()`).
 
 use std::sync::Arc;
 
@@ -25,7 +35,12 @@ use crate::{
 };
 
 #[command]
-/// Refreshs tree view.
+/// Requests a refresh of one tree view, optionally for specific item handles.
+///
+/// # Errors
+///
+/// Returns `"Failed to refresh tree view '<ViewID>': <Error>"` when the
+/// tree-view provider refuses the call.
 pub async fn RefreshTreeView(
 	ApplicationHandle:AppHandle<Wry>,
 

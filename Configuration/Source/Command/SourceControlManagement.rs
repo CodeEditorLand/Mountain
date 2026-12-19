@@ -1,37 +1,41 @@
 //! # Mountain::Command::SourceControlManagement: Tauri SCM commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Bridges SCM-viewlet requests from Sky to the SCM provider registry via
-//! seventeen wire-bound commands: `CheckoutSCMBranch`,
-//! `DiscoverSCMRepositories`, `ExecuteSCMCommand`,
-//! `GetAllSourceControlManagementState`, `GetSCMBranches`, `GetSCMBlame`,
-//! `GetSCMChangedFiles`, `GetSCMCommitHistory`, `GetSCMConflicts`,
-//! `GetSCMLfsFiles`, `GetSCMRepositoryStatus`, `GetSCMResourceChanges`,
-//! `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`, `RepositoryCwd` and
-//! `StageSCMResource`; subprocess commands resolve their working directory
-//! through `RepositoryCwd` and surface git's stderr verbatim on non-zero exit.
+//! - Declares the sixteen wire-bound SCM commands (`CheckoutSCMBranch`,
+//!   `DiscoverSCMRepositories`, `ExecuteSCMCommand`,
+//!   `GetAllSourceControlManagementState`, `GetSCMBranches`, `GetSCMBlame`,
+//!   `GetSCMChangedFiles`, `GetSCMCommitHistory`, `GetSCMConflicts`,
+//!   `GetSCMLfsFiles`, `GetSCMRepositoryStatus`, `GetSCMResourceChanges`,
+//!   `GetSCMStashes`, `GetSCMSubmodules`, `GetSCMTags`, `StageSCMResource`)
+//!   and the `RepositoryCwd` helper.
+//! - `MUST` resolve subprocess working directories through `RepositoryCwd`
+//!   and surface git's stderr verbatim on non-zero exit (falling back to an
+//!   exit-code message when stderr is empty).
+//! - Errors propagate as `Result<Value, String>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own each
-//!   command.
+//! - Nothing at this level: declaration file; the children own each command.
+//! - `ProviderIdentifier` is logged only by the commands that accept it; the
+//!   repository is resolved from the workspace folder.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Checkoutscmbranch module.
+/// Tauri command switching the working tree to a branch with `git checkout`.
 pub mod CheckoutSCMBranch;
 
 /// Discovers the Git repositories under the open workspace folders.
 pub mod DiscoverSCMRepositories;
 
-/// Executescmcommand module.
+/// Tauri command dispatching fixed commit, push, pull, fetch and stash verbs.
 pub mod ExecuteSCMCommand;
 
-/// Getallsourcecontrolmanagementstate module.
+/// Tauri command returning the full SCM provider, group and resource snapshot.
 pub mod GetAllSourceControlManagementState;
 
-/// Getscmbranches module.
+/// Tauri command listing local and remote branches of the open repository.
 pub mod GetSCMBranches;
 
 /// Reads per-line blame for one file of the open repository.
@@ -40,7 +44,7 @@ pub mod GetSCMBlame;
 /// Lists the changed files of the open repository.
 pub mod GetSCMChangedFiles;
 
-/// Getscmcommithistory module.
+/// Tauri command returning a bounded commit log for the open repository.
 pub mod GetSCMCommitHistory;
 
 /// Lists the conflicted paths of the open repository.
@@ -52,7 +56,7 @@ pub mod GetSCMLfsFiles;
 /// Reads the SCM repository status.
 pub mod GetSCMRepositoryStatus;
 
-/// Getscmresourcechanges module.
+/// Tauri command returning the resources of one SCM provider.
 pub mod GetSCMResourceChanges;
 
 /// Lists the stash entries of the open repository.
@@ -64,8 +68,8 @@ pub mod GetSCMSubmodules;
 /// Lists the tags of the open repository.
 pub mod GetSCMTags;
 
-/// Repositorycwd module.
+/// Resolves the working directory for SCM git subprocess commands.
 pub mod RepositoryCwd;
 
-/// Stagescmresource module.
+/// Tauri command staging or unstaging one SCM resource.
 pub mod StageSCMResource;

@@ -1,15 +1,31 @@
-//! # Mountain::Command::SourceControlManagement::ExecuteSCMCommand
+//! # Mountain::Command::SourceControlManagement::ExecuteSCMCommand: git verb dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `ExecuteSCMCommand`: dispatches `commit`/`push`/`pull`/`fetch`
-//! as real `git` subprocess invocations against the first workspace folder via
-//! `RunGit`; success returns `{success: true, message}`.
+//! - `ExecuteSCMCommand(State, CommandName, Arguments) -> Result<Value,
+//!   String>`: maps `CommandName` to a `git` invocation (`commit`/`git.commit`,
+//!   `push`/`git.push`, `pull`/`git.pull`, `fetch`/`git.fetch`,
+//!   `stash`/`git.stash`, `stashPop`/`git.stashPop`/`stash.pop`) and runs it
+//!   via `RunGit` in the `RepositoryCwd` directory.
+//! - `commit` requires a non-empty message from `Arguments` as a JSON string
+//!   or its `message` field and passes it with `-m`; `fetch` passes
+//!   `--all --prune`; `stash` passes `push --include-untracked`; `stashPop`
+//!   passes `stash pop`.
+//! - Returns `{ message, success: true }` on exit code 0, with `message`
+//!   from trimmed stdout or trimmed stderr when stdout is empty.
+//! - Refuses an unknown `CommandName` with an error naming it, a missing or
+//!   empty commit message (`"commit requires a non-empty message"`), a
+//!   missing workspace folder via `RepositoryCwd`, `RunGit` failures, and a
+//!   non-zero exit with git's stderr (or an exit-code message) (mechanism:
+//!   `Result` and `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unknown command: `"Unknown SCM command: …"`; empty commit message: error;
-//!   non-zero exit: git's stderr verbatim.
+//! - Does not pass extra `Arguments` to push, pull, fetch, stash or stashPop;
+//!   those invocations are fixed.
+//! - Does not validate `CommandName` against a provider; it matches the fixed
+//!   verb table.
+//! - Does not inspect stdout when the exit code is non-zero.
 
 use std::sync::Arc;
 
@@ -24,7 +40,13 @@ use crate::{
 };
 
 #[command]
-/// Executes s c m command.
+/// Dispatches a fixed set of git verbs in the open repository.
+///
+/// # Errors
+///
+/// Returns an error string for an unknown `CommandName`, a missing or empty
+/// commit message, a missing workspace folder, a `RunGit` failure, or a
+/// non-zero git exit.
 pub async fn ExecuteSCMCommand(
 	State:State<'_, Arc<ApplicationState>>,
 

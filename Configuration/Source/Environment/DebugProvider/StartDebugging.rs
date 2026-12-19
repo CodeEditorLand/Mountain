@@ -1,17 +1,26 @@
-//! # Mountain::Environment::DebugProvider::StartDebugging
+//! # Mountain::Environment::DebugProvider::StartDebugging: session start
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starts a debug session: mints a UUID session id, resolves configuration and
-//! the adapter descriptor via Cocoon reverse-RPC (5 s each), spawns/connects
-//! by descriptor type (`executable`, `server`, `pipeServer`, inline
-//! `implementation`), registers the session in `DebugState`, notifies Cocoon
-//! `$onDidStartDebugSession` and emits `sky://debug/sessionStart`.
+//! - `Fn(<Environment>, <FolderURI>, <Configuration>) -> Result<String, Common::Enum>`:
+//!   mints a UUID session id, resolves configuration and adapter descriptor via
+//!   Cocoon reverse-RPC (`$resolveDebugConfiguration`,
+//!   `$createDebugAdapterDescriptor`, 5 s each), spawns or connects by
+//!   descriptor type (`executable`, `server`, `pipeServer`, `implementation`),
+//!   registers the session in `DebugState`, notifies Cocoon
+//!   `$onDidStartDebugSession` and emits `sky://debug/sessionStart`.
+//! - Refuses a missing `type` field (mechanism: `Result` returning
+//!   `InvalidArgument`); adapter setup and reverse-RPC errors propagate.
+//! - `MUST` register unknown descriptor types without a spawn and log a warning
+//!   (mechanism: `match` default arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `type`: `InvalidArgument`; adapter setup errors propagate; unknown
-//!   descriptor types register without a spawn (warned).
+//! - Ignores `FolderURI`.
+//! - Does not fail when session registration or the start notification fails;
+//!   both only log a warning.
+//! - `implementation` adapters stay inside Cocoon; `SendCommand` routes their
+//!   frames by reverse-RPC.
 
 use std::sync::Arc;
 
@@ -27,6 +36,12 @@ use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
+/// Starts a debug session and returns its generated session id.
+///
+/// # Errors
+///
+/// Returns `InvalidArgument` when the configuration has no string `type`, and
+/// propagates adapter setup and reverse-RPC errors.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
@@ -246,10 +261,7 @@ pub(crate) async fn Fn(
 	// from extensions through `DebugNamespace.ts:124`) fire. The
 	// payload mirrors VS Code's wire shape - extensions read
 	// `id`, `type`, `name`, and `configuration` off the session
-	// object passed to the listener. Until full session tracking
-	// lands in ApplicationState we synthesise from the resolved
-	// configuration so extensions can observe activation even
-	// while the adapter spawn path is still a stub.
+	// object passed to the listener.
 	let StartedMethod = format!(
 		"{}$onDidStartDebugSession",
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
@@ -299,7 +311,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"exthost",
-		"[DebugProvider] Debug session '{}' started (simulation).",
+		"[DebugProvider] Debug session '{}' started.",
 		SessionID
 	);
 

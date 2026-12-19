@@ -1,39 +1,35 @@
-//! # Command::Relay: the UI-side command bridge, as a composed capability
+//! # Mountain::Command::Relay: the UI-side command bridge capability
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A capability, not a mechanism. `CommandRelay` states "this composition can
-//! execute a command id on its UI side". `SkyCommandRelay` is the
-//! implementation for a composition that carries a Sky workbench.
+//! - `CommandRelay` declares `Execute(&self, Id, Args) -> Result<(), String>`:
+//!   hands a command id and JSON arguments to whichever surface owns it;
+//!   implementors own the transport and callers own the id.
+//! - `SkyCommandRelay::New(ApplicationHandle) -> SkyCommandRelay`: builds the
+//!   relay over the composition's application handle.
+//! - `SkyCommandRelay` implements `CommandRelay`: resolves the `main` webview
+//!   window per call and emits `sky://command/execute` with `{ args, id }`.
+//! - `MUST NOT` report success when no relay is composed: `Bootstrap` omits
+//!   relay-dependent routes when `Relay` is `None`, so absence stays absence.
+//! - Refuses a missing `main` webview and an emit failure (mechanism:
+//!   `Result` from `ok_or_else` and `Emitter::emit`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Some commands are not Mountain's. `workbench.action.closeActiveEditor`
-//! closes an editor that Sky owns - Mountain's whole job is to hand the id to
-//! the owner. Written inline, that hand-off fused three separate facts into one
-//! function: who owns the command, which id it has, and that the transport is
-//! `WebviewWindow::emit`. Only ownership holds in every composition; the id and
-//! the `sky://` channel are Sky's names and mean nothing where Sky is absent.
+//! - Does not hold or cache the main window: it is resolved from the handle
+//!   on each `Execute`.
+//! - Does not guarantee the renderer has installed the `sky://command/execute`
+//!   listener.
+//! - Does not implement any command itself; it only emits to Sky.
+//! - Composition is outside this module: `Binary::Main::AppLifecycle` passes
+//!   `Some(SkyCommandRelay)` under `Capability/CommandRelay`, and a
+//!   composition without a workbench passes `None`.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `CommandRelay` and its `SkyCommandRelay` implementation
+//! are one capability and transport pair.
 //!
-//! A handler that emits into a bridge nobody is listening on and then reports
-//! `{ "success": true }`. Where no relay is composed, the relay-dependent
-//! command is not registered at all, so the caller sees "command not found" -
-//! which is the truth for that composition. Absence stays absence; it never
-//! degrades into a no-op that claims success.
-//!
-//! ## Assembly
-//!
-//! `Binary::Main::AppLifecycle` passes `Some(SkyCommandRelay)` because
-//! Mountain's binary carries Sky. A composition without a workbench passes
-//! `None`, and the relay-dependent commands simply do not exist there.
-//!
-//! ## Boundary
-//!
-//! The window is resolved per call, not held: Tauri creates the main webview
-//! after registration runs, so a relay built during setup has no window to
-//! capture yet.
+//! Because: the main webview is created after command registration, so a
+//! relay built during setup has no window to capture yet.
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager, Wry};
@@ -42,26 +38,38 @@ use tauri::{AppHandle, Emitter, Manager, Wry};
 ///
 /// Implementors own the transport. Callers own the id.
 pub trait CommandRelay: Send + Sync {
-	/// Hand `Id`, with `Args`, to whichever surface owns it.
+	/// Hands `Id`, with `Args`, to whichever surface owns it.
+	///
+	/// # Errors
+	///
+	/// Returns an error string when the surface cannot accept the command.
 	fn Execute(&self, Id:&str, Args:Value) -> Result<(), String>;
 }
 
 /// Relay for a composition that carries a Sky workbench.
 ///
-/// Emits `sky://command/execute`, which `Sky/Bridge/InstallCommands.ts` maps
-/// onto `ICommandService.executeCommand`.
+/// Emits `sky://command/execute`, which
+/// `Element/Sky/Source/Function/Sky/Bridge/InstallCommands.ts` maps onto
+/// `ICommandService.executeCommand`.
 pub struct SkyCommandRelay {
+	/// The application handle used to resolve the `main` webview per call.
 	ApplicationHandle:AppHandle<Wry>,
 }
 
 impl SkyCommandRelay {
-	/// Build a relay over the composition's application handle.
+	/// Builds a relay over the composition's application handle.
 	pub fn New(ApplicationHandle:AppHandle<Wry>) -> Self {
 		Self { ApplicationHandle }
 	}
 }
 
 impl CommandRelay for SkyCommandRelay {
+	/// Emits `sky://command/execute` on the `main` webview.
+	///
+	/// # Errors
+	///
+	/// Returns an error string when no `main` webview exists or the emit
+	/// fails.
 	fn Execute(&self, Id:&str, Args:Value) -> Result<(), String> {
 		let Window =
 			self.ApplicationHandle.get_webview_window("main").ok_or_else(

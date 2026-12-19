@@ -1,20 +1,24 @@
-//! # Mountain::Environment::IPCProvider
+//! # Mountain::Environment::IPCProvider: IPC provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `IPC::Provider::Trait` for `MountainEnvironment`:
-//! `SendNotificationToSideCar` (fire-and-forget; when the sidecar is not
-//! connected the notification is parked in the bounded offline queue and
-//! flushed on connection) and `SendRequestToSideCar` (synchronous RPC with
-//! caller timeout), delegating transport to the Vine gRPC client over
-//! JSON-RPC 2.0. Both emit an OTLP span (`ipc.sidecar.notify` /
-//! `ipc.sidecar.request` with sidecar, method and outcome attributes) and
-//! requests slower than 250 ms log a `slow sidecar request` warning.
+//! - `IPC::Provider::Trait` for `MountainEnvironment`:
+//!   `SendNotificationToSideCar` is fire-and-forget and parks the notification
+//!   in the bounded offline queue when the sidecar is not connected;
+//!   `SendRequestToSideCar` is synchronous RPC with a caller timeout.
+//! - `MUST` emit an OTLP span (`ipc.sidecar.notify` / `ipc.sidecar.request`)
+//!   with sidecar, method and outcome attributes; requests at or over 250 ms
+//!   log a `slow sidecar request` warning.
+//! - Refuses Vine request errors (mechanism: `Result` returning `IPCError` with
+//!   the error text); a request to a disconnected sidecar fails immediately
+//!   (only notifications queue).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Vine errors: `Common::Enum::IPCError` with the error text; a request to a
-//!   disconnected sidecar fails immediately (only notifications queue).
+//! - Does not handle sidecar-to-main requests, streaming, cancellation,
+//!   priority, batching or deduplication.
+//! - Notification delivery is best effort: queued notifications are dropped
+//!   when the queue overflows or the sidecar does not connect in time.
 
 use Common::{Error::Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;

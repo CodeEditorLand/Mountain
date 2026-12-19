@@ -1,20 +1,30 @@
-//! # Mountain::Environment::FileSystemProvider::WriteOperations
+//! # Mountain::Environment::FileSystemProvider::WriteOperations: write ops
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `FileSystemWriter` helpers for `MountainEnvironment`: `WriteFileImpl`
-//! (1 GB cap, `create`/`overwrite` semantics, parent dirs created),
-//! `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash`
-//! stubbed), `RenameImpl`, `CopyImpl` (iterative directory copy, self-copy
-//! refused) and `CreateFileImpl`; every function runs `Utility::PathSecurity`
-//! first.
+//! - `WriteFileImpl(<Environment>, <Path>, <Content>, <Create>, <Overwrite>) -> Result<(), Common::Enum>`:
+//!   validates size (1 GB cap), enforces create/overwrite semantics, creates
+//!   missing parent directories and writes bytes directly.
+//! - `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash`
+//!   ignored), `RenameImpl`, `CopyImpl` (iterative directory copy, self-copy
+//!   refused) and `CreateFileImpl` perform their named operations.
+//! - `MUST` run `Utility::PathSecurity::Fn` on every path before disk access.
+//! - Refuses disallowed paths (mechanism: `Result` from path security), content
+//!   over 1 GB and a file parent for a directory (mechanism: `Result` returning
+//!   `InvalidArgument`), an existing target without `overwrite` (mechanism:
+//!   `Result` returning `FileSystemFileExists`) and a missing source (mechanism:
+//!   `Result` returning `FileSystemNotFound`); deleting a missing path returns
+//!   `Ok(())`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Disallowed paths: path-security errors; content >1 GB, file parent:
-//!   `InvalidArgument`; existing target without `overwrite`:
-//!   `FileSystemFileExists`; missing source: `FileSystemNotFound`; deleting a
-//!   missing path: `Ok(())`.
+//! - `DeleteImpl` ignores `use_trash`; deletion is direct, not moved to trash.
+//! - `WriteFileImpl` writes in place, not through a temporary file and atomic
+//!   rename.
+//! - `CopyImpl` dereferences symlinks during directory copies.
+//!
+//! Cohesive mechanism: the write operations share path security and the
+//! filesystem writer surface; CopyDirectoryRecursive is used only by CopyImpl.
 
 use std::path::PathBuf;
 
@@ -23,7 +33,13 @@ use tokio::fs;
 
 use super::super::{MountainEnvironment::MountainEnvironment, Utility};
 
-/// Write operations implementation for MountainEnvironment
+/// Writes `content` to `path` with create/overwrite semantics.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path`, `content` exceeds 1 GB,
+/// the target exists without `overwrite`, the target is missing without
+/// `create`, or IO fails.
 pub(super) async fn WriteFileImpl(
 	env:&MountainEnvironment,
 
@@ -80,21 +96,17 @@ pub(super) async fn WriteFileImpl(
 		Common::Enum::FromStandardIOError(error, path.clone(), "WriteFile")
 	})?;
 
-	// Implement atomic write pattern to prevent partial writes and data
-	// corruption on crashes or interrupts. The current implementation
-	// writes directly to the target file, which can leave corrupted files
-	// if the operation is interrupted. A robust implementation: 1) writes
-	// content to a temporary file in the same directory (ensuring same
-	// filesystem for atomic rename), 2) flushes and syncs the temporary
-	// file to disk (fsync), 3) atomically renames the temporary file to the
-	// target path using fs::rename (POSIX rename is atomic within a
-	// filesystem), 4) deletes old file if replacing, or handles temp cleanup on
-	// failure. This pattern ensures the target file is either fully written or
-	// unchanged.
+	// Writes directly to the target file; no temporary file or atomic rename,
+	// so an interrupted write can leave a partial file.
 	Ok(())
 }
 
-/// CreateDirectory operations implementation for MountainEnvironment
+/// Creates a directory at `path`, recursively when `recursive`.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path`, the parent is a file, or
+/// directory creation fails.
 pub(super) async fn CreateDirectoryImpl(
 	env:&MountainEnvironment,
 
@@ -148,7 +160,13 @@ pub(super) async fn CreateDirectoryImpl(
 	})
 }
 
-/// Delete operations implementation for MountainEnvironment
+/// Deletes a file or directory at `path`, recursively when `recursive`.
+///
+/// `use_trash` is ignored. A missing path returns `Ok(())`.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path` or deletion fails.
 pub(super) async fn DeleteImpl(
 	env:&MountainEnvironment,
 
@@ -160,7 +178,7 @@ pub(super) async fn DeleteImpl(
 ) -> Result<(), Common::Enum> {
 	Utility::PathSecurity::Fn(&env.ApplicationState, path)?;
 
-	// A full implementation would use the `trash` crate if `UseTrash` is true.
+	// `use_trash` is ignored; deletion is direct.
 	match fs::metadata(path).await {
 		Ok(metadata) => {
 			let operation = if metadata.is_dir() {
@@ -191,7 +209,13 @@ pub(super) async fn DeleteImpl(
 	}
 }
 
-/// Rename operations implementation for MountainEnvironment
+/// Renames `source` to `Target`, refusing an existing target unless
+/// `overwrite`.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects either path, the target exists
+/// without `overwrite`, or the rename fails.
 pub(super) async fn RenameImpl(
 	env:&MountainEnvironment,
 
@@ -215,7 +239,13 @@ pub(super) async fn RenameImpl(
 	})
 }
 
-/// Copy operations implementation for MountainEnvironment
+/// Copies `source` to `Target`, recursively for directories.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects either path, the source is
+/// missing, copying to itself, the target exists without `overwrite`, or IO
+/// fails.
 pub(super) async fn CopyImpl(
 	env:&MountainEnvironment,
 
@@ -281,10 +311,8 @@ pub(super) async fn CopyImpl(
 		// Recursive directory copy. Walks the source tree iteratively
 		// (avoids deep async recursion blowing the stack on
 		// pathological depths) and re-creates each entry under the
-		// target. Symlinks are followed to keep behaviour consistent
-		// with VS Code's `IFileService.copy` - if you want preserve-
-		// symlinks semantics, use `clone_native` instead which does a
-		// COW reflink on supported filesystems.
+		// target. Symlinks are followed to match VS Code's
+		// `IFileService.copy`.
 		return CopyDirectoryRecursive(source, Target, overwrite).await;
 	}
 
@@ -293,11 +321,16 @@ pub(super) async fn CopyImpl(
 	})
 }
 
-/// Recursively copy a directory tree from `source` into `target`.
+/// Recursively copies a directory tree from `source` into `target`.
 /// Iterative (uses an explicit stack of `(SrcDir, DstDir)`) so it
-/// can't blow the Tokio task stack on very deep trees. Files inside
-/// re-use `tokio::fs::copy` for fast path; directories are created
-/// with `create_dir`. Symlinks are dereferenced.
+/// cannot blow the Tokio task stack on very deep trees. Files inside
+/// reuse `tokio::fs::copy`; directories are created with `create_dir`.
+/// Symlinks are dereferenced.
+///
+/// # Errors
+///
+/// Returns `Err` when a directory or file operation fails or a file target
+/// exists without `overwrite`.
 async fn CopyDirectoryRecursive(
 	source:&PathBuf,
 
@@ -381,7 +414,12 @@ async fn CopyDirectoryRecursive(
 	Ok(())
 }
 
-/// CreateFile operations implementation for MountainEnvironment
+/// Creates an empty file at `path` without overwriting an existing file.
+///
+/// # Errors
+///
+/// Returns `Err` when path security rejects `path`, the file already exists,
+/// or IO fails.
 pub(super) async fn CreateFileImpl(
 	env:&MountainEnvironment,
 

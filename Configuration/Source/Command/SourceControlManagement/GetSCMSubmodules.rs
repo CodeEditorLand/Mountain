@@ -1,21 +1,29 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMSubmodules
+//! # Mountain::Command::SourceControlManagement::GetSCMSubmodules: lists the open repository's submodules
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMSubmodules`: runs `git submodule status --recursive`
-//! and returns `{ submodules: [{ path, commit, ref, state }] }` where `state`
-//! is `initialized` (a space prefix), `uninitialized` (`-` prefix) or
-//! `modified` (`+` prefix).
+//! - `GetSCMSubmodules(State, ProviderIdentifier) -> Result<Value, String>`:
+//!   runs `git submodule status --recursive` in the workspace folder and
+//!   returns `{ submodules: [{ path, commit, ref, state }] }`.
+//! - `state` is `uninitialized` for a `-` prefix, `modified` for a `+` prefix
+//!   and `initialized` for every other prefix, including `U` (mechanism:
+//!   `match` on the first character).
+//! - `ref` is the parenthesised text of the line, or `null` when the line has
+//!   no `(...)` pair.
+//! - Refuses a missing workspace folder or a non-file folder URI with the
+//!   `RepositoryCwd::Fn` error verbatim (mechanism: `?` on `Result`).
+//! - Refuses a non-zero git exit with git's trimmed stderr, or
+//!   `git submodule status exited with code <ExitCode>` when stderr is empty
+//!   (mechanism: `match` on `ExitCode`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The SCM surface lists submodules for the repository; without this command
-//! the submodule section stayed empty.
-//!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Non-zero git exit: git's stderr verbatim.
+//! - `ProviderIdentifier` is logged only; the working directory is the first
+//!   workspace folder, resolved through `RepositoryCwd::Fn`.
+//! - A `U` (merge-conflict) prefix is reported as `initialized`; only `-` and
+//!   `+` map to their own states.
+//! - A line missing its commit or path field yields an empty string in that
+//!   field rather than an error.
 
 use std::sync::Arc;
 
@@ -30,7 +38,13 @@ use crate::{
 };
 
 #[command]
-/// Lists the submodules of the open repository.
+/// Lists the submodules of the open repository as `{ submodules: [...] }`.
+///
+/// # Errors
+///
+/// Returns the `RepositoryCwd::Fn` message when no workspace folder resolves
+/// to a local path, and git's trimmed stderr (or an exit-code message) when
+/// `git submodule status --recursive` exits non-zero.
 pub async fn GetSCMSubmodules(
 	State:State<'_, Arc<ApplicationState>>,
 

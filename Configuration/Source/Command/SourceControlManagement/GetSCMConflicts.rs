@@ -1,22 +1,22 @@
-//! # Mountain::Command::SourceControlManagement::GetSCMConflicts
+//! # Mountain::Command::SourceControlManagement::GetSCMConflicts: conflict list command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `GetSCMConflicts`: lists unmerged paths via
-//! `git ls-files -u -z` and returns
-//! `{ conflicts: [{ path, stages: [1|2|3], hasBase, hasOurs, hasTheirs }] }`
-//! - one row per conflicted path with the index stages that exist
-//! (`1` base, `2` ours, `3` theirs).
+//! - `GetSCMConflicts(State, ProviderIdentifier) -> Result<Value, String>`:
+//!   runs `git ls-files -u -z` via `RunGit` and returns `{ conflicts: [{
+//!   hasBase, hasOurs, hasTheirs, path, stages }] }`, one row per conflicted
+//!   path with sorted, deduplicated index stages.
+//! - `MUST` read stage numbers from the third whitespace field of each
+//!   NUL-separated entry and ignore entries without a tab or a positive stage.
+//! - Refuses a missing workspace folder via `RepositoryCwd`, `RunGit`
+//!   failures, and a non-zero git exit with git's stderr (or `git ls-files
+//!   -u exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The merge-conflict view needs the conflicted paths and which sides are
-//! present; without it the SCM surface could not show or resolve conflicts.
-//!
-//! ## What it refuses
-//!
-//! - No open workspace folder: the `RepositoryCwd` error verbatim.
-//! - Non-zero git exit: git's stderr verbatim.
+//! - `ProviderIdentifier` is only logged; the command reads the workspace
+//!   repository resolved by `RepositoryCwd`.
+//! - Does not resolve conflict contents or markers; only index stage presence.
 
 use std::sync::Arc;
 
@@ -31,7 +31,12 @@ use crate::{
 };
 
 #[command]
-/// Lists the conflicted paths of the open repository.
+/// Lists conflicted paths and their index stages for the open repository.
+///
+/// # Errors
+///
+/// Returns an error string when no workspace folder resolves, `RunGit`
+/// fails, or git exits non-zero.
 pub async fn GetSCMConflicts(
 	State:State<'_, Arc<ApplicationState>>,
 

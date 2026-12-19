@@ -1,15 +1,24 @@
-//! # Mountain::Command::TreeView::RevealTreeViewItem
+//! # Mountain::Command::TreeView::RevealTreeViewItem: reveals one tree item
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tauri command `RevealTreeViewItem`: focuses / scrolls to a specific tree
-//! item with LSP-shaped `Options` (`select`, `focus`, `expand`, matching
-//! `vscode.TreeView.reveal`) and returns `{success: true}`.
+//! - `RevealTreeViewItem(ApplicationHandle, _State, ViewID, ItemHandle,
+//!   Options) -> Result<Value, String>`: calls
+//!   `TreeView::Provider::Trait::RevealTreeItem(ViewID, ItemHandle, <options>)`
+//!   and answers `{ "success": true }` on `Ok(_)`.
+//! - `<options>` is `Options` verbatim when `Some`, and `{}` when `None`.
+//! - Refuses a provider failure with `"Failed to reveal tree item in view
+//!   '<ViewID>': <Error>"`, logged and returned (mechanism: `match` on the
+//!   provider `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Reveal failures: logged and returned as `"Failed to reveal tree item in
-//!   view '<id>': …"`.
+//! - `_State` is unused; the runtime is read from
+//!   `ApplicationHandle.state::<Arc<ApplicationRunTime>>()`.
+//! - The option key set is the renderer's contract; this command forwards it
+//!   without checking any key.
+//! - Whether an unknown `ViewID` or `ItemHandle` is tolerated is the provider's
+//!   decision.
 
 use std::sync::Arc;
 
@@ -25,7 +34,12 @@ use crate::{
 };
 
 #[command]
-/// Reveals tree view item.
+/// Reveals one tree item, forwarding the reveal options to the provider.
+///
+/// # Errors
+///
+/// Returns `"Failed to reveal tree item in view '<ViewID>': <Error>"` when the
+/// tree-view provider refuses the call.
 pub async fn RevealTreeViewItem(
 	ApplicationHandle:AppHandle<Wry>,
 

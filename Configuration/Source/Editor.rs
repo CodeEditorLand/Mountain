@@ -1,54 +1,41 @@
-//! # Editor: the native editor primitives realised from the projection
+//! # Mountain::Editor: the native editor primitives realised from the projection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The consumer context. `Model` is the generated type and its operations,
-//! generated from the `Editor` plan in `Knowledge.redb` by `build.rs` through
-//! `Lower::Plan`.
+//! - Declares `Model`, the projection of the `Editor` plan: one struct per
+//!   selected type and one function per realised member.
+//! - `MUST NOT` hold a handwritten operation: a member that is not in the
+//!   projection is not in this module, so the two cannot drift.
+//! - Refuses a member the projection did not support by naming it in
+//!   `<Type>::UNSUPPORTED` (mechanism: generated `const` in
+//!   `Generated/EditorModel.rs`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The upstream behaviour this module reproduces is described in a plan
-//! file, not in handwritten Rust. Nothing here knows TypeScript, OXC or the
-//! shape of Microsoft's repository: it knows a wire format, and it fails to
-//! build when the wire format moves. That is what makes a change upstream
-//! able to change native behaviour without a change here.
+//! - Nothing at this level: declaration file; `Model` owns the realised types
+//!   and operations.
+//! - No plan is read at run time; the plan is consumed at build time only, so
+//!   the binary carries no plan file and no parser.
 //!
-//! ## What it refuses
-//!
-//! - A handwritten operation: an operation that is not in the projection is not
-//!   in this module, so the two cannot drift.
-//! - A silent gap: the members the projection refused are named in
-//!   `Position::UNSUPPORTED`, so a reader can see what is missing.
-//! - A runtime plan read: the plan is consumed at build time only, so the
-//!   binary carries no plan file and no parser.
-//!
-//! Schema index: `Editor` declares the realised editor primitives.
+//! Schema index: this file declares `Model` and holds no definition of its own.
 
 pub mod Model {
-	//! # Editor::Model: the projection, expanded
+	//! # Mountain::Editor::Model: the projection, expanded
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Generated Rust: one struct per selected type, one function per realised
-	//! member, and an associated `UNSUPPORTED` list naming the members the
-	//! projection refused. `build.rs` writes it into
-	//! `Generated/EditorModel.rs`; this file includes it and declares nothing
-	//! of its own.
+	//! - Generated Rust: one struct per selected type, one function per realised
+	//!   member, and an associated `UNSUPPORTED` list naming the members the
+	//!   projection refused.
+	//! - `MUST NOT` hold a handwritten definition: `build.rs` writes
+	//!   `Generated/EditorModel.rs` and this module only `include!`s it.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The whole point of the vertical slice is that this file is empty of
-	//! decisions. If a behaviour here is wrong, the projection is wrong or the
-	//! lowering is wrong - never this file, because there is nothing in it to
-	//! be wrong.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A handwritten definition: anything added here would be a second source
-	//!   of truth for the same type.
-	//! - A runtime plan read: the invocation is a literal emitted at build
-	//!   time, so nothing is opened when the binary runs.
+	//! - Nothing at this level: `include!` of `Generated/EditorModel.rs`; the
+	//!   generator owns every item.
+	//! - No plan is read at run time; the invocation is a literal emitted at
+	//!   build time, so nothing is opened when the binary runs.
 
 	// The lowering parenthesises every operand it composes, because precedence
 	// is decided by the plan rather than by the shape of the emitted tokens.
